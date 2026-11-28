@@ -72,13 +72,13 @@ module m_wq
   !           表面蓄積プール s%bp へ移し(析出)、未飽和の水へ溶かす(wq_kdis の一次の溶解。
   !           未指定は瞬時)。浸透する水は析出物を飽和まで溶かして地下の質量プールへ運ぶ。
   !           地下水と一緒に動く濃度 cg/hg も溶解度で頭打ちにする(s%cg_csat 経由で
-  !           m_gwflow_lateral・m_gwflow_pump が読む)。wq.csv に precip_g・dissol_g を足す(§139)
+  !           m_gwflow_lateral・m_gwflow_pump が読む)。wq.csv に precip_g・dissol_g を足す(§145)
   !   海:     海域マスクの海セルは質量を持たない。海から陸へ入る水は清水だが、wq_sea_conc
   !           (mg/L)を与えると、輸送カーネルが海セルを供給元とする面にその濃度を使う
-  !           (s%cq_sea 経由。台帳は in_sea_g。§139)。初期濃度は一様 wq_c0 か分布 fn_wq_c0
+  !           (s%cq_sea 経由。台帳は in_sea_g。§145)。初期濃度は一様 wq_c0 か分布 fn_wq_c0
   !   混合:   wq_diff(m2/s)を与えると、水のある陸のセルの間に、濃度の勾配に比例する拡散の
   !           流束 D·h_e·ΔC/Δr を足す(湖・湾・幅の広い川の水平の混合。風・二次流などを
-  !           係数 1 つに代表させる校正値)。実体は輸送カーネル advect_scalar(§139)
+  !           係数 1 つに代表させる校正値)。実体は輸送カーネル advect_scalar(§145)
   !   save:   s%cq と cg をモジュール私有ファイル wq.dat で保存(§7 の
   !           契約C と同型。state.dat の形式は不変。cg の基底変更
   !           (2026-08-26)で save_version を更新済み)
@@ -191,7 +191,7 @@ module m_wq
     real :: wkf = 0.0                               ! せん断洗い出し係数 (1/s)
     real :: wtauc = 1.0                             ! 限界せん断応力 (N/m2)
     integer :: f_settle = 0                         ! 沈降の行き先 (0:消失, 1:プール)
-    ! 析出と溶解(wq_csat。析出物は表面蓄積プール s%bp に置く。§139)
+    ! 析出と溶解(wq_csat。析出物は表面蓄積プール s%bp に置く。§145)
     logical :: have_sat = .false.                   ! 溶解度の指定あり(wq.csv に析出・溶解の 2 列を足す)
     logical :: have_sea = .false.                   ! 海から入る水の濃度の指定あり(wq.csv に in_sea_g を足す)
     real :: csat = -1.0                             ! 溶解度 (g/m3。負 = 上限なし)
@@ -218,8 +218,8 @@ module m_wq
                                             !   井戸揚水。s%cqx から。§30.10)
                                             !   22=水田の減水深で系外へ(s%fmpd から。§127.10)
                                             !   23=析出(cq→bp) 24=析出物の溶解(bp→cq、浸透水が
-                                            !   溶かして地下へ運んだ分 bp→cg を含む。§139)
-                                            !   25=海セルからの流入(s%cqx の列 7 から。§139)
+                                            !   溶かして地下へ運んだ分 bp→cg を含む。§145)
+                                            !   25=海セルからの流入(s%cqx の列 7 から。§145)
     integer :: un = 0                       ! CSV 装置番号(rank0。open(newunit=) は負値。§22)
   end type
 
@@ -295,14 +295,14 @@ subroutine m_wq_init(wq, p, g, b, s)
     wq%vs = list%wq_vs / secday
   end if
 
-  ! --- 水平の混合係数(§139)。輸送カーネル(swflow_enc の advect_scalar)が読む。
+  ! --- 水平の混合係数(§145)。輸送カーネル(swflow_enc の advect_scalar)が読む。
   !     陽解法の安定条件は幾何の確定する m_swflow_enc_init が検査する ---
   if (list%wq_diff > -9998.0) then
     if (list%wq_diff < 0.0) call par_stop("list_wq: wq_diff must be >= 0 (m2/s)")
     s%cq_diff = list%wq_diff
   end if
 
-  ! --- 溶解度と析出物の溶解の速さ(§139)。析出物は表面蓄積プールに置くので、プールを
+  ! --- 溶解度と析出物の溶解の速さ(§145)。析出物は表面蓄積プールに置くので、プールを
   !     有効にする(setup_pool)。二相分配 wq_kd との併用は初版では止める(溶解度は溶存態の
   !     濃度の上限で、粒子態との配分の定義が要る) ---
   if (list%wq_csat > -9998.0) then
@@ -320,7 +320,7 @@ subroutine m_wq_init(wq, p, g, b, s)
     wq%kdis = list%wq_kdis / secday
   end if
 
-  ! --- 海域マスクの海セルから陸へ入る水の濃度(§139)。輸送カーネルが海セルを供給元とする面の
+  ! --- 海域マスクの海セルから陸へ入る水の濃度(§145)。輸送カーネルが海セルを供給元とする面の
   !     濃度に使う(海セルは質量を持たないまま。台帳は in_sea_g) ---
   if (list%wq_sea_conc > -9998.0) then
     if (list%wq_sea_conc < 0.0) call par_stop("list_wq: wq_sea_conc must be >= 0 (mg/L)")
@@ -402,7 +402,7 @@ subroutine m_wq_init(wq, p, g, b, s)
   ! vh=h の矩形でよい(σ 有効時の初期水深は通常 0。非 0 初期水面に σ を
   ! 併用する場合の初期質量は矩形換算=既知の妥協)
   if (len_trim(list%fn_wq_c0) > 0) then
-    ! 初期濃度の分布(mg/L。§139)。一様値 wq_c0 と排他。換算は下の一様値と同じ
+    ! 初期濃度の分布(mg/L。§145)。一様値 wq_c0 と排他。換算は下の一様値と同じ
     ! (cq = 濃度 × 水深)で、海セルに置かないのも同じ
     if (list%wq_c0 > 0.0) then
       call par_stop("list_wq: specify the initial concentration by either wq_c0 (uniform) " &
@@ -449,7 +449,7 @@ subroutine m_wq_init(wq, p, g, b, s)
   ! 系外との出入りの記録場(swflow_enc の輸送カーネルと水位規定セルの置き直しが
   ! 行部分和で書き、m_wq_calc が台帳へ移してゼロ戻し。fxg と同型の契約。§30.9。
   ! 列 6 は取水で系外へ持ち出した量。boundary_h と m_gwflow_pump が書く。§30.10。
-  ! 列 7 は海セルから入った量。輸送カーネルが wq_sea_conc の指定のあるときだけ書く。§139)
+  ! 列 7 は海セルから入った量。輸送カーネルが wq_sea_conc の指定のあるときだけ書く。§145)
   allocate(s%cqx(dcp%js:dcp%je, 1:7), source = 0.0_real64)
   ! 水位規定セルの境界濃度の初期値(最初のステップの置き直しが読む。以後は
   ! m_wq_calc が毎ステップ更新する。restore 時は復元した時刻の値 = 連続ランと同じ)
@@ -1077,7 +1077,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   integer, intent(in) :: it
   integer :: i, j, k, m, nd, lk
   real :: w, rate, fx, fp, a1, a2
-  real :: vb, cap, wd                  ! 析出と溶解(wq_csat。§139)
+  real :: vb, cap, wd                  ! 析出と溶解(wq_csat。§145)
   real(real64) :: acell, w8, m8
   real(real64) :: drow(dcp%js:dcp%je)
   real(real64) :: vout(wq%ndam), vrun(wq%ndam)
@@ -1131,7 +1131,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
         fx = s%fxg(i,j)
         if (fx <= 0.0) cycle
         s%fxg(i,j) = 0.0
-        ! 析出物を浸透水が溶かして地下へ運ぶ(wq_csat。§139): 浸透する水(浸透前の地表水の濃度。
+        ! 析出物を浸透水が溶かして地下へ運ぶ(wq_csat。§145): 浸透する水(浸透前の地表水の濃度。
         ! 乾いた地面にしみ込む雨なら 0)は、析出物を通るときに飽和までの余地 (Csat − C)·fx だけ
         ! 溶かして地下の質量プールへ運ぶ。wq_kdis を与えたときは、水柱の溶解と同じ形
         ! 1 − exp(−k·Δt/fx) を掛ける。上限は析出物の在庫。台帳は溶解と浸透の両方に数える
@@ -1642,7 +1642,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end if
   end if
 
-  ! (6) 析出と溶解(wq_csat。§139)。析出物は表面蓄積プール bp(幾何面積基底)に置く。
+  ! (6) 析出と溶解(wq_csat。§145)。析出物は表面蓄積プール bp(幾何面積基底)に置く。
   !     - 水のあるセル(矩形換算水深 vh > dd): 溶解度を超えた分 cq − Csat·vh をプールへ(析出)。
   !       未飽和でプールがあれば溶かす: 物質移動係数 k の一次の溶解 dC/dt = (k/vh)(Csat − C) を
   !       ステップの中で厳密に解いた (Csat·vh − cq)(1 − exp(−k·Δt/vh))。wq_kdis 未指定なら
@@ -1713,7 +1713,7 @@ subroutine m_wq_derive(wq, p, g, s)
         s%cqc(i,j) = 0.0
       end if
       ! 海セルは質量を持たないが、海から入る水の濃度の指定(wq_sea_conc)があれば、分布 C には
-      ! その濃度を出す(陸へ入る水の濃度が分布の上で続いて見えるように。§139)
+      ! その濃度を出す(陸へ入る水の濃度が分布の上で続いて見えるように。§145)
       if (s%cq_sea > 0.0) then
         if (g%sw(i,j) > 0) s%cqc(i,j) = s%cq_sea
       end if

@@ -1,6 +1,6 @@
 #!/bin/bash
 # saltledger: 淡塩2層の塩水の台帳 salt.csv と、構造物による地表の塩水層の転送 f_salt_struct の検定
-#             (逐次実行。developer.md §140)
+#             (逐次実行。developer.md §146)
 #   ./Run.sh
 # 10 ケース(param_<名前>.txt)を実行し、Check_cases.sh(Check_saltledger.py)が台帳の閉合と、経路ごとの
 # 解析的な値で判定する。reference は持たない。画面出力は Screen.log

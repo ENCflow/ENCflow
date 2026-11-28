@@ -1110,7 +1110,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   type(t_intercept), intent(inout) :: ic   ! 遮断(貯留型は calc/step/draw が状態を更新)
   type(t_state), intent(inout) :: s
   type(t_record), intent(inout) :: r
-  type(t_saltwater), intent(inout) :: sl  ! 淡塩2層(台帳 salt.csv の初期の行。§140)
+  type(t_saltwater), intent(inout) :: sl  ! 淡塩2層(台帳 salt.csv の初期の行。§146)
   type(t_evap), intent(inout) :: ev    ! 蒸発散(PET の日次更新・累積診断を保持)
   type(t_meteo), intent(inout) :: mt   ! 気象強制場(分布気温の読み進みを保持)
   type(t_wq), intent(inout) :: wq      ! 水質(発生源・台帳を保持)
@@ -1145,7 +1145,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   call m_boundary_dam_record(b, p, s)   ! ダム CSV(ダムがなければ no-op)
   call m_evap_record(ev, p, s)          ! 蒸発散 CSV(fn_evap 未指定なら no-op)
   call m_wq_record(wq, p, g, s)         ! 水質 CSV(fn_wq 未指定なら no-op)
-  call m_saltwater_record(sl, p, g, s)  ! 塩水の台帳 CSV(fn_salt 未指定なら no-op。§140)
+  call m_saltwater_record(sl, p, g, s)  ! 塩水の台帳 CSV(fn_salt 未指定なら no-op。§146)
   call m_driftwood_record(dw, p, g, s)  ! 流木 CSV(fn_driftwood 未指定なら no-op)
   call m_bldgdebris_record(bd, p, g, s) ! 瓦礫 CSV(fn_bldgdebris 未指定なら no-op)
   ierror = 0                            ! エラー数をリセット

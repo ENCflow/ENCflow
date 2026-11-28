@@ -7,7 +7,7 @@ Kd 二相分配、浸透同伴と地下水経由の輸送、表面蓄積と洗�
 下水噴出、水平の混合、蒸発による濃縮と析出・溶解 — の式と代表値の根拠をまとめます。実装は `src/m_wq.f90`
 (発生源・鉛直交換・台帳)と、輸送を担う `src/m_swflow_enc.f90`
 (`advect_scalar`)・`src/m_gwflow_lateral.f90`(地下の同伴輸送)で、
-設計の経緯は developer.md §30・§139 と docs/wq_metal_plan.md にあります。
+設計の経緯は developer.md §30・§145 と docs/wq_metal_plan.md にあります。
 
 ## 1. 状態量と輸送
 

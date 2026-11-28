@@ -6,7 +6,7 @@
 
 Verification of the ledger of salt-water volume `salt.csv` of the
 [fresh and salt water layers](../../../docs/en/users_guide/salt.md) and of the transfer of the surface
-salt layer by structures and sinks `f_salt_struct` (developer.md §140). Every case is a small setup
+salt layer by structures and sinks `f_salt_struct` (developer.md §146). Every case is a small setup
 with one or two paths of salt water, and checks the closure of the ledger and the analytical value of
 each path. There is no reference.
 
@@ -48,7 +48,7 @@ make
   passes the same faces, so the water on land stays entirely salt. The bottom gravity current limits
   the total salt water entering a cell from several edges at once to the free capacity of the
   receiving cell (with a limit per edge only, the part of the total exceeding the free capacity is
-  removed by the consistency clamp; developer.md §140.5). sea2d checks, by comparing the results of
+  removed by the consistency clamp; developer.md §146.5). sea2d checks, by comparing the results of
   different rank counts byte by byte, that this limit takes the same value across the band
   boundaries of MPI.
 - Evaporation (evap) removes water only, but the fresh and salt water layers hold only the volume of

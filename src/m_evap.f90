@@ -5,7 +5,7 @@ module m_evap
   !   有効化: fn_evap の指定(&list_evap。f_evmodel=0 で一時無効化)
   !   PET:    1=一定速度, 2=月別気候値, 3=Hamon, 4=Thornthwaite, 5=時系列(排他切替。
   !           式の追加は pet_mmday に case を足す)。5 は evap_val(経過日, mm/day)を
-  !           毎ステップ線形補間で直接与える(暦を使わない。周期強制 t_cycle で折り返す。§139)
+  !           毎ステップ線形補間で直接与える(暦を使わない。周期強制 t_cycle で折り返す。§145)
   !   気温:   m_meteo(&list_meteo。§29)が提供(一様定数/一様時系列/
   !           分布時系列+標高減率)。モード3,4は fn_meteo が必須
   !   評価粒度: 暦日平均の思想で「日の先頭の気温」から1日1回更新、日内一定。
@@ -244,7 +244,7 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
   if (.not. ev%enabled) return
 
   if (ev%model == 5) then
-    ! 時系列(§139): 毎ステップ、この時刻の値を線形補間で求める。周期強制 t_cycle の指定が
+    ! 時系列(§145): 毎ステップ、この時刻の値を線形補間で求める。周期強制 t_cycle の指定が
     ! あれば折り返す(降雨・気温の時系列と同じ。§32.4)。値が変わったときだけ分布を埋め直す
     if (p%t_cycle > 0.0) then
       w = interp_series(ev%ser, ev%nser, mod(max(s%t, 0.0), p%t_cycle))

@@ -482,9 +482,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "bc376b0869e4fc098e0b3fb9bda0fa0b991fff31576efe753f1c11e96eec2f93",
-      "target_sha256": "cec9c0aee7187ec07bd010595e3a3b18035b2288bfc0812892a0bb85db4327b0",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "48dc43d12504ff88ab6e4431e4ddf402078ea27637ab895b0b4869856747ee2a",
+      "target_sha256": "512c94884d5d8475b6fb0b2c277a46f3fa44541077bfe6a113eeafaecfe7a761",
+      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "2b952fab4c5db30f4b8a6185f58a1d1557286d87f8e09d6cec07ff182a7dca1d",
-      "target_sha256": "e7e8043e86095bdc0e394ebc93f918923890e84f998ec53ee84ac7a0c84117f5",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "70a1b1bfed3f2ed83e6b6831fa5bb7b4989d1c141a97173c5246054b37c6256c",
+      "target_sha256": "c7d090e9bda04d657401f0e5cc94d0095c75a34aabe3e8f0918ddeb43703150e",
+      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -4406,9 +4406,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "dcb70df21677c688de5343dde19042cad4f8da0961fe827c31b6a1d69ca37c0f",
-      "target_sha256": "e5bd502cce2f379a8f8abc677b7bcbd5f4c3534d57d7169e10edcffcf6dbb7f2",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "7065f4663f5614759b7d71098c1b0701f217555bfd8f84dc310f361793c4dd23",
+      "target_sha256": "3131280491c1907ece87628ed134d2c6ac2bba162d3d22c3c807d86ea03f7880",
+      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -5585,9 +5585,9 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "3e9184c36bbcadb9310df14b79e081b9d4be08e2d43403ad29c39fca8921cfd4",
-      "target_sha256": "760da854218a79c4329602843d8d9ffb5fca84043b5cf817b521d1307902625a",
-      "reviewer": "Claude (Claude Code session; full text compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "5ae43afa560be444786823a5d8cc9c76502aa4f80efd3de86fd16487890a3e5e",
+      "target_sha256": "3e2f4ca8954cda7aaba34b7102a58252e6b934355fdbf41e907d5dae7b2a338a",
+      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -6215,9 +6215,9 @@
     {
       "source": "test/wqsalt/README.md",
       "target": "test/wqsalt/en/README.md",
-      "source_sha256": "c58bd9c067e184fcf2182710f8d21cd75520ff553aa927b680e274c5163e0b6c",
-      "target_sha256": "23ea3aca3759326a9b507588635a2bf2cf564b3802e765c875b3b60f36bc3bc7",
-      "reviewer": "Claude (Claude Code session; full text compared side by side with the Japanese source; criteria and numbers checked against Check_wqsalt.py and the test runs)",
+      "source_sha256": "b043e2ddb6bff1da341c3d2c247ffb15242d22aaf744070dc1517bff2564a1b4",
+      "target_sha256": "6934504ba289aa1fdbd490922064ae40cb7d68a6b251fceb6d3e6e8b0e035607",
+      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },

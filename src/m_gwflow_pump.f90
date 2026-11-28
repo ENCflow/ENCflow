@@ -249,7 +249,7 @@ subroutine gwflow_pump_calc(gp, p, g, s, it, dts)
         if (allocated(s%cg)) then
           if (s%cg(i,j) > 0.0) then
             if (s%cg_csat > 0.0) then
-              wm = s%cg_rginv * min(s%cg(i,j) / hgb, s%cg_csat) * fx   ! 溶解度で頭打ち(§139)
+              wm = s%cg_rginv * min(s%cg(i,j) / hgb, s%cg_csat) * fx   ! 溶解度で頭打ち(§145)
             else
               wm = s%cg_rginv * s%cg(i,j) * (fx / hgb)
             end if
@@ -264,7 +264,7 @@ subroutine gwflow_pump_calc(gp, p, g, s, it, dts)
         if (allocated(s%hgs)) then
           sx = fx - (hgb - s%hgs(i,j))
           if (sx > 0.0) then
-            ! 汲んだ塩水の体積を台帳の記録場へ(salt.csv の out_pump_m3。§140)
+            ! 汲んだ塩水の体積を台帳の記録場へ(salt.csv の out_pump_m3。§146)
             if (allocated(s%hssx)) s%hssx(j,8) = s%hssx(j,8) &
                 + real(min(sx, s%hgs(i,j)), real64) * real(g%dx, real64) * real(g%dy, real64)
             s%hgs(i,j) = max(s%hgs(i,j) - sx, 0.0)
@@ -272,7 +272,7 @@ subroutine gwflow_pump_calc(gp, p, g, s, it, dts)
           ! 汲んだ時点で淡水と数えた分を記録する。合計の貯留 hg は側方流で先に埋まり、
           ! 塩水 hgs はその後の m_saltwater が運ぶので、汲んだ水がじつは塩水だったか
           ! どうかは、ここでは決まらない(塩水が埋めた分は、m_saltwater の地下の整合
-          ! クランプが台帳の out_pump に数える。§140.1)
+          ! クランプが台帳の out_pump に数える。§146.1)
           if (allocated(s%gwpf)) s%gwpf(i,j) = s%gwpf(i,j) + max(fx - max(sx, 0.0), 0.0)
         end if
       else

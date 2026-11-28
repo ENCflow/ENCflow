@@ -1,5 +1,5 @@
 #!/bin/bash
-# wqsalt: MPI 実行(N ランク)+ 検定(developer.md §139)
+# wqsalt: MPI 実行(N ランク)+ 検定(developer.md §145)
 #   ./Run_MPI.sh [N](既定 2。N <= 4)
 # 全ケースを N ランクで回して Check_cases.sh で判定し、帯の境をまたぐ輸送のある 7 ケース(mix・mixflow・
 # mixwall・mixgv・mixwd・sea・c0map)は 1 ランク(同じ実行ファイル)でも回して、Log.txt・wq.csv・最後の濃度の分布を

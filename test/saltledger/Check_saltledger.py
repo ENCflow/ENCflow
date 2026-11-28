@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""saltledger の検定(Python 標準ライブラリのみ)。塩水の台帳 salt.csv(developer.md §140)を読む。
+"""saltledger の検定(Python 標準ライブラリのみ)。塩水の台帳 salt.csv(developer.md §146)を読む。
 
   Check_saltledger.py close RESDIR
       台帳の閉合(記録の全行): 地表の体積 = 初期 + 海から − 海へ + 辺から − 辺へ − 水位規定 − 浸透 + 湧出

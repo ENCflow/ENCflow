@@ -187,7 +187,7 @@ in [boundary conditions](boundary.md) do not carry the surface salt layer by def
 (`f_salt_struct = 0`). All the water they take is treated as fresh, the salt water stays on the
 intake side, and the part by which the depth falls below the salt layer disappears
 (`lost_surf_m3` of the ledger). For runs that drain seawater through pumping stations or sluices,
-specify one of the following (our own simplification; developer.md §140).
+specify one of the following (our own simplification; developer.md §146).
 
 - **`f_salt_struct = 1` (bottom layer first)**: the intake is taken to be at the bed of the
   channel, and of the depth taken, the part up to the thickness of the salt layer is carried as
@@ -326,7 +326,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---:|---|---|
 | f_salt_surf / f_salt_gw | 1 / 1 | enable the surface and subsurface salt layers | **method** both by default; combinations by use are in "Recommended values by pattern" |
 | f_salt_exch | 1 if both are enabled | fresh/salt split of the surface–subsurface exchange | **method** in the sharp-interface picture the bottom salt water touches the river bed and the upper aquifer is fresh (own simplification; developer.md sec. 47.5). With both layers enabled the physically consistent side is the default; 2 is the lower-bound sensitivity case (sec. 47.9), 0 is for comparison |
-| f_salt_struct | 0 | transfer of the surface salt layer by structures and sinks | **method** not carried by default (pumped water is treated as fresh; how the salt water is carried depends on the height of the intake, so it is carried only when specified). Taking the intake of pumping stations and sluices to be at the bed (1) is consistent with the sharp interface that puts the salt water in the bottom layer (own simplification; developer.md §140, in Japanese). 2 is the sensitivity case for water mixed as it is taken |
+| f_salt_struct | 0 | transfer of the surface salt layer by structures and sinks | **method** not carried by default (pumped water is treated as fresh; how the salt water is carried depends on the height of the intake, so it is carried only when specified). Taking the intake of pumping stations and sluices to be at the bed (1) is consistent with the sharp interface that puts the salt water in the bottom layer (own simplification; developer.md §146, in Japanese). 2 is the sensitivity case for water mixed as it is taken |
 | salt_rhof / salt_rhos | 1000 / 1025 kg/m³ | fresh and sea water densities (density difference $`\varepsilon`$ = 2.5 %) | **customary value** standard seawater (salinity 35); Ghyben–Herzberg 1/ε ≈ 40[^bear79] |
 | salt_alpha | 1.0 | barotropic advection share of the salt layer | **empirical** 1 = proportional to the layer thickness; calibrate within 0.5–1 for the bottom layer carrying less of the flow |
 | salt_ni | 0.025 | interfacial Manning roughness of the gravity current | **empirical** placeholder of the order of a bed roughness; calibrate on observed salt-wedge positions |

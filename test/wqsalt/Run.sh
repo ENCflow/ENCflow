@@ -1,7 +1,7 @@
 #!/bin/bash
 # wqsalt: 塩分まわりの水質の追加(水平の混合 wq_diff・析出と溶解 wq_csat / wq_kdis・海から入る水の濃度
 #         wq_sea_conc・初期濃度の分布 fn_wq_c0)と、可能蒸発散の時系列入力(f_evmodel = 5)の検定
-#         (逐次実行。developer.md §139)
+#         (逐次実行。developer.md §145)
 #   ./Run.sh
 # 12 ケース(param_<名前>.txt)を実行し、Check_cases.sh(Check_wqsalt.py)が解析解と保存則で判定する。
 # reference は持たない。画面出力は Screen.log

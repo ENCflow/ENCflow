@@ -1340,7 +1340,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 重み係数をセットする
   call init_weights(p, g)
 
-  ! 水質の水平の混合(wq_diff。§139)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
+  ! 水質の水平の混合(wq_diff。§145)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
   ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、家屋の空隙率と
   ! 河道の平面積率は小さい側を使うので、どのセルでもこの上限で足りる)。s%cq_diff は
   ! namelist 由来で全ランク同一 = par_stop も同時
@@ -1640,7 +1640,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 地表塩水層厚を移流する(同一カーネル。分担率 α で底層の流速分担を
   ! 表す。境界流入は清水 = cbin なし。§47)
   if (s%salt_active) then
-    ! 系外との出入り(海・開いた辺)は台帳の記録場 s%hssx へ積む(salt.csv。§140)
+    ! 系外との出入り(海・開いた辺)は台帳の記録場 s%hssx へ積む(salt.csv。§146)
     call advect_scalar(p, g, s, sx_mod, s%hss, sx_mod%hss1, share=s%salt_alpha, xrow=s%hssx)
   end if
 
@@ -4142,10 +4142,10 @@ end subroutine
 !       平均を超えうる。eul も水と違う流束)。強い乾燥化では c1 が僅かに負になり得る
 !     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
 !       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
-!     - csea(任意。水質の海の濃度。§139)が正なら、海域マスクの海セルを供給元とする面の濃度を
+!     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
 !       列 7 に積む。0・省略の呼び出しはビット不変
-!     - dcoef(任意。水質の水平の混合係数 D。§139)が正なら、両方とも水のある陸のセルの間の
+!     - dcoef(任意。水質の水平の混合係数 D。§145)が正なら、両方とも水のある陸のセルの間の
 !       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間は移流だけ)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
@@ -4154,7 +4154,7 @@ end subroutine
 !       濃度(× セル幾何面積)なので台帳が厳密に閉じる。c1 の更新は変えない
 !       (渡さない呼び出しはビット不変)。行 j の書き手は 1 スレッド = 競合なし。
 !       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
-!       量を持つ塩水層。§140)。7 列未満(浮遊砂)は列 1 に符号つきで積む
+!       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
 !----------------------------------------------------------------------
 subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
   type(t_sysparam), intent(in) :: p
@@ -4172,9 +4172,9 @@ subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea
   real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)  ! 系外との出入りの行部分和
                                                      !   (g。上の契約。§30.9)
   real, intent(in), optional :: dcoef                ! 水平の混合係数 D (m2/s。水質だけ。省略時 0 =
-                                                     !   混合なし。上の契約。§139)
+                                                     !   混合なし。上の契約。§145)
   real, intent(in), optional :: csea                 ! 海域マスクの海セルから入る水の濃度(水質だけ。
-                                                     !   省略時 0 = 海セルの c/h。上の契約。§139)
+                                                     !   省略時 0 = 海セルの c/h。上の契約。§145)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
@@ -4229,7 +4229,7 @@ subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea
         end if
         ie = i + die(k)
         je = j + dje(k)
-        ! 水平の混合(dcoef > 0 の呼び出しだけ。§139): 両方とも水のある陸のセルの間のリンクに、
+        ! 水平の混合(dcoef > 0 の呼び出しだけ。§145): 両方とも水のある陸のセルの間のリンクに、
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
         ! (矩形換算水深)、通過幅係数は移流と同じ(壁・閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
@@ -4304,7 +4304,7 @@ subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea
         else
           if (g%x(in,jn) > 0) then
             if (cse > 0.0 .and. g%sw(in,jn) > 0) then
-              ! 海セルから入る水は、与えた海の濃度を持つ(csea > 0 の呼び出しだけ。§139)
+              ! 海セルから入る水は、与えた海の濃度を持つ(csea > 0 の呼び出しだけ。§145)
               cdon = cse
             else if (s%h(in,jn) > 0.0) then
               if (sct%have_sect) then
@@ -4409,7 +4409,7 @@ subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea
             end if
           else if (g%sw(in,jn) > 0) then
             ! 海への流出は列 1。海から入った量は、記録場が 7 列以上あれば列 7(水質は
-            ! csea > 0 の呼び出しだけに生じる。海セルが量を持つ塩水層は常に生じる。§140)。
+            ! csea > 0 の呼び出しだけに生じる。海セルが量を持つ塩水層は常に生じる。§146)。
             ! 7 列未満の記録場(浮遊砂)は従来どおり列 1 に符号つきで積む
             if (nxc >= 7 .and. dmx < 0.0_real64) then
               xrow(j,7) = xrow(j,7) - dmx

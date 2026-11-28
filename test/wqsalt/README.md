@@ -3,7 +3,7 @@
 [English](en/README.md)
 
 蒸発で濃くなる物質(塩分など)を[水質](../../docs/users_guide/wq.md)で扱うための機能と、
-[蒸発散](../../docs/users_guide/forcing.md#蒸発散list_evap)の時系列入力の検定です(developer.md §139)。
+[蒸発散](../../docs/users_guide/forcing.md#蒸発散list_evap)の時系列入力の検定です(developer.md §145)。
 どのケースも、水が動かないか、動きが結果に効かない構成にして、解析解・保存則と比べます。
 reference は持ちません。
 

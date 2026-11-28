@@ -37,7 +37,7 @@ module m_saltwater
   !  (2) 地表の底層重力流(f_salt_surf=1): 適応サブサイクリング
   !      (m_glacier の SIA と同じ「D_max の allreduce → 分割数」方式。
   !       全ランク同一 = collective 安全・決定的)。流入の合計が受け側のセルの
-  !      空き容量 h − hss を超えないよう、セルごとに縮める(§140.5)
+  !      空き容量 h − hss を超えないよう、セルごとに縮める(§146.5)
   !  (3) 地下の塩水 zone 側方流(f_salt_gw=1): 上記 (a)(b)。水頭 η と飽和の
   !      判定は層1の側方流の直前の写し(s%hgsnap・s%hsnap)で評価する = 合計と
   !      塩水 zone が同じ状態の流束になる(§47.7。別々の状態だと飽和の判定で
@@ -74,7 +74,7 @@ module m_saltwater
   ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面)。
   !  restore 時に自ファイルが無ければ par_stop(契約5)
   !
-  ! 【台帳 salt.csv(§140)】塩水の体積 (m3) の現在量(地表 = Σ hss·gv·wfrac·A、地下 = Σ hgs·A。
+  ! 【台帳 salt.csv(§146)】塩水の体積 (m3) の現在量(地表 = Σ hss·gv·wfrac·A、地下 = Σ hgs·A。
   !  海セルを除く)と、出入りの累積を記録間隔 dt_recrd ごとに書く。
   !    地表: 海からの流入・海への流出・開いた辺の出入り・水位規定セルへの流出(輸送
   !          カーネルと水位規定セルの置き直しが記録場 s%hssx に積む)、構造物・吸い込みが
@@ -95,7 +95,7 @@ module m_saltwater
   !  (底層重力流と地下の塩水 zone 流束は陸のセルの間の交換で、合計を変えない)。累積は保存
   !  しない(再開すると 0 から。wq.csv と同じ)。ネスティングの帯の置換は数えない
   !
-  ! 【構造物による転送 f_salt_struct(§140)】0(既定)= ポンプ・カルバート・分水・内部ソースの
+  ! 【構造物による転送 f_salt_struct(§146)】0(既定)= ポンプ・カルバート・分水・内部ソースの
   !  吸い込みは地表の塩水層を運ばない(取水側に残り、水深が下回れば (1) で消える)。
   !  1 = 底層の塩水から先に運ぶ(取水口が底にある)。2 = 混合比 hss/h で運ぶ(感度ケース)。
   !  実体は m_swflow_enc の boundary_h(s%salt_struct を読む)
@@ -143,8 +143,8 @@ module m_saltwater
     real, allocatable :: qs(:,:,:)   ! エッジ流量4成分。一時作業領域(共用)
     real, allocatable :: qb(:,:,:)   ! 同(バロクリニック成分。gw のみ)
     real, allocatable :: frc(:,:)    ! 底層重力流の受け側のセルごとの倍率(流入の合計が空き容量を
-                                     !   超えるセルで 1 未満。一時作業領域。surf のみ。§140.5)
-    ! 台帳 salt.csv(§140)。行部分和(real64。体積 m3 の累積)
+                                     !   超えるセルで 1 未満。一時作業領域。surf のみ。§146.5)
+    ! 台帳 salt.csv(§146)。行部分和(real64。体積 m3 の累積)
     !   1 = 海から地表へ、2 = 地表から海へ、3 = 開いた辺から内へ、4 = 開いた辺から外へ、
     !   5 = 水位規定セルへ(正味)、6 = 浸透の配分(地表 → 地下)、7 = 湧出の配分(地下 → 地表)、
     !   8 = 海から地下へ、9 = 地下から海へ、10 = 井戸の揚水、11 = 構造物・吸い込みで系外へ、
@@ -217,7 +217,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   f_salt_exch = -1          ! 負 = 未指定(地表・地下の両方が有効なら 1、それ以外は 0)。
                             ! 2 = 湧出を混合比で配分する下限側の感度ケース(§47.9)
   f_salt_struct = 0         ! 構造物・吸い込みによる地表の塩水層の転送(0 = 運ばない、
-                            ! 1 = 底層から先に、2 = 混合比で。§140)
+                            ! 1 = 底層から先に、2 = 混合比で。§146)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)
@@ -311,7 +311,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     allocate(s%hgsnap(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%hsnap(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     ! 井戸が汲んだ水のうち、汲んだ時点で淡水と数えた分(m_gwflow_pump が積み、地下の
-    ! 整合クランプが読む。§140.1)
+    ! 整合クランプが読む。§146.1)
     allocate(s%gwpf(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   ! 地表—層1 の交換量の記録場(gwflow が書き (0) が読んでゼロ戻し。§47.5)
@@ -385,7 +385,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   s%salt_alpha = salt_alpha
   s%salt_struct = f_salt_struct
 
-  ! --- 台帳(§140): 系外との出入りの記録場(swflow_enc・boundary_h・m_gwflow_pump が書く)と
+  ! --- 台帳(§146): 系外との出入りの記録場(swflow_enc・boundary_h・m_gwflow_pump が書く)と
   !     累積の行部分和、salt.csv。累積は保存しない(再開すると 0 から) ---
   allocate(s%hssx(dcp%js:dcp%je, 1:8), source = 0.0_real64)
   allocate(sl%sw%vrow(dcp%js:dcp%je, 1:nled), source = 0.0_real64)
@@ -467,7 +467,7 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
   if (it < 0) continue  ! 引数未使用の警告を抑制
   acell = real(g%dx, real64) * real(g%dy, real64)
 
-  ! 台帳(§140): このステップの系外との出入りの記録場(浅水流の輸送・水位規定セル・構造物・
+  ! 台帳(§146): このステップの系外との出入りの記録場(浅水流の輸送・水位規定セル・構造物・
   ! 井戸が書いた行部分和)を累積へ移してゼロに戻す
   do j = dcp%js, dcp%je
     sl%sw%vrow(j,1) = sl%sw%vrow(j,1) + s%hssx(j,7)
@@ -484,7 +484,7 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
   if (sl%sw%exch) call infiltration_partition(sl, g, s)
 
   ! (1) 整合クランプ(乾燥・蒸発等が h を hss より下げた場合の解消)。消えた体積は台帳の
-  !     lost_surf に数える(§140)
+  !     lost_surf に数える(§146)
   !$omp parallel do schedule(static) private(i, j)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -680,7 +680,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     end do
     !$omp end parallel do
 
-    ! --- ループ1b: 受け側のセルごとの上限(§140.5) ---
+    ! --- ループ1b: 受け側のセルごとの上限(§146.5) ---
     !     上のエッジごとの制限は、1 本のエッジの流入を受け側の空き容量 h − hss までに
     !     抑えるだけで、複数のエッジから同時に入ると合計が空き容量を超える。超えた分は次の
     !     ステップの整合クランプ(m_saltwater_calc の (1))で消え、送り側には不足が残る
@@ -784,7 +784,7 @@ subroutine infiltration_partition(sl, g, s)
             s%hgs(i,j) = s%hgs(i,j) + fs * (s%af(i,j) / s%gv(i,j))
             vg = real(fs, real64) * real(s%af(i,j) / s%gv(i,j), real64) * acell
           end if
-          ! 台帳(§140): 地表の塩水層から出た体積と、換算の差(地下の側の増分 − 地表の側の減少)
+          ! 台帳(§146): 地表の塩水層から出た体積と、換算の差(地下の側の増分 − 地表の側の減少)
           vs = real(fs, real64) * real(s%gv(i,j), real64) * real(wfr_of(s, i, j), real64) * acell
           sl%sw%vrow(j,6) = sl%sw%vrow(j,6) + vs
           sl%sw%vrow(j,14) = sl%sw%vrow(j,14) + (vg - vs)
@@ -966,7 +966,7 @@ subroutine gw_salt_zone(sl, g, s, dts)
         if (fs > 0.0) then
           s%hgs(i,j) = s%hgs(i,j) - fs
           s%hss(i,j) = s%hss(i,j) + fs * gw_to_h(s, i, j)   ! 地表の底層も河道の平面(§26.1)
-          ! 台帳(§140): 地表の塩水層へ入った体積と、換算の差(地表の側の増分 − 地下の側の減少)
+          ! 台帳(§146): 地表の塩水層へ入った体積と、換算の差(地表の側の増分 − 地下の側の減少)
           vs = real(fs * gw_to_h(s, i, j), real64) * real(s%gv(i,j), real64) &
                * real(wfr_of(s, i, j), real64) * acell
           sl%sw%vrow(j,7) = sl%sw%vrow(j,7) + vs
@@ -974,7 +974,7 @@ subroutine gw_salt_zone(sl, g, s, dts)
         end if
         s%fxslo(i,j) = 0.0
       end if
-      ! 整合クランプ。変えた体積は台帳の lost_gw に数える(負値の切り上げは負の損失。§140)
+      ! 整合クランプ。変えた体積は台帳の lost_gw に数える(負値の切り上げは負の損失。§146)
       if (s%hgs(i,j) < 0.0) then
         sl%sw%vrow(j,13) = sl%sw%vrow(j,13) + real(s%hgs(i,j), real64) * acell
         s%hgs(i,j) = 0.0
@@ -982,7 +982,7 @@ subroutine gw_salt_zone(sl, g, s, dts)
       if (s%hgs(i,j) > s%hg(i,j)) then
         ! 井戸が汲んだ水(汲んだ時点で淡水と数えた分 s%gwpf)を、側方から入った塩水が
         ! 埋めた分は、井戸が汲んだ塩水として out_pump に数える。残りが lost_gw(状態の
-        ! 変え方は同じ。§140.1)
+        ! 変え方は同じ。§146.1)
         ex = s%hgs(i,j) - s%hg(i,j)
         mv = min(ex, s%gwpf(i,j))
         sl%sw%vrow(j,10) = sl%sw%vrow(j,10) + real(mv, real64) * acell
@@ -1054,7 +1054,7 @@ subroutine gw_sea_exchange(sl, g, s, dts)
             end if
             s%hgs(i,j) = s%hgs(i,j) + fx
             s%hg(i,j) = s%hg(i,j) + fx
-            ! 台帳(§140): 海から地下へ入った体積・地下から海へ出た体積
+            ! 台帳(§146): 海から地下へ入った体積・地下から海へ出た体積
             if (fx > 0.0) then
               sl%sw%vrow(j,8) = sl%sw%vrow(j,8) + real(fx, real64) * acell
             else
@@ -1077,7 +1077,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 台帳 salt.csv の 1 行を書く(記録間隔 dt_recrd ごとに m_main が呼ぶ。§140)
+! 台帳 salt.csv の 1 行を書く(記録間隔 dt_recrd ごとに m_main が呼ぶ。§146)
 !   現在の塩水の体積(地表 = Σ hss·gv·wfrac·A、地下 = Σ hgs·A。海セルを除く)と、出入りの累積。
 !   総和は行部分和の決定的な集約(par_sum_rows)。collective なので全ランクが呼ぶ
 !----------------------------------------------------------------------

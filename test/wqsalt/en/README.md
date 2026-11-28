@@ -7,7 +7,7 @@
 Verification of the features that let [water quality](../../../docs/en/users_guide/wq.md) handle
 substances concentrated by evaporation (salt and the like), and of the time-series input of
 [evapotranspiration](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap)
-(developer.md §139). Every case is built so that the water does not move, or its motion does not
+(developer.md §145). Every case is built so that the water does not move, or its motion does not
 affect the result, and is compared with analytical solutions and conservation laws. There is no
 reference.
 

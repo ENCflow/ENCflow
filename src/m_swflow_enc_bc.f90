@@ -167,7 +167,7 @@ module subroutine boundary_h(p, g, b, s, sx)
   ! 柱状量 cq1 と台帳の記録場 cqx が確保済み。浮遊砂・流木・瓦礫は運ばない =
   ! 取水側に残る。塩水層は下の ssc)
   cqc = s%wq_active .and. allocated(sx%cq1) .and. allocated(s%cqx)
-  ! 取水で地表の塩水層を水と一緒に運ぶか(淡塩2層の f_salt_struct >= 1。§140。次の時刻の
+  ! 取水で地表の塩水層を水と一緒に運ぶか(淡塩2層の f_salt_struct >= 1。§146。次の時刻の
   ! 塩水層厚 hss1 と台帳の記録場 hssx が確保済み)。0(既定)は運ばない = 取水側に残る
   ssc = s%salt_struct >= 1 .and. allocated(sx%hss1) .and. allocated(s%hssx)
 
@@ -230,7 +230,7 @@ module subroutine boundary_h(p, g, b, s, sx)
           s%cqx(j,6) = s%cqx(j,6) + dm
         end if
       end if
-      ! 吸い込みは地表の塩水層も系外へ持ち出す(f_salt_struct >= 1。台帳 out_struct_m3。§140)
+      ! 吸い込みは地表の塩水層も系外へ持ち出す(f_salt_struct >= 1。台帳 out_struct_m3。§146)
       if (ssc .and. b%src(isrc)%q < 0.0) then
         if (hb > sx%h1(i,j)) then
           call intake_salt(g, s, sx, i, j, hb, hb - sx%h1(i,j), dsv)
@@ -255,7 +255,7 @@ module subroutine boundary_h(p, g, b, s, sx)
   ! 吐口のない構造物(域外)の分は取水セルの行で台帳 out_intake_g へ。ため池から
   ! 汲む分はため池プール crs から、管路から汲むポンプの水は管路の水(wq_gwc_conc の
   ! 濃度)とみなし、送り先の水深の増分を記録場 fxco に積む(§30.10)
-  ! 地表の塩水層(ssc。淡塩2層の f_salt_struct >= 1。§140)も同じ形で運ぶ: 取水セルの塩水層から、
+  ! 地表の塩水層(ssc。淡塩2層の f_salt_struct >= 1。§146)も同じ形で運ぶ: 取水セルの塩水層から、
   ! 底層から先に(1)か混合比で(2)取り出した体積 sst を、水と同じセル数等分で送り先の塩水層へ
   ! 足す。吐口のない構造物(域外)の分は取水セルの行で台帳 out_struct_m3 へ。ため池・管路から
   ! 汲む水は塩水を持たない(塩水層は地表水 h の内数)
@@ -396,7 +396,7 @@ module subroutine boundary_h(p, g, b, s, sx)
         else
           sx%h1(i,j) = sx%h1(i,j) + qcell / s%gv(i,j)
         end if
-        ! 運んだ塩水の体積を水と同じセル数等分で、送り先の塩水層(gv・wfrac 基底)へ足す(§140)
+        ! 運んだ塩水の体積を水と同じセル数等分で、送り先の塩水層(gv・wfrac 基底)へ足す(§146)
         if (scell > 0.0) then
           if (chn%have_width) then
             sx%hss1(i,j) = sx%hss1(i,j) + scell / (s%gv(i,j) * chn%wfrac(i,j) * g%dx * g%dy)
@@ -499,7 +499,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! 取水(内部ソースの吸い込み・ポンプ・カルバート・分水)が水深 hb のセルから dh を汲むとき、
 ! 地表の塩水層(次の時刻の値 hss1。h1 と同じ基底)から取り出す厚さを決めて引き、その体積
-! dsv (m3) を返す(淡塩2層の f_salt_struct。§140)。
+! dsv (m3) を返す(淡塩2層の f_salt_struct。§146)。
 !   1: 底層から先に(取水口が底にある = ポンプ場の吸込槽・カルバートの呑口。鋭利界面で
 !      底にあるのは塩水なので、汲んだ分は塩水から先に出る。地下の井戸の「淡水から
 !      先に」と対)

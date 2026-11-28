@@ -1,5 +1,5 @@
 #!/bin/bash
-# saltledger: MPI 実行(N ランク)+ 検定(developer.md §140)
+# saltledger: MPI 実行(N ランク)+ 検定(developer.md §146)
 #   ./Run_MPI.sh [N](既定 2。N <= 4。どのケースも 8 行以上)
 # 全ケースを N ランクで回して Check_cases.sh で判定し、1 ランク(同じ実行ファイル)でも回して、
 # Log.txt・台帳 salt.csv・最後の塩水の分布(Hss・Hgs)をバイト比較する(台帳の行部分和の集約が

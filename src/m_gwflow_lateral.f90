@@ -658,7 +658,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   do_cg = present(cg)
   rgi = 1.0
   if (present(rginv)) rgi = rginv
-  ! 水質の溶解度(wq_csat。負 = 上限なし。§139)。同伴輸送のある層1の呼び出しだけが使う
+  ! 水質の溶解度(wq_csat。負 = 上限なし。§145)。同伴輸送のある層1の呼び出しだけが使う
   csg = -1.0
   if (do_cg) csg = s%cg_csat
   ! 河床交換能(§16.5): 層1のみ。河道セルと非河道セルの間のエッジ流量を
@@ -745,7 +745,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
         if (do_cg) then
           qmv = 0.0
           if (csg > 0.0) then
-            ! 溶解度の指定あり(wq_csat。§139): 水と一緒に動く濃度を溶解度で頭打ちにする
+            ! 溶解度の指定あり(wq_csat。§145): 水と一緒に動く濃度を溶解度で頭打ちにする
             ! (蒸発で水だけが抜けて cg/hg が溶解度を超えた分は、土に残って動かない)
             if (gq > 0.0) then
               if (cg(i,j) > 0.0) qmv = gq * rgi * min(cg(i,j) / hg(i,j), csg)
@@ -803,7 +803,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
         if (do_cg) then
           if (cg(i,j) > 0.0) then
             if (csg > 0.0) then
-              wm = rgi * min(cg(i,j) / (capc + fx), csg) * fx    ! 溶解度で頭打ち(§139)
+              wm = rgi * min(cg(i,j) / (capc + fx), csg) * fx    ! 溶解度で頭打ち(§145)
             else
               wm = rgi * cg(i,j) * (fx / (capc + fx))
             end if
