@@ -329,8 +329,8 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         ! 検査体積の水量(単位面積あたり): サブグリッド河道では h×wfrac
         ! (σ 有効時は矩形換算水深 sect_v(h)×wfrac)。連続式の水深換算
         ! (dh/wfrac、sect_v)と同じ定義で、q(セル幅あたりの流量)と整合する。
-        ! gv(建物空隙率)は v1 と同様に乗じない(圧力項の ×gve と同じ流儀は
-        ! 採らず、移流は輸送項として gv 非依存。§68.9)
+        ! 家屋の空隙率 gv も掛ける(fn_gv のとき。辺の流量が辺の通過率を含むので、空隙の中の
+        ! 水量で割ると空隙の中の流速の移流になる。§146。2026-11-28 までは掛けなかった = §68.9)
         hb = (vol_depth(i, j) + vol_depth(in, jn)) / 2
 
         ! 線 k 上のエッジ流速(基準セルから k 方向。確保範囲外は 0)
@@ -781,6 +781,7 @@ contains
       v = s%h(ci,cj)
     end if
     if (chn%have_width) v = v * chn%wfrac(ci,cj)
+    if (chn%have_gvw) v = v * s%gv(ci,cj)       ! 家屋の空隙率: 空隙の中の水量(辺の流量が通過率を含むので。§146)
   end function
 
   ! MUSCL の upup の向こうのセルが領域内で有効か(乾湿は見ない)。海セルは
@@ -1791,6 +1792,7 @@ contains
       v = s%h(ci,cj)
     end if
     if (chn%have_width) v = v * chn%wfrac(ci,cj)
+    if (chn%have_gvw) v = v * s%gv(ci,cj)       ! 家屋の空隙率: 空隙の中の水量(辺の流量が通過率を含むので。§146)
   end function
 
   ! MUSCL の upup の向こうのセルが領域内で有効か(枠外は鏡像。adv_prepare_mc と同じ)
@@ -2620,6 +2622,7 @@ contains
       v = s%h(ci,cj)
     end if
     if (chn%have_width) v = v * chn%wfrac(ci,cj)
+    if (chn%have_gvw) v = v * s%gv(ci,cj)       ! 家屋の空隙率: 空隙の中の水量(辺の流量が通過率を含むので。§146)
   end function
 
   pure function cell_ok(ci, cj) result(ok)

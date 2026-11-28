@@ -109,13 +109,14 @@ are in [Passage-width adjustment](passage_width.md).
 
 The depth of a cell is updated with the fluxes per unit width $`q_k`$
 (positive outward) through the eight edges; $`g_v`$ is the plan porosity
-after removing buildings (default 1).
+after removing buildings (default 1) and $`\phi_k`$ the passage ratio of the
+edge (the part not blocked by buildings; below).
 
 ```math
 h^{n+1}_{i,j} = h^n_{i,j}
  - \frac{\Delta t}{g_v\,\Delta x\,\Delta y}\sum_{k=1}^{8} L_k\,q_k,
 \qquad
-q_k = u_{n,k}\,h_{e,k}
+q_k = u_{n,k}\,h_{e,k}\,\phi_k
 ```
 
 $`h_{e,k}`$ is the edge depth: the mean of the two cells, capped by the
@@ -131,15 +132,26 @@ carries no flux. Mass is conserved exactly in this form: each flux
 $`q_k`$ is computed once per edge and used with opposite signs by its two
 cells.
 
-The void ratio $`g_v`$ multiplies only the storage (the $`g_v`$ on the left-hand
-side), not the edge flux $`q_k`$ (buildings do not narrow the passage width of an
-edge). Together with the $`g_v`$ in the pressure and friction terms of the momentum
-equation (§5), a porous cell passes the same amount of water at the same velocity as
-ground without buildings, and only the building drag term resists the flow. In
-porosity models written for the velocity in the pores, the edge flux is also
-multiplied by an edge porosity (Sanders et al.[^sanders08]), and the conveyance is
-smaller by that factor. This difference and an estimate of its size are in
-developer.md §145.11.
+**Building porosity and the passage ratio of an edge.** The momentum equation (§5)
+is written for the velocity $`u_n`$ in the pores between buildings, so the flux
+through an edge is the velocity in the pores × the depth × the width not blocked by
+buildings. The passage ratio $`\phi_k`$ of an edge is the harmonic mean of the
+porosities of the two cells, $`2\,g_{v,c}\,g_{v,n}/(g_{v,c} + g_{v,n})`$, and is 1 in
+runs without `fn_gv` (a single porosity without direction: a simplified version,
+built from the cell values, of the anisotropic models that give an edge porosity
+edge by edge (Sanders et al.[^sanders08])). In uniform flow with a uniform porosity,
+the discharge is $`g_v`$ times that of ground without buildings. The harmonic mean
+almost closes an edge leading to a cell almost covered by buildings ($`g_v`$ close to
+the lower limit `min_gv`), which keeps storage and flux in balance. It is not
+applied to the boundary faces of the grid frame for boundary inflow, free outflow
+and radiation, nor to the discharges given by the overflow formulas of levees,
+seawalls and paddy bunds. The reconstruction of the cell velocity (§4), the friction
+and the drag use the velocity in the pores, and the output cell fluxes M, N are
+fluxes per unit total width including the passage ratio. Uniform flow in a porous
+channel is compared with the theoretical value in
+[test/bldgdrag](../../../test/bldgdrag/en/README.md). Until 2026-11-28,
+$`\phi_k = 1`$, and a porous cell passed the same amount of water at the same
+velocity as ground without buildings (developer.md §146).
 
 ## 4. Reconstruction of the cell velocity
 
@@ -302,9 +314,8 @@ inundation ([geographic information](geoinfo.md)). In a comparison with a flume
 experiment ("Coarse grids with the buildings as porosity" in
 [examples/toce_urban](../../../examples/toce_urban/en/README.md)), a dense layout
 whose buildings block 40 % of the cross-section of a street, represented on a
-grid as coarse as the spacing of the rows of buildings, came close to the
-computation that resolves the buildings with four to eight times the default
-drag (part of it because the porosity does not multiply the edge flux; §3).
+grid as coarse as the spacing of the rows of buildings, comes close to the
+computation that resolves the buildings with a drag larger than the default.
 
 **Flux and wet/dry rules.** The updated velocity is multiplied by the edge
 depth, $`q = u_n h_e`$. On edges climbing to a cell with a higher bed, $`h_e`$
@@ -457,7 +468,9 @@ is checked through the conservation of the continuity equation by
 The drag of buildings (§5) has the coefficient $`k\,C_D`$ in STG, twice the
 $`k\,C_D/2`$ of ENC. With the same `cd`, `kk` and `fn_bb`, the building drag is
 twice as large in STG (multiplying the pressure and friction terms by $`g_v`$ and
-using $`\lambda_m`$ for the inertia are the same as in ENC).
+using $`\lambda_m`$ for the inertia are the same as in ENC). The continuity equation
+of STG does not multiply the edge flux by a porosity (the form of ENC before
+2026-11-28; §3).
 
 ## 10. Parameters
 

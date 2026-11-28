@@ -1015,6 +1015,9 @@ subroutine put_bc_faces(p, g, s, sx, i, j, kf, sd)
         mne1 = uve1 * h
         if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
       end select
+      ! 家屋の空隙率(fn_gv。§146): 自由流出・放射の面の流量も、空隙の中の流速 × 水深 × 通過率
+      ! (枠の面の通過率は自セルの空隙率)。区間流入(与えた流量)には掛けない
+      if (chn%have_gvw) mne1 = mne1 * s%gv(i,j)
       ! 過大な流出の抑制(流出方向のみ。momentum の抑制と同型で、
       ! 境界面ではフラグによらず適用。河道幅有効時は境界面の通過幅係数
       ! frw(§68.26。連続式が同じ係数を乗じる)と平面積率 wfrac で換算)

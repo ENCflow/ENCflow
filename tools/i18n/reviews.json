@@ -275,9 +275,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "8c75ac382ed979e4685bc397be60b592f298a1921beb900a09402d00fafc6e79",
-      "target_sha256": "7becc660c56a6ea07eb2e6d3333d1901410eaef9c1c1a170a77a9c92c80dd2c1",
-      "reviewer": "Claude (Claude Code session; encgrid: kk described as the correction of the drag coefficient of the group (sheltering < 1, blockage > 1), cd as the drag coefficient of a single building, §3 note that the porosity does not multiply the edge flux with Sanders et al. 2008, §8 table and the hint on kk; both files compared)",
+      "source_sha256": "fc0c62e34d125ddd90ad180697924179d5373be9a0e13c0daa9ac246d0d62342",
+      "target_sha256": "2da810bec4d86236aaf0adb3ec394e14ef5abb3206aca5c2d390f638a182b9ad",
+      "reviewer": "Claude (Claude Code session; encgrid: §3 continuity with the edge passage ratio (harmonic mean of the cell porosities), boundary faces and structures, test/bldgdrag reference; §5 toce sentence generalized; §9 STG continuity note; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "dcd9933a8d0281f5c8fa94c8051ced6ea0f40596d04851cedbabd90696c429e0",
-      "target_sha256": "4f25a8bc66bca9c23784ca287272742528f5cb0135a8cd61e45472955d3f32a0",
-      "reviewer": "Claude (Claude Code session; geoinfo: the porosity note extended with the conveyance of a porous cell and the product of cd and the group correction kk; both paragraphs compared)",
+      "source_sha256": "9c1c1de369d995c26b367e6ade8e4de6a9f382e33962edfe0d8d448b4bc8e42c",
+      "target_sha256": "999ae81b19db786f7a8b4cd80f6abaf14f8d2fe842f13c87ca717de0a7226d76",
+      "reviewer": "Claude (Claude Code session; geoinfo: porosity note rewritten for the edge passage ratio in the continuity equation; both paragraphs compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -4649,11 +4649,11 @@
     {
       "source": "test/bldgdrag/README.md",
       "target": "test/bldgdrag/en/README.md",
-      "source_sha256": "766bb95dee727201355271dabef392bb435a3012b373636ca933ff064fddc331",
-      "target_sha256": "0b4295d222fad0937cf2f2bc1ea7fabb81f302a4515e180352e9a1fcee482938",
-      "reviewer": "Claude (Claude Code session; new verification case for the building drag term (developer.md §107): Japanese and English written together; theory equations, settings, the table of the three configurations and the five checks compared line by line; values taken from the measured runs of Check_bldgdrag.py)",
+      "source_sha256": "21140629e3d7b34b966a260a50c493bddf1afa701626a00d1a9212bead99f503",
+      "target_sha256": "692dbd23229769ca4fe66577c9141e01c8f6111d408db087b76b3133972bb42a",
+      "reviewer": "Claude (Claude Code session; bldgdrag README: theory with q = gv V h and the passage ratio, new table values, dense q = 4 and 120 min, detection sentences; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-11-28"
     },
     {
       "source": "test/bmi_dam/README.md",

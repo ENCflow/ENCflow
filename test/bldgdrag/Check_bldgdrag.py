@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # bldgdrag 検定(developer.md §107)
 #   result_{shallow,deep,dense} の出力 H, V(x = X1〜X2)を読み、構成ごとに
-#     (1) 定常: 後半の 2 時刻(45 分・90 分)の水深の差が TOL_STEADY 以内
+#     (1) 定常: 後半の 2 時刻(45 分・90 分。dense は 60 分・120 分)の水深の差が TOL_STEADY 以内
 #     (2) 等流: 水面勾配が河床勾配 S に ±2 % で一致
-#     (3) 質量収支: 行ごとの V·h の和(断面流量)が Q に 1e-3 で一致
+#     (3) 質量収支: 行ごとの gv·V·h の和(断面流量)が Q に 1e-3 で一致
 #     (4) 家屋の抗力を含む等流の理論値に一致: 水深 h/h_u と流速 V/V_u が全行で 1 ± TOL_U
-#         (h_u は gv g S = [gv g n²/h^{4/3} + (kk·cd/2)(1 − gv)/B] V²、q = V h の解)
+#         (h_u は gv g S = [gv g n²/h^{4/3} + (kk·cd/2)(1 − gv)/B] V²、q = gv V h の解。V は空隙の中の
+#          流速で、辺の流量に空隙率が掛かる。developer.md §146)
 #   と、3 構成を通して
 #     (5) 家屋の抗力が効いている: 等流水深が、家屋のない水路のマニングの水深より深い
 #         (浅い構成で 1.05 倍以上、深い 2 構成で 1.5 倍以上)
@@ -33,13 +34,14 @@ def section(cfg):
     # 水面 = 河床(make_init.py と同じ式)+ 水深。区間の両端の差から水面勾配
     ws = [sum(h[j - 1][i] for j in range(j1, j2 + 1)) / W + Z0 - S * (i + 0.5) * DX for i in range(i1, i2)]
     slope = (ws[0] - ws[-1]) / ((i2 - i1 - 1) * DX)
-    qsum = sum(hr * vr for hr, vr in zip(hrow, vrow)) * DX
+    gv = CONFIGS[cfg]["gv"]
+    qsum = sum(gv * hr * vr for hr, vr in zip(hrow, vrow)) * DX
     return hrow, vrow, dsteady, slope, qsum
 
 
 ok = True
 for cfg, c in CONFIGS.items():
-    hu = uniform_depth(c); vu = c["q"] / hu; hm = manning_depth(c["q"])
+    hu = uniform_depth(c); vu = c["q"] / (c["gv"] * hu); hm = manning_depth(c["q"])
     hrow, vrow, dsteady, slope, qsum = section(cfg)
     qtot = c["q"] * W * DX
     print("%s: gv = %g, B = %g m, cd = %g, kk = %g, q = %g m2/s → 理論の等流 h_u = %.4f m, V_u = %.4f m/s"
@@ -49,9 +51,9 @@ for cfg, c in CONFIGS.items():
     g3 = abs(qsum / qtot - 1.0) < TOL_Q
     hr = max(abs(x / hu - 1.0) for x in hrow); vr = max(abs(x / vu - 1.0) for x in vrow)
     g4 = hr < TOL_U and vr < TOL_U
-    print("(1) %-7s 定常: 45 分と 90 分の水深の差の最大 %.2e m (< %.0e) : %s" % (cfg, dsteady, TOL_STEADY, "PASS" if g1 else "FAIL"))
+    print("(1) %-7s 定常: 後半の 2 時刻の水深の差の最大 %.2e m (< %.0e) : %s" % (cfg, dsteady, TOL_STEADY, "PASS" if g1 else "FAIL"))
     print("(2) %-7s 水面勾配 %.5f (S = %.5f, ±%.0f%%) : %s" % (cfg, slope, S, 100 * TOL_SLOPE, "PASS" if g2 else "FAIL"))
-    print("(3) %-7s 断面流量 Σ V h dy / Q = %.5f (±%.0e) : %s" % (cfg, qsum / qtot, TOL_Q, "PASS" if g3 else "FAIL"))
+    print("(3) %-7s 断面流量 Σ gv V h dy / Q = %.5f (±%.0e) : %s" % (cfg, qsum / qtot, TOL_Q, "PASS" if g3 else "FAIL"))
     print("(4) %-7s 理論の等流に一致: h/h_u = %.4f、V/V_u = %.4f(行ごとの最大の差 %.4f・%.4f、tol %.3f) : %s"
           % (cfg, sum(hrow) / W / hu, sum(vrow) / W / vu, hr, vr, TOL_U, "PASS" if g4 else "FAIL"))
     lim = 1.05 if cfg == "shallow" else 1.5

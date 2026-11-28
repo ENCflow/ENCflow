@@ -191,17 +191,15 @@ clusters in urban areas (numerical constants such as the drag
 coefficient are on the &list_sysparam side -- [shallow water flow
 chapter](swflow.md)).
 
-The porosity multiplies the storage of the cell and the coefficients of
-the pressure and friction terms; it does not change the passage width of
-the edges between cells (a porosity without direction; [ENC grid](encgrid.md)
-§3 and §5). A porous cell passes the same amount of water at the same
-velocity as ground without buildings, and only the building drag term
-resists the flow. It is a representation for coarse grids in which each building
-lies inside a cell. When a building is about the size of a cell, or almost
-covers a cell (gv close to 0), excluding the building cells from the domain
-mask (making them holes) matches better. A cell with gv close to 0 stores
-almost no water, and the depth in its pores can become unrealistically
-large. The building drag acts through the product of the drag coefficient
+The porosity multiplies the storage of the cell, the coefficients of the
+pressure and friction terms, and the edge flux (the passage ratio of an edge
+is the harmonic mean of the porosities of the two cells; a single porosity
+without direction; [ENC grid](encgrid.md) §3 and §5). In uniform flow with a
+uniform porosity, a porous cell passes gv times the water of ground without
+buildings at the same velocity. It is a representation for coarse grids in
+which each building lies inside a cell. When a building is about the size of
+a cell, excluding the building cells from the domain mask (making them holes)
+can match better. The building drag acts through the product of the drag coefficient
 of a single building cd and the correction of the drag coefficient of the
 group kk (below 1 for sheltering, above 1 for blockage). They are
 calibration quantities that depend on the density and layout of the
