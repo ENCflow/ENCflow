@@ -194,14 +194,19 @@ chapter](swflow.md)).
 The porosity multiplies the storage of the cell and the coefficients of
 the pressure and friction terms; it does not change the passage width of
 the edges between cells (a porosity without direction; [ENC grid](encgrid.md)
-§3 and §5). It is a representation for coarse grids in which each building
+§3 and §5). A porous cell passes the same amount of water at the same
+velocity as ground without buildings, and only the building drag term
+resists the flow. It is a representation for coarse grids in which each building
 lies inside a cell. When a building is about the size of a cell, or almost
 covers a cell (gv close to 0), excluding the building cells from the domain
 mask (making them holes) matches better. A cell with gv close to 0 stores
 almost no water, and the depth in its pores can become unrealistically
-large. The drag coefficients (cd, kk) are calibration quantities that
-depend on the density and layout of the buildings, and the defaults can be
-too small for a dense group of buildings. A comparison with a flume
+large. The building drag acts through the product of the drag coefficient
+of a single building cd and the correction of the drag coefficient of the
+group kk (below 1 for sheltering, above 1 for blockage). They are
+calibration quantities that depend on the density and layout of the
+buildings, and the defaults can be too small for a dense group of
+buildings. A comparison with a flume
 experiment is in "Coarse grids with the buildings as porosity" of
 [examples/toce_urban](../../../examples/toce_urban/en/README.md).
 

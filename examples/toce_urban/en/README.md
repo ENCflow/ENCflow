@@ -37,7 +37,7 @@ building porosity and size**.
 - **What does not match**: P2, just downstream of the inlet, is 1.2 to 1.8 times deeper than measured with every way of
   giving the inflow (the published computations match it; the reason is not known). The front reaches the city 0.2 to
   1.1 s early (the published computations are also early). Delaying the inflow by an assumed storage of the feeding
-  tank removes the difference of the arrival.
+  tank (area 1 to 2 m²) removes the difference of the arrival and reduces the RMSE in the city by 20 to 30 %.
 - **Diffusion term**: the eddy viscosity of the recommended zero-equation model is an order of magnitude smaller than
   the numerical diffusion of the advection term in this experiment, and the results hardly change (0.02 cm in the gauge
   series). A constant eddy viscosity several times the numerical diffusion (0.01 m²/s) changes them by 0.4 to 0.75 cm,
@@ -47,8 +47,9 @@ building porosity and size**.
   cells of the 2.5 cm grid), representing the buildings by the building porosity and size with the default drag
   coefficients gives depths in the city 30 to 40 % too low. With four to eight times the default drag, the error
   against the measurements is 0.99 to 1.05 cm (aligned) and 1.12 to 1.46 cm (staggered), close to the computations that
-  resolve the buildings (0.88 and 1.05 cm). The jump in front of the first buildings stays low, however, and the
-  difference between the aligned and staggered layouts is not represented. When a building is about the size of a cell
+  resolve the buildings (0.88 and 1.05 cm; part of the factor makes up for ENCflow's porosity not multiplying the edge
+  flux). The jump in front of the first buildings stays low, however, and the difference between the aligned and
+  staggered layouts is not represented. When a building is about the size of a cell
   (17.5 cm), holes match better than porosity.
 
 
@@ -295,8 +296,8 @@ inflow (`make sens`).
 | Inlet strip (base) | 0.88 | −0.98 | 12.0 | 1.05 | −1.07 | 12.0 |
 | Inlet strip, grid x axis along the inflow (`rin`) | 0.93 | −0.98 | 11.3 | 1.06 | −1.05 | 11.5 |
 | Boundary inflow on the west edge, same grid (`rin_qin`) | 1.01 | −1.42 | 10.9 | 1.10 | −1.50 | 10.7 |
-| Inlet strip, storage of a 1 m² tank (`ta1`) | ◆OA1R | ◆OA1A | ◆OA1P | ◆OS1R | ◆OS1A | ◆OS1P |
-| Inlet strip, storage of a 2 m² tank (`ta2`) | ◆OA2R | ◆OA2A | ◆OA2P | ◆OS2R | ◆OS2A | ◆OS2P |
+| Inlet strip, storage of a 1 m² tank (`ta1`) | 0.70 | −0.25 | 11.8 | 0.85 | −0.20 | 11.8 |
+| Inlet strip, storage of a 2 m² tank (`ta2`) | 0.61 | +0.55 | 11.5 | 0.79 | +0.60 | 11.5 |
 
 The measured maximum of P2 is 6.9 cm (aligned) and 7.1 cm (staggered).
 
@@ -306,7 +307,12 @@ The measured maximum of P2 is 6.9 cm (aligned) and 7.1 cm (staggered).
   measurement. The arrival becomes 0.4 s earlier, and the error in the city grows by 0.04 to 0.08 cm.
 - **Storage of the feeding tank**: assuming a tank area A, the rate of rise of the measured tank level (P1; 2 s moving
   mean) times A is subtracted from the pump discharge (`_ta<A>` in `make_init.py`). The inflow is delayed during the
-  rise and increases slightly during the recession. ◆TANKTEXT
+  rise and increases slightly during the recession. The arrival difference changes from −0.98 s to −0.25 s (1 m²) and
+  +0.55 s (2 m²) in the aligned layout, and from −1.07 s to −0.20 s and +0.60 s in the staggered layout, so it matches
+  the measurements for a tank area between 1 and 2 m². The error in the city also falls, from 0.88 to 0.70 and 0.61 cm
+  (aligned) and from 1.05 to 0.85 and 0.79 cm (staggered): 20 to 30 % of the RMSE of the base computation comes from the
+  shift of the arrival. The maximum depths fall slightly (mean error from −1 to −6 and −8 % aligned, from −7 to −10 and
+  −12 % staggered), and P2 hardly changes (12.0 to 11.8 and 11.5 cm).
 
 ### Depth maps
 
@@ -466,9 +472,11 @@ is B = 0.15 m.
 - **35 cm** (the spacing of the rows of buildings): every building lies inside one cell (gv = 0.82), and a cell in the
   city holds one building and the streets around it.
 
-The drag coefficients were compared at the default (C_D = 1.0, k = 0.5), twice the default (C_D = 2.0, a typical
-value for a square prism; Hoerner 1965), four times (also k = 1.0, no reduction by sheltering) and eight times
-(C_D = 4.0, k = 1.0) (`_dg2`, `_dg4`, `_dg8`). The computations are also compared with the buildings as holes on the
+The building drag acts through the product of the drag coefficient of a single building C_D (`cd`) and the
+correction of the drag coefficient of the group k (`kk`; below 1 for sheltering, above 1 for blockage)
+([ENC grid](../../../docs/en/users_guide/encgrid.md) §5). It was compared at the default (C_D = 1.0, k = 0.5), twice
+the default (C_D = 2.0, the value for a square prism; Hoerner 1965), four times (also k = 1.0, no correction) and
+eight times (C_D = 2.0, k = 2.0, a correction for blockage) (`_dg2`, `_dg4`, `_dg8`). The computations are also compared with the buildings as holes on the
 same grid (on 17.5 cm, each building is a hole of one cell) and without buildings (35 cm; `_bare`). The error of the
 maximum depth is the mean (with sign) of the errors (%) of P3 to P10.
 
@@ -495,10 +503,13 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
   computation with the buildings as holes (0.88 and 1.05 cm). The number of cells is 1/180 of the 2.5 cm grid.
 - **The drag coefficients need calibration.** The defaults are placeholder values within the range of the literature
   ([ENC grid](../../../docs/en/users_guide/encgrid.md) §5 and §8) and are too small for this dense group of buildings
-  (the buildings cover 18 % of a cell and block 43 % of the cross-section of a street). Blocking 43 % of the
-  cross-section makes the velocity beside a building 1.75 times the mean and the drag about 3 times larger, so a drag
-  coefficient referred to the mean velocity is several times the value of a single square prism (2.0) (our own
-  estimate). The coefficient that fits differs between the layouts: with eight times the default, the maximum depths
+  (the buildings cover 18 % of a cell and block 43 % of the cross-section of a street). There are two reasons. One is
+  blockage: blocking 43 % of the cross-section makes the velocity beside a building 1.75 times the mean and the drag
+  about 3 times larger, so the group correction k is above 1 (our own estimate). The other is that ENCflow's porosity
+  does not multiply the edge flux (ENC grid §3): a porous cell passes the same amount of water at the same velocity as
+  ground without buildings, and the drag makes up for the excess. A test with a modified working copy that multiplies
+  the edge flux by the porosity improved the match on 35 cm about as much as doubling the drag (developer.md §145.11).
+  The coefficient that fits differs between the layouts: with eight times the default, the maximum depths
   of the aligned layout slightly exceed the measurements (+1 %), while those of the staggered layout are still 17 % low.
 - **The difference between the aligned and staggered layouts is not represented.** The porosity has no direction, so
   on the 35 cm grid the aligned (20 buildings) and staggered (18 buildings) layouts differ only in the number of
@@ -538,7 +549,7 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
 - **Arrival**: the pump discharge enters the valley directly, so the storage of the feeding tank while its level rises
   (the caution in the paper) is missing, and the front reaches the city 0.2 to 1.1 s early. When the rate of rise of the
   measured tank level (P1) times an assumed tank area is subtracted from the discharge, the difference of the arrival
-  disappears (<!-- TANK -->). The size of the tank is unknown, so the base computation keeps the pump discharge as
+  disappears (−0.2 s with a 1 m² tank and +0.6 s with 2 m²; "How the inflow is given"). The size of the tank is unknown, so the base computation keeps the pump discharge as
   recommended in the paper.
 - **Recession**: after 30 s, the depths at many gauges are 10 to 30 % lower than measured. Including the storage of the
   tank hardly changes this ("How the inflow is given").
@@ -563,9 +574,11 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
   corners and so on) are set by the grid size.
 - **Coarse grids with the buildings as porosity**: the porosity has no direction, so differences in how easily water
   passes through a layout (aligned or staggered) are not represented. Phenomena of the size of a building, such as the
-  jump in front of it, are averaged over a cell and come out too low. The drag coefficients of the buildings are
-  calibration quantities that depend on the density and layout of the buildings, and the defaults (C_D = 1.0,
-  k = 0.5) are too small for this dense group of buildings ("Coarse grids with the buildings as porosity"). When a
+  jump in front of it, are averaged over a cell and come out too low. The porosity does not multiply the edge flux,
+  so a porous cell passes the same amount of water at the same velocity as ground without buildings. The drag
+  coefficients of the buildings are calibration quantities that depend on the density and layout of the buildings
+  (including the make-up for this excess conveyance), and the defaults (C_D = 1.0, k = 0.5) are too small for this
+  dense group of buildings ("Coarse grids with the buildings as porosity"). When a
   building is about the size of a cell, or almost covers a cell, holes match better.
 - **Downstream of the side walls on the modified topography**: the topography data are cut at Y = 4.8 to 8.4 m, and
   water downstream of the walls leaves at those edges. The gauges are inside the walls and the flow is supercritical,

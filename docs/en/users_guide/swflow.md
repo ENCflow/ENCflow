@@ -79,7 +79,7 @@ dynamic wave is the default are in
 | dv | 0.001 | lower bound of the depth used in the friction term (m) |
 | vv | 0.01 | lower bound of the velocity used in the friction term (m/s) |
 | gg | 9.8 | gravitational acceleration (m/s^2) |
-| cm / cd / kk | 2.0 / 1.0 / 0.5 | added-mass coefficient, drag coefficient and shielding factor of building clusters (used together with gv/bb of the geographic information; [geographic information chapter](geoinfo.md)) |
+| cm / cd / kk | 2.0 / 1.0 / 0.5 | added-mass coefficient of building clusters, drag coefficient of a single building and correction of the drag coefficient of the group (below 1 for sheltering, above 1 for blockage); used together with gv/bb of the geographic information ([geographic information chapter](geoinfo.md), [details](encgrid.md) §5) |
 
 ## Tuning the ENC computation (&list_enc)
 

@@ -131,6 +131,16 @@ carries no flux. Mass is conserved exactly in this form: each flux
 $`q_k`$ is computed once per edge and used with opposite signs by its two
 cells.
 
+The void ratio $`g_v`$ multiplies only the storage (the $`g_v`$ on the left-hand
+side), not the edge flux $`q_k`$ (buildings do not narrow the passage width of an
+edge). Together with the $`g_v`$ in the pressure and friction terms of the momentum
+equation (§5), a porous cell passes the same amount of water at the same velocity as
+ground without buildings, and only the building drag term resists the flow. In
+porosity models written for the velocity in the pores, the edge flux is also
+multiplied by an edge porosity (Sanders et al.[^sanders08]), and the conveyance is
+smaller by that factor. This difference and an estimate of its size are in
+developer.md §145.11.
+
 ## 4. Reconstruction of the cell velocity
 
 The cell-centre velocity $`(u, v)`$ is the average over the left/right
@@ -276,12 +286,25 @@ on the coefficients of the pressure and friction terms and on the effective iner
 coefficient $`\lambda_m`$). Uniform flow including this term is compared with the
 theoretical value in [test/bldgdrag](../../../test/bldgdrag/en/README.md).
 
-$`C_D`$ (`cd`, default 1.0) is a typical drag coefficient of a square
-column, $`k`$ (`kk`, default 0.5) a reduction factor for the shielding
-within a building cluster and $`c_m`$ (`cm`, default 2.0) the added-mass
-coefficient. These are **empirical defaults** within the range of
-published values; calibrate them together with the roughness when
-reproducing urban inundation ([geographic information](geoinfo.md)).
+$`C_D`$ (`cd`, default 1.0) is the drag coefficient of a single building,
+$`k`$ (`kk`, default 0.5) a **correction of the drag coefficient of the
+group**, and $`c_m`$ (`cm`, default 2.0) the added-mass coefficient. $`k`$ is
+not a separate term added to the drag but a factor on it, and only the
+product $`k\,C_D`$ (the effective drag coefficient of the building cluster)
+affects the computation. A building in a group that lies in the wake of an
+upstream building receives less drag than it would alone (sheltering,
+$`k < 1`$); when buildings stand densely and the flow between them speeds up,
+the drag expressed with the mean velocity is larger than for a single
+building (blockage, $`k > 1`$). Which one wins depends on the layout and the
+density. These are **empirical defaults** within the range of published
+values; calibrate them together with the roughness when reproducing urban
+inundation ([geographic information](geoinfo.md)). In a comparison with a flume
+experiment ("Coarse grids with the buildings as porosity" in
+[examples/toce_urban](../../../examples/toce_urban/en/README.md)), a dense layout
+whose buildings block 40 % of the cross-section of a street, represented on a
+grid as coarse as the spacing of the rows of buildings, came close to the
+computation that resolves the buildings with four to eight times the default
+drag (part of it because the porosity does not multiply the edge flux; §3).
 
 **Flux and wet/dry rules.** The updated velocity is multiplied by the edge
 depth, $`q = u_n h_e`$. On edges climbing to a cell with a higher bed, $`h_e`$
@@ -388,7 +411,7 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
 | dv | 0.001 m | lower bound of the depth $`h_f`$ in the friction term | **numerical** bounds the divergence of $`h^{-4/3}`$. Keep it comparable to dd |
 | vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** limits the one-step acceleration when the friction vanishes at the start of motion from rest. Being semi-implicit, a smaller value means less friction right after the start |
 | gg | 9.8 m/s² | gravitational acceleration | **customary value** rounded standard gravity 9.80665 |
-| cm / cd / kk | 2.0 / 1.0 / 0.5 | added mass, drag and shielding coefficients of buildings (§5) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
+| cm / cd / kk | 2.0 / 1.0 / 0.5 | added-mass coefficient, drag coefficient of a single building and correction of the drag coefficient of the group (§5) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
 | f_friction_fastmath | 0 | level of the table approximation of $`h^{-4/3}`$ in the friction term | **numerical** exact by default; the regression references use level 0 (below) |
 
 **Where to look when revising the defaults**
@@ -401,7 +424,9 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
 - For the building coefficients cm, cd and kk, experimental and numerical
   studies of building-cluster resistance report added mass 1–2 and drag
   1–2. Move them together with the roughness while comparing with
-  observed urban inundation.
+  observed urban inundation. The group correction kk can be below 1
+  (sheltering) or above 1 (blockage) depending on the layout and the
+  density (§5).
 
 **Fast friction (`f_friction_fastmath`).** The evaluation of $`h^{-4/3}`$
 is replaced by a table equally spaced in $`\log h`$ between $`d_d`$ and 30 m
@@ -468,6 +493,7 @@ non-hydrostatic correction are in the tables of their own pages.
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the eight-neighborhood connected collocated grid and the passage-width allocation)
 [^iwasa80]: Iwasa, Y., Inoue, K. and Mizutori, M. (1980): A study on the numerical analysis of the hydraulics of inundation flows (title translated; in Japanese). *Annuals of the Disaster Prevention Research Institute, Kyoto University*, 23 B-2, 305–317. (cell-centred depth / face-flux arrangement and the semi-implicit friction)
 [^sd03]: Stelling, G. S. and Duinmeijer, S. P. A. (2003): A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. *Int. J. Numer. Meth. Fluids*, 43, 1329–1354. (conservative staggered scheme; upwind depth in the continuity equation)
+[^sanders08]: Sanders, B. F., Schubert, J. E. and Gallegos, H. A. (2008): Integral formulation of shallow-water equations with anisotropic porosity for urban flood modeling. *J. Hydrol.*, 362, 19–38. doi:10.1016/j.jhydrol.2008.08.009
 [^ni19]: Ni, Y., Cao, Z. and Liu, Q. (2019): Mathematical modeling of shallow-water flows on steep slopes. *J. Hydrol. Hydromech.*, 67(3), 252–259. doi:10.2478/johh-2019-0012. (effective gravity $`g\cos^2\theta`$ on steep slopes)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (uniform flow in steep channels: Manning law with the bed-normal depth and the sine of the slope)
 [^ve14]: Van Emelen, S., Zech, Y. and Soares-Frazão, S. (2014): Limitations of the shallow water assumptions for problems involving steep slopes: Application to a dike overtopping test case. In: Schleiss et al. (Eds.), *River Flow 2014*, Taylor & Francis, London, 1669–1677. (classical and modified shallow water equations in slope and horizontal coordinates compared; uniform flow differs above 10°)
