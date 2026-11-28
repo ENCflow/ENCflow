@@ -38,6 +38,11 @@ building porosity and size**.
   giving the inflow (the published computations match it; the reason is not known). The front reaches the city 0.2 to
   1.1 s early (the published computations are also early). Delaying the inflow by an assumed storage of the feeding
   tank removes the difference of the arrival.
+- **Diffusion term**: the eddy viscosity of the recommended zero-equation model is an order of magnitude smaller than
+  the numerical diffusion of the advection term in this experiment, and the results hardly change (0.02 cm in the gauge
+  series). A constant eddy viscosity several times the numerical diffusion (0.01 m²/s) changes them by 0.4 to 0.75 cm,
+  but the match improves in the staggered layout and worsens in the aligned layout, so it does not improve
+  systematically.
 - **Coarse grids with the buildings as porosity**: on a 35 cm grid, the spacing of the rows of buildings (1/180 of the
   cells of the 2.5 cm grid), representing the buildings by the building porosity and size with the default drag
   coefficients gives depths in the city 30 to 40 % too low. With four to eight times the default drag, the error
@@ -399,6 +404,45 @@ at 0° from 8 neighbours at 0°, and of 4 neighbours at 45° from 4 neighbours a
   set by other factors larger than the properties of the grid (the inlet, the local three-dimensional flow).
 
 
+## Diffusion term
+
+![No diffusion, zero-equation model and constant eddy viscosity](figs/diffusion.png)
+
+The two experiments with the original topography and the Low inflow, aligned and staggered, were computed on the 2.5 cm
+grid with the diffusion term of the momentum equations (horizontal diffusion of momentum by an eddy viscosity;
+[diffusion term](../../../docs/en/users_guide/diffusion.md)) (`make sens`). The base computation has no diffusion term,
+as by default.
+
+- **Zero-equation model** (`_dfz`; `f_diffusion_term = 2`): the eddy viscosity is set from the bottom friction,
+  ν = α u* h (α = κ/6 ≈ 0.068; Elder 1959). This is the recommended setting when the diffusion term is used. In the
+  flow of this experiment (depth 2 to 10 cm, velocity 0.5 to 1.5 m/s, n = 0.0162), ν ≈ 0.7 to 8 × 10⁻⁴ m²/s (an
+  estimate from the formula).
+- **Constant eddy viscosity of 0.01 m²/s** (`_dfc`; `f_diffusion_term = 1`): a deliberately large value, 2 to 5 times
+  the transverse numerical diffusion of the diagonal edges of the advection term (≈ 0.15|u|Δ = 0.002 to 0.006 m²/s;
+  [numerical diffusion of diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md)), and 20 % of the
+  stability limit of the explicit scheme, Δx²/(2.83 Δt) = 0.055 m²/s.
+
+| Diffusion term | Aligned: vs measured (cm) | Aligned: vs none (cm) | Aligned: error of max. depth (%) | Staggered: vs measured (cm) | Staggered: vs none (cm) | Staggered: error of max. depth (%) |
+|---|---|---|---|---|---|---|
+| None (base) | 0.88 | — | −1 | 1.05 | — | −7 |
+| Zero-equation model | 0.88 | 0.02 | −1 | 1.04 | 0.02 | −7 |
+| Constant eddy viscosity 0.01 m²/s | 1.04 | 0.75 | +12 | 0.89 | 0.44 | −5 |
+
+- **With the zero-equation model the results hardly change**: the gauge series differ by 0.02 cm (0.04 cm at most),
+  less than a tenth of the change when the grid spacing is halved (0.25 to 0.30 cm). The maps of the maximum depth
+  differ by 0.3 mm on average over the cells. The eddy viscosity is only 1/3 to 1/80 of the numerical diffusion of the
+  advection term (the same caution as in §6 of the [diffusion term](../../../docs/en/users_guide/diffusion.md) page).
+- **An eddy viscosity several times the numerical diffusion (0.01 m²/s) changes the results, but does not improve the
+  match systematically**: the velocities are smoothed (the mean of the map of the maximum velocity goes from 0.95 to
+  0.98 m/s to 0.85 to 0.86 m/s) and the gauge series change by 0.4 to 0.75 cm. In the staggered layout P6 and P8 around
+  building 13 match better and the error against the measurements falls from 1.05 to 0.89 cm; in the aligned layout the
+  maximum of P5 at the crossing rises to 7.1 cm (3.8 cm measured) and the error grows from 0.88 to 1.04 cm. The
+  excess at P2, just downstream of the inlet, falls from 12.0 to 10.5 cm but stays 1.5 times the measurements (6.9 and
+  7.1 cm). The arrival is 0.2 to 0.3 s later.
+- The accuracy of reproducing this experiment is not set by the diffusion term. The three-dimensional flow around the
+  buildings (separation, eddies, the inside of the jumps) cannot be represented by a depth-averaged eddy viscosity
+  ("What this model cannot represent, and limits of accuracy").
+
 ## Coarse grids with the buildings as porosity
 
 ![Coarse grids with the buildings as porosity and size](figs/porosity.png)
@@ -507,8 +551,9 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
   without a step.
 - **Local flow**: the maximum depths of P5 at the centre of a crossing (aligned layout) and of P6 and P8 around building
   13 (staggered layout) are off by 15 to 80 %. The three-dimensional flow around the buildings (separation, eddies, the
-  inside of the jump), friction on the building walls and the eddy viscosity of turbulence are not included. The
-  published shallow-water computations are also off at the same gauges.
+  inside of the jump) and friction on the building walls are not included. Adding a depth-averaged eddy viscosity (the
+  diffusion term) does not reduce these differences systematically ("Diffusion term"). The published shallow-water
+  computations are also off at the same gauges.
 - **Noise of the measurements**: the records have spikes of noise of 0.5 to 1 cm, and the raw maximum reads that much
   higher (the errors of the maximum depth include this noise).
 - **Grid**: with 2 cells or fewer per side of a building (10 cm grid), the jump in front of the buildings and the depths
@@ -579,6 +624,8 @@ The files in `data_testa/` were made from the following data.
   doi:10.1002/2016WR020055
 - Mustafa, A. and Szydłowski, M. (2021): Application of different building representation techniques in HEC-RAS 2-D for
   urban flood modeling using the Toce River experimental case. *PeerJ*, 9, e11667. doi:10.7717/peerj.11667
+- Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560.
+  doi:10.1017/S0022112059000374
 - Sanders, B. F., Schubert, J. E. and Gallegos, H. A. (2008): Integral formulation of shallow-water equations with
   anisotropic porosity for urban flood modeling. *J. Hydrol.*, 362, 19–38. doi:10.1016/j.jhydrol.2008.08.009
 - Hoerner, S. F. (1965): *Fluid-Dynamic Drag*. Published by the author, Midland Park, NJ. (Cited as the source of the
