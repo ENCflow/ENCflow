@@ -1,0 +1,473 @@
+# toce_urban — A flume experiment of a flood flowing through an idealised city (Testa et al. 2007) computed and compared with the depth gauges (dependence on grid size and grid orientation)
+
+> English mirror of examples/toce_urban/README.md. The Japanese file is the master copy.
+
+[日本語](../README.md)
+
+This example computes the experiment of Testa et al. (2007; EU project IMPACT), in which concrete blocks 15 cm on a
+side were placed in an aligned or a staggered layout in a 1:100 model of the Toce River valley (CESI, Milan), and a
+pump suddenly filled a feeding tank at the upstream end to flood the "city". The results are compared with the
+measurements of 10 depth gauges. A strong hydraulic jump forms in front of the buildings and the flow inside the city
+is a mix of oblique waves and reflections, so the experiment is often used to validate models of urban flooding
+(Simons et al. 2014, Costabile et al. 2017, Xia et al. 2017, Mustafa and Szydłowski 2021 and others).
+The example uses the published original data (topography, building positions, pump discharge and gauge records) as
+they are, computes **the 12 experiments** (2 topographies × 2 building layouts × 3 inflows), and, for the two
+experiments with the original topography and the Low inflow that the literature computes, checks how much the
+results change with **the grid size** (10, 5, 2.5 and 1.25 cm) and **the grid orientation** (0°, 22.5°, 45° and −8°
+to the rows of buildings).
+
+**Summary of the results** (base: 2.5 cm grid with the sides of the buildings along the grid):
+
+- **The depths in the city match about as well as the published shallow-water computations.** Over the 12
+  experiments, the mean RMSE of the eight gauges in the city (P3 to P10) is 0.74 to 1.32 cm (about 20 % of the depth).
+  For the three experiments computed in the literature it is 0.88, 1.05 and 1.32 cm, in the same band as the published
+  shallow-water computations (0.72 to 1.5 cm) and smaller than the diffusive-wave computations (1.20 to 2.9 cm). The
+  gauges that are hard to match (P5 at a crossing in the aligned layout, P6 and P8 around building 13 in the staggered
+  layout) are the same as in the published computations.
+- **Grid size**: with at least 3 cells per side of a building (5 cm grid), the error against the measurements does not
+  depend on the grid. With 1 to 2 cells (10 cm), the error of the staggered layout grows by 30 % and the jump in front
+  of the first buildings comes out too low. The computations on 2.5 cm and 1.25 cm still differ by about 0.25 cm in the
+  gauge series (about 5 % of the depth).
+- **Grid orientation**: rotating the rows of buildings by 22.5°, 45° or −8° to the grid does not change the error
+  against the measurements. The computations differ from each other by 0.18 to 0.31 cm, about the same as the change
+  from a 5 cm to a 2.5 cm grid. With the eight neighbours of the ENC grid, the dependence on the orientation is about
+  40 % of that with four neighbours (no diagonal edges).
+- **What does not match**: P2, just downstream of the inlet, is 1.2 to 1.8 times deeper than measured with every way of
+  giving the inflow (the published computations match it; the reason is not known). The front reaches the city 0.2 to
+  1.1 s early (the published computations are also early). Delaying the inflow by an assumed storage of the feeding
+  tank removes the difference of the arrival.
+
+
+![Layout of the experiment and inflow hydrographs](figs/setup.png)
+
+## The experiment and the data
+
+- **The model**: the upstream 5 m of a 1:100 concrete model (50 m long) of the Toce River valley. The buildings are
+  concrete cubes 15 cm on a side, spaced 0.35 m apart (streets 0.20 m wide), and the rows are tilted by −8.0° to
+  the X axis of the original data. There are four combinations of topography and layout (figure above).
+
+  | Configuration | Topography | Buildings |
+  |---|---|---|
+  | Original, aligned (OA) | the original valley (with a meandering river bed) | 4 rows × 5 = 20 buildings |
+  | Original, staggered (OS) | same | the lines of buildings 6 to 10 and 16 to 20 shifted across the valley by half a spacing (0.175 m), buildings 10 and 20 removed: 18 buildings |
+  | Modified, aligned (MA) | two masonry side walls (0.3 m high) placed in the valley and the river bed filled | aligned without 1, 6, 11 and 16: 16 buildings |
+  | Modified, staggered (MS) | same | staggered without 1, 6, 11 and 16: 14 buildings |
+
+- **Inflow**: a pump fills the feeding tank at the upstream end, and the water overflowing the tank runs into the
+  valley. Each configuration has three inflow intensities (Low, Medium, High; peaks of 96 to 184 L/s on the original
+  topography and 53 to 111 L/s on the modified one), High being the strongest that does not overtop the front
+  buildings. The pump discharge was recorded ((c) and (d) in the figure above). The paper states that the pump
+  discharge can be taken as the inflow to the valley (except at the very beginning, when the tank level rises by a
+  few centimetres).
+- **Measurements**: 10 electrical conductivity gauges (P1 to P10, positions in Table 2 of the paper) recorded the
+  depth every 0.2 s from 0 to 60 s. P1 is inside the feeding tank, P2 at the entrance of the valley, P3 and P4 in
+  front of the first row of buildings, P5 to P9 among the buildings (P6 to P9 around building 13), and P10 at the
+  downstream end of the city. The valley is initially dry (a thin film from a previous run may remain).
+- **Roughness**: the Manning coefficient n = 0.0162 recommended by the experimental team (Section 6.4 of the paper).
+- **Data used by this example** (`data_testa/`, made from the original data by `extract_testa.py`; source and terms
+  of use at the end):
+
+  | File | Contents |
+  |---|---|
+  | `SHORT_TOCE_ORI.DAT.gz` | original topography (X Y Z at 5 cm spacing, 13741 points; the original file gzipped) |
+  | `SHORT_TOCE_MOD.DAT.gz` | modified topography (river bed filled and extended upstream; 9928 points). The side walls are not included |
+  | `Houses_aligned.dat`, `House_staggered.dat` | the four corners of each building (20 aligned, 18 staggered; original files) |
+  | `OA_Low.csv` to `MS_High.csv` | time (s), pump discharge (L/s) and depth (cm) at P1 to P10 of the 12 experiments (Excel values rounded to 4 decimals) |
+  | `Readme.txt` | terms of use of the original data (original file) |
+
+  The coordinates of the ends of the side walls (Table 1 of the paper) and of the gauges (Table 2) are written in
+  `make_init.py`.
+
+## How the input is made
+
+`make_init.py` writes, for each case, the grid input (`input_<configuration>_dx<grid>_r<orientation>/`) and the
+settings (`param_<case>.txt`).
+
+- **Grid and orientation**: square cells. The coordinates of the original data are rotated by α = φ − θb into grid
+  coordinates (θb = −8.0° is the angle of the rows of buildings in the original data, φ the angle of the rows to the
+  grid). The base is φ = 0° (the sides of the buildings along the grid), with the origin placed so that the sides of
+  the buildings lie on cell boundaries. The spacing 0.35 m and the half spacing 0.175 m are multiples of 2.5 cm and
+  1.25 cm, so on these two grids every building of both layouts is exactly 6 × 6 or 12 × 12 cells. On the 5 cm grid the
+  buildings of the shifted rows of the staggered layout are also 3 × 3 cells (the origin is shifted by 1 mm so that no
+  side falls on cell centres), and on the 10 cm grid a building is 1, 2 or 4 cells (1 to 2 cells per side).
+- **Elevation**: bilinear interpolation of the original data (points at 5 cm spacing) to the cell centres. On the
+  original topography, cells higher than 7.95 m (the high ground on both sides of the valley) are excluded from the
+  domain. In the computation water only reaches cells up to 7.83 m.
+- **Buildings**: cells whose centre lies inside a building are excluded from the domain (holes; the walls of the
+  buildings are staircases of the grid). The buildings are not overtopped.
+- **Side walls** (modified topography): the domain is the area between the two walls, plus the area of the
+  topography data downstream of the line joining the downstream ends of the walls (the walls are staircases of the
+  grid).
+- **Inflow**: the inflow section is the line joining the upstream ends of the side walls (on the original
+  topography it is the upstream edge of the topography data), and the inflow direction is −23.4°, normal to the
+  section (−23.5° in the paper). A strip 0.2 m wide is placed upstream of the section (the inlet strip), and the pump
+  discharge (negative values set to 0) is added uniformly to the cells of the strip (`&list_bound_source`). The
+  elevation of the strip is the elevation just downstream of the section, extended upstream unchanged, so there is no
+  step between the strip and the valley. The water flows from the strip over the section into the valley, normal to
+  the section. On the original topography the strip is limited to the low part of the valley (where the elevation of
+  the section is less than its lowest value + 0.2 m; 2.7 m long; on the modified topography the 1.845 m between
+  the side walls).
+- **Downstream end**: a band 5 cm wide at the downstream end of the topography data (on the modified topography also
+  the left and right edges downstream of the side walls) is made of stage cells with a water level of −999 m (free
+  outlets). The downstream end is more than 1.5 m downstream of P10. The valley slope there is about 1.4 %, and
+  uniform flow with roughness 0.0162 at depths of 3 to 8 cm is supercritical with Froude numbers of 1.3 to 1.5, so the
+  treatment of the downstream end hardly affects the gauges (Section 6.3 of the paper also recommends a free outflow).
+- **Gauges**: probes record the value of a cell (no interpolation), so probes are placed at the centres of the four
+  cells around each gauge that are inside the domain, and the post-processing averages them with bilinear weights
+  (weights in `input_*/probes.csv`). For P1 (inside the feeding tank), the water level of the cell with the lowest
+  elevation in the most upstream row of the inlet strip is recorded, and its height above the lowest elevation of the
+  inflow section is compared with the rise of the tank level (the measurement takes the initial level as 0).
+
+What the paper does not state is set as follows.
+
+- **Feeding tank**: its shape and size are unknown. The inlet strip has almost none of the storage that goes with
+  the rise of the tank level (a few to 14 cm), and the pump discharge enters the valley directly (as recommended in
+  the paper). How the overflow from the tank is distributed along the section is set by the elevation profile of the
+  section.
+- **A step at the inlet**: when the feeding tank was represented as a deep tank (bottom 0.3 m below the section), on
+  the 2.5 cm grid the water surface dropped 0.2 m across the single edge between the tank and the section, and the
+  tank level rose to three times the height of the weir formula ("What this model cannot represent, and limits of
+  accuracy"). The inlet is therefore a strip without a step.
+- **Downstream of the side walls**: the topography data of the modified topography are cut at Y = 4.8 to 8.4 m.
+  Water reaching these edges downstream of the walls leaves through free outlets (the real valley is wider).
+
+## Settings of the computation
+
+| Case | Configuration | Inflow | Grid | Orientation φ | Input |
+|---|---|---|---|---|---|
+| `oa_l` to `ms_h` (12) | OA, OS, MA, MS | l, m, h = Low, Medium, High | 2.5 cm | 0° | `param.txt` (`ma_h`), `param_<case>.txt` |
+| `oa_l_dx10`, `_dx5`, `_dx1p25` | OA, OS | Low | 10, 5, 1.25 cm | 0° | same |
+| `oa_l_r22p5`, `_r45`, `_rdtm` | OA, OS | Low | 2.5 cm | 22.5°, 45°, −8.0° (axes of the original data) | same |
+| `oa_l_4nb`, `_r45_4nb` | OA, OS | Low | 2.5 cm | 0°, 45°; four-neighbour control (`p_diagratio = 0`) | same |
+| `oa_l_rin`, `_rin_qin` | OA, OS | Low | 2.5 cm | 15.4° (grid x axis = inflow direction); `_qin` uses a boundary inflow on the west edge instead of the inlet strip | same |
+| `oa_l_ta1`, `_ta2` | OA, OS | Low (storage of a feeding tank of 1 or 2 m² subtracted) | 2.5 cm | 0° | same |
+
+| Item | Value | Reason |
+|---|---|---|
+| Duration | 0 to 60 s | same as the measurements. t = 0 is the start of the record; the pump starts at 2 to 8 s |
+| Time step | 0.16 Δx (0.004 s at 2.5 cm) | the maximum Courant number is about 0.4 |
+| Roughness | n = 0.0162 (everywhere) | Section 6.4 of the paper. No friction on the building walls |
+| Initial condition | everything dry | Section 6.1 of the paper |
+| Output | gauges every 0.2 s, depth maps every 1 s (until 30 s), maximum depth and velocity | |
+
+Everything else is the default (the dynamic-wave shallow water equations, momentum-conservative advection).
+
+## How to run
+
+```bash
+cd examples/toce_urban
+make              # links to the executable, and the input and settings of all cases (make_init.py)
+make run          # the 12 experiments (2.5 cm grid, 0°)
+make figs         # figures and tables (Japanese and English)
+make sens         # the 24 cases with other grid sizes and orientations, four neighbours, other inflows (optional)
+```
+
+On a 4-core computer with 4 threads, a case on the modified topography takes 3 to 4 minutes and a case on the original
+topography about 5 minutes; the 12 experiments took about 50 minutes in total. The 24 cases of `make sens` take about
+3 hours, including the two 1.25 cm cases (38 to ◆OS125MIN minutes each).
+
+To rebuild `data_testa/` from the original data, obtain Supplemental Information 1 of Mustafa and Szydłowski (2021)
+(`peerj-09-11667-s001.zip`) and run `python3 extract_testa.py peerj-09-11667-s001.zip` (needs `xlrd`; not needed for
+the computation and the figures).
+
+## Results
+
+The numbers are copied from the tables printed by `python3 plot_results.py` (Tables 1 to 6).
+
+### Metrics
+
+- **RMSE**: root-mean-square error (cm) at the measurement times (every 0.2 s) from 0 to 60 s. Negative measured depths
+  (noise before the arrival) are read as 0 (appendix of the paper).
+- **Relative error**: Σ|measured − computed| / Σ measured × 100 (%) (equation 21 of Simons et al. 2014).
+- **Error of the maximum depth**: (computed maximum − measured maximum) / measured maximum × 100 (%). The measured
+  maximum is the raw value, including spikes of noise.
+- **Arrival**: the first time the depth reaches 1 cm (s). Difference = computed − measured (negative: the computation
+  is early).
+- Following the literature (Costabile et al. 2017, Mustafa and Szydłowski 2021), the mean over the eight gauges in the
+  city, P3 to P10, is the main metric.
+
+### The 12 experiments
+
+![Gauges P2 to P10 of the four configurations with the High inflow](figs/high.png)
+
+| Configuration | Inflow | Mean RMSE P3-P10 (cm) | Mean absolute error of the maximum depth (%) | Mean arrival difference (s) | Maximum of P2 (computed / measured) |
+|---|---|---|---|---|---|
+| Original, aligned | Low, Medium, High | 0.88, 0.93, 1.11 | 16.5, 16.6, 14.8 | −0.98, −0.47, −0.65 | 1.74, 1.73, 1.84 times |
+| Original, staggered | same | 1.05, 1.29, 1.32 | 14.4, 13.3, 11.1 | −1.07, −1.03, −0.68 | 1.69, 1.51, 1.42 times |
+| Modified, aligned | same | 0.74, 0.88, 1.00 | 13.3, 17.9, 19.2 | −0.65, −0.38, −0.15 | 1.42, 1.33, 1.24 times |
+| Modified, staggered | same | 0.74, 0.94, 1.09 | 14.8, 11.9, 15.4 | −0.75, −0.60, −0.37 | 1.40, 1.32, 1.25 times |
+
+- **Gauges in the city**: over the 12 experiments, the mean RMSE of P3 to P10 is 0.74 to 1.32 cm and the mean
+  absolute error of the maximum depth is 11 to 19 %. The RMSE grows with the inflow, but relative to the depth (the
+  mean relative error of P3 to P10, 17 to 21 %) it hardly changes. The rise of the hydraulic jump in front of the
+  buildings, and the size and the shape in time of the depths inside the city, are reproduced in every
+  configuration.
+- **Gauges that are hard to match**: P5 in the aligned layout (the centre of a crossing of four streets) has a maximum
+  depth 31 to 81 % too large. P8 in the staggered layouts (beside building 13) is 16 to 41 % too small, and P6 of the
+  original topography with the staggered layout (in front of building 13) is 13 to 15 % too small. On the modified
+  topography, P3 and P4 (the jump in front of the first buildings) are 9 to 23 % too small. Simons et al. (2014) also
+  over-predict P5 (relative error 51.6 %), and Xia et al. (2017) also under-predict P6 and P8.
+- **Recession**: averaged after 30 s, the depth at P3, P7 and P8 is 0.6 to 0.9 times the measurement in most
+  experiments (P2 and P5 of the aligned layout are too large).
+- **Arrival**: the front reaches the city 0.2 to 1.1 s earlier than measured (mean of P3 to P10), about 1 s for the
+  original topography with the Low inflow.
+- **P2 (entrance of the valley)**: the computation is 1.24 to 1.84 times deeper than the measurement, with an RMSE of
+  1.1 to 5.5 cm ("What this model cannot represent, and limits of accuracy").
+
+### Comparison with published computations
+
+![Gauges P2 to P10 with the original topography and the Low inflow](figs/low.png)
+
+For the experiments computed in the literature (original topography, Low inflow, aligned and staggered, and the
+staggered layout with the High inflow), the same metrics are compared. The grids, the representation of the
+buildings and the inflow differ between the studies (see the note below the table).
+
+| Experiment | Metric | ENCflow (2.5 cm) | Literature |
+|---|---|---|---|
+| Original, aligned, Low | mean RMSE P3-P10 (cm) | 0.88 | Costabile et al.: 1.11 (shallow water), 1.20 (diffusive wave); Mustafa and Szydłowski: 0.72 |
+| | mean absolute and mean error of the maximum depth (%) | 16.5, −1.3 | Costabile et al.: 17.2, −0.5 (shallow water); 24.3, −19.2 (diffusive wave) |
+| | mean relative error P3-P10 (%) | 19.5 | Simons et al.: 18.0 |
+| Original, staggered, Low | mean RMSE P3-P10 (cm) | 1.05 | Costabile et al.: 0.84 (shallow water), 1.59 (diffusive wave); Mustafa and Szydłowski: 0.80; Xia et al.: 1.10 (from the figure) |
+| | mean absolute and mean error of the maximum depth (%) | 14.4, −6.8 | Costabile et al.: 13.6, −5.5 (shallow water); 32.8, −31.2 (diffusive wave) |
+| | mean arrival difference P3-P10 (s) | −1.07 | Xia et al.: −1.25 (from the figure) |
+| Original, staggered, High | mean RMSE P3-P10 (cm) | 1.32 | Costabile et al.: 1.5 (shallow water), 2.9 (diffusive wave) |
+| | mean absolute and mean error of the maximum depth (%) | 11.1, −7.2 | Costabile et al.: 14.2, +1.8 (shallow water); 29.2, −31.2 (diffusive wave) |
+
+Note: Simons et al. (2014) used 30192 triangles with a mean size of 5 cm (HLLC finite volumes, second order),
+Costabile et al. (2017) 15223 triangles (sides of 5 cm in the city; Roe-type finite volumes for the shallow water
+equations), Xia et al. (2017) a 2.5 cm square grid (axes of the original data; buildings as ground raised by 0.15 m;
+HLLC, first order), and Mustafa and Szydłowski (2021) HEC-RAS 2D on a 1 cm grid (buildings as raised ground). The
+values of Xia et al. are computed from the lines of Fig. 19 of the paper, read from the vector paths of the PDF, with
+the time shifted by 0.28 s so that the measured line of the figure coincides with `data_testa/`. The values per gauge
+are in Table 2 of `plot_results.py`.
+
+- The metrics of the gauges in the city fall in the same band as the published shallow-water computations. Every
+  metric is smaller than for the diffusive-wave computation (the approximation without inertia; Costabile et al.).
+- Gauge by gauge, the places that match and those that do not are similar to the published computations. For the
+  original topography, aligned, Low, the relative error of Simons et al. is smaller at P3, P4, P7, P8 and P10, and that
+  of ENCflow at P5, P6 and P9 (P5: Simons et al. 51.6 %, ENCflow 27.1 %).
+- The early arrival is common to computations that prescribe the discharge (Xia et al. are 0.5 to 1.7 s early at P3
+  to P10, and Mustafa and Szydłowski also write that the arrival is early because of the inflow boundary condition).
+- At P2, unlike the published computations (read from the figures, the maximum of Simons et al. is 7.7 cm and that of
+  Xia et al. 7.3 cm, against measurements of 6.9 and 7.1 cm), ENCflow gives 12.0 cm.
+
+### Inlet (P1)
+
+![Tank level P1 and the water level of the inlet strip](figs/inlet.png)
+
+- **Modified topography**: the water level of the inlet strip follows the shape of the rise of the tank level (P1),
+  with a maximum 14 to 24 % higher (Low 9.5 cm against 8.0 cm measured, High 12.6 cm against 10.4 cm). After 15 s the
+  difference is about 0.5 cm. Around the maximum, the flow over the edge of the strip needs a head about 20 % higher than
+  the critical-flow weir formula (a discharge coefficient of about 0.75 times).
+- **Original topography**: the level of the strip stays 4 to 7 cm above the measurement (mean after 15 s 4.4 to
+  7.1 cm). The inflow section has a 4.5 cm deep notch of the river bed, and the computation takes the bottom of the
+  notch as the reference. If the zero of the measurement ("level with the inlet section" in the paper) was the height of
+  the surrounding bed instead of the notch, the difference would be 0 to 3 cm.
+
+### How the inflow is given
+
+![Inflow with the storage of the feeding tank](figs/tank.png)
+
+The two experiments with the original topography and the Low inflow were computed with other ways of giving the
+inflow (`make sens`).
+
+| Inflow | Aligned: vs measured (cm) | Aligned: arrival difference (s) | Aligned: maximum of P2 (cm) | Staggered: vs measured (cm) | Staggered: arrival difference (s) | Staggered: maximum of P2 (cm) |
+|---|---|---|---|---|---|---|
+| Inlet strip (base) | 0.88 | −0.98 | 12.0 | 1.05 | −1.07 | 12.0 |
+| Inlet strip, grid x axis along the inflow (`rin`) | 0.93 | −0.98 | 11.3 | 1.06 | −1.05 | 11.5 |
+| Boundary inflow on the west edge, same grid (`rin_qin`) | 1.01 | −1.42 | 10.9 | 1.10 | −1.50 | 10.7 |
+| Inlet strip, storage of a 1 m² tank (`ta1`) | ◆OA1R | ◆OA1A | ◆OA1P | ◆OS1R | ◆OS1A | ◆OS1P |
+| Inlet strip, storage of a 2 m² tank (`ta2`) | ◆OA2R | ◆OA2A | ◆OA2P | ◆OS2R | ◆OS2A | ◆OS2P |
+
+The measured maximum of P2 is 6.9 cm (aligned) and 7.1 cm (staggered).
+
+- **Boundary inflow**: with the grid x axis along the inflow direction (−23.4°), the inflow section lies on the west
+  edge of the grid, so the inflow can be given with ENCflow's boundary inflow (`&list_bound_inflow`; an inflow with
+  momentum, distributed uniformly along the section). P2 becomes 0.4 to 0.8 cm shallower but stays 1.5 times the
+  measurement. The arrival becomes 0.4 s earlier, and the error in the city grows by 0.04 to 0.08 cm.
+- **Storage of the feeding tank**: assuming a tank area A, the rate of rise of the measured tank level (P1; 2 s moving
+  mean) times A is subtracted from the pump discharge (`_ta<A>` in `make_init.py`). The inflow is delayed during the
+  rise and increases slightly during the recession. ◆TANKTEXT
+
+### Depth maps
+
+![Depth maps with the original topography and the Low inflow](figs/maps.png)
+
+When the front reaches the city (12 s), a hydraulic jump forms in front of the first row of buildings and moves slowly
+upstream (15 s and 25 s). Inside the city, shallow shadows form behind the buildings, and with the staggered layout
+water also accumulates in front of the second row. The river bed on the left (north) of the valley carries a flow that
+goes around the city and brings water downstream before the city does (as in Section 7 of the paper).
+
+## Grid size
+
+![Grid spacings of 10, 5, 2.5 and 1.25 cm](figs/grid.png)
+
+The two experiments with the original topography and the Low inflow, aligned and staggered, were computed with the
+sides of the buildings along the grid, at grid spacings of 10, 5, 2.5 and 1.25 cm. A side of a building (15 cm) is
+1 to 2, 3, 6 and 12 cells, and a street (20 cm) 2, 4, 8 and 16 cells. The bars on the right show the mean RMSE of P3 to
+P10 against the measurements (dark bars) and against the 2.5 cm computation (light bars; the RMSE between the gauge
+series).
+
+| Grid | Aligned: vs measured (cm) | Aligned: vs 2.5 cm (cm) | Staggered: vs measured (cm) | Staggered: vs 2.5 cm (cm) | Valid cells (original topography) | Run time |
+|---|---|---|---|---|---|---|
+| 10 cm | 0.86 | 0.62 | 1.36 | 0.84 | 2,520 | 7 s |
+| 5 cm | 0.87 | 0.29 | 1.03 | 0.32 | 10,100 | 43 s |
+| 2.5 cm (base) | 0.88 | — | 1.05 | — | 40,400 | 4.7 min |
+| 1.25 cm | 0.90 | 0.25 | ◆OSRMSE | ◆OSDIFF | 161,600 | 38 min |
+
+Run times are for a 4-core computer with 4 threads (halving the spacing gives 4 times the cells and half the time
+step, about 8 times the time).
+
+- **With at least 3 cells per side of a building (5 cm), the error against the measurements does not depend on the
+  grid** (aligned 0.86 to 0.90 cm, staggered 1.03 to ◆OSMAX cm). With 1 to 2 cells per side (10 cm), the error of the
+  staggered layout grows to 1.36 cm, and the maximum depths are 21 % smaller on average over P3 to P10 (lower than the
+  2.5 cm computation by 3.9 cm at P5 and 1.4 cm at P6). In the aligned layout the streets run straight along the flow,
+  so the RMSE does not grow, but the maximum of the jump in front of the first buildings (P4) is 3.3 cm lower than
+  measured.
+- **The jump in front of the first buildings gets higher as the grid is refined**: the maximum of P4 in the aligned
+  layout is 7.9, 9.5, 10.4 and 11.0 cm at 10, 5, 2.5 and 1.25 cm (11.1 cm measured).
+- **The difference between computations shrinks only slowly with refinement**: in the aligned layout it is 0.58 cm
+  from 10 to 5 cm, 0.29 cm from 5 to 2.5 cm and 0.25 cm from 2.5 to 1.25 cm (mean RMSE between the gauge series). Small
+  shifts of the positions of jumps and fronts remain in the differences of the series, so read the solution of the
+  2.5 cm grid as having a band of about 0.25 cm (about 5 % of the depth) in the gauge series. This band is well below
+  the error against the measurements (0.9 to 1.1 cm), and refining the grid does not reduce that error (it is set by
+  factors that do not depend on the grid, such as the inlet and the local three-dimensional flow).
+
+
+## Grid orientation
+
+![Grid orientations 0°, 22.5°, 45° and −8°](figs/orient.png)
+
+The two experiments with the original topography and the Low inflow, aligned and staggered, were also computed on the
+2.5 cm grid with the rows of buildings rotated by 22.5° and 45° to the grid, and on a grid along the axes of the
+original data (buildings at −8.0° to the grid). The top row shows the grid around buildings 12 to 14. At 0° every
+building is a square of 6 × 6 cells; at the other orientations the walls of the buildings and the streets become
+staircases of the grid, and the number of cells of one building changes to 34 to 37 (22.5°), 32 to 40 (45°) and 35 to
+37 (−8°) (36 cells on average). The bars on the right show the mean RMSE of P3 to P10 against the measurements (dark
+bars) and against the 0° computation (light bars; the RMSE between the gauge series of the two computations).
+
+| Orientation | Aligned: vs measured (cm) | Aligned: vs 0° (cm) | Staggered: vs measured (cm) | Staggered: vs 0° (cm) |
+|---|---|---|---|---|
+| 0° (base) | 0.88 | — | 1.05 | — |
+| 22.5° | 0.92 | 0.30 | 1.04 | 0.31 |
+| 45° | 0.92 | 0.19 | 1.05 | 0.19 |
+| −8° (axes of the original data) | 0.88 | 0.18 | 1.01 | 0.23 |
+
+- **The error against the measurements does not depend on the orientation of the grid** (aligned 0.88 to 0.92 cm,
+  staggered 1.01 to 1.05 cm). The arrival differences also agree within 0.15 s.
+- **The computations differ from each other by 0.18 to 0.31 cm**, at most 0.6 cm at a single gauge (P4, staggered,
+  22.5°). This is about the same as the change from a 5 cm to a 2.5 cm grid (0.29 and 0.32 cm; "Grid size"): the
+  dependence on the grid orientation stays within the size of the discretisation error of the grid spacing.
+
+### Eight and four neighbours
+
+![Eight and four neighbours at 0° and 45°](figs/neighbors.png)
+
+ENCflow's ENC grid connects each cell to its neighbours in eight directions
+([explanation of the ENC grid](../../../docs/en/users_guide/encgrid.md)). It is compared with four neighbours, without
+the diagonal edges (`p_diagratio = 0`). The light bars are the differences of 8 neighbours at 45° and of 4 neighbours
+at 0° from 8 neighbours at 0°, and of 4 neighbours at 45° from 4 neighbours at 0°.
+
+| | Aligned: vs measured (cm) | Aligned: vs the compared run (cm) | Staggered: vs measured (cm) | Staggered: vs the compared run (cm) |
+|---|---|---|---|---|
+| 8 neighbours, 0° (base) | 0.88 | — | 1.05 | — |
+| 8 neighbours, 45° | 0.92 | 0.19 (vs 8 neighbours, 0°) | 1.05 | 0.19 (vs 8 neighbours, 0°) |
+| 4 neighbours, 0° | 0.92 | 0.29 (vs 8 neighbours, 0°) | 1.04 | 0.20 (vs 8 neighbours, 0°) |
+| 4 neighbours, 45° | 0.94 | 0.53 (vs 4 neighbours, 0°) | 0.96 | 0.45 (vs 4 neighbours, 0°) |
+
+- **Rotating the grid by 45° changes the result by 0.19 cm with eight neighbours and by 0.45 to 0.53 cm with four.**
+  With eight neighbours the flow along streets that are oblique to the grid is passed directly by the diagonal edges,
+  so the dependence on the orientation is about 40 % of that with four neighbours. With four neighbours at 45° the
+  difference at a single gauge reaches 1.0 cm (P4).
+- The error against the measurements hardly changes with four neighbours (0.92 to 0.96 cm). In this experiment it is
+  set by other factors larger than the properties of the grid (the inlet, the local three-dimensional flow).
+
+
+## What this model cannot represent, and limits of accuracy
+
+- **Near the inlet (P2)**: at P2, the entrance of the valley, the computation is 1.2 to 1.8 times deeper than the
+  measurement. In the computation the inflowing water gathers in the low part just downstream of the inflow section
+  (the groove of the river bed on the original topography, the side of the left wall on the modified one), where P2
+  is. Changing the inflow (the inlet strip, or a boundary inflow with momentum from the grid frame; "How the inflow is
+  given") hardly changes the maximum of P2: 10.9 to 12.0 cm (original, aligned, Low; 6.9 cm measured). The published
+  computations that prescribe the discharge match P2 within 2 to 12 %, and the reason for the difference is not known.
+  The effect on the gauges in the city is small: the mean RMSE of P3 to P10 changes by 0.13 cm at most between the
+  ways of giving the inflow.
+- **Arrival**: the pump discharge enters the valley directly, so the storage of the feeding tank while its level rises
+  (the caution in the paper) is missing, and the front reaches the city 0.2 to 1.1 s early. When the rate of rise of the
+  measured tank level (P1) times an assumed tank area is subtracted from the discharge, the difference of the arrival
+  disappears (<!-- TANK -->). The size of the tank is unknown, so the base computation keeps the pump discharge as
+  recommended in the paper.
+- **Recession**: after 30 s, the depths at many gauges are 10 to 30 % lower than measured. Including the storage of the
+  tank hardly changes this ("How the inflow is given").
+- **Water level of the inlet strip (P1)**: the flow over the edge of the strip needs a head about 20 % higher than the
+  critical-flow weir formula. The comparison with the tank level is a guide only (on the original topography, the
+  height of the zero of the measurement is not clear).
+- **Flow over a step**: when the feeding tank was represented as a deep tank with its bottom 0.3 m below the inflow
+  section (the step is a single edge on the 2.5 cm grid), the tank level rose to three times the height given by the
+  weir formula. ENCflow can give too small a discharge over a high resolved step, which is why the inlet is a strip
+  without a step.
+- **Local flow**: the maximum depths of P5 at the centre of a crossing (aligned layout) and of P6 and P8 around building
+  13 (staggered layout) are off by 15 to 80 %. The three-dimensional flow around the buildings (separation, eddies, the
+  inside of the jump), friction on the building walls and the eddy viscosity of turbulence are not included. The
+  published shallow-water computations are also off at the same gauges.
+- **Noise of the measurements**: the records have spikes of noise of 0.5 to 1 cm, and the raw maximum reads that much
+  higher (the errors of the maximum depth include this noise).
+- **Grid**: with 2 cells or fewer per side of a building (10 cm grid), the jump in front of the buildings and the depths
+  next to the buildings come out too low. The solution on the 2.5 cm grid also has a band of about 0.25 cm in the gauge
+  series (the change when the spacing is halved), and the dependence on the grid orientation (0.2 to 0.3 cm) is about the
+  same. The buildings are staircases of the grid, and details of the flow along their walls (separation at the
+  corners and so on) are set by the grid size.
+- **Downstream of the side walls on the modified topography**: the topography data are cut at Y = 4.8 to 8.4 m, and
+  water downstream of the walls leaves at those edges. The gauges are inside the walls and the flow is supercritical,
+  so the effect is thought to be small (not checked).
+- **Scale of the model**: the experiment is a 1:100 model with depths of 1 to 14 cm. In the thin flow at the front,
+  surface tension and viscosity act differently from the prototype. The roughness 0.0162 is that of the concrete of the
+  model, not of a real city.
+
+## Starting points for sensitivity experiments
+
+- `python3 make_init.py <case name>` writes the input and `param_<case name>.txt` for any combination of the name, and
+  `./encflow param_<case name>.txt` computes it. Examples: `ms_h_dx1p25_r45` (modified, staggered, High; 1.25 cm; 45°),
+  `os_l_dx5_4nb` (5 cm with four neighbours), `oa_h_ta1p5` (tank storage of 1.5 m²), `oa_h_rin_qin` (boundary inflow).
+- `INLET_W` (width of the inlet strip), `Z_CROP` (height removed on the original topography), `RN` (roughness) and
+  `SINK_W` (width of the band of free outlets) in `make_init.py`.
+- `dt` in `param.txt` (the time step; `DT_PER_DX` in make_init.py is its ratio to the grid spacing).
+
+
+
+## Source of the data and terms of use
+
+The files in `data_testa/` were made from the following data.
+
+- Source: the data on the DVD-ROM attached to Testa, G., Zuccalà, D., Alcrudo, F., Mulet, J. and Soares-Frazão, S.
+  (2007): Flash flood flow experiment in a simplified urban district. *J. Hydraul. Res.*, 45(sup1), 37–44.
+  doi:10.1080/00221686.2007.9521831 (2 topography files, 2 building files and 4 Excel workbooks).
+- Where to obtain it: the same data, together with the original `Readme.txt`, are in Supplemental Information 1
+  (doi:10.7717/peerj.11667/supp-1) of Mustafa, A. and Szydłowski, M. (2021): Application of different building
+  representation techniques in HEC-RAS 2-D for urban flood modeling using the Toce River experimental case. *PeerJ*,
+  9, e11667. doi:10.7717/peerj.11667 (the article is CC BY 4.0). They were obtained on 2026-11-28 through the
+  supplementary-files API of Europe PMC
+  (<https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8256810/supplementaryFiles>, which returns the supplementary
+  files of the article as a zip; the SHA-256 of `peerj-09-11667-s001.zip` is
+  3f7d9a582fe42bd9587e487c31f2f1a6e150ca131c2885811b0f2eba177b81fa).
+- Terms of use (the original `Readme.txt`): the data are free of use, provided that the work done by the authors to
+  produce, collect and summarise the data sets is properly acknowledged. Any use should cite Testa et al. (2007).
+- Processing: the two topography files are only gzipped, the building files and `Readme.txt` are unchanged, and the
+  12 sheets of the Excel workbooks are written as CSV with values rounded to 4 decimals (finer than the resolution of
+  the measurements). The procedure is `extract_testa.py`.
+
+## References
+
+- Testa, G., Zuccalà, D., Alcrudo, F., Mulet, J. and Soares-Frazão, S. (2007): Flash flood flow experiment in a simplified
+  urban district. *J. Hydraul. Res.*, 45(sup1), 37–44. doi:10.1080/00221686.2007.9521831
+- Simons, F., Busse, T., Hou, J., Özgen, I. and Hinkelmann, R. (2014): A model for overland flow and associated processes
+  within the Hydroinformatics Modelling System. *J. Hydroinform.*, 16(2), 375–391. doi:10.2166/hydro.2013.173
+- Costabile, P., Costanzo, C. and Macchione, F. (2017): Performances and limitations of the diffusive approximation of the
+  2-d shallow water equations for flood simulation in urban and rural areas. *Appl. Numer. Math.*, 116, 141–156.
+  doi:10.1016/j.apnum.2016.07.003
+- Xia, X., Liang, Q., Ming, X. and Hou, J. (2017): An efficient and stable hydrodynamic model with novel source term
+  discretization schemes for overland flow and flood simulations. *Water Resour. Res.*, 53, 3730–3759.
+  doi:10.1002/2016WR020055
+- Mustafa, A. and Szydłowski, M. (2021): Application of different building representation techniques in HEC-RAS 2-D for
+  urban flood modeling using the Toce River experimental case. *PeerJ*, 9, e11667. doi:10.7717/peerj.11667

@@ -114,6 +114,8 @@ examples/timberyard/z_wall*.txt
 examples/timberyard/sw.txt
 examples/timberyard/gv.txt
 examples/timberyard/stock.txt
+examples/toce_urban/input_*/
+examples/toce_urban/param_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

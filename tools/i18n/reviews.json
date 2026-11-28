@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "6a409544a7d3c2f17000d185d9b8d05ff8aaa3d554da2fbf68c5bef115cb4fff",
-      "target_sha256": "84f75e30f67255411eb622ae13feec46286288cd7817265aafe4f92261c95c6d",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "700ccecf15255140360c17d5f7f011f3b2b6f53e1148b7649773450833147d50",
+      "target_sha256": "490cb71b209811593e45f5943253fcfe6e33686587834991d383a0bc6888559b",
+      "reviewer": "Claude (Claude Code session; the urban row for building-resolving floods with the example examples/toce_urban was written in Japanese and English in the same work and compared cell by cell)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "7d7adb02883d89822ebb118ff31909bb2963eedeb8a6aca6a80dc17e39c9dfbc",
-      "target_sha256": "9fedcdba913c656a4fc6c596253ad102625cc8a1cffcb5d2eb6341d53a2d70a3",
-      "reviewer": "Claude (Claude Code session; two long rows (debris_dam, debris_fan_flume) shortened and a note on where the details are, developer.md §35.7; both sides compared)",
+      "source_sha256": "3358ef5e433080bd94abd27a4ce8cbad6ab9803d0ea06076d39ed411744ab39a",
+      "target_sha256": "15d2961fb9dc44f6d1dfd967e6f6b428b27df4555ca1d9d9b8f7a356bc5ac585",
+      "reviewer": "Claude (Claude Code session; the table row and the chain entry for examples/toce_urban were written in Japanese and English in the same work and compared line by line)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },
