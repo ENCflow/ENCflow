@@ -248,7 +248,11 @@ subroutine gwflow_pump_calc(gp, p, g, s, it, dts)
         ! 同じ形。cg は幾何面積基底 = 質量 cg×A。台帳 out_intake_g。§30.10)
         if (allocated(s%cg)) then
           if (s%cg(i,j) > 0.0) then
-            wm = s%cg_rginv * s%cg(i,j) * (fx / hgb)
+            if (s%cg_csat > 0.0) then
+              wm = s%cg_rginv * min(s%cg(i,j) / hgb, s%cg_csat) * fx   ! 溶解度で頭打ち(§145)
+            else
+              wm = s%cg_rginv * s%cg(i,j) * (fx / hgb)
+            end if
             s%cg(i,j) = s%cg(i,j) - wm
             if (allocated(s%cqx)) s%cqx(j,6) = s%cqx(j,6) &
                 + real(wm, real64) * real(g%dx, real64) * real(g%dy, real64)
@@ -259,7 +263,17 @@ subroutine gwflow_pump_calc(gp, p, g, s, it, dts)
         ! sx <= hgs が構造的に成立。max は丸め保護)
         if (allocated(s%hgs)) then
           sx = fx - (hgb - s%hgs(i,j))
-          if (sx > 0.0) s%hgs(i,j) = max(s%hgs(i,j) - sx, 0.0)
+          if (sx > 0.0) then
+            ! 汲んだ塩水の体積を台帳の記録場へ(salt.csv の out_pump_m3。§146)
+            if (allocated(s%hssx)) s%hssx(j,8) = s%hssx(j,8) &
+                + real(min(sx, s%hgs(i,j)), real64) * real(g%dx, real64) * real(g%dy, real64)
+            s%hgs(i,j) = max(s%hgs(i,j) - sx, 0.0)
+          end if
+          ! 汲んだ時点で淡水と数えた分を記録する。合計の貯留 hg は側方流で先に埋まり、
+          ! 塩水 hgs はその後の m_saltwater が運ぶので、汲んだ水がじつは塩水だったか
+          ! どうかは、ここでは決まらない(塩水が埋めた分は、m_saltwater の地下の整合
+          ! クランプが台帳の out_pump に数える。§146.1)
+          if (allocated(s%gwpf)) s%gwpf(i,j) = s%gwpf(i,j) + max(fx - max(sx, 0.0), 0.0)
         end if
       else
         ! 風化基岩層から取水

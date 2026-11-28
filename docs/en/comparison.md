@@ -78,6 +78,7 @@ site before citing.
 | SUTRA | USGS | Free | Open | Variable-density, variably saturated groundwater flow and transport |
 | FEFLOW | DHI | Commercial | Closed | 3-D groundwater, heat and mass transport (variable density) |
 | HYDRUS-1D | Šimůnek (UC Riverside), PC-Progress et al. | Free | Partly open (only the 2009 computational module) | 1-D vertical variably saturated water flow (Richards), solute and heat transport (Šimůnek et al. 2013). Distributed as public-domain software. The 2-D/3-D version is commercial |
+| SaltMod / SahysMod | ILRI (Oosterbaan et al.) | Free | Closed (freeware; distributed at waterlog.info) | Follow the water and salt balances of irrigated land season by season (one to four seasons a year) over decades, and predict the long-term trends of soil salinity, water-table depth and drain discharge. SaltMod has four reservoirs at one location (surface, root zone, transition zone, aquifer); SahysMod is the spatial version that couples it with a groundwater model on a network of polygons (SGMP), solving the groundwater exchange between polygons. They handle drains and wells, and the farmers' responses to waterlogging and salinity. Surface flow is not solved |
 | MOLASSES / Q-LavHA | USF / VUB | Free | Open | Cellular-automaton and probabilistic lava-flow models |
 | MAGFLOW / LavaSIM | INGV / Japan (Hidaka et al.) | — | Closed (to be confirmed) | Thermally coupled lava-flow models |
 | LAHARZ | USGS | Free | Open | Empirical lahar inundation extent (GIS) |
@@ -165,6 +166,19 @@ RSR sources (checked 2026-11-21):
 [RSR chapter of the manual](https://v4-rri-doc.readthedocs.io/ja/en/02/06_rsr.html) /
 [source and terms of use (GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI).
 
+SaltMod and SahysMod sources (checked 2026-11-28; the pages themselves could not be read from
+the working environment, so this was checked from web-search result summaries; verify before
+citing):
+[SaltMod (waterlog.info)](https://www.waterlog.info/saltmod.htm) /
+[SahysMod (waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
+[SaltMod (Wikipedia)](https://en.wikipedia.org/wiki/SaltMod),
+[SahysMod (Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
+[SALTMOD (an ILRI document in the Wageningen University repository)](https://edepot.wur.nl/81683).
+The free distribution is from the distributor's own description; the licence category (proprietary
+freeware) and the four reservoirs are from Wikipedia. The program was first written in Fortran
+(Oosterbaan and de Lima, ILRI, 1990) and later became a Windows program. No published source code
+could be confirmed.
+
 ## 2. Comparison of process coverage (against ENCflow's current state)
 
 | Process | ENCflow | Representatives with equal or better coverage | Notes |
@@ -180,7 +194,7 @@ RSR sources (checked 2026-11-21):
 | Groundwater | Yes: two layers (soil + weathered bedrock) + well pumping sinks + streambed exchange limit (the capped form of MODFLOW RIV) | MIKE SHE, SHETRAN, GSSHA, ParFlow | Two layers in a plan-view 2-D model is a minority position. Pumping combined with the fresh/salt layers also covers pumping-induced seawater intrusion. River-aquifer exchange is represented on the channel-mask cells themselves, without a separate river package |
 | Vertical unsaturated flow (Richards) | Partial: one-dimensional Richards (Kosugi model) on shared reference columns, read out at the soil depth of the zones and drained directly to outlets (the VZ runoff model of Tani 2023) | HYDRUS-1D (dedicated vertical 1-D), MIKE SHE, SHETRAN, ParFlow | No vertical grid per cell; a few reference columns represent the zones (state = columns × layers). A rough estimate that does not solve the lateral delay. In the first version it cannot be combined with the groundwater (two layers) at the same place |
 | Lumped rainfall runoff (storage function method) | Partial: the runoff of one tank S = K·q^P per zone (basic form of Kimura 1961) is moved directly to outlets. VZ and storage function zones can be placed side by side in the same computation | runoff computations with the storage function method in practice (flood runoff in river planning), HEC-HMS (various lumped runoff models) | Two-valued storage functions are not implemented. A conceptual model whose K and P are calibrated for each catchment. Mountain zones can be solved as lumped tanks and the channels and floodplain by the 2D shallow water flow on the same grid and in the same time evolution |
-| Seawater intrusion / fresh-salt two-layer | Partial: sharp interface (SWI2-type) + surface salt layer + fresh/salt split of the surface–subsurface exchange | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | Variable-density transport that resolves mixing and dispersion is a dedicated domain. Following run-up seawater to its destination in a single time evolution with surface inundation and tide, and handling in the same calculation the path by which a salt wedge travelling up a river enters the aquifer through the bed (comparison with and without an estuary barrage), is the original point |
+| Seawater intrusion / fresh-salt two-layer | Partial: sharp interface (SWI2-type) + surface salt layer + fresh/salt split of the surface–subsurface exchange + transfer of the salt layer by structures (pumping stations, sluices) + a ledger of salt-water volume | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | Variable-density transport that resolves mixing and dispersion is a dedicated domain. Following run-up seawater to its destination in a single time evolution with surface inundation and tide, and handling in the same calculation the path by which a salt wedge travelling up a river enters the aquifer through the bed (comparison with and without an estuary barrage) and the drainage of lowland flooded by a tsunami together with what happens afterwards to the seawater that soaked into the aquifer, is the original point. Only the volume of salt water is tracked; there is no concentration |
 | Urban drainage / conduit networks | Partial: conduit continuum layer (equivalent confined continuum, 8-direction conveyance, surcharge) | SWMM + 2-D couplings (TUFLOW, InfoWorks ICM, xpswmm) | The world standard couples a 2-D surface model with a 1-D pipe network. ENCflow homogenizes the network into a continuum; control structures and trunk-dominated systems are ceded to network models |
 | Sediment and landform change (bedload, suspension, collapse, debris flow) | Yes, with MORFAC. Also cliff rockfall and talus (f_rockfall) | GAIA, Delft3D-MOR, BASEMENT, CAESAR-Lisflood, Morpho2DH, RSR (basin sediment runoff) | Differs in placing debris flows alongside catchment hydrology and floods (RSR also places them alongside catchment hydrology, but treats the channels as reach averages between confluences) |
 | Formation of a river-mouth delta (bifurcation at the mouth bar, channel switching, fan versus bird-foot by the sand/mud ratio) | Yes, settings only (sea as ordinary cells + initial water level, capacity feed + suspended mud + bed-fines ledger + slope correction + angle of repose + fixation) | DeltaRCM (reduced complexity, random walks), Delft3D (physics-based 2D/3D), CAESAR-Lisflood | The effect of the sand/mud ratio has the same sign as in all three. Symmetry breaking by the instability of the bifurcation rather than by random numbers. Solving backwater and the jet with momentum-conserving flow, coupled on the same grid with discharge variation, tide, waves and catchment hydrology, is the distinctive part. Plume buoyancy is not implemented |
@@ -193,6 +207,7 @@ RSR sources (checked 2026-11-21):
 | Driftwood blockage (jamming and backwater at bridges and open check dams, blockage of culvert inlets) | Partial: a cell ledger with the capture ratio as a given, and a drag treating the jam as a porous obstruction; for openings narrower than a cell, an inlet loss put into the discharge law of the culvert | IberWood (individual rigid-body tracking) | Whether a log gets caught is not solved (individual tracking resolves the geometry of blockage). The amount of the jam evolves in time coupled with the driftwood transport, and backwater and bypass flooding come out of the same run. The coefficients are calibration values, not yet compared with measurements |
 | Building destruction and debris (wooden houses, debris transport and deposition) | Partial: raster-field estimate (fragility-type destruction + Eulerian debris transport + void-ratio feedback) | Fragility-function post-processing, DEM and particle-method debris tracking | The practical standard is depth-based fragility post-processing. Original in handling the fate of debris and the added destructive force of driftwood and debris in the same time evolution |
 | Water quality (load runoff, decay, settling, buildup-washoff, Kd partitioning, in-groundwater transport, completely mixed reservoirs) | Yes | MIKE ECO Lab, Delft3D-WAQ, Iber-WQ, GSSHA | Free and open codes rarely combine hydrology, water quality and hydraulics. Closes the mass budget across surface, subsurface and reservoirs in one code |
+| Concentration by evaporation and salt accumulation (soil salt of irrigated fields; shrinking of a lake without an outlet, precipitation of salt and its dissolution when the level recovers) | Partial: the salt is tracked as a water-quality substance (horizontal mixing coefficient, precipitation by a solubility, dissolution rate of the precipitate, concentration of water entering from the sea). The change over decades is computed by a reading of the inputs (time compression) | SaltMod / SahysMod (seasonal water and salt balances of irrigated land), HYDRUS-1D (vertical solute transport), MODFLOW+SEAWAT, SUTRA, FEFLOW (variable-density groundwater) | The dedicated models have the vertical structure of the root zone and the farmers' responses (SaltMod), the vertical distribution of water and solutes (HYDRUS), or the effect of density (variable-density groundwater models). ENCflow is a rough estimate with one fully mixed soil layer and a concentration that does not act on the flow; within the same grid and time stepping as the surface flow, groundwater and evapotranspiration, it follows where the salt goes (lake water, precipitate, soil, drainage) with a closed ledger. A single substance |
 | Snow accumulation and snowmelt | Yes: degree-day + frozen-ground infiltration suppression | MIKE SHE, GSSHA, SHETRAN | HEC-RAS leaves it to HMS |
 | Glaciers | Yes: degree-day mass balance + SIA flow + sliding + glacial erosion + avalanche redistribution | None among general flood models. Detailed ice dynamics: PISM, Elmer/Ice, OGGM | No other model runs glaciers side by side with flood hydraulics, catchment hydrology and landform change |
 | Coastal wave field (shoaling, refraction, breaking, breakwater shadows) | Partial: stage W1, a phase-averaged energy balance with one representative period and directional bins (two-link upwind decomposition, unsteady/quasi-steady). On a fixed bed; does not act on the bed | XBeach stationary mode, SnapWave (coupled with SFINCS), HISWA, SWAN, CMS-Wave | Does not compete with the specialised models in accuracy; it runs on the same grid and in the same time evolution as catchments, rivers, floods, tsunamis and sediment. Process-based sediment transport comes in stages (docs/wavefield_plan.md, developer.md §90; Japanese). No diffraction or wind growth |
@@ -282,6 +297,25 @@ user's guide chapters, not in this table.
   landslides and debris flows to the channel transport of sediment and
   driftwood in one computation, but it carries the sediment with the
   hydraulics computed by RRI.
+- **Salt accumulation (versus SaltMod and SahysMod)**: SaltMod follows the water
+  and salt balances of irrigated land for decades through the inflows and
+  outflows of seasonal reservoirs (surface, root zone, transition zone,
+  aquifer) and solves no flow equation (§1). It limits the input to the terms
+  of the balances and aims at long-term trends including drains, wells and the
+  farmers' responses. ENCflow computes the same balance (irrigation water
+  brings the salt, evapotranspiration removes water only, drainage carries the
+  salt out) for decades on a grid that solves the lateral groundwater flow and
+  the surface flow, using time compression (the
+  [time axis](users_guide/time.md) page of the user's guide;
+  examples/irrigation_salt). Areal distributions, such as the soil salt
+  against the distance from a drain, and the shrinking of a lake without an
+  outlet, the precipitation of its salt and its dissolution when the level
+  recovers (examples/terminal_lake) are handled by the same mechanism. On the
+  other hand, the shallow root zone and the deep groundwater are not separated,
+  so the gathering of salt near the surface cannot be represented, and there
+  is no response of crops or farmers. The division is: SaltMod for long-term
+  trends from little input, ENCflow for the terrain, the layout of drains and
+  the relation to floods and storm surges.
 - **Position of nesting (multi-level grids)**: nested grids are standard
   equipment in tsunami models (COMCOT, TUNAMI, MOST, JAGURS, NEOWAVE, the
   AMR of GeoClaw), but coupling dispersive waves (non-hydrostatic,
