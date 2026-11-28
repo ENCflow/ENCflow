@@ -13,6 +13,8 @@
   orient.png   格子の向き 0°・22.5°・45°・元のデータの軸(同)
   neighbors.png  8 近傍(既定)と 4 近傍(p_diagratio = 0)の、向き 0° と 45°(同)
   tank.png     給水槽の貯留を入れた流入(槽の面積 1・2 m²)と、ポンプの流量のままの流入(同)
+  diffusion.png  拡散項なし(既定)・ゼロ方程式モデル・定数の渦動粘性 0.01 m²/s(同。2.5 cm)
+  porosity.png   建物を空隙率と寸法で表す粗い格子(10・17.5・35 cm)と、建物を穴で表す格子・建物を置かない格子(同)
 
 指標の定義(数表と README):
   RMSE       0〜60 s の計測の時刻(0.2 s おき)での二乗平均平方根誤差 (cm)
@@ -49,13 +51,20 @@ def L(ja, en):
 # 色: 計測 = 黒、ENCflow(基準の格子)= 青。格子間隔は青の濃淡(粗い = 淡い)、格子の向きは 4 色の固定の順
 C_MEAS = "#191919"
 C_MODEL = "#257de0"
-C_DX = {"dx10": "#a9cdf5", "dx5": "#62a3eb", "": "#257de0", "dx1p25": "#0d3d7a"}
+C_DX = {"dx10": "#84b9f3", "dx5": "#519ced", "": "#257de0", "dx1p25": "#0e3d7e"}
 C_ROT = {"": "#257de0", "r22p5": "#f47230", "r45": "#00b894", "rdtm": "#f2a600"}
 LS_ROT = {"": "-", "r22p5": "--", "r45": "-.", "rdtm": ":"}
 C_NB = {"": "#257de0", "r45": "#00b894", "4nb": "#6a4ce2", "r45_4nb": "#ee7fac"}       # 8 近傍と 4 近傍
 LS_NB = {"": "-", "r45": "-.", "4nb": "-", "r45_4nb": "-."}
 C_TA = {"": "#257de0", "ta1": "#f47230", "ta2": "#6a4ce2"}
 LS_TA = {"": "-", "ta1": "--", "ta2": "-."}
+C_DF = {"": "#257de0", "dfz": "#f47230", "dfc": "#6a4ce2"}                                   # 拡散項
+LS_DF = {"": "-", "dfz": "--", "dfc": "-."}
+# 建物の表し方: 穴 = 青、建物なし = 灰(破線)、空隙率 = 橙の濃淡(抗力が大きいほど濃い)
+C_PV = {"": "#257de0", "dx10": "#84b9f3", "dx17p5": "#84b9f3", "dx35_bare": "#8f8f8f",
+        "dx10_pv": "#f4a26e", "dx17p5_pv": "#f4a26e", "dx35_pv": "#f4a26e", "dx35_pv_dg2": "#f47230",
+        "dx10_pv_dg4": "#b9471a", "dx17p5_pv_dg4": "#b9471a", "dx35_pv_dg4": "#b9471a", "dx35_pv_dg8": "#7a2c0c"}
+LS_PV = {v: ("--" if v == "dx35_bare" else "-") for v in C_PV}
 CONF_NAME = {"oa": L("元の地形・整列", "Original, aligned"), "os": L("元の地形・千鳥", "Original, staggered"),
              "ma": L("側壁・整列", "Modified, aligned"), "ms": L("側壁・千鳥", "Modified, staggered")}
 HYD_NAME = {"l": "Low", "m": "Medium", "h": "High"}
@@ -93,7 +102,7 @@ def meas(sheet):
 
 def grid_info(case):
     topo, lay, hyd, dx, rot = mi.parse_case(case)
-    ddir = os.path.join(HERE, mi.tag_grid(topo, lay, dx, rot, mi.inlet_kind(case)))
+    ddir = os.path.join(HERE, mi.tag_grid(topo, lay, dx, rot, mi.inlet_kind(case), mi.bldg_mode(case)))
     with open(os.path.join(ddir, "probes.csv")) as f:
         kv = dict(x.split("=") for x in f.readline()[1:].split())
     info = {k: float(v) for k, v in kv.items() if k not in ("topo", "layout")}
@@ -413,6 +422,104 @@ def draw_mask_zoom(ax, case, label, color):
     ax.set_title(label, fontsize=8, loc="left")
 
 
+def draw_gv_zoom(ax, case, label, gauges=True):
+    """市街地のまわりの格子: 空隙率 gv(1 = 白、0 = 黒)。建物を穴で表す格子は、領域外のセルを黒で。建物の輪郭と水深計も"""
+    info = grid_info(case)
+    X, Y = cell_xy(info)
+    mask = np.loadtxt(os.path.join(info["ddir"], "mask.txt")) > 0
+    fgv = os.path.join(info["ddir"], "gv.txt")
+    gv = np.loadtxt(fgv) if os.path.exists(fgv) else np.ones(mask.shape)
+    val = np.where(mask, gv, 0.0)
+    fine = info["dx"] < 0.05                     # 細かい格子はセルの線を描かない(線で灰に見える)
+    pc = ax.pcolormesh(X, Y, val, cmap="Greys_r", vmin=0, vmax=1, shading="flat",
+                       edgecolors="face" if fine else "#c8c8c8", linewidth=0 if fine else 0.15)
+    for c in house_polys(info["lay"], info["topo"]):
+        ax.plot(*np.r_[c, c[:1]].T, color="#f47230", lw=0.9)
+    if gauges:
+        for g in CORE:
+            gx, gy = mi.GAUGES[g - 1]
+            ax.plot(gx, gy, "o", ms=2.6, color="#257de0", mec="white", mew=0.4)
+            ax.text(gx + 0.03, gy + 0.03, str(g), fontsize=6, color="#191919")
+    hs = np.vstack(house_polys(info["lay"], info["topo"]))
+    ax.set_xlim(hs[:, 0].min() - 0.25, hs[:, 0].max() + 0.25); ax.set_ylim(hs[:, 1].min() - 0.25, hs[:, 1].max() + 0.25)
+    ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+    ax.set_title(label, fontsize=8, loc="left")
+    return pc
+
+
+PV_ALL = ["", "dx10", "dx10_pv", "dx10_pv_dg4", "dx17p5", "dx17p5_pv", "dx17p5_pv_dg4", "dx35_bare", "dx35_pv", "dx35_pv_dg2",
+          "dx35_pv_dg4", "dx35_pv_dg8"]
+
+
+def pv_label(v):
+    if v == "":
+        return L("2.5 cm・穴(基準)", "2.5 cm, holes (base)")
+    g = v.split("_")[0].replace("dx", "").replace("p", ".") + " cm"
+    if v.endswith("_bare"):
+        return g + L("・建物なし", ", no buildings")
+    if "_pv" not in v:
+        return g + L("・穴", ", holes")
+    f = v.split("_dg")[1] if "_dg" in v else "1"
+    return g + L("・空隙率", ", porosity") + ("" if f == "1" else L("・抗力 %s 倍" % f, ", drag ×%s" % f))
+
+
+def fig_porosity():
+    pick = (3, 4, 5, 8, 10)
+    lines = ["", "dx35_bare", "dx35_pv", "dx35_pv_dg4"]
+    fig = plt.figure(figsize=(15.5, 9.4))
+    nb = len(pick) + 1                           # 棒の列(その前の列は棒の名前の余白)
+    gs = fig.add_gridspec(3, nb + 1, width_ratios=[1] * len(pick) + [0.62, 1.3], height_ratios=(1.25, 1, 1), hspace=0.36, wspace=0.3)
+    for k, (case, lab) in enumerate((("os_l", L("(a) 2.5 cm・建物は穴", "(a) 2.5 cm, buildings as holes")),
+                                     ("os_l_dx10_pv", L("(b) 10 cm・空隙率", "(b) 10 cm, porosity")),
+                                     ("os_l_dx17p5_pv", L("(c) 17.5 cm・空隙率", "(c) 17.5 cm, porosity")),
+                                     ("os_l_dx35_pv", L("(d) 35 cm・空隙率", "(d) 35 cm, porosity")))):
+        pc = draw_gv_zoom(fig.add_subplot(gs[0, k]), case, lab)
+    ax = fig.add_subplot(gs[0, len(pick):])
+    ax.axis("off")
+    cax = ax.inset_axes([0.05, 0.80, 0.5, 0.06])
+    cb = fig.colorbar(pc, cax=cax, orientation="horizontal")
+    cb.set_label(L("空隙率 gv(黒 = 領域外のセル・建物が覆う)", "porosity gv (black = outside / covered by a building)"), fontsize=7)
+    cb.ax.tick_params(labelsize=6.5)
+    ax.text(0.05, 0.62, L("上段: 千鳥配置の市街地のまわりの格子。橙の線 = 建物の輪郭、\n青の点 = 水深計 P3〜P10。空隙率は、セルの中で建物に\n"
+                         "覆われていない面積の割合(fn_gv)。家屋の寸法 fn_bb = 0.15 m。\n"
+                         "中・下段: 計測と、2.5 cm の穴の計算、35 cm の建物なし・\n空隙率(既定の抗力・4 倍の抗力)。\n"
+                         "右の棒: P3〜P10 の RMSE の平均(計測との差)。\n◆ = 2.5 cm の穴の計算との差(水深計の時系列の RMSE)",
+                         "Top: the grid around the staggered district. Orange line =\noutline of a building, blue dot = gauges P3-P10. Porosity\n"
+                         "= fraction of the cell not covered by buildings (fn_gv);\nbuilding size fn_bb = 0.15 m.\n"
+                         "Middle, bottom: measured, 2.5 cm with holes, 35 cm without\nbuildings and with porosity (default drag, drag ×4).\n"
+                         "Bars: mean RMSE P3-P10 vs measured.\n◆ = difference from the 2.5 cm run with holes (RMSE of the series)"),
+            fontsize=7.5, va="top", transform=ax.transAxes)
+    for r, conf in enumerate(("oa_l", "os_l")):
+        axs = [fig.add_subplot(gs[r + 1, k]) for k in range(len(pick))]
+        cs = [(conf + ("_" + v if v else ""), C_PV[v], LS_PV[v], pv_label(v)) for v in lines]
+        gauge_panels(axs, cs, sheet_of(conf), pick, title_row=CONF_NAME[conf[:2]] + " Low\n" + L("(水深 cm)", "(depth cm)"))
+        for ax in axs:
+            ax.set_xlim(5, 45)
+            if r == 1:
+                ax.set_xlabel(L("時刻 (s)", "time (s)"), fontsize=7.5)
+        ax = fig.add_subplot(gs[r + 1, nb])
+        ys = np.arange(len(PV_ALL))[::-1]
+        vals = []; dvals = []
+        for v in PV_ALL:
+            case = conf + ("_" + v if v else "")
+            mt = metrics(case)
+            vals.append(mt["mean_rmse"] if mt else np.nan)
+            dvals.append(series_diff(case, conf)[0] if v else np.nan)
+        ax.barh(ys, vals, color=[C_PV[v] for v in PV_ALL], height=0.62, hatch=None)
+        ax.plot(dvals, ys, "D", ms=3.2, color="#191919", ls="none")
+        for y, v, d in zip(ys, vals, dvals):
+            if np.isfinite(v):
+                ax.text(np.nanmax([v, d]) + 0.07, y, "%.2f" % v, va="center", fontsize=6.3)
+        ax.set_yticks(ys); ax.set_yticklabels([pv_label(v) for v in PV_ALL], fontsize=6.5)
+        ax.set_xlim(0, max(2.6, np.nanmax(vals) * 1.18))
+        ax.set_title(L("P3〜P10 の RMSE の平均 (cm)", "mean RMSE P3-P10 (cm)"), fontsize=8, loc="left")
+        ax.tick_params(axis="x", labelsize=7); ax.grid(True, axis="x", lw=0.3, color="#cccccc")
+    first = fig.axes[5]
+    h, lb = first.get_legend_handles_labels()
+    fig.legend(h, lb, loc="upper center", ncol=len(lb), frameon=False, bbox_to_anchor=(0.45, 0.635))
+    savefig(fig, "porosity.png")
+
+
 # ---------------------------------------------------------------- 数表
 def table_all():
     print(L("表 1  12 の実験(格子 2.5 cm・向き 0°)。RMSE (cm) と、P3〜P10 の平均(RMSE、最大水深の誤差の絶対値 %、到達の差 s)",
@@ -526,6 +633,12 @@ def main():
           "ta2": L("給水槽 2 m² の貯留", "tank storage 2 m²")}
     sens_figure("tank.png", ["oa_l", "os_l"], tv, C_TA, LS_TA, tl, {"": L("なし", "none"), "ta1": "1 m²", "ta2": "2 m²"},
                 L("給水槽の面積", "tank area"))
+    dv = ["", "dfz", "dfc"]
+    dl = {"": L("拡散項なし(基準)", "no diffusion (base)"), "dfz": L("ゼロ方程式モデル(α = κ/6)", "zero-equation model (α = κ/6)"),
+          "dfc": L("定数の渦動粘性 0.01 m²/s", "constant eddy viscosity 0.01 m²/s")}
+    sens_figure("diffusion.png", ["oa_l", "os_l"], dv, C_DF, LS_DF, dl, {"": L("なし", "none"), "dfz": L("ゼロ方程式", "zero-eq."),
+                "dfc": "ν 0.01"}, L("拡散項", "diffusion term"))
+    fig_porosity()
     table_all()
     for case in ("oa_l", "os_l", "os_h"):
         table_detail(case)
@@ -543,6 +656,11 @@ def main():
                  "Table 6  Inflow (original topography, Low inflow; 2.5 cm). rin = grid x axis along the inflow (buildings at 15.4°), "
                  "qin = boundary inflow on the west edge (with momentum, uniform along the section), ta = tank storage of 1 or 2 m² "
                  "subtracted from the pump discharge"), ["oa_l", "os_l"], iv, il)
+    table_sens(L("表 7  拡散項(元の地形・流入 Low。2.5 cm)", "Table 7  Diffusion term (original topography, Low inflow; 2.5 cm)"),
+               ["oa_l", "os_l"], dv, dl)
+    table_sens(L("表 8  建物の表し方と格子(元の地形・流入 Low。向き 0°)。比べる計算は 2.5 cm の穴",
+                 "Table 8  Representation of the buildings and grid (original topography, Low inflow; 0°). Reference run: 2.5 cm with holes"),
+               ["oa_l", "os_l"], PV_ALL, {v: pv_label(v) for v in PV_ALL})
     for case in ("oa_l", "oa_l_rin", "oa_l_rin_qin", "oa_l_ta1", "oa_l_ta2", "os_l", "os_l_rin", "os_l_rin_qin", "os_l_ta1", "os_l_ta2"):
         mt = metrics(case)
         if mt:

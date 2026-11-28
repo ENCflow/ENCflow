@@ -4,11 +4,11 @@
   python3 make_init.py                 CASES のすべてのケースの入力(input_<格子>/)と設定(param_<ケース>.txt)を書く
   python3 make_init.py <ケース> ...    指定したケースだけ書く(例: ma_h ms_h_dx1p25 oa_h_r45)
 
-ケース名は <地形><配置>_<流入>[_dx<格子 cm>][_r<向き °>][_qin][_4nb][_ta<A>]。
+ケース名は <地形><配置>_<流入>[_dx<格子 cm>][_r<向き °>][_qin][_4nb][_ta<A>][_pv[_dg2|_dg4|_dg8]|_bare][_dfz|_dfc]。
   地形 o = 元の地形(Original)、m = 側壁を置いた地形(Modified)
   配置 a = 整列(Aligned)、s = 千鳥(Staggered)
   流入 l・m・h = 流入のハイドログラフ Low・Medium・High(計測のポンプの流量)
-  格子 dx2p5 = 2.5 cm(省略時)、dx5・dx1p25・dx10 など
+  格子 dx2p5 = 2.5 cm(省略時)、dx5・dx1p25・dx10・dx17p5・dx35 など
   向き r0 = 建物の辺が格子に沿う(省略時)、r22p5・r45 = 建物の並びを格子に対して 22.5°・45° 回す、
        rdtm = 元の地形データの座標軸に沿う格子(建物は格子に対して −8.0°)
        rin = 格子の x 軸を流入の向き(−23.4°)に合わせる(建物は格子に対して 15.4°)
@@ -17,8 +17,16 @@
   (向き rin だけ。流入断面が格子の西の枠に乗る)
   末尾の _ta<A>(例 _ta1・_ta1p5)は、給水槽の貯留を入れた流入: 槽の面積を A (m²) と仮定し、ポンプの流量から
   A × (計測の給水槽の水位 P1 の上昇の速さ)を引く(P1 は 2 秒の移動平均。負の流入は 0)
+  末尾の _pv は、建物を穴にせず、家屋の空隙率と寸法で表す(fn_gv = セルの中で建物に覆われていない面積の割合、
+  fn_bb = 建物の辺 0.15 m)。格子 10・17.5・35 cm で使う(17.5・35 cm では、どの建物も 1 つのセルの中に収まる)。
+  末尾の _pv_dg2・_pv_dg4・_pv_dg8 は、家屋の抗力を既定の 2・4・8 倍にする(&list_sysparam の cd・kk。2 倍 = cd 2.0
+  (角柱の抗力係数の典型値。既定 1.0)、4 倍 = さらに kk 1.0(遮蔽による低減なし。既定 0.5)、8 倍 = cd 4.0・kk 1.0
+  (建物の脇で流れが速まる分を平均の流速の抗力係数に含めた目安。README))。末尾の _bare は建物を置かない(空隙率の
+  効き目を、同じ格子の建物のない地形と比べるため)
+  末尾の _dfz・_dfc は運動方程式の拡散項(&list_enc の f_diffusion_term)を入れる: _dfz = ゼロ方程式モデル
+  (f_diffusion_term = 2。係数は既定の κ/6)、_dfc = 定数の渦動粘性 ν = 0.01 m²/s(f_diffusion_term = 1)
   param.txt は ma_h(格子 2.5 cm・向き 0°)の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・
-  入力の場所・結果の場所・流入の行を差し替えて書く。
+  入力の場所・結果の場所・流入の行を差し替え、抗力の係数(&list_sysparam)と &list_enc の行を足して書く。
 
 座標: 元のデータの座標 (X, Y)(m。原点は給水槽の下流の右の隅の近く。論文と同じ)を、建物の並びの角度 θb(元のデータで
 −8.0°)と向き φ から決まる角度 α = φ − θb だけ回して格子の座標にする。格子の原点は、建物 2 の角(並びの座標で最小の
@@ -28,15 +36,16 @@
   地盤高   元のデータ(5 cm 間隔の点)をセル中心へ双 1 次補間する。元の地形は地盤高 7.95 m より高いセルを領域から外す
            (計算で水が載るのは 7.83 m 以下のセル)。
   建物     セル中心が建物の中にあるセルを領域から外す(穴。建物は越流しない高さ 0.15 m)。側壁を置いた地形では
-           建物 1・6・11・16 を除く(論文)。
+           建物 1・6・11・16 を除く(論文)。_pv のケースは穴にせず、建物の輪郭(四角形)とセルの正方形の重なりの面積を
+           厳密に求めて(多角形の切り抜き)、空隙率 gv = 1 − 重なり / セルの面積を fn_gv に書く。
   側壁     側壁を置いた地形は、2 本の側壁の内側(側壁の下流端を結ぶ線より上流)と、その線より下流の地形データの範囲を
            領域にする(側壁は格子の階段)。
   流入部   流入断面(側壁の上流端を結ぶ線。流入の向き −23.4°)の上流に、幅 INLET_W の帯を置き、ポンプの流量を帯の
            セルへ均等に湧き出させる(&list_bound_source)。帯の地盤高は、流入断面のすぐ下流の地盤高を上流へそのまま
            延ばしたもの(段差なし)。水は帯から流入断面を越えて、断面に垂直に谷へ流れ出す(給水槽からあふれる流れの
            代わり)。初期は帯も谷も乾いている。
-  下流端   地形データの下流端の帯(と、側壁を置いた地形では側壁より下流の左右の端の帯)を、水位 −999 m の水位規定セル
-           (完全排水口)にする。
+  下流端   地形データの下流端の帯(幅 SINK_W。格子間隔の半分より狭いときは半分。側壁を置いた地形では側壁より下流の
+           左右の端の帯も)を、水位 −999 m の水位規定セル(完全排水口)にする。
   水深計   P2〜P10 は論文の表 2 の位置。セルの値は補間しないので、位置を囲む 4 つのセル中心のうち領域の中にあるものに
            プローブを置き、後処理で双 1 次補間の重みで平均する(重みは probes.csv)。P1(給水槽の中)の比べには、
            流入部の帯の最も上流の列の、地盤高が最も低いセルの水位を記録する(流入断面の最も低い地盤高からの高さを、
@@ -63,10 +72,12 @@ RN = 0.0162            # Manning の粗度係数(論文 6.4。実験の担当者
 DDTM = 0.05            # 元のデータの点の間隔 (m)
 Z_CROP = 7.95          # 元の地形で、これより高いセルは領域から外す (m)
 INLET_W = 0.20         # 流入部の帯の幅(流入断面に垂直な方向)(m)。格子間隔の 2 倍より狭いときは 2 倍にする
-SINK_W = 0.05          # 下流端の完全排水口の帯の幅 (m)
+SINK_W = 0.05          # 下流端の完全排水口の帯の幅 (m)。格子間隔の半分より狭いときは半分にする
 DT_PER_DX = 0.16       # 時間刻み = 0.16 Δx (s)(2.5 cm で 0.004 s。クーラン数は 0.4 前後)
 BASE = "ma_h"          # param.txt そのもののケース
 DX_BASE = 0.025
+BB_PV = 0.15           # _pv のケースの家屋の平均寸法 fn_bb (m)(建物の辺)
+NU_DFC = 0.01          # _dfc のケースの定数の渦動粘性 (m²/s)
 
 # 計算するケース(Makefile の RUNS・SENS と同じ)
 CONFIGS = ("ma", "ms", "oa", "os")
@@ -76,12 +87,15 @@ CASES += [f"{c}_l{r}_4nb" for c in ("oa", "os") for r in ("", "_r45")]          
 CASES += [f"{c}_l_rin{q}" for c in ("oa", "os") for q in ("", "_qin")]                         # 流入の入れ方
 CASES += [f"{c}_l_ta{a}" for c in ("oa", "os") for a in ("1", "2")]                            # 給水槽の貯留
 CASES += ["oa_l_dx1p25", "os_l_dx1p25"]
+CASES += [f"{c}_l_{v}" for c in ("oa", "os") for v in ("dfz", "dfc")]                       # 拡散項
+CASES += [f"{c}_l_dx{g}" for c in ("oa", "os") for g in ("10_pv", "10_pv_dg4", "17p5", "17p5_pv", "17p5_pv_dg4",
+                                                       "35_bare", "35_pv", "35_pv_dg2", "35_pv_dg4", "35_pv_dg8")]  # 建物を空隙率で表す
 
 
 # ---------------------------------------------------------------- ケース名
 def parse_case(name):
     """(地形, 配置, 流入, 格子間隔 m, 向き)。向きは角度 (°)、None(元のデータの軸)、"in"(流入の向き)"""
-    name = re.sub(r"(_qin|_4nb|_ta\d+(?:p\d+)?)+$", "", name)
+    name = re.sub(r"(_qin|_4nb|_ta\d+(?:p\d+)?|_pv|_dg[248]|_bare|_dfz|_dfc)+$", "", name)
     m = re.fullmatch(r"([om])([as])_([lmh])(?:_dx(\d+(?:p\d+)?))?(?:_r(\d+(?:p\d+)?|dtm|in))?", name)
     if not m:
         sys.exit(f"ケース名 {name} が読めません(例: ma_h, ms_h_dx1p25, oa_h_r45)")
@@ -95,17 +109,22 @@ def inlet_kind(name):
     return "qin" if "_qin" in name else "strip"
 
 
+def bldg_mode(name):
+    """建物の表し方: "hole" = 穴(既定)、"pv" = 空隙率と寸法(_pv)、"bare" = 置かない(_bare)"""
+    return "pv" if "_pv" in name else ("bare" if "_bare" in name else "hole")
+
+
 def tank_area(name):
     """_ta<A> の A (m²)。なければ 0(ポンプの流量のまま)"""
     m = re.search(r"_ta(\d+(?:p\d+)?)", name)
     return float(m.group(1).replace("p", ".")) if m else 0.0
 
 
-def tag_grid(topo, lay, dx, rot, kind="strip"):
+def tag_grid(topo, lay, dx, rot, kind="strip", bmode="hole"):
     """入力のディレクトリ名(流入のハイドログラフによらない)"""
     sdx = f"{dx * 100:g}".replace(".", "p")
     srot = "dtm" if rot is None else ("in" if rot == "in" else f"{rot:g}".replace(".", "p"))
-    return f"input_{topo}{lay}_dx{sdx}_r{srot}" + ("_qin" if kind == "qin" else "")
+    return f"input_{topo}{lay}_dx{sdx}_r{srot}" + ("_qin" if kind == "qin" else "") + ("" if bmode == "hole" else "_" + bmode)
 
 
 # ---------------------------------------------------------------- 元のデータ
@@ -203,12 +222,13 @@ def inlet_trange(dtm, topo):
 
 
 # ---------------------------------------------------------------- 1 つの格子の入力
-def build_grid(topo, lay, dx, rot, kind="strip"):
-    ddir = tag_grid(topo, lay, dx, rot, kind)
+def build_grid(topo, lay, dx, rot, kind="strip", bmode="hole"):
+    ddir = tag_grid(topo, lay, dx, rot, kind, bmode)
+    pv = bmode == "pv"
     assert kind == "strip" or rot == "in", "区間流入(_qin)は向き rin だけ"
     os.makedirs(ddir, exist_ok=True)
     dtm = load_dtm(topo)
-    houses = load_houses(lay, topo)
+    houses = load_houses(lay, topo) if bmode != "bare" else {}
     thb = building_angle()
     if rot == "in":                              # 格子の x 軸 = 流入の向き
         phi = thb - math.degrees(math.atan2(N_IN[1], N_IN[0]))
@@ -255,6 +275,9 @@ def build_grid(topo, lay, dx, rot, kind="strip"):
     bld = np.zeros_like(valley)
     for c in houses.values():
         bld |= in_quad(c, DX_, DY_)
+    if pv:      # 建物を穴にせず、セルの中で建物に覆われた面積の割合を求める(空隙率 gv = 1 − その割合)
+        cover = cover_fraction(houses, to_g, x0, y0, nx, ny, dx)
+        bld[:] = False
     valley &= ~bld
     # 元の地形: 谷とつながっていない飛び地(地盤高 7.95 m 未満の窪み)を外す
     valley = connected_from(valley, s, t, trange)
@@ -275,16 +298,22 @@ def build_grid(topo, lay, dx, rot, kind="strip"):
     zs = float(zin[inlet].min()) if inlet.any() else float(np.where(qcells, z, np.inf).min())   # 流入断面の最も低い地盤高(P1 の基準)
     # ---- 完全排水口(下流端と、側壁を置いた地形の側壁より下流の左右の端)
     Xend = X0 + (Z.shape[1] - 1) * DDTM
-    sink = valley & (DX_ >= Xend - SINK_W)
+    sw = max(SINK_W, dx / 2)                               # 粗い格子(17.5・35 cm)でも下流端の帯が途切れないように
+    sink = valley & (DX_ >= Xend - sw)
     if topo == "m":
         Ymin = Y0; Ymax = Y0 + (Z.shape[0] - 1) * DDTM
         beyond = side(WALL_R[1], WALL_L[1], DX_, DY_) < 0
-        sink |= valley & beyond & ((DY_ <= Ymin + SINK_W) | (DY_ >= Ymax - SINK_W))
+        sink |= valley & beyond & ((DY_ <= Ymin + sw) | (DY_ >= Ymax - sw))
     mask = valley | inlet
     zz = np.where(inlet, zin, np.where(valley, z, 8.2))
     zz = np.where(np.isnan(zz), 8.2, zz)                    # 領域外(値は使われない)
     np.savetxt(os.path.join(ddir, "z.txt"), zz, fmt="%.4f")
     np.savetxt(os.path.join(ddir, "mask.txt"), mask.astype(int), fmt="%d")
+    if pv:
+        gv = np.where(mask, 1.0 - cover, 1.0)
+        np.savetxt(os.path.join(ddir, "gv.txt"), gv, fmt="%.4f")
+        np.savetxt(os.path.join(ddir, "bb.txt"), np.full(gv.shape, BB_PV), fmt="%.2f")
+        lost = float(((1.0 - gv) * mask).sum() * dx * dx)
     # セル番号(1 始まり。i = 西から、j = 北から)
     with open(os.path.join(ddir, "inlet_cells.txt" if kind == "strip" else "inflow_cells.txt"), "w") as f:
         for j, i in zip(*np.nonzero(inlet if kind == "strip" else qcells)):
@@ -299,7 +328,11 @@ def build_grid(topo, lay, dx, rot, kind="strip"):
                 f"&list_geoinfo\n  nx = {nx}\n  ny = {ny}\n  dx = {dx}\n  dy = {dx}\n"
                 f"  f_ztype = 1\n  fn_z = 'z.txt'             ! 地盤高(元のデータの双 1 次補間。流入部の帯は流入断面の地盤高を延ばしたもの)\n"
                 f"  f_masktype = 1\n  fn_mask = 'mask.txt'       ! 谷と流入部の帯(建物・側壁の外・高い所は領域外)\n"
-                f"  f_rntype = 0\n  rn0 = {RN}                 ! Manning の粗度係数(論文 6.4)\n/\n")
+                f"  f_rntype = 0\n  rn0 = {RN}                 ! Manning の粗度係数(論文 6.4)\n"
+                + (f"  fn_gv = 'gv.txt'           ! 家屋の空隙率(セルの中で建物に覆われていない面積の割合。建物 {len(houses)} 棟、"
+                   f"覆う面積 {lost:.4f} m²)\n"
+                   f"  fn_bb = 'bb.txt'           ! 家屋の平均寸法 (m)(建物の辺 {BB_PV} m。一様)\n" if pv else "")
+                + "/\n")
     # ---- 水深計
     probes = []
     for k, (PXg, PYg) in enumerate(GAUGES, 1):
@@ -333,8 +366,58 @@ def build_grid(topo, lay, dx, rot, kind="strip"):
         for n, p in enumerate(probes, 1):
             f.write(f"{n},{p[0]},{p[1]:.6f},{p[2]:.5f},{p[3]:.5f}\n")
     print(f"{ddir}: nx = {nx}, ny = {ny}, cells = {int(mask.sum())} (inlet {int(inlet.sum())}, sink {int(sink.sum())}), "
-          f"z_sill = {zs:.3f}, inlet area = {inlet.sum() * dx * dx:.3f} m2, probes = {len(probes)}")
+          f"z_sill = {zs:.3f}, inlet area = {inlet.sum() * dx * dx:.3f} m2, probes = {len(probes)}"
+          + (f", building area = {lost:.4f} m2 in {int(((gv < 1) & mask).sum())} cells, min gv = {gv[mask].min():.3f}" if pv else ""))
     return ddir, nx, ny
+
+
+def clip_rect(poly, xa, xb, ya, yb):
+    """多角形(頂点の並び)を軸に平行な長方形 [xa, xb] × [ya, yb] で切り抜く(Sutherland–Hodgman)"""
+    def cut(pts, inside, cross):
+        out = []
+        for k in range(len(pts)):
+            p, q = pts[k - 1], pts[k]
+            if inside(q):
+                if not inside(p):
+                    out.append(cross(p, q))
+                out.append(q)
+            elif inside(p):
+                out.append(cross(p, q))
+        return out
+    def at_x(x0):
+        return lambda p, q: (x0, p[1] + (q[1] - p[1]) * (x0 - p[0]) / (q[0] - p[0]))
+    def at_y(y0):
+        return lambda p, q: (p[0] + (q[0] - p[0]) * (y0 - p[1]) / (q[1] - p[1]), y0)
+    pts = [tuple(p) for p in poly]
+    for inside, cross in ((lambda p: p[0] >= xa, at_x(xa)), (lambda p: p[0] <= xb, at_x(xb)),
+                          (lambda p: p[1] >= ya, at_y(ya)), (lambda p: p[1] <= yb, at_y(yb))):
+        pts = cut(pts, inside, cross)
+        if not pts:
+            return []
+    return pts
+
+
+def poly_area(pts):
+    if len(pts) < 3:
+        return 0.0
+    x = np.array([p[0] for p in pts]); y = np.array([p[1] for p in pts])
+    return 0.5 * abs(float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
+
+
+def cover_fraction(houses, to_g, x0, y0, nx, ny, dx):
+    """セルごとの、建物に覆われた面積の割合(行 0 が北端)。建物の輪郭を格子の座標に移し、重なるセルの正方形で切り抜く"""
+    cov = np.zeros((ny, nx))
+    for c in houses.values():
+        gx, gy = to_g(c[:, 0], c[:, 1])
+        poly = list(zip(gx, gy))
+        i1, i2 = int(math.floor((gx.min() - x0) / dx)), int(math.floor((gx.max() - x0) / dx))
+        k1, k2 = int(math.floor((gy.min() - y0) / dx)), int(math.floor((gy.max() - y0) / dx))
+        for i in range(i1, i2 + 1):
+            for k in range(k1, k2 + 1):          # k = 南から数えた行
+                a = poly_area(clip_rect(poly, x0 + i * dx, x0 + (i + 1) * dx, y0 + k * dx, y0 + (k + 1) * dx))
+                if a > 0:
+                    cov[ny - 1 - k, i] += a / (dx * dx)
+    return np.minimum(cov, 1.0)
 
 
 def connected_from(valley, s, t, trange):
@@ -405,10 +488,28 @@ def write_param(name, ddir, dx, hyd, btag=None):
     missing = set(rep) - done
     if missing:
         sys.exit(f"param.txt に {sorted(missing)} の行がありません")
-    if name.endswith("_4nb"):           # 4 近傍の対照: &list_enc を同じファイルに足す
+    mg = re.search(r"_dg([248])", name)    # 家屋の抗力を既定の 2・4・8 倍に(&list_sysparam の終わりの / の前に足す)
+    if mg:
+        f = int(mg.group(1)); k = out.index("/")
+        add = [f"  cd = {2.0 if f < 8 else 4.0:.1f}                  ! 家屋の抗力係数(既定 1.0)"
+               + ("。角柱の典型値" if f < 8 else "。建物の脇で流れが速まる分を含めた目安(README)")]
+        if f >= 4:
+            add.append("  kk = 1.0                  ! 家屋群の遮蔽による低減なし(既定 0.5)")
+        add[-1] += f"。抗力は既定の {f} 倍"
+        out[k:k] = add
+    enc = []                            # &list_enc を同じファイルに足すケース
+    if "_4nb" in name:                  # 4 近傍の対照
+        enc.append("  p_diagratio = 0.0         ! 4 近傍の対照(斜めのエッジの通過幅 0。既定 0.586 = 8 近傍)")
+    if "_dfz" in name:                  # 拡散項: ゼロ方程式モデル
+        enc.append("  f_diffusion_term = 2      ! 拡散項(ゼロ方程式モデル ν = α u* h。α は既定の κ/6)")
+    if "_dfc" in name:                  # 拡散項: 定数の渦動粘性
+        enc.append("  f_diffusion_term = 1      ! 拡散項(定数の渦動粘性)")
+        enc.append(f"  p_diffusion_nu = {NU_DFC:g}      ! 渦動粘性 (m2/s)(安定の上限は Δx²/(2.83 Δt) = "
+                   f"{dx * dx / (2.83 * DT_PER_DX * dx):.3f})")
+    if enc:
         k = next(i for i, line in enumerate(out) if line.strip().startswith("dir_result"))
         out.insert(k + 1, "  fn_enc = '-'                ! 浅水流計算の調整(下の &list_enc)")
-        out += ["", "&list_enc", "  p_diagratio = 0.0         ! 4 近傍の対照(斜めのエッジの通過幅 0。既定 0.586 = 8 近傍)", "/"]
+        out += ["", "&list_enc"] + enc + ["/"]
     with open(f"param_{name}.txt", "w") as f:
         f.write("\n".join(out) + "\n")
 
@@ -419,9 +520,10 @@ def main():
     for name in names:
         topo, lay, hyd, dx, rot = parse_case(name)
         kind = inlet_kind(name)
-        key = (topo, lay, dx, rot, kind)
+        bmode = bldg_mode(name)
+        key = (topo, lay, dx, rot, kind, bmode)
         if key not in built:
-            built[key] = build_grid(topo, lay, dx, rot, kind)
+            built[key] = build_grid(topo, lay, dx, rot, kind, bmode)
         ddir = built[key][0]
         area = tank_area(name)
         write_inflow(ddir, topo, lay, hyd, kind, area)

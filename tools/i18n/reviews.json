@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "ffb8249ae60a4118b0fc82f540f64635f1967b9ce70d913513544b5034ddf7b5",
-      "target_sha256": "b188b62a1a9f061b99ff8cb206a1db4d47edd7e54d0ede53699fb667ec6d929e",
-      "reviewer": "Claude (Claude Code session; the BMI roughness-override reference made a link to the section of bmi/README(.en).md, developer.md §35.5; changed paragraph compared side by side)",
+      "source_sha256": "e5fe1d425b28cdbd96fb97d866d75b1bb4d043183a2b14d12990980cd1170e18",
+      "target_sha256": "d67aa0d6e48631948d6866342dc44e5df8cff96eeace542804e6ab75f443df02",
+      "reviewer": "Claude (Claude Code session; geoinfo: added the note on the porosity representation (storage and coefficients, no change of passage width, coarse grids, holes for near-full cells, calibration of the drag) and the toce_urban example in the list; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-28"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "700ccecf15255140360c17d5f7f011f3b2b6f53e1148b7649773450833147d50",
-      "target_sha256": "490cb71b209811593e45f5943253fcfe6e33686587834991d383a0bc6888559b",
-      "reviewer": "Claude (Claude Code session; the urban row for building-resolving floods with the example examples/toce_urban was written in Japanese and English in the same work and compared cell by cell)",
+      "source_sha256": "ccbb0daa49927ac5bc54746442fd33136817591a666480772993d80df2a1792d",
+      "target_sha256": "37786cb775401442868328c6c2a7c1ca8cc42942028e440c9a8f2eed8d4e1d26",
+      "reviewer": "Claude (Claude Code session; usecases: the toce_urban row extended with the coarse grids with porosity and their limits; both rows compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-28"
     },

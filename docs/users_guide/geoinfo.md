@@ -163,6 +163,14 @@ BMI 経由で動かす場合は、実行中に粗度分布を上書きできま�
 市街地の家屋群による貯留の減少と抗力を表現します(抗力係数などの
 数値定数は &list_sysparam 側 — [浅水流計算の章](swflow.md))。
 
+空隙率は、セルの貯留と、圧力項・摩擦項の係数に掛かり、セルの間の辺の通過幅は変えません
+(向きを持たない空隙率。[ENC 格子の解説](encgrid.md) §3・§5)。家屋がセルに収まる粗い格子のための
+表し方で、家屋がセルとほぼ同じ大きさのときや、セルをほぼ覆うとき(gv が 0 に近い)は、家屋のセルを
+領域マスクの外にする(穴にする)ほうが合います。gv が 0 に近いセルは貯留がほとんどなく、空隙の中の
+水深が不自然に大きくなることがあります。抗力の係数(cd・kk)は家屋群の密度と配置で変わる校正量で、
+密な家屋群では既定の値が小さすぎることがあります。水理実験との比べは
+[examples/toce_urban](../../examples/toce_urban/README.md) の「建物を空隙率で表す粗い格子」にあります。
+
 ## ため池
 
 | パラメータ | 既定値 | 意味 |
@@ -309,6 +317,7 @@ fn_bank と同じ仕組みの海岸応用)。海側判定は `fn_seaside` と `s
 
 - [test/chichibu](../../test/chichibu/): 標高・流域マスク・河道マスク・粗度を組み合わせた実地形の回帰ケース。
 - [test/gtif](../../test/gtif/): 型・圧縮・配置・座標系の異なるGeoTIFF入力のテスト資産。
+- [examples/toce_urban](../../examples/toce_urban/): 市街地を模した水理実験で、建物を領域マスクの穴で表す格子と、家屋の空隙率・寸法(fn_gv・fn_bb)で表す粗い格子を計測と比べる例題。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)
 - 実地形: [tutorials/chichibu](../../tutorials/chichibu/)
