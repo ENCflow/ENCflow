@@ -304,9 +304,10 @@ The directions of the outlets are counted in the order of the raster (the first 
 6 7 8
 ```
 
-Outside the plots (farm roads, drains, settlements) it is the usual shallow water flow. A main drain can also be given as a
-channel mask with a subgrid width, but an outlet cannot point to a channel cell with a river bank (it would coincide with
-the wall of the bank).
+Outside the plots (farm roads, drains, settlements) it is the usual shallow water flow. A drain narrower than a cell can
+be given its actual width with a channel mask (`fn_rw`) and a subgrid width (`fn_width`), and an outlet can point to such
+a cell (a channel cell without a river bank; a channel cell with a river bank cannot be used, because the outlet would
+coincide with the wall of the bank).
 
 ### Combination with water quality (fn_wq)
 
@@ -419,6 +420,15 @@ levee height is the remaining free storage.
   ratio. Little effect has been reported for large rivers with a paddy area fraction below 20 %[^saha2023]. When the
   paddy-field dams become full in a long rain the effect disappears; tests of commercial devices reported almost no
   effect for rain above 450 mm in 3 days[^minakawa2022].
+- **Relation to the estimation formula of the guide**: the guide estimates the peak cut of a basin as "paddy area
+  fraction × peak cut of a plot × 0.6"[^maff2026]. Solving a synthetic sloping basin where backwater hardly occurs
+  (100 km²; no infiltration on the hillslopes) with representation A in the one-way mode, this product form was close
+  to the model for paddy area fractions of 20 % or less (within 2.3 points) and came out small for 40 % or more. For
+  basins with more paddies, the original ratio form, which keeps the denominator[^yoshikawa2022], comes closer (within
+  3 points for 40–60 %). The coefficient 0.6 is a value at the basin peak that a calculation for a single plot does not
+  determine; it was 0.37–0.60 in this basin. Estimating the peak cut of a plot from the ratio of the plot peaks
+  underestimates the effect in large rain when the plots with paddy-field dams fill up after the peak at the point of
+  evaluation (example [paddy_basin](../../../examples/paddy_basin/en/README.md)).
 - Field studies reported that the main cause of overflow is backflow and poor drainage due to the rising water level
   of the drains. In a computation of Kameda-gō, Niigata (41 % paddy), over 90 % of the overflowing paddy fields were caused
   by high water levels in the drains, and at 200 mm/d of rain 89 % of the overflow was backflow from the drains[^sato2021].
@@ -463,8 +473,15 @@ levee height is the remaining free storage.
 - An outlet is one edge of the outlet cell and passes only the discharge of the device law (the width of the edge has
   nothing to do with the width of the device). The levee overflow occurs over the whole width of an edge, so the length
   of the overflow above the crest is set by the arrangement of the grid (including the diagonal edges).
-- The drains and roads outside the plots are solved at the width of the grid. A small drain narrower than a cell flows as
-  a channel as wide as the grid.
+- The drains and roads outside the plots are solved at the width of the grid. A small drain narrower than a cell, drawn on
+  the grid as it is, flows as a channel as wide as the grid, and its storage and conveyance come out too large. In the
+  example [paddy_dam](../../../examples/paddy_dam/en/README.md), solving small drains 1–2 m wide as cells 10 m wide gave
+  a smaller maximum inundation depth of the settlement with normal outlets (0.51 m against 0.57 m with the actual width
+  of 1.5 m) and an inundation starting about 40 minutes later (supplement to result 1). Small drains can be given their
+  actual width as channel cells with a subgrid width (without a river bank). A channel cell then has no land surface for
+  the rest of the cell (the strip of levees and farm roads disappears, and rain falling on it goes straight into the
+  drain; [Channels](channel.md#subgrid-channel-width)), and its friction follows the wide-channel approximation set by
+  the depth (a drain 1.5 m wide with a depth of 0.5 m conveys about 40 % more than with the hydraulic radius).
 - The evapotranspiration of the plot water is treated as part of the decrease in depth, so B cannot be combined with
   evapotranspiration (`fn_evap`) or groundwater (`fn_gwflow`). It cannot be combined with the non-hydrostatic correction
   (`f_nonhydrostatic = 1`) or debris flows (`f_debris` of `fn_geomorph`) either (stops at start-up).
@@ -594,6 +611,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---|---|
 | [test/paddy](../../../test/paddy/en/README.md) | drainage, equilibrium, overflow, maps, save → restore of a plot, two-way mode, resolved plots (B), combination with water quality and sediment, catchment fraction | weir and V-notch against exact solutions (error of the explicit scheme ≤ 1.3×10⁻⁴), circular and rectangular holes and the separated type against independently solved reference solutions (within 3×10⁻⁸ relative), water conservation in a closed domain (7×10⁻¹⁵ m). In the two-way mode, backflow through the outlets against a reference solution (9×10⁻¹⁶ relative), no double counting when filled over the levees, water conservation with incoming flood water (8×10⁻¹⁴ m). In B, the drainage of a plot of 3000 m² against the exact solution (weir, 8.7×10⁻⁴ relative) and a reference solution (hole, 2×10⁻⁷ relative), plots without outlets keep their water at the levees and checkerboard corners, and water conservation and levelling out with levee overflow, backflow through an outlet and inflow over the levees. For water quality, first-order decay of the tank concentration against the exact solution (4×10⁻¹³ relative), settling in the tanks against the exact solution of the discrete formula (2×10⁻¹² relative), the particulate substance dropped on the field surface by two-phase partitioning equal to Kd·ρs × dissolved concentration × deposited sediment (1×10⁻⁵ relative), the decrease in depth of B carrying only the dissolved part (3×10⁻⁴ relative), the concentration of the water entering by backflow equal to the surface concentration, and the mass balance of wq.csv closing to the digits of the output (5×10⁻⁸ relative). For sediment, the suspended sediment entering the tanks settles only on the paddy cells with the solids conserved (2×10⁻⁹ relative), and in B bed load does not cross the levees (total bed change of the plot 9×10⁻¹² m). For the catchment fraction, rain on a closed box gives ponding depth = (a + c)/a × rain and surface water = (1 − a − c) × rain against the exact solution (9×10⁻¹⁴ relative), a catchment fraction map of 0 is bit-identical to none, and the substance of the rain on the catchment also enters the tanks. Bit-identical for np = 1, 2, 4 |
 | [examples/paddy_dam](../../../examples/paddy_dam/en/README.md) | heavy rain on a lowland drainage district that can drain only through a pumping station (inland flooding) | the same district is solved with representation A (Δx = 30 m; one-way, two-way, and two-way with the catchment fraction) and representation B (Δx = 10 m). With representation B, compares the inundation of a settlement with normal outlets and with paddy-field dams (all, the upstream half, the downstream half), and compares it with representation A under the same conditions. Also compares where the substance dissolved in the ponding before the rain goes in the two representations (water quality) |
+| [examples/paddy_basin](../../../examples/paddy_basin/en/README.md) | heavy rain on a sloping basin where backwater hardly occurs (100 km²) | with representation A in the one-way mode (Δx = 200 m), computes the peak cut at the outlet for paddy area fractions of 10–60 % and total rain of 150–350 mm, and compares it with the estimation formula of the guide (product form) and the original ratio form (Yoshikawa 2022). Also checks that an adoption ratio of 50 % gives almost half |
 
 ## References
 
@@ -601,6 +619,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 [^maffplan]: MAFF: Planning and design standards for land improvement projects, Planning "farmland consolidation (paddy fields)". In Japanese.
 [^yoshikawa2009]: Yoshikawa, Nagao and Misawa (2009): Transactions of the Japanese Society of Irrigation, Drainage and Rural Engineering, 77(3), 263–271. doi:10.11408/jsidre.77.263 (in Japanese)
 [^yoshikawa2010]: Yoshikawa, Koide and Misawa (2010): same journal, 78(4), 273–279. doi:10.11408/jsidre.78.273 (in Japanese)
+[^yoshikawa2022]: Yoshikawa (2022): Kankyo Gijutsu, 51(4), 195–199. doi:10.5956/jriet.51.4_195 (in Japanese; a simple method for the peak cut of a basin by paddy-field dams)
 [^miyazu2012]: Miyazu et al. (2012): same journal, 80(6), 479–488. doi:10.11408/jsidre.80.479 (in Japanese)
 [^miyazu2020]: Miyazu et al. (2020): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 76(2), I_805–I_810. doi:10.2208/jscejhe.76.2_I_805 (in Japanese; conditions under which the effect of paddy-field dams becomes smaller, in a basin in Tochigi)
 [^sato2021]: Sato et al. (2021): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 77(2), I_439–I_444. doi:10.2208/jscejhe.77.2_I_439 (in Japanese; causes of the overflow of paddy fields in Kameda-gō)
