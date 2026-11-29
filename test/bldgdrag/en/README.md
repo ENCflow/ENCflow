@@ -44,22 +44,23 @@ Manning uniform flow.
 Length 2000 m, Δx = 5 m, slope 0.01, n = 0.03. A channel 4 cells (20 m) wide lies
 between dry ground 12 m above the bed, and buildings are placed over the whole
 channel. Reach inflow Q = q × 20 m at the west end, free outflow on the east edge.
-The run starts from a depth of 1 m and lasts 90 minutes (120 minutes for dense); measurements are taken over
+The run starts from a depth of 1 m and lasts 90 minutes (120 minutes for deep and dense); measurements are taken over
 x = 300–900 m, away from the inflow and from the drawdown at the downstream end.
 
 | Configuration | gv | B (m) | cd | kk | q (m²/s) | Uniform depth h_u (m) | Velocity V_u (m/s) | Manning depth without buildings (m) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| shallow | 0.7 | 10 | 1.0 | 0.5 | 0.4 | 0.378 | 1.510 | 0.280 |
-| deep | 0.7 | 10 | 1.0 | 0.5 | 8.0 | 4.015 | 2.846 | 1.691 |
-| dense | 0.5 | 20 | 2.0 | 0.5 | 4.0 | 4.146 | 1.930 | 1.116 |
+| shallow | 0.7 | 10 | 1.0 | 1.0 | 0.4 | 0.410 | 1.394 | 0.280 |
+| deep | 0.7 | 10 | 1.0 | 1.0 | 6.0 | 4.131 | 2.075 | 1.423 |
+| dense | 0.5 | 20 | 2.0 | 0.5 | 4.0 | 4.146 | 1.929 | 1.116 |
 
-In shallow, Manning friction dominates (the building drag is 0.33 times it); in
-deep, the building drag dominates (7.7 times). dense changes the void ratio, the
-building size and the drag coefficient to check how the coefficients enter.
+In shallow, Manning friction dominates (the building drag is 0.74 times it); in
+deep, the building drag dominates (16 times). shallow and deep use the defaults of
+`cd` and `kk`; dense changes the void ratio, the building size, the drag coefficient
+and the group correction to check how the coefficients enter.
 
 ## Checks (Check_bldgdrag.py)
 
-1. Steady state: the depths at the last two output times (45 and 90 minutes; 60 and 120 minutes for dense) differ by no
+1. Steady state: the depths at the last two output times (45 and 90 minutes; 60 and 120 minutes for deep and dense) differ by no
    more than 1 mm.
 2. Uniform flow: the water-surface slope matches the bed slope within ±2 %.
 3. Mass balance: the row-wise sum of $`g_v`$·V·h matches Q within 1e-3.
@@ -69,7 +70,7 @@ building size and the drag coefficient to check how the coefficients enter.
 
 In the measured runs, h/h_u and V/V_u are 1 ± 0.0001 in all three configurations. With the
 erroneous drag coefficient multiplied by the depth (developer.md §107), the uniform depth is in
-theory 0.947 times (shallow), 3.56 times (deep) and 3.94 times (dense) the correct one, which item 4
+theory 0.903 times (shallow), 3.89 times (deep) and 3.94 times (dense) the correct one, which item 4
 detects. A continuity equation that does not multiply the edge flux by the porosity
 (developer.md §146) gives a shallower uniform flow for the same discharge, which item 4 also
 detects.

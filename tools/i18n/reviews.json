@@ -275,9 +275,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "b4b5b94b210dd00f0d68eab368a79a39678d7f1b9a599d9da7d4a1eeebb22c56",
-      "target_sha256": "8a6fc77eee15c163b6cd306fed83b1038398593a2d283f432f1de6aa32bb6a41",
-      "reviewer": "Claude (Claude Code session; §3 boundary faces: free outflow and radiation × the cell porosity, lateral Neumann × the harmonic mean with the mirror cell, inflow and structure formulas not scaled; both paragraphs compared)",
+      "source_sha256": "ae273d2e4b80fcd379467c877f6ce9b1c15611a3ce277108ffd8fcf156858b21",
+      "target_sha256": "6be8954a89a5caa7340801be5fe7eaaed9423bc35ce01b0ede8159d04eb374b6",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction): §5 default and the note on the earlier default, §8 table, §9 STG keeps its formula so its default drag doubles and kk = 0.5 reproduces earlier STG results; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -536,11 +536,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "712e40c2d04d427c49761b0ef444397f92db47ee0abacdefbf42a41bca4d67fb",
-      "target_sha256": "cb0351e5496ecf06f000716af623e9dbdafda99434e15adb7c7ef108f4a056b5",
-      "reviewer": "Claude (Claude Code session; swflow: the cm/cd/kk row rewritten (single-building drag coefficient, group correction kk); both rows compared)",
+      "source_sha256": "64d0b30981384faac48e66713d7b9bc2783b54acdf60a7fd03842d859d82ba17",
+      "target_sha256": "2a25c7ae9af5c41272fa9a1d0ed6f974c66087fdfcbe89cf7eb60911ceb39bed",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction) in the &list_sysparam table; both rows compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -869,11 +869,11 @@
     {
       "source": "examples/List_samples/list_sysparam.txt",
       "target": "examples/List_samples/en/list_sysparam.txt",
-      "source_sha256": "3934235188d34f75b0c27f5f05612d548331978a5675c64ab1e9732bf10bf42b",
-      "target_sha256": "4cbe60bfdd8afce1f0506d06396847b9f9585f327892e5f38949f6eeed348ea9",
-      "reviewer": "Claude (Claude Code session; list_sysparam: comments of cd and kk rewritten (single-building drag coefficient; group correction, below 1 for sheltering and above 1 for blockage); values and active state unchanged; both files compared)",
+      "source_sha256": "8660c2559ccb78f9546d04dfd03b06c1c5a83b056baf711243a08c2e407720a8",
+      "target_sha256": "19c459b6c989ee15df0cdcaa03403ce10ae9ddeb630947dee8d0d38f3e4a7e22",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction); only the commented kk line and its comment changed, values and identifiers identical; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/List_samples/list_tide.txt",
@@ -4649,11 +4649,11 @@
     {
       "source": "test/bldgdrag/README.md",
       "target": "test/bldgdrag/en/README.md",
-      "source_sha256": "21140629e3d7b34b966a260a50c493bddf1afa701626a00d1a9212bead99f503",
-      "target_sha256": "692dbd23229769ca4fe66577c9141e01c8f6111d408db087b76b3133972bb42a",
-      "reviewer": "Claude (Claude Code session; bldgdrag README: theory with q = gv V h and the passage ratio, new table values, dense q = 4 and 120 min, detection sentences; both files compared)",
+      "source_sha256": "7bb750f1e3b827d90457cb5e22ce787eeaba381748b67b7b80dba70a9fc1349b",
+      "target_sha256": "a1c34bc8484e56c1b7a618e0ed56bc8bae4001dc6c34b56314e147d5b9b121fc",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction): shallow and deep use the defaults, deep q = 6 m2/s over 120 minutes, new theoretical depths and ratios, detection ratios 0.903/3.89/3.94; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/bmi_dam/README.md",

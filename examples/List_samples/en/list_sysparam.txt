@@ -170,8 +170,8 @@
   !gg = 9.8                 ! gravitational acceleration (m/s^2)
   !cm = 2.0                 ! added mass coefficient of buildings (with gv/bb)
   !cd = 1.0                 ! drag coefficient of a single building
-  !kk = 0.5                 ! correction of the drag coefficient of the group (below 1 for
-                            !   sheltering, above 1 for blockage)
+  !kk = 1.0                 ! correction of the drag coefficient of the group (below 1 for
+                            !   sheltering, above 1 for blockage; 1 is no correction)
 
 /
 

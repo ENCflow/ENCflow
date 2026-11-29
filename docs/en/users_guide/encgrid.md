@@ -302,18 +302,20 @@ coefficient $`\lambda_m`$). Uniform flow including this term is compared with th
 theoretical value in [test/bldgdrag](../../../test/bldgdrag/en/README.md).
 
 $`C_D`$ (`cd`, default 1.0) is the drag coefficient of a single building,
-$`k`$ (`kk`, default 0.5) a **correction of the drag coefficient of the
-group**, and $`c_m`$ (`cm`, default 2.0) the added-mass coefficient. $`k`$ is
-not a separate term added to the drag but a factor on it, and only the
-product $`k\,C_D`$ (the effective drag coefficient of the building cluster)
+$`k`$ (`kk`, default 1.0 = no correction) a **correction of the drag
+coefficient of the group**, and $`c_m`$ (`cm`, default 2.0) the added-mass
+coefficient. $`k`$ is not a separate term added to the drag but a factor on
+it, and only the product $`k\,C_D`$ (the effective drag coefficient of the building cluster)
 affects the computation. A building in a group that lies in the wake of an
 upstream building receives less drag than it would alone (sheltering,
 $`k < 1`$); when buildings stand densely and the flow between them speeds up,
 the drag expressed with the mean velocity is larger than for a single
 building (blockage, $`k > 1`$). Which one wins depends on the layout and the
-density. These are **empirical defaults** within the range of published
-values; calibrate them together with the roughness when reproducing urban
-inundation ([geographic information](geoinfo.md)). In a comparison with a flume
+density. Before 2026-11-29 the default of `kk` was 0.5, and the default
+building drag of ENC was half of the present one (developer.md §146.1). These
+are **empirical defaults** within the range of published values; calibrate
+them together with the roughness when reproducing urban inundation
+([geographic information](geoinfo.md)). In a comparison with a flume
 experiment ("Coarse grids with the buildings as porosity" in
 [examples/toce_urban](../../../examples/toce_urban/en/README.md)), a dense layout
 whose buildings block 40 % of the cross-section of a street, represented on a
@@ -425,7 +427,7 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
 | dv | 0.001 m | lower bound of the depth $`h_f`$ in the friction term | **numerical** bounds the divergence of $`h^{-4/3}`$. Keep it comparable to dd |
 | vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** limits the one-step acceleration when the friction vanishes at the start of motion from rest. Being semi-implicit, a smaller value means less friction right after the start |
 | gg | 9.8 m/s² | gravitational acceleration | **customary value** rounded standard gravity 9.80665 |
-| cm / cd / kk | 2.0 / 1.0 / 0.5 | added-mass coefficient, drag coefficient of a single building and correction of the drag coefficient of the group (§5) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
+| cm / cd / kk | 2.0 / 1.0 / 1.0 | added-mass coefficient, drag coefficient of a single building and correction of the drag coefficient of the group (§5; kk = 1 is no correction) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
 | f_friction_fastmath | 0 | level of the table approximation of $`h^{-4/3}`$ in the friction term | **numerical** exact by default; the regression references use level 0 (below) |
 
 **Where to look when revising the defaults**
@@ -471,7 +473,10 @@ is checked through the conservation of the continuity equation by
 The drag of buildings (§5) has the coefficient $`k\,C_D`$ in STG, twice the
 $`k\,C_D/2`$ of ENC. With the same `cd`, `kk` and `fn_bb`, the building drag is
 twice as large in STG (multiplying the pressure and friction terms by $`g_v`$ and
-using $`\lambda_m`$ for the inertia are the same as in ENC). The continuity equation
+using $`\lambda_m`$ for the inertia are the same as in ENC). STG keeps its formula for
+compatibility, so since the default of `kk` became 1.0 on 2026-11-29, the default
+building drag of STG is twice the earlier one; give `kk = 0.5` to reproduce STG
+results from before that date (developer.md §146.1). The continuity equation
 of STG does not multiply the edge flux by a porosity (the form of ENC before
 2026-11-28; §3).
 
