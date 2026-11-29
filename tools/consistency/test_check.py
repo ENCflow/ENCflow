@@ -390,5 +390,71 @@ class LengthsTest(unittest.TestCase):
         self.assertIn("test/README.md: no table rows found", errors)
 
 
+
+def emphasis_repo(files):
+    """{相対パス: 中身} の Markdown を置いた作業ディレクトリ(git の管理下でないので *.md を探す)"""
+    root = Path(tempfile.mkdtemp())
+    for rel, body in files.items():
+        write(root, rel, body)
+    return root
+
+
+CLEAN_EMPHASIS = """\
+# 見出し
+
+これは**太字**です。**▶ 再生**を押し、**▶(再生)** の後に空白、「**時間刻み**」も太字になる。
+<strong>▶(再生)</strong>を押す。the **ENC grid (default)**, which works.
+コードスパン `**a)**b` と \\*\\*エスケープ\\*\\* は数えない。<!-- **c)**d -->
+
+***
+
+```fortran
+x = a**(b)**c
+```
+
+| 列 | **値(m)** |
+|---|---|
+"""
+
+
+class EmphasisTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_emphasis(emphasis_repo({"README.md": CLEAN_EMPHASIS, "docs/en/a.md": "**fine** text\n"}))
+        self.assertEqual(errors, [])
+        self.assertIn("info: 2 Markdown file(s) checked", notes)
+
+    def test_closing_after_parenthesis_is_reported(self):
+        errors, _ = check.check_emphasis(emphasis_repo({"t/README.md": "手順\n4. **▶(再生)**を押す\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("t/README.md:2: **▶(再生)** does not render as bold "
+                                             "(the closing ** has ')' inside and 'を' outside)"))
+        self.assertIn("<strong>…</strong>", errors[0])
+
+    def test_opening_before_bracket_is_reported_on_the_first_line(self):
+        errors, _ = check.check_emphasis(emphasis_repo({"a.md": "前の行\nこれは**「時間\n刻み」**です\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("a.md:2: **「時間 刻み」**", errors[0])
+        self.assertIn("the opening ** has '「' inside and 'は' outside", errors[0])
+        self.assertIn("the closing ** has '」' inside and 'で' outside", errors[0])
+
+    def test_symbol_after_opening_counts_as_punctuation(self):
+        # CommonMark 0.31 counts symbols (S) as punctuation; GitHub's cmark-gfm does not. Both must render.
+        errors, _ = check.check_emphasis(emphasis_repo({"a.md": "その**▶ 再生**を押す\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("the opening ** has '▶' inside and 'の' outside", errors[0])
+
+    def test_unpaired_delimiter(self):
+        errors, _ = check.check_emphasis(emphasis_repo({"a.md": "**ok** and a ** stray\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("a.md:1: an unpaired **", errors[0])
+
+    def test_strong_failures_positions(self):
+        src = "x\n\n**a(b)**c\n"
+        (oi, oj, ci, cj, why), = check.strong_failures(src)
+        self.assertEqual(src[oi:oj], "**")
+        self.assertEqual(src[ci:cj], "**")
+        self.assertEqual(src[oi:cj], "**a(b)**")
+
+
 if __name__ == "__main__":
     unittest.main()
