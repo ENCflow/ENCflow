@@ -108,7 +108,7 @@ related checks and examples.
 - [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) - rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; outlets and baseflow as in VZ; can be combined with VZ in separate zones)
 - [Paddy-field dams](users_guide/paddy.md) (&list_paddy) - the storage of paddy fields and the discharge laws of their outlets (water-level board, separated type, integrated type) as tanks on the paddy area fraction of each cell, or as plots resolved on a grid of 5-10 m (virtual walls of levees and outlets), to see how the runoff changes with the adoption ratio
 - [Measurement](users_guide/record.md) (&list_record) -- probes, flux transects
-- [Use cases](users_guide/usecases.md) -- lookup from phenomenon names to feature combinations (unsupported phenomena are listed too)
+- [Use cases](users_guide/usecases.md) -- lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
 - [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 882 parameter names to their chapters
@@ -302,38 +302,25 @@ not used in ordinary computations with real data.
 
 ## Finding features by task
 
-For a more detailed list (phenomenon -> feature combination -> key
-settings, including unsupported phenomena), see
-**[Use cases](users_guide/usecases.md)**.
+A short table of only the common combinations. Each phenomenon links to its key points and caveats in
+[Use cases](users_guide/usecases.md), which has the full list by field (with examples, and the phenomena not yet supported).
 
-| What you want to do | Features to use (chapters) |
+| What you want to do | Chapters |
 |---|---|
-| Flood inundation | [Geographic information](users_guide/geoinfo.md) + [boundary conditions](users_guide/boundary.md) (+ channels, structures) |
-| Dam / farm-pond breach floods | [Channels](users_guide/channel.md) (levees + breach) + [Use cases](users_guide/usecases.md) |
-| River levee breach flooding | [Channels](users_guide/channel.md) (breach of a virtual wall) or [Prescribed bed motion](users_guide/bedmotion.md) (breach of a resolved levee) |
-| Open levees, detention basins, secondary levees | [Channels](users_guide/channel.md) (levees, openings) + [Structures](users_guide/structure.md) |
-| Polder / lowland drainage by pumping | [Structures](users_guide/structure.md) (pumps) + [Tide and sea surface](users_guide/tide.md) |
-| Storm surge / tsunami run-up | [Tide and sea surface](users_guide/tide.md) + [boundary conditions](users_guide/boundary.md) |
-| Distribution of coastal wave height and direction (shoaling, refraction, breaking, breakwater shadows) | [Coastal wave field](users_guide/wavefield.md) |
-| Tsunami generation by an earthquake (fault): generation, propagation, run-up, coastal uplift/subsidence | [Prescribed bed motion](users_guide/bedmotion.md) (+ utils/fault2disp) + [boundary conditions](users_guide/boundary.md) (radiation) |
-| Tsunamis from landslides, sector collapses, submarine slides | [Sediment and landform change](users_guide/geomorph.md) (moving bed layer) (+ the non-hydrostatic correction in [Shallow water flow](users_guide/swflow.md)) |
-| Dispersive tsunamis and waves (soliton fission of river-intruding tsunamis, undular bores, solitary waves) | [Shallow water flow](users_guide/swflow.md) (non-hydrostatic correction f_nonhydrostatic) |
-| Rainfall runoff (catchment hydrology) | [Rainfall and weather](users_guide/forcing.md) (+ groundwater) |
-| Rainfall runoff of mountain hillslopes from vertical unsaturated infiltration (Tani's VZ model) | [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) + [Rainfall and weather](users_guide/forcing.md) |
-| Rainfall runoff of small catchments by the storage function method (S = K·q^P) | [Storage function runoff of zones](users_guide/sfm.md) + [Rainfall and weather](users_guide/forcing.md) |
-| Effect of paddy-field dams (restricting the outlets of rice paddies) | [Paddy-field dams](users_guide/paddy.md) + [Rainfall and weather](users_guide/forcing.md) |
-| Urban pluvial flooding (sewer drainage and surcharge) | [Groundwater](users_guide/gwflow.md) (conduit continuum layer) + [Rainfall and weather](users_guide/forcing.md) |
-| Seawater intrusion, salt wedges, freshwater lenses | [Fresh and salt water layers](users_guide/salt.md) + [Tide and sea surface](users_guide/tide.md) |
-| Sediment transport / debris flow | [Sediment and landform change](users_guide/geomorph.md) |
-| Development of meandering channels (outer-bank retreat, inner-bank bars turning into land, neck cutoff) | [Sediment and landform change](users_guide/geomorph.md) (bed-load direction correction, bank erosion, angle-of-repose avalanching, fixation; examples/meander and meander_cutoff) |
-| Floods and debris flows with driftwood | [Driftwood](users_guide/driftwood.md) (+ sediment and landform change) |
-| House destruction and debris by tsunami or storm surge | [Building destruction and debris](users_guide/bldgdebris.md) (+ driftwood, tide) |
-| Rainfall-induced slope failure and debris flow | [Sediment and landform change](users_guide/geomorph.md) + [Groundwater](users_guide/gwflow.md) (infiltration -> pore pressure) |
-| Reservoir sedimentation and flushing | [Sediment and landform change](users_guide/geomorph.md) + [Structures](users_guide/structure.md) |
-| Pollutant loads / mass transport | [Water quality](users_guide/wq.md) |
-| Runs including snowmelt | [Rainfall and weather](users_guide/forcing.md) (snow accumulation / snowmelt + temperature lapse rate) |
-| Glacier meltwater / cirque formation | [Glaciers](users_guide/glacier.md) (+ rainfall and weather; suspend and restart for long runs) |
-| Glacial lake outburst floods (GLOF) | [Glaciers](users_guide/glacier.md) + [Channels](users_guide/channel.md) (breach) |
+| [Rainfall-runoff (flood runoff analysis)](users_guide/usecases.md#uc-runoff) | [Rainfall and weather](users_guide/forcing.md) + [Groundwater](users_guide/gwflow.md) |
+| [River flood inundation (fluvial)](users_guide/usecases.md#uc-river-flood) | [Geographic information](users_guide/geoinfo.md) + [Boundary conditions](users_guide/boundary.md) (+ [Channels](users_guide/channel.md), [Structures](users_guide/structure.md)) |
+| [Levee breach flooding](users_guide/usecases.md#uc-levee-breach) | [Channels](users_guide/channel.md), or [Prescribed bed motion](users_guide/bedmotion.md) |
+| [Pluvial flooding with sewer drainage and surcharge](users_guide/usecases.md#uc-sewer) | [Groundwater](users_guide/gwflow.md) |
+| [Run-up of storm surges and tsunamis](users_guide/usecases.md#uc-surge-runup) | [Tide and sea surface](users_guide/tide.md) |
+| [Fault tsunamis and coastal uplift and subsidence](users_guide/usecases.md#uc-fault-tsunami) | [Prescribed bed motion](users_guide/bedmotion.md) + [Boundary conditions](users_guide/boundary.md) |
+| [Coastal wave height and direction](users_guide/usecases.md#uc-waves) | [Coastal wave field](users_guide/wavefield.md) |
+| [Sea-water intrusion into aquifers and its retreat](users_guide/usecases.md#uc-intrusion) | [Fresh and salt water layers](users_guide/salt.md) + [Groundwater](users_guide/gwflow.md) |
+| [Pollutant runoff, first flush](users_guide/usecases.md#uc-first-flush) | [Water quality](users_guide/wq.md) |
+| [Rain-induced landslides → debris flows → inundation](users_guide/usecases.md#uc-landslide-debris) | [Sediment and landform change](users_guide/geomorph.md) + [Groundwater](users_guide/gwflow.md) |
+| [Floods and debris flows with driftwood](users_guide/usecases.md#uc-driftwood) | [Driftwood](users_guide/driftwood.md) (+ [Sediment and landform change](users_guide/geomorph.md)) |
+| [River-bed change, flushing of river-mouth bars](users_guide/usecases.md#uc-river-bed) | [Sediment and landform change](users_guide/geomorph.md) (+ [Tide and sea surface](users_guide/tide.md)) |
+| [Runout of lava flows, lava fields](users_guide/usecases.md#uc-lava) | [Lava flows](users_guide/lavaflow.md) |
+| [Snowmelt floods, snowmelt with rain](users_guide/usecases.md#uc-snowmelt) | [Rainfall and weather](users_guide/forcing.md) |
 | Comparison with gauging stations / discharge transects | [Measurement](users_guide/record.md) |
 | Splitting long runs / scenario branching | [Suspend and restart](users_guide/restart.md) |
 | GIS data (GeoTIFF etc.) input and output | [Coordinate systems](users_guide/coordinates.md) + [input and output](users_guide/io.md) |

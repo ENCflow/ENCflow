@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "4ea760fdbdf254ddf4524c59607b0ed04f75aaf87eda19de7ad04f5130594598",
-      "target_sha256": "34264a5acee77148e7f525a420d1d4d4525f09cd8648985c46f688d7e7cdf1fd",
-      "reviewer": "Claude (Claude Code session; added Part I section 'How cells connect' and the connectivity primer to the table of contents in both versions, counts 11 to 12, anchors checked against the headings)",
+      "source_sha256": "830471345d1e601dd9dd8657e7ac094442cf70bc9fb812f589244d08f1ab54a3",
+      "target_sha256": "9768e7fa5282c6fb2a84e49d2b46f4d93b2b29740213f94066adc2863263864c",
+      "reviewer": "Claude (Claude Code session; Part I table 'Finding features by task' shortened to 19 rows in both versions with the names and chapters of the use-case rows, lead text and the use-case entry of the table of contents rewritten; compared row by row, links checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "bbc1841b2a003a17f26216145da3fa36db389f7a6a82ecac07aa2b82d0ce43d4",
-      "target_sha256": "f041a822279271344a257393c7184b5ee9607f522939b4ec478e4252a7117501",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "634b917f1278a93d24b568b453389b6635ce078e0a06015fae66576f8c5a400a",
+      "target_sha256": "edb86e6650df1bc936a21457f56cd742bb6834ed9302768c1aa80fc0b879c594",
+      "reviewer": "Claude (Claude Code session; page restructured into index tables plus key-point items in both versions; English rewritten from the new Japanese text and compared item by item (79 rows, 79 items, 144 bullets in both), chapter names aligned with the guide's table of contents; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

@@ -456,5 +456,198 @@ class EmphasisTest(unittest.TestCase):
         self.assertEqual(src[oi:cj], "**a(b)**")
 
 
+UC_JA = """\
+# 用途集
+
+[目次へ](../users_guide.md)
+
+- 前置きの箇条は項目に数えない
+
+## 分野A
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [現象a](#uc-a) | [章x](x.md)+[章y](y.md#節) | [ex1](../../examples/ex1/README.md)・[t1](../../test/t1/README.md) |
+| [現象b](#uc-b) | [章x](x.md) | — |
+
+**要点**
+
+<a id="uc-a"></a>**現象a の長い名前**
+- 箇条 1
+  続きの行
+- 箇条 2
+
+<a id="uc-b"></a>**現象b**
+- [現象a](#uc-a)と組み合わせる
+
+## 現時点では未対応(計画中)
+
+| 現象 | 今できること | 予定 |
+|---|---|---|
+| 風 | ない([現象b](#uc-b)) | 足す |
+"""
+
+UC_EN = """\
+# Use cases
+
+| Phenomenon | Chapters | Examples and tests |
+|---|---|---|
+| [Phenomenon a](#uc-a) | [Chapter x](x.md) + [Chapter y](y.md#section) | [ex1](../../../examples/ex1/en/README.md), [t1](../../../test/t1/en/README.md) |
+| [Phenomenon b](#uc-b) | [Chapter x](x.md) | — |
+
+<a id="uc-a"></a>**Phenomenon a**
+- one
+- two
+
+<a id="uc-b"></a>**Phenomenon b**
+- with [a](#uc-a)
+
+## Not yet supported (planned)
+
+| Phenomenon | What can be done now | Plan |
+|---|---|---|
+| Wind | none | add |
+"""
+
+UC_EN = UC_EN.replace("# Use cases\n", "# Use cases\n\n## Field A\n")
+
+GUIDE_JA = """\
+# ユーザーガイド
+
+## やりたいことから引く
+
+| やりたいこと | 使う章 |
+|---|---|
+| [現象a](users_guide/usecases.md#uc-a) | [章x](users_guide/x.md)+[章y](users_guide/y.md#節) |
+| 作業 | [章z](users_guide/z.md) |
+
+## 次の節
+"""
+
+GUIDE_EN = """\
+# User's guide
+
+## Finding features by task
+
+| What you want to do | Chapters |
+|---|---|
+| [Phenomenon a](users_guide/usecases.md#uc-a) | [Chapter x](users_guide/x.md) + [Chapter y](users_guide/y.md#section) |
+| A task | [Chapter z](users_guide/z.md) |
+"""
+
+
+def usecases_repo(ja=UC_JA, en=UC_EN, guide_ja=GUIDE_JA, guide_en=GUIDE_EN):
+    root = Path(tempfile.mkdtemp())
+    write(root, "docs/users_guide/usecases.md", ja)
+    write(root, "docs/en/users_guide/usecases.md", en)
+    write(root, "docs/users_guide.md", guide_ja)
+    write(root, "docs/en/users_guide.md", guide_en)
+    return root
+
+
+class UsecasesTest(unittest.TestCase):
+    def errors(self, **kw):
+        return check.check_usecases(usecases_repo(**kw))[0]
+
+    def test_clean(self):
+        errors, notes = check.check_usecases(usecases_repo())
+        self.assertEqual(errors, [])
+        self.assertIn("info: docs/users_guide/usecases.md: 2 use cases", notes)
+
+    def test_lengths_are_counted_as_displayed(self):
+        lim = check.UC_LIMITS["ja"]
+        ok = UC_JA.replace("[章x](x.md) | — |", "[" + "あ" * lim["chapters"] + "](x.md) | — |")
+        self.assertEqual(self.errors(ja=ok), [])
+        long_cell = UC_JA.replace("[章x](x.md) | — |", "[" + "あ" * (lim["chapters"] + 1) + "](x.md) | — |")
+        errors = self.errors(ja=long_cell)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("docs/users_guide/usecases.md:12: uc-b: the chapters cell has "
+                                             f"{lim['chapters'] + 1} characters, over the limit of {lim['chapters']}"))
+        long_bullet = UC_JA.replace("- 箇条 2\n", "- " + "い" * (lim["bullet"] + 1) + "\n")
+        errors = self.errors(ja=long_bullet)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("usecases.md:19: uc-a: a bullet has", errors[0])
+        long_plan = UC_JA.replace("| 足す |", "| " + "う" * (lim["plan"] + 1) + " |")
+        self.assertIn("a cell of the planned table has", self.errors(ja=long_plan)[0])
+
+    def test_rows_and_items_correspond(self):
+        errors = self.errors(ja=UC_JA.replace("| [現象b](#uc-b) |", "| [現象b](#uc-c) |"))
+        self.assertTrue(any("#uc-c has no key-point item" in e for e in errors))
+        self.assertTrue(any("the item uc-b is not linked from the table of its section" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace('<a id="uc-b"></a>**現象b**', '<a id="uc-a"></a>**現象b**'))
+        self.assertTrue(any("the item id uc-a is defined 2 times" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("[現象a](#uc-a)と", "[現象z](#uc-z)と"))
+        self.assertEqual(errors, ["docs/users_guide/usecases.md:22: the link #uc-z points to no item"])
+        moved = UC_JA.replace("## 現時点では未対応(計画中)", '<a id="uc-x"></a>**x**\n- x\n\n## 現時点では未対応(計画中)')
+        self.assertTrue(any("the item uc-x is not linked" in e for e in self.errors(ja=moved)))
+
+    def test_bullets_and_stray_lines(self):
+        four = UC_JA.replace("- 箇条 2\n", "- 箇条 2\n- 3\n- 4\n")
+        self.assertTrue(any("uc-a: 4 bullets; write 1 to 3" in e for e in self.errors(ja=four)))
+        none = UC_JA.replace("<a id=\"uc-b\"></a>**現象b**\n- [現象a](#uc-a)と組み合わせる\n",
+                             "<a id=\"uc-b\"></a>**現象b**\n\n文\n")
+        self.assertTrue(any("uc-b: 0 bullets" in e for e in self.errors(ja=none)))
+        prose = UC_JA.replace("- 箇条 2\n", "- 箇条 2\n段落の文\n")
+        self.assertTrue(any(":20: a key-point item holds only bullets" in e for e in self.errors(ja=prose)))
+        heading = UC_JA.replace('<a id="uc-b"></a>**現象b**', '<a id="uc-b"></a>**現象b** の補足')
+        self.assertTrue(any('an item line is <a id="uc-…"></a>**name** and nothing else' in e
+                            for e in self.errors(ja=heading)))
+
+    def test_header_and_cells(self):
+        errors = self.errors(ja=UC_JA.replace("| 現象 | 使う章 | 例題・検証 |", "| 現象 | 使う機能 | 設定の要点 |"))
+        self.assertTrue(any("the table header '| 現象 | 使う機能 | 設定の要点 |' is neither" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| [章x](x.md) | (例題 ex1 を参照) |"))
+        self.assertTrue(any("uc-b: the examples cell holds only links" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| 章x | — |"))
+        self.assertTrue(any("uc-b: the chapters cell has no link" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| [現象b](#uc-b) |", "| 現象b |"))
+        self.assertTrue(any("the phenomenon cell is one link [name](#uc-…)" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| [章x](x.md) | — | 余分 |"))
+        self.assertTrue(any("a row has 4 cells" in e for e in errors))
+
+    def test_english_mirror_lists_the_same_rows_and_links(self):
+        swapped = UC_EN.replace("| [Phenomenon a](#uc-a)", "| [Phenomenon A](#uc-a)")
+        self.assertEqual(self.errors(en=swapped, guide_en=GUIDE_EN.replace("[Phenomenon a]", "[Phenomenon A]")), [])
+        lines = UC_EN.split("\n")
+        i = next(k for k, line in enumerate(lines) if "(#uc-a)" in line and line.startswith("|"))
+        lines[i], lines[i + 1] = lines[i + 1], lines[i]
+        errors = self.errors(en="\n".join(lines))
+        self.assertTrue(any("the rows differ from docs/users_guide/usecases.md" in e for e in errors))
+        other = UC_EN.replace("examples/ex1/en/README.md", "examples/ex2/en/README.md")
+        errors = self.errors(en=other)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("uc-a: the chapters or examples it links to differ", errors[0])
+
+    def test_part_one_table(self):
+        errors = self.errors(guide_ja=GUIDE_JA.replace("[現象a](users_guide", "[現象A](users_guide"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("uc-a: the name '現象A' differs from '現象a'", errors[0])
+        errors = self.errors(guide_ja=GUIDE_JA.replace("+[章y](users_guide/y.md#節)", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("uc-a: the chapters differ from the row of the use-case page", errors[0])
+        errors = self.errors(guide_ja=GUIDE_JA.replace("#uc-a)", "#uc-q)"))
+        self.assertTrue(any("uc-q is not a row of docs/users_guide/usecases.md" in e for e in errors))
+        self.assertTrue(any("the use-case rows of 'Finding features by task'" in e for e in errors))
+        many = GUIDE_JA.replace("| 作業 |", "| 作業 | [章z](users_guide/z.md) |\n| 作業 |" * check.GUIDE_TASK_ROWS, 1)
+        errors = self.errors(guide_ja=many)
+        self.assertTrue(any("rows, over 20" in e for e in errors))
+        errors = self.errors(guide_en=GUIDE_EN.replace("## Finding features by task", "## Other"))
+        self.assertIn("docs/en/users_guide.md: the section '## Finding features by task' not found", errors)
+
+    def test_missing_page(self):
+        root = usecases_repo()
+        (root / "docs" / "en" / "users_guide" / "usecases.md").unlink()
+        errors, _ = check.check_usecases(root)
+        self.assertEqual(errors, ["docs/en/users_guide/usecases.md: not found"])
+
+    def test_resolve_links_and_mirror_key(self):
+        self.assertEqual(check.resolve_links("[a](x.md#s)+[b](../c.md)・[d](#uc-d)", "docs/users_guide"),
+                         "[a](docs/users_guide/x.md#s)+[b](docs/c.md)・[d](#uc-d)")
+        self.assertEqual(check.mirror_key("docs/en/users_guide/x.md"), "docs/users_guide/x.md")
+        self.assertEqual(check.mirror_key("examples/ex1/en/README.md"), "examples/ex1/README.md")
+        self.assertEqual(check.mirror_key("bmi/README.en.md"), "bmi/README.md")
+        self.assertEqual(check.visible("[章](a.md)+<strong>**b**</strong> `c`"), "章+b c")
+
+
 if __name__ == "__main__":
     unittest.main()
