@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "b2fa34338c9e8cf85e2787ed76457278c5fd19ac94c73333b8db126ffe5de7b9",
-      "target_sha256": "47a6be1b902c3d0b92c83817bae34970baa1c3201efcec3e24df2f34859a4139",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the rows and process-chain lines added on both sides (toce_urban; irrigation_salt, terminal_lake, coastal_salinity_recovery and the salt use cases) are all present in both languages in the same order; both files compared)",
+      "source_sha256": "c154abf648fcf1df05374f5c85b8513bea11f46e9a4d5cefb1063b32edbce5aa",
+      "target_sha256": "f270ce208130dd532aad90e081b9981bd008032528a6f91ff0fee50855af6c34",
+      "reviewer": "Claude (Claude Code session; the laboratory examples toce_urban and tsunami_meander moved to the ends of their groups, the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
