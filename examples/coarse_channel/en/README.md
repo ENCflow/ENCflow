@@ -323,10 +323,10 @@ The floodplain-width error and the channel area are the range of the means for e
 
 **Recommended method** (channel mask and subgrid channel width together)
 
-| Width | Rule | Conveyance width ÷ channel width measured in this example |
+| Situation | Rule | Conveyance width ÷ channel width measured in this example |
 |---|---|---|
-| Below 1 cell | Make the centreline one cell per column (8-connected) and give the channel width as the subgrid channel width | 0.99–1.00 (up to 0.6 cell). An oblique line of cells carries at most 0.71–0.89 cell |
-| 1 cell or more | Make every cell with a covered fraction of 5 % or more a channel cell, with a width of f·Δ (resolved for f ≈ 1) | Oblique rivers: 0.84–1.04 (1.2 cells), 0.90–1.03 (1.6–3 cells), 0.98–1.00 (6 and 10 cells). Along a grid axis: 1.00–1.20 (2 cells), 1.00–1.04 (10 cells). 45°: 1.02–1.22 (2 cells), 1.02–1.04 (10 cells) |
+| Rivers narrower than 1 cell | Make the centreline one cell per column (8-connected) and give the channel width as the subgrid channel width | 0.99–1.00 (up to 0.6 cell). An oblique line of cells carries at most 0.71–0.89 cell |
+| Rivers 1 cell wide or more | Make every cell with a covered fraction of 5 % or more a channel cell, with a width of f·Δ (resolved for f ≈ 1) | Oblique rivers: 0.84–1.04 (1.2 cells), 0.90–1.03 (1.6–3 cells), 0.98–1.00 (6 and 10 cells). Along a grid axis: 1.00–1.20 (2 cells), 1.00–1.04 (10 cells). 45°: 1.02–1.22 (2 cells), 1.02–1.04 (10 cells) |
 | Bends | The same (no thickening needed) | Backwater difference −1.0 to −0.1 cm (2 cells wide, radius 2.5–7.5 times the width) |
 | Reaches along a grid axis with banks inside cells | Add up the covered fraction column by column and pack it, from the cell nearest the centreline, into "resolved cells + one cell of the remaining width" | 0.97–1.14 (1.2–2.5 cells wide; "Channel cells side by side" in section 5) |
 | When the floodplain area should be kept (accepting errors in the channel level) | Raise the cutoff to 30 % (2 cells wide or more). To remove the error, resolve cells above a 50 % threshold (the simple method) | Error in floodplain width −0.4 / 0 cell (−0.9 with a 5 % cutoff). Conveyance on oblique rivers 2 cells wide 0.90–1.01 / 0.73–1.03 (section 7) |
