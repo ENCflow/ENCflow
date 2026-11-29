@@ -2903,9 +2903,9 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "7f43d5800cf6d4929549d9418bb24a018b724234f00fba4441962f1795e141fc",
-      "target_sha256": "c379918ed770713c0c2915f7f87948df837fb08cce97d35b6c1eef294e650af2",
-      "reviewer": "Claude (Claude Code session; mechanism paragraph (b): edge flux = velocity in the pores x depth x passage ratio (harmonic mean of gv), k = 1.0, drag 2.4 and 6 times the ground friction; both paragraphs compared; result tables not yet re-run)",
+      "source_sha256": "c86f2002207c7f7e04bad57c72c13696bed43739d3e48439374387a8f37e313a",
+      "target_sha256": "93699ed439548f96f2939e76337232c7f7968159537cde5709f7a144f659c585",
+      "reviewer": "Claude (Claude Code session; levee_breach re-run: overtop/breach/delay rows and bullets (volumes, peak, river minimum, area, depths, losses, times, hV2 extent a little over 260 m), roughness sensitivity 66 -> 51 %; both files compared; secondary-levee row pending)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

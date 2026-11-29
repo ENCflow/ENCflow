@@ -82,7 +82,7 @@ volume kept. (c) Houses start to break when the load X = (h + bd_sg·hbd)V² (hb
 exceeds bd_fcrit = 2 m³/s², and the house stock of 0.2 m³/m² decreases at the rate bd_wdes·a,
 where the factor a rises linearly from 0 to 1 as X goes from 2 to 6 m³/s²; with X of 6 or more
 the houses are all destroyed in 6.7 minutes. At a depth of 1 m houses start to break at 1.41 m/s
-and break fastest above 2.45 m/s. In the results the load exceeds 2 m³/s² only within about 260 m
+and break fastest above 2.45 m/s. In the results the load exceeds 2 m³/s² only within a little over 260 m
 of the breach, and houses B and C are flooded without breaking. The thresholds and the rate law
 are ENCflow's own simplification, a broken-line approximation of fragility curves, and the
 thresholds are calibration values
@@ -160,9 +160,9 @@ downstream of the breach. Right: inundation depth at the cell in the centre of h
 
 | Case | Water into the landside | Peak flow | Minimum river discharge downstream (150-330 min) | Inundated ≥ 0.5 m | Maximum depth | Houses swept away A / B / C | Maximum depth within houses B / C | Centre of B reaches 0.5 m |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Overtopping only | 0.10 million m³ | 12 m³/s | 1,136 m³/s | 0 ha | 0.21 m | 0 / 0 / 0 % | 0.12 / 0.10 m | — |
-| Breach by overtopping | 4.80 million m³ | 631 m³/s | 793 m³/s | 244 ha | 1.77 m | 65 / 0 / 0 % | 0.79 / 0.63 m | 225 min |
-| Breach 1 hour later | 2.58 million m³ | 483 m³/s | 793 m³/s | 164 ha | 1.72 m | 47 / 0 / 0 % | 0.67 / 0.52 m | 285 min |
+| Overtopping only | 0.10 million m³ | 12 m³/s | 1,136 m³/s | 0 ha | 0.26 m | 0 / 0 / 0 % | 0.12 / 0.10 m | — |
+| Breach by overtopping | 4.79 million m³ | 630 m³/s | 794 m³/s | 245 ha | 1.78 m | 66 / 0 / 0 % | 0.90 / 0.70 m | 222 min |
+| Breach 1 hour later | 2.57 million m³ | 481 m³/s | 795 m³/s | 180 ha | 1.72 m | 51 / 0 / 0 % | 0.77 / 0.58 m | 282 min |
 | Breach + secondary levee | 4.38 million m³ | 632 m³/s | 800 m³/s | 267 ha | 2.62 m | 64 / 0 / 0 % | 2.03 / 0.23 m | 224 min |
 
 The upstream discharge peaks at 1,600 m³/s. "Houses swept away" is the fraction of the house
@@ -170,23 +170,23 @@ stock of each area destroyed into debris.
 
 - **Overtopping alone does little damage**: water flowing over the low section 0.1-0.2 m
   deep peaks at 12 m³/s, and 0.10 million m³ enters the landside. The inundation stays
-  below about 0.2 m, and no houses break.
+  below 0.3 m, and no houses break.
 - **A breach makes the flood 50 times larger**: as the opening widens, the flow into the
-  landside peaks at 631 m³/s (40 % of the river discharge) and 4.80 million m³ enters. The
-  river discharge downstream of the breach has a minimum of 793 m³/s over 150-330 minutes
+  landside peaks at 630 m³/s (40 % of the river discharge) and 4.79 million m³ enters. The
+  river discharge downstream of the breach has a minimum of 794 m³/s over 150-330 minutes
   (1,136 m³/s with overtopping only; this window includes the fall of the upstream discharge
-  from 270 minutes). Inundation of 0.5 m or more spreads over 244 ha, and houses B and C are
-  flooded 0.6-0.8 m deep.
+  from 270 minutes). Inundation of 0.5 m or more spreads over 245 ha, and houses B and C are
+  flooded 0.7-0.9 m deep.
 - **Houses are swept away only right behind the breach**: the flow out of the breach is
   fast (up to 4.8 m/s), and two thirds of the houses in area A are swept away. The load hV² at
-  which houses start to break (2 m³/s²) is exceeded only within about 260 m of the breach,
-  and B and C are flooded without breaking. This matches the way the government maps the
+  which houses start to break (2 m³/s²) is exceeded only within a little over 260 m of the
+  breach, and B and C are flooded without breaking. This matches the way the government maps the
   "zone of house collapse by flood flow" as a strip along the levee.
 - **A breach one hour later halves the flood and gives more time to evacuate**: when the
   breach starts at 240 minutes, the flood peak is nearly over; the water entering the
-  landside falls from 4.80 to 2.58 million m³ (46 % less), and the houses swept away in A
-  from 65 to 47 %. The centre of houses B reaches 0.5 m, the depth at which evacuation
-  becomes difficult, at 285 instead of 225 minutes, exactly one hour later. This is the
+  landside falls from 4.79 to 2.57 million m³ (46 % less), and the houses swept away in A
+  from 66 to 51 %. The centre of houses B reaches 0.5 m, the depth at which evacuation
+  becomes difficult, at 282 instead of 222 minutes, exactly one hour later. This is the
   effect of a levee that lengthens the time to failure even when overtopped.
 - **The secondary levee deepens the flood in front and protects what is behind**: houses B
   in front of the secondary levee are flooded deeper, from 0.79 to 2.03 m, and houses C
@@ -237,8 +237,8 @@ stock of each area destroyed into debris.
 - `fn_bb` and `RN_HOUSE` in make_terrain.py (the mean building size and the ground roughness of the
   residential areas): the building drag acts where the water is deep, and the ground roughness where
   the flow is shallow and fast. With the floodplain roughness of 0.05 in the residential areas as
-  well (counting the building resistance twice, through the drag and the roughness), 45 % instead of
-  65 % of the houses in area A are swept away.
+  well (counting the building resistance twice, through the drag and the roughness), 51 % instead of
+  66 % of the houses in area A are swept away.
 - `J_DIKE` and `H_DIKE` in make_terrain.py (position and height of the secondary levee): if it
   is too low, the flood overtops it.
 - `S_EW` and `S_NS` (slopes of the landside): the direction and speed of the spreading flood.
