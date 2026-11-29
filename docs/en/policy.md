@@ -73,7 +73,8 @@ three of these purposes.
     theoretical solution with verification scripts, check mechanically the agreement between code
     and documentation, master copy and translation, and tests and references, and state what cannot
     be done and the limits of accuracy. Neither the absence of a source nor what cannot be done is
-    hidden. The more plausible a result looks, the more easily it is over-trusted, so limits are
+    hidden. The examples show unfavourable results too, and do not pick out only the results that
+    went well. The more plausible a result looks, the more easily it is over-trusted, so limits are
     written not as a confession of weakness but as information for using the results correctly.
 
 ## Notes on the policies
@@ -115,7 +116,7 @@ Examples, the scope of application and development practice for each policy.
   uses the knowledge, internal to the discretisation, of the "one-cell sea band"). Examples of
   pre-processing placed in utils or on the GIS side are lu2mask (§40) and the removal of
   f_rntype=2 (§41).
-- **Policy 13**: the following four points are part of every piece of work that adds or changes a
+- **Policy 13**: the following five points are part of every piece of work that adds or changes a
   feature.
   - **State the sources**: write, wherever possible, the source of each model, governing equation
     and parameter (including default and recommended values). The origin of equations and
@@ -146,6 +147,13 @@ Examples, the scope of application and development practice for each policy.
     test. Being able to chain many processes approximately and easily (purposes 2 and 3, policy 4)
     also means being able to draw plausible-looking figures for combinations that have not been
     verified or outside the range of applicability.
+  - **Show unfavourable results too**: the README of each example and test shows, as results of the
+    current code, not only the conditions that work but also where the results disagree with
+    measurements or theory and where they get worse with the grid, time step, orientation or
+    settings (written in the form "with X, Y happens" of §35.1). The quantities compared and the pass
+    criteria are not chosen afterwards so that the results agree, and conditions are not selected so
+    that only agreeing results are shown (no cherry-picking). Unfavourable results, like the limits,
+    are information for using the results correctly.
   - **Where "wherever possible" draws the line**: for sources, analytical solutions and checks
     alike, the rule is not "do not implement because there is none" but "when there is none, say
     so". Retrofitting the existing modules proceeds step by step as items in docs/handoff.md.
@@ -242,3 +250,5 @@ conditions.
   separated from developer.md §0. 2026-11-28 structure reorganised (the main text narrowed to the
   purpose of development and the 13 policies; examples, the scope of application, development
   practice and exceptions moved to separate sections; the content of the policies unchanged).
+  2026-11-29 showing unfavourable results in the examples too (no cherry-picking) added to
+  policy 13.

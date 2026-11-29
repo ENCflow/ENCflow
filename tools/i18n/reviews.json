@@ -95,11 +95,11 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "426f95e03092e9024d514b982b14be9dc8c1b14fbbde9198e4b2a3a58c31f81f",
-      "target_sha256": "dc3e675e1dcdbf4a59ec3e9a4844faa0fa82f1ddbed729053843bf1a885c5e13",
-      "reviewer": "Claude (Claude Code session; merge of main: the two agreed additions to the exception to policy 6 (2026-11-27, 11-28) moved into the reorganised structure in both languages and compared; the rest is main's reviewed text)",
+      "source_sha256": "8ebc9e969fe17c9c1afaf2c591de508082d41bcab3e990ecb1cf7849e0b4fc8d",
+      "target_sha256": "8eebd93d013d4381ba7b661dd3505dcffb397e5bc7b3f63b1d3dd82937d9bb56",
+      "reviewer": "Claude (Claude Code session; policy 13: showing unfavourable results in the examples (no cherry-picking) added to the main text and as a fifth point in the notes, revision record updated, developer.md §35.8; changed passages compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/tutorial.md",
