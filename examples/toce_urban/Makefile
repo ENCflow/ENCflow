@@ -15,12 +15,12 @@ SRCDIR	= $(TOPDIR)/src
 RUNS	= $(foreach c,ma ms oa os,$(c)_l $(c)_m $(c)_h)
 # 格子間隔と格子の向き(元の地形・流入 Low)。_4nb は 4 近傍の対照(p_diagratio = 0)、rin は流入の向きに沿う格子、
 # _qin は流入部の帯の代わりに西の枠の区間流入、_ta1・_ta2 は給水槽の貯留(面積 1・2 m²)を差し引いた流入。
-# _dfz・_dfc は拡散項(ゼロ方程式モデル・定数の渦動粘性)。_pv は建物を空隙率と寸法(fn_gv・fn_bb)で表し、_dg2・_dg4・_dg8 は
-# 家屋の抗力を既定の 2・4・8 倍にする。_bare は建物を置かない。dx17p5 は建物を穴で表す 17.5 cm 格子(建物が 1 セル)
+# _dfz・_dfc は拡散項(ゼロ方程式モデル・定数の渦動粘性)。_pv は建物を空隙率と寸法(fn_gv・fn_bb)で表し、_dg2・_dg4 は
+# 家屋の抗力を既定の 2・4 倍にする。_bare は建物を置かない。dx17p5 は建物を穴で表す 17.5 cm 格子(建物が 1 セル)
 SENS	= $(foreach c,oa os,$(c)_l_dx10 $(c)_l_dx5 $(c)_l_r22p5 $(c)_l_r45 $(c)_l_rdtm $(c)_l_4nb $(c)_l_r45_4nb $(c)_l_rin $(c)_l_rin_qin \
 	  $(c)_l_ta1 $(c)_l_ta2) oa_l_dx1p25 os_l_dx1p25 \
-	  $(foreach c,oa os,$(c)_l_dfz $(c)_l_dfc $(c)_l_dx10_pv $(c)_l_dx10_pv_dg4 $(c)_l_dx17p5 $(c)_l_dx17p5_pv $(c)_l_dx17p5_pv_dg4 \
-	  $(c)_l_dx35_bare $(c)_l_dx35_pv $(c)_l_dx35_pv_dg2 $(c)_l_dx35_pv_dg4 $(c)_l_dx35_pv_dg8)
+	  $(foreach c,oa os,$(c)_l_dfz $(c)_l_dfc $(c)_l_dx10_pv $(c)_l_dx10_pv_dg2 $(c)_l_dx17p5 $(c)_l_dx17p5_pv $(c)_l_dx17p5_pv_dg2 \
+	  $(c)_l_dx35_bare $(c)_l_dx35_pv $(c)_l_dx35_pv_dg2 $(c)_l_dx35_pv_dg4)
 
 all: links inputs
 

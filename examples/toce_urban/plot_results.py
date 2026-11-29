@@ -62,8 +62,8 @@ C_DF = {"": "#257de0", "dfz": "#f47230", "dfc": "#6a4ce2"}                      
 LS_DF = {"": "-", "dfz": "--", "dfc": "-."}
 # 建物の表し方: 穴 = 青、建物なし = 灰(破線)、空隙率 = 橙の濃淡(抗力が大きいほど濃い)
 C_PV = {"": "#257de0", "dx10": "#84b9f3", "dx17p5": "#84b9f3", "dx35_bare": "#8f8f8f",
-        "dx10_pv": "#f4a26e", "dx17p5_pv": "#f4a26e", "dx35_pv": "#f4a26e", "dx35_pv_dg2": "#f47230",
-        "dx10_pv_dg4": "#b9471a", "dx17p5_pv_dg4": "#b9471a", "dx35_pv_dg4": "#b9471a", "dx35_pv_dg8": "#7a2c0c"}
+        "dx10_pv": "#f4a26e", "dx17p5_pv": "#f4a26e", "dx35_pv": "#f4a26e",
+        "dx10_pv_dg2": "#f47230", "dx17p5_pv_dg2": "#f47230", "dx35_pv_dg2": "#f47230", "dx35_pv_dg4": "#b9471a"}
 LS_PV = {v: ("--" if v == "dx35_bare" else "-") for v in C_PV}
 CONF_NAME = {"oa": L("元の地形・整列", "Original, aligned"), "os": L("元の地形・千鳥", "Original, staggered"),
              "ma": L("側壁・整列", "Modified, aligned"), "ms": L("側壁・千鳥", "Modified, staggered")}
@@ -447,8 +447,8 @@ def draw_gv_zoom(ax, case, label, gauges=True):
     return pc
 
 
-PV_ALL = ["", "dx10", "dx10_pv", "dx10_pv_dg4", "dx17p5", "dx17p5_pv", "dx17p5_pv_dg4", "dx35_bare", "dx35_pv", "dx35_pv_dg2",
-          "dx35_pv_dg4", "dx35_pv_dg8"]
+PV_ALL = ["", "dx10", "dx10_pv", "dx10_pv_dg2", "dx17p5", "dx17p5_pv", "dx17p5_pv_dg2", "dx35_bare", "dx35_pv", "dx35_pv_dg2",
+          "dx35_pv_dg4"]
 
 
 def pv_label(v):

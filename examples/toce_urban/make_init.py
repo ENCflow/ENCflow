@@ -4,7 +4,7 @@
   python3 make_init.py                 CASES のすべてのケースの入力(input_<格子>/)と設定(param_<ケース>.txt)を書く
   python3 make_init.py <ケース> ...    指定したケースだけ書く(例: ma_h ms_h_dx1p25 oa_h_r45)
 
-ケース名は <地形><配置>_<流入>[_dx<格子 cm>][_r<向き °>][_qin][_4nb][_ta<A>][_pv[_dg2|_dg4|_dg8]|_bare][_dfz|_dfc]。
+ケース名は <地形><配置>_<流入>[_dx<格子 cm>][_r<向き °>][_qin][_4nb][_ta<A>][_pv[_dg2|_dg4]|_bare][_dfz|_dfc]。
   地形 o = 元の地形(Original)、m = 側壁を置いた地形(Modified)
   配置 a = 整列(Aligned)、s = 千鳥(Staggered)
   流入 l・m・h = 流入のハイドログラフ Low・Medium・High(計測のポンプの流量)
@@ -19,10 +19,10 @@
   A × (計測の給水槽の水位 P1 の上昇の速さ)を引く(P1 は 2 秒の移動平均。負の流入は 0)
   末尾の _pv は、建物を穴にせず、家屋の空隙率と寸法で表す(fn_gv = セルの中で建物に覆われていない面積の割合、
   fn_bb = 建物の辺 0.15 m)。格子 10・17.5・35 cm で使う(17.5・35 cm では、どの建物も 1 つのセルの中に収まる)。
-  末尾の _pv_dg2・_pv_dg4・_pv_dg8 は、家屋の抗力を既定の 2・4・8 倍にする(&list_sysparam の cd・kk。cd = 1 棟の
-  家屋の抗力係数、kk = 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい)。2 倍 = cd 2.0(正方形断面の
-  柱の値。既定 1.0)、4 倍 = さらに kk 1.0(補正なし。既定 0.5)、8 倍 = cd 2.0・kk 2.0(建物の脇で流れが速まる閉塞の
-  補正。README))。末尾の _bare は建物を置かない(空隙率の
+  末尾の _pv_dg2・_pv_dg4 は、家屋の抗力を既定の 2・4 倍にする(&list_sysparam の cd・kk。cd = 1 棟の家屋の抗力
+  係数、kk = 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい。既定 1.0 = 補正なし)。2 倍 = cd 2.0
+  (正方形断面の柱の値。既定 1.0)、4 倍 = さらに kk 2.0(建物の脇で流れが速まる閉塞の補正。README))。
+  末尾の _bare は建物を置かない(空隙率の
   効き目を、同じ格子の建物のない地形と比べるため)
   末尾の _dfz・_dfc は運動方程式の拡散項(&list_enc の f_diffusion_term)を入れる: _dfz = ゼロ方程式モデル
   (f_diffusion_term = 2。係数は既定の κ/6)、_dfc = 定数の渦動粘性 ν = 0.01 m²/s(f_diffusion_term = 1)
@@ -89,14 +89,14 @@ CASES += [f"{c}_l_rin{q}" for c in ("oa", "os") for q in ("", "_qin")]          
 CASES += [f"{c}_l_ta{a}" for c in ("oa", "os") for a in ("1", "2")]                            # 給水槽の貯留
 CASES += ["oa_l_dx1p25", "os_l_dx1p25"]
 CASES += [f"{c}_l_{v}" for c in ("oa", "os") for v in ("dfz", "dfc")]                       # 拡散項
-CASES += [f"{c}_l_dx{g}" for c in ("oa", "os") for g in ("10_pv", "10_pv_dg4", "17p5", "17p5_pv", "17p5_pv_dg4",
-                                                       "35_bare", "35_pv", "35_pv_dg2", "35_pv_dg4", "35_pv_dg8")]  # 建物を空隙率で表す
+CASES += [f"{c}_l_dx{g}" for c in ("oa", "os") for g in ("10_pv", "10_pv_dg2", "17p5", "17p5_pv", "17p5_pv_dg2",
+                                                       "35_bare", "35_pv", "35_pv_dg2", "35_pv_dg4")]  # 建物を空隙率で表す
 
 
 # ---------------------------------------------------------------- ケース名
 def parse_case(name):
     """(地形, 配置, 流入, 格子間隔 m, 向き)。向きは角度 (°)、None(元のデータの軸)、"in"(流入の向き)"""
-    name = re.sub(r"(_qin|_4nb|_ta\d+(?:p\d+)?|_pv|_dg[248]|_bare|_dfz|_dfc)+$", "", name)
+    name = re.sub(r"(_qin|_4nb|_ta\d+(?:p\d+)?|_pv|_dg[24]|_bare|_dfz|_dfc)+$", "", name)
     m = re.fullmatch(r"([om])([as])_([lmh])(?:_dx(\d+(?:p\d+)?))?(?:_r(\d+(?:p\d+)?|dtm|in))?", name)
     if not m:
         sys.exit(f"ケース名 {name} が読めません(例: ma_h, ms_h_dx1p25, oa_h_r45)")
@@ -489,13 +489,13 @@ def write_param(name, ddir, dx, hyd, btag=None):
     missing = set(rep) - done
     if missing:
         sys.exit(f"param.txt に {sorted(missing)} の行がありません")
-    mg = re.search(r"_dg([248])", name)    # 家屋の抗力を既定の 2・4・8 倍に(&list_sysparam の終わりの / の前に足す)
+    mg = re.search(r"_dg([24])", name)     # 家屋の抗力を既定の 2・4 倍に(&list_sysparam の終わりの / の前に足す)
     if mg:
         f = int(mg.group(1)); k = out.index("/")
         add = ["  cd = 2.0                  ! 1 棟の家屋の抗力係数(正方形断面の柱の値。既定 1.0)"]
-        if f >= 4:                      # kk = 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい)
-            add.append(f"  kk = {f / 4:.1f}                  ! 群の抗力係数の補正(既定 0.5)。"
-                       + ("補正なし" if f == 4 else "閉塞(建物の脇で流れが速まる)の補正"))
+        if f == 4:                      # kk = 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい)
+            add.append("  kk = 2.0                  ! 群の抗力係数の補正(既定 1.0 = 補正なし)。閉塞(建物の脇で流れが"
+                       "速まる)の補正")
         add[-1] += f"。抗力は既定の {f} 倍"
         out[k:k] = add
     enc = []                            # &list_enc を同じファイルに足すケース

@@ -45,12 +45,12 @@ building porosity and size**.
   systematically.
 - **Coarse grids with the buildings as porosity**: on a 35 cm grid, the spacing of the rows of buildings (1/180 of the
   cells of the 2.5 cm grid), representing the buildings by the building porosity and size with the default drag
-  coefficients gives depths in the city 30 to 40 % too low. With four to eight times the default drag, the error
-  against the measurements is 0.99 to 1.05 cm (aligned) and 1.12 to 1.46 cm (staggered), close to the computations that
-  resolve the buildings (0.88 and 1.05 cm; part of the factor makes up for ENCflow's porosity not multiplying the edge
-  flux). The jump in front of the first buildings stays low, however, and the difference between the aligned and
-  staggered layouts is not represented. When a building is about the size of a cell
-  (17.5 cm), holes match better than porosity.
+  coefficients gives maximum depths in the city 16 to 30 % too low. With four times the default drag (C_D = 2 and a
+  blockage correction k = 2), the error against the measurements is 0.94 cm (aligned) and 0.98 cm (staggered), about the
+  same as the computations that resolve the buildings (0.88 and 1.05 cm). The jump in front of the first buildings
+  stays low, however, and the difference between the aligned and staggered layouts is not represented. When a building
+  is about the size of a cell (17.5 cm), porosity matches better than holes in the aligned layout, and in the staggered
+  layout with twice the drag.
 
 
 ![Layout of the experiment and inflow hydrographs](figs/setup.png)
@@ -157,7 +157,7 @@ What the paper does not state is set as follows.
 | `oa_l_rin`, `_rin_qin` | OA, OS | Low | 2.5 cm | 15.4° (grid x axis = inflow direction); `_qin` uses a boundary inflow on the west edge instead of the inlet strip | same |
 | `oa_l_ta1`, `_ta2` | OA, OS | Low (storage of a feeding tank of 1 or 2 m² subtracted) | 2.5 cm | 0° | same |
 | `oa_l_dfz`, `_dfc` | OA, OS | Low | 2.5 cm | 0°; diffusion term (`dfz` = zero-equation model, `dfc` = constant eddy viscosity of 0.01 m²/s) | same |
-| `oa_l_dx10_pv`, `_dx17p5_pv`, `_dx35_pv` | OA, OS | Low | 10, 17.5, 35 cm | 0°; buildings as building porosity and size (`fn_gv`, `fn_bb`). `_dg2`, `_dg4`, `_dg8` make the drag of the buildings 2, 4 or 8 times the default | same |
+| `oa_l_dx10_pv`, `_dx17p5_pv`, `_dx35_pv` | OA, OS | Low | 10, 17.5, 35 cm | 0°; buildings as building porosity and size (`fn_gv`, `fn_bb`). `_dg2`, `_dg4` make the drag of the buildings 2 or 4 times the default | same |
 | `oa_l_dx17p5`, `_dx35_bare` | OA, OS | Low | 17.5, 35 cm | 0°; on 17.5 cm the buildings are holes of one cell, on 35 cm there are no buildings (for comparison with porosity) | same |
 
 | Item | Value | Reason |
@@ -178,12 +178,12 @@ cd examples/toce_urban
 make              # links to the executable, and the input and settings of all cases (make_init.py)
 make run          # the 12 experiments (2.5 cm grid, 0°)
 make figs         # figures and tables (Japanese and English)
-make sens         # 48 cases: grid sizes and orientations, four neighbours, inflows, diffusion, porosity (optional)
+make sens         # 46 cases: grid sizes and orientations, four neighbours, inflows, diffusion, porosity (optional)
 ```
 
 On a 4-core computer with 4 threads, a case on the modified topography takes 3 to 4 minutes and a case on the original
-topography about 5 minutes; the 12 experiments took about 50 minutes in total. The 48 cases of `make sens` take about
-3.5 hours, including the two 1.25 cm cases (38 to 41 minutes each); the 20 coarse cases with porosity take about
+topography about 5 minutes; the 12 experiments took about 50 minutes in total. The 46 cases of `make sens` take about
+3.5 hours, including the two 1.25 cm cases (38 to 41 minutes each); the 18 coarse cases with porosity take about
 2 minutes together.
 
 To rebuild `data_testa/` from the original data, obtain Supplemental Information 1 of Mustafa and Szydłowski (2021)
@@ -458,9 +458,9 @@ Representing the buildings as holes (cells outside the domain) needs at least 3 
 the geographic information (the fraction of the cell not covered by buildings) and the mean building size `fn_bb`
 ("Drag of building clusters" in [Geographic information](../../../docs/en/users_guide/geoinfo.md),
 [ENC grid](../../../docs/en/users_guide/encgrid.md) §3 and §5). The porosity multiplies the storage of the cell (the
-continuity equation) and the coefficients of the pressure and friction terms, and the drag of the buildings
-$`(k\,C_D/2)(1 - g_v)|\mathbf{V}|/B`$ and an added mass (coefficient $`c_m`$) are added. The width of the edges between
-cells does not change.
+continuity equation) and the coefficients of the pressure and friction terms, and the edge flux is multiplied by the
+passage ratio of the edge (the harmonic mean of the porosities of the two cells). The drag of the buildings
+$`(k\,C_D/2)(1 - g_v)|\mathbf{V}|/B`$ and an added mass (coefficient $`c_m`$) are added.
 
 The two experiments with the original topography and the Low inflow, aligned and staggered, were computed with the
 sides of the buildings along the grid on the following grids (`make sens`). The porosity is computed from the area of
@@ -474,65 +474,62 @@ is B = 0.15 m.
 
 The building drag acts through the product of the drag coefficient of a single building C_D (`cd`) and the
 correction of the drag coefficient of the group k (`kk`; below 1 for sheltering, above 1 for blockage)
-([ENC grid](../../../docs/en/users_guide/encgrid.md) §5). It was compared at the default (C_D = 1.0, k = 0.5), twice
-the default (C_D = 2.0, the value for a square prism; Hoerner 1965), four times (also k = 1.0, no correction) and
-eight times (C_D = 2.0, k = 2.0, a correction for blockage) (`_dg2`, `_dg4`, `_dg8`). The computations are also compared with the buildings as holes on the
-same grid (on 17.5 cm, each building is a hole of one cell) and without buildings (35 cm; `_bare`). The error of the
-maximum depth is the mean (with sign) of the errors (%) of P3 to P10.
+([ENC grid](../../../docs/en/users_guide/encgrid.md) §5). It was compared at the default (C_D = 1.0, k = 1.0 = no
+correction), twice the default (C_D = 2.0, the value for a square prism; Hoerner 1965) and four times (C_D = 2.0,
+k = 2.0, a correction for blockage) (`_dg2`, `_dg4`). The computations are also compared with the buildings as holes on
+the same grid (on 17.5 cm, each building is a hole of one cell) and without buildings (35 cm; `_bare`). The error of
+the maximum depth is the mean (with sign) of the errors (%) of P3 to P10.
 
 | Grid and buildings | Valid cells | Aligned: vs measured (cm) | Aligned: vs 2.5 cm (cm) | Aligned: error of max. depth (%) | Staggered: vs measured (cm) | Staggered: vs 2.5 cm (cm) | Staggered: error of max. depth (%) |
 |---|---|---|---|---|---|---|---|
 | 2.5 cm, holes (base) | 40,400 | 0.88 | — | −1 | 1.05 | — | −7 |
 | 10 cm, holes | 2,520 | 0.86 | 0.62 | −10 | 1.36 | 0.84 | −21 |
-| 10 cm, porosity | 2,560 | 0.86 | 0.57 | 0 | 1.18 | 0.73 | −19 |
-| 10 cm, porosity, drag ×4 | 2,560 | 0.85 | 0.58 | +2 | 1.07 | 0.64 | −16 |
-| 17.5 cm, holes | 840 | 1.16 | 0.86 | −16 | 1.48 | 1.04 | −23 |
-| 17.5 cm, porosity | 860 | 1.62 | 1.53 | −33 | 2.32 | 1.89 | −43 |
-| 17.5 cm, porosity, drag ×4 | 860 | 1.24 | 0.99 | −16 | 1.74 | 1.30 | −28 |
+| 10 cm, porosity | 2,560 | 0.86 | 0.49 | 0 | 1.08 | 0.57 | −16 |
+| 10 cm, porosity, drag ×2 | 2,560 | 0.88 | 0.53 | +2 | 1.02 | 0.52 | −14 |
+| 17.5 cm, holes | 840 | 1.16 | 0.86 | −15 | 1.48 | 1.04 | −23 |
+| 17.5 cm, porosity | 860 | 0.97 | 0.70 | −15 | 1.58 | 1.12 | −30 |
+| 17.5 cm, porosity, drag ×2 | 860 | 0.88 | 0.61 | −8 | 1.36 | 0.91 | −24 |
 | 35 cm, no buildings | 220 | 1.54 | 1.56 | −39 | 2.24 | 1.89 | −47 |
-| 35 cm, porosity | 220 | 1.32 | 1.33 | −30 | 2.03 | 1.68 | −40 |
-| 35 cm, porosity, drag ×2 | 220 | 1.15 | 1.13 | −21 | 1.79 | 1.47 | −33 |
-| 35 cm, porosity, drag ×4 | 220 | 1.05 | 1.02 | −9 | 1.46 | 1.24 | −25 |
-| 35 cm, porosity, drag ×8 | 220 | 0.99 | 1.08 | +1 | 1.12 | 1.09 | −17 |
+| 35 cm, porosity | 220 | 1.03 | 0.98 | −16 | 1.58 | 1.28 | −30 |
+| 35 cm, porosity, drag ×2 | 220 | 0.96 | 0.96 | −6 | 1.27 | 1.09 | −23 |
+| 35 cm, porosity, drag ×4 | 220 | 0.94 | 1.08 | +3 | 0.98 | 1.00 | −15 |
 
 With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
 
-- **On the 35 cm grid, porosity matches better than no buildings, but with the default drag the depths in the city
-  come out 30 to 40 % too low.** A larger drag raises the depths: with four times the default, the error against the
-  measurements is 1.05 cm (aligned) and 1.46 cm (staggered), and with eight times 0.99 and 1.12 cm, close to the 2.5 cm
-  computation with the buildings as holes (0.88 and 1.05 cm). The number of cells is 1/180 of the 2.5 cm grid.
+- **On the 35 cm grid, porosity matches better than no buildings, and with a larger drag it comes as close as the
+  computation that resolves the buildings.** With the default drag, the maximum depths in the city come out 16 %
+  (aligned) and 30 % (staggered) too low. A larger drag raises the depths: with four times the default, the error
+  against the measurements is 0.94 cm (aligned) and 0.98 cm (staggered), about the same as the 2.5 cm computation with
+  the buildings as holes (0.88 and 1.05 cm). The number of cells is 1/180 of the 2.5 cm grid.
 - **The drag coefficients need calibration.** The defaults are placeholder values within the range of the literature
   ([ENC grid](../../../docs/en/users_guide/encgrid.md) §5 and §8) and are too small for this dense group of buildings
-  (the buildings cover 18 % of a cell and block 43 % of the cross-section of a street). There are two reasons. One is
-  blockage: blocking 43 % of the cross-section makes the velocity beside a building 1.75 times the mean and the drag
-  about 3 times larger, so the group correction k is above 1 (our own estimate). The other is that ENCflow's porosity
-  does not multiply the edge flux (ENC grid §3): a porous cell passes the same amount of water at the same velocity as
-  ground without buildings, and the drag makes up for the excess. A test with a modified working copy that multiplies
-  the edge flux by the porosity improved the match on 35 cm about as much as doubling the drag (developer.md §145.11).
-  The coefficient that fits differs between the layouts: with eight times the default, the maximum depths
-  of the aligned layout slightly exceed the measurements (+1 %), while those of the staggered layout are still 17 % low.
+  (the buildings cover 18 % of a cell and block 43 % of the cross-section of a street). Blocking 43 % of the
+  cross-section makes the velocity beside a building 1.75 times the mean and the drag about 3 times larger, so the group
+  correction k is above 1 (blockage; our own estimate). The coefficient that fits differs between the layouts: with
+  four times the default, the maximum depths of the aligned layout slightly exceed the measurements (+3 %), while those
+  of the staggered layout are still 15 % low.
 - **The difference between the aligned and staggered layouts is not represented.** The porosity has no direction, so
   on the 35 cm grid the aligned (20 buildings) and staggered (18 buildings) layouts differ only in the number of
   buildings and in the cells at the edge of the city. With porosity, the mean maximum depth of P3 to P10 is about the
-  same for the staggered and aligned layouts (4.8 and 4.9 cm with drag ×4), and the deeper water of the staggered
-  layout seen in the measurements (6.9 and 6.1 cm) and in the 2.5 cm computation with holes (6.4 and 5.9 cm) does not
+  same for the aligned and staggered layouts (5.7 and 5.5 cm with drag ×4), and the deeper water of the staggered
+  layout seen in the measurements (6.1 and 6.9 cm) and in the 2.5 cm computation with holes (5.9 and 6.4 cm) does not
   appear. A flow that passes more easily in some directions is represented by anisotropic porosity models that change
-  the passage width edge by edge (Sanders et al. 2008), which ENCflow does not have.
+  the passage width edge by edge (Sanders et al. 2008), which ENCflow does not have (ENCflow builds the passage ratio of
+  an edge from the porosities of the two cells).
 - **The jump in front of the first buildings (P3, P4) stays low, averaged over a 35 cm cell**: the maximum of P4 in the
-  aligned layout is 6.3 cm even with drag ×8 (11.1 cm measured).
-- **When a building is about the size of a cell (17.5 cm), holes match better.** A porous cell (gv = 0.26) does not
-  narrow the passage width of its edges, so water flows through the building and the level in front of it does not
-  rise. Even with drag ×4, the error is larger than with the buildings as holes.
-- **On 10 cm, porosity matches as well as holes or slightly better** (staggered 1.18 cm against 1.36 cm). A porosity
-  computed from the area of overlap keeps the area of the buildings exactly, while holes are rounded to 10 cm
-  staircases. However, a cell almost covered by a building (gv ≈ 0; ENCflow raises it to the lower limit `min_gv` =
-  0.001) stores almost no water, and the depth in its pores becomes unrealistically large (maximum depth 0.55 m in the
-  aligned layout and 0.19 m in the staggered layout; 0.16 m or less in the other cells). The ex_flux column of the
-  screen (suppression of excessive outflow) is not zero either. This does not affect the gauge values, but the map of
-  the maximum depth keeps the values of those cells. Make cells almost covered by buildings holes, or use porosity on a
-  coarser grid where each building lies inside a cell.
+  aligned layout is 6.8 cm even with drag ×4 (11.1 cm measured).
+- **When a building is about the size of a cell (17.5 cm), porosity matches better than holes in the aligned layout**
+  (0.97 cm against 1.16 cm; 0.88 cm with drag ×2), **and in the staggered layout with twice the drag** (1.36 cm against
+  1.48 cm; 1.58 cm with the default drag). The flux through the edges leading to a building cell (gv = 0.26) is
+  throttled by the passage ratio (0.41 on an edge to a street cell).
+- **On 10 cm, porosity matches as well as holes or slightly better** (staggered 1.08 cm against 1.36 cm; against the
+  2.5 cm computation with holes, 0.57 cm against 0.84 cm). A porosity computed from the area of overlap keeps the area of
+  the buildings exactly, while holes are rounded to 10 cm staircases. The edges leading to a cell almost covered by a
+  building (gv ≈ 0; ENCflow raises it to the lower limit `min_gv` = 0.001) have a passage ratio of almost 0 and are
+  nearly closed, so the depth in such a cell stays within the range of the other cells (maximum depth 0.16 m or less in
+  every cell).
 - **On coarse grids the inlet strip is wider** (at least 2 cells: 1.04 m² on 17.5 cm and 2.08 m² on 35 cm, against
-  0.63 m² on 2.5 cm). The storage of the strip delays the inflow, and the difference of the arrival on 35 cm is −0.4 to
+  0.63 m² on 2.5 cm). The storage of the strip delays the inflow, and the difference of the arrival on 35 cm is −0.3 to
   +0.3 s (−1.0 and −1.1 s on 2.5 cm; the same direction as the storage of the feeding tank in "How the inflow is
   given"). It does not affect comparisons on the same grid (holes or no buildings against porosity).
 
@@ -573,13 +570,13 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
   same. The buildings are staircases of the grid, and details of the flow along their walls (separation at the
   corners and so on) are set by the grid size.
 - **Coarse grids with the buildings as porosity**: the porosity has no direction, so differences in how easily water
-  passes through a layout (aligned or staggered) are not represented. Phenomena of the size of a building, such as the
-  jump in front of it, are averaged over a cell and come out too low. The porosity does not multiply the edge flux,
-  so a porous cell passes the same amount of water at the same velocity as ground without buildings. The drag
-  coefficients of the buildings are calibration quantities that depend on the density and layout of the buildings
-  (including the make-up for this excess conveyance), and the defaults (C_D = 1.0, k = 0.5) are too small for this
-  dense group of buildings ("Coarse grids with the buildings as porosity"). When a
-  building is about the size of a cell, or almost covers a cell, holes match better.
+  passes through a layout (aligned or staggered) are not represented. The passage ratio of an edge is built from the
+  porosities of the two cells, so where on the edge a building blocks the flow is not represented either. Phenomena of
+  the size of a building, such as the jump in front of it, are averaged over a cell and come out too low. The drag
+  coefficients of the buildings are calibration quantities that depend on the density and layout of the buildings, and
+  the defaults (C_D = 1.0, k = 1.0) are too small for this dense group of buildings ("Coarse grids with the buildings as
+  porosity"). When a building is about the size of a cell (17.5 cm, staggered), holes match better with the default
+  drag.
 - **Downstream of the side walls on the modified topography**: the topography data are cut at Y = 4.8 to 8.4 m, and
   water downstream of the walls leaves at those edges. The gauges are inside the walls and the flow is supercritical,
   so the effect is thought to be small (not checked).
