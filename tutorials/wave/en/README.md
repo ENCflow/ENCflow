@@ -498,7 +498,8 @@ Finally, let's look at a property unique to the **ENC grid
 (eight-neighbor connected collocated grid)**, from which ENCflow takes
 its name. In the ENC grid, each cell is connected not only to its four
 neighbors up, down, left and right but also to its **four diagonal
-neighbors**, exchanging water through links in eight directions. When
+neighbors**, exchanging water through links in eight directions
+([Eight and four neighbours](../../../docs/en/users_guide/connectivity.md)). When
 linear obstacles such as walls and levees are represented on a raster
 grid, this shows up as a property that four-connected models do not
 have.

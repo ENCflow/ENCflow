@@ -27,6 +27,7 @@ related checks and examples.
 
 **Part I: The big picture** (this page)
 - [The skeleton of ENCflow](#the-skeleton-of-encflow)
+- [How cells connect: the 8-neighbourhood and the 4-neighbourhood](#how-cells-connect-the-8-neighbourhood-and-the-4-neighbourhood)
 - [Enabling features: the fn_\* principle](#enabling-features-the-fn_-principle)
 - [How to read a parameter file](#how-to-read-a-parameter-file)
 - [Running a computation](#running-a-computation)
@@ -49,8 +50,9 @@ related checks and examples.
 - [Interoperability (BMI)](../../bmi/README.en.md) -- driving the run from Python or other models: advancing it, retrieving its state and giving it inputs such as precipitation and roughness (CSDMS BMI 2.0; an optional feature built separately in bmi/)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) -- scheme selection, adaptive Runge-Kutta, numerical constants <details><summary>Explanations (11)</summary>
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) -- scheme selection, adaptive Runge-Kutta, numerical constants <details><summary>Explanations (12)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) -- primer for newcomers to flow computation: continuity and momentum equations, names and meaning of the terms (local, advection, pressure, gravity, friction), subcritical and supercritical flow, how the dynamic wave, local inertia, the diffusion wave and the kinematic wave differ and where each is used, why ENCflow uses the dynamic wave by default, limits of the hydrostatic approximation, correspondence with the Saint-Venant and unsteady-flow equations (primer for the shallow water chapter)
+  - [Eight and four neighbours](users_guide/connectivity.md) -- primer for everyone: what the 4- and 8-neighbourhood and 4- and 8-connected mean, the spurious depressions (4-neighbour depressions) that a 4-neighbour computation makes in valleys oblique to the grid and how large they are, the root cause of exchanging water only with cells that share a side (compared with triangular and hexagonal grids) and what other models do, how the ENC grid exchanges water with cells that touch at a corner as well, the flip side and limits (primer for the shallow water chapter)
   - [ENC grid and time integration](users_guide/encgrid.md) -- passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, Courant number, parameters and the basis of their defaults (supplement to the shallow water chapter)
   - [Passage-width adjustment](users_guide/passage_width.md) -- reassignment where the eight-direction passage widths are blocked, how blockage is measured and how the default of f_opening_dynamic came to be 3, the view of the adjustment as effective resolution, and its limits (supplement to the shallow water chapter; intermediate to advanced)
   - [Steep-slope gravity correction](users_guide/steep_slope.md) -- the effective gravity g cos²θ and the slope-parallel friction and sediment shear (f_gravity_correction; default 2): formulation, which gradient each edge uses, verification, comparison with published papers and models, what it cannot do and its accuracy limits (supplement to the shallow water chapter; intermediate to advanced)
@@ -117,6 +119,25 @@ related checks and examples.
 
 ENCflow computes surface water flow. You can add rainfall, groundwater,
 sediment and other processes on the same grid as you need them.
+
+## How cells connect: the 8-neighbourhood and the 4-neighbourhood
+
+On the ENCflow grid, a cell exchanges water with the 4 cells above, below,
+left and right that share a side with it, and **also with the 4 diagonal
+cells that touch it only at a corner (vertex)**. The 4 cells that share a side
+are called the 4-neighbourhood, and the 8 cells with the diagonals added the
+8-neighbourhood.
+
+Many two-dimensional models exchange water only with the 4 cells that share a
+side. In a valley oblique to the grid, the valley-floor cells are then linked
+only at corners, and water ponds in depressions that the real terrain does not
+have (spurious depressions), so the flow stops or is delayed. On unstructured
+grids, the same happens with triangular cells. It does not happen on the
+ENCflow grid.
+
+What the words "8-neighbour", "4-neighbour", "8-connected" and "4-connected"
+in these documents mean, how this works and where its limits are, is summed up
+in [Eight and four neighbours](users_guide/connectivity.md).
 
 ## Enabling features: the fn_\* principle
 

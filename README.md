@@ -39,7 +39,8 @@ eight-neighborhood connected collocated grid
 ([Tada, 2026](https://doi.org/10.3178/hrl.25-00052)), in which flow
 along all eight directions, including the diagonals, suppresses the
 grid-direction-dependent spurious depressions and flow blockages of
-conventional four-neighbor rasters. The name ENC comes from this grid.
+conventional four-neighbor rasters (how it works:
+[Eight and four neighbours](docs/en/users_guide/connectivity.md)). The name ENC comes from this grid.
 
 Ordinarily, river flooding, catchment hydrology, sediment transport,
 water quality, and snow and ice are computed with separate software

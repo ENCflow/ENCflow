@@ -13,7 +13,9 @@ delayed. With the ENC eight neighbours the diagonal edges connect the floor cell
 depressions do not arise. The hillslope slope (0.01 to 0.04) and the grid spacing (20, 10, 5 m) are
 varied, and eight neighbours (default) and four neighbours (`p_diagratio = 0`) on the grid rotated by
 45° are compared with the 0° result as the reference. There is no theoretical solution; the example
-looks at the difference from the 0° result, which the answer should not depend on.
+looks at the difference from the 0° result, which the answer should not depend on. What the eight and
+four neighbours mean, and how a four-neighbour grid makes pseudo-depressions, is explained in the primer
+[Eight and four neighbours](../../../../docs/en/users_guide/connectivity.md).
 
 **What this example shows**
 

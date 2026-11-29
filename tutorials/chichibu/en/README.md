@@ -208,6 +208,7 @@ The depression filling of common GIS software is called the D8 method and assume
 directions: up, down, left, right and diagonally. In grid models that cannot pass water diagonally, water can get
 caught in diagonal flow paths even on an elevation filled this way, and extra processing may be needed. The ENC
 grid exchanges water in eight directions, so **an elevation filled with the D8 method can be used as it is.**
+How this works is explained in [Eight and four neighbours](../../../docs/en/users_guide/connectivity.md).
 
 You can check this with an experiment. Writing `fn_enc = "-"` and setting `p_diagratio = 0.0` in `&list_enc` gives a
 "4-neighbour" computation in which the diagonal exchange of the ENC grid is closed. Even on the same
