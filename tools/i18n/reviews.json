@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "be0254ec5a27d026213c06b7376a36b77a50450c8e338d2b63060a3ddd569420",
-      "target_sha256": "4f6ed1c6d9e769769ef2b074e395bff8b6158f8fa53a4e2828433530be4a7a45",
-      "reviewer": "Claude (Claude Code session; section 1 now opens with rectangular cells, section 4 qualifies the equal 0.414 widths as holding on square cells, and the English section 3 and figure use 'Rectangular cells' to match 四角形; read side by side in both versions)",
+      "source_sha256": "3f40dbe42a1ecbb5f00b14aead0811aa2a958aea63e7fb2136c562e14565ac59",
+      "target_sha256": "3943102e3615ca3d75cfb9af1ca2da3e54080735cfd9538f6065c5520faa5534",
+      "reviewer": "Claude (Claude Code session; rewrote the comparison with other eight-direction models (FLO-2D solves each direction with its own components only; ENC reflects the 2-D flow consistently in friction, advection and effective gravity) and the matching footnote, read side by side in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

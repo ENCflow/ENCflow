@@ -62,7 +62,7 @@ momentum equation separately in the two directions of the grid (x and y) and com
 a cell and its 4 neighbours[^tada25]. In such models, water can only flow down along 4-connected paths.
 
 The figure shows a valley running diagonally from the upper left to the lower right. The numbers are the
-elevations of the cells (m)[^tada25]. On the real terrain, water flows down the valley floor A → E → I (panel (a)).
+elevations of the cells (m)[^tada25]. On the real terrain, water flows down the valley floor A → B → E → I (panel (a)).
 
 A 4-neighbour computation does the following (panel (b)).
 
@@ -176,7 +176,7 @@ low cells of the valley floor (E, B and A of the 4-neighbour depression, and I b
 valley line after the correction. In (a) water cannot flow from E to I, so E becomes a 4-neighbour pit, and this
 pit makes E, B and A a 4-neighbour depression. Filling the depression as in (b)
 makes A, B and E a flat 15 m, and the valley line becomes a staircase around H. Carving H as in (c) also routes
-the valley line around H. Both make a valley elsewhere than the real valley floor (A → E → I) so that a
+the valley line around H. Both make the valley pass through H, which is not on the real valley floor (A → B → E → I), so that a
 4-neighbour computation can drain it.
 
 <a id="enc"></a>
@@ -207,9 +207,10 @@ As a result:
 - **A valley or river one cell wide can be represented by one line of cells linked at corners.** The channel
   mask of a river narrower than one cell is made one cell per column (8-connected) ([Channels](channel.md)).
 
-Other models also route water in 8 directions. Kinematic-wave models often use D8 flow lines, and FLO-2D treats
-flows in 8 directions with one-dimensional equations for each pair of cells. What distinguishes the ENC grid is
-that it solves the shallow water equations, including the advection term, in 8 directions[^tada26].
+Other models also route water in 8 directions. Kinematic-wave models often use D8 flow lines. FLO-2D solves
+each direction with a one-dimensional equation that uses only the components in that direction. The ENC grid also
+solves each direction separately, but its friction, advection and effective-gravity terms reflect the
+two-dimensional flow consistently[^tada26] ([Steep-slope gravity correction](steep_slope.md)).
 
 <a id="limits"></a>
 
@@ -257,7 +258,7 @@ Fig. 2 of Tada (2025).
 ## References
 
 [^tada25]: Tada, T. (2025): Influence of four-neighborhood depressions on 2-D surface flow simulation. *Journal of Japan Society of Hydrology and Water Resources*, 38(1), 32–42 (in Japanese with English summary). doi:10.3178/jjshwr.38.1831. (definitions of the four- and eight-neighbourhood and of four- and eight-connectivity; four-neighbourhood pits and depressions; potential maximum storage in the upper Arakawa and in Ebina)
-[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the finite volume method applied to a virtual octagonal cell; grid-directional constraints create artificial depressions and flow blockage in valleys on structured and unstructured grids alike, the classes of remedies, other eight-direction models, the estimate of the computational cost)
+[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the finite volume method applied to a virtual octagonal cell; grid-directional constraints create artificial depressions and flow blockage in valleys on structured and unstructured grids alike, the classes of remedies, the difference from other eight-direction models (the advection and friction terms taken from the two-dimensional flow), the estimate of the computational cost)
 [^ocm84]: O'Callaghan, J. F. and Mark, D. M. (1984): The extraction of drainage networks from digital elevation data. *Computer Vision, Graphics, and Image Processing*, 28(3), 323–344. doi:10.1016/S0734-189X(84)80011-0. (the D8 method)
 [^yamamoto19]: 山本 道, 風間 聡, 峠 嘉哉, 多田 毅, 山下 毅 (2019): 気候変動による洪水被害に対する緩和策と適応策の評価 [Evaluation of mitigation and adaptation measures against flood damage under climate change; title translated, the journal page gives no English title]. *Journal of Japan Society of Civil Engineers, Ser. G (Environmental Research)*, 75(5), I_15–I_23 (in Japanese). doi:10.2208/jscejer.75.I_15. (raising a four-neighbourhood pit to the lowest elevation of its four neighbours; as introduced by Tada 2025)
 [^tanaka19]: 田中 裕夏子, 風間 聡, 多田 毅, 山下 毅, 小森 大輔 (2019): 治水安全度を考慮した洪水・高潮リスク評価 [Flood and storm surge risk assessment considering the level of flood protection; title translated, the journal page gives no English title]. *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 75(2), I_109–I_114 (in Japanese). doi:10.2208/jscejhe.75.2_I_109. (carving the channel cells along a four-connected path; as introduced by Tada 2025)
