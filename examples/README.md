@@ -39,11 +39,11 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [terminal_lake/](terminal_lake/) | 流入が減った出口のない湖が縮んで濃くなり、陸地に残った塩が、水位が戻ると溶ける過程を見る | 水質 fn_wq(水平の混合 wq_diff・溶解度 wq_csat・溶解の速さ wq_kdis)、蒸発散 fn_evap、内部ソース、時間の圧縮 |
 | [estuary_barrage/](estuary_barrage/) | 感潮河川を遡上する塩水くさびと、河床から周辺の帯水層への塩水侵入に、河口堰の有無が与える影響を見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・交換の淡塩配分 f_salt_exch)、潮位、Green-Ampt、地下水の側方流、河床交換能 f_gwbed |
 | [coastal_salinity_recovery/](coastal_salinity_recovery/) | 津波で浸水した低地の地表の浸水は数日で消えても、しみ込んだ海水は帯水層に何年も残ることを見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・構造物による塩水層の転送 f_salt_struct・塩水の台帳 salt.csv)、潮位、構造物のポンプ、Green-Ampt、地下水の側方流、井戸揚水、再開による段の連結、時間の圧縮 |
-| [joganji_flume/](joganji_flume/) | 国総研の常願寺川 1/100 移動床模型を混合粒径で計算し、水位・河床の変化・表層の粒度を計測と比べ、単一粒径とも並べる | 混合粒径 f_bedmix(粒径階ごとの給砂 fn_inflow_qbmix)、掃流砂 f_fluvial、安息角崩落 f_repose、区間流入の流量の時系列 |
-| [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
-| [debris_fan_flume/](debris_fan_flume/) | 混合粒径の土石流が扇状地をつくり、清水が侵食する水路実験(高橋・中川・山敷 1991)を計算して、図の読み取りと比べる | 土石流 f_debris(高橋・中川)と混合粒径 f_bedmix の併用、侵食を動ける粒径階に限る選択子 f_dbsel、土石流のない構成への復元(交互計算)、区間流入、領域マスク |
-| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成・越流による決壊・下流の洪水までをつなぎ、決壊が急になる条件と粒度の効き方を比べる | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
+| [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
+| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成・越流による決壊・下流の洪水までをつなぎ、決壊が急になる条件と粒度の効き方を比べる | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート |
+| [debris_fan_flume/](debris_fan_flume/) | 混合粒径の土石流が扇状地をつくり、清水が侵食する水路実験(高橋・中川・山敷 1991)を計算して、図の読み取りと比べる | 土石流 f_debris(高橋・中川)と混合粒径 f_bedmix の併用、侵食を動ける粒径階に限る選択子 f_dbsel、土石流のない構成への復元(交互計算)、区間流入、領域マスク |
+| [joganji_flume/](joganji_flume/) | 国総研の常願寺川 1/100 移動床模型を混合粒径で計算し、水位・河床の変化・表層の粒度を計測と比べ、単一粒径とも並べる | 混合粒径 f_bedmix(粒径階ごとの給砂 fn_inflow_qbmix)、掃流砂 f_fluvial、安息角崩落 f_repose、区間流入の流量の時系列 |
 | [bridge_wood_jam/](bridge_wood_jam/) | 出水の流木が橋に詰まって上流が堰き上がり、あふれた水が橋を迂回して氾濫原を流れる過程と、捕捉の仮定による結果の幅を見る | 流木 fn_driftwood(構造物での捕捉と集積 fn_dwtrap・dw_jamgrow、集積の抵抗 f_dwjam・dw_jamphi)、区間流入の時系列、プローブと測線 |
 | [timberyard/](timberyard/) | 高潮で貯木場の材木が流れ出し、防潮壁を越えて市街地へ入る過程(伊勢湾台風型)と、流出対策の効果を見る | 流木 fn_driftwood(水理的流失・堆積・再流動)、建物空隙率 fn_gv、潮位 fn_tide |
 | [tsunami_town/](tsunami_town/) | 津波で木造家屋が壊れ、瓦礫が内陸へ運ばれて積もり、引き波で海へ出る過程と、防潮堤かさ上げの効果を見る | 家屋破壊・瓦礫 fn_bldgdebris(浸水深判定・空隙率への帰還)、建物空隙率 fn_gv、潮位 fn_tide、流木 fn_driftwood(補足) |
