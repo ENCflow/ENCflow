@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "d668d1bd71a38ab50c34cfced8f81afd97f625e4e2fd91f2919412b2e343b809",
-      "target_sha256": "5bf79c513b86c8d309938b9c5fd61cfb1d1dcb4f3eb1fe41bbba589bb27aa948",
-      "reviewer": "Claude (Claude Code session; paddy_dam placed before paddy_basin as an exception, the same order in both; rows themselves unchanged)",
+      "source_sha256": "35721071d36ad0efd46d8ae9ed94eea98b1c94331bdf4b4760e9c0287e52a0aa",
+      "target_sha256": "accc5050c167378bfaea0c07b9bdc1fedd149cf2bcbb6ed693e6759d7b643fed",
+      "reviewer": "Claude (Claude Code session; toce_urban placed right after levee_breach (surface inundation flow before the cases that add groundwater), the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
