@@ -7,7 +7,7 @@ claude/hydraulic-structure-params-docs-ffyki7(main 相当+ドキュメント整�
 
 > **実装記録(2026-08-20)**: §9 の全項が承認され、**第1弾**
 > (fn_dam_map・自動線形 HV(dam_hmin/dam_hsur)・水位固定湖沼・
-> 素通し受理・dam_area 廃止)と**第2弾(複数放流工 dam_lake)**を
+> 素通し受理・dam_area 廃止)と<strong>第2弾(複数放流工 dam_lake)</strong>を
 > 実装済み。第2弾は §3.5 の参照方式を「参照先は主放流を持つ小さい
 > 番号の湖沼に限る」と強めて実装した(理由と検証は developer.md §22)。
 > 決定事項・検証記録の正本は **developer.md §22「ダム・湖沼への
