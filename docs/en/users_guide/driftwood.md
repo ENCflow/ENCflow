@@ -470,7 +470,7 @@ culvert.
 [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) is a schematic experiment
 in which driftwood carried by a flood jams at a bridge (a row of capture cells), the water backs up,
 leaves the channel onto the floodplain and flows around the bridge (`make && make run` for the three
-base cases; about 6 minutes in total). The README explains the comparison of three cases (no
+base cases; about 7 minutes in total). The README explains the comparison of three cases (no
 driftwood, a jam that does not act on the flow with `f_dwjam = 0`, and a jam with drag), the spread
 of the results when the capture assumption (a constant capture ratio, or `dw_jamgrow`) and the
 packing ratio are changed, the relation between the jam volume and the backwater (the
