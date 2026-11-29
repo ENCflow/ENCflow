@@ -4442,9 +4442,9 @@
     {
       "source": "examples/tsunami_town/README.md",
       "target": "examples/tsunami_town/en/README.md",
-      "source_sha256": "4bca10d522f4ce7d6c116e6654b0905bb34f021794c79f6a630d3efd8dd5f271",
-      "target_sha256": "746c1cc3a8d2b2d3fa62c28085180679b53763c48f8d1ac6f60f2bed6051d94f",
-      "reviewer": "Claude (Claude Code session; tsunami_town re-run after the continuity fix and kk default: tables, narrative numbers recomputed (runup, mean depth at 60 min, zone shares at 35 min, F9999 medians, Fd/F, driftwood), peak depth now where the return wave hits the seawall, mottled-debris paragraph rewritten after the Neumann diagnostic; both files compared)",
+      "source_sha256": "b63bb46922b0d567d55a2fc019e974caf3549ddb6605a68b90d613277dc75db0",
+      "target_sha256": "3659b46baae2aae6d38761755ade2e5f3a1f1271d6b186108fbe1f28ec7ddf13",
+      "reviewer": "Claude (Claude Code session; porosity-feedback bullet: mechanism of the larger offshore debris without feedback, verified with 30-second output (flow pause at 26 min with feedback, none without); both paragraphs compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

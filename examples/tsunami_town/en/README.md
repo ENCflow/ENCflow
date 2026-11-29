@@ -259,7 +259,11 @@ From the ledger (bldgdebris.csv), left: remaining house stock; right: floating d
   and the water also runs higher up the slope of the high ground (ground +6.2 m against +5.9 m).
   The difference in destroyed houses is small (88 % against 87 % overall, 64 % against 60 %
   inland), while more than twice as much debris goes offshore without the feedback (29 thousand
-  against 12 thousand m³).
+  against 12 thousand m³). With output every 30 seconds, the flow in the town (x 270-800 m) nearly
+  stops around 26 minutes, when the run-up turns into the backwash, in the case with the feedback
+  (mean velocity 0.1 m/s), and two thirds of the floating debris settles in the town within a
+  minute and a half. Without the feedback the flow in the town does not stop during this time
+  (mean 0.7 m/s or more), and the debris still afloat is carried offshore by the backwash.
   Which is closer to a real disaster area depends on whether the sites of destroyed houses become
   "open ground that lets the flow through" or stay "blocked by debris" (this model assumes the
   former).
