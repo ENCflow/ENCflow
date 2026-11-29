@@ -275,8 +275,8 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "8d3555f782147796c6a9c76c0f68bd6a2734ab2d4740625a40d15bd7fe4f8276",
-      "target_sha256": "d42df705ed17707e6e4eec16a8ef2a419b2e8daee29bf4c5b048758bcde3174e",
+      "source_sha256": "31cfaa650a930f0a49144a28f25ce9d96aaed0b329ac6d8de38dd1b9c05d208c",
+      "target_sha256": "ddbd48d30458c60a80dae7cac133806da83a743bc1b1ab8b4dbd44055a116ba6",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
@@ -536,9 +536,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "64d0b30981384faac48e66713d7b9bc2783b54acdf60a7fd03842d859d82ba17",
-      "target_sha256": "2a25c7ae9af5c41272fa9a1d0ed6f974c66087fdfcbe89cf7eb60911ceb39bed",
-      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction) in the &list_sysparam table; both rows compared)",
+      "source_sha256": "74570fefb2eeba0b9d83b0a7e7f63c762a6a6074e007a04065fcedd216cec6da",
+      "target_sha256": "e26b8f5f36545022271317643c1ca56270583a8a9585f2c8020bc9f5e5c8678c",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -869,9 +869,9 @@
     {
       "source": "examples/List_samples/list_sysparam.txt",
       "target": "examples/List_samples/en/list_sysparam.txt",
-      "source_sha256": "8660c2559ccb78f9546d04dfd03b06c1c5a83b056baf711243a08c2e407720a8",
-      "target_sha256": "19c459b6c989ee15df0cdcaa03403ce10ae9ddeb630947dee8d0d38f3e4a7e22",
-      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction); only the commented kk line and its comment changed, values and identifiers identical; both files compared)",
+      "source_sha256": "bdf68d56ad4758f27ce959418e9b3f68329299c09513bd447ef983feb6284067",
+      "target_sha256": "e6af8246b73f2db450b9517a46e5df4b4ce2c0d4dabff62ccfbde75eae6980ba",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

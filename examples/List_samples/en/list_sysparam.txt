@@ -168,7 +168,7 @@
   !dv = 0.001               ! virtual depth (m)
   !vv = 0.01                ! velocity floor for the friction term (m/s)
   !gg = 9.8                 ! gravitational acceleration (m/s^2)
-  !cm = 2.0                 ! added mass coefficient of buildings (with gv/bb)
+  !cm = 2.0                 ! added mass coefficient C_a of buildings (= Morison inertia coefficient C_M - 1; with gv/bb)
   !cd = 1.0                 ! drag coefficient of a single building
   !kk = 1.0                 ! correction of the drag coefficient of the group (below 1 for
                             !   sheltering, above 1 for blockage; 1 is no correction)
