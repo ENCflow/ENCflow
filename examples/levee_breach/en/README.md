@@ -163,7 +163,7 @@ downstream of the breach. Right: inundation depth at the cell in the centre of h
 | Overtopping only | 0.10 million m³ | 12 m³/s | 1,136 m³/s | 0 ha | 0.26 m | 0 / 0 / 0 % | 0.12 / 0.10 m | — |
 | Breach by overtopping | 4.79 million m³ | 630 m³/s | 794 m³/s | 245 ha | 1.78 m | 66 / 0 / 0 % | 0.90 / 0.70 m | 222 min |
 | Breach 1 hour later | 2.57 million m³ | 481 m³/s | 795 m³/s | 180 ha | 1.72 m | 51 / 0 / 0 % | 0.77 / 0.58 m | 282 min |
-| Breach + secondary levee | 4.38 million m³ | 632 m³/s | 800 m³/s | 267 ha | 2.62 m | 64 / 0 / 0 % | 2.03 / 0.23 m | 224 min |
+| Breach + secondary levee | 4.37 million m³ | 632 m³/s | 801 m³/s | 267 ha | 2.62 m | 66 / 0 / 0 % | 2.02 / 0.24 m | 222 min |
 
 The upstream discharge peaks at 1,600 m³/s. "Houses swept away" is the fraction of the house
 stock of each area destroyed into debris.
@@ -189,9 +189,9 @@ stock of each area destroyed into debris.
   becomes difficult, at 282 instead of 222 minutes, exactly one hour later. This is the
   effect of a levee that lengthens the time to failure even when overtopped.
 - **The secondary levee deepens the flood in front and protects what is behind**: houses B
-  in front of the secondary levee are flooded deeper, from 0.79 to 2.03 m, and houses C
-  behind it shallower, from 0.63 to 0.23 m. The water leaving downstream through the south
-  edge falls from 4.57 to 1.68 million m³. Water held in front of the secondary levee flows
+  in front of the secondary levee are flooded deeper, from 0.90 to 2.02 m, and houses C
+  behind it shallower, from 0.70 to 0.24 m. The water leaving downstream through the south
+  edge falls from 4.56 to 1.67 million m³. Water held in front of the secondary levee flows
   back into the river through the breach when the river falls (the negative flow from about
   400 minutes in the left panel).
 

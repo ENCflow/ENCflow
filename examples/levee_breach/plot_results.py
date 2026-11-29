@@ -366,7 +366,7 @@ def laws():
                 ha="center", va="top", fontsize=8.2, linespacing=1.4)
     for yy in (7.5, 11.0, 14.5):
         _arrow(ax, (3.2, yy), (0.4, yy), C_WATER, lw=1.3)
-    ax.text(0.2, 15.6, "q = u·h·φ", fontsize=8, color=C_WATER)
+    ax.text(0.2, 16.4, "q = u·h·φ", fontsize=8, color=C_WATER)
     # 家屋の抗力と地面の摩擦の比(src/m_swflow_enc.f90 の抗力 kk·cd/2·(1 − gv)·|V|/B と、摩擦 g n²|V| h^(-4/3)·gv)。
     # kk・cd・gg は list_sysparam.f90 の既定(param で変えていない)。B と住宅地の粗度は make_terrain.py の入力から
     KK, CD, GG = 1.0, 1.0, 9.8
