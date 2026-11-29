@@ -275,9 +275,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "00448bc025fe84ac31dafdb1320226236c35b78214e2ff1a56140adb0d1ccb25",
-      "target_sha256": "30b51ab02fccf3046aa76076338ee2773cf8b0c9828037bb98968e59e43e9217",
-      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
+      "source_sha256": "8d3555f782147796c6a9c76c0f68bd6a2734ab2d4740625a40d15bd7fe4f8276",
+      "target_sha256": "d42df705ed17707e6e4eec16a8ef2a419b2e8daee29bf4c5b048758bcde3174e",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "9c1c1de369d995c26b367e6ade8e4de6a9f382e33962edfe0d8d448b4bc8e42c",
-      "target_sha256": "999ae81b19db786f7a8b4cd80f6abaf14f8d2fe842f13c87ca717de0a7226d76",
-      "reviewer": "Claude (Claude Code session; geoinfo: porosity note rewritten for the edge passage ratio in the continuity equation; both paragraphs compared)",
+      "source_sha256": "637474f97685eff730481f912a95f17881313133b32abf2b30f192208fade9fa",
+      "target_sha256": "9f79a9660a8f687be2d8717c571bfce7a36d2f43292e6ac3b07d033d0c4353f6",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -338,11 +338,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "7e63ba371adcaa598370d8db3a26f0788828e0ce94b5c0f4f32db4b38ef32127",
-      "target_sha256": "49b5540b8b0bde688dea4a6a0d0b1ef0ecbda3449dc7f5e82e4223626359bbf5",
-      "reviewer": "Claude (Claude Code session; passages added for examples/coastal_compound_flood compared side by side with the Japanese source; the rest is unchanged since the previous record)",
+      "source_sha256": "a06c10986903a254c96c81bd8d38db937f9c332dd9b71168a28d506a50636c20",
+      "target_sha256": "f91789bb75c9043d555ff501d4a32777cf1cfa23a6ed0809c1d34ec4c69a8172",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "87bef38347923cdf91c626ec5d202782078ff077f5cdcb1b53803c1937e4e468",
-      "target_sha256": "46bc192bca6d6690a2ad49ed4d51f5c5f119a7158562b6ad3f28b90805758c7f",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "source_sha256": "59196ac3fc0e86953c82c72b51e5dca48ff744242adda4c47a0cb3ead118cd4c",
+      "target_sha256": "858d60f48ca44bf6fa28d59cd637ee0af6a387758a586c2ef8cee1aeac349885",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b532b59b9970e5b72fc56f28672876ca736ca8c437c66a2cbf11cf034bc8a5a5",
-      "target_sha256": "e9627bfc3ca4a19a18d04f380ae2ebfb51ad75f4498934507ee96550bd5c0c26",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "source_sha256": "d938bbab61807e4a4ee0d6cd615b162b97f8fcceb77c44e2284afe83c3cdbfc9",
+      "target_sha256": "2df3e33b3662586f5be87b9a47df0f97f38bae9503dc359de260e3fa1c42fa1f",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -4649,11 +4649,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "624f83fa39418ae153dd535e59ce74ab47e3e2ef05e475b93f41edbd1424d2a3",
-      "target_sha256": "b7171039b8bf46e5e70d743f4838fd113c43868d0eec4dbf667ba4a7a9063954",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "f4518706dcd6d7c23f81433f665c5c08ae96cfbe9e54d1dba67fc63c3102fd4a",
+      "target_sha256": "a3ff73ba96d5508387fe23a1298828741cc3ff4d5e0dc89e9753e501d0a8fe6c",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5347,6 +5347,15 @@
       "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-10-24"
+    },
+    {
+      "source": "test/gvsed/README.md",
+      "target": "test/gvsed/en/README.md",
+      "source_sha256": "5b5420ecfc330fc8cb8ab725c5d20c38fb681d378e2ded10077bceaad946c79d",
+      "target_sha256": "971e21819dfaafc1a8eac82ab0628ffe4d96f8d089c377e2a4b74d2c1121e255",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/gwbed/README.md",

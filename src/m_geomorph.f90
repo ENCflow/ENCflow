@@ -1710,7 +1710,9 @@ end subroutine
 ! 復元した流れの土砂 h_s の堆積(§89.20。h_s を運ぶ過程 f_suspend・f_debris のない構成で
 ! restore したときだけ呼ばれる)。h_s > 0 のセルで z・sd += h_s/(1 − λ)、h_s = 0 にする
 ! (固体の台帳 Σh_s + (1 − λ)Σz は不変。細粒分 sf は持たないので粗粒として扱う)。
-! 堆積した固体の体積は行部分和(real64 → par_sum_rows = 決定的)で表示する
+! 堆積した固体の体積は行部分和(real64 → par_sum_rows = 決定的)で表示する。
+! 家屋の空隙率(fn_gv)のセルでは h_s は空隙の柱なので、固体は h_s·gv·A で、
+! gv を掛けてセル全体に均す(§148.4)
 !----------------------------------------------------------------------
 subroutine deposit_restored_hs(g, s, lam, bmix)
   type(t_geoinfo), intent(in) :: g
@@ -1744,10 +1746,15 @@ subroutine deposit_restored_hs(g, s, lam, bmix)
       if (g%x(i,j) <= 0) cycle
       if (s%hs(i,j) <= 0.0) cycle
       dz = s%hs(i,j) / (1.0 - lam)
+      if (g%gv_active) dz = dz * s%gv(i,j)
       s%z(i,j) = s%z(i,j) + dz
       s%e(i,j) = s%z(i,j) + s%h(i,j)
       s%sd(i,j) = s%sd(i,j) + dz
-      vrow(j) = vrow(j) + real(s%hs(i,j), real64) * real(g%dx * g%dy, real64)
+      if (g%gv_active) then
+        vrow(j) = vrow(j) + real(s%hs(i,j), real64) * real(s%gv(i,j), real64) * real(g%dx * g%dy, real64)
+      else
+        vrow(j) = vrow(j) + real(s%hs(i,j), real64) * real(g%dx * g%dy, real64)
+      end if
       s%hs(i,j) = 0.0
     end do
   end do

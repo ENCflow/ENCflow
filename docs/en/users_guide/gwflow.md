@@ -71,6 +71,16 @@ information side** (f_sdtype/sd0/fn_sd, sy0 in &list_geoinfo; see
 [the geographic information chapter](geoinfo.md)). They are read only
 when a model that needs soil depth (Green-Ampt or lateral) is selected.
 
+**Limit when combined with a building porosity (fn_gv)** -- The exchange between the surface and the
+subsurface (infiltration, exfiltration from a saturated soil layer, and the water released when the
+landform model erodes the soil layer) does not count the building porosity. The surface depth is a
+column in the voids between the buildings and the subsurface storage is a cell-mean column, so
+infiltration puts more water into the ground than the surface loses (the void part), and exfiltration
+brings to the surface only the porosity times the water. In a flat box with a porosity of 0.5, rain of
+8.3 mm and 1.7 mm infiltrated by the bucket model, the total of surface and subsurface water becomes
+1.10 times the rain. In runs with large infiltration or exfiltration in house cells, check the water
+balance ([handoff 00at](../../handoff/00at.md)).
+
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
 uniform initial saturation with `gw_sat0` (one value for the whole domain; for a spatial distribution

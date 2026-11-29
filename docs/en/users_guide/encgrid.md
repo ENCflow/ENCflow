@@ -150,8 +150,9 @@ face). It is not applied to the boundary-inflow faces (the prescribed discharge
 enters as given), nor to the discharges given by the overflow formulas of levees,
 seawalls and paddy bunds. The reconstruction of the cell velocity (§4), the friction
 and the drag use the velocity in the pores, and the output cell fluxes M, N are
-fluxes per unit total width including the passage ratio. Uniform flow in a porous
-channel is compared with the theoretical value in
+fluxes per unit total width including the passage ratio. The edge discharge of bed load
+in the landform model is multiplied by the same passage ratio ([sediment](sediment.md) §1).
+Uniform flow in a porous channel is compared with the theoretical value in
 [test/bldgdrag](../../../test/bldgdrag/en/README.md). Until 2026-11-28,
 $`\phi_k = 1`$, and a porous cell passed the same amount of water at the same
 velocity as ground without buildings (developer.md §148).

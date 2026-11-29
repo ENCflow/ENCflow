@@ -11,6 +11,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
+  use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
   use m_util, only : rtoa
   implicit none
 
@@ -396,6 +397,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   ! 使った表のまま(次ステップ頭で作り直される)
                   if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                  ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
+                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
                   ! 流出による僅かな超過はループ2の床クリップが受ける)。
@@ -445,6 +448,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
       ! 書く(§84.9。2026-10-18 までの「流入セル自身の τ* による容量供給」は
       ! 河床上昇 → 流速増 → 供給増の正帰還で発散した実検出)。境界面の
       ! 通過幅補正 frw は未適用(§18 制約(5) の辺開口と同じ扱い)。
+      ! 家屋の空隙率は自セルの値を掛ける(水の自由流出・放射の面と同じ。§148.4)。
       ! 区間流入が作った面(bc_inflow_nooutflow: 流入区間の法線面と、壁の辺で
       ! 流入区間のために開いた斜め面)からは流出させない。水はそこから出ていけない
       ! (法線面は規定流量で入るだけ、壁の辺の斜め面は流束 0)のに、流入セルで流れが
@@ -491,6 +495,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 end if
                 ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
                 if (gm%f_rockinc > 0 .and. gq > 0.0) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
+                ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
+                if (chn%have_gvw) gq = gq * s%gv(i,j)
                 winvd = 1.0
                 if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
@@ -708,6 +714,8 @@ subroutine calc_fluvial_te(gm, p, g, s, dts)
                   ! 使った表のまま(次ステップ頭で作り直される)
                   if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                  ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
+                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
                   ! 流出による僅かな超過はループ2の床クリップが受ける)。
@@ -757,6 +765,7 @@ subroutine calc_fluvial_te(gm, p, g, s, dts)
       ! 書く(§84.9。2026-10-18 までの「流入セル自身の τ* による容量供給」は
       ! 河床上昇 → 流速増 → 供給増の正帰還で発散した実検出)。境界面の
       ! 通過幅補正 frw は未適用(§18 制約(5) の辺開口と同じ扱い)。
+      ! 家屋の空隙率は自セルの値を掛ける(水の自由流出・放射の面と同じ。§148.4)。
       ! 区間流入が作った面(bc_inflow_nooutflow: 流入区間の法線面と、壁の辺で
       ! 流入区間のために開いた斜め面)からは流出させない。水はそこから出ていけない
       ! (法線面は規定流量で入るだけ、壁の辺の斜め面は流束 0)のに、流入セルで流れが
@@ -804,6 +813,8 @@ subroutine calc_fluvial_te(gm, p, g, s, dts)
                 end if
                 ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
                 if (gm%f_rockinc > 0 .and. gq > 0.0) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
+                ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
+                if (chn%have_gvw) gq = gq * s%gv(i,j)
                 winvd = 1.0
                 if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
@@ -1062,6 +1073,8 @@ subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
                   ! 使った表のまま(次ステップ頭で作り直される)
                   if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                  ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
+                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
                   ! 流出による僅かな超過はループ2の床クリップが受ける)。
@@ -1111,6 +1124,7 @@ subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
       ! 書く(§84.9。2026-10-18 までの「流入セル自身の τ* による容量供給」は
       ! 河床上昇 → 流速増 → 供給増の正帰還で発散した実検出)。境界面の
       ! 通過幅補正 frw は未適用(§18 制約(5) の辺開口と同じ扱い)。
+      ! 家屋の空隙率は自セルの値を掛ける(水の自由流出・放射の面と同じ。§148.4)。
       ! 区間流入が作った面(bc_inflow_nooutflow: 流入区間の法線面と、壁の辺で
       ! 流入区間のために開いた斜め面)からは流出させない。水はそこから出ていけない
       ! (法線面は規定流量で入るだけ、壁の辺の斜め面は流束 0)のに、流入セルで流れが
@@ -1177,6 +1191,8 @@ subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
+                ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
+                if (chn%have_gvw) gq = gq * s%gv(i,j)
                 winvd = 1.0
                 if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
