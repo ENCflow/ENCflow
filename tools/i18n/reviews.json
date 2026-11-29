@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "e52a2a9e7304d111919ce5561e85201c120783744b24420109b9047aeb0b06e6",
-      "target_sha256": "8723076970ee51677539aa0e2812d280b14cfde248ae0529b92927e39b5a9886",
-      "reviewer": "Claude (Claude Code session; added the paragraph that the pit E causes the depression E, B, A and the matching wording in the figure paragraph, read side by side in both versions; the rest as recorded earlier today)",
+      "source_sha256": "f398f9d1a1f72bb35abe7b13cc6b9ddf6c0f741cda98f010aee4fd7c7cf6040a",
+      "target_sha256": "d3ca7c2bd1dfe9b4248eeb1d5e539aee79abf7c8b11fe305be880876f2b0f806",
+      "reviewer": "Claude (Claude Code session; added the two paragraphs of section 4 (finite volume method on the virtual octagon with exact conservation; passage-width adjustment and effective resolution) and the footnote wording, read side by side in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

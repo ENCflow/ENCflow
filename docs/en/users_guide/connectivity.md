@@ -189,6 +189,18 @@ exchanges water with all 8 touching neighbours** (panel (d) of the figure in sec
 given a passage width; by default all 8 are equal, 0.414 times the cell width
 ([ENC grid explanation](encgrid.md) §2).
 
+The water balance applies the finite volume method to this virtual octagon and is computed from the discharges
+through its 8 sides[^tada26]. The amount leaving one cell equals the amount entering its neighbour, so water is
+conserved exactly ([ENC grid explanation](encgrid.md) §3). The octagon only decides the paths of the flow,
+however; the area that stores water is still the original rectangular cell.
+
+The passage widths are adjusted to the terrain and the flow. The share of a direction blocked by a wall or a dry,
+high bank is handed over to the open directions, and channels narrower than a cell and levees are represented by
+narrowing the passage widths. In this way, besides valleys and channels one cell wide, the effects of channels and
+levees finer than a cell also reach the flow. In this sense the ENC grid makes use of the resolution of the DEM,
+and we regard its effective resolution as higher than the cell width suggests (this view and its limits are in
+sections 6 and 7 of [Passage-width adjustment](passage_width.md)).
+
 As a result:
 
 - **No 4-neighbour depressions form.** Water is held only by depressions that cannot drain even through the
@@ -253,7 +265,7 @@ Fig. 2 of Tada (2025).
 ## References
 
 [^tada25]: Tada, T. (2025): Influence of four-neighborhood depressions on 2-D surface flow simulation. *Journal of Japan Society of Hydrology and Water Resources*, 38(1), 32–42 (in Japanese with English summary). doi:10.3178/jjshwr.38.1831. (definitions of the four- and eight-neighbourhood and of four- and eight-connectivity; four-neighbourhood pits and depressions; potential maximum storage in the upper Arakawa and in Ebina)
-[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: grid-directional constraints create artificial depressions and flow blockage in valleys on structured and unstructured grids alike, the classes of remedies, other eight-direction models, the estimate of the computational cost)
+[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the finite volume method applied to a virtual octagonal cell, with the rectangular cell kept as the storage area; grid-directional constraints create artificial depressions and flow blockage in valleys on structured and unstructured grids alike, the classes of remedies, other eight-direction models, the estimate of the computational cost)
 [^ocm84]: O'Callaghan, J. F. and Mark, D. M. (1984): The extraction of drainage networks from digital elevation data. *Computer Vision, Graphics, and Image Processing*, 28(3), 323–344. doi:10.1016/S0734-189X(84)80011-0. (the D8 method)
 [^yamamoto19]: 山本 道, 風間 聡, 峠 嘉哉, 多田 毅, 山下 毅 (2019): 気候変動による洪水被害に対する緩和策と適応策の評価 [Evaluation of mitigation and adaptation measures against flood damage under climate change; title translated, the journal page gives no English title]. *Journal of Japan Society of Civil Engineers, Ser. G (Environmental Research)*, 75(5), I_15–I_23 (in Japanese). doi:10.2208/jscejer.75.I_15. (raising a four-neighbourhood pit to the lowest elevation of its four neighbours; as introduced by Tada 2025)
 [^tanaka19]: 田中 裕夏子, 風間 聡, 多田 毅, 山下 毅, 小森 大輔 (2019): 治水安全度を考慮した洪水・高潮リスク評価 [Flood and storm surge risk assessment considering the level of flood protection; title translated, the journal page gives no English title]. *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 75(2), I_109–I_114 (in Japanese). doi:10.2208/jscejhe.75.2_I_109. (carving the channel cells along a four-connected path; as introduced by Tada 2025)
