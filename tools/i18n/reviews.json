@@ -3416,11 +3416,11 @@
     {
       "source": "examples/paddy_dam/README.md",
       "target": "examples/paddy_dam/en/README.md",
-      "source_sha256": "977d1f3adae852d327058aef5f1caf747f58e0c5e6e58455333b6471d73ccde1",
-      "target_sha256": "3306ccae9180117ba776ca89ce537de3316207bc0076a862a1b5497eaeb26404",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "0ac7102a0f99eb66cd363c1a383ba40e1ac5ea1f5e70d00296d04f16e051c1d0",
+      "target_sha256": "f0ef65623d2d8985c90c7dc2cb37b5ccc902e6512166d27fc6994d939dbc7e91",
+      "reviewer": "Claude (Claude Code session; paddy_dam re-run, representation A rows of tables 3/4/5 and two numbers in the text (0.007 m, 1.01-1.51 mg/L); both files compared; representation B pending)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/qanat/README.md",
