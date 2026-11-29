@@ -29,11 +29,11 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
 | [paddy_basin/](paddy_basin/) | 傾斜地の流域で、田んぼダムによる出口のピークカット率を水田面積率と雨を変えて計算し、田んぼダムの手引きの概算式と比べる | 田んぼダム fn_paddy(表現 A の片方向・取組率 pd_adopt)、河道マスク fn_rw、サブグリッド河道幅 fn_width、水位規定、測線 |
 | [paddy_dam/](paddy_dam/) | 低平地の排水区(内水)で、田んぼダムが集落の浸水と田面水の物質の行方をどう変えるかを、細かい格子と粗い格子で比べる | 田んぼダム fn_paddy(区画の解像 fn_pd_plot・双方向 f_pd_exchange・集水面積率 fn_pd_catch)、ポンプ、水質 fn_wq |
-| [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [levee_breach/](levee_breach/) | 洪水が堤防の低い所を越水して破堤し、堤内地の氾濫で家屋が押し流される過程と、二線堤の効果を見る | 規定底面運動 fn_bedmotion(破堤)、家屋破壊 fn_bldgdebris(流体力判定)、建物空隙率 fn_gv、河道の破堤(補足) |
 | [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
+| [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
 | [irrigation_salt/](irrigation_salt/) | 灌漑水の塩が 30 年かけて農地の土にたまる過程と、排水路・多めの灌漑の効果を、時間の圧縮で見る | 水質 fn_wq(降雨中濃度 wq_rain_conc・浸透同伴)、蒸発散 fn_evap(evap_hglim)、Green-Ampt、地下水の側方流、水位規定セル、時間の圧縮 |
 | [terminal_lake/](terminal_lake/) | 流入が減った出口のない湖が縮んで濃くなり、陸地に残った塩が、水位が戻ると溶ける過程を見る | 水質 fn_wq(水平の混合 wq_diff・溶解度 wq_csat・溶解の速さ wq_kdis)、蒸発散 fn_evap、内部ソース、時間の圧縮 |
@@ -49,8 +49,8 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tsunami_town/](tsunami_town/) | 津波で木造家屋が壊れ、瓦礫が内陸へ運ばれて積もり、引き波で海へ出る過程と、防潮堤かさ上げの効果を見る | 家屋破壊・瓦礫 fn_bldgdebris(浸水深判定・空隙率への帰還)、建物空隙率 fn_gv、潮位 fn_tide、流木 fn_driftwood(補足) |
 | [tsunami_fault/](tsunami_fault/) | 断層パラメータから海底変位を作って津波を起こし、静水圧・瞬時変位・非静水圧の違いと座標指定を比べる | 規定底面運動 fn_bedmotion、utils/fault2disp |
 | [tsunami_coast/](tsunami_coast/) | 断層運動による沿岸の沈降・隆起と沖からの津波の到達の時間差が、沈降した湾奥平野の浸水をどう変えるかを見る | 規定底面運動 fn_bedmotion |
-| [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic、プローブ |
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
+| [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic、プローブ |
 | [meander/](meander/) | 氾濫原の正弦波状の河道が蛇行を発達させる過程。外岸の後退、内岸砂州の成長・定着と氾濫原化を見る | 掃流砂の方向補正 fluv_slope・f_secflow、側岸侵食 f_berode、安息角崩落 f_repose、定着 f_fixation、給砂 |
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |

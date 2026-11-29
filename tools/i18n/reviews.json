@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "6ebd74a979524e653b3b39a13088e9de0530d36d6600be9c455f6d30084567e2",
-      "target_sha256": "0f8210359f8575f1c7614ebc968b36e81cd30fc85eba6f3130d5ceabb4fc4e85",
-      "reviewer": "Claude (Claude Code session; sediment rows reordered field scale to laboratory scale (ashfall_lahar, debris_fan, debris_dam, debris_fan_flume, joganji_flume), the same order in both; rows themselves unchanged)",
+      "source_sha256": "c154abf648fcf1df05374f5c85b8513bea11f46e9a4d5cefb1063b32edbce5aa",
+      "target_sha256": "f270ce208130dd532aad90e081b9981bd008032528a6f91ff0fee50855af6c34",
+      "reviewer": "Claude (Claude Code session; the laboratory examples toce_urban and tsunami_meander moved to the ends of their groups, the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
