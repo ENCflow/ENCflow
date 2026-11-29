@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "8a437a2d86d17e4321c45db7fbaea9012fcc4d6095309e5554f3bac44a229e91",
-      "target_sha256": "a3b7716695c54cc76a9abe7877ec2469b7e34da0f64c2156aa09a60008895150",
-      "reviewer": "Claude (Claude Code session; restored the steep-slope pointer after the primer pointer (order reversed) in both versions, read side by side)",
+      "source_sha256": "ac40522f09e893e5dee16dbd84cd035db5af77b121fd903116ab1b19b80078d7",
+      "target_sha256": "ce04f9ead5b70300411cce95ea0d0c343c6f26991dc2fd21a92ac3dc8a48cede",
+      "reviewer": "Claude (Claude Code session; moved the pointer to the shallow-water primer and the steep-slope page into a blockquote after the paragraph in both versions, read side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
