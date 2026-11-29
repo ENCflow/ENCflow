@@ -211,7 +211,8 @@ Other models also route water in 8 directions. Kinematic-wave models often use D
 each direction with a one-dimensional equation that uses only the components in that direction. The ENC grid also
 solves each direction separately, but its friction, advection and effective-gravity terms reflect the
 two-dimensional flow consistently[^tada26]. Words such as kinematic wave and advection term are explained in the
-primer [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md).
+primer [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md), and effective
+gravity in [Steep-slope gravity correction](steep_slope.md).
 
 <a id="limits"></a>
 
