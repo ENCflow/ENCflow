@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "87bef38347923cdf91c626ec5d202782078ff077f5cdcb1b53803c1937e4e468",
-      "target_sha256": "46bc192bca6d6690a2ad49ed4d51f5c5f119a7158562b6ad3f28b90805758c7f",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "source_sha256": "51ca5133517fd498723232a14520a43fabe6702f6c9a039add5036e324e55a62",
+      "target_sha256": "cc3ca5e7c090422f1ed8d0b15f31799795afb8b6c34fca16c2e07be4bfd7df5a",
+      "reviewer": "Claude (Claude Code session; f_dbwet row rephrased as '1 は… / 1 is …' in both versions so the footnote tn91 no longer renders as a link in Japanese; read side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -500,11 +500,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b532b59b9970e5b72fc56f28672876ca736ca8c437c66a2cbf11cf034bc8a5a5",
+      "source_sha256": "4a2569978a56c8845f0b3471ac54978bec49303c5afb256873b574e1217632eb",
       "target_sha256": "e9627bfc3ca4a19a18d04f380ae2ebfb51ad75f4498934507ee96550bd5c0c26",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "reviewer": "Claude (Claude Code session; Japanese only: moved the footnotes ashida72, tny91 and patra06 after their parentheses so they no longer render as links; the English text already reads correctly and its meaning is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swi.md",
       "target": "docs/en/users_guide/swi.md",
-      "source_sha256": "138ad4213e8c5e7d66d3cf61515dc106e29145a75d9f0c5c78313bc6d2e65e91",
+      "source_sha256": "a23cf34ffec6751a08f41bead07c602c2376546befca03768145a62599e2dbe2",
       "target_sha256": "a1cbc82e3810d9d661442f869f9ed97ac0d3e3fbf122cd2bfaf4ae896c671c6b",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "reviewer": "Claude (Claude Code session; Japanese only: moved the footnote okada01 after '(付録)' so it no longer renders as a link; the English text already reads correctly and its meaning is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-10-30"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/tide.md",
