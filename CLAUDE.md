@@ -118,7 +118,8 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - 一覧の表(test/README.md・examples/README.md。日英)に行を足す・直すときは、「内容」を 1 文の
   要約にする(検証ケースは何を何と比べて確かめるかを目安 40〜80 字、例題は何を見るかを 60 字以下)。
   構成・数値・経緯は各ケースの README に書き、鍵になるフラグ名は「主な機能」へ。字数の上限は
-  tools/consistency/check.py の lengths が CI で検査する(§35.7)。
+  tools/consistency/check.py の lengths が CI で検査する(§35.7)。例題の表は分野ごとに並んで
+  いるので、新しい例題は末尾ではなく該当する分野の位置に足す(§35.7)。
 
 ## 文書・設定例の多言語化(詳細は docs/multilingual.md)
 
