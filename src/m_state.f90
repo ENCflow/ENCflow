@@ -102,6 +102,8 @@ module m_state
     logical :: gv_active = .false.      ! 空隙率が時間変化する機能の有効化(gv を変える
                                         !   モジュールの init が立てる。swflow_enc が
                                         !   update_af の呼び出し条件に加える。§63.1)
+    logical :: gv_gw = .false.          ! 家屋の空隙率 fn_gv があるか(地下の貯留(セルの面積あたり)と
+                                        !   地表の水(空隙の柱)の受け渡しの換算に gv を入れる。§148.7)
     real, allocatable :: hg(:,:)        ! 地下貯留水深(柱状換算)(m)。どの地下水
                                         ! モデルも毎ステップここに反映する契約
     real, allocatable :: hs(:,:)        ! 浮遊砂柱状量(m。単位床面積あたりの固体
@@ -589,6 +591,7 @@ subroutine m_state_init(s, p, g)
   allocate(s%lm(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = g%lm(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh))
   allocate(s%af(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
   s%af(:,dcp%jsh:dcp%jeh) = s%gv(:,dcp%jsh:dcp%jeh)   ! 実効平面積率の初期値 = gv
+  s%gv_gw = g%gv_active                                 ! 地下と地表の受け渡しの換算(gw_to_h ほか。§148.7)
   allocate(s%hg(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   ! 土層厚 sd は利用モジュール(fn_geomorph / fn_gwflow)があるときのみ
   ! 確保する(§0 方針8: 有効化しないモデルはメモリを確保しない)。
@@ -728,8 +731,8 @@ end subroutine
 !   r = gv_old/gv_new を掛け、体積 = 柱状量 × gv × A を機械精度で保存する。s%lm = gv + (1−gv)·cm を再計算し、e = z + h と af(gv の因子
 !   だけ比例更新。wfrac・湿潤率の因子は不変)を追随させる。
 !   触れないもの: 幾何面積基底の量(swe, hi, hl, hb, cg, bp, wst 等)、地下
-!   貯留 hg 系(S 集計が幾何面積基底で扱い、浸透の契約は af/gv で換算する
-!   既存の扱いに従う = 家屋の破壊は地下水に影響しない)、線流量 m/n と
+!   貯留 hg 系(セルの面積あたり。地表との受け渡しは gw_to_h・浸透の af で
+!   体積を合わせる。§148.7 = 家屋の破壊は地下水に影響しない)、線流量 m/n と
 !   流速(次ステップの運動量式が新しい h で更新する。運動量の保存は
 !   二次の効果として受容)。
 !   呼び出し側の契約: 自帯 js..je のセルだけを更新し、更新後に
@@ -1728,10 +1731,12 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 地下の貯留(層1 hg・地下の塩水 hgs・管路連続体層 hgc)から地表水 h へ
-! 水を移すときの水深の換算係数(§26.1)。地下の水深はセルの平面(gv 基底)、
-! 地表の水深は河道幅セルでは河道の平面(gv×wfrac)に載るので、体積を
-! 保つ換算は 1/wfrac。河道幅が無効なら 1(fx × 1.0 = fx で従来とビット一致)。
-! 逆向き(地表→地下)は浸透と同じ af/gv を掛ける(§26)。σ 断面のセルは
+! 水を移すときの水深の換算係数(§26.1・§148.7)。地下の水深はセルの面積あたり、
+! 地表の水深は家屋のあいだの空隙の柱で、河道幅セルでは河道の平面に載る
+! (体積 = h·gv·wfrac·A)ので、体積を保つ換算は 1/(gv·wfrac)。河道幅も
+! 家屋の空隙率もなければ 1(fx × 1.0 = fx で従来とビット一致)。
+! 逆向き(地表→地下)は、浸透で減った地表の体積をセルの面積で割った af 倍
+! (σ 断面のセルは減った矩形換算水深の wfrac·gv 倍)。σ 断面のセルは
 ! 下の sect_* で体積のまま受け渡す(§26.2)
 !----------------------------------------------------------------------
 pure real function gw_to_h(s, i, j) result(f)
@@ -1739,6 +1744,7 @@ pure real function gw_to_h(s, i, j) result(f)
   integer, intent(in) :: i, j
   f = 1.0
   if (allocated(s%wfr)) f = 1.0 / s%wfr(i,j)
+  if (s%gv_gw) f = f / s%gv(i,j)       ! 家屋の空隙率: 地表の水深は空隙の柱(§148.7)
 end function
 
 

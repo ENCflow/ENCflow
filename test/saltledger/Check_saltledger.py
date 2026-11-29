@@ -16,7 +16,8 @@
       域内の転送: 地表の体積が全行で VOL のまま、out_struct = lost_surf = 0、分布 N で西の池(列 1〜IW)の
       塩水層が 0、東の池(列 IE〜NX)が HSSE。
   Check_saltledger.py exin RESDIR AREA INFIL VSURF
-      浸透の配分: 最後の行で infil = INFIL、地表の体積 = VSURF、地下の体積 = INFIL(m3)、gvadj = 0。
+      浸透の配分: 最後の行で infil = INFIL、地表の体積 = VSURF、地下の体積 = INFIL(m3)、gvadj = 0(家屋の
+      空隙率のセルでも、受け渡しは体積が合うように換算するので丸めの範囲で 0。developer.md §148.7)。
   Check_saltledger.py well RESDIR QT
       塩水だけの帯水層から汲む井戸: 最後の行で、out_pump が需要 QT(流量 × 時間。m3)の 9 割以上・QT 以下
       (塩水が井戸に届くまでは汲めない)、地下の整合クランプ lost_gw が海からの流入の 1e-6 以下
@@ -141,7 +142,8 @@ def check_exin(args):
     ok = line(near(v["infil_m3"], infil), f"infil {v['infil_m3']:.7e} m3(期待 {infil:.7e} = 帯水層の容量 × 面積)")
     ok = line(near(v["vol_surf_m3"], vsurf), f"地表の体積 {v['vol_surf_m3']:.7e} m3(期待 {vsurf:.7e})") and ok
     ok = line(near(v["vol_gw_m3"], infil), f"地下の体積 {v['vol_gw_m3']:.7e} m3(期待 {infil:.7e})") and ok
-    ok = line(v["gvadj_m3"] == 0.0, f"gvadj {v['gvadj_m3']:.2e} m3(家屋の空隙率 1 では 0)") and ok
+    ok = line(near(v["gvadj_m3"], 0.0, scale=infil),
+              f"gvadj {v['gvadj_m3']:.2e} m3(体積が合うように換算するので丸めの範囲で 0)") and ok
     return ok
 
 

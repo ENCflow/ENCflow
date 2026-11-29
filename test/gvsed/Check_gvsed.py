@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# gvsed: 家屋の空隙率(fn_gv)のセルで、流れと河床の土砂のやり取りが固体と水の総量を保つことの検定
-#   (developer.md §148.4)。使い方: Check_gvsed.py <構成> [savedir [画面出力]]
-#   構成 su・db・mix・msu(param_<構成>.txt)。savedir の既定は save_<構成>、画面出力の既定は screen_<構成>.log。
+# gvsed: 家屋の空隙率(fn_gv)のセルで、流れと河床の土砂のやり取りと、地表と地下の水の受け渡しが、固体と水の
+#   総量を保つことの検定(developer.md §148.4・§148.7)。使い方: Check_gvsed.py <構成> [savedir [画面出力]]
+#   構成 su・db・mix・msu・gw・dbgw(param_<構成>.txt)。savedir の既定は save_<構成>、画面出力の既定は
+#   screen_<構成>.log。
 #
 #   流れの土砂 hs と地表水 h は空隙の柱(空隙の面積あたりの厚さ)で、セルの体積は hs·gv·A・h·gv·A。河床 z は
 #   セル平均の地盤なので、交換で動く固体 fx·gv·A はセル全体に均した厚さ fx·gv/(1 − λ) で z を動かす。
@@ -15,7 +16,13 @@
 #     (5) 粒径階ごとの河床の台帳・流れ(土石流の柱・浮遊砂)の台帳の残差 < TOL_LED
 #     (6) 河床の側で数えた交換(to debris flow・to suspended load)と流れの側で数えた交換(from bed・
 #         pickup − deposition)の一致(相対 TOL_REL)
-#   も判定する。定数は make_init.py・param_*.txt と対で保守する。標準ライブラリだけ
+#   も判定する。地下水計算を使う構成(地下の貯留 hg はセルの面積あたり、地表の水 h は空隙の柱。§148.7)は、
+#     gw:   |Σ h·gv + Σ hg + 蒸発散の総量 − 降雨の総量 − 初期の地下の貯留| < TOL_EV(蒸発散の総量は
+#           result_gw/evap.csv の ev_total_m3。有効数字 8 桁の表示なので許容を広くする)と、家屋のセルの地下の
+#           貯留が初期から TOL_GWACT 以上動いていること(固体の検定はしない。地形は変えない)
+#     dbgw: 固体の (1)〜(3) と、|Σ h·gv + Σ hg + w_r Σ(z − z0) − 降雨の総量 − 初期の地下の貯留 − 保持水の不足|
+#           < TOL_SUM(w_r = λ − sy0。保持水の不足は画面出力の終了時の表示から読む)
+#   を判定する。定数は make_init.py・param_*.txt と対で保守する。標準ライブラリだけ
 import re
 import struct
 import sys
@@ -24,10 +31,15 @@ NX, NY, DX = 20, 60, 1.0
 N = NX * NY
 SD0, PORO, SATBED = 0.3, 0.4, 1.0
 RAIN = N * (200.0 / 1000.0 / 3600.0) * 30.0     # 降雨の総量 (m·cell。200 mm/h、30 s)
+RAIN_GW = N * (200.0 / 1000.0 / 3600.0) * 600.0  # 構成 gw の降雨の総量 (m·cell。200 mm/h、600 s)
+SY0, GW_SAT0 = 0.2, 0.5                          # 比湧水量・土層の初期飽和度(param_gw・param_dbgw と対)
+HG0 = GW_SAT0 * SY0 * SD0 * N                    # 初期の地下の貯留 (m·cell。セルの面積あたり)
 TOL_SUM, TOL_SD = 1.0e-9, 1.0e-10
+TOL_EV, TOL_GWACT = 1.0e-5, 1.0e-3
 MIN_DZ = 1.0e-4
 TOL_LED, TOL_REL = 1.0e-9, 1.0e-9
-CASES = ("su", "db", "mix", "msu")
+SHORTFALL_KEY = "retained pore water shortfall in deposition (f_dbwet=3)"
+CASES = ("su", "db", "mix", "msu", "gw", "dbgw")
 
 
 def read_rec(f):
@@ -104,9 +116,25 @@ def main():
     z0 = read_grid("z_slope.txt")
     gv = read_grid("gv.txt")
     with open(savedir + "/state.dat", "rb") as f:
-        h, z, _hrs, _hg, sd, hs = [read_rle_array(f, N) for _ in range(6)]
+        h, z, _hrs, hg, sd, hs = [read_rle_array(f, N) for _ in range(6)]
     dz = [zi - z0i for zi, z0i in zip(z, z0)]
     print("== gvsed %s (%s): %d house cells (gv < 1) of %d" % (case, savedir, sum(g < 1.0 for g in gv), N))
+
+    if case == "gw":
+        rows = [[c.strip() for c in ln.split(",")] for ln in open("result_gw/evap.csv") if ln.strip()]
+        ev = float(rows[-1][rows[0].index("ev_total_m3")])
+        evg = float(rows[-1][rows[0].index("ev_gw_m3")])
+        wres = sum(a * g for a, g in zip(h, gv)) + sum(hg) + ev - RAIN_GW - HG0
+        check(abs(wres) < TOL_EV,
+              "water: sum(h*gv) + sum(hg) + evapotranspiration - rain - initial groundwater = %.3e m*cell (limit %.0e; "
+              "evapotranspiration %.6f of which from groundwater %.6f, rain %.6f, initial %.6f m*cell)"
+              % (wres, TOL_EV, ev, evg, RAIN_GW, HG0))
+        dgw = max(abs(a - GW_SAT0 * SY0 * SD0) for a, g in zip(hg, gv) if g < 1.0)
+        check(dgw > TOL_GWACT and evg > 0.0,
+              "groundwater moves in the house cells: max |hg - hg0| = %.3e m (> %.0e), evapotranspiration from "
+              "groundwater %.3e m3 (> 0)" % (dgw, TOL_GWACT, evg))
+        print("=== gvsed %s check %s ===" % (case, "PASS" if nfail == 0 else "FAIL (%d)" % nfail))
+        return 1 if nfail else 0
 
     solids = sum(a * g for a, g in zip(hs, gv)) + (1.0 - PORO) * sum(dz)
     naive = sum(hs) + (1.0 - PORO) * sum(dz)
@@ -118,6 +146,18 @@ def main():
     dzh = max(abs(d) for d, g in zip(dz, gv) if g < 1.0)
     hsh = max((a for a, g in zip(hs, gv) if g < 1.0), default=0.0)
     check(dzh > MIN_DZ, "activity in the house cells: max |z-z0| = %.3e m (> %.0e), max hs = %.3e m" % (dzh, MIN_DZ, hsh))
+    if case == "dbgw":
+        short = None
+        for ln in open(screen, encoding="utf-8", errors="replace"):
+            if SHORTFALL_KEY in ln:
+                short = float(ln.split(SHORTFALL_KEY)[1].split()[0])
+        check(short is not None, "retained pore water shortfall found in %s" % screen)
+        short = short or 0.0
+        wres = sum(a * g for a, g in zip(h, gv)) + sum(hg) + (PORO - SY0) * sum(dz) - RAIN - HG0 - short
+        check(abs(wres) < TOL_SUM,
+              "water: sum(h*gv) + sum(hg) + w_r sum(z-z0) - rain - initial groundwater - shortfall = %.3e m*cell "
+              "(limit %.0e; w_r = %.1f, initial %.6f, shortfall %.3e m*cell)"
+              % (wres, TOL_SUM, PORO - SY0, HG0, short))
     if case == "db":
         wres = sum(a * g for a, g in zip(h, gv)) + PORO * SATBED * sum(dz) - RAIN
         check(abs(wres) < TOL_SUM,

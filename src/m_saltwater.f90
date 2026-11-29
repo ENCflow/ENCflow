@@ -87,8 +87,9 @@ module m_saltwater
   !          クランプで消えた量(蒸発散・層2 への浸透・管路層との交換で hg が hgs を下回った
   !          分 = lost_gw。負値の切り上げは負の損失として数える)
   !    受け渡し: 浸透 (0)・湧出 (3) の配分(地表の側の体積で数える)。地下の貯留は、水と同じ
-  !          換算(浸透は af/gv、湧出は 1/wfrac)で増減するので、家屋の空隙率 gv < 1 のセルでは
-  !          地下の側の増減が地表の側と gv の分だけずれる。その差を gvadj に積む(gv = 1 なら 0)
+  !          換算(浸透は af/gv、湧出は 1/wfrac。家屋の空隙率 fn_gv があれば浸透は af、湧出は
+  !          1/(gv·wfrac)で、地表の側と体積が合う。§148.7)で増減する。地下の側の増減と地表の側の
+  !          差を gvadj に積む(丸めの範囲で 0。2026-11-29 より前は gv < 1 のセルで gv の分だけずれた)
   !  地表の体積 = 初期 + 流入 − 流出 − 水位規定 − 浸透 + 湧出 − 構造物 − lost_surf、
   !  地下の体積 = 初期 + 浸透 − 湧出 + gvadj + 海から − 海へ − 揚水 − lost_gw が、丸めの
   !  範囲で成り立つ
@@ -754,7 +755,8 @@ end subroutine
 ! 地表→層1 の浸透の淡塩配分(ヘッダ (0)。§47.5)
 !   浸透(s%fxsli。h 基底): 鋭利界面では河床に接するのは底層の塩水なので、
 !   塩水から先に地下へ入れる(地下側は実効平面積率 af/gv で体積整合 =
-!   鉛直モデルの hg 加算と同じ換算)。地下では即時入替規則で最下部に置く。
+!   鉛直モデルの hg 加算と同じ換算。家屋の空隙率のセルは af。§148.7)。
+!   地下では即時入替規則で最下部に置く。
 !   合計(h・hg)は gwflow が移し済みで、ここは内数の付け替えだけ
 !----------------------------------------------------------------------
 subroutine infiltration_partition(sl, g, s)
@@ -777,7 +779,17 @@ subroutine infiltration_partition(sl, g, s)
           s%hss(i,j) = s%hss(i,j) - fs
           ! 断面形 σ のセルの浸透の記録は体積(矩形換算水深)なので、河道幅の
           ! 係数だけを掛ける(§26.2。鉛直モデルの hg 加算と同じ換算)
-          if (sect_cell(s, i, j)) then
+          if (s%gv_gw) then
+            ! 家屋の空隙率(fn_gv)のセル: 地下の貯留はセルの面積あたりなので、減った地表の体積を
+            ! セルの面積で割る(水の浸透と同じ換算。§148.7。gvadj は丸めの範囲で 0 になる)
+            if (sect_cell(s, i, j)) then
+              s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j) * s%gv(i,j)
+              vg = real(fs, real64) * real(wfr_of(s, i, j) * s%gv(i,j), real64) * acell
+            else
+              s%hgs(i,j) = s%hgs(i,j) + fs * s%af(i,j)
+              vg = real(fs, real64) * real(s%af(i,j), real64) * acell
+            end if
+          else if (sect_cell(s, i, j)) then
             s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j)
             vg = real(fs, real64) * real(wfr_of(s, i, j), real64) * acell
           else

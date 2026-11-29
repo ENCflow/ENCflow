@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "e819e71502595360c1ad6a777bb2f832a6e392912f1eb59c52e12d7b4ec773cf",
-      "target_sha256": "ddbfdaa80a2b368fa0a0fb15bf2a774be63e7fec2c3f1546a447a46a79a51408",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "e3af7c442187b093134695e55d9e1088f9f4c87795b9c65380f208548f20aae9",
+      "target_sha256": "de185f2bf1986ccb2e37fe3d1ad30beb8eb2dc19ed351671848f3296b280efaf",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -338,8 +338,8 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "c709e9d91b3b31c6e58093c5abeb8877b68ff3aa97b387393754c25741d26a36",
-      "target_sha256": "6fe2e498ba270abdd8a3dda129bcc63e88f7af8d26f233f17670646145c9b954",
+      "source_sha256": "624e95fe5039ec9d06d762dcff4949e64573117ed86c4631eede828717042061",
+      "target_sha256": "d94132bd76fa111bca59982114a36b80e9107c54f4d17f47b3e5e504476bdebe",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
@@ -482,17 +482,17 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "48dc43d12504ff88ab6e4431e4ddf402078ea27637ab895b0b4869856747ee2a",
-      "target_sha256": "512c94884d5d8475b6fb0b2c277a46f3fa44541077bfe6a113eeafaecfe7a761",
-      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
+      "source_sha256": "5d4e6544c77ba05fac594a2c7690bae8c51c475b83658b4912be617842a7e118",
+      "target_sha256": "6566fb2ced569005002eef13999661254692e587f50d453789b655064a3896bc",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "8f938f2d5a719916f2e5aff998098640c70afbc58f708bb9c18fea151dc6d484",
-      "target_sha256": "c84f89154a870fba69dec6a4e388d4bd1c5eb3e4dd3387791cfa2175b4a87462",
+      "source_sha256": "86f82f97fdaf745eefd9c482f74a17be30bef49cdf6a422938a2a2f0ca14f9d6",
+      "target_sha256": "2d2864de10fe2d74e33a1f511d22658e4b501e64e33bbec6d8f4e5e82642eaba",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
@@ -4649,8 +4649,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f4518706dcd6d7c23f81433f665c5c08ae96cfbe9e54d1dba67fc63c3102fd4a",
-      "target_sha256": "a3ff73ba96d5508387fe23a1298828741cc3ff4d5e0dc89e9753e501d0a8fe6c",
+      "source_sha256": "a12a6c8d986d081bdaf157d0599aeb4bf2febaac43e8ee1d308ed670bab09362",
+      "target_sha256": "e20b22e24e8186112991f2f02ca4f7cf2755d5f6cba941b35d901d24806b456b",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
@@ -5351,8 +5351,8 @@
     {
       "source": "test/gvsed/README.md",
       "target": "test/gvsed/en/README.md",
-      "source_sha256": "5b5420ecfc330fc8cb8ab725c5d20c38fb681d378e2ded10077bceaad946c79d",
-      "target_sha256": "971e21819dfaafc1a8eac82ab0628ffe4d96f8d089c377e2a4b74d2c1121e255",
+      "source_sha256": "6d522066a3d3e2323808304d5fe48979970b5a93981741d22cf13b373a1c956d",
+      "target_sha256": "4eb17961c9136f97f9375d783cbbea15c43126cbb74725230826d9792c4c613e",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
@@ -5846,11 +5846,11 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "5ae43afa560be444786823a5d8cc9c76502aa4f80efd3de86fd16487890a3e5e",
-      "target_sha256": "3e2f4ca8954cda7aaba34b7102a58252e6b934355fdbf41e907d5dae7b2a338a",
-      "reviewer": "Claude (Claude Code session; only the developer-record section numbers changed (139 to 145, 140 to 146); the same replacement in the Japanese source and the English mirror)",
+      "source_sha256": "0f856d9832993e7dc5848f9303378af23c67c36d8da92a483e99217abcfbc3ee",
+      "target_sha256": "94c3a91e77b16cd75a2e2dd364f6991c385a1124a5c8caf46690d2b887012484",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/sedfeed/README.md",

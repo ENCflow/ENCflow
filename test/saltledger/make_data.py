@@ -47,4 +47,7 @@ zrow = [1.0 - i / 16.0 if i < 17 else -0.5 for i in range(nx)]
 write("z_slope.txt", [zrow for _ in range(ny)])
 write("sd_slope.txt", [[z + 1.0 for z in zrow] for _ in range(ny)])
 write("hgs0_slope.txt", [[0.8 * (z + 1.0) * 0.2 for z in zrow] for _ in range(ny)])
+# --- exingv: exin と同じ箱(8 × 8 セル)に、家屋の空隙率 0.8 を一様に与える(浸透の淡塩配分が家屋の空隙率の
+#     セルでも地表と地下の体積を合わせること。developer.md §148.7)---
+write("gv_exingv.txt", [[0.8] * 8 for _ in range(8)], "%.2f")
 print("wrote", sorted(os.listdir(D)))

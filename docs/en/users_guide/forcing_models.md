@@ -169,6 +169,11 @@ evapotranspiration of the land part and the banks within a cell from the
 storage and groundwater the cell shares is our own simplification
 (developer.md §27.1).
 
+**The groundwater stage.** The demand is a depth per unit void area, so in cells with a building porosity
+(fn_gv) it is converted to a cell depth gv times as large, as evaporation from the ground between the
+buildings, and drawn from the subsurface storage (per unit cell area); the soil under the buildings does not
+evaporate (developer.md §148.7). In cells without a porosity the demand is drawn as it is.
+
 **Reduction by the dryness of the soil (evap_hglim).** When `evap_hglim`
 ($`h_{lim}`$) is given, the demand of the groundwater stage is multiplied by the
 water stress coefficient $`K_s`$:
