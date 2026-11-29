@@ -1778,11 +1778,11 @@
     {
       "source": "examples/coarse_channel/README.md",
       "target": "examples/coarse_channel/en/README.md",
-      "source_sha256": "beda434cde42abbf9ecfbb667ae3370f0d23181621603dd32ea838b9b26b0306",
-      "target_sha256": "4127b31b4aa28e346c9a3cefbf6963d3f888cda403e5d055a307c1f7b1a14e6b",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "b54403a8ce5c4d579998637d8763e4d3bd6474be2556b3855faae46d08c7aa88",
+      "target_sha256": "d85fe5a16d173dcee869b6da05650415ef78344209534eb4325948a78ab11f0e",
+      "reviewer": "Claude (Claude Code session; read both versions side by side after the edit: guide links in the first paragraph, pointer to the selection section, recommended and simple methods, numbers, anchors and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/coarse_channel/figs/axis.png",
