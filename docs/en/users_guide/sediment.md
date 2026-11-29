@@ -43,8 +43,9 @@ the total solids $`\sum h_s g_v + (1-\lambda)\sum(z - z_0)`$ are conserved
 buildings is eroded and buried at the same height as the voids (a choice of ENCflow); buildings being buried or
 undermined, and the resulting damage, are not represented. Creep, dry slope erosion, bank erosion, rockfall,
 bedrock incision and weathering do not see the buildings. The pore-water exchange of debris flow coupled with
-the groundwater model (`f_dbwet = 2`, `3`) does not count the building porosity, like the exchange between the
-groundwater model and the surface, so the total water is not conserved in house cells ([handoff 00at](../../handoff/00at.md)). Until
+the groundwater model (`f_dbwet = 2`, `3`) uses the same conversion as the exchange between the groundwater
+model and the surface (the subsurface storage taken per unit void area), which disagrees with the cell-area
+treatment of the lateral flow and others ([groundwater](gwflow.md), [handoff 00at](../../handoff/00at.md)). Until
 2026-11-29 the bed load was not multiplied by the passage ratio and the bed side of an exchange was not multiplied
 by $`g_v`$, so the total solids were not conserved in house cells (developer.md §148.4).
 

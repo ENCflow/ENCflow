@@ -71,15 +71,18 @@ information side** (f_sdtype/sd0/fn_sd, sy0 in &list_geoinfo; see
 [the geographic information chapter](geoinfo.md)). They are read only
 when a model that needs soil depth (Green-Ampt or lateral) is selected.
 
-**Limit when combined with a building porosity (fn_gv)** -- The exchange between the surface and the
-subsurface (infiltration, exfiltration from a saturated soil layer, and the water released when the
-landform model erodes the soil layer) does not count the building porosity. The surface depth is a
-column in the voids between the buildings and the subsurface storage is a cell-mean column, so
-infiltration puts more water into the ground than the surface loses (the void part), and exfiltration
-brings to the surface only the porosity times the water. In a flat box with a porosity of 0.5, rain of
-8.3 mm and 1.7 mm infiltrated by the bucket model, the total of surface and subsurface water becomes
-1.10 times the rain. In runs with large infiltration or exfiltration in house cells, check the water
-balance ([handoff 00at](../../handoff/00at.md)).
+**Limit when combined with a building porosity (fn_gv)** -- The processes disagree on the area to
+which the subsurface storage hg refers. The exchange with the surface (infiltration, exfiltration from a
+saturated soil layer, and the water released from the soil layer by the landform model) and
+evapotranspiration treat hg as a depth per unit void area between the buildings (volume = hg × gv × cell
+area), while the lateral flow, the subsurface storage summed on the screen, and the handling of a
+porosity that increases as buildings are destroyed treat it as a depth per unit cell area (volume = hg ×
+cell area). As a result, the total water is not conserved when groundwater flows laterally between house
+cells and other cells (on a slope with cells of porosity 0.5 and 1 side by side, the total of surface and
+subsurface water counted on the void area grew by 19 % in 4.5 hours; counted on the cell area it is
+conserved; in a run with infiltration only, it is the other way round: counted on the void area it is
+conserved). When computing groundwater in house cells, check the water balance
+([handoff 00at](../../handoff/00at.md)).
 
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
