@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "f398f9d1a1f72bb35abe7b13cc6b9ddf6c0f741cda98f010aee4fd7c7cf6040a",
-      "target_sha256": "d3ca7c2bd1dfe9b4248eeb1d5e539aee79abf7c8b11fe305be880876f2b0f806",
-      "reviewer": "Claude (Claude Code session; added the two paragraphs of section 4 (finite volume method on the virtual octagon with exact conservation; passage-width adjustment and effective resolution) and the footnote wording, read side by side in both versions)",
+      "source_sha256": "8792ac761798f7908a810d4768c0909d1f6967ad9f0062e6061eb7230293ad87",
+      "target_sha256": "39c0ab4b9a76525205c708ae05de38c37845d7b177838e707cf70978b3888e68",
+      "reviewer": "Claude (Claude Code session; shortened the section 4 supplement to two sentences (finite volume method on the virtual octagonal cell with exact water conservation; passage widths adjusted to terrain and flow to make use of the DEM resolution) and simplified the footnote, read side by side in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
