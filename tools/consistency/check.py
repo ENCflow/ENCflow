@@ -2,7 +2,7 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths]   (省略時はすべて)
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [emphasis]   (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -35,6 +35,12 @@ imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)�
 lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/README.md)の表(英語版も)の「内容」の列が、
   上限 INDEX_LIMITS の字数以下であること(1 文の要約にし、細部は各ケースの README に置く規約。developer.md §35.7)。
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
+emphasis: リポジトリの Markdown(git の管理下の *.md。git がなければ --root 以下の *.md)で、太字の `**…**` が太字に
+  ならない組を探す。CommonMark では、区切りの ** の内側の端が句読点(括弧・かぎ括弧・句点など)で、外側が文字のとき、その **
+  は開きにも閉じにもならず、記号がそのまま表示される(「**▶(再生)**を押す」「**…「時間刻み」**です」など。日本語の文で
+  起きやすい)。句読点には ASCII の記号と Unicode の P(句読点)を数え、CommonMark 0.31 が加えた S(記号)を数えても太字に
+  なることを求める(GitHub の cmark-gfm は P だけを数える)。対にならない ** も報告する。そうした組は `<strong>…</strong>` で書く
+  (developer.md §35.11)。コードブロック・コードスパン・HTML のコメントの中、\* と、*** だけの区切り線は調べない。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -44,7 +50,9 @@ import ast
 from collections import Counter
 from pathlib import Path
 import re
+import subprocess
 import sys
+import unicodedata
 
 SAMPLES = "examples/List_samples"
 TEST_DIR = "test"
@@ -83,6 +91,10 @@ INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
                 "examples/README.md": 60, "examples/README.en.md": 240}
 INDEX_ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|([^|]*)\|")
 TRAILING_SECTIONS = re.compile(r"[((](?:developer\.md )?§[^()()]*[))]$")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
+STAR_RUN = re.compile(r"\*{2,}")
+ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 
 
 def text(path: Path) -> str:
@@ -496,16 +508,160 @@ def check_lengths(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+
+def md_files(root: Path) -> list[str]:
+    """リポジトリの Markdown の相対パス(git の管理下の *.md。git がなければ root 以下の *.md)"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", "*.md"], cwd=root, capture_output=True, check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.md") if ".git" not in p.parts)
+
+
+def md_blocks(source: str) -> list[tuple[int, str]]:
+    """コードブロックの外を、空行・区切り線で分けたブロック → [(先頭の文字位置, ブロックの文字列)]"""
+    out, cur, start, fence, off = [], [], 0, None, 0
+    for line in source.split("\n"):
+        m = FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+        elif m or not line.strip() or STAR_RULE.match(line):
+            if cur:
+                out.append((start, "\n".join(cur)))
+                cur = []
+            if m:
+                fence = m.group(1)
+        else:
+            if not cur:
+                start = off
+            cur.append(line)
+        off += len(line) + 1
+    if cur:
+        out.append((start, "\n".join(cur)))
+    return out
+
+
+def mask_inline(block: str) -> str:
+    """コードスパン・HTML のコメントの中身と \\* を、* を含まない文字で伏せる(長さと改行は保つ)"""
+    s, i, n = list(block), 0, len(block)
+    while i < n:
+        if block[i] == "\\" and i + 1 < n:
+            if block[i + 1] == "*":
+                s[i] = s[i + 1] = "x"
+            i += 2
+        elif block[i] == "`":
+            j = i
+            while j < n and block[j] == "`":
+                j += 1
+            k = j
+            while True:
+                k = block.find("`" * (j - i), k)
+                if k < 0 or ((k + j - i >= n or block[k + j - i] != "`") and block[k - 1] != "`"):
+                    break
+                k += 1
+            if k < 0:
+                i = j
+                continue
+            for q in range(j, k):
+                if block[q] != "\n":
+                    s[q] = "x"
+            i = k + (j - i)
+        elif block.startswith("<!--", i):
+            e = block.find("-->", i + 4)
+            e = n if e < 0 else e + 3
+            for q in range(i, e):
+                if block[q] != "\n":
+                    s[q] = "x"
+            i = e
+        else:
+            i += 1
+    return "".join(s)
+
+
+def _ws(ch: str) -> bool:
+    return ch in "\t\n\f\r" or unicodedata.category(ch) == "Zs"
+
+
+def _punct(ch: str, symbols: bool) -> bool:
+    if ch in ASCII_PUNCT:
+        return True
+    cat = unicodedata.category(ch)
+    return cat.startswith("P") or (symbols and cat.startswith("S"))
+
+
+def _flanking(before: str, after: str) -> tuple[bool, bool]:
+    """区切りの ** が開きになれるか・閉じになれるか(CommonMark の left/right-flanking。句読点の定義 2 通りの両方で)"""
+    left = right = True
+    for symbols in (False, True):
+        pb, pa = _punct(before, symbols), _punct(after, symbols)
+        left &= not _ws(after) and (not pa or _ws(before) or pb)
+        right &= not _ws(before) and (not pb or _ws(after) or pa)
+    return left, right
+
+
+def _show(ch: str) -> str:
+    return "a line break" if ch == "\n" else "a space" if _ws(ch) else f"'{ch}'"
+
+
+def strong_failures(source: str) -> list[tuple[int, int, int, int, str]]:
+    """太字にならない ** の組 → [(開きの位置, 開きの終わり, 閉じの位置, 閉じの終わり, 理由)]。
+    ブロックの中で ** を前から順に対にする。対にならない ** は (位置, 終わり, -1, -1, "unpaired")"""
+    out = []
+    for start, block in md_blocks(source):
+        masked = mask_inline(block)
+        runs = [(m.start(), m.end()) for m in STAR_RUN.finditer(masked)]
+        for (oi, oj), (ci, cj) in zip(runs[0::2], runs[1::2]):
+            o_before, o_after = (masked[oi - 1] if oi else "\n"), masked[oj] if oj < len(masked) else "\n"
+            c_before, c_after = masked[ci - 1], masked[cj] if cj < len(masked) else "\n"
+            why = []
+            if not _flanking(o_before, o_after)[0]:
+                why.append(f"the opening ** has {_show(o_after)} inside and {_show(o_before)} outside")
+            if not _flanking(c_before, c_after)[1]:
+                why.append(f"the closing ** has {_show(c_before)} inside and {_show(c_after)} outside")
+            if why:
+                out.append((start + oi, start + oj, start + ci, start + cj, "; ".join(why)))
+        if len(runs) % 2:
+            oi, oj = runs[-1]
+            out.append((start + oi, start + oj, -1, -1, "unpaired"))
+    return out
+
+
+def check_emphasis(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        source = text(path)
+        for oi, oj, ci, cj, why in strong_failures(source):
+            no = source.count("\n", 0, oi) + 1
+            if ci < 0:
+                errors.append(f"{rel}:{no}: an unpaired ** (the paragraph has an odd number of ** delimiters; "
+                              f"put a literal ** in a code span)")
+                continue
+            frag = source[oi:cj].replace("\n", " ")
+            frag = frag if len(frag) <= 60 else frag[:28] + " … " + frag[-28:]
+            errors.append(f"{rel}:{no}: {frag} does not render as bold ({why}). Write <strong>…</strong> instead "
+                          f"(CommonMark flanking rule; developer.md §35.11)")
+    notes.append(f"info: {len(files)} Markdown file(s) checked")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
-    ap.add_argument("what", nargs="*", choices=["samples", "tests", "guide", "imports", "lengths"],
+    ap.add_argument("what", nargs="*", choices=["samples", "tests", "guide", "imports", "lengths", "emphasis"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths"]
+    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "emphasis"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
-                     ("imports", check_imports), ("lengths", check_lengths)):
+                     ("imports", check_imports), ("lengths", check_lengths), ("emphasis", check_emphasis)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
