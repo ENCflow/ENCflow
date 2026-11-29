@@ -93,7 +93,6 @@
 - [00ai](handoff/00ai.md) 田んぼダムの評価機能 fn_paddy(2026-11-24 合意。docs/paddy_plan.md、developer.md §127)の残り
 - [00ak](handoff/00ak.md) 例題 examples/confluence_backwater(2026-11-26 作成。合流点の背水による支川の氾濫と、粗い格子・合流の形の確かめ)の残り
 - [00an](handoff/00an.md) 例題 examples/coarse_channel(2026-11-26 作成。粗い格子で川を表す表し方と通水の精度の系統的な確かめ)の残り
-- [00ao](handoff/00ao.md) 毎 push の CI と夜間の検査の分担の変更(2026-11-27。developer.md §10)の残り
 - [00ap](handoff/00ap.md) 塩分を水質の物質として追う追加(水平の混合・析出と溶解・海から入る水の濃度・蒸発散の時系列入力)と、時間の圧縮(2026-11-28。developer.md §145)の残り
 - [00aq](handoff/00aq.md) 淡塩2層の塩水の台帳 salt.csv・構造物による塩水層の転送 f_salt_struct・底層重力流の受け側の上限(2026-11-28。developer.md §146)の残り
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
