@@ -67,11 +67,13 @@ def square(ax, x, y, d, fc, ec=INK, lw=0.8, z=2, **kw):
     ax.add_patch(Rectangle((x, y), d, d, fc=fc, ec=ec, lw=lw, zorder=z, **kw))
 
 
-def arrow_between(ax, p, q, color=C_P, lw=1.4, shrink=0.18, z=6, ls="-"):
+def arrow_between(ax, p, q, color=C_P, lw=1.4, shrink=0.18, z=6, ls="-", rad=0.0):
+    """rad: 曲げ(arc3)。負で進行方向の左へふくらむ"""
     p, q = np.asarray(p, float), np.asarray(q, float)
     v = q - p
     ax.add_patch(FancyArrowPatch(tuple(p + shrink * v), tuple(q - shrink * v), arrowstyle="-|>",
-                                 mutation_scale=11, color=color, lw=lw, ls=ls, zorder=z))
+                                 mutation_scale=11, color=color, lw=lw, ls=ls, zorder=z,
+                                 connectionstyle=f"arc3,rad={rad}"))
 
 
 def catmull_rom(pts, n=20):
@@ -141,8 +143,9 @@ def fig_pit(lang):
             for i, j in ((0, 0), (0, 1), (1, 1)):
                 ax.add_patch(Rectangle((x0 + j * d, y0 + (2 - i) * d), d, d, fc=C_WATER_L, ec="none", zorder=0.5))
         # 谷底の帯(灰色の曲線矢印。セルの塗りより上、文字より下)
-        path = np.array([cc(0, 0) + [-0.95, 0.6], cc(0, 0) + [0.1, -0.05], cc(1, 1) + [0.0, 0.0],
-                         cc(2, 2) + [-0.05, 0.05], cc(2, 2) + [0.8, -0.6]])
+        corner_ae = np.array([x0 + d, y0 + 2 * d])   # A・B・D・E が接する頂点。谷底は B の側を少し通る
+        path = np.array([cc(0, 0) + [-0.95, 0.6], cc(0, 0) + [0.1, -0.05], corner_ae + [0.2, 0.2],
+                         cc(1, 1) + [0.0, 0.0], cc(2, 2) + [-0.05, 0.05], cc(2, 2) + [0.8, -0.6]])
         spl = catmull_rom(path)
         ax.plot(spl[:, 0], spl[:, 1], color="#9e9e9e", lw=11, alpha=0.28, solid_capstyle="butt", zorder=1)
         ax.add_patch(FancyArrowPatch(tuple(spl[-6]), tuple(spl[-1] + (spl[-1] - spl[-6]) * 0.35), arrowstyle="-|>",
@@ -157,7 +160,7 @@ def fig_pit(lang):
                 ax.text(*(cc(i, j) + [0, 0.12]), f"{Z0[i, j]:.0f}", ha="center", va="center", fontsize=15,
                         color=INK, zorder=8)
         if k == 0:
-            arrow_between(ax, cc(0, 0), cc(1, 1), color=C_C, lw=2.2, shrink=0.26)
+            arrow_between(ax, cc(0, 0), cc(1, 1), color=C_C, lw=2.2, shrink=0.26, rad=-0.35)
             arrow_between(ax, cc(1, 1), cc(2, 2), color=C_C, lw=2.2, shrink=0.26)
         else:
             # 4 近傍ピット E(斜線)と、4 近傍窪地 A・B・E(破線)
