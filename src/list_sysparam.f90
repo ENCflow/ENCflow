@@ -42,7 +42,7 @@ module list_sysparam
     real :: cm = 2.0                              ! 家屋の付加質量力係数
     real :: cd = 1.0                              ! 家屋の抗力係数
     real :: kk = 1.0                              ! 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい。
-                                                  ! 1 = 補正なし。2026-11-29 より前は 0.5。developer.md §146.1)
+                                                  ! 1 = 補正なし。2026-11-29 より前は 0.5。developer.md §148.1)
 
     integer :: f_gridsystem = 0                   ! 格子システム
     integer :: f_govequation = 0                  ! 基礎方程式

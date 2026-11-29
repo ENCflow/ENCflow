@@ -275,9 +275,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "ae273d2e4b80fcd379467c877f6ce9b1c15611a3ce277108ffd8fcf156858b21",
-      "target_sha256": "6be8954a89a5caa7340801be5fe7eaaed9423bc35ce01b0ede8159d04eb374b6",
-      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction): §5 default and the note on the earlier default, §8 table, §9 STG keeps its formula so its default drag doubles and kk = 0.5 reproduces earlier STG results; both files compared)",
+      "source_sha256": "00448bc025fe84ac31dafdb1320226236c35b78214e2ff1a56140adb0d1ccb25",
+      "target_sha256": "30b51ab02fccf3046aa76076338ee2773cf8b0c9828037bb98968e59e43e9217",
+      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -4694,9 +4694,9 @@
     {
       "source": "test/bldgdrag/README.md",
       "target": "test/bldgdrag/en/README.md",
-      "source_sha256": "7bb750f1e3b827d90457cb5e22ce787eeaba381748b67b7b80dba70a9fc1349b",
-      "target_sha256": "a1c34bc8484e56c1b7a618e0ed56bc8bae4001dc6c34b56314e147d5b9b121fc",
-      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction): shallow and deep use the defaults, deep q = 6 m2/s over 120 minutes, new theoretical depths and ratios, detection ratios 0.903/3.89/3.94; both files compared)",
+      "source_sha256": "bdde4d654b8f8143ef26281dbfcd07b00621a6083b71ef658d14f98656aa551d",
+      "target_sha256": "d29aef99798def6926f01534aeb931a588534784af1fe965e66ccdd000800b1b",
+      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

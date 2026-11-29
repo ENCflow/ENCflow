@@ -154,7 +154,7 @@ fluxes per unit total width including the passage ratio. Uniform flow in a porou
 channel is compared with the theoretical value in
 [test/bldgdrag](../../../test/bldgdrag/en/README.md). Until 2026-11-28,
 $`\phi_k = 1`$, and a porous cell passed the same amount of water at the same
-velocity as ground without buildings (developer.md §146).
+velocity as ground without buildings (developer.md §148).
 
 ## 4. Reconstruction of the cell velocity
 
@@ -312,7 +312,7 @@ $`k < 1`$); when buildings stand densely and the flow between them speeds up,
 the drag expressed with the mean velocity is larger than for a single
 building (blockage, $`k > 1`$). Which one wins depends on the layout and the
 density. Before 2026-11-29 the default of `kk` was 0.5, and the default
-building drag of ENC was half of the present one (developer.md §146.1). These
+building drag of ENC was half of the present one (developer.md §148.1). These
 are **empirical defaults** within the range of published values; calibrate
 them together with the roughness when reproducing urban inundation
 ([geographic information](geoinfo.md)). In a comparison with a flume
@@ -476,7 +476,7 @@ twice as large in STG (multiplying the pressure and friction terms by $`g_v`$ an
 using $`\lambda_m`$ for the inertia are the same as in ENC). STG keeps its formula for
 compatibility, so since the default of `kk` became 1.0 on 2026-11-29, the default
 building drag of STG is twice the earlier one; give `kk = 0.5` to reproduce STG
-results from before that date (developer.md §146.1). The continuity equation
+results from before that date (developer.md §148.1). The continuity equation
 of STG does not multiply the edge flux by a porosity (the form of ENC before
 2026-11-28; §3).
 

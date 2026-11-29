@@ -9,7 +9,7 @@ building size `fn_bb` is compared with the theoretical value of the building
 drag term in the momentum equation
 ([ENC grid and time integration](../../../docs/en/users_guide/encgrid.md) §5) and of
 the passage ratio that multiplies the edge flux (§3 of the same page;
-developer.md §107 and §146).
+developer.md §107 and §148).
 
 ## Theoretical value
 
@@ -72,7 +72,7 @@ In the measured runs, h/h_u and V/V_u are 1 ± 0.0001 in all three configuration
 erroneous drag coefficient multiplied by the depth (developer.md §107), the uniform depth is in
 theory 0.903 times (shallow), 3.89 times (deep) and 3.94 times (dense) the correct one, which item 4
 detects. A continuity equation that does not multiply the edge flux by the porosity
-(developer.md §146) gives a shallower uniform flow for the same discharge, which item 4 also
+(developer.md §148) gives a shallower uniform flow for the same discharge, which item 4 also
 detects.
 
 ## Usage

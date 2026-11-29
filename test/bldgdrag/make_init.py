@@ -5,7 +5,7 @@
 #   長さ 2000 m のうち、流入の近くと下流端の低下背水を避けた x = X1〜X2 で等流を測る。
 #   等流の水深 h は、ENC の運動方程式(developer.md §107)の定常の釣り合い
 #       gv g S = [ gv g n² / h^{4/3} + (kk·cd/2)(1 − gv)/B ] V²,   q = gv V h
-#   の解(uniform_depth)。V は空隙の中の流速、q は全幅あたりの流量(辺の流量に空隙率が掛かる。§146)。
+#   の解(uniform_depth)。V は空隙の中の流速、q は全幅あたりの流量(辺の流量に空隙率が掛かる。§148)。
 #   python3 make_init.py z > zinit.txt / h > hinit.txt / gv 構成 > gv_構成.txt / bb 構成 > bb_構成.txt
 import sys, math
 

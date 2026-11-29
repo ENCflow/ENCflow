@@ -46,7 +46,7 @@ module m_swflow_enc
   ! sect_* は submodule(enc_bc の水位規定変換)も呼ぶ。private のままだと
   ! gfortran がシンボルを局所化しリンク不能(§22 の実バグと同型)
   public :: sect_v, sect_hinv, sect_sigma
-  ! gv_edge(家屋の空隙率の辺の通過率。§146)も submodule(enc_nh)が呼ぶので同じ理由で public
+  ! gv_edge(家屋の空隙率の辺の通過率。§148)も submodule(enc_nh)が呼ぶので同じ理由で public
   public :: gv_edge
   public :: sct                                ! m_geomorph の浮遊砂 E-D が読む(have_sect, sdep。§26)
   public :: m_swflow_enc_post            ! ステップ末尾の u,v 正規化パス(§26)
@@ -333,7 +333,7 @@ module m_swflow_enc
     logical :: have_width = .false. ! サブグリッド河道幅が有効か(g%width_active)
     logical :: have_frw = .false.  ! エッジ通過幅係数 frw が有効か
                                             !   (have_bopen または have_width)
-    logical :: have_gvw = .false.             ! 家屋の空隙率を辺の流量に掛けるか(fn_gv 指定時。developer.md §146)。
+    logical :: have_gvw = .false.             ! 家屋の空隙率を辺の流量に掛けるか(fn_gv 指定時。developer.md §148)。
                                             !   運動方程式は空隙の中の流速の式なので、辺の流量は
                                             !   u·h_e·(辺の通過率 = 両側の空隙率の調和平均。gv_edge)。
                                             !   流速 uv はそのまま(セル流速の再構成・摩擦・抗力は空隙の中の流速)
@@ -1137,7 +1137,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 有効判定は namelist 由来+geoinfo の構築結果で全ランク同一
   chn%have_bopen = chn%have_bank .and. opt%f_bank_opening > 0
   chn%have_frw = chn%have_bopen .or. chn%have_width
-  ! 家屋の空隙率を辺の流量に掛ける(§146)。fn_gv がなければ空隙率は 1 のまま(家屋破壊の
+  ! 家屋の空隙率を辺の流量に掛ける(§148)。fn_gv がなければ空隙率は 1 のまま(家屋破壊の
   ! 空隙率への帰還は 1 へ近づけるだけ)なので、fn_gv の有無だけで決める(namelist 由来 = 全ランク同値)
   chn%have_gvw = g%gv_active
   ! 塞がれた開口の動的振り替え(§68.14)。有効判定は namelist 由来で
@@ -2006,7 +2006,7 @@ subroutine init_enc_status(p, g, s, sx)
         else
           sx%mn1(k,ie,je) = uve * he
         end if
-        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§146)
+        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
       end do
     end do
   end do
@@ -2781,7 +2781,7 @@ contains
       uve1 = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
       mne1 = uve1 * h
       if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
-      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§146)
+      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§148)
     else if (g%rw(in,jn) > 0 .and. g%sw(i,j) > 0) then
       ! 近傍から中心に段落ち
       h = max(s%h(in,jn), 0.0)    ! 近傍セルの水深
@@ -2913,7 +2913,7 @@ end function
 
 
 !----------------------------------------------------------------------
-! 家屋の空隙率の辺の通過率(developer.md §146。chn%have_gvw のときだけ呼ぶ)
+! 家屋の空隙率の辺の通過率(developer.md §148。chn%have_gvw のときだけ呼ぶ)
 !   セル (i, j) と (in, jn) を結ぶ辺の、家屋に塞がれていない割合。両側のセルの空隙率の調和平均
 !   2 gv_c gv_n / (gv_c + gv_n): 一様な空隙率ではその値、片側がほぼ覆われたセル(gv → min_gv)では
 !   ほぼ 0 で、貯留(gv)と流量の釣り合いが保たれる(2 つの半セルを直列に通る流れの通りやすさ)。
@@ -3057,7 +3057,7 @@ pure subroutine cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
   integer, intent(in) :: in, jn   ! 近傍セルのインデックス
   real, intent(out) :: uac, uan   ! 中心セル・近傍セルへ入ってくる流れの速さ(0 以上)
   real :: hv
-  real :: hve, hvm                 ! 流量を流速に直す水深(家屋の空隙率では、辺は h × 辺の通過率、セルは h × gv。§146)
+  real :: hve, hvm                 ! 流量を流速に直す水深(家屋の空隙率では、辺は h × 辺の通過率、セルは h × gv。§148)
   uac = 0.0
   uan = 0.0
   if (k > 4) return
@@ -3511,7 +3511,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     else
       mne1 = uve1 * he
     end if
-    ! 家屋の空隙率(fn_gv。§146): 運動方程式は空隙の中の流速の式なので、辺の流量は u·h_e に辺の
+    ! 家屋の空隙率(fn_gv。§148): 運動方程式は空隙の中の流速の式なので、辺の流量は u·h_e に辺の
     ! 通過率(両側のセルの空隙率の調和平均)を掛けた量。連続式・輸送物質・セル流量はこの流量を使う
     if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)
 

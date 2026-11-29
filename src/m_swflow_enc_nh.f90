@@ -627,7 +627,7 @@ module subroutine nh_project(p, g, s, sx)
           sx%uv(k,ie,je) = sx%uv(k,ie,je) + p%dt * ((phin - phic) / geo%w8dr(k) + (phic + phin) * sig)
         end if
         sx%mn1(k,ie,je) = sx%uv(k,ie,je) * nhp%nh_he(k,ie,je)
-        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§146)
+        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
       end do
     end do
   end do

@@ -88,7 +88,7 @@
 ### 内部水理構造物・堤防・家屋
 
 - 現行: [内部水理構造物](users_guide/structure.md)・[構造物と境界の水理則の解説](users_guide/hydraulics.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md)・[家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md)
-- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§146](developer/146.md)(家屋の空隙率の連続式の修正)・[§146.1](developer/146.md)(家屋の抗力の kk の既定を 1 に)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)
+- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)
 
 ### 降雨・気象・蒸発散・雪氷
 
@@ -176,7 +176,7 @@
 ### 例題・教材・データ
 
 - 現行: examples/README.md・tutorials/
-- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§145](developer/145.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)
+- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)
 ## 全節の一覧
 
 - [§1](developer/001.md) 実数精度の方針
@@ -323,5 +323,5 @@
 - [§142](developer/142.md) 高橋・中川則の堆積の式が、非正規化数の濃度でオーバーフローする不具合と修正(境界検査つきのビルドだけで起こる。release の結果はビット一致。2026-11-28)
 - [§143](developer/143.md) 混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel(流動深と、掃流の領域の限界掃流力による判定。2026-11-28。利用者の依頼と決定。方針 6 の例外に追記。既定は選ばず、無効時はビット一致)
 - [§144](developer/144.md) 例題 debris_fan_flume・debris_dam に、土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel のケースを足す(決壊のあとの決壊口の低下はほぼ止まり、巨礫を含む堤体の決壊は遅れて判定の形に敏感、水路実験の薄い流れでは侵食が弱すぎる。2026-11-28。利用者の決定。計算本体は §143)
-- [§145](developer/145.md) 例題 examples/toce_urban: Toce 川模型の市街地の洪水実験(Testa ら 2007)の 12 の実験と、格子の大きさ・向きへの依存、拡散項、建物を空隙率で表す粗い格子(公開の元のデータとの比較、流入部の表し方の試し。2026-11-28。利用者の依頼。計算本体は変えていない)
-- [§146](developer/146.md) 家屋の空隙率の連続式の修正(辺の流量に辺の通過率 = 両側のセルの空隙率の調和平均を掛ける。2026-11-28 不具合修正。利用者の決定)
+- [§147](developer/147.md) 例題 examples/toce_urban: Toce 川模型の市街地の洪水実験(Testa ら 2007)の 12 の実験と、格子の大きさ・向きへの依存、拡散項、建物を空隙率で表す粗い格子(公開の元のデータとの比較、流入部の表し方の試し。2026-11-28。利用者の依頼。計算本体は変えていない)
+- [§148](developer/148.md) 家屋の空隙率の連続式の修正(辺の流量に辺の通過率 = 両側のセルの空隙率の調和平均を掛ける。2026-11-28 不具合修正。利用者の決定)
