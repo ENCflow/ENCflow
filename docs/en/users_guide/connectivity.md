@@ -22,7 +22,7 @@ If you are in a hurry, sections [1](#terms) and [4](#enc) are enough.
 
 ![The 4- and 8-neighbourhood, and 4- and 8-connected cells](../../figs/connectivity_terms_en.png)
 
-On a grid of square cells, a cell has 4 cells that share a side with it (above, below, left and right) and 4
+On a grid of rectangular cells, a cell has 4 cells that share a side with it (above, below, left and right) and 4
 cells that touch it only at a corner (the diagonals).
 
 - **4-neighbourhood**: the 4 cells above, below, left and right that share a side (panel (a)).
@@ -141,7 +141,7 @@ the spurious depressions of section 2.
 This view is the explanation of this page, from the shape of the cells. The original paper, Tada (2026),
 describes the same problem as "grid-directional constraints"[^tada26]. Seen through the shape of the cells:
 
-- **Square cells**: 4 neighbours share a side and 4 touch only at a corner (panel (a)).
+- **Rectangular cells**: 4 neighbours share a side and 4 touch only at a corner (panel (a)).
 - **Triangular cells**, often used for unstructured grids: only 3 neighbours share a side and 9 touch only at a
   corner (panel (b)). Where the valley-floor cells are linked only through corners, the same spurious
   depressions appear.
@@ -186,7 +186,7 @@ the valley line around H. Both make a valley elsewhere than the real valley floo
 The ENC grid treats each cell as an octagon with its corners cut off. The cut corners become diagonal sides,
 through which water is exchanged with the diagonal neighbours that touch at a corner[^tada26]. In this way **it
 exchanges water with all 8 touching neighbours** (panel (d) of the figure in section 3). Each of the 8 sides is
-given a passage width; by default all 8 are equal, 0.414 times the cell width
+given a passage width; by default, on square cells, all 8 are equal, 0.414 times the cell width
 ([ENC grid explanation](encgrid.md) §2).
 
 The computation applies the finite volume method to this virtual octagonal cell and conserves water exactly.

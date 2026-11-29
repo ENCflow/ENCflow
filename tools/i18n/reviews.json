@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "8792ac761798f7908a810d4768c0909d1f6967ad9f0062e6061eb7230293ad87",
-      "target_sha256": "39c0ab4b9a76525205c708ae05de38c37845d7b177838e707cf70978b3888e68",
-      "reviewer": "Claude (Claude Code session; shortened the section 4 supplement to two sentences (finite volume method on the virtual octagonal cell with exact water conservation; passage widths adjusted to terrain and flow to make use of the DEM resolution) and simplified the footnote, read side by side in both versions)",
+      "source_sha256": "be0254ec5a27d026213c06b7376a36b77a50450c8e338d2b63060a3ddd569420",
+      "target_sha256": "4f6ed1c6d9e769769ef2b074e395bff8b6158f8fa53a4e2828433530be4a7a45",
+      "reviewer": "Claude (Claude Code session; section 1 now opens with rectangular cells, section 4 qualifies the equal 0.414 widths as holding on square cells, and the English section 3 and figure use 'Rectangular cells' to match 四角形; read side by side in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
