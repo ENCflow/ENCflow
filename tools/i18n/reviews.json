@@ -250,7 +250,7 @@
       "target": "docs/en/users_guide/driftwood.md",
       "source_sha256": "c4dfb5f6c185212132663573ec424b82c3d5e813f9b005a2a6c330a562374408",
       "target_sha256": "c1e238bd90fa0c316521b07d703f35335feee30a97283350980b156435ee6901",
-      "reviewer": "Claude (Claude Code session; run time of the bridge_wood_jam base cases changed from about 6 to about 7 minutes in both languages to match the example README (developer.md §35.8); rest unchanged since the previous record)",
+      "reviewer": "Claude (Claude Code session; run time of the bridge_wood_jam base cases changed from about 6 to about 7 minutes in both languages to match the example README (developer.md §35.9); rest unchanged since the previous record)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -1510,7 +1510,7 @@
       "target": "examples/bridge_wood_jam/en/README.md",
       "source_sha256": "a36c56f42cd195a91dbfba1c59685e7119005184561386a3866a8475cb751b74",
       "target_sha256": "38a8ce4b121946ce5167bf41b1204fa37c449d4045e2374fcd6b53cc33645914",
-      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.8): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched; all numbers checked against reruns of the 8 cases and two four-neighbour runs, including the added fn_enc step and the capture-0.1 four-neighbour values)",
+      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.9): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched; all numbers checked against reruns of the 8 cases and two four-neighbour runs, including the added fn_enc step and the capture-0.1 four-neighbour values)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
