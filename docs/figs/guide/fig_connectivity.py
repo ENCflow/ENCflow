@@ -46,7 +46,7 @@ T = {"ja": {
     "valley": [("(a) A valley with a spurious depression", "a 4-neighbour computation cannot drain E to I, so E is a pit;\nthe pit makes E, B and A a depression"),
                ("(b) Filling the depression moves the valley", "fill A, B and E to 15 m;\nthe valley line moves to A, B, E, H, I"),
                ("(c) Carving it moves the valley as well", "carve H down to 11.5 m;\nthe valley line moves to A, B, E, H, I")],
-    "meshes": [("(a) Square cells", "4 share a side, 4 touch only at a corner"),
+    "meshes": [("(a) Rectangular cells", "4 share a side, 4 touch only at a corner"),
                ("(b) Triangular cells", "3 share a side, 9 touch only at a corner"),
                ("(c) Hexagonal cells", "6 share a side, none touch only at a corner"),
                ("(d) ENC grid", "each cell is treated as an octagon with\ncut corners: all 8 touching cells exchange")],
