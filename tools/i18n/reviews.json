@@ -248,11 +248,11 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "2f74ca5c0cf162d9f020a91aa53e9a768ab38821c520c8a25f5e499ebf0835e6",
-      "target_sha256": "64d8603667674d81b02c0167edd8aefac264882afb168dde01eba0ed5f600615",
-      "reviewer": "Claude (Claude Code session; the capture at a culvert inlet changed from all the wood to the share of the water drawn by the culvert (developer.md §50.11): the rewritten passages of the Japanese master and the English mirror compared one by one, numbers cross-checked; rest unchanged since the previous record)",
+      "source_sha256": "c4dfb5f6c185212132663573ec424b82c3d5e813f9b005a2a6c330a562374408",
+      "target_sha256": "c1e238bd90fa0c316521b07d703f35335feee30a97283350980b156435ee6901",
+      "reviewer": "Claude (Claude Code session; run time of the bridge_wood_jam base cases changed from about 6 to about 7 minutes in both languages to match the example README (developer.md §35.8); rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-13"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
@@ -1508,11 +1508,11 @@
     {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
-      "source_sha256": "9c49b7594f10ee954deede5a9e6a450d06c957d93bdfdc9ca1b808ca890123c5",
-      "target_sha256": "f0f74b7ee513c7312645cb94f5c946d67e7db928a69f8a9b3948e4b255a85294",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the example runs)",
+      "source_sha256": "c215730d7537529b0d79fad02091ee7fb8da12e55bbcb051841b52a9a664516e",
+      "target_sha256": "c1f6c2691e95b1a496abc76a2e4a59f21148319ffb556fa5e7a7b7eee593e7c3",
+      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.8): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched, numbers carried over unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/bridge_wood_jam/figs/laws.png",
