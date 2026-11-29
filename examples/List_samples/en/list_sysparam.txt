@@ -169,8 +169,9 @@
   !vv = 0.01                ! velocity floor for the friction term (m/s)
   !gg = 9.8                 ! gravitational acceleration (m/s^2)
   !cm = 2.0                 ! added mass coefficient of buildings (with gv/bb)
-  !cd = 1.0                 ! drag coefficient of buildings
-  !kk = 0.5                 ! drag correction coefficient of buildings
+  !cd = 1.0                 ! drag coefficient of a single building
+  !kk = 1.0                 ! correction of the drag coefficient of the group (below 1 for
+                            !   sheltering, above 1 for blockage; 1 is no correction)
 
 /
 

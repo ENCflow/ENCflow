@@ -41,7 +41,8 @@ module list_sysparam
     real :: gg = 9.8                              ! 重力加速度 (m/s^2)
     real :: cm = 2.0                              ! 家屋の付加質量力係数
     real :: cd = 1.0                              ! 家屋の抗力係数
-    real :: kk = 0.5                              ! 抗力係数補正係数
+    real :: kk = 1.0                              ! 群の抗力係数の補正(遮蔽で 1 より小さく、閉塞で 1 より大きい。
+                                                  ! 1 = 補正なし。2026-11-29 より前は 0.5。developer.md §148.1)
 
     integer :: f_gridsystem = 0                   ! 格子システム
     integer :: f_govequation = 0                  ! 基礎方程式
@@ -182,7 +183,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   real :: gg                                 ! 重力加速度 (m/s^2)
   real :: cm                                 ! 家屋の付加質量力係数
   real :: cd                                 ! 家屋の抗力係数
-  real :: kk                                 ! 抗力係数補正係数
+  real :: kk                                 ! 群の抗力係数の補正
   integer :: f_gridsystem                    ! 格子システム
   integer :: f_govequation                   ! 基礎方程式
   integer :: f_check_cfl                     ! CFL条件による実行停止 (0:監視のみ, 1:既定, 2:移流Cn)

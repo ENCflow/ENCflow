@@ -160,10 +160,10 @@ Table 1 (representation B, Δx = 10 m)
 
 | Outlets | max settlement depth m (time) | hours with settlement depth > 0.1 m | max level at the pumping station m | max mean depth of the plots mm | backflow through outlets m³ | inflow over the levees m³ | outflow over the levees m³ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| N: all normal outlets | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 135 | 11453 | 11920 | 2821 |
-| D: all paddy-field dams | 0.01(9.5 h) | 0 | -0.09 | 210 | 0 | 10707 | 578 |
-| Du: upstream half dams | 0.33(24.0 h) | 25 | 0.51 | 155 | 1031 | 10521 | 367 |
-| Dd: downstream half dams | 0.41(23.2 h) | 25 | 0.60 | 153 | 311 | 10586 | 267 |
+| N: all normal outlets | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 135 | 11446 | 11940 | 2823 |
+| D: all paddy-field dams | 0.01(9.7 h) | 0 | -0.09 | 210 | 0 | 10726 | 579 |
+| Du: upstream half dams | 0.33(24.0 h) | 25 | 0.51 | 155 | 1029 | 10539 | 367 |
+| Dd: downstream half dams | 0.41(23.2 h) | 25 | 0.60 | 153 | 307 | 10607 | 269 |
 
 Backflow, inflow and outflow are accumulated up to 48 h. Most of the inflow over the levees is the rain on the farm roads
 and the upland (hatched in the district figure; 5.1 ha by the traced shares), which are higher than the plots, flowing into the neighbouring
@@ -211,10 +211,10 @@ Table 2 (representation B, width of the small drains)
 
 | Outlets | width of the small drains | max settlement depth m (time) | hours with settlement depth > 0.1 m | max level at the pumping station m | max level of the northern small drain m (time) | water in the small drains at 24 h m³ | inflow over the levees m³ | outflow over the levees m³ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| N | 10 m (one cell) | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 0.70(24.0 h) | 14278 | 11920 | 2821 |
-| N | 1.5 m (subgrid width) | 0.57(24.0 h) | 38 or more (still at 48 h) | 0.75 | 0.98(12.0 h) | 2342 | 36725 | 27534 |
-| D | 10 m (one cell) | 0.01(9.5 h) | 0 | -0.09 | 0.48(12.0 h) | 1130 | 10707 | 578 |
-| D | 1.5 m (subgrid width) | 0.01(9.5 h) | 0 | -0.03 | 0.63(12.0 h) | 556 | 10813 | 630 |
+| N | 10 m (one cell) | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 0.70(24.0 h) | 14278 | 11940 | 2823 |
+| N | 1.5 m (subgrid width) | 0.57(24.0 h) | 38 or more (still at 48 h) | 0.75 | 0.98(12.0 h) | 2342 | 36747 | 27537 |
+| D | 10 m (one cell) | 0.01(9.7 h) | 0 | -0.09 | 0.48(12.0 h) | 1130 | 10726 | 579 |
+| D | 1.5 m (subgrid width) | 0.01(9.5 h) | 0 | -0.03 | 0.63(12.0 h) | 556 | 10832 | 631 |
 
 The water in the small drains is counted with the same plan fraction as the model (0.15 for the small drains 1.5 m wide,
 0.075 for the cells at their ends).
@@ -262,11 +262,11 @@ Table 3 (representation B and representation A under the same conditions)
 
 | Outlets | Representation | max settlement depth m (time) | hours with settlement depth > 0.1 m | max level at the pumping station m | max mean depth of the paddies mm | backflow through outlets m³ | inflow over the levees m³ |
 |---|---|---:|---:|---:|---:|---:|---:|
-| N | representation B (Δx = 10 m) | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 135 | 11453 | 11920 |
-| N | representation A (Δx = 30 m), one-way | 0.44(24.0 h) | 36 or more (still at 48 h) | 0.62 | 118 | — | — |
-| N | representation A (Δx = 30 m), two-way | 0.52(24.0 h) | 36 or more (still at 48 h) | 0.71 | 148 | 12599 | 459 |
-| N | representation A (Δx = 30 m), two-way, catchment fraction | 0.52(24.0 h) | 36 or more (still at 48 h) | 0.71 | 150 | 11119 | 440 |
-| D | representation B (Δx = 10 m) | 0.01(9.5 h) | 0 | -0.09 | 210 | 0 | 10707 |
+| N | representation B (Δx = 10 m) | 0.51(24.0 h) | 37 or more (still at 48 h) | 0.70 | 135 | 11446 | 11940 |
+| N | representation A (Δx = 30 m), one-way | 0.44(24.2 h) | 36 or more (still at 48 h) | 0.62 | 118 | — | — |
+| N | representation A (Δx = 30 m), two-way | 0.52(24.0 h) | 36 or more (still at 48 h) | 0.71 | 148 | 12596 | 459 |
+| N | representation A (Δx = 30 m), two-way, catchment fraction | 0.52(24.0 h) | 36 or more (still at 48 h) | 0.71 | 150 | 11118 | 440 |
+| D | representation B (Δx = 10 m) | 0.01(9.7 h) | 0 | -0.09 | 210 | 0 | 10726 |
 | D | representation A (Δx = 30 m), one-way | 0.01(15.0 h) | 0 | 0.18 | 191 | — | — |
 | D | representation A (Δx = 30 m), two-way | 0.07(15.2 h) | 0 | 0.25 | 198 | 570 | 0 |
 | D | representation A (Δx = 30 m), two-way, catchment fraction | 0.00(12.0 h) | 0 | -0.16 | 216 | 180 | 0 |
@@ -279,13 +279,13 @@ Table 4 (where the water went up to 48 h, m³; rain on the district 125,194 m³)
 
 | Outlets | Representation | paddy area ha | rain on the paddy fields | rain of the catchment into the tanks | rain elsewhere | inflow into the paddy fields (backflow + over the levees) | total water into the paddy fields |
 |---|---|---:|---:|---:|---:|---:|---:|
-| N | representation B (Δx = 10 m) | 45.6 | 94422 | — | 30772 | 23374 | 117796 |
+| N | representation B (Δx = 10 m) | 45.6 | 94422 | — | 30772 | 23385 | 117807 |
 | N | representation A (Δx = 30 m), one-way | 45.3 | 93718 | — | 31476 | — | 93718 |
-| N | representation A (Δx = 30 m), two-way | 45.3 | 93718 | — | 31476 | 13058 | 106776 |
-| N | representation A (Δx = 30 m), two-way, catchment fraction | 45.3 | 93718 | 11328 | 20148 | 11560 | 116605 |
-| D | representation B (Δx = 10 m) | 45.6 | 94422 | — | 30772 | 10707 | 105129 |
+| N | representation A (Δx = 30 m), two-way | 45.3 | 93718 | — | 31476 | 13055 | 106772 |
+| N | representation A (Δx = 30 m), two-way, catchment fraction | 45.3 | 93718 | 11328 | 20148 | 11558 | 116603 |
+| D | representation B (Δx = 10 m) | 45.6 | 94422 | — | 30772 | 10726 | 105148 |
 | D | representation A (Δx = 30 m), one-way | 45.3 | 93718 | — | 31476 | — | 93718 |
-| D | representation A (Δx = 30 m), two-way | 45.3 | 93718 | — | 31476 | 570 | 94287 |
+| D | representation A (Δx = 30 m), two-way | 45.3 | 93718 | — | 31476 | 570 | 94288 |
 | D | representation A (Δx = 30 m), two-way, catchment fraction | 45.3 | 93718 | 11328 | 20148 | 180 | 105225 |
 
 - **Normal outlets (N)**: the two-way mode (settlement 0.52 m) and the two-way mode with the catchment fraction (0.52 m)
@@ -313,7 +313,7 @@ Table 4 (where the water went up to 48 h, m³; rain on the district 125,194 m³)
     (water in the branch and main drains at 15 h 6,000 m³; 6,600 m³ in representation B; developer.md §127.14 and
     §127.15).
 - **The one-way mode stays dry in D by cancellation**: the one-way mode did not flood the settlement in D either
-  (0.006 m), but its maximum level is 0.18 m, leaving only 0.004 m to the ground of the settlement.
+  (0.007 m), but its maximum level is 0.18 m, leaving only 0.004 m to the ground of the settlement.
   - It lets the least water into the paddy fields of the three ways (93,700 m³) and still stays dry, because the one-way
     mode spreads the water such as that from the outlets thinly over the whole of the paddy cells (the area of the paddy
     part is used twice, by the tank and by the surface).
@@ -345,10 +345,10 @@ Table 5 (where the substance dissolved in the ponding before the rain (10 mg/L) 
 
 | Outlets | Representation | initial mass kg | pumped out 24 h / 48 h | in the paddies 24 h / 48 h | percolated 48 h | on the surface 48 h | max concentration at the pumping station mg/L (time) | max concentration of the settlement flooding mg/L |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| N | representation B (Δx = 10 m) | 136.8 | 47 / 78 | 28 / 5 | 5 | 11 | 3.31(7.0 h) | 1.63 |
-| N | representation A (Δx = 30 m), one-way | 135.8 | 31 / 66 | 22 / 12 | 6 | 16 | 1.76(14.2 h) | 1.53 |
+| N | representation B (Δx = 10 m) | 136.8 | 47 / 78 | 28 / 5 | 5 | 11 | 3.32(7.0 h) | 1.64 |
+| N | representation A (Δx = 30 m), one-way | 135.8 | 31 / 66 | 22 / 12 | 6 | 16 | 1.77(14.2 h) | 1.51 |
 | N | representation A (Δx = 30 m), two-way | 135.8 | 27 / 61 | 43 / 18 | 7 | 14 | 1.32(9.7 h) | 1.01 |
-| N | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 32 / 64 | 40 / 17 | 6 | 12 | 1.82(9.8 h) | 1.26 |
+| N | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 32 / 64 | 40 / 17 | 6 | 12 | 1.82(9.8 h) | 1.25 |
 | D | representation B (Δx = 10 m) | 136.8 | 28 / 50 | 64 / 41 | 7 | 3 | 2.78(7.0 h) | — |
 | D | representation A (Δx = 30 m), one-way | 135.8 | 19 / 39 | 67 / 46 | 7 | 8 | 1.13(15.8 h) | — |
 | D | representation A (Δx = 30 m), two-way | 135.8 | 16 / 37 | 73 / 52 | 7 | 4 | 1.11(9.0 h) | 0.23 |
@@ -374,7 +374,7 @@ Table 5 (where the substance dissolved in the ponding before the rain (10 mg/L) 
     (fully mixed). The catchment fraction (A30_*2c) brings the maximum concentration at the pumping station a little
     closer to representation B, but most of the difference remains.
 - **The flood water of the settlement also carries the substance of the paddy fields**: when the settlement is flooded in
-  N, the concentration of the flood water reaches 1.63 mg/L in representation B and 1.01–1.53 mg/L in representation A,
+  N, the concentration of the flood water reaches 1.64 mg/L in representation B and 1.01–1.51 mg/L in representation A,
   because the water overflowing the main drain contains the substance that left the paddy fields.
 
 ## Hints for using representation A on coarse grids

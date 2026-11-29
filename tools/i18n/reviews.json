@@ -275,11 +275,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "dc40ba6fedb8fd6fb3348b82ed979becd1fdff7f084227cae55a8b3d04727ee9",
-      "target_sha256": "1b02da5ca2d1f3b860b8e32dd05e5c565b1dbe623678cea9e07bf6b52a60755b",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "00448bc025fe84ac31dafdb1320226236c35b78214e2ff1a56140adb0d1ccb25",
+      "target_sha256": "30b51ab02fccf3046aa76076338ee2773cf8b0c9828037bb98968e59e43e9217",
+      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "ffb8249ae60a4118b0fc82f540f64635f1967b9ce70d913513544b5034ddf7b5",
-      "target_sha256": "b188b62a1a9f061b99ff8cb206a1db4d47edd7e54d0ede53699fb667ec6d929e",
-      "reviewer": "Claude (Claude Code session; the BMI roughness-override reference made a link to the section of bmi/README(.en).md, developer.md §35.5; changed paragraph compared side by side)",
+      "source_sha256": "9c1c1de369d995c26b367e6ade8e4de6a9f382e33962edfe0d8d448b4bc8e42c",
+      "target_sha256": "999ae81b19db786f7a8b4cd80f6abaf14f8d2fe842f13c87ca717de0a7226d76",
+      "reviewer": "Claude (Claude Code session; geoinfo: porosity note rewritten for the edge passage ratio in the continuity equation; both paragraphs compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-28"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -536,11 +536,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "293b0927d59ef0be4ea2335e11e541c36954774d65312c2a2b213139c1d89471",
-      "target_sha256": "ad4763deed4d2c461294d51e3bdf5ed1bde0c274e9c16db8783c282053c687c5",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "64d0b30981384faac48e66713d7b9bc2783b54acdf60a7fd03842d859d82ba17",
+      "target_sha256": "2a25c7ae9af5c41272fa9a1d0ed6f974c66087fdfcbe89cf7eb60911ceb39bed",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction) in the &list_sysparam table; both rows compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-24"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "57dce15d42d00296dc4b3d51bb4b01a213374756022a5a38aceb2df0425532a7",
-      "target_sha256": "8713d065c69e4522912708bd153db348410aa8a9f71bd966d73e098d89818329",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "0753acedd8ac9335901fed9edc53480b293db8e9abf785561eec14ecb5dbc3d7",
+      "target_sha256": "f041a822279271344a257393c7184b5ee9607f522939b4ec478e4252a7117501",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: the rows and process-chain lines added on both sides (toce_urban; irrigation_salt, terminal_lake, coastal_salinity_recovery and the salt use cases) are all present in both languages in the same order; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -869,11 +869,11 @@
     {
       "source": "examples/List_samples/list_sysparam.txt",
       "target": "examples/List_samples/en/list_sysparam.txt",
-      "source_sha256": "58cda92a85a153cc41ae98b234d0853ba8452ed6311a1b4ef2f69ffd44bc353d",
-      "target_sha256": "c7c04317c371939ae0fedbc1cf71cd7d2524089b874ed5f9b7b07b5677851c67",
-      "reviewer": "Claude (Claude Code session; merge of main and the paddy-dam branch: both sides changes present in both files, parameter count 862 checked, no model execution)",
+      "source_sha256": "8660c2559ccb78f9546d04dfd03b06c1c5a83b056baf711243a08c2e407720a8",
+      "target_sha256": "19c459b6c989ee15df0cdcaa03403ce10ae9ddeb630947dee8d0d38f3e4a7e22",
+      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction); only the commented kk line and its comment changed, values and identifiers identical; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/List_samples/list_tide.txt",
@@ -923,11 +923,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "37ab28f64ee0d2280fabf893d2bb9d445649b14ed88fe0013a2860b9b891013c",
-      "target_sha256": "0183798543aea804908ccbe22c86775a2d3b3d6f4be684f3886c6457485fa90a",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "b2fa34338c9e8cf85e2787ed76457278c5fd19ac94c73333b8db126ffe5de7b9",
+      "target_sha256": "47a6be1b902c3d0b92c83817bae34970baa1c3201efcec3e24df2f34859a4139",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: the rows and process-chain lines added on both sides (toce_urban; irrigation_salt, terminal_lake, coastal_salinity_recovery and the salt use cases) are all present in both languages in the same order; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -2984,29 +2984,29 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "c455c95adfe9c32255b23492cf9380be21fb744e60b8b4b29430cd7702ba3cc0",
-      "target_sha256": "05d76e8154e6773561c023f5f1912972a624f0258da76601f6c538fb2bea01df",
-      "reviewer": "Claude (Claude Code session; the supplement table row of the virtual wall and the f_br_diag = 1 column of the breach-width table, with the 1.58-times sentence, updated after developer.md §134.10 in both files and compared; the rest unchanged)",
+      "source_sha256": "ec3876a0a2e77a0c9945fe107f2d0a3fcbde680e167a2e23b311761f73e592c0",
+      "target_sha256": "7c9c27c948660ecc89276050f4182389b18c5f93ba6572a099f2a1907b5bbddb",
+      "reviewer": "Claude (Claude Code session; levee_breach re-run complete: secondary-levee row and bullet (depths B/C, south-edge volume), with the earlier rows; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
       "target": "examples/levee_breach/en/figs/laws.png",
-      "source_sha256": "cda5a9b381b82ceaebb41672e6dcef4a6b90d71718199ddd76a2ae14112242dc",
-      "target_sha256": "5abb00fd5e61fad41d94eb6c7969c3472c7d169ec551f7ff611f739ed55bfe7d",
-      "reviewer": "Claude (Claude Code session; redrawn 2026-11-12 after the building drag fix (developer.md §107) by the example's plot script, Japanese and English from the same results and inputs; both images viewed: same data and layout, labels translated)",
+      "source_sha256": "d106cd14d80dcbdeda974a80be74dbc4972eda5f64568d7f654eb497f7460dfa",
+      "target_sha256": "22f33ccc95d8b07e5101f8eadc79fe081e7a79b01583cca4c7a9e8aee42d8fc4",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en); laws.png carries the new continuity and kk text; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/levee_breach/figs/maps.png",
       "target": "examples/levee_breach/en/figs/maps.png",
-      "source_sha256": "3f58f068ff135f2e894e7c6a6cf092728b3df92c6e434d8f14137d7a26367f5c",
-      "target_sha256": "796fee2e4a0bb7fd3b40306d5d7bc31c3dac2b6c79155b6bfd2a9129b48e7b74",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "53aaba3766415f11a9c52a0296b345f5aa36b870b8be8df22455a8092fee9df6",
+      "target_sha256": "511b0bbe4ecc728efc71193dc43c360147a166f947e478789e2dbdc02eadc58a",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en); laws.png carries the new continuity and kk text; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/levee_breach/figs/mechanism.png",
@@ -3020,11 +3020,11 @@
     {
       "source": "examples/levee_breach/figs/series.png",
       "target": "examples/levee_breach/en/figs/series.png",
-      "source_sha256": "a3f751f5e057498b5d864a55851c2d095ad821828b1fbd18e92f3e1c895500c5",
-      "target_sha256": "99e1d37bd73a8da8a80c4cfec09f2b532f408fe4a0d59fa3b5a0b7779904a7be",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "ec548244b98513d03028d4fe2ae7b1951826a6eae22d785d29c77e8d37fe8090",
+      "target_sha256": "c56a0e83ae34f82b594957d1dcee288b6cef9d7970df875e3817722fc2070e16",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en); laws.png carries the new continuity and kk text; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/levee_breach/figs/setup.png",
@@ -3497,11 +3497,56 @@
     {
       "source": "examples/paddy_dam/README.md",
       "target": "examples/paddy_dam/en/README.md",
-      "source_sha256": "977d1f3adae852d327058aef5f1caf747f58e0c5e6e58455333b6471d73ccde1",
-      "target_sha256": "3306ccae9180117ba776ca89ce537de3316207bc0076a862a1b5497eaeb26404",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "588781ae7d44b56780f4cf44425d8fcd1cced1ab77d1a4552acea6e3b40f4dce",
+      "target_sha256": "e996486c5d7e2ad7dc38e54bca909383e4c1f3b90431cacf770c67862b0c258a",
+      "reviewer": "Claude (Claude Code session; paddy_dam re-run complete: representation B rows of tables 1-5 (last digits) and the flood-water concentration 1.64 mg/L; narrative numbers recomputed and unchanged; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/paddy_dam/figs/drains.png",
+      "target": "examples/paddy_dam/en/figs/drains.png",
+      "source_sha256": "b5e41a27209293d87ff2274c7cdbae919fcc4178586c3abcfb73bb133c4f8fad",
+      "target_sha256": "45be84f27c411408c199e65e70d1465ace8d81445845202b053fbf77ede7638d",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/paddy_dam/figs/maps.png",
+      "target": "examples/paddy_dam/en/figs/maps.png",
+      "source_sha256": "589ebae3c0280f056d3e1dab35e4895906e981a12e020e12b4b18c512f914497",
+      "target_sha256": "b84f0c98ed9568013f0f779843367ac8a08203240de364c8767d7a8b8092b1e2",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/paddy_dam/figs/scale.png",
+      "target": "examples/paddy_dam/en/figs/scale.png",
+      "source_sha256": "eb3a17a80443ccb93a711d6442de242c4fb1e3e9db30f2e51929bcd0675ed1d0",
+      "target_sha256": "7f8ef3e5f0b3eca615c7119e17cc1e011c01d208aecc676698a05a97a2151747",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/paddy_dam/figs/series.png",
+      "target": "examples/paddy_dam/en/figs/series.png",
+      "source_sha256": "44685cabc2d19145069a7408f47465dc1e780018d4b940237992826166ffa807",
+      "target_sha256": "bfb47240466e44b8c94ae42690eca3e52675297e9045bd2f7cb365bfe4f0b9df",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/paddy_dam/figs/wq.png",
+      "target": "examples/paddy_dam/en/figs/wq.png",
+      "source_sha256": "d4b7677d12eaa8800f7208655ebe43932bdf0e370ff63da86ba76fe9e3b5d4e0",
+      "target_sha256": "2557607b5c1f58992bf4fe50e9131be3791218cd69ad5ec3aeecf6f9d66fbd2b",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/qanat/README.md",
@@ -4028,11 +4073,11 @@
     {
       "source": "examples/timberyard/README.md",
       "target": "examples/timberyard/en/README.md",
-      "source_sha256": "0e4eabf824c5e61c2ac31cc5a4e5e66c165d66e745f697f9977c1e1f8071eddd",
-      "target_sha256": "d4420908e988a8b306ab1f69e0d065974654ab70f483a7489b5277b5594f7cac",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "e4d77e65325fd9b1feda11b4d9aeef932b87ada21ad18bc15eba752bb781a790",
+      "target_sha256": "deb24fda9f0ad64fc7186339a7ac774d794e4e34b1f08ccb08a0d1d24c87a17b",
+      "reviewer": "Claude (Claude Code session; timberyard re-run after the continuity fix and kk default: both tables, Ise/hold/far/wall4 bullets (opening velocity and load, slow-flow share, timing), supplement bullets; values computed after reproducing the old README values with the pre-change executable; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/timberyard/figs/laws.png",
@@ -4046,11 +4091,11 @@
     {
       "source": "examples/timberyard/figs/maps.png",
       "target": "examples/timberyard/en/figs/maps.png",
-      "source_sha256": "664d0fff2bba74beabfbe1f30f915595da0302c1d3933e3be5121aa9a6e41a13",
-      "target_sha256": "988f257e1093d9d917e6282c255ab6cbbe57215056b4e8578be4db794b23850f",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "801f9e07c4b723423834b567cfb50fa3608cd28832ed29f010a938d1008e997c",
+      "target_sha256": "d86d2e9ba3a300275ae6b935becc8d6bc146c72fdac32a4c7a17fa6ac86c2f36",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/timberyard/figs/mechanism.png",
@@ -4064,11 +4109,11 @@
     {
       "source": "examples/timberyard/figs/series.png",
       "target": "examples/timberyard/en/figs/series.png",
-      "source_sha256": "c93044befef063381f351eb06dd67695e9868e6fb8719b0fd891158e2e84d0ec",
-      "target_sha256": "691e184cb2d226c9a416c22a252b0b7f79655766dc918dc2abb55d7d9b8d65bf",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "8a2786cb9ed60debce60fdc7272813e60e2f24ba139fcecedef5374d2743e448",
+      "target_sha256": "e32258c4f99d7f4ac3128463cca3966538ed05935036c637bdfee67d05a66ba3",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/timberyard/figs/setup.png",
@@ -4082,11 +4127,119 @@
     {
       "source": "examples/timberyard/figs/supp.png",
       "target": "examples/timberyard/en/figs/supp.png",
-      "source_sha256": "d159108c086625dc8560ac477a623c5c8f90259118811459e504a9cd74477de5",
-      "target_sha256": "1c4eb9cfdcc2ab4980c74f85d21470112d6be2935e30c7a59c935c0a6cdc1043",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "61f6af8cf6f1e6544edfe125a2faec12179a429e0330b5f37fbc161667733dc9",
+      "target_sha256": "4e0441bcea8228b120e718daa003ba961ad96be2f8ed89b130c8903a070f740c",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/toce_urban/README.md",
+      "target": "examples/toce_urban/en/README.md",
+      "source_sha256": "52ce381432e9f5ff89f7b86d76ebb12c4ce3b5515d7bc623239b9fce5382025c",
+      "target_sha256": "eb679b721a586f75b9e419ce25c479065fcde5d02cf9bc1f564ef972083163d7",
+      "reviewer": "Claude (Claude Code session; porosity section rewritten after the continuity fix (edge passage ratio) and kk default 1.0: new table, drag variants x2/x4, 17.5 cm and 10 cm findings, summary, case table, make sens count, limits bullet; both files compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/toce_urban/figs/diffusion.png",
+      "target": "examples/toce_urban/en/figs/diffusion.png",
+      "source_sha256": "f41a45b44903b2932eb9e0eeed346f4e471ceb77d7a25735761941992e9cf481",
+      "target_sha256": "f100f2fe4d18d21f9138b8c8b0a2e8071013c878cb69e2e0028b352063e932d2",
+      "reviewer": "Claude (Claude Code session; figure diffusion.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/grid.png",
+      "target": "examples/toce_urban/en/figs/grid.png",
+      "source_sha256": "957b2f853b7fd8d48d4dfa1603c4bab72f40eb5efa9b4a0cc8bf9336a71c38ac",
+      "target_sha256": "f5e83055dff627e6489383512377475872900a0b2f0e04e52b8ef72c2751ed57",
+      "reviewer": "Claude (Claude Code session; figure grid.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/high.png",
+      "target": "examples/toce_urban/en/figs/high.png",
+      "source_sha256": "58a2b549b5a87b1562667cacb1e5a57e3ed123c1836a05ef8269fc4db2871eaa",
+      "target_sha256": "c9327de287a76476c726c24ab81b7de2a96b915a0a820ba791584a06f8568325",
+      "reviewer": "Claude (Claude Code session; figure high.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/inlet.png",
+      "target": "examples/toce_urban/en/figs/inlet.png",
+      "source_sha256": "951d0aaf1323b0b0ff72c8b3181488b11c628cb3d239c7101d5d1975c9e3868b",
+      "target_sha256": "01b75ac7077ee2259b38d94ef2903e75c437a8c43a4c2beec48b026046093b5a",
+      "reviewer": "Claude (Claude Code session; figure inlet.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/low.png",
+      "target": "examples/toce_urban/en/figs/low.png",
+      "source_sha256": "b4b5a8b0e4c04262943500e8993dcf3605b8f13e6fef09f05050fcd000ad8269",
+      "target_sha256": "a223ef10fd6808231d0f1d55da36f8d39fb5703b8b53956213aa0c6140c89ef5",
+      "reviewer": "Claude (Claude Code session; figure low.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/maps.png",
+      "target": "examples/toce_urban/en/figs/maps.png",
+      "source_sha256": "0b1f1bb565bb208dbfd84a024558f04af287d72e0b9cdf9e57d0c0446eb3cad4",
+      "target_sha256": "7eb8d955b42bba14ea2b3bf3e0c378343d9fca112ddd89622d542cbac92495e7",
+      "reviewer": "Claude (Claude Code session; figure maps.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/neighbors.png",
+      "target": "examples/toce_urban/en/figs/neighbors.png",
+      "source_sha256": "1cb1a99b4677557d4bacbd304f800e07904715fb9c5353ecc951bcaff2dedc91",
+      "target_sha256": "43df16fe9ee17118cce1a12d31a51a98fea7f5a99a803363dff8c659c9b20704",
+      "reviewer": "Claude (Claude Code session; figure neighbors.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/orient.png",
+      "target": "examples/toce_urban/en/figs/orient.png",
+      "source_sha256": "9729b59c93dfae6902adb58e3727cdbda7cb694a2961c94f15fd33abead6aa39",
+      "target_sha256": "4fad999b03040fc92baa983a9d4daf5e37daba7bb00b099e0004d19c840f84de",
+      "reviewer": "Claude (Claude Code session; figure orient.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/porosity.png",
+      "target": "examples/toce_urban/en/figs/porosity.png",
+      "source_sha256": "ef468083c39b7f4799b0eaa37cbc30c1d502195d9d048a280c1bf867c1e550d6",
+      "target_sha256": "23a631805b5276a2d6a836e7af6c1864a7de947bec5ca9fa018ef99cc487553e",
+      "reviewer": "Claude (Claude Code session; both figures regenerated by plot_results.py (ja/en) from the same re-run porosity cases; labels and values compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "examples/toce_urban/figs/setup.png",
+      "target": "examples/toce_urban/en/figs/setup.png",
+      "source_sha256": "5d04c7d03784709f566c44b87ab3c1dac66af53c8e4e3fb20fe1d50c37293736",
+      "target_sha256": "dcc860bea1efead57879fbce9a09b949bc7c67d22f5d175af9f599953039ee14",
+      "reviewer": "Claude (Claude Code session; figure setup.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "source": "examples/toce_urban/figs/tank.png",
+      "target": "examples/toce_urban/en/figs/tank.png",
+      "source_sha256": "9a7982ca5cf4ab0e317ec4fa8c14ecb12a79f2716904b3a17c3fecce0bb812b9",
+      "target_sha256": "55dd951c42553ce7403c4c8ef70a96f95b647e00ffe751c6318d76df7c2a7b3d",
+      "reviewer": "Claude (Claude Code session; figure tank.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-28"
     },
     {
       "source": "examples/tower_karst/README.md",
@@ -4415,20 +4568,20 @@
     {
       "source": "examples/tsunami_town/README.md",
       "target": "examples/tsunami_town/en/README.md",
-      "source_sha256": "76a540e6a38d3a0e8ac3cd5f62132956b90c3df4be71a6c2f9c397ffaaa90438",
-      "target_sha256": "1836ca15e6358af34107b9d8113bd030186d24305bd845140821c0caee5e942d",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "b63bb46922b0d567d55a2fc019e974caf3549ddb6605a68b90d613277dc75db0",
+      "target_sha256": "3659b46baae2aae6d38761755ade2e5f3a1f1271d6b186108fbe1f28ec7ddf13",
+      "reviewer": "Claude (Claude Code session; porosity-feedback bullet: mechanism of the larger offshore debris without feedback, verified with 30-second output (flow pause at 26 min with feedback, none without); both paragraphs compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/tsunami_town/figs/maps.png",
       "target": "examples/tsunami_town/en/figs/maps.png",
-      "source_sha256": "8b2ba8224ea0f5c390a21bd0342f0a81b7941c7068526bb61574f88072e1f23c",
-      "target_sha256": "dcc5a32cc382225df9f0088301d7c03a516c8d4b45a7eab5edb8eb1ca4184d08",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "a900040379eef62f89649bf747d97a938d08f905780c48d1b82d344f3805178b",
+      "target_sha256": "b000b76da7830f959eb0cba6f3b3844af719a3d7c4ffc22b1c6095416d37a448",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/tsunami_town/figs/mechanism.png",
@@ -4442,11 +4595,11 @@
     {
       "source": "examples/tsunami_town/figs/series.png",
       "target": "examples/tsunami_town/en/figs/series.png",
-      "source_sha256": "9f74e0e5d15751c190ee525cf4550cf61f5f00b0da49316a492e708753927b42",
-      "target_sha256": "e16fa75e46147e3d15e01276c2cd47870f95ac5f7ed5416bd555a8f0ea10a35c",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "e58195ff858cce4df2310999adabd1f90269ae223f024fa01d575f35a5d71f0c",
+      "target_sha256": "e2b58032a90695d14936d93e9ba1885b2d070b7931e07770dac1d986f942fdd2",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/tsunami_town/figs/setup.png",
@@ -4460,20 +4613,20 @@
     {
       "source": "examples/tsunami_town/figs/supp_damage.png",
       "target": "examples/tsunami_town/en/figs/supp_damage.png",
-      "source_sha256": "50aad55d5f94bd6d2047e1cdc801d3b930e80d9e5b80daadb29f9fefac5eabd8",
-      "target_sha256": "e7ad9d708d5f62d12af5b01c5f959083651cc1f2f1c93891f09b1910f3e2a7b2",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "f10c58740de4d3a4735e376559e8220edd9c39b8add60a2ebf8a1a3dc0a83d6d",
+      "target_sha256": "af4208d500ffb4f692c2011b33a46a8e6de761b092dc92ebb1c23f34b1290806",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/tsunami_town/figs/supp_ledger.png",
       "target": "examples/tsunami_town/en/figs/supp_ledger.png",
-      "source_sha256": "ff86adab34d3248ce45c0888e9b332350c6336d45d29ecf1c35ccc7843b75bc3",
-      "target_sha256": "a0dd5c1a4582027bf7ebd596d8b018c65ec51926d3f8e1ff3b8c404e7ffd998b",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "f40176ff553d5233c91edfcec3f7df6da34fb8771137e1154798d0f6bbfcaeb1",
+      "target_sha256": "046d385e88573c579da1007e59a48634122ce4196fa4ec89e91e883859a50f8d",
+      "reviewer": "Claude (Claude Code session; regenerated by plot_results.py (ja/en) from the same re-run results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/vz_tani2023/README.md",
@@ -4667,11 +4820,11 @@
     {
       "source": "test/bldgdrag/README.md",
       "target": "test/bldgdrag/en/README.md",
-      "source_sha256": "766bb95dee727201355271dabef392bb435a3012b373636ca933ff064fddc331",
-      "target_sha256": "0b4295d222fad0937cf2f2bc1ea7fabb81f302a4515e180352e9a1fcee482938",
-      "reviewer": "Claude (Claude Code session; new verification case for the building drag term (developer.md §107): Japanese and English written together; theory equations, settings, the table of the three configurations and the five checks compared line by line; values taken from the measured runs of Check_bldgdrag.py)",
+      "source_sha256": "bdde4d654b8f8143ef26281dbfcd07b00621a6083b71ef658d14f98656aa551d",
+      "target_sha256": "d29aef99798def6926f01534aeb931a588534784af1fe965e66ccdd000800b1b",
+      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/bmi_dam/README.md",
