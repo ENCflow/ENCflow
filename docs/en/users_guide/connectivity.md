@@ -62,7 +62,7 @@ momentum equation separately in the two directions of the grid (x and y) and com
 a cell and its 4 neighbours[^tada25]. In such models, water can only flow down along 4-connected paths.
 
 The figure shows a valley running diagonally from the upper left to the lower right. The numbers are the
-elevations of the cells (m)[^tada25]. On the real terrain, water flows down the valley floor A → E → I (panel (a)).
+elevations of the cells (m)[^tada25]. On the real terrain, water flows down the valley floor A → B → E → I (panel (a)).
 
 A 4-neighbour computation does the following (panel (b)).
 
@@ -176,7 +176,7 @@ low cells of the valley floor (E, B and A of the 4-neighbour depression, and I b
 valley line after the correction. In (a) water cannot flow from E to I, so E becomes a 4-neighbour pit, and this
 pit makes E, B and A a 4-neighbour depression. Filling the depression as in (b)
 makes A, B and E a flat 15 m, and the valley line becomes a staircase around H. Carving H as in (c) also routes
-the valley line around H. Both make a valley elsewhere than the real valley floor (A → E → I) so that a
+the valley line around H. Both make the valley pass through H, which is not on the real valley floor (A → B → E → I), so that a
 4-neighbour computation can drain it.
 
 <a id="enc"></a>

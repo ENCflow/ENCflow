@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "be0254ec5a27d026213c06b7376a36b77a50450c8e338d2b63060a3ddd569420",
-      "target_sha256": "4f6ed1c6d9e769769ef2b074e395bff8b6158f8fa53a4e2828433530be4a7a45",
-      "reviewer": "Claude (Claude Code session; section 1 now opens with rectangular cells, section 4 qualifies the equal 0.414 widths as holding on square cells, and the English section 3 and figure use 'Rectangular cells' to match 四角形; read side by side in both versions)",
+      "source_sha256": "74df6413eee527284dc78d4efa8c15f051cc62d41cf0f72144c536d8d8a249d3",
+      "target_sha256": "93b47b4f984696c6e0bd5246fc5ed5aa7d7ac6a6778f1bf8be4fdaa277cf6826",
+      "reviewer": "Claude (Claude Code session; the real valley path is now A → B → E → I in section 2 and in the 3D-figure paragraph (the corrected valley differs only by H), read side by side in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

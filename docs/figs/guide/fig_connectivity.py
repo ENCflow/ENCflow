@@ -20,7 +20,7 @@ T = {"ja": {
               ("(b) 8 近傍", "角(頂点)で接する斜めの 4 セルを\n加えた 8 セル"),
               ("(c) 4 連結の並び", "辺でつながる(斜めの線は階段になる)"),
               ("(d) 8 連結の並び", "角でもつながる(斜めの 1 列)")],
-    "pit": [("(a) 8 近傍の計算", "谷底の水は A → E → I と\n斜めに流れ下る"),
+    "pit": [("(a) 8 近傍の計算", "谷底の水は A → B → E → I と流れ下る。\nE から I へは斜めに流れる"),
             ("(b) 4 近傍の計算", "E から I へ直接は流れない。水位が H の 15 m に\n達するまで E・B・A に溜まってから、H を通る")],
     "pit_legend": ["4 近傍ピット(4 つの隣より低いセル)", "4 近傍窪地(4 近傍では水が抜けないセルの群れ)"],
     "valley_floor": "谷底", "spill": "15 m を超えると\nH を通って I へ",
@@ -38,7 +38,7 @@ T = {"ja": {
               ("(b) 8-neighbourhood", "plus the 4 diagonal cells that\ntouch at a corner: 8 cells"),
               ("(c) 4-connected cells", "linked through sides\n(a diagonal line becomes a staircase)"),
               ("(d) 8-connected cells", "linked through corners as well\n(one diagonal line of cells)")],
-    "pit": [("(a) 8-neighbour computation", "water on the valley floor flows\ndiagonally A → E → I"),
+    "pit": [("(a) 8-neighbour computation", "water on the valley floor flows A → B → E → I,\ndiagonally from E to I"),
             ("(b) 4-neighbour computation", "water cannot flow from E to I directly. It ponds in E, B and A\nuntil the level reaches 15 m at H, then passes through H")],
     "pit_legend": ["4-neighbour pit (lower than its 4 neighbours)", "4-neighbour depression (cells that cannot drain through 4 neighbours)"],
     "valley_floor": "valley floor", "spill": "above 15 m it spills\nthrough H to I",
@@ -53,7 +53,7 @@ T = {"ja": {
     "mesh_legend": ["neighbour that exchanges water through a side", "neighbour that touches only at a corner (no exchange)"],
 }}
 
-# 多田 (2025) の図 2 の標高 (m)。行 0 が北(上)、列 0 が西(左)。谷底は A → E → I。
+# 多田 (2025) の図 2 の標高 (m)。行 0 が北(上)、列 0 が西(左)。谷底は A → B → E → I。
 LETTERS = [["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]]
 Z0 = np.array([[14., 13., 17.], [16., 12., 16.], [17., 15., 11.]])
 
