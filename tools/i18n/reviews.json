@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "c154abf648fcf1df05374f5c85b8513bea11f46e9a4d5cefb1063b32edbce5aa",
-      "target_sha256": "f270ce208130dd532aad90e081b9981bd008032528a6f91ff0fee50855af6c34",
-      "reviewer": "Claude (Claude Code session; the laboratory examples toce_urban and tsunami_meander moved to the ends of their groups, the same order in both; rows themselves unchanged)",
+      "source_sha256": "d668d1bd71a38ab50c34cfced8f81afd97f625e4e2fd91f2919412b2e343b809",
+      "target_sha256": "5bf79c513b86c8d309938b9c5fd61cfb1d1dcb4f3eb1fe41bbba589bb27aa948",
+      "reviewer": "Claude (Claude Code session; paddy_dam placed before paddy_basin as an exception, the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
