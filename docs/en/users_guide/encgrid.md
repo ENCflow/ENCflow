@@ -142,9 +142,12 @@ built from the cell values, of the anisotropic models that give an edge porosity
 edge by edge (Sanders et al.[^sanders08])). In uniform flow with a uniform porosity,
 the discharge is $`g_v`$ times that of ground without buildings. The harmonic mean
 almost closes an edge leading to a cell almost covered by buildings ($`g_v`$ close to
-the lower limit `min_gv`), which keeps storage and flux in balance. It is not
-applied to the boundary faces of the grid frame for boundary inflow, free outflow
-and radiation, nor to the discharges given by the overflow formulas of levees,
+the lower limit `min_gv`), which keeps storage and flux in balance. On the boundary
+faces of the grid frame, the flux through free-outflow and radiation faces is
+multiplied by the porosity of the cell itself, and the flux through lateral-Neumann
+faces by the harmonic mean with the mirror cell (the same formula as an interior
+face). It is not applied to the boundary-inflow faces (the prescribed discharge
+enters as given), nor to the discharges given by the overflow formulas of levees,
 seawalls and paddy bunds. The reconstruction of the cell velocity (§4), the friction
 and the drag use the velocity in the pores, and the output cell fluxes M, N are
 fluxes per unit total width including the passage ratio. Uniform flow in a porous

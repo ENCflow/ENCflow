@@ -275,11 +275,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "fc0c62e34d125ddd90ad180697924179d5373be9a0e13c0daa9ac246d0d62342",
-      "target_sha256": "2da810bec4d86236aaf0adb3ec394e14ef5abb3206aca5c2d390f638a182b9ad",
-      "reviewer": "Claude (Claude Code session; encgrid: §3 continuity with the edge passage ratio (harmonic mean of the cell porosities), boundary faces and structures, test/bldgdrag reference; §5 toce sentence generalized; §9 STG continuity note; both files compared)",
+      "source_sha256": "b4b5b94b210dd00f0d68eab368a79a39678d7f1b9a599d9da7d4a1eeebb22c56",
+      "target_sha256": "8a6fc77eee15c163b6cd306fed83b1038398593a2d283f432f1de6aa32bb6a41",
+      "reviewer": "Claude (Claude Code session; §3 boundary faces: free outflow and radiation × the cell porosity, lateral Neumann × the harmonic mean with the mirror cell, inflow and structure formulas not scaled; both paragraphs compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/forcing.md",
