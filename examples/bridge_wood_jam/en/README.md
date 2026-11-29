@@ -249,18 +249,19 @@ integrated over the jam section, and use no simulation results. The dots are the
   - the displacement of water by the wood
 - **The grid connectivity changes the depth in the channel downstream of the bridge by 0.15 m.**
   Replacing the default eight-neighbour grid by the four-neighbour grid that does not use the
-  diagonal edges (`p_diagratio = 0.0` in `&list_enc`) gives the following. The cause of the
-  difference has not been identified.
+  diagonal edges gives the following. The cause of the difference has not been identified.
   - The depth 10 m downstream of the bridge falls from 2.49 m to 2.34 m.
   - The maximum depth upstream of the bridge (4.20 → 4.22 m) and the peak bypass discharge (60 m³/s
     in both) hardly change.
   - The area flooded by 0.1 m or more around the bridge (x > 800 m) goes from 16.7 ha to 15.7 ha.
     The four-neighbour run has another disturbance near the inflow at the upstream end, so that
     part is excluded from the comparison.
+  - To use the four-neighbour grid, add `fn_enc = '-'` to `&list_sysparam` and write
+    `p_diagratio = 0.0` in `&list_enc`.
 - **Near the threshold of overflow, small differences decide the outcome.** In the case with a
   capture ratio of 0.1, the level upstream of the bridge only just exceeds the floodplain level.
-  Under such conditions even numerical differences like the one above can change the amount of
-  overflow greatly.
+  With the four-neighbour grid, the peak bypass discharge (1.8 → 0.4 m³/s) and the area flooded by
+  0.1 m or more around the bridge (0.19 → 0.01 ha) of this case both fall to a quarter or less.
 - **The backwater reaches the upstream end.** The inflow boundary prescribes the discharge, so the
   level at the upstream end is a result of the computation. The results still depend slightly on
   the length of the upstream reach.

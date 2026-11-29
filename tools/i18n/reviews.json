@@ -1508,9 +1508,9 @@
     {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
-      "source_sha256": "c215730d7537529b0d79fad02091ee7fb8da12e55bbcb051841b52a9a664516e",
-      "target_sha256": "c1f6c2691e95b1a496abc76a2e4a59f21148319ffb556fa5e7a7b7eee593e7c3",
-      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.8): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched, numbers carried over unchanged)",
+      "source_sha256": "a36c56f42cd195a91dbfba1c59685e7119005184561386a3866a8475cb751b74",
+      "target_sha256": "38a8ce4b121946ce5167bf41b1204fa37c449d4045e2374fcd6b53cc33645914",
+      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.8): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched; all numbers checked against reruns of the 8 cases and two four-neighbour runs, including the added fn_enc step and the capture-0.1 four-neighbour values)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
