@@ -70,12 +70,13 @@ the height of the landside toe in 20 minutes from 180 minutes, each row outward 
 minutes later, and the whole 150 m is at the toe height at 240 minutes. The breach 1 hour later
 follows the same course 60 minutes later and opens when the upstream peak (150-270 minutes) is
 nearly over. (b) In a cell where buildings occupy 30 % (porosity gv = 0.7), water is stored only
-outside the buildings, so the same volume of water stands 1/0.7 = 1.43 times deeper. The passage
-widths of the edges are not narrowed by gv; the momentum equation has the inertia
-λm = gv + (1 − gv)·cm = 1.3 and multiplies the pressure and friction terms by gv. In addition, the
-building drag (k C_D/2)(1 − gv)|V|/B (k = 0.5, C_D = 1, mean building size B = 10 m) slows the
-flow; against the ground friction of the residential areas (roughness 0.03) it is 1.2 times at a
-depth of 1 m and 3 times at 2 m ([ENC grid](../../../docs/en/users_guide/encgrid.md) §3, §5). As houses are destroyed, gv rises
+outside the buildings, so the same volume of water stands 1/0.7 = 1.43 times deeper. The flux
+through an edge is the velocity in the pores × the depth × the passage ratio of the edge (the
+harmonic mean of gv on both sides; 0.7 inside a residential area). The momentum equation has the
+inertia λm = gv + (1 − gv)·cm = 1.3 and multiplies the pressure and friction terms by gv. In
+addition, the building drag (k C_D/2)(1 − gv)|V|/B (k = 1.0, C_D = 1, mean building size
+B = 10 m) slows the flow; against the ground friction of the residential areas (roughness 0.03) it
+is 2.4 times at a depth of 1 m and 6 times at 2 m ([ENC grid](../../../docs/en/users_guide/encgrid.md) §3, §5). As houses are destroyed, gv rises
 in proportion to the destroyed fraction d from 0.7 to 1, and the depth falls with the water
 volume kept. (c) Houses start to break when the load X = (h + bd_sg·hbd)V² (hbd: floating debris)
 exceeds bd_fcrit = 2 m³/s², and the house stock of 0.2 m³/m² decreases at the rate bd_wdes·a,

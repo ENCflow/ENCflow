@@ -2903,11 +2903,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "c455c95adfe9c32255b23492cf9380be21fb744e60b8b4b29430cd7702ba3cc0",
-      "target_sha256": "05d76e8154e6773561c023f5f1912972a624f0258da76601f6c538fb2bea01df",
-      "reviewer": "Claude (Claude Code session; the supplement table row of the virtual wall and the f_br_diag = 1 column of the breach-width table, with the 1.58-times sentence, updated after developer.md §134.10 in both files and compared; the rest unchanged)",
+      "source_sha256": "7f43d5800cf6d4929549d9418bb24a018b724234f00fba4441962f1795e141fc",
+      "target_sha256": "c379918ed770713c0c2915f7f87948df837fb08cce97d35b6c1eef294e650af2",
+      "reviewer": "Claude (Claude Code session; mechanism paragraph (b): edge flux = velocity in the pores x depth x passage ratio (harmonic mean of gv), k = 1.0, drag 2.4 and 6 times the ground friction; both paragraphs compared; result tables not yet re-run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
