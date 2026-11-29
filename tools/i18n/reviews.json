@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "fa316d411e2e1f517adcdef551ba6c14931ff5e1901ba53dfd79d280b730fe2a",
-      "target_sha256": "5f3ca974f54355f0f960c9f7db69645c4fff7b35e5660df48f057ec2f25f4c91",
-      "reviewer": "Claude (Claude Code session; moved the footnote to the end of the sentence so it no longer renders as a link, and added the pointer to the steep-slope page and the shallow-water primer in both versions, read side by side)",
+      "source_sha256": "1d7218a0a2cffba6a15a8485fe9056a800311cae2eb89b6077ef6d93a3918d9b",
+      "target_sha256": "34c1a1698f5437e647ce79ab7f0aa690818b90d4b62385d169ee0e6f9fc34ab9",
+      "reviewer": "Claude (Claude Code session; removed the pointer to the steep-slope page and kept only the pointer to the shallow-water primer in both versions, read side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
