@@ -93,12 +93,12 @@
 ### 降雨・気象・蒸発散・雪氷
 
 - 現行: [降雨・気象](users_guide/forcing.md)・[降雨・気象のモデルの解説](users_guide/forcing_models.md)・[氷河](users_guide/glacier.md)。既定値は [§65](developer/065.md)・[§66](developer/066.md)
-- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)
+- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)
 
 ### 地下水・淡塩
 
 - 現行: [地下水](users_guide/gwflow.md)・[地下水モデルの解説](users_guide/gwflow_models.md)・[淡塩2層](users_guide/salt.md)。既定値は [§64](developer/064.md)
-- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)
+- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)
 
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 
@@ -145,8 +145,8 @@
 
 ### 水質とスカラー輸送
 
-- 現行: [水質](users_guide/wq.md)・[水質モデルの解説](users_guide/wq_models.md)。スカラー輸送の既定 f_scalar_scheme = 3 は [§78](developer/078.md)、代表値の表は [§66](developer/066.md)
-- 記録: [§30](developer/030.md)・[§66](developer/066.md)・[§78](developer/078.md)
+- 現行: [水質](users_guide/wq.md)・[水質モデルの解説](users_guide/wq_models.md)。スカラー輸送の既定 f_scalar_scheme = 3 は [§78](developer/078.md)、代表値の表は [§66](developer/066.md)。蒸発で濃くなる物質(塩分)の扱い(水平の混合・析出と溶解・海から入る水の濃度)と、長期の計算の時間の圧縮([時間軸](users_guide/time.md))は [§145](developer/145.md)
+- 記録: [§30](developer/030.md)・[§66](developer/066.md)・[§78](developer/078.md)・[§145](developer/145.md)
 
 ### 計測・出力・可視化
 
@@ -323,5 +323,7 @@
 - [§142](developer/142.md) 高橋・中川則の堆積の式が、非正規化数の濃度でオーバーフローする不具合と修正(境界検査つきのビルドだけで起こる。release の結果はビット一致。2026-11-28)
 - [§143](developer/143.md) 混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel(流動深と、掃流の領域の限界掃流力による判定。2026-11-28。利用者の依頼と決定。方針 6 の例外に追記。既定は選ばず、無効時はビット一致)
 - [§144](developer/144.md) 例題 debris_fan_flume・debris_dam に、土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel のケースを足す(決壊のあとの決壊口の低下はほぼ止まり、巨礫を含む堤体の決壊は遅れて判定の形に敏感、水路実験の薄い流れでは侵食が弱すぎる。2026-11-28。利用者の決定。計算本体は §143)
+- [§145](developer/145.md) 塩分を水質の物質として追う: 水平の混合・析出と溶解・海から入る水の濃度・蒸発散の時系列入力と、長期の計算の時間の圧縮(2026-11-28 設計合意・実装。無効時はビット一致)
+- [§146](developer/146.md) 淡塩2層: 塩水の台帳 salt.csv・構造物による塩水層の転送 f_salt_struct・底層重力流の受け側の上限(2026-11-28。台帳と転送は無指定でビット一致、受け側の上限はバグ修正)
 - [§147](developer/147.md) 例題 examples/toce_urban: Toce 川模型の市街地の洪水実験(Testa ら 2007)の 12 の実験と、格子の大きさ・向きへの依存、拡散項、建物を空隙率で表す粗い格子(公開の元のデータとの比較、流入部の表し方の試し。2026-11-28。利用者の依頼。計算本体は変えていない)
 - [§148](developer/148.md) 家屋の空隙率の連続式の修正(辺の流量に辺の通過率 = 両側のセルの空隙率の調和平均を掛ける。2026-11-28 不具合修正。利用者の決定)

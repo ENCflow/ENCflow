@@ -276,6 +276,25 @@ module m_state
     real, allocatable :: hgs(:,:)       ! 地下水(層1)の塩水貯留 (m。柱状換算。
                                         ! hg の内数。m_saltwater が確保・更新・
                                         ! 保存する。fn_salt 未指定なら未確保。§47)
+    real(real64), allocatable :: hssx(:,:) ! 塩水(地表の塩水層 hss・地下の塩水 hgs)の系外との
+                                        ! 出入りの記録 (m3。行部分和 (js:je, 1:8)。1〜7 は cqx と
+                                        ! 同じ並び: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
+                                        ! 3 = 開いた辺から内への流入、4 = 水位規定セルへの流出、
+                                        ! 5 = 水位規定セルからの流入、6 = 構造物・内部ソースの
+                                        ! 吸い込みが系外へ運んだ量(salt_struct >= 1 のとき
+                                        ! boundary_h が書く)、7 = 海セルから陸への流入、
+                                        ! 8 = 井戸が汲んだ地下の塩水(m_gwflow_pump)。1〜5・7 は
+                                        ! swflow_enc の輸送カーネルと水位規定セルの置き直しが書く。
+                                        ! m_saltwater が読んで台帳 salt.csv へ移しゼロ戻し。確保は
+                                        ! m_saltwater_init(fn_salt 指定時)。§146)
+    real, allocatable :: gwpf(:,:)      ! 井戸(層 1)が汲んだ水のうち、汲んだ時点で淡水と数えた分
+                                        ! (m。セル面積の柱状量。m_gwflow_pump が積む。その水を、後から
+                                        ! 側方流で入る塩水が埋めた分 = 地下の整合クランプで hg を超えた
+                                        ! hgs は、m_saltwater が台帳の out_pump に数えてゼロ戻し。確保は
+                                        ! m_saltwater_init(f_salt_gw = 1 のとき。帯+ハロ)。§146.1)
+    integer :: salt_struct = 0          ! 構造物・内部ソースの吸い込みによる地表の塩水層の転送
+                                        ! (0 = 運ばない、1 = 底層の塩水から先に、2 = 混合比で。
+                                        ! m_saltwater_init が設定し boundary_h が読む。§146)
     logical :: salt_active = .false.    ! 地表塩水層の有効化(m_saltwater_init が設定。
                                         ! swflow_enc がステップ内で s%hss を移流する)
     real :: salt_alpha = 1.0            ! 塩水層のバロトロピック移流分担率 α
@@ -420,13 +439,14 @@ module m_state
                                         ! fxg と同型の契約。確保は m_wq_init
                                         ! (f_wq_infil=1 のみ)。§30 W3)
     real(real64), allocatable :: cqx(:,:) ! 輸送物質 cq の系外との出入りの記録 (g。行部分和
-                                        ! (js:je, 1:6)。1 = 海セルへの流出、2 = 開いた辺から
+                                        ! (js:je, 1:7)。1 = 海セルへの流出、2 = 開いた辺から
                                         ! 外への流出、3 = 開いた辺から内への流入(区間流入の
                                         ! 濃度・側方 Neumann の鏡像濃度)、4 = 水位規定セルへの
                                         ! 流出、5 = 水位規定セルからの流入、6 = 取水で系外へ
                                         ! 持ち出した量(吐口のないポンプ・域外分水・内部ソースの
-                                        ! 吸い込み・井戸揚水。§30.10)。m_swflow_enc の
-                                        ! advect_scalar(1〜3。更新と同じ流束)と水位規定セルの
+                                        ! 吸い込み・井戸揚水。§30.10)、7 = 海セルから陸への
+                                        ! 流入(cq_sea > 0 のときだけ。§145)。m_swflow_enc の
+                                        ! advect_scalar(1〜3・7。更新と同じ流束)と水位規定セルの
                                         ! 置き直し stage_scalar_reset(4・5)、boundary_h の
                                         ! 取水と m_gwflow_pump の揚水(6)が書き、m_wq が読んで
                                         ! 台帳へ移しゼロ戻し。fxg と同型の契約。確保は
@@ -456,9 +476,18 @@ module m_state
                                     ! 逆数。m_wq_init が設定し、m_gwflow_lateral が
                                     ! 側方移流と湧出同伴の実効濃度に乗じる。§30 W3)
                                     ! m_gwflow_pump の揚水の同伴にも乗じる(§30.10)
+    real :: cg_csat = -1.0          ! 水質の溶解度 (g/m3。負 = 上限なし)。m_wq_init が
+                                    ! 設定し、m_gwflow_lateral・m_gwflow_pump が地下水と
+                                    ! 一緒に動かす濃度 cg/hg の上限に使う(§145)
     real :: cq_kd = 0.0             ! 水質の平衡分配係数 Kd (m3/kg。0 = 分配なし)。
                                     ! m_wq_init が設定し、boundary_h が取水で運ぶ
                                     ! 溶存分 fd = 1/(1 + Kd·ρs·hs/vh) に使う(§30.10)
+    real :: cq_sea = 0.0            ! 海域マスクの海セルから陸へ入る水の水質の濃度
+                                    ! (g/m3。0 = 清水)。m_wq_init が設定し、swflow_enc の
+                                    ! 輸送カーネルが海セルを供給元とする面の濃度に使う(§145)
+    real :: cq_diff = 0.0           ! 水質の水平の混合係数 D (m2/s。0 = 混合なし)。
+                                    ! m_wq_init が設定し、swflow_enc の輸送カーネルが
+                                    ! 濃度の勾配に比例する流束を足す(§145)
     logical :: sed_active = .false. ! 浮遊砂輸送の有効化(m_geomorph_init が設定。
                                     ! swflow_enc がステップ内で s%hs を移流する)
     real :: sed_sgrav = 0.0         ! 土粒子の水中比重 s(m_geomorph_init が
@@ -1197,6 +1226,8 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%hgc)) deallocate(s%hgc)
   if (allocated(s%hss)) deallocate(s%hss)
   if (allocated(s%hgs)) deallocate(s%hgs)
+  if (allocated(s%hssx)) deallocate(s%hssx)
+  if (allocated(s%gwpf)) deallocate(s%gwpf)
   if (allocated(s%swe)) deallocate(s%swe)
   if (allocated(s%swi)) deallocate(s%swi)
   if (allocated(s%swimax)) deallocate(s%swimax)
