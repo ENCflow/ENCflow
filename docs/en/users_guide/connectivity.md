@@ -165,7 +165,10 @@ complex and less general model[^tada26].
 
 ![A valley with a spurious depression; filling or carving it moves the valley line](../../figs/connectivity_valley_en.png)
 
-The figure draws the valley of section 2, with the same elevations, in 3D. Filling the depression as in (b)
+The figure draws the valley of section 2, with the same elevations, in 3D. The light blue cells are, in (a), the
+low cells of the valley floor (E, B and A of the 4-neighbour depression, and I beyond it) and, in (b) and (c), the
+valley line after the correction. In (a) water cannot flow from E to I, so E is a 4-neighbour pit and E, B and A
+form a 4-neighbour depression. Filling the depression as in (b)
 makes A, B and E a flat 15 m, and the valley line becomes a staircase around H. Carving H as in (c) also routes
 the valley line around H. Both make a valley elsewhere than the real valley floor (A → E → I) so that a
 4-neighbour computation can drain it.

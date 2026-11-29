@@ -25,7 +25,7 @@ T = {"ja": {
     "pit_legend": ["4 近傍ピット(4 つの隣より低いセル)", "4 近傍窪地(4 近傍では水が抜けないセルの群れ)"],
     "valley_floor": "谷底", "spill": "15 m を超えると\nH を通って I へ",
     "store": "溜まる水深",
-    "valley": [("(a) 疑似窪地のある谷", "谷底の A・E・I は角でしか接しない。\n4 近傍の計算では E に水が溜まる"),
+    "valley": [("(a) 疑似窪地のある谷", "E から I へ流れないので、4 近傍の計算では\nE がピット、E・B・A が窪地になる"),
                ("(b) 窪地を埋めると谷筋が変わる", "A・B・E を 15 m まで埋める。\n谷筋は A・B・E・H・I に移る"),
                ("(c) 窪地を削っても谷筋が変わる", "H を 11.5 m まで削る。\n谷筋は A・B・E・H・I に移る")],
     "meshes": [("(a) 四角形の格子", "辺で接する 4、頂点だけで接する 4"),
@@ -43,7 +43,7 @@ T = {"ja": {
     "pit_legend": ["4-neighbour pit (lower than its 4 neighbours)", "4-neighbour depression (cells that cannot drain through 4 neighbours)"],
     "valley_floor": "valley floor", "spill": "above 15 m it spills\nthrough H to I",
     "store": "ponded depth",
-    "valley": [("(a) A valley with a spurious depression", "the valley cells A, E and I touch only at\ncorners; a 4-neighbour computation ponds E"),
+    "valley": [("(a) A valley with a spurious depression", "water cannot flow from E to I, so a 4-neighbour\ncomputation makes E a pit and E, B, A a depression"),
                ("(b) Filling the depression moves the valley", "fill A, B and E to 15 m;\nthe valley line moves to A, B, E, H, I"),
                ("(c) Carving it moves the valley as well", "carve H down to 11.5 m;\nthe valley line moves to A, B, E, H, I")],
     "meshes": [("(a) Square cells", "4 share a side, 4 touch only at a corner"),
@@ -211,7 +211,7 @@ def block(ax, x, y, z, top, labels, z_order, off):
 
 def fig_valley(lang):
     tt = T[lang]["valley"]
-    cases = [(Z0.copy(), {(0, 0), (1, 1), (2, 2)}, set()),
+    cases = [(Z0.copy(), {(0, 0), (0, 1), (1, 1), (2, 2)}, set()),
              (np.where(np.isin(np.arange(9).reshape(3, 3), [0, 1, 4]), 15.0, Z0), {(0, 0), (0, 1), (1, 1), (2, 1), (2, 2)},
               {(0, 0), (0, 1), (1, 1)}),
              (np.where(np.arange(9).reshape(3, 3) == 7, 11.5, Z0), {(0, 0), (0, 1), (1, 1), (2, 1), (2, 2)}, {(2, 1)})]
