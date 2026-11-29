@@ -190,7 +190,9 @@ size of the loss the bend makes.
 
 ![One-cell channel masks](figs/mask.png)
 
-The centreline is made a line of cells and given a width of 0.3–1.0 cell (1.0 is a resolved cell).
+The centreline is made a line of cells and given a width of 0.3–1.0 cell (1.0 is a resolved cell). What 8-connected
+and 4-connected mean is explained in [Eight and four neighbours](../../../docs/en/users_guide/connectivity.md) of the
+user's guide.
 
 - **With one cell per column (8-connected), the subgrid width becomes the conveyance width**: up to 0.6 cell wide it is
   0.99–1.00 times in every direction. At an oblique step the cell connects to the next column through a diagonal edge.

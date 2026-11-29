@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "70bef17d0bce12d1fe3b941924cd03cac7b41de1c02d725b6b88efb78a467a7b",
-      "target_sha256": "a9e8b595e4e11cf4f779c788d68ed976901d8510b1196cbb077d30c623d97245",
-      "reviewer": "Claude (Claude Code session; \"Sustainability as a project\": the documents reordered to the overall map, then the reasons for each design decision; both bullets compared)",
+      "source_sha256": "ab80f410dec9eaf7550cd94fbdd5eb3099e1424eb1b0b9e9d919a51485274b90",
+      "target_sha256": "8235012943144208c615519462d5040d2958b108b2d37ba92a17bffc26c7d320",
+      "reviewer": "Claude (Claude Code session; added the link to the connectivity primer after the sentence on spurious depressions in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "TRADEMARKS.md",
@@ -104,20 +104,20 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "2d7b0f98577289fa014c3dc53df673d73e2cd0a374952c87bb6031d6ca91c226",
-      "target_sha256": "1c5e2863589712829ab16f9b3153aed19f4df015dbb1429d624b8af7caed1b45",
-      "reviewer": "Claude (Claude Code session; chichibu row: the discharge-oscillation item removed; a sentence pointing to examples/chichibu_flood added; both sides compared)",
+      "source_sha256": "5957b4bd546be961941d5a499aa9fd2d2763ef21a8d46e39603f91e36d99a491",
+      "target_sha256": "e6b836424e4ed3c93ecfb72fbfcf26b0127ec1e9d10fd26e7ce790109d376682",
+      "reviewer": "Claude (Claude Code session; added the learning-path sentence and the table entry for the connectivity primer in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "8bd3c670c76f70cb4f62da5c8a4b66dd6fdec71c03589537161fe3195f96be0d",
-      "target_sha256": "001572192df89a31badb4467068ac978b69f368936ad502acaa7b8cbef5ceebf",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "4ea760fdbdf254ddf4524c59607b0ed04f75aaf87eda19de7ad04f5130594598",
+      "target_sha256": "34264a5acee77148e7f525a420d1d4d4525f09cd8648985c46f688d7e7cdf1fd",
+      "reviewer": "Claude (Claude Code session; added Part I section 'How cells connect' and the connectivity primer to the table of contents in both versions, counts 11 to 12, anchors checked against the headings)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -185,9 +185,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "3e89b8b9bf852643bcce75107a12a09e8bfb0b6ba87c7a04726c16dc6d8a45e5",
-      "target_sha256": "89a3c0fea3d1a4926f1979db598d3822a391803a8b47197c82da5546742a038e",
-      "reviewer": "Claude (Claude Code session; Japanese wording fix in the simple-method paragraph, read against the English 'errors can cancel and seem to fit'; the rest unchanged since the previous record)",
+      "source_sha256": "2ad36c389aa8d5eaf1a90d6f314bbc7b27822ad5cc149705459f2bcd40d69850",
+      "target_sha256": "052d589ba5a1b4a5c9397a429af49f32580ae526ff7801ce148f5f0ce7f98f68",
+      "reviewer": "Claude (Claude Code session; linked '8-connected' in step 3 of the recommended method to the connectivity primer in both versions; earlier wording fix unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -199,6 +199,15 @@
       "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
       "method": "assistant",
       "reviewed_on": "2026-11-27"
+    },
+    {
+      "source": "docs/users_guide/connectivity.md",
+      "target": "docs/en/users_guide/connectivity.md",
+      "source_sha256": "68b81d40a2ab165efad2271c2f0b8f0dacd2c97152b7ee8566d4b62b4f1f8c46",
+      "target_sha256": "ac2a3a9ed9dec9e83e4bcae15d30e2699c037c3c968c3a15825250c97e3fff28",
+      "reviewer": "Claude (Claude Code session; wrote both versions and read them side by side: structure, terms table, numbers from Tada 2025/2026 and the examples, figure references (_en figures), anchors, links and footnotes; Japanese references kept in the original script with translated titles marked)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/coordinates.md",
@@ -275,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "00448bc025fe84ac31dafdb1320226236c35b78214e2ff1a56140adb0d1ccb25",
-      "target_sha256": "30b51ab02fccf3046aa76076338ee2773cf8b0c9828037bb98968e59e43e9217",
-      "reviewer": "Claude (Claude Code session; only the developer.md section references renumbered (§146 -> §148) before merging main; both files compared)",
+      "source_sha256": "1f0fc7b1d4f4e5308b1c56f1cd739ab1b542fbd6085a477f2986af4c8c56b363",
+      "target_sha256": "7569bde634a97f84aa0d711d8c29331cc1b74b041cbc43db3c3356d55e5b5a44",
+      "reviewer": "Claude (Claude Code session; linked 'four-neighbour grid' in section 2 to the connectivity primer in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -536,9 +545,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "64d0b30981384faac48e66713d7b9bc2783b54acdf60a7fd03842d859d82ba17",
-      "target_sha256": "2a25c7ae9af5c41272fa9a1d0ed6f974c66087fdfcbe89cf7eb60911ceb39bed",
-      "reviewer": "Claude (Claude Code session; kk default 0.5 -> 1.0 (no correction) in the &list_sysparam table; both rows compared)",
+      "source_sha256": "7e8bedb90fd7ff262bba9601d3b9a11b0bf995ff8e3a9283dd3b1f5f734e0536",
+      "target_sha256": "247ba66b4f74df3c28a639e823e35ea56e9325338aa041495d2a02e63c0bf3a4",
+      "reviewer": "Claude (Claude Code session; added the connectivity primer link to the ENC grid paragraph and linked 'four-neighbour' in the STG paragraph in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -1409,11 +1418,11 @@
     {
       "source": "examples/benchmark/v-shaped/README.md",
       "target": "examples/benchmark/v-shaped/en/README.md",
-      "source_sha256": "196c15074122eef2cbedb81a0664d51645898a99e480c8432b4e77c7cbd35dbb",
-      "target_sha256": "5816d7f108205c95765db5b7400560f0bb7b0795e955eafbb7393c1af97da7cc",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "f3893e137d772e7f4a76555eb35dce3ad4a145f9a84d8c735cd95482e44ea81a",
+      "target_sha256": "95933f4216cb25efdfd7ae276fefa4dd042ffc09e4aee87e26726d9e00f1a26e",
+      "reviewer": "Claude (Claude Code session; added the pointer to the connectivity primer for the meaning of eight and four neighbours in the introduction in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/benchmark/v-shaped/figs/depths.png",
@@ -1472,11 +1481,11 @@
     {
       "source": "examples/benchmark/v-valley/README.md",
       "target": "examples/benchmark/v-valley/en/README.md",
-      "source_sha256": "5a94bffb96efa425e5a850f523d61ea727cf11aefb589d30e9f8c819bd4a681e",
-      "target_sha256": "52ed8d48263624742b41b2f118b083159ddfd938a7ee4239e9ac01a4df50a948",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "0040e379fddee375a83244b33ffa7a2f7f68141284de7ba9308cfeb61ff26291",
+      "target_sha256": "b3d03645aa832339d8da12c40c83eae4f4af75b0f5947f50cc825e95591bd502",
+      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer at the end of the introduction in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/benchmark/v-valley/figs/grids.png",
@@ -1778,9 +1787,9 @@
     {
       "source": "examples/coarse_channel/README.md",
       "target": "examples/coarse_channel/en/README.md",
-      "source_sha256": "c3c907a35534c22e5e080797ee1800da2f3e0338b9ad37487147c73a89799b92",
-      "target_sha256": "16a81fbcb18d7d13108375bfae29a6f10c5de101dd572f9246be7eab58054165",
-      "reviewer": "Claude (Claude Code session; read both versions side by side after the edit: guide links in the first paragraph, pointer to the selection section, recommended and simple methods, the selection table's first column (situation) and row labels, numbers, anchors and link targets)",
+      "source_sha256": "8b4e7e8c10db5bf6cade30bcca7c2fe5c70023745ebec2b23197d8d8ef1b8ef0",
+      "target_sha256": "41957336e8b793464ee83b508b00d244e88bc2e0243ec3c1f4bcf901ba4c9c0f",
+      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer in section 4 in both versions; the rest as recorded earlier today)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -6539,11 +6548,11 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "1eee4531b418fc3553ce3f14f98a7939118ef164422885570fb67cc3fe13f4ec",
-      "target_sha256": "7da9d1b7edb6f3cd2f0b4dcbba6a7a65c8e334468fb43793add021be427b5296",
-      "reviewer": "Claude (Claude Code session; tutorial rewritten for absolute beginners up to the closing remarks, the two supplements removed and the example chichibu_flood suggested; the English mirror retranslated from the new Japanese text and compared section by section; headings, code blocks, figures and links checked)",
+      "source_sha256": "d672d9f8bea2af348529de27723b1d6bec2ecc05a4dec1ebfa2408681c44bd9f",
+      "target_sha256": "9221d554ccb560e14139df1e68442a9863fc8abcf195a109a2734a0ef96b8ebe",
+      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer after the D8 statement in Step 1 in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "tutorials/chichibu/figs/step1_hend.png",
@@ -6755,11 +6764,11 @@
     {
       "source": "tutorials/wave/README.md",
       "target": "tutorials/wave/en/README.md",
-      "source_sha256": "17204e850b35e22815d3d130c7af95601e0af4ea292c5f1968e74fd71f76f9dc",
-      "target_sha256": "89cebaf3e931c665286be7d4ea111e7083f13e5710ebb462ee8100fdc497a55d",
-      "reviewer": "Claude (Claude Code session; links to the shallow-water primer and the renaming of f_govequation = 1 to local inertia (note at first mention in tutorials, examples and tests): Japanese and English edited together and the changed passages compared)",
+      "source_sha256": "44f864c8650f2745575f04fc38dbba2348e859464f446726249a9088d15fdbfd",
+      "target_sha256": "cf5c0171121ea24fda8cab4c59cbd86b18c01a932aa18f6c66e340e22ebf7b3f",
+      "reviewer": "Claude (Claude Code session; added the link to the connectivity primer in Step 4 in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "tutorials/wave/param_step1.txt",

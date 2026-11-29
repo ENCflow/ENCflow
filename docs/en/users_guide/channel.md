@@ -220,7 +220,7 @@ flooding at a confluence is supplement 1 of
    are resolved channel cells (a large value such as 9999 will do). The same holds in bends: no hand correction such
    as adding cells at the steps is needed.
 3. For a river narrower than one cell, do not use the covered fraction: make the centreline a line of one cell per
-   column (8-connected) and give the river width as it is. Laying the centreline segments on cells with Bresenham's
+   column ([8-connected](connectivity.md)) and give the river width as it is. Laying the centreline segments on cells with Bresenham's
    line drawing or similar makes this mechanical.
 4. Where a reach runs along a grid axis with its banks inside cells, add up the covered fraction column (or row) by
    column and pack it, from the cell nearest the centreline, into "resolved cells + one cell of the remaining width".
