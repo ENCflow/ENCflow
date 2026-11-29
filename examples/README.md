@@ -25,13 +25,13 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [chichibu_flood/](chichibu_flood/) | 秩父の山地流域の豪雨の洪水を地表の流れだけで表すモデルで、地形の前処理・格子の解像度・移流項の扱いなどを変えて比べる | 浅水流・降雨、遮断と浸透 fn_intercept・fn_gwflow、サブグリッド河道幅 fn_width、4 近傍の対照 p_diagratio、拡散波 f_govequation |
 | [source_area/](source_area/) | 源流域で、土層を通った雨が谷の飽和域から川に出る過程と流出寄与域の発達・縮小を見る。等価粗度・VZ・貯留関数法とも比べる | Green-Ampt、土層の側方流 f_gwlateral、第 2 層 f_gwlayer2、拡散波 f_govequation、VZ 流出 fn_vz、貯留関数法 fn_sfm |
 | [vz_tani2023/](vz_tani2023/) | 谷(2023)の VZ 流出モデルの再現。斜面・ゼロ次谷・流域の全 7 事例の流出強度と圧力水頭を論文と比べる | 鉛直不飽和浸透(VZ)流出 fn_vz(柱の共有・土層厚の線形分布) |
-| [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
 | [paddy_basin/](paddy_basin/) | 傾斜地の流域で、田んぼダムによる出口のピークカット率を水田面積率と雨を変えて計算し、田んぼダムの手引きの概算式と比べる | 田んぼダム fn_paddy(表現 A の片方向・取組率 pd_adopt)、河道マスク fn_rw、サブグリッド河道幅 fn_width、水位規定、測線 |
 | [paddy_dam/](paddy_dam/) | 低平地の排水区(内水)で、田んぼダムが集落の浸水と田面水の物質の行方をどう変えるかを、細かい格子と粗い格子で比べる | 田んぼダム fn_paddy(区画の解像 fn_pd_plot・双方向 f_pd_exchange・集水面積率 fn_pd_catch)、ポンプ、水質 fn_wq |
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [levee_breach/](levee_breach/) | 洪水が堤防の低い所を越水して破堤し、堤内地の氾濫で家屋が押し流される過程と、二線堤の効果を見る | 規定底面運動 fn_bedmotion(破堤)、家屋破壊 fn_bldgdebris(流体力判定)、建物空隙率 fn_gv、河道の破堤(補足) |
+| [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |

@@ -923,9 +923,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "bfc595dfa58d44c74f64fe7c6ce0426d256eae7a99f2fee614413c4261f1e3fd",
-      "target_sha256": "e080537274ed40624cfecf347122cdc6aad7b93a762416423bcac878715e4dc0",
-      "reviewer": "Claude (Claude Code session; table rows reordered by field (runoff, channels, paddy dams, inundation, water quality, sediment, driftwood, debris, waves, landform change, volcanoes, snow and ice) with the same order in both; rows themselves unchanged)",
+      "source_sha256": "e745a2ae85d841bdecf74a6c5f3ba3202f03286d46c3755610c900e480f49fee",
+      "target_sha256": "f07a4a34856a5e9ae218fc5395d21fca71d2b6666d17a68d4bcd9219679adf17",
+      "reviewer": "Claude (Claude Code session; qanat moved between levee_breach and sewer_hybrid, the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
