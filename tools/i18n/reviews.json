@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "8025c84b5d2ad72ce8b355c93694749c1fe80966fef1941cb8add04ee2ca432d",
-      "target_sha256": "53535e6b4be779bda88cb46af2e4aea9e07de3ea9cecad3e8f4fac4c67c74abd",
-      "reviewer": "Claude (Claude Code session; after the colour fix of panel (a) of the 3D figure, read the changed figure paragraph in both versions side by side, plus the whole page as before: terms, numbers, figure references, anchors, links and footnotes)",
+      "source_sha256": "e52a2a9e7304d111919ce5561e85201c120783744b24420109b9047aeb0b06e6",
+      "target_sha256": "8723076970ee51677539aa0e2812d280b14cfde248ae0529b92927e39b5a9886",
+      "reviewer": "Claude (Claude Code session; added the paragraph that the pit E causes the depression E, B, A and the matching wording in the figure paragraph, read side by side in both versions; the rest as recorded earlier today)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },

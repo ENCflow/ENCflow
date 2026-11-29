@@ -74,7 +74,13 @@ A 4-neighbour computation does the following (panel (b)).
 
 A cell lower than its 4 neighbours, such as E, is called a **4-neighbour pit**, and a group of cells that
 cannot drain through the 4-neighbourhood, such as A, B and E, a **4-neighbour depression** (the
-four-neighbourhood pit and depression of Tada 2025)[^tada25]. As the real terrain has no such depression, the
+four-neighbourhood pit and depression of Tada 2025)[^tada25].
+
+The pit E causes this depression. The water of A and B flows to the lower neighbour and gathers in E, but it
+cannot go on from E. As the level in E rises, water ponds in B and then in A. Without the pit E (if water could
+flow from E to I), the whole depression would vanish[^tada25].
+
+As the real terrain has no such depression, the
 ponded water and the delay are entirely computational errors. This page also calls them **spurious
 depressions**.
 
@@ -167,8 +173,8 @@ complex and less general model[^tada26].
 
 The figure draws the valley of section 2, with the same elevations, in 3D. The light blue cells are, in (a), the
 low cells of the valley floor (E, B and A of the 4-neighbour depression, and I beyond it) and, in (b) and (c), the
-valley line after the correction. In (a) water cannot flow from E to I, so E is a 4-neighbour pit and E, B and A
-form a 4-neighbour depression. Filling the depression as in (b)
+valley line after the correction. In (a) water cannot flow from E to I, so E becomes a 4-neighbour pit, and this
+pit makes E, B and A a 4-neighbour depression. Filling the depression as in (b)
 makes A, B and E a flat 15 m, and the valley line becomes a staircase around H. Carving H as in (c) also routes
 the valley line around H. Both make a valley elsewhere than the real valley floor (A → E → I) so that a
 4-neighbour computation can drain it.
