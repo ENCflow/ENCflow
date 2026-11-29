@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "e8ccceb67bca5d2d6ecee148c3fea8e5b1e3649262164be442cbcd726be5ffbc",
+      "source_sha256": "3e89b8b9bf852643bcce75107a12a09e8bfb0b6ba87c7a04726c16dc6d8a45e5",
       "target_sha256": "89a3c0fea3d1a4926f1979db598d3822a391803a8b47197c82da5546742a038e",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "reviewer": "Claude (Claude Code session; Japanese wording fix in the simple-method paragraph, read against the English 'errors can cancel and seem to fit'; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/channel_models.md",
@@ -1778,11 +1778,11 @@
     {
       "source": "examples/coarse_channel/README.md",
       "target": "examples/coarse_channel/en/README.md",
-      "source_sha256": "beda434cde42abbf9ecfbb667ae3370f0d23181621603dd32ea838b9b26b0306",
-      "target_sha256": "4127b31b4aa28e346c9a3cefbf6963d3f888cda403e5d055a307c1f7b1a14e6b",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "c3c907a35534c22e5e080797ee1800da2f3e0338b9ad37487147c73a89799b92",
+      "target_sha256": "16a81fbcb18d7d13108375bfae29a6f10c5de101dd572f9246be7eab58054165",
+      "reviewer": "Claude (Claude Code session; read both versions side by side after the edit: guide links in the first paragraph, pointer to the selection section, recommended and simple methods, the selection table's first column (situation) and row labels, numbers, anchors and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/coarse_channel/figs/axis.png",

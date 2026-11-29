@@ -6,6 +6,8 @@ On a coarse grid (Δx = 100 m in this example) a river is represented by a raste
 channel mask (`fn_rw`) and the subgrid channel width (`fn_width`) are made from a channel polygon or a high-resolution
 channel mask by computing, for each coarse cell, the fraction of its area covered by the channel (the covered fraction
 f). How this is done changes how much water the channel can carry (its conveyance), even for the same river.
+The inputs for the channel mask and the subgrid channel width are explained in
+[Channels](../../../docs/en/users_guide/channel.md) of the user's guide.
 
 This example focuses on rules that make the mask mechanically from the covered fraction, and compares them by the
 "conveyance width" back-calculated from steady uniform flow in straight channels, varying the channel width, the
@@ -13,6 +15,9 @@ direction relative to the grid, the position relative to the grid, bends, the co
 water beside the channel, and weighs the cutoff of the covered fraction against the floodplain area along the river
 (1,203 cases in all). Bands assembled from the centreline on the grid (rows of cell centres,
 thickening at the steps) are compared as well and used to explain why the results come out as they do.
+
+**If you only want the recommended method**, go to [Choosing how to make the mask](#choosing-how-to-make-the-mask).
+There, a table gives the rule for each situation and the error measured in this example.
 
 ## Summary
 
@@ -316,13 +321,15 @@ The floodplain-width error and the channel area are the range of the means for e
 
 ## Choosing how to make the mask
 
-| Width | Rule | Conveyance width ÷ channel width measured in this example |
+**Recommended method** (channel mask and subgrid channel width together)
+
+| Situation | Rule | Conveyance width ÷ channel width measured in this example |
 |---|---|---|
-| Below 1 cell | Make the centreline one cell per column (8-connected) and give the channel width as the subgrid channel width | 0.99–1.00 (up to 0.6 cell). An oblique line of cells carries at most 0.71–0.89 cell |
-| 1 cell or more | Make every cell with a covered fraction of 5 % or more a channel cell, with a width of f·Δ (resolved for f ≈ 1) | Oblique rivers: 0.84–1.04 (1.2 cells), 0.90–1.03 (1.6–3 cells), 0.98–1.00 (6 and 10 cells). Along a grid axis: 1.00–1.20 (2 cells), 1.00–1.04 (10 cells). 45°: 1.02–1.22 (2 cells), 1.02–1.04 (10 cells) |
+| Rivers narrower than 1 cell | Make the centreline one cell per column (8-connected) and give the channel width as the subgrid channel width | 0.99–1.00 (up to 0.6 cell). An oblique line of cells carries at most 0.71–0.89 cell |
+| Rivers 1 cell wide or more | Make every cell with a covered fraction of 5 % or more a channel cell, with a width of f·Δ (resolved for f ≈ 1) | Oblique rivers: 0.84–1.04 (1.2 cells), 0.90–1.03 (1.6–3 cells), 0.98–1.00 (6 and 10 cells). Along a grid axis: 1.00–1.20 (2 cells), 1.00–1.04 (10 cells). 45°: 1.02–1.22 (2 cells), 1.02–1.04 (10 cells) |
 | Bends | The same (no thickening needed) | Backwater difference −1.0 to −0.1 cm (2 cells wide, radius 2.5–7.5 times the width) |
 | Reaches along a grid axis with banks inside cells | Add up the covered fraction column by column and pack it, from the cell nearest the centreline, into "resolved cells + one cell of the remaining width" | 0.97–1.14 (1.2–2.5 cells wide; "Channel cells side by side" in section 5) |
-| When the floodplain area should be kept (accepting errors in the channel level) | Raise the cutoff to 30 % (2 cells wide or more). To remove the error, resolve cells above a 50 % threshold | Error in floodplain width −0.4 / 0 cell (−0.9 with a 5 % cutoff). Conveyance on oblique rivers 2 cells wide 0.90–1.01 / 0.73–1.03 (section 7) |
+| When the floodplain area should be kept (accepting errors in the channel level) | Raise the cutoff to 30 % (2 cells wide or more). To remove the error, resolve cells above a 50 % threshold (the simple method) | Error in floodplain width −0.4 / 0 cell (−0.9 with a 5 % cutoff). Conveyance on oblique rivers 2 cells wide 0.90–1.01 / 0.73–1.03 (section 7) |
 
 - The covered fraction is obtained from the area of the channel polygon clipped by each coarse cell, or from the number
   of cells of a high-resolution channel mask. Forgetting the cutoff (5 %) still keeps oblique rivers
@@ -338,9 +345,23 @@ The floodplain-width error and the channel area are the range of the means for e
   backwater flooding), keep the cutoff low, since the overflow is sensitive to the channel level. When looking at the
   floodplain itself (pluvial flooding, ponding of rain, the extent of flooding with the river level given at boundaries),
   consider raising the cutoff (section 7).
-- The procedure and guides to the errors are summed up in
-  [Channels](../../../docs/en/users_guide/channel.md#making-the-channel-mask-and-width-coarse-grids) of the user's
-  guide.
+
+**Simple method** (channel mask alone)
+
+Make the cells with a covered fraction of 50 % or more channel cells and give no channel width (no `fn_width`). This is
+the rule "≥ 50 % covered resolved" of this example. It is easy to make, but use it only for first rough estimates, and
+remake the reaches whose stage you read with the recommended method.
+
+- **The conveyance changes greatly**: on rivers 1.2–3 cells wide, 0.40–1.03 times on oblique rivers, 0.62–1.67 times
+  along a grid axis and 0.59–1.39 times at 45°. Even oblique rivers 6 and 10 cells wide give 0.90–1.01 times.
+- **Bends give too much backwater**: in a bend of a river 2 cells wide, the backwater upstream comes out 1.7–7.5 cm
+  larger than on the fine grid.
+- **Below one cell wide, the channel mask often breaks apart.**
+- **Errors can cancel and seem to fit**: the direction of the error changes from place to place.
+- **The floodplain width along the river has almost no error** (section 7).
+
+The procedure and guides to the errors of both methods are summed up in
+[Channels](../../../docs/en/users_guide/channel.md#making-the-channel-mask-and-width-coarse-grids) of the user's guide.
 
 ## Tables
 
@@ -521,7 +542,7 @@ fine-grid cases (Δx = 20 m; 30 s to 2 min each with 4 threads) one at a time. C
 - **The fine grid is not converged either**: even at Δx = 20 m a 6-cell river at 11.3° gives 0.88 times.
 - **Not run with MPI.**
 
-Related: [Channel](../../../docs/en/users_guide/channel.md) (subgrid channel width, levees),
+Related: [Channels](../../../docs/en/users_guide/channel.md) (subgrid channel width, levees),
 [Channel models](../../../docs/en/users_guide/channel_models.md) §2 (formulation and accuracy limits of the subgrid
 channel width), [Advection scheme](../../../docs/en/users_guide/advection.md) (treatment of virtual walls and films on
 the banks).
