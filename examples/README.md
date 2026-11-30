@@ -39,6 +39,8 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [terminal_lake/](terminal_lake/) | 流入が減った出口のない湖が縮んで濃くなり、陸地に残った塩が、水位が戻ると溶ける過程を見る | 水質 fn_wq(水平の混合 wq_diff・溶解度 wq_csat・溶解の速さ wq_kdis)、蒸発散 fn_evap、内部ソース、時間の圧縮 |
 | [estuary_barrage/](estuary_barrage/) | 感潮河川を遡上する塩水くさびと、河床から周辺の帯水層への塩水侵入に、河口堰の有無が与える影響を見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・交換の淡塩配分 f_salt_exch)、潮位、Green-Ampt、地下水の側方流、河床交換能 f_gwbed |
 | [coastal_salinity_recovery/](coastal_salinity_recovery/) | 津波で浸水した低地の地表の浸水は数日で消えても、しみ込んだ海水は帯水層に何年も残ることを見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・構造物による塩水層の転送 f_salt_struct・塩水の台帳 salt.csv)、潮位、構造物のポンプ、Green-Ampt、地下水の側方流、井戸揚水、再開による段の連結、時間の圧縮 |
+| [freshlens_lab/](freshlens_lab/) | 淡水レンズを作る室内実験(石田ら 2016)の界面の降下を計算と比べ、仮定した値の影響を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界)、地下水の側方流、Green-Ampt |
+| [freshlens_island/](freshlens_island/) | 多良間島に似せた島の淡水レンズを観測の塩淡境界と比べ、海面上昇の影響を 3 通りの島で試す | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・塩水の台帳 salt.csv)、潮位 fn_tide、地下水の側方流、Green-Ampt、再開による分岐 f_state_restore |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
 | [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
 | [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
@@ -109,6 +111,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 灌漑(塩を含む水)→ 浸透 → 蒸発散(水だけが抜ける)→ 土の塩の集積 → 地下水の流れ → 排水路(届く範囲だけ塩が出る): [irrigation_salt/](irrigation_salt/)。
 - 流入の減少 → 湖の縮小 → 蒸発による濃縮 → 析出 → 陸地化した湖底に残る塩 → 水位の回復 → 溶解(物質の溶解度と析出物の溶けやすさで変わる): [terminal_lake/](terminal_lake/)。
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。
+- 雨の涵養 → 海水の上に浮かぶ淡水レンズ → 海への流出と釣り合う定常 → 海面の上昇でレンズが変わる(海岸線の後退と帯水層の底の深さで違う): [freshlens_island/](freshlens_island/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
 - 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(前半の保存から決壊を続ける。仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。

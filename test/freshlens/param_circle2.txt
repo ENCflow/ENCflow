@@ -1,0 +1,94 @@
+!======================================================================
+! freshlens 構成 1b: 構成 1(param_circle.txt)を粗い格子 Δx = 0.2 m で(収束の次数の確かめ)
+!   半径 a = 1.1 m の円の島(Δx = 0.2 m。ほかは構成 1 と同じ)。帯水層は地表 1.05 m・
+!   底 0 m、海面 H = 0.85 m(潮位の固定値)。初期は海面まで全層が塩水(salt_hgs0)。
+!   一様な涵養 R = 6.8 mm/h(石田ら 2016 の室内実験の降雨の 1/10。論文 §5.2 で定常の
+!   淡水レンズを作るのに要るとした条件)を浸透能の非常に大きい Green-Ampt で地下へ入れ、
+!   定常の淡水レンズを作る。K = 1.7e-4 m/s・有効間隙率 0.4・ρs/ρf = 1.03(γ = 0.03)。
+!   Dupuit–Ghyben–Herzberg の円の島の解(Fetter 1972)と比べる:
+!     Strack(1976)の放流ポテンシャル Φ = (1+γ)(η−H)²/(2γ) が
+!     Φ = R (a² − r²)/(4K) になり、界面 ζ = H − (η − H)/γ
+!   検定は Check_freshlens.py order(構成 1 と比べた Φ の傾きの誤差の比 = 格子の大きさの比)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 12.0                 ! 時間刻み (s)。地下水の側方流の安定条件 13.4 s 以下
+  t0 = 0
+  tt = 2160000              ! 計算終了時刻 (s) = 600 時間(定常までの助走を含む)
+  dt_disp = 180000          ! 画面表示の間隔 (s)
+  dt_file = 180000          ! 分布出力の間隔 (s) = 50 時間
+  dt_recrd = 180000         ! 塩水の台帳 salt.csv の記録間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data_freshlens'
+  dir_result = 'result_circle2'
+  f_output_mode = 2         ! bil(float32): 水位の起伏を丸めなしで読む
+  f_out_hg = 1              ! Hg・Hgs の分布
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0               ! 地表は乾いた状態から
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 15
+  ny = 15
+  dx = 0.2
+  dy = 0.2
+  f_ztype = 0
+  z0 = 1.05                 ! 地表面 (m)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2            ! 領域マスクを海域マスクから作る
+  fn_sw = 'sw_circle2.txt'  ! 島の外が海(make_input.py)
+  f_sdtype = 0
+  sd0 = 1.05                ! 土層厚 (m)。帯水層の底 = 0 m
+  sy0 = 0.4                 ! 有効間隙率(界面の移動と水位の変化の両方に使う)
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 6.8       ! 涵養 6.8 mm/h(一定)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.85                ! 海面 H (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(雨をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6        ! 1 m/s: 浸透 = min(K_sv dt, h, 空き容量)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 612.0        ! K = 1.7e-4 m/s(石田ら 2016 の豊浦砂の定水位透水試験)
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1030.0        ! γ = 0.03(論文 §5.2 の計算と同じ)
+  salt_hgs0 = 0.34          ! 初期は海面まで全層が塩水(0.85 m × 0.4)
+/

@@ -14,13 +14,14 @@
 #                   GitHub の 1 ジョブの上限 360 分に迫るため。developer.md §10)
 #     bmi         : CSDMS bmi-tester 適合性+BMI 経由実行の逐次 reference 一致
 #                   +多格子(bmi_nest)・機能依存変数(bmi_vars)・ダム(bmi_dam)の受け入れ試験
-#     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケース
+#     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースと、
+#                   2026-11-30 に足した freshlens の 6 ケース
 #                   (VERIFY_CASES)を release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。ci.yml の
 #                   逐次のジョブが 30 分の制限で打ち切られていたため。developer.md §10)
-#     verify-mpi  : そのうち 3 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank と、
-#                   2026-11-28 に足した vchannel)を release MPI np=2 で
+#     verify-mpi  : そのうち 4 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank と、
+#                   2026-11-28 に足した vchannel、2026-11-30 に足した freshlens)を release MPI np=2 で
 #                   (ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
-#   VERIFY_CASES の 5 ケース:
+#   VERIFY_CASES の 6 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
 #     位置・格子の向きによらないことは、側方面の扱い f_advection_lateral = 1(古い値の組み合わせ)と、深くて遅い隣の
@@ -44,6 +45,10 @@
 #     driftwood は、流木の材積保存・集積の抵抗による堰上げの解析解・カルバートの流量則と流入口の捕捉の検定で、
 #     逐次だけで回す(Run_MPI.sh の逐次の保存状態とのバイト比較は、-Ofast のビルド間の差で警告扱いになるので、
 #     MPI には足さない)
+#     freshlens は、円・楕円の島の定常の淡水レンズ(淡塩2層の地下の塩水 zone と海側境界)を Dupuit–Ghyben–Herzberg の
+#     厳密解と比べ、Strack のポテンシャルの傾き・一次の収束・再開の往復を判定する検定(逐次 1 スレッドで 5 分ほど。
+#     developer.md §149.3)。逐次と MPI の両方で回す(np = 2 では島が帯の境をまたぐ。Run_MPI.sh は楕円の島と再開の
+#     構成を np = 1 と分布出力・Log でバイト比較する)
 #   手動実行は workflow_dispatch から。
 name: Nightly
 
@@ -61,9 +66,10 @@ env:
   # reference がコミットされている回帰ケース(比較込みで PASS/FAIL 判定)
   REF_CASES: wave dambreak frost pump conduit salt coastal_drain damwq damops gwseep kdpart sewer_wq splash tide chichibu chichibu_cond vzcol vzzone sfzone wfshoal wfshadow wfcurrent wfdoppler wfsed paddy
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
-  # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood
-  VERIFY_MPI_CASES: tjunction stairbank vchannel
+  # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
+  # 淡水レンズの freshlens)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens
 
 jobs:
   full-serial:
