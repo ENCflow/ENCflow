@@ -49,7 +49,8 @@
   ! 底層重力流の界面 Manning 粗度
   salt_ni = 0.025
 
-  ! 初期の地表塩水層厚(既存 h の内数として指定。min(h, 値) に切り詰め)
+  ! 初期の地表塩水層厚(既存 h の内数として指定。min(h, 値) に切り詰め)。
+  ! 保存状態から始めるとき(f_state_restore)は使われない(下の salt_hgs0 も同じ)
   salt_hss0 = 0.0
   !fn_salt_hss0 = "hss0.txt"
 

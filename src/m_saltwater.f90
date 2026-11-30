@@ -69,7 +69,8 @@ module m_saltwater
   !
   ! 【初期値】salt_hss0(既存 h のうち塩水と見なす厚。min(h, 値))/
   !  salt_hgs0(塩水の追加投入 = hgs と hg の両方に加算)。分布はマップ
-  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は復元値が勝つ
+  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は置かない(復元値が勝つ。
+  !  2026-11-30 までは hgs0 を復元した hg に加算していた。§149.1)
   !
   ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面)。
   !  restore 時に自ファイルが無ければ par_stop(契約5)
@@ -321,15 +322,24 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     allocate(s%fxsli(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%fxslo(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
-  if (len_trim(fn_salt_hss0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
-  else if (salt_hss0 > 0.0) then
-    s%hss(:,:) = salt_hss0
-  end if
-  if (len_trim(fn_salt_hgs0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
-  else if (salt_hgs0 > 0.0) then
-    s%hgs(:,:) = salt_hgs0
+  ! 初期値は保存状態から始めるときは置かない(復元値が勝つ。gwflow の gw_sat0 と同じ
+  ! 意味論。hgs0 は合計 hg にも加算するので、置くと復元した hg に初期の塩水が二重に
+  ! 足されていた。developer.md §149.1)。判定は namelist 由来で全ランク同一
+  if (p%f_state_restore <= 0) then
+    if (len_trim(fn_salt_hss0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
+    else if (salt_hss0 > 0.0) then
+      s%hss(:,:) = salt_hss0
+    end if
+    if (len_trim(fn_salt_hgs0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
+    else if (salt_hgs0 > 0.0) then
+      s%hgs(:,:) = salt_hgs0
+    end if
+  else if (len_trim(fn_salt_hss0) > 0 .or. len_trim(fn_salt_hgs0) > 0 &
+           .or. salt_hss0 > 0.0 .or. salt_hgs0 > 0.0) then
+    call par_info("saltwater: salt_hss0 / salt_hgs0 are not used when restoring " &
+                  // "(the saved state is used)")
   end if
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh

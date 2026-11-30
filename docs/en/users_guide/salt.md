@@ -94,8 +94,8 @@ the lateral K and specific yield are shared).
 | salt_rhof / salt_rhos | 1000 / 1025 | Fresh / salt densities (kg/m3); they set eps |
 | salt_alpha | 1.0 | Barotropic advection share of the salt layer, alpha (the bottom layer carries less of the flow; 1 = concentration-proportional) |
 | salt_ni | 0.025 | Interfacial Manning roughness of the bottom gravity current |
-| salt_hss0 / fn_salt_hss0 | 0 / - | Initial surface salt-layer thickness (specified as part of the existing h; uniform value or a map) |
-| salt_hgs0 / fn_salt_hgs0 | 0 / - | Initial subsurface salt storage (**added salt water** - also added to Hg; uniform value or a map) |
+| salt_hss0 / fn_salt_hss0 | 0 / - | Initial surface salt-layer thickness (specified as part of the existing h; uniform value or a map). Not used when starting from a saved state ([restart](restart.md)) |
+| salt_hgs0 / fn_salt_hgs0 | 0 / - | Initial subsurface salt storage (**added salt water** - also added to Hg; uniform value or a map). Not used when starting from a saved state (until 2026-11-30 it was added once more to the restored Hg; developer.md §149.1) |
 | salt_eps | 1e-3 | Regularization amount for the dry test (m) |
 | salt_eps_h | 1e-2 | Linearization width of the gravity-current sqrt law (head difference, m) |
 | salt_diagratio | 1/3 | Diagonal partitioning (normally no need to change; the default is 1/3, the same as the default of `gw_diagratio`; 2/(2+sqrt(2)) before 2026-11-05). It shares the passage widths with the soil lateral flow (`f_gwlateral = 1`), so give the same value as `gw_diagratio` (a different value stops the run) |

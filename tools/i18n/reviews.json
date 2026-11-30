@@ -491,9 +491,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "8500046414033fb14a8c411db82950cbd2833ea9fa3ca689fedaf02070935ae1",
-      "target_sha256": "9a1b99a4cf2cb351d906f4f445c28447e72e7740132d840761918209486f64a4",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "70771a5b2a7aaff1ca6b6518e10750b343bfd0c4433561dc9d48f652692081c7",
+      "target_sha256": "b0460efe37334768d4c15ec8cabeb049a0a8215e8616d0efe723741613d3893e",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, restore fix: the changed table rows / sample comments were written in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -824,11 +824,11 @@
     {
       "source": "examples/List_samples/list_salt.txt",
       "target": "examples/List_samples/en/list_salt.txt",
-      "source_sha256": "f205f78801c6ee6ab911d6f8bd8fce09a9d81322b0e43be47ff9a30da6b87233",
-      "target_sha256": "65a5e0077ec26ad5d4412bfa6228ff4ea68d5015de538b66aeae62bc9f98787e",
-      "reviewer": "Claude (Claude Code session; added comment lines compared with the Japanese source; values, identifiers and commented-out state unchanged)",
+      "source_sha256": "0c9ff6e59a3189907c41c73d4d609c3482825beaf5a8d0041ba2a989975d4221",
+      "target_sha256": "f94d0790e3e1112caee5520bbd937f62029af2ee7f300c34147e8839a4749b20",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, restore fix: the changed table rows / sample comments were written in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/List_samples/list_seawall.txt",
