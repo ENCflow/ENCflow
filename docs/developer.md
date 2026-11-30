@@ -88,7 +88,7 @@
 ### 内部水理構造物・堤防・家屋
 
 - 現行: [内部水理構造物](users_guide/structure.md)・[構造物と境界の水理則の解説](users_guide/hydraulics.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md)・[家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md)
-- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)
+- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§148.8](developer/148.md)(淡塩2層の地表の重力流を家屋の空隙率に合わせる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)
 
 ### 降雨・気象・蒸発散・雪氷
 
@@ -98,7 +98,7 @@
 ### 地下水・淡塩
 
 - 現行: [地下水](users_guide/gwflow.md)・[地下水モデルの解説](users_guide/gwflow_models.md)・[淡塩2層](users_guide/salt.md)。既定値は [§64](developer/064.md)
-- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)
+- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)・[§148.8](developer/148.md)(地表の塩水層の重力流を家屋の空隙率に合わせる)
 
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 

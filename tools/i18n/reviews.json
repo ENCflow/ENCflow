@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "5d4e6544c77ba05fac594a2c7690bae8c51c475b83658b4912be617842a7e118",
-      "target_sha256": "6566fb2ced569005002eef13999661254692e587f50d453789b655064a3896bc",
+      "source_sha256": "dca2f28fcc47d9031657af9b26db1c8c4b3b98090e52b6efc95f30393e3db1da",
+      "target_sha256": "e67d4c6af857a224da8d280bc67158e10fffc7071e57b98cf97b4fcfaf69047f",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -4649,11 +4649,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "a12a6c8d986d081bdaf157d0599aeb4bf2febaac43e8ee1d308ed670bab09362",
-      "target_sha256": "e20b22e24e8186112991f2f02ca4f7cf2755d5f6cba941b35d901d24806b456b",
+      "source_sha256": "c0391d76cfa42ab64831958cfbdc336947f0825ed8a831462be889d6dc216c43",
+      "target_sha256": "ad9547af4af0fe986bf548bcac670448ee1355a357442f82beb89cd5c2c639a7",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5846,11 +5846,11 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "0f856d9832993e7dc5848f9303378af23c67c36d8da92a483e99217abcfbc3ee",
-      "target_sha256": "94c3a91e77b16cd75a2e2dd364f6991c385a1124a5c8caf46690d2b887012484",
+      "source_sha256": "6edb22b3ae3063ad81f27c0a0aa52c0b6777896e7fae5b694556b00fdc7362c2",
+      "target_sha256": "a489b7aabda5e0c8556c73a398b7be2a14a2de65bebdc6015b9ec09e1442cfae",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "test/sedfeed/README.md",

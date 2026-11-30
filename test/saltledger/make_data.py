@@ -50,4 +50,9 @@ write("hgs0_slope.txt", [[0.8 * (z + 1.0) * 0.2 for z in zrow] for _ in range(ny
 # --- exingv: exin と同じ箱(8 × 8 セル)に、家屋の空隙率 0.8 を一様に与える(浸透の淡塩配分が家屋の空隙率の
 #     セルでも地表と地下の体積を合わせること。developer.md §148.7)---
 write("gv_exingv.txt", [[0.8] * 8 for _ in range(8)], "%.2f")
+# --- lockgv: 16 × 8 セルの平らな閉じた箱(水深 1 m の静水)。西半分(列 1〜8)の底に 0.5 m の塩水層。家屋の空隙率は
+#     0.4・0.7・1.0 を (列 + 2 × 行) の 3 の剰余で並べ、塩水の重力流が空隙率の違うセルのあいだを流れる構成にする
+#     (developer.md §148.8)---
+write("hss_lock.txt", [[0.5 if i < 8 else 0.0 for i in range(16)] for _ in range(8)])
+write("gv_lock.txt", [[(0.4, 0.7, 1.0)[(i + 2 * j) % 3] for i in range(16)] for j in range(8)], "%.2f")
 print("wrote", sorted(os.listdir(D)))
