@@ -124,7 +124,13 @@ become an "all salt, water level = tide level" boundary:
 - **Subsurface**: salt water is exchanged in both directions between
   the aquifer and the sea according to the head difference; fresh water
   only discharges to the sea (there is no fresh water in the sea).
-  Tidal variations are reflected directly in the boundary head.
+  Tidal variations are reflected directly in the boundary head. The
+  thickness through which the exchange passes is the mean of the layer
+  thicknesses of the land cell and the sea cell (for fresh water flowing
+  out to the sea, the mean of the landward fresh-water thickness and 0 on
+  the sea side = half the landward thickness; from 2026-11-30. Before that
+  it was the landward fresh-water thickness itself, and freshwater lenses
+  came out a few percent too thin; developer.md §149.2).
 - **Surface**: seawater that runs up over land at high tide or in a
   storm surge is tracked as salt water (and salt water that returns to
   the sea disappears). The salt layer of the sea cells is aligned from the

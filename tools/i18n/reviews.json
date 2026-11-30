@@ -491,9 +491,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "70771a5b2a7aaff1ca6b6518e10750b343bfd0c4433561dc9d48f652692081c7",
-      "target_sha256": "b0460efe37334768d4c15ec8cabeb049a0a8215e8616d0efe723741613d3893e",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, restore fix: the changed table rows / sample comments were written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "3f921219d52bbd49ad4b970b1f3c5bedefd7542886dd7491cb78a2fbf9f35a10",
+      "target_sha256": "2d6b3945fd29165a2c355a183911c67094375abe6b896933cfcc33a29225639b",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, sea-boundary change: the added sentence on the exchange thickness was written in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -1985,38 +1985,38 @@
     {
       "source": "examples/coastal_salinity_recovery/README.md",
       "target": "examples/coastal_salinity_recovery/en/README.md",
-      "source_sha256": "359690a9b3a2f68205f1fac033c23e312558ae513cc0d2d592c78e0132661ec8",
-      "target_sha256": "2017ddf9519a5b0325cfa89e56056093b1c710216ea23ffa4cb2d1fc21056f20",
-      "reviewer": "Claude (Claude Code session; full text compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "source_sha256": "9de789b557d9efc9eb611a11cae21c0983483db9169a2055db3cee90943e3d32",
+      "target_sha256": "2f98308f5c112899d8d721af66a17640a9dec7c37e1cd6177c52e1c4ba417d63",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, sea-boundary change: every changed number in the Japanese and English README was replaced from the same re-run (plot_results.py output and the salt ledgers) and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/flood.png",
       "target": "examples/coastal_salinity_recovery/en/figs/flood.png",
-      "source_sha256": "ec63c95b7ab359015c1b85870cac2e352c72a295e38c479f75bc87b0b841b653",
-      "target_sha256": "b975ad8ab183f385ae83aec5eb3bc4a398f1c94ab37f76218c29813d67dd27c7",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "2246443a863206dbed78ffdc17ae79cc856ec52ad595d7c4490a3a34ab5ab374",
+      "target_sha256": "aa2ace9b4ab334b63e2bddbcc659c58b8e5e6dd79b89e8bb8d40f4dcaf9e7aaa",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/recovery.png",
       "target": "examples/coastal_salinity_recovery/en/figs/recovery.png",
-      "source_sha256": "2a8ab564219f4170045e81615f88faec959c57799b9d0e08e18b82a8b3471e3d",
-      "target_sha256": "ec3ee920510ee309b9741d469df4680880e962c5513084ee9c1d59a2d36d31d4",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "d75ca888598a4860c428e86ff73c0e1fd53b7848c94a19144758b9792740124e",
+      "target_sha256": "ed030b4959c11024afdc177ea24ad350b1088d9a76f17afadd0b8f8b3044cc54",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/section.png",
       "target": "examples/coastal_salinity_recovery/en/figs/section.png",
-      "source_sha256": "b19f1d51e8e6b8558ad4f13758efcc56f47590ddfb2e9d52d3bb2c28f5dd6ae1",
-      "target_sha256": "681b070ba5d62624485a8362c6ba0d9bdd58aa549a11ac9719ba52cbf19ff208",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "7402b8bbed497199ac17b77d5ef1778c8a0e741dff2b3fb91af1ee04d6f8f346",
+      "target_sha256": "6926ae493d5d814f3f5704331145df7771703a068f61cd5154bb2525305aa9e5",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/setup.png",
