@@ -294,14 +294,21 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   applies to the salt-zone flux at the boundary between river and non-river
   cells, in the same form (capacity × passage width × saturated salt
   thickness).
-- In cells with a building porosity (fn_gv), the gravity current of the surface salt layer is counted
-  in the same way as the water: the edge discharge is multiplied by the edge passage ratio (the harmonic
-  mean of the porosities of the two cells), and the change of the salt-layer thickness is counted as a
-  column in the voids between the buildings, so the volume of surface salt water is conserved when the
-  salt layer flows between cells of different porosity (lockgv of
+- In cells with a building porosity (fn_gv) and with a subgrid channel width (fn_width), the gravity
+  current of the surface salt layer is counted in the same way as the water: the edge discharge is
+  multiplied by the edge passage ratio (the harmonic mean of the porosities of the two cells) and by the
+  width cap of edges between channel cells ([channel models](channel_models.md) §2; the same as the
+  shallow-water flow), and the change of the salt-layer thickness is counted as a column in the voids
+  between the buildings and on the channel's plan area, so the volume of surface salt water is conserved
+  when the salt layer flows between cells of different porosity or channel width (lockgv and lockwf of
   [test/saltledger](../../../test/saltledger/en/README.md)). The exchange by infiltration and exfiltration
   is also converted to match the volumes (exingv of the same test). Until 2026-11-30 the gravity current
-  did not count the porosity and the volume was not conserved (developer.md §148.8).
+  counted neither the porosity nor the channel width, and the volume was not conserved (developer.md
+  §148.8, §148.9).
+- In cells with a cross-section shape σ ([channel models](channel_models.md) §3), the exchanges such as
+  exfiltration distribute the salt layer as a rectangular-equivalent thickness, while the gravity current's
+  water level and the consistency clamp treat the salt layer as a height (our own simplification, left as
+  it is; the size of the mismatch has not been checked; [handoff 00aq](../../handoff/00aq.md)).
 - The gravity current of the surface salt layer (salt water spreading along
   the bottom) lets only the salt water above the **sill** of each cell boundary
   cross. The sill is the higher of the two ground elevations, or the crest of a
