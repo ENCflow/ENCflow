@@ -34,7 +34,8 @@
   塩水の浸入・後退。平衡界面は Ghyben–Herzberg 関係[^bear79]
   $`z_s = h_f/\varepsilon`$(海面下の界面深さは海面上の淡水頭の
   $`1/\varepsilon`$ 倍。海水では約 40 倍)に従います。
-- **淡水レンズ**(涵養があるとき)、**塩水くさび**の準定常位置。
+- **淡水レンズ**(涵養があるとき)、**塩水くさび**の準定常位置。島の定常の淡水レンズは
+  Dupuit–Ghyben–Herzberg の厳密解と比べて確かめています([検証・例題](#検証例題))。
 - **高潮・津波の遡上と塩水の行き先**: 遡上した海水は塩水として地表を
   流れます(浅水流の移流に相乗り)。
 - **河川・地表から帯水層への塩水の侵入と湧出**: 地表と地下の両方の塩水層が
@@ -88,6 +89,7 @@ f_gwlateral=1([地下水の章](gwflow.md)。側方 K と比湧水量を共有)�
 | 型 | f_salt_surf / f_salt_gw | salt_rhos (kg/m³) | 初期塩水 | 組で使う機能 | 備考 |
 |---|---|---|---|---|---|
 | 海岸帯水層の塩水くさび(Ghyben-Herzberg) | 0 / 1 | 1025 | fn_salt_hgs0 で海岸沿いに既往の塩水面、または無塩から浸入を待つ | f_gwlateral=1、K_sh 3600〜36000 mm/h(砂質帯水層 1e-3〜1e-2 m/s)、sy0 0.2〜0.3、sd0 = 帯水層厚 5〜20 m | 涵養(降雨+Green-Ampt)があれば淡水レンズが現れる |
+| 島の淡水レンズ(海面上昇の影響) | 0 / 1 | 1025 | 海面まで全層が塩水(fn_salt_hgs0 = 有効間隙率 ×(海面 − 底))から定常へ | 降雨 + Green-Ampt(涵養を直接与える)、f_gwlateral=1、島の外を海域マスク + fn_tide | 定常までに、レンズの淡水の体積を年間の涵養量で割った時間の 10 倍ほどかかる(台帳 `salt.csv` の vol_gw_m3 が落ち着くまで回す)。海面上昇は保存状態から潮位を上げて再開する(海岸線が動くなら海面ごとに初めから。下の「制約・注意」)。例題 [examples/freshlens_island](../../examples/freshlens_island/) |
 | 河口・感潮河川の塩水くさび | 1 / 0 | 1025(湾奥の汽水 1005〜1015) | 0 | fn_tide + 区間流入(河川流量) | salt_ni 0.02〜0.03、salt_alpha 0.5〜1 でくさびの位置を校正 |
 | 河口堰と周辺地盤の塩水化 | 1 / 1(f_salt_exch は既定の 1) | 1025 | 海底下の帯水層に fn_salt_hgs0 | fn_tide + 区間流入 + Green-Ampt + f_gwlateral=1。堰は地形の段(天端を満潮位より高く) | 例題 [examples/estuary_barrage](../../examples/estuary_barrage/)。陸の帯水層は空から始まるので、出水と降雨で淡水を満たす前段を置く |
 | 高潮・津波の遡上海水の行き先 | 1 / 0 | 1025 | 0 | 潮位(高潮)か境界入射(津波)+ 海岸堤防 | 混合は解かない = 塩水の遡上範囲と排水先の把握。入った量・出た量は台帳 `salt.csv` |
@@ -262,6 +264,21 @@ f_gwlateral=1([地下水の章](gwflow.md)。側方 K と比湧水量を共有)�
   §47.7)。地下水の更新間隔
   dt_gwflow を dt より長くしたときは、地下の塩水の処理も同じ間隔・同じ実効刻みで
   行われます。
+- 淡水レンズの厚さには、格子の大きさにほぼ比例する離散の誤差があります。円の島の半径を 11 セルで表すと、淡水の
+  放流ポテンシャル(Strack[^strack76])の勾配が厳密解より 2.8 % 小さく(レンズがわずかに薄い)、Δx を 2 倍にすると
+  5.8 % になります(上の項目の、流れ出る水の組成を上流側のセルの塩水割合にそろえる扱いによる 1 次の誤差。淡水が
+  帯水層の底まで届く範囲では生じない)。中央の地下水位は、階段状の海岸線を実効的にどこに置くか(陸のセルの外縁と
+  海のセルの中心の間)でも、厳密解と数 % 違います([test/freshlens](../../test/freshlens/))。
+- 海に接する陸のセルでは、定常でも、同じステップの中で塩水が海から入って出ます(円の島で、海への淡水の流出量の
+  1.5 % 程度)。正味は 0 ですが、台帳 `salt.csv` の `in_sea_gw_m3`・`out_sea_gw_m3` は定常でも増え続け、塩水の体積が
+  落ち着くまでの時間が長くなります(developer.md §149.2)。そのセルで地下水面が地表に届いて湧水があると、出入りが
+  涵養の半分ほどに増え、内陸の界面が Ghyben–Herzberg の関係より 0.1〜0.2 m 高いまま定常になります(時間刻みで変わる。
+  [examples/freshlens_island](../../examples/freshlens_island/) の低い島。[handoff 00au](../handoff/00au.md))。
+- 計算領域の端(領域マスクの外)と海域が接する角の陸のセルでは、海との交換の通水能が 5/6 になります(海との交換は、
+  領域の外で塞がれた斜めの配分を軸の辺へ振り替えないため)。四方を海に囲まれた島では起きません。
+- 保存状態から再開するときに海域マスクを変えると(海面上昇で沈む陸を海にする)、新しく海にしたセルの水深は 0 の
+  ままで、潮位の水柱 hsea0 が入りません。海岸線が動く計算は、海面ごとに初めから回してください
+  ([handoff 00au](../handoff/00au.md))。
 
 ## パラメータと既定値の根拠
 
@@ -302,9 +319,18 @@ f_gwlateral=1([地下水の章](gwflow.md)。側方 K と比湧水量を共有)�
   蒸発で縮んだ分、構造物による転送 f_salt_struct = 0・1・2、浸透・湧出の配分、地下の海側境界、井戸の揚水)。
 - [examples/coastal_salinity_recovery](../../examples/coastal_salinity_recovery/): 津波・高潮で浸かった低地の
   海水の排水と、帯水層に入った塩水のその後(排水の速さと井戸の揚水の続け方の比較)。
+- [test/freshlens](../../test/freshlens/): 円・楕円の島の定常の淡水レンズを Dupuit–Ghyben–Herzberg の厳密解
+  (Strack[^strack76] の放流ポテンシャル)と比べ、勾配・海岸の位置・Ghyben–Herzberg の関係・淡水が底まで届く範囲と、
+  格子を粗くしたときの 1 次の収束、再開の往復を確かめる。
+- [examples/freshlens_lab](../../examples/freshlens_lab/): 淡水レンズの室内実験(石田ら 2016)との比較。中央の淡水域が
+  下がる速さは合うが、淡水が届く時刻は計算が 0.7〜1.9 時間早く、実験の再現にはならない(水槽の鉛直の流れと、水面より
+  上の毛管水帯を表さないため)。
+- [examples/freshlens_island](../../examples/freshlens_island/): 多良間島に似せた島の淡水レンズと観測の塩淡境界の比較と、
+  海面上昇(+0.5・+1.0 m)の模擬実験(崖の海岸の島・帯水層の底が浅い島・低い島)。
 - 書式の実例: [examples/List_samples/list_salt.txt](../../examples/List_samples/list_salt.txt)。
 
 ## 参考文献
 
 [^bear79]: Bear, J. (1979): *Hydraulics of Groundwater*. McGraw-Hill, New York.(鋭利界面近似と Ghyben–Herzberg 関係)
 [^bakker13]: Bakker, M., Schaars, F., Hughes, J. D., Langevin, C. D. and Dausman, A. M. (2013): Documentation of the Seawater Intrusion (SWI2) Package for MODFLOW. *U.S. Geological Survey Techniques and Methods*, 6-A46.(2 zone 鋭利界面法の実用実装)
+[^strack76]: Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers. *Water Resources Research*, 12(6), 1165–1174.(淡水と塩水の 2 つの zone を 1 つの放流ポテンシャルで表す定常の解)

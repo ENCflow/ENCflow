@@ -491,9 +491,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "3f921219d52bbd49ad4b970b1f3c5bedefd7542886dd7491cb78a2fbf9f35a10",
-      "target_sha256": "2d6b3945fd29165a2c355a183911c67094375abe6b896933cfcc33a29225639b",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, sea-boundary change: the added sentence on the exchange thickness was written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "b4f55d702adadbe268f3ac6f742ac3332156b590bba8a8ea8f51685dd59fa84d",
+      "target_sha256": "00fe2dda28c6899edca3791144beff56c806e2137ace315a1d5fd40661cf2d4c",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fb1f65c430af208c086856773f57d488cc7eb2a2f3e9d4181a096aeb4802800d",
-      "target_sha256": "802c6ab981e110e147b10ce71192f8ab28ffa7a28efda6d7a622d894c8189e76",
-      "reviewer": "Claude (Claude Code session; examples one per line with verification cases, rows shared across sections, 5 new phenomenon rows and 27 unsupported rows with key points, end table removed, lava/shield/strato/urban key points corrected; both versions generated from one spec with the same rows (125, 27 unsupported) and items (111), pairs compared for meaning and mechanically for identical links, parameter names and numbers; links and anchors checked)",
+      "source_sha256": "849786a003e7f518af96f717d49a0f86e8a276038fe21e5618716d4081384dec",
+      "target_sha256": "4a4b5f6e912f70437de73bd8ce0e3500a61636f64d774019077e5aea308a0834",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -932,11 +932,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "35721071d36ad0efd46d8ae9ed94eea98b1c94331bdf4b4760e9c0287e52a0aa",
-      "target_sha256": "accc5050c167378bfaea0c07b9bdc1fedd149cf2bcbb6ed693e6759d7b643fed",
-      "reviewer": "Claude (Claude Code session; toce_urban placed right after levee_breach (surface inundation flow before the cases that add groundwater), the same order in both; rows themselves unchanged)",
+      "source_sha256": "86a3f6282a8390cae2c056b0f00c4ad09bc929593a1c4e7158a26c48906bfe6f",
+      "target_sha256": "1d2a11d0ad5b3bf1e443e55746c87f17c9c08a715583cba7c8758ddf1ac76cf5",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -2656,6 +2656,60 @@
       "reviewer": "Claude (Claude Code session; example reruns with f_opening_dynamic default 3)",
       "method": "assistant",
       "reviewed_on": "2026-10-31"
+    },
+    {
+      "source": "examples/freshlens_island/README.md",
+      "target": "examples/freshlens_island/en/README.md",
+      "source_sha256": "a4591b9c9982e240216acff99df7150e17284503b763af82cd8dff35255a4057",
+      "target_sha256": "8f349d3df5c59d8331a2b02e7b3fcc36e27ef6e40f126ec28f86f630deddc922",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_island/figs/tarama.png",
+      "target": "examples/freshlens_island/en/figs/tarama.png",
+      "source_sha256": "3d276b71ee75848ab025f20f774eba18fd3a35e09991231e7c4419e6df7a844e",
+      "target_sha256": "844142850dae0caba2faf5d88ad3048bdd71365d78d72fc225b3265ceb2542d4",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_lab/README.md",
+      "target": "examples/freshlens_lab/en/README.md",
+      "source_sha256": "06bb6e21ca7f07079d0678c804a76f81cabc981cf0d36ef1e60bff58c641375e",
+      "target_sha256": "7171b43a1f465cbe5aadd768c0ecda6bddc1dd61853df8837916f56776060d0d",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_lab/figs/arrival.png",
+      "target": "examples/freshlens_lab/en/figs/arrival.png",
+      "source_sha256": "6c9e0c88dad84e952cb0bbadf4857d3b390a1972b660fd955c426ce8d4602602",
+      "target_sha256": "583f7ccf85dd0de0cb2d0616f60e93ff6912df469dcebbdeee9383509c4a3d27",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_lab/figs/section.png",
+      "target": "examples/freshlens_lab/en/figs/section.png",
+      "source_sha256": "aba2b26d0ebe04f070041183df687e4540f95242366c6ce7ca4afe9aaab4ea3b",
+      "target_sha256": "24c25f868e17cd67eb55d8d91a48dfb2ffd154caca9b749f6a035fc061709e8e",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_lab/figs/steady.png",
+      "target": "examples/freshlens_lab/en/figs/steady.png",
+      "source_sha256": "51085e6d057ba426db380aeb8ecbfd26427cab6110b42c2c118c50aa65fae1f5",
+      "target_sha256": "b5cb4526657186a9723d178f44b504335b03d749b82ffa7acc5dae0a9d7c950c",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/glacier_valley/README.md",
@@ -4658,9 +4712,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "425c700ba41ed29b5a8df3a124ac213e5933b4b037f1512a85b93403776bda9b",
-      "target_sha256": "a66f2f28e5dc548b8761415b054113d20bb4fd3fb1b65380454f54004b4fc65d",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "43290a353ea3f59836169ded5028d1c68d6bce58fd1d5cdd9ca6fc34fd68f165",
+      "target_sha256": "6220e34880ffbef6fbfba1b0155c319d7570624f6c9bdbc5e4e1dadf54bf039a",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -5275,6 +5329,24 @@
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-21"
+    },
+    {
+      "source": "test/freshlens/README.md",
+      "target": "test/freshlens/en/README.md",
+      "source_sha256": "631d7024911d8dc7006cb7896a46e177e17ee441bc58ac1de54677db2cc8c0aa",
+      "target_sha256": "7153fe0a9468d53d4d736bc8be191c883566becb3be29edcbaec9b541069647f",
+      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "test/freshlens/figs/freshlens.png",
+      "target": "test/freshlens/en/figs/freshlens.png",
+      "source_sha256": "0fc983acef4e26ad6cfa992fc8c193eb2d591d76cdafd52845e4c88099c854d1",
+      "target_sha256": "028f59a020fc2179db9bded3e7fa083aa9b3cd43a2faafea6bf27de5f4ec30cd",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "test/frost/README.md",

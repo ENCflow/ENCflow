@@ -1,0 +1,2 @@
+# make_input.py が Run.sh・Run_MPI.sh の頭で書く海域マスク(生成物)
+data_freshlens/

@@ -1,0 +1,95 @@
+!======================================================================
+! freshlens 構成 2: 楕円の島の淡水レンズ(界面が帯水層の底に接する場合)
+!   半軸 A = 2.2 m(東西)・B = 1.1 m(南北)の楕円の島(Δx = 0.1 m)。帯水層・海面・
+!   初期・媒体は構成 1(param_circle.txt)と同じで、涵養だけを R = 68 mm/h(石田ら 2016 の
+!   室内実験の降雨)にする。涵養が大きいので、島の中央では淡水が帯水層の底まで届き、
+!   塩水は海岸沿いのくさびにだけ残る(界面が底に接する切り詰められたレンズ)。
+!   Strack(1976)の放流ポテンシャルは、界面が底より上の範囲で Φ = (1+γ)(η−H)²/(2γ)、
+!   淡水が底まで届く範囲で Φ = (η² − (1+γ)H²)/2 で、楕円の島では両方の範囲を通して
+!     Φ = C (1 − x²/A² − y²/B²)、C = R / (2K (1/A² + 1/B²))
+!   になる(Poisson 方程式 K∇²Φ = −R と海岸の Φ = 0 の厳密解)。界面が底に届く境(くさびの
+!   先端)は Φ = (1+γ)γH²/2 の等値線。
+!   検定は Check_freshlens.py ellipse(Φ の ρ² に対する傾き・先端の位置)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 3.0                  ! 時間刻み (s)。地下水の側方流の安定条件 3.36 s 以下
+  t0 = 0
+  tt = 216000               ! 計算終了時刻 (s) = 60 時間(定常までの助走を含む)
+  dt_disp = 21600           ! 画面表示の間隔 (s)
+  dt_file = 21600           ! 分布出力の間隔 (s) = 6 時間
+  dt_recrd = 21600          ! 塩水の台帳 salt.csv の記録間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data_freshlens'
+  dir_result = 'result_ellipse'
+  f_output_mode = 2         ! bil(float32): 水位の起伏を丸めなしで読む
+  f_out_hg = 1              ! Hg・Hgs の分布
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0               ! 地表は乾いた状態から
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 49
+  ny = 27
+  dx = 0.1
+  dy = 0.1
+  f_ztype = 0
+  z0 = 1.05                 ! 地表面 (m)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2            ! 領域マスクを海域マスクから作る
+  fn_sw = 'sw_ellipse.txt'  ! 島の外が海(make_input.py)
+  f_sdtype = 0
+  sd0 = 1.05                ! 土層厚 (m)。帯水層の底 = 0 m
+  sy0 = 0.4                 ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 68.0      ! 涵養 68 mm/h(一定)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.85                ! 海面 H (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(雨をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6        ! 1 m/s: 浸透 = min(K_sv dt, h, 空き容量)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 612.0        ! K = 1.7e-4 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1030.0        ! γ = 0.03
+  salt_hgs0 = 0.34          ! 初期は海面まで全層が塩水(0.85 m × 0.4)
+/

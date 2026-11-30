@@ -45,7 +45,9 @@ How to read the results (fields, ledgers, measurement columns, restart) is summa
   $`1/\varepsilon`$ times the freshwater head above it, about 40 for
   seawater).
 - **Freshwater lenses** (with recharge) and the quasi-steady position
-  of **salt wedges**.
+  of **salt wedges**. The steady freshwater lens of an island is checked
+  against the exact Dupuit–Ghyben–Herzberg solution ([Tests and
+  examples](#tests-and-examples)).
 - **Storm-surge / tsunami run-up and where the seawater goes**: the
   run-up seawater flows over land as salt water (riding on the
   shallow-water advection).
@@ -110,6 +112,7 @@ quantities).
 | Type | f_salt_surf / f_salt_gw | salt_rhos (kg/m³) | Initial salt water | Used together with | Notes |
 |---|---|---|---|---|---|
 | Coastal aquifer salt wedge (Ghyben-Herzberg) | 0 / 1 | 1025 | fn_salt_hgs0 with the existing salt-water surface along the coast, or start fresh and wait for intrusion | f_gwlateral=1, K_sh 3600-36000 mm/h (sandy aquifer 1e-3 to 1e-2 m/s), sy0 0.2-0.3, sd0 = aquifer thickness 5-20 m | With recharge (rainfall + Green-Ampt) a freshwater lens appears |
+| Freshwater lens of an island (effect of sea-level rise) | 0 / 1 | 1025 | Start from an aquifer that is salt over its full depth up to sea level (fn_salt_hgs0 = effective porosity × (sea level − base)) and run to the steady state | Rainfall + Green-Ampt (to give the recharge directly), f_gwlateral=1, the sea mask around the island + fn_tide | Reaching the steady state takes about ten times the volume of fresh water in the lens divided by the annual recharge (run until vol_gw_m3 in the ledger `salt.csv` settles). For a sea-level rise, restart from the saved state with a higher tide level (if the coastline moves, start again from the beginning for each sea level; see "Constraints and notes"). Example [examples/freshlens_island](../../../examples/freshlens_island/en/README.md) |
 | Estuary / tidal-river salt wedge | 1 / 0 | 1025 (brackish inner bay 1005-1015) | 0 | fn_tide + segment inflow (river discharge) | Calibrate the wedge position with salt_ni 0.02-0.03 and salt_alpha 0.5-1 |
 | Estuary barrage and salinization of the surrounding ground | 1 / 1 (f_salt_exch at its default 1) | 1025 | fn_salt_hgs0 for the aquifer under the sea | fn_tide + segment inflow + Green-Ampt + f_gwlateral=1. The barrage is a step in the terrain (crest above high water) | Example [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md). The land aquifer starts empty, so put a preliminary stage that fills it with fresh water from a flood and rainfall |
 | Where storm-surge / tsunami seawater goes | 1 / 0 | 1025 | 0 | Tide (surge) or boundary incidence (tsunami) + seawalls | Mixing is not solved = extent of the salt-water run-up and where it drains. The amounts that entered and left are in the ledger `salt.csv` |
@@ -338,6 +341,39 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   When the groundwater update interval dt_gwflow is longer than dt, the
   subsurface salt processing runs at the same interval with the same
   effective time step.
+- The thickness of a freshwater lens has a discretization error roughly
+  proportional to the cell size. With the radius of a circular island
+  resolved by 11 cells, the gradient of the discharge potential of the
+  fresh water (Strack[^strack76]) is 2.8 % smaller than the exact solution
+  (the lens is slightly too thin), and 5.8 % with twice the Δx (a
+  first-order error of the rule in the item above that aligns the
+  composition of the water leaving a cell with the salt fraction of the
+  upwind cell; it does not arise where the fresh water reaches the base of
+  the aquifer). The water table at the centre also differs from the exact
+  solution by a few percent depending on where the staircase coastline
+  effectively lies (between the outer edge of the land cells and the
+  centre of the sea cells) ([test/freshlens](../../../test/freshlens/en/README.md)).
+- In the land cells next to the sea, even in the steady state, salt water
+  comes in from the sea and goes out again within the same step (about
+  1.5 % of the outflow of fresh water to the sea on a circular island).
+  The net is zero, but `in_sea_gw_m3` and `out_sea_gw_m3` in the ledger
+  `salt.csv` keep growing in the steady state, and the salt-water volume
+  takes longer to settle (developer.md sec. 149.2). When the water table
+  in such a cell reaches the ground and seeps out, the in-and-out grows to
+  about half of the recharge, and the inland interface settles 0.1–0.2 m
+  above the Ghyben–Herzberg position (it changes with the time step; the
+  low island of [examples/freshlens_island](../../../examples/freshlens_island/en/README.md);
+  [handoff 00au](../../handoff/00au.md)).
+- In a land cell at a corner where the edge of the computational domain
+  (outside the domain mask) meets the sea, the conductance of the exchange
+  with the sea is 5/6 (the exchange with the sea does not move the share
+  of a diagonal blocked outside the domain to the axial sides). This does
+  not happen on an island surrounded by the sea on all sides.
+- If the sea mask is changed when restarting from a saved state (turning
+  land submerged by a sea-level rise into sea), the newly created sea cells
+  keep a water depth of 0 and do not get the water column hsea0 of the
+  tide. Run a calculation with a moving coastline from the beginning for
+  each sea level ([handoff 00au](../../handoff/00au.md)).
 
 ## Parameters and the basis of their defaults
 
@@ -380,9 +416,19 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   shrinkage by evaporation, transfer by structures f_salt_struct = 0, 1, 2, the split of infiltration and seepage, the subsurface sea boundary, well pumping).
 - [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): drainage of the seawater that flooded a lowland in a tsunami or storm surge,
   and what happens afterwards to the salt water that entered the aquifer (comparison of the drainage speed and of how well pumping is continued).
+- [test/freshlens](../../../test/freshlens/en/README.md): the steady freshwater lens of circular and elliptical islands compared with the exact
+  Dupuit–Ghyben–Herzberg solution (the discharge potential of Strack[^strack76]): the gradient, the position of the coast, the Ghyben–Herzberg relation,
+  the area where the fresh water reaches the base, first-order convergence on a coarser grid, and a restart round trip.
+- [examples/freshlens_lab](../../../examples/freshlens_lab/en/README.md): comparison with a laboratory experiment on a freshwater lens (Ishida et al. 2016).
+  The rate at which the fresh-water zone descends at the centre agrees, but the model reaches the times when fresh water arrives 0.7 to 1.9 hours
+  early, so it does not reproduce the experiment (it does not represent the vertical flow in the tank or the capillary fringe above the water table).
+- [examples/freshlens_island](../../../examples/freshlens_island/en/README.md): the freshwater lens of an island modelled on Tarama Island compared with
+  the observed fresh-salt boundary, and a mock experiment of sea-level rise (+0.5 and +1.0 m) on a cliff-coast island, an island with a shallow aquifer
+  base and a low island.
 - Worked example of the format: [examples/List_samples/en/list_salt.txt](../../../examples/List_samples/en/list_salt.txt).
 
 ## References
 
 [^bear79]: Bear, J. (1979): *Hydraulics of Groundwater*. McGraw-Hill, New York. (sharp-interface approximation and the Ghyben–Herzberg relation)
 [^bakker13]: Bakker, M., Schaars, F., Hughes, J. D., Langevin, C. D. and Dausman, A. M. (2013): Documentation of the Seawater Intrusion (SWI2) Package for MODFLOW. *U.S. Geological Survey Techniques and Methods*, 6-A46. (a practical implementation of the two-zone sharp-interface method)
+[^strack76]: Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers. *Water Resources Research*, 12(6), 1165–1174. (a steady solution that describes the fresh and salt zones with one discharge potential)
