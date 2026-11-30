@@ -5,3 +5,5 @@ param_*.txt
 encflow
 encflow_mpi
 __pycache__/
+save_*/
+deps.mk
