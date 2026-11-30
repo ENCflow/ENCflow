@@ -372,10 +372,11 @@ and the thickness of the erodible soil layer (`sd0` or `fn_sd`). The grain sizes
   - The difference between grain sizes matters for the bed load that moves the same bed (hiding and
     armouring) and for where the sediment carried by the debris flow ends up. By default the way the debris flow
     itself moves and its rate of erosion do not change when a width of the grain-size distribution is given
-    (what matters is `db_d50`). For the dam body of the example
-    [debris_dam](../../../examples/debris_dam/en/README.md), giving a width at the same mean grain size
-    leaves the peak discharge of the breach almost the same
-    ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
+    (what matters is `db_d50`). In computations with a natural dam placed at the start, giving a width at
+    the same mean grain size left the peak discharge of the breach almost the same. In the example
+    [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches the dam built by a debris flow, the
+    peak of the dam of 1, 5 and 40 cm is 1.14 times that of the single size, probably the share of the bed load
+    of the fine class ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   - The erosion of the Takahashi–Nakagawa laws (`f_dbed = 3`) can be limited to the movable size classes
     (`f_dbsel` = 1, 2; the recommended form is 2). The classes whose grain size is larger than the flow depth (on gentle slopes, the
     classes below the critical shear stress) are not eroded; they stay on the bed, cover the surface and

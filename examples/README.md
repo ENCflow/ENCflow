@@ -41,7 +41,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [coastal_salinity_recovery/](coastal_salinity_recovery/) | 津波で浸水した低地の地表の浸水は数日で消えても、しみ込んだ海水は帯水層に何年も残ることを見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・構造物による塩水層の転送 f_salt_struct・塩水の台帳 salt.csv)、潮位、構造物のポンプ、Green-Ampt、地下水の側方流、井戸揚水、再開による段の連結、時間の圧縮 |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
 | [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
-| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成・越流による決壊・下流の洪水までをつなぎ、決壊が急になる条件と粒度の効き方を比べる | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート |
+| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
 | [debris_fan_flume/](debris_fan_flume/) | 混合粒径の土石流が扇状地をつくり、清水が侵食する水路実験(高橋・中川・山敷 1991)を計算して、図の読み取りと比べる | 土石流 f_debris(高橋・中川)と混合粒径 f_bedmix の併用、侵食を動ける粒径階に限る選択子 f_dbsel、土石流のない構成への復元(交互計算)、区間流入、領域マスク |
 | [joganji_flume/](joganji_flume/) | 国総研の常願寺川 1/100 移動床模型を混合粒径で計算し、水位・河床の変化・表層の粒度を計測と比べ、単一粒径とも並べる | 混合粒径 f_bedmix(粒径階ごとの給砂 fn_inflow_qbmix)、掃流砂 f_fluvial、安息角崩落 f_repose、区間流入の流量の時系列 |
 | [bridge_wood_jam/](bridge_wood_jam/) | 出水の流木が橋に詰まって上流が堰き上がり、あふれた水が橋を迂回して氾濫原を流れる過程と、捕捉の仮定による結果の幅を見る | 流木 fn_driftwood(構造物での捕捉と集積 fn_dwtrap・dw_jamgrow、集積の抵抗 f_dwjam・dw_jamphi)、区間流入の時系列、プローブと測線 |
@@ -111,7 +111,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
-- 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。
+- 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(前半の保存から決壊を続ける。仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。
 - 給水 → 混合粒径の材料の侵食 → 土石流 → 扇状地 → 清水による侵食と表層の粗粒化(水路実験の図の読み取りとの比較。土石流の式と掃流砂の式の受け持ち): [debris_fan_flume/](debris_fan_flume/)。
 - 雪崩の発生 → 沢を流下 → 走路の雪の連行 → 扇状地の堆積(誘導堤でそらす。大きい雪崩は堤を越える): [snow_avalanche/](snow_avalanche/)。
 - 格子の精緻化(ネスティング): [nest_reflect/](nest_reflect/)。

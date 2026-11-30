@@ -320,20 +320,20 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "99f25d13133b8b86c38baa7b11f31488fb9aae698748f83798ad76e19226e039",
-      "target_sha256": "0df0af6933bb47cbf1a1edd130f83fbeff97aec0b76ba74fad3fe3b2c256aeb1",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "source_sha256": "064ec760db17fb7b4347a6e552d0d883ce039820de563b1020c66080daea9d74",
+      "target_sha256": "758930a9b7aae5b93b0c7c9b315e894c4329338e2531f149e6d44708d61374bc",
+      "reviewer": "Claude (Claude Code session; changed paragraphs on debris_dam compared side by side with the Japanese source; numbers checked against the example runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "6f2d6c48a1f115a9c65fe77432bf17f240bedb9eae6c45b22559352ea13ebad0",
-      "target_sha256": "6cec4dd6f4a5e7854f2c5b53b364f578ccca1aad90df6ba5fc7d2427fd255a94",
-      "reviewer": "Claude (Claude Code session; f_dbsel cases of the examples debris_dam and debris_fan_flume: the Japanese and English text were written in the same work and compared section by section, numbers cross-checked against the table output of plot_results.py)",
+      "source_sha256": "7dd80587caa218715155938431a997328f6311d043dbcfd57b92991c58a3a147",
+      "target_sha256": "4367393f398c8abfebdf780bb1e06531f9ffa9a25652d437640d8f1dcf372219",
+      "reviewer": "Claude (Claude Code session; changed paragraphs on debris_dam compared side by side with the Japanese source; numbers checked against the example runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "d07de580182aacc78455406c87a2852a4d4c8a713a3f3575966790a9e95e6c47",
-      "target_sha256": "15e0f8c96813f85cafa1b210fc8129ed1596213b4128ceed529f1c886e9fa09d",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
+      "source_sha256": "634c6a057f6c1815490aff4a2bf4b36307cf40373cca79cd2c87e4d0edea2454",
+      "target_sha256": "67a5969c12b876aaef3a9b477dbba81316189174d8caedf6fc6c0e4929543b31",
+      "reviewer": "Claude (Claude Code session; changed paragraphs on debris_dam compared side by side with the Japanese source; numbers checked against the example runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -932,11 +932,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "35721071d36ad0efd46d8ae9ed94eea98b1c94331bdf4b4760e9c0287e52a0aa",
-      "target_sha256": "accc5050c167378bfaea0c07b9bdc1fedd149cf2bcbb6ed693e6759d7b643fed",
-      "reviewer": "Claude (Claude Code session; toce_urban placed right after levee_breach (surface inundation flow before the cases that add groundwater), the same order in both; rows themselves unchanged)",
+      "source_sha256": "129b9a1d55a4bb932d09764d235e9038657fe707ce6dff73eac624bb252859f5",
+      "target_sha256": "39d476c1eb54cdef100d3100279d64a75af0849808d6579cc5cd91003d88facc",
+      "reviewer": "Claude (Claude Code session; changed paragraphs on debris_dam compared side by side with the Japanese source; numbers checked against the example runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -2219,119 +2219,137 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "f2707c16b3d0cb2814bccdb53d558529b68bf149738299809c078aa9a7a47e13",
-      "target_sha256": "00f64045723fbb6422318f22584a58cd68fa283793c042d94cdf74bbbb1a83f2",
-      "reviewer": "Claude (Claude Code session; the user's decision that the recommended form of f_dbsel is 2: the Japanese and English sentences were added in the same work and compared line by line)",
+      "source_sha256": "4f2b36bd946bb133eb9fd61cfd016c1ee35945b32b6e538f1ebbab1481e31600",
+      "target_sha256": "b7603ad5b535ef33be209479b2fa028d1c33db7ba18956f294e88166281816f8",
+      "reviewer": "Claude (Claude Code session; the Japanese and English text were written in the same work and compared section by section; numbers cross-checked against the table output of plot_results.py)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
-      "source": "examples/debris_dam/figs/breach.png",
-      "target": "examples/debris_dam/en/figs/breach.png",
-      "source_sha256": "09dbbab35e3ac958b3acc72e456d6c92bfbf220b31941da251789d1aac25eae3",
-      "target_sha256": "8032c0b1ba6a7a88af0cd74e9c5f40dead12683aeed7dfc384177ee00ed47e3b",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/debris_dam/breach.md",
+      "target": "examples/debris_dam/en/breach.md",
+      "source_sha256": "847326a792f39855188c97be5fc0d360fcb051abdfec20a24c39f525eedaf4b5",
+      "target_sha256": "82deb9e2b92b498ecd31882b26c2353ad2f9a569e9a4bfe9d8fb76cef03c4670",
+      "reviewer": "Claude (Claude Code session; the Japanese and English text were written in the same work and compared section by section; numbers cross-checked against the table output of plot_results.py)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/breach_seq.png",
+      "target": "examples/debris_dam/en/figs/breach_seq.png",
+      "source_sha256": "f6ec01e80bd29ce8cbb0c0d4e5ff54fecdbad5337bd763681d023f7d0b674262",
+      "target_sha256": "00b40c2550ba3cfe8a944b43a51a7029c5ffc7048f422b4410c449b135006c88",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/breach_sum.png",
       "target": "examples/debris_dam/en/figs/breach_sum.png",
-      "source_sha256": "818934e2d9598e61073c2e03461a9ac21fa7a9a25899a3292ebd4ad2a94f4327",
-      "target_sha256": "6f9b8d26252006d12208ee2537a4de2051923f182ed70a76a94d91c9d1cde492",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "f666c76207f9a95d422f32050dd8eb9c3ce874a8bbab66fc827c9917aa3c663b",
+      "target_sha256": "cf0c85c604ab39e4bb129b299f67046794f9f9840f63ea32c2c6c4b1c5db4b51",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
-      "source": "examples/debris_dam/figs/chain.png",
-      "target": "examples/debris_dam/en/figs/chain.png",
-      "source_sha256": "2061c95b11ca486733732b958a50e7424535e74746f09103d009a6c57124f88b",
-      "target_sha256": "2fb98676450e252d6e25e6ca56ac5e65410cef25e762a3fd38413630b39e38ee",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/debris_dam/figs/conditions.png",
+      "target": "examples/debris_dam/en/figs/conditions.png",
+      "source_sha256": "acb2f87144b421c6f449ddbc71c9b3ad7166f0b401fd02b82e74df3e85b7d89f",
+      "target_sha256": "0b9e5ff3ee1f4bf6092967e8859abb6ae09f5ef51b034f85a7c28d053c3061d4",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/fill.png",
+      "target": "examples/debris_dam/en/figs/fill.png",
+      "source_sha256": "f533bc11c5e9fd1614a566c11aad8830061b111736e17bf6fe0472762ef7e02b",
+      "target_sha256": "a5e95dcce2f27be94ca78ed5030d28cfb3381a664b00e53576a0411d32b42f50",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/formation.png",
       "target": "examples/debris_dam/en/figs/formation.png",
-      "source_sha256": "2744788375d434b44791dcb2cbb30b6bbcc70e5e74aa6005f2d7e9e90fc7c523",
-      "target_sha256": "36448f961413d889dd18f53a467d8d9198622a8932aa380cba26ced8164e6759",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "037f5cc1d884df1ea40d0084deae4bf7ce71421f5edd5565b22e190e73d4d675",
+      "target_sha256": "e785e683c68a111afbbc570125cd2e463ae85b761dc0e7328496a6173e8a0edd",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/hydro.png",
+      "target": "examples/debris_dam/en/figs/hydro.png",
+      "source_sha256": "002d4845021b9351f281d6c05e587cf2c8935a09a58042b439ed124bf8235169",
+      "target_sha256": "0203740f1300890bb45ad383d30f8256b08bb03a291ccf3668b908b94e9ad33f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/mixed.png",
       "target": "examples/debris_dam/en/figs/mixed.png",
-      "source_sha256": "1367bdfc577a7f20d0308d6098e4161729f2f48f316294ccccaf3c0e5b5b533c",
-      "target_sha256": "ee517f24a0815eb878be00df1893239072dde08955fcacdc49f3a60c48253ead",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; both viewed, labels compared)",
+      "source_sha256": "72bf783d891c3467a1be5dcff5a3a3159aacfb0d6ac3071db875e15a110d1f36",
+      "target_sha256": "869ca1665d1e3928fd9e18925375bbdcf005d99bd373b6bd2ebf68abe41e6dcd",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/profile.png",
       "target": "examples/debris_dam/en/figs/profile.png",
-      "source_sha256": "2c53e3fa86eb28bdf484eb51a3f88839c9c20f4a4a916075dd76b0cb6cca67a1",
-      "target_sha256": "81d77a77235330c6da2dd4555604df1f4614b0c98541ccf29d3efc633a5ea247",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "be559e4156c8e3a301973fb45ee57609213a0b77cf3ee91dec3cfddbca9673d9",
+      "target_sha256": "1702a7f44285532bf22e702ec62310bd40bafc3407da5ca2a42a3f4a35c2ed9f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
-    },
-    {
-      "source": "examples/debris_dam/figs/select.png",
-      "target": "examples/debris_dam/en/figs/select.png",
-      "source_sha256": "fb0acb6821eed3a8e41a6bbb57b133157e81924374835695f9c986a81b6712f6",
-      "target_sha256": "c66ccba8e614cb113cc49fa2363367f00df30f67fe5cf0a41a452b98b021ea7d",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; both viewed)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/sequence.png",
       "target": "examples/debris_dam/en/figs/sequence.png",
-      "source_sha256": "b1af451d2e165ba78bfbf41d13d060ef5638270e1e65b294f0df664b0f987089",
-      "target_sha256": "dd6dcf7d1992723615521115660f9c9be823ce72ea8ef6bc747c987ce1bbb922",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "30c7fc974f1ede3dc0378554b8ef94ac3f267476b19ad4db9d685031cf07495d",
+      "target_sha256": "d07da7f0e4bf5cfb2bff0a49befa9b47048eab1f3cca34ea5473851c072fc46c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/series.png",
       "target": "examples/debris_dam/en/figs/series.png",
-      "source_sha256": "226bf9ebfcbe1ea9fb6f5189f160a5c80731d9839a4dd1c394ec1851f0b62c8c",
-      "target_sha256": "65de829101800d2deef54f6a7ca133dcdb3d2b254fb32d914f5be05b1a1b331d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "07c364380936de012c412e733b189ad3669d004be63d5654929b363387704594",
+      "target_sha256": "5a9a81cd0dd070205906988b922f47f3ced9c388a05047318169195e85dd28ca",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/setup.png",
       "target": "examples/debris_dam/en/figs/setup.png",
-      "source_sha256": "dd6fbc287ad696a38c92106ccf9473752dc098b04a3f07ee7fe037882a5009ca",
-      "target_sha256": "0a43f546f912389fe72cb6bbedb0adb10d4e7287287df4d0a3c9c4dc89bab172",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source_sha256": "b4cea6427b5ecdcf9d108da89fecb00db9243eb3a2ddafe659fbfdcb0cd17215",
+      "target_sha256": "d4ec18c09ed6b636fa32461a51236774f84b41cb7d2dfc15ecb3a3cfdc9f56c1",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/spread.png",
       "target": "examples/debris_dam/en/figs/spread.png",
-      "source_sha256": "cfc51689073896918cac116e45a1993542bc38943677625d3e713da44fc15ebf",
-      "target_sha256": "8cbb9fdb60c5a1435ff59bb2fa0226e790480823774e22b29032319f87341f9f",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "a763166816564250ec152b83d7aab75ae13d9d4b2be75499b935cf99f5eaa255",
+      "target_sha256": "6934562ea9b6b0e7c979e87ce9748080173d78cf0372520d2f53758db97ace20",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_dam/figs/village.png",
       "target": "examples/debris_dam/en/figs/village.png",
-      "source_sha256": "864b9b2a33caceff8e4a159a479d1e27ca61329530aac253ca5496cbe7b424d3",
-      "target_sha256": "78478ba599a3f5fbc12bb94950153e8959fc69f966f034ccac9c878fe5db7b12",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same debris_dam results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "6e2497dd44b34c5595a96f4bb8922e28b44d95edf1fb0c6361d25e90eb551f8c",
+      "target_sha256": "7dd3b57b539ecb72bf8494b4db51f2bb85ac672a3e3efae6d6021d251b43f041",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/debris_fan/README.md",

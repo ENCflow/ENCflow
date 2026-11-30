@@ -395,8 +395,9 @@ composition).
 
 The transport capacity of gentle reaches changes several-fold depending on which formula is used down to
 which slope, and the speed of the breach of a natural dam changes accordingly.
-[examples/debris_dam](../../../examples/debris_dam/en/README.md) compares computations with and without
-bed load and with different effective-shear ratios. A formula that connects the two regimes (a
+The second half of [examples/debris_dam](../../../examples/debris_dam/en/README.md) compares computations with
+and without bed load and with and without the equilibrium concentration for gentle slopes (`f_dbimm`); for the
+same dam the peak discharge changes by a factor of 1.7. A formula that connects the two regimes (a
 composition without double counting) is not implemented.
 
 **f_dbed = 4: velocity-proportional entrainment.** $`E = \delta_e|\mathbf{V}|`$
@@ -554,9 +555,8 @@ properties as seen from the debris-flow side.
 - **Where the width of the grain-size distribution matters and where it does not**: it matters for the bed
   load that moves the same bed (hiding and armouring) and for where the sediment ends up (the composition
   of the deposit). The way the debris flow moves, the rate of erosion and the reach do not change when a
-  width is given. For the dam body of the example
-  [debris_dam](../../../examples/debris_dam/en/README.md) (13 m high, grain size 3 cm, 10 m grid; rows 2, 4
-  and 5 are trial computations, developer.md §139):
+  width is given. In computations with a dam body 13 m high placed at the start (grain size 3 cm, 10 m grid;
+  developer.md §139 and §141, in Japanese):
 
   | What was changed | Peak discharge of the breach (m³/s) | Ratio to the base |
   |---|---|---|
@@ -569,15 +569,20 @@ properties as seen from the debris-flow side.
   During the breach the shear stress is far above the threshold of every class, and the bed load carries
   all the classes almost in proportion to the composition (the transport rate of the Ashida–Michiue formula
   becomes independent of the grain size far above the threshold). The grain-size input that controls the
-  speed of the breach is `db_d50`, not the width of the distribution. Mixed grain sizes matter at the stage
-  where the flow weakens and the shear stress approaches the threshold: the coarsening, by the flow of water
-  that follows, of what remains of the dam body, of the deposit downstream and of the channels on a fan. In
-  the same example, a dam body whose coarsest class is 40 cm (1, 5 and 40 cm, mean 10 cm) also has the same
-  breach peak as the single size of 10 cm (197 and 194 m³/s). In the computation that keeps the main-river
-  discharge running for 3 hours after the breach (bed load only), the 40 cm class does not move and covers
-  the surface, and the breach channel is preserved (height of the breach channel 6.52 → 6.46 m; 6.45 → 4.74 m
-  for the single size of 10 cm). The dam body of 0.5, 2 and 8 cm, whose coarsest class also moves, erodes
-  after the breach like the single size of 3 cm.
+  speed of the breach is mainly `db_d50`, not the width of the distribution. Mixed grain sizes matter at the
+  stage where the flow weakens and the shear stress approaches the threshold: the coarsening, by the flow of
+  water that follows, of what remains of the dam body, of the deposit downstream and of the channels on a fan.
+  In the same computations, a dam body whose coarsest class is 40 cm (1, 5 and 40 cm, mean 10 cm) also had the
+  same breach peak as the single size of 10 cm (197 and 194 m³/s). In the example
+  [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches the dam built by a debris flow, the
+  peak of the same 1, 5 and 40 cm dam body was 1.14 times that of the single size of 10 cm (341 and 298 m³/s;
+  both move by ±2 % in runs with a slightly different inflow). In that dam the overflow concentrates in a notch
+  10 m wide on the crest, and the bed load of the fine class probably sped up the erosion (not checked). In the
+  computation that keeps the main-river discharge running for 3 hours after the breach (bed load only), the
+  40 cm class does not move and covers the surface, and the breach channel is preserved (in the example, height
+  of the breach channel 6.43 → 6.32 m; 7.47 → 6.37 m for the single size of 10 cm). The dam body of 0.5, 2 and
+  8 cm, whose coarsest class also moves, eroded after the breach like the single size of 3 cm (developer.md
+  §141).
 - **Limiting the erosion to the movable size classes (`f_dbsel` = 1, 2)**: the erosion of the
   Takahashi–Nakagawa laws (`f_dbed = 3`) is limited to the size classes the flow can move (the default 0
   does not select grain sizes, as described above). This treatment was used for computing the sediment
@@ -621,21 +626,27 @@ properties as seen from the debris-flow side.
     `db_seltan`). (3) One update removes at most the amount of the movable classes present in the exchange
     layer (a limit of ENCflow; the number of capped updates is reported at the end of the run). (4) The
     results depend on the exchange-layer thickness $`L_a`$.
-  - **Results of the examples**: for the dam of 1, 5 and 40 cm of the example
-    [debris_dam](../../../examples/debris_dam/en/README.md), in the computation that keeps the main-river
-    discharge running for 3 hours after the breach with the debris-flow laws left on, the lowering of the
-    breach channel almost stops in about an hour (0.55 m in the first hour and 0.07 to 0.08 m in the next two; 0.66 m
-    and 0.22 m without the selection, 0.06 m in 3 hours with bed load alone). It stops where the flow-surface
-    slope has eased to `db_seltan` and the criterion has switched to the critical shear stress. The result
-    depends strongly on `db_seltan` (the height of the breach channel after 1.5 hours is 5.83, 5.93 and 6.28 m
-    for `db_seltan` = 0.02, 0.03 and 0.05; 5.75 m without the selection). The breach of
-    the same dam is delayed. The depth of the overflow (0.3 to 0.4 m) is about the same as the coarsest 40 cm,
-    so the thin flow over the crest cannot move the 40 cm class and the breach starts only after the face has
-    been cut partway down. The start of the breach moves from 35 minutes to 70 (`f_dbsel = 2`) and 107 minutes
-    (1), and the peak from 197 m³/s to 220 and 259 m³/s. The time and the peak of a breach like this one, in
-    which the coarsest class is about as large as the depth of the overflow, cannot be obtained quantitatively
-    with this selector. The dam of 0.5, 2 and 8 cm, whose coarsest class is smaller than the depth of the
-    overflow, is unchanged (393 and 391 m³/s). In the example compared with a flume experiment,
+  - **Results of the examples**: for the dam of 1, 5 and 40 cm in computations with a natural dam (13 m high,
+    flat crest) placed at the start (developer.md §144, in Japanese), in the computation that keeps the
+    main-river discharge running for 3 hours after the breach with the debris-flow laws left on, the lowering of
+    the breach channel almost stopped in about an hour (0.55 m in the first hour and 0.07 to 0.08 m in the next
+    two; 0.66 m and 0.22 m without the selection, 0.06 m in 3 hours with bed load alone). It stops where the
+    flow-surface slope has eased to `db_seltan` and the criterion has switched to the critical shear stress. The
+    result depended strongly on `db_seltan` (the height of the breach channel after 1.5 hours was 5.83, 5.93 and
+    6.28 m for `db_seltan` = 0.02, 0.03 and 0.05; 5.75 m without the selection). The breach of the same dam was
+    delayed. The depth of the overflow (0.3 to 0.4 m) is about the same as the coarsest 40 cm, so the thin flow
+    over the crest cannot move the 40 cm class and the breach starts only after the face has been cut partway
+    down. The start of the breach moved from 35 minutes to 70 (`f_dbsel = 2`) and 107 minutes (1), and the peak
+    from 197 m³/s to 220 and 259 m³/s. The time and the peak of a breach like this one, in which the coarsest
+    class is about as large as the depth of the overflow, cannot be obtained quantitatively with this selector.
+    The dam of 0.5, 2 and 8 cm, whose coarsest class is smaller than the depth of the overflow, was unchanged
+    (393 and 391 m³/s). In the example [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches
+    the dam built by a debris flow, the overflow concentrates in a notch 10 m wide on the crest and the flow
+    depth reaches 40 cm around the start of overtopping, so for the same 1, 5 and 40 cm dam `f_dbsel = 2` delays
+    the start of the breach by only 2.5 minutes and leaves the peak unchanged (340 and 341 m³/s). After the
+    breach the breach channel is kept even with the debris-flow laws left on (6.42 → 6.45 m in an hour). Whether
+    the selector delays a breach is decided by comparing the overflow depth with the size of the coarsest class.
+    In the example compared with a flume experiment,
     [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md), the erosion by clear water no longer
     cuts the channel down to the base (exposed base 500 cm² → 0 to 25 cm²), but the erosion of the thick part
     of the fan becomes weaker than in the experiment (the change in 10 minutes of the volume above a thickness
@@ -663,9 +674,9 @@ properties as seen from the debris-flow side.
   [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md), running clear water with the
   debris-flow laws left on cuts the channel down to the base (the same for mixed sizes and for a single
   size), while with bed load alone the erosion is weak and the surface coarsens. The erosion of the
-  experiment lies between the two. In the computations after the breach of the example debris_dam, too, with
-  the debris-flow laws left on the breach channel of the dam body with a 40 cm class falls by 0.88 m in
-  3 hours (0.06 m with bed load alone). The computations with `f_dbsel`, which limits the erosion to the
+  experiment lies between the two. In computations after the breach of a dam 13 m high placed at the start
+  (developer.md §141, in Japanese), too, with the debris-flow laws left on the breach channel of the dam body
+  with a 40 cm class fell by 0.88 m in 3 hours (0.06 m with bed load alone). The computations with `f_dbsel`, which limits the erosion to the
   movable classes, are in "Results of the examples" of the item above.
 - **Usage**: sediment entering through a boundary needs its class composition (`inflow_csfrac`,
   `fn_inflow_csfrac`; [Boundary conditions](boundary.md)). When alternating with long-term flood runs
@@ -788,12 +799,13 @@ formula above; developer.md §28.19).
     neighbouring cell fails when this step and the gradient of the total head $`J`$ give
     $`\gamma'\,(d_{\max}/\Delta x + \tan\theta) + \gamma_w J > \gamma'\tan\phi_s`$
     ($`\gamma' = \gamma_t - \gamma_w`$), and the fluidisation then propagates as a chain. In a
-    computation of a saturated dam 13 m high being cut by overtopping (the
-    [natural-dam example](../../../examples/debris_dam/en/README.md); $`\phi_s = 35^\circ`$),
+    computation of a saturated dam 13 m high, placed at the start and cut by overtopping (developer.md
+    §130.16, in Japanese; $`\phi_s = 35^\circ`$),
     $`d_{\max}/\Delta x = 0.6`$ propagated across the whole downstream face about 10 minutes after
     overtopping started; the fluidised sediment blocked the breach, the flow stopped for a little over
     10 minutes and was then released at once (a peak 1.8 times that with 0.3). In a dam built by
-    deposited sediment, 0.6 also made the deposit fluidise again and again and lowered the dam. 0.3 did
+    deposited sediment, 0.6 also made the deposit fluidise again and again and lowered the dam (case g5 on
+    the 5 m grid of the [natural-dam example](../../../examples/debris_dam/en/README.md)). 0.3 did
     not propagate. About 0.3 times the grid spacing is a practical upper limit. Even at 0.3, however, the
     breach on the 5 m grid took a different form from the 10 m grid (the breach split into two channels
     along the valley walls, and the peak was 0.78 times that of the 10 m grid). For a dam whose overflow
@@ -816,10 +828,11 @@ formula above; developer.md §28.19).
     in the example are sediment redeposited at the foot of the slope). With `f_slide_noflow = 0` the
     whole layer also fails, but the deposited sediment is fluidised again and again (in `noflow0` of the
     example, with $`d_{\max}`$ equal to the soil depth, 116,000 m³ is still moving 17 minutes after the
-    failure and no dam forms). On the 5 m grid of the example, the lower layer fails and the dam is
-    6.5 m high (7.8 m with the same settings on the 10 m grid; with $`d_{\max}`$ equal to the soil depth
-    of 3 m, 13.4 m on the 10 m grid, while on the 5 m grid $`d_{\max}/\Delta x`$ becomes 0.6 and the
-    deposited sediment is fluidised again and again, giving 9.0 m).
+    failure and no dam forms). On the 5 m grid with the same settings, the lower layer also failed and the
+    dam was 6.5 m high (developer.md §130.16, in Japanese; 7.8 m with the same settings on the 10 m grid;
+    with $`d_{\max}`$ equal to the soil depth of 3 m, 13.4 m on the 10 m grid, while on the 5 m grid
+    $`d_{\max}/\Delta x`$ becomes 0.6 and the deposited sediment is fluidised again and again, giving 9.1 m,
+    `g5` of the example).
 
 **Matching the failure condition and the flow condition.** A saturated soil layer ($`h_w = s_d`$,
 $`c' = 0`$) fails when $`\tan\theta > (\gamma'/\gamma_t)\tan\phi_s`$ ($`\gamma' = \gamma_t - \gamma_w`$).

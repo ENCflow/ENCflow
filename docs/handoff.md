@@ -95,7 +95,6 @@
 - [00an](handoff/00an.md) 例題 examples/coarse_channel(2026-11-26 作成。粗い格子で川を表す表し方と通水の精度の系統的な確かめ)の残り
 - [00ap](handoff/00ap.md) 塩分を水質の物質として追う追加(水平の混合・析出と溶解・海から入る水の濃度・蒸発散の時系列入力)と、時間の圧縮(2026-11-28。developer.md §145)の残り
 - [00aq](handoff/00aq.md) 淡塩2層の塩水の台帳 salt.csv・構造物による塩水層の転送 f_salt_struct・底層重力流の受け側の上限(2026-11-28。developer.md §146)の残り
-- [00ar](handoff/00ar.md) 例題 examples/debris_dam の回し直し(家屋の空隙率の連続式の修正 = developer.md §148 の後。未了)
 - [00as](handoff/00as.md) 例題 examples/toce_urban(2026-11-28 作成。Toce 川模型の市街地の洪水実験と格子の大きさ・向きへの依存)の残り
 - [00at](handoff/00at.md) 家屋の空隙率の連続式(2026-11-28 に辺の流量へ辺の通過率を掛ける修正をした。developer.md §148)の残り
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
