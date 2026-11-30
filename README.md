@@ -248,6 +248,28 @@ belong to specialized models
   development can be continued by third parties even if the current
   developers do not.
 
+## Why not choose ENCflow
+
+- **No GUI, and no integrated pre- and post-processing software** —
+  run conditions are given in text files, and pre- and post-processing
+  are done with general tools such as GIS and Python. GUIs and tools
+  developed by third parties are welcome.
+- **No binary distribution or installer** — you build it yourself
+  with a Fortran compiler; it is not a one-click installation. On
+  Windows, a Unix environment such as WSL is needed.
+- **Limits to refining the models** — designed to estimate several
+  processes together in planar 2-D, it cannot match the dedicated
+  software of each field in solving a single phenomenon in detail
+  ([What it deliberately does not do](#what-it-deliberately-does-not-do),
+  [comparison with other models](docs/en/comparison.md)).
+- **No track record yet** — the record of applications and
+  verification that established software has built up over many years
+  is worth its weight in gold, and ENCflow does not have it yet.
+- **Free of charge, with no warranty** — provided under Apache-2.0
+  without warranty. The current developers do their best to support
+  users, but this can be a fatal problem in public-sector work that
+  requires guarantees or continued support.
+
 ## Requirements
 
 | | Required | Notes |
