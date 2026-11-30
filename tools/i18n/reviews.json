@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "ab80f410dec9eaf7550cd94fbdd5eb3099e1424eb1b0b9e9d919a51485274b90",
-      "target_sha256": "8235012943144208c615519462d5040d2958b108b2d37ba92a17bffc26c7d320",
-      "reviewer": "Claude (Claude Code session; added the link to the connectivity primer after the sentence on spurious depressions in both versions)",
+      "source_sha256": "4ef024a66c7fd3d1bdb45d87ff1389880c312d6193140a95447aa2ab2abffb00",
+      "target_sha256": "24c6f480f299bc4354c4e84ceed353521f9dadc6a2fdf08919a1e6e4e753ffa4",
+      "reviewer": "Claude (Claude Code session; added the section 'Why not choose ENCflow' (5 items) after 'Why choose ENCflow' in both versions, compared item by item; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "TRADEMARKS.md",
