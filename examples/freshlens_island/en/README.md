@@ -26,6 +26,11 @@ recharge. What this simplification gets right and what it does not are shown tog
 - At both ends of the literature ranges of hydraulic conductivity and recharge, the interface lies 6.1 m deeper or
   2.1 m shallower on average. The uncertainty of the values alone changes the depth of the interface at the centre by
   a factor of 2.5.
+- When the sea level is raised by +0.5 or +1.0 m, the lens of an island with a cliff coast and a coastline that does
+  not move just rises with the sea and its fresh-water volume hardly changes (+0.3 % at most), it increases slightly on
+  an island with a shallow impermeable base (+2.3 %, +3.5 %), and on a low island where land below sea level becomes
+  sea it falls to 68 % and 26 % while the area falls to 80 % and 43 %. What decides the difference is whether the
+  coastline retreats and whether the water table can rise with the sea (a mock experiment that cannot be validated).
 
 ## The island and the aquifer
 
@@ -77,7 +82,7 @@ at the response to a sea level raised at once, not to a sea level rising over ti
 ```bash
 cd examples/freshlens_island
 make              # links to the executables in bin/ and the inputs
-make -j4 run      # 11 runs (about 40 minutes with 4 in parallel, about 2 hours with 1)
+make -j4 run      # 11 runs (about 40 minutes with 4 in parallel, about 2.5 hours with 1)
 python3 plot_results.py en
 ```
 
@@ -142,6 +147,59 @@ Elevation of the 2,000 mS/m surface at the observation wells, and the model inte
   recharge; the net is zero), a characteristic of the discretization that exchanges with the sea one direction after
   another ("Constraints and notes" in the [users guide](../../../docs/en/users_guide/salt.md)).
 
+### The mock experiment of sea-level rise
+
+![Fresh-water volume after 60 years with sea level 0, +0.5 and +1.0 m, and north-south sections through the centre of the island](figs/slr.png)
+
+The left panel shows the fresh-water volume after 60 years (ratio to sea level 0 m); the three panels on the right are
+north-south sections through the centre of the island (the fresh water at sea level 0 m is filled, and the interface
+and water table at +1.0 m are drawn as dashed lines).
+
+| Island | Sea level | Island area (km²) | Fresh-water volume (million m³) | Ratio to 0 m | Ratio, exact solution of the same shape | Water table at the centre (m) | Interface at the centre (m) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Cliff coast | 0 m | 18.44 | 21.22 | 1 | 1 | 0.236 | −9.46 |
+| | +0.5 m | 18.44 | 21.27 | 1.002 | 1.000 | 0.737 | −8.98 |
+| | +1.0 m | 18.44 | 21.27 | 1.003 | 1.000 | 1.237 | −8.48 |
+| Shallow base | 0 m | 18.44 | 20.47 | 1 | 1 | 0.238 | −8.00 (base) |
+| | +0.5 m | 18.44 | 20.93 | 1.023 | 1.017 | 0.738 | −8.00 (base) |
+| | +1.0 m | 18.44 | 21.19 | 1.035 | 1.025 | 1.237 | −8.00 (base) |
+| Low island | 0 m | 18.44 | 21.22 | 1 | 1 | 0.236 | −9.46 |
+| | +0.5 m | 14.84 | 14.36 | 0.677 | 0.729 | 0.710 | −7.76 |
+| | +1.0 m | 7.96 | 5.49 | 0.259 | 0.276 | 1.155 | −5.04 |
+
+(The fresh-water volume is effective porosity × the sum of the fresh-water thickness. The exact solution is the
+Dupuit–Ghyben–Herzberg solution of an elliptical island; for the low island it is taken for the ellipse of the land that
+remains.)
+
+- **Cliff-coast island**: the whole lens rises with the sea, and the fresh-water volume hardly changes (+0.2 %, +0.3 %).
+  If the coastline and the recharge do not change and the interface does not reach the base of the aquifer, the shape
+  of the lens in the exact solution does not depend on the sea level either. This is an island set by recharge, whose
+  water table can rise with the sea (flux-controlled in Werner and Simmons 2009, recharge-limited in Michael et al.
+  2013).
+- **Shallow-base island**: as the sea rises, the thickness of aquifer available to fresh water (sea level − base)
+  increases and the range where the base cuts the lens narrows, so the fresh-water volume increases slightly (+2.3 %,
+  +3.5 %; +1.7 % and +2.5 % in the exact solution). This holds where the ground is high and the water table can rise
+  freely.
+- **Low island**: land below sea level becomes sea, and with the island area reduced to 80 % and 43 %, the fresh-water
+  volume falls to 68 % and 26 %. It falls more than the area because the lens also becomes thinner with the size of the
+  island (in the exact solution the volume is proportional to the cube of the size of the island: 73 % and 28 %). On
+  low land at the coast the water table reaches the ground and seepage flows to the sea (34 cells at +0.5 m, 26 cells
+  at +1.0 m), so the water table is capped by the topography (topography-limited in Michael et al. 2013). That the
+  modelled ratio is smaller than the exact one includes this cap (the exact solution does not consider the height of
+  the ground) and the discretization characteristic of the interface in cells with seepage ("Reading the results and
+  limitations" below; 2–3 % less fresh water than with an interface that follows the Ghyben–Herzberg relation).
+
+![Fresh-water volume over time after the sea level is raised at once](figs/slr_time.png)
+
+- **Change over time**: when the sea level is raised at once, the water table of the cliff-coast and shallow-base
+  islands rises by the full amount within the first year (the output interval), the interface of the cliff-coast
+  island rises by about 90 % of that amount, and the rest catches up over decades (the fresh-water volume changes by less
+  than 1 %). On the shallow-base island the fresh water increases to +3.0 % and +5.2 % in the first year, then decreases
+  slowly over decades and is still changing a little after 60 years (the change of the salt-water volume in the last 10
+  years is 0.5 % of the change over 60 years). The lens adjusts to a new sea level much faster than the decades the sea
+  takes to rise by some tens of centimetres, so within this simplification a comparison of steady states for each sea
+  level is a guide to the response to a slowly rising sea.
+
 ## Why Tsuken Island was not compared
 
 For the freshwater lens of Tsuken Island (Uruma City, area 1.9 km²) there is one report on groundwater development
@@ -187,7 +245,7 @@ hydraulic conductivity and recharge of Tarama Island reaches the base; it is not
 - **Seepage on the coast of the low island**: on the low island with a raised sea level, the water table reaches the
   ground in the land cells at the coast, and the seepage flows to the sea as shallow-water flow. In these cells the
   in-and-out of salt water at the sea boundary grows to about half of the recharge, and the inland interface settles
-  0.1–0.2 m above the Ghyben–Herzberg position (the lens is a few percent thinner; a characteristic of the
+  0.1–0.2 m above the Ghyben–Herzberg position (2–3 % less fresh water; a characteristic of the
   discretization that exchanges with the sea one direction after another, which changes with the time step; 1–4 cm in
   runs without seepage; handoff 00au).
 

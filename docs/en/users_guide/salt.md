@@ -424,7 +424,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   early, so it does not reproduce the experiment (it does not represent the vertical flow in the tank or the capillary fringe above the water table).
 - [examples/freshlens_island](../../../examples/freshlens_island/en/README.md): the freshwater lens of an island modelled on Tarama Island compared with
   the observed fresh-salt boundary, and a mock experiment of sea-level rise (+0.5 and +1.0 m) on a cliff-coast island, an island with a shallow aquifer
-  base and a low island.
+  base and a low island (where the coastline does not move the lens just rises, and on the low island the fresh water falls more than the area).
 - Worked example of the format: [examples/List_samples/en/list_salt.txt](../../../examples/List_samples/en/list_salt.txt).
 
 ## References

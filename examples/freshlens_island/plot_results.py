@@ -202,7 +202,7 @@ def part2():
                   f'interface - GH: mean {dgh.mean():+.3f} m, max {np.abs(dgh).max():.3f} m (fresh water {-dv:+.2f} million m3 against an interface at GH)')
         print(f'  {v:8s} change at +0.5 / +1.0 m: {100 * (vol[v][1] / vol[v][0] - 1):+.1f} % / {100 * (vol[v][2] / vol[v][0] - 1):+.1f} %')
 
-    fig, axs = plt.subplots(1, 4, figsize=(16, 4.0), gridspec_kw={'width_ratios': [0.9, 1, 1, 1]})
+    fig, axs = plt.subplots(1, 4, figsize=(16, 5.2), gridspec_kw={'width_ratios': [0.9, 1, 1, 1]})
     ax = axs[0]
     for v, lab in variants:
         ax.plot(levels, [x / vol[v][0] for x in vol[v]], 'o-', color=C_VAR[v], lw=2, label=lab)
@@ -212,7 +212,7 @@ def part2():
     ax.set_xticks(levels)
     ax.set_ylim(0, 1.3)
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=7, loc='lower left')
+    ax.legend(fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=1, frameon=False)
     ax.set_title(T('淡水の体積', 'fresh-water volume'), fontsize=9)
     ic = NX // 2
     for ax, (v, lab) in zip(axs[1:], variants):
@@ -224,12 +224,12 @@ def part2():
             y = Y[col] / 1000.0
             if h == 0.0:
                 ax.fill_between(y, zeta[col, ic], eta[col, ic], color=C_FRESH, alpha=0.7, lw=0,
-                                label=T('海面 0 m の淡水', 'fresh water, sea level 0 m'))
-                ax.plot(y, zeta[col, ic], '-', color=C_SALT, lw=1.6, label=T('海面 0 m の界面', 'interface, sea level 0 m'))
+                                label=T('淡水(海面 0 m)', 'fresh water (sea level 0 m)'))
+                ax.plot(y, zeta[col, ic], '-', color=C_SALT, lw=1.6, label=T('界面(海面 0 m)', 'interface (sea level 0 m)'))
                 ax.plot(y, eta[col, ic], '-', color=C_SALT, lw=0.8)
             else:
                 ax.plot(y, zeta[col, ic], '--', color='#e6550d', lw=1.8,
-                        label=T('海面 +1.0 m の界面と地下水位', 'interface and water table, sea level +1.0 m'))
+                        label=T('界面と地下水位(海面 +1.0 m)', 'interface and water table (+1.0 m)'))
                 ax.plot(y, eta[col, ic], '--', color='#e6550d', lw=0.9)
         b = (np.loadtxt(f'data/z_{v}_000.txt') - np.loadtxt(f'data/sd_{v}_000.txt'))[:, ic]
         isl = np.loadtxt(f'data/sw_{v}_000.txt')[:, ic] == 0
@@ -243,7 +243,7 @@ def part2():
         ax.grid(alpha=0.3)
         ax.set_xlabel(T('南北 (km)', 'north-south (km)'))
         ax.set_title(sect_title[v], fontsize=9)
-        ax.legend(fontsize=7, loc='lower center')
+        ax.legend(fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=1, frameon=False)
     axs[1].set_ylabel(T('標高 (m)', 'elevation (m)'))
     fig.tight_layout()
     fig.savefig(os.path.join(FIGDIR, 'slr.png'), dpi=110)

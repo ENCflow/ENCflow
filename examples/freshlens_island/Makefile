@@ -1,6 +1,6 @@
 # ENCflow/examples/freshlens_island/Makefile
 #   make              ../../bin/ の実行ファイルへのリンクと入力(data/。gen_case.py)を作る
-#   make -j4 run      11 の計算を回す(依存のない計算は並列に。4 並列で 40 分ほど、1 並列で 2 時間ほど)
+#   make -j4 run      11 の計算を回す(依存のない計算は並列に。4 並列で 40 分ほど、1 並列で 2 時間半ほど)
 #                       tarama・tarama_thick・tarama_thin(多良間島に似せた島と観測の比較)
 #                       tarama → cliff_050・cliff_100(崖の海岸の島の海面上昇。保存状態から分岐)
 #                       shallow_000 → shallow_050・shallow_100(不透水の基盤が浅い島。保存状態から分岐)

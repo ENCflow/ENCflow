@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "b4f55d702adadbe268f3ac6f742ac3332156b590bba8a8ea8f51685dd59fa84d",
-      "target_sha256": "00fe2dda28c6899edca3791144beff56c806e2137ace315a1d5fd40661cf2d4c",
+      "source_sha256": "b78faa3f4adeb4ab010827f905e69a087eccfafd7fde2f7c0095b1f47ea00a54",
+      "target_sha256": "c72f87f8c9216c55ac62af66f0554c1eb40295adeee712dc7f55ac93adfb5805",
       "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
@@ -2660,9 +2660,27 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "a4591b9c9982e240216acff99df7150e17284503b763af82cd8dff35255a4057",
-      "target_sha256": "8f349d3df5c59d8331a2b02e7b3fcc36e27ef6e40f126ec28f86f630deddc922",
+      "source_sha256": "d99bd52421f90bbe9ab312a79f7de00c42390068a7f1896830abbceab13ab3d8",
+      "target_sha256": "f520fa7d7990819905ba2f3bdf0f40188437eefad292c84a5716a48cdb5d6a9a",
       "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_island/figs/slr.png",
+      "target": "examples/freshlens_island/en/figs/slr.png",
+      "source_sha256": "3f2fb9658e5241fce719741b126578d70080ea416fdc8d363d069b2eed81af46",
+      "target_sha256": "09e73bce21a8061c821e69a2d6a8328c9220e92e21e7251de9a1184f5f53fc8f",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_island/figs/slr_time.png",
+      "target": "examples/freshlens_island/en/figs/slr_time.png",
+      "source_sha256": "62b522ebbcc9c62caa4cfff8e8f48ce1724c607bc0819275c9d371bc94c7358b",
+      "target_sha256": "0f2b0c66a8929f4cbb6effb6a1c7ecca3e83648364f41e4f5e127047e78ac549",
+      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
