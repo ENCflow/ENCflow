@@ -87,8 +87,9 @@ module m_saltwater
   !          クランプで消えた量(蒸発散・層2 への浸透・管路層との交換で hg が hgs を下回った
   !          分 = lost_gw。負値の切り上げは負の損失として数える)
   !    受け渡し: 浸透 (0)・湧出 (3) の配分(地表の側の体積で数える)。地下の貯留は、水と同じ
-  !          換算(浸透は af/gv、湧出は 1/wfrac)で増減するので、家屋の空隙率 gv < 1 のセルでは
-  !          地下の側の増減が地表の側と gv の分だけずれる。その差を gvadj に積む(gv = 1 なら 0)
+  !          換算(浸透は af/gv、湧出は 1/wfrac。家屋の空隙率 fn_gv があれば浸透は af、湧出は
+  !          1/(gv·wfrac)で、地表の側と体積が合う。§148.7)で増減する。地下の側の増減と地表の側の
+  !          差を gvadj に積む(丸めの範囲で 0。2026-11-29 より前は gv < 1 のセルで gv の分だけずれた)
   !  地表の体積 = 初期 + 流入 − 流出 − 水位規定 − 浸透 + 湧出 − 構造物 − lost_surf、
   !  地下の体積 = 初期 + 浸透 − 湧出 + gvadj + 海から − 海へ − 揚水 − lost_gw が、丸めの
   !  範囲で成り立つ
@@ -103,6 +104,7 @@ module m_saltwater
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, wfr_of
+  use m_swflow_enc, only : gv_edge          ! 家屋の空隙率の辺の通過率(底層重力流。§148.8)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
                                gwflow_lateral_geom_get, gwflow_lateral_layer1_get, &
                                gwflow_lateral_open_get
@@ -540,6 +542,9 @@ end subroutine
 !     q = (1/n_i)·hse^{5/3}·sqrt(|ΔΦ|·rdr)·sign·wl(|ΔΦ| < eps_h は線形化)
 !   安定条件は ∂Φ/∂hss = ε の線形化枝で評価し、適応サブサイクリング
 !   (分割数は hss 最大値の allreduce から全ランク同一に決める)
+!   家屋の空隙率(fn_gv)のセルは、水の連続式と同じ規則で数える: 辺の流量に辺の通過率
+!   (両側の空隙率の調和平均 gv_edge)を掛け、セルの塩水層の厚さ(空隙の柱)の変化は
+!   流量 × Δt / (A·gv)。安定条件の係数には 通過率 ÷ セルの空隙率 の最大(< 2)を掛ける(§148.8)
 !----------------------------------------------------------------------
 subroutine surf_gravity_current(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -547,10 +552,10 @@ subroutine surf_gravity_current(sl, g, s, dts)
   type(t_state), intent(inout) :: s
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, isub, nsub, jlo, jhi, jr1, jr2
-  real :: hmax(1), sum_fac, dcoef, dt_lim, dtsub
+  real :: hmax(2), sum_fac, dcoef, dt_lim, dtsub
   real :: pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, dhg
-  real :: zsill, zbup, qin
-  logical :: have_bank, have_swall, scaled
+  real :: zsill, zbup, qin, gup, grc, dhin
+  logical :: have_bank, have_swall, scaled, gva
   character(len=256) :: msg
 
   ! 仮想壁の天端(堤防: 河道セル持ちの g%zbank、海岸堤防: 陸側セル持ちの
@@ -559,12 +564,23 @@ subroutine surf_gravity_current(sl, g, s, dts)
   have_swall = allocated(g%zswall)
 
   ! --- 分割数(全ランク同一。hss=0 なら何もしない) ---
-  hmax(1) = 0.0
+  !     hmax(2) は家屋の空隙率のときの安定条件の係数(辺の通過率 ÷ セルの空隙率の最大。§148.8)
+  gva = s%gv_gw
+  hmax(:) = 0.0
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       hmax(1) = max(hmax(1), s%hss(i,j))
+      if (gva) then
+        do k = 1, 8
+          in = i + din(k)
+          jn = j + djn(k)
+          if (g%x(in,jn) <= 0) cycle
+          if (g%sw(in,jn) > 0) cycle
+          hmax(2) = max(hmax(2), gv_edge(s, i, j, in, jn) / s%gv(i,j))
+        end do
+      end if
     end do
   end do
   call par_allreduce_max(hmax)
@@ -574,6 +590,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     sum_fac = sum_fac + sl%sw%wl(k) * sqrt(sl%sw%rdr(k) / sl%sw%eps_h)
   end do
   dcoef = sl%sw%epsr * sl%sw%rni * hmax(1)**(5.0/3.0) * sum_fac * sl%sw%ainv
+  if (gva) dcoef = dcoef * hmax(2)
   nsub = 1
   if (dcoef > 0.0) then
     dt_lim = 0.5 / dcoef
@@ -600,7 +617,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jhi = min(dcp%je + 2, dcp%jeh)
     !$omp parallel do schedule(static) &
     !$omp   private(i, j, k, in, jn, pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, &
-    !$omp           zsill, zbup)
+    !$omp           zsill, zbup, gup, grc)
     do j = jlo, jhi
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -655,19 +672,45 @@ subroutine surf_gravity_current(sl, g, s, dts)
                            * dp * sqrt(sl%sw%rdr(k) / sl%sw%eps_h) * sl%sw%wl(k)
                     end if
                     ! 過大流出の抑制(上流側)と受け側容量(hss <= h)の制限
-                    dh_up = abs(gq) * dtsub * sl%sw%ainv
-                    if (hup - dh_up <= sl%sw%eps) then
-                      gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
-                      dh_up = abs(gq) * dtsub * sl%sw%ainv
-                    end if
-                    if (gq > 0.0) then
-                      cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                    if (gva) then
+                      ! 家屋の空隙率: 辺の流量に辺の通過率を掛け、厚さの変化は送り側・受け側の
+                      ! セルの空隙の柱で数える(§148.8)
+                      gq = gq * gv_edge(s, i, j, in, jn)
+                      if (gq > 0.0) then
+                        gup = s%gv(i,j)
+                        grc = s%gv(in,jn)
+                      else
+                        gup = s%gv(in,jn)
+                        grc = s%gv(i,j)
+                      end if
+                      dh_up = abs(gq) * dtsub * sl%sw%ainv / gup
+                      if (hup - dh_up <= sl%sw%eps) then
+                        gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
+                      end if
+                      if (gq > 0.0) then
+                        cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                      else
+                        cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
+                      end if
+                      dh_rcv = abs(gq) * dtsub * sl%sw%ainv / grc
+                      if (dh_rcv > cap_rcv) then
+                        gq = gq * (cap_rcv / dh_rcv)
+                      end if
                     else
-                      cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
-                    end if
-                    dh_rcv = abs(gq) * dtsub * sl%sw%ainv
-                    if (dh_rcv > cap_rcv) then
-                      gq = gq * (cap_rcv / dh_rcv)
+                      dh_up = abs(gq) * dtsub * sl%sw%ainv
+                      if (hup - dh_up <= sl%sw%eps) then
+                        gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
+                        dh_up = abs(gq) * dtsub * sl%sw%ainv
+                      end if
+                      if (gq > 0.0) then
+                        cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                      else
+                        cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
+                      end if
+                      dh_rcv = abs(gq) * dtsub * sl%sw%ainv
+                      if (dh_rcv > cap_rcv) then
+                        gq = gq * (cap_rcv / dh_rcv)
+                      end if
                     end if
                   end if
                 end if
@@ -692,7 +735,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jr1 = max(dcp%js - 1, dcp%jsh)
     jr2 = min(dcp%je + 1, dcp%jeh)
     scaled = .false.
-    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv) reduction(.or.:scaled)
+    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv, dhin) reduction(.or.:scaled)
     do j = jr1, jr2
       do i = g%wx(1,j), g%wx(2,j)
         sl%sw%frc(i,j) = 1.0
@@ -704,7 +747,13 @@ subroutine surf_gravity_current(sl, g, s, dts)
         end do
         if (qin <= 0.0) cycle
         cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
-        if (qin * dtsub * sl%sw%ainv > cap_rcv) then
+        if (gva) then
+          dhin = qin * dtsub * sl%sw%ainv / s%gv(i,j)      ! 空隙の柱の厚さ(§148.8)
+          if (dhin > cap_rcv) then
+            sl%sw%frc(i,j) = cap_rcv / dhin
+            scaled = .true.
+          end if
+        else if (qin * dtsub * sl%sw%ainv > cap_rcv) then
           sl%sw%frc(i,j) = cap_rcv / (qin * dtsub * sl%sw%ainv)
           scaled = .true.
         end if
@@ -742,7 +791,11 @@ subroutine surf_gravity_current(sl, g, s, dts)
         do k = 1, 8
           dhg = dhg + sign_e(k) * sl%sw%qs(ke(k), i+die(k), j+dje(k))
         end do
-        s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
+        if (gva) then
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv / s%gv(i,j)   ! 空隙の柱(§148.8)
+        else
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
+        end if
       end do
     end do
     !$omp end parallel do
@@ -754,7 +807,8 @@ end subroutine
 ! 地表→層1 の浸透の淡塩配分(ヘッダ (0)。§47.5)
 !   浸透(s%fxsli。h 基底): 鋭利界面では河床に接するのは底層の塩水なので、
 !   塩水から先に地下へ入れる(地下側は実効平面積率 af/gv で体積整合 =
-!   鉛直モデルの hg 加算と同じ換算)。地下では即時入替規則で最下部に置く。
+!   鉛直モデルの hg 加算と同じ換算。家屋の空隙率のセルは af。§148.7)。
+!   地下では即時入替規則で最下部に置く。
 !   合計(h・hg)は gwflow が移し済みで、ここは内数の付け替えだけ
 !----------------------------------------------------------------------
 subroutine infiltration_partition(sl, g, s)
@@ -777,7 +831,17 @@ subroutine infiltration_partition(sl, g, s)
           s%hss(i,j) = s%hss(i,j) - fs
           ! 断面形 σ のセルの浸透の記録は体積(矩形換算水深)なので、河道幅の
           ! 係数だけを掛ける(§26.2。鉛直モデルの hg 加算と同じ換算)
-          if (sect_cell(s, i, j)) then
+          if (s%gv_gw) then
+            ! 家屋の空隙率(fn_gv)のセル: 地下の貯留はセルの面積あたりなので、減った地表の体積を
+            ! セルの面積で割る(水の浸透と同じ換算。§148.7。gvadj は丸めの範囲で 0 になる)
+            if (sect_cell(s, i, j)) then
+              s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j) * s%gv(i,j)
+              vg = real(fs, real64) * real(wfr_of(s, i, j) * s%gv(i,j), real64) * acell
+            else
+              s%hgs(i,j) = s%hgs(i,j) + fs * s%af(i,j)
+              vg = real(fs, real64) * real(s%af(i,j), real64) * acell
+            end if
+          else if (sect_cell(s, i, j)) then
             s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j)
             vg = real(fs, real64) * real(wfr_of(s, i, j), real64) * acell
           else

@@ -237,7 +237,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | out_struct_m3 | amount carried out of the system by structures and sinks (f_salt_struct = 1, 2) |
 | lost_surf_m3 | amount removed by the surface consistency clamp (the part by which the depth fell below the salt layer through evapotranspiration, withdrawals, or absorption by ponds and dams) |
 | lost_gw_m3 | amount removed by the subsurface consistency clamp (the part by which the subsurface storage fell below the salt water through evapotranspiration, percolation into layer 2, or exchange with the conduit layer) |
-| gvadj_m3 | in cells whose building porosity is below 1, the difference in volume on the ground side arising from the conversion of the surface-ground transfer (0 for porosity 1) |
+| gvadj_m3 | the difference in volume on the ground side arising from the conversion of the surface-ground transfer (0 within round-off, because the transfer is converted to match the volumes, also in cells with a building porosity; until 2026-11-29 it was not 0 in cells whose porosity is below 1; developer.md §148.7) |
 
   The balance closes as: surface volume = initial + in_sea − out_sea + in_edge − out_edge
   − out_stage − infil + seep − out_struct − lost_surf, and subsurface volume = initial + infil
@@ -294,6 +294,14 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   applies to the salt-zone flux at the boundary between river and non-river
   cells, in the same form (capacity × passage width × saturated salt
   thickness).
+- In cells with a building porosity (fn_gv), the gravity current of the surface salt layer is counted
+  in the same way as the water: the edge discharge is multiplied by the edge passage ratio (the harmonic
+  mean of the porosities of the two cells), and the change of the salt-layer thickness is counted as a
+  column in the voids between the buildings, so the volume of surface salt water is conserved when the
+  salt layer flows between cells of different porosity (lockgv of
+  [test/saltledger](../../../test/saltledger/en/README.md)). The exchange by infiltration and exfiltration
+  is also converted to match the volumes (exingv of the same test). Until 2026-11-30 the gravity current
+  did not count the porosity and the volume was not conserved (developer.md §148.8).
 - The gravity current of the surface salt layer (salt water spreading along
   the bottom) lets only the salt water above the **sill** of each cell boundary
   cross. The sill is the higher of the two ground elevations, or the crest of a

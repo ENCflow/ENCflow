@@ -64,7 +64,9 @@ pure function sed_ceq_itakura(sgrav, gg, d50, wf, taus) result(ceq)
   real, parameter :: pi = acos(-1.0)
 
   ceq = 0.0
-  if (taus <= 0.0) return
+  ! 非正規化数の τ* は 0 と同じに扱う(B*/τ* がオーバーフローするため。-Ofast の
+  ! ビルドが非正規化数を 0 とみなすのと同じ扱い。正規化数なら B*/τ* は収まる。§142.6)
+  if (taus < tiny(taus)) return
   ap = ik_bstar / taus - 1.0 / ik_eta0
   if (ap > 20.0) return
   ratio = exp(-ap**2) / (sqrt(pi) * erfc(ap))

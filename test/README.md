@@ -74,7 +74,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [culvert/](culvert/) | カルバート流量則の 3 レジーム通過(排水試験。復元流量の単調性) | 構造物 | ref・解析 |
 | [damops/](damops/) | ダムの運転則の各方式と追加の放流工の放流が、記録の行ごとに式・時系列と一致し、体積の保存とリスタートの継続が成り立つこと | 構造物(ダム) f_dam_mode | ref・解析 |
 | [salt/](salt/) | 淡塩 2 層の 9 つの模式実験で、地表塩水層のロック交換の終状態、海水浸入の平衡、地表と地下の塩水の交換、壁の向こうへ塩水が漏れないことを解析値と比べること | 淡塩 2 層 fn_salt・f_salt_surf・f_salt_exch | ref・解析 |
-| [saltledger/](saltledger/) | 淡塩 2 層の塩水の体積の台帳が経路ごとの解析値に一致して閉じ、構造物が塩水層を運び、海から入った塩水が重力流で失われないこと(§146) | 淡塩 2 層 fn_salt の salt.csv・f_salt_struct、構造物、井戸揚水 | 解析 |
+| [saltledger/](saltledger/) | 淡塩 2 層の塩水の体積の台帳が経路ごとの解析値に一致して閉じ、構造物が塩水層を運び、海から入った塩水が重力流で失われないこと(§146) | 淡塩 2 層 fn_salt の salt.csv・f_salt_struct、構造物、井戸揚水、fn_gv(浸透の配分・重力流) | 解析 |
 | [wfshoal/](wfshoal/) | 沿岸の波浪場の海浜断面で、浅水変形・砕波・屈折・不規則波の砕波が理論や独立の離散解に合い、台帳が閉じること | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfshadow/](wfshadow/) | 沿岸の波浪場の 2 次元。防波堤の陰と斜めの壁の囲い。独立に実装した掃引解との一致、斜めの壁の遮断、格子方向に揃った波の陰が厳密に鋭い | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
@@ -115,6 +115,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [sedfeed/](sedfeed/) | 直線水路の区間流入への給砂で、容量給砂が入口の河床を固定し、給砂の台帳が機械精度で閉じ、開境界の流出を二重に数えないこと | 掃流砂 fluv_bcfeed・fluv_bcfeed_fac、inflow_qb、inflow_cs_eq | 解析・自己検証 |
 | [bedmix/](bedmix/) | 混合粒径の河床で、全粒径階が同じ粒径なら単一粒径に一致し、アーマー化と粒径階ごとの流出・給砂・崩落の収支が閉じること | 掃流砂 f_bedmix、bmix_*、inflow_qbfrac、fn_inflow_qbmix、f_out_bmix、f_suspend(混合粒径)、f_taupart、f_rockfall・rf_frac・creep_hstar・f_wave_longshore(混合粒径) | 解析・自己検証 |
 | [dbmix/](dbmix/) | 土石流と混合粒径の併用で、全粒径階が同じ粒径なら単一粒径の結果に一致し、粒径階ごとの収支が閉じ、動ける粒径階だけを侵食する選択子が働くこと | 地形 f_debris + f_bedmix、inflow_csfrac、fn_inflow_csfrac、f_slide、fn_dbinit、f_dbsel、db_seltan | 解析・自己検証 |
+| [gvsed/](gvsed/) | 家屋の空隙率のセルで、土砂の交換と地表と地下の水の受け渡しが固体と水の総量を保ち、混合粒径の台帳が河床と流れで一致すること | 地形 fn_gv と f_suspend・f_wash・f_debris・f_fluvial・f_bedmix・fn_gwflow・fn_evap の併用 | 解析・自己検証 |
 | [taupart/](taupart/) | 急勾配礫床の抵抗分割で、等流の水路の掃流砂の台帳が、相対水深の係数を通した流砂量式と有効掃流力の式に ±0.5 % で一致すること(§89.30・§121) | 掃流砂 f_taupart(τ* の分離・有効掃流力) | ref・解析 |
 | [rockinc/](rockinc/) | 流水による岩盤下刻で、自己被覆の解析解と被覆の準定常に合い、閉じた箱で保存され、隆起の下で定常の縦断形になること | 地形 f_rockinc、fn_rock、fn_uplift | 解析・自己検証 |
 | [dbrock/](dbrock/) | 土石流による岩盤侵食で、自己被覆の解析解に合い、閉じた箱で保存され、出水と土石流の交互計算が続けられること | 地形 f_rockinc の rock_kdb、f_debris | 解析・自己検証 |

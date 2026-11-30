@@ -150,8 +150,9 @@ face). It is not applied to the boundary-inflow faces (the prescribed discharge
 enters as given), nor to the discharges given by the overflow formulas of levees,
 seawalls and paddy bunds. The reconstruction of the cell velocity (§4), the friction
 and the drag use the velocity in the pores, and the output cell fluxes M, N are
-fluxes per unit total width including the passage ratio. Uniform flow in a porous
-channel is compared with the theoretical value in
+fluxes per unit total width including the passage ratio. The edge discharge of bed load
+in the landform model is multiplied by the same passage ratio ([sediment](sediment.md) §1).
+Uniform flow in a porous channel is compared with the theoretical value in
 [test/bldgdrag](../../../test/bldgdrag/en/README.md). Until 2026-11-28,
 $`\phi_k = 1`$, and a porous cell passed the same amount of water at the same
 velocity as ground without buildings (developer.md §148).
@@ -201,7 +202,13 @@ u^{\,l} = \frac{u^n + \left(A_n + D_n + G^{\,l}\right)\Delta t_l}
 
 $`l`$ is the Runge-Kutta stage of §6 (explicit Euler is the single stage
 $`l = 4`$) and $`\lambda_m = g_v + (1 - g_v)\,c_m`$ the effective inertia
-coefficient including the added mass of buildings (1 without buildings).
+coefficient including the added mass of buildings (1 without buildings). $`c_m`$ is the
+added-mass coefficient $`C_a`$, the coefficient on the left-hand side of the single-porosity
+equation $`(g_v + C_a(1 - g_v))\,D\mathbf U/Dt = \ldots`$. It corresponds to the inertia
+coefficient $`C_M`$ of the Morison equation[^morison50] minus 1, the part of the pressure force
+due to the acceleration of the fluid (the Froude–Krylov force, already contained in the pressure
+term $`G`$): $`C_a = C_M - 1`$. For an isolated circular cylinder in potential flow
+$`C_a = 1`$[^newman77]. With $`c_m = 1`$, $`\lambda_m \equiv 1`$.
 
 **Pressure and bed-slope term $`G`$, and the gravity correction.** The
 water-level difference divided by the distance is multiplied by an
@@ -304,7 +311,7 @@ theoretical value in [test/bldgdrag](../../../test/bldgdrag/en/README.md).
 $`C_D`$ (`cd`, default 1.0) is the drag coefficient of a single building,
 $`k`$ (`kk`, default 1.0 = no correction) a **correction of the drag
 coefficient of the group**, and $`c_m`$ (`cm`, default 2.0) the added-mass
-coefficient. $`k`$ is not a separate term added to the drag but a factor on
+coefficient $`C_a`$ (above). $`k`$ is not a separate term added to the drag but a factor on
 it, and only the product $`k\,C_D`$ (the effective drag coefficient of the building cluster)
 affects the computation. A building in a group that lies in the wake of an
 upstream building receives less drag than it would alone (sheltering,
@@ -321,6 +328,18 @@ experiment ("Coarse grids with the buildings as porosity" in
 whose buildings block 40 % of the cross-section of a street, represented on a
 grid as coarse as the spacing of the rows of buildings, comes close to the
 computation that resolves the buildings with a drag larger than the default.
+
+The default 2.0 of `cm` is inherited from the original program, and there is no record of
+whether it was meant as $`C_a`$ or as $`C_M`$ (the typical $`C_M`$ of a circular cylinder is
+about 2; if the value was meant as $`C_M`$, the pressure force is counted twice). It matters
+only where the flow accelerates strongly. In the tsunami run-up example
+[examples/tsunami_town](../../../examples/tsunami_town/en/README.md) (tsunami +4 m, seawall +2 m),
+`cm` = 1 changes the maximum and mean inundation depths in the town from 4.74 and 3.09 m to 4.26
+and 2.77 m, and the debris carried offshore from 12,384 m³ to 3,751 m³. The difference from the
+measurements in the flood flume computation ([examples/toce_urban](../../../examples/toce_urban/en/README.md),
+35 cm grid) hardly changes (aligned 1.03 → 1.02 cm, staggered 1.58 → 1.56 cm). The default stays
+2.0 until validation data of building clusters in strongly accelerating flows decide it
+(developer.md §148.5).
 
 **Flux and wet/dry rules.** The updated velocity is multiplied by the edge
 depth, $`q = u_n h_e`$. On edges climbing to a cell with a higher bed, $`h_e`$
@@ -442,7 +461,10 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
   1–2. Move them together with the roughness while comparing with
   observed urban inundation. The group correction kk can be below 1
   (sheltering) or above 1 (blockage) depending on the layout and the
-  density (§5).
+  density (§5). cm means the added-mass coefficient $`C_a`$ (the inertia
+  coefficient $`C_M`$ of the Morison equation minus 1), 1 for an isolated
+  circular cylinder. There is no record of the basis of the default 2.0; it
+  matters in strongly accelerating flows such as tsunamis (§5).
 
 **Fast friction (`f_friction_fastmath`).** The evaluation of $`h^{-4/3}`$
 is replaced by a table equally spaced in $`\log h`$ between $`d_d`$ and 30 m
@@ -514,6 +536,8 @@ non-hydrostatic correction are in the tables of their own pages.
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the eight-neighborhood connected collocated grid and the passage-width allocation)
 [^iwasa80]: Iwasa, Y., Inoue, K. and Mizutori, M. (1980): A study on the numerical analysis of the hydraulics of inundation flows (title translated; in Japanese). *Annuals of the Disaster Prevention Research Institute, Kyoto University*, 23 B-2, 305–317. (cell-centred depth / face-flux arrangement and the semi-implicit friction)
 [^sd03]: Stelling, G. S. and Duinmeijer, S. P. A. (2003): A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. *Int. J. Numer. Meth. Fluids*, 43, 1329–1354. (conservative staggered scheme; upwind depth in the continuity equation)
+[^morison50]: Morison, J. R., O'Brien, M. P., Johnson, J. W. and Schaaf, S. A. (1950): The force exerted by surface waves on piles. *Petroleum Transactions, AIME*, 189, 149–154. (the force on piles written with an inertia coefficient $`C_M`$ and a drag coefficient)
+[^newman77]: Newman, J. N. (1977): *Marine Hydrodynamics*. MIT Press, Cambridge, MA. (the added mass of a circular cylinder in potential flow equals the displaced mass, $`C_a = 1`$)
 [^sanders08]: Sanders, B. F., Schubert, J. E. and Gallegos, H. A. (2008): Integral formulation of shallow-water equations with anisotropic porosity for urban flood modeling. *J. Hydrol.*, 362, 19–38. doi:10.1016/j.jhydrol.2008.08.009
 [^ni19]: Ni, Y., Cao, Z. and Liu, Q. (2019): Mathematical modeling of shallow-water flows on steep slopes. *J. Hydrol. Hydromech.*, 67(3), 252–259. doi:10.2478/johh-2019-0012. (effective gravity $`g\cos^2\theta`$ on steep slopes)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (uniform flow in steep channels: Manning law with the bed-normal depth and the sine of the slope)

@@ -42,7 +42,7 @@
 !======================================================================
 submodule(m_geomorph) m_geomorph_wave
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
-  use m_swflow_enc, only : chn
+  use m_swflow_enc, only : chn, gv_edge   ! gv_edge: 家屋の空隙率の辺の通過率(§148.4)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0
@@ -442,6 +442,7 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
               if (gq /= 0.0) then
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
                 if (j <= dcp%je) vlong = vlong + abs(gq) * dts
               end if
             end if

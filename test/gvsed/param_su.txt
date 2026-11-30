@@ -1,0 +1,74 @@
+!======================================================================
+! gvsed: 家屋の空隙率(fn_gv)のセルで、流れと河床の土砂のやり取りが固体と水の総量を保つことの検定
+!   (developer.md §148.4)。構成 su: 浮遊砂 + 斜面侵食(雨滴・面状)+ 掃流砂(単一粒径)。
+!   地形は転置した遷緩点つき斜面(z_slope.txt。20 × 60 セル、y < 40 m で tanθ = 0.4、下流は平坦。流れが
+!   j 方向の帯の界面を横切る)。土層厚は一様 0.3 m。家屋の空隙率 gv.txt(散らばる家屋 0.5、平坦部の区画 0.3)。
+!   雨 200 mm/h の薄層流が斜面の土層を削り、巻き上がった砂が運ばれて下流に積もる。閉領域。
+!   検定(Check_gvsed.py su): 固体 Σ hs·gv + (1 − λ)Σ(z − z0) = 0、z と sd の共動、家屋のセルの河床の変化
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  f_govequation = 0         ! 基礎方程式(0:DynWE)
+  dt = 0.02                 ! 時間刻み (s)
+  t0 = 0
+  tt = 30                   ! 計算終了時刻 (s)
+  dt_disp = 10
+  dt_file = 30
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  fn_precip = '-'
+  dir_result = 'result_su'
+  dir_save = 'save_su'
+  f_state_save = 1          ! 検定は保存(state.dat)を読む
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_gravity_correction = 2  ! 急勾配の重力補正(土石流の計算の標準)
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 乾燥。水は雨で入る
+/
+
+&list_geoinfo
+  lx = 20.0
+  ly = 60.0
+  nx = 20
+  ny = 60
+  f_ztype = 1
+  fn_z = 'z_slope.txt'      ! make_init.py が書く
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 0.3                 ! 土層厚(= 可動層厚)(m)
+  sy0 = 0.2
+  fn_gv = 'gv.txt'          ! 家屋の空隙率(make_init.py が書く)
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 200     ! 一様 200 mm/h
+  prval(1:2,2) = 9999, 200
+/
+
+&list_geomorph
+  dt_geomorph = 0.0         ! 毎ステップ更新
+  morfac = 1.0
+  f_suspend = 1             ! 浮遊砂(巻き上げ・沈降)
+  f_esform = 1              ! 平衡濃度式(1:超過掃流力線形)
+  susp_d50 = 0.0002         ! 浮遊砂の粒径 (m。細砂)
+  susp_tausc = 0.05         ! 浮遊の限界無次元掃流力
+  susp_esa = 1.0e-4         ! 平衡濃度係数
+  susp_beta = 1.0           ! 沈降の底面濃度係数
+  f_wash = 1                ! 斜面侵食(雨滴侵食と面状侵食。剥がれた砂は浮遊砂へ)
+  wash_kr = 0.01            ! 雨滴侵食係数
+  wash_kf = 1.0e-5          ! 面状侵食係数 (m/s)
+  fluv_porosity = 0.4       ! 空隙率 λ
+  f_fluvial = 1             ! 掃流砂(辺の流量に家屋の空隙率の通過率が掛かる)
+  f_qbform = 1              ! 芦田・道上式
+  fluv_d50 = 0.002          ! 掃流砂の粒径 (m)
+/

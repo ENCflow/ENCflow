@@ -20,6 +20,8 @@ each path. There is no reference.
 | pump2 | By mixing ratio (`f_salt_struct = 2`) | Same | 30 % of the 0.8 m pumped (0.24 m) appears in `out_struct_m3` and 0.06 m stays |
 | xfer | Transfer inside the domain (`f_salt_struct = 1`) | Two ponds divided by a ridge. 0.5 m of water is sent from the west (the bottom 0.3 m is salt) to the east (fresh) | The total salt-water volume does not change; the salt layer becomes 0 in the west and 0.3 m in the east |
 | exin | Fresh/salt split of infiltration (surface → ground) | Water 1 m deep (the bottom 0.4 m is salt) infiltrates into an empty aquifer with a capacity of 0.3 m | `infil_m3` = 0.3 m × area; 0.1 m stays on the surface and 0.3 m is underground |
+| exingv | Fresh/salt split of infiltration in cells with a building porosity | The box of exin with a uniform building porosity of 0.8 (the surface depth is a column in the voids between the buildings; the subsurface storage is per unit cell area) | `infil_m3` = subsurface volume = 0.3 m × area; 0.025 m of salt water (a column in the voids) stays on the surface, and `gvadj_m3` is 0 within round-off |
+| lockgv | Bottom gravity current through cells with a building porosity | Still water 1 m deep in a flat closed box (16 × 8 cells) with a 0.5 m salt layer at the bottom of the west half. Building porosities of 0.4, 0.7 and 1.0 are mixed | The volume of surface salt water does not change and nothing is removed by the consistency clamp. At least 20 % of the total spreads into the east half |
 | exout | Fresh/salt split of seepage (ground → surface) | An aquifer entirely salt flows down a slope and seeps out in a depression | `seep_m3` > 0. The balance closes for the surface and for the ground separately |
 | gwsea | Subsurface sea boundary and well pumping | Seawater intrudes into a dry aquifer next to the sea. An inland well pumps (the aquifer holds no fresh water) | `in_sea_gw_m3` > 0. All the water the well pumps (90 % or more of the demand of 0.2 m³) appears in `out_pump_m3` and `lost_gw_m3` is 0. The subsurface balance closes |
 
@@ -28,8 +30,8 @@ precision of the CSV).
 
 | File | Content |
 |---|---|
-| `Run.sh` | Runs the 10 cases serially and judges them with `Check_cases.sh` (about 15 seconds) |
-| `Run_MPI.sh N` | Runs the 10 cases on N ranks and on 1 rank, judges them, and compares Log.txt, salt.csv and the last salt-water fields (Hss, Hgs) byte by byte |
+| `Run.sh` | Runs the 12 cases serially and judges them with `Check_cases.sh` (about 15 seconds) |
+| `Run_MPI.sh N` | Runs the 12 cases on N ranks and on 1 rank, judges them, and compares Log.txt, salt.csv and the last salt-water fields (Hss, Hgs) byte by byte |
 | `Check_cases.sh` | Judges all cases (calls `Check_saltledger.py` with the arguments of each case) |
 | `Check_saltledger.py` | The checks themselves (Python standard library only) |
 | `make_data.py` | Regenerates the inputs in `data_saltledger/` (sea mask, ground elevation, depth, salt layer, soil thickness, intake and outlet cells) |
@@ -63,3 +65,10 @@ make
   or salt. The ledger counts the part that salt water fills after the pumping as pumped
   (`out_pump_m3`). In this setup, where the aquifer holds only salt water, all the pumped water
   appears in `out_pump_m3`.
+- In cells with a building porosity (exingv, lockgv), the surface depth and the salt layer are columns in
+  the voids between the buildings and the subsurface storage is per unit cell area. The split of
+  infiltration divides the volume of salt water removed from the surface by the cell area and adds it
+  underground (developer.md §148.7). Like the water, the bottom gravity current multiplies the edge
+  discharge by the edge passage ratio (the harmonic mean of the porosities of the two cells) and counts the
+  change of thickness as a column in the voids (§148.8). lockgv checks that the volume of surface salt
+  water is conserved when the salt layer flows between cells of different porosity.

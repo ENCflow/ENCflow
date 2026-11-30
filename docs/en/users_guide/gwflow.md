@@ -71,6 +71,21 @@ information side** (f_sdtype/sd0/fn_sd, sy0 in &list_geoinfo; see
 [the geographic information chapter](geoinfo.md)). They are read only
 when a model that needs soil depth (Green-Ampt or lateral) is selected.
 
+**Combination with a building porosity (fn_gv)** -- The subsurface storage is a depth per unit cell area
+(volume = hg × cell area): the soil layer under the buildings also holds groundwater, which flows laterally
+(the same cell mean as the ground of the landform model; [sediment](sediment.md) §1). The surface depth is a
+column in the voids between the buildings (volume = h × gv × cell area), so the exchange with the surface is
+converted to match the volumes. Infiltration (bucket, Green-Ampt) divides the volume removed from the surface
+by the cell area and adds it to the subsurface; exfiltration, the hand-over of the excess over the capacity, the
+water released from the soil layer by the landform model and the spouting of the conduit layer become a surface
+depth 1/gv times the subsurface depth (1/(gv × wfrac) on channel-width cells). The groundwater stage of
+evapotranspiration evaporates from the ground between the buildings: the demand per unit void area is
+multiplied by gv and drawn from the subsurface storage. The total of surface and subsurface water, Σ h × gv +
+Σ hg, is conserved apart from rain, evapotranspiration and the exchange through the boundaries (gw and dbgw of
+[test/gvsed](../../../test/gvsed/en/README.md)). Until 2026-11-29 the conversion of the exchange did not include
+the porosity, so the total water was not conserved when groundwater flowed laterally through house cells
+(developer.md §148.7).
+
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
 uniform initial saturation with `gw_sat0` (one value for the whole domain; for a spatial distribution
@@ -674,6 +689,7 @@ see [the rainfall and meteorology chapter](forcing.md).
 - [test/gwseep](../../../test/gwseep/en/README.md): infiltration, lateral groundwater transport and exfiltration, checked together with water-quality mass balances.
 - [test/gwbed](../../../test/gwbed/en/README.md): throttled gaining flow, the k_bed = 0 cut-off and the replacement of the vertical infiltration capacity by the streambed exchange limit, compared with analytical values.
 - [test/gwlateral](../../../test/gwlateral/en/README.md): lateral flow compared with the linearised Boussinesq equation (spreading of a Gaussian mound at 4D), confirming that the transfer of blocked diagonal shares (the default) makes the conductance along walls equal to the interior value (0.71 times without the transfer).
+- [test/gvsed](../../../test/gvsed/en/README.md): in cells with a building porosity (fn_gv), infiltration, exfiltration, lateral flow and evapotranspiration (configuration gw) and the pore-water exchange of debris flow (configuration dbgw) conserve the total of surface and subsurface water.
 - [test/gwtani](../../../test/gwtani/en/README.md): constant rain on a steep slope with a thin soil layer; the time of saturation is set by the vertical arrival time (vertical infiltration dominates) and the steady saturated extent by the contributing recharge and the lateral transmissivity (lateral flow dominates), compared with kinematic predictions. A restart round trip with lateral flow enabled is also checked.
 - [examples/source_area](../../../examples/source_area/en/README.md): an example on a real headwater catchment (35 km² cut out of the 50 m grid of Chichibu) that shows the growth and shrinkage of the saturated (runoff source) area and the outlet hydrograph with Green-Ampt and lateral flow, and compares them with runs without infiltration and with vertical infiltration only. It also shows how the surface-flow roughness that represents the same runoff (the equivalent roughness) changes with the lateral conductivity and the rain intensity, and that a layer 2 with a small specific yield gives equally fast runoff.
 - [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md): example settings and input generation that represent a trunk and a branch network in the same conduit layer.

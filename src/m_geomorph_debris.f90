@@ -556,6 +556,9 @@ module subroutine calc_debris(gm, p, g, s, dtw)
   real, intent(in) :: dtw       ! 実効時間刻み(morfac=1 を init で保証済み)
   integer :: i, j
   real :: tanth, cinf, cc, hm, fx, dzb, cap, fxg, hseq, dhw, fwh
+  real :: fxcap                               ! 可動層クランプの上限(固体の柱)
+  real :: dzc                                 ! 河床(セル平均)の変化。家屋の空隙率のセルは dzb·gv(§148.4)
+  logical :: gva                              ! 家屋の空隙率(fn_gv。§148.4)
   real :: tanthc, sinthc, vcr, fac
   real :: cstn, sinth                         ! 石礫型の平衡濃度と流動面の勾配の sin(不飽和床の侵食式。§28.18)
   logical :: immd                             ! 緩い勾配の掃流状集合流動の式を使うか(f_dbimm = 1。同上)
@@ -591,15 +594,26 @@ module subroutine calc_debris(gm, p, g, s, dtw)
   ! --- パス1: 交換量の計算(時刻 n の状態のみを読む) ---
   immd = (gm%f_dbimm == 1)
   hent = (gm%db_hent > 0.0)
+  ! 家屋の空隙率(fn_gv。§148.4): hs は h と同じ空隙の柱なので、交換 fx で動く固体は fx·gv·A。
+  ! 河床 z はセル平均なので、河床の変化は fx·gv を(家屋の下も含めて)セル全体に均した厚さに
+  ! する(calc_suspend と同じ)
+  gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, tanth, cinf, cc, hm, fx, hseq, &
   !$omp                                      tanthc, sinthc, vcr, fac, tanf, ge, taud, fr, gzx, gzy, &
-  !$omp                                      cstn, sinth)
+  !$omp                                      cstn, sinth, fxcap)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%dbr%fx(i,j) = 0.0
       if (rkd) gm%rk%edb(i,j) = 0.0
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
+      ! 可動層クランプの上限: 河床側は ×morfac・poroi(家屋の空隙率のセルは ×gv も)で減るため
+      ! 換算して制限
+      if (gva) then
+        fxcap = s%sd(i,j) / (gm%morfac * gm%poroi * s%gv(i,j))
+      else
+        fxcap = s%sd(i,j) / (gm%morfac * gm%poroi)
+      end if
       if (s%h(i,j) <= p%dd) then
         ! 乾燥セル: 浮遊分を全量河床へ(calc_suspend と同一の閉じ)
         if (s%hs(i,j) <= 0.0) cycle
@@ -626,7 +640,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
           if (s%vv(i,j) > 0.0 .and. cc >= gm%db_cmin) then
             fx = gm%db_cstar * gm%db_delte * s%vv(i,j) * dtw
             ! 可動層クランプ(連行可能層 = sd。雪崩では雪の厚さ)
-            fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+            fx = min(fx, fxcap)
             ! 連行する流動深の下限(db_hent > 0 のときだけ。§129)
             if (hent) then
               if (hm < gm%db_hent) fx = 0.0
@@ -640,7 +654,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
           cinf = 0.0
           if (s%vv(i,j) > 0.0 .and. cc >= gm%db_cmin) then
             fx = gm%db_cstar * gm%db_er * hm * s%vv(i,j) * dtw
-            fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+            fx = min(fx, fxcap)
             if (hent) then
               if (hm < gm%db_hent) fx = 0.0
             end if
@@ -655,7 +669,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
                                           * gm%db_tanphi)) * dtw
             if (fx > 0.0) then
               ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)
-              fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+              fx = min(fx, fxcap)
             end if
           else
             ! 静止セルは E-D なし(E ∝ |V|)。停止判定用の勾配は地形勾配
@@ -694,7 +708,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
                 fx = gm%db_cstar * gm%db_delte * (cinf - cc) / (gm%db_cstar - cinf) &
                      * s%vv(i,j) * hm / gm%db_d50v * dtw
               end if
-              fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+              fx = min(fx, fxcap)
             else if (immd .and. cc <= tk_cbl * gm%db_cstar) then
               ! 掃流状集合流動(C <= 0.4C*)の堆積(f_dbimm = 1。新砂防 44(3) 式(28):
               ! δ'd・(C∞−C)/C*・q_T/d_L。慣性の係数を持たない)
@@ -739,7 +753,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
             fx = gm%db_cstar * gm%db_delte * (cinf - cc) / (gm%db_cstar - cinf) &
                  * s%vv(i,j) * dtw
             ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)
-            fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+            fx = min(fx, fxcap)
           else
             ! 堆積(C*・δd・(C∞−C)/C* = δd・(C∞−C))
             fx = gm%db_deltd * (cinf - cc) * s%vv(i,j) * dtw
@@ -815,7 +829,7 @@ module subroutine calc_debris(gm, p, g, s, dtw)
   bdm = 0.0
   wret = (gm%f_dbwet == 3 .and. s%gw_active)   ! 保持水の授受(§28.17)
   mom = (gm%f_dbmom == 1)                      ! 加わる質量の運動量(§129)
-  !$omp parallel do schedule(static) private(i, j, fx, dzb, cap, fxg, dhw, fwh, bd, vd, wd, wdf, m0) &
+  !$omp parallel do schedule(static) private(i, j, fx, dzb, dzc, cap, fxg, dhw, fwh, bd, vd, wd, wdf, m0) &
   !$omp   reduction(max: bdm)
   do j = dcp%js, dcp%je
     vd = 0.0_real64
@@ -826,13 +840,18 @@ module subroutine calc_debris(gm, p, g, s, dtw)
       if (mom) m0 = s%h(i,j) + (1.0 + gm%sgrav) * max(s%hs(i,j), 0.0)
       if (fx /= 0.0) then
         s%hs(i,j) = s%hs(i,j) + fx
-        ! 共動更新(z と sd が同じ Δz で動く → 帯水層底 (z - sd) は不変)
+        ! 共動更新(z と sd が同じ Δz で動く → 帯水層底 (z - sd) は不変)。dzb は空隙の柱
+        ! あたりの厚さ、dzc はセル平均の厚さ(家屋の空隙率のセルは dzb·gv。§148.4。土層 sd と
+        ! 地下水の容量はセル平均)
         dzb = -fx * gm%morfac * gm%poroi
-        s%z(i,j) = s%z(i,j) + dzb
-        s%sd(i,j) = s%sd(i,j) + dzb
+        dzc = dzb
+        if (gva) dzc = dzb * s%gv(i,j)
+        s%z(i,j) = s%z(i,j) + dzc
+        s%sd(i,j) = s%sd(i,j) + dzc
         ! 間隙水の連行(f_dbwet=1。高橋・中川1991 式(5)の源泉
         ! i{c*+(1−c*)s_b} の水側。
-        ! gwflow 併用は init で排除済み):
+        ! gwflow 併用は init で排除済み。地表水 h と同じ空隙の柱の dzb で数える = 家屋の空隙率の
+        ! セルでも、出入りする水の体積は河床の変化 dzc の間隙の水と同じ。§148.4):
         !   侵食(Δz<0): λ・s_b・|Δz| の間隙水を地表水 h へ放出(飽和床)
         !   堆積(Δz>0): 同量を埋没(地表水の範囲で。不足分は不飽和堆積)
         if (gm%f_dbwet == 1) then
@@ -860,22 +879,22 @@ module subroutine calc_debris(gm, p, g, s, dtw)
         ! 土と一緒に動く保持水 w_r·Δz を地表水と授受する(堆積は地表水 → hg の順に取り、
         ! 取れなかった分は行の台帳に数える。侵食は地表水へ戻す)
         if (wret) then
-          call retain_exchange(gm, s, i, j, dzb, wdf)
+          call retain_exchange(gm, s, i, j, dzc, wdf)
           if (wdf > 0.0) wd = wd + real(wdf, real64)
         end if
         if (gm%f_dbwet >= 2 .and. s%gw_active) then
           fwh = gw_to_h(s, i, j)
-          if (dzb > 0.0) then
+          if (dzc > 0.0) then
             cap = s%sd(i,j) * g%sy0
             if (sect_cell(s, i, j)) then
               ! 断面形 σ のセルは地表の体積(矩形換算水深)までしか埋められない(§26.2)
-              dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dzb, &
+              dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dzc, &
                         max(sect_vh(s, i, j, s%h(i,j)), 0.0) / fwh)
             else
-              dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dzb, max(s%h(i,j), 0.0) / fwh)
+              dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dzc, max(s%h(i,j), 0.0) / fwh)
             end if
           else
-            dhw = -min(-g%sy0 * dzb, max(s%hg(i,j), 0.0))
+            dhw = -min(-g%sy0 * dzc, max(s%hg(i,j), 0.0))
           end if
           if (sect_cell(s, i, j)) then
             call sect_add_vh(s, i, j, -dhw * fwh)       ! σ は体積で(§26.2)
@@ -1110,7 +1129,11 @@ subroutine slide_pass2(gm, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   real :: dd, cap, fxg, wdf
+  logical :: gva
 
+  ! 家屋の空隙率(fn_gv。§148.4): 流動化する土層はセル平均の厚さ dd(家屋の下も含む)。その固体と
+  ! 間隙水を、空隙の柱の hs・h へ 1/gv 倍で入れる(体積を保つ)
+  gva = g%gv_active
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (.not. gm%dbr%sld(i,j)) cycle
@@ -1122,7 +1145,11 @@ subroutine slide_pass2(gm, g, s)
       else
         s%sd(i,j) = 0.0                        ! 岩盤露出(堆積で再生すれば再判定)
       end if
-      s%hs(i,j) = s%hs(i,j) + dd / gm%poroi   ! 固体分 (1−λ)・D
+      if (gva) then
+        s%hs(i,j) = s%hs(i,j) + dd / (gm%poroi * s%gv(i,j))   ! 空隙の柱へ(§148.4)
+      else
+        s%hs(i,j) = s%hs(i,j) + dd / gm%poroi   ! 固体分 (1−λ)・D
+      end if
       s%z(i,j) = s%z(i,j) - dd
       gm%dbr%nslide = gm%dbr%nslide + 1
       ! 保持水 w_r・D も土と一緒に流動体へ(f_dbwet = 3。§28.17。飽和した土層なら下の hg と
@@ -1142,9 +1169,17 @@ subroutine slide_pass2(gm, g, s)
         end if
       else
         if (sect_cell(s, i, j)) then
-          call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd)   ! σ は体積で(§26.2)
+          if (gva) then
+            call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd / s%gv(i,j))   ! 空隙の柱へ(§148.4)
+          else
+            call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd)   ! σ は体積で(§26.2)
+          end if
         else
-          s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd
+          if (gva) then
+            s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd / s%gv(i,j)   ! 空隙の柱へ(§148.4)
+          else
+            s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd
+          end if
         end if
       end if
     end do
@@ -1171,6 +1206,7 @@ module subroutine release_debris(gm, p, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   real :: tprev, dd, fx, cap, fxg, wdf
+  logical :: gva
 
   if (.not. allocated(gm%dbr%rel)) return          ! この run で発火済み
   if (gm%db_reltime > s%t) return
@@ -1183,7 +1219,10 @@ module subroutine release_debris(gm, p, g, s)
   !     流動化の前のまま。発火の判定は全ランク同一なので、中のハロ交換は collective 安全) ---
   if (gm%f_bedmix > 0) call debris_release_bmix(gm, g, s)
 
-  ! --- 発火: 帯内の崩壊深 > 0 のセルを流動化する(セル局所) ---
+  ! --- 発火: 帯内の崩壊深 > 0 のセルを流動化する(セル局所)。家屋の空隙率(fn_gv。§148.4)の
+  !     セルは、セル平均の崩壊深 D の固体と間隙水を、空隙の柱の hs・h へ 1/gv 倍で入れる
+  !     (体積を保つ) ---
+  gva = g%gv_active
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1196,6 +1235,7 @@ module subroutine release_debris(gm, p, g, s)
         if (dd <= 0.0) cycle
       end if
       fx = dd / gm%poroi                        ! 固体分 (1−λ)・D
+      if (gva) fx = fx / s%gv(i,j)              ! 空隙の柱へ(§148.4)
       s%hs(i,j) = s%hs(i,j) + fx
       s%z(i,j) = s%z(i,j) - dd
       s%sd(i,j) = s%sd(i,j) - dd
@@ -1214,11 +1254,20 @@ module subroutine release_debris(gm, p, g, s)
           end if
         end if
       else
-        ! gwflow 無効: 飽和度 relsat の間隙水をシナリオ的に付与
+        ! gwflow 無効: 飽和度 relsat の間隙水をシナリオ的に付与(家屋の空隙率のセルは空隙の柱へ
+        ! 1/gv 倍。§148.4)
         if (sect_cell(s, i, j)) then
-          call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd)   ! σ は体積で(§26.2)
+          if (gva) then
+            call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd / s%gv(i,j))
+          else
+            call sect_add_vh(s, i, j, (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd)   ! σ は体積で(§26.2)
+          end if
         else
-          s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd
+          if (gva) then
+            s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd / s%gv(i,j)
+          else
+            s%h(i,j) = s%h(i,j) + (1.0 - 1.0 / gm%poroi) * gm%db_relsat * dd
+          end if
         end if
       end if
     end do
