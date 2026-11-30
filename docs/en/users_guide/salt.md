@@ -133,7 +133,14 @@ become an "all salt, water level = tide level" boundary:
   out to the sea, the mean of the landward fresh-water thickness and 0 on
   the sea side = half the landward thickness; from 2026-11-30. Before that
   it was the landward fresh-water thickness itself, and freshwater lenses
-  came out a few percent too thin; developer.md §149.2).
+  came out a few percent too thin; developer.md §149.2). The head of the
+  land cell is evaluated on the same state as the lateral flow of the
+  subsurface salt zone (the copy taken just before the lateral flow of
+  layer 1; from 2026-11-30. Before that it was the state after the lateral
+  flow, so the head of the same cell disagreed between the two flows, salt
+  water that came in from the sea kept circulating inland and out again,
+  and the inland interface came out above the Ghyben–Herzberg position;
+  0.1–0.2 m in runs with seepage at the coast; developer.md §149.6).
 - **Surface**: seawater that runs up over land at high tide or in a
   storm surge is tracked as salt water (and salt water that returns to
   the sea disappears). The salt layer of the sea cells is aligned from the
@@ -344,8 +351,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - The thickness of a freshwater lens has a discretization error roughly
   proportional to the cell size. With the radius of a circular island
   resolved by 11 cells, the gradient of the discharge potential of the
-  fresh water (Strack[^strack76]) is 2.8 % smaller than the exact solution
-  (the lens is slightly too thin), and 5.8 % with twice the Δx (a
+  fresh water (Strack[^strack76]) is 3.0 % smaller than the exact solution
+  (the lens is slightly too thin), and 6.2 % with twice the Δx (a
   first-order error of the rule in the item above that aligns the
   composition of the water leaving a cell with the salt fraction of the
   upwind cell; it does not arise where the fresh water reaches the base of
@@ -353,17 +360,6 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   solution by a few percent depending on where the staircase coastline
   effectively lies (between the outer edge of the land cells and the
   centre of the sea cells) ([test/freshlens](../../../test/freshlens/en/README.md)).
-- In the land cells next to the sea, even in the steady state, salt water
-  comes in from the sea and goes out again within the same step (about
-  1.5 % of the outflow of fresh water to the sea on a circular island).
-  The net is zero, but `in_sea_gw_m3` and `out_sea_gw_m3` in the ledger
-  `salt.csv` keep growing in the steady state, and the salt-water volume
-  takes longer to settle (developer.md sec. 149.2). When the water table
-  in such a cell reaches the ground and seeps out, the in-and-out grows to
-  about half of the recharge, and the inland interface settles 0.1–0.2 m
-  above the Ghyben–Herzberg position (it changes with the time step; the
-  low island of [examples/freshlens_island](../../../examples/freshlens_island/en/README.md);
-  [handoff 00au](../../handoff/00au.md)).
 - In a land cell at a corner where the edge of the computational domain
   (outside the domain mask) meets the sea, the conductance of the exchange
   with the sea is 5/6 (the exchange with the sea does not move the share
