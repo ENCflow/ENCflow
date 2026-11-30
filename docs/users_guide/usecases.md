@@ -2,140 +2,756 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-「計算したい現象」から、使う機能の組み合わせと設定の要点を引くための
-一覧です。各機能の詳細は該当章を、パラメータの正確な意味は
-[全パラメータ索引](params_index.md)を参照してください。
-末尾に**現時点では未対応(計画中)**の現象も明示します。
+「計算したい現象」から、使う章の組み合わせと、出発点になる例題を引くための一覧です。
 
-備考欄には、その用途で利用者が知っておくべき近似の性質・データの
-与え方・精度上の注意だけを書いています(空欄は特記なし)。
+- 分野ごとの表で現象を探し、「使う章」と「例題・検証」から読み始めてください。
+- 「例題・検証」には、その現象を含む例題を、ほかの現象が主題の例題も含めて 1 行に 1 つ挙げ、続けてその現象を確かめる
+  検証ケース(test/)を挙げています。「—」の行には、まだどちらもありません。
+- 分野の分け方は目安で、同じ現象を複数の節に挙げることがあります。そうした行は、同じ要点にリンクしています。
+- 現象名のリンクの先に、その用途の設定の要点と注意を数行でまとめています。設定の詳しい手順は各章に、
+  パラメータの正確な意味は[全パラメータ索引](params_index.md)にあります。
+- 「使う章」が「未対応」の行は、ENCflow でまだ計算できない現象です(各表の末尾)。要点に、今できる近い表し方と、
+  計画中・予定なし・方針の外([基本方針](../policy.md)の範囲を超える)のどれかを書いています。
+
+よく使う組み合わせだけを短くまとめた表は、ユーザーガイド第I部の[やりたいことから引く](../users_guide.md#やりたいことから引く)にあります。
+
+[流出・地下水](#流出地下水) · [洪水・氾濫](#洪水氾濫) · [都市](#都市) · [水質](#水質) · [塩水](#塩水淡塩2層) ·
+[土砂・斜面](#土砂斜面) · [流木・瓦礫](#流木瓦礫) · [津波・高潮・波](#津波高潮波) · [地形変化](#地形変化) ·
+[火山](#火山) · [雪氷](#雪氷)
+
+## 流出・地下水
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
+| [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
+| [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
+| [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
+| [田んぼダムの効果](#uc-paddy) | [田んぼダム](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
+| [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
+| [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
+| [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
+| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/pump](../../test/pump/README.md) |
+| [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
+| [揚水による地盤沈下](#uc-subsidence) | 未対応 | — |
+
+**要点**
+
+<a id="uc-runoff"></a>**降雨流出(洪水流出解析)**
+- 浸透は Green-Ampt、地下の側方流は f_gwlateral = 1。
+
+<a id="uc-source-area"></a>**流出寄与域(谷の飽和域)の発達と縮小**
+- Green-Ampt と側方流(f_gwlateral = 1)。流域の出口は水位規定セル。飽和域は、地下貯留 Hg が土層の容量 sd × sy0 に
+  達したセル(f_out_hg = 1 で出力)。
+- 不飽和帯は解かない(浸透した水はその時刻に飽和帯へ入る)。結果は土層厚と側方の透水係数に強く依存する。
+
+<a id="uc-vz"></a>**山地斜面の降雨流出(鉛直不飽和浸透)**
+- 谷 (2023) の VZ モデル。区画番号のラスタ、土層厚、共有参照柱の小杉パラメータ、出口を与える(fn_vz)。
+- 側方の遅れは解かない直接排水。地下水(fn_gwflow)とは併用できない。
+
+<a id="uc-sfm"></a>**小流域の降雨流出(貯留関数法)**
+- 流域を 1 つのタンク S = K·q^P とみなす概念モデル。区画番号のラスタ、区画ごとの K(と P)、出口を与える(fn_sfm)。
+  K・P・遅れ時間は観測で校正する。
+- 有効雨量の分離は降雨遮断で、蒸発散は fn_evap でタンクから引く。地下水とは併用できず、VZ とは区画を分けて併用できる。
+
+<a id="uc-paddy"></a>**田んぼダムの効果**
+- 格子の大きさで表し方を選ぶ。表現 A(20〜200 m)はセルの水田をサブグリッドのタンクにする(fn_pd_frac・pd_adopt・
+  pd_dev_type。浸水や排水路の水も入れるなら f_pd_exchange = 1)。表現 B(5〜10 m)は区画を解像する(fn_pd_plot・
+  fn_pd_outlet・fn_pd_class)。
+- 取組率と装置だけを変えた計算を比べる。流域の出口のピーク、浸水が水田に入る流れ、湛水に溶けた物質や土砂の行き先も追える。
+- A は区画の並びと格子より細い排水路を表さず、タンクの中は完全混合。B は畦畔高が全区画で同じで、蒸発散・地下水と併用
+  できない。畦畔の決壊と調整板の詰まりは対象外([田んぼダム](paddy.md)の「精度の限界」)。
+
+<a id="uc-baseflow"></a>**基底流・低水の逓減**
+- 地下水の風化基岩層(f_gwlayer2 = 1)をスピンアップしてから、再開でつなぐ。
+- イベントの計算では、初期飽和度 gw2_sat0 が実質的な校正点になる。
+
+<a id="uc-water-balance"></a>**流域水収支・地下水涵養量**
+- 蒸発散を含む長期の計算で、S_surf・S_grnd・S_total の列を追う。S の列は領域平均の貯留高(m)で、差分が正味の収支。
+
+<a id="uc-tile-drain"></a>**農地の暗渠排水**
+- 管路連続体層の暗渠のプリセット(gwc_leak_layer = 1。土層と水を交換する)。
+
+<a id="uc-well"></a>**井戸揚水・地下水位の低下**
+- 揚水シンク f_gwpump = 1 に、井戸のセルと流量(gwp_cell・gwp_q0・gwp_val)を与える。
+- 取水はセルの貯留で頭打ちになる(涸れは、終了時に表示される需要と実取水の総括で確かめる)。井戸孔の水理(井戸径・
+  スキン)は表さない。
+
+<a id="uc-qanat"></a>**カナート(横井戸)の集水と湧出、揚水による枯渇**
+- 坑道を管路連続体層のセル列で表す(f_gwconduit = 1。断面積 fn_gwc_cap・床の標高 fn_gwc_bot・通水能 fn_gwc_cnd)。
+  帯水層との交換は gwc_leak_layer = 2 と交換能のマップ fn_gwc_leak(導水区間は 0)、出口は開放の吐口 fn_gwc_outfall、帯水層は層
+  2(f_gwlayer2)。
+- 集水と漏水の交換は水位差によらない一定の交換能で、湧出量はおもに集水区間の長さで決まる。坑道のまわりの急な水位の落ち込み、
+  井戸の深さ、坑道の崩落と堆積は表さない。
+
+<a id="uc-subsidence"></a>**揚水による地盤沈下**
+- 予定なし。帯水層の圧密(粘土層の間隙水圧の低下と沈下)は解かない。
+- 今できること: 沈下量の時系列が分かっていれば、[規定底面運動](bedmotion.md)で地盤高に与えて、浸水への影響を見る
+  (ゆっくりした変位は静水圧で十分)。
 
 ## 洪水・氾濫
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 河川洪水の氾濫(外水) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | 地形+流入時系列(bc_qin / inflow) | 実地形は窪地除去(utils/rmdepress_river)を前処理で。平坦河道区間の流量振動対策はチュートリアル参照 |
-| 降雨をそのまま載せる氾濫解析(rain-on-grid) | [降雨・気象](forcing.md) | fn_precip(一様/分布)を地形に直接載せる | 損失は流出係数でなく浸透([地下水](gwflow.md) の Green-Ampt)で物理的に表すのが流儀 |
-| ダム・ため池の決壊氾濫 | [河道](channel.md)の堤防+破堤(+初期条件) | 貯水域を河道セル(rw)+堤体を堤防(bank)で表し、決壊は破堤(&list_channel_breach)の天端時系列で与える | 決壊口の拡大過程は入力(時系列)で与える(侵食による自発拡大は予測しない) |
-| 河川堤防の破堤氾濫 | [河道](channel.md)の破堤(仮想壁面)、または[規定底面運動](bedmotion.md)(解像堤防) | 堤防が仮想壁面なら &list_channel_breach の天端時系列。高解像度 DEM に堤防が標高として入っている(解像堤防)なら、破堤口のセルの地盤高を時刻歴で下げる(make_breach.py で表と窓付き変位ファイルを生成)。実例: [examples/levee_breach](../../examples/levee_breach/)(越水 → 破堤 → 氾濫 → 破堤口近くの家屋の流失。家屋破壊 fn_bldgdebris を重ねる。二線堤の効果も) | 決壊口の幅・深さの進行は入力で与える(侵食による自発拡大は予測しない)。解像堤防の破堤は規定の形状変化で、土層厚は変えない |
-| 合流点の背水による支川の氾濫(本川の水位が支川をさかのぼる) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[構造物](structure.md)・[河道](channel.md)) | 本川・支川の流入時系列と、本川の下流端の水位。支川の堤防は地盤高(解像した堤防)か、粗い格子ではサブグリッド河道 fn_width と堤防の仮想壁面 fn_bank。合流点の水門はフラップゲートのカルバート(culv_flap)、排水機場はポンプ。実例: [examples/confluence_backwater](../../examples/confluence_backwater/)(本川と支川の出水の組み合わせ・ピークのずれ・背水区間の堤防のかさ上げ・水門と排水ポンプ、粗い格子、背水が及ぶ範囲、合流角・湾曲部の外岸) | 背水の水面形(合流点の水位から上流)は1 次元の漸変流の式と合う。合流の損失は解像しても 1 次元の運動量の理論より小さく出て、格子で変わる(見積もりは 1 次元の理論で)。粗い格子では河道マスクの作り方(占有率から作り、格子の軸に沿う区間は解像したセル + 残りの幅のセル 1 つに詰め直す。[河道](channel.md#河道マスクと河道幅の作り方粗い格子))で合流点の水位が変わり、越水量が大きく変わる |
-| 霞堤・越流堤・二線堤・輪中の治水効果 | [河道](channel.md)の堤防 | fn_bank / bank0+開口 f_bank_opening | 越流幅・天端高・開口位置はデータで与える |
-| 遊水地・調節池の効果検証 | 地形+[河道](channel.md)+[構造物](structure.md) | 越流堤(bank)+流入・排水ゲート(culvert/gate) | |
-| ダムの洪水調節の効果、過去の出水の再現 | [構造物](structure.md)のダム・湖沼 | 操作規則: 一定量放流方式(f_dam_mode = 1 + 制限水位 dam_hlim)、一定率一定量放流方式のピークまで(f_dam_mode = 2 + dam_qon・dam_qmax・dam_hlim)、自然調節(f_dam_mode = 3)。記録の再生: 放流量(f_dam_mode = 4)か貯水位(f_dam_mode = 5)の時系列 | 貯水池はバケツ(湛水面の流れは解かない)。ピーク後の一定量・放流の増加の制限・事前放流は表さない。記録の再生では、モデルの流入量と記録のずれが、モード 4 は貯水位に、モード 5 は放流量に出る |
-| 越波・越流による市街地浸水 | [境界条件](boundary.md)のソース | 越波流量時系列を &list_bound_source で護岸背後セルに投入 | 波浪・越波流量そのものは計算しない(外部推算値を与える) |
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
+| [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
+| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md) |
+| [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | — |
+| [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
+| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
+| [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
+| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md) |
+| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md) |
+| [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
+| [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
+| [越波・越流による市街地の浸水](#uc-overtopping) | [境界条件](boundary.md) | — |
+| [干拓地・低平地の機場排水](#uc-polder) | [河道](channel.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
+| [複合氾濫(高潮×河川洪水×豪雨)](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [堤防を越えない沿岸の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地理情報](geoinfo.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
+| [橋脚・構造物まわりの局所洗掘](#uc-local-scour) | 未対応 | — |
+| [堤防の浸透による破壊(パイピング・すべり)](#uc-piping) | 未対応 | — |
+| [河氷・アイスジャムによる堰上げ](#uc-ice-jam) | 未対応 | — |
 
-## 沿岸・河口
+**要点**
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 高潮・津波の遡上 | [潮位・海面](tide.md) | 海域マスク+潮位/水位時系列 | 沖側の発生・伝播は外部から水位で受ける(発生から計算するなら次の行) |
-| 地震(断層)による津波の発生〜伝播〜遡上と、沿岸の隆起・沈降 | [規定底面運動](bedmotion.md)+水域(初期水位 f_htype=2。海域マスクを使わない「解く海」)+[境界条件](boundary.md)(辺の長波放射) | 断層パラメータ(位置・走向・傾斜・すべり角・長さ・幅・すべり量・破壊時刻・立ち上がり)を utils/fault2disp で地盤変位のスナップショット表に変換し、fn_bedmotion に与える。経緯度・投影座標・地理参照つき格子のどれでも。実例: [examples/tsunami_fault](../../examples/tsunami_fault/)(理想化断層)、[examples/tsunami_coast](../../examples/tsunami_coast/)(沿岸の沈降・隆起と沖の津波の時間差) | 陸・海のセルが同じ変位場で動くので、沈降した低地の浸水、隆起域から広がる波、湾内での重なりまで同じランに入る。瞬時変位(初期水位方式)との違いは近地の時間差(数十秒〜数分の破壊伝播)。長波近似(静水圧)で十分なのは震源幅 ≫ 水深のとき。狭い変位(分岐断層・海底地滑り)の近地は非静水圧の f_nh_bottom |
-| 高潮による貯木場からの材木流入(伊勢湾台風型) | [流木](driftwood.md)+[潮位・海面](tide.md) | 貯木場・市街地は通常セル+初期水位(海域マスクは沖側のみ)。材木ストックを貯木場セルに与え、水理的流失を「高潮による係留切れ」として使う(dw_hrec を平常水深より高く)。実例: [examples/timberyard](../../examples/timberyard/)(流出を遅らせる・貯木場を離す・防潮壁を高くする対策の比較と、補足に堆積パラメータの比較) | 材木の到達・堆積マップ(Wd9999)まで。個別材木の衝突力は対象外だが、指針の衝撃力式(流速×代表径)への入力は出力から得られる(後処理評価) |
-| 津波・高潮による木造家屋の破壊と瓦礫の流動・堆積(流木による破壊力の増加を含む) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)+[潮位・海面](tide.md)) | 家屋ストック fn_bdstock(木造率込み)と破壊可能割合 fn_bdfrac を与え、浸水深(被害関数対応)か荷重(流木・瓦礫込み)で破壊判定。空隙率への帰還 f_bdgv で破壊が流れへ返る。実例: [examples/tsunami_town](../../examples/tsunami_town/)(津波の高さ・防潮堤・開口部の閉鎖による被害と瓦礫の行き先) | 破壊率マップ(Bs)・瓦礫の到達/堆積マップ(Bd9999)・荷重込み流体力(Fd9999)まで。個別家屋・個別瓦礫・衝突力は対象外(衝撃荷重は後処理) |
-| 河川津波(津波の河川遡上) | [潮位・海面](tide.md)+[河道](channel.md) | 河口の海域セルに津波波形 | 河道内は 1 セル 1 水位(断面内の水位差は表現しない)。遡上中のソリトン分裂・undular bore を見るなら次の行 |
-| 分散性のある津波・波(河川遡上津波のソリトン分裂、undular bore、孤立波、短い震源・地滑りの近地) | [浅水流計算](swflow.md)の非静水圧補正 f_nonhydrostatic(+f_nh_slope 底面勾配項、f_nh_bottom 動く底面の加速度項、f_nh_breaking 砕波スイッチ、nh_break_visc 砕波の渦粘性) | 1 層非静水圧の射影(研究オプション。既定は静水圧)。格子は水深の 1/4〜1/8、Courant ≲ 0.1 が目安。活性集合 f_nh_adaptive=1 で必要な場所だけ解く。検証: [test/nhwave_nh](../../test/nhwave_nh/)(定在波)、[nhsolitary](../../test/nhsolitary/)(孤立波)、[nhshelf](../../test/nhshelf/)・[nhbore](../../test/nhbore/)(ソリトン分裂)、[nhbreak](../../test/nhbreak/)(砕波遡上)、[nhbottom](../../test/nhbottom/)(動く底面) | 分散関係は 1 層理論(kH ≲ 2 で有効)。砕波性の遡上は砕波スイッチ+渦粘性+摩擦で実験則の +8%。段波は、砕波スイッチが一度掛かると先端が静水圧の段波になって外れず、入れないと第 1 波が砕け始める領域(段波のフルード数 1.3 前後より上)で第 1 波が大きすぎる(水理実験との比較: [examples/tsunami_meander](../../examples/tsunami_meander/README.md))。反復ソルバのため静水圧の 2〜10 倍の計算時間 |
-| 津波による湾内の泥・砂の巻き上げと遡上域への堆積(津波堆積物) | [土砂・地形変化](geomorph.md)の f_suspend(砂は+f_fluvial。組み方は[適用例の津波堆積物](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)) | 湾は海域マスクでなく通常セル+初期水位 f_htype=2 で表し、津波は辺境界の長波放射で入射。巻き上げ可能層は土層厚 sd(詳細は geomorph.md 浮遊砂の項) | 海域マスクのセルには地形変化が働かないため、水域の表し方が要点。砂は板倉・岸式(f_esform=2)で校正不要、泥は susp_wf・susp_esa・susp_tausc の校正(Partheniades 型の読み替え)。単一粒径のため堆積厚・範囲まで(内陸細粒化は表現しない) |
-| 複合氾濫(高潮×河川洪水×豪雨) | 潮位+境界+降雨の重ね合わせ | 各機能を同時に有効化するだけ | プロセス間の順序・結合は自動(単一時間発展) |
-| 堤防を越えない沿岸の内水氾濫(高潮で吐口が閉じて雨水が出られない。地下水位が高いと流出が増える) | [潮位・海面](tide.md)+海岸堤防([地理情報](geoinfo.md)の seawall0)+[地下水](gwflow.md)の管路連続体層(海域吐口)と Green-Ampt +[構造物](structure.md)のポンプ(管路取水) | 吐口は海に隣り合うセルに置く(フラップつき)。吐口のセルは自由水面をもつ室(ポンプ井)にし、機場は f_pump_src=1 で域外へ排水する。地下水位は初期の飽和度 gw_sat0 で与える。実例: [examples/coastal_compound_flood](../../examples/coastal_compound_flood/)(豪雨・高潮・高い地下水位の重なりと、雨と高潮のピークのずれ) | 吐口からの海水の逆流、地下水位が上がる過程、機場の停止・復旧の時刻の履歴は表せない。1 セル幅の線として置く幹線の通水能密度は C ÷ (0.414 Δx) で与える([地下水モデルの解説](gwflow_models.md) §6) |
-| 帯水層への海水浸入・後退 | [淡塩2層](salt.md)+[地下水](gwflow.md) | fn_salt(f_salt_gw=1)+f_gwlateral=1+海域マスク | 鋭利界面近似: 汽水(混合)は作られない。平衡は Ghyben-Herzberg |
-| 揚水誘引の海水浸入・井戸の塩水化 | [淡塩2層](salt.md)+[地下水](gwflow.md)の揚水シンク | 上記+f_gwpump=1(沿岸の井戸) | 揚水は淡水優先(浅井戸スクリーン近似)。淡水厚で足りない分が塩水の混入として現れ、くさびの誘引・アップコーニングは側方流動と塩水層の力学が自動で表す |
-| 淡水レンズ(島嶼・砂州) | [淡塩2層](salt.md)+降雨・浸透 | 涵養(降雨+Green-Ampt)+海域マスク | レンズ厚は涵養と K_sh の比で決まる(スピンアップ推奨) |
-| 河口の塩水くさび | [淡塩2層](salt.md)(f_salt_surf=1) | 河川流入(淡水)+潮位(塩水) | くさびの準定常位置と応答が対象(内部波の慣性はなし)。移流分担率 salt_alpha が実質的な校正点 |
-| 河口堰による塩水くさびの遡上の阻止と周辺地盤の塩水化 | [淡塩2層](salt.md)(f_salt_surf=1・f_salt_gw=1。交換の淡塩配分 f_salt_exch は既定)+[地下水](gwflow.md)(Green-Ampt+側方流)+[潮位・海面](tide.md) | 堰は地形の段(天端を満潮位より高く = ゲート閉鎖の平常時)。海は計算する海+沖の海域マスク、海底下の帯水層は fn_salt_hgs0 で全層塩水。陸の帯水層は出水と降雨の前段で淡水を満たす。例題: [examples/estuary_barrage](../../examples/estuary_barrage/)(堰あり・なし × 交換の配分なし・あり・混合比・目詰まりした河床) | 平面 2 次元(鉛直の流速分布・混合は解かない)。河床直下の塩水化は即時入替のため上限側で、f_salt_exch=2(湧出を混合比で配分)が下限側の感度ケース(salt.md)。ゲート操作(出水時の開放)は未対応。河道を横断する堰の天端は地形で与える |
-| 沿岸帯水層の潮汐応答 | [淡塩2層](salt.md)+[潮位・海面](tide.md) | 潮位時系列がそのまま地下の海側境界水頭になる | 海と地下の接続は淡塩2層モジュール経由でのみ行われる |
-| 高潮・津波の遡上海水の行き先(塩水の面的分布) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | 遡上した海水は自動的に塩水として追跡される(Hss 出力)。地下の塩水 zone(f_salt_gw=1)も有効にすると、浸透した海水が帯水層へ入る(f_salt_exch)。塩水がどこから入り、どこへ出たかは台帳 salt.csv で追う | 塩水の体積を追う(濃度は持たない)ので、蒸発による濃縮・塩類集積は表さない。それを見るには塩分を水質の物質として追う([水質](#水質)の「高潮・津波で浸かった土地の塩分」) |
-| 津波・高潮で浸水した低地の排水と、帯水層へ浸透した海水の回復(排水の速さ・井戸の揚水を続けるか止めるかの比較) | [淡塩2層](salt.md)(f_salt_surf=1・f_salt_gw=1・f_salt_struct=1)+[地下水](gwflow.md)(Green-Ampt+側方流+井戸揚水)+[構造物](structure.md)のポンプ+[潮位・海面](tide.md) | 排水機場が地表の塩水層を運ぶように f_salt_struct = 1 を指定する。計算は 3 段を再開(f_state_restore = 2)でつなぐ: 浸水の前の地下水(スピンアップ)→ 浸水と排水(実時間)→ その後の数年([時間の圧縮](time.md#時間の圧縮長期の水塩収支の計算))。排水機場が出した量・地下へ浸透した量・帯水層の塩水の体積は台帳 salt.csv で比べる。実例: [examples/coastal_salinity_recovery](../../examples/coastal_salinity_recovery/) | 鋭利界面近似で濃度を持たないので、井戸水が飲用の基準に戻るまでの日数は出ない。帯水層の塩水の体積と界面の高さで、回復の度合いを比べる。井戸は上部の淡水から先に汲む。蒸発による濃縮は表さない(上の行) |
-| 干拓地・低平地の機場排水 | [河道](channel.md)の堤防+[構造物](structure.md)+[潮位・海面](tide.md) | 堤防で囲み、ポンプで外水へ排水(吐口は河道セルに置く。海へ出すときは吐口省略の域外排水。海域マスクのセルには構造物を置けない) | 管路から直接取水する機場と海域吐口の例: [test/coastal_drain](../../test/coastal_drain/) |
-| 海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰) | [沿岸の波浪場](wavefield.md)(fn_wavefield) | 沖は海域マスクでなく通常セル+初期水位 f_htype=2 の「解く海」。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann(2)。沖の波は wf_hm0・wf_trep・wf_dir(・wf_spread)か時系列 wf_val。準定常(既定)は dt_wave ごとに更新。検証: [test/wfshoal](../../test/wfshoal/)(浅水変形・屈折・砕波)、[test/wfshadow](../../test/wfshadow/)(防波堤の陰) | 位相平均・代表周期 1 個・方向ビン(XBeach 定常モード・SnapWave と同じ階層)。回折・反射・風による発達はない(陰の縁のぼけは数値拡散)。地形への作用は下の行(f_wfsed。波を解かない簡易な沿岸漂砂は fn_wave) |
-| 波によるセットアップ・沿岸流・戻り流れ | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)(`wf_flow = 2`)+流れの辺境界の側方 Neumann([境界条件](boundary.md)の `f_bc_*` = 3) | 上の行の構成に `wf_flow = 2`(外力 + GLM の Stokes 輸送 + 波・流れの摩擦)。海岸に交わる左右の辺は波・流れとも側方 Neumann。出力の流速 u・v は Lagrangian 平均(底面の流れは u − Wsx)。検証: [test/wfcurrent](../../test/wfcurrent/)(セットアップ・沿岸流・ローラー) | 放射応力(波+ローラー)・GLM・波・流れの摩擦は XBeach の定常モードと同じ系統。波による水平混合は既定でなし(`wf_break_visc` で Battjes 1975 型を加えられる)。方向分散 0 の波は屈折が遅れ、砕波帯より沖に偽の沿岸方向の外力が出る(方向分散を与える) |
-| 河口・潮流・離岸流の上の波(遡上の阻止・急峻化・流れによる屈折) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current)(`f_wf_current = 1`) | 上の行の構成に `f_wf_current = 1`。波による流れと双方向にするなら `wf_flow = 2` も。阻止された作用量は台帳 `wavefield.csv` の blocked。検証: [test/wfdoppler](../../test/wfdoppler/)(逆流・順流・阻止・河口の噴流) | 代表周期 1 個なので阻止はすべてのエネルギーに同時に起こる。阻止の点での反射はない。波浪場のメモリは約 3.6 倍。阻止の近くは準定常の反復の収束が遅い(`wf_itmax` を上げる) |
-| 沿岸漂砂・浜の侵食と回復(波浪場による過程の漂砂) | [沿岸の波浪場](wavefield.md#土砂への作用f_wfsed)(fn_geomorph の `f_wfsed = 1`) | 上の行の構成(`wf_flow = 2`)に、fn_geomorph の掃流砂・浮遊砂と `f_wfsed = 1`。海岸に交わる左右の辺は側方 Neumann(土砂も勾配 0)。沿岸漂砂量は Qby・Qsy の岸沖方向の積分(`f_wf_outdiag = 1`)。検証: [test/wfsed](../../test/wfsed/)(攪拌・沿岸漂砂と CERC・侵食と回復・土砂の保存) | 攪拌は既定で軌道流速だけ(砕波の乱れは `f_wfsed_turb`)、浮遊砂の水平拡散なし。汀線より上への積み上げ(陸化)は遡上域の輸送 `f_wfswash = 1`(経験式。平衡勾配 `wfswash_tanbe` を与える。検証: [test/wfswash](../../test/wfswash/))。侵食と回復の釣り合いは係数 `wfsed_facsk`・`wfsed_facas` に敏感(校正の量)。fn_wave の沿岸漂砂とは排他 |
-| 弧状・カスプ状デルタ、汀線の均し、砂嘴(波浪による沿岸漂砂) | [土砂・地形変化](geomorph.md)の fn_wave(+掃流砂 f_fluvial) | 沖波の有義波高・周期・進行方向(固定値か時系列)を fn_wave で与える。f_fluvial=1 が必須。海は海域マスクでなく通常セル+初期水位で表す | 沖波 CERC 式の沿岸漂砂を砕波帯の掃流砂として河床に適用。回折なし(露出度の簡易扱い)、岸沖輸送・セットアップ・離岸流は対象外。砕波帯より深い水域はどこでも波の源になるので、対象外の水域は海域マスクにするか波の向きで陰にする |
+<a id="uc-river-flood"></a>**河川洪水の氾濫(外水)**
+- 地形と、上流端の流入の時系列(bc_qin・inflow)を与える。
+- 実地形は前処理で窪地を除く(utils/rmdepress_river)。平坦な河道区間の流量の振動の対策は
+  [秩父のチュートリアル](../../tutorials/chichibu/README.md)にある。
+
+<a id="uc-rain-on-grid"></a>**降雨をそのまま載せる氾濫(rain-on-grid)**
+- fn_precip(一様・分布)を地形に直接載せる。
+- 損失は流出係数でなく、浸透([地下水](gwflow.md)の Green-Ampt)で表すのが流儀。
+
+<a id="uc-confluence"></a>**合流点の背水による支川の氾濫**
+- 本川・支川の流入の時系列と、本川の下流端の水位を与える。支川の堤防は地盤高(解像)か、粗い格子ではサブグリッド河道
+  fn_width と仮想壁面 fn_bank。合流点の水門はフラップゲートのカルバート(culv_flap)、排水機場はポンプ。
+- 背水の水面形は 1 次元の漸変流の式と合う。合流の損失は 1 次元の運動量の理論より小さく出て、格子で変わる。
+- 粗い格子では、河道マスクの作り方で合流点の水位と越水量が大きく変わる
+  ([河道](channel.md#河道マスクと河道幅の作り方粗い格子))。
+
+<a id="uc-levee-system"></a>**霞堤・越流堤・二線堤・輪中の治水効果**
+- 堤防の仮想壁面(fn_bank・bank0)と開口(f_bank_opening)。越流幅・天端高・開口の位置はデータで与える。
+
+<a id="uc-retention"></a>**遊水地・調節池の効果**
+- 越流堤は堤防(bank)で、流入・排水のゲートはカルバート・ゲートで表す。
+
+<a id="uc-dam-control"></a>**ダムの洪水調節・過去の出水の再現**
+- 操作規則は f_dam_mode で選ぶ。1: 一定量放流(+制限水位 dam_hlim)、2: 一定率一定量放流のピークまで(+dam_qon・
+  dam_qmax・dam_hlim)、3: 自然調節。記録の再生は、放流量(4)か貯水位(5)の時系列。
+- 貯水池はバケツ(湛水面の流れは解かない)。ピーク後の一定量・放流の増加の制限・事前放流は表さない。記録の再生では、
+  流入量と記録のずれが、モード 4 は貯水位に、モード 5 は放流量に出る。
+
+<a id="uc-dam-break"></a>**ダム・ため池の決壊氾濫**
+- 貯水域を河道セル(rw)、堤体を堤防(bank)で表し、決壊は破堤(&list_channel_breach)の天端の時系列で与える。
+- 決壊口の拡大は入力で与える(侵食による拡大は予測しない)。
+
+<a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
+- 堤防が仮想壁面なら、&list_channel_breach の天端の時系列。DEM に堤防が標高として入っている(解像堤防)なら、破堤口の
+  セルの地盤高を時刻歴で下げる(make_breach.py が表と窓付き変位ファイルを作る)。家屋の流失は家屋破壊 fn_bldgdebris を重ねる。
+- 決壊口の幅・深さの進行は入力で与える。解像堤防の破堤は規定の形状変化で、土層厚は変えない。
+
+<a id="uc-overtopping"></a>**越波・越流による市街地の浸水**
+- 越波流量の時系列を、&list_bound_source で護岸の背後のセルに入れる。波浪と越波流量そのものは計算しない(外部の推算値)。
+
+<a id="uc-polder"></a>**干拓地・低平地の機場排水**
+- 堤防で囲み、ポンプで外水へ排水する。吐口は河道セルに置き、海へ出すときは吐口を省いた域外排水にする(海域マスクの
+  セルには構造物を置けない)。
+
+<a id="uc-compound"></a>**複合氾濫(高潮×河川洪水×豪雨)**
+- 各機能を同時に有効にするだけ。プロセスの間の順序と結合は自動(1 つの時間発展)。
+
+<a id="uc-coastal-pluvial"></a>**堤防を越えない沿岸の内水氾濫**
+- 海岸堤防は seawall0、雨水の幹線は管路連続体層(海域吐口)。吐口は海に隣り合うセルに置き(フラップつき)、自由水面を
+  もつ室(ポンプ井)にする。機場は f_pump_src = 1 で域外へ排水する。地下水位は初期の飽和度 gw_sat0 で与える。
+- 吐口からの海水の逆流、地下水位が上がる過程、機場の停止・復旧の履歴は表せない。1 セル幅の線として置く幹線の通水能密度は
+  C ÷ (0.414 Δx)([地下水モデルの解説](gwflow_models.md) §6)。
+
+<a id="uc-local-scour"></a>**橋脚・構造物まわりの局所洗掘**
+- 方針の外(平面 2 次元): 橋脚の前の下降流と馬蹄形の渦が支配する 3 次元の流れで、水深平均の式では表せない
+  ([基本方針](../policy.md))。
+- 今できること: 掃流砂・浮遊砂による平面的な洗掘と堆積まで。局所洗掘の深さは別の方法(経験式など)で見積もる。
+
+<a id="uc-piping"></a>**堤防の浸透による破壊(パイピング・すべり)**
+- 予定なし。堤体の中の浸透(浸潤線)と、それによるパイピング・すべり崩壊は解かない(地下水は平面 2 次元で、
+  堤体の断面を表さない)。
+- 今できること: 破堤の時刻と形を与えれば、破堤後の氾濫は計算できる([河川堤防の破堤氾濫](#uc-levee-breach))。
+
+<a id="uc-ice-jam"></a>**河氷・アイスジャムによる堰上げと氾濫**
+- 予定なし。河川の結氷と、流氷の集積による堰上げは表さない。
 
 ## 都市
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 下水道の排水・噴出を含む内水氾濫(二重排水) | [地下水](gwflow.md)の管路連続体層 | f_gwconduit=1+容量・通水能・枡密度 | 面的な排水能力と噴出の分布を再現する(「どのマンホールが噴くか」の特定はしない)。ポンプ・CSO 等の運転が支配する管網、幹線 1 本が支配する系は対象外 |
-| 地下調節池・雨水幹線の貯留効果 | 管路連続体層 | 該当セル列の cap・通水能を大きく与える | 幹線 1 本の追跡は不得手(連続体近似) |
-| 雨水貯留浸透施設・グリーンインフラ・透水性舗装 | 貯留は[構造物](structure.md)・ため池(rscap)+浸透マップ([地下水](gwflow.md)) | 貯留は構造物・ため池で、浸透は Green-Ampt パラメータのマップ入力(fn_gw_ksv / fn_gw_psif)で表す | K_sv マップは 0(完全舗装=不浸透)〜大きい値(浸透施設)まで土地利用別に与える。施設内部の構造は表さない(セル単位の浸透能・貯留として表現) |
-| 下水噴出による氾濫水の衛生リスク(大腸菌等) | 管路連続体層+[水質](wq.md)の管路連携 | wq_gwc_conc(噴出・吐口水の固定濃度)+一次減衰(T90 → wq_k20) | 供給側固定濃度近似(管内の菌の収支は解かない)。単位の読み替え・代表値・出力の読み方は wq 章の「下水噴出の衛生リスク評価」参照 |
-| 建物を解像した市街地の洪水(建物の間の道を流れる洪水) | [地理情報](geoinfo.md)の領域マスク+[境界条件](boundary.md) | 建物のセルを領域マスクの外にする(セル中心が建物の中のセル。建物の壁は格子の階段)。建物の 1 辺に 3 セル以上が目安。実例: [examples/toce_urban](../../examples/toce_urban/)(市街地を模した水理実験の 12 ケースとの比較、格子の大きさ・向き・4 近傍、建物を空隙率で表す粗い格子) | 浅水流の計算で、市街地の水深は水理実験の計測と RMSE 1 cm 前後(水深の 2 割)で合い、建物の前の跳水も表す。交差点や建物のすぐ脇の局所の水深は 1〜8 割ずれる(3 次元の流れ)。格子の向きによる差は 8 近傍で 4 近傍の 4 割ほど。建物を解像できない粗い格子では家屋の空隙率と寸法(fn_gv・fn_bb)で表す(建物がセルに収まる格子で。既定の抗力では市街地の水深が 3〜4 割低く、抗力の係数の校正が要る。建物の配置による通りやすさの違いは表せない) |
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md) |
+| [建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity) | [地理情報](geoinfo.md#家屋群の抵抗市街地の氾濫) | [levee_breach](../../examples/levee_breach/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[test/bldgdrag](../../test/bldgdrag/README.md) |
+| [下水道の排水・噴出を含む内水氾濫](#uc-sewer) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/conduit](../../test/conduit/README.md) |
+| [高潮で吐口が閉じる沿岸の町の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
+| [地下調節池・雨水幹線の貯留効果](#uc-storage-tunnel) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md) |
+| [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | — |
+| [下水の噴出による氾濫水の衛生リスク](#uc-sewer-hygiene) | [地下水](gwflow.md)+[水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
+| [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
+| [地下街・地下鉄への浸水](#uc-underground) | 未対応 | — |
+| [個々の管路・マンホールの水理(1 次元の管網)](#uc-pipe-network) | 未対応 | — |
 
-## 流域水文・地下水
+**要点**
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 降雨流出(洪水流出解析) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | Green-Ampt+側方流(f_gwlateral=1) | |
-| 山地流域の流出寄与域(谷の飽和域)の発達と縮小、土層を通る出水 | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | Green-Ampt+側方流(f_gwlateral=1)。飽和域は地下貯留 Hg が土層の容量 sd×sy0 に達したセル(f_out_hg=1 で出力)。流域の出口は水位規定セル | 不飽和帯は解かない(浸透した水はその時刻に飽和帯へ)。結果は土層厚と側方の透水係数に強く依存する。例題 [examples/source_area](../../examples/source_area/)(実地形の源流域。浸透なし・鉛直浸透のみとの比較、斜面の粗度で代えられるか) |
-| 山地斜面の降雨流出(鉛直不飽和浸透が支配する応答。谷 2023 の VZ モデル) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | 区画番号ラスタ+土層厚+共有参照柱の小杉パラメータ+出口(fn_vz) | 側方の遅れは解かない直接排水。地下水(fn_gwflow)とは初版で併用不可 |
-| 小流域の降雨流出(貯留関数法。流域を 1 つのタンク S = K·q^P とみなす) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | 区画番号ラスタ+区画ごとの K(と P)+出口(fn_sfm) | 概念モデル(K・P・遅れ時間は観測で校正)。有効雨量の分離は降雨遮断で、蒸発散は fn_evap でタンクから引く。地下水とは初版で併用不可、VZ とは区画を分けて併用可 |
-| 田んぼダム(水田の落水口の流出抑制)の効果(流域・排水区の流出のピーク、取組率・装置・事前の湛水の比べ、浸水や排水路の逆流が水田に入る流れ、湛水に溶けた物質の行方、浸水が田面に残す土砂) | [田んぼダム](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | 格子の大きさで表し方を選ぶ。A(20〜200 m の格子): セルの水田をサブグリッドのタンクに(水田面積率 fn_pd_frac+取組率 pd_adopt+装置の型 pd_dev_type)。浸水・排水路の水も水田に入れるなら双方向 f_pd_exchange = 1、畦畔・農道から水田へ流れ込む雨は集水面積率 fn_pd_catch。B(5〜10 m の格子): 区画の解像(区画番号 fn_pd_plot+落水口の向き fn_pd_outlet+落水口の種類 fn_pd_class。畦畔は仮想壁面、落水口はその切欠き)。取組率・装置だけを変えた計算を比べる。例題: [examples/paddy_dam](../../examples/paddy_dam/)(同じ排水区を A と B で解く。全て通常の落水口・全て田んぼダム・上流側か下流側の半分だけ田んぼダム)、[examples/paddy_basin](../../examples/paddy_basin/)(傾斜地の流域の出口のピークカット率を、水田面積率と雨を変えて手引きの概算式と比べる) | A は区画あたりの流出強度が格子の大きさによらないが、区画の並びと格子より細い排水路は表さない。片方向では浸水が水田に入らず、双方向は畦畔を越える流入を瞬時に扱う。集水面積率は前処理のたどり方に左右される。A のタンクの物質は完全混合で、区画の中の濃い水が先に出ることを表さない(例題の結果 3 では B より排水機場から出る物質が少なく、濃度の山が低く遅い)。B は畦畔高が全区画で同じで、蒸発散・地下水と併用できない。畦畔の決壊・調整板の詰まりは対象外 |
-| 基底流・低水の逓減 | [地下水](gwflow.md)の風化基岩層 | f_gwlayer2=1+スピンアップ→[中断と再開](restart.md) | イベント計算では初期飽和度 gw2_sat0 が実質的な校正点 |
-| 流域水収支・地下水涵養量 | [降雨・気象](forcing.md)(蒸発散)+[地下水](gwflow.md) | 長期ランで S_surf/S_grnd/S_total 列を追う | S 列は領域平均貯留高(m)。差分が正味の収支 |
-| 農地の暗渠排水 | 管路連続体層 | gwc_leak_layer=1(土層と交換)の暗渠プリセット | |
-| 井戸揚水・地下水位低下 | [地下水](gwflow.md)の揚水シンク | f_gwpump=1+井戸のセル+流量(gwp_cell / gwp_q0 / gwp_val) | 取水はセルの貯留で頭打ち(涸れは終了時に表示される需要・実取水の総括で確認)。井戸孔単位の水理(井戸径・スキン等)は表さない。例題 [examples/qanat](../../examples/qanat/)(揚水井がカナートの湧出を減らす) |
+<a id="uc-urban"></a>**建物を解像した市街地の洪水**
+- 建物のセル(セル中心が建物の中のセル)を領域マスクの外にする。建物の壁は格子の階段になる。建物の 1 辺に 3 セル以上が目安。
+- 市街地の水深は水理実験と RMSE 1 cm 前後(水深の 2 割)で合う。交差点や建物のすぐ脇の局所の水深は 1〜8 割ずれる(3 次元の流れ)。
+- 建物を解像できない粗い格子では、家屋群の空隙率と抗力で表す([建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity))。
 
-## 土砂・斜面・火山
+<a id="uc-urban-porosity"></a>**建物を解像しない粗い格子の市街地の氾濫(家屋群の空隙率と抗力)**
+- 家屋の空隙率と平均寸法の分布(fn_gv・fn_bb)で、建物を格子より細かい抵抗として表す。家屋破壊 fn_bldgdebris を重ねると、
+  壊れた分が空隙率に返る(f_bdgv)。
+- 水理実験(例題 toce_urban)では、既定の抗力の係数で市街地の最大水深が 16〜30 % 低く出て、抗力を既定の 4
+  倍にすると建物を解像した計算と同じくらいに合う。先頭の建物の前の跳水と、建物の並び方(整列・千鳥)の違いは表せない。
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 降雨で誘発される斜面崩壊→土石流→氾濫 | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | f_slide+浸透(Green-Ampt)+側方流 | 崩壊の安定判定は地下水位(間隙水圧)に連動する — 浸透を有効にしてこそ「降雨誘発」になる |
-| 斜面崩壊から谷を下る土石流の到達範囲・堆積(扇状地の住宅地) | [土砂・地形変化](geomorph.md) | 崩壊深の分布 fn_dbinit(崩壊土塊の含水は崩壊域の初期水深で与える)+ f_debris(石礫型は高橋・中川 f_dbed=3・f_dbres=3)+ f_dbstop=1。危険度は最大流動深 D9999・最大流体力 F9999(f_out_dmax・f_out_fmax)。実例: [examples/debris_fan](../../examples/debris_fan/)(格子間隔 40〜2.5 m・谷の向き 0°・22.5°・45° の比較、4 近傍の対照) | 崩壊の位置・量・含水量は与える(崩壊を予測するなら上の行の f_slide)。ENC の 8 近傍では谷の向きによる差が小さく、谷底より粗い格子でも土砂は扇状地に届く。流動深・流体力は谷底を 3 セル以上で解像する格子で読む(例題の目安)。4 近傍(p_diagratio=0)は粗い格子では斜めの谷を流れ下れない |
-| 山体崩壊・土石流→河道閉塞(天然ダム)→越流→決壊洪水 | [土砂・地形変化の適用例の天然ダム](geomorph_applications.md#7-天然ダムの形成と決壊) | f_release / f_slide+土石流+堆積(走路の連行は f_dbed=4)。越流による堤体の侵食は高橋・中川(f_dbed=3・f_dbimm=1)+掃流砂 f_fluvial。湛水域を含むので安定判定は f_slide_seep=1。実例: [examples/debris_dam](../../examples/debris_dam/)(豪雨の崩壊から決壊の洪水・家屋の被害まで。決壊が急になる条件の比較) | 堆積地形が自動的に流れを堰き止める(地形と流れの双方向結合)。決壊の速さは湛水量・堤体の法面の勾配・緩い区間の土砂を運ぶ式に敏感 |
-| 砂防施設(遊砂地・砂防堰堤)の効果検討 | [土砂・地形変化の適用例の砂防施設](geomorph_applications.md#6-砂防施設遊砂地砂防堰堤)(+[構造物](structure.md)・[河道](channel.md)) | 施設あり/なしの2ケース比較。遊砂地は地形の掘り込み、不透過堰堤は不侵食地形(z に足して sd=0)、透過型は堤体+カルバート(水のみ通す=捕捉の上限側評価)。geomorph.md「砂防施設の表し方」 | 堆砂→満砂→天端越流の時間発展は自動。単一粒径のため粒径選択捕捉は表現できない(流木の面的な捕捉量は[流木](driftwood.md)の併用で評価可能)。結果はランク数によらずビット再現するため、2ケースの差=施設の効果が数値誤差と切り分けられる |
-| 地すべり・山体崩壊による津波(貯水池・天然ダム湖・湾の段波)、海底地滑り津波 | [土砂・地形変化](geomorph.md)の f_bedslide(動く底層)+水域(初期水位 f_htype=2。海域マスクを使わない「解く海」+辺の長波放射) | fn_bsinit で崩壊土塊(平面すべり面)を与える(追加設定は不要 — 陸上・水中の流下・底面の上下による造波・伝播・遡上は自動)。水を多く含む土石流は fn_dbinit(混合体)で流下させ bs_hplunge で底層へ引き渡す。実例: [examples/landslide_tsunami](../../examples/landslide_tsunami/)(4 パターン + 非静水圧版) | 底層は水面が平らな水中でも走り(浮力込みの駆動水頭)、底面の上下が水深を保ったまま水面を変位させる(移動海底方式)。慣性なし(発火直後から終端速度)のため近地の波形・最大波高は概算(貯水池・狭い湾・浅い沿岸が適所)。分散性が要る規模(土塊の長さが水深の数倍以下)は非静水圧補正(param_*_nh)で: 遠地の先頭波は分散で半減、加速度項 f_nh_bottom は堆積域直上に効くが底層との自励振動が残る(例題 README の限界)。水を多く含む土石流は土石流モデル(fn_dbinit)で流下させ、滞水域で底層へ引き渡す(bs_hplunge)ことで水中も走らせられる |
-| 流木を伴う洪水・氾濫、土石流と流木の混合流れ | [流木](driftwood.md)(+[土砂・地形変化](geomorph.md)) | 立木ストック(dw_stock0 / fn_dwstock)+発生(水理的流失 dw_wrec・侵食連行 dw_droot)+停止(dw_wstop)。土石流混合は f_debris と同時有効化するだけ | 流木量のラスタ場としての概算(Wd9999 = 期間最大到達量が流木ハザードマップ)。個別流木の追跡・丸太が掛かるかどうかの幾何的な判定・衝突力は対象外 |
-| 橋・透過型堰堤に流木が詰まって起きる堰上げと迂回氾濫 | [流木](driftwood.md)の構造物での捕捉と集積 | 橋・堰堤の透過部のセルに捕捉率 fn_dwtrap(与件)。集積の抵抗 f_dwjam = 1(係数 dw_jamcd・dw_jamphi は校正値)。流木なし・f_dwjam = 0・1 の 3 ケース比較。実例: [examples/bridge_wood_jam](../../examples/bridge_wood_jam/) | 捕捉率は与件(掛かるかどうかは判定しない)。集積の形・崩壊、桁による圧力流れは対象外。実測の堰上げとの照合はまだない |
-| スリット堰堤の抜き口・暗渠の呑口が流木で塞がって起きる通水量の低下 | [流木](driftwood.md)の構造物での捕捉と集積+[構造物](structure.md)のカルバート | 開口をカルバートで表し culv_jam = 1(流入口のセルの流木のうち、カルバートが引いた水の割合が集積し、その実材積から流量則に損失を足す)。f_dwjam = 0 と 1 の比較 | 損失は集積の実材積と開口の断面積だけの関数(独自の定式。流木の長さと開口の寸法の比は見ない)。完全な閉塞にはならない。流木は水と同じ割合で流入口へ向かうとみなす(捕捉する割合は与えられない) |
-| 貯水池の堆砂・排砂 | [土砂・地形変化](geomorph.md)+[構造物](structure.md) | 浮遊砂(f_suspend)+ダム操作 | 排砂ゲートの操作は時系列で与える |
-| 河床変動・河口砂州のフラッシュ | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | 掃流砂(f_fluvial)+浮遊砂(f_suspend)+出水ハイドログラフ。汀線近傍は海域マスクでなく通常セル+初期水位 f_htype=2 で表し、砂州の賦存量は土層厚 sd で与える(geomorph.md「海域マスクと土砂の行き先」) | 越流→切り下げ→流量集中の正のフィードバックは地形と流れの双方向結合で自動。側岸の崩落は f_repose(安息角)・f_berode(側岸侵食)で表せる(下の蛇行河道の行)。天端が一様な場合は切れ込み想定位置に低所を与える。急速なフラッシュでは fluv_dzmax がレート制限になり得る。フラッシュ後の砂州回復は fn_wave の沿岸漂砂で表せる(岸沖輸送は対象外) |
-| 河口デルタの形成(河口砂州 → 分岐 → ローブ成長 → 流路の乗り換え。砂泥比による扇状と鳥趾状の分かれ、流量変動と植生定着による分流路の安定化) | [土砂・地形変化](geomorph.md)の掃流砂(組み方は[適用例の河口デルタ](geomorph_applications.md#2-河口デルタ))+浮遊砂(+細粒分の帳簿)+安息角崩落(+定着・側岸侵食)+[境界条件](boundary.md)(辺の長波放射・区間流入の給砂) | 海は海域マスクでなく通常セル+初期水位 f_htype=2 で表し、遠端は長波放射(f_bc=2。基準水位は e0 から自動)。砂は f_fluvial + 容量給砂 fluv_bcfeed=1、泥は f_suspend の流入濃度 inflow_cs(沈降速度 susp_wf を直接与える)+ f_bedfines。fluv_slope=1 と f_repose=1 は必須、f_secflow は不要。morfac 100〜200。分流路の維持を見るなら出水・低水の繰り返しと f_fixation=1(fix_tdec で冠水時の減衰、fix_ctau_bank で河岸への効きを分ける)。手順は geomorph.md「河口デルタ」 | 海セルは土砂を受け取らないため水域の表し方が要点。対称性の破れは乱数でなく分岐の不安定性(丸め誤差を増幅)で、形は実現ごとに変わり積分量は変わらない。複数実現の統計で論じる。砂泥比の効果は DeltaRCM・Delft3D・実験と同じ向き。分流路を幅/5 以上で解像する(dx)。波浪は fn_wave の沿岸漂砂(波を解かない概算)か、fn_wavefield の波浪場と波による攪拌・輸送(弧状・カスプ状デルタ、砂嘴)。潮汐は沖の辺の海域マスクの帯に fn_tide の潮位を与え、潮の 1 周期の地形変化が小さくなるよう morfac を下げる。川を小さくして潮の出入りを川より大きくすると、デルタの上は干潟と下げ潮の水路になるが、潮流が砂を往復させて作る潮汐卓越型の形(細長い砂州・漏斗状の河口)には、陸側に潮の行き来の距離(数 km)ほどの水域が要る(examples/delta の段 7)。プルームの浮力・圧密は対象外。デルタの型ごとの機構の選び方と例は examples/delta |
-| 蛇行河道の発達(外岸の後退と内岸砂州の成長・砂州の陸地化・頸部短絡・砂州の氾濫原化) | [土砂・地形変化](geomorph.md)の掃流砂の項(方向補正・側岸侵食・安息角崩落・定着)+[浮遊砂](geomorph.md)(+細粒分の帳簿) | f_fluvial=1 + fluv_slope=1(河床勾配項)+ f_secflow=1(平衡二次流)+ f_repose=1(安息角崩落)+ f_berode=1(粘着性河岸)。流量変動の出水・低水の繰り返しと f_fixation=1 で内岸砂州が陸地化、容量給砂 fluv_bcfeed=1 で無給砂の河床低下波を消す。砂州を氾濫原の高さまで育てるには浮遊砂 f_suspend=1 と平衡濃度給砂(inflow_cs_eq)に f_bedfines=1(河床の細粒分の帳簿)。例題: [examples/meander](../../examples/meander/)(10 構成)・[examples/meander_cutoff](../../examples/meander_cutoff/)(頸部短絡) | 河岸はベクトル線でなく隣接セル間の段差(ラスタ純化)。外岸の後退は淵の深化→河岸面の崩落→脚部の流れによる搬出の連鎖で、短絡は乾湿処理と地形変化の帰結として現れる。N*・μs・μk の既定は文献値(developer.md §84.12)。定着時間・c_τ は文献に標準値がないので必須(出水の周期との比で選ぶ。geomorph.md)。河道マスクのない掘り込み河道では、塞がれた開口の動的振り替え f_opening_dynamic ≥ 2(既定は 3)が河岸脚部の流れを担う。非平衡二次流と流路の避難(アバルジョン)の評価は計画中(developer.md §84) |
-| 火山泥流(ラハール)・降灰後の降雨泥流・融雪型泥流 | [土砂・地形変化の適用例のラハール](geomorph_applications.md#4-ラハール火山泥流)+雪([降雨・気象](forcing.md)) | 濃度が変わる混合体(f_dbed=1/2 + f_dbres=4 or 1、f_dbwet=1。浸透を計算するなら f_dbwet=2)。発生は降灰層(sd)の侵食・濃度付き区間流入・決壊連鎖。降灰による浸透能の低下は浸透能(Green-Ampt)で直接与える。融雪水は流入で与える。例題: [examples/ashfall_lahar](../../examples/ashfall_lahar/)(噴火前・降灰後・砂防堰堤の比較) | 希薄系(火砕サージ・降灰輸送)と熱的相互作用は対象外 |
-| 溶岩流の到達範囲・溶岩原形成→その後の降雨流出 | [溶岩流](lavaflow.md) | 噴火口セル群+噴出率時系列+η・τ_y(+固化 lv_wsol/lv_vsol) | 固化溶岩は地盤 z になり、同じランで降雨・洪水・土砂が新地形の上を流れる。等温(冷却・温度依存粘度は将来拡張)。溶岩と水の熱的相互作用は対象外 |
-| 楯状火山の成長(火口と噴出量の変わる断続的な噴火の溶岩流の積み重ね)・溶岩ドームの静止形 | [溶岩流](lavaflow.md) | 噴火口を時刻をずらして 1 回ずつ使う(lv_cell・lv_val。1 回の計算で 20 個まで。それ以上は状態の保存・再開でつなぐ)+ τ_y・η + 固化 lv_wsol/lv_vsol。実例: [examples/shield_volcano](../../examples/shield_volcano/)(降伏応力の違う楯状火山 2 ケースと、塑性ドームの解析解と比べる溶岩ドーム) | 形を決めるのは降伏応力で、粘度は時間の尺度だけを決める。冷却を計算しないので、実在の楯状火山の勾配に合わせるには τ_y を冷えて止まる効果を含めた実効値として校正する。止まった厚さは停止判定の閾値 lv_vsol で上振れする(目安は lavaflow.md の既定値の根拠の節)。溶岩ドームは降伏応力で支えられた静止形の概算まで(崖錐・内側からの膨らみ・崩落は対象外)。侵食・降灰がないので成層火山は作れない |
-| 成層火山の成長(溶岩流・降灰・侵食の繰り返し) | [溶岩流](lavaflow.md)+[地下水](gwflow.md)+[土砂・地形変化](geomorph.md) | 段ごとに別の計算を回して地盤高 Z と土層厚 Sd を次の段に渡す(溶岩流 → 降灰 → 豪雨の侵食)。降灰は前処理で z と sd に足す。溶岩の段でも fn_gwflow を有効にして、固化した溶岩の下の灰を埋める(sd = 0)。侵食は浸透(Green-Ampt)+掃流砂 f_fluvial を morfac で加速。実例: [examples/stratovolcano](../../examples/stratovolcano/)(火砕物の多い噴火・溶岩の多い噴火・侵食なしの対照) | 山頂付近が急で麓が緩い凹形は主に降灰の分布から来て、侵食は山頂を低くして灰を麓へ移す。泥流 f_debris は morfac = 1 が必須なので、休止期間の多数の豪雨は掃流砂で代える。噴煙柱・火砕流・山体崩壊は対象外 |
-| バッドランド・火砕丘の谷形成(表面流のない高透水斜面) | [土砂・地形変化](geomorph.md) | f_splash(乾式斜面侵食)+浸透(Green-Ampt)。谷間隔は spl_lc で選択。実例: [examples/badland](../../examples/badland/)(鋭い稜線の深い谷)、[examples/badland_round](../../examples/badland_round/)(稜線が丸く低い丘ほどドーム状になる膨潤粘土型。f_creep を重ねる) | 降雨が全量浸透して地表流が生じない斜面でも、雨滴+サブグリッドリルの凹地形フィードバックで崖縁から谷が成長する。固結度(f_slide 併用)が谷形成の有無を分ける。丸い稜線は拡散型(クリープ)と移流型(下刻)の比の長さ尺度 L = D/(P kt S^(h−1)) で決まり、L より小さい丘から丸くなる |
+<a id="uc-sewer"></a>**下水道の排水・噴出を含む内水氾濫(二重排水)**
+- 管路連続体層 f_gwconduit = 1 に、容量・通水能・枡密度を与える。
+- 面的な排水能力と噴出の分布を表す(どのマンホールが噴くかは特定しない)。ポンプ・CSO の運転が支配する管網と、幹線 1 本が
+  支配する系は対象外。
 
-## 雪氷
+<a id="uc-storage-tunnel"></a>**地下調節池・雨水幹線の貯留効果**
+- 該当するセルの列に、大きな容量(cap)と通水能を与える(幹線は 1 セル幅の線として置ける)。セル寸法より大口径の管 1 本が
+  支配する系は対象外(連続体近似の前提が崩れる。[地下水](gwflow.md)の「できること・できないこと」)。
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 融雪出水・融雪+降雨 | [降雨・気象](forcing.md)の積雪・融雪 | fn_snow+気温(減率) | 度日法(エネルギー収支法は未実装) |
-| 凍土による浸透抑制(凍った地面の上を流れる融雪水) | [地下水](gwflow.md)の凍土(f_gwfrost)+気温(+積雪) | f_gwfrost=1(fro_fifull は既定 20 °C·day。+fro_swe0 で積雪断熱、fro_fi0 で「凍った状態から」開始) | 度日ベースの凍結指数で浸透能を低減する最簡モデル(地温・凍結深は解かない)。fro_fifull が実質の校正点 |
-| 氷河湖決壊洪水(GLOF) | [氷河](glacier.md)+地形+[河道](channel.md)の破堤 | 氷河湖を湛水地形で表し、決壊を破堤時系列で与える | 決壊のトリガ・拡大過程は入力で与える |
-| 氷河の成長・後退と谷の侵食(カール・トラフ谷の形成の初期) | [氷河](glacier.md)+長期実行 | 気温減率+降水+積雪+氷河(f_glflow・f_glslide・f_glero)。gl_morfac で加速し、1 回の更新を地形時間 1 年以下にする。季節を入れて千年を超える実験は代表年反復×morfac×リスタート連鎖。実例: [examples/glacier_valley](../../examples/glacier_valley/)(V 字谷の 6000 年と、侵食係数 10 倍の補足) | 既定の侵食係数では 6000 年の変化は数十 m で、閉じた凹地・懸谷の段には数万年分の侵食が要る。侵食で涵養域が下がると氷河が短くなる帰還は表れる。U 字の横断形(SIA の限界)・モレーン(岩屑は系外へ)・カールの壁の後退は表せない |
-| 雪崩(流れ型)のランアウト・堆積(走路の雪の連行込み) | [土砂・地形変化の適用例の雪崩](geomorph_applications.md#5-雪崩流れ型)(等価流体) | f_dbed=4(速度比例連行)+f_dbres=4(Voellmy)+fn_dbinit(発生区+破断深)+sd(走路の雪厚)+f_dbmom=1(取り込んだ雪の運動量)。雪を広い範囲に置くなら db_hent か f_dbed=5(Hungr の則)。流れの幅 8 セル以上で解像した V 字の沢を流れるなら f_opening_dynamic=0(平らな谷底の谷・粗い格子は既定のまま) | 発生はシナリオとして与える(専用モデルと同じ流儀)。煙型(粉雪)は対象外。設定の型と限界は geomorph 章の「雪崩(流れ型)」参照。例題: [examples/snow_avalanche](../../examples/snow_avalanche/README.md)(走路の雪の連行と誘導堤)、[test/avalanche](../../test/avalanche/) |
+<a id="uc-green-infra"></a>**雨水貯留浸透施設・グリーンインフラ・透水性舗装**
+- 貯留は構造物・ため池(rscap)で、浸透は Green-Ampt のパラメータのマップ(fn_gw_ksv・fn_gw_psif)で表す。K_sv は
+  0(完全舗装 = 不浸透)から大きい値(浸透施設)まで、土地利用ごとに与える。
+- 施設の内部の構造は表さない(セル単位の浸透能と貯留)。
+
+<a id="uc-sewer-hygiene"></a>**下水の噴出による氾濫水の衛生リスク(大腸菌など)**
+- 管路連続体層と水質の連携。wq_gwc_conc(噴出・吐口の水の固定濃度)と一次減衰(T90 → wq_k20)。
+- 管の中の菌の収支は解かない(供給側の固定濃度の近似)。単位の読み替え・代表値・出力の読み方は[水質](wq.md)の章の
+  「下水噴出の衛生リスク評価」にある。
+
+<a id="uc-underground"></a>**地下街・地下鉄への浸水**
+- 予定なし。地下の空間(階・階段・坑道)は表さない。
+- 今できること: 地表の氾濫と、出入口の位置の水深・流速の時系列(プローブ)。
+
+<a id="uc-pipe-network"></a>**個々の管路・マンホールの水理(1 次元の管網)**
+- 方針の外(ラスタ): 下水道は連続体の層として面的に表し、管を 1 本ずつは追わない。
+  外部の管網モデルとのオンライン結合も計画から外した。
+- 今できること: 面的な排水能力と噴出の分布([下水道の排水・噴出を含む内水氾濫](#uc-sewer))。
 
 ## 水質
 
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 汚濁負荷の流出・ファーストフラッシュ | [水質](wq.md) | buildup-washoff+移流 | |
-| 大腸菌・栄養塩・農薬などの流出(一次近似) | [水質](wq.md) | 減衰係数・沈降速度を対象物質に合わせる | 反応は一次減衰・沈降・Kd 平衡分配のみ(生態系・化学反応網は対象外)。濃度は完全混合(鉛直分布なし) |
-| 重金属など吸着性物質の流域輸送 | [水質](wq.md)+[土砂](geomorph.md) | wq_kd(平衡二相分配)+ f_suspend + f_wq_settle=1 | 溶存態⇄粒子態を Kd で連続に配分。金属ごとに別ラン。Kd は文献値か実測の懸濁態/溶存態比から |
-| 平常時(基底流出期)の河川水質 | [水質](wq.md)+[地下水](gwflow.md) | f_gwlateral=1 + f_wq_infil=1(吸着遅延は wq_rg) | 浸透 → 地下水流動 → 湧出の質量経路が閉じる |
-| 貯水池・ため池群を経由する負荷 | [水質](wq.md)+[構造物](structure.md) | ダム・湖沼と rscap があれば自動(完全混合 M/V) | タンクカスケードの減衰・遅延。池内沈降は未実装(放流濃度は安全側) |
-| 出口のない湖・内湾・ため池の縮小と塩分の上昇、陸地化した湖底に残る塩、水位が戻るときの溶け出し(アラル海型) | [水質](wq.md)(水平の混合・溶解度・溶解の速さ)+[降雨・気象](forcing.md)の蒸発散 | 塩分を水質の物質として与える(初期濃度 wq_c0 / fn_wq_c0、流入の濃度)。湖の中の混合は wq_diff、析出は溶解度 wq_csat、析出物の溶けにくさは wq_kdis。数十年の変化は[時間の圧縮](time.md#時間の圧縮長期の水塩収支の計算)で計算する。実例: [examples/terminal_lake](../../examples/terminal_lake/) | 濃度は流れに作用しない(密度による成層・塩分による蒸発の低下は表さない)。単一物質(析出の順序・物質の間の作用は表さず、物質ごとに別ラン)。吹送流は解かず、混合係数で代える。析出物の風による飛散(塩の砂塵)は表さない |
-| 灌漑農地の土の塩類集積と、排水路・多めの灌漑(洗脱)の効果 | [水質](wq.md)+[降雨・気象](forcing.md)の蒸発散(evap_hglim)+[地下水](gwflow.md)(Green-Ampt+側方流) | 灌漑水を濃度つきの雨(wq_rain_conc)で与え、排水路は水位規定セルにする。蒸発散が水だけを抜き、土の塩が増える。数十年の変化は[時間の圧縮](time.md#時間の圧縮長期の水塩収支の計算)で計算する。実例: [examples/irrigation_salt](../../examples/irrigation_salt/) | 土は 1 枚の完全混合の層(根のある浅い所と深い地下水を分けず、地表近くへの塩の集まりは表さない)。作物の吸水の低下は表さない。季節単位の水・塩収支モデル(SaltMod など)との違いは[他モデルとの比較](../comparison.md) |
-| 高潮・津波で浸かった土地の塩分(濃度)と、土に入る塩 | [水質](wq.md)(wq_sea_conc)+[潮位・海面](tide.md)(+[地下水](gwflow.md)・蒸発散) | 海域マスクの海から陸へ入る水に濃度を持たせる(wq_sea_conc = 35000 mg/L)。浸透した塩は地下の質量プールへ入り、雨で薄まり、蒸発散で濃くなる。干上がった所の塩を析出物として残すには wq_csat | 濃度は流れに作用しない。密度による海水の潜り込みと帯水層の塩水くさびは[淡塩2層](salt.md)の対象(併用できるが、塩水の体積と水質の濃度は連動しない)。地下水は海セルと物質をやりとりしない |
-
-## 長期地形
-
-| 現象 | 使う機能 | 設定の要点 | 備考 |
-|---|---|---|---|
-| 地形発達・侵食速度(実水理駆動 LEM) | [土砂・地形変化](geomorph.md)の長期系 | 風化・隆起+周期強制+morfac | |
-| カルスト地形(ドリーネ群・内陸排水) | [土砂・地形変化](geomorph.md)の溶食 f_dissol + [地下水](gwflow.md)の管路連続体層 | 溶食(浸透量比例)+吸込穴流入項 dissol_sink+枡密度+周期強制+morfac。側方溶食 dissol_lat = −1 と岩盤の崩落 f_rockfall を加えると穴は浅く広くなる(Δx = 10 m では漏斗形までは届かない)。実例: [examples/karst](../../examples/karst/) | 洞窟の幾何は対象外。morfac の上限は豪雨内の正帰還で決まる(例題の注意) |
-| タワーカルスト(平野に残る塔) | 溶食 f_dissol(dissol_lat)+岩盤の崩落 f_rockfall+浸透能マップ | 裸岩の塔(浸透能小)と土層つき平野(浸透能大)。平野と裾の浸透水が溶かし、塔の比高が増す。裾は堀・穴・崩落で切られる。吸込穴なし = 取水が浸透能で頭打ち → morfac 5e3(1e4 では裾の穴で流れが破綻)。実例: [examples/tower_karst](../../examples/tower_karst/) | 裾のノッチは側方溶食、壁の崩落は限界高さ rf_hc で決まる。壁の後退には数万年の地形時間が要る |
-
-## 現時点では未対応(計画中)
-
-以下は利用者からの需要を認識しており、既存の枠組みに乗る拡張として
-計画しているものです(順序・時期は未定)。
-
-| 現象 | 現状 | 予定の形 |
+| 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| 吹送流・風による水位セットアップ(内湾・湖・広い氾濫原) | 風応力項なし | 運動方程式への風応力項+風速入力(気象強制場の拡張) |
-| 沿岸の塩害で、塩水の体積(淡塩2層)と塩分の濃度(水質)を連動させる | 密度で分かれる塩水の体積は淡塩2層で、蒸発による濃縮・析出・溶解は水質で、別々に表せる(上記の沿岸・河口と水質)。両者は連動しない | 淡塩2層の交換・揚水と水質の濃度の整合(汽水の濃度を持つ帯水層) |
-| 煙型(粉雪)雪崩・積雪(SWE)計算からの雪崩の自動連成 | 流れ型のランアウト+走路連行は可(上記雪氷)。煙型は浅水近似の外 | 煙型は対象外のまま。SWE→連行可能層(sd)の自動変換は検討中(現状は前処理で変換) |
+| [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
+| [水田からの物質の流出(田んぼダム)](#uc-paddy) | [田んぼダム](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
+| [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
+| [重金属など吸着性物質の流域輸送](#uc-metals) | [水質](wq.md)+[土砂・地形変化](geomorph.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/kdpart](../../test/kdpart/README.md) |
+| [平常時(基底流出期)の河川水質](#uc-baseflow-quality) | [水質](wq.md)+[地下水](gwflow.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/gwseep](../../test/gwseep/README.md) |
+| [貯水池・ため池群を経由する負荷](#uc-reservoir-quality) | [水質](wq.md)+[構造物](structure.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/damwq](../../test/damwq/README.md) |
+| [出口のない湖の縮小と塩分の上昇](#uc-terminal-lake) | [水質](wq.md)+[降雨・気象](forcing.md) | [terminal_lake](../../examples/terminal_lake/README.md)<br>[test/wqsalt](../../test/wqsalt/README.md) |
+| [灌漑農地の塩類集積と洗脱](#uc-irrigation-salt) | [水質](wq.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [irrigation_salt](../../examples/irrigation_salt/README.md)<br>[test/wqsalt](../../test/wqsalt/README.md) |
+| [高潮・津波で浸かった土地の塩分](#uc-flood-salinity) | [水質](wq.md)+[潮位・海面](tide.md)(+[地下水](gwflow.md)) | [test/wqsalt](../../test/wqsalt/README.md) |
+| [水温と熱の輸送](#uc-water-temp) | 未対応 | — |
+| [富栄養化・藻類の増殖(生態系)](#uc-eutrophication) | 未対応 | — |
+| [濁り・水温による密度流と成層](#uc-density-current) | 未対応 | — |
+
+**要点**
+
+<a id="uc-first-flush"></a>**汚濁負荷の流出・ファーストフラッシュ**
+- 堆積・洗い流し(buildup-washoff)と移流。
+
+<a id="uc-decay"></a>**大腸菌・栄養塩・農薬などの流出(一次近似)**
+- 減衰係数と沈降速度を、対象の物質に合わせる。
+- 反応は一次減衰・沈降・Kd の平衡分配だけ(生態系・化学反応網は対象外)。濃度は完全混合(鉛直分布なし)。
+
+<a id="uc-metals"></a>**重金属など吸着性物質の流域輸送**
+- wq_kd(平衡二相分配)と浮遊砂 f_suspend、f_wq_settle = 1。溶存態と粒子態を Kd で連続に配分する。
+- 金属ごとに別の計算にする。Kd は文献値か、実測の懸濁態・溶存態の比から。
+
+<a id="uc-baseflow-quality"></a>**平常時(基底流出期)の河川水質**
+- f_gwlateral = 1 と f_wq_infil = 1(吸着による遅れは wq_rg)。浸透 → 地下水流動 → 湧出の質量の経路が閉じる。
+
+<a id="uc-reservoir-quality"></a>**貯水池・ため池群を経由する負荷**
+- ダム・湖沼とため池(rscap)があれば自動(完全混合 M/V)。タンクの連なりによる減衰と遅れ。
+- 池の中の沈降は未実装(放流の濃度は安全側)。
+
+<a id="uc-terminal-lake"></a>**出口のない湖・内湾・ため池の縮小と塩分の上昇(アラル海型)**
+- 塩分を水質の物質として与える(初期濃度 wq_c0・fn_wq_c0、流入の濃度)。湖の中の混合は wq_diff、析出は溶解度 wq_csat、
+  析出物の溶けにくさは wq_kdis。数十年の変化は[時間の圧縮](time.md#時間の圧縮長期の水塩収支の計算)で計算する。
+- 濃度は流れに作用しない(密度による成層、塩分による蒸発の低下は表さない)。物質は 1 つずつ(析出の順序は表さない)。
+  吹送流は解かず、混合係数で代える。塩の砂塵は表さない。
+
+<a id="uc-irrigation-salt"></a>**灌漑農地の土の塩類集積と、排水路・洗脱の効果**
+- 灌漑水を濃度つきの雨(wq_rain_conc)で与え、排水路は水位規定セルにする。蒸発散(evap_hglim)が水だけを抜き、土の塩が
+  増える。数十年の変化は時間の圧縮で計算する。
+- 土は 1 枚の完全混合の層(地表近くへの塩の集まりは表さない)。作物の吸水の低下は表さない。季節単位の水・塩収支モデル
+  (SaltMod など)との違いは[他モデルとの比較](../comparison.md)にある。
+
+<a id="uc-flood-salinity"></a>**高潮・津波で浸かった土地の塩分(濃度)と、土に入る塩**
+- 海域マスクの海から陸へ入る水に濃度を持たせる(wq_sea_conc = 35000 mg/L)。浸透した塩は地下の質量プールへ入り、雨で
+  薄まり、蒸発散で濃くなる。干上がった所の塩を析出物として残すには wq_csat。
+- 濃度は流れに作用しない。密度による海水の潜り込みと帯水層の塩水くさびは[淡塩2層](salt.md)の対象で、併用はできるが連動
+  しない。地下水は海のセルと物質をやりとりしない。
+
+<a id="uc-water-temp"></a>**水温と熱の輸送**
+- 予定なし。水の熱収支(日射・大気との交換)と水温の輸送は解かない。
+- 今できること: 水温で変わる減衰の速さは、一定の係数として与える([水質](wq.md)の減衰係数)。
+
+<a id="uc-eutrophication"></a>**富栄養化・藻類の増殖(生態系)**
+- 予定なし。水質の反応は一次減衰・沈降・Kd の平衡分配までで、栄養塩と藻類の反応網(生態系)は対象外。
+- 今できること: 栄養塩の負荷の流出と輸送(一次近似。[大腸菌・栄養塩・農薬などの流出](#uc-decay))。
+
+<a id="uc-density-current"></a>**濁り・水温による密度流と成層(貯水池の濁水の潜り込みなど)**
+- 予定なし。濃度は流れに作用せず(水深平均の 1 層)、濁りや水温による密度流・成層は表さない。
+- 今できること: 塩水と淡水の 2 層は[淡塩2層](salt.md)で表せる(鋭い界面の近似)。濁水の濃度は水深平均で運ぶ(浮遊砂・水質)。
+
+## 塩水(淡塩2層)
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
+| [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | — |
+| [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [河口堰と周辺地盤の塩水化](#uc-barrage) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md) |
+| [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | — |
+| [遡上した海水の行き先](#uc-saltwater-fate) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
+| [浸水した低地の排水と帯水層の回復](#uc-salinity-recovery) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
+| [汽水域の塩分濃度の分布](#uc-brackish) | 未対応 | — |
+
+**要点**
+
+<a id="uc-intrusion"></a>**帯水層への海水浸入・後退**
+- fn_salt(f_salt_gw = 1)と f_gwlateral = 1、海域マスク。
+- 鋭利界面近似で、汽水(混合)は作られない。平衡は Ghyben-Herzberg。
+
+<a id="uc-upconing"></a>**揚水による海水浸入・井戸の塩水化**
+- [帯水層への海水浸入](#uc-intrusion)の構成に、揚水 f_gwpump = 1(沿岸の井戸)を加える。
+- 揚水は淡水を先に汲む(浅井戸のスクリーンの近似)。淡水で足りない分が塩水の混入として現れ、
+  くさびの誘引とアップコーニングは側方流動と塩水層の力学が表す。
+
+<a id="uc-freshwater-lens"></a>**淡水レンズ(島嶼・砂州)**
+- 涵養(降雨と Green-Ampt)と海域マスク。レンズの厚さは涵養と K_sh の比で決まる(スピンアップを勧める)。
+
+<a id="uc-salt-wedge"></a>**河口の塩水くさび**
+- f_salt_surf = 1 に、河川の流入(淡水)と潮位(塩水)を与える。
+- くさびの準定常の位置と応答が対象(内部波の慣性はない)。移流の分担率 salt_alpha が実質的な校正点。
+
+<a id="uc-barrage"></a>**河口堰による塩水くさびの遡上の阻止と、周辺地盤の塩水化**
+- f_salt_surf = 1・f_salt_gw = 1。堰は地形の段(天端を満潮位より高く = ゲートを閉じた平常時)。海は計算する海と沖の
+  海域マスク、海底の下の帯水層は fn_salt_hgs0 で全層を塩水にし、陸の帯水層は前段の出水と降雨で淡水を満たす。
+- 平面 2 次元(鉛直の流速分布・混合は解かない)。河床の直下の塩水化は即時入替で上限側、f_salt_exch = 2 が下限側の感度の
+  ケース([淡塩2層](salt.md))。ゲート操作(出水時の開放)は未対応。
+
+<a id="uc-tidal-aquifer"></a>**沿岸帯水層の潮汐応答**
+- 潮位の時系列が、そのまま地下の海側の境界水頭になる。海と地下は、淡塩2層を経由してだけつながる。
+
+<a id="uc-saltwater-fate"></a>**高潮・津波の遡上した海水の行き先(塩水の面的分布)**
+- 遡上した海水は、自動的に塩水として追跡される(Hss 出力)。地下の塩水(f_salt_gw = 1)も有効にすると、浸透した海水が
+  帯水層へ入る(f_salt_exch)。塩水の出入りは台帳 salt.csv で追う。
+- 塩水の体積を追う(濃度は持たない)ので、蒸発による濃縮・塩類集積は表さない。それには水質の
+  [高潮・津波で浸かった土地の塩分](#uc-flood-salinity)を使う。
+
+<a id="uc-salinity-recovery"></a>**津波・高潮で浸水した低地の排水と、帯水層へ浸透した海水の回復**
+- 排水機場が地表の塩水層を運ぶように f_salt_struct = 1。3 段を再開(f_state_restore = 2)でつなぐ: 浸水の前の地下水の
+  スピンアップ → 浸水と排水(実時間)→ その後の数年(時間の圧縮)。排水量・浸透量・帯水層の塩水の体積は salt.csv で比べる。
+- 濃度を持たないので、井戸水が飲用の基準に戻る日数は出ない(塩水の体積と界面の高さで回復の度合いを比べる)。井戸は上部の
+  淡水から先に汲む。
+
+<a id="uc-brackish"></a>**汽水域の塩分濃度の分布(塩水の体積と濃度の連動)**
+- 計画中: 淡塩 2 層の交換・揚水と、水質の濃度の整合(汽水の濃度を持つ帯水層)。淡塩 2 層は鋭い界面の近似で、汽水(混合)
+  は作られない。
+- 今できること: 別々には表せる。塩水の体積は[遡上した海水の行き先](#uc-saltwater-fate)、濃度は
+  [高潮・津波で浸かった土地の塩分](#uc-flood-salinity)。
+
+## 土砂・斜面
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [降雨による斜面崩壊 → 土石流 → 氾濫](#uc-landslide-debris) | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/slide](../../test/slide/README.md)<br>[test/debris](../../test/debris/README.md) |
+| [土石流の到達範囲・堆積(扇状地)](#uc-debris-fan) | [土砂・地形変化](geomorph.md) | [debris_fan](../../examples/debris_fan/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[ashfall_lahar](../../examples/ashfall_lahar/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/debris](../../test/debris/README.md) |
+| [天然ダムの形成・越流・決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
+| [砂防施設(遊砂地・砂防堰堤)の効果](#uc-sabo) | [土砂・地形変化](geomorph_applications.md#6-砂防施設遊砂地砂防堰堤)(+[構造物](structure.md)・[河道](channel.md)) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
+| [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[構造物](structure.md) | — |
+| [火山泥流(ラハール)・降灰後の泥流](#uc-lahar) | [土砂・地形変化](geomorph_applications.md#4-ラハール火山泥流)+[降雨・気象](forcing.md) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
+| [土石流による岩盤の侵食](#uc-bedrock) | [土砂・地形変化](geomorph.md) | [debris_bedrock](../../examples/debris_bedrock/README.md)<br>[test/dbrock](../../test/dbrock/README.md) |
+| [貯水池の濁水の潜り込みと長期化](#uc-density-current) | 未対応 | — |
+| [落石の軌跡と到達(個々の石)](#uc-rockfall-trajectory) | 未対応 | — |
+
+**要点**
+
+<a id="uc-landslide-debris"></a>**降雨で誘発される斜面崩壊 → 土石流 → 氾濫**
+- f_slide に、浸透(Green-Ampt)と側方流を組み合わせる。
+- 崩壊の安定判定は地下水位(間隙水圧)に連動する。浸透を有効にしてこそ「降雨誘発」になる。
+
+<a id="uc-debris-fan"></a>**斜面崩壊から谷を下る土石流の到達範囲・堆積(扇状地の住宅地)**
+- 崩壊深の分布 fn_dbinit(土塊の含水は崩壊域の初期水深)と f_debris(石礫型は高橋・中川 f_dbed = 3・f_dbres = 3)、f_dbstop = 1。
+  危険度は最大流動深 D9999・最大流体力 F9999(f_out_dmax・f_out_fmax)。
+- 崩壊の位置・量・含水量は与える(崩壊を予測するなら[降雨による斜面崩壊](#uc-landslide-debris)の f_slide)。流動深・流体力は、
+  谷底を 3 セル以上で解像する格子で読む。4 近傍(p_diagratio = 0)は、粗い格子では斜めの谷を流れ下れない([8 近傍と 4
+  近傍](connectivity.md))。
+
+<a id="uc-landslide-dam"></a>**山体崩壊・土石流 → 河道閉塞(天然ダム)→ 越流 → 決壊洪水**
+- f_release・f_slide と土石流・堆積(走路の連行は f_dbed = 4)。越流による堤体の侵食は高橋・中川(f_dbed = 3・
+  f_dbimm = 1)と掃流砂 f_fluvial。湛水域を含むので、安定判定は f_slide_seep = 1。
+- 堆積した地形が流れを自動的に堰き止める。決壊の速さは、湛水量・堤体の法面の勾配・緩い区間の土砂を運ぶ式に敏感。
+
+<a id="uc-sabo"></a>**砂防施設(遊砂地・砂防堰堤)の効果検討**
+- 施設あり・なしの 2 ケースを比べる。遊砂地は地形の掘り込み、不透過の堰堤は不侵食の地形(z に足して sd = 0)、透過型は
+  堤体とカルバート(水だけ通す = 捕捉の上限側の評価)。
+- 単一粒径なので、粒径による捕捉の選択は表せない(流木の捕捉は[流木](driftwood.md)を併用)。結果はランク数によらずビット
+  再現するので、2 ケースの差を施設の効果として数値誤差と切り分けられる。
+
+<a id="uc-reservoir-sediment"></a>**貯水池の堆砂・排砂**
+- 浮遊砂(f_suspend)とダムの操作。排砂ゲートの操作は時系列で与える。
+
+<a id="uc-lahar"></a>**火山泥流(ラハール)・降灰後の降雨泥流・融雪型泥流**
+- 濃度が変わる混合体(f_dbed = 1・2 と f_dbres = 4 か 1、f_dbwet = 1。浸透を計算するなら f_dbwet = 2)。発生は降灰層
+  (sd)の侵食・濃度付きの区間流入・決壊の連鎖。降灰による浸透能の低下は Green-Ampt で直接与え、融雪水は流入で与える。
+- 希薄な流れ(火砕サージ・降灰の輸送)と熱的な相互作用は対象外。
+
+<a id="uc-rockfall-trajectory"></a>**落石の軌跡と到達(個々の石)**
+- 方針の外(ラスタ): 個々の石の運動(跳ね・転がり)は追わない。
+- 今できること: 崖の崩落と崖錐(f_rockfall)は、崩れた体積を脚部へ移す規則まで([崖の後退](#uc-mesa))。
+
+## 流木・瓦礫
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [流木を伴う洪水・土石流](#uc-driftwood) | [流木](driftwood.md)(+[土砂・地形変化](geomorph.md)) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
+| [橋・堰堤の流木の詰まりと迂回氾濫](#uc-bridge-jam) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
+| [スリット堰堤・暗渠の流木による閉塞](#uc-culvert-jam) | [流木](driftwood.md)+[構造物](structure.md) | [test/driftwood](../../test/driftwood/README.md) |
+| [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
+| [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
+| [船・車両などの漂流と衝突(個々の物体)](#uc-floating-objects) | 未対応 | — |
+
+**要点**
+
+<a id="uc-driftwood"></a>**流木を伴う洪水・氾濫、土石流と流木の混合流れ**
+- 立木ストック(dw_stock0・fn_dwstock)、発生(水理的流失 dw_wrec・侵食連行 dw_droot)、停止(dw_wstop)。土石流との
+  混合は、f_debris と同時に有効にするだけ。
+- 流木量のラスタ場としての概算(Wd9999 = 期間最大の到達量が流木のハザードマップ)。個別の流木の追跡、丸太が掛かるかの
+  幾何的な判定、衝突力は対象外。
+
+<a id="uc-bridge-jam"></a>**橋・透過型堰堤に流木が詰まって起きる堰上げと迂回氾濫**
+- 橋・堰堤の透過部のセルに捕捉率 fn_dwtrap(与件)。集積の抵抗 f_dwjam = 1(係数 dw_jamcd・dw_jamphi は校正値)。
+  流木なし・f_dwjam = 0・1 の 3 ケースを比べる。
+- 掛かるかどうかは判定しない。集積の形・崩壊と、桁による圧力流れは対象外。実測の堰上げとの照合はまだない。
+
+<a id="uc-culvert-jam"></a>**スリット堰堤の抜き口・暗渠の呑口が流木で塞がって起きる通水量の低下**
+- 開口をカルバートで表し、culv_jam = 1(流入口のセルの流木のうち、カルバートが引いた水の割合が集積し、その実材積から
+  流量則に損失を足す)。f_dwjam = 0 と 1 を比べる。
+- 損失は集積の実材積と開口の断面積だけの関数(独自の定式)。完全な閉塞にはならない。流木は水と同じ割合で流入口へ向かう
+  とみなす。
+
+<a id="uc-timberyard"></a>**高潮による貯木場からの材木の流入(伊勢湾台風型)**
+- 貯木場・市街地は通常セルと初期水位(海域マスクは沖側だけ)。材木のストックを貯木場のセルに与え、水理的流失を「高潮に
+  よる係留切れ」として使う(dw_hrec を平常の水深より高く)。
+- 材木の到達・堆積のマップ(Wd9999)まで。個別の材木の衝突力は対象外(指針の衝撃力式への入力は出力から得られる)。
+
+<a id="uc-building-debris"></a>**津波・高潮・洪水による木造家屋の破壊と瓦礫の流動・堆積**
+- 家屋のストック fn_bdstock(木造率込み)と破壊可能な割合 fn_bdfrac。浸水深(被害関数)か荷重(流木・瓦礫込み)で破壊を判定し、
+  空隙率への帰還 f_bdgv で破壊が流れへ返る。
+- 破壊率(Bs)・瓦礫の到達と堆積(Bd9999)・荷重込みの流体力(Fd9999)まで。個別の家屋・瓦礫と衝突力は対象外(衝撃荷重は後処理)。
+
+<a id="uc-floating-objects"></a>**船・車両などの漂流と衝突(個々の物体)**
+- 方針の外(ラスタ): 個々の物体は追わず、流木と瓦礫もラスタ場の量として扱う。
+- 今できること: 流木と瓦礫の到達・堆積のマップと流体力([流木を伴う洪水・土石流](#uc-driftwood)、
+  [家屋の破壊と瓦礫](#uc-building-debris))。衝撃力は後処理。
+
+## 津波・高潮・波
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md) |
+| [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
+| [高潮と豪雨が重なる沿岸の浸水](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |
+| [断層による津波と沿岸の隆起・沈降](#uc-fault-tsunami) | [規定底面運動](bedmotion.md)+[境界条件](boundary.md) | [tsunami_fault](../../examples/tsunami_fault/README.md)<br>[tsunami_coast](../../examples/tsunami_coast/README.md)<br>[test/nhbottom](../../test/nhbottom/README.md) |
+| [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
+| [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
+| [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
+| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | — |
+| [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md) |
+| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md) |
+| [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md) |
+| [沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment) | [沿岸の波浪場](wavefield.md#土砂への作用f_wfsed)+[土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md) |
+| [弧状デルタ・汀線の均し・砂嘴](#uc-arcuate-delta) | [土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wave_shore](../../test/wave_shore/README.md) |
+| [台風による高潮の発生(気圧低下と風)](#uc-typhoon-surge) | 未対応 | — |
+| [吹送流・風による水位のセットアップ](#uc-wind-setup) | 未対応 | — |
+| [越波量の計算(波の打ち上げ)](#uc-overtopping-calc) | 未対応 | — |
+| [港内の波の回折・反射](#uc-diffraction) | 未対応 | — |
+| [風による波の発達(風波)](#uc-wind-waves) | 未対応 | — |
+
+**要点**
+
+<a id="uc-surge-runup"></a>**高潮・津波の遡上**
+- 海域マスクと、潮位・水位の時系列。沖の発生と伝播は外部から水位で受ける(発生から計算するなら
+  [断層による津波](#uc-fault-tsunami))。
+
+<a id="uc-fault-tsunami"></a>**地震(断層)による津波の発生〜伝播〜遡上と、沿岸の隆起・沈降**
+- 断層のパラメータを utils/fault2disp で地盤変位の表に変換し、fn_bedmotion に与える。水域は初期水位 f_htype = 2 の
+  「解く海」(海域マスクを使わない)で、辺は長波放射。経緯度・投影座標・地理参照つきの格子のどれでもよい。
+- 陸と海が同じ変位で動くので、沈降した低地の浸水、隆起域から広がる波、湾の中の重なりまで同じ計算に入る。長波近似で
+  十分なのは震源の幅 ≫ 水深のとき。狭い変位の近地は非静水圧の f_nh_bottom。
+
+<a id="uc-river-tsunami"></a>**河川津波(津波の河川遡上)**
+- 河口の海域セルに津波の波形を与える。
+- 河道の中は 1 セル 1 水位(断面の中の水位差は表さない)。遡上中のソリトン分裂・波状段波は
+  [分散性のある津波・波](#uc-dispersive)。
+
+<a id="uc-dispersive"></a>**分散性のある津波・波(河川遡上津波のソリトン分裂、波状段波、孤立波、短い震源・地すべりの近地)**
+- 非静水圧補正 f_nonhydrostatic(研究オプション。既定は静水圧)に、底面勾配項 f_nh_slope・動く底面の加速度項 f_nh_bottom・
+  砕波スイッチ f_nh_breaking を必要に応じて。格子は水深の 1/4〜1/8、クーラン数 ≲ 0.1 が目安。f_nh_adaptive = 1 で必要な所
+  だけ解く。
+- 分散関係は 1 層の理論(kH ≲ 2 で有効)。砕波する遡上は、砕波スイッチと渦粘性 nh_break_visc・摩擦で実験則の +8 %。段波の
+  第 1 波の扱いには限界がある([tsunami_meander](../../examples/tsunami_meander/README.md))。計算時間は静水圧の 2〜10 倍。
+
+<a id="uc-landslide-tsunami"></a>**地すべり・山体崩壊による津波(貯水池・天然ダム湖・湾の段波)、海底地すべり津波**
+- 動く底層 f_bedslide。fn_bsinit で崩壊土塊(平面すべり面)を与え、陸上・水中の流下・造波・伝播・遡上は自動。水を多く
+  含む土石流は fn_dbinit で流下させ、bs_hplunge で底層へ引き渡す。水域は「解く海」と辺の長波放射。
+- 慣性がない(発火の直後から終端速度)ので、近地の波形・最大波高は概算(貯水池・狭い湾・浅い沿岸が適所)。分散性が要る
+  規模は非静水圧補正で(例題の限界の節)。
+
+<a id="uc-tsunami-deposit"></a>**津波による湾内の泥・砂の巻き上げと遡上域への堆積(津波堆積物)**
+- 浮遊砂 f_suspend(砂は掃流砂 f_fluvial も)。湾は海域マスクでなく、通常セルと初期水位 f_htype = 2 で表し、津波は辺の
+  長波放射で入れる。巻き上げられる層は土層厚 sd。
+- 海域マスクのセルには地形変化が働かないので、水域の表し方が要点。砂は板倉・岸式(f_esform = 2)で校正が要らず、泥は
+  susp_wf・susp_esa・susp_tausc を校正する。単一粒径なので、堆積の厚さと範囲まで(内陸への細粒化は表さない)。
+
+<a id="uc-waves"></a>**海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰)**
+- 沖は「解く海」(通常セルと初期水位 f_htype = 2)。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann
+  (2)にする。沖の波は wf_hm0・wf_trep・wf_dir(・wf_spread)か時系列 wf_val。
+- 位相平均・代表周期 1 個・方向ビン(XBeach の定常モード・SnapWave と同じ階層)。回折・反射・風による発達はない。
+
+<a id="uc-setup"></a>**波によるセットアップ・沿岸流・戻り流れ**
+- [海岸の波高・波向](#uc-waves)の構成に wf_flow = 2(外力、GLM の Stokes 輸送、波・流れの摩擦)。左右の辺は波・流れとも側方
+  Neumann(流れは f_bc_* = 3)。出力の流速は Lagrangian 平均(底面の流れは u − Wsx)。
+- 波による水平の混合は既定でなし(wf_break_visc で加えられる)。方向分散 0 の波は砕波帯より沖に偽の外力が出る
+  (方向分散を与える)。
+
+<a id="uc-wave-current"></a>**河口・潮流・離岸流の上の波(遡上の阻止・急峻化・流れによる屈折)**
+- f_wf_current = 1(流れと双方向にするなら wf_flow = 2 も)。阻止された作用量は台帳 wavefield.csv の blocked。
+- 代表周期 1 個なので、阻止はすべてのエネルギーに同時に起こり、阻止の点での反射はない。波浪場のメモリは約 3.6 倍で、
+  阻止の近くは準定常の反復の収束が遅い(wf_itmax を上げる)。
+
+<a id="uc-coastal-sediment"></a>**沿岸漂砂・浜の侵食と回復(波浪場による漂砂)**
+- wf_flow = 2 の構成に、掃流砂・浮遊砂と f_wfsed = 1。左右の辺は側方 Neumann(土砂も勾配 0)。沿岸漂砂量は Qby・Qsy の
+  岸沖方向の積分(f_wf_outdiag = 1)。汀線より上への積み上げは遡上域の輸送 f_wfswash = 1(平衡勾配 wfswash_tanbe)。
+- 攪拌は既定で軌道流速だけ(砕波の乱れは f_wfsed_turb)。侵食と回復の釣り合いは wfsed_facsk・wfsed_facas に敏感(校正の
+  量)。fn_wave の沿岸漂砂とは排他。
+
+<a id="uc-arcuate-delta"></a>**弧状・カスプ状デルタ、汀線の均し、砂嘴(波を解かない沿岸漂砂)**
+- 沖波の有義波高・周期・向き(固定値か時系列)を fn_wave で与える。掃流砂 f_fluvial = 1 が必須。海は通常セルと初期水位。
+- 沖波の CERC 式の沿岸漂砂を、砕波帯の掃流砂として適用する。回折はなく、岸沖の輸送・セットアップ・離岸流は対象外。
+  砕波帯より深い水域はどこでも波の源になるので、対象外の水域は海域マスクにするか、波の向きで陰にする。
+
+<a id="uc-typhoon-surge"></a>**台風による高潮の発生(気圧低下と風)**
+- 予定なし(気圧の項)。風応力の項は計画中([吹送流・風による水位のセットアップ](#uc-wind-setup))。
+- 今できること: 外部の高潮モデルの水位を潮位の時系列として与え、遡上と浸水を計算する([高潮・津波の遡上](#uc-surge-runup))。
+
+<a id="uc-wind-setup"></a>**吹送流・風による水位のセットアップ**
+- 計画中: 運動方程式への風応力の項と風速の入力。今は風応力の項がない。
+
+<a id="uc-overtopping-calc"></a>**越波量の計算(波の打ち上げ)**
+- 予定なし。沿岸の波浪場は位相平均で、個々の波の打ち上げと越波は解かない。
+- 今できること: 外部で推算した越波流量を、護岸の背後のセルに入れる([越波・越流による市街地の浸水](#uc-overtopping))。
+
+<a id="uc-diffraction"></a>**港内の波の回折・反射(港内の静穏度)**
+- 予定なし。沿岸の波浪場は回折と反射を表さない(防波堤の陰は鋭い)。
+- 今できること: 浅水変形・屈折・砕波と、防波堤や島の陰の波高([海岸の波高・波向の分布](#uc-waves))。
+
+<a id="uc-wind-waves"></a>**風による波の発達(風波)**
+- 予定なし。沿岸の波浪場は沖の波を与件とし、風による発達はない。
+
+## 地形変化
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
+| [混合粒径の河床変動・表層の粗粒化](#uc-bedmix) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bedmix](../../test/bedmix/README.md)<br>[test/dbmix](../../test/dbmix/README.md) |
+| [河口デルタの形成](#uc-delta) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [delta](../../examples/delta/README.md) |
+| [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |
+| [バッドランド・火砕丘の谷形成](#uc-badland) | [土砂・地形変化](geomorph.md) | [badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md)<br>[badland_storm](../../examples/badland_storm/README.md)<br>[test/splash](../../test/splash/README.md)<br>[test/splashlc](../../test/splashlc/README.md) |
+| [崖の後退(メサ・ビュート)](#uc-mesa) | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | [mesa](../../examples/mesa/README.md)<br>[test/splashstrata](../../test/splashstrata/README.md)<br>[test/rockfall](../../test/rockfall/README.md) |
+| [地形発達・侵食速度(実水理駆動 LEM)](#uc-lem) | [土砂・地形変化](geomorph.md) | [mountain_valley](../../examples/mountain_valley/README.md)<br>[bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md)<br>[badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md)<br>[badland_storm](../../examples/badland_storm/README.md)<br>[mesa](../../examples/mesa/README.md)<br>[karst](../../examples/karst/README.md)<br>[tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md)<br>[stratovolcano](../../examples/stratovolcano/README.md)<br>[test/hillsoil](../../test/hillsoil/README.md) |
+| [岩盤河道の下刻(道具と被覆)](#uc-bedrock) | [土砂・地形変化](geomorph.md) | [bedrock_cover](../../examples/bedrock_cover/README.md)<br>[mountain_valley](../../examples/mountain_valley/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md)<br>[test/rockinc](../../test/rockinc/README.md)<br>[test/dbrock](../../test/dbrock/README.md) |
+| [カルスト地形(ドリーネ群・内陸排水)](#uc-karst) | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | [karst](../../examples/karst/README.md)<br>[test/dissol](../../test/dissol/README.md) |
+| [タワーカルスト](#uc-tower-karst) | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | [tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md) |
+| [風による地形(砂丘・飛砂・風食)](#uc-aeolian) | 未対応 | — |
+| [波による海食崖の後退・海岸段丘](#uc-sea-cliff) | 未対応 | — |
+| [周氷河地形(凍結融解・ソリフラクション)](#uc-periglacial) | 未対応 | — |
+
+**要点**
+
+<a id="uc-river-bed"></a>**河床変動・河口砂州のフラッシュ**
+- 掃流砂(f_fluvial)と浮遊砂(f_suspend)に出水のハイドログラフ。汀線の近くは通常セルと初期水位 f_htype = 2 で表し、
+  砂州の量は土層厚 sd で与える([海域マスクと土砂の行き先](geomorph.md#浮遊砂f_suspend))。
+- 越流 → 切り下げ → 流量集中の正のフィードバックは自動。天端が一様なら、切れ込む位置に低所を与える。側岸の崩落は
+  f_repose・f_berode。急速なフラッシュでは fluv_dzmax がレートの制限になりうる。
+
+<a id="uc-bedmix"></a>**混合粒径の河床変動(表層の粗粒化・砂礫の河床・分級)**
+- 掃流砂 f_fluvial に混合粒径 f_bedmix = 1(粒径階 bmix_d、交換層の初期の割合 bmix_frac0 か fn_bmix)。
+  区間流入の給砂には粒径階の組成が要る(inflow_qbfrac か fn_inflow_qbmix)。土石流と組むなら、侵食を動ける粒径階に限る
+  f_dbsel = 2。
+- 粒度は交換層と下層の 2 枚(鉛直の層序はない)。浮遊するのは粒径階 1 だけで、摩耗による細粒化は表さない。
+  土石流の流れ方は代表粒径 db_d50 で決まる。
+- 常願寺川の模型(例題 joganji_flume)では、変化の大きさは計測に近いが、変化の場所と表層の粒度の分布は合わない。
+
+<a id="uc-delta"></a>**河口デルタの形成(河口砂州 → 分岐 → ローブの成長 → 流路の乗り換え)**
+- 組み方と手順は[適用例の河口デルタ](geomorph_applications.md#2-河口デルタ)。
+  海は通常セルと初期水位 f_htype = 2、遠端は長波放射。砂は f_fluvial と容量給砂 fluv_bcfeed = 1、泥は f_suspend の流入
+  濃度と f_bedfines。fluv_slope = 1 と f_repose = 1 は必須、morfac は 100〜200。
+- 分流路の安定化は、出水・低水の繰り返しと定着 f_fixation = 1 で。形は分岐の不安定性で実現ごとに変わるので、複数の実現の
+  統計で論じる。分流路を幅の 1/5 以下の格子で解像する。プルームの浮力・圧密は対象外。波浪・潮汐の加え方と、デルタの型ごとの
+  選び方は例題 delta。
+
+<a id="uc-meander"></a>**蛇行河道の発達(外岸の後退と内岸砂州の成長・陸地化・頸部短絡・氾濫原化)**
+- f_fluvial = 1、fluv_slope = 1、f_secflow = 1(平衡二次流)、f_repose = 1(安息角崩落)、f_berode = 1(粘着性河岸)。
+  出水・低水の繰り返しと f_fixation = 1 で内岸砂州が陸地化し、fluv_bcfeed = 1 で給砂のない河床低下を消す。
+- 砂州を氾濫原の高さまで育てるには、浮遊砂 f_suspend = 1 と平衡濃度の給砂(inflow_cs_eq)、f_bedfines = 1。
+- 河岸はベクトル線でなく、隣り合うセルの段差。定着時間と c_τ は文献に標準値がないので必ず与える。河道マスクのない掘り込み
+  河道では、塞がれた開口の動的振り替え(f_opening_dynamic ≥ 2。既定 3)が河岸脚部の流れを担う。非平衡二次流と流路の
+  避難(アバルジョン)の評価は計画中。
+
+<a id="uc-badland"></a>**バッドランド・火砕丘の谷形成(表面流のない高透水斜面)**
+- f_splash(乾式の斜面侵食)と浸透(Green-Ampt)。谷の間隔は spl_lc で選ぶ。丸い稜線は f_creep を重ねる。
+- 雨がすべて浸透して地表流が生じない斜面でも、崖縁から谷が成長する。固結度(f_slide の併用)が谷ができるかを分ける。丸い
+  稜線は、長さの尺度 L = D/(P kt S^(h−1)) より小さい丘から現れる。
+
+<a id="uc-mesa"></a>**硬い帽岩の崖の平行後退(メサ → ビュート → 尖塔)**
+- 乾式斜面侵食 f_splash に水平層理の侵食性の倍率 spl_strata(帽岩を小さく)、弱いクリープ f_creep、全量浸透(Green-Ampt)。
+  崩落と崖錐は f_rockfall(限界高さ rf_hc・窓 rf_rc・崖錐の保護 rf_ftalus・支え方式 rf_fface・張り出し rf_uc)。
+- ラスタは張り出しを持てないので、崖の後退は縁のセルの急な勾配による侵食で表し、崩落は柱の高さの規則で近似する(「垂直な崖」
+  と「崖錐律速の後退」を同時には満たさない)。層理は水平だけ。係数は校正値でなく、時間は相対比較に使う。
+
+<a id="uc-lem"></a>**地形発達・侵食速度(実水理駆動 LEM)**
+- 風化・隆起と、周期的な強制(雨)、morfac による加速。
+
+<a id="uc-bedrock"></a>**山地渓流の岩盤河道の下刻(道具と被覆、土石流による侵食)**
+- 流水による岩盤下刻 f_rockinc = 1 と掃流砂 f_fluvial(剥離 rock_kp・rock_tauc、研磨 rock_beta、被覆の長さ rock_hstar。岩盤面は
+  z − sd)。下刻の実験は隆起 f_uplift と、出口を削れなくする fn_rock を組み合わせる。土石流による侵食は f_debris の構成で
+  rock_kdb。
+- 剥離と研磨の係数は文献に標準値のない校正値。被覆(厚い可動層が岩盤を守る)と道具(運ばれる礫が削る)で、
+  下刻の速さは流砂量に対して山形になる。サブグリッド河道幅・混合粒径・ネストとは併用できない。
+
+<a id="uc-karst"></a>**カルスト地形(ドリーネ群・内陸排水)**
+- 溶食 f_dissol(浸透量に比例)と、管路連続体層の吸込穴の流入項 dissol_sink・枡密度、周期的な強制と morfac。側方溶食
+  dissol_lat = −1 と岩盤の崩落 f_rockfall を加えると、穴は浅く広くなる(Δx = 10 m では漏斗形までは届かない)。
+- 洞窟の幾何は対象外。morfac の上限は、豪雨の中の正帰還で決まる(例題の注意)。
+
+<a id="uc-tower-karst"></a>**タワーカルスト(平野に残る塔)**
+- 溶食 f_dissol(dissol_lat)と岩盤の崩落 f_rockfall、浸透能のマップ。裸岩の塔(浸透能が小さい)と土層のある平野(大きい)。
+  吸込穴がないと取水が浸透能で頭打ちになり、morfac は 5e3(1e4 では裾の穴で流れが破綻する)。
+- 裾のノッチは側方溶食で、壁の崩落は限界高さ rf_hc で決まる。壁の後退には数万年の地形時間が要る。
+
+<a id="uc-aeolian"></a>**風による地形(砂丘・飛砂・風食)**
+- 予定なし。風による砂と土の輸送はない。
+- 今できること: 砂丘の斜面の崩れ(安息角崩落 f_repose)と、波による浜の侵食・回復
+  ([沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment))。
+
+<a id="uc-sea-cliff"></a>**波による海食崖の後退・海岸段丘**
+- 予定なし。波が岩を削る作用はない。
+- 今できること: 崖の崩落(f_rockfall)は、海のセルへ落ちた岩屑を系外へ出す(脚部を削る波の作用は表さない)。
+
+<a id="uc-periglacial"></a>**周氷河地形(凍結融解による土の移動・ソリフラクション)**
+- 予定なし。土の凍結と融解による移動は表さない(斜面の物質移動はクリープ f_creep と崩落・安息角崩落だけ)。
+
+## 火山
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [溶岩流の到達範囲・溶岩原](#uc-lava) | [溶岩流](lavaflow.md) | [shield_volcano](../../examples/shield_volcano/README.md)<br>[stratovolcano](../../examples/stratovolcano/README.md)<br>[test/lava](../../test/lava/README.md) |
+| [楯状火山の成長・溶岩ドーム](#uc-shield) | [溶岩流](lavaflow.md) | [shield_volcano](../../examples/shield_volcano/README.md) |
+| [成層火山の成長](#uc-strato) | [溶岩流](lavaflow.md)+[地下水](gwflow.md)+[土砂・地形変化](geomorph.md) | [stratovolcano](../../examples/stratovolcano/README.md) |
+| [岩屑なだれ・火砕流の到達範囲](#uc-volcanic-flow) | [土砂・地形変化](geomorph_applications.md#3-火山流動岩屑なだれ火砕流火山泥流) | [test/volcano](../../test/volcano/README.md) |
+| [火山泥流(ラハール)・降灰後の泥流](#uc-lahar) | [土砂・地形変化](geomorph_applications.md#4-ラハール火山泥流)+[降雨・気象](forcing.md) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
+| [噴煙柱と降灰の拡散](#uc-tephra) | 未対応 | — |
+| [火砕サージ(希薄な流れ)](#uc-pyroclastic-surge) | 未対応 | — |
+| [溶岩と水の相互作用(水蒸気爆発など)](#uc-lava-water) | 未対応 | — |
+
+**要点**
+
+<a id="uc-lava"></a>**溶岩流の到達範囲・溶岩原の形成 → その後の降雨流出**
+- 噴火口のセル群、噴出率の時系列、η・τ_y(固化は lv_wsol・lv_vsol)。既定は等温で、温度モード f_lvtemp = 1
+  では深さ平均の温度を計算し、冷えて粘度と降伏応力が上がって止まり、固化温度で固まる。
+- 固化した溶岩は地盤になり、同じ計算で降雨・洪水・土砂が新しい地形の上を流れる。溶岩と水の熱的な相互作用は対象外。
+
+<a id="uc-shield"></a>**楯状火山の成長・溶岩ドームの静止形**
+- 噴火口を、時刻をずらして 1 回ずつ使う(lv_cell・lv_val。1 回の計算で 20 個まで、それ以上は再開でつなぐ)。τ_y・η と固化。
+- 形を決めるのは降伏応力で、粘度は時間の尺度だけを決める。等温(既定)では冷えて止まる効果がないので、実在の勾配に合わせるには
+  τ_y をその効果を含めた実効値として校正する(温度モード f_lvtemp = 1 は冷却を計算する)。溶岩ドームは静止形の概算まで。
+
+<a id="uc-strato"></a>**成層火山の成長(溶岩流・降灰・侵食の繰り返し)**
+- 段ごとに別の計算を回して、地盤高 Z と土層厚 Sd を次の段に渡す(溶岩流 → 降灰 → 豪雨の侵食)。降灰は前処理で z と sd に足す。
+  溶岩の段でも fn_gwflow を有効にして、固化した溶岩の下の灰を埋める(sd = 0)。侵食は浸透と掃流砂を morfac で加速。
+- 凹形は主に降灰の分布から来る。泥流 f_debris は morfac = 1 が必須なので、休止期の豪雨は掃流砂で代える。
+  この例題は噴煙柱・火砕流・山体崩壊を計算しない(火砕流の到達範囲は[岩屑なだれ・火砕流](#uc-volcanic-flow))。
+
+<a id="uc-volcanic-flow"></a>**岩屑なだれ・火砕流(高密度の部分)の到達範囲と堆積**
+- 等価流体: f_dbed = 0(河床との交換なし)と f_dbres = 4(Voellmy)か 5(一定停止応力)。発生は瞬時流動化 fn_dbinit
+  か濃度付きの区間流入(噴火の供給率)で与え、止まった分は f_dbstop = 1 で地形にする。走路の堆積物を取り込むなら f_dbed = 4
+  と土層厚 sd。
+- 堆積 → 天然ダム → 決壊洪水 → 降雨による二次泥流までを 1 つの計算でつなげる。希薄な流れ(火砕サージ・噴煙・降灰の大気輸送)
+  は対象外で、温度は扱わない。
+
+<a id="uc-tephra"></a>**噴煙柱と降灰の拡散**
+- 方針の外(大気の中の輸送は計算しない)。
+- 今できること: 降灰の厚さを前処理で地盤高と土層厚に足し、その後の雨と泥流を計算する([成層火山の成長](#uc-strato)、
+  [火山泥流](#uc-lahar))。
+
+<a id="uc-pyroclastic-surge"></a>**火砕サージ(希薄な流れ)**
+- 方針の外: 希薄な乱流の重力流は、水深平均の等価流体の外(設計文書 debris_plan.md §5)。
+- 今できること: 高密度の部分の到達範囲([岩屑なだれ・火砕流](#uc-volcanic-flow))。
+
+<a id="uc-lava-water"></a>**溶岩と水の相互作用(水蒸気爆発など)**
+- 予定なし。溶岩と水の熱のやりとりは解かない。
+- 今できること: 固化した溶岩の上の雨・洪水は同じ計算で扱える([溶岩流](#uc-lava))。
+
+## 雪氷
+
+| 現象 | 使う章 | 例題・検証 |
+|---|---|---|
+| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | — |
+| [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [test/frost](../../test/frost/README.md) |
+| [氷河湖決壊洪水(GLOF)](#uc-glof) | [氷河](glacier.md)+[河道](channel.md) | — |
+| [氷河の成長・後退と谷の侵食](#uc-glacier) | [氷河](glacier.md) | [glacier_valley](../../examples/glacier_valley/README.md)<br>[test/glacier](../../test/glacier/README.md) |
+| [雪崩(流れ型)の到達範囲・堆積](#uc-avalanche) | [土砂・地形変化](geomorph_applications.md#5-雪崩流れ型) | [snow_avalanche](../../examples/snow_avalanche/README.md)<br>[test/avalanche](../../test/avalanche/README.md) |
+| [煙型(粉雪)雪崩、積雪計算からの雪崩の自動連成](#uc-powder) | 未対応 | — |
+| [吹雪・吹きだまり](#uc-blowing-snow) | 未対応 | — |
+| [永久凍土の融解(サーモカルスト)](#uc-permafrost) | 未対応 | — |
+
+**要点**
+
+<a id="uc-snowmelt"></a>**融雪出水・融雪と降雨**
+- 積雪・融雪 fn_snow と気温(減率)。度日法(エネルギー収支法は未実装)。
+
+<a id="uc-frozen-soil"></a>**凍土による浸透の抑制(凍った地面の上を流れる融雪水)**
+- f_gwfrost = 1(fro_fifull は既定 20 °C·day。fro_swe0 で積雪の断熱、fro_fi0 で凍った状態から始める)と気温(と積雪)。
+- 度日ベースの凍結指数で浸透能を下げる最簡のモデル(地温・凍結深は解かない)。fro_fifull が実質の校正点。
+
+<a id="uc-glof"></a>**氷河湖決壊洪水(GLOF)**
+- 氷河湖を湛水した地形で表し、決壊を破堤の時系列で与える。決壊のきっかけと拡大は入力で与える。
+
+<a id="uc-glacier"></a>**氷河の成長・後退と谷の侵食(カール・トラフ谷の形成の初期)**
+- 気温の減率・降水・積雪と氷河(f_glflow・f_glslide・f_glero)。gl_morfac で加速し、1 回の更新を地形時間 1 年以下にする。
+  季節を入れて千年を超える実験は、代表年の反復 × morfac × 再開の連鎖。
+- 既定の侵食係数では、6000 年の変化は数十 m(閉じた凹地・懸谷の段には数万年分の侵食が要る)。U 字の横断形(SIA の限界)・
+  モレーン・カールの壁の後退は表せない。
+
+<a id="uc-avalanche"></a>**雪崩(流れ型)のランアウト・堆積(走路の雪の連行込み)**
+- 等価流体。f_dbed = 4(速度比例の連行)、f_dbres = 4(Voellmy)、fn_dbinit(発生区と破断深)、sd(走路の雪厚)、
+  f_dbmom = 1(取り込んだ雪の運動量)。雪を広く置くなら db_hent か f_dbed = 5(Hungr の則)。流れの幅 8 セル以上で解像した
+  V 字の沢なら f_opening_dynamic = 0。
+- 発生はシナリオとして与える。煙型(粉雪)は対象外。設定の型と限界は[適用例の雪崩(流れ型)](geomorph_applications.md#5-雪崩流れ型)。
+
+<a id="uc-powder"></a>**煙型(粉雪)雪崩、積雪計算からの雪崩の自動連成**
+- 方針の外(煙型は希薄な流れ)。積雪から連行できる層への変換は検討中(今は前処理で与える)。
+- 今できること: 流れ型の到達範囲と走路の連行([雪崩(流れ型)](#uc-avalanche))。
+
+<a id="uc-blowing-snow"></a>**吹雪・吹きだまり**
+- 予定なし。風による雪の輸送はない。
+
+<a id="uc-permafrost"></a>**永久凍土の融解(サーモカルスト)**
+- 予定なし。凍土は浸透能を下げるモデルだけで、地温・凍結深と、融解による沈下は解かない。
+- 今できること: 季節の凍土による浸透の抑制([凍土による浸透の抑制](#uc-frozen-soil))。

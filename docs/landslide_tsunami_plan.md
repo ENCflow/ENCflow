@@ -22,7 +22,7 @@ f_bsplunge・f_bsvplunge。developer.md §61.6〜61.8)まで含めて一段落�
 
 - **二層 SWE は採らない**(§0-5 の上限を超え、双曲性喪失の難点もあり、
   developer.md §47 で既に不採用)。代わりに、地滑り土塊を
-  **「s%z の内数として動く底層 hb」**で表現する(m_saltwater の
+  <strong>「s%z の内数として動く底層 hb」</strong>で表現する(m_saltwater の
   「hss は h の内数」と同じ簿記)。
 - 底層は **慣性なし・摩擦支配の 1 方程式流**(Voellmy 型を第一候補、
   Bingham 型を海底の粘性的すべり向けに追加可)。駆動水頭は

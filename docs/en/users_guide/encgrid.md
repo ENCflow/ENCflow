@@ -75,7 +75,7 @@ $`\Delta/(1+\sqrt 2) \approx 0.414\Delta`$). The widths add up to
 $`8 \times 0.414\Delta = 3.31\Delta`$ rather than the perimeter
 $`4\Delta`$, but the reconstruction of §4 returns the velocity exactly for
 an isotropic flow (its weights sum to 1), so the conveyance is neither
-short nor in excess. $`p_d = 0`$ gives a four-neighbour grid (the diagonal
+short nor in excess. $`p_d = 0`$ gives a [four-neighbour grid](connectivity.md) (the diagonal
 edges have zero width and are left out of the momentum equation) and
 $`p_d = 1`$ a grid with diagonals only (for this value and its trade-offs
 with other criteria such as the isotropy of the error and the time-step

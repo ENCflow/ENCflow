@@ -2,7 +2,8 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths]   (省略時はすべて)
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
+                                                                                          (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -35,6 +36,29 @@ imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)�
 lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/README.md)の表(英語版も)の「内容」の列が、
   上限 INDEX_LIMITS の字数以下であること(1 文の要約にし、細部は各ケースの README に置く規約。developer.md §35.7)。
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
+usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザーガイド第I部の「やりたいことから引く」の表
+  (docs/users_guide.md と英語版)の書き方を調べる(用途集は、分野ごとの索引の表と、表の下の要点の項目で書く規約。
+  developer.md §35.12・§35.13)。
+  1. 表は「現象 | 使う章 | 例題・検証」の 3 列だけ(未対応の現象も同じ表の行にする)
+  2. 現象の列は、要点の項目 `<a id="uc-…"></a>**名前**` への 1 つのリンク。項目はどれも、それを置いた節の表の行から
+     リンクされる(ほかの節の行が同じ項目にリンクしてもよい。同じ表の 2 行が同じ項目にリンクするのは誤り)。id は重複
+     しない。項目は箇条(`- `)と字下げした続きの行だけで、箇条は 1〜UC_MAX_BULLETS 個。ページの中の #uc-… のリンクは
+     どれも項目を指す
+  3. 使う章の列は章へのリンクを含むか、未対応の現象なら UC_UNSUPPORTED(「未対応」)。未対応の行は例題・検証が — で、
+     表の末尾(対応する行の後)に置く
+  4. 例題・検証の列は、例題・検証ケースへのリンクを 1 行に 1 つ(<br> で区切る)か —(横に並べると列が広がり、現象の列が
+     狭くなる)
+  5. セル・例題の各行・要点の箇条の見える字数(リンクは表示の文字だけ)が上限 UC_LIMITS 以下。英語版は約 3 倍
+  6. 英語版が同じ uc-… の行(未対応かどうかも)を同じ順に並べ、各行の章と例題のリンク先(ファイル)が日本語版と同じ
+  7. 第I部の表は GUIDE_TASK_ROWS 行以下。用途集へリンクする行(users_guide/usecases.md#uc-…)の現象名と使う章の列は、
+     用途集の同じ項目へリンクする対応済みの行のどれかと同じ(リンク先はリポジトリの根からのパスで比べる)で、日英で同じ
+     行を同じ順に並べる
+emphasis: リポジトリの Markdown(git の管理下の *.md。git がなければ --root 以下の *.md)で、太字の `**…**` が太字に
+  ならない組を探す。CommonMark では、区切りの ** の内側の端が句読点(括弧・かぎ括弧・句点など)で、外側が文字のとき、その **
+  は開きにも閉じにもならず、記号がそのまま表示される(「**▶(再生)**を押す」「**…「時間刻み」**です」など。日本語の文で
+  起きやすい)。句読点には ASCII の記号と Unicode の P(句読点)を数え、CommonMark 0.31 が加えた S(記号)を数えても太字に
+  なることを求める(GitHub の cmark-gfm は P だけを数える)。対にならない ** も報告する。そうした組は `<strong>…</strong>` で書く
+  (developer.md §35.11)。コードブロック・コードスパン・HTML のコメントの中、\\* と、*** だけの区切り線は調べない。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -43,8 +67,11 @@ import argparse
 import ast
 from collections import Counter
 from pathlib import Path
+import posixpath
 import re
+import subprocess
 import sys
+import unicodedata
 
 SAMPLES = "examples/List_samples"
 TEST_DIR = "test"
@@ -83,6 +110,28 @@ INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
                 "examples/README.md": 60, "examples/README.en.md": 240}
 INDEX_ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|([^|]*)\|")
 TRAILING_SECTIONS = re.compile(r"[((](?:developer\.md )?§[^()()]*[))]$")
+# 用途集の書き方(索引の表と、表の下の要点の項目。developer.md §35.12・§35.13)
+USECASES = {"ja": "docs/users_guide/usecases.md", "en": "docs/en/users_guide/usecases.md"}
+UC_HEADER = {"ja": "| 現象 | 使う章 | 例題・検証 |", "en": "| Phenomenon | Chapters | Examples and tests |"}
+UC_UNSUPPORTED = {"ja": "未対応", "en": "Not supported"}     # 未対応の現象の行の「使う章」
+# 見える字数の上限(リンクは表示の文字だけ数える。例題は 1 行 1 つの各行)。英語版は約 3 倍、例題の名前は識別子なので同じ程度
+UC_LIMITS = {"ja": {"phenomenon": 30, "chapters": 30, "examples": 40, "bullet": 200},
+             "en": {"phenomenon": 90, "chapters": 100, "examples": 45, "bullet": 500}}
+UC_MAX_BULLETS = 3
+UC_BR = re.compile(r"\s*<br\s*/?>\s*")
+UC_ONE_LINK = re.compile(r"^\[[^\]]+\]\([^)\s]+\)$")
+GUIDE_TASKS = {"ja": "## やりたいことから引く", "en": "## Finding features by task"}   # 第I部の短い表
+GUIDE_TASK_ROWS = 20
+UC_ITEM = re.compile(r'^<a id="(uc-[a-z0-9-]+)"></a>\*\*[^*]+\*\*$')
+UC_NAME = re.compile(r"^\[([^\]]+)\]\(#(uc-[a-z0-9-]+)\)$")
+UC_ANCHOR_LINK = re.compile(r"\]\(#(uc-[a-z0-9-]+)\)")
+GUIDE_UC_NAME = re.compile(r"^\[([^\]]+)\]\(users_guide/usecases\.md#(uc-[a-z0-9-]+)\)$")
+MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
+TABLE_RULE = re.compile(r"\|(?:\s*:?-+:?\s*\|)+")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
+STAR_RUN = re.compile(r"\*{2,}")
+ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 
 
 def text(path: Path) -> str:
@@ -496,16 +545,412 @@ def check_lengths(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def visible(cell: str) -> str:
+    """表示される文字(リンクは表示の文字。HTML のタグ・**・` は除き、空白は 1 つにまとめる)"""
+    s = MD_LINK.sub(r"\1", cell)
+    s = re.sub(r"<[^>]+>", "", s).replace("**", "").replace("`", "")
+    return " ".join(s.split())
+
+
+def table_cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def link_paths(cell: str, base: str) -> list[str]:
+    """セルのリンク先のファイル(リポジトリの根から。# 以降・外部と同じページへのリンクは除く)"""
+    out = []
+    for m in MD_LINK.finditer(cell):
+        path = m.group(2).partition("#")[0]
+        if path and not path.startswith(("http://", "https://", "mailto:")):
+            out.append(posixpath.normpath(posixpath.join(base, path)))
+    return out
+
+
+def resolve_links(cell: str, base: str) -> str:
+    """セルのリンク先をリポジトリの根からのパスに直す(別のページに置いた同じ行を比べるため)"""
+    def fix(m):
+        path, sep, frag = m.group(2).partition("#")
+        if not path or path.startswith(("http://", "https://", "mailto:")):
+            return m.group(0)
+        return f"[{m.group(1)}]({posixpath.normpath(posixpath.join(base, path))}{sep}{frag})"
+    return MD_LINK.sub(fix, cell)
+
+
+def mirror_key(path: str) -> str:
+    """日英のリンク先を同じ文字列にする(docs/en/… → docs/…、…/en/README.md・README.en.md → README.md)"""
+    path = re.sub(r"^docs/en/", "docs/", path)
+    return re.sub(r"(?:/en/README\.md|/README\.en\.md)$", "/README.md", path)
+
+
+def usecases_sections(source: str) -> list[dict]:
+    """用途集を ## の節ごとに読む: 表の見出しの行・行(セル)、要点の項目(id と箇条)、項目の中の箇条でない行"""
+    sections, sec, item, in_table = [], None, None, False
+    for no, line in enumerate(source.split("\n"), 1):
+        if line.startswith("## "):
+            sec = {"title": line[3:].strip(), "headers": [], "rows": [], "items": [], "stray": []}
+            sections.append(sec)
+            item, in_table = None, False
+            continue
+        if sec is None:
+            continue
+        if line.startswith("|"):
+            item = None
+            if not in_table:
+                sec["headers"].append((no, line.strip()))
+                in_table = True
+            elif not TABLE_RULE.fullmatch(line.strip()):
+                sec["rows"].append((no, table_cells(line), sec["headers"][-1][1]))
+            continue
+        in_table = False
+        m = UC_ITEM.match(line)
+        if m:
+            item = {"no": no, "id": m.group(1), "bullets": []}
+            sec["items"].append(item)
+        elif 'id="uc-' in line:
+            sec["stray"].append((no, 'an item line is <a id="uc-…"></a>**name** and nothing else'))
+            item = None
+        elif item is not None:
+            if line.startswith("- "):
+                item["bullets"].append([no, line[2:]])
+            elif line.startswith("  ") and item["bullets"]:
+                item["bullets"][-1][1] += " " + line.strip()
+            elif line.strip():
+                sec["stray"].append((no, "a key-point item holds only bullets (- …) and their indented continuation lines"))
+                item = None
+            else:
+                item = None
+    return sections
+
+
+def check_usecase_page(rel: str, source: str, lang: str, errors: list[str]) -> list[dict]:
+    """1 つの言語の用途集を調べ、表の行の情報を表の順に返す"""
+    base, lim, rows = posixpath.dirname(rel), UC_LIMITS[lang], []
+    sections = usecases_sections(source)
+    home = {}                                   # 項目の id → それを置いた節の番号
+    ids = Counter()
+    for k, sec in enumerate(sections):
+        for it in sec["items"]:
+            ids[it["id"]] += 1
+            home.setdefault(it["id"], k)
+    for k, sec in enumerate(sections):
+        for no, why in sec["stray"]:
+            errors.append(f"{rel}:{no}: {why} (developer.md §35.12)")
+        for no, header in sec["headers"]:
+            if header != UC_HEADER[lang]:
+                errors.append(f"{rel}:{no}: the table header {header!r} is not {UC_HEADER[lang]!r}; phenomena that "
+                              f"are not supported are rows of the tables (developer.md §35.12・§35.13)")
+        linked, unsupported_seen = Counter(), False
+        for no, cells, header in sec["rows"]:
+            if header != UC_HEADER[lang]:
+                continue
+            if len(cells) != 3:
+                errors.append(f"{rel}:{no}: a row has {len(cells)} cells; the tables have 3 columns")
+                continue
+            name, chapters, examples = cells
+            m = UC_NAME.match(name)
+            if not m:
+                errors.append(f"{rel}:{no}: the phenomenon cell is one link [name](#uc-…) to its key points, "
+                              f"found {name!r} (developer.md §35.12)")
+                continue
+            uid = m.group(2)
+            linked[uid] += 1
+            if linked[uid] > 1:
+                errors.append(f"{rel}:{no}: #{uid} is linked from another row of this table too")
+            if uid not in home:
+                errors.append(f'{rel}:{no}: #{uid} has no key-point item <a id="{uid}"></a> on the page')
+            for label, cell in (("phenomenon", name), ("chapters", chapters)):
+                n = len(visible(cell))
+                if n > lim[label]:
+                    errors.append(f"{rel}:{no}: {uid}: the {label} cell has {n} characters, over the limit of "
+                                  f"{lim[label]}. Keep the table an index and write the details as key points "
+                                  f"under it (developer.md §35.12)")
+            unsupported = chapters == UC_UNSUPPORTED[lang]
+            if unsupported:
+                unsupported_seen = True
+                if examples != "—":
+                    errors.append(f"{rel}:{no}: {uid}: a phenomenon that is not supported has — as its examples")
+            else:
+                if unsupported_seen:
+                    errors.append(f"{rel}:{no}: {uid}: put the rows marked {UC_UNSUPPORTED[lang]!r} after the "
+                                  f"supported rows of the table (developer.md §35.13)")
+                if not MD_LINK.search(chapters):
+                    errors.append(f"{rel}:{no}: {uid}: the chapters cell has no link to a chapter (or write "
+                                  f"{UC_UNSUPPORTED[lang]!r} for a phenomenon that is not supported)")
+                if examples != "—":
+                    parts = UC_BR.split(examples.strip())
+                    if not all(UC_ONE_LINK.match(p) for p in parts):
+                        errors.append(f"{rel}:{no}: {uid}: the examples cell lists one link to an example or a test "
+                                      f"per line, separated by <br>, or — (a list on one line widens the column and "
+                                      f"squeezes the phenomenon column; developer.md §35.13)")
+                    for p in parts:
+                        n = len(visible(p))
+                        if n > lim["examples"]:
+                            errors.append(f"{rel}:{no}: {uid}: a line of the examples cell has {n} characters, "
+                                          f"over the limit of {lim['examples']}")
+            rows.append({"no": no, "uid": uid, "name": m.group(1), "unsupported": unsupported,
+                         "chapters": resolve_links(chapters, base),
+                         "keys": ([mirror_key(p) for p in link_paths(chapters, base)],
+                                  [mirror_key(p) for p in link_paths(examples, base)])})
+        for it in sec["items"]:
+            if linked[it["id"]] == 0:
+                errors.append(f"{rel}:{it['no']}: the item {it['id']} is not linked from the table of its section "
+                              f"(rows of other sections may link to it as well)")
+            nb = len(it["bullets"])
+            if not 1 <= nb <= UC_MAX_BULLETS:
+                errors.append(f"{rel}:{it['no']}: {it['id']}: {nb} bullets; write 1 to {UC_MAX_BULLETS} and leave "
+                              f"the details of a single chapter to that chapter (developer.md §35.12)")
+            for bno, body in it["bullets"]:
+                n = len(visible(body))
+                if n > lim["bullet"]:
+                    errors.append(f"{rel}:{bno}: {it['id']}: a bullet has {n} characters, over the limit of "
+                                  f"{lim['bullet']} (developer.md §35.12)")
+    for uid, n in ids.items():
+        if n > 1:
+            errors.append(f'{rel}: the item id {uid} is defined {n} times')
+    for no, line in enumerate(source.split("\n"), 1):
+        for uid in UC_ANCHOR_LINK.findall(line):
+            if uid not in ids:
+                errors.append(f"{rel}:{no}: the link #{uid} points to no item")
+    if not rows:
+        errors.append(f"{rel}: no use-case rows found")
+    return rows
+
+
+def guide_task_rows(rel: str, source: str, lang: str, page: list[dict], errors: list[str]) -> list[str]:
+    """第I部の「やりたいことから引く」の表を調べ、用途集へリンクする行の uc-… の並びを返す"""
+    lines = source.split("\n")
+    if GUIDE_TASKS[lang] not in lines:
+        errors.append(f"{rel}: the section {GUIDE_TASKS[lang]!r} not found")
+        return []
+    table = []
+    for i in range(lines.index(GUIDE_TASKS[lang]) + 1, len(lines)):
+        if lines[i].startswith("## "):
+            break
+        if lines[i].startswith("|"):
+            table.append((i + 1, lines[i]))
+    body = [(no, line) for no, line in table[1:] if not TABLE_RULE.fullmatch(line.strip())]
+    if len(body) > GUIDE_TASK_ROWS:
+        errors.append(f"{rel}:{body[0][0]}: the table of {GUIDE_TASKS[lang][3:]!r} has {len(body)} rows, over "
+                      f"{GUIDE_TASK_ROWS}. Keep only the common combinations; the full list is the use-case page "
+                      f"(developer.md §35.12)")
+    base, seq = posixpath.dirname(rel), []
+    for no, line in body:
+        cells = table_cells(line)
+        m = GUIDE_UC_NAME.match(cells[0])
+        if not m:
+            continue
+        uid = m.group(2)
+        seq.append(uid)
+        refs = [r for r in page if r["uid"] == uid and not r["unsupported"]]
+        if not refs:
+            errors.append(f"{rel}:{no}: {uid} is not a supported row of {USECASES[lang]}")
+            continue
+        ref = next((r for r in refs if r["name"] == m.group(1)), None)
+        if ref is None:
+            names = " / ".join(repr(r["name"]) for r in refs)
+            errors.append(f"{rel}:{no}: {uid}: the name {m.group(1)!r} differs from {names} "
+                          f"({USECASES[lang]}:{refs[0]['no']}); use the name of the use-case page")
+            ref = refs[0]
+        if len(cells) < 2 or resolve_links(cells[1], base) != ref["chapters"]:
+            errors.append(f"{rel}:{no}: {uid}: the chapters differ from the row of the use-case page "
+                          f"({USECASES[lang]}:{ref['no']}); copy that cell")
+    return seq
+
+
+def check_usecases(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes, pages, tasks = [], [], {}, {}
+    for lang, rel in USECASES.items():
+        path = root / rel
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        pages[lang] = check_usecase_page(rel, text(path), lang, errors)
+        unsupported = sum(r["unsupported"] for r in pages[lang])
+        notes.append(f"info: {rel}: {len(pages[lang])} rows ({unsupported} not supported), "
+                     f"{len({r['uid'] for r in pages[lang]})} key-point items linked")
+    if len(pages) == 2:
+        ja, en = pages["ja"], pages["en"]
+        seq_ja = [(r["uid"], r["unsupported"]) for r in ja]
+        seq_en = [(r["uid"], r["unsupported"]) for r in en]
+        if seq_ja != seq_en:
+            k = next((i for i, (a, b) in enumerate(zip(seq_ja, seq_en)) if a != b), min(len(seq_ja), len(seq_en)))
+            where = f"line {en[k]['no']}" if k < len(en) else "the end"
+            errors.append(f"{USECASES['en']}: the rows differ from {USECASES['ja']} from row {k + 1} ({where}); "
+                          f"list the same uc-… rows, supported or not, in the same order")
+        else:
+            for a, b in zip(ja, en):
+                if a["keys"] != b["keys"]:
+                    errors.append(f"{USECASES['en']}:{b['no']}: {b['uid']}: the chapters or examples it links to "
+                                  f"differ from {USECASES['ja']}:{a['no']}")
+    for lang, rel in GUIDE.items():
+        path = root / rel
+        if lang not in pages:
+            continue
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        tasks[lang] = guide_task_rows(rel, text(path), lang, pages[lang], errors)
+    if len(tasks) == 2 and tasks["ja"] != tasks["en"]:
+        errors.append(f"{GUIDE['en']}: the use-case rows of {GUIDE_TASKS['en'][3:]!r} ({tasks['en']}) differ from "
+                      f"{GUIDE['ja']} ({tasks['ja']})")
+    return errors, notes
+
+
+def md_files(root: Path) -> list[str]:
+    """リポジトリの Markdown の相対パス(git の管理下の *.md。git がなければ root 以下の *.md)"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", "*.md"], cwd=root, capture_output=True, check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.md") if ".git" not in p.parts)
+
+
+def md_blocks(source: str) -> list[tuple[int, str]]:
+    """コードブロックの外を、空行・区切り線で分けたブロック → [(先頭の文字位置, ブロックの文字列)]"""
+    out, cur, start, fence, off = [], [], 0, None, 0
+    for line in source.split("\n"):
+        m = FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+        elif m or not line.strip() or STAR_RULE.match(line):
+            if cur:
+                out.append((start, "\n".join(cur)))
+                cur = []
+            if m:
+                fence = m.group(1)
+        else:
+            if not cur:
+                start = off
+            cur.append(line)
+        off += len(line) + 1
+    if cur:
+        out.append((start, "\n".join(cur)))
+    return out
+
+
+def mask_inline(block: str) -> str:
+    """コードスパン・HTML のコメントの中身と \\* を、* を含まない文字で伏せる(長さと改行は保つ)"""
+    s, i, n = list(block), 0, len(block)
+    while i < n:
+        if block[i] == "\\" and i + 1 < n:
+            if block[i + 1] == "*":
+                s[i] = s[i + 1] = "x"
+            i += 2
+        elif block[i] == "`":
+            j = i
+            while j < n and block[j] == "`":
+                j += 1
+            k = j
+            while True:
+                k = block.find("`" * (j - i), k)
+                if k < 0 or ((k + j - i >= n or block[k + j - i] != "`") and block[k - 1] != "`"):
+                    break
+                k += 1
+            if k < 0:
+                i = j
+                continue
+            for q in range(j, k):
+                if block[q] != "\n":
+                    s[q] = "x"
+            i = k + (j - i)
+        elif block.startswith("<!--", i):
+            e = block.find("-->", i + 4)
+            e = n if e < 0 else e + 3
+            for q in range(i, e):
+                if block[q] != "\n":
+                    s[q] = "x"
+            i = e
+        else:
+            i += 1
+    return "".join(s)
+
+
+def _ws(ch: str) -> bool:
+    return ch in "\t\n\f\r" or unicodedata.category(ch) == "Zs"
+
+
+def _punct(ch: str, symbols: bool) -> bool:
+    if ch in ASCII_PUNCT:
+        return True
+    cat = unicodedata.category(ch)
+    return cat.startswith("P") or (symbols and cat.startswith("S"))
+
+
+def _flanking(before: str, after: str) -> tuple[bool, bool]:
+    """区切りの ** が開きになれるか・閉じになれるか(CommonMark の left/right-flanking。句読点の定義 2 通りの両方で)"""
+    left = right = True
+    for symbols in (False, True):
+        pb, pa = _punct(before, symbols), _punct(after, symbols)
+        left &= not _ws(after) and (not pa or _ws(before) or pb)
+        right &= not _ws(before) and (not pb or _ws(after) or pa)
+    return left, right
+
+
+def _show(ch: str) -> str:
+    return "a line break" if ch == "\n" else "a space" if _ws(ch) else f"'{ch}'"
+
+
+def strong_failures(source: str) -> list[tuple[int, int, int, int, str]]:
+    """太字にならない ** の組 → [(開きの位置, 開きの終わり, 閉じの位置, 閉じの終わり, 理由)]。
+    ブロックの中で ** を前から順に対にする。対にならない ** は (位置, 終わり, -1, -1, "unpaired")"""
+    out = []
+    for start, block in md_blocks(source):
+        masked = mask_inline(block)
+        runs = [(m.start(), m.end()) for m in STAR_RUN.finditer(masked)]
+        for (oi, oj), (ci, cj) in zip(runs[0::2], runs[1::2]):
+            o_before, o_after = (masked[oi - 1] if oi else "\n"), masked[oj] if oj < len(masked) else "\n"
+            c_before, c_after = masked[ci - 1], masked[cj] if cj < len(masked) else "\n"
+            why = []
+            if not _flanking(o_before, o_after)[0]:
+                why.append(f"the opening ** has {_show(o_after)} inside and {_show(o_before)} outside")
+            if not _flanking(c_before, c_after)[1]:
+                why.append(f"the closing ** has {_show(c_before)} inside and {_show(c_after)} outside")
+            if why:
+                out.append((start + oi, start + oj, start + ci, start + cj, "; ".join(why)))
+        if len(runs) % 2:
+            oi, oj = runs[-1]
+            out.append((start + oi, start + oj, -1, -1, "unpaired"))
+    return out
+
+
+def check_emphasis(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        source = text(path)
+        for oi, oj, ci, cj, why in strong_failures(source):
+            no = source.count("\n", 0, oi) + 1
+            if ci < 0:
+                errors.append(f"{rel}:{no}: an unpaired ** (the paragraph has an odd number of ** delimiters; "
+                              f"put a literal ** in a code span)")
+                continue
+            frag = source[oi:cj].replace("\n", " ")
+            frag = frag if len(frag) <= 60 else frag[:28] + " … " + frag[-28:]
+            errors.append(f"{rel}:{no}: {frag} does not render as bold ({why}). Write <strong>…</strong> instead "
+                          f"(CommonMark flanking rule; developer.md §35.11)")
+    notes.append(f"info: {len(files)} Markdown file(s) checked")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
-    ap.add_argument("what", nargs="*", choices=["samples", "tests", "guide", "imports", "lengths"],
+    ap.add_argument("what", nargs="*",
+                    choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths"]
+    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
-                     ("imports", check_imports), ("lengths", check_lengths)):
+                     ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
+                     ("emphasis", check_emphasis)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

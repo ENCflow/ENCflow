@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "70bef17d0bce12d1fe3b941924cd03cac7b41de1c02d725b6b88efb78a467a7b",
-      "target_sha256": "a9e8b595e4e11cf4f779c788d68ed976901d8510b1196cbb077d30c623d97245",
-      "reviewer": "Claude (Claude Code session; \"Sustainability as a project\": the documents reordered to the overall map, then the reasons for each design decision; both bullets compared)",
+      "source_sha256": "4ef024a66c7fd3d1bdb45d87ff1389880c312d6193140a95447aa2ab2abffb00",
+      "target_sha256": "24c6f480f299bc4354c4e84ceed353521f9dadc6a2fdf08919a1e6e4e753ffa4",
+      "reviewer": "Claude (Claude Code session; added the section 'Why not choose ENCflow' (5 items) after 'Why choose ENCflow' in both versions, compared item by item; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "TRADEMARKS.md",
@@ -95,29 +95,29 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "426f95e03092e9024d514b982b14be9dc8c1b14fbbde9198e4b2a3a58c31f81f",
-      "target_sha256": "dc3e675e1dcdbf4a59ec3e9a4844faa0fa82f1ddbed729053843bf1a885c5e13",
-      "reviewer": "Claude (Claude Code session; merge of main: the two agreed additions to the exception to policy 6 (2026-11-27, 11-28) moved into the reorganised structure in both languages and compared; the rest is main's reviewed text)",
+      "source_sha256": "8ebc9e969fe17c9c1afaf2c591de508082d41bcab3e990ecb1cf7849e0b4fc8d",
+      "target_sha256": "8eebd93d013d4381ba7b661dd3505dcffb397e5bc7b3f63b1d3dd82937d9bb56",
+      "reviewer": "Claude (Claude Code session; policy 13: showing unfavourable results in the examples (no cherry-picking) added to the main text and as a fifth point in the notes, revision record updated, developer.md §35.8; changed passages compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "2d7b0f98577289fa014c3dc53df673d73e2cd0a374952c87bb6031d6ca91c226",
-      "target_sha256": "1c5e2863589712829ab16f9b3153aed19f4df015dbb1429d624b8af7caed1b45",
-      "reviewer": "Claude (Claude Code session; chichibu row: the discharge-oscillation item removed; a sentence pointing to examples/chichibu_flood added; both sides compared)",
+      "source_sha256": "5957b4bd546be961941d5a499aa9fd2d2763ef21a8d46e39603f91e36d99a491",
+      "target_sha256": "e6b836424e4ed3c93ecfb72fbfcf26b0127ec1e9d10fd26e7ce790109d376682",
+      "reviewer": "Claude (Claude Code session; added the learning-path sentence and the table entry for the connectivity primer in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "8bd3c670c76f70cb4f62da5c8a4b66dd6fdec71c03589537161fe3195f96be0d",
-      "target_sha256": "001572192df89a31badb4467068ac978b69f368936ad502acaa7b8cbef5ceebf",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "830471345d1e601dd9dd8657e7ac094442cf70bc9fb812f589244d08f1ab54a3",
+      "target_sha256": "9768e7fa5282c6fb2a84e49d2b46f4d93b2b29740213f94066adc2863263864c",
+      "reviewer": "Claude (Claude Code session; Part I table 'Finding features by task' shortened to 19 rows in both versions with the names and chapters of the use-case rows, lead text and the use-case entry of the table of contents rewritten; compared row by row, links checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -140,11 +140,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "698933560fd457bae57577f5bae9106e22bf0a5c7743dbae0f58fb1787a3625c",
+      "source_sha256": "14346a0c009fd641584154755e611de31c7675330e451664be89e21aba48f697",
       "target_sha256": "4527e3736e40bec11e851394bfc166c32f84c3081f861d74e8304af0ee68dd01",
-      "reviewer": "Claude (Claude Code session; cited ratio for a one-cell breach updated to 1.6 times after the recomputation of the levee_breach breach-width table; unchanged text as in the previous record)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "e8ccceb67bca5d2d6ecee148c3fea8e5b1e3649262164be442cbcd726be5ffbc",
-      "target_sha256": "89a3c0fea3d1a4926f1979db598d3822a391803a8b47197c82da5546742a038e",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "5ee0589cea2aedcd9541c05cd74d104b57e2781fe3e555cfd4eb6b3e68ecc37d",
+      "target_sha256": "052d589ba5a1b4a5c9397a429af49f32580ae526ff7801ce148f5f0ce7f98f68",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/channel_models.md",
@@ -199,6 +199,15 @@
       "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
       "method": "assistant",
       "reviewed_on": "2026-11-27"
+    },
+    {
+      "source": "docs/users_guide/connectivity.md",
+      "target": "docs/en/users_guide/connectivity.md",
+      "source_sha256": "ac40522f09e893e5dee16dbd84cd035db5af77b121fd903116ab1b19b80078d7",
+      "target_sha256": "ce04f9ead5b70300411cce95ea0d0c343c6f26991dc2fd21a92ac3dc8a48cede",
+      "reviewer": "Claude (Claude Code session; moved the pointer to the shallow-water primer and the steep-slope page into a blockquote after the paragraph in both versions, read side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/coordinates.md",
@@ -212,11 +221,11 @@
     {
       "source": "docs/users_guide/courant.md",
       "target": "docs/en/users_guide/courant.md",
-      "source_sha256": "5831b4496e107223a38a2c507f6d85fbb71a6657f48461d24f8bf22c6481df33",
+      "source_sha256": "3f25e389575a668d5f5cd2c1a8d1cd27e2b41dbba4faf6231410aff640bab319",
       "target_sha256": "69c3aacccad0a1899d26bd5e0cb059a15bec169c94c7e8712106330b0aef28ab",
-      "reviewer": "Claude (Claude Code session; link to the tutorial supplement (time step and computational cost) changed to the same section of examples/chichibu_flood; both sides compared)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
@@ -248,20 +257,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "2f74ca5c0cf162d9f020a91aa53e9a768ab38821c520c8a25f5e499ebf0835e6",
-      "target_sha256": "64d8603667674d81b02c0167edd8aefac264882afb168dde01eba0ed5f600615",
-      "reviewer": "Claude (Claude Code session; the capture at a culvert inlet changed from all the wood to the share of the water drawn by the culvert (developer.md §50.11): the rewritten passages of the Japanese master and the English mirror compared one by one, numbers cross-checked; rest unchanged since the previous record)",
+      "source_sha256": "4ec5b3e601b1dfd70dfd3efdd8bb13eb9eefd61fb63c051a0d04c9dee036564e",
+      "target_sha256": "c1e238bd90fa0c316521b07d703f35335feee30a97283350980b156435ee6901",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-13"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "b6e433160674ff08b4a36137b51479d4cba3a47c887143c6e3e49f888beab31b",
+      "source_sha256": "275a24f997b7f3c514777be69b0d885683f7069fb45e248df164ebf5dcf415e3",
       "target_sha256": "b42b01c4961c8bed4f16e6733070edc2efe057918d8671d97fbbfb172e1607ba",
-      "reviewer": "Claude (Claude Code session; link-delimiter fix only: bare URLs glued to the following Japanese text were wrapped in <> so the GFM autolink stops at the URL; checked with pandoc -f gfm before and after; the English mirror was checked and its URLs already end at a space or \").\" (wrapped the same way where changed); no other text changed)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-24"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -275,11 +284,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "31cfaa650a930f0a49144a28f25ce9d96aaed0b329ac6d8de38dd1b9c05d208c",
-      "target_sha256": "ddbd48d30458c60a80dae7cac133806da83a743bc1b1ab8b4dbd44055a116ba6",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "393f9711920338e0ca808facdbfec949c53f6b4e86643c0d6896f6216cfb05bc",
+      "target_sha256": "3edbc832fb7a704054fed67d5e7dcc5311338fd7d85cb120698908388b7f4142",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -392,11 +401,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "59196ac3fc0e86953c82c72b51e5dca48ff744242adda4c47a0cb3ead118cd4c",
-      "target_sha256": "858d60f48ca44bf6fa28d59cd637ee0af6a387758a586c2ef8cee1aeac349885",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "d07de580182aacc78455406c87a2852a4d4c8a713a3f3575966790a9e95e6c47",
+      "target_sha256": "15e0f8c96813f85cafa1b210fc8129ed1596213b4128ceed529f1c886e9fa09d",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -419,11 +428,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "d252ed46168c768287fe483c63e30472a4390fcb4b8b5bc13bb164fe589d35b3",
+      "source_sha256": "4a5dadc80f7eda1d9bba643f073948418242cf0d8d7f8f48c0581e2168711dae",
       "target_sha256": "f59a6ac012447acd1b83b612966e33ee774a0711cd78f546a492a4592f4e660d",
-      "reviewer": "Claude (Claude Code session; the two bullets added to section 8 (bores and the breaking switch; cells next to a side wall) and the related-example entry for examples/tsunami_meander, written in Japanese and English in the same work; the changed passages read side by side)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -491,11 +500,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "86f82f97fdaf745eefd9c482f74a17be30bef49cdf6a422938a2a2f0ca14f9d6",
+      "source_sha256": "07433186c1c19731631d978ce52473327223e0ee55e969e25c78be66342620a9",
       "target_sha256": "2d2864de10fe2d74e33a1f511d22658e4b501e64e33bbec6d8f4e5e82642eaba",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -518,38 +527,38 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "8fa8756183d5d3644b9e2800ce8f2a4a18f41f0afa057f591b8b87e3feb6ce7a",
+      "source_sha256": "8a5bc91ee3907715c0acf4fef24322b59b88eec95b5eb2ae2a006e1b94b666d9",
       "target_sha256": "ccc4ca88d568d234d9935abe5d91467f511e0f952002a2abb7b4034c03c18465",
-      "reviewer": "Claude (Claude Code session; the parts changed for the Takahashi-Nakagawa additions (f_dbunsat, f_dbimm, db_immexp), the dilute-side yield statement and the test tables compared side by side with the Japanese source; numbers checked against the test runs and the two source papers)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-22"
-    },
-    {
-      "source": "docs/users_guide/structure.md",
-      "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "e7a00bd6fcb5b60b1b87fd1442bad1b46d9ab2f333b9b8265f1f9ebaa3f341d7",
-      "target_sha256": "3521bb2d963a319cc13e9979fe098f1c1fb00cdfb40d6d3e106cda4ff752c2f7",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-28"
-    },
-    {
-      "source": "docs/users_guide/swflow.md",
-      "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "74570fefb2eeba0b9d83b0a7e7f63c762a6a6074e007a04065fcedd216cec6da",
-      "target_sha256": "e26b8f5f36545022271317643c1ca56270583a8a9585f2c8020bc9f5e5c8678c",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
     {
+      "source": "docs/users_guide/structure.md",
+      "target": "docs/en/users_guide/structure.md",
+      "source_sha256": "9641521d14c55f0fffcce523d0e3689041b5cc660dde302f32b97afab2f4d16c",
+      "target_sha256": "3521bb2d963a319cc13e9979fe098f1c1fb00cdfb40d6d3e106cda4ff752c2f7",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-29"
+    },
+    {
+      "source": "docs/users_guide/swflow.md",
+      "target": "docs/en/users_guide/swflow.md",
+      "source_sha256": "a53c070aac9bf0fcb8739cc8cd0c987edd3235e1a5f093d13e28931831fa3e64",
+      "target_sha256": "6315db7843a6ac8597156cac79cba80dbd298bba1632d184be36c68a38f22f04",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
+      "method": "assistant",
+      "reviewed_on": "2026-11-30"
+    },
+    {
       "source": "docs/users_guide/swi.md",
       "target": "docs/en/users_guide/swi.md",
-      "source_sha256": "138ad4213e8c5e7d66d3cf61515dc106e29145a75d9f0c5c78313bc6d2e65e91",
+      "source_sha256": "a23cf34ffec6751a08f41bead07c602c2376546befca03768145a62599e2dbe2",
       "target_sha256": "a1cbc82e3810d9d661442f869f9ed97ac0d3e3fbf122cd2bfaf4ae896c671c6b",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "reviewer": "Claude (Claude Code session; Japanese only: moved the footnote okada01 after '(付録)' so it no longer renders as a link; the English text already reads correctly and its meaning is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-10-30"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/tide.md",
@@ -581,11 +590,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0753acedd8ac9335901fed9edc53480b293db8e9abf785561eec14ecb5dbc3d7",
-      "target_sha256": "f041a822279271344a257393c7184b5ee9607f522939b4ec478e4252a7117501",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the rows and process-chain lines added on both sides (toce_urban; irrigation_salt, terminal_lake, coastal_salinity_recovery and the salt use cases) are all present in both languages in the same order; both files compared)",
+      "source_sha256": "fb1f65c430af208c086856773f57d488cc7eb2a2f3e9d4181a096aeb4802800d",
+      "target_sha256": "802c6ab981e110e147b10ce71192f8ab28ffa7a28efda6d7a622d894c8189e76",
+      "reviewer": "Claude (Claude Code session; examples one per line with verification cases, rows shared across sections, 5 new phenomenon rows and 27 unsupported rows with key points, end table removed, lava/shield/strato/urban key points corrected; both versions generated from one spec with the same rows (125, 27 unsupported) and items (111), pairs compared for meaning and mechanically for identical links, parameter names and numbers; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -608,11 +617,11 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "4044b898c9d27f9b0ffda314976723ffccc73ed149601ea37d6346593c263ef1",
+      "source_sha256": "5d8d1f41afa54d5343ef15b87bb275dca42778b1501ff16fd0c90f5bd870d6d3",
       "target_sha256": "223afcb6c7f3ce1b7ccb602f07b1a57e8a0be24023f385beb41cbeea345f7e2a",
-      "reviewer": "Claude (Claude Code session; new section comparing the wave field with fn_wave (table and paragraph) replacing the one-sentence note; claims checked against test/wave_shore, test/wfsed, examples/delta and the code stops; both versions read side by side, anchors and rendering checked)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
@@ -626,11 +635,11 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "9f1abc16efc08dc027c88dbba703a9e004162faa1c3a9c4e0c47e80c63a1381d",
+      "source_sha256": "5bc1369baf47b6210aba6133c2abc79336ecb7852a0085cedc836d82a87c7f35",
       "target_sha256": "0f369739ef2a28f1e1030364e8153a2b552531a687781948b237f29c86b13d6e",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test and example runs)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "docs/users_guide/wq_models.md",
@@ -644,11 +653,11 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "e389afefd28d431d76ed37ab9fecb2671a4d086907f6ea9c86963cbe691d6bcb",
+      "source_sha256": "6f64d79f359361fce1d85bd04996f78f17d45038927564afc5ef4a9173e640fe",
       "target_sha256": "c30d522e4a043108057c0ef1399e68176749bbd1870bc85cb781ee73752eeef1",
-      "reviewer": "Claude (Claude Code session; chichibu tutorial step numbers updated after removing the old Step 4 (Step 7 -> 6, Step 6 -> 5, param_step5 -> param_step4) in both versions; unchanged text as in the previous record)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/List_samples/list_bedmotion.txt",
@@ -923,9 +932,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "b2fa34338c9e8cf85e2787ed76457278c5fd19ac94c73333b8db126ffe5de7b9",
-      "target_sha256": "47a6be1b902c3d0b92c83817bae34970baa1c3201efcec3e24df2f34859a4139",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the rows and process-chain lines added on both sides (toce_urban; irrigation_salt, terminal_lake, coastal_salinity_recovery and the salt use cases) are all present in both languages in the same order; both files compared)",
+      "source_sha256": "35721071d36ad0efd46d8ae9ed94eea98b1c94331bdf4b4760e9c0287e52a0aa",
+      "target_sha256": "accc5050c167378bfaea0c07b9bdc1fedd149cf2bcbb6ed693e6759d7b643fed",
+      "reviewer": "Claude (Claude Code session; toce_urban placed right after levee_breach (surface inundation flow before the cases that add groundwater), the same order in both; rows themselves unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -1409,11 +1418,11 @@
     {
       "source": "examples/benchmark/v-shaped/README.md",
       "target": "examples/benchmark/v-shaped/en/README.md",
-      "source_sha256": "196c15074122eef2cbedb81a0664d51645898a99e480c8432b4e77c7cbd35dbb",
-      "target_sha256": "5816d7f108205c95765db5b7400560f0bb7b0795e955eafbb7393c1af97da7cc",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "f3893e137d772e7f4a76555eb35dce3ad4a145f9a84d8c735cd95482e44ea81a",
+      "target_sha256": "95933f4216cb25efdfd7ae276fefa4dd042ffc09e4aee87e26726d9e00f1a26e",
+      "reviewer": "Claude (Claude Code session; added the pointer to the connectivity primer for the meaning of eight and four neighbours in the introduction in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/benchmark/v-shaped/figs/depths.png",
@@ -1472,11 +1481,11 @@
     {
       "source": "examples/benchmark/v-valley/README.md",
       "target": "examples/benchmark/v-valley/en/README.md",
-      "source_sha256": "5a94bffb96efa425e5a850f523d61ea727cf11aefb589d30e9f8c819bd4a681e",
-      "target_sha256": "52ed8d48263624742b41b2f118b083159ddfd938a7ee4239e9ac01a4df50a948",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "0040e379fddee375a83244b33ffa7a2f7f68141284de7ba9308cfeb61ff26291",
+      "target_sha256": "b3d03645aa832339d8da12c40c83eae4f4af75b0f5947f50cc825e95591bd502",
+      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer at the end of the introduction in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/benchmark/v-valley/figs/grids.png",
@@ -1508,11 +1517,11 @@
     {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
-      "source_sha256": "9c49b7594f10ee954deede5a9e6a450d06c957d93bdfdc9ca1b808ca890123c5",
-      "target_sha256": "f0f74b7ee513c7312645cb94f5c946d67e7db928a69f8a9b3948e4b255a85294",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the example runs)",
+      "source_sha256": "a36c56f42cd195a91dbfba1c59685e7119005184561386a3866a8475cb751b74",
+      "target_sha256": "38a8ce4b121946ce5167bf41b1204fa37c449d4045e2374fcd6b53cc33645914",
+      "reviewer": "Claude (Claude Code session; README rewritten for a first-time reader with the current defaults (developer.md §35.9): every section of the Japanese master and the English mirror compared side by side, headings, nested bullets and table rows matched; all numbers checked against reruns of the 8 cases and two four-neighbour runs, including the added fn_enc step and the capture-0.1 four-neighbour values)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/bridge_wood_jam/figs/laws.png",
@@ -1661,11 +1670,11 @@
     {
       "source": "examples/chichibu_flood/README.md",
       "target": "examples/chichibu_flood/en/README.md",
-      "source_sha256": "7fb23cad84c8f48d8e064f9c062fd44d8f7e0df0f7914cca098b622f7b66f58d",
+      "source_sha256": "228e915c48f658cf73ef06a4e125bc897982b6e30b8121c0919f0d3200c2e363",
       "target_sha256": "f1867427a5f21e709d71b120064c6e570567b0c8f726448413ce74fb0ef809bb",
-      "reviewer": "Claude (Claude Code session; opening declaration that the example represents mountain-catchment runoff by surface flow only, with a pointer to examples/source_area for the actual runoff process; the same added to the limits and related documents; both sides compared)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/chichibu_flood/figs/advection.png",
@@ -1778,11 +1787,11 @@
     {
       "source": "examples/coarse_channel/README.md",
       "target": "examples/coarse_channel/en/README.md",
-      "source_sha256": "beda434cde42abbf9ecfbb667ae3370f0d23181621603dd32ea838b9b26b0306",
-      "target_sha256": "4127b31b4aa28e346c9a3cefbf6963d3f888cda403e5d055a307c1f7b1a14e6b",
-      "reviewer": "Claude (Claude Code session; wrote and read both versions side by side: structure, numbers, tables, links and captions)",
+      "source_sha256": "8b4e7e8c10db5bf6cade30bcca7c2fe5c70023745ebec2b23197d8d8ef1b8ef0",
+      "target_sha256": "41957336e8b793464ee83b508b00d244e88bc2e0243ec3c1f4bcf901ba4c9c0f",
+      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer in section 4 in both versions; the rest as recorded earlier today)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "examples/coarse_channel/figs/axis.png",
@@ -3497,9 +3506,9 @@
     {
       "source": "examples/paddy_dam/README.md",
       "target": "examples/paddy_dam/en/README.md",
-      "source_sha256": "588781ae7d44b56780f4cf44425d8fcd1cced1ab77d1a4552acea6e3b40f4dce",
+      "source_sha256": "ee7a3ecbb89f6c77624fc6a8ef3442f9bdee52edbe758c145e2ef3acf34ced60",
       "target_sha256": "e996486c5d7e2ad7dc38e54bca909383e4c1f3b90431cacf770c67862b0c258a",
-      "reviewer": "Claude (Claude Code session; paddy_dam re-run complete: representation B rows of tables 1-5 (last digits) and the flood-water concentration 1.64 mg/L; narrative numbers recomputed and unchanged; both files compared)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-29"
     },
@@ -5153,11 +5162,11 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "5d60525ca8031cfb7abd2bea1e3be07d53eea1ddc90b77ae5363b75f14e877e0",
+      "source_sha256": "1081b386f4a212b047ab9e54f494657aad0a2ee69512c56ebe4cb3709769c1a4",
       "target_sha256": "e5bd3ad37e983020178e19ba59808a0b205f900dc66b1c6b5e2642a56c2a7438",
-      "reviewer": "Claude (Claude Code session; the parts changed for the Takahashi-Nakagawa additions (f_dbunsat, f_dbimm, db_immexp), the dilute-side yield statement and the test tables compared side by side with the Japanese source; numbers checked against the test runs and the two source papers)",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "test/debris/figs/map.png",
@@ -6548,11 +6557,11 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "1eee4531b418fc3553ce3f14f98a7939118ef164422885570fb67cc3fe13f4ec",
-      "target_sha256": "7da9d1b7edb6f3cd2f0b4dcbba6a7a65c8e334468fb43793add021be427b5296",
-      "reviewer": "Claude (Claude Code session; tutorial rewritten for absolute beginners up to the closing remarks, the two supplements removed and the example chichibu_flood suggested; the English mirror retranslated from the new Japanese text and compared section by section; headings, code blocks, figures and links checked)",
+      "source_sha256": "e84c26b5f013c065888f331068b6a80081438f9bb57d814664b41c1270b5b48d",
+      "target_sha256": "9221d554ccb560e14139df1e68442a9863fc8abcf195a109a2734a0ef96b8ebe",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "tutorials/chichibu/figs/step1_hend.png",
@@ -6764,11 +6773,11 @@
     {
       "source": "tutorials/wave/README.md",
       "target": "tutorials/wave/en/README.md",
-      "source_sha256": "17204e850b35e22815d3d130c7af95601e0af4ea292c5f1968e74fd71f76f9dc",
-      "target_sha256": "89cebaf3e931c665286be7d4ea111e7083f13e5710ebb462ee8100fdc497a55d",
-      "reviewer": "Claude (Claude Code session; links to the shallow-water primer and the renaming of f_govequation = 1 to local inertia (note at first mention in tutorials, examples and tests): Japanese and English edited together and the changed passages compared)",
+      "source_sha256": "c9f6612201119df00985bc272b040a13bf3b4310fee8f9756ecf6715f2e0a68a",
+      "target_sha256": "cf5c0171121ea24fda8cab4c59cbd86b18c01a932aa18f6c66e340e22ebf7b3f",
+      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-11-29"
     },
     {
       "source": "tutorials/wave/param_step1.txt",

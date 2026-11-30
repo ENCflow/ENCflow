@@ -11,8 +11,9 @@ Overton & Brakensiek (1973) and Di Giammarco et al. (1996) (Xia et al. 2017, Hou
 Chang et al. 2022 among others), and the original paper of the ENC grid, Tada (2026), uses it to
 examine the dependence on grid orientation and spacing. Here all shallow-water settings stay at
 their defaults, and grid spacings of 20, 10 and 5 m, catchment orientations of 0° and 45° to the
-grid, and the ENC eight neighbours (default) versus four neighbours (`p_diagratio = 0`) are
-compared. As a supplement the governing equations (dynamic, diffusive and kinematic wave; for the
+grid, and the ENC eight neighbours (default) versus four neighbours (`p_diagratio = 0`; for the
+meaning of the words see the primer [Eight and four neighbours](../../../../docs/en/users_guide/connectivity.md))
+are compared. As a supplement the governing equations (dynamic, diffusive and kinematic wave; for the
 meaning of the words see the primer
 [The shallow water equations and the dynamic, diffusion and kinematic waves](../../../../docs/en/users_guide/shallow_water.md)) are
 compared, and an addendum shows the effect of the sub-grid channel width on a 40 m grid, coarser

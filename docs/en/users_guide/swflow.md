@@ -30,8 +30,10 @@ velocities u, v are reconstructed by combining edge velocities with geometric
 weights. p_diagratio controls the allocation of diagonal passage widths;
 its default makes the eight passage widths equal ([explanation](encgrid.md) §2 and §4).
 The formulation and verification of the grid are in the original paper[^tada26].
+What it means to exchange water with the diagonal cells that touch at a corner
+is explained in [Eight and four neighbours](connectivity.md).
 
-**(b) STG grid.** This is a four-neighbour staggered grid for legacy comparisons.
+**(b) STG grid.** This is a [four-neighbour](connectivity.md) staggered grid for legacy comparisons.
 Depth and ground elevation are at cell centres (internal arrays D and H).
 The x-direction flux per unit width M is on east/west faces (squares), and
 the y-direction flux per unit width N is on north/south faces (diamonds).

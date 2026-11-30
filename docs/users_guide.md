@@ -24,6 +24,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 
 **第I部 全体像**(このページ)
 - [ENCflow の骨格](#encflow-の骨格)
+- [セルのつながり — 8 近傍と 4 近傍](#セルのつながり--8-近傍と-4-近傍)
 - [機能の有効化 — fn_\* の原則](#機能の有効化--fn_-の原則)
 - [パラメータファイルの読み方](#パラメータファイルの読み方)
 - [実行の流れ](#実行の流れ)
@@ -46,8 +47,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態を取り出し、降水・粗度などを外から与える(CSDMS BMI 2.0。bmi/ で別にビルドするオプション機能)
 
 **第III部 機能別リファレンス**
-- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 方式選択・適応的ルンゲクッタ・数値定数 <details><summary>解説(11 件)</summary>
+- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 方式選択・適応的ルンゲクッタ・数値定数 <details><summary>解説(12 件)</summary>
   - [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md) — 流れの計算が初めての人向けの入門: 連続式と運動方程式・各項(局所項・移流項・圧力項・重力項・摩擦項)の名前と意味・常流と射流・力学波/局所慣性/拡散波/運動波の違いと使われる現象・ENCflow が力学波を既定にする理由・静水圧近似の限界・サンブナン式や不定流の式との対応(浅水流計算の入門)
+  - [8 近傍と 4 近傍](users_guide/connectivity.md) — すべての人向けの入門: 4 近傍・8 近傍と 4 連結・8 連結の意味・4 近傍の計算で格子に斜めの谷にできる疑似窪地(4 近傍窪地)とその大きさ・辺で接するセルとしか水をやり取りしないという根本の原因(三角形・六角形の格子との比較)とほかのモデルの対処・ENC 格子が角で接するセルとも水をやり取りすること・その裏返しと限界(浅水流計算の入門)
   - [ENC 格子と時間積分の解説](users_guide/encgrid.md) — 8 方向格子の通過幅・連続式・セル流速の再構成・圧力/摩擦/抗力項・適応的ルンゲクッタ・クーラン数・パラメータと既定値の根拠(浅水流計算の補足)
   - [通過幅の調整](users_guide/passage_width.md) — 8 方向の通過幅が塞がれた所での振り替え・塞がりの測り方と f_opening_dynamic の既定が 3 になるまでの経緯・調整の自由度を実質的な解像度として捉える見方と限界(浅水流計算の補足。中級〜上級)
   - [急勾配の重力補正の解説](users_guide/steep_slope.md) — 有効重力 g cos²θ と、斜面に沿う摩擦・流砂のせん断(f_gravity_correction。既定 2)の定式化・どの辺でどの勾配を使うか・検証・既往の文献とモデルとの比較・できないことと精度の限界(浅水流計算の補足。中級〜上級)
@@ -103,7 +105,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [貯留関数法の区画流出](users_guide/sfm.md)(&list_sfm / &list_sfm_zone)— 区画ごとのタンク S = K·q^P(木村 1961)で降雨流出を求める(出口・基底流は VZ と同じ。VZ と区画を分けて併用可)
 - [田んぼダム](users_guide/paddy.md)(&list_paddy)— 水田の貯留と落水口の装置則(水位調整板・機能分離型・機能一体型)をセルの水田面積率のタンク、または 5〜10 m の格子で解像した区画(畦畔の仮想壁面と落水口)で表し、取組率による流出の違いを見る
 - [計測](users_guide/record.md)(&list_record)— プローブ・フラックス測線
-- [用途集](users_guide/usecases.md)— 現象名から機能の組み合わせを引く(未対応の現象も明示)
+- [用途集](users_guide/usecases.md)— 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
 - [全パラメータ索引](users_guide/params_index.md) — 全 882 パラメータの名前→章の逆引き
@@ -114,6 +116,20 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 
 ENCflow は地表の水の流れを計算するモデルです。必要に応じて、降雨・
 地下水・土砂などの計算を同じ格子上に追加できます。
+
+## セルのつながり — 8 近傍と 4 近傍
+
+ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 セルに加えて、
+**角(頂点)だけで接する斜めの 4 セルとも、水をやり取りします**。辺で接する
+4 セルを 4 近傍、斜めを加えた 8 セルを 8 近傍と呼びます。
+
+多くの 2 次元モデルは、辺で接する 4 セルとしか水をやり取りしません。
+そのため、格子に斜めの谷では、谷底のセルが角でしかつながらず、本当の地形には
+ない窪地(疑似窪地)に水がたまって、流れが止まったり遅れたりします。非構造格子
+でも、三角形のセルでは同じことが起きます。ENCflow の格子では、これが起きません。
+
+文書に出てくる「8 近傍」「4 近傍」「8 連結」「4 連結」の意味と、このしくみ・
+限界は、[8 近傍と 4 近傍](users_guide/connectivity.md)にまとめています。
 
 ## 機能の有効化 — fn_\* の原則
 
@@ -268,37 +284,25 @@ ENCflow は地表の水の流れを計算するモデルです。必要に応じ
 
 ## やりたいことから引く
 
-より詳しい一覧(現象名 → 機能の組み合わせ → 設定の要点。未対応の
-現象も含む)は [用途集](users_guide/usecases.md) へ。
+よく使う組み合わせだけの短い表です。現象名のリンクの先は[用途集](users_guide/usecases.md)の設定の要点と注意で、
+用途集には分野ごとの全一覧(例題と、未対応の現象を含む)があります。
 
-| やりたいこと | 使う機能(章) |
+| やりたいこと | 使う章 |
 |---|---|
-| 洪水氾濫の計算 | [地理情報](users_guide/geoinfo.md)+[境界条件](users_guide/boundary.md)(+河道・構造物) |
-| ダム・ため池の決壊氾濫 | [河道](users_guide/channel.md)(堤防+破堤)+[用途集](users_guide/usecases.md) |
-| 河川堤防の破堤氾濫 | [河道](users_guide/channel.md)(仮想壁面の破堤)または[規定底面運動](users_guide/bedmotion.md)(解像堤防の破堤) |
-| 霞堤・遊水地・二線堤の治水効果 | [河道](users_guide/channel.md)(堤防・開口)+[構造物](users_guide/structure.md) |
-| 干拓地・低平地の機場排水 | [構造物](users_guide/structure.md)(ポンプ)+[潮位・海面](users_guide/tide.md) |
-| 高潮・津波の遡上 | [潮位・海面](users_guide/tide.md)+[境界条件](users_guide/boundary.md) |
-| 海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤の陰) | [沿岸の波浪場](users_guide/wavefield.md) |
-| 地震(断層)による津波の発生〜伝播〜遡上、沿岸の隆起・沈降 | [規定底面運動](users_guide/bedmotion.md)(+utils/fault2disp)+[境界条件](users_guide/boundary.md)(放射) |
-| 地滑り・山体崩壊・海底地滑りによる津波 | [土砂・地形変化](users_guide/geomorph.md)(動く底層)(+[浅水流計算](users_guide/swflow.md)の非静水圧補正) |
-| 分散性のある津波・波(河川遡上津波のソリトン分裂・undular bore・孤立波) | [浅水流計算](users_guide/swflow.md)(非静水圧補正 f_nonhydrostatic) |
-| 降雨流出(流域水文) | [降雨・気象](users_guide/forcing.md)(+地下水) |
-| 山地斜面の降雨流出を鉛直不飽和浸透から求める(谷の VZ モデル) | [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)+[降雨・気象](users_guide/forcing.md) |
-| 小流域の降雨流出を貯留関数法(S = K·q^P)で求める | [貯留関数法の区画流出](users_guide/sfm.md)+[降雨・気象](users_guide/forcing.md) |
-| 田んぼダム(水田の落水口の流出抑制)の効果 | [田んぼダム](users_guide/paddy.md)+[降雨・気象](users_guide/forcing.md) |
-| 都市の内水氾濫(下水道の排水・噴出) | [地下水](users_guide/gwflow.md)(管路連続体層)+[降雨・気象](users_guide/forcing.md) |
-| 海水浸入・塩水くさび・淡水レンズ | [淡塩2層](users_guide/salt.md)+[潮位・海面](users_guide/tide.md) |
-| 土砂輸送・土石流 | [土砂・地形変化](users_guide/geomorph.md) |
-| 蛇行河道の発達(外岸の後退・内岸砂州の陸地化・頸部短絡) | [土砂・地形変化](users_guide/geomorph.md)(掃流砂の方向補正・側岸侵食・安息角崩落・定着。例題 examples/meander・meander_cutoff) |
-| 流木を伴う洪水・土石流 | [流木](users_guide/driftwood.md)(+土砂・地形変化) |
-| 津波・高潮による家屋の破壊と瓦礫の流動・堆積 | [家屋破壊・瓦礫](users_guide/bldgdebris.md)(+流木・潮位) |
-| 降雨で誘発される斜面崩壊・土石流 | [土砂・地形変化](users_guide/geomorph.md)+[地下水](users_guide/gwflow.md)(浸透→間隙水圧) |
-| 貯水池の堆砂・排砂 | [土砂・地形変化](users_guide/geomorph.md)+[構造物](users_guide/structure.md) |
-| 汚濁負荷・物質輸送 | [水質](users_guide/wq.md) |
-| 融雪を含む計算 | [降雨・気象](users_guide/forcing.md)(積雪・融雪+気温減率) |
-| 氷河の融解水・カール地形の形成 | [氷河](users_guide/glacier.md)(+降雨・気象、長期は中断と再開) |
-| 氷河湖決壊洪水(GLOF) | [氷河](users_guide/glacier.md)+[河道](users_guide/channel.md)(破堤) |
+| [降雨流出(洪水流出解析)](users_guide/usecases.md#uc-runoff) | [降雨・気象](users_guide/forcing.md)+[地下水](users_guide/gwflow.md) |
+| [河川洪水の氾濫(外水)](users_guide/usecases.md#uc-river-flood) | [地理情報](users_guide/geoinfo.md)+[境界条件](users_guide/boundary.md)(+[河道](users_guide/channel.md)・[構造物](users_guide/structure.md)) |
+| [河川堤防の破堤氾濫](users_guide/usecases.md#uc-levee-breach) | [河道](users_guide/channel.md)、または[規定底面運動](users_guide/bedmotion.md) |
+| [下水道の排水・噴出を含む内水氾濫](users_guide/usecases.md#uc-sewer) | [地下水](users_guide/gwflow.md) |
+| [高潮・津波の遡上](users_guide/usecases.md#uc-surge-runup) | [潮位・海面](users_guide/tide.md) |
+| [断層による津波と沿岸の隆起・沈降](users_guide/usecases.md#uc-fault-tsunami) | [規定底面運動](users_guide/bedmotion.md)+[境界条件](users_guide/boundary.md) |
+| [海岸の波高・波向の分布](users_guide/usecases.md#uc-waves) | [沿岸の波浪場](users_guide/wavefield.md) |
+| [帯水層への海水浸入・後退](users_guide/usecases.md#uc-intrusion) | [淡塩2層](users_guide/salt.md)+[地下水](users_guide/gwflow.md) |
+| [汚濁負荷の流出・ファーストフラッシュ](users_guide/usecases.md#uc-first-flush) | [水質](users_guide/wq.md) |
+| [降雨による斜面崩壊 → 土石流 → 氾濫](users_guide/usecases.md#uc-landslide-debris) | [土砂・地形変化](users_guide/geomorph.md)+[地下水](users_guide/gwflow.md) |
+| [流木を伴う洪水・土石流](users_guide/usecases.md#uc-driftwood) | [流木](users_guide/driftwood.md)(+[土砂・地形変化](users_guide/geomorph.md)) |
+| [河床変動・河口砂州のフラッシュ](users_guide/usecases.md#uc-river-bed) | [土砂・地形変化](users_guide/geomorph.md)(+[潮位・海面](users_guide/tide.md)) |
+| [溶岩流の到達範囲・溶岩原](users_guide/usecases.md#uc-lava) | [溶岩流](users_guide/lavaflow.md) |
+| [融雪出水・融雪と降雨](users_guide/usecases.md#uc-snowmelt) | [降雨・気象](users_guide/forcing.md) |
 | 観測点との比較・流量測線 | [計測](users_guide/record.md) |
 | 長時間計算の分割・シナリオ分岐 | [中断と再開](users_guide/restart.md) |
 | GIS データ(GeoTIFF 等)の入出力 | [座標系](users_guide/coordinates.md)+[入出力](users_guide/io.md) |
