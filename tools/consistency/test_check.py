@@ -467,8 +467,9 @@ UC_JA = """\
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [現象a](#uc-a) | [章x](x.md)+[章y](y.md#節) | [ex1](../../examples/ex1/README.md)・[t1](../../test/t1/README.md) |
+| [現象a](#uc-a) | [章x](x.md)+[章y](y.md#節) | [ex1](../../examples/ex1/README.md)<br>[t1](../../test/t1/README.md) |
 | [現象b](#uc-b) | [章x](x.md) | — |
+| [現象c](#uc-c) | 未対応 | — |
 
 **要点**
 
@@ -480,20 +481,30 @@ UC_JA = """\
 <a id="uc-b"></a>**現象b**
 - [現象a](#uc-a)と組み合わせる
 
-## 現時点では未対応(計画中)
+<a id="uc-c"></a>**現象c**
+- 予定なし
 
-| 現象 | 今できること | 予定 |
+## 分野B
+
+| 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| 風 | ない([現象b](#uc-b)) | 足す |
+| [別の名前の現象a](#uc-a) | [章x](x.md) | [ex1](../../examples/ex1/README.md) |
+| [現象d](#uc-d) | [章z](z.md) | — |
+
+<a id="uc-d"></a>**現象d**
+- d
 """
 
 UC_EN = """\
 # Use cases
 
+## Field A
+
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Phenomenon a](#uc-a) | [Chapter x](x.md) + [Chapter y](y.md#section) | [ex1](../../../examples/ex1/en/README.md), [t1](../../../test/t1/en/README.md) |
+| [Phenomenon a](#uc-a) | [Chapter x](x.md) + [Chapter y](y.md#section) | [ex1](../../../examples/ex1/en/README.md)<br>[t1](../../../test/t1/en/README.md) |
 | [Phenomenon b](#uc-b) | [Chapter x](x.md) | — |
+| [Phenomenon c](#uc-c) | Not supported | — |
 
 <a id="uc-a"></a>**Phenomenon a**
 - one
@@ -502,14 +513,19 @@ UC_EN = """\
 <a id="uc-b"></a>**Phenomenon b**
 - with [a](#uc-a)
 
-## Not yet supported (planned)
+<a id="uc-c"></a>**Phenomenon c**
+- Not planned
 
-| Phenomenon | What can be done now | Plan |
+## Field B
+
+| Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| Wind | none | add |
-"""
+| [Phenomenon a by another name](#uc-a) | [Chapter x](x.md) | [ex1](../../../examples/ex1/en/README.md) |
+| [Phenomenon d](#uc-d) | [Chapter z](z.md) | — |
 
-UC_EN = UC_EN.replace("# Use cases\n", "# Use cases\n\n## Field A\n")
+<a id="uc-d"></a>**Phenomenon d**
+- d
+"""
 
 GUIDE_JA = """\
 # ユーザーガイド
@@ -545,14 +561,21 @@ def usecases_repo(ja=UC_JA, en=UC_EN, guide_ja=GUIDE_JA, guide_en=GUIDE_EN):
     return root
 
 
+def line_of(text, marker):
+    """marker を含む最初の行の番号(1 始まり)"""
+    return next(i for i, line in enumerate(text.split("\n"), 1) if marker in line)
+
+
 class UsecasesTest(unittest.TestCase):
+    JA = "docs/users_guide/usecases.md"
+
     def errors(self, **kw):
         return check.check_usecases(usecases_repo(**kw))[0]
 
     def test_clean(self):
         errors, notes = check.check_usecases(usecases_repo())
         self.assertEqual(errors, [])
-        self.assertIn("info: docs/users_guide/usecases.md: 2 use cases", notes)
+        self.assertIn(f"info: {self.JA}: 5 rows (1 not supported), 4 key-point items linked", notes)
 
     def test_lengths_are_counted_as_displayed(self):
         lim = check.UC_LIMITS["ja"]
@@ -561,25 +584,58 @@ class UsecasesTest(unittest.TestCase):
         long_cell = UC_JA.replace("[章x](x.md) | — |", "[" + "あ" * (lim["chapters"] + 1) + "](x.md) | — |")
         errors = self.errors(ja=long_cell)
         self.assertEqual(len(errors), 1)
-        self.assertTrue(errors[0].startswith("docs/users_guide/usecases.md:12: uc-b: the chapters cell has "
-                                             f"{lim['chapters'] + 1} characters, over the limit of {lim['chapters']}"))
+        self.assertTrue(errors[0].startswith(f"{self.JA}:{line_of(UC_JA, '[現象b](#uc-b)')}: uc-b: the chapters "
+                                             f"cell has {lim['chapters'] + 1} characters, over the limit of "
+                                             f"{lim['chapters']}"))
+        long_line = UC_JA.replace("[t1](", "[" + "t" * (lim["examples"] + 1) + "](")
+        errors = self.errors(ja=long_line)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("uc-a: a line of the examples cell has", errors[0])
         long_bullet = UC_JA.replace("- 箇条 2\n", "- " + "い" * (lim["bullet"] + 1) + "\n")
         errors = self.errors(ja=long_bullet)
         self.assertEqual(len(errors), 1)
-        self.assertIn("usecases.md:19: uc-a: a bullet has", errors[0])
-        long_plan = UC_JA.replace("| 足す |", "| " + "う" * (lim["plan"] + 1) + " |")
-        self.assertIn("a cell of the planned table has", self.errors(ja=long_plan)[0])
+        self.assertIn(f"usecases.md:{line_of(UC_JA, '- 箇条 2')}: uc-a: a bullet has", errors[0])
+
+    def test_examples_one_per_line(self):
+        inline = UC_JA.replace("[ex1](../../examples/ex1/README.md)<br>[t1]", "[ex1](../../examples/ex1/README.md)・[t1]")
+        errors = self.errors(ja=inline, en=UC_EN.replace(")<br>[t1]", "), [t1]"))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("lists one link to an example or a test per line, separated by <br>" in e
+                            for e in errors))
+        prose = UC_JA.replace("| [章x](x.md) | — |", "| [章x](x.md) | (例題 ex1 を参照) |")
+        self.assertTrue(any("uc-b: the examples cell lists one link" in e for e in self.errors(ja=prose)))
+        self.assertEqual(self.errors(ja=UC_JA.replace(")<br>[t1]", ") <br/> [t1]")), [])
 
     def test_rows_and_items_correspond(self):
-        errors = self.errors(ja=UC_JA.replace("| [現象b](#uc-b) |", "| [現象b](#uc-c) |"))
-        self.assertTrue(any("#uc-c has no key-point item" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| [現象b](#uc-b) |", "| [現象b](#uc-q) |"))
+        self.assertTrue(any("#uc-q has no key-point item" in e for e in errors))
         self.assertTrue(any("the item uc-b is not linked from the table of its section" in e for e in errors))
         errors = self.errors(ja=UC_JA.replace('<a id="uc-b"></a>**現象b**', '<a id="uc-a"></a>**現象b**'))
         self.assertTrue(any("the item id uc-a is defined 2 times" in e for e in errors))
         errors = self.errors(ja=UC_JA.replace("[現象a](#uc-a)と", "[現象z](#uc-z)と"))
-        self.assertEqual(errors, ["docs/users_guide/usecases.md:22: the link #uc-z points to no item"])
-        moved = UC_JA.replace("## 現時点では未対応(計画中)", '<a id="uc-x"></a>**x**\n- x\n\n## 現時点では未対応(計画中)')
-        self.assertTrue(any("the item uc-x is not linked" in e for e in self.errors(ja=moved)))
+        self.assertEqual(errors, [f"{self.JA}:{line_of(UC_JA, '[現象a](#uc-a)と')}: the link #uc-z points to no item"])
+        twice = UC_JA.replace("| [現象b](#uc-b) |", "| [現象b](#uc-a) |")
+        self.assertTrue(any("#uc-a is linked from another row of this table too" in e for e in self.errors(ja=twice)))
+        # 分野B の行が分野A の項目にリンクするのはよいが、項目は自分の節の行からもリンクされる
+        only_b = UC_JA.replace("| [現象d](#uc-d) | [章z](z.md) | — |\n", "")
+        self.assertTrue(any("the item uc-d is not linked from the table of its section" in e
+                            for e in self.errors(ja=only_b)))
+
+    def test_unsupported_rows(self):
+        with_example = UC_JA.replace("| 未対応 | — |", "| 未対応 | [ex1](../../examples/ex1/README.md) |")
+        self.assertTrue(any("uc-c: a phenomenon that is not supported has — as its examples" in e
+                            for e in self.errors(ja=with_example)))
+        lines = UC_JA.split("\n")
+        b, c = line_of(UC_JA, "[現象b](#uc-b) |") - 1, line_of(UC_JA, "[現象c](#uc-c) |") - 1
+        lines[b], lines[c] = lines[c], lines[b]
+        en_lines = UC_EN.split("\n")
+        eb, ec = line_of(UC_EN, "[Phenomenon b](#uc-b) |") - 1, line_of(UC_EN, "[Phenomenon c](#uc-c) |") - 1
+        en_lines[eb], en_lines[ec] = en_lines[ec], en_lines[eb]
+        errors = self.errors(ja="\n".join(lines), en="\n".join(en_lines))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("uc-b: put the rows marked" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| 未対応 | — |", "| なし | — |"))
+        self.assertTrue(any("uc-c: the chapters cell has no link to a chapter (or write '未対応'" in e for e in errors))
 
     def test_bullets_and_stray_lines(self):
         four = UC_JA.replace("- 箇条 2\n", "- 箇条 2\n- 3\n- 4\n")
@@ -588,49 +644,56 @@ class UsecasesTest(unittest.TestCase):
                              "<a id=\"uc-b\"></a>**現象b**\n\n文\n")
         self.assertTrue(any("uc-b: 0 bullets" in e for e in self.errors(ja=none)))
         prose = UC_JA.replace("- 箇条 2\n", "- 箇条 2\n段落の文\n")
-        self.assertTrue(any(":20: a key-point item holds only bullets" in e for e in self.errors(ja=prose)))
+        no = line_of(UC_JA, "- 箇条 2") + 1
+        self.assertTrue(any(f":{no}: a key-point item holds only bullets" in e for e in self.errors(ja=prose)))
         heading = UC_JA.replace('<a id="uc-b"></a>**現象b**', '<a id="uc-b"></a>**現象b** の補足')
         self.assertTrue(any('an item line is <a id="uc-…"></a>**name** and nothing else' in e
                             for e in self.errors(ja=heading)))
 
     def test_header_and_cells(self):
-        errors = self.errors(ja=UC_JA.replace("| 現象 | 使う章 | 例題・検証 |", "| 現象 | 使う機能 | 設定の要点 |"))
-        self.assertTrue(any("the table header '| 現象 | 使う機能 | 設定の要点 |' is neither" in e for e in errors))
-        errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| [章x](x.md) | (例題 ex1 を参照) |"))
-        self.assertTrue(any("uc-b: the examples cell holds only links" in e for e in errors))
-        errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| 章x | — |"))
-        self.assertTrue(any("uc-b: the chapters cell has no link" in e for e in errors))
+        errors = self.errors(ja=UC_JA.replace("| 現象 | 使う章 | 例題・検証 |", "| 現象 | 使う機能 | 設定の要点 |", 1))
+        self.assertTrue(any("the table header '| 現象 | 使う機能 | 設定の要点 |' is not" in e for e in errors))
+        planned = UC_JA + "\n## 計画中\n\n| 現象 | 今できること | 予定 |\n|---|---|---|\n| 風 | なし | 足す |\n"
+        self.assertTrue(any("the table header '| 現象 | 今できること | 予定 |' is not" in e
+                            for e in self.errors(ja=planned)))
         errors = self.errors(ja=UC_JA.replace("| [現象b](#uc-b) |", "| 現象b |"))
         self.assertTrue(any("the phenomenon cell is one link [name](#uc-…)" in e for e in errors))
         errors = self.errors(ja=UC_JA.replace("| [章x](x.md) | — |", "| [章x](x.md) | — | 余分 |"))
         self.assertTrue(any("a row has 4 cells" in e for e in errors))
 
     def test_english_mirror_lists_the_same_rows_and_links(self):
-        swapped = UC_EN.replace("| [Phenomenon a](#uc-a)", "| [Phenomenon A](#uc-a)")
-        self.assertEqual(self.errors(en=swapped, guide_en=GUIDE_EN.replace("[Phenomenon a]", "[Phenomenon A]")), [])
+        renamed = UC_EN.replace("| [Phenomenon a](#uc-a)", "| [Phenomenon A](#uc-a)")
+        self.assertEqual(self.errors(en=renamed, guide_en=GUIDE_EN.replace("[Phenomenon a]", "[Phenomenon A]")), [])
         lines = UC_EN.split("\n")
-        i = next(k for k, line in enumerate(lines) if "(#uc-a)" in line and line.startswith("|"))
+        i = line_of(UC_EN, "| [Phenomenon a](#uc-a)") - 1
         lines[i], lines[i + 1] = lines[i + 1], lines[i]
         errors = self.errors(en="\n".join(lines))
-        self.assertTrue(any("the rows differ from docs/users_guide/usecases.md" in e for e in errors))
-        other = UC_EN.replace("examples/ex1/en/README.md", "examples/ex2/en/README.md")
+        self.assertTrue(any("the rows differ from docs/users_guide/usecases.md from row 1" in e for e in errors))
+        other = UC_EN.replace("examples/ex1/en/README.md)<br>", "examples/ex2/en/README.md)<br>")
         errors = self.errors(en=other)
         self.assertEqual(len(errors), 1)
         self.assertIn("uc-a: the chapters or examples it links to differ", errors[0])
+        supported = UC_EN.replace("| Not supported | — |", "| [Chapter z](z.md) | — |")
+        self.assertTrue(any("the rows differ from docs/users_guide/usecases.md from row 3" in e
+                            for e in self.errors(en=supported)))
 
     def test_part_one_table(self):
         errors = self.errors(guide_ja=GUIDE_JA.replace("[現象a](users_guide", "[現象A](users_guide"))
         self.assertEqual(len(errors), 1)
-        self.assertIn("uc-a: the name '現象A' differs from '現象a'", errors[0])
+        self.assertIn("uc-a: the name '現象A' differs from '現象a' / '別の名前の現象a'", errors[0])
+        other_row = GUIDE_JA.replace("| [現象a](users_guide/usecases.md#uc-a) | [章x](users_guide/x.md)+[章y](users_guide/y.md#節) |",
+                                     "| [別の名前の現象a](users_guide/usecases.md#uc-a) | [章x](users_guide/x.md) |")
+        self.assertEqual(self.errors(guide_ja=other_row), [])
         errors = self.errors(guide_ja=GUIDE_JA.replace("+[章y](users_guide/y.md#節)", ""))
         self.assertEqual(len(errors), 1)
         self.assertIn("uc-a: the chapters differ from the row of the use-case page", errors[0])
         errors = self.errors(guide_ja=GUIDE_JA.replace("#uc-a)", "#uc-q)"))
-        self.assertTrue(any("uc-q is not a row of docs/users_guide/usecases.md" in e for e in errors))
+        self.assertTrue(any("uc-q is not a supported row of docs/users_guide/usecases.md" in e for e in errors))
         self.assertTrue(any("the use-case rows of 'Finding features by task'" in e for e in errors))
+        unsupported = GUIDE_JA.replace("[現象a](users_guide/usecases.md#uc-a)", "[現象c](users_guide/usecases.md#uc-c)")
+        self.assertTrue(any("uc-c is not a supported row" in e for e in self.errors(guide_ja=unsupported)))
         many = GUIDE_JA.replace("| 作業 |", "| 作業 | [章z](users_guide/z.md) |\n| 作業 |" * check.GUIDE_TASK_ROWS, 1)
-        errors = self.errors(guide_ja=many)
-        self.assertTrue(any("rows, over 20" in e for e in errors))
+        self.assertTrue(any("rows, over 20" in e for e in self.errors(guide_ja=many)))
         errors = self.errors(guide_en=GUIDE_EN.replace("## Finding features by task", "## Other"))
         self.assertIn("docs/en/users_guide.md: the section '## Finding features by task' not found", errors)
 

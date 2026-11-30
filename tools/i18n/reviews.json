@@ -590,11 +590,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "634b917f1278a93d24b568b453389b6635ce078e0a06015fae66576f8c5a400a",
-      "target_sha256": "edb86e6650df1bc936a21457f56cd742bb6834ed9302768c1aa80fc0b879c594",
-      "reviewer": "Claude (Claude Code session; page restructured into index tables plus key-point items in both versions; English rewritten from the new Japanese text and compared item by item (79 rows, 79 items, 144 bullets in both), chapter names aligned with the guide's table of contents; links and anchors checked)",
+      "source_sha256": "fb1f65c430af208c086856773f57d488cc7eb2a2f3e9d4181a096aeb4802800d",
+      "target_sha256": "802c6ab981e110e147b10ce71192f8ab28ffa7a28efda6d7a622d894c8189e76",
+      "reviewer": "Claude (Claude Code session; examples one per line with verification cases, rows shared across sections, 5 new phenomenon rows and 27 unsupported rows with key points, end table removed, lava/shield/strato/urban key points corrected; both versions generated from one spec with the same rows (125, 27 unsupported) and items (111), pairs compared for meaning and mechanically for identical links, parameter names and numbers; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-11-30"
     },
     {
       "source": "docs/users_guide/user_routines.md",

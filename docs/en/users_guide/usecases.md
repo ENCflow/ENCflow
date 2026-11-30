@@ -7,9 +7,15 @@
 A lookup from "the phenomenon you want to compute" to the combination of chapters to use and the examples to start from.
 
 - Find the phenomenon in the table of its field, and start reading from the "Chapters" and "Examples and tests" columns.
+- "Examples and tests" lists, one per line, every example that includes the phenomenon, including examples whose main
+  subject is another phenomenon, followed by the verification cases (test/) that check it. Rows with "—" have neither yet.
+- The fields are a rough guide, and the same phenomenon may appear in more than one section. Such rows link to the same
+  key points.
 - Each phenomenon name links to a few lines of key points and caveats for that use. The detailed set-up is in each chapter,
   and the exact meaning of every parameter is in the [full parameter index](params_index.md).
-- **Phenomena not yet supported (planned)** are listed at the end.
+- Rows whose "Chapters" say "Not supported" are phenomena that ENCflow cannot compute yet (at the end of each table). Their
+  key points give the closest approximation available now, and whether it is planned, not planned, or outside the policy
+  (beyond the scope of the [basic policy](../policy.md)).
 
 A short table of only the common combinations is in [Finding features by task](../users_guide.md#finding-features-by-task)
 in Part I of the user's guide.
@@ -18,21 +24,23 @@ in Part I of the user's guide.
 [Water quality](#water-quality) · [Salt water](#salt-water-fresh-and-salt-water-layers) ·
 [Sediment and slopes](#sediment-and-slopes) · [Driftwood and debris](#driftwood-and-debris) ·
 [Tsunamis, storm surges and waves](#tsunamis-storm-surges-and-waves) · [Landform change](#landform-change) ·
-[Volcanoes](#volcanoes) · [Snow and ice](#snow-and-ice) · [Planned](#not-yet-supported-planned)
+[Volcanoes](#volcanoes) · [Snow and ice](#snow-and-ice)
 
 ## Runoff and groundwater
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md) |
-| [Growth and shrinkage of runoff source areas (saturated valley floors)](#uc-source-area) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) | [source_area](../../../examples/source_area/en/README.md) |
-| [Hillslope runoff (vertical unsaturated flow)](#uc-vz) | [Vertical unsaturated flow (VZ) runoff](vz.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md) |
-| [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | — |
-| [Effect of paddy-field dams](#uc-paddy) | [Paddy-field dams](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md), [paddy_basin](../../../examples/paddy_basin/en/README.md) |
-| [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | — |
-| [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | — |
+| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[benchmark](../../../examples/benchmark/en/README.md)<br>[source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/vshaped](../../../test/vshaped/en/README.md)<br>[test/hillslope](../../../test/hillslope/en/README.md) |
+| [Growth and shrinkage of runoff source areas (saturated valley floors)](#uc-source-area) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/gwtani](../../../test/gwtani/en/README.md)<br>[test/gwlateral](../../../test/gwlateral/en/README.md) |
+| [Hillslope runoff (vertical unsaturated flow)](#uc-vz) | [Vertical unsaturated flow (VZ) runoff](vz.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[test/vzcol](../../../test/vzcol/en/README.md)<br>[test/vzzone](../../../test/vzzone/en/README.md) |
+| [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/sfzone](../../../test/sfzone/en/README.md) |
+| [Effect of paddy-field dams](#uc-paddy) | [Paddy-field dams](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
+| [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
+| [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
-| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
+| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
+| [Collection and outflow of qanats (horizontal wells)](#uc-qanat) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
+| [Land subsidence by pumping](#uc-subsidence) | Not supported | — |
 
 **Key points**
 
@@ -82,22 +90,42 @@ in Part I of the user's guide.
 - Abstraction is capped by the storage of the cell (check drying from the demand and actual abstraction summary shown at
   the end). The hydraulics of the borehole (well radius, skin) are not represented.
 
+<a id="uc-qanat"></a>**Groundwater collection and outflow of qanats (horizontal wells), and their drying up by pumping**
+- Represent the tunnel as a row of cells of the conduit continuum layer (f_gwconduit = 1; cross-section fn_gwc_cap, floor
+  elevation fn_gwc_bot, conveyance fn_gwc_cnd). Exchange with the aquifer by gwc_leak_layer = 2 and the exchange-capacity map
+  fn_gwc_leak (0 on the conveying reach); the exit is an open outfall fn_gwc_outfall; the aquifer is layer 2 (f_gwlayer2).
+- Collection and leakage use a constant exchange capacity regardless of the head difference, so the outflow is set mainly by the
+  length of the collecting reach. The steep drawdown around the tunnel, the depth of wells, and collapse or silting of the
+  tunnel are not represented.
+
+<a id="uc-subsidence"></a>**Land subsidence by groundwater pumping**
+- Not planned. Consolidation of aquifers (drop of pore pressure in clay layers and settlement) is not solved.
+- What can be done now: if the subsidence history is known, give it to the ground elevation by
+  [prescribed bed motion](bedmotion.md) and see its effect on flooding (slow displacements are fine with the hydrostatic model).
+
 ## Floods and inundation
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md) |
-| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | — |
-| [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md) |
+| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
+| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
+| [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | — |
-| [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | — |
-| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | — |
+| [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
+| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
+| [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md) |
+| [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md) |
+| [Houses washed away by floods and debris flows](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Floods carrying driftwood](#uc-driftwood) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
 | [Urban flooding by wave overtopping](#uc-overtopping) | [Boundary conditions](boundary.md) | — |
-| [Pumped drainage of polders and lowlands](#uc-polder) | [Channels](channel.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [test/coastal_drain](../../../test/coastal_drain/en/README.md) |
+| [Pumped drainage of polders and lowlands](#uc-polder) | [Channels](channel.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
 | [Compound flooding (storm surge × river flood × heavy rain)](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
-| [Coastal pluvial flooding without overtopping](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Geographic information](geoinfo.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
+| [Coastal pluvial flooding without overtopping](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Geographic information](geoinfo.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
+| [Local scour around bridge piers and structures](#uc-local-scour) | Not supported | — |
+| [Levee failure by seepage (piping, sliding)](#uc-piping) | Not supported | — |
+| [Backwater from river ice and ice jams](#uc-ice-jam) | Not supported | — |
 
 **Key points**
 
@@ -166,25 +194,52 @@ in Part I of the user's guide.
   recovery cannot be represented. For a trunk main laid as a one-cell-wide line, give the conveyance density as
   C ÷ (0.414 Δx) ([Groundwater models](gwflow_models.md) §6).
 
+<a id="uc-local-scour"></a>**Local scour around bridge piers and structures**
+- Outside the policy (planar 2-D): the downflow and horseshoe vortex in front of a pier are three-dimensional and cannot be
+  represented by depth-averaged equations ([basic policy](../policy.md)).
+- What can be done now: scour and deposition in plan by bedload and suspended sediment. Estimate the local scour depth by other
+  means (empirical formulas, for example).
+
+<a id="uc-piping"></a>**Levee failure by seepage (piping, sliding)**
+- Not planned. Seepage inside the levee body (the phreatic line) and the piping or sliding it causes are not solved (groundwater
+  is planar 2-D and does not represent the cross-section of a levee).
+- What can be done now: give the time and shape of the breach, and the flooding after it is computed ([levee breach
+  flooding](#uc-levee-breach)).
+
+<a id="uc-ice-jam"></a>**Backwater and flooding from river ice and ice jams**
+- Not planned. Freezing of rivers and backwater from accumulated ice floes are not represented.
+
 ## Urban
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Urban flooding with resolved buildings](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md) |
-| [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) |
+| [Town flooding on coarse grids that do not resolve buildings](#uc-urban-porosity) | [Geographic information](geoinfo.md#drag-of-building-clusters-urban-inundation) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[test/bldgdrag](../../../test/bldgdrag/en/README.md) |
+| [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/conduit](../../../test/conduit/en/README.md) |
+| [Pluvial flooding of a coastal town when the surge closes the outfalls](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
 | [Storage of underground tanks and storm-water trunks](#uc-storage-tunnel) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) |
 | [Storage and infiltration facilities, green infrastructure](#uc-green-infra) | [Structures](structure.md) + [Groundwater](gwflow.md) | — |
-| [Sanitary risk of flood water from sewer surcharge](#uc-sewer-hygiene) | [Groundwater](gwflow.md) + [Water quality](wq.md) | — |
+| [Sanitary risk of flood water from sewer surcharge](#uc-sewer-hygiene) | [Groundwater](gwflow.md) + [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
+| [Destruction of houses in a town and debris](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Inundation of underground malls and subways](#uc-underground) | Not supported | — |
+| [Hydraulics of individual pipes and manholes (1-D pipe networks)](#uc-pipe-network) | Not supported | — |
 
 **Key points**
 
 <a id="uc-urban"></a>**Urban flooding with resolved buildings**
-- Put the building cells (cells whose centre is inside a building) outside the domain mask. Building walls become staircases
-  of the grid. Three or more cells along each side of a building are a guide.
-- The urban depths agree with hydraulic experiments to an RMSE of about 1 cm (20 % of the depth). Local depths at
-  crossings and right beside buildings differ by 10-80 % (three-dimensional flow).
-- On coarse grids that cannot resolve buildings, use the building porosity and size (fn_gv, fn_bb). With the default drag the
-  urban depths come out 30-40 % low, so the drag coefficients need calibration.
+- Put the building cells (cells whose centre is inside a building) outside the domain mask. Building walls become staircases of
+  the grid. Three or more cells along each side of a building are a guide.
+- The urban depths agree with hydraulic experiments to an RMSE of about 1 cm (20 % of the depth). Local depths at crossings and
+  right beside buildings differ by 10-80 % (three-dimensional flow).
+- On coarse grids that cannot resolve buildings, represent them by the porosity and drag of building clusters ([town flooding on
+  coarse grids that do not resolve buildings](#uc-urban-porosity)).
+
+<a id="uc-urban-porosity"></a>**Town flooding on coarse grids that do not resolve buildings (porosity and drag of building clusters)**
+- Represent buildings as resistance finer than the grid by maps of the building porosity and mean size (fn_gv, fn_bb). With
+  building destruction fn_bldgdebris, the destroyed part returns to the porosity (f_bdgv).
+- In the hydraulic experiment (the toce_urban example), the default drag coefficients give maximum depths in the town 16 to 30 %
+  too low, and four times the default drag matches about as well as resolving the buildings. The jump in front of the first
+  buildings and the difference between aligned and staggered layouts are not represented.
 
 <a id="uc-sewer"></a>**Pluvial flooding with sewer drainage and surcharge (dual drainage)**
 - The conduit continuum layer f_gwconduit = 1 with capacity, conveyance and inlet density.
@@ -207,18 +262,32 @@ in Part I of the user's guide.
 - The bacterial balance inside the pipes is not solved (fixed concentration on the supply side). Unit conversion,
   representative values and how to read the output are in "Sanitary risk of sewer surcharge" in the [Water quality](wq.md) chapter.
 
+<a id="uc-underground"></a>**Inundation of underground malls and subways**
+- Not planned. Underground spaces (floors, stairs, tunnels) are not represented.
+- What can be done now: surface inundation, and time series of depth and velocity at the entrances (probes).
+
+<a id="uc-pipe-network"></a>**Hydraulics of individual pipes and manholes (1-D pipe networks)**
+- Outside the policy (raster): the sewer is an areal continuum layer and individual pipes are not followed. Online coupling with
+  external pipe-network models was also dropped from the plans.
+- What can be done now: the areal drainage capacity and the distribution of surcharge ([pluvial flooding with sewer drainage and
+  surcharge](#uc-sewer)).
+
 ## Water quality
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | — |
-| [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | — |
-| [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md) |
-| [River water quality in normal (baseflow) periods](#uc-baseflow-quality) | [Water quality](wq.md) + [Groundwater](gwflow.md) | — |
-| [Loads passing through reservoirs and ponds](#uc-reservoir-quality) | [Water quality](wq.md) + [Structures](structure.md) | — |
-| [Shrinking terminal lakes and rising salinity](#uc-terminal-lake) | [Water quality](wq.md) + [Rainfall and weather](forcing.md) | [terminal_lake](../../../examples/terminal_lake/en/README.md) |
-| [Salinization of irrigated land and leaching](#uc-irrigation-salt) | [Water quality](wq.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [irrigation_salt](../../../examples/irrigation_salt/en/README.md) |
-| [Salt in land flooded by storm surges and tsunamis](#uc-flood-salinity) | [Water quality](wq.md) + [Tide and sea surface](tide.md) (+ [Groundwater](gwflow.md)) | — |
+| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Substances running off paddy fields (paddy-field dams)](#uc-paddy) | [Paddy-field dams](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
+| [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
+| [River water quality in normal (baseflow) periods](#uc-baseflow-quality) | [Water quality](wq.md) + [Groundwater](gwflow.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/gwseep](../../../test/gwseep/en/README.md) |
+| [Loads passing through reservoirs and ponds](#uc-reservoir-quality) | [Water quality](wq.md) + [Structures](structure.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/damwq](../../../test/damwq/en/README.md) |
+| [Shrinking terminal lakes and rising salinity](#uc-terminal-lake) | [Water quality](wq.md) + [Rainfall and weather](forcing.md) | [terminal_lake](../../../examples/terminal_lake/en/README.md)<br>[test/wqsalt](../../../test/wqsalt/en/README.md) |
+| [Salinization of irrigated land and leaching](#uc-irrigation-salt) | [Water quality](wq.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [irrigation_salt](../../../examples/irrigation_salt/en/README.md)<br>[test/wqsalt](../../../test/wqsalt/en/README.md) |
+| [Salt in land flooded by storm surges and tsunamis](#uc-flood-salinity) | [Water quality](wq.md) + [Tide and sea surface](tide.md) (+ [Groundwater](gwflow.md)) | [test/wqsalt](../../../test/wqsalt/en/README.md) |
+| [Water temperature and heat transport](#uc-water-temp) | Not supported | — |
+| [Eutrophication and algal growth (ecosystems)](#uc-eutrophication) | Not supported | — |
+| [Density currents and stratification by turbidity and temperature](#uc-density-current) | Not supported | — |
 
 **Key points**
 
@@ -265,18 +334,37 @@ in Part I of the user's guide.
   [Fresh and salt water layers](salt.md); the two can be combined but are not coupled. Groundwater does not exchange
   substances with sea cells.
 
+<a id="uc-water-temp"></a>**Water temperature and heat transport**
+- Not planned. The heat budget of water (solar radiation, exchange with the air) and transport of water temperature are not
+  solved.
+- What can be done now: give decay rates that depend on water temperature as constant coefficients (the decay coefficient in
+  [Water quality](wq.md)).
+
+<a id="uc-eutrophication"></a>**Eutrophication and algal growth (ecosystems)**
+- Not planned. Water-quality reactions are first-order decay, settling and Kd equilibrium partitioning only; reaction networks
+  of nutrients and algae (ecosystems) are out of scope.
+- What can be done now: runoff and transport of nutrient loads (first-order approximation;
+  [runoff of E. coli, nutrients, pesticides](#uc-decay)).
+
+<a id="uc-density-current"></a>**Density currents and stratification by turbidity and water temperature (such as plunging turbid water in reservoirs)**
+- Not planned. Concentrations do not act on the flow (one depth-averaged layer), so density currents and stratification by
+  turbidity or water temperature are not represented.
+- What can be done now: two layers of salt and fresh water are represented by [Fresh and salt water layers](salt.md)
+  (sharp-interface approximation). Turbid-water concentrations are carried depth-averaged (suspended sediment, water quality).
+
 ## Salt water (fresh and salt water layers)
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | — |
-| [Pumping-induced intrusion, salinization of wells](#uc-upconing) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | — |
+| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
+| [Pumping-induced intrusion, salinization of wells](#uc-upconing) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Freshwater lenses (islands, barrier spits)](#uc-freshwater-lens) | [Fresh and salt water layers](salt.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | — |
-| [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | — |
+| [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Estuary barrages and salinization of nearby ground](#uc-barrage) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
 | [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | — |
-| [Where inundating sea water goes](#uc-saltwater-fate) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | — |
-| [Draining flooded lowlands and aquifer recovery](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
+| [Where inundating sea water goes](#uc-saltwater-fate) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
+| [Draining flooded lowlands and aquifer recovery](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
+| [Salinity distribution in brackish waters](#uc-brackish) | Not supported | — |
 
 **Key points**
 
@@ -285,7 +373,7 @@ in Part I of the user's guide.
 - Sharp-interface approximation: no brackish (mixed) water is formed. The equilibrium is Ghyben-Herzberg.
 
 <a id="uc-upconing"></a>**Pumping-induced intrusion, salinization of wells**
-- Add pumping f_gwpump = 1 (coastal wells) to the row above.
+- Add pumping f_gwpump = 1 (coastal wells) to the set-up of [sea-water intrusion](#uc-intrusion).
 - Pumping takes fresh water first (shallow-screen approximation). What the fresh water cannot supply appears as salt-water
   admixture, and the drawing of the wedge and upconing are represented by lateral flow and the dynamics of the salt layer.
 
@@ -324,16 +412,26 @@ in Part I of the user's guide.
 - Without concentrations, the number of days until well water meets drinking standards is not given (compare recovery by the
   salt-water volume and the interface height). Wells take the fresh water at the top first.
 
+<a id="uc-brackish"></a>**Salinity distribution in brackish waters (coupling the salt-water volume with concentration)**
+- Planned: consistency of the exchange and pumping of the fresh and salt water layers with water-quality concentrations
+  (aquifers with brackish concentrations). The fresh and salt water layers are a sharp-interface approximation and form no
+  brackish (mixed) water.
+- What can be done now: each separately: the salt-water volume in [where inundating sea water goes](#uc-saltwater-fate), the
+  concentration in [salt in flooded land](#uc-flood-salinity).
+
 ## Sediment and slopes
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Rain-induced landslides → debris flows → inundation](#uc-landslide-debris) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | — |
-| [Runout and deposition of debris flows (fans)](#uc-debris-fan) | [Sediment and landform change](geomorph.md) | [debris_fan](../../../examples/debris_fan/en/README.md), [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) |
+| [Rain-induced landslides → debris flows → inundation](#uc-landslide-debris) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/slide](../../../test/slide/en/README.md)<br>[test/debris](../../../test/debris/en/README.md) |
+| [Runout and deposition of debris flows (fans)](#uc-debris-fan) | [Sediment and landform change](geomorph.md) | [debris_fan](../../../examples/debris_fan/en/README.md)<br>[debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)<br>[ashfall_lahar](../../../examples/ashfall_lahar/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/debris](../../../test/debris/en/README.md) |
 | [Formation, overtopping and breach of landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Effect of sabo facilities (retarding basins, check dams)](#uc-sabo) | [Sediment and landform change](geomorph_applications.md#6-sabo-facilities-sediment-retarding-basins-check-dams) (+ [Structures](structure.md), [Channels](channel.md)) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
 | [Reservoir sedimentation and flushing](#uc-reservoir-sediment) | [Sediment and landform change](geomorph.md) + [Structures](structure.md) | — |
 | [Lahars, post-ashfall mudflows](#uc-lahar) | [Sediment and landform change](geomorph_applications.md#4-lahars-volcanic-mudflows) + [Rainfall and weather](forcing.md) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
+| [Bedrock erosion by debris flows](#uc-bedrock) | [Sediment and landform change](geomorph.md) | [debris_bedrock](../../../examples/debris_bedrock/en/README.md)<br>[test/dbrock](../../../test/dbrock/en/README.md) |
+| [Plunging and lingering turbid water in reservoirs](#uc-density-current) | Not supported | — |
+| [Rockfall trajectories and reach (individual stones)](#uc-rockfall-trajectory) | Not supported | — |
 
 **Key points**
 
@@ -345,9 +443,10 @@ in Part I of the user's guide.
 - The failure-depth distribution fn_dbinit (water content of the mass by the initial depth in the failure area) with f_debris
   (stony type: Takahashi-Nakagawa, f_dbed = 3, f_dbres = 3) and f_dbstop = 1. Hazard from the maximum flow depth D9999 and
   maximum force F9999 (f_out_dmax, f_out_fmax).
-- The position, volume and water content of the failure are given (use f_slide in the row above to predict failures). Read
-  flow depths and forces on grids that resolve the valley floor with 3 or more cells. With 4 neighbours (p_diagratio = 0),
-  flows cannot run down oblique valleys on coarse grids ([Eight and four neighbours](connectivity.md)).
+- The position, volume and water content of the failure are given (to predict failures, use f_slide of
+  [rain-induced landslides](#uc-landslide-debris)). Read flow depths and forces on grids that resolve the valley floor with 3 or
+  more cells. With 4 neighbours (p_diagratio = 0), flows cannot run down oblique valleys on coarse grids ([Eight and four
+  neighbours](connectivity.md)).
 
 <a id="uc-landslide-dam"></a>**Sector collapse or debris flow → river blockage (landslide dam) → overtopping → breach flood**
 - f_release, f_slide with debris flow and deposition (entrainment along the path by f_dbed = 4). Erosion of the dam body by
@@ -373,15 +472,21 @@ in Part I of the user's guide.
   infiltration by ash is given directly through Green-Ampt, and meltwater as inflow.
 - Dilute flows (pyroclastic surges, ash transport) and thermal interaction are out of scope.
 
+<a id="uc-rockfall-trajectory"></a>**Rockfall trajectories and reach (individual stones)**
+- Outside the policy (raster): the motion of individual stones (bouncing, rolling) is not followed.
+- What can be done now: collapse and talus (f_rockfall) move the collapsed volume to the foot of the cliff ([cliff
+  retreat](#uc-mesa)).
+
 ## Driftwood and debris
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | — |
+| [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
 | [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
-| [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | — |
+| [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
-| [Destruction of houses and debris by tsunamis and storm surges](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
+| [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Drift and impact of ships and vehicles (individual objects)](#uc-floating-objects) | Not supported | — |
 
 **Key points**
 
@@ -409,34 +514,48 @@ in Part I of the user's guide.
 - Up to the arrival and deposition map of timber (Wd9999). Impact forces of individual logs are out of scope (inputs to the
   guideline impact formula can be taken from the output).
 
-<a id="uc-building-debris"></a>**Destruction of wooden houses by tsunamis and storm surges, and transport and deposition of debris**
+<a id="uc-building-debris"></a>**Destruction of wooden houses by tsunamis, storm surges and floods, and transport and deposition of debris**
 - House stock fn_bdstock (including the wooden fraction) and the destructible fraction fn_bdfrac. Destruction is judged by
   inundation depth (damage functions) or by load (including wood and debris), and the feedback to porosity f_bdgv returns the
   destruction to the flow.
 - Up to the destruction ratio (Bs), arrival and deposition of debris (Bd9999) and fluid force with loads (Fd9999). Individual
   houses and debris and impact forces are out of scope (impact loads in post-processing).
 
+<a id="uc-floating-objects"></a>**Drift and impact of ships, vehicles and other objects (individual objects)**
+- Outside the policy (raster): individual objects are not followed; driftwood and debris are also handled as raster fields.
+- What can be done now: arrival and deposition maps and fluid forces of driftwood and debris ([floods and debris flows with
+  driftwood](#uc-driftwood), [destruction of houses and debris](#uc-building-debris)). Impact forces in post-processing.
+
 ## Tsunamis, storm surges and waves
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | — |
-| [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md), [tsunami_coast](../../../examples/tsunami_coast/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
+| [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
+| [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
+| [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
+| [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[tsunami_coast](../../../examples/tsunami_coast/en/README.md)<br>[test/nhbottom](../../../test/nhbottom/en/README.md) |
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
-| [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md), [test/nhbore](../../../test/nhbore/en/README.md) |
-| [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) |
+| [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
+| [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
 | [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | — |
-| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md), [test/wfshadow](../../../test/wfshadow/en/README.md) |
+| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md) |
 | [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md) |
 | [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md) |
-| [Longshore transport, beach erosion and recovery](#uc-coastal-sediment) | [Coastal wave field](wavefield.md#action-on-sediment-f_wfsed) + [Sediment and landform change](geomorph.md) | [test/wfsed](../../../test/wfsed/en/README.md), [test/wfswash](../../../test/wfswash/en/README.md) |
-| [Arcuate deltas, shoreline smoothing, spits](#uc-arcuate-delta) | [Sediment and landform change](geomorph.md) | [delta](../../../examples/delta/en/README.md) |
+| [Longshore transport, beach erosion and recovery](#uc-coastal-sediment) | [Coastal wave field](wavefield.md#action-on-sediment-f_wfsed) + [Sediment and landform change](geomorph.md) | [delta](../../../examples/delta/en/README.md)<br>[test/wfsed](../../../test/wfsed/en/README.md)<br>[test/wfswash](../../../test/wfswash/en/README.md) |
+| [Arcuate deltas, shoreline smoothing, spits](#uc-arcuate-delta) | [Sediment and landform change](geomorph.md) | [delta](../../../examples/delta/en/README.md)<br>[test/wave_shore](../../../test/wave_shore/en/README.md) |
+| [Generation of storm surges by typhoons (pressure drop and wind)](#uc-typhoon-surge) | Not supported | — |
+| [Wind-driven currents and wind setup](#uc-wind-setup) | Not supported | — |
+| [Computing wave overtopping (wave run-up on structures)](#uc-overtopping-calc) | Not supported | — |
+| [Diffraction and reflection of waves in harbours](#uc-diffraction) | Not supported | — |
+| [Growth of waves by wind (wind waves)](#uc-wind-waves) | Not supported | — |
 
 **Key points**
 
 <a id="uc-surge-runup"></a>**Run-up of storm surges and tsunamis**
 - Sea mask with tide or water-level time series. Generation and propagation offshore are received from outside as water levels
-  (to compute them from the source, see the next row).
+  (to compute them from the source, see [fault tsunamis](#uc-fault-tsunami)).
 
 <a id="uc-fault-tsunami"></a>**Generation, propagation and run-up of earthquake (fault) tsunamis, with coastal uplift and subsidence**
 - Convert the fault parameters into a table of ground displacement with utils/fault2disp and give it to fn_bedmotion. The water
@@ -449,7 +568,7 @@ in Part I of the user's guide.
 <a id="uc-river-tsunami"></a>**River tsunamis (tsunamis running up rivers)**
 - Give the tsunami waveform to the sea cells at the river mouth.
 - One water level per cell in the channel (no level differences within the cross-section). For soliton fission and undular bores
-  during the run-up, see the next row.
+  during the run-up, see [dispersive tsunamis and waves](#uc-dispersive).
 
 <a id="uc-dispersive"></a>**Dispersive tsunamis and waves (soliton fission of river tsunamis, undular bores, solitary waves, near field of short sources and slides)**
 - The non-hydrostatic correction f_nonhydrostatic (research option; hydrostatic by default), with the bed-slope term f_nh_slope,
@@ -482,8 +601,9 @@ in Part I of the user's guide.
   No diffraction, reflection or wind growth.
 
 <a id="uc-setup"></a>**Wave setup, longshore currents and undertow**
-- Add wf_flow = 2 to the set-up above (forcing, GLM Stokes transport, wave-current friction). The side edges are lateral Neumann
-  for both waves and flow (f_bc_* = 3 for the flow). The output velocity is Lagrangian-mean (the near-bed flow is u − Wsx).
+- Add wf_flow = 2 to the set-up of [coastal wave height and direction](#uc-waves) (forcing, GLM Stokes transport, wave-current
+  friction). The side edges are lateral Neumann for both waves and flow (f_bc_* = 3 for the flow). The output velocity is
+  Lagrangian-mean (the near-bed flow is u − Wsx).
 - No wave-induced horizontal mixing by default (wf_break_visc adds it). Waves with zero directional spreading give spurious
   forcing seaward of the surf zone (give directional spreading).
 
@@ -507,17 +627,44 @@ in Part I of the user's guide.
   setup and rip currents are out of scope. Any water deeper than the surf zone becomes a wave source, so make out-of-scope water
   sea mask or shade it by the wave direction.
 
+<a id="uc-typhoon-surge"></a>**Generation of storm surges by typhoons (pressure drop and wind)**
+- Not planned (the pressure term). The wind-stress term is planned ([wind-driven currents and wind setup](#uc-wind-setup)).
+- What can be done now: give the water levels of an external storm-surge model as a tide time series and compute run-up and
+  inundation ([run-up of storm surges and tsunamis](#uc-surge-runup)).
+
+<a id="uc-wind-setup"></a>**Wind-driven currents and wind setup**
+- Planned: a wind-stress term in the momentum equation and wind input. There is no wind-stress term now.
+
+<a id="uc-overtopping-calc"></a>**Computing wave overtopping (wave run-up on structures)**
+- Not planned. The coastal wave field is phase-averaged and does not resolve the run-up and overtopping of individual waves.
+- What can be done now: put externally estimated overtopping discharge into the cells behind the seawall ([urban flooding by
+  wave overtopping](#uc-overtopping)).
+
+<a id="uc-diffraction"></a>**Diffraction and reflection of waves in harbours (harbour tranquillity)**
+- Not planned. The coastal wave field has no diffraction or reflection (the shadow of a breakwater is sharp).
+- What can be done now: shoaling, refraction, breaking, and wave heights in the shadows of breakwaters and islands ([coastal
+  wave height and direction](#uc-waves)).
+
+<a id="uc-wind-waves"></a>**Growth of waves by wind (wind waves)**
+- Not planned. The coastal wave field takes offshore waves as given, with no growth by wind.
+
 ## Landform change
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [River-bed change, flushing of river-mouth bars](#uc-river-bed) | [Sediment and landform change](geomorph.md) (+ [Tide and sea surface](tide.md)) | [joganji_flume](../../../examples/joganji_flume/en/README.md) |
+| [River-bed change, flushing of river-mouth bars](#uc-river-bed) | [Sediment and landform change](geomorph.md) (+ [Tide and sea surface](tide.md)) | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md)<br>[test/fluvial](../../../test/fluvial/en/README.md)<br>[test/suspend](../../../test/suspend/en/README.md) |
+| [Bed change with mixed grain sizes, armouring of the surface](#uc-bedmix) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bedmix](../../../test/bedmix/en/README.md)<br>[test/dbmix](../../../test/dbmix/en/README.md) |
 | [Formation of river-mouth deltas](#uc-delta) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [delta](../../../examples/delta/en/README.md) |
-| [Meander development and neck cutoffs](#uc-meander) | [Sediment and landform change](geomorph.md) | [meander](../../../examples/meander/en/README.md), [meander_cutoff](../../../examples/meander_cutoff/en/README.md) |
-| [Valleys in badlands and pyroclastic cones](#uc-badland) | [Sediment and landform change](geomorph.md) | [badland](../../../examples/badland/en/README.md), [badland_round](../../../examples/badland_round/en/README.md), [badland_storm](../../../examples/badland_storm/en/README.md) |
-| [Landform evolution and erosion rates (hydraulics-driven LEM)](#uc-lem) | [Sediment and landform change](geomorph.md) | [mountain_valley](../../../examples/mountain_valley/en/README.md), [bedrock_cover](../../../examples/bedrock_cover/en/README.md), [mesa](../../../examples/mesa/en/README.md) |
-| [Karst (dolines, internal drainage)](#uc-karst) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [karst](../../../examples/karst/en/README.md) |
-| [Tower karst](#uc-tower-karst) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [tower_karst](../../../examples/tower_karst/en/README.md), [stone_forest](../../../examples/stone_forest/en/README.md) |
+| [Meander development and neck cutoffs](#uc-meander) | [Sediment and landform change](geomorph.md) | [meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md)<br>[test/bendsed](../../../test/bendsed/en/README.md)<br>[test/berode](../../../test/berode/en/README.md)<br>[test/fixation](../../../test/fixation/en/README.md) |
+| [Valleys in badlands and pyroclastic cones](#uc-badland) | [Sediment and landform change](geomorph.md) | [badland](../../../examples/badland/en/README.md)<br>[badland_round](../../../examples/badland_round/en/README.md)<br>[badland_storm](../../../examples/badland_storm/en/README.md)<br>[test/splash](../../../test/splash/en/README.md)<br>[test/splashlc](../../../test/splashlc/en/README.md) |
+| [Cliff retreat (mesas and buttes)](#uc-mesa) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [mesa](../../../examples/mesa/en/README.md)<br>[test/splashstrata](../../../test/splashstrata/en/README.md)<br>[test/rockfall](../../../test/rockfall/en/README.md) |
+| [Landform evolution and erosion rates (hydraulics-driven LEM)](#uc-lem) | [Sediment and landform change](geomorph.md) | [mountain_valley](../../../examples/mountain_valley/en/README.md)<br>[bedrock_cover](../../../examples/bedrock_cover/en/README.md)<br>[debris_bedrock](../../../examples/debris_bedrock/en/README.md)<br>[badland](../../../examples/badland/en/README.md)<br>[badland_round](../../../examples/badland_round/en/README.md)<br>[badland_storm](../../../examples/badland_storm/en/README.md)<br>[mesa](../../../examples/mesa/en/README.md)<br>[karst](../../../examples/karst/en/README.md)<br>[tower_karst](../../../examples/tower_karst/en/README.md)<br>[stone_forest](../../../examples/stone_forest/en/README.md)<br>[stratovolcano](../../../examples/stratovolcano/en/README.md)<br>[test/hillsoil](../../../test/hillsoil/en/README.md) |
+| [Incision of bedrock channels (tools and cover)](#uc-bedrock) | [Sediment and landform change](geomorph.md) | [bedrock_cover](../../../examples/bedrock_cover/en/README.md)<br>[mountain_valley](../../../examples/mountain_valley/en/README.md)<br>[debris_bedrock](../../../examples/debris_bedrock/en/README.md)<br>[test/rockinc](../../../test/rockinc/en/README.md)<br>[test/dbrock](../../../test/dbrock/en/README.md) |
+| [Karst (dolines, internal drainage)](#uc-karst) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [karst](../../../examples/karst/en/README.md)<br>[test/dissol](../../../test/dissol/en/README.md) |
+| [Tower karst](#uc-tower-karst) | [Sediment and landform change](geomorph.md) + [Groundwater](gwflow.md) | [tower_karst](../../../examples/tower_karst/en/README.md)<br>[stone_forest](../../../examples/stone_forest/en/README.md) |
+| [Landforms made by wind (dunes, blown sand, wind erosion)](#uc-aeolian) | Not supported | — |
+| [Retreat of sea cliffs by waves, marine terraces](#uc-sea-cliff) | Not supported | — |
+| [Periglacial landforms (freeze-thaw, solifluction)](#uc-periglacial) | Not supported | — |
 
 **Key points**
 
@@ -527,6 +674,15 @@ in Part I of the user's guide.
   ([sea mask and where sediment goes](geomorph.md#suspended-sediment-f_suspend)).
 - The positive feedback overtopping → incision → flow concentration is automatic. With a uniform crest, give a low spot where the
   cut should start. Bank collapse by f_repose and f_berode. In rapid flushing, fluv_dzmax can limit the rate.
+
+<a id="uc-bedmix"></a>**Bed change with mixed grain sizes (armouring of the surface, sand-gravel beds, sorting)**
+- Bedload f_fluvial with mixed grain sizes f_bedmix = 1 (size classes bmix_d, initial fractions of the active layer bmix_frac0
+  or fn_bmix). Sediment fed through reach inflows needs the composition by size class (inflow_qbfrac or fn_inflow_qbmix). With
+  debris flows, limit erosion to the movable size classes with f_dbsel = 2.
+- The bed has an active layer and one substrate layer (no vertical stratigraphy). Only size class 1 goes into suspension, and
+  fining by abrasion is not represented. Debris flows move according to the representative size db_d50.
+- In the Joganji River model (the joganji_flume example), the size of the changes is close to the measurements, but their
+  locations and the surface grain-size distribution do not match.
 
 <a id="uc-delta"></a>**Formation of river-mouth deltas (mouth bar → bifurcation → lobe growth → channel switching)**
 - The set-up and procedure are in [river-mouth deltas in the applications](geomorph_applications.md#2-river-mouth-deltas).
@@ -555,8 +711,24 @@ in Part I of the user's guide.
   (with f_slide) decides whether valleys form. Rounded ridges appear on hills smaller than the length scale
   L = D/(P kt S^(h−1)).
 
+<a id="uc-mesa"></a>**Parallel retreat of cliffs under a hard caprock (mesa → butte → pinnacle)**
+- Dry slope erosion f_splash with the erodibility factors of horizontal strata spl_strata (small for the caprock), weak creep
+  f_creep and full infiltration (Green-Ampt). Collapse and talus by f_rockfall (critical height rf_hc, window rf_rc, talus
+  protection rf_ftalus, supported-face mode rf_fface, overhang rf_uc).
+- A raster cannot hold overhangs, so cliff retreat is erosion of the edge cells on a steep gradient, and collapse is
+  approximated by rules on column heights (no rule gives both a vertical cliff and talus-limited retreat). Strata are horizontal
+  only. The coefficients are not calibrated; use the times for relative comparison.
+
 <a id="uc-lem"></a>**Landform evolution and erosion rates (hydraulics-driven LEM)**
 - Weathering and uplift, periodic forcing (rain) and acceleration by morfac.
+
+<a id="uc-bedrock"></a>**Incision of bedrock channels in mountain streams (tools and cover, erosion by debris flows)**
+- Bedrock incision by flowing water f_rockinc = 1 with bedload f_fluvial (plucking rock_kp, rock_tauc; abrasion rock_beta; cover
+  length rock_hstar; the bedrock surface is z − sd). Incision experiments combine uplift f_uplift with fn_rock that makes the
+  outlet non-erodible. Erosion by debris flows is rock_kdb in the f_debris set-up.
+- The plucking and abrasion coefficients are calibration values without standard values in the literature. With cover (a thick
+  mobile layer protects the rock) and tools (transported gravel erodes it), the incision rate is humped against the sediment
+  supply. It cannot be combined with subgrid channel width, mixed grain sizes or nesting.
 
 <a id="uc-karst"></a>**Karst (dolines, internal drainage)**
 - Dissolution f_dissol (proportional to infiltration) with the sinkhole inflow term dissol_sink and inlet density of the conduit
@@ -571,43 +743,90 @@ in Part I of the user's guide.
 - The notch at the foot is by lateral dissolution, and wall collapse is set by the critical height rf_hc. Retreat of the walls
   takes tens of thousands of years of landform time.
 
+<a id="uc-aeolian"></a>**Landforms made by wind (dunes, blown sand, wind erosion)**
+- Not planned. There is no transport of sand or soil by wind.
+- What can be done now: collapse of dune slopes (angle-of-repose collapse f_repose) and erosion and recovery of beaches by waves
+  ([longshore transport, beach erosion and recovery](#uc-coastal-sediment)).
+
+<a id="uc-sea-cliff"></a>**Retreat of sea cliffs by waves, marine terraces**
+- Not planned. Waves do not erode rock.
+- What can be done now: cliff collapse (f_rockfall) removes debris that falls into sea cells from the system (the action of
+  waves cutting the foot is not represented).
+
+<a id="uc-periglacial"></a>**Periglacial landforms (soil movement by freezing and thawing, solifluction)**
+- Not planned. Soil movement by freezing and thawing is not represented (slope transport is creep f_creep, collapse and
+  angle-of-repose collapse only).
+
 ## Volcanoes
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Runout of lava flows, lava fields](#uc-lava) | [Lava flows](lavaflow.md) | — |
+| [Runout of lava flows, lava fields](#uc-lava) | [Lava flows](lavaflow.md) | [shield_volcano](../../../examples/shield_volcano/en/README.md)<br>[stratovolcano](../../../examples/stratovolcano/en/README.md)<br>[test/lava](../../../test/lava/en/README.md) |
 | [Growth of shield volcanoes, lava domes](#uc-shield) | [Lava flows](lavaflow.md) | [shield_volcano](../../../examples/shield_volcano/en/README.md) |
 | [Growth of stratovolcanoes](#uc-strato) | [Lava flows](lavaflow.md) + [Groundwater](gwflow.md) + [Sediment and landform change](geomorph.md) | [stratovolcano](../../../examples/stratovolcano/en/README.md) |
+| [Runout of debris avalanches and pyroclastic flows](#uc-volcanic-flow) | [Sediment and landform change](geomorph_applications.md#3-volcanic-flows-debris-avalanches-dense-pyroclastic-flows-lahars) | [test/volcano](../../../test/volcano/en/README.md) |
+| [Lahars, mudflows after ashfall](#uc-lahar) | [Sediment and landform change](geomorph_applications.md#4-lahars-volcanic-mudflows) + [Rainfall and weather](forcing.md) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
+| [Eruption columns and ash dispersal](#uc-tephra) | Not supported | — |
+| [Pyroclastic surges (dilute flows)](#uc-pyroclastic-surge) | Not supported | — |
+| [Interaction of lava and water (such as phreatic explosions)](#uc-lava-water) | Not supported | — |
 
 **Key points**
 
 <a id="uc-lava"></a>**Runout of lava flows, formation of lava fields → rainfall-runoff on them afterwards**
-- Vent cells, an eruption-rate time series, η and τ_y (solidification by lv_wsol, lv_vsol).
-- Solidified lava becomes ground, and in the same run rain, floods and sediment flow over the new terrain. Isothermal (cooling
-  and temperature-dependent viscosity are a future extension). Thermal interaction of lava and water is out of scope.
+- Vent cells, an eruption-rate time series, η and τ_y (solidification by lv_wsol, lv_vsol). Isothermal by default; the
+  temperature mode f_lvtemp = 1 computes the depth-averaged temperature, and the lava cools, its viscosity and yield stress rise
+  until it stops, and it solidifies at the solidification temperature.
+- Solidified lava becomes ground, and in the same run rain, floods and sediment flow over the new terrain. Thermal interaction
+  of lava and water is out of scope.
 
 <a id="uc-shield"></a>**Growth of shield volcanoes, rest shapes of lava domes**
-- Use the vents one at a time at staggered times (lv_cell, lv_val; up to 20 in one run, more by chaining restarts), with τ_y,
-  η and solidification.
-- The yield stress decides the shape; the viscosity only sets the time scale. Cooling is not computed, so to match real slopes
-  calibrate τ_y as an effective value that includes stopping by cooling. Lava domes are estimates of the rest shape only.
+- Use the vents one at a time at staggered times (lv_cell, lv_val; up to 20 in one run, more by chaining restarts), with τ_y, η
+  and solidification.
+- The yield stress decides the shape; the viscosity only sets the time scale. The isothermal model (the default) has no stopping
+  by cooling, so to match real slopes calibrate τ_y as an effective value that includes it (the temperature mode f_lvtemp = 1
+  computes cooling). Lava domes are estimates of the rest shape only.
 
 <a id="uc-strato"></a>**Growth of stratovolcanoes (repeated lava flows, ashfall and erosion)**
 - Run each stage as a separate computation and pass the ground elevation Z and soil depth Sd to the next (lava flow → ashfall →
   storm erosion). Ashfall is added to z and sd in preprocessing. Enable fn_gwflow in the lava stages too, to bury the ash under
   solidified lava (sd = 0). Erosion by infiltration and bedload accelerated with morfac.
 - The concave profile comes mainly from the ash distribution. Mudflows f_debris require morfac = 1, so storms during quiet
-  periods are replaced by bedload. Eruption columns, pyroclastic flows and sector collapse are out of scope.
+  periods are replaced by bedload. This example does not compute eruption columns, pyroclastic flows or sector collapse (for the
+  runout of pyroclastic flows see [debris avalanches and pyroclastic flows](#uc-volcanic-flow)).
+
+<a id="uc-volcanic-flow"></a>**Runout and deposition of debris avalanches and pyroclastic flows (the dense part)**
+- Equivalent fluid: f_dbed = 0 (no exchange with the bed) with f_dbres = 4 (Voellmy) or 5 (constant retarding stress). Release
+  by instantaneous mobilization fn_dbinit or by a reach inflow with concentration (eruption supply rate); stopped material
+  becomes terrain with f_dbstop = 1. To entrain deposits along the path, f_dbed = 4 with the soil depth sd.
+- Deposition → natural dam → breach flood → secondary rain-triggered mudflows connect in one run. Dilute flows (pyroclastic
+  surges, plumes, atmospheric transport of ash) are out of scope, and temperature is not handled.
+
+<a id="uc-tephra"></a>**Eruption columns and dispersal of ash**
+- Outside the policy (transport in the atmosphere is not computed).
+- What can be done now: add the ash thickness to the ground elevation and soil depth in preprocessing, then compute the rain and
+  mudflows that follow ([growth of stratovolcanoes](#uc-strato), [lahars](#uc-lahar)).
+
+<a id="uc-pyroclastic-surge"></a>**Pyroclastic surges (dilute flows)**
+- Outside the policy: dilute turbulent gravity currents are beyond the depth-averaged equivalent fluid (design document
+  debris_plan.md §5).
+- What can be done now: the runout of the dense part ([debris avalanches and pyroclastic flows](#uc-volcanic-flow)).
+
+<a id="uc-lava-water"></a>**Interaction of lava and water (such as phreatic explosions)**
+- Not planned. Heat exchange between lava and water is not solved.
+- What can be done now: rain and floods over solidified lava in the same run ([lava flows](#uc-lava)).
 
 ## Snow and ice
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Snowmelt floods, snowmelt with rain](#uc-snowmelt) | [Rainfall and weather](forcing.md) | — |
-| [Infiltration suppressed by frozen soil](#uc-frozen-soil) | [Groundwater](gwflow.md) + [Rainfall and weather](forcing.md) | — |
+| [Infiltration suppressed by frozen soil](#uc-frozen-soil) | [Groundwater](gwflow.md) + [Rainfall and weather](forcing.md) | [test/frost](../../../test/frost/en/README.md) |
 | [Glacial lake outburst floods (GLOF)](#uc-glof) | [Glaciers](glacier.md) + [Channels](channel.md) | — |
-| [Glacier advance and retreat, valley erosion](#uc-glacier) | [Glaciers](glacier.md) | [glacier_valley](../../../examples/glacier_valley/en/README.md) |
-| [Runout and deposition of (dense-flow) avalanches](#uc-avalanche) | [Sediment and landform change](geomorph_applications.md#5-snow-avalanches-dense-flow) | [snow_avalanche](../../../examples/snow_avalanche/en/README.md), [test/avalanche](../../../test/avalanche/en/README.md) |
+| [Glacier advance and retreat, valley erosion](#uc-glacier) | [Glaciers](glacier.md) | [glacier_valley](../../../examples/glacier_valley/en/README.md)<br>[test/glacier](../../../test/glacier/en/README.md) |
+| [Runout and deposition of (dense-flow) avalanches](#uc-avalanche) | [Sediment and landform change](geomorph_applications.md#5-snow-avalanches-dense-flow) | [snow_avalanche](../../../examples/snow_avalanche/en/README.md)<br>[test/avalanche](../../../test/avalanche/en/README.md) |
+| [Powder avalanches, automatic coupling with snowpack computation](#uc-powder) | Not supported | — |
+| [Blowing and drifting snow](#uc-blowing-snow) | Not supported | — |
+| [Thawing of permafrost (thermokarst)](#uc-permafrost) | Not supported | — |
 
 **Key points**
 
@@ -638,12 +857,16 @@ in Part I of the user's guide.
 - Release is given as a scenario. Powder avalanches are out of scope. Set-up types and limits are in
   [snow avalanches (dense flow) in the applications](geomorph_applications.md#5-snow-avalanches-dense-flow).
 
-## Not yet supported (planned)
+<a id="uc-powder"></a>**Powder avalanches, automatic coupling of snowpack computation to avalanches**
+- Outside the policy for powder avalanches (dilute flows). Conversion from the snowpack to an entrainable layer is under study
+  (given in preprocessing for now).
+- What can be done now: runout of dense flows and entrainment along the path ([snow avalanches (dense flow)](#uc-avalanche)).
 
-Demand for these is recognized, and they are planned as extensions within the existing framework (order and timing undecided).
+<a id="uc-blowing-snow"></a>**Blowing and drifting snow**
+- Not planned. There is no transport of snow by wind.
 
-| Phenomenon | What can be done now | Plan |
-|---|---|---|
-| Wind-driven currents and wind setup | No wind-stress term | A wind-stress term in the momentum equation and wind input |
-| Coupling the salt-water volume (fresh and salt water layers) with salt concentration (water quality) | Each separately ([where sea water goes](#uc-saltwater-fate), [salt in flooded land](#uc-flood-salinity)) | Consistency of exchange and pumping with concentrations (aquifers with brackish concentrations) |
-| Powder avalanches, automatic coupling of snowpack computation to avalanches | Runout of dense flows and entrainment along the path ([avalanches](#uc-avalanche)) | Powder avalanches stay out of scope. Conversion from snowpack to entrainable layers is under study (preprocessing for now) |
+<a id="uc-permafrost"></a>**Thawing of permafrost (thermokarst)**
+- Not planned. Frozen ground is only a model that lowers infiltration capacity; ground temperature, frost depth and settlement
+  by thawing are not solved.
+- What can be done now: infiltration suppressed by seasonal frozen ground ([infiltration suppressed by frozen
+  soil](#uc-frozen-soil)).
