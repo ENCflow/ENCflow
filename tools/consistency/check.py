@@ -38,16 +38,21 @@ lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/REA
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
 usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザーガイド第I部の「やりたいことから引く」の表
   (docs/users_guide.md と英語版)の書き方を調べる(用途集は、分野ごとの索引の表と、表の下の要点の項目で書く規約。
-  developer.md §35.12)。
-  1. 表は「現象 | 使う章 | 例題・検証」(計画中の節だけ「現象 | 今できること | 予定」)の 3 列
-  2. 現象の列は、同じ節の表の下の項目 `<a id="uc-…"></a>**名前**` への 1 つのリンク。項目はどれも 1 つの行からリンク
-     され、id は重複しない。項目は箇条(`- `)と字下げした続きの行だけで、箇条は 1〜UC_MAX_BULLETS 個。ページの中の
-     #uc-… のリンクはどれも項目を指す
-  3. 使う章の列は章へのリンクを含み、例題・検証の列は例題・検証ケースへのリンク(・か , で区切る)か —
-  4. セルと箇条の見える字数(リンクは表示の文字だけ)が上限 UC_LIMITS 以下。英語版は約 3 倍
-  5. 英語版が同じ uc-… の行を同じ順に並べ、各行の章と例題のリンク先(ファイル)が日本語版と同じ
-  6. 第I部の表は GUIDE_TASK_ROWS 行以下。用途集へリンクする行(users_guide/usecases.md#uc-…)の現象名と使う章の列は
-     用途集のその行と同じ(リンク先はリポジトリの根からのパスで比べる)で、日英で同じ行を同じ順に並べる
+  developer.md §35.12・§35.13)。
+  1. 表は「現象 | 使う章 | 例題・検証」の 3 列だけ(未対応の現象も同じ表の行にする)
+  2. 現象の列は、要点の項目 `<a id="uc-…"></a>**名前**` への 1 つのリンク。項目はどれも、それを置いた節の表の行から
+     リンクされる(ほかの節の行が同じ項目にリンクしてもよい。同じ表の 2 行が同じ項目にリンクするのは誤り)。id は重複
+     しない。項目は箇条(`- `)と字下げした続きの行だけで、箇条は 1〜UC_MAX_BULLETS 個。ページの中の #uc-… のリンクは
+     どれも項目を指す
+  3. 使う章の列は章へのリンクを含むか、未対応の現象なら UC_UNSUPPORTED(「未対応」)。未対応の行は例題・検証が — で、
+     表の末尾(対応する行の後)に置く
+  4. 例題・検証の列は、例題・検証ケースへのリンクを 1 行に 1 つ(<br> で区切る)か —(横に並べると列が広がり、現象の列が
+     狭くなる)
+  5. セル・例題の各行・要点の箇条の見える字数(リンクは表示の文字だけ)が上限 UC_LIMITS 以下。英語版は約 3 倍
+  6. 英語版が同じ uc-… の行(未対応かどうかも)を同じ順に並べ、各行の章と例題のリンク先(ファイル)が日本語版と同じ
+  7. 第I部の表は GUIDE_TASK_ROWS 行以下。用途集へリンクする行(users_guide/usecases.md#uc-…)の現象名と使う章の列は、
+     用途集の同じ項目へリンクする対応済みの行のどれかと同じ(リンク先はリポジトリの根からのパスで比べる)で、日英で同じ
+     行を同じ順に並べる
 emphasis: リポジトリの Markdown(git の管理下の *.md。git がなければ --root 以下の *.md)で、太字の `**…**` が太字に
   ならない組を探す。CommonMark では、区切りの ** の内側の端が句読点(括弧・かぎ括弧・句点など)で、外側が文字のとき、その **
   は開きにも閉じにもならず、記号がそのまま表示される(「**▶(再生)**を押す」「**…「時間刻み」**です」など。日本語の文で
@@ -105,14 +110,16 @@ INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
                 "examples/README.md": 60, "examples/README.en.md": 240}
 INDEX_ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|([^|]*)\|")
 TRAILING_SECTIONS = re.compile(r"[((](?:developer\.md )?§[^()()]*[))]$")
-# 用途集の書き方(索引の表と、表の下の要点の項目。developer.md §35.12)
+# 用途集の書き方(索引の表と、表の下の要点の項目。developer.md §35.12・§35.13)
 USECASES = {"ja": "docs/users_guide/usecases.md", "en": "docs/en/users_guide/usecases.md"}
 UC_HEADER = {"ja": "| 現象 | 使う章 | 例題・検証 |", "en": "| Phenomenon | Chapters | Examples and tests |"}
-UC_PLAN_HEADER = {"ja": "| 現象 | 今できること | 予定 |", "en": "| Phenomenon | What can be done now | Plan |"}
-# 見える字数の上限(リンクは表示の文字だけ数える)。英語版は約 3 倍、例題の名前は識別子なので同じ程度
-UC_LIMITS = {"ja": {"phenomenon": 30, "chapters": 30, "examples": 40, "plan": 40, "bullet": 200},
-             "en": {"phenomenon": 90, "chapters": 100, "examples": 45, "plan": 140, "bullet": 500}}
+UC_UNSUPPORTED = {"ja": "未対応", "en": "Not supported"}     # 未対応の現象の行の「使う章」
+# 見える字数の上限(リンクは表示の文字だけ数える。例題は 1 行 1 つの各行)。英語版は約 3 倍、例題の名前は識別子なので同じ程度
+UC_LIMITS = {"ja": {"phenomenon": 30, "chapters": 30, "examples": 40, "bullet": 200},
+             "en": {"phenomenon": 90, "chapters": 100, "examples": 45, "bullet": 500}}
 UC_MAX_BULLETS = 3
+UC_BR = re.compile(r"\s*<br\s*/?>\s*")
+UC_ONE_LINK = re.compile(r"^\[[^\]]+\]\([^)\s]+\)$")
 GUIDE_TASKS = {"ja": "## やりたいことから引く", "en": "## Finding features by task"}   # 第I部の短い表
 GUIDE_TASK_ROWS = 20
 UC_ITEM = re.compile(r'^<a id="(uc-[a-z0-9-]+)"></a>\*\*[^*]+\*\*$')
@@ -615,64 +622,79 @@ def usecases_sections(source: str) -> list[dict]:
     return sections
 
 
-def check_usecase_page(rel: str, source: str, lang: str, errors: list[str]) -> dict:
-    """1 つの言語の用途集を調べ、{uc-…: 行の情報} を返す(並びは表の順)"""
-    base, lim, rows = posixpath.dirname(rel), UC_LIMITS[lang], {}
+def check_usecase_page(rel: str, source: str, lang: str, errors: list[str]) -> list[dict]:
+    """1 つの言語の用途集を調べ、表の行の情報を表の順に返す"""
+    base, lim, rows = posixpath.dirname(rel), UC_LIMITS[lang], []
+    sections = usecases_sections(source)
+    home = {}                                   # 項目の id → それを置いた節の番号
     ids = Counter()
-    for sec in usecases_sections(source):
+    for k, sec in enumerate(sections):
+        for it in sec["items"]:
+            ids[it["id"]] += 1
+            home.setdefault(it["id"], k)
+    for k, sec in enumerate(sections):
         for no, why in sec["stray"]:
             errors.append(f"{rel}:{no}: {why} (developer.md §35.12)")
         for no, header in sec["headers"]:
-            if header not in (UC_HEADER[lang], UC_PLAN_HEADER[lang]):
-                errors.append(f"{rel}:{no}: the table header {header!r} is neither {UC_HEADER[lang]!r} nor, for the "
-                              f"planned phenomena, {UC_PLAN_HEADER[lang]!r} (developer.md §35.12)")
-        items = {it["id"]: it for it in sec["items"]}
-        ids.update(it["id"] for it in sec["items"])
-        linked = Counter()
+            if header != UC_HEADER[lang]:
+                errors.append(f"{rel}:{no}: the table header {header!r} is not {UC_HEADER[lang]!r}; phenomena that "
+                              f"are not supported are rows of the tables (developer.md §35.12・§35.13)")
+        linked, unsupported_seen = Counter(), False
         for no, cells, header in sec["rows"]:
-            if header not in (UC_HEADER[lang], UC_PLAN_HEADER[lang]):
+            if header != UC_HEADER[lang]:
                 continue
             if len(cells) != 3:
                 errors.append(f"{rel}:{no}: a row has {len(cells)} cells; the tables have 3 columns")
                 continue
-            if header == UC_PLAN_HEADER[lang]:
-                for cell in cells:
-                    n = len(visible(cell))
-                    if n > lim["plan"]:
-                        errors.append(f"{rel}:{no}: a cell of the planned table has {n} characters, over the limit "
-                                      f"of {lim['plan']} (developer.md §35.12)")
-                continue
             name, chapters, examples = cells
             m = UC_NAME.match(name)
             if not m:
-                errors.append(f"{rel}:{no}: the phenomenon cell is one link [name](#uc-…) to its key points under the "
-                              f"table, found {name!r} (developer.md §35.12)")
+                errors.append(f"{rel}:{no}: the phenomenon cell is one link [name](#uc-…) to its key points, "
+                              f"found {name!r} (developer.md §35.12)")
                 continue
             uid = m.group(2)
             linked[uid] += 1
-            if uid not in items:
-                errors.append(f'{rel}:{no}: #{uid} has no key-point item <a id="{uid}"></a> under the table of '
-                              f"this section")
-            for label, cell in (("phenomenon", name), ("chapters", chapters), ("examples", examples)):
+            if linked[uid] > 1:
+                errors.append(f"{rel}:{no}: #{uid} is linked from another row of this table too")
+            if uid not in home:
+                errors.append(f'{rel}:{no}: #{uid} has no key-point item <a id="{uid}"></a> on the page')
+            for label, cell in (("phenomenon", name), ("chapters", chapters)):
                 n = len(visible(cell))
                 if n > lim[label]:
                     errors.append(f"{rel}:{no}: {uid}: the {label} cell has {n} characters, over the limit of "
                                   f"{lim[label]}. Keep the table an index and write the details as key points "
                                   f"under it (developer.md §35.12)")
-            if not MD_LINK.search(chapters):
-                errors.append(f"{rel}:{no}: {uid}: the chapters cell has no link to a chapter")
-            if examples != "—" and (not MD_LINK.search(examples) or MD_LINK.sub("", examples).strip(" ・,、")):
-                errors.append(f"{rel}:{no}: {uid}: the examples cell holds only links to examples or tests "
-                              f"(separated by ・ or ,) or —")
-            if uid in rows:
-                errors.append(f"{rel}:{no}: #{uid} is linked from another row too (line {rows[uid]['no']})")
-                continue
-            rows[uid] = {"no": no, "name": m.group(1), "chapters": resolve_links(chapters, base),
+            unsupported = chapters == UC_UNSUPPORTED[lang]
+            if unsupported:
+                unsupported_seen = True
+                if examples != "—":
+                    errors.append(f"{rel}:{no}: {uid}: a phenomenon that is not supported has — as its examples")
+            else:
+                if unsupported_seen:
+                    errors.append(f"{rel}:{no}: {uid}: put the rows marked {UC_UNSUPPORTED[lang]!r} after the "
+                                  f"supported rows of the table (developer.md §35.13)")
+                if not MD_LINK.search(chapters):
+                    errors.append(f"{rel}:{no}: {uid}: the chapters cell has no link to a chapter (or write "
+                                  f"{UC_UNSUPPORTED[lang]!r} for a phenomenon that is not supported)")
+                if examples != "—":
+                    parts = UC_BR.split(examples.strip())
+                    if not all(UC_ONE_LINK.match(p) for p in parts):
+                        errors.append(f"{rel}:{no}: {uid}: the examples cell lists one link to an example or a test "
+                                      f"per line, separated by <br>, or — (a list on one line widens the column and "
+                                      f"squeezes the phenomenon column; developer.md §35.13)")
+                    for p in parts:
+                        n = len(visible(p))
+                        if n > lim["examples"]:
+                            errors.append(f"{rel}:{no}: {uid}: a line of the examples cell has {n} characters, "
+                                          f"over the limit of {lim['examples']}")
+            rows.append({"no": no, "uid": uid, "name": m.group(1), "unsupported": unsupported,
+                         "chapters": resolve_links(chapters, base),
                          "keys": ([mirror_key(p) for p in link_paths(chapters, base)],
-                                  [mirror_key(p) for p in link_paths(examples, base)])}
+                                  [mirror_key(p) for p in link_paths(examples, base)])})
         for it in sec["items"]:
             if linked[it["id"]] == 0:
-                errors.append(f"{rel}:{it['no']}: the item {it['id']} is not linked from the table of its section")
+                errors.append(f"{rel}:{it['no']}: the item {it['id']} is not linked from the table of its section "
+                              f"(rows of other sections may link to it as well)")
             nb = len(it["bullets"])
             if not 1 <= nb <= UC_MAX_BULLETS:
                 errors.append(f"{rel}:{it['no']}: {it['id']}: {nb} bullets; write 1 to {UC_MAX_BULLETS} and leave "
@@ -694,7 +716,7 @@ def check_usecase_page(rel: str, source: str, lang: str, errors: list[str]) -> d
     return rows
 
 
-def guide_task_rows(rel: str, source: str, lang: str, page: dict, errors: list[str]) -> list[str]:
+def guide_task_rows(rel: str, source: str, lang: str, page: list[dict], errors: list[str]) -> list[str]:
     """第I部の「やりたいことから引く」の表を調べ、用途集へリンクする行の uc-… の並びを返す"""
     lines = source.split("\n")
     if GUIDE_TASKS[lang] not in lines:
@@ -719,13 +741,16 @@ def guide_task_rows(rel: str, source: str, lang: str, page: dict, errors: list[s
             continue
         uid = m.group(2)
         seq.append(uid)
-        ref = page.get(uid)
-        if ref is None:
-            errors.append(f"{rel}:{no}: {uid} is not a row of {USECASES[lang]}")
+        refs = [r for r in page if r["uid"] == uid and not r["unsupported"]]
+        if not refs:
+            errors.append(f"{rel}:{no}: {uid} is not a supported row of {USECASES[lang]}")
             continue
-        if m.group(1) != ref["name"]:
-            errors.append(f"{rel}:{no}: {uid}: the name {m.group(1)!r} differs from {ref['name']!r} "
-                          f"({USECASES[lang]}:{ref['no']}); use the name of the use-case page")
+        ref = next((r for r in refs if r["name"] == m.group(1)), None)
+        if ref is None:
+            names = " / ".join(repr(r["name"]) for r in refs)
+            errors.append(f"{rel}:{no}: {uid}: the name {m.group(1)!r} differs from {names} "
+                          f"({USECASES[lang]}:{refs[0]['no']}); use the name of the use-case page")
+            ref = refs[0]
         if len(cells) < 2 or resolve_links(cells[1], base) != ref["chapters"]:
             errors.append(f"{rel}:{no}: {uid}: the chapters differ from the row of the use-case page "
                           f"({USECASES[lang]}:{ref['no']}); copy that cell")
@@ -740,19 +765,23 @@ def check_usecases(root: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{rel}: not found")
             continue
         pages[lang] = check_usecase_page(rel, text(path), lang, errors)
-        notes.append(f"info: {rel}: {len(pages[lang])} use cases")
+        unsupported = sum(r["unsupported"] for r in pages[lang])
+        notes.append(f"info: {rel}: {len(pages[lang])} rows ({unsupported} not supported), "
+                     f"{len({r['uid'] for r in pages[lang]})} key-point items linked")
     if len(pages) == 2:
         ja, en = pages["ja"], pages["en"]
-        if list(ja) != list(en):
-            missing = [u for u in ja if u not in en]
-            extra = [u for u in en if u not in ja]
-            errors.append(f"{USECASES['en']}: the rows differ from {USECASES['ja']} (missing {missing}, extra {extra}, "
-                          f"or another order); list the same uc-… rows in the same order")
+        seq_ja = [(r["uid"], r["unsupported"]) for r in ja]
+        seq_en = [(r["uid"], r["unsupported"]) for r in en]
+        if seq_ja != seq_en:
+            k = next((i for i, (a, b) in enumerate(zip(seq_ja, seq_en)) if a != b), min(len(seq_ja), len(seq_en)))
+            where = f"line {en[k]['no']}" if k < len(en) else "the end"
+            errors.append(f"{USECASES['en']}: the rows differ from {USECASES['ja']} from row {k + 1} ({where}); "
+                          f"list the same uc-… rows, supported or not, in the same order")
         else:
-            for uid, row in ja.items():
-                if row["keys"] != en[uid]["keys"]:
-                    errors.append(f"{USECASES['en']}:{en[uid]['no']}: {uid}: the chapters or examples it links to "
-                                  f"differ from {USECASES['ja']}:{row['no']}")
+            for a, b in zip(ja, en):
+                if a["keys"] != b["keys"]:
+                    errors.append(f"{USECASES['en']}:{b['no']}: {b['uid']}: the chapters or examples it links to "
+                                  f"differ from {USECASES['ja']}:{a['no']}")
     for lang, rel in GUIDE.items():
         path = root / rel
         if lang not in pages:
@@ -765,7 +794,6 @@ def check_usecases(root: Path) -> tuple[list[str], list[str]]:
         errors.append(f"{GUIDE['en']}: the use-case rows of {GUIDE_TASKS['en'][3:]!r} ({tasks['en']}) differ from "
                       f"{GUIDE['ja']} ({tasks['ja']})")
     return errors, notes
-
 
 
 def md_files(root: Path) -> list[str]:
