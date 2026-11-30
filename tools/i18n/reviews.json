@@ -2660,18 +2660,18 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "d99bd52421f90bbe9ab312a79f7de00c42390068a7f1896830abbceab13ab3d8",
-      "target_sha256": "f520fa7d7990819905ba2f3bdf0f40188437eefad292c84a5716a48cdb5d6a9a",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
+      "source_sha256": "3e60a1d3e352fc9a23f41337d1e567c7196b409fc829a845858f78cbf94a3562",
+      "target_sha256": "8890691d848a808f9a823fed2f7c8e288210478fbe1d3c074e80b7ae439ad178",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_island/figs/slr.png",
       "target": "examples/freshlens_island/en/figs/slr.png",
-      "source_sha256": "3f2fb9658e5241fce719741b126578d70080ea416fdc8d363d069b2eed81af46",
-      "target_sha256": "09e73bce21a8061c821e69a2d6a8328c9220e92e21e7251de9a1184f5f53fc8f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "source_sha256": "cc00ee56091bcf52014f543964cdb994422221843691979e60f050c8aad4f313",
+      "target_sha256": "baf3773e624ecd47faad81459fdeccc5d62c41ddc010dd249b563d2ad88bde74",
+      "reviewer": "Claude (Claude Code session; figure redrawn by the same script from the rerun results, labels unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -5351,9 +5351,9 @@
     {
       "source": "test/freshlens/README.md",
       "target": "test/freshlens/en/README.md",
-      "source_sha256": "631d7024911d8dc7006cb7896a46e177e17ee441bc58ac1de54677db2cc8c0aa",
-      "target_sha256": "7153fe0a9468d53d4d736bc8be191c883566becb3be29edcbaec9b541069647f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "a1d48ec76c4124c4159a604b24c746144e4e46dc32b002f51d81755606edb273",
+      "target_sha256": "78abfbb0716bb713e012804d28c3ad250afe5e920d86e41dbab38a5fcc52ce8e",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },

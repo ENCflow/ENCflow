@@ -131,8 +131,9 @@ wedge one or two cells wide along the coast.
 - **Time to reach the steady state**: the salt volume settles within 0.1 % in about 450–500 hours in case 1 and about
   45 hours in case 2. Even in the steady state, salt water keeps entering and leaving within the same time step at
   the sea boundary (in case 1 about 0.019 m³ each way in 50 hours, some 1.5 % of the 1.3 m³ of fresh water flowing
-  out in the same time). In a boundary cell, the outflow of fresh water lowers the water table and the exchange with
-  the sea in the next direction then lets salt water in; the net flow is zero in the steady state.
+  out in the same time). This is because the sea boundary and the lateral flow of the salt zone evaluate the head of
+  a boundary cell at different moments (the state after the lateral flow and the copy taken just before it;
+  developer.md sec. 149.6); the net flow is zero in the steady state.
 - **Corners where a side wall of the domain meets the sea**: the exchange at the sea boundary does not transfer the
   shares of blocked diagonals to the axis edges (the `f_gw_opening` of the lateral flow applies only to edges between
   land cells), so in corner cells where a side wall of the domain meets the sea the transmissivity of the exchange

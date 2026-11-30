@@ -29,7 +29,7 @@ recharge. What this simplification gets right and what it does not are shown tog
 - When the sea level is raised by +0.5 or +1.0 m, the lens of an island with a cliff coast and a coastline that does
   not move just rises with the sea and its fresh-water volume hardly changes (+0.3 % at most), it increases slightly on
   an island with a shallow impermeable base (+2.3 %, +3.5 %), and on a low island where land below sea level becomes
-  sea it falls to 68 % and 26 % while the area falls to 80 % and 43 %. What decides the difference is whether the
+  sea it falls to 67 % and 26 % while the area falls to 80 % and 43 %. What decides the difference is whether the
   coastline retreats and whether the water table can rise with the sea (a mock experiment that cannot be validated).
 
 ## The island and the aquifer
@@ -144,8 +144,8 @@ Elevation of the 2,000 mS/m surface at the observation wells, and the model inte
   the ellipse, the same finding as in [test/freshlens](../../../test/freshlens/en/README.md).
 - The salt-water volume has settled after 60 years (the change in the last 10 years is 0.01–0.05 % of the change over
   60 years). In the cells next to the sea, 100,000–200,000 m³ of salt water per year goes in and out (1.3 % of the
-  recharge; the net is zero), a characteristic of the discretization that exchanges with the sea one direction after
-  another ("Constraints and notes" in the [users guide](../../../docs/en/users_guide/salt.md)).
+  recharge; the net is zero), a characteristic of the discretization in which the sea boundary and the lateral flow of the salt zone
+  evaluate the head of the same cell at different moments ("Constraints and notes" in the [users guide](../../../docs/en/users_guide/salt.md)).
 
 ### The mock experiment of sea-level rise
 
@@ -164,8 +164,8 @@ and water table at +1.0 m are drawn as dashed lines).
 | | +0.5 m | 18.44 | 20.93 | 1.023 | 1.017 | 0.738 | −8.00 (base) |
 | | +1.0 m | 18.44 | 21.19 | 1.035 | 1.025 | 1.237 | −8.00 (base) |
 | Low island | 0 m | 18.44 | 21.22 | 1 | 1 | 0.236 | −9.46 |
-| | +0.5 m | 14.84 | 14.36 | 0.677 | 0.729 | 0.710 | −7.76 |
-| | +1.0 m | 7.96 | 5.49 | 0.259 | 0.276 | 1.155 | −5.04 |
+| | +0.5 m | 14.84 | 14.22 | 0.670 | 0.729 | 0.705 | −7.69 |
+| | +1.0 m | 7.96 | 5.46 | 0.257 | 0.276 | 1.150 | −4.98 |
 
 (The fresh-water volume is effective porosity × the sum of the fresh-water thickness. The exact solution is the
 Dupuit–Ghyben–Herzberg solution of an elliptical island; for the low island it is taken for the ellipse of the land that
@@ -181,13 +181,12 @@ remains.)
   +3.5 %; +1.7 % and +2.5 % in the exact solution). This holds where the ground is high and the water table can rise
   freely.
 - **Low island**: land below sea level becomes sea, and with the island area reduced to 80 % and 43 %, the fresh-water
-  volume falls to 68 % and 26 %. It falls more than the area because the lens also becomes thinner with the size of the
+  volume falls to 67 % and 26 %. It falls more than the area because the lens also becomes thinner with the size of the
   island (in the exact solution the volume is proportional to the cube of the size of the island: 73 % and 28 %). On
   low land at the coast the water table reaches the ground and seepage flows to the sea (34 cells at +0.5 m, 26 cells
-  at +1.0 m), so the water table is capped by the topography (topography-limited in Michael et al. 2013). That the
-  modelled ratio is smaller than the exact one includes this cap (the exact solution does not consider the height of
-  the ground) and the discretization characteristic of the interface in cells with seepage ("Reading the results and
-  limitations" below; 2–3 % less fresh water than with an interface that follows the Ghyben–Herzberg relation).
+  at +1.0 m), so the water table is capped by the topography (topography-limited in Michael et al. 2013). The modelled
+  ratio is smaller than the exact one, presumably because of this cap (the exact solution does not consider the height
+  of the ground).
 
 ![Fresh-water volume over time after the sea level is raised at once](figs/slr_time.png)
 
@@ -243,11 +242,11 @@ hydraulic conductivity and recharge of Tarama Island reaches the base; it is not
   saved state with a changed sea mask, the newly created sea cells do not get the water column of the sea; developer.md
   sec. 149).
 - **Seepage on the coast of the low island**: on the low island with a raised sea level, the water table reaches the
-  ground in the land cells at the coast, and the seepage flows to the sea as shallow-water flow. In these cells the
-  in-and-out of salt water at the sea boundary grows to about half of the recharge, and the inland interface settles
-  0.1–0.2 m above the Ghyben–Herzberg position (2–3 % less fresh water; a characteristic of the
-  discretization that exchanges with the sea one direction after another, which changes with the time step; 1–4 cm in
-  runs without seepage; handoff 00au).
+  ground in the land cells at the coast, and the seepage flows to the sea as shallow-water flow. The head of these cells
+  includes the ponded depth, and the inland interface follows the Ghyben–Herzberg relation (mean −0.003 m, at most
+  0.004 m; the cells next to the sea are within 0.07 m with the head that includes the ponded depth). Measured with the
+  water table derived from the output Hg, the cells next to the sea seem up to 0.5 m off, because at the time of output
+  the cell is slightly below full and the ponded depth is not part of the head (a difference in how it is measured).
 
 ## Related documents
 
