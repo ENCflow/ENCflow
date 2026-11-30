@@ -308,9 +308,10 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
-| [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | — |
+| [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [freshlens_island](../../examples/freshlens_island/README.md)<br>[freshlens_lab](../../examples/freshlens_lab/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
+| [海面上昇による淡水レンズ・沿岸帯水層の変化](#uc-sea-level-rise) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md)+[中断と再開](restart.md) | [freshlens_island](../../examples/freshlens_island/README.md) |
 | [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [河口堰と周辺地盤の塩水化](#uc-barrage) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md) |
 | [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | — |
@@ -330,7 +331,19 @@
   くさびの誘引とアップコーニングは側方流動と塩水層の力学が表す。
 
 <a id="uc-freshwater-lens"></a>**淡水レンズ(島嶼・砂州)**
-- 涵養(降雨と Green-Ampt)と海域マスク。レンズの厚さは涵養と K_sh の比で決まる(スピンアップを勧める)。
+- 涵養を雨で与え(浸透能の大きい Green-Ampt で地下へ)、f_salt_gw = 1・f_gwlateral = 1 と海域マスク・潮位。初期を海面まで
+  全層塩水(fn_salt_hgs0)にして定常まで回す(有効間隙率 × レンズの厚さ / 涵養 の 10 倍ほどの時間)。
+- 島の幅 / Δx が 20 程度で、レンズの厚さに数 % の誤差がある(一次の精度。[test/freshlens](../../test/freshlens/README.md))。
+  界面は鋭利で(海水 50 % 程度の等濃度面に当たる)、混合の遷移帯は表さない。幅と深さが同じ程度の水槽の鉛直の流れは
+  表せない([freshlens_lab](../../examples/freshlens_lab/README.md))。
+
+<a id="uc-sea-level-rise"></a>**海面上昇による淡水レンズ・沿岸帯水層の変化**
+- 定常のレンズの保存状態から潮位を上げて再開する(f_state_restore = 2)。海岸線が動くときは、海面ごとに海域マスクを
+  作って全層塩水から計算する(保存状態から海域マスクを変えると、新しく海にしたセルに海の水柱が入らない。handoff 00au)。
+- レンズの持ち上がり(海岸線が動かなければ体積はほぼ変わらない)・浅い基盤の上でのわずかな増加・海岸線の後退による縮小が
+  表せる。遷移帯の広がり・越波・蒸発散の変化は扱っていない。
+- 地下水面が地表に出た海岸の湧水は浅水流で海へ流れる(時間刻みを浅水流のクーラン数で決める)。湧水のあるセルでは、界面が
+  Ghyben–Herzberg の関係より高く出る離散化の特性がある(handoff 00au)。
 
 <a id="uc-salt-wedge"></a>**河口の塩水くさび**
 - f_salt_surf = 1 に、河川の流入(淡水)と潮位(塩水)を与える。

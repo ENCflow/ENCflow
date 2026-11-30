@@ -68,7 +68,8 @@
   salt_ni = 0.025
 
   ! Initial surface salt-layer thickness (specified as part of the
-  ! existing h; clipped to min(h, value))
+  ! existing h; clipped to min(h, value)). Not used when starting from
+  ! a saved state (f_state_restore); the same holds for salt_hgs0 below
   salt_hss0 = 0.0
   !fn_salt_hss0 = "hss0.txt"
 

@@ -356,9 +356,10 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
+| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Pumping-induced intrusion, salinization of wells](#uc-upconing) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
-| [Freshwater lenses (islands, barrier spits)](#uc-freshwater-lens) | [Fresh and salt water layers](salt.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | — |
+| [Freshwater lenses (islands, barrier spits)](#uc-freshwater-lens) | [Fresh and salt water layers](salt.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[freshlens_lab](../../../examples/freshlens_lab/en/README.md)<br>[test/freshlens](../../../test/freshlens/en/README.md) |
+| [Changes of freshwater lenses and coastal aquifers with sea-level rise](#uc-sea-level-rise) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md) |
 | [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Estuary barrages and salinization of nearby ground](#uc-barrage) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
 | [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | — |
@@ -378,8 +379,24 @@ in Part I of the user's guide.
   admixture, and the drawing of the wedge and upconing are represented by lateral flow and the dynamics of the salt layer.
 
 <a id="uc-freshwater-lens"></a>**Freshwater lenses (islands, barrier spits)**
-- Recharge (rain and Green-Ampt) with the sea mask. The lens thickness is set by the ratio of recharge to K_sh (a spin-up is
-  recommended).
+- Give the recharge as rain (into the ground through Green-Ampt with a large infiltration capacity), with f_salt_gw = 1,
+  f_gwlateral = 1, the sea mask and the tide. Start from salt water throughout up to sea level (fn_salt_hgs0) and run to the
+  steady state (about 10 times effective porosity × lens thickness / recharge).
+- With island width / Δx of about 20 the lens thickness has an error of a few percent (first-order accuracy;
+  [test/freshlens](../../../test/freshlens/en/README.md)). The interface is sharp (it corresponds to an isochlor of about 50 %
+  seawater) and the mixed transition zone is not represented. The vertical flow in a tank whose width and depth are of similar
+  size cannot be represented ([freshlens_lab](../../../examples/freshlens_lab/en/README.md)).
+
+<a id="uc-sea-level-rise"></a>**Changes of freshwater lenses and coastal aquifers with sea-level rise**
+- Restart from the saved state of a steady lens with a higher tide level (f_state_restore = 2). When the coastline moves,
+  build the sea mask for each sea level and run from salt water throughout (if the sea mask is changed when restarting from a
+  saved state, the cells that newly become sea do not get the water column of the sea; handoff 00au).
+- The lifting of the lens (its volume hardly changes if the coastline does not move), a slight increase over a shallow base and
+  its shrinking by the retreat of the coastline can be represented. The spreading of the transition zone, wave overwash and
+  changes of evapotranspiration are not handled.
+- Seepage where the water table reaches the ground at the coast flows to the sea as shallow-water flow (choose the time step by
+  the shallow-water Courant number). In cells with seepage the interface comes out above the Ghyben–Herzberg position, a
+  characteristic of the discretization (handoff 00au).
 
 <a id="uc-salt-wedge"></a>**Salt-water wedges in estuaries**
 - f_salt_surf = 1 with river inflow (fresh water) and tide (salt water).

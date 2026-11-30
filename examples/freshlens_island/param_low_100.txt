@@ -1,0 +1,91 @@
+!======================================================================
+! freshlens_island: 海面上昇の模擬実験: 低い島で海面 +1.0 m
+!   param_tarama.txt と同じ楕円で、地盤高が海岸 0.3 m から中央 2.3 m へ上がる仮想の低い島。帯水層の底 −45 m、
+!   K = 2e-2 m/s、涵養 500 mm/年。海面 1.0 m で地盤高がそれ以下の陸は海になり(gen_case.py の海域マスク)、
+!   島が縮む。海面ごとに、初期は海面まで全層が塩水で 60 年計算して定常のレンズを比べる(保存状態からの
+!   再開で海域マスクを変えると、新しく海にしたセルに海の水柱が入らないため。developer.md §149)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 500.0              ! 時間刻み (s)。地下水の側方流の安定条件 1052 s 以下。海面を上げた低い島では海岸で地下水面が
+                            ! 地表に出て湧水(水深 1 cm 以下)が流れるので、その浅水流のクーラン数が 1 未満になるように
+                            ! (海面 +1.0 m で 0.75 ほど。比べるため海面 0 m も同じ刻み)
+  t0 = 0
+  tt_c = "21915d"           ! 計算終了時刻(60 年 = 21915 日)
+  dt_disp_c = "1826.25d"    ! 画面表示の間隔(5 年)
+  dt_file_c = "365.25d"     ! 分布出力の間隔(1 年)
+  dt_recrd_c = "365.25d"    ! 塩水の台帳 salt.csv の記録間隔(1 年)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data'
+  dir_result = 'result_low_100'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率、界面 = 底 + Hgs / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 1           ! クーラン数が 1 を超えたら止める(既定。低い島では海岸の湧水が地表を流れる)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0               ! 地表は乾いた状態から
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 33
+  ny = 25
+  dx = 200.0
+  dy = 200.0
+  f_ztype = 1
+  fn_z = 'z_low_100.txt'      ! 地盤高 (m)(gen_case.py)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2            ! 領域マスクを海域マスクから作る
+  fn_sw = 'sw_low_100.txt'    ! 島の外(と海面以下の陸)が海
+  f_sdtype = 1
+  fn_sd = 'sd_low_100.txt'    ! 土層厚 = 地盤高 − 帯水層の底 (m)
+  sy0 = 0.17                ! 有効間隙率(山田ら 2009 の平均 17.1 %。石田ら 2010 が引用)
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 0.057039  ! 涵養 500 mm/年(一定。降雨から蒸発散を引いた分を直接与える)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 1.00              ! 海面 (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(涵養をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3600.0       ! 1e-3 m/s(涵養より十分大きい)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 72000.0    ! K = 2e-02 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(海岸の湧水は淡水として扱う。f_salt_exch = 0 になる)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+  fn_salt_hgs0 = 'hgs0_low_100.txt'  ! 初期は海面まで全層が塩水
+/

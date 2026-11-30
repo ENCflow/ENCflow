@@ -52,7 +52,9 @@ module m_saltwater
   !      ため(先に配分すると届いた塩水が整合クランプで消える。§47.5)
   !  (4) 地下の海側境界: 海域セル(sw>0)を「全塩水・水位 = 潮位」の
   !      規定水頭とし、塩水は双方向(hg と hgs を同時更新)、淡水は
-  !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ
+  !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ。界面厚は
+  !      塩水・淡水とも両側の平均を上流側でキャップ(淡水は海側 0 なので
+  !      陸側の半分。§149.2)
   !  (5) 海域セルの hss 維持(hss = h。移流フックの風上濃度が
   !      「海water = 全塩水」を読むため。潮位更新に対し 1 ステップ遅れ)
   !
@@ -69,7 +71,8 @@ module m_saltwater
   !
   ! 【初期値】salt_hss0(既存 h のうち塩水と見なす厚。min(h, 値))/
   !  salt_hgs0(塩水の追加投入 = hgs と hg の両方に加算)。分布はマップ
-  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は復元値が勝つ
+  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は置かない(復元値が勝つ。
+  !  2026-11-30 までは hgs0 を復元した hg に加算していた。§149.1)
   !
   ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面)。
   !  restore 時に自ファイルが無ければ par_stop(契約5)
@@ -321,15 +324,24 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     allocate(s%fxsli(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%fxslo(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
-  if (len_trim(fn_salt_hss0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
-  else if (salt_hss0 > 0.0) then
-    s%hss(:,:) = salt_hss0
-  end if
-  if (len_trim(fn_salt_hgs0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
-  else if (salt_hgs0 > 0.0) then
-    s%hgs(:,:) = salt_hgs0
+  ! 初期値は保存状態から始めるときは置かない(復元値が勝つ。gwflow の gw_sat0 と同じ
+  ! 意味論。hgs0 は合計 hg にも加算するので、置くと復元した hg に初期の塩水が二重に
+  ! 足されていた。developer.md §149.1)。判定は namelist 由来で全ランク同一
+  if (p%f_state_restore <= 0) then
+    if (len_trim(fn_salt_hss0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
+    else if (salt_hss0 > 0.0) then
+      s%hss(:,:) = salt_hss0
+    end if
+    if (len_trim(fn_salt_hgs0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
+    else if (salt_hgs0 > 0.0) then
+      s%hgs(:,:) = salt_hgs0
+    end if
+  else if (len_trim(fn_salt_hss0) > 0 .or. len_trim(fn_salt_hgs0) > 0 &
+           .or. salt_hss0 > 0.0 .or. salt_hgs0 > 0.0) then
+    call par_info("saltwater: salt_hss0 / salt_hgs0 are not used when restoring " &
+                  // "(the saved state is used)")
   end if
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
@@ -1091,7 +1103,8 @@ end subroutine
 !----------------------------------------------------------------------
 ! 地下の海側境界(規定水頭の交換。owner-compute のセル局所処理)
 !   海域セル = 全塩水・水位 = 潮位(s%e)。塩水は双方向(hg と hgs を
-!   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する
+!   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する。
+!   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)
 !----------------------------------------------------------------------
 subroutine gw_sea_exchange(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -1154,10 +1167,15 @@ subroutine gw_sea_exchange(sl, g, s, dts)
             end if
           end if
         end if
-        ! 淡水流出(η_land > 潮位のとき。海に淡水は存在しないため流入なし)
+        ! 淡水流出(η_land > 潮位のとき。海に淡水は存在しないため流入なし)。
+        ! 界面の淡水飽和帯厚は、陸側の淡水厚 bf と海側の淡水厚 0 の算術平均を上流側
+        ! (陸)でキャップした 0.5·bf(上の塩水の交換・層1の側方流 lateral_core の界面厚と
+        ! 同じ規則)。2026-11-30 までは陸側の bf そのもので、海岸で淡水厚が 0 になる
+        ! Dupuit–Ghyben–Herzberg の解に対して境界の通水能が 2 倍になり、淡水レンズが
+        ! 薄く出ていた(test/freshlens。§149.2)。乾燥判定は陸側の bf のまま
         bf = (s%hg(i,j) - s%hgs(i,j)) * sl%sw%syinv
         if (etac > etasea .and. bf > sl%sw%eps) then
-          fx = sl%sw%ksh * bf * (etac - etasea) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
+          fx = sl%sw%ksh * (0.5 * bf) * (etac - etasea) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
           fx = min(fx, (etac - etasea) * sl%sw%sy, s%hg(i,j) - s%hgs(i,j))
           if (fx > 0.0) s%hg(i,j) = s%hg(i,j) - fx
         end if
