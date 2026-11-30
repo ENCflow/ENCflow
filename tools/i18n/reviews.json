@@ -491,9 +491,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "f00ce342ec38d3e4c126e60bd71e93437e27e916f10ae940b9114339d8c42172",
-      "target_sha256": "a48e44e481588a8c0c3d65b51c2ecd01e5056a1e593f47b4ffc569af35d0be8b",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix (provisional): changed passages written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "8e0f0084e588ca7e9fa4d9a56ef909034d4887afb0341b955d4a647296a45189",
+      "target_sha256": "31e10dc938482c83ffe8939a8cd3dd7571cc75ad151ee16be9228ed882d558a5",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2660,9 +2660,9 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "58bb4fe6675654ec3849de8e3d975ae8e108d9f33545312cec41252b8b734e78",
-      "target_sha256": "3e0b0386595391ddceb679cc7b39529f6ce1eaab9bbc962ded25fa2a1f54b6f4",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix (provisional): changed passages written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "d99bd52421f90bbe9ab312a79f7de00c42390068a7f1896830abbceab13ab3d8",
+      "target_sha256": "f520fa7d7990819905ba2f3bdf0f40188437eefad292c84a5716a48cdb5d6a9a",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2696,36 +2696,36 @@
     {
       "source": "examples/freshlens_lab/README.md",
       "target": "examples/freshlens_lab/en/README.md",
-      "source_sha256": "d72cc4e797293e3fa80aa0313deab1109963636e37acaf5b87f510c0441273d6",
-      "target_sha256": "a200a7e6470f774dcfecf2ba412beaf79d8fe784f1eeba5b27360871e6f303ad",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix (provisional): changed passages written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "06bb6e21ca7f07079d0678c804a76f81cabc981cf0d36ef1e60bff58c641375e",
+      "target_sha256": "7171b43a1f465cbe5aadd768c0ecda6bddc1dd61853df8837916f56776060d0d",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_lab/figs/arrival.png",
       "target": "examples/freshlens_lab/en/figs/arrival.png",
-      "source_sha256": "6569610c1778dccb265f354cfc3d9a31ec86c7d692a36c08b0575e33c74c4889",
-      "target_sha256": "3d1f7bde71ea6aa81f8dd1d608ac891e94135f383817d9a16ec473ce3e99e269",
-      "reviewer": "Claude (Claude Code session; figures redrawn by the same script from the rerun results, labels unchanged)",
+      "source_sha256": "6c9e0c88dad84e952cb0bbadf4857d3b390a1972b660fd955c426ce8d4602602",
+      "target_sha256": "583f7ccf85dd0de0cb2d0616f60e93ff6912df469dcebbdeee9383509c4a3d27",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_lab/figs/section.png",
       "target": "examples/freshlens_lab/en/figs/section.png",
-      "source_sha256": "db9415f587fcc9b98cf64aeaee1d70fad805c9923448f5cf4ff791948d005578",
-      "target_sha256": "7d0600ffb246481dbe7e221e764a630ecea64574e1cfde10390b5437419cf957",
-      "reviewer": "Claude (Claude Code session; figures redrawn by the same script from the rerun results, labels unchanged)",
+      "source_sha256": "aba2b26d0ebe04f070041183df687e4540f95242366c6ce7ca4afe9aaab4ea3b",
+      "target_sha256": "24c25f868e17cd67eb55d8d91a48dfb2ffd154caca9b749f6a035fc061709e8e",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_lab/figs/steady.png",
       "target": "examples/freshlens_lab/en/figs/steady.png",
-      "source_sha256": "48fe64fe09b765c460337eba5f5ca5bdb82fa59e9876208fef554ff35aabd288",
-      "target_sha256": "db8400cf93953c372d92894a282155f4b2284ea93895bc9a036232ac14cbe1e7",
-      "reviewer": "Claude (Claude Code session; figures redrawn by the same script from the rerun results, labels unchanged)",
+      "source_sha256": "51085e6d057ba426db380aeb8ecbfd26427cab6110b42c2c118c50aa65fae1f5",
+      "target_sha256": "b5cb4526657186a9723d178f44b504335b03d749b82ffa7acc5dae0a9d7c950c",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },

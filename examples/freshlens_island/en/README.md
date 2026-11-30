@@ -231,7 +231,7 @@ hydraulic conductivity and recharge of Tarama Island reaches the base; it is not
   cited by Ishida et al. 2010). An elliptical, uniform island can only produce a symmetric lens.
 - **Discretization error**: with Δx = 200 m (1/10 of the short semi-axis) the lens thickness has an error of a few
   percent (in [test/freshlens](../../../test/freshlens/en/README.md), the circular island at the same grid ratio differs
-  from Strack's solution by −3.0 % in the gradient of Φ).
+  from Strack's solution by −2.75 % in the gradient of Φ).
 - **Constant recharge**: seasonal and year-to-year differences in rain, the temporary thickening of the lens by
   typhoon rain (about 1.6 m in Ishida et al. 2013), evapotranspiration and land use are not represented. Neither is the
   tide (the tidal amplitude of the groundwater level at the centre of the island is a few centimetres; Ishida et al.

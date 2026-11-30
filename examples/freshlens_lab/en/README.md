@@ -27,7 +27,7 @@ with the paper's equations.
   above the water table ("Reading the results and limits" below).
 - Evaluating the equations of the paper's §5.2 with the paper's values puts the central interface of the steady
   state with 1/10 of the rain 0.19 m above the bottom (the paper states 0.15 m). The model (Δx = 0.1 m, 600 hours)
-  gives 0.203 m.
+  gives 0.198 m.
 
 ## Setup of the experiment and the model
 
@@ -81,8 +81,8 @@ dashed line is compared).
 
 | Column (distance from the partition) | A (0.1 m) | B (0.2 m) | C (0.3 m) | D (0.5 m) | E (0.7 m) | F (0.9 m) | G (1.1 m) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| How much earlier the model is than the resistance sensors (mean, h) | 1.88 | 1.60 | 1.27 | 1.21 | 1.33 | 1.09 | 0.66 |
-| Range (h) | 1.13–2.30 | 1.35–1.91 | 0.98–1.46 | 0.85–1.48 | 1.19–1.45 | 0.90–1.26 | 0.46–0.88 |
+| How much earlier the model is than the resistance sensors (mean, h) | 1.88 | 1.61 | 1.27 | 1.21 | 1.33 | 1.09 | 0.66 |
+| Range (h) | 1.13–2.30 | 1.35–1.91 | 0.99–1.46 | 0.86–1.48 | 1.19–1.46 | 0.90–1.27 | 0.46–0.88 |
 | Number of sensors compared | 6 | 7 | 8 | 8 | 8 | 8 | 6 |
 
 | Sampling point (Table 2) | Position (x, height) | Observed: interval in which EC fell below 2,000 | Model |
@@ -103,7 +103,7 @@ squares of time and height) is:
 | | Observed (Table 4) | Model 0.42 | Model 0.38 | Model 0.46 | Model 0.42, salt water 1030 |
 |---|---:|---:|---:|---:|---:|
 | Descent rate (m/h) | 0.112 | 0.113 | 0.125 | 0.103 | 0.112 |
-| Central interface after 4.5 hours (m) | between 0.545 and 0.475 | 0.422 | 0.389 | 0.452 | 0.423 |
+| Central interface after 4.5 hours (m) | between 0.545 and 0.475 | 0.422 | 0.388 | 0.451 | 0.422 |
 
 ### Sections
 
@@ -129,12 +129,12 @@ the paper).
 |---|---:|---:|
 | Equations (5)–(7) of the paper with the paper's values | 0.190 | 0.8698 |
 | Value stated in the paper | 0.15 | — |
-| Model (Δx = 0.1 m, 600 hours) | 0.203 | 0.8694 |
+| Model (Δx = 0.1 m, 600 hours) | 0.198 | 0.8695 |
 
 Evaluating the paper's equations with the values written in the paper (H = 0.85 m, L = 2.2 m, ρs/ρf = 1.03,
 N = 1.89×10⁻³ mm/s, K = 1.7×10⁻⁴ m/s) puts the central interface at 0.19 m, which does not match the 0.15 m stated in
-the paper (K = 1.5×10⁻⁴ m/s gives 0.15 m; the paper does not show which values it used). The model is within 1.3 cm
-(1.9 % of the lens thickness) of the value of the paper's equations, a difference of the size of the grid
+the paper (K = 1.5×10⁻⁴ m/s gives 0.15 m; the paper does not show which values it used). The model is within 0.8 cm
+(1.2 % of the lens thickness) of the value of the paper's equations, a difference of the size of the grid
 discretization ([test/freshlens](../../../test/freshlens/en/README.md) checks this against the solutions of the same
 equations for elliptical and circular islands).
 
