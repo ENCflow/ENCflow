@@ -18,10 +18,11 @@
   Check_saltledger.py exin RESDIR AREA INFIL VSURF
       浸透の配分: 最後の行で infil = INFIL、地表の体積 = VSURF、地下の体積 = INFIL(m3)、gvadj = 0(家屋の
       空隙率のセルでも、受け渡しは体積が合うように換算するので丸めの範囲で 0。developer.md §148.7)。
-  Check_saltledger.py lock RESDIR NX NY DX N GVFILE IE FRAC
-      家屋の空隙率のセルを流れる重力流: 地表の体積が全行で最初の値のまま、整合クランプで消えた量 lost_surf が
-      体積の 2e-6 以下、分布 N から数えた Σ hss·gv·A(GVFILE の空隙率)が台帳の体積に一致し、東(列 IE〜NX)へ
-      広がった塩水が全体の FRAC 以上(developer.md §148.8)。
+  Check_saltledger.py lock RESDIR NX NY DX N AXIS K FRAC
+      家屋の空隙率・サブグリッド河道幅のセルを流れる重力流: 地表の体積が全行で最初の値のまま、整合クランプで
+      消えた量 lost_surf が体積の 2e-6 以下、分布 N から数えた Σ hss·gv·wfrac·A(重みは出力 A0000.bil の
+      gv·wfrac)が台帳の体積に一致し、広がった側(AXIS = x なら列 K〜NX、y なら上から K 行 = 北)の塩水が全体の
+      FRAC 以上(developer.md §148.8・§148.9)。
   Check_saltledger.py well RESDIR QT
       塩水だけの帯水層から汲む井戸: 最後の行で、out_pump が需要 QT(流量 × 時間。m3)の 9 割以上・QT 以下
       (塩水が井戸に届くまでは汲めない)、地下の整合クランプ lost_gw が海からの流入の 1e-6 以下
@@ -153,21 +154,26 @@ def check_exin(args):
 
 def check_lock(args):
     res, nx, ny, dx, n = args[0], int(args[1]), int(args[2]), float(args[3]), int(args[4])
-    gvfile, ie, frac = args[5], int(args[6]), float(args[7])
+    axis, kk, frac = args[5], int(args[6]), float(args[7])
     L = read_ledger(res)
     vol = L[0]["vol_surf_m3"]
     dev = max(abs(v["vol_surf_m3"] - vol) for v in L)
     ok = line(dev <= TOL * vol, f"地表の塩水の体積が {vol:.4e} m3 のまま(差の最大 {dev:.2e} m3)")
     v = L[-1]
     ok = line(abs(v["lost_surf_m3"]) <= TOL * vol, f"整合クランプで消えた量 lost_surf {v['lost_surf_m3']:.2e} m3") and ok
-    gv = [list(map(float, ln.split())) for ln in open(gvfile) if ln.strip()]
+    w = read_bil(f"{res}/A0000.bil", nx, ny)         # gv·wfrac(台帳の地表の体積の重み)
     s = read_bil(f"{res}/Hss{n:04d}.bil", nx, ny)
     area = dx * dx
-    tot = sum(s[j][i] * gv[j][i] * area for j in range(ny) for i in range(nx))
-    east = sum(s[j][i] * gv[j][i] * area for j in range(ny) for i in range(ie - 1, nx))
+    tot = sum(s[j][i] * w[j][i] * area for j in range(ny) for i in range(nx))
+    if axis == "x":
+        part = sum(s[j][i] * w[j][i] * area for j in range(ny) for i in range(kk - 1, nx))
+        where = f"東(列 {kk}〜{nx})"
+    else:
+        part = sum(s[j][i] * w[j][i] * area for j in range(kk) for i in range(nx))
+        where = f"北(上から {kk} 行)"
     ok = line(abs(tot - v["vol_surf_m3"]) <= 1.0e-5 * vol,
-              f"分布から数えた Σ hss × gv × A = {tot:.4e} m3(台帳 {v['vol_surf_m3']:.4e} m3)") and ok
-    ok = line(east >= frac * tot, f"東(列 {ie}〜{nx})へ広がった塩水 {east:.4e} m3 = 全体の {east / tot:.3f}(下限 {frac})") and ok
+              f"分布から数えた Σ hss × gv × wfrac × A = {tot:.4e} m3(台帳 {v['vol_surf_m3']:.4e} m3)") and ok
+    ok = line(part >= frac * tot, f"{where}へ広がった塩水 {part:.4e} m3 = 全体の {part / tot:.3f}(下限 {frac})") and ok
     return ok
 
 

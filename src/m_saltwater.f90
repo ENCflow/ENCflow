@@ -104,7 +104,7 @@ module m_saltwater
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, wfr_of
-  use m_swflow_enc, only : gv_edge          ! 家屋の空隙率の辺の通過率(底層重力流。§148.8)
+  use m_swflow_enc, only : gv_edge, chn, chn_width_cap   ! 辺の通過率・河道幅のキャップ(重力流。§148.9)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
                                gwflow_lateral_geom_get, gwflow_lateral_layer1_get, &
                                gwflow_lateral_open_get
@@ -542,9 +542,11 @@ end subroutine
 !     q = (1/n_i)·hse^{5/3}·sqrt(|ΔΦ|·rdr)·sign·wl(|ΔΦ| < eps_h は線形化)
 !   安定条件は ∂Φ/∂hss = ε の線形化枝で評価し、適応サブサイクリング
 !   (分割数は hss 最大値の allreduce から全ランク同一に決める)
-!   家屋の空隙率(fn_gv)のセルは、水の連続式と同じ規則で数える: 辺の流量に辺の通過率
-!   (両側の空隙率の調和平均 gv_edge)を掛け、セルの塩水層の厚さ(空隙の柱)の変化は
-!   流量 × Δt / (A·gv)。安定条件の係数には 通過率 ÷ セルの空隙率 の最大(< 2)を掛ける(§148.8)
+!   家屋の空隙率(fn_gv)・サブグリッド河道幅(fn_width)のセルは、水の連続式と同じ規則で数える:
+!   辺の流量に辺の倍率(空隙率の通過率 gv_edge × 河道—河道の辺の幅キャップ
+!   chn_width_cap)を掛け、セルの塩水層の厚さの変化は 流量 × Δt / (A·gv·wfrac)
+!   (空隙の柱・河道の平面)。安定条件の係数には 辺の倍率 ÷ セルの平面の率 の最大を
+!   掛ける(§148.8・§148.9)
 !----------------------------------------------------------------------
 subroutine surf_gravity_current(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -564,21 +566,25 @@ subroutine surf_gravity_current(sl, g, s, dts)
   have_swall = allocated(g%zswall)
 
   ! --- 分割数(全ランク同一。hss=0 なら何もしない) ---
-  !     hmax(2) は家屋の空隙率のときの安定条件の係数(辺の通過率 ÷ セルの空隙率の最大。§148.8)
-  gva = s%gv_gw
+  !     hmax(2) は家屋の空隙率・河道幅のときの安定条件の係数(辺の倍率 ÷ セルの平面の率
+  !     の最大)。乾いたセル(h ≤ eps)を含む辺は数えない(重力流は h を変えず、乾いた
+  !     セルの辺には受け側の容量の制限で流れが立たない。細い河道のセルと乾いた堤内地の
+  !     辺で分割数を増やさない。§148.9)
+  gva = s%gv_gw .or. chn%have_width
   hmax(:) = 0.0
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       hmax(1) = max(hmax(1), s%hss(i,j))
-      if (gva) then
+      if (gva .and. s%h(i,j) > sl%sw%eps) then
         do k = 1, 8
           in = i + din(k)
           jn = j + djn(k)
           if (g%x(in,jn) <= 0) cycle
           if (g%sw(in,jn) > 0) cycle
-          hmax(2) = max(hmax(2), gv_edge(s, i, j, in, jn) / s%gv(i,j))
+          if (s%h(in,jn) <= sl%sw%eps) cycle
+          hmax(2) = max(hmax(2), gc_edge_fac(s, g, i, j, in, jn) / gc_plan_fac(s, i, j))
         end do
       end if
     end do
@@ -673,15 +679,15 @@ subroutine surf_gravity_current(sl, g, s, dts)
                     end if
                     ! 過大流出の抑制(上流側)と受け側容量(hss <= h)の制限
                     if (gva) then
-                      ! 家屋の空隙率: 辺の流量に辺の通過率を掛け、厚さの変化は送り側・受け側の
-                      ! セルの空隙の柱で数える(§148.8)
-                      gq = gq * gv_edge(s, i, j, in, jn)
+                      ! 家屋の空隙率・河道幅: 辺の流量に辺の倍率を掛け、厚さの変化は
+                      ! 送り側・受け側のセルの平面(gv·wfrac)で数える(§148.8・§148.9)
+                      gq = gq * gc_edge_fac(s, g, i, j, in, jn)
                       if (gq > 0.0) then
-                        gup = s%gv(i,j)
-                        grc = s%gv(in,jn)
+                        gup = gc_plan_fac(s, i, j)
+                        grc = gc_plan_fac(s, in, jn)
                       else
-                        gup = s%gv(in,jn)
-                        grc = s%gv(i,j)
+                        gup = gc_plan_fac(s, in, jn)
+                        grc = gc_plan_fac(s, i, j)
                       end if
                       dh_up = abs(gq) * dtsub * sl%sw%ainv / gup
                       if (hup - dh_up <= sl%sw%eps) then
@@ -748,7 +754,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
         if (qin <= 0.0) cycle
         cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
         if (gva) then
-          dhin = qin * dtsub * sl%sw%ainv / s%gv(i,j)      ! 空隙の柱の厚さ(§148.8)
+          dhin = qin * dtsub * sl%sw%ainv / gc_plan_fac(s, i, j)   ! 空隙の柱・河道の平面の厚さ(§148.8・§148.9)
           if (dhin > cap_rcv) then
             sl%sw%frc(i,j) = cap_rcv / dhin
             scaled = .true.
@@ -792,7 +798,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
           dhg = dhg + sign_e(k) * sl%sw%qs(ke(k), i+die(k), j+dje(k))
         end do
         if (gva) then
-          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv / s%gv(i,j)   ! 空隙の柱(§148.8)
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv / gc_plan_fac(s, i, j)   ! §148.8・§148.9
         else
           s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
         end if
@@ -801,6 +807,28 @@ subroutine surf_gravity_current(sl, g, s, dts)
     !$omp end parallel do
   end do
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 底層重力流の辺の倍率: 家屋の空隙率の通過率(gv_edge)× 河道—河道の辺の幅キャップ
+! (chn_width_cap。浅水流の frw に重ねるのと同じ q)。どちらも無効なら 1(§148.8・§148.9)
+!----------------------------------------------------------------------
+real function gc_edge_fac(s, g, i, j, in, jn) result(f)
+  type(t_state), intent(in) :: s
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j, in, jn
+  f = 1.0
+  if (s%gv_gw) f = gv_edge(s, i, j, in, jn)
+  if (chn%have_width) f = f * chn_width_cap(g, i, j, in, jn)
+end function
+
+! 底層重力流のセルの平面の率 gv·wfrac(塩水層は家屋のあいだの空隙の柱で、河道幅のセルでは
+! 河道の平面に載る。台帳の地表の体積 Σ hss·gv·wfrac·A の重みと同じ。§148.8・§148.9)
+real function gc_plan_fac(s, i, j) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  f = s%gv(i,j) * wfr_of(s, i, j)
+end function
 
 
 !----------------------------------------------------------------------
