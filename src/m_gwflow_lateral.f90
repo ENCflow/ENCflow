@@ -72,7 +72,11 @@ module m_gwflow_lateral
   !          地表湛水 s%h の寄与は層1の飽和セル(hg >= cap)のみ。
   !          ENCflow は不飽和セルにも湛水が存在しうる(浸透途中の
   !          表面水)が、不飽和帯を介した湛水は地下水面と水圧的に
-  !          連続でないため駆動力に含めない(§3.2.3 の実装細目)
+  !          連続でないため駆動力に含めない(§3.2.3 の実装細目)。
+  !          淡塩2層の地表と地下の両方の塩水層が有効なときは、飽和セルの
+  !          湛水の底の塩水層の重さ s%hload = ε·min(hss, h) も足す(湛水の
+  !          底の圧力を淡水の水頭に直した値。gwflow_lateral_calc が写しと
+  !          同時に求め、m_saltwater の塩水 zone・海側境界と共用する。§151)
   !   q_k  = K_sh * h_e * (H_c - H_n)/dr_k * l_k
   !          (書き手セル c から k 近傍 n へ向かい正の体積流量。
   !           h_e は算術平均を上流側(H の高い側)の h_gw でキャップ)
@@ -620,6 +624,15 @@ subroutine gwflow_lateral_calc(glt, lay1, p, g, s, it, dts)
     s%hsnap(:,:) = s%h(:,:)
     s%gw_lat_done = .true.
   end if
+  ! 淡塩2層の地表と地下の両方の塩水層が有効なとき(s%hload が確保済み): 湛水の底の塩水層の
+  ! 重さを淡水の水頭に直した割増し ε·min(hss, h) を、写しと同じ状態で求める。この側方流
+  ! (lateral_core)・塩水 zone・海側境界が、土層の満杯なセルの水頭に同じ値を足す(§151)。
+  ! 帯界面の冗長計算がハロ行を読むので hss もここで交換する(collective。確保の有無は
+  ! namelist 由来で全ランク同一)
+  if (allocated(s%hload)) then
+    call par_halo_cell(s%hss)
+    s%hload(:,:) = s%load_epsr * min(max(s%hss(:,:), 0.0), max(s%h(:,:), 0.0))
+  end if
 
   if (allocated(s%cg)) then
     ! 水質の同伴輸送(§30 W3)。帯界面エッジの冗長計算が風上 cg を
@@ -653,7 +666,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   integer :: i, j, k, in, jn, jt
   real :: hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, dhg, capc, capn, fx
   real :: qmv, dcm, wm, rgi, qcap, wle, csg
-  logical :: do_cg, do_bed, do_open
+  logical :: do_cg, do_bed, do_open, do_load
 
   do_cg = present(cg)
   rgi = 1.0
@@ -666,6 +679,9 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   do_bed = lay%to_surface .and. allocated(s%kbed)
   ! 塞がれた斜めの配分の振り替え(f_gw_opening = 1。§16.6): 表があれば有効通過幅を使う
   do_open = allocated(glt%wlo)
+  ! 湛水の塩水層の重さ(淡塩2層の両層有効時。§151): 層1の満杯なセルの水頭に s%hload を足す
+  ! (呼び手 gwflow_lateral_calc が写しと同時に求めた値)。無効時は分岐に入らない
+  do_load = lay%to_surface .and. allocated(s%hload)
 
   ! --- ループ1: エッジ流量(各成分の書き手は一意なので競合しない) ---
   !   帯界面のエッジ成分 k=1..3(行 je)はハロ行 je+1 の書き手が担う
@@ -681,7 +697,10 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
       hc0 = s%z(i,j) - s%sd(i,j) - lay%dbot + hgwc
       if (lay%to_surface) then
         capc = merge(lay%cap_const, s%sd(i,j) * lay%sy, lay%cap_const >= 0.0)
-        if (hg(i,j) >= capc) hc0 = hc0 + s%h(i,j)
+        if (hg(i,j) >= capc) then
+          hc0 = hc0 + s%h(i,j)
+          if (do_load) hc0 = hc0 + s%hload(i,j)
+        end if
       end if
       do k = 1, 4
         in = i + din(k)
@@ -695,7 +714,10 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
               hn0 = s%z(in,jn) - s%sd(in,jn) - lay%dbot + hgwn
               if (lay%to_surface) then
                 capn = merge(lay%cap_const, s%sd(in,jn) * lay%sy, lay%cap_const >= 0.0)
-                if (hg(in,jn) >= capn) hn0 = hn0 + s%h(in,jn)
+                if (hg(in,jn) >= capn) then
+                  hn0 = hn0 + s%h(in,jn)
+                  if (do_load) hn0 = hn0 + s%hload(in,jn)
+                end if
               end if
               if (hc0 /= hn0) then                          ! 勾配ゼロなら 0
                 ! 上流側(全水頭の高い側)の飽和帯厚
