@@ -15,8 +15,21 @@ Island (Okinawa Prefecture, Japan) with the fresh and salt water layers (`fn_sal
 It is not the real topography but a simple island: an ellipse fitted to the coastline, a uniform aquifer and constant
 recharge. What this simplification gets right and what it does not are shown together with the results.
 
+The two freshwater-lens examples divide the work. This example is the **island and future part**: it looks at the
+freshwater lens as the water resource of an island and at its response to sea-level rise. How a freshwater lens forms
+(the Ghyben–Herzberg relation by which fresh water floats on salt water, the balance between rain and the outflow to
+the sea, and how ENCflow represents them) is summarized in "How a freshwater lens forms, and how ENCflow represents it"
+of the laboratory example [freshlens_lab](../../freshlens_lab/en/README.md) (the **mechanism part**) and is not
+repeated here. "From the tank to the island", the first part of the results, sets the lenses of the two examples side
+by side on the same scale.
+
 **Key results** (the numbers are under "Results" below)
 
+- The lenses of the laboratory tank (2.2 m) and of the island modelled on Tarama Island (5.7 km) fall on the same curve
+  √(1 − r²) when the distance is divided by the half-width and the depth by the central depth. How fast they form also
+  agrees until half of the lens has formed (0.71 T and 0.66 T) when time is divided by a time scale T (the time for the
+  lens to form if all the rain stayed: 33 hours for the tank, 2.2 years for the island). In terms of the Dupuit
+  approximation and the Ghyben–Herzberg relation, the tank is a scale model of the island.
 - With hydraulic conductivity and recharge in the middle of the literature values (not chosen to fit the observations),
   the difference from the observed 2,000 mS/m surface is +0.02 m on average over 19 points, with an RMS of 1.5 m. The
   model is 1.4–2.9 m too shallow at the centre of the island and 1.2–2.8 m too deep at the southeastern, eastern and
@@ -32,7 +45,62 @@ recharge. What this simplification gets right and what it does not are shown tog
   sea it falls to 67 % and 26 % while the area falls to 80 % and 43 %. What decides the difference is whether the
   coastline retreats and whether the water table can rise with the sea (a mock experiment that cannot be validated).
 
-## The island and the aquifer
+## What happens on the real island
+
+- **The water source of the island**: Tarama Island (Okinawa Prefecture; area 19.75 km²) consists of terraces 10–15 m
+  above sea level and old dunes in the north (around 30 m), and receives about 2,000 mm of precipitation a year
+  (Ishida et al. 2010). The base of the Ryukyu limestone lies at −40 to −50 m (Yamada et al. 2009); above it floats a
+  freshwater lens formed by recharge from rain, which is the water source of the island.
+- **The lens seen through observations**: Ishida et al. (2010) measured the electrical conductivity at depth in 7
+  observation wells (November 2008) and estimated it at 12 existing wells from an electromagnetic survey. Around the
+  fresh-salt boundary lies a mixing zone 5–10 m thick, and the 2,000 mS/m surface, midway between seawater and fresh
+  water, is in its middle. The water below 200 mS/m, a guide for water usable for irrigation (the definition of fresh
+  water in Ishida et al. 2011 and 2013), is the upper part of the lens, with a volume of about 6.8 million m³ (Ishida et
+  al. 2011).
+- **A skewed shape**: the observed lens is pointed, deep at the centre and shallow at the margins, with its centre
+  shifted to the north (northwest). The higher recharge potential under the old dunes in the north (Ishida et al. 2010)
+  and the smaller hydraulic conductivity in the north (a difference of 3 to 4 times between places, from the tidal
+  response; Shirahata et al. 2019) are named as factors consistent with the shift.
+- **Changes over time**: typhoon rain temporarily thickens the lens by about 1.6 m, and the groundwater level at the
+  centre of the island moves up and down by a few centimetres with the tide (Ishida et al. 2013).
+- **Sea-level rise**: the likely range of the global mean sea-level rise in 2100 (relative to 1995–2014) in the IPCC
+  Sixth Assessment Report is 0.44–0.76 m under SSP2-4.5 and 0.63–1.01 m under SSP5-8.5 (IPCC 2021). How coastal
+  groundwater changes with sea-level rise is said to differ greatly depending on whether the water table can rise with
+  the sea (a type set by recharge) or is capped by topography and the like (Werner and Simmons 2009; Michael et al.
+  2013).
+
+## What the island scale adds (mechanisms needed to reproduce it)
+
+![What a real island adds, and the types of response to sea-level rise](figs/island.png)
+
+A schematic (not model results; scales exaggerated). How a freshwater lens forms is explained with the schematic of
+[freshlens_lab](../../freshlens_lab/en/README.md), so this figure shows only what a real island adds and the types of
+response to sea-level rise. (a) The lens of a real island has a mixing zone in which the electrical conductivity
+changes continuously from fresh to salt water, and it is shifted to the north by the unevenness of recharge and
+hydraulic conductivity. In an observation well the electrical conductivity increases with depth; this example compares
+with the 2,000 mS/m surface in the middle. (b)–(d) When the sea level is raised, the lens of the cliff-coast island rises
+with the sea, the lens of the shallow-base island, which was cut by the base, gains thickness, and on the low island
+the coastline retreats and the water table reaches the ground near the coast.
+
+| Real island | How this example treats it | Settings |
+|---|---|---|
+| Shape of the island | an ellipse fitted to the coastline (Δx = 200 m) | gen_case.py, `fn_sw` (sea mask outside the island) |
+| Aquifer of Ryukyu limestone and the impermeable base below it | a uniform aquifer with a flat base (−45 m; −8 m for the shallow-base island) | `fn_sd`, `gw_ksh_mmh`, `sy0` |
+| Recharge (precipitation minus evapotranspiration) | constant recharge (given as rain, all of it put into the ground within the same step) | `prval`, `f_gwvertical = 2` |
+| Mixing zone | not represented (sharp interface); compared with the observed 2,000 mS/m surface | — |
+| Unevenness of recharge and hydraulic conductivity (shift to the north) | not represented (uniform) | — |
+| Sea level | a constant tide level (no tide) | `titype = 1`, `ti0` |
+| Sea-level rise | the cliff-coast and shallow-base islands restart from a saved state with the sea level raised; the low island gets a sea mask for each sea level and starts salt over its full depth | `f_state_save`, `f_state_restore = 2`, `ti0`, `fn_sw` |
+| Groundwater emerging on the low island | flows to the sea as surface shallow-water flow (seepage) | `dt` (500 s for the Courant number of the shallow-water flow) |
+
+## Geometry and setup
+
+![The grid of the elliptical island with the observation points, and the three islands of the sea-level-rise mock experiment](figs/setup.png)
+
+The setup drawn only from the inputs of gen_case.py and the positions of the observation points (not model results).
+(a) The elliptical island modelled on Tarama Island, with the observation wells and existing wells of Ishida et al.
+(2010). (b) East-west sections of the cliff-coast island (the base island modelled on Tarama Island) and the
+shallow-base island. (c) The ground of the low island and the land that remains at each sea level.
 
 | Item | Value | Source and basis |
 |---|---|---|
@@ -75,14 +143,17 @@ at the response to a sea level raised at once, not to a sea level rising over ti
 | `param_shallow_000.txt`, `_050`, `_100` | Shallow-base island with sea level 0, +0.5 and +1.0 m |
 | `param_low_000.txt`, `_050`, `_100` | Low island with sea level 0, +0.5 and +1.0 m |
 | `obs/tarama_ec2000.csv` | Depth of the electrical conductivity 2,000 mS/m at 7 observation wells and 12 existing wells on Tarama Island (Tables 2 and 5 of Ishida et al. 2010), with the positions read from Fig. 3 |
-| `plot_results.py` | The figures and tables below (with the argument `en`, the English versions go to `en/figs/`) |
+| `plot_setup.py` | The schematic and setup figures above (drawn only from the inputs and the positions of the observation points; can be used before running; with the argument `en`, the English versions) |
+| `plot_results.py` | The figures and tables of the results below (with the argument `en`, the English versions go to `en/figs/`); the figure of "From the tank to the island" also reads the results of freshlens_lab |
 
-## Running
+## How to run
 
 ```bash
 cd examples/freshlens_island
-make              # links to the executables in bin/ and the inputs
-make -j4 run      # 11 runs (about 40 minutes with 4 in parallel, about 2.5 hours with 1)
+make                       # links to the executables in bin/ and the inputs
+python3 plot_setup.py en   # schematic and setup figures (can be drawn before running)
+make -j4 run               # 11 runs (about 40 minutes with 4 in parallel, about 2.5 hours with 1)
+(cd ../freshlens_lab && make && make run)   # the laboratory example used in "From the tank to the island" (2–3 minutes)
 python3 plot_results.py en
 ```
 
@@ -90,6 +161,66 @@ The runs cover 60 years (output every year), so the time column on the screen an
 1,000 hours (a limitation of the display only; follow the progress in the % column).
 
 ## Results
+
+### From the tank to the island
+
+![The freshwater lenses of the tank and the island overlaid on common scales of size and time](figs/scale.png)
+
+The steady state with 1/10 of the rain of the laboratory example [freshlens_lab](../../freshlens_lab/en/README.md) (a
+tank 2.2 m between the partitions) and the freshwater lens of the island modelled on Tarama Island (5.7 km east-west),
+overlaid on common scales of size and time. (a) When the distance from the centre is divided by the half-width and the
+interface depth (below the reservoir level or the sea) by the central depth, the tank and both the east-west and
+north-south axes of the island fall on the same curve √(1 − r²). (b) The fraction of salt water pushed out over time,
+starting from salt water over the full thickness. Time is divided by T, the time it would take, if all the rain stayed,
+to reach the final amount of salt water pushed out.
+
+| | Tank (freshlens_lab) | Island (this example) |
+|---|---:|---:|
+| Half-width L | 1.1 m | 2,843 m (east-west), 2,055 m (north-south) |
+| Recharge R | 6.8 mm/h | 500 mm/year |
+| Hydraulic conductivity K | 1.7×10⁻⁴ m/s | 2×10⁻² m/s |
+| ε (density of the salt water) | 0.03 (1030 kg/m³) | 0.025 (1025 kg/m³) |
+| Effective porosity | 0.42 | 0.17 |
+| Central interface depth: equation | 0.660 m (strip island) | 9.26 m (elliptical island) |
+| Central interface depth: model | 0.652 m | 9.46 m |
+| Departure from the curve √(1 − r²) (maximum for r ≤ 0.8) | 0.001 | 0.018 (east-west), 0.048 (north-south) |
+| Central fresh-water thickness ÷ half-width | 0.61 | 0.006 (with the effective half-width) |
+| Time scale T | 33 hours | 2.2 years |
+| Times at which 50 %, 90 % and 99 % of the salt water has been pushed out | 0.71, 2.5, 9.5 T | 0.66, 1.9, 5.1 T |
+| Period of the run | 600 hours (18 T) | 60 years (27 T) |
+
+(The equation is d₀ = L √(R / (K ε (1 + ε))). For an elliptical island, L is the effective half-width
+1 / √(1/A² + 1/B²) = 1,666 m (the exact solution of the elliptical island).)
+
+- **Why the shapes agree**: in the solution of the Dupuit approximation with the Ghyben–Herzberg relation, the size L,
+  the ratio of recharge to hydraulic conductivity R/K and the density difference ε enter only the central depth d₀, and
+  the shape is set by √(1 − r²) alone (the mechanism is in "How a freshwater lens forms, and how ENCflow represents it"
+  of [freshlens_lab](../../freshlens_lab/en/README.md)). The island is 1,500 times larger than the tank (by the effective
+  half-width), but √(R/K) is 1/120, so the central depth is only 1,500 × 1/120 × 1.1 (the difference of ε) ≈ 14 times
+  larger. The island model's centre is 0.2 m deeper than the equation because the effective position of the staircase
+  coastline lies outside the ellipse ("The island modelled on Tarama Island compared with the observations" below).
+- **How fast it forms**: T is almost equal to the time the rain takes to fill the fresh water of the lens (fresh-water
+  volume ÷ (recharge × land area): 34 hours for the tank, 2.3 years for the island); in other words, effective
+  porosity × mean lens thickness ÷ recharge. At first almost all the rain stays, along the dotted line; as the lens
+  grows, the outflow to the sea increases and the curve levels off. Half of the salt water is pushed out at 0.71 T in the
+  tank and 0.66 T on the island; the lens of the modelled island is half formed in 1.5 years and 90 % formed in about
+  4 years.
+- **The difference in the later stage**: later on, the tank approaches more slowly. Salt water is pushed out through
+  the salt-water layer beneath the lens, and at the centre of the tank the layer left under the steady lens is only
+  0.2 m (0.3 times the lens depth), harder to pass through than on the island (36 m, 3.8 times). In a trial run with the
+  bottom of the tank 2 m lower (`sd0` 3.05, `salt_hgs0` 1.197 and `dt` 1.0 in param_steady), the steady central depth
+  hardly changes (0.654 m), and the times for 50 % and 90 % become 0.63 and 1.85 T, close to the island (0.66 and
+  1.92 T; 99 % is reached at 7.0 T, still later than the island's 5.1 T).
+- **What changes with scale**: the central fresh-water thickness divided by the half-width is 0.61 for the tank and
+  0.006 for the island; the island's lens is 100 times flatter and meets the premise of the Dupuit approximation (thin
+  compared with its horizontal extent) much better. The error from vertical flow that stood out in the tank becomes small
+  on the island ("What this model cannot represent" of [freshlens_lab](../../freshlens_lab/en/README.md)). Conversely,
+  the transition zone of the tank is a few centimetres (the 30–40 minutes the resistance takes to change from the
+  salt-water to the fresh-water value × the front speed of 0.11 m/h), about a tenth of the lens, while the mixing zone
+  of the island is 5–10 m, half to about the same as the central lens thickness (about 10 m). Represented by a sharp
+  interface, the answer depends on which surface of electrical conductivity it is compared with (this example uses the
+  2,000 mS/m surface in the middle). The unevenness of recharge and hydraulic conductivity also matters on the island
+  ("What this model cannot represent" below).
 
 ### The island modelled on Tarama Island compared with the observations
 
@@ -213,7 +344,7 @@ made. The depth of the base (−16.5 m) was used only as a guide for placing the
 sea-level-rise mock experiment (the base of −8 m in the example was chosen so that the bottom of the lens for the
 hydraulic conductivity and recharge of Tarama Island reaches the base; it is not a value of Tsuken Island).
 
-## Reading the results and limitations
+## What this model cannot represent (differences from the real phenomena)
 
 - **Sharp interface and the observed definition**: the interface of the model is a boundary at which salt and fresh
   water do not mix. On Tarama Island a mixing zone 5–10 m thick lies around the fresh-salt boundary (Ishida et al.
@@ -248,11 +379,44 @@ hydraulic conductivity and recharge of Tarama Island reaches the base; it is not
   water table derived from the output Hg, the cells next to the sea seem up to 0.5 m off, because at the time of output
   the cell is slightly below full and the ponded depth is not part of the head (a difference in how it is measured).
 
+## Notes
+
+- **Comparison with the observation points**: the positions of the observation points were read from Fig. 3 of
+  Ishida et al. (2010), and the model is compared using the value of the cell containing each position (Δx = 200 m).
+  The elliptical radius is the square root of the sum of squares of the east-west and north-south positions of a point,
+  each divided by the semi-axis of the ellipse.
+- **Fresh-water volume**: effective porosity × the sum of the fresh-water thickness, counted over the land cells
+  including those next to the sea.
+- **Branches of the sea-level rise**: +0.5 and +1.0 m of the cliff-coast island start from the saved state of the
+  island modelled on Tarama Island (tarama) after 60 years, and +0.5 and +1.0 m of the shallow-base island from the
+  saved state of the run at sea level 0 m (shallow_000) after 60 years (make copies the saved states). The low island is
+  computed for 60 years from an aquifer that is salt over its full depth for each sea level, because when restarting
+  from a saved state with a changed sea mask, the newly created sea cells do not get the water column of the sea
+  (developer.md sec. 149).
+- **Time step**: the islands whose surface stays dry use 450–2100 s by the stability condition of the lateral
+  groundwater flow; the three runs of the low island, where the water table reaches the ground, use 500 s for the
+  Courant number of the shallow-water flow.
+- **The figure of "From the tank to the island"** reads the steady state with 1/10 of the rain (result_steady) of the
+  laboratory example freshlens_lab, so run that example first. If it has not been run, only this figure is skipped. The
+  fraction of salt water pushed out comes from the salt-water ledger salt.csv, interpolated linearly between records
+  (1 year = 0.44 T on the island, 5 hours = 0.15 T in the tank).
+
+## Entry points for sensitivity experiments
+
+- `gw_ksh_mmh` (hydraulic conductivity) and `prval` (recharge): the depth of the steady lens is proportional to
+  √(recharge ÷ hydraulic conductivity) (param_tarama_thick and thin are the two ends of the literature ranges).
+- `A` and `B` of gen_case.py (the semi-axes of the ellipse): the depth of the steady lens is proportional to the size
+  of the island ("From the tank to the island").
+- `sy0` (effective porosity): the shape of the steady lens does not change; only how fast it forms does.
+- `VARIANTS` (the base of the aquifer) and `SEALEVELS` (the sea level) of gen_case.py and the ground of the low island:
+  the types of response to sea-level rise.
+- `salt_rhos` (density of seawater): the depth of the lens is proportional to 1/ε.
+
 ## Related documents
 
 - [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — settings and accuracy limits of the fresh and salt water layers
 - [test/freshlens](../../../test/freshlens/en/README.md) — verification against the analytic solutions of the steady freshwater lens
-- [examples/freshlens_lab](../../freshlens_lab/en/README.md) — comparison with a laboratory experiment (Ishida et al. 2016)
+- [examples/freshlens_lab](../../freshlens_lab/en/README.md) — comparison with a laboratory experiment (Ishida et al. 2016) (the mechanism part: how a freshwater lens forms and how ENCflow represents it)
 - developer.md sec. 149 (the record of this example; Japanese only)
 
 ## References
