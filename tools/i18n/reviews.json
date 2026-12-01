@@ -113,11 +113,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "830471345d1e601dd9dd8657e7ac094442cf70bc9fb812f589244d08f1ab54a3",
-      "target_sha256": "9768e7fa5282c6fb2a84e49d2b46f4d93b2b29740213f94066adc2863263864c",
-      "reviewer": "Claude (Claude Code session; Part I table 'Finding features by task' shortened to 19 rows in both versions with the names and chapters of the use-case rows, lead text and the use-case entry of the table of contents rewritten; compared row by row, links checked)",
+      "source_sha256": "1851890d961b0a89eec5ff34c9d6145d671e79ad9cdf1d77d6f570935454cd2f",
+      "target_sha256": "a9e70446d77b3f80b98514cd73d5066e28659d0b042fccc5245958663ef4f4c7",
+      "reviewer": "Claude (Claude Code session; the stated count of the parameter index (882 → 884, after fluv_stepcap and fluv_route) compared in both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -455,9 +455,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "a823d4fefd81d69ed28d7e65b3b423e0774bbb88928f6b0f9f9ab1d89c6d4c86",
-      "target_sha256": "27b74553d095e004c64c5790b33dbaa91f07c5528f249c029988ccfe9d3aed41",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "e75654cb7265b28abccca5e647bece74c9225e66463cb770782409de8e247a01",
+      "target_sha256": "3260cdf4f017ba0b591e591d5ceaa353f90ca0e9ee140f3e316e1e44359480fa",
+      "reviewer": "Claude (Claude Code session; the stated count of the parameter index (882 → 884, after fluv_stepcap and fluv_route) compared in both versions)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
