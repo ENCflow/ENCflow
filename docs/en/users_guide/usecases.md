@@ -38,7 +38,7 @@ in Part I of the user's guide.
 | [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
-| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
+| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
 | [Collection and outflow of qanats (horizontal wells)](#uc-qanat) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
 | [Land subsidence by pumping](#uc-subsidence) | Not supported | — |
 
@@ -356,13 +356,14 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
+| [Sea-water intrusion into aquifers and its retreat](#uc-intrusion) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Pumping-induced intrusion, salinization of wells](#uc-upconing) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Freshwater lenses (islands, barrier spits)](#uc-freshwater-lens) | [Fresh and salt water layers](salt.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[freshlens_lab](../../../examples/freshlens_lab/en/README.md)<br>[test/freshlens](../../../test/freshlens/en/README.md) |
 | [Changes of freshwater lenses and coastal aquifers with sea-level rise](#uc-sea-level-rise) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md) |
 | [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Estuary barrages and salinization of nearby ground](#uc-barrage) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
-| [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | — |
+| [Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)](#uc-subsurface-dam) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Geographic information](geoinfo.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/gwsill](../../../test/gwsill/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md) |
+| [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md) |
 | [Where inundating sea water goes](#uc-saltwater-fate) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Draining flooded lowlands and aquifer recovery](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Salinity distribution in brackish waters](#uc-brackish) | Not supported | — |
@@ -413,7 +414,18 @@ in Part I of the user's guide.
 
 <a id="uc-tidal-aquifer"></a>**Tidal response of coastal aquifers**
 - The tide time series directly becomes the seaward boundary head of the subsurface. The sea and the subsurface are connected
-  only through the fresh and salt water layers.
+  only through the fresh and salt water layers (f_salt_gw = 1 and f_gwlateral = 1). The amplitude decay and phase lag
+  agree with the solution of Jacob and Ferris, and the effective coast lies at the centre of the sea cell.
+- Groundwater is a single unconfined layer, so the far-reaching response through the elastic storage of confined aquifers
+  and the rise of the mean water table due to a sloping beach are not represented.
+
+<a id="uc-subsurface-dam"></a>**Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)**
+- A cutoff wall is represented by setting the soil depth fn_sd of the wall column to "ground − crest" (no water passes below
+  the crest). With f_salt_sill = 1, salt water below the crest does not pass the wall. The tidal response across the wall
+  is looked at with the setup of [Tidal response of coastal aquifers](#uc-tidal-aquifer).
+- The permeability of the wall (leakage) cannot be given, and the wall is as thick as a cell. The remaining salt water is
+  not diluted by mixing. A wall cannot be built in the middle of a run, so compare runs with and without the wall from the
+  beginning.
 
 <a id="uc-saltwater-fate"></a>**Where sea water that floods inland goes (areal distribution of salt water)**
 - Inundating sea water is tracked automatically as salt water (Hss output). With subsurface salt water (f_salt_gw = 1) also

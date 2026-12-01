@@ -585,6 +585,7 @@ it is smaller than the table, about 0.1-0.2)
 | Snowmelt runoff over frozen ground | Green-Ampt + frost + fn_snow | 0.5-1 | 10-50 | - | - | fifull 10-40 degC.day (smaller for moist soils), fro_swe0 0.05-0.2 m |
 | River-aquifer exchange (return of floodplain ponding, losing reaches, lined channels) | lateral + streambed exchange limit (+ Green-Ampt) | 1-5 | 10-50 | 360-36000 | - | k_bed: clogged sand bed 1-100 mm/h, gravel bed 100-3600 mm/h, concrete channel 0. No default (required) |
 | Coastal aquifer saltwater wedge | Lateral + [fresh/salt two-layer](salt.md) | 5-20 | - | 3600-36000 | - | Sandy aquifer K 1e-3-1e-2 m/s, sy0 0.2-0.3 |
+| Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A cutoff wall: set the soil depth of the wall column to "ground - crest" (no water passes below the crest; f_salt_sill of the [fresh/salt two-layer](salt.md)). Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 | Simplest loss (calibration-driven) | Bucket | - | 5-50 (infil) | - | - | capacity 0.05-0.3 m. The SCS S (0.06-0.17 m for CN 60-80) is a guide |
 
 **Lateral conductivity and the speed of storm runoff**: the K_sh values in the table are a guide
@@ -698,6 +699,8 @@ see [the rainfall and meteorology chapter](forcing.md).
 - [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md): example settings and input generation that represent a trunk and a branch network in the same conduit layer.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example that combines the conduit layer (branch network, trunk, pump well), a sea outfall and Green-Ampt with the tide, a seawall and a pumping station drawing from the conduits, and compares the flooding of a coastal town when heavy rain, a storm surge and a high water table coincide.
 - [examples/qanat](../../../examples/qanat/en/README.md): an example combining the conduit layer with layer 2 to represent the collection, conveyance and outlet flow of a qanat (tunnel) that collects the groundwater of a fan, and to compare how a nearby pumping well reduces and dries up the flow.
+- [test/gwtide](../../../test/gwtide/en/README.md): compares the tidal response (amplitude decay and phase lag) produced by the lateral flow and the sea boundary of the fresh/salt two-layer model with the solution of Jacob and Ferris, with the solutions including the reflection at an inland end and at a cutoff wall, and with Philip's solution for the rise of the mean water table.
+- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface dam, and the salt water left on the inland side of the wall.
 
 ## References
 

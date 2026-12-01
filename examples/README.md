@@ -41,6 +41,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [coastal_salinity_recovery/](coastal_salinity_recovery/) | 津波で浸水した低地の地表の浸水は数日で消えても、しみ込んだ海水は帯水層に何年も残ることを見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・構造物による塩水層の転送 f_salt_struct・塩水の台帳 salt.csv)、潮位、構造物のポンプ、Green-Ampt、地下水の側方流、井戸揚水、再開による段の連結、時間の圧縮 |
 | [freshlens_lab/](freshlens_lab/) | 淡水レンズを作る室内実験(石田ら 2016)の界面の降下を計算と比べ、仮定した値の影響を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界)、地下水の側方流、Green-Ampt |
 | [freshlens_island/](freshlens_island/) | 多良間島に似せた島の淡水レンズを観測の塩淡境界と比べ、海面上昇の影響を 3 通りの島で試す | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・塩水の台帳 salt.csv)、潮位 fn_tide、地下水の側方流、Green-Ampt、再開による分岐 f_state_restore |
+| [tidal_aquifer/](tidal_aquifer/) | 沿岸帯水層に潮汐が伝わる様子と潮汐法、地下ダムの止水壁を挟む潮汐応答と内陸側に残る塩水を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・止水壁の敷居 f_salt_sill)、潮位 fn_tide、地下水の側方流、止水壁(土層厚 fn_sd)、井戸揚水 f_gwpump、再開による分岐 f_state_restore |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
 | [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
 | [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
@@ -114,6 +115,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 流入の減少 → 湖の縮小 → 蒸発による濃縮 → 析出 → 陸地化した湖底に残る塩 → 水位の回復 → 溶解(物質の溶解度と析出物の溶けやすさで変わる): [terminal_lake/](terminal_lake/)。
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。
 - 雨の涵養 → 海水の上に浮かぶ淡水レンズ → 海への流出と釣り合う定常 → 海面の上昇でレンズが変わる(海岸線の後退と帯水層の底の深さで違う): [freshlens_island/](freshlens_island/)。
+- 潮汐 → 帯水層の地下水位の振動(内陸ほど振幅が減り位相が遅れる)→ 潮汐法 → 地下ダムの止水壁での反射と遮断 → 乾季の揚水で越流が止まると内陸の応答が消える(壁の欠けた所の近くでは残る)→ 塩水化した帯水層に壁を造ると天端より下の塩水が残る: [tidal_aquifer/](tidal_aquifer/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
 - 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(前半の保存から決壊を続ける。仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。

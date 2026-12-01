@@ -1,0 +1,255 @@
+# tidal_aquifer — tidal response of a coastal aquifer, and the cutoff wall of a subsurface dam
+
+English mirror of [examples/tidal_aquifer/README.md](../README.md)
+
+The water level of a well near the coast rises and falls with the tide. The oscillation becomes smaller and later
+inland. The **tidal method** obtains the hydraulic properties of the aquifer from how the oscillation decays and lags.
+
+In the southwestern islands of Japan, there are **subsurface dams** that store groundwater behind a cutoff wall built in
+the ground. For the saltwater-intrusion-barrier type, which stops seawater from entering, a method has been developed to
+monitor how well the wall stops water from the tidal response of a pair of wells on both sides of the wall (NARO 2023).
+
+This example computes, on a schematic cross-section and plan modelled on a coastal aquifer of Ryukyu limestone,
+
+1. how the tide propagates into the aquifer, compared with the analytic solution, and the hydraulic diffusivity obtained
+   back from it by the tidal method;
+2. the tidal response across a cutoff wall (reflection at the wall, periods when the fresh water flows over the crest
+   and periods when it does not, and a wall with a gap); and
+3. the salt water left inland of a cutoff wall built in an aquifer that is already salinized.
+
+It does not reproduce a real subsurface dam. The permeability of the wall (the leakage through the wall) cannot be
+given, so the calculation of the hydraulic conductivity of the wall from the tidal response itself cannot be done (see
+"Reading the results and limitations" below).
+
+**Key results** (the numbers are under "Results" below)
+
+RESULTS_SUMMARY
+
+## The aquifer and the wall
+
+| Item | Value | Source and basis |
+|---|---|---|
+| Ground | Flat terrace at +5 m (the coast is a cliff), aquifer base −15 m | Assumed. The ground of Miyako Island consists of Ryukyu limestone (the aquifer) over the mudstone of the Shimajiri Group (impermeable), and the cutoff wall is built down into the mudstone (Terui et al. 2025) |
+| Hydraulic conductivity K | 1×10⁻² m/s | Lower side of the pumping tests 1.05–2.91×10⁻² m/s and tidal responses 0.72–2.7×10⁻² m/s on Tarama Island (the sources of [freshlens_island](../../freshlens_island/en/README.md)) |
+| Specific yield | 0.2 | 12–26 % on Tarama Island (same) |
+| Recharge | 800 mm/year (the wet-season runs) | Close to the 820 mm/year of the numerical model of Tarama Island (same) |
+| Tide | M2 constituent (period 12.42 h), amplitude 0.5 m | Assumed |
+| Seawater | 1025 kg/m³ | — |
+| Cutoff wall | The column 300–320 m from the coast, crest +1.0 m | Assumed. The crest is higher than high tide and the mean sea level, so the wall works both as a saltwater-intrusion barrier and as a storage dam |
+| Grid | Δx = 20 m. The section has 2000 m of land (the east end is a groundwater divide); the plan has 600 m of land × 1220 m along the coast | — |
+
+The cutoff wall is represented by raising the aquifer base of the wall column to the crest (the soil depth fn_sd is set
+to "ground − crest"; nothing passes below the crest). A real cutoff wall is a row of soil-cement columns 0.55 m in
+diameter (Terui et al. 2025), while in the model it is a wall one cell (20 m) wide. The rule `f_salt_sill = 1`, which
+keeps the salt water below the crest from crossing the wall (fresh and salt water layers;
+[the salt-water chapter of the users guide](../../../docs/en/users_guide/salt.md)), is used.
+
+There are 10 runs:
+
+| Run | Content |
+|---|---|
+| `natural` | No wall. A saltwater wedge forms in 6 years from fresh water with the water table at 0 m (fixed sea level) |
+| `natural_tide` | From `natural` after 6 years, 30 days with the tide |
+| `dam` | With the wall. 6 years from fresh water with the water table at 0 m (salt water enters only seaward of the wall) |
+| `dam_wet` | From `dam` after 6 years, 30 days with the tide and continued recharge (a period when the inland fresh water flows over the crest) |
+| `dam_dry` | From `dam` after 6 years, 120 days with the tide, no recharge and pumping equal to 5 mm/day over the reservoir (dry season) |
+| `plan_intact`・`plan_gap` | Plan. An intact wall and a wall with a 60 m gap at the centre. To look only at the tidal signal, the aquifer is salt water over its full thickness with no recharge |
+| `salinized_nodam`・`salinized_dam`・`salinized_dam_nosill` | At first, salt water up to sea level over the whole land (a salinized aquifer). 10 years without the wall, with the wall (`f_salt_sill = 1`) and with the wall (`f_salt_sill = 0`) |
+
+| File | Content |
+|---|---|
+| `gen_case.py` | Writes the topography, soil depth, sea mask, initial salt water, pumping cells and the `&list_tide` of the tide to `data/` (called by make) |
+| `param_*.txt` | The 10 runs above |
+| `plot_results.py` | The figures and tables below (with the argument `en`, the English version to `en/figs/`) |
+
+## Running
+
+```bash
+cd examples/tidal_aquifer
+make              # links to the executable in bin/ and the input
+make -j4 run      # the 10 runs RUN_TIME_EN
+python3 plot_results.py
+```
+
+`natural_tide` starts from the saved state of `natural`, and `dam_wet` and `dam_dry` from that of `dam` (make copies the
+saved state before running them).
+
+## Results
+
+### Aquifer without a wall: the saltwater wedge and the tidal method
+
+![Saltwater wedge and tidal response of the aquifer without a wall](figs/natural.png)
+
+(a) After 6 years the saltwater wedge almost coincides with the Dupuit–Ghyben–Herzberg solution for a strip with
+recharge (Strack 1976; with the coast at the centre of the sea cell and the divide at the east end). The toe of the
+wedge is 670 m from the west edge of the land (solution 671 m), the water table differs from the solution by 0.01 m or
+less and the fresh-salt interface by 0.1 m or less.
+
+| Distance from the west edge of the land | 110 m | 310 m | 510 m | East end |
+|---|---:|---:|---:|---:|
+| Water table (solution) | 0.172 m (0.170) | 0.271 m (0.271) | 0.336 m (0.335) | 0.521 m (0.520) |
+| Interface (solution) | −6.88 m (−6.80) | −10.88 m (−10.82) | −13.47 m (−13.42) | — |
+
+(b)(c) Amplitude and phase lag from fitting a mean, a linear trend and sines of M2 and twice its frequency to the water
+level of each cell over the last 4 cycles of the 30 days with the tide. Measured from the centre of the sea cell, the
+amplitude decays exponentially and the phase lag grows in proportion to the distance, following the Jacob–Ferris
+solution h = A e^(−kx) sin(ωt − kx), k = √(ω/2D) (D is the 0.769 m²/s of the paragraph below; why the centre of the sea
+cell is the coast is explained in [test/gwtide](../../../test/gwtide/en/README.md)). The amplitude, however, is 3 %
+smaller than the solution near the coast (0.401 m at the first land cell, solution 0.413 m), and the difference shrinks
+inland (1.3 % at 600 m from the centre of the sea cell). In an aquifer of salt water over its full thickness
+(test/gwtide) the difference is within 0.6 %, so it appears to come from the exchange at the sea boundary when the top
+of the coastal cell holds fresh water (only salt water enters the land from the sea, and fresh water only leaves the
+land).
+
+**Tidal method**: from the amplitude ratio and the phase difference of two wells (distance Δx), the diffusivity D is
+obtained by D = ωΔx² / (2 (ln(A₁/A₂))²) and D = ωΔx² / (2 Δφ²), and converted to the hydraulic conductivity by
+K = D·Sy / b.
+
+| Well pair (from the centre of the sea cell) | Amplitude | Phase difference | D (from amplitude) | D (from phase) | K (b = 15 m) |
+|---|---|---:|---:|---:|---:|
+| 60 m, 160 m | 0.274 m, 0.106 m | 0.954 rad | 0.773 m²/s | 0.772 m²/s | 1.03×10⁻² m/s |
+| 120 m, 320 m | 0.155 m, 0.023 m | 1.905 rad | 0.771 m²/s | 0.774 m²/s | 1.03×10⁻² m/s |
+| 220 m, 420 m | 0.060 m, 0.009 m | 1.902 rad | 0.769 m²/s | 0.777 m²/s | 1.03–1.04×10⁻² m/s |
+
+The values from the amplitude and from the phase agree within 1 %, and K comes out 3–4 % larger than the given
+1×10⁻² m/s. This is because the thickness below sea level, 15 m, is used for b in the formula. With the fresh and salt
+water layers, the diffusivity where salt water is present is K(b + εb_s)/Sy (b is the saturated thickness, b_s the
+thickness of salt water, ε = 0.025), and in the wedge, where the Ghyben–Herzberg relation holds,
+b + εb_s = (1 + ε) × 15 m, so D = 0.769 m²/s. The values of the tidal method agree with it to about 1 %.
+
+### Tidal response across the wall (section)
+
+![Aquifer with a cutoff wall and the tidal response across the wall](figs/dam.png)
+
+(a) After 6 years, the water table of the reservoir is 1.113 m next to the wall, 1.255 m at 1000 m and 1.331 m at the
+east end, and fresh water flows over the crest +1.0 m to the seaward side (overflow). Salt water is only on the seaward
+side of the wall, and the interface next to the wall is at −10.45 m. No salt water enters inland of the wall.
+
+(b) Amplitude during the overflow (`dam_wet`). The amplitude seaward of the wall follows the solution of a finite aquifer
+closed at the face of the wall, h = A Re[cosh(κ(L−x))/cosh(κL) e^(iωt)] (κ = (1+i)k, L from the centre of the sea cell to
+the face of the wall), and is 4.96 cm next to the wall (3.7 % smaller than the solution 5.15 cm; the difference near the
+coast above remains as it is). This is 1.8 times the 2.78 cm at the same place in the run without a wall: the
+oscillation reflected at the wall is superposed. The amplitude at the inland
+well is 0.76 mm (amplitude ratio 0.015): the tide passes slightly through the thin layer of water flowing over the
+crest.
+
+**Tidal method without the reflection**: applying the formulas for an aquifer without reflection to a well pair seaward
+of the wall (100 m and 260 m from the centre of the sea cell) gives D = 1.09 m²/s from the amplitude (+41 % of the
+0.77 m²/s obtained in the run without a wall) and 0.57 m²/s from the phase (−26 %). The superposed reflection shifts the
+decay of the amplitude and the growth of the phase lag away from the relation for an aquifer without reflection. In an
+aquifer without reflection the values from the amplitude and from the phase agree (the table above), so a disagreement
+between the two is itself a sign of the reflection.
+
+(c)(d) Mean water level and amplitude ratio for every 2 cycles (about 1 day) in the dry season (`dam_dry`; recharge
+stopped, pumping equal to 5 mm/day from 60,000 m² between 500 and 1500 m from the coast):
+
+| Days of the dry season | 0.5 d | 5.7 d | 10.9 d | 16.0 d | 31.6 d | 83.3 d | 118.5 d |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Mean level at the inland well | 1.107 m | 1.042 m | 1.003 m | 0.946 m | 0.722 m | −0.049 m | −0.573 m |
+| Amplitude at the seaward well | 5.19 cm | 5.01 cm | 5.03 cm | 5.04 cm | 5.03 cm | 5.03 cm | 5.03 cm |
+| Amplitude ratio (inland / seaward) | 0.013 | 0.0059 | 0.0003 | 0.0001 | 0.0000 | 0.0000 | 0.0000 |
+
+Until about day 12, when the inland level falls below the crest, the amplitude ratio is not 0 even though the wall is
+intact. It falls from 0.013 at first as the layer of water over the crest gets thinner, and becomes 0 when the overflow
+stops. The amplitude ratio during the overflow is decided by the thickness of the overflowing layer, not by the function
+of the wall, and cannot be used to assess the permeability of the wall. This corresponds to why the NARO method
+analyses "periods when the water level is below the crest and does not overflow". The wall in the model passes no
+water, so the ratio after the overflow stops is 0 (with a real wall it is a small value depending on its permeability).
+
+This pumping is a large assumption: the inland level falls below sea level around day 80 and reaches −0.57 m on day 120.
+The wall in the model passes no water below the crest, so no salt water enters even when the reservoir falls below sea
+level. With a real wall, this is a condition in which salt water can enter through the slight permeability.
+
+### A wall with a gap (plan)
+
+![Tidal amplitude in the plan](figs/plan.png)
+
+With the intact wall (a), the amplitude inland of the wall is 0. The crest +1.0 m is higher than high tide +0.5 m and the
+wall in the model passes no water, so no tide at all reaches the inland side (a real wall passes a little water, so the
+inland amplitude is small but not 0; see "Reading the results and limitations" below). The amplitude at the seaward well
+(10 m from the wall) is 5.2 cm.
+
+With a gap of 60 m (3 cells) at the centre of the wall (b), the tide spreads inland from the gap in a half circle. The
+amplitude ratio (inland / seaward) of the wells on both sides of the wall changes with the distance from the gap (c):
+
+| Distance from the centre of the gap | 0 m | 40 m | 100 m | 200 m | 400 m |
+|---|---:|---:|---:|---:|---:|
+| Amplitude at the seaward well | 3.4 cm | 4.1 cm | 4.9 cm | 5.2 cm | 5.2 cm |
+| Amplitude at the inland well | 17.0 mm | 11.0 mm | 3.8 mm | 1.0 mm | 0.1 mm |
+| Amplitude ratio | 0.50 | 0.27 | 0.078 | 0.020 | 0.0019 |
+
+The inland amplitude falls below 1 mm (a guide to the resolution of a water-level logger; the observations of Shirahata
+et al. 2024 have a resolution of 1 mm) beyond 200 m from the gap. A well pair detects the gap only when it is within
+about 200 m of the gap; a pair farther away gives an amplitude ratio that cannot be told apart from an intact wall. The
+ratio levels off near 600 m because of the edge of the model domain (a closed boundary). The range depends on the width
+of the gap, the diffusivity of the aquifer and the distance between the wells and the wall; the values here are one
+example for this setting.
+
+## Reading the results and limitations
+
+- **The wall passes no water at all**: the wall is represented by "raising the aquifer base of the wall column to the
+  crest", so it is impermeable below the crest. A real cutoff wall passes a little water (about 6×10⁻⁹–1×10⁻⁸ m/s for the
+  normal wall of the subsurface dam studied by Shirahata et al. 2024), and a small tidal response appears inland even
+  when the water does not flow over the crest. The NARO method obtains the hydraulic conductivity of the wall from this
+  amplitude ratio (Shirahata et al. 2024 obtained it again with the reflection at the wall) and detects a loss of
+  function by comparison with the intact state. In this example the amplitude ratio is 0 or is decided only by the
+  gap in the wall, so **the calculation of the hydraulic conductivity of the wall from the amplitude ratio cannot be
+  reproduced**. Giving the hydraulic conductivity of the wall needs a map of the lateral hydraulic conductivity (not
+  supported).
+- **The wall is one cell wide**: a real wall is a row of soil-cement columns 0.55 m in diameter (Hora subsurface dam on
+  Miyako Island; Terui et al. 2025), while in the model it is a wall Δx = 20 m wide. The amplitude seaward of the wall is
+  read at the centre of the cell 10 m from the wall.
+- **A schematic section and plan with a uniform aquifer**: the cavities of the Ryukyu limestone, the unevenness of the
+  hydraulic conductivity and the relief of the aquifer base (mudstone) are not included. The tide is a sine of the M2
+  constituent only, without the diurnal inequality or the spring-neap cycle.
+- **Fresh and salt water meet at a sharp interface**: the fresh and salt water layers do not represent the mixing zone
+  and compute the thickness of salt water, not the concentration of salt. They cannot be compared directly with the
+  distribution of observed electrical conductivity.
+- **Dupuit approximation**: vertical flow is ignored, so the flow near the coast and near the crest of the wall is an
+  approximation. The resistance to the flow over the wall is decided by the saturated thickness above the crest in the
+  wall cell (developer.md §154.2).
+- **The initial condition of the salinized aquifer is assumed**: "salt water up to sea level over the whole land" is not
+  the natural saltwater wedge before the wall is built. ENCflow cannot add a wall in the middle of a run (the soil depth
+  is restored from the saved state), so a run with the wall from the start is used instead. How fast the inland salt
+  water drains changes greatly with the recharge, the hydraulic conductivity and the thickness of the aquifer.
+- **The plan runs are salt water over the full thickness**: to look only at the tidal signal, the two plan runs use an
+  aquifer of salt water over its full thickness with no recharge. The process of salt water entering through the gap in a
+  plan with a freshwater lens is not computed.
+
+## Related documents
+
+- [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — fresh and salt water layers (the sea boundary, and the sill of the cutoff wall `f_salt_sill`)
+- [test/gwtide](../../../test/gwtide/en/README.md) — verification against the analytic solutions of the tidal response (semi-infinite aquifer, closed aquifer, cutoff wall, rise of the mean water table)
+- [test/gwsill](../../../test/gwsill/en/README.md) — verification that the salt water below the crest of a cutoff wall does not cross the wall
+- [examples/freshlens_island](../../freshlens_island/en/README.md) — the freshwater lens of an island of Ryukyu limestone
+- developer.md §154 and §155 (the records of this example and of the sill of the cutoff wall)
+
+## References
+
+- NARO Institute for Rural Engineering (2023): A method to monitor the function of coastal subsurface dams by analysing
+  the tidal response of groundwater levels (in Japanese). In *Selected practical new technologies for agricultural and
+  rural development (2023)*, p. 110. https://www.naro.go.jp/org/nire/jituyo2023/all/pdf/03-02-19.pdf
+- Shirahata, K., Fukumoto, Y. and Yoshimoto, S. (2024): An attempt to develop of a method for estimating the hydraulic
+  conductivity of subsurface barrier wall considering the reflection of groundwater tidal response (in Japanese).
+  Abstracts of the 2024 (73rd) Annual Meeting of the Japanese Society of Irrigation, Drainage and Rural Engineering,
+  [8-38]. https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/24/[8-38].pdf
+- Yoshimoto, S., Tsuchihara, T., Shirahata, K. and Ishida, S. (2015): Distribution and behavior of residual saltwater
+  masses in the reservoir of a subsurface dam for preventing saltwater intrusion in a Ryukyu limestone aquifer (in
+  Japanese; title translated for this example). *Journal of the Japanese Society of Soil Physics*, 131, 37–43.
+  https://doi.org/10.34467/jssoilphysics.131.0_37 (abstract only)
+- Terui, T., Hagiwara, Y., Adachi, Y. and Fukushima, S. (2025): Stratum distinction technique using vibration
+  measurement in the subsurface dam construction (in Japanese). Abstracts of the 2025 (74th) Annual Meeting of the
+  Japanese Society of Irrigation, Drainage and Rural Engineering, [4-34].
+  https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/25/[4-34].pdf
+- Nawa, N. and Miyazaki, K. (2009): The analysis of saltwater intrusion through Komesu underground dam and water quality
+  management for salinity. *Paddy and Water Environment*, 7(2), 71–82. https://doi.org/10.1007/s10333-009-0154-1
+  (bibliographic data only; cited by Shirahata et al. 2024)
+- Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons,
+  New York. (Not read; cited by Ferris 1951)
+- Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. Paper for
+  the General Assembly of the International Union of Geodesy and Geophysics in Brussels (August 1951). Checked in the
+  version distributed by the U.S. Geological Survey in 1952 (https://pubs.usgs.gov/publication/70133368)
+- Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers.
+  *Water Resources Research*, 12(6), 1165–1174.
+- The sources of the hydraulic conductivity, specific yield and recharge are in the references of
+  [freshlens_island](../../freshlens_island/en/README.md)

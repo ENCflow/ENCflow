@@ -31,7 +31,7 @@
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
-| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/pump](../../test/pump/README.md) |
+| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
 | [揚水による地盤沈下](#uc-subsidence) | 未対応 | — |
 
@@ -308,13 +308,14 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [freshlens_island](../../examples/freshlens_island/README.md)<br>[freshlens_lab](../../examples/freshlens_lab/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
 | [海面上昇による淡水レンズ・沿岸帯水層の変化](#uc-sea-level-rise) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md)+[中断と再開](restart.md) | [freshlens_island](../../examples/freshlens_island/README.md) |
 | [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [河口堰と周辺地盤の塩水化](#uc-barrage) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md) |
-| [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | — |
+| [地下ダム(止水壁)による塩水浸入の阻止と貯留](#uc-subsurface-dam) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[地理情報](geoinfo.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/gwsill](../../test/gwsill/README.md)<br>[test/gwtide](../../test/gwtide/README.md) |
+| [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/gwtide](../../test/gwtide/README.md) |
 | [遡上した海水の行き先](#uc-saltwater-fate) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [浸水した低地の排水と帯水層の回復](#uc-salinity-recovery) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [汽水域の塩分濃度の分布](#uc-brackish) | 未対応 | — |
@@ -356,7 +357,15 @@
   ケース([淡塩2層](salt.md))。ゲート操作(出水時の開放)は未対応。
 
 <a id="uc-tidal-aquifer"></a>**沿岸帯水層の潮汐応答**
-- 潮位の時系列が、そのまま地下の海側の境界水頭になる。海と地下は、淡塩2層を経由してだけつながる。
+- 潮位の時系列が、そのまま地下の海側の境界水頭になる。海と地下は、淡塩2層を経由してだけつながる(f_salt_gw = 1 と
+  f_gwlateral = 1)。振幅の減衰と位相の遅れは Jacob・Ferris の解に合い、実効の海岸は海のセルの中心にある。
+- 地下水は不圧の 1 層なので、被圧帯水層の弾性貯留による遠くまでの応答と、砂浜の勾配による平均水位の上昇は表さない。
+
+<a id="uc-subsurface-dam"></a>**地下ダム(止水壁)による塩水浸入の阻止と貯留**
+- 止水壁は、壁の列の土層厚 fn_sd を「地表 − 天端」にして表す(天端より下は水を通さない)。f_salt_sill = 1 で、天端より
+  下の塩水を壁に通さない。止水壁を挟む潮汐応答は[沿岸帯水層の潮汐応答](#uc-tidal-aquifer)の構成で見る。
+- 壁の透水性(漏れ)は与えられず、壁の厚さはセルの幅になる。残った塩水は混ざって薄まらない。計算の途中で壁を造れない
+  ので、壁あり・なしを初めから比べる。
 
 <a id="uc-saltwater-fate"></a>**高潮・津波の遡上した海水の行き先(塩水の面的分布)**
 - 遡上した海水は、自動的に塩水として追跡される(Hss 出力)。地下の塩水(f_salt_gw = 1)も有効にすると、浸透した海水が

@@ -75,6 +75,7 @@ start from the following (these quantities change with calibration).
 | Where storm-surge or tsunami seawater goes | 1 / 0 | 1025 | 0 | Tide (storm surge) or boundary incidence (tsunami) + seawalls | Mixing is not solved = the extent of the salt-water run-up and where it drains. The amounts that entered and left are in the ledger `salt.csv` |
 | Salt damage in reclaimed land and lowlands (intrusion and drainage) | 1 / 1 | 1025 | fn_salt_hgs0 with the existing salt-water surface | Drainage pumps ([structures](structure.md)) + f_salt_struct = 1 | Run-up or ponded seawater enters the aquifer by infiltration, and groundwater containing salt water returns to the surface by seepage (f_salt_exch; section below). For runs in which a pumping station drains seawater, specify f_salt_struct = 1. Concentration by evaporation is not represented (follow the salinity with [Water quality](wq.md)). Example [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
 | Stratification of a brackish lake or reservoir (position of the halocline) | 1 / 0 | 1010–1020 | salt_hss0 = thickness of the lower layer | — | With a sharp interface there is no mixed layer or entrainment |
+| Cutoff wall of a subsurface dam (saltwater-intrusion prevention or storage type) | 0 / 1 (f_salt_sill = 1) | 1025 | The saltwater wedge of a run without the wall, or a salinized aquifer (fn_salt_hgs0) | f_gwlateral=1, the soil depth fn_sd of the wall column set to ground − crest, tide fn_tide | Section "Cutoff walls and steps in the aquifer base" below. Example [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 
 ## Overall configuration (&list_salt)
 
@@ -84,6 +85,7 @@ start from the following (these quantities change with calibration).
 | f_salt_gw | 1 | 1: subsurface (soil layer) salt zone. **Requires f_gwlateral=1** |
 | f_salt_exch | 1 if both are enabled | How the surface–subsurface exchange (infiltration, seepage) is split into fresh and salt water. 1: infiltration takes the bottom salt water first, seepage the upper fresh water first. 2: seepage is mixed in the salt fraction before seepage (lower-bound sensitivity case). 0: counted as fresh water (for comparison with the salinization via the river switched off). 1 and 2 require f_salt_surf=1 and f_salt_gw=1 (section below) |
 | f_salt_struct | 0 | Surface salt water carried by structures (pumps, culverts, diversions) and the sinks of internal sources. 0: not carried. 1: the bottom salt water first. 2: by the mixing ratio (sensitivity case). 1 and 2 require f_salt_surf=1 (section below) |
+| f_salt_sill | 0 | 1: at an edge with a step in the aquifer base, salt water below the higher base does not pass (when the cutoff wall of a subsurface dam is represented by cells whose aquifer base is raised to the crest). Requires f_salt_gw=1 (section below) |
 | salt_rhof / salt_rhos | 1000 / 1025 | Densities of fresh and salt water (kg/m3); they set the density difference ε |
 | salt_alpha | 1.0 | Share α of the surface salt layer carried by the flow (1 = proportional to the concentration; 0.5–1 for the bottom layer being carried less by the flow) |
 | salt_ni | 0.025 | Interfacial Manning roughness of the bottom gravity current |
@@ -104,6 +106,14 @@ level" boundary.
   coastal cells (a coast with seepage, the computed sea at an estuary), the level of the ponded water and the weight of
   its salt layer are also counted in the head (the mechanism is in
   [the subsurface sea boundary of the explanation](salt_models.md#5-subsurface-sea-boundary)).
+- **How the tide propagates**: tidal variations travel inland through the aquifer, with the amplitude decreasing and the
+  phase lagging. In an aquifer saline throughout, the amplitude decay and phase lag agree within 1 % with the solution of
+  Jacob and Ferris (diffusivity K(1+ε)b/Sy). The effective coast is the centre of the sea cell, half a cell offshore of
+  the outer edge of the land ([test/gwtide](../../../test/gwtide/en/README.md)). When the top of a coastal cell holds fresh
+  water, only salt water enters the land from the sea, so the amplitude near the coast is about 3 % smaller than the
+  solution (the diffusivity obtained from the decay and the lag agrees to about 1 %; example
+  [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)). Groundwater and the sea are connected only through the
+  sea boundary, so computing the tide passed into groundwater requires f_salt_gw = 1.
 - **Surface**: seawater that runs up onto land at high tide or in a storm surge is tracked as salt water, and salt
   water that returns to the sea is no longer counted. The salt layer of the sea cells is aligned from the start with
   the tidal water column hsea0 and is always entirely salt.
@@ -137,6 +147,45 @@ carried is added to the outlet cells, and the part of structures without an outl
 **Outputs for this section**: `out_struct_m3` and `lost_surf_m3` of the ledger `salt.csv`
 ([Output and monitoring](#output-and-monitoring)). The verification is
 [test/saltledger](../../../test/saltledger/en/README.md).
+
+## Cutoff walls and steps in the aquifer base (f_salt_sill)
+
+The cutoff wall of a subsurface dam (an impermeable wall built in the ground) is represented by raising the aquifer
+base of the wall column to the crest. With the soil-depth distribution fn_sd ([geographic information](geoinfo.md)),
+set the wall cells to "ground − crest". Below the crest no water passes; water above the crest crosses the wall.
+
+| Type | Crest | What it represents |
+|---|---|---|
+| Saltwater-intrusion prevention | above the saltwater wedge (near sea level) | stops the salt water in the lower part of the aquifer and lets the fresh water above overflow |
+| Storage | near the ground | raises and stores the water table on the inland side up to the crest |
+
+`f_salt_sill = 1` is the rule that, at an edge with a step in the aquifer base, salt water below the higher base does
+not pass. By default (0), water entering the wall cell is carried with the composition (the proportions of fresh and
+salt water) of the inland cell, so even after the salt surface next to the wall has fallen below the crest, salt water
+below the crest keeps crossing the wall. The total groundwater flow (fresh plus salt water) uses the same formula in
+both cases (the design is in [the explanation §4](salt_models.md#4-subsurface-salt-zone-the-total-flow-and-the-buoyancy-term)).
+
+**Salt water remaining on the inland side of the wall**: salt water that was below the crest when the wall was built
+remains, because it is not diluted by mixing (sharp interface). When fresh water flows over the crest, the surface of
+the remaining salt water tilts upward toward the wall (by 1/ε = 40 times the difference of freshwater head), and only
+the part that rises above the crest crosses the wall.
+
+**Outputs for this section**: the salt surface next to the wall is read from `Hgs0001…` (interface = base + Hgs /
+effective porosity), and the volume of the remaining salt water from `vol_gw_m3` of the ledger `salt.csv`. The check
+is [test/gwsill](../../../test/gwsill/en/README.md), and the example that looks at cutoff walls through the tidal
+response is [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md).
+
+**What cannot be done**
+
+- The permeability of the wall (leakage through the wall) cannot be given; below the crest no water passes at all. The
+  permeability itself in the method that estimates the hydraulic conductivity of a cutoff wall from the tidal response
+  (the function-monitoring method of NARO) cannot be reproduced.
+- The thickness of the wall becomes the cell width. The resistance to flow over the crest is set by the cell width and
+  depends on the grid size.
+- The vertical convergence of flow near the crest (vertical flow) and the dilution of the remaining salt water by
+  dispersion are not represented.
+- A wall cannot be built in the middle of a run (the soil depth is restored from the saved state, so a restart cannot
+  add a wall). Runs with and without the wall are compared side by side from the beginning.
 
 ## Output and monitoring
 
@@ -255,6 +304,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | salt_eps / salt_eps_h | 1e-3 / 1e-2 m | regularization amount of the dry test / linearization width of the square-root law | **numerical** of the same kind as dd of the shallow-water side and gwc_eps_h of the conduit layer |
 | salt_diagratio | 1/3 | diagonal partitioning | **method** the same as the default of `gw_diagratio`. It shares the passage widths with the lateral flow of the soil layer, so the same value as `gw_diagratio` (a different value stops the run; developer.md §98, in Japanese) |
 | salt_nsubmax | 200 | upper bound of the subcycling of the gravity current | **numerical** |
+| f_salt_sill | 0 | sill at a step in the aquifer base | **method** the default is the conventional formula (the step is not seen). 1 is consistent with the geometry in which the face of the step is impermeable (own simplification; developer.md §154, in Japanese). The total flow is not changed |
 
 **Where to look when revising the defaults**
 
@@ -290,6 +340,15 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   freshwater lens (Ishida et al. 2016). The rate at which the fresh-water zone at the centre descends agrees, but the
   model reaches the times when fresh water arrives 0.7 to 1.9 hours early, so it does not reproduce the experiment (it
   does not represent the vertical flow in the tank or the capillary fringe above the water table).
+- [test/gwtide](../../../test/gwtide/en/README.md): the tidal response of a coastal aquifer (amplitude decay and phase lag)
+  compared with the solution of Jacob and Ferris and with the solutions including the reflection at an inland end and at
+  a cutoff wall, and the rise of the mean water table under a large tide compared with the solution of Philip.
+- [test/gwsill](../../../test/gwsill/en/README.md): salt water below the crest of a cutoff wall does not cross the wall
+  (f_salt_sill = 1), and the difference from the default 0.
+- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): the tidal response and the tidal method in a
+  coastal aquifer modelled on Ryukyu limestone, the tidal response across the cutoff wall of a subsurface dam (periods
+  with and without overflow, partial damage of the wall), and the salt water left when a wall is built in a salinized
+  aquifer.
 - [examples/freshlens_island](../../../examples/freshlens_island/en/README.md): the freshwater lens of an island
   modelled on Tarama Island compared with the observed fresh-salt boundary, and a mock experiment of sea-level rise
   (+0.5 and +1.0 m) on a cliff-coast island, an island with a shallow aquifer base and a low island (where the

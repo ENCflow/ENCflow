@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 884 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 885 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -323,6 +323,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_rockinc | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_salt_exch | &list_salt | [淡塩2層](salt.md) |
 | f_salt_gw | &list_salt | [淡塩2層](salt.md) |
+| f_salt_sill | &list_salt | [淡塩2層](salt.md) |
 | f_salt_struct | &list_salt | [淡塩2層](salt.md) |
 | f_salt_surf | &list_salt | [淡塩2層](salt.md) |
 | f_scalar_scheme | &list_enc | [浅水流計算](swflow.md) |
