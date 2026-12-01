@@ -56,6 +56,13 @@ module m_saltwater
   !      塩水・淡水とも両側の平均を上流側でキャップ(淡水は海側 0 なので
   !      陸側の半分。§149.2)。写しで土層が満杯(湛水深を水頭に含む)のセルの
   !      陸側の水頭は、(3) と同じ写し(層1の側方流の直前の状態。§47.7)で評価する(§149.6)
+  !  【湛水の塩水層の重さ(§151)】地表と地下の両方の塩水層が有効なとき、土層が満杯で
+  !      湛水したセルの水頭(地下水位 + 湛水深)に、湛水の底の塩水層の重さを淡水の水頭に
+  !      直した割増し s%hload = ε·min(hss, h) を足す(湛水の底の圧力 = ρf·g·(h − hss)
+  !      + ρs·g·hss = ρf·g·(h + ε·hss))。gwflow_lateral_calc が写しと同時に計算し、層1の
+  !      側方流(合計)・(3)・(4) が同じ値を使う。地下が全層塩水なら Φs = η + ε(z + hss) で、
+  !      (2) の底層重力流の Φs と同じになる。海側の Φs = (1+ε)η_sea は hss = h の場合に当たる。
+  !      鉛直の浸透(Green-Ampt は湛水深を浸透能に含めない)には足さない
   !  (5) 海域セルの hss 維持(hss = h。移流フックの風上濃度が
   !      「海water = 全塩水」を読むため。潮位更新に対し 1 ステップ遅れ)
   !
@@ -319,6 +326,12 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     ! 井戸が汲んだ水のうち、汲んだ時点で淡水と数えた分(m_gwflow_pump が積み、地下の
     ! 整合クランプが読む。§146.1)
     allocate(s%gwpf(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    ! 湛水の底の塩水層の重さを淡水の水頭に直した割増し ε·min(hss, h)(地表と地下の両方の
+    ! 塩水層を使うときだけ。gwflow_lateral_calc が写しと同時に計算する。§151)
+    if (sl%sw%surf) then
+      allocate(s%hload(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      s%load_epsr = sl%sw%epsr
+    end if
   end if
   ! 地表—層1 の交換量の記録場(gwflow が書き (0) が読んでゼロ戻し。§47.5)
   if (sl%sw%exch) then
@@ -904,7 +917,8 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 地下の塩水 zone 側方流(完全加算方式。ヘッダ (a)(b))
-!   η は lateral_core の層1定義と同一(z − sd + hg/sy。飽和セルは + h)で、
+!   η は lateral_core の層1定義と同一(z − sd + hg/sy。飽和セルは + h、地表と地下の
+!   両方の塩水層が有効なら さらに + hload = ε·min(hss, h)。§151)で、
 !   hg・h は側方流の直前の写し(s%hgsnap・s%hsnap)を使う(§47.7)。
 !   ζ = z − sd + hgs/sy。qs = K·b_s·ΔΦs·rdr·wl(Φs = η + εζ)、
 !   qb = K·b_s·ε·Δζ·rdr·wl(合計 hg への追加分)。制限は両者に同率適用
@@ -918,13 +932,15 @@ subroutine gw_salt_zone(sl, g, s, dts)
   real :: bc, bn, etac, etan, zetac, zetan, psc, psn, bup, bse, btc, btn, btup
   real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv
   real(real64) :: acell, vs
-  logical :: do_bed, do_open
+  logical :: do_bed, do_open, do_load
 
   ! 河床交換能(f_gwbed。§16.5・§47.5): 河道・非河道間のエッジの塩水 zone 流束にも
   ! 側方流と同じ形の上限をかける。無効時は分岐に入らない
   do_bed = allocated(s%kbed)
   ! 側方流の振り替え(f_gw_opening = 1。§16.6): 合計(lateral_core)と同じ有効通過幅を使う
   do_open = allocated(sl%sw%wlo)
+  ! 湛水の塩水層の重さ(§151): 合計(lateral_core)と同じ割増しを満杯なセルの水頭に足す
+  do_load = allocated(s%hload)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
@@ -936,7 +952,10 @@ subroutine gw_salt_zone(sl, g, s, dts)
       zetac = s%z(i,j) - s%sd(i,j) + bc
       ! 水頭は層1の側方流と同じ状態(直前の写し)で評価する(§47.7)
       etac = s%z(i,j) - s%sd(i,j) + s%hgsnap(i,j) * sl%sw%syinv
-      if (s%hgsnap(i,j) >= s%sd(i,j) * sl%sw%sy) etac = etac + s%hsnap(i,j)
+      if (s%hgsnap(i,j) >= s%sd(i,j) * sl%sw%sy) then
+        etac = etac + s%hsnap(i,j)
+        if (do_load) etac = etac + s%hload(i,j)
+      end if
       psc = etac + sl%sw%epsr * zetac
       do k = 1, 4
         in = i + din(k)
@@ -952,7 +971,10 @@ subroutine gw_salt_zone(sl, g, s, dts)
             if (bc > sl%sw%eps .or. bn > sl%sw%eps) then
               zetan = s%z(in,jn) - s%sd(in,jn) + bn
               etan = s%z(in,jn) - s%sd(in,jn) + s%hgsnap(in,jn) * sl%sw%syinv
-              if (s%hgsnap(in,jn) >= s%sd(in,jn) * sl%sw%sy) etan = etan + s%hsnap(in,jn)
+              if (s%hgsnap(in,jn) >= s%sd(in,jn) * sl%sw%sy) then
+                etan = etan + s%hsnap(in,jn)
+                if (do_load) etan = etan + s%hload(in,jn)
+              end if
               psn = etan + sl%sw%epsr * zetan
               if (psc /= psn) then
                 ! 上流側(Φs の高い側)の塩水飽和帯厚
@@ -1107,6 +1129,7 @@ end subroutine
 !   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する。
 !   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)。
 !   写しで土層が満杯のセルの陸側の水頭は gw_salt_zone と同じ写し(hgsnap・hsnap)で評価する(§149.6)
+!   湛水深を水頭に含めるセルには、湛水の塩水層の重さ hload も足す(§151)
 !----------------------------------------------------------------------
 subroutine gw_sea_exchange(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -1117,8 +1140,11 @@ subroutine gw_sea_exchange(sl, g, s, dts)
   real :: base, bc, bsea, bse, zetac, etac, etasea, psc, pssea, capc
   real :: fx, bf
   real(real64) :: acell
+  logical :: do_load
 
   acell = real(g%dx, real64) * real(g%dy, real64)
+  ! 湛水の塩水層の重さ(地表と地下の両方の塩水層が有効なとき。§151)
+  do_load = allocated(s%hload)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, base, bc, bsea, bse, zetac, etac, etasea, &
   !$omp           psc, pssea, capc, fx, bf)
@@ -1145,11 +1171,19 @@ subroutine gw_sea_exchange(sl, g, s, dts)
         ! 流れ続け、内陸の界面が Ghyben–Herzberg の関係より 0.1〜0.2 m 高く出ていた。満杯でないセルは
         ! 今の状態のまま(すべてのセルを写しで評価すると、塩水が静止した精度の低い準定常に長くとどまり、
         ! 丸めの誤差から移行する時刻が計算機に依存した。§149.6)
+        ! 湛水深を水頭に含めるときは、湛水の底の塩水層の重さ hload = ε·min(hss, h)(写しと同時に
+        ! 計算した値)も足す。海側の Φs は水柱がすべて塩水(hss = h)の場合に当たり、陸側の湛水を
+        ! 淡水として数えると、同じ水位でも海側が ε·hss 高く出て、計算する海の下へ塩水が入り続けた
+        ! (例題 estuary_barrage で 0.11 m³/s。§151)
         if (s%hgsnap(i,j) >= capc) then
           etac = base + s%hgsnap(i,j) * sl%sw%syinv + s%hsnap(i,j)
+          if (do_load) etac = etac + s%hload(i,j)
         else
           etac = base + s%hg(i,j) * sl%sw%syinv
-          if (s%hg(i,j) >= capc) etac = etac + s%h(i,j)
+          if (s%hg(i,j) >= capc) then
+            etac = etac + s%h(i,j)
+            if (do_load) etac = etac + s%hload(i,j)
+          end if
         end if
         psc = etac + sl%sw%epsr * zetac
         pssea = (1.0 + sl%sw%epsr) * etasea              ! 海側 Φs(ζ_sea = η_sea)
