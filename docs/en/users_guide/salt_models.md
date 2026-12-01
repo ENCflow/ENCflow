@@ -1,0 +1,364 @@
+# Fresh and salt water models (supplement to the fresh and salt water chapter)
+
+> English mirror of docs/users_guide/salt_models.md. The Japanese file is the master copy.
+
+[Back to the fresh and salt water chapter](salt.md) | [Back to the user's guide index](../users_guide.md)
+
+This page explains how the [fresh and salt water chapter](salt.md) (fn_salt) approximates the relation between
+seawater and fresh water. It covers, in order, the basic equations (the sharp interface and the Ghyben–Herzberg
+relation), the devices used to represent them on a plane 2D, single-layer grid, and the limits that come from those
+devices. The settings and how to read the outputs are on the chapter page. The implementation is in
+`src/m_saltwater.f90` (the subsurface lateral flow is shared with `src/m_gwflow_lateral.f90`); the history of the
+design and of its verification is in developer.md §47, §146, §149 and §151 (in Japanese).
+
+**Contents**
+
+1. [Basic equations: the sharp interface and the Ghyben–Herzberg relation](#1-basic-equations-the-sharp-interface-and-the-ghybenherzberg-relation)
+2. [Inside a cell: the totals and the salt layers within them](#2-inside-a-cell-the-totals-and-the-salt-layers-within-them)
+3. [Surface salt layer: carried by the flow and creeping along the bottom](#3-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)
+4. [Subsurface salt zone: the total flow and the buoyancy term](#4-subsurface-salt-zone-the-total-flow-and-the-buoyancy-term)
+5. [Subsurface sea boundary](#5-subsurface-sea-boundary)
+6. [Exchange between the surface and the subsurface (f_salt_exch)](#6-exchange-between-the-surface-and-the-subsurface-f_salt_exch)
+7. [The weight of the salt layer of ponded water](#7-the-weight-of-the-salt-layer-of-ponded-water)
+8. [Transfer by structures (f_salt_struct)](#8-transfer-by-structures-f_salt_struct)
+9. [Keeping the salt-water volume, and the part that disappears](#9-keeping-the-salt-water-volume-and-the-part-that-disappears)
+10. [Accuracy and limits](#10-accuracy-and-limits)
+11. [Changes that altered results (for comparing with earlier versions)](#11-changes-that-altered-results-for-comparing-with-earlier-versions)
+
+## 1. Basic equations: the sharp interface and the Ghyben–Herzberg relation
+
+![The Ghyben–Herzberg relation and the freshwater lens of an island](../../figs/salt_gh_en.png)
+
+**Sharp-interface approximation.** Fresh water and seawater are taken not to mix but to meet at a sharp
+interface[^bear79]. Real aquifers have a transition zone of finite width (a few metres to tens of metres) created by
+dispersion; the approximation takes the middle of that zone as the interface.
+
+**The Ghyben–Herzberg relation.** When fresh water at rest floats on salt water, the weights of the fresh-water column
+and the salt-water column balance at the depth $`z`$ of the interface (below sea level). With $`h_f`$ the fresh-water
+head above sea level,
+
+```math
+\rho_f\,(h_f + z) = \rho_s\,z
+\quad\Rightarrow\quad
+z = \frac{h_f}{\varepsilon},
+\qquad
+\varepsilon = \frac{\rho_s - \rho_f}{\rho_f}
+```
+
+For seawater (1025 kg/m³) and fresh water (1000 kg/m³), $`\varepsilon = 0.025`$, and the interface lies at a depth of
+about 40 times the fresh-water head. If the water table of an island is 1 m above sea level, the fresh water reaches
+40 m below sea level.
+
+**Driving heads.** Fresh water flows down differences of the fresh-water head $`\Phi_f = \eta`$, and salt water down
+differences of the following $`\Phi_s`$ ($`\zeta`$ is the elevation of the interface).
+
+```math
+\Phi_s = \eta + \varepsilon\,\zeta
+```
+
+$`\Phi_s`$ is the pressure of the salt water at the interface converted to a fresh-water head and weighted by
+density. The pressure at the interface is the weight of the fresh-water column, $`\rho_f g(\eta - \zeta)`$, so the
+salt-water head is $`h_s = \zeta + (\rho_f/\rho_s)(\eta - \zeta)`$, and multiplying it by $`1 + \varepsilon`$ gives
+$`\Phi_s`$. If the interface is at the Ghyben–Herzberg position, $`\Phi_s`$ is everywhere the same as in the sea,
+$`(1+\varepsilon)\,\eta_{sea}`$, and the salt water does not move. Even with a horizontal water level, a tilted
+interface creates differences in $`\Phi_s`$, and the salt water moves in the direction that flattens the interface
+(the motion seen when the partition of a pool is removed: the salt water dives along the bottom and the two waters
+separate into an upper and a lower layer).
+
+**Plane 2D (Dupuit approximation).** Vertical flow is neglected, and each point holds only the thicknesses $`b_f`$ and
+$`b_s`$ of the fresh and salt water. The discharge is the hydraulic conductivity × the thickness × the gradient of
+the head.
+
+```math
+q_f = -K\,b_f\,\nabla\Phi_f, \qquad q_s = -K\,b_s\,\nabla\Phi_s
+```
+
+These are the same equations as the two zones of the SWI2 package of MODFLOW[^bakker13], an approximation for flows
+over distances much larger than the thickness of the aquifer. For the steady freshwater lens of an island these
+equations have an exact solution (the discharge potential of Strack[^strack76]), which
+[test/freshlens](../../../test/freshlens/en/README.md) compares with.
+
+## 2. Inside a cell: the totals and the salt layers within them
+
+![Inside a cell](../../figs/salt_column_en.png)
+
+The ENCflow grid is plane 2D, and each cell holds the depth of the surface water $`h`$ and the subsurface storage of
+the soil layer $`h_g`$. The fresh and salt water layers keep these unchanged as the **totals of fresh and salt
+water**, and track the thickness of the salt water at the bottom as a **part** of them.
+
+| Quantity | Meaning | Output |
+|---|---|---|
+| $`h`$, $`h_g`$ | the totals. The shallow-water and groundwater computations move them with the same equations as in a run without salt water | H, Hg |
+| $`h_{ss}`$ | thickness of the salt layer at the bottom of the surface water ($`\le h`$) | Hss |
+| $`h_{gs}`$ | the salt zone at the bottom of the subsurface storage (column-equivalent depth; $`\le h_g`$) | Hgs |
+
+With the soil thickness $`s_d`$ and the specific yield $`s_y`$, the elevations of the subsurface interface and of the
+water table are
+
+```math
+\zeta = z - s_d + \frac{h_{gs}}{s_y},
+\qquad
+\eta = z - s_d + \frac{h_g}{s_y}\ \ (+\,h\ \text{if the soil is full})
+```
+
+In a cell whose soil is full, the level of the ponded water is itself the groundwater head (river channels and
+flooded areas).
+
+**Why this representation.** It lets the shallow-water and groundwater computations be used as they are, and reduces
+the salt water to tracking "how many metres at the bottom of the total are salt". Runs without the fresh and salt
+water layers do not change by a single bit, and the extra cost when they are enabled stays small. In exchange, it
+assumes that fresh and salt water do not mix within the total (continuous concentrations and brackish water are not
+represented; [§10](#10-accuracy-and-limits)). To follow the salinity itself, use the [water quality](wq.md) chapter.
+
+## 3. Surface salt layer: carried by the flow and creeping along the bottom
+
+![The three rules of the surface salt layer](../../figs/salt_surface_en.png)
+
+The momentum equations of the shallow-water flow are not changed. The salt layer $`h_{ss}`$ moves in the following
+two ways.
+
+- **Carried by the flow (advection)**: the salt water through an edge = the discharge × the concentration
+  $`h_{ss}/h`$ on the upwind side × $`\alpha`$. $`\alpha`$ is `salt_alpha` (default 1 = proportional to the
+  concentration); values of 0.5–1 represent the bottom layer being carried less by the flow (a value set by
+  calibration).
+- **Creeping along the bottom (bottom gravity current)**: even with a flat water surface, a tilted interface makes the
+  salt water creep toward the lower side. The driving head is $`\Phi_s = (z + h) + \varepsilon\,(z + h_{ss})`$, and
+  the discharge is of the Manning type with the interfacial roughness `salt_ni`,
+  $`q = (1/n_i)\,h_{se}^{5/3}\sqrt{|\Delta\Phi_s|/\Delta r}`$ (linearised where $`|\Delta\Phi_s|`$ is smaller than
+  `salt_eps_h`). Being a single equation of the diffusion type, it is advanced with a time step refined by adaptive
+  subcycling (capped at `salt_nsubmax`).
+
+**Sill.** Only the salt water above the sill — the higher of the two ground elevations, or the crest of a levee or
+seawall virtual wall if there is one — crosses an edge by the gravity current. Even with salt water and fresh water on
+the two sides of a wall, the salt water does not cross while the interface is below the crest. The lowering of the
+crest over time by a breach is not followed by the gravity current (the salt water carried by the water through the
+breach passes by advection).
+
+**Cap on the receiving side.** A receiving cell takes salt water only up to its free capacity (depth − salt layer).
+The cap is counted on the total entering from several directions at once, so even when water that is entirely salt
+flows (storm-surge and tsunami inundation), the salt layer does not exceed the depth. In cells with a building
+porosity (fn_gv) and with a subgrid channel width (fn_width), the passage ratio of the edges and the width cap are
+counted in the same way as for the water.
+
+**Limits.** The inertia of internal waves and the mixing at the boundary of the layers (generation of brackish water)
+are not represented. The position of the tip of a salt wedge moves with `salt_ni` and `salt_alpha`, so applying the
+model to a real river needs calibration against observations.
+
+## 4. Subsurface salt zone: the total flow and the buoyancy term
+
+![The subsurface salt zone](../../figs/salt_gwflow_en.png)
+
+Summing the equations of the two zones gives
+
+```math
+q_f + q_s = -K\,b\,\nabla\eta \;-\; K\,b_s\,\varepsilon\,\nabla\zeta
+```
+
+($`b = b_f + b_s`$). The first term on the right is exactly the lateral flow of the [groundwater](gwflow.md) chapter
+(moving the total by differences of the fresh-water head $`\eta`$; f_gwlateral=1). The fresh and salt water layers
+only move $`h_{gs}`$ with the flux $`q_s`$ of the salt zone and add the second term (the buoyancy term $`q_b`$) to the
+total $`h_g`$. The implicit flux of fresh water (total − salt) agrees with $`q_f`$ of the two-zone equations. For this
+reason f_salt_gw=1 requires f_gwlateral=1 and shares its hydraulic conductivity and specific yield.
+
+**Evaluated on the same state.** The head of the salt zone is evaluated on the state just before the lateral flow of
+layer 1 (a copy). If the head of the same cell differed between the total and the salt zone, the salt water could not
+keep up with the total flow at a seepage face (the boundary between full cells with surface water and cells that are
+not full, where the head switches by the ponded depth), and salt water would disappear. When the groundwater update
+interval dt_gwflow is longer than dt, the salt water is also processed at the same interval with the same effective
+time step.
+
+**Water leaving a cell has the composition of the upwind cell.** When the total and the salt water flow in the same
+direction, the thickness of salt water through an edge is the passing thickness of the total × the salt fraction of
+the upwind cell. Only salt water leaves a cell that is entirely salt, so fresh water that is not there never leaves.
+In the opposite case (where salt water enters against the flow of fresh water, as at an intrusion front), the mean of
+the salt thicknesses of the two sides is capped by the upwind side. This rule of leaning toward the upwind composition
+is the source of the first-order error that makes freshwater lenses slightly too thin ([§10](#10-accuracy-and-limits)).
+
+**The same cap and passage widths as the total.** The cap of the [river-bed exchange capacity](gwflow.md) (f_gwbed)
+also applies, in the same form (capacity × passage width × passing salt thickness), to the flux of the salt zone at
+the boundary between river and non-river cells. The reallocation of diagonal passage widths blocked at the edge of
+the domain (f_gw_opening) also uses the same table as the total.
+
+## 5. Subsurface sea boundary
+
+![The subsurface sea boundary](../../figs/salt_seabc_en.png)
+
+The cells of the sea mask ([Tide and sea surface](tide.md)) are a prescribed head with water level = tide level and
+entirely salt. The salt-water head of the sea is $`\Phi_s = (1+\varepsilon)\,\eta_{sea}`$
+($`\zeta_{sea} = \eta_{sea}`$), and between the sea and the land cells next to it
+
+- **salt water** is exchanged in both directions according to the difference of $`\Phi_s`$ (tidal variations enter
+  the boundary head directly);
+- **fresh water** only flows out to the sea, when the landward head is higher than the tide level (there is no fresh
+  water in the sea).
+
+**Passing thickness.** The mean of the layer thicknesses of the two sides, capped by the upwind side. For fresh water
+it is the mean of the landward fresh thickness and 0 on the sea side, that is, half the landward thickness. In the
+Dupuit–Ghyben–Herzberg solution of an island freshwater lens the fresh thickness falls to 0 at the coast, so using the
+landward fresh thickness itself would double the conductance of the boundary and make the lens too thin.
+
+**Preventing overshoot.** The exchange in one step is capped by the amount that equalises the heads of the two sides,
+by the capacity of the receiving side and by the stock of the sending side.
+
+**Ponded coastal cells.** Land cells whose soil is full (from seepage, for example) are evaluated with the same copied
+head as the lateral flow of the salt zone in [§4](#4-subsurface-salt-zone-the-total-flow-and-the-buoyancy-term), and
+if the ponded water has a salt layer, its weight is added as well ([§7](#7-the-weight-of-the-salt-layer-of-ponded-water)).
+If the head of the same cell differed between the lateral flow and the sea boundary, a circulation would form in which
+salt water that entered from the sea goes round inland and leaves from another coast, and the inland interface would
+come out higher than the Ghyben–Herzberg relation.
+
+**Limits.**
+
+- Sea cells are always entirely salt and have no upper layer of river water spreading offshore. At an estuary, the
+  density difference with the computed sea just inside (carrying river water on top) makes salt water keep entering
+  under the boundary little by little (60,000–70,000 m³ in 20 days in the example
+  [estuary_barrage](../../../examples/estuary_barrage/en/README.md); it seeps up into the computed sea and returns, and
+  its effect on the values of the landward aquifer is small).
+- In the land cells next to the sea, even in the steady state, salt water comes in from the sea and goes out again
+  within the same step (about 1.5 % of the outflow of fresh water to the sea on a circular island). In cells that are
+  not ponded, this is because the sea boundary and the lateral flow of the salt zone evaluate the head of the same cell
+  at different moments. The net is zero, but `in_sea_gw_m3` and `out_sea_gw_m3` of the ledger keep growing in the
+  steady state, and the salt-water volume takes longer to settle.
+- In a land cell at a corner where the edge of the computational domain (outside the domain mask) meets the sea, the
+  conductance of the exchange with the sea is 5/6 (the exchange with the sea does not move the share of a diagonal
+  blocked outside the domain to the axial edges). This does not happen on an island surrounded by sea on all sides.
+
+## 6. Exchange between the surface and the subsurface (f_salt_exch)
+
+![Exchange between the surface and the subsurface](../../figs/salt_exch_en.png)
+
+For the water exchanged between the surface (river channels, ponded water) and the soil layer — vertical infiltration
+([Green-Ampt](gwflow.md) and bucket, including the replacement by the river-bed exchange capacity) and the seepage of
+the part exceeding the capacity — the groundwater computation sets the total amount. The fresh and salt water layers
+split it into fresh and salt water (own simplification). When both the surface and the subsurface salt layers are
+used, the default is f_salt_exch = 1.
+
+| f_salt_exch | Infiltration | Seepage | Role |
+|---|---|---|---|
+| 1 (default) | the bottom salt water first | the upper fresh water of the aquifer first (salt water only for what the fresh water cannot supply) | consistent with the sharp interface. Salinization right below the river bed is on the high side |
+| 2 | the bottom salt water first | mixed in the salt fraction before seepage, $`h_{gs}/h_g`$ | lower-bound sensitivity case |
+| 0 | counted as fresh water | counted as fresh water | for comparison with the salinization via the river switched off |
+
+Salt water that enters the ground is moved at once to the bottom of the aquifer (immediate replacement). With 1 the
+exchange becomes one-directional — "salt water enters from the river bed at high tide, and the upper fresh water of
+the aquifer leaves at low tide" — and the aquifer right below a bed carrying the wedge can become entirely salt within
+days to tens of days. In reality, part of the infiltrated salt water mixes and returns before it sinks, so 1 is on the
+high side. 2 is the limit of that (mixing and returning), and computing both 1 and 2 shows the size of the
+salinization via the river as a range. With 0, salt water in excess of the total disappears
+([§9](#9-keeping-the-salt-water-volume-and-the-part-that-disappears)).
+
+Evapotranspiration, percolation into layer 2 (f_gwlayer2) and exchange with the conduit layer are outside this split
+and are treated as fresh water.
+
+## 7. The weight of the salt layer of ponded water
+
+![The weight of the salt layer of ponded water](../../figs/salt_load_en.png)
+
+In a cell whose soil is full and ponded, the pressure at the bottom of the ponded water pushes on the groundwater. If
+there is a salt layer $`h_{ss}`$ at the bottom of the ponded water, that pressure is
+
+```math
+\rho_f g\,(h - h_{ss}) + \rho_s g\,h_{ss} = \rho_f g\,(h + \varepsilon\,h_{ss})
+```
+
+and, converted to a fresh-water head, it is higher by $`\varepsilon\,h_{ss}`$ than when all the ponded water is
+counted as fresh. When both the surface and the subsurface salt layers are used, this amount is added to the
+groundwater head of the cell (with the salt-layer thickness capped at the depth). The value is computed at the same
+time as the copy taken just before the lateral flow of layer 1, and the lateral flow of the total, the subsurface salt
+zone and the sea boundary all use the same value.
+
+- If the ground is entirely salt, $`\Phi_s = \eta + \varepsilon\,(z + h_{ss})`$, which has the same form as the
+  driving head of the bottom gravity current at the surface. The $`(1+\varepsilon)\,\eta_{sea}`$ of the sea cells is
+  the case $`h_{ss} = h`$.
+- Under a river bed carrying a salt wedge, a 3 m salt layer of seawater raises the head by 0.075 m. It acts on the
+  groundwater flow from under the river bed toward the banks.
+- It is not added to vertical infiltration. The infiltration capacity of [Green-Ampt](gwflow.md),
+  $`K_{sv}(1 + \psi_f n_e / F)`$, does not contain the ponded depth itself, so there is nothing to add the weight of
+  the salt layer to. The weight of a seawater salt layer is at most 2.5 % of the ponded depth, and it nearly cancels
+  against the lower hydraulic conductivity due to the viscosity of seawater, which is about 7.5 % higher than that of
+  fresh water (20 °C, salinity 35 g/kg; Sharqawy et al.[^sharqawy10]).
+- It is not added in runs without the subsurface salt zone (f_salt_gw = 0), a setting that treats the ground as fresh
+  water.
+
+## 8. Transfer by structures (f_salt_struct)
+
+![Transfer by structures](../../figs/salt_struct_en.png)
+
+This chooses how much of the water carried by the pumps, culverts and diversions of [structures](structure.md) and by
+the sinks of internal sources in [boundary conditions](boundary.md) is treated as salt water (own simplification).
+
+- **0 (default)**: not carried. The water taken is treated as fresh, and the salt water stays on the intake side. The
+  part by which the depth falls below the salt layer disappears (`lost_surf_m3` of the ledger).
+- **1 (bottom first)**: the intake is taken to be at the bed of the channel, and of the depth taken, the part up to the
+  thickness of the salt layer is carried as salt water. Used for runs that drain seawater through pumping stations and
+  sluices. It is the counterpart of subsurface wells taking the upper fresh water of the aquifer first, and is
+  consistent with the sharp interface that puts the salt water at the bottom.
+- **2 (mixing ratio)**: of the water taken, only the salt fraction of the intake cell, $`h_{ss}/h`$, is salt water (a
+  sensitivity case for water mixed as it is taken).
+
+The salt water carried is added to the salt layer of the outlet cells with the same distribution as the water. The
+part of structures without an outlet and of sinks leaves the system (`out_struct_m3` of the ledger). Pumps drawing
+from retention ponds (rscap) and from the conduit continuum layer carry no salt water, and salt water that enters the
+capture band of a dam or lake goes to `lost_surf_m3`.
+
+## 9. Keeping the salt-water volume, and the part that disappears
+
+The salt-water volume is conserved by each of advection, the gravity current, the subsurface lateral flow, the sea
+boundary, the exchange split and the transfer by structures (relative 1e-13 in the closed-domain checks; schematic
+experiments C1–C4 of [test/salt](../../../test/salt/en/README.md)). Still, the salt water is part of the total, so when
+the total falls below the salt layer, the salt water has to be reduced (the **consistency clamp**; $`h_{ss} \le h`$,
+$`h_{gs} \le h_g`$). This happens when the total falls below the salt water in the processes taken to remove fresh
+water only — evapotranspiration, withdrawals and absorption by ponds and dams, percolation into layer 2, exchange with
+the conduit layer, and seepage with f_salt_exch = 0 — and the volume removed is counted in `lost_surf_m3` and
+`lost_gw_m3` of the ledger salt.csv (the columns of the ledger and the balance equations are in
+[Output and monitoring of the chapter](salt.md#output-and-monitoring)).
+
+With evaporation the salt actually stays and concentrates, but this model holds only the volume of salt water, so it
+appears as the volume by which the salt layer shrank. To follow the salinity and the precipitation of salt, use
+[water quality](wq.md).
+
+## 10. Accuracy and limits
+
+![Real phenomena and how the model differs](../../figs/salt_limits_en.png)
+
+| Limit | What happens | How to read the results |
+|---|---|---|
+| sharp interface, immediate replacement | the transition zone (dispersion) and the fingering of heavy salt water are not represented | compare the interface with the middle of the transition zone. Salinization right below the river bed is on the high side ([§6](#6-exchange-between-the-surface-and-the-subsurface-f_salt_exch)) |
+| no vertical flow (Dupuit approximation) | the rise of the salt-water surface under a well (upconing) appears only as a change of thickness | coarse near wells and over distances comparable to the aquifer thickness |
+| no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented | match the position of the wedge by calibrating `salt_ni` and `salt_alpha` |
+| error from the grid | the thickness of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient of the discharge potential of the fresh water is 2.8 % smaller than the exact solution (the lens is slightly too thin), and 5.8 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | where the staircase coastline effectively lies (between the outer edge of the land cells and the centre of the sea cells) also changes the water table at the centre by a few percent ([test/freshlens](../../../test/freshlens/en/README.md)) |
+| sea cells are entirely salt | no upper layer of river water spreading offshore ([§5](#5-subsurface-sea-boundary)) | a small inflow under the boundary remains at the offshore end of an estuary |
+| viscosity, concentration | the viscosity of seawater (about 1.075 times that of fresh water) and the concentration of salt by evaporation are not represented | follow the concentration with [water quality](wq.md) |
+
+In addition, in cells with a cross-section shape σ ([channel models](channel_models.md) §3), exchanges such as
+seepage distribute the salt layer as a rectangular-equivalent thickness, while the water level of the gravity current
+and the consistency clamp treat the salt layer as a height (left as our own simplification; the size of the mismatch
+has not been checked; [handoff 00aq](../../handoff/00aq.md)). If the sea mask is changed when restarting from a saved
+state (turning land submerged by a sea-level rise into sea), the newly created sea cells do not get the water column
+of the tide, so run a calculation with a moving coastline from the beginning for each sea level
+([handoff 00au](../../handoff/00au.md)).
+
+## 11. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. Use this as a guide when comparing
+with results run earlier (newest first). The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-01 | the weight of the salt layer of ponded water is added to the groundwater head | runs using both the surface and the subsurface salt layers. In the estuary barrage example, the inflow under the sea boundary became about 1/3, and the landward values changed by a few percent at most | §151 |
+| 2026-11-30 | the head of ponded coastal cells at the sea boundary is evaluated on the same copy as the lateral flow | runs with a coast with seepage. The inland interface came out 0.1–0.2 m too high | §149.6 |
+| 2026-11-30 | the passing thickness of fresh water flowing out to the sea at the sea boundary changed from the landward fresh thickness to the mean of the two sides (half the landward thickness) | coastal freshwater lenses came out a few percent too thin | §149.2 |
+| 2026-11-30 | fixed the initial subsurface salt water (salt_hgs0, fn_salt_hgs0) being added twice on a restart | runs restarted from a saved state | §149.1 |
+| 2026-11-30 | the surface gravity current was aligned with the building porosity and the subgrid channel width | the volume of surface salt water in cells with fn_gv and fn_width | §148.8, §148.9 |
+| 2026-11-29 | the surface–subsurface transfer is converted so that the volumes match also in cells with a building porosity | infiltration and seepage in cells with fn_gv | §148.7 |
+| 2026-11-28 | a cap on the receiving side of the surface gravity current (counted on the total entering from several directions) | the salt layer could exceed the depth | §146.5 |
+| 2026-11-05 | the default of salt_diagratio changed from 2/(2+√2) to 1/3 (the same as gw_diagratio) | the diagonal partitioning | §98 |
+| 2026-10-30 | the reallocation of diagonal passage widths blocked at the edge of the domain (f_gw_opening = 1) became the default | the conductance of aquifers along walls (the salt zone uses the same table) | §16.6 |
+| 2026-10-29 | the salt zone is evaluated on the same state and with the same composition as the total; the cap of the river-bed exchange capacity; the sill of the gravity current | salt water was disappearing at seepage faces (16 % in 2 hours in a schematic experiment); salt water crossed levees | §47.6–§47.8 |
+
+## References
+
+[^bear79]: Bear, J. (1979): *Hydraulics of Groundwater*. McGraw-Hill, New York. (sharp-interface approximation and the Ghyben–Herzberg relation)
+[^bakker13]: Bakker, M., Schaars, F., Hughes, J. D., Langevin, C. D. and Dausman, A. M. (2013): Documentation of the Seawater Intrusion (SWI2) Package for MODFLOW. *U.S. Geological Survey Techniques and Methods*, 6-A46. (a practical implementation of the two-zone sharp-interface method)
+[^strack76]: Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers. *Water Resources Research*, 12(6), 1165–1174. (a steady solution that describes the fresh and salt zones with one discharge potential)
+[^sharqawy10]: Sharqawy, M. H., Lienhard V, J. H. and Zubair, S. M. (2010): Thermophysical properties of seawater: a review of existing correlations and data. *Desalination and Water Treatment*, 16, 354–380. (viscosity of seawater)

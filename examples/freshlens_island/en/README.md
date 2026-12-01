@@ -145,7 +145,7 @@ Elevation of the 2,000 mS/m surface at the observation wells, and the model inte
 - The salt-water volume has settled after 60 years (the change in the last 10 years is 0.01–0.05 % of the change over
   60 years). In the cells next to the sea, 100,000–200,000 m³ of salt water per year goes in and out (1.3 % of the
   recharge; the net is zero), a characteristic of the discretization in which the sea boundary and the lateral flow of the salt zone
-  evaluate the head of the same cell at different moments ("Constraints and notes" in the [users guide](../../../docs/en/users_guide/salt.md)).
+  evaluate the head of the same cell at different moments ("Limits" in [the subsurface sea boundary of the fresh and salt water models](../../../docs/en/users_guide/salt_models.md#5-subsurface-sea-boundary)).
 
 ### The mock experiment of sea-level rise
 

@@ -204,8 +204,8 @@ salt-water volume in the aquifer by at most 0.29 %.
   (destruction and scour by the velocity) are not examined. The dike does not break, and the pumping
   station does not stop during the tsunami.
 - The equations and premises of the fresh and salt water layers are in
-  [Fresh and salt water layers](../../../docs/en/users_guide/salt.md), and the columns of the ledger
-  in "Output and monitoring" of the same chapter. To look at salt concentrated by evaporation or
+  [Fresh and salt water models](../../../docs/en/users_guide/salt_models.md), and the columns of the ledger
+  in "Output and monitoring" of [Fresh and salt water layers](../../../docs/en/users_guide/salt.md). To look at salt concentrated by evaporation or
   salt left in the soil, track the salt as a substance of
   [Water quality](../../../docs/en/users_guide/wq.md).
 
