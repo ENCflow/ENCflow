@@ -5664,6 +5664,24 @@
       "reviewed_on": "2026-11-21"
     },
     {
+      "source": "test/gwsill/README.md",
+      "target": "test/gwsill/en/README.md",
+      "source_sha256": "4fe104721c3a38082e3aca748ca8de3481f71ecb3e387aa477de70bed9285b14",
+      "target_sha256": "0c2f9c62eb60342a7f23c85aa357c140530bb73291cfa1f922b6ed172205195f",
+      "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "test/gwsill/figs/gwsill.png",
+      "target": "test/gwsill/en/figs/gwsill.png",
+      "source_sha256": "8da7fd88e1f26e29c118fd30dd7a3c95598b570ce40cd5d69a79b197567e2a02",
+      "target_sha256": "5825e4f47c43abeca7a39dc4eb8cd53788876f56f98c8c8b314f06e2647c9da8",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
       "source": "test/gwtani/README.md",
       "target": "test/gwtani/en/README.md",
       "source_sha256": "6863abc0ff0c3cf50619e05473f7450b0d7b1aed738bb996056ec0e0b6bb5031",
@@ -5680,6 +5698,24 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
       "method": "assistant",
       "reviewed_on": "2026-10-30"
+    },
+    {
+      "source": "test/gwtide/README.md",
+      "target": "test/gwtide/en/README.md",
+      "source_sha256": "16063c52fa2e6efb2f0c22231dbc29b2f53ecb876d616ced120786b0176b3820",
+      "target_sha256": "2dc300890c68f37f4829a75e697debbbe80806c1315ca7b387afa3facda25776",
+      "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "test/gwtide/figs/gwtide.png",
+      "target": "test/gwtide/en/figs/gwtide.png",
+      "source_sha256": "a11d1ddf69ece28dbc4568a9cb977725b7d9662ea50fcf4f4f05cca8f383f2fd",
+      "target_sha256": "fd423a59e4c345830502cebf691a958468709e761a2c8b6e1ea29451331e6a57",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/gwwidth/README.md",

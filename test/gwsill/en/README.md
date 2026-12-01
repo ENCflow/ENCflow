@@ -39,7 +39,7 @@ flow (fresh plus salt water) is not changed.
 | Cutoff wall | the aquifer base of the wall row is raised to the crest at −1.0 m (soil depth = ground − crest = 6 m) |
 | Initial state | saline up to sea level (0 m) over the whole land |
 | Recharge, tide | recharge 2000 mm/yr (constant), tide 0 m (fixed) |
-| Duration | 3 years (dt = 36 s, output every 3 months) |
+| Duration | 1.5 years (dt = 36 s, output every 3 months; the salt water is nearly at rest by 1.25 years) |
 
 Case sill uses `f_salt_sill = 1`, case nosill the default 0; everything else is the same.
 
@@ -85,7 +85,7 @@ python3 Fig.py en     # en/figs/gwsill.png
 
 ![Salt water remaining on the inland side of the cutoff wall](figs/gwsill.png)
 
-Cross-sections after 3 years. (a) With `f_salt_sill = 1`, the surface of the salt water remaining on the inland side
+Cross-sections after 1.5 years. (a) With `f_salt_sill = 1`, the surface of the salt water remaining on the inland side
 tilts upward toward the wall and stops at the crest in the cell next to the wall. (b) With the default 0, the salt
 surface in the cell next to the wall goes down to 0.9 m below the crest, because salt water below the crest crossed
 the wall together with the fresh water.
@@ -96,25 +96,26 @@ the wall together with the fresh water.
 |---|---|---|
 | sill: salt surface next to the wall − crest (last) | +0.0010 m | PASS (tolerance ±0.02 m) |
 | sill: same (minimum over all outputs) | +0.0010 m | PASS (above −0.02 m) |
-| sill: span of Φs of the inland salt water | 0.00002 m (10 cells) | PASS (tolerance 0.002 m) |
-| nosill: drop of the salt surface next to the wall below the crest | 0.891 m | PASS (0.2 m or more) |
+| sill: span of Φs of the inland salt water | 0.00001 m (10 cells) | PASS (tolerance 0.002 m) |
+| nosill: drop of the salt surface next to the wall below the crest | 0.928 m | PASS (0.2 m or more) |
 | both: lost_gw_m3 | 0 | PASS |
 
-- **Amount of remaining salt water**: after 3 years the inland salt water is 88.1 % of the initial amount with
+- **Amount of remaining salt water**: after 1.5 years the inland salt water is 88.3 % of the initial amount with
   `f_salt_sill = 1` and 85.3 % with 0. In both, more than a tenth of the initial amount crosses the wall. This is the
   salt water that lay above the crest and the salt water pushed above the crest by the tilt of the interface under
   the freshwater flow, a physical result independent of the rule. What the rule changes is whether salt water below
-  the crest crosses (2.8 % of the inland salt water in this check).
+  the crest crosses (3.0 % of the initial inland salt water in this check).
 - **The freshwater flow is not changed**: the rule changes only the composition of the salt water; the total
-  groundwater flow keeps the default formula. The water table in the cell next to the wall is +0.1201 m with 0 and
-  +0.1188 m with 1; the difference comes from the buoyancy term of the different salt distribution. Treating the step
+  groundwater flow keeps the default formula. The water table in the cell next to the wall is +0.1397 m with 0 and
+  +0.1189 m with 1; the difference comes from the buoyancy term of the different salt distribution. Treating the step
   in the aquifer base as a step also for the total flow (only water above the higher base passes an edge) would
   double the resistance to flow over a cutoff wall one cell wide, departing from the estimate by the harmonic mean
   over half cells (developer.md §154).
 - **Vertical flow and mixing are not represented**: the model is planar 2D with the Dupuit approximation and does
   not represent the vertical convergence of flow near the crest or the mixing of salt and fresh water by dispersion.
   The remaining salt water below the crest is not diluted by mixing and stays indefinitely (the example
-  [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) looks at the difference from observations).
+  [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) looks at 10 years after a wall is built in a salinized
+  aquifer and at the relation to the observed push-up of residual salt water).
 
 ## Related documents
 

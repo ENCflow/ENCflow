@@ -60,8 +60,8 @@ def main():
     out = os.path.join('en', 'figs') if EN else 'figs'
     os.makedirs(out, exist_ok=True)
     fig, axs = plt.subplots(1, 2, figsize=(10.5, 3.8), sharey=True)
-    panel(axs[0], 'result_sill', T('(a) f_salt_sill = 1(3 年後)', '(a) f_salt_sill = 1 (after 3 years)'))
-    panel(axs[1], 'result_nosill', T('(b) f_salt_sill = 0(既定。3 年後)', '(b) f_salt_sill = 0 (default; after 3 years)'))
+    panel(axs[0], 'result_sill', T('(a) f_salt_sill = 1(1.5 年後)', '(a) f_salt_sill = 1 (after 1.5 years)'))
+    panel(axs[1], 'result_nosill', T('(b) f_salt_sill = 0(既定。1.5 年後)', '(b) f_salt_sill = 0 (default; after 1.5 years)'))
     axs[1].set_ylabel('')
     handles = [plt.Rectangle((0, 0), 1, 1, color=C_FRESH), plt.Rectangle((0, 0), 1, 1, color=C_SALT),
                plt.Rectangle((0, 0), 1, 1, color=C_WALL)]

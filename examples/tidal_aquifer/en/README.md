@@ -23,7 +23,23 @@ given, so the calculation of the hydraulic conductivity of the wall from the tid
 
 **Key results** (the numbers are under "Results" below)
 
-RESULTS_SUMMARY
+- In the aquifer without a wall, the tidal amplitude decays exponentially inland and the phase lag grows in proportion
+  to the distance, following the Jacob–Ferris solution. The diffusivity obtained from the amplitude ratio and the phase
+  difference of two wells agrees with the model value to about 1 %. The amplitude itself, however, comes out 3 % smaller
+  than the solution near the coast.
+- Seaward of the wall, the oscillation reflected at the wall is superposed and the amplitude becomes 1.8 times that
+  without a wall. Obtaining the diffusivity with the formulas for an aquifer without reflection gives +41 % from the
+  amplitude and −26 % from the phase, and the two values disagree.
+- While fresh water flows over the crest, a small tidal response appears at the inland well even with an intact wall
+  (amplitude ratio 0.013–0.015). When dry-season pumping lowers the level below the crest, the ratio becomes 0. This
+  corresponds to why periods without overflow are used to assess the function of the wall.
+- With a 60 m gap at the centre of the wall, the amplitude ratio is 0.50 for the well pair in front of the gap and 0.020
+  (inland amplitude 1 mm) for a pair 200 m away. A well pair detects the gap only within about 200 m of it.
+- When a wall is built in a salinized aquifer, 30 % of the inland salt water remains after 10 years (10 % without the
+  wall). Still, close to 70 % is pushed above the crest and crosses the wall. Without `f_salt_sill = 1`, which keeps the
+  salt water below the crest from crossing the wall, the salt surface next to the wall falls to 2.4 m below the crest.
+- The wall in the model passes no water at all, so obtaining the hydraulic conductivity of the wall from the amplitude
+  ratio (Shirahata et al. 2024) cannot be reproduced.
 
 ## The aquifer and the wall
 
@@ -52,7 +68,7 @@ There are 10 runs:
 | `natural_tide` | From `natural` after 6 years, 30 days with the tide |
 | `dam` | With the wall. 6 years from fresh water with the water table at 0 m (salt water enters only seaward of the wall) |
 | `dam_wet` | From `dam` after 6 years, 30 days with the tide and continued recharge (a period when the inland fresh water flows over the crest) |
-| `dam_dry` | From `dam` after 6 years, 120 days with the tide, no recharge and pumping equal to 5 mm/day over the reservoir (dry season) |
+| `dam_dry` | From `dam` after 6 years, 120 days with the tide, no recharge and pumping equal to 5 mm/day over the band 500–1500 m from the coast (dry season) |
 | `plan_intact`・`plan_gap` | Plan. An intact wall and a wall with a 60 m gap at the centre. To look only at the tidal signal, the aquifer is salt water over its full thickness with no recharge |
 | `salinized_nodam`・`salinized_dam`・`salinized_dam_nosill` | At first, salt water up to sea level over the whole land (a salinized aquifer). 10 years without the wall, with the wall (`f_salt_sill = 1`) and with the wall (`f_salt_sill = 0`) |
 
@@ -111,7 +127,7 @@ K = D·Sy / b.
 | 120 m, 320 m | 0.155 m, 0.023 m | 1.905 rad | 0.771 m²/s | 0.774 m²/s | 1.03×10⁻² m/s |
 | 220 m, 420 m | 0.060 m, 0.009 m | 1.902 rad | 0.769 m²/s | 0.777 m²/s | 1.03–1.04×10⁻² m/s |
 
-The values from the amplitude and from the phase agree within 1 %, and K comes out 3–4 % larger than the given
+The values from the amplitude and from the phase agree to about 1 %, and K comes out 3–4 % larger than the given
 1×10⁻² m/s. This is because the thickness below sea level, 15 m, is used for b in the formula. With the fresh and salt
 water layers, the diffusivity where salt water is present is K(b + εb_s)/Sy (b is the saturated thickness, b_s the
 thickness of salt water, ε = 0.025), and in the wedge, where the Ghyben–Herzberg relation holds,
@@ -184,6 +200,35 @@ about 200 m of the gap; a pair farther away gives an amplitude ratio that cannot
 ratio levels off near 600 m because of the edge of the model domain (a closed boundary). The range depends on the width
 of the gap, the diffusivity of the aquifer and the distance between the wells and the wall; the values here are one
 example for this setting.
+
+### A wall built in a salinized aquifer
+
+![The salinized aquifer after 10 years and the volume of inland salt water](figs/salinized.png)
+
+An aquifer that is at first salt water up to sea level over the whole land receives a recharge of 800 mm/year for 10
+years. The volume of salt water inland of the wall position (320 m from the west edge of the land) falls to the
+following fractions of the initial volume (c):
+
+| Run | 1 year | 2 years | 5 years | 10 years | Decrease in year 10 |
+|---|---:|---:|---:|---:|---:|
+| No wall | 78.6 % | 61.3 % | 31.0 % | 12.0 % | 2.3 % / year |
+| Wall (`f_salt_sill = 1`) | 86.3 % | 71.0 % | 46.0 % | 31.9 % | 1.6 % / year |
+| Wall (`f_salt_sill = 0`) | 85.9 % | 70.2 % | 44.4 % | 29.6 % | 1.7 % / year |
+
+Without the wall, the salt water returns toward the natural saltwater wedge (which keeps 2.5 % of the initial volume in
+this range). With the wall, the salt water below the crest cannot cross the wall, and 30 % remains after 10 years.
+Still, close to 70 % crosses the wall in 10 years. When fresh water flows over the crest, the surface of the remaining
+salt water tilts upward toward the wall (at rest with a uniform Φs = η + εζ, by 1/ε = 40 times the difference of the
+freshwater head η), and the part pushed above the crest crosses the wall (b). After 10 years the salt surface next to
+the wall is at +1.01 m, touching the crest, and falls inland to −10.9 m at 1000 m. This is the same mechanism as the
+rise of electrical conductivity along the cutoff wall during rainfall observed at the Komesu subsurface dam by
+Yoshimoto et al. (2015) (the push-up of residual salt water during overflow). How fast the remaining salt water drains,
+however, changes greatly with the recharge, the hydraulic conductivity, the thickness of the aquifer and how long the
+overflow lasts; this example gives values under the assumption of constant recharge.
+
+With `f_salt_sill = 0`, the salt surface next to the wall after 10 years is at −1.43 m, 2.4 m below the crest. This is
+the salt water below the crest that crossed the wall in proportion to the composition, and the inland salt water falls
+by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
 
 ## Reading the results and limitations
 

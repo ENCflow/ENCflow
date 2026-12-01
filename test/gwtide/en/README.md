@@ -175,7 +175,9 @@ line is the mean water table obtained from the model amplitude through the relat
   face at ebb tide are not represented.
 - **Aquifers containing fresh water**: fresh water only leaves to the sea, and only salt water enters from the sea
   (the treatment of fresh and salt water at the sea boundary). The response of aquifers with a freshwater lens or a
-  saltwater wedge is looked at in the example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md).
+  saltwater wedge is looked at in the example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (in an
+  aquifer with a saltwater wedge, the amplitude near the coast is 3 % smaller than the solution, and the D obtained from
+  the decay and the lag agrees to about 1 %).
 
 ## Related documents
 

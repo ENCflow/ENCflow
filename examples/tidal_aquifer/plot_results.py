@@ -319,7 +319,7 @@ def fig_dam():
     print('== dam_wet: amplitude seaward of the wall %.4f m (no-wall solution %.4f, reflection solution %.4f), inland %.5f m, ratio %.3f'
           % (amp[iw - 1], AMP * math.exp(-kk * xe[iw - 1]),
              AMP * abs(cmath.cosh(kap * (lwall - xe[iw - 1])) / cmath.cosh(kap * lwall)), amp[iw + 1], amp[iw + 1] / amp[iw - 1]))
-    print('  tidal method on wells seaward of the wall (100-250 m):')
+    print('  tidal method on a well pair seaward of the wall, ignoring the reflection:')
     i1, i2 = int(90 / DX), int(240 / DX)
     dx_ = xe[i2] - xe[i1]
     da = OMEGA * dx_ ** 2 / (2.0 * math.log(amp[i1] / amp[i2]) ** 2)
@@ -438,7 +438,7 @@ def fig_salinized():
         k = frames('result_' + case)[-1][0]
         eta, zeta, base = section('result_' + case, k, sd)
         x = xcell(len(eta))
-        fill_section(ax, x, base, eta, zeta, wall=IWALL if 'dam' in case else None)
+        fill_section(ax, x, base, eta, zeta, wall=None if case.endswith('nodam') else IWALL)
         ax.set_xlim(0, 1200)
         ax.set_ylim(BASE - 0.5, 2.5)
         ax.set_xlabel(T('海岸からの距離 (m)', 'distance from the coast (m)'))
@@ -454,15 +454,15 @@ def fig_salinized():
         series[case] = s
         ax.plot(s[:, 0], s[:, 1] / s[0, 1] * 100.0, '-o', ms=2.5, color=col, label=label)
     ax.set_xlabel(T('年', 'years'))
-    ax.set_ylabel(T('止水壁より内陸の塩水(初めの %)', 'salt water inland of the wall (% of initial)'))
+    ax.set_ylabel(T('内陸の塩水の体積(初めの %)', 'inland salt water (% of initial)'))
     ax.set_ylim(0, 105)
-    ax.set_title(T('(c) 内陸の塩水の体積', '(c) Volume of inland salt water'), loc='left', fontsize=10)
+    ax.set_title(T('(c) 壁の位置より内陸の塩水', '(c) Salt inland of the wall position'), loc='left', fontsize=10)
     ax.grid(alpha=0.25)
     ax.legend(fontsize=8, frameon=False, loc='lower left')
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, 'salinized.png'), dpi=130)
     plt.close(fig)
-    print('== salinized: salt water inland of the wall (x > 320 m), %% of initial')
+    print('== salinized: salt water inland of the wall (x > 320 m), % of initial')
     for case in series:
         s = series[case]
         yrs = [1, 2, 5, 10]
