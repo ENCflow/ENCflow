@@ -250,6 +250,13 @@ bed) and the equilibrium concentration feed `inflow_cs_eq` of the suspended
 sediment ([boundary conditions](boundary.md)). Bed load rolls on the bed surface: a dry cell never
 supplies it and it is never carried onto ground above the water surface
 of the supplying cell (a bank face; developer.md §84.2).
+Because the edge hydraulics are two-cell averages, an edge between a deep pool and a shallow, fast
+cell on a step higher than half the pool depth (such as the crest of a dam or weir) gives the pool
+bed a larger shear than it has. With `fluv_stepcap = 1`, on edges where the flow climbs such a step, the edge shear is capped
+at the value computed from the supplying cell's own velocity and depth, so gravel on the pool bed
+does not climb the step face (the threshold of half the supplying depth is ENCflow's own choice;
+it also acts on thin flows climbing onto the edge of a deposit, so the default is 0;
+developer.md §151.2).
 
 **Direction of the bed load (correction in bends).** By default the
 direction is the depth-averaged flow direction $`\hat{\mathbf t}`$. With

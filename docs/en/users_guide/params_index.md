@@ -392,6 +392,7 @@ the namelist declarations in list_*.f90 (developer.md Sec. 35.1).
 | fluv_porosity | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | fluv_sgrav | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | fluv_slope | &list_geomorph | [Sediment and landform change](geomorph.md) |
+| fluv_stepcap | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | fluv_taufac | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | fluv_tausc | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | flxy | &list_record | [Measurement](record.md) |
