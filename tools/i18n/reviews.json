@@ -58,8 +58,8 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "957ba9fcc61cded94b19c132d45a228bdcc7b27540510e9fa2d8fc0447139099",
-      "target_sha256": "b25733f969ad19b26cec22a0fc1190efb1fd83e34356538117cd3dc700f125b9",
+      "source_sha256": "0dd2b29339f16fc6889a676c06045000f71598b33f2ab56c5229471e9cd19b4e",
+      "target_sha256": "3e99f5b19e776e4d07fb0060d2ff6cbf7e00281ef716a9813cedbd44c6b9aeb5",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
@@ -545,9 +545,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "8a49940d22f85ced3c2bb4d2242ca5b5970a4bcb13c694fc4601c769008a8cb3",
-      "target_sha256": "003cd267eec08eb2ad394f550354e7dfd1d1f0de92be52894a07a6152a86ddaa",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "5f3e69a217ff2841c97459d244674cbfa41a22c2ceeccf245c2f2ef2d137f03d",
+      "target_sha256": "ba78a9a62b184173963a0058f51c44cbf1f1b24fc3f6faf38382483b13f10e66",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "11be39523975274805d9d778631d6fe7166a81da7c50c4f6541a0bad46e5c88f",
-      "target_sha256": "d19ea29c2090129f3aea6d44a6d2f12f13db128d98dc6611d7df447d5f6d76b4",
-      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
+      "source_sha256": "d90277f73097c3624ae418b40e0c7cb769bd4bd9ab4232c9d9272ec9eca2c078",
+      "target_sha256": "0939dead66dfbecfb79aba2f8a1bddd085783be4d6fec842e55fc0715868cac1",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -941,9 +941,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "4d7c51065093276a0cbd7cb70bb7b6778f13a287ef9e11522120b5d6dafcfd0b",
-      "target_sha256": "52e70ca29ee5872ccaeb0ffd6b104818f6fce921184229b33d57e16361d0e7d2",
-      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
+      "source_sha256": "cbdb35576971a0a69da626b7dd6f2d15788b4075efa70bfaf22a77456bbd486e",
+      "target_sha256": "6cd368480dd10e2c7d75bda184761d4f223c0d99b919bbd596f4eaf194bf41d1",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -4919,8 +4919,8 @@
     {
       "source": "examples/underground_mall/README.md",
       "target": "examples/underground_mall/en/README.md",
-      "source_sha256": "767858ea0bcc2c87842ec5608646a580abaf067a524cad9ab3f932cb15b00371",
-      "target_sha256": "f5de56b99c65933f860df0c4345042640ce5a4e221a4b209f99cf3622b61e346",
+      "source_sha256": "d7aa2b04c685892300ce7948c3d69225eedccc37539246a030c5f24a99e7483c",
+      "target_sha256": "3147a60db0c954a767a47c2f67db865058b05ceba89e59365e7c43f861db6f71",
       "reviewer": "Claude (Claude Code session; full text compared side by side with the Japanese source; numbers checked against the runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
@@ -4946,8 +4946,8 @@
     {
       "source": "examples/underground_mall/figs/floors.png",
       "target": "examples/underground_mall/en/figs/floors.png",
-      "source_sha256": "4e965e8072b052fa078f0765f2f4d011cf99af7a79149e6c4f02cc2e6e0f710b",
-      "target_sha256": "1223c03afd629e358dee6673795e5ed92a6cf5ecaacf1ff26d0d5791ec58b593",
+      "source_sha256": "8e2403e147e37e1b291efd9b4e9ca09938d83dcc6acf39fbbe98ddff4f0e426d",
+      "target_sha256": "a3ab4f2623d41a5dc1e114ffad61724952e5fd14b41093a3b61be0d64fb149f9",
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"

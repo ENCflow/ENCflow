@@ -721,12 +721,31 @@ the ramp (supercritical).
 **Drainage pumps**: a pump from the cells of the sump of the lowest floor (outlet on ground
 cells or out of the domain).
 
+**Ceilings (full floors)**: the shallow-water equations know nothing of a ceiling, so left as they are, after a
+lower floor has filled up to its ceiling, storage that does not exist in reality builds up above it, and the
+flooding of the upper floors is underestimated. Give the stair culverts a gate rule that closes with the water
+level of the lower floor (`culv_gate_rule` of [culverts](#culverts-list_struct_culvert)), so that no more water
+enters a full floor.
+
+```
+  culv_gate_ref(1) = 1                 ! the opening follows the level of the lower floor (outlet's representative cell)
+  culv_gate_rule(:,1,1) = -3.10, 1.0   ! fully open up to 0.1 m below the ceiling of the lower floor (-3.0 m)
+  culv_gate_rule(:,2,1) = -3.00, 0.0   ! closed at the ceiling
+```
+
+No more water enters a full floor, and the water collects on the floor above (in the case with three times the
+inflow of the example underground_mall, the platform stops at its ceiling and the rest collects on the
+concourse). While the level stays below the point where the closing starts (−3.10 m above), the opening is 1 and
+the results are bit-identical to those without the rule. The closing starts a little below the ceiling so that
+the gate opens and closes smoothly without oscillating.
+
 **What cannot be done, and cautions**
 
-- **No ceiling is represented.** The shallow-water equations know nothing of a ceiling, so after
-  a lower floor has filled up to its ceiling, storage that does not exist in reality builds up
-  above it, and the rise of the level on the upper floor is underestimated. Compare the depth on
-  each floor with the ceiling height, and do not use the results after it is reached.
+- The gate rule that closes at the ceiling only stops the inflow into a full floor. The flow pushed through a full
+  floor to another exit (pressurized flow) and the air trapped in the high parts under the ceiling are not
+  represented. Ramps cannot use the rule, because the representative cell of their outlet is at the top of the
+  ramp, higher than the ceiling of the lower floor (for a floor reached by a ramp, do not use the results after
+  the ceiling is passed).
 - Water dropping to the foot of the stairs is added to the outlet cells without momentum (the
   flow jetting out at the foot of the stairs is not represented).
 - The stair inflow formulas of the literature scatter by about −27 to +18 %
