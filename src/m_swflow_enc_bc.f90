@@ -151,17 +151,20 @@ end subroutine
 !     s%h：前ステップの水深
 !     sx%h1：現ステップの連続式適用後の水深
 !----------------------------------------------------------------------
-module subroutine boundary_h(p, g, b, s, sx)
+module subroutine boundary_h(p, g, b, s, sx, vxfer)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
   type(t_state), intent(inout) :: s
   type(t_enc_status), intent(inout) :: sx
+  real(r64), intent(out), optional :: vxfer(:)   ! 構造物ごとの実際に送った体積(符号付き。§152)
   integer :: i, j, k, isrc, istage, ip, ncs, ncd, nb
   logical :: fwd, cqc, ssc
   real :: qcell, dht, dh, hb, w, mcell, dhd, scell
   real(r64) :: dm, dsv
   real, allocatable :: vst(:), mst(:), vbuf(:), sst(:)
+
+  if (present(vxfer)) vxfer(:) = 0.0_r64
 
   ! 取水で水質の柱状量を水と一緒に運ぶか(§30.10。水質が有効で、次の時刻の
   ! 柱状量 cq1 と台帳の記録場 cqx が確保済み。浮遊砂・流木・瓦礫は運ばない =
@@ -367,6 +370,19 @@ module subroutine boundary_h(p, g, b, s, sx)
       deallocate(vbuf)
     else
       call par_allreduce_sumr(vst)
+    end if
+    ! 流量の台帳(§152)へ、実際に送った体積を符号付きで返す(汲めた体積 vst は全ランク同値。
+    ! 域外排水は除去した体積)
+    if (present(vxfer)) then
+      vxfer(:) = 0.0_r64
+      do ip = 1, b%nstruct
+        if (vst(ip) <= 0.0) cycle
+        if (b%struct(ip)%q > 0.0) then
+          vxfer(ip) = real(vst(ip), r64)
+        else
+          vxfer(ip) = -real(vst(ip), r64)
+        end if
+      end do
     end if
     do ip = 1, b%nstruct
       if (vst(ip) <= 0.0) cycle

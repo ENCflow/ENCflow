@@ -789,12 +789,15 @@ module m_swflow_enc
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
     end subroutine
-    module subroutine boundary_h(p, g, b, s, sx)
+    module subroutine boundary_h(p, g, b, s, sx, vxfer)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
       type(t_state), intent(inout) :: s
       type(t_enc_status), intent(inout) :: sx
+      ! 構造物ごとにこのステップで実際に送った体積 (m3。符号付き >0 = cin→cout。
+      ! 全ランク同値。流量の台帳の積算用。§152)。init の呼び出しは渡さない
+      real(real64), intent(out), optional :: vxfer(:)
     end subroutine
     module subroutine dam_apply(p, g, b, s, sx)
       type(t_sysparam), intent(in) :: p
@@ -1682,8 +1685,20 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! ダムの適用(捕捉帯吸収→運転→放流。時間ループのみ。§22)
   call dam_apply(p, g, b, s, sx_mod)
 
-  ! 水深の境界条件をセットする
-  call boundary_h(p, g, b, s, sx_mod)
+  ! 水深の境界条件をセットする。構造物があれば、このステップに実際に送った体積を
+  ! 受け取り、流量の台帳の累積に足す(§152。値は全ランク同値)
+  if (b%nstruct > 0) then
+    block
+      real(real64) :: vx(1:b%nstruct)
+      integer :: ist
+      call boundary_h(p, g, b, s, sx_mod, vx)
+      do ist = 1, b%nstruct
+        b%struct(ist)%vsum = b%struct(ist)%vsum + vx(ist)
+      end do
+    end block
+  else
+    call boundary_h(p, g, b, s, sx_mod)
+  end if
 
   ! 水位規定セルの輸送物質を、規定水位に上書きした水深(h1 = 矩形換算水深)の
   ! 系外の水に戻す(§30.9)。このステップの輸送で規定セルへ流れ込んだ質量を

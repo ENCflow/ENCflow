@@ -357,7 +357,8 @@ boundary_h と m_gwflow_pump が同じ記録場の列 6 へ積む(wq.csv の out
   rmdepress_river・calc_catchmentarea・lu2mask など)。
   公開インターフェースを変えたらトップレベル make で追随漏れを検出(§10)。
 - 出力: result/ に分布(H0001 等+FILENUMBER.csv。領域マスク X0000 は
-  常時出力 §44)、fluxes/・probes/ の CSV、Log.txt、パラメータ控え、
+  常時出力 §44)、fluxes/・probes/ の CSV、構造物の台帳 dams/・structures/
+  (ポンプ・カルバート・分水の流量。§152)、Log.txt、パラメータ控え、
   save/(リスタート)。ParaView 可視化は後処理 utils/out2vtk(§43)。
 - 座標・単位: 投影座標系のメートル、行順は北→南、セル番号は 1 スタート。
   計測の実座標指定は x 東向き・y 北向き(§36)。

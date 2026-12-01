@@ -383,11 +383,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "80c27f934c8f7b764fb1b853d7ce8651042a80043609d46e5a1e2c5a20d2cbcb",
-      "target_sha256": "7c34e0b6c91759cc1c8a75bede21622d83775a16a28c2e6454235ddb3de89952",
-      "reviewer": "Claude (Claude Code session; changed rows compared side by side with the Japanese source)",
+      "source_sha256": "7d4f4709dcf82c7af8c8a0de3ef209ee615ea59190f77b914c3271083c2e5835",
+      "target_sha256": "0eaddf7da5032c305ea5d7419b76f1260f977ef9598c4176f30b34375f522abd",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; ledger columns checked against a run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "9641521d14c55f0fffcce523d0e3689041b5cc660dde302f32b97afab2f4d16c",
-      "target_sha256": "3521bb2d963a319cc13e9979fe098f1c1fb00cdfb40d6d3e106cda4ff752c2f7",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "477ec83b01b80791d5fd5223e676a104b444b6694fa09a2692ac928c4fe84938",
+      "target_sha256": "df0c1954050856a9e2b3bc619c821cc568b52cac9fbf6976c0ff0fcc94559a26",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; ledger columns checked against a run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/swflow.md",

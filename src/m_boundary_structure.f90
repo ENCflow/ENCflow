@@ -73,6 +73,53 @@ module subroutine init_structure(b, p, g)
   !--- ダム(&list_struct_dam): npump+nculv+ndiv+1.. ---
   call init_dam(b, p, g, list, npump + nculv + ndiv, ndam)
 
+  !--- ポンプ・カルバート・分水の流量の台帳を開く(rank0 のみ。§152) ---
+  call open_struct_ledger(b, p)
+
+end subroutine
+
+
+!----------------------------------------------------------------------
+! ポンプ・カルバート・分水の流量の台帳 CSV を開く(rank0 のみ。§152)。
+!   1 基 1 ファイルで、result/structures/ の pump0001.csv・culvert0001.csv・
+!   diversion0001.csv(番号は namelist の型の中の番号 n)。ダムはダム CSV
+!   (result/dams/)を持つので対象外。再開した計算では開き直して再開の時刻から
+!   書く(ダム CSV と同じ)。列の意味は m_boundary_struct_record
+!----------------------------------------------------------------------
+subroutine open_struct_ledger(b, p)
+  type(t_boundary), intent(inout) :: b
+  type(t_sysparam), intent(in) :: p
+  integer :: ist, un
+  character(len=4) :: cun
+  character(len=16) :: kname
+  character(len=:), allocatable :: fn
+
+  if (.not. is_root) return
+  if (.not. any(b%struct(:)%kind /= e_struct_dam)) return
+  call sysdep_mkdir(trim(p%dir_result)//"/structures")
+  do ist = 1, b%nstruct
+    select case (b%struct(ist)%kind)
+      case (e_struct_pump)
+        kname = "pump"
+      case (e_struct_culvert)
+        kname = "culvert"
+      case (e_struct_diversion)
+        kname = "diversion"
+      case default
+        cycle
+    end select
+    write(cun, '(i4.4)') b%struct(ist)%num
+    fn = trim(p%dir_result)//"/structures/"//trim(kname)//cun//trim(p%outfn_suffix)//".csv"
+    open(newunit=un, file=trim(fn), status='replace')
+    write(un, '("# ",a," number =,",i3)') trim(kname), b%struct(ist)%num
+    write(un, '("# cells in =,",i4,", cells out =,",i4)') b%struct(ist)%ncin, b%struct(ist)%ncout
+    write(un, '("# Q = mean discharge since the previous line, V = cumulative volume since the start ", &
+              &"of this run (both signed: + = in -> out), Qtarget = target discharge of the last step, ", &
+              &"ref_in / ref_out = reference values of the representative cells")')
+    write(un, '("# t(hour), t(min), Q(m3/s), V(m3), Qtarget(m3/s), ref_in(m), ref_out(m)")')
+    b%struct(ist)%un = un
+  end do
+
 end subroutine
 
 
@@ -312,6 +359,9 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
     end if
     b%struct(ist)%q = b%struct(ist)%law(b%struct(ist)%rule, b%struct(ist)%nrule, &
                                         b%struct(ist)%geom, refs(2*ist-1), refs(2*ist), ca)
+    ! 流量の台帳に書く基準値(§152。全ランク同値)
+    b%struct(ist)%refu = refs(2*ist-1)
+    b%struct(ist)%refd = refs(2*ist)
     ! 双方向種別の均衡上限(§22): 1ステップの転送量を、代表水位差の
     ! 半分を埋める体積までに制限する(dt に依らず単調に平衡へ向かい、
     ! 粗い dt での往復振動を防ぐ)。geom(7) = 有効平面積の調和平均
@@ -500,6 +550,7 @@ subroutine init_pump(b, p, g, list, npump)
   do ip = 1, npump
 
     b%struct(ip)%kind = e_struct_pump
+    b%struct(ip)%num = ip
     b%struct(ip)%law => law_pump
 
     !--- 取水セル集合(ファイル指定が優先) ---
@@ -675,6 +726,7 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
     ist = ofs + ic
 
     b%struct(ist)%kind = e_struct_culvert
+    b%struct(ist)%num = ic
     b%struct(ist)%law => law_culvert
     b%struct(ist)%f_ref = 0
 
@@ -912,6 +964,7 @@ subroutine init_diversion(b, p, g, list, ofs, ndiv)
     ist = ofs + id
 
     b%struct(ist)%kind = e_struct_diversion
+    b%struct(ist)%num = id
     b%struct(ist)%law => law_diversion
     b%struct(ist)%f_ref = 0
 
@@ -2174,6 +2227,50 @@ module subroutine m_boundary_dam_record(b, p, s)
           b%struct(ist)%dqin, b%struct(ist)%dqout, b%struct(ist)%dqsp, &
           b%struct(ist)%dqgw
   end do
+
+end subroutine
+
+
+!----------------------------------------------------------------------
+! ポンプ・カルバート・分水の流量の台帳の1行出力(記録間隔で m_main から全ランクが
+! 呼ぶ。collective なし。書くのは rank0。§152)。列:
+!   Q       前の行からの平均流量 (m3/s) = 実際に送った体積の差 / 経過時間
+!           (取水側の吸い上げ制限の後の実体積。最初の行は 0)
+!   V       実際に送った体積の累積 (m3。この計算の開始時刻から)
+!   Qtarget 最後のステップの目標流量 (m3/s。水理則・開度・フラップ・均衡上限の後)
+!   ref_in / ref_out  最後のステップの代表セルの基準値(カルバート・分水は水位 η、
+!           ポンプは f_ref・f_pump_src に従う取水側の値で ref_out は 0。最初の行は 0)
+! Q・V・Qtarget は符号付き(+ = 取水側 → 吐口側。カルバートの逆流は負)。
+! 値は全ランク同値(転送体積・基準値は総和 allreduce の後の値)で、控え(vrec・
+! st_trec)も全ランクで更新する
+!----------------------------------------------------------------------
+module subroutine m_boundary_struct_record(b, p, s)
+  type(t_boundary), intent(inout) :: b
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  integer :: ist
+  real(r64) :: tnow, dtr
+  real :: qm
+  if (p%initialized) continue  ! 引数未使用の警告を抑制
+
+  if (b%nstruct <= 0) return
+  tnow = real(s%t, r64)
+  dtr = tnow - b%st_trec
+  do ist = 1, b%nstruct
+    if (b%struct(ist)%kind == e_struct_dam) cycle
+    qm = 0.0
+    if (b%st_trec >= 0.0_r64 .and. dtr > 0.0_r64) then
+      qm = real((b%struct(ist)%vsum - b%struct(ist)%vrec) / dtr)
+    end if
+    if (is_root .and. b%struct(ist)%un /= 0) then
+      ! es_out: 指数が 3 桁になる微小値(|x| < 1e-99)を 0 にして CSV の書式を保つ
+      write(b%struct(ist)%un, '(f13.4,",",f13.4,5(",",es15.7))') &
+            s%t / 3600, s%t / 60, es_out(qm), es_out(real(b%struct(ist)%vsum)), &
+            es_out(b%struct(ist)%q), es_out(b%struct(ist)%refu), es_out(b%struct(ist)%refd)
+    end if
+    b%struct(ist)%vrec = b%struct(ist)%vsum
+  end do
+  b%st_trec = tnow
 
 end subroutine
 

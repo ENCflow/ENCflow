@@ -145,7 +145,7 @@ discharging to the sea.
 | f_pump_src(n) | 0 | Intake source. 0: surface water (pond cells automatically use the pond storage), 1: the conduit continuum layer hgc (pumping station; requires f_gwconduit=1) |
 | fn_pump_in_cell(n) / fn_pump_out_cell(n) | "" | File specification of the cell sets (from dir_data; each line "i j") |
 
-**Outputs for this section**: no pump ledger, and the transfer does not cross a transect. Check the effect as the drop of `H0001...` upstream and, when draining out of the domain, the decrease of S in the log ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: read the pumped discharge from the per-pump flow ledger `result/structures/pump000n.csv` (mean discharge Q since the previous line, cumulative volume V, target discharge, reference values). The transfer does not cross a transect. The effect also shows as the drop of `H0001...` upstream and, when draining out of the domain, as the decrease of S in the log ([Output and monitoring](#output-and-monitoring)).
 
 ## Culverts (&list_struct_culvert)
 
@@ -240,7 +240,7 @@ diverge -- use realistic dimensions.
 | culv_jam(n) | 0 | 1: put the loss of the driftwood jammed at the inlet into the discharge law (needs the [Driftwood](driftwood.md) module) |
 | fn_culv_in_cell(n) / fn_culv_out_cell(n) | "" | File specification of the cell sets (from dir_data; each line "i j") |
 
-**Outputs for this section**: no throughput ledger, and nothing on transects. Use the difference of transect Q upstream and downstream, or the head difference between probes, to check the three regimes ([Output and monitoring](#output-and-monitoring)). The jam at the inlet with `culv_jam = 1` is read from `Wj0001...` of the driftwood module (`f_out_wj = 1`) and from `trap_m3` and `vol_jam_m3` of `driftwood.csv`.
+**Outputs for this section**: read the throughput from the per-culvert flow ledger `result/structures/culvert000n.csv` (signed; reverse flow is negative). Check the three regimes from the relation between that discharge and the levels of the representative cells on the two sides (`ref_in` and `ref_out` of the ledger). The transfer does not cross a transect ([Output and monitoring](#output-and-monitoring)). The jam at the inlet with `culv_jam = 1` is read from `Wj0001...` of the driftwood module (`f_out_wj = 1`) and from `trap_m3` and `vol_jam_m3` of `driftwood.csv`.
 
 ## Diversions (&list_struct_diversion)
 
@@ -272,7 +272,7 @@ set (intake weirs, diversion channels).
 | div_rule(:,k,n) | -- | Intake rating polyline (water level eta of the representative intake cell m, discharge m3/s). Exactly one of this or div_q0 is mandatory |
 | fn_div_in_cell(n) / fn_div_out_cell(n) | "" | File specification of the cell sets (from dir_data; each line "i j") |
 
-**Outputs for this section**: no diversion ledger, and nothing on transects. Place transects downstream of the source and of the destination and read the change of Q ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: read the diverted discharge from the per-diversion flow ledger `result/structures/diversion000n.csv`. The transfer does not cross a transect ([Output and monitoring](#output-and-monitoring)).
 
 ## Dams and lakes (&list_struct_dam)
 
@@ -668,9 +668,28 @@ Structures themselves are not written as fields.
   referencing structure has `# lake =` with the lake number; a fixed-level
   lake records Qin = the lost volume; Qgw is the dam_gw exchange, 0 when
   unused).
-- Pumps, culverts and diversions have no discharge ledger. Pumps draining
-  out of the domain and fixed-level lakes remove water from the system, so
-  S in Log.txt decreases; transfers inside the domain leave S unchanged.
+- Each pump, culvert and diversion writes a flow ledger
+  `result/structures/pump0001.csv`, `culvert0001.csv` or `diversion0001.csv`
+  (numbered by its number n within its type) at every record time
+  (`dt_recrd`): `t(hour), t(min), Q(m3/s), V(m3), Qtarget(m3/s), ref_in(m),
+  ref_out(m)`.
+  - `Q` is the mean discharge since the previous line (the difference of the
+    volume actually transferred ÷ the elapsed time). When the intake side
+    lacks water, it falls below the target.
+  - `V` is the cumulative volume since the start of this run.
+  - `Qtarget` is the target discharge of the last step (after the hydraulic
+    law, the gate opening, the flap and the balance cap).
+  - `ref_in` and `ref_out` are the reference values of the representative
+    cells (the first cell of each set) at the last step: the water level η
+    for culverts and diversions, and for pumps the intake-side value set by
+    `f_ref` and `f_pump_src`, with `ref_out` = 0.
+  - `Q`, `V` and `Qtarget` are signed, positive from the intake side to the
+    outlet side (reverse flow through a culvert is negative).
+  - The first line (the start time) is 0. A restarted run writes the ledger
+    again from the restart time (and `V` counts from the restart time).
+- Pumps draining out of the domain and fixed-level lakes remove water from
+  the system, so S in Log.txt decreases; transfers inside the domain leave S
+  unchanged.
 - With water quality enabled, the substance taken out by pumps without an
   outlet and by out-of-domain diversions (together with that of the sinks of
   internal sources and of well pumping) accumulates in the `out_intake_g`
@@ -681,9 +700,8 @@ Structures themselves are not written as fields.
 
 - **Structure transfers do not cross a transect** (culverts, diversions and
   pumps move water directly between cells, and the water-quality load they
-  carry does not appear in the transect L either). Read the throughput as
-  the difference of transect Q upstream and downstream of the structure,
-  or for dams as Qout in the CSV.
+  carry does not appear in the transect L either). Read the throughput from
+  the flow ledger above (for dams, Qout in the CSV).
 
 **Restart**
 
@@ -701,8 +719,12 @@ Structures themselves are not written as fields.
   is the forced spill above surcharge, `Qout` the rule-based release.
 - Check a pump by the levels downstream (a decrease of S when draining out
   of the domain) and upstream; check the three culvert regimes (free,
-  submerged, full) by the relation between head difference and discharge
-  ([explanation](hydraulics.md) §2).
+  submerged, full) by the relation between Q of the flow ledger and
+  `ref_in` and `ref_out` ([explanation](hydraulics.md) §2).
+- In the flow ledger, the difference of `V` = `Q` × the record interval. The
+  increase of `V` of a pump draining out of the domain equals the decrease of
+  S in Log.txt × the total area of the active cells (when no other water
+  leaves the system).
 
 ## Format samples
 
