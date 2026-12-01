@@ -135,13 +135,13 @@ stays flooded, the more soaks in**. With one tenth of the drainage capacity the 
 | No tsunami | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 | — |
 | Fast drainage, wells on | 27.4 | 19.5 | 14.0 | 5.5 | 2.4 | 4.4 years |
 | Fast drainage, wells off for 2 years | 27.4 | 12.5 | 4.5 | 3.2 | 2.4 | 2.0 years |
-| Slow drainage, wells on | 90.8 | 58.3 | 39.5 | 12.7 | 2.5 | 5.5 years |
+| Slow drainage, wells on | 90.9 | 58.4 | 39.6 | 12.7 | 2.5 | 5.5 years |
 
 | Elevation of the salt-water interface under the wells (m) | After 8 days | Highest | 2 years | 4 years | 8 years |
 |---|---:|---:|---:|---:|---:|
 | Fast drainage, wells on | −6.96 | −5.44 (after 9 months) | −6.01 | −7.03 | −7.49 |
 | Fast drainage, wells off for 2 years | −6.96 | −6.96 (after 8 days) | −7.91 | −7.31 | −7.51 |
-| Slow drainage, wells on | −5.10 | −2.95 (after half a year) | −4.45 | −6.52 | −7.46 |
+| Slow drainage, wells on | −5.09 | −2.94 (after half a year) | −4.44 | −6.52 | −7.46 |
 
 The excess salt water is the difference from the case without a tsunami. The guide value of
 2.5 thousand m³ is one tenth of the excess right after the fast drainage. The base of the aquifer is
@@ -154,7 +154,7 @@ at −8 m, and the water table before the tsunami is at +0.15 to 1.2 m.
   the subsurface sea boundary (26 to 89 thousand m³ in 8 years).
 - **With slow drainage, more salt water stays underground for longer**: the excess salt water of the
   slow-drainage case is still 3 times that of the fast drainage after 4 years (10.7 and 3.4 thousand
-  m³). The interface under the wells rises to −2.95 m after half a year, and the thickness of fresh
+  m³). The interface under the wells rises to −2.94 m after half a year, and the thickness of fresh
   water at the wells decreases from 8.8 m before the tsunami to 3.8 m (6.2 m with the fast drainage).
 - **If the wells keep pumping, the salt water moves towards them**: the water table is lowered
   around the wells, so the salt water is drawn under them and the interface rises by 1.5 m in
