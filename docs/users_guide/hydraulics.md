@@ -341,6 +341,7 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 | [test/damops](../../test/damops/README.md) | ダムの運転則(制限水位・洪水調節開始流量・実績の時系列) | 記録行ごとに式・時系列と一致、閉じた系の体積保存、リスタートの継続 |
 | [test/bmi_dam](../../test/bmi_dam/README.md) | ダムの外部運転(BMI) | 外から与えた放流量が時系列のダムと全行一致、見本の制御器、閉じた系の体積保存 |
 | [test/coastal_drain](../../test/coastal_drain/README.md) | 管路取水の機場と海域吐口 | 排水機場の転送 |
+| [test/floors](../../test/floors/README.md) | 階を並べた格子と階段の堰(既定の係数と `culv_cw`) | 流量の台帳の目標流量が堰の式に一致、平らな池の堰からの排水の解析解・堰 2 つの常微分方程式に一致 |
 | [test/nhcurrent](../../test/nhcurrent/README.md) | 水位規定で与える一様流と正弦波 | 水位規定境界の使い方 |
 | [test/sedinflow](../../test/sedinflow/README.md) | 区間流入の総量と土砂 | 流入総量の台帳閉合 |
 | [test/nest_identity](../../test/nest_identity/README.md) | Flather 境界と放射境界 | 静水の親格子で両者が一致 |

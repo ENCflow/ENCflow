@@ -652,6 +652,85 @@ it).
 
 **Outputs for this section**: the per-structure `result/dams/dam000n.csv` (H, V, Qin, Qout, Qspill, Qgw) and the capture-zone storage `Hrs0001...` (`f_out_hrs=1`). Check the budget as ΔV = (Qin − Qout − Qspill − Qgw) × Δt − evaporation ([Output and monitoring](#output-and-monitoring)).
 
+## Joining several floors (underground malls and parking garages)
+
+To compute the flood on the ground together with the flooding of the floors of underground
+malls, subway stations and underground parking garages, **place each floor at a separate
+place on one grid and join the entrances of stairs and ramps by structures**. Each floor
+consists of ordinary shallow-water cells, and water moves between floors only through the
+structures (side-by-side layout; developer record §152). The idea is the same as earlier
+analyses that solve the ground and each underground floor in plane 2D and join them at the
+stairs (Takahashi et al. 1990 and others; [explanation](hydraulics.md#2-culverts-sluices)).
+
+![Floors placed side by side on one grid and the stair weirs](../../../test/floors/en/figs/floors.png)
+
+The figure is from the verification case [test/floors](../../../test/floors/en/README.md).
+(a) is one grid holding the ground, the first basement and the second basement side by side;
+water passes only through the stairs (arrows). (b) is the volume on each floor, and (c) the
+discharge through the stairs against the weir formula.
+
+**Building the grid**
+
+- Make each floor a plan (block) of the same size and place the blocks side by side in the
+  grid. Put the cells between blocks outside the region mask (about 2 cells). If the position
+  within each block is the plan position of that floor itself, the cells above and below a
+  stair correspond simply, and plotting is easy.
+- Give the elevation z of each floor as it is (−6 m for a first basement, for example). Walls,
+  pillars and partitions go outside the region mask.
+- To keep rain off the underground floors, set the underground blocks to 0 in a rainfall
+  distribution (`fn_prmap` with `prtype = 2`).
+- The type of an edge boundary (free outflow or long-wave radiation of `f_bc_*`) applies to the
+  whole edge, so do not put active cells of the underground blocks in the rows or columns of an
+  open edge (where there is no active cell, the edge acts like a wall).
+
+**Stairs and entrances**: one culvert each.
+
+| Parameter | Value to give |
+|---|---|
+| `culv_in_cell` | the cells of the ground (upper floor) in front of the entrance. The first one is the representative cell, whose level sets the discharge |
+| `culv_out_cell` | the cells of the lower floor at the foot of the stairs |
+| `culv_width` | width B of the stairs |
+| `culv_height` | height D of the entrance opening (2–3 m; when the water never reaches it, the flow is always a free-surface weir) |
+| `culv_zin` | crest of the entrance = ground elevation + step (or the top of a flood barrier when one is set) |
+| `culv_zout` | floor elevation of the lower floor |
+| `culv_cw` | weir coefficient (omitted: Honma's 0.35; the difference from the stair formulas of the literature is in the table of §2 of the [explanation](hydraulics.md#2-culverts-sluices)) |
+
+The overflow depth above the crest of the entrance sets the inflow (free overflow of the Honma
+formula). When the level on the lower floor rises above the crest of the entrance (for stairs
+down from the ground, after the lower floor has filled up), the flow becomes submerged or
+reverses. Stairs inside the building (from the first to the second basement, for
+example) work the same way, with `culv_zin` at the upper floor (the floor itself when there is
+no step). The inflow appears in the [flow ledger](#output-and-monitoring) of the structures, so
+the discharge of each stair and the discharge per metre of width Q/B can be read.
+
+**Ramps (slopes of parking garages)**: a ramp with a gradient of about 1/6 can be solved by
+shallow-water cells, so place the cells of the ramp in the block of the lower floor (its top at
+the ground elevation and its bottom at the floor) and join it to the ground only by a culvert at
+the hump of the entrance (crest = ground elevation + hump height). The cells resolve the flow on
+the ramp (supercritical).
+
+**Drainage pumps**: a pump from the cells of the sump of the lowest floor (outlet on ground
+cells or out of the domain).
+
+**What cannot be done, and cautions**
+
+- **No ceiling is represented.** The shallow-water equations know nothing of a ceiling, so after
+  a lower floor has filled up to its ceiling, storage that does not exist in reality builds up
+  above it, and the rise of the level on the upper floor is underestimated. Compare the depth on
+  each floor with the ceiling height, and do not use the results after it is reached.
+- Water dropping to the foot of the stairs is added to the outlet cells without momentum (the
+  flow jetting out at the foot of the stairs is not represented).
+- The stair inflow formulas of the literature scatter by about −27 to +18 %
+  ([explanation](hydraulics.md#2-culverts-sluices) §2). The depth at the representative cell is
+  lowered a little by the flow towards the entrance, so the discharge also depends on the cell
+  size.
+- The timing of opening and closing doors, shutters and flood barriers, the compression of air,
+  and the evacuation of people are not represented.
+- The underground floors are not at their geographic positions, so their coordinates (the
+  georeference of GeoTIFF, measurements specified by real coordinates) do not match the
+  geography. Specify measurements on underground floors by cell indices.
+- Up to 50 culverts per type, and up to 999 cells per culvert.
+
 ## Output and monitoring
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.
@@ -742,6 +821,7 @@ For levee overtopping and breach and channel conveyance, see the
 
 - [test/coastal_drain](../../../test/coastal_drain/en/README.md): drainage with a pumping station drawing directly from the conduit layer (`f_pump_src=1`) and an outfall into sea cells.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): a coastal town whose outfall is closed by a storm surge, compared with and without a pumping station drawing from the conduits (`f_pump_src=1`, discharging out of the domain).
+- [test/floors](../../../test/floors/en/README.md): ground and underground floors placed side by side on one grid and joined at the stairs by culverts; checks that the target discharge of the flow ledger agrees with the weir formula (default and `culv_cw`), conservation of volume, closure of the ledgers, and that the volume on each floor agrees with the analytic drainage over a weir and the ODE of two weirs.
 - [test/damwq](../../../test/damwq/en/README.md): dam capture, constant release and reservoir storage coupled with water quality, checked against mass balances and analytical complete-mixing values.
 - [test/damops](../../../test/damops/en/README.md): verification of dam operation rules. The constant-release method, the constant-rate constant-release form (restricted level, regulation start flow, release cap), the release and water-level time series and the release of additional release works match the formulas and series at every recorded row; the volume of the closed system is conserved; a restart continuation matches the straight run; settings that do not fit the mode stop at start-up.
 - [test/bmi_dam](../../../test/bmi_dam/en/README.md): verification of the external operation (mode 6). A dam given, through BMI, the same release as a time series matches the time-series dam (mode 4) on every row; the target, level and release of the dam operated by the sample controller; a set for dams not in external operation is ignored; the volume of the closed system is conserved.

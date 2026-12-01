@@ -405,6 +405,7 @@ are the Honma values of §1 and are not user parameters.
 | [test/damops](../../../test/damops/en/README.md) | dam operation rules (restricted level, regulation start flow, record time series) | formulas and series match at every recorded row, volume of the closed system conserved, restart continuation |
 | [test/bmi_dam](../../../test/bmi_dam/en/README.md) | external operation of dams (BMI) | a release given from outside matches a time-series dam on every row, the sample controller, volume of the closed system conserved |
 | [test/coastal_drain](../../../test/coastal_drain/en/README.md) | pumping station from the conduit layer with a sea outfall | transfer of the pumping station |
+| [test/floors](../../../test/floors/en/README.md) | floors placed side by side on one grid with stair weirs (default coefficient and `culv_cw`) | target discharge of the flow ledger agrees with the weir formula; drainage of a flat pool over a weir agrees with the analytic solution and with the ODE of two weirs |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | uniform flow and sine wave from prescribed levels | use of prescribed-level boundaries |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |

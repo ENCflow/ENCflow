@@ -365,9 +365,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "977f56ba2d38d944e2a3d498c4a0122f54447b3666f1e19588fd1a0cb8fd41e2",
-      "target_sha256": "eb63a56f4852ec057ada87e18be550d30a1f92e5ab11cd39e392aef27d9f24fb",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
+      "source_sha256": "075eaa0d6f755767a8201d56cbf9901bd9962e85abfb0f4321de0746b8ed0c66",
+      "target_sha256": "ad38f8aa776a5cb6842a0cd70916d6db995ca650ebf401a179ddfbec1f807e24",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -545,9 +545,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "019b9a89bea82817240761ea07c61bff9e93ada0d6a44c942eb175795d34acad",
-      "target_sha256": "cd2a243f61ec0d8dcaf227b6e0078878bc96f9a0433cd430b08a19dfe6aff7b4",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
+      "source_sha256": "7c12d9fcf7f74a64c23bd0c06ed19ccc7c451107518a858e42d13cbf8f26480d",
+      "target_sha256": "924bef981484777bf0319889a336336d858d052cb98cb94575cc095489952412",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -4757,11 +4757,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "43290a353ea3f59836169ded5028d1c68d6bce58fd1d5cdd9ca6fc34fd68f165",
-      "target_sha256": "6220e34880ffbef6fbfba1b0155c319d7570624f6c9bdbc5e4e1dadf54bf039a",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "f9471828019b6afd5d8ba6cdd48f5864971f9b953ae17ff1bbae7229ab762559",
+      "target_sha256": "4aa7563f0df7f6151f4e0ee9bf9b30c7494bba2dd4a7e4e7fd10c84da07ef972",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5347,6 +5347,24 @@
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-11-21"
+    },
+    {
+      "source": "test/floors/README.md",
+      "target": "test/floors/en/README.md",
+      "source_sha256": "3ace98bb852bcacb74eab78b317dbf8b02ef61941f6c3e2dceb7e287f4e755bb",
+      "target_sha256": "5e0275ca7e96c317c8b6b00fba87ca14cf1162615833b2170f04c7fa07e8b3ed",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "test/floors/figs/floors.png",
+      "target": "test/floors/en/figs/floors.png",
+      "source_sha256": "fc1fbd036d8cafb8a6dae42922477c89c6c8ca985ac49d08601a1055896b5d08",
+      "target_sha256": "70a1c4358c132dafba7b024c1bf1b3a85f12e41ba97aacd81d0be90d77dd9c8e",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/fluvial/README.md",
