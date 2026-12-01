@@ -2687,9 +2687,36 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "89983df9c3a6ef28b8397c2edc770683344d9e5bd2637e0acab9f3669cac5c71",
-      "target_sha256": "4b528ead84b0bb4ad831b1d7845e43bb3bf60efc8bfdb58a7f97a310018617be",
-      "reviewer": "Claude (AI assistant) — replaced the reference to a removed section of the salt chapter with a link to the sea-boundary section of the explanation page in both versions and compared them",
+      "source_sha256": "ba6a0cf03663108498615504b65c00a5498a9230a472117b1daafabe795a315e",
+      "target_sha256": "756ac1072abf1b03532c1ae00faad293399194214b200e680165ea635987e2f0",
+      "reviewer": "Claude (Claude Code session; README restructured into the mechanism part (freshlens_lab) and the island and future part (freshlens_island) with the bridge section From the tank to the island; Japanese and English compared section by section: same headings, tables, numbers, links and file names)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/freshlens_island/figs/island.png",
+      "target": "examples/freshlens_island/en/figs/island.png",
+      "source_sha256": "58df3db22d993897402fb7a0218e3d19c0440692d67617ca954f0411fbc620c8",
+      "target_sha256": "7331fe39e8e1f43ff74b17f69d685e50178bf9ad57a3db25ccd477c69e76d311",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files and transcribed observation positions only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/freshlens_island/figs/scale.png",
+      "target": "examples/freshlens_island/en/figs/scale.png",
+      "source_sha256": "8f8f75e842cab104b628000f39d8499fb43322f2e3b8adc83c3722ddaf3a3237",
+      "target_sha256": "ca7c54e7abff9c2dfdd973610136bbe17cdc9e60880ac881aefb39ac2f122ab9",
+      "reviewer": "Claude (Claude Code session; drawn by plot_results.py part3 from the recomputed freshlens_lab steady run and the tarama run, Japanese and English images compared side by side: same data, markers and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/freshlens_island/figs/setup.png",
+      "target": "examples/freshlens_island/en/figs/setup.png",
+      "source_sha256": "08e0c5d89e3f5e8d4a9c5a759fd38a9a94a81b605b4bb7883b701e4f512bf8ec",
+      "target_sha256": "f333476412c7cc130613717974e3984be9ae972d9d04f9e2425f25f9dbdf14f3",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files and transcribed observation positions only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -2723,11 +2750,11 @@
     {
       "source": "examples/freshlens_lab/README.md",
       "target": "examples/freshlens_lab/en/README.md",
-      "source_sha256": "06bb6e21ca7f07079d0678c804a76f81cabc981cf0d36ef1e60bff58c641375e",
-      "target_sha256": "7171b43a1f465cbe5aadd768c0ecda6bddc1dd61853df8837916f56776060d0d",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
+      "source_sha256": "fe88a3bcba5ae6563b8e26b24b0aaea7bdfd2f5ce15ca6eacb0db0ee1f8e1bd9",
+      "target_sha256": "25e17fd8c5b5fee0dfe2460d640e594f06151068c330fae75d6f6dbe3d317e68",
+      "reviewer": "Claude (Claude Code session; README restructured into the mechanism part (freshlens_lab) and the island and future part (freshlens_island) with the bridge section From the tank to the island; Japanese and English compared section by section: same headings, tables, numbers, links and file names)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/freshlens_lab/figs/arrival.png",
@@ -2739,6 +2766,15 @@
       "reviewed_on": "2026-11-30"
     },
     {
+      "source": "examples/freshlens_lab/figs/mechanism.png",
+      "target": "examples/freshlens_lab/en/figs/mechanism.png",
+      "source_sha256": "ef3e10a2416b98e0bf777ad357403db34dda6817d6bc4e5a791d8818e5c686f5",
+      "target_sha256": "3e1218fd79d31d640751715f819dc0f8a636ebf80f95b7fcf2165780bd2425f0",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files and transcribed observation positions only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
       "source": "examples/freshlens_lab/figs/section.png",
       "target": "examples/freshlens_lab/en/figs/section.png",
       "source_sha256": "aba2b26d0ebe04f070041183df687e4540f95242366c6ce7ca4afe9aaab4ea3b",
@@ -2746,6 +2782,15 @@
       "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/freshlens_lab/figs/setup.png",
+      "target": "examples/freshlens_lab/en/figs/setup.png",
+      "source_sha256": "8c75470e005e547f69b263177a1889d98aaa025350c2730254b9b5bfdaf533f0",
+      "target_sha256": "32957ef038a3eb33c9e993beca36458f0067e508ba18b2c3a0bd669d08be9040",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files and transcribed observation positions only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/freshlens_lab/figs/steady.png",

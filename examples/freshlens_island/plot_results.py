@@ -9,6 +9,8 @@
    (Strack の放流ポテンシャル)と比べる
 2. 海面上昇の模擬実験: 崖の海岸の島(cliff)・不透水の基盤が浅い島(shallow)・低い島(low)の、海面 0・+0.5・
    +1.0 m の 60 年後の淡水の体積と断面、海面を一度に上げた後の淡水の体積の時間変化
+3. 水槽から島へ(scale.png): 室内実験の例題 freshlens_lab の 1/10 の降雨の定常と、多良間島に似せた島のレンズを、
+   大きさと時間の物差しでそろえて比べる(freshlens_lab で make run を先に回す)
 """
 import csv
 import os
@@ -288,7 +290,115 @@ def part2():
     plt.close(fig)
 
 
+LAB = os.path.join('..', 'freshlens_lab', 'result_steady')    # 室内実験の例題の 1/10 の降雨の定常(600 時間)
+
+
+def part3():
+    """水槽から島へ: 室内実験の水槽(freshlens_lab の steady)と多良間島に似せた島(tarama)のレンズを、
+    大きさと時間の物差しでそろえて比べる(scale.png)。freshlens_lab で make run を先に回しておく"""
+    if not os.path.isdir(LAB):
+        print('part3: skipped (run "make && make run" in ../freshlens_lab first to draw scale.png)')
+        return
+    # 水槽: Δx = 0.1 m、8 列 × 23 行(両端の行が塩水貯留槽)、底 0 m、貯留槽の水位 0.85 m、有効間隙率 0.42、
+    # 降雨 6.8 mm/h。仕切板(海のセルの中心)から中心まで 1.1 m。角の列を除いた列平均
+    nxl, nyl, dxl, syl, hl, rl = 8, 23, 0.1, 0.42, 0.85, 6.8e-3
+    kl = sorted(int(f[2:6]) for f in os.listdir(LAB) if f.startswith('Hg0') and f.endswith('.bil'))[-1]
+    hg = np.fromfile(os.path.join(LAB, f'Hg{kl:04d}.bil'), dtype='<f4').reshape(nyl, nxl).astype(float)[:, 2:nxl - 2].mean(axis=1)
+    hgs = np.fromfile(os.path.join(LAB, f'Hgs{kl:04d}.bil'), dtype='<f4').reshape(nyl, nxl).astype(float)[:, 2:nxl - 2].mean(axis=1)
+    xl = np.arange(nyl) * dxl
+    land = slice(1, nyl - 1)
+    dep_l = hl - hgs[land] / syl                           # 界面の深さ(貯留槽の水位から)
+    r_l = np.abs(xl[land] - 1.1) / 1.1
+    jc_l = (nyl - 1) // 2
+    th_l = (hg[jc_l] - hgs[jc_l]) / syl                     # 中央の淡水の厚さ
+    rows = list(csv.reader(open(os.path.join(LAB, 'salt.csv'), encoding='utf-8')))
+    head = [h.strip() for h in rows[0]]
+    led = np.array([[float(x) for x in r] for r in rows[1:] if r])
+    s_l = led[:, head.index('vol_gw_m3')]
+    tt_l = led[:, head.index('time_s')] / 3600.0
+    a_l = float((np.loadtxt(os.path.join('..', 'freshlens_lab', 'data', 'sw_tank10.txt')) == 0).sum()) * dxl * dxl
+    # 時間の物差し T: 雨が全部たまったとして、最後に押し出された塩水の量になるまでの時間 (h)
+    t_l = (s_l[0] - s_l[-1]) / (rl * a_l)
+    # 島: 60 年後の東西・南北の軸
+    eta, zeta, landm, base, fresh = load('tarama', 'cliff_000')
+    jc, ic = NY // 2, NX // 2
+    ew = landm[jc]
+    ns = landm[:, ic]
+    dep_ew, r_ew = -zeta[jc][ew], np.abs(X[ew]) / A
+    dep_ns, r_ns = -zeta[:, ic][ns], np.abs(Y[ns]) / B
+    th_i = eta[jc, ic] - zeta[jc, ic]
+    ri = 0.5                                               # 涵養 (m/年)
+    led_i = read_ledger('tarama')
+    s_i = led_i['vol_gw_m3']
+    tt_i = led_i['time_s'] / YR
+    a_i = float(landm.sum()) * DX * DX
+    t_i = (s_i[0] - s_i[-1]) / (ri * a_i)                  # (年)
+
+    fig, axs = plt.subplots(1, 2, figsize=(12.5, 4.6))
+    ax = axs[0]
+    rr = np.linspace(0, 1, 200)
+    ax.plot(rr, np.sqrt(1 - rr ** 2), color='0.15', lw=1.2, label=T('√(1 − r²)(Dupuit–Ghyben–Herzberg の解の形)',
+                                                                  '√(1 − r²) (shape of the Dupuit–Ghyben–Herzberg solution)'))
+    ax.plot(r_l, dep_l / dep_l[r_l.argmin()], 'o', ms=5, mfc='w', mec='#d95f02', mew=1.3,
+            label=T('水槽(半幅 1.1 m、中央の深さ %.2f m)' % dep_l[r_l.argmin()], 'tank (half-width 1.1 m, centre depth %.2f m)' % dep_l[r_l.argmin()]))
+    d0 = -zeta[jc, ic]
+    ax.plot(r_ew, dep_ew / d0, 's', ms=4, color=C_MODEL, label=T('島の東西の軸(半幅 2843 m、中央の深さ %.1f m)' % d0,
+                                                                 'island, east–west axis (half-width 2843 m, centre depth %.1f m)' % d0))
+    ax.plot(r_ns, dep_ns / d0, '^', ms=4, color='#00b894', label=T('島の南北の軸(半幅 2055 m)', 'island, north–south axis (half-width 2055 m)'))
+    ax.set_xlim(0, 1.1)
+    ax.set_ylim(0, 1.12)
+    ax.set_xlabel(T('中心からの距離 ÷ 半幅', 'distance from the centre / half-width'))
+    ax.set_ylabel(T('界面の深さ ÷ 中央の深さ', 'interface depth / centre depth'))
+    ax.set_title(T('(a) 形: 2.2 m の水槽と 5.7 km の島', '(a) Shape: a 2.2 m tank and a 5.7 km island'), loc='left', fontsize=10)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=7.5, loc='lower left')
+    ax = axs[1]
+    f_l = (s_l[0] - s_l) / (s_l[0] - s_l[-1])
+    f_i = (s_i[0] - s_i) / (s_i[0] - s_i[-1])
+    ax.plot(tt_l / t_l, f_l, '-', color='#d95f02', lw=1.5, label=T('水槽(T = %.0f 時間)' % t_l, 'tank (T = %.0f hours)' % t_l))
+    ax.plot(tt_i / t_i, f_i, 'o', ms=3.5, color=C_MODEL, label=T('島(T = %.1f 年)' % t_i, 'island (T = %.1f years)' % t_i))
+    ax.set_xlim(0, 6)
+    ax.set_ylim(0, 1.05)
+    ax.plot([0, 1], [0, 1], color='0.6', lw=0.8, ls=':', label=T('雨が全部たまる場合', 'if all the rain stayed'))
+    ax.set_xlabel(T('時間 ÷ T(T = 押し出された塩水の量 ÷ (涵養 × 陸の面積))', 'time / T (T = salt water pushed out / (recharge × land area))'))
+    ax.set_ylabel(T('押し出された塩水の割合(最後の量に対して)', 'fraction of salt water pushed out (of the final amount)'))
+    ax.set_title(T('(b) でき方の速さ: 全層が塩水の初めから', '(b) How fast it forms: from salt water over the full thickness'),
+                 loc='left', fontsize=10)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8, loc='lower right')
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGDIR, 'scale.png'), dpi=110)
+    plt.close(fig)
+    print('--- part3: tank vs island')
+    print('  tank: centre depth %.3f m, centre fresh thickness %.3f m, salt pushed out %.4f m3 over %.2f m2, T = %.1f h, run %.0f h = %.1f T'
+          % (dep_l[r_l.argmin()], th_l, s_l[0] - s_l[-1], a_l, t_l, tt_l[-1], tt_l[-1] / t_l))
+    print('  island: centre depth %.2f m, centre fresh thickness %.2f m, salt pushed out %.3e m3 over %.3e m2, T = %.2f yr, run %.0f yr = %.1f T'
+          % (d0, th_i, s_i[0] - s_i[-1], a_i, t_i, tt_i[-1], tt_i[-1] / t_i))
+    for target in (0.5, 0.9, 0.99):
+        tl = np.interp(target, f_l, tt_l / t_l)
+        ti = np.interp(target, f_i, tt_i / t_i)
+        print('  fraction %.2f reached at t/T: tank %.2f, island %.2f' % (target, tl, ti))
+    dev_l = np.abs(dep_l / dep_l[r_l.argmin()] - np.sqrt(np.clip(1 - r_l ** 2, 0, None)))
+    dev_i = np.abs(dep_ew / d0 - np.sqrt(np.clip(1 - r_ew ** 2, 0, None)))
+    dev_n = np.abs(dep_ns / d0 - np.sqrt(np.clip(1 - r_ns ** 2, 0, None)))
+    print('  shape: max |normalized depth - sqrt(1-r^2)| for r <= 0.8: tank %.3f, island EW %.3f, NS %.3f'
+          % (dev_l[r_l <= 0.8].max(), dev_i[r_ew <= 0.8].max(), dev_n[r_ns <= 0.8].max()))
+    # 式の中央の深さ d0 = L √(R / (K ε (1 + ε))): 水槽は帯(L = 1.1 m、ε = 0.03。param_steady の salt_rhos = 1030)、
+    # 島は楕円の厳密解(実効の半幅 1 / √(1/A² + 1/B²))
+    el = 0.03
+    d0_l = 1.1 * np.sqrt((rl / 3600.0) / (1.7e-4 * el * (1.0 + el)))
+    d0_i = -strack(2.0e-2, 500.0, re=np.zeros(1))[1][0]
+    print('  formula centre depth: tank (strip) %.3f m, island (ellipse, L_eff %.0f m) %.2f m'
+          % (d0_l, 1.0 / np.sqrt(1.0 / A ** 2 + 1.0 / B ** 2), d0_i))
+    # レンズの淡水を雨で満たす時間(淡水の体積 ÷ (涵養 × 陸の面積))と、レンズの厚さと幅の比
+    fr_l = float(((hg - hgs)[land]).sum()) * dxl
+    fr_i = float(fresh[landm].sum()) * DX * DX
+    print('  fresh-water fill time: tank %.1f h, island %.2f yr; aspect (centre thickness / half-width): tank %.3f, island %.4f'
+          % (fr_l / (rl * (nyl - 2) * dxl), fr_i / (ri * a_i), th_l / 1.1, th_i / (1.0 / np.sqrt(1.0 / A ** 2 + 1.0 / B ** 2))))
+
+
 if __name__ == '__main__':
     part1()
     part2()
+    part3()
     print('saved', FIGDIR)

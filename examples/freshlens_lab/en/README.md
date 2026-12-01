@@ -11,6 +11,13 @@ the times at which fresh water reached the height of each sensor with Tables 2 a
 the steady state the estimate of the paper's §5.2, "with 1/10 of the rain the lens becomes steady", and compares it
 with the paper's equations.
 
+The two freshwater-lens examples divide the work. This example is the **mechanism part**: it explains how a
+freshwater lens forms and how ENCflow represents it, with a tank of visible size ("How a freshwater lens forms, and how
+ENCflow represents it" below). The freshwater lens as the water resource of an island, and sea-level rise, are the
+subject of [freshlens_island](../../freshlens_island/en/README.md) (the **island and future part**). The figure that
+sets the tank's lens and the island's lens side by side on the same scale is in "From the tank to the island" of the
+island example.
+
 **Main points of the comparison**
 
 - In the central column (G) the fresh-water zone descends at 0.113 m/h in the model against 0.112 m/h observed
@@ -24,12 +31,73 @@ with the paper's equations.
   the model falls between the two kinds of observation.
 - **This is not a reproduction (validation) of the tank experiment.** The vertically integrated Dupuit approximation
   does not represent the vertical flow in a tank whose width and depth are of similar size, nor the capillary fringe
-  above the water table ("Reading the results and limits" below).
+  above the water table ("What this model cannot represent" below).
 - Evaluating the equations of the paper's §5.2 with the paper's values puts the central interface of the steady
   state with 1/10 of the rain 0.19 m above the bottom (the paper states 0.15 m). The model (Δx = 0.1 m, 600 hours)
   gives 0.198 m.
 
-## Setup of the experiment and the model
+## What happens in the tank
+
+- **Rain collects on top of the salt water**: the artificial aquifer of Toyoura sand is connected on both sides to
+  salt-water reservoirs, and the sand is at first full of salt water up to 0.85 m. Rain falling from above soaks into
+  the sand and collects on top of the salt water as lighter fresh water (Ishida et al. 2016).
+- **The fresh-water front descends and salt water is pushed out**: as fresh water accumulates, the boundary between
+  fresh and salt water descends, and salt water is pushed out through the lower part of the partitions into the
+  reservoirs. The fresh-water zone in the central column (G) descended at 0.112 m/h, and after 3–4 hours the boundary
+  was lens-shaped, slightly lower in the middle.
+- **Capillary fringe above the water table**: the sand above the reservoir level also holds salt water drawn up by
+  capillarity at first. The rain first pushes out that salt water before entering the saturated zone; the sensors at
+  0.855–0.945 m turned fresh at 0:40–1:40.
+- **How it was measured**: resistance sensors (360 points, every 10 minutes) and the EC of sampled water (every 30
+  minutes). A resistance of 1×10⁵ Ω, about 100 times that of the salt water, marks the side that has turned almost
+  fresh. An EC of 2,000 mS/m, a little under half that of the salt water, is in the middle of the mixed boundary.
+- **With weaker rain the lens becomes steady**: the paper estimated that with the experiment's rain the middle of the
+  tank fills with fresh water in the steady state, and that with 1/10 of the rain a freshwater lens forms whose central
+  interface is 0.15 m above the bottom (the equations of Inouchi et al. 2000; §5.2 of the paper).
+
+## How a freshwater lens forms, and how ENCflow represents it
+
+![Schematic of how a freshwater lens forms](figs/mechanism.png)
+
+A schematic (not model results; scales exaggerated).
+
+- **(a) Fresh water floats on salt water**: where fresh and salt water are connected, the pressures at the same depth
+  balance, so where the water table is h above sea level, the boundary between fresh and salt water (the interface)
+  is h / ε below sea level (the Ghyben–Herzberg relation; ε = density of salt water / density of fresh water − 1).
+  This is 40 times for seawater (1025 kg/m³) and 50 times for the 3 % salt solution of this tank (1020 kg/m³).
+- **(b) Rain builds the lens**: from the water table raised by the rain, fresh water flows out towards the coast, and
+  in the steady state the rain balances the outflow to the sea. Combining (a) with the Dupuit approximation, which
+  takes the horizontal flow as uniform over the vertical, the interface depth of the lens of a strip island of width
+  2L is proportional to √(1 − (x/L)²) of the distance x from the centre, and the central depth is
+  d₀ = L √(R / (K ε (1 + ε))) (R recharge, K hydraulic conductivity; the same as the equation of Inouchi et al. 2000).
+  With 1/10 of the rain in this tank d₀ = 0.66 m, which corresponds to the central interface of the paper's equations,
+  0.19 m above the bottom. With the size, recharge and hydraulic conductivity of an island, the same equation gives the
+  depth of the island's lens ("From the tank to the island" in [freshlens_island](../../freshlens_island/en/README.md)).
+- **(c) ENCflow cells**: the fresh/salt two-layer model keeps only two thicknesses per cell, of fresh and of salt
+  water (sharp interface), and takes the horizontal flow within each layer as uniform (Dupuit approximation). The salt
+  water is moved by adding a buoyancy term for the salt part to the flow of the whole groundwater; the sea cells are
+  prescribed heads at the tide level, salt water flows both ways between the sea and the aquifer, and fresh water only
+  flows out to the sea (design in [the explanation of the fresh/salt two-layer model](../../../docs/en/users_guide/salt_models.md)).
+- **(d) This tank**: the rain lowers the fresh-water front, and salt water is pushed out through the lower part of the
+  partitions.
+
+| Real phenomenon | How ENCflow represents it | Settings |
+|---|---|---|
+| Groundwater flow in the sand | lateral groundwater flow (nonlinear Boussinesq, Dupuit approximation) | `f_gwlateral = 1`, `gw_ksh_mmh` (K), `sy0` (effective porosity) |
+| Boundary between fresh and salt water (front, lens) | the subsurface salt zone of the fresh/salt two-layer model (sharp interface; thickness of the salt water and the buoyancy term) | `fn_salt`, `f_salt_gw = 1`, `salt_rhos` |
+| Salt-water reservoirs with a fixed level | the rows at both ends as the sea mask, tide level fixed at 0.85 m | `fn_sw` (`f_masktype = 2`), `titype = 1`, `ti0` |
+| Salt water filling the sand at first | salt water throughout up to 0.85 m | `salt_hgs0` (0.85 m × effective porosity) |
+| Rain falling from above | Green-Ampt with a very large infiltration capacity puts the rain into the ground within the same step | `prval`, `f_gwvertical = 2`, `gw_ksv_mmh` |
+| Distribution over the height of the tank | only the two thicknesses of fresh and salt water per cell (no vertical distribution, no capillary fringe) | — |
+
+## Geometry and setup
+
+![The tank, the sensors and the model grid](figs/setup.png)
+
+The setup drawn only from the inputs of gen_case.py and the positions in the paper's tables (not model results).
+(a) The artificial aquifer with the sensors and sampling points (symmetric, so only the columns A–G on one side are
+compared). (b) The model grid. The vertical section of the tank is represented by a plan-view strip: the rows run
+across the width of the tank and the columns along its depth.
 
 | Item | Experiment (paper) | Model |
 |---|---|---|
@@ -54,14 +122,16 @@ interface).
 | `param_lab_r1030.txt` | sensitivity case with a salt-water density of 1030 kg/m³ |
 | `param_steady.txt` | 1/10 of the rain (6.8 mm/h) of the paper's §5.2 for 600 hours, to the steady state (coarse grid, Δx = 0.1 m) |
 | `obs/table4_resistance.csv`, `obs/table2_ec.csv` | Table 4 (times when the resistance exceeded 1×10⁵ Ω) and Tables 1 and 2 (positions and EC of the sampled water) of the paper, transcribed |
-| `plot_results.py` | the figures and tables below (with the argument `en`, the English versions in `en/figs/`) |
+| `plot_setup.py` | the schematic and setup figures above (drawn only from the inputs and the positions of the observations; can be used before running; with the argument `en`, the English versions) |
+| `plot_results.py` | the figures and tables of the results below (with the argument `en`, the English versions in `en/figs/`) |
 
-## Running
+## How to run
 
 ```bash
 cd examples/freshlens_lab
-make            # links to the executables in bin/ and the inputs
-make run        # 5 cases (about 3 minutes in total with 1 thread)
+make                       # links to the executables in bin/ and the inputs
+python3 plot_setup.py en   # schematic and setup figures (can be drawn before running)
+make run                   # 5 cases (2–3 minutes in total with 1 thread)
 python3 plot_results.py en
 ```
 
@@ -138,7 +208,15 @@ the paper (K = 1.5×10⁻⁴ m/s gives 0.15 m; the paper does not show which val
 discretization ([test/freshlens](../../../test/freshlens/en/README.md) checks this against the solutions of the same
 equations for elliptical and circular islands).
 
-## Reading the results and limits
+### At the size of an island
+
+The shape of this steady lens falls on the same curve √(1 − r²), against the distance divided by the half-width, as
+the lens of the island modelled on Tarama Island (half-width 2,843 m). When time is divided by "the time it would take,
+if all the rain stayed, to reach the amount of salt water pushed out", how fast it forms also agrees until half of the
+lens has formed (later on the tank is slower, because the salt-water layer left under its lens is thinner). The figure
+and the numbers are in "From the tank to the island" of [freshlens_island](../../freshlens_island/en/README.md).
+
+## What this model cannot represent (differences from the real phenomena)
 
 - **No vertical flow**: the model is the vertically integrated Dupuit approximation (horizontal flow uniform within
   each layer, hydrostatic pressure). In this tank half the width (1.1 m) and the depth (0.85 m) are of similar size;
@@ -171,11 +249,43 @@ equations for elliptical and circular islands).
   (see the findings of [test/freshlens](../../../test/freshlens/en/README.md)). The column means leave out two such
   columns on each side.
 
+## Notes
+
+- **Reading the interface and the water table**: the height of the interface (above the bottom) is Hgs ÷ effective
+  porosity and the water table Hg ÷ effective porosity. The column means leave out the corner columns where a side
+  wall of the tank meets a reservoir (two on each side; the last item of "What this model cannot represent" above).
+- **Times at which fresh water arrived**: the maps are output every minute, and the time when the interface passed
+  below the height of a sensor is interpolated linearly between outputs.
+- **Only below the water table is compared**: the model does not represent the capillary fringe above the water
+  table, so the sensors above the reservoir level of 0.85 m are not compared.
+- **Time step**: the reproduction of the experiment (Δx = 0.05 m) uses dt = 0.5 s and the steady state (Δx = 0.1 m)
+  dt = 3 s, each within the stability condition of the lateral groundwater flow (0.87 s and 3.5 s or less). When
+  refining the grid, make dt smaller too.
+- **The steady run uses a coarse grid**: to keep the 600-hour run short, the steady run uses the Δx = 0.1 m grid
+  (data/sw_tank10.txt).
+
+## Entry points for sensitivity experiments
+
+- `sy0` (effective porosity): the front descends at a speed roughly proportional to rainfall ÷ effective porosity
+  (param_lab_n38, n46).
+- `salt_rhos` (density of the salt water): hardly affects the front at this rainfall, but the depth of the steady
+  lens depends on it through 1/ε (param_lab_r1030).
+- `prval` (rain intensity): with 1/10 of the experiment's rain the lens becomes steady (param_steady). The depth of the
+  steady lens is proportional to √(rain ÷ hydraulic conductivity).
+- `gw_ksh_mmh` (hydraulic conductivity): the depth of the steady lens. The 0.15 m stated in the paper corresponds to
+  K = 1.5×10⁻⁴ m/s (the steady-state section above).
+- `sd0` (soil depth; the depth of the bottom of the tank): the steady lens does not change as long as it does not reach
+  the bottom, but the later stage of its formation does (with the bottom 2 m lower it approaches the island; "From the
+  tank to the island" of [freshlens_island](../../freshlens_island/en/README.md)). When lowering the bottom, adjust the
+  initial salt water `salt_hgs0` and `dt` too.
+- The grid of gen_case.py (the numbers of columns and rows passed to `write`) and `dx` of the param: checking the
+  effect of the discretization.
+
 ## Related documents
 
 - [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — settings and accuracy limits of the fresh/salt two-layer model
 - [test/freshlens](../../../test/freshlens/en/README.md) — verification of steady freshwater lenses against analytical solutions
-- [examples/freshlens_island](../../freshlens_island/en/README.md) — the freshwater lens of an island resembling Tarama and sea-level rise
+- [examples/freshlens_island](../../freshlens_island/en/README.md) — the freshwater lens of an island resembling Tarama and sea-level rise (the island and future part; "From the tank to the island")
 - developer.md §149 (record of this example)
 
 ## References
