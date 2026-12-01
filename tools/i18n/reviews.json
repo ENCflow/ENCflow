@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "cd5a7c8125a1d09ed949fe2acedb8b46a2a94ef9d51eaeaa1cceaf48a7744254",
-      "target_sha256": "f4cec4930ef8d9569c8f852a955dd989656ff75c9bb276e14aed4509f7c264e1",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "9eb4037ae3c9d2192977f5874404f3b3ef7238fbcc0324d0e3157ff67198d4a4",
+      "target_sha256": "6343fc52e40cff9d49655bc8c93e25a2840fff954128f6adf32d5d6a11f18503",
+      "reviewer": "Claude (Claude Code session; developer.md section numbers renumbered in both versions (§151 → §152, §152 → §153) because main took §151 first; the changed references compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "87d1e17ac4fa3f81aa5cccc9259ef000d8a75093bef7d72288796cd2c6fd8cc9",
-      "target_sha256": "1cb600a25ae68a7a84dec2e1fb16ef89e357a69889fa4f1820e94d2f984373ba",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "5d03c3f6e1c5ac012b52e662d8a170dd6422987c8b545ea1ed0a3d4c0f9189d1",
+      "target_sha256": "e22ae8881b141f81eee5aed3560e30a1c32c3b0350347daf8e5305f5c3f66e43",
+      "reviewer": "Claude (Claude Code session; developer.md section numbers renumbered in both versions (§151 → §152, §152 → §153) because main took §151 first; the changed references compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -3713,9 +3713,9 @@
     {
       "source": "examples/reservoir_sediment/README.md",
       "target": "examples/reservoir_sediment/en/README.md",
-      "source_sha256": "7ee7c8fc93e1a2816ddb7f47b549304d6c90e5356f1c0b6214c8d1279f7df1a2",
-      "target_sha256": "27cba9aa8d19c1bb78e671e6651241f97c738b5d6728f87cbdfe58e52d090a33",
-      "reviewer": "Claude (Claude Code session; reservoir_sediment README and flushing pages, the example-list rows and the use-case rows and items compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "f8b0f7c27229c3cc0bf5a7edffd6f604c3e17c7ab01d8e8e48817def442a34b6",
+      "target_sha256": "685fd86626afbbacc280aa6a6e4d7c91d2d72a23362c702f34c2b14da7568425",
+      "reviewer": "Claude (Claude Code session; developer.md section numbers renumbered in both versions (§151 → §152, §152 → §153) because main took §151 first; the changed references compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -5468,9 +5468,9 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "c1b000889ef5de5cbd0cd89c3b7aadae29389ef3086d485783ec81046a1d11ae",
-      "target_sha256": "c7883bbd6a7c7f2ad5389fd97dbfd8479c104cf751a42e96266df40940a35949",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "445aa7c984b6130685dfd211c3098cead430fab0fca5c6950a614fcbe7711150",
+      "target_sha256": "b7c203976715ed381e890701fdccc8a5c8c47eb4b613b267cf34117cd02fcc27",
+      "reviewer": "Claude (Claude Code session; developer.md section numbers renumbered in both versions (§151 → §152, §152 → §153) because main took §151 first; the changed references compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },

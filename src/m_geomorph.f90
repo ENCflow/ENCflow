@@ -64,7 +64,7 @@ module m_geomorph
   ! シンボルを局所化しリンク不能(§22 の実バグと同型。swflow の sect_* と同じ対処)
   public :: gm_param
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
-  public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§151.2)
+  public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
   public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の写しから呼ぶ。§122)
   public :: retain_exchange         ! 保持水の授受(debris・bedslide の submodule から呼ぶため public。§28.17)
@@ -163,8 +163,8 @@ module m_geomorph
     real :: tpc = 6.76               ! (a1/a2)^2 = (6.5/2.5)^2(Ferguson の VPE の係数の比)
     logical :: f_dir = .false.       ! 流砂方向補正あり(f_slope か f_sec)
     logical :: f_slope = .false.     ! 河床勾配項(長谷川型)
-    logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§151.2)
-    logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§151.3)
+    logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)
+    logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§152.3)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
     logical :: f_sec = .false.       ! 平衡二次流項
     real :: nstar = 0.0              ! N*
@@ -985,7 +985,7 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
-    ! calc_fluvial_bmix の拡張版(上り段差の掃流力の上限 fluv_stepcap。§151.2。有効掃流力・組成からの D84 を分岐で含む写し)
+    ! calc_fluvial_bmix の拡張版(上り段差の掃流力の上限 fluv_stepcap。§152.2。有効掃流力・組成からの D84 を分岐で含む写し)
     module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
@@ -1113,7 +1113,7 @@ pure function taufac_h(flv, hh) result(f)
 end function
 
 !----------------------------------------------------------------------
-! 上り段差の掃流力の上限(§151.2。掃流砂の辺の流砂量の全経路が共用)
+! 上り段差の掃流力の上限(§152.2。掃流砂の辺の流砂量の全経路が共用)
 !   辺の水理量は両セルの平均なので、深く遅いセルと、その地盤から深いセルの水深の半分より
 !   高い段の上の浅く速いセルの間(ダムの越流部の手前の深い池など)では、平均の流速・水深が
 !   深いセルの河床に大きな掃流力を与え、砂礫が段の面を駆け上がった。流れ(両セル平均の

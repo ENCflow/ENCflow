@@ -40,7 +40,7 @@ submodule(m_geomorph) m_geomorph_bedmix
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : sct, sect_v, sect_sigma          ! 浮遊砂の σ 断面の濃度解釈(§26。段 2 の結合)
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
-  use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§151.3)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_sedform, only : sed_ceq_itakura                      ! 浮遊砂の平衡濃度(板倉・岸。§84.9)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -1599,8 +1599,8 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! calc_fluvial_bmix の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2。辺の水の流量に沿う配分
-! fluv_route = 1。§151.3)。本文は calc_fluvial_bmix の写しで、違いは (1) 粒径によらない部分 base を step_cap_tau
+! calc_fluvial_bmix の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§152.2。辺の水の流量に沿う配分
+! fluv_route = 1。§152.3)。本文は calc_fluvial_bmix の写しで、違いは (1) 粒径によらない部分 base を step_cap_tau
 ! で頭打ちにする、(2) 有効掃流力(f_taupart = 2。calc_fluvial_bmix_te)と組成からの D84 の抵抗分割
 ! (calc_fluvial_bmix_tp)を taueff・d84map の分岐で含む、(3) 辺の流量を route の分岐で浅水流の辺の水の流量に
 ! 沿って作る、の 3 点だけ。既存の手続きのループに分岐を足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子は
@@ -1613,7 +1613,7 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, kc, nc, iu, ju
   real :: ue, vve, hhe, rne, base, taus, tsc, tsce, qbs, gq, sdze, winvd, afx, dze, capk
-  real :: qwk, qwf, cbw              ! 辺・面の水の流量と 1 / q_w(fluv_route = 1。§151.3)
+  real :: qwk, qwf, cbw              ! 辺・面の水の流量と 1 / q_w(fluv_route = 1。§152.3)
   logical :: okout
   real :: dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, d84e, hs
   real, allocatable :: d84c(:,:)        ! セルごとの D84(帯±ハロ。d84map のときだけ。§122)
@@ -1692,7 +1692,7 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
               else
                 base = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
               end if
-              ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§151.2。粒径によらない部分。段でなければ不変)。
+              ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。粒径によらない部分。段でなければ不変)。
               ! 組成からの D84 の抵抗分割では、係数は辺の D84 のまま、水深・流速だけを供給側の値にする
               if (gm%flv%stepcap) then
                 if (gm%flv%d84map) then
@@ -1711,7 +1711,7 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                 end if
               end if
               if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
-              ! 辺の水の流量に沿う配分(§151.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
+              ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
               if (gm%flv%route) then
                 qwk = m_swflow_enc_edge_flux(i, j, in, jn)
                 cbw = 1.0 / max(hhe * vve, tiny(1.0))

@@ -1,5 +1,5 @@
 #!/bin/bash
-# fluvroute: 掃流砂を辺の水の流量に沿って配る fluv_route の検定(逐次実行。developer.md §151.3)
+# fluvroute: 掃流砂を辺の水の流量に沿って配る fluv_route の検定(逐次実行。developer.md §152.3)
 #   ./Run.sh
 # 合否は Check_fluvroute.py。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)
 

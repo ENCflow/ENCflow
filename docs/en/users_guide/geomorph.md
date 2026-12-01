@@ -251,7 +251,7 @@ is never carried onto a neighbouring
 cell whose ground is above the water surface (a bank face), and a dry cell
 never supplies bed load (§84.2). With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
 supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
-capped at the supplying cell's own value (§151.2). By default (0) the edge shear stays the two-cell
+capped at the supplying cell's own value (§152.2). By default (0) the edge shear stays the two-cell
 average, and gravel climbs the step face from a deep pool in front of a dam crest represented by the
 terrain. The cap also acts on thin flows climbing onto the edge of a deposit (such as debris-flow
 deposits on steep slopes), so it is not the default.
@@ -263,7 +263,7 @@ of deep cells (cells of the same parity); the bed load is then sent through the 
 the chain, where it deposits, and the deep chain gets deeper, a positive feedback. In steep rivers (Froude number
 0.7-0.9) whose inflow or valley floor is uneven across the section, a checkerboard bed oscillation with a two-cell
 period grows from the inlet or on the top of a delta (it does not occur with 4-direction flow, `p_diagratio = 0`;
-§151.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
+§152.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
 solver (q_b/q_w × the edge discharge, q_w = h|V|), and only the bed-slope and secondary-flow direction terms on the
 geometric pass widths. In a flow uniform across the section the result is the same as before (when `fluv_diagratio`
 and `p_diagratio` have the same default value) and the oscillation does not grow

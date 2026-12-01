@@ -12,7 +12,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
-  use m_swflow_enc, only : m_swflow_enc_edge_flux   ! 辺の水の流量(fluv_route = 1。§151.3)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux   ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_util, only : rtoa
   implicit none
 
@@ -119,7 +119,7 @@ module subroutine init_fluvial(gm, p, g, list)
   if (list%fluv_slope < 0 .or. list%fluv_slope > 1) then
     call par_stop("list_geomorph: fluv_slope must be 0 or 1")
   end if
-  ! 上り段差の掃流力の上限(§151.2)。既定 0 は従来どおり(辺の掃流力は両セルの平均の流速・水深のまま)
+  ! 上り段差の掃流力の上限(§152.2)。既定 0 は従来どおり(辺の掃流力は両セルの平均の流速・水深のまま)
   if (list%fluv_stepcap < 0 .or. list%fluv_stepcap > 1) then
     call par_stop("list_geomorph: fluv_stepcap must be 0 or 1")
   end if
@@ -132,7 +132,7 @@ module subroutine init_fluvial(gm, p, g, list)
     call par_info("geomorph: step cap on: on edges where the flow climbs a step higher than half the depth " &
                   // "of the supplying cell, the edge tau* is capped by the supplying cell's own value")
   end if
-  ! 辺の水の流量に沿う配分(§151.3)。既定 0 は従来の幾何の通過幅(fluv_diagratio)の配分
+  ! 辺の水の流量に沿う配分(§152.3)。既定 0 は従来の幾何の通過幅(fluv_diagratio)の配分
   if (list%fluv_route < 0 .or. list%fluv_route > 1) then
     call par_stop("list_geomorph: fluv_route must be 0 or 1")
   end if
@@ -253,7 +253,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
     call calc_fluvial_wfsed(gm, p, g, s, dts)
     return
   end if
-  ! 上り段差の掃流力の上限(fluv_stepcap = 1。§151.2)と辺の水の流量に沿う配分(fluv_route = 1。§151.3)は、
+  ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)と辺の水の流量に沿う配分(fluv_route = 1。§152.3)は、
   ! 有効掃流力・組成からの D84 の抵抗分割を分岐で含む写しの手続きで(本手続きと既存の写しの命令列を
   ! 変えない。§121.3。calc_fluvial_ext の注)
   if (gm%flv%stepcap .or. gm%flv%route) then
@@ -908,8 +908,8 @@ end subroutine
 !   (実行されない分岐でも FMA 縮約・インライン化が変わる。§90.4 の教訓。test/fluvial・sedfeed で
 !   実検出)。calc_fluvial のループ 1 を変えるときはこちらも同じく変えること
 !----------------------------------------------------------------------
-! calc_fluvial の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2。辺の水の流量に沿う配分
-! fluv_route = 1。§151.3)。本文は calc_fluvial の写しで、違いは (1) 先頭の分岐がない、(2) 内部の辺の τ* を
+! calc_fluvial の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§152.2。辺の水の流量に沿う配分
+! fluv_route = 1。§152.3)。本文は calc_fluvial の写しで、違いは (1) 先頭の分岐がない、(2) 内部の辺の τ* を
 ! step_cap_tau で頭打ちにする 1 行、(3) 有効掃流力(f_taupart = 2。calc_fluvial_te の 2 行)を taueff の分岐で
 ! 含む、(4) 辺の流量を route の分岐で浅水流の辺の水の流量に沿って作る(内部の辺と開境界の面)、の 4 点だけ。既存の手続きのループに分岐を
 ! 足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子はこの写しに入れる(§121.3)。
@@ -922,7 +922,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt
   real :: gq, ue, vve, hhe, rne, taus, qbs, qb, sdup, dze, winvd
-  real :: gqx, qwf                 ! 辺の水の流量に沿う配分の向きの補正の成分・面の水の流量(§151.3)
+  real :: gqx, qwf                 ! 辺の水の流量に沿う配分の向きの補正の成分・面の水の流量(§152.3)
   logical :: okout
   real :: dirp, ubar, vbar, dxv, dyv, re, gam
   real :: afx, tsce
@@ -995,7 +995,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
               ! 無次元掃流力(マニング閉じ。g は分子分母で相殺)。taufac は
               ! 有効掃流力の比(1 = 分離なし。1.0 の乗算は厳密に不変)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
-              ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§151.2。段でなければ値は不変)
+              ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。段でなければ値は不変)
               if (gm%flv%stepcap) taus = min(taus, step_cap_tau(gm%flv, s%z(i,j), s%z(in,jn), s%h(i,j), s%h(in,jn), &
                                             s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, gm%d50, p%dv))
               if (ssh) taus = taus * slope_shear_factor_e(g, s, i, j, in, jn)   ! 斜面に沿うせん断(§93)
@@ -1039,7 +1039,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                   qb = qbs * gm%flv%qbcoef            ! 固体体積の単位幅流砂量 (m2/s)
                   ! 方向射影 × 通過幅でエッジ流量に
                   if (gm%flv%route) then
-                    ! 辺の水の流量に沿う配分(§151.3): 移流の成分は q_b/q_w × 辺の水の流量 Q_k(浅水流の辺の流量。
+                    ! 辺の水の流量に沿う配分(§152.3): 移流の成分は q_b/q_w × 辺の水の流量 Q_k(浅水流の辺の流量。
                     ! 通過幅・開口・河道幅・家屋の空隙率を含む)。向きの補正(二次流・河床勾配)の成分
                     ! dirp − ue/vve だけを幾何の通過幅で配り、通過幅係数をここで掛ける
                     gqx = qb * (dirp - ue / vve) * gm%flv%wl(k)
@@ -1170,7 +1170,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
           hhe = s%h(i,j)
           if (vve > 0.0 .and. hhe > p%dd) then
             ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)   ! 正 = 域外へ
-            ! 辺の水の流量に沿う配分(§151.3)では、面の水の流量が外向きのときだけ流出させる
+            ! 辺の水の流量に沿う配分(§152.3)では、面の水の流量が外向きのときだけ流出させる
             okout = (ue > 0.0)
             if (gm%flv%route) then
               qwf = m_swflow_enc_edge_flux(i, j, in, jn)

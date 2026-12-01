@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# test/fluvroute の入力生成(Check_fluvroute.py / param_*.txt と定数を対で保守。developer.md §151.3)
+# test/fluvroute の入力生成(Check_fluvroute.py / param_*.txt と定数を対で保守。developer.md §152.3)
 #   uni  : 谷底が全幅に広がる勾配 S の直線水路。南北の辺は側方 Neumann(外にも同じ水路が続く)なので、流れは
 #          横断方向に一様。西の辺の全セルから区間流入、東の辺は自由流出。可動床(土層厚 SD0)
 #   cross: 幅 W_CROSS セルの谷底(谷の中心へ横断勾配 CROSS)と 31° の谷壁の急勾配の水路。流入の横断の偏りから、
-#          従来の幾何の配分(fluv_route = 0)では 2 セル周期の市松状の河床の振動が育つ構成(§151.3)
+#          従来の幾何の配分(fluv_route = 0)では 2 セル周期の市松状の河床の振動が育つ構成(§152.3)
 #   box  : 閉じた箱(4 辺とも壁)の平らな可動床の上で、水深の段を崩す(ダム破壊流)。土砂の体積の保存を見る
 #   python3 make_init.py <z|sd|h|inflow> <uni|cross|box> > file
 import sys

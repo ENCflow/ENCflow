@@ -189,7 +189,7 @@ in mind.
 - **Depth-averaged plane flow**: stratification in the reservoir, plunging and long-lasting turbid water (density
   currents) and the vertical structure of the flow are not represented.
 - **Dam and gate are terrain**: the spillway crest is two cells thick (with a crest one cell thick, the drop just below
-  it makes the overflow about 5 times the weir formula; two cells give 0.8-0.9 times; developer.md §152.2, in Japanese).
+  it makes the overflow about 5 times the weir formula; two cells give 0.8-0.9 times; developer.md §153.2, in Japanese).
   The gate is represented by lowering the ground, so the relation between gate opening and discharge (the capacity of
   the outlet) is solved as flow over the terrain and does not match the discharge formula of a real gate. Structures
   (weirs, culverts, dam operation rules) do not carry sediment and are not used.

@@ -204,7 +204,7 @@ $`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction correct
 uniform flow the distribution of the water over the edges equals the passage widths $`L_k`$, so both give the same
 transport. When the 8-direction flow gathers water into a diagonal chain of deep cells, the former form sends sand
 through the axis edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows
-in steep rivers (developer.md §151.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
+in steep rivers (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
 adaptation length of bedload is taken as short compared with the grid, so
 the equilibrium transport is used directly (suspended load, with its long
 adaptation length, is handled by a transport equation instead). No bedload is
@@ -263,7 +263,7 @@ bed a larger shear than it has. With `fluv_stepcap = 1`, on edges where the flow
 at the value computed from the supplying cell's own velocity and depth, so gravel on the pool bed
 does not climb the step face (the threshold of half the supplying depth is ENCflow's own choice;
 it also acts on thin flows climbing onto the edge of a deposit, so the default is 0;
-developer.md §151.2).
+developer.md §152.2).
 
 **Direction of the bed load (correction in bends).** By default the
 direction is the depth-averaged flow direction $`\hat{\mathbf t}`$. With

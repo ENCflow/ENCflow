@@ -4,7 +4,7 @@
 
 [日本語](../README.md)
 
-Verification of `fluv_route = 1` (developer.md §151.3; in Japanese), which changes the distribution of the bed load
+Verification of `fluv_route = 1` (developer.md §152.3; in Japanese), which changes the distribution of the bed load
 over the 8 directions from the geometric pass widths (`fluv_diagratio`; the former scheme) to one that follows the water
 edge fluxes of the shallow-water solver. The bed load through edge k is G_k = (q_b/q_w) Q_k + q_b (secondary-flow term −
 bed-slope term) w_k (q_b and q_w = h|V| are two-cell averages, Q_k is the water flux through the edge from the
