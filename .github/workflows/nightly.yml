@@ -67,9 +67,9 @@ env:
   REF_CASES: wave dambreak frost pump conduit salt coastal_drain damwq damops gwseep kdpart sewer_wq splash tide chichibu chichibu_cond vzcol vzzone sfzone wfshoal wfshadow wfcurrent wfdoppler wfsed paddy
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
   # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
-  # 淡水レンズの freshlens)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens
-  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens
+  # 淡水レンズの freshlens、掃流砂の配分の fluvroute)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute
 
 jobs:
   full-serial:

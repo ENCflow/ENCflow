@@ -1,0 +1,58 @@
+!======================================================================
+! test/fluvroute — 構成 cross1: 谷底 7 セル(谷の中心へ横断勾配 0.01)と 31° の谷壁の急勾配の水路(勾配 0.01、
+!   Q = 200 m3/s、フルード数 0.85 前後)で、掃流砂の配分 fluv_route = 1。流入の横断の偏り(通水能按分の
+!   流入が谷の中心へ寄る)から、従来の幾何の配分(0)では 2 セル周期の市松状の河床の振動が流入口から育つ。
+!   辺の水の流量に沿う配分(1)では育たない(developer.md §151.3)。検定: Check_fluvroute.py の (2)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 7200                 ! 2 時間
+  dt_disp = 3600
+  dt_file = 1800            ! 分布の出力(30 分ごと。Z0004 = 2 時間)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_geomorph = '-'
+  fn_boundary = '-'
+  dir_result = 'result_cross1'
+  f_state_save = 1
+  dir_save = 'save_cross1'
+  f_out_z = 1
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.5                  ! 初期水深 (m)
+/
+&list_geoinfo
+  lx = 2000.0
+  ly = 300.0
+  nx = 100
+  ny = 15
+  f_ztype = 1
+  fn_z = 'z_cross.txt'      ! make_init.py z cross
+  f_rntype = 0
+  rn0 = 0.035
+  f_sdtype = 1
+  fn_sd = 'sd_cross.txt'    ! 谷底だけ土層厚 2 m、谷壁は 0(make_init.py sd cross)
+  sy0 = 0.2
+/
+&list_geomorph
+  dt_geomorph = 1.0
+  f_fluvial = 1
+  f_qbform = 2              ! MPM
+  fluv_d50 = 0.02
+  fluv_tausc = 0.047
+  fluv_bcfeed = 1           ! 容量給砂
+  fluv_slope = 1            ! 河床勾配による流砂方向補正(既定の μs・μk)
+  fluv_route = 1             ! 掃流砂の 8 方向の配分(構成で 0 / 1)
+/
+&list_bound_edge
+  f_bc_e = 1                ! 東辺: 自由流出
+/
+&list_bound_inflow
+  fn_inflow_cell(1) = 'inflow_cross.txt'   ! 西の辺の谷底 7 セル(make_init.py inflow cross)
+  inflow_val(1:2,1,1) = 0, 200.0
+  inflow_val(1:2,2,1) = 99999, 200.0
+  inflow_dist(1) = 2        ! 通水能按分(谷の中心へ寄る)
+/

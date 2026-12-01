@@ -40,6 +40,7 @@ submodule(m_geomorph) m_geomorph_bedmix
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : sct, sect_v, sect_sigma          ! 浮遊砂の σ 断面の濃度解釈(§26。段 2 の結合)
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§151.3)
   use m_sedform, only : sed_ceq_itakura                      ! 浮遊砂の平衡濃度(板倉・岸。§84.9)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -1598,10 +1599,11 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! calc_fluvial_bmix の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2)。本文は calc_fluvial_bmix の
-! 写しで、違いは (1) 粒径によらない部分 base を step_cap_tau で頭打ちにする、(2) 有効掃流力(f_taupart = 2。
-! calc_fluvial_bmix_te)と組成からの D84 の抵抗分割(calc_fluvial_bmix_tp)を taueff・d84map の分岐で含む、の
-! 2 点だけ。既存の手続きのループに分岐を足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子は
+! calc_fluvial_bmix の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2。辺の水の流量に沿う配分
+! fluv_route = 1。§151.3)。本文は calc_fluvial_bmix の写しで、違いは (1) 粒径によらない部分 base を step_cap_tau
+! で頭打ちにする、(2) 有効掃流力(f_taupart = 2。calc_fluvial_bmix_te)と組成からの D84 の抵抗分割
+! (calc_fluvial_bmix_tp)を taueff・d84map の分岐で含む、(3) 辺の流量を route の分岐で浅水流の辺の水の流量に
+! 沿って作る、の 3 点だけ。既存の手続きのループに分岐を足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子は
 ! この写しに入れる(§121.3)。ループ 1 を変えるときは calc_fluvial_bmix・_te・_tp・この写しを同じく変える
 module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   type(t_geomorph), intent(inout) :: gm
@@ -1611,6 +1613,8 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, kc, nc, iu, ju
   real :: ue, vve, hhe, rne, base, taus, tsc, tsce, qbs, gq, sdze, winvd, afx, dze, capk
+  real :: qwk, qwf, cbw              ! 辺・面の水の流量と 1 / q_w(fluv_route = 1。§151.3)
+  logical :: okout
   real :: dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, d84e, hs
   real, allocatable :: d84c(:,:)        ! セルごとの D84(帯±ハロ。d84map のときだけ。§122)
   real :: gqk(1:nbmixmax)
@@ -1649,6 +1653,7 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   ! --- ループ1: エッジの粒径階ごとの掃流砂フラックス(各成分の書き手は一意) ---
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
+  !$omp   private(qwk, qwf, cbw, okout) &
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
   !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk, &
   !$omp           fte, d84e, hs)
@@ -1706,6 +1711,11 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                 end if
               end if
               if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
+              ! 辺の水の流量に沿う配分(§151.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
+              if (gm%flv%route) then
+                qwk = m_swflow_enc_edge_flux(i, j, in, jn)
+                cbw = 1.0 / max(hhe * vve, tiny(1.0))
+              end if
               ! 遮蔽係数の d_m は両セルの平均。片側の土層厚が 0(岩盤・固定床)ならもう片側(plan §3.2)
               if (s%sd(i,j) <= 0.0) then
                 dme = s%bmdm(in,jn)
@@ -1744,9 +1754,18 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                   gam = gm%flv%gcoef * sqrt(tsc / taus)
                   dirp = dirp - gam * (s%z(in,jn) - s%z(i,j)) * gm%flv%rdist(k)
                 end if
-                if (dirp == 0.0) cycle
+                if (dirp == 0.0 .and. .not. gm%flv%route) cycle
                 qbs = bmix_qbs(gm%f_qbform, taus, tsc)
-                gq = qbs * gm%bmx%qc(kc) * dirp * gm%flv%wl(k)
+                if (gm%flv%route) then
+                  ! 移流の成分は q_b,k / q_w × Q_k、向きの補正の成分(dirp − ue/vve)だけ幾何の通過幅と通過幅係数
+                  gq = qbs * gm%bmx%qc(kc) * (dirp - ue / vve) * gm%flv%wl(k)
+                  if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
+                  if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
+                  gq = gq + qbs * gm%bmx%qc(kc) * cbw * qwk
+                else
+                  gq = qbs * gm%bmx%qc(kc) * dirp * gm%flv%wl(k)
+                end if
                 if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
                 ! 河岸面の遮断(§84.2)と供給側(風上)
                 if (gq > 0.0) then
@@ -1775,9 +1794,11 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                   end if
                 end if
                 ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
+                if (.not. gm%flv%route) then
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                 if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
+                end if
                 ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
                 ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は
                 ! apply_edge_flux_bmix の粒径階ごとの供給量制限が受ける)
@@ -1819,7 +1840,12 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
           hhe = s%h(i,j)
           if (vve > 0.0 .and. hhe > p%dd) then
             ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)   ! 正 = 域外へ
-            if (ue > 0.0 .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
+            okout = (ue > 0.0)
+            if (gm%flv%route) then
+              qwf = m_swflow_enc_edge_flux(i, j, in, jn)
+              okout = (qwf > 0.0)
+            end if
+            if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
               hhe = max(hhe, p%dv)
               rne = g%rn(i,j)
               if (gm%flv%d84map) then
@@ -1841,7 +1867,11 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                 tsc = gm%tausc * bmix_xi(gm%bmx%hiding, gm%bmx%d(kc) / dme)
                 if (taus <= tsc) cycle
                 qbs = bmix_qbs(gm%f_qbform, taus, tsc)
-                gq = qbs * gm%bmx%qc(kc) * (ue / vve) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                if (gm%flv%route) then
+                  gq = qbs * gm%bmx%qc(kc) / max(hhe * vve, tiny(1.0)) * qwf * s%bmf(i,j,kc)   ! 面の水の流量は空隙率を含む
+                else
+                  gq = qbs * gm%bmx%qc(kc) * (ue / vve) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                end if
                 if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
                 if (gm%f_fixation > 0 .and. gq > 0.0) then
                   afx = s%fx(i,j)
@@ -1855,7 +1885,7 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
-                if (chn%have_gvw) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
+                if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
                 ! 流出: 供給側 = 自セルの可動層クランプ(粒径階版)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
                 capk = min(gm%bmx%la, max(s%sd(i,j), 0.0)) * s%bmf(i,j,kc)

@@ -50,6 +50,9 @@ module list_geomorph
                                      ! fluv_taufac(≠ 1)とは排他。§89.30)
     real :: fluv_d84 = 0.0           ! 抵抗分割の D84 (m)。0 = 2.2 × fluv_d50
     real :: taupart_e = 1.5          ! 抵抗分割の指数 e(Nitsche ら 2011 の 1.5)
+    integer :: fluv_route = 0        ! 掃流砂の 8 方向の配分(0: 幾何の通過幅 fluv_diagratio = 従来、
+                                     ! 1: 浅水流の辺の水の流量に沿う = q_b/q_w × 辺の水の流量。向きの
+                                     ! 補正の成分だけ幾何の通過幅。§151.3)
     integer :: fluv_stepcap = 0      ! 上り段差の掃流力の上限(0:なし, 1:流れが供給側の水深の半分より高い段を
                                      ! 上る辺で、辺の掃流力を供給側セル自身の値で頭打ち。§151.2)
     integer :: fluv_slope = 0        ! 河床勾配による流砂方向補正(0:なし, 1:長谷川型
@@ -536,7 +539,7 @@ subroutine list_geomorph_read(p, list)
   real :: fluv_taufac, fluv_mus, fluv_muk, sec_nstar, sec_rmax, sec_vmin
   integer :: f_taupart
   real :: fluv_d84, taupart_e
-  integer :: fluv_slope, f_secflow, fluv_stepcap
+  integer :: fluv_slope, f_secflow, fluv_stepcap, fluv_route
   integer :: f_berode, f_repose
   real :: berode_kb, berode_tausc, berode_m, berode_hcover, repose_phi, repose_relax
   integer :: f_rockfall
@@ -623,7 +626,7 @@ subroutine list_geomorph_read(p, list)
 
   namelist /list_geomorph/ dt_geomorph, morfac, f_creep, creep_d, creep_hstar, creep_diagratio, &
                            f_fluvial, f_qbform, fluv_d50, fluv_tausc, &
-                           fluv_porosity, fluv_sgrav, fluv_dzmax, fluv_diagratio, fluv_stepcap, &
+                           fluv_porosity, fluv_sgrav, fluv_dzmax, fluv_diagratio, fluv_stepcap, fluv_route, &
                            fluv_bcfeed, fluv_bcfeed_fac, fluv_taufac, f_taupart, fluv_d84, taupart_e, fluv_slope, fluv_mus, fluv_muk, &
                            f_secflow, sec_nstar, sec_rmax, sec_vmin, &
                            f_berode, berode_kb, berode_tausc, berode_m, berode_hcover, &
@@ -681,6 +684,7 @@ subroutine list_geomorph_read(p, list)
   taupart_e = list%taupart_e
   fluv_slope = list%fluv_slope
   fluv_stepcap = list%fluv_stepcap
+  fluv_route = list%fluv_route
   fluv_mus = list%fluv_mus
   fluv_muk = list%fluv_muk
   f_secflow = list%f_secflow
@@ -873,6 +877,7 @@ subroutine list_geomorph_read(p, list)
   list%taupart_e = taupart_e
   list%fluv_slope = fluv_slope
   list%fluv_stepcap = fluv_stepcap
+  list%fluv_route = fluv_route
   list%fluv_mus = fluv_mus
   list%fluv_muk = fluv_muk
   list%f_secflow = f_secflow

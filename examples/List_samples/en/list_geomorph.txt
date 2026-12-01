@@ -79,6 +79,10 @@
   !taupart_e = 1.5          ! exponent e of the partitioning (default 1.5. Nitsche et al. 2011)
   !fluv_slope = 1           ! bed-slope correction of the bed-load direction
                             !   (1: Hasegawa type gamma*grad z)
+  !fluv_route = 1           ! distribution of the bed load over the 8 directions (0: geometric pass
+                            !   widths fluv_diagratio, 1: along the water edge fluxes of the
+                            !   shallow-water solver; prevents the checkerboard bed oscillation in
+                            !   steep rivers. Default 0)
   !fluv_stepcap = 1         ! cap of the shear on climbing steps (1: on edges where the flow climbs a
                             !   step higher than half the depth of the supplying cell, cap the edge
                             !   shear at the supplying cell's own value; gravel in a deep pool in front

@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "9c52a64a770988b3309554b0c73bdfa569385791c19b02c6c5076792b501747f",
-      "target_sha256": "7a2a3329b62b3d9d0b8c537bd9fdf691f90deb3e53557cea281d2742fd6dca27",
-      "reviewer": "Claude (Claude Code session; fluv_stepcap rows and paragraphs added to both versions and compared sentence by sentence; values, identifiers and links checked)",
+      "source_sha256": "cd5a7c8125a1d09ed949fe2acedb8b46a2a94ef9d51eaeaa1cceaf48a7744254",
+      "target_sha256": "f4cec4930ef8d9569c8f852a955dd989656ff75c9bb276e14aed4509f7c264e1",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -455,9 +455,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "41b17cce4ea89fb67d0de5988282d80771548244602a9c31e4089662e08452ef",
-      "target_sha256": "9d6d848be765544c9f2d98cb57e9eacf05c95bec8d5fde9b0f9ecbdb8e00a30e",
-      "reviewer": "Claude (Claude Code session; fluv_stepcap rows and paragraphs added to both versions and compared sentence by sentence; values, identifiers and links checked)",
+      "source_sha256": "a823d4fefd81d69ed28d7e65b3b423e0774bbb88928f6b0f9f9ab1d89c6d4c86",
+      "target_sha256": "27b74553d095e004c64c5790b33dbaa91f07c5528f249c029988ccfe9d3aed41",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "6fa459fef62c5725c4abc017c540a3c7964bf9defd4e4bd942336252aa7ca4cf",
-      "target_sha256": "de35a43e0f69a5f953faa5a806b5541c555034b003c7a688b2c9da4eee338f99",
-      "reviewer": "Claude (Claude Code session; fluv_stepcap rows and paragraphs added to both versions and compared sentence by sentence; values, identifiers and links checked)",
+      "source_sha256": "87d1e17ac4fa3f81aa5cccc9259ef000d8a75093bef7d72288796cd2c6fd8cc9",
+      "target_sha256": "1cb600a25ae68a7a84dec2e1fb16ef89e357a69889fa4f1820e94d2f984373ba",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -734,9 +734,9 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "e61872185b6254d7f1c2a26e0227f7686a3a5178ee445c637850b481d7fb1267",
-      "target_sha256": "dd6621bd5b1ead52ef891fb7f13852f537f9a98c2547ceb00b9fe6263c069d8a",
-      "reviewer": "Claude (Claude Code session; fluv_stepcap rows and paragraphs added to both versions and compared sentence by sentence; values, identifiers and links checked)",
+      "source_sha256": "1899be976b1d877251a75aa3c8e939d2e05284eacc6907e8e67b8490fab78946",
+      "target_sha256": "0a9254eec3b5e34d2947a13b75a43e8ca4d45f6b9acde472446d76c533b7141b",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -4748,11 +4748,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "43290a353ea3f59836169ded5028d1c68d6bce58fd1d5cdd9ca6fc34fd68f165",
-      "target_sha256": "6220e34880ffbef6fbfba1b0155c319d7570624f6c9bdbc5e4e1dadf54bf039a",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "f7f35870de820457d30730d28b2afd225fdd9786103da7d783ad771025edd385",
+      "target_sha256": "6fcb62ed53425a7004a7c23e66dcf66857814663663424b2928a16ec0bf1fd02",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5356,6 +5356,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-21"
+    },
+    {
+      "source": "test/fluvroute/README.md",
+      "target": "test/fluvroute/en/README.md",
+      "source_sha256": "c1b000889ef5de5cbd0cd89c3b7aadae29389ef3086d485783ec81046a1d11ae",
+      "target_sha256": "c7883bbd6a7c7f2ad5389fd97dbfd8479c104cf751a42e96266df40940a35949",
+      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/fluxline/README.md",

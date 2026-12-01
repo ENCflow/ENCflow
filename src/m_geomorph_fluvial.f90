@@ -12,6 +12,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux   ! 辺の水の流量(fluv_route = 1。§151.3)
   use m_util, only : rtoa
   implicit none
 
@@ -131,6 +132,19 @@ module subroutine init_fluvial(gm, p, g, list)
     call par_info("geomorph: step cap on: on edges where the flow climbs a step higher than half the depth " &
                   // "of the supplying cell, the edge tau* is capped by the supplying cell's own value")
   end if
+  ! 辺の水の流量に沿う配分(§151.3)。既定 0 は従来の幾何の通過幅(fluv_diagratio)の配分
+  if (list%fluv_route < 0 .or. list%fluv_route > 1) then
+    call par_stop("list_geomorph: fluv_route must be 0 or 1")
+  end if
+  gm%flv%route = (list%fluv_route > 0)
+  if (gm%flv%route) then
+    if (list%f_wfsed > 0) then
+      call par_stop("list_geomorph: fluv_route = 1 cannot be combined with f_wfsed = 1 " &
+                    // "(the wave-driven bed load is not carried by the water edge flux)")
+    end if
+    call par_info("geomorph: bed load routed along the water edge fluxes (fluv_route = 1): " &
+                  // "q_b / q_w x the edge discharge, direction corrections on the geometric pass widths")
+  end if
   if (list%f_secflow < 0 .or. list%f_secflow > 1) then
     call par_stop("list_geomorph: f_secflow must be 0(none) or 1(equilibrium)")
   end if
@@ -239,9 +253,10 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
     call calc_fluvial_wfsed(gm, p, g, s, dts)
     return
   end if
-  ! 上り段差の掃流力の上限(fluv_stepcap = 1。§151.2)は、有効掃流力・組成からの D84 の抵抗分割を分岐で含む
-  ! 写しの手続きで(本手続きと既存の写しの命令列を変えない。§121.3。calc_fluvial_ext の注)
-  if (gm%flv%stepcap) then
+  ! 上り段差の掃流力の上限(fluv_stepcap = 1。§151.2)と辺の水の流量に沿う配分(fluv_route = 1。§151.3)は、
+  ! 有効掃流力・組成からの D84 の抵抗分割を分岐で含む写しの手続きで(本手続きと既存の写しの命令列を
+  ! 変えない。§121.3。calc_fluvial_ext の注)
+  if (gm%flv%stepcap .or. gm%flv%route) then
     if (gm%f_bedmix > 0) then
       call calc_fluvial_bmix_ext(gm, p, g, s, dts)
     else
@@ -893,9 +908,10 @@ end subroutine
 !   (実行されない分岐でも FMA 縮約・インライン化が変わる。§90.4 の教訓。test/fluvial・sedfeed で
 !   実検出)。calc_fluvial のループ 1 を変えるときはこちらも同じく変えること
 !----------------------------------------------------------------------
-! calc_fluvial の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2)。本文は calc_fluvial の写しで、
-! 違いは (1) 先頭の分岐がない、(2) 内部の辺の τ* を step_cap_tau で頭打ちにする 1 行、(3) 有効掃流力
-! (f_taupart = 2。calc_fluvial_te の 2 行)を taueff の分岐で含む、の 3 点だけ。既存の手続きのループに分岐を
+! calc_fluvial の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§151.2。辺の水の流量に沿う配分
+! fluv_route = 1。§151.3)。本文は calc_fluvial の写しで、違いは (1) 先頭の分岐がない、(2) 内部の辺の τ* を
+! step_cap_tau で頭打ちにする 1 行、(3) 有効掃流力(f_taupart = 2。calc_fluvial_te の 2 行)を taueff の分岐で
+! 含む、(4) 辺の流量を route の分岐で浅水流の辺の水の流量に沿って作る(内部の辺と開境界の面)、の 4 点だけ。既存の手続きのループに分岐を
 ! 足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子はこの写しに入れる(§121.3)。
 ! ループ 1 を変えるときは calc_fluvial・calc_fluvial_te・この写しを同じく変える
 subroutine calc_fluvial_ext(gm, p, g, s, dts)
@@ -906,6 +922,8 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt
   real :: gq, ue, vve, hhe, rne, taus, qbs, qb, sdup, dze, winvd
+  real :: gqx, qwf                 ! 辺の水の流量に沿う配分の向きの補正の成分・面の水の流量(§151.3)
+  logical :: okout
   real :: dirp, ubar, vbar, dxv, dyv, re, gam
   real :: afx, tsce
   integer :: nclip, nfix
@@ -939,6 +957,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
   ! --- ループ1: エッジの掃流砂フラックス(各成分の書き手は一意) ---
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
+  !$omp   private(gqx, qwf, okout) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
   !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce)
   do j = dcp%js, jt
@@ -1009,7 +1028,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                 else
                   dirp = ue / vve
                 end if
-                if (dirp /= 0.0) then
+                if (dirp /= 0.0 .or. gm%flv%route) then
                   ! 平衡流砂量(無次元)
                   if (gm%f_qbform == 1) then       ! 芦田・道上
                     qbs = 17.0 * taus**1.5 * (1.0 - gm%tausc / taus) &
@@ -1019,7 +1038,18 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                   end if
                   qb = qbs * gm%flv%qbcoef            ! 固体体積の単位幅流砂量 (m2/s)
                   ! 方向射影 × 通過幅でエッジ流量に
-                  gq = qb * dirp * gm%flv%wl(k)
+                  if (gm%flv%route) then
+                    ! 辺の水の流量に沿う配分(§151.3): 移流の成分は q_b/q_w × 辺の水の流量 Q_k(浅水流の辺の流量。
+                    ! 通過幅・開口・河道幅・家屋の空隙率を含む)。向きの補正(二次流・河床勾配)の成分
+                    ! dirp − ue/vve だけを幾何の通過幅で配り、通過幅係数をここで掛ける
+                    gqx = qb * (dirp - ue / vve) * gm%flv%wl(k)
+                    if (chn%have_frw) gqx = gqx * chn%frw(k, i+die(k), j+dje(k))
+                    if (chn%have_fwd) gqx = gqx * chn%fwd(k, i+die(k), j+dje(k))
+                    if (chn%have_gvw) gqx = gqx * gv_edge(s, i, j, in, jn)
+                    gq = qb / max(hhe * vve, tiny(1.0)) * m_swflow_enc_edge_flux(i, j, in, jn) + gqx
+                  else
+                    gq = qb * dirp * gm%flv%wl(k)
+                  end if
                   ! 有効掃流力(§121。calc_fluvial_te と同じ): 先頭の項だけ τ*e(閾値は全 τ*)
                   if (gm%flv%taueff) gq = gq * taueff_fac(p%gg, rne, hhe, taus, gm%d50)
                   ! 河岸面の遮断(§84.2): 掃流砂は河床面を転がる。
@@ -1067,10 +1097,12 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                   ! 動的振り替えの表 fwd(§68.14)も水と同じく乗じる: geomorph は
                   ! swflow の後に走り、fwd はこのステップの頭で作られて連続式が
                   ! 使った表のまま(次ステップ頭で作り直される)
+                  if (.not. gm%flv%route) then
                   if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                   ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
                   if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
+                  end if
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
                   ! 流出による僅かな超過はループ2の床クリップが受ける)。
@@ -1138,7 +1170,13 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
           hhe = s%h(i,j)
           if (vve > 0.0 .and. hhe > p%dd) then
             ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)   ! 正 = 域外へ
-            if (ue > 0.0 .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
+            ! 辺の水の流量に沿う配分(§151.3)では、面の水の流量が外向きのときだけ流出させる
+            okout = (ue > 0.0)
+            if (gm%flv%route) then
+              qwf = m_swflow_enc_edge_flux(i, j, in, jn)
+              okout = (qwf > 0.0)
+            end if
+            if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
               hhe = max(hhe, p%dv)
               rne = g%rn(i,j)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
@@ -1151,7 +1189,11 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                   qbs = 8.0 * (taus - gm%tausc)**1.5
                 end if
                 qb = qbs * gm%flv%qbcoef
-                gq = qb * (ue / vve) * gm%flv%wl(k)
+                if (gm%flv%route) then
+                  gq = qb / max(hhe * vve, tiny(1.0)) * qwf   ! 面の水の流量は家屋の空隙率を含む
+                else
+                  gq = qb * (ue / vve) * gm%flv%wl(k)
+                end if
                 if (gm%flv%taueff) gq = gq * taueff_fac(p%gg, rne, hhe, taus, gm%d50)   ! 有効掃流力(§121)
                 ! 定着(§84.6): 域外への流出は自セルが供給側(流入の給砂は不変)
                 if (gm%f_fixation > 0 .and. gq > 0.0) then
@@ -1169,7 +1211,7 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                 ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
                 if (gm%f_rockinc > 0 .and. gq > 0.0) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
                 ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
-                if (chn%have_gvw) gq = gq * s%gv(i,j)
+                if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)
                 winvd = 1.0
                 if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi

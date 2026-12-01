@@ -197,7 +197,14 @@ computations in Japan and the Meyer-Peter & Müller formula[^mpm48] the
 most used one internationally; both vanish for $`\tau_* \le \tau_{*c}`$. The
 edge transport is the projection of the flow direction on the edge normal,
 $`u_e/|\mathbf{V}|_e`$, times the passage width $`L_k`$
-([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. The
+([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. With `fluv_route = 1` the advective part is
+distributed along the water edge flux $`Q_{w,k}`$ of the shallow-water solver,
+$`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction corrections})\,L_k`$
+($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a
+uniform flow the distribution of the water over the edges equals the passage widths $`L_k`$, so both give the same
+transport. When the 8-direction flow gathers water into a diagonal chain of deep cells, the former form sends sand
+through the axis edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows
+in steep rivers (developer.md §151.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
 adaptation length of bedload is taken as short compared with the grid, so
 the equilibrium transport is used directly (suspended load, with its long
 adaptation length, is handled by a transport equation instead). No bedload is

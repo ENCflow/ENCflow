@@ -164,6 +164,7 @@ module m_geomorph
     logical :: f_dir = .false.       ! 流砂方向補正あり(f_slope か f_sec)
     logical :: f_slope = .false.     ! 河床勾配項(長谷川型)
     logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§151.2)
+    logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§151.3)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
     logical :: f_sec = .false.       ! 平衡二次流項
     real :: nstar = 0.0              ! N*
