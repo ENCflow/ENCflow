@@ -4289,8 +4289,8 @@
     {
       "source": "examples/tidal_aquifer/README.md",
       "target": "examples/tidal_aquifer/en/README.md",
-      "source_sha256": "b5513d66c0a35f9fec62be1f7ff0140e675e6eedc80e94d25784b198325fc4bb",
-      "target_sha256": "677746bac9cdf6c42808973d146cc6d32d0135adcafae8643ff8696d69e590a1",
+      "source_sha256": "340382ed17136f6097aa90ad6eabd5faab658938348820b01da129a57673e702",
+      "target_sha256": "cacb78b981ca9df6025bd15d3117e192b3c62b7aaa58b729a59ff720c8fe7ca1",
       "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against plot_results.py tables)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
@@ -4301,6 +4301,15 @@
       "source_sha256": "58382e3e26e22f38bbabaa5d70577ff57396cc5b8c2cc1c004a5457158c2655f",
       "target_sha256": "99781aee573eae9e8fac3d31cfa7ae350f706b5ede7ea218bec57d55293674ec",
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/mechanism.png",
+      "target": "examples/tidal_aquifer/en/figs/mechanism.png",
+      "source_sha256": "4086a72ea25b63865176aeba4a451f833c81dc4e95142f4a3fe090e46f80870f",
+      "target_sha256": "7f80b8efc5ef6782c8800ba89994e73e12814426098fa35a0cb64fcffb3a1c5a",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -4327,6 +4336,24 @@
       "target": "examples/tidal_aquifer/en/figs/salinized.png",
       "source_sha256": "b5b2cee4d321cdeff1f23526f2d38ad27072699c6a05e1242fb36c901cd413f8",
       "target_sha256": "2453d9c4632209ae9c10193d26df3735e98597afbda151d7260fbabe5e55a64c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/setup.png",
+      "target": "examples/tidal_aquifer/en/figs/setup.png",
+      "source_sha256": "33913bd3de6382a7091dcdfc04c2dfa374755293c8cc19e28fe61e3013d148c7",
+      "target_sha256": "304dc2b503f7305275e936a20188b86b9f91f9c38144d689b2a5432a2034ba8d",
+      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/wells.png",
+      "target": "examples/tidal_aquifer/en/figs/wells.png",
+      "source_sha256": "a877c7d5f8c419c213f5e0e06b06a5e2044d7c584c487ff1a8e0ba1a798fe042",
+      "target_sha256": "5b8475cb3145775716f96c6d6ae8f0869beaf0434300ff87346a576628871d5c",
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"

@@ -2,24 +2,21 @@
 
 English mirror of [examples/tidal_aquifer/README.md](../README.md)
 
-The water level of a well near the coast rises and falls with the tide. The oscillation becomes smaller and later
-inland. The **tidal method** obtains the hydraulic properties of the aquifer from how the oscillation decays and lags.
+The water level of a well near the coast rises and falls with the tide. In the southwestern islands of Japan there are
+**subsurface dams** that store groundwater behind a cutoff wall built in the ground, and for the
+saltwater-intrusion-barrier type, which stops seawater from entering, the function of the wall is monitored through the
+tidal response of wells on both sides of it. This example, on a schematic cross-section and plan modelled on a coastal
+aquifer of Ryukyu limestone,
 
-In the southwestern islands of Japan, there are **subsurface dams** that store groundwater behind a cutoff wall built in
-the ground. For the saltwater-intrusion-barrier type, which stops seawater from entering, a method has been developed to
-monitor how well the wall stops water from the tidal response of a pair of wells on both sides of the wall (NARO 2023).
+1. compares how the tide propagates into the aquifer with the analytic solution and obtains the hydraulic properties
+   back by the tidal method,
+2. looks at the tidal response across a cutoff wall (reflection at the wall, periods when the fresh water flows over the
+   crest and periods when it does not, and a wall with a gap), and
+3. looks at the salt water left inland of a cutoff wall built in an aquifer that is already salinized.
 
-This example computes, on a schematic cross-section and plan modelled on a coastal aquifer of Ryukyu limestone,
-
-1. how the tide propagates into the aquifer, compared with the analytic solution, and the hydraulic diffusivity obtained
-   back from it by the tidal method;
-2. the tidal response across a cutoff wall (reflection at the wall, periods when the fresh water flows over the crest
-   and periods when it does not, and a wall with a gap); and
-3. the salt water left inland of a cutoff wall built in an aquifer that is already salinized.
-
-It does not reproduce a real subsurface dam. The permeability of the wall (the leakage through the wall) cannot be
-given, so the calculation of the hydraulic conductivity of the wall from the tidal response itself cannot be done (see
-"Reading the results and limitations" below).
+The values are schematic, chosen to make the phenomena easy to see; it does not reproduce a real subsurface dam. The
+permeability of the wall (the leakage through the wall) cannot be given, so the calculation of the hydraulic
+conductivity of the wall from the tidal response itself cannot be done (see "What this model cannot represent" below).
 
 **Key results** (the numbers are under "Results" below)
 
@@ -41,7 +38,74 @@ given, so the calculation of the hydraulic conductivity of the wall from the tid
 - The wall in the model passes no water at all, so obtaining the hydraulic conductivity of the wall from the amplitude
   ratio (Shirahata et al. 2024) cannot be reproduced.
 
-## The aquifer and the wall
+## What happens in real coastal aquifers and subsurface dams
+
+- **Well levels rising and falling with the tide**: in an aquifer facing the sea, the tide of the sea passes into the
+  groundwater, and the level of a well near the coast rises and falls with the period of the tide. The oscillation
+  becomes smaller and later inland. Ferris (1951), using the fact that the decay and the lag are set by the ratio of the
+  transmissivity to the storage coefficient of the aquifer (the solution of Jacob 1950), summarized a method to obtain
+  the transmissivity from the amplitude ratio and the time lag of wells (the tidal method).
+- **Subsurface dams in the southwestern islands**: a subsurface dam is a facility that builds a vertical wall in the
+  ground, stops the flow of groundwater and stores groundwater in the pores of the ground (BRAIN 2023). In the
+  southwestern islands, permeable strata are widespread and rivers do not form, so some areas have to seek their sources
+  of agricultural water in groundwater (Shirahata et al. 2024), and in the Okinawa and Amami regions subsurface dams
+  holding several million tonnes of water are used as sources of agricultural water (BRAIN 2023). On Miyako Island,
+  subsurface dams were built by the national irrigation and drainage project "Miyako" from 1987 (MAFF 2019), and two more,
+  the Nakahara and Hora subsurface dams, are being built now (national irrigation and drainage project "Miyako-Irabu",
+  planned for FY2009–FY2028; MAFF 2024). The ground of Miyako Island consists of Ryukyu limestone (the aquifer) over the
+  impermeable mudstone of the Shimajiri Group, and the cutoff wall of the Hora subsurface dam is a row of soil-cement
+  columns 0.55 m in diameter built down into the mudstone at depths of 23–26 m (Terui et al. 2025).
+- **Monitoring the cutoff wall**: the wall is underground, and its state cannot be checked by seeing or touching it
+  (BRAIN 2023). NARO developed a method to monitor the function of the wall continuously by comparing the tidal
+  response of well levels on the seaward and inland sides of the wall. The amplitudes are obtained from records of a
+  fixed length in periods when the water level is below the crest and does not overflow, and if the amplitude ratio
+  (inland / seaward) is larger than in the intact state, the function may be impaired (NARO 2023). In observations, the
+  inland well behind a normal wall showed no tidal response, while where a horizontal borehole that keeps a coastal
+  spring flowing passes through the wall, the tidal response reached the inland side too. Without the reflection at the
+  face of the wall, the hydraulic conductivity of the wall obtained from the amplitude ratio came out more than an order
+  of magnitude too small (Shirahata et al. 2024).
+- **Salt water left in the reservoir**: at the saltwater-intrusion-barrier subsurface dam studied by Shirahata et al.
+  (2024), the managers grasp the distribution of the salt water left deep in the reservoir at construction by periodic
+  surveys and operate the dam while checking the function of the wall. At the Komesu subsurface dam (Itoman, Okinawa),
+  the distribution of the residual saltwater mass had not spread more than ten years after the wall was closed, a rise
+  of electrical conductivity along the wall during rainfall was captured, and it is inferred that the residual salt
+  water is pushed up during overflow (Yoshimoto et al. 2015).
+
+## Mechanisms needed to reproduce it
+
+![Schematic of the mechanisms](figs/mechanism.png)
+
+Schematic of a real coastal aquifer and subsurface dam (not a model result; the scale is exaggerated). (a) The tide
+passes from the sea into the aquifer; the range of the water table narrows inland and its peaks come later. Below the
+coast, seawater creeps along the base of the aquifer as a saltwater wedge. (b) A saltwater-intrusion-barrier subsurface
+dam. The cutoff wall is built down into the impermeable mudstone and stops the wedge. In the wet season the inland fresh
+water flows over the crest (overflow), and the top of the salt water left in the reservoir tilts upward toward the wall;
+the part pushed above the crest spills over. (c)–(e) Tidal response of two wells across the wall. With an intact wall
+and no overflow the inland well hardly oscillates; during overflow a small oscillation passes through the layer of water
+over the crest; near a gap in the wall the inland well also oscillates strongly.
+
+| Real phenomenon | How ENCflow represents it | Settings |
+|---|---|---|
+| Variation of the sea level | The level of the sea cells follows the tide time series (a sine of the M2 constituent as a polyline of 36 points per cycle) | `fn_tide` (`&list_tide`, `titype = 2`), sea mask `fn_sw` (`f_masktype = 2`) |
+| Exchange of water between the sea and the aquifer (the tide passes into the groundwater) | The subsurface sea boundary of the fresh and salt water layers. A sea cell is a prescribed head that is salt water from the base of the land cell up to the tide level; salt water moves both ways, fresh water only leaves the land | `fn_salt` (`&list_salt`), `f_salt_gw = 1` |
+| Groundwater flow in the aquifer | Lateral groundwater flow (a single unconfined layer, nonlinear Boussinesq with the Dupuit approximation) | `f_gwlateral = 1`, `gw_ksh_mmh` (hydraulic conductivity), `sy0` (specific yield) |
+| The boundary between fresh and salt water (saltwater wedge, remaining salt water) | The subsurface salt zone of the fresh and salt water layers (sharp interface; thickness of salt water and the buoyancy term) | `f_salt_gw = 1`, `salt_rhos`, initial salt water `fn_salt_hgs0` |
+| Recharge by rain | All the rain goes underground in the same step (infiltration capacity much larger than the rain) | `&list_precip` (`prval`), `f_gwvertical = 2`, `gw_ksv_mmh` |
+| A cutoff wall built down into the mudstone | The aquifer base of the wall column is raised to the crest (no water passes below the crest) | soil depth `fn_sd` (the wall column is "ground − crest") |
+| Salt water below the crest does not cross the wall | The sill at a step in the aquifer base (acts on the salt zone only) | `f_salt_sill = 1` |
+| Pumping from the reservoir | Withdrawal from a group of cells (the total amount is given) | `f_gwpump = 1`, `fn_gwp_cell`, `gwp_q0` |
+| Continuing from the wet season into the dry season | Branching by restarting from a saved state | `f_state_save = 1`, `f_state_restore = 2` |
+
+## Geometry and setup
+
+![Setup](figs/setup.png)
+
+The setup of the runs, drawn only from the input written by gen_case.py (not a model result). (a) Cross-section. The two
+western columns are sea, followed by 2000 m of land with the ground at +5 m and the aquifer base at −15 m. In the runs
+with the wall, the aquifer base of the column 300–320 m from the coast is raised to the crest at +1.0 m. The well pair
+across the wall is at the cell centres 10 m from the wall, and the dry-season pumping is the band 500–1500 m from the
+coast. (b) Plan. The run with a 60 m (3-row) gap at the centre of the wall (plan_gap); the intact-wall run (plan_intact)
+has no gap. (c) The tide input (first 2 cycles).
 
 | Item | Value | Source and basis |
 |---|---|---|
@@ -76,14 +140,16 @@ There are 10 runs:
 |---|---|
 | `gen_case.py` | Writes the topography, soil depth, sea mask, initial salt water, pumping cells and the `&list_tide` of the tide to `data/` (called by make) |
 | `param_*.txt` | The 10 runs above |
-| `plot_results.py` | The figures and tables below (with the argument `en`, the English version to `en/figs/`) |
+| `plot_setup.py` | The schematic and setup figures above (drawn from the input only; usable before running; with `en`, the English version) |
+| `plot_results.py` | The result figures and tables below (with the argument `en`, the English version to `en/figs/`) |
 
-## Running
+## How to run
 
 ```bash
 cd examples/tidal_aquifer
-make              # links to the executable in bin/ and the input
-make -j4 run      # the 10 runs (about 20 minutes with 4 in parallel, about 1 hour one at a time)
+make                      # links to the executable in bin/ and the input
+python3 plot_setup.py     # schematic and setup figures (can be drawn before running)
+make -j4 run              # the 10 runs (about 20 minutes with 4 in parallel, about 1 hour one at a time)
 python3 plot_results.py
 ```
 
@@ -91,6 +157,19 @@ python3 plot_results.py
 saved state before running them).
 
 ## Results
+
+### Well levels over time
+
+![Well levels over time](figs/wells.png)
+
+(a) Levels of the sea and the wells in the aquifer without a wall, over 2 cycles from day 29 of the tide. The well
+amplitude is 0.40 m (80 % of the sea) at 20 m from the centre of the sea cell, 0.19 m at 100 m, 0.07 m at 200 m and
+0.03 m at 300 m, smaller inland, and the peaks come later. The mean level is higher inland because of the recharge.
+(b)–(e) In the dry season of the aquifer with the wall (`dam_dry`), the oscillation of the two wells across the wall
+(10 m from the wall) after removing the mean and a linear trend (the drawdown by pumping). The seaward well rises and
+falls by ±5 cm whether or not the water overflows. The inland well rises and falls by about ±0.5 mm on day 3, while the
+fresh water flows over the crest (about 2 hours later than the seaward well), and does not oscillate at all on day 30,
+after the overflow has stopped.
 
 ### Aquifer without a wall: the saltwater wedge and the tidal method
 
@@ -230,7 +309,7 @@ With `f_salt_sill = 0`, the salt surface next to the wall after 10 years is at �
 the salt water below the crest that crossed the wall in proportion to the composition, and the inland salt water falls
 by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
 
-## Reading the results and limitations
+## What this model cannot represent (differences from the real phenomena)
 
 - **The wall passes no water at all**: the wall is represented by "raising the aquifer base of the wall column to the
   crest", so it is impermeable below the crest. A real cutoff wall passes a little water (about 6×10⁻⁹–1×10⁻⁸ m/s for the
@@ -261,6 +340,42 @@ by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
   aquifer of salt water over its full thickness with no recharge. The process of salt water entering through the gap in a
   plan with a freshwater lens is not computed.
 
+## Notes
+
+- **Distances from the centre of the sea cell**: the sea boundary exchanges water by the difference between the head at
+  the centre of the sea cell and the head of the land cell, so the distances for the tidal solutions and the tidal
+  method are measured from the centre of the sea cell, half a cell (10 m) offshore of the west edge of the land
+  ([test/gwtide](../../../test/gwtide/en/README.md)).
+- **Amplitude and phase by fitting**: a mean, a linear trend and sines of M2 and twice its frequency are fitted to the
+  level of each cell by least squares. When the mean level is moving, as in the dry season, leaving out the linear trend
+  shifts the amplitude and phase. In a window of 2 cycles a sine also correlates with a linear trend, so the mean, the
+  trend and the sines are fitted together.
+- **Start-up of the tide**: the tide is applied from the start of the branch runs, so the first 1–2 days include the
+  start-up. The amplitudes of `natural_tide` and `dam_wet` are read over the last 4 cycles. The first window (0.5 days)
+  of the amplitude-ratio table of `dam_dry` includes the start-up, and the well-level figure uses a window from day 3.
+- **Number of tide points**: the tide is the polyline of `&list_tide` (`titype = 2`), and `tival` takes up to 9999
+  points. With 36 points per cycle this covers up to 143 days, so the dry-season run is 120 days.
+- **Time step**: `dt = 41.4` s satisfies the stability condition of the subsurface salt zone (58.5 s or less in this
+  setting) and divides 1242 s (1/36 cycle), the interval of the tide points and of the output.
+- **Saved states for the branches**: `natural_tide`, `dam_wet` and `dam_dry` start after the saved state of the
+  original run is copied to the save directory named after the branch (make does this). The save directory and the
+  directory read are the same, so without the copy the original saved state would be overwritten when the branch ends.
+- **`f_salt_sill` requires `f_salt_gw = 1`**: the default is 0. Runs with the wall use 1.
+
+## Entry points for sensitivity experiments
+
+- `gw_ksh_mmh` (hydraulic conductivity), `sy0` (specific yield): the diffusivity D = K(1+ε)b/Sy obtained by the tidal
+  method, and the decay of the amplitude.
+- `WALL_X` (position of the wall) and `CREST` (crest) in gen_case.py: the amplitude seaward of the wall and the error of
+  the tidal method without the reflection, and the thickness of the overflowing layer (also change the values of the
+  same names in plot_results.py).
+- `GAP` (number of missing rows in the wall) in gen_case.py: how far a well pair detects the gap.
+- `AMP` (tidal amplitude) in gen_case.py: when the amplitude is large compared with the aquifer thickness, the inland
+  mean level rises (nonlin of test/gwtide).
+- `prval` (recharge), `gwp_q0` (pumping): when the overflow stops, and how fast the salt water drains from a salinized
+  aquifer.
+- `f_salt_sill` (0, 1): whether the salt water below the crest crosses the wall.
+
 ## Related documents
 
 - [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — fresh and salt water layers (the sea boundary, and the sill of the cutoff wall `f_salt_sill`)
@@ -274,6 +389,16 @@ by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
 - NARO Institute for Rural Engineering (2023): A method to monitor the function of coastal subsurface dams by analysing
   the tidal response of groundwater levels (in Japanese). In *Selected practical new technologies for agricultural and
   rural development (2023)*, p. 110. https://www.naro.go.jp/org/nire/jituyo2023/all/pdf/03-02-19.pdf
+- BRAIN (Bio-oriented Technology Research Advancement Institution) (2023): Development of techniques to evaluate the
+  function of subsurface-dam cutoff walls by tidal-response analysis of groundwater levels and groundwater dating (in
+  Japanese; research leader K. Shirahata, NARO Institute for Rural Engineering, and others). Introduction of research
+  2023, Research Program on Development of Innovative Technology (applied research stage).
+  https://www.naro.go.jp/brain/innovation/results/files/2023_results_ouyo-18.pdf
+- MAFF (Ministry of Agriculture, Forestry and Fisheries) (2019): Mid-term evaluation FY2019, national irrigation and
+  drainage project "Miyako-Irabu" (Okinawa General Bureau) (in Japanese).
+  https://www.maff.go.jp/j/nousin/noukei/jigyouhyouka/R1-2/attach/pdf/r1kityuu-12.pdf
+- MAFF (2024): Mid-term evaluation FY2024, national irrigation and drainage project "Miyako-Irabu" (Okinawa General
+  Bureau) (in Japanese). https://www.maff.go.jp/j/nousin/noukei/jigyouhyouka/R06-2/attach/pdf/r6kityuu-9.pdf
 - Shirahata, K., Fukumoto, Y. and Yoshimoto, S. (2024): An attempt to develop of a method for estimating the hydraulic
   conductivity of subsurface barrier wall considering the reflection of groundwater tidal response (in Japanese).
   Abstracts of the 2024 (73rd) Annual Meeting of the Japanese Society of Irrigation, Drainage and Rural Engineering,
