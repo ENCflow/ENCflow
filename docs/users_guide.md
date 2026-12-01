@@ -80,7 +80,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網) <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土の式と既定値の根拠(地下水の補足)
   </details>
-- [淡塩2層](users_guide/salt.md)(&list_salt)— 塩水くさび・海水浸入・淡水レンズ(鋭利界面近似)
+- [淡塩2層](users_guide/salt.md)(&list_salt)— 塩水くさび・海水浸入・淡水レンズ(鋭利界面近似) <details><summary>解説(1 件)</summary>
+  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面と Ghyben–Herzberg の関係・合計と内数の塩水層・地表の移流と底層重力流・地下の塩水 zone と浮力の項・海側境界・地表と地下のやり取り・湛水の塩水層の重さ・構造物の転送・精度と限界・結果が変わった変更(淡塩2層の補足)
+  </details>
 - [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— 掃流砂・浮遊砂・斜面浸食・土石流・長期地形発達・蛇行河道の発達(側岸侵食・定着・頸部短絡) <details><summary>解説(3 件)</summary>
   - [土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md) — クリープ・流砂量式・Exner・浮遊砂の E-D・斜面浸食・乾式侵食・崩落と崖錐の規則・沿岸漂砂・風化隆起・MORFAC の式と既定値の根拠(土砂・地形変化の補足)
   - [土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md) — 単層混合体・5 つの抵抗則・侵食堆積則・曲率項・安全率・動く底層の式と参考にした他モデル(土砂・地形変化の補足)
