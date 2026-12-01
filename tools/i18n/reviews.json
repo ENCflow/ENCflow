@@ -2615,18 +2615,18 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "1f7857a48d3518af0de66d8a3197681b8e4926c954953c6cad98e15831efb202",
-      "target_sha256": "853aa255ba267ca8db2e5a99a037cbc4b20bae9fd6b6c8a76893ddb74d7ed418",
-      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: table and quoted values updated in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "b0df4d71d560459eea60453b22b6074cc0eb557c2982fe53c8d01ce3b3095e14",
+      "target_sha256": "dcc5070be99b05b4660eb8d63ab2fb4ed8fc4a6379e1964300e5f36786625dba",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",
       "target": "examples/estuary_barrage/en/figs/cross.png",
-      "source_sha256": "564b3dab844d6d9f66ecff963148095a2cf7f5b5445177a582fc071f640b9034",
-      "target_sha256": "ce488adbec4eaec24e3d7238bf8e8d48144f3ac70a447ee354189d06617f38f8",
-      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
+      "source_sha256": "1c6d00262b084ac19f18395d18032a15c2dc6dfcc7c9eed9b33ad9cd2cca8619",
+      "target_sha256": "763153c72432d0c56793618950df0a398f78af185b1cceb0dc32b3e573df6408",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -2642,27 +2642,27 @@
     {
       "source": "examples/estuary_barrage/figs/plan.png",
       "target": "examples/estuary_barrage/en/figs/plan.png",
-      "source_sha256": "d6af81e6d4a424d91e44abbf37b38a0f0c9dc8f950d0da63fb5925fff1a0f241",
-      "target_sha256": "5b365a77ce0eb9efe3a61e55013f6c817ff7f73d4a9d37d067e33584492dfb26",
-      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
+      "source_sha256": "6172f4d01b18ea1b95da4c945e6b9f10f3b4f850683c23204ead554ad28a5b97",
+      "target_sha256": "1c3d64e95c79aaf765641d434b77a9b6abf0d0caa735cd2652806b60f1409de6",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/profile.png",
       "target": "examples/estuary_barrage/en/figs/profile.png",
-      "source_sha256": "13cfd1a2c031b24435bc535a9d7aa768d6839318924de41a7c161dcb6e140493",
-      "target_sha256": "8ef3aa25e88ec499acbe466817f42ed81dc120b4dabe6af8c8e5f782ab870d9b",
-      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
+      "source_sha256": "9227aa49c8636a26b86d5d5912b1d13a866c7135850f8c7da526c3ce6f08ec82",
+      "target_sha256": "0347c13e501a074399dd9441f939e62e46e2ef3c9497623abf1acbe8a02a8251",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/series.png",
       "target": "examples/estuary_barrage/en/figs/series.png",
-      "source_sha256": "beee4d331ecc57e5c61a1bfb2320a29bacadfc81d899964517f0dfdedc21301c",
-      "target_sha256": "97b903fe3e60b790cd2cfc108e0afbc0ea335478c5d7c8edab956d40fcd64778",
-      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
+      "source_sha256": "8aad4dfa0a87352ae336085dc7adcc58e68639001b3f117377aa47dc50195d9f",
+      "target_sha256": "7330aedd0dc92825004b2dd65d3ba31ec93ae1cf89fcd6839b38b0340e7c2751",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
