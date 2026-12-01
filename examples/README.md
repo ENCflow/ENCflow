@@ -33,6 +33,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
+| [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
 | [irrigation_salt/](irrigation_salt/) | 灌漑水の塩が 30 年かけて農地の土にたまる過程と、排水路・多めの灌漑の効果を、時間の圧縮で見る | 水質 fn_wq(降雨中濃度 wq_rain_conc・浸透同伴)、蒸発散 fn_evap(evap_hglim)、Green-Ampt、地下水の側方流、水位規定セル、時間の圧縮 |
@@ -102,6 +103,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
 - 降雨 → 下水道(管路)→ 噴出・排水: [sewer_hybrid/](sewer_hybrid/)。
+- 川の氾濫 → 街路の浸水 → 地下街の出入口の階段から流入 → 駅の階段を流れ落ちて最も低いホームにたまる・斜路から地下駐車場へ(止水板で止まり、1 か所の欠けで入る): [underground_mall/](underground_mall/)。
 - 豪雨 + 高潮 → 吐口の閉鎖 → 下水道を通った水の噴出 → 低地の浸水(地下水位が高いと増え、雨が先だと長引く。機場で減る): [coastal_compound_flood/](coastal_compound_flood/)。
 - 豪雨 → 水田の貯留(田んぼダムの落水口で絞る)→ 排水路 → 排水機場 → 集落の内水氾濫(排水路から水田への逆流、取組の位置、格子の大きさと表し方で変わる): [paddy_dam/](paddy_dam/)。
 - 豪雨 → 水田の貯留(田んぼダム)→ 山地と水田の流出 → 河道 → 流域の出口のピーク(水田面積率・雨・取組率で変わる。手引きの概算式との比べ): [paddy_basin/](paddy_basin/)。

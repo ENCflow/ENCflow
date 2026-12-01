@@ -144,6 +144,9 @@ coefficient, so choose $`C`$ that fits over the depth range of interest. The ups
 the formula is the depth at the representative cell (the first cell of the intake cell set),
 which is lower than the depth farther away by the drawdown of the water surface towards the
 entrance (by an amount that depends on the cell size).
+The example [underground_mall](../../../examples/underground_mall/en/README.md) shows how the volumes
+entering the underground floors change when the coefficient of the stairs is fitted to the step-drop
+formula (0.385) and to the NILIM formula (0.29).
 
 ## 3. Pumps and diversions
 

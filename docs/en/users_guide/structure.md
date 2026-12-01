@@ -669,12 +669,21 @@ The figure is from the verification case [test/floors](../../../test/floors/en/R
 water passes only through the stairs (arrows). (b) is the volume on each floor, and (c) the
 discharge through the stairs against the weir formula.
 
+The example [underground_mall](../../../examples/underground_mall/en/README.md) computes in this way a
+river flood spreading from the streets on the ground to an underground mall, a subway station
+(three floors) and an underground parking garage (two levels), and compares the runs with and
+without flood barriers and with other weir coefficients and cell sizes.
+
 **Building the grid**
 
 - Make each floor a plan (block) of the same size and place the blocks side by side in the
   grid. Put the cells between blocks outside the region mask (about 2 cells). If the position
   within each block is the plan position of that floor itself, the cells above and below a
   stair correspond simply, and plotting is easy.
+- The computation runs, row by row, over the cells between the first and the last active cell
+  of the row (including the cells outside the region mask between them). When much of a floor's
+  plan is unused, cutting each floor to the part in use and packing the floors together makes the
+  run faster (the example underground_mall places the six cut-out floors in three columns).
 - Give the elevation z of each floor as it is (−6 m for a first basement, for example). Walls,
   pillars and partitions go outside the region mask.
 - To keep rain off the underground floors, set the underground blocks to 0 in a rainfall
@@ -822,6 +831,7 @@ For levee overtopping and breach and channel conveyance, see the
 - [test/coastal_drain](../../../test/coastal_drain/en/README.md): drainage with a pumping station drawing directly from the conduit layer (`f_pump_src=1`) and an outfall into sea cells.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): a coastal town whose outfall is closed by a storm surge, compared with and without a pumping station drawing from the conduits (`f_pump_src=1`, discharging out of the domain).
 - [test/floors](../../../test/floors/en/README.md): ground and underground floors placed side by side on one grid and joined at the stairs by culverts; checks that the target discharge of the flow ledger agrees with the weir formula (default and `culv_cw`), conservation of volume, closure of the ledgers, and that the volume on each floor agrees with the analytic drainage over a weir and the ODE of two weirs.
+- [examples/underground_mall](../../../examples/underground_mall/en/README.md): the order in which a river flood spreads from the streets down stairs and ramps to the floors of an underground mall, a subway station and an underground parking garage, the effect of flood barriers (at every entrance, or with one missing), and the differences with the weir coefficient and the cell size.
 - [test/damwq](../../../test/damwq/en/README.md): dam capture, constant release and reservoir storage coupled with water quality, checked against mass balances and analytical complete-mixing values.
 - [test/damops](../../../test/damops/en/README.md): verification of dam operation rules. The constant-release method, the constant-rate constant-release form (restricted level, regulation start flow, release cap), the release and water-level time series and the release of additional release works match the formulas and series at every recorded row; the volume of the closed system is conserved; a restart continuation matches the straight run; settings that do not fit the mode stop at start-up.
 - [test/bmi_dam](../../../test/bmi_dam/en/README.md): verification of the external operation (mode 6). A dam given, through BMI, the same release as a time series matches the time-series dam (mode 4) on every row; the target, level and release of the dam operated by the sample controller; a set for dams not in external operation is ignored; the volume of the closed system is conserved.
