@@ -55,6 +55,15 @@
   ! the ledger salt.csv
   !f_salt_struct = 1
 
+  ! Sill at a step in the aquifer base for the subsurface salt zone.
+  ! 0 (default) = the step is not seen (salt water passing an edge has the
+  ! composition of the upwind cell). 1 = at an edge with a step in the aquifer
+  ! base, salt water below the higher base does not pass (when the cutoff wall
+  ! of a subsurface dam is represented by setting the soil depth fn_sd of the
+  ! wall cells to "ground - crest"). The total groundwater flow is not
+  ! changed. Requires f_salt_gw=1
+  !f_salt_sill = 1
+
   ! Fresh / salt densities (kg/m3); they set eps = (rho_s-rho_f)/rho_f
   salt_rhof = 1000.0
   salt_rhos = 1025.0

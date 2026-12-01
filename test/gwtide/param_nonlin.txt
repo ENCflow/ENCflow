@@ -1,0 +1,74 @@
+!======================================================================
+! gwtide 構成 nonlin: 振幅が帯水層の厚さに比べて大きい潮汐の平均水位の上昇(Philip 1973)
+!   南北に長い 3 列の帯(Δx = 5 m)。北端の 2 行が海、その南の 60 行(300 m)が陸の帯水層で、南端は
+!   流れのない境界。帯水層は底 −5 m・地表 +2 m(土層厚 7 m)、有効間隙率 0.2、K = 1e-2 m/s、
+!   初めから海面まで全層が塩水で、涵養はない。潮位は振幅 1.0 m の M2 分潮(振幅 / 厚さ = 0.2。
+!   data_gwtide/tide_nonlin.txt)。非線形 Boussinesq 式では、周期的な定常で時間平均の流量が 0 に
+!   なるので、飽和厚の二乗の時間平均がどこでも海側と同じ b0² + A²/2 になり、内陸の平均水位は
+!   √(b0² + A²/2) − b0 = 0.0498 m だけ海面より高い。減衰長 60 m、領域の拡散の時間 3 周期に対して
+!   30 周期を計算し、最後の 2 周期を Check_gwtide.py nonlin で解析する。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 9.0                  ! 時間刻み (s)。地下の塩水 zone の安定条件 10.4 s 以下。出力間隔 621 s の約数
+  t0 = 0
+  tt = 1341360              ! 計算終了時刻 (s) = 30 周期
+  dt_disp = 44712           ! 画面表示の間隔 (s) = 1 周期
+  dt_file = 621             ! 分布出力の間隔 (s) = 1/72 周期
+  st_file = 1251936         ! 分布出力の開始 (s) = 28 周期(最後の 2 周期を解析する)
+  dt_recrd = 44712          ! 塩水の台帳 salt.csv の記録間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = 'data_gwtide/tide_nonlin.txt'   ! 潮位の &list_tide(make_input.py)
+  fn_salt = '-'
+  dir_data = 'data_gwtide'
+  dir_result = 'result_nonlin'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率)
+  f_out_h = 0               ! 地表は乾いたまま
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 3
+  ny = 62
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_nonlin.txt'     ! 地盤高 (m)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2            ! 領域マスクを海域マスクから作る
+  fn_sw = 'sw_nonlin.txt'   ! 北端の 2 行が海
+  f_sdtype = 1
+  fn_sd = 'sd_nonlin.txt'   ! 土層厚 = 地表 − 帯水層の底 (m)
+  sy0 = 0.2                 ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_gwflow
+  f_gwvertical = 0          ! 鉛直の浸透なし(涵養も地表の水もない)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K = 1e-2 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(地表は乾いている)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界(地下と海をつなぐ唯一の経路)
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+  fn_salt_hgs0 = 'hgs0_nonlin.txt'   ! 初めから海面まで全層が塩水
+/

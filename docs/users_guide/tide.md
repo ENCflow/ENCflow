@@ -216,6 +216,7 @@ hsea0 は限界水深 dd の数十倍以上(標準 1 m)から始めてくださ�
 - 動く例題: [test/tide](../../test/tide/)(排水→上げ潮浸水)。
   書式の実例: [examples/List_samples/list_tide.txt](../../examples/List_samples/list_tide.txt)。
 - 管路層の海域吐口・排水機場と潮位の結合: [test/coastal_drain](../../test/coastal_drain/)。
+- 潮汐が帯水層の地下水へ伝わる計算(淡塩2層の海側境界が要る): [test/gwtide](../../test/gwtide/)(Jacob・Ferris の解との比較)、[examples/tidal_aquifer](../../examples/tidal_aquifer/)(潮汐法と、地下ダムの止水壁を挟む潮汐応答)。
 - 高潮は防潮堤を越えないのに、吐口が閉じて雨水が出られずに浸水する町の設定例: [examples/coastal_compound_flood](../../examples/coastal_compound_flood/)。
 - 高潮による材木の流入・堆積の設定例: [examples/timberyard](../../examples/timberyard/)。
 

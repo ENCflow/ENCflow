@@ -44,6 +44,13 @@ module m_saltwater
   !      水頭が地表水深ぶん切り替わる湧出面などで塩水が整合クランプに消えた)。
   !      (3)(4) と湧出の配分は側方流が走ったステップだけ同じ実効刻み
   !      (s%gw_dts。dt_gwflow)で実行する。
+  !      帯水層の底の段の敷居(f_salt_sill = 1。§154): 塩水の上流側(Φs の高い側)の底が
+  !      相手の底より低い辺では、相手の底(高い方の底)より上の塩水だけが通る。合計と同じ
+  !      向きの辺は、合計の界面厚(lateral_core と同じ。段を見ない)× 上流側の高い方の底より
+  !      上の水の塩水の割合(底より下の塩水は、上の淡水と一緒に組成の割合で運ばない)。乾燥判定と
+  !      過大流出の抑制も高い方の底より上の塩水の厚さで行う。合計の流れは変えない(1 セル幅の
+  !      敷居を越える合計の抵抗は、段を見ない式のままで、半セルずつの調和平均の見積もりと同じ
+  !      大きさになる。§154)。無効時(既定)は分岐に入らない = 従来とビット一致
   !      容量超過(hg > sd·sy)は層1の規則どおり地表へ湧出。f_salt_exch=1
   !      なら、このステップの湧出(側方流の記録 s%fxslo+ここでの湧出)は
   !      帯水層の上部 = 淡水から先に出し、淡水で足りない分の塩水を地表の
@@ -153,6 +160,8 @@ module m_saltwater
     real, allocatable :: wlo(:,:,:)  ! 側方流の振り替え込みの有効通過幅(f_gw_opening = 1 の
                                      !   ときだけ。gwflow_lateral_open_get。地下の塩水 zone 流束が
                                      !   側方流と同じ幅を使う。§16.6)
+    logical :: sill = .false.        ! 帯水層の底の段の敷居(f_salt_sill = 1。地下の塩水 zone 流束で、
+                                     !   高い方の底より下の塩水を辺に通さない。§154)
     real, allocatable :: qs(:,:,:)   ! エッジ流量4成分。一時作業領域(共用)
     real, allocatable :: qb(:,:,:)   ! 同(バロクリニック成分。gw のみ)
     real, allocatable :: frc(:,:)    ! 底層重力流の受け側のセルごとの倍率(流入の合計が空き容量を
@@ -203,13 +212,13 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   logical :: lat_active
   real :: sdmax(1), sum_ldr, dt_lim
   character(len=256) :: msg
-  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct
+  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
   real :: salt_rhof, salt_rhos, salt_alpha, salt_ni
   real :: salt_hss0, salt_hgs0, salt_eps, salt_eps_h, salt_diagratio
   character(len=1024) :: fn_salt_hss0, fn_salt_hgs0
   namelist /list_salt/ f_salt_surf, f_salt_gw, salt_rhof, salt_rhos, &
     salt_alpha, salt_ni, salt_hss0, fn_salt_hss0, salt_hgs0, fn_salt_hgs0, &
-    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct
+    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
 
   if (len_trim(p%fn_salt) == 0) return
 
@@ -231,6 +240,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
                             ! 2 = 湧出を混合比で配分する下限側の感度ケース(§47.9)
   f_salt_struct = 0         ! 構造物・吸い込みによる地表の塩水層の転送(0 = 運ばない、
                             ! 1 = 底層から先に、2 = 混合比で。§146)
+  f_salt_sill = 0           ! 地下の塩水 zone の、帯水層の底の段の敷居(0 = なし、1 = 高い方の底より
+                            ! 下の塩水を辺に通さない。§154)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)
@@ -279,6 +290,12 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   if (f_salt_struct >= 1 .and. f_salt_surf == 0) then
     call par_stop("list_salt: f_salt_struct=1,2 requires f_salt_surf=1 (the surface salt layer)")
   end if
+  if (f_salt_sill /= 0 .and. f_salt_sill /= 1) then
+    call par_stop("list_salt: f_salt_sill must be 0 or 1")
+  end if
+  if (f_salt_sill == 1 .and. f_salt_gw == 0) then
+    call par_stop("list_salt: f_salt_sill=1 requires f_salt_gw=1 (the groundwater salt zone)")
+  end if
 
   sl%sw%surf = (f_salt_surf == 1)
   sl%sw%gw = (f_salt_gw == 1)
@@ -294,6 +311,11 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     sl%sw%exch = (f_salt_exch >= 1)
   end if
   sl%sw%exch_mix = (f_salt_exch == 2)
+  sl%sw%sill = (f_salt_sill == 1)
+  if (sl%sw%sill) then
+    call par_info("saltwater_gw: across a step in the aquifer base, only the salt above the higher base passes " // &
+                  "an edge (f_salt_sill = 1)")
+  end if
 
   ! --- 層1側方流の前提(f_salt_gw=1)と係数の取得 ---
   if (sl%sw%gw) then
@@ -921,7 +943,8 @@ end subroutine
 !   両方の塩水層が有効なら さらに + hload = ε·min(hss, h)。§151)で、
 !   hg・h は側方流の直前の写し(s%hgsnap・s%hsnap)を使う(§47.7)。
 !   ζ = z − sd + hgs/sy。qs = K·b_s·ΔΦs·rdr·wl(Φs = η + εζ)、
-!   qb = K·b_s·ε·Δζ·rdr·wl(合計 hg への追加分)。制限は両者に同率適用
+!   qb = K·b_s·ε·Δζ·rdr·wl(合計 hg への追加分)。制限は両者に同率適用。
+!   f_salt_sill = 1 では、底の段で相手の底より下の塩水は通らない(ヘッダ (3)。§154)
 !----------------------------------------------------------------------
 subroutine gw_salt_zone(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -930,9 +953,9 @@ subroutine gw_salt_zone(sl, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt
   real :: bc, bn, etac, etan, zetac, zetan, psc, psn, bup, bse, btc, btn, btup
-  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv
+  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv, dstep
   real(real64) :: acell, vs
-  logical :: do_bed, do_open, do_load
+  logical :: do_bed, do_open, do_load, do_sill, stepped
 
   ! 河床交換能(f_gwbed。§16.5・§47.5): 河道・非河道間のエッジの塩水 zone 流束にも
   ! 側方流と同じ形の上限をかける。無効時は分岐に入らない
@@ -941,10 +964,12 @@ subroutine gw_salt_zone(sl, g, s, dts)
   do_open = allocated(sl%sw%wlo)
   ! 湛水の塩水層の重さ(§151): 合計(lateral_core)と同じ割増しを満杯なセルの水頭に足す
   do_load = allocated(s%hload)
+  ! 帯水層の底の段の敷居(f_salt_sill = 1。§154。ヘッダ (3))。無効時は分岐に入らない
+  do_sill = sl%sw%sill
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
-  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle)
+  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -983,6 +1008,21 @@ subroutine gw_salt_zone(sl, g, s, dts)
                 else
                   bup = bn
                 end if
+                ! 帯水層の底の段の敷居(f_salt_sill = 1。§154): 塩水の上流側の底が相手の底より
+                ! 低いとき、通れるのは相手の底(高い方の底)より上の塩水だけ。以下の乾燥判定・
+                ! 界面厚・過大流出の抑制は、高い方の底より上の塩水の厚さで行う
+                stepped = .false.
+                if (do_sill) then
+                  if (psc > psn) then
+                    dstep = (s%z(in,jn) - s%sd(in,jn)) - (s%z(i,j) - s%sd(i,j))
+                  else
+                    dstep = (s%z(i,j) - s%sd(i,j)) - (s%z(in,jn) - s%sd(in,jn))
+                  end if
+                  if (dstep > 0.0) then
+                    bup = bup - dstep
+                    stepped = .true.
+                  end if
+                end if
                 if (bup > sl%sw%eps) then
                   ! 界面の塩水飽和帯厚。合計(lateral_core)と塩水が同じ向きに流れる
                   ! ときは、合計の界面飽和帯厚 h_e(写しの全厚の算術平均を上流側で
@@ -998,7 +1038,14 @@ subroutine gw_salt_zone(sl, g, s, dts)
                   if (etac /= etan .and. ((etac > etan) .eqv. (psc > psn))) then
                     btup = merge(btc, btn, etac > etan)
                     bse = 0.0
-                    if (btup > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / btup, 1.0)
+                    if (stepped) then
+                      ! 敷居: 合計の上流側は塩水の上流側と同じセルなので段差も同じ。合計の界面厚は
+                      ! lateral_core と同じ(段を見ない)で、通る水の組成は上流側の高い方の底より上の
+                      ! 水の組成(塩水は上で縮めた bup、全厚は btup − 段差)
+                      if (btup - dstep > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / (btup - dstep), 1.0)
+                    else
+                      if (btup > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / btup, 1.0)
+                    end if
                   else
                     bse = min(0.5 * (bc + bn), bup)
                   end if

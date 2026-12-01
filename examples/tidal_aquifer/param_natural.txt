@@ -1,0 +1,91 @@
+!======================================================================
+! tidal_aquifer — natural: 止水壁のない沿岸帯水層の塩水くさびを作る(潮位は固定)
+!   琉球石灰岩の沿岸帯水層に似せた模式の断面(Δx = 20 m、陸 2000 m、東端は地下水の分水界)。
+!   地表 +5 m の平らな段丘(海岸は崖)、帯水層の底 −15 m、有効間隙率 0.2、K = 1e-2 m/s、海水 1025 kg/m3。
+!   涵養 800 mm/年(降水から蒸発散を引いた分を、浸透能の大きい Green-Ampt で地下へ入れる)。
+!   初めは地下水位 0 m の淡水(gw_sat0 = 0.75 = 土層厚 20 m のうち 15 m)。海から塩水が入り、
+!   涵養の淡水が海へ流れて、塩水くさびの釣り合いへ近づく。6 年を計算し、終状態を保存する
+!   (param_natural_tide.txt の初期条件)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 41.4                 ! 時間刻み (s)。地下の塩水 zone の安定条件 58.5 s 以下。潮汐の出力間隔 1242 s の約数
+  t0 = 0
+  tt_c = "2191.5d"          ! 計算終了時刻(6 年)
+  dt_disp_c = "365.25d"     ! 画面表示の間隔(1 年)
+  dt_file_c = "182.625d"    ! 分布出力の間隔(半年)
+  dt_recrd_c = "182.625d"   ! 塩水の台帳 salt.csv の記録間隔(半年)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data'
+  dir_result = 'result_natural'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率、界面 = 底 + Hgs / 有効間隙率)
+  f_out_h = 0               ! 地表は乾いたまま
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_state_save = 1          ! 終了時に状態を保存(潮汐の計算の初期条件)
+  dir_save = 'save_natural'
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 102
+  ny = 3
+  dx = 20.0
+  dy = 20.0
+  f_ztype = 1
+  fn_z = 'sec_z.txt'              ! 地盤高 (m)(gen_case.py)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2                  ! 領域マスクを海域マスクから作る
+  fn_sw = 'sec_sw.txt'            ! 西端の 2 列が海
+  f_sdtype = 1
+  fn_sd = 'sec_sd_natural.txt'    ! 土層厚 = 地表 − 帯水層の底 = 20 m
+  sy0 = 0.2                       ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 0.091324  ! 涵養 800 mm/年(一定)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.0                 ! 海面 (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(涵養をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+  gw_sat0 = 0.75            ! 初期の地下水位 0 m(淡水)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3600.0       ! 1e-3 m/s(涵養より十分大きい)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K = 1e-2 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(地表は乾いている)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+/

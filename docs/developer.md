@@ -73,7 +73,7 @@
 ### 境界条件・潮位・海域
 
 - 現行: [境界条件](users_guide/boundary.md)・[潮位・海面](users_guide/tide.md)。[§15](developer/015.md)・[§23](developer/023.md)・[§67](developer/067.md)(潮位の最小入力)
-- 記録: [§15](developer/015.md)・[§23](developer/023.md)・[§67](developer/067.md)・[§68.30](developer/068.md)(自由流出面)・[§68.35](developer/068.md)(海セルに接するエッジ)・[§68.40](developer/068.md)(区間流入の外縁セル)・[§134.9](developer/134.md)(海岸堤防の仮想壁を移流項と開口の振り替えで見る)
+- 記録: [§15](developer/015.md)・[§23](developer/023.md)・[§67](developer/067.md)・[§68.30](developer/068.md)(自由流出面)・[§68.35](developer/068.md)(海セルに接するエッジ)・[§68.40](developer/068.md)(区間流入の外縁セル)・[§134.9](developer/134.md)(海岸堤防の仮想壁を移流項と開口の振り替えで見る)・[§155](developer/155.md)(潮位が地下水へ伝わる経路は淡塩2層の海側境界だけ。潮汐応答の解析解の検定 test/gwtide)
 
 ### 非静水圧
 
@@ -98,7 +98,7 @@
 ### 地下水・淡塩
 
 - 現行: [地下水](users_guide/gwflow.md)・[地下水モデルの解説](users_guide/gwflow_models.md)・[淡塩2層](users_guide/salt.md)・[淡塩2層モデルの解説](users_guide/salt_models.md)。既定値は [§64](developer/064.md)
-- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)・[§148.8](developer/148.md)(地表の塩水層の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§149](developer/149.md)(淡水レンズの検定 test/freshlens と例題 freshlens_lab・freshlens_island。再開時の初期塩水の二重加算の修正、海側境界の淡水の通水厚、湛水した海岸のセルの海側境界の水頭)・[§151](developer/151.md)(湛水の底の塩水層の重さを地下水の水頭に入れる)・[§35.15](developer/035.md)(淡塩2層の章を使い方の章と解説に分け、説明図を足した)
+- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)・[§148.8](developer/148.md)(地表の塩水層の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§149](developer/149.md)(淡水レンズの検定 test/freshlens と例題 freshlens_lab・freshlens_island。再開時の初期塩水の二重加算の修正、海側境界の淡水の通水厚、湛水した海岸のセルの海側境界の水頭)・[§151](developer/151.md)(湛水の底の塩水層の重さを地下水の水頭に入れる)・[§154](developer/154.md)(地下の塩水 zone の、帯水層の底の段の敷居 f_salt_sill。地下ダムの止水壁の内陸側に残る塩水)・[§155](developer/155.md)(潮汐応答の解析解の検定 test/gwtide。実効の海岸は海のセルの中心。例題 tidal_aquifer の潮汐法と止水壁)・[§35.15](developer/035.md)(淡塩2層の章を使い方の章と解説に分け、説明図を足した)
 
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 
@@ -176,7 +176,7 @@
 ### 例題・教材・データ
 
 - 現行: examples/README.md・tutorials/
-- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)
+- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)・[§155](developer/155.md)(例題 tidal_aquifer。潮汐法と地下ダムの止水壁を挟む潮汐応答、塩水化した帯水層に壁を造る)
 ## 全節の一覧
 
 - [§1](developer/001.md) 実数精度の方針
@@ -332,3 +332,5 @@
 - [§151](developer/151.md) 湛水の底の塩水層の重さを地下水の水頭に入れる(淡塩2層の土層の側方流・地下の塩水 zone・海側境界。2026-12-01。挙動の変更。利用者の指示と選択)
 - [§152](developer/152.md) 掃流砂の 3 件: 安息角崩落の台帳を制限後の体積に・上り段差の掃流力を供給側で頭打ちに・辺の水の流量に沿って配る fluv_route(2026-12-01。例題 reservoir_sediment の試作で発見。利用者の決定)
 - [§153](developer/153.md) 例題 reservoir_sediment(貯水池の堆砂と排砂。20 年の堆砂と、ゲートを開けた排砂・毎年の排砂。2026-12-01。利用者の依頼と決定)
+- [§154](developer/154.md) 淡塩2層の地下の塩水 zone の、帯水層の底の段の敷居 f_salt_sill(2026-12-01。機能の追加。既定 0 でビット一致。利用者の依頼「沿岸帯水層の潮汐応答の例題を作りたい。地下ダムも絡めた例題が作れればなお良い」と選択「全て推奨で」)
+- [§155](developer/155.md) 沿岸帯水層の潮汐応答の検定 test/gwtide と例題 tidal_aquifer(潮汐法と地下ダムの止水壁。2026-12-01。利用者の依頼「沿岸帯水層の潮汐応答の例題を作りたい。地下ダムも絡めた例題が作れればなお良い」と選択「全て推奨で」)
