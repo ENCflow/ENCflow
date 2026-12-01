@@ -83,7 +83,7 @@ There are 10 runs:
 ```bash
 cd examples/tidal_aquifer
 make              # links to the executable in bin/ and the input
-make -j4 run      # the 10 runs RUN_TIME_EN
+make -j4 run      # the 10 runs (about 20 minutes with 4 in parallel, about 1 hour one at a time)
 python3 plot_results.py
 ```
 

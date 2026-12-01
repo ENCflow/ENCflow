@@ -74,7 +74,7 @@
 ```bash
 cd examples/tidal_aquifer
 make              # bin/ の実行ファイルへのリンクと入力
-make -j4 run      # 10 本の計算(4 並列で 15 分ほど、1 並列で 40 分ほど)
+make -j4 run      # 10 本の計算(4 並列で 20 分ほど、1 並列で 1 時間ほど)
 python3 plot_results.py
 ```
 

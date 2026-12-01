@@ -1,6 +1,7 @@
 # ENCflow/examples/tidal_aquifer/Makefile
 #   make              ../../bin/ の実行ファイルへのリンクと入力(data/。gen_case.py)を作る
-#   make -j4 run      10 の計算を回す(依存のない計算は並列に。RUNTIME_MAKE)
+#   make -j4 run      10 の計算を回す(依存のない計算は並列に。4 並列で 20 分ほど、1 並列で 1 時間ほど。
+#                     いちばん長い 10 年の 3 本から先に始める)
 #                       natural → natural_tide(止水壁のない帯水層の塩水くさびと潮汐応答)
 #                       dam → dam_wet・dam_dry(止水壁のある帯水層と、越流している・していない期間の潮汐応答)
 #                       plan_intact・plan_gap(平面の健全な壁と一部が欠けた壁)
@@ -11,7 +12,7 @@
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
-BASE	= natural dam plan_intact plan_gap salinized_nodam salinized_dam salinized_dam_nosill
+BASE	= salinized_nodam salinized_dam salinized_dam_nosill natural dam plan_intact plan_gap
 BRANCH	= natural_tide dam_wet dam_dry
 CASES	= $(BASE) $(BRANCH)
 
