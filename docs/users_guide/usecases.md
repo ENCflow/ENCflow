@@ -384,7 +384,7 @@
 | [土石流の到達範囲・堆積(扇状地)](#uc-debris-fan) | [土砂・地形変化](geomorph.md) | [debris_fan](../../examples/debris_fan/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[ashfall_lahar](../../examples/ashfall_lahar/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/debris](../../test/debris/README.md) |
 | [天然ダムの形成・越流・決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [砂防施設(遊砂地・砂防堰堤)の効果](#uc-sabo) | [土砂・地形変化](geomorph_applications.md#6-砂防施設遊砂地砂防堰堤)(+[構造物](structure.md)・[河道](channel.md)) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
-| [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[構造物](structure.md) | — |
+| [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[規定底面運動](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/suspend](../../test/suspend/README.md)<br>[test/fluvroute](../../test/fluvroute/README.md) |
 | [火山泥流(ラハール)・降灰後の泥流](#uc-lahar) | [土砂・地形変化](geomorph_applications.md#4-ラハール火山泥流)+[降雨・気象](forcing.md) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
 | [土石流による岩盤の侵食](#uc-bedrock) | [土砂・地形変化](geomorph.md) | [debris_bedrock](../../examples/debris_bedrock/README.md)<br>[test/dbrock](../../test/dbrock/README.md) |
 | [貯水池の濁水の潜り込みと長期化](#uc-density-current) | 未対応 | — |
@@ -415,7 +415,11 @@
   再現するので、2 ケースの差を施設の効果として数値誤差と切り分けられる。
 
 <a id="uc-reservoir-sediment"></a>**貯水池の堆砂・排砂**
-- 浮遊砂(f_suspend)とダムの操作。排砂ゲートの操作は時系列で与える。
+- ダムと排砂ゲートは地形で表す(構造物は土砂を運ばない)。ゲートは規定底面運動(fn_bedmotion)でセルの地盤を下げて開け、
+  堆砂の保存から f_state_restore = 2 で続ける。越流部の天端は 2 セル以上にする(1 セルでは直下の落差で越流量が過大)。
+- 砂礫は掃流砂 f_fluvial(fluv_route = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
+- デルタの前面は安息角で決まり観測より急。濁水の潜り込み(密度流)・成層は表さない
+  ([貯水池の濁水の潜り込み](#uc-density-current))。粒径による分級は混合粒径 f_bedmix。
 
 <a id="uc-lahar"></a>**火山泥流(ラハール)・降灰後の降雨泥流・融雪型泥流**
 - 濃度が変わる混合体(f_dbed = 1・2 と f_dbres = 4 か 1、f_dbwet = 1。浸透を計算するなら f_dbwet = 2)。発生は降灰層
@@ -581,7 +585,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
+| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
 | [混合粒径の河床変動・表層の粗粒化](#uc-bedmix) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bedmix](../../test/bedmix/README.md)<br>[test/dbmix](../../test/dbmix/README.md) |
 | [河口デルタの形成](#uc-delta) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [delta](../../examples/delta/README.md) |
 | [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |

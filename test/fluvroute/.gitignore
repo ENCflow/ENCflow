@@ -1,0 +1,8 @@
+# Run.sh・Run_MPI.sh が書く生成物
+z_*.txt
+sd_*.txt
+h_*.txt
+inflow_*.txt
+result_*/
+save_*/
+Screen*.log

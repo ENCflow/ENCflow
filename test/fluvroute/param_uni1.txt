@@ -1,0 +1,59 @@
+!======================================================================
+! test/fluvroute — 構成 uni1: 横断方向に一様な流れ(南北の辺は側方 Neumann)で、掃流砂の配分
+!   fluv_route = 1(0: 幾何の通過幅、1: 浅水流の辺の水の流量に沿う。developer.md §152.3)。
+!   幅 9 × 長さ 60 セル(Δx = 20 m)、勾配 0.01、Q = 180 m3/s(単位幅 1 m2/s)、d50 = 2 cm(MPM)、容量給砂。
+!   検定: 一様な流れでは 2 つの配分の河床変化が内部で一致する(Check_fluvroute.py の (1))
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 3600                 ! 1 時間
+  dt_disp = 1800
+  dt_file = 1800            ! 分布の出力(Z0001 = 30 分、Z0002 = 60 分)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_geomorph = '-'
+  fn_boundary = '-'
+  dir_result = 'result_uni1'
+  f_state_save = 1          ! 終了時の状態(MPI との比較に使う)
+  dir_save = 'save_uni1'
+  f_out_z = 1               ! 地盤高 Z
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.66                 ! 等流水深に近い初期水深 (m)
+/
+&list_geoinfo
+  lx = 1200.0
+  ly = 180.0
+  nx = 60
+  ny = 9
+  f_ztype = 1
+  fn_z = 'z_uni.txt'        ! make_init.py z uni
+  f_rntype = 0
+  rn0 = 0.035               ! マニング粗度
+  f_sdtype = 1
+  fn_sd = 'sd_uni.txt'      ! 土層厚 2 m(make_init.py sd uni)
+  sy0 = 0.2
+/
+&list_geomorph
+  dt_geomorph = 1.0         ! 地形の更新 1 s ごと
+  f_fluvial = 1             ! 掃流砂
+  f_qbform = 2              ! MPM
+  fluv_d50 = 0.02           ! 代表粒径 2 cm
+  fluv_tausc = 0.047
+  fluv_bcfeed = 1           ! 容量給砂(入口の河床を固定)
+  fluv_route = 1             ! 掃流砂の 8 方向の配分(構成で 0 / 1)
+/
+&list_bound_edge
+  f_bc_e = 1                ! 東辺: 自由流出
+  f_bc_n = 3                ! 北辺: 側方 Neumann(外にも同じ水路が続く)
+  f_bc_s = 3                ! 南辺: 側方 Neumann
+/
+&list_bound_inflow
+  fn_inflow_cell(1) = 'inflow_uni.txt'   ! 西の辺の全 9 セル(make_init.py inflow uni)
+  inflow_val(1:2,1,1) = 0, 180.0
+  inflow_val(1:2,2,1) = 99999, 180.0
+  inflow_dist(1) = 0        ! 均等配分
+/
