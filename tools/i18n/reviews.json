@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "624e95fe5039ec9d06d762dcff4949e64573117ed86c4631eede828717042061",
-      "target_sha256": "d94132bd76fa111bca59982114a36b80e9107c54f4d17f47b3e5e504476bdebe",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "e4b00ccc038699819dba7304715238b598b56682d9aaa29bf030318533dee45d",
+      "target_sha256": "8a810e46cea70ea6aedf392d281e968fb4157314a2a95bf059e3a249a5414305",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "b78faa3f4adeb4ab010827f905e69a087eccfafd7fde2f7c0095b1f47ea00a54",
-      "target_sha256": "c72f87f8c9216c55ac62af66f0554c1eb40295adeee712dc7f55ac93adfb5805",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "bf9c76dd034227d6fb563e69d7ce9999e9c16bd047bfdb947a9697a1e62459e3",
+      "target_sha256": "c4160118c5b113b9d4040e8e9a4a52979a6152e9ad0206553fdc1ca5485a9363",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fa91401e89b762b694ad9c236c42e858818098c66733fd752887f6bc34462ffb",
-      "target_sha256": "f9e07e4973d51af176b7d5daec443eda7ac8f05bd5b357a74bcc52b0182d2a4e",
-      "reviewer": "Claude (Claude Code session; reservoir_sediment README and flushing pages, the example-list rows and the use-case rows and items compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "7ab1470575fa4611115c81f8f3230c9564fe2da65eba3c9d3dee7cc41bca8ecb",
+      "target_sha256": "562f9c79f1a029b8c92c56f5483b62e8d742776a3fed73fd2cf3098e6b2132ec",
+      "reviewer": "Claude (Claude Code session; merge of main into the reservoir_sediment branch: the reservoir rows and items and main's low-island freshwater-lens item compared sentence by sentence in both versions; links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -1985,38 +1985,38 @@
     {
       "source": "examples/coastal_salinity_recovery/README.md",
       "target": "examples/coastal_salinity_recovery/en/README.md",
-      "source_sha256": "9de789b557d9efc9eb611a11cae21c0983483db9169a2055db3cee90943e3d32",
-      "target_sha256": "2f98308f5c112899d8d721af66a17640a9dec7c37e1cd6177c52e1c4ba417d63",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, sea-boundary change: every changed number in the Japanese and English README was replaced from the same re-run (plot_results.py output and the salt ledgers) and compared side by side)",
+      "source_sha256": "5b5413e6d14c7198d528f438e6e6e092b1bf78ddb162aaef1adf030ca1787c7a",
+      "target_sha256": "f97b812a74f38b2346bb75ea357a66d48464bf351a7bb818ce21b18d04148101",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning coastal_salinity_recovery with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/flood.png",
       "target": "examples/coastal_salinity_recovery/en/figs/flood.png",
-      "source_sha256": "2246443a863206dbed78ffdc17ae79cc856ec52ad595d7c4490a3a34ab5ab374",
-      "target_sha256": "aa2ace9b4ab334b63e2bddbcc659c58b8e5e6dd79b89e8bb8d40f4dcaf9e7aaa",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "5963f245b4ff721c67bedf20e8cf5e27342a1b8b3530addd3bb6992d6335e6f7",
+      "target_sha256": "a568954f32bd07060f73ddce19825ffd95684b4576e3619c03c3bf2b17af9d93",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning coastal_salinity_recovery with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/recovery.png",
       "target": "examples/coastal_salinity_recovery/en/figs/recovery.png",
-      "source_sha256": "d75ca888598a4860c428e86ff73c0e1fd53b7848c94a19144758b9792740124e",
-      "target_sha256": "ed030b4959c11024afdc177ea24ad350b1088d9a76f17afadd0b8f8b3044cc54",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "a96a22e7c2011105afe43159f62767ad36ed86ee1445c26984b376ca2d304db3",
+      "target_sha256": "bef52613ad1cdbb99c94f712ef20ddeede86d5c3420d75e78c69019a1ee6a12d",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning coastal_salinity_recovery with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/section.png",
       "target": "examples/coastal_salinity_recovery/en/figs/section.png",
-      "source_sha256": "7402b8bbed497199ac17b77d5ef1778c8a0e741dff2b3fb91af1ee04d6f8f346",
-      "target_sha256": "6926ae493d5d814f3f5704331145df7771703a068f61cd5154bb2525305aa9e5",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same re-run results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "557b90db5af5e85f2285d815338bc8cc3894376f71ca82c71ef37763dac8fa7d",
+      "target_sha256": "26a3b3a4831fc42ee900a74690e0c6621153c3081cecc7b30a41d5bea9e8e7e9",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning coastal_salinity_recovery with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/setup.png",
@@ -2615,20 +2615,20 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "bf48471415c7b4afa46a628ba05e8c69b61991ac24f14ce49318a2f76bdca1ee",
-      "target_sha256": "9a505aae97383acfb7ec2acb9775d377c44ece91cbf4fb111d809964e01ef9a3",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "b0df4d71d560459eea60453b22b6074cc0eb557c2982fe53c8d01ce3b3095e14",
+      "target_sha256": "dcc5070be99b05b4660eb8d63ab2fb4ed8fc4a6379e1964300e5f36786625dba",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",
       "target": "examples/estuary_barrage/en/figs/cross.png",
-      "source_sha256": "2715ec5069673ee8776df9cfe027447b9bfa3facb245884a1f43a026af88861e",
-      "target_sha256": "c521f98c9f7e63327f67118f8181588e3912f2f34ab4419d6406b85d61bc7caa",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "1c6d00262b084ac19f18395d18032a15c2dc6dfcc7c9eed9b33ad9cd2cca8619",
+      "target_sha256": "763153c72432d0c56793618950df0a398f78af185b1cceb0dc32b3e573df6408",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/mechanism.png",
@@ -2642,29 +2642,29 @@
     {
       "source": "examples/estuary_barrage/figs/plan.png",
       "target": "examples/estuary_barrage/en/figs/plan.png",
-      "source_sha256": "c45728ac92752702e059d89d8e89003f43230543982ec5f2993c3f1c9671ca1b",
-      "target_sha256": "62061369ac5aa5aaa7e99ad5fae1087fade2c8124b3444a2196d451fc5b857b3",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "6172f4d01b18ea1b95da4c945e6b9f10f3b4f850683c23204ead554ad28a5b97",
+      "target_sha256": "1c3d64e95c79aaf765641d434b77a9b6abf0d0caa735cd2652806b60f1409de6",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/profile.png",
       "target": "examples/estuary_barrage/en/figs/profile.png",
-      "source_sha256": "48b5228d2c28854a2790e5aa815394b0f96bab836b3acaafca97c434a28fcf50",
-      "target_sha256": "27cae8ba3d01ae72b4865843f09cbe76859630d8c8a468d5cc0c3d1eaef72fa4",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "9227aa49c8636a26b86d5d5912b1d13a866c7135850f8c7da526c3ce6f08ec82",
+      "target_sha256": "0347c13e501a074399dd9441f939e62e46e2ef3c9497623abf1acbe8a02a8251",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/series.png",
       "target": "examples/estuary_barrage/en/figs/series.png",
-      "source_sha256": "4385e151d5e36f193ceda838b078f17053fdde840428d993f78cade564d657b8",
-      "target_sha256": "7cdf807aed6510be5ed5faf677baf5af0b32f3d5f510dc44e175e462de6fa75a",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "8aad4dfa0a87352ae336085dc7adcc58e68639001b3f117377aa47dc50195d9f",
+      "target_sha256": "7330aedd0dc92825004b2dd65d3ba31ec93ae1cf89fcd6839b38b0340e7c2751",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/setup.png",
@@ -2678,18 +2678,18 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "d99bd52421f90bbe9ab312a79f7de00c42390068a7f1896830abbceab13ab3d8",
-      "target_sha256": "f520fa7d7990819905ba2f3bdf0f40188437eefad292c84a5716a48cdb5d6a9a",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "3e60a1d3e352fc9a23f41337d1e567c7196b409fc829a845858f78cbf94a3562",
+      "target_sha256": "8890691d848a808f9a823fed2f7c8e288210478fbe1d3c074e80b7ae439ad178",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_island/figs/slr.png",
       "target": "examples/freshlens_island/en/figs/slr.png",
-      "source_sha256": "3f2fb9658e5241fce719741b126578d70080ea416fdc8d363d069b2eed81af46",
-      "target_sha256": "09e73bce21a8061c821e69a2d6a8328c9220e92e21e7251de9a1184f5f53fc8f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "source_sha256": "cc00ee56091bcf52014f543964cdb994422221843691979e60f050c8aad4f313",
+      "target_sha256": "baf3773e624ecd47faad81459fdeccc5d62c41ddc010dd249b563d2ad88bde74",
+      "reviewer": "Claude (Claude Code session; figure redrawn by the same script from the rerun results, labels unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2716,7 +2716,7 @@
       "target": "examples/freshlens_lab/en/README.md",
       "source_sha256": "06bb6e21ca7f07079d0678c804a76f81cabc981cf0d36ef1e60bff58c641375e",
       "target_sha256": "7171b43a1f465cbe5aadd768c0ecda6bddc1dd61853df8837916f56776060d0d",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2725,7 +2725,7 @@
       "target": "examples/freshlens_lab/en/figs/arrival.png",
       "source_sha256": "6c9e0c88dad84e952cb0bbadf4857d3b390a1972b660fd955c426ce8d4602602",
       "target_sha256": "583f7ccf85dd0de0cb2d0616f60e93ff6912df469dcebbdeee9383509c4a3d27",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2734,7 +2734,7 @@
       "target": "examples/freshlens_lab/en/figs/section.png",
       "source_sha256": "aba2b26d0ebe04f070041183df687e4540f95242366c6ce7ca4afe9aaab4ea3b",
       "target_sha256": "24c25f868e17cd67eb55d8d91a48dfb2ffd154caca9b749f6a035fc061709e8e",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2743,7 +2743,7 @@
       "target": "examples/freshlens_lab/en/figs/steady.png",
       "source_sha256": "51085e6d057ba426db380aeb8ecbfd26427cab6110b42c2c118c50aa65fae1f5",
       "target_sha256": "b5cb4526657186a9723d178f44b504335b03d749b82ffa7acc5dae0a9d7c950c",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -5486,9 +5486,9 @@
     {
       "source": "test/freshlens/README.md",
       "target": "test/freshlens/en/README.md",
-      "source_sha256": "631d7024911d8dc7006cb7896a46e177e17ee441bc58ac1de54677db2cc8c0aa",
-      "target_sha256": "7153fe0a9468d53d4d736bc8be191c883566becb3be29edcbaec9b541069647f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "a1d48ec76c4124c4159a604b24c746144e4e46dc32b002f51d81755606edb273",
+      "target_sha256": "78abfbb0716bb713e012804d28c3ad250afe5e920d86e41dbab38a5fcc52ce8e",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -6062,11 +6062,11 @@
     {
       "source": "test/salt/README.md",
       "target": "test/salt/en/README.md",
-      "source_sha256": "a0309ef90c74ee69bcbaa6893cd2049ae1f611e29dc5e10f1323eee815ada945",
-      "target_sha256": "1bf7b7736ca223da0876f1a050192b6c0b7e049254cd5e13c6be82a64a33e5de",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "c008f25135ec0bec6f39e23fe5ad5fb7fb6542da2c3f6f5e6597e3648fa5d53d",
+      "target_sha256": "21769bf6196b3e71cb49787bdabae9e14fee051c1d196d8faabd19df676e321d",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/salt/figs/salt.png",

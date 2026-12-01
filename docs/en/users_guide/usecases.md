@@ -395,8 +395,8 @@ in Part I of the user's guide.
   its shrinking by the retreat of the coastline can be represented. The spreading of the transition zone, wave overwash and
   changes of evapotranspiration are not handled.
 - Seepage where the water table reaches the ground at the coast flows to the sea as shallow-water flow (choose the time step by
-  the shallow-water Courant number). In cells with seepage the interface comes out above the Ghyben–Herzberg position, a
-  characteristic of the discretization (handoff 00au).
+  the shallow-water Courant number). On an island with a low coast the water table is capped by the topography, and the lens
+  shrinks more than the retreat of the coastline alone would make it ([freshlens_island](../../../examples/freshlens_island/en/README.md)).
 
 <a id="uc-salt-wedge"></a>**Salt-water wedges in estuaries**
 - f_salt_surf = 1 with river inflow (fresh water) and tide (salt water).

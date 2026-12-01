@@ -133,7 +133,21 @@ become an "all salt, water level = tide level" boundary:
   out to the sea, the mean of the landward fresh-water thickness and 0 on
   the sea side = half the landward thickness; from 2026-11-30. Before that
   it was the landward fresh-water thickness itself, and freshwater lenses
-  came out a few percent too thin; developer.md §149.2).
+  came out a few percent too thin; developer.md §149.2). In a land cell
+  whose soil is full and ponded (such as a coast with seepage), the head is
+  evaluated on the same state as the lateral flow of the subsurface salt
+  zone (the copy taken just before the lateral flow of layer 1; from
+  2026-11-30. Before that it was the state after the lateral flow, so the
+  head of the same cell disagreed between the two flows, salt water that
+  came in from the sea kept circulating inland and out again, and the
+  inland interface came out 0.1–0.2 m above the Ghyben–Herzberg position;
+  developer.md §149.6).
+  When the ponded water has a surface salt layer, its weight is also counted
+  in the landward head (see [Constraints and notes](#constraints-and-notes)
+  below. The water column on the sea side is all salt water, so counting the
+  landward ponded water as fresh made the sea-side head higher at the same
+  water level, and salt water kept flowing in under the computed sea; from
+  2026-12-01, developer.md §151).
 - **Surface**: seawater that runs up over land at high tide or in a
   storm surge is tracked as salt water (and salt water that returns to
   the sea disappears). The salt layer of the sea cells is aligned from the
@@ -332,6 +346,22 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   crest of an estuary barrage or sluice across the river as terrain (a step in
   ground elevation), not as a virtual wall
   ([examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md)).
+- When both the surface and the subsurface salt layers are used, the
+  groundwater head of a cell whose soil is full and ponded (water table +
+  ponded depth) also gets the weight of the salt layer at the bottom of the
+  ponded water, converted to a fresh-water head: ε × salt-layer thickness
+  (ε = (ρs − ρf)/ρf; the salt-layer thickness is capped at the water depth).
+  This is the pressure at the bottom of the ponded water, ρf·g·(depth − salt
+  layer) + ρs·g·salt layer. The lateral flow of the soil layer (the total),
+  the subsurface salt zone and the sea boundary use the same value, and where
+  the aquifer is entirely salt it takes the same form as the driving head of
+  the gravity current of the surface salt layer (under a river bed carrying a
+  salt wedge, a 3 m salt layer of seawater raises it by 0.075 m). It is not
+  added to vertical infiltration ([Green-Ampt](gwflow.md) does not include the
+  ponded depth itself in the infiltration capacity). It is not added in runs
+  without the subsurface salt zone (f_salt_gw=0). The higher viscosity of
+  seawater than fresh water (about 7.5 % at 20 °C and a salinity of 35 g/kg) is not represented in any
+  flow. From 2026-12-01 (developer.md §151).
 - The flux of the subsurface salt zone is evaluated on the state just before
   the lateral flow of layer 1, and when flowing in the same direction as the
   total, the composition of the water leaving a cell is aligned with the salt
@@ -358,12 +388,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   1.5 % of the outflow of fresh water to the sea on a circular island).
   The net is zero, but `in_sea_gw_m3` and `out_sea_gw_m3` in the ledger
   `salt.csv` keep growing in the steady state, and the salt-water volume
-  takes longer to settle (developer.md sec. 149.2). When the water table
-  in such a cell reaches the ground and seeps out, the in-and-out grows to
-  about half of the recharge, and the inland interface settles 0.1–0.2 m
-  above the Ghyben–Herzberg position (it changes with the time step; the
-  low island of [examples/freshlens_island](../../../examples/freshlens_island/en/README.md);
-  [handoff 00au](../../handoff/00au.md)).
+  takes longer to settle (developer.md sec. 149.2 and 149.6).
 - In a land cell at a corner where the edge of the computational domain
   (outside the domain mask) meets the sea, the conductance of the exchange
   with the sea is 5/6 (the exchange with the sea does not move the share

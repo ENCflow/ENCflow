@@ -307,6 +307,8 @@ module m_state
     logical :: gw_lat_done = .false.    ! このステップで層1の側方流が走った(写し
                                         ! hgsnap/hsnap を取った)。gwflow_lateral_calc が
                                         ! 立て、m_saltwater が読んで下ろす(§47.7)
+    real :: load_epsr = 0.0             ! hload の係数 ε = (ρs − ρf)/ρf(m_saltwater_init が
+                                        ! hload を確保するときに設定。§151)
     real, allocatable :: swe(:,:)       ! 積雪水量 SWE (m 水柱。幾何面積基底。
                                         ! m_snow が確保・更新・保存する。
                                         ! fn_snow 未指定なら未確保。§31)
@@ -464,6 +466,12 @@ module m_state
                                         ! m_saltwater の塩水 zone が合計と同じ状態で
                                         ! 水頭を評価するのに使う。確保は m_saltwater_init
                                         ! (f_salt_gw=1 のみ)。§47.7)
+    real, allocatable :: hload(:,:)     ! 湛水の底の塩水層の重さを淡水の水頭に直した割増し
+                                        ! ε·min(hss, h) (m。帯+ハロ)。gwflow_lateral_calc が
+                                        ! 写し hgsnap/hsnap と同時に計算し、層1の側方流・
+                                        ! 塩水 zone・海側境界が土層の満杯なセルの水頭に足す。
+                                        ! 確保は m_saltwater_init(f_salt_surf=1 かつ
+                                        ! f_salt_gw=1 のみ)。§151)
     real, allocatable :: frofac(:,:)    ! 凍土の浸透低減係数 [fro_fmin,1](m_gwflow_frost
                                         ! が書き、鉛直浸透モデルが浸透能に乗じる。
                                         ! 確保は gwflow_frost_init(f_gwfrost=1 のみ)。§16.4)
@@ -1267,6 +1275,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%fxslo)) deallocate(s%fxslo)
   if (allocated(s%hgsnap)) deallocate(s%hgsnap)
   if (allocated(s%hsnap)) deallocate(s%hsnap)
+  if (allocated(s%hload)) deallocate(s%hload)
   if (allocated(s%crs)) deallocate(s%crs)
   if (allocated(s%fxr)) deallocate(s%fxr)
   if (allocated(s%fxci)) deallocate(s%fxci)
