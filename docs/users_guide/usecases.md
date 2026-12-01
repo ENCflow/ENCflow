@@ -102,7 +102,7 @@
 | [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md) |
-| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md) |
+| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
 | [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [越波・越流による市街地の浸水](#uc-overtopping) | [境界条件](boundary.md) | — |
@@ -185,7 +185,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md) |
+| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
 | [建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity) | [地理情報](geoinfo.md#家屋群の抵抗市街地の氾濫) | [levee_breach](../../examples/levee_breach/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[test/bldgdrag](../../test/bldgdrag/README.md) |
 | [下水道の排水・噴出を含む内水氾濫](#uc-sewer) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/conduit](../../test/conduit/README.md) |
 | [高潮で吐口が閉じる沿岸の町の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
@@ -193,7 +193,7 @@
 | [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | — |
 | [下水の噴出による氾濫水の衛生リスク](#uc-sewer-hygiene) | [地下水](gwflow.md)+[水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
-| [地下街・地下鉄への浸水](#uc-underground) | 未対応 | — |
+| [地下街・地下鉄駅・地下駐車場への浸水](#uc-underground) | [構造物](structure.md#複数の階をつなぐ地下街地下駐車場) | [underground_mall](../../examples/underground_mall/README.md)<br>[test/floors](../../test/floors/README.md) |
 | [個々の管路・マンホールの水理(1 次元の管網)](#uc-pipe-network) | 未対応 | — |
 
 **要点**
@@ -228,9 +228,12 @@
 - 管の中の菌の収支は解かない(供給側の固定濃度の近似)。単位の読み替え・代表値・出力の読み方は[水質](wq.md)の章の
   「下水噴出の衛生リスク評価」にある。
 
-<a id="uc-underground"></a>**地下街・地下鉄への浸水**
-- 予定なし。地下の空間(階・階段・坑道)は表さない。
-- 今できること: 地表の氾濫と、出入口の位置の水深・流速の時系列(プローブ)。
+<a id="uc-underground"></a>**地下街・地下鉄駅・地下駐車場への浸水**
+- 地上と地下の各階を 1 枚の格子の別々の場所に並べ(間は領域マスクの外)、階段・出入口をカルバート(入口の天端 = 地盤 +
+  段差・止水板、下流側 = 下の階の床)でつなぐ。駐車場の斜路はセルで解き、入口のハンプだけをつなぐ。入口ごとの流入量は
+  構造物の流量の台帳で読む。
+- 天井を表さないので、階が満水になった後の結果は使えない。階段の上と下の流れ(運動量)、扉・シャッター・空気・人の避難は
+  表さない。階段の流入式は文献で −27〜+18 % ばらつく(堰の係数 culv_cw で確かめる)。
 
 <a id="uc-pipe-network"></a>**個々の管路・マンホールの水理(1 次元の管網)**
 - 方針の外(ラスタ): 下水道は連続体の層として面的に表し、管を 1 本ずつは追わない。

@@ -6,7 +6,7 @@ module m_main
   use m_saltwater, only : t_saltwater, m_saltwater_init, m_saltwater_calc, &
                           m_saltwater_record, m_saltwater_dispose
   use m_boundary, only : t_boundary, m_boundary_init, m_boundary_set_etaref, m_boundary_dispose, m_boundary_makebdc, &
-                         m_boundary_dam_seed, m_boundary_dam_record, &
+                         m_boundary_dam_seed, m_boundary_dam_record, m_boundary_struct_record, &
                          m_boundary_dam_gwcheck, m_boundary_dam_gwforce, &
                          m_boundary_dam_count, m_boundary_dam_has_ext, m_boundary_dam_get, &
                          m_boundary_dam_set_target, m_boundary_dam_cell
@@ -1143,6 +1143,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   call m_record_probe(r, p, s)          ! プローブの値を出力
   call m_record_flux(r, p, s)           ! フラックスの値を出力
   call m_boundary_dam_record(b, p, s)   ! ダム CSV(ダムがなければ no-op)
+  call m_boundary_struct_record(b, p, s) ! 構造物の流量の台帳(ポンプ・カルバート・分水がなければ no-op。§156)
   call m_evap_record(ev, p, s)          ! 蒸発散 CSV(fn_evap 未指定なら no-op)
   call m_wq_record(wq, p, g, s)         ! 水質 CSV(fn_wq 未指定なら no-op)
   call m_saltwater_record(sl, p, g, s)  ! 塩水の台帳 CSV(fn_salt 未指定なら no-op。§146)
@@ -1496,6 +1497,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
    call m_record_probe(r, p, s)
    call m_record_flux(r, p, s)
    call m_boundary_dam_record(b, p, s)
+   call m_boundary_struct_record(b, p, s)
    call m_evap_record(ev, p, s)
    call m_wq_record(wq, p, g, s)
    call m_saltwater_record(sl, p, g, s)

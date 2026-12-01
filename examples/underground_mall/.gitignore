@@ -1,0 +1,11 @@
+# gen_data.py が作る入力と各ケースの設定(python3 gen_data.py で作り直せる)
+data_2m/
+data_1m/
+param_*.txt
+# 計算結果
+result_*/
+Screen_*.log
+run_all.log
+encflow
+encflow_mpi
+__pycache__/

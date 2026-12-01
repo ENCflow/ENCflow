@@ -111,6 +111,43 @@ is bit-identical to the formulas above (configuration 6 of
 [test/driftwood](../../../test/driftwood/en/README.md) checks the agreement with the
 discharge law).
 
+**Weir coefficient (`culv_cw`) and water flowing down stairs into underground spaces.** Giving
+`culv_cw` replaces the free-overflow coefficient 0.35 with that value $`C`$ and scales the
+submerged-overflow coefficient to $`C \times 0.91/0.35`$ in proportion (so that the two formulas
+stay continuous at the switch $`h_2/h_1 = 2/3`$). When omitted, Honma's 0.35 and 0.91 stay and the
+discharge is bit-identical to before. When the entrances of stairs to underground malls and
+subway stations are represented by culverts, it is used to check the difference from the
+stair-inflow formulas of the literature. The formulas of the literature all let the overflow at
+the entrance (the top of the stairs) set the inflow, and they neglect the travel time and the
+acceleration on the stairs[^takahashi90]. Their ratios to the discharge of the Honma formula are
+as follows (the definition of $`h`$ differs a little between the sources: the full-scale
+experiment uses the upstream depth including the velocity head, and the NILIM formula the depth
+above the entrance sill).
+
+| Formula | $`h`$ = 0.1 m | 0.2 m | 0.3 m | 0.5 m | $`C`$ giving the same discharge | Source |
+|---|---|---|---|---|---|---|
+| Honma $`q = 0.35\sqrt{2g}\,h^{1.5}`$ | 1 | 1 | 1 | 1 | 0.35 (default) | [^honma40] |
+| Step-drop formula $`q = \mu h\sqrt{gh}`$, $`\mu = 0.544`$ | 1.10 | 1.10 | 1.10 | 1.10 | 0.385 | [^toda04] |
+| Full-scale stair experiment $`q = 1.980\,h^{1.621}`$ | 0.97 | 1.05 | 1.10 | 1.18 | 0.34–0.41 | [^ishigaki05] |
+| NILIM experiment $`Q = 1.59\,B\,H^{1.65}`$ | 0.73 | 0.81 | 0.86 | 0.92 | 0.25–0.32 | [^mlit02] |
+
+The step-drop $`\mu = 0.544 = (2/3)^{1.5}`$ is critical flow over a broad crest, the value used in
+the underground-inundation analyses of Kyoto University (around Hakata Station, the Oike
+underground mall in Kyoto and others)[^toda04]. The full-scale stair experiment measured a stair
+1 m wide with 20 steps over $`h`$ ≈ 0.04–0.51 m and concluded that the step-drop formula
+represents the inflow through stairs[^ishigaki05]. The NILIM formula is the one the guideline of
+the Ministry of Land, Infrastructure, Transport and Tourism on flood measures for underground
+spaces uses to estimate the inflow[^mlit02] (its original source, Civil Engineering Journal
+vol. 43 no. 2, has not been checked). The Honma formula lies within the spread of these formulas
+(−27 to +18 %). A formula whose exponent differs from 1.5 cannot be reproduced by one
+coefficient, so choose $`C`$ that fits over the depth range of interest. The upstream depth in
+the formula is the depth at the representative cell (the first cell of the intake cell set),
+which is lower than the depth farther away by the drawdown of the water surface towards the
+entrance (by an amount that depends on the cell size).
+The example [underground_mall](../../../examples/underground_mall/en/README.md) shows how the volumes
+entering the underground floors change when the coefficient of the stairs is fitted to the step-drop
+formula (0.385) and to the NILIM formula (0.29).
+
 ## 3. Pumps and diversions
 
 Pumps and diversions have no hydraulic law: they are given as a
@@ -371,6 +408,7 @@ are the Honma values of §1 and are not user parameters.
 | [test/damops](../../../test/damops/en/README.md) | dam operation rules (restricted level, regulation start flow, record time series) | formulas and series match at every recorded row, volume of the closed system conserved, restart continuation |
 | [test/bmi_dam](../../../test/bmi_dam/en/README.md) | external operation of dams (BMI) | a release given from outside matches a time-series dam on every row, the sample controller, volume of the closed system conserved |
 | [test/coastal_drain](../../../test/coastal_drain/en/README.md) | pumping station from the conduit layer with a sea outfall | transfer of the pumping station |
+| [test/floors](../../../test/floors/en/README.md) | floors placed side by side on one grid with stair weirs (default coefficient and `culv_cw`) | target discharge of the flow ledger agrees with the weir formula; drainage of a flat pool over a weir agrees with the analytic solution and with the ODE of two weirs |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | uniform flow and sine wave from prescribed levels | use of prescribed-level boundaries |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |
@@ -382,4 +420,8 @@ are the Honma values of §1 and are not user parameters.
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
+[^takahashi90]: Takahashi, T., Nakagawa, H. and Nomura, I. (1990): Simulation method on inundation in an underground space due to intrusion of overland flood flows. *Disaster Prevention Research Institute Annuals*, Kyoto University, 33(B-2), 427–442 (in Japanese). http://hdl.handle.net/2433/72272 (the street and the underground mall solved on 2D shallow-water grids, joined at the stairs by the step-drop flux; the travel time and the acceleration on the stairs are neglected)
+[^toda04]: Toda, K., Oyagi, R., Inoue, K. and Mabata, S. (2004): Inundation process in underground space during urban floods (in Japanese: 都市水害時の地下空間の浸水過程について). *Disaster Prevention Research Institute Annuals*, Kyoto University, 47(B), 293–302. http://hdl.handle.net/2433/129236 (a pond model giving the inflow from the ground to the underground and from upper to lower floors by the step-drop formula, μ = 0.544)
+[^ishigaki05]: Ishigaki, T., Toda, K., Baba, Y., Inoue, K., Nakagawa, H., Yoshida, Y. and Tagawa, H. (2005): Hydraulic experiments on evacuation from underground spaces with full-scale models of stairs and doors (in Japanese: 実物大階段およびドア模型を用いた地下空間からの避難に関する水理実験). *Disaster Prevention Research Institute Annuals*, Kyoto University, 48(B), 639–646. http://hdl.handle.net/2433/26543 (q = 1.980 h^1.621 on a full-scale stair 1 m wide with 20 steps)
+[^mlit02]: Committee on flood measures for underground spaces (2002): Guideline and commentary on flood measures for underground spaces (main volume and technical materials; in Japanese: 地下空間における浸水対策ガイドライン 同解説). Ministry of Land, Infrastructure, Transport and Tourism. https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/saigai/tisiki/chika/pdf/honpen.pdf (inflow through stairs Q = 1.59 B H^1.65)
 [^mlit19]: Water and Disaster Management Bureau, Ministry of Land, Infrastructure, Transport and Tourism (2019): Technical Criteria for River Works, Planning, technical materials (in Japanese: 河川砂防技術基準 計画編 技術資料), Facility layout planning, Chapter 2, Chapter 2-1, Section 3 Reservoirs (dams), 3.1.2 Flood-control methods and 3.1.3 Flood-control capacity (March 2019 edition). https://www.mlit.go.jp/river/shishin_guideline/gijutsu/gijutsukijunn/keikaku/pdf/2-1-3_g.pdf (definitions of the constant-rate constant-release, constant-release, natural-regulation and variable-rate methods; the lower end of the flood-control capacity = the normal highest level or the flood-storage preparation level; release in advance when a flood is expected)

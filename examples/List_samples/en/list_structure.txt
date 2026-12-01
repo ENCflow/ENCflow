@@ -137,6 +137,9 @@
 !     culv_length(n)  : pipe length L (m). Default 0 (no friction loss)
 !     culv_manning(n) : in-pipe roughness n. Default 0.02
 !     culv_ce(n)      : entrance loss coefficient. Default 0.5
+!     culv_cw(n)      : free-overflow weir coefficient C. Default Honma's 0.35 (submerged
+!                       overflow C x 0.91/0.35). The step-drop formula for water flowing
+!                       down stairs into underground spaces, mu = 0.544, is C = 0.385
 !     culv_jam(n) = 1 : put the loss of the driftwood jammed at the inlet into
 !                       the discharge law (default 0; needs the driftwood module
 !                       fn_driftwood). Of the wood in the cell set on the side
@@ -170,6 +173,7 @@
 !  culv_zin(1)  = 12.50                  ! upstream invert elevation (m)
 !  culv_zout(1) = 12.30                  ! downstream invert elevation (m)
 !  culv_length(1) = 25.0                 ! pipe length (m)
+!  !culv_cw(1) = 0.385                   ! weir coefficient (omitted = Honma's 0.35)
 !  !culv_jam(1) = 1                      ! put the loss of the driftwood jammed at the inlet
 !                                        !   into the discharge law (with the driftwood module)
 !  ! Culvert 2: a sluice gate (landside = in side -> river = out side).

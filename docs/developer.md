@@ -88,7 +88,7 @@
 ### 内部水理構造物・堤防・家屋
 
 - 現行: [内部水理構造物](users_guide/structure.md)・[構造物と境界の水理則の解説](users_guide/hydraulics.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md)・[家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md)
-- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§148.8](developer/148.md)(淡塩2層の地表の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)
+- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§148.8](developer/148.md)(淡塩2層の地表の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)・[§156](developer/156.md)(地下空間の浸水 = 階を並べた格子と階段の堰。ポンプ・カルバート・分水の流量の台帳。カルバートの堰の係数 culv_cw = §156.3)
 
 ### 降雨・気象・蒸発散・雪氷
 
@@ -151,7 +151,7 @@
 ### 計測・出力・可視化
 
 - 現行: [計測](users_guide/record.md)・[入出力の形式](users_guide/io.md)
-- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)
+- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)・[§156.2](developer/156.md)(構造物の流量の台帳 result/structures/)
 
 ### 入力と前処理
 
@@ -176,7 +176,7 @@
 ### 例題・教材・データ
 
 - 現行: examples/README.md・tutorials/
-- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)・[§155](developer/155.md)(例題 tidal_aquifer。潮汐法と地下ダムの止水壁を挟む潮汐応答、塩水化した帯水層に壁を造る)
+- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)・[§155](developer/155.md)(例題 tidal_aquifer。潮汐法と地下ダムの止水壁を挟む潮汐応答、塩水化した帯水層に壁を造る)・[§156.5](developer/156.md)(例題 underground_mall。地上と地下の 6 つの階を 1 枚の格子に並べる。止水板・堰の係数・格子による違い)
 ## 全節の一覧
 
 - [§1](developer/001.md) 実数精度の方針
@@ -334,3 +334,4 @@
 - [§153](developer/153.md) 例題 reservoir_sediment(貯水池の堆砂と排砂。20 年の堆砂と、ゲートを開けた排砂・毎年の排砂。2026-12-01。利用者の依頼と決定)
 - [§154](developer/154.md) 淡塩2層の地下の塩水 zone の、帯水層の底の段の敷居 f_salt_sill(2026-12-01。機能の追加。既定 0 でビット一致。利用者の依頼「沿岸帯水層の潮汐応答の例題を作りたい。地下ダムも絡めた例題が作れればなお良い」と選択「全て推奨で」)
 - [§155](developer/155.md) 沿岸帯水層の潮汐応答の検定 test/gwtide と例題 tidal_aquifer(潮汐法と地下ダムの止水壁。2026-12-01。利用者の依頼「沿岸帯水層の潮汐応答の例題を作りたい。地下ダムも絡めた例題が作れればなお良い」と選択「全て推奨で」)
+- [§156](developer/156.md) 地下空間の浸水: 階を並べた格子と階段の堰、構造物の流量の台帳、カルバートの堰の係数(2026-12-01。利用者の提案と選択)
