@@ -97,8 +97,8 @@
 
 ### 地下水・淡塩
 
-- 現行: [地下水](users_guide/gwflow.md)・[地下水モデルの解説](users_guide/gwflow_models.md)・[淡塩2層](users_guide/salt.md)。既定値は [§64](developer/064.md)
-- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)・[§148.8](developer/148.md)(地表の塩水層の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§149](developer/149.md)(淡水レンズの検定 test/freshlens と例題 freshlens_lab・freshlens_island。再開時の初期塩水の二重加算の修正、海側境界の淡水の通水厚、湛水した海岸のセルの海側境界の水頭)・[§151](developer/151.md)(湛水の底の塩水層の重さを地下水の水頭に入れる)
+- 現行: [地下水](users_guide/gwflow.md)・[地下水モデルの解説](users_guide/gwflow_models.md)・[淡塩2層](users_guide/salt.md)・[淡塩2層モデルの解説](users_guide/salt_models.md)。既定値は [§64](developer/064.md)
+- 記録: [§16](developer/016.md)・[§46](developer/046.md)(管路層)・[§47](developer/047.md)(淡塩 2 層)・[§64](developer/064.md)・[§98](developer/098.md)・[§117](developer/117.md)(1 層の側方飽和透水係数の等価な値。例題 source_area)・[§125](developer/125.md)(管路層の 1 セル幅の幹線の通水能と、吐口の時間刻みごとの頭打ち。例題 coastal_compound_flood)・[§145.1](developer/145.md)(塩分の質量と濃度は水質の物質として追い、淡塩 2 層に蒸発濃縮を持ち込まない決定)・[§146](developer/146.md)(塩水の台帳 salt.csv、構造物による塩水層の転送 f_salt_struct、底層重力流の受け側の上限)・[§148.7](developer/148.md)(地表と地下の受け渡しに家屋の空隙率を入れる。地下の貯留はセルの面積あたり)・[§148.8](developer/148.md)(地表の塩水層の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§149](developer/149.md)(淡水レンズの検定 test/freshlens と例題 freshlens_lab・freshlens_island。再開時の初期塩水の二重加算の修正、海側境界の淡水の通水厚、湛水した海岸のセルの海側境界の水頭)・[§151](developer/151.md)(湛水の底の塩水層の重さを地下水の水頭に入れる)・[§35.15](developer/035.md)(淡塩2層の章を使い方の章と解説に分け、説明図を足した)
 
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 
