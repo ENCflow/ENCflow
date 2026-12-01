@@ -166,7 +166,10 @@ Moves surface water into the soil layer at the infiltration capacity
 of the Green-Ampt formula (piston approximation)
 f_v = K_sv (1 + psi_f n_e / F). The storage capacity is soil depth x
 specific yield. Saturated cells stop infiltrating, and the excess is
-handled by the shallow-water side as surface water.
+handled by the shallow-water side as surface water. The ponded depth is
+not included in the infiltration capacity (deep ponding does not make
+infiltration faster; for deep ponding on dry soil, infiltration is
+underestimated).
 
 | Parameter | Default | Meaning |
 |---|---|---|

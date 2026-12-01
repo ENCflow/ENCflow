@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "624e95fe5039ec9d06d762dcff4949e64573117ed86c4631eede828717042061",
-      "target_sha256": "d94132bd76fa111bca59982114a36b80e9107c54f4d17f47b3e5e504476bdebe",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "e4b00ccc038699819dba7304715238b598b56682d9aaa29bf030318533dee45d",
+      "target_sha256": "8a810e46cea70ea6aedf392d281e968fb4157314a2a95bf059e3a249a5414305",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "8e0f0084e588ca7e9fa4d9a56ef909034d4887afb0341b955d4a647296a45189",
-      "target_sha256": "31e10dc938482c83ffe8939a8cd3dd7571cc75ad151ee16be9228ed882d558a5",
-      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
+      "source_sha256": "bf9c76dd034227d6fb563e69d7ce9999e9c16bd047bfdb947a9697a1e62459e3",
+      "target_sha256": "c4160118c5b113b9d4040e8e9a4a52979a6152e9ad0206553fdc1ca5485a9363",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -5945,11 +5945,11 @@
     {
       "source": "test/salt/README.md",
       "target": "test/salt/en/README.md",
-      "source_sha256": "a0309ef90c74ee69bcbaa6893cd2049ae1f611e29dc5e10f1323eee815ada945",
-      "target_sha256": "1bf7b7736ca223da0876f1a050192b6c0b7e049254cd5e13c6be82a64a33e5de",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "c008f25135ec0bec6f39e23fe5ad5fb7fb6542da2c3f6f5e6597e3648fa5d53d",
+      "target_sha256": "21769bf6196b3e71cb49787bdabae9e14fee051c1d196d8faabd19df676e321d",
+      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/salt/figs/salt.png",
