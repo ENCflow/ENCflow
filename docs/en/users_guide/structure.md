@@ -172,6 +172,10 @@ extension.
 The discharge law switches continuously among three regimes depending
 on the water levels: no flow -> free surface (Honma weir formula) ->
 full conduit (orifice + conduit friction).
+The weir coefficient can be changed with `culv_cw` (default Honma's 0.35; the
+submerged-overflow coefficient changes in the same ratio). The difference from the
+formulas for water flowing down stairs into underground spaces (the step-drop formula
+and others) is in the [explanation](hydraulics.md#2-culverts-sluices).
 
 **Sluice pipes and sluice gates (gate extension)**
 
@@ -234,6 +238,7 @@ diverge -- use realistic dimensions.
 | culv_length(n) | 0 | Conduit length L (m). 0 = no conduit friction loss |
 | culv_manning(n) | 0.02 | In-conduit Manning roughness n |
 | culv_ce(n) | 0.5 | Entrance loss coefficient |
+| culv_cw(n) | 0.35 (Honma) | Free-overflow weir coefficient C. The submerged-overflow coefficient is C × 0.91/0.35 (continuous at the switch). (0, 1] |
 | culv_flap(n) | 0 | 1: flap gate (an unpowered check valve blocking reverse flow out -> in) |
 | culv_gate_rule(:,k,n) | none | Gate opening polyline (reference water level eta m, opening 0-1). Omitted = always fully open. The opening is a linear multiplier on the discharge |
 | culv_gate_ref(n) | 1 | Reference cell of the opening rule (0: in-side representative, 1: out-side representative = river side) |

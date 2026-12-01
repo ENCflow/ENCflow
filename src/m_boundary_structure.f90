@@ -838,8 +838,20 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
     b%struct(ist)%geom(1) = list%culv_zin(ic)
     b%struct(ist)%geom(2) = list%culv_zout(ic)
     b%struct(ist)%geom(3) = d
-    b%struct(ist)%geom(4) = 0.35 * bw * sqrt(2.0 * p%gg)
-    b%struct(ist)%geom(5) = 0.91 * bw * sqrt(2.0 * p%gg)
+    ! 堰の係数(§152): 省略時は本間の 0.35・0.91 を従来と同じ式で置く(ビット同一)。
+    ! culv_cw = C を与えると自由越流を C、潜り越流を C × 0.91/0.35 にする
+    ! (切替点 h2/h1 = 2/3 で両式が連続のまま)
+    if (list%culv_cw(ic) > -9998.0) then
+      if (list%culv_cw(ic) <= 0.0 .or. list%culv_cw(ic) > 1.0) then
+        call par_stop("list_struct_culvert: culv_cw of culvert "//itoa(ic) &
+                      //" (free-overflow weir coefficient) must be in (0, 1]: "//rtoa(list%culv_cw(ic)))
+      end if
+      b%struct(ist)%geom(4) = list%culv_cw(ic) * bw * sqrt(2.0 * p%gg)
+      b%struct(ist)%geom(5) = list%culv_cw(ic) * (0.91 / 0.35) * bw * sqrt(2.0 * p%gg)
+    else
+      b%struct(ist)%geom(4) = 0.35 * bw * sqrt(2.0 * p%gg)
+      b%struct(ist)%geom(5) = 0.91 * bw * sqrt(2.0 * p%gg)
+    end if
     b%struct(ist)%geom(6) = a * sqrt(2.0 * p%gg / (1.0 + list%culv_ce(ic) + fric))
     b%struct(ist)%geom(11) = p%gg * bw * bw     ! 限界水深 dc = (Q²/gB²)^(1/3) 用
     b%struct(ist)%geom(12) = a                  ! 断面積 B D(集積流木の損失係数用)

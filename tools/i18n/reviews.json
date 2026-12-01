@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "47ff878ca67aac27c2b0ca9ce80f980e2887b539fa2af3a6a0f8cd6b184ab2fd",
-      "target_sha256": "394ae6287929339d897346316604e066e0012cb8e922fab10ac98ede33c9405a",
-      "reviewer": "Claude (AI assistant) — added the explanation entry for the fresh and salt water models under the salt chapter in both versions and compared them",
+      "source_sha256": "906e625a8dcb35016bc51bbe8190800e0d8a405ce53aa9055837583784eb7129",
+      "target_sha256": "960c6bbf6e191f409f5c2934e530368faef1fdacd5c8a2fd5763d0ac97d24abf",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "b76b5e2eb76d324b7a48c6ab95c147cf851bcac91c0b7548d314db20978ad969",
-      "target_sha256": "ab31b7e5beded275a038399d6027d35dbac14fd43969ad82fb496770114a7939",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "977f56ba2d38d944e2a3d498c4a0122f54447b3666f1e19588fd1a0cb8fd41e2",
+      "target_sha256": "eb63a56f4852ec057ada87e18be550d30a1f92e5ab11cd39e392aef27d9f24fb",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -455,11 +455,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "2202f5baa70e3d5ca529bc2e772a82a2a92aeee8643d1bb16f644ea7b6ded113",
-      "target_sha256": "2b5b274187bf0075fac7fcdab00fe02aad470699372306c8909ce3b43fbcd147",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: the merged file is main's reviewed text plus this branch's additions; the additions compared side by side in Japanese and English)",
+      "source_sha256": "08444dfba6d532c35f0dcaca89cd1caa978eb68feb33b5e573cfc40e952e0128",
+      "target_sha256": "146d69990f22e9135f6a34b1d9ad9e0c5ddbb5c963d51330de2d3e38b94409b1",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -545,9 +545,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "477ec83b01b80791d5fd5223e676a104b444b6694fa09a2692ac928c4fe84938",
-      "target_sha256": "df0c1954050856a9e2b3bc619c821cc568b52cac9fbf6976c0ff0fcc94559a26",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; ledger columns checked against a run)",
+      "source_sha256": "019b9a89bea82817240761ea07c61bff9e93ada0d6a44c942eb175795d34acad",
+      "target_sha256": "cd2a243f61ec0d8dcaf227b6e0078878bc96f9a0433cd430b08a19dfe6aff7b4",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -869,11 +869,11 @@
     {
       "source": "examples/List_samples/list_structure.txt",
       "target": "examples/List_samples/en/list_structure.txt",
-      "source_sha256": "1d46f63acab3a2b2cc7af2f894200f286d338462718c62582f6d5f6d0d4a4f6d",
-      "target_sha256": "b3817b72bf4e797a45315146358c78d7f5dbcaa9d076701f03c01f8a415404c6",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "6db73783956a79cd5e51ff398725b55dfc2b6a739a7ab39e2791505c0a32d73e",
+      "target_sha256": "2191ad2adbdf9894d9d64ffdc211e220f8b327ed361542690d310e3e0f87e7a4",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/List_samples/list_swi.txt",
