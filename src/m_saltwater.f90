@@ -54,7 +54,8 @@ module m_saltwater
   !      規定水頭とし、塩水は双方向(hg と hgs を同時更新)、淡水は
   !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ。界面厚は
   !      塩水・淡水とも両側の平均を上流側でキャップ(淡水は海側 0 なので
-  !      陸側の半分。§149.2)
+  !      陸側の半分。§149.2)。写しで土層が満杯(湛水深を水頭に含む)のセルの
+  !      陸側の水頭は、(3) と同じ写し(層1の側方流の直前の状態。§47.7)で評価する(§149.6)
   !  (5) 海域セルの hss 維持(hss = h。移流フックの風上濃度が
   !      「海water = 全塩水」を読むため。潮位更新に対し 1 ステップ遅れ)
   !
@@ -1104,7 +1105,8 @@ end subroutine
 ! 地下の海側境界(規定水頭の交換。owner-compute のセル局所処理)
 !   海域セル = 全塩水・水位 = 潮位(s%e)。塩水は双方向(hg と hgs を
 !   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する。
-!   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)
+!   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)。
+!   写しで土層が満杯のセルの陸側の水頭は gw_salt_zone と同じ写し(hgsnap・hsnap)で評価する(§149.6)
 !----------------------------------------------------------------------
 subroutine gw_sea_exchange(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -1136,8 +1138,19 @@ subroutine gw_sea_exchange(sl, g, s, dts)
         capc = s%sd(i,j) * sl%sw%sy
         bc = s%hgs(i,j) * sl%sw%syinv
         zetac = base + bc
-        etac = base + s%hg(i,j) * sl%sw%syinv
-        if (s%hg(i,j) >= capc) etac = etac + s%h(i,j)
+        ! 写し(層1の側方流の直前の状態。§47.7)で土層が満杯のセル(湛水深を水頭に含む = 湧水のある
+        ! 海岸など)は、水頭を塩水 zone の側方流(gw_salt_zone)と同じ写しで評価する。2026-11-30 までは
+        ! 今の状態で評価していて、側方流の後に浮力の項で hg が下がると満杯でなくなり、水頭から湛水深が
+        ! 落ちて、同じセルの水頭が側方流と海側境界で食い違った。そのため塩水が海から入って内陸へ
+        ! 流れ続け、内陸の界面が Ghyben–Herzberg の関係より 0.1〜0.2 m 高く出ていた。満杯でないセルは
+        ! 今の状態のまま(すべてのセルを写しで評価すると、塩水が静止した精度の低い準定常に長くとどまり、
+        ! 丸めの誤差から移行する時刻が計算機に依存した。§149.6)
+        if (s%hgsnap(i,j) >= capc) then
+          etac = base + s%hgsnap(i,j) * sl%sw%syinv + s%hsnap(i,j)
+        else
+          etac = base + s%hg(i,j) * sl%sw%syinv
+          if (s%hg(i,j) >= capc) etac = etac + s%h(i,j)
+        end if
         psc = etac + sl%sw%epsr * zetac
         pssea = (1.0 + sl%sw%epsr) * etasea              ! 海側 Φs(ζ_sea = η_sea)
         bsea = etasea - base                          ! 海側の塩水飽和厚

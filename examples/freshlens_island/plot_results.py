@@ -192,14 +192,21 @@ def part2():
             jc, ic = NY // 2, NX // 2
             z = np.loadtxt(f'data/z_{geo}.txt')
             seep = int((land & (eta >= z - 0.01)).sum())          # 地下水面が地表(から 1 cm 以内)に届いた陸のセル
-            # Ghyben–Herzberg の関係(静止した塩水)からのずれと、界面がその関係に従うとしたときの淡水の体積の差
-            gh = np.maximum(h - (eta - h) / GAM, base)
+            # Ghyben–Herzberg の関係(静止した塩水)からのずれ。海に接するセルは別に数え、湛水したセルは水頭に湛水深を
+            # 含める(出力の Hg は満杯からわずかに下がった時点の値で、湛水深が水頭に入らないため)
+            pond = np.fromfile(os.path.join(f'result_{tag}', f'H{frames(tag)[-1]:04d}.bil'), dtype='<f4').reshape(NY, NX).astype(float)
+            head = np.where(land & (pond > 0.0), z + pond, eta)
+            gh = np.maximum(h - (head - h) / GAM, base)
+            sea = ~land
+            pad = np.pad(sea, 1)
+            coast = land & np.any([pad[1 + dj:1 + dj + NY, 1 + di:1 + di + NX] for dj in (-1, 0, 1) for di in (-1, 0, 1)], axis=0)
             above = land & (zeta > base + 0.01)
-            dgh = (zeta - gh)[above]
-            dv = (SY * (zeta - gh))[land].sum() * DX * DX / 1e6
+            din_ = (zeta - gh)[above & ~coast]
+            dco = (zeta - gh)[above & coast]
             print(f'  {v:8s} +{h:.1f} m: volume {V:6.2f}, area {land.sum() * DX * DX / 1e6:5.2f}, '
                   f'water table {eta[jc, ic]:.3f} m, interface {zeta[jc, ic]:.2f} m, cells with the water table at the ground {seep}; '
-                  f'interface - GH: mean {dgh.mean():+.3f} m, max {np.abs(dgh).max():.3f} m (fresh water {-dv:+.2f} million m3 against an interface at GH)')
+                  f'interface - GH: interior mean {din_.mean():+.3f} m, max {np.abs(din_).max():.3f} m; '
+                  f'cells next to the sea (head with the pond) mean {dco.mean():+.3f} m, max {np.abs(dco).max():.3f} m')
         print(f'  {v:8s} change at +0.5 / +1.0 m: {100 * (vol[v][1] / vol[v][0] - 1):+.1f} % / {100 * (vol[v][2] / vol[v][0] - 1):+.1f} %')
 
     fig, axs = plt.subplots(1, 4, figsize=(16, 5.2), gridspec_kw={'width_ratios': [0.9, 1, 1, 1]})

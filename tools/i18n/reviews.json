@@ -491,9 +491,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "b78faa3f4adeb4ab010827f905e69a087eccfafd7fde2f7c0095b1f47ea00a54",
-      "target_sha256": "c72f87f8c9216c55ac62af66f0554c1eb40295adeee712dc7f55ac93adfb5805",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "8e0f0084e588ca7e9fa4d9a56ef909034d4887afb0341b955d4a647296a45189",
+      "target_sha256": "31e10dc938482c83ffe8939a8cd3dd7571cc75ad151ee16be9228ed882d558a5",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "849786a003e7f518af96f717d49a0f86e8a276038fe21e5618716d4081384dec",
-      "target_sha256": "4a4b5f6e912f70437de73bd8ce0e3500a61636f64d774019077e5aea308a0834",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "ea2cf2f5e6e7f13d0c2b78eb395d3655e369c5e7c45543f306c5d21df60ab9d1",
+      "target_sha256": "648b50e64f025af63136dba4e53b83e4715beccee344355ae1e0110691588e22",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix (provisional): changed passages written in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2615,20 +2615,20 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "bf48471415c7b4afa46a628ba05e8c69b61991ac24f14ce49318a2f76bdca1ee",
-      "target_sha256": "9a505aae97383acfb7ec2acb9775d377c44ece91cbf4fb111d809964e01ef9a3",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "1f7857a48d3518af0de66d8a3197681b8e4926c954953c6cad98e15831efb202",
+      "target_sha256": "853aa255ba267ca8db2e5a99a037cbc4b20bae9fd6b6c8a76893ddb74d7ed418",
+      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: table and quoted values updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",
       "target": "examples/estuary_barrage/en/figs/cross.png",
-      "source_sha256": "2715ec5069673ee8776df9cfe027447b9bfa3facb245884a1f43a026af88861e",
-      "target_sha256": "c521f98c9f7e63327f67118f8181588e3912f2f34ab4419d6406b85d61bc7caa",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "564b3dab844d6d9f66ecff963148095a2cf7f5b5445177a582fc071f640b9034",
+      "target_sha256": "ce488adbec4eaec24e3d7238bf8e8d48144f3ac70a447ee354189d06617f38f8",
+      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/mechanism.png",
@@ -2642,29 +2642,29 @@
     {
       "source": "examples/estuary_barrage/figs/plan.png",
       "target": "examples/estuary_barrage/en/figs/plan.png",
-      "source_sha256": "c45728ac92752702e059d89d8e89003f43230543982ec5f2993c3f1c9671ca1b",
-      "target_sha256": "62061369ac5aa5aaa7e99ad5fae1087fade2c8124b3444a2196d451fc5b857b3",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "d6af81e6d4a424d91e44abbf37b38a0f0c9dc8f950d0da63fb5925fff1a0f241",
+      "target_sha256": "5b365a77ce0eb9efe3a61e55013f6c817ff7f73d4a9d37d067e33584492dfb26",
+      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/profile.png",
       "target": "examples/estuary_barrage/en/figs/profile.png",
-      "source_sha256": "48b5228d2c28854a2790e5aa815394b0f96bab836b3acaafca97c434a28fcf50",
-      "target_sha256": "27cae8ba3d01ae72b4865843f09cbe76859630d8c8a468d5cc0c3d1eaef72fa4",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "13cfd1a2c031b24435bc535a9d7aa768d6839318924de41a7c161dcb6e140493",
+      "target_sha256": "8ef3aa25e88ec499acbe466817f42ed81dc120b4dabe6af8c8e5f782ab870d9b",
+      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/series.png",
       "target": "examples/estuary_barrage/en/figs/series.png",
-      "source_sha256": "4385e151d5e36f193ceda838b078f17053fdde840428d993f78cade564d657b8",
-      "target_sha256": "7cdf807aed6510be5ed5faf677baf5af0b32f3d5f510dc44e175e462de6fa75a",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "beee4d331ecc57e5c61a1bfb2320a29bacadfc81d899964517f0dfdedc21301c",
+      "target_sha256": "97b903fe3e60b790cd2cfc108e0afbc0ea335478c5d7c8edab956d40fcd64778",
+      "reviewer": "Claude (Claude Code session; estuary_barrage rerun after the sea-boundary head fix A: Japanese and English figures redrawn from the same results by plot_results.py and compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/estuary_barrage/figs/setup.png",
@@ -2678,18 +2678,18 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "d99bd52421f90bbe9ab312a79f7de00c42390068a7f1896830abbceab13ab3d8",
-      "target_sha256": "f520fa7d7990819905ba2f3bdf0f40188437eefad292c84a5716a48cdb5d6a9a",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "3e60a1d3e352fc9a23f41337d1e567c7196b409fc829a845858f78cbf94a3562",
+      "target_sha256": "8890691d848a808f9a823fed2f7c8e288210478fbe1d3c074e80b7ae439ad178",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
     {
       "source": "examples/freshlens_island/figs/slr.png",
       "target": "examples/freshlens_island/en/figs/slr.png",
-      "source_sha256": "3f2fb9658e5241fce719741b126578d70080ea416fdc8d363d069b2eed81af46",
-      "target_sha256": "09e73bce21a8061c821e69a2d6a8328c9220e92e21e7251de9a1184f5f53fc8f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "source_sha256": "cc00ee56091bcf52014f543964cdb994422221843691979e60f050c8aad4f313",
+      "target_sha256": "baf3773e624ecd47faad81459fdeccc5d62c41ddc010dd249b563d2ad88bde74",
+      "reviewer": "Claude (Claude Code session; figure redrawn by the same script from the rerun results, labels unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2716,7 +2716,7 @@
       "target": "examples/freshlens_lab/en/README.md",
       "source_sha256": "06bb6e21ca7f07079d0678c804a76f81cabc981cf0d36ef1e60bff58c641375e",
       "target_sha256": "7171b43a1f465cbe5aadd768c0ecda6bddc1dd61853df8837916f56776060d0d",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A (ponded cells only): changed passages written in Japanese and English in the same work and compared side by side; restored files are the previously reviewed content)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2725,7 +2725,7 @@
       "target": "examples/freshlens_lab/en/figs/arrival.png",
       "source_sha256": "6c9e0c88dad84e952cb0bbadf4857d3b390a1972b660fd955c426ce8d4602602",
       "target_sha256": "583f7ccf85dd0de0cb2d0616f60e93ff6912df469dcebbdeee9383509c4a3d27",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2734,7 +2734,7 @@
       "target": "examples/freshlens_lab/en/figs/section.png",
       "source_sha256": "aba2b26d0ebe04f070041183df687e4540f95242366c6ce7ca4afe9aaab4ea3b",
       "target_sha256": "24c25f868e17cd67eb55d8d91a48dfb2ffd154caca9b749f6a035fc061709e8e",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -2743,7 +2743,7 @@
       "target": "examples/freshlens_lab/en/figs/steady.png",
       "source_sha256": "51085e6d057ba426db380aeb8ecbfd26427cab6110b42c2c118c50aa65fae1f5",
       "target_sha256": "b5cb4526657186a9723d178f44b504335b03d749b82ffa7acc5dae0a9d7c950c",
-      "reviewer": "Claude (Claude Code session; freshwater lens work: both figures drawn by the same script from the same results, labels compared)",
+      "reviewer": "Claude (Claude Code session; figures restored to the previously reviewed renderings from the same script)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
@@ -5369,9 +5369,9 @@
     {
       "source": "test/freshlens/README.md",
       "target": "test/freshlens/en/README.md",
-      "source_sha256": "631d7024911d8dc7006cb7896a46e177e17ee441bc58ac1de54677db2cc8c0aa",
-      "target_sha256": "7153fe0a9468d53d4d736bc8be191c883566becb3be29edcbaec9b541069647f",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, written in Japanese and English in the same work and compared side by side; numbers cross-checked between the two)",
+      "source_sha256": "a1d48ec76c4124c4159a604b24c746144e4e46dc32b002f51d81755606edb273",
+      "target_sha256": "78abfbb0716bb713e012804d28c3ad250afe5e920d86e41dbab38a5fcc52ce8e",
+      "reviewer": "Claude (Claude Code session; sea-boundary head fix A: low-island numbers and the in-and-out explanation updated in Japanese and English in the same work and compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
     },
