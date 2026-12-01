@@ -1,0 +1,83 @@
+!======================================================================
+! tidal_aquifer — dam_wet: 越流している止水壁を挟む潮汐応答
+!   param_dam.txt の 6 年後の状態(内陸側の淡水が天端 +1.0 m を越えて海側へ流れている)から、M2 分潮
+!   (振幅 0.5 m)を与えて 30 日を計算する。涵養は続ける(雨季に当たる)。最後の 4 周期を 1/36 周期ごとに
+!   出力し、止水壁の海側と内陸側の振幅を比べる(plot_results.py)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 41.4                 ! 時間刻み (s)。地下の塩水 zone の安定条件 58.5 s 以下。潮汐の出力間隔 1242 s の約数
+  t0 = 0
+  tt = 2590812              ! 計算終了時刻 (s) = 2086 × 1242 s(約 30 日)
+  dt_disp_c = "5d"          ! 画面表示の間隔
+  dt_file = 1242            ! 分布出力の間隔 (s) = 1/36 周期
+  st_file = 2411964         ! 分布出力の開始 (s)(最後の 4 周期)
+  dt_recrd_c = "1d"         ! 塩水の台帳 salt.csv の記録間隔
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = 'data/tide_30d.txt'   ! 潮位(M2 分潮、振幅 0.5 m。gen_case.py)
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data'
+  dir_result = 'result_dam_wet'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率、界面 = 底 + Hgs / 有効間隙率)
+  f_out_h = 0               ! 地表は乾いたまま
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_state_restore = 2       ! 保存状態を初期条件にする(make が save_dam を写す)
+  dir_save = 'save_dam_wet'
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 102
+  ny = 3
+  dx = 20.0
+  dy = 20.0
+  f_ztype = 1
+  fn_z = 'sec_z.txt'              ! 地盤高 (m)(gen_case.py)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2                  ! 領域マスクを海域マスクから作る
+  fn_sw = 'sec_sw.txt'            ! 西端の 2 列が海
+  f_sdtype = 1
+  fn_sd = 'sec_sd_dam.txt'        ! 土層厚 = 地表 − 帯水層の底 = 20 m。止水壁の列は地表 − 天端 = 4 m
+  sy0 = 0.2                       ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 0.091324  ! 涵養 800 mm/年(一定)
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(涵養をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3600.0       ! 1e-3 m/s(涵養より十分大きい)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K = 1e-2 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(地表は乾いている)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+  f_salt_sill = 1           ! 帯水層の底の段の敷居
+/

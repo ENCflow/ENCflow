@@ -77,6 +77,8 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [salt/](salt/) | 淡塩 2 層の 9 つの模式実験で、地表塩水層のロック交換の終状態、海水浸入の平衡、地表と地下の塩水の交換、壁の向こうへ塩水が漏れないことを解析値と比べること | 淡塩 2 層 fn_salt・f_salt_surf・f_salt_exch | ref・解析 |
 | [saltledger/](saltledger/) | 淡塩 2 層の塩水の体積の台帳が経路ごとの解析値に一致して閉じ、構造物が塩水層を運び、海から入った塩水が重力流で失われないこと(§146) | 淡塩 2 層 fn_salt の salt.csv・f_salt_struct、構造物、井戸揚水、fn_gv(浸透の配分・重力流)、fn_width(重力流) | 解析 |
 | [freshlens/](freshlens/) | 円・楕円の島の定常の淡水レンズを Dupuit–Ghyben–Herzberg の厳密解と比べ、Strack のポテンシャルの傾きと一次の収束を確かめること(§149) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、地下水 f_gwlateral、再開(salt_hgs0) | 解析 |
+| [gwtide/](gwtide/) | 沿岸帯水層の潮汐応答の振幅の減衰と位相の遅れ・端と止水壁での反射・平均水位の上昇が解析解に合うこと(§155) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、潮位 fn_tide、地下水 f_gwlateral、止水壁(土層厚 fn_sd) | 解析 |
+| [gwsill/](gwsill/) | 止水壁の天端より下の塩水が壁を越えず、残った塩水が静止すること(既定の 0 との違いも。§154) | 淡塩 2 層 f_salt_sill、止水壁(土層厚 fn_sd)、地下水 f_gwlateral | 解析・自己検証 |
 | [wfshoal/](wfshoal/) | 沿岸の波浪場の海浜断面で、浅水変形・砕波・屈折・不規則波の砕波が理論や独立の離散解に合い、台帳が閉じること | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfshadow/](wfshadow/) | 沿岸の波浪場の 2 次元。防波堤の陰と斜めの壁の囲い。独立に実装した掃引解との一致、斜めの壁の遮断、格子方向に揃った波の陰が厳密に鋭い | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |

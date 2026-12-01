@@ -1,0 +1,89 @@
+!======================================================================
+! tidal_aquifer — salinized_dam: 塩水化した帯水層に止水壁を造った場合(建設時に残った塩水)
+!   param_salinized_nodam.txt と同じで、海岸から 300〜320 m に止水壁(天端 +1.0 m)がある。初めは陸の全域で
+!   海面まで塩水(壁を造った時点で帯水層が塩水化していた場合)。壁の内陸側にたまる淡水は天端を越えて海へ
+!   流れるが、天端より下の塩水は壁を越えられず残る(建設時に残った塩水)。淡水の流れで塩水の上面は壁に
+!   近いほど高く傾き、天端より上に出た分だけが壁を越える。10 年を計算する。f_salt_sill = 0 の同じ計算は
+!   param_salinized_dam_nosill.txt。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 41.4                 ! 時間刻み (s)。地下の塩水 zone の安定条件 58.5 s 以下。潮汐の出力間隔 1242 s の約数
+  t0 = 0
+  tt_c = "3652.5d"          ! 計算終了時刻(10 年)
+  dt_disp_c = "365.25d"     ! 画面表示の間隔(1 年)
+  dt_file_c = "182.625d"    ! 分布出力の間隔(半年)
+  dt_recrd_c = "182.625d"   ! 塩水の台帳 salt.csv の記録間隔(半年)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data'
+  dir_result = 'result_salinized_dam'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率、界面 = 底 + Hgs / 有効間隙率)
+  f_out_h = 0               ! 地表は乾いたまま
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 102
+  ny = 3
+  dx = 20.0
+  dy = 20.0
+  f_ztype = 1
+  fn_z = 'sec_z.txt'              ! 地盤高 (m)(gen_case.py)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2                  ! 領域マスクを海域マスクから作る
+  fn_sw = 'sec_sw.txt'            ! 西端の 2 列が海
+  f_sdtype = 1
+  fn_sd = 'sec_sd_dam.txt'        ! 土層厚 = 地表 − 帯水層の底 = 20 m。止水壁の列は地表 − 天端 = 4 m
+  sy0 = 0.2                       ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 0.091324  ! 涵養 800 mm/年(一定)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.0                 ! 海面 (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(涵養をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3600.0       ! 1e-3 m/s(涵養より十分大きい)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K = 1e-2 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(地表は乾いている)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+  fn_salt_hgs0 = 'sec_hgs0_salt_dam.txt'   ! 初めは陸の全域で海面まで塩水(止水壁の列は空)
+  f_salt_sill = 1           ! 帯水層の底の段の敷居(止水壁の天端より下の塩水を壁に通さない)
+/

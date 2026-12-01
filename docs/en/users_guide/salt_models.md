@@ -179,6 +179,27 @@ also applies, in the same form (capacity × passage width × passing salt thickn
 the boundary between river and non-river cells. The reallocation of diagonal passage widths blocked at the edge of
 the domain (f_gw_opening) also uses the same table as the total.
 
+**Steps in the aquifer base (f_salt_sill).** When the aquifer bases of neighbouring cells differ by a step (as when the
+cutoff wall of a subsurface dam is represented by raising the base of the wall cells to the crest), the face of the
+step passes no water, so of the water in the lower cell, the part below the higher base cannot pass the edge. With
+`f_salt_sill = 1`, at an edge where the base on the upwind side of the salt water is lower than the other base,
+
+- the salt water that passes is limited to the salt water above the higher base on the upwind side (thickness = salt
+  thickness − step);
+- at an edge where the total flows the same way, the passing thickness of the total is multiplied by the salt fraction
+  of the water above the higher base (the "composition of the water leaving a cell" above becomes the composition of
+  the water above the higher base);
+- the dryness test and the limiting of overshoot also use the thickness of salt water above the higher base.
+
+The formula of the total flow (the lateral flow of [groundwater](gwflow.md)) is not changed. Capping the passing
+thickness of the total at the height of the step would make both edges of a wall one cell wide thin, and the resistance
+to flow over the wall would be twice the estimate by the harmonic mean over half cells. The default (0) formula has a
+thick edge into the wall and a thin edge out of it, so the combined resistance is of the same size as that estimate.
+With the default 0, the salt water does not see the step either, as for the total, so as long as Φs in the cell next to
+the wall is higher than in the wall cell, salt water below the crest also crosses the wall in proportion to the
+composition ([test/gwsill](../../../test/gwsill/en/README.md)). This is our own simplification (developer.md §154, in
+Japanese).
+
 ## 5. Subsurface sea boundary
 
 ![The subsurface sea boundary](../../figs/salt_seabc_en.png)
@@ -328,6 +349,7 @@ appears as the volume by which the salt layer shrank. To follow the salinity and
 | no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented | match the position of the wedge by calibrating `salt_ni` and `salt_alpha` |
 | error from the grid | the thickness of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient of the discharge potential of the fresh water is 2.8 % smaller than the exact solution (the lens is slightly too thin), and 5.8 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | where the staircase coastline effectively lies (between the outer edge of the land cells and the centre of the sea cells) also changes the water table at the centre by a few percent ([test/freshlens](../../../test/freshlens/en/README.md)) |
 | sea cells are entirely salt | no upper layer of river water spreading offshore ([§5](#5-subsurface-sea-boundary)) | a small inflow under the boundary remains at the offshore end of an estuary |
+| a cutoff wall is a cell with a raised base | the cutoff wall of a subsurface dam is represented by raising the aquifer base of the wall cells to the crest. The permeability of the wall (leakage) cannot be given, and the thickness of the wall becomes the cell width | the resistance to flow over the crest depends on the grid size. Phenomena in which leakage through the wall matters (such as estimating the hydraulic conductivity of a wall from the tidal response) cannot be represented ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)) |
 | viscosity, concentration | the viscosity of seawater (about 1.075 times that of fresh water) and the concentration of salt by evaporation are not represented | follow the concentration with [water quality](wq.md) |
 
 In addition, in cells with a cross-section shape σ ([channel models](channel_models.md) §3), exchanges such as

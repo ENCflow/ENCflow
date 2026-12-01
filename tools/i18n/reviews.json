@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "9943f942263a45eba0edfe34e828b9499786cc5ff8d131c647402b1c47083bfe",
-      "target_sha256": "f4a8424cd38ee7ecc668b0920f8200f4df8db7936f26c762d8136254dcc9e3c2",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "e0d9b873da8acf4f66c12d120c1bcc8b15176d9375d50d3bce03cb09923443b7",
+      "target_sha256": "d72adfe9adec1dc4bccec4adc9f7d8aa5967c8bc1209975b0d95f60e3958489b",
+      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -347,9 +347,9 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "e4b00ccc038699819dba7304715238b598b56682d9aaa29bf030318533dee45d",
-      "target_sha256": "8a810e46cea70ea6aedf392d281e968fb4157314a2a95bf059e3a249a5414305",
-      "reviewer": "Claude (AI assistant) — compared with the Japanese source after adding the salt-layer load head (developer.md §151)",
+      "source_sha256": "e32e868f9cbe1df7c192939ca98102bf5b0d7ee54652b7334aa15ea886088281",
+      "target_sha256": "f8e7a0416bc34f048b5f50dd9646ee1c9673e1dd3be7f3cd21fbd4636677f447",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -455,9 +455,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "f891fea8fddf60df1d40f07ed59d3d4fb9235f3a06c93f2820795dfb42b7d393",
-      "target_sha256": "7cbc4d221265e889dd9b4e6bc7c08bfa8e1e0fd1539cf15ad4cdeabe5c700d16",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "8914e566cb560e1055292dd59395c031152fff8a87c5813341fdc169e38fbf0e",
+      "target_sha256": "1989134c72c6a52f3e9faee69992eca94a6746734d1fccf59a1c8628de09b7bb",
+      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -491,18 +491,18 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "6e5ae961d140b40c7b0fc4c2158f61bacc33159365c403549dd8da99f9f29ebb",
-      "target_sha256": "afa7fefaf5ae38b3a9774f25926d6a961c6bf10a0a01f0fc93322e30d0356c81",
-      "reviewer": "Claude (AI assistant) — rewrote the English chapter to mirror the shortened Japanese chapter (history moved to the explanation page), compared section by section, table rows and links checked",
+      "source_sha256": "00e1fdfe5214a801dbf0aa68aa533639daf3c80ca8af8aa087fed866c015aeaf",
+      "target_sha256": "fcdc5851ac3a6f42eb9e698bf7c2fb8336d1b0ac9d5d6326b8adb955f31705ee",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "715683efce17951b1cbf8ca681a7d0f71652c5c1bdacd9d67154a787cd71ac1d",
-      "target_sha256": "0996b9e3d4b7e43b30f49d73f3bd41238879af324fa51618c963e28ce2fdf4cf",
-      "reviewer": "Claude (AI assistant) — new explanation page translated from the Japanese source and compared section by section (equations, tables, figures, links and anchors checked)",
+      "source_sha256": "b38964cb77469594deb1b3b5d483810ef6b21e03e23f816d58db486841ff5cb7",
+      "target_sha256": "5dabe83fde552470003d3644578ae01c43b017ada9e8513cd23ffb69c487c75c",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "2d72520709272e70d963eb17d3769cf83efe90409a1d72ae53549f06fb71ae55",
-      "target_sha256": "95511a6aac1bb6e09a413de5601e7f8c29a145513d7401cfea3ac74282f39cf2",
-      "reviewer": "Claude (Claude Code session; passages added for examples/coastal_compound_flood compared side by side with the Japanese source; the rest is unchanged since the previous record)",
+      "source_sha256": "d470ab50c4fc0de0d9ea5dd949c9a2bcfd905ee940fa98830a9c7a3a04980c45",
+      "target_sha256": "108c68c8eac15fba4b6df98055ed31318509f44ad07913ca26ad364a4314608c",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "docs/users_guide/time.md",
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "5e894964d589e2d4cae067336137b0c924c392c540aca4b183a9e25d7628125b",
-      "target_sha256": "f70ebd98766bf0980243abeead70891e5225262ce83a83605443c424537e9283",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "11be39523975274805d9d778631d6fe7166a81da7c50c4f6541a0bad46e5c88f",
+      "target_sha256": "d19ea29c2090129f3aea6d44a6d2f12f13db128d98dc6611d7df447d5f6d76b4",
+      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -833,11 +833,11 @@
     {
       "source": "examples/List_samples/list_salt.txt",
       "target": "examples/List_samples/en/list_salt.txt",
-      "source_sha256": "0c9ff6e59a3189907c41c73d4d609c3482825beaf5a8d0041ba2a989975d4221",
-      "target_sha256": "f94d0790e3e1112caee5520bbd937f62029af2ee7f300c34147e8839a4749b20",
-      "reviewer": "Claude (Claude Code session; freshwater lens work, restore fix: the changed table rows / sample comments were written in Japanese and English in the same work and compared side by side)",
+      "source_sha256": "d412d9696ff5b3500e216255fe2c50f10ce7b2b034be80e82dfe343391f75191",
+      "target_sha256": "7e6aa5f489f3747952f03440205126e6b14b7258e822ee82012567d11fe5f2eb",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "examples/List_samples/list_seawall.txt",
@@ -941,9 +941,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "381999e760784362b4c72f9f6302833fd33ef98e579dd85f59ce0171bbf207b3",
-      "target_sha256": "2f85c2ecd78ffb8e379217f6ab940c553ec7a79dd2ebf9d0fb9d6e028944ec16",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "4d7c51065093276a0cbd7cb70bb7b6778f13a287ef9e11522120b5d6dafcfd0b",
+      "target_sha256": "52e70ca29ee5872ccaeb0ffd6b104818f6fce921184229b33d57e16361d0e7d2",
+      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -4287,6 +4287,51 @@
       "reviewed_on": "2026-11-28"
     },
     {
+      "source": "examples/tidal_aquifer/README.md",
+      "target": "examples/tidal_aquifer/en/README.md",
+      "source_sha256": "b5513d66c0a35f9fec62be1f7ff0140e675e6eedc80e94d25784b198325fc4bb",
+      "target_sha256": "677746bac9cdf6c42808973d146cc6d32d0135adcafae8643ff8696d69e590a1",
+      "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against plot_results.py tables)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/dam.png",
+      "target": "examples/tidal_aquifer/en/figs/dam.png",
+      "source_sha256": "58382e3e26e22f38bbabaa5d70577ff57396cc5b8c2cc1c004a5457158c2655f",
+      "target_sha256": "99781aee573eae9e8fac3d31cfa7ae350f706b5ede7ea218bec57d55293674ec",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/natural.png",
+      "target": "examples/tidal_aquifer/en/figs/natural.png",
+      "source_sha256": "0b8a1c4778fcbbe6e068f33b08465b95027d218ab9a84c95070296ba2b9f49d1",
+      "target_sha256": "8735368f1603f96623d6616d45b26a231999741e7c0a494383896db76b3ad093",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/plan.png",
+      "target": "examples/tidal_aquifer/en/figs/plan.png",
+      "source_sha256": "965654841d61fee8289720aa3bdd709a7e05d3660a5c6c0a2a42c2122d722f3a",
+      "target_sha256": "fd65ca404909ca4f1d900f305d8ac63577a7f03a83eebfc381397343db4770e2",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/tidal_aquifer/figs/salinized.png",
+      "target": "examples/tidal_aquifer/en/figs/salinized.png",
+      "source_sha256": "b5b2cee4d321cdeff1f23526f2d38ad27072699c6a05e1242fb36c901cd413f8",
+      "target_sha256": "2453d9c4632209ae9c10193d26df3735e98597afbda151d7260fbabe5e55a64c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels, titles and legends checked visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
       "source": "examples/timberyard/README.md",
       "target": "examples/timberyard/en/README.md",
       "source_sha256": "e4d77e65325fd9b1feda11b4d9aeef932b87ada21ad18bc15eba752bb781a790",
@@ -4937,9 +4982,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "011fcaa5adf3fe71409555fd0dca01b54eb9acb7a8f57bdd641c9c8c9a55a4f5",
-      "target_sha256": "065bcbb5835dbc37ffbbf8543b1e41a45afedb440201ffdff049ddb2fe78b47b",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "926b78ca7245e489b2da0516817a1cb14e72d941b2c0c50e23f3eaef364dfe92",
+      "target_sha256": "221c2de997de2f15e95ff1078a870d93d326b2a4a933680e8f730fbaf757a5d2",
+      "reviewer": "Claude (Claude Code session; merge of main (tidal_aquifer) into the underground-flooding branch: both sides' rows and the parameter total checked in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
     },
@@ -5754,6 +5799,24 @@
       "reviewed_on": "2026-11-21"
     },
     {
+      "source": "test/gwsill/README.md",
+      "target": "test/gwsill/en/README.md",
+      "source_sha256": "f69540a72f595f4291c662ce6b430f15daa495c58476f2974f0dd7d4eac5ac84",
+      "target_sha256": "794e41bf32716ca4030c188c7bec019de21f487c15c1bddd7e5adc451cc11cb3",
+      "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "test/gwsill/figs/gwsill.png",
+      "target": "test/gwsill/en/figs/gwsill.png",
+      "source_sha256": "8da7fd88e1f26e29c118fd30dd7a3c95598b570ce40cd5d69a79b197567e2a02",
+      "target_sha256": "5825e4f47c43abeca7a39dc4eb8cd53788876f56f98c8c8b314f06e2647c9da8",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
       "source": "test/gwtani/README.md",
       "target": "test/gwtani/en/README.md",
       "source_sha256": "6863abc0ff0c3cf50619e05473f7450b0d7b1aed738bb996056ec0e0b6bb5031",
@@ -5770,6 +5833,24 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
       "method": "assistant",
       "reviewed_on": "2026-10-30"
+    },
+    {
+      "source": "test/gwtide/README.md",
+      "target": "test/gwtide/en/README.md",
+      "source_sha256": "16063c52fa2e6efb2f0c22231dbc29b2f53ecb876d616ced120786b0176b3820",
+      "target_sha256": "2dc300890c68f37f4829a75e697debbbe80806c1315ca7b387afa3facda25776",
+      "reviewer": "Claude (Claude Code session; full-text content compared side by side with the Japanese source; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "test/gwtide/figs/gwtide.png",
+      "target": "test/gwtide/en/figs/gwtide.png",
+      "source_sha256": "a11d1ddf69ece28dbc4568a9cb977725b7d9662ea50fcf4f4f05cca8f383f2fd",
+      "target_sha256": "fd423a59e4c345830502cebf691a958468709e761a2c8b6e1ea29451331e6a57",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-01"
     },
     {
       "source": "test/gwwidth/README.md",
