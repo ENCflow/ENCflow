@@ -1143,7 +1143,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   call m_record_probe(r, p, s)          ! プローブの値を出力
   call m_record_flux(r, p, s)           ! フラックスの値を出力
   call m_boundary_dam_record(b, p, s)   ! ダム CSV(ダムがなければ no-op)
-  call m_boundary_struct_record(b, p, s) ! 構造物の流量の台帳(ポンプ・カルバート・分水がなければ no-op。§152)
+  call m_boundary_struct_record(b, p, s) ! 構造物の流量の台帳(ポンプ・カルバート・分水がなければ no-op。§156)
   call m_evap_record(ev, p, s)          ! 蒸発散 CSV(fn_evap 未指定なら no-op)
   call m_wq_record(wq, p, g, s)         ! 水質 CSV(fn_wq 未指定なら no-op)
   call m_saltwater_record(sl, p, g, s)  ! 塩水の台帳 CSV(fn_salt 未指定なら no-op。§146)

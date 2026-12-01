@@ -73,14 +73,14 @@ module subroutine init_structure(b, p, g)
   !--- ダム(&list_struct_dam): npump+nculv+ndiv+1.. ---
   call init_dam(b, p, g, list, npump + nculv + ndiv, ndam)
 
-  !--- ポンプ・カルバート・分水の流量の台帳を開く(rank0 のみ。§152) ---
+  !--- ポンプ・カルバート・分水の流量の台帳を開く(rank0 のみ。§156) ---
   call open_struct_ledger(b, p)
 
 end subroutine
 
 
 !----------------------------------------------------------------------
-! ポンプ・カルバート・分水の流量の台帳 CSV を開く(rank0 のみ。§152)。
+! ポンプ・カルバート・分水の流量の台帳 CSV を開く(rank0 のみ。§156)。
 !   1 基 1 ファイルで、result/structures/ の pump0001.csv・culvert0001.csv・
 !   diversion0001.csv(番号は namelist の型の中の番号 n)。ダムはダム CSV
 !   (result/dams/)を持つので対象外。再開した計算では開き直して再開の時刻から
@@ -359,7 +359,7 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
     end if
     b%struct(ist)%q = b%struct(ist)%law(b%struct(ist)%rule, b%struct(ist)%nrule, &
                                         b%struct(ist)%geom, refs(2*ist-1), refs(2*ist), ca)
-    ! 流量の台帳に書く基準値(§152。全ランク同値)
+    ! 流量の台帳に書く基準値(§156。全ランク同値)
     b%struct(ist)%refu = refs(2*ist-1)
     b%struct(ist)%refd = refs(2*ist)
     ! 双方向種別の均衡上限(§22): 1ステップの転送量を、代表水位差の
@@ -838,7 +838,7 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
     b%struct(ist)%geom(1) = list%culv_zin(ic)
     b%struct(ist)%geom(2) = list%culv_zout(ic)
     b%struct(ist)%geom(3) = d
-    ! 堰の係数(§152): 省略時は本間の 0.35・0.91 を従来と同じ式で置く(ビット同一)。
+    ! 堰の係数(§156): 省略時は本間の 0.35・0.91 を従来と同じ式で置く(ビット同一)。
     ! culv_cw = C を与えると自由越流を C、潜り越流を C × 0.91/0.35 にする
     ! (切替点 h2/h1 = 2/3 で両式が連続のまま)
     if (list%culv_cw(ic) > -9998.0) then
@@ -2245,7 +2245,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! ポンプ・カルバート・分水の流量の台帳の1行出力(記録間隔で m_main から全ランクが
-! 呼ぶ。collective なし。書くのは rank0。§152)。列:
+! 呼ぶ。collective なし。書くのは rank0。§156)。列:
 !   Q       前の行からの平均流量 (m3/s) = 実際に送った体積の差 / 経過時間
 !           (取水側の吸い上げ制限の後の実体積。最初の行は 0)
 !   V       実際に送った体積の累積 (m3。この計算の開始時刻から)

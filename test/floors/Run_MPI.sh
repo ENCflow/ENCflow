@@ -1,5 +1,5 @@
 #!/bin/bash
-# floors: MPI 実行 + 回帰テスト(階を並べた格子と階段の堰。developer.md §152)
+# floors: MPI 実行 + 回帰テスト(階を並べた格子と階段の堰。developer.md §156)
 #   ./Run_MPI.sh [ランク数] [-u]
 # 逐次 reference との比較は ULP=0(CLAUDE.md 検証規律)。階段のセルは 1 セルずつで、np = 4 では
 # 階段 1・2 の行(j = 8)が帯の中にある。比べる列は Run.sh と同じ

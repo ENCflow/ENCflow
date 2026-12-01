@@ -64,6 +64,7 @@ module m_geomorph
   ! シンボルを局所化しリンク不能(§22 の実バグと同型。swflow の sect_* と同じ対処)
   public :: gm_param
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
+  public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
   public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の写しから呼ぶ。§122)
   public :: retain_exchange         ! 保持水の授受(debris・bedslide の submodule から呼ぶため public。§28.17)
@@ -162,6 +163,8 @@ module m_geomorph
     real :: tpc = 6.76               ! (a1/a2)^2 = (6.5/2.5)^2(Ferguson の VPE の係数の比)
     logical :: f_dir = .false.       ! 流砂方向補正あり(f_slope か f_sec)
     logical :: f_slope = .false.     ! 河床勾配項(長谷川型)
+    logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)
+    logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§152.3)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
     logical :: f_sec = .false.       ! 平衡二次流項
     real :: nstar = 0.0              ! N*
@@ -982,6 +985,14 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
+    ! calc_fluvial_bmix の拡張版(上り段差の掃流力の上限 fluv_stepcap。§152.2。有効掃流力・組成からの D84 を分岐で含む写し)
+    module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
+      type(t_geomorph), intent(inout) :: gm
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(inout) :: s
+      real, intent(in) :: dts
+    end subroutine
     ! 崩落と崖錐の適用の混合粒径版(柱の上から交換層 → 下層 → 基岩の順に取り去った組成で運ぶ。段 2b。§123)
     module subroutine apply_rockfall_bmix(gm, g, s, dts)
       type(t_geomorph), intent(inout) :: gm
@@ -1098,6 +1109,41 @@ pure function taufac_h(flv, hh) result(f)
     f = (1.0 + flv%tpc * (hh * flv%d84inv)**(-5.0/3.0))**(-flv%tpe)
   else
     f = flv%taufac
+  end if
+end function
+
+!----------------------------------------------------------------------
+! 上り段差の掃流力の上限(§152.2。掃流砂の辺の流砂量の全経路が共用)
+!   辺の水理量は両セルの平均なので、深く遅いセルと、その地盤から深いセルの水深の半分より
+!   高い段の上の浅く速いセルの間(ダムの越流部の手前の深い池など)では、平均の流速・水深が
+!   深いセルの河床に大きな掃流力を与え、砂礫が段の面を駆け上がった。流れ(両セル平均の
+!   法線流速 ue。正 = c → n)が段を上る向きの辺では、供給側セル自身の流速・水深で求めた
+!   τ* を返す(呼び出し側が min で頭打ちにする = 減らすだけ)。段でない辺・流れのない辺は
+!   huge を返す(min の値は厳密に不変)。段の高さの閾値(供給側の水深の 0.5 倍)は独自の選択。
+!   粗度 rne と粒径 d は呼び出し側の値(混合粒径は d = 1 で粒径によらない部分 τ* × d を返す)。
+!   斜面に沿うせん断の補正(§93)は呼び出し側が両方に同じ比を掛ける
+!----------------------------------------------------------------------
+pure function step_cap_tau(flv, zc, zn, hc, hn, vc, vn, ue, rne, sgrav, d, dv) result(t)
+  type(t_fluvial), intent(in) :: flv
+  real, intent(in) :: zc, zn               ! 地盤高(c = 中心、n = 近傍)
+  real, intent(in) :: hc, hn               ! 水深
+  real, intent(in) :: vc, vn               ! 流砂量式に使う流速の大きさ(各セル自身の値)
+  real, intent(in) :: ue                   ! 両セル平均の法線流速(正 = c → n)
+  real, intent(in) :: rne                  ! 粗度(呼び出し側の辺の値)
+  real, intent(in) :: sgrav, d             ! 水中比重・粒径(混合粒径は 1)
+  real, intent(in) :: dv                   ! 極浅水深での τ* の発散を防ぐ水深の下限
+  real :: t, hs
+  t = huge(1.0)
+  if (ue > 0.0) then
+    if (zn - zc > 0.5 * hc) then
+      hs = max(hc, dv)
+      t = taufac_h(flv, hs) * rne**2 * vc**2 / (sgrav * d * hs**(1.0/3.0))
+    end if
+  else if (ue < 0.0) then
+    if (zc - zn > 0.5 * hn) then
+      hs = max(hn, dv)
+      t = taufac_h(flv, hs) * rne**2 * vn**2 / (sgrav * d * hs**(1.0/3.0))
+    end if
   end if
 end function
 

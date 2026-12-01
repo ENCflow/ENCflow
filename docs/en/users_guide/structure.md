@@ -658,7 +658,7 @@ To compute the flood on the ground together with the flooding of the floors of u
 malls, subway stations and underground parking garages, **place each floor at a separate
 place on one grid and join the entrances of stairs and ramps by structures**. Each floor
 consists of ordinary shallow-water cells, and water moves between floors only through the
-structures (side-by-side layout; developer record §152). The idea is the same as earlier
+structures (side-by-side layout; developer record §156). The idea is the same as earlier
 analyses that solve the ground and each underground floor in plane 2D and join them at the
 stairs (Takahashi et al. 1990 and others; [explanation](hydraulics.md#2-culverts-sluices)).
 

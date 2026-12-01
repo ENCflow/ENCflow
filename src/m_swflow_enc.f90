@@ -796,7 +796,7 @@ module m_swflow_enc
       type(t_state), intent(inout) :: s
       type(t_enc_status), intent(inout) :: sx
       ! 構造物ごとにこのステップで実際に送った体積 (m3。符号付き >0 = cin→cout。
-      ! 全ランク同値。流量の台帳の積算用。§152)。init の呼び出しは渡さない
+      ! 全ランク同値。流量の台帳の積算用。§156)。init の呼び出しは渡さない
       real(real64), intent(out), optional :: vxfer(:)
     end subroutine
     module subroutine dam_apply(p, g, b, s, sx)
@@ -1686,7 +1686,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   call dam_apply(p, g, b, s, sx_mod)
 
   ! 水深の境界条件をセットする。構造物があれば、このステップに実際に送った体積を
-  ! 受け取り、流量の台帳の累積に足す(§152。値は全ランク同値)
+  ! 受け取り、流量の台帳の累積に足す(§156。値は全ランク同値)
   if (b%nstruct > 0) then
     block
       real(real64) :: vx(1:b%nstruct)

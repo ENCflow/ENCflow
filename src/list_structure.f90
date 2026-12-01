@@ -57,7 +57,7 @@ module list_structure
     real :: culv_manning(1:nstmax) = 0.02          ! 管内粗度 n
     real :: culv_ce(1:nstmax) = 0.5                ! 流入損失係数
     real :: culv_cw(1:nstmax) = -9999.0            ! 自由越流の係数 C(省略 = 本間の 0.35。潜り越流の
-                                                   !   係数は C × 0.91/0.35。§152)
+                                                   !   係数は C × 0.91/0.35。§156)
     integer :: culv_flap(1:nstmax) = 0             ! フラップゲート (0:なし, 1:逆流遮断)
     integer :: culv_jam(1:nstmax) = 0              ! 流入口の集積流木 (0:なし, 1:取水している側の
                                                    !   セル群で流木を捕捉し、その集積の損失を

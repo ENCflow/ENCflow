@@ -1,5 +1,5 @@
 #!/bin/bash
-# floors: 逐次実行 + 回帰テスト + 検定(階を並べた格子と階段の堰。developer.md §152)
+# floors: 逐次実行 + 回帰テスト + 検定(階を並べた格子と階段の堰。developer.md §156)
 #   ./Run.sh [-u]
 # 回帰(Log.txt と階段 2 本の流量の台帳)に加えて、reference 非依存の検定を行う:
 #   Check_floors.py : 堰の式・水量の保存・台帳の閉合・堰からの排水の解析解・堰 2 つの常微分方程式

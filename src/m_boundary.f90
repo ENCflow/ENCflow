@@ -52,7 +52,7 @@ module m_boundary
   public :: m_boundary_makebdc
   public :: m_boundary_dam_seed
   public :: m_boundary_dam_record
-  public :: m_boundary_struct_record      ! ポンプ・カルバート・分水の流量の台帳(§152)
+  public :: m_boundary_struct_record      ! ポンプ・カルバート・分水の流量の台帳(§156)
   public :: m_boundary_dam_gwcheck
   public :: m_boundary_dam_gwforce
   public :: m_boundary_dam_count, m_boundary_dam_has_ext, m_boundary_dam_get   ! BMI 用(§133)
@@ -223,7 +223,7 @@ module m_boundary
                                            !   評価は boundary_h のダム節 → dam_operate)
     real :: q = 0.0                        ! 現時刻の目標流量 (m3/s。makebdc が更新。
                                            !   符号付き >0 = cin→cout。ダムは常に 0)
-    ! ---- 流量の台帳(ポンプ・カルバート・分水。§152。CSV 出力用の純診断 = save 対象外。
+    ! ---- 流量の台帳(ポンプ・カルバート・分水。§156。CSV 出力用の純診断 = save 対象外。
     !      値は全ランク同値: 基準値と転送体積はどちらも総和 allreduce の後の値)----
     integer :: num = 0                     ! 型の中の番号(namelist の n。台帳のファイル名に使う)
     real :: refu = 0.0                     ! 最後のステップの取水(上流)側の基準値(makebdc が書く)
@@ -268,7 +268,7 @@ module m_boundary
     real :: dqgw = 0.0                     ! 湖→地下水の交換率 (m3/s。dam_gw 有効時のみ
                                            !   非ゼロ。負 = 地下水→湖)
     integer :: un = 0                      ! ダム CSV・流量の台帳 CSV の装置番号(rank0。
-                                           !   ダムはダム CSV、ほかの型は流量の台帳。§152)
+                                           !   ダムはダム CSV、ほかの型は流量の台帳。§156)
   end type
 
   type t_boundary
@@ -305,7 +305,7 @@ module m_boundary
                                            !   (boundary init は gwflow init より先のため
                                            !   最初の makebdc で検査する。structure_makebdc)
     real(real64) :: st_trec = -1.0_real64  ! 構造物の流量の台帳の前の行の時刻 (s。負 = まだ
-                                           !   書いていない。§152)
+                                           !   書いていない。§156)
     logical :: initialized = .false.
   end type
 
@@ -371,7 +371,7 @@ module m_boundary
       type(t_state), intent(in) :: s
     end subroutine
     ! ポンプ・カルバート・分水の流量の台帳(t, 区間の平均流量 Q, 累積体積 V, 目標流量,
-    ! 基準値 2 つ)の1行出力(記録間隔で全ランクが呼ぶ。collective なし。書くのは rank0。§152)
+    ! 基準値 2 つ)の1行出力(記録間隔で全ランクが呼ぶ。collective なし。書くのは rank0。§156)
     module subroutine m_boundary_struct_record(b, p, s)
       type(t_boundary), intent(inout) :: b   ! 前の行の時刻と累積体積を控える
       type(t_sysparam), intent(in) :: p

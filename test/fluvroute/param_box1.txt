@@ -1,0 +1,46 @@
+!======================================================================
+! test/fluvroute — 構成 box1: 閉じた箱(40 × 20 セル、Δx = 10 m、4 辺とも壁)の平らな可動床(土層厚 1 m、
+!   d50 = 2 mm)の上で、西半分 2 m・東半分 0.5 m の水深の段を崩す。辺の水の流量に沿う配分(fluv_route = 1)に
+!   河床勾配・二次流の向きの補正を重ね、土砂の体積の保存を見る(Check_fluvroute.py の (3)。developer.md §152.3)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.1
+  t0 = 0
+  tt = 300                  ! 5 分
+  dt_disp = 300
+  dt_file = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_box1'
+  f_state_save = 1
+  dir_save = 'save_box1'
+  f_out_z = 1
+/
+&list_initial
+  f_htype = 1               ! 水深の分布
+  fn_hinit = 'h_box.txt'    ! make_init.py h box
+/
+&list_geoinfo
+  lx = 400.0
+  ly = 200.0
+  nx = 40
+  ny = 20
+  f_ztype = 1
+  fn_z = 'z_box.txt'
+  f_rntype = 0
+  rn0 = 0.025
+  f_sdtype = 1
+  fn_sd = 'sd_box.txt'
+  sy0 = 0.2
+/
+&list_geomorph
+  dt_geomorph = 0.0         ! 毎ステップ
+  f_fluvial = 1
+  f_qbform = 1              ! 芦田・道上
+  fluv_d50 = 0.002
+  fluv_slope = 1            ! 河床勾配の向きの補正(幾何の通過幅の成分)
+  f_secflow = 1             ! 二次流の向きの補正(同上)
+  fluv_route = 1            ! 移流の成分は辺の水の流量に沿う
+/

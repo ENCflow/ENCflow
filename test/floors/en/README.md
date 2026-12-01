@@ -7,7 +7,7 @@
 Verification case for placing the ground level and the underground floors side by side on
 one grid and joining them at the stairs by culverts, internal hydraulic structures
 ("Joining several floors" in [Internal hydraulic structures](../../../docs/en/users_guide/structure.md);
-developer record §152). Three blocks, the ground G, the first basement B1 and the second
+developer record §156). Three blocks, the ground G, the first basement B1 and the second
 basement B2, are separated by cells outside the region mask, so that water moves between
 floors only through two stairs. The water placed on G drops through stair 1 into B1, and
 when B1 has filled up to the height of the flood barrier at the entrance of stair 2, it drops
@@ -119,4 +119,4 @@ The 0D solution has no such difference.
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md) (culverts, flow ledger, weir coefficient)
 - [Hydraulic laws of structures and boundaries explained](../../../docs/en/users_guide/hydraulics.md) §2
 - [test/culvert](../../culvert/en/README.md) (discharge law of the three culvert regimes)
-- Developer record [§152](../../../docs/developer/152.md) (in Japanese)
+- Developer record [§156](../../../docs/developer/156.md) (in Japanese)

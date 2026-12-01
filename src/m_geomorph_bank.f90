@@ -198,17 +198,14 @@ module subroutine calc_repose(gm, g, s, dts)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   real, intent(in) :: dts
-  integer :: i, j, k, in, jn, jt, nrep, nrclip
-  real :: gq, dzc, lim, excess, dzm, vrep, qfac
-  logical :: okc, oks
+  integer :: i, j, k, in, jn, jt, nrep, nrclip, id, jd, kc
+  real :: gq, dzc, lim, excess, dzm, vrep, qfac, gqc, fd
+  logical :: okc, oks, limd
 
-  nrep = 0
-  nrclip = 0
-  vrep = 0.0
   ! 高さ差 → 固体流量の換算: 1 更新・1 エッジで relax·excess/2/8 の高さ
   qfac = gm%bnk%relax * 0.5 / 8.0 * gm%bnk%area / (dts * gm%poroi)
   jt = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) reduction(+: nrep, nrclip, vrep) &
+  !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, okc, oks, gq, dzc, lim, excess, dzm)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
@@ -233,13 +230,7 @@ module subroutine calc_repose(gm, g, s, dts)
               excess = abs(dzc) - lim
               gq = sign(qfac * excess, dzc)        ! 高い側 → 低い側(c→n 正)
               dzm = qfac * excess * dts * gm%wrk%ainv * gm%poroi
-              if (dzm > gm%dzmax) then
-                gq = gq * (gm%dzmax / dzm)
-                dzm = gm%dzmax
-                nrclip = nrclip + 1
-              end if
-              nrep = nrep + 1
-              if (j <= dcp%je) vrep = vrep + dzm * gm%bnk%area
+              if (dzm > gm%dzmax) gq = gq * (gm%dzmax / dzm)
             end if
           end if
         end if
@@ -254,9 +245,6 @@ module subroutine calc_repose(gm, g, s, dts)
     end do
   end do
   !$omp end parallel do
-  gm%bnk%nrep = gm%bnk%nrep + nrep
-  gm%bnk%nrclip = gm%bnk%nrclip + nrclip
-  gm%bnk%vrep = gm%bnk%vrep + vrep
 
   if (gm%f_bedmix > 0) then
     ! 混合粒径(§84.19): 崩落の流束を供給側の交換層の組成で粒径階に分けて適用する(等移動度)
@@ -264,6 +252,62 @@ module subroutine calc_repose(gm, g, s, dts)
   else
     call apply_edge_flux(gm, g, s, dts)
   end if
+
+  ! --- 台帳: 供給量制限の後に実際に動いた体積・辺の数と、dzmax のクリップ(§152.1) ---
+  ! 供給側(高い側)の土層が薄いと、適用の段の供給量制限が流量を縮める(sd = 0 なら 0)。
+  ! 2026-12-01 までは制限の前の要求の体積と辺を数えていたので、急な壁に薄く積もった
+  ! 泥などで実際の百倍以上を表示した。辺の数とクリップは自帯の行(js..je)の所有成分で
+  ! 数える(帯界面の辺を両ランクで数えない)。クリップは、頭打ちの流量の辺で供給側が
+  ! 制限を受けていない(縮小率 1)ときだけ数える(制限が縮めた辺ではクリップは効いていない)。
+  ! 混合粒径の縮小率は粒径階ごとの縮小率を供給側の交換層の組成(適用後の値。表示用の近似)で
+  ! 重みづけした値。制限が効かない辺の体積の項は従来と同じ式・同じ順序で、表示は変わらない
+  nrep = 0
+  nrclip = 0
+  vrep = 0.0
+  gqc = gm%dzmax / (dts * gm%wrk%ainv * gm%poroi)     ! dzmax で頭打ちにした辺の流量 (m3/s)
+  !$omp parallel do schedule(static) reduction(+: nrep, nrclip, vrep) &
+  !$omp   private(i, j, k, in, jn, id, jd, kc, gq, fd, limd)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      do k = 1, 4
+        gq = gm%wrk%q(k, i+die(k), j+dje(k))
+        if (gq == 0.0) cycle
+        in = i + din(k)
+        jn = j + djn(k)
+        if (gq > 0.0) then
+          id = i
+          jd = j
+        else
+          id = in
+          jd = jn
+        end if
+        limd = .false.
+        if (gm%f_bedmix > 0) then
+          fd = 0.0
+          do kc = 1, gm%bmx%nc
+            fd = fd + s%bmf(id,jd,kc) * gm%bmx%fdk(id,jd,kc)
+            if (gm%bmx%fdk(id,jd,kc) < 1.0) limd = .true.
+          end do
+        else
+          fd = gm%flv%fdon(id,jd)
+          limd = (fd < 1.0)
+        end if
+        if (fd <= 0.0) cycle
+        nrep = nrep + 1
+        if (.not. limd) then
+          vrep = vrep + abs(gq) * dts * gm%wrk%ainv * gm%poroi * gm%bnk%area
+          if (abs(gq) >= gqc * (1.0 - 1.0e-9)) nrclip = nrclip + 1
+        else
+          vrep = vrep + abs(gq) * fd * dts * gm%wrk%ainv * gm%poroi * gm%bnk%area
+        end if
+      end do
+    end do
+  end do
+  !$omp end parallel do
+  gm%bnk%nrep = gm%bnk%nrep + nrep
+  gm%bnk%nrclip = gm%bnk%nrclip + nrclip
+  gm%bnk%vrep = gm%bnk%vrep + vrep
 end subroutine
 
 end submodule

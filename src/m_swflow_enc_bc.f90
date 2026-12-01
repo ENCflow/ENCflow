@@ -157,7 +157,7 @@ module subroutine boundary_h(p, g, b, s, sx, vxfer)
   type(t_boundary), intent(in) :: b
   type(t_state), intent(inout) :: s
   type(t_enc_status), intent(inout) :: sx
-  real(r64), intent(out), optional :: vxfer(:)   ! 構造物ごとの実際に送った体積(符号付き。§152)
+  real(r64), intent(out), optional :: vxfer(:)   ! 構造物ごとの実際に送った体積(符号付き。§156)
   integer :: i, j, k, isrc, istage, ip, ncs, ncd, nb
   logical :: fwd, cqc, ssc
   real :: qcell, dht, dh, hb, w, mcell, dhd, scell
@@ -371,7 +371,7 @@ module subroutine boundary_h(p, g, b, s, sx, vxfer)
     else
       call par_allreduce_sumr(vst)
     end if
-    ! 流量の台帳(§152)へ、実際に送った体積を符号付きで返す(汲めた体積 vst は全ランク同値。
+    ! 流量の台帳(§156)へ、実際に送った体積を符号付きで返す(汲めた体積 vst は全ランク同値。
     ! 域外排水は除去した体積)
     if (present(vxfer)) then
       vxfer(:) = 0.0_r64

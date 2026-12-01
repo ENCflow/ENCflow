@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =====================================================================
-# floors: reference 非依存の検定(階を並べた格子と階段の堰。developer.md §152)
+# floors: reference 非依存の検定(階を並べた格子と階段の堰。developer.md §156)
 #   python3 Check_floors.py [result_dir]
 #
 #   1 枚の格子に並べた地上 G・地下 1 階 B1・地下 2 階 B2(各 900 m2)を、階段を
