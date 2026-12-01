@@ -1,6 +1,6 @@
 # ENCflow/examples/underground_mall/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、入力・全ケースの設定(gen_data.py)を作る
-#   make run      Δx = 2 m の 6 ケースを計算する(基本ケースは 4 スレッドで 6 分ほど)
+#   make run      Δx = 2 m の 7 ケースを計算する(基本ケースは 4 スレッドで 6 分ほど)
 #   make fine     Δx = 1 m の基本ケースを計算する(格子による違いの確認。4 スレッドで 45 分ほど)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する

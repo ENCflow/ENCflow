@@ -45,6 +45,7 @@ CEIL = {"B1": -3.0, "B2": -7.5, "B3": -12.0, "P1": -1.0, "P2": -4.6}   # 天井 
 RAMP1 = (140.0, 164.0, 100.0, 106.0)    # 地上からの斜路(P1 のブロック): x 140 → 164 で下る
 RAMP2 = (172.0, 196.0, 120.0, 126.0)    # P1 → P2 の斜路(P2 のブロック): x 196 → 172 で下る
 BARRIER = 0.6                           # 止水板の高さ (m)(ケース barrier・gap)
+GATE_BAND = 0.10                        # 天井で閉じる開度ルールの幅 (m)。天井の 0.1 m 下から天井までで開度 1 → 0(独自の値)
 CW = {"cwhigh": 0.385, "cwlow": 0.29}   # 堰の係数の感度(段落ち式 μ = 0.544 / 国総研の式に h ≈ 0.2〜0.3 m で)
 QP, QP_BIG = 12.0, 36.0                 # 川からの流入の頂部 (m3/s。通り 1 本あたり。big は天井に届く例)
 
@@ -135,10 +136,11 @@ CASES = {
     "gap": dict(barrier=[n for n in GROUND if n != "E3"]),           # E3 だけ止水板がない
     "cwhigh": dict(cw=CW["cwhigh"]),
     "cwlow": dict(cw=CW["cwlow"]),
-    "big": dict(qp=QP_BIG),                                           # 川からの流入が 3 倍(天井の限界の確認)
+    "big": dict(qp=QP_BIG),                                           # 川からの流入が 3 倍(天井に届く例)
+    "bigopen": dict(qp=QP_BIG, gates=False),                          # big で、天井で閉じる開度ルールを外す(比べ)
     "1m": dict(dx=1.0),                                               # 格子 1 m(格子による違いの確認)
 }
-GROUPS = {"list": ["base", "barrier", "gap", "cwhigh", "cwlow", "big"], "fine": ["1m"]}
+GROUPS = {"list": ["base", "barrier", "gap", "cwhigh", "cwlow", "big", "bigopen"], "fine": ["1m"]}
 
 
 def build(dx):
@@ -240,6 +242,11 @@ def check_base(lines):
         want["culv_width(%d)" % n] = "%.1f" % ln["B"]
         want["culv_zin(%d)" % n] = "%.3f" % zin_of(ln)
         want["culv_zout(%d)" % n] = "%.3f" % ln["zout"]
+        if ln["name"][0] in "ES":                         # 階段: 下の階の天井で閉じる開度ルール
+            c = CEIL[ln["dst"][0]]
+            want["culv_gate_ref(%d)" % n] = "1"
+            want["culv_gate_rule(:,1,%d)" % n] = "%.2f, 1.0" % (c - GATE_BAND)
+            want["culv_gate_rule(:,2,%d)" % n] = "%.2f, 0.0" % c
     seen = {}
     for line in lines:
         body = line.split("!")[0]
@@ -272,6 +279,8 @@ def write_case(case, lines):
         rep.update({"dir_data": "'data_1m'", "lx": "%.1f" % (g["nx"] * c["dx"]), "ly": "%.1f" % FY,
                     "nx": str(g["nx"]), "ny": str(g["ny"]), "dt": "0.05", "dt_file": "120"})
     out = ["! このファイルは gen_data.py が param.txt から作る(ケース %s)。編集は param.txt と gen_data.py で" % case]
+    if c.get("gates") is False:
+        out.append("! 階段の、天井で閉じる開度ルール(culv_gate_ref・culv_gate_rule)を外してある(天井を表さない計算との比べ)")
     done = set()
     for line in lines:
         body = line.split("!")[0]
@@ -286,13 +295,17 @@ def write_case(case, lines):
         if "qp" in c and key and key.startswith("inflow_val") and line.split("!")[0].rstrip().endswith(", %.1f" % QP):
             line = line.replace(", %.1f" % QP, ", %.1f" % c["qp"]) + "   ! 基本ケースは %.1f" % QP
             done.add("qp")
+        if c.get("gates") is False and key and key.startswith("culv_gate_"):
+            done.add("gates")
+            continue
         out.append(line)
         if "cw" in c and key and key.startswith("culv_zout("):
             n = int(key[len("culv_zout("):-1])
             if LINKS[n - 1]["name"][0] in "ES":                # 階段だけ(斜路の入口のハンプは本間のまま)
                 out.append("  culv_cw(%d) = %.3f" % (n, c["cw"]))
                 done.add("cw")
-    missing = (set(rep) | ({"qp"} if "qp" in c else set()) | ({"cw"} if "cw" in c else set())) - done
+    missing = (set(rep) | ({"qp"} if "qp" in c else set()) | ({"cw"} if "cw" in c else set())
+               | ({"gates"} if c.get("gates") is False else set())) - done
     if missing:
         sys.exit("param.txt に %s の行がありません(ケース %s)" % (sorted(missing), case))
     with open(os.path.join(HERE, "param_%s.txt" % case), "w", encoding="utf-8") as f:

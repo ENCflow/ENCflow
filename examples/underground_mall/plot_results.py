@@ -8,7 +8,7 @@
   figs/stack.png    各階を同じ場所に重ねた鳥瞰(基本ケースの 30 分と 90 分の水深)
   figs/maps.png     各階の最大水深(基本ケース)
   figs/inflow.png   地上の入口の水深、階段の幅 1 m あたりの流量、各階に入った水の量(基本ケース)
-  figs/floors.png   各階の水深の時間変化と天井(基本ケースと、流入を 3 倍にしたケース big)
+  figs/floors.png   各階の最も高い水位と天井(基本ケース、流入 3 倍の big と、天井で閉じる開度ルールを外した bigopen)
   figs/evac.png     避難の目安と車の浸水に達する時刻(基本ケース)
   figs/cases.png    止水板・堰の係数・格子によって地下に入る水の量がどう変わるか
 最後に README の表の数値を画面に書く。
@@ -401,19 +401,21 @@ def floor_stats(case, step=1):
     return {f: np.array(v) for f, v in out.items()}
 
 
-def fig_floors(base, big):
+def fig_floors(base, big, bigopen):
     fig = plt.figure(figsize=(12, 6.2), dpi=150)
     fl = ["B1", "B2", "B3", "P1", "P2"]
-    runs = [(c, ls, lab, floor_stats(c, step=2)) for c, ls, lab in
-            [(base, "-", T("基本", "base")), (big, "--", T("流入 3 倍(big)", "inflow × 3 (big)"))] if c.ok]
+    runs = [(c, ls, col, lab, floor_stats(c, step=2)) for c, ls, col, lab in
+            [(base, "-", None, T("基本", "base")),
+             (big, "--", None, T("流入 3 倍(big。天井で閉じる)", "inflow × 3 (big; closed at the ceiling)")),
+             (bigopen, ":", INK2, T("流入 3 倍・閉じない(bigopen)", "inflow × 3, not closed (bigopen)"))] if c.ok]
     for k, f in enumerate(fl):
-        ax = fig.add_axes([0.06 + k * 0.19, 0.12, 0.155, 0.70])
-        top = max([GD.CEIL[f] + 0.8] + [np.nanmax(st[f][:, 2]) + 0.3 for _, _, _, st in runs])
+        ax = fig.add_axes([0.06 + k * 0.19, 0.10, 0.155, 0.68])
+        top = max([GD.CEIL[f] + 0.8] + [np.nanmax(st[f][:, 2]) + 0.3 for _, _, _, _, st in runs])
         ax.axhspan(GD.CEIL[f], top, color=BG, lw=0)               # 天井より上 = 浅水流では表せない
         ax.text(4, (GD.CEIL[f] + top) / 2, T("天井より上\n(表せない)", "above the ceiling\n(not representable)"),
                 ha="left", va="center", fontsize=7.5, color=INK2)
-        for c, ls, lab, st in runs:
-            ax.plot(st[f][:, 0], st[f][:, 2], ls, color=FCOL[f], lw=1.8, label=lab)
+        for c, ls, col, lab, st in runs:
+            ax.plot(st[f][:, 0], st[f][:, 2], ls, color=col or FCOL[f], lw=1.8, label=lab)
         ax.axhline(GD.CEIL[f], color=INK, lw=1.2)
         ax.text(2, GD.CEIL[f] - 0.05, T("天井", "ceiling"), fontsize=8.5, color=INK, va="top")
         ax.axhline(FLOOR_Z[f], color=INK2, lw=0.8, ls=":")
@@ -428,12 +430,12 @@ def fig_floors(base, big):
         ax.tick_params(labelsize=8)
         ax.set_title(FNAME[f], loc="left", fontsize=10.5, color=INK)
     from matplotlib.lines import Line2D
-    fig.legend(handles=[Line2D([], [], color=INK2, lw=1.8, ls=ls, label=lab) for _, ls, lab, _ in runs]
+    fig.legend(handles=[Line2D([], [], color=INK2, lw=1.8, ls=ls, label=lab) for _, ls, _, lab, _ in runs]
                + [Line2D([], [], color=INK2, lw=0.8, ls=":", label=T("床", "floor")),
                   Line2D([], [], color=INK2, lw=0.8, ls="-.", label=T("床 + 0.3 m(避難の目安)", "floor + 0.3 m (evacuation criterion)"))],
-               loc="upper left", bbox_to_anchor=(0.06, 0.93), ncol=4, frameon=False, fontsize=9)
-    fig.suptitle(T("各階の最も高い水位と天井(水位が天井を越えた後の結果は使えない)",
-                   "Highest water level on each floor and its ceiling (results after the level passes the ceiling cannot be used)"),
+               loc="upper left", bbox_to_anchor=(0.06, 0.945), ncol=3, frameon=False, fontsize=8.5)
+    fig.suptitle(T("各階の最も高い水位と天井(階段の入口は下の階の天井で閉じる。閉じないと天井より上に水が積み上がる)",
+                   "Highest water level on each floor and its ceiling (stair entrances close at the ceiling of the floor below; without that, water piles up above the ceiling)"),
                  x=0.02, ha="left", fontsize=10.5, color=INK, y=0.985)
     fig.savefig(os.path.join(FIGDIR, "floors.png"), facecolor="white")
     plt.close(fig)
@@ -637,7 +639,7 @@ def report(cases):
 
 
 def main():
-    names = ["base", "barrier", "gap", "cwhigh", "cwlow", "big", "1m"]
+    names = ["base", "barrier", "gap", "cwhigh", "cwlow", "big", "bigopen", "1m"]
     cases = {n: Case(n) for n in names}
     base = cases["base"]
     if not base.ok:
@@ -646,7 +648,7 @@ def main():
     fig_stack(base)
     fig_maps(base)
     fig_inflow(base)
-    fig_floors(base, cases["big"])
+    fig_floors(base, cases["big"], cases["bigopen"])
     fig_evac(base)
     fig_cases(cases)
     if not EN:
