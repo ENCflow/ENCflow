@@ -476,12 +476,105 @@ def fig_salinized():
         print('  %s: next to the wall: water table %.3f, salt surface %+.3f (crest %+.1f)' % (case, eta[iw + 1], zeta[iw + 1], CREST))
 
 
+# ---------------------------------------------------------------------------------------------
+def tide_at(name, ts):
+    """&list_tide の折れ線(tival。分, m)を時刻 ts (s) で読む"""
+    tm, tv = [], []
+    with open(os.path.join('data', name)) as f:
+        for line in f:
+            if 'tival' in line:
+                a, b = line.split('=')[1].split(',')
+                tm.append(float(a) * 60.0)
+                tv.append(float(b))
+    return np.interp(ts, tm, tv)
+
+
+def levels(res, sd, cols, t0, t1):
+    """t0〜t1 の出力の、指定した列(全列で 0 始まり)の地下水位"""
+    fr = [(k, t) for k, t in frames(res) if t0 - 1.0 <= t <= t1 + 1.0]
+    ts = np.array([t for _, t in fr])
+    base = GROUND - sd
+    eta = np.array([(base + grid(res, 'Hg', k, NX_SEC, NY_SEC)[1] / SY)[cols] for k, _ in fr])
+    return ts, eta
+
+
+def detrend(ts, y):
+    """平均と一次の傾きを除いた値(乾季の水位の低下を除いて、振動だけを見る)。2 周期の窓では正弦も一次の
+    傾きと相関するので、平均・傾き・M2・M4 を同時に当てはめ、平均と傾きの分だけを引く"""
+    tc = ts - ts.mean()
+    m = np.column_stack([np.ones_like(ts), tc, np.cos(OMEGA * ts), np.sin(OMEGA * ts),
+                         np.cos(2 * OMEGA * ts), np.sin(2 * OMEGA * ts)])
+    c, *_ = np.linalg.lstsq(m, y, rcond=None)
+    return y - (c[0] + c[1] * tc)
+
+
+def fig_wells():
+    sd_n = sd_row('sec_sd_natural.txt')
+    sd_d = sd_row('sec_sd_dam.txt')
+    # (a) 止水壁のない帯水層: 最後の 2 周期の、海と 4 本の井戸の水位
+    t_end = frames('result_natural_tide')[-1][1]
+    wells = [(NSEA + 0, 20), (NSEA + 4, 100), (NSEA + 9, 200), (NSEA + 14, 300)]   # (列, 海のセルの中心からの距離)
+    ts, eta = levels('result_natural_tide', sd_n, [c for c, _ in wells], t_end - 2 * TM2, t_end)
+    th = (ts - ts[0]) / 3600.0
+    # (b)〜(e) 乾季: 越流している 3 日目と、越流が止まった 30 日目の 2 周期。壁を挟む井戸の組
+    # (潮汐は乾季の計算の始めから与えるので、初めの 1〜2 日は潮汐の立ち上がりを含む。3 日目から使う)
+    sea_c, land_c = IWALL - 1, IWALL + 1
+    t_a = round(3.0 * 86400.0 / TM2) * TM2
+    t_b = round(30.0 * 86400.0 / TM2) * TM2
+    wins = []
+    for t0 in (t_a, t_b):
+        tw, ew = levels('result_dam_dry', sd_d, [sea_c, land_c], t0, t0 + 2 * TM2)
+        wins.append((tw, ew))
+
+    fig = plt.figure(figsize=(13.0, 6.4))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1.35, 1, 1], hspace=0.42, wspace=0.28)
+    ax = fig.add_subplot(gs[:, 0])
+    ax.plot(th, tide_at('tide_30d.txt', ts), color=C_TH, lw=1.3, label=T('海(潮位)', 'sea (tide)'))
+    for (c, d), col in zip(wells, (C1, C2, C3, '#8e44ad')):
+        ax.plot(th, eta[:, wells.index((c, d))], color=col, lw=1.3, label=T('%d m の井戸' % d, 'well at %d m' % d))
+    ax.set_xlabel(T('時間 (h。潮汐を与えて 29 日目から)', 'time (h; from day 29 of the tide)'))
+    ax.set_ylabel(T('水位 (m)', 'water level (m)'))
+    ax.set_title(T('(a) 止水壁のない帯水層の井戸の水位', '(a) Well levels in the aquifer without a wall'), loc='left', fontsize=10)
+    ax.legend(fontsize=8, frameon=False, loc='lower left', ncol=2,
+              title=T('距離は海のセルの中心から', 'distance from the centre of the sea cell'), title_fontsize=8)
+    ax.set_ylim(-0.62, 0.75)
+    ax.grid(alpha=0.25)
+    titles = [T('越流している 3 日目', 'day 3, overflowing'), T('越流が止まった 30 日目', 'day 30, no overflow')]
+    rows = [(0, T('海側の井戸', 'seaward well'), C2, 100.0, 'cm', T('(b)', '(b)'), T('(c)', '(c)')),
+            (1, T('内陸側の井戸', 'inland well'), C1, 1000.0, 'mm', T('(d)', '(d)'), T('(e)', '(e)'))]
+    for r, name, col, fac, unit, la, lb in rows:
+        ylim = 0.0
+        axs = []
+        for w, ((tw, ew), title, lab) in enumerate(zip(wins, titles, (la, lb))):
+            ax = fig.add_subplot(gs[r, 1 + w])
+            y = detrend(tw, ew[:, r]) * fac
+            ax.plot((tw - tw[0]) / 3600.0, y, color=col, lw=1.3)
+            ax.axhline(0.0, color='0.7', lw=0.6)
+            ylim = max(ylim, np.abs(y).max())
+            ax.set_title('%s %s: %s' % (lab, name, title), loc='left', fontsize=9.5)
+            ax.set_xlabel(T('時間 (h)', 'time (h)'))
+            if w == 0:
+                ax.set_ylabel(T('平均と傾きを除いた水位 (%s)' % unit, 'level minus mean and trend (%s)' % unit))
+            ax.grid(alpha=0.25)
+            axs.append(ax)
+        for ax in axs:
+            ax.set_ylim(-1.25 * ylim, 1.25 * ylim)
+    fig.savefig(os.path.join(OUT, 'wells.png'), dpi=130, bbox_inches='tight')
+    plt.close(fig)
+    print('== wells: natural_tide last 2 cycles, amplitude (max-min)/2 at 20/100/200/300 m: '
+          + ' '.join('%.3f' % ((eta[:, i].max() - eta[:, i].min()) / 2) for i in range(len(wells))))
+    for (tw, ew), name in zip(wins, ('overflowing (day %.1f)' % (wins[0][0][0] / 86400), 'no overflow (day %.1f)' % (wins[1][0][0] / 86400))):
+        print('  dam_dry %s: seaward half range %.4f m, inland half range (detrended) %.5f m, inland mean level %.3f m'
+              % (name, np.ptp(detrend(tw, ew[:, 0])) / 2, np.ptp(detrend(tw, ew[:, 1])) / 2, ew[:, 1].mean()))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     fig_natural()
     fig_dam()
     fig_plan()
     fig_salinized()
+    fig_wells()
 
 
 if __name__ == '__main__':
