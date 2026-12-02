@@ -29,10 +29,10 @@
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
 | [田んぼダムの効果](#uc-paddy) | [田んぼダム](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
-| [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
+| [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
-| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
+| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
 | [揚水による地盤沈下](#uc-subsidence) | 未対応 | — |
 
@@ -71,8 +71,10 @@
 - 河道マスクに河床交換能(漏水係数形 f_gwbed = 2)を重ね、河川の水位は区間流入か水位規定セルで与える。上限形(1)は失水側で河岸へ
   入る量が格子に依存し、入りと戻りが非対称になる([地下水](gwflow.md#河床交換能f_gwbed12list_gwflow_bed))。
 - 河道は帯水層を貫く鉛直の壁で、河岸の勾配・不飽和帯・部分貫入は表さない。地下水位の距離は河道のセルの中心から測る
-  ([test/gwbank](../../test/gwbank/README.md))。
+  ([test/gwbank](../../test/gwbank/README.md))。目詰まりした河床では、gw_sat0 から始めると河道のセルの地下が満ちるまでに
+  河岸の水が抜けるので、平衡の状態を保存して初めの状態にする([中断と再開](restart.md)の f_state_restore = 2)。
 - 川の水そのものの行き先は水質の物質で追える(層 1 のみ)。地下水位の変化は遠くまで伝わるが、川の水が入るのは河岸の近くだけ。
+  川の水の届く範囲と戻る水の組成は格子に依存する([river_bank_storage](../../examples/river_bank_storage/README.md))。
 
 <a id="uc-water-balance"></a>**流域水収支・地下水涵養量**
 - 蒸発散を含む長期の計算で、S_surf・S_grnd・S_total の列を追う。S の列は領域平均の貯留高(m)で、差分が正味の収支。

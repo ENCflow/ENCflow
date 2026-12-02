@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0eb53e928284e791c6c00b41339605cd27cf10c8965b096273cdfa3a3ef6921d",
-      "target_sha256": "7649767d4cc7511d2e5f88e3a22e4474fdcef5795f264628fd81d6177fa5f7c5",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "3f689b232c9f4571d5ceb8f67dc114fc4e3d7470890172f3e853a7d3fe426782",
+      "target_sha256": "952851fcfa07f5a762ec095aa5616f67a52eada4005d056e039ca381d5b6870a",
+      "reviewer": "Claude (Claude Code session; changed rows and key points compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -941,11 +941,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "cbdb35576971a0a69da626b7dd6f2d15788b4075efa70bfaf22a77456bbd486e",
-      "target_sha256": "6cd368480dd10e2c7d75bda184761d4f223c0d99b919bbd596f4eaf194bf41d1",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "8a7b1610413d64ec7aef6f6238d491e569a92da665eeb5cc5f6a152afc75292a",
+      "target_sha256": "dd82dd9f0f0789638e1a0970dc2bd1a4c3e6b922400be5a5456b21fcd9107f94",
+      "reviewer": "Claude (Claude Code session; changed rows and key points compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -3871,6 +3871,60 @@
       "reviewer": "Claude (Claude Code session; reservoir_sediment README and flushing pages, the example-list rows and the use-case rows and items compared sentence by sentence in both versions; values, identifiers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-01"
+    },
+    {
+      "source": "examples/river_bank_storage/README.md",
+      "target": "examples/river_bank_storage/en/README.md",
+      "source_sha256": "3a879f52ceb0f035a906d838abbd3efe06a29a2750a950489e220e3ec975f073",
+      "target_sha256": "5c41420c28422600bab399cfca14004bc6241831e3cd73c441640977c6c44d5c",
+      "reviewer": "Claude (Claude Code session; written together with the Japanese source and compared side by side; numbers checked against the model runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/mechanism.png",
+      "target": "examples/river_bank_storage/en/figs/mechanism.png",
+      "source_sha256": "e39f5e8d06013c2a9a5706de73df5bc0ffc2b2f1161f15cb6540074af4c753b4",
+      "target_sha256": "1113203019a7a027ad4763748c96c7433497accad02be6c2f8f034cca23644ef",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/profiles.png",
+      "target": "examples/river_bank_storage/en/figs/profiles.png",
+      "source_sha256": "92a1e491a91beb91046ad7a254392eb41e9cc8792391a8b4de1a6c6e9f6ab324",
+      "target_sha256": "1acad6f6138789651395df23356b3e9c00af583ccf3358c3e77cfb3fd16e60c9",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/pumping.png",
+      "target": "examples/river_bank_storage/en/figs/pumping.png",
+      "source_sha256": "bb2bd5556b24021498e3783d999a87ea2c0bf07a79a92d20f8e91fe0928a2540",
+      "target_sha256": "79fc26fe62442ad7b2484e589d4779ae86deae6ebc7f46e6f2aa4d2095a92b11",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/setup.png",
+      "target": "examples/river_bank_storage/en/figs/setup.png",
+      "source_sha256": "de6781437bf0fcaf7b7c3554d7bab91ea4f01ee3fc3db36e8e19aa0a090679c6",
+      "target_sha256": "9532af9401673b87763479167ca4e70bb95cdce9456e00b985152a089635ad57",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/storage.png",
+      "target": "examples/river_bank_storage/en/figs/storage.png",
+      "source_sha256": "568eb48faa4211bff429f35ca5d23b41363c4b9575349143e60508192e86178c",
+      "target_sha256": "ebb7ac9ab7751f7b8e90de37deea332def0a7909e30d2fa7e548a0010268a915",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/sewer_hybrid/README.md",

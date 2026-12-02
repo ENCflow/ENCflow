@@ -36,10 +36,10 @@ in Part I of the user's guide.
 | [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/sfzone](../../../test/sfzone/en/README.md) |
 | [Effect of paddy-field dams](#uc-paddy) | [Paddy-field dams](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
 | [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
-| [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
+| [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
-| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
+| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
 | [Collection and outflow of qanats (horizontal wells)](#uc-qanat) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
 | [Land subsidence by pumping](#uc-subsidence) | Not supported | — |
 
@@ -84,9 +84,12 @@ in Part I of the user's guide.
   prescribed-stage cells. With the limit form (1), the volume entering the banks on the losing side depends on the grid, and entering
   and returning are asymmetric ([Groundwater](gwflow.md#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
 - The river is a vertical wall penetrating the aquifer; bank slope, the unsaturated zone and partial penetration are not represented.
-  Measure distances of the water table from the centre of the channel cell ([test/gwbank](../../../test/gwbank/en/README.md)).
+  Measure distances of the water table from the centre of the channel cell ([test/gwbank](../../../test/gwbank/en/README.md)). With a
+  clogged bed, starting from gw_sat0 lets bank water drain until the subsurface of the channel cell has filled, so save an equilibrium
+  state and use it as the initial state (f_state_restore = 2 of [Suspend and restart](restart.md)).
 - Where the river water itself goes can be traced with a water-quality substance (layer 1 only). A change of the water table travels
-  far, but river water enters only near the bank.
+  far, but river water enters only near the bank. How far river water reaches and the composition of the returning water depend on
+  the grid ([river_bank_storage](../../../examples/river_bank_storage/en/README.md)).
 
 <a id="uc-water-balance"></a>**Catchment water balance and groundwater recharge**
 - In a long run with evapotranspiration, follow the S_surf, S_grnd and S_total columns. The S columns are the domain-mean
