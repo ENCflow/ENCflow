@@ -283,7 +283,7 @@ the overflow levee, m; maximum storage in the storage area, million m³)
 - [docs/en/users_guide/usecases.md](../../../docs/en/users_guide/usecases.md) — use cases (retention basins, open and overflow levees)
 - [examples/confluence_backwater](../../confluence_backwater/en/README.md) — an example where the protected land acted as a retention basin
 - [examples/levee_breach](../../levee_breach/en/README.md) — breaching by overtopping and inundation of the protected land
-- developer.md §161 (record of this example, in Japanese)
+- developer.md §162 (record of this example, in Japanese)
 
 ## References
 

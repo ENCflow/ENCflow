@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/gwmound の検定: 長方形の浸透域の下の地下水の盛り上がりを Hantush (1967) の解と比べる(developer.md §161)。
+"""test/gwmound の検定: 長方形の浸透域の下の地下水の盛り上がりを Hantush (1967) の解と比べる(developer.md §162)。
 
   python3 Check_gwmound.py <結果のディレクトリ>
 

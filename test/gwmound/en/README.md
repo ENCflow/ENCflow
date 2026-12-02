@@ -10,7 +10,7 @@ its decay after the rain stops with the analytical solution of Hantush (1967).
 
 It checks the path by which water that enters the saturated zone through the vertical Green-Ampt infiltration
 spreads by the lateral flow of the soil layer (nonlinear Boussinesq, `f_gwlateral = 1`). The case has no reference;
-the verdict is given by the check `Check_gwmound.py` (developer.md §161). It underlies the process in the example
+the verdict is given by the check `Check_gwmound.py` (developer.md §162). It underlies the process in the example
 [detention_infiltration](../../../examples/detention_infiltration/en/README.md) by which infiltration facilities stop
 working in ground with a shallow water table.
 
@@ -111,7 +111,7 @@ with b̄ = h_i (dashed) cannot be told apart in this thick aquifer.
 - [docs/en/users_guide/gwflow.md](../../../docs/en/users_guide/gwflow.md) and [models](../../../docs/en/users_guide/gwflow_models.md) — Green-Ampt and the lateral flow
 - [test/gwlateral](../../gwlateral/en/README.md) — spreading of a hump by the lateral flow (isotropy of 4 and 8 neighbors)
 - [test/gwbank](../../gwbank/en/README.md) — bank storage by raising and lowering the river stage, with the same lateral flow
-- developer.md §161 (record of this check, in Japanese)
+- developer.md §162 (record of this check, in Japanese)
 
 ## References
 

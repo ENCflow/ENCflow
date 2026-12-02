@@ -3,7 +3,7 @@
 [English](en/README.md)
 
 計測(`fn_record`)のプローブと測線の CSV の先頭の見出しに書く座標が、セル番号で指定しても実座標で指定しても
-同じ実座標(x 東・y 北が正)になり、同じセルを記録することの検定です(developer.md §162)。セル番号は北の行から
+同じ実座標(x 東・y 北が正)になり、同じセルを記録することの検定です(developer.md §163)。セル番号は北の行から
 数え、実座標の y は北が正なので、見出しはセルの中心を南北の向きを変えて実座標に直します。その変換を、地理参照の
 ないローカル座標(南西端が原点)と、地理参照のある投影座標系の絶対座標の格子で確かめます。reference は持たず、
 合否は `Check_recordxy.py` で決めます。
@@ -51,4 +51,4 @@
 
 - [docs/users_guide/record.md](../../docs/users_guide/record.md) — 計測(見出しの行の意味)
 - [docs/users_guide/coordinates.md](../../docs/users_guide/coordinates.md) — 座標系(セル番号と実座標)
-- developer.md §162(この検定の記録)、§36(計測の実座標指定)
+- developer.md §163(この検定の記録)、§36(計測の実座標指定)

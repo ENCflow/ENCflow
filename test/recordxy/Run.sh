@@ -1,5 +1,5 @@
 #!/bin/bash
-# recordxy: 逐次実行 + 検定(計測の CSV の見出しの座標。developer.md §162)
+# recordxy: 逐次実行 + 検定(計測の CSV の見出しの座標。developer.md §163)
 #   ./Run.sh
 # 同じプローブ・測線をセル番号と実座標で指定した計算を、ローカル座標と地理参照(bil + hdr)の格子で回す(4 本。
 # 各 1 秒未満)。reference は持たない(合否は Check_recordxy.py の検定)。

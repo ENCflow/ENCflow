@@ -8,7 +8,7 @@
 成長と、雨を止めた後の減衰を、Hantush (1967) の解析解と比べます。
 
 Green-Ampt の鉛直浸透で飽和帯に入った水が、土層の側方流(非線形 Boussinesq、`f_gwlateral = 1`)で周りへ
-広がる経路を確かめます。reference は持たず、合否は検定 `Check_gwmound.py` で決めます(developer.md §161)。
+広がる経路を確かめます。reference は持たず、合否は検定 `Check_gwmound.py` で決めます(developer.md §162)。
 例題 [detention_infiltration](../../examples/detention_infiltration/README.md) の、地下水位の浅い地盤で浸透施設が
 効かなくなる過程の基礎になる検定です。
 
@@ -97,7 +97,7 @@ b̄ = h_i の解(破線)は、この厚い帯水層では見分けられませ�
 - [docs/users_guide/gwflow.md](../../docs/users_guide/gwflow.md)・[解説](../../docs/users_guide/gwflow_models.md) — Green-Ampt と側方流
 - [test/gwlateral](../gwlateral/README.md) — 側方流の小山の広がり(4 近傍と 8 近傍の等方性)
 - [test/gwbank](../gwbank/README.md) — 同じ側方流の、河道の水位の上げ下げによる河岸貯留
-- developer.md §161(この検定の記録)
+- developer.md §162(この検定の記録)
 
 ## 参考文献
 

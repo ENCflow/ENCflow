@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwmound の入力を書く。Run.sh・Run_MPI.sh が頭で呼ぶ。
 
-長方形の浸透域の下にできる地下水の盛り上がり(groundwater mound)の検定(developer.md §161)。
+長方形の浸透域の下にできる地下水の盛り上がり(groundwater mound)の検定(developer.md §162)。
 平らな地表の真ん中の長方形にだけ一定の強さの雨を降らせ、全量を浸透させて(Green-Ampt の一定浸透能 >
 雨の強さ)、帯水層の地下水位の盛り上がりの成長(5 日)と減衰(その後 10 日)を、Hantush (1967) の線形化した
 解と比べる。

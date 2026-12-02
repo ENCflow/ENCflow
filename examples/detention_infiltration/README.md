@@ -254,7 +254,7 @@ make figs           # 図と数表
 - [docs/users_guide/usecases.md](../../docs/users_guide/usecases.md) — 用途集(雨水貯留浸透施設・グリーンインフラ)
 - [test/gwmound](../../test/gwmound/README.md) — 地下水の盛り上がりの検定
 - [examples/paddy_basin](../paddy_basin/README.md) — 田んぼダム(水田の貯留)の流域のピークカット
-- developer.md §161(この例題の記録)
+- developer.md §162(この例題の記録)
 
 ## 参考文献
 

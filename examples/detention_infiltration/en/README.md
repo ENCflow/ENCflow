@@ -310,7 +310,7 @@ parentheses, time h) and runoff volume 10³ m³
 - [docs/en/users_guide/usecases.md](../../../docs/en/users_guide/usecases.md) — use cases (storage and infiltration facilities, green infrastructure)
 - [test/gwmound](../../../test/gwmound/en/README.md) — verification of the groundwater mound
 - [examples/paddy_basin](../../paddy_basin/en/README.md) — peak cut of a catchment by paddy-field dams (storage in paddies)
-- developer.md §161 (record of this example, in Japanese)
+- developer.md §162 (record of this example, in Japanese)
 
 ## References
 

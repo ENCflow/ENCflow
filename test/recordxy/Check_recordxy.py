@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/recordxy の検定: 計測の CSV の見出しの座標(developer.md §162)。
+"""test/recordxy の検定: 計測の CSV の見出しの座標(developer.md §163)。
 
   python3 Check_recordxy.py <local|geo> <セル番号指定の結果> <実座標指定の結果>
 

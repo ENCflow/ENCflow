@@ -240,7 +240,7 @@ make figs           # 図と数表
 - [docs/users_guide/usecases.md](../../docs/users_guide/usecases.md) — 用途集(遊水地・調節池の効果、霞堤・越流堤)
 - [examples/confluence_backwater](../confluence_backwater/README.md) — 堤内地が遊水地の役割を果たしていた例
 - [examples/levee_breach](../levee_breach/README.md) — 越水による破堤と堤内地の氾濫
-- developer.md §161(この例題の記録)
+- developer.md §162(この例題の記録)
 
 ## 参考文献
 

@@ -4,7 +4,7 @@ English mirror of [test/recordxy/README.md](../README.md)
 
 This check verifies that the coordinates written in the header at the top of the probe and transect CSVs of the
 measurement (`fn_record`) are the same real coordinates (x positive east, y positive north) whether the location is
-given by cell indices or by real coordinates, and that the same cell is recorded (developer.md §162). Cell rows are
+given by cell indices or by real coordinates, and that the same cell is recorded (developer.md §163). Cell rows are
 counted from the north and the real y is positive north, so the header converts the cell center into real coordinates
 with the north–south direction reversed. The conversion is checked on a grid with local coordinates without a
 georeference (origin at the south-west corner) and on a grid with absolute coordinates of a projected coordinate
@@ -54,4 +54,4 @@ For each grid, the run with cell indices is compared with the run with real coor
 
 - [docs/en/users_guide/record.md](../../../docs/en/users_guide/record.md) — measurement (meaning of the header lines)
 - [docs/en/users_guide/coordinates.md](../../../docs/en/users_guide/coordinates.md) — coordinate systems (cell indices and real coordinates)
-- developer.md §162 (record of this check, in Japanese), §36 (real coordinates in the measurement)
+- developer.md §163 (record of this check, in Japanese), §36 (real coordinates in the measurement)

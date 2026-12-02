@@ -1,5 +1,5 @@
 #!/bin/bash
-# recordxy: MPI 実行 + 検定(計測の CSV の見出しの座標。developer.md §162)
+# recordxy: MPI 実行 + 検定(計測の CSV の見出しの座標。developer.md §163)
 #   ./Run_MPI.sh [ランク数]
 # 逐次(Run.sh)と同じ 4 本を N ランクで回して同じ検定を行い、同じバイナリの np = 1 とプローブ・測線の CSV を
 # バイト比較する(見出しは rank0 が書き、記録は帯をまたいで集める)。格子は 12 行なので 2 行/ランクの制約から
