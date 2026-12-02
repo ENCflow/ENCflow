@@ -1,0 +1,4 @@
+# make_crossing.py が書く入力と設定(Run.sh・Run_MPI.sh が毎回書き直す)
+data_crossing/
+p_*.txt
+__pycache__/

@@ -346,13 +346,24 @@ class ImportsTest(unittest.TestCase):
         self.assertEqual(check.strip_shell_comment("# x.py"), "")
 
 
-def lengths_repo(cells=None):
-    """一覧の表 4 つ(INDEX_LIMITS)を持つ作業ディレクトリ。cells は {相対パス: 内容の列の文字列}"""
+def comparison_page(lang, row1=None, row2=None):
+    """比較ページ: 提供形態の表(5 列)の行が 5 行目、プロセスカバレッジの表(4 列)の行が 11 行目"""
+    h1, h2 = check.COMPARISON_LIMITS[lang]
+    row1 = row1 or "| **A** | B | C | D | short |"
+    row2 = row2 or "| [p](users_guide/p.md) | ○ x | X, Y | short |"
+    return f"# t\n\n{h1}\n|---|---|---|---|---|\n{row1}\n\n## 2\n\n{h2}\n|---|---|---|---|\n{row2}\n\nnote\n"
+
+
+def lengths_repo(cells=None, pages=None):
+    """一覧の表 4 つ(INDEX_LIMITS)と比較ページ(日英)を持つ作業ディレクトリ。cells は {相対パス: 内容の列の文字列}、
+    pages は {言語: 比較ページの中身}"""
     root = Path(tempfile.mkdtemp())
     for rel in check.INDEX_LIMITS:
         body = (cells or {}).get(rel, "short summary")
         write(root, rel, f"| ディレクトリ | 内容 | 主な機能 |\n|---|---|---|\n| **見出し** | | |\n"
                          f"| [a/](a/) | {body} | f_a |\n| [b/](b/en/README.md) | ok | f_b | ref |\n")
+    for lang, rel in check.COMPARISON.items():
+        write(root, rel, (pages or {}).get(lang) or comparison_page(lang))
     return root
 
 
@@ -388,6 +399,44 @@ class LengthsTest(unittest.TestCase):
         errors, _ = check.check_lengths(root)
         self.assertIn("examples/README.en.md: not found", errors)
         self.assertIn("test/README.md: no table rows found", errors)
+
+    def test_comparison_cells_by_column(self):
+        lim = check.COMPARISON_LIMITS["ja"]["| プロセス | ENCflow | 同等以上を持つ代表 | 備考 |"]
+        at_limit = comparison_page("ja", row2=f"| [p](users_guide/p.md) | ○ | X | {'あ' * lim[3]} |")
+        errors, _ = check.check_lengths(lengths_repo(pages={"ja": at_limit}))
+        self.assertEqual(errors, [])
+        over = comparison_page("ja", row2=f"| [p](users_guide/p.md) | ○ {'い' * lim[1]} | X | {'あ' * (lim[3] + 1)} |")
+        errors, _ = check.check_lengths(lengths_repo(pages={"ja": over}))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith(f"docs/comparison.md:11: p: the ENCflow cell has {lim[1] + 2} visible "
+                                             f"characters, over the limit of {lim[1]}"))
+        self.assertTrue(errors[1].startswith(f"docs/comparison.md:11: p: the 備考 cell has {lim[3] + 1} visible "
+                                             f"characters, over the limit of {lim[3]}"))
+
+    def test_comparison_counts_link_text_only(self):
+        lim = check.COMPARISON_LIMITS["en"]["| Model | Developer | Cost | Code | Notes |"][4]
+        url = "https://example.com/" + "y" * 200
+        ok = comparison_page("en", row1=f"| A | B | Free | Open | [{'x' * lim}]({url}) |")
+        errors, _ = check.check_lengths(lengths_repo(pages={"en": ok}))
+        self.assertEqual(errors, [])
+        long = comparison_page("en", row1=f"| **A** | B | Free | Open | **{'x' * lim}** `z` |")
+        errors, _ = check.check_lengths(lengths_repo(pages={"en": long}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn(f"docs/en/comparison.md:5: A: the Notes cell has {lim + 2} visible", errors[0])
+
+    def test_comparison_header_cells_and_missing_page(self):
+        renamed = comparison_page("ja").replace("| プロセス |", "| 過程 |")
+        extra = comparison_page("en", row2="| [p](users_guide/p.md) | Yes | X | note | extra |")
+        root = lengths_repo(pages={"ja": renamed, "en": extra})
+        errors, _ = check.check_lengths(root)
+        self.assertEqual(errors, ["docs/comparison.md: expected one table with the header "
+                                  "| プロセス | ENCflow | 同等以上を持つ代表 | 備考 |, found 0",
+                                  "docs/en/comparison.md:11: 5 cells, while the header has 4"])
+        (root / "docs" / "en" / "comparison.md").unlink()
+        write(root, "docs/comparison.md", comparison_page("ja").replace("\n| **A** | B | C | D | short |\n", "\n"))
+        errors, _ = check.check_lengths(root)
+        self.assertEqual(errors, ["docs/comparison.md: no rows under the header | モデル | 開発元 | 費用 | コード | 備考 |",
+                                  "docs/en/comparison.md: not found"])
 
 
 

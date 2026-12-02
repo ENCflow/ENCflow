@@ -36,6 +36,9 @@ imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)�
 lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/README.md)の表(英語版も)の「内容」の列が、
   上限 INDEX_LIMITS の字数以下であること(1 文の要約にし、細部は各ケースの README に置く規約。developer.md §35.7)。
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
+  他モデルとの比較(docs/comparison.md と英語版)の 2 つの表(提供形態・プロセスカバレッジ。見出しの行で見分ける)は、
+  列ごとの見える字数(リンクは表示の文字だけ)が上限 COMPARISON_LIMITS 以下で、各行のセルの数が見出しと同じであること
+  (セルには要点だけを書き、細部は表の下の注・ユーザーガイドの章・§3 に置く規約。developer.md §35.18)。英語版は約 3 倍。
 usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザーガイド第I部の「やりたいことから引く」の表
   (docs/users_guide.md と英語版)の書き方を調べる(用途集は、分野ごとの索引の表と、表の下の要点の項目で書く規約。
   developer.md §35.12・§35.13)。
@@ -110,6 +113,15 @@ INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
                 "examples/README.md": 60, "examples/README.en.md": 240}
 INDEX_ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|([^|]*)\|")
 TRAILING_SECTIONS = re.compile(r"[((](?:developer\.md )?§[^()()]*[))]$")
+# 他モデルとの比較の 2 つの表(提供形態・プロセスカバレッジ)の列ごとの見える字数の上限(リンクは表示の文字だけ数える)。
+# 表は見出しの行で見分ける。英語版は約 3 倍(developer.md §35.18)
+COMPARISON = {"ja": "docs/comparison.md", "en": "docs/en/comparison.md"}
+COMPARISON_LIMITS = {
+    "ja": {"| モデル | 開発元 | 費用 | コード | 備考 |": (30, 30, 10, 30, 60),
+           "| プロセス | ENCflow | 同等以上を持つ代表 | 備考 |": (30, 60, 60, 80)},
+    "en": {"| Model | Developer | Cost | Code | Notes |": (90, 90, 30, 90, 180),
+           "| Process | ENCflow | Representatives with equal or better coverage | Notes |": (90, 180, 180, 240)},
+}
 # 用途集の書き方(索引の表と、表の下の要点の項目。developer.md §35.12・§35.13)
 USECASES = {"ja": "docs/users_guide/usecases.md", "en": "docs/en/users_guide/usecases.md"}
 UC_HEADER = {"ja": "| 現象 | 使う章 | 例題・検証 |", "en": "| Phenomenon | Chapters | Examples and tests |"}
@@ -542,7 +554,47 @@ def check_lengths(root: Path) -> tuple[list[str], list[str]]:
                               f"details to the README of the case (developer.md §35.7)")
         if rows == 0:
             errors.append(f"{rel}: no table rows found")
+    errors += check_comparison_lengths(root)
     return errors, notes
+
+
+def check_comparison_lengths(root: Path) -> list[str]:
+    """比較ページの 2 つの表の列ごとの見える字数(COMPARISON_LIMITS。developer.md §35.18)"""
+    errors = []
+    for lang, rel in COMPARISON.items():
+        path = root / rel
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        lines = text(path).split("\n")
+        for header, limits in COMPARISON_LIMITS[lang].items():
+            starts = [i for i, line in enumerate(lines) if line.strip() == header]
+            if len(starts) != 1:
+                errors.append(f"{rel}: expected one table with the header {header}, found {len(starts)}")
+                continue
+            names = table_cells(header)
+            rows = 0
+            for i in range(starts[0] + 1, len(lines)):
+                line = lines[i].strip()
+                if not line.startswith("|"):
+                    break
+                if TABLE_RULE.fullmatch(line):
+                    continue
+                rows += 1
+                cells = table_cells(line)
+                if len(cells) != len(limits):
+                    errors.append(f"{rel}:{i + 1}: {len(cells)} cells, while the header has {len(limits)}")
+                    continue
+                for name, cell, limit in zip(names, cells, limits):
+                    n = len(visible(cell))
+                    if n > limit:
+                        errors.append(f"{rel}:{i + 1}: {visible(cells[0])[:40]}: the {name} cell has {n} visible "
+                                      f"characters, over the limit of {limit}. Keep the cell to the point and move "
+                                      f"details to the notes under the table, the user's guide chapter or Sec. 3 "
+                                      f"(developer.md §35.18)")
+            if rows == 0:
+                errors.append(f"{rel}: no rows under the header {header}")
+    return errors
 
 
 def visible(cell: str) -> str:
