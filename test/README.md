@@ -94,6 +94,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [sewer_wq/](sewer_wq/) | 豪雨で下水道からあふれた下水の大腸菌が、地表で広がって死滅する過程を、水質と管路連続体層の結合で追う回帰 | 管路連続体層 f_gwconduit・水質 fn_wq | ref |
 | [gwbed/](gwbed/) | 河床交換能の上限形と漏水係数形で、河道セルの鉛直の浸透と、河道・非河道間の側方の流量が解析値に一致すること(5 構成。§16.5・§157) | 地下水 f_gwbed(上限形・漏水係数形) | ref・解析 |
 | [gwbank/](gwbank/) | 洪水で河道の水位を上げ下げしたときの河岸貯留と地下水位を、Cooper & Rorabaugh と Hall & Moench の解と比べること(§157) | 地下水 f_gwlateral・河床交換能の漏水係数形 f_gwbed = 2、水位規定セル | 解析 |
+| [gwmound/](gwmound/) | 長方形の浸透域の下の地下水の盛り上がりの成長と減衰を、Hantush の解と比べること(§162) | 地下水 f_gwlateral・Green-Ampt、降雨の分布 prtype = 2 | 解析 |
 | [gwlateral/](gwlateral/) | 地下水の側方流の非線形 Boussinesq と線形化した解を比べ、小山の広がりと帯の起伏の減衰率が離散の予測に合うこと(§16.6) | 地下水 f_gwlateral・f_gw_opening | 解析 |
 | [gwtani/](gwtani/) | 急勾配・薄い土層の斜面に一定の雨を降らせ、飽和の時刻が鉛直到達時間に、定常の地下水位が運動学的な離散解に合うこと(§16.7) | 地下水 f_gwlateral・f_gwlayer2・f_gw_opening | 解析 |
 | [gwwidth/](gwwidth/) | サブグリッド河道幅のセルで、地下と地表の水の受け渡しの体積が保存され、雨の総量と河道幅なしの対照に一致し、蒸発散が PET × 面積 × 時間 に等しいこと(§26.1・§27.1) | 地下水 f_gwlateral・f_gwconduit、河道幅 fn_width、蒸発散 fn_evap、水質 | ref・解析 |
@@ -174,6 +175,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [gtif/](gtif/) | GeoTIFF リーダーの読みテスト資産(圧縮・座標系の各種) | GeoTIFF | 単体テスト |
 | [river_flowline/](river_flowline/) | 河道マスクを標高の落水線に載せ直す前処理で、秩父の 4 つの格子の載せ直し済みのマスクをバイト一致で作り直せること | 前処理 utils/river_flowline | 単体テスト |
 | [fluxline/](fluxline/) | 流量測線の角度掃引で、壁から壁まで横切る測線が総流量に一致し、内部の線分と平行な測線が理論値に合うこと(§24.3) | 計測 fn_record の測線 | 解析 |
+| [recordxy/](recordxy/) | プローブと測線の CSV の見出しの座標が、セル番号指定でも実座標指定でも同じセルの中心の実座標になること(§163) | 計測 fn_record のプローブと測線、地理参照(bil + hdr) | 解析 |
 | Scripts/ | 共通の実行エンジンと比較スクリプト | — | — |
 
 MPI の規律(np=1, 2, 4 が逐次と一致)や確保範囲の検査(gfortran

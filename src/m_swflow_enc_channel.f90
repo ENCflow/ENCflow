@@ -593,7 +593,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
     ! 単純堤防と同じ双方向の堰越流に切り替わる(ポンプの理想化は
     ! 堤防が機能している水位域でのみ意味を持つため)
     if (max(wsr, wsl) > zc) then
-      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      call levee_weir
       call cap_overshoot
     else
       h = max(s%h(il,jl), 0.0)
@@ -611,7 +611,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
         mne1 = 0
       end if
     else if (wsr > zc) then
-      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      call levee_weir
       call cap_overshoot
     else
       uve1 = 0
@@ -620,7 +620,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   case default    ! e_bank_weir
     ! 越流のみ(単純堤防): 双方向とも天端までは不透過、超えたら堰越流
     if (max(wsr, wsl) > zc) then
-      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      call levee_weir
       call cap_overshoot
     else
       uve1 = 0
@@ -629,6 +629,19 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   end select
 
 contains
+  !--------------------------------------------------------------------
+  ! 堤防の天端の堰越流(本間公式)。係数 bank_cw を与えたときだけ係数を変える(省略時は従来の
+  ! 式のまま = 0.35・0.91 の定数の式。C × (0.91/0.35) の形で既定を計算すると 0.91 と最終桁が
+  ! 違い得るため、経路を分ける。§162)
+  !--------------------------------------------------------------------
+  subroutine levee_weir
+    if (opt%bank_cw > -9998.0) then
+      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1, opt%bank_cw)
+    else
+      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+    end if
+  end subroutine
+
   !--------------------------------------------------------------------
   ! 堰流量の追い越し禁止(§68.29 (C')): 堰公式は慣性のない代数則で、潜り
   ! 越流の流量が天端上水深 h2 に比例するため、天端が水面より十分下
@@ -1070,12 +1083,14 @@ end subroutine
 ! 堤防天端の堰越流流束(本間公式。自由/潜りを自動切替)
 !   水位の高い側を上流として流向を決める。h2/h1 = 2/3 で両式は連続
 !----------------------------------------------------------------------
-subroutine bank_weir_flux(gg, wsr, wsl, zc, sgn, uve1, mne1)
+subroutine bank_weir_flux(gg, wsr, wsl, zc, sgn, uve1, mne1, cw)
   real, intent(in) :: gg          ! 重力加速度
   real, intent(in) :: wsr, wsl    ! 河道側・堤内地側の水位
   real, intent(in) :: zc          ! 天端標高
   real, intent(in) :: sgn         ! 堤内地→河道向きの符号(中心→近傍が正)
   real, intent(out) :: uve1, mne1
+  real, intent(in), optional :: cw  ! 自由越流の係数 C(河道の堤防の bank_cw。省略 = 本間の 0.35、潜り越流 0.91。
+                                    !   与えると潜り越流は C × 0.91/0.35 で、切替点 h2/h1 = 2/3 の連続を保つ。§162)
   real :: h1, h2                  ! 天端上の上流側・下流側の越流水深
   real :: dir                     ! 流向の符号(中心→近傍が正)
   real :: u
@@ -1095,11 +1110,19 @@ subroutine bank_weir_flux(gg, wsr, wsl, zc, sgn, uve1, mne1)
     return
   end if
   if (h2 < h1 * (2. / 3.)) then   ! 自由越流
-    u = 0.35 * sqrt(2 * gg * h1)
+    if (present(cw)) then
+      u = cw * sqrt(2 * gg * h1)
+    else
+      u = 0.35 * sqrt(2 * gg * h1)
+    end if
     uve1 = dir * u
     mne1 = dir * u * h1
   else                            ! 潜り越流
-    u = 0.91 * sqrt(2 * gg * (h1 - h2))
+    if (present(cw)) then
+      u = cw * (0.91 / 0.35) * sqrt(2 * gg * (h1 - h2))
+    else
+      u = 0.91 * sqrt(2 * gg * (h1 - h2))
+    end if
     uve1 = dir * u
     mne1 = dir * u * h2
   end if

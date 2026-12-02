@@ -2,13 +2,14 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 889 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 890 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
 | パラメータ | グループ | 章 |
 |---|---|---|
 | bank0 | &list_channel | [河道](channel.md) |
+| bank_cw | &list_channel | [河道](channel.md) |
 | bc_eta_e | &list_bound_edge | [境界条件](boundary.md) |
 | bc_eta_n | &list_bound_edge | [境界条件](boundary.md) |
 | bc_eta_s | &list_bound_edge | [境界条件](boundary.md) |

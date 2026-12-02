@@ -23,7 +23,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
+| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
 | [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
 | [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
@@ -103,12 +103,12 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
+| [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[retention_basin](../../examples/retention_basin/README.md) |
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
-| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md) |
-| [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | — |
+| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md) |
+| [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
 | [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
@@ -149,10 +149,19 @@
   近似し、樋の摩擦を見ない。
 
 <a id="uc-levee-system"></a>**霞堤・越流堤・二線堤・輪中の治水効果**
-- 堤防の仮想壁面(fn_bank・bank0)と開口(f_bank_opening)。越流幅・天端高・開口の位置はデータで与える。
+- 堤防の仮想壁面(fn_bank・bank0)と開口(f_bank_opening)。越流幅・天端高・開口の位置はデータで与える。霞堤の開口は
+  壁を立てない区間(fn_bank の −999)、越流堤は天端の低い区間。
+- 越流は正面越流の本間公式で、横越流と天端の形の違いは係数 bank_cw で一様に変えるだけ。遊水への効き方は
+  [遊水地・調節池の効果](#uc-retention)。
 
 <a id="uc-retention"></a>**遊水地・調節池の効果**
-- 越流堤は堤防(bank)で、流入・排水のゲートはカルバート・ゲートで表す。
+- 越流堤は堤防(bank)の天端の低い区間、排水門はフラップ付きのカルバート(culv_flap)、流入のゲートはカルバートの開度
+  ルール(culv_gate_rule。基準のセルの水位の折れ線)。開発地の調整池のような小さな池は、地形で解かずにダム・湖沼の
+  バケツ(モード 3 のオリフィス)で表せる([雨水貯留浸透施設](#uc-green-infra))。
+- 遊水域を地形で解くと、越流で川の水位が下がる効果と遊水域の中の水の広がりが入り、遊水地なしの計算の水位を使う簡便な
+  貯留計算とは越流量の見積もりが大きく違いうる。越流堤の天端の良し悪しは洪水の形で入れ替わる(計画規模で効く天端が、
+  計画超過ではピークの前に満杯になる)ので、複数の洪水で確かめる([retention_basin](../../examples/retention_basin/README.md))。
+- 予測に基づくゲートの操作、遊水域の中の農地の被害、土砂の堆積は表さない。
 
 <a id="uc-dam-control"></a>**ダムの洪水調節・過去の出水の再現**
 - 操作規則は f_dam_mode で選ぶ。1: 一定量放流(+制限水位 dam_hlim)、2: 一定率一定量放流のピークまで(+dam_qon・
@@ -207,7 +216,7 @@
 | [下水道の排水・噴出を含む内水氾濫](#uc-sewer) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/conduit](../../test/conduit/README.md) |
 | [高潮で吐口が閉じる沿岸の町の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
 | [地下調節池・雨水幹線の貯留効果](#uc-storage-tunnel) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md) |
-| [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | — |
+| [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | [detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/gwmound](../../test/gwmound/README.md) |
 | [下水の噴出による氾濫水の衛生リスク](#uc-sewer-hygiene) | [地下水](gwflow.md)+[水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [地下街・地下鉄駅・地下駐車場への浸水](#uc-underground) | [構造物](structure.md#複数の階をつなぐ地下街地下駐車場) | [underground_mall](../../examples/underground_mall/README.md)<br>[test/floors](../../test/floors/README.md) |
@@ -236,9 +245,15 @@
   支配する系は対象外(連続体近似の前提が崩れる。[地下水](gwflow.md)の「できること・できないこと」)。
 
 <a id="uc-green-infra"></a>**雨水貯留浸透施設・グリーンインフラ・透水性舗装**
-- 貯留は構造物・ため池(rscap)で、浸透は Green-Ampt のパラメータのマップ(fn_gw_ksv・fn_gw_psif)で表す。K_sv は
-  0(完全舗装 = 不浸透)から大きい値(浸透施設)まで、土地利用ごとに与える。
-- 施設の内部の構造は表さない(セル単位の浸透能と貯留)。
+- 貯留は構造物(ダム・湖沼のモード 3 のオリフィスで調整池)・ため池(rscap)で、浸透は Green-Ampt のパラメータのマップ
+  (fn_gw_ksv・fn_gw_psif)で表す。K_sv は 0(完全舗装 = 不浸透)から大きい値(浸透施設)まで、土地利用ごとに与える。
+  調整池の放流先と捕捉の列は、河道幅を持つセルに置けない。
+- 施設の内部の構造は表さない(セル単位の浸透能と貯留)。ため池は浸透しないので、「ためて浸透させる」施設の空隙の
+  貯留は表さない。
+- 調整池は流出の量を減らさず放流を長引かせるので、開発地ごとに基準を満たしても流域の出口で放流が重なりうる。1 つの雨で
+  寸法を決めた調整池は、小さい雨では絞れず、大きい雨では満水になるので、複数の雨で確かめる。浸透は量を減らすが、地下水位が
+  浅いと土層が満ちて、その後の強い雨には効かない(側方流 f_gwlateral。地下水の盛り上がりの検定は
+  [test/gwmound](../../test/gwmound/README.md))。
 
 <a id="uc-sewer-hygiene"></a>**下水の噴出による氾濫水の衛生リスク(大腸菌など)**
 - 管路連続体層と水質の連携。wq_gwc_conc(噴出・吐口の水の固定濃度)と一次減衰(T90 → wq_k20)。

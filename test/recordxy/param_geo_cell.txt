@@ -1,0 +1,46 @@
+!======================================================================
+! recordxy: 計測の CSV の見出しの座標(地理参照・セル番号指定。developer.md §163)
+!   8 列 × 12 行(Δx = 100 m、Δy = 50 m)の平らな地表に、セルごとに違う初期水深 1.0 + 0.01 i + 0.1 j (m)。
+!   同じ 4 点のプローブと 3 本の測線を、セル番号で指定する(param_geo_xy.txt は同じセルを実座標で指定)。
+!   Check_recordxy.py が、見出しの座標・セル番号と最初の記録の水深を、もう一方の指定の計算と比べる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 1.0                  ! 時間刻み (s)
+  t0 = 0
+  tt = 4                    ! 計算終了時刻 (s)
+  dt_disp = 4
+  dt_file = 4
+  dt_recrd = 1              ! プローブ・測線の記録の間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_record = '-'
+  dir_data = 'data_recordxy'
+  dir_result = 'result_geo_cell'
+  f_input_mode = 2          ! bil + hdr(地理参照)
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.bil'    ! 初期水深の分布(make_input.py)
+/
+
+&list_geoinfo
+  f_ztype = 1
+  fn_z = 'z.bil'            ! 地盤高(z.hdr の地理参照: 北西隅の外縁 (500000, 4000600)。nx・ny・dx・dy も hdr から)
+  f_masktype = 0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_record
+  pbxytype = 0              ! セル番号 (ix, iy)。西の列・北の行が 1
+  pbxy(:,1) = 1, 1                      ! 北西の隅
+  pbxy(:,2) = 8, 12                     ! 南東の隅
+  pbxy(:,3) = 3, 2
+  pbxy(:,4) = 6, 9
+  flxytype = 0              ! セル番号 (ixR, iyR, ixL, iyL)
+  flxy(:,1) = 2, 1, 2, 12   ! 南北の測線
+  flxy(:,2) = 1, 5, 8, 5    ! 東西の測線
+  flxy(:,3) = 2, 3, 7, 11   ! 斜めの測線
+/

@@ -36,6 +36,18 @@ formula gives too much discharge and oscillates, which is why the
 submerged branch is needed for levee overtopping ([channels](channel.md)).
 The flow goes from the higher to the lower level.
 
+**Levee overflow coefficient (`bank_cw`) and side overflow.** For the levees of the channel, giving `bank_cw`
+replaces the free-overflow coefficient 0.35 with that value $`C`$ and the submerged-overflow coefficient with
+$`C \times 0.91/0.35`$ (the same proportional form as `culv_cw` of culverts; when omitted, Honma's values stay and the
+discharge is bit-identical to before). Where water overflows sideways along the river, as at an overflow levee, the
+speed of the river flow changes the discharge. According to Subramanya & Awasthy (1972), the De Marchi coefficient of
+a sharp-crested side weir in subcritical flow is $`C_d = 0.864\sqrt{(1 - F^2)/(2 + F^2)}`$ ($`F`$ is the Froude
+number of the river flow; the discharge is $`q = (2/3)\,C_d\sqrt{2g}\,h^{3/2}`$)[^subramanya72], and the coefficient
+in the Honma form, $`C = (2/3)\,C_d`$, is 0.38, 0.36 and 0.33 for $`F`$ = 0.3, 0.4 and 0.5. In the subcritical range
+of floods this is close to Honma's 0.35, so the default is unchanged; the uncertainty of the coefficient, including the
+shape of the crest and the treatment of submergence, is checked with runs that change `bank_cw` (example
+[retention_basin](../../../examples/retention_basin/en/README.md)).
+
 ![Weir formula and the three culvert regimes](../../figs/hydraulics_laws_en.png)
 
 ## 2. Culverts (sluices)
@@ -417,6 +429,7 @@ are the Honma values of §1 and are not user parameters.
 ## References
 
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
+[^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188 (bibliographic data and the presentation of the formula in secondary sources checked; the paper itself not checked. Relation between the De Marchi coefficient of side weirs in subcritical flow and the Froude number)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)

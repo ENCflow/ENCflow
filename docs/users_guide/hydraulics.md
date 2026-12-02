@@ -28,6 +28,16 @@ $`q`$ は単位幅流量で、切替点 $`h_2/h_1 = 2/3`$ で両式は連続で�
 堤防越流([河道](channel.md))ではこの潜り式が要ります。流向は水位の
 高い側から低い側です。
 
+**堤防の越流の係数(`bank_cw`)と横越流。** 河道の堤防の越流は、`bank_cw` を与えると自由越流の係数
+0.35 をその値 $`C`$ に、潜り越流の係数を $`C \times 0.91/0.35`$ に置き換えます(カルバートの `culv_cw` と同じ
+比例の形。省略すると本間のままで、流量は従来とビット同一)。越流堤のように川に沿って横から越流する所では、
+川の流れの速さが越流量を変えます。鋭縁の横越流堰の De Marchi の係数は、Subramanya & Awasthy (1972) によると
+常流で $`C_d = 0.864\sqrt{(1 - F^2)/(2 + F^2)}`$($`F`$ は川の流れのフルード数、流量は
+$`q = (2/3)\,C_d\sqrt{2g}\,h^{3/2}`$)で[^subramanya72]、本間の形の係数 $`C = (2/3)\,C_d`$ は
+$`F`$ = 0.3・0.4・0.5 で 0.38・0.36・0.33 になります。洪水の常流の範囲では本間の 0.35 に近いので既定は
+変えず、天端の形・潜りの扱いを含めた係数の不確かさを、`bank_cw` を変えた計算で確かめます(例題
+[retention_basin](../../examples/retention_basin/README.md))。
+
 ![堰の式とカルバートの 3 レジーム](../figs/hydraulics_laws.png)
 
 ## 2. カルバート(樋管・樋門)
@@ -352,6 +362,7 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 ## 参考文献
 
 [^honma40]: 本間仁 (1940): 低溢流堰堤の流量係数. 土木学会誌, 26(6), 635–645; 26(9), 849–862.(本間公式。係数 0.35・0.91)
+[^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188(書誌と、二次資料の式の紹介を確認。本文は未確認。常流の横越流堰の De Marchi の係数とフルード数の関係)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026.(暗渠の流入損失係数・管路摩擦)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill.(限界流の段落ち、Manning 則の通水能)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164.(Flather 放射条件)

@@ -43,7 +43,8 @@ Even with real coordinates, a probe records **the value of the cell containing
 the point**. It does not interpolate a point value from surrounding cells.
 
 Output is one file per point, e.g. `result/probes/probe0001.csv`. Columns are
-time (hour/min), ground elevation z, depth h, velocities u, v, |V|,
+time (hour/min), ground elevation z, depth h, velocities u, v, |V| (u positive
+east, v positive south; [Input and output](io.md#common-raster-conventions)),
 **discharge per unit width q (m²/s)**, subsurface storage hg, suspended
 sediment hs, and soil depth sd. Water quality adds concentration C (mg/L)
 and surface load cq (g/m²). A mixed-size bed (f_bedmix) adds the mean grain
@@ -55,6 +56,17 @@ A probe may also be placed on a sea cell of the sea mask (fn_sw), but there
 z is tide − hsea0 (changing with the tide), h is hsea0 (constant) and u, v
 and q are 0; they are not the terrain or the sea depth (z + h is the tide
 level; see [Tide](tide.md)).
+
+The lines starting with `#` at the top of the file are the header: the probe
+number, the real coordinates x and y of the location, the ground elevation z,
+the cell indices ix and iy, and the column names. The real coordinates are in
+the same system as for real-coordinate input (pbxytype=1; x positive east, y
+positive north; absolute coordinates with a georeference, otherwise local
+coordinates with the origin at the south-west corner). They are the center of
+the cell for cell-index input and the given coordinates for real-coordinate
+input. On a latitude–longitude grid they are in degrees and written with only
+3 decimals (about 100 m; the unit label stays (m)), so check the location with
+the cell indices.
 
 ## Flux transects (time series of crossing discharge)
 
@@ -124,6 +136,11 @@ are time (hour/min), Q (m³/s), Hmax (m) and Vmax (m/s) over the sampled
 cells, and B (m). B is `abs(Q / Hmax / Vmax)`, or zero if the product of
 Hmax and Vmax is zero; it is not a direct measurement of channel width.
 Water quality adds load flux L (g/s) and cumulative load Lcum (kg).
+The lines starting with `#` (the header) are the transect number, the real
+coordinates of both ends xR, yR, xL, yL, the cell indices of both ends, the
+length of the transect (m) and the column names. The real coordinates are in
+the same system as in the probe header: the centers of the end cells for
+cell-index input and the given end points for real-coordinate input.
 
 Discharge transferred through structures such as culverts does not register
 on transects ([structures](structure.md)). For a transect crossing the

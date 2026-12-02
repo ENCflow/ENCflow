@@ -30,7 +30,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[benchmark](../../../examples/benchmark/en/README.md)<br>[source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/vshaped](../../../test/vshaped/en/README.md)<br>[test/hillslope](../../../test/hillslope/en/README.md) |
+| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[benchmark](../../../examples/benchmark/en/README.md)<br>[source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[test/vshaped](../../../test/vshaped/en/README.md)<br>[test/hillslope](../../../test/hillslope/en/README.md) |
 | [Growth and shrinkage of runoff source areas (saturated valley floors)](#uc-source-area) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/gwtani](../../../test/gwtani/en/README.md)<br>[test/gwlateral](../../../test/gwlateral/en/README.md) |
 | [Hillslope runoff (vertical unsaturated flow)](#uc-vz) | [Vertical unsaturated flow (VZ) runoff](vz.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[test/vzcol](../../../test/vzcol/en/README.md)<br>[test/vzzone](../../../test/vzzone/en/README.md) |
 | [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/sfzone](../../../test/sfzone/en/README.md) |
@@ -120,12 +120,12 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
+| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
 | [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
-| [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md) |
-| [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | — |
+| [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
+| [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
 | [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
@@ -172,10 +172,24 @@ in Part I of the user's guide.
 
 <a id="uc-levee-system"></a>**Open levees, overflow levees, secondary levees and ring levees**
 - Virtual levee walls (fn_bank, bank0) and openings (f_bank_opening). Give the overflow width, crest height and opening
-  positions from data.
+  positions from data. The gap of an open (kasumi) levee is a stretch with no wall (−999 in fn_bank), and an overflow
+  levee is a stretch with a lower crest.
+- The overflow is the Honma formula for frontal overflow; side overflow and the crest shape can only be changed
+  uniformly with the coefficient bank_cw. For how the stored water works, see
+  [Retention basins and detention ponds](#uc-retention).
 
 <a id="uc-retention"></a>**Retention basins and detention ponds**
-- The overflow levee is a levee (bank), and the inlet and outlet gates are culverts and gates.
+- The overflow levee is a stretch of a levee (bank) with a lower crest, the drain gate is a culvert with a flap
+  (culv_flap), and an inlet gate is the opening rule of a culvert (culv_gate_rule; a polyline of the water level at a
+  reference cell). Small ponds such as detention ponds of development sites can be represented by the bucket of dams
+  and lakes (mode 3 with an orifice) instead of the terrain ([storage and infiltration facilities](#uc-green-infra)).
+- Resolving the storage area by the terrain includes the drawdown of the river level by the overflow and the spreading
+  of water in the area, so the overflow can differ much from a simple storage calculation that uses the water level of
+  a run without the basin. Which crest height works best changes with the shape of the flood (a crest that works for
+  the design flood fills up before the peak of a larger one), so check with several floods
+  ([retention_basin](../../../examples/retention_basin/en/README.md)).
+- Gate operation based on forecasts, damage to farmland in the storage area and sediment deposition are not
+  represented.
 
 <a id="uc-dam-control"></a>**Flood control by dams, replay of past floods**
 - Choose the operation rule with f_dam_mode. 1: constant outflow (+ limit level dam_hlim); 2: constant rate and constant
@@ -240,7 +254,7 @@ in Part I of the user's guide.
 | [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/conduit](../../../test/conduit/en/README.md) |
 | [Pluvial flooding of a coastal town when the surge closes the outfalls](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
 | [Storage of underground tanks and storm-water trunks](#uc-storage-tunnel) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) |
-| [Storage and infiltration facilities, green infrastructure](#uc-green-infra) | [Structures](structure.md) + [Groundwater](gwflow.md) | — |
+| [Storage and infiltration facilities, green infrastructure](#uc-green-infra) | [Structures](structure.md) + [Groundwater](gwflow.md) | [detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[test/gwmound](../../../test/gwmound/en/README.md) |
 | [Sanitary risk of flood water from sewer surcharge](#uc-sewer-hygiene) | [Groundwater](gwflow.md) + [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Destruction of houses in a town and debris](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Inundation of underground malls, subway stations and parking garages](#uc-underground) | [Structures](structure.md#joining-several-floors-underground-malls-and-parking-garages) | [underground_mall](../../../examples/underground_mall/en/README.md)<br>[test/floors](../../../test/floors/en/README.md) |
@@ -274,9 +288,18 @@ in Part I of the user's guide.
   breaks down; "What it can and cannot do" in [Groundwater](gwflow.md)).
 
 <a id="uc-green-infra"></a>**Storage and infiltration facilities, green infrastructure, permeable pavement**
-- Storage by structures and ponds (rscap), infiltration by maps of the Green-Ampt parameters (fn_gw_ksv, fn_gw_psif). Give
-  K_sv by land use, from 0 (fully paved = impermeable) to large values (infiltration facilities).
-- The inner structure of facilities is not represented (infiltration capacity and storage per cell).
+- Storage by structures (detention ponds as dams and lakes in mode 3 with an orifice) and ponds (rscap), infiltration by
+  maps of the Green-Ampt parameters (fn_gw_ksv, fn_gw_psif). Give K_sv by land use, from 0 (fully paved = impermeable)
+  to large values (infiltration facilities). The release cells and capture rows of detention ponds cannot be cells with
+  a channel width.
+- The inner structure of facilities is not represented (infiltration capacity and storage per cell). Ponds (rscap) do
+  not infiltrate, so the storage in the voids of facilities that store water and let it infiltrate is not represented.
+- Detention ponds do not reduce the runoff volume but prolong the release, so the releases can overlap at the
+  catchment outlet even when each site meets its criterion. Ponds sized with one storm do not throttle a small storm
+  and fill up in a large one, so check them with several storms. Infiltration reduces the volume, but with a shallow
+  water table the soil layer fills up, and a later burst is not reduced (lateral flow f_gwlateral; the groundwater
+  mound is verified by
+  [test/gwmound](../../../test/gwmound/en/README.md)).
 
 <a id="uc-sewer-hygiene"></a>**Sanitary risk of flood water from sewer surcharge (E. coli etc.)**
 - The conduit continuum layer with water quality: wq_gwc_conc (fixed concentration of surcharge and outfall water) and

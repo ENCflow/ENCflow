@@ -39,6 +39,12 @@ directories to preserve results from separate runs.
 - The matrix order puts the **first row at the northern edge** (rows =
   y direction, north to south; columns = x direction, west to east).
   This is the same orientation as GIS rasters and paper maps.
+- The y components of velocity and unit-width discharge (v, n) are
+  **positive south**, in the same direction as the row order (the x
+  components u, m are positive east). This is opposite to the real y
+  coordinate (positive north; [Coordinate systems](coordinates.md)), so
+  change the sign of v and n to make north positive. The flow direction Qd
+  is the angle clockwise from east (+π/2 for flow toward the south).
 - The mapping between cells and array entries is shared. Numerical
   storage precision and georeferencing differ between formats.
 
@@ -173,9 +179,9 @@ lists the main outputs.
 | f_out_h | 1 | H | depth (m) (with the fresh/salt layers enabled, the surface salt-layer thickness Hss is also written) |
 | f_out_e | 0 | E | water level (relative to datum) (m) |
 | f_out_z | 0 | Z | ground elevation (m) (even when off, Z0000 is always written; for the time evolution of landform-change runs) |
-| f_out_u / f_out_v | 0 | u / v | velocity in the x / y direction (m/s) |
+| f_out_u / f_out_v | 0 | u / v | velocity in the x direction (positive east) / y direction (positive south) (m/s) |
 | f_out_vv | 0 | V | velocity magnitude (m/s) |
-| f_out_m / f_out_n | 0 | m / n | unit-width discharge in the x / y direction (m2/s) |
+| f_out_m / f_out_n | 0 | m / n | unit-width discharge in the x direction (positive east) / y direction (positive south) (m2/s) |
 | f_out_qq | 0 | Q | discharge magnitude (m2/s) |
 | f_out_qc | 0 | Qc | cumulative discharge |
 | f_out_qd | 0 | Qd | flow direction (needed by utils/rerecord) |
@@ -359,7 +365,7 @@ come from `FILENUMBER.csv`.
 | Water level (elevation) | flag or computed | E (f_out_e) | E = Z + H, with Z from Z0000 (or the Z of the same time under morphodynamics) |
 | Flow speed | flag or computed | V (f_out_vv), components u / v (f_out_u / v) | V = √(u² + v²) |
 | Unit-width discharge | flag or computed | Q (f_out_qq), components m / n (f_out_m / n) | Q = √(m² + n²); Q ≈ H × V |
-| Flow direction | flag or computed | Qd (f_out_qd) | angle from the x axis (rad, −π to π); atan2(v, u) from u, v gives the same |
+| Flow direction | flag or computed | Qd (f_out_qd) | angle from the x axis (east) (rad, −π to π); v is positive south, so on a north-up map the angle is clockwise (+π/2 for flow toward the south); atan2(v, u) from u, v gives the same |
 | Maximum speed / discharge with time and direction | flag | V9999 (f_out_vvmax), Q9999 / Qt9999 / Qd9999 (f_out_qqmax family) | — |
 | Fluid force (building damage index) | flag or computed | F9999 (f_out_fmax), Fd9999 (f_out_fdmax) | run maximum is F9999; the instantaneous value is H × V² (clear water only; see the definitions of F9999 / Fd9999 for mixtures, driftwood and debris). × 1000 for force per unit width (N/m) |
 | Inundation duration / arrival time | computed | — (the H series) | duration = number of frames above a threshold (e.g. 0.01 m) × dt_file; arrival = time of the first frame above it. Use a fine dt_file |

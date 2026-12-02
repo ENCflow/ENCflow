@@ -114,7 +114,16 @@ Notes when giving the height with a distribution file `fn_bank`:
 | f_bank_datum | 1 | datum of the height. 0: bed (after incision), 1: landside cell elevation (recommended), 2: absolute elevation |
 | f_bank_aggr | 0 | aggregation of the crest for datum=1. 0: mean of the adjacent landside cells (noise suppression), 1: minimum (faithful to overtopping onset), 2: maximum (conservative) |
 | f_bank_mode | 0 | hydraulic mode. 0: overtopping only (impermeable up to the crest in both directions), 1: sluice gate (check valve; below the crest passes landside -> channel only, and once the channel level exceeds the crest it overtops like mode 0), 2: forced drainage (for compatibility and experiments; for real-world pumping stations use the pumps of the [structures chapter](structure.md)) |
+| bank_cw | 0.35 (Honma) | free-overflow coefficient C of the levee overflow. The submerged-overflow coefficient becomes C × 0.91/0.35 (continuous at the switch). (0, 1]. When omitted, the Honma formula stays and the discharge is bit-identical to before. It applies only to the levees of the channel; coastal seawalls and paddy bunds keep the Honma formula |
 | f_bank_opening | 1 | opening correction that reallocates the passage width of openings blocked by levee walls to the open channel-channel edges of the same cross-section (corrects the under-conveyance of one-cell channels regardless of orientation; 0 is for comparison with the old behavior; [the explanation](channel_models.md) §1) |
+
+**Overflow coefficient (bank_cw)**: Honma's coefficients 0.35 and 0.91 are values for a broad weir overflowed from
+the front. Where water overflows sideways along the river (side overflow), as at an overflow levee, and where the crest
+has a different shape, the discharge coefficient changes. `bank_cw` lets you check the sensitivity to the coefficient
+(the default keeps Honma's values). With the side-weir formula of Subramanya & Awasthy (1972), the coefficient in the
+Honma form is 0.33–0.38 for Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) §1). The
+example [retention_basin](../../../examples/retention_basin/en/README.md) compares with a run whose overflow-levee
+coefficient is 20 % smaller.
 
 **Outputs for this section**: levee heights are not written. Check overtopping with the landward `H0001...` and the Q of a transect on the landward side ([Output and monitoring](#output-and-monitoring)).
 
@@ -501,6 +510,7 @@ written as fields.
 - [examples/coarse_channel](../../../examples/coarse_channel/en/README.md): ways of making the channel mask and channel width that represent a river on a coarse grid, compared over river width, direction to the grid, bends, connectivity of the channel mask and water beside the channel (the basis of [making the channel mask and width](#making-the-channel-mask-and-width-coarse-grids)).
 - Supplement 1 of [examples/confluence_backwater](../../../examples/confluence_backwater/en/README.md): backwater flooding at a confluence computed on a coarse grid (Δx = 100 m), with three ways of making the channel mask (simple, covered fraction as is, corrected) compared with the fine grid.
 - The supplement of [examples/benchmark/v-shaped](../../../examples/benchmark/v-shaped/en/README.md): a 20 m wide channel on a 40 m grid, with and without the channel mask and the sub-grid channel width (fn_width), compared with the kinematic-wave theory in the outlet discharge and the channel depth (an example of the rise and the depth approaching the theory on a grid coarser than the channel).
+- [examples/retention_basin](../../../examples/retention_basin/en/README.md): river water is let into the same storage area through a natural levee, the gap of a kasumi levee or an overflow levee (three crest heights), given by the distribution of the levee crest, and the downstream peaks of five floods are compared. It also shows the sensitivity to the overflow coefficient `bank_cw` and the difference from a simple storage calculation that uses the water level without the basin.
 - Format samples: [examples/List_samples/list_channel.txt](../../../examples/List_samples/en/list_channel.txt)
 - Seawalls (fn_seawall) are the coastal application of the same
   virtual-wall mechanism, configured in the [geographic information
