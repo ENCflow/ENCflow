@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "86e2a0393735f8bb32abea24cb0bcfd812e7b99ddfc0491c8c39395f4c8d00ad",
-      "target_sha256": "366a7e10cf629474cc09303b755daee01ca6aa55723caeb2d71f5e63d59b706b",
-      "reviewer": "Claude (Claude Code session; mixed-size stage 2a (suspended load linked to class 1, Dm probe column, D84 from the composition): the new and changed parts compared side by side with the Japanese source; parameters, messages and numbers checked against the code and the test runs)",
+      "source_sha256": "75ffa49641b56d4183d042d52c28df131f5643156e9f7e9af0f7c7b69fc7dc6e",
+      "target_sha256": "d3a3b54c00e11d99af8253613016518bbd9bc997e759d9eb9ad93ec4b195ca9b",
+      "reviewer": "Claude (Claude Code session; the new paragraphs on the header lines of the probe and transect CSVs compared side by side with the Japanese source; the rest of the file unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-24"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/users_guide/restart.md",
@@ -5243,9 +5243,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "2f6f6ea5aa98778d39e9122642840d08f7e55090d6a272bf5456d0e002665e6f",
-      "target_sha256": "c212b390f69dbeec0eb6434785de0e217f7e4cfb84e22bef3690bd94148a1b95",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "efee427aacf5ea8658c96ef209ef0a8339e7c932c82cc6782cef1e58b3641fa8",
+      "target_sha256": "25eb235e6d5ab88755027c129b3fb896ad5113ba21e00595607ee5afd25d7f6e",
+      "reviewer": "Claude (Claude Code session; the recordxy row compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -6499,6 +6499,15 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
       "method": "assistant",
       "reviewed_on": "2026-10-24"
+    },
+    {
+      "source": "test/recordxy/README.md",
+      "target": "test/recordxy/en/README.md",
+      "source_sha256": "c9e4d97c7a67e131fe472ebded03ccca578d2324b123e099b4648aa325f8d932",
+      "target_sha256": "c14d035541b8b07c127d37124bf9c0e78b5b74e05aedc0912c54b3fd3714d547",
+      "reviewer": "Claude (Claude Code session; written together with the Japanese source and compared side by side; checks and numbers verified against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "test/repose/README.md",

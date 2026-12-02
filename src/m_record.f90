@@ -57,7 +57,8 @@ module m_record
 
 
   type t_probe
-    real :: xy(1:2)                        ! 測点の実座標(m)
+    real :: xy(1:2)                        ! 測点の実座標(見出し用。x 東・y 北が正。地理参照があれば絶対座標、
+                                           !   なければ南西端原点。セル番号指定はセル中心。§162)
     integer :: ixy(1:2)                    ! 測点のセルの座標
     real :: z                              ! 測点の標高
     real :: tp                             ! 最大流量の発生時刻(s)
@@ -80,7 +81,8 @@ module m_record
     ! (連続系の法線 (−Δy, Δx)/L との内積に一致)
     real :: trlen                          ! 測線の長さ(m。両端セルの外縁まで延長した
                                            !   直線長。報告用=計測には使わない)
-    real :: xy0(1:4)                       ! 測線の両端セル中心の実座標(m)
+    real :: xy0(1:4)                       ! 測線の両端の実座標(見出し用。プローブと同じ座標系。セル番号指定は
+                                           !   両端セルの中心、実座標指定は与えた座標。§162)
     integer :: ixy0(1:4)                   ! 測線の両端点のセルの座標
     integer :: major = 1                   ! 長手軸 (1:x, 2:y)
     real :: ct = 0.0                       ! 踏面の係数(法線符号×長手セル幅 m)
@@ -208,11 +210,11 @@ subroutine set_probe
   allocate(r%probe(1:npb))
   do i = 1, npb
     if (pbxytype == 0) then
-      ! 設定ファイルでセルの座標を指定
+      ! 設定ファイルでセルの座標を指定。見出しの x, y はそのセルの中心の実座標(実座標指定と
+      ! 同じ座標系。2026-12-02 まで y は北の縁からの距離だった。§162)
       ix = nint(pbxy(1,i))
       iy = nint(pbxy(2,i))
-      x = (ix - 0.5) * g%dx 
-      y = (iy - 0.5) * g%dy
+      call cell_center_xy(ix, iy, x, y)
     else
       ! 実座標指定(x 東・y 北が正。地理参照があれば絶対座標、
       ! なければ南西端原点のローカル座標。§36)
@@ -303,15 +305,14 @@ subroutine set_flux
       call set_flux_segment(i)
       cycle
     end if
-    ! セル番号指定(両端セルの中心を結ぶ DDA 階段面)
+    ! セル番号指定(両端セルの中心を結ぶ DDA 階段面)。見出しの xR, yR, xL, yL は両端セルの
+    ! 中心の実座標(プローブと同じ。§162)。DDA と測線の長さはセル番号から決める
     ix0 = nint(flxy(1,i))
     iy0 = nint(flxy(2,i))
     ix1 = nint(flxy(3,i))
     iy1 = nint(flxy(4,i))
-    x0 = (ix0 - 0.5) * g%dx
-    y0 = (iy0 - 0.5) * g%dy
-    x1 = (ix1 - 0.5) * g%dx
-    y1 = (iy1 - 0.5) * g%dy
+    call cell_center_xy(ix0, iy0, x0, y0)
+    call cell_center_xy(ix1, iy1, x1, y1)
     if (ix0 < 1 .or. ix0 > g%nx .or. iy0 < 1 .or. iy0 > g%ny) then
       write(msg, '("list_record: point R of flux ",i0," is outside the domain:",2f15.2,2i7)') &
             i, x0, y0, ix0, iy0
@@ -457,6 +458,25 @@ subroutine resolve_xy(x, y, xi, yi, ix, iy, absol)
   end if
   ix = floor(xi / g%dx) + 1
   iy = floor(yi / g%dy) + 1
+end subroutine
+
+!---------------------------------------------------------------------
+! セル (ix, iy) の中心の実座標(resolve_xy の逆。プローブ・測線の見出しと
+! 案内の表示用。§162)
+!   x 東・y 北が正。地理参照があれば絶対座標(投影座標なら m、経緯度格子
+!   なら度)、なければ南西端原点のローカル座標 (m)。範囲外の番号でも式の
+!   値を返す(範囲は呼び出し側が検査して停止する)
+!---------------------------------------------------------------------
+subroutine cell_center_xy(ix, iy, x, y)
+  integer, intent(in) :: ix, iy
+  real, intent(out) :: x, y
+  if (g%gr%active) then
+    x = real(g%gr%xul + (real(ix, real64) - 0.5_real64) * g%gr%csx)
+    y = real(g%gr%yul - (real(iy, real64) - 0.5_real64) * g%gr%csy)
+  else
+    x = (ix - 0.5) * g%dx
+    y = g%ly - (iy - 0.5) * g%dy
+  end if
 end subroutine
 
 !---------------------------------------------------------------------

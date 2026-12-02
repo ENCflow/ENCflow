@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""test/recordxy の検定: 計測の CSV の見出しの座標(developer.md §162)。
+
+  python3 Check_recordxy.py <local|geo> <セル番号指定の結果> <実座標指定の結果>
+
+同じ 4 点のプローブと 3 本の測線を、セル番号で指定した計算(pbxytype = flxytype = 0)と、そのセルの中心の
+実座標で指定した計算(pbxytype = flxytype = 1)の CSV を比べる。
+
+  1. 見出しのセル番号(ix, iy。測線は ixR, iyR, ixL, iyL)が、指定したセル番号に一致する(実座標の計算では、
+     座標から求めたセル番号が同じセルになる)
+  2. 見出しの座標(x, y。測線は xR, yR, xL, yL)が、どちらの計算でも、そのセルの中心の実座標(x 東・y 北が正)
+     に一致する。ローカル座標は ((i − 0.5) Δx, (ny − j + 0.5) Δy)(南西端が原点)、地理参照は北西隅の外縁
+     (xul, yul) から (xul + (i − 0.5) Δx, yul − (j − 0.5) Δy)。見出しは小数 3 桁で書かれるので、差 0.0015 以下
+  3. プローブの最初の記録(t = 0)の水深が、そのセルの初期水深 1.0 + 0.01 i + 0.1 j に一致する(記録したのが、
+     西から i 列目・北から j 行目のセル)
+  4. 2 つの計算のプローブの記録(# で始まらない行)が全行一致する(同じセルを記録する)
+CI のランナーで回すので標準ライブラリだけで書く(developer.md §10)。
+"""
+import os
+import sys
+
+NX, NY = 8, 12
+DX, DY = 100.0, 50.0
+ORIGIN = {'local': None, 'geo': (500000.0, 4000600.0)}   # 地理参照の北西隅の外縁
+PROBES = [(1, 1), (8, 12), (3, 2), (6, 9)]
+FLUXES = [((2, 1), (2, 12)), ((1, 5), (8, 5)), ((2, 3), (7, 11))]
+TOL_XY = 0.0015
+
+
+def center(mode, i, j):
+    """セル (i, j) の中心の実座標"""
+    if ORIGIN[mode] is None:
+        return (i - 0.5) * DX, (NY - j + 0.5) * DY
+    xul, yul = ORIGIN[mode]
+    return xul + (i - 0.5) * DX, yul - (j - 0.5) * DY
+
+
+def h0(i, j):
+    return 1.0 + 0.01 * i + 0.1 * j
+
+
+def read_csv(path):
+    """見出し {名前: [値]} と、記録の行(文字列のまま)と、列名の行"""
+    head, rows, cols = {}, [], None
+    with open(path) as f:
+        for line in f:
+            line = line.rstrip('\n')
+            if line.startswith('#'):
+                if '=,' in line:
+                    key, val = line[1:].split('=,', 1)
+                    head[key.strip()] = [v.strip() for v in val.split(',')]
+                else:
+                    cols = [c.strip() for c in line[1:].split(',')]
+            elif line.strip():
+                rows.append(line)
+    return head, rows, cols
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] not in ORIGIN:
+        print(__doc__)
+        sys.exit(2)
+    mode, rcell, rxy = sys.argv[1:]
+    ng = 0
+
+    def check(cond, msg):
+        nonlocal ng
+        print(('  ok   ' if cond else '  NG   ') + msg)
+        if not cond:
+            ng += 1
+
+    print('recordxy (%s): %s (cell indices) vs %s (real coordinates)' % (mode, rcell, rxy))
+    for k, (i, j) in enumerate(PROBES, 1):
+        xe, ye = center(mode, i, j)
+        got = {}
+        for tag, rdir in (('cell', rcell), ('xy', rxy)):
+            head, rows, cols = read_csv(os.path.join(rdir, 'probes', 'probe%04d.csv' % k))
+            ix, iy = int(head['ix'][0]), int(head['iy'][0])
+            x, y = float(head['x(m)'][0]), float(head['y(m)'][0])
+            hcol = cols.index('h(m)')
+            hfirst = float(rows[0].split(',')[hcol])
+            check((ix, iy) == (i, j), 'probe %d (%s): cell (%d, %d), expected (%d, %d)' % (k, tag, ix, iy, i, j))
+            check(abs(x - xe) <= TOL_XY and abs(y - ye) <= TOL_XY,
+                  'probe %d (%s): header (x, y) = (%.3f, %.3f), cell center (%.3f, %.3f)' % (k, tag, x, y, xe, ye))
+            check(abs(hfirst - h0(i, j)) < 1e-4,
+                  'probe %d (%s): first recorded depth %.5f m, initial depth of cell (%d, %d) %.5f m'
+                  % (k, tag, hfirst, i, j, h0(i, j)))
+            got[tag] = rows
+        check(got['cell'] == got['xy'], 'probe %d: all %d records identical between the two specifications'
+              % (k, len(got['cell'])))
+
+    for k, ((i0, j0), (i1, j1)) in enumerate(FLUXES, 1):
+        e = center(mode, i0, j0) + center(mode, i1, j1)
+        for tag, rdir in (('cell', rcell), ('xy', rxy)):
+            head, rows, cols = read_csv(os.path.join(rdir, 'fluxes', 'flux%04d.csv' % k))
+            ixy = tuple(int(v) for v in head['ixR, iyR, ixL, iyL'])
+            xy = [float(v) for v in head['xR, yR, xL, yL(m)']]
+            check(ixy == (i0, j0, i1, j1), 'flux %d (%s): cells %s, expected %s' % (k, tag, ixy, (i0, j0, i1, j1)))
+            check(max(abs(a - b) for a, b in zip(xy, e)) <= TOL_XY,
+                  'flux %d (%s): header (xR, yR, xL, yL) = (%s), cell centers (%s)'
+                  % (k, tag, ', '.join('%.3f' % v for v in xy), ', '.join('%.3f' % v for v in e)))
+
+    if ng:
+        print('=== recordxy check (%s) FAIL: %d item(s) ===' % (mode, ng))
+        sys.exit(1)
+    print('=== recordxy check (%s) PASS ===' % mode)
+
+
+if __name__ == '__main__':
+    main()
