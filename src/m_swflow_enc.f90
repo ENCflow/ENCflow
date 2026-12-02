@@ -154,6 +154,8 @@ module m_swflow_enc
                                             !   頭打ち。cap_he_climb。§110.24)。list_enc の 4(既定)は、
                                             !   init が 3 と cap_cellmean に直す
     integer :: f_bank_mode                    ! 堤防の水理モード(下の e_bank_*)
+    real :: bank_cw = -9999.0                 ! 堤防の越流の自由越流の係数 C(-9998 以下 = 未指定 = 本間の
+                                            !   0.35・0.91 の式のまま。指定時は潜り越流を C × 0.91/0.35。§161)
     integer :: f_diffusion_term               ! 拡散項の計算 (0:無効, 1:定数, 2:ゼロ方程式)
     logical :: have_diff = .false.            ! 拡散項を計算する(f_diffusion_term > 0、nh_break_visc > 0
                                             !   または wf_break_visc > 0。init が設定)
@@ -1117,6 +1119,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 河道条件ファイルから堤防の水理モードを読む(未指定ならデフォルト値)
   if (len_trim(p%fn_channel) > 0) call list_channel_read(p, chlist)
   opt%f_bank_mode = chlist%f_bank_mode
+  opt%bank_cw = chlist%bank_cw
   opt%f_bank_opening = chlist%f_bank_opening
   opt%f_channel_advection = chlist%f_channel_advection
 
@@ -1138,6 +1141,18 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (opt%f_bank_mode < e_bank_weir .or. opt%f_bank_mode > e_bank_pump) then
     call par_stop("list_channel: f_bank_mode must be 0(overtopping only), " &
                   //"1(one-way sluice) or 2(forced drainage)")
+  end if
+  if (opt%bank_cw > -9998.0) then
+    ! 堤防の越流の係数(§161)。河道の堤防(fn_bank・bank0)だけに掛かり、海岸堤防と水田の畦畔は本間のまま
+    if (opt%bank_cw <= 0.0 .or. opt%bank_cw > 1.0) then
+      call par_stop("list_channel: bank_cw (free-overflow weir coefficient of the levee) must be in (0, 1]: " &
+                    //rtoa(opt%bank_cw))
+    end if
+    if (.not. chn%have_bank) then
+      call par_stop("list_channel: bank_cw needs the levee of the channel (fn_bank or bank0)")
+    end if
+    call par_info("swflow_enc: bank_cw = "//rtoa(opt%bank_cw)//" (levee overflow; submerged " &
+                  //rtoa(opt%bank_cw * (0.91 / 0.35))//")")
   end if
   if (opt%f_bank_opening < 0 .or. opt%f_bank_opening > 1) then
     call par_stop("list_channel: f_bank_opening must be 0(none) or 1(reassign to normal edges)")

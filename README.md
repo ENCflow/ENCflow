@@ -212,7 +212,7 @@ belong to specialized models
   for that first step.
 - **Plenty of examples ready to run** — from floods, storm surges and
   tsunamis to sediment, landform change, volcanoes, and snow and ice,
-  there are about 50 explained examples, each of which you can run on
+  there are about 60 explained examples, each of which you can run on
   your own machine by following its steps. Besides the set-up and the
   results, their explanations cover comparisons with hydraulic
   experiments and theory, where they disagree, and their limits, so

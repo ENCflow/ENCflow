@@ -1,0 +1,71 @@
+!======================================================================
+! gwmound: 長方形の浸透域の下にできる地下水の盛り上がり(Hantush 1967 の解との比較。developer.md §161)
+!   平らな地表(25 m)の 1200 m 四方(120 × 120 セル、Δx = Δy = 10 m)。帯水層は底 0 m・土層厚 25 m・
+!   有効間隙率 0.2・側方の透水係数 K = 1e-4 m/s(360 mm/h)で、初めの地下水位 20 m(飽和帯厚 h_i = 20 m。
+!   gw_sat0 = 0.8)。中央の 60 m × 100 m(6 列 × 10 行。data_gwmound/recharge.txt)にだけ 2 mm/h の雨を
+!   5 日間降らせ、Green-Ampt の一定浸透能(10 mm/h)で全量を浸透させる。浸透した水はその時刻に飽和帯へ
+!   入るので、浸透域の下に一定の涵養 w = 2 mm/h を与えたことになる。15 日まで計算し、盛り上がりの成長
+!   (0〜5 日)と減衰(5〜15 日)を Check_gwmound.py が Hantush の解と比べる。
+!   領域の縁は無流束(縁までの 600 m は、15 日の拡散の長さ √(4vt) = 228 m の 2.6 倍。1600 m 四方と結果は同じ)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 900.0                ! 時間刻み (s)。地下水の側方流の安定条件(起動時に表示)以下
+  t0 = 0
+  tt = 1296000              ! 計算終了時刻 (s) = 15 日
+  dt_disp = 21600           ! 画面表示の間隔 (s) = 6 時間
+  dt_file = 21600           ! 分布出力の間隔 (s) = 6 時間
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwmound'
+  dir_result = 'result_mound'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0           ! 地表の水は浸透域の雨の 1 ステップ分(0.17 mm)だけ
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 120
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 25.0                 ! 地表 (m)
+  f_masktype = 0
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 0
+  sd0 = 25.0                ! 土層厚 (m) = 帯水層の底 0 m
+  sy0 = 0.2                 ! 有効間隙率
+/
+
+&list_precip
+  prtype = 2
+  fn_prmap = 'recharge.txt' ! 浸透域 48 mm/日(2 mm/h)、ほか 0
+  prval(1:2,1) = 0, 1       ! (min, 倍率)。0〜5 日は 1
+  prval(1:2,2) = 7200, 1
+  prval(1:2,3) = 7201, 0    ! 5 日で止める
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(浸透域の雨を全量、飽和帯へ入れる)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+  gw_sat0 = 0.8             ! 初めの飽和度(地下水位 20 m)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 10.0         ! 一定浸透能 10 mm/h > 雨 2 mm/h(全量が浸透する)
+  gw_psif = 0.0             ! 一定浸透能
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 360.0        ! K = 1e-4 m/s
+/

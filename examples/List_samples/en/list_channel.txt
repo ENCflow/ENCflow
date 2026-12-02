@@ -73,6 +73,13 @@
                                 !      extreme-scenario experiments; for real
                                 !      pumping stations use &list_struct_pump
                                 !      of fn_structure)
+  !bank_cw = 0.35               ! free-overflow coefficient C of the levee
+                                !   overflow (omitted = the Honma formula with
+                                !   0.35 as is; submerged C x 0.91/0.35.
+                                !   (0, 1]. Applies to channel levees only. For
+                                !   checking the sensitivity of the coefficient
+                                !   to side overflow at an overflow levee and to
+                                !   the crest shape)
   f_bank_opening = 1            ! opening correction with levees (default 1)
                                 !   Reassigns the passage-width share of
                                 !   diagonal openings blocked by walls to the

@@ -615,6 +615,8 @@ K_sh × 土層厚で、K_sh の値は、土層厚と sy0 を決めて初めて�
 - [test/gwseep](../../test/gwseep/): 浸透・地下側方輸送・湧出還元を、水質の質量収支とともに確認。
 - [test/gwbed](../../test/gwbed/): 河床交換能による得水の律速・k_bed = 0 の遮断・鉛直浸透能の置き換えと、漏水係数形の側方の直列抵抗・鉛直の浸透とつながりを解析値と比較。
 - [test/gwbank](../../test/gwbank/README.md): 洪水による河岸貯留を、河床の抵抗なし(Cooper & Rorabaugh)と半透水性の河岸(Hall & Moench。漏水係数形)の解析解と比べる。
+- [test/gwmound](../../test/gwmound/README.md): 長方形の浸透域の下の地下水の盛り上がり(Green-Ampt で浸透させた水が側方流で広がる)の成長と減衰を、Hantush (1967) の解と比べる。
+- [examples/detention_infiltration](../../examples/detention_infiltration/README.md): 浸透能のマップ(fn_gw_ksv)で開発地の浸透施設を表し、地下水が深い地盤と浅い地盤で、浸透施設の効き方を長い雨で比べる例。
 - [test/gwlateral](../../test/gwlateral/): 側方流動を線形化した Boussinesq 方程式の解(ガウス形の小山の広がり 4D)と比較し、塞がれた斜めの配分の振り替え(既定)で壁沿いの通水能が内部と同じになること(振り替えなしでは 0.71 倍)を確かめる。
 - [test/gvsed](../../test/gvsed/README.md): 家屋の空隙率(fn_gv)のセルで、浸透・湧出・側方流・蒸発散(構成 gw)と、土石流の間隙水の授受(構成 dbgw)が地表と地下の水の総量を保つことを確かめる。
 - [test/gwtani](../../test/gwtani/): 急勾配・薄い土層の斜面に一定の雨を与え、飽和の時刻が鉛直到達時間で決まり(鉛直浸透支配)、定常の飽和域が集水と側方の通水能で決まる(側方流支配)ことを運動学的な予測と比較。側方流を有効にしたリスタート往復も確かめる。

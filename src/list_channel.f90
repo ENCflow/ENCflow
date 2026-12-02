@@ -28,6 +28,8 @@ module list_channel
     integer :: f_bank_datum = 1                ! 堤防高さの基準 (0:河床(掘込後), 1:堤内地セル標高(既定。2026-10-13 に 0 から変更), 2:絶対標高)
     integer :: f_bank_aggr = 0                 ! 天端の集約方法 (f_bank_datum=1 のみ。0:平均, 1:最小, 2:最大)
     integer :: f_bank_mode = 0                 ! 堤防の水理モード (0:越流のみ, 1:樋門(逆止弁), 2:強制排水)
+    real :: bank_cw = -9999.0                  ! 堤防の越流の自由越流の係数 C(省略 = 本間の 0.35。潜り越流の
+                                               !   係数は C × 0.91/0.35。-9998 以下は未指定。§161)
     integer :: f_bank_opening = 1              ! 堤防時の開口補正 (0:なし, 1:塞がれた斜め開口の
                                                !   シェアを河道—河道法線エッジへ振り替える。既定)
     character(len=maxpathlen) :: fn_width = "" ! 河道幅分布ファイル名 (m。河道セルのみ有効、
@@ -70,6 +72,7 @@ subroutine list_channel_read(p, list)
   integer :: f_bank_datum                ! 堤防高さの基準
   integer :: f_bank_aggr                 ! 天端の集約方法
   integer :: f_bank_mode                 ! 堤防の水理モード
+  real :: bank_cw                        ! 堤防の越流の自由越流の係数
   integer :: f_bank_opening              ! 堤防時の開口補正
   character(len=maxpathlen) :: fn_width  ! 河道幅分布ファイル名
   integer :: f_channel_advection         ! 河道セルを含むエッジの移流項
@@ -78,7 +81,7 @@ subroutine list_channel_read(p, list)
   integer :: ios
   character(len=1024) :: iom
 
-  namelist /list_channel/ fn_bank, bank0, f_bank_datum, f_bank_aggr, f_bank_mode, &
+  namelist /list_channel/ fn_bank, bank0, f_bank_datum, f_bank_aggr, f_bank_mode, bank_cw, &
                           f_bank_opening, fn_width, f_channel_advection, p_sect_m
 
   ! ネームリストにありながらファイルに記述のなかった変数は、
@@ -88,6 +91,7 @@ subroutine list_channel_read(p, list)
   f_bank_datum = list%f_bank_datum
   f_bank_aggr = list%f_bank_aggr
   f_bank_mode = list%f_bank_mode
+  bank_cw = list%bank_cw
   f_bank_opening = list%f_bank_opening
   fn_width = list%fn_width
   f_channel_advection = list%f_channel_advection
@@ -106,6 +110,7 @@ subroutine list_channel_read(p, list)
   list%f_bank_datum = f_bank_datum
   list%f_bank_aggr = f_bank_aggr
   list%f_bank_mode = f_bank_mode
+  list%bank_cw = bank_cw
   list%f_bank_opening = f_bank_opening
   list%fn_width = fn_width
   list%f_channel_advection = f_channel_advection
