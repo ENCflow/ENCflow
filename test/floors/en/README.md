@@ -18,7 +18,9 @@ The discharge through the stairs is recorded in the flow ledger
 follows the Honma formula (with the weir coefficient `culv_cw = 0.385` for stair 2), that the
 total volume is conserved, that the volume on each floor agrees with the cumulative volumes of
 the ledger, that the water level of G falls as the analytic solution of drainage over a weir,
-and that the volume of B2 follows the ordinary differential equation of two weirs.
+and that the volume of B2 follows the ordinary differential equation of two weirs. Configuration 2
+(`param_gate.txt`) checks the option of the gate rule's reference cell, which closes a culvert into the top of a
+ramp with the level of a cell on the floor below.
 
 ## Setup
 
@@ -40,7 +42,8 @@ allows a comparison with the solution for a 0D pool and the weir formula.
 | File | Contents |
 |---|---|
 | `param.txt` | the setup above (with reference) |
-| `make_data.py` | writes the three files of `data_floors/` (region mask, floor elevation, initial depth) |
+| `param_gate.txt` | configuration 2 ("Configuration 2" below; checked without a reference) |
+| `make_data.py` | writes the four files of `data_floors/` (region mask, floor elevation, initial depth, floor elevation with the ramp of configuration 2) |
 | `Run.sh` / `Run_MPI.sh N` | compares Log.txt and the flow ledgers of the two stairs with the reference (ULP = 0, excluding the Runge column of the log and the cumulative-volume column of the ledgers), then checks with `Check_floors.py`. `Run.sh` also checks that weir coefficients out of range (0 and 1.5) stop at start-up |
 | `Check_floors.py` | checks (see "What is checked" below) |
 | `Fig.py` | draws `figs/floors.png` below |
@@ -102,6 +105,39 @@ The main cause of the differences in 4 and 5 is that the pools are not perfectly
 at the entrance cell of a stair (the representative cell) is a little lower than the mean of
 the pool because of the flow towards the entrance, and the discharge is smaller by that much.
 The 0D solution has no such difference.
+
+## Configuration 2: closing a culvert into the top of a ramp with a cell of the floor below
+
+When the outlet is the top of a ramp, the level at the outlet's representative cell never falls below the height of
+the ramp, so the level at the outlet cannot close the gate at the ceiling of the floor below (it would stay closed
+from the start and pass no water). `param_gate.txt` checks the option that takes the reference of the gate rule
+from a cell on the floor below (`culv_gate_ref = 2`, `culv_gate_cell`; developer record §156.7).
+
+| Item | Value |
+|---|---|
+| Ground | the floors of configuration 1, with the four westernmost cells (i = 18–21) of the northern row (j = 3) of B1 made into a ramp (−1 → −4 m) (`z_ramp.txt`) |
+| Culvert | only one, G (15, 3) → top of the ramp B1 (18, 3) (no connection to B2). Width 0.5 m, crest of the entrance 0.1 m |
+| Gate rule | reference cell (30, 13) in the south-east of B1; fully open up to a level of −4.75 m there, closed at −4.70 m |
+| Time | 7200 s. Flow ledger every 60 s, depth field H every 600 s |
+
+With MPI np = 2 and 4, the reference cell (30, 13) lies in a different band from the culvert (j = 3). What is checked
+(`Check_floors.py --gate`):
+
+- g1: the level at the reference cell never exceeds the closing level −4.70 m
+- g2: at the end it is above −4.75 m, where the closing starts (the floor has filled up to the closing level)
+- g3: the discharge at the end is less than 1 % of its maximum (closed)
+- g4: the total volume is conserved (S of Log.txt constant to all digits)
+- g5: the volume on B1 (depth field H) agrees with the cumulative volume of the ledger within 0.05 m³
+- g6: a comparison run with `culv_gate_ref = 1` (the level at the top of the ramp as the reference) stays closed from
+  the start, and its cumulative volume is 0
+
+`Run.sh` also checks that invalid settings (`culv_gate_ref = 3`, no reference cell, a reference cell outside the region
+mask, no gate rule) stop at start-up. `Run_MPI.sh N` compares Log.txt, the flow ledger and the last depth field H of
+N ranks and 1 rank byte by byte.
+
+Results: the level at the reference cell stops at −4.7001 m at most, the discharge at the end is 0.5 % of its maximum
+(9.2 × 10⁻⁴ m³/s), and the volume on B1 differs from the ledger by 0.001 m³. The cumulative volume of the comparison
+run is 0. MPI np = 1, 2 and 4 are byte-identical both to 1 rank and to the serial run.
 
 ## What this case does not check
 

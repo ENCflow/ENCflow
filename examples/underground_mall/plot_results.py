@@ -434,8 +434,8 @@ def fig_floors(base, big, bigopen):
                + [Line2D([], [], color=INK2, lw=0.8, ls=":", label=T("床", "floor")),
                   Line2D([], [], color=INK2, lw=0.8, ls="-.", label=T("床 + 0.3 m(避難の目安)", "floor + 0.3 m (evacuation criterion)"))],
                loc="upper left", bbox_to_anchor=(0.06, 0.945), ncol=3, frameon=False, fontsize=8.5)
-    fig.suptitle(T("各階の最も高い水位と天井(階段の入口は下の階の天井で閉じる。閉じないと天井より上に水が積み上がる)",
-                   "Highest water level on each floor and its ceiling (stair entrances close at the ceiling of the floor below; without that, water piles up above the ceiling)"),
+    fig.suptitle(T("各階の最も高い水位と天井(階段と斜路の入口は下の階の天井で閉じる。閉じないと天井より上に水が積み上がる)",
+                   "Highest water level on each floor and its ceiling (stair and ramp entrances close at the ceiling of the floor below; without that, water piles up above the ceiling)"),
                  x=0.02, ha="left", fontsize=10.5, color=INK, y=0.985)
     fig.savefig(os.path.join(FIGDIR, "floors.png"), facecolor="white")
     plt.close(fig)

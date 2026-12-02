@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "0dd2b29339f16fc6889a676c06045000f71598b33f2ab56c5229471e9cd19b4e",
-      "target_sha256": "3e99f5b19e776e4d07fb0060d2ff6cbf7e00281ef716a9813cedbd44c6b9aeb5",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "8975b89fab8ef4410217ed463542e27a975ea8f5f45cce25290218f0b5b0a507",
+      "target_sha256": "65336d0f6aad263ff31ad1aa13efc6c387aed6c732027fa41a13161ab9f18a68",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/developer.md",
@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "d45ff500fa7912552743b368a056ecb7350e3790feb35ec6988e7491c58d1155",
-      "target_sha256": "4f989d3500ba73d2b132822561868385ec9f3a608fc938de426b6692a703d61e",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "source_sha256": "14b6dcef61ec5abfd3454fee4e00edbb555e2b181fe19c3c63c908a125f45eeb",
+      "target_sha256": "3cc5a51c79824e01c00b22d28f00ec61da184defa3eeb0d575595d47f98f6710",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -385,7 +385,7 @@
       "target": "docs/en/users_guide/io.md",
       "source_sha256": "0cc2fcd934e3153582ffcd95b512711035c66ffe202daf5399fd8e3ee7227faa",
       "target_sha256": "0cd06652c620989e0ff02da51c03bd4ad4572ac02ce005897704408ea128fe8e",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -439,7 +439,7 @@
       "target": "docs/en/users_guide/paddy.md",
       "source_sha256": "929530d8dbd1641d6aecee2efc09f828caeecbe07adb17f80950e35a841ae040",
       "target_sha256": "1b5c903f5992b8920f2bfd9099aef65fc6c0e96e4b0cde534c29166cea028ad4",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -455,9 +455,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "980ad4daab4c3f63ac9c185013a49c4792329233def4527ab9a777f341749556",
-      "target_sha256": "bae726f927c3555d8eb3d88175c59e9816a7f20f4b16064f19f50fa700290b0a",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "source_sha256": "5c9bed65bd8fc450daeb18ec644030f6aeb423bf7f526c47be82b1f47e2db22e",
+      "target_sha256": "9c3d4e601677ad24bee8190c46fd99b1b61bc3b475a722a6d2b18873a566c214",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -511,7 +511,7 @@
       "target": "docs/en/users_guide/sediment.md",
       "source_sha256": "f0321efa92c3fe3e1a40df27989394274ff79344796683ac4da5243a33d6955e",
       "target_sha256": "53fc2f5a3b9b22546e5b3d5bb42ecf9c96a561c8d6bca5a6f860f06b90e6d4d6",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -545,18 +545,18 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "5f3e69a217ff2841c97459d244674cbfa41a22c2ceeccf245c2f2ef2d137f03d",
-      "target_sha256": "ba78a9a62b184173963a0058f51c44cbf1f1b24fc3f6faf38382483b13f10e66",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "7691f1a6ba49cf936913fd9161b7674fcdd43ea0d3800a6941238556b9126da4",
+      "target_sha256": "124fd2fe7ee8e1542808b625214bd2ca59ff02d4265d32c53d72dc4d35e16b1e",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
       "source_sha256": "5d78911e0e682a5b706a4f4302b62c0ecbfe3c694ba95b2f49d8d70f1dace3b3",
       "target_sha256": "09a238e50f071c15674bf75860db87bd9f4fba31d9697fd289aff48d42ba21e8",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "04aaa3a3e018cca7437d7d9d4774b65357bda69b1f9c9378e8db7994c8e921d2",
-      "target_sha256": "b80d9ba6d833df9f2556800b2b16b6b88b1b3aad3ad5c4e89688c359338d7e65",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "source_sha256": "68e16ab1ef55353674a00b17db83d1cbe82418f2e5fe37e68d6a142428c5e143",
+      "target_sha256": "e0786bc4963673d22060089ca7127b2c1863100bb08058494f6adf00faed1cb5",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -646,7 +646,7 @@
       "target": "docs/en/users_guide/wq.md",
       "source_sha256": "918af6a49844813aa710461819ff2ce0a788ff9c4ed779d9c936b0bf578a4406",
       "target_sha256": "a4163aa4e72bc9374ec6ec85d538f81593fcd7f7ce74a1da8eceb97e51579e78",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -808,7 +808,7 @@
       "target": "examples/List_samples/en/list_paddy.txt",
       "source_sha256": "e3c04756c879374970ccc359c7baf9ec57e4892528a60485400e2d61abd884d0",
       "target_sha256": "bc0021b3fc6891f9db455b9dcf6425ce4a6b64a2667163e8620d0bd397e0feef",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -869,11 +869,11 @@
     {
       "source": "examples/List_samples/list_structure.txt",
       "target": "examples/List_samples/en/list_structure.txt",
-      "source_sha256": "6db73783956a79cd5e51ff398725b55dfc2b6a739a7ab39e2791505c0a32d73e",
-      "target_sha256": "2191ad2adbdf9894d9d64ffdc211e220f8b327ed361542690d310e3e0f87e7a4",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the cited formulas and a test run)",
+      "source_sha256": "11ec2a8c6d5051ec1f86cb4a4ed02fa762e6e1c5f27498d4e3f3dee579c4986a",
+      "target_sha256": "643df5b0c8ff36bed5fb4294530872bacd00de253d5f2f89b14ac94baac67eef",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/List_samples/list_swi.txt",
@@ -889,7 +889,7 @@
       "target": "examples/List_samples/en/list_sysparam.txt",
       "source_sha256": "5e6fd2c04eba8c05f91d798cb8ba35ab12e21b042aee61f0124671ac141d08f3",
       "target_sha256": "817591423d519482aeae4d77a616378bc5448d0ce0a3d16d28d2aaa171aa6113",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -943,7 +943,7 @@
       "target": "examples/README.en.md",
       "source_sha256": "64ea2677ab173d43393cb8e2f654048f247c98c95f7fb0458a8da2a38e92d948",
       "target_sha256": "f36af0c4ad8603da23b81ac0581b19d8f0ae296f5b313f587aed581a521afd2b",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -3652,7 +3652,7 @@
       "target": "examples/paddy_dam/en/README.md",
       "source_sha256": "3f06ccb533bea783288aeeaffe42a60f94a26b13803ef9ab545df489a9ca9db0",
       "target_sha256": "a7801a3f8c1b6fab927ff4964e2af82029591b470978c2c7fd5c6c882780337f",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -4964,11 +4964,11 @@
     {
       "source": "examples/underground_mall/README.md",
       "target": "examples/underground_mall/en/README.md",
-      "source_sha256": "d7aa2b04c685892300ce7948c3d69225eedccc37539246a030c5f24a99e7483c",
-      "target_sha256": "3147a60db0c954a767a47c2f67db865058b05ceba89e59365e7c43f861db6f71",
-      "reviewer": "Claude (Claude Code session; full text compared side by side with the Japanese source; numbers checked against the runs)",
+      "source_sha256": "b53ed81c49786674ed4ae12660406a7e54d05667a215b2abc46edbe736b4840c",
+      "target_sha256": "c877ff7d367145cfb50e38e77c5eaec53fc7bafa39af3fbde78da7379ce766f1",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/underground_mall/figs/cases.png",
@@ -4991,11 +4991,11 @@
     {
       "source": "examples/underground_mall/figs/floors.png",
       "target": "examples/underground_mall/en/figs/floors.png",
-      "source_sha256": "8e2403e147e37e1b291efd9b4e9ca09938d83dcc6acf39fbbe98ddff4f0e426d",
-      "target_sha256": "a3ab4f2623d41a5dc1e114ffad61724952e5fd14b41093a3b61be0d64fb149f9",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels checked)",
+      "source_sha256": "8baf3764b63f14b10afdf615c4e0b034d9cdcc1c2ecebbed080f533cd58c3c27",
+      "target_sha256": "f91fcb4cc1f4e501aa5d31caff6d79e43c1a54976e46428fb7900dcd381e0565",
+      "reviewer": "Claude (Claude Code session; both figures regenerated by plot_results.py from the same results and compared visually)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/underground_mall/figs/inflow.png",
@@ -5054,9 +5054,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "26d64513d44a4d3a95016d43b0866f8697213e6445235e03292bac4611cefb74",
-      "target_sha256": "078539f7f34978b60d9df75f4cf61983b4623be7b1256c7994600353aca8432f",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "source_sha256": "625da5397572457e1d13d14783c308236b5c76f82ab8aee5e1d0c934a10e1214",
+      "target_sha256": "79e16f81fa2ac5d862442c750061d798ad45c4020f912a3525ebe52ba7bd0c27",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -5648,11 +5648,11 @@
     {
       "source": "test/floors/README.md",
       "target": "test/floors/en/README.md",
-      "source_sha256": "8f031a9baa0491cd55289f09a8b5898d2cb8f8be0f55b078d396a85ea42dc79b",
-      "target_sha256": "82ddaf353de433281fc2c704e2a2cb21d1592e29cb0cac590b9af3ddc059bf9e",
-      "reviewer": "Claude (Claude Code session; merge of main into the underground-flooding branch: both sides' additions and the renumbered references checked in both languages)",
+      "source_sha256": "d411726d5b530c3150153c846396f78858616b42ec09773225f4b7c03e3578ca",
+      "target_sha256": "ec76cac70560ce2f18e0c479ad2091d61699e9b538755624dda6a57718820630",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "test/floors/figs/floors.png",
@@ -6235,7 +6235,7 @@
       "target": "test/paddy/en/README.md",
       "source_sha256": "39456b180513a26b91449d9f19b457eef5a469c8b80a2f5d9082ee1107d753fd",
       "target_sha256": "8b067d1b38f0b2046f933797e9614736d8883ce01d16edcd3bf5ee5cd2e4db7c",
-      "reviewer": "Claude (Claude Code session; terminology: what fn_paddy computes is now called 水田貯留 / paddy-field storage, while 田んぼダム / paddy-field dams names the practice; changed lines compared pairwise in both versions, links and anchors checked)",
+      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },

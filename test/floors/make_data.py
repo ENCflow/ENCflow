@@ -9,6 +9,8 @@
 - mask.txt  : 領域マスク。G は i = 1..15、B1 は i = 18..32、B2 は i = 35..49(全行)
 - z.txt     : 床の標高。G 0 m、B1 −5 m、B2 −10 m(マスクの外は 0)
 - hinit.txt : 初期水深。G に 0.5 m、地下は乾燥
+- z_ramp.txt: 構成 2(param_gate.txt)の床の標高。z.txt の B1 の北の行(j = 3)の西端 4 セル
+              (i = 18〜21)を斜路(−1 → −4 m)にしたもの
 """
 import os
 
@@ -34,4 +36,9 @@ with open("data_floors/z.txt", "w") as f:
 with open("data_floors/hinit.txt", "w") as f:
     for j in range(1, NY + 1):
         f.write(" ".join("%.1f" % (value(i, 3) if value(i, 3) is not None else 0.0)
+                         for i in range(1, NX + 1)) + "\n")
+RAMP = {(18, 3): -1.0, (19, 3): -2.0, (20, 3): -3.0, (21, 3): -4.0}   # 構成 2 の斜路 (i, j): 標高
+with open("data_floors/z_ramp.txt", "w") as f:
+    for j in range(1, NY + 1):
+        f.write(" ".join("%.1f" % RAMP.get((i, j), value(i, 2) if value(i, 2) is not None else 0.0)
                          for i in range(1, NX + 1)) + "\n")

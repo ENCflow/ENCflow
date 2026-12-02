@@ -219,6 +219,8 @@ module m_boundary
     integer :: jam = 0                     ! カルバートのみ。1: 取水している側のセル群で流木を
                                            !   捕捉し(m_driftwood)、その集積の損失を流量則に
                                            !   入れる(structure_makebdc。culv_jam。§50.8)
+    integer :: gcell(1:2) = 0              ! カルバートのみ。開度ルールの基準セル (i, j)(culv_gate_ref = 2 の
+                                           !   とき。geom(9) = 2。開度は law の外で掛ける。§156.7)
     procedure(i_struct_law), pointer, nopass :: law => null()  ! 水理則(ダムは不使用=null。
                                            !   評価は boundary_h のダム節 → dam_operate)
     real :: q = 0.0                        ! 現時刻の目標流量 (m3/s。makebdc が更新。

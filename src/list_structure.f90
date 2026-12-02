@@ -65,7 +65,10 @@ module list_structure
     real, allocatable :: culv_gate_rule(:,:,:)     ! ゲート開度折れ線 (基準水位η m, 開度0-1)。
                                                    !   未指定=常時全開(樋門の operated gate)
     integer :: culv_gate_ref(1:nstmax) = 1         ! 開度ルールの基準セル
-                                                   !   (0:in側代表, 1:out側代表=河川側)
+                                                   !   (0:in側代表, 1:out側代表=河川側,
+                                                   !    2:culv_gate_cell で指定したセル。§156.7)
+    integer :: culv_gate_cell(1:2,1:nstmax) = -9999 ! 開度ルールの基準セル (i, j)(culv_gate_ref = 2
+                                                   !   のとき。斜路の上端が出口のとき下の階の床など)
     character(len=maxpathlen) :: fn_culv_in_cell(1:nstmax) = ""   ! 上流側セル一覧ファイル名
     character(len=maxpathlen) :: fn_culv_out_cell(1:nstmax) = ""  ! 下流側セル一覧ファイル名
     ! ---- &list_struct_diversion ----
@@ -237,6 +240,7 @@ subroutine read_culvert(un, list)
   real :: culv_zin(1:nstmax), culv_zout(1:nstmax)
   real :: culv_length(1:nstmax), culv_manning(1:nstmax), culv_ce(1:nstmax), culv_cw(1:nstmax)
   integer :: culv_flap(1:nstmax), culv_gate_ref(1:nstmax), culv_jam(1:nstmax)
+  integer :: culv_gate_cell(1:2,1:nstmax)
   character(len=maxpathlen) :: fn_culv_in_cell(1:nstmax)
   character(len=maxpathlen) :: fn_culv_out_cell(1:nstmax)
   integer :: ios
@@ -244,7 +248,7 @@ subroutine read_culvert(un, list)
   namelist /list_struct_culvert/ culv_in_cell, culv_out_cell, &
                                  culv_width, culv_height, culv_zin, culv_zout, &
                                  culv_length, culv_manning, culv_ce, culv_cw, &
-                                 culv_flap, culv_gate_rule, culv_gate_ref, culv_jam, &
+                                 culv_flap, culv_gate_rule, culv_gate_ref, culv_gate_cell, culv_jam, &
                                  fn_culv_in_cell, fn_culv_out_cell
 
   culv_in_cell = -9999
@@ -260,6 +264,7 @@ subroutine read_culvert(un, list)
   culv_cw = list%culv_cw
   culv_flap = list%culv_flap
   culv_gate_ref = list%culv_gate_ref
+  culv_gate_cell = list%culv_gate_cell
   culv_jam = list%culv_jam
   fn_culv_in_cell = list%fn_culv_in_cell
   fn_culv_out_cell = list%fn_culv_out_cell
@@ -283,6 +288,7 @@ subroutine read_culvert(un, list)
   list%culv_cw = culv_cw
   list%culv_flap = culv_flap
   list%culv_gate_ref = culv_gate_ref
+  list%culv_gate_cell = culv_gate_cell
   list%culv_jam = culv_jam
   list%fn_culv_in_cell = fn_culv_in_cell
   list%fn_culv_out_cell = fn_culv_out_cell
