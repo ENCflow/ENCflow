@@ -210,6 +210,15 @@ belong to specialized models
   whether a process matters, and move on to a specialist model of that
   field only once you know it does. ENCflow is also a common ground
   for that first step.
+- **Plenty of examples ready to run** — from floods, storm surges and
+  tsunamis to sediment, landform change, volcanoes, and snow and ice,
+  there are about 50 explained examples, each of which you can run on
+  your own machine by following its steps. Besides the set-up and the
+  results, their explanations cover comparisons with hydraulic
+  experiments and theory, where they disagree, and their limits, so
+  they serve as templates for your own cases
+  ([examples](examples/README.en.md); by phenomenon, the
+  [use-case gallery](docs/en/users_guide/usecases.md)).
 - **Simple text input and output** — matrix text, namelists, and CSV,
   plus GeoTIFF for practical work. Pre- and post-process with GIS,
   Python, Excel, whatever you prefer.

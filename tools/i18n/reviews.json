@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "4ef024a66c7fd3d1bdb45d87ff1389880c312d6193140a95447aa2ab2abffb00",
-      "target_sha256": "24c6f480f299bc4354c4e84ceed353521f9dadc6a2fdf08919a1e6e4e753ffa4",
-      "reviewer": "Claude (Claude Code session; added the section 'Why not choose ENCflow' (5 items) after 'Why choose ENCflow' in both versions, compared item by item; links and anchors checked)",
+      "source_sha256": "b81bcb86376d502ce07dfe37e52e16711112bc80aa7766c250a02fa5a20e9f69",
+      "target_sha256": "071c171497795c68dfdcfe963ca51829836f717d227200551b3e7e20f0656c87",
+      "reviewer": "Claude (Claude Code session; removed the sentence on verification cases from the item 'Plenty of examples ready to run' in both versions at the user's request; items compared, links checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "TRADEMARKS.md",
