@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "64ab5a066b0f986db9be80cdc25cd196f3c230061ccbd0867564fe9728159efa",
-      "target_sha256": "ddbf041f3ffe0b62de938e9d82e2d656a5d91ccae77ce2adf2d1b11c11d2fbf1",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
+      "source_sha256": "fbe2c70fa23e7818f0498bb2d54921013292b4c0c4b113ca2e2605412f106a67",
+      "target_sha256": "d451e5fb09db48504b7364faeee356b883f448fae23fd017e1f2e46b913efd9a",
+      "reviewer": "Claude (Claude Code session; both tables, intro and notes compared row by row)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
