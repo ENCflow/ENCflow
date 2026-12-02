@@ -762,7 +762,8 @@ subroutine calc_twoway(pd, p, g, s)
         if (dep > 0.0) then
           s%hs(i,j) = hsv
           s%pdsd(i,j) = s%pdsd(i,j) + dep
-          rr(8) = rr(8) + real(dep, real64)
+          ! 固相の体積は空隙の柱 dep × gv(家屋の空隙率。m_geomorph もセル全体に gv 倍で積む。§148.4)
+          rr(8) = rr(8) + real(dep * gv, real64)
         end if
       end if
       if (pd%kd) then

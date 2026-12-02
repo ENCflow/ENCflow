@@ -69,6 +69,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [河道](users_guide/channel.md) | [河道の解説](users_guide/channel_models.md) |
 | [降雨・気象](users_guide/forcing.md) | [降雨・気象のモデル](users_guide/forcing_models.md) |
 | [地下水](users_guide/gwflow.md) | [地下水モデル](users_guide/gwflow_models.md) |
+| [淡塩2層](users_guide/salt.md) | [淡塩2層モデル](users_guide/salt_models.md) |
 | [土砂・地形変化](users_guide/geomorph.md) | [土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
 | [流木](users_guide/driftwood.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md) | [流木モデル](users_guide/driftwood_models.md)、[家屋破壊・瓦礫モデル](users_guide/bldgdebris_models.md) |
 | [規定底面運動](users_guide/bedmotion.md) | [規定底面運動の解説](users_guide/bedmotion_models.md) |

@@ -27,6 +27,28 @@ moves by erosion or deposition. The total solid
 $`\sum h_s + (1-\lambda)\sum(z - z_0)`$ is conserved to machine precision
 ($`\lambda`$ is the bed porosity `fluv_porosity`).
 
+**Cells with a building porosity (fn_gv).** The water depth $`h`$ and the sediment in the flow $`h_s`$ are
+columns in the voids between the buildings (thicknesses per unit void area), so the volumes in a cell are
+$`h\,g_v A`$ and $`h_s\,g_v A`$ ([ENC grid](encgrid.md) §3). The ground elevation $`z`$ and the soil depth
+$`s_d`$ are treated as cell means. The edge discharge of bed load (including the wave-driven longshore transport)
+is multiplied by the same edge passage ratio $`\phi_k`$ as the water (the harmonic mean of the porosities of the
+two cells; the own cell's porosity on free-outflow faces of the grid frame). An exchange between the flow and the
+bed (entrainment and settling of suspended load, slope erosion, erosion and deposition of debris flow, hand-over to
+the moving bottom layer, settling into the paddy tanks) moves the ground by the thickness obtained by spreading the
+moved solids $`\Delta h_s\,g_v A`$ over the whole cell, including under the buildings:
+$`\Delta z = -\mathrm{morfac}\,g_v\,\Delta h_s/(1-\lambda)`$. Conversely, a soil layer that enters the flow by
+a landslide or an instantaneous fluidisation becomes a column $`1/g_v`$ times its cell-mean thickness. In this way
+the total solids $`\sum h_s g_v + (1-\lambda)\sum(z - z_0)`$ are conserved
+([test/gvsed](../../../test/gvsed/en/README.md)). This is a simplification in which the ground under the
+buildings is eroded and buried at the same height as the voids (a choice of ENCflow); buildings being buried or
+undermined, and the resulting damage, are not represented. Creep, dry slope erosion, bank erosion, rockfall,
+bedrock incision and weathering do not see the buildings. The pore-water exchange of debris flow coupled with
+the groundwater model (`f_dbwet = 2`, `3`) exchanges with the subsurface storage (per unit cell area) through the
+cell-mean change of the bed, and the surface side uses the same volume-matching conversion as the exchange
+between the groundwater model and the surface ([groundwater](gwflow.md)). Until 2026-11-29 the bed load was not
+multiplied by the passage ratio and the bed side of an exchange was not multiplied by $`g_v`$, so the total solids
+were not conserved in house cells (developer.md §148.4).
+
 **Acceleration of morphological time (MORFAC).** The landform is updated
 every $`n = \mathrm{NINT}(\texttt{dt\_geomorph}/\Delta t)`$ steps and the
 processes receive the effective time step
@@ -175,7 +197,14 @@ computations in Japan and the Meyer-Peter & Müller formula[^mpm48] the
 most used one internationally; both vanish for $`\tau_* \le \tau_{*c}`$. The
 edge transport is the projection of the flow direction on the edge normal,
 $`u_e/|\mathbf{V}|_e`$, times the passage width $`L_k`$
-([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. The
+([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. With `fluv_route = 1` the advective part is
+distributed along the water edge flux $`Q_{w,k}`$ of the shallow-water solver,
+$`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction corrections})\,L_k`$
+($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a
+uniform flow the distribution of the water over the edges equals the passage widths $`L_k`$, so both give the same
+transport. When the 8-direction flow gathers water into a diagonal chain of deep cells, the former form sends sand
+through the axis edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows
+in steep rivers (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
 adaptation length of bedload is taken as short compared with the grid, so
 the equilibrium transport is used directly (suspended load, with its long
 adaptation length, is handled by a transport equation instead). No bedload is
@@ -228,6 +257,13 @@ bed) and the equilibrium concentration feed `inflow_cs_eq` of the suspended
 sediment ([boundary conditions](boundary.md)). Bed load rolls on the bed surface: a dry cell never
 supplies it and it is never carried onto ground above the water surface
 of the supplying cell (a bank face; developer.md §84.2).
+Because the edge hydraulics are two-cell averages, an edge between a deep pool and a shallow, fast
+cell on a step higher than half the pool depth (such as the crest of a dam or weir) gives the pool
+bed a larger shear than it has. With `fluv_stepcap = 1`, on edges where the flow climbs such a step, the edge shear is capped
+at the value computed from the supplying cell's own velocity and depth, so gravel on the pool bed
+does not climb the step face (the threshold of half the supplying depth is ENCflow's own choice;
+it also acts on thin flows climbing onto the edge of a deposit, so the default is 0;
+developer.md §152.2).
 
 **Direction of the bed load (correction in bends).** By default the
 direction is the depth-averaged flow direction $`\hat{\mathbf t}`$. With
@@ -617,9 +653,9 @@ load (the design document is docs/mixed_sediment_plan.md).
   [the mass-flow page](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)). The ledger
   counts the amount of each class that went from the bed to the flow on both the bed side and the flow
   side, and adds the stock of the flow (Σ h_{s,k} × gv × wfrac × A) and the exchange with the outside, to
-  confirm that the bed and the flow each close separately (where cells have a building porosity gv < 1 the
-  two sides do not agree, because only the flow side is multiplied by gv; the same counting as in the
-  suspended-load ledger).
+  confirm that the bed and the flow each close separately (the same counting as in the suspended-load ledger;
+  in cells with a building porosity gv < 1 the bed side also multiplies the exchange by gv and spreads it over
+  the whole cell, so the two sides agree; §1).
 - **Default exchange-layer thickness**: twice the $`D_{90}`$ of the initial (domain-mean) exchange-layer
   composition. The guidance in the literature is 1 to 2 times the $`D_{90}`$ of the surface layer[^parker04]; the
   default is its upper end (Parker 2008[^parker08] treats the factor as an order-one calibration value, and
@@ -1360,6 +1396,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | ledger closure ~1e-16 |
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit to 5e-15 m, lowering by static armouring and decay rate of the fines (0.3 %), outflow by eqs. (31) and (32) (0.02 %), balance of each class 1e-13 m³ |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit to 2e-15 m, balance of each class 2e-13 m³, composition of fluidised and inflowing sediment within 4e-15 of the formula and the given data, totals conserved in alternating runs |
+| [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solids 5e-13 and total water 1.5e-13 (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
 | [test/wash](../../../test/wash/en/README.md) | rain + dam break hillslope erosion | total solid 1.7e-13 |
 | [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | all digits agree with the analytical form, export ledger agrees |

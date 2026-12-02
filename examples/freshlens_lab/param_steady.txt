@@ -1,0 +1,92 @@
+!======================================================================
+! freshlens_lab: 論文 §5.2 の定常の淡水レンズ(実験の降雨の 1/10)
+!   論文は、実験の降雨 68 mm/h では定常で水槽の中央が淡水で満たされ、降雨を 1/10 にすれば
+!   定常の淡水レンズになるとして、Dupuit 近似と Ghyben–Herzberg の関係の式(井内ら 2000。
+!   論文の式 (1)〜(7))で中央の界面の高さを 0.15 m と見積もった。同じ水槽(Δx = 0.1 m の粗い
+!   格子)に 6.8 mm/h を 600 時間与えて定常にし、論文の式と比べる。塩水の密度は論文の計算と
+!   同じ 1030 kg/m3。定常の形は有効間隙率によらない(定常に達するまでの時間だけが変わる)。
+!   論文の式を論文の諸元(H = 0.85 m、L = 2.2 m、K = 1.7e-4 m/s、ρs/ρf = 1.03)で計算すると
+!   中央の界面は 0.19 m になる(plot_results.py が同じ計算を出力する)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 3.0                  ! 時間刻み (s)。地下水の側方流の安定条件 3.5 s 以下
+  t0 = 0
+  tt = 2160000              ! 計算終了時刻 (s) = 600 時間(定常までの助走を含む)
+  dt_disp = 180000          ! 画面表示の間隔 (s)
+  dt_file = 180000          ! 分布出力の間隔 (s) = 50 時間
+  dt_recrd = 18000          ! 塩水の台帳 salt.csv の記録間隔 (s) = 5 時間(レンズのでき方の速さを見る)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data'
+  dir_result = 'result_steady'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(界面の高さ = Hgs / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0               ! 地表は乾いた状態から
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 8                    ! 列(東西)= 水槽の奥行き 0.8 m
+  ny = 23                   ! 行(南北)= 水槽の幅方向。両端の 1 行は塩水貯留槽
+  dx = 0.1
+  dy = 0.1
+  f_ztype = 0
+  z0 = 1.05                 ! 模擬帯水層の上面 (m)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2            ! 領域マスクを海域マスクから作る
+  fn_sw = 'sw_tank10.txt'   ! 両端の行が塩水貯留槽(gen_case.py)
+  f_sdtype = 0
+  sd0 = 1.05                ! 土層厚 (m)。帯水層の底 = 0 m(水槽の底)
+  sy0 = 0.42                ! 有効間隙率(界面の移動と水位の変化の両方に使う)
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 6.8       ! 降雨 6.8 mm/h(実験の 1/10。論文 §5.2)
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.85                ! 塩水貯留槽の水位 (m。底からの高さ)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(雨をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6        ! 1 m/s: 浸透 = min(K_sv dt, h, 空き容量)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 612.0        ! K = 1.7e-4 m/s(論文の豊浦砂の定水位透水試験)
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0        ! 淡水の密度 (kg/m3)
+  salt_rhos = 1030.0        ! 塩水の密度 (kg/m3)。論文の計算と同じ
+  salt_hgs0 = 0.3570        ! 初期は貯留槽の水位まで全層が塩水(0.85 m × 有効間隙率)
+/

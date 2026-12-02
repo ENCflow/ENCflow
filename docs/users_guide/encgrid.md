@@ -117,7 +117,8 @@ $`h_{e,k}`$ はエッジ水深で、両側セルの平均を基本に、上流�
 流量の釣り合いが保たれます。格子の枠の境界面では、自由流出・放射の面の流量に自セルの空隙率を、側方 Neumann の
 面に鏡像セル(内部の面と同じ式)との調和平均を掛けます。区間流入の境界面(指定した流量をそのまま入れる)と、
 堤防・海岸堤防・畦畔の越流の式が与える流量には掛けません。セル流速の再構成(§4)・摩擦・抗力は空隙の中の流速のままで、出力のセルの
-流量 M・N は通過率を含む全幅あたりの流量です。空隙率のある水路の等流は
+流量 M・N は通過率を含む全幅あたりの流量です。地形変化の掃流砂の辺の流量にも同じ通過率を掛けます
+([土砂の解説](sediment.md) §1)。空隙率のある水路の等流は
 [test/bldgdrag](../../test/bldgdrag/README.md) で理論値と照合しています。2026-11-28 までは $`\phi_k = 1`$ で、
 空隙率のセルが同じ流速で家屋のない地面と同じ量の水を通していました(developer.md §148)。
 
@@ -162,7 +163,11 @@ u^{\,l} = \frac{u^n + \left(A_n + D_n + G^{\,l}\right)\Delta t_l}
 
 $`l`$ は §6 のルンゲクッタの段(陽的オイラーは $`l = 4`$ の 1 段だけ)、
 $`\lambda_m = g_v + (1 - g_v)\,c_m`$ は家屋の付加質量を含めた有効慣性係数
-(家屋なしで 1)です。
+(家屋なしで 1)です。$`c_m`$ は付加質量係数 $`C_a`$ で、単一空隙率の式
+$`(g_v + C_a(1 - g_v))\,D\mathbf U/Dt = \ldots`$ の左辺の係数です。Morison 式[^morison50]の慣性係数
+$`C_M`$ から、流体の加速による圧力の力(フルード・クリロフ力。圧力項 $`G`$ がすでに含む)の分の 1 を
+引いた $`C_a = C_M - 1`$ にあたります。孤立した円柱のポテンシャル流の値は $`C_a = 1`$ です[^newman77]。
+$`c_m = 1`$ では $`\lambda_m \equiv 1`$ になります。
 
 **圧力項・底面勾配項 $`G`$ と重力の補正。** 水位差を距離で割った勾配に
 有効重力加速度 $`g_e`$ を掛けます。
@@ -235,7 +240,7 @@ $`h^{4/3}`$ に比例し、深い流れほど家屋の抗力が主になりま�
 [test/bldgdrag](../../test/bldgdrag/README.md) で理論値と照合しています。
 
 $`C_D`$(`cd`、既定 1.0)は 1 棟の家屋の抗力係数、$`k`$(`kk`、既定 1.0 = 補正なし)は
-**群の抗力係数の補正**、$`c_m`$(`cm`、既定 2.0)は付加質量係数です。$`k`$ は別の項として
+**群の抗力係数の補正**、$`c_m`$(`cm`、既定 2.0)は付加質量係数 $`C_a`$(上記)です。$`k`$ は別の項として
 足すものではなく抗力に掛かる係数で、計算に効くのは積 $`k\,C_D`$(家屋群としての実効的な
 抗力係数)だけです。群の中の家屋は、上流の家屋の後流に入ると、受ける抗力が単独で置いたときより
 小さくなり(遮蔽。$`k < 1`$)、密に並んで家屋の間の流れが速まると、平均の流速で表した抗力が
@@ -246,6 +251,15 @@ $`C_D`$(`cd`、既定 1.0)は 1 棟の家屋の抗力係数、$`k`$(`kk`、既�
 ([examples/toce_urban](../../examples/toce_urban/README.md) の「建物を空隙率で表す粗い格子」)では、
 建物が道の断面の 4 割をふさぐ密な配置を建物の並びの間隔の格子で表すと、既定より大きな抗力で
 建物を解像した計算に近づきます。
+
+`cm` の既定 2.0 は元のプログラムから引き継いだ値で、$`C_a`$ と $`C_M`$ のどちらの意味で置いたかの記録は
+ありません(円柱の $`C_M`$ の典型は 2 前後。$`C_M`$ のつもりで置いた値なら、圧力の力の分を二重に数えて
+います)。効くのは流れの加速が大きい所だけです。津波の遡上の例題
+[examples/tsunami_town](../../examples/tsunami_town/README.md)(津波 +4 m・防潮堤 +2 m)で `cm` を 1 にすると、
+市街地の最大・平均の浸水深が 4.74・3.09 m から 4.26・2.77 m に、沖へ出る瓦礫が 12,384 m³ から 3,751 m³ に
+変わります。洪水の水理実験の計算([examples/toce_urban](../../examples/toce_urban/README.md) の 35 cm 格子)の
+計測との差はほとんど変わりません(整列 1.03 → 1.02 cm、千鳥 1.58 → 1.56 cm)。加速の大きい流れの家屋群の検証データで決め直すまで、
+既定は 2.0 のままにしています(developer.md §148.5)。
 
 **流量と乾湿の規則。** 更新した流速にエッジ水深を掛けて
 $`q = u_n h_e`$ とします。地盤の高いセルへ登るエッジの $`h_e`$ は、送り手のエネルギー頭が
@@ -350,7 +364,9 @@ C_n = \frac{|\mathbf{V}| + \sqrt{g h}}{\min(\Delta x, \Delta y)}\,\Delta t
 - 家屋群の係数 cm・cd・kk は、建物群抵抗の実験・数値研究で付加質量
   1〜2、抗力 1〜2 の範囲が報告されています。市街地の実績浸水と
   比較しながら粗度と同時に動かします。群の補正 kk は、配置と密度で
-  1 より小さく(遮蔽)も大きく(閉塞)もなります(§5)。
+  1 より小さく(遮蔽)も大きく(閉塞)もなります(§5)。cm は付加質量係数
+  $`C_a`$(Morison 式の慣性係数 $`C_M`$ − 1)の意味で、孤立した円柱では 1 です。既定 2.0 の
+  根拠の記録はなく、津波のような加速の大きい流れで効きます(§5)。
 
 **摩擦項の高速化(`f_friction_fastmath`)。** $`h^{-4/3}`$ の評価を、
 $`\log h`$ で等間隔の表($`d_d`$〜30 m。レベル 1〜5 で 256・128・64・
@@ -412,6 +428,8 @@ $`\lambda_m`$ を使う点は ENC と同じです)。STG は旧互換のため�
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052.(ENC 格子の原論文: 八近傍連結コロケート格子と通過幅の配分)
 [^iwasa80]: 岩佐義朗・井上和也・水鳥雅文 (1980): 氾濫水の水理の数値解析に関する研究. 京都大学防災研究所年報, 23 B-2, 305–317.(セル中心水深・セル境界流量の差分配置と摩擦項の半陰的扱い)
 [^sd03]: Stelling, G. S. and Duinmeijer, S. P. A. (2003): A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. *Int. J. Numer. Meth. Fluids*, 43, 1329–1354.(保存形スタガードスキーム。連続式の上流側水深)
+[^morison50]: Morison, J. R., O'Brien, M. P., Johnson, J. W. and Schaaf, S. A. (1950): The force exerted by surface waves on piles. *Petroleum Transactions, AIME*, 189, 149–154.(慣性係数 $`C_M`$ と抗力係数で表す柱の波力の式)
+[^newman77]: Newman, J. N. (1977): *Marine Hydrodynamics*. MIT Press, Cambridge, MA.(円柱の付加質量はポテンシャル流で排除した流体の質量に等しい = $`C_a = 1`$)
 [^sanders08]: Sanders, B. F., Schubert, J. E. and Gallegos, H. A. (2008): Integral formulation of shallow-water equations with anisotropic porosity for urban flood modeling. *J. Hydrol.*, 362, 19–38. doi:10.1016/j.jhydrol.2008.08.009
 [^ni19]: Ni, Y., Cao, Z. and Liu, Q. (2019): Mathematical modeling of shallow-water flows on steep slopes. *J. Hydrol. Hydromech.*, 67(3), 252–259. doi:10.2478/johh-2019-0012.(急斜面の有効重力 $`g\cos^2\theta`$)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York.(急勾配の水路の等流: 地盤に直角な水深と勾配の正弦のマニング則)

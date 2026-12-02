@@ -71,6 +71,21 @@ information side** (f_sdtype/sd0/fn_sd, sy0 in &list_geoinfo; see
 [the geographic information chapter](geoinfo.md)). They are read only
 when a model that needs soil depth (Green-Ampt or lateral) is selected.
 
+**Combination with a building porosity (fn_gv)** -- The subsurface storage is a depth per unit cell area
+(volume = hg × cell area): the soil layer under the buildings also holds groundwater, which flows laterally
+(the same cell mean as the ground of the landform model; [sediment](sediment.md) §1). The surface depth is a
+column in the voids between the buildings (volume = h × gv × cell area), so the exchange with the surface is
+converted to match the volumes. Infiltration (bucket, Green-Ampt) divides the volume removed from the surface
+by the cell area and adds it to the subsurface; exfiltration, the hand-over of the excess over the capacity, the
+water released from the soil layer by the landform model and the spouting of the conduit layer become a surface
+depth 1/gv times the subsurface depth (1/(gv × wfrac) on channel-width cells). The groundwater stage of
+evapotranspiration evaporates from the ground between the buildings: the demand per unit void area is
+multiplied by gv and drawn from the subsurface storage. The total of surface and subsurface water, Σ h × gv +
+Σ hg, is conserved apart from rain, evapotranspiration and the exchange through the boundaries (gw and dbgw of
+[test/gvsed](../../../test/gvsed/en/README.md)). Until 2026-11-29 the conversion of the exchange did not include
+the porosity, so the total water was not conserved when groundwater flowed laterally through house cells
+(developer.md §148.7).
+
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
 uniform initial saturation with `gw_sat0` (one value for the whole domain; for a spatial distribution
@@ -151,7 +166,10 @@ Moves surface water into the soil layer at the infiltration capacity
 of the Green-Ampt formula (piston approximation)
 f_v = K_sv (1 + psi_f n_e / F). The storage capacity is soil depth x
 specific yield. Saturated cells stop infiltrating, and the excess is
-handled by the shallow-water side as surface water.
+handled by the shallow-water side as surface water. The ponded depth is
+not included in the infiltration capacity (deep ponding does not make
+infiltration faster; for deep ponding on dry soil, infiltration is
+underestimated).
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -567,6 +585,7 @@ it is smaller than the table, about 0.1-0.2)
 | Snowmelt runoff over frozen ground | Green-Ampt + frost + fn_snow | 0.5-1 | 10-50 | - | - | fifull 10-40 degC.day (smaller for moist soils), fro_swe0 0.05-0.2 m |
 | River-aquifer exchange (return of floodplain ponding, losing reaches, lined channels) | lateral + streambed exchange limit (+ Green-Ampt) | 1-5 | 10-50 | 360-36000 | - | k_bed: clogged sand bed 1-100 mm/h, gravel bed 100-3600 mm/h, concrete channel 0. No default (required) |
 | Coastal aquifer saltwater wedge | Lateral + [fresh/salt two-layer](salt.md) | 5-20 | - | 3600-36000 | - | Sandy aquifer K 1e-3-1e-2 m/s, sy0 0.2-0.3 |
+| Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A cutoff wall: set the soil depth of the wall column to "ground - crest" (no water passes below the crest; f_salt_sill of the [fresh/salt two-layer](salt.md)). Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 | Simplest loss (calibration-driven) | Bucket | - | 5-50 (infil) | - | - | capacity 0.05-0.3 m. The SCS S (0.06-0.17 m for CN 60-80) is a guide |
 
 **Lateral conductivity and the speed of storm runoff**: the K_sh values in the table are a guide
@@ -674,11 +693,14 @@ see [the rainfall and meteorology chapter](forcing.md).
 - [test/gwseep](../../../test/gwseep/en/README.md): infiltration, lateral groundwater transport and exfiltration, checked together with water-quality mass balances.
 - [test/gwbed](../../../test/gwbed/en/README.md): throttled gaining flow, the k_bed = 0 cut-off and the replacement of the vertical infiltration capacity by the streambed exchange limit, compared with analytical values.
 - [test/gwlateral](../../../test/gwlateral/en/README.md): lateral flow compared with the linearised Boussinesq equation (spreading of a Gaussian mound at 4D), confirming that the transfer of blocked diagonal shares (the default) makes the conductance along walls equal to the interior value (0.71 times without the transfer).
+- [test/gvsed](../../../test/gvsed/en/README.md): in cells with a building porosity (fn_gv), infiltration, exfiltration, lateral flow and evapotranspiration (configuration gw) and the pore-water exchange of debris flow (configuration dbgw) conserve the total of surface and subsurface water.
 - [test/gwtani](../../../test/gwtani/en/README.md): constant rain on a steep slope with a thin soil layer; the time of saturation is set by the vertical arrival time (vertical infiltration dominates) and the steady saturated extent by the contributing recharge and the lateral transmissivity (lateral flow dominates), compared with kinematic predictions. A restart round trip with lateral flow enabled is also checked.
 - [examples/source_area](../../../examples/source_area/en/README.md): an example on a real headwater catchment (35 km² cut out of the 50 m grid of Chichibu) that shows the growth and shrinkage of the saturated (runoff source) area and the outlet hydrograph with Green-Ampt and lateral flow, and compares them with runs without infiltration and with vertical infiltration only. It also shows how the surface-flow roughness that represents the same runoff (the equivalent roughness) changes with the lateral conductivity and the rain intensity, and that a layer 2 with a small specific yield gives equally fast runoff.
 - [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md): example settings and input generation that represent a trunk and a branch network in the same conduit layer.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example that combines the conduit layer (branch network, trunk, pump well), a sea outfall and Green-Ampt with the tide, a seawall and a pumping station drawing from the conduits, and compares the flooding of a coastal town when heavy rain, a storm surge and a high water table coincide.
 - [examples/qanat](../../../examples/qanat/en/README.md): an example combining the conduit layer with layer 2 to represent the collection, conveyance and outlet flow of a qanat (tunnel) that collects the groundwater of a fan, and to compare how a nearby pumping well reduces and dries up the flow.
+- [test/gwtide](../../../test/gwtide/en/README.md): compares the tidal response (amplitude decay and phase lag) produced by the lateral flow and the sea boundary of the fresh/salt two-layer model with the solution of Jacob and Ferris, with the solutions including the reflection at an inland end and at a cutoff wall, and with Philip's solution for the rise of the mean water table.
+- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface dam, and the salt water left on the inland side of the wall.
 
 ## References
 

@@ -77,10 +77,15 @@ module subroutine calc_wash(gm, p, g, s, dtw)
   logical :: spread
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
   logical :: pdx                  ! 水田の部分の雨滴侵食を外す(fn_paddy と併用。§127.5)
+  logical :: gva                  ! 家屋の空隙率(fn_gv。§148.4)
 
   spread = (gm%wlw%nsm > 0)
   ssh = slope_shear_on()
   pdx = allocated(s%pdfr)
+  ! 家屋の空隙率(fn_gv。§148.4): 剥離は空隙の部分の地表で起き(浸食レートは空隙の面積
+  ! あたり)、hs は空隙の柱。河床 z はセル平均なので、河床の変化は fx·gv をセル全体に均した
+  ! 厚さにする(calc_suspend と同じ)
+  gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, hh, taus, er, fx, dzb, cap, fxg)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -100,18 +105,29 @@ module subroutine calc_wash(gm, p, g, s, dtw)
       if (er <= 0.0) cycle
       ! 河床の細粒分の帳簿(§84.10): 利用可能率 f = min(1, sf/L_a) を乗じる
       if (gm%f_bedfines > 0) er = er * min(1.0, s%sf(i,j) * gm%fin%lainv)
-      ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)
-      fx = min(er * dtw, s%sd(i,j) / (gm%morfac * gm%poroi))
-      if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi))
+      ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限。家屋の空隙率の
+      ! セルは ×gv も)
+      if (gva) then
+        fx = min(er * dtw, s%sd(i,j) / (gm%morfac * gm%poroi * s%gv(i,j)))
+        if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi * s%gv(i,j)))
+      else
+        fx = min(er * dtw, s%sd(i,j) / (gm%morfac * gm%poroi))
+        if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi))
+      end if
       if (fx <= 0.0) cycle
       s%hs(i,j) = s%hs(i,j) + fx
       ! 剥離深の横方向拡散(wet_lw > 0。§84.16): 集積面に積み spread_wet に委ねる
       if (spread) then
-        gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi
+        if (gva) then
+          gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi * s%gv(i,j)   ! セル平均の厚さ(§148.4)
+        else
+          gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi
+        end if
         cycle
       end if
       ! 共動更新(z と sd が同じ Δz で動く → 帯水層底 (z - sd) は不変)
       dzb = -fx * gm%morfac * gm%poroi
+      if (gva) dzb = dzb * s%gv(i,j)       ! 家屋の空隙率: セル全体に均す(§148.4)
       s%z(i,j) = s%z(i,j) + dzb
       s%sd(i,j) = s%sd(i,j) + dzb
       if (gm%f_bedfines > 0) s%sf(i,j) = max(s%sf(i,j) + dzb, 0.0)

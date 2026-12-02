@@ -10,7 +10,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 
-cases="sea sea2d evap pump0 pump1 pump2 xfer exin exout gwsea"
+cases="sea sea2d evap pump0 pump1 pump2 xfer exin exingv lockgv lockwf exout gwsea"
 
 tmp=$(mktemp -p .)
 trap 'rm -f "$tmp"' EXIT

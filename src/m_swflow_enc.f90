@@ -48,6 +48,7 @@ module m_swflow_enc
   public :: sect_v, sect_hinv, sect_sigma
   ! gv_edge(家屋の空隙率の辺の通過率。§148)も submodule(enc_nh)が呼ぶので同じ理由で public
   public :: gv_edge
+  public :: chn_width_cap                      ! 辺の幅キャップ(淡塩2層の重力流が読む。frw と同じ q。§148.9)
   public :: sct                                ! m_geomorph の浮遊砂 E-D が読む(have_sect, sdep。§26)
   public :: m_swflow_enc_post            ! ステップ末尾の u,v 正規化パス(§26)
   public :: m_swflow_enc_sdep_update     ! 河床変動後の σ 遷移深さ D の更新(§26)
@@ -788,12 +789,15 @@ module m_swflow_enc
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
     end subroutine
-    module subroutine boundary_h(p, g, b, s, sx)
+    module subroutine boundary_h(p, g, b, s, sx, vxfer)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
       type(t_state), intent(inout) :: s
       type(t_enc_status), intent(inout) :: sx
+      ! 構造物ごとにこのステップで実際に送った体積 (m3。符号付き >0 = cin→cout。
+      ! 全ランク同値。流量の台帳の積算用。§156)。init の呼び出しは渡さない
+      real(real64), intent(out), optional :: vxfer(:)
     end subroutine
     module subroutine dam_apply(p, g, b, s, sx)
       type(t_sysparam), intent(in) :: p
@@ -863,6 +867,13 @@ module m_swflow_enc
     module subroutine build_wfrac(g)
       type(t_geoinfo), intent(in) :: g
     end subroutine
+    ! 辺 (i1,j1)-(i2,j2) の幅キャップ q = min(W/面長, 1)。build_channel_frw が frw に重ねるのと同じ値
+    ! (河道—河道・河道—海の辺。ほかの辺と河道幅が無効なときは 1)。淡塩2層の重力流が使う(§148.9)
+    module function chn_width_cap(g, i1, j1, i2, j2) result(q)
+      type(t_geoinfo), intent(in) :: g
+      integer, intent(in) :: i1, j1, i2, j2
+      real :: q
+    end function
     ! セル方向別通水率をスケール sig 付きで計算する(§26。sig=1 が静的
     ! cwx/cwy と厳密同値になるよう build_channel_frw と実装を共有)
     module subroutine build_cwd(g, s)
@@ -1674,8 +1685,20 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! ダムの適用(捕捉帯吸収→運転→放流。時間ループのみ。§22)
   call dam_apply(p, g, b, s, sx_mod)
 
-  ! 水深の境界条件をセットする
-  call boundary_h(p, g, b, s, sx_mod)
+  ! 水深の境界条件をセットする。構造物があれば、このステップに実際に送った体積を
+  ! 受け取り、流量の台帳の累積に足す(§156。値は全ランク同値)
+  if (b%nstruct > 0) then
+    block
+      real(real64) :: vx(1:b%nstruct)
+      integer :: ist
+      call boundary_h(p, g, b, s, sx_mod, vx)
+      do ist = 1, b%nstruct
+        b%struct(ist)%vsum = b%struct(ist)%vsum + vx(ist)
+      end do
+    end block
+  else
+    call boundary_h(p, g, b, s, sx_mod)
+  end if
 
   ! 水位規定セルの輸送物質を、規定水位に上書きした水深(h1 = 矩形換算水深)の
   ! 系外の水に戻す(§30.9)。このステップの輸送で規定セルへ流れ込んだ質量を

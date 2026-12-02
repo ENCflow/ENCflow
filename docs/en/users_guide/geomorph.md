@@ -200,6 +200,8 @@ Riverbed erosion and deposition by a bedload transport formula.
 | fluv_d84 | 0.0 | D84 of the partitioning (m). 0 = 2.2 × fluv_d50 (with mixed grain sizes, from the exchange-layer composition of each cell) |
 | taupart_e | 1.5 | Exponent e of the partitioning. **Literature value** (1.5 of Nitsche et al. 2011; Rickenmann & Recking 2011 give 1.33–2) |
 | fluv_slope | 0 | Bed-slope correction of the bed-load direction. 1: Hasegawa type (q⃗ = q_b(t̂ − γ∇z), γ = √(τ*c/(μs μk τ*))) |
+| fluv_route | 0 | Distribution of the bed load over the 8 directions. 0: geometric pass widths (fluv_diagratio). 1: along the water edge fluxes of the shallow-water solver (advective part = q_b/q_w × the edge discharge; only the direction corrections on the geometric pass widths). Prevents the checkerboard bed oscillation with a two-cell period in steep rivers (see the text below) |
+| fluv_stepcap | 0 | Cap of the shear on climbing steps. 1: on edges where the flow climbs a step higher than half the depth of the supplying cell, the edge shear is capped at the value from the supplying cell's own velocity and depth (gravel in a deep pool in front of the crest of a dam or weir does not climb the step; the threshold 0.5 is ENCflow's own choice; not available with the wave-driven bed load f_wfsed; see the note below) |
 | fluv_mus / fluv_muk | 1.0 / 0.45 | Static and kinetic friction coefficients μs, μk. **Literature values** (Asahi et al. 2013[^asahi13] eq. (22), after Hasegawa 1984; Hasegawa 1989[^hasegawa89] uses μk = 0.7 as an estimate; the bedrock–alluvial model of Inoue et al. 2016 uses μs = μk = 0.7, whose product 0.49 gives nearly the same γ as the defaults). See the note below |
 | f_secflow | 0 | Secondary-flow correction of the bed-load direction. 1: equilibrium type (near-bed transverse velocity ratio r = N* h κ, κ = streamline curvature of the velocity field) |
 | sec_nstar | 7.0 | N*. **Literature value** (Engelund 1974[^engelund74]; Asahi et al. 2013 eq. (18). The de Vriend coefficient 2/κ²(1 − √g/(κC))[^struiksma85] is about 10 for C = 50). See the note below |
@@ -247,7 +249,27 @@ equilibrium transverse slope). The equations are in the
 ([test/bendsed](../../../test/bendsed/en/README.md) verifies with these defaults). Bed load
 is never carried onto a neighbouring
 cell whose ground is above the water surface (a bank face), and a dry cell
-never supplies bed load (§84.2).
+never supplies bed load (§84.2). With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
+supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
+capped at the supplying cell's own value (§152.2). By default (0) the edge shear stays the two-cell
+average, and gravel climbs the step face from a deep pool in front of a dam crest represented by the
+terrain. The cap also acts on thin flows climbing onto the edge of a deposit (such as debris-flow
+deposits on steep slopes), so it is not the default.
+
+**Distribution of the bed load over the 8 directions (fluv_route).** By default the bed load is distributed over the
+8 directions by the projection of the flow direction on each edge and the geometric pass widths (`fluv_diagratio`),
+without looking at which edges the water actually passes. The 8-direction flow can gather water into a diagonal chain
+of deep cells (cells of the same parity); the bed load is then sent through the axis edges to the shallow cells beside
+the chain, where it deposits, and the deep chain gets deeper, a positive feedback. In steep rivers (Froude number
+0.7-0.9) whose inflow or valley floor is uneven across the section, a checkerboard bed oscillation with a two-cell
+period grows from the inlet or on the top of a delta (it does not occur with 4-direction flow, `p_diagratio = 0`;
+§152.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
+solver (q_b/q_w × the edge discharge, q_w = h|V|), and only the bed-slope and secondary-flow direction terms on the
+geometric pass widths. In a flow uniform across the section the result is the same as before (when `fluv_diagratio`
+and `p_diagratio` have the same default value) and the oscillation does not grow
+([test/fluvroute](../../../test/fluvroute/en/README.md)). It cannot be combined with the wave-driven bed load
+(`f_wfsed = 1`). The default stays at 0; whether to make 1 the default will be decided together with re-running the
+examples that use bed load.
 
 ![Behaviour of the bedload equations: transverse slope in bends, resistance partition on steep gravel beds](../../figs/geomorph_fluvial_en.png)
 
@@ -372,10 +394,11 @@ and the thickness of the erodible soil layer (`sd0` or `fn_sd`). The grain sizes
   - The difference between grain sizes matters for the bed load that moves the same bed (hiding and
     armouring) and for where the sediment carried by the debris flow ends up. By default the way the debris flow
     itself moves and its rate of erosion do not change when a width of the grain-size distribution is given
-    (what matters is `db_d50`). For the dam body of the example
-    [debris_dam](../../../examples/debris_dam/en/README.md), giving a width at the same mean grain size
-    leaves the peak discharge of the breach almost the same
-    ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
+    (what matters is `db_d50`). In computations with a natural dam placed at the start, giving a width at
+    the same mean grain size left the peak discharge of the breach almost the same. In the example
+    [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches the dam built by a debris flow, the
+    peak of the dam of 1, 5 and 40 cm is 1.14 times that of the single size, probably the share of the bed load
+    of the fine class ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   - The erosion of the Takahashi–Nakagawa laws (`f_dbed = 3`) can be limited to the movable size classes
     (`f_dbsel` = 1, 2; the recommended form is 2). The classes whose grain size is larger than the flow depth (on gentle slopes, the
     classes below the critical shear stress) are not eroded; they stay on the bed, cover the surface and

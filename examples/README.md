@@ -33,15 +33,19 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
+| [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・開度ルール culv_gate_rule・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
 | [irrigation_salt/](irrigation_salt/) | 灌漑水の塩が 30 年かけて農地の土にたまる過程と、排水路・多めの灌漑の効果を、時間の圧縮で見る | 水質 fn_wq(降雨中濃度 wq_rain_conc・浸透同伴)、蒸発散 fn_evap(evap_hglim)、Green-Ampt、地下水の側方流、水位規定セル、時間の圧縮 |
 | [terminal_lake/](terminal_lake/) | 流入が減った出口のない湖が縮んで濃くなり、陸地に残った塩が、水位が戻ると溶ける過程を見る | 水質 fn_wq(水平の混合 wq_diff・溶解度 wq_csat・溶解の速さ wq_kdis)、蒸発散 fn_evap、内部ソース、時間の圧縮 |
 | [estuary_barrage/](estuary_barrage/) | 感潮河川を遡上する塩水くさびと、河床から周辺の帯水層への塩水侵入に、河口堰の有無が与える影響を見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・交換の淡塩配分 f_salt_exch)、潮位、Green-Ampt、地下水の側方流、河床交換能 f_gwbed |
 | [coastal_salinity_recovery/](coastal_salinity_recovery/) | 津波で浸水した低地の地表の浸水は数日で消えても、しみ込んだ海水は帯水層に何年も残ることを見る | 淡塩2層 fn_salt(地表の塩水層・地下の塩水 zone・構造物による塩水層の転送 f_salt_struct・塩水の台帳 salt.csv)、潮位、構造物のポンプ、Green-Ampt、地下水の側方流、井戸揚水、再開による段の連結、時間の圧縮 |
+| [freshlens_lab/](freshlens_lab/) | 淡水レンズを作る室内実験(石田ら 2016)の界面の降下を計算と比べ、仮定した値の影響を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界)、地下水の側方流、Green-Ampt |
+| [freshlens_island/](freshlens_island/) | 多良間島に似せた島の淡水レンズを観測の塩淡境界と比べ、海面上昇の影響を 3 通りの島で試す | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・塩水の台帳 salt.csv)、潮位 fn_tide、地下水の側方流、Green-Ampt、再開による分岐 f_state_restore |
+| [tidal_aquifer/](tidal_aquifer/) | 沿岸帯水層に潮汐が伝わる様子と潮汐法、地下ダムの止水壁を挟む潮汐応答と内陸側に残る塩水を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・止水壁の敷居 f_salt_sill)、潮位 fn_tide、地下水の側方流、止水壁(土層厚 fn_sd)、井戸揚水 f_gwpump、再開による分岐 f_state_restore |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
 | [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
-| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成・越流による決壊・下流の洪水までをつなぎ、決壊が急になる条件と粒度の効き方を比べる | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート |
+| [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
 | [debris_fan_flume/](debris_fan_flume/) | 混合粒径の土石流が扇状地をつくり、清水が侵食する水路実験(高橋・中川・山敷 1991)を計算して、図の読み取りと比べる | 土石流 f_debris(高橋・中川)と混合粒径 f_bedmix の併用、侵食を動ける粒径階に限る選択子 f_dbsel、土石流のない構成への復元(交互計算)、区間流入、領域マスク |
 | [joganji_flume/](joganji_flume/) | 国総研の常願寺川 1/100 移動床模型を混合粒径で計算し、水位・河床の変化・表層の粒度を計測と比べ、単一粒径とも並べる | 混合粒径 f_bedmix(粒径階ごとの給砂 fn_inflow_qbmix)、掃流砂 f_fluvial、安息角崩落 f_repose、区間流入の流量の時系列 |
 | [bridge_wood_jam/](bridge_wood_jam/) | 出水の流木が橋に詰まって上流が堰き上がり、あふれた水が橋を迂回して氾濫原を流れる過程と、捕捉の仮定による結果の幅を見る | 流木 fn_driftwood(構造物での捕捉と集積 fn_dwtrap・dw_jamgrow、集積の抵抗 f_dwjam・dw_jamphi)、区間流入の時系列、プローブと測線 |
@@ -54,6 +58,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [meander/](meander/) | 氾濫原の正弦波状の河道が蛇行を発達させる過程。外岸の後退、内岸砂州の成長・定着と氾濫原化を見る | 掃流砂の方向補正 fluv_slope・f_secflow、側岸侵食 f_berode、安息角崩落 f_repose、定着 f_fixation、給砂 |
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |
+| [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_route・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
 | [badland/](badland/) | 台地と急崖への降雨で谷が刻まれるバッドランドの形成。谷の自己形成と谷間隔の選択則、鋭い稜線の発達を見る | 乾式斜面侵食 f_splash(spl_lc・spl_zbase) |
 | [badland_storm/](badland_storm/) | 浸透能が低く豪雨時だけ表面流が現れる崖で、乾式侵食が止まるか、ガリー網に変わるかを見る(badland の対照) | f_splash + f_wash・f_suspend、Green-Ampt、降雨時系列 |
 | [badland_round/](badland_round/) | 稜線が丸い膨潤粘土型のバッドランド。下刻とクリープの比が決める長さ尺度より低い丘からドーム状になることを見る | f_splash + f_creep(+ spl_strata)、Green-Ampt |
@@ -99,7 +104,9 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 本川の洪水 → 狭窄部で合流点の水位が上がる → 支川の背水・逆流 → 支川の低い堤防の越水 → 堤内地の浸水(ピークが重なると増える。背水区間の堤防のかさ上げ・水門と排水ポンプで変わる): [confluence_backwater/](confluence_backwater/)。
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
+- 出水の土砂 → 貯水池のデルタの前進と容量の減少 → ゲートで水位を下げた排砂 → 下流への土砂(水位の下げ方・出水の大きさ・池の幅、毎年の排砂で保てる容量): [reservoir_sediment/](reservoir_sediment/)。
 - 降雨 → 下水道(管路)→ 噴出・排水: [sewer_hybrid/](sewer_hybrid/)。
+- 川の氾濫 → 街路の浸水 → 地下街の出入口の階段から流入 → 駅の階段を流れ落ちて最も低いホームにたまる・斜路から地下駐車場へ(止水板で止まり、1 か所の欠けで入る): [underground_mall/](underground_mall/)。
 - 豪雨 + 高潮 → 吐口の閉鎖 → 下水道を通った水の噴出 → 低地の浸水(地下水位が高いと増え、雨が先だと長引く。機場で減る): [coastal_compound_flood/](coastal_compound_flood/)。
 - 豪雨 → 水田の貯留(田んぼダムの落水口で絞る)→ 排水路 → 排水機場 → 集落の内水氾濫(排水路から水田への逆流、取組の位置、格子の大きさと表し方で変わる): [paddy_dam/](paddy_dam/)。
 - 豪雨 → 水田の貯留(田んぼダム)→ 山地と水田の流出 → 河道 → 流域の出口のピーク(水田面積率・雨・取組率で変わる。手引きの概算式との比べ): [paddy_basin/](paddy_basin/)。
@@ -109,9 +116,11 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 灌漑(塩を含む水)→ 浸透 → 蒸発散(水だけが抜ける)→ 土の塩の集積 → 地下水の流れ → 排水路(届く範囲だけ塩が出る): [irrigation_salt/](irrigation_salt/)。
 - 流入の減少 → 湖の縮小 → 蒸発による濃縮 → 析出 → 陸地化した湖底に残る塩 → 水位の回復 → 溶解(物質の溶解度と析出物の溶けやすさで変わる): [terminal_lake/](terminal_lake/)。
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。
+- 雨の涵養 → 海水の上に浮かぶ淡水レンズ → 海への流出と釣り合う定常 → 海面の上昇でレンズが変わる(海岸線の後退と帯水層の底の深さで違う): [freshlens_island/](freshlens_island/)。
+- 潮汐 → 帯水層の地下水位の振動(内陸ほど振幅が減り位相が遅れる)→ 潮汐法 → 地下ダムの止水壁での反射と遮断 → 乾季の揚水で越流が止まると内陸の応答が消える(壁の欠けた所の近くでは残る)→ 塩水化した帯水層に壁を造ると天端より下の塩水が残る: [tidal_aquifer/](tidal_aquifer/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
-- 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。
+- 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(前半の保存から決壊を続ける。仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。
 - 給水 → 混合粒径の材料の侵食 → 土石流 → 扇状地 → 清水による侵食と表層の粗粒化(水路実験の図の読み取りとの比較。土石流の式と掃流砂の式の受け持ち): [debris_fan_flume/](debris_fan_flume/)。
 - 雪崩の発生 → 沢を流下 → 走路の雪の連行 → 扇状地の堆積(誘導堤でそらす。大きい雪崩は堤を越える): [snow_avalanche/](snow_avalanche/)。
 - 格子の精緻化(ネスティング): [nest_reflect/](nest_reflect/)。

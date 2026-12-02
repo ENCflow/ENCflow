@@ -214,8 +214,16 @@ subroutine gwflow_greenampt_calc(ga, p, g, s, it, dts)
       ! = 濡れた幅での浸透)は変えない
       if (sect_cell(s, i, j)) fx = sect_dvh(s, i, j, hb, s%h(i,j))
       ! 地下側は実効平面積率で体積整合させる(§26。河道幅の有効セルのみ
-      ! af/gv < 1。無効時は af=gv で係数 1.0 =従来とビット一致)
-      if (sect_cell(s, i, j)) then
+      ! af/gv < 1。無効時は af=gv で係数 1.0 =従来とビット一致)。地下の貯留はセルの
+      ! 面積あたりなので、家屋の空隙率(fn_gv)のセルは減った地表の体積をセルの面積で
+      ! 割る(af。σ のセルは wfrac·gv 倍。§148.7)
+      if (s%gv_gw) then
+        if (sect_cell(s, i, j)) then
+          s%hg(i,j) = s%hg(i,j) + fx * wfr_of(s, i, j) * s%gv(i,j)
+        else
+          s%hg(i,j) = s%hg(i,j) + fx * s%af(i,j)
+        end if
+      else if (sect_cell(s, i, j)) then
         s%hg(i,j) = s%hg(i,j) + fx * wfr_of(s, i, j)
       else
         s%hg(i,j) = s%hg(i,j) + fx * (s%af(i,j) / s%gv(i,j))

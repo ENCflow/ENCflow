@@ -207,6 +207,10 @@ buildings, and the defaults can be too small for a dense group of
 buildings. A comparison with a flume
 experiment is in "Coarse grids with the buildings as porosity" of
 [examples/toce_urban](../../../examples/toce_urban/en/README.md).
+Combined with the landform model (fn_geomorph), the edge discharge of bed load is
+multiplied by the same passage ratio as the water, and an exchange of sediment between
+the flow and the bed moves the ground of the whole cell, including under the buildings
+([sediment](sediment.md) §1).
 
 ## Ponds
 

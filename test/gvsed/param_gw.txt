@@ -1,0 +1,75 @@
+!======================================================================
+! gvsed: 家屋の空隙率(fn_gv)のセルで、流れと河床の土砂のやり取りが固体と水の総量を保つことの検定
+!   (developer.md §148.4・§148.7)。構成 gw: 地下水計算(Green-Ampt の浸透 + 側方流)+ 蒸発散(一定速度)。地形変化なし。
+!   地形は転置した遷緩点つき斜面(z_slope.txt。20 × 60 セル、y < 40 m で tanθ = 0.4、下流は平坦。流れが
+!   j 方向の帯の界面を横切る)。土層厚は一様 0.3 m。家屋の空隙率 gv.txt(散らばる家屋 0.5、平坦部の区画 0.3)。
+!   雨 200 mm/h が浸透し、地下水が斜面を下って遷緩点の下で湧き出し、地表と地下から蒸発する。閉領域、600 秒。
+!   検定(Check_gvsed.py gw): 水 Σ h·gv + Σ hg + 蒸発散の総量 = 降雨の総量 + 初期の地下の貯留(地下の貯留 hg は
+!   セルの面積あたり、地表の水 h は空隙の柱。§148.7)、家屋のセルで浸透・湧出が起きていること
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  f_govequation = 0         ! 基礎方程式(0:DynWE)
+  dt = 0.05                 ! 時間刻み (s)
+  t0 = 0
+  tt = 600                  ! 計算終了時刻 (s)
+  dt_disp = 200
+  dt_file = 600
+  dt_recrd = 600
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_evap = '-'
+  fn_precip = '-'
+  dir_result = 'result_gw'
+  dir_save = 'save_gw'
+  f_state_save = 1          ! 検定は保存(state.dat)を読む
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 乾燥。水は雨で入る
+/
+
+&list_geoinfo
+  lx = 20.0
+  ly = 60.0
+  nx = 20
+  ny = 60
+  f_ztype = 1
+  fn_z = 'z_slope.txt'      ! make_init.py が書く
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 0.3                 ! 土層厚(= 可動層厚)(m)
+  sy0 = 0.2
+  fn_gv = 'gv.txt'          ! 家屋の空隙率(make_init.py が書く)
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 200     ! 一様 200 mm/h
+  prval(1:2,2) = 9999, 200
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt の浸透
+  f_gwlateral = 1           ! 側方の地下水流
+  dt_gwflow = 0
+  gw_sat0 = 0.5             ! 土層の初期飽和度(初期の地下の貯留 0.5 × sy0 × sd0 = 0.03 m)
+/
+&list_gwflow_greenampt
+  gw_ksv_mmh = 100          ! 飽和透水係数 (mm/h)
+  gw_psif = 0.0
+/
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600         ! 側方の透水係数 (mm/h)。30 秒〜10 分で地下水が家屋のセルの境をまたいで動く大きさ
+/
+&list_evap
+  f_evmodel = 1             ! 一定速度
+  evap0 = 9600.0            ! PET (mm/day) = 400 mm/h(雨より大きくして、地表の水が尽きたセルで地下から引かせる。勘定を見るための値)
+/

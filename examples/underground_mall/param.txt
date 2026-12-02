@@ -1,0 +1,205 @@
+!======================================================================
+! underground_mall: 地上の氾濫が階段と斜路から地下街・地下鉄駅・地下駐車場へ広がる
+!   (基本ケース base。ほかのケースの設定は gen_data.py がこのファイルから作る)
+!
+!   地上と地下の 6 つの階を、1 枚の格子(Δx = 2 m)に並べる(展開配置。各階は同じ平面
+!   200 m × 140 m の上の位置で作り、使う範囲だけを切り出して置く。間は領域マスクの外)。
+!   格子の左に地上 G、中に地下街 B1 とその下にホーム B3、右に改札階 B2・駐車場 P1・P2。
+!     G  地上の街路(地盤 0.15 〜 −0.13 m)   B1 地下街(床 −6.0 m)
+!     B2 地下鉄の改札階(床 −11.0 m)         B3 ホーム(床 −16.0 m)と線路・トンネル(−17.0 〜 −17.5 m)
+!     P1 地下駐車場の上の層(床 −3.6 m)     P2 地下駐車場の下の層(床 −7.2 m)
+!   北の端の 2 本の通りから川の水が流れ込み、街路を南へ流れて南の端から出ていく。
+!   階をまたぐ所(階段・斜路の入口)はカルバートでつなぐ(下の &list_struct_culvert)。
+!   地形・領域マスク・セル群は gen_data.py が data_2m/ に書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.1                  ! 時間刻み (s)
+  t0 = 0                    ! 計算開始時刻 (s)
+  tt = 7200                 ! 計算終了時刻 (s)(2 時間)
+  dt_disp = 300             ! 画面表示時間刻み (s)
+  dt_file = 60              ! 分布の出力時間刻み (s)
+  dt_recrd = 30             ! 構造物の流量の台帳の時間刻み (s)
+  fn_geoinfo = '-'
+  fn_boundary = '-'
+  fn_structure = '-'
+  dir_data = 'data_2m'
+  dir_result = 'result_base'
+  f_out_vvmax = 1           ! 最大流速 V9999 も出す
+/
+
+&list_geoinfo
+  lx = 464.0                ! 232 セル × 2 m(6 つの階のブロックと間の列)
+  ly = 140.0
+  nx = 232
+  ny = 70
+  f_ztype = 1               ! 地盤高(各階の床の標高)はファイル
+  fn_z = 'z.txt'
+  f_masktype = 1            ! 領域マスクはファイル(建物・壁・階の間は 0)
+  fn_mask = 'mask.txt'
+  f_rntype = 0              ! 粗度係数は全域一定
+  rn0 = 0.015               ! 舗装・床の粗度係数
+/
+
+!======================================================================
+! 境界: 南の端は自由流出(地上の南北の通りだけが南の端に触れる)。ほかは壁。
+!   北の端の 2 本の通り(幅 20 m)から、川からあふれた水を流量で与える
+!   (15 分で 12 m3/s まで増え、30 分続いて、30 分で 0 に戻る。通り 1 本あたり)
+!======================================================================
+&list_bound_edge
+  f_bc_s = 1                ! 南辺: 自由流出
+/
+
+&list_bound_inflow
+  fn_inflow_cell(1) = 'inflow1.txt'   ! 西の通りの北の端(10 セル)
+  inflow_val(:,1,1) =  0, 0.0         ! (時刻(分), 流量(m3/s))
+  inflow_val(:,2,1) = 15, 12.0
+  inflow_val(:,3,1) = 45, 12.0
+  inflow_val(:,4,1) = 75, 0.0
+  fn_inflow_cell(2) = 'inflow2.txt'   ! 東の通りの北の端(10 セル)
+  inflow_val(:,1,2) =  0, 0.0
+  inflow_val(:,2,2) = 15, 12.0
+  inflow_val(:,3,2) = 45, 12.0
+  inflow_val(:,4,2) = 75, 0.0
+/
+
+!======================================================================
+! 階段・斜路の入口(カルバート。users_guide/structure.md の「複数の階をつなぐ」)
+!   culv_in_cell  : 入口の前の上の階のセル(先頭が代表セル)。dir_data の <名前>_in.txt
+!   culv_out_cell : 下の階のセル(階段の下・斜路の上端)。<名前>_out.txt
+!   culv_width    : 階段・斜路の幅 B (m)
+!   culv_height   : 入口の開口の高さ D (m)(水深が届かないので常に自由水面の堰)
+!   culv_zin      : 入口の天端 = 地盤高 + 段差(地上の出入口 0.15 m、地下鉄の出入口 0.30 m、
+!                   斜路の入口のハンプ 0.15 m)。駅の中の階段は上の階の床
+!   culv_zout     : 下の階の床(斜路は斜路の上端)
+!   culv_gate_ref・culv_gate_rule : 下の階が天井まで満ちたら閉じる開度ルール(階段だけ)。出口の代表セル
+!                   (下の階)の水位が天井の 0.1 m 下から天井までで開度 1 → 0。満ちた階にはそれ以上入らず、
+!                   水は上の階にたまる。斜路は出口の代表セルが斜路の上端(天井より高い)なので付けない
+!   堰の係数 culv_cw は既定(本間公式の 0.35)。ケース cwhigh・cwlow で変える
+!======================================================================
+&list_struct_culvert
+  ! 1: 地下街の出入口 E1(大通りの北側。幅 3 m)
+  fn_culv_in_cell(1) = 'E1_in.txt'
+  fn_culv_out_cell(1) = 'E1_out.txt'
+  culv_width(1) = 3.0
+  culv_height(1) = 2.5
+  culv_zin(1) = 0.178
+  culv_zout(1) = -6.000
+  culv_gate_ref(1) = 1
+  culv_gate_rule(:,1,1) = -3.10, 1.0
+  culv_gate_rule(:,2,1) = -3.00, 0.0
+  ! 2: 地下街の出入口 E2(大通りの北側。幅 3 m)
+  fn_culv_in_cell(2) = 'E2_in.txt'
+  fn_culv_out_cell(2) = 'E2_out.txt'
+  culv_width(2) = 3.0
+  culv_height(2) = 2.5
+  culv_zin(2) = 0.178
+  culv_zout(2) = -6.000
+  culv_gate_ref(2) = 1
+  culv_gate_rule(:,1,2) = -3.10, 1.0
+  culv_gate_rule(:,2,2) = -3.00, 0.0
+  ! 3: 地下街の出入口 E3(大通りの南側。幅 2 m)
+  fn_culv_in_cell(3) = 'E3_in.txt'
+  fn_culv_out_cell(3) = 'E3_out.txt'
+  culv_width(3) = 2.0
+  culv_height(3) = 2.5
+  culv_zin(3) = 0.122
+  culv_zout(3) = -6.000
+  culv_gate_ref(3) = 1
+  culv_gate_rule(:,1,3) = -3.10, 1.0
+  culv_gate_rule(:,2,3) = -3.00, 0.0
+  ! 4: 地下街の出入口 E4(大通りの南側。幅 2 m)
+  fn_culv_in_cell(4) = 'E4_in.txt'
+  fn_culv_out_cell(4) = 'E4_out.txt'
+  culv_width(4) = 2.0
+  culv_height(4) = 2.5
+  culv_zin(4) = 0.122
+  culv_zout(4) = -6.000
+  culv_gate_ref(4) = 1
+  culv_gate_rule(:,1,4) = -3.10, 1.0
+  culv_gate_rule(:,2,4) = -3.00, 0.0
+  ! 5: 地下街の出入口 E5(西の通り。幅 2 m)
+  fn_culv_in_cell(5) = 'E5_in.txt'
+  fn_culv_out_cell(5) = 'E5_out.txt'
+  culv_width(5) = 2.0
+  culv_height(5) = 2.5
+  culv_zin(5) = 0.236
+  culv_zout(5) = -6.000
+  culv_gate_ref(5) = 1
+  culv_gate_rule(:,1,5) = -3.10, 1.0
+  culv_gate_rule(:,2,5) = -3.00, 0.0
+  ! 6: 地下街の出入口 E6(東の通り。幅 2 m)
+  fn_culv_in_cell(6) = 'E6_in.txt'
+  fn_culv_out_cell(6) = 'E6_out.txt'
+  culv_width(6) = 2.0
+  culv_height(6) = 2.5
+  culv_zin(6) = 0.076
+  culv_zout(6) = -6.000
+  culv_gate_ref(6) = 1
+  culv_gate_rule(:,1,6) = -3.10, 1.0
+  culv_gate_rule(:,2,6) = -3.00, 0.0
+  ! 7: 地下鉄の出入口 E7(大通りの南側 → 改札階。段差 0.30 m)
+  fn_culv_in_cell(7) = 'E7_in.txt'
+  fn_culv_out_cell(7) = 'E7_out.txt'
+  culv_width(7) = 3.0
+  culv_height(7) = 2.5
+  culv_zin(7) = 0.272
+  culv_zout(7) = -11.000
+  culv_gate_ref(7) = 1
+  culv_gate_rule(:,1,7) = -7.60, 1.0
+  culv_gate_rule(:,2,7) = -7.50, 0.0
+  ! 8: 駅の階段 S1(地下街の広場 → 改札階。幅 4 m、段差なし)
+  fn_culv_in_cell(8) = 'S1_in.txt'
+  fn_culv_out_cell(8) = 'S1_out.txt'
+  culv_width(8) = 4.0
+  culv_height(8) = 2.5
+  culv_zin(8) = -6.000
+  culv_zout(8) = -11.000
+  culv_gate_ref(8) = 1
+  culv_gate_rule(:,1,8) = -7.60, 1.0
+  culv_gate_rule(:,2,8) = -7.50, 0.0
+  ! 9: 駅の階段 S2(地下街の広場 → 改札階。幅 4 m、段差なし)
+  fn_culv_in_cell(9) = 'S2_in.txt'
+  fn_culv_out_cell(9) = 'S2_out.txt'
+  culv_width(9) = 4.0
+  culv_height(9) = 2.5
+  culv_zin(9) = -6.000
+  culv_zout(9) = -11.000
+  culv_gate_ref(9) = 1
+  culv_gate_rule(:,1,9) = -7.60, 1.0
+  culv_gate_rule(:,2,9) = -7.50, 0.0
+  ! 10: 駅の階段 S3(改札階 → ホーム。幅 3 m、段差なし)
+  fn_culv_in_cell(10) = 'S3_in.txt'
+  fn_culv_out_cell(10) = 'S3_out.txt'
+  culv_width(10) = 3.0
+  culv_height(10) = 2.5
+  culv_zin(10) = -11.000
+  culv_zout(10) = -16.000
+  culv_gate_ref(10) = 1
+  culv_gate_rule(:,1,10) = -12.10, 1.0
+  culv_gate_rule(:,2,10) = -12.00, 0.0
+  ! 11: 駅の階段 S4(改札階 → ホーム。幅 3 m、段差なし)
+  fn_culv_in_cell(11) = 'S4_in.txt'
+  fn_culv_out_cell(11) = 'S4_out.txt'
+  culv_width(11) = 3.0
+  culv_height(11) = 2.5
+  culv_zin(11) = -11.000
+  culv_zout(11) = -16.000
+  culv_gate_ref(11) = 1
+  culv_gate_rule(:,1,11) = -12.10, 1.0
+  culv_gate_rule(:,2,11) = -12.00, 0.0
+  ! 12: 駐車場の斜路の入口 R1(東の通り → P1 の斜路の上端。ハンプ 0.15 m、幅 6 m)
+  fn_culv_in_cell(12) = 'R1_in.txt'
+  fn_culv_out_cell(12) = 'R1_out.txt'
+  culv_width(12) = 6.0
+  culv_height(12) = 2.2
+  culv_zin(12) = 0.094
+  culv_zout(12) = -0.056
+  ! 13: 駐車場の層の間の斜路 R2(P1 → P2 の斜路の上端。段差なし、幅 6 m)
+  fn_culv_in_cell(13) = 'R2_in.txt'
+  fn_culv_out_cell(13) = 'R2_out.txt'
+  culv_width(13) = 6.0
+  culv_height(13) = 2.2
+  culv_zin(13) = -3.600
+  culv_zout(13) = -3.600
+/

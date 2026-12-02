@@ -47,4 +47,21 @@ zrow = [1.0 - i / 16.0 if i < 17 else -0.5 for i in range(nx)]
 write("z_slope.txt", [zrow for _ in range(ny)])
 write("sd_slope.txt", [[z + 1.0 for z in zrow] for _ in range(ny)])
 write("hgs0_slope.txt", [[0.8 * (z + 1.0) * 0.2 for z in zrow] for _ in range(ny)])
+# --- exingv: exin と同じ箱(8 × 8 セル)に、家屋の空隙率 0.8 を一様に与える(浸透の淡塩配分が家屋の空隙率の
+#     セルでも地表と地下の体積を合わせること。developer.md §148.7)---
+write("gv_exingv.txt", [[0.8] * 8 for _ in range(8)], "%.2f")
+# --- lockgv: 16 × 8 セルの平らな閉じた箱(水深 1 m の静水)。西半分(列 1〜8)の底に 0.5 m の塩水層。家屋の空隙率は
+#     0.4・0.7・1.0 を (列 + 2 × 行) の 3 の剰余で並べ、塩水の重力流が空隙率の違うセルのあいだを流れる構成にする
+#     (developer.md §148.8)---
+write("hss_lock.txt", [[0.5 if i < 8 else 0.0 for i in range(16)] for _ in range(8)])
+write("gv_lock.txt", [[(0.4, 0.7, 1.0)[(i + 2 * j) % 3] for i in range(16)] for j in range(8)], "%.2f")
+# --- lockwf: 8 × 16 セル。列 4 が y 方向の 1 本の河道(河床 0 m、水深 1 m の静水)で、サブグリッド河道幅を
+#     行ごとに 10・5・2 m と並べる(河道の平面積率 1・0.5・0.2)。ほかは高さ 2 m の乾いた堤内地。南半分(行 9〜16)の
+#     河道の底に 0.5 m の塩水層。塩水の重力流が MPI の帯の境と幅の違う河道のセルのあいだを流れる(developer.md §148.9)---
+nx, ny = 8, 16
+write("z_lockwf.txt", [[0.0 if i == 3 else 2.0 for i in range(nx)] for _ in range(ny)])
+write("rw_lockwf.txt", [[1 if i == 3 else 0 for i in range(nx)] for _ in range(ny)], "%d")
+write("width_lockwf.txt", [[(10.0, 5.0, 2.0)[j % 3] if i == 3 else 0.0 for i in range(nx)] for j in range(ny)], "%.1f")
+write("h_lockwf.txt", [[1.0 if i == 3 else 0.0 for i in range(nx)] for _ in range(ny)])
+write("hss_lockwf.txt", [[0.5 if (i == 3 and j >= 8) else 0.0 for i in range(nx)] for j in range(ny)])
 print("wrote", sorted(os.listdir(D)))

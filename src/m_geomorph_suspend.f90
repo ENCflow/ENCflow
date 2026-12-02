@@ -85,6 +85,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   real :: uec, vec, rs                 ! 波浪場の攪拌(f_wfsed。§90)
   logical :: spread, wsed, stk
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
+  logical :: gva                  ! 家屋の空隙率(fn_gv。§148.4)
 
   ! 田んぼダムの双方向の水田のタンクへ入った水が運んだ浮遊砂(m_paddy の記録 s%pdsd)を田面に堆積させる
   ! (§127.11。記録して読んでゼロに戻す契約。確保は双方向と f_suspend の併用のときだけ)
@@ -102,6 +103,10 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   if (wsed) stk = allocated(s%wvus)
   rs = s%wv_ramp
   ssh = slope_shear_on()
+  ! 家屋の空隙率(fn_gv。§148.4): hs は h と同じ空隙の柱なので、交換 fx で動く固体は fx·gv·A。
+  ! 河床 z はセル平均なので、河床の変化は fx·gv を(家屋の下も含めて)セル全体に均した厚さに
+  ! する
+  gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, &
   !$omp                                      uec, vec)
   do j = dcp%js, dcp%je
@@ -175,10 +180,16 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         fx = gm%wf * (ceq - gm%beta * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then
-          ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)
-          fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
-          ! 細粒分の在庫を超えない(sf = sd なら同じ値 = 厳密に不変)
-          if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi))
+          ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)。細粒分の在庫も
+          ! 超えない(sf = sd なら同じ値 = 厳密に不変)。家屋の空隙率のセルは河床側が ×gv も
+          ! 減る(§148.4)
+          if (gva) then
+            fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi * s%gv(i,j)))
+            if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi * s%gv(i,j)))
+          else
+            fx = min(fx, s%sd(i,j) / (gm%morfac * gm%poroi))
+            if (gm%f_bedfines > 0) fx = min(fx, s%sf(i,j) / (gm%morfac * gm%poroi))
+          end if
         else
           fx = max(fx, -max(s%hs(i,j), 0.0))    ! 沈降は浮遊量まで
         end if
@@ -189,11 +200,16 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
       ! 集積面に積み、spread_wet が ℓ_w で平滑化して z・sd から引く。沈降
       ! (fx < 0)と乾燥繰り入れは従来どおり局所適用(堆積は水のある所に起きる)
       if (spread .and. fx > 0.0) then
-        gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi
+        if (gva) then
+          gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi * s%gv(i,j)   ! セル平均の厚さ(§148.4)
+        else
+          gm%wlw%e(i,j) = gm%wlw%e(i,j) + fx * gm%morfac * gm%poroi
+        end if
         cycle
       end if
       ! 共動更新(z と sd が同じ Δz で動く → 帯水層底 (z - sd) は不変)
       dzb = -fx * gm%morfac * gm%poroi
+      if (gva) dzb = dzb * s%gv(i,j)       ! 家屋の空隙率: セル全体に均す(§148.4)
       ! 土層を使い切るとき sd を厳密に 0 で止める(上のクランプ fx = sd/(morfac·poroi)
       ! は往復の丸めで sd を −1e-22 にし得る。負の sd は掃流砂の可動層クランプで
       ! 流砂の符号を反転させ FPE に至った実バグ。§84.5)
@@ -257,7 +273,8 @@ end subroutine
 ! 田んぼダム(fn_paddy)の双方向の水田のタンクへ入った浮遊砂の堆積(§127.11。独自の簡略化): 落水口の逆流と
 ! 畦畔を越える満水で地表の水がタンクへ入るとき、その水の浮遊砂を m_paddy が hs から引いて s%pdsd に記録する。
 ! ここでそれを田面(セルの河床 z と土層 sd。細粒分の帳簿 sf も)に E-D の沈降と同じ換算(× morfac × 1/(1 − λ))で
-! 積み、記録をゼロに戻す。セル単位で帯の中だけ
+! 積み、記録をゼロに戻す。セル単位で帯の中だけ。家屋の空隙率(fn_gv)のセルでは、記録は
+! hs と同じ空隙の柱なので、gv を掛けてセル全体に均す(§148.4)
 !----------------------------------------------------------------------
 subroutine deposit_paddy(gm, g, s)
   type(t_geomorph), intent(in) :: gm
@@ -265,11 +282,14 @@ subroutine deposit_paddy(gm, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   real :: dzb
+  logical :: gva
+  gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, dzb)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (s%pdsd(i,j) == 0.0) cycle
       dzb = s%pdsd(i,j) * gm%morfac * gm%poroi
+      if (gva) dzb = dzb * s%gv(i,j)
       s%z(i,j) = s%z(i,j) + dzb
       s%sd(i,j) = s%sd(i,j) + dzb
       if (gm%f_bedfines > 0) s%sf(i,j) = s%sf(i,j) + dzb

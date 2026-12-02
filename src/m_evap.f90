@@ -268,7 +268,8 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
 
   ! 優先順位付き減算: 樹冠保水 → 地表水 h → hrs → 地下水 hg(§27)。
   ! 体積診断の面積基底: 樹冠 = セル面積(pre と同基底)、h = af(σ・幅・
-  ! 空隙を含む実効面積)、hrs / hg = gv 面積(それぞれの貯留の意味論)
+  ! 空隙を含む実効面積)、hrs = gv 面積、hg = セル面積(§148.7。家屋の空隙率
+  ! fn_gv がなければ gv = 1 なので、従来の gv 面積の式のまま)
   !$omp parallel do schedule(static) private(i, j, dem, w, hb, dv)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -317,14 +318,27 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
       ! (4) 地下水 hg(gwflow 無効時は 0 のまま = 何も起きない)。evap_hglim を
       !     与えたときは土の乾き具合で抑える(§27.2)
       if (s%hg(i,j) > 0.0) then
-        if (ev%stress) then
-          w = hg_draw(s%hg(i,j), dem, ev%hglim)
+        if (s%gv_gw) then
+          ! 家屋の空隙率(fn_gv): hg はセルの面積あたり(§148.7)。gv 面積あたりの要求を gv 倍してセルの
+          ! 水深で引き(土は家屋のあいだの部分から蒸発する)、残りの要求を gv 面積あたりに戻す
+          if (ev%stress) then
+            w = hg_draw(s%hg(i,j), dem * s%gv(i,j), ev%hglim)
+          else
+            w = min(s%hg(i,j), dem * s%gv(i,j))
+          end if
+          s%hg(i,j) = s%hg(i,j) - w
+          ev%vrow(j,4) = ev%vrow(j,4) + real(w, real64) * acell
+          dem = dem - w / s%gv(i,j)
         else
-          w = min(s%hg(i,j), dem)
+          if (ev%stress) then
+            w = hg_draw(s%hg(i,j), dem, ev%hglim)
+          else
+            w = min(s%hg(i,j), dem)
+          end if
+          s%hg(i,j) = s%hg(i,j) - w
+          ev%vrow(j,4) = ev%vrow(j,4) + real(w, real64) * real(s%gv(i,j), real64) * acell
+          dem = dem - w
         end if
-        s%hg(i,j) = s%hg(i,j) - w
-        ev%vrow(j,4) = ev%vrow(j,4) + real(w, real64) * real(s%gv(i,j), real64) * acell
-        dem = dem - w
       end if
       ! (5) 貯留関数法のタンク(fn_sfm と併用時のみ。残りの要求を gv 面積からセル面積の
       !     水深に直して渡す。区画外のセルの値は m_sfm_evap が使わずに 0 に戻す。§106.7)

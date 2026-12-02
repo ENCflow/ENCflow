@@ -30,7 +30,7 @@ internal values (zero depth, input elevation). X0000 (the region mask) is
 always written with its actual full-domain values.
 
 `outfn_suffix` also applies to Z0000 / X0000, bil `.hdr` files, CSVs in
-probes/ and fluxes/, and summary.csv. It does not apply to
+probes/, fluxes/, dams/ and structures/, and summary.csv. It does not apply to
 `FILENUMBER.csv`, logs or configuration copies. Use separate `dir_result`
 directories to preserve results from separate runs.
 
@@ -220,6 +220,9 @@ point / transect IDs. After recording the initial state, records are
 appended at `dt_recrd` / measurement-window checks. If any points or
 transects exist, `summary.csv` stores their measurement summary at the end
 ([Flux Transects and Probes](record.md)).
+When pumps, culverts or diversions (internal hydraulic structures) exist,
+a flow ledger per structure such as `structures/culvert0001.csv` is also
+written at the same `dt_recrd` ([Internal Hydraulic Structures](structure.md#output-and-monitoring)).
 
 The state log named by `fn_log` (default `Log.txt`) and copies of all
 configuration files used are also saved. Input rasters are not copied

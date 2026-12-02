@@ -1,12 +1,8 @@
 # ENCflow/examples/debris_dam/Makefile
-#   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力・設定(make_init.py)を作る
-#   make quick    基本ケース・仮排水路と、堤体を置く系列の主な 4 ケースだけ計算する
-#   make dams     堤体をはじめから置く系列(決壊の条件の比較)の 20 ケースを計算する
-#   make run      32 ケースを計算する
-#   make mixed    粒度の幅を持つ堤体(混合粒径と土石流の併用)の決壊と、決壊のあとの 3 時間、侵食を動ける粒径階に
-#                 限る f_dbsel の 15 ケースを計算する(比べる単一粒径の dam_ref・dam_d10cm と、make run に
-#                 含まれない 13 ケース)
-#   make perturb  結果の幅を見る 14 ケース(流入量だけを少し変える。基本ケース 6 本と、堤体を置く系列 8 本)を計算する
+#   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力・設定・依存関係(make_init.py)を作る
+#   make run      全ケースを計算する(後半のケースは、再開の元の前半のケースが済んでから。make -j4 run で 4 本並べる)
+#   make form     前半(天然ダムの形成と湛水。README.md)のケースだけを計算する
+#   make breach   後半(越流・決壊・下流の洪水。breach.md)のケースを計算する(元の前半のケースも計算する)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する
 
@@ -25,32 +21,29 @@ links:
 	    else rm -f $$b; fi; \
 	done
 
-inputs: data_g10/z.txt
+inputs: deps.mk
 
-data_g10/z.txt: make_init.py param.txt
+deps.mk: make_init.py param.txt
 	python3 make_init.py
 
-# 計算済み(result_<case>/Z9998.bil がある)のケースは飛ばす。設定を変えたら make clean から
+-include deps.mk
+
+# 計算済み(result_<ケース>/Z9998.bil がある)のケースは飛ばす。設定を変えたら make clean から
 run: all
-	@for c in $$(python3 make_init.py list); do $(MAKE) --no-print-directory result_$$c/Z9998.bil; done
+	@$(MAKE) --no-print-directory $(foreach c,$(CASES_ALL),result_$(c)/Z9998.bil)
 
-quick: all
-	@for c in $$(python3 make_init.py quick); do $(MAKE) --no-print-directory result_$$c/Z9998.bil; done
+form: all
+	@$(MAKE) --no-print-directory $(foreach c,$(CASES_FORM),result_$(c)/Z9998.bil)
 
-dams: all
-	@for c in $$(python3 make_init.py dams); do $(MAKE) --no-print-directory result_$$c/Z9998.bil; done
+breach: all
+	@$(MAKE) --no-print-directory $(foreach c,$(CASES_BREACH),result_$(c)/Z9998.bil)
 
-perturb: all
-	@for c in $$(python3 make_init.py perturb); do $(MAKE) --no-print-directory result_$$c/Z9998.bil; done
-
-# 決壊のあとの 8 ケース(after_*)は、決壊の 4 ケース(dam_ref・mix_d3cm・dam_d10cm・mix_d10cm)が終わりに書く
-# 保存(save_<ケース>/)を読む
-mixed: all
-	@for c in $$(python3 make_init.py mixed); do $(MAKE) --no-print-directory result_$$c/Z9998.bil; done
-
+# 後半のケースは、再開の元のケースの保存(save_<元>/)を読む(依存関係は deps.mk)。自分も保存するケース
+# (COPY_<ケース> がある)は、元の保存を上書きしないように、save_<元>/ を save_<ケース>/ に写してから始める
 result_%/Z9998.bil:
 	@if [ "$*" = base ]; then p=param.txt; else p=param_$*.txt; fi; \
-	    ./encflow $$p | tee Screen_$*.log
+	    if [ -n "$(COPY_$*)" ]; then rm -rf save_$*; cp -r save_$(COPY_$*) save_$*; fi; \
+	    echo "--- $*"; ./encflow $$p > Screen_$*.log 2>&1 || { echo "FAIL: $* (Screen_$*.log)"; exit 1; }
 
 figs:
 	python3 plot_results.py
@@ -60,6 +53,6 @@ install: all
 
 clean:
 	rm -rf result_* data_* save_*
-	rm -f encflow encflow_mpi a.out Screen_*.log param_*.txt
+	rm -f encflow encflow_mpi a.out Screen_*.log param_*.txt deps.mk
 
-.PHONY: all links inputs run quick dams perturb mixed figs install clean
+.PHONY: all links inputs run form breach figs install clean

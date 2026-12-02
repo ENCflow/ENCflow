@@ -1,0 +1,43 @@
+!======================================================================
+! saltledger / lockgv: 家屋の空隙率のセルを流れる塩水の重力流の台帳(developer.md §148.8)
+!   平らな閉じた箱(16 × 8 セル、dx = 10 m)に水深 1 m の静水。西半分(列 1〜8)の底に 0.5 m の塩水層を置き、
+!   底層重力流だけで東へ広げる(水は動かない)。家屋の空隙率は 0.4・0.7・1.0 が混ざる(gv_lock.txt)。
+!   地表の塩水の体積(Σ hss × gv × A)は保たれ、整合クランプでも消えない。
+!======================================================================
+&list_sysparam
+  dt = 1.0
+  tt = 600.0
+  dt_disp = 100.0
+  dt_file = 600.0
+  dt_recrd = 60.0
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_salt = '-'
+  dir_data = 'data_saltledger'
+  dir_result = 'result_lockgv'
+  f_output_mode = 2
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_geoinfo
+  nx = 16
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  rn0 = 0.03
+  fn_gv = 'gv_lock.txt'     ! 家屋の空隙率 0.4・0.7・1.0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 1.0
+/
+
+&list_salt
+  f_salt_surf = 1
+  f_salt_gw = 0
+  fn_salt_hss0 = 'hss_lock.txt'  ! 初期の塩水層(西半分 0.5 m、東半分 0)
+/

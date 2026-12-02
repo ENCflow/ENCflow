@@ -83,7 +83,9 @@ related checks and examples.
 - [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) -- infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock) <details><summary>Explanations (1)</summary>
   - [Groundwater models](users_guide/gwflow_models.md) -- bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping and frozen ground, with equations and the basis of the defaults (supplement)
   </details>
-- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) -- salt wedges, seawater intrusion, freshwater lenses (sharp-interface approximation)
+- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) -- salt wedges, seawater intrusion, freshwater lenses (sharp-interface approximation) <details><summary>Explanations (1)</summary>
+  - [Fresh and salt water models](users_guide/salt_models.md) -- sharp interface and the Ghyben–Herzberg relation, totals and the salt layers inside them, surface advection and bottom gravity current, the subsurface salt zone and its buoyancy term, the sea boundary, surface–subsurface exchange, the weight of the salt layer of ponded water, transfer by structures, accuracy and limits, and changes that altered results (supplement)
+  </details>
 - [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) -- bedload, suspended sediment, hillslope erosion, debris flow, long-term landscape evolution, development of meandering channels (bank erosion, fixation, neck cutoff) <details><summary>Explanations (3)</summary>
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) -- creep, bedload formulas, Exner, suspended-load exchange, hillslope erosion, dry-slope erosion, rules of rockfall and talus, longshore transport, weathering/uplift, MORFAC, with equations and the basis of the defaults (supplement)
   - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) -- single-layer mixture, five resistance laws, erosion/deposition laws, curvature term, safety factor, moving bed layer, with equations and the models referred to (supplement)
@@ -111,7 +113,7 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) -- lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 882 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 886 parameter names to their chapters
 
 ---
 

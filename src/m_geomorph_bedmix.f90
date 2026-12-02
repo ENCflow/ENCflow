@@ -39,6 +39,8 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : sct, sect_v, sect_sigma          ! 浮遊砂の σ 断面の濃度解釈(§26。段 2 の結合)
+  use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_sedform, only : sed_ceq_itakura                      ! 浮遊砂の平衡濃度(板倉・岸。§84.9)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -792,6 +794,11 @@ subroutine deposit_restored_hsk(gm, g, s, hk)
         s%hs(i,j) = 0.0
       end if
       if (all(dk(1:nc) == 0.0)) cycle
+      ! 家屋の空隙率(fn_gv)のセルは、空隙の柱 hk の固体を gv 倍でセル全体に均す(§148.4)
+      if (g%gv_active) then
+        dk(1:nc) = dk(1:nc) * s%gv(i,j)
+        dsum = dsum * s%gv(i,j)
+      end if
       dz = dsum * gm%poroi
       sd0 = max(s%sd(i,j), 0.0)
       if (sd0 + dz <= 0.0) cycle                 ! 土層のないセルの、丸めの水準の負の柱は捨てる
@@ -976,6 +983,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
                 ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
                 ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は
                 ! apply_edge_flux_bmix の粒径階ごとの供給量制限が受ける)
@@ -1044,6 +1052,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
+                if (chn%have_gvw) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
                 ! 流出: 供給側 = 自セルの可動層クランプ(粒径階版)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
                 capk = min(gm%bmx%la, max(s%sd(i,j), 0.0)) * s%bmf(i,j,kc)
@@ -1218,6 +1227,7 @@ module subroutine calc_fluvial_bmix_te(gm, p, g, s, dts)
                 ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
                 ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
                 ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は
                 ! apply_edge_flux_bmix の粒径階ごとの供給量制限が受ける)
@@ -1289,6 +1299,7 @@ module subroutine calc_fluvial_bmix_te(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
+                if (chn%have_gvw) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
                 ! 流出: 供給側 = 自セルの可動層クランプ(粒径階版)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
                 capk = min(gm%bmx%la, max(s%sd(i,j), 0.0)) * s%bmf(i,j,kc)
@@ -1479,6 +1490,7 @@ module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
                 ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
                 ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
                 ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は
                 ! apply_edge_flux_bmix の粒径階ごとの供給量制限が受ける)
@@ -1547,6 +1559,333 @@ module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
+                if (chn%have_gvw) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
+                ! 流出: 供給側 = 自セルの可動層クランプ(粒径階版)
+                dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
+                capk = min(gm%bmx%la, max(s%sd(i,j), 0.0)) * s%bmf(i,j,kc)
+                if (dze > capk) then
+                  gq = gq * (max(capk, 0.0) / dze)
+                  dze = max(capk, 0.0)
+                end if
+                sdze = sdze + dze
+                gqk(kc) = gq
+              end do
+              if (sdze > gm%dzmax) then
+                gqk(1:nc) = gqk(1:nc) * (gm%dzmax / sdze)
+                nclip = nclip + 1
+              end if
+            end if
+          end if
+          ! 格納は所有者正準の向き(calc_fluvial と同じ)
+          gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = sign_e(k) * gqk(1:nc)
+          gm%wrk%q(ke(k), i+die(k), j+dje(k)) = 0.0
+        end do
+      end if
+    end do
+  end do
+  !$omp end parallel do
+
+  ! --- 側方 Neumann の辺(粒径階ごとに内側の流束を写す) ---
+  if (bcs%have_open_bc) call neumann_bed_pass_bmix(gm, g)
+  ! --- 容量給砂は apply_edge_flux_bmix の中で、粒径階ごとの供給量制限の後に作る(feed_pass_bmix。§123.7) ---
+  ! --- 側岸侵食(等移動度の流束として wrk%q に加算。脚部の τ* は代表粒径 gm%d50) ---
+  if (gm%f_berode > 0) call bank_edge_pass(gm, p, g, s, dts)
+  ! --- 粒径階ごとの供給量制限 → 発散 → z・sd と交換層・下層の更新 ---
+  call apply_edge_flux_bmix(gm, g, s, dts, .true., p)
+
+  gm%bmx%nclip = gm%bmx%nclip + nclip
+  gm%bmx%nfix = gm%bmx%nfix + nfix
+end subroutine
+
+
+!----------------------------------------------------------------------
+! calc_fluvial_bmix の拡張の写し(上り段差の掃流力の上限 fluv_stepcap = 1。§152.2。辺の水の流量に沿う配分
+! fluv_route = 1。§152.3)。本文は calc_fluvial_bmix の写しで、違いは (1) 粒径によらない部分 base を step_cap_tau
+! で頭打ちにする、(2) 有効掃流力(f_taupart = 2。calc_fluvial_bmix_te)と組成からの D84 の抵抗分割
+! (calc_fluvial_bmix_tp)を taueff・d84map の分岐で含む、(3) 辺の流量を route の分岐で浅水流の辺の水の流量に
+! 沿って作る、の 3 点だけ。既存の手続きのループに分岐を足すと -Ofast で無効時の結果が最終桁で変わるので、新しい選択子は
+! この写しに入れる(§121.3)。ループ 1 を変えるときは calc_fluvial_bmix・_te・_tp・この写しを同じく変える
+module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
+  type(t_geomorph), intent(inout) :: gm
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real, intent(in) :: dts
+  integer :: i, j, k, in, jn, jt, kc, nc, iu, ju
+  real :: ue, vve, hhe, rne, base, taus, tsc, tsce, qbs, gq, sdze, winvd, afx, dze, capk
+  real :: qwk, qwf, cbw              ! 辺・面の水の流量と 1 / q_w(fluv_route = 1。§152.3)
+  logical :: okout
+  real :: dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, d84e, hs
+  real, allocatable :: d84c(:,:)        ! セルごとの D84(帯±ハロ。d84map のときだけ。§122)
+  real :: gqk(1:nbmixmax)
+  integer :: nclip, nfix
+  logical :: okc, okbank, ssh
+
+  nc = gm%bmx%nc
+  nclip = 0
+  nfix = 0
+  ssh = slope_shear_on()
+  if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
+
+  ! --- ステップ頭のハロ交換(calc_fluvial と同じ理由) ---
+  call par_halo_cell(s%h)
+  call par_halo_cell(s%u)
+  call par_halo_cell(s%v)
+  call par_halo_cell(s%vv)
+  if (gm%flv%f_sec) then
+    call eval_secflow_bmix(gm, p, g, s)
+    call par_halo_cell(gm%flv%rsec)
+  end if
+  ! 交換層の平均粒径(帯±ハロ。組成のハロは前回の適用・給砂の末尾で交換済み)
+  call bmix_update_dm(gm, s)
+  ! セルごとの D84(組成からの抵抗分割 f_taupart = 1 の d84map。calc_fluvial_bmix_tp と同じ。§122)
+  if (gm%flv%d84map) then
+    allocate(d84c(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh))
+    !$omp parallel do schedule(static) private(i, j)
+    do j = dcp%jsh, dcp%jeh
+      do i = dcp%ish, dcp%ieh
+        d84c(i,j) = bmix_dpct(nc, gm%bmx%d, s%bmf(i,j,1:nc), 0.84)
+      end do
+    end do
+    !$omp end parallel do
+  end if
+
+  ! --- ループ1: エッジの粒径階ごとの掃流砂フラックス(各成分の書き手は一意) ---
+  jt = min(dcp%je + 1, dcp%jeh)
+  !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
+  !$omp   private(qwk, qwf, cbw, okout) &
+  !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
+  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk, &
+  !$omp           fte, d84e, hs)
+  do j = dcp%js, jt
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      okc = (g%sw(i,j) <= 0)
+      do k = 1, 4
+        in = i + din(k)
+        jn = j + djn(k)
+        gqk(1:nc) = 0.0
+        if (okc .and. g%x(in,jn) > 0) then
+          if (g%sw(in,jn) <= 0) then
+            okbank = .true.
+            if (g%bank_active) then
+              okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+            end if
+            vve = (s%vv(i,j) + s%vv(in,jn)) / 2
+            hhe = (s%h(i,j) + s%h(in,jn)) / 2
+            if (okbank .and. vve > 0.0 .and. hhe > p%dd) then
+              ue = (s%u(i,j) + s%u(in,jn)) / 2 * gm%flv%ex(k) &
+                 + (s%v(i,j) + s%v(in,jn)) / 2 * gm%flv%ey(k)
+              hhe = max(hhe, p%dv)
+              rne = (g%rn(i,j) + g%rn(in,jn)) / 2
+              ! 粒径によらない部分(τ*_k = base / d_k。calc_fluvial と同じ閉じと補正)
+              if (gm%flv%d84map) then
+                ! 抵抗分割の D84 はセルごとの組成からの値(d_m と同じ平均の取り方。calc_fluvial_bmix_tp。§122)
+                if (s%sd(i,j) <= 0.0) then
+                  d84e = d84c(in,jn)
+                else if (s%sd(in,jn) <= 0.0) then
+                  d84e = d84c(i,j)
+                else
+                  d84e = 0.5 * (d84c(i,j) + d84c(in,jn))
+                end if
+                base = taupart_phi(gm%flv, hhe, d84e) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+              else
+                base = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+              end if
+              ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。粒径によらない部分。段でなければ不変)。
+              ! 組成からの D84 の抵抗分割では、係数は辺の D84 のまま、水深・流速だけを供給側の値にする
+              if (gm%flv%stepcap) then
+                if (gm%flv%d84map) then
+                  if (ue > 0.0 .and. s%z(in,jn) - s%z(i,j) > 0.5 * s%h(i,j)) then
+                    hs = max(s%h(i,j), p%dv)
+                    base = min(base, taupart_phi(gm%flv, hs, d84e) * rne**2 * s%vv(i,j)**2 &
+                                     / (gm%sgrav * hs**(1.0/3.0)))
+                  else if (ue < 0.0 .and. s%z(i,j) - s%z(in,jn) > 0.5 * s%h(in,jn)) then
+                    hs = max(s%h(in,jn), p%dv)
+                    base = min(base, taupart_phi(gm%flv, hs, d84e) * rne**2 * s%vv(in,jn)**2 &
+                                     / (gm%sgrav * hs**(1.0/3.0)))
+                  end if
+                else
+                  base = min(base, step_cap_tau(gm%flv, s%z(i,j), s%z(in,jn), s%h(i,j), s%h(in,jn), &
+                                                s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, 1.0, p%dv))
+                end if
+              end if
+              if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
+              ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
+              if (gm%flv%route) then
+                qwk = m_swflow_enc_edge_flux(i, j, in, jn)
+                cbw = 1.0 / max(hhe * vve, tiny(1.0))
+              end if
+              ! 遮蔽係数の d_m は両セルの平均。片側の土層厚が 0(岩盤・固定床)ならもう片側(plan §3.2)
+              if (s%sd(i,j) <= 0.0) then
+                dme = s%bmdm(in,jn)
+              else if (s%sd(in,jn) <= 0.0) then
+                dme = s%bmdm(i,j)
+              else
+                dme = 0.5 * (s%bmdm(i,j) + s%bmdm(in,jn))
+              end if
+              ! 有効掃流力(§121。calc_fluvial_bmix_te と同じ): 粒径階によらない比 (u*e/u*)^3(d = d_m)
+              if (gm%flv%taueff) then
+                fte = 1.0
+                if (dme > 0.0) fte = taueff_fac(p%gg, rne, hhe, base / dme, dme)
+              end if
+              ! 向きの補正のうち粒径階によらない部分(t̂ + r n̂ の射影)
+              if (gm%flv%f_dir) then
+                ubar = (s%u(i,j) + s%u(in,jn)) / 2
+                vbar = (s%v(i,j) + s%v(in,jn)) / 2
+                dxv = ubar / vve
+                dyv = vbar / vve
+                if (gm%flv%f_sec) then
+                  re = (gm%flv%rsec(i,j) + gm%flv%rsec(in,jn)) / 2
+                  dxv = dxv - re * vbar / vve
+                  dyv = dyv + re * ubar / vve
+                end if
+                dirp0 = dxv * gm%flv%ex(k) + dyv * gm%flv%ey(k)
+              else
+                dirp0 = ue / vve
+              end if
+              sdze = 0.0
+              do kc = 1, nc
+                taus = base / gm%bmx%d(kc)
+                tsc = gm%tausc * bmix_xi(gm%bmx%hiding, gm%bmx%d(kc) / dme)
+                if (taus <= tsc) cycle
+                dirp = dirp0
+                if (gm%flv%f_dir .and. gm%flv%f_slope) then
+                  gam = gm%flv%gcoef * sqrt(tsc / taus)
+                  dirp = dirp - gam * (s%z(in,jn) - s%z(i,j)) * gm%flv%rdist(k)
+                end if
+                if (dirp == 0.0 .and. .not. gm%flv%route) cycle
+                qbs = bmix_qbs(gm%f_qbform, taus, tsc)
+                if (gm%flv%route) then
+                  ! 移流の成分は q_b,k / q_w × Q_k、向きの補正の成分(dirp − ue/vve)だけ幾何の通過幅と通過幅係数
+                  gq = qbs * gm%bmx%qc(kc) * (dirp - ue / vve) * gm%flv%wl(k)
+                  if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
+                  if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
+                  gq = gq + qbs * gm%bmx%qc(kc) * cbw * qwk
+                else
+                  gq = qbs * gm%bmx%qc(kc) * dirp * gm%flv%wl(k)
+                end if
+                if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
+                ! 河岸面の遮断(§84.2)と供給側(風上)
+                if (gq > 0.0) then
+                  if (s%h(i,j) <= p%dd .or. s%z(in,jn) >= s%z(i,j) + s%h(i,j)) gq = 0.0
+                  iu = i
+                  ju = j
+                else
+                  if (s%h(in,jn) <= p%dd .or. s%z(i,j) >= s%z(in,jn) + s%h(in,jn)) gq = 0.0
+                  iu = in
+                  ju = jn
+                end if
+                if (gq == 0.0) cycle
+                ! 利用可能率 = 供給側の交換層の粒径階の割合(芦田・道上 式 (32) の p_i)
+                gq = gq * s%bmf(iu,ju,kc)
+                ! 定着(§84.6): 供給側の定着度で粒径階の限界を τ*c,k (1 + c_τ a) に上げる
+                if (gm%f_fixation > 0 .and. gq /= 0.0) then
+                  afx = s%fx(iu,ju)
+                  if (afx > 0.0) then
+                    tsce = tsc * (1.0 + gm%fix%ctau * afx)
+                    if (taus <= tsce) then
+                      gq = 0.0
+                    else
+                      gq = gq * (bmix_qbs(gm%f_qbform, taus, tsce) / qbs)
+                    end if
+                    nfix = nfix + 1
+                  end if
+                end if
+                ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
+                if (.not. gm%flv%route) then
+                if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
+                if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
+                if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
+                end if
+                ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
+                ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は
+                ! apply_edge_flux_bmix の粒径階ごとの供給量制限が受ける)
+                winvd = 1.0
+                if (chn%have_width) winvd = 1.0 / chn%wfrac(iu,ju)
+                dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
+                capk = min(gm%bmx%la, max(s%sd(iu,ju), 0.0)) * s%bmf(iu,ju,kc)
+                if (capk <= 0.0) then
+                  gq = 0.0
+                  dze = 0.0
+                else if (dze > capk) then
+                  gq = gq * (capk / dze)
+                  dze = capk
+                end if
+                sdze = sdze + dze
+                gqk(kc) = gq
+              end do
+              ! 変動上限(全粒径階の和で。流量段階のクリップ = 保存則は保つ)
+              if (sdze > gm%dzmax) then
+                gqk(1:nc) = gqk(1:nc) * (gm%dzmax / sdze)
+                nclip = nclip + 1
+              end if
+            end if
+          end if
+        end if
+        gm%bmx%qk(k, i+die(k), j+dje(k), 1:nc) = gqk(1:nc)
+        gm%wrk%q(k, i+die(k), j+dje(k)) = 0.0          ! 等移動度の流束(側岸侵食が足す)
+      end do
+
+      ! --- 開境界面(流出は自セルの組成で容量輸送。流入は 0 を書き、容量給砂は feed_pass_bmix) ---
+      if (bcs%have_open_bc .and. okc) then
+        do k = 1, 8
+          in = i + din(k)
+          jn = j + djn(k)
+          if (g%x(in,jn) > 0) cycle
+          if (.not. bc_open_face(in, jn)) cycle
+          gqk(1:nc) = 0.0
+          vve = s%vv(i,j)
+          hhe = s%h(i,j)
+          if (vve > 0.0 .and. hhe > p%dd) then
+            ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)   ! 正 = 域外へ
+            okout = (ue > 0.0)
+            if (gm%flv%route) then
+              qwf = m_swflow_enc_edge_flux(i, j, in, jn)
+              okout = (qwf > 0.0)
+            end if
+            if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
+              hhe = max(hhe, p%dv)
+              rne = g%rn(i,j)
+              if (gm%flv%d84map) then
+                base = taupart_phi(gm%flv, hhe, d84c(i,j)) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))   ! §122
+              else
+                base = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+              end if
+              if (ssh) base = base * slope_shear_factor(g, s, i, j)
+              dme = s%bmdm(i,j)
+              if (gm%flv%taueff) then
+                fte = 1.0
+                if (dme > 0.0) fte = taueff_fac(p%gg, rne, hhe, base / dme, dme)   ! 有効掃流力(§121)
+              end if
+              winvd = 1.0
+              if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
+              sdze = 0.0
+              do kc = 1, nc
+                taus = base / gm%bmx%d(kc)
+                tsc = gm%tausc * bmix_xi(gm%bmx%hiding, gm%bmx%d(kc) / dme)
+                if (taus <= tsc) cycle
+                qbs = bmix_qbs(gm%f_qbform, taus, tsc)
+                if (gm%flv%route) then
+                  gq = qbs * gm%bmx%qc(kc) / max(hhe * vve, tiny(1.0)) * qwf * s%bmf(i,j,kc)   ! 面の水の流量は空隙率を含む
+                else
+                  gq = qbs * gm%bmx%qc(kc) * (ue / vve) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                end if
+                if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
+                if (gm%f_fixation > 0 .and. gq > 0.0) then
+                  afx = s%fx(i,j)
+                  if (afx > 0.0) then
+                    tsce = tsc * (1.0 + gm%fix%ctau * afx)
+                    if (taus <= tsce) then
+                      gq = 0.0
+                    else
+                      gq = gq * (bmix_qbs(gm%f_qbform, taus, tsce) / qbs)
+                    end if
+                    nfix = nfix + 1
+                  end if
+                end if
+                if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
                 ! 流出: 供給側 = 自セルの可動層クランプ(粒径階版)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
                 capk = min(gm%bmx%la, max(s%sd(i,j), 0.0)) * s%bmf(i,j,kc)
@@ -2179,10 +2518,12 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
   real :: a(1:nbmixmax), fa(1:nbmixmax), fb(1:nbmixmax)
   real(real64) :: acell8
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
+  logical :: gva                  ! 家屋の空隙率(fn_gv。§148.4。河床の変化は fx·gv をセル全体に均す)
 
   nc = gm%bmx%nc
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
   ssh = slope_shear_on()
+  gva = g%gv_active
   acell8 = real(g%dx, real64) * real(g%dy, real64)
   vclip = 0.0
   !$omp parallel do schedule(static) reduction(+: vclip) &
@@ -2234,8 +2575,13 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
         fx = gm%wf * (ceq - gm%beta * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then
-          ! 交換層にある粒径階 1 の量まで(河床側は ×morfac・poroi で減るため換算して制限)
-          fx = min(fx, le * s%bmf(i,j,1) / (gm%morfac * gm%poroi))
+          ! 交換層にある粒径階 1 の量まで(河床側は ×morfac・poroi で減るため換算して制限。
+          ! 家屋の空隙率のセルは ×gv も。§148.4)
+          if (gva) then
+            fx = min(fx, le * s%bmf(i,j,1) / (gm%morfac * gm%poroi * s%gv(i,j)))
+          else
+            fx = min(fx, le * s%bmf(i,j,1) / (gm%morfac * gm%poroi))
+          end if
         else
           fx = max(fx, -max(s%hs(i,j), 0.0))    ! 沈降は浮遊量まで
         end if
@@ -2243,6 +2589,7 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
       end if
       s%hs(i,j) = s%hs(i,j) + fx
       dzb = -fx * gm%morfac * gm%poroi
+      if (gva) dzb = dzb * s%gv(i,j)       ! 家屋の空隙率: セル全体に均す(§148.4)
       if (dzb < -max(sd0, 0.0)) dzb = -max(sd0, 0.0)
       ! Hirano の交換(粒径階 1 だけが出入りする)
       a(1:nc) = le * s%bmf(i,j,1:nc)
@@ -2498,6 +2845,8 @@ module subroutine debris_exchange_bmix(gm, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j, kc, nc, nneg
   real :: fx, e, dz, sd0, le, t1, t2, hsum, vc, vclip, w, wfh, dm, cvt
+  real :: cv                            ! セルの換算(家屋の空隙率のセルは cvt·gv。§148.4)
+  logical :: gva
   real :: a(1:nbmixmax), fa(1:nbmixmax), fb(1:nbmixmax), dk(1:nbmixmax), dh(1:nbmixmax)
   real(real64) :: acell8
 
@@ -2505,21 +2854,24 @@ module subroutine debris_exchange_bmix(gm, g, s)
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
   acell8 = real(g%dx, real64) * real(g%dy, real64)
   cvt = gm%morfac * gm%poroi            ! 固体の柱 → 河床のかさの厚さ(calc_debris の dzb と同じ換算)
+  gva = g%gv_active                     ! 家屋の空隙率: 河床(セル平均)の変化は ×gv(calc_debris の dzc と同じ)
   vclip = 0.0
   nneg = 0
   !$omp parallel do schedule(static) reduction(+: vclip, nneg) &
-  !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh)
+  !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh, cv)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       fx = gm%dbr%fx(i,j)
       if (fx == 0.0) cycle
+      cv = cvt
+      if (gva) cv = cvt * s%gv(i,j)
       sd0 = max(s%sd(i,j), 0.0)
       le = min(gm%bmx%la, sd0)
       fa(1:nc) = s%bmf(i,j,1:nc)
       fb(1:nc) = gm%bmx%fs(i,j,1:nc)
       if (fx > 0.0) then
         ! 侵食: 柱の上から e を取り去る(交換層 t1 → 下層 t2)
-        e = min(fx * cvt, sd0)
+        e = min(fx * cv, sd0)
         if (e <= 0.0) cycle
         t1 = min(e, le)
         t2 = e - t1
@@ -2534,7 +2886,7 @@ module subroutine debris_exchange_bmix(gm, g, s)
           dh(kc) = max(s%hsk(i,j,kc), 0.0)
           hsum = hsum + dh(kc)
         end do
-        dz = -fx * cvt
+        dz = -fx * cv
         if (hsum <= 0.0) then
           ! 流れの組成が決まらない: 交換層の組成で積み、柱は動かさない
           nneg = nneg + 1
@@ -2542,7 +2894,7 @@ module subroutine debris_exchange_bmix(gm, g, s)
           dk(1:nc) = dz * fa(1:nc)
         else
           if (-fx < hsum) dh(1:nc) = dh(1:nc) * (-fx / hsum)   ! 一部の堆積(全量なら柱の正の分をすべて)
-          dk(1:nc) = dh(1:nc) * cvt
+          dk(1:nc) = dh(1:nc) * cv
           dh(1:nc) = -dh(1:nc)
         end if
         a(1:nc) = le * fa(1:nc) + dk(1:nc)
@@ -2622,6 +2974,8 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j, kc, nc, nneg, nsel, nlim
   real :: fx, e, dz, sd0, le, t1, t2, hsum, vc, vclip, w, wfh, dm, cvt
+  real :: cv                            ! セルの換算(家屋の空隙率のセルは cvt·gv。§148.4)
+  logical :: gva
   real :: hm, hh, base, dme, kmov, kfac
   logical :: ssh, d84m, allmv, kprint
   real :: a(1:nbmixmax), fa(1:nbmixmax), fb(1:nbmixmax), dk(1:nbmixmax), dh(1:nbmixmax)
@@ -2632,6 +2986,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
   acell8 = real(g%dx, real64) * real(g%dy, real64)
   cvt = gm%morfac * gm%poroi            ! 固体の柱 → 河床のかさの厚さ(calc_debris の dzb と同じ換算)
+  gva = g%gv_active                     ! 家屋の空隙率: 河床(セル平均)の変化は ×gv(calc_debris の dzc と同じ)
   ssh = slope_shear_on()
   d84m = gm%flv%d84map                  ! 抵抗分割の D84 を組成から求める構成(calc_fluvial_bmix_tp と同じ)
   kprint = (gm%f_dbsel == 1)            ! 粒径階ごとの侵食速度に K3 をもう 1 つ掛ける(式の印字どおり)
@@ -2641,11 +2996,13 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
   nlim = 0
   !$omp parallel do schedule(static) reduction(+: vclip, nneg, nsel, nlim) &
   !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh, &
-  !$omp           hm, hh, base, dme, kmov, kfac, allmv, mv)
+  !$omp           hm, hh, base, dme, kmov, kfac, allmv, mv, cv)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       fx = gm%dbr%fx(i,j)
       if (fx == 0.0) cycle
+      cv = cvt
+      if (gva) cv = cvt * s%gv(i,j)
       sd0 = max(s%sd(i,j), 0.0)
       le = min(gm%bmx%la, sd0)
       fa(1:nc) = s%bmf(i,j,1:nc)
@@ -2690,7 +3047,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
         end do
         if (allmv) then
           ! 全粒径階が動ける: debris_exchange_bmix と同じ(柱の上から e を取り去る。交換層 t1 → 下層 t2)
-          e = min(fx * cvt, sd0)
+          e = min(fx * cv, sd0)
           if (e <= 0.0) cycle
           t1 = min(e, le)
           t2 = e - t1
@@ -2706,7 +3063,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
           nsel = nsel + 1
           kfac = kmov
           if (kprint) kfac = kmov * kmov
-          e = min(fx * kfac * cvt, sd0)
+          e = min(fx * kfac * cv, sd0)
           if (e > le * kmov) then
             e = le * kmov
             nlim = nlim + 1
@@ -2715,7 +3072,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
             gm%dbr%fx(i,j) = 0.0                          ! 動ける粒径階が表層にない: 侵食しない
             cycle
           end if
-          fx = e / cvt
+          fx = e / cv
           gm%dbr%fx(i,j) = fx                             ! パス 2 が適用する侵食量を書き換える
           do kc = 1, nc
             dk(kc) = 0.0
@@ -2732,7 +3089,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
           dh(kc) = max(s%hsk(i,j,kc), 0.0)
           hsum = hsum + dh(kc)
         end do
-        dz = -fx * cvt
+        dz = -fx * cv
         if (hsum <= 0.0) then
           ! 流れの組成が決まらない: 交換層の組成で積み、柱は動かさない
           nneg = nneg + 1
@@ -2740,7 +3097,7 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
           dk(1:nc) = dz * fa(1:nc)
         else
           if (-fx < hsum) dh(1:nc) = dh(1:nc) * (-fx / hsum)   ! 一部の堆積(全量なら柱の正の分をすべて)
-          dk(1:nc) = dh(1:nc) * cvt
+          dk(1:nc) = dh(1:nc) * cv
           dh(1:nc) = -dh(1:nc)
         end if
         a(1:nc) = le * fa(1:nc) + dk(1:nc)
@@ -2875,7 +3232,13 @@ subroutine fluidize_cell_bmix(gm, s, i, j, dd, acell8, vclip)
   dk(1:nc) = t1 * fa(1:nc) + t2 * fb(1:nc)              ! 河床を出る粒径階ごとのかさの厚さ(和 dd)
   a(1:nc) = (le - t1) * fa(1:nc)
   call bmix_update(nc, gm%bmx%la, sd0, -dd, a, fa, fb, vc)
-  s%hsk(i,j,1:nc) = s%hsk(i,j,1:nc) + dk(1:nc) / gm%poroi   ! 固体分 (1 − λ)·dd を粒径階に分けて
+  if (chn%have_gvw) then
+    ! 家屋の空隙率(fn_gv。§148.4): セル平均の厚さ dd の固体を、
+    ! 空隙の柱へ 1/gv 倍で(slide_pass2 と同じ)
+    s%hsk(i,j,1:nc) = s%hsk(i,j,1:nc) + dk(1:nc) / (gm%poroi * s%gv(i,j))
+  else
+    s%hsk(i,j,1:nc) = s%hsk(i,j,1:nc) + dk(1:nc) / gm%poroi   ! 固体分 (1 − λ)·dd を粒径階に分けて
+  end if
   s%bmf(i,j,1:nc) = fa(1:nc)
   gm%bmx%fs(i,j,1:nc) = fb(1:nc)
   dm = 0.0
@@ -2890,8 +3253,14 @@ subroutine fluidize_cell_bmix(gm, s, i, j, dd, acell8, vclip)
   vclip = vclip + vc * w / gm%wrk%ainv
   do kc = 1, nc
     gm%bmx%dbxrow(j,kc) = gm%bmx%dbxrow(j,kc) + real(dk(kc) * w, real64)
-    gm%bmx%dbsrow(j,kc) = gm%bmx%dbsrow(j,kc) &
-                          + real(dk(kc) / gm%poroi, real64) * real(s%gv(i,j), real64) * real(wfh, real64) * acell8
+    if (chn%have_gvw) then
+      gm%bmx%dbsrow(j,kc) = gm%bmx%dbsrow(j,kc) &
+                            + real(dk(kc) / (gm%poroi * s%gv(i,j)), real64) * real(s%gv(i,j), real64) &
+                              * real(wfh, real64) * acell8
+    else
+      gm%bmx%dbsrow(j,kc) = gm%bmx%dbsrow(j,kc) &
+                            + real(dk(kc) / gm%poroi, real64) * real(s%gv(i,j), real64) * real(wfh, real64) * acell8
+    end if
   end do
 end subroutine
 

@@ -529,7 +529,10 @@ end subroutine
 !   とき水柱から埋没(h −= λ·s_b·Δ、残量でクランプ)、f_dbwet=2(gwflow 併用)の
 !   とき増えた容量 sy0·Δ を水柱から地下貯留 hg へ移す(空き容量・残量でクランプ)。
 !   f_dbwet=3 はその前に保持水 (λ − sy0)·Δ も水柱から取る(§28.17)。e の回復は
-!   m_geomorph_calc の末尾(本モジュールの契約)
+!   m_geomorph_calc の末尾(本モジュールの契約)。
+!   家屋の空隙率(fn_gv。§148.4): hs は h と同じ空隙の柱なので、底層・河床(セル平均)に入る厚さは
+!   Δ·gv(セル全体に均す)。f_dbwet=1 の埋没は地表水 h と同じ空隙の柱の Δ で数える
+!   (体積は Δ·gv の間隙と同じ)
 !----------------------------------------------------------------------
 subroutine plunge_cells(gm, g, s)
   type(t_geomorph), intent(inout) :: gm
@@ -537,14 +540,17 @@ subroutine plunge_cells(gm, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j, k, in, jn
   real :: dd, dhw, vsum, psum1, psum2, hbq, hw, phic, phin, dphi, sl, smax, bb, sy, vb, cap, fwh
+  real :: ddc                 ! 底層・河床(セル平均)に入る厚さ(家屋の空隙率のセルは dd·gv。§148.4)
+  logical :: gva
   real :: wdf                 ! 保持水の不足(f_dbwet = 3。層の平面の水深 m。§28.17)
   real(real64) :: wds         ! 同 行の和
 
   vsum = 0.0
   psum1 = 0.0
   psum2 = 0.0
+  gva = g%gv_active
   !$omp parallel do schedule(static) reduction(+: vsum, psum1, psum2) &
-  !$omp   private(i, j, k, in, jn, dd, dhw, hbq, hw, phic, phin, dphi, sl, smax, bb, sy, vb, cap, fwh, &
+  !$omp   private(i, j, k, in, jn, dd, ddc, dhw, hbq, hw, phic, phin, dphi, sl, smax, bb, sy, vb, cap, fwh, &
   !$omp           wdf, wds)
   do j = dcp%js, dcp%je
     wds = 0.0_real64
@@ -558,12 +564,14 @@ subroutine plunge_cells(gm, g, s)
         if (s%h(i,j) < gm%bs_hplunge) cycle                    ! 現在の水深
       end if
       dd = s%hs(i,j) * gm%poroi
+      ddc = dd
+      if (gva) ddc = dd * s%gv(i,j)
       ! 引き渡し後の底層の終端速度 V_b(eval_cells と同じ式。hb_eq = 既存 hb + Δ)。
       ! f_bsvplunge=1 では、混合体の速度がこれ以下に落ちるまで引き渡さない
       ! (速いうちは慣性のある混合体として水柱に運動量を渡す。引き渡しで
       !  底層が混合体より遅くなることがない = 運動量に対して単調)。
       ! 診断: 引き渡し時の混合体速度と V_b の体積重み平均を dispose で報告
-      hbq = s%hb(i,j) + dd
+      hbq = s%hb(i,j) + ddc
       hw = max(s%h(i,j), 0.0)
       phic = s%z(i,j) + gm%bs_r * hw
       smax = 0.0
@@ -593,12 +601,12 @@ subroutine plunge_cells(gm, g, s)
       if (gm%f_bsvplunge == 1) then
         if (s%vv(i,j) > max(vb, gm%bs_vstop)) cycle           ! まだ速い: 混合体のまま
       end if
-      psum1 = psum1 + dd * s%vv(i,j)
-      psum2 = psum2 + dd * vb
+      psum1 = psum1 + ddc * s%vv(i,j)
+      psum2 = psum2 + ddc * vb
       s%hs(i,j) = 0.0
-      s%hb(i,j) = s%hb(i,j) + dd
-      s%z(i,j) = s%z(i,j) + dd
-      s%sd(i,j) = s%sd(i,j) + dd
+      s%hb(i,j) = s%hb(i,j) + ddc
+      s%z(i,j) = s%z(i,j) + ddc
+      s%sd(i,j) = s%sd(i,j) + ddc
       if (allocated(s%sf)) s%sf(i,j) = min(s%sf(i,j), s%sd(i,j))   ! 細粒分の帳簿: 粗粒扱い(§84.10)
       if (gm%f_dbwet == 1) then
         dhw = -gm%db_lamsb * dd
@@ -613,7 +621,7 @@ subroutine plunge_cells(gm, g, s)
       end if
       ! 保持水(f_dbwet = 3。§28.17): 排水可能分より先に w_r·Δ を水柱から取る(不足は台帳へ)
       if (gm%f_dbwet == 3 .and. s%gw_active) then
-        call retain_exchange(gm, s, i, j, dd, wdf)
+        call retain_exchange(gm, s, i, j, ddc, wdf)
         if (wdf > 0.0) wds = wds + real(wdf, real64)
       end if
       if (gm%f_dbwet >= 2 .and. s%gw_active) then
@@ -623,16 +631,16 @@ subroutine plunge_cells(gm, g, s)
         cap = s%sd(i,j) * g%sy0
         if (sect_cell(s, i, j)) then
           ! 断面形 σ のセルは体積(矩形換算水深)で埋める(§26.2)
-          dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dd, &
+          dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * ddc, &
                     max(sect_vh(s, i, j, s%h(i,j)), 0.0) / fwh)
           call sect_add_vh(s, i, j, -dhw * fwh)
         else
-          dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * dd, max(s%h(i,j), 0.0) / fwh)
+          dhw = min(max(cap - s%hg(i,j), 0.0), g%sy0 * ddc, max(s%h(i,j), 0.0) / fwh)
           s%h(i,j) = s%h(i,j) - dhw * fwh
         end if
         s%hg(i,j) = s%hg(i,j) + dhw
       end if
-      vsum = vsum + dd
+      vsum = vsum + ddc
     end do
     ! 保持水の不足の行の台帳(確保は f_dbwet = 3 のときだけ。書き手はこの行のスレッドだけ)
     if (allocated(gm%dbr%wdrow)) then

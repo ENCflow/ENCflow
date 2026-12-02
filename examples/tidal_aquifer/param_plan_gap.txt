@@ -1,0 +1,73 @@
+!======================================================================
+! tidal_aquifer — plan_gap: 平面の止水壁を挟む潮汐応答(一部が欠けた壁)
+!   西端の 2 列が海、陸は東へ 600 m(30 列)、南北 1220 m(61 行)の平面(Δx = 20 m)。海岸から 300〜320 m の
+!   列が止水壁(帯水層の底を天端 +1.0 m まで上げる)。潮汐の信号だけを見るため、帯水層は初めから海面まで
+!   全層が塩水で、涵養はない(壁の内陸側の地下水位は天端より低いまま)。M2 分潮(振幅 0.5 m。
+!   data/tide_plan.txt)を 8 周期与え、最後の 2 周期を 1/36 周期ごとに出力する。param_plan_intact.txt と
+!   同じで、南北の中央の 3 行(60 m)だけ壁がない(地震などで損傷した壁や、壁を貫く孔に当たる)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 41.4                 ! 時間刻み (s)。地下の塩水 zone の安定条件 58.5 s 以下。潮汐の出力間隔 1242 s の約数
+  t0 = 0
+  tt = 357696               ! 計算終了時刻 (s) = 8 周期 = 288 × 1242 s
+  dt_disp = 44712           ! 画面表示の間隔 (s) = 1 周期
+  dt_file = 1242            ! 分布出力の間隔 (s) = 1/36 周期
+  st_file = 268272          ! 分布出力の開始 (s) = 6 周期(最後の 2 周期を解析する)
+  dt_recrd = 44712          ! 塩水の台帳 salt.csv の記録間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = 'data/tide_plan.txt'  ! 潮位(M2 分潮、振幅 0.5 m。gen_case.py)
+  fn_salt = '-'
+  dir_data = 'data'
+  dir_result = 'result_plan_gap'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg・Hgs の分布(地下水位 = 底 + Hg / 有効間隙率、界面 = 底 + Hgs / 有効間隙率)
+  f_out_h = 0               ! 地表は乾いたまま
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 61
+  dx = 20.0
+  dy = 20.0
+  f_ztype = 1
+  fn_z = 'plan_z.txt'             ! 地盤高 (m)(gen_case.py)
+  f_rntype = 0
+  rn0 = 0.05
+  f_masktype = 2                  ! 領域マスクを海域マスクから作る
+  fn_sw = 'plan_sw.txt'           ! 西端の 2 列が海
+  f_sdtype = 1
+  fn_sd = 'plan_sd_gap.txt'       ! 同じ。南北の中央の 3 行は壁がない(土層厚 20 m)
+  sy0 = 0.2                       ! 有効間隙率
+/
+
+&list_bound
+/
+
+&list_gwflow
+  f_gwvertical = 0          ! 鉛直の浸透なし(涵養も地表の水もない)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K = 1e-2 m/s
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない(地表は乾いている)
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0        ! 海水
+  fn_salt_hgs0 = 'plan_hgs0_gap.txt'      ! 初めから海面まで全層が塩水(止水壁の列は空)
+  f_salt_sill = 1           ! 帯水層の底の段の敷居
+/

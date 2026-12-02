@@ -1259,6 +1259,29 @@ end subroutine
 ! 幅キャップ係数 q = min(W_e / cap, 1)。W_e は両セルの正の幅の最小値。
 ! 両セルとも幅情報なし(W<=0)なら 1(解像扱い)
 !----------------------------------------------------------------------
+!----------------------------------------------------------------------
+! 辺の幅キャップ(公開。淡塩2層の重力流が使う。§148.9)
+!   build_channel_frw が frw に重ねる q と同じ: 面長は x 法線の辺が dy、y 法線の辺が dx、
+!   斜めの辺が dx·dy/√(dx² + dy²)。河道—河道・河道—海の辺(width_face)だけ。河道幅が
+!   無効なとき・ほかの辺は 1
+!----------------------------------------------------------------------
+module function chn_width_cap(g, i1, j1, i2, j2) result(q)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i1, j1, i2, j2
+  real :: q
+  q = 1.0
+  if (.not. chn%have_width) return
+  if (.not. width_face(g, i1, j1, i2, j2)) return
+  if (i1 /= i2 .and. j1 /= j2) then
+    q = wcap(g, i1, j1, i2, j2, g%dx * g%dy / sqrt(g%dx**2 + g%dy**2))
+  else if (i1 /= i2) then
+    q = wcap(g, i1, j1, i2, j2, g%dy)
+  else
+    q = wcap(g, i1, j1, i2, j2, g%dx)
+  end if
+end function
+
+
 function wcap(g, i1, j1, i2, j2, cap) result(q)
   type(t_geoinfo), intent(in) :: g
   integer, intent(in) :: i1, j1, i2, j2

@@ -44,6 +44,13 @@ module m_saltwater
   !      水頭が地表水深ぶん切り替わる湧出面などで塩水が整合クランプに消えた)。
   !      (3)(4) と湧出の配分は側方流が走ったステップだけ同じ実効刻み
   !      (s%gw_dts。dt_gwflow)で実行する。
+  !      帯水層の底の段の敷居(f_salt_sill = 1。§154): 塩水の上流側(Φs の高い側)の底が
+  !      相手の底より低い辺では、相手の底(高い方の底)より上の塩水だけが通る。合計と同じ
+  !      向きの辺は、合計の界面厚(lateral_core と同じ。段を見ない)× 上流側の高い方の底より
+  !      上の水の塩水の割合(底より下の塩水は、上の淡水と一緒に組成の割合で運ばない)。乾燥判定と
+  !      過大流出の抑制も高い方の底より上の塩水の厚さで行う。合計の流れは変えない(1 セル幅の
+  !      敷居を越える合計の抵抗は、段を見ない式のままで、半セルずつの調和平均の見積もりと同じ
+  !      大きさになる。§154)。無効時(既定)は分岐に入らない = 従来とビット一致
   !      容量超過(hg > sd·sy)は層1の規則どおり地表へ湧出。f_salt_exch=1
   !      なら、このステップの湧出(側方流の記録 s%fxslo+ここでの湧出)は
   !      帯水層の上部 = 淡水から先に出し、淡水で足りない分の塩水を地表の
@@ -52,7 +59,17 @@ module m_saltwater
   !      ため(先に配分すると届いた塩水が整合クランプで消える。§47.5)
   !  (4) 地下の海側境界: 海域セル(sw>0)を「全塩水・水位 = 潮位」の
   !      規定水頭とし、塩水は双方向(hg と hgs を同時更新)、淡水は
-  !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ
+  !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ。界面厚は
+  !      塩水・淡水とも両側の平均を上流側でキャップ(淡水は海側 0 なので
+  !      陸側の半分。§149.2)。写しで土層が満杯(湛水深を水頭に含む)のセルの
+  !      陸側の水頭は、(3) と同じ写し(層1の側方流の直前の状態。§47.7)で評価する(§149.6)
+  !  【湛水の塩水層の重さ(§151)】地表と地下の両方の塩水層が有効なとき、土層が満杯で
+  !      湛水したセルの水頭(地下水位 + 湛水深)に、湛水の底の塩水層の重さを淡水の水頭に
+  !      直した割増し s%hload = ε·min(hss, h) を足す(湛水の底の圧力 = ρf·g·(h − hss)
+  !      + ρs·g·hss = ρf·g·(h + ε·hss))。gwflow_lateral_calc が写しと同時に計算し、層1の
+  !      側方流(合計)・(3)・(4) が同じ値を使う。地下が全層塩水なら Φs = η + ε(z + hss) で、
+  !      (2) の底層重力流の Φs と同じになる。海側の Φs = (1+ε)η_sea は hss = h の場合に当たる。
+  !      鉛直の浸透(Green-Ampt は湛水深を浸透能に含めない)には足さない
   !  (5) 海域セルの hss 維持(hss = h。移流フックの風上濃度が
   !      「海water = 全塩水」を読むため。潮位更新に対し 1 ステップ遅れ)
   !
@@ -69,7 +86,8 @@ module m_saltwater
   !
   ! 【初期値】salt_hss0(既存 h のうち塩水と見なす厚。min(h, 値))/
   !  salt_hgs0(塩水の追加投入 = hgs と hg の両方に加算)。分布はマップ
-  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は復元値が勝つ
+  !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は置かない(復元値が勝つ。
+  !  2026-11-30 までは hgs0 を復元した hg に加算していた。§149.1)
   !
   ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面)。
   !  restore 時に自ファイルが無ければ par_stop(契約5)
@@ -87,8 +105,9 @@ module m_saltwater
   !          クランプで消えた量(蒸発散・層2 への浸透・管路層との交換で hg が hgs を下回った
   !          分 = lost_gw。負値の切り上げは負の損失として数える)
   !    受け渡し: 浸透 (0)・湧出 (3) の配分(地表の側の体積で数える)。地下の貯留は、水と同じ
-  !          換算(浸透は af/gv、湧出は 1/wfrac)で増減するので、家屋の空隙率 gv < 1 のセルでは
-  !          地下の側の増減が地表の側と gv の分だけずれる。その差を gvadj に積む(gv = 1 なら 0)
+  !          換算(浸透は af/gv、湧出は 1/wfrac。家屋の空隙率 fn_gv があれば浸透は af、湧出は
+  !          1/(gv·wfrac)で、地表の側と体積が合う。§148.7)で増減する。地下の側の増減と地表の側の
+  !          差を gvadj に積む(丸めの範囲で 0。2026-11-29 より前は gv < 1 のセルで gv の分だけずれた)
   !  地表の体積 = 初期 + 流入 − 流出 − 水位規定 − 浸透 + 湧出 − 構造物 − lost_surf、
   !  地下の体積 = 初期 + 浸透 − 湧出 + gvadj + 海から − 海へ − 揚水 − lost_gw が、丸めの
   !  範囲で成り立つ
@@ -103,6 +122,7 @@ module m_saltwater
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, wfr_of
+  use m_swflow_enc, only : gv_edge, chn, chn_width_cap   ! 辺の通過率・河道幅のキャップ(重力流。§148.9)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
                                gwflow_lateral_geom_get, gwflow_lateral_layer1_get, &
                                gwflow_lateral_open_get
@@ -140,6 +160,8 @@ module m_saltwater
     real, allocatable :: wlo(:,:,:)  ! 側方流の振り替え込みの有効通過幅(f_gw_opening = 1 の
                                      !   ときだけ。gwflow_lateral_open_get。地下の塩水 zone 流束が
                                      !   側方流と同じ幅を使う。§16.6)
+    logical :: sill = .false.        ! 帯水層の底の段の敷居(f_salt_sill = 1。地下の塩水 zone 流束で、
+                                     !   高い方の底より下の塩水を辺に通さない。§154)
     real, allocatable :: qs(:,:,:)   ! エッジ流量4成分。一時作業領域(共用)
     real, allocatable :: qb(:,:,:)   ! 同(バロクリニック成分。gw のみ)
     real, allocatable :: frc(:,:)    ! 底層重力流の受け側のセルごとの倍率(流入の合計が空き容量を
@@ -190,13 +212,13 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   logical :: lat_active
   real :: sdmax(1), sum_ldr, dt_lim
   character(len=256) :: msg
-  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct
+  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
   real :: salt_rhof, salt_rhos, salt_alpha, salt_ni
   real :: salt_hss0, salt_hgs0, salt_eps, salt_eps_h, salt_diagratio
   character(len=1024) :: fn_salt_hss0, fn_salt_hgs0
   namelist /list_salt/ f_salt_surf, f_salt_gw, salt_rhof, salt_rhos, &
     salt_alpha, salt_ni, salt_hss0, fn_salt_hss0, salt_hgs0, fn_salt_hgs0, &
-    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct
+    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
 
   if (len_trim(p%fn_salt) == 0) return
 
@@ -218,6 +240,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
                             ! 2 = 湧出を混合比で配分する下限側の感度ケース(§47.9)
   f_salt_struct = 0         ! 構造物・吸い込みによる地表の塩水層の転送(0 = 運ばない、
                             ! 1 = 底層から先に、2 = 混合比で。§146)
+  f_salt_sill = 0           ! 地下の塩水 zone の、帯水層の底の段の敷居(0 = なし、1 = 高い方の底より
+                            ! 下の塩水を辺に通さない。§154)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)
@@ -266,6 +290,12 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   if (f_salt_struct >= 1 .and. f_salt_surf == 0) then
     call par_stop("list_salt: f_salt_struct=1,2 requires f_salt_surf=1 (the surface salt layer)")
   end if
+  if (f_salt_sill /= 0 .and. f_salt_sill /= 1) then
+    call par_stop("list_salt: f_salt_sill must be 0 or 1")
+  end if
+  if (f_salt_sill == 1 .and. f_salt_gw == 0) then
+    call par_stop("list_salt: f_salt_sill=1 requires f_salt_gw=1 (the groundwater salt zone)")
+  end if
 
   sl%sw%surf = (f_salt_surf == 1)
   sl%sw%gw = (f_salt_gw == 1)
@@ -281,6 +311,11 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     sl%sw%exch = (f_salt_exch >= 1)
   end if
   sl%sw%exch_mix = (f_salt_exch == 2)
+  sl%sw%sill = (f_salt_sill == 1)
+  if (sl%sw%sill) then
+    call par_info("saltwater_gw: across a step in the aquifer base, only the salt above the higher base passes " // &
+                  "an edge (f_salt_sill = 1)")
+  end if
 
   ! --- 層1側方流の前提(f_salt_gw=1)と係数の取得 ---
   if (sl%sw%gw) then
@@ -313,21 +348,36 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     ! 井戸が汲んだ水のうち、汲んだ時点で淡水と数えた分(m_gwflow_pump が積み、地下の
     ! 整合クランプが読む。§146.1)
     allocate(s%gwpf(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    ! 湛水の底の塩水層の重さを淡水の水頭に直した割増し ε·min(hss, h)(地表と地下の両方の
+    ! 塩水層を使うときだけ。gwflow_lateral_calc が写しと同時に計算する。§151)
+    if (sl%sw%surf) then
+      allocate(s%hload(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      s%load_epsr = sl%sw%epsr
+    end if
   end if
   ! 地表—層1 の交換量の記録場(gwflow が書き (0) が読んでゼロ戻し。§47.5)
   if (sl%sw%exch) then
     allocate(s%fxsli(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%fxslo(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
-  if (len_trim(fn_salt_hss0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
-  else if (salt_hss0 > 0.0) then
-    s%hss(:,:) = salt_hss0
-  end if
-  if (len_trim(fn_salt_hgs0) > 0) then
-    call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
-  else if (salt_hgs0 > 0.0) then
-    s%hgs(:,:) = salt_hgs0
+  ! 初期値は保存状態から始めるときは置かない(復元値が勝つ。gwflow の gw_sat0 と同じ
+  ! 意味論。hgs0 は合計 hg にも加算するので、置くと復元した hg に初期の塩水が二重に
+  ! 足されていた。developer.md §149.1)。判定は namelist 由来で全ランク同一
+  if (p%f_state_restore <= 0) then
+    if (len_trim(fn_salt_hss0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hss0, s%hss, "salt_hss0")
+    else if (salt_hss0 > 0.0) then
+      s%hss(:,:) = salt_hss0
+    end if
+    if (len_trim(fn_salt_hgs0) > 0) then
+      call read_map_scatter(p, g, fn_salt_hgs0, s%hgs, "salt_hgs0")
+    else if (salt_hgs0 > 0.0) then
+      s%hgs(:,:) = salt_hgs0
+    end if
+  else if (len_trim(fn_salt_hss0) > 0 .or. len_trim(fn_salt_hgs0) > 0 &
+           .or. salt_hss0 > 0.0 .or. salt_hgs0 > 0.0) then
+    call par_info("saltwater: salt_hss0 / salt_hgs0 are not used when restoring " &
+                  // "(the saved state is used)")
   end if
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
@@ -540,6 +590,11 @@ end subroutine
 !     q = (1/n_i)·hse^{5/3}·sqrt(|ΔΦ|·rdr)·sign·wl(|ΔΦ| < eps_h は線形化)
 !   安定条件は ∂Φ/∂hss = ε の線形化枝で評価し、適応サブサイクリング
 !   (分割数は hss 最大値の allreduce から全ランク同一に決める)
+!   家屋の空隙率(fn_gv)・サブグリッド河道幅(fn_width)のセルは、水の連続式と同じ規則で数える:
+!   辺の流量に辺の倍率(空隙率の通過率 gv_edge × 河道—河道の辺の幅キャップ
+!   chn_width_cap)を掛け、セルの塩水層の厚さの変化は 流量 × Δt / (A·gv·wfrac)
+!   (空隙の柱・河道の平面)。安定条件の係数には 辺の倍率 ÷ セルの平面の率 の最大を
+!   掛ける(§148.8・§148.9)
 !----------------------------------------------------------------------
 subroutine surf_gravity_current(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -547,10 +602,10 @@ subroutine surf_gravity_current(sl, g, s, dts)
   type(t_state), intent(inout) :: s
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, isub, nsub, jlo, jhi, jr1, jr2
-  real :: hmax(1), sum_fac, dcoef, dt_lim, dtsub
+  real :: hmax(2), sum_fac, dcoef, dt_lim, dtsub
   real :: pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, dhg
-  real :: zsill, zbup, qin
-  logical :: have_bank, have_swall, scaled
+  real :: zsill, zbup, qin, gup, grc, dhin
+  logical :: have_bank, have_swall, scaled, gva
   character(len=256) :: msg
 
   ! 仮想壁の天端(堤防: 河道セル持ちの g%zbank、海岸堤防: 陸側セル持ちの
@@ -559,12 +614,27 @@ subroutine surf_gravity_current(sl, g, s, dts)
   have_swall = allocated(g%zswall)
 
   ! --- 分割数(全ランク同一。hss=0 なら何もしない) ---
-  hmax(1) = 0.0
+  !     hmax(2) は家屋の空隙率・河道幅のときの安定条件の係数(辺の倍率 ÷ セルの平面の率
+  !     の最大)。乾いたセル(h ≤ eps)を含む辺は数えない(重力流は h を変えず、乾いた
+  !     セルの辺には受け側の容量の制限で流れが立たない。細い河道のセルと乾いた堤内地の
+  !     辺で分割数を増やさない。§148.9)
+  gva = s%gv_gw .or. chn%have_width
+  hmax(:) = 0.0
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       hmax(1) = max(hmax(1), s%hss(i,j))
+      if (gva .and. s%h(i,j) > sl%sw%eps) then
+        do k = 1, 8
+          in = i + din(k)
+          jn = j + djn(k)
+          if (g%x(in,jn) <= 0) cycle
+          if (g%sw(in,jn) > 0) cycle
+          if (s%h(in,jn) <= sl%sw%eps) cycle
+          hmax(2) = max(hmax(2), gc_edge_fac(s, g, i, j, in, jn) / gc_plan_fac(s, i, j))
+        end do
+      end if
     end do
   end do
   call par_allreduce_max(hmax)
@@ -574,6 +644,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     sum_fac = sum_fac + sl%sw%wl(k) * sqrt(sl%sw%rdr(k) / sl%sw%eps_h)
   end do
   dcoef = sl%sw%epsr * sl%sw%rni * hmax(1)**(5.0/3.0) * sum_fac * sl%sw%ainv
+  if (gva) dcoef = dcoef * hmax(2)
   nsub = 1
   if (dcoef > 0.0) then
     dt_lim = 0.5 / dcoef
@@ -600,7 +671,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jhi = min(dcp%je + 2, dcp%jeh)
     !$omp parallel do schedule(static) &
     !$omp   private(i, j, k, in, jn, pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, &
-    !$omp           zsill, zbup)
+    !$omp           zsill, zbup, gup, grc)
     do j = jlo, jhi
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -655,19 +726,45 @@ subroutine surf_gravity_current(sl, g, s, dts)
                            * dp * sqrt(sl%sw%rdr(k) / sl%sw%eps_h) * sl%sw%wl(k)
                     end if
                     ! 過大流出の抑制(上流側)と受け側容量(hss <= h)の制限
-                    dh_up = abs(gq) * dtsub * sl%sw%ainv
-                    if (hup - dh_up <= sl%sw%eps) then
-                      gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
-                      dh_up = abs(gq) * dtsub * sl%sw%ainv
-                    end if
-                    if (gq > 0.0) then
-                      cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                    if (gva) then
+                      ! 家屋の空隙率・河道幅: 辺の流量に辺の倍率を掛け、厚さの変化は
+                      ! 送り側・受け側のセルの平面(gv·wfrac)で数える(§148.8・§148.9)
+                      gq = gq * gc_edge_fac(s, g, i, j, in, jn)
+                      if (gq > 0.0) then
+                        gup = gc_plan_fac(s, i, j)
+                        grc = gc_plan_fac(s, in, jn)
+                      else
+                        gup = gc_plan_fac(s, in, jn)
+                        grc = gc_plan_fac(s, i, j)
+                      end if
+                      dh_up = abs(gq) * dtsub * sl%sw%ainv / gup
+                      if (hup - dh_up <= sl%sw%eps) then
+                        gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
+                      end if
+                      if (gq > 0.0) then
+                        cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                      else
+                        cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
+                      end if
+                      dh_rcv = abs(gq) * dtsub * sl%sw%ainv / grc
+                      if (dh_rcv > cap_rcv) then
+                        gq = gq * (cap_rcv / dh_rcv)
+                      end if
                     else
-                      cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
-                    end if
-                    dh_rcv = abs(gq) * dtsub * sl%sw%ainv
-                    if (dh_rcv > cap_rcv) then
-                      gq = gq * (cap_rcv / dh_rcv)
+                      dh_up = abs(gq) * dtsub * sl%sw%ainv
+                      if (hup - dh_up <= sl%sw%eps) then
+                        gq = gq * (max(hup - sl%sw%eps, 0.0) / dh_up)
+                        dh_up = abs(gq) * dtsub * sl%sw%ainv
+                      end if
+                      if (gq > 0.0) then
+                        cap_rcv = max(s%h(in,jn) - s%hss(in,jn), 0.0)
+                      else
+                        cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
+                      end if
+                      dh_rcv = abs(gq) * dtsub * sl%sw%ainv
+                      if (dh_rcv > cap_rcv) then
+                        gq = gq * (cap_rcv / dh_rcv)
+                      end if
                     end if
                   end if
                 end if
@@ -692,7 +789,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jr1 = max(dcp%js - 1, dcp%jsh)
     jr2 = min(dcp%je + 1, dcp%jeh)
     scaled = .false.
-    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv) reduction(.or.:scaled)
+    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv, dhin) reduction(.or.:scaled)
     do j = jr1, jr2
       do i = g%wx(1,j), g%wx(2,j)
         sl%sw%frc(i,j) = 1.0
@@ -704,7 +801,13 @@ subroutine surf_gravity_current(sl, g, s, dts)
         end do
         if (qin <= 0.0) cycle
         cap_rcv = max(s%h(i,j) - s%hss(i,j), 0.0)
-        if (qin * dtsub * sl%sw%ainv > cap_rcv) then
+        if (gva) then
+          dhin = qin * dtsub * sl%sw%ainv / gc_plan_fac(s, i, j)   ! 空隙の柱・河道の平面の厚さ(§148.8・§148.9)
+          if (dhin > cap_rcv) then
+            sl%sw%frc(i,j) = cap_rcv / dhin
+            scaled = .true.
+          end if
+        else if (qin * dtsub * sl%sw%ainv > cap_rcv) then
           sl%sw%frc(i,j) = cap_rcv / (qin * dtsub * sl%sw%ainv)
           scaled = .true.
         end if
@@ -742,7 +845,11 @@ subroutine surf_gravity_current(sl, g, s, dts)
         do k = 1, 8
           dhg = dhg + sign_e(k) * sl%sw%qs(ke(k), i+die(k), j+dje(k))
         end do
-        s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
+        if (gva) then
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv / gc_plan_fac(s, i, j)   ! §148.8・§148.9
+        else
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
+        end if
       end do
     end do
     !$omp end parallel do
@@ -751,10 +858,33 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 底層重力流の辺の倍率: 家屋の空隙率の通過率(gv_edge)× 河道—河道の辺の幅キャップ
+! (chn_width_cap。浅水流の frw に重ねるのと同じ q)。どちらも無効なら 1(§148.8・§148.9)
+!----------------------------------------------------------------------
+real function gc_edge_fac(s, g, i, j, in, jn) result(f)
+  type(t_state), intent(in) :: s
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j, in, jn
+  f = 1.0
+  if (s%gv_gw) f = gv_edge(s, i, j, in, jn)
+  if (chn%have_width) f = f * chn_width_cap(g, i, j, in, jn)
+end function
+
+! 底層重力流のセルの平面の率 gv·wfrac(塩水層は家屋のあいだの空隙の柱で、河道幅のセルでは
+! 河道の平面に載る。台帳の地表の体積 Σ hss·gv·wfrac·A の重みと同じ。§148.8・§148.9)
+real function gc_plan_fac(s, i, j) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  f = s%gv(i,j) * wfr_of(s, i, j)
+end function
+
+
+!----------------------------------------------------------------------
 ! 地表→層1 の浸透の淡塩配分(ヘッダ (0)。§47.5)
 !   浸透(s%fxsli。h 基底): 鋭利界面では河床に接するのは底層の塩水なので、
 !   塩水から先に地下へ入れる(地下側は実効平面積率 af/gv で体積整合 =
-!   鉛直モデルの hg 加算と同じ換算)。地下では即時入替規則で最下部に置く。
+!   鉛直モデルの hg 加算と同じ換算。家屋の空隙率のセルは af。§148.7)。
+!   地下では即時入替規則で最下部に置く。
 !   合計(h・hg)は gwflow が移し済みで、ここは内数の付け替えだけ
 !----------------------------------------------------------------------
 subroutine infiltration_partition(sl, g, s)
@@ -777,7 +907,17 @@ subroutine infiltration_partition(sl, g, s)
           s%hss(i,j) = s%hss(i,j) - fs
           ! 断面形 σ のセルの浸透の記録は体積(矩形換算水深)なので、河道幅の
           ! 係数だけを掛ける(§26.2。鉛直モデルの hg 加算と同じ換算)
-          if (sect_cell(s, i, j)) then
+          if (s%gv_gw) then
+            ! 家屋の空隙率(fn_gv)のセル: 地下の貯留はセルの面積あたりなので、減った地表の体積を
+            ! セルの面積で割る(水の浸透と同じ換算。§148.7。gvadj は丸めの範囲で 0 になる)
+            if (sect_cell(s, i, j)) then
+              s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j) * s%gv(i,j)
+              vg = real(fs, real64) * real(wfr_of(s, i, j) * s%gv(i,j), real64) * acell
+            else
+              s%hgs(i,j) = s%hgs(i,j) + fs * s%af(i,j)
+              vg = real(fs, real64) * real(s%af(i,j), real64) * acell
+            end if
+          else if (sect_cell(s, i, j)) then
             s%hgs(i,j) = s%hgs(i,j) + fs * wfr_of(s, i, j)
             vg = real(fs, real64) * real(wfr_of(s, i, j), real64) * acell
           else
@@ -799,10 +939,12 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 地下の塩水 zone 側方流(完全加算方式。ヘッダ (a)(b))
-!   η は lateral_core の層1定義と同一(z − sd + hg/sy。飽和セルは + h)で、
+!   η は lateral_core の層1定義と同一(z − sd + hg/sy。飽和セルは + h、地表と地下の
+!   両方の塩水層が有効なら さらに + hload = ε·min(hss, h)。§151)で、
 !   hg・h は側方流の直前の写し(s%hgsnap・s%hsnap)を使う(§47.7)。
 !   ζ = z − sd + hgs/sy。qs = K·b_s·ΔΦs·rdr·wl(Φs = η + εζ)、
-!   qb = K·b_s·ε·Δζ·rdr·wl(合計 hg への追加分)。制限は両者に同率適用
+!   qb = K·b_s·ε·Δζ·rdr·wl(合計 hg への追加分)。制限は両者に同率適用。
+!   f_salt_sill = 1 では、底の段で相手の底より下の塩水は通らない(ヘッダ (3)。§154)
 !----------------------------------------------------------------------
 subroutine gw_salt_zone(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -811,19 +953,23 @@ subroutine gw_salt_zone(sl, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt
   real :: bc, bn, etac, etan, zetac, zetan, psc, psn, bup, bse, btc, btn, btup
-  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv
+  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv, dstep
   real(real64) :: acell, vs
-  logical :: do_bed, do_open
+  logical :: do_bed, do_open, do_load, do_sill, stepped
 
   ! 河床交換能(f_gwbed。§16.5・§47.5): 河道・非河道間のエッジの塩水 zone 流束にも
   ! 側方流と同じ形の上限をかける。無効時は分岐に入らない
   do_bed = allocated(s%kbed)
   ! 側方流の振り替え(f_gw_opening = 1。§16.6): 合計(lateral_core)と同じ有効通過幅を使う
   do_open = allocated(sl%sw%wlo)
+  ! 湛水の塩水層の重さ(§151): 合計(lateral_core)と同じ割増しを満杯なセルの水頭に足す
+  do_load = allocated(s%hload)
+  ! 帯水層の底の段の敷居(f_salt_sill = 1。§154。ヘッダ (3))。無効時は分岐に入らない
+  do_sill = sl%sw%sill
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
-  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle)
+  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -831,7 +977,10 @@ subroutine gw_salt_zone(sl, g, s, dts)
       zetac = s%z(i,j) - s%sd(i,j) + bc
       ! 水頭は層1の側方流と同じ状態(直前の写し)で評価する(§47.7)
       etac = s%z(i,j) - s%sd(i,j) + s%hgsnap(i,j) * sl%sw%syinv
-      if (s%hgsnap(i,j) >= s%sd(i,j) * sl%sw%sy) etac = etac + s%hsnap(i,j)
+      if (s%hgsnap(i,j) >= s%sd(i,j) * sl%sw%sy) then
+        etac = etac + s%hsnap(i,j)
+        if (do_load) etac = etac + s%hload(i,j)
+      end if
       psc = etac + sl%sw%epsr * zetac
       do k = 1, 4
         in = i + din(k)
@@ -847,7 +996,10 @@ subroutine gw_salt_zone(sl, g, s, dts)
             if (bc > sl%sw%eps .or. bn > sl%sw%eps) then
               zetan = s%z(in,jn) - s%sd(in,jn) + bn
               etan = s%z(in,jn) - s%sd(in,jn) + s%hgsnap(in,jn) * sl%sw%syinv
-              if (s%hgsnap(in,jn) >= s%sd(in,jn) * sl%sw%sy) etan = etan + s%hsnap(in,jn)
+              if (s%hgsnap(in,jn) >= s%sd(in,jn) * sl%sw%sy) then
+                etan = etan + s%hsnap(in,jn)
+                if (do_load) etan = etan + s%hload(in,jn)
+              end if
               psn = etan + sl%sw%epsr * zetan
               if (psc /= psn) then
                 ! 上流側(Φs の高い側)の塩水飽和帯厚
@@ -855,6 +1007,21 @@ subroutine gw_salt_zone(sl, g, s, dts)
                   bup = bc
                 else
                   bup = bn
+                end if
+                ! 帯水層の底の段の敷居(f_salt_sill = 1。§154): 塩水の上流側の底が相手の底より
+                ! 低いとき、通れるのは相手の底(高い方の底)より上の塩水だけ。以下の乾燥判定・
+                ! 界面厚・過大流出の抑制は、高い方の底より上の塩水の厚さで行う
+                stepped = .false.
+                if (do_sill) then
+                  if (psc > psn) then
+                    dstep = (s%z(in,jn) - s%sd(in,jn)) - (s%z(i,j) - s%sd(i,j))
+                  else
+                    dstep = (s%z(i,j) - s%sd(i,j)) - (s%z(in,jn) - s%sd(in,jn))
+                  end if
+                  if (dstep > 0.0) then
+                    bup = bup - dstep
+                    stepped = .true.
+                  end if
                 end if
                 if (bup > sl%sw%eps) then
                   ! 界面の塩水飽和帯厚。合計(lateral_core)と塩水が同じ向きに流れる
@@ -871,7 +1038,14 @@ subroutine gw_salt_zone(sl, g, s, dts)
                   if (etac /= etan .and. ((etac > etan) .eqv. (psc > psn))) then
                     btup = merge(btc, btn, etac > etan)
                     bse = 0.0
-                    if (btup > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / btup, 1.0)
+                    if (stepped) then
+                      ! 敷居: 合計の上流側は塩水の上流側と同じセルなので段差も同じ。合計の界面厚は
+                      ! lateral_core と同じ(段を見ない)で、通る水の組成は上流側の高い方の底より上の
+                      ! 水の組成(塩水は上で縮めた bup、全厚は btup − 段差)
+                      if (btup - dstep > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / (btup - dstep), 1.0)
+                    else
+                      if (btup > 0.0) bse = min(0.5 * (btc + btn), btup) * min(bup / btup, 1.0)
+                    end if
                   else
                     bse = min(0.5 * (bc + bn), bup)
                   end if
@@ -999,7 +1173,10 @@ end subroutine
 !----------------------------------------------------------------------
 ! 地下の海側境界(規定水頭の交換。owner-compute のセル局所処理)
 !   海域セル = 全塩水・水位 = 潮位(s%e)。塩水は双方向(hg と hgs を
-!   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する
+!   同時更新)、淡水は流出のみ。行き過ぎ防止に等化量で制限する。
+!   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)。
+!   写しで土層が満杯のセルの陸側の水頭は gw_salt_zone と同じ写し(hgsnap・hsnap)で評価する(§149.6)
+!   湛水深を水頭に含めるセルには、湛水の塩水層の重さ hload も足す(§151)
 !----------------------------------------------------------------------
 subroutine gw_sea_exchange(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -1010,8 +1187,11 @@ subroutine gw_sea_exchange(sl, g, s, dts)
   real :: base, bc, bsea, bse, zetac, etac, etasea, psc, pssea, capc
   real :: fx, bf
   real(real64) :: acell
+  logical :: do_load
 
   acell = real(g%dx, real64) * real(g%dy, real64)
+  ! 湛水の塩水層の重さ(地表と地下の両方の塩水層が有効なとき。§151)
+  do_load = allocated(s%hload)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, base, bc, bsea, bse, zetac, etac, etasea, &
   !$omp           psc, pssea, capc, fx, bf)
@@ -1031,8 +1211,27 @@ subroutine gw_sea_exchange(sl, g, s, dts)
         capc = s%sd(i,j) * sl%sw%sy
         bc = s%hgs(i,j) * sl%sw%syinv
         zetac = base + bc
-        etac = base + s%hg(i,j) * sl%sw%syinv
-        if (s%hg(i,j) >= capc) etac = etac + s%h(i,j)
+        ! 写し(層1の側方流の直前の状態。§47.7)で土層が満杯のセル(湛水深を水頭に含む = 湧水のある
+        ! 海岸など)は、水頭を塩水 zone の側方流(gw_salt_zone)と同じ写しで評価する。2026-11-30 までは
+        ! 今の状態で評価していて、側方流の後に浮力の項で hg が下がると満杯でなくなり、水頭から湛水深が
+        ! 落ちて、同じセルの水頭が側方流と海側境界で食い違った。そのため塩水が海から入って内陸へ
+        ! 流れ続け、内陸の界面が Ghyben–Herzberg の関係より 0.1〜0.2 m 高く出ていた。満杯でないセルは
+        ! 今の状態のまま(すべてのセルを写しで評価すると、塩水が静止した精度の低い準定常に長くとどまり、
+        ! 丸めの誤差から移行する時刻が計算機に依存した。§149.6)
+        ! 湛水深を水頭に含めるときは、湛水の底の塩水層の重さ hload = ε·min(hss, h)(写しと同時に
+        ! 計算した値)も足す。海側の Φs は水柱がすべて塩水(hss = h)の場合に当たり、陸側の湛水を
+        ! 淡水として数えると、同じ水位でも海側が ε·hss 高く出て、計算する海の下へ塩水が入り続けた
+        ! (例題 estuary_barrage で 0.11 m³/s。§151)
+        if (s%hgsnap(i,j) >= capc) then
+          etac = base + s%hgsnap(i,j) * sl%sw%syinv + s%hsnap(i,j)
+          if (do_load) etac = etac + s%hload(i,j)
+        else
+          etac = base + s%hg(i,j) * sl%sw%syinv
+          if (s%hg(i,j) >= capc) then
+            etac = etac + s%h(i,j)
+            if (do_load) etac = etac + s%hload(i,j)
+          end if
+        end if
         psc = etac + sl%sw%epsr * zetac
         pssea = (1.0 + sl%sw%epsr) * etasea              ! 海側 Φs(ζ_sea = η_sea)
         bsea = etasea - base                          ! 海側の塩水飽和厚
@@ -1062,10 +1261,15 @@ subroutine gw_sea_exchange(sl, g, s, dts)
             end if
           end if
         end if
-        ! 淡水流出(η_land > 潮位のとき。海に淡水は存在しないため流入なし)
+        ! 淡水流出(η_land > 潮位のとき。海に淡水は存在しないため流入なし)。
+        ! 界面の淡水飽和帯厚は、陸側の淡水厚 bf と海側の淡水厚 0 の算術平均を上流側
+        ! (陸)でキャップした 0.5·bf(上の塩水の交換・層1の側方流 lateral_core の界面厚と
+        ! 同じ規則)。2026-11-30 までは陸側の bf そのもので、海岸で淡水厚が 0 になる
+        ! Dupuit–Ghyben–Herzberg の解に対して境界の通水能が 2 倍になり、淡水レンズが
+        ! 薄く出ていた(test/freshlens。§149.2)。乾燥判定は陸側の bf のまま
         bf = (s%hg(i,j) - s%hgs(i,j)) * sl%sw%syinv
         if (etac > etasea .and. bf > sl%sw%eps) then
-          fx = sl%sw%ksh * bf * (etac - etasea) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
+          fx = sl%sw%ksh * (0.5 * bf) * (etac - etasea) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
           fx = min(fx, (etac - etasea) * sl%sw%sy, s%hg(i,j) - s%hgs(i,j))
           if (fx > 0.0) s%hg(i,j) = s%hg(i,j) - fx
         end if

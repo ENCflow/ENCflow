@@ -31,7 +31,7 @@
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
-| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/pump](../../test/pump/README.md) |
+| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
 | [揚水による地盤沈下](#uc-subsidence) | 未対応 | — |
 
@@ -102,7 +102,7 @@
 | [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md) |
-| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md) |
+| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
 | [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [越波・越流による市街地の浸水](#uc-overtopping) | [境界条件](boundary.md) | — |
@@ -185,7 +185,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md) |
+| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
 | [建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity) | [地理情報](geoinfo.md#家屋群の抵抗市街地の氾濫) | [levee_breach](../../examples/levee_breach/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[test/bldgdrag](../../test/bldgdrag/README.md) |
 | [下水道の排水・噴出を含む内水氾濫](#uc-sewer) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/conduit](../../test/conduit/README.md) |
 | [高潮で吐口が閉じる沿岸の町の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
@@ -193,7 +193,7 @@
 | [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | — |
 | [下水の噴出による氾濫水の衛生リスク](#uc-sewer-hygiene) | [地下水](gwflow.md)+[水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
-| [地下街・地下鉄への浸水](#uc-underground) | 未対応 | — |
+| [地下街・地下鉄駅・地下駐車場への浸水](#uc-underground) | [構造物](structure.md#複数の階をつなぐ地下街地下駐車場) | [underground_mall](../../examples/underground_mall/README.md)<br>[test/floors](../../test/floors/README.md) |
 | [個々の管路・マンホールの水理(1 次元の管網)](#uc-pipe-network) | 未対応 | — |
 
 **要点**
@@ -228,9 +228,12 @@
 - 管の中の菌の収支は解かない(供給側の固定濃度の近似)。単位の読み替え・代表値・出力の読み方は[水質](wq.md)の章の
   「下水噴出の衛生リスク評価」にある。
 
-<a id="uc-underground"></a>**地下街・地下鉄への浸水**
-- 予定なし。地下の空間(階・階段・坑道)は表さない。
-- 今できること: 地表の氾濫と、出入口の位置の水深・流速の時系列(プローブ)。
+<a id="uc-underground"></a>**地下街・地下鉄駅・地下駐車場への浸水**
+- 地上と地下の各階を 1 枚の格子の別々の場所に並べ(間は領域マスクの外)、階段・出入口をカルバート(入口の天端 = 地盤 +
+  段差・止水板、下流側 = 下の階の床)でつなぐ。駐車場の斜路はセルで解き、入口のハンプだけをつなぐ。入口ごとの流入量は
+  構造物の流量の台帳で読む。
+- 天井は、階段のカルバートを下の階の天井で閉じる開度ルールで表す(満ちた階への流入を止めるだけ。満ちた階の中の圧力の
+  かかった流れと斜路の天井は表さない)。階段の上と下の流れ(運動量)、扉・シャッター・空気・人の避難は表さない。階段の流入式は文献で −27〜+18 % ばらつく(堰の係数 culv_cw で確かめる)。
 
 <a id="uc-pipe-network"></a>**個々の管路・マンホールの水理(1 次元の管網)**
 - 方針の外(ラスタ): 下水道は連続体の層として面的に表し、管を 1 本ずつは追わない。
@@ -308,12 +311,14 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
-| [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | — |
+| [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [freshlens_island](../../examples/freshlens_island/README.md)<br>[freshlens_lab](../../examples/freshlens_lab/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
+| [海面上昇による淡水レンズ・沿岸帯水層の変化](#uc-sea-level-rise) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md)+[中断と再開](restart.md) | [freshlens_island](../../examples/freshlens_island/README.md) |
 | [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [河口堰と周辺地盤の塩水化](#uc-barrage) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md) |
-| [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | — |
+| [地下ダム(止水壁)による塩水浸入の阻止と貯留](#uc-subsurface-dam) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[地理情報](geoinfo.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/gwsill](../../test/gwsill/README.md)<br>[test/gwtide](../../test/gwtide/README.md) |
+| [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/gwtide](../../test/gwtide/README.md) |
 | [遡上した海水の行き先](#uc-saltwater-fate) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [浸水した低地の排水と帯水層の回復](#uc-salinity-recovery) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [汽水域の塩分濃度の分布](#uc-brackish) | 未対応 | — |
@@ -330,7 +335,19 @@
   くさびの誘引とアップコーニングは側方流動と塩水層の力学が表す。
 
 <a id="uc-freshwater-lens"></a>**淡水レンズ(島嶼・砂州)**
-- 涵養(降雨と Green-Ampt)と海域マスク。レンズの厚さは涵養と K_sh の比で決まる(スピンアップを勧める)。
+- 涵養を雨で与え(浸透能の大きい Green-Ampt で地下へ)、f_salt_gw = 1・f_gwlateral = 1 と海域マスク・潮位。初期を海面まで
+  全層塩水(fn_salt_hgs0)にして定常まで回す(有効間隙率 × レンズの厚さ / 涵養 の 10 倍ほどの時間)。
+- 島の幅 / Δx が 20 程度で、レンズの厚さに数 % の誤差がある(一次の精度。[test/freshlens](../../test/freshlens/README.md))。
+  界面は鋭利で(海水 50 % 程度の等濃度面に当たる)、混合の遷移帯は表さない。幅と深さが同じ程度の水槽の鉛直の流れは
+  表せない([freshlens_lab](../../examples/freshlens_lab/README.md))。
+
+<a id="uc-sea-level-rise"></a>**海面上昇による淡水レンズ・沿岸帯水層の変化**
+- 定常のレンズの保存状態から潮位を上げて再開する(f_state_restore = 2)。海岸線が動くときは、海面ごとに海域マスクを
+  作って全層塩水から計算する(保存状態から海域マスクを変えると、新しく海にしたセルに海の水柱が入らない。handoff 00au)。
+- レンズの持ち上がり(海岸線が動かなければ体積はほぼ変わらない)・浅い基盤の上でのわずかな増加・海岸線の後退による縮小が
+  表せる。遷移帯の広がり・越波・蒸発散の変化は扱っていない。
+- 地下水面が地表に出た海岸の湧水は浅水流で海へ流れる(時間刻みを浅水流のクーラン数で決める)。海岸線が低い島では、地下水位が
+  地形で頭打ちになり、海岸線の後退より大きくレンズが縮む([freshlens_island](../../examples/freshlens_island/README.md))。
 
 <a id="uc-salt-wedge"></a>**河口の塩水くさび**
 - f_salt_surf = 1 に、河川の流入(淡水)と潮位(塩水)を与える。
@@ -343,7 +360,15 @@
   ケース([淡塩2層](salt.md))。ゲート操作(出水時の開放)は未対応。
 
 <a id="uc-tidal-aquifer"></a>**沿岸帯水層の潮汐応答**
-- 潮位の時系列が、そのまま地下の海側の境界水頭になる。海と地下は、淡塩2層を経由してだけつながる。
+- 潮位の時系列が、そのまま地下の海側の境界水頭になる。海と地下は、淡塩2層を経由してだけつながる(f_salt_gw = 1 と
+  f_gwlateral = 1)。振幅の減衰と位相の遅れは Jacob・Ferris の解に合い、実効の海岸は海のセルの中心にある。
+- 地下水は不圧の 1 層なので、被圧帯水層の弾性貯留による遠くまでの応答と、砂浜の勾配による平均水位の上昇は表さない。
+
+<a id="uc-subsurface-dam"></a>**地下ダム(止水壁)による塩水浸入の阻止と貯留**
+- 止水壁は、壁の列の土層厚 fn_sd を「地表 − 天端」にして表す(天端より下は水を通さない)。f_salt_sill = 1 で、天端より
+  下の塩水を壁に通さない。止水壁を挟む潮汐応答は[沿岸帯水層の潮汐応答](#uc-tidal-aquifer)の構成で見る。
+- 壁の透水性(漏れ)は与えられず、壁の厚さはセルの幅になる。残った塩水は混ざって薄まらない。計算の途中で壁を造れない
+  ので、壁あり・なしを初めから比べる。
 
 <a id="uc-saltwater-fate"></a>**高潮・津波の遡上した海水の行き先(塩水の面的分布)**
 - 遡上した海水は、自動的に塩水として追跡される(Hss 出力)。地下の塩水(f_salt_gw = 1)も有効にすると、浸透した海水が
@@ -371,7 +396,7 @@
 | [土石流の到達範囲・堆積(扇状地)](#uc-debris-fan) | [土砂・地形変化](geomorph.md) | [debris_fan](../../examples/debris_fan/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[ashfall_lahar](../../examples/ashfall_lahar/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/debris](../../test/debris/README.md) |
 | [天然ダムの形成・越流・決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [砂防施設(遊砂地・砂防堰堤)の効果](#uc-sabo) | [土砂・地形変化](geomorph_applications.md#6-砂防施設遊砂地砂防堰堤)(+[構造物](structure.md)・[河道](channel.md)) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
-| [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[構造物](structure.md) | — |
+| [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[規定底面運動](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/suspend](../../test/suspend/README.md)<br>[test/fluvroute](../../test/fluvroute/README.md) |
 | [火山泥流(ラハール)・降灰後の泥流](#uc-lahar) | [土砂・地形変化](geomorph_applications.md#4-ラハール火山泥流)+[降雨・気象](forcing.md) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
 | [土石流による岩盤の侵食](#uc-bedrock) | [土砂・地形変化](geomorph.md) | [debris_bedrock](../../examples/debris_bedrock/README.md)<br>[test/dbrock](../../test/dbrock/README.md) |
 | [貯水池の濁水の潜り込みと長期化](#uc-density-current) | 未対応 | — |
@@ -402,7 +427,11 @@
   再現するので、2 ケースの差を施設の効果として数値誤差と切り分けられる。
 
 <a id="uc-reservoir-sediment"></a>**貯水池の堆砂・排砂**
-- 浮遊砂(f_suspend)とダムの操作。排砂ゲートの操作は時系列で与える。
+- ダムと排砂ゲートは地形で表す(構造物は土砂を運ばない)。ゲートは規定底面運動(fn_bedmotion)でセルの地盤を下げて開け、
+  堆砂の保存から f_state_restore = 2 で続ける。越流部の天端は 2 セル以上にする(1 セルでは直下の落差で越流量が過大)。
+- 砂礫は掃流砂 f_fluvial(fluv_route = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
+- デルタの前面は安息角で決まり観測より急。濁水の潜り込み(密度流)・成層は表さない
+  ([貯水池の濁水の潜り込み](#uc-density-current))。粒径による分級は混合粒径 f_bedmix。
 
 <a id="uc-lahar"></a>**火山泥流(ラハール)・降灰後の降雨泥流・融雪型泥流**
 - 濃度が変わる混合体(f_dbed = 1・2 と f_dbres = 4 か 1、f_dbwet = 1。浸透を計算するなら f_dbwet = 2)。発生は降灰層
@@ -568,7 +597,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
+| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
 | [混合粒径の河床変動・表層の粗粒化](#uc-bedmix) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bedmix](../../test/bedmix/README.md)<br>[test/dbmix](../../test/dbmix/README.md) |
 | [河口デルタの形成](#uc-delta) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [delta](../../examples/delta/README.md) |
 | [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |

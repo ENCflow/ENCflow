@@ -1,0 +1,931 @@
+"""salt_*: 淡塩2層の解説(salt_models.md)と章(salt.md)の説明図(日英)。
+
+データ不要の模式図。数値は本文の説明例(海水 1025・淡水 1000 kg/m³ = ε 0.025、塩水層 3 m など)。
+  salt_gh       Ghyben–Herzberg の関係と島の淡水レンズ
+  salt_column   セルの中の表し方(合計 h・hg と、その内数の塩水層 hss・hgs)
+  salt_surface  地表の塩水層: 流れに乗る分・底を這う分・敷居と受け側の上限
+  salt_gwflow   地下の塩水 zone: 合計の流れ + 浮力の項
+  salt_seabc    地下の海側境界
+  salt_exch     地表と地下のやり取り(f_salt_exch = 1・2・0)
+  salt_load     湛水の塩水層の重さを地下水の水頭に入れる
+  salt_struct   構造物による転送(f_salt_struct = 0・1・2)
+  salt_limits   実際の現象とモデルの違い
+  salt_uses     用途と設定の組み合わせ(salt.md)
+  salt_ledger   塩水の台帳 salt.csv(salt.md)
+"""
+from matplotlib.patches import Polygon, Rectangle, FancyBboxPatch
+from _terms import canvas, export, text, line, arrow, INK, MUTED, RULE, BLUE, ORANGE, GREEN
+from _schematic import block
+
+W = 1500
+FRESH, SALT, SALT_D = '#cfe0f6', '#5aa0d8', '#1c4f8a'
+SOILC, SOIL_U, ROCK, GLINE = '#e0cba1', '#efe3c9', '#d9d8d3', '#8c7b63'
+PURPLE, RED = '#7b5cb8', '#c0392b'
+
+T = {
+    'ja': {
+        # 1. Ghyben–Herzberg
+        'gh_title': 'Ghyben–Herzberg の関係: 界面は、海面上の淡水頭の約 40 倍の深さにある',
+        'gh_sub': '島の淡水レンズの断面(縦を誇張)。淡水は塩水の上に浮き、両者は鋭い界面で接すると考える(鋭利界面近似)',
+        'gh_sea': '海', 'gh_lens': '淡水レンズ', 'gh_salt': '塩水', 'gh_sl': '海面', 'gh_rain': '雨の涵養',
+        'gh_hf': '海面上の淡水頭 hf(小さい)', 'gh_z': '海面下の界面の深さ\n≈ 40 hf',
+        'gh_why': 'なぜ 40 倍か',
+        'gh_why_t': '界面の深さ z では、淡水の柱(hf + z)と塩水の柱(z)の重さがつり合う:\n'
+                    'ρf (hf + z) = ρs z  →  z = hf / ε\n'
+                    'ε = (ρs − ρf) / ρf = 0.025(海水 1025、淡水 1000 kg/m³)なので z ≈ 40 hf',
+        'gh_phi': 'モデルの駆動水頭',
+        'gh_phi_t': '淡水 Φf = η(淡水の水頭)\n塩水 Φs = η + ε ζ(ζ: 界面の標高)\n'
+                    '平衡なら Φs はどこでも海と同じ (1 + ε) η_sea で、塩水は動かない',
+        'gh_dup': '平面 2 次元(Dupuit 近似)',
+        'gh_dup_t': '鉛直の流れを無視し、各地点の淡水と塩水の厚さだけを持つ。帯水層の厚さより十分広い範囲の'
+                    '流れを表す近似で、MODFLOW SWI2 と同じ考え方',
+        'gh_foot': '模式図。界面の深さを淡水頭の 40 倍で描いたので、地下水位の高まりは目立たない。実際の界面には、分散による幅のある遷移帯がある。',
+        # 2. column
+        'co_title': 'セルの中の表し方: 合計 h・hg はそのまま、塩水はその内数(最下部の層)として追う',
+        'co_sub': '左: 土層が満杯でないセル  右: 土層が満杯で湛水したセル(河道・浸水域など)',
+        'co_a': '土層が満杯でない', 'co_b': '土層が満杯で湛水',
+        'co_z': '地盤 z', 'co_base': '帯水層の底 z − sd', 'co_eta': '地下水位 η', 'co_zeta': '界面 ζ',
+        'co_unsat': '不飽和', 'co_fresh': '淡水', 'co_saltz': '塩水 zone', 'co_level': '水位 z + h',
+        'co_hss': '塩水層 hss', 'co_fw': '淡水',
+        'co_hg': 'hg / sy', 'co_hgs': 'hgs / sy', 'co_h': 'h',
+        'co_r1': '合計(そのまま)',
+        'co_r1_t': '水深 h と地下の貯留 hg は、浅水流と地下水の計算が動かす。塩水を使わない計算と同じ式',
+        'co_r2': '内数(このモジュールが追う)',
+        'co_r2_t': '地表の塩水層 hss と地下の塩水 zone hgs。出力はそれぞれ Hss・Hgs。どちらも合計の最下部にあり、'
+                   '合計を超えない',
+        'co_r3': '標高と水頭',
+        'co_r3_t': '界面 ζ = z − sd + hgs / sy\n地下水位 η = z − sd + hg / sy(土層が満杯なら + h)\n'
+                   '淡水の水頭 Φf = η、塩水の水頭 Φs = η + ε ζ',
+        'co_foot': 'hg・hgs は柱状換算の水深(飽和帯の厚さ × 比湧水量 sy)。sd は土層厚。',
+        # 3. surface
+        'sf_title': '地表の塩水層: 流れに乗って運ばれる分と、底を這う分',
+        'sf_sub': '水深 h のうち最下部の塩水層 hss を追う。浅水流の運動方程式は変えない',
+        'sf_a': '流れに乗る(移流)', 'sf_b': '底を這う(重力流)', 'sf_c': '敷居と受け側の上限',
+        'sf_a_t': '辺を通る塩水 = 流量 × 上流側の hss/h × α\nα = salt_alpha(1 = 濃度に比例。底層は流れに乗りにくいので 0.5〜1 で校正)',
+        'sf_b_t': '水面が平らでも、界面が傾いていれば塩水は低い方へ這う。\nΦs = (z + h) + ε (z + hss) の差で流れる。流量の式は Manning 型で、界面の粗度は salt_ni',
+        'sf_c_t': '敷居(両側の高い方の地盤、堤防・海岸堤防の天端)より上の塩水だけが越える。'
+                  '受け側には空き容量(水深 − 塩水層)までしか入らない',
+        'sf_q': '流量 q', 'sf_sill': '敷居', 'sf_free': '空き容量',
+        'sf_foot': '内部波の慣性と、層の境界での混合(汽水)は表さない。くさびの先端は salt_ni・salt_alpha で動くので、観測で校正する。',
+        # 4. gwflow
+        'gw_title': '地下の塩水 zone: 合計の流れに、塩水の浮力の項を足す',
+        'gw_sub': '海岸の帯水層の 3 セル(陸 → 海)。淡水は海へ流れ、塩水は界面の傾きで陸へ押される',
+        'gw_land': '陸', 'gw_sea': '海',
+        'gw_tot': '合計の流れ(地下水の章の側方流。淡水の水頭 η の差で動く)',
+        'gw_qb': '浮力の項 qb(界面 ζ の傾きで塩水を押す。このモジュールが足す)',
+        'gw_eq': '2 zone の式(SWI2 と同じ)',
+        'gw_eq_t': '淡水 q_f = −K b_f ∇Φf、塩水 q_s = −K b_s ∇Φs\n'
+                   '合計 q_f + q_s = −K b ∇η − K b_s ε ∇ζ\n'
+                   '= 地下水の章の側方流 + 浮力の項 qb',
+        'gw_n1': '同じ状態で評価',
+        'gw_n1_t': '塩水 zone の水頭は、層 1 の側方流の直前の状態(写し)で評価する。合計と食い違うと、湧出面で塩水が消える',
+        'gw_n2': '出る水の組成は上流側のセルの組成',
+        'gw_n2_t': '合計と塩水が同じ向きなら、全層塩水のセルからは塩水だけが出る。淡水レンズがわずかに薄く出る 1 次の誤差の元',
+        'gw_foot': 'K: 側方の透水係数(gw_ksh_mmh)、b: 飽和帯の厚さ、b_f・b_s: 淡水・塩水の厚さ。河床交換能と斜めの通過幅も合計と同じに使う。',
+        # 5. sea boundary
+        'sb_title': '地下の海側境界: 塩水は双方向、淡水は海へ出るだけ',
+        'sb_sub': '海域マスクのセル(全層塩水・水位 = 潮位)を、陸の帯水層の規定水頭にする',
+        'sb_land': '陸のセル', 'sb_sea': '海のセル', 'sb_tide': '潮位 η_sea',
+        'sb_phl': 'Φs = η + ε ζ', 'sb_phs': 'Φs = (1 + ε) η_sea',
+        'sb_salt': '塩水: Φs の差で双方向', 'sb_fresh': '淡水: η > η_sea のとき海へ',
+        'sb_n1': '通る厚さ', 'sb_n1_t': '両側の層の厚さの平均を、上流側で頭打ちにする。淡水は陸側の淡水厚と海側の 0 の平均(= 半分)で、Dupuit–Ghyben–Herzberg の解と合う',
+        'sb_n2': '行き過ぎの防止', 'sb_n2_t': '1 ステップの交換を、水頭がそろう量・受け側の容量・送り側の在庫で頭打ちにする',
+        'sb_n3': '湛水した海岸のセル', 'sb_n3_t': '湧水などで土層が満杯のセルは、塩水 zone の側方流と同じ写しの水頭に、湛水の塩水層の重さを足して評価する',
+        'sb_foot': '海のセルは常に全層塩水で、河川水が沖へ広がる上層の淡水を持たない。河口では、この差で境界の下へ塩水が少し入り続ける。',
+        # 6. exchange
+        'ex_title': '地表と地下のやり取り(f_salt_exch): 浸透と湧出の水を淡塩に分ける',
+        'ex_sub': '水の量は地下水の計算が決め、その内訳をこのモジュールが決める。浸透した塩水はすぐ帯水層の底へ移す(即時入替)',
+        'ex_1': 'f_salt_exch = 1(既定)', 'ex_2': 'f_salt_exch = 2', 'ex_0': 'f_salt_exch = 0',
+        'ex_in': '浸透', 'ex_out': '湧出',
+        'ex_1_in': '底の塩水から先', 'ex_1_out': '上の淡水から先',
+        'ex_2_in': '底の塩水から先', 'ex_2_out': '塩水の割合 hgs/hg で混ぜて',
+        'ex_0_in': '淡水として数える', 'ex_0_out': '淡水として数える',
+        'ex_1_tag': '河床直下の塩水化は上限側', 'ex_2_tag': '下限側の感度ケース', 'ex_0_tag': '川を経由する塩水化を切った比較',
+        'ex_0_note': '合計を超えた塩水は消え、台帳の lost_surf_m3・lost_gw_m3 に数える',
+        'ex_foot': '実際には、浸透した塩水の一部は沈む前に戻る。1 と 2 の両方を計算すると、川を経由する塩水化の大きさを幅で示せる。',
+        # 7. load
+        'ld_title': '湛水の塩水層の重さを、地下水の水頭に入れる',
+        'ld_sub': '土層が満杯で湛水したセルでは、湛水の底の圧力が地下水を押す。塩水層の分だけ、淡水で数えるより重い',
+        'ld_p': '湛水の底の圧力', 'ld_p_t': 'ρf g (h − hss) + ρs g hss = ρf g (h + ε hss)',
+        'ld_head': '淡水の水頭に直すと  z + h + ε hss',
+        'ld_ex': '例: 海水の塩水層 3 m → 水頭が 0.075 m 高い',
+        'ld_fr': '淡水', 'ld_salt': '塩水層', 'ld_pres': '圧力', 'ld_depth': '深さ',
+        'ld_cell1': '湛水と塩水層のあるセル', 'ld_cell2': '乾いた陸のセル',
+        'ld_flow': '地下水の水頭の差に ε hss が入る',
+        'ld_n1': '同じ値を、合計の側方流・地下の塩水 zone・海側境界で使う',
+        'ld_n2': '鉛直の浸透には足さない(Green-Ampt は湛水深そのものを浸透能に入れない)',
+        'ld_n3': '地下の塩水 zone を使わない計算(f_salt_gw = 0)では足さない',
+        'ld_foot': '地下が全層塩水なら Φs = η + ε (z + hss) で、地表の重力流の駆動水頭と同じ形。海のセル (1 + ε) η_sea は hss = h の場合に当たる。',
+        # 8. struct
+        'st_title': '構造物による転送(f_salt_struct): ポンプ・カルバート・分水が運ぶ塩水',
+        'st_sub': '取水するセルの水のうち、どれだけを塩水として運ぶか',
+        'st_0': 'f_salt_struct = 0(既定)', 'st_1': 'f_salt_struct = 1', 'st_2': 'f_salt_struct = 2',
+        'st_0_t': '運ばない。汲んだ水は淡水として扱い、塩水は取水側に残る。水深が塩水層を下回った分は消える(lost_surf_m3)',
+        'st_1_t': '底から先に運ぶ。取水口は水路の底にあるとみなす(排水機場・樋門)。底層に塩水を置く鋭利界面と一貫する',
+        'st_2_t': '混合比で運ぶ。汲んだ水のうち塩水層の割合 hss/h だけを塩水とする(混ぜて汲む場合の感度ケース)',
+        'st_out': '吐口', 'st_pump': 'ポンプ',
+        'st_foot': '吐口のない構造物と吸い込みで運んだ塩水は系外へ出る(out_struct_m3)。ため池・管路層から汲むポンプは塩水を運ばない。',
+        # 9. limits
+        'li_title': '実際の現象と、このモデルの違い',
+        'li_sub': '左: 実際  右: モデル。どれも平面 2 次元・鋭い界面で表すための簡略化',
+        'li_a': '遷移帯と指状の沈み込み', 'li_a_r': '分散で幅のある遷移帯。重い塩水は指状に沈む',
+        'li_a_m': '界面は鋭く、浸透した塩水はすぐ帯水層の底へ',
+        'li_b': '鉛直の流れ', 'li_b_r': '井戸の下で塩水面が持ち上がる。アップコーニングと呼ぶ',
+        'li_b_m': '鉛直の流れはなく、各地点の厚さだけを持つ。Dupuit 近似',
+        'li_c': '層の混合', 'li_c_r': '河口では層の境界で混ざって汽水ができる',
+        'li_c_m': '淡水と塩水の 2 層は混ざらない',
+        'li_d': '格子による誤差', 'li_d_r': '円の島の淡水レンズ(厳密解)',
+        'li_d_m': '勾配の誤差は、半径 11 セルで −2.8 %、5.5 セルで −5.8 %。レンズがわずかに薄い',
+        'li_real': '実際', 'li_model': 'モデル',
+        'li_foot': 'ほかに: 海水の粘性(淡水の約 1.075 倍)と蒸発による塩の濃縮は表さない(濃度は水質の章で追う)。',
+        # 10. uses
+        'us_title': '用途と設定の組み合わせ',
+        'us_sub': 'f_salt_surf(地表の塩水層)と f_salt_gw(地下の塩水 zone)の組み合わせで、表す現象を選ぶ',
+        'us_a': '海水浸入・淡水レンズ', 'us_a_k': 'f_salt_surf = 0、f_salt_gw = 1\n+ 涵養(降雨と Green-Ampt)\n+ 側方流 f_gwlateral = 1',
+        'us_b': '河口の塩水くさび', 'us_b_k': 'f_salt_surf = 1、f_salt_gw = 0\n+ 潮位 fn_tide、河川の流入。salt_ni・salt_alpha で校正',
+        'us_c': '遡上・浸水した海水の行き先', 'us_c_k': 'f_salt_surf = 1\n地下へも入るなら f_salt_gw = 1\n排水機場で汲むなら\nf_salt_struct = 1',
+        'us_d': '河床・地表からの地盤の塩水化', 'us_d_k': 'f_salt_surf = 1、f_salt_gw = 1\nf_salt_exch = 1(幅を見るなら 2 も)',
+        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '検定 salt(模式実験 A)',
+        'us_ex_c': '例題 coastal_salinity_recovery', 'us_ex_d': '例題 estuary_barrage',
+        'us_foot': '海域マスク fn_sw と潮位 fn_tide は、どの用途でも海を塩水の境界にするのに使う。',
+        # 11. ledger
+        'lg_title': '塩水の台帳 salt.csv: 地表と地下の塩水の体積と、出入りの累積',
+        'lg_sub': '記録間隔 dt_recrd ごとに 1 行。単位 m³。海のセルは数えない',
+        'lg_surf': '地表の塩水層\nvol_surf_m3', 'lg_gw': '地下の塩水\nvol_gw_m3',
+        'lg_sea': '海', 'lg_edge': '開いた辺', 'lg_stage': '水位規定セル', 'lg_struct': '構造物・吸い込み(系外)',
+        'lg_lost': '整合クランプで消えた分', 'lg_well': '井戸',
+        'lg_eq1': '地表 = 初期 + in_sea − out_sea + in_edge − out_edge − out_stage − infil + seep − out_struct − lost_surf',
+        'lg_eq2': '地下 = 初期 + infil − seep + gvadj + in_sea_gw − out_sea_gw − out_pump − lost_gw',
+        'lg_foot': '累積は再開すると 0 から始まる。gvadj_m3 は地表と地下の受け渡しの換算の差(丸めの範囲で 0)。',
+    },
+    'en': {
+        'gh_title': 'Ghyben–Herzberg relation: the interface lies about 40 times deeper than the fresh head is high',
+        'gh_sub': 'Island freshwater lens in cross-section (vertical exaggeration). Fresh water floats on salt water at a sharp interface.',
+        'gh_sea': 'sea', 'gh_lens': 'freshwater lens', 'gh_salt': 'salt water', 'gh_sl': 'sea level', 'gh_rain': 'recharge by rain',
+        'gh_hf': 'fresh head above sea level hf (small)', 'gh_z': 'depth of the interface\nbelow sea level ≈ 40 hf',
+        'gh_why': 'Why 40 times',
+        'gh_why_t': 'At the depth z of the interface, a column of fresh water (hf + z) balances a column of salt water (z):\n'
+                    'ρf (hf + z) = ρs z  →  z = hf / ε\n'
+                    'ε = (ρs − ρf) / ρf = 0.025 (sea 1025, fresh 1000 kg/m³), so z ≈ 40 hf',
+        'gh_phi': 'Driving heads in the model',
+        'gh_phi_t': 'fresh Φf = η (fresh-water head)\nsalt Φs = η + ε ζ (ζ: elevation of the interface)\n'
+                    'At equilibrium Φs equals the sea value (1 + ε) η_sea everywhere and salt water does not move.',
+        'gh_dup': 'Plane 2D (Dupuit approximation)',
+        'gh_dup_t': 'Vertical flow is ignored; each point carries only the thicknesses of fresh and salt water. '
+                    'The approximation holds for flow over distances well beyond the aquifer thickness (same idea as MODFLOW SWI2).',
+        'gh_foot': 'Schematic. The interface is drawn 40 times deeper than the fresh head, so the mound of the water table is barely visible. Real interfaces have a transition zone of finite width from dispersion.',
+        'co_title': 'Inside a cell: the totals h and hg are kept, and salt water is tracked as their lowest part',
+        'co_sub': 'Left: a cell whose soil is not full.  Right: a cell whose soil is full and ponded (river, flooded area).',
+        'co_a': 'soil not full', 'co_b': 'soil full and ponded',
+        'co_z': 'ground z', 'co_base': 'aquifer base z − sd', 'co_eta': 'water table η', 'co_zeta': 'interface ζ',
+        'co_unsat': 'unsaturated', 'co_fresh': 'fresh', 'co_saltz': 'salt zone', 'co_level': 'level z + h',
+        'co_hss': 'salt layer hss', 'co_fw': 'fresh',
+        'co_hg': 'hg / sy', 'co_hgs': 'hgs / sy', 'co_h': 'h',
+        'co_r1': 'Totals (unchanged)',
+        'co_r1_t': 'The depth h and the subsurface storage hg are moved by the shallow-water and groundwater computations, with the same equations as runs without salt.',
+        'co_r2': 'Parts tracked by this module',
+        'co_r2_t': 'The surface salt layer hss (output Hss) and the subsurface salt zone hgs (output Hgs). Both lie at the bottom of the totals and never exceed them.',
+        'co_r3': 'Elevations and heads',
+        'co_r3_t': 'interface ζ = z − sd + hgs / sy\nwater table η = z − sd + hg / sy (+ h when the soil is full)\n'
+                   'fresh head Φf = η, salt head Φs = η + ε ζ',
+        'co_foot': 'hg and hgs are column-equivalent depths (saturated thickness × specific yield sy). sd is the soil thickness.',
+        'sf_title': 'Surface salt layer: the part carried by the flow and the part creeping along the bottom',
+        'sf_sub': 'The salt layer hss at the bottom of the depth h is tracked. The momentum equations of the shallow-water flow are unchanged.',
+        'sf_a': 'Carried by the flow', 'sf_b': 'Creeping along the bottom', 'sf_c': 'Sill and room on the receiving side',
+        'sf_a_t': 'salt through an edge = discharge × upwind hss/h × α\nα = salt_alpha (1 = in proportion to concentration; the bottom layer follows the flow less, calibrate in 0.5–1)',
+        'sf_b_t': 'Even with a flat water surface, a tilted interface makes the salt creep downhill,\ndriven by the difference of Φs = (z + h) + ε (z + hss), Manning type (interface roughness salt_ni)',
+        'sf_c_t': 'Only salt above the sill (the higher ground of the two sides, or the crest of a levee or seawall) crosses. '
+                  'The receiving cell takes no more than its room (depth − salt layer).',
+        'sf_q': 'discharge q', 'sf_sill': 'sill', 'sf_free': 'room',
+        'sf_foot': 'Inertia of internal waves and mixing at the interface (brackish water) are not represented. The wedge tip moves with salt_ni and salt_alpha, so calibrate against observations.',
+        'gw_title': 'Subsurface salt zone: a buoyancy term added to the total flow',
+        'gw_sub': 'Three cells of a coastal aquifer (land → sea). Fresh water flows to the sea; salt water is pushed landward by the tilt of the interface.',
+        'gw_land': 'land', 'gw_sea': 'sea',
+        'gw_tot': 'total flow (the lateral flow of the groundwater chapter, driven by differences of the fresh head η)',
+        'gw_qb': 'buoyancy term qb (pushes salt water by the tilt of the interface ζ; added by this module)',
+        'gw_eq': 'Two-zone equations (as in SWI2)',
+        'gw_eq_t': 'fresh q_f = −K b_f ∇Φf, salt q_s = −K b_s ∇Φs\n'
+                   'total q_f + q_s = −K b ∇η − K b_s ε ∇ζ\n'
+                   '= lateral flow of the groundwater chapter + buoyancy term qb',
+        'gw_n1': 'Evaluated on the same state',
+        'gw_n1_t': 'The heads of the salt zone use the state just before the lateral flow of layer 1 (a copy). If they disagreed with the total, salt water would vanish at seepage faces.',
+        'gw_n2': 'Water leaving a cell has the composition of the upwind cell',
+        'gw_n2_t': 'When the total and the salt flow the same way, a cell that is entirely salt releases only salt water. This is the source of a first-order error that makes freshwater lenses slightly thin.',
+        'gw_foot': 'K: lateral hydraulic conductivity (gw_ksh_mmh), b: saturated thickness, b_f and b_s: fresh and salt thicknesses. The river-bed exchange capacity and diagonal passage widths are the same as for the total.',
+        'sb_title': 'Subsurface sea boundary: salt water both ways, fresh water only out to the sea',
+        'sb_sub': 'Cells of the sea mask (entirely salt, level = tide) are the prescribed head for the landward aquifer.',
+        'sb_land': 'land cell', 'sb_sea': 'sea cell', 'sb_tide': 'tide η_sea',
+        'sb_phl': 'Φs = η + ε ζ', 'sb_phs': 'Φs = (1 + ε) η_sea',
+        'sb_salt': 'salt: both ways by the Φs difference', 'sb_fresh': 'fresh: to the sea when η > η_sea',
+        'sb_n1': 'Thickness passed', 'sb_n1_t': 'The mean of the layer thicknesses of the two sides, capped by the upwind side. For fresh water, the mean of the landward fresh thickness and 0 on the sea side (= half), which matches the Dupuit–Ghyben–Herzberg solution.',
+        'sb_n2': 'No overshoot', 'sb_n2_t': 'The exchange in one step is capped by the amount that equalizes the heads, the room on the receiving side and the stock on the sending side.',
+        'sb_n3': 'Ponded coastal cells', 'sb_n3_t': 'A cell whose soil is full (e.g. with seepage) uses the same copied head as the lateral flow of the salt zone, plus the weight of the salt layer of the ponded water.',
+        'sb_foot': 'Sea cells are always entirely salt and carry no upper layer of river water spreading offshore. At an estuary this difference keeps a little salt water entering under the boundary.',
+        'ex_title': 'Surface–subsurface exchange (f_salt_exch): splitting the water into fresh and salt',
+        'ex_sub': 'The groundwater computation sets the amount of water and this module sets the split. Infiltrated salt moves to the aquifer bottom at once, called immediate replacement.',
+        'ex_1': 'f_salt_exch = 1 (default)', 'ex_2': 'f_salt_exch = 2', 'ex_0': 'f_salt_exch = 0',
+        'ex_in': 'infiltration', 'ex_out': 'seepage',
+        'ex_1_in': 'salt at the bottom first', 'ex_1_out': 'fresh at the top first',
+        'ex_2_in': 'salt at the bottom first', 'ex_2_out': 'mixed in the salt fraction hgs/hg',
+        'ex_0_in': 'counted as fresh', 'ex_0_out': 'counted as fresh',
+        'ex_1_tag': 'salinization below the bed: upper side', 'ex_2_tag': 'lower-side sensitivity case', 'ex_0_tag': 'comparison without salinization via the river',
+        'ex_0_note': 'salt beyond the total is lost and counted in lost_surf_m3 and lost_gw_m3 of the ledger',
+        'ex_foot': 'In reality part of the infiltrated salt returns before it sinks. Computing both 1 and 2 shows the size of salinization via the river as a range.',
+        'ld_title': 'The weight of the salt layer of ponded water is added to the groundwater head',
+        'ld_sub': 'Where the soil is full and ponded, the pressure at the bottom of the ponded water pushes on the groundwater; a salt layer makes it heavier than fresh water would.',
+        'ld_p': 'Pressure at the bottom of the ponded water', 'ld_p_t': 'ρf g (h − hss) + ρs g hss = ρf g (h + ε hss)',
+        'ld_head': 'as a fresh-water head:  z + h + ε hss',
+        'ld_ex': 'Example: a 3 m salt layer of seawater → the head is 0.075 m higher',
+        'ld_fr': 'fresh', 'ld_salt': 'salt layer', 'ld_pres': 'pressure', 'ld_depth': 'depth',
+        'ld_cell1': 'ponded cell with a salt layer', 'ld_cell2': 'dry land cell',
+        'ld_flow': 'ε hss enters the difference of the groundwater heads',
+        'ld_n1': 'The same value is used by the total lateral flow, the subsurface salt zone and the sea boundary',
+        'ld_n2': 'Not added to vertical infiltration (Green-Ampt does not include the ponded depth itself in the capacity)',
+        'ld_n3': 'Not added in runs without the subsurface salt zone (f_salt_gw = 0)',
+        'ld_foot': 'Where the aquifer is entirely salt, Φs = η + ε (z + hss), the same form as the driving head of the surface gravity current. The sea cell (1 + ε) η_sea is the case hss = h.',
+        'st_title': 'Transfer by structures (f_salt_struct): salt water carried by pumps, culverts and diversions',
+        'st_sub': 'How much of the water taken from the intake cell is carried as salt water',
+        'st_0': 'f_salt_struct = 0 (default)', 'st_1': 'f_salt_struct = 1', 'st_2': 'f_salt_struct = 2',
+        'st_0_t': 'Not carried. The water taken is treated as fresh and the salt stays at the intake; salt left above the water depth is lost and counted in lost_surf_m3.',
+        'st_1_t': 'Bottom first. The intake is taken to be at the bottom of the channel (pumping stations, sluices). Consistent with the sharp interface that puts salt at the bottom.',
+        'st_2_t': 'By mixing ratio. Only the fraction hss/h of the water taken is salt (sensitivity case for mixed intake).',
+        'st_out': 'outlet', 'st_pump': 'pump',
+        'st_foot': 'Salt carried by structures without an outlet and by sinks leaves the domain (out_struct_m3). Pumps drawing from storage ponds or the conduit layer carry no salt.',
+        'li_title': 'Real phenomena and how this model differs',
+        'li_sub': 'Left: reality.  Right: the model. Each is a simplification for representing salt in plane 2D with a sharp interface.',
+        'li_a': 'Transition zone and fingering', 'li_a_r': 'a transition zone of finite width from dispersion; dense salt sinks in fingers',
+        'li_a_m': 'a sharp interface; infiltrated salt goes to the aquifer bottom at once',
+        'li_b': 'Vertical flow', 'li_b_r': 'the salt surface rises under a pumping well, called upconing',
+        'li_b_m': 'no vertical flow; each point has only thicknesses, the Dupuit approximation',
+        'li_c': 'Mixing of the layers', 'li_c_r': 'at an estuary the layers mix at the interface into brackish water',
+        'li_c_m': 'the fresh and salt layers never mix',
+        'li_d': 'Error from the grid', 'li_d_r': 'freshwater lens of a circular island (exact solution)',
+        'li_d_m': 'gradient error −2.8 % with 11 cells per radius and −5.8 % with 5.5, so the lens is slightly thin',
+        'li_real': 'reality', 'li_model': 'model',
+        'li_foot': 'Also not represented: the viscosity of seawater (about 1.075 times that of fresh water) and concentration of salt by evaporation (follow concentrations in the chapter on water quality).',
+        'us_title': 'Uses and combinations of settings',
+        'us_sub': 'Choose the phenomena with the combination of f_salt_surf (surface salt layer) and f_salt_gw (subsurface salt zone)',
+        'us_a': 'Seawater intrusion, freshwater lenses', 'us_a_k': 'f_salt_surf = 0, f_salt_gw = 1\n+ recharge (rain and Green-Ampt)\n+ lateral flow f_gwlateral = 1',
+        'us_b': 'Salt wedge in an estuary', 'us_b_k': 'f_salt_surf = 1, f_salt_gw = 0\n+ tide fn_tide, river inflow; calibrate salt_ni, salt_alpha',
+        'us_c': 'Where run-up or flood seawater goes', 'us_c_k': 'f_salt_surf = 1\nf_salt_gw = 1 if it also\nenters the ground\nf_salt_struct = 1 if pumping\nstations drain it',
+        'us_d': 'Ground salinized from beds and flooded land', 'us_d_k': 'f_salt_surf = 1, f_salt_gw = 1\nf_salt_exch = 1 (also 2 for the range)',
+        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'test salt (experiment A)',
+        'us_ex_c': 'example coastal_salinity_recovery', 'us_ex_d': 'example estuary_barrage',
+        'us_foot': 'The sea mask fn_sw and the tide fn_tide make the sea a salt-water boundary in every use.',
+        'lg_title': 'Salt ledger salt.csv: volumes of surface and subsurface salt water and cumulative exchanges',
+        'lg_sub': 'One row every dt_recrd, in m³. Sea cells are not counted.',
+        'lg_surf': 'surface salt layer\nvol_surf_m3', 'lg_gw': 'subsurface salt\nvol_gw_m3',
+        'lg_sea': 'sea', 'lg_edge': 'open edges', 'lg_stage': 'stage cells', 'lg_struct': 'structures, sinks (out of domain)',
+        'lg_lost': 'lost by consistency clamps', 'lg_well': 'wells',
+        'lg_eq1': 'surface = initial + in_sea − out_sea + in_edge − out_edge − out_stage − infil + seep − out_struct − lost_surf',
+        'lg_eq2': 'subsurface = initial + infil − seep + gvadj + in_sea_gw − out_sea_gw − out_pump − lost_gw',
+        'lg_foot': 'The cumulative columns restart from 0 on a restart. gvadj_m3 is the conversion difference of surface–subsurface transfers (0 within rounding).',
+    },
+}
+
+
+# ---------------------------------------------------------------- helpers
+def title(ax, t, sub=None):
+    text(ax, 48, 34, t, 14, weight='bold')
+    if sub:
+        block(ax, 48, 76, sub, W - 96, size=10, color=MUTED)
+
+
+def foot(ax, y, s):
+    block(ax, 48, y, s, W - 96, size=9, color=MUTED)
+
+
+def poly(ax, pts, fc, ec='none', lw=1.0, z=2):
+    ax.add_patch(Polygon(pts, closed=True, fc=fc, ec=ec, lw=lw, zorder=z))
+
+
+def box(ax, x, y, w, h, fc, ec='none', lw=1.0, z=2):
+    ax.add_patch(Rectangle((x, y), w, h, fc=fc, ec=ec, lw=lw, zorder=z))
+
+
+def rbox(ax, x, y, w, h, fc='#f7f6f3', ec=RULE, lw=1.0, z=1):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0,rounding_size=10', fc=fc, ec=ec, lw=lw, zorder=z))
+
+
+def bottom(ax, artist):
+    """Data y (pixels, growing downward) of the lower edge of a drawn text."""
+    r = ax.figure.canvas.get_renderer()
+    bb = artist.get_window_extent(r)
+    inv = ax.transData.inverted()
+    return max(inv.transform((bb.x0, bb.y0))[1], inv.transform((bb.x0, bb.y1))[1])
+
+
+def note(ax, x, y, head, body, width, color=INK, size=9.2):
+    """Bold head and wrapped body; returns the y just below the body."""
+    text(ax, x, y, head, 10.5, weight='bold', color=color)
+    return bottom(ax, block(ax, x, y + 26, body, width, size=size))
+
+
+def notes(ax, x, y, items, width, gap=24, size=9.2):
+    for head, body in items:
+        y = note(ax, x, y, head, body, width, size=size) + gap
+    return y
+
+
+def lines(ax, x, y, items, width, gap=8, size=9.4, color=INK, bullet=False):
+    """Stack wrapped paragraphs (optionally bulleted); returns the y below the last."""
+    for s_ in items:
+        if bullet:
+            text(ax, x, y, '・', size)
+            y = bottom(ax, block(ax, x + 18, y, s_, width - 18, size=size, color=color)) + gap
+        else:
+            y = bottom(ax, block(ax, x, y, s_, width, size=size, color=color)) + gap
+    return y
+
+
+def dim(ax, x, y0, y1, label, color=ORANGE, side='right', size=9.5):
+    arrow(ax, [(x, (y0 + y1) / 2), (x, y0)], color, 1.2, size=8)
+    arrow(ax, [(x, (y0 + y1) / 2), (x, y1)], color, 1.2, size=8)
+    if side == 'right':
+        text(ax, x + 8, (y0 + y1) / 2, label, size, color=color, va='center')
+    else:
+        text(ax, x - 8, (y0 + y1) / 2, label, size, color=color, va='center', ha='right')
+
+
+# ---------------------------------------------------------------- 1. Ghyben–Herzberg
+def build_gh(lang):
+    t = T[lang]
+    fig, ax = canvas(820, W)
+    title(ax, t['gh_title'], t['gh_sub'])
+    import numpy as np
+    x0, x1, xc, R = 150, 790, 470, 320
+    ys = 250                       # sea level (px)
+    hmax = 9                       # fresh head at the centre (px), drawn 40x for the interface
+    xs = np.linspace(x0, x1, 161)
+    hf = hmax * np.clip(1 - ((xs - xc) / R) ** 2, 0, None)
+    wt = ys - hf                   # water table
+    zi = ys + 40 * hf              # interface
+    gtop = ys - 52 * np.clip(1 - ((xs - xc) / R) ** 2, 0, None) ** 0.6
+    # salt water (sea and saline aquifer) below sea level across the panel
+    box(ax, 60, ys, 840, 700 - ys, SALT, z=1)
+    # island ground above sea level
+    poly(ax, list(zip(xs, gtop)) + list(zip(xs[::-1], np.full_like(xs, ys))), SOILC, z=3)
+    line(ax, list(zip(xs, gtop)), GLINE, 1.3, z=5)
+    # freshwater lens
+    poly(ax, list(zip(xs, wt)) + list(zip(xs[::-1], zi[::-1])), FRESH, z=4)
+    line(ax, list(zip(xs, zi)), SALT_D, 1.6, z=6)
+    line(ax, list(zip(xs, wt)), BLUE, 1.3, z=6)
+    line(ax, [(60, ys), (900, ys)], BLUE, 1.0, ls=(0, (6, 4)), z=5)
+    text(ax, 66, ys - 8, t['gh_sl'], 9.5, color=BLUE, va='bottom')
+    text(ax, 95, 330, t['gh_sea'], 12, color='white', weight='bold')
+    text(ax, 820, 330, t['gh_sea'], 12, color='white', weight='bold')
+    text(ax, xc + 120, 330, t['gh_lens'], 12, color=SALT_D, ha='center', weight='bold')
+    text(ax, xc, 650, t['gh_salt'], 12, color='white', ha='center', weight='bold')
+    for xr in (330, 420, 520, 610):
+        arrow(ax, [(xr, 150), (xr, 190)], BLUE, 1.4, size=9)
+    text(ax, xc, 140, t['gh_rain'], 10, color=BLUE, ha='center', va='bottom')
+    # the small fresh head: a leader to a label above the island; the deep interface: a dimension in the lens
+    xh = xc + 140
+    line(ax, [(xh, ys - 4), (660, 130)], ORANGE, 0.9, z=8)
+    text(ax, 664, 124, t['gh_hf'], 9.5, color=ORANGE, va='bottom')
+    xd = xc - 70
+    zd = ys + 40 * hmax * (1 - (70 / R) ** 2)
+    arrow(ax, [(xd, (ys + zd) / 2), (xd, ys + 2)], ORANGE, 1.3, size=8)
+    arrow(ax, [(xd, (ys + zd) / 2), (xd, zd - 2)], ORANGE, 1.3, size=8)
+    block(ax, xd + 10, ys + 150, t['gh_z'], 230, size=9.5, color=ORANGE)
+    # right column: explanation
+    rx, rw = 940, 515
+    notes(ax, rx, 150, [(t['gh_why'], t['gh_why_t']), (t['gh_phi'], t['gh_phi_t']),
+                         (t['gh_dup'], t['gh_dup_t'])], rw, gap=34)
+    foot(ax, 740, t['gh_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 2. column
+def column(ax, x, w, z, base, eta, zeta, t, ponded=False, level=None, ss=None):
+    """One soil column. y grows downward (pixels)."""
+    box(ax, x, z, w, base - z, SOIL_U, GLINE, 1.0, z=2)
+    box(ax, x, eta, w, zeta - eta, FRESH, z=3)
+    box(ax, x, zeta, w, base - zeta, SALT, z=3)
+    line(ax, [(x, eta), (x + w, eta)], BLUE, 1.4, z=5)
+    line(ax, [(x, zeta), (x + w, zeta)], SALT_D, 1.8, z=5)
+    line(ax, [(x - 30, base), (x + w + 30, base)], MUTED, 1.2, z=5)
+    line(ax, [(x - 30, z), (x + w + 30, z)], GLINE, 1.6, z=6)
+    if ponded:
+        box(ax, x, level, w, ss - level, FRESH, BLUE, 1.0, z=3)
+        box(ax, x, ss, w, z - ss, SALT, z=3)
+        line(ax, [(x, ss), (x + w, ss)], SALT_D, 1.6, z=5)
+    text(ax, x + w / 2, (zeta + base) / 2, t['co_saltz'], 10, color='white', ha='center', va='center', weight='bold')
+    text(ax, x + w / 2, (eta + zeta) / 2, t['co_fresh'], 10, color=SALT_D, ha='center', va='center')
+
+
+def build_column(lang):
+    t = T[lang]
+    fig, ax = canvas(840, W)
+    title(ax, t['co_title'], t['co_sub'])
+    base = 700
+    # A: soil not full
+    xa, wa = 220, 180
+    za, ea, qa = 250, 400, 560
+    column(ax, xa, wa, za, base, ea, qa, t)
+    text(ax, xa + wa / 2, (za + ea) / 2, t['co_unsat'], 10, color=MUTED, ha='center', va='center')
+    text(ax, xa + wa / 2, 128, t['co_a'], 11.5, ha='center', weight='bold')
+    for y, s, c in ((za, t['co_z'], GLINE), (ea, t['co_eta'], BLUE), (qa, t['co_zeta'], SALT_D), (base, t['co_base'], MUTED)):
+        text(ax, xa - 40, y, s, 9.5, color=c, ha='right', va='center')
+    dim(ax, xa + wa + 22, ea, base, t['co_hg'], ORANGE, 'right', 9.3)
+    dim(ax, xa + wa + 90, qa, base, t['co_hgs'], ORANGE, 'right', 9.3)
+    # B: full and ponded
+    xb, wb = 700, 180
+    zb, lvl, ssb, qb = 360, 200, 300, 540
+    column(ax, xb, wb, zb, base, zb, qb, t, ponded=True, level=lvl, ss=ssb)
+    text(ax, xb + wb / 2, 128, t['co_b'], 11.5, ha='center', weight='bold')
+    text(ax, xb + wb / 2, (lvl + ssb) / 2, t['co_fw'], 10, color=SALT_D, ha='center', va='center')
+    text(ax, xb + wb / 2, (ssb + zb) / 2, t['co_hss'], 10, color='white', ha='center', va='center', weight='bold')
+    for y, s, c in ((lvl, t['co_level'], BLUE), (zb, t['co_z'], GLINE), (qb, t['co_zeta'], SALT_D)):
+        text(ax, xb - 40, y, s, 9.5, color=c, ha='right', va='center')
+    line(ax, [(xa - 30, base), (xb + wb + 30, base)], MUTED, 1.2, z=5)
+    dim(ax, xb + wb + 22, lvl, zb, t['co_h'], ORANGE, 'right', 9.3)
+    dim(ax, xb + wb + 22, qb, base, t['co_hgs'], ORANGE, 'right', 9.3)
+    # right: explanation
+    rx, rw = 1030, 425
+    notes(ax, rx, 160, [(t['co_r1'], t['co_r1_t']), (t['co_r2'], t['co_r2_t']),
+                         (t['co_r3'], t['co_r3_t'])], rw, gap=40)
+    foot(ax, 770, t['co_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 3. surface layer
+def build_surface(lang):
+    t = T[lang]
+    pad = 80 if lang == 'en' else 0
+    fig, ax = canvas(660 + pad + (30 if lang == 'en' else 0), W)
+    title(ax, t['sf_title'], t['sf_sub'])
+    pw = 440
+    xs = [48, 48 + pw + 32, 48 + 2 * (pw + 32)]
+    heads = [t['sf_a'], t['sf_b'], t['sf_c']]
+    for x, h in zip(xs, heads):
+        rbox(ax, x, 120, pw, 480 + pad)
+        text(ax, x + 20, 138, h, 11.5, weight='bold')
+    gy = 430                                   # bed
+    # A: advection over two cells
+    x = xs[0] + 40
+    for i, (hs, hfrac) in enumerate(((95, 1), (55, 1))):
+        cx = x + i * 180
+        box(ax, cx, 250, 180, gy - 250, FRESH, z=2)
+        box(ax, cx, gy - hs, 180, hs, SALT, z=3)
+        line(ax, [(cx, gy - hs), (cx + 180, gy - hs)], SALT_D, 1.4, z=4)
+    line(ax, [(x, 250), (x + 360, 250)], BLUE, 1.3, z=5)
+    line(ax, [(x, gy), (x + 360, gy)], GLINE, 2.0, z=5)
+    line(ax, [(x + 180, 240), (x + 180, gy)], RULE, 1.0, ls=(0, (4, 4)), z=4)
+    arrow(ax, [(x + 120, 300), (x + 250, 300)], BLUE, 2.2, size=12)
+    text(ax, x + 185, 290, t['sf_q'], 9.5, color=BLUE, ha='center', va='bottom')
+    arrow(ax, [(x + 120, gy - 40), (x + 250, gy - 30)], ORANGE, 2.0, size=11)
+    block(ax, xs[0] + 20, 470, t['sf_a_t'], pw - 40, size=9.2)
+    # B: gravity current, flat surface, tilted interface
+    x = xs[1] + 40
+    box(ax, x, 250, 360, gy - 250, FRESH, z=2)
+    poly(ax, [(x, gy - 120), (x + 360, gy - 40), (x + 360, gy), (x, gy)], SALT, z=3)
+    line(ax, [(x, gy - 120), (x + 360, gy - 40)], SALT_D, 1.6, z=4)
+    line(ax, [(x, 250), (x + 360, 250)], BLUE, 1.3, z=5)
+    line(ax, [(x, gy), (x + 360, gy)], GLINE, 2.0, z=5)
+    arrow(ax, [(x + 60, gy - 22), (x + 320, gy - 14)], ORANGE, 2.2, size=12)
+    block(ax, xs[1] + 20, 470, t['sf_b_t'], pw - 40, size=9.2)
+    # C: sill
+    x = xs[2] + 40
+    sill = gy - 70
+    box(ax, x, 250, 360, gy - 250, FRESH, z=2)
+    poly(ax, [(x + 160, gy), (x + 175, sill), (x + 195, sill), (x + 210, gy)], SOILC, GLINE, 1.2, z=6)
+    box(ax, x, gy - 130, 165, 130, SALT, z=3)
+    box(ax, x + 205, gy - 30, 155, 30, SALT, z=3)
+    line(ax, [(x, gy - 130), (x + 168, gy - 130)], SALT_D, 1.5, z=4)
+    line(ax, [(x, 250), (x + 360, 250)], BLUE, 1.3, z=5)
+    line(ax, [(x, gy), (x + 360, gy)], GLINE, 2.0, z=5)
+    line(ax, [(x + 100, sill), (x + 260, sill)], MUTED, 1.0, ls=(0, (4, 3)), z=7)
+    line(ax, [(x + 260, sill), (x + 300, sill)], MUTED, 1.0, ls=(0, (4, 3)), z=7)
+    text(ax, x + 304, sill, t['sf_sill'], 9, color=MUTED, va='center')
+    arrow(ax, [(x + 120, gy - 100), (x + 270, gy - 50)], ORANGE, 2.0, size=11)
+    dim(ax, x + 345, 250, gy - 30, t['sf_free'], GREEN, 'left', 9)
+    block(ax, xs[2] + 20, 470, t['sf_c_t'], pw - 40, size=9.2)
+    foot(ax, 618 + pad, t['sf_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 4. subsurface flow
+def build_gwflow(lang):
+    t = T[lang]
+    fig, ax = canvas(860, W)
+    title(ax, t['gw_title'], t['gw_sub'])
+    base = 600
+    xs = [90, 290, 490]
+    w = 200
+    etas = [250, 285, 320]
+    zetas = [520, 430, 340]
+    for i, x in enumerate(xs):
+        box(ax, x, 200, w, base - 200, SOIL_U, GLINE, 1.0, z=1)
+        box(ax, x, etas[i], w, zetas[i] - etas[i], FRESH, z=2)
+        box(ax, x, zetas[i], w, base - zetas[i], SALT, z=2)
+        line(ax, [(x, etas[i]), (x + w, etas[i])], BLUE, 1.4, z=4)
+        line(ax, [(x, zetas[i]), (x + w, zetas[i])], SALT_D, 1.8, z=4)
+    line(ax, [(xs[0], base), (xs[-1] + w, base)], MUTED, 1.2, z=4)
+    text(ax, xs[0], 185, t['gw_land'], 10, color=MUTED, va='bottom')
+    text(ax, xs[-1] + w, 185, t['gw_sea'] + ' →', 10, color=MUTED, ha='right', va='bottom')
+    arrow(ax, [(150, 300), (610, 330)], BLUE, 2.6, size=13)
+    arrow(ax, [(640, 560), (170, 575)], ORANGE, 2.6, size=13)
+    y = lines(ax, 90, 630, [t['gw_tot']], 640, size=9.6, color=BLUE)
+    lines(ax, 90, y + 4, [t['gw_qb']], 640, size=9.6, color=ORANGE)
+    rx, rw = 780, 675
+    rbox(ax, rx - 16, 150, rw + 26, 150)
+    note(ax, rx, 165, t['gw_eq'], t['gw_eq_t'], rw)
+    notes(ax, rx, 340, [(t['gw_n1'], t['gw_n1_t']), (t['gw_n2'], t['gw_n2_t'])], rw, gap=30)
+    foot(ax, 780, t['gw_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 5. sea boundary
+def build_seabc(lang):
+    t = T[lang]
+    fig, ax = canvas(860, W)
+    title(ax, t['sb_title'], t['sb_sub'])
+    base, top = 640, 220
+    xl, xm, xr = 90, 400, 700        # land cell [xl, xm], sea cell [xm, xr]
+    eta, zeta, tide = 280, 470, 300
+    # land cell
+    box(ax, xl, top, xm - xl, base - top, SOIL_U, GLINE, 1.0, z=1)
+    box(ax, xl, eta, xm - xl, zeta - eta, FRESH, z=2)
+    box(ax, xl, zeta, xm - xl, base - zeta, SALT, z=2)
+    line(ax, [(xl, eta), (xm, eta)], BLUE, 1.5, z=4)
+    line(ax, [(xl, zeta), (xm, zeta)], SALT_D, 1.8, z=4)
+    # sea cell: whole column salt up to the tide level
+    box(ax, xm, tide, xr - xm, base - tide, SALT, z=2)
+    line(ax, [(xm, tide), (xr, tide)], BLUE, 1.5, z=4)
+    line(ax, [(xm, top), (xm, base)], INK, 1.2, z=5)
+    line(ax, [(xl, base), (xr, base)], MUTED, 1.2, z=4)
+    text(ax, (xl + xm) / 2, top - 10, t['sb_land'], 11, ha='center', va='bottom', weight='bold')
+    text(ax, (xm + xr) / 2, top - 10, t['sb_sea'], 11, ha='center', va='bottom', weight='bold')
+    text(ax, xr - 10, tide + 8, t['sb_tide'], 9.5, color='white', ha='right')
+    text(ax, (xl + xm) / 2, base + 14, t['sb_phl'], 10, ha='center', color=SALT_D)
+    text(ax, (xm + xr) / 2, base + 14, t['sb_phs'], 10, ha='center', color=SALT_D)
+    # arrows: fresh out only, salt both ways
+    arrow(ax, [(xm - 150, eta + 80), (xm + 120, eta + 80)], BLUE, 2.4, size=12)
+    block(ax, xl + 14, eta + 14, t['sb_fresh'], xm - xl - 28, size=9.5, color=SALT_D)
+    arrow(ax, [(xm - 150, 560), (xm + 120, 560)], ORANGE, 2.2, size=11)
+    arrow(ax, [(xm + 120, 600), (xm - 150, 600)], ORANGE, 2.2, size=11)
+    block(ax, xl + 14, zeta + 14, t['sb_salt'], xm - xl - 28, size=9.5, color='white')
+    rx, rw = 800, 655
+    notes(ax, rx, 170, [(t['sb_n1'], t['sb_n1_t']), (t['sb_n2'], t['sb_n2_t']),
+                         (t['sb_n3'], t['sb_n3_t'])], rw, gap=34)
+    foot(ax, 770, t['sb_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 6. exchange
+def exch_panel(ax, x, w, t, kind):
+    top, gz, base = 220, 360, 640
+    lvl, ss = 230, 310
+    box(ax, x, lvl, w, ss - lvl, FRESH, z=2)
+    box(ax, x, ss, w, gz - ss, SALT, z=2)
+    box(ax, x, gz, w, 480 - gz, FRESH, z=2)
+    box(ax, x, 480, w, base - 480, SALT, z=2)
+    line(ax, [(x, gz), (x + w, gz)], GLINE, 2.0, z=5)
+    line(ax, [(x, lvl), (x + w, lvl)], BLUE, 1.3, z=5)
+    line(ax, [(x, ss), (x + w, ss)], SALT_D, 1.3, z=5)
+    line(ax, [(x, 480), (x + w, 480)], SALT_D, 1.6, z=5)
+    line(ax, [(x, base), (x + w, base)], MUTED, 1.2, z=5)
+    xi, xo = x + w * 0.3, x + w * 0.72
+    if kind == 0:
+        ci, co = BLUE, BLUE
+    else:
+        ci, co = ORANGE, (BLUE if kind == 1 else PURPLE)
+    if kind == 0:
+        arrow(ax, [(xi, ss - 10), (xi, 420)], ci, 2.4, size=12)
+    else:
+        arrow(ax, [(xi, ss + 20), (xi, base - 30)], ci, 2.4, size=12)
+    if kind == 2:
+        arrow(ax, [(xo, base - 60), (xo, lvl + 25)], co, 2.4, size=12)
+    else:
+        arrow(ax, [(xo, 440), (xo, lvl + 25)], co, 2.4, size=12)
+
+
+def build_exch(lang):
+    t = T[lang]
+    pad = 50 if lang == 'en' else 0
+    fig, ax = canvas(860 + pad, W)
+    title(ax, t['ex_title'], t['ex_sub'])
+    pw = 440
+    xs = [48, 48 + pw + 32, 48 + 2 * (pw + 32)]
+    for x, kind, head in zip(xs, (1, 2, 0), (t['ex_1'], t['ex_2'], t['ex_0'])):
+        rbox(ax, x, 140, pw, 640 + pad)
+        text(ax, x + 20, 156, head, 11.5, weight='bold')
+        exch_panel(ax, x + 40, 200, t, kind)
+        tx = x + 260
+        key = {1: '1', 2: '2', 0: '0'}[kind]
+        text(ax, tx, 250, t['ex_in'], 10, weight='bold', color=(BLUE if kind == 0 else ORANGE))
+        block(ax, tx, 276, t['ex_%s_in' % key], 165, size=9.2)
+        text(ax, tx, 380, t['ex_out'], 10, weight='bold', color=(PURPLE if kind == 2 else BLUE))
+        block(ax, tx, 406, t['ex_%s_out' % key], 165, size=9.2)
+        y = 652
+        if kind == 0:
+            y = lines(ax, x + 20, 652, [t['ex_0_note']], pw - 40, size=9, color=RED) + 4
+        lines(ax, x + 20, max(y, 712 if lang == 'ja' else 700), [t['ex_%s_tag' % key]], pw - 40, size=10, color=GREEN)
+    foot(ax, 800 + pad, t['ex_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 7. load
+def build_load(lang):
+    t = T[lang]
+    fig, ax = canvas(860, W)
+    title(ax, t['ld_title'], t['ld_sub'])
+    # left: pressure in a ponded column
+    x, w = 110, 150
+    lvl, ss, bed = 200, 320, 460
+    box(ax, x, lvl, w, ss - lvl, FRESH, z=2)
+    box(ax, x, ss, w, bed - ss, SALT, z=2)
+    line(ax, [(x, lvl), (x + w, lvl)], BLUE, 1.4, z=4)
+    line(ax, [(x, ss), (x + w, ss)], SALT_D, 1.5, z=4)
+    line(ax, [(x - 20, bed), (x + w + 20, bed)], GLINE, 2.2, z=5)
+    text(ax, x + w / 2, (lvl + ss) / 2, t['ld_fr'], 10, color=SALT_D, ha='center', va='center')
+    text(ax, x + w / 2, (ss + bed) / 2, t['ld_salt'], 10, color='white', ha='center', va='center', weight='bold')
+    dim(ax, x - 28, ss, bed, 'hss', ORANGE, 'left', 9.5)
+    dim(ax, x - 80, lvl, bed, 'h', ORANGE, 'left', 9.5)
+    # pressure profile: two slopes
+    px0 = x + w + 70
+    line(ax, [(px0, lvl), (px0, bed + 10)], MUTED, 1.0, z=4)
+    line(ax, [(px0, lvl), (px0 + 150, lvl)], MUTED, 0.8, z=4)
+    pa = px0 + 120 * (ss - lvl) / (bed - lvl)
+    pb = pa + 1.025 * 120 * (bed - ss) / (bed - lvl) + 18
+    line(ax, [(px0, lvl), (pa, ss), (pb, bed)], RED, 2.2, z=6)
+    line(ax, [(px0, lvl), (px0 + 120, bed)], RED, 1.0, ls=(0, (4, 3)), z=5)
+    text(ax, px0 + 6, lvl - 8, t['ld_pres'] + ' →', 9.2, color=MUTED, va='bottom')
+    text(ax, px0 - 6, bed + 14, t['ld_depth'] + ' ↓', 9.2, color=MUTED, ha='right')
+    note(ax, 90, 500, t['ld_p'], t['ld_p_t'], 520, color=RED)
+    text(ax, 90, 590, t['ld_head'], 10.5, color=INK, weight='bold')
+    text(ax, 90, 625, t['ld_ex'], 10, color=ORANGE)
+    # right: two cells and the lateral flow
+    x2 = 760
+    bed2, base2 = 330, 600
+    box(ax, x2, 200, 300, bed2 - 200, FRESH, z=2)
+    box(ax, x2, 260, 300, bed2 - 260, SALT, z=2)
+    line(ax, [(x2, 200), (x2 + 300, 200)], BLUE, 1.3, z=4)
+    box(ax, x2, bed2, 300, base2 - bed2, FRESH, z=2)
+    box(ax, x2 + 300, 260, 340, base2 - 260, SOIL_U, z=2)
+    box(ax, x2 + 300, 380, 340, base2 - 380, FRESH, z=2)
+    line(ax, [(x2 + 300, 380), (x2 + 640, 380)], BLUE, 1.3, z=4)
+    line(ax, [(x2, bed2), (x2 + 300, bed2)], GLINE, 2.0, z=5)
+    line(ax, [(x2 + 300, 260), (x2 + 640, 260)], GLINE, 2.0, z=5)
+    line(ax, [(x2 + 300, 260), (x2 + 300, bed2)], GLINE, 2.0, z=5)
+    line(ax, [(x2, base2), (x2 + 640, base2)], MUTED, 1.2, z=5)
+    block(ax, x2, 150, t['ld_cell1'], 300, size=9.4)
+    block(ax, x2 + 320, 150, t['ld_cell2'], 320, size=9.4)
+    arrow(ax, [(x2 + 200, 470), (x2 + 470, 470)], ORANGE, 2.6, size=13)
+    block(ax, x2 + 120, 500, t['ld_flow'], 480, size=9.6, color=ORANGE)
+    lines(ax, 760, 625, [t['ld_n1'], t['ld_n2'], t['ld_n3']], 700, gap=6, size=9.4, bullet=True)
+    foot(ax, 790, t['ld_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 8. structures
+def struct_panel(ax, x, kind):
+    gz = 420
+    box(ax, x, 250, 180, gz - 250, FRESH, z=2)
+    box(ax, x, gz - 70, 180, 70, SALT, z=3)
+    line(ax, [(x, gz - 70), (x + 180, gz - 70)], SALT_D, 1.4, z=4)
+    line(ax, [(x, 250), (x + 180, 250)], BLUE, 1.3, z=4)
+    line(ax, [(x - 10, gz), (x + 190, gz)], GLINE, 2.0, z=5)
+    yin = {0: 290, 1: gz - 30, 2: 330}[kind]
+    col = {0: BLUE, 1: ORANGE, 2: PURPLE}[kind]
+    line(ax, [(x + 150, yin), (x + 230, yin), (x + 230, 230), (x + 280, 230)], col, 4.0, z=6)
+    arrow(ax, [(x + 280, 230), (x + 320, 230)], col, 2.4, size=12)
+    ax.add_patch(Rectangle((x + 210, 215), 40, 30, fc='white', ec=col, lw=1.5, zorder=7))
+
+
+def build_struct(lang):
+    t = T[lang]
+    pad = 40 if lang == 'en' else 0
+    fig, ax = canvas(620 + pad, W)
+    title(ax, t['st_title'], t['st_sub'])
+    pw = 440
+    xs = [48, 48 + pw + 32, 48 + 2 * (pw + 32)]
+    for x, kind, head in zip(xs, (0, 1, 2), (t['st_0'], t['st_1'], t['st_2'])):
+        rbox(ax, x, 130, pw, 430 + pad)
+        text(ax, x + 20, 146, head, 11.5, weight='bold')
+        struct_panel(ax, x + 40, kind)
+        text(ax, x + 40 + 230, 212, t['st_pump'], 8.8, color=MUTED, ha='center', va='bottom')
+        text(ax, x + 40 + 326, 230, t['st_out'], 9, color=MUTED, va='center')
+        block(ax, x + 20, 450, t['st_%d_t' % kind], pw - 40, size=9.3)
+    foot(ax, 580 + pad, t['st_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 9. limits
+def build_limits(lang):
+    t = T[lang]
+    fig, ax = canvas(1000 if lang == 'ja' else 1030, W)
+    title(ax, t['li_title'], t['li_sub'])
+    pw, ph = 690, 400
+    pos = [(48, 120), (48 + pw + 24, 120), (48, 120 + ph + 24), (48 + pw + 24, 120 + ph + 24)]
+    heads = [t['li_a'], t['li_b'], t['li_c'], t['li_d']]
+    import numpy as np
+    for (x, y), h in zip(pos, heads):
+        rbox(ax, x, y, pw, ph)
+        text(ax, x + 20, y + 14, h, 11.5, weight='bold')
+        text(ax, x + 20 + 155, y + 44, t['li_real'], 9.5, color=MUTED, ha='center')
+        text(ax, x + 20 + 480, y + 44, t['li_model'], 9.5, color=MUTED, ha='center')
+        line(ax, [(x + pw / 2 - 10, y + 70), (x + pw / 2 - 10, y + ph - 90)], RULE, 1.0, z=3)
+
+    def pane(x, y, w=300, h=200):
+        return x, y, w, h
+
+    # (a) transition zone vs sharp interface
+    x, y = pos[0]
+    bx, by, bw, bh = pane(x + 20, y + 75)
+    box(ax, bx, by, bw, bh, FRESH, z=2)
+    for k, a in enumerate(np.linspace(0, 1, 12)):
+        col = tuple(np.array([0xcf, 0xe0, 0xf6]) / 255 * (1 - a) + np.array([0x5a, 0xa0, 0xd8]) / 255 * a)
+        box(ax, bx, by + 90 + k * 6, bw, 7, col, z=3)
+    box(ax, bx, by + 162, bw, bh - 162, SALT, z=3)
+    for fx in (60, 140, 220):
+        poly(ax, [(bx + fx - 8, by + 90), (bx + fx + 8, by + 90), (bx + fx + 4, by + 150), (bx + fx - 4, by + 150)], SALT, z=4)
+    mx = x + 20 + 325
+    box(ax, mx, by, bw, bh, FRESH, z=2)
+    box(ax, mx, by + 120, bw, bh - 120, SALT, z=3)
+    line(ax, [(mx, by + 120), (mx + bw, by + 120)], SALT_D, 2.0, z=4)
+    block(ax, bx, by + bh + 14, t['li_a_r'], 300, size=9)
+    block(ax, mx, by + bh + 14, t['li_a_m'], 300, size=9)
+    # (b) upconing vs Dupuit
+    x, y = pos[1]
+    bx, by, bw, bh = pane(x + 20, y + 75)
+    box(ax, bx, by, bw, bh, FRESH, z=2)
+    xs = np.linspace(bx, bx + bw, 61)
+    iz = by + 130 - 70 * np.exp(-((xs - (bx + bw / 2)) / 35) ** 2)
+    poly(ax, list(zip(xs, iz)) + [(bx + bw, by + bh), (bx, by + bh)], SALT, z=3)
+    line(ax, list(zip(xs, iz)), SALT_D, 1.8, z=4)
+    line(ax, [(bx + bw / 2, by + 2), (bx + bw / 2, by + 45)], INK, 3.0, z=5)
+    arrow(ax, [(bx + bw / 2, by + 110), (bx + bw / 2, by + 70)], ORANGE, 1.8, size=10)
+    mx = x + 20 + 325
+    box(ax, mx, by, bw, bh, FRESH, z=2)
+    for k in range(6):
+        cx = mx + k * 50
+        hz = by + 130 - (40 if k in (2, 3) else 15 if k in (1, 4) else 0)
+        box(ax, cx, hz, 50, by + bh - hz, SALT, z=3)
+        line(ax, [(cx, hz), (cx + 50, hz)], SALT_D, 1.6, z=4)
+        line(ax, [(cx, by), (cx, by + bh)], RULE, 0.8, z=4)
+    line(ax, [(mx + bw / 2, by + 2), (mx + bw / 2, by + 45)], INK, 3.0, z=5)
+    block(ax, bx, by + bh + 14, t['li_b_r'], 300, size=9)
+    block(ax, mx, by + bh + 14, t['li_b_m'], 300, size=9)
+    # (c) mixing vs two layers
+    x, y = pos[2]
+    bx, by, bw, bh = pane(x + 20, y + 75)
+    box(ax, bx, by, bw, bh, FRESH, z=2)
+    poly(ax, [(bx, by + 160), (bx + bw, by + 80), (bx + bw, by + bh), (bx, by + bh)], SALT, z=3)
+    for k in range(5):
+        xx = bx + 40 + k * 55
+        yy = by + 160 - 80 * (xx - bx) / bw
+        poly(ax, [(xx - 18, yy - 4), (xx + 18, yy - 10), (xx + 14, yy - 22), (xx - 14, yy - 18)], '#9cc4ea', z=4)
+    mx = x + 20 + 325
+    box(ax, mx, by, bw, bh, FRESH, z=2)
+    poly(ax, [(mx, by + 160), (mx + bw, by + 80), (mx + bw, by + bh), (mx, by + bh)], SALT, z=3)
+    line(ax, [(mx, by + 160), (mx + bw, by + 80)], SALT_D, 2.0, z=4)
+    block(ax, bx, by + bh + 14, t['li_c_r'], 300, size=9)
+    block(ax, mx, by + bh + 14, t['li_c_m'], 300, size=9)
+    # (d) grid error: smooth vs staircase lens
+    x, y = pos[3]
+    bx, by, bw, bh = pane(x + 20, y + 75)
+    xs = np.linspace(bx, bx + bw, 121)
+    c, Rr = bx + bw / 2, bw / 2 - 10
+    d = 110 * np.sqrt(np.clip(1 - ((xs - c) / Rr) ** 2, 0, None))
+    box(ax, bx, by, bw, bh, SALT, z=2)
+    box(ax, bx + 10, by, bw - 20, 20, SOILC, z=3)
+    poly(ax, list(zip(xs, by + 20 + 0 * xs)) + list(zip(xs[::-1], (by + 20 + d)[::-1])), FRESH, z=3)
+    line(ax, list(zip(xs, by + 20 + d)), SALT_D, 1.8, z=4)
+    mx = x + 20 + 325
+    box(ax, mx, by, bw, bh, SALT, z=2)
+    box(ax, mx + 10, by, bw - 20, 20, SOILC, z=3)
+    ncell = 11
+    cw = bw / ncell
+    for k in range(ncell):
+        xc = mx + (k + 0.5) * cw
+        dd = 0.95 * 110 * np.sqrt(max(0.0, 1 - ((xc - (mx + bw / 2)) / Rr) ** 2))
+        box(ax, mx + k * cw, by + 20, cw, dd, FRESH, z=3)
+        line(ax, [(mx + k * cw, by + 20 + dd), (mx + (k + 1) * cw, by + 20 + dd)], SALT_D, 1.6, z=4)
+    xs2 = np.linspace(mx, mx + bw, 121)
+    d2 = 110 * np.sqrt(np.clip(1 - ((xs2 - (mx + bw / 2)) / Rr) ** 2, 0, None))
+    line(ax, list(zip(xs2, by + 20 + d2)), INK, 1.0, ls=(0, (4, 3)), z=5)
+    block(ax, bx, by + bh + 14, t['li_d_r'], 300, size=9)
+    block(ax, mx, by + bh + 14, t['li_d_m'], 300, size=9)
+    foot(ax, 960, t['li_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 10. uses (salt.md)
+def build_uses(lang):
+    t = T[lang]
+    fig, ax = canvas(980, W)
+    title(ax, t['us_title'], t['us_sub'])
+    import numpy as np
+    pw, ph = 690, 380
+    pos = [(48, 120), (48 + pw + 24, 120), (48, 120 + ph + 24), (48 + pw + 24, 120 + ph + 24)]
+    keys = ['a', 'b', 'c', 'd']
+    for (x, y), k in zip(pos, keys):
+        rbox(ax, x, y, pw, ph)
+        text(ax, x + 20, y + 14, t['us_' + k], 11.5, weight='bold')
+        block(ax, x + 360, y + 60, t['us_%s_k' % k], 310, size=9.3)
+        block(ax, x + 360, y + ph - 46, t['us_ex_' + k], 315, size=9, color=GREEN)
+    # (a) island lens
+    x, y = pos[0]
+    bx, by, bw, bh = x + 25, y + 70, 310, 240
+    box(ax, bx, by + 60, bw, bh - 60, SALT, z=2)
+    xs = np.linspace(bx + 40, bx + bw - 40, 81)
+    s = np.clip(1 - ((xs - (bx + bw / 2)) / (bw / 2 - 40)) ** 2, 0, None)
+    poly(ax, list(zip(xs, by + 60 - 30 * s ** .6)) + list(zip(xs[::-1], np.full(81, by + 60))), SOILC, z=3)
+    poly(ax, list(zip(xs, by + 60 - 3 * s)) + list(zip(xs[::-1], (by + 60 + 120 * s)[::-1])), FRESH, z=4)
+    line(ax, list(zip(xs, by + 60 + 120 * s)), SALT_D, 1.6, z=5)
+    # (b) estuary salt wedge
+    x, y = pos[1]
+    bx, by, bw, bh = x + 25, y + 70, 310, 240
+    box(ax, bx, by + 60, bw, 150, FRESH, z=2)
+    poly(ax, [(bx + 60, by + 210), (bx + bw, by + 120), (bx + bw, by + 210)], SALT, z=3)
+    line(ax, [(bx + 60, by + 210), (bx + bw, by + 120)], SALT_D, 1.6, z=4)
+    line(ax, [(bx, by + 210), (bx + bw, by + 210)], GLINE, 2.0, z=5)
+    line(ax, [(bx, by + 60), (bx + bw, by + 60)], BLUE, 1.3, z=5)
+    arrow(ax, [(bx + 20, by + 90), (bx + 180, by + 90)], BLUE, 2.0, size=11)
+    # (c) run-up and drainage
+    x, y = pos[2]
+    bx, by, bw, bh = x + 25, y + 70, 310, 240
+    poly(ax, [(bx, by + 200), (bx + 180, by + 200), (bx + 200, by + 120), (bx + 230, by + 120), (bx + 250, by + 200), (bx + bw, by + 200), (bx + bw, by + 240), (bx, by + 240)], SOILC, GLINE, 1.2, z=2)
+    box(ax, bx, by + 160, 180, 40, SALT, z=3)
+    box(ax, bx + 250, by + 150, bw - 250, 50, SALT, z=3)
+    arrow(ax, [(bx + bw - 15, by + 100), (bx + 60, by + 100)], ORANGE, 2.0, size=11)
+    arrow(ax, [(bx + 90, by + 210), (bx + 90, by + 236)], ORANGE, 1.6, size=9)
+    # (d) bed infiltration under a wedge
+    x, y = pos[3]
+    bx, by, bw, bh = x + 25, y + 70, 310, 240
+    box(ax, bx, by + 30, bw, 240 - 30, SOIL_U, z=1)
+    box(ax, bx + 110, by + 30, 90, 60, FRESH, z=2)
+    box(ax, bx + 110, by + 70, 90, 20, SALT, z=3)
+    poly(ax, [(bx + 60, by + 240), (bx + 120, by + 120), (bx + 190, by + 120), (bx + 250, by + 240)], SALT, z=2)
+    arrow(ax, [(bx + 155, by + 92), (bx + 155, by + 150)], ORANGE, 2.0, size=10)
+    line(ax, [(bx, by + 90), (bx + 110, by + 90)], GLINE, 2.0, z=5)
+    line(ax, [(bx + 200, by + 90), (bx + bw, by + 90)], GLINE, 2.0, z=5)
+    foot(ax, 935, t['us_foot'])
+    return fig
+
+
+# ---------------------------------------------------------------- 11. ledger (salt.md)
+def build_ledger(lang):
+    t = T[lang]
+    fig, ax = canvas(860, W)
+    title(ax, t['lg_title'], t['lg_sub'])
+    sx, sy_, sw, sh = 560, 170, 380, 120
+    gx, gy, gw, gh = 560, 470, 380, 120
+    rbox(ax, sx, sy_, sw, sh, fc=FRESH, ec=BLUE, lw=1.5, z=3)
+    rbox(ax, gx, gy, gw, gh, fc='#e3eef9', ec=SALT_D, lw=1.5, z=3)
+    block(ax, sx + 20, sy_ + 30, t['lg_surf'], sw - 40, size=11.5)
+    block(ax, gx + 20, gy + 30, t['lg_gw'], gw - 40, size=11.5)
+    # sea on the left
+    rbox(ax, 90, 170, 200, 420, fc=SALT, ec='none', z=2)
+    text(ax, 190, 380, t['lg_sea'], 13, color='white', ha='center', va='center', weight='bold')
+    arrow(ax, [(300, 200), (550, 200)], ORANGE, 2.0, size=11)
+    text(ax, 425, 192, 'in_sea_m3', 9.5, color=ORANGE, ha='center', va='bottom')
+    arrow(ax, [(550, 250), (300, 250)], BLUE, 2.0, size=11)
+    text(ax, 425, 258, 'out_sea_m3', 9.5, color=BLUE, ha='center')
+    arrow(ax, [(300, 500), (550, 500)], ORANGE, 2.0, size=11)
+    text(ax, 425, 492, 'in_sea_gw_m3', 9.5, color=ORANGE, ha='center', va='bottom')
+    arrow(ax, [(550, 550), (300, 550)], BLUE, 2.0, size=11)
+    text(ax, 425, 558, 'out_sea_gw_m3', 9.5, color=BLUE, ha='center')
+    # surface <-> subsurface
+    arrow(ax, [(690, 300), (690, 460)], ORANGE, 2.0, size=11)
+    text(ax, 680, 380, 'infil_m3', 9.5, color=ORANGE, ha='right', va='center')
+    arrow(ax, [(810, 460), (810, 300)], BLUE, 2.0, size=11)
+    text(ax, 820, 380, 'seep_m3', 9.5, color=BLUE, va='center')
+    text(ax, 940, 440, 'gvadj_m3', 9.0, color=MUTED, ha='right', va='center')
+    # right side outflows from the surface
+    outs = [(t['lg_edge'], 'in_edge_m3 / out_edge_m3', 160), (t['lg_stage'], 'out_stage_m3', 222),
+            (t['lg_struct'], 'out_struct_m3', 284)]
+    for lab, col, yy in outs:
+        arrow(ax, [(950, yy), (1110, yy)], MUTED, 1.6, size=10)
+        text(ax, 1120, yy - 12, lab, 9.5, va='center')
+        text(ax, 1120, yy + 12, col, 8.8, color=MUTED, va='center')
+    arrow(ax, [(950, 520), (1110, 520)], MUTED, 1.6, size=10)
+    text(ax, 1120, 508, t['lg_well'], 9.5, va='center')
+    text(ax, 1120, 532, 'out_pump_m3', 8.8, color=MUTED, va='center')
+    # lost
+    arrow(ax, [(880, 300), (1000, 380)], RED, 1.4, size=9)
+    arrow(ax, [(880, 600), (1000, 640)], RED, 1.4, size=9)
+    text(ax, 1010, 380, t['lg_lost'] + '  lost_surf_m3', 9.0, color=RED, va='center')
+    text(ax, 1010, 640, t['lg_lost'] + '  lost_gw_m3', 9.0, color=RED, va='center')
+    block(ax, 60, 690, t['lg_eq1'], W - 120, size=9.5)
+    block(ax, 60, 728, t['lg_eq2'], W - 120, size=9.5)
+    foot(ax, 790, t['lg_foot'])
+    return fig
+
+
+FIGS = [('salt_gh', build_gh), ('salt_column', build_column), ('salt_surface', build_surface),
+        ('salt_gwflow', build_gwflow), ('salt_seabc', build_seabc), ('salt_exch', build_exch),
+        ('salt_load', build_load), ('salt_struct', build_struct), ('salt_limits', build_limits),
+        ('salt_uses', build_uses), ('salt_ledger', build_ledger)]
+
+
+def draw(lang):
+    from _schematic import drawing_style
+    if lang not in T:
+        raise ValueError('lang must be ja or en')
+    with drawing_style():
+        for stem, build in FIGS:
+            last = export(build(lang), stem, lang)
+    return last

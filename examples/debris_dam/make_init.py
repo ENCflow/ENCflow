@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """examples/debris_dam の入力と設定ファイルの生成(make が呼ぶ)。
 
-  python3 make_init.py            すべてのケースの入力(data_<地形>/)と設定(param_<ケース>.txt)を書く
-  python3 make_init.py list       make run で計算するケース名を、計算する順に 1 行ずつ出す
-  python3 make_init.py quick      make quick で計算するケース名を出す
-  python3 make_init.py dams       make dams で計算するケース名(堤体をはじめから置く系列)を出す
-  python3 make_init.py perturb    make perturb で計算するケース名(流入量を少し変えて結果の幅を見る)を出す
+  python3 make_init.py            すべてのケースの入力(data_<地形>/)と設定(param_<ケース>.txt)、
+                                  ケースの依存関係(deps.mk)を書く
+  python3 make_init.py list       すべてのケース名を、計算できる順に 1 行ずつ出す
+  python3 make_init.py form       前半(天然ダムの形成と湛水。README.md)のケース名を出す
+  python3 make_init.py breach     後半(越流・決壊・下流の洪水。breach.md)のケース名を出す
+
+計算は前半と後半に分かれる。前半のケースは、豪雨から崩壊・土石流・せき止めを経て、湛水が天端に届くころ
+まで計算し、終わりの状態を保存する(f_state_save = 1。save_<ケース>/)。後半のケースは、その保存を
+初期条件にして(f_state_restore = 2)、時刻を続けて越流・決壊・下流の洪水を計算する。堤体の形を与えたり、
+計算を途中で切り替えたりはしない(後半で変えるのは、流入量・土砂の式の選び方・係数で、地形と格子は前半の
+ままになる)。湛水量の比べは、盆地の幅を変えた地形で前半から計算する。
 
 地形は解析式で与え、各格子のセル中心で標本化する(格子間隔を変えても同じ式)。x は本川を下る向き
 (西端 0、東が下流)、y は本川の谷筋を 0 として北が正。入力ファイルは先頭行が北端。
@@ -24,22 +30,16 @@
 地形の変種(GEOMS。感度のケース):
   dx       格子間隔。
   wb       盆地の谷底幅(WG なら峡谷のまま = 湛水量が小さい)。
-  sk       合流点の下流 XK0〜XK1 の河床を急な区間にしたときの勾配。
-  dam      (高さ, 天端の長さ, 上流の法面勾配, 下流の法面勾配)。合流点に堤体をはじめから置き、上流を
-           天端の高さまで湛水させる(決壊の条件を比べる系列。崩壊斜面の土層は置かない)。堤体は土層で、
-           侵食される。
-  tilt     堤体の天端の、谷を横切る向きの勾配。0 なら天端は水平で、越流は谷の全幅で起こる。正の値を与えると、
-           天端は y = YLOW(支流の対岸の側)の幅 DAM_NOTCH を底に両側へ上がり、越流はそこに集まる(土石流が
-           つくる堤体の形)。
+  sk       合流点の下流 XK0〜XK1 の河床を急な区間にしたときの勾配(この例題のケースでは使わない。感度実験の入口)。
 
 出力(data_<地形>/):
   z.txt          地盤高 (m)
-  sd.txt         土層厚 (m)(崩壊斜面の崩積土か、はじめから置く堤体。それ以外 0)
-  hinit_q<Q>.txt 初期水深 (m)(本川の流量 Q の等流水深。堤体を置く地形は、上流の湛水と、その上流の等流)
+  sd.txt         土層厚 (m)(崩壊斜面の崩積土。それ以外 0)
+  hinit_q<Q>.txt 初期水深 (m)(本川の流量 Q の等流水深)
   prmap.txt      雨域(1: 降る。&list_precip の倍率 × 1 mm/h)
   gv.txt         建物の空隙率(家屋のセル 0.5、ほか 1)
   size.txt       nx ny dx(図化用)
-設定: param.txt(基本ケース。注釈つきの雛形)の行を差し替えて param_<ケース>.txt を書く。
+設定: param.txt(前半の基本ケース。注釈つきの雛形)の行を差し替えて param_<ケース>.txt を書く。
 """
 import os
 import sys
@@ -84,30 +84,15 @@ CULV_XIN, CULV_XOUT = 600.0, 1200.0  # 仮排水路(暗渠)の呑口と吐口の
 CULV_B, CULV_D = 4.0, 3.0            # 断面の幅と高さ
 CULV_RISE = 1.5                      # 呑口・吐口の敷高(河床からの高さ)
 
-# ---------------------------------------------------------------- 地形とケース
-DAM_H = 13.0                         # はじめから置く堤体の高さ(基本ケースの土石流がつくる堤体と同じ程度)
-DAM_TILT = 0.11                      # 天端の傾いた堤体の、谷を横切る向きの天端の勾配(基本ケースの土石流がつくる堤体は、
-                                     # 最も低い所から支流の側の谷壁の脚まで 35 m で 3.6 m 高い)
-YLOW = -15.0                         # 傾いた天端の最も低い所の中心の y (m)(支流の対岸の側。基本ケースの堤体と同じ位置)
-DAM_NOTCH = 10.0                     # 最も低い所の幅 (m)(10 m 格子で 1 セル、5 m 格子で 2 セル。高さは格子によらない)
+# ---------------------------------------------------------------- 地形
 GEOM_DEFAULT = dict(dx=10.0,         # 格子間隔 (m)
                     sk=S0,           # 合流点の下流 XK0〜XK1 の勾配(S0 なら一様)
-                    wb=WB,           # 合流点の上流 XB0〜XB1 の谷底幅(WG なら峡谷のまま)
-                    dam=None,        # はじめから置く堤体 (高さ m, 天端の長さ m, 上流の法面勾配, 下流の法面勾配)
-                    tilt=0.0)        # 堤体の天端の、谷を横切る向きの勾配(0 なら水平。y = YLOW の幅 DAM_NOTCH を底に
-                                     # 両側へ上がる)
+                    wb=WB)           # 合流点の上流 XB0〜XB1 の谷底幅(WG なら峡谷のまま)
 GEOMS = {
     "g10": dict(),
     "g5": dict(dx=5.0),
-    "d12": dict(dam=(DAM_H, 10.0, 0.12, 0.12)),                 # 土石流の堆積に近い、法面の緩い三角形
-    "d25": dict(dam=(DAM_H, 10.0, 0.25, 0.25)),                 # 法面の急な三角形(1:4)
-    "d25c": dict(dam=(DAM_H, 40.0, 0.25, 0.25)),                # 台形(天端 40 m、法面 1:4)
-    "d12s": dict(dam=(DAM_H, 10.0, 0.12, 0.12), wb=WG),         # 峡谷だけ(湛水量が小さい)
-    "d12l": dict(dam=(DAM_H, 10.0, 0.12, 0.12), wb=300.0),      # 広い盆地(湛水量が大きい)
-    "d12k": dict(dam=(DAM_H, 10.0, 0.12, 0.12), sk=0.10),       # 下流が急
-    "d12x5": dict(dam=(DAM_H, 10.0, 0.12, 0.12), dx=5.0),       # 5 m 格子
-    "d12t": dict(dam=(DAM_H, 10.0, 0.12, 0.12), tilt=DAM_TILT),             # 天端が支流の側へ上がる(土石流の堆積の形)
-    "d12tx5": dict(dam=(DAM_H, 10.0, 0.12, 0.12), tilt=DAM_TILT, dx=5.0),   # 同、5 m 格子
+    "g10s": dict(wb=WG),             # 峡谷だけ(湛水量が小さい)
+    "g10l": dict(wb=300.0),          # 広い盆地(湛水量が大きい)
 }
 DT_PER_DX = 0.01                     # 時間刻み dt = 0.01 Δx (s)
 Q_BASE = 40.0                        # 本川の流量 (m³/s)
@@ -120,38 +105,27 @@ def geom(name):
     return g
 
 
-# ケース: 名前 → (地形, 差し替える行 {キー: 値}, 足す行 {namelist 名: [行, ...]})。先頭の base は param.txt そのもの。
-# 差し替えのキー "Q" は本川の流量 (m³/s。初期水深もこの流量の等流水深にする)、"Qin" は流入量だけを変える
-# (初期水深は Q のまま。結果の幅を見る摂動)。足す行は、その namelist の終わりの "/" の前に入れる(param.txt に
-# ない namelist は末尾に新しく書く)。"culvert" は仮排水路の namelist(culvert_block)に置き換わる
-SHORT = {"tt": "1800"}                                   # 堤体ができるまで(30 分)
-DAMRUN = {"tt": "3600", "dt_file": "60", "dt_disp": "300", "gw_sat0": "1.0",
-          "prval(1:2,1)": "0, 0", "prval(1:2,2)": "60, 0"}   # 堤体を置く系列: 60 分(立ち上がりの遅いケースは 90 分、
-                                                             # 決壊口が塞がって放流が遅れる 5 m 格子は 120 分)、
-                                                             # 雨なし、堤体は飽和
+# ---------------------------------------------------------------- 時刻 (s)
+# 前半は、湖の水位が天端に届くころ(越流の流れが堤体の下流へ出る前)で止めて保存する。後半はその時刻から続ける。
+# 湖が天端に届く時刻は、天端までの湛水量から、せき止めのときに谷にある川の水を引いて流入量で割ると見積もれる
+# (基本の地形 203 分、峡谷だけ 85 分、広い盆地 358 分)。計算では 206・87・361 分に届き、保存の時点の水位は天端の
+# 0.15 m 下・0.5 m 下・5 cm 上(広い盆地も、越流の流れはまだ堤体の下流に出ていない。堤体の直下の流量 0.003 m³/s)。
+# 保存して続けても、止めずに計算したのと同じになる
+T_FORM = 1800                        # 堤体ができるまで(30 分。前半の感度のケース)
+T_SAVE = 12000                       # 前半の保存(200 分)
+T_SAVE_SMALL = 4800                  # 同、峡谷だけの地形(80 分)
+T_SAVE_LARGE = 21900                 # 同、広い盆地の地形(365 分)
+T_CHAIN = 16200                      # 仮排水路(前半から続けて計算する)と、後半の基本ケースの終わり(270 分)
+T_AFTER = 3 * 3600                   # 決壊のあとの計算の長さ(3 時間)
 
-
-def dam_case(gname, **rep):
-    """堤体をはじめから置く系列のケース(DAMRUN に rep を重ねる)。"""
-    r = dict(DAMRUN)
-    r.update(rep)
-    return (gname, r, {})
-
-
-# ---- 粒度の幅を持つ堤体(混合粒径と土石流の併用)と、決壊のあとの流水による侵食
-# 材料は 2 組。どちらも平均粒径は、比べる単一粒径のケースと同じにする
-#   mix_d3cm:  0.5・2・8 cm(平均 3 cm。dam_ref と比べる。最も粗い粒径階も、決壊のあとの流量 40 m³/s で動く)
-#   mix_d10cm: 1・5・40 cm(平均 10 cm。dam_d10cm と比べる。40 cm の粒径階は、決壊のあとの流れではほぼ動かない)
-MIX3 = ((0.005, 0.02, 0.08), (0.35, 0.40, 0.25), None)
+# ---------------------------------------------------------------- 粒度の幅(混合粒径と土石流の併用)
+# 崩積土を 1・5・40 cm の 3 つの粒径階(割合 0.50・0.30・0.20。平均 10 cm)にする。代表粒径 10 cm の単一粒径の
+# ケースと比べる(40 cm の粒径階は、決壊のあとの流量 40 m³/s ではほぼ動かない)
 MIX10 = ((0.01, 0.05, 0.40), (0.50, 0.30, 0.20), 0.4)    # 交換層の厚さは最も粗い粒径(既定の「D90 の 2 倍」= 0.28 m はそれより薄い)
 BMIX_OUT = "f_out_bmix = 1            ! 交換層の粒径階ごとの割合と、表層の平均粒径 Dm"
-T_AFTER = 3 * 3600               # 決壊のあとの計算の長さ (s)
-T_SEL = 3 * 3600                 # 侵食を動ける粒径階に限る決壊の計算の長さ (s。決壊が遅れるので 3 時間)
-# 土石流の式の侵食を、動ける粒径階(粒径が流動深以下。緩い勾配では限界掃流力を超えるもの)に限る選択子
-SEL_LINE = {1: "f_dbsel = 1                 ! 土石流の式の侵食を動ける粒径階に限る(粒径階ごとの侵食速度に、"
-               "動ける割合の和 K3 を掛ける。原論文の式の印字どおり)",
-            2: "f_dbsel = 2                 ! 土石流の式の侵食を動ける粒径階に限る(粒径階ごとの侵食速度は"
-               "変えない。かさの侵食速度が K3 倍)"}
+D10 = {"db_d50": "0.1", "fluv_d50": "0.1"}               # 代表粒径 10 cm
+SEL2_LINE = ("f_dbsel = 2                 ! 土石流の式の侵食を動ける粒径階に限る(粒径階ごとの侵食速度は"
+             "変えない。かさの侵食速度が K3 倍)")
 
 
 def mix_mean(mix):
@@ -170,116 +144,89 @@ def mix_lines(mix):
     return out
 
 
-def save_lines(name):
-    return ["f_state_save = 1           ! 終わりの状態を保存する(決壊のあとの計算の初期条件)", f"dir_save = 'save_{name}'"]
+# ---------------------------------------------------------------- ケース
+# 名前 → dict(geom: 地形, rep: 差し替える行 {キー: 値}, add: 足す行 {namelist 名: [行, ...]},
+#              src: 再開の元のケース(後半。その保存を初期条件にする), save: 終わりの状態を保存するか,
+#              t0・tt: 計算の始めと終わりの時刻 (s))。
+# rep のキー "Q" は本川の流量(初期水深もこの流量の等流水深にする)、"Qin" は流入量だけを変える(後半の再開で
+# 流入量を切り替える)。add は、その namelist の終わりの "/" の前に入れる(param.txt にない namelist は末尾に
+# 新しく書く)。"culvert" は仮排水路の namelist(culvert_block)に置き換わる
+def case(geom="g10", rep=None, add=None, src=None, save=False, tt=None, t0=0):
+    return dict(geom=geom, rep=dict(rep or {}), add={k: list(v) for k, v in (add or {}).items()},
+                src=src, save=save, tt=tt, t0=t0)
 
 
-D10RUN = dict(DAMRUN, db_d50="0.1", fluv_d50="0.1", tt="5400")     # 代表粒径 10 cm の決壊(立ち上がりが遅いので 90 分)
+def restart(src, tt, rep=None, add=None, save=False):
+    """後半のケース: ケース src の終わりの保存から、時刻を続けて計算する(src の差し替えた行と足した行を引き継ぎ、
+    rep・add をその上に重ねる)。"""
+    c = CASES[src]
+    adds = {k: list(v) for k, v in c["add"].items()}
+    for k, v in (add or {}).items():
+        adds.setdefault(k, []).extend(v)
+    return case(geom=c["geom"], rep=dict(c["rep"], **(rep or {})), add=adds, src=src, save=save,
+                tt=tt, t0=c["tt"])
 
 
-def after_case(src, base, mix, debris=False, sel=0):
-    """決壊のあとの計算: ケース src(差し替える行は base)の終わりの保存を初期条件にして(f_state_restore = 2)、
-    本川の流量を流し続ける。debris = False は土石流と斜面安定判定のない構成(掃流砂だけ。流れに残っていた土砂は、
-    復元のときその場の河床に積もる)、True は決壊の計算と同じ構成(土石流の式を有効にしたまま)。sel = 1・2 は、
-    土石流の式の侵食を動ける粒径階に限る(f_dbsel)。"""
-    r = dict(base)
-    r.update({"tt": f"{T_AFTER}", "dt_file": "600", "dt_disp": "1800"})
-    if not debris:
-        r.update({"f_debris": "0", "f_slide": "0", "f_out_hs": "0", "f_out_fs": "0", "f_out_dmax": "0", "f_out_fmax": "0"})
-    add = {"&list_sysparam": ["f_state_restore = 2        ! 保存を初期条件にして、時刻 0 から始める", f"dir_save = 'save_{src}'"]}
-    if mix is not None:
-        add["&list_geomorph"] = mix_lines(mix)
-        add["&list_sysparam"].append(BMIX_OUT)
-    if sel:
-        add["&list_geomorph"].append(SEL_LINE[sel])
-    return ("d12", r, add)
+NO_DEBRIS = {"f_debris": "0", "f_slide": "0", "f_out_hs": "0", "f_out_fs": "0", "f_out_dmax": "0", "f_out_fmax": "0"}
+CASES = {}
+# ---- 前半: 天然ダムの形成と湛水(README.md)
+CASES["base"] = case(save=True, tt=T_SAVE)                                         # param.txt そのもの
+CASES["drain"] = case(add={"&list_sysparam": ["fn_structure = '-'"], "culvert": []}, tt=T_CHAIN)   # 仮排水路
+CASES["wet2"] = case(rep={"f_dbwet": "2"}, tt=T_FORM)                             # 保持水を授受しない
+CASES["wet0"] = case(rep={"f_dbwet": "0", "f_dbunsat": "0"}, tt=T_FORM)           # 間隙水を連行しない
+CASES["noflow0"] = case(rep={"f_slide_noflow": "0"}, tt=T_FORM)                   # 濃い混合体が載るセルも判定する
+CASES["slide0"] = case(rep={"f_slide_seep": "0", "f_slide_wet": "0", "f_slide_noflow": "0", "slide_dmax": "0.0"},
+                       tt=T_FORM)                                                 # 斜面安定判定の選択子を使わない
+# 判定・流動化する深さの上限を土層の半分にする。はじめの飽和度は、崩壊の時刻が基本ケースと同じになる値
+# (崩れる飽和度が 0.853 → 0.927 に上がる分。崩れるまでに要る水 14 mm を同じにする)
+CASES["dmax15"] = case(rep={"slide_dmax": "1.5", "gw_sat0": "0.9035"}, tt=T_FORM)
+CASES["g5"] = case(geom="g5", tt=T_FORM)                                          # 5 m 格子
+CASES["fill_d10"] = case(rep=D10, save=True, tt=T_SAVE)                           # 粒径 10 cm(後半の粒径の比べの元)
+CASES["fill_mix10"] = case(rep=D10, add={"&list_geomorph": mix_lines(MIX10), "&list_sysparam": [BMIX_OUT]},
+                           save=True, tt=T_SAVE)                                  # 1・5・40 cm(同)
+CASES["fill_small"] = case(geom="g10s", save=True, tt=T_SAVE_SMALL)               # 峡谷だけ(後半の湛水量の比べの元)
+CASES["fill_large"] = case(geom="g10l", save=True, tt=T_SAVE_LARGE)               # 広い盆地(同)
+FORM = tuple(CASES)
+# ---- 後半: 越流・決壊・下流の洪水(breach.md)。前半の保存から続ける
+CASES["breach"] = restart("base", T_CHAIN)
+for name, q in (("breach_m1", "39.6"), ("breach_eps", "40.0001"), ("breach_p1", "40.4")):
+    CASES[name] = restart("base", T_CHAIN, rep={"Qin": q})                        # 結果の幅(流入量だけを少し変える)
+CASES["breach_q20"] = restart("base", 18000, rep={"Qin": "20"})                   # 流入量を 20 m³/s に切り替える
+CASES["breach_q80"] = restart("base", 15600, rep={"Qin": "80"})                   # 同、80 m³/s
+CASES["breach_nofluv"] = restart("base", 18000, rep={"f_fluvial": "0"})           # 掃流砂を併用しない
+CASES["breach_imm0"] = restart("base", T_CHAIN, rep={"f_dbimm": "0"})             # 緩い勾配の平衡濃度の式を使わない
+CASES["breach_delte"] = restart("base", 18000, rep={"db_delte": "0.0001"})        # 侵食係数 δe を 1/7 に
+CASES["breach_d10cm"] = restart("fill_d10", 18000, save=True)                    # 粒径 10 cm の堤体
+CASES["breach_mix10"] = restart("fill_mix10", 18000, save=True)                  # 1・5・40 cm の堤体
+CASES["breach_mix10_sel2"] = restart("fill_mix10", 21600, add={"&list_geomorph": [SEL2_LINE]})   # 侵食を動ける粒径階に限る
+CASES["breach_small"] = restart("fill_small", 9000)                               # 湛水量 小
+CASES["breach_large"] = restart("fill_large", 27600)                              # 湛水量 大
+# 決壊のあとの 3 時間: 土石流モデルと斜面安定判定を使わない構成(掃流砂だけ)で、本川の流量を流し続ける
+# (流れに残っていた土砂は、復元のときにその場の河床に積もる)
+CASES["after_one"] = restart("breach_d10cm", 18000 + T_AFTER, rep=dict(NO_DEBRIS, dt_file="600", dt_disp="1800"))
+CASES["after_mix"] = restart("breach_mix10", 18000 + T_AFTER, rep=dict(NO_DEBRIS, dt_file="600", dt_disp="1800"))
+BREACH = tuple(c for c in CASES if c not in FORM)
 
 
-def sel_case(base, mix, sel, **rep):
-    """粒度の幅を持つ堤体の決壊に、土石流の式の侵食を動ける粒径階に限る選択子(f_dbsel = sel)を足したケース。"""
-    r = dict(base)
-    r.update(rep)
-    return ("d12", r, {"&list_geomorph": mix_lines(mix) + [SEL_LINE[sel]], "&list_sysparam": [BMIX_OUT]})
+def copy_src(name):
+    """保存の写しから始めるケースの元のケース(自分も保存する後半のケースは、元の保存を上書きしないように、
+    元の save_<元>/ を save_<名前>/ に写してから始める。make が写す)。"""
+    c = CASES[name]
+    return c["src"] if c["src"] and c["save"] else None
 
 
-CASES = {
-    # ---- 連鎖(豪雨 → 崩壊 → 土石流 → 天然ダム → 越流 → 決壊 → 洪水)
-    "base": ("g10", {}, {}),
-    "drain": ("g10", {}, {"&list_sysparam": ["fn_structure = '-'"], "culvert": []}),   # 仮排水路
-    "coarse": ("g10", {"db_d50": "0.1", "fluv_d50": "0.1"}, {}),                       # 粗い土砂
-    "q80": ("g10", {"Q": "80", "tt": "10800"}, {}),                                    # 本川の流量 2 倍
-    # ---- 連鎖の前半(堤体ができるまで)の比較
-    "norain": ("g10", {"tt": "1800", "prval(1:2,1)": "0, 0", "prval(1:2,2)": "60, 0"}, {}),   # 雨なし(対照)
-    "wet0": ("g10", dict(SHORT, f_dbwet="0", f_dbunsat="0"), {}),                      # 間隙水を連行しない
-    "wet2": ("g10", dict(SHORT, f_dbwet="2"), {}),                                     # 保持水を授受しない
-    "slide0": ("g10", dict(SHORT, f_slide_seep="0", f_slide_wet="0", f_slide_noflow="0", slide_dmax="0.0"), {}),
-    "noflow0": ("g10", dict(SHORT, f_slide_noflow="0"), {}),                          # 濃い混合体が載るセルも判定する
-    "g5": ("g5", dict(SHORT), {}),                                                     # 5 m 格子
-    # 判定・流動化する深さの上限を土層の半分にする(10 m と 5 m 格子)。はじめの飽和度は、崩壊の時刻が基本ケースと
-    # 同じになる値(崩れる飽和度が 0.853 → 0.927 に上がる分。崩れるまでに要る水 14 mm を同じにする)
-    "dmax15": ("g10", dict(SHORT, slide_dmax="1.5", gw_sat0="0.9035"), {}),
-    "dmax15_dx5": ("g5", dict(SHORT, slide_dmax="1.5", gw_sat0="0.9035"), {}),
-    # ---- 堤体をはじめから置く系列(決壊の条件)
-    "dam_ref": ("d12", dict(DAMRUN), {"&list_sysparam": save_lines("dam_ref")}),
-    "dam_face25": dam_case("d25"),
-    "dam_crest40": dam_case("d25c", tt="5400"),
-    "dam_small": dam_case("d12s"),
-    "dam_large": dam_case("d12l", tt="5400"),
-    "dam_d1cm": dam_case("d12", db_d50="0.01", fluv_d50="0.01"),
-    "dam_d10cm": ("d12", dict(D10RUN), {"&list_sysparam": save_lines("dam_d10cm")}),
-    "dam_delte": dam_case("d12", db_delte="0.0001", tt="5400"),
-    "dam_q20": dam_case("d12", Q="20", tt="5400"),
-    "dam_q80": dam_case("d12", Q="80"),
-    "dam_steep": dam_case("d12k"),
-    "dam_nofluv": dam_case("d12", f_fluvial="0", tt="5400"),
-    "dam_tau1": dam_case("d12", fluv_taufac="1.0"),
-    "dam_imm0": dam_case("d12", f_dbimm="0"),
-    "dam_unsat": dam_case("d12", gw_sat0="0.83"),
-    "dam_unsat0": dam_case("d12", gw_sat0="0.83", f_dbunsat="0"),
-    "dam_dx5": dam_case("d12x5", slide_dmax="1.5", tt="7200"),   # 5 m 格子(slide_dmax は格子間隔の 0.3 倍の 1.5 m)
-    "dam_dx5d3": dam_case("d12x5", tt="7200"),               # 5 m 格子で slide_dmax を 3 m のままにする
-    "dam_tilt": dam_case("d12t"),                            # 天端が谷を横切る向きに傾いた堤体(細い決壊口ができる)
-    "dam_tilt_dx5": dam_case("d12tx5", slide_dmax="1.5", tt="7200"),   # 同、5 m 格子
-    # ---- 粒度の幅を持つ堤体(同じ堤体・同じ平均粒径で、土砂を 3 つの粒径階にする)と、決壊のあとの 3 時間
-    "mix_d3cm": ("d12", dict(DAMRUN), {"&list_geomorph": mix_lines(MIX3), "&list_sysparam": save_lines("mix_d3cm") + [BMIX_OUT]}),
-    "mix_d10cm": ("d12", dict(D10RUN), {"&list_geomorph": mix_lines(MIX10), "&list_sysparam": save_lines("mix_d10cm") + [BMIX_OUT]}),
-    "after_one_d3cm": after_case("dam_ref", DAMRUN, None),                    # 単一粒径 3 cm、掃流砂だけ
-    "after_mix_d3cm": after_case("mix_d3cm", DAMRUN, MIX3),                   # 粒度の幅(0.5・2・8 cm)、掃流砂だけ
-    "after_one": after_case("dam_d10cm", D10RUN, None),                       # 単一粒径 10 cm、掃流砂だけ
-    "after_mix": after_case("mix_d10cm", D10RUN, MIX10),                      # 粒度の幅(1・5・40 cm)、掃流砂だけ
-    "after_one_debris": after_case("dam_d10cm", D10RUN, None, debris=True),   # 単一粒径 10 cm、土石流の式を有効にしたまま
-    "after_mix_debris": after_case("mix_d10cm", D10RUN, MIX10, debris=True),  # 粒度の幅(1・5・40 cm)、土石流の式を有効にしたまま
-    # ---- 土石流の式の侵食を動ける粒径階に限る(f_dbsel = 1・2)。決壊と、決壊のあと(mix_d10cm の保存から)
-    "mix_d3cm_sel1": sel_case(DAMRUN, MIX3, 1),                               # 0.5・2・8 cm の堤体の決壊
-    "mix_d10cm_sel1": sel_case(D10RUN, MIX10, 1, tt=f"{T_SEL}"),              # 1・5・40 cm の堤体の決壊(3 時間)
-    "mix_d10cm_sel2": sel_case(D10RUN, MIX10, 2, tt=f"{T_SEL}"),
-    "after_mix_debris_sel1": after_case("mix_d10cm", D10RUN, MIX10, debris=True, sel=1),
-    "after_mix_debris_sel2": after_case("mix_d10cm", D10RUN, MIX10, debris=True, sel=2),
-}
-AFTER3 = ("after_one_d3cm", "after_mix_d3cm")         # 決壊のあとの 3 時間、平均 3 cm の組(掃流砂だけ)
-AFTER = ("after_one", "after_mix", "after_one_debris", "after_mix_debris")   # 同、平均 10 cm の組
-SEL = ("mix_d3cm_sel1", "mix_d10cm_sel1", "mix_d10cm_sel2", "after_mix_debris_sel1", "after_mix_debris_sel2")
-MIXNEW = ("mix_d3cm", "mix_d10cm") + AFTER3 + AFTER + SEL   # 粒度の幅を持つ堤体の系列で足すケース(make run には含めない)
-# make mixed で計算するケース(決壊 4 本と、そのあとの 6 本、侵食を動ける粒径階に限る 5 本)
-MIXED = ("dam_ref", "mix_d3cm", "dam_d10cm", "mix_d10cm") + AFTER3 + AFTER + SEL
-QUICK = ("base", "drain", "dam_ref", "dam_face25", "dam_small", "dam_large")
-DAMS = tuple(c for c in CASES if c.startswith("dam_"))
-MAIN = tuple(c for c in CASES if c not in MIXNEW)        # make run で計算するケース
-
-# ---- 結果の幅を見る摂動(make perturb): 流入量だけを少し変える。名前の m・p は −・+、数字は %。eps は
-#      40.0001 m³/s(+0.00025 %)
-PERT_BASE = {"base_m2": "39.2", "base_m1": "39.6", "base_eps": "40.0001", "base_p05": "40.2", "base_p1": "40.4",
-             "base_p2": "40.8"}
-PERT = {name: ("g10", {"Qin": q}, {}) for name, q in PERT_BASE.items()}
-PERT.update({"dam_ref_p1": dam_case("d12", Qin="40.4"), "dam_face25_p1": dam_case("d25", Qin="40.4")})
-PERT_TILT = {"m1": "39.6", "eps": "40.0001", "p1": "40.4"}        # 傾いた堤体の流入量の摂動(10 m と 5 m)
-PERT.update({f"dam_tilt_{k}": dam_case("d12t", Qin=q) for k, q in PERT_TILT.items()})
-PERT.update({f"dam_tilt_dx5_{k}": dam_case("d12tx5", slide_dmax="1.5", tt="7200", Qin=q)
-             for k, q in PERT_TILT.items()})
-PERT_OF = dict({name: "base" for name in PERT_BASE}, dam_ref_p1="dam_ref", dam_face25_p1="dam_face25")   # もとのケース
-PERT_OF.update({f"dam_tilt_{k}": "dam_tilt" for k in PERT_TILT})
-PERT_OF.update({f"dam_tilt_dx5_{k}": "dam_tilt_dx5" for k in PERT_TILT})
-CASES.update(PERT)
+def order():
+    """計算できる順(元のケースを先に)。"""
+    out = []
+    def visit(n):
+        if n in out:
+            return
+        if CASES[n]["src"]:
+            visit(CASES[n]["src"])
+        out.append(n)
+    for n in CASES:
+        visit(n)
+    return out
 
 
 def zf_axis(x, sk=S0):
@@ -338,15 +285,6 @@ def terrain(x, y, sk=S0, wb=WB):
     return np.where(y > WG / 2, np.minimum(zmain, ztrib), zmain)
 
 
-def block_dam(x, y, g):
-    """合流点に置く堤体の厚さ(地形の dam)。堤体の表面と地盤高の差(正の所だけ)。"""
-    hd, lc, sup, sdn = g["dam"]
-    top = (zf_axis(XT, g["sk"]) + hd - sup * np.clip(XT - lc / 2 - x, 0.0, None)
-           - sdn * np.clip(x - XT - lc / 2, 0.0, None)
-           + g["tilt"] * np.clip(np.abs(y - YLOW) - DAM_NOTCH / 2, 0.0, None))
-    return np.clip(top - terrain(x, y, g["sk"], g["wb"]), 0.0, None)
-
-
 def slab_mask(x, y):
     """崩積土の載る範囲(崩壊斜面)。"""
     s = y - YH
@@ -384,39 +322,24 @@ def house_mask(x, y, dx):
 
 
 def fields(name):
-    """地形 name の格子と、地盤高・土層厚。返り値は (諸元, x, y, 堤体のない地盤高, 地盤高, 土層厚)。
-    堤体を置く地形は、崩壊斜面の土層を置かない(土石流を起こさない)。"""
+    """地形 name の格子と、地盤高・土層厚。返り値は (諸元, x, y, 地盤高, 土層厚)。"""
     g = geom(name)
     nx, ny, xc, yc = grid(g["dx"])
     x, y = np.meshgrid(xc, yc)
-    z0 = terrain(x, y, g["sk"], g["wb"])
-    if g["dam"]:
-        sd = block_dam(x, y, g)
-        z = z0 + sd
-    else:
-        sd = np.where(slab_mask(x, y), DS, 0.0)
-        z = z0
-    return g, x, y, z0, z, sd
+    z = terrain(x, y, g["sk"], g["wb"])
+    sd = np.where(slab_mask(x, y), DS, 0.0)
+    return g, x, y, z, sd
 
 
-def lake_level(g):
-    """堤体を置く地形の、はじめの湛水位(天端の高さ)。"""
-    return float(zf_axis(XT, g["sk"])) + g["dam"][0]
-
-
-def initial_depth(g, x, y, z, q):
-    """初期水深。本川の谷底(盆地は広がった谷底の全幅)の等流水深。堤体を置く地形は、堤体の上流を
-    湛水位まで満たし、下流は水なし。"""
+def initial_depth(g, x, y, q):
+    """初期水深。本川の谷底(盆地は広がった谷底の全幅)の等流水深。"""
     half = channel_half(x)
     north = basin_north(x, g["wb"])
-    h = np.where((y > -half) & (y < half + north), normal_depth(q, 2 * half + north), 0.0)
-    if g["dam"]:
-        h = np.where(x < XT, np.maximum(np.clip(lake_level(g) - z, 0.0, None), h), 0.0)
-    return h
+    return np.where((y > -half) & (y < half + north), normal_depth(q, 2 * half + north), 0.0)
 
 
 def write_geom(name, flows):
-    g, x, y, z0, z, sd = fields(name)
+    g, x, y, z, sd = fields(name)
     dx = g["dx"]
     nx, ny, xc, yc = grid(dx)
     d = f"data_{name}"
@@ -426,7 +349,7 @@ def write_geom(name, flows):
     np.savetxt(f"{d}/prmap.txt", np.where(rain_mask(x, y), 1.0, 0.0), fmt="%.1f")
     np.savetxt(f"{d}/gv.txt", np.where(house_mask(x, y, dx), GV_HOUSE, 1.0), fmt="%.2f")
     for q in sorted(flows):
-        np.savetxt(f"{d}/hinit_q{q:g}.txt", initial_depth(g, x, y, z, q), fmt="%.4f")
+        np.savetxt(f"{d}/hinit_q{q:g}.txt", initial_depth(g, x, y, q), fmt="%.4f")
     with open(f"{d}/size.txt", "w") as f:
         f.write(f"{nx} {ny} {dx:g}\n")
 
@@ -472,21 +395,28 @@ def culvert_block(dx):
     return lines
 
 
-def write_param(case):
-    """param.txt(基本ケースの注釈つきの雛形)の行を差し替えて param_<case>.txt を書く。
+def write_param(name):
+    """param.txt(前半の基本ケースの注釈つきの雛形)の行を差し替えて param_<name>.txt を書く。
     基本ケース(base)は param.txt を使うので書かない。値を差し替えた行は、注釈を「基本ケースは …」に替える。"""
-    if case == "base":
+    if name == "base":
         return
-    gname, rep, add = CASES[case]
-    add = {k: list(v) for k, v in add.items()}
+    c = CASES[name]
+    gname = c["geom"]
+    add = {k: list(v) for k, v in c["add"].items()}
     dx = geom(gname)["dx"]
     dx0 = geom("g10")["dx"]
     nx, ny, xc, yc = grid(dx)
-    rep = dict(rep)
+    rep = dict(c["rep"])
     q = float(rep.pop("Q", Q_BASE))
     qin = float(rep.pop("Qin", q))                 # 流入量だけを変える(初期水深は q のまま)
-    rep.update({"dir_data": f"'data_{gname}'", "dir_result": f"'result_{case}'",
-                "fn_hinit": f"'hinit_q{q:g}.txt'"})
+    rep.update({"dir_data": f"'data_{gname}'", "dir_result": f"'result_{name}'",
+                "fn_hinit": f"'hinit_q{q:g}.txt'", "tt": f"{c['tt']}", "t0": f"{c['t0']}",
+                "f_state_save": "1" if c["save"] else "0"})
+    if c["save"] or c["src"]:
+        rep["dir_save"] = f"'save_{name}'" if (c["save"] or not c["src"]) else f"'save_{c['src']}'"
+    if c["src"]:
+        add.setdefault("&list_sysparam", []).insert(
+            0, f"f_state_restore = 2        ! save_{c['src']}(ケース {c['src']} の終わり)を初期条件にして時刻を続ける")
     if dx != dx0:
         rep.update({"dt": f"{DT_PER_DX * dx:g}", "nx": f"{nx}", "ny": f"{ny}",
                     "dx": f"{dx:g}", "dy": f"{dx:g}"})
@@ -494,7 +424,7 @@ def write_param(case):
         add.pop("culvert")
         add["&list_struct_culvert"] = culvert_block(dx)
     lines = open("param.txt", encoding="utf-8").read().splitlines()
-    out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {case})。編集は param.txt と make_init.py で"]
+    out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {name})。編集は param.txt と make_init.py で"]
     done = set()
     skip = None
     cur = None                                      # いま読んでいる namelist の名前
@@ -530,36 +460,53 @@ def write_param(case):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません(ケース {case})")
-    for name, rows in add.items():                  # param.txt にない namelist
-        out += ["", name] + ["  " + a for a in rows] + ["/"]
-    with open(f"param_{case}.txt", "w", encoding="utf-8") as f:
+        sys.exit(f"param.txt に {sorted(missing)} の行がありません(ケース {name})")
+    for nl, rows in add.items():                    # param.txt にない namelist
+        out += ["", nl] + ["  " + a for a in rows] + ["/"]
+    with open(f"param_{name}.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
 
 
-def case_flow(case):
+def case_flow(name):
     """初期水深を決める本川の流量 (m³/s)。"""
-    return float(CASES[case][1].get("Q", Q_BASE))
+    return float(CASES[name]["rep"].get("Q", Q_BASE))
 
 
-def case_inflow(case):
+def case_inflow(name):
     """上流端から入れる流量 (m³/s)。"""
-    return float(CASES[case][1].get("Qin", case_flow(case)))
+    return float(CASES[name]["rep"].get("Qin", case_flow(name)))
+
+
+def write_deps():
+    """make が読むケースの一覧と依存関係(後半のケースは、元のケースの計算が済んでから)。"""
+    out = ["# make_init.py が書く(編集しない)",
+           "CASES_ALL = " + " ".join(order()),
+           "CASES_FORM = " + " ".join(FORM),
+           "CASES_BREACH = " + " ".join(BREACH)]
+    for n in order():
+        c = CASES[n]
+        if c["src"]:
+            out.append(f"result_{n}/Z9998.bil: result_{c['src']}/Z9998.bil")
+        if copy_src(n):
+            out.append(f"COPY_{n} = {copy_src(n)}")
+    with open("deps.mk", "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
 
 
 def main():
     args = sys.argv[1:]
-    for key, names in (("list", MAIN), ("quick", QUICK), ("dams", DAMS), ("perturb", PERT), ("mixed", MIXED)):
+    for key, names in (("list", order()), ("form", FORM), ("breach", BREACH)):
         if args and args[0] == key:
             print("\n".join(names))
             return
     flows = {}
-    for case, (gname, rep, add) in CASES.items():
-        flows.setdefault(gname, set()).add(case_flow(case))
+    for name, c in CASES.items():
+        flows.setdefault(c["geom"], set()).add(case_flow(name))
     for gname, qs in flows.items():
         write_geom(gname, qs)
-    for case in CASES:
-        write_param(case)
+    for name in CASES:
+        write_param(name)
+    write_deps()
 
 
 if __name__ == "__main__":
