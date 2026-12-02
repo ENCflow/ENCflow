@@ -1,8 +1,8 @@
-# test/paddy — 田んぼダムの水田のタンク・区画の解像と落水口の装置則の検定
+# test/paddy — 水田貯留のタンク・区画の解像と落水口の装置則の検定
 
 [English](en/README.md)
 
-[田んぼダム](../../docs/users_guide/paddy.md)(`fn_paddy`。developer.md §127)の、セルの水田面積率の
+[水田貯留](../../docs/users_guide/paddy.md)(`fn_paddy`。developer.md §127)の、セルの水田面積率の
 サブグリッドのタンクと落水口の装置則の検定です。1 区画の水収支には厳密解と参照解があるので、
 モデルの台帳 `paddy.csv` の平均湛水深をそれと比べます。`Check_paddy.py` は装置則を独立に書き直し
 (円の穴の弦の幅の積分は Gauss–Legendre の求積で直接求める。モデルは表と展開)、同じ陽解法の参照解と、

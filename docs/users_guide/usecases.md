@@ -27,7 +27,7 @@
 | [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
 | [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
-| [田んぼダムの効果](#uc-paddy) | [田んぼダム](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
+| [田んぼダムの効果](#uc-paddy) | [水田貯留](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
@@ -60,7 +60,7 @@
   fn_pd_outlet・fn_pd_class)。
 - 取組率と装置だけを変えた計算を比べる。流域の出口のピーク、浸水が水田に入る流れ、湛水に溶けた物質や土砂の行き先も追える。
 - A は区画の並びと格子より細い排水路を表さず、タンクの中は完全混合。B は畦畔高が全区画で同じで、蒸発散・地下水と併用
-  できない。畦畔の決壊と調整板の詰まりは対象外([田んぼダム](paddy.md)の「精度の限界」)。
+  できない。畦畔の決壊と調整板の詰まりは対象外([水田貯留](paddy.md)の「精度の限界」)。
 
 <a id="uc-baseflow"></a>**基底流・低水の逓減**
 - 地下水の風化基岩層(f_gwlayer2 = 1)をスピンアップしてから、再開でつなぐ。
@@ -245,7 +245,7 @@
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
 | [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
-| [水田からの物質の流出(田んぼダム)](#uc-paddy) | [田んぼダム](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
+| [水田からの物質の流出](#uc-paddy) | [水田貯留](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
 | [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [重金属など吸着性物質の流域輸送](#uc-metals) | [水質](wq.md)+[土砂・地形変化](geomorph.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/kdpart](../../test/kdpart/README.md) |
 | [平常時(基底流出期)の河川水質](#uc-baseflow-quality) | [水質](wq.md)+[地下水](gwflow.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/gwseep](../../test/gwseep/README.md) |

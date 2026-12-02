@@ -93,7 +93,7 @@ module m_main
     type(t_swi) :: si
     type(t_vzflow) :: vz             ! 鉛直不飽和浸透(VZ)流出(fn_vz。§87)
     type(t_sfm) :: sf                ! 貯留関数法の区画流出(fn_sfm。§106)
-    type(t_paddy) :: pd              ! 田んぼダム(水田のサブグリッドのタンク。fn_paddy。§127)
+    type(t_paddy) :: pd              ! 水田貯留(水田のサブグリッドのタンク。fn_paddy。§127)
     type(t_wavefield) :: wf          ! 沿岸の波浪場(fn_wavefield。§90)
     type(t_glacier) :: gl
     type(t_lavaflow) :: lv
@@ -347,7 +347,7 @@ subroutine init_instance(fn_param, align)
                                             ! 有効。VZ と同じ検査に加え、VZ との区画の
                                             ! 重なりを検査するため VZ init より後に。蒸発散を
                                             ! タンクから引くかを決めるため evap init より後に。§106)
-    call m_paddy_init(pd, p, g, b, s, ninst > 1, vz%zr, sf%zr)  ! 田んぼダムを初期化(fn_paddy 指定時のみ
+    call m_paddy_init(pd, p, g, b, s, ninst > 1, vz%zr, sf%zr)  ! 水田貯留を初期化(fn_paddy 指定時のみ
                                             ! 有効。水田のセルの検査にゾーン2の全域マスク・境界の
                                             ! 一覧・空隙率 s%gv、VZ・貯留関数の区画との重なりの
                                             ! 検査のため両者の init より後に。§127)
@@ -1192,7 +1192,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   type(t_swi), intent(inout) :: si     ! 土壌雨量指数(タンク貯留を保持。§49)
   type(t_vzflow), intent(inout) :: vz  ! VZ 流出(共有参照柱・区画・出口。§87)
   type(t_sfm), intent(inout) :: sf     ! 貯留関数法の区画流出(区画のタンク・出口。§106)
-  type(t_paddy), intent(inout) :: pd   ! 田んぼダム(水田のサブグリッドのタンク。§127)
+  type(t_paddy), intent(inout) :: pd   ! 水田貯留(水田のサブグリッドのタンク。§127)
   type(t_wavefield), intent(inout) :: wf  ! 沿岸の波浪場(ビン別エネルギー・台帳。§90)
   type(t_output), intent(inout) :: ou  ! 分布出力(集約バッファ・装置番号)
   logical, intent(in) :: extpre_active    ! BMI 外部降水供給モードか
@@ -1401,7 +1401,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   ! s%h へ移す。VZ とは区画が重ならないので順序は結果に影響しない。§106)
   call m_sfm_calc(sf, p, g, s, it)
 
-  ! 田んぼダム(fn_paddy 未指定なら no-op。VZ・貯留関数と同じ結合: swflow が水田の上に入れた雨を
+  ! 水田貯留(fn_paddy 未指定なら no-op。VZ・貯留関数と同じ結合: swflow が水田の上に入れた雨を
   ! s%h から回収して水田のタンクに貯め、落水口の装置則と畦畔の越流で地表の s%h へ戻す(e 回復まで)。
   ! 水田のセルは VZ・貯留関数の区画セルと重ならないので順序は結果に影響しない。地下水の前。§127)
   call m_paddy_calc(pd, p, g, s)

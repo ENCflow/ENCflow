@@ -162,7 +162,7 @@ module m_state
     real, allocatable :: sfe(:,:)   ! タンクへ渡す蒸発散の要求 (m。セル面積基底。そのステップの
                                     ! m_evap の残りの要求。確保は m_sfm_init(fn_sfm と fn_evap の
                                     ! 両方が有効なときのみ)、m_sfm_evap が引いてゼロ戻し。§106.7)
-    ! 田んぼダム(水田のサブグリッドのタンク。§127)の状態と台帳。pd_active は m_paddy_init が
+    ! 水田貯留(水田のサブグリッドのタンク。§127)の状態と台帳。pd_active は m_paddy_init が
     ! 立てる。確保は m_paddy_init(有効時のみ。hpn・hpd はその種類の水田がある格子だけ)
     logical :: pd_active = .false.  ! 水田のタンクの有効化
     real, allocatable :: hpn(:,:)   ! 通常の落水口の水田の湛水深 (m。その種類の水田面積の上。田面から)
@@ -511,10 +511,10 @@ module m_state
                                     ! 抵抗則を切り替える。debris_plan.md §2.3-2.4)
     logical :: rainero_active = .false. ! 雨滴侵食(f_wash の雨滴の項 wash_kr > 0・
                                     ! f_splash)の有効化(m_geomorph_init が設定。
-                                    ! 田んぼダムの集水面積率との併用の停止に使う。§127.13)
+                                    ! 水田貯留の集水面積率との併用の停止に使う。§127.13)
     logical :: fluvcopy_active = .false. ! 掃流砂を写しの手続き(混合粒径 f_bedmix・芦田・道上の
                                     ! 有効掃流力 f_taupart = 2)で計算する(m_geomorph_init が設定。
-                                    ! 写しは田んぼダムの区画の解像(表現 B)の畦畔を掃流砂の輸送から
+                                    ! 写しは水田貯留の区画の解像(表現 B)の畦畔を掃流砂の輸送から
                                     ! 外していないので、m_paddy が B との併用を止める。§127.17)
     real :: hmean
     real :: cnmax
