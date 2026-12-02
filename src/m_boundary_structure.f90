@@ -255,7 +255,7 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
   type(t_gwcond), intent(in) :: gwc
   real, allocatable :: refs(:)
   real :: deta, qcap, ca, vj
-  integer :: ist, i, j, k, njc, ofs
+  integer :: ist, i, j, k, njc, ofs, ngt, kg
 
   ! 管路取水ポンプの遅延検査(f_gwconduit の有効性と取水セルの管路有無。
   ! boundary init は gwflow init より先のためここで 1 回だけ行う)
@@ -275,7 +275,13 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
       if (b%struct(ist)%jam == 1) njc = njc + b%struct(ist)%ncin + b%struct(ist)%ncout
     end do
   end if
-  allocate(refs(1:2*b%nstruct+njc), source = 0.0)
+  ! さらに末尾(2*nstruct+njc+1 以降)は、開度ルールの基準セルを指定したカルバート(culv_gate_ref = 2。§156.7)の
+  ! 基準セルの水位η(構造物の順。該当がなければ長さは従来と同じ)
+  ngt = 0
+  do ist = 1, b%nstruct
+    if (gate_at_cell(b%struct(ist))) ngt = ngt + 1
+  end do
+  allocate(refs(1:2*b%nstruct+njc+ngt), source = 0.0)
   if (njc > 0) then
     ofs = 2 * b%nstruct
     do ist = 1, b%nstruct
@@ -335,8 +341,19 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
       end if
     end if
   end do
+  if (ngt > 0) then
+    kg = 2 * b%nstruct + njc
+    do ist = 1, b%nstruct
+      if (.not. gate_at_cell(b%struct(ist))) cycle
+      kg = kg + 1
+      i = b%struct(ist)%gcell(1)
+      j = b%struct(ist)%gcell(2)
+      if (j >= dcp%js .and. j <= dcp%je) refs(kg) = s%z(i,j) + max(s%h(i,j), 0.0)
+    end do
+  end if
   call par_allreduce_sumr(refs)
   ofs = 2 * b%nstruct
+  kg = 2 * b%nstruct + njc
   do ist = 1, b%nstruct
     ! ダムは law 経路を使わない(評価は boundary_h のダム節 → dam_operate。
     ! q は 0 のままで汎用転送節も素通りする)
@@ -359,6 +376,12 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
     end if
     b%struct(ist)%q = b%struct(ist)%law(b%struct(ist)%rule, b%struct(ist)%nrule, &
                                         b%struct(ist)%geom, refs(2*ist-1), refs(2*ist), ca)
+    ! 基準セル指定の開度(culv_gate_ref = 2。§156.7): 基準セルの水位は law の引数にないので、law の後
+    ! (3 レジーム → フラップの後)に掛ける。0・1 の開度は従来どおり law の中
+    if (gate_at_cell(b%struct(ist))) then
+      kg = kg + 1
+      b%struct(ist)%q = b%struct(ist)%q * interp_series(b%struct(ist)%rule, b%struct(ist)%nrule, refs(kg))
+    end if
     ! 流量の台帳に書く基準値(§156。全ランク同値)
     b%struct(ist)%refu = refs(2*ist-1)
     b%struct(ist)%refd = refs(2*ist)
@@ -375,6 +398,15 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
   deallocate(refs)
 
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 開度ルールの基準をセルで指定したカルバートか(culv_gate_ref = 2 → geom(9) = 2、geom(10) = 1。§156.7)
+!----------------------------------------------------------------------
+pure logical function gate_at_cell(st)
+  type(t_structure), intent(in) :: st
+  gate_at_cell = st%kind == e_struct_culvert .and. st%geom(10) > 0.5 .and. st%geom(9) > 1.5
+end function
 
 
 !----------------------------------------------------------------------
@@ -429,6 +461,8 @@ end subroutine
 !   開度ルール(geom(10)=1): 基準側(geom(9): 0=in/1=out)代表水位の
 !   折れ線 rule = (η, 開度0-1) を線形補間した乗率を掛ける(開度は
 !   流量の線形乗率の妥協=オリフィス面積の非線形は非表現)。
+!   geom(9)=2(culv_gate_ref = 2 = 基準セル指定。§156.7)はここでは掛けず、
+!   structure_makebdc が law の後に基準セルの水位で掛ける(law の引数を変えないため)。
 !   ゲート無しは乗算自体をスキップ(ゲート無しカルバートとビット同一)。
 !   フラップ(geom(8)=1): 逆流(q<0 = out→in)を遮断(無動力の
 !   逆流防止弁)。評価順: 3レジーム流量 → ×開度 → フラップ
@@ -450,7 +484,7 @@ function law_culvert(rule, nrule, geom, refu, refd, ca) result(q)
   else
     q = -culv_q1(geom(2), geom(1), geom(3), geom(4), geom(5), geom(6), geom(11), refd, refu, ca, geom(13))
   end if
-  if (geom(10) > 0.5) then
+  if (geom(10) > 0.5 .and. geom(9) < 1.5) then
     if (geom(9) > 0.5) then
       c = interp_series(rule, nrule, refd)
     else
@@ -705,7 +739,8 @@ end subroutine
 !     (13)=Σ = 1+ce+2g n²L/R^(4/3)(管路の損失の和。C_A を足すため。§50.8)
 !   樋管・樋門はゲート付きカルバートとして表す(§22): フラップ
 !   (culv_flap=1)は逆流 out→in の遮断、開度ルール(culv_gate_rule)は
-!   基準側代表水位の折れ線 (η, 開度0-1) による流量乗率。
+!   基準側代表水位の折れ線 (η, 開度0-1) による流量乗率。基準は in 側・out 側の代表セルか、
+!   culv_gate_cell で指定したセル(culv_gate_ref = 2。gcell に保存。§156.7)。
 !   ため池(rscap>0)セルは不許可(転送則が hrs と絡むため。実務は
 !   ポンプを使う)。域外(下流側なし)も不許可(逆流の定義がないため。
 !   域外排水はポンプの一定流量で代替)
@@ -735,9 +770,9 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
       call par_stop("list_struct_culvert: culv_flap must be 0(none) or 1(block reverse flow): " &
                     //itoa(list%culv_flap(ic)))
     end if
-    if (list%culv_gate_ref(ic) < 0 .or. list%culv_gate_ref(ic) > 1) then
-      call par_stop("list_struct_culvert: culv_gate_ref must be 0(in side) or 1(out side): " &
-                    //itoa(list%culv_gate_ref(ic)))
+    if (list%culv_gate_ref(ic) < 0 .or. list%culv_gate_ref(ic) > 2) then
+      call par_stop("list_struct_culvert: culv_gate_ref must be 0(in side), 1(out side) or " &
+                    //"2(the cell culv_gate_cell): "//itoa(list%culv_gate_ref(ic)))
     end if
     b%struct(ist)%geom(8) = real(list%culv_flap(ic))
     !--- 流入口の集積流木(§50.8。捕捉は m_driftwood、損失は structure_makebdc)---
@@ -770,7 +805,26 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
       end do
       b%struct(ist)%geom(9) = real(list%culv_gate_ref(ic))
       b%struct(ist)%geom(10) = 1.0
+      if (list%culv_gate_ref(ic) == 2) then
+        ! 基準セル指定(§156.7): 斜路の上端が出口で、下の階の天井で閉じたいときなど。
+        ! 値は structure_makebdc が持ち主のランクで読み、総和 allreduce で全ランクにそろえる
+        i = list%culv_gate_cell(1,ic)
+        j = list%culv_gate_cell(2,ic)
+        if (i < 1 .or. i > g%nx .or. j < 1 .or. j > g%ny) then
+          call par_stop("list_struct_culvert: culv_gate_cell of culvert "//itoa(ic) &
+                        //" (culv_gate_ref = 2) must be a cell of the grid: "//itoa(i)//", "//itoa(j))
+        end if
+        if (g%x(i,j) <= 0) then
+          call par_stop("list_struct_culvert: culv_gate_cell of culvert "//itoa(ic) &
+                        //" (culv_gate_ref = 2) is outside the region mask: "//itoa(i)//", "//itoa(j))
+        end if
+        b%struct(ist)%gcell(1:2) = (/ i, j /)
+      end if
     else
+      if (list%culv_gate_ref(ic) == 2) then
+        call par_stop("list_struct_culvert: culv_gate_ref = 2 of culvert "//itoa(ic) &
+                      //" needs culv_gate_rule")
+      end if
       ! ゲート無し: 折れ線は law へ渡す実引数のための1点ダミー
       allocate(b%struct(ist)%rule(1:2,1:1), source = 0.0)
       b%struct(ist)%nrule = 1

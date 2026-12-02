@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 886 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 887 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -58,6 +58,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | culv_ce | &list_struct_culvert | [構造物](structure.md) |
 | culv_cw | &list_struct_culvert | [構造物](structure.md) |
 | culv_flap | &list_struct_culvert | [構造物](structure.md) |
+| culv_gate_cell | &list_struct_culvert | [構造物](structure.md) |
 | culv_gate_ref | &list_struct_culvert | [構造物](structure.md) |
 | culv_gate_rule | &list_struct_culvert | [構造物](structure.md) |
 | culv_height | &list_struct_culvert | [構造物](structure.md) |
