@@ -514,8 +514,15 @@ Two forms are available.
 
 | f_gwbed | Form | Exchanged volume | Suited for |
 |---|---|---|---|
-| 1 | limit form | capped at a limit per unit area k_bed (independent of the head difference once the cap is reached) | return of floodplain ponding to the channel, lined channels, throttling the seepage of a gaining river |
-| 2 | leakance form | passes through the bed and bank layer as a Darcy resistance in series (proportional to the head difference) | bank storage during floods, comparisons that vary the river stage or the degree of clogging |
+| 1 | limit form | capped at a limit per unit area k_bed (independent of the head difference once the cap is reached) | throttling the water entering the ground through the whole bed of a wide channel (three cells wide or more; example [estuary_barrage](../../../examples/estuary_barrage/en/README.md)), lined channels, return of floodplain ponding to the channel, throttling the seepage of a gaining river |
+| 2 | leakance form | passes through the bed and bank layer as a Darcy resistance in series (proportional to the head difference) | narrow channels (one or two cells wide), bank storage during floods, comparisons that vary the river stage or the degree of clogging |
+
+**Choosing by the width of the channel**: the leakance form applies the resistance only to the edges at the boundary
+between channel and bank. In a channel three cells wide or more, the bed resistance does not act below the inner cells
+(cells not touching a bank). The limit form throttles the vertical infiltration of every channel cell by k_bed, so it
+can throttle the water entering the ground through the whole bed. Its losing side, however, depends on the grid and is
+asymmetric between entering and returning (see "Entering and returning on the losing side" below). Neither form has a
+resistance that acts in both directions over the whole bed of a wide channel.
 
 **The limit form (f_gwbed = 1)** acts in two places.
 

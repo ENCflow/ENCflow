@@ -347,8 +347,8 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "3849edee8ef0d34edba1c9f506436bec8197f3b429d7455a352751053a165344",
-      "target_sha256": "5e2a5c77db2c296793ac74f4622207d40d531cfbb90b052672c76c1f491c7f2c",
+      "source_sha256": "142456ee2acaa7c733fbfd2cfbc63c28f94865d972da22ad7fcf3e61f4c1c7b1",
+      "target_sha256": "d606c6c3111096134dc2460f1a7ab1bdbc9b9399c3e5cf08e93a1927b4cbbcd1",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
@@ -356,8 +356,8 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "8206681c423110f541fa2955162d4450b0ed360b111cbbb8f8672b6afcdcdae0",
-      "target_sha256": "7c0f33fb913e59e0e2f43c00b30a6d7178b0c2556933415f4938c6d93f3b118e",
+      "source_sha256": "74297b339ca2a3486d2c60b26f129128397a9c92d2465d354167a05a95637398",
+      "target_sha256": "82f02b5cf2c1a43a2f778b8aec9b856fdccfa3d69ae866986fd7b77bd0502b6e",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"

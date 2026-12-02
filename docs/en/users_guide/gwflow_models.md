@@ -427,7 +427,9 @@ changes discontinuously from $`\lambda(h + M)`$ to filling at once, and up to $`
 the moment of connection. Channel cells do not use the Green-Ampt suction term. The frozen-ground factor multiplies the
 rate (a connected river stops only when it is 0). In a wide channel, the resistance applies only to the edges at the
 margin of the channel (edges between channel cells are not throttled), and the exchange through the whole bed inside
-the channel is not represented.
+the channel is not represented. In a wide channel, only the limit form, which throttles the vertical infiltration of
+every channel cell, can throttle the water entering the ground through the whole bed (choosing by the width of the
+channel: the [groundwater](gwflow.md#streambed-exchange-f_gwbed1-2-list_gwflow_bed) chapter).
 
 **Typical values.** Pooled riverbed permeabilities[^calver01] scatter over
 1e-7 to 1e-3 m/s (0.36 to 3600 mm/h) and are often one to three orders of
