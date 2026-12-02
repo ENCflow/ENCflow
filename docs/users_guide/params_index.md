@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 887 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 889 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -438,6 +438,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | fn_gw_ksv | &list_gwflow_greenampt | [地下水](gwflow.md) |
 | fn_gw_psif | &list_gwflow_greenampt | [地下水](gwflow.md) |
 | fn_gwbed_k | &list_gwflow_bed | [地下水](gwflow.md) |
+| fn_gwbed_leak | &list_gwflow_bed | [地下水](gwflow.md) |
 | fn_gwc_bot | &list_gwflow_conduit | [地下水](gwflow.md) |
 | fn_gwc_cap | &list_gwflow_conduit | [地下水](gwflow.md) |
 | fn_gwc_cnd | &list_gwflow_conduit | [地下水](gwflow.md) |
@@ -560,6 +561,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | gw_psif | &list_gwflow_greenampt | [地下水](gwflow.md) |
 | gw_sat0 | &list_gwflow | [地下水](gwflow.md) |
 | gwbed_k_mmh | &list_gwflow_bed | [地下水](gwflow.md) |
+| gwbed_leak_1d | &list_gwflow_bed | [地下水](gwflow.md) |
 | gwc_cap | &list_gwflow_conduit | [地下水](gwflow.md) |
 | gwc_cnd_m2s | &list_gwflow_conduit | [地下水](gwflow.md) |
 | gwc_co | &list_gwflow_conduit | [地下水](gwflow.md) |

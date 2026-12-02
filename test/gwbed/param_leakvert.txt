@@ -1,0 +1,79 @@
+!======================================================================
+! gwbed: 河床交換能(f_gwbed)の解析検証 — 構成 5「漏水係数形(f_gwbed = 2)の
+!        鉛直(切り離された河川の RIV の式と、つながった後の補給)」
+!
+!   構成 3(param_vert.txt)と同じ 2 × 11 の平坦な格子で、全セルを河道にする
+!   (rw_all.txt)。側方流動なし、堤防なし、初期水深 0.5 m 一様で地表の流れは
+!   起きない(全セルが同じ)。K_b = 1e-5 m/s(36 mm/h)、λ = 2e-5 1/s
+!   (1.728 1/日)、M = K_b/λ = 0.5 m、土層 1 m・sy = 0.2(容量 0.2 m)。
+!   地下水面が河床から M より深い間(Hg < 0.1 m)は切り離された河川で、
+!     浸透 = (K_b + λ h) dt   → h_n = (h0 + M)(1 − λ dt)^n − M(陽解法の厳密解)
+!   地下水面が河床から M 以内(Hg >= 0.1 m)になった次のステップで、浸透能に
+!   よらず地表の水で満たされる(Hg = 0.2 m。t = 5268 s)。
+!   確認事項(Check_gwbed.py leakvert): Log の S_grnd が上の離散の式(Python で
+!   同じ漸化式を回した値)に一致し、5400 s 以降は 0.2、S_total = 0.5 不変。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.5
+  t0 = 0
+  tt = 7200
+  dt_disp = 300
+  dt_file = 3600
+  dt_recrd = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_gwflow = '-'
+  fn_record = '-'
+  dir_data = 'data_gwbed'
+  dir_result = 'result_leakvert'
+  f_disp_debug = 1
+  f_check_cfl = 0
+  f_out_hg = 1
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.5
+/
+
+&list_geoinfo
+  nx = 2
+  ny = 11
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 0
+  z0 = 0.0                  ! 平坦
+  f_masktype = 1
+  fn_mask = 'mask.txt'
+  fn_rw = 'rw_all.txt'      ! 全セルが河道
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 0
+  sd0 = 1.0
+  sy0 = 0.2
+/
+
+&list_bound
+/
+
+&list_record
+  pbxytype = 0
+  pbxy(:,1) = 1, 2
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(河道セルは漏水係数形の鉛直に代わる)
+  f_gwlateral = 0           ! 側方なし
+  f_gwbed = 2               ! 河床交換能の漏水係数形
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 36.0         ! 河道セルでは使われない
+  gw_psif = 0.0
+/
+
+&list_gwflow_bed
+  gwbed_k_mmh = 36.0        ! K_b = 1e-5 m/s
+  gwbed_leak_1d = 1.728     ! λ = 2e-5 1/s(M = K_b/λ = 0.5 m)
+/

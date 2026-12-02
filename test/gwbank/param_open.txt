@@ -1,0 +1,74 @@
+!======================================================================
+! gwbank 構成 open: 洪水による河岸貯留(Cooper & Rorabaugh 1963 の解との比較。河床の抵抗なし)
+!   河道に直交する 1 列の帯(Δx = Δy = 5 m)。北端の 1 行が河道(水位規定セル、河床 38.5 m)、その南の
+!   200 行(1000 m)が河岸の帯水層(底 0 m・地表 40.0 m、有効間隙率 0.2、K = 1e-3 m/s)。初めの地下水位は
+!   平水の水位と同じ 39.0 m(飽和帯厚 b = 39 m。gw_sat0 = 0.975)。河道のセルの帯水層は底 −0.5 m で、
+!   飽和すると厚さ 39 m = b(河道が帯水層を貫く理想化)。河道の水位を 1 日の余弦形の洪水波(上昇量
+!   0.5 m。data_gwbank/stage.txt)で上げ下げし、5 日間を計算する。拡散係数 D = K b / Sy = 0.195 m²/s。
+!   河床交換能なし(f_gwbed = 0)。河道のセルは Green-Ampt の浸透能を大きくして(1e-1 m/s)、側方へ
+!   出た分を次のステップに地表の水から満たす(満たしきれないと河道の水位が側方の水頭に入らない)。
+!   初めの河道のセルは河岸と同じ飽和度で 38.025 m にあり、最初のステップで地表の水から満たされる。
+!   Check_gwbank.py open が、河岸の帯水層の貯留(河道のセルの縁より外。実効の河岸は河道のセルの
+!   中心)と地下水位を解と比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 15.0                 ! 時間刻み (s)。地下水の側方流の安定条件 18.75 s 以下
+  t0 = 0
+  tt = 432000               ! 計算終了時刻 (s) = 5 日
+  dt_disp = 21600           ! 画面表示の間隔 (s) = 6 時間
+  dt_file = 1800            ! 分布出力の間隔 (s) = 30 分
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'         ! 境界条件の namelist はこのファイル内
+  fn_gwflow = '-'
+  dir_data = 'data_gwbank'
+  dir_result = 'result_open'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0           ! 河道は 1 セルで、地表の流れは起きない(河岸は乾いて高い)
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 1
+  ny = 201
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)。河道 38.5、河岸 40.0
+  f_masktype = 0
+  fn_rw = 'rw.txt'          ! 河道マスク(北端の 1 行)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'sd.txt'          ! 土層厚 (m)。河道 39.0(底 −0.5)、河岸 40.0(底 0)
+  sy0 = 0.2                 ! 有効間隙率
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  stage_cell(1:2,1,1) = 1, 1
+  fn_stage_val(1) = 'stage.txt'   ! 河道の水位(make_input.py)
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(河道のセルの地表と地下の受け渡しだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+  f_gwbed = 0               ! 河床交換能なし(河床の抵抗なし)
+  gw_sat0 = 0.975           ! 初めの飽和度(河岸の地下水位 39.0 m)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 360000.0     ! 1e-1 m/s(河道のセルの補給が側方へ出る分に追いつく大きさ)
+  gw_psif = 0.0             ! 一定浸透能
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/

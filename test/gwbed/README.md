@@ -4,12 +4,18 @@
 
 河道マスクのセルで地表水と土層地下水の交換に単位面積あたりの上限 k_bed を
 与える河床交換能(`&list_gwflow` の `f_gwbed = 1`、
-[ユーザーガイドの地下水の章](../../docs/users_guide/gwflow.md#河床交換能f_gwbed1list_gwflow_bed)、
+[ユーザーガイドの地下水の章](../../docs/users_guide/gwflow.md#河床交換能f_gwbed12list_gwflow_bed)、
 developer.md §16.5)の検定です。作用点は二つ、河道セルの鉛直浸透能の
 k_bed による置き換え(失水側)と、側方流動の河道・非河道間エッジ流量の
 上限 |q_k| ≤ k_bed·l_k·h_e(得水・失水の両側)で、どちらも解析的に決まる
 配置を組んで reference 比較(構成 1)と `Check_gwbed.py` の解析値比較
 (3 構成)で確かめます。
+
+漏水係数形(`f_gwbed = 2`。developer.md §157)の離散の式も、構成 4・5 で解析値と比べます。側方は
+河道・非河道間エッジの Darcy 流量に直列抵抗の係数 λd⊥/(λd⊥ + K_sh) を掛ける形、鉛直は、地下水面が
+河床から M = K_b/λ より深い間(切り離された河川)の浸透 K_b + λh と、M 以内になったとき(つながった
+河川)に浸透能によらず地表の水で満たす形です。洪水による河岸貯留の解析解との比較は
+[test/gwbank](../gwbank/README.md) にあります。
 
 ## 構成
 
@@ -23,6 +29,8 @@ k_bed による置き換え(失水側)と、側方流動の河道・非河道間
 | 1 得水 | `param.txt` | 河道 z = −3 m、堤内地 0 m、堤防(bank0 = 2、堤内地基準)で地表水を隔離。初期水深 1.2 m 一様。Green-Ampt K_sv = 1e-2 m/s(psif = 0)+ 側方 K_sh = 0.1 m/s、土層 1 m、sy = 0.2、k_bed = 1e-3 m/s(3600 mm/h)。dt = 0.25 s、1800 s |
 | 2 遮断 | `param_lined.txt` | 構成 1 で k_bed = 0 |
 | 3 鉛直 | `param_vert.txt` | 平坦・堤防なし・側方なし。初期水深 0.1 m、K_sv = 36 mm/h、k_bed = 3.6 mm/h。dt = 0.5 s、3600 s |
+| 4 漏水・側方 | `param_leak.txt` | 構成 1 の河床交換能を漏水係数形(`f_gwbed = 2`)にしたもの。K_b = 2e-3 m/s(7200 mm/h)、λ = 1e-3 1/s(86.4 1/日)、M = K_b/λ = 2 m |
+| 5 漏水・鉛直 | `param_leakvert.txt` | 平坦・堤防なし・側方なし・全セルが河道(`rw_all.txt`)。初期水深 0.5 m、K_b = 1e-5 m/s(36 mm/h)、λ = 2e-5 1/s(1.728 1/日)、M = 0.5 m。dt = 0.5 s、7200 s |
 
 **構成 1 の解析値。** 堤内地は 20 s で飽和し(容量 sd·sy = 0.2 m)、毎
 ステップ失った分だけ地表水から補充されて側方計算の時点では常に飽和
@@ -52,10 +60,24 @@ S_grnd(t) = (12 K_sv + 6 k_bed) t / 18 = 7e-6 t(S_grnd(3600) = 0.0252 m)。
 平坦地で河道セルの浸透が少ないぶん地表水が河道から堤内地側へ流れますが、
 浸透量は min(K·dt, h, 容量残)= K·dt のまま変わりません。
 
+**構成 4。** 漏水係数形の側方は、河道・非河道間のエッジの Darcy 流量に f = λd⊥/(λd⊥ + K_sh) を
+掛けます(d⊥: 界面の法線方向の格子間隔。軸のリンクは中心間距離、斜めのリンクは中心間距離/√2 で、
+正方格子ではどちらも Δy = 2 m)。K_sh = 0.1 m/s で f = 1/51 です。河道セルの地下水面は初め河床から 1 m
+(< M)で、つながった河川として最初のステップで地表の水から満たされます。堤内地が 20 s で飽和した後は、
+各堤内地セルの流出が c·Δ(Δ = 堤内地と河道の全水頭差、c = f K_sh sd (l_ax/Δy + l_diag/Δs_diag)/A =
+4.902e-4 1/s)で、河道は 2 セル分を受けて湧出し、堤内地は失った分を次のステップに地表水から補います。
+このため Δ は毎ステップ Δ ← Δ(1 − 3c dt) の等比で減り、Log の cap − S_grnd(= (2/3)c dt Δ)も同じ比で
+減ります。
+
+**構成 5。** 全セルが同じ河道の柱なので、地表の流れは起きません。地下水面が河床から M より深い間
+(Hg < 0.1 m)は切り離された河川で、浸透 (K_b + λh)dt により h_n = (h0 + M)(1 − λdt)^n − M(陽解法の
+厳密解)です。地下水面が河床から M 以内になった次のステップ(t = 5268 s)で、浸透能によらず地表の水で
+満たされます(Hg = 0.2 m)。`Check_gwbed.py` は同じ漸化式を Python で回した値と S_grnd を比べます。
+
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` / `Run_MPI.sh N` | 構成 1 の Log.txt を reference と比較(ULP = 0)→ `Check_gwbed.py gain` → 構成 2・3 を実行して `Check_gwbed.py lined` / `vert`(MPI は構成 1 のみ) |
-| `Check_gwbed.py {gain\|lined\|vert} <result>` | Log の S_grnd・S_total(相対 1e-12)、プローブ(5 桁出力。絶対 2e-5)の h の増分と Hg の解析値比較 |
+| `Run.sh` / `Run_MPI.sh N` | 構成 1 の Log.txt を reference と比較(ULP = 0)→ `Check_gwbed.py gain` → 構成 2〜5 を実行して `Check_gwbed.py lined` / `vert` / `leak` / `leakvert`。MPI は構成 1 と 4・5 で、構成 4・5 は同じバイナリの np = 1 と Log.txt(Runge 列を除く)をバイト比較する |
+| `Check_gwbed.py {gain\|lined\|vert\|leak\|leakvert} <result>` | Log の S_grnd・S_total(相対 1e-12)、プローブ(5 桁出力。絶対 2e-5)の h の増分と Hg の解析値比較。leak は cap − S_grnd の出力ごとの比(相対 1e-8)とプローブの水頭差(絶対 1e-4)、leakvert は S_grnd(相対 1e-10) |
 | `Fig.py` | 下の図 `figs/gwbed.png` |
 
 ## 実行
@@ -87,4 +109,8 @@ python3 Fig.py    # figs/gwbed.png(引数 en で英語版を en/figs/ に)
 | 構成 1 Hg(河道 / 堤内地) | 0.20000 / 0.19987 | PASS |
 | 構成 2 河道 Hg・h、S_grnd | 0 / 1.2 不変、0.13333333333333 | PASS |
 | 構成 3 S_grnd(3600) | 0.0252 = 7e-6 × 3600(全桁一致) | PASS |
+| 構成 4 cap − S_grnd の比 | (1 − 3c dt)^400 に相対 2.1e-10(c = 4.902e-4 1/s) | PASS |
+| 構成 4 プローブの水頭差 | Δ(1 − 2c dt) と 8.3e-6 m 以内 | PASS |
+| 構成 5 S_grnd | 漸化式に相対 3.6e-13。t = 5268 s につながり、5400 s 以降 0.2 | PASS |
 | 回帰 | 構成 1 の Log.txt が reference に ULP = 0(逐次、np = 1, 2, 4) | PASS |
+| 並列 | 構成 4・5 の出力(Log.txt・分布・プローブ)が np = 1, 2, 4 で逐次とバイト一致 | PASS |

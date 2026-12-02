@@ -62,7 +62,7 @@ a second layer, a conduit continuum layer, and pumping sinks if needed.
 | f_gwconduit | 0 | 1: enable the conduit continuum layer (sewer networks, fractured bedrock, etc.) |
 | f_gwpump | 0 | 1: enable well pumping / groundwater abstraction (sink) |
 | f_gwfrost | 0 | 1: enable infiltration suppression by frozen ground (requires air temperature, fn_meteo) |
-| f_gwbed | 0 | 1: enable the streambed exchange limit (cap on the exchange between channel cells and groundwater; requires the channel mask fn_rw) |
+| f_gwbed | 0 | Streambed exchange (throttles the exchange between channel cells and groundwater). 1: limit form, 2: leakance form (requires the channel mask fn_rw) |
 | dt_gwflow | 0 | Update interval of the groundwater computation (s). 0: every step. If specified, must be at least dt (consistency is maintained through the effective time step) |
 | gw_sat0 | 0 | Initial saturation of the soil layer (layer 1), in [0,1]. Sets the initial subsurface storage to gw_sat0 × sy0 × soil depth (the water-filled fraction of the drainable pore space; 0 = empty). Available with Green-Ampt or the lateral model (not with the bucket). Not used when the run starts from a saved state ([Suspend and restart](restart.md)) |
 
@@ -105,6 +105,7 @@ water pressure.
 | Urban pluvial flooding (sewer drainage and surcharge) | f_gwconduit=1 (alone where imperviousness dominates; add f_gwvertical=2 to include infiltration) |
 | Simplest loss model | f_gwvertical=1 (bucket) |
 | River-aquifer exchange (return of floodplain ponding to the channel, lined channels) | Any of the above + f_gwbed=1 (fn_rw) |
+| Bank storage during floods (water entering and leaving the bank aquifer as the river stage rises and falls) | f_gwvertical=2 + f_gwlateral=1 + f_gwbed=2 (fn_rw) |
 
 ## Just try it (minimal input)
 
@@ -496,20 +497,34 @@ reduction factor is applied to the vertical infiltration capacity
 
 **Outputs for this section**: the freezing index is not written as a raster (its state is saved in `gwflow_frost.dat`). Check the effect as `Hg0001...` ceasing to grow and `H0001...` responding more strongly to the same rain or snowmelt ([Output and monitoring](#output-and-monitoring)).
 
-## Streambed exchange limit (f_gwbed=1, &list_gwflow_bed)
+## Streambed exchange (f_gwbed=1, 2, &list_gwflow_bed)
 
-Equations, correspondence to MODFLOW RIV and typical values: [supplement](gwflow_models.md#9-streambed-exchange-limit-f_gwbed--1).
+Equations, correspondence to MODFLOW RIV and to the solution of Hall & Moench, and typical values: [supplement](gwflow_models.md#9-streambed-exchange-f_gwbed--1-2).
 
 On the cells of the channel mask (`fn_rw`; [Geographic information](geoinfo.md))
 the exchange between surface water and soil-layer groundwater through the
-bed and banks is given a **limit per unit area k_bed** (mm/h). In reality
+bed and banks is throttled. In reality
 the exchange between a river and its aquifer is often governed by a
 clogged streambed layer (colmation) or by a lining, whose permeability
 differs from that of the surrounding soil. Without it (f_gwbed=0) channel
 cells connect to groundwater with the same infiltration capacity and
 lateral conductivity as every other cell.
 
-It acts in two places.
+Two forms are available.
+
+| f_gwbed | Form | Exchanged volume | Suited for |
+|---|---|---|---|
+| 1 | limit form | capped at a limit per unit area k_bed (independent of the head difference once the cap is reached) | throttling the water entering the ground through the whole bed of a wide channel (three cells wide or more; example [estuary_barrage](../../../examples/estuary_barrage/en/README.md)), lined channels, return of floodplain ponding to the channel, throttling the seepage of a gaining river |
+| 2 | leakance form | passes through the bed and bank layer as a Darcy resistance in series (proportional to the head difference) | narrow channels (one or two cells wide), bank storage during floods, comparisons that vary the river stage or the degree of clogging |
+
+**Choosing by the width of the channel**: the leakance form applies the resistance only to the edges at the boundary
+between channel and bank. In a channel three cells wide or more, the bed resistance does not act below the inner cells
+(cells not touching a bank). The limit form throttles the vertical infiltration of every channel cell by k_bed, so it
+can throttle the water entering the ground through the whole bed. Its losing side, however, depends on the grid and is
+asymmetric between entering and returning (see "Entering and returning on the losing side" below). Neither form has a
+resistance that acts in both directions over the whole bed of a wide channel.
+
+**The limit form (f_gwbed = 1)** acts in two places.
 
 - **Vertical (losing side)**: the vertical infiltration capacity of channel
   cells (gw_infil_mmh of the bucket, K_sv of Green-Ampt) is replaced by
@@ -528,25 +543,66 @@ It acts in two places.
   [fresh and salt water layers](salt.md) is capped in the same form
   (capacity x passage width x saturated salt thickness).
 
+**The leakance form (f_gwbed = 2)** takes the hydraulic conductivity of the bed layer K_b (gwbed_k_mmh) and the
+leakance λ = K_b/M (gwbed_leak_1d; M is the thickness of the bed layer).
+
+- **Lateral (gaining and losing sides)**: the Darcy discharge of the edges between a channel cell and a non-channel
+  cell is multiplied by the factor λd⊥/(λd⊥ + K_sh) of the bed and bank resistance 1/λ in series with the aquifer
+  (d⊥: the grid spacing normal to the interface). On a square grid, the conductance between the centre of the channel
+  cell and the centre of the first bank cell becomes K_sh·b/(Δ + a), a = K_sh/λ. a is the resistance of the bank
+  expressed as a length of aquifer, the streambank leakance of the solution of Hall & Moench (1972). The salt-zone
+  flux of the [fresh and salt water layers](salt.md) is multiplied by the same factor.
+- **Vertical**: if the water table of a channel cell is within M = K_b/λ below the bed, the river and the groundwater
+  are taken as connected, and the cell is filled from the surface water without being limited by the infiltration
+  capacity (the lateral factor carries the resistance of the exchange). If it is deeper, the river is disconnected and
+  infiltrates at K_b + λh (h: water depth of the channel), the same as MODFLOW RIV. Channel cells do not use the
+  Green-Ampt infiltration capacity (K_sv, suction). The frozen-ground factor multiplies the infiltration rate (a
+  connected river stops only when the factor is 0).
+
+**Entering and returning on the losing side**: in the limit form, water flowing from a channel cell into the banks is
+taken from the groundwater of the channel cell, and the refill from the surface water at the next step's vertical
+infiltration is capped at k_bed x the plan area of the cell. It acts in series with the lateral cap through the face of
+the bank, so the volume entering the banks depends on the grid and is asymmetric between entering and returning (the
+thicker the aquifer and the smaller the cell, the earlier the refill cap acts; for a one-cell-wide channel, an aquifer
+10 m thick and Δx = 5 m, it is about 1/5 of the lateral cap). The leakance form does not limit the refill of a
+connected river, so the same resistance applies to entering and returning. Even with f_gwbed = 0 the refill of a channel
+cell is capped at K_sv x the plan area of the cell, so for bank storage make K_sv of the channel cells large enough
+([test/gwbank](../../../test/gwbank/en/README.md)).
+
 | Parameter | Default | Meaning |
 |---|---|---|
-| gwbed_k_mmh | - | Uniform exchange limit of the channel cells (mm/h). 0 is allowed (= impervious). Required unless fn_gwbed_k is given |
-| fn_gwbed_k | "" | Map of the exchange limit (mm/h). Takes precedence over the uniform value. Only the values on channel cells are used; cells with 0 do not exchange (lined reaches) |
+| gwbed_k_mmh | - | Uniform exchange capacity of the channel cells (mm/h): the exchange limit in the limit form, the hydraulic conductivity of the bed layer K_b in the leakance form. 0 is allowed (= impervious). Required unless fn_gwbed_k is given |
+| fn_gwbed_k | "" | Map of the exchange capacity (mm/h). Takes precedence over the uniform value. Only the values on channel cells are used; cells with 0 do not exchange (lined reaches) |
+| gwbed_leak_1d | - | Uniform leakance λ = K_b/M of the channel cells in the leakance form (1/day). 0 is allowed (= impervious). Required with f_gwbed = 2 unless fn_gwbed_leak is given. Stops when given with f_gwbed = 1 |
+| fn_gwbed_leak | "" | Map of the leakance (1/day). Takes precedence over the uniform value. Only the values on channel cells are used |
 
 - Either the vertical or the lateral model must be enabled, and the channel
-  mask fn_rw must exist (otherwise initialization stops).
+  mask fn_rw must exist (otherwise initialization stops). The vertical part of the leakance form works only with
+  Green-Ampt (f_gwvertical = 2) and cannot be combined with the bucket (f_gwvertical = 1). In the leakance form,
+  initialization stops if a cell has only one of K_b and λ equal to 0 (K_b = 0 implies λ = 0).
 - It only reduces fluxes, so the stability condition of the lateral flow is
   unchanged.
 - Guide: measured riverbed permeabilities scatter over 1e-7 to 1e-3 m/s
   (0.36 to 3600 mm/h) and are often one to three orders of magnitude below
   the surrounding soil because of fine-sediment clogging. Gravel beds of
   alluvial-fan rivers exceed the soil; concrete channels are 0 (table of
-  recommended values below).
-- There is no coupling with bed evolution (no variable k_bed driven by the
+  recommended values below). The leakance λ is K_b divided by the thickness M of the bed layer; with M of 0.1 to 1 m
+  (our own guide), it scatters over about 0.01 to 900 1/day for the K_b range above. Back-calculating it from observed
+  head differences and exchange between river and groundwater is the reliable way.
+- Discrete accuracy of the leakance form: the channel cell and the first bank cell are connected by a single series
+  resistance, so the error grows as the grid Δ becomes coarse compared with the resistance length of the bank
+  a = K_sh/λ (in the verification of bank storage during a flood, [test/gwbank](../../../test/gwbank/en/README.md), the
+  largest error of the storage is 0.6 % at Δ = a/4 and 1.2 % at Δ = a/2).
+- Limits of the leakance form: in a wide channel (several cells wide) the resistance applies only to the edges at the
+  margin of the channel, and the exchange through the whole bed inside the channel is not represented (edges between
+  channel cells are not throttled). For rectangular cells (Δx ≠ Δy), d⊥ of the diagonal links is approximated as the
+  distance between centres/√2. The unsaturated zone, partial penetration and bank slope are not represented. The
+  connection criterion (water table within M of the bed) and not limiting the refill of a connected river are our own
+  simplifications ([supplement](gwflow_models.md#9-streambed-exchange-f_gwbed--1-2)).
+- There is no coupling with bed evolution (no variable k_bed or λ driven by the
   fines fraction).
 
-**Outputs for this section**: no raster output. Check the effect on `Hg0001...` of the channel cells (it stays 0 when k_bed = 0) and on the rise of the channel `H0001...` without rain (gaining river) ([Output and monitoring](#output-and-monitoring)).
-
+**Outputs for this section**: no raster output. Check the effect on `Hg0001...` of the channel cells (it stays 0 when k_bed = 0) and on the rise of the channel `H0001...` without rain (gaining river). Read bank storage as the increase of `Hg0001...` of the bank cells from the start (x the cell area) ([Output and monitoring](#output-and-monitoring)).
 
 ## Recommended values by pattern
 
@@ -584,6 +640,7 @@ it is smaller than the table, about 0.1-0.2)
 | Bedrock / karst | Conduit layer + layer 2 + gwc_leak_layer=2 | 0.5-1 | 10-50 | - | thickness 10-50 m, sy 0.01-0.05 | gwc_inlet only at sinkholes; cnd is the conveyance of the fracture network |
 | Snowmelt runoff over frozen ground | Green-Ampt + frost + fn_snow | 0.5-1 | 10-50 | - | - | fifull 10-40 degC.day (smaller for moist soils), fro_swe0 0.05-0.2 m |
 | River-aquifer exchange (return of floodplain ponding, losing reaches, lined channels) | lateral + streambed exchange limit (+ Green-Ampt) | 1-5 | 10-50 | 360-36000 | - | k_bed: clogged sand bed 1-100 mm/h, gravel bed 100-3600 mm/h, concrete channel 0. No default (required) |
+| Bank storage during floods | Green-Ampt + lateral + leakance form of the streambed exchange (f_gwbed = 2) | aquifer thickness | soil value (not used on channel cells) | 360-36000 | - | K_b: same guide as k_bed above; λ = K_b/M (M 0.1-1 m). Make the resistance length of the bank a = K_sh/λ at least four times the grid. Verification [test/gwbank](../../../test/gwbank/en/README.md) |
 | Coastal aquifer saltwater wedge | Lateral + [fresh/salt two-layer](salt.md) | 5-20 | - | 3600-36000 | - | Sandy aquifer K 1e-3-1e-2 m/s, sy0 0.2-0.3 |
 | Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A cutoff wall: set the soil depth of the wall column to "ground - crest" (no water passes below the crest; f_salt_sill of the [fresh/salt two-layer](salt.md)). Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 | Simplest loss (calibration-driven) | Bucket | - | 5-50 (infil) | - | - | capacity 0.05-0.3 m. The SCS S (0.06-0.17 m for CN 60-80) is a guide |
@@ -691,7 +748,8 @@ see [the rainfall and meteorology chapter](forcing.md).
 - [test/gwdefault](../../../test/gwdefault/en/README.md): equivalence of minimal and explicit-default inputs for the bucket, Green-Ampt/layer 2, frost and conduit configurations.
 - [test/pump](../../../test/pump/en/README.md) and [test/frost](../../../test/frost/en/README.md): analytical checks of storage loss by well pumping and infiltration suppression by the freezing index.
 - [test/gwseep](../../../test/gwseep/en/README.md): infiltration, lateral groundwater transport and exfiltration, checked together with water-quality mass balances.
-- [test/gwbed](../../../test/gwbed/en/README.md): throttled gaining flow, the k_bed = 0 cut-off and the replacement of the vertical infiltration capacity by the streambed exchange limit, compared with analytical values.
+- [test/gwbed](../../../test/gwbed/en/README.md): throttled gaining flow, the k_bed = 0 cut-off and the replacement of the vertical infiltration capacity by the streambed exchange limit, and the lateral series resistance and the vertical infiltration and connection of the leakance form, compared with analytical values.
+- [test/gwbank](../../../test/gwbank/en/README.md): bank storage during a flood compared with the analytical solutions with no bed resistance (Cooper & Rorabaugh) and with a semipervious bank (Hall & Moench; leakance form).
 - [test/gwlateral](../../../test/gwlateral/en/README.md): lateral flow compared with the linearised Boussinesq equation (spreading of a Gaussian mound at 4D), confirming that the transfer of blocked diagonal shares (the default) makes the conductance along walls equal to the interior value (0.71 times without the transfer).
 - [test/gvsed](../../../test/gvsed/en/README.md): in cells with a building porosity (fn_gv), infiltration, exfiltration, lateral flow and evapotranspiration (configuration gw) and the pore-water exchange of debris flow (configuration dbgw) conserve the total of surface and subsurface water.
 - [test/gwtani](../../../test/gwtani/en/README.md): constant rain on a steep slope with a thin soil layer; the time of saturation is set by the vertical arrival time (vertical infiltration dominates) and the steady saturated extent by the contributing recharge and the lateral transmissivity (lateral flow dominates), compared with kinematic predictions. A restart round trip with lateral flow enabled is also checked.

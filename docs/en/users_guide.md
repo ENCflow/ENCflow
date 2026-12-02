@@ -113,7 +113,7 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) -- lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 887 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 889 parameter names to their chapters
 
 ---
 

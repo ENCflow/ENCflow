@@ -282,18 +282,21 @@ $`w_0`$ = `fro_swe0` が積雪断熱の e-folding(0 で断熱なし)、
 [^zhao99]ことに対応します。検証: [test/frost](../../test/frost/README.md)
 (線形低減の解析値に全 14 桁一致)。
 
-## 9. 河床交換能(f_gwbed = 1)
+## 9. 河床交換能(f_gwbed = 1・2)
 
 河川と帯水層の交換は、河床層の透水係数 $`K_b`$ と厚さ $`M`$ で決まる河床
 コンダクタンスを通る Darcy 流として表すのが標準です。MODFLOW の RIV
 パッケージ[^harbaugh05]は $`Q = C\,(h_{riv} - h_{aq})`$、$`C = K_b W L / M`$
 とし、帯水層水頭が河床底より下がれば $`Q = C\,(h_{riv} - z_{bot})`$ で
-頭打ちにします。ENCflow は全量が柱状量なので、$`C`$ の代わりに単位面積
+頭打ちにします。ENCflow は全量が柱状量なので、河道マスクのセルに単位面積あたりの量を与え、
+2 つの形から選びます。
+
+**上限形(f_gwbed = 1)。** $`C`$ の代わりに単位面積
 あたりの交換能 $`k_{bed}`$ (m/s) を河道マスクのセルに与え、管路層の層間
 交換(§6)と同じ「向きは水頭差、流量は上限で頭打ち」の形で表します
 (**独自の簡略化**: $`\Delta h / M`$ に比例する Darcy 形は、河床層厚
-$`M`$ の追加入力と $`M \to 0`$ の発散回避が要るため採りません。
-$`k_{bed}`$ に $`\Delta h / M`$ を掛ければ後から移行できます)。
+$`M`$ の追加入力と $`M \to 0`$ の発散回避が要るため、この形では採りません。
+Darcy 形は下の漏水係数形)。
 
 ```math
 \text{鉛直(河道セル)}:\quad f_v = \min\!\left(k_{bed}\,\Delta t_s,\ h,\ c - h_g\right),
@@ -310,15 +313,66 @@ $`k_{bed}`$ に $`\Delta h / M`$ を掛ければ後から移行できます)。
 律速します。河道同士のエッジは帯水層の連続として制限しません。減らす側
 の作用だけなので §4 の安定条件は変わりません。
 
+失水側では、河道セルから河岸へ出る水は河道セルの地下から引かれ(§4 の連続式)、地表の水からの補給は
+次のステップの鉛直浸透で $`k_{bed}`$ × セルの平面積に頭打ちになります。河岸の面を通る側方の上限と直列に
+効くので、河岸へ入る量が格子に依存し、入りと戻りで非対称になります(1 セル幅の河道で、補給の上限と側方の
+上限の比はおよそ $`\Delta x / (2.3\,h_e)`$。両岸・正方格子・既定の配分)。f_gwbed = 0 でも、補給は
+$`K_{sv}`$ × セルの平面積で同じ形の頭打ちになります。
+
+**漏水係数形(f_gwbed = 2)。** RIV のコンダクタンスの柱状量版として、河床層の透水係数 $`K_b`$
+(gwbed_k_mmh)と漏水係数 $`\lambda = K_b/M`$ (1/s。入力は 1/日)を与えます(方針 12 により、計算で
+使う $`\lambda`$ を直接与える。$`M = K_b/\lambda`$ はつながりの判定にだけ使う)。
+
+```math
+\text{側方(河道・非河道間のエッジ)}:\quad
+q_k = \frac{\lambda\, d_\perp}{\lambda\, d_\perp + K_{sh}}\;K_{sh}\,h_e\,\frac{H_c - H_n}{\Delta s_k}\,L_k
+```
+
+エッジの抵抗を、帯水層 $`\Delta s_k/K_{sh}`$ と河岸の層 $`1/\lambda`$ の直列で表します。$`d_\perp`$ は界面の
+法線方向の格子間隔で、軸のリンクは $`\Delta s_k`$、斜めのリンクは $`\Delta s_k/\sqrt{2}`$ です。8 方向の
+配分では界面を横切るリンクの通過幅の和が界面の長さより長いので(正方格子・$`d`$ = 1/3 で 1.14 倍)、河岸の
+層の抵抗を各リンクの $`\Delta s_k`$ で割り付けると、抵抗が支配的な極限で通水能が 14 % 大きくなります。
+$`d_\perp`$ で割り付けると、正方格子では界面を横切るすべてのリンクに同じ係数が掛かり、河道のセルの中心と
+河岸の最初のセルの中心の間の通水能が $`K_{sh}\,b/(\Delta + a)`$、$`a = K_{sh}/\lambda`$ になります
+(**独自の割り付け**)。$`a`$ は Hall & Moench (1972)[^hall72] の streambank leakance(河岸の抵抗を帯水層の
+長さに直した値)と同じ意味です。長方形のセル($`\Delta x \ne \Delta y`$)の斜めのリンクの $`d_\perp`$ は近似です。
+[淡塩 2 層](salt.md)の塩水 zone の流束 $`q_s`$・$`q_b`$ にも同じ係数を掛けます(合計と塩水の比を保つ)。
+
+```math
+\text{鉛直(河道セル)}:\quad
+f_v =
+\begin{cases}
+\min\left(h,\ c - h_g\right) & (d \le M:\ \text{つながった河川})\\[2pt]
+\min\left((K_b + \lambda h)\,\Delta t_s,\ h,\ c - h_g\right) & (d > M:\ \text{切り離された河川})
+\end{cases}
+\qquad d = \frac{c - h_g}{s_y}
+```
+
+$`d`$ は河道セルの地下水面の河床からの深さです。切り離された河川の式は RIV の頭打ち
+$`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`$)です。つながった河川では
+(**独自の簡略化**)、RIV の $`\lambda(h_{riv} - h_{aq})`$ の代わりに、河道セルの地表の水と地下を同じ節点
+とみなして浸透能で制限しません。河床の抵抗は側方の係数だけが担い、上限形の失水側の二重の制限がなくなる
+ので、入りと戻りに同じ抵抗が掛かります。$`d`$ が $`M`$ をまたぐと浸透の速さが $`\lambda(h + M)`$ から
+一度に満たす扱いへ不連続に変わり、つながった瞬間に最大 $`M\,s_y`$ の水が 1 ステップで移ります。河道
+セルでは Green-Ampt の吸引項を使いません。凍土の低減係数は速さに掛けます(つながった河川では 0 のときだけ
+止まる)。広い河道では、抵抗は河道の縁のエッジだけに掛かり(河道同士のエッジは制限しない)、河道の中の
+河床全面の交換は表しません。広い河道で河床全体から地下へ入る水を絞れるのは、河道のすべてのセルの鉛直の浸透を
+絞る上限形だけです(河道の幅による使い分けは[地下水](gwflow.md#河床交換能f_gwbed12list_gwflow_bed)の章)。
+
 **値の目安。** 河床の透水係数の集計[^calver01]では 1e-7〜1e-3 m/s
 (0.36〜3600 mm/h)に散らばり、細粒の目詰まり(コルマチオン)[^brunke99]で
 周囲の帯水層より 1〜3 桁小さいことが多く、洪水の洗掘で回復します。礫床の
-扇状地河川は土より大きく、コンクリート水路は 0 です。$`k_{bed}`$ には既定
-を置きません(0 に「不透」の意味があるため。与件)。細粒分の帳簿
+扇状地河川は土より大きく、コンクリート水路は 0 です。$`k_{bed}`$・$`\lambda`$ には既定
+を置きません(0 に「不透」の意味があるため。与件)。漏水係数 $`\lambda`$ は、河床層の厚さ $`M`$ を
+0.1〜1 m とすると(独自の目安)0.01〜900 1/日 に散らばります。細粒分の帳簿
 ([土砂・地形変化](geomorph.md)の f_bedfines)と連動した可変 $`k_{bed}`$
-は将来の拡張です。検証: [test/gwbed](../../test/gwbed/README.md)
-(上限で律速された得水の線形増加・$`k_{bed} = 0`$ の遮断・鉛直浸透能の
-置き換えを解析値と比較)。
+は将来の拡張です。
+
+**検証。** [test/gwbed](../../test/gwbed/README.md): 上限形の律速された得水の線形増加・$`k_{bed} = 0`$ の
+遮断・鉛直浸透能の置き換え、漏水係数形の側方の係数による水頭差の等比の減衰と、切り離された河川の陽解法の
+厳密解・つながったときの補給。[test/gwbank](../../test/gwbank/README.md): 洪水による河岸貯留を、河床の抵抗
+なしの Cooper & Rorabaugh (1963)[^cooper63] の解と、漏水係数形の Hall & Moench の解と比べる(貯留の最大値の
+0.2 %・0.6 % 以内)。
 
 
 ## 10. パラメータと既定値の根拠
@@ -371,7 +425,8 @@ $`k_{bed}`$ に $`\Delta h / M`$ を掛ければ後から移行できます)。
 | [test/gwseep](../../test/gwseep/README.md) | 浸透 → 側方 → 湧出の水質台帳 | to_gw − seep = mass_gw で閉合 |
 | [test/pump](../../test/pump/README.md) | 井戸揚水の質量収支 | 解析値に 13 桁一致 |
 | [test/frost](../../test/frost/README.md) | 凍土の浸透抑制 | 解析値に全 14 桁一致 |
-| [test/gwbed](../../test/gwbed/README.md) | 河床交換能の律速・遮断・置き換え | 堤内地の 1 ステップ損失が S_grnd に全 14 桁一致、得水の増分が解析値 |
+| [test/gwbed](../../test/gwbed/README.md) | 河床交換能の律速・遮断・置き換えと漏水係数形 | 堤内地の 1 ステップ損失が S_grnd に全 14 桁一致、得水の増分が解析値。漏水係数形の水頭差の比が相対 2e-10、鉛直の漸化式に相対 4e-13 |
+| [test/gwbank](../../test/gwbank/README.md) | 洪水による河岸貯留 | 河床の抵抗なし・半透水性の河岸の解析解に、貯留の最大値の 0.2 %・0.6 %、地下水位 0.7 mm・2.3 mm 以内 |
 | [examples/sewer_hybrid](../../examples/sewer_hybrid/) | 幹線 + 枝管網の換算 | セル別 sy マップの実演 |
 | [examples/qanat](../../examples/qanat/) | 管路層 + 層 2 + 井戸揚水 | 横坑の集水・導水・出口湧出、揚水井による湧出の減少 |
 | [examples/coastal_compound_flood](../../examples/coastal_compound_flood/) | 管路層(枝管網 + 幹線 + ポンプ井)+ 海域吐口 + Green-Ampt + 機場 | 潮位で吐口が閉じる沿岸の町の浸水。水収支の閉合、時間刻み・疑似スロット・格子への感度 |
@@ -395,3 +450,5 @@ $`k_{bed}`$ に $`\Delta h / M`$ を掛ければ後から移行できます)。
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *USGS Techniques and Methods*, 6-A16.(RIV パッケージ)
 [^calver01]: Calver, A. (2001): Riverbed permeabilities: information from pooled data. *Ground Water*, 39, 546–553.
 [^brunke99]: Brunke, M. (1999): Colmation and depth filtration within streambeds: retention of particles in hyporheic interstices. *Int. Rev. Hydrobiol.*, 84, 99–117.
+[^cooper63]: Cooper, H. H., Jr. and Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface streams. *USGS Water-Supply Paper*, 1536-J, 343–366.(要旨と序論を確認)
+[^hall72]: Hall, F. R. and Moench, A. F. (1972): Application of the convolution equation to stream-aquifer relationships. *Water Resour. Res.*, 8, 487–493.(書誌と要旨のみ確認)

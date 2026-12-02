@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "8975b89fab8ef4410217ed463542e27a975ea8f5f45cce25290218f0b5b0a507",
-      "target_sha256": "65336d0f6aad263ff31ad1aa13efc6c387aed6c732027fa41a13161ab9f18a68",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "64ab5a066b0f986db9be80cdc25cd196f3c230061ccbd0867564fe9728159efa",
+      "target_sha256": "ddbf041f3ffe0b62de938e9d82e2d656a5d91ccae77ce2adf2d1b11c11d2fbf1",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "14b6dcef61ec5abfd3454fee4e00edbb555e2b181fe19c3c63c908a125f45eeb",
-      "target_sha256": "3cc5a51c79824e01c00b22d28f00ec61da184defa3eeb0d575595d47f98f6710",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "103052b401608e17270524e1ac749c14107c5a30879e1d8628c270e244c45e99",
+      "target_sha256": "b620983f08ae7023bd07601c293f7f6f04598b8170077a74a2e71d11279cf5f5",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -347,20 +347,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "e32e868f9cbe1df7c192939ca98102bf5b0d7ee54652b7334aa15ea886088281",
-      "target_sha256": "f8e7a0416bc34f048b5f50dd9646ee1c9673e1dd3be7f3cd21fbd4636677f447",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "142456ee2acaa7c733fbfd2cfbc63c28f94865d972da22ad7fcf3e61f4c1c7b1",
+      "target_sha256": "d606c6c3111096134dc2460f1a7ab1bdbc9b9399c3e5cf08e93a1927b4cbbcd1",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "301e309bd59a0046d097369740ea75156a947e6dce1589abcb644d47c1fcf16a",
-      "target_sha256": "f7bede7a2be2b36b525c28f36419fdb13c369a5d52c46215042ee32626c9c9b3",
-      "reviewer": "Claude (Claude Code session; passages added for examples/coastal_compound_flood compared side by side with the Japanese source; the rest is unchanged since the previous record)",
+      "source_sha256": "74297b339ca2a3486d2c60b26f129128397a9c92d2465d354167a05a95637398",
+      "target_sha256": "82f02b5cf2c1a43a2f778b8aec9b856fdccfa3d69ae866986fd7b77bd0502b6e",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -455,9 +455,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "5c9bed65bd8fc450daeb18ec644030f6aeb423bf7f526c47be82b1f47e2db22e",
-      "target_sha256": "9c3d4e601677ad24bee8190c46fd99b1b61bc3b475a722a6d2b18873a566c214",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "36c2884e8f47617f677f56c41a3f647fea1b32e181bcef8ccd898d9f4095d611",
+      "target_sha256": "c20ac81f9fcf0ab1144c732633620c2cf2fd8d491beecba81eb51fe7f34b2a0d",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -500,11 +500,11 @@
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "b38964cb77469594deb1b3b5d483810ef6b21e03e23f816d58db486841ff5cb7",
-      "target_sha256": "5dabe83fde552470003d3644578ae01c43b017ada9e8513cd23ffb69c487c75c",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "f31ab157fb5fae2dfce2cf6d708ee694a547e15ec230deccd95a4585df015f20",
+      "target_sha256": "8497a1dea4bb13f10e6f46388224df9d2dca2751f600376e50f46421d772db5e",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "68e16ab1ef55353674a00b17db83d1cbe82418f2e5fe37e68d6a142428c5e143",
-      "target_sha256": "e0786bc4963673d22060089ca7127b2c1863100bb08058494f6adf00faed1cb5",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "2a35a03e221f7d5e90604a13458b2e7591c10d638b0a48cc9d612b2325f48783",
+      "target_sha256": "52851cf3c493f9826aa44254c806b8e41a09ebf686f6280d960076d762be0f41",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -761,11 +761,11 @@
     {
       "source": "examples/List_samples/list_gwflow.txt",
       "target": "examples/List_samples/en/list_gwflow.txt",
-      "source_sha256": "50a62ffd46a487c6076a68f228f465ba95341012087f8d243a2952212e3a56a1",
-      "target_sha256": "ced1d0379d35c4cd95271a3b8abd2638d761261dba5264a7e8672218b5cb198d",
-      "reviewer": "Claude (Claude Code session; the sections changed for f_dbwet = 3 (retained pore water) and gw_sat0 (initial soil-layer saturation) compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "0e6eb00332688b1cdd278d0d31477e37c411be2dffdf71f372c4270c7b81c7ce",
+      "target_sha256": "2926188c146ac04b5a4bf6304162f5c504f80714d2217916145e5ba05452ed65",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/List_samples/list_initial.txt",
@@ -941,9 +941,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "64ea2677ab173d43393cb8e2f654048f247c98c95f7fb0458a8da2a38e92d948",
-      "target_sha256": "f36af0c4ad8603da23b81ac0581b19d8f0ae296f5b313f587aed581a521afd2b",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "d007f694a1b39abfebd223be3a54adde6d9ec9fec4655c3260bc12f9eca8785f",
+      "target_sha256": "1073cf7c197c16b25058550048bd75030aa6daaa2c64e53451168185abf07365",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -3873,6 +3873,60 @@
       "reviewed_on": "2026-12-01"
     },
     {
+      "source": "examples/river_bank_storage/README.md",
+      "target": "examples/river_bank_storage/en/README.md",
+      "source_sha256": "3a879f52ceb0f035a906d838abbd3efe06a29a2750a950489e220e3ec975f073",
+      "target_sha256": "5c41420c28422600bab399cfca14004bc6241831e3cd73c441640977c6c44d5c",
+      "reviewer": "Claude (Claude Code session; written together with the Japanese source and compared side by side; numbers checked against the model runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/mechanism.png",
+      "target": "examples/river_bank_storage/en/figs/mechanism.png",
+      "source_sha256": "e39f5e8d06013c2a9a5706de73df5bc0ffc2b2f1161f15cb6540074af4c753b4",
+      "target_sha256": "1113203019a7a027ad4763748c96c7433497accad02be6c2f8f034cca23644ef",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/profiles.png",
+      "target": "examples/river_bank_storage/en/figs/profiles.png",
+      "source_sha256": "92a1e491a91beb91046ad7a254392eb41e9cc8792391a8b4de1a6c6e9f6ab324",
+      "target_sha256": "1acad6f6138789651395df23356b3e9c00af583ccf3358c3e77cfb3fd16e60c9",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/pumping.png",
+      "target": "examples/river_bank_storage/en/figs/pumping.png",
+      "source_sha256": "bb2bd5556b24021498e3783d999a87ea2c0bf07a79a92d20f8e91fe0928a2540",
+      "target_sha256": "79fc26fe62442ad7b2484e589d4779ae86deae6ebc7f46e6f2aa4d2095a92b11",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/setup.png",
+      "target": "examples/river_bank_storage/en/figs/setup.png",
+      "source_sha256": "de6781437bf0fcaf7b7c3554d7bab91ea4f01ee3fc3db36e8e19aa0a090679c6",
+      "target_sha256": "9532af9401673b87763479167ca4e70bb95cdce9456e00b985152a089635ad57",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/river_bank_storage/figs/storage.png",
+      "target": "examples/river_bank_storage/en/figs/storage.png",
+      "source_sha256": "568eb48faa4211bff429f35ca5d23b41363c4b9575349143e60508192e86178c",
+      "target_sha256": "ebb7ac9ab7751f7b8e90de37deea332def0a7909e30d2fa7e548a0010268a915",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
       "source": "examples/sewer_hybrid/README.md",
       "target": "examples/sewer_hybrid/en/README.md",
       "source_sha256": "e8e428630b5fae0c377a0433373ddc094c1a7cc554d29b289abf3ae98523a396",
@@ -5054,9 +5108,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "625da5397572457e1d13d14783c308236b5c76f82ab8aee5e1d0c934a10e1214",
-      "target_sha256": "79e16f81fa2ac5d862442c750061d798ad45c4020f912a3525ebe52ba7bd0c27",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "6e4bac9be046017b8175535353c6fec18552cad1d16c2d372d1518f813b4e435",
+      "target_sha256": "4b19ca8b31ad7dad5e385d4e0b80a379e0393e93314b63b03390b5059f9eb933",
+      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -5808,13 +5862,31 @@
       "reviewed_on": "2026-11-29"
     },
     {
+      "source": "test/gwbank/README.md",
+      "target": "test/gwbank/en/README.md",
+      "source_sha256": "11c194a7648aee04dd57c2264542f488c299b426ba1c8dc4726bf7618aadaed5",
+      "target_sha256": "672e711ebf13c89c7df55ec8d29faa6a367b656d260bdf5124866f7537caf913",
+      "reviewer": "Claude (Claude Code session; new README written in both languages and compared side by side; numbers checked against the test runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "test/gwbank/figs/gwbank.png",
+      "target": "test/gwbank/en/figs/gwbank.png",
+      "source_sha256": "078f603f400589b89112f8ee146edea9dbc57f1c7e8e4f4e689e3550dd7b6f73",
+      "target_sha256": "7f429fc77f5343ee1269321788c49d02e893269a5391b0298f40c72bf11f6052",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
       "source": "test/gwbed/README.md",
       "target": "test/gwbed/en/README.md",
-      "source_sha256": "4f389d6ed6128bf894ae9f5c1cb3a2e74e0773a0ba313f5769cce0ce16c58549",
-      "target_sha256": "cf96d54be7c37185faebea828fd0c97d2bd55633ff7c695f8d27f77716f6fd24",
-      "reviewer": "Claude (Claude Code session; reviewed the text on the new default 1/3 of gw_diagratio and salt_diagratio and the values that change with it (developer.md sec. 98) in the Japanese source against the English mirror, 2026-11-05)",
+      "source_sha256": "b090abaa28c869f07d1c859031344591347eb238e08b088f4a838b6da246b5ef",
+      "target_sha256": "4f0bb710e7e7375242f7b09e947ee991da9c957b391bdfa456f4adeab993aaf2",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-11-05"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "test/gwbed/figs/gwbed.png",

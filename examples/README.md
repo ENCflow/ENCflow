@@ -25,6 +25,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [chichibu_flood/](chichibu_flood/) | 秩父の山地流域の豪雨の洪水を地表の流れだけで表すモデルで、地形の前処理・格子の解像度・移流項の扱いなどを変えて比べる | 浅水流・降雨、遮断と浸透 fn_intercept・fn_gwflow、サブグリッド河道幅 fn_width、4 近傍の対照 p_diagratio、拡散波 f_govequation |
 | [source_area/](source_area/) | 源流域で、土層を通った雨が谷の飽和域から川に出る過程と流出寄与域の発達・縮小を見る。等価粗度・VZ・貯留関数法とも比べる | Green-Ampt、土層の側方流 f_gwlateral、第 2 層 f_gwlayer2、拡散波 f_govequation、VZ 流出 fn_vz、貯留関数法 fn_sfm |
 | [vz_tani2023/](vz_tani2023/) | 谷(2023)の VZ 流出モデルの再現。斜面・ゼロ次谷・流域の全 7 事例の流出強度と圧力水頭を論文と比べる | 鉛直不飽和浸透(VZ)流出 fn_vz(柱の共有・土層厚の線形分布) |
+| [river_bank_storage/](river_bank_storage/) | 洪水で河岸にたまる水の量と戻りの遅さを、洪水の長さ・地盤・目詰まり・谷の幅で比べる | 河床交換能の漏水係数形 f_gwbed = 2、水位規定セル &list_bound_stage、地下水の側方流 f_gwlateral、井戸揚水 f_gwpump、水質 fn_wq(川の水の標識 wq_stage_conc)、保存状態を初めの状態に f_state_restore |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
 | [paddy_dam/](paddy_dam/) | 低平地の排水区(内水)で、田んぼダムが集落の浸水と田面水の物質の行方をどう変えるかを、細かい格子と粗い格子で比べる | 水田貯留 fn_paddy(区画の解像 fn_pd_plot・双方向 f_pd_exchange・集水面積率 fn_pd_catch)、ポンプ、水質 fn_wq |
@@ -113,6 +114,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 山からの涵養 → 扇状地の地下水 → カナートの集水・湧出(揚水井で細る): [qanat/](qanat/)。
 - 雨 → 浸透 → 土層の側方流 → 谷の飽和域の発達・縮小 → 湧出 → 河道 → 出口の流量(等価粗度の地表流と比べる): [source_area/](source_area/)。
 - 雨 → 地表流と浸透 → 地下水の流れ → 湧出(基底流)→ 川の重金属の濃度(吸着の遅れ・ため池・粒子態の沈降・蒸発散で変わる): [catchment_metal/](catchment_metal/)。
+- 洪水の水位 → 川の水が河岸の帯水層へ入る → 地下水位の上昇が谷へ広がる(川の水そのものは河岸の近くだけ)→ 水位が下がると川へゆっくり戻る → 河岸の井戸が戻る水と川から引き込む水を汲む(洪水の長さ・地盤・目詰まり・谷の幅で変わる): [river_bank_storage/](river_bank_storage/)。
 - 灌漑(塩を含む水)→ 浸透 → 蒸発散(水だけが抜ける)→ 土の塩の集積 → 地下水の流れ → 排水路(届く範囲だけ塩が出る): [irrigation_salt/](irrigation_salt/)。
 - 流入の減少 → 湖の縮小 → 蒸発による濃縮 → 析出 → 陸地化した湖底に残る塩 → 水位の回復 → 溶解(物質の溶解度と析出物の溶けやすさで変わる): [terminal_lake/](terminal_lake/)。
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。

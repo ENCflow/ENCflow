@@ -340,21 +340,23 @@ infiltration nearly stops in a wet soil whose top 20–30 cm are
 frozen[^zhao99]. Verification: [test/frost](../../../test/frost/en/README.md)
 (all 14 digits of the analytical value of the linear reduction).
 
-## 9. Streambed exchange limit (f_gwbed = 1)
+## 9. Streambed exchange (f_gwbed = 1, 2)
 
 The standard representation of river-aquifer exchange is Darcy flow through
 a streambed conductance set by the conductivity $`K_b`$ and thickness $`M`$
 of the bed layer. The RIV package of MODFLOW[^harbaugh05] uses
 $`Q = C\,(h_{riv} - h_{aq})`$ with $`C = K_b W L / M`$, and caps it at
 $`Q = C\,(h_{riv} - z_{bot})`$ once the aquifer head drops below the bed
-bottom. Since every quantity in ENCflow is a column quantity, an exchange
+bottom. Since every quantity in ENCflow is a column quantity, quantities per unit area are given on the channel-mask
+cells, in one of two forms.
+
+**Limit form (f_gwbed = 1).** An exchange
 limit per unit area $`k_{bed}`$ (m/s) is given on the channel-mask cells in
 place of $`C`$, in the same form as the interlayer exchange of the conduit
 layer (§6): the direction follows the head difference and the discharge is
 capped (**an original simplification**: a Darcy form proportional to
-$`\Delta h / M`$ is not adopted, because it needs the extra input $`M`$ and
-a guard against $`M \to 0`$; multiplying $`k_{bed}`$ by $`\Delta h / M`$
-would migrate to it later).
+$`\Delta h / M`$ is not adopted in this form, because it needs the extra input $`M`$ and
+a guard against $`M \to 0`$; the Darcy form is the leakance form below).
 
 ```math
 \text{vertical (channel cells)}:\quad f_v = \min\!\left(k_{bed}\,\Delta t_s,\ h,\ c - h_g\right),
@@ -374,17 +376,77 @@ lateral inflow saturates the channel cell and exfiltrates to the surface
 cells are aquifer continuity and are not capped. Only fluxes are reduced,
 so the stability condition of §4 is unchanged.
 
+On the losing side, water flowing from a channel cell into the banks is taken from the groundwater of the channel cell
+(the continuity equation of §4), and the refill from the surface water at the next step's vertical infiltration is
+capped at $`k_{bed}`$ x the plan area of the cell. This acts in series with the lateral cap through the face of the bank,
+so the volume entering the banks depends on the grid and is asymmetric between entering and returning (for a
+one-cell-wide channel the ratio of the refill cap to the lateral cap is about $`\Delta x / (2.3\,h_e)`$, with banks on
+both sides, a square grid and the default allocation). With f_gwbed = 0 the refill is capped in the same way at
+$`K_{sv}`$ x the plan area of the cell.
+
+**Leakance form (f_gwbed = 2).** As a column version of the RIV conductance, the hydraulic conductivity of the bed
+layer $`K_b`$ (gwbed_k_mmh) and the leakance $`\lambda = K_b/M`$ (1/s; input in 1/day) are given (following policy 12,
+the $`\lambda`$ used in the computation is given directly; $`M = K_b/\lambda`$ is used only for the connection
+criterion).
+
+```math
+\text{lateral (channel / non-channel edges)}:\quad
+q_k = \frac{\lambda\, d_\perp}{\lambda\, d_\perp + K_{sh}}\;K_{sh}\,h_e\,\frac{H_c - H_n}{\Delta s_k}\,L_k
+```
+
+The resistance of the edge is the aquifer $`\Delta s_k/K_{sh}`$ and the bank layer $`1/\lambda`$ in series.
+$`d_\perp`$ is the grid spacing normal to the interface: $`\Delta s_k`$ for axial links and $`\Delta s_k/\sqrt{2}`$
+for diagonal links. With the 8-direction allocation, the passage widths of the links crossing an interface add up to
+more than the length of the interface (1.14 times on a square grid with $`d`$ = 1/3), so allocating the resistance of
+the bank layer by the $`\Delta s_k`$ of each link would make the conductance 14 % too large in the limit where the
+resistance dominates. Allocating it by $`d_\perp`$ applies the same factor to every link crossing the interface on a
+square grid, and the conductance between the centre of the channel cell and the centre of the first bank cell becomes
+$`K_{sh}\,b/(\Delta + a)`$, $`a = K_{sh}/\lambda`$ (**an original allocation**). $`a`$ has the same meaning as the
+streambank leakance of Hall & Moench (1972)[^hall72] (the resistance of the bank expressed as a length of aquifer).
+For rectangular cells ($`\Delta x \ne \Delta y`$), $`d_\perp`$ of the diagonal links is an approximation. The fluxes
+$`q_s`$ and $`q_b`$ of the salt zone of the [fresh and salt water layers](salt.md) are multiplied by the same factor
+(keeping the ratio of total and salt).
+
+```math
+\text{vertical (channel cells)}:\quad
+f_v =
+\begin{cases}
+\min\left(h,\ c - h_g\right) & (d \le M:\ \text{connected river})\\[2pt]
+\min\left((K_b + \lambda h)\,\Delta t_s,\ h,\ c - h_g\right) & (d > M:\ \text{disconnected river})
+\end{cases}
+\qquad d = \frac{c - h_g}{s_y}
+```
+
+$`d`$ is the depth of the water table of the channel cell below the bed. The equation of the disconnected river is the
+column version of the RIV cap $`Q = C(h_{riv} - z_{bot})`$ ($`\lambda(h + M) = K_b + \lambda h`$). For a connected
+river (**an original simplification**), instead of the RIV form $`\lambda(h_{riv} - h_{aq})`$, the surface water and
+the groundwater of the channel cell are treated as the same node and the refill is not limited by the infiltration
+capacity. Only the lateral factor carries the bed resistance, the double limit of the losing side of the limit form
+disappears, and the same resistance applies to entering and returning. When $`d`$ crosses $`M`$ the infiltration rate
+changes discontinuously from $`\lambda(h + M)`$ to filling at once, and up to $`M\,s_y`$ of water moves in one step at
+the moment of connection. Channel cells do not use the Green-Ampt suction term. The frozen-ground factor multiplies the
+rate (a connected river stops only when it is 0). In a wide channel, the resistance applies only to the edges at the
+margin of the channel (edges between channel cells are not throttled), and the exchange through the whole bed inside
+the channel is not represented. In a wide channel, only the limit form, which throttles the vertical infiltration of
+every channel cell, can throttle the water entering the ground through the whole bed (choosing by the width of the
+channel: the [groundwater](gwflow.md#streambed-exchange-f_gwbed1-2-list_gwflow_bed) chapter).
+
 **Typical values.** Pooled riverbed permeabilities[^calver01] scatter over
 1e-7 to 1e-3 m/s (0.36 to 3600 mm/h) and are often one to three orders of
 magnitude below the surrounding aquifer because of fine-sediment clogging
 (colmation)[^brunke99], recovering after scouring floods. Gravel beds of
-alluvial-fan rivers exceed the soil; concrete channels are 0. $`k_{bed}`$
-has no default (0 means impervious; given). A variable $`k_{bed}`$ coupled
+alluvial-fan rivers exceed the soil; concrete channels are 0. $`k_{bed}`$ and $`\lambda`$
+have no default (0 means impervious; given). With a bed-layer thickness $`M`$ of 0.1 to 1 m (our own guide), the
+leakance $`\lambda`$ scatters over 0.01 to 900 1/day. A variable $`k_{bed}`$ coupled
 with the fines ledger (f_bedfines in [Sediment and morphology](geomorph.md))
-is a future extension. Verification:
-[test/gwbed](../../../test/gwbed/en/README.md) (linear growth of the
-throttled gaining flow, the $`k_{bed} = 0`$ cut-off and the replacement of
-the vertical infiltration capacity, compared with analytical values).
+is a future extension.
+
+**Verification.** [test/gwbed](../../../test/gwbed/en/README.md): for the limit form, the linear growth of the
+throttled gaining flow, the $`k_{bed} = 0`$ cut-off and the replacement of the vertical infiltration capacity; for the
+leakance form, the geometric decay of the head difference under the lateral factor, the exact solution of the explicit
+scheme for a disconnected river, and the refill on connection. [test/gwbank](../../../test/gwbank/en/README.md): bank
+storage during a flood compared with the solution of Cooper & Rorabaugh (1963)[^cooper63] with no bed resistance and
+with the solution of Hall & Moench for the leakance form (within 0.2 % and 0.6 % of the maximum storage).
 
 
 ## 10. Parameters and the basis of their defaults
@@ -440,7 +502,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/gwseep](../../../test/gwseep/en/README.md) | water-quality ledger of infiltration → lateral flow → exfiltration | to_gw − seep = mass_gw closes |
 | [test/pump](../../../test/pump/en/README.md) | mass balance of pumping | 13 digits of the analytical value |
 | [test/frost](../../../test/frost/en/README.md) | infiltration suppression by frost | all 14 digits of the analytical value |
-| [test/gwbed](../../../test/gwbed/en/README.md) | throttling, cut-off and replacement by the streambed exchange limit | the per-step loss of the floodplain cells matches S_grnd to all 14 digits; gaining increments match the analytical rate |
+| [test/gwbed](../../../test/gwbed/en/README.md) | throttling, cut-off and replacement by the streambed exchange limit, and the leakance form | the per-step loss of the floodplain cells matches S_grnd to all 14 digits; gaining increments match the analytical rate. Leakance form: ratio of the head difference within a relative 2e-10, vertical recurrence within 4e-13 |
+| [test/gwbank](../../../test/gwbank/en/README.md) | bank storage during a flood | within 0.2 % and 0.6 % of the maximum storage and 0.7 mm and 2.3 mm of the water table, against the solutions with no bed resistance and with a semipervious bank |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
@@ -464,3 +527,5 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *USGS Techniques and Methods*, 6-A16. (RIV package)
 [^calver01]: Calver, A. (2001): Riverbed permeabilities: information from pooled data. *Ground Water*, 39, 546–553.
 [^brunke99]: Brunke, M. (1999): Colmation and depth filtration within streambeds: retention of particles in hyporheic interstices. *Int. Rev. Hydrobiol.*, 84, 99–117.
+[^cooper63]: Cooper, H. H., Jr. and Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface streams. *USGS Water-Supply Paper*, 1536-J, 343–366. (abstract and introduction checked)
+[^hall72]: Hall, F. R. and Moench, A. F. (1972): Application of the convolution equation to stream-aquifer relationships. *Water Resour. Res.*, 8, 487–493. (bibliography and abstract checked only)
