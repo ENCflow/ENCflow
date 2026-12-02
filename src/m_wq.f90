@@ -57,7 +57,7 @@ module m_wq
   !           同率移動で質量を同伴してセル別プール s%crs へ移す(§30.7。
   !           fxg と同型の契約)。満水後のあふれ水は吸収されないため
   !           プールは蓄積・減衰のみのシンク(蒸発は純水のみ = 連携不要)
-  !   水田:   田んぼダム(fn_paddy)のタンク(表現 A)は種類ごとの物質のプール s%cpn・s%cpd(セル面積基底)を
+  !   水田:   水田貯留(fn_paddy)のタンク(表現 A)は種類ごとの物質のプール s%cpn・s%cpd(セル面積基底)を
   !           持つ。水と物質の出入り(落水・越流・双方向の流入・減水深)は水を動かす m_paddy が同じ割合で動かし
   !           (取水・ポンプと同じ契約。§30.10)、本モジュールは水田の上の雨の物質をプールへ入れ(s%pdfa。
   !           集水面積率のときは集水面積の雨の物質も地表から除き(s%pdfc)、近傍から配られた雨の物質を受ける
@@ -199,7 +199,7 @@ module m_wq
     integer :: ndam = 0
     type(t_wqdam), allocatable :: dam(:)
     logical :: have_rs = .false.            ! ため池(rscap)同伴の有効(§30.7)
-    logical :: have_pd = .false.            ! 田んぼダム(fn_paddy)の指定あり = wq.csv に水田の 2 列を足す
+    logical :: have_pd = .false.            ! 水田貯留(fn_paddy)の指定あり = wq.csv に水田の 2 列を足す
                                             !   (§127.10。指定のない計算の wq.csv の形は変えない)
     real(real64) :: dam_decay = 0.0_real64  ! ダムプールの減衰消失の累積 (g。全ランク
                                             !   同値 = 台帳へは rank0 の出力時に加算)
@@ -458,7 +458,7 @@ subroutine m_wq_init(wq, p, g, b, s)
   ! --- 診断 CSV(rank0。累積はラン先頭からの積算 = restore でリセット) ---
   !     系外との出入りの列(out_sea_g 以降)は末尾に追加した(§30.9。既存の
   !     列の位置は変えない)。out_intake_g は §30.10 で、水田の 2 列(タンクのプールの質量・減水深の
-  !     持ち出し)は §127.10 で最後に追加した(田んぼダム fn_paddy を指定した計算だけ)
+  !     持ち出し)は §127.10 で最後に追加した(水田貯留 fn_paddy を指定した計算だけ)
   wq%have_pd = len_trim(p%fn_paddy) > 0
   if (is_root) then
     open(newunit=wq%un, file=trim(p%dir_result)//"/wq.csv", status='replace')
@@ -1363,7 +1363,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
         do i = g%wx(1,j), g%wx(2,j)
           if (g%sw(i,j) > 0) cycle
           if (g%x(i,j) <= 0) cycle
-          ! 田んぼダムの集水面積率(fn_pd_catch。§127.15): 近傍の雨の降るセルから配られた雨の物質を、受けるセルの
+          ! 水田貯留の集水面積率(fn_pd_catch。§127.15): 近傍の雨の降るセルから配られた雨の物質を、受けるセルの
           ! タンクのプールへ(このセルの雨の有無によらない。水は m_paddy が s%pdcr の水深でタンクに入れている)
           if (allocated(s%pdcr) .and. allocated(s%pdfa)) then
             if (s%pdcr(i,j) > 0.0) then
@@ -1375,7 +1375,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
           ! セルの質量 = 濃度×雨量×面積。柱状量へは実効面積で除す
           w = rate * s%pre(i,j) * p%dt * real(acell) / real(mass_of(g, s, i, j, 1.0))
           if (allocated(s%pdfa)) then
-            ! 田んぼダムのタンク(表現 A)のあるセル: 水田の上の雨の物質はタンクのプールへ(セル面積基底。
+            ! 水田貯留のタンク(表現 A)のあるセル: 水田の上の雨の物質はタンクのプールへ(セル面積基底。
             ! 水は m_paddy が地表から回収してタンクに入れている。§127.10)。集水面積率があれば、集水面積の
             ! 雨の物質も地表から除く(行き先は上の近傍のプール。§127.15)
             a1 = s%pdfa(i,j,1)
@@ -1566,7 +1566,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
               wq%vrow(j,5) = wq%vrow(j,5) + real(w, real64) * acell
             end if
           end if
-          ! 田んぼダムのタンクのプール(セル面積基底。§127.10)
+          ! 水田貯留のタンクのプール(セル面積基底。§127.10)
           if (allocated(s%cpn)) then
             if (s%cpn(i,j) > 0.0) then
               w = s%cpn(i,j) * (1.0 - wq%fdec)
@@ -1582,7 +1582,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
             end if
           end if
         end if
-        ! 田んぼダムのタンクのプールの沈降(wq_vs だけ。湛水深で割る。沈んだ物質は田面に残り、台帳の
+        ! 水田貯留のタンクのプールの沈降(wq_vs だけ。湛水深で割る。沈んだ物質は田面に残り、台帳の
         ! settle に数える。wq_kd の二相分配はタンクの中では扱わない。§127.10)
         if (wq%vs > 0.0 .and. wq%kdsi <= 0.0) then
           if (allocated(s%cpn)) then
@@ -1829,7 +1829,7 @@ subroutine m_wq_record(wq, p, g, s)
       if (wq%have_pool) rows3(j) = rows3(j) + real(s%bp(i,j), real64) * acell
       ! crs も幾何面積基底(§30.7)
       if (wq%have_rs) rows4(j) = rows4(j) + real(s%crs(i,j), real64) * acell
-      ! 田んぼダムのタンクのプール(セル面積基底。§127.10)
+      ! 水田貯留のタンクのプール(セル面積基底。§127.10)
       if (allocated(s%cpn)) rows5(j) = rows5(j) + real(s%cpn(i,j), real64) * acell
       if (allocated(s%cpd)) rows5(j) = rows5(j) + real(s%cpd(i,j), real64) * acell
     end do

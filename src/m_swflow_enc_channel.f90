@@ -10,7 +10,7 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   !                          コール。submodule 境界のインライン化は
   !                          nvfortran だけ効かない点は adv_edge と同じ。§3)
   !   - pwall_kind / pwall_apply : 水田の区画の畦畔(仮想壁面)と落水口の装置則による
-  !                         エッジの上書き(田んぼダムの表現 B。登録は
+  !                         エッジの上書き(水田貯留の表現 B。登録は
   !                         m_swflow_enc_set_plot_walls。developer.md §127.8、
   !                         docs/paddy_plan.md §14)
   ! 設計の正本は developer.md §17(堤防)、§18(開口補正・河道幅)。
@@ -653,7 +653,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水田の区画の畦畔(仮想壁面)と落水口の登録(田んぼダムの表現 B。m_paddy の init が呼ぶ。
+! 水田の区画の畦畔(仮想壁面)と落水口の登録(水田貯留の表現 B。m_paddy の init が呼ぶ。
 ! developer.md §127.8、docs/paddy_plan.md §14)
 !   pid・pod・pcl: 区画番号・落水口の向き・装置の種類(帯 + ハロ。rank0 が全域で検査して
 !   配った値)。畦畔の天端を決めるセルの高さ pzl(初期の地盤 + 畦畔高(区画のセル)、初期の
