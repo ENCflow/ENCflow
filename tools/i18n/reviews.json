@@ -383,9 +383,9 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "1b657fc7cf066a9037ec4d3e40a74e71fab8c0e9fd6b5edd5fdf2991867c369e",
-      "target_sha256": "764d83903b8b59adb2c0e8d2739a1c0cc297e7dee3c75fa782dbaee7b03059d0",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
+      "source_sha256": "898ea931a6defa9ff55beb1b31ea0ea321e68a3fe34a65831c5b54bf46c16ba3",
+      "target_sha256": "fc192600131944080c07b8a672e663c67c7144934542eb92e474d10beb7da336",
+      "reviewer": "Claude (Claude Code session; the new bullet on the sign of v, n and Qd and the changed rows of the output tables compared side by side with the Japanese source; anchors checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "75ffa49641b56d4183d042d52c28df131f5643156e9f7e9af0f7c7b69fc7dc6e",
-      "target_sha256": "d3a3b54c00e11d99af8253613016518bbd9bc997e759d9eb9ad93ec4b195ca9b",
-      "reviewer": "Claude (Claude Code session; the new paragraphs on the header lines of the probe and transect CSVs compared side by side with the Japanese source; the rest of the file unchanged)",
+      "source_sha256": "692e81c29c554d14c91ee8299c87008fe6bee6210a613e81aa81c7844316dd37",
+      "target_sha256": "59dc07682db13ef62740fd1a90afb2d0757488987874ceade099c18c4a3e058b",
+      "reviewer": "Claude (Claude Code session; the sign note in the probe column description compared side by side with the Japanese source; the header paragraphs as recorded before)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },

@@ -43,7 +43,8 @@ Even with real coordinates, a probe records **the value of the cell containing
 the point**. It does not interpolate a point value from surrounding cells.
 
 Output is one file per point, e.g. `result/probes/probe0001.csv`. Columns are
-time (hour/min), ground elevation z, depth h, velocities u, v, |V|,
+time (hour/min), ground elevation z, depth h, velocities u, v, |V| (u positive
+east, v positive south; [Input and output](io.md#common-raster-conventions)),
 **discharge per unit width q (m²/s)**, subsurface storage hg, suspended
 sediment hs, and soil depth sd. Water quality adds concentration C (mg/L)
 and surface load cq (g/m²). A mixed-size bed (f_bedmix) adds the mean grain
