@@ -545,8 +545,8 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "42efbcc1456c75f636e72bcd64a8d66bc6f298fe28faac6ef8e1453e2d06941c",
-      "target_sha256": "1e5e081a81fe364a30b5efbf23727eb498a4eaf992e5c6ba1ff4742f0dc4b8ba",
+      "source_sha256": "9a57a9eb04083fe6c7d93daee43d457201468218f715f1ed4df3c9d2badf024b",
+      "target_sha256": "5cc3dd6708d34b99739e5e78102f0c38c86513fa70f86cd4b6512a38adc76500",
       "reviewer": "Claude",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
@@ -599,8 +599,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9ca40e9964742e051741283ceab9037c11d39ea2878d7989e3f72d813078b77d",
-      "target_sha256": "42541d472242ab6be5dbda3e4151297edf53a4387fd75e14bddda5431bad16dc",
+      "source_sha256": "a6417da402cc61021ec44915c0e94bb9c2834876544c2df82b346a30ad8e2fd1",
+      "target_sha256": "8170a668489db22a1bb3a9337e2b4e7f2db27529d281d544569b01de55066647",
       "reviewer": "Claude",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
@@ -5153,9 +5153,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "789d982c0469a8c4ef8610181f490c2942006cdee4a89a3cc60022f4dd5d8531",
-      "target_sha256": "a367445691a6ab349781d125aba64ab00a2e9a174ef5496a4afe2486cd45f5a0",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
+      "source_sha256": "c4fa87aa7c881e6c194468f2ed73619ddfa2e73ca875cfd4be4577dab7255fa4",
+      "target_sha256": "212d3ceba32e725b41112547f13f10394f04a536ff7773ca306be5871ae4f537",
+      "reviewer": "Claude",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -5518,6 +5518,15 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-10"
+    },
+    {
+      "source": "test/crossing/README.md",
+      "target": "test/crossing/en/README.md",
+      "source_sha256": "958d60af0fc314d021ce051dfa6e7563314302b728be6c20969a7f152093097d",
+      "target_sha256": "b761aab96435d772ee8e017c85682c4d1188104723f24787aa013992f1aa15a3",
+      "reviewer": "Claude",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "test/culvert/README.md",

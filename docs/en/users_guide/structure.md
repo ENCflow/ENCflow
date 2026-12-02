@@ -866,9 +866,13 @@ use).
   at the top of this chapter).
 - **Sluice gates and pumping stations at the crossing are added separately**: a sluice is a gated culvert
   (`culv_gate_rule`, `culv_flap`), a pumping station is a pump.
-- The two rivers cannot be given two water surfaces, one above the other, in the same cell. No test or example has yet
-  checked this representation of a crossing; the discharge law above is tested by
-  [test/culvert](../../../test/culvert/en/README.md).
+- The two rivers cannot be given two water surfaces, one above the other, in the same cell.
+- The verification case [test/crossing](../../../test/crossing/en/README.md) checks, with two rivers of still water, that
+  the depth of the river occupying the crossing does not change, that the discharge follows the discharge law, and that
+  the volume is conserved. In the bad examples lacking the separation (the river passing under touches the river at the
+  crossing directly, or the levee is removed), the water of the two rivers mixes. Rivers with flow and the full-pipe
+  regime are not checked (the discharge law including the full pipe is checked by
+  [test/culvert](../../../test/culvert/en/README.md)). There is no example of a real crossing yet.
 
 ## Output and monitoring
 
