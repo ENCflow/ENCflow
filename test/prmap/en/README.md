@@ -129,3 +129,10 @@ np = 1, 2 and 4 all items pass as well, the Log.txt of all configurations is
 byte-identical to the serial run, and the Pr output of the runoff-rate configurations is
 byte-identical between np = 4 and the serial run (also with an -Og -fcheck=all build, the
 serial run and np = 2 agree without out-of-bounds accesses).
+
+**Time column (2026-12-02; developer.md §160)**: with the code before the change, the Log rows and FILENUMBER.csv rows of
+long_h at 1000 hours or more were `***:00:00.00`, and those of long_y at 1 million hours or more were `***:00:**.00` and
+`***:**:**.00` (the minutes and seconds also broken by integer overflow), and the 6 items of the time column failed. After
+the change all items pass, and the Log.txt and FILENUMBER.csv of the other 14 configurations (including save and restart)
+are byte-identical before and after the change. With MPI np = 2 all items pass as well, and the Log.txt of all
+configurations including long_h and long_y is byte-identical to the serial run.

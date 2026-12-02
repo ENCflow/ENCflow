@@ -6359,8 +6359,8 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "f12c38c7bcd4de86113a1e840f29b5f8039dcd34865addb45d48e72238b0b07f",
-      "target_sha256": "45d283baab02007c485a0ff676218c5b300bb5821dcc568998f337919d959197",
+      "source_sha256": "79707423733481926143da2459221ea7fe7019597fccd0257bcedb305a185304",
+      "target_sha256": "692a6b5597fb6fde9c5662e009703c46af8010452771069ec874189502391e91",
       "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
