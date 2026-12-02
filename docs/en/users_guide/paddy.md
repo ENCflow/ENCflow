@@ -1,15 +1,21 @@
-# Paddy-field dams (restricting the outlets of rice paddies; fn_paddy)
+# Paddy-field storage and paddy-field dams (storage of rice paddies and restriction of their outlets; fn_paddy)
 
 > English mirror of docs/users_guide/paddy.md. The Japanese file is the master copy.
 
 [Back to the User's Guide index](../users_guide.md)
 
-A **paddy-field dam** (*tambo dam*) is a measure in which a plate that restricts the outflow (a hole or a
-notch) is fitted to the outlet (drainage box) of a rice paddy, so that the water of a heavy rain is stored
-for a while inside the levees and the peaks of the drains and rivers downstream are lowered[^maff2026]. This
-feature puts the storage of paddy fields and the discharge laws of their outlets on the grid, so that you
-can estimate how the runoff and the inundation change with the adoption ratio (the share of paddy fields
-made into paddy-field dams), the type of device and the ponding before the rain.
+This feature computes **paddy-field storage** (rice paddies holding rainwater for a while inside their levees
+and releasing it slowly through their outlets) on the grid. It puts the storage of paddy fields and the
+discharge laws of their outlets on the grid, so that you can estimate how the runoff and the inundation change
+with the adoption ratio, the type of device and the ponding before the rain.
+
+A **paddy-field dam** (*tambo dam*) is a measure that strengthens this storage: a plate that restricts the
+outflow (a hole or a notch) is fitted to the outlet (drainage box) of a rice paddy, so that the water of a heavy
+rain is stored for a while inside the levees and the peaks of the drains and rivers downstream are lowered. It
+is not a facility like a dam or a retention basin[^maff2026]; the plate only restricts the flow, and no release
+is operated as at a dam. This feature treats paddy fields with normal outlets (class 1) and paddy-field dams
+(class 2) separately; with an adoption ratio (the share of paddy fields made into paddy-field dams) of 0, it
+represents only the storage that paddy fields have anyway.
 
 There are two representations of the paddy fields, matched to the grid size and chosen by the input.
 
@@ -365,7 +371,7 @@ most half the difference of the levels of the two sides in one step (to prevent 
 | sed in `paddy.csv` (only when the two-way mode is combined with suspended sediment `f_suspend`; after c1 and c2) | accumulated deposit on the field surface of the suspended sediment of the water that entered the tanks from the surface (m³, volume of solids) |
 | catch in `paddy.csv` (only when the catchment fraction `fn_pd_catch` is given; after c1, c2 and sed) | accumulated rain of the catchment that entered the tanks (m³; rain is the rain on the paddy fields, and residual closes including catch) |
 | cdep in `paddy.csv` (only when the two-way mode, suspended sediment and two-phase partitioning `wq_kd` are combined; the last column) | accumulated particulate part of the substance of the water entering the tanks that was dropped on the field surface (g): the particulate amount caught by the paddy fields |
-| mass_paddy_g and out_paddy_perc_g in `wq.csv` (only in runs with paddy-field dams; 2 columns added after the basic columns. In runs that specify the solubility `wq_csat` or the concentration of water entering from the sea `wq_sea_conc`, those columns follow them) | current mass of the pools of the tanks of A (g; 0 for B, whose plot water is counted in the surface `mass_surface_g`), accumulated substance that left the system with the decrease in depth (g) |
+| mass_paddy_g and out_paddy_perc_g in `wq.csv` (only in runs with fn_paddy; 2 columns added after the basic columns. In runs that specify the solubility `wq_csat` or the concentration of water entering from the sea `wq_sea_conc`, those columns follow them) | current mass of the pools of the tanks of A (g; 0 for B, whose plot water is counted in the surface `mass_surface_g`), accumulated substance that left the system with the decrease in depth (g) |
 
 The accumulated values in `paddy.csv` start at the beginning of the run (at the restart when restarted). The
 ponding depths of the paddy tanks are saved with the state (`f_state_save`) in the private file `paddy.dat` and

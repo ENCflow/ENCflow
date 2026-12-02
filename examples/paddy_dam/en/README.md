@@ -13,7 +13,7 @@ all paddy fields have normal outlets and when they are made into paddy-field dam
 downstream half).
 
 **The same district, the same rain and the same pumping station are computed with the two ways (representations) in
-which ENCflow represents paddy-field dams.**
+which ENCflow represents paddy-field storage.**
 
 - **Representation A (Δx = 30 m)**: a representation that does not resolve the plots (for coarse grids). The paddy
   fields in a cell are represented as subgrid tanks set by the paddy area fraction and the adoption ratio.
@@ -92,7 +92,7 @@ drains). The exchange between the surface water and the paddy fields can be chos
 puts only the rain on the paddy fields into the tanks (the water of the drains does not return to the paddy fields). The
 **two-way** mode (`f_pd_exchange = 1`) also lets water enter the paddy fields by backflow through the outlets and when
 the surface level rises above the levees ("Relation to the surface water" in the user guide chapter
-[Paddy-field dams](../../../docs/en/users_guide/paddy.md)). This example solves representation A in both modes.
+[Paddy-field storage](../../../docs/en/users_guide/paddy.md)). This example solves representation A in both modes.
 
 In **representation B (Δx = 10 m)**, the ponding of a plot is the water depth of the shallow water flow itself. Water
 enters or leaves a plot only by overflow above the levee crest (field surface + 0.30 m) and through its outlet. When the
@@ -292,7 +292,7 @@ Table 4 (where the water went up to 48 h, m³; rain on the district 125,194 m³)
   are close to representation B (0.51 m), and the one-way mode (0.44 m) comes out smaller.
   - In the one-way mode the surface water also spreads and is stored over the paddy part of the cells, so the flood level
     is underestimated ("Limits of accuracy" in the user guide chapter
-    [Paddy-field dams](../../../docs/en/users_guide/paddy.md)).
+    [Paddy-field storage](../../../docs/en/users_guide/paddy.md)).
   - The two-way mode keeps the surface water below the levee crest on the non-paddy area only and also represents the
     water of the drains returning into the paddy fields through the outlets (backflow 13,000 m³; 11,000 m³ in
     representation B).

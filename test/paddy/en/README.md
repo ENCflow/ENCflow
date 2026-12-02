@@ -1,9 +1,9 @@
-# test/paddy — verification of paddy tanks, resolved plots and outlet device laws of paddy-field dams
+# test/paddy — verification of the paddy tanks, resolved plots and outlet device laws of paddy-field storage
 
 > English mirror of test/paddy/README.md. The Japanese file is the master copy.
 
 This case verifies the subgrid tanks on the paddy area fraction of each cell and the device laws of the outlets of
-[paddy-field dams](../../../docs/en/users_guide/paddy.md) (`fn_paddy`; developer.md §127). The water balance of one
+[paddy-field storage](../../../docs/en/users_guide/paddy.md) (`fn_paddy`; developer.md §127). The water balance of one
 plot has exact and reference solutions, so the mean ponding depths in the ledger `paddy.csv` of the model are
 compared with them. `Check_paddy.py` rewrites the device laws independently (the chord-width integral of a
 circular hole is computed directly by Gauss–Legendre quadrature, while the model uses a table and an expansion)
