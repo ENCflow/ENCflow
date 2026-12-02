@@ -114,7 +114,12 @@
 !                            of the area is approximated)
 !     culv_gate_ref(n)     : reference cell of the opening rule
 !                            (0: in-side representative, 1: out-side
-!                            representative = river side. Default 1)
+!                            representative = river side. Default 1,
+!                            2: the cell given by culv_gate_cell)
+!     culv_gate_cell(:,n)  : reference cell (i, j) for culv_gate_ref = 2,
+!                            inside the region mask. For example when the
+!                            outlet is the top of a ramp and the gate should
+!                            close with the level of the floor below
 !   Discharge law (3 regimes; Sec. 22):
 !     no flow      : upstream depth zero or below, or upstream level at
 !                    or below the downstream invert elevation

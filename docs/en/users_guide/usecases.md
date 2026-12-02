@@ -267,8 +267,8 @@ in Part I of the user's guide.
   between them), and join the stairs and entrances by culverts (crest of the entrance = ground + step or flood barrier,
   downstream side = floor of the lower floor). Ramps of parking garages are solved by cells and joined only at the hump of
   the entrance. Read the inflow at each entrance from the flow ledger of the structures.
-- Ceilings are represented by a gate rule that closes a stair culvert at the ceiling of the floor below (it only stops the
-  inflow into a full floor; the pressurized flow inside a full floor and the ceilings of ramps are not represented). The flow on
+- Ceilings are represented by a gate rule that closes a stair or ramp culvert at the ceiling of the floor below (it only stops
+  the inflow into a full floor; the pressurized flow inside a full floor is not represented). The flow on
   and below the stairs (momentum), doors, shutters, air and the evacuation of people are not represented. The stair inflow formulas of the literature scatter
   by −27 to +18 % (check with the weir coefficient culv_cw).
 

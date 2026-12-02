@@ -65,7 +65,7 @@ on the lower parking level P2.
 | Flow on each underground floor | Each floor is solved directly as shallow-water cells. The six floors are placed at separate locations of one grid, with cells outside the region mask between them (floors side by side; "Joining several floors" in [internal hydraulic structures](../../../docs/en/users_guide/structure.md#joining-several-floors-underground-malls-and-parking-garages)) |
 | Inflow down the stairs | Culverts (Honma weir formula on the depth above the crest of the entrance). When the water level of the lower floor exceeds the crest, submerged overflow and reverse flow |
 | Ramps of the parking garage | The ramp is placed as cells inside the block of the lower floor; only the hump at the entrance is joined by a culvert |
-| A lower floor filled up to its ceiling | Gate rule of the stair culverts (opening 1 → 0 as the level of the lower floor rises from 0.1 m below its ceiling to the ceiling). No more water enters a full floor, and the water collects on the floor above |
+| A lower floor filled up to its ceiling | Gate rule of the stair and ramp culverts (opening 1 → 0 as the level of the lower floor rises from 0.1 m below its ceiling to the ceiling; for the ramps, the level at a cell on the flat floor of the lower floor). No more water enters a full floor, and the water collects on the floor above |
 | Inflow at each entrance | Flow ledger of the structures `result_<case>/structures/culvert000n.csv` |
 
 ![Model setup](figs/setup.png)
@@ -105,11 +105,13 @@ minute, flow ledger every 30 seconds. Roughness coefficient 0.015 (pavement and 
 The height of the openings is 2.5 m for stairs and 2.2 m for ramps; the water never reaches it, so the
 inflow is always set by the free-surface weir formula.
 
-The stair entrances have a gate rule that closes when the floor below has filled up to its ceiling
-(`culv_gate_ref = 1` takes the level at the outlet's representative cell, on the lower floor, and `culv_gate_rule`
-turns the opening from 1 to 0 between 0.1 m below the ceiling and the ceiling). The 0.1 m makes the gate open and
-close smoothly; it is our own choice. The ramps (R1, R2) do not have it, because the representative cell of their
-outlet is at the top of the ramp, higher than the ceiling of the floor below.
+The entrances of the stairs and ramps have a gate rule that closes when the floor below has filled up to its
+ceiling (`culv_gate_rule` turns the opening from 1 to 0 as the reference level rises from 0.1 m below the ceiling
+to the ceiling). The 0.1 m makes the gate open and close smoothly; it is our own choice. For the stairs, the
+reference level is the level at the outlet's representative cell, on the lower floor (`culv_gate_ref = 1`). For
+the ramps, the representative cell of the outlet is at the top of the ramp, higher than the ceiling of the floor
+below, so the reference is the level at a cell on the flat floor of the lower floor (`culv_gate_ref = 2` and
+`culv_gate_cell`; for R1 a cell of P1 and for R2 a cell of P2, about 15 m from the foot of the ramp).
 
 **Inflow from the river**: each of the two streets at the north end (20 m wide) receives a discharge that
 rises to 12 m³/s in 15 minutes, stays for 30 minutes and returns to 0 in 30 minutes (75,600 m³ in total for
@@ -125,7 +127,7 @@ the two). The south end is a free outflow.
 | cwhigh | weir coefficient `culv_cw` = 0.385 for the stairs (E1–E7, S1–S4) (step-drop formula μ = 0.544) |
 | cwlow | likewise 0.29 (the value fitted to the NILIM formula at overflow depths of 0.2–0.3 m) |
 | big | inflow from the river tripled (36 m³/s; an example in which underground floors reach their ceilings) |
-| bigopen | as big, but without the gate rule of the stairs (for comparison with a run that does not represent ceilings) |
+| bigopen | as big, but without the gate rule of the stairs and ramps (for comparison with a run that does not represent ceilings) |
 | 1m | Δx = 1 m (dt = 0.05 s; to check the dependence on the grid) |
 
 ## How to run
@@ -235,7 +237,7 @@ Panel (b) of the figure is the volume underground over time.
 ![Highest water level on each floor and its ceiling](figs/floors.png)
 
 Highest water level on each floor (solid: base case; dashed: case big with three times the river inflow; dotted: case
-bigopen, big without the gate rule of the stairs). The grey band is above the ceiling.
+bigopen, big without the gate rule of the stairs and ramps). The grey band is above the ceiling.
 
 - In the base case no floor reaches its ceiling (the closest is the parking level P2, 1.89 m below its ceiling).
 - With three times the inflow (big), the maximum depth on the ground becomes 0.78 m and 27,751 m³ enters the
@@ -247,9 +249,11 @@ bigopen, big without the gate rule of the stairs). The grey band is above the ce
   collects on the concourse. The total volume entering the underground is the same, and the roughly 5,000 m³ piled up
   above the ceiling is water that in reality would collect on the concourse. Without the gate rule, the flooding of the
   floors above is greatly underestimated.
-- The lower parking level P2 is reached by a ramp, which cannot have the gate rule, so after reaching its ceiling at
-  78 minutes it slightly exceeds it (+0.05 m). The mean depth at the stalls exceeds 0.6 m at 27 minutes, and the cars are
-  submerged up to the ceiling.
+- On the lower parking level P2 the level reaches 0.1 m below the ceiling at 71 minutes, the ramp R2 starts to close
+  (with a cell on the floor of P2 as the reference), and the level stops at the ceiling (0.4 cm below it on average
+  after 2 hours; in bigopen, without the gate rule, it rises to 5 cm above the ceiling). The 104 m³ that does not
+  enter P2 collects on the upper level P1, whose level rises by 5 cm. The mean depth at the stalls exceeds 0.6 m at
+  27 minutes, and the cars are submerged up to the ceiling.
 
 ### Notes for reading the results
 
@@ -271,9 +275,10 @@ bigopen, big without the gate rule of the stairs). The grey band is above the ce
 - **Ceilings and the flow after a floor is full**: the shallow-water flow does not know about ceilings, so the
   inflow into a full floor is stopped by the gate rule that closes at the ceiling. The pressurized flow inside a
   full floor (flow pushed through it to another exit, or pushed back up the stairs) and the air trapped in the
-  high parts under the ceiling are not represented. The parking garage reached by ramps cannot be closed, so its
-  results after the ceiling is passed cannot be used (P2 in case big). Pond models of underground malls represent
-  the storage above the ceiling by a narrow slot (Inoue et al. 2002).
+  high parts under the ceiling are not represented. The closing follows the level at a single cell, so while the
+  water surface is not flat, other places slightly exceed the ceiling (up to 1 cm on the platform and P2 in case
+  big). Pond models of underground malls represent the storage above the ceiling by a narrow slot (Inoue et al.
+  2002).
 - **Flow on and below the stairs**: the stairs are only the weir formula at the entrance; the depth and
   velocity on the stairs (the difficulty of evacuation) are not computed (estimate them in post-processing
   from the discharge per metre of width). Water that drops down the stairs is added to the exit cells
@@ -298,7 +303,8 @@ bigopen, big without the gate rule of the stairs). The grey band is above the ce
   `gen_data.py`).
 - Weir coefficient (`culv_cw`) and width (`culv_width`) of the stairs.
 - How far below the ceiling the gate rule starts to close (`culv_gate_rule` in `param.txt`; 0.1 m; change `GATE_BAND` in
-  `gen_data.py` to match).
+  `gen_data.py` to match), and the reference cells of the ramps (`culv_gate_cell`; change `GATE_PT` in `gen_data.py`
+  to match).
 - Position and number of the stairs and ramps (`LINKS` in `gen_data.py`). Shape of each floor (`cell`).
 - Drainage pumps underground: a `&list_struct_pump` from cells of the lowest floor to cells on the ground
   (or out of the domain).
