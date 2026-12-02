@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "4ef024a66c7fd3d1bdb45d87ff1389880c312d6193140a95447aa2ab2abffb00",
-      "target_sha256": "24c6f480f299bc4354c4e84ceed353521f9dadc6a2fdf08919a1e6e4e753ffa4",
-      "reviewer": "Claude (Claude Code session; added the section 'Why not choose ENCflow' (5 items) after 'Why choose ENCflow' in both versions, compared item by item; links and anchors checked)",
+      "source_sha256": "8de6e2ce510c73bde457e7f21c99bbb17464f2968df7510c265d00cf5f1b41e5",
+      "target_sha256": "3e7e603bbc0279e7b8750ea1f509b78a7e282d35a4a12da7083fed0cce7deb68",
+      "reviewer": "Claude (Claude Code session; item 'Plenty of examples ready to run' in both versions, compared sentence by sentence (Japanese count of verification cases reworded to 120 以上 = more than 120 after merging main); links checked)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "TRADEMARKS.md",
