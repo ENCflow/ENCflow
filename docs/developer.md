@@ -93,7 +93,7 @@
 ### 降雨・気象・蒸発散・雪氷
 
 - 現行: [降雨・気象](users_guide/forcing.md)・[降雨・気象のモデルの解説](users_guide/forcing_models.md)・[氷河](users_guide/glacier.md)。既定値は [§65](developer/065.md)・[§66](developer/066.md)
-- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)
+- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§159](developer/159.md)(例題 snowmelt_frost。積雪の断熱と凍土で春の出水が変わる。凍土・積雪のモデルの限界)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)
 
 ### 地下水・淡塩
 
@@ -176,7 +176,7 @@
 ### 例題・教材・データ
 
 - 現行: examples/README.md・tutorials/
-- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)・[§155](developer/155.md)(例題 tidal_aquifer。潮汐法と地下ダムの止水壁を挟む潮汐応答、塩水化した帯水層に壁を造る)・[§156.5](developer/156.md)(例題 underground_mall。地上と地下の 6 つの階を 1 枚の格子に並べる。止水板・堰の係数・格子による違い)・[§158](developer/158.md)(例題 river_bank_storage。洪水による河岸貯留を線形の理論と比べ、効く条件と効かない条件を並べる)
+- 記録: [§104](developer/104.md)(examples/benchmark の再構築)・[§109](developer/109.md)・[§111](developer/111.md)・[§115](developer/115.md)・[§117](developer/117.md)(例題 source_area の作成と検討)・[§120](developer/120.md)(例題 joganji_flume。公開の実験データとの比較)・[§124](developer/124.md)(例題 tsunami_meander。論文の図から読んだ計測値との比較)・[§125](developer/125.md)(例題 coastal_compound_flood。沿岸の町の複合浸水)・[§126](developer/126.md)(例題 snow_avalanche。雪崩の設定の型の見直し)・[§131](developer/131.md)(例題 confluence_backwater。合流点の背水による支川の氾濫)・[§135](developer/135.md)(例題 coarse_channel。粗い格子で川を表す表し方の系統的な確かめ。§135.6 で占有率で作る河道マスクを中心に組み替え)・[§138](developer/138.md)(例題 coarse_channel の系列 fmin と、幅を使う例題の注記)・[§140](developer/140.md)(例題 debris_fan_flume。論文の図から読んだ値との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam に、侵食を動ける粒径階に限る f_dbsel のケース)・[§147](developer/147.md)(例題 toce_urban。公開の実験データとの比較、格子の大きさと向きへの依存、拡散項、建物を空隙率で表す粗い格子)・[§150](developer/150.md)(例題 debris_dam のケースを組み直す: 形成と決壊を保存と再開で続け、文書を 2 つに)・[§153](developer/153.md)(例題 reservoir_sediment。観測の範囲・経験式・モデル自身の理論値との比べ)・[§155](developer/155.md)(例題 tidal_aquifer。潮汐法と地下ダムの止水壁を挟む潮汐応答、塩水化した帯水層に壁を造る)・[§156.5](developer/156.md)(例題 underground_mall。地上と地下の 6 つの階を 1 枚の格子に並べる。止水板・堰の係数・格子による違い)・[§158](developer/158.md)(例題 river_bank_storage。洪水による河岸貯留を線形の理論と比べ、効く条件と効かない条件を並べる)・[§159](developer/159.md)(例題 snowmelt_frost。同じ雪の量で、地面の凍り方と雪の降る時期を変える)
 ## 全節の一覧
 
 - [§1](developer/001.md) 実数精度の方針
@@ -337,3 +337,4 @@
 - [§156](developer/156.md) 地下空間の浸水: 階を並べた格子と階段の堰、構造物の流量の台帳、カルバートの堰の係数(2026-12-01。利用者の提案と選択)
 - [§157](developer/157.md) 河床交換能の漏水係数形 f_gwbed = 2 と、洪水による河岸貯留の検定 test/gwbank(2026-12-02。機能の追加。f_gwbed = 0・1 はビット一致。利用者の相談「河岸貯留は世界的に重要なテーマか。例題化する価値はあるか」「k_bed の拡張は重たい？」と指示「推奨で進めてください」)
 - [§158](developer/158.md) 例題 river_bank_storage: 洪水による河岸貯留の効く条件と効かない条件(2026-12-02。利用者の指示「例題に進めてください」。計算本体は変えていない)
+- [§159](developer/159.md) 例題 snowmelt_frost: 融雪・凍土と春の出水(2026-12-02。利用者の依頼「同じ雪の量でも、地面の凍り方で出水はどう変わるか、に関する例題を作りたい」と選択「全て推奨で進めてください」。計算本体は変えていない)

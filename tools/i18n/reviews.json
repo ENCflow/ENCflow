@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "2a35a03e221f7d5e90604a13458b2e7591c10d638b0a48cc9d612b2325f48783",
-      "target_sha256": "52851cf3c493f9826aa44254c806b8e41a09ebf686f6280d960076d762be0f41",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
+      "source_sha256": "6697ffd11792528cdb35bf5247ab57c9c336fe9cdb11f42cf5d79e36ad089665",
+      "target_sha256": "2eb1aefd80275785873440a4293a29a0e3b1b1262095efeff9a8453456c3de31",
+      "reviewer": "Claude (Claude Code session; changed rows and key points compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -941,9 +941,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "d007f694a1b39abfebd223be3a54adde6d9ec9fec4655c3260bc12f9eca8785f",
-      "target_sha256": "1073cf7c197c16b25058550048bd75030aa6daaa2c64e53451168185abf07365",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
+      "source_sha256": "60d8d7686fcb98226a66ef1ecfbf3cae59241d0643032c473d8675e30bc883a2",
+      "target_sha256": "f13f39393fbae8c1e49a65e9d7702b1ee41ae219557c210f165d84ed48d36a2b",
+      "reviewer": "Claude (Claude Code session; changed rows and key points compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -4096,6 +4096,51 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-25"
+    },
+    {
+      "source": "examples/snowmelt_frost/README.md",
+      "target": "examples/snowmelt_frost/en/README.md",
+      "source_sha256": "1bc7dac17a25beb399d060d25bb585a5cd163e6e1cf0036eabd2a94636eac119",
+      "target_sha256": "cc4b2e95211233fcc39f6e414e8eebb202fdcc4ae68edbddfca4c3a664e31ba9",
+      "reviewer": "Claude (Claude Code session; written together with the Japanese source and compared side by side; numbers checked against the model runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/snowmelt_frost/figs/mechanism.png",
+      "target": "examples/snowmelt_frost/en/figs/mechanism.png",
+      "source_sha256": "849ada5ac1e02c4d9f37a0702d69290200e7fbc66570863c5b6059e2d722bfa3",
+      "target_sha256": "f62b4483bf03b9d8296b1168260d21d79d77225546ee7ae795473d8ee6567813",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/snowmelt_frost/figs/setup.png",
+      "target": "examples/snowmelt_frost/en/figs/setup.png",
+      "source_sha256": "ba71d60a9bfcc2b2cb255fd495aac43aafb63f13b01ad51785b0da88a1db6962",
+      "target_sha256": "6ccbd261470bfbd6cb1ed4158e14f9c2d513c43039a3817b6d70999592ea19b6",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/snowmelt_frost/figs/spring.png",
+      "target": "examples/snowmelt_frost/en/figs/spring.png",
+      "source_sha256": "89fd3ac7d80311e6b6d4286bb2851086ec3d2220df523d47f92b5b24c980746b",
+      "target_sha256": "79b12de6d3bf921052749e7de34d4d922a0eaf74b53b043037e21a6c0ba831f6",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/snowmelt_frost/figs/winter.png",
+      "target": "examples/snowmelt_frost/en/figs/winter.png",
+      "source_sha256": "7aa418f102a0846b6f608319cc283d3b8c6149ecaf4ec21b8a0a7530405a2d8f",
+      "target_sha256": "ce051fd826a58f0ca979a7af7d35ac4d1402e13d8235af95cafb1b917abb5111",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "examples/source_area/README.md",

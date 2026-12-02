@@ -751,8 +751,8 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | — |
-| [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [test/frost](../../test/frost/README.md) |
+| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md) |
+| [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/frost](../../test/frost/README.md) |
 | [氷河湖決壊洪水(GLOF)](#uc-glof) | [氷河](glacier.md)+[河道](channel.md) | — |
 | [氷河の成長・後退と谷の侵食](#uc-glacier) | [氷河](glacier.md) | [glacier_valley](../../examples/glacier_valley/README.md)<br>[test/glacier](../../test/glacier/README.md) |
 | [雪崩(流れ型)の到達範囲・堆積](#uc-avalanche) | [土砂・地形変化](geomorph_applications.md#5-雪崩流れ型) | [snow_avalanche](../../examples/snow_avalanche/README.md)<br>[test/avalanche](../../test/avalanche/README.md) |
@@ -764,10 +764,14 @@
 
 <a id="uc-snowmelt"></a>**融雪出水・融雪と降雨**
 - 積雪・融雪 fn_snow と気温(減率)。度日法(エネルギー収支法は未実装)。
+- 融雪水は地表の水に加わり、浸透と凍土([地下水](gwflow.md))で、すぐ出る分と土層を通って遅れて出る分に分かれる。積雪の中の
+  水の保持・再凍結と、雨の熱による融雪は扱わない([snowmelt_frost](../../examples/snowmelt_frost/README.md))。
 
 <a id="uc-frozen-soil"></a>**凍土による浸透の抑制(凍った地面の上を流れる融雪水)**
 - f_gwfrost = 1(fro_fifull は既定 20 °C·day。fro_swe0 で積雪の断熱、fro_fi0 で凍った状態から始める)と気温(と積雪)。
 - 度日ベースの凍結指数で浸透能を下げる最簡のモデル(地温・凍結深は解かない)。fro_fifull が実質の校正点。
+- 積雪の断熱 fro_swe0 は凍結も解凍も遅くする: 雪の前に凍った地面は春まで残り、寒くなる前に雪が積もれば凍りにくい。結果は
+  fro_swe0・fro_fmin に強く依存し、凍る前の土の水分による違いは計算しない([snowmelt_frost](../../examples/snowmelt_frost/README.md))。
 
 <a id="uc-glof"></a>**氷河湖決壊洪水(GLOF)**
 - 氷河湖を湛水した地形で表し、決壊を破堤の時系列で与える。決壊のきっかけと拡大は入力で与える。
