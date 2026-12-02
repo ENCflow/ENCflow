@@ -123,6 +123,7 @@ in Part I of the user's guide.
 | [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
 | [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
+| [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | — |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | — |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
@@ -160,6 +161,14 @@ in Part I of the user's guide.
   than the one-dimensional momentum theory and depends on the grid.
 - On coarse grids, the way the channel mask is made changes the confluence level and the overtopping volume a lot
   ([Channels](channel.md#making-the-channel-mask-and-width-coarse-grids)).
+
+<a id="uc-river-crossing"></a>**Rivers crossing at different levels (inverted siphons, aqueducts)**
+- Give the crossing cells to one river, and join the cells just before and just after the crossing of the other river by a
+  single culvert (the water moves without passing the cells in between). Put non-channel cells between the two rivers so that
+  they do not touch even diagonally, and separate them by levees or ground elevation.
+- The delay and storage in the conduit and the momentum at the outlet are not represented (they do not matter for a crossing of
+  a few tens of meters; long tunnels and underground rivers are out of scope). An aqueduct is approximated by the weir formula,
+  without the friction in the trough.
 
 <a id="uc-levee-system"></a>**Open levees, overflow levees, secondary levees and ring levees**
 - Virtual levee walls (fn_bank, bank0) and openings (f_bank_opening). Give the overflow width, crest height and opening

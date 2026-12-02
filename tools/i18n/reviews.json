@@ -545,9 +545,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "7691f1a6ba49cf936913fd9161b7674fcdd43ea0d3800a6941238556b9126da4",
-      "target_sha256": "124fd2fe7ee8e1542808b625214bd2ca59ff02d4265d32c53d72dc4d35e16b1e",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "42efbcc1456c75f636e72bcd64a8d66bc6f298fe28faac6ef8e1453e2d06941c",
+      "target_sha256": "1e5e081a81fe364a30b5efbf23727eb498a4eaf992e5c6ba1ff4742f0dc4b8ba",
+      "reviewer": "Claude",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "6697ffd11792528cdb35bf5247ab57c9c336fe9cdb11f42cf5d79e36ad089665",
-      "target_sha256": "2eb1aefd80275785873440a4293a29a0e3b1b1262095efeff9a8453456c3de31",
-      "reviewer": "Claude (Claude Code session; changed rows and key points compared side by side with the Japanese source)",
+      "source_sha256": "9ca40e9964742e051741283ceab9037c11d39ea2878d7989e3f72d813078b77d",
+      "target_sha256": "42541d472242ab6be5dbda3e4151297edf53a4387fd75e14bddda5431bad16dc",
+      "reviewer": "Claude",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },

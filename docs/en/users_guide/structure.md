@@ -772,6 +772,104 @@ drops), where the water surface becomes flat as the floor fills.
   geography. Specify measurements on underground floors by cell indices.
 - Up to 50 culverts per type, and up to 999 cells per culvert.
 
+## Rivers crossing at different levels (inverted siphons, aqueducts)
+
+Where two rivers cross one above the other without meeting (one river passes under the other through a bottom
+culvert or inverted siphon, or over it on an aqueduct, as at the crossing of the Shinkawa and the Nishikawa in
+Niigata City), represent the crossing by **letting one river "jump" through a single culvert**. A cell can hold only
+one water surface, so the crossing cells are given to one river (the river on the grid), and the other river (the
+river through the culvert) moves its water from the cell A just before the crossing to the cell B just after it,
+without passing the cells in between (developer.md §161).
+
+```
+        river passing under (upstream)          river passing under (downstream)
+  ■ ■ ■ ■ [A] □ ║ river on the grid ║ □ [B] ■ ■ ■ ■
+             │   (flows on the grid)    ↑
+             └────── culvert A→B ───────┘      □ = non-channel cells (embankment, levee)
+```
+
+**Which river goes on the grid**: the crossing cells belong to the river whose flow you want the grid to solve
+(usually the larger river, or the river whose flooding you want to see). The other river goes through the culvert.
+The choice does not depend on which river is physically on top.
+
+| Parameter | Value to give |
+|---|---|
+| `culv_in_cell` | The cell A before the crossing (upstream side of the river passing under). The first cell is the representative cell, whose level sets the discharge |
+| `culv_out_cell` | The cell B after the crossing (downstream side). Split it into several cells when the discharge is large (see the cautions below) |
+| `culv_width` / `culv_height` | The cross-section B×D of the bottom culvert. For an aqueduct, the width B and a large D that never fills |
+| `culv_zin` / `culv_zout` | The invert elevations of the inlet and the outlet |
+| `culv_length` | The length of the bottom culvert (used for the friction loss when flowing full) |
+| `culv_flap` | 1 to stop backflow from the downstream side (by default the flow goes both ways, from the higher level to the lower) |
+
+```
+&list_struct_culvert
+  culv_in_cell(:,1,1)  = 101, 54     ! A, before the crossing
+  culv_out_cell(:,1,1) = 105, 54     ! B, after the crossing
+  culv_out_cell(:,2,1) = 105, 55
+  culv_width(1)  = 10.0              ! width B (m)
+  culv_height(1) = 4.0               ! height D (m)
+  culv_zin(1)  = -1.20               ! inlet invert (m)
+  culv_zout(1) = -1.30               ! outlet invert (m)
+  culv_length(1) = 60.0              ! length of the bottom culvert (m)
+/
+```
+
+(The cell indices and dimensions only show the format; they are not the data of a real structure.)
+
+**What happens in each step**: the discharge Q is set from the levels at the representative cells of A and B (the
+three regimes of [Culverts](#culverts-list_struct_culvert)); Q·Δt is taken from the cells of A (no more than the water
+in A) and the same volume is added to the cells of B. No water enters the cells in between, so the water of the two
+rivers does not mix. The volume taken and the volume added are the same, so the total water is conserved exactly
+(also with MPI when A and B are handled by different ranks). The volume moved in one step is limited to the volume
+that fills half the level difference between A and B, which prevents back-and-forth oscillation.
+
+**What must be set**
+
+- **Keep the two rivers apart on the grid**: the virtual levee walls of [Channels](channel.md) stand only between
+  channel cells and non-channel cells, never on the edges between two channel cells. Put at least one non-channel
+  cell between A or B and the cells of the crossing river. The ENC grid exchanges water with diagonal neighbors too,
+  so **they must not touch diagonally either**. Make the ground elevation or the levee height (`fn_bank`, `bank0`) of
+  the cells in between well above the expected water levels. The same applies when the rivers are represented by the
+  terrain (DEM) without the channel model: the ground elevation of the cells in between separates the two rivers.
+- **Put A and B at the two ends of the gap in the river passing under**: A is the dead-end cell on the upstream side,
+  B the first cell on the downstream side. The water of the river passing under collects in A and reaches B only
+  through the culvert.
+- **Give the outlet enough area**: putting a discharge of design-flood size into a single cell can make the point
+  source on the receiving side too large and the run diverge. Make `culv_out_cell` several cells across the width of
+  the river (for the same reason, do not put a large cross-section on a very fine grid).
+
+**Delay and storage (no tank needed)**: no water is stored in the culvert, and the water reaches B from A in the same
+step. For a crossing a few tens of meters long this omission does not matter. For example, a bottom culvert 10 m wide,
+5 m high and 50 m long holds 2,500 m³ (25 seconds of a discharge of 100 m³/s), and water at 2 m/s passes it in about
+25 seconds as well. This is small against the hours over which a flood hydrograph changes, and it is lost in the
+storage of the channel before and after the crossing. For your structure, estimate the volume in the conduit B·D·L and
+the passage time L/v in the same way. When the volume in the conduit is several minutes of the discharge or more, as
+for diversion tunnels several kilometers long, underground rivers or underground retention reservoirs, the delay and
+storage do matter, and that is outside the representation of this section (no feature has yet been checked for that
+use).
+
+**What cannot be done, and limits of accuracy**
+
+- **No momentum is carried**: water enters B without momentum, as if welling up. The velocity distribution just
+  downstream of the crossing (the jet from the outlet) is not represented. Transects do not measure the discharge, so
+  read the discharge through the crossing from the [flow ledger](#output-and-monitoring)
+  `result/structures/culvert000n.csv`.
+- **The discharge is set by the level at one representative cell**: the level at A drops a little below the mean of
+  the pool because of the flow toward the inlet, and the discharge also depends on the cell size (0.4 % from the
+  analytical solution in the underground test [test/floors](../../../test/floors/en/README.md)).
+- **The approximation of an aqueduct is rough**: while the water surface is free, the discharge is set by the weir
+  formula at the inlet and the friction in the trough is ignored. For a long aqueduct the discharge tends to be
+  overestimated. The discharge law for a bottom culvert (a conduit that may flow full) is as in the
+  [explanation](hydraulics.md#2-culverts-sluices).
+- **Sediment and driftwood are not carried**: the culvert carries the water and the same fraction of
+  [water-quality](wq.md) substances. Suspended sediment and driftwood stay on the side of A ("What a transfer carries"
+  at the top of this chapter).
+- **Sluice gates and pumping stations at the crossing are added separately**: a sluice is a gated culvert
+  (`culv_gate_rule`, `culv_flap`), a pumping station is a pump.
+- The two rivers cannot be given two water surfaces, one above the other, in the same cell. No test or example has yet
+  checked this representation of a crossing; the discharge law above is tested by
+  [test/culvert](../../../test/culvert/en/README.md).
+
 ## Output and monitoring
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.

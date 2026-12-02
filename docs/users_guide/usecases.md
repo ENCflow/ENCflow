@@ -106,6 +106,7 @@
 | [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
+| [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | — |
 | [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | — |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
@@ -140,6 +141,12 @@
 - 背水の水面形は 1 次元の漸変流の式と合う。合流の損失は 1 次元の運動量の理論より小さく出て、格子で変わる。
 - 粗い格子では、河道マスクの作り方で合流点の水位と越水量が大きく変わる
   ([河道](channel.md#河道マスクと河道幅の作り方粗い格子))。
+
+<a id="uc-river-crossing"></a>**川の立体交差(底樋・水路橋)**
+- 交差点のセルは片方の川に渡し、もう片方は交差点の手前と先のセルをカルバート 1 基でつなぐ(途中のセルを通らずに水が移る)。
+  2 本の川の間には、斜めにも接しないように河道でないセルを挟み、堤防か地盤高で仕切る。
+- 管の中の遅れと貯留、吐口の運動量は表さない(数十 m の交差では効かない。長いトンネル・地下河川は対象外)。水路橋は堰の式で
+  近似し、樋の摩擦を見ない。
 
 <a id="uc-levee-system"></a>**霞堤・越流堤・二線堤・輪中の治水効果**
 - 堤防の仮想壁面(fn_bank・bank0)と開口(f_bank_opening)。越流幅・天端高・開口の位置はデータで与える。
