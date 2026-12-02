@@ -17,7 +17,21 @@
 #           h = 1.2 が全時間で不変、S_grnd = 12×0.2/18 (t >= 300 s)
 #   vert  : 構成 3(param_vert.txt)。鉛直浸透能の置き換え。
 #           S_grnd(t) = (12 K_sv + 6 k_bed) t / 18 = 7e-6 t に全桁一致
-#   使い方: python3 Check_gwbed.py {gain|lined|vert} <result dir>
+#   leak  : 構成 4(param_leak.txt)。漏水係数形(f_gwbed = 2。developer.md §157)の
+#           側方の直列抵抗。エッジの Darcy 流量に f = λd⊥/(λd⊥ + K_sh) が掛かり
+#           (d⊥ = 2 m。軸・斜めのリンクとも)、堤内地と河道の全水頭差 Δ が毎ステップ
+#           Δ ← Δ(1 − 3 c dt) で減る(c = f K_sh sd (l_ax/Δy + l_diag/Δs_diag)/A)。
+#             - Log の cap − S_grnd(= (2/3) c dt Δ)の出力ごとの比が
+#               (1 − 3 c dt)^(ステップ数) に一致(相対 1e-8。t >= 300 s)
+#             - S_total = 1.2 不変(相対 1e-12)
+#             - プローブの水深から求めた 3 + h_堤内地 − h_河道 = Δ(1 − 2 c dt)
+#               (プローブは 5 桁出力なので絶対 1e-4)
+#   leakvert: 構成 5(param_leakvert.txt)。漏水係数形の鉛直。全セルが河道の
+#           独立した柱で、地下水面が河床から M = K_b/λ より深い間は浸透
+#           (K_b + λh) dt、M 以内になった次のステップで地表の水で満たされる。
+#           S_grnd を同じ漸化式を Python で回した値と比べる(相対 1e-10)。
+#           S_total = 0.5 不変
+#   使い方: python3 Check_gwbed.py {gain|lined|vert|leak|leakvert} <result dir>
 # =====================================================================
 import glob
 import math
@@ -118,8 +132,54 @@ elif mode == "vert":
     for t, ssurf, sg, stot in log:
         chk(f"S_grnd (t={t:6.0f})", sg, (n_bank * ksv + n_chan * k) * t / n_act, 1e-10, 7e-6 * 3600.0)
         chk(f"S_total(t={t:6.0f})", stot, 0.1, 1e-12)
+elif mode == "leak":
+    ksh = 360000.0 / 1000.0 / 3600.0           # K_sh (m/s)
+    lam = 86.4 / 86400.0                       # λ (1/s)
+    dt = 0.25
+    dperp = dy                                 # 界面の法線方向の格子間隔(軸 Δy、斜め Δs/√2 = Δy)
+    f = lam * dperp / (lam * dperp + ksh)
+    c = f * ksh * sd * (l_ax / dy + l_diag / math.sqrt(dx * dx + dy * dy)) / A
+    q = 1.0 - 3.0 * c * dt                     # 1 ステップの Δ の比
+    print(f"  f = {f:.10f}, c = {c:.10e} 1/s, 1 - 3 c dt = {q:.12f}")
+    for t, ssurf, sg, stot in log:
+        chk(f"S_total(t={t:6.0f})", stot, 1.2, 1e-12)
+    late = [(t, cap - sg) for t, ssurf, sg, stot in log if t >= 300.0]
+    for (t0, d0), (t1, d1) in zip(late[:-1], late[1:]):
+        nstep = round((t1 - t0) / dt)
+        chk(f"(cap - S_grnd) ratio ({t0:4.0f}->{t1:4.0f} s)", d1 / d0, q ** nstep, 1e-8)
+    # プローブ: 3 + h_堤内地 − h_河道 = Δ (1 − 2 c dt)、Δ = (cap − S_grnd) / ((2/3) c dt)
+    pc = {round(p[0]): p for p in read_probe(os.path.join(rdir, "probes", "probe0001.csv"))}
+    pb = {round(p[0]): p for p in read_probe(os.path.join(rdir, "probes", "probe0002.csv"))}
+    for t, d in late:
+        k = round(t)
+        if k in pc and k in pb:
+            delta = d / (2.0 / 3.0 * c * dt)
+            chk(f"3 + h_bank - h_chan (t={t:4.0f})", 3.0 + pb[k][1] - pc[k][1],
+                delta * (1.0 - 2.0 * c * dt), 1e-4, 1.0)
+elif mode == "leakvert":
+    kb = 36.0 / 1000.0 / 3600.0                # K_b (m/s)
+    lam = 1.728 / 86400.0                      # λ (1/s)
+    dts = 0.5
+    h, hg, n = 0.5, 0.0, 0
+    expect = {0: 0.0}
+    tend = log[-1][0]
+    while n * dts < tend - 1e-9:
+        if (cap - hg) * lam <= kb * sy:        # 地下水面が河床から M 以内 = つながった河川
+            fx = min(h, cap - hg)
+        else:                                  # 切り離された河川: RIV の式 K_b + λh
+            fx = min((kb + lam * h) * dts, h, cap - hg)
+        fx = max(fx, 0.0)
+        h -= fx
+        hg += fx
+        n += 1
+        if (n * dts) % 1.0 == 0.0:             # 整数秒(Log の時刻)だけを記録する
+            expect[round(n * dts)] = hg
+    print(f"  M = K_b / lambda = {kb / lam:.4f} m (connected when Hg >= {cap - kb / lam * sy:.4f} m)")
+    for t, ssurf, sg, stot in log:
+        chk(f"S_grnd (t={t:6.0f})", sg, expect[round(t)], 1e-10, max(expect[round(t)], 1e-3))
+        chk(f"S_total(t={t:6.0f})", stot, 0.5, 1e-12)
 else:
-    print(f"usage: Check_gwbed.py {{gain|lined|vert}} <result dir> (got '{mode}')")
+    print(f"usage: Check_gwbed.py {{gain|lined|vert|leak|leakvert}} <result dir> (got '{mode}')")
     rc = 2
 
 print(f"Check_gwbed {mode}: {'PASS' if rc == 0 else 'FAIL'}")

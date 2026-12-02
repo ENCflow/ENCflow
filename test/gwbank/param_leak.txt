@@ -1,0 +1,76 @@
+!======================================================================
+! gwbank 構成 leak: 半透水性の河岸を通る河岸貯留(Hall & Moench 1972 の解との比較。漏水係数形 f_gwbed = 2)
+!   構成 open(param_open.txt)と同じ帯・洪水波に、河床交換能の漏水係数形を加える。河床層の透水係数
+!   K_b = 1e-4 m/s(360 mm/h)、漏水係数 λ = K_b/M = 5e-5 1/s(4.32 1/日)、河床層の厚さに当たる
+!   M = K_b/λ = 2 m。河岸の抵抗は帯水層を a = K/λ = 20 m だけ余分に通るのと同じで(Hall & Moench の
+!   streambank leakance)、河道のセルと河岸の最初のセルの間の通水能は K b / (Δy + a) = K b / 25 m。
+!   初めの河道のセルの地下水面は河床から 0.975 m(< M)で、つながった河川として最初のステップで
+!   地表の水から満たされる(漏水係数形の鉛直。浸透能で制限しない)。
+!   Check_gwbank.py leak が、河岸の帯水層の貯留と地下水位を解と比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 15.0                 ! 時間刻み (s)。地下水の側方流の安定条件 18.75 s 以下
+  t0 = 0
+  tt = 432000               ! 計算終了時刻 (s) = 5 日
+  dt_disp = 21600           ! 画面表示の間隔 (s) = 6 時間
+  dt_file = 1800            ! 分布出力の間隔 (s) = 30 分
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'         ! 境界条件の namelist はこのファイル内
+  fn_gwflow = '-'
+  dir_data = 'data_gwbank'
+  dir_result = 'result_leak'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0           ! 河道は 1 セルで、地表の流れは起きない(河岸は乾いて高い)
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 1
+  ny = 201
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)。河道 38.5、河岸 40.0
+  f_masktype = 0
+  fn_rw = 'rw.txt'          ! 河道マスク(北端の 1 行)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'sd.txt'          ! 土層厚 (m)。河道 39.0(底 −0.5)、河岸 40.0(底 0)
+  sy0 = 0.2                 ! 有効間隙率
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  stage_cell(1:2,1,1) = 1, 1
+  fn_stage_val(1) = 'stage.txt'   ! 河道の水位(make_input.py)
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(非河道のセル。河道のセルは漏水係数形の鉛直)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+  f_gwbed = 2               ! 河床交換能の漏水係数形
+  gw_sat0 = 0.975           ! 初めの飽和度(河岸の地下水位 39.0 m)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 360000.0     ! 非河道のセルの浸透能(地表は乾いていて使われない)
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_bed
+  gwbed_k_mmh = 360.0       ! 河床層の透水係数 K_b = 1e-4 m/s
+  gwbed_leak_1d = 4.32      ! 漏水係数 λ = 5e-5 1/s(M = K_b/λ = 2 m、a = K/λ = 20 m)
+/

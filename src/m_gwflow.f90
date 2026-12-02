@@ -18,7 +18,10 @@ module m_gwflow
   !     meteo init 後に m_gwflow_check_meteo で行う。無効時は資源ゼロ)
   !   - 加算的な修飾: f_gwbed(河床交換能。m_gwflow_bed。河道セルの鉛直
   !     浸透能の置き換えと層1側方の河道・非河道間エッジ流量の上限。
-  !     河道マスク fn_rw 必須。静的係数 s%kbed のみで無効時は資源ゼロ。§16.5)
+  !     河道マスク fn_rw 必須。静的係数 s%kbed のみで無効時は資源ゼロ。§16.5)。
+  !     f_gwbed=2 は漏水係数形(静的係数 s%kbed = K_b と s%kbleak = λ。側方は
+  !     直列抵抗の係数、鉛直はつながった河川で補給を制限せず、切り離された河川で
+  !     K_b + λh。Green-Ampt のみ。§157)
   !   - 鉛直の束縛は t_gwflow の手続きポインタ成分(abstract interface +
   !     nopass)。側方は当面単一モデルのため直接呼び出し(第2の側方
   !     モデルが実在した時点でポインタ束へ昇格する。等価リファクタとして
@@ -123,7 +126,7 @@ module m_gwflow
     logical :: c_enabled = .false.   ! 管路連続体層の有効化(f_gwconduit=1)
     logical :: pump_enabled = .false. ! 井戸揚水の有効化(f_gwpump=1)
     logical :: frost_enabled = .false. ! 凍土による浸透抑制の有効化(f_gwfrost=1)
-    logical :: bed_enabled = .false. ! 河床交換能の有効化(f_gwbed=1)
+    logical :: bed_enabled = .false. ! 河床交換能の有効化(f_gwbed=1, 2)
     integer :: idt_gwflow = 1        ! 更新間隔(ステップ数)
     real :: dts = 0.0                ! 実効時間刻み(p%dt * idt_gwflow)(s)
     logical :: initialized = .false.
@@ -235,9 +238,21 @@ subroutine m_gwflow_init(gw, p, g, s)
                       // "(f_gwvertical=1 or 2) or the lateral model (f_gwlateral=1)")
       end if
       gw%bed_enabled = .true.
+    case (2)
+      ! 漏水係数形(§157): 鉛直の作用点は Green-Ampt だけ(地下水面の深さを土層厚と
+      ! 有効間隙率から読む。バケツは容量が土層厚と無関係なので組めない)
+      if (list%f_gwvertical == 1) then
+        call par_stop("list_gwflow: f_gwbed=2 (leakance form) cannot be combined with " &
+                      // "f_gwvertical=1 (bucket); use f_gwvertical=2 (greenampt)")
+      end if
+      if (list%f_gwvertical == 0 .and. .not. gw%lat_enabled) then
+        call par_stop("list_gwflow: f_gwbed=2 requires f_gwvertical=2 (greenampt) " &
+                      // "or the lateral model (f_gwlateral=1)")
+      end if
+      gw%bed_enabled = .true.
     case default
-      call par_stop("list_gwflow: f_gwbed must be 0(none) or 1(bed exchange limit): " &
-                    // itoa(list%f_gwbed))
+      call par_stop("list_gwflow: f_gwbed must be 0(none), 1(bed exchange limit) or " &
+                    // "2(bed leakance): " // itoa(list%f_gwbed))
   end select
 
   ! すべて 0 なら fn を書いたまま一時無効化する経路
@@ -325,7 +340,7 @@ subroutine m_gwflow_init(gw, p, g, s)
   s%gw_active = .true.               ! 質量台帳(S_grnd/S_total)と Log 列の拡張を有効化
   ! 河床交換能(s%kbed の構築。g%rw が全域形であるこの時点で行う。鉛直・側方の
   ! 各モデルは init で kbed を読まないため、順序は calc より前であればよい)
-  if (gw%bed_enabled) call gwflow_bed_init(gw%bed, p, g, s)
+  if (gw%bed_enabled) call gwflow_bed_init(gw%bed, p, g, s, list%f_gwbed)
   if (associated(gw%init)) call gw%init(gw%vert, p, g, s)
   ! 層1の初期地下水(gw_sat0。developer.md §28.17): 初期の地下貯留を hg = gw_sat0・sy0・sd に
   ! する(陸の有効セル。海セル・無効セルには置かない)。容量が sd・sy0 の構成だけ(バケツの

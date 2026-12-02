@@ -953,13 +953,20 @@ subroutine gw_salt_zone(sl, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt
   real :: bc, bn, etac, etan, zetac, zetan, psc, psn, bup, bse, btc, btn, btup
-  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv, dstep
+  real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv, dstep, lkb
+  real :: rdn(1:4)
   real(real64) :: acell, vs
-  logical :: do_bed, do_open, do_load, do_sill, stepped
+  logical :: do_bed, do_open, do_load, do_sill, stepped, do_leak
 
   ! 河床交換能(f_gwbed。§16.5・§47.5): 河道・非河道間のエッジの塩水 zone 流束にも
   ! 側方流と同じ形の上限をかける。無効時は分岐に入らない
   do_bed = allocated(s%kbed)
+  ! 漏水係数形(f_gwbed=2。§157): 上限の代わりに、合計(lateral_core)と同じ直列抵抗の
+  ! 係数 λ/(λ + K_sh/d⊥) を qs・qb に掛ける(同じエッジの合計と同じ係数 = 比を保つ)
+  do_leak = do_bed .and. allocated(s%kbleak)
+  rdn(1:4) = sl%sw%rdr(1:4)
+  rdn(1) = rdn(1) * sqrt(2.0)
+  rdn(3) = rdn(3) * sqrt(2.0)
   ! 側方流の振り替え(f_gw_opening = 1。§16.6): 合計(lateral_core)と同じ有効通過幅を使う
   do_open = allocated(sl%sw%wlo)
   ! 湛水の塩水層の重さ(§151): 合計(lateral_core)と同じ割増しを満杯なセルの水頭に足す
@@ -969,7 +976,7 @@ subroutine gw_salt_zone(sl, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
-  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped)
+  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped, lkb)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1058,15 +1065,32 @@ subroutine gw_salt_zone(sl, g, s, dts)
                   ! k_bed·l_k·h_e と同型)。qb にも同率を適用(zone 流束の成分)
                   if (do_bed) then
                     if ((g%rw(i,j) > 0) .neqv. (g%rw(in,jn) > 0)) then
-                      if (g%rw(i,j) > 0) then
-                        qcap = s%kbed(i,j) * wle * bse
+                      if (do_leak) then
+                        ! 漏水係数形(§157): 合計と同じ直列抵抗の係数(λ = 0 は不透)
+                        if (g%rw(i,j) > 0) then
+                          lkb = s%kbleak(i,j)
+                        else
+                          lkb = s%kbleak(in,jn)
+                        end if
+                        if (lkb > 0.0) then
+                          r = lkb / (lkb + sl%sw%ksh * rdn(k))
+                          gqs = gqs * r
+                          gqb = gqb * r
+                        else if (lkb >= 0.0) then
+                          gqs = 0.0
+                          gqb = 0.0
+                        end if
                       else
-                        qcap = s%kbed(in,jn) * wle * bse
-                      end if
-                      if (qcap >= 0.0 .and. abs(gqs) > qcap) then
-                        r = qcap / abs(gqs)
-                        gqs = gqs * r
-                        gqb = gqb * r
+                        if (g%rw(i,j) > 0) then
+                          qcap = s%kbed(i,j) * wle * bse
+                        else
+                          qcap = s%kbed(in,jn) * wle * bse
+                        end if
+                        if (qcap >= 0.0 .and. abs(gqs) > qcap) then
+                          r = qcap / abs(gqs)
+                          gqs = gqs * r
+                          gqb = gqb * r
+                        end if
                       end if
                     end if
                   end if

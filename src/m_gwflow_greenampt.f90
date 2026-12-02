@@ -37,6 +37,14 @@ module m_gwflow_greenampt
   !   f_v は F→0 で発散する。F_eff = max(F, K_sv*dts) で正則化し、
   !   初回ステップの浸透量を ~ K_sv*dts + psi_f*n_e に抑える
   !   (ソープティビティ律速の古典的近似)。
+  !
+  ! 【河床交換能の漏水係数形(f_gwbed=2。§157)】
+  !   河道セル(s%kbleak >= 0)では Green-Ampt の式を使わない。地下水面の
+  !   河床からの深さ (cap − hg)/Δθ が M = K_b/λ 以下なら、浸透能で制限せず
+  !   地表水で満たす(つながった河川。交換の抵抗は層1の側方の直列抵抗が担い、
+  !   失水側で河床の抵抗が二重に効かない)。深ければ MODFLOW RIV の切り離された
+  !   河川の式 K_b + λ·h で浸透させる。上限形(f_gwbed=1)は K_sv を k_bed で
+  !   置き換えるだけ(§16.5)。
   ! ==============================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
@@ -176,35 +184,58 @@ subroutine gwflow_greenampt_calc(ga, p, g, s, it, dts)
   integer, intent(in) :: it
   real, intent(in) :: dts
   integer :: i, j
-  real :: kv, cap, fv, fx, hb
+  real :: kv, cap, fv, fx, hb, lk, fr
+  logical :: leak_cell
 
   if (it < 0) continue  ! 引数未使用の警告を抑制(独自周期を持つモデル用に供給)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
-  !$omp parallel do schedule(static) private(i, j, kv, cap, fv, fx, hb)
+  !$omp parallel do schedule(static) private(i, j, kv, cap, fv, fx, hb, lk, fr, leak_cell)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
-      ! 実効透水係数: 凍土有効時は低減係数を乗じる(§16.4。
-      ! 無効時は kv = ksv でスカラー時代とビット一致)
-      kv = ga%ksv(i,j)
-      ! 河床交換能(§16.5): 河道セルは K_sv を k_bed で置き換える
-      ! (非河道セルは負の番兵 = 置き換えなし。無効時は配列未確保でビット一致)
-      if (allocated(s%kbed)) then
-        if (s%kbed(i,j) >= 0.0) kv = s%kbed(i,j)
+      ! 漏水係数形(f_gwbed=2。§157)の河道セル(s%kbleak >= 0。非河道セルは負の番兵)
+      leak_cell = .false.
+      if (allocated(s%kbleak)) leak_cell = (s%kbleak(i,j) >= 0.0)
+      if (leak_cell) then
+        ! 河道セルの鉛直交換を Green-Ampt の式に代えて決める。地下水面が河床から
+        ! M = K_b/λ 以内((cap − hg)/Δθ <= M)なら河川と地下水がつながっているとみなし、
+        ! 浸透能で制限せずに地表水で満たす(交換の抵抗は側方の直列抵抗が担う)。それより
+        ! 深ければ切り離された河川で、MODFLOW RIV の式 K_b + λ·h(= λ(h + M))で浸透させる。
+        ! 凍土の低減係数は浸透の速さに掛ける(つながった河川では 0 のときだけ止める)
+        lk = s%kbleak(i,j)
+        if (lk <= 0.0) cycle                ! λ = 0(= K_b = 0)は不透
+        fr = 1.0
+        if (allocated(s%frofac)) fr = s%frofac(i,j)
+        if (fr <= 0.0) cycle
+        cap = s%sd(i,j) * ga%dtheta
+        if ((cap - s%hg(i,j)) * lk <= s%kbed(i,j) * ga%dtheta) then
+          fx = min(s%h(i,j), cap - s%hg(i,j))
+        else
+          fx = min((s%kbed(i,j) + lk * s%h(i,j)) * fr * dts, s%h(i,j), cap - s%hg(i,j))
+        end if
+      else
+        ! 実効透水係数: 凍土有効時は低減係数を乗じる(§16.4。
+        ! 無効時は kv = ksv でスカラー時代とビット一致)
+        kv = ga%ksv(i,j)
+        ! 河床交換能(§16.5): 河道セルは K_sv を k_bed で置き換える
+        ! (非河道セルは負の番兵 = 置き換えなし。無効時は配列未確保でビット一致)
+        if (allocated(s%kbed)) then
+          if (s%kbed(i,j) >= 0.0) kv = s%kbed(i,j)
+        end if
+        if (allocated(s%frofac)) kv = kv * s%frofac(i,j)
+        ! kv = 0(マップ指定の不浸透セル・完全凍結)は浸透なし
+        ! (正則化 F_eff の除算保護を兼ねる)
+        if (kv <= 0.0) cycle
+        ! 貯留容量(土層厚×水分不足量)。F ≡ s%hg(ヘッダ参照)
+        cap = s%sd(i,j) * ga%dtheta
+        ! Green-Ampt 浸透能(F_eff = max(F, kv*dts) で F→0 を正則化)
+        fv = kv * (1.0 + ga%psif(i,j) * ga%dtheta &
+                         / max(s%hg(i,j), kv * dts))
+        ! 浸透フラックス: 浸透能・表面水量・残容量の最小
+        fx = min(fv * dts, s%h(i,j), cap - s%hg(i,j))
       end if
-      if (allocated(s%frofac)) kv = kv * s%frofac(i,j)
-      ! kv = 0(マップ指定の不浸透セル・完全凍結)は浸透なし
-      ! (正則化 F_eff の除算保護を兼ねる)
-      if (kv <= 0.0) cycle
-      ! 貯留容量(土層厚×水分不足量)。F ≡ s%hg(ヘッダ参照)
-      cap = s%sd(i,j) * ga%dtheta
-      ! Green-Ampt 浸透能(F_eff = max(F, kv*dts) で F→0 を正則化)
-      fv = kv * (1.0 + ga%psif(i,j) * ga%dtheta &
-                       / max(s%hg(i,j), kv * dts))
-      ! 浸透フラックス: 浸透能・表面水量・残容量の最小
-      fx = min(fv * dts, s%h(i,j), cap - s%hg(i,j))
       fx = max(fx, 0.0)
       ! 反対称適用(契約1)と水位の回復(契約2)
       hb = s%h(i,j)

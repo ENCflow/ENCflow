@@ -479,7 +479,14 @@ module m_state
                                         ! 負の番兵)。m_gwflow_bed が init で構築する静的係数。
                                         ! 鉛直浸透モデルが河道セルの浸透能を置き換え、層1の
                                         ! 側方流が河道・非河道間エッジの流量上限に使う。
-                                        ! 確保は gwflow_bed_init(f_gwbed=1 のみ)。§16.5)
+                                        ! 確保は gwflow_bed_init(f_gwbed=1, 2)。§16.5。
+                                        ! f_gwbed=2 では河床層の透水係数 K_b。§157)
+    real, allocatable :: kbleak(:,:)    ! 河床の漏水係数 λ = K_b/M (1/s。河道セルのみ >= 0、
+                                        ! 非河道セルは負の番兵)。m_gwflow_bed が init で構築
+                                        ! する静的係数(漏水係数形)。層1の側方流・塩水 zone が
+                                        ! 河道・非河道間エッジに直列抵抗の係数を掛け、鉛直
+                                        ! 浸透モデルが河道セルの鉛直交換を決める。
+                                        ! 確保は gwflow_bed_init(f_gwbed=2 のみ)。§157)
     logical :: wq_active = .false.  ! 水質輸送の有効化(m_wq_init が設定。
                                     ! swflow_enc がステップ内で s%cq を移流する)
     real :: cg_rginv = 1.0          ! 地下輸送の移流分担率 1/R(遅延化係数 wq_rg の
@@ -1285,6 +1292,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%fxdr)) deallocate(s%fxdr)
   if (allocated(s%frofac)) deallocate(s%frofac)
   if (allocated(s%kbed)) deallocate(s%kbed)
+  if (allocated(s%kbleak)) deallocate(s%kbleak)
   if (allocated(s%tide)) deallocate(s%tide)
   if (allocated(s%hmax)) deallocate(s%hmax)
   if (allocated(s%hmaxt)) deallocate(s%hmaxt)

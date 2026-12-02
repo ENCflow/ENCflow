@@ -75,9 +75,11 @@
   !  1: enabled (uses &list_gwflow_frost. Requires air temperature, fn_meteo)
   !f_gwfrost = 1
 
-  ! Enable the streambed exchange limit
+  ! Enable the streambed exchange
   !  0: none (no resources are allocated)
-  !  1: enabled (uses &list_gwflow_bed. Requires the channel mask fn_rw)
+  !  1: limit form (uses &list_gwflow_bed. Requires the channel mask fn_rw)
+  !  2: leakance form (uses &list_gwflow_bed. Requires the channel mask fn_rw.
+  !     The vertical part works only with Green-Ampt (not with the bucket))
   !f_gwbed = 1
 
   ! Update time interval of the groundwater computation (s)
@@ -437,19 +439,29 @@
 
 
 !======================================================================
-! Streambed exchange limit specific settings (f_gwbed = 1)
+! Streambed exchange specific settings (f_gwbed = 1, 2)
 !======================================================================
-!   On the cells of the channel mask (fn_rw), gives the exchange between
-!   surface water and soil-layer groundwater through the bed and banks a
-!   limit per unit area k_bed (mm/h) (the counterpart of the streambed
-!   conductance of MODFLOW RIV). It replaces the vertical infiltration
-!   capacity of channel cells (gw_infil_mmh / gw_ksv_mmh) by k_bed and, in
-!   the lateral flow model, caps the edge discharge between channel and
-!   non-channel cells at k_bed x interface area in both directions (the
-!   exfiltration of a gaining river is throttled too).
+!   On the cells of the channel mask (fn_rw), throttles the exchange
+!   between surface water and soil-layer groundwater through the bed and
+!   banks (the counterpart of the streambed conductance of MODFLOW RIV).
+!   Limit form (f_gwbed = 1): a limit per unit area k_bed (mm/h). It
+!   replaces the vertical infiltration capacity of channel cells
+!   (gw_infil_mmh / gw_ksv_mmh) by k_bed and, in the lateral flow model,
+!   caps the edge discharge between channel and non-channel cells at
+!   k_bed x interface area in both directions (the exfiltration of a
+!   gaining river is throttled too).
+!   Leakance form (f_gwbed = 2): gwbed_k_mmh is the hydraulic conductivity
+!   of the bed layer K_b, and the leakance lambda = K_b/M (1/day; M is the
+!   thickness of the bed layer) is given by gwbed_leak_1d or fn_gwbed_leak.
+!   Laterally, a series-resistance factor multiplies the edges between
+!   channel and non-channel cells; vertically, the cell is filled without
+!   the infiltration-capacity limit if the water table is within M of the
+!   bed, and infiltrates at K_b + lambda h if deeper. Suited for bank
+!   storage during floods.
 !   0 = impervious (concrete channel). Because 0 is meaningful there is no
-!   default: either gwbed_k_mmh or fn_gwbed_k is required. Either the
-!   vertical or the lateral model must be enabled.
+!   default: either gwbed_k_mmh or fn_gwbed_k is required (and lambda in
+!   the leakance form). Either the vertical or the lateral model must be
+!   enabled.
 !======================================================================
 &list_gwflow_bed
   ! Uniform exchange limit of the channel cells (mm/h). >= 0 (0 =
@@ -461,5 +473,15 @@
   ! value. Only the values on channel cells are used; cells with 0 do not
   ! exchange (lined reaches)
   !fn_gwbed_k = "gwbed_k.txt"
+
+  ! Uniform leakance lambda = K_b/M of the channel cells in the leakance
+  ! form (f_gwbed = 2) (1/day). >= 0 (0 = impervious; set K_b to 0 too).
+  ! Stops when given with f_gwbed = 1. With M of 0.1-1 m, 0.01-900 1/day
+  ! over the guide range of K_b
+  !gwbed_leak_1d = 4.32
+
+  ! Map of the leakance (1/day). Takes precedence over the uniform value.
+  ! Only the values on channel cells are used
+  !fn_gwbed_leak = "gwbed_leak.txt"
 
 /

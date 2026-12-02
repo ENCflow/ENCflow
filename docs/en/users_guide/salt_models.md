@@ -174,10 +174,12 @@ In the opposite case (where salt water enters against the flow of fresh water, a
 the salt thicknesses of the two sides is capped by the upwind side. This rule of leaning toward the upwind composition
 is the source of the first-order error that makes freshwater lenses slightly too thin ([§10](#10-accuracy-and-limits)).
 
-**The same cap and passage widths as the total.** The cap of the [river-bed exchange capacity](gwflow.md) (f_gwbed)
-also applies, in the same form (capacity × passage width × passing salt thickness), to the flux of the salt zone at
-the boundary between river and non-river cells. The reallocation of diagonal passage widths blocked at the edge of
-the domain (f_gw_opening) also uses the same table as the total.
+**The same cap and passage widths as the total.** The cap of the limit form (f_gwbed = 1) of the
+[river-bed exchange capacity](gwflow.md) (f_gwbed) also applies, in the same form (capacity × passage width × passing
+salt thickness), to the flux of the salt zone at the boundary between river and non-river cells. In the leakance form
+(f_gwbed = 2), the flux of the salt zone is multiplied by the same series-resistance factor λd⊥/(λd⊥ + K) as the total
+(keeping the ratio of total and salt on the same edge; [groundwater models](gwflow_models.md) §9). The reallocation of
+diagonal passage widths blocked at the edge of the domain (f_gw_opening) also uses the same table as the total.
 
 **Steps in the aquifer base (f_salt_sill).** When the aquifer bases of neighbouring cells differ by a step (as when the
 cutoff wall of a subsurface dam is represented by raising the base of the wall cells to the crest), the face of the

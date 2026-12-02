@@ -114,6 +114,11 @@ module m_gwflow_lateral
   !   前に適用し、水質の同伴フラックス qm は抑えた後の q を使う。
   !   河道同士のエッジ・層2・管路層は対象外。無効時は分岐に入らない
   !   (do_bed = .false.)= 従来とビット一致
+  !   漏水係数形(f_gwbed=2。s%kbleak が確保済み。§157)では上限の代わりに、
+  !   同じエッジの Darcy 流量へ直列抵抗の係数 λ/(λ + K_sh/d⊥) を掛ける
+  !   (λ: 河道側セルの漏水係数、d⊥: 界面の法線方向の格子間隔。軸リンクは中心間
+  !   距離、斜めのリンクは中心間距離/√2。正方格子では界面を横切る全リンクに同じ係数
+  !   が掛かり、合計の通水能が帯水層 Δ と河岸の抵抗 K_sh/λ の直列になる)。λ = 0 は不透
   !
   ! 【塞がれた斜めの配分の振り替え(f_gw_opening。§16.6。2026-10-30)】
   !   壁(領域外 x <= 0・海セル sw > 0。側方流の無流束境界)に接するセルには
@@ -665,8 +670,9 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   real, intent(in), optional :: rginv                ! 移流分担率 1/R(省略時 1.0)
   integer :: i, j, k, in, jn, jt
   real :: hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, dhg, capc, capn, fx
-  real :: qmv, dcm, wm, rgi, qcap, wle, csg
-  logical :: do_cg, do_bed, do_open, do_load
+  real :: qmv, dcm, wm, rgi, qcap, wle, csg, lkb
+  real :: rdn(1:4)
+  logical :: do_cg, do_bed, do_open, do_load, do_leak
 
   do_cg = present(cg)
   rgi = 1.0
@@ -677,6 +683,13 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! 河床交換能(§16.5): 層1のみ。河道セルと非河道セルの間のエッジ流量を
   ! |q| <= k_bed·l_k·h_e に抑える(両向き同じ上限)。無効時は分岐に入らない
   do_bed = lay%to_surface .and. allocated(s%kbed)
+  ! 漏水係数形(f_gwbed=2。§157): 上限の代わりに直列抵抗の係数 λ/(λ + K_sh/d⊥)。
+  ! rdn(k) = 1/d⊥(界面の法線方向の格子間隔の逆数。軸リンク k = 2, 4 は 1/中心間距離、
+  ! 斜めのリンク k = 1, 3 は √2/中心間距離)。上限形・無効時は分岐に入らない
+  do_leak = do_bed .and. allocated(s%kbleak)
+  rdn(1:4) = glt%rdr(1:4)
+  rdn(1) = rdn(1) * sqrt(2.0)
+  rdn(3) = rdn(3) * sqrt(2.0)
   ! 塞がれた斜めの配分の振り替え(f_gw_opening = 1。§16.6): 表があれば有効通過幅を使う
   do_open = allocated(glt%wlo)
   ! 湛水の塩水層の重さ(淡塩2層の両層有効時。§151): 層1の満杯なセルの水頭に s%hload を足す
@@ -688,7 +701,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   !   (冗長計算。全域端では行が存在せず対象外)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
-  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle)
+  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle, lkb)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -738,14 +751,29 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
                   ! 上限は河道側セルの k_bed × 界面面積(通過幅 × 界面飽和帯厚)
                   if (do_bed) then
                     if ((g%rw(i,j) > 0) .neqv. (g%rw(in,jn) > 0)) then
-                      if (g%rw(i,j) > 0) then
-                        qcap = s%kbed(i,j) * wle * hgw_e
+                      if (do_leak) then
+                        ! 漏水係数形(§157): 河道側セルの λ による直列抵抗の係数
+                        ! (λ = 0 は不透。負の番兵は「抵抗なし」で通常は到達しない)
+                        if (g%rw(i,j) > 0) then
+                          lkb = s%kbleak(i,j)
+                        else
+                          lkb = s%kbleak(in,jn)
+                        end if
+                        if (lkb > 0.0) then
+                          gq = gq * (lkb / (lkb + lay%ksh * rdn(k)))
+                        else if (lkb >= 0.0) then
+                          gq = 0.0
+                        end if
                       else
-                        qcap = s%kbed(in,jn) * wle * hgw_e
+                        if (g%rw(i,j) > 0) then
+                          qcap = s%kbed(i,j) * wle * hgw_e
+                        else
+                          qcap = s%kbed(in,jn) * wle * hgw_e
+                        end if
+                        ! (番兵の負値は「上限なし」。マップ構築が河道セルを >= 0 に
+                        !  保つため通常は到達しない)
+                        if (qcap >= 0.0 .and. abs(gq) > qcap) gq = sign(qcap, gq)
                       end if
-                      ! (番兵の負値は「上限なし」。マップ構築が河道セルを >= 0 に
-                      !  保つため通常は到達しない)
-                      if (qcap >= 0.0 .and. abs(gq) > qcap) gq = sign(qcap, gq)
                     end if
                   end if
                   ! 過大流出の抑制: このエッジの流出で上流側が eps を
