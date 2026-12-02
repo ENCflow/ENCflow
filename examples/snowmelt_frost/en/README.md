@@ -234,8 +234,9 @@ differs by less than 0.001 mm in stage A and by 0.004 mm or less in stage B, and
   computed from the hourly decrease of storage. The surface-flow transect measures 88–95 % of the total outflow; the rest
   enters the outlet cell through the soil (most of the water that soaked in seeps out onto the valley floor before the
   outlet).
-- **Time column of Log.txt**: beyond 1000 hours the time column becomes `***` (the hour field has 3 digits), so
-  plot_results.py counts time by line order (hourly).
+- **Time column of Log.txt**: from 1000 hours the time column becomes hours:minutes:seconds in the same width
+  (`hhhhhh:mm:ss`; input/output chapter of the users guide). plot_results.py counts time by the order of the Log lines,
+  one per hour.
 - **Time step**: with dt = 10 s the Courant number is at most 0.25. Compared with dt = 5 s in a prototype configuration, the
   peak discharge agreed to 4 digits and the hourly outflow differed by at most 1.7 % of the peak. With dt = 30 s the Courant
   number reached 0.7 and the discharge sometimes jumped (surface water held back and then released at once).

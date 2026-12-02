@@ -214,6 +214,12 @@ and step `it`. Its `9999` row records the final time when statistics were
 written, not the time of each cell's maximum. No separate row is added
 for X0000.
 
+The time in the second column of `FILENUMBER.csv` and at the start of each line of `Log.txt` (and the screen) is a string
+12 characters wide. Below 1000 hours it is hours:minutes:seconds.hundredths (`hhh:mm:ss.ss`); from 1000 to below 1 million
+hours it is hours:minutes:seconds in the same width (`hhhhhh:mm:ss`); from 1 million to below 1 billion hours it is
+hours:minutes (`hhhhhhhhh:mm`); beyond that, hours only. It does not overflow in long runs and the column positions do not
+change. Read times for calculations from the `t(s)` column (the `t(s)` column overflows from 1×10¹¹ s, about 3170 years).
+
 Points / transects configured in `fn_record` create time series such as
 `probes/probe0001.csv` / `fluxes/flux0001.csv`. Their 4-digit numbers are
 point / transect IDs. After recording the initial state, records are
