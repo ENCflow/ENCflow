@@ -46,6 +46,8 @@ RAMP1 = (140.0, 164.0, 100.0, 106.0)    # 地上からの斜路(P1 のブロッ�
 RAMP2 = (172.0, 196.0, 120.0, 126.0)    # P1 → P2 の斜路(P2 のブロック): x 196 → 172 で下る
 BARRIER = 0.6                           # 止水板の高さ (m)(ケース barrier・gap)
 GATE_BAND = 0.10                        # 天井で閉じる開度ルールの幅 (m)。天井の 0.1 m 下から天井までで開度 1 → 0(独自の値)
+# 斜路の開度ルールの基準セル(culv_gate_ref = 2。出口の代表セルは斜路の上端で天井より高いので、下の階の平らな床の点)
+GATE_PT = {"R1": ("P1", 175.0, 115.0), "R2": ("P2", 160.0, 110.0)}
 CW = {"cwhigh": 0.385, "cwlow": 0.29}   # 堰の係数の感度(段落ち式 μ = 0.544 / 国総研の式に h ≈ 0.2〜0.3 m で)
 QP, QP_BIG = 12.0, 36.0                 # 川からの流入の頂部 (m3/s。通り 1 本あたり。big は天井に届く例)
 
@@ -128,6 +130,12 @@ GROUND = [ln["name"] for ln in LINKS if ln["src"][0] == "G"]        # 地上の�
 
 def zin_of(ln, barrier=False):
     return zmid(ln["src"]) + (BARRIER if barrier else ln["step"])
+
+
+def gate_cell(ln, dx):
+    """斜路の開度ルールの基準セル (i, j)(下の階の平らな床。GATE_PT)"""
+    f, x, y = GATE_PT[ln["name"]]
+    return plan_to_cell(f, x, y, dx)
 
 
 # ケース: param.txt(基本ケース base)からの違い
@@ -242,11 +250,14 @@ def check_base(lines):
         want["culv_width(%d)" % n] = "%.1f" % ln["B"]
         want["culv_zin(%d)" % n] = "%.3f" % zin_of(ln)
         want["culv_zout(%d)" % n] = "%.3f" % ln["zout"]
-        if ln["name"][0] in "ES":                         # 階段: 下の階の天井で閉じる開度ルール
-            c = CEIL[ln["dst"][0]]
+        c = CEIL[ln["dst"][0]]                            # 下の階の天井で閉じる開度ルール
+        if ln["name"][0] in "ES":                         # 階段: 出口の代表セル(下の階)の水位
             want["culv_gate_ref(%d)" % n] = "1"
-            want["culv_gate_rule(:,1,%d)" % n] = "%.2f, 1.0" % (c - GATE_BAND)
-            want["culv_gate_rule(:,2,%d)" % n] = "%.2f, 0.0" % c
+        else:                                             # 斜路: 下の階の平らな床の基準セル
+            want["culv_gate_ref(%d)" % n] = "2"
+            want["culv_gate_cell(:,%d)" % n] = "%d, %d" % gate_cell(ln, 2.0)
+        want["culv_gate_rule(:,1,%d)" % n] = "%.2f, 1.0" % (c - GATE_BAND)
+        want["culv_gate_rule(:,2,%d)" % n] = "%.2f, 0.0" % c
     seen = {}
     for line in lines:
         body = line.split("!")[0]
@@ -278,9 +289,12 @@ def write_case(case, lines):
         g = build(c["dx"])
         rep.update({"dir_data": "'data_1m'", "lx": "%.1f" % (g["nx"] * c["dx"]), "ly": "%.1f" % FY,
                     "nx": str(g["nx"]), "ny": str(g["ny"]), "dt": "0.05", "dt_file": "120"})
+        for n, ln in enumerate(LINKS, start=1):
+            if ln["name"] in GATE_PT:
+                rep["culv_gate_cell(:,%d)" % n] = "%d, %d" % gate_cell(ln, c["dx"])
     out = ["! このファイルは gen_data.py が param.txt から作る(ケース %s)。編集は param.txt と gen_data.py で" % case]
     if c.get("gates") is False:
-        out.append("! 階段の、天井で閉じる開度ルール(culv_gate_ref・culv_gate_rule)を外してある(天井を表さない計算との比べ)")
+        out.append("! 階段と斜路の、天井で閉じる開度ルール(culv_gate_ref・culv_gate_cell・culv_gate_rule)を外してある(天井を表さない計算との比べ)")
     done = set()
     for line in lines:
         body = line.split("!")[0]

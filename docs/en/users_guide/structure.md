@@ -241,7 +241,8 @@ diverge -- use realistic dimensions.
 | culv_cw(n) | 0.35 (Honma) | Free-overflow weir coefficient C. The submerged-overflow coefficient is C × 0.91/0.35 (continuous at the switch). (0, 1] |
 | culv_flap(n) | 0 | 1: flap gate (an unpowered check valve blocking reverse flow out -> in) |
 | culv_gate_rule(:,k,n) | none | Gate opening polyline (reference water level eta m, opening 0-1). Omitted = always fully open. The opening is a linear multiplier on the discharge |
-| culv_gate_ref(n) | 1 | Reference cell of the opening rule (0: in-side representative, 1: out-side representative = river side) |
+| culv_gate_ref(n) | 1 | Reference cell of the opening rule (0: in-side representative, 1: out-side representative = river side, 2: the cell given by `culv_gate_cell`) |
+| culv_gate_cell(:,n) | — (required with ref = 2) | Reference cell (i, j) for `culv_gate_ref = 2`, inside the region mask. In MPI the value of the rank holding the cell is shared with all ranks |
 | culv_jam(n) | 0 | 1: put the loss of the driftwood jammed at the inlet into the discharge law (needs the [Driftwood](driftwood.md) module) |
 | fn_culv_in_cell(n) / fn_culv_out_cell(n) | "" | File specification of the cell sets (from dir_data; each line "i j") |
 
@@ -739,13 +740,25 @@ concourse). While the level stays below the point where the closing starts (−3
 the results are bit-identical to those without the rule. The closing starts a little below the ceiling so that
 the gate opens and closes smoothly without oscillating.
 
+For ramps (and stairs represented by sloping cells), the representative cell of the outlet is at the top of the
+slope, higher than the ceiling of the floor below, so the level at the outlet cannot close the gate (it would stay
+closed from the start and pass no water). Use `culv_gate_ref = 2` and `culv_gate_cell` to refer to a cell on the
+flat floor of the lower floor. Place the reference cell on the floor away from the foot of the ramp (where the water
+drops), where the water surface becomes flat as the floor fills.
+
+```
+  culv_gate_ref(12) = 2                 ! the opening follows the level of the cell culv_gate_cell
+  culv_gate_cell(:,12) = 220, 29        ! a cell on the flat floor of the lower floor (parking garage)
+  culv_gate_rule(:,1,12) = -1.10, 1.0   ! fully open up to 0.1 m below the ceiling (-1.0 m)
+  culv_gate_rule(:,2,12) = -1.00, 0.0   ! closed at the ceiling
+```
+
 **What cannot be done, and cautions**
 
 - The gate rule that closes at the ceiling only stops the inflow into a full floor. The flow pushed through a full
   floor to another exit (pressurized flow) and the air trapped in the high parts under the ceiling are not
-  represented. Ramps cannot use the rule, because the representative cell of their outlet is at the top of the
-  ramp, higher than the ceiling of the lower floor (for a floor reached by a ramp, do not use the results after
-  the ceiling is passed).
+  represented. A floor whose ceiling height varies from place to place (tunnels, for example) is closed only at the
+  ceiling above the reference cell.
 - Water dropping to the foot of the stairs is added to the outlet cells without momentum (the
   flow jetting out at the foot of the stairs is not represented).
 - The stair inflow formulas of the literature scatter by about −27 to +18 %

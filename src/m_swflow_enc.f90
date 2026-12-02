@@ -354,7 +354,7 @@ module m_swflow_enc
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
     integer, allocatable :: ibr0(:), ibr1(:)  ! (jsh:jeh)
     integer, allocatable :: ibrs(:)           ! 行順に整列したサイト番号
-    ! 水田の区画の畦畔(仮想壁面)と落水口(田んぼダムの表現 B。docs/paddy_plan.md §14、
+    ! 水田の区画の畦畔(仮想壁面)と落水口(水田貯留の表現 B。docs/paddy_plan.md §14、
     ! developer.md §127.8)。m_paddy が m_swflow_enc_set_plot_walls で登録する(無効時は確保
     ! しない)。m_paddy が台帳のために読む
     logical :: have_pwall = .false.           ! 区画の畦畔があるか

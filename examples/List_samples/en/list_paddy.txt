@@ -3,8 +3,8 @@
 ! The Japanese file is the master copy; edit it first.
 !======================================================================
 !
-! Example of paddy-field dam settings (restricting the outlets of rice
-! paddies) &list_paddy
+! Example of settings for paddy-field storage and paddy-field dams
+! (storage of rice paddies and restriction of their outlets) &list_paddy
 !
 !   Use this file by specifying, in the system parameters &list_sysparam,
 !     fn_paddy = "list_paddy.txt"

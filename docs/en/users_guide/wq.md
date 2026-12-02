@@ -452,9 +452,9 @@ concentration).
 
 **Outputs for this section**: the fully mixed pool of dams/lakes and the retention-pond pool are lumped quantities, so there is no raster output; follow them with the `to_dam_g` (trapped), `rel_dam_g` (released), `mass_dam_g` (current lake pool mass), `to_rs_g` (absorbed by ponds) and `mass_rs_g` (current pond pool mass) columns of `wq.csv`. The concentration of released water is read from a probe C column downstream of the outlet cells ([Output and monitoring](#output-and-monitoring)).
 
-## Paddy fields of paddy-field dams
+## Combination with paddy-field storage
 
-No setting is needed; it works automatically when [paddy-field dams](paddy.md) (`fn_paddy`) are combined.
+No setting is needed; it works automatically when [paddy-field storage](paddy.md) (`fn_paddy`) is combined.
 
 - **Subgrid tanks (representation A)**: each class of tank has a fully mixed pool of the substance. The substance of the
   rain on the paddy fields goes into the pools, outlet flow and levee overflow go to the surface at the tank
@@ -466,7 +466,7 @@ No setting is needed; it works automatically when [paddy-field dams](paddy.md) (
   substance out of the system at the concentration of the plot cells.
 - The concentration of the ponding before the rain is given by `pd_wq_c0` in `&list_paddy`.
 
-Details and limits are in "Combination with water quality" of the paddy-field dam chapter.
+Details and limits are in "Combination with water quality" of the paddy-field storage chapter.
 
 **Outputs for this section**: the 2 columns added after the basic columns of `wq.csv`, `mass_paddy_g` (current mass of the pools of the tanks of
 A) and `out_paddy_perc_g` (cumulative mass that left the system with the decrease in depth), and the mean concentration of
@@ -703,9 +703,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   out-of-domain diversions, sinks of internal sources and well pumping)
   accumulates in the last column `out_intake_g` (appended at the end on
   2026-11-04; [transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)).
-- Only in runs with [paddy-field dams](paddy.md) (`fn_paddy`), the 2 columns
+- Only in runs with [paddy-field storage](paddy.md) (`fn_paddy`), the 2 columns
   `mass_paddy_g` and `out_paddy_perc_g` follow `out_intake_g`
-  ([paddy fields of paddy-field dams](#paddy-fields-of-paddy-field-dams)). The
+  ([combination with paddy-field storage](#combination-with-paddy-field-storage)). The
   columns of runs without them do not change.
 - Only in runs that specify the solubility `wq_csat`, the 2 columns `precip_g` and `dissol_g`
   follow, and only in runs that specify the concentration of water entering from the sea
@@ -729,7 +729,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | mass_surface_g, mass_gw_g, mass_pool_g, mass_dam_g, mass_rs_g | current mass in surface water, groundwater, buildup, storage-type dams/lakes and retention ponds |
 | out_sea_g, out_edge_g, in_edge_g, out_stage_g, in_stage_g | cumulative exchange with the outside: outflow to sea cells, outflow through open edges, inflow through open edges, outflow to water-level cells, inflow from water-level cells (appended at the end on 2026-11-03; the positions of the existing columns are unchanged) |
 | out_intake_g | cumulative mass taken out of the system by withdrawals: pumps without an outlet, out-of-domain diversions, sinks of internal sources and well pumping (appended at the end on 2026-11-04; the positions of the existing columns are unchanged) |
-| mass_paddy_g, out_paddy_perc_g | only in runs with paddy-field dams (`fn_paddy`): current mass of the pools of the paddy tanks (representation A), cumulative mass that left the system with the decrease in depth |
+| mass_paddy_g, out_paddy_perc_g | only in runs with paddy-field storage (`fn_paddy`): current mass of the pools of the paddy tanks (representation A), cumulative mass that left the system with the decrease in depth |
 | precip_g, dissol_g | only in runs that specify the solubility (`wq_csat`): cumulative precipitation into the surface buildup pool, cumulative dissolution of the precipitate (the part dissolved into the water column and the part that infiltrating water dissolved and carried underground; the latter is also counted in `to_gw_g`) |
 | in_sea_g | only in runs that specify the concentration of water entering from the sea (`wq_sea_conc`): cumulative inflow from sea cells onto land |
 
@@ -747,7 +747,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   and the dam/lake pool masses are saved in the private file `wq.dat`;
   save/restore is automatic (fn_wq must have been enabled at save time; the
   run stops if the number of dams differs from the saved one). The pools of
-  the paddy tanks are saved in the private file of paddy-field dams,
+  the paddy tanks are saved in the private file of paddy-field storage,
   `paddy.dat`.
 
 **How to read and check**
@@ -764,7 +764,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   `in_edge_g`, `in_stage_g`) − removals from the system (`decay_g`,
   `settle_g` with `f_wq_settle=0`, `to_gwc_g`, `out_sea_g`, `out_edge_g`,
   `out_stage_g`, `out_intake_g`, capture by fixed-level lakes) = current mass of the whole
-  system". In runs with paddy-field dams, add `mass_paddy_g` to the mass of
+  system". In runs with paddy-field storage, add `mass_paddy_g` to the mass of
   the whole system and `out_paddy_perc_g` to the removals. In runs that specify the
   concentration of water entering from the sea, add `in_sea_g` to the inputs. Precipitation
   (`precip_g`) and dissolution (`dissol_g`) are internal transfers (their difference is the

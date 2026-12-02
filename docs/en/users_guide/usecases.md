@@ -34,7 +34,7 @@ in Part I of the user's guide.
 | [Growth and shrinkage of runoff source areas (saturated valley floors)](#uc-source-area) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/gwtani](../../../test/gwtani/en/README.md)<br>[test/gwlateral](../../../test/gwlateral/en/README.md) |
 | [Hillslope runoff (vertical unsaturated flow)](#uc-vz) | [Vertical unsaturated flow (VZ) runoff](vz.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[test/vzcol](../../../test/vzcol/en/README.md)<br>[test/vzzone](../../../test/vzzone/en/README.md) |
 | [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/sfzone](../../../test/sfzone/en/README.md) |
-| [Effect of paddy-field dams](#uc-paddy) | [Paddy-field dams](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
+| [Effect of paddy-field dams](#uc-paddy) | [Paddy-field storage](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
 | [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
 | [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
@@ -73,7 +73,7 @@ in Part I of the user's guide.
   paddies, and the fate of dissolved substances and sediment in the ponded water can also be followed.
 - A does not represent the layout of plots or drains narrower than the grid, and the tank is fully mixed. B uses the same
   levee height for all plots and cannot be combined with evapotranspiration or groundwater. Levee failure and clogged
-  boards are out of scope ("Limits of accuracy" in [Paddy-field dams](paddy.md)).
+  boards are out of scope ("Limits of accuracy" in [Paddy-field storage](paddy.md)).
 
 <a id="uc-baseflow"></a>**Baseflow and low-flow recession**
 - Spin up the weathered-bedrock layer of groundwater (f_gwlayer2 = 1), then continue with a restart.
@@ -280,8 +280,8 @@ in Part I of the user's guide.
   between them), and join the stairs and entrances by culverts (crest of the entrance = ground + step or flood barrier,
   downstream side = floor of the lower floor). Ramps of parking garages are solved by cells and joined only at the hump of
   the entrance. Read the inflow at each entrance from the flow ledger of the structures.
-- Ceilings are represented by a gate rule that closes a stair culvert at the ceiling of the floor below (it only stops the
-  inflow into a full floor; the pressurized flow inside a full floor and the ceilings of ramps are not represented). The flow on
+- Ceilings are represented by a gate rule that closes a stair or ramp culvert at the ceiling of the floor below (it only stops
+  the inflow into a full floor; the pressurized flow inside a full floor is not represented). The flow on
   and below the stairs (momentum), doors, shutters, air and the evacuation of people are not represented. The stair inflow formulas of the literature scatter
   by −27 to +18 % (check with the weir coefficient culv_cw).
 
@@ -296,7 +296,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
-| [Substances running off paddy fields (paddy-field dams)](#uc-paddy) | [Paddy-field dams](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
 | [River water quality in normal (baseflow) periods](#uc-baseflow-quality) | [Water quality](wq.md) + [Groundwater](gwflow.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/gwseep](../../../test/gwseep/en/README.md) |

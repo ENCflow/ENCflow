@@ -19,6 +19,17 @@
 #       (Q2 は B1 が平らな池で天端 −4.8 m を越えた分の完全越流)を 4 次の Runge-Kutta で
 #       解き、階段 2 の累積体積 V2 と比べる(V2 が 10 m3 を超えた行で相対 2 %)
 #   パラメータは param.txt と同じ値をここに書いている(変えるときは両方)
+#
+#   python3 Check_floors.py --gate result_gate result_gate_ref1
+#   構成 2(param_gate.txt。斜路の上端へ入るカルバートを、下の階の床のセル (30, 13) の水位で閉じる。
+#   開度ルールの基準セル culv_gate_ref = 2。developer.md §156.7)で、次を確かめる。
+#   (g1) 基準セルの水位が閉じる高さ −4.70 m を越えない(分布 H の印字の半目盛り + 1 mm まで)
+#   (g2) 終わりには閉じ始めの −4.75 m より上(B1 が閉じる高さまで満ちた)
+#   (g3) 終わりの流量 Q が初めの最大の 1 % 未満(閉じた)
+#   (g4) 水量の保存: Log.txt の S が全桁で一定
+#   (g5) 台帳の閉合: 分布 H から求めた B1 の水量 = 台帳の累積体積 V(0.05 m3)
+#   (g6) 比べの計算(culv_gate_ref = 1 = 吐口側の代表セル = 斜路の上端): 初めから閉じたままで、
+#        累積体積 V は 0
 # =====================================================================
 import math
 import os
@@ -70,8 +81,73 @@ def read_h(path):
         return [[float(v) for v in line.split()] for line in f if line.strip()]
 
 
+GATE_CELL = (30, 13)         # 構成 2 の開度ルールの基準セル (i, j)
+GATE_OPEN, GATE_CLOSE = -4.75, -4.70   # 構成 2 の開度ルール(全開・閉じる水位)
+ZRAMP = {(18, 3): -1.0, (19, 3): -2.0, (20, 3): -3.0, (21, 3): -4.0}   # 構成 2 の斜路の標高
+
+
+def h_files(res):
+    return sorted(f for f in os.listdir(res) if f.startswith("H") and f[1:5].isdigit()
+                  and f[1:5] not in ("9998", "9999"))
+
+
+def main_gate(res, res1):
+    ok = True
+    hs = h_files(res)
+    i, j = GATE_CELL
+    lv = []
+    for f in hs:
+        h = read_h(os.path.join(res, f))
+        lv.append(ZFLOOR[1] + h[j - 1][i - 1])
+    # (g1)・(g2) 基準セルの水位(印字は f12.4 = 0.0001 m の目盛り)
+    tag = "ok  " if max(lv) <= GATE_CLOSE + 0.00005 + 0.001 else "FAIL"
+    ok = ok and tag == "ok  "
+    print("  %s (g1) level at the gate cell %s never above %.2f m: max %.4f m" % (tag, GATE_CELL, GATE_CLOSE, max(lv)))
+    tag = "ok  " if lv[-1] > GATE_OPEN else "FAIL"
+    ok = ok and tag == "ok  "
+    print("  %s (g2) level at the end above %.2f m (filled up to the closing band): %.4f m" % (tag, GATE_OPEN, lv[-1]))
+    # (g3) 流量
+    led = read_ledger(os.path.join(res, "structures", "culvert0001.csv"))
+    qmax = max(r[2] for r in led)
+    tag = "ok  " if (qmax > 0.0 and abs(led[-1][2]) < 0.01 * qmax) else "FAIL"
+    ok = ok and tag == "ok  "
+    print("  %s (g3) discharge at the end %.3e m3/s < 1 %% of the maximum %.3e m3/s (closed)" % (tag, led[-1][2], qmax))
+    # (g4) 水量の保存
+    svals = []
+    with open(os.path.join(res, "Log.txt")) as f:
+        for line in f:
+            tok = line.split()
+            if len(tok) >= 3 and ":" in tok[0] and tok[1].endswith("%"):
+                svals.append(float(tok[2]))
+    tag = "ok  " if (svals and max(svals) - min(svals) < 1e-12) else "FAIL"
+    ok = ok and tag == "ok  "
+    print("  %s (g4) total volume conserved: S varies by %.1e m over %d lines" % (tag, max(svals) - min(svals), len(svals)))
+    # (g5) 台帳の閉合(B1 の水量。斜路のセルを含む)
+    h = read_h(os.path.join(res, hs[-1]))
+    i1, i2 = BLOCKS[1]
+    vb1 = sum(h[jj][ii - 1] for jj in range(NY) for ii in range(i1, i2 + 1)) * DXDY
+    d = abs(vb1 - led[-1][3])
+    tag = "ok  " if d < 0.05 else "FAIL"
+    ok = ok and tag == "ok  "
+    print("  %s (g5) volume on B1 from H %.3f m3 = cumulative V of the ledger %.3f m3 (diff %.3f m3)" % (tag, vb1, led[-1][3], d))
+    # (g6) 比べの計算
+    if res1:
+        led1 = read_ledger(os.path.join(res1, "structures", "culvert0001.csv"))
+        v1 = max(abs(r[3]) for r in led1)
+        tag = "ok  " if v1 == 0.0 else "FAIL"
+        ok = ok and tag == "ok  "
+        print("  %s (g6) with culv_gate_ref = 1 (outlet = top of the ramp) the gate is closed from the start: max |V| = %.3e m3" % (tag, v1))
+    if not ok:
+        print("=== floors gate check FAIL ===")
+        sys.exit(1)
+    print("=== floors gate check PASS ===")
+
+
 def main():
     res = sys.argv[1] if len(sys.argv) > 1 else "result"
+    if res == "--gate":
+        main_gate(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
+        return
     ok = True
 
     # (1) 堰の式。台帳の値は有効数字 8 桁(es15.7)なので、印字の半目盛りの幅で式を挟んで比べる

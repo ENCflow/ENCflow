@@ -1,5 +1,5 @@
 module list_paddy
-  ! 田んぼダム(水田の落水口の流出抑制)の設定ファイル(fn_paddy の namelist)の読み込み専任
+  ! 水田貯留と田んぼダム(水田の貯留と落水口の流出抑制)の設定ファイル(fn_paddy の namelist)の読み込み専任
   ! (層契約 §12)。生の値を t_list_paddy に運ぶだけで、解釈・検証・既定値の適用・
   ! 導出は m_paddy の init が行う(developer.md §127、docs/paddy_plan.md)。
   !   &list_paddy : 有効化・水田面積率と取組率(分布か一様)・集水面積率(分布)・区画面積・畦畔高・事前の湛水深・
