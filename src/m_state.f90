@@ -9,7 +9,7 @@ module m_state
   use m_sysdep_util, only : sysdep_mkdir
   use m_fileio, only : fileio_read_rle_win, fileio_read_window
   use m_restart, only : restart_write_cell, restart_write_zero
-  use iso_fortran_env, only : output_unit, real64
+  use iso_fortran_env, only : output_unit, real64, int64
   implicit none
   private
 
@@ -1530,17 +1530,40 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 時刻を文字列に変換
+! 時刻を文字列に変換(Log.txt・画面表示の時刻の欄と FILENUMBER.csv の 2 列目。幅 12 文字)
+!   1000 時間未満:       'hhh:mm:ss.ss'(従来の書式のまま。短い計算の出力はバイト単位で変わらない)
+!   1000〜100 万時間未満: 'hhhhhh:mm:ss'(秒の小数を落とす)
+!   100 万〜10 億時間未満: 'hhhhhhhhh:mm'(秒を落とす。長期の地形計算の千年〜十万年)
+!   それ以上:            'hhhhhhhhhhhh'(時だけ)
+!   幅を変えないので、列の位置で読む後処理もずれない。長い側は 64 ビット整数で分解する
+!   (従来の int(t) は 68 年を超えると既定の整数で桁あふれする)。developer.md §160
 !----------------------------------------------------------------------
 subroutine t2ctime(t, ctime)
   real, intent(in) :: t
   character(len=12), intent(out) :: ctime
   integer :: h, m, s, ss
-  h = int(t / 60. / 60.)
-  m = int(t / 60.) - h * 60
-  s = int(t) - h * 60 * 60 - m * 60
-  ss = nint((t - int(t)) * 100)
-  write(ctime, '(i3,a1,i2.2,a1,i2.2,a1,i2.2)') h, ":", m, ":", s, ".", ss
+  integer(int64) :: hl, ml, sl
+  real(real64) :: th, rem
+  th = real(t, real64) / 3600.0_real64
+  if (th < 1000.0_real64) then
+    h = int(t / 60. / 60.)
+    m = int(t / 60.) - h * 60
+    s = int(t) - h * 60 * 60 - m * 60
+    ss = nint((t - int(t)) * 100)
+    write(ctime, '(i3,a1,i2.2,a1,i2.2,a1,i2.2)') h, ":", m, ":", s, ".", ss
+    return
+  end if
+  hl = int(th, int64)
+  rem = max(real(t, real64) - real(hl, real64) * 3600.0_real64, 0.0_real64)   ! その時の中の秒
+  ml = min(int(rem / 60.0_real64, int64), 59_int64)
+  sl = min(int(rem - real(ml, real64) * 60.0_real64, int64), 59_int64)
+  if (hl < 1000000_int64) then
+    write(ctime, '(i6,a1,i2.2,a1,i2.2)') hl, ":", ml, ":", sl
+  else if (hl < 1000000000_int64) then
+    write(ctime, '(i9,a1,i2.2)') hl, ":", ml
+  else
+    write(ctime, '(i12)') hl
+  end if
 end subroutine
 
 

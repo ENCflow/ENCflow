@@ -11,6 +11,7 @@ developer.md §88)。数値は分、単位付きの文字列 `_c` は単位ど�
 `Check_prmap.py` で確かめます(reference 比較なし)。あわせて、流出率 `runoff_rate` が
 どの prtype でも水収支(S)と出力 Pr の両方に掛かること、出力 Pr が mm/h であること
 (prtype = 3 でもファイルの値そのものではなく換算した値)を確かめます(developer.md §88.5)。
+長い計算の `Log.txt`・`FILENUMBER.csv` の時刻の欄が桁あふれしないことも確かめます(developer.md §160)。
 
 ## 構成
 
@@ -42,6 +43,19 @@ prtype = 3 のフレームの切替はステップの終わりの時刻で判定
 時刻 it·dt を含むフレームを使う)。そのため最初のフレームだけ 1 ステップ短く
 (1790 s)、p3_def の雨は 6 + 12 = 18 mm にわずかに届きません。
 
+### 時刻の欄の構成(long_h・long_y)
+
+同じ 4 × 8 セルの閉領域に雨を与えず、`Log.txt` の各行の先頭と `FILENUMBER.csv` の 2 列目の時刻の文字列(幅 12 文字)を
+確かめます。
+
+| 構成 | 時間刻み・期間 | 出力 | 現れる書式 |
+|---|---|---|---|
+| `param_long_h.txt` | 1 時間刻みで 1100 時間 | Log は 50 時間ごと、分布は 500 時間ごと | `hhh:mm:ss.ss`(1000 時間未満)、`hhhhhh:mm:ss`(1000 時間から) |
+| `param_long_y.txt` | 100 万時間刻みで 12 億時間 | Log は 100 万時間ごと、分布は 1 億時間ごと | `hhh:mm:ss.ss`(0 時間)、`hhhhhhhhh:mm`(100 万時間から)、`hhhhhhhhhhhh`(10 億時間から。時だけ) |
+
+`long_y` の `FILENUMBER.csv` の `t(s)` の列(f15.3)は 1×10¹¹ s から桁あふれするので、検定はステップ `it` × dt から
+時刻を求めます。
+
 ## 検定(Check_prmap.py)
 
 - **S の積算**: 上の規則で各ステップの降水強度を積算した値と Log の S が相対 1e-9
@@ -58,12 +72,15 @@ prtype = 3 のフレームの切替はステップの終わりの時刻で判定
 - **採用値の表示**: 画面に `precip: dt_mapunit = 1440.00000 min (default)` などの
   採用値が出る(流出率が 1 でなければ `precip: runoff_rate = .75000 (applied to the
   rainfall and Pr)` も)。
+- **時刻の欄**: long_h・long_y の Log.txt の全行の先頭 12 文字と FILENUMBER.csv の全行の 2 列目が、行の順 × dt_disp
+  (Log)とステップ it × dt(FILENUMBER)の時刻から上の規則で作った文字列に一致し、`*`(桁あふれ)を含まず、上の表の
+  書式がすべて現れる。
 
 ## 実行
 
 ```bash
 make
-./Run.sh          # 逐次 12 構成と保存・再開 + 検定(数秒)
+./Run.sh          # 逐次 14 構成(時刻の欄の 2 構成を含む)と保存・再開 + 検定(数秒)
 ./Run_MPI.sh 4    # MPI(np ≤ 4)。検定に加え、全構成の Log.txt が逐次とバイト一致
 ```
 

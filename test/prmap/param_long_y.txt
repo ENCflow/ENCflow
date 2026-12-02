@@ -1,0 +1,35 @@
+!======================================================================
+! prmap long_y: Log.txt・FILENUMBER.csv の時刻の欄(100 万時間と 10 億時間をまたぐ。developer.md §160)
+!   4 × 8 セルの平坦な閉領域、雨なし。100 万時間刻みで 12 億時間(約 13 万 7 千年)。Log を 100 万時間ごと、分布を 1 億時間ごとに出す。
+!   100 万時間から 'hhhhhhhhh:mm'、10 億時間から 'hhhhhhhhhhhh'(時だけ)になることを Check_prmap.py で確かめる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 3.6e9                ! 100 万時間(地表に水がないので流れは起きない)
+  t0 = 0
+  tt = 4.32e12              ! 12 億時間
+  dt_disp = 3.6e9           ! Log.txt は 100 万時間ごと
+  dt_file = 3.6e11          ! 分布出力は 1 億時間ごと(FILENUMBER.csv の行は 1 億時間ごとと終了時)
+  dt_recrd = 4.32e12
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_long_y'
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/

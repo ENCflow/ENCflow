@@ -16,7 +16,9 @@ that saving in the middle of a frame and restarting agrees with the continuous
 run (no reference comparison). It also confirms that the runoff rate
 `runoff_rate` scales both the water balance (S) and the output Pr in every
 prtype, and that the output Pr is in mm/h (with prtype = 3 too, it is the
-converted value, not the file value itself; developer.md §88.5).
+converted value, not the file value itself; developer.md §88.5). It also confirms
+that the time columns of `Log.txt` and `FILENUMBER.csv` do not overflow in long runs
+(developer.md §160).
 
 ## Set-up
 
@@ -50,6 +52,19 @@ The prtype = 3 frames are switched by the time at the end of a step (step it use
 the frame that contains the time it·dt). The first frame is therefore one step
 shorter (1790 s), and the rain of p3_def falls slightly short of 6 + 12 = 18 mm.
 
+### Configurations for the time column (long_h, long_y)
+
+On the same 4 × 8 closed domain without rain, these check the time string (12 characters wide) at the start of each line
+of `Log.txt` and in the second column of `FILENUMBER.csv`.
+
+| Configuration | Time step and period | Output | Formats that appear |
+|---|---|---|---|
+| `param_long_h.txt` | 1-hour steps over 1100 hours | Log every 50 hours, rasters every 500 hours | `hhh:mm:ss.ss` (below 1000 hours), `hhhhhh:mm:ss` (from 1000 hours) |
+| `param_long_y.txt` | 1-million-hour steps over 1.2 billion hours | Log every 1 million hours, rasters every 100 million hours | `hhh:mm:ss.ss` (0 hours), `hhhhhhhhh:mm` (from 1 million hours), `hhhhhhhhhhhh` (from 1 billion hours; hours only) |
+
+The `t(s)` column (f15.3) of `FILENUMBER.csv` of `long_y` overflows from 1×10¹¹ s, so the check takes the time from the
+step `it` × dt.
+
 ## Checks (Check_prmap.py)
 
 - **Accumulated S**: S in the Log agrees within a relative 1e-9 with the
@@ -72,12 +87,15 @@ shorter (1790 s), and the rain of p3_def falls slightly short of 6 + 12 = 18 mm.
 - **Display of the adopted value**: the screen shows the adopted value, such as
   `precip: dt_mapunit = 1440.00000 min (default)` (and, when the runoff rate is
   not 1, `precip: runoff_rate = .75000 (applied to the rainfall and Pr)`).
+- **Time column**: in long_h and long_y, the first 12 characters of every line of Log.txt and the second column of every
+  line of FILENUMBER.csv equal the string made by the rules above from the time of row order × dt_disp (Log) and step
+  it × dt (FILENUMBER), contain no `*` (overflow), and all the formats in the table above appear.
 
 ## Running
 
 ```bash
 make
-./Run.sh          # 12 serial configurations and save/restart + checks (a few seconds)
+./Run.sh          # 14 serial configurations (including the 2 for the time column) and save/restart + checks (a few seconds)
 ./Run_MPI.sh 4    # MPI (np ≤ 4); besides the checks, the Log.txt of all configurations is byte-identical to the serial run
 ```
 

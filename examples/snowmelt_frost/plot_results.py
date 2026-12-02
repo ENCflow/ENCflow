@@ -94,7 +94,7 @@ def load(name):
         c = ln.split()
         if len(c) < 5 or not c[1].endswith('%'):
             continue
-        ss.append(float(c[2]))                  # 時刻の欄は 1000 時間から *** になるので、行の順(1 時間ごと)で数える
+        ss.append(float(c[2]))                  # 時刻は行の順(dt_disp = 1 時間ごとに 1 行)で数える
         sg.append(float(c[3]))
         st.append(float(c[4]))
     ss, sg, st = map(np.array, (ss, sg, st))

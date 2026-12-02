@@ -383,9 +383,9 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "0cc2fcd934e3153582ffcd95b512711035c66ffe202daf5399fd8e3ee7227faa",
-      "target_sha256": "0cd06652c620989e0ff02da51c03bd4ad4572ac02ce005897704408ea128fe8e",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "1b657fc7cf066a9037ec4d3e40a74e71fab8c0e9fd6b5edd5fdf2991867c369e",
+      "target_sha256": "764d83903b8b59adb2c0e8d2739a1c0cc297e7dee3c75fa782dbaee7b03059d0",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -4100,9 +4100,9 @@
     {
       "source": "examples/snowmelt_frost/README.md",
       "target": "examples/snowmelt_frost/en/README.md",
-      "source_sha256": "1bc7dac17a25beb399d060d25bb585a5cd163e6e1cf0036eabd2a94636eac119",
-      "target_sha256": "cc4b2e95211233fcc39f6e414e8eebb202fdcc4ae68edbddfca4c3a664e31ba9",
-      "reviewer": "Claude (Claude Code session; written together with the Japanese source and compared side by side; numbers checked against the model runs)",
+      "source_sha256": "629ef740c25d57e13f7f6e5fdeef7274fdf891bff29d4731f16cb502bb2e4a2d",
+      "target_sha256": "c0cbd8ae8286d2ddf09453cf10334f4b79cbdf1d2d81ad823da54d141fe68ef0",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -5153,9 +5153,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "6e4bac9be046017b8175535353c6fec18552cad1d16c2d372d1518f813b4e435",
-      "target_sha256": "4b19ca8b31ad7dad5e385d4e0b80a379e0393e93314b63b03390b5059f9eb933",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: the river_bank_storage/f_gwbed lines of the branch and main's culv_gate_cell, underground ramp and 水田貯留 terminology lines compared side by side with the Japanese source)",
+      "source_sha256": "789d982c0469a8c4ef8610181f490c2942006cdee4a89a3cc60022f4dd5d8531",
+      "target_sha256": "a367445691a6ab349781d125aba64ab00a2e9a174ef5496a4afe2486cd45f5a0",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },
@@ -6359,11 +6359,11 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "29a10f9edde595a7e5b5471477f567913359bb1ca24ff4663f6a1d4941e49030",
-      "target_sha256": "5c55f6847a6a850fbfbb91fa2e61f3561298476c30c97131ada4df1889d04ffe",
-      "reviewer": "Claude (Claude Code session; review of the changed lines against the previously recorded pair, no model execution)",
+      "source_sha256": "f12c38c7bcd4de86113a1e840f29b5f8039dcd34865addb45d48e72238b0b07f",
+      "target_sha256": "45d283baab02007c485a0ff676218c5b300bb5821dcc568998f337919d959197",
+      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; formats checked against the test runs)",
       "method": "assistant",
-      "reviewed_on": "2026-10-29"
+      "reviewed_on": "2026-12-02"
     },
     {
       "source": "test/pump/README.md",

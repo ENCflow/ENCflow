@@ -21,6 +21,10 @@
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
 #   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
 #   対で保守する。
+#   long_h・long_y(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
+#   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
+#   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は Log の行の順 × dt_disp と
+#   FILENUMBER.csv のステップ it × dt から求める(long_y の t(s) の列は f15.3 で 1e11 s から桁あふれするため)。
 import os
 import sys
 
@@ -37,6 +41,30 @@ DT_FILE = 900.0                 # param_p*_rr.txt の dt_file (s)
 NCELL = 4 * 8
 PR_ATOL = 1e-4
 RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
+
+# 時刻の欄の構成: tag: (dt, dt_disp, tt) (s)
+LONG = {"long_h": (3600.0, 180000.0, 3960000.0), "long_y": (3.6e9, 3.6e9, 4.32e12)}
+
+
+def ctime(t):
+    """m_state.f90 の t2ctime と同じ規則の時刻の文字列(幅 12 文字)"""
+    th = t / 3600.0
+    if th < 1000.0:
+        h = int(t / 60.0 / 60.0)
+        m = int(t / 60.0) - h * 60
+        sec = int(t) - h * 3600 - m * 60
+        ss = int((t - int(t)) * 100 + 0.5)
+        return f"{h:3d}:{m:02d}:{sec:02d}.{ss:02d}"
+    hl = int(th)
+    rem = max(t - hl * 3600.0, 0.0)
+    ml = min(int(rem / 60.0), 59)
+    sl = min(int(rem - ml * 60.0), 59)
+    if hl < 10 ** 6:
+        return f"{hl:6d}:{ml:02d}:{sl:02d}"
+    if hl < 10 ** 9:
+        return f"{hl:9d}:{ml:02d}"
+    return f"{hl:12d}"
+
 
 # tag: (prtype, dt_mapunit (min), dt_maplist (min), 画面の採用値, ビット一致すべき構成)
 CASES = {
@@ -110,6 +138,37 @@ def main(tags):
             nfail += 1
 
     for tag in tags:
+        if tag in LONG:
+            dt, dtd, tt = LONG[tag]
+            print(f"== prmap {tag} (time strings)")
+            log, fno = f"result_{tag}/Log.txt", f"result_{tag}/FILENUMBER.csv"
+            if not (os.path.exists(log) and os.path.exists(fno)):
+                check(False, f"{log} or {fno} not found")
+                continue
+            with open(log) as f:
+                lines = [ln.rstrip("\n") for ln in f if len(ln.split()) > 1 and ln.split()[1].endswith("%")]
+            bad = [f"row {i}: '{ln[:12]}' (expected '{ctime(i * dtd)}')" for i, ln in enumerate(lines)
+                   if ln[:12] != ctime(i * dtd) or ln[12:13] != " "]
+            check(not bad and abs((len(lines) - 1) * dtd - tt) < 1e-6 * tt,
+                  f"Log.txt: the first 12 characters of all {len(lines)} rows are the time string of t = row × dt_disp "
+                  f"(last '{lines[-1][:12].strip()}')" + ("" if not bad else ": " + "; ".join(bad[:3])))
+            # 書式の種類: 時だけ = 1、h:mm = 2、h:mm:ss = 3、h:mm:ss.ss = 4
+            kinds = sorted({len(ln[:12].strip().split(":")) + (1 if "." in ln[:12] else 0) for ln in lines})
+            check(not any("*" in ln[:12] for ln in lines) and kinds == ([1, 2, 4] if tag == "long_y" else [3, 4]),
+                  f"no overflow (*) and the expected formats appear ({'hours / h:mm / h:mm:ss.ss' if tag == 'long_y' else 'h:mm:ss / h:mm:ss.ss'})")
+            rows, bad = 0, []
+            with open(fno) as f:
+                for ln in f:
+                    if ln.startswith("#"):
+                        continue
+                    c = ln.rstrip("\n").split(",")
+                    t = int(c[3]) * dt
+                    rows += 1
+                    if c[1] != ctime(t):
+                        bad.append(f"No. {c[0].strip()}: '{c[1]}' (expected '{ctime(t)}')")
+            check(rows > 2 and not bad, f"FILENUMBER.csv: the time string of all {rows} rows matches t = it × dt"
+                  + ("" if not bad else ": " + "; ".join(bad[:3])))
+            continue
         if tag == "restart":
             print("== prmap restart: result_p3_restart vs result_p3_prupdate")
             if not all(os.path.exists(f"result_{t}/Log.txt") for t in ("p3_restart", "p3_prupdate")):
@@ -171,7 +230,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + ["restart"]
+    known = list(CASES) + ["restart"] + list(LONG)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

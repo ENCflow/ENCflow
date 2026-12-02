@@ -151,7 +151,7 @@
 ### 計測・出力・可視化
 
 - 現行: [計測](users_guide/record.md)・[入出力の形式](users_guide/io.md)
-- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)・[§156.2](developer/156.md)(構造物の流量の台帳 result/structures/)
+- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§160](developer/160.md)(時刻の欄を 1000 時間以上も幅 12 文字で。長い計算の桁あふれ)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)・[§156.2](developer/156.md)(構造物の流量の台帳 result/structures/)
 
 ### 入力と前処理
 
@@ -338,3 +338,4 @@
 - [§157](developer/157.md) 河床交換能の漏水係数形 f_gwbed = 2 と、洪水による河岸貯留の検定 test/gwbank(2026-12-02。機能の追加。f_gwbed = 0・1 はビット一致。利用者の相談「河岸貯留は世界的に重要なテーマか。例題化する価値はあるか」「k_bed の拡張は重たい？」と指示「推奨で進めてください」)
 - [§158](developer/158.md) 例題 river_bank_storage: 洪水による河岸貯留の効く条件と効かない条件(2026-12-02。利用者の指示「例題に進めてください」。計算本体は変えていない)
 - [§159](developer/159.md) 例題 snowmelt_frost: 融雪・凍土と春の出水(2026-12-02。利用者の依頼「同じ雪の量でも、地面の凍り方で出水はどう変わるか、に関する例題を作りたい」と選択「全て推奨で進めてください」。計算本体は変えていない)
+- [§160](developer/160.md) Log.txt・画面・FILENUMBER.csv の時刻の欄を、1000 時間以上も幅 12 文字で書く(2026-12-02。利用者の提案「Log.txt の時刻の欄の幅を拡張するオプションを追加するのはどうか。既存の結果への影響は最小限で済まないか」と選択「B で進めてください」。挙動の変更。1000 時間未満の出力は変わらない)
