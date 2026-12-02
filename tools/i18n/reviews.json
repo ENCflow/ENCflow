@@ -13,9 +13,9 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "8de6e2ce510c73bde457e7f21c99bbb17464f2968df7510c265d00cf5f1b41e5",
-      "target_sha256": "3e7e603bbc0279e7b8750ea1f509b78a7e282d35a4a12da7083fed0cce7deb68",
-      "reviewer": "Claude (Claude Code session; item 'Plenty of examples ready to run' in both versions, compared sentence by sentence (Japanese count of verification cases reworded to 120 以上 = more than 120 after merging main); links checked)",
+      "source_sha256": "b81bcb86376d502ce07dfe37e52e16711112bc80aa7766c250a02fa5a20e9f69",
+      "target_sha256": "071c171497795c68dfdcfe963ca51829836f717d227200551b3e7e20f0656c87",
+      "reviewer": "Claude (Claude Code session; removed the sentence on verification cases from the item 'Plenty of examples ready to run' in both versions at the user's request; items compared, links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
     },

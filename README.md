@@ -218,9 +218,7 @@ belong to specialized models
   experiments and theory, where they disagree, and their limits, so
   they serve as templates for your own cases
   ([examples](examples/README.en.md); by phenomenon, the
-  [use-case gallery](docs/en/users_guide/usecases.md)). In addition,
-  there are more than 120 verification cases that double as
-  regression tests.
+  [use-case gallery](docs/en/users_guide/usecases.md)).
 - **Simple text input and output** — matrix text, namelists, and CSV,
   plus GeoTIFF for practical work. Pre- and post-process with GIS,
   Python, Excel, whatever you prefer.
