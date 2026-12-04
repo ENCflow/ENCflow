@@ -4,90 +4,247 @@
 
 [日本語](../README.md)
 
-A check of the **groundwater pathway** (developer.md §30.5) of the
-water-quality module (`fn_wq`,
-[the water-quality chapter of the user's guide](../../../docs/en/users_guide/wq.md)),
-in which a dissolved substance infiltrates from the surface water into the
-groundwater, is carried by lateral flow, seeps out at the downstream end and
-returns to the surface. Initial water 0.05 m deep with concentration
-100 mg/L (total mass 4000 g) is placed on a closed sloping domain, and it is
-confirmed both by comparison with the reference and by `Check_gwseep.py`
-that mass is conserved through 1.5 hours of circulation, that the ledger
-(wq.csv) closes as to_gw − seep = mass_gw, and that the concentration stays
-at 100 mg/L along the whole pathway. A configuration with the retardation
-factor `wq_rg = 1e12` (complete immobilization) is also checked.
+A water-quality substance (`fn_wq`) enters the groundwater with the infiltrating water, is carried by the lateral groundwater
+flow and returns to the surface with seepage
+([“Transport through groundwater” in the water-quality chapter](../../../docs/en/users_guide/wq.md#transport-through-groundwater-infiltration--lateral-flow--seepage)).
+This case runs that pathway for 90 minutes on a slope with walls on all four sides. It compares the identities of the ledger
+`wq.csv` that follow from conservation (groundwater mass = cumulative infiltration − cumulative seepage, surface + groundwater =
+the initial 4000 g), and checks that the groundwater mass does not move with the retardation factor `wq_rg = 1e12`. The
+equations are in §4 of [water-quality models](../../../docs/en/users_guide/wq_models.md#4-infiltration-and-transport-through-groundwater).
 
-## Configuration
+The ledger closes within the printed digits of `wq.csv` (8 significant digits; relative 3.2e-8 or less), and in 90 minutes
+1.03 times the initial total mass passes through the ground. With `wq_rg = 1e12` the seepage is 1.8e-9 g (1.1e-12 of the
+infiltration). The concentration is not judged. The wet surface cells are at 99.9922–99.9999 mg/L and the groundwater mean is
+100.0135 mg/L, which deviate from the initial 100 mg/L in the order of 1e-4.
+
+## Setup
+
+![Setup: slope with walls on all sides, soil layer, paths of the mass](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan. Water 0.05 m deep at 100 mg/L is placed on every cell of a 40 × 20 cell slope (gradient 0.1 down to
+the east). (b) Long section. A soil layer 0.2 m thick lies below the ground surface. The surface water enters the soil layer at a
+constant infiltration capacity, the groundwater in the soil layer flows along the slope, and it seeps to the surface where the
+soil layer is full. (c) Paths of the mass. Infiltration carries the mass at the surface concentration, and lateral flow and
+seepage carry it at 1/R of the groundwater concentration (R is the retardation factor `wq_rg`).
 
 | Item | Value |
 |---|---|
-| Domain and grid | 40 × 20 cells, Δx = 1 m, slope of gradient 0.1 (`z.txt`), walls on all four sides |
-| Water | Initial h₀ = 0.05 m, uniform. Green-Ampt infiltration 360 mm/h (psif = 0) + nonlinear Boussinesq lateral flow 36,000 mm/h, soil layer 0.2 m, sy = 0.2 (updated every step) |
-| Water quality | Initial concentration 100 mg/L (no decay). Configuration 2 `param_rg.txt`: `wq_rg = 1e12` |
-| Time | dt = 0.1 s, 5400 s (1800 s for configuration 2) |
+| Domain and grid | 40 × 20 cells, Δx = Δy = 1 m. Ground level from 3.9 m at the west end to 0 m at the east end (gradient 0.1; `data_gwseep/z.txt`). Walls on all four sides |
+| Initial state | depth 0.05 m (every cell), concentration 100 mg/L. Total mass 4000 g, total water 40 m³. No groundwater |
+| Infiltration | Green-Ampt (`f_gwvertical = 2`), K_sv = 360 mm/h, ψ_f = 0 (constant infiltration capacity) |
+| Soil layer and lateral flow | soil layer 0.2 m, specific yield 0.2 (storage capacity 0.04 m, 32 m³ over the domain). Nonlinear Boussinesq (`f_gwlateral = 1`), K_sh = 36,000 mm/h, updated every step |
+| Water quality | no decay, settling or external load. Carried by infiltration (`f_wq_infil` default 1) |
+| Roughness and time step | n = 0.03, dt = 0.1 s |
+| Output | `wq.csv` every 10 min. Maps of concentration C and depth H every 45 min (`dt_file = 2700`) and at the end |
+
+| Configuration | param | R (`wq_rg`) | Duration | Results | Items judged |
+|---|---|---|---|---|---|
+| Base | `param.txt` | 1 (default) | 90 min | `result/` | 1, 2 |
+| Immobilization | `param_rg.txt` | 1e12 | 30 min | `result_rg/` | 3 |
+
+## Theory
+
+**Mass balance.** With walls on all four sides and no decay or external load, the mass only moves between the surface water and
+the groundwater in the soil layer. The surface mass $`M_s`$, the groundwater mass $`M_g`$, the cumulative infiltration
+$`F_{in}`$ and the cumulative seepage $`F_{out}`$ satisfy the following identities.
+
+```math
+\frac{dM_g}{dt} = \frac{dF_{in}}{dt} - \frac{dF_{out}}{dt},
+\qquad
+M_g(0) = 0
+\quad\Longrightarrow\quad
+M_g(t) = F_{in}(t) - F_{out}(t)
+```
+
+```math
+M_s(t) + M_g(t) = M_0 = C_0\,h_0\,A = 100 \times 0.05 \times 800 = 4000\ \mathrm{g}
+```
+
+**Entrainment equations.** The infiltration $`f_x`$ carries the column mass of the surface in the same proportion as the water,
+and the lateral groundwater discharge $`q`$ and the seepage $`f_s`$ carry $`1/R`$ of the groundwater concentration
+$`c_g/h_g`$. $`R`$ is the retardation factor of linear equilibrium sorption[^freeze79], and the substance moves at $`1/R`$ of the
+groundwater velocity. The equations below are the form for this setup, which uses neither Kd partitioning nor building porosity
+(the general form is in wq_models.md §4).
+
+```math
+\Delta c_q = -\,c_q\,\frac{f_x}{h + f_x},
+\qquad
+q_m = \frac{1}{R}\,\frac{c_{g,up}}{h_{g,up}}\,q,
+\qquad
+\Delta c_g^{\,seep} = -\frac{1}{R}\,c_g\,\frac{f_s}{h_g + f_s}
+```
+
+**The concentration does not change.** All water starts at the same concentration $`C_0`$ and every path carries the mass as
+“amount of water × concentration”, so for $`R = 1`$ the solution of the continuity equations keeps the surface and groundwater
+concentrations at $`C_0`$ everywhere. A computed concentration that departs from $`C_0`$ shows a mismatch between the updates
+of the water and of the mass (this case does not judge the concentration).
+
+```math
+\frac{c_q}{h} = \frac{c_g}{h_g} = C_0 \quad (R = 1)
+```
+
+**Immobilization.** As $`R \to \infty`$, lateral flow and seepage carry no mass, and the mass that infiltrated stays in the cell
+it entered. The seeping water is clean, so the ponded surface water is diluted.
+
+```math
+F_{out} \to 0,
+\qquad
+M_g(t) \to F_{in}(t)
+\qquad
+(R \to \infty)
+```
+
+**Movement of the water.** The infiltration capacity $`K_{sv}`$ = 360 mm/h = 1e-4 m/s takes 0.05 m of water into the soil in
+500 s. The storage capacity of the soil layer, 0.2 × 0.2 = 0.04 m, is smaller than the initial water of 0.05 m, and the surface
+water runs down the slope and gathers at the east end. When the soil layer below it is full, seepage starts, and the cycle of
+the ponded water infiltrating again continues. The Green-Ampt equation[^green11] reduces to the constant infiltration capacity
+$`K_{sv}`$ for $`\psi_f = 0`$, and the lateral flow is Darcy flow by the nonlinear Boussinesq equation[^boussinesq04]
+([groundwater](../../../docs/en/users_guide/gwflow.md)).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`M_s`$, $`M_g`$ | surface and groundwater mass (`mass_surface_g`, `mass_gw_g`) | g |
+| $`F_{in}`$, $`F_{out}`$ | cumulative mass of infiltration and seepage (`to_gw_g`, `seep_g`) | g |
+| $`M_0`$, $`C_0`$, $`h_0`$, $`A`$ | initial total mass, initial concentration (100), initial depth (0.05), area (800) | g, mg/L, m, m² |
+| $`c_q`$, $`h`$ | surface mass per unit area and depth | g/m², m |
+| $`c_g`$, $`h_g`$ | groundwater mass per unit area and depth of the groundwater column | g/m², m |
+| $`f_x`$, $`f_s`$, $`q`$ | infiltration and seepage in one step, lateral groundwater discharge | m, m, m²/s |
+| $`q_m`$ | mass flux carried by lateral flow | g/(m·s) |
+| $`R`$ | retardation factor (`wq_rg`) | — |
+| $`K_{sv}`$, $`\psi_f`$ | vertical saturated hydraulic conductivity, capillary pressure head at the wetting front | mm/h, m |
+
+## Pass criteria
+
+`Run.sh` makes three judgements, and the case passes when all of them hold. Items 2 and 3 are `Check_gwseep.py`, which uses the
+last row of `wq.csv` (5400 s for the base, 1800 s for immobilization). The relative tolerance 1e-6 matches the printed digits of
+`wq.csv` (8 significant digits).
+
+**1. Agreement with the reference** (`param.txt`; `../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt`
+and `result/wq.csv` is compared with the number at the same position in `reference/`, and every printed digit must agree
+(ULP = 0). $`a`$ is the run value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The sixth
+whitespace-separated number (the Runge column of Log.txt and the `in_gwc_g` column of wq.csv) is not compared (`SKIPCOLS = 6`).
+
+```math
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
+```
+
+**2. Ledger closure and active transport** (base, t = 5400 s; `Check_gwseep.py closure`).
+
+```math
+\left| (F_{in} - F_{out}) - M_g \right| \le 10^{-6}\,F_{in},
+\qquad
+\left| (M_s + M_g) - 4000 \right| \le 10^{-6} \times 4000,
+\qquad
+F_{in} > 0,
+\quad
+F_{out} > 0
+```
+
+**3. Immobilization** (`param_rg.txt`, R = 1e12, t = 1800 s; `Check_gwseep.py immobile`).
+
+```math
+\left| M_g - F_{in} \right| \le 10^{-6}\,F_{in},
+\qquad
+F_{out} \le 10^{-6}\,F_{in}
+```
+
+The concentration (the map of C) is not judged. Water conservation (`S_total` in Log.txt) is compared with the reference as a
+number of Log.txt in item 1.
+
+## Results
+
+![Results: stored mass, cumulative transfers, quantities judged, concentration of the ponded water](figs/gwseep.png)
+
+**Figure 2** (a) Stored mass in the base configuration. ◇ is cumulative infiltration − cumulative seepage, □ the sum of surface
+and groundwater. (b) Cumulative infiltration and seepage (R = 1e12 up to 30 min; × is its groundwater mass). (c) The quantities
+of items 2 and 3 at each output time. The grey band is the tolerance; the last row is judged. (d) Concentration of the base
+configuration at 90 min, (e) concentration with R = 1e12 at 30 min. Both enlarge the east end where the water gathers
+(x = 33–40 m); white cells have no water.
+
+| Item | Quantity | Computed | Tolerance | Result |
+|---|---|---|---|---|
+| 1 | `Log.txt`, `wq.csv` | identical to the reference | ULP = 0 | pass |
+| 2 | to_gw − seep − mass_gw | 4133.7110 − 3535.2617 − 598.44921 = 9e-5 g (2.2e-8 of to_gw) | 4.1e-3 g | pass |
+| 2 | mass_surface + mass_gw | 3401.5508 + 598.44921 = 4000.0000 g (difference 1e-5 g) | 4000 ± 4e-3 g | pass |
+| 2 | to_gw, seep | 4133.7110 g, 3535.2617 g | positive | pass |
+| 3 | mass_gw − to_gw (R = 1e12) | 1673.9715 − 1673.9715 = 0 | 1.7e-3 g | pass |
+| 3 | seep (R = 1e12) | 1.759e-9 g (1.1e-12 of to_gw) | 1.7e-3 g | pass |
+
+- The surface mass falls to 3156 g at the 10 min output (groundwater 844 g), then rises as seepage returns mass, and is 3401.6 g
+  at 90 min. At the 45 and 90 min outputs the water stands only on the six east columns (i = 35–40, 120 cells), and its level
+  rises from 0.522 m to 0.5335 m.
+- The cumulative infiltration reaches 4133.7 g at 90 min, 1.03 times the initial total mass. The same mass circulates between the
+  ponded water and the soil layer and passes through the ground more than once.
+- The residuals of the identities are 3.2e-8 or less (relative) at every output. They are of the size of the rounding of the
+  printed `wq.csv` (the 8th digit), with a margin of 30 times to the tolerance 1e-6.
+- With R = 1e12, the groundwater mass equals the cumulative infiltration in every digit, and the seepage is 1.1e-12 of the
+  infiltration (the same order as the mobile fraction 1/R = 1e-12). The seeping water is clean, so the ponded water at 30 min
+  is diluted to 61.3–78.1 mg/L (Figure 2 (e)). The water moves in the same way whatever R is (the S columns of `Log.txt` have the
+  same values at 15 and 30 min in both configurations), so the smaller cumulative infiltration at 30 min than with R = 1
+  (1674 g against 1809 g) comes from the diluted ponded water infiltrating.
+- Concentration (not judged). The concentration of the wet surface cells is 99.9954–99.9985 mg/L at 45 min and
+  99.9922–99.9999 mg/L at 90 min; the range widens with time. The mean groundwater concentration (`mass_gw_g` divided by the
+  water amount of `S_grnd` in `Log.txt`) is 100.0109, 100.0122 and 100.0135 mg/L at 30, 60 and 90 min, higher than the surface
+  mean (99.9973–99.9976 mg/L computed the same way). The total mass and the total water are conserved, so the mass leans slightly
+  towards the ground. developer.md §30.5 attributes this deviation to a known approximation (the infiltrated mass is added to the
+  groundwater at the end of the step, so the lateral transport of the same step does not carry it: a one-step lag). This case
+  does not isolate the cause.
+- With the advection rule `f_advection_bend` set to 1, the cumulative infiltration and seepage at 90 min become 5169.6 g and
+  4579.6 g, 25 % and 30 % more, and the ledger closes in the same way (a computation not in Run.sh: `fn_enc = '-'` and
+  `f_advection_bend = 1` added to `param.txt` and run serially; developer.md §114). Adding `f_advection_donor = 3`,
+  `f_advection_lateral = 1` or `f_dry_head_cap = 3` one at a time in the same way changes the results by 0.005 % or less. How this
+  rule changes the amount passing through the ground has not been examined.
+
+## Limitations
+
+- That the concentration stays at the initial 100 mg/L is not judged (it deviates in the order of 1e-4, as shown above). The
+  concentration maps are not part of the reference comparison either (it compares `Log.txt` and `wq.csv`).
+- The groundwater concentration maps (`Cg`, `Hg`) are not written (`f_out_hg` is not used). The mean groundwater concentration
+  is a quantity derived from `S_grnd`.
+- R takes only the two extremes 1 and 1e12; the time at which seepage returns late for an intermediate R is not checked. That a
+  development run with R = 2 reduced the seepage, increased the groundwater mass and closed the ledger is recorded in
+  developer.md §30.5 (a computation not in Run.sh).
+- That a restart round trip (a 3-hour run saved and resumed at 1.5 hours) gives a bit-identical final concentration field is
+  also recorded in developer.md §30.5 (a computation not in Run.sh).
+- Decay (`wq_thalf`, `wq_k20`), Kd partitioning and water passing through the weathered bedrock layer (layer 2) or the conduit
+  layer are not treated. Kd partitioning is checked in [test/kdpart](../../kdpart/en/README.md), dams and ponds in
+  [test/damwq](../../damwq/en/README.md), and coupling with sewers in [test/sewer_wq](../../sewer_wq/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (about 1 minute or less). Compares with the reference (ULP = 0), judges item 2, runs param_rg.txt and judges item 3
+./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
+python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 Fig.py en, in en/figs/)
+```
+
+`Run_MPI.sh N` compares the `Log.txt` and `wq.csv` of an N-rank run with the same serial reference under the same condition
+(ULP = 0, `SKIPCOLS = 6`) and judges item 2 (it does not run `param_rg.txt` and does not judge item 3). The nightly CI
+(`.github/workflows/nightly.yml`) runs `./Run.sh` and `./Run_MPI.sh` with 1, 2 and 4 ranks. The reference is recreated with
+`./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md).
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Compare Log.txt and wq.csv with the reference (ULP = 0) → `Check_gwseep.py closure` → configuration 2 → `Check_gwseep.py immobile` |
-| `Check_gwseep.py closure\|immobile <wq.csv>` | Ledger to_gw − seep = mass_gw and total mass 4000 g (relative 1e-6), activity of the transport / complete immobilization (seep ≈ 0, mass_gw = to_gw) |
-| `Fig.py` | The figure `en/figs/gwseep.png` below (`python3 Fig.py en`; `figs/gwseep.png` is the Japanese version) |
-
-## Running
-
-```bash
-make
-./Run.sh
-./Run_MPI.sh 4
-python3 Fig.py en # en/figs/gwseep.png
-```
-
-## Figure
-
-![Groundwater pathway of water quality](figs/gwseep.png)
-
-Left: time series of the ledger. The surface mass decreases to 3156 g by
-infiltration in the first 10 minutes, then increases as seepage returns it
-to the surface, and the subsurface mass decreases from 844 g. The cumulative
-infiltration to_gw keeps increasing beyond the initial mass (1.03 times the
-initial mass passes through the ground by circulation), and its difference
-from the seepage seep, 598.449 g, agrees with the subsurface mass 598.449 g
-to a relative 2e-7 (the check allows a relative 1e-6, the significant digits
-of the output). The total remains 4000.0000 g. With
-immobilization (dash-dotted line) the subsurface mass keeps increasing,
-equal to to_gw. Center: final concentration. The wet cells at the downstream
-end, where seepage and ponding occur, are at 99.9922–99.9999 mg/L; the
-concentration is preserved along the whole pathway infiltration → seepage.
-Right: final depth (ponding at the downstream end).
-
-## Findings
-
-| Check | Computed | Result |
-|---|---|---|
-| to_gw − seep = mass_gw | 4133.711 − 3535.262 = 598.449 g (mass_gw 598.449) | PASS |
-| Total mass mass_surface + mass_gw | 4000.0000 g | PASS |
-| Continuity of concentration | wet cells 99.9922–99.9999 mg/L (initial 100) | — |
-| Immobilization (wq_rg = 1e12) | seep ≈ 0, mass_gw = to_gw agree to all digits | PASS |
-| Regression | Log.txt and wq.csv at ULP = 0 to the reference | PASS |
-
-- The figure and the table are the values after the four values of the advection term
-  (f_advection_donor = 4, f_advection_bend = 2, f_advection_lateral = 2, f_dry_head_cap = 4) became the
-  default (2026-11-21; developer.md §114). Compared with the earlier defaults, the cumulative
-  infiltration and seepage decrease from 5,170 and 4,580 g to 4,134 and 3,535 g. This comes from
-  f_advection_bend = 2 (with 1 restored the earlier values return); the other three have no effect.
-  Why less passes through the ground has not been examined.
-
-- The slight deviation of the concentration (5e-5) is the known
-  approximation of the one-step lag on the groundwater side and is
-  self-limiting (§30.5).
-- A restart round trip (a 3 h run during development split at 1.5 h;
-  §30.5) gives a bit-identical final C field, and for MPI np = 1, 2, 4 the
-  C / H / Log and the four ledger columns of wq.csv agree with the serial
-  run.
-- Kd partitioning is in [test/kdpart](../../kdpart/en/README.md), dams and
-  retention ponds in [test/damwq](../../damwq/en/README.md), and coupling
-  with sewers in [test/sewer_wq](../../sewer_wq/en/README.md).
+| `param.txt` | base configuration (R = 1, 90 min) |
+| `param_rg.txt` | immobilization configuration (R = 1e12, 30 min; not compared with the reference) |
+| `data_gwseep/z.txt` | ground level (40 × 20, gradient 0.1) |
+| `Run.sh`, `Run_MPI.sh` | run and judgements (items 1–3 serial, items 1 and 2 with MPI) |
+| `Check_gwseep.py` | item 2 (`closure`) and item 3 (`immobile`) |
+| `reference/` | the `Log.txt`, `wq.csv` and `param.txt` compared against, and the build record (`env/`) |
+| `Fig.py` | Figures 1 and 2 |
+| `result/`, `result_rg/` | results (`wq.csv`, maps of concentration C and depth H) |
 
 ## Related documents
 
-- [docs/users_guide/wq.md](../../../docs/en/users_guide/wq.md) — pathways and ledger of the water-quality module (the columns of wq.csv)
-- developer.md §30.5 (implementation and verification of the groundwater pathway W3)
+- [Water quality](../../../docs/en/users_guide/wq.md) — “Transport through groundwater” and the columns of the ledger `wq.csv`
+- [Water-quality models](../../../docs/en/users_guide/wq_models.md) §4 — equations of infiltration entrainment and transport through groundwater, retardation factor
+- [Groundwater](../../../docs/en/users_guide/gwflow.md) — Green-Ampt and lateral flow
+- developer.md §30.5 (implementation and verification record of the groundwater pathway), §114 (defaults of the four advection rules)
+- [test/kdpart](../../kdpart/en/README.md), [test/damwq](../../damwq/en/README.md), [test/sewer_wq](../../sewer_wq/en/README.md)
+
+## References
+
+[^freeze79]: Freeze, R. A. and Cherry, J. A. (1979): *Groundwater*. Prentice-Hall. (retardation factor of linear equilibrium sorption)
+[^green11]: Green, W. H. and Ampt, G. A. (1911): Studies on soil physics, 1. The flow of air and water through soils. *J. Agric. Sci.*, 4, 1–24. (the Green-Ampt infiltration equation)
+[^boussinesq04]: Boussinesq, J. (1904): Recherches théoriques sur l'écoulement des nappes d'eau infiltrées dans le sol et sur le débit des sources. *J. Math. Pures Appl.*, 10, 5–78. (the nonlinear Boussinesq equation of groundwater)

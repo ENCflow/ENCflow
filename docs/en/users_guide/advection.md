@@ -1175,7 +1175,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_advection_bend | 2 | upwind value on a flow-direction face whose donor is a wall or dry (2: in addition to 1, on the same faces the acceleration of an edge running faster than the arrival speed of the water is charged by an advection term in energy-head form. 1: the velocity the water entering the face cell would have at the width of this edge and at the depth it arrived with = the default until 2026-11-21; 0: the velocity u_e of the control volume itself = the default until 2026-11-15; §4.4) | **method** 1 lets the edge just after a bend receive the momentum of the flow from upstream ([test/brink](../../../test/brink/en/README.md): in a channel whose last link before the drop is diagonal, energy head on the apron − pond goes from +9 to +29 m with 0 to −2.5 to −3.3 m; in a channel whose link at the foot of a drop is diagonal, the hydraulic jump stands at the same position as in the straight channel, while with 0 the supercritical reach disappears; a junction pond settles to a steady state). The same as 0 at a bend in uniform flow. 2 keeps a face cell where inflows merge, and an edge carrying only part of the outflow, from accelerating beyond the energy of the water that entered ([test/stairbank](../../../test/stairbank/en/README.md); ENCflow's own). 0 and 1 are for reproducing earlier results |
 | f_advection_lateral | 2 | treatment of water entering through the lateral faces (2: in addition to 1, when the unit discharge of the parallel link exceeds twice the unit discharge, along the edge, of the cell the entering water comes from, the use of the velocity of the parallel link is reduced by that ratio. 1: a parallel link that is a film thinner than ε times the entering water is not used, and the momentum deficit (1 − cos θ) u_e of water joining the flow along the line of the edge from another direction is counted; the opening fraction of the lateral faces of diagonal edges uses the same test = the default until 2026-11-21. 1 and 2 take effect only when `f_advection_donor` is 3 or 4, otherwise the same as 0. 0: the velocity of the parallel link, neutral when it is dry = the default until 2026-11-16; §4.4) | **method** 1 counts the junction loss regardless of the wetness of the banks and removes the artificial brake of banks wetted by rain ([test/tjunction](../../../test/tjunction/en/README.md): the backwater of a right-angle junction is 60–80 % of that of the momentum theory regardless of the wetness of the banks; with 0 it differs by 0.14–1.09 m between wet and dry banks. [test/wetbank](../../../test/wetbank/en/README.md): the increase in depth caused by banks wetted by rain is −0.4 to 3.7 %; 0.2–17.2 % with 0). The backwater of a junction is smaller than the theory and changes with the grid orientation. 2 does not bring the fast velocity of the main stream running alongside into an edge passing through a corner cell or a pool ([test/stairbank](../../../test/stairbank/en/README.md); ENCflow's own). 0 and 1 are for reproducing earlier results |
 | limiter $`\psi`$ (fixed) | van Leer | flux limiter of scheme 3 | **literature value** van Leer[^vanleer79]; inside Sweby's TVD region[^sweby84] (§4.3) |
-| f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/3–1/5, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
+| f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/5–1/14, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
 
 ## 6. Verification cases
 
@@ -1262,15 +1262,15 @@ The scheme is how the face value is taken.
   from a boundary face (concentration table): walls, dry beds and
   prescribed boundaries supply no gradient (the reasoning of §4.4).
 
-Measured in [test/tracer](../../../test/tracer/en/README.md) (u ≈ 0.9 m/s):
+Measured in [test/tracer](../../../test/tracer/en/README.md) (velocity 1 m/s; longitudinal values at 60 min):
 
 | Quantity | First-order upwind | MUSCL | Ratio |
 |---|---:|---:|---:|
-| Longitudinal D (Δx 10 m, dt 1 s, Cr 0.09) | 4.3 m²/s | 1.2 m²/s | 0.28 |
-| Longitudinal D (Δx 10 m, dt 2 s, Cr 0.18) | 3.9 | 0.8 | 0.20 |
-| Longitudinal D (Δx 20 m, dt 2 s, Cr 0.09) | 8.7 | 2.6 | 0.30 |
+| Longitudinal D (Δx 10 m, dt 1 s, Cr 0.10) | 4.7 m²/s | 0.76 m²/s | 0.16 |
+| Longitudinal D (Δx 10 m, dt 2 s, Cr 0.20) | 4.2 | 0.31 | 0.07 |
+| Longitudinal D (Δx 20 m, dt 2 s, Cr 0.10) | 9.4 | 1.7 | 0.18 |
 | Lateral Dy (point-source plume, Δy 10 m) | 2.7 | 0.19 | 0.07 |
-| Plume σy 3 km downstream | 129 m | 38 m | |
+| Plume σy 3 km downstream | 128 m | 38 m | |
 
 The remaining longitudinal diffusion is the limiter degrading to first
 order at the two ends of the front (extrema). No negative concentrations

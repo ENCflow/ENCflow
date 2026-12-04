@@ -1,101 +1,287 @@
-# test/wqbound — Exchange of water-quality mass with the outside of the system, and water-level cells
+# test/wqbound — Water-quality ledger for exchanges with the outside, and water-level cells
 
 > English mirror of test/wqbound/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-This test checks that the water-quality ledger `result/wq.csv` accounts for
-every path by which the substance (fn_wq) is exchanged with the outside of the
-system — sea cells of the sea mask, open edges and water-level (stage) cells —
-so that the ledger closes, and that water-level cells act on the substance as
-"outside water" (developer.md §30.9).
+This test checks that the ledger `wq.csv` counts every gram of water-quality (`fn_wq`) mass that leaves or enters the model
+through its three paths to the outside — sea cells of the sea mask, open edges and water-level cells (closure). It also
+checks that a water-level cell acts as "outside water" for transported substances: mass that flows into it leaves the
+model instead of piling up, and water that flows back carries the boundary concentration. The ledger columns and the
+closure formula are in the [water quality](../../../docs/en/users_guide/wq.md) chapter (Output and monitoring), and the
+treatment of water-level cells is in the "water-level cells" section of the
+[boundary conditions](../../../docs/en/users_guide/boundary.md) chapter.
 
-- **param.txt (compared with the regression reference)**: a flat-bottomed
-  channel 80 m wide that slopes down to the east (40 × 8 cells, dx = 10 m,
-  slope 1/667, with a cross slope that makes the north row 0.07 m higher)
-  receives, for one hour, an inflow segment of 0.5 m³/s on the west edge
-  (boundary inflow concentration 2 mg/L) and a point source of 0.1 g/s. Mass
-  leaves through the three easternmost columns of sea cells, the free-outflow
-  north edge and one water-level cell in the south row (a drain with
-  η = −999). The test checks that the ledger closure "cumulative inputs
-  (in_point_g + in_edge_g) − outflows from the system (out_sea_g + out_edge_g
-  + out_stage_g) = current surface mass" holds at every record time and that
-  every path is active.
-- **param_rev.txt**: a flat channel (30 × 1 cells) filled with water 1 m deep
-  at 1 mg/L is pushed by clean water from the west end for one hour towards
-  the water-level cell at the east end (level 0 m); between 1 and 1.5 hours
-  the prescribed level rises to 0.5 m and the flow reverses. Water entering
-  from the water-level cell carries the boundary concentration
-  `wq_stage_conc(1) = 0.5` mg/L. The test checks that the concentration never
-  exceeds the initial 1 mg/L (the substance that flowed into the water-level
-  cell does not accumulate there and come back), that the cell next to the
-  water-level cell reaches 0.5 mg/L after the reversal, and that the ledger
-  closes.
+In both configurations the ledger closes on every row within 3e-8 of the inputs (the rounding size of the 8 significant
+digits printed in the ledger). In the reverse-flow configuration the concentration never exceeds the initial 1 mg/L,
+and the cell next to the water-level cell reaches the boundary concentration of 0.5 mg/L after the reverse flow.
 
 ## Setup
 
+![Setup: plan and long profile of param.txt, section and forcing of param_rev.txt](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan of param.txt (colour and contours: ground level). An inflow enters through two cells of the
+west edge (rows 4 and 5), and a point source sits at (10, 5). The mass leaves through three paths: the sea cells in the
+east column 38, free outflow through the north edge, and the water-level cell (a drain) at (30, 8) in the south row. The
+west and south edges are walls. The sea mask covers columns 38 to 40, but `f_masktype = 2` keeps only the one column that
+touches land, so columns 39 and 40 are outside the domain. (b) Long profiles of the northern and southern rows of
+param.txt. (c) Section of param_rev.txt. The channel is filled with water 1 m deep at 1 mg/L, and the east cell is the
+water-level cell. (d) Forcing of param_rev.txt. Clean water is released at the west end from 0 to 60 min, and the stage is
+raised from 0 m to 0.5 m between 60 and 90 min.
+
 | Item | param.txt | param_rev.txt |
 |---|---|---|
-| Domain and grid | 40 × 8 cells, dx = 10 m (`data_wqbound/z.txt`, sea mask `sw.txt`) | 30 × 1 cells, dx = 10 m, ground level −1 m |
-| Initial state | dry channel (initial mass 0) | water depth 1 m, concentration 1 mg/L (3000 g) |
-| Inputs | inflow segment 0.5 m³/s × 2 mg/L, point source 0.1 g/s | source at the west end 0.5 m³/s (clean water, one hour) |
-| Exits | sea cells (three easternmost columns), free outflow on the north edge, water-level cell (30, 8) | water-level cell (30, 1) (level 0 m → 0.5 m), boundary concentration 0.5 mg/L |
-| Time | dt = 0.5 s, one hour | dt = 0.1 s, two hours |
+| Domain | 40 × 8 cells (Δx = Δy = 10 m): 37 land columns and 1 column of sea cells | 30 × 1 cells (Δx = Δy = 10 m) |
+| Ground | 0.60 m (south row) to 0.67 m (north row) at the west end, falling east at 1/667 (`data_wqbound/z.txt`) | uniform −1 m |
+| Roughness n | 0.03 | 0.03 |
+| Initial state | dry (no mass) | water level 0 m (depth 1 m), concentration 1 mg/L (`wq_c0`; 3000 g) |
+| Inputs | inflow 0.5 m³/s (rows 4 and 5) at the boundary inflow concentration 2 mg/L (`wq_in_conc`); point source 0.1 g/s (`wq_pt_load`) | internal source of clean water, 0.5 m³/s, in the west cell; 0 to 60 min |
+| Exits | sea cells (column 38; no tide), free outflow through the north edge (`f_bc_n = 1`), water-level cell (30, 8) (a drain with `stage_eta = −999`) | water-level cell (30, 1) at the east end; stage 0 m, raised to 0.5 m between 60 and 90 min; boundary concentration 0.5 mg/L (`wq_stage_conc`) |
+| Duration | 3600 s (Δt = 0.5 s) | 7200 s (Δt = 0.1 s) |
+| Output | ledger every 5 min (`dt_recrd`), concentration C every 30 min | ledger every 5 min, concentration C every 10 min (4 decimals) |
+
+| Configuration | What it checks | Criteria |
+|---|---|---|
+| param.txt | the ledger counts all mass leaving through the three paths; each path is active | regression, 1, 2 |
+| param_rev.txt | mass that left into the water-level cell does not come back; reverse flow brings water at the boundary concentration | 1, 3, 4, 5 |
+
+## Theory
+
+**Ledger closure.** The surface mass is the sum over cells of the column mass $`c_q`$ (mass per unit area of the water
+column). The transport kernel updates $`c_q`$ with fluxes made of the same edge discharge $`m_e`$ as the continuity
+equation times a face concentration $`C_e`$. The ledger adds the very same face masses by destination (into sea cells,
+out through open edges, in through open edges).
+
+```math
+c_{q,i}^{n+1} = c_{q,i}^{n} - \frac{\Delta t}{A_i} \sum_{e} m_e\,C_e,
+\qquad
+\Delta O_{\mathrm{sea}} = \Delta t \sum_{e\,:\,i \to \mathrm{sea}} m_e\,C_e
+```
+
+Because the same values are added and subtracted, the mass of the whole system closes as below. The closure holds
+whatever the accuracy of the transport discretisation; only rounding and the printed digits of the ledger (es15.7,
+8 significant digits) remain.
+
+```math
+M(t) = M(0) + \sum_k I_k(t) - \sum_k O_k(t),
+\qquad
+M = \sum_i c_{q,i}\,A_i
+```
+
+$`I_k`$ are the cumulative inputs (`in_point_g`, `in_edge_g`, `in_stage_g` and others) and $`O_k`$ the cumulative
+outflows and removals (`out_sea_g`, `out_edge_g`, `out_stage_g`, `decay_g` and others). In runs with a building
+effective-area ratio or a channel-width factor, the sum for $`M`$ is also multiplied by them (both are 1 in this test).
+This way of counting is specific to ENCflow (developer.md §30.9).
+
+**Sea cells and open edges.** Sea cells are excluded from the receivers of transport. Mass crossing a face from land into
+a sea cell is taken from the land cell and added nowhere, so it leaves the model ($`O_{\mathrm{sea}}`$). With no tide in
+this configuration the sea cells have zero depth, and no water flows from the sea onto land. Mass leaving through an open
+edge is $`O_{\mathrm{edge}}`$, and mass entering through the face of an inflow is $`I_{\mathrm{edge}}`$, at the boundary
+inflow concentration. m_wq fills the table of inflow concentrations at the end of each step, so the first step enters as
+clean water (handoff 1l). The expected cumulative inputs are:
+
+```math
+I_{\mathrm{edge}} = Q\,C_{\mathrm{in}}\,(T - \Delta t) = 0.5 \times 2 \times (3600 - 0.5) = 3599.5\ \mathrm{g},
+\qquad
+I_{\mathrm{point}} = L\,T = 0.1 \times 3600 = 360\ \mathrm{g}
+```
+
+**A water-level cell is outside water.** A water-level cell overwrites its depth with the prescribed stage. To make it
+outside water for transported substances too, every step resets the column mass of the water-level cell $`s`$ to the
+boundary concentration times its depth and adds the difference to the ledger. This treatment is specific to ENCflow
+(developer.md §30.9).
+
+```math
+\delta = \left(c_{q,s} - C_b\,h_s\right) A_s,
+\qquad
+c_{q,s} \leftarrow C_b\,h_s,
+\qquad
+O_{\mathrm{stage}} \leftarrow O_{\mathrm{stage}} + \max(\delta, 0),
+\quad
+I_{\mathrm{stage}} \leftarrow I_{\mathrm{stage}} + \max(-\delta, 0)
+```
+
+At the drain of param.txt ($`\eta = -999`$ m) $`h_s = 0`$, so everything that flows in leaves as $`O_{\mathrm{stage}}`$ and
+nothing comes back. When param_rev.txt raises the stage, the water entering from the water-level cell carries the
+boundary concentration $`C_b`$. The current content of the water-level cell, $`C_b h_s A_s`$, is part of the surface mass.
+
+**Upper bound and boundary concentration.** In param_rev.txt only three waters mix: the initial water (1 mg/L), the clean
+source water (0) and the water entering from the water-level cell (0.5 mg/L). The default face concentration (link-wise
+MUSCL) keeps the face value between the upwind and downwind cell concentrations with the van Leer limiter[^vanleer79]:
+
+```math
+C_e = C_{\mathrm{up}} + \tfrac{1}{2}\,\psi(r)\,\left(C_{\mathrm{dn}} - C_{\mathrm{up}}\right),
+\qquad
+\psi(r) = \frac{r + \left| r \right|}{1 + \left| r \right|},
+\qquad
+r = \frac{C_{\mathrm{up}} - C_{\mathrm{uu}}}{C_{\mathrm{dn}} - C_{\mathrm{up}}}
+```
+
+Since $`0 \le \psi < 2`$, the concentration should stay between 0 and 1 mg/L. If the water-level cell stored the mass
+flowing into it and returned it on reverse flow, concentrations above the upper bound of 1 mg/L would appear (criterion 3
+catches this error; the value in that case is in developer.md §30.9). Water entering on reverse flow carries $`C_b`$, so
+the cell next to the water-level cell reaches $`C_b`$ = 0.5 mg/L once it is filled with that water.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`c_q`$ | column mass (mass per unit area of the water column) | g/m² |
+| $`C`$ | concentration $`c_q/h`$ | mg/L = g/m³ |
+| $`h`$ | water depth (rectangular equivalent) | m |
+| $`A`$ | cell area (100) | m² |
+| $`M`$ | mass of the whole system (sum of `mass_*_g`) | g |
+| $`I_k`$, $`O_k`$ | cumulative inputs, and cumulative outflows and removals, in the ledger | g |
+| $`m_e`$ | edge discharge (positive out of the cell) | m³/s |
+| $`C_e`$ | face concentration of the edge | g/m³ |
+| $`C_{\mathrm{up}}`$, $`C_{\mathrm{dn}}`$, $`C_{\mathrm{uu}}`$ | concentrations of the upwind, downwind and next-upwind cells of a link | g/m³ |
+| $`\psi`$, $`r`$ | van Leer limiter and ratio of concentration gradients | — |
+| $`C_b`$ | boundary concentration of the water-level cell (`wq_stage_conc`) | mg/L |
+| $`Q`$, $`C_{\mathrm{in}}`$ | inflow discharge and boundary inflow concentration | m³/s, mg/L |
+| $`L`$ | load of the point source | g/s |
+| $`T`$, $`\Delta t`$ | duration and time step | s |
+
+## Pass criteria
+
+`Check_wqbound.py` judges criteria 1 to 5. Every ledger column is the value in `wq.csv`.
+
+**Regression** (param.txt). `result/Log.txt` and `result/wq.csv` are compared with the reference (`Compare_ref.sh`,
+ULP = 0). A byte-identical file passes. Otherwise the numbers are compared one by one, and not even one unit in the last
+printed digit is allowed. Column 4 of Log.txt (the Runge percentage) is not compared (`SKIPCOLS = 4`; the setting also
+applies to the fourth number of wq.csv, `in_map_g`, which is always 0 in this configuration). If param.txt differs from
+reference/param.txt, the comparison is reported as impossible.
+
+**1. The ledger closes** (both configurations, every row of wq.csv). The sums run over the 8 input columns (`in_point_g`,
+`in_area_g`, `in_map_g`, `in_rain_g`, `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g`), the 5 outflow and removal
+columns (`decay_g`, `to_gwc_g`, `out_sea_g`, `out_edge_g`, `out_stage_g`) and the 5 mass columns (`mass_surface_g`,
+`mass_gw_g`, `mass_pool_g`, `mass_dam_g`, `mass_rs_g`).
+
+```math
+\frac{\left| M(0) + \sum_k I_k(t) - \sum_k O_k(t) - M(t) \right|}{\max\left(M(0) + \sum_k I_k(t),\ 1\ \mathrm{g}\right)} \le 10^{-6}
+```
+
+**2. Both inputs and all three paths are active** (param.txt, last row).
+
+```math
+I_{\mathrm{point}} > 0,\quad I_{\mathrm{edge}} > 0,\quad O_{\mathrm{sea}} > 0,\quad O_{\mathrm{edge}} > 0,\quad O_{\mathrm{stage}} > 0
+```
+
+**3. The concentration never exceeds the initial 1 mg/L** (param_rev.txt). All cells of the 13 concentration outputs
+written every 10 min (C0000 to C0012) are checked.
+
+```math
+\max_{n,\,i} C_i^{(n)} \le 1 \times \left(1 + 10^{-6}\right)\ \mathrm{mg/L}
+```
+
+**4. The cell west of the water-level cell reaches the boundary concentration** (param_rev.txt, i = 29 in the last output
+C0012).
+
+```math
+\left| C_{29} - 0.5 \right| \le 10^{-3}\ \mathrm{mg/L}
+```
+
+**5. Mass is exchanged with the water-level cell** (param_rev.txt, last row).
+
+```math
+I_{\mathrm{stage}} > 0,\quad O_{\mathrm{stage}} > 0
+```
+
+## Results
+
+![Results: ledger time series and closure residual, concentration in the reverse flow](figs/wqbound.png)
+
+**Figure 2** (a) Ledger of param.txt: cumulative inputs, cumulative outflows through the three paths, and the surface
+mass. The dashed line is "initial mass + inputs − outflows" and lies on the surface mass. (b) Relative closure residual
+(criterion 1). The grey band is the tolerance (≤ 1e-6). Rows with zero residual are drawn at 3e-12. (c) Concentration
+profiles of param_rev.txt (the water-level cell excluded): 60 min is after the push, 80 min during the reverse flow, and
+120 min the end. (d) Values of criteria 3 and 4: the largest concentration over the cells and the concentration of the
+cell west of the water-level cell (i = 29). The grey bar at the end is the tolerance of criterion 4 (0.5 ± 0.001).
+(e) Ledger of param_rev.txt.
+
+| Item | Configuration | Computed | Expected / tolerance | Verdict |
+|---|---|---|---|---|
+| Regression (Log.txt, wq.csv) | param.txt | identical | ULP = 0 | pass |
+| 1. Relative closure residual (max of 13 rows) | param.txt | 2.1e-8 | ≤ 1e-6 | pass |
+| 2. Inputs in_point_g, in_edge_g | param.txt | 360.0, 3599.5 g | > 0 (expected 360, 3599.5 g) | pass |
+| 2. Outflows out_sea_g, out_edge_g, out_stage_g | param.txt | 764.9, 364.8, 621.6 g | > 0 | pass |
+| 1. Relative closure residual (max of 25 rows) | param_rev.txt | 2.5e-8 | ≤ 1e-6 | pass |
+| 3. Largest concentration (13 outputs) | param_rev.txt | 1.0000 mg/L | ≤ 1 × (1 + 1e-6) | pass |
+| 4. Final concentration west of the water-level cell | param_rev.txt | 0.5000 mg/L | 0.5 ± 0.001 | pass |
+| 5. in_stage_g, out_stage_g | param_rev.txt | 1263.6, 2404.0 g | > 0 | pass |
+
+- At the end of param.txt the budget is: inputs 3959.5 g = outflows 1751.4 g (sea 764.9, north edge 364.8, water-level
+  cell 621.6) + surface 2208.1 g. Outflow through the north edge starts within the first 5 min (1.2 g), into the
+  water-level cell between 20 and 25 min, and into the sea cells between 30 and 35 min. From 45 min the surface mass stays
+  nearly constant at 2208 to 2222 g.
+- The drain of param.txt is always dry, so nothing comes back from it: `in_stage_g` is 0.
+- In param_rev.txt, the 1850.1 g of `out_stage_g` at 60 min consists of 50 g from the first step, which resets the column
+  mass of the water-level cell from the initial 1 mg/L to the boundary 0.5 mg/L (1 m × 100 m² × 0.5 g/m³), and 1800 g of
+  original water pushed out by the 1800 m³ of clean source water.
+  - The 50 g of the first step was confirmed with a copy of param_rev.txt that writes the ledger every 10 s (a calculation
+    not included in Run.sh).
+  - In the 60 min profile (Figure 2 (c)) the cells near the east end are still at 1 mg/L, so the pushed-out water still
+    had the initial concentration.
+- Raising the stage between 60 and 90 min brings in water at 0.5 mg/L from the water-level cell (`in_stage_g` grows by
+  804.6 g). The largest concentration stays at 1.0000 mg/L; the original water mixes with the clean water and with the
+  boundary water, and its peak falls to 0.958 mg/L by 120 min.
+- After 90 min the stage is constant, but the water in the channel keeps sloshing to and from the water-level cell (a seiche
+  with a period of about 5 min).
+  - In these 30 min both `out_stage_g` and `in_stage_g` grow by 459 g, but the water going out and coming in is at about
+    0.5 mg/L either way, so the surface mass stays nearly constant at 1853 to 1860 g.
+  - The period of 308 s was measured with a copy of param_rev.txt that writes the velocity of the cell west of the
+    water-level cell every 10 s (a calculation not included in Run.sh). It is close to the natural period
+    4L/√(gH) = 313 s (L = 300 m, H = 1.5 m) of a channel closed at one end with a fixed water level at the other.
+- The closure residual of 2e-8 is the rounding size of the ledger's printed digits (8 significant digits), 40 times below
+  the tolerance of criterion 1 (1e-6).
+
+## Limitations
+
+- The closure confirms that the ledger and the concentration update use the same fluxes. It does not check the accuracy of
+  the transport (numerical diffusion and the like), which [test/tracer](../../tracer/en/README.md) checks.
+- Criterion 3 looks at the concentration outputs every 10 min (4 decimals). It cannot see a temporary excess between
+  outputs or an excess smaller than 5e-5 mg/L (the tolerance of 1e-6 is finer than the output digits).
+- With no tide the sea cells have zero depth, and no water enters land from the sea. The concentration of water coming from
+  the sea (`wq_sea_conc`) is checked in [test/wqsalt](../../wqsalt/en/README.md).
+- Only water quality has a boundary concentration. For suspended sediment, the salt-water layer, driftwood and debris the
+  water-level cell is also outside water (with clean boundary water), but this test does not check them.
+- Restart (save/restore) is not checked. Because param.txt uses an inflow concentration, the first step after a restart
+  enters as clean water, and a restarted run does not match the continuous run (handoff 1l).
+- Other paths such as groundwater and withdrawals are not used. Mass carried by structures and withdrawals is checked in
+  [test/wqstruct](../../wqstruct/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (both configurations in about 4 s or less)
+./Run_MPI.sh 2      # MPI (param.txt only; N ranks, default 2)
+python3 Fig.py      # draw Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
+```
+
+Run.sh compares Log.txt and wq.csv of param.txt with the reference (regression) and runs criteria 1 and 2 with
+`Check_wqbound.py`. It then runs param_rev.txt and applies criteria 1, 3, 4 and 5. Run_MPI.sh runs param.txt on N ranks,
+compares Log.txt and wq.csv with the serial reference at ULP = 0, and then applies criteria 1 and 2 (it does not run
+param_rev.txt).
 
 | File | Contents |
 |---|---|
-| `Run.sh` | compares Log.txt and wq.csv of param.txt with the reference (ULP = 0; the Runge column of the log is excluded) → `Check_wqbound.py closure` and `paths` → runs param_rev.txt and checks `closure` and `reverse` |
-| `Check_wqbound.py closure\|paths\|reverse` | ledger closure (all rows, relative 1e-6) / activity of every path / upper bound of the concentration and the boundary concentration in the reverse flow |
-| `Fig.py` | the figure `figs/wqbound.png` below |
-
-## Running
-
-```bash
-make
-./Run.sh
-./Run_MPI.sh 4
-python3 Fig.py    # figs/wqbound.png (with the argument en, the English version in en/figs/)
-```
-
-## Figure
-
-![Ledger of the exchange with the outside and the reverse flow from a water-level cell](figs/wqbound.png)
-
-(a) The ledger of param.txt. Against the cumulative inputs from the west edge
-(the inflow concentration) and the point source, the outflows to the
-water-level cell and through the north edge start around 25 minutes and the
-outflow to the sea cells around 40 minutes, and the surface mass is almost
-constant after 45 minutes. The closure residual is of order 1e-8 of the input
-(within the output precision).
-(b) Concentration profiles of param_rev.txt. By 60 minutes the clean water has
-pushed the original water (1 mg/L) to the east; when the flow reverses, water
-at 0.5 mg/L enters from the water-level cell. The original water moves back
-west, but the concentration never exceeds 1 mg/L.
-
-## Findings
-
-| Check | Computed | Expected | Result |
-|---|---|---|---|
-| Closure residual of param.txt (all rows, relative to the input) | 2.9e-8 | ≤ 1e-6 | PASS |
-| Mass entering from the inflow segment, in_edge_g | 3599.5 g | 0.5 m³/s × 2 g/m³ × 3600 s = 3600 g | agrees (see below) |
-| Point source, in_point_g | 360.00 g | 0.1 g/s × 3600 s | agrees |
-| Outflows out_sea / out_edge / out_stage | 764.9 / 364.8 / 621.6 g | all positive | PASS |
-| Closure residual of param_rev.txt | 2.4e-8 | ≤ 1e-6 | PASS |
-| Maximum concentration over all times | 1.0000 mg/L | ≤ the initial 1 mg/L | PASS |
-| Final concentration next to the water-level cell | 0.5000 mg/L | boundary concentration 0.5 mg/L | PASS |
-
-- in_edge_g is 0.5 g short of 3600 g because m_wq updates the table of
-  boundary inflow concentrations at the end of each step, so the first step
-  (dt = 0.5 s) enters as clean water (existing behaviour).
-- Before the fix (before 2026-11-03), the substance that flowed into a
-  water-level cell kept accumulating there (the apparent concentration reached
-  19 times that of the original water in one hour), and the reverse flow
-  brought it back, producing concentrations above 1 mg/L (1.63 mg/L). In the
-  ledger, the substance that had left through the water-level cell also
-  remained in the surface mass.
+| `param.txt` | configuration with the three paths (compared with the regression reference) |
+| `param_rev.txt` | reverse-flow configuration |
+| `data_wqbound/z.txt`, `sw.txt` | ground level and sea mask (columns 38 to 40) |
+| `Run.sh`, `Run_MPI.sh` | runs, regression and criteria |
+| `Check_wqbound.py` | criteria (`closure` for 1, `paths` for 2, `reverse` for 3 to 5) |
+| `Fig.py` | Figures 1 and 2 |
+| `reference/` | regression reference (param.txt, Log.txt, wq.csv) |
+| `result/`, `result_rev/` | results (ledger wq.csv, concentration C and depth H maps) |
 
 ## Related documents
 
-- [docs/en/users_guide/wq.md](../../../docs/en/users_guide/wq.md) (ledger columns and closure in "Output and monitoring"),
-  [docs/en/users_guide/boundary.md](../../../docs/en/users_guide/boundary.md) (water-level cells)
-- developer.md §30.9 (ledger of the exchange with the outside and the treatment of water-level cells; in Japanese)
+- [Water quality](../../../docs/en/users_guide/wq.md) — ledger columns and the closure formula (Output and monitoring)
+- [Boundary conditions](../../../docs/en/users_guide/boundary.md) — water-level cells, and outside water for transported
+  substances
+- [Advection schemes](../../../docs/en/users_guide/advection.md) §7 — face concentration of scalar transport
+- developer.md §30.8 (sea cells) and §30.9 (ledger of exchanges with the outside, and water-level cells)
+- [test/wqstruct](../../wqstruct/en/README.md), [test/wqsalt](../../wqsalt/en/README.md),
+  [test/tracer](../../tracer/en/README.md)
+
+## References
+
+[^vanleer79]: van Leer, B. (1979): Towards the ultimate conservative difference scheme V. A second-order sequel to Godunov's method. *J. Comput. Phys.*, 32, 101–136. (MUSCL and limiters)

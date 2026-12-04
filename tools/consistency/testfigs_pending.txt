@@ -10,7 +10,6 @@ bmi_dam
 bmi_nest
 bmi_vars
 curvature
-damwq
 dbonset
 debris
 driftwood
@@ -18,16 +17,10 @@ fluxline
 glacier
 gtif
 gvchange
-gwseep
-kdpart
 lava
 nest_identity
 nest_twin
 recordxy
 river_flowline
 slide
-tracer
 volcano
-wqbound
-wqsalt
-wqstruct

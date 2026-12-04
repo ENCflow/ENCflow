@@ -21,8 +21,8 @@ $`D \approx u\,\Delta x\,(1 - Cr)/2`$(浅水流の dt では Cr = uΔt/Δx が
 0.1〜0.2 なので実質 $`u\Delta x/2`$。u = 1 m/s・Δx = 10 m で 4 m²/s)、
 横断には流れがなくても 8 方向リンクの斜め配分による
 $`D_y \approx 0.29\,u\,\Delta y`$ が生じます([test/tracer](../../test/tracer/README.md)
-で計測。理論値と 5 % 以内)。既定の `f_scalar_scheme = 3`(リンクごとの
-MUSCL。[移流項](advection.md) §7)はこれを縦断で 1/3〜1/5、横断で 1/14 に
+で計測。縦断は理論値の 1.03〜1.07 倍、横断は 0.93 倍)。既定の `f_scalar_scheme = 3`(リンクごとの
+MUSCL。[移流項](advection.md) §7)はこれを縦断で 1/5〜1/14、横断で 1/14 に
 抑えます。濃度フロントの到達時刻やピーク濃度を見る用途で足りなければ
 格子幅を細かくしてください。総量・積分量には効きません。地下の質量プール $`c_g`$(幾何面積基底)、
 表面蓄積プール $`B`$(g/m²)、貯水池プール、ため池プールが地表水と
@@ -315,7 +315,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 | [test/kdpart](../../test/kdpart/README.md) | Kd 分配と粒子態沈降 | 台帳の閉合と Kd 増加時の単調性 |
 | [test/gwseep](../../test/gwseep/README.md) | 浸透 → 地下側方 → 湧出 | to_gw − seep = mass_gw、$`R`$ = 1e12 で不動 |
 | [test/sewer_wq](../../test/sewer_wq/README.md) | 下水噴出の衛生リスク | 噴出 → 氾濫 → 拡散 → 減衰の台帳検算 |
-| [test/tracer](../../test/tracer/README.md) | 1 次風上の数値拡散 | 清水前線の広がり D = u·Δx·(1−Cr)/2、定常プルームの横断分散 Dy = 0.29·u·Δy が理論値の 5 % 以内 |
+| [test/tracer](../../test/tracer/README.md) | 1 次風上の数値拡散 | 清水前線の広がり D = u·Δx·(1−Cr)/2 が理論値の 1.03〜1.07 倍、定常プルームの横断分散 Dy = 0.29·u·Δy が 0.93 倍(許容 ±20 %) |
 | [test/wqstruct](../../test/wqstruct/README.md) | 構造物・取水の同率移動 | 濃度 1 mg/L の水がどの区画でも 1 のまま、台帳の閉合、out_intake_g = 系外へ出た水の体積 × 濃度 |
 | [test/wqsalt](../../test/wqsalt/README.md) | 水平の混合、析出と溶解、海の濃度、初期濃度の分布 | 分散の増分 = 2·D·t、蒸発による析出が式に一致、溶解が $`C_s(1 - e^{-kt/h})`$ に一致、浸透水の溶解と地下の濃度の上限、台帳の閉合 |
 

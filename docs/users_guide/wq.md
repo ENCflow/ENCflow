@@ -630,7 +630,9 @@ R が 10〜10⁴ のオーダーになり、実質的に地下水経由の輸送
 
 - [test/kdpart](../../test/kdpart/): 浮遊砂ダムブレイクと点源による Kd 二相分配の検定。
 - [test/gwseep](../../test/gwseep/): 浸透同伴と地下側方流を経由した物質輸送の収支検算。
-- [test/damwq](../../test/damwq/): ダム完全混合放流とため池同伴の恒常検定。
+- [test/damwq](../../test/damwq/): ダムの完全混合の放流とため池の同伴で、台帳が閉じ、一様な濃度が一様のまま保たれることの検定。
+- [test/wqbound](../../test/wqbound/README.md): 海セル・開いた辺・水位規定セルを通って系外とやり取りする物質を台帳が数え切ること(閉合)と、水位規定セルからの逆流で境界濃度の水が入ることの検定。
+- [test/tracer](../../test/tracer/README.md): スカラー輸送の数値拡散(1 次風上と MUSCL)の計測。清水の前線の広がりと定常プルームの横断分散を、修正方程式の理論値と比べる。
 - [test/sewer_wq](../../test/sewer_wq/): 管路網をもつ市街地の下水噴出の収支検算(管路網の作り方は [examples/sewer_hybrid](../../examples/sewer_hybrid/))。
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/)(補足のケース): 噴出した水に濃度 1 を付けた保存性のトレーサ(`wq_gwc_conc = 1`)で、浸水した水のうち下水道を通ってきた水の割合(地表の濃度 C)と、噴出した水の体積(`in_gwc_g`)を読む例。
 - [test/wqstruct](../../test/wqstruct/): ポンプ・カルバート・分水・内部ソースの吸い込み・井戸揚水が水と一緒に物質を運ぶことの検定(濃度・台帳の閉合・`out_intake_g`)。
