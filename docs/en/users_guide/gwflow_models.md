@@ -498,7 +498,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | Case | Content | Point |
 |---|---|---|
 | [test/gwdefault](../../../test/gwdefault/en/README.md) | equivalence of the defaults | minimal and explicit inputs give byte-identical logs and private files |
-| [test/conduit](../../../test/conduit/en/README.md) | analytical equilibrium and full coupling of the conduit layer | equilibrium level and storage to all printed digits; eight-direction symmetry |
+| [test/conduit](../../../test/conduit/en/README.md) | analytical equilibrium and full coupling of the conduit layer | equilibrium level and storage to all printed digits; point and transpose symmetry of the distribution from a local inflow (Run_lat.sh, run by hand) |
 | [test/gwseep](../../../test/gwseep/en/README.md) | water-quality ledger of infiltration → lateral flow → exfiltration | to_gw − seep = mass_gw closes |
 | [test/pump](../../../test/pump/en/README.md) | mass balance of pumping | 13 digits of the analytical value |
 | [test/frost](../../../test/frost/en/README.md) | infiltration suppression by frost | all 14 digits of the analytical value |

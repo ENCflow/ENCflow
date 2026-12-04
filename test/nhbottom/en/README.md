@@ -1,249 +1,415 @@
-# test/nhbottom — acceleration term of a moving bottom (f_nh_bottom; Phase 8)
+# test/nhbottom — moving-bottom acceleration term (f_nh_bottom of the non-hydrostatic correction)
 
 > English mirror of test/nhbottom/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-Verification of the research option f_nh_bottom, which adds the vertical
-acceleration z̈_b of a moving bottom as a source term to the one-layer
-non-hydrostatic (NH) correction (docs/nonhydrostatic_plan.md §16,
-developer.md §69.10). Putting the kinematic bottom condition
-w_b = ∂z_b/∂t + u·∇z_b into the layer-averaged vertical velocity
-w̄ = (w_s + w_b)/2 gives φ = (h²/4)∇·a − (h/2)a·∇z_b **− (h/2) z̈_b**, and
-the additional term is merely a known source term. ∂z_b/∂t itself is
-already handled by the hydrostatic part (the contract of geomorph: move z
-without changing h → the surface e = z + h rises with it). What NH adds is
-the inertial reaction to accelerating the water column vertically, which
-gives the attenuation of short waves (the Kajiura filter) when a bottom
-displacement is mapped to the surface.
+This test checks the research option `f_nh_bottom`, which adds the vertical acceleration of a moving bottom to the one-layer
+non-hydrostatic correction as a source term. Part of the bed of a channel of depth 10 m is raised in 1 s (a Hammack-type
+uplift of a section[^hammack73]); the leading waves of three runs (hydrostatic, non-hydrostatic without the acceleration term,
+non-hydrostatic with the term) are compared with the linear theory of each model and set beside the exact solution (linear
+potential flow). Runs coupled with a submarine landslide (`f_bedslide`), and runs that give the same uplift through the
+built-in prescribed bed motion (`fn_bedmotion`), are shown as well. The method is in §7 of the
+[non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) chapter.
 
-Linear theory (one-dimensional, flat, β = H²/4; Λ is the one-dimensional
-symbol of the ENC):
+The maximum level of the leading wave matches the linear theory of its own model in all three runs (ENC/theory = 1.038, 1.010,
+1.009), and the effect of the acceleration term (the ratio with / without, 0.8973) matches the theoretical ratio 0.8985 within
+0.13 %. Against the exact solution the leading wave is +4.8 % with the term, +16.8 % without it and +45.7 % hydrostatic. In the
+submarine landslide the term changes the waveforms near the shoreline and at the foot of the slope strongly, but an oscillation
+with a period of 6 s and a half amplitude of 0.4–0.6 m stays at the foot until 120 s. The pass criterion of `./Run.sh` is a
+regression of `Log.txt` against the reference; the comparison with the linear theory is judged by `./Run_theory.sh`
+(`Check_nhbottom.py`).
 
-| Model | Dispersion ω² | Forcing filter F (η̈ + ω²η̂ = F z̈̂) |
+## Setup
+
+![Layout: the uplift channel, the uplift time function and the bottom filter](figs/setup.png)
+
+**Figure 1** Layout of configurations 1 and 3. (a) Plan (y stretched 5×). All four sides are walls; grey is the uplifted
+section. P1–P4 are the recording points, and P3 is used for the judgement. (b) Section across the uplift (after the uplift).
+(c) Uplift time function $`r(t)`$. (d) The filter $`F(kH)`$ that maps the bottom motion onto the surface (see Theory; drawn with
+the continuous wavenumber) and the wavenumber spectrum of the uplift shape $`\lvert\sin kb/kb\rvert`$. The spectrum has content
+up to its first zero $`kH = \pi H/(2b) = 1.57`$, the band where the term and the exact solution differ visibly.
+
+| Item | Value |
+|---|---|
+| Domain | 1000 m × 40 m (800 × 32 cells, Δx = Δy = 1.25 m = H/8). The 32 rows keep the effect of the diagonal edges missing at the walls below 1 % |
+| Bed, boundaries, initial state | Flat (z = 0), no friction. Walls on all four sides. Still water of depth H = 10 m |
+| Bottom motion | x = 480–520 m (centre x_c = 500 m, half-width b = 20 m, b/H = 2) is raised by ζ₀ = 0.2 m (ζ₀/H = 2 %) in t_c = 1 s. In configuration 1 the driver `uplift` (`uplift.f90`; constants in `uplift.txt`) sets it every step through the library API (`m_main_set_value('z')`); in configuration 3 the `fn_bedmotion` snapshot table does (`bm/`, written by `Bedmotion_inputs.py`; every step during the uplift, 81 snapshots) |
+| Non-hydrostatic | One layer (`f_nonhydrostatic = 1`), CG (`nh_solver = 2`, `nh_tol = 1e-6`), acceleration term (`f_nh_bottom = 1`) |
+| Others | Edge depth is the mean of both sides (`f_hcap_upwind = 0`), `f_exflux_reduction = 0`, `f_gravity_correction = 0` |
+| Time step | Δt = 0.0125 s (Courant number 0.099–0.101; Cn_max in `Log.txt`), adaptive Runge–Kutta |
+| Duration | 40 s (until the leading wave reaches x = 500 ± 400 m, before the reflection from the end walls) |
+| Recording points | x = 499.4, 599.4, 699.4, 799.4 m on row j = 16 (y = 20.6 m) (P1–P4: the centre of the uplift and +100, +200, +300 m), every 0.05 s |
+| Output | `Log.txt` every 1 s (the S column with all significant digits; `f_disp_debug = 1`), surface maps every 1 s |
+
+![Layout: plan and section of the lake with the submarine slide](figs/setup_landslide.png)
+
+**Figure 2** Layout of configuration 2 (the same bed and slide mass as C of
+[examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)). (a) Plan. Contours are the bed elevation
+(m), grey is the slide mass that starts moving at t = 1 s, and P1–P6 are the recording points (P1 is on land and stays dry).
+(b) Section along the centre row (y = 102.5 m).
+
+| Item | Value |
+|---|---|
+| Domain | 600 m × 200 m (120 × 40 cells, Δx = 5 m) |
+| Bed | A slope of tanθ = 0.4 runs from the land in the west down into a lake of depth 40 m (`z.txt`, from `make_init.py` of the example). The still shoreline is at x = 200 m and the foot of the slope at x ≈ 300 m |
+| Slide mass | Failure-depth distribution on the submerged part of the slope (`submarine.txt`), 19,110 m³. An inertia-less bed layer that starts moving at t = 1 s (`f_bedslide = 1`, Voellmy type `f_bsres = 1`, μ = 0.15, ξ = 500 m/s², bulk density 2000 kg/m³). A cell stops once its speed stays below 0.05 m/s for 15 s (`bs_vstop`, `bs_tstop`) |
+| Boundaries, initial state, roughness | Wall in the west, long-wave radiation in the east, south and north. Still water (surface e = 0 m). Manning n = 0.03 |
+| Non-hydrostatic | One layer, CG, bottom-slope terms (`f_nh_slope = 1`). Gravity correction for steep slopes `f_gravity_correction = 2` |
+| Time and output | Δt = 0.05 s for 120 s. Recording points P1–P6 (Figure 2) every 0.25 s; maps of level, bed elevation and velocity every 5 s |
+
+There are three configurations. The three runs of configuration 1 and `param_bm.txt` of configuration 3 are judged; the others
+are runs for comparison.
+
+| Configuration | File | Difference | Judged by |
+|---|---|---|---|
+| 1 | `param.txt` | NH + acceleration term (`./uplift param.txt`) | `./Run.sh`: `Log.txt` against the reference. `./Run_theory.sh`: items 1 and 2 |
+| 1 | `param_h.txt` | Hydrostatic | `./Run_theory.sh`: item 1 |
+| 1 | `param_n.txt` | NH, no acceleration term (`f_nh_bottom = 0`) | `./Run_theory.sh`: items 1 and 2 |
+| 3 | `param_bm.txt` | The uplift of `param.txt` given through `fn_bedmotion` (`./encflow`) | `./Run_bm.sh`: `result_bm/Log.txt` against the same reference |
+| 3 | `param_bm_s.txt` → `_r`, `param_bmh.txt` and `param_bmh_s.txt` → `_r` | Save at 0.5 s and restart (NH + term, and hydrostatic) | none (compared with the uninterrupted run) |
+| 2 | `param_ls_h.txt`, `_n`, `_b` | Hydrostatic, NH without the term, NH + term | none (figure and tables) |
+| 2 | `param_ls_b025.txt`, `param_ls_n025.txt` | Δt of `_b` and `_n` halved to 0.025 s | none (tables) |
+| 2 | `param_ls_bd.txt` | `_b` + momentum diffusion (ν = 0.3 m²/s) | none (figure and tables) |
+| 2 | `param_ls_bb.txt` | `_b` + prescribed uplift of the lake bed (`fn_bedmotion`; x = 420–480 m, y = 70–130 m raised by 0.3 m over t = 5–7 s) | none (sum of the bed elevation) |
+
+## Theory
+
+**Non-hydrostatic pressure over a moving bottom.** The one-layer non-hydrostatic correction[^sz03] puts the kinematic
+condition at the bottom $`w_b = \partial z_b/\partial t + \mathbf{u}\cdot\nabla z_b`$ into the layer-mean vertical velocity
+$`\bar w = (w_s + w_b)/2`$ and writes the non-hydrostatic potential $`\phi`$ with the horizontal acceleration
+$`\mathbf{a} = \partial\mathbf{u}/\partial t`$ (users guide §2).
+
+```math
+\phi = \frac{h^2}{4}\,\nabla\cdot\mathbf{a} - \frac{h}{2}\,\mathbf{a}\cdot\nabla z_b - \frac{h}{2}\,\ddot z_b
+```
+
+$`\partial z_b/\partial t`$ itself is already handled by the hydrostatic part (the bed moves without changing $`h`$, so the
+surface rises with it). What the non-hydrostatic part adds is the last term, the inertial reaction to accelerating the water
+column vertically, and `f_nh_bottom` adds it.
+
+**Linear one-dimensional equations.** For small amplitudes over a flat bed of depth $`H`$, with $`\beta = H^2/4`$,
+
+```math
+\frac{\partial \eta}{\partial t} = \frac{\partial z_b}{\partial t} - H\,\frac{\partial u}{\partial x},
+\qquad
+\frac{\partial u}{\partial t} = -g\,\frac{\partial \eta}{\partial x} + \frac{\partial \phi}{\partial x},
+\qquad
+\phi = \beta\,\frac{\partial^2 u}{\partial x\,\partial t} + S
+```
+
+The source $`S`$ is 0 without the acceleration term and $`-(H/2)\ddot z_b`$ in the naive form as derived; the implementation
+smooths half of the source with the same Helmholtz operator, as below. $`L`$ is the ENC discretisation of
+$`-\partial^2/\partial x^2`$, whose symbol at wavenumber $`k`$ is $`\Lambda = 2(1 - \cos k\Delta x)/\Delta x^2`$ ($`k^2`$ in
+the continuum).
+
+```math
+S = -\frac{H}{4}\bigl(\ddot z_b + \ddot z_s\bigr),
+\qquad
+(1 + \beta L)\,\ddot z_s = \ddot z_b
+```
+
+Eliminating $`u`$ turns each Fourier component of the surface into an oscillator forced by the bottom acceleration,
+$`\ddot{\hat\eta} + \omega^2\hat\eta = F\,\ddot{\hat z}_b`$, with the angular frequency $`\omega`$ and the filter $`F`$ of each
+model as follows.
+
+| Model | $`\omega^2`$ | $`F`$ |
 |---|---|---|
-| Hydrostatic | gHΛ | 1 |
-| NH, no acceleration term | gHΛ/(1 + βΛ) | 1 |
-| NH, with acceleration term (the naive source term of the derivation; the implementation uses 1/(1 + βΛ)², see below) | gHΛ/(1 + βΛ) | (1 − βΛ)/(1 + βΛ) |
-| Exact (potential flow) | gk tanh kH | 1/cosh kH |
+| Hydrostatic | $`gH\Lambda`$ | 1 |
+| NH, no acceleration term | $`gH\Lambda/(1 + \beta\Lambda)`$ | 1 |
+| NH + acceleration term (implemented) | $`gH\Lambda/(1 + \beta\Lambda)`$ | $`1/(1 + \beta\Lambda)^2`$ |
+| NH, naive source | $`gH\Lambda/(1 + \beta\Lambda)`$ | $`(1 - \beta\Lambda)/(1 + \beta\Lambda)`$ |
+| Exact (linear potential flow) | $`gk\tanh kH`$ | $`1/\cosh kH`$ |
 
-The filter of the one-layer NH matches the exact solution up to O(k²H²)
-(1 − k²H²/2), is too strong for kH ≳ 1 and changes sign for kH > 2 (the
-same as the upper limit of applicability of the one-layer NH).
+The filter of the exact solution, $`1/\cosh kH`$, is Kajiura's filter[^kajiura63]. Expanded in the continuous wavenumber, the
+implemented form agrees exactly up to $`(kH)^2`$, has a close $`(kH)^4`$ coefficient, is non-negative at all wavenumbers and
+goes to 0 at the grid scale. The naive form changes sign for $`kH > 2`$ and goes to −1 at the grid scale.
 
-## Configuration 1: prescribed bottom motion (Hammack-type uplift of a section)
-
-A driver `uplift.f90` (linked with libencflow.a; outside the computational
-core) moves the bottom with a time function through the library API
-(m_main_set_value('z')). A one-dimensional channel with H = 10 m, flat and
-frictionless (1000 m × 40 m, Δx = 1.25 m = H/8, 32 rows; this keeps the
-influence of the diagonal edges missing at the walls below 1%). The
-section |x − 500| < 20 m (b/H = 2) is raised by 0.2 m (ζ₀/H = 2%) in 1 s
-(shorter than b/√(gH) = 2 s = impulsive). The box-shaped spectrum sin(kb)/(kb) has
-components up to its first zero kH = 1.57, which falls in the band where
-the difference between the one-layer NH filter and Kajiura is visible.
-
-```
-make                                  # build uplift (from libencflow.a in src)
-./uplift param.txt uplift.txt         # NH + acceleration term (./Run.sh = regression test)
-./uplift param_h.txt uplift.txt       # hydrostatic
-./uplift param_n.txt uplift.txt       # NH, no acceleration term
-python3 Theory.py                     # tables of the linear theory
-python3 Fig.py en                     # en/figs/uplift.png and tables (figs/uplift.png without en: Japanese version)
-./Run_theory.sh                       # run the 3 cases above and check them against the linear theory with Check_nhbottom.py (about 1.5 min)
+```math
+\frac{1}{(1 + \beta k^2)^2} = 1 - \frac{(kH)^2}{2} + \frac{3\,(kH)^4}{16} - \cdots,
+\qquad
+\frac{1}{\cosh kH} = 1 - \frac{(kH)^2}{2} + \frac{5\,(kH)^4}{24} - \cdots,
+\qquad
+\frac{1 - \beta k^2}{1 + \beta k^2} = 1 - \frac{(kH)^2}{2} + \frac{(kH)^4}{8} - \cdots
 ```
 
-![Uplift of a section](figs/uplift.png)
+**Solution for the uplift of a section.** The bottom is $`z_b = \zeta_0\,s(x)\,r(t)`$, where $`s`$ is 1 for
+$`\lvert x - x_c\rvert < b`$ and $`r = (1 - \cos(\pi t/t_c))/2`$ ($`t < t_c`$; 1 afterwards). `Theory.py` sums the Duhamel
+integral of each component on a fine periodic grid (8192 points). The hydrostatic model and the three NH models are
+semi-discrete solutions with the ENC symbol $`\Lambda`$, so they include the effect of the spatial discretisation.
 
-Top: profiles at t = 1 s (end of the uplift), 5 s and 20 s. Solid =
-ENCflow, dashed = linear theory of each model, dotted = exact solution.
-Bottom right: surface time series at x = x_c + 200 m.
-
-| Case | η_max ENCflow (m) | t (s) | η_max theory (m) | t (s) | ENC/theory | theory/exact |
-|---|---:|---:|---:|---:|---:|---:|
-| Hydrostatic | 0.1197 | 19.15 | 0.1153 | 19.55 | 1.038 | 1.404 |
-| NH (no acceleration term) | 0.0960 | 22.14 | 0.0950 | 22.45 | 1.010 | 1.156 |
-| NH (with acceleration term, f_nh_bottom=1) | 0.0861 | 21.96 | 0.0853 | 22.25 | 1.009 | 1.039 |
-| Exact (linear potential flow) | — | — | 0.0821 | 22.45 | — | 1 |
-
-- ENCflow agrees with its own linear theory for all three models (NH within
-  ±1.0%; hydrostatic +3.8% and 0.4 s early for the box-shaped pulse). This confirms that the acceleration term
-  is implemented as formulated. The differences come mainly from the
-  nonlinearity of the amplitude ζ₀/H = 2% (the leading wave is slightly
-  faster and higher) and from the time discretization.
-- The check script `Check_nhbottom.py` (called by `./Run_theory.sh` after
-  running the 3 cases; it uses numpy) turns this table into a pass/fail
-  check: ENC/theory within 1 ± 0.02 for NH and 1 ± 0.05 for hydrostatic, and
-  the time of the leading wave within ±0.6 s (the arrival times of the models
-  differ by 3 s). The effect of the acceleration term (the ratio of η_max with
-  / without it, in which the common discretization and nonlinearity
-  differences cancel) must agree with the theoretical ratio 0.8985 within
-  ±1% (measured 0.8973). If the acceleration term did not act, the ratio
-  would be 1, off by 11%.
-- With the acceleration term the difference of the leading wave height from
-  the exact solution shrinks from +16% to +3.9% (hydrostatic +40%). In the
-  profile at t = 1 s, the surface directly above the uplift changes from
-  box-shaped (hydrostatic) to a rounded form (NH + acceleration term;
-  overlapping the exact solution); this is the effect of the filter.
-- The short-wave spikes at the edges of the uplifted section (x = ±20 m)
-  are a manifestation of the one-layer NH filter becoming negative for
-  kH > 2, and the theory (dashed) shows the same (the limitation of plan
-  §16.5; the water column h stays positive).
-
-**Difference from the naive source term**: using the −(h/2) z̈ of the
-derivation as it is, the filter is (1 − βk²)/(1 + βk²), which changes sign
-for kH > 2 (−1 at the grid scale) and produces short-wave spikes at the
-edges of the uplifted section. The implementation passes half of the source
-through the same Helmholtz operator, −(h/4)(z̈ + (1 + βL)⁻¹z̈), giving
-F = 1/(1 + βk²)² (the table above). The surface shape directly above the
-uplift (t = 1 s) overlaps the exact solution, and the difference of the
-leading wave height from the exact solution is +3.9% (the naive form gives
-+3.5%, but diverges when coupled with a submarine landslide; see below).
-The iteration count is about doubled only while the bottom moves (average
-48 → 57 in this configuration).
-
-## Configuration 2: submarine landslide (coupling with f_bedslide)
-
-The same setting as C of examples/landslide_tsunami (a mass of 19,110 m³ on
-an underwater slope of tanθ = 0.4 mobilized at t = 1 s; inertialess
-Voellmy bed layer) is compared for hydrostatic / NH (f_nh_slope=1; no
-acceleration term) / NH + acceleration term. The inputs come from
-`make inputs` (make_init.py of the example).
-
-```
-./encflow param_ls_h.txt      # hydrostatic
-./encflow param_ls_n.txt      # NH (f_nh_slope=1), no acceleration term
-./encflow param_ls_b.txt      # NH + acceleration term
-./encflow param_ls_b025.txt   # same, dt = 0.025 s (effect of the one-step lag)
-./encflow param_ls_n025.txt   # no acceleration term, dt = 0.025 s (control)
-./encflow param_ls_bd.txt     # NH + acceleration term + momentum diffusion ν = 0.3 m²/s
-python3 Landslide.py en       # en/figs/landslide.png and tables (figs/landslide.png without en: Japanese version)
+```math
+\hat\eta_k(t) = F_k\,\zeta_0\,\hat s_k \int_0^{\min(t,\,t_c)} \frac{\sin\omega_k (t - \tau)}{\omega_k}\,\ddot r(\tau)\,d\tau
 ```
 
-![Submarine landslide](figs/landslide.png)
+**How the bottom acceleration is obtained.** $`\ddot z_b`$ is a difference with the $`z`$ and $`\dot z`$ of the previous step,
+which the non-hydrostatic module keeps ($`\dot z^{\,n} = (z^n - z^{n-1})/\Delta t`$,
+$`\ddot z_b^{\,n} = (\dot z^{\,n} - \dot z^{\,n-1})/\Delta t`$). It lags by one step and works for every process that moves
+$`z`$ (the driver, `fn_bedmotion`, `f_bedslide` and so on). In the first step after a start or a restart $`\ddot z_b = 0`$.
+Only in the steps where the bottom moves is $`\ddot z_s`$ solved once more, with the same operator and solver.
 
-| Probe | Quantity | Hydrostatic | NH (f_nh_slope=1, no acceleration term) | NH + acceleration term (f_nh_bottom=1) |
-|---|---|---:|---:|---:|
-| x = 212 m (just off the shoreline, depth 5 m) | Minimum (m) | -2.761 | -3.035 | -2.429 |
-| x = 212 m (just off the shoreline, depth 5 m) | Maximum (m) | 1.433 | 1.543 | 1.409 |
-| x = 298 m (foot of the slope, depth 39 m) | Minimum (m) | -1.214 | -2.078 | -1.294 |
-| x = 298 m (foot of the slope, depth 39 m) | Maximum (m) | 1.653 | 1.992 | 1.019 |
-| x = 398 m (lake centre) | Minimum (m) | -0.632 | -0.916 | -0.777 |
-| x = 398 m (lake centre) | Maximum (m) | 1.206 | 0.648 | 0.547 |
-| x = 548 m (far-shore side) | Minimum (m) | -0.534 | -0.497 | -0.435 |
-| x = 548 m (far-shore side) | Maximum (m) | 0.792 | 0.436 | 0.366 |
+**Cut-off frequency of the one-layer model.** The NH dispersion $`\omega^2 = gHk^2/(1 + (kH)^2/4)`$ approaches $`4g/H`$ as
+$`k \to \infty`$, and the group velocity goes to 0. Short waves near this frequency stay where they are generated. At the foot
+of the slope in configuration 2 ($`H = 39`$ m), $`\sqrt{4g/H} = 1.0`$ rad/s, a period of 6.3 s.
 
-| Probe | max\|Δη\| with acceleration term, dt 0.05 vs 0.025 (m) | Same, without acceleration term (m) | Effect of the acceleration term max\|η_b − η_n\| (m) |
-|---|---:|---:|---:|
-| x = 212 m (just off the shoreline, depth 5 m) | 0.0510 | 0.0772 | 1.6512 |
-| x = 298 m (foot of the slope, depth 39 m) | 0.0754 | 0.0664 | 1.0348 |
-| x = 398 m (lake centre) | 0.0227 | 0.0113 | 0.2061 |
-| x = 548 m (far-shore side) | 0.0100 | 0.0089 | 0.1314 |
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`H`$, $`\eta`$, $`z_b`$ | Still-water depth (10 m in configuration 1), surface elevation (from the still level), bed elevation | m |
+| $`\zeta_0`$, $`b`$, $`x_c`$, $`t_c`$ | Uplift 0.2 m, half-width 20 m, centre 500 m, uplift time 1 s | m, s |
+| $`\phi`$ | Non-hydrostatic potential | m²/s² |
+| $`\beta`$ | $`H^2/4`$ ($`h^2/4`$ of the cell in the implementation) | m² |
+| $`k`$, $`\Lambda`$, $`\omega`$ | Wavenumber, one-dimensional ENC symbol, angular frequency | 1/m, 1/m², rad/s |
+| $`F`$ | Filter mapping the bottom acceleration onto the surface | — |
 
-- **The effect of the acceleration term is large in the near field**: just
-  off the shoreline (x = 212) the leading trough goes from −3.0 to −2.4 m,
-  and at the foot of the slope (x = 298; directly above the deposition zone
-  of the mass) the trough from −2.1 to −1.3 m and the crest from 2.0 to
-  1.0 m (the same with dt = 0.025 s). The front
-  of the mass is 1–2 cells (kH ≫ 2), so NH without the acceleration term
-  (and hydrostatic) map that bottom displacement to the surface as it is,
-  while the acceleration term removes it with the Kajiura filter. From the
-  lake centre outward (x ≥ 398) the difference is 0.1–0.2 m (20–40% of the
-  wave height).
-- **The effect of the one-step lag Δt**, seen as the difference from
-  halving dt, is similar with and without the acceleration term (0.01–0.08 m =
-  the sensitivity to dt itself; at the foot of the slope, x = 298, 0.08 m against
-  0.07 m, less than 10% of the 1.0 m effect). Most of the difference at the foot
-  of the slope is the phase difference of the trapped mode described below.
-- **A mode trapped at the cut-off frequency of the one-layer NH**: at the
-  foot of the slope (depth 39 m) an oscillation of period 6 s and amplitude
-  ±0.6 m (t = 20–80 s; still ±0.42 m at 100–120 s; ±0.1 m after 60 s without
-  the acceleration term; absent in hydrostatic) remains until 120 s. The
-  dispersion relation of the one-layer NH, ω² = gHk²/(1 + βk²), saturates
-  for k → ∞ at ω → √(4g/H) = 1.0 rad/s (T = 6.3 s), and all short waves have
-  group velocity 0 at this frequency = they stay where they were generated. The
-  front of the mass (grid scale) excites this; it does not exist in
-  hydrostatic (grid-scale waves escape at √(gH)). Because this oscillation
-  shakes the driving head Φ = z + r·h of the bed layer, part of the bed
-  layer (2,500 m³) cannot stay below bs_vstop for 15 s and is still
-  "moving" at 120 s (22 m³ without the acceleration term). The momentum
-  diffusion term (param_ls_bd.txt; ν = 0.3 m²/s: e-folding 8 s at the grid
-  scale, 13% in 120 s for a 100 m wavelength) does not damp it (the
-  amplitude in each 20 s agrees with the run without diffusion within
-  0.02 m) = it is not a free grid mode but a self-excited oscillation of
-  the coupling with the bed layer. Time relaxation of the bottom velocity (τ = 1 s)
-  amplifies the oscillation through the phase lag (±2.7 m), and τ = 2 s
-  removes the oscillation but also removes the effect of the acceleration
-  term, so it is not adopted (experiments of plan §16.6; values from the time
-  when the default was f_opening_dynamic = 2). The proper remedy is a
-  multi-layer NH or inertia in the bed layer.
-- With the naive source term −(h/2) z̈, this grid-scale coupling became a
-  positive feedback and the run diverged from t ≈ 10 s (surface +14 m,
-  bed-layer velocity 20 m/s; +8 m even with dt halved). The Helmholtz
-  smoothing (F → 0 at the grid scale) made it stable (plan §16.6).
-- The values in the tables and notes are those after the four values of the
-  advection term became the defaults on 2026-11-21 (developer.md §114, in
-  Japanese). From the earlier values of this README (recomputed on 2026-11-05),
-  the maximum just off the shoreline went from 1.79, 1.92 and 1.67 to 1.43,
-  1.54 and 1.41 m, the sensitivity to dt with the acceleration term at the foot
-  of the slope from 0.14 to 0.08 m, the amplitude of the trapped mode at
-  100–120 s from ±0.46 to ±0.42 m, and the volume still moving from 3,100 to
-  2,500 m³ (23 to 22 m³ without the acceleration term). The part of the switch
-  is small (with the defaults just before it = the old combination 3, 1, 1, 3:
-  maximum just off the shoreline 1.38, 1.55 and 1.45 m, sensitivity to dt
-  0.08 m, volumes still moving 2,300 and 21 m³); most comes from the changes of
-  defaults between 2026-11-05 and 2026-11-21 (the donor, bend and side-face
-  rules of the advection term and the cap on the edge depth; the values of this
-  README had not been recomputed in between). The values of 2026-11-05 were
-  recomputed with the steep-slope gravity correction at the default 2
-  (developer.md §93). From the values of 2026-10-31 (default f_opening_dynamic = 3; §68.41), at the
-  foot of the slope the trough with the acceleration term went from −1.7 to
-  −1.3 m and the crest from 1.8 to 1.0 m, the sensitivity to dt from 1.07 to
-  0.14 m, the effect of the acceleration term from 1.8 to 1.0 m, and the
-  volume still moving without the acceleration term from 52 to 23 m³. These
-  changes are the same with 1 written explicitly (the largest difference
-  between 1 and 2 is 0.04 m, in the maximum just off the shoreline); they come
-  from the changes in between (the fix of the steep-slope gravity correction
-  §91, the limiter on the total outflow of a cell §94, the upstream side of
-  the edge depth §95 and others). With the default 2 of
-  2026-10-18 to 31 the crest at the foot of the slope went from 2.0 to 1.0 m,
-  the sensitivity to dt was 0.57 m, the amplitude of the trapped mode ±0.6 m
-  and the volume still moving 4,000 m³ instead of 3,100 m³: the motion of the
-  mass and of the water down the underwater slope of tanθ = 0.4 is sensitive
-  to the treatment of the diagonal openings.
+## Pass criteria
 
-## Regression test
+**Item 1 (maximum level and time of the leading wave; `Check_nhbottom.py`).** For each of the three runs of configuration 1,
+the maximum $`\eta_{\max}`$ of the surface $`\eta = z + h - H`$ at P3 (x = 699.4 m) and its time $`t_{\max}`$ are compared with
+the maximum $`\eta^{\mathrm{th}}_{\max}`$ and its time $`t^{\mathrm{th}}_{\max}`$ of the same model's linear theory at
+x = x_c + 200 = 700 m (0–40 s, every 0.05 s). The tolerance $`\varepsilon`$ is 0.05 for the hydrostatic run and 0.02 for the
+two non-hydrostatic runs. The arrival times of the models differ by about 3 s, and 0.6 s is a fifth of that.
 
-`./Run.sh` / `./Run_MPI.sh N` run param.txt of configuration 1 (NH +
-acceleration term) with the uplift driver and compare with
-reference/Log.txt (column 4 = Runge is excluded). np = 2 agrees with the
-reference of 2026-10-31 (default f_opening_dynamic = 3); with the earlier
-reference np = 2 and 4 differed in the last digit of the full-precision S
-column on 3 lines (summation order; the same as nhwave_nh). The check
-against the linear theory is `./Run_theory.sh` (the 3 cases of
-configuration 1 + `Check_nhbottom.py`). Configuration 2 is for comparison
-(no reference; test/bedslide is the check of bedslide itself).
-
-## Configuration 3: the same uplift given with fn_bedmotion (the built-in prescribed bed motion)
-
-The uplift of configuration 1 is given not by the driver but by the
-built-in [fn_bedmotion](../../../docs/en/users_guide/bedmotion.md)
-(snapshot table + cumulative displacement rasters). `Bedmotion_inputs.py`
-writes snapshots of every step during the uplift (dt = 0.0125 s, 81 files)
-to bm/.
-
-```
-make inputs_bm                 # python3 Bedmotion_inputs.py (bm/bmlist.txt, bm/disp_*.txt)
-./Run_bm.sh                    # ./encflow param_bm.txt → compare with reference/Log.txt (driver)
+```math
+\left|\frac{\eta_{\max}}{\eta^{\mathrm{th}}_{\max}} - 1\right| \le \varepsilon,
+\qquad
+\bigl|t_{\max} - t^{\mathrm{th}}_{\max}\bigr| \le 0.6\ \mathrm{s}
 ```
 
-It agrees with the driver's reference except for the last digit of the
-full-precision S column on 5 lines (1e-15; the difference between summing
-increments and rounding absolute values). A restart (save at 0.5 s →
-restore) matches the Log of result_bmh for hydrostatic
-(param_bmh_s/r.txt), and for NH + f_nh_bottom (param_bm_s/r.txt) only the
-Runge column and the last digit of the S column differ (the z̈ of NH drops
-one step; the physical quantities are identical). Coexistence with a
-submarine landslide (param_ls_bb.txt = param_ls_b + a prescribed uplift of
-0.3 m of the lake bottom) satisfies Σ(z − z0) = Σ d within the output
-precision (1e-4 m) (the internal transfer of bedslide sums to 0).
+**Item 2 (effect of the acceleration term).** The ratio of the maximum levels with the term (superscript 1) and without it
+(superscript 0) is compared between the runs and the theory. The differences in discretisation and non-linearity common to
+both cancel, so the tolerance can be narrowed to 1 %. If the term did not act, $`E = 1`$, 11 % away from the theoretical
+0.8985. When all four lines read `ok`, the script prints `=== nhbottom check PASS ===`.
+
+```math
+\left|\frac{E}{\Theta} - 1\right| \le 0.01,
+\qquad
+E = \frac{\eta^{(1)}_{\max}}{\eta^{(0)}_{\max}},
+\qquad
+\Theta = \frac{\eta^{\mathrm{th}(1)}_{\max}}{\eta^{\mathrm{th}(0)}_{\max}}
+```
+
+**Regression (`./Run.sh`, `./Run_MPI.sh`, `./Run_bm.sh`).** The numbers in `Log.txt` are compared with the numbers at the same
+positions in `reference/Log.txt`. $`y`$ is the run, $`y_{\mathrm{ref}}`$ the reference value and $`q`$ the last printed digit
+of that number (the finer of the two printings; $`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max and so on). The run passes when
+every number except column 4, Runge (the fraction of edges recomputed by the adaptive Runge–Kutta), satisfies the following,
+and the non-numeric items such as the time and the numbers of rows and columns match. No relative tolerance is used
+(RTOL = 0).
+
+```math
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+```
+
+`./Run.sh` compares `result/Log.txt` of `./uplift param.txt`, and `./Run_MPI.sh N` an N-rank run (2 by default), with the same
+serial reference. `./Run_bm.sh` compares `result_bm/Log.txt` of `./encflow param_bm.txt` with the same reference, made with the
+driver. In every case the comparison stops as impossible when `param.txt` in the case directory differs from
+`reference/param.txt`.
+
+## Results
+
+### Configuration 1: uplift of a section
+
+![Results: surface of the uplift runs and the linear theory](figs/uplift.png)
+
+**Figure 3** The three uplift runs. (a)–(c) Surface along the row of the recording points (t = 1, 5, 20 s). Solid lines are
+ENCflow, dashed lines the linear theory of each model (`Theory.py`), the dotted line the exact solution. (d) Surface time
+series at P3. (e) Judged values: the difference of the maximum level of the leading wave from the theory (%) with the time
+difference Δt, and the effect ratio E/Θ (◆); the grey bands are the tolerances.
+
+| Run | $`\eta_{\max}`$ (m) | Time (s) | $`\eta^{\mathrm{th}}_{\max}`$ (m) | Time (s) | ENC/theory (tolerance) | Time difference (s) | Theory/exact | ENC/exact |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Hydrostatic (`param_h.txt`) | 0.1197 | 19.15 | 0.1153 | 19.55 | 1.038 (1 ± 0.05) | −0.40 | 1.404 | 1.457 |
+| NH, no acceleration term (`param_n.txt`) | 0.0960 | 22.14 | 0.0950 | 22.45 | 1.010 (1 ± 0.02) | −0.31 | 1.156 | 1.168 |
+| NH + acceleration term (`param.txt`) | 0.0861 | 21.96 | 0.0853 | 22.25 | 1.009 (1 ± 0.02) | −0.29 | 1.039 | 1.048 |
+| Exact (linear potential flow) | — | — | 0.0821 | 22.45 | — | — | 1 | — |
+| Effect ratios E and Θ | 0.8973 | — | 0.8985 | — | E/Θ = 0.9987 (1 ± 0.01) | — | — | — |
+
+- All three match the linear theory of their own model: +0.9 to +1.0 % non-hydrostatic and +3.8 % hydrostatic (the box pulse
+  steepens), each arriving 0.3–0.4 s early. The differences come mainly from the non-linearity of the amplitude
+  ζ₀/H = 2 % (the leading wave is slightly faster and higher) and the time discretisation. The margins to the tolerances are
+  1.0–1.2 points in amplitude and 0.2–0.3 s in time. The effect ratio matches the theory within 0.13 %.
+- Against the exact solution the leading wave is higher by +4.8 % with the term, +16.8 % without it and +45.7 % hydrostatic.
+  These are the differences of the models' linear theories themselves (+3.9 %, +15.6 %, +40.4 %) multiplied by the ENC/theory
+  factor. The linear theory of the naive source gives 0.0850 m (1.035 times the exact value), hardly different from the
+  implemented form, but it diverges when coupled with a submarine landslide (record below).
+- At t = 1 s the surface right above the uplift keeps a box shape in the hydrostatic run and takes a rounded form on top of
+  the exact solution with the term (at x = x_c the linear theory gives 0.1839 m and the exact solution 0.1840 m; table of
+  `python3 Theory.py`). Without the term it lies in between (0.1976 m).
+- NH without the term maps the short-wavelength content of the steps at the edges of the uplift onto the surface unchanged
+  ($`F = 1`$), and those short waves stay near the uplifted section because their group velocity is almost 0 (the fine waves
+  in (b) and (c); the dashed linear theory has the same). The term removes them with $`1/(1 + \beta\Lambda)^2`$.
+- CG iterations average 54 (maximum 114) with the term and 50 (maximum 55) without it (the `swflow_enc_nh` line on screen).
+  This is because $`\ddot z_s`$ is solved once more only in the roughly 80 steps in which the bottom moves.
+
+### Regression and configuration 3 (prescribed bed motion, restart, coexistence with the landslide)
+
+![Results: Log.txt compared with the reference](figs/result_log.png)
+
+**Figure 4** `result/Log.txt` of `./Run.sh` and `result_bm/Log.txt` of `./Run_bm.sh` compared with `reference/Log.txt`.
+Time series of (a) the largest depth h_max and (b) the largest unit discharge Q_max. (c) The largest difference from the
+reference in each column (in last printed digits); the grey band is the tolerance (ULP = 1).
+
+| Run | Rows | Difference from the reference | Result |
+|---|---:|---|---|
+| `./Run.sh` (`result/Log.txt`) | 41 | One last digit ($`10^{-14}`$ m) in S (domain-mean storage height) at 4 places (8, 14, 15, 17 s). All other numbers agree | PASS (`4 small differences within tolerance`) |
+| `./Run_bm.sh` (`result_bm/Log.txt`) | 41 | One last digit in S at 6 places (2, 5, 16, 17, 20, 25 s). All other numbers agree | PASS (`6 small differences within tolerance`) |
+
+- The uplift given through `fn_bedmotion` agrees with the driver run except for the last digit of S. Summing displacement
+  increments and setting absolute values round differently, so the runs are not bit-identical (developer.md §70).
+- A restart (save at 0.5 s → restore) agrees with the uninterrupted run in all columns of the 40 rows from 1 to 40 s in the
+  hydrostatic case. With NH + term only the Runge column differs, by one last digit in 6 rows (1.8 % against 1.7 % at 1 s,
+  for example), and the other columns, S included, agree. The $`z`$ and $`\dot z`$ of the previous step kept by the
+  non-hydrostatic module are not saved, so in the first step after the restart $`\ddot z_b`$ during the uplift becomes 0.
+- With the submarine landslide and a prescribed uplift of the lake bed together (`param_ls_bb.txt`), the sum over all cells of
+  the change of bed elevation $`\sum(z - z_0)`$ matches the sum of the prescribed displacement
+  $`\sum d`$ = 0.3 m × 144 cells = 43.2 m (43.1996 m at 10 s and 43.1998 m at 120 s). Over all outputs every 5 s,
+  $`\sum(z - z_0) - \sum d`$ lies in −0.0014 to +0.0022 m, and $`\sum(z - z_0)`$ of `param_ls_b.txt` without the uplift in
+  −0.0022 to +0.0012 m, both within the rounding of the printed bed elevation ($`10^{-4}`$ m) over 4,800 cells. The movement of
+  the bed layer sums to 0.
+
+### Configuration 2: submarine landslide
+
+![Results: surface at the recording points and along the centre row of the landslide runs](figs/landslide.png)
+
+**Figure 5** The three landslide runs. (a)–(d) Surface time series at P2–P5. (e) Surface along the centre row (t = 20 s) and
+the bottom (z/10) of the run with the term. (f) P3 from 60 to 120 s. Adding momentum diffusion to the run with the term
+(dashed) does not reduce the oscillation.
+
+| Point | Quantity | Hydrostatic | NH, no acceleration term | NH + acceleration term | Same, Δt = 0.025 s |
+|---|---|---:|---:|---:|---:|
+| P2 (x = 212.5 m, depth 5 m) | Lowest (m) | −2.761 | −3.035 | −2.429 | −2.413 |
+| P2 (x = 212.5 m, depth 5 m) | Highest (m) | 1.433 | 1.543 | 1.409 | 1.413 |
+| P3 (x = 297.5 m, depth 39 m) | Lowest (m) | −1.214 | −2.078 | −1.294 | −1.305 |
+| P3 (x = 297.5 m, depth 39 m) | Highest (m) | 1.653 | 1.992 | 1.019 | 1.003 |
+| P4 (x = 397.5 m, lake centre) | Lowest (m) | −0.632 | −0.916 | −0.777 | −0.768 |
+| P4 (x = 397.5 m, lake centre) | Highest (m) | 1.206 | 0.648 | 0.547 | 0.545 |
+| P5 (x = 547.5 m, far-shore side) | Lowest (m) | −0.534 | −0.497 | −0.435 | −0.430 |
+| P5 (x = 547.5 m, far-shore side) | Highest (m) | 0.792 | 0.436 | 0.366 | 0.363 |
+
+| Point | Difference from halved Δt, with the term (m) | Same, without the term (m) | Effect of the term (m) | Effect ÷ amplitude without the term |
+|---|---:|---:|---:|---:|
+| P2 | 0.051 | 0.077 | 1.651 | 0.54 |
+| P3 | 0.075 | 0.066 | 1.035 | 0.50 |
+| P4 | 0.023 | 0.011 | 0.206 | 0.23 |
+| P5 | 0.010 | 0.009 | 0.131 | 0.26 |
+
+| Run | P3 half amplitude 20–80 s (m) | 60–120 s (m) | 100–120 s (m) | Slide mass still moving at 120 s (m³) |
+|---|---:|---:|---:|---:|
+| NH + acceleration term (`_b`) | 0.591 | 0.532 | 0.422 | 2,496 |
+| Same, Δt = 0.025 s (`_b025`) | 0.563 | 0.524 | 0.423 | 3,862 |
+| Same + diffusion ν = 0.3 m²/s (`_bd`) | 0.582 | 0.514 | 0.419 | 2,293 |
+| NH, no acceleration term (`_n`) | 0.394 | 0.104 | 0.074 | 21.9 |
+| Same, Δt = 0.025 s (`_n025`) | 0.386 | 0.106 | 0.077 | 59.6 |
+| Hydrostatic (`_h`) | 0.153 | 0.015 | 0.002 | 10.8 |
+
+In the second table the differences and the effect are the largest absolute difference of the time series
+($`\max_t\lvert\eta_1 - \eta_2\rvert`$), and the amplitude is the larger magnitude of the highest and lowest levels without the
+term. The half amplitude is half the range between the highest and lowest levels in the window, and the moving slide mass is
+the `bedslide ... still moving` value printed at the end of the run.
+
+- **The effect of the term is large in the near field.** The drawdown just off the shoreline (P2) changes from −3.0 to
+  −2.4 m, and at the foot of the slope (P3) the drawdown from −2.1 to −1.3 m and the crest from 2.0 to 1.0 m, the same with
+  Δt = 0.025 s. The front of the slide mass is a step of 1–2 cells ($`kH \gg 2`$); NH without the term and the hydrostatic run
+  map that bottom displacement onto the surface unchanged, while the term filters it out. From the lake centre on (P4, P5)
+  the difference is 0.1–0.2 m (2–3 tenths of the amplitude without the term). As for the one-step lag, the difference from
+  halved Δt is of the same size with and without the term (0.01–0.08 m), so it cannot be told apart from the sensitivity to
+  the time step itself.
+- **Oscillation at the foot of the slope.** An oscillation with a period of 5.9 s (mean interval of upward zero crossings in
+  60–120 s) and a half amplitude of 0.4–0.6 m stays at P3 until 120 s. Without the term it is 0.1 m after 60 s, and
+  hydrostatic it is almost 0. The period is close to the cut-off period of 6.3 s of the one-layer non-hydrostatic model, and
+  the oscillation is taken to be short waves excited by the front of the slide mass (grid scale) that stay where they were
+  generated. In the hydrostatic run even grid-scale waves escape at $`\sqrt{gH}`$, so nothing stays. Most of the difference
+  from halved Δt at the foot is the phase difference of this oscillation.
+- The oscillation shakes the driving head of the bed layer $`\Phi = z + r h`$ ($`r = \rho_w/\rho_s = 0.5`$), and part of the
+  slide mass (2,496 m³ = 13 %) has still not stopped at 120 s (its speed does not stay below 0.05 m/s for 15 s). Without the
+  term it is 22 m³, and 11 m³ hydrostatic. This amount changes from 2,496 to 3,862 m³ with Δt and is not a settled value.
+- Adding momentum diffusion (ν = 0.3 m²/s: an e-folding time of 8 s at the grid scale; a 100 m wavelength decays by 13 % in
+  120 s) leaves the half amplitudes in 20 s windows within 0.018 m of the run without diffusion. This is taken as a
+  self-excited oscillation from the coupling with the bed layer rather than a free grid mode (developer.md §69.10).
+
+### Runs not in Run.sh (record)
+
+The following two are trials that changed the computational core, and they cannot be rerun with the files of this case. The
+values are the record in developer.md §69.10 and have not been rerun with the current default settings.
+
+- **Divergence of the naive source.** With the source left as $`-(h/2)\ddot z_b`$, configuration 2 diverged from
+  t ≈ 10 s (surface +14 m, bed-layer speed 20 m/s; +8 m even with halved Δt). The inertia-less bed layer responds instantly to
+  the gradient of the driving head, which closes a one-step loop of depth disturbance → bottom change → $`\ddot z_b`$ →
+  $`\phi`$ → depth disturbance, and the naive filter, which goes to $`F \to -1`$ at the grid scale, makes it a positive
+  feedback. The smoothing ($`F \to 0`$) made it stable.
+- **Time relaxation of the bottom velocity.** Relaxation times τ = 0.5–2 s did not stop the divergence of the naive source
+  (5 s did, but that is a delay as long as the event). For the oscillation at the foot after the smoothing, τ = 1 s amplified
+  it through the phase lag (±2.7 m), and τ = 2 s removed it but also removed the effect of the term (the near-field waveforms
+  returned to those without the term), so neither is used.
+
+## Limitations
+
+- Only the maximum level and time of the leading wave in configuration 1, as ratios to the linear theory, and the effect ratio
+  of the term are judged. The difference from the exact solution, the trailing waves and the values of configuration 2 are not
+  judged. Configuration 3 is compared with the reference by `./Run_bm.sh`; the restart and coexistence comparisons are not
+  judged.
+- Configuration 1 is a single uplift with b/H = 2 and t_c = 1 s within the linear range (amplitude 2 %). Large amplitudes, long
+  landslides (where the term does not act) and the far field are not checked. The phase-speed error of the one-layer model is
+  −3.7 % at $`kH = 3`$, and for shorter waves the dispersion saturates at the cut-off frequency and departs from the exact
+  solution (users guide §2).
+- Configuration 2 only compares the three models; it is compared with neither experiments nor exact solutions. The
+  self-excited oscillation stays at the foot of the slope, so the water level right above the deposit area cannot be used
+  (users guide §7). The proper remedies would be a multi-layer non-hydrostatic model or inertia in the bed layer, but the
+  non-hydrostatic correction of ENCflow has one layer only and the moving bed layer is only the inertia-less Voellmy type.
+- The one-step lag of $`\ddot z_b`$ is only seen as the difference from halved Δt and is not judged separately. The moving
+  bed layer itself is checked by [test/bedslide](../../bedslide/en/README.md) and the dispersion relation by
+  [test/nhwave_nh](../../nhwave_nh/en/README.md).
+
+## How to run
+
+```sh
+make                 # uplift (links libencflow.a of src), link to encflow, inputs z.txt and submarine.txt of configuration 2
+./Run.sh             # param.txt of configuration 1 + regression (about 3 min of CPU with one thread)
+./Run_MPI.sh 2       # 2 ranks + regression (compared with the same serial reference)
+./Run_theory.sh      # the three runs of configuration 1 + Check_nhbottom.py (about 8 min of CPU)
+./Run_bm.sh          # configuration 3 + regression (about 3 min of CPU; writes bm/ if missing)
+python3 Fig.py       # figures and tables (figs/; python3 Fig.py en writes en/figs/)
+```
+
+Configuration 2 and the restart comparisons are run by hand. With one thread the CPU time is about 0.3 min for
+`param_ls_h.txt`, about 1 min for `_n`, `_b`, `_bd` and `_bb`, about 2 min for `_b025` and `_n025`, about 2 min for
+`param_bmh.txt`, and about 5 min for the two restart pairs together.
+
+```sh
+./encflow param_ls_h.txt          # likewise for _n, _b, _b025, _n025 and _bd
+make inputs_bm                    # bm/ and bm_ls/ (the lake-bed uplift of param_ls_bb.txt)
+./encflow param_ls_bb.txt
+./encflow param_bm_s.txt && ./encflow param_bm_r.txt     # compare with the result of param_bm.txt (hydrostatic: param_bmh*.txt)
+python3 Theory.py                 # table of the linear theory (5 models including the naive source)
+```
+
+`Compare_ref.sh` gives the verdict of `./Run.sh` and `./Run_bm.sh` (`=== regression test PASS ===`), and `Check_nhbottom.py`
+(which uses numpy) that of `./Run_theory.sh`. `uplift.png` of `Fig.py` draws all three runs when `result_h` and `result_n`
+(from `./Run_theory.sh`) exist, and `landslide.png` is drawn only when `result_ls_h`, `_n` and `_b` exist.
+
+| File | Contents |
+|---|---|
+| `uplift.f90`, `uplift.txt` | Driver that gives the uplift of configuration 1 (library API) and the uplift constants |
+| `Theory.py`, `Check_nhbottom.py` | Linear theory (Duhamel integrals of 5 models) and the judgement against it |
+| `Run.sh`, `Run_MPI.sh`, `Run_theory.sh`, `Run_bm.sh` | Regression, judgement against the linear theory, regression of configuration 3 |
+| `Bedmotion_inputs.py` | Inputs of `fn_bedmotion` (`bm/`; with the argument `ls`, `bm_ls/` of `param_ls_bb.txt`) |
+| `Fig.py`, `Landslide.py` | Figures and tables |
+| `reference/` | Regression reference (`Log.txt`, `param.txt`) |
+
+## Related documents
+
+- [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 (equations), §7 (moving-bottom acceleration
+  term), §8 (practical points)
+- [Prescribed bed motion](../../../docs/en/users_guide/bedmotion.md) and
+  [its explanation](../../../docs/en/users_guide/bedmotion_models.md) §6 (configuration 3)
+- [Debris flow, slope failure and moving bed layer](../../../docs/en/users_guide/massflow.md) §5 (moving bed layer)
+- [The diffusion term of the momentum equation](../../../docs/en/users_guide/diffusion.md) (`param_ls_bd.txt`)
+- developer.md §69.10 (moving-bottom acceleration term), §70 (prescribed bed motion)
+- [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) (the example configuration 2 comes from),
+  [test/bedslide](../../bedslide/en/README.md) (moving bed layer), [test/nhwave_nh](../../nhwave_nh/en/README.md) (dispersion
+  relation), [test/nhshelf](../../nhshelf/en/README.md) (bottom-slope terms)
+
+## References
+
+[^hammack73]: Hammack, J. L. (1973): A note on tsunamis: their generation and propagation in an ocean of uniform depth. *J. Fluid Mech.*, 60, 769–799.
+[^kajiura63]: Kajiura, K. (1963): The leading wave of a tsunami. *Bull. Earthq. Res. Inst.*, 41, 535–571.
+[^sz03]: Stelling, G. S. and Zijlema, M. (2003): An accurate and efficient finite-difference algorithm for non-hydrostatic free-surface flow with application to wave propagation. *Int. J. Numer. Meth. Fluids*, 43, 1–23.

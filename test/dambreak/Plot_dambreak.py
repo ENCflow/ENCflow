@@ -2,7 +2,7 @@
 """ダム破壊: 数値解と Stoker 解析解の比較図(PNG)。
 
 使い方:  python3 Plot_dambreak.py [出力 PNG] [結果ディレクトリ ...]
-  引数なしなら result(と存在すれば result_scheme2, result_scheme3)を描き、
+  引数なしなら result(既定のスキーム 3)と、存在すれば result_scheme1(スキーム 1)を描き、
   dambreak.png に書く。各ディレクトリには Check_stoker.py が書く
   stoker.csv が必要(RESDIR=<dir> python3 Check_stoker.py)。
 """
@@ -12,10 +12,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 out = sys.argv[1] if len(sys.argv) > 1 else "dambreak.png"
-dirs = sys.argv[2:] or [d for d in ("result", "result_scheme2", "result_scheme3") if os.path.isdir(d)]
-labels = {"result": "scheme 1 (cell gradient, default)",
-          "result_scheme2": "scheme 2 (momentum-cons., upwind)",
-          "result_scheme3": "scheme 3 (momentum-cons., MUSCL)"}
+dirs = sys.argv[2:] or [d for d in ("result", "result_scheme1") if os.path.isdir(d)]
+labels = {"result": "scheme 3 (default; momentum-cons., MUSCL)",
+          "result_scheme1": "scheme 1 (cell gradient, non-conservative)",
+          "result_scheme3": "scheme 3 (param_scheme3.txt)"}
 colors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
 
 def load(d):

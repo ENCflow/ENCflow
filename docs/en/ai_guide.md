@@ -96,9 +96,9 @@ the design of comparisons.
 > sensitivity experiment in work/ with 1.5x the rainfall, and compare
 > the hydrographs against the original case in one figure.
 
-> For the seawater-intrusion case in test/salt, try raising the tide
-> level by 0.2 m in work/ and report, in numbers, how the reach of
-> the salt wedge changes.
+> For the case without the barrage in examples/estuary_barrage
+> (param_nobarrage.txt), try raising the tide level by 0.2 m in work/
+> and report, in numbers, how far up the river the salt wedge reaches.
 
 ## From conceptual cases to real problems (a staged approach)
 

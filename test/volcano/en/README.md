@@ -1,172 +1,301 @@
-# test/volcano — equivalent-fluid mode for volcanic flows: analytical solution of Voellmy steady uniform flow and τ_y runout
+# test/volcano — Voellmy uniform flow and constant-yield-stress run-out in the equivalent-fluid mode
 
 > English mirror of test/volcano/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-This verification case runs gravity flows resembling pyroclastic flows, lahars
-and lava as an **equivalent fluid** without sediment exchange with the bed
-(`f_debris = 1`, `f_dbed = 0`; developer.md §28.8). It consists of two
-configurations.
+This is a test of the equivalent fluid that exchanges no sediment with the bed (`f_debris = 1`, `f_dbed = 0`), the
+setting used for rough estimates of pyroclastic flows and debris avalanches. Configuration 1 compares the Voellmy
+uniform-flow depth on a uniform slope with the analytic solution; configuration 2 checks the run-out, deposition and
+stopping of a mass with a constant yield stress $`\tau_y`$ against conservation laws and qualitative conditions. The
+formulas are in [Mixture flows](../../../docs/en/users_guide/massflow.md) §2.
 
-1. **Voellmy steady uniform flow** (`param.txt`): a mixture is fed at a
-   constant rate onto a slope of uniform gradient and compared with the
-   analytical uniform-flow depth of the Voellmy resistance law (`f_dbres = 4`:
-   μ + g V²/(ξ h)) as a quantitative benchmark. The default steep-slope gravity
-   correction 2 evaluates Voellmy along the slope (developer.md §101), so uniform
-   flow follows the along-slope equation V_s² = ξ h_t cosθ (sinθ − μ cosθ), which
-   with the horizontal velocity and the vertical depth reads
-   h_t = (q_m²/(ξ cos⁴θ (tanθ − μ)))^{1/3}. The water and solid ledgers (budgets)
-   are also checked.
-2. **τ_y runout** (`param_ty.txt`): with a constant retarding stress τ_y plus
-   Manning combined (`f_dbres = 5`), the sequence instantaneous mobilization of
-   a soil mass on the slope → descent → deposition on the flat → stopping and
-   bed fixation, together with the solid ledger, is checked.
+In configuration 1 the mean over the measurement window matches the analytic solution to a relative 2.3e-6, and the
+water and solid ledgers close within 4e-12 m·cell. In configuration 2 the solid ledger closes within 2e-11 m·cell and
+99.4 % of the released solids are fixed to the bed by 90 s. The mass stops mostly on the slope; the deposit placed on
+the flat beyond the slope break is 3.8 % of the total. Configuration 2 has no analytic solution.
 
-Pass or fail is decided by the self-check of `Check_volcano.py`, not by a
-reference comparison. The same equivalent-fluid setup is also used for flowing
-snow avalanches ([test/avalanche](../../avalanche/en/README.md)).
+## Setup
 
-## Configuration
+![Setup: long section and plan of configuration 1, plan and long section of configuration 2](figs/setup.png)
 
-| Item | Configuration 1: Voellmy uniform flow | Configuration 2: τ_y runout |
+**Figure 1** Setup. (a) Long section of configuration 1. The mixture enters at the west end of a uniform slope. The
+east edge is a wall, so the flow ponds at the east end. (b) Plan of configuration 1: a strip 8 m wide with 4
+neighbours (`p_diagratio = 0`). (c) Plan of configuration 2. A failure depth of 2 m is given on 66 cells of a slope
+with gradient 0.4 and is fluidised at t = 1 s. East of x = 30 m the ground is flat. (d) Long section of
+configuration 2 along the middle row of the release. The fluidised mass becomes a mixture of water $`\lambda D`$ and
+solids $`(1-\lambda)D`$.
+
+| Item | Configuration 1: Voellmy uniform flow (`param.txt`) | Configuration 2: τ_y run-out (`param_ty.txt`) |
 |---|---|---|
-| Terrain | Slope of uniform gradient tanθ = 0.2, 150 m × 8 m (Δx = 1 m; `make_init.py z`) | slope_break: slope of tanθ = 0.4 → flat from x = 30 m. 60 m × 20 m |
-| Supply | 4 m³/s from the 8 cells at the west end, sediment concentration cs = 0.8 → q_m = 0.9 m²/s per unit width | Collapse depth D = 2 m given on the slope at i ∈ [5, 15], j ∈ [8, 13], mobilized instantaneously at t = 0 (`f_release`) |
-| Resistance law | Voellmy μ = 0.1, ξ = 200 m/s² | τ_y = 4000 Pa + Manning n = 0.03 |
-| ENC | `p_diagratio = 0` (4-neighbour reduction; see the note below) | Default (8 directions) |
-| Time | dt = 0.02 s, 120 s (steady state reached) | dt = 0.02 s, 90 s (complete stop) |
-| Porosity | λ = 0.4 (C* = 0.6; used for the (1 − λ) of the ledger) | Same as left |
+| Domain | 150 m × 8 m (150 × 8 cells, Δx = 1 m) | 60 m × 20 m (60 × 20 cells, Δx = 1 m) |
+| Terrain | uniform slope tanθ = 0.2, z = 0.1 m at the east end (`make_init.py z`) | `slope_break`: slope tanθ = 0.4, flat (z = 0) from x = 30 m |
+| Supply | segment inflow on the 8 west cells: water Q = 4 m³/s, sediment-to-water volume ratio cs = 0.8; unit mixture discharge q_m = 4 × 1.8 / 8 = 0.9 m²/s | failure depth D = 2 m (66 cells, i = 5–15, j = 8–13; `make_init.py db`) fluidised at t = 1 s (`fn_dbinit`, `db_relsat = 1`) |
+| Resistance law | Voellmy (`f_dbres = 4`) μ = 0.1, ξ = 200 m/s² | constant yield stress (`f_dbres = 5`) τ_y = 4000 Pa with Manning n = 0.03 |
+| Stopping | none | slow sediment fixed to the bed (`f_dbstop = 1`, `db_vstop` = `db_wstop` = 0.05 m/s) |
+| Neighbours | `p_diagratio = 0` (4 neighbours) | default (8 directions) |
+| Steep-slope correction | `f_gravity_correction = 2` (default) | same |
+| Boundaries | walls on the north, south and east edges | walls on all four edges |
+| Porosity | λ = 0.4 (C* = 0.6) | same |
+| Run time | dt = 0.02 s, 120 s | dt = 0.02 s, 90 s |
+| Output | final state `save/state.dat` | final state `save_ty/state.dat` |
 
-**Note (4-neighbour reduction in configuration 1)**: the comparison with the
-analytical solution is made with `p_diagratio = 0`. With the 8-direction
-distribution, the nonlinearity "gradient reduction × yield μ" on the diagonal
-edges lowers the effective conveyance, and the result departs from the
-one-dimensional analytical solution by 24%. This is a property of the scheme,
-not a bug, and real-terrain computations keep the default 8 directions (§28.8).
-Also, ny = 8 because the band decomposition needs at least 2 rows per rank.
+| Configuration | What is checked | Items judged |
+|---|---|---|
+| 1 | analytic uniform-flow depth, uniformity of the flow, concentration, water and solid ledgers | 1, 2, 3 |
+| 2 | solid ledger, lowering of the release and arrival on the flat, stopping | 1, 2, 3 |
+
+## Theory
+
+**Equivalent fluid.** With `f_dbed = 0` there is no exchange with the bed, and the water $`h`$ and the sediment
+thickness $`h_s`$ move with the same velocity. The depth, concentration and density of the mixture are as follows
+(default `fluv_sgrav` $`s = 1.65`$).
+
+```math
+h_t = h + h_s,
+\qquad
+C = \frac{h_s}{h + h_s},
+\qquad
+\frac{\rho_m}{\rho} = 1 + sC
+```
+
+The sediment of the segment inflow is given as a volume ratio $`c_s`$ to the water, so the mixture enters with a
+concentration of $`c_s/(1+c_s) = 0.444`$. Without exchange it keeps this concentration. In a closed domain the
+amounts of water and solids are each conserved (sums over the cells; the cell area is 1 m², hence the unit m·cell).
+
+```math
+\sum h = Q\,t_t,
+\qquad
+\sum h_s + (1-\lambda)\sum (z - z_0) = c_s\,Q\,t_t
+```
+
+**Voellmy uniform flow (configuration 1).** The resisting deceleration is the sum of a yield term and a term in the
+square of the velocity[^voellmy55]. With the default `f_gravity_correction = 2`, the resistance is evaluated with the
+speed along the slope $`V_s`$ and the thickness normal to the bed. Uniform flow on a uniform slope then follows the
+along-slope equation used by RAMMS[^christen10].
+
+```math
+V_s^2 = \xi\,h_t\cos\theta\,(\sin\theta - \mu\cos\theta)
+```
+
+Written with the horizontal velocity $`V`$ and the vertical depth $`h_t`$, the velocity-squared term carries a factor
+$`1/\cos^4\theta`$, and the unit discharge $`q_m = V h_t`$ fixes the uniform-flow depth. $`g_e = g\cos^2\theta`$ is
+the effective gravity on steep slopes[^ni19].
+
+```math
+g_e\tan\theta = g_e\,\mu + \frac{g_e\,V^2}{\xi\cos^4\theta\;h_t}
+\quad\Longrightarrow\quad
+h_{\mathrm{ana}} = \left(\frac{q_m^2}{\xi\cos^4\theta\,(\tan\theta - \mu)}\right)^{1/3}
+```
+
+With the values of this test, $`h_{\mathrm{ana}} = 0.3525`$ m and $`V = 2.553`$ m/s ($`V_s = 2.604`$ m/s). The
+horizontal form of `f_gravity_correction` 0 and 1 (without $`\cos^4\theta`$) gives 0.3434 m, and the ratio of the two
+is $`(1+\tan^2\theta)^{2/3} = 1.0265`$. The tolerance of 1 % is narrow enough to tell this 2.65 % difference apart.
+The flow is supercritical (Froude number $`V/\sqrt{g_e h_t} = 1.40`$), and nothing downstream affects the flow
+upstream.
+
+**Constant yield stress (configuration 2).** A yield term inversely proportional to the depth, of the same form as in
+VolcFlow[^kelfoun05], is combined with a Manning term.
+
+```math
+a_y = \frac{\tau_y}{\rho_m\,h_t}
+```
+
+Fluidisation turns the soil layer of failure depth $`D`$ into a mixture: $`h_s \mathrel{+}= (1-\lambda)D`$,
+$`h \mathrel{+}= \lambda r_{\mathrm{sat}} D`$ and $`z \mathrel{-}= D`$
+([Mixture flows](../../../docs/en/users_guide/massflow.md) §4). With $`r_{\mathrm{sat}} = 1`$, $`h_t = D = 2`$ m,
+$`C = C_* = 0.6`$ and $`\rho_m = 1990`$ kg/m³. For the bed slope alone to move a layer parallel to the slope, the
+driving $`g\sin\theta\cos\theta`$ must exceed $`a_y`$, which gives the smallest thickness that can move (from the rest
+test, for flow along the steepest direction).
+
+```math
+h_y = \frac{\tau_y}{\rho_m\,g\sin\theta\cos\theta} = 0.59\ \mathrm{m}
+\qquad (\tan\theta = 0.4,\ C = 0.6)
+```
+
+Stopping with `f_dbstop = 1` fixes the sediment above the equilibrium concentration to the bed at the rate
+$`w_{\mathrm{stop}}`$ (`db_wstop`) in cells slower than $`v_{\mathrm{stop}}`$ (`db_vstop`). With `f_dbed = 0` the
+equilibrium concentration is taken as 0, so all the sediment of slow cells goes to the bed (a numerical closure, not a
+formula from the literature). There is no analytic solution for the run-out distance or the shape of the deposit, so
+configuration 2 is judged by conservation laws and qualitative conditions.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$, $`h_s`$, $`h_t`$ | water depth, sediment thickness, mixture depth | m |
+| $`C`$, $`C_*`$ | volume concentration of the mixture, solid concentration of the deposit $`1-\lambda`$ | — |
+| $`c_s`$ | sediment-to-water volume ratio of the segment inflow (0.8) | — |
+| $`\rho`$, $`\rho_m`$ | densities of water and of the mixture | kg/m³ |
+| $`s`$ | submerged specific gravity of the grains (1.65) | — |
+| $`\lambda`$ | porosity of the deposit (0.4) | — |
+| $`Q`$, $`t_t`$ | water discharge of the inflow (4), run time (120) | m³/s, s |
+| $`q_m`$ | unit mixture discharge (0.9) | m²/s |
+| $`V`$, $`V_s`$ | horizontal velocity, speed along the slope | m/s |
+| $`\theta`$ | slope angle | — |
+| $`\mu`$, $`\xi`$ | Voellmy friction coefficient (0.1) and turbulence coefficient (200) | —, m/s² |
+| $`g`$, $`g_e`$ | gravitational acceleration, effective gravity $`g\cos^2\theta`$ | m/s² |
+| $`\tau_y`$ | yield stress (4000) | Pa |
+| $`a_y`$ | yield deceleration | m/s² |
+| $`D`$, $`r_{\mathrm{sat}}`$ | failure depth (2), saturation of the mass (1) | m, — |
+| $`h_y`$ | smallest thickness that the bed slope alone can move | m |
+| $`z_0`$ | initial ground level | m |
+
+## Pass criteria
+
+`Check_volcano.py <save> voellmy|tauy` reads `state.dat` of the final state and judges each item with the inequalities
+below. Sums run over all cells. A configuration passes when all of its items pass, and `Run.sh` passes when both do.
+
+**Configuration 1, item 1: water ledger.** $`Q\,t_t = 480`$ m·cell.
+
+```math
+\left|\sum h - Q\,t_t\right| < 10^{-9}
+```
+
+**Configuration 1, item 2: solid ledger.** $`c_s\,Q\,t_t = 384`$ m·cell.
+
+```math
+\left|\sum h_s + (1-\lambda)\sum (z - z_0) - c_s\,Q\,t_t\right| < 10^{-9}
+```
+
+**Configuration 1, item 3: analytic solution, uniformity and concentration.** The measurement window is the 320 cells
+(40 columns × 8 rows) whose cell centres lie in x = 60–100 m. $`\langle h_t\rangle`$ is their mean, $`\sigma`$ their
+standard deviation, and $`C_w = \sum h_s / \sum h_t`$ the concentration of the window. The window avoids the
+development just after the inflow and the pond at the east end.
+
+```math
+\frac{\lvert\langle h_t\rangle - h_{\mathrm{ana}}\rvert}{h_{\mathrm{ana}}} < 0.01,
+\qquad
+\frac{\sigma}{\langle h_t\rangle} < 0.05,
+\qquad
+\left|C_w - \frac{c_s}{1+c_s}\right| < 0.02
+```
+
+**Configuration 2, item 1: solid ledger.** Fluidisation and stopping both move solids between the bed and the flow.
+
+```math
+\left|\sum h_s + (1-\lambda)\sum (z - z_0)\right| < 10^{-9}
+```
+
+**Configuration 2, item 2: lowering of the release and arrival on the flat.** The left-hand side runs over the 66
+release cells, the right-hand side over the cells with centres at x ≥ 30 m.
+
+```math
+\min_{\mathrm{release}} (z - z_0) < -1\ \mathrm{m},
+\qquad
+\max_{x \ge 30\,\mathrm{m}} (z - z_0) > 0.01\ \mathrm{m}
+```
+
+**Configuration 2, item 3: stopping.** The solids still in the flow are less than 3 tenths of the released solids,
+$`(1-\lambda)D\,N = 79.2`$ m·cell ($`N = 66`$).
+
+```math
+\frac{\sum h_s}{(1-\lambda)\,D\,N} < 0.3
+```
+
+## Results
+
+![Results of configuration 1: long profile of the depth, close-up, concentration and judged values](figs/voellmy.png)
+
+**Figure 2** State of configuration 1 at 120 s. (a) Mixture depth along the whole slope (mean of all rows). The pond at
+the east end does not reach the window. (b) Close-up. The grey band is the tolerance of item 3 (analytic ±1 %); the
+dashed line is the uniform-flow depth of the horizontal form of `f_gravity_correction` 0 and 1. (c) Concentration.
+(d) Judged values divided by their limits (log scale; below 1 passes). The concentration deviation is smaller than the
+left end of the axis and is shown at the left end.
+
+![Results of configuration 2: terrain change, remaining sediment, long section and judged values](figs/tauy.png)
+
+**Figure 3** State of configuration 2 at 90 s. (a) Terrain change (red: deposit, blue: lowering; dotted box: release;
+dashed line: slope break). (b) Sediment still in the flow, $`h_s`$. (c) Long section along the 2 middle rows of the
+release (mean). (d) Judged values divided by their limits. Item 2 is plotted as $`1/\lvert\min (z-z_0)\rvert`$ and
+$`0.01/\max (z-z_0)`$; both pass below 1.
+
+| Configuration, item | Computed | Tolerance | Verdict |
+|---|---|---|---|
+| 1, item 1 water ledger | 3.9e-12 m·cell | 1e-9 | pass |
+| 1, item 2 solid ledger | 1.4e-12 m·cell | 1e-9 | pass |
+| 1, item 3 window mean | 0.352511 m (analytic 0.352512 m, relative 2.3e-6) | 1 % | pass |
+| 1, item 3 coefficient of variation | 8.9e-5 (0.35251 m in all 8 rows) | 0.05 | pass |
+| 1, item 3 concentration | 0.444 (deviation 8e-16) | 0.02 | pass |
+| 2, item 1 solid ledger | 1.5e-11 m·cell | 1e-9 | pass |
+| 2, item 2 largest lowering of the release | −1.587 m | < −1 m | pass |
+| 2, item 2 largest deposit on the flat | 0.438 m (x = 30.5 m) | > 0.01 m | pass |
+| 2, item 3 fraction of solids left | 0.0055 (the log prints 0.006) | 0.3 | pass |
+
+- In configuration 1 the depth dips just below the analytic value right after the inflow, by just under 1 %
+  (minimum 0.3491 m at x = 2.5 m), and stays within 0.1 % of it from x = 9.5 m to 117.5 m. The window means of the 8
+  rows are all 0.35251 m; the rows do not differ.
+  - The wall at the east end makes the flow pond there: east of x = 117.5 m the depth exceeds the analytic value by
+    more than 1 %, reaching 3.65 m at the east end.
+  - The concentration stays at the inflow value 0.444. Only the easternmost cells have 0.433.
+- In configuration 1, although `f_dbed = 0`, the ground rises by about 1 mm in 1192 of the 1200 cells (maximum
+  1.27 mm, 0.60 m·cell of solids, 0.16 % of the solids that entered). The solid ledger closes with this included.
+  The step that returns the sediment of dry cells (h ≤ `dd` = 1 mm) to the bed also acts with `f_dbed = 0`, and the
+  largest thickness it can place, 0.8 × 1 mm / 0.6 = 1.33 mm, is larger than the observed maximum. When it was placed
+  has not been checked.
+- In configuration 2 the release is lowered by 1.01 m on average and 1.587 m at most. The largest deposit is 0.712 m
+  just below the release (x = 15.5 m), and most of the deposit lies on the slope (Figure 3 (c)).
+  - Of the deposit volume (the sum of the ground rise), 65.6 m³, the flat holds 2.48 m³ (3.8 %). The deposit on the
+    flat is 0.438 m in its first column (x = 30.5 m) and 0.084 m in the next, and a few mm beyond.
+- At 90 s, 99.4 % of the sediment is fixed to the bed. The sediment left in the flow is a thin layer of at most
+  5.2 mm, with 405 cells above 0.1 mm (x = 13.5–52.5 m) (Figure 3 (b)). All of the released water, 52.8 m·cell,
+  remains and still flows (largest velocity 0.89 m/s at 90 s, from the log).
+- The limits of items 2 and 3 of configuration 2 are loose (a deposit of 1 cm for arrival, 3 tenths for stopping), and
+  neither the run-out distance nor the shape of the deposit is judged.
+
+## Limitations
+
+- Configuration 1 covers only one-dimensional uniform flow on a uniform slope. The Voellmy law on curved terrain is
+  tested in [test/curvature](../../curvature/en/README.md), and the five resistance laws with corrections 1 and 2 on a
+  30° slope in [test/dbslope](../../dbslope/en/README.md).
+- Configuration 1 is compared with 4 neighbours. In a calculation not included in Run.sh, the same configuration run
+  serially with the default `p_diagratio` (8 directions) gives a window mean of 0.352499 m (−3.7e-5 from the analytic
+  solution) and row means of 0.35249–0.35251 m, and passes items 1–3.
+- Configuration 2 has no analytic solution; the run-out distance, the deposit thickness and the stopping time are not
+  compared with any reference. Items 2 and 3 are loose conditions that only show that run-out, arrival and stopping
+  happened.
+- The water of configuration 2 is not judged (the released water still flows at 90 s). Entrainment along the path
+  (`f_dbed = 4`) is tested in [test/avalanche](../../avalanche/en/README.md).
+- The MPI band decomposition needs at least 2 rows per rank, so configuration 1 is 8 rows wide (developer.md §28.8).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (two runs, about 1 minute or less)
+./Run_MPI.sh 2      # MPI (N ranks, default 2)
+python3 Fig.py      # Figures 1–3 into figs/ (python3 Fig.py en writes the English ones into en/figs/)
+```
+
+There is no comparison with a reference. `Check_volcano.py` decides pass or fail. `Run.sh` copies the final states to
+`save_serial/` and `save_ty_serial/`, and `Run_MPI.sh` compares the MPI `save/state.dat` and `save_ty/state.dat` byte
+for byte with these serial results (a mismatch only prints a warning; `Check_volcano.py` decides pass or fail).
 
 | File | Contents |
 |---|---|
-| `param.txt` / `param_ty.txt` | Configurations 1 / 2 |
-| `make_init.py z` / `db` | `zinit.txt` (slope of uniform gradient) / `dbinit.txt` (collapse-depth distribution) |
-| `Check_volcano.py <save> voellmy\|tauy` | Configuration 1: (1) water ledger, (2) solid ledger, (3) <h_t> in the check window x ∈ [60, 100] versus the analytical solution, uniformity and concentration. Configuration 2: (1) solid ledger, (2) activity (lowering of the release area and deposition on the flat), (3) stopping (fraction of remaining hs) |
-| `Fig.py` | The figures `en/figs/*.png` below (`python3 Fig.py en`; `figs/*.png` are the Japanese versions) |
-
-## Running
-
-```bash
-make
-./Run.sh          # generate inputs → configuration 1 → Check → configuration 2 → Check. PASS when all pass
-./Run_MPI.sh 4    # MPI. The rule is that save/state.dat is byte-identical to the serial run
-python3 Fig.py en # en/figs/voellmy.png, en/figs/tauy.png
-```
-
-## Figures
-
-![Voellmy steady uniform flow](figs/voellmy.png)
-
-Top: the flow depth h_t = h + hs in the steady state (average over all rows).
-The uniform-flow depth is reached within a few metres of the inflow, and in the
-check window (grey) it agrees with the analytical solution 0.3525 m to
-**0.00%** (coefficient of variation 0.0001). The rise at the downstream end is
-backwater because the east side is a wall (no outflow boundary); it does not
-reach the check window within the 120 s.
-Bottom: the volumetric concentration of the mixture C = hs/(h + hs) keeps
-cs/(1 + cs) = 0.444, determined by the inflow concentration, over the whole
-domain (without exchange the concentration is a conserved quantity).
-
-![τ_y runout](figs/tauy.png)
-
-Left: the release area with collapse depth D = 2 m. Centre: the terrain change
-after 90 s. The release area is lowered by up to 1.59 m, and a fan-shaped deposit
-lies on the slope from directly below it to the slope break (with a retarding
-stress of 4000 Pa the flow stops almost entirely on the slope). The tip of the fan
-passes the slope break by one or two cells and deposits 0.44 m in the first cell of
-the flat part (the deposit on the flat part is 4 % of the deposited volume).
-Right: the remaining sediment
-in motion hs is only a thin fringe of about a mm beyond the slope break, 0.5% of the
-released amount (99.5% has been fixed to the bed).
-
-## Findings
-
-| Check | Computed value | Verdict |
-|---|---|---|
-| Configuration 1 (1) water ledger Σh − Q tt | about 1e-11 m·cell or less (round-off) | PASS (machine precision) |
-| Configuration 1 (2) solid ledger Σhs + (1 − λ)Σdz − cs Q tt | about 1e-11 m·cell or less (round-off) | PASS |
-| Configuration 1 (3) <h_t> versus the analytical solution | 0.3525 / 0.3525 m (0.0%), CV 0.000, C 0.444 (theory 0.444) | PASS |
-| Configuration 2 (1) solid ledger | about 1e-10 m·cell or less (round-off) | PASS |
-| Configuration 2 (2) activity | release area min dz = −1.59 m, flat max dz = 0.438 m | PASS |
-| Configuration 2 (3) stopping | remaining Σhs / released solids = 0.006 (< 0.3) | PASS |
-
-- The Voellmy uniform flow agrees with the analytical solution to 4 digits, and
-  the water and solid ledgers close at machine precision. These are the
-  baseline values of the equivalent-fluid mode for volcanic flows and
-  avalanches.
-- With stopping and bed fixation (`f_dbstop = 1`: low-speed consolidation),
-  almost the entire flowing body stops in the τ_y case.
-- The transverse uniformity of the Voellmy uniform flow was secured by the fix
-  of §28.11 (the yield-stop judgement is made with the edge speed).
-  [test/curvature](../../curvature/en/README.md) is a check that adds the
-  curvature term to the same uniform flow.
-
-- With the default 2 of 2026-10-18 to 31 the deposit of configuration 2 crossed the
-  slope break and reached 0.646 m on the flat; with the default 3 since 2026-10-31
-  it is 0.185 m, close to the former default 1 (2 sped up the flow on steep slopes;
-  §68.41). The deposit crossing the slope break with 2 was due to the change
-  of the default on 2026-10-18 (f_opening_dynamic = 2; developer.md §68.38).
-  With the former default 1 written explicitly, the values of 10-12 (release
-  area −1.56 m, flat part 0.06 m, remaining 0.005 = stops on the slope) are
-  reproduced (confirmed 2026-10-24). With the code just before the fix of the
-  steep-slope gravity correction of 2026-11-04 (§91) the flat part was 0.200 m; after
-  the fix it is 0.053 m (release area −1.55 m, remaining 0.004), close to the values
-  of 10-12 (the effective gravity, which came out too large on edges oblique to the
-  slope, is now right, and the flow held by the constant yield stress τ_y stops on the
-  slope). On 2026-11-05 the steep-slope gravity correction was set to the default 2
-  (friction along the slope; developer.md §93), giving 0.028 m (release area −1.55 m,
-  remaining 0.004). 2 evaluates the Manning term combined with τ_y with the speed
-  along the slope and the depth normal to the ground, so the friction on the slope is
-  stronger and less material reaches the flat (with 1 written explicitly it stays
-  0.053 m). Configuration 1 does not change with 2 (the turbulent term of Voellmy
-  replaces the Manning term). The difference of the ledger values of configuration 1
-  from the former values (−2.4e-12, −3.0e-12) is a machine-precision rounding
-  difference from earlier changes of the flow computation (§94, §95 and others).
-  Recomputed on 2026-11-06 after the change by which 2 also evaluates the resistance
-  laws of mixture flows along the slope (developer.md §101). The uniform flow of
-  configuration 1 now follows the along-slope equation, and its depth changed
-  0.3434 → 0.3525 m (+2.65 % = (1 + tan²θ)^{2/3}; the turbulent term of Voellmy is
-  1/cos⁴θ times larger). The analytical solution was also changed to the along-slope
-  equation, and the tolerance was narrowed from 3 % to 1 % (a width that tells apart the
-  2.65 % difference from the horizontal equation of 1). In configuration 2 the deposit on
-  the flat part changed 0.028 → 0.031 m and the remaining fraction 0.004 → 0.005 (the
-  yield factor is 1 in the direction of steepest descent but grows for flow spreading
-  obliquely across the slope). The differences of the ledger values are machine-precision
-  rounding. Rerun on 2026-11-10 with the current defaults, the deposit on the flat part of
-  configuration 2 is 0.044 m (remaining fraction 0.005; not separated out). After the default of
-  the edge-depth cap became f_dry_head_cap = 2 on 2026-11-13, the deposit on the flat part stays
-  at 0.044 m and the remaining fraction is 0.004 (developer.md §108). After the default of the upwind
-  value on the edge just after a bend became f_advection_bend = 1 on 2026-11-15, the deposit on the
-  flat part goes from 0.044 to 0.039 m and the remaining fraction is 0.005 (developer.md §110). After
-  the default of the edge-depth cap became f_dry_head_cap = 3 and the default of the advection on side
-  faces became f_advection_lateral = 1 on 2026-11-16, the lowering of the release area goes from 1.55
-  to 1.59 m and the deposit on the flat part from 0.039 to 0.427 m, with a remaining fraction of 0.005
-  (developer.md §110.32). This is the tip of the fan advancing by one cell past the slope break (the
-  first cell of the flat part goes from 0.039 to 0.427 m and the next from 0.019 to 0.067 m); the
-  deposit on the flat part goes from 1.5 to 3.7 % of the deposited volume. The change comes from
-  f_dry_head_cap = 3 (with 3 kept and f_advection_lateral = 0 it is still 0.427 m; with
-  f_dry_head_cap = 2 restored it is 0.079 m). We think this is because 3 counts the velocity head of
-  the flow entering the sending cell in the cap on the edge depth of climbing edges, so that the flow
-  arriving later passes more easily over the deposit that stopped first (not verified). After the four
-  values of the advection term (f_advection_donor = 4, f_advection_bend = 2, f_advection_lateral = 2,
-  f_dry_head_cap = 4) became the default on 2026-11-21, the lowering of the release area stays at 1.59 m
-  and the deposit on the flat part goes from 0.427 to 0.439 m (the next cell from 0.067 to 0.103 m; the
-  volume deposited on the flat part from 3.7 to 4.0 % of the whole), with a remaining fraction of 0.005
-  (developer.md §114). After the blockage ratio of the dynamic reassignment of blocked openings was corrected
-  on 2026-11-25 to be measured with the flow depth h + hs, the lowering of the release area stays at 1.59 m,
-  the deposit on the flat part goes from 0.439 to 0.438 m and the remaining fraction from 0.005 to 0.006
-  (developer.md §130). The values of the table and the text and the figures are from this computation.
+| `param.txt` | configuration 1 (Voellmy uniform flow) |
+| `param_ty.txt` | configuration 2 (τ_y run-out) |
+| `make_init.py` | `z`: uniform slope `zinit.txt`; `db`: failure-depth map `dbinit.txt` |
+| `Run.sh`, `Run_MPI.sh` | input generation, the two runs, the check |
+| `Check_volcano.py` | the criteria (items 1–3 of configurations 1 and 2); holds its constants in pairs with `param*.txt` and `make_init.py` |
+| `Fig.py` | Figures 1–3 (uses the constants and the reader of `Check_volcano.py`) |
+| `save/`, `save_ty/` | `state.dat` of the final states (used by the check and the figures) |
+| `result/` | output; both runs write to the same directory, so the output of configuration 2, which runs second, remains |
 
 ## Related documents
 
-- [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — resistance laws of mixture flow (`f_dbres` 1–5), equivalent-fluid mode, application to avalanches
-- developer.md §28.8 (design and verification of the equivalent-fluid mode), §28.10–11 (curvature term and transverse uniformity)
+- [Mixture flows](../../../docs/en/users_guide/massflow.md) §2 (resistance laws and stopping), §4 (instantaneous
+  fluidisation)
+- [Applications of sediment and landform change](../../../docs/en/users_guide/geomorph_applications.md) §3 — setting
+  up the equivalent fluid for volcanic flows
+- [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) §2.3 — uniform flow with corrections 1
+  and 2
+- developer.md §28.8 (equivalent-fluid mode), §101 (evaluating the mixture-flow resistance laws along the slope),
+  §28.11 (the yield stop test)
+- [test/curvature](../../curvature/en/README.md), [test/dbslope](../../dbslope/en/README.md),
+  [test/avalanche](../../avalanche/en/README.md)
+
+## References
+
+[^voellmy55]: Voellmy, A. (1955): Über die Zerstörungskraft von Lawinen. *Schweizerische Bauzeitung*, 73, 159–165, 212–217, 246–249, 280–285.
+[^christen10]: Christen, M., Kowalski, J. and Bartelt, P. (2010): RAMMS: Numerical simulation of dense snow avalanches in three-dimensional terrain. *Cold Reg. Sci. Technol.*, 63, 1–14.
+[^ni19]: Ni, Y., Cao, Z. and Liu, Q. (2019): Mathematical modeling of shallow-water flows on steep slopes. *J. Hydrol. Hydromech.*, 67(3), 252–259. doi:10.2478/johh-2019-0012. (effective gravity $`g\cos^2\theta`$ on steep slopes)
+[^kelfoun05]: Kelfoun, K. and Druitt, T. H. (2005): Numerical modeling of the emplacement of Socompa rock avalanche, Chile. *J. Geophys. Res.*, 110, B12202. (VolcFlow)

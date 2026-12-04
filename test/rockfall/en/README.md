@@ -1,87 +1,343 @@
-# test/rockfall — checks of rockfall and talus (f_rockfall)
+# test/rockfall — Conservation and rules of rockfall and talus (f_rockfall)
 
 > English mirror of test/rockfall/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-A square plateau on a plain (side 20 m, height 10 m, vertical free face) is acted on
-only by **rockfall and talus** `f_rockfall` (developer.md §48.7), with no water and no
-rainfall. Because the 10 m free face exceeds the critical height H_c = 4 m, the rim
-collapses and the fallen material spreads at the foot as talus (repose angle 35°).
+On a vertical plateau standing on a plain, with no flowing water, **rockfall and talus** `f_rockfall` acts, and the case
+checks the conservation of the collapsed volume, the height of the free face at the end (at most the critical height
+H_c), the talus balance, and the co-update of the ground elevation z and the soil thickness sd. Eight configurations run
+on the same plateau: the variants of the rules (standard, window, support, undercut, sea cells, bedrock) and talus
+dissolution combined with limestone dissolution `f_dissol`. The rules are ENCflow's own raster approximation; the
+references are conservation laws, the inequalities that the rules must satisfy at the end, and the analytical solution of
+talus dissolution. The formulas and their use are in the user's guide,
+[Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) and
+[its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall).
+
+The volume is conserved to rounding (at most 1.2e-12 m³), and talus dissolution matches the analytical solution to the
+printed digits of the output (7e-5 m). The height difference at the end slightly exceeds H_c because the relaxation has
+not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the criteria allow margins of 1e-3, 1e-2 and
+5e-2 m respectively.
+
+## Setup
+
+![Setup: plan of the plateau, initial section along the middle row, layers and rain of the undercut version](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan. The four sides of the 41 × 41 cells are walls; in the middle stands a plateau 10 m high
+(21 × 21 cells, x, y = 10–31 m), surrounded by a plain (z = 0). The hatching marks the sea cells (x < 10 m) used only in
+the sea version, and the dashed line is the middle row (y = 20.5 m) where Figure 2 takes its sections. (b) Initial
+section along the middle row. The free face of 10 m exceeds the critical height $`H_c`$ = 4 m, so the edge collapses. The
+sloping dashed line is the angle of repose of the talus, 35° (slope 0.70), and the bar above the plateau is the width of
+the window of the window version (7 cells). The soil sd₀ = 20 m is thicker than the plateau, so the whole column can
+move. (c) Undercut version. The top 2 m of the plateau (z ≥ 8 m) is a cap with erodibility ×0.1 over a soft layer (×1),
+and dry erosion under rain of 10 mm/h (all of which infiltrates) wears down the plain. With $`H_c`$ = 15 m, the face does
+not collapse because of its height.
 
 | Item | Value |
 |---|---|
-| Domain and grid | 41 × 41 m, Δx = 1 m (closed domain with walls on all four sides) |
-| Terrain | make_init.py: plateau z = 10 m (\|x\|, \|y\| ≤ 10 m), z = 0 around it |
-| Rockfall | rf_hc = 4 m, rf_phi = 35°, rf_relax = 0.5, fluv_dzmax = 0.5 m |
-| Time | dt = 0.1 s, 60 s (600 terrain updates, morfac = 1) |
+| Domain, grid | 41 m × 41 m, 41 × 41 cells (Δx = Δy = 1 m). Closed domain with walls on all four sides |
+| Terrain | `make_init.py`: the 21 × 21 cells whose centres lie within 10 m of the centre form a plateau z = 10 m (vertical free face); elsewhere z = 0 |
+| Water | none (h0 = 0). Only the undercut version has rain, which all infiltrates, so no surface flow appears |
+| Soil | sd0 = 20 m (0 in the bedrock version and talus dissolution: `sd_zero.txt` written by `make_init.py --sdzero`) |
+| Rockfall | `rf_hc` = 4 m, `rf_phi` = 35°, `rf_relax` = 0.5, `rf_hmin` = 0.01 m (default), `fluv_dzmax` = 0.5 m, `fluv_porosity` = 0.4 |
+| Time | dt = 0.1 s, terrain update every step (`dt_geomorph` = 0, `morfac` = 1), 60 s = 600 updates (exceptions in the table below) |
+| Output | `save*/state.dat` (final z and sd, double precision), `result*/Z9998.txt`, `Sd9998.txt`, `Ht9998.txt` (final z, sd and talus thickness ht, 4 decimals), `Screen*.log` (ledgers) |
 
-Checks (Check_rockfall.py; z and sd of save/state.dat and result/Ht9998.txt):
+| Configuration | Difference from the standard | Criteria |
+|---|---|---|
+| standard `param.txt` | − | (1)–(4) |
+| bedrock `param_bed.txt` | soil 0, `rf_bedrock` = 1 (bedrock collapses; no supply cap by sd) | (1)–(3), (4'), (8) |
+| window `param_rc.txt` | `rf_rc` = 3 m (7 × 7-cell window) | (1)–(4); (2) uses the drop within the window |
+| support `param_face.txt` | window + `rf_fface` = 0 (column collapse), 150 s = 1500 updates | (1)–(4), (6) |
+| undercut `param_uc.txt` | support + `rf_uc` = 0.5 m, `rf_hc` = 15 m, `rf_ftalus` = 1, dry erosion `f_splash` (`spl_kr` = 0.1, `spl_kt` = 0.05, `spl_h` = 1.5, `spl_dzmax` = 0.2 m), `spl_strata` (z ≥ 0: 1, z ≥ 8 m: 0.1), rain 10 mm/h (Green-Ampt 36 mm/h), `morfac` = 1e4, 500 s = 5000 updates | (1)–(4), (6), (7); (1) uses the export ledger |
+| sea `param_sea.txt` | x < 10 m are sea cells (`zinit_sea.txt`, `sw_sea.txt` written by `make_init.py --sea`) | (1)–(5); (1) uses the ledger of export to the sea |
+| talus dissolution stage 0 `param_talus0.txt` | bedrock + `f_dissol` (rain 0, so nothing dissolves; builds and saves the talus) | − |
+| talus dissolution stage 1 `param_talus1.txt` | restart from stage 0, 60 s = 600 updates, uniform rain 100 mm/h, `morfac` = 1e7, `dissol_ceq` = 100 mg/L, `dissol_fres` = 0.2, rockfall frozen (`rf_hc` = 1000 m, `rf_relax` = 1e-6) | T1–T4 |
 
-1. Sediment volume conservation: |Σ(z − z₀)| < 1e-9 (result 8e-13)
-2. Final maximum height difference among the 8 neighbours ≤ H_c + 1e-3 (allows a residual of about 1e-4 from the geometric convergence of the relaxation; 1e-2 for the windowed variant)
-3. Talus budget: ht ≥ (z − z₀)⁺ in every cell (net deposition is booked as talus), Σht > 0
-4. Co-moving update: max|(sd − sd₀) − (z − z₀)| < 1e-10
+## Theory
 
-Windowed variant (param_rc.txt, `rf_rc = 3 m`): a check of the rule that measures the
-free-face height as the drop to the lowest point within a square window of 3 cells. At the
-end, the in-window drop of the cells that have an edge steeper than the talus repose angle
-is ≤ H_c (pass `rc=3` to Check_rockfall.py). Run.sh / Run_MPI.sh run both.
+All rules are ENCflow's own raster approximation (a cell holds a single z, so overhangs cannot be represented; see the
+explanation in the user's guide and developer.md §48.7).
 
-Supported-face mode (param_face.txt, `rf_fface = 0`, window `rf_rc = 3 m`): a check of the
-rule that turns the collapse into a column collapse in which "the column at the top of the
-face falls to the foot" (there is no dry erosion, so the factor is not used). The columns
-fall one at a time; the bedrock of a fallen column is buried as a shelf at the height of the
-talus top, and the collapse comes to rest once the talus has thickened so that the in-window
-drop is ≤ H_c (converges in 1500 updates). The check restricts (2) to "cells with no step
-higher than H_c above them (cells where a column can start)" and adds (6) steps steeper than
-the repose angle remain in cells without talus (the bedrock face) (`rc=3 face=1`). Under MPI,
-besides state.dat, the private save geomorph_rockfall.dat (talus thickness and
-collapsing-column flags) is also compared with the serial run.
+**Rockfall (rule 1).** The height difference between neighbouring cells is taken as the height of the free face, and the
+part above the critical height $`H_c`$ moves from the higher to the lower side. For each edge e to the 8 neighbours, the
+height $`\delta_e`$ moved in one update has the same numerical form as angle-of-repose collapse `f_repose`.
 
-Undercut variant (param_uc.txt, `rf_uc = 0.5 m`, rainfall 10 mm/h fully infiltrating + dry
-erosion (raindrop term kr = 0.1, rill term kt = 0.05), the top 2 m of the plateau capped
-(spl_strata factor 0.1), H_c = 15 m > face 10 m): on a plateau that does not collapse by its
-face height, once dry erosion cuts back the bedrock of the foot (the plain), which is softer
-than the column, by u_c, the rim column falls, the debris buries the foot and u returns to 0,
-and the next column does not fall until the talus (erodibility factor 1) has been removed and
-the bedrock cut back by u_c again (a talus-limited cycle). The check replaces (1) by
-"Σ(z − z₀) = −(export of dry erosion out of the system (ledger)) × 1/(1 − λ)" and adds (7) the
-ledger of columns started by undercutting > 0 and the number of plateau-surface cells
-(z ≥ 9.5 m) decreases (`rc=3 face=1 uc=Screen_uc.log hc=15`). In 5000 updates the 80 rim
-columns (one full circuit of the perimeter) fall, the plain is lowered by 2.3 m, and the rim
-retreats by 1 cell while remaining a vertical face. Under MPI, geomorph_rockfall.dat (talus thickness, column flags and undercut depth) is
-also compared with the serial run.
+```math
+\delta_e = \min\left(\frac{r}{16}\,e_e,\ \delta_{\max}\right),
+\qquad
+e_e = \left(d_e - H_c\right)^{+},
+\qquad
+d_e = z_{\rm hi} - z_{\rm lo}
+```
 
-Sea-cell variant (param_sea.txt, `make_init.py --sea`): the west side x < 10 m is made sea
-cells (sw = 1, z = 0), so that the west wall of the plateau faces the sea. The volume that
-falls into the sea leaves the system, so the checks are replaced by (1) the volume decrease on
-land = the ledger "rockfall exported to sea cells" and (5) the z of the sea cells is unchanged.
+z and sd of the higher side go down by $`\delta_e`$, and z and sd of the lower side go up by the same amount
+(conservative form; $`(x)^{+} = \max(x, 0)`$). Even with all 8 directions acting at once, the total for one cell is at
+most $`r/2`$ of the largest excess, so nothing overshoots. The excess shrinks by a fixed fraction per update (geometric
+convergence), so a small excess remains after a finite number of updates.
 
-Bedrock variant (param_bed.txt, `rf_bedrock = 1`): the same plateau is given without a soil
-layer (a zero map for `fn_sd`; make_init.py --sdzero) and collapsed by bedrock rockfall. It
-checks that it collapses to the same z as param.txt (sd0 = 20 m), in which the supply limit
-never acts ((8) 0 in exact arithmetic, 2e-15 in the last digit with -Ofast), and that only the
-fallen material becomes sd (sd = talus ht; (4')) (`bed=save`).
+**Talus (rule 2).** The volume moved to the lower side is stored as the talus thickness $`h_t`$, and outflow takes from
+the talus first. An edge whose higher side carries at least $`h_{\min}`$ of talus also moves the part above the angle of
+repose (at most 1/8 of the talus thickness per edge).
 
-Talus dissolution (param_talus0.txt → param_talus1.txt, combined with `f_dissol`; developer.md §86.7):
-stage 0 collapses the bedrock-variant plateau to build talus and saves it (dissolution is enabled
-with zero rainfall so that its private save is written). Stage 1 restarts, freezes rockfall, and
-applies the dissolution of a uniform rainfall of 100 mm/h for 600 updates (W = 0.667 m, residue
-fraction 0.2). Check_talus.py checks, to the printed digits, that the talus dissolves first
-(ht₁ = max(ht₀ − W, 0)), that the surface drops by (1 − f_res) W whether or not talus is present,
-and the soil-layer balance sd₁ = sd₀ − (1 − f_res) min(ht₀, W) + f_res max(W − ht₀, 0), and that
-there are both cells where the talus is used up and cells where it remains.
+```math
+\delta_e^{\rm t} = \min\left(\frac{r}{16}\left(d_e - L_e\tan\phi\right),\ \frac{h_t}{8}\right)
+\qquad \left(h_t \ge h_{\min},\ d_e > L_e\tan\phi\right)
+```
+
+Where both rock and talus act on an edge, the larger move is used. The talus spreads on a slope $`\tan\phi`$ = 0.700.
+
+**Window version (`rf_rc` > 0).** With the step rule, a cliff split into steps of a few cells does not collapse because no
+single step reaches $`H_c`$ (the critical height depends on Δx). The window version measures the height of the free face
+as the drop $`H_w`$ to the lowest point in a square window of half-width $`n = \mathrm{nint}(r_c/\Delta x)`$ cells (3 here,
+i.e. 7 × 7 cells), and moves the excess across edges steeper than the angle of repose (capped by that edge's excess over
+the angle of repose).
+
+```math
+H_w = z_{\rm hi} - \min_{\rm window} z,
+\qquad
+e_e = \min\left(H_w - H_c,\ d_e - L_e\tan\phi\right)
+\qquad \left(H_w > H_c,\ d_e > L_e\tan\phi\right)
+```
+
+**Support mode (`rf_fface` ≥ 0).** Collapse becomes the fall of a column. At the top of a face (a cell with no step higher
+than $`H_c`$ above it), a column with $`H_w > H_c`$ starts to fall and drops until it reaches the height of a lower
+neighbour. The move per edge and update is $`\min(r\,d_e/16,\ L_e\tan\phi/32)`$ (what the receiving talus can carry
+away). Columns fall one at a time, the bedrock of a fallen column is buried as a shelf at the height of the top of the
+talus, and the collapse stops when the talus has grown thick enough that $`H_w \le H_c`$. Bedrock faces without talus stay
+steeper than the angle of repose.
+
+**Undercut collapse (`rf_uc` > 0).** The bedrock at the foot (a land cell with a step steeper than the angle of repose
+above it) remembers the depth $`u`$ removed by dry erosion since it was last buried (arrival of debris), and the column at
+the top of the face also falls when $`u \ge u_c`$, but only when the foot is softer than the column (the `spl_strata`
+multiplier of the foot > that of the column). Here $`H_c`$ = 15 m is higher than the 10 m face, so every column collapse
+starts by undercutting.
+
+**Sea cells and bedrock.** Edges whose higher side is land and lower side a sea cell (`fn_sw`) also collapse, and the z of
+the sea cell does not change. The fallen part leaves the system and is booked in the ledger "rockfall exported to sea
+cells" (the limit of a sea cliff whose talus the waves remove). In the bedrock version (`rf_bedrock` = 1), bedrock with
+soil sd ≤ 0 can also be the higher side, and the supply cap by sd is not used. The higher side lowers z and takes sd and
+talus from the top first (stopping at 0; the rest comes from bedrock), and the receiver gains the same amount in z, sd
+and talus. In the standard configuration sd0 = 20 m is thicker than the plateau, so the cap never acts; hence the z of the
+bedrock version equals the standard one, and sd, which starts from soil 0, holds only the fallen debris, i.e. equals the
+talus $`h_t`$.
+
+**Conservation and balance.** A move adds and removes the same amount on the two sides of an edge, so in land-only
+configurations $`\sum (z - z_0) = 0`$ holds to rounding, and since z and sd are updated by the same amount,
+$`s_d - s_{d0} = z - z_0`$. A cell with net deposition rises only through arriving talus, so $`h_t \ge (z - z_0)^{+}`$. In
+the undercut version the material detached by dry erosion (solid volume $`V_s`$) leaves the system, so
+$`\sum (z - z_0) = -V_s/(1 - \lambda)`$; in the sea version the loss of land volume equals the export to the sea
+$`V_{\rm sea}`$.
+
+**Talus dissolution.** A dissolution depth w first dissolves the talus if there is any (lowering sd and z by the part
+without the residue fraction $`f_{\rm res}`$), and the rest goes to bedrock (z goes down and the residue is added to sd;
+developer.md §86.7). The total depth dissolved uniformly in stage 1 is
+
+```math
+W = k_d\,P\,\Delta t\,M\,N = 4\times10^{-5} \times \frac{0.1}{3600} \times 0.1 \times 10^{7} \times 600 = 0.6667\ \mathrm{m}
+```
+
+with $`k_d = c_{\rm eq}/\rho_r`$ = 100 mg/L ÷ 2500 kg/m³ = 4e-5. With rockfall frozen, the end of stage 1 follows from the
+end of stage 0 (subscript 0) as
+
+```math
+h_{t1} = \max\left(h_{t0} - W,\ 0\right),
+\qquad
+z_1 = z_0 - (1 - f_{\rm res})\,W,
+\qquad
+s_{d1} = s_{d0} - (1 - f_{\rm res})\min\left(h_{t0},\ W\right) + f_{\rm res}\max\left(W - h_{t0},\ 0\right)
+```
+
+The surface goes down by $`(1 - f_{\rm res})\,W`$ = 0.5333 m with or without talus.
+
+**Lowering of the plain in the undercut version.** The flat plain has steepest-descent slope S = 0 and zero curvature, so
+dry erosion is a uniform lowering by the raindrop term alone (a derived value not used by the criteria; the results
+section compares it with the output).
+
+```math
+\Delta z = -\frac{k_r\,P\,\Delta t\,M\,N}{1 - \lambda} = -\frac{0.1 \times (0.01/3600) \times 0.1 \times 10^{4} \times 5000}{0.6} = -2.3148\ \mathrm{m}
+```
+
+On the plateau the cap multiplier 0.1 applies, giving −0.2315 m (final 9.7685 m).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`z,\ z_0`$ | ground elevation, initial ground elevation | m |
+| $`s_d,\ s_{d0}`$ | soil thickness, initial soil thickness | m |
+| $`h_t`$ | talus thickness (output Ht) | m |
+| $`d_e,\ L_e`$ | height difference across the edge, centre distance (axis 1 m, diagonal √2 m) | m |
+| $`H_c,\ H_w`$ | critical height (`rf_hc`), drop to the lowest point in the window | m |
+| $`r,\ \delta_{\max}`$ | relaxation rate (`rf_relax`), cap of the move per edge and update (`fluv_dzmax`) | −, m |
+| $`\phi,\ h_{\min}`$ | angle of repose of the talus (`rf_phi`), minimum thickness that moves at the angle of repose (`rf_hmin`) | °, m |
+| $`u,\ u_c`$ | undercut depth at the foot, critical undercut (`rf_uc`) | m |
+| $`V_s,\ V_{\rm sea},\ \lambda`$ | export by dry erosion (solid), export to the sea (bulk), porosity (`fluv_porosity`) | m³, m³, − |
+| $`W,\ k_d,\ f_{\rm res}`$ | total dissolved depth, dissolution coefficient, residue fraction (`dissol_fres`) | m, −, − |
+| $`P,\ \Delta t,\ M,\ N,\ k_r`$ | rainfall intensity, time step, `morfac`, number of updates, raindrop erosion coefficient (`spl_kr`) | m/s, s, −, −, − |
+
+## Pass criteria
+
+`Check_rockfall.py` reads z and sd from `save*/state.dat` (double precision), ht from `result*/Ht9998.txt` (4 decimals)
+and the initial `zinit.txt` (`zinit_sea.txt` in the sea version), takes sd0 = 20 m, and checks the following. All sums are
+over all cells (1 cell = 1 m²).
+
+- **(1) Volume conservation.** $`\lvert \sum (z - z_0) \rvert < 10^{-9}`$ m³. In the sea version $`\lvert V_{\rm land} - V_{\rm sea} \rvert \le 10^{-4}\max(V_{\rm sea}, 1)`$
+  ($`V_{\rm land} = -\sum_{\rm land} (z - z_0)`$; $`V_{\rm sea}`$ is the sum of all lines "exported to sea cells" in `Screen_sea.log`).
+  In the undercut version $`\lvert \sum (z - z_0) + V_s/(1 - \lambda) \rvert \le 10^{-4}\max(V_s/(1 - \lambda), 1)`$
+  ($`V_s`$ is the sum of "splash exported sediment volume" in `Screen_uc.log`, λ = 0.4).
+- **(2) Height difference at the end.** In the standard, bedrock and sea versions, the largest difference to the 8
+  neighbours over all cells satisfies $`\max \lvert z_k - z_i \rvert \le H_c + \epsilon`$ with ε = 1e-3 m (5e-2 m in the sea
+  version, where the sea keeps swallowing the foot of the cliff and nothing comes to rest). In the window version, the
+  cells with an edge steeper than the angle of repose ($`z_i - z_k > L\tan\phi`$) satisfy $`\max H_w \le H_c + 10^{-2}`$ m
+  (7 × 7-cell window). The support and undercut versions use the same expression as the window version, limited to cells
+  with no neighbour higher than $`H_c`$ above them (columns that can start to fall; $`H_c`$ = 15 m in the undercut version).
+- **(3) Talus balance.** In every cell $`h_t - (z - z_0)^{+} \ge -2\times10^{-4}`$ m (ht is output with 4 decimals), and
+  $`\sum h_t > 0`$.
+- **(4) Co-update.** $`\max \lvert (s_d - 20) - (z - z_0) \rvert < 10^{-10}`$ m. The bedrock version replaces it with (4') $`\max \lvert s_d - h_t \rvert < 2\times10^{-4}`$ m
+  and adds (8): the difference from z in the standard `save/state.dat` satisfies $`\max \lvert z - z_{\rm std} \rvert \le 10^{-12}`$ m
+  (0 in exact arithmetic; with -Ofast optimisation the different form of the expressions shows in the last digit).
+- **(5) Sea cells unchanged** (sea version). $`\max \lvert z - z_0 \rvert = 0`$ over the sea cells (exactly 0).
+- **(6) Bedrock face** (support and undercut versions). The largest slope to the 8 neighbours from a cell without talus
+  ($`h_t = 0`$) satisfies $`\max (z_i - z_k)/L > \tan 35^\circ = 0.700`$ (a face steeper than the angle of repose remains).
+- **(7) Undercut** (undercut version). The sum of the ledger "columns started by undercut" is > 0, and the number of
+  plateau-top cells ($`z \ge 9.5`$ m) is smaller than initially.
+- **Talus dissolution** (`Check_talus.py`). Uses Z, Sd and Ht9998.txt of `result_talus0/` → `result_talus1/`, with
+  W = 0.6666667 m, $`f_{\rm res}`$ = 0.2 and tolerance 3e-4 m (3 times the printed digit 1e-4 m). T1
+  $`\max \lvert h_{t1} - \max(h_{t0} - W, 0) \rvert`$, T2 $`\max \lvert (z_1 - z_0) + (1 - f_{\rm res})W \rvert`$ and T3
+  $`\max \lvert s_{d1} - s_{d1}^{\rm ana} \rvert`$ (the theoretical expression) are all below 3e-4 m, and T4: there is at
+  least one cell where the talus runs out ($`0 < h_{t0} < W`$) and at least one where it remains ($`h_{t0} > W`$).
+
+There is no comparison with a reference (no regression). ./Run.sh exits with 0 when all seven checks pass.
+
+## Results
+
+![Results: final sections along the middle row for each configuration, and talus thickness before and after dissolution](figs/rockfall.png)
+
+**Figure 2** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
+the dashed line the initial terrain, and the numbers are values of the output Z9998 (m). (a) Standard: the edge cell drops
+to a step at 6.02 m, and the talus spreads at the foot with slope 0.70. (b) Window: the edge is cut back over 4 cells and
+the talus is thick. (c) Support: the bedrock of the fallen columns forms a staircase of shelves buried in talus. (d)
+Undercut: the plain goes down uniformly by 2.31 m, the outer row of columns has fallen, and steps at 3.40 m and 8.52 m
+remain; the talus is almost entirely eroded. (e) Sea: the edge facing the sea to the west (blue) has no talus and becomes
+steps at 4.0 m and 8.0 m (the east side is as in the standard). (f) Talus dissolution: talus thickness of all cells before
+and after dissolution against the theory $`\max(h_{t0} - W, 0)`$. Talus thinner than W runs out, and thicker talus loses
+W.
+
+| Configuration | (1) volume (m³) | (2) height difference (m) | (3) min (m) / Σht / Σ(z − z0)⁺ (m³) | (4) co-update (m) | other criteria |
+|---|---|---:|---|---|---|
+| standard | 7.516e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | 7.816e-14 | − |
+| bedrock | 7.738e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | (4') 4.857e-05 | (8) 1.776e-15 |
+| window | 1.219e-12 | 4.005373 | −4.93e-05 / 850.14 / 849.47 | 7.638e-14 | − |
+| support | 1.701e-13 | 3.914648 | −4.83e-05 / 1154.53 / 1098.31 | 1.221e-13 | (6) 1.400 |
+| undercut | −3261.41843 = −3261.41843 | 11.006932 | 0.00e+00 / 7.33 / 0.00 | 2.029e-12 | (6) 5.597, (7) 80 columns, 441 → 289 cells |
+| sea | 171.60391 = 171.60391 | 4.025679 | −4.86e-05 / 241.14 / 241.14 | 7.816e-14 | (5) 0 |
+
+| Talus dissolution | Computed | Criterion |
+|---|---:|---|
+| T1 talus dissolves first | 6.67e-05 m | < 3e-4 m |
+| T2 surface lowering | 6.66e-05 m | < 3e-4 m |
+| T3 soil balance | 6.66e-05 m | < 3e-4 m |
+| T4 cells where talus runs out / remains | 96 / 180 | both > 0 |
+
+- The volume of the four land-only configurations is conserved to rounding (at most 1.2e-12 m³), and the co-update of z
+  and sd holds to at most 2.0e-12 m (undercut version). The volume moved according to the ledger "rockfall moved" (bulk
+  volume summed over all moves, including talus moving again) is 546.47 m³ (standard), 2698.69 m³ (window), 4047.48 m³
+  (support), 864.03 m³ (undercut) and 622.67 m³ (sea), and the `fluv_dzmax` cap acts 0 times in every configuration.
+- The minimum in (3) is negative (−4.9e-5 m) because ht is rounded in the output. In the support version Σht exceeds
+  Σ(z − z0)⁺ by 56 m³: part of the talus lies on shelves (fallen columns) below the initial surface. In the undercut
+  version the whole domain is eroded below its initial height, and the remaining talus is 7.33 m³.
+- In the standard version the middle row runs plateau 10 m → edge rock 6.02 m → top of the talus 2.02 m (difference
+  4.00 m = $`H_c`$) → 1.32 → 0.62 m, with talus slope 0.70 (= tan 35°). The plateau top (z ≥ 9.5 m) shrinks from 441
+  to 357 cells, and the largest talus thickness is 2.02 m (derived values from Z and Ht9998). The z of the bedrock version
+  equals the standard one to the last digit ((8): 1.8e-15 m).
+- In the window version the edge is cut into 4 steps at 9.82, 7.45, 6.75 and 5.83 m, the talus reaches 3.47 m and the
+  plateau top keeps 193 cells. $`\max H_w`$ exceeds $`H_c`$ by 5.4e-3 m and uses half of the tolerance 1e-2 m (relaxation
+  capped by the excess over the angle of repose converges slowly).
+- The support version forms a staircase of shelves at 9.68, 8.28, 7.54, 5.86 and 4.8 m (the last is rock at 4.0 m under
+  0.8 m of talus), and the talus spreads with slope 0.70 out to x = 4 m, up to 4.10 m thick. $`\max H_w`$ = 3.91 m is
+  below $`H_c`$, which shows that the columns stopped as the talus thickened. The largest slope of a bedrock face without
+  talus is 1.400, steeper than the angle of repose. The sequence of shelf heights agrees with the record in developer.md
+  §48.7 (a staircase 4.8 → 5.9 → 7.5 m, converged after 1500 updates).
+- In the undercut version the 80 columns of the outer ring of the plateau (21 × 4 − 4) fell by undercutting. The plain is
+  uniformly at −2.3148 m and the plateau top at 9.7685 m, equal to the raindrop-only theory (−2.314815 m, 9.768519 m) to
+  the printed digits (derived values). The edge is not a vertical face but a steep face with steps: the fallen columns at
+  3.40 m, the row inside them at 8.52 m (the rill term acts at the steep edge and erodes it even with the cap
+  multiplier), then 9.72 m (the largest slope of a face without talus is 5.6). The 8.52 m row also has z < 9.5 m, so the
+  plateau top in (7) loses two rows and keeps 289 cells (17 × 17). The talus (erodibility ×1) is almost entirely eroded,
+  at most 0.14 m.
+- On the west edge of the sea version the steps are 4.0 and 8.0 m, no talus remains, and 171.60 m³ went into the sea. The
+  final height difference 4.0257 m exceeds $`H_c`$ by 0.026 m and uses half of the tolerance 5e-2 m. The sea keeps
+  swallowing the foot of the cliff, and the relaxation of the steps does not finish within 60 s.
+- In talus dissolution T1–T3 agree to the printed digits (6.7e-5 m); the talus ran out in 96 cells and remained in 180.
+  The ledger of dissolved rock, 1120.66667 m³, equals W × 1681 cells, and its talus part, 169.17034 m³, agrees with
+  $`\sum \min(h_{t0}, W)`$ = 169.1708 m³ computed from the printed ht₀ (derived values).
+
+## Limitations
+
+- The rules are ENCflow's own raster approximation and do not resolve overhangs, rock strength or the time scale of
+  collapse. The criteria are conservation laws and consequences of the rules (inequalities at the end); nothing is
+  compared with the shape of real cliffs or the amount of real talus.
+- Only the final state is checked. The course of collapse (the order in which columns fall, how fast the talus spreads,
+  the number of updates the support mode needs to converge) and the amount, speed and edge shape of the retreat in the
+  undercut version are not checked ((7) only looks at a decrease in the cell count). The uniform lowering of the plain is
+  also a derived value outside the criteria.
+- (2) allows for the remaining relaxation (1e-3, 1e-2, 5e-2 m). The window and sea versions exceed $`H_c`$ by 5.4e-3 m and
+  2.6e-2 m, and the sea version checks a quasi-steady state that never comes to rest.
+- (3), (4') and talus dissolution are judged on output with 4 decimals, so they do not distinguish differences below
+  1e-4 m. (8) allows the last-digit difference under -Ofast (1.8e-15 m) with 1e-12 m.
+- The grid is only Δx = 1 m, so this case does not check that the critical height of the window version is independent
+  of Δx (a comparison of Δx = 1 and 4 m in examples/mesa is recorded in developer.md §48.7). Sea cells with a tide
+  (`fn_tide`), the bank mode `rf_bank` and mixed grain sizes `rf_frac` are not covered (rockfall with mixed grain sizes:
+  [test/bedmix](../../bedmix/en/README.md)).
+- Talus dissolution is checked with rockfall frozen. Without freezing, the remaining relaxation of stage 0 (0.045 m³)
+  mixes in at 4–5e-4 m (a record in developer.md §86.7; a run not in Run.sh). Soil that is not talus (residue, soil) does
+  not dissolve.
+- Without the serial copies (`*_serial/`), ./Run_MPI.sh skips the comparison without saying so and only runs the checks.
+  Run it after ./Run.sh.
+
+## How to run
 
 ```bash
 make
-./Run.sh            # serial + checks (copies save/ to save_serial/; also the bedrock, talus-dissolution, windowed, supported-face, undercut and sea-cell variants)
-./Run_MPI.sh 2      # MPI + checks + bit-identity check of save/state.dat against the serial run (also the bedrock, windowed, supported-face, undercut and sea-cell variants)
-./Run_MPI.sh 4
+./Run.sh          # runs the 8 configurations in turn and checks them with Check_rockfall.py (6 times) and Check_talus.py (about 8 s elapsed)
+./Run_MPI.sh 2    # MPI (N ranks): the same checks and a byte comparison with the serial copies
+python3 Fig.py    # figs/setup.png, rockfall.png (argument en: English version in en/figs/)
 ```
 
-## Related
+`Check_rockfall.py` and `Check_talus.py` decide pass/fail. After the checks, Run.sh copies `save/`, `save_bed/`,
+`save_rc/`, `save_face/`, `save_uc/` and `save_sea/` to `*_serial/`, and `result_talus1/` to `result_talus1_serial/`.
+Run_MPI.sh runs the same configurations on N ranks, applies the same checks, and compares `state.dat` (also
+`geomorph_rockfall.dat` for the support and undercut versions; Z, Sd and Ht9998.txt for talus dissolution) with the
+serial copies by `cmp`. Fig.py reads the initial terrain, Z and Ht9998 in `result*/` and `Screen_sea.log`, so run it after
+./Run.sh.
 
-- [test/repose](../../repose/en/README.md) (angle-of-repose avalanching; the same numerical form), developer.md §48.7, §84.4
-- [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — `f_rockfall`
-- Working example: [examples/mesa](../../../examples/mesa/en/README.md) (retreat of cap-rock cliffs and talus)
+| File | Contents |
+|---|---|
+| `make_init.py` | initial terrain `zinit.txt` (`--sea`: `zinit_sea.txt`, `sw_sea.txt`; `--sdzero`: `sd_zero.txt`), run every time by Run.sh |
+| `param*.txt` | the 8 configurations (configuration table) |
+| `Run.sh` / `Run_MPI.sh` | run and check |
+| `Check_rockfall.py` / `Check_talus.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution |
+| `Fig.py` | draws Figures 1 and 2 |
+| `result*/` | ground elevation, soil thickness and talus thickness (Z, Sd, Ht; 0000 initial, 9998 final) |
+| `save*/` | final `state.dat` and the private `geomorph_rockfall.dat` (talus thickness; column state and u for the support and undercut versions). `_serial` are the copies made by Run.sh |
+| `Screen*.log` | screen output of each configuration (ledgers "rockfall moved", "exported to sea cells", "columns started by undercut" and others) |
+
+## Related documents
+
+- User's guide: [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) (parameters
+  and rules), [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall) (rules 1–5 in
+  detail), [Limestone dissolution](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) (talus
+  dissolves first)
+- developer.md §48.7 (design, trials and verification of rockfall and talus), §86.7 (talus dissolution), §84.4
+  (angle-of-repose collapse, same numerical form) (in Japanese)
+- [test/repose](../../repose/en/README.md) (angle-of-repose collapse), [test/bedmix](../../bedmix/en/README.md) (rockfall
+  with mixed grain sizes on the same plateau), [test/dissol](../../dissol/en/README.md) (limestone dissolution)
+- Working examples: [examples/mesa](../../../examples/mesa/en/README.md) (retreat of a caprock cliff and its talus; window,
+  support and undercut versions), [examples/tower_karst](../../../examples/tower_karst/en/README.md) (bedrock collapse and
+  talus dissolution)
+
+## References
+
+The rules of rockfall and talus and of talus dissolution in this case are ENCflow's own formulation, and the expressions
+compared are the rules themselves and conservation laws. The sources of the dissolution coefficients (`dissol_ceq`,
+`dissol_rho`) are in
+[limestone dissolution in the explanation](../../../docs/en/users_guide/sediment.md#limestone-dissolution-f_dissol).

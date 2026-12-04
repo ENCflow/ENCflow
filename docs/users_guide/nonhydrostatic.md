@@ -52,7 +52,7 @@ C 格子では長波展開が $`\omega^2 = gHk^2\,[1 - (k\Delta x)^2/12 + \cdots
 意味がなく、**実用は $`\Delta x \lesssim H/2`$ が前提**です(深さ 10 m の
 河川遡上津波なら $`\Delta x \approx`$ 2.5〜5 m)。計算コストはソルバより
 この解像度要件で決まります。ENC 格子の数値分散の実測([test/nhwave](../../test/nhwave/README.md))は
-0.3〜0.8%($`k\Delta x`$ = 0.13〜0.18)で、1 層モデルの目標($`kH = 1`$ で
+周期で連続の理論の +0.07〜+0.33%($`k\Delta x`$ = 0.13〜0.18)で、1 層モデルの目標($`kH = 1`$ で
 12%)と明確に区別できます。
 
 ## 2. 1 層非静水圧モデルの方程式
@@ -142,7 +142,7 @@ $`1/(1 + (kH)^2/3)`$)[^jeschke17]は $`kH \le 1`$ では精度が高い
 劣らず、スカラー 1 個で済むため、**線形分布 $`\beta = h^2/4`$ を採って
 います**。一様流 $`U_0`$ の上では $`(\omega - U_0 k)^2 = gHk^2/(1 + (kH)^2/4)`$
 となり、移流を含む全加速度にフィルタを掛ける方針と整合します
-([test/nhcurrent](../../test/nhcurrent/README.md) で数値確認)。
+([test/nhcurrent](../../test/nhcurrent/README.md) の順流で数値確認)。
 
 ## 3. アルゴリズム — ステップ末尾の射影(fractional step)
 
@@ -189,12 +189,12 @@ mn_e = u^{n+1}_e\,h_e
 $`h_e`$ は運動方程式が面流束に使ったエッジ水深そのものです。1 次元・
 平坦床の線形解析では、半離散の分散関係が $`\omega^2 = gH\Lambda/(1 + \beta\Lambda)`$
 ($`\Lambda`$: 離散ラプラシアンの固有値)に**厳密に**一致します
-([test/nhwave_nh](../../test/nhwave_nh/README.md) で $`kH`$ = 0.25〜2 の周期が理論に ±0.2%)。
+([test/nhwave_nh](../../test/nhwave_nh/README.md) で $`kH`$ = 0.25〜2 の中央の行の周期が理論に 0.12% 以内)。
 
 **ソルバ。** `nh_solver = 2`(CG。既定)と 1(Jacobi)。恒等項があるため
 条件数は $`\kappa \approx 1 + 2\varepsilon`$($`\varepsilon = \beta\Lambda_{\max} \approx 2.83\,\beta/\Delta x^2`$)で格子数に依存せず、CG は 10〜80 反復で
 収束します。Jacobi は $`\Delta x \ll H`$ で収束が遅く($`\Delta x = H/8`$ で
-500 掃引でも未収束)比較用です。内積は行ごとの部分和を決まった順序で
+平均 416 掃引、上限 500 で止まるステップもある)比較用です。内積は行ごとの部分和を決まった順序で
 足す決定的総和で、**単一スレッド(`OMP_NUM_THREADS=1`)なら MPI ランク数に
 よらず結果はビット単位で同一**です。一方、**OpenMP の複数スレッド実行では
 ソルバ内の reduction の順序が実行間で変わり、結果が最終桁で揺れることが
@@ -210,8 +210,8 @@ $`\Delta x \lesssim H/2`$ では目標の補正量の 1/3〜1/9 しか出ない(
 developer.md §69、plan §4)。楕円型の補正は 1 点の変化が近傍に同時に
 効くため、反復で解くしかありません。
 
-**コスト。** 全域で解く場合、定在波の試験([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、CG 45 反復/
-ステップ)で壁時計は静水圧の約 3 倍です。活性集合(§5)で解く範囲を
+**コスト。** 全域で解く場合、定在波の試験([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、CG 平均 48 反復/
+ステップ)で CPU 時間は静水圧の約 1.3 倍です(1 スレッド)。活性集合(§5)で解く範囲を
 限ると、長波・定常流・氾濫の領域にはコストが乗りません。
 
 ## 4. 静水圧に退化させる場所(マスク)
@@ -269,8 +269,8 @@ $`\max(2, \lceil 2H_{\max}/\min(\Delta x,\Delta y)\rceil)`$ 回を自動設定�
 
 1 層モデルは波を砕きません。斜面を遡上する砕波性の孤立波
 (Synolakis の実験[^synolakis87]の $`a/H = 0.28`$、[test/nhbreak](../../test/nhbreak/README.md))をスイッチなしで走らせると、
-波は形を保って汀線に達した後、薄い舌として遡上し、遡上高 $`R/H`$ が 1.64
-(非砕波の遡上則に近い値。実験則 0.42)になります。そこで
+波は形を保って汀線に達した後、薄い舌として遡上し、遡上高 $`R/H`$ が 0.71
+(実験則 0.42 の 1.7 倍。エッジ水深を平均の頭打ち `f_hcap_upwind = 1` にすると 1.64)になります。そこで
 hybrid Boussinesq 系[^tonelli09][^tissier12]や SWASH[^smit13] と同じく、**砕波と判定した場所を静水圧に
 落とし、段波として運動量保存形移流に散逸させます**([移流項の
 スキーム](advection.md))。
@@ -308,16 +308,17 @@ B = \mathrm{clip}\!\left(\frac{|\nabla\eta| - s}{s},\,0,\,1\right),
 で局所・状態なしの形にしたもので、文献の定数 $`\delta_b = 1.2`$ に相当する
 1.44 が目安です(既定 0 = 無効)。
 
-**遡上高の到達点**([test/nhbreak](../../test/nhbreak/README.md)、$`R/H`$。実験則 0.42):
+**遡上高の到達点**([test/nhbreak](../../test/nhbreak/README.md)、$`R/H`$。実験則 0.42。$`\Delta x = H/8`$ の列は
+test/nhbreak の記録の計算で、今のコードでは回し直していません):
 
-| 構成 | $`\Delta x = H/4`$、dt 0.02 | $`\Delta x = H/8`$、Cr 0.07、$`n`$ = 0.01 |
+| 構成 | $`\Delta x = H/4`$、dt 0.02 | $`\Delta x = H/8`$、Cr 0.07 |
 |---|---:|---:|
-| 静水圧 | 0.39(平坦部で早期に段波化) | 0.34 |
-| 非静水圧、スイッチなし | 0.82 | — |
-| 非静水圧+スイッチ | 0.63 | 0.51(無摩擦 0.63) |
-| 同+渦粘性 1.44 | — | **0.45**(+5%) |
+| 静水圧 | 0.39(平坦部で早期に段波化) | 0.33 |
+| 非静水圧、スイッチなし | 0.71 | — |
+| 非静水圧+スイッチ | 0.56 | 0.61(摩擦 $`n`$ = 0.01 で 0.50) |
+| 同+摩擦 $`n`$ = 0.01+渦粘性 1.44 | — | **0.46**(+9%) |
 
-試験設定の 0.63 は時間刻みの誤差(+25%)と平坦部の数値散逸(−20%)が
+試験設定の 0.56 は、時間刻みの誤差(記録で +10%)と平坦部の数値散逸(同 −15%)が
 打ち消し合った値です。**砕波・遡上を定量評価するときは Cr ≲ 0.1、
 $`\Delta x \lesssim H/8`$ で収束を確認し、摩擦 $`n \approx 0.01`$ と渦粘性
 1.44 を併用**してください。それでも砕波を含む遡上高には ±10〜20% の
@@ -340,8 +341,8 @@ a_e = a^{*}_e + \frac{\phi_n - \phi_c}{L_k} + (\phi_c + \phi_n)\,\sigma_e,
 
 とします(平坦なら $`\beta D a`$ に戻る)。作用素が非対称になるため、CG は
 平坦部分を解いて勾配項を Picard 反復で回し、反復回数が約 2 倍になります。
-1:20 の斜面と棚([test/nhshelf](../../test/nhshelf/README.md))では Version 1 との差が数%(先頭ソリトンで
-2%)で、既定は 0。急な地形変化(棚の段差、海底地滑り)向けの研究
+1:20 の斜面と棚([test/nhshelf](../../test/nhshelf/README.md))では Version 1 との差が約 1%(先頭の山で
+1.1%)で、既定は 0。急な地形変化(棚の段差、海底地滑り)向けの研究
 オプションです。
 
 **動く底面の加速度項。** 底面が動くとき(地滑り津波 `f_bedslide`、
@@ -373,8 +374,8 @@ F(k) = \frac{1}{(1 + \beta k^2)^2}
 格子スケールで 0 です。$`\ddot z_b`$ はモジュールが私有する前ステップの
 $`z`$ との 2 階差分(1 ステップ遅れ。$`z`$ を動かすすべてのプロセスに効く)で、
 底面が動くステップだけ余分に 1 回解きます。Hammack 型[^hammack73]の規定隆起
-([test/nhbottom](../../test/nhbottom/README.md) 構成 1)では先頭波高が厳密解(ポテンシャル流)に +3.9%
-(静水圧 +40%、加速度項なし +16%)。慣性なしの底層との結合(同 構成 2、
+([test/nhbottom](../../test/nhbottom/README.md) 構成 1)では先頭波高が厳密解(ポテンシャル流)より +4.8%
+(静水圧 +46%、加速度項なし +17%。モデルの線形理論と厳密解の差は +3.9%)。慣性なしの底層との結合(同 構成 2、
 [examples/landslide_tsunami](../../examples/landslide_tsunami/README.md) の C)では斜面下端に
 1 層モデルの遮断周波数 $`\sqrt{4g/H}`$ に捕捉された自励振動が残るため、
 堆積域直上の水位は使わないでください。
@@ -413,29 +414,29 @@ $`z`$ との 2 階差分(1 ステップ遅れ。$`z`$ を動かすすべての�
 | パラメータ | 既定 | 意味 | 根拠 |
 |---|---:|---|---|
 | nh_hmin | 0.1 m | この水深未満は静水圧のまま | **経験値** 乾湿前縁・極浅水・砕波後の段波を運動量保存形移流の段波として扱う(§4)。dd より大きい値 |
-| nh_solver | 2(CG) | 反復ソルバ | **検証ケース** [test/nhwave_nh](../../test/nhwave_nh/README.md) で CG は 10〜80 反復、Jacobi は $`\Delta x = H/8`$ で 500 掃引でも未収束(§3) |
+| nh_solver | 2(CG) | 反復ソルバ | **検証ケース** [test/nhwave_nh](../../test/nhwave_nh/README.md) で CG は 10〜80 反復、Jacobi は $`\Delta x = H/8`$ で平均 416 掃引(上限 500 で止まるステップもある。§3) |
 | nh_tol / nh_itmax | 1e-6 / 500 | 収束判定・反復上限 | **数値設定** 条件数が格子数に依らない($`\kappa \approx 1 + 2\varepsilon`$)ため余裕のある上限(§3) |
 | nh_bc_margin / nh_margin / nh_break_margin | 0(自動 $`\lceil 2H/\Delta x\rceil`$) | 強制境界・種・砕波セルの周りの縁幅 | **導出** Green 関数の e 倍減衰距離 $`H/2`$ の 4 倍(§5)。盛り上がり波の試験で縁 4 / 8 / 16 セルの差 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | 活性集合の検出閾値(分散比 $`\chi`$) | **導出** §2 の分散関係から: 静水圧との位相速度差 3% に相当する $`(kH)^2/4 / (1 + (kH)^2/4)`$ の値 |
 | nh_amin / nh_arel | 1e-5 m/s² / 1e-3 | 検出の絶対・相対下限 | **数値設定** 比の検出量が丸め誤差レベルの短波を拾うのを防ぐ(§5) |
-| nh_break_type / nh_break_slope | 3 / 0.3 | 砕波判定(水面勾配) | **検証ケース** 局所・Galilean 不変・状態なしの判定。[test/nhbreak](../../test/nhbreak/README.md) で遡上高が実験則に収束(§6) |
+| nh_break_type / nh_break_slope | 3 / 0.3 | 砕波判定(水面勾配) | **検証ケース** 局所・Galilean 不変・状態なしの判定。[test/nhbreak](../../test/nhbreak/README.md) で遡上高を実験則と比べる(§6) |
 | nh_break_alpha / nh_break_beta | 0.6 / 0.3 | 判定 1(水面上昇速度)の閾値 | **文献値** SWASH の既定[^smit13] |
 | nh_break_fr | 0.6 | 判定 2(フルード数)の閾値 | **経験値** |
-| nh_break_visc | 0(目安 1.44) | 砕波域の渦粘性係数 $`\delta_b^2`$ | **文献値** $`\delta_b = 1.2`$ → 1.44[^kennedy00]。[test/nhbreak](../../test/nhbreak/README.md) で $`R/H`$ = 0.45(実験則 0.42。§6) |
-| f_nh_slope | 0 | 底面勾配項(Version 2) | **検証ケース** [test/nhshelf](../../test/nhshelf/README.md) で Version 1 との差が数%。反復が約 2 倍になるため既定は無効(§7) |
-| f_nh_bottom | 0 | 動く底面の加速度項 | **検証ケース** [test/nhbottom](../../test/nhbottom/README.md) で先頭波高が厳密解に +3.9%(なしでは +16%)。底面が動かなければ効かないため既定は無効(§7) |
+| nh_break_visc | 0(目安 1.44) | 砕波域の渦粘性係数 $`\delta_b^2`$ | **文献値** $`\delta_b = 1.2`$ → 1.44[^kennedy00]。[test/nhbreak](../../test/nhbreak/README.md) の記録の計算で $`R/H`$ = 0.46(実験則 0.42。§6) |
+| f_nh_slope | 0 | 底面勾配項(Version 2) | **検証ケース** [test/nhshelf](../../test/nhshelf/README.md) で Version 1 との差が約 1%。反復が約 2 倍になるため既定は無効(§7) |
+| f_nh_bottom | 0 | 動く底面の加速度項 | **検証ケース** [test/nhbottom](../../test/nhbottom/README.md) で先頭波高が厳密解より +4.8%(なしでは +17%)。底面が動かなければ効かないため既定は無効(§7) |
 
 **検証ケース**(README に図表と派生ケースの一覧):
 
 | ケース | 内容 | 要点 |
 |---|---|---|
-| [nhwave](../../test/nhwave/README.md) / [nhwave_nh](../../test/nhwave_nh/README.md) | 閉水槽の定在波 | 静水圧の数値分散 < 1%。非静水圧の周期が理論に ±0.2%($`kH`$ = 0.25〜2) |
-| [nhsolitary](../../test/nhsolitary/README.md) | 孤立波の伝播 | 60 s で波形 RMS 2.9%、速度 −0.8%。静水圧は段波化 |
-| [nhbore](../../test/nhbore/README.md) | 段差から分裂する undular bore | 先頭波が KdV の漸近値 $`2a`$ に単調に近づく[^gurevich74]。$`a/H = 0.2`$ では 2 を超える(完全非線形理論[^el06]と整合) |
-| [nhshelf](../../test/nhshelf/README.md) | 棚に乗り上げる孤立波 | 先頭ソリトン+後続 6 山に分裂。静水圧は段波 1 山 |
-| [nhcurrent](../../test/nhcurrent/README.md) | 一様流上の線形波 | $`(\omega - U_0k)^2`$ 型の分散関係を順流・逆流で確認(+1.4〜2.5%) |
+| [nhwave](../../test/nhwave/README.md) / [nhwave_nh](../../test/nhwave_nh/README.md) | 閉水槽の定在波 | 静水圧の数値分散 < 1%。非静水圧の周期が理論に 0.12% 以内(中央の行。$`kH`$ = 0.25〜2) |
+| [nhsolitary](../../test/nhsolitary/README.md) | 孤立波の伝播 | 60 s で波形 RMS 3.3%、速度 +0.14%。静水圧は段波化 |
+| [nhbore](../../test/nhbore/README.md) | 段差から分裂する undular bore | 先頭波が単調に育ち、KdV の漸近値 $`2a`$[^gurevich74] を越える($`a/H`$ = 0.1 で 90 s に $`2.03a`$、0.2 で $`2.57a`$。完全非線形理論[^el06]の傾向と定性的に合う)。速さは漸近値より 1.2% 遅い |
+| [nhshelf](../../test/nhshelf/README.md) | 棚に乗り上げる孤立波 | 棚の上で 3 つの山に分裂(KdV の予測も 3)。回帰の設定(`f_hcap_upwind = 2`)では先頭の山が減衰し、KdV の 0.172 m に届かない。静水圧は段波 1 山 |
+| [nhcurrent](../../test/nhcurrent/README.md) | 一様流上の線形波 | $`(\omega - U_0k)^2`$ 型の分散関係を順流で確認(非静水圧の波数が理論に +1.2%)。逆流の非静水圧は未確認 |
 | [nhbreak](../../test/nhbreak/README.md) | 砕波性孤立波の遡上 | §6 の表 |
-| [nhbottom](../../test/nhbottom/README.md) | 規定隆起と海底地滑り | 先頭波高が厳密解に +3.9%。地滑りの近地波形で加速度項の効果が大きい |
+| [nhbottom](../../test/nhbottom/README.md) | 規定隆起と海底地滑り | 先頭波高が厳密解より +4.8%(モデルの線形理論に 0.9%)。地滑りの近地波形で加速度項の効果が大きい |
 | [nest_identity](../../test/nest_identity/README.md) | ネストの親子一致 | 非静水圧の子(帯 = 親の $`\phi`$ の既知セル)の内部が親と 1e-10 以内で一致 |
 
 **参考になる例題**(非静水圧補正を実地形・理想地形で使う設定例):

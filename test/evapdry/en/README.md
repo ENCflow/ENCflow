@@ -4,70 +4,252 @@
 
 [日本語](../README.md)
 
-When `evap_hglim` of [evapotranspiration](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap)
-is given, the evapotranspiration taken from groundwater is reduced to the
-fraction hg/evap_hglim while the subsurface storage hg is smaller than
-evap_hglim (Ks = min(1, hg/evap_hglim); the same linear reduction as the
-water stress coefficient of FAO-56;
-[the explanation](../../../docs/en/users_guide/forcing_models.md) §3,
-developer.md §27.2). Within a step, dhg/dt = −E·min(1, hg/evap_hglim) is
-solved exactly, so hg after the rain should match the analytical solution
-(linear at the rate E while above evap_hglim, then exponential decay with the
-time constant evap_hglim/E) to rounding. This test checks that.
+When `evap_hglim` ($`h_{lim}`$) of [evapotranspiration](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap)
+is given, the evapotranspiration taken from groundwater is reduced to the fraction $`h_g/h_{lim}`$ while the subsurface
+storage $`h_g`$ is smaller than $`h_{lim}`$. This check lets one hour of rain soak into a flat closed domain, compares how the
+subsurface storage decreases after the rain with the analytical solution, and confirms that the water balance and the
+water-quality ledger close. The equations are in §3 of the
+[rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md).
 
-- **param.txt (compared with the regression reference)**: a flat closed
-  domain (10 × 10 cells, dx = 10 m, uniform ground elevation). A bucket-type
-  infiltration (capacity 200 mm/h, storage capacity 0.1 m) takes in all of
-  one hour of uniform rain at 50 mm/h, and a constant potential
-  evapotranspiration PET of 48 mm/day (2 mm/h) evaporates water from the
-  subsurface storage. There is neither surface nor subsurface flow, so after
-  the rain only evapotranspiration decreases hg. evap_hglim = 0.02 m (smaller
-  than the 0.048 m after the rain: linear, then exponential decay). The rain
-  carries a tracer at 1 mg/L (the water-quality ledger gives the rain total).
-- **param_b.txt**: evap_hglim = 0.1 m (larger than the storage after the
-  rain: exponential decay from the start, time constant 50 hours).
-- **param_c.txt**: a control without evap_hglim (no reduction: the previous
-  "take as much as there is"). hg falls linearly at the rate PET and runs out
-  to 0 after about 25 hours.
+In all 3 configurations the subsurface storage after the rain (from 1.5 h on) matches the analytical solution to at most
+2.6e−13 relative to the 1.5-h value (the last printed digit of the Log), within the tolerance 1e−9. The relative residual of
+the water balance is at most 1.6e−8 and that of the water-quality ledger 1.8e−8, within the tolerance 1e−6. In the
+water-quality ledger, however, the substance of one rain step stays on the dry surface until the end (the check passes).
 
-## Configuration
+## Setup
 
-| Item | param.txt | param_b.txt | param_c.txt |
-|---|---|---|---|
-| Terrain | flat closed domain (10 × 10 cells, dx = 10 m) | same | same |
-| Water | rain 50 mm/h × 1 h (1 mg/L) | same | same |
-| Subsurface | bucket (infiltration capacity 200 mm/h, storage capacity 0.1 m; no lateral flow) | same | same |
-| Evapotranspiration | constant PET 48 mm/day, evap_hglim = 0.02 m | same PET, evap_hglim = 0.1 m | same PET, no evap_hglim |
-| Time | dt = 10 s, 30 h | same | same |
+![Setup: plan, where the water goes in one cell, water stress coefficient](figs/setup.png)
 
-| File | Content |
+**Figure 1** Setup. (a) Plan. A flat closed domain in which every cell is in the same state (there is neither surface nor
+subsurface flow). (b) Where the water goes in one cell. All rain soaks into the subsurface storage $`h_g`$ through the bucket
+infiltration, and evapotranspiration is taken from $`h_g`$ at the rate $`E K_s(h_g)`$. The dashed lines are $`h_{lim}`$ of
+configurations a and b. (c) Water stress coefficient $`K_s`$. The dots are the storage $`H_1`$ at the start of the check
+(1.5 h); configurations a and c start at $`K_s = 1`$, configuration b at 0.50.
+
+| Item | Value |
 |---|---|
-| `Run.sh` | compares Log.txt and evap.csv of param.txt with the reference (ULP = 0; the Runge column of the Log is excluded) → checks with `Check_evapdry.py` → runs param_b.txt and param_c.txt and checks them |
-| `Run_MPI.sh N` | runs param.txt on N ranks, compares with the serial reference at ULP = 0 and checks it |
-| `Check_evapdry.py decay\|evbal\|ledger` | subsurface storage after the rain (from 1.5 h; S_grnd of Log.txt) equal to the analytical solution (1e-9 of the value at 1.5 h) / final total storage + evapotranspiration = rain total (relative 1e-6) / closure of the water-quality ledger (evaporation leaves the substance behind) |
+| Domain | 100 m × 100 m (10 × 10 cells, Δx = Δy = 10 m) |
+| Topography | Flat (ground elevation 1 m). Closed walls on all 4 sides |
+| Rain | Uniform. 50 mm/h over 0–60 min, lowered linearly to 0 at 61 min (`prtype = 1`, `dt_prupdate` = 1 min). Carries a tracer at 1 mg/L (`wq_rain_conc`) |
+| Subsurface | Bucket (`f_gwvertical = 1`). Infiltration capacity 200 mm/h, storage capacity 0.1 m. No lateral flow |
+| Evapotranspiration | Constant potential evapotranspiration $`E`$ = 48 mm/day (2 mm/h; `f_evmodel = 1`). `evap_hglim` per configuration |
+| Roughness | n = 0.05 |
+| Time step | Δt = 10 s |
+| Duration | 30 hours. Log.txt, evap.csv and wq.csv every 30 min, maps (H, C) every 6 hours |
+| Output | Log.txt (S_surf, S_grnd and S_total with all digits through `f_disp_debug = 1`), evap.csv, wq.csv |
 
-## Running
+| Configuration | Input | evap_hglim | Decrease after the rain | Criteria judged |
+|---|---|---|---|---|
+| a | `param.txt` | 0.02 m | Linear while $`h_g > h_{lim}`$, then exponential decay with a time constant of 10 hours | 1, 2, 3, 4 |
+| b | `param_b.txt` | 0.1 m | Exponential decay with a time constant of 50 hours from the start | 2, 3 |
+| c | `param_c.txt` | None | Linear at the rate $`E`$ until it runs out at 0 | 2, 3 |
 
-```bash
-make
-./Run.sh
-./Run_MPI.sh 4
+## Theory
+
+**Reduction by the dryness of the soil.** Evapotranspiration is taken from the canopy storage → surface water → storages such
+as ponds → groundwater, in this order, up to the water present (developer.md §27). When `evap_hglim` is given, the demand on
+the groundwater stage is multiplied by the water stress coefficient $`K_s`$. This is the water stress coefficient of FAO-56[^allen98]
+with the remaining available water read as $`h_g`$ and $`(1-p)\,TAW`$ as $`h_{lim}`$, the same linear form as the soil-moisture
+reduction of HBV[^bergstrom95] (developer.md §27.2).
+
+```math
+E_g = K_s\,E,
+\qquad
+K_s = \min\left(1,\ \frac{h_g}{h_{lim}}\right)
 ```
 
-## Findings
+**Exact solution within a step.** After the rain there is no surface water (the infiltration capacity of 200 mm/h exceeds the
+rain of 50 mm/h) and no flow, so $`h_g`$ of each cell follows the ordinary differential equation below. ENCflow solves it
+exactly within a step, holding the demand rate $`E`$ constant (`hg_draw` in `m_evap`). Composing exact solution maps is still
+exact, so the numerical solution matches the analytical solution to rounding regardless of the time step.
 
-| Configuration | hg at 1.5 h (m) | hg at 30 h (m) | Departure from the analytical solution (relative to the value at 1.5 h) |
-|---|---:|---:|---:|
-| param.txt (evap_hglim 0.02 m) | 0.048097 | 0.004714 | 3e-13 |
-| param_b.txt (evap_hglim 0.1 m) | 0.049697 | 0.028105 | 1e-13 |
-| param_c.txt (no reduction) | 0.047694 | 0 | 2e-13 |
+```math
+\frac{dh_g}{dt} = -E\,\min\left(1,\ \frac{h_g}{h_{lim}}\right)
+```
 
-- The departures are within the printed digits of Log.txt (14 digits). The
-  equation is solved exactly within a step, so the result matches the
-  analytical solution regardless of the time step.
-- Evapotranspiration also acts during the rain, so hg at 1.5 h is less than
-  the rain total (0.0507 m) and differs between the configurations (more
-  remains where the reduction is stronger). The check starts the analytical
-  solution from the value at 1.5 h.
-- Without reduction (param_c.txt) the previous formula is used as is (the
-  branch of the reduction is not taken).
+From the storage $`H_1`$ at time $`T_1`$ = 1.5 h, the solution after the elapsed time $`\tau`$ is as follows (`expected` in
+`Check_evapdry.py`).
+
+```math
+h_g(\tau) =
+\begin{cases}
+\max\left(H_1 - E\tau,\ 0\right) & (\text{no}\ h_{lim})\\
+H_1 - E\tau & (H_1 > h_{lim},\ \tau \le t_{lin})\\
+h_{lim}\exp\left(-E\,(\tau - t_{lin})/h_{lim}\right) & (H_1 > h_{lim},\ \tau > t_{lin})\\
+H_1\exp\left(-E\tau/h_{lim}\right) & (H_1 \le h_{lim})
+\end{cases}
+\qquad
+t_{lin} = \frac{H_1 - h_{lim}}{E}
+```
+
+The time constant $`h_{lim}/E`$ is 10 hours for configuration a and 50 hours for configuration b. Configuration a reaches
+$`h_{lim}`$ after $`t_{lin}`$ = 14.05 hours (at 15.55 h), and configuration c reaches 0 after 23.85 hours (at 25.35 h).
+
+**During the rain.** Evapotranspiration also acts during the rain and is reduced while $`h_g < h_{lim}`$, so $`H_1`$ differs by
+configuration (the stronger the reduction, the more remains). The check starts the analytical solution from $`H_1`$ after the
+rain. In configuration c, without reduction, the subsurface storage is the rain that has fallen, $`P_{held}(t)`$, minus
+$`Et`$.
+
+**Water balance and ledger.** The domain is closed, so the final total water (S_total) plus the total evapotranspiration equals
+the total rain. The rain concentration is 1 mg/L (= 1 g/m³), so the rain mass in_rain_g [g] in the water-quality ledger equals
+the rain volume [m³], and the total rain is obtained by dividing it by the area. Evaporation leaves the substance behind, so
+in the ledger the mass put in equals the sum of the masses present at the surface, in the subsurface and elsewhere.
+
+```math
+S_{\mathrm{total}}(T) + \frac{V_{\mathrm{ev}}(T)}{A} = \frac{M_{\mathrm{rain}}(T)}{c_{\mathrm{rain}}\,A},
+\qquad
+M_{\mathrm{rain}}(t) = \sum M(t)
+```
+
+The total rain is 50.694 mm. It is 0.694 mm more than the 50 mm of 50 mm/h over 60 min because the intensity is evaluated
+every `dt_prupdate` (1 min) at the end time of the updating step and held (developer.md §82.2).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h_g`$ | Subsurface storage (column-equivalent depth; S_grnd in Log.txt is its domain mean) | m |
+| $`h_{lim}`$ | Subsurface storage at which the reduction starts (evap_hglim) | m |
+| $`E`$ | Potential evapotranspiration (evap0 = 48 mm/day) | m/s |
+| $`E_g`$, $`K_s`$ | Evapotranspiration taken from groundwater, water stress coefficient | m/s, — |
+| $`T_1`$, $`H_1`$ | Start of the check (1.5 h), S_grnd at that time | h, m |
+| $`\tau`$, $`t_{lin}`$ | Time elapsed since $`T_1`$, time to reach $`h_{lim}`$ | s |
+| $`P_{held}`$ | Cumulative rain fallen at the held intensity | m |
+| $`S_{\mathrm{total}}`$, $`S_{\mathrm{surf}}`$ | Sum of the surface and subsurface storage, surface storage (domain means; Log.txt) | m |
+| $`V_{\mathrm{ev}}`$ | Cumulative evapotranspiration (ev_total_m3 in evap.csv) | m³ |
+| $`M_{\mathrm{rain}}`$, $`c_{\mathrm{rain}}`$ | Mass put in by the rain (in_rain_g in wq.csv), rain concentration (1 g/m³) | g, g/m³ |
+| $`\sum M`$ | Sum of the present masses at the surface, in the subsurface, in the surface pool, in dams/lakes and in ponds (mass_surface_g, mass_gw_g, mass_pool_g, mass_dam_g, mass_rs_g in wq.csv) | g |
+| $`A`$ | Total area of the valid cells (10 000 m²) | m² |
+| $`T`$ | Duration (30 hours) | h |
+
+## Pass criteria
+
+`Run.sh` judges items 1–4 for configuration a and items 2 and 3 for configurations b and c, and stops (exit code 1) if any is
+not met.
+
+**1. Agreement with the reference** (configuration a; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in
+`result/Log.txt` and `result/evap.csv` are compared with the numbers at the same positions in `reference/`. $`a`$ is the
+computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. Every numeric token (with a trailing
+% and the CSV separator comma removed) must satisfy one of the following.
+
+```math
+\lvert a - b\rvert \le \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)
+\quad\text{or}\quad
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le \mathrm{ULP},
+\qquad
+\mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
+```
+
+Non-numeric tokens must match as strings, and the numbers of rows and tokens must also match. The 6th whitespace-separated
+token is not compared (`SKIPCOLS=6`): the Runge column in `Log.txt` and the ev_total_m3 column in `evap.csv` (the first two
+columns of evap.csv join without a space into one token). In this case ev_total_m3 has the same value as ev_gw_m3, which is
+compared. If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+
+**2. Agreement with the analytical solution** (configurations a, b, c; `Check_evapdry.py decay`). Starting from the 1.5-h row of
+Log.txt, the 57 rows from 2 to 30 hours are compared. The surface storage at the start must be 0.
+
+```math
+\max_{t > T_1}\frac{\lvert S_{\mathrm{grnd}}(t) - h_g(t - T_1)\rvert}{H_1} \le 10^{-9},
+\qquad
+S_{\mathrm{surf}}(T_1) = 0
+```
+
+**3. Closure of the water balance** (configurations a, b, c; `Check_evapdry.py evbal`). Compared with the values at 30 hours.
+The tolerance is the precision of the CSV print (8 significant digits).
+
+```math
+\frac{\left\lvert S_{\mathrm{total}}(T) + V_{\mathrm{ev}}(T)/A - M_{\mathrm{rain}}(T)/(c_{\mathrm{rain}}A)\right\rvert}{M_{\mathrm{rain}}(T)/(c_{\mathrm{rain}}A)} \le 10^{-6}
+```
+
+**4. Closure of the water-quality ledger** (configuration a; `Check_evapdry.py ledger`). Compared with the maximum over all rows
+of wq.csv with $`M_{\mathrm{rain}} > 0`$.
+
+```math
+\max_{t}\frac{\left\lvert M_{\mathrm{rain}}(t) - \sum M(t)\right\rvert}{M_{\mathrm{rain}}(t)} \le 10^{-6}
+```
+
+## Results
+
+![Results: subsurface storage and the analytical solution, deviation from the analytical solution, relative residuals of the water balance and the ledger](figs/result.png)
+
+**Figure 2** (a) Subsurface storage S_grnd (Log.txt, every 30 min). Dots are the computation, dashed lines the analytical
+solution started from the 1.5-h value $`H_1`$, the blue dotted line $`h_{lim}`$ of configuration a (the 100 mm of configuration b
+is outside the plot), and the yellow range the rain. (b) Quantity of item 2. The deviation from the analytical solution divided
+by $`H_1`$; the grey band is the tolerance (≤ 1e−9), the dotted line the last printed digit of the Log (1e−14 m) divided by
+$`H_1`$, and ▼ marks rows with zero deviation. (c) Quantities of items 3 and 4. The relative residuals of the water balance (at
+30 hours) and of the water-quality ledger (maximum over all rows); the grey band is the tolerance (≤ 1e−6).
+
+| Configuration | $`h_{lim}`$ | $`H_1`$ (m) | S_grnd at 30 h (m) | Analytical (m) | Item 2 | Total evapotranspiration (mm) | Item 3 | Item 4 |
+|---|---|---|---|---|---|---|---|---|
+| a | 0.02 m | 0.048097110151 | 0.004714240310 | 0.004714240310 | 2.57e−13 | 45.980 | 6.11e−9 | 1.76e−8 |
+| b | 0.1 m | 0.049697000110 | 0.028104917789 | 0.028104917789 | 1.00e−13 | 22.590 | 1.56e−8 | — |
+| c | None | 0.047694444444 | 0 | 0 | 2.10e−13 | 50.694 | 0 | — |
+
+Item 1: Log.txt and evap.csv of configuration a are byte-identical to the reference.
+
+- In all 3 configurations the deviation over the 57 rows is at most 2.6e−13, at most 1.2e−14 m in absolute terms (the last
+  printed digit of the Log). There is a margin of more than 3 orders of magnitude to the tolerance 1e−9.
+- Configuration a falls below $`h_{lim}`$ at 15.55 h and switches to exponential decay from there. Configuration c reaches 0 at
+  25.35 h and stays at 0 afterwards (it does not go negative).
+- The total evapotranspiration over 30 hours is a 45.980 mm, b 22.590 mm and c 50.694 mm (all of the rain); the stronger the
+  reduction, the more water stays in the subsurface.
+- The storage at the end of the rain (1 h) is a 48.403 mm, b 49.502 mm and c 48.000 mm. Configuration c follows
+  $`P_{held} - Et`$: 50 − 2 = 48 mm, and 50.694 − 3 = 47.694 mm at 1.5 h. Configuration b increases by 0.195 mm between 1 and
+  1.5 h. The rain in these 0.5 h is the 0.694 mm until 61 min, and the net evapotranspiration 0.694 − 0.195 = 0.499 mm
+  matches $`E K_s \times 0.5`$ h ≈ 0.50 mm reduced by $`K_s`$ ≈ 0.5.
+- Unfavourable point: the surface substance mass_surface_g in wq.csv stays at 1.3888889 g from 0.5 h to the end. It equals
+  one step of rain at 50 mm/h (0.27 % of the rain's substance), while the surface water is 0 (S_surf = 0). The cause of why
+  it remains has not been isolated. The ledger closes as a sum, so item 4 passes.
+- Item 3 is the balance at a single time, 30 hours, and takes the total rain from the water-quality ledger.
+
+## Limitations
+
+- The reduction acts only on the groundwater stage. Evaporation from the canopy, the surface water and pond surfaces is not
+  reduced (there is no surface water in this check).
+- $`h_g`$ is the storage of the whole layer 1 and has no vertical distribution. Root depth, soil water retention, a state with
+  only the top layer wet, and the difference between bare-soil evaporation and transpiration cannot be represented, so
+  $`h_{lim}`$ is a value to be calibrated against observations such as dry-season discharge
+  ([rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md) §3).
+- Only the constant potential evapotranspiration (`f_evmodel = 1`) and the bucket subsurface are used. Other modes of potential
+  evapotranspiration, `evap_kc`, groundwater with Green-Ampt or lateral flow, and cells with a building porosity are not
+  included.
+- Only the time step of 10 s is run. Independence from the time step is a property of the equations and is not run with other
+  steps.
+- The storage during the rain is not judged (the agreement of configuration c with $`P_{held} - Et`$ is not part of the pass
+  criteria either).
+- Configurations b and c are not compared with a reference. `Run_MPI.sh` runs only configuration a.
+- This check is not run in CI (ci.yml, nightly.yml).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (3 runs; about 2 seconds of elapsed time)
+./Run_MPI.sh 2      # MPI (configuration a only; N ranks, default 2)
+python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py en, into en/figs/)
+```
+
+Log.txt and evap.csv of configuration a are compared with the reference. `Run.sh` judges pass or fail by items 1–4.
+`Run_MPI.sh N` runs only configuration a with N ranks (default 2), compares Log.txt and evap.csv with the serial reference
+under the same conditions (ULP = 0, the 6th token excluded) and judges items 2–4. Fig.py reads the results of `Run.sh`
+and computes the analytical solution and the deviation with the functions of `Check_evapdry.py`.
+
+| File | Contents |
+|---|---|
+| `param.txt`, `param_b.txt`, `param_c.txt` | Configurations a, b, c (evap_hglim = 0.02 m, 0.1 m, none) |
+| `Run.sh`, `Run_MPI.sh` | Runs and judgement (items 1–4) |
+| `Check_evapdry.py` | Items 2–4 (`decay`, `evbal`, `ledger`) |
+| `Fig.py` | Figures 1 and 2 |
+| `reference/` | Reference of Log.txt and evap.csv of configuration a |
+| `result/`, `result_b/`, `result_c/` | Log.txt, evap.csv, wq.csv and the H and C maps (bil) |
+| `Screen.log`, `Screen_b.log`, `Screen_c.log` | Screen records |
+
+## Related documents
+
+- [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap) — settings of evapotranspiration and `evap_hglim`
+- [Rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md) — equations of potential evapotranspiration and of the reduction by the dryness of the soil (§3)
+- developer.md §27 (evapotranspiration), §27.2 (design of the reduction and this check), §82.2 (how the rain intensity is held) (in Japanese)
+- Related checks: [test/icevap](../../icevap/en/README.md) (default of the constant evapotranspiration), [test/gwdefault](../../gwdefault/en/README.md) (defaults of the bucket)
+
+## References
+
+[^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
+[^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.

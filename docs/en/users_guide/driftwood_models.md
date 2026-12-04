@@ -165,9 +165,11 @@ $`k\tau = E/(1-E)`$ so that this equals $`E`$, the amount captured in one step i
 moment; applied after the advection, it means "stop all the wood that has entered". Capture
 is applied after
 the recruitment (① ②) and before the grounding deposition (③). In a steady uniform flow
-along a grid axis, the captured share equals $`E`$ even with the discretization that applies
-advection and capture in turn. With changing or oblique flow it is an approximation; the
-verification case gives 0.304 for $`E = 0.3`$.
+along a grid axis (constant velocity and time step), the captured share is $`E`$ in the equations
+even with the discretization that applies advection and capture in turn. With changing or oblique
+flow it is an approximation. The verification case (a straight channel along an axis) gives 0.304
+for $`E = 0.3`$, and 0.303 when the flow starts as uniform flow, so about 1 % more is captured. The
+cause of this difference has not been identified ([test/driftwood](../../../test/driftwood/en/README.md)).
 
 **Wood catching more easily as the jam grows (own).** Logs that are already caught hold the
 logs that follow, so the capture ratio rises as the jam grows. When `dw_jamgrow` is given, the
@@ -201,7 +203,7 @@ w_j = w_{\text{full}} + (A - A^*) \quad (A > A^*),
 ```
 
 $`A^*`$ is the amount that arrives before the capture ratio becomes 1. In the verification
-cases the jammed share agrees with this solution within 1 % (§7).
+cases the jammed share is 0.5–1.0 % larger than this solution (§7).
 
 **Drag of the jam.** The jam is treated as a porous obstruction. Following the idea that the
 momentum loss by a wood jam is a drag proportional to the log diameter, the degree of packing
@@ -335,7 +337,7 @@ The limits of this formulation are as follows.
 
 ## 7. Verification cases
 
-- [test/driftwood](../../../test/driftwood/en/README.md): volume conservation, transport and deposition for both erosion entrainment and hydraulic recruitment, and comparison of saved states from split and uninterrupted runs. Capture and jamming at structures are checked in a straight channel: volume conservation (including the jam), agreement of the backwater from the drag of the jam with the solution of the gradually-varied-flow equation above (ratio of the rises 1.003; 0.982 where the packing limit is active), the capture ratio (0.304 for 0.3), the capture ratio rising with the jam through `dw_jamgrow` (jammed shares 0.439 and 0.933 for the solutions 0.4345 and 0.928 above), byte identity of the flow with `f_dwjam = 0` with a run without driftwood, and split continuation. The loss at a culvert inlet is checked in a set-up that drains an upstream pool through a single culvert: the discharge obtained from the decrease of the storage agrees with the discharge law including the loss of the jam at that time (within 0.04 % in the weir regime with $`C_A`$ = 6.2, and within 0.12 % through the full-pipe and weir regimes with $`C_A`$ = 0.74), the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood, and split continuation. The capture at the inlet is checked in a set-up with a culvert that draws 15 % of the main flow: the jammed share (0.1503) agrees with the share of the water drawn (0.1505).
+- [test/driftwood](../../../test/driftwood/en/README.md): volume conservation, transport and deposition for both erosion entrainment and hydraulic recruitment, and comparison of saved states from split and uninterrupted runs. Capture and jamming at structures are checked in a straight channel: volume conservation (including the jam), agreement of the backwater from the drag of the jam with the solution of the gradually-varied-flow equation above (ratio of the rises 1.005; 0.986 where the packing limit is active), the capture ratio (0.304 for 0.3), the capture ratio rising with the jam through `dw_jamgrow` (jammed shares 0.439 and 0.933 for the solutions 0.4345 and 0.928 above), byte identity of the flow with `f_dwjam = 0` with a run without driftwood, and split continuation. The loss at a culvert inlet is checked in a set-up that drains an upstream pool through a single culvert: the discharge obtained from the decrease of the storage agrees with the discharge law including the loss of the jam at that time (within 0.04 % in the weir regime with $`C_A`$ = 6.2, and within 0.12 % through the full-pipe and weir regimes with $`C_A`$ = 0.74), the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood, and split continuation. The capture at the inlet is checked in a set-up with a culvert that draws 15 % of the main flow: the jammed share (0.1510) agrees with the share of the water drawn (0.1512).
 - [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md): backwater and bypass flooding from driftwood jammed at a bridge (comparison of no driftwood, a jam that does not act on the flow and a jam with drag; spread from the capture assumption and the packing ratio; the relation between the jam volume and the backwater compared with the gradually-varied-flow formula above).
 - [examples/timberyard](../../../examples/timberyard/en/README.md): timber influx from a log yard by storm surge (comparison of countermeasures: delaying the release, moving the yard away, raising the seawall; a supplement compares the deposition parameters; the impact-force postprocessing).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): coastal forest and log yard in a tsunami, chained with house destruction (supplement).

@@ -1,207 +1,342 @@
-# test/wfcurrent — verification of the action of the coastal wave field on the flow (wf_flow of fn_wavefield; stage W2)
+# test/wfcurrent — Action of the wave field on the flow: balances of set-up, longshore current and roller
 
 > English mirror of test/wfcurrent/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-Verification of stage W2, in which the coastal wave field ([User's Guide
-chapter](../../../docs/en/users_guide/wavefield.md), developer.md §90) acts on the
-shallow-water flow (radiation-stress forcing, the roller, the GLM Stokes drift, wave-current
-bed friction and the lateral Neumann flow boundary). The two-way coupling with the
-action of the current on the waves (stage W3, `f_wf_current`) is checked too (`param_cur.txt`).
-The results are compared with theoretical solutions, closed-form balances and conservation
-laws, and the results of `param.txt` are also compared with the reference Log.txt,
-E9998.txt and v9998.txt (within one unit of the last printed digit or a relative 1e-6: on a
-machine with a different CPU from the one that made the reference, the vectorization of
--march=native changes the last digits; developer.md §90.18, Japanese. On the same machine,
-`ULP=0 RTOL=0 FILES="Log.txt wavefield.csv E9998.txt v9998.txt" ./Run.sh` compares bit for bit).
+Waves are sent onto a beach of slope 1/80, and the mean water level (set-down and set-up) and the longshore current
+driven by the radiation stress of the wave field are compared with theoretical formulas and with the momentum balance of
+each cell. The test also checks the roller, the GLM Stokes drift, wave-current bed friction, the lateral Neumann boundary,
+the action of the current on the waves (two-way coupling), the diffusion term and the horizontal mixing by wave breaking,
+the orientation of the grid and the restart. The mechanisms are in "Action on the flow" of the
+[coastal wave field](../../../docs/en/users_guide/wavefield.md) chapter and in §6 of its [notes](../../../docs/en/users_guide/wavefield_models.md).
 
-## Configuration
+The set-down agrees with the formula of Longuet-Higgins & Stewart within 0.081 mm (0.17 % of the set-down of 48.6 mm at
+the breaker line), and the slope of the set-up in the surf zone is 0.95 to 0.99 times the value of Bowen et al. The
+longshore current agrees with the per-cell closed form within 0.87 % of the maximum velocity on the uniform depth and
+within 2.8 to 2.9 % on the beach, and the ratio of the integral momentum balance is 0.9863 to 1.0055.
 
-A beach of uniform slope 1/80 (`make_z.py`; the same profile as test/wfshoal, 120 × 8 cells,
-Δx = Δy = 10 m). The west (i = 1) is offshore with the incident waves, and the shoreline is at
-x = 1100 m. The north and south sides are lateral Neumann for both waves and flow
-(`wf_bc_side` = 2, `f_bc_n` = `f_bc_s` = 3), and the offshore flow side is long-wave radiation.
+## Setup
 
-| Configuration | File | Content |
+![Setup: plan, cross-shore section and the grid rotated by 90°](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan of the base case (vertical scale ×3). Random waves enter from the west travelling 20° north
+of east and drive a northward longshore current. The north and south sides are lateral Neumann for both waves and flow and
+represent a coast that continues indefinitely alongshore. The checks use the central row j = 4. (b) Cross-shore section.
+A beach of uniform slope 1/80 with the shoreline at x = 1100 m. The dashed line is the flat bed of the flat configuration
+(depth 5 m). (c) The configurations on the grid rotated by 90° (north is offshore, east and west are lateral Neumann).
+
+| Item | Value |
+|---|---|
+| Domain | 1200 m × 80 m (120 × 8 cells, Δx = Δy = 10 m). Rows j are counted from the north |
+| Topography | Beach of uniform slope 1/80, $`z = (x - 1100)/80`$ (`z.txt`). Depth of the offshore cell 13.6875 m |
+| Flow boundaries | West: long-wave radiation (reference level 0). North and south: lateral Neumann (`f_bc_n = f_bc_s = 3`). East: land (dry) |
+| Wave boundaries | `wf_bc_side = 1, 0, 2, 2` (incident in the west, absorbing in the east, lateral Neumann in the north and south) |
+| Offshore waves | Random waves $`H_{m0}`$ = 1 m, T = 8 s, direction of travel 20°, spreading 20°, 40 direction bins |
+| Wave field | Quasi-steady (default), solved again every `dt_wave` = 60 s. `wf_tol` = 1e-7, force ramp-up `wf_tramp` = 100 s |
+| Flow | dt = 0.5 s, roughness n = 0.025, `f_opening_dynamic = 2` (the reason is in Limitations) |
+| Wave action | `wf_flow = 2` (force, GLM, wave-current friction) with the roller (β = 0.1) |
+| Duration | 3600 s. The checks use the central row of the final output (`*9998.bil`) |
+
+There are 12 configurations (parameter files); the item numbers are those of Pass criteria.
+
+| Configuration | Difference from the base | Items |
 |---|---|---|
-| Base | `param.txt` | Random waves H_m0 = 1 m, T = 8 s, direction of travel 20°, spreading 20°. `wf_flow = 2` with the roller (default). One hour. Also the straight run for the restart check (save_all) |
-| No roller | `param_long.txt` | As the base without the roller |
-| Setup | `param_setup.txt` | Regular waves H = 1 m, T = 8 s, normal incidence. `wf_flow = 1` (forcing only). The lower bound of the friction velocity is vv = 0.2 m/s to damp the start-up seiche |
-| Uniform depth | `param_flat.txt` | A flat bed 5 m deep with a wall in the east. Random waves H_m0 = 1.5 m at a direction of travel of 30°; the alongshore forcing comes only from the dissipation of bottom friction f_w = 0.05. `wf_flow = 2` without the roller. Roughness n = 0.05 (a spin-up time scale of about 10 minutes) |
-| Grid rotated by 90° | `param_rot.txt` | The base case on a grid rotated clockwise by 90° (8 × 120; north is offshore and the east and west sides are lateral Neumann) |
-| Two-way coupling | `param_cur.txt` | The base case with the action of the current on the waves (`f_wf_current = 1`; stage W3). The longshore current changes the waves (Doppler shift, refraction and transport by the current), and the waves drive the longshore current |
-| Diffusion term | `param_diff.txt` | The base case with the diffusion term of a constant eddy viscosity ν = 0.5 m²/s (`f_diffusion_term = 1`). The diffusion of the cells touching the lateral Neumann sides and of the boundary faces is computed with mirror cells (developer.md §90.12) |
-| Diffusion term on the rotated grid | `param_rotdiff.txt` | The diffusion-term case on a grid rotated clockwise by 90° (diffusion at the lateral Neumann sides W and E; under MPI the sides cross the rank interfaces) |
-| Horizontal mixing by wave breaking | `param_mix.txt` | The base case with the horizontal mixing by wave breaking (`wf_break_visc = 1` of `&list_enc`). The eddy viscosity ν_w = M h (D_r/ρ)^{1/3} (Battjes 1975; the same form as nuhfac of XBeach) is added to ν of the diffusion term |
-| Restart | `param_rt1.txt` → `param_rt2.txt` | The base case saved at 90 s (during the ramp-up, between wave-field updates), restored and continued to 3600 s |
-| Invalid setting | `param_bad.txt` | `wf_flow = 3` (must stop) |
+| base `param.txt` | — | 1, 4, 5, 9, 10 |
+| setup | Regular waves H = 1 m at normal incidence. `wf_flow = 1` (force only), no roller, lower bound of the friction velocity vv = 0.2 m/s | 2 |
+| flat | Flat bed 5 m deep with a wall in the east. $`H_{m0}`$ = 1.5 m at 30°, bottom friction $`f_w`$ = 0.05, no roller, n = 0.05, `f_opening_dynamic` default (3) | 3 |
+| long | No roller | 4, 5 |
+| cur | Action of the current on the waves `f_wf_current = 1` | 4, 6 |
+| diff | Diffusion term with a constant eddy viscosity ν = 0.5 m²/s | 7, 9 |
+| mix | Horizontal mixing by wave breaking `wf_break_visc = 1` (`&list_enc`) | 8 |
+| rot, rotdiff | The base and diff on a grid rotated clockwise by 90° (8 × 120, `z_rot.txt`) | 9 |
+| rt1 → rt2 | The base saved at 90 s, restored and continued to 3600 s | 10 |
+| bad | `wf_flow = 3` | 11 |
 
-## Checks (Check_wfcurrent.py)
+The vv of setup damps the start-up seiche within one hour (the steady balance does not depend on friction). In flat,
+almost no waves break, only the dissipation of bottom friction makes the alongshore force, and the roughness sets the
+spin-up time scale to about 10 minutes.
 
-- **Setup** (setup): at the steady state at rest, the per-face discrete balance
-  g_e (η_{i+1} − η_i)/Δx = (F_i + F_{i+1})/(2ρ h_f) (h_f is the mean depth of the two cells,
-  g_e the steep-slope gravity correction) holds within a residual of 2% + 5e-6 m/s². Offshore
-  of breaking, the set-down agrees with η = −H²k/(8 sinh 2kh) (Longuet-Higgins & Stewart
-  1962; relative to the offshore boundary cell) within 2% of the set-down at the breaker
-  line, and in the surf zone the slope dη/dx = K dz/dx is within −8% to +4% of
-  K = 1/(1 + 8/(3γ²)) = 0.186 of Bowen et al. (1968) (slightly smaller than the shallow-water
-  limit because of the finite depth and the Miche-type breaking wave height). Uniform
-  alongshore.
-- **Longshore current on a uniform depth** (flat): no refraction and uniform alongshore.
-  The model v agrees within 2% of the maximum velocity with v = v_S + v_E, where v_E solves
-  the per-cell alongshore momentum balance F_y/(ρh) = g n² |V_E| v_E / h^{4/3}
-  (v_E = v − v_S, |V_E| = √(u_E² + v_E² + (1.16 u_rms)²)) in closed form; the integral
-  alongshore momentum balance Σ F_y = Σ τ_y holds within 2%, and the current flows north in
-  every cell. Cross-shore, the per-face balance g Δη/Δx = F_x/(ρh) + friction of the undertow
-  u^E = −u^S holds within 1% (the undertow friction is about 23% of the setup gradient). The
-  GLM Lagrangian velocity u^L ≈ 0.
-- **Longshore current on the beach** (long, roller): the integral alongshore momentum
-  balance Σ F_y = Σ τ_y holds within 2%, the per-cell closed form within 5% of the maximum
-  velocity (the share by which the oblique ENC faces and advection smooth the sharp change
-  of forcing at the onset of breaking), the maximum of the longshore current lies in the
-  surf zone, the flow offshore of the surf zone (breaking dissipation below 0.1% of its
-  maximum) is within 1% of the maximum, the rows including those at the lateral Neumann
-  sides differ by less than 1% of the maximum, and u^L ≈ 0. With the roller, the peak of
-  the forcing moves shoreward by at least one cell and the centroid of the longshore current
-  by at least 3 m, the roller energy budget (breaking in the ledger + removal by the limit =
-  Σ 2βgE_r/c + outflow at the shoreline) closes within 1%, and the roller energy exists only
-  in the surf zone.
-- **Grid rotated by 90°** (rot): the base result mapped from cell (i, j) to (9 − j, i), with
-  the eastward u becoming the southward v and the y components (south positive) becoming the
-  x components with the sign reversed, agrees with the water level, velocities, forcing,
-  Stokes drift and roller of the rotated grid (water level 1e-4 m, velocities 1e-3 of the
-  maximum). A check of the lateral Neumann boundary on the W and E sides and of the sign
-  convention of the y direction (agreement at the rounding level, since the order of
-  operations differs).
-- **Two-way coupling** (cur): the same checks of the longshore current on the beach as the base
-  case (per-cell closed form within 5% of the maximum velocity, integral momentum balance within
-  2%, alongshore uniformity, u^L ≈ 0) and the roller energy budget within 1% (the roller is also
-  carried by the current and its phase speed is the intrinsic σ̄/k̄; the breaking in the ledger is
-  in action × ω, so it is converted to energy with σ/ω weighted by the distribution of breaking).
-  The action of the current changes the wave height by 1e-4 to 5% (the action is effective), and
-  the wave ledger (action × ω) closes.
-- **Diffusion term** (diff): the rows including those at the lateral Neumann sides differ by
-  less than 1e-4 m in water level and 1% of the maximum velocity (without the diffusion of the
-  side cells the uniformity broke down from the inflow side and the run diverged), the integral
-  alongshore momentum balance Σ F_y = Σ τ_y holds within 2% (diffusion only redistributes
-  momentum across the shore; the per-cell closed form does not hold), and compared with the
-  base case the maximum of the longshore current drops by 1 to 20% and the spread of the profile
-  (the standard deviation of the cross-shore position weighted by |v|) grows by at least 2%.
-  The result on the grid rotated by 90° (param_rotdiff) agrees within the same tolerances as rot
-  (diffusion at the W and E sides).
-- **Horizontal mixing by wave breaking** (mix): the output eddy viscosity Wnu agrees within 1e-4 of
-  its maximum with ν_w = M h (D_r/ρ)^{1/3} assembled from the output roller energy E_r and the depth
-  (D_r = 2βgE_r/c, c the phase speed of the representative period), and its maximum lies in the
-  surf zone (a cell where the breaking dissipation is at least 50% of its maximum). As in the check
-  of the diffusion term (diff), the rows are uniform alongshore (Wnu too), the integral momentum
-  balance holds within 2%, and the maximum of the longshore current drops by 1 to 30% while the
-  spread of the profile grows by at least 2%.
-- **Restart** (Run.sh): state.dat, swflow_enc.dat, wavefield.dat and the final fields of the
-  split run are byte-identical to the straight run (the ramp-up of the forcing, the forcing
-  held between quasi-steady updates and the continuation of the roller state).
-- **Invalid setting** (Run.sh): `wf_flow = 3` stops with the reason.
+## Theory
 
-## Running
+**Radiation stress and force.** The radiation stress $`S_{ij}`$ is computed from the energy of the direction bins $`E_m`$
+and the roller energy $`E_r`$, and the wave force is its divergence[^lhs64]. On each face of the shallow-water flow, the
+mean of the forces of the two cells is projected on the direction of the face, divided by the mean depth $`h_f`$ of the two
+cells and added as an acceleration (this projection is specific to ENCflow).
 
-```bash
-make
-./Run.sh          # serial + reference comparison + checks (about 2 minutes with one thread)
-./Run_MPI.sh 4    # MPI (np ≤ 4). ULP=1 and RTOL=1e-6 against the reference; the rotated grid, the two-way coupling, the diffusion term (and its rotated grid) and the horizontal mixing byte-identical to np = 1; restart also under MPI
+```math
+F_i = -\frac{\partial S_{ij}}{\partial x_j},
+\qquad S_{xy} = n\sum_m E_m\cos\theta_m\sin\theta_m\,\Delta\theta + E_r\cos\bar\theta\sin\bar\theta
 ```
 
-## Verification record (2026-10-27; gfortran 13.3 / Open MPI 4.1.6, Ubuntu 24.04)
+**Set-up.** For waves at normal incidence and a flow at rest in the steady state, the water-level gradient balances the
+force on each face. $`g_e`$ is the default steep-slope gravity correction of the shallow-water flow. Offshore of breaking,
+the mean water level drops (set-down)[^lhs64]; in a surf zone of saturated breaking, where the wave height is proportional
+to the depth, the water-level gradient in the shallow-water limit is proportional to the gradient of the still-water
+depth[^bowen68].
 
-For the setup, the residual of the per-face discrete balance is 0.00 of the tolerance
-(111 faces), the set-down offshore of the breaker line (i = 94) is −48.65 mm in the model
-and −48.57 mm by Longuet-Higgins & Stewart (maximum difference offshore of the surf zone
-0.078 mm), and K of the surf-zone slope is 0.1766 to 0.1834 (12 cells; Bowen et al. 0.1858).
-The longshore current on the uniform depth has a maximum of 0.0555 m/s, differs from the
-per-cell closed form by 0.87% of the maximum, has an integral ratio Σ τ_y/Σ F_y = 0.986, a
-residual of the cross-shore per-face balance of 3.4e-4 (the undertow friction is 23 to 24%
-of the setup gradient) and a maximum u^L of 6.8e-6 m/s. The longshore current on the beach
-has, without the roller, a maximum of 0.224 m/s, a difference from the closed form of 3.2%,
-an integral ratio of 1.000 and a row difference of 7.1e-5 m/s (0.03% of the maximum); with
-the roller, a maximum of 0.229 m/s, a difference of 3.0%, a ratio of 0.998 and a row
-difference of 5.4e-5 m/s (0.02%); the peak of the forcing moves shoreward by one cell and
-the centroid of the current by 7.1 m, and the residual of the roller energy budget is
-0.00%. On the rotated grid the water level differs by 1.0e-5 m and the velocities by
-6.0e-5 m/s (2.6e-4 of the maximum). The two-way coupling (stage W3) has a maximum of
-0.229 m/s, a difference from the closed form of 2.99%, a ratio of 0.998 and a row difference
-of 3.5e-5 m/s; the residual of the roller energy budget is 0.01%, the current changes the
-wave height by at most 0.17% and the peak of the longshore current by −0.07%, and the
-residual of the wave ledger (action × ω) is 1.1e-7 of the inflow. The restart continuation
-is byte-identical to the straight run. With `-Og -fcheck=all` the serial run and np = 2 agree
-(no out-of-bounds access); with release builds np = 1, 2 and 4 are ULP=0 against the serial
-reference, and the rotated grid and the two-way coupling are byte-identical to np = 1.
+```math
+g_e\,\frac{\eta_{i+1} - \eta_i}{\Delta x} = \frac{F_i + F_{i+1}}{2\rho h_f},
+\qquad \eta = -\frac{H^2 k}{8\sinh 2kh},
+\qquad \frac{d\eta}{dx} = K\,\frac{dz}{dx},\quad K = \frac{1}{1 + 8/(3\gamma^2)} = 0.1858
+```
 
-The diffusion term (added 2026-10-28; developer.md §90.12) has row differences of 1.4e-5 m in
-water level and 2.0e-5 m/s in velocity, an integral momentum ratio of 0.997, a peak longshore
-current lower by 3.7% (0.2287 → 0.2202 m/s) with a profile spread larger by 5.6%, and differences
-from the grid rotated by 90° of 1.0e-5 m in water level and 8.8e-5 m/s in velocity (with the
-version before the fix the same case diverged in 39 minutes). With release builds np = 1, 2 and 4
-are ULP=0 against the serial reference and the diffusion term (and its rotated grid) is
-byte-identical to np = 1; with `-Og -fcheck=all` the serial run and np = 2 agree.
+$`K`$ follows from $`H = \gamma h`$ and the shallow-water $`S_{xx} = 3E/2`$. At a finite depth $`S_{xx}`$ is smaller
+than in the shallow-water limit, so the $`K`$ of the model is slightly smaller than the value of Bowen et al. (the reason
+the tolerance is the asymmetric −8 % to +4 %).
 
-The horizontal mixing by wave breaking (added 2026-10-28; developer.md §90.13) has a largest
-difference between the output Wnu and the assembled ν_w of 2.4e-7 of the maximum, a maximum of
-0.54 m²/s inside the surf zone (i = 94, where the breaking dissipation is 75% of its maximum), row
-differences of 1.1e-5 m in water level, 2.2e-5 m/s in velocity and 1.6e-6 m²/s in Wnu, an integral
-momentum ratio of 1.004, and a peak longshore current lower by 3.3% (0.2287 → 0.2212 m/s) with a
-profile spread larger by 3.8%. With release builds np = 1, 2 and 4 are ULP=0 against the serial
-reference and the mixing is byte-identical to np = 1; with `-Og -fcheck=all` the serial run and
-np = 2 agree; the restart continuation saved at 90 s is byte-identical to the straight run.
+**GLM and wave-current friction.** The flow velocity is read as the Lagrangian mean $`\mathbf u^L`$, and the bed
+friction acts on the Eulerian velocity $`\mathbf u^E = \mathbf u^L - \mathbf u^S`$[^am78][^walstra00]. The friction speed
+includes the orbital velocity[^ruessink01]. On a beach closed in the cross-shore direction $`u^L \approx 0`$, and
+$`u^E = -u^S`$ is the undertow.
 
-The fix of the advection term of the lateral Neumann boundary faces (added 2026-10-29; developer.md
-§90.19: the control volume of a boundary face is computed reading the mirror outside the grid) changes
-the results at the rounding level (S in Log.txt of param.txt by a relative 7.7e-8, E9998 and v9998 by
-one unit of the last printed digit), and the reference was updated. The row difference of the
-uniform-depth case drops from 9.59e-5 to 3.29e-5 m/s; on the beach the row differences are 6.0e-5 m/s
-without the roller, 3.4e-5 m/s with it and 3.0e-5 m/s with the two-way coupling. All checks pass;
-with release builds np = 1, 2 and 4 are ULP=0 against the serial reference, and with `-Og
--fcheck=all` the serial run and np = 2 agree (np = 2 and 4 for the grid rotated by 90°).
+```math
+\mathbf u^S = \frac{\sum_m E_m\hat{\mathbf e}_m\,\Delta\theta + 2E_r\,\hat{\mathbf e}_{\bar\theta}}{\rho h c},
+\qquad \frac{\boldsymbol\tau_b}{\rho} = \frac{g n^2}{h^{1/3}}\sqrt{\lvert\mathbf u^E\rvert^2 + (1.16\,u_{rms})^2}\;\mathbf u^E
+```
 
-With the switch of the default of f_opening_dynamic from 2 to 3 (added 2026-10-31; developer.md §68.41)
-the momentum checks of the longshore current on the beach (uniform slope 1/80, Δx = 10 m) fail with 3:
-without the roller the difference from the closed form is 6.3% and the integral ratio Σ τ_y/Σ F_y is
-0.953, with the roller 7.7% and 0.948, with the two-way coupling 7.7% and 0.948, the ratio with the
-diffusion term is 0.947 and with the horizontal mixing 0.953 (the uniform-depth case, the setup, the
-agreement of the rotated grid, the roller budget and the wave ledger pass as with 2). On a uniform slope
-3 opens every diagonal opening (the same result as 0, no reassignment). Comparing Δx = 20, 10 and 5 m
-(dt = 1, 0.5 and 0.25 s, no roller), the integral ratio with 3 is 0.899, 0.953 and 0.976 (difference
-from the closed form 16.8, 6.3 and 3.3%), approaching 1 at first order in Δx, while 2 gives 0.993, 1.000
-and 0.999 (4.8, 3.2 and 1.8%). For a flow along a slope the open diagonal openings carry a friction bias
-of first order in Δz/h, which the blocking of the upslope openings by 2 (s = Δz/h) cancelled. To keep
-the checks, the beach configurations (all but param_flat.txt) set f_opening_dynamic = 2 explicitly and
-the reference stays that of 2 (byte-identical to the one before the switch; with the release build np = 2 is
-ULP=0 against the serial reference and the whole set of Run_MPI.sh checks passes). The cause of the bias of
-the open diagonal openings itself, and its remedy, are left for later work (developer.md §68.41).
+**Closed form of the longshore current.** In a steady state uniform alongshore, the alongshore momentum is balanced by the
+force and the friction alone. Solving for $`v_E = v - v_S`$ gives the per-cell closed form $`\hat v`$. With the diffusion
+term the momentum is redistributed cross-shore, so the per-cell formula does not hold and only the row integral
+$`\sum F_y = \sum \tau_y`$ remains.
 
-The switch of the defaults of the edge-depth cap and of the advection on side faces (added 2026-11-16;
-`f_dry_head_cap = 3` and `f_advection_lateral = 1`; developer.md §110.32) changes the results slightly (the
-integral ratio of the alongshore momentum Σ τ_y/Σ F_y goes from 1.0018 to 1.0019 without the roller, from
-1.0000 to 1.0001 with the roller, from 1.0001 to 1.0002 with the two-way coupling and from 0.9983 to 0.9984
-with the diffusion term; the maximum of the longshore current stays at 0.2241 m/s without and 0.2289 m/s
-with the roller, the maximum Lagrangian cross-shore velocity without the roller goes from 2.9e-3 to
-2.3e-3 m/s, the differences from the grid rotated by 90° are 1.1e-5 m in E and 6.4e-5 of the maximum in v,
-the change of the wave height by the current effect is at most 0.17% and that of the peak longshore current
-−0.08%, and the spread of the profile with the diffusion term is +5.5%), and the reference was updated. All
-checks pass; with the release build np = 2 agrees with the serial reference (Log.txt, E9998, v9998) and the
-whole set of Run_MPI.sh checks passes.
+```math
+\hat v = v_S + \mathrm{sign}(R)\sqrt{a^2},
+\qquad a^2 = \frac{-A + \sqrt{A^2 + 4R^2}}{2},
+\qquad A = u_E^2 + (1.16\,u_{rms})^2,\quad R = \frac{F_y\,h^{1/3}}{\rho g n^2}
+```
 
-The switch of the defaults to the four values of the advection term (added 2026-11-21;
-`f_advection_donor = 4`, `f_advection_bend = 2`, `f_advection_lateral = 2` and `f_dry_head_cap = 4`;
-developer.md §114) changes the results slightly (the integral ratio of the alongshore momentum goes from
-1.0019 to 1.0020 without the roller, from 1.0001 to 1.0003 with the roller, from 1.0002 to 1.0003 with the
-two-way coupling and from 0.9984 to 0.9986 with the diffusion term; the maximum of the longshore current
-stays at 0.2241 m/s without and 0.2289 m/s with the roller, the maximum Lagrangian cross-shore velocity
-without the roller stays at 2.3e-3 m/s, the differences from the grid rotated by 90° are 4.3e-6 m in E and
-6.4e-5 of the maximum in v, the change of the wave height by the current effect is at most 0.17% and that
-of the peak longshore current −0.08%, and the spread of the profile with the diffusion term is +5.5%), and
-the reference was updated. In the beach configurations, the row differences of v, which should be uniform
-alongshore, grow from 6.1e-6, 2.7e-5 and 3.2e-5 to 1.3e-4, 2.5e-4 and 2.2e-4 m/s without the roller, with
-the roller and with the two-way coupling (about 0.1 % of the maximum of the longshore current; the bound is
-1 %). These differences come from the boundary faces of lateral Neumann sides not using the rules of the
-four values, a limit described in §4.4 of [Advection schemes](../../../docs/en/users_guide/advection.md).
-All checks pass; with the release build np = 1, 2 and 4 agree with the serial results of the same build
-(Log.txt, E9998, v9998).
+**Cross-shore balance (flat).** On each face the water-level gradient balances the sum of the force and the friction of
+the undertow. $`\bar V_E`$ is the mean friction speed of the two cells.
+
+```math
+g\,\frac{\Delta\eta}{\Delta x} = \frac{\bar F_x}{\rho h_f} - \frac{g n^2\,\bar V_E\,(\bar u - \bar u_S)}{h_f^{4/3}}
+```
+
+**Roller.** The energy of broken waves passes into the roller before it is dissipated[^svendsen84][^rb97]. The roller is
+carried in the mean wave direction at the phase speed $`c`$; in the steady state the breaking plus the cap removal of the
+wave ledger equals the roller dissipation plus the outflow at the shoreline.
+
+```math
+\nabla\cdot(c\,\hat{\mathbf e}_{\bar\theta}E_r) = D_b - D_r,
+\qquad D_r = \frac{2\beta g E_r}{c},
+\qquad \sum (D_b + D_{lim})\,\Delta x = \sum D_r\,\Delta x + c\,E_r\cos\bar\theta\,\Big|_{\mathrm{shore}}
+```
+
+In cur, $`c`$ is the intrinsic phase speed of the Doppler-shifted dispersion relation $`(\omega - kU_\theta)^2 = gk\tanh kh`$,
+and the breaking of the ledger, counted as action × ω, is turned into energy with $`\sigma/\omega`$ weighted by the
+breaking distribution ([test/wfdoppler](../../wfdoppler/en/README.md)).
+
+**Horizontal mixing by wave breaking.** With `wf_break_visc` = M, the eddy viscosity of wave breaking is added to ν of the
+diffusion term[^battjes75]. The form of the formula is the same as nuhfac of XBeach[^xbeach]; adding it to the background
+viscosity is a combination specific to ENCflow.
+
+```math
+\nu_w = M\,h\left(\frac{D_r}{\rho}\right)^{1/3}
+```
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`\eta`$, $`h`$, $`z`$ | Mean water level, depth, bed elevation | m |
+| $`H`$, $`H_{m0}`$, $`u_{rms}`$ | Wave height (regular waves), significant wave height (output Wh), rms orbital velocity (Wu) | m, m, m/s |
+| $`k`$, $`c`$, $`n`$ | Wavenumber, phase speed, ratio of group to phase speed | 1/m, m/s, — |
+| $`F_x`$, $`F_y`$ | Wave force (Wfx, Wfy; y positive southward) | N/m² |
+| $`u`$, $`v`$ | Flow velocity (Lagrangian mean; v positive southward) | m/s |
+| $`u_S`$, $`v_S`$ | Stokes drift velocity (Wsx, Wsy) | m/s |
+| $`E_r`$, $`D_b`$, $`D_{lim}`$, $`D_r`$ | Roller energy (Wr), breaking dissipation (Wb), removal by the cap, roller dissipation | J/m², W/m² |
+| $`\omega`$, $`\sigma`$, $`U_\theta`$ | Angular frequency 2π/T, intrinsic angular frequency, current component in the mean wave direction | 1/s, 1/s, m/s |
+| $`\gamma`$, $`\beta`$ | Breaker index (0.78), roller dissipation coefficient (0.1) | — |
+| $`\rho`$, $`g`$ | Density of sea water (1025), gravitational acceleration (9.8) | kg/m³, m/s² |
+| $`n`$ (friction formula) | Manning roughness | s/m^(1/3) |
+| $`\nu_w`$, M | Eddy viscosity of wave breaking (Wnu), its coefficient | m²/s, — |
+
+## Pass criteria
+
+`Run.sh` judges the following 11 items and passes when all hold. Items 2 to 9 are judged by `Check_wfcurrent.py` on the
+wave cells deeper than 0.1 m in the central row (j = 4) of the final output (uniformity over all rows).
+
+**1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`,
+`E9998.txt` and `v9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (the Runge
+column, the fourth of `Log.txt`, is excluded). $`a`$ is the run, $`b`$ the reference and $`q`$ the last printed digit. If
+`param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
+
+```math
+\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
+\quad\text{or}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+```
+
+**2. Set-up** (setup). Water-level difference between rows at most 1e-4 m. On the faces between two cells deeper than 0.1 m
+(111 faces), the residual of the face balance is at most $`0.02\,\lvert\mathrm{rhs}\rvert + 5\times10^{-6}`$ m/s². The start
+of breaking $`i_b`$ (the first cell with $`H \ge 0.98\,H_b`$, $`H_b = (0.88/k)\tanh(\gamma kh/0.88)`$) satisfies
+$`i_b > 11`$. With $`s_i = -H_i^2 k_i/(8\sinh 2k_ih_i)`$,
+
+```math
+\max_{1 \le i \le i_b - 2}\left\lvert(\eta_i - \eta_1) - (s_i - s_1)\right\rvert \le 0.02\,\lvert s_{i_b-2} - s_1\rvert,
+\qquad 0.92\,K \le \frac{\eta_{i+1} - \eta_{i-1}}{z_{i+1} - z_{i-1}} \le 1.04\,K
+```
+
+The right-hand condition applies to cells with $`i > i_b`$ and depths of 0.3 to 1.5 m (at least 5 cells).
+
+**3. Longshore current on the uniform depth** (flat). Row differences at most 1e-5 m in the water level and 1e-4 m/s in v,
+difference from the per-cell closed form $`\max\lvert v - \hat v\rvert \le 0.02\max\lvert v\rvert`$, integral ratio
+$`\lvert\sum\tau_y/\sum F_y - 1\rvert \le 0.02`$, $`v < 0`$ (northward) in every cell, relative residual of the
+cross-shore face balance (left minus right side of the formula in Theory, divided by the right side) at most 0.01, and
+$`\max\lvert u\rvert \le 0.01\max\lvert u_S\rvert`$.
+
+**4. Longshore current on the beach** (long, base, cur). Difference from the closed form at most $`0.05\max\lvert v\rvert`$,
+integral ratio within ±2 %, row differences of v at most $`0.01\max\lvert v\rvert`$, $`D_b`$ at the cell of the maximum
+(northward) v at least 50 % of the maximum $`D_b`$, $`\lvert v\rvert \le 0.01\max\lvert v\rvert`$ offshore of the first cell
+with $`D_b > 10^{-3}\max D_b`$, and $`\max\lvert u\rvert \le 0.05\max\lvert u_S\rvert`$.
+
+**5. Roller** (base and long). The cell of the maximum force $`F_y`$ is shoreward of that of long, and the centroid of the
+longshore current $`\sum x\lvert v\rvert/\sum\lvert v\rvert`$ moves at least 3 m shoreward. The residual of the roller budget
+in Theory is at most 1 % of the ledger (breaking_W + limit_W of the last row of `wavefield.csv` divided by the width of 80 m).
+The roller energy offshore (the cells of item 4) is at most 1 % of its maximum.
+
+**6. Two-way coupling** (cur). Besides items 4 and 5 (with the Doppler-shifted phase speed and the $`\sigma/\omega`$
+weighting), the maximum relative change of the wave height from the base is between $`10^{-4}`$ and 0.05, and the residual
+of the wave ledger (action × ω) is at most $`10^{-6}`$ of the inflow.
+
+**7. Diffusion term** (diff). Row differences at most 1e-4 m in the water level and $`0.01\max\lvert v\rvert`$ in v,
+integral ratio within ±2 %, reduction of the peak longshore current $`1 - \max\lvert v\rvert/\max\lvert v_{\mathrm{base}}\rvert`$
+between 0.01 and 0.2, and spread (standard deviation of the position weighted by $`\lvert v\rvert`$) at least 1.02 times
+that of the base.
+
+**8. Horizontal mixing by wave breaking** (mix). The output Wnu differs from $`\nu_w`$ built from the output $`E_r`$ and
+the depth by at most $`10^{-4}`$ of the maximum $`\nu_w`$, and $`D_b`$ at the cell of the maximum $`\nu_w`$ is at least 50 %
+of its maximum. Row differences at most 1e-4 m in the water level, $`0.01\max\lvert v\rvert`$ in v and
+$`10^{-3}\max\nu_w`$ in Wnu, integral ratio within ±2 %, reduction of the peak between 0.01 and 0.3, spread at least 1.02 times.
+
+**9. Grid rotated by 90°** (rot against base, rotdiff against diff). Cells $`(i, j)`$ are mapped to $`(9 - j, i)`$, the
+eastward components to southward and the southward components with the sign reversed to eastward; the maximum differences
+of the mapped fields are at most 1e-4 m in the water level, $`10^{-3}`$ of $`\max\lvert v\rvert`$ of the original grid in u
+and v, and $`10^{-3}`$ of the maximum of each field in Wh, Wr, Wfx, Wfy, Wsx and Wsy. This shows that the treatment of the
+lateral Neumann sides (mirror cells; specific to ENCflow) gives the same solution on the east and west sides.
+
+**10. Restart** (`Run.sh`). `state.dat`, `swflow_enc.dat` and `wavefield.dat` in `save_rt/` and `E9998.bil`,
+`v9998.bil` and `Wr9998.bil` in `result_rt2/` of rt1 → rt2 are identical byte for byte to the straight run (`save_all/`, `result/`).
+
+**11. Invalid setting** (`Run.sh`). `wf_flow = 3` stops with the message "wf_flow must be 0".
+
+## Results
+
+![Results: wave height, set-up, set-down, slope in the surf zone](figs/result_setup.png)
+
+**Figure 2** Central row of setup. (a) Height of the regular waves and saturated breaking γh. (b) Set-up in the surf zone
+and the slope of Bowen et al. (dashed). (c) Set-down offshore of breaking and the formula of Longuet-Higgins & Stewart.
+(d) Slope ratio K in the surf zone. The grey bands are the tolerances (±0.97 mm, −8 % to +4 %).
+
+![Results: longshore current and closed form, per-cell difference, horizontal mixing](figs/result_current.png)
+
+**Figure 3** Northward longshore current −v (central row). (a) flat and the closed form. (b) The base (roller) and long
+(no roller) on the beach with their closed forms. (c) Difference from the closed form divided by the maximum velocity (band:
+tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of base, diff and mix.
+
+| Configuration | Quantity | Value | Tolerance |
+|---|---|---|---|
+| setup | Residual of the face balance (111 faces) / tolerance | 0.00 | 1 |
+| setup | Maximum set-down difference (i ≤ 94; breaking starts at i = 96) | 0.081 mm | 0.97 mm |
+| setup | K in the surf zone (12 cells; Bowen 0.1858) | 0.1766 to 0.1834 | 0.1709 to 0.1932 |
+| flat | Difference from the closed form / integral ratio | 0.87 % (i = 117) / 0.9863 | 2 % / ±2 % |
+| flat | Relative cross-shore residual / max u ÷ max u_S | 2.48e-4 / 9.9e-6 ÷ 0.0336 | 1e-2 / 1 % |
+| long | Maximum v / difference from the closed form / integral ratio | 0.2241 m/s / 2.89 % (i = 89) / 1.0020 | — / 5 % / ±2 % |
+| base | Maximum v / difference from the closed form / integral ratio | 0.2289 m/s / 2.78 % (i = 90) / 1.0003 | — / 5 % / ±2 % |
+| base | Shift of the force peak and centroid / residual of the roller budget | +1 cell, +7.0 m / 0.00 % | > 0, 3 m / 1 % |
+| cur | Difference from the closed form / integral ratio / roller budget | 2.76 % / 1.0003 / 0.01 % | 5 % / ±2 % / 1 % |
+| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.71e-3 / 2.6e-7 | 1e-4 to 0.05 / 1e-6 |
+| diff | Integral ratio / peak reduction / spread | 0.9986 / 3.6 % / +5.5 % | ±2 % / 1 to 20 % / 2 % |
+| mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 5.7e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
+| rot, rotdiff | Water-level difference / v difference | 4.34e-6, 2.27e-5 m / 6.42e-5, 1.48e-4 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
+
+- The three regression files agree with the reference in every digit, the six restart files are identical byte for byte,
+  and `wf_flow = 3` stops.
+- The slope ratio K is 0.1766 at the offshore end (x = 985 m, h = 1.44 m) and 0.1834 at the shoreward end (x = 1095 m,
+  h = 0.32 m); the shallower, the closer to the shallow-water limit 0.1858 of Bowen et al. (Figure 2 (d)).
+- In flat the friction of the undertow carries 23 to 24 % of the set-up gradient. The GLM velocity $`u^L`$ is 1e-5 m/s and
+  represents the zero net cross-shore flux of the closed basin.
+- On the beach the difference from the closed form is largest at the outer edge of breaking (i = 89 to 90, x ≈ 890 m), where
+  the model flows faster (Figure 3 (c)). The difference is attributed to the advection on the diagonal faces of ENC smoothing
+  the longshore current sideways where the force rises sharply (numerical lateral mixing; developer.md §90.5); this run does not
+  isolate it. The peak current is about 2 % lower than the peak of the closed form (ratio 0.979).
+- The roller moves the force peak by 1 cell and the centroid of the longshore current by 7.0 m shoreward. The roller energy
+  budget closes as 4104.5 W/m = dissipation 4099.5 + outflow at the shoreline 5.1 W/m.
+- In cur the action of the current changes the wave height by up to 0.17 % and lowers the peak current by 0.08 %. The
+  longshore current is almost perpendicular to the wave direction and much slower than the group velocity, so the action
+  is weak in this configuration.
+- The diffusion term (diff) and the breaking mixing (mix) lower the peak current by 3.6 % and 3.2 % and widen the profile
+  by 5.5 % and 3.7 %. The maximum ν_w of mix is 0.54 m²/s in the surf zone (i = 94, $`D_b`$ 75 % of its maximum).
+- The row differences on the beach are 0.06 % (long), 0.11 % (base) and 0.10 % (cur) of the maximum v (tolerance 1 %). The
+  smallest margin is the v difference of rotdiff, at 0.67 of its tolerance.
+
+## Limitations
+
+- The theoretical comparisons cover only a beach uniform alongshore and a flat bed. Topography that varies alongshore
+  (groynes, rip-current circulations), flows not closed cross-shore and shallow bars are not checked.
+- With the default reassignment of openings `f_opening_dynamic = 3`, the longshore current along a beach of uniform slope
+  fails the criteria (in the comparison of developer.md §68.41, difference from the closed form 6.3 to 7.7 %, integral ratio
+  0.947 to 0.953). Setting 3 opens all diagonal openings on a uniform slope, and their friction has a bias of first order in
+  $`\Delta z/h`$; the integral ratio approaches 1 at first order in Δx, 0.899, 0.953 and 0.976 for Δx = 20, 10 and 5 m (0.993,
+  1.000 and 0.999 with 2). For this reason all configurations except flat set 2 explicitly. The cause of the bias and a remedy
+  are open.
+- On the lateral Neumann boundary faces the default combination of the advection term (`f_advection_donor = 4`,
+  `f_advection_lateral = 2`) does not act, so tiny alongshore differences spread from places where the flow changes sharply,
+  such as the shoreline (row differences about 0.1 % of the maximum v;
+  [advection term schemes](../../../docs/en/users_guide/advection.md) §4.4).
+- The 3 % difference from the closed form is attributed to lateral mixing by the advection on the diagonal faces of ENC
+  (developer.md §90.5) and should depend on the grid, but this test uses only Δx = 10 m and does not isolate it by changing the grid.
+- The form of the eddy viscosity of wave breaking follows the XBeach implementation and has not been checked against the
+  original paper of Battjes (1975). Only M = 1 is used.
+- On a machine whose CPU differs from the one that made the reference, the vectorization of `-march=native` shifts the last
+  digits and S in `Log.txt` changes by about 1e-7 relative. This is the reason for the tolerance (one last printed digit or
+  1e-6 relative) and for not comparing `wavefield.csv` (developer.md §90.18).
+- Only a weak action of the current on the waves is covered. Opposing and following currents and blocking are checked in
+  [test/wfdoppler](../../wfdoppler/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh            # serial + comparison with the reference + 11 items (about 3 minutes or less on one thread)
+./Run_MPI.sh 2      # MPI (2 ranks; 8 rows, so np ≤ 4)
+python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+```
+
+Pass or fail is decided by the comparison with the reference (item 1), by `Check_wfcurrent.py` (items 2 to 9) and by the
+comparisons inside `Run.sh` (items 10 and 11). On the same machine,
+`ULP=0 RTOL=0 FILES="Log.txt wavefield.csv E9998.txt v9998.txt" ./Run.sh` compares bit for bit. `Run_MPI.sh` runs long,
+rot, cur, diff, rotdiff, mix and the restart on N ranks with the same criteria, and compares the distributions and
+`wavefield.csv` of rot, cur, diff, rotdiff and mix byte for byte with a 1-rank run of the same binary. The reference is
+rebuilt with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md). The CI runs the case
+on every push serially and with MPI (np = 2), and nightly serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+
+| File | Contents |
+|---|---|
+| `make_z.py` | Generates the topography `z.txt` and `z_rot.txt` (the inputs are committed) |
+| `param.txt` and `param_*.txt` | Parameters of each configuration (12 files) |
+| `Run.sh`, `Run_MPI.sh` | Runs and criteria (items 1 to 11) |
+| `Check_wfcurrent.py` | Criteria (items 2 to 9; standard library only) |
+| `reference/` | `Log.txt`, `E9998.txt`, `v9998.txt` and `param.txt` to compare with, and the build record (`env/`) |
+| `Fig.py` | Figures 1 to 3 (uses the reading and dispersion functions of `Check_wfcurrent.py`) |
+| `result*/` | Results. The criteria use the final output (`*9998.bil`) |
+
+## Related documents
+
+- [Coastal wave field](../../../docs/en/users_guide/wavefield.md) — action on the flow (`wf_flow`), roller, force ramp-up, horizontal mixing by wave breaking, lateral boundaries
+- [Notes on the coastal wave field](../../../docs/en/users_guide/wavefield_models.md) §6 — formulas of the radiation stress, roller, GLM, horizontal mixing and lateral Neumann boundary
+- [Advection term schemes](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the advection defaults
+- developer.md §90.4 and §90.5 (implementation and verification of stage W2), §90.12 (diffusion term at lateral Neumann
+  sides), §90.13 (horizontal mixing by wave breaking), §90.18 (last digits on different CPUs), §90.19 (advection term on
+  lateral Neumann boundary faces), §68.41 (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
+- [test/wfshoal](../../wfshoal/en/README.md) (wave transformation), [test/wfdoppler](../../wfdoppler/en/README.md) (action of the current on the waves), [test/wfsed](../../wfsed/en/README.md) (longshore sediment transport)
+
+## References
+
+[^lhs64]: Longuet-Higgins, M. S. & Stewart, R. W. (1964) Radiation stresses in water waves; a physical discussion, with applications. Deep-Sea Research 11, 529–562. The set-down offshore is from Longuet-Higgins, M. S. & Stewart, R. W. (1962) Radiation stress and mass transport in gravity waves, with application to 'surf beats'. J. Fluid Mech. 13, 481–504.
+[^bowen68]: Bowen, A. J., Inman, D. L. & Simmons, V. P. (1968) Wave 'set-down' and set-up. J. Geophys. Res. 73(8), 2569–2577.
+[^am78]: Andrews, D. G. & McIntyre, M. E. (1978) An exact theory of nonlinear waves on a Lagrangian-mean flow. J. Fluid Mech. 89, 609–646.
+[^walstra00]: Walstra, D. J. R., Roelvink, J. A. & Groeneweg, J. (2000) Calculation of wave-driven currents in a 3D mean flow model. Proc. 27th ICCE, 1050–1063.
+[^ruessink01]: Ruessink, B. G., Miles, J. R., Feddersen, F., Guza, R. T. & Elgar, S. (2001) Modeling the alongshore current on barred beaches. J. Geophys. Res. 106(C10), 22451–22463.
+[^svendsen84]: Svendsen, I. A. (1984) Wave heights and set-up in a surf zone. Coastal Engineering 8, 303–329.
+[^rb97]: Reniers, A. J. H. M. & Battjes, J. A. (1997) A laboratory study of longshore currents over barred and non-barred beaches. Coastal Engineering 30, 1–22.
+[^battjes75]: Battjes, J. A. (1975) Modeling of turbulence in the surf zone. Proc. Symposium on Modeling Techniques, ASCE, San Francisco, 1050–1061. (Eddy viscosity of wave breaking ν = M h (D/ρ)^{1/3}; the form of the formula follows the nuhfac implementation of XBeach; the original paper has not been checked)
+[^xbeach]: Roelvink, D., Reniers, A., van Dongeren, A., van Thiel de Vries, J., McCall, R. & Lescinski, J. (2009) Modelling storm impacts on beaches, dunes and barrier islands. Coastal Engineering 56, 1133–1152. Formulations and defaults are from the XBeach manual (xbeach.readthedocs.io) and the public source code (params.F90).

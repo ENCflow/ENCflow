@@ -1,155 +1,637 @@
-# test/paddy — verification of the paddy tanks, resolved plots and outlet device laws of paddy-field storage
+# test/paddy — device laws of the outlets of paddy tanks and plots, water conservation, and combination with water quality and sediment
 
 > English mirror of test/paddy/README.md. The Japanese file is the master copy.
 
-This case verifies the subgrid tanks on the paddy area fraction of each cell and the device laws of the outlets of
-[paddy-field storage](../../../docs/en/users_guide/paddy.md) (`fn_paddy`; developer.md §127). The water balance of one
-plot has exact and reference solutions, so the mean ponding depths in the ledger `paddy.csv` of the model are
-compared with them. `Check_paddy.py` rewrites the device laws independently (the chord-width integral of a
-circular hole is computed directly by Gauss–Legendre quadrature, while the model uses a table and an expansion)
-and builds both a reference solution with the same explicit scheme and the exact solutions of the ordinary
-differential equations. For representation B, which resolves the plots on a grid of 5–10 m (`fn_pd_plot`;
-developer.md §127.8), the case checks the solution of the same single plot and the water tightness of the levees, the
-overflow, the backflow and the conservation of water with inflow from outside.
+[日本語](../README.md)
 
-## Configuration
+This case verifies [paddy-field storage and paddy-field dams](../../../docs/en/users_guide/paddy.md) (`fn_paddy`). The
+mean ponding depths in the ledger `paddy.csv` of the model are compared with the exact solutions of the ordinary
+differential equation of the water balance of a single plot and with reference solutions that `Check_paddy.py` computes
+after rewriting the device laws independently. For both the tanks on the area fraction of a cell (representation A; one-way
+and two-way) and representation B, which resolves the plots on a 5 m grid (`fn_pd_plot`), the case checks drainage,
+backflow, overflow and water conservation, and it checks the combination with water quality (`fn_wq`), sediment
+(`fn_geomorph`) and the catchment fraction (`fn_pd_catch`), save → restart, and 35 stops.
+
+The water-level board and the V-notch agree with the exact solutions to relative 9.2×10⁻⁵ and 1.3×10⁻⁴ (the error of the
+explicit scheme with dt = 2 s) and with the reference solutions of the same explicit scheme to the order of 10⁻¹⁵; the
+circular and rectangular holes and the separated type agree with the reference solutions by direct quadrature within
+relative 3.2×10⁻⁸. Water is conserved in the closed domain to 6.7×10⁻¹⁵ m. The drainage of a 3000 m² plot of
+representation B agrees with the exact solution of the weir to relative 8.65×10⁻⁴ (43 % of the tolerance 2×10⁻³), the
+check with the smallest margin of all.
+
+## Setup
+
+![Setup: schematic of the tanks, cross-section of the two-way mode, outlet devices and the plots of representation B](figs/setup.png)
+
+**Figure 1** Setup. (a) The tanks of representation A. The paddy fields of a cell are divided into class 1 with normal
+outlets and class 2 with paddy-field dams; the outlets are pipes under the levee that discharge to the surface (the shallow
+water flow on the non-paddy part of the cell). Water above the levee height moves to the surface at once, and the decrease
+in depth leaves the system. (b) The step-shaped cross-section of the two-way mode. Below the levee, the surface water lies
+only on the non-paddy area f. In tw_back, surface water 0.15 m deep flows back into the empty paddy fields and the levels
+even out at 0.06 m; in tw_fill, water 0.50 m deep above the levee fills the paddy fields in the first step and becomes
+0.338 m. (c) The outlet devices (blue is the water surface at a ponding depth of 0.25 m). (d)–(f) The plots of
+representation B (colours), levees (thick lines on the plot boundaries) and outlets (arrows). (d) In b_drain, two plots
+drain into the drain on the east; b_rw and b_rwc make the dashed column into channel cells 1 m wide. (e) b_tight has 5
+plots without outlets; the hatched cells start with a depth of 0.2 m. (f) b_back and b_ext are closed domains where the
+water outside the plots enters through the outlets (in b_ext also over the levees).
 
 | Item | Value |
 |---|---|
-| Domain and grid | 10 × 8 cells (Δx = Δy = 10 m), flat ground (z = 0). Two rows per rank even with np = 4 |
-| Boundaries | free outflow on all four sides (the drained water leaves the domain at once; the surface water depth is below 1.5 cm and the outlets are not submerged). param_mix.txt, param_wash.txt, param_splash.txt, param_tw_back.txt, param_tw_fill.txt and param_tw_flood.txt have walls on all four sides |
-| Paddy fields | every cell is a paddy field (area fraction 1). param_mix.txt has maps that change the area fraction, adoption ratio and void ratio by column |
-| Time | dt = 2 s, ledger every 600 s |
-| Resolved plots (`param_b_*.txt`) | Δx = Δy = 5 m, 16 × 32, 20 × 16, 20 × 20 and 20 × 12 cells, dt = 0.5 s. The inputs (plot numbers, outlets, classes, ground, initial depths) are made by `make_plots.py` in `data_paddy/b_*.txt` at the start of `Run.sh` and `Run_MPI.sh` (ignored by git) |
+| Domain (representation A) | 10 × 8 cells (Δx = Δy = 10 m, 8000 m²), flat ground (z = 0). Two rows per rank even with np = 4 |
+| Domain (representation B) | Δx = Δy = 5 m; 16 × 32 (b_drain, b_rw, b_rwc), 20 × 16 (b_tight), 20 × 20 (b_back and others) and 20 × 12 (b_chain) cells |
+| Boundaries | the device-law configurations (base, open, sep, steady, spill, dflt) have free outflow on all four sides, and the drained water leaves the domain at once. The surface water depth is at most 1.6 cm (spill), so the outlets are not submerged. The configurations that check conservation are closed domains |
+| Paddy fields (A) | area fraction 1 (maps in mix, wash, splash, tw_flood and catch_sp; 0.6 in tw_back, tw_fill and tw_drain; 0.5 in catch), levee height 0.30 m, representative plot area 3000 m² (500 m² in open and sep; 300 m² in mix, tw_back, tw_fill and tw_flood) |
+| Outlets | Figure 1 (c). Discharge coefficient C = 0.6, g = 9.8 m/s² |
+| Time | dt = 2 s for A (1 s for splash, tw_flood, sed_tw and wq_kd), 0.5 s for B. Ledger `paddy.csv` every 600 s |
+| Input | maps in `data_paddy/`. The inputs of B (plot numbers, outlets, classes, ground, initial depths) are made in `data_paddy/b_*.txt` by `make_plots.py` before the runs of B in `Run.sh` and `Run_MPI.sh` (ignored by git) |
 
-| Settings | Contents | Check (`Check_paddy.py`) |
+There are 54 runs (not counting the checks of stops). Each is named after `param_<name>.txt` (`param.txt` for base) or is
+a variant that `Run.sh` makes with sed ("variant" in the table below).
+
+| Configuration | Contents | Check |
 |---|---|---|
-| `param.txt` | drainage over a water-level board only (rectangular weir; crest 0.03 m, width 0.30 m, C = 0.6) for 12 h, from a ponding depth of 0.25 m, plot 3000 m² | `weir`: exact solution (H − z)^−1/2 = (H0 − z)^−1/2 + (k/2A) t and the reference solution of the explicit scheme, closure of the ledger, outflow = decrease of storage |
-| `param_open.txt` | a V-notch (60°) and a circular hole (φ50) of the integrated type in the same cells with adoption ratio 0.5; plot 500 m², 24 h | `open`: exact solution H^−3/2 = H0^−3/2 + (3/2)(k/A) t for the V-notch, reference solution for the circle (H > 0.01 m) |
-| `param_sep.txt` | a rectangular hole (gate-shaped; 12 cm × 5 cm, bottom 0.03 m) and the separated type (water-level board + φ50 + overflow of the outflow control plate with crest 0.20 m) | `sep`: reference solutions. The separated type passes both the interval with the overflow and the interval with the hole only |
-| `param_steady.txt` | constant rain of 20 mm/h for 48 h; normal outlets and separated type, decrease in depth 5 mm/d | `steady`: equilibrium H* = z + ((r − perc)A/k)^(2/3) for the normal outlets; for the paddy-field dams the maximum flow of the hole is below the rain → full, rate of overflow = area × ((r − perc) − Q(levee height)/A) |
-| `param_spill.txt` | 80 mm/h for 6 h, then no rain for 6 h; all separated type (default device) | `spill`: ponding depth ≤ levee height, rate of overflow while full, falls below the levee height after the rain, ledger |
-| `param_mix.txt` | maps of area fraction, adoption ratio and void ratio of buildings, walls on all four sides, 10 mm/h for 2 h | `mix`: paddy area of each class, water conservation against the same run without paddy fields (increase of S + decrease in depth = rain), ledger |
-| `param_dflt.txt` | minimal input with the paddy area fraction only | `dflt`: defaults adopted and shown (no defaults shown for an absent class). Run.sh also checks bit identity with the same values given explicitly |
-| `param_wash.txt` | combination with landform change, part 1: a box with walls on all four sides filled with water 0.05 m deep, 50 mm/h for 1 h. Only the raindrop term of hillslope erosion on wet cells (`wash_kr` = 0.01, no sheet erosion, settling of the suspended sediment practically stopped). The area fraction is the same map by column as param_mix.txt | `wash`: on every cell, lowering of the ground = (1 − area fraction) × raindrop erosion coefficient × rain × time (the rain on the paddy part falls into the ponded water on the fields; developer.md §127.5). No erosion on cells with area fraction 1 |
-| `param_splash.txt` | combination with landform change, part 2: a box where the infiltration capacity (Green-Ampt 72 mm/h) exceeds the rain of 30 mm/h and every cell stays dry, with only the raindrop term of dry-slope erosion (`spl_kr` = 0.003, morfac = 5) | `splash`: on every cell, lowering of the ground = (1 − area fraction) × `spl_kr` × rain × time × morfac |
-| `param_tw_back.txt` | two-way mode (`f_pd_exchange = 1`), part 1: a box with walls on all four sides, area fraction 0.6 in every cell. Surface water depth 0.15 m (below the levees), empty paddy fields. Water of the drains flows back into the paddy fields over the water-level board for 4 h | `tw_back`: ponding depth = reference solution of the same explicit scheme (step-shaped cross-section, device law in both directions, caps), conservation of S, equilibrium level 0.06 m |
-| `param_tw_fill.txt` | two-way mode, part 2: surface water depth 0.50 m (above the levees), ponding depth 0.03 m | `tw_fill`: in the first step the water above the levees fills the paddy fields (ponding depth = levee height, surface water depth 0.338 m, inflow over the levees 1296 m³), S = depth of the merged water (no double counting) |
-| `param_tw_flood.txt` | two-way mode, part 3: maps of area fraction 0–0.9 (frac_tw.txt) and adoption ratio, flood water of 1.0 m³/s for 2 h from a cell in the west column | `tw_flood`: increase of S + decrease in depth = flood water let in, inflow through the outlets and over the levees, all paddy fields full at the end |
-| `param_tw_drain.txt` | two-way mode, part 4: from surface water depth 0.50 m and full paddy fields, the flood recedes through free outflow on all four sides for 12 h (adoption ratio 0.5) | `tw_drain`: ponding depth ≤ levee height and falling, normal outlets drain faster. Run.sh also checks bit identity between save at 6 h → restart and a continuous run |
-| `param_b_drain.txt` | resolved plots, part 1: two plots of 10 × 12 cells (3000 m²; class 1 = water-level board, class 2 = integrated type with a circular hole φ50) drain into the drain on the east (ground −0.5 m, free outflow on the east side) for 12 h, from a ponding depth of 0.25 m | `b_drain`: mean depth of each class agrees with the exact (weir) and reference (hole, RK4) solutions of a single plot, closure of the ledger, outlet outflow = water drained from the plots, no flow over the levees |
-| `param_b_tight.txt` | resolved plots, part 2: five plots without outlets (a diagonal staircase boundary, two pools inside a plot touching at a checkerboard corner, two cells of a plot on a diagonal inside another plot), with different initial depths in plots and pools, 20 mm/h for 1 h | `b_tight`: in every cell the change of depth = rain (water does not pass the levees or checkerboard corners), closure of the ledger |
-| `param_b_over.txt` | resolved plots, part 3: 60 mm/h for 1 h on a plot with ponding depth 0.28 m in a closed domain (overflow of the levees), decrease in depth 5 mm/d | `b_over`: increase of S + decrease in depth = rain, outflow over the levees > 0, falls to just above the crest after the rain |
-| `param_b_back.txt` | resolved plots, part 4: outside level 0.20 m (below the crest of 0.30 m), backflow through the outlet into a plot at 0.05 m for 12 h | `b_back`: S conserved, the levels of all cells even out at the end (0.1625 m from the volume balance), gain of plot water = net inflow. Run.sh also checks bit identity between save at 6 h → restart and a continuous run |
-| `param_b_ext.txt` | resolved plots, part 5: outside level 0.40 m (above the crest), 2 h | `b_ext`: inflow over the levees > 0, levels even out (0.3125 m), S conserved |
-| `param_b_bank.txt` | resolved plots, part 6: a channel (bank crest = ground + 0.1 m) next to the east of the plot, outside level 0.20 m | `b_bank`: the plot depth stays 0.05 m (the shared edge has the levee crest of 0.30 m; with the bank crest alone water would flow in) |
-| `param_b_chain.txt` | resolved plots, part 7: the outlet of plot A (depth 0.25 m) points to the neighbouring plot B (0) (drainage from plot to plot), 6 h | `b_chain`: both even out at 0.125 m, loss of A = gain of B, outlet outflow = inflow, S conserved |
-| `param_b_rw.txt` | resolved plots, part 8: the column in front of the outlets of `param_b_drain.txt` becomes channel cells 1 m wide (subgrid width, no levee), with a drain with free outflow to the east | `b_rw`: the same checks as `b_drain` (the outlet discharge does not depend on the width of the cell it points to), water passes through the channel cells in front of the outlets |
-| `param_b_rwc.txt` | resolved plots, part 9: a closed variant of `param_b_rw.txt` (high ground east of the channel). The plot water collects in the channel cells 1 m wide and on the roads they overflow onto, 6 h | `b_rwc`: volume = Σ depth × plan fraction × cell area stays 1500 m³ (plan fraction 0.2 for the channel cells, 0.1 for the two cells at the ends of the channel), S conserved, ledger |
-| `param_wq_a.txt` | water quality (`fn_wq`), part 1: the drainage of param.txt plus a concentration of the ponding before the run `pd_wq_c0` = 10 mg/L, first-order decay with a half-life of 6 h, and a decrease in depth of 5 mm/d | `wq_a`: tank concentration = 10 × 2^(−t/6 h) (outlet flow and decrease in depth leave at the tank concentration and do not change it), mass balance of wq.csv (tanks and surface + outflow through open edges + decay + substance taken out by the decrease in depth = initial mass). Run.sh also checks agreement between save at 6 h → restart and a continuous run, and the stop of a restart without water quality |
-| `param_wq_rain.txt` | water quality, part 2: param_steady.txt (constant rain of 20 mm/h for 48 h) with a rain concentration of 2 mg/L | `wq_rain`: the tank concentrations of both classes approach 2 mg/L monotonically, mass balance (input = substance of the rain) |
-| `param_wq_tw.txt` | water quality, part 3: param_tw_back.txt (backflow in the two-way mode) with an initial concentration `wq_c0` = 5 mg/L of the surface water | `wq_tw`: concentration of the water entering by backflow = initial surface concentration (initial mass / volume of the surface water), mass conserved in the closed box |
-| `param_wq_b.txt` | water quality, part 4: param_b_over.txt (overflow of resolved plots, closed domain) with a concentration of the ponding before the run of 10 mg/L and a rain concentration of 2 mg/L | `wq_b`: concentration of the plot water between 2 and 10 mg/L, mass balance (substance taken out by the decrease in depth > 0) |
-| `param_wq_vs.txt` | water quality, part 5: a flat closed box whose whole area is paddy fields (adoption rate 0.5). The ponding depth stays at 0.10 m for class 1 and 0.20 m for class 2 without outlet flow, there is no rain, decrease in depth or decay, and only the settling velocity `wq_vs` = 0.05 m/d acts | `wq_vs`: tank concentration of each class = 10 × (1 − vs·Δt/h)^n (n = t/Δt; the exact solution of the discrete settling formula of m_wq, which divides by the ponding depth h, so the rate differs between the classes), difference from the continuous solution 10 × exp(−vs·t/h) = the time-discretisation error vs²·t·Δt/(2h²), mass balance of wq.csv (the settled amount goes to settle_g; the surface stays free of the substance) |
-| `param_sed_tw.txt` | sediment (landform change `fn_geomorph`), part 1: param_tw_flood.txt (two-way mode, 1.0 m³/s of flood water for 2 h) with suspended sediment at a volume concentration of 0.002 in the flood water (no entrainment, practically no settling) | `sed_tw`: solids conserved (suspended + rise of the bed × (1 − porosity) = sediment fed in), the suspended sediment of the water entering the tanks settles only on the paddy cells, in the amount of sed in paddy.csv. Run.sh also checks bit identity between save at 1 h → restart and a continuous run with a landform step of 7 s, and the stop of a restart without suspended sediment |
-| `param_b_sed.txt` | sediment, part 2: param_b_ext.txt (the outside level rises above the crest and water flows into the plot for 2 h) with bed load (d50 1 mm, soil depth 1 m) | `b_sed`: total bed change of the plot = 0 (bed load does not cross the edges of the levees and outlets), bed load acts inside the plot |
-| `param_wq_kd.txt` | two-phase partitioning of water quality (`wq_kd`): the flood water of param_sed_tw.txt with a substance of c_in = 2 mg/L and `wq_kd` = 200 L/kg (Kd·ρs·C_s = 1.06). The tanks start empty. Run.sh also solves it without `wq_kd` with sed | `wq_kd`: substance dropped on the field surface (cdep in paddy.csv) = Kd·ρs × dissolved concentration in the tanks × volume of sediment deposited on the field surface (sed), ratio of the tank concentrations (with / without `wq_kd`) = 1/(1 + Kd·ρs·C_s), water and sediment do not depend on `wq_kd`, mass balance of wq.csv (cdep goes into settle_g) |
-| `param_wq_bkd.txt` | two-phase partitioning with B: flood water of 1.0 m³/s (substance c_in = 2 mg/L, suspended sediment C_s = 0.002) from the west edge into the terrain of b_back for 2 h, `wq_kd` = 200 L/kg, decrease in depth 100 mm/d, the plot starts empty. Run.sh also solves it without `wq_kd` with sed | `wq_bkd`: in each interval after the plot is full to the levee crest, substance taken out by the decrease in depth / water taken out = dissolved concentration of the flood water c_in/(1 + Kd·ρs·C_s), and the ratio to the run without `wq_kd` = 1/(1 + Kd·ρs·C_s) (the decrease in depth of the plot carries only the dissolved part), water does not depend on `wq_kd`, mass balance of wq.csv |
-| `param_catch.txt` | catchment fraction (`fn_pd_catch`): a flat closed box with paddy area fraction a = 0.5 and catchment fraction c = 0.3, rain of 20 mm/h for 2 h (no outlet flow, no decrease in depth). Run.sh also solves it in the two-way mode with sed, runs param_steady.txt and param_tw_drain.txt with a catchment fraction map of 0, and runs param_wq_rain.txt with the area fraction set to 0.5 and a catchment fraction of 0.3 | `catch`, `catch_tw`: mean ponding depth of each class = (a + c)/a × rain (the rain of the catchment is shared with the neighbouring paddy fields, but the total does not change), rain in paddy.csv = a × rain × area and catch = c × rain × area, surface water (per cell area) = (1 − a − c) × rain, S = rain, surface depth H over the whole cell in the one-way mode and over the non-paddy area only in the two-way mode, the ledger closes. `catch_zero`: a run with a catchment fraction of 0 is bit-identical to a run without it in Log, depth, ponding depth and paddy.csv (apart from the catch column). Water quality: the substance of the rain on the catchment also enters the tanks, and the tank concentration approaches the rain concentration of 2 mg/L (the `wq_rain` check) |
-| `param_catch_sp.txt` | sharing the rain of the catchment among the paddy fields of the 3 × 3 neighbourhood: a closed 10 × 8 box with an area fraction (0.5; a column without paddy fields, a block of 0.8, a cell of 0.2), an adoption ratio (normal outlets only in the west, half and half in one column, paddy-field dams only in the east) and a catchment fraction (the columns on both sides of the farm road, the eastern half of a row, a corner, a cell with a + c = 1, and others) that vary from place to place (crossing the band boundaries of np = 2 and 4), rain of 20 mm/h for 2 h, ponding of 0.01 m before the run (concentration 0) and a rain concentration of 2 mg/L. Run.sh also solves it in the two-way mode with sed | `catch_sp`, `catch_sp_tw`: tank depth of each cell = ponding before the run + rain × (1 + Σ c_m/A_m) (A_m = the sum of the paddy area fractions of the 3 × 3 cells centred on the cell m where the rain falls; both classes have the same depth), mean ponding depth and mean concentration of each class in paddy.csv (the substance goes where the water goes), rain and catch, surface water = Σ (1 − a − c) × rain, the ledger and wq.csv close |
+| base | drainage over a water-level board only (type 0; crest 0.03 m, width 0.30 m) for 12 h, from a ponding depth of 0.25 m, no decrease in depth | 1, 2 |
+| open | adoption ratio 0.5. Class 1 = V-notch 60°, class 2 = circular hole φ0.05 (both type 2; board crest 0.29 m), 24 h | 2 |
+| sep | class 1 = rectangular hole 0.12 × 0.05 m (bottom 0.03 m), class 2 = separated type (crest of the outflow control plate 0.20 m), 24 h | 2 |
+| steady | constant rain of 20 mm/h for 48 h, adoption ratio 0.5 (class 2 is the separated type without overflow of the outflow control plate), decrease in depth 5 mm/d | 3 |
+| spill | 80 mm/h for 6 h, then no rain for 6 h. All default class 2 (separated type), no decrease in depth | 3 |
+| mix, mix_nopd | maps that change the area fraction, adoption ratio and void ratio of buildings by column, walls on all four sides, 10 mm/h for 2 h. mix_nopd is a variant without `fn_paddy` | 4 |
+| dflt, dflt_explicit | minimal input with the paddy area fraction only, 1 h. dflt_explicit is a variant that gives the 10 values equal to the defaults explicitly | 4 |
+| wash | a box with walls on all four sides and water 0.05 m deep, 50 mm/h for 1 h. Only the raindrop term of wet-slope erosion (`wash_kr` = 0.01). Area fraction as in mix | 5 |
+| splash | a box that stays dry because the infiltration capacity (Green-Ampt 72 mm/h) exceeds the rain of 30 mm/h, with dry-slope erosion only (`spl_kr` = 0.003, morfac = 5) | 5 |
+| tw_back | two-way (`f_pd_exchange = 1`). Walls on all four sides, area fraction 0.6, surface water depth 0.15 m, empty paddy fields, 4 h | 6 |
+| tw_fill | two-way. Surface water depth 0.50 m (above the levee), ponding depth 0.03 m, 600 s | 6 |
+| tw_flood | two-way. Maps of area fraction 0–0.9 and adoption ratio, flood water of 1.0 m³/s from the west column for 2 h | 6 |
+| tw_drain, tw_save, tw_restart | two-way. From surface water depth 0.50 m and full paddy fields (area fraction 0.6, adoption ratio 0.5), the flood recedes through free outflow for 12 h. Save at 6 h → restart | 6, 12 |
+| b_drain | representation B. Two plots of 10 × 12 cells (3000 m²; class 1 = water-level board, class 2 = circular hole φ0.05 and board crest 0.29 m) drain into the drain on the east (ground −0.5 m, free outflow on the east side) for 12 h. Ponding depth before the run 0.25 m | 7 |
+| b_rw, b_rwc | the column that the outlets of b_drain point to becomes channel cells 1 m wide (subgrid width, no bank). b_rwc is a closed variant with high ground east of it, 6 h | 7 |
+| b_tight | 5 plots without outlets (a diagonal staircase boundary, pools touching at a checkerboard corner, two cells on a diagonal inside another plot), 20 mm/h for 1 h | 7 |
+| b_over | 60 mm/h for 1 h on a plot in a closed domain (ponding depth before the run 0.28 m; overflow of the levees), decrease in depth 5 mm/d, 2 h | 7 |
+| b_back, b_save, b_restart | closed domain. Water level outside the plot 0.20 m (below the crest), backflow through the outlet into the plot from 0.05 m for 12 h. Save at 6 h → restart | 7, 12 |
+| b_ext | water level outside the plot 0.40 m (above the crest), 2 h | 7 |
+| b_bank | a channel east of the plot (bank crest = ground + 0.1 m), outside level 0.20 m, 1 h | 7 |
+| b_chain | the outlet of plot A (depth 0.25 m) points to the neighbouring plot B of the same area (depth 0) (drainage from plot to plot), 6 h | 7 |
+| wq_a, wq_save, wq_restart | base with a concentration of the ponding before the run of 10 mg/L, half-life 6 h, decrease in depth 5 mm/d. Save at 6 h → restart | 8, 12 |
+| wq_rain, catch_wq | steady with a rain concentration of 2 mg/L. catch_wq is a variant with the area fraction set to 0.5 and a catchment fraction of 0.3 | 8 |
+| wq_tw | tw_back with an initial concentration `wq_c0` = 5 mg/L of the surface water | 8 |
+| wq_b | b_over with a concentration of the ponding before the run of 10 mg/L and a rain concentration of 2 mg/L | 8 |
+| wq_vs | a closed box where the ponding depth stays at 0.10 m (class 1) and 0.20 m (class 2), settling velocity `wq_vs` = 0.05 m/d only, 24 h | 8 |
+| sed_tw, sed_cont, sed_save, sed_restart | tw_flood with suspended sediment at a volume concentration of 0.002 in the flood water (no entrainment, practically no settling). Save at 1 h → restart with a landform step of 7 s | 9, 12 |
+| b_sed | b_ext with bed load (d50 1 mm, soil depth 1 m) | 9 |
+| wq_kd, wq_kd_off | sed_tw with a substance of 2 mg/L in the flood water, `wq_kd` = 200 L/kg, the tanks start empty. _off is a variant without `wq_kd` | 10 |
+| wq_bkd, wq_bkd_off | flood water of 1.0 m³/s (substance 2 mg/L, suspended sediment 0.002) from the west edge into the terrain of b_back for 2 h, `wq_kd` = 200 L/kg, decrease in depth 100 mm/d, the plot starts empty | 10 |
+| catch, catch_tw | closed box, area fraction a = 0.5, catchment fraction c = 0.3, rain of 20 mm/h for 2 h (no outlet flow, no decrease in depth). _tw is the two-way variant | 11 |
+| catch_zero, catch_zero_tw | variants of steady and tw_drain given a catchment fraction map of 0 | 11 |
+| catch_sp, catch_sp_tw | closed box with the area fraction, adoption ratio and catchment fraction varying from place to place (across the band boundaries), rain of 20 mm/h for 2 h, ponding before the run 0.01 m, rain concentration 2 mg/L | 11 |
+| rs_cont, rs_save, rs_restart | continuous run of steady for 12 h, and save at 6 h → restart | 12 |
 
-In addition, `Run.sh` checks bit identity between a run saved at 6 h and restarted to 12 h and a continuous run
-(`restart`), and the following stops: paddy fields on a channel cell, area fraction > void ratio, adoption ratio out
-of range, outflow control plate given for type 0, area fraction given both as a
-map and as a uniform value, ponding depth before the run > levee height, restart with the feature disabled while the
-saved file remains, and in the two-way mode a non-paddy share below 0.01, a pond cell, combination with debris flows
-or the non-hydrostatic correction, restart with a different exchange mode from the saved state, and restart with
-suspended sediment enabled differently from the saved state; a catchment fraction out of range, a catchment on a cell
-without paddy fields, area fraction + catchment fraction > void ratio, and combination with raindrop erosion; and for the resolved
-plots, input errors (a plot cell on the outer rows and columns, an outlet pointing to the same plot or given on a cell that
-is not a plot cell, different classes within a plot, a non-integer plot number, an outlet pointing to a cell higher than
-the crest, outlets facing each other), combination with inputs of A only (including the catchment fraction), with the non-hydrostatic correction or with
-debris flows, restart with a different representation from the saved state, restart with water quality enabled differently from
-the saved state, resolved plots with mixed grain sizes or the effective shear (`f_taupart = 2`), and the two-way mode with
-suspended sediment and mixed grain sizes.
+There are 35 checks of stops (item 13). Inputs and restart of A: paddy fields on a channel cell (rw), area fraction > void
+ratio (overgv), adoption ratio out of range (adoptbad), an outflow control plate for type 0 (plate0), the area fraction
+given twice (twofrac), ponding depth before the run > levee height (h0big), restart with the paddy fields disabled while
+the saved file remains (orphan). Two-way: restart with a different exchange mode from the saved state (tw_mode), non-paddy
+share < 0.01 (tw_smin), a pond cell (tw_pond), debris flows (tw_db), the non-hydrostatic correction (tw_nh), suspended
+sediment with mixed grain sizes (tw_bmix). Catchment fraction: out of range (catch_range), a cell without paddy fields
+(catch_nopd), area fraction + catchment fraction > void ratio (catch_gv), raindrop erosion (catch_ero). Input errors of B:
+a plot cell on the outer rows and columns (b_ring), an outlet pointing to its own plot (b_self), an outlet on a cell that
+is not a plot cell (b_noplot), different classes within a plot (b_class), a non-integer plot number (b_id), an outlet
+pointing to a cell whose ground is not below the crest (b_up), outlets facing each other (b_face). B with inputs of A only:
+b_frac, b_exch, b_catch, b_aonly. Combinations with B: the non-hydrostatic correction (b_nh), debris flows (b_db), mixed
+grain sizes (b_bmix), the effective shear `f_taupart = 2` (b_taueff), restart with a different representation (b_mode).
+Restart with water quality or suspended sediment enabled differently from the saved state (wq_mode, sed_mode).
+
+## Theory
+
+**Water balance of a tank.** The paddy area fraction a of a cell is split by the adoption ratio r into class 1 (normal
+outlets; $`a_1 = a(1 - r)`$) and class 2 (paddy-field dams; $`a_2 = ar`$), and the paddy fields of class c share the same
+ponding depth $`H_c`$. There is one outlet per representative plot area A, and the outflow per paddy area is $`Q_c/A`$
+(the same form as an earlier study that represented paddy fields on a coarse grid as tanks on the area fraction of the
+cell[^nihei2024]).
+
+```math
+\frac{dH_c}{dt} = R - \frac{Q_c(H_c,\ h_D)}{A} - p, \qquad H_c \le h_{\mathrm{lev}}
+```
+
+Water above the levee height moves to the surface at once[^maff2026]. The model is explicit and advances rain → outlet
+flow → overflow → decrease in depth in this order in each step (the water moved in one step is capped by the storage
+above the height where the flow starts). If all cells are the same, it reduces to the ordinary differential equation of a
+single plot $`A\,dH/dt = -Q(H)`$ (without rain or decrease in depth).
+
+**Device laws (free outflow).** The discharge of one outlet[^maff2026]. z is the height of the crest, of the apex of the
+notch or of the bottom of the hole.
+
+```math
+Q_{\mathrm{w}} = \tfrac{2}{3}C\sqrt{2g}\,B\,(H - z)^{3/2}, \qquad
+Q_{\mathrm{V}} = \tfrac{8}{15}C\tan\tfrac{\theta}{2}\sqrt{2g}\,(H - z)^{5/2}, \qquad
+Q_{\mathrm{r}} = \tfrac{2}{3}C\sqrt{2g}\,b\left[(H - z)^{3/2} - \max(H - z - e,\ 0)^{3/2}\right]
+```
+
+The circular hole is written with G, the integral of the chord width that holds even at low heads where only part of the
+hole is submerged[^yoshikawa2010][^miyazu2012], made dimensionless by the diameter.
+
+```math
+Q_{\mathrm{c}} = C\sqrt{2g}\,d^{5/2}\,G\!\left(\frac{H - z}{d}\right), \qquad
+G(\eta) = \int_0^{\min(\eta,\,1)} 2\sqrt{u\,(1 - u)}\,\sqrt{\eta - u}\;du
+```
+
+Type 1 (separated type) is $`\min(Q_{\mathrm{w}}^{\mathrm{board}},\ Q_{\mathrm{c}} + Q_{\mathrm{w}}^{\mathrm{plate}})`$ and type 2
+(integrated type) is the sum of the hole and the overflow of the crest of the water-level board. There are also
+submerged formulas for the downstream depth $`h_D`$, but they have no effect in the device-law configurations of this case.
+
+**Exact solutions.** The weir and the V-notch (z = 0) are solved by separation of variables.
+
+```math
+(H - z)^{-1/2} = (H_0 - z)^{-1/2} + \frac{k}{2A}\,t,\quad k = \tfrac{2}{3}C\sqrt{2g}\,B; \qquad
+H^{-3/2} = H_0^{-3/2} + \frac{3}{2}\,\frac{k_V}{A}\,t,\quad k_V = \tfrac{8}{15}C\tan\tfrac{\theta}{2}\sqrt{2g}
+```
+
+The equilibrium $`H^*`$ under constant rain R and decrease in depth p is set by $`Q(H^*)/A = R - p`$. At the fixed point of
+the explicit scheme, "the depth after the rain is added" takes this value. The outflow of the hole of class 2 is 3.28 mm/h
+(per paddy area) even at the levee height, smaller than the rain, so the paddy fields become full, and this sets the rate
+of overflow ($`A_2`$ is the paddy area of class 2 and $`Q_2`$ the device law of class 2).
+
+```math
+H^* = z + \left(\frac{(R - p)\,A}{k}\right)^{2/3} = 0.128778\ \mathrm{m}, \qquad
+\dot V_{\mathrm{spill}} = A_2\left[(R - p) - \frac{Q_2\!\left(h_{\mathrm{lev}} + (R - p)\,\Delta t\right)}{A}\right]
+```
+
+**Reference solutions.** `Check_paddy.py` writes the device laws independently and solves a single plot with an explicit
+scheme in the same order as the model. G is computed directly by 48-point Gauss–Legendre quadrature after the substitution
+$`u = (1 - \cos\vartheta)/2`$, $`\vartheta = \vartheta_m(1 - v^2)`$, which removes the singularities at the end points (the
+model uses a table and an expansion). The plots of representation B are compared with $`A\,dH/dt = -Q(H)`$ solved by the
+classical Runge–Kutta method (RK4, step 2 s).
+
+**Step-shaped cross-section of the two-way mode.** Below the levee, the volume of the surface water on a paddy cell (per
+cell area) lies only on the non-paddy share f. The water of the surface and the tanks is $`S = v(h) + aH`$, without double
+counting.
+
+```math
+v(h) = \begin{cases} f\,h & (0 \le h \le h_{\mathrm{lev}}) \\ h - (1 - f)\,h_{\mathrm{lev}} & (h > h_{\mathrm{lev}}) \end{cases}, \qquad f = 1 - \frac{a}{g_v}
+```
+
+In tw_back (a = 0.6, $`g_v`$ = 1), $`S = 0.4 \times 0.15 = 0.06`$ m is conserved, and the levels of both even out where
+$`(f + a)\,h = h = 0.06`$ m. The reference solution solves the device law in both directions and the cap on the transfer
+in one step (half the level difference) in the same order as the model. In tw_fill, the water above the levee fills the
+paddy fields in the first step; the surface water depth becomes $`0.50 - 0.6\,(0.30 - 0.03) = 0.338`$ m and the inflow
+over the levee $`0.6 \times 8000 \times 0.27 = 1296`$ m³. In tw_flood, the flood water $`1.0 \times 7200/8000 = 0.9`$ m
+goes into the increase of S and the decrease in depth.
+
+**Water level of representation B.** When the levels even out in a closed domain, the level is set by volume
+conservation. The plot is 1/4 of the domain, so $`e_{\mathrm{eq}} = 0.75\,e_0 + 0.25 \times 0.05`$ m (b_back 0.1625 m,
+b_ext 0.3125 m), and b_chain, with two plots of the same area, gives 0.125 m. The depth of a channel cell of b_rwc is the
+depth within the width, so the volume is counted with the plan fraction $`a_p`$ (width × length of the channel in the
+cell / cell area; 1 × 5/25 = 0.2 in the middle of the column, 0.1 for the two cells at the ends, 1 elsewhere).
+
+```math
+V = \sum_n h_n\,a_{p,n}\,\Delta x^2 = 2 \times 3000 \times 0.25 = 1500\ \mathrm{m^3}
+```
+
+**Water quality.** The tank is fully mixed, and outlet flow, overflow and the decrease in depth leave at the tank
+concentration $`c_t`$, so they do not change the concentration. First-order decay gives $`c_t = 10 \cdot 2^{-t/T_{1/2}}`$
+($`T_{1/2}`$ = 6 h). Settling is divided by the ponding depth h of the tank, and the difference between the solution of the
+discrete formula $`c^{n+1} = c^n(1 - x)`$ ($`x = v_s\Delta t/h`$) and the continuous solution is the time-discretisation
+error.
+
+```math
+c_t(t) = 10\,(1 - x)^{n},\quad n = \frac{t}{\Delta t}, \qquad
+\frac{10\,e^{-nx} - c_t}{10\,e^{-nx}} \approx \frac{n x^2}{2} = \frac{v_s^2\,t\,\Delta t}{2h^2}
+```
+
+The concentration of a tank that receives only rain at 2 mg/L approaches 2 mg/L. In wq_tw, the water that enters by
+backflow has the initial surface concentration $`M_0/((1 - 0.6) \times 0.15 \times 8000)`$. The initial surface mass is set
+as `wq_c0` × depth (a rectangular conversion), so this concentration is 5/0.4 = 12.5 mg/L (a known simplification described
+in the limits of the combination with water quality in the user guide).
+
+**Two-phase partitioning.** The dissolved fraction, excluding the particulate part attached to suspended sediment (volume
+concentration $`C_s`$, density $`\rho_s`$ = 2650 kg/m³), is $`f_d = 1/(1 + K_d\rho_s C_s)`$ ($`K_d`$ = 0.2 m³/kg; with
+$`C_s`$ = 0.002, $`K_d\rho_s C_s`$ = 1.06). The particulate part of the water entering the tanks in the two-way mode is
+dropped on the field surface together with the suspended sediment, and only the dissolved part enters the pool. The
+decrease in depth of the plots of B carries only the dissolved part.
+
+```math
+f_d = \frac{1}{1 + K_d\,\rho_s\,C_s} = 0.485437, \qquad
+c_d = f_d\,c_{\mathrm{in}} = 0.970874\ \mathrm{mg/L}, \qquad
+M_{\mathrm{dep}} = K_d\,\rho_s\,\bar c_t\,V_{\mathrm{sed}}
+```
+
+**Sediment and raindrop erosion.** The sediment fed in sed_tw, $`C_s Q_{\mathrm{in}} T = 0.002 \times 1.0 \times 7200 = 14.4`$ m³,
+divides into suspended sediment and the rise of the bed × (1 − porosity λ = 0.4). The suspended sediment of the water
+entering the tanks is deposited on the field surface of that cell (an original simplification). Rain on the paddy fields
+falls into the ponded water of the tanks, and ponded water nearly stops erosion by raindrop splash[^bako2016], so the rate
+of raindrop erosion is multiplied by 1 − a (removing it even when the tank is empty is an original simplification).
+
+```math
+\Delta z = -(1 - a)\,k\,R\,T \qquad (\text{wash: } k R T = 5.0\times10^{-4}\ \mathrm{m}, \quad \text{splash: } 4.5\times10^{-4}\ \mathrm{m})
+```
+
+**Catchment fraction.** The rain cR on the catchment area of a cell is distributed to the paddy fields of the 3 × 3 cells
+N(m) centred on that cell (excluding cells outside the domain) in proportion to their area (an original simplification).
+With only rain P in a closed box,
+
+```math
+\bar H_c = \frac{a + c}{a}\,P, \qquad S - \frac{V_t}{A_{\mathrm{dom}}} = (1 - a - c)\,P, \qquad
+H_n = h_0 + P\left(1 + \sum_{m \in N(n),\ c_m > 0} \frac{c_m}{A_m}\right),\quad A_m = \sum_{k \in N(m)} a_k
+```
+
+hold. The surface water depth is $`(1 - a - c)P`$ over the whole cell in the one-way mode and $`(1 - a - c)P/(1 - a)`$ on
+the non-paddy area only in the two-way mode. The class means of catch_sp are $`\bar H_1 = 0.01 + 1.243409\,P`$ and
+$`\bar H_2 = 0.01 + 1.149274\,P`$.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`H_c`$, $`\bar H_c`$ | ponding depth of class c (from the field surface), its mean in the ledger | m |
+| $`h_D`$, h | water depth downstream of the outlet, surface water depth | m |
+| a, r, c, $`g_v`$ | paddy area fraction, adoption ratio, catchment fraction, void ratio | − |
+| A, $`A_c`$, $`A_{\mathrm{dom}}`$ | representative plot area (for B, the plot area), cell area, domain area | m² |
+| $`A_1`$, $`A_2`$, $`A_m`$ | paddy area of each class (m²); sum of the paddy area fractions of the 3 × 3 cells N(m) centred on cell m (−) | m², − |
+| $`V_1`$, $`V_2`$, $`V_t`$ | storage of the tanks of each class, total storage of the tanks | m³ |
+| $`V_{\mathrm{out}}`$, $`V_{\mathrm{rain}}`$, $`V_{\mathrm{perc}}`$ | cumulative outlet outflow, rain and decrease in depth in the ledger | m³ |
+| $`H_0`$, $`h_0`$ | initial ponding depth, ponding depth before the run | m |
+| R, p, P | rain intensity, decrease in depth, cumulative rain | m/s, m/s, m |
+| Q, C, g | discharge of one outlet, discharge coefficient, gravitational acceleration | m³/s, −, m/s² |
+| z, B, θ, d, b, e | height of the crest, apex or bottom, weir width, notch angle, hole diameter, width and height of the rectangle | m (θ in °) |
+| $`h_{\mathrm{lev}}`$ | levee height (0.30 m) | m |
+| S, v, f | water of the surface and the tanks (per cell area), volume of the surface water, non-paddy share | m, m, − |
+| $`e_0`$, $`e_{\mathrm{eq}}`$, $`a_p`$ | initial water level outside the plot, levelled water level, plan fraction of a channel cell | m, m, − |
+| $`c_t`$, $`c_{\mathrm{in}}`$, $`c_d`$ | tank concentration, concentration of the flood water, dissolved concentration | mg/L |
+| $`v_s`$, $`T_{1/2}`$, M | settling velocity, half-life, mass of the substance | m/s, s, g |
+| $`K_d`$, $`\rho_s`$, $`C_s`$, $`V_{\mathrm{sed}}`$ | partition coefficient, density of soil particles, volume concentration of suspended sediment, volume of suspended sediment deposited on the field surface | m³/kg, kg/m³, −, m³ |
+| k (erosion), T | raindrop erosion coefficient (`wash_kr`, `spl_kr`), time of erosion (multiplied by morfac) | −, s |
+| λ, $`h_s`$ | porosity of the bed, columnar volume of suspended sediment (`Hs`) | −, m |
+
+## Pass criteria
+
+`Run.sh` performs the following 13 items in order and stops with a non-zero exit if any one fails. $`t_k`$ is the time of a
+record of the ledger (every 600 s) and $`t_e`$ the last record. When all pass, it prints `=== paddy verification PASS ===`.
+
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `result/Log.txt` are
+compared with the numbers at the same positions in `reference/Log.txt`. Column 4 (Runge) is not compared (`SKIPCOLS=4`).
+$`a`$ is the computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0`
+and `RTOL=0`, every number must agree in all digits.
+
+```math
+\mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
+```
+
+`paddy.csv` is not compared, because it is written with 16 digits and the last digit can change on a different CPU. Its
+contents are checked by items 2–12.
+
+**2. Drainage of a single plot agrees with the exact and reference solutions** (`Check_paddy.py weir`, `open`, `sep`). The
+mean ponding depth of class c is compared, over the records where the solution $`H_s(t_k)`$ exceeds $`H_{\min}`$, by the
+relative difference measured from the bottom b (the check fails if there is no such record).
+
+```math
+\max_k \frac{\lvert \bar H_c(t_k) - H_s(t_k) \rvert}{H_s(t_k) - b} \le \varepsilon
+```
+
+| Configuration and series | Solution | $`H_{\min}`$ | b | ε |
+|---|---|---|---|---|
+| base class 1 (water-level board) | exact / reference of the explicit scheme | 0.03 m | 0.03 m | 2e-3 / 1e-9 |
+| open class 1 (V-notch) | exact / reference | 0.01 m | 0 | 2e-3 / 1e-7 |
+| open class 2 (circular hole) | reference (quadrature) | 0.01 m | 0 | 1e-6 |
+| sep class 1 (rectangular hole) | reference | 0.04 m | 0.03 m | 1e-7 |
+| sep class 2 (separated type) | reference | 0.035 m | 0.03 m | 1e-6 |
+| b_drain, b_rw class 1 (item 7) | exact | 0.03 m | 0.03 m | 2e-3 |
+| b_drain, b_rw class 2 (item 7) | RK4 (circular hole + overflow of the board crest 0.29 m) | 0.01 m | 0 | 2e-3 |
+| tw_back (item 6) | reference of the two-way mode | 0.001 m | 0 | 1e-9 |
+
+For sep class 2, the case also checks that the maximum exceeds 200 mm and the minimum falls below 200 mm (the run passes
+both the interval with overflow of the outflow control plate and the interval with the hole only). For base, it checks
+outflow = decrease of storage ($`\lvert V_{\mathrm{out}} - (H_0 A_1 - V_1) \rvert \le 10^{-9} H_0 A_1`$). The closure of the
+ledger is checked for every configuration that has `paddy.csv` ($`R_k`$ is the residual column and $`V_1, V_2`$ the storage
+of each class).
+
+```math
+\max_k \frac{\lvert R_k \rvert}{\max(V_1 + V_2,\ V_{\mathrm{rain}},\ V_{\mathrm{out}},\ 1\ \mathrm{m^3})} \le 10^{-9}
+```
+
+**3. Equilibrium under constant rain and overflow when full** (`steady`, `spill`). For steady, the case checks the
+equilibrium of class 1, class 2 being full (`full2` = 1), and the rate of overflow $`\dot V`$ from the difference of the
+last two records.
+
+```math
+\frac{\lvert \bar H_1(t_e) + R\,\Delta t - H^* \rvert}{H^* - z} \le 5\times10^{-6}, \qquad
+\lvert \bar H_2(t_e) - (h_{\mathrm{lev}} - p\,\Delta t) \rvert \le 10^{-12}\ \mathrm{m}, \qquad
+\frac{\lvert \dot V - \dot V_{\mathrm{spill}} \rvert}{\dot V_{\mathrm{spill}}} \le 10^{-6}
+```
+
+For spill, it checks $`\max \bar H_2 \le h_{\mathrm{lev}} + 10^{-12}`$ m, at least three full records by 6 h, a rate of
+overflow in the last two of them that agrees with the same formula (p = 0) to relative $`10^{-6}`$, and at the end fields
+that are not full with $`\bar H_2 < h_{\mathrm{lev}}`$.
+
+**4. Water conservation in a closed domain and defaults** (`mix`, `dflt`). For mix, the paddy areas of the classes are
+1960 and 2120 m² ($`\pm10^{-9}`$), and S is compared at 10 or more times with S of the same run without paddy fields
+($`S^0`$).
+
+```math
+\max_k \left\lvert \left[S(t_k) - S(0)\right] + \frac{V_{\mathrm{perc}}(t_k)}{A_{\mathrm{dom}}} - \left[S^0(t_k) - S^0(0)\right] \right\rvert \le 10^{-12}\ \mathrm{m}
+```
+
+For dflt, the 10 lines of defaults are shown in `Screen_dflt.log` while the default of the absent class 2 is not shown, and
+`paddy.csv` and `Log.txt` of dflt_explicit are byte-identical to those of dflt (`cmp`).
+
+**5. The paddy part is removed from raindrop erosion** (`wash`, `splash`). The difference between the single-precision
+ground elevations `Z0000.bil` and `Z0001.bil` is checked on all cells.
+
+```math
+\max_{a < 1} \frac{\lvert \Delta z + (1 - a)\,k R T \rvert}{k R T} \le 10^{-6}, \qquad \max_{a = 1} \lvert \Delta z \rvert \le 10^{-12}\,k R T
+```
+
+**6. Two-way** (`tw_back`, `tw_fill`, `tw_flood`, `tw_drain`). For tw_back: the comparison with the reference solution in
+the table of item 2, conservation of S, $`\lvert \bar H(t_e) - 0.06 \rvert \le 10^{-6}`$ m, and inflow through the
+outlets > 0. For tw_fill: ponding depth = levee height ($`\pm10^{-12}`$ m), inflow over the levees = 1296 m³ (relative
+$`10^{-9}`$), exchange through the outlets = 0, surface water depth = 0.338 m on all cells ($`\pm10^{-6}`$ m; single
+precision), and S = 0.338 m ($`\pm10^{-12}`$ m). For tw_flood: the balance, inflow through the outlets and over the
+levees > 0, share of full fields > 0.999 at the end, and overflow = 0.
+
+```math
+\max_k \frac{\lvert S(t_k) - S(0) \rvert}{S(0)} \le 10^{-12}, \qquad
+\left\lvert S(t_e) - S(0) + \frac{V_{\mathrm{perc}}}{A_{\mathrm{dom}}} - 0.9\ \mathrm{m} \right\rvert \le 10^{-9} \times 0.9\ \mathrm{m}
+```
+
+tw_drain is not compared with a solution; the case checks $`\bar H_c \le h_{\mathrm{lev}}`$ (+$`10^{-12}`$ m) on all
+records, a steady fall (rises up to $`10^{-12}`$ m), $`\bar H_1 < 0.15`$ m and $`\bar H_1 < \bar H_2 < 0.30`$ m after 12 h,
+and inflow through the outlets and over the levees = 0.
+
+**7. Representation B** (`b_drain`, `b_rw`, `b_tight`, `b_over`, `b_back`, `b_ext`, `b_bank`, `b_chain`, `b_rwc`). For
+b_drain and b_rw: plot area 3000 m², the comparison in the table of item 2, outlet outflow = water drained from the plots
+(relative $`10^{-9}`$), overflow and inflow = 0, and for b_rw also a maximum depth > 0 of the channel cells in front of
+the outlets. For b_tight: change of depth − rain on all cells, the initial depths of the pools and the two diagonal cells
+(0.2, 0, 0.2, 0.05 m), outflow and inflow = 0. For b_over: the balance of the closed domain, maximum depth > 0.30 m,
+overflow > 0, $`0.2995 < \bar H(t_e) < 0.302`$ m, other flows = 0. For b_back and b_ext: conservation of S (the same
+formula as item 6), the levels $`\eta_n`$ of all cells evening out, the level from volume conservation, gain of the plot
+water = net inflow (relative $`10^{-9}`$), inflow through the outlets > 0, and inflow over the levees > 0 in b_ext and 0 in
+b_back.
+
+```math
+\max_n \lvert \Delta h_n - P \rvert \le 10^{-6}\ \mathrm{m}, \qquad
+\left\lvert S(t_k) - S(0) + \frac{V_{\mathrm{perc}}}{A_{\mathrm{dom}}} - P \right\rvert \le 10^{-12}\ \mathrm{m}, \qquad
+\max_n \lvert \eta_n - e_{\mathrm{eq}} \rvert \le 2\times10^{-3}\ \mathrm{m}, \qquad
+\lvert e_{\mathrm{eq}} - (0.75\,e_0 + 0.0125) \rvert \le 10^{-4}\ \mathrm{m}
+```
+
+For b_bank: $`\lvert h - 0.05 \rvert \le 10^{-6}`$ m on the plot cells, conservation of S, and no flow into or out of the
+plot. For b_chain: $`\lvert \bar H_A - 0.125 \rvert, \lvert \bar H_B - 0.125 \rvert \le 10^{-3}`$ m, outflow of A = inflow
+of B and loss of A = gain of B (relative $`10^{-9}`$), the water that went back and forth through the outlet
+$`V_{\mathrm{out}} - \Delta V_A`$ between $`-10^{-9}\Delta V_A`$ and $`10^{-3}\Delta V_A`$, overflow = 0, and conservation of
+S. For b_rwc: the volume every hour from 0 to 6 h (the formula below); at 6 h, a minimum depth of the channel cells > 0.1 m
+together with a volume counted over all cells > 1.05 × 1500 m³ (a situation where the plan fraction matters);
+conservation of S; and water drained from the plots > 150 m³.
+
+```math
+\max_t \left\lvert \sum_n h_n\,a_{p,n}\,\Delta x^2 - 1500\ \mathrm{m^3} \right\rvert \le 10^{-5} \times 1500\ \mathrm{m^3}
+```
+
+**8. Water quality** (`wq_a`, `wq_rain` (catch_wq too), `wq_tw`, `wq_b`, `wq_vs`). The mass balance of `wq.csv` requires
+that M, the storage (surface $`M_s`$ and tanks $`M_t`$) plus the cumulative outputs minus the cumulative inputs, stays at
+the initial mass $`M_0`$; it is checked for every water-quality configuration ($`M_0`$ is 20000 g for wq_a, 7000 g for
+wq_b, 12000 g for wq_vs, the initial surface mass for wq_tw, and 0 otherwise).
+
+```math
+\max_k \frac{\lvert M(t_k) - M_0 \rvert}{\max\!\left(\lvert M_0 \rvert,\ \max_k \sum \mathrm{in}\right)} \le 10^{-6}, \qquad M = M_s + M_t + \sum \mathrm{out} - \sum \mathrm{in}
+```
+
+For wq_a, first-order decay is checked on all records (the left formula below), together with outflow from the open
+edges, substance taken out by the decrease in depth and decay > 0. For wq_vs: the ponding depth does not change (relative
+$`10^{-12}`$), the solution of the discrete formula for each class, the difference δ from the continuous solution at 24 h
+agrees with the prediction, surface mass = 0, and settled amount > 0.
+
+```math
+\max_k \frac{\lvert c_1 - 10\cdot 2^{-t_k/6\,\mathrm{h}} \rvert}{10\cdot 2^{-t_k/6\,\mathrm{h}}} \le 10^{-9}, \qquad
+\max_k \frac{\lvert c_c - 10\,(1 - x_c)^{t_k/\Delta t} \rvert}{10\,(1 - x_c)^{t_k/\Delta t}} \le 10^{-10}, \qquad
+\frac{\lvert \delta_c - v_s^2 t_e \Delta t/(2h_c^2) \rvert}{v_s^2 t_e \Delta t/(2h_c^2)} \le 10^{-2}
+```
+
+For wq_rain and catch_wq: the concentrations of both classes do not fall (falls up to $`10^{-12}`$), the maximum
+≤ 2 × (1 + 10⁻³) mg/L, and $`\lvert c_1 - 2 \rvert \le 2\times10^{-3}`$ mg/L for class 1 at 48 h. For wq_tw: inflow
+through the outlets > 0 and $`\lvert c_1 - c_0 \rvert \le 10^{-6} c_0`$ ($`c_0`$ is the theoretical initial surface
+concentration). For wq_b: 2 − 10⁻⁹ ≤ $`c_1`$ ≤ 10 + 10⁻⁹ mg/L on all records.
+
+**9. Sediment** (`sed_tw`, `b_sed`). For sed_tw, conservation of solids is checked from the single-precision `Z` and `Hs`;
+the rise on cells without paddy fields is at most $`10^{-5}`$ m (settling only), every paddy cell rises by more than
+$`10^{-4}`$ m, and the deposit on the paddy cells is at least $`1 - 10^{-6}`$ times sed in `paddy.csv` and at most sed plus
+an upper bound for settling (twice the largest rise on cells without paddy fields × area of the paddy cells × (1 − λ), plus
+$`10^{-6}`$ sed). For b_sed: bed load acts inside the plot ($`\sum \lvert \Delta z \rvert > 10^{-3}`$ m) and the total bed
+change of the plot is 0.
+
+```math
+\frac{\left\lvert \sum_n h_{s,n} A_c + (1 - \lambda) \sum_n \Delta z_n A_c - 14.4\ \mathrm{m^3} \right\rvert}{14.4\ \mathrm{m^3}} \le 10^{-6}, \qquad
+\left\lvert \sum_{n \in \mathrm{plot}} \Delta z_n \right\rvert \le 10^{-6} \sum_{n \in \mathrm{plot}} \lvert \Delta z_n \rvert + 10^{-9}\ \mathrm{m}
+```
+
+**10. Two-phase partitioning** (`wq_kd`, `wq_bkd`). Both are compared with the run without `wq_kd`: the columns of
+`paddy.csv` other than the concentrations agree (water and suspended sediment do not depend on the partitioning), and the
+mass balance of both runs holds (item 8). For wq_kd: the ratio for the substance dropped on the field surface ($`\bar c_t`$
+is the storage-weighted mean of the tank concentration) and the ratio of the tank concentrations; `settle_g` is at least
+$`1 - 10^{-6}`$ times the substance dropped on the field surface and differs from it by less than $`10^{-3}`$ times it,
+and `settle_g` = 0 in the run without `wq_kd`. For wq_bkd: in 3 or more intervals after the plot is full (`full1` = 1 at the
+start of the interval), the ratio of substance to water taken out by the decrease in depth ($`\Delta M_{\mathrm{perc}}`$
+and $`\Delta V_{\mathrm{perc}}`$ are the substance and water taken out by the decrease in depth in the interval, and off is
+the run without `wq_kd`), and a cumulative ratio larger than $`f_d`$ and smaller than 0.6.
+
+```math
+\max_k \left\lvert \frac{M_{\mathrm{dep}}}{K_d \rho_s \bar c_t V_{\mathrm{sed}}} - 1 \right\rvert \le 10^{-4}, \qquad
+\max_k \left\lvert \frac{c_t}{c_t^{\mathrm{off}} f_d} - 1 \right\rvert \le 10^{-3}, \qquad
+\max_{\mathrm{full}} \left\lvert \frac{\Delta M_{\mathrm{perc}}}{c_d\,\Delta V_{\mathrm{perc}}} - 1 \right\rvert \le 10^{-3}, \qquad
+\max_{\mathrm{full}} \left\lvert \frac{\Delta M_{\mathrm{perc}}}{f_d\,\Delta M_{\mathrm{perc}}^{\mathrm{off}}} - 1 \right\rvert \le 10^{-3}
+```
+
+**11. Catchment fraction** (`catch`, `catch_tw`, `catch_zero`, `catch_sp`, `catch_sp_tw`). For catch: on all records, the
+mean ponding depth of each class, rain = aPA and catch = cPA to relative $`10^{-9}`$, and outlet flow, overflow and
+inflow = 0; at the end, the surface water and S to $`10^{-12}`$ m and the single-precision surface water depth on all cells to
+$`10^{-7}`$ m. For catch_sp: the mean ponding depth of each class, the concentration $`2\,(\bar H_c - h_0)/\bar H_c`$, rain
+and catch to relative $`10^{-9}`$, the depth of each cell in the single-precision `Hpn` and `Hpd` to relative
+$`2\times10^{-7}`$, and the surface water and S (rain + ponding before the run) to $`10^{-12}`$ m. For catch_zero:
+`Log.txt`, `H9998.txt`, `Hpn9998.txt` and `Hpd9998.txt` of the run given a catchment fraction map of 0 are byte-identical to
+those of the run without it, and `paddy.csv` agrees except for the added catch column (all 0).
+
+```math
+\max_k \frac{\lvert \bar H_c - (a + c)P/a \rvert}{(a + c)P/a} \le 10^{-9}, \qquad
+\left\lvert S - \frac{V_t}{A_{\mathrm{dom}}} - (1 - a - c)P \right\rvert \le 10^{-12}\ \mathrm{m}, \qquad
+\max_n \frac{\lvert H_n - H_n^{\mathrm{exact}} \rvert}{H_n^{\mathrm{exact}}} \le 2\times10^{-7}
+```
+
+**12. Save → restart** (`restart`, `restart_b`, `restart_wq`, `restart_sed`). The run saved at 6 h (1 h for sed) and
+restarted is compared with the continuous run: the last outputs (`H9998.txt`; for A also `Hpn9998.txt` and `Hpd9998.txt`;
+for water quality `C9998.txt`; for sediment also `Z9998.bil` and `Hs9998.bil`) are byte-identical and the last line of
+`Log.txt` agrees. The five pairs are tw_drain, rs (steady), b_back, wq_a (also the tank concentrations at the end) and sed.
+
+**13. Stops** (expect_stop in `Run.sh`). For 35 wrong inputs and combinations, `encflow` ends with a non-zero exit and the
+screen output contains the fixed message (written in `Run.sh`).
+
+## Results
+
+![Results: drainage of a single plot, relative differences, equilibrium and overflow, two-way, levels of representation B, water quality](figs/result.png)
+
+**Figure 2** (a) Drainage of a single plot. Dots are the model, solid lines the exact solutions and dashed lines the
+reference solutions. (b) The relative differences of (a) (the formula of item 2) and the difference of the circular hole of
+representation B from RK4. Dashed lines are the tolerances. The dips in the lines of the circular hole and the separated
+type are where the difference changes sign. (c) Constant rain. Class 1 approaches $`H^*`$ (solid line), while class 2 of
+steady and spill become full at the levee height (dashed line). (d) Two-way. The reference solution of tw_back (dashed)
+and the equilibrium 0.06 m (solid), and the two classes of tw_drain. (e) Levels of representation B. Dashed lines are the
+levels set by volume conservation. (f) Tank concentrations. Solid lines are the exact solutions (the discrete formula for
+wq_vs) and the dashed line is the rain concentration.
+
+![Check values: ratio of each value to its tolerance](figs/result_checks.png)
+
+**Figure 3** The check values of `Check_paddy.py` divided by their tolerances (log scale). The grey band is the passing
+range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks values that the check does not print;
+`Fig.py` computed them from the result files with the same formulas as the check.
+
+| Item | Check value | Tolerance |
+|---|---|---|
+| 1. reference (Log.txt) | all numbers agree (identical) | ULP = 0 |
+| 2. water-level board vs exact / reference | 9.17e-5 / 9.87e-16 | 2e-3 / 1e-9 |
+| 2. V-notch vs exact / reference | 1.25e-4 / 6.97e-16 | 2e-3 / 1e-7 |
+| 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.86e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
+| 2. closure of the ledger (largest over all configurations; steady) | 2.41e-12 | 1e-9 |
+| 3. H* of steady | 7.6e-7 (H* = 0.128778 m) | 5e-6 |
+| 3. full and rate of overflow of steady / rate of overflow of spill | 5.6e-17 m*, 6.7e-11* / 1.3e-11* | 1e-12 m, 1e-6 / 1e-6 |
+| 4. water conservation of mix (25 times) | 6.7e-15 m | 1e-12 m |
+| 4. dflt | 10 lines shown, byte-identical to the explicit configuration | identical |
+| 5. lowering of the ground in wash / splash | 4.7e-8 / 2.7e-8 (for erosion depths of 5.0e-4 / 4.5e-4 m) | 1e-6 |
+| 6. tw_back vs reference, equilibrium | 8.89e-16, 0.060000 m | 1e-9, ± 1e-6 m |
+| 6. inflow and surface water depth of tw_fill | 1296.000 m³ (difference 0*), 0.338 m (difference 4.8e-10 m*) | 1e-9, 1e-6 m |
+| 6. water balance of tw_flood | 8.3e-14 m | 9e-10 m |
+| 6. ponding depth of tw_drain after 12 h | normal 60.3 mm, paddy-field dam 262.1 mm | normal < 150 mm, normal < paddy-field dam < 300 mm |
+| 7. b_drain, b_rw water-level board vs exact / circular hole vs RK4 | 8.65e-4 / 2.03e-7 | 2e-3 / 2e-3 |
+| 7. change of depth − rain in b_tight | 7.3e-9 m | 1e-6 m |
+| 7. water conservation of b_over | 2.7e-14 m | 1e-12 m |
+| 7. level difference of b_back / b_ext | 2.4e-8 / 5.4e-7 m (0.16250 / 0.31250 m) | 2e-3 m |
+| 7. plot depth − 0.05 m in b_bank | 7.5e-10 m | 1e-6 m |
+| 7. depths and back-and-forth / loss of A in b_chain | 0.12500, 0.12500 m, 3.3e-6* | ± 1e-3 m, 1e-3 |
+| 7. volume − 1500 m³ in b_rwc | 1.6e-6 m³ (1891.3 m³ at 6 h when counted over all cells) | 1.5e-2 m³ |
+| 8. concentration of wq_a vs first-order decay | 4.4e-13 | 1e-9 |
+| 8. class 1 at 48 h − 2 mg/L in wq_rain, catch_wq | 2.8e-4 mg/L* (1.999719, 2.000155 mg/L) | 2e-3 mg/L |
+| 8. tank − initial surface concentration in wq_tw | 8.5e-16* (12.5 mg/L) | 1e-6 |
+| 8. wq_vs vs discrete formula (class 1 / 2) | 1.5e-12 / 7.7e-13 | 1e-10 |
+| 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
+| 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
+| 9. conservation of solids in sed_tw | 1.7e-9* (14.399999975 m³) | 1e-6 |
+| 9. total bed change of the plot in b_sed | 9.1e-12 m (movement inside the plot 3.18e-2 m) | 3.3e-8 m |
+| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.0e-5 / 3.1e-4 | 1e-4 / 1e-3 |
+| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 4.2e-5, 2.7e-4 (5 intervals) | 1e-3 |
+| 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
+| 11. surface water, S / surface water depth of catch | 1.4e-15 m*, 0* / 3.8e-10, 7.6e-10 m* | 1e-12 m / 1e-7 m |
+| 11. mean / depth of each cell in catch_sp, catch_sp_tw | 8.8e-14 / 5.4e-8 | 1e-9 / 2e-7 |
+| 11. catch_zero (2 pairs) | 4 files and paddy.csv (except the catch column) byte-identical | identical |
+| 12. save → restart (5 pairs) | all files and the last line of Log identical | identical |
+| 13. stops (35 runs) | all stop with the fixed message | stop |
+
+- The difference from the exact solutions is the error of the time step of the explicit scheme (dt = 2 s). The model
+  agrees with the reference solutions of the same explicit scheme to the order of 10⁻¹⁵, so the whole difference comes from
+  the time discretisation. The model of the water-level board is 1.3×10⁻⁶–6.7×10⁻⁶ m lower than the exact solution (it
+  drains slightly faster), and the ponding depth after 12 h is 58.2 mm. The difference 1.1×10⁻⁸ of the circular hole from
+  the reference solution is the difference between the table and expansion of the model and the direct quadrature of the
+  check.
+- The water-level board of representation B has a systematic difference: the mean depth is 6.6×10⁻⁶–3.3×10⁻⁵ m higher than
+  the exact solution (it drains more slowly), 43 % of the tolerance. developer.md §127.8 attributes it to the drawdown of
+  the water surface where the flow gathers to the outlet cell (the sign of the difference agrees with this). The output
+  depth maps are at the 0.1 mm digit, so this case does not isolate the cause. The difference of the circular hole of
+  representation B from RK4 is 2.0×10⁻⁷; the tolerance 2×10⁻³ is shared with the water-level board, so the check is loose
+  for this series.
+- The difference 7.6×10⁻⁷ of H* in steady (15 % of the tolerance) is the relaxation that remains after 48 h (developer.md
+  §127.3). The fixed point of the explicit scheme is exactly H*, so it is not a time-step error.
+- The differences of the checks that read single-precision binaries (erosion, b_tight, the surface water depth of tw_fill,
+  the surface water depth of catch, the depth of each cell of catch_sp, the solids of sed_tw) are all at most the relative
+  rounding of single precision, 6×10⁻⁸. The depth of each cell of catch_sp (5.4×10⁻⁸, 27 % of the tolerance) is a check
+  close to the size of that rounding. The difference of the balance of wq.csv (at most 5.5×10⁻⁸) is the size of the 8
+  significant digits of wq.csv.
+- The comments in `Check_paddy.py` attribute the difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase
+  partitioning (31 % of the tolerance) to small spatial variations of the surface concentration and of the suspended
+  sediment concentration in this run with flood water. Even in the run without `wq_kd`, the tank concentration at 2 h is
+  1.999364 mg/L, 3.2×10⁻⁴ lower than the 2 mg/L of the flood water. The decrease in depth of B is compared only over the
+  intervals after the plot is full. Thin water at the wetting front (`dd` or less) holds no suspended sediment and its
+  substance leaves as dissolved, so the cumulative ratio is 0.496723, larger than $`f_d`$ = 0.485437.
+- Class 1 of catch_wq is 2.000155 mg/L at 48 h, slightly above the rain concentration of 2 mg/L (relative 7.8×10⁻⁵). It is
+  within the upper bound 2 × (1 + 10⁻³) of the check. It looks like the splitting error in time described in the limits of
+  the combination with water quality in the user guide (the substance of the rain on the paddy fields enters the tanks
+  after the water of that step has moved), but this case does not isolate the cause.
+- tw_drain and wq_b are qualitative checks without a solution (upper bound, monotonicity and order of the classes; range of
+  concentrations and balance). The ponding depths of tw_drain after 12 h are 60.3 mm with normal outlets and 262.1 mm with
+  paddy-field dams.
+- In the balances of the closed domains of representation B, 281.25 m³ enters through the outlet in b_back (2.5×10⁻⁴ m³
+  leaves), and 22.53 m³ through the outlet and 661.29 m³ over the levees in b_ext (27.6 m³ leaves). The plots of b_rwc drain 477.9 m³ into the channel, and 0.9 m³
+  flows back after the channel level rises above the field surface.
+
+## Limitations
+
+- The surface water depth of the device-law configurations is at most 1.6 cm, so the outlets are not submerged. The
+  accuracy of the submerged formulas themselves (the weir's $`h_2/h_1 \ge 2/3`$, the ratio S(ρ) of the notch, the submerged
+  formula of the hole) is not compared with solutions. Situations strongly coupled with the shallow water flow (deep
+  surface water, with the outlets of many cells submerged or stopped) are checked only for water conservation, in mix and
+  in the two-way mode.
+- The size of the effect in real basins and drainage districts is not checked. The examples
+  [examples/paddy_dam](../../../examples/paddy_dam/en/README.md) (a low-lying drainage district; comparison of
+  representations A and B) and [examples/paddy_basin](../../../examples/paddy_basin/en/README.md) (a sloping basin;
+  comparison with the estimation formula of the guide) use synthetic terrain.
+- Some stops are not checked by `Run.sh`: B combined with evapotranspiration (`fn_evap`) or groundwater (`fn_gwflow`), an
+  outlet pointing to a diagonal edge of zero width (`p_diagratio = 0`), and combination with the two-layer fresh and salt
+  water, nesting or the STG grid, among others (the messages exist in the model).
+- Water quality: the concentrations of A and B for the same district are not compared (the example paddy_dam compares
+  them). The tanks of A are fully mixed and do not represent exchange of the substance with the soil of the field surface
+  or the rice.
+- Sediment: deposit in the tanks while entrainment and settling of suspended sediment act (the check stops entrainment),
+  and hillslope creep, slope failure and the levees are not checked. All suspended sediment entering a tank is deposited in
+  place, and the bed of the cell rises over the whole cell.
+- Catchment fraction: the rain of the catchment while outlet flow, backflow or inflow over the levees take place is not
+  checked (the check is a closed box with rain only; the closure of the ledger is confirmed in the example paddy_dam).
+- Inflow over the levees in the two-way mode is instantaneous and has no overflow length. tw_fill only checks the
+  agreement of this treatment; the accuracy for shallow overflow lasting long is not checked.
+- What the model does not represent (breaching and leakage of levees, clogging of the control plates, variation between
+  plots, evapotranspiration from the tanks, recharge of groundwater by the decrease in depth) is listed under scope and
+  restrictions in the [user guide](../../../docs/en/users_guide/paddy.md).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (89 runs, of which 35 check stops, plus the checks in about 9 minutes or less). Compares Log.txt with the reference (ULP = 0) and checks items 2–13
+./Run_MPI.sh 2      # MPI (N ranks; there are 8 rows, so N ≤ 4)
+python3 Fig.py      # draws Figures 1–3 in figs/ (the English version with python3 Fig.py en, in en/figs/)
+```
+
+The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md).
+The per-push CI (`ci.yml`) does not run this case because of its run time; the nightly CI (`nightly.yml`) runs it serially
+(`Run.sh`), with MPI on 1, 2 and 4 ranks (`Run_MPI.sh`), and with a `-fcheck=all` build (bit identity between the debug
+serial run and MPI on 2 ranks) (developer.md §127.16).
+
+`Run_MPI.sh N` compares `Log.txt` with the serial reference at ULP = 0, and compares the following outputs byte by byte
+with a 1-rank run of the same binary: `paddy.csv` of base; `paddy.csv`, `Log.txt` and ponding depths of mix; ground
+elevation, `paddy.csv` and `Log.txt` of wash and splash; `paddy.csv`, `Log.txt` and depths of the two-way runs (tw_back,
+tw_flood, tw_drain), the 9 configurations of B and the 5 configurations of the catchment fraction (plus ponding depths for
+the two-way runs, and ponding depths and `wq.csv` for catch_sp and catch_sp_tw); `paddy.csv`, `Log.txt` and `wq.csv` of
+water quality (wq_a, wq_tw, wq_b, wq_vs) and two-phase partitioning; `paddy.csv`, `Log.txt` and ground elevation of
+sediment; and `paddy.dat` of save → restart and `paddy.csv` and `Log.txt` after the restart. It also runs the checks of
+items 2–12 except open, sep, steady, spill, dflt, tw_fill, wq_rain (catch_wq is run), catch_zero and save → restart of the
+two-way mode, B and sediment, and 6 stops (rw, overgv, catch_nopd, catch_gv, b_ring, b_up; all ranks must stop together).
 
 | File | Contents |
 |---|---|
-| `Run.sh` | compares Log.txt of param.txt with the reference (ULP = 0) → checks of each setting, save → restart and stops |
-| `Run_MPI.sh [np]` | the same comparison with MPI (ULP = 0 against the serial reference), byte identity of paddy.csv, maps and paddy.dat with np = 1, conservation in the closed domain, the two checks of raindrop erosion (the ground elevation also byte-identical with np = 1), the three checks of the two-way mode (paddy.csv, Log, depth and ponding depth byte-identical with np = 1), the seven checks of the resolved plots (paddy.csv, Log and depth byte-identical with np = 1; plots, outlets and checkerboard corners cross the band boundaries), the four checks of water quality (paddy.csv, Log and wq.csv byte-identical with np = 1) and save → restart of the pools, the two checks of sediment (paddy.csv, Log and ground elevation byte-identical with np = 1), the two checks of two-phase partitioning of water quality (paddy.csv, Log and wq.csv byte-identical with np = 1), the five checks of the catchment fraction (one-way, two-way and water quality, and one-way and two-way with the shared rain crossing the band boundaries; paddy.csv, Log and depth byte-identical with np = 1, and for the two with the shared rain also the ponding depth and wq.csv), stops found by rank 0 and in the bands (including two for the catchment fraction) |
-| `Check_paddy.py` | checks (Python standard library only) |
-| `make_plots.py` | makes the inputs of the resolved plots (Python standard library only) |
-| `data_paddy/` | maps for param_mix.txt and param_tw_flood.txt and for the checks of stops (the `b_*.txt` of the resolved plots are made by `make_plots.py`) |
+| `param.txt`, `param_<configuration>.txt` | parameters of each configuration (33 files; the other 21 runs are made by `Run.sh` with sed) |
+| `data_paddy/` | maps of the area fraction, adoption ratio, void ratio and catchment fraction, and maps for the checks of stops. The `b_*.txt` files are made by `make_plots.py` |
+| `Run.sh`, `Run_MPI.sh` | runs, comparison with the reference (item 1) and items 2–13 |
+| `Check_paddy.py` | items 2–12 (Python standard library only) |
+| `make_plots.py` | makes the inputs of representation B (Python standard library only) |
+| `reference/` | `Log.txt` to compare with, the `param.txt` of that run, and the record of the build environment `env/` (not compared) |
+| `Fig.py` | Figures 1–3 (Figure 3 collects the values by running the functions of `Check_paddy.py`) |
+| `result/`, `result_<configuration>/` | results (`Log.txt`, the ledger `paddy.csv`, `wq.csv` of water quality, depths, ponding depths and ground elevation) |
+| `Screen_<configuration>.log` | screen output of each configuration (read by items 4 and 13) |
 
-## Results (2026-11-24; gfortran 13.3, -Ofast, 4 threads)
+## Related documents
 
-| Check | Max relative difference | Tolerance |
-|---|---:|---:|
-| water-level board vs exact solution | 9.2×10⁻⁵ | 2×10⁻³ |
-| water-level board vs reference of the explicit scheme | 9.9×10⁻¹⁶ | 1×10⁻⁹ |
-| V-notch vs exact solution | 1.3×10⁻⁴ | 2×10⁻³ |
-| V-notch vs reference solution | 7.0×10⁻¹⁶ | 1×10⁻⁷ |
-| circular hole vs reference (table and expansion vs direct quadrature) | 1.1×10⁻⁸ | 1×10⁻⁶ |
-| rectangular hole vs reference solution | 1.9×10⁻¹⁵ | 1×10⁻⁷ |
-| separated type vs reference solution | 3.2×10⁻⁸ | 1×10⁻⁶ |
-| equilibrium H* under constant rain | 7.6×10⁻⁷ | 5×10⁻⁶ |
-| water conservation in the closed domain | 6.7×10⁻¹⁵ m | 1×10⁻¹² m |
-| raindrop erosion (wet slopes) vs (1 − area fraction) × analytic solution | 4.7×10⁻⁸ | 1×10⁻⁶ |
-| raindrop erosion (dry slopes) vs (1 − area fraction) × analytic solution | 2.7×10⁻⁸ | 1×10⁻⁶ |
-| two-way: backflow through the outlets vs reference solution | 8.9×10⁻¹⁶ | 1×10⁻⁹ |
-| two-way: water conservation with incoming flood water | 8.3×10⁻¹⁴ m | 1×10⁻⁹ of 0.9 m |
-| resolved plots: water-level board vs exact solution | 8.7×10⁻⁴ | 2×10⁻³ |
-| resolved plots: circular hole vs reference solution | 2.0×10⁻⁷ | 2×10⁻³ |
-| resolved plots: water tightness of the levees (change of depth − rain) | 7.3×10⁻⁹ m | 1×10⁻⁶ m |
-| resolved plots: water conservation in the closed domain with overflow | 2.7×10⁻¹⁴ m | 1×10⁻¹² m |
-| resolved plots: difference of levels after backflow and inflow from outside | 2.4×10⁻⁸ m and 5.4×10⁻⁷ m | 2×10⁻³ m |
-| water quality: first-order decay of the tank concentration vs exact solution | 4.4×10⁻¹³ | 1×10⁻⁹ |
-| water quality: concentration of the water entering by backflow vs initial surface concentration | 0 | 1×10⁻⁶ |
-| water quality: settling in the tanks vs exact solution of the discrete formula (ponding depth 0.10 m and 0.20 m) | 1.5×10⁻¹² | 1×10⁻¹⁰ |
-| water quality: mass balance of wq.csv (largest of the 5 settings) | 5.1×10⁻⁸ | 1×10⁻⁶ |
-| sediment: conservation of solids (suspended + deposited vs sediment fed in) | 1.7×10⁻⁹ | 1×10⁻⁶ |
-| sediment: total bed change of the plot (bed load) | 9.1×10⁻¹² m | 1×10⁻⁶ of the movement inside the plot (3.2×10⁻² m) |
-| two-phase partitioning: substance dropped on the field surface vs Kd·ρs × dissolved concentration × deposited sediment | 1.0×10⁻⁵ | 1×10⁻⁴ |
-| two-phase partitioning: ratio of the tank concentrations (with / without `wq_kd`) vs 1/(1 + Kd·ρs·C_s) | 3.1×10⁻⁴ | 1×10⁻³ |
-| two-phase partitioning: substance / water taken out by the decrease in depth of B vs dissolved concentration (after the plot is full) | 4.2×10⁻⁵ | 1×10⁻³ |
-| two-phase partitioning: ratio of the substance taken out by the decrease in depth of B (with / without `wq_kd`) vs 1/(1 + Kd·ρs·C_s) | 2.7×10⁻⁴ | 1×10⁻³ |
-| catchment fraction: mean ponding depth, rain and catch vs exact solution (one-way, two-way) | 9.3×10⁻¹⁴ | 1×10⁻⁹ |
-| catchment fraction: surface water and S vs exact solution | 1.7×10⁻¹⁵ m, 0 | 1×10⁻¹² m |
-| catchment fraction: surface depth H (single-precision binary) vs exact solution | 3.8×10⁻¹⁰ m, 7.6×10⁻¹⁰ m | 1×10⁻⁷ m |
-| catchment fraction: mean ponding depth, concentration, rain and catch with the rain shared with the neighbourhood vs exact solution (one-way, two-way) | 8.8×10⁻¹⁴ | 1×10⁻⁹ |
-| catchment fraction: tank depth of each cell with the rain shared with the neighbourhood (single-precision binary) vs exact solution | 5.4×10⁻⁸ | 2×10⁻⁷ |
+- [Paddy-field storage and paddy-field dams](../../../docs/en/users_guide/paddy.md) — how it works, device laws, the
+  two-way mode, resolved plots, combination with water quality and sediment, scope and the basis of the defaults
+- [Water quality](../../../docs/en/users_guide/wq.md), [sediment and landform change](../../../docs/en/users_guide/geomorph.md), [hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md)
+- developer.md §127.3 (verification), §127.5 (raindrop erosion), §127.6 (two-way), §127.8 (resolved plots), §127.10 (water
+  quality), §127.11 (sediment), §127.13 and §127.15 (catchment fraction), §127.16 and §127.22 (nightly regression), §127.17
+  (stops with mixed grain sizes), §127.18–§127.20 (settling and two-phase partitioning), §127.23 (outlets pointing to
+  channel cells with a width)
+- [examples/paddy_dam](../../../examples/paddy_dam/en/README.md), [examples/paddy_basin](../../../examples/paddy_basin/en/README.md) — examples
 
-The difference from the exact solutions is the time-step error of the explicit scheme (dt = 2 s; the time scale of the
-ponding depth is hours). The difference of the weir of the resolved plots is the drawdown of the water surface where the
-flow gathers to the outlet cell (a systematic difference of about 3×10⁻⁵ m; the resolved plot drains a little more
-slowly). The results of the resolved plots are from 2026-11-25. The results of water quality and sediment are also from 2026-11-25; the
-difference of the mass balance is the rounding to the 8 significant digits of wq.csv, and that of the conservation of
-solids the rounding of the single-precision binaries of the ground elevation and the suspended sediment. The results of the settling in
-the tanks are from 2026-11-26; the difference from the continuous solution (2.9×10⁻⁶ and 7.2×10⁻⁷ after 24 h) agrees with the
-time-discretisation error vs²·t·Δt/(2h²) to 4 significant digits. The results of two-phase partitioning are also from
-2026-11-26; the difference of the ratio of the tank concentrations comes from small variations of the surface
-concentration and of the suspended sediment concentration in this run with flood water (even without `wq_kd`, the
-tank concentration is 3.2×10⁻⁴ lower than c_in). The check of the decrease in depth of B compares only the intervals after
-the plot is full, because thin water at the wetting front (dd or less) holds no suspended sediment and its substance
-leaves as dissolved. The results of the catchment
-fraction are also from 2026-11-25; the difference of the tank depth of each cell with the shared rain is the rounding of the
-single-precision binaries of the ponding depth. The difference for raindrop erosion
-is the rounding when the ground elevation is written as a single-precision binary. MPI np = 1, 2, 4 agree with the serial reference with ULP = 0, and paddy.csv is byte-identical
-with np = 1. With -Og -fcheck=all all checks also pass, and np = 2 is bit-identical with the serial run.
+## References
 
-The reference (Log.txt) is confirmed by the analytic checks passing and the user's check (2026-11-25).
-
-## What this case does not check
-
-- Situations strongly coupled with the shallow water flow (deep surface water with the outlets of many cells submerged
-  or stopped): param_mix.txt checks water conservation, but there is no check of the accuracy of the submerged
-  formulas themselves.
-- The size of the effect in real basins and drainage districts (the example [examples/paddy_dam](../../../examples/paddy_dam/en/README.md) uses schematic values on synthetic terrain).
-- Resolved plots: outlets pointing to channel cells (without banks), the stop for outlets on diagonals with
-  p_diagratio = 0, and the stops for combination with landform change, evapotranspiration and groundwater (only the
-  messages exist; the stops are not checked).
-- Water quality: comparison of the concentrations of A and B for the same district.
-- Sediment: deposit in the tanks while entrainment and settling of suspended sediment act (the check stops
-  entrainment), and hillslope creep and slope failure at the levees.
-- Catchment fraction: the rain of the catchment while outlet flow, backflow or inflow over the levees take place (the
-  check is a closed box with rain only; the closure of the ledger is confirmed in the example paddy_dam).
+[^maff2026]: Ministry of Agriculture, Forestry and Fisheries (MAFF), Rural Development Bureau (2026): Guide to "paddy-field dams" (revised edition) and its reference material (description of the simple paddy runoff calculation program). https://www.maff.go.jp/j/nousin/mizu/kurasi_agwater/attach/pdf/ryuuiki_tisui-207.pdf (first edition April 2022). In Japanese.
+[^yoshikawa2010]: Yoshikawa, Koide and Misawa (2010): Transactions of the Japanese Society of Irrigation, Drainage and Rural Engineering, 78(4), 273–279. doi:10.11408/jsidre.78.273 (in Japanese)
+[^miyazu2012]: Miyazu et al. (2012): Transactions of the Japanese Society of Irrigation, Drainage and Rural Engineering, 80(6), 479–488. doi:10.11408/jsidre.80.479 (in Japanese)
+[^nihei2024]: Nihei et al. (2024): *Water*, 16(2), 255. doi:10.3390/w16020255
+[^bako2016]: Nouhou Bako et al. (2016): *Earth Surface Processes and Landforms*, 41, 1199–1210. doi:10.1002/esp.3894 (water depth and the transport of soil by raindrop splash)

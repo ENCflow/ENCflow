@@ -356,6 +356,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 - [test/sedinflow](../../../test/sedinflow/en/README.md): sediment concentration/flux specifications for segment inflow, with a ledger check against the injected total.
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
+- [test/wqbound](../../../test/wqbound/en/README.md): check that a water-level cell acts as outside water for water-quality substances (it passes on the substance that flows in without storing it, and backflow brings in water at the boundary concentration).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `flather` configuration compares a nested boundary driven by a still-water parent with a stand-alone radiation boundary.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundary (radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3

@@ -1,23 +1,271 @@
-# bmi_vars — 機能依存の BMI 変数と hg・swe の set の受け入れ試験
+# test/bmi_vars — 機能に応じて変わる BMI の変数表と、地下貯留・積雪水量の get と set
 
 [English](en/README.md)
 
-BMI の変数表は「その量を生産する機能が有効な格子にだけ載る」動的な表です
-(developer.md §76、bmi/README.md「公開変数」)。本ケースはそれを 3 つの
-構成で検査します。地形は平坦(z=0)・閉領域・一様降雨 36 mm/h・初期水深 5 cm。
+BMI の変数表には、その量を生産する機能が有効な格子の変数だけが載ります([bmi/README.md「機能依存の変数」](../../bmi/README.md#機能依存の変数有効なケースにだけ存在する))。
+このケースは、機能なし(none)、バケツの地下水と積雪(full)、Green-Ampt の地下水と積雪(ga)の 3 つの構成を Python から
+開き、変数表の中身と、地下貯留 $`h_g`$・積雪水量 swe の get の値、set の受理と拒否を調べます。全セルが同じ値で、
+$`h_g`$ と swe が毎ステップ一定量ずつ増える条件なので、30 s の get の値を解析値と相対 1e-9 で比べられます。
 
-| 構成 | 内容 | 検査 |
-|---|---|---|
-| param_none.txt | 機能なし | 地下貯留 hg・積雪 swe が変数表になく、get / set が BmiError。粗度 rn(常時存在。§77)は get = rn0、同値 set 受理・負値拒否 |
-| param_full.txt | バケツ地下水(浸透能 10 mm/h)+ 気温 −5 ℃ + 積雪(初期 100 mm) | hg・swe が載る。値が解析値(毎ステップ一定増分)・分布出力(Hg/Sw/H)と一致。同値 set の不変性(Log 全行一致)。負値の set は BmiError |
-| param_ga.txt | 同上だが Green-Ampt(土層厚 1 m) | hg・swe・sd が載る。hg の set は拒否(私有の累積浸透と不整合)、swe の set は受理 |
+今回のランでは検査 A〜F と静的ドライバがすべて通ります。Log.txt から見た $`h_g`$ と swe の解析値からのずれは
+4.4e-15 m 以下で、Log の小数 14 桁の丸めの幅に収まります。同じ値を set したランの Log.txt は、set しない
+ランと 8 行すべて一致します。ga は Green-Ampt の毛管吸引 $`\psi_f`$ が既定の 0 なので浸透能が一定になり、結果のファイルは
+full とバイト単位で同じです。
 
-同一プロセスでの再 initialize(none → full → none)で表が作り直されることも検査します。
+## 構成
 
-```sh
-./Run.sh        # test_vars.py --set、静的ドライバ、bmi-tester(あれば)
+![配置図: 3 つの構成の貯留と流れ、構成ごとの BMI の変数表](figs/setup.png)
+
+**図 1** (a) 1 つのセルの柱で見た、構成ごとの貯留と流れ。平坦で 4 辺とも壁、降水と初期水深が一様なので、どのセルも
+同じ値になり、水平の流れは起きません。none では降水が雨のまま地表の水 $`h`$ に入ります。full と ga では気温が −5 ℃ なので
+降水はすべて積雪 swe になり、地表の水は浸透で地下貯留 $`h_g`$ へ移ります(full はバケツ、ga は Green-Ampt)。
+(b) 構成ごとの BMI の変数表と set の受理(test_vars.py が調べる規則)。色つきのセルが表に載る変数です。ga の $`h_g`$ は
+入力の表に載りますが、set は受理しません(存在と受理は別)。
+
+| 項目 | 値 |
+|---|---|
+| 領域・格子 | 21 × 21 セル、Δx = Δy = 5 m(105 m 四方)、ENC 格子 |
+| 地形・粗度 | 平坦(z = 0)、粗度係数 rn0 = 0.03 |
+| 境界 | 4 辺とも壁(閉じた領域) |
+| 初期 | 水深 $`h_0`$ = 0.05 m(一様)、静止 |
+| 降水 | 36 mm/h で一定(prtype = 1。0 s と 100 s の値がともに 36 mm/h) |
+| 計算時間 | Δt = 0.5 s、60 s まで(120 ステップ) |
+| 出力 | Log.txt は 10 s ごと(f_disp_debug = 1 で貯留の列を全桁)、分布出力 H・Hg・Sw(ga は Sd も)は 30 s ごと、期間最大 H9999 |
+
+| 構成 | 有効な機能 | パラメータ | 出力・入力の数 | 判定 |
+|---|---|---|---|---|
+| `param_none.txt` | なし | — | 12・4 | A、D |
+| `param_full.txt` | バケツの地下水(f_gwvertical = 1)、気温、積雪 | gw_infil_mmh = 10 mm/h、gw_capacity = 0.2 m、temp0 = −5 ℃、snow_swe0 = 100 mm | 14・6 | B、D、E |
+| `param_ga.txt` | Green-Ampt の地下水(f_gwvertical = 2)、気温、積雪 | gw_ksv_mmh = 10 mm/h と gw_psif = 0(ともに既定)、sd0 = 1 m、sy0 = 0.2、temp0・snow_swe0 は full と同じ | 15・6 | C、F |
+
+## 理論
+
+**解析値。** どのセルも同じで流れがないので、各セルで毎ステップ同じ量が動きます。full では浸透が $`K\Delta t`$、積雪の
+増分が $`P\Delta t`$ で、$`n`$ ステップ後の値は
+
+```math
+h_g^{\,n} = nK\Delta t,\qquad
+\mathrm{swe}^{\,n} = \mathrm{swe}_0 + nP\Delta t,\qquad
+h^{\,n} = h_0 - nK\Delta t
 ```
 
-MPI: `cd bmi && make clean && make MODE=mpi` の後、
-`mpirun -np N ../../bmi/test_encflow_bmi_mpi param_full.txt` の result_full/Log.txt が
-逐次の Log と一致すること。
+です。30 s($`n`$ = 60)で $`h_g`$ = 8.333e-5 m、swe = 0.1003 m、$`h`$ = 0.049917 m、60 s で $`h_g`$ = 1.667e-4 m、
+swe = 0.1006 m、$`h`$ = 0.049833 m です。none では雨がそのまま地表の水に入り、$`h = h_0 + Pt`$(60 s で 0.0506 m)です。
+
+**バケツの浸透。** 浸透能 $`K`$ で地表の水を容量 $`c`$ の貯留へ移します([地下水モデルの解説](../../docs/users_guide/gwflow_models.md) §2)。
+
+```math
+\Delta h_g = \min\left(K\,\Delta t,\ h,\ c - h_g\right) = K\,\Delta t
+```
+
+$`K\Delta t`$ = 1.39e-6 m は $`h`$(約 0.05 m)と $`c - h_g`$(約 0.2 m)よりずっと小さいので、毎ステップ $`K\Delta t`$ です。
+
+**Green-Ampt の浸透。** 湿潤前線の毛管吸引が浸透能を上げるピストン浸透の式[^green11]を使います(同 §3)。
+
+```math
+f_v = K_{sv}\left(1 + \frac{\psi_f\,\Delta\theta}{F_{\mathrm{eff}}}\right),\qquad
+\Delta h_g = \min\left(f_v\,\Delta t,\ h,\ s_d\,\Delta\theta - h_g\right)
+```
+
+$`\Delta\theta`$ は比湧水量 sy0、$`F_{\mathrm{eff}} = \max(F, K_{sv}\Delta t)`$ で、累積浸透深 $`F`$ は貯留 $`h_g`$ と同一視します。
+$`\psi_f`$ = 0 では $`f_v = K_{sv}`$ = 10 mm/h = $`K`$、容量 $`s_d\Delta\theta`$ = 1 m × 0.2 = 0.2 m = $`c`$ なので、ga は full と
+同じ値になります(地下水の更新間隔 dt_gwflow を与えないので、式の時間刻みは Δt)。
+
+**積雪。** 気温 $`T`$ が雪の閾値 snow_t_snow(既定 0 ℃)以下なので降水はすべて雪になり、swe に $`P\Delta t`$ ずつ加わります。
+度日法[^hock03]の融雪量([降雨・気象モデルの解説](../../docs/users_guide/forcing_models.md) §4)は
+
+```math
+\Delta W_{\mathrm{melt}} = \min\left(\mathrm{SWE},\ D\,\max(T - T_{\mathrm{melt}},\,0)\,\frac{\Delta t}{86400}\right) = 0
+```
+
+で、$`T`$ = −5 ℃ が融雪の閾値 $`T_{\mathrm{melt}}`$(既定 0 ℃)より低いので 0 です。
+
+**Log.txt の貯留の列。** 地下水か積雪が有効なケースの Log.txt は、セル平均の $`h`$(S_surf)、$`h_g`$(S_grnd)、
+$`h + h_g + \mathrm{swe}`$(S_total)を書きます。閉じた領域で降水がすべて雪になるので
+
+```math
+S_{\mathrm{total}}(t) = S_{\mathrm{total}}(0) + P\,t,\qquad S_{\mathrm{total}}(0) = h_0 + \mathrm{swe}_0 = 0.15\ \mathrm{m}
+```
+
+です。$`h_g`$ と swe がこの列に入るので、判定 E の Log.txt の全行の比較は、$`h_g`$ と swe のセル平均の変化を 14 桁の範囲で捉えます。
+
+**変数表の規則。** 基本の出力 12 個(h、z、pre、e、vv、qq、ux、uy、hmax、vvmax、qqmax、rn)と入力 4 個(h、z、pre、rn)は
+どのケースにもあります。地下水が有効なら地下貯留 $`h_g`$(`soil_water__leq-depth`)、積雪が有効なら積雪水量 swe
+(`snowpack__liquid-equivalent_depth`)が出力と入力の両方に加わり、土層厚を使う機能(ここでは Green-Ampt)があれば土層厚 sd
+(`soil__thickness`)が出力だけに加わります。無効な機能の変数は表になく、get と set は知らない名前と同じエラーになります
+(0 の場は返しません)。入力の表に載ること(存在)と set を受理すること(受理)は別で、$`h_g`$ の set は鉛直のモデルが
+バケツか鉛直のモデルなし(側方だけ)のときに受理し、Green-Ampt では拒否します。負の値の set はどちらの変数でも拒否します。
+受理した set は、次のステップの冒頭で陸のセルに一度だけ適用する置換です([外部入力が反映される時点](../../bmi/README.md#外部入力が反映される時点))。
+
+| 記号 | 意味 | 単位 |
+|---|---|---|
+| $`h`$ | 地表の水深 | m |
+| $`h_g`$ | 地下貯留(層 1、柱状換算) | m |
+| swe | 積雪水量(分布出力 Sw は mm) | m |
+| $`K`$ | バケツの浸透能 gw_infil_mmh = 10 mm/h | m/s |
+| $`K_{sv}`$ | Green-Ampt の鉛直飽和透水係数 gw_ksv_mmh(既定 10 mm/h) | m/s |
+| $`\psi_f`$ | 湿潤前線の毛管圧力水頭 gw_psif(既定 0) | m |
+| $`\Delta\theta`$ | 水分不足量(= 比湧水量 sy0 = 0.2) | — |
+| $`F`$、$`F_{\mathrm{eff}}`$ | 累積浸透深と、その正則化 | m |
+| $`s_d`$ | 土層厚 sd0 = 1 m | m |
+| $`c`$ | バケツの容量 gw_capacity = 0.2 m | m |
+| $`P`$ | 降水強度 36 mm/h | m/s |
+| $`D`$ | 度日係数 snow_ddf(既定 4 mm/℃/day) | mm/℃/day |
+| $`T`$、$`T_{\mathrm{melt}}`$ | 気温 temp0 = −5 ℃、融雪の閾値 snow_t_melt(既定 0 ℃) | ℃ |
+| $`\Delta t`$、$`n`$ | 時間刻み 0.5 s、ステップ数 | s、— |
+| S_surf、S_grnd、S_total | Log.txt の貯留の列 | m |
+
+## 判定
+
+Run.sh は次の順に回し、どれかが外れると FAIL で止まります。reference との比較(Compare_ref.sh)はありません。
+
+1. `../Scripts/Check_mode.sh serial`(逐次のビルドであること)と `make -s -C ../../bmi`。
+2. `python3 ../../bmi/python/test_vars.py --set` が、下の A〜F をすべて満たす。
+3. 静的ドライバ `../../bmi/test_encflow_bmi param_full.txt` が終了コード 0 で終わる(下の「静的ドライバ」)。
+4. `cmp -s Log_full_noset.txt result_full/Log.txt`: 静的ドライバのランの Log.txt が、Python の set しないラン(E の 1 本目)と
+   バイト単位で同じ。
+5. bmi-tester が入っていれば `../../bmi/python/check_bmi.sh param_full.txt` が通る。入っていなければ飛ばし、合否に入れない。
+
+**A(none)。** 出力 12・入力 4。$`h_g`$ と swe は出力と入力の表になく、`has` も偽で、get と、0 の配列の set が BmiError に
+なる。粗度 rn は入力の表にあり、get が全セルで rn0 = 0.03 と厳密に等しい。rn − 1(負)の set は BmiError、同じ値の set は
+受理され、60 s まで進めた後も全セルで rn = 0.03(厳密)。
+
+**B(full。`--set` なので入力に $`h_g`$・swe を数える)。** 出力 14(基本 + $`h_g`$・swe)・入力 6(基本 + $`h_g`$・swe)。
+t = 0 で $`\max\lvert \mathrm{swe} - \mathrm{swe}_0\rvert \le 10^{-15}`$ m、全セル $`h_g = 0`$(厳密)。30 s($`n`$ = 60)で
+
+```math
+\max\lvert h_g - nK\Delta t\rvert \le 10^{-9}\,nK\Delta t,\qquad
+\max\lvert \mathrm{swe} - (\mathrm{swe}_0 + nP\Delta t)\rvert \le 10^{-9}\,\mathrm{swe}_0
+```
+
+(右辺は 8.3e-14 m と 1e-10 m)。同じ 30 s の get の場と、番号 0001 の分布出力(1 行目が北なので上下を返し、行 0 が南の BMI の
+並びにそろえる。配列の形も一致すること)が
+
+```math
+\max\lvert \mathrm{Hg0001} - h_g\rvert \le 6\times10^{-5},\qquad
+\max\lvert \mathrm{Sw0001} - 1000\,\mathrm{swe}\rvert \le 6\times10^{-5},\qquad
+\max\lvert \mathrm{H0001} - h\rvert \le 6\times10^{-5}
+```
+
+(Sw は mm、ほかは m)。60 s で全セル $`h_{\max} \ge h`$、期間最大の要約出力について $`\max\lvert \mathrm{H9999} - h_{\max}\rvert \le 6\times10^{-5}`$ m。
+
+**C(ga)。** 出力 15(基本 + $`h_g`$・swe・sd)・入力 6。sd が全セルで 1.0 と厳密に等しい。t = 0 の検査、30 s の swe の
+不等式、分布出力との照合、60 s の $`h_{\max}`$ と H9999 は B と同じ。30 s の $`h_g`$ を解析値と比べる不等式は ga には使わない。
+
+**D(再 initialize)。** 同じプロセスで none → full → none の順に開いたときの出力の数が [12, 14, 12]。
+
+**E(full、同じ値の set)。** 1 本目は set せずに 60 s まで回し、Log.txt を Log_full_noset.txt に写す。2 本目は 30 s で
+$`h_g`$ と swe を get し、全セル −1 の set がどちらも BmiError、get した値そのものの set は受理される。60 s で全セル
+$`h_g \ge h_g(30\ \mathrm{s})`$ と $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$、Log.txt が 1 本目と全行一致。
+
+**F(ga、受理の条件)。** 30 s で $`h_g`$ が入力の表にあり(存在する)、get した値そのものの set が BmiError(受理しない)。
+swe の同じ値の set は受理され、60 s まで進む。
+
+**静的ドライバ(Fortran の test_bmi.f90)。** initialize、出力の各変数の単位と格子の問い合わせ、時間の情報が成功し、
+格子 0 の大きさが形の積、h の nbytes が 8 × 大きさ。誤用 8 件(ない格子の問い合わせ 2 件、ない名前の get と set、大きさ
+違いの get と h・pre の set、過去への update_until)と終了後の update が BMI_FAILURE を返す。最後に
+$`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V`$($`V`$ は流速の大きさ)。Run.sh は第 2 引数 `set` を渡さないので、このラン
+では set をしない。
+
+## 結果
+
+![結果: Log.txt の貯留と解析値、解析値からの相対のずれ、分布出力と解析値の差](figs/result.png)
+
+**図 2** (a) full(○)と ga(×)の Log.txt の貯留の t = 0 からの変化と解析値(破線)。積雪は S_total − S_surf − S_grnd から
+求めます。(b) Log.txt の行の、解析値からの相対のずれ。$`h_g`$ は $`nK\Delta t`$、swe は $`\mathrm{swe}_0`$ で割り、判定と同じ正規化です
+(灰色は許容 1e-9。判定は 30 s の get の値で行い、Log.txt は使いません)。0 のずれは下端に描きます。(c) 30 s の分布出力と
+期間最大 H9999(小数 4 桁)の、解析値との差の最大。判定は get の値との差で行います。get の値はファイルに残らないので、
+30 s の get が解析値に相対 1e-9 で合うこと(判定 B)を使い、解析値で代えて描きます。
+
+| 項目 | 今回の値 | 判定 |
+|---|---|---|
+| A(none)の出力・入力の数 | 12・4 | 12・4 |
+| B(full)の出力・入力の数 | 14・6 | 14・6 |
+| C(ga)の出力・入力の数、sd | 15・6、sd = 1.0 | 15・6、sd = 1.0 |
+| D(再 initialize)の出力の数 | 12 → 14 → 12 | [12, 14, 12] |
+| 30 s の $`h_g`$(Log の S_grnd − 解析値) | −3.3e-15 m(相対 4.0e-11) | get で相対 1e-9 |
+| 30 s の swe(Log から求めた値 − 解析値) | 0 | get で 1e-10 m |
+| Hg0001 − 解析値 | 1.7e-5 m(0.0001 と 8.33e-5) | get と 6e-5 |
+| Sw0001 − 解析値 | 0(100.3000 mm) | get と 6e-5 |
+| H0001 − 解析値 | 1.7e-5 m(0.0499 と 0.049917) | get と 6e-5 |
+| H9999 − 期間最大 $`h_0`$ | 0(0.0500 m) | $`h_{\max}`$ と 6e-5 |
+| E(同じ値の set の前後の Log.txt) | 8 行すべて一致 | 全行一致 |
+| 静的ドライバ | 出力 14・入力 6、21 × 21、all checks passed | 終了コード 0 |
+| 静的ドライバの Log.txt と Python のラン | 同じ(cmp) | バイト単位で同じ |
+| bmi-tester | 入っていないので飛ばした | 入っていれば合格 |
+
+- full と ga は、Log.txt と分布出力(H・Hg・Sw の 0001・0002・9998・9999)がバイト単位で同じです。ga の画面表示は
+  gw_ksv_mmh = 10 mm/h(既定)を示し、gw_psif も既定の 0 なので、浸透能は $`K`$ と同じ一定値になります。このケースの ga は
+  Green-Ampt の吸引の項を通りません。
+- Log.txt の $`h_g`$ の解析値からのずれは最大 4.4e-15 m(20 s。相対 8.0e-11)、swe は 1.4e-17 m 以下です。
+  Log の小数 14 桁の丸めの幅 5e-15 m より小さいので、Log からはそれ以上のことは言えません。判定に使う get の値の
+  ずれは test_vars.py が表示しません(判定の 1e-9 を満たします)。
+- S_total は 0.15 → 0.1506 m で、増分 0.6 mm は 60 s の降水量 36 mm/h × 60 s と Log の 14 桁で一致します。S_surf の減少と
+  S_grnd の増加はともに 0.1667 mm です。
+- none のランの画面表示では S が 0.05 → 0.0506 m で、雨がそのまま地表の水に入ります。result_none/Log.txt は、D の最後の
+  initialize が上書きするので t = 0 の行しかありません。
+- 全セルが同じ値なので、分布出力との照合はファイルの行の向き(1 行目 = 北)を取り違えても通ります。照合が確かめるのは
+  ファイルの値と形です。
+- 分布出力は小数 4 桁なので、Hg0001 の 0.0001 は 30 s の $`h_g`$ = 8.33e-5 m を丸めた値です。ファイルとの照合は
+  5e-5 m(この時刻の $`h_g`$ の 6 割)より細かいずれを見分けません。$`h_g`$ の値そのものは解析値との不等式が見ます。
+- $`h`$ は減り続けるので期間最大は初期の 0.05 m のままで、$`h_{\max} \ge h`$ は自明に満たされます。H9999 の照合は、期間
+  最大の要約出力が書かれることを確かめます。
+- E は、set が加算になる・単位を取り違えるといった誤りは見つけますが、set が無視されても通ります(同じ値なので)。違う値の
+  $`h_g`$・swe の set が効くことは、このケースでも bmi/python/test_set_value.py でも確かめません。
+- 今回の環境には bmi-tester が入っておらず、適合性の試験は飛ばしました。
+
+## 限界
+
+- 確かめる機能依存の変数は $`h_g`$・swe・sd だけです。浮遊砂・物質濃度・氷厚・溶岩厚(bmi/README.md の表)は確かめません。
+- $`h_g`$ の set を受理する構成のうち、確かめるのはバケツだけです。鉛直のモデルなし(側方だけ)の構成、側方流動と組んだ
+  ときの set の後のハロ交換、違う値の set が次のステップで効くことは確かめません。
+- Green-Ampt の構成で $`h_g`$ の set を拒否することは確かめますが、拒否が要るかどうかは確かめません。bmi/README.md と
+  developer.md §76 は拒否の理由を「累積浸透を私有に持つ」こととしていますが、Green-Ampt の実装は累積浸透深 $`F`$ を貯留
+  $`h_g`$ と同一視していて、私有の状態を持ちません([地下水モデルの解説](../../docs/users_guide/gwflow_models.md) §3、
+  src/m_gwflow_greenampt.f90 の冒頭)。
+- ga は $`\psi_f`$ = 0 なので、Green-Ampt の吸引の項は通りません。融雪と雨雪の混合も通りません(−5 ℃ で全量が雪、融雪 0)。
+  モデルそのものの検定は、[検証ケースの一覧](../README.md)の地下水・積雪の行のケースが受け持ちます。
+- 逐次だけです(Python が読む共有ライブラリは逐次のビルド)。MPI は下の「実行」の手順で手で確かめます。
+- ネスト系の格子の変数は [test/bmi_nest](../bmi_nest/)、ダムの量は [test/bmi_dam](../bmi_dam/) が確かめます。
+
+## 実行
+
+```
+./Run.sh            # 逐次のみ。bmi/ のビルド、test_vars.py、静的ドライバ、(入っていれば)bmi-tester。約 1 分以下
+python3 Fig.py      # 図 1・2 を figs/ に描く(英語は python3 Fig.py en で en/figs/ に)
+```
+
+ケースのディレクトリに Makefile はありません(Run.sh が `make -s -C ../../bmi` を呼びます)。bmi-tester を回すには
+`pip install bmi-tester bmipy 'pytest<8' 'gimli.units==0.3.*'` で入れます。reference との比較はなく、合否は test_vars.py の
+判定、静的ドライバの終了コード、Run.sh の `cmp` が決めます。毎 push の CI(ci.yml)では回さず、夜間の CI(nightly.yml の
+bmi ジョブ)が bmi-tester を入れてから `./Run.sh` を回します。
+
+Run_MPI.sh はありません。MPI は手で確かめます: `cd bmi && make clean && make MODE=mpi` の後、このディレクトリで
+`mpirun -np N ../../bmi/test_encflow_bmi_mpi param_full.txt` を回し、result_full/Log.txt が逐次の Log と一致することを見ます。
+
+| ファイル | 内容 |
+|---|---|
+| `Run.sh` | ビルド・試験・比較の一括実行 |
+| `param_none.txt`、`param_full.txt`、`param_ga.txt` | 3 つの構成 |
+| `Fig.py` | 図 1・2 |
+| `Log_full_noset.txt` | E の 1 本目(set しない full)の Log.txt。Run.sh の `cmp` が使う |
+| `result_none/` | none の結果。Log.txt、t = 0 の出力、要約出力(9998・9999)は D の最後のラン(進めずに閉じる)が上書きする |
+| `result_full/` | 静的ドライバのランの結果(Python のランの結果を上書きする) |
+| `result_ga/` | F のランの結果(土層厚 Sd も出る) |
+| `Screen_driver.log` | 静的ドライバの画面出力(変数表・格子情報・判定) |
+| `../../bmi/python/test_vars.py` | 判定の本体(A〜F) |
+| `../../bmi/test_bmi.f90` | 静的ドライバ `test_encflow_bmi` |
+| `../../bmi/python/check_bmi.sh` | bmi-tester の実行 |
+
+## 関連文書
+
+- [bmi/README.md](../../bmi/README.md) の「公開変数」「外部入力が反映される時点」「機能依存の変数」
+- [地下水](../../docs/users_guide/gwflow.md)と[地下水モデルの解説](../../docs/users_guide/gwflow_models.md)(§2 バケツ、§3 Green-Ampt)
+- [降雨・気象](../../docs/users_guide/forcing.md)の「積雪・融雪」と[降雨・気象モデルの解説](../../docs/users_guide/forcing_models.md)(§4 度日法)
+- developer.md §76(動的な変数表と機能依存の状態量の get・set)、§77(粗度係数の set)
+- [test/bmi_nest](../bmi_nest/)(ネスト系の変数と格子)、[test/bmi_dam](../bmi_dam/)(ダムの量と外部運転)
+
+## 参考文献
+
+[^green11]: Green, W. H. and Ampt, G. A. (1911): Studies on soil physics, 1. The flow of air and water through soils. *J. Agric. Sci.*, 4, 1–24.
+[^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.

@@ -421,7 +421,7 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 | ケース | 内容 | 要点 |
 |---|---|---|
 | [test/gwdefault](../../test/gwdefault/README.md) | 既定値の同値検定 | 最小入力と明示入力の Log・私有ファイルがバイト一致 |
-| [test/conduit](../../test/conduit/README.md) | 管路層の解析平衡と全結合 | 平衡水位・貯留が表示全桁で一致、8 方向の対称性 |
+| [test/conduit](../../test/conduit/README.md) | 管路層の解析平衡と全結合 | 平衡水位・貯留が表示全桁で一致。局所流入の分布の点対称・転置対称(手で回す Run_lat.sh) |
 | [test/gwseep](../../test/gwseep/README.md) | 浸透 → 側方 → 湧出の水質台帳 | to_gw − seep = mass_gw で閉合 |
 | [test/pump](../../test/pump/README.md) | 井戸揚水の質量収支 | 解析値に 13 桁一致 |
 | [test/frost](../../test/frost/README.md) | 凍土の浸透抑制 | 解析値に全 14 桁一致 |

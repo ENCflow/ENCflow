@@ -1,66 +1,329 @@
-# test/fixation — checks of fixation (f_fixation)
+# test/fixation — Fixation of inner-bank bars (f_fixation)
 
 > English mirror of test/fixation/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-A check of the process in which fixation advances on bars exposed at low flow
-and resists re-erosion during floods (developer.md §84.6, docs/meander_plan.md §3.4).
+A bar in a straight channel checks whether fixation grows on a bar that dries at low water, and whether the bar resists
+erosion once a flood submerges it. The growth of the degree of fixation $`a`$ and its decay under water are compared with
+analytic solutions, and the effects of fixation (the bar is not eroded, $`a`$ returns to 0 when the bar is eroded, the
+roughness slows the flow, suspended sediment settles) are judged by comparison with configurations without fixation and
+by inequalities. The equations are in "Fixation" of the
+[sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
+
+The degree of fixation of the dry bar and banks at 10 minutes matches the analytic value 0.811124 within 3.8e-14 in the
+saved values, and the decay of the submerged bar matches the analytic solution within a relative 6.4e-13. During the
+20 minutes of the flood, the bar without fixation loses 6.5 mm on average, and the bar fixed with c_τ = 100 is not eroded
+in a single cell.
 
 ## Setup
 
-The southern 3 rows of a straight channel 10 cells wide (Δx = 1 m, slope 0.002,
-dry banks of +2 m on both sides) are made a bar of +0.1 m (make_init.py). The
-segment inflow at the west end is Q = 0.1 m³/s from 0 to 10 min (low flow; the
-bar is dry) and 1.7 m³/s from 11 min (flood; the bar is submerged and swept by
-bedload). The east side is free outflow. The soil thickness is 0 (non-erodible)
-at both ends and connected by ramps, and the checks look only at the central
-segment (columns 26–49). d50 = 2 mm, T_fix = 0.1 h = 360 s, morfac = 1.
+![Setup: plan, cross-section, inflow hydrograph, profile of soil thickness](figs/setup.png)
 
-| Configuration | Settings | Role |
+**Figure 1** Setup. (a) Plan. The southern 3 rows (rows 13–15) of a channel 10 m wide (rows 6–15) form a bar 0.1 m above
+the bed, and dry banks 2 m above the bed lie on both sides. Discharge is given to rows 6–12 of the western column, and the
+east edge is a free outflow. The hatched columns have soil thickness 0 (non-erodible), and the criteria look only at the
+dashed reach (columns 26–49). (b) Cross-section in the judged reach. The low-water depth of 0.06 m is shallower than the
+height of the bar, so the bar is dry. The dashed line is an example of the flood surface (off at 20 minutes), which
+submerges the bar. (c) Inflow discharge. (d) Soil thickness. The non-erodible columns at both ends and the ramps stop
+the scour at the inflow end, which has no sediment supply, and at the free-outflow east end.
+
+| Item | Value |
+|---|---|
+| Domain, grid | 60 m × 20 m (60 × 20 cells, Δx = Δy = 1 m); walls on the north, south and west; free outflow on the east edge (`f_bc_e = 1`) |
+| Channel | 10 m wide (rows 6–15); bed slope 0.002 (higher in the west); dry banks 2 m above the bed on both sides (rows 1–5, 16–20) |
+| Bar | the southern 3 rows of the channel (rows 13–15), 0.1 m above the bed |
+| Initial | depth 0.06 m in the channel except the bar (rows 6–12); the bar and the banks are dry |
+| Inflow | rows 6–12 of column 1 (split evenly over the 7 cells); 0.1 m³/s for 0–10 minutes, rising to 1.7 m³/s over 10–11 minutes, then constant |
+| Roughness | n = 0.03 |
+| Bed load | Ashida–Michiue formula, d50 = 2 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity 0.4, cap on the bed change per update `fluv_dzmax` = 0.005 m |
+| Soil thickness | 0 (non-erodible) in columns 1–5 and 55–60, 10 m in columns 25–50, linear ramps in between (same in all rows) |
+| Fixation | fixation time T_fix = 0.1 h = 360 s (`fix_tfix`), `morfac` = 1; the coefficients of each configuration are in the table below |
+| Time | dt = 0.05 s, 30 minutes (1800 s); the ground is updated every step |
+| Output | H, V, Z and Sd (and Fx with fixation) at 0, 10, 20 and 30 minutes into `result_<configuration>/`, and the final state into `save_<configuration>/` (with `geomorph_fixation.dat` when fixation is on) |
+
+| Configuration | Difference | Criteria |
 |---|---|---|
-| off | f_fixation = 0 | Baseline (the bar is eroded by the flood) |
-| on | c_τ = 100, dz_reset = 0.1 m | The fixed bar is not eroded even by the flood |
-| weak | c_τ = 0.5, dz_reset = 0.002 m | It is eroded and the fixation is reset |
-| rough | on + c_n = 2 | The roughness triples on the fixed bar and the velocity drops |
-| decay | on + T_dec = 0.1 h | The fixation of a bar submerged by the flood decays as exp(−t/T_dec) (§84.13) |
-| susp_off | Suspended sediment 0.2 mm, fed at concentration 0.002 during the flood, no fixation | Baseline for comparison |
-| susp_on / susp_on2 | Suspended sediment + fixation (f_esform = 1 / 2) | Fines accumulate on the fixed bar |
-| rt1 → rt2 | rough split at 600 s and restored from save_rt | Restart round trip (including the rebuild of the dynamic roughness) |
+| off | no fixation (`f_fixation = 0`) | 3, 6 |
+| on | fixation; c_τ = 100 (`fix_ctau`), dz_reset = 0.1 m (`fix_dzreset`) | 1, 2, 3, 5, 7, 9 |
+| weak | c_τ = 0.5, dz_reset = 0.002 m | 2, 4, 5 |
+| decay | on + decay under water T_dec = 0.1 h = 360 s (`fix_tdec`) | 9 |
+| rough | on + roughness increment ratio c_n = 2 (`fix_cn`) | 7 |
+| susp_off | off + suspended sediment (grain size 0.2 mm, inflow concentration 0.002 from 11 minutes) | 8 |
+| susp_on | on + suspended sediment (equilibrium concentration by the linear excess-shear formula; `f_esform = 1`) | 8 |
+| susp_on2 | on + suspended sediment (Itakura–Kishi formula; `f_esform = 2`) | 8 |
+| rt1 → rt2 | rough split into two runs at 10 minutes; rt2 restarts from the save of rt1 | 1, restart agreement |
 
-## Checks (Check_fixation.py)
+## Theory
 
-1. Growth law: for the bar and bank cells that stay dry throughout the low-flow
-   period, a(600 s) = 1 − exp(−600/360) (to 1e-9 in the saved value
-   geomorph_fixation.dat of rt1; to the print precision 1e-4 in the text output Fx).
-2. a is exactly 0 in the channel cells that are always wet.
-3. Effect: the bar of on has Δz ≥ 0 in every cell during the flood (zero outflow
-   from fixed cells); the bar of off has 10 or more cells with Δz < −5 mm.
-4. Reset: in the bar of weak at least 1 cell returns to a = 0, and
-   zref − z ≤ dz_reset in every cell at the end (the invariant of the reset).
-5. 0 ≤ a ≤ 1.
-6. No trace when disabled (no Fx output in result_off, no private file in save_off).
-7. Roughness: during the flood (1800 s) the velocity on the fixed bar in rough is
-   less than 0.7 times that of on (measured 0.49), and the cross-sectional discharge
-   Σ V h dy is within ±5 % of Q_in in both configurations.
-8. Suspended sediment: with fixation the bar shows net deposition in every cell
-   during the flood (Δz > 0), and the mean Δz is at least 2 cm larger than without
-   fixation (for both f_esform = 1 and 2; measured +5.0 / +5.8 cm versus −0.18 cm).
-9. Submergence decay: in the bar of decay, a(1800) = a_on·exp(−(1800 − t_w)/360)
-   (a_on is the saved value of on = the value frozen at the submergence time t_w;
-   relative 1e-3 between saved values), a of the banks that stay dry is identical
-   to on (the decay acts only on wet cells), and a of the channel cells is 0.
+**Growth and decay of the degree of fixation.** In a dry cell (depth at or below the dry threshold) the degree of
+fixation $`a`$ approaches 1 with the fixation time $`T_{\mathrm{fix}}`$, and under water it decreases with the decay time
+$`T_{\mathrm{dec}}`$ (developer.md §84.6, §84.13).
 
-Run.sh further confirms that state.dat and geomorph_fixation.dat of the restart
-split continuation (rt1 → rt2) are bit-identical to the straight-through run
-(rough). Run_MPI.sh performs the same checks under MPI and looks for bit identity
-with save_*_serial (the serial and MPI builds are made with the strict flags
--O2 -ffp-contract=off and compared; with -Ofast the last digit fluctuates. §28.3).
+```math
+a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m/T_{\mathrm{fix}}}\quad(\text{dry}),
+\qquad
+a \leftarrow a\,e^{-\Delta t_m/T_{\mathrm{dec}}}\quad(\text{wet})
+```
 
-## Usage
+$`\Delta t_m`$ is the interval of the morphological update (including `morfac`). In a cell that stays dry from $`a = 0`$,
+$`a = 1 - e^{-t/T_{\mathrm{fix}}}`$, and at the end of the low water (t = 600 s) it takes the value below.
+
+```math
+a(600\ \mathrm{s}) = 1 - e^{-600/360} = 0.811124397
+```
+
+on has no decay under water, so $`a`$ of the bar stops at its value $`a_{\mathrm{on}}`$ at the time of submersion $`t_w`$.
+The bar of decay decreases exponentially from there.
+
+```math
+a_{\mathrm{decay}}(1800\ \mathrm{s}) = a_{\mathrm{on}}\,e^{-(1800 - t_w)/T_{\mathrm{dec}}},
+\qquad
+t_w = -T_{\mathrm{fix}}\ln\left(1 - a_{\mathrm{on}}\right)
+```
+
+**Effect on erosion.** Bed load whose supplying side is a fixed cell is computed with the critical shear stress of the
+Ashida–Michiue formula[^ashida72] replaced by $`\tau_{*c}(1 + c_\tau a)`$ (0 below the threshold). $`a`$ of the receiving
+cell is not used, so deposition on a fixed cell is not hindered. Under water, $`a`$ returns to 0 when the accumulated
+erosion depth below the fixed surface $`z_{\mathrm{ref}}`$ (the ground level when the cell was last dry, pushed up by
+deposition) exceeds dz_reset.
+
+```math
+\tau_{*c} \;\to\; \tau_{*c}\left(1 + c_\tau\,a\right),
+\qquad
+a \to 0\quad\left(\text{when}\ z_{\mathrm{ref}} - z > dz_{\mathrm{reset}}\right)
+```
+
+The dimensionless shear stress on the bar during the flood, estimated from the cell values, is about 0.1–0.2 and exceeds
+τ*c = 0.05. With c_τ = 100 and $`a \approx 0.84`$ the threshold becomes 4.2 and the bar is not eroded; with c_τ = 0.5 it is
+0.071 and the bar is eroded.
+
+**Roughness and suspended sediment.** With c_n > 0, the Manning coefficient in the friction term of the flow becomes
+$`n(1 + c_n a)`$ (the dimensionless shear stress of sediment transport is evaluated with the original $`n`$). For suspended
+sediment only the erosion term (the equilibrium concentration) is reduced with the same c_τ, and settling is unchanged.
+The linear excess-shear formula (`f_esform = 1`) raises its threshold to $`\tau_{*c,s}(1 + c_\tau a)`$, and the
+Itakura–Kishi formula (`f_esform = 2`)[^itakura80] divides the equilibrium concentration by $`1 + c_\tau a`$
+(developer.md §84.8).
+
+```math
+n \;\to\; n\left(1 + c_n\,a\right),
+\qquad
+C_{eq} \;\to\; \frac{C_{eq}}{1 + c_\tau\,a}\quad(\text{Itakura–Kishi})
+```
+
+**ENCflow's own treatment.** The degree of fixation $`a`$ with c_τ is a continuous relaxation of the binary treatment of
+Asahi et al.[^asahi13], which removes cells whose dry duration exceeds a threshold from the computation as floodplain;
+c_τ → ∞ corresponds to it. T_fix and c_τ have no standard values in the literature, so they have no defaults
+(developer.md §84.12). The reset by accumulated erosion depth, the decay under water, and the effects on roughness and
+suspended sediment are simplifications of ENCflow's own.
+
+**What is compared.** Growth and decay are compared with the analytic solutions above, and the effects with the
+configurations without fixation (off, susp_off); properties that must follow from the rules are also checked ($`a = 0`$ in
+wet cells, $`0 \le a \le 1`$, and the reset invariant $`z_{\mathrm{ref}} - z \le dz_{\mathrm{reset}}`$).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`a`$ | degree of fixation (output Fx) | — |
+| $`\Delta t_m`$ | interval of the morphological update (here dt = 0.05 s) | s |
+| $`T_{\mathrm{fix}}`$, $`T_{\mathrm{dec}}`$ | fixation time (360) and decay time under water (360 in decay) | s |
+| $`t_w`$ | time at which a bar cell is submerged | s |
+| $`a_{\mathrm{on}}`$ | final saved value of the bar in on (the value frozen at submersion) | — |
+| $`\tau_{*c}`$, $`\tau_{*c,s}`$ | critical dimensionless shear stress of bed load and suspended sediment (0.05) | — |
+| $`c_\tau`$ | increment ratio of the critical shear stress by fixation (100 in on, 0.5 in weak) | — |
+| $`z`$, $`z_{\mathrm{ref}}`$ | ground level and fixed surface | m |
+| $`dz_{\mathrm{reset}}`$ | erosion depth of the reset (0.1 in on, 0.002 in weak) | m |
+| $`n`$, $`c_n`$ | Manning coefficient (0.03) and roughness increment ratio (2 in rough) | s/m^(1/3), — |
+| $`C_{eq}`$ | equilibrium concentration of suspended sediment | — |
+
+## Pass criteria
+
+`Check_fixation.py` reads the text outputs (Fx, Z, H, V) of `result_<configuration>/` and `state.dat` (ground level) and
+`geomorph_fixation.dat` ($`a`$ and $`z_{\mathrm{ref}}`$) of `save_<configuration>/`. The cells are, within the judged
+reach (columns 26–49), the bar (the 72 cells of rows 13–15), the always-wet channel (rows 6–12) and the banks next to the
+channel (rows 5 and 16). $`\Delta z`$ is the change of the ground from 10 to 30 minutes (`Z0003.txt` − `Z0001.txt`).
+Each item is judged by the following inequality.
+
+**1. Growth law** (saved values of rt1 at 10 minutes, and the text output of on at 10 minutes).
+
+```math
+\max_{\text{bar, banks}}\left|a^{\mathrm{rt1}} - 0.811124397\right| < 10^{-9},
+\qquad
+\max_{\text{bar, banks}}\left|a^{\mathrm{on}}_{\mathrm{Fx}} - 0.811124397\right| < 10^{-4}
+```
+
+**2. $`a`$ of the always-wet channel is 0** (outputs of on and weak at 10, 20 and 30 minutes, and the final saved values): $`\max_{\text{channel}}\lvert a\rvert = 0`$.
+
+**3. The fixed bar is not eroded** (on and off). $`N`$ is the number of bar cells.
+
+```math
+\min_{\text{bar}}\Delta z^{\mathrm{on}} \ge 0,
+\qquad
+N\left(\Delta z^{\mathrm{off}} < -0.005\ \mathrm{m}\right) \ge 10
+```
+
+**4. $`a`$ returns to 0 when the bar is eroded** (final saved values of weak).
+
+```math
+N\left(a^{\mathrm{weak}} = 0\right) \ge 1\quad(\text{bar}),
+\qquad
+\max_{\text{bar, channel}}\left(z_{\mathrm{ref}} - z\right) \le 0.002\ \mathrm{m}
+```
+
+**5. $`a`$ lies between 0 and 1** (all cells of the outputs of on and weak at 0–30 minutes): $`0 \le a \le 1`$.
+
+**6. No traces without fixation** (off). `result_off/` has no Fx output, and `save_off/` has no `geomorph_fixation.dat`.
+
+**7. The roughness slows the flow and the discharge is kept** (on and rough at 30 minutes). $`\overline{V}`$ is the mean
+speed on the bar, and $`Q_{\mathrm{sec}}`$ is the mean over the columns of the judged reach of the section discharge
+approximated with the cell-centre $`V`$ and $`h`$ (for each of on and rough).
+
+```math
+\frac{\overline{V}^{\mathrm{rough}}}{\overline{V}^{\mathrm{on}}} < 0.7,
+\qquad
+\left|\frac{Q_{\mathrm{sec}}}{1.7\ \mathrm{m^3/s}} - 1\right| < 0.05,
+\qquad
+Q_{\mathrm{sec}} = \frac{1}{24}\sum_{i=26}^{49}\sum_{j=6}^{15} V_{i,j}\,h_{i,j}\,\Delta y
+```
+
+**8. Suspended sediment settles on the fixed bar** (each of susp_on and susp_on2). The mean on the right-hand side is that
+of the bar of susp_off.
+
+```math
+\min_{\text{bar}}\Delta z > 0,
+\qquad
+\overline{\Delta z} > \overline{\Delta z}^{\,\mathrm{off}} + 0.02\ \mathrm{m}
+```
+
+**9. Decay under water** (final saved values of decay and on). $`t_w`$ is obtained from the saved value of on as
+$`-360\ln(1 - a^{\mathrm{on}})`$.
+
+```math
+\max_{\text{bar}}\left|\frac{a^{\mathrm{decay}}}{a^{\mathrm{on}}\,e^{-(1800 - t_w)/360}} - 1\right| < 10^{-3},
+\qquad
+\max_{\text{banks}}\left|a^{\mathrm{decay}} - a^{\mathrm{on}}\right| = 0,
+\qquad
+\max_{\text{channel}}\left|a^{\mathrm{decay}}\right| = 0
+```
+
+`Run.sh` also checks that `state.dat` and `geomorph_fixation.dat` of `save_rt/`, restarted as rt1 → rt2, are
+byte-identical to the straight run rough. There is no comparison with a reference.
+
+## Results
+
+![Results: time course of fixation, change of the bar, speed at 30 minutes, change of the ground by row](figs/result.png)
+
+**Figure 2** (a) Degree of fixation in the judged reach. The points are the means of the outputs, and the vertical bars
+the range over the cells. The dashed line is the analytic solution while dry, and the thin lines are the analytic
+solutions for the mean $`a_{\mathrm{on}}`$ of on (frozen after submersion) and decay (decaying after submersion). (b)
+$`\Delta z`$ of the 72 bar cells of the judged reach. The black bars are the means, and the open circles are the cells of
+weak reset to $`a = 0`$. (c) Speed by row at 30 minutes. (d) $`\Delta z`$ by row. (c) and (d) are means over the judged
+reach, and the grey band marks the rows of the bar.
+
+| Criterion | Quantity | Value | Bound | Result |
+|---|---|---|---|---|
+| 1 | error of $`a`$ at 10 minutes (saved / text) | 3.83e-14 / 2.44e-5 | 1e-9 / 1e-4 | pass |
+| 2 | largest $`a`$ in the channel | 0 | 0 | pass |
+| 3 | smallest Δz of the bar in on / cells below −5 mm in off | 0 / 41 cells (mean −6.5 mm) | at least 0 / at least 10 | pass |
+| 4 | cells with a = 0 in weak / largest z_ref − z | 24 / 1.977 mm | at least 1 / at most 2 mm | pass |
+| 5 | range of $`a`$ | 0–0.9933 | 0–1 | pass |
+| 6 | Fx output and saved file of off | none | none | pass |
+| 7 | ratio of the bar speeds / section discharge | 0.237/0.480 = 0.494 / on 1.758, rough 1.716 m³/s | below 0.7 / 1.7 ± 5 % | pass |
+| 8 | smallest and mean Δz of the bar (susp_on / susp_on2) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
+| 9 | relative deviation of decay / differences in banks and channel | 6.41e-13 / 0, 0 | below 1e-3 / 0 | pass |
+| restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
+
+| Configuration | a of the bar (means at 10, 20, 30 minutes) | mean Δz of the bar (mm) | range of Δz of the bar (mm) | Δz of row 12 (mm) | Δz of row 13 (mm) |
+|---|---|---:|---|---:|---:|
+| off | — | −6.5 | −15.4 to +0.1 | −1.8 | −10.9 |
+| on | 0.811, 0.838, 0.838 | +35.0 | 0 to +115.8 | −126.4 | +105.0 |
+| weak | 0.811, 0.675, 0.559 | +4.6 | −52.3 to +43.4 | −40.3 | +37.3 |
+| decay | 0.811, 0.185, 0.035 | +35.0 | 0 to +115.8 | −126.5 | +105.0 |
+| rough | 0.811, 0.839, 0.839 | +9.1 | 0 to +34.9 | −41.0 | +27.4 |
+| susp_off | — | −1.8 | −9.9 to +5.2 | −41.1 | +3.6 |
+| susp_on | 0.811, 0.838, 0.838 | +49.5 | +0.4 to +150.9 | −200.5 | +142.5 |
+| susp_on2 | 0.811, 0.838, 0.838 | +58.2 | +0.4 to +175.1 | −294.1 | +165.6 |
+
+- At 10 minutes $`a`$ matches the analytic solution within 3.8e-14 in the saved values in every cell of the bar and the
+  banks; the error of 2.4e-5 in the text output is the rounding of the 4-decimal print. The banks that stay dry follow the
+  analytic solution at 20 and 30 minutes too (0.964326, 0.993262). $`a`$ of the bar in on stops at 0.830–0.846, and the
+  times of submersion obtained back from it are 638–673 s (while the inflow rises and just after).
+- In off, 41 of the 72 cells are eroded deeper than 5 mm, most of all in row 13 next to the channel (row mean −10.9 mm).
+- In on, bed load carried from the channel settles on row 13, the channel side of the bar (row mean +105 mm, at most
+  +116 mm), and the neighbouring channel row 12 is scoured by 126 mm. A fixed cell accepts deposition but not erosion, so a
+  single flood of 20 minutes builds a ridge about 0.1 m high along the edge of the bar with a trench beside it. The flow
+  gathers in row 12 (speed 0.905 m/s; 0.740 m/s in off), and the ground of bar rows 14 and 15 does not change. This shape
+  is not judged.
+- In weak, all 24 cells of bar row 14 are eroded and reset to $`a = 0`$ (Δz from −52 to −15 mm). The cells not reset have
+  Δz from +4 to +43 mm and $`a`$ of 0.83–0.85, so the open and filled circles of Figure 2 (b) separate cleanly. The largest
+  $`z_{\mathrm{ref}} - z`$, 1.977 mm, lies just below the bound of 2 mm that the reset rule keeps.
+- The bar of decay is not eroded even when $`a`$ has decayed to 0.033–0.037, and its ground in the judged reach equals that
+  of on within 0.04 mm. The dimensionless shear stress on the bar (at most 0.155 by the estimate) does not reach the
+  decayed threshold $`0.05(1 + 100 \times 0.033) = 0.21`$, so this test checks the decay law but not the decay acting on
+  erosion.
+- The speed on the bar in rough is 0.494 times that in on. The section discharge approximated with the cell-centre values
+  is +3.4 % in on, +1.0 % in rough and +0.5 % in off, so on keeps a margin of 1.6 % to the allowance of 5 %.
+- With suspended sediment, the fixed bar gains in every cell (means +49.5 mm and +58.2 mm), and the difference from the bar
+  without fixation (−1.8 mm) is 2.5–3 times the bound of 20 mm. Most of the deposit is in row 13, however; rows 14 and 15
+  gain +0.5 to +8 mm, and the smallest gain of +0.4 mm is close to the bound of 0.
+- Outside the judged reach, the column just downstream of the non-erodible columns (column 6) is scoured in the flood
+  (0.29 m in on), and the largest depth in the screen output (0.57 m at 30 minutes of on) is there. The ramps reduce this
+  scour but do not remove it (a reach that is not judged).
+
+## Limitations
+
+- T_fix and c_τ have no standard values in the literature, and the test uses only c_τ = 100 and 0.5, which give clear
+  differences (intermediate values are not checked).
+- For the decay under water only the law of $`a`$ is checked, not the renewed erosion of a decayed bar (see Results).
+- The shape in which fixed cells act as a sink for bed load and the edge of the bar grows (the ridge in row 13 and the
+  trench in row 12) follows from the rules of the model (deposition is not hindered, only erosion is stopped) and is not
+  judged. Vertical deposition on bars in real rivers comes mainly from the fine fraction of suspended sediment
+  (developer.md §84.7).
+- There is a single flood in a straight channel. The development of a meandering channel under repeated floods and low
+  water is shown by `param_fix.txt` and `param_fixsusp.txt` of the example
+  [examples/meander](../../../examples/meander/en/README.md).
+- Fixation does not act on angle-of-repose avalanching. Its effect on bank erosion (`fix_ctau_bank`) is checked by fix0
+  and fix1 of [test/berode](../../berode/en/README.md).
+
+## How to run
 
 ```
 make
-./Run.sh            # serial (9 runs, about 3 minutes)
-./Run_MPI.sh 2      # MPI (2 ranks)
+./Run.sh            # serial (10 runs; at most about 8 minutes on 1 thread)
+./Run_MPI.sh 2      # MPI (N ranks; default 2)
+python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
+
+There is no comparison with a reference. `Check_fixation.py` and the restart comparison of `Run.sh` judge pass or fail.
+`Run.sh` copies the final states to `save_<configuration>_serial/`, and `Run_MPI.sh` also checks that the MPI
+`state.dat` and `geomorph_fixation.dat` are byte-identical to them. A computation not included in Run.sh: the saves of
+serial and MPI (np = 2, 4) runs built with strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md
+§84.6, §84.8), and np = 2, 4 are recorded as byte-identical to the serial run with the default flags too (§84.13).
+
+| File | Contents |
+|---|---|
+| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py` |
+| `param_off.txt` and 9 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 10 configurations, judge, compare the restart |
+| `Check_fixation.py` | the pass criteria (items 1–9) |
+| `Fig.py` | Figures 1 and 2 |
+| `result_<configuration>/` | output of H, V, Z, Sd and Fx (0, 10, 20, 30 minutes) |
+| `save_<configuration>/` | final state (`state.dat`, `geomorph_fixation.dat`); `save_rt1/` is the save of rt1 at 10 minutes |
+
+## Related documents
+
+- [Sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3 — the equations of fixation, and how to use
+  it and choose its values
+- [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `f_fixation`, `fix_tfix`,
+  `fix_ctau`, `fix_dzreset`, `fix_cn`, `fix_tdec`
+- developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
+  and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
+  next to the walls)
+- docs/meander_plan.md §3.4 (study of fixation)
+- [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
+  [test/repose](../../repose/en/README.md)
+
+## References
+
+[^ashida72]: Ashida, K. and Michiue, M. (1972): Study on hydraulic resistance and bed-load transport rate in alluvial streams. *Proc. JSCE*, 206, 59–69 (in Japanese). doi:10.2208/jscej1969.1972.206_59
+[^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
+[^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229. (§2.4, eq. (33): cells whose dry duration exceeds T_Land are incorporated into the floodplain and removed from the computational domain; the ratio of T_Land to the return period of floods separates the development of meanders; developer.md §84.12)

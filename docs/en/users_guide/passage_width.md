@@ -370,8 +370,8 @@ both in Japanese).
 
 | Test | Quantity | 2 | 3 |
 |---|---|---|---|
-| Steep uniform flow (T9; five cells wide, grid 1 m, depth 0.3 m) | $`\tau_b/\rho g h S`$ at the channel centre (slope 0.01, 0.05, 0.1, 0.2) | 1.014, 1.070, 1.141, 1.291 | 1.0000 to 1.0001 |
-| Same | $`\tau_b/\rho g h S`$ in the columns along the walls | 1.006 to 1.124 | 0.9999 |
+| Steep uniform flow (T9; five cells wide, grid 1 m, depth 0.3 m) | $`\tau_b/\rho g h S`$ at the channel centre (slope 0.01, 0.05, 0.1, 0.2) | 1.014, 1.070, 1.141, 1.283 | 1.0000 to 1.0001 |
+| Same | $`\tau_b/\rho g h S`$ in the columns along the walls | 1.006 to 1.120 | 0.9999 |
 | Sheet flow (T10; slope 0.05, rain 100 mm/h) | local balance $`\tau_b/\rho g h S`$ (0° along the grid / 45° diagonal) | 1.34 to 1.38 / 1.29 to 1.34 | 0.96 to 0.99 / 0.95 to 0.99 |
 | Uniform flow in channels one and five cells wide ([test/uniflow](../../../test/uniflow/en/README.md)) | difference of depth and velocity from Manning | 1e-3 or less | 2e-4 or less |
 | Rainfall-runoff of a V-shaped catchment (v-shaped in [examples/benchmark](../../../examples/benchmark/)) | error of the outlet discharge from the theoretical value (grid 20, 10, 5 m) | 0.017, 0.027, 0.028 | 0.019, 0.020, 0.017 |

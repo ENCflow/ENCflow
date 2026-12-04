@@ -300,9 +300,10 @@ stays uniform.
   a clean-water front widens to 370 m (37 cells) in one hour, and a plume
   from a point source spreads to $`\sigma_y \approx 130`$ m 3 km downstream
   (test/tracer, Δ = 10 m). This exceeds the physical dispersion
-  (Elder-type longitudinal $`5.9\,h u_* \approx 0.3`$ m²/s and crosswind
-  $`0.15\,h u_* \approx 0.01`$ m²/s for $`h`$ = 1 m and $`u_*`$ = 0.05 m/s)
-  by one to two orders of magnitude.
+  (Elder-type longitudinal $`5.9\,h u_* \approx 0.56`$ m²/s and crosswind
+  $`0.15\,h u_* \approx 0.014`$ m²/s for $`h`$ = 1 m and $`u_*`$ = 0.094 m/s
+  of the same channel) by about 8 times longitudinally and about 190 times
+  crosswind.
 - **It affects processes decided by peaks or densities.** Quantities
   controlled by local concentrations -- the fluid force including driftwood
   and debris and the judgement of house destruction, the

@@ -266,8 +266,9 @@ period grows from the inlet or on the top of a delta (it does not occur with 4-d
 §152.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
 solver (q_b/q_w × the edge discharge, q_w = h|V|), and only the bed-slope and secondary-flow direction terms on the
 geometric pass widths. In a flow uniform across the section the result is the same as before (when `fluv_diagratio`
-and `p_diagratio` have the same default value) and the oscillation does not grow
-([test/fluvroute](../../../test/fluvroute/en/README.md)). It cannot be combined with the wave-driven bed load
+and `p_diagratio` have the same default value) and, away from the inlet and the outlet, the oscillation
+hardly grows ([test/fluvroute](../../../test/fluvroute/en/README.md); near both ends second differences
+remain, and the bed just upstream of the outlet falls in steps of two cells). It cannot be combined with the wave-driven bed load
 (`f_wfsed = 1`). The default stays at 0; whether to make 1 the default will be decided together with re-running the
 examples that use bed load.
 
@@ -491,7 +492,11 @@ feed at open boundaries (fluv_bcfeed = 1) enters with the composition of
 the inflow cell (both the bed level and the stock at the inlet stay
 fixed). Dry hillslope erosion, the moving bottom layer, weathering and
 the bed-load source inflow_qb are treated as coarse. There is no vertical stratigraphy, so
-fines buried under a thick coarse deposit remain available.
+fines buried under a thick coarse deposit remain available. The availability divides by L_a, not by the soil thickness, so in cells whose soil is thinner than L_a (a thin soil
+over bedrock, for example) the fines entrained and carried with the bed load are fewer than the composition sf/sd
+implies, and fines stay behind. Verification: [test/bedfines](../../../test/bedfines/en/README.md) (with 100 % fines,
+bit-identical to the run without the ledger; conservation of solids and fines in a closed box; the stock of fed fines.
+The downstream end of bfeed shows the fines staying behind in a thin soil).
 
 Sediment inflow from the boundaries (time series of concentration and
 bedload discharge) is given by the segment inflows (inflow_cs /
@@ -621,7 +626,7 @@ Panel (a) shows where the two terms of the erosion rate act (only the splash ter
 | spl_cb | 0 | Hollow-amplification length of the rill term (m); strength of the valley-deepening feedback |
 | spl_h | 1.0 | Slope exponent h of the rill term |
 | spl_dzmax | 0 | Erosion cap per cell per update (m) (0: off); safety valve against runaway feedback |
-| spl_lc | 0 | Correlation length l (m) at which the curvature kappa is evaluated (0: 5-point Laplacian on the grid). If positive, z is smoothed with a Gaussian of standard deviation l before kappa is taken (the collection scale of the sub-grid rills). The valley spacing is then selected at about 4.4 l (linear stage; valleys merge later) and converges under grid refinement (l/dx >= 2); with 0 the spacing sticks to 2-3 grid cells. The growth rate of the deep-valley stage still depends on the grid (examples/badland) |
+| spl_lc | 0 | Correlation length l (m) at which the curvature kappa is evaluated (0: the Laplacian on the grid; 9-point by default, chosen by `spl_diagratio`). If positive, z is smoothed with a Gaussian of standard deviation l before kappa is taken (the collection scale of the sub-grid rills). The valley spacing is then selected at about 4.4 l (linear stage; valleys merge later) and converges under grid refinement (l/dx >= 2); with 0 the spacing sticks to 2-3 grid cells. The growth rate of the deep-valley stage still depends on the grid (examples/badland) |
 | spl_zbase | -9999 | Elevation of the erosion base level (m) (<= -9000: none). Give the sea level when the cliff foot is the sea (z never drops below it; independent of bedrock exposure through sd) |
 | spl_sgrad | 1 | Evaluation of the slope S. 1: steepest descent (maximum downhill gradient to the 8 neighbours; default), 0: central difference (behaviour before 2026-10-19). The central difference cancels at a ridge crest (S ~ 0), so one-cell-wide ridges never erode; with steepest descent the crest cell erodes with the gradient of its faces and grid-scale checkerboards decay (developer.md sec. 48.4) |
 | spl_diagratio | 1/3 | Diagonal share d of the Laplacian of the curvature kappa and of the smoothing kernel of `spl_lc`. The default 1/3 is the 9-point stencil whose leading discretisation error is isotropic. 0 = 5-point (the default before 2026-11-05). On a hill with σ = 2Δ, the difference in kappa between the axis-side and diagonal cells at the same distance goes from −8.4 % to −0.27 % (with ℓ = 2 m, from +3.3 % to +0.13 %; [test/stencil9](../../../test/stencil9/en/README.md)) |
@@ -1211,7 +1216,7 @@ involved, so a double-precision build is recommended.
 uniform-flow balance within 1 ± 0.5 % even on steep slopes (T9 of
 [test/rockinc](../../../test/rockinc/en/README.md)). If you set `f_opening_dynamic = 2`
 explicitly, τ_b comes out larger the larger the grid spacing × slope is relative to the depth
-(29 % at slope 0.2), so calibrate `rock_kp` and `rock_tauc` including this bias (background in
+(28 % at slope 0.2), so calibrate `rock_kp` and `rock_tauc` including this bias (background in
 the [supplement](sediment.md#bedrock-incision-by-flowing-water-f_rockinc)).
 
 **Outputs for this section**: cumulative incision `Ri0001...` (total plucked
@@ -1517,8 +1522,8 @@ Verified test cases exist per process:
 velocity, grid-dependence detection on a 45-degree slope, plunge into a
 lake and wave generation),
 [test/dissol](../../../test/dissol/en/README.md) (limestone dissolution: analytic
-solutions for the infiltration, sink and rainfall sources and for the
-lateral-dissolution partition, and a restart round trip),
+solutions for the five water sources (infiltration, sink, rainfall, runoff
+from bare rock and recharge to the rock) and for the lateral-dissolution partition, and a restart round trip),
 [test/rockinc](../../../test/rockinc/en/README.md) (bedrock incision by flowing
 water: analytic self-cover solution, quasi-steady cover, the hump of abrasion,
 conservation in a closed box, restart round trip from bare rock, the steady

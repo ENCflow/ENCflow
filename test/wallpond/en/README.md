@@ -1,108 +1,257 @@
-# test/wallpond — a pond behind the virtual walls of channel levees and seawalls and the flow in front of the walls (neighbour checks of the advection term)
+# test/wallpond — a pond behind the virtual walls of channel levees and seawalls, and the channel level in front of the walls
 
 > English mirror of test/wallpond/README.md. The Japanese file is the master copy.
 
-This case checks that, when channel levees are represented as virtual walls (`fn_bank` in `&list_channel`), the flow
-in the channel does not change when the landside behind the walls is flooded. In the checks with which it reads the
-state of a neighbour cell, the advection term counts a cell behind a virtual wall like a dry cell, even when it is wet
-(developer.md §134). Without this treatment the velocity (0) of the still water behind the wall mixes into the momentum
-of the channel, which slows the channel down artificially and raises its level. The virtual walls of seawalls
-(`seawall0` and `fn_seawall` in `&list_geoinfo`) are treated the same way, and the dynamic reassignment of openings counts
-the cells behind them as blocked (§134.9). It is a check-type case without a reference; the result is decided by the
-exit codes of `Run.sh` and `Run_MPI.sh`.
+[日本語](../README.md)
 
-## What is checked
+This test checks that, when channel levees are represented by virtual wall faces (`fn_bank` in `&list_channel`) and
+seawalls by virtual walls (`seawall0` in `&list_geoinfo`), a still pond on the landside behind the wall does not change
+the level of the channel in front of the wall. The channel level of the ponded configurations is compared with the
+configurations whose landside is dry, whose land is not computed and whose levee is resolved, and agreement within
+1 mm is judged ([Channels explained](../../../docs/en/users_guide/channel_models.md) §1,
+[Advection schemes](../../../docs/en/users_guide/advection.md) §4.4, seawalls in
+[Geographic information](../../../docs/en/users_guide/geoinfo.md)).
 
-The same channel is computed with a dry landside and with a still pond 1.5 m deep on the level ground of the
-landside, and the channel levels must agree. The levee crest is the bed + 10 m and is never overtopped. The pond
-behind the wall receives neither water nor momentum from the channel, so physically the flow in the channel does not
-depend on whether the landside is wet.
+In all 12 pairs compared, the channel levels agree to the digits of the output (0.1 mm; difference 0). The pond levels
+also stay at their initial values to the digits of the output, and no water leaks through the walls. The channel depth
+with a dry landside is within 0.1 % of the Manning normal depth.
 
-There are four channel shapes. In a straight channel along a grid axis, the edges of a two-cell resolved channel
-read the cells behind the wall as the upwind donor of a flow-direction face, the parallel link of a lateral face and
-the opening of a diagonal edge. When a 45° channel is represented as a four-connected one-cell staircase (the same
-type as the channel mask of tutorials/chichibu), the same happens at the steps. The staircase is run with three
-combinations of the advection rules and with scheme 1 (cell-centre gradient), which pass through the branches of the
-rules (`lateral_u`, `lateral_u_w`, `lateral_u_j`, the branches of `axis_open`, `bend_face`, `path_value` and the
-gradient of scheme 1). When a 26.6° channel is represented as a two-cell band thickened so that adjacent columns
-share two rows at each step, the lateral-face rule reads the cell behind the wall as the upstream neighbour on the
-line when it judges a merge (§134.10). For the seawalls the channels of `ax2` and `dg1` are replaced by strips of sea-side cells
-and the channel levees by seawalls; besides the agreement of the dry and the ponded land, the case checks that the
-dry land agrees with the configuration that does not compute the land (the reassignment of openings).
+## Setup
 
-## Configuration
+![Setup: plan of the channel along the grid and cross-sections of the ways to represent the landside](figs/setup.png)
+
+**Figure 1** Setup (straight channel along the grid). (a) Plan of `ax2`. A landside 300 m wide lies on both sides of the
+two channel rows, and the edges between them are virtual wall faces (thick lines). The discharge is given by the inflow
+section at the west end, and the level of the normal depth is prescribed at the east end. (b)–(g) Cross-sections at
+mid-reach (heights from the bed). Landside not computed (b), dry (c), a pond 1.5 m deep (d), a resolved one-cell levee
+instead of the virtual wall face (e), a one-cell subgrid channel (f), seawalls (g).
+
+![Setup: plans of the oblique channels and close-ups of the steps](figs/setup_shapes.png)
+
+**Figure 2** Oblique channels. (a) `dg1`: a 45° straight line represented by a four-connected one-cell staircase. (b)
+`ob2`: a 26.6° straight line 200 m wide represented by a band thickened so that adjacent columns share two rows at each
+step. (c), (d) Close-ups of the steps. The advection term of the face marked by the orange arrow reads the upstream
+neighbour on the line of the face (○×), and that cell is on the landside behind the wall.
 
 | Item | Value |
 |---|---|
-| Grid | Δx = Δy = 100 m. Time step 2 s, 3 hours (output every hour) |
-| Channel | Slope 1/1000, roughness 0.03. Segment inflow at the upstream end, the stage of the uniform-flow depth prescribed at the downstream end |
-| Landside | 300 m wide on both sides of the channel. Level ground (the bed at mid-reach + 1 m). The ponded configuration has a still pond 1.5 m deep |
-| Levee | Virtual walls (`fn_bank`, `f_bank_datum = 2`). Crest at the bed + 10 m |
+| Grid | Δx = Δy = 100 m |
+| Channel | slope 1/1000, roughness 0.03. Inflow section at the upstream end, level of the normal depth prescribed at the downstream end |
+| Landside | 300 m wide on both sides of the channel. Level ground (bed at mid-reach + 1 m). The ponded configurations have a still pond 1.5 m deep |
+| Levees | channel levees are virtual wall faces (`fn_bank`, `f_bank_datum = 2`) with the crest at the bed + 10 m. Seawalls are virtual walls (`seawall0` = 35 m absolute elevation; bed at mid-reach + 17 m). Neither is overtopped |
+| Initial state | channel: Manning normal depth for discharge ÷ width. Pond: 1.5 m deep |
+| Time step, duration | Δt = 2 s, 3 hours |
+| Output | water level E and depth H every hour. The checks read the levels at 2 and 3 hours (E0002, E0003) |
 
 | Shape | Channel | Discharge | Cases |
 |---|---|---|---|
-| `ax2` | Straight along a grid axis, a two-cell (200 m wide) resolved channel. 4 km long | 1,000 m³/s (uniform-flow depth 2.55 m) | `mask` (landside not computed), `dry`, `wet`, `levee` (pond behind a one-cell resolved levee) |
-| `ax1` | The same channel as a one-cell subgrid channel (80 m wide; `fn_width`) | 1,000 m³/s (uniform-flow depth 4.41 m) | `dry`, `wet` |
-| `dg1` | A 45° straight line as a four-connected one-cell staircase (resolved), 40 columns from the west edge to the east edge | 300 m³/s | `dry` and `wet` for each of the configurations `o4`, `o3l0`, `o0` and `s1` |
-| `ob2` | A 26.6° (slope 1:2) straight channel 200 m wide, represented by the band of four rows of cells whose centres lie within the channel width, thickened so that the two rows nearest the centreline are channel cells in both columns at each column boundary (resolved; the same as "2 rows shared at steps" in examples/coarse_channel). 40 columns from the west edge to the east edge | 1,000 m³/s | `dry` and `wet` with the default configuration `o4` |
-| Seawall | The channels of `ax2` and `dg1` (configuration `o4`) as strips of sea-side cells (`fn_seaside`; ordinary cells, not `sw`), with seawalls (`seawall0 = 35` m, absolute elevation) on the land on both sides. `&list_channel` is not used | same as `ax2` and `dg1` | `ax2_sdry`, `ax2_swet`, `dg1_o4_sdry`, `dg1_o4_swet` |
+| `ax2` | straight along a grid axis, a resolved channel of 2 cells (200 m wide). 4 km long | 1,000 m³/s (normal depth 2.54 m) | `mask` (landside not computed), `dry`, `wet`, `levee` (ponded behind a resolved one-cell levee) |
+| `ax1` | the same channel represented by a one-cell subgrid channel (80 m wide; `fn_width`) | 1,000 m³/s (normal depth 4.41 m) | `dry`, `wet` |
+| `dg1` | a 45° straight line represented by a four-connected one-cell staircase (resolved; the same type as the channel mask of tutorials/chichibu). 40 columns from the west end to the east end | 300 m³/s | `dry` and `wet` for each configuration `o4`, `o3l0`, `o0`, `s1` |
+| `ob2` | a 26.6° (gradient 1:2) straight line 200 m wide represented by the band of the 4 columns of cells whose distance from the centre line fits within the channel width, with the 2 rows nearest the centre line at each boundary between adjacent columns made channel cells of both columns (resolved; the same as "sharing 2 rows at each step" of examples/coarse_channel). 40 columns | 1,000 m³/s | `dry` and `wet` with configuration `o4` |
+| seawalls | the channels of `ax2` and `dg1` (configuration `o4`) made strips of the sea-side mask (`fn_seaside`; ordinary cells, not `sw`), with seawalls on the land on both sides. `&list_channel` is not used | same as `ax2` and `dg1` | `ax2_sdry`, `ax2_swet`, `dg1_o4_sdry`, `dg1_o4_swet` |
 
-Every advection configuration states the five switches of `&list_enc` explicitly (it does not rely on the defaults).
-The values are, in order, `f_advection_scheme`, `f_advection_donor`, `f_advection_bend`, `f_advection_lateral` and
-`f_dry_head_cap`.
+There are 20 cases. Every advection configuration states the five switches of `&list_enc` (none depends on the
+defaults). The values are given in the order `f_advection_scheme`, `f_advection_donor`, `f_advection_bend`,
+`f_advection_lateral`, `f_dry_head_cap`.
 
-| Configuration | Values | Rules passed through |
+| Configuration | Values | Rules exercised |
 |---|---|---|
-| `o4` | 3, 4, 2, 2, 4 (default) | upwind donor of the flow-direction face with the per-stream weight, `lateral_u_j` on the lateral faces, `open_rep` in the opening ratio, the bend rule |
-| `o3l0` | 3, 3, 1, 0, 3 | `lateral_u_w` on the lateral faces, the continuous-weight branch of the opening ratio |
-| `o0` | 3, 0, 1, 0, 3 | `lateral_u` on the lateral faces, the wet/dry branch of the opening ratio |
+| `o4` | 3, 4, 2, 2, 4 (default) | upwind donor and per-stream weights of the streamwise face, `lateral_u_j` of the lateral face, `open_rep` of the opening ratio, the bend rule |
+| `o3l0` | 3, 3, 1, 0, 3 | `lateral_u_w` of the lateral face, the branch of the continuous weight of the opening ratio |
+| `o0` | 3, 0, 1, 0, 3 | `lateral_u` of the lateral face, the wet/dry branch of the opening ratio |
 | `s1` | 1, 4, 2, 2, 4 | the cell-centre gradient of scheme 1 |
 
-| File | Content |
+`ob2` is a shape in which the lateral-face rule reads the cell behind the wall as the upstream neighbour on the line
+when it judges a merge (developer.md §134.10).
+
+## Theory
+
+**The pond behind the wall passes nothing to the channel.** The levee crest is higher than the levels on both sides, so
+the discharge across the edge of the wall is 0 (the discharge of an edge with a virtual wall face is set by the weir
+formula and does not flow while the level is below the crest). The pond is still and its level does not change. The
+channel receives neither water nor momentum from the pond, so the channel solution is the same as when the landside is
+dry, when the land is not computed and when the levee is resolved.
+
+```math
+\eta < z_{\mathrm{crest}} \ \Rightarrow\ q_{\mathrm{wall}} = 0,
+\qquad
+u_{\mathrm{pond}} = 0
+\quad\Longrightarrow\quad
+\eta_{\mathrm{ch}}^{\mathrm{wet}} = \eta_{\mathrm{ch}}^{\mathrm{dry}} = \eta_{\mathrm{ch}}^{\mathrm{mask}}
+```
+
+**Where the advection term reads a neighbouring cell.** The momentum-conservative advection term reads the state of a
+neighbouring cell to decide whether to count it as a donor of momentum, a parallel link or an opening. It reads at five
+places: the upwind donor of a streamwise face (the cell upstream on the line of the edge), the parallel link of a
+lateral face, the opening ratio of a diagonal edge, the donor of the rule for the edge just after a bend, and the
+cell-centre gradient of scheme 1. On the grid, a cell behind a virtual wall face is a neighbour of a channel cell.
+ENCflow counts a cell behind a wall like a dry cell even when it is wet (whether there is a wall does not depend on the
+level; a treatment of ENCflow's own; developer.md §134). If it were counted, the pond velocity of 0 would enter the
+upwind value. In the advection term $`A_e`$ of edge e, the term of the water entering through the streamwise face c turns
+into a term that decelerates the edge at a rate of about $`u_e^2/L_k`$ when the upwind value $`\bar u_c`$ becomes 0 (the
+same mechanism as banks wetted by rain; [test/wetbank](../../wetbank/en/README.md)). This deceleration exists only in the
+computation.
+
+```math
+\frac{\ell_m}{\bar h_e}\,\frac{q_c\,(\bar u_c - u_e)}{L_k}
+\ \xrightarrow{\ \bar u_c\, =\, u_{\mathrm{pond}}\, =\, 0\ }\
+-\,\frac{\ell_m\,q_c\,u_e}{\bar h_e\,L_k} \approx -\,\frac{u_e^2}{L_k}
+```
+
+**Seawalls and the reassignment of openings.** The dynamic reassignment of openings (`f_opening_dynamic`) returns the
+passage width of a blocked diagonal opening to the axis edges. With seawalls, the far side of an edge between a cell of
+the sea-side mask and a land cell with a crest is counted as blocked, the same as outside the computational domain
+([Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4.3; developer.md §134.9). The configuration
+with seawalls and dry land should therefore give the same conveyance as the configuration that does not compute the land.
+
+**Normal depth.** With a dry landside, the middle of the reach of the channel along the grid is Manning uniform
+flow[^chow59]. In the two-dimensional shallow water equations friction acts only at the bed, so it is counted with the
+depth ($`q`$ is the discharge per channel width: 1,000 / 200 m²/s for `ax2` and 1,000 / 80 m²/s for `ax1`).
+
+```math
+h_n = \left(\frac{n\,q}{\sqrt{S}}\right)^{3/5}
+```
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`\eta_{\mathrm{ch}}`$ | level of the channel cells (3 hours) | m |
+| $`z_{\mathrm{crest}}`$ | levee crest | m |
+| $`q_{\mathrm{wall}}`$ | unit-width discharge across the edge of the wall | m²/s |
+| $`u_{\mathrm{pond}}`$ | pond velocity | m/s |
+| $`A_e`$, $`u_e`$ | advection term and velocity of edge e | m/s², m/s |
+| $`q_c`$, $`\bar u_c`$ | unit-width discharge and upwind value of the streamwise face c | m²/s, m/s |
+| $`\bar h_e`$, $`L_k`$, $`\ell_m`$ | depth and length of the control volume, effective inertia coefficient ([Advection schemes](../../../docs/en/users_guide/advection.md) §4.2) | m, m, — |
+| $`h_n`$ | Manning normal depth | m |
+| $`n`$, $`S`$ | roughness coefficient (0.03), bed slope (1/1000) | s/m^(1/3), — |
+
+## Pass criteria
+
+`Check_wallpond.py` reads the level E0003 at 3 hours, the level E0002 at 2 hours, and the input ground and initial pond
+depth, and judges with the following inequalities (depth is level − ground). "Channel cells" are all cells of the channel kind (arranged in row order and column order, and
+compared position by position). There is no comparison with a reference.
+
+**1. Ponding does not change the channel level** (`ax2`, `ax1`, the 4 configurations of `dg1`, `ob2`, and the seawall
+`ax2` and `dg1_o4`: 9 pairs).
+
+```math
+\max_{\mathrm{ch}}\left|\eta^{\mathrm{wet}} - \eta^{\mathrm{dry}}\right| \le 0.001\ \mathrm{m}
+```
+
+**2. Independent of how the landside is represented** (`ax2`). The dry landside (`ax2_dry`) is compared with the
+configuration that does not compute the landside (`ax2_mask`), the resolved levee with a pond (`ax2_levee`) and seawalls
+with dry land (`ax2_sdry`). The seawall pair also checks that the reassignment of openings counts the far side of the
+wall as blocked.
+
+```math
+\max_{\mathrm{ch}}\left|\eta^{\mathrm{other}} - \eta^{\mathrm{ax2\_dry}}\right| \le 0.001\ \mathrm{m}
+```
+
+**3. No water leaks through the walls** (the 10 ponded cases: the 9 cases whose names end in `wet` and `ax2_levee`). The
+level of the pond cells is compared with the initial level (input ground + 1.5 m) and with the level at 2 hours.
+
+```math
+\max_{\mathrm{pond}}\left|\eta^{(3\,\mathrm{h})} - (z + h_0)\right| \le 0.001\ \mathrm{m},
+\qquad
+\max_{\mathrm{pond}}\left|\eta^{(3\,\mathrm{h})} - \eta^{(2\,\mathrm{h})}\right| \le 0.001\ \mathrm{m}
+```
+
+**4. Steady** (20 cases).
+
+```math
+\max_{\mathrm{ch}}\left|\eta^{(3\,\mathrm{h})} - \eta^{(2\,\mathrm{h})}\right| \le 0.002\ \mathrm{m}
+```
+
+**5. Normal depth** (`ax2_dry`, `ax1_dry`). The mean $`\bar h`$ of the depth of the channel cells in the middle of the
+reach (40–60 % of the columns).
+
+```math
+\left|\frac{\bar h - h_n}{h_n}\right| \le 0.01
+```
+
+## Results
+
+![Results: differences of the channel level, pond levels, steadiness and normal depth](figs/result.png)
+
+**Figure 3** (a) Largest difference in level over the channel cells, items 1 and 2. (b) Item 3: largest difference of
+the level of the pond cells from the initial level (circles) and largest change from 2 to 3 hours (squares). (c) Item 4:
+largest change in channel level from 2 to 3 hours. (d) Item 5: channel depth (column mean) divided by the Manning
+normal depth. Solid lines are a dry landside and dashed lines a pond; the two overlap. The judgement uses the mean over
+the yellow range (40–60 %). The grey bands are the tolerances.
+
+| Item | Pairs, cases | Value | Tolerance |
+|---|---|---|---|
+| 1. Pond − dry landside (largest difference in channel level) | 9 pairs | 0 in every pair | 1 mm |
+| 2. Representation of the landside (largest difference in channel level from `ax2_dry`) | `ax2_mask`, `ax2_levee`, `ax2_sdry` | 0, 0, 0 | 1 mm |
+| 3. Pond level (largest difference from the initial level, change from 2 to 3 hours) | the 10 ponded cases | 0, 0 in every case | 1 mm |
+| 4. Steady (largest change in channel level from 2 to 3 hours) | 20 cases | 0–0.2 mm | 2 mm |
+| 5. Difference from the normal depth | `ax2_dry`, `ax1_dry` | −0.05 % (2.543 m / 2.545 m), −0.10 % (4.406 m / 4.410 m) | ±1 % |
+
+- **A pond does not change the channel level** (item 1). In the 9 pairs (the resolved channel along the grid, the
+  subgrid channel, the 45° staircase with the 4 configurations of the advection term, the band that shares 2 rows at
+  each step, and the seawall versions of `ax2` and `dg1`), the levels of all channel cells are the same to the digits of
+  the output.
+- **Nor does the representation of the landside** (item 2). The configuration whose landside is not computed, the
+  resolved levee + pond and the seawalls + dry land have the same level as virtual walls + dry landside.
+- **The ponds do not move** (item 3). In the 10 ponded cases, the pond level equals both the initial level (ground +
+  1.5 m) and the level at 2 hours to the digits of the output.
+- **Every case is steady** (item 4). The change in channel level from 2 to 3 hours is 0 in the channels along the grid,
+  0.1 mm in the oblique channels and 0.2 mm in `dg1_s1` with scheme 1.
+- **The depth in the middle of the reach matches the normal depth** (item 5). In the column one above the east end, it
+  is shallower than the normal depth (by 0.85 % in `ax2_dry` and 0.54 % in `ax1_dry`; not judged).
+
+## Limitations
+
+- Levees being overtopped and deeply submerged levees. Not counting the cells behind a wall does not depend on the level,
+  so for a deeply submerged levee it is an approximation that does not count the lateral transfer of momentum across the
+  wall (the shear between the channel flow and the landside flow; the exchange of water is counted by the weir formula;
+  developer.md §134.6).
+- Levee breaches. A breach site is judged by its effective crest, and an open breach is not counted as a wall. A comparison
+  of a breach of a virtual wall face with a resolved levee is in the supplement of examples/levee_breach.
+- A flowing pond behind the wall. The cell further upwind used by MUSCL is counted even behind a wall (it only enters the
+  ratio of the second-order slope limiter and is not used to switch to first order).
+- Comparing a 45° staircase of seawalls with the same shape of channel levees. The seawalls handle the openings blocked by
+  the wall with the dynamic reassignment of openings and the channel levees with the static opening correction, so the
+  rules differ slightly and the channel level differs by 1.5 mm (`dg1_o4_sdry` and `dg1_o4_dry`; 2.6 mm with scheme 1;
+  developer.md §134.9). This is not judged.
+- A fine grid (Δx = 20 m, a channel of 10 cells) is not run in this test. Without the treatment of not counting the far
+  side of the wall, the conveyance width drops to 0.936 times the channel width on that grid too (1.000 with the
+  treatment; developer.md §134.4).
+- The tolerances of the checks (1 mm, 2 mm) are the digits of the output (0.1 mm for the level) with a margin.
+
+## How to run
+
+```
+make
+./Run.sh            # serial (about 40 seconds for the 20 cases)
+./Run_MPI.sh 2      # MPI (N ranks, default 2; the 7 ponded cases are byte-compared with 1 rank)
+python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
+```
+
+There is no comparison with a reference. `Check_wallpond.py` judges pass or fail (the exit code of `Run.sh`). `Run_MPI.sh`
+runs all cases with N ranks (N ≤ 4; up to 2 ranks for `ax2_mask`, which computes only 2 rows) and checks them, and
+compares the 7 ponded cases (`ax2_wet`, `ax1_wet`, `dg1_o4_wet`, `dg1_s1_wet`, `ax2_swet`, `dg1_o4_swet`, `ob2_wet`) with
+1 rank (the same executable) (byte comparison of `Log.txt`, E0003 and H0003; the band boundaries cross the channel and
+the levees).
+
+| File | Contents |
 |---|---|
-| `Run.sh` | Runs the 20 cases serially and judges them with `Check_wallpond.py` (about 40 s with one thread) |
-| `Run_MPI.sh [N]` | Runs all cases with N ranks (default 2; N ≤ 4; `ax2_mask`, which computes only two rows, with at most 2 ranks) and judges them, and runs the seven ponded cases (`ax2_wet`, `ax1_wet`, `dg1_o4_wet`, `dg1_s1_wet`, `ax2_swet`, `dg1_o4_swet`, `ob2_wet`) also with one rank (same executable), comparing Log.txt, the water level E0003 and the depth H0003 byte by byte. The band boundaries cross the channel and the levees |
-| `Check_wallpond.py` | Judgement: (1) the channel level differs by at most 1 mm between the ponded and the dry landside, (2) the channel level of `ax2` with a dry landside differs by at most 1 mm from `mask`, `levee` and `sdry` (seawall with dry land), (3) the pond level stays within 1 mm of its initial value and does not change from 2 to 3 hours, (4) the channel level changes by at most 2 mm from 2 to 3 hours, (5) the depth at mid-reach of `ax2` and `ax1` is within 1 % of the Manning uniform-flow depth |
-| `make_wallpond.py` | Writes the input (ground, roughness, mask, initial depth, channel mask, channel width, crest, sea-side mask, boundary tables) and the settings `p_<case>.txt` |
+| `make_wallpond.py` | makes the inputs (ground, roughness, mask, initial depth, channel mask, channel width, crest, sea-side mask, boundary table) and the settings `p_<case>.txt` |
+| `Run.sh`, `Run_MPI.sh` | input generation, runs of the 20 cases, checks |
+| `Check_wallpond.py` | checks (items 1–5) |
+| `Fig.py` | Figures 1–3 |
+| `d_<case>/` | inputs (made by `Run.sh`) |
+| `result_<case>/` | results |
 
-## Results (2026-11-26; gfortran 13.3, -Ofast)
+## Related documents
 
-Maximum difference of the water level over the channel cells between the ponded and the dry landside (after 3 hours).
+- [Channels explained](../../../docs/en/users_guide/channel_models.md) §1 — virtual wall faces and the advection term
+- [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the treatment of walls, dry cells and cells behind virtual wall faces
+- [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4.3 — the blocking ratio of the dynamic reassignment of openings (seawalls)
+- [Geographic information](../../../docs/en/users_guide/geoinfo.md) — seawalls (`seawall0`, `fn_seawall`)
+- developer.md §134 (not counting the cells behind a virtual wall face), §134.4 (verification and the fine grid), §134.6 (limits), §134.9 (seawalls), §134.10 (the merge judgment of the lateral-face rule)
+- [test/wetbank](../../wetbank/en/README.md) (deceleration by wet banks), [test/sliver](../../sliver/en/README.md) (subgrid channel cells of extremely narrow width)
 
-| Case | Version whose advection did not look at the virtual walls (just before the fix) | After the fix |
-|---|---:|---:|
-| `ax2` (two-cell resolved) | 0.186 m | 0.000 m |
-| `ax1` (one-cell subgrid) | 0.000 m | 0.000 m |
-| `dg1_o4` (staircase, default) | 0.138 m | 0.000 m |
-| `dg1_o3l0` | 0.155 m | 0.000 m |
-| `dg1_o0` | 0.155 m | 0.000 m |
-| `dg1_s1` (scheme 1) | 0.073 m | 0.000 m |
-| `ax2_s` (seawall, two-cell strip) | 0.354 m | 0.000 m |
-| `dg1_o4_s` (seawall, staircase) | 0.133 m | 0.000 m |
-| `ob2` (26.6° thickened two-cell band) | 0.042 m | 0.000 m |
+## References
 
-The version just before the fix fails judgement (1) in these eight cases (for the two seawall cases, the version
-before the seawalls were included in the advection term and the reassignment of openings; §134.9; for `ob2`, the version
-in which the merge judgement of the lateral-face rule read the depth of the pond behind the wall; §134.10). In that version
-`ax2` with a seawall and dry land also differed by 0.252 m from the configuration that does not compute the land
-(conveyance width 0.919 times, because there was no reassignment of openings for seawalls) and failed judgement (2). In the ponded `ax2` case the conveyance
-width back-calculated from the uniform-flow depth and the surface slope was 0.919 times the channel width (1.000
-after the fix). A straight one-cell subgrid channel was not affected in the first place. After the fix the channel
-level of the ponded cases agrees with the dry landside, with the configuration that does not compute the landside and
-with the resolved levee to the output digits (0.1 mm).
-
-## What this case does not check
-
-- Overtopped levees and deeply submerged levees (not counting the cells behind the wall does not depend on the water
-  level; over a deeply submerged levee it is an approximation that does not count the lateral momentum exchange
-  across the wall. developer.md §134.6).
-- Breaches (a breach site is judged by its effective crest, and an opened breach is not counted as a wall). The
-  comparison of a virtual-wall breach with a resolved levee is in the supplement of examples/levee_breach.
-- A pond behind the wall that flows (the cell further upwind in MUSCL is counted even behind the wall; it only enters
-  the ratio of the second-order limiter and is not used for switching to first order).
-- A comparison of the 45° staircase with a seawall and with a channel levee of the same shape (the seawall
-  reassigns the openings blocked by the wall through the dynamic reassignment, the channel levee through the static
-  opening correction; the rules differ slightly and the channel level differs by 1.5 mm (2.6 mm with scheme 1); not
-  judged).
-- A fine grid (Δx = 20 m, a ten-cell channel). In the design groundwork the conveyance width was 0.936 times with
-  the version just before the fix and 1.000 times after the fix (developer.md §134.4).
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (Manning uniform flow)

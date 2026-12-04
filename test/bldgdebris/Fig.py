@@ -1,68 +1,364 @@
 #!/usr/bin/env python3
-"""test/bldgdebris の図を figs/*.png に描く(事前に ./Run.sh を実行しておく)。
+"""test/bldgdebris の図(事前に ./Run.sh を実行しておく)。
 
-  python3 Fig.py        → figs/bldgdebris.png
-  python3 Fig.py en     → en/figs/bldgdebris.png(英語ラベル)
+  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(縦断と判定の値)・figs/bldgdebris.png(平面分布)
+  python3 Fig.py en     → en/figs/ に英語ラベル版
 
-- figs/bldgdebris.png : 構成 1(浸水深判定)・構成 2(流木 + 瓦礫、荷重判定)・構成 4(空隙率帰還)の
-                        瓦礫の分布: 流動中 hbd、堆積 wbd、破壊された家屋ストック wbs₀ − wbs、空隙率 gv
+- setup.png      : (a) 縦断(slope_break 地形・壁・降雨・構成 5 の初期水面・判定 (3) の範囲)、
+                   (b) 平面(四周壁・空隙率 gv = 0.6 の範囲)、(c) 破壊の倍率 a(X) のランプ
+- result.png     : 構成 1・2・4 の判定量 X の期間最大(H9999・Fd9999 の行の平均)と閾値、破壊・流動・堆積の
+                   縦断分布(行の平均。流動・堆積は gv を掛けて幾何面積当たりに直す)、判定 (1)(2) の値(構成 1・2・4・5)
+- bldgdebris.png : 構成 1・2・4・5 の最終状態の平面分布(破壊された家屋 wbs₀ − wbs、流動瓦礫 hbd、堆積瓦礫 wbd。
+                   出力のままの面積基底)
+
+値は save*/bldgdebris.dat(最終状態)、result*/H9999.txt・Fd9999.txt・Z0000.txt、gv.txt、bdstock_min.txt、
+param*.txt から読む。判定の値は Check_bldgdebris.py と同じ式・同じ順の和で計算する(ログの値と一致する)。
 """
-import os, struct, sys
+import os
+import re
+import struct
+import sys
+
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-EN = "en" in sys.argv[1:]
-def T(ja, en): return en if EN else ja
-FIGDIR = "en/figs" if EN else "figs"
-matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
-matplotlib.rcParams["axes.unicode_minus"] = False
-os.makedirs(FIGDIR, exist_ok=True)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
+import figlib as F  # noqa: E402
+from figlib import T  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
+from mpl_toolkits.axes_grid1 import make_axes_locatable  # noqa: E402
+
+NAMES = ('hbd', 'wbd', 'wbs', 'wbs0', 'gv0', 'gv')   # bldgdebris.dat の 6 成分の並び(developer.md §63.5)
+# 構成の番号、save、result、param(構成 2′・4′・5′ と構成 3 は対照なので図にしない)
+CFG = (('1', 'save', 'result', 'param.txt'),
+       ('2', 'save_dw', 'result_dw', 'param_dw.txt'),
+       ('4', 'save_gv', 'result_gv', 'param_gv.txt'),
+       ('5', 'save_min', 'result_min', 'param_minx.txt'))
+LEDGER = (T('破壊された家屋 wbs₀ − wbs', 'destroyed stock wbs₀ − wbs'),
+          T('流動瓦礫 hbd', 'floating debris hbd'),
+          T('堆積瓦礫 wbd', 'deposited debris wbd'))
+
+
+def nml(name):
+    """param ファイルの「名前 = 値」(! 以降のコメントを除く)を辞書にする。"""
+    d = {}
+    for line in open(os.path.join(HERE, name), encoding='utf-8'):
+        line = line.split('!', 1)[0].strip()
+        m = re.match(r'([A-Za-z_][\w(),:]*)\s*=\s*(.+)$', line)
+        if m:
+            d[m.group(1).lower()] = m.group(2).strip().strip('\'"')
+    return d
+
+
+def check_consts():
+    """Check_bldgdebris.py の定数(NX, NY, TOL, MIN_DES, MIN_DEP, IREACH)。"""
+    src = open(os.path.join(HERE, 'Check_bldgdebris.py'), encoding='utf-8').read()
+    c = {}
+    m = re.search(r'^NX, NY = (\d+), (\d+)', src, re.M)
+    c['NX'], c['NY'] = int(m.group(1)), int(m.group(2))
+    c['TOL'] = float(re.search(r'^TOL = ([\d.eE+-]+)', src, re.M).group(1))
+    m = re.search(r'^MIN_DES, MIN_DEP = ([\d.eE+-]+), ([\d.eE+-]+)', src, re.M)
+    c['MIN_DES'], c['MIN_DEP'] = float(m.group(1)), float(m.group(2))
+    c['IREACH'] = int(re.search(r'^IREACH = (\d+)', src, re.M).group(1))
+    return c
+
+
+C = check_consts()
+P1 = nml('param.txt')
+LX, LY, NX, NY = float(P1['lx']), float(P1['ly']), int(P1['nx']), int(P1['ny'])
+DX = LX / NX
+XC = (np.arange(NX) + 0.5) * DX
+RAIN = float(P1['prval(1:2,1)'].split(',')[1])        # mm/h
+TT = float(P1['tt'])
+PT = RAIN * 1e-3 / 3600.0 * TT                          # 終了時刻までの雨量 (m)
 
 
 def read_rec(f):
-    n = struct.unpack("<i", f.read(4))[0]; p = f.read(n); f.read(4); return p
+    n = struct.unpack('<i', f.read(4))[0]
+    p = f.read(n)
+    f.read(4)
+    return p
 
 
-def read_rle(f, ntot):
-    n, nrun = struct.unpack("<2q", read_rec(f))
-    runs = struct.unpack("<%dq" % (2 * nrun), read_rec(f))
-    raw = read_rec(f); packed = struct.unpack("<%dd" % (len(raw) // 8), raw)
-    out = np.zeros(n); i = k = 0
+def read_rle(f):
+    """ゼロ抑制 RLE の 1 成分(developer.md §7)を 1 次元(i が速い並び)で返す。"""
+    n, nrun = struct.unpack('<2q', read_rec(f))
+    runs = struct.unpack('<%dq' % (2 * nrun), read_rec(f))
+    raw = read_rec(f)
+    packed = struct.unpack('<%dd' % (len(raw) // 8), raw)
+    out = np.zeros(n)
+    i = k = 0
     for r in range(nrun):
-        i += runs[2 * r]; lit = runs[2 * r + 1]
-        out[i:i + lit] = packed[k:k + lit]; i += lit; k += lit
+        i += runs[2 * r]
+        lit = runs[2 * r + 1]
+        out[i:i + lit] = packed[k:k + lit]
+        i += lit
+        k += lit
     return out
 
 
-NX, NY, XB = 60, 20, 30.0
-EXT = [0, 60, 0, 20]
+def load_bd(save):
+    with open(os.path.join(HERE, save, 'bldgdebris.dat'), 'rb') as f:
+        return {k: read_rle(f) for k in NAMES}
 
 
-def load_bd(savedir):
-    with open(os.path.join(savedir, "bldgdebris.dat"), "rb") as f:
-        return {k: read_rle(f, NX * NY).reshape(NY, NX) for k in ["hbd", "wbd", "wbs", "wbs0", "gv0", "gv"]}
+def judge(bd):
+    """Check_bldgdebris.py と同じ式・同じ順の和で、判定 (1)(2)(3) の値を返す。"""
+    hbd, wbd, wbs, wbs0, gv = (bd[k].tolist() for k in ('hbd', 'wbd', 'wbs', 'wbs0', 'gv'))
+    n = len(hbd)
+    total0 = sum(wbs0)
+    total = sum((hbd[i] + wbd[i]) * gv[i] for i in range(n)) + sum(wbs)
+    return dict(resid=total - total0, des=total0 - sum(wbs), dep=sum(wbd),
+                reach=max(hbd[i] + wbd[i] for i in range(n) if (i % C['NX'] + 1) >= C['IREACH']),
+                stock=total0)
 
 
-cases = [("save", T("構成 1: 浸水深判定", "Configuration 1: depth criterion")),
-         ("save_dw", T("構成 2: 流木 + 瓦礫、荷重判定", "Configuration 2: driftwood + debris, load criterion")),
-         ("save_gv", T("構成 4: 空隙率帰還 f_bdgv = 1", "Configuration 4: void-ratio feedback f_bdgv = 1"))]
-fig, axes = plt.subplots(3, 4, figsize=(18, 8.5))
-for row, (d, lab) in enumerate(cases):
-    bd = load_bd(d)
-    panels = [(bd["hbd"] * 1e3, T("流動中の瓦礫 hbd (mm)", "floating debris hbd (mm)"), "Blues", False),
-              (bd["wbd"] * 1e3, T("堆積した瓦礫 wbd (mm)", "deposited debris wbd (mm)"), "Oranges", False),
-              ((bd["wbs0"] - bd["wbs"]) * 1e3, T("破壊された家屋 wbs₀ − wbs (mm)", "destroyed buildings wbs₀ − wbs (mm)"), "Reds", False),
-              (bd["gv"], T("空隙率 gv", "void ratio gv"), "viridis", True)]
-    for ax, (a, title, cmap, isgv) in zip(axes[row], panels):
-        im = ax.imshow(a if isgv else np.where(a > 1e-6, a, np.nan), origin="lower", extent=EXT, cmap=cmap,
-                       **({"vmin": 0.5, "vmax": 1.0} if isgv else {}))
-        ax.axvline(XB, color="k", lw=0.6, ls=":")
-        ax.set_title(f"{lab.split(':')[0]}: {title}", fontsize=9); ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
-        fig.colorbar(im, ax=ax, shrink=0.8)
-    print("%-8s destroyed %.4e  hbd %.4e  wbd %.4e  conservation %.2e  gv min %.2f" % (
-        d, (bd["wbs0"] - bd["wbs"]).sum(), bd["hbd"].sum(), bd["wbd"].sum(),
-        ((bd["hbd"] + bd["wbd"]) * bd["gv"]).sum() + bd["wbs"].sum() - bd["wbs0"].sum(), bd["gv"].min()))
-fig.suptitle(T("家屋破壊・瓦礫ラスタ場(slope_break 地形、降雨 200 mm/h、60 s。家屋ストック 0.01 m³/m²)",
-               "Building destruction and debris raster fields (slope_break terrain, rainfall 200 mm/h, 60 s; building stock 0.01 m³/m²)"), fontsize=10)
-fig.tight_layout(); fig.savefig(f"{FIGDIR}/bldgdebris.png", dpi=110); plt.close(fig)
+def e1(v):
+    """1e-09 を 1e-9 と書く。"""
+    m, e = ('%.0e' % v).split('e')
+    return '%se%d' % (m, int(e))
+
+
+def grid2(a):
+    return np.asarray(a).reshape(NY, NX)
+
+
+def setup():
+    p2 = nml('param_dw.txt')
+    p5 = nml('param_minx.txt')
+    z = np.loadtxt(os.path.join(HERE, 'result', 'Z0000.txt'))
+    zr = z[0]                                           # 行ごとに同じ(slope_break)
+    gv = np.loadtxt(os.path.join(HERE, 'gv.txt'))
+    x_gv = int(np.argmax(gv[0] < 1.0)) * DX             # gv < 1 の範囲の西の端
+    xb = XC[int(np.argmax(zr <= 0.0))] - 0.5 * DX       # 平坦部の西の端(遷緩点)
+    x3 = (C['IREACH'] - 1) * DX                         # 判定 (3) の範囲の西の端
+    st = (zr[0] - zr[1]) / DX                           # 斜面の勾配
+    h0 = float(p5['h0'])
+    stock = float(P1['bd_stock0'])
+    stock5 = np.loadtxt(os.path.join(HERE, 'bdstock_min.txt')).max()
+
+    fig = F.plt.figure(figsize=(11.0, 6.9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1.0], width_ratios=[1.75, 1.0], hspace=0.3, wspace=0.2)
+    a = fig.add_subplot(gs[0, :])
+    b = fig.add_subplot(gs[1, 0])
+    c = fig.add_subplot(gs[1, 1])
+
+    # (a) 縦断(y 方向に一様)
+    zmin = -2.0
+    F.section(a, XC, zr, zmin=zmin)
+    top = 14.5
+    for xw in (-0.8, LX):
+        F.rect(a, xw, zmin, 0.8, top - zmin, F.WALL, zorder=5)
+    F.label(a, 0.6, 13.6, T('壁', 'wall'), ha='left', va='center')
+    F.label(a, LX - 0.6, 13.6, T('壁', 'wall'), ha='right', va='center')
+    xs, es = F.steps(XC, zr + h0)
+    a.plot(xs, es, color=F.WATER_LINE, lw=1.1, ls=(0, (4, 2)), zorder=4)
+    F.label(a, 31.0, h0 - 0.25, T('構成 5・5′ の初期水面(一様水深 %.1f m、降雨なし)' % h0,
+                                  'initial surface of configs 5, 5′ (uniform depth %.1f m, no rain)' % h0),
+            ha='left', va='top')
+    for xr in (4.0, 12.0, 20.0, 36.0, 46.0, 56.0):
+        zg = float(np.interp(xr, XC, zr))
+        F.arrow(a, (xr, zg + 3.9), (xr, zg + 2.3), color=F.FLOW, lw=1.2)
+    F.label(a, 21.0, float(np.interp(20.0, XC, zr)) + 3.9,
+            T('降雨 %g mm/h(構成 1〜4。%g s で %.1f mm)' % (RAIN, TT, PT * 1e3),
+              'rain %g mm/h (configs 1–4; %.1f mm in %g s)' % (RAIN, PT * 1e3, TT)), ha='left', va='bottom')
+    a.plot([xb, xb], [zmin, 6.2], color=F.TEXT2, lw=0.8, ls=':', zorder=4)
+    F.label(a, xb + 0.4, 6.3, T('遷緩点 x = %g m' % xb, 'slope break x = %g m' % xb), ha='left', va='bottom')
+    F.label(a, 6.0, float(np.interp(6.0, XC, zr)) - 2.4, T('斜面 tanθ = %.1f' % st, 'slope tanθ = %.1f' % st),
+            rotation=-np.degrees(np.arctan(st)), rotation_mode='anchor', ha='left', va='center')
+    F.rect(a, x3, zmin, LX - x3, 0.95, F.WINDOW, zorder=3.6)
+    F.note(a, x3 + 0.5, zmin + 0.47, T('判定 (3) の範囲 i ≥ %d(x ≥ %g m。i = %d は斜面の最後のセル)'
+                                       % (C['IREACH'], x3, C['IREACH']),
+                                       'range of check (3): i ≥ %d (x ≥ %g m; i = %d is the last slope cell)'
+                                       % (C['IREACH'], x3, C['IREACH'])),
+           ha='left', va='center', color=F.TEXT, zorder=7)
+    F.note(a, 28.5, 12.8, T('家屋ストック wbs₀: 構成 1〜4 は全セルに %g m³/m²、\n'
+                            '構成 5・5′ は gv < 1 のセル(i ≥ %d)に %g m³/m²(既定)' % (stock, x_gv + 1, stock5),
+                            'building stock wbs₀: %g m³/m² in all cells (configs 1–4);\n'
+                            '%g m³/m² in the cells with gv < 1, i ≥ %d (configs 5, 5′; default)'
+                            % (stock, stock5, x_gv + 1)),
+           ha='left', va='top', color=F.TEXT)
+    F.dim(a, (0, zmin - 1.3), (LX, zmin - 1.3), T('%g m(Δx = %g m、%d セル)' % (LX, DX, NX),
+                                                 '%g m (Δx = %g m, %d cells)' % (LX, DX, NX)))
+    a.set_aspect('equal')
+    a.set_xlim(-2.0, LX + 2.0)
+    a.set_ylim(zmin - 2.4, top + 0.3)
+    a.set_xlabel('x (m)')
+    a.set_ylabel('z (m)')
+    a.set_title(T('(a) 縦断(y 方向に一様)', '(a) Longitudinal section (uniform in y)'))
+
+    # (b) 平面
+    cmap = LinearSegmentedColormap.from_list('terrain', ['#f6f4ef', F.GROUND, '#b3aa9a'])
+    b.imshow(z, origin='lower', extent=[0, LX, 0, LY], cmap=cmap, vmin=0.0, vmax=zr.max(), interpolation='nearest')
+    b.add_patch(Rectangle((x_gv, 0), LX - x_gv, LY, fill=False, hatch='////', ec=F.TEXT2, lw=0.0, zorder=2))
+    F.cellgrid(b, 0, LX, 0, LY, DX, DX, lw=0.25)
+    b.add_patch(Rectangle((0, 0), LX, LY, fill=False, ec=F.WALL, lw=2.4, zorder=6))
+    F.label(b, xb / 2, LY / 2, T('斜面(x 方向に下る)', 'slope (falls in +x)'), ha='center', va='center')
+    F.label(b, (x_gv + LX) / 2, LY / 2, T('gv = %.1f(構成 4・4′・5・5′、gv.txt)' % gv[0, -1],
+                                          'gv = %.1f (configs 4, 4′, 5, 5′; gv.txt)' % gv[0, -1]),
+            ha='center', va='center')
+    F.label(b, LX / 2, LY + 1.0, T('四周は壁(閉領域)', 'walls on all four sides (closed domain)'),
+            ha='center', va='bottom')
+    F.dim(b, (0, -2.4), (LX, -2.4), '%g m' % LX)
+    F.dim(b, (-2.4, 0), (-2.4, LY), '%g m' % LY, rotation=90)
+    b.set_aspect('equal')
+    b.set_xlim(-5.0, LX + 1.0)
+    b.set_ylim(-4.6, LY + 4.6)
+    b.set_xlabel('x (m)')
+    b.set_ylabel('y (m)')
+    b.set_title(T('(b) 平面', '(b) Plan'))
+
+    # (c) 破壊の倍率 a(X)(param の閾値。X は c1 で割る)
+    h1, h2 = float(P1['bd_hcrit']), float(P1['bd_hcrit2'])
+    f1, f2 = float(p2['bd_fcrit']), float(p2['bd_fcrit2'])
+    d1, d2 = float(p5['bd_hcrit']), float(p5['bd_hcrit2'])
+    assert abs(f2 / f1 - d2 / d1) < 1e-12
+    r = np.linspace(0.0, 4.0, 801)
+    c.plot(r, np.clip((r - 1.0) / (h2 / h1 - 1.0), 0.0, 1.0), color=F.THEORY, lw=1.4)
+    c.plot(r, np.clip((r - 1.0) / (f2 / f1 - 1.0), 0.0, 1.0), color=F.THEORY, lw=1.4, ls=(0, (4, 2)))
+    F.label(c, 1.6, 0.8, T('構成 1・4\n浸水深 %g〜%g mm' % (h1 * 1e3, h2 * 1e3),
+                           'configs 1, 4\ndepth %g–%g mm' % (h1 * 1e3, h2 * 1e3)), ha='right', va='center')
+    F.label(c, 2.45, 0.4, T('構成 2: 荷重\n%g〜%g ×10⁻⁴ m³/s²\n構成 5: 浸水深\n%g〜%g m(既定)'
+                            % (f1 * 1e4, f2 * 1e4, d1, d2),
+                            'config 2: load\n%g–%g ×10⁻⁴ m³/s²\nconfig 5: depth\n%g–%g m (default)'
+                            % (f1 * 1e4, f2 * 1e4, d1, d2)), ha='left', va='center')
+    F.grid(c)
+    c.set_xlim(0.0, 4.0)
+    c.set_ylim(-0.04, 1.1)
+    c.set_xlabel(T('X / c₁(判定量 ÷ 第 1 閾値)', 'X / c₁ (criterion ÷ first threshold)'))
+    c.set_ylabel(T('倍率 a', 'factor a'))
+    c.set_title(T('(c) 破壊の倍率 a(X)', '(c) Destruction factor a(X)'))
+    F.save(fig, 'setup.png')
+
+
+def result():
+    stats = {}
+    fig = F.plt.figure(figsize=(11.0, 6.7))
+    gs = fig.add_gridspec(2, 4, width_ratios=[1.0, 1.0, 1.0, 1.05], hspace=0.55, wspace=0.48)
+    xb = 30.0
+    for col, (num, save, res, prm) in enumerate(CFG[:3]):
+        p = nml(prm)
+        bd = {k: grid2(v) for k, v in load_bd(save).items()}
+        gvr = bd['gv'].mean(axis=0)
+        top = fig.add_subplot(gs[0, col])
+        if num == '2':
+            x = np.loadtxt(os.path.join(HERE, res, 'Fd9999.txt')).mean(axis=0) * 1e4
+            c1, c2 = float(p['bd_fcrit']) * 1e4, float(p['bd_fcrit2']) * 1e4
+            ylab = T('最大荷重 X (10⁻⁴ m³/s²)', 'max. load X (10⁻⁴ m³/s²)')
+            ttl = T('(b) 構成 2: 荷重判定', '(b) Config 2: load criterion')
+        else:
+            x = np.loadtxt(os.path.join(HERE, res, 'H9999.txt')).mean(axis=0) * 1e3
+            c1, c2 = float(p['bd_hcrit']) * 1e3, float(p['bd_hcrit2']) * 1e3
+            ylab = T('最大浸水深 X = h (mm)', 'max. depth X = h (mm)')
+            ttl = (T('(a) 構成 1: 浸水深判定', '(a) Config 1: depth criterion') if num == '1' else
+                   T('(c) 構成 4: 浸水深、gv = 0.6', '(c) Config 4: depth, gv = 0.6'))
+        top.axhspan(c1, c2, color=F.WINDOW, lw=0, zorder=0, label=T('ランプ c₁〜c₂', 'ramp c₁–c₂'))
+        for cc, nm in ((c1, 'c₁'), (c2, 'c₂')):
+            top.axhline(cc, color=F.TEXT2, lw=0.7, ls=(0, (3, 2)), zorder=1)
+            F.note(top, 1.0, cc, nm, va='bottom')
+        xs, vs = F.steps(XC, x)
+        top.plot(xs, vs, color=F.TEXT, lw=1.2, label=T('計算(行の平均)', 'computed, row mean'))
+        if num != '2':
+            fl = XC > xb
+            xs2, vs2 = F.steps(XC[fl], PT / gvr[fl] * 1e3)
+            top.plot(xs2, vs2, color=F.THEORY, lw=1.1, ls=(0, (1, 1.5)),
+                     label=T('雨だけの水深 P t / gv', 'rain only: P t / gv'))
+        top.axvline(xb, color=F.TEXT2, lw=0.6, ls=':')
+        F.grid(top)
+        top.set_xlim(0, LX)
+        top.set_ylim(0, max(x.max(), c2) * (1.6 if num == '1' else 1.18))
+        top.set_xlabel('x (m)')
+        top.set_ylabel(ylab)
+        top.set_title(ttl)
+        if num == '1':
+            top.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
+        elif num == '4':
+            top.legend(loc='upper left', handles=top.get_legend_handles_labels()[0][2:],
+                       labels=top.get_legend_handles_labels()[1][2:])
+
+        bot = fig.add_subplot(gs[1, col])
+        prof = ((bd['wbs0'] - bd['wbs']).mean(axis=0), (bd['hbd'] * bd['gv']).mean(axis=0),
+                (bd['wbd'] * bd['gv']).mean(axis=0))
+        for k, v in enumerate(prof):
+            xs, vs = F.steps(XC, v * 1e3)
+            bot.plot(xs, vs, color=F.SERIES[k], lw=1.3, label=LEDGER[k] + (T('·gv', '·gv') if k else ''))
+        bot.axvline(xb, color=F.TEXT2, lw=0.6, ls=':')
+        F.grid(bot)
+        bot.set_xlim(0, LX)
+        bot.set_ylim(0, max(v.max() for v in prof) * 1e3 * (1.75 if num == '1' else 1.25))
+        bot.set_xlabel('x (m)')
+        bot.set_ylabel(T('柱状材積 (mm)', 'column volume (mm)'))
+        bot.set_title(T('(%s) 構成 %s: 瓦礫' % ('def'[col], num), '(%s) Config %s: debris' % ('def'[col], num)))
+        if num == '1':
+            bot.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
+
+    # (g) 判定 (1)(2) の値
+    g = fig.add_subplot(gs[:, 3])
+    for num, save, res, prm in CFG:
+        stats[num] = judge(load_bd(save))
+    xs = np.arange(len(CFG))
+    F.band(g, 1e-17, C['TOL'], label=T('(1) の許容 |Δ| < %s' % e1(C['TOL']), '(1) tolerance |Δ| < %s' % e1(C['TOL'])))
+    g.axhline(C['MIN_DES'], color=F.TEXT2, lw=0.8, ls=(0, (3, 2)))
+    F.note(g, -0.4, C['MIN_DES'] * 1.6, T('(2) の下限 %s' % e1(C['MIN_DES']), '(2) lower limit %s' % e1(C['MIN_DES'])))
+    g.plot(xs, [stats[n]['des'] for n, *_ in CFG], ls='none', marker='o', ms=6, color=F.SERIES[0],
+           label=T('(2) 破壊 Σ(wbs₀ − wbs)', '(2) destroyed Σ(wbs₀ − wbs)'))
+    g.plot(xs, [stats[n]['dep'] for n, *_ in CFG], ls='none', marker='s', ms=6, color=F.SERIES[2],
+           label=T('(2) 堆積 Σwbd', '(2) deposited Σwbd'))
+    g.plot(xs, [abs(stats[n]['resid']) for n, *_ in CFG], ls='none', marker='^', ms=7, color=F.SERIES[3],
+           label=T('(1) 材積の残差 |Δ|', '(1) volume residual |Δ|'))
+    for i, (n, *_) in enumerate(CFG):
+        F.note(g, i + 0.15, abs(stats[n]['resid']), '%.1e' % stats[n]['resid'], va='center')
+    g.set_yscale('log')
+    g.set_ylim(1e-17, 1e3)
+    g.set_xlim(-0.5, len(CFG) - 0.2)
+    g.set_xticks(xs)
+    g.set_xticklabels([n for n, *_ in CFG])
+    g.set_xlabel(T('構成', 'configuration'))
+    g.set_ylabel(T('m·cell(= m³)', 'm·cell (= m³)'))
+    F.grid(g, axis='y')
+    g.legend(loc='center left', bbox_to_anchor=(0.0, 0.62))
+    g.set_title(T('(g) 判定 (1)(2) の値', '(g) Checks (1), (2)'))
+    F.save(fig, 'result.png')
+    return stats
+
+
+def maps():
+    cmaps = ('Blues', 'Oranges', 'Greens')
+    fig, axes = F.figure(len(CFG), 3, width=11.0, height=5.4)
+    for r, (num, save, res, prm) in enumerate(CFG):
+        bd = {k: grid2(v) for k, v in load_bd(save).items()}
+        for k, a in enumerate((bd['wbs0'] - bd['wbs'], bd['hbd'], bd['wbd'])):
+            ax = axes[r, k]
+            am = a * 1e3
+            im = ax.imshow(np.where(am > 1e-6, am, np.nan), origin='lower', extent=[0, LX, 0, LY],
+                           cmap=cmaps[k], vmin=0.0, interpolation='nearest')
+            ax.add_patch(Rectangle((0, 0), LX, LY, fill=False, ec=F.WALL, lw=1.0))
+            ax.axvline(30.0, color=F.TEXT2, lw=0.6, ls=':')
+            cb = fig.colorbar(im, cax=make_axes_locatable(ax).append_axes('right', size='3%', pad=0.06))
+            cb.ax.tick_params(labelsize=7)
+            cb.set_label('mm', fontsize=8)
+            ax.set_yticks([0, 10, 20])
+            if r == 0:
+                ax.set_title(LEDGER[k])
+            if k == 0:
+                ax.set_ylabel(T('構成 %s\ny (m)' % num, 'config %s\ny (m)' % num))
+            if r == len(CFG) - 1:
+                ax.set_xlabel('x (m)')
+            else:
+                ax.set_xticklabels([])
+    fig.subplots_adjust(hspace=0.18, wspace=0.42)
+    F.save(fig, 'bldgdebris.png')
+
+
+def main():
+    setup()
+    stats = result()
+    maps()
+    for n, s in stats.items():
+        print('config %s: resid %+.3e  destroyed %.3e  deposited %.3e  reach %.3e m  (stock %.4g)'
+              % (n, s['resid'], s['des'], s['dep'], s['reach'], s['stock']))
+
+
+if __name__ == '__main__':
+    main()

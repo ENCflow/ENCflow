@@ -219,6 +219,8 @@ def result_cross():
         i_near = np.argmax(rise > -MARGIN[k])
         b.plot([t[i_near]], [p2[i_near, 3]], marker='o', ms=6, color=COL[k], mec='white', mew=0.8, zorder=5)
         c.plot(t, q, color=COL[k], lw=1.1, label=lab)
+        load = (q < 0.0) & (rise > 0.0)          # 判定 9 が積算する量(水位が河岸より高い間の、載る向きの流量)
+        c.fill_between(t, q, 0.0, where=load, color=COL[k], alpha=0.16, lw=0, zorder=1)
         d2 = np.abs(q[2:] - 2.0 * q[1:-1] + q[:-2])
         nb = 25                                   # 5 秒(25 ステップ)ごとの最大
         m = (len(d2) // nb) * nb
@@ -251,6 +253,9 @@ def result_cross():
     c.axhline(0.0, color=F.THEORY, lw=0.9)
     F.note(c, 1790, 15.2, T('+: 氾濫原から河道へ戻る', '+: floodplain back to channel'), ha='right', va='top')
     F.note(c, 1790, -9.0, T('−: 河道から氾濫原へ載る', '−: channel onto floodplain'), ha='right', va='bottom')
+    F.note(c, 700, -5.0, T('塗った面積: 判定 9 の載る量\n(水位が河岸より高い間)',
+                           'shaded area: volume loaded, item 9\n(while the water is above the bank)'),
+           ha='left', va='center')
     c.set_ylim(-11, 19.5)
     c.set_xlabel(T('時刻 (s)', 'time (s)'))
     c.set_ylabel(T('河岸の線を横切る流量 (m³/s)', 'flux across the bank line (m³/s)'))

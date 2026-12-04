@@ -181,5 +181,5 @@ j = floor(yi / dy) + 1
 
 ## 検証・例題
 
-- [test/gtif](../../test/gtif/): 投影座標・経緯度のGeoTIFF入力と地理参照のテスト資産。
+- [test/gtif](../../test/gtif/): 投影座標・経緯度の GeoTIFF の読み込みと地理参照(原点・格子幅・EPSG・nodata)の読み取り、書き出したファイルの読み直しの単体テスト。
 - [examples/tsunami_fault](../../examples/tsunami_fault/): 断層位置を経緯度・投影座標で与える設定と、bil・GeoTIFFの地理参照を使う例。

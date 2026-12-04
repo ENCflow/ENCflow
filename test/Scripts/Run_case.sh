@@ -20,7 +20,7 @@
 #              uplift)が上書きする
 #              画面出力の保存先は Screen.log(比較には使わない)
 #     NP     : MPI ランク数の既定値 (既定 2)
-#     RTOL   : 相対許容誤差 (既定 serial:0, mpi:1e-5)
+#     RTOL   : 相対許容誤差 (既定 0。逐次・MPI とも。ケースの Run スクリプトが上書きする。例 test/sewer_wq の 1e-5)
 #     MPIRUN_OPTS : mpirun 追加オプション (--oversubscribe 等)
 #     SKIPCOLS : 比較から除外する列番号 (例: SKIPCOLS=4 でRunge列を除外。
 #              カンマ区切りで複数指定可。詳細は Compare_ref.sh 参照)

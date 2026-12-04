@@ -30,9 +30,10 @@ numerical diffusion: longitudinally $`D \approx u\,\Delta x\,(1 - Cr)/2`$
 $`u\Delta x/2`$: 4 m²/s for u = 1 m/s and Δx = 10 m), and laterally, even
 without any lateral flow, $`D_y \approx 0.29\,u\,\Delta y`$ from the diagonal
 shares of the eight-direction links (measured in
-[test/tracer](../../../test/tracer/en/README.md), within 5 % of the theory).
+[test/tracer](../../../test/tracer/en/README.md): 1.03–1.07 times the theory
+longitudinally and 0.93 times laterally).
 The default `f_scalar_scheme = 3` (link-wise MUSCL; [Advection](advection.md)
-§7) reduces this to 1/3–1/5 longitudinally and 1/14 laterally; where the
+§7) reduces this to 1/5–1/14 longitudinally and 1/14 laterally; where the
 arrival time or the peak of a concentration front still matters, refine the
 grid. Integrated quantities are unaffected. A groundwater mass pool $`c_g`$
 (geometric-area basis), a surface buildup pool $`B`$ (g/m²), reservoir
@@ -384,7 +385,7 @@ representative values.
 | [test/kdpart](../../../test/kdpart/en/README.md) | Kd partitioning and particulate settling | ledger closure and monotonicity with increasing Kd |
 | [test/gwseep](../../../test/gwseep/en/README.md) | infiltration → lateral flow → seepage | to_gw − seep = mass_gw; immobile at $`R`$ = 1e12 |
 | [test/sewer_wq](../../../test/sewer_wq/en/README.md) | sanitary risk of sewer surcharge | ledger check of surcharge → inundation → spreading → decay |
-| [test/tracer](../../../test/tracer/en/README.md) | Numerical diffusion of the first-order upwind transport | Spreading of a clean-water front D = u·Δx·(1−Cr)/2 and lateral variance of a steady plume Dy = 0.29·u·Δy, both within 5 % of the theory |
+| [test/tracer](../../../test/tracer/en/README.md) | Numerical diffusion of the first-order upwind transport | Spreading of a clean-water front D = u·Δx·(1−Cr)/2 at 1.03–1.07 times the theory, and lateral variance of a steady plume Dy = 0.29·u·Δy at 0.93 times (tolerance ±20 %) |
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
 

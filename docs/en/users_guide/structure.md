@@ -667,8 +667,9 @@ stairs (Takahashi et al. 1990 and others; [explanation](hydraulics.md#2-culverts
 
 The figure is from the verification case [test/floors](../../../test/floors/en/README.md).
 (a) is one grid holding the ground, the first basement and the second basement side by side;
-water passes only through the stairs (arrows). (b) is the volume on each floor, and (c) the
-discharge through the stairs against the weir formula.
+water passes only through the stairs (arrows). (b) is the volume on each floor, (c) the ratio of
+the discharge through the stairs to Honma's formula, and (d) the relative difference of the floor
+volumes from the analytical solution and the ODE.
 
 The example [underground_mall](../../../examples/underground_mall/en/README.md) computes in this way a
 river flood spreading from the streets on the ground to an underground mall, a subway station

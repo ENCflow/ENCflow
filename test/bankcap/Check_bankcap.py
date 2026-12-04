@@ -21,9 +21,8 @@
 #     (8) 河岸の線を横切る流量(毎ステップの記録)の 2 階差分の最大が TOL_D2 未満(水位が河岸の高さに
 #         あるとき、頭打ちが効く・効かないを数ステップごとに行き来しない。つなぎのない規則では
 #         17〜36 m3/s 飛ぶ)
-#     (9) 河道の水位が河岸の地盤より高い間の、河岸の線を横切る流量(氾濫原から河道へが正)の平均が Q_OVER より
-#         大きい(氾濫原に載った水が河道へ戻る流れから、載ったことを間接に確かめる。載る向きは負で、直接には
-#         判定しない。developer.md §108.10)
+#     (9) 河道の水位が河岸の地盤より高い間に、河岸の線を横切って河道から氾濫原へ載る量(流量の負の側の積算。
+#         流量は氾濫原から河道へが正)が V_LOAD より多い(頭打ちが閉じたままなら 0。developer.md §108.10)
 #     (10) 立ち上がりで、河道の水位が河岸の地盤の MARGIN 下に届くまでは、河岸の列の水深が初期の
 #          水膜を超えない(つなぎの幅は MARGIN より狭い)
 #   構成 6・7・8(result_wet3・result_dry3・result_cross3。f_dry_head_cap = 3): 構成 1 の (1)〜(3)、
@@ -42,7 +41,8 @@ TOL_H = 0.01                      # (6) 等流水深との一致
 I1, I2 = 21, 60                   # (6) 河道の水深を平均する列(x = 100〜300 m)
 TOL_D2 = 2.0                      # (8) 毎ステップの流量の 2 階差分の上限 (m3/s)
 T_SKIP = 60.0                     # (8) 初めの過渡を除く時間 (s)
-Q_OVER = 3.0                      # (9) 水位が河岸より高い間の平均の流量の下限 (m3/s)
+V_LOAD = 400.0                    # (9) 水位が河岸より高い間に河道から氾濫原へ載る量の下限 (m3。3 構成の
+                                  #   最小 771 m3 の約半分)
 MARGIN = 0.3                      # (10) 河岸の地盤からの余裕 (m。構成 5・8)
 MARGIN4 = 0.41                    # (10) 同(構成 11。河道の流れの、斜めの辺の向きの成分の速度水頭 = 頭打ちが数える上限。
                                   #   河岸へ水が載り始めるころの河道の流速 4.0 m/s で 0.41〜0.42 m)
@@ -138,18 +138,18 @@ def main():
         d2max, td2 = max(d2)
         zc, zb = float(hc["z(m)"]), float(hb["z(m)"])
         gap = [zb - (zc + r[3]) for r in pc]                  # 河岸の地盤 − 河道の水位
-        over = [qq for qq, g in zip(q, gap) if g < 0.0]
-        qover = sum(over) / len(over) if over else 0.0
+        dt = [t1 - t0 for t0, t1 in zip(t[:-1], t[1:])] + [t[-1] - t[-2]]
+        vload = sum(max(-qq, 0.0) * d for qq, d, g in zip(q, dt, gap) if g < 0.0)   # 載る量(負の側の積算)
         t_over = [tt for tt, g in zip(t, gap) if g < 0.0]
         i_near = next((i for i, g in enumerate(gap) if g < margin), len(gap))
         film_max = max(r[3] for r in pb[:i_near])
         g8 = d2max < TOL_D2
-        g9 = len(over) > 0 and qover > Q_OVER
+        g9 = len(t_over) > 0 and vload > V_LOAD
         g10 = film_max <= FILM + TOL_FILM
         print("(8) %s: 河岸の線を横切る流量の毎ステップの 2 階差分の最大 %.3f m3/s(%.1f 秒。< %.1f) : %s"
               % (tag, d2max, td2, TOL_D2, "PASS" if g8 else "FAIL"))
-        print("(9) %s: 河道の水位が河岸の地盤より高い間(%.0f〜%.0f 秒)の、河岸の線の流量(氾濫原から河道へが正)の平均 %.2f m3/s (> %.1f) : %s"
-              % (tag, t_over[0] if t_over else 0.0, t_over[-1] if t_over else 0.0, qover, Q_OVER, "PASS" if g9 else "FAIL"))
+        print("(9) %s: 河道の水位が河岸の地盤より高い間(%.0f〜%.0f 秒)に、河岸の線を横切って河道から氾濫原へ載る量 %.1f m3 (> %.0f) : %s"
+              % (tag, t_over[0] if t_over else 0.0, t_over[-1] if t_over else 0.0, vload, V_LOAD, "PASS" if g9 else "FAIL"))
         print("(10) %s: 立ち上がりで水位が河岸の %.2f m 下に届く(%.0f 秒)までの、河岸の列の水深の最大 %.4f m (<= %.4f) : %s"
               % (tag, margin, t[i_near] if i_near < len(t) else t[-1], film_max, FILM + TOL_FILM, "PASS" if g10 else "FAIL"))
         ok = ok and g8 and g9 and g10

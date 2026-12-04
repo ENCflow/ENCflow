@@ -87,8 +87,8 @@ ENC の配分則で $`d = 1/3`$ になることは本書の導出。developer.md
 | 0.586 | −0.48 % | −1.89 % | −6.91 % |
 
 格子の向きの偏りは計測でも確かめています。σ = 2Δ の丘で中心から同じ距離の格子軸寄りと
-斜めのセルの差(r² = 50)は、斜面クリープで 5 点 −1.92 %、1/3 で −0.03 %、0.586 で +1.46 %
-([test/stencil9](../../test/stencil9/README.md))、地下水のマウンドで −1.77 %・+0.01 %・+1.42 %、
+斜めのセルの差(r² = 50)は、斜面クリープで 5 点 −1.92 %、1/3 で −0.03 %([test/stencil9](../../test/stencil9/README.md))、
+0.586 で +1.46 %(同じ丘を d = 0.586 で回した計算。test/stencil9 には入れていない)、地下水のマウンドで −1.77 %・+0.01 %・+1.42 %、
 井戸の水位低下の円錐で −1.1〜−0.6 %・0.02 % 以下・+0.8〜+0.5 %(developer.md §98)です。
 0.586 は 5 点と逆向きに、その 7〜8 割の偏りを残します。
 
@@ -177,7 +177,7 @@ $`D_\perp = [(1 - d)F(\varphi) + d\sqrt2\,F(\varphi - 45°)]\,u\Delta`$
 |---|---|
 | [test/stencil9](../../test/stencil9/README.md) | 9 点の斜面クリープ・曲率の等方性、壁際の振り替え(d = 0・1/3) |
 | [test/conduit](../../test/conduit/README.md) 模式実験 C | 土層の側方流の d を変えても管路層の通過幅が変わらないこと |
-| [test/salt](../../test/salt/README.md) `Run_sea.sh` | `salt_diagratio` と `gw_diagratio` の不一致で停止すること |
+| [test/salt](../../test/salt/README.md) `Run_sea.sh` | `salt_diagratio` と `gw_diagratio` の不一致で停止すること(手で回す。`Run.sh`・CI の外) |
 | developer.md §96 | 5 点・9 点の等方性の解析(d = 1/3 の導出)、斜面クリープ・曲率の実装 |
 | developer.md §98 | 地下水の側方流の等方性の計測、層が共有する通過幅、管路層を 0.586 にした理由、d = 1/3 にしたときの影響 |
 | [斜めエッジの流束による数値拡散](diagonal_diffusion.md) | 横断の数値拡散の向きによる違い(d = 0.586 の計測) |

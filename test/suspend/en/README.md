@@ -1,133 +1,322 @@
-# test/suspend — suspended sediment (f_suspend): operation, conservation and the balance of entrainment and settling
+# test/suspend — Conservation of suspended sediment, and the balance of entrainment and settling in a uniform channel
 
 > English mirror of test/suspend/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-An operation and conservation check of the suspended-sediment module
-(`f_suspend = 1` in `&list_geomorph`; entrainment and settling E-D with the
-bed and advection in the water column; developer.md §19). A water mound
-(wave_hump, +1 m) is placed on still water in a closed domain and collapses,
-and the process in which the sand entrained under the ring wave is carried
-and redeposited is run with two equilibrium-concentration formulas.
-Conservation of the total solid, the co-update identity and activity are
-checked with `Check_suspend.py` (the counterpart of the bedload version in
-[test/fluvial](../../fluvial/en/README.md)).
+This case checks suspended sediment (`f_suspend = 1` in `&list_geomorph`). A water mound collapses in a closed basin,
+and for the sand entrained from the bed the test checks the conservation of the total solids and the co-update of the
+bed and the soil layer (configurations 1 and 2). In a uniform channel fed with clear water, it checks that the
+concentration matches the value of the equilibrium-concentration formula and that the deficit from equilibrium
+decreases downstream by the ratio of the discrete prediction (configurations 3 and 4). The formulas are in
+[Sediment transport](../../../docs/en/users_guide/sediment.md) §4.
 
-Configurations 3 and 4 are analytical checks of the balance of entrainment
-and settling in a channel with uniform flow (developer.md §19.11). In a
-channel fed with clear water, the suspended sediment approaches the
-equilibrium concentration C_eq/β downstream. The checks confirm that the
-concentration in the adapted reach matches the value of the
-equilibrium-concentration formula, and that the ratio by which the deficit
-from equilibrium decreases downstream matches the discrete prediction.
+The residual of the total solids is 0 for both equilibrium formulas (exact in floating point). In the channel, the
+equilibrium concentration matches the formula built independently by the check script within 4.5e-6 and 3.3e-6
+(limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and 0.999997
+(1.2 % and 1.0 % faster than the continuous solution).
 
-## Configurations 1 and 2 (bore in a closed domain)
+## Setup
 
-| Item | Value |
-|---|---|
-| Domain and grid | 101 m × 101 m, 101 × 101 cells (Δx = 1 m), flat, walls on all four sides |
-| Initial condition | Still water h₀ = 0.5 m + a cosine mound (+1 m, radius 15 m) |
-| Soil layer | sd₀ = 10 m, porosity λ = 0.4 |
-| Time | dt = 0.1 s, 8 s (updated every step, morfac = 1) |
+![Setup: plan and section of the closed basin, long profile and cross-section of the channel](figs/setup.png)
 
-| Configuration | File | Equilibrium-concentration formula `f_esform` |
+**Figure 1** Setup. (a) The closed basin of configurations 1 and 2. Walls surround it, and a water mound sits in the
+middle of still water. (b) Section along the central row. A cosine mound 1 m high with a radius of 15 m sits on still
+water 0.5 m deep. (c) Long profile of the channel of configurations 3 and 4. Clear water enters at the north end and
+leaves freely at the south end. The bars are the judged reaches; below 400 m the reach includes the drawdown toward
+the outlet and is not judged. (d) Channel cross-section. Dry ground 2 m above the bed lies on both sides of the 1-cell
+channel.
+
+| Item | Configurations 1, 2 (bore in a closed basin) | Configurations 3, 4 (uniform channel) |
 |---|---|---|
-| 1 | `param.txt` | 1: linear in the excess shear stress (coefficient `susp_esa = 1e-4`) |
-| 2 | `param_ik.txt` | 2: Itakura-Kishi |
+| Domain, grid | 101 m × 101 m (101 × 101 cells, Δx = 1 m) | 3 m × 1000 m (3 × 1000 cells, Δx = Δy = 1 m) |
+| Terrain | flat (z₀ = 0) | the middle column is the channel, bed slope 0.002 (higher in the north); dry ground at bed +2 m on both sides (`make_eq.py`) |
+| Boundaries | walls on all four sides | segment inflow Q = 0.469545 m³/s at the north end (clear water), free outflow on the south edge, walls elsewhere |
+| Initial state | still water 0.5 m + water mound (`wave_hump`; +1 m at the centre, radius 15 m) | Manning uniform depth h_n = 0.5 m in the channel only |
+| Roughness n | 0.03 | 0.03 |
+| Soil layer | erodible layer sd₀ = 10 m, porosity λ = 0.4 | same |
+| Sediment size | d = 0.2 mm, τ*c = 0.05 | same |
+| Scalar transport | MUSCL (`f_scalar_scheme = 3`, default) | same |
+| morfac | 1 (update every step) | 1e-8 (bed changes do not alter the flow; the exchange with the water column runs in hydraulic time) |
+| Run time | dt = 0.1 s, 8 s; judged on the final state | dt = 0.2 s, 3600 s; output at 1200, 2400 and 3600 s |
 
-## Configurations 3 and 4 (equilibrium and adaptation in a uniform channel)
+| Configuration | File | Equilibrium formula `f_esform` | Settling velocity $`w_f`$ | β | Items judged |
+|---|---|---|---|---|---|
+| 1 | `param.txt` | 1: linear (`susp_esa = 1e-4`) | Rubey 0.02528 m/s | 1 | (1)–(3) |
+| 2 | `param_ik.txt` | 2: Itakura–Kishi | Rubey 0.02528 m/s | 1 | (1)–(3) |
+| 3 | `param_eq.txt` | 1: linear (`susp_esa = 1e-4`) | 0.02 m/s (given directly) | 1.5 | (0)–(2) |
+| 4 | `param_eq_ik.txt` | 2: Itakura–Kishi | Rubey 0.02528 m/s | 1 | (0)–(2) |
 
-| Item | Value |
-|---|---|
-| Channel | A straight channel one cell wide running north-south (length 1000 m, Δy = 1 m, slope 0.002, n = 0.03). Dry ground 2 m higher than the bed on both sides (written by `make_eq.py`) |
-| Flow | Section inflow Q = 0.469545 m³/s at the north end (Manning normal depth 0.5 m, velocity 0.939 m/s, τ* = 3.03), free outflow on the south edge. The inflow is clear water |
-| Bed | sd₀ = 10 m. morfac = 1e-8 (so that bed changes do not alter the flow; the exchange on the water-column side runs in hydraulic time) |
-| Time | dt = 0.2 s, 3600 s |
+## Theory
 
-| Configuration | File | Equilibrium formula, settling velocity, near-bed concentration coefficient |
+**Entrainment and settling.** The concentration $`C = h_s/h`$ is the solid volume per water volume. The column
+$`h_s`$ is advected with the same edge discharges as the water, and the exchange with the bed is added cell by cell at
+the morphological update.
+
+```math
+\Delta h_s = w_f\left(C_{eq} - \beta\,C\right)\Delta t_w,
+\qquad
+\Delta z = \Delta s_d = -\frac{\texttt{morfac}}{1-\lambda}\,\Delta h_s
+```
+
+The first term is entrainment $`E = w_f C_{eq}`$ and the second is settling $`D = w_f \beta C`$. The water column
+advances in hydraulic time $`\Delta t_w`$ and the bed by `morfac` times that (the ledger separation of the MORFAC
+method[^roelvink06]).
+
+**Total solids and co-update.** With `morfac = 1` the exchange between the water column and the bed is exactly
+antisymmetric, and advection in a closed basin keeps $`\sum h_s`$, so the total solids do not change beyond rounding.
+The bed elevation $`z`$ and the soil thickness $`s_d`$ move by the same amount.
+
+```math
+\sum h_s + (1-\lambda)\sum (z - z_0) = 0,
+\qquad
+(s_d - s_{d0}) - (z - z_0) = 0
+```
+
+**Equilibrium concentration.** It is computed from the dimensionless shear stress $`\tau_* = n^2 V^2/(s\,d\,h^{1/3})`$.
+Formula 1 is a simple formula for calibration; its coefficient `susp_esa` is an empirical value with no value in the
+literature. Formula 2 is the entrainment formula of Itakura and Kishi[^itakura80].
+
+```math
+C_{eq}^{(1)} = \texttt{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right),
+\qquad
+C_{eq}^{(2)} = \frac{\max(q_{su}, 0)}{w_f},
+\quad
+q_{su} = K\left[\frac{\alpha_*}{s+1}\,\frac{s\,g\,d}{u_*}\,\Omega - w_f\right]
+```
+
+```math
+\Omega = \frac{\tau_*}{B_*}\,\frac{e^{-a'^2}}{\sqrt{\pi}\,\mathrm{erfc}(a')} + \frac{\tau_*}{B_*\eta_0} - 1,
+\qquad
+a' = \frac{B_*}{\tau_*} - \frac{1}{\eta_0},
+\qquad
+u_* = \sqrt{\tau_*\,s\,g\,d}
+```
+
+$`K = 0.008`$, $`\alpha_* = 0.14`$, $`B_* = 0.143`$ and $`\eta_0 = 0.5`$ are the constants of the original formula.
+With `susp_wf = 0` the settling velocity follows from the grain size by the Rubey formula[^rubey33].
+
+```math
+w_f = \left[\sqrt{\frac{2}{3} + \frac{36\nu^2}{s g d^3}} - \sqrt{\frac{36\nu^2}{s g d^3}}\right]\sqrt{s g d}
+```
+
+**Equilibrium and adaptation in a uniform channel (continuous solution).** In a steady, uniform flow with unit
+discharge $`q = hV`$, the concentration at distance $`y`$ downstream of the clear-water inflow follows the equation
+below and approaches the equilibrium concentration $`C_{eq}/\beta`$ over the distance $`L`$.
+
+```math
+q\,\frac{dC}{dy} = w_f\left(C_{eq} - \beta C\right)
+\quad\Longrightarrow\quad
+C = \frac{C_{eq}}{\beta}\left(1 - e^{-y/L}\right),
+\qquad
+L = \frac{q}{\beta\,w_f}
+```
+
+The decay rate of the deficit per cell is $`\lambda_c = \beta w_f \Delta y/q`$. With the values of this test,
+$`L`$ = 15.7 m (configuration 3) and 18.6 m (configuration 4).
+
+**Adaptation (discrete prediction).** When the deficit decreases downstream by a constant ratio $`\rho`$, the
+gradient ratio of the van Leer limiter in MUSCL[^vanleer79] is constant at $`1/\rho`$, and the face value is a
+linear weighting of the upwind and downwind values. The condition that one step of advection (first) and the explicit
+exchange (second) keeps this distribution fixes $`\rho`$ (derivation in developer.md §19.11).
+
+```math
+(1-b)\left[1 + 2c\,\frac{1-\rho}{1+\rho}\right] = 1
+\quad\Longrightarrow\quad
+\rho = \frac{1-k}{1+k},
+\qquad
+k = \frac{b}{2c(1-b)},
+\qquad
+\lambda_d = -\ln\rho
+```
+
+$`b = w_f\beta\Delta t/h`$ is the fraction settled in one step (0.012, 0.0101), and $`c = q\Delta t/(h\Delta y)`$
+is the Courant number (0.188). $`\lambda_d`$ exceeds $`\lambda_c`$ by about 1 % mainly because of the time
+splitting of the explicit exchange (a factor of about $`1/(1-b)`$).
+
+| Symbol | Meaning | Unit |
 |---|---|---|
-| 3 | `param_eq.txt` | 1: linear (`susp_esa = 1e-4`, τ*c = 0.05), w_f = 0.02 m/s (given directly), β = 1.5 |
-| 4 | `param_eq_ik.txt` | 2: Itakura-Kishi, w_f from the Rubey formula (0.02528 m/s), β = 1 |
+| $`h`$, $`V`$ | water depth and velocity | m, m/s |
+| $`h_s`$, $`C`$ | suspended-sediment column and concentration $`h_s/h`$ | m, — |
+| $`z`$, $`s_d`$ | bed elevation and soil thickness (initial $`z_0`$, $`s_{d0}`$) | m |
+| $`\lambda`$ | porosity (0.4) | — |
+| $`w_f`$ | settling velocity | m/s |
+| $`\beta`$ | near-bed concentration coefficient (`susp_beta`) | — |
+| $`C_{eq}`$ | equilibrium concentration | — |
+| $`\tau_*`$, $`\tau_{*c}`$ | dimensionless shear stress and its critical value (0.05) | — |
+| $`s`$, $`d`$ | submerged specific gravity (1.65) and grain size (0.2 mm) | —, m |
+| $`\nu`$ | kinematic viscosity (1e-6) | m²/s |
+| $`q`$, $`L`$ | unit discharge (0.469545) and adaptation length | m²/s, m |
+| $`\lambda_c`$, $`\lambda_d`$ | decay rate per cell (continuous, discrete) | — |
+| $`\Delta t`$, $`\Delta y`$ | time step and grid spacing along the channel | s, m |
 
-The suspended sediment exchanges with the bed as E − D = w_f (C_eq − β C)
-and approaches C_eq/β downstream. The two checks are:
+## Pass criteria
 
-- **Equilibrium**: over 250–350 m, where adaptation is complete, C = hs/h
-  matches C_eq(τ*)/β computed from the local velocity and depth. The check
-  script computes C_eq and the Rubey w_f from the formulas of the users guide,
-  assembled independently.
-- **Adaptation**: the deficit from equilibrium hs_eq − hs decreases downstream
-  by a constant ratio ρ. Including the default MUSCL (`f_scalar_scheme = 3`)
-  and the time splitting that adds E-D explicitly after advection,
-  ρ = (1 − k)/(1 + k), k = b/(2c(1 − b)) (b = w_f β Δt/h,
-  c = q Δt/(h Δy)). The decay rate over 10–60 m is compared with this
-  prediction. The continuous solution gives exp(−w_f β Δy/q) per cell.
+`Run.sh` runs the four configurations and judges each with `Check_suspend.py`. There is no comparison with a
+reference.
+
+**Configurations 1 and 2** (`Check_suspend.py save`). The final state (`save/state.dat`, double precision) is judged
+over all cells.
+
+```math
+\text{(1)}\ \left|\sum h_s + (1-\lambda)\sum (z - z_0)\right| < 10^{-9}\ \mathrm{m\cdot cell},
+\qquad
+\text{(2)}\ \max\left|(s_d - s_{d0}) - (z - z_0)\right| < 10^{-10}\ \mathrm{m}
+```
+
+```math
+\text{(3)}\ \max h_s > 10^{-7}\ \mathrm{m}
+\quad\text{and}\quad
+\max\left|z - z_0\right| > 10^{-6}\ \mathrm{m}
+```
+
+(3) is a lower bound that catches a run in which no sand is entrained. $`\min h_s`$ is printed for reference only
+and is not judged.
+
+**Configurations 3 and 4** (`Check_suspend.py eq`, `eq_ik`). The channel column is read at cells $`j`$ = 1–1000
+(distance downstream in m). $`h`$ and $`h_s`$ come from `save_eq*/state.dat` at 3600 s, $`V`$ from `V9998.bil`,
+and the steadiness check uses `Hs0002.bil` (2400 s) and `Hs0003.bil` (3600 s). $`V_n = Q/h_n`$ = 0.939090 m/s.
+
+```math
+\text{(0)}\ \max_{20 \le j \le 350}\left|\frac{h_j}{h_n} - 1\right| \le 10^{-5},
+\quad
+\max_{20 \le j \le 350}\left|\frac{V_j}{V_n} - 1\right| \le 10^{-5},
+\quad
+\max_{1 \le j \le 350}\left|\frac{h_{s,j}(2400)}{h_{s,j}(3600)} - 1\right| \le 10^{-5}
+```
+
+```math
+\text{(1)}\ \max_{250 \le j \le 350}\left|\frac{h_{s,j}/h_j}{C_{eq}(\tau_{*j})/\beta} - 1\right| \le 10^{-5},
+\qquad
+\tau_{*j} = \frac{n^2 V_j^2}{s\,d\,h_j^{1/3}}
+```
+
+The check script computes $`C_{eq}`$ and the Rubey $`w_f`$ by building the formulas above independently.
+
+```math
+\text{(2)}\ \left|\frac{\lambda}{\lambda_d} - 1\right| \le 10^{-3},
+\quad
+\lambda = \frac{1}{50}\ln\frac{h_{s,eq} - h_{s,10}}{h_{s,eq} - h_{s,60}},
+\quad
+\frac{\max_j r_j - \min_j r_j}{\lambda} \le 10^{-4}
+```
+
+$`h_{s,eq}`$ is the mean of $`h_s`$ over 250–350 m, $`r_j = \ln[(h_{s,eq} - h_{s,j})/(h_{s,eq} - h_{s,j+1})]`$
+($`j`$ = 10–59) is the decay rate of each cell, and the $`h`$ in $`\lambda_d`$ is the mean over 10–60 m.
+
+## Results
+
+![Results: erosion depth and suspended sediment of configurations 1 and 2, judged values](figs/suspend.png)
+
+**Figure 2** Configurations 1 and 2 after 8 s. (a) Erosion depth of configuration 1. (b) Suspended sediment
+$`h_s`$ of configuration 1. The dotted circle is the edge of the initial mound. (c) Erosion depth (solid) and
+$`h_s`$ (dashed) along the central row. (d) Judged values. Grey is the pass region; the residual of the total solids
+is 0 and is placed at the left edge.
+
+| Configuration | (1) total solids | (2) co-update | (3) max $`h_s`$ | (3) max $`\lvert z - z_0 \rvert`$ | Verdict |
+|---|---:|---:|---:|---:|---|
+| 1 linear | 0.0 | 1.6e-14 m | 0.49 mm | 1.13 mm | pass |
+| 2 Itakura–Kishi | 0.0 | 1.0e-14 m | 1.12 mm | 2.53 mm | pass |
+
+- The flow of the collapsing mound (largest velocity 1.32 m/s) scours the bed. Erosion reaches a radius of about
+  32 m, is deep in the ring of radius 5–15 m, and peaks at a radius of about 10 m.
+- After 8 s almost all the eroded sand is suspended in the water column. $`\sum h_s`$ is 0.885 m³ (configuration 1)
+  and 2.09 m³ (configuration 2), equal to $`-(1-\lambda)\sum(z - z_0)`$.
+  - Deposition is at most 8e-11 m and 1.1e-8 m, negligible. The settling time $`h/(\beta w_f)`$ ≈ 20 s is longer
+    than the run, so the sand has not yet settled at 8 s.
+  - The peak of $`h_s`$ is at a radius of about 17 m, outside the eroded ring: the entrained sand is carried outward
+    with the wave.
+- With the same flow, the Itakura–Kishi formula gives 2.2 times the erosion depth and 2.4 times the suspended total.
+  Both are empirical formulas that need calibration, and the difference between the formulas shows directly in the
+  amounts.
+- The minimum of $`h_s`$ is a tiny negative value, −8.0e-56 m and −2.0e-53 m (rounding in advection; a known
+  behaviour in developer.md §19.3).
+
+![Results: adaptation and equilibrium of configurations 3 and 4](figs/result_eq.png)
+
+**Figure 3** Configurations 3 and 4 at 3600 s. (a) Deficit from equilibrium $`1 - h_s/h_{s,eq}`$. The dashed lines are
+the discrete prediction and the dotted lines the continuous solution, both drawn from the value at 10 m. (b) Decay
+rate of each cell divided by the discrete prediction. The grey band is the limit of item (2) (applied to the mean over
+10–60 m). (c) Deviation of the depth from uniform flow (solid) and of the concentration from equilibrium (dashed).
+(d) Judged values divided by their limits.
+
+| Configuration | (0) uniform h, V | (0) steady | (1) equilibrium | $`C_{eq}`$ | (2) decay rate / discrete prediction | decay rate / continuous solution | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 3 linear | 2.8e-6, 2.8e-6 | 2.3e-7 | 4.5e-6 | 5.9606e-3 | 0.999985 | 1.0125 | pass |
+| 4 Itakura–Kishi | 2.8e-6, 2.8e-6 | 1.9e-7 | 3.3e-6 | 1.4672e-2 | 0.999997 | 1.0105 | pass |
+
+- The decay rates are 0.0646893 and 0.0544050 per cell and match the discrete predictions 0.0646902 and 0.0544051
+  within 1.5e-5 and 3e-6. The spread of the rates of the cells is 4.5e-5 and 6.7e-6 of the mean.
+- Near the inflow the rate is smaller, because the boundary face and the face with no further-upwind cell are
+  first-order upwind (0.62 of the prediction at the first face). The judgement measures from 10 m.
+- Further downstream the deficit becomes small (1.6e-3 of equilibrium at 100 m in configuration 3), and the slight
+  difference between the mean over 250–350 m used as the equilibrium value and the local equilibrium affects the
+  rate. The rate of configuration 3 falls 0.07 % below the prediction at 100 m and 0.24 % at 120 m (Figure 3 (b)),
+  outside the judged reach (10–60 m).
+- The equilibrium deviation (4.5e-6, 3.3e-6) is about half of the limit 1e-5, the smallest margin among the items
+  (Figure 3 (d)).
+  - Most of it is the factor of shear along the slope. The default `f_gravity_correction = 2` multiplies $`\tau_*`$
+    by $`(1 + S^2)^{7/6}`$ (in the channel the slope along the flow and the steepest slope are the same $`S`$).
+  - On the slope 0.002 the factor is 1 + 4.7e-6, which raises $`C_{eq}`$ by 4.7e-6 (configuration 3) and 3.8e-6
+    (configuration 4). The $`\tau_*`$ of the check does not include this factor (an estimate not included in Run.sh or
+    Fig.py).
+- The water surface drops toward the free outflow at the downstream end, and below 450 m the depth deviation exceeds
+  1e-5. In the last cell the depth is −15 % from uniform flow and the concentration −11 % from equilibrium. The
+  judgement stops at 350 m.
+
+## Limitations
+
+- The bore in the closed basin (configurations 1 and 2) checks operation and conservation; the erosion depth itself is
+  not compared with an analytical solution. Settling hardly acts within 8 s, so this configuration does not check
+  redeposition. The settling rate is checked by the adaptation of configurations 3 and 4.
+- The channel test uses a 1-cell channel, one grain size and a constant flow. The coupling in which bed changes feed
+  back on the flow (with a large `morfac`) is not checked.
+- The coefficients of the equilibrium formulas need calibration. `susp_esa = 1e-4` of formula 1 is the value of this
+  case and has no support in the literature.
+- The $`\tau_*`$ in the judgement of configurations 3 and 4 does not include the factor of shear along the slope, so
+  in a steep channel that factor would appear in the equilibrium deviation.
+- The sediment inflow boundary is checked in [test/sedinflow](../../sedinflow/en/README.md), hillslope erosion (wash
+  load) in [test/wash](../../wash/en/README.md), the coupling with sorption in [test/kdpart](../../kdpart/en/README.md),
+  and the conservation of bedload in [test/fluvial](../../fluvial/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh            # config. 1 → check → config. 2 → check → configs. 3, 4 → check (serial; about 2 min or less on 1 thread)
+./Run_MPI.sh 2      # MPI (N ranks, default 2); compares state.dat of configs. 1, 3, 4 byte by byte with the serial results
+python3 Fig.py      # draws Figures 1–3 into figs/ (python3 Fig.py en draws the English version into en/figs/)
+```
+
+`Check_suspend.py` gives the verdict (there is no comparison with a reference). `Run.sh` writes configurations 1 and
+2 both to `save/` and copies configuration 1 to `save_serial/`. `Run_MPI.sh` overwrites `save/` with the MPI result of
+configuration 1, so run `Fig.py` right after `Run.sh`. This case does not run in CI.
 
 | File | Contents |
 |---|---|
-| `Check_suspend.py <save>` | Configurations 1 and 2: (1) total solid \|Σhs + (1 − λ)Σ(z − z₀)\| < 1e-9, (2) co-update max\|(sd − sd₀) − (z − z₀)\| < 1e-10, (3) activity max hs > threshold and max\|z − z₀\| > threshold |
-| `Check_suspend.py eq` / `eq_ik` | Configurations 3 and 4: (0) uniform flow over 20–350 m (h/h_n and V/V_n within 1 ± 1e-5) and steadiness (hs at 2400 s and 3600 s differ by at most 1e-5 relative), (1) equilibrium (ratio 1 ± 1e-5), (2) ratio of the adaptation decay rate to the discrete prediction 1 ± 1e-3, and a deficit that decreases by a uniform ratio |
-| `make_eq.py` | Writes the topography and initial depth of configurations 3 and 4 (zinit_eq.txt, hinit_eq.txt); Run.sh and Run_MPI.sh call it |
-| `Fig.py` | The figure `en/figs/suspend.png` below (`python3 Fig.py en`; `figs/suspend.png` is the Japanese version. Run.sh leaves configuration 1 in `save_serial/` and configuration 2 in `save/`) |
-
-## Running
-
-```bash
-make
-./Run.sh          # configuration 1 → Check → configuration 2 → Check (a few seconds) → configurations 3 and 4 (about 40 s each)
-./Run_MPI.sh 4    # MPI; state.dat of configurations 1, 3 and 4 is byte-identical to the serial run
-python3 Fig.py en # en/figs/suspend.png
-```
-
-## Figure
-
-![Bed change and suspended sediment of the suspended-sediment case](figs/suspend.png)
-
-Top row: configuration 1; bottom row: configuration 2. Left: bed change.
-Scour occurs in the ring of radius 5–10 m where the velocity is highest as
-the water mound collapses (1.1 mm in configuration 1, 2.5 mm in 2), with
-redeposition at the center and outside. Center: suspended sediment hs in
-the water column. The sand entrained under the ring wave is carried outward
-with the wave. Right: profile along the central row. The Itakura-Kishi
-formula gives more than twice the entrainment for the same flow, and the
-difference between the formulas appears directly in the amounts (both are
-empirical formulas that presuppose calibration).
-
-## Findings
-
-| Configuration | Total solid | Co-update | max hs / max\|dz\| | Result |
-|---|---|---|---|---|
-| 1 linear formula | 0.0 | about 1e-13 or less (round-off) | 0.49 mm / 1.13 mm | PASS |
-| 2 Itakura-Kishi | 0.0 | about 1e-13 or less (round-off) | 1.12 mm / 2.53 mm | PASS |
-
-- At morfac = 1 the E-D exchange is exactly antisymmetric, and the total
-  solid is conserved to machine precision (ledger separation of MORFAC: the
-  water-column side in hydraulic time, the bed side × morfac; §19).
-- In dry cells (h ≤ dd) the suspended part is transferred entirely to the
-  bed, leaving no suspended sediment without water.
-
-| Configuration | Equilibrium: difference between C and C_eq/β | Adaptation: decay rate (per cell) | Ratio to the discrete prediction | Ratio to the continuous solution | Result |
-|---|---|---|---|---|---|
-| 3 linear | 4.5e-6 (C_eq = 5.9606e-3) | 0.0646893 | 0.999985 | 1.0125 | PASS |
-| 4 Itakura-Kishi | 3.3e-6 (C_eq = 1.4672e-2) | 0.0544050 | 0.999997 | 1.0105 | PASS |
-
-- The equilibrium concentration matches the value of the formulas assembled
-  independently in the check script to about five digits (including the Ω of the
-  Itakura-Kishi formula and the Rubey settling velocity).
-- The adaptation is about 1 % faster than the continuous solution, mainly
-  because of the time splitting that adds E-D explicitly (a factor
-  1/(1 − b), b = w_f β Δt/h ≈ 0.01). The first few cells after the inflow
-  point have a different ratio because the boundary faces are first-order
-  upwind, so the measurement starts at 10 m.
-- The flow over 20–350 m is within 2.8e-6 of uniform flow. The drawdown from
-  the free outflow at the downstream end stays below 400 m.
-- Sediment inflow boundaries are in [test/sedinflow](../../sedinflow/en/README.md),
-  hillslope erosion (wash load) in [test/wash](../../wash/en/README.md), and
-  coupling with Kd partitioning in [test/kdpart](../../kdpart/en/README.md).
+| `param.txt`, `param_ik.txt` | configurations 1 and 2 (closed basin; equilibrium formulas 1 and 2) |
+| `param_eq.txt`, `param_eq_ik.txt` | configurations 3 and 4 (uniform channel) |
+| `make_eq.py` | writes the terrain and initial depth of configurations 3 and 4 (`zinit_eq.txt`, `hinit_eq.txt`) |
+| `Run.sh`, `Run_MPI.sh` | input generation, the four runs and the checks (MPI also compares bytes with the serial runs) |
+| `Check_suspend.py` | checks (items (1)–(3) for configurations 1 and 2, items (0)–(2) for configurations 3 and 4) |
+| `Fig.py` | Figures 1–3 |
+| `save_serial/`, `save/` | final states of configurations 1 and 2 (`state.dat`) |
+| `save_eq*/`, `result_eq*/` | final states of configurations 3 and 4, and bil files of H, Hs, V and Sd (1200, 2400 and 3600 s) |
 
 ## Related documents
 
-- [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — `f_suspend`, `f_esform`, settling velocity (`susp_wf` / Rubey formula)
-- [docs/users_guide/sediment.md](../../../docs/en/users_guide/sediment.md) §4 — the exchange of entrainment and settling, the equilibrium-concentration formulas, the Rubey formula
-- developer.md §19 (implementation of suspended sediment, ledger separation of MORFAC, verification records; configurations 3 and 4 in §19.11), §62 (defaults of the coefficients)
+- [Sediment transport](../../../docs/en/users_guide/sediment.md) §1 (dimensionless shear stress and the slope factor),
+  §4 (exchange formula of suspended sediment, equilibrium formulas, Rubey formula, adaptation length)
+- [Sediment and Landform Change](../../../docs/en/users_guide/geomorph.md) — parameters `f_suspend`, `f_esform` and `susp_*`
+- [Advection schemes](../../../docs/en/users_guide/advection.md) §7 — MUSCL for scalar transport (`f_scalar_scheme`)
+- developer.md §19.3 (implementation of suspended sediment, ledger separation of MORFAC), §19.11 (configurations 3 and
+  4 and the derivation of the discrete prediction), §62 (default coefficients), §93 (shear along the slope)
+- [test/uniflow](../../uniflow/en/README.md) (uniform flow in the same channel), [test/tracer](../../tracer/en/README.md)
+  (numerical diffusion of scalar transport)
+
+## References
+
+[^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
+[^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
+[^roelvink06]: Roelvink, J. A. (2006): Coastal morphodynamic evolution techniques. *Coastal Eng.*, 53, 277–287. (MORFAC)
+[^vanleer79]: van Leer, B. (1979): Towards the ultimate conservative difference scheme V. A second-order sequel to Godunov's method. *J. Comput. Phys.*, 32, 101–136. (MUSCL and the limiter)

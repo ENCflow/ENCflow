@@ -214,7 +214,7 @@ A〜D は四周が壁の閉じた箱で、管の出口がありません。実�
   Δx = 10 m で dt ≤ 0.061 s、硬い slot_sy ではさらに 0.037 s)。この例題は
   dt = 0.02 s で上限内ですが、より硬い slot_sy や細かい格子ではサブ
   サイクリングが自動で分割します(画面の "subcycles = N")。
-- 同じ構成を 30 分の短い回帰テストにしたのが [test/sewer_wq](../../test/sewer_wq/)
+- 同じ配置で雨を 100 mm/h・30 分にした 1 時間の短い回帰テストが [test/sewer_wq](../../test/sewer_wq/)
   (水質モジュールを重ね、噴出水を下水として大腸菌の拡散を追う)です。
   海抜下の系の排水(負の管底・海域吐口・機場)は
   [test/coastal_drain](../../test/coastal_drain/)、横坑集水は [examples/qanat](../qanat/)。

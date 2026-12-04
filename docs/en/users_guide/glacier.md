@@ -262,8 +262,8 @@ only for erosion, not for the flow (the SIA diffusivity).
   driving-stress vector are simplifications of this model.
 - **Effect**: in configuration 5 of test/glacier (ice filling a V-shaped
   valley erodes for 10 years), the erosion across the valley differs by only
-  0.3% (relative) between grids of 200 m and 100 m and spreads over the whole
-  ice width (with gl_lc = 0 it differs by 20% and concentrates on the axis).
+  0.17% (relative) between grids of 200 m and 100 m and spreads over the whole
+  ice width (with gl_lc = 0 it differs by 19% and concentrates on the axis).
   Trial runs longer than a millennium also completed without slots or pits
   (developer.md §45.3).
 - **Default**: 500 m (or twice the grid spacing when that is longer). It lies

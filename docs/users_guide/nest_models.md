@@ -76,7 +76,7 @@ docs/nesting_plan.md と developer.md にあります。
 既定(nest_nh = 1)では
 親の φ(サブステップ終了時刻で補間)を置くので、親から来る分散波の非静水圧
 圧力が界面で連続になり、比 1:1 の自己ネストでは子の内部が親と一致します
-(CG の許容残差の精度。[test/nest_identity](../../test/nest_identity/) の nh ケースで最大差 2e-13 m)。
+(CG の許容残差の精度。[test/nest_identity](../../test/nest_identity/) の nh ケースで最大差 1.4e-13 m)。
 nest_nh = 0 は帯とその内側 nh_bc_margin セル(他の強制境界と同じ余白)を
 静水圧にする選択肢で、界面で分散波の位相がずれます(同ケースで最大差
 1.4e-2 m)。親が非静水圧でなければ既定でも φ = 0 が入ります。

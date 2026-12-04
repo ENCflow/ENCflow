@@ -1,65 +1,209 @@
-# test/kdpart — 水質の平衡分配(Kd)と粒子態沈降の台帳閉合・単調性
+# test/kdpart — 溶存態と粒子態の平衡分配(Kd)と粒子態の沈降の台帳
 
 [English](en/README.md)
 
-溶存態と粒子態(浮遊砂に付着)への**平衡分配**(`wq_kd`)と、粒子態の
-沈降を表面蓄積プールへ送る `f_wq_settle = 1`(developer.md §30.6 の K1)の
-検定です。[test/suspend](../suspend/) と同じ閉領域ダムブレイクに、中央セルの
-点源 50 g/s(8 s で 400 g)、Green-Ampt 浸透、浮遊砂を重ね、投入質量が
-地表・地下・沈降プールの 3 つに過不足なく配分されること(閉合)と、
-Kd を 1000 倍にすると沈降が増え浸透が減ること(単調性)を reference 比較と
-`Check_kdpart.py` で確かめます。
+吸着する物質を溶存態と粒子態(浮遊砂に付着)に平衡分配する `wq_kd`
+([水質の章の「吸着性物質の二相分配」](../../docs/users_guide/wq.md#吸着性物質の二相分配kd重金属など))で、点源から入れた
+400 g が地表・地下・表面蓄積プールに過不足なく分かれること(台帳の閉合)と、Kd を 1000 倍にすると沈降が増えて浸透が
+減ること(単調性)を確かめます。浮遊砂を巻き上げる水の山の崩壊([test/suspend](../suspend/README.md) と同じ)に、中央の
+点源と一定の浸透を重ねます。式は [水質のモデルの解説 §3](../../docs/users_guide/wq_models.md#3-沈降)にあります。
+
+8 s 後、Kd = 200 L/kg では 400 g のうち 399.28 g が地表に残り、沈降が 0.671 g、浸透が 0.0445 g です。Kd = 2e5 L/kg では
+沈降が 36.0 g(54 倍)に増え、浸透が 0.0282 g(0.63 倍)に減ります。3 つの和は、どちらも `wq.csv` の印字(有効 8 桁)の
+範囲で 400 g です(相対 1.8e-8 以下)。判定は増減の向きだけで、沈降と浸透の量そのものは解析解と比べていません。
 
 ## 構成
 
+![配置図: 水の山と点源、断面、物質の経路](figs/setup.png)
+
+**図 1** 配置。(a) 平面。四周が壁の平らな床に水深 0.5 m の水を張り、中央に水の山を置きます。点源は中央のセルです。
+(b) 中心を通る断面。水の山は崩れて四方へ広がり、床の砂を巻き上げます。床の下の可動層は浸透の土層を兼ねます。
+(c) 物質の経路。地表の物質のうち溶存態 $`f_d`$ だけが浸透し、粒子態 $`1 - f_d`$ は浮遊砂の沈降速度で表面蓄積プールへ
+沈みます。
+
 | 項目 | 値 |
 |---|---|
-| 領域・格子 | 101 m × 101 m、Δx = 1 m、平坦、四周壁。静水 0.5 m + 水の山(+1 m) |
-| 浮遊砂・浸透 | `f_suspend = 1`(sd₀ = 10 m)、Green-Ampt 36 mm/h(psif = 0) |
-| 水質 | 点源 (51, 51) に 50 g/s 一定。構成 1 `param.txt`: Kd = 200 L/kg(Css 数 kg/m³ で溶存比 fd ≈ 0.5)。構成 2 `param_hi.txt`: Kd = 2e5 L/kg(粒子態支配) |
-| 時間 | dt = 0.1 s、8 s |
+| 領域・格子 | 101 × 101 セル、Δx = Δy = 1 m、平らな床(z = 0)、四周は壁 |
+| 初期の水 | 水深 0.5 m に、中心が +1 m のコサイン形の水の山(半径 15 m。初期のユーザールーチン `wave_hump`)。test/suspend と同じ |
+| 浮遊砂 | `f_suspend = 1`、平衡濃度式 `f_esform = 1`、d50 = 0.2 mm(沈降速度 0.0253 m/s。Rubey 式[^rubey33])、`susp_tausc = 0.05`、`susp_esa = 1e-4`、`susp_beta = 1`、可動層 10 m、空隙率 0.4 |
+| 浸透 | Green-Ampt(`f_gwvertical = 2`)、K_sv = 36 mm/h、ψ_f = 0(一定の浸透能)。土層は可動層と同じ 10 m。側方流動なし |
+| 水質 | 点源 (51, 51) に 50 g/s(8 s で 400 g)。`f_wq_settle = 1`(沈降は表面蓄積プールへ)。洗い出し(再懸濁)・減衰なし |
+| 粗度・時間 | n = 0.03、dt = 0.1 s、8 s。`wq.csv` は 1 s ごと、分布は 8 s |
 
-| ファイル | 内容 |
-|---|---|
-| `Run.sh` | Log.txt・wq.csv を reference と比較 → `Check_kdpart.py closure`(両構成)→ `monotonic` |
-| `Check_kdpart.py closure\|monotonic` | in_point = mass_surface + mass_gw + mass_pool(相対 1e-6)、settle・to_gw・mass_pool の活性 / Kd 増で settle 増・to_gw 減 |
-| `Fig.py` | 下の図 `figs/kdpart.png` |
+| 構成 | param | Kd(`wq_kd`) | 結果 | 判定の項目 |
+|---|---|---|---|---|
+| 基本 | `param.txt` | 200 L/kg | `result/` | 1・2・3 |
+| Kd 1000 倍 | `param_hi.txt` | 2e5 L/kg | `result_hi/` | 2・3 |
+
+## 理論
+
+**物質の収支。** 四周が壁で減衰がなく、沈降は表面蓄積プールへの内部の移動で、洗い出し(プールから水への戻り)も
+地下の側方流動もありません。地表の質量 $`M_s`$、地下の質量 $`M_g`$、プールの質量 $`M_p`$ の和は、点源から入れた量
+$`I`$ に等しく、地下とプールの質量は累積の浸透 $`F_{gw}`$ と累積の沈降 $`F_{set}`$ に等しくなります。
+
+```math
+M_s(t) + M_g(t) + M_p(t) = I(t) = 50\,t\ \mathrm{g},
+\qquad
+M_g = F_{gw},
+\qquad
+M_p = F_{set}
+```
+
+**平衡分配。** セルごと・ステップごとに、浮遊砂の質量濃度 $`C_{ss}`$ と分配係数 $`K_d`$ から溶存率 $`f_d`$ を求めます
+(wq_models.md §3)。$`\rho_s`$ は砂の密度で、水中比重 1.65(`fluv_sgrav` の既定)から 2650 kg/m³ です。浮遊砂のない
+セルは $`f_d = 1`$ です。
+
+```math
+f_d = \frac{1}{1 + K_d\,C_{ss}},
+\qquad
+C_{ss} = \frac{\rho_s\,h_s}{v_h},
+\qquad
+K_d\,[\mathrm{m^3/kg}] = 10^{-3}\,\texttt{wq\_kd}\,[\mathrm{L/kg}]
+```
+
+**浸透と沈降。** 浸透は溶存態だけを運び(粒子態は土に入らず地表に残る)、粒子態は浮遊砂の沈降速度 $`w_f`$ で沈みます。
+
+```math
+\Delta c_q^{\,gw} = -\,f_d\,c_q\,\frac{f_x}{h + f_x},
+\qquad
+\Delta c_q^{\,set} = -\,(1 - f_d)\,c_q\,\min\!\left(\frac{w_f\,\Delta t}{v_h},\ 1\right)
+```
+
+**単調性。** 浮遊砂のあるセルでは、$`K_d`$ を上げると $`f_d`$ が下がるので、同じ状態から沈む量は増え、浸透に乗る量は
+減ります。浮遊砂のないセルでは $`f_d = 1`$ のままなので、$`K_d`$ をいくら上げても浸透は 0 になりません。
+
+```math
+\frac{\partial f_d}{\partial K_d} = -\frac{C_{ss}}{(1 + K_d\,C_{ss})^2} \le 0
+```
+
+**ENCflow の最小構成。** 輸送する状態は $`c_q`$ の 1 つで、2 つの相は水と同じ速さで動き、違いは鉛直の交換(浸透と沈降)
+だけに現れます。浮遊砂の侵食・堆積のフラックスとは結合していません(developer.md §30.6 の K1)。$`K_d`$ の文献値の目安は
+wq_models.md §3 にあります。
+
+| 記号 | 意味 | 単位 |
+|---|---|---|
+| $`M_s`$、$`M_g`$、$`M_p`$ | 地表・地下・表面蓄積プールの質量(`mass_surface_g`・`mass_gw_g`・`mass_pool_g`) | g |
+| $`I`$ | 点源から入れた累積の質量(`in_point_g`) | g |
+| $`F_{gw}`$、$`F_{set}`$ | 累積の浸透と沈降(`to_gw_g`・`settle_g`) | g |
+| $`f_d`$ | 溶存率 | — |
+| $`K_d`$ | 平衡分配係数(`wq_kd`) | L/kg |
+| $`C_{ss}`$、$`h_s`$、$`\rho_s`$ | 浮遊砂の質量濃度、土砂の柱の厚さ、砂の密度 | kg/m³、m、kg/m³ |
+| $`c_q`$、$`h`$、$`v_h`$ | 地表の単位面積の質量、水深、濃度の基底の水深 | g/m²、m、m |
+| $`f_x`$、$`w_f`$ | 1 ステップの浸透量、浮遊砂の沈降速度 | m、m/s |
+
+## 判定
+
+`Run.sh` が次の 3 項目を判定し、すべて満たせば合格です。判定 2・3 は `Check_kdpart.py` で、`wq.csv` の最後の行(8 s)を
+使います。相対の許容 1e-6 は、`wq.csv` の印字(有効 8 桁)に見合う値です。
+
+**1. reference との一致**(`param.txt`。`../Scripts/Run_case.sh`、`Compare_ref.sh`)。`result/Log.txt` と `result/wq.csv` の
+数を `reference/` の同じ位置の数と比べ、印字の全桁が一致すること(ULP = 0)。$`a`$ は計算、$`b`$ は reference の値、$`q`$ は
+その数の印字の最後の桁です。空白で区切った 6 番目の数(Log.txt の Runge の列と、wq.csv の `in_gwc_g` の列)は比べません
+(`SKIPCOLS = 6`)。
+
+```math
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
+```
+
+**2. 台帳の閉合と分配・浸透の活性**(両方の構成。`Check_kdpart.py closure`)。
+
+```math
+\left| (M_s + M_g + M_p) - I \right| \le 10^{-6}\,I,
+\qquad
+F_{set} > 0,
+\quad
+F_{gw} > 0,
+\quad
+M_p > 0
+```
+
+**3. 単調性**(`Check_kdpart.py monotonic`。lo は `param.txt`、hi は `param_hi.txt`)。
+
+```math
+F_{set}^{\,hi} > F_{set}^{\,lo},
+\qquad
+F_{gw}^{\,hi} < F_{gw}^{\,lo}
+```
+
+溶存率 $`f_d`$ と浮遊砂の濃度は判定しません(Run.sh の計算は浮遊砂の分布 `Hs` を出力しません)。
+
+## 結果
+
+![結果: 貯留の質量、台帳の閉合、濃度と表面蓄積プールの分布](figs/kdpart.png)
+
+**図 2** (a) 貯留の質量(対数軸)。実線は Kd = 200 L/kg、破線は Kd = 2e5 L/kg、+ は投入の累積。地下とプールの質量は累積の
+浸透と沈降に等しい。(b) 判定 2 の閉合の残差を出力の時刻ごとに描いたもの。灰色の帯は許容で、判定は最後の行です。
+(c)(d) 8 s の濃度 C(溶存態と粒子態の合計)、(e)(f) 表面蓄積プール B(1 kg/ha = 0.1 g/m²)。点源のまわり 17 m 四方を
+拡大し、白は 0 のセル、+ は点源です。
+
+| 判定 | 量 | Kd = 200 L/kg | Kd = 2e5 L/kg | 許容 | 判定 |
+|---|---|---|---|---|---|
+| 1 | `Log.txt`・`wq.csv` | reference と同一(identical) | (比べない) | ULP = 0 | 合格 |
+| 2 | mass_surface + mass_gw + mass_pool | 399.28443 + 0.044533896 + 0.67103342(in_point との差 2.7e-6 g) | 363.97873 + 0.028202510 + 35.993068(差 5.1e-7 g) | 400 ± 4e-4 g | 合格 |
+| 2 | settle、to_gw、mass_pool | 0.67103342、0.044533896、0.67103342 g | 35.993068、0.028202510、35.993068 g | 正 | 合格 |
+| 3 | settle | 0.67103342 g | 35.993068 g(54 倍) | 増える | 合格 |
+| 3 | to_gw | 0.044533896 g | 0.028202510 g(0.63 倍) | 減る | 合格 |
+
+- 物質は 8 s では点源のまわり ±6 セルに留まり(C > 0 は 149 セルと 145 セル)、点源のセルの濃度は 890 mg/L です。地表の
+  質量の 6 割(Kd = 200 L/kg で 59 %、2e5 L/kg で 65 %)が点源のセルにあります。
+- 閉合の残差は、どの出力でも相対 1.8e-8 以下で、`wq.csv` の印字の丸めの大きさです。地下とプールの列は、どの行でも
+  `mass_gw_g = to_gw_g`、`mass_pool_g = settle_g` が全桁で等しく、`wash_g` は 0 です。プールの分布 B の和(× 0.1 g/m² × 1 m²)
+  は `mass_pool_g` に合います(0.6711 g と 0.6710 g、35.9931 g と 35.9931 g)。
+- Kd を 1000 倍にしても、沈降は 54 倍、浸透は 0.63 倍にしか変わりません。浮遊砂の分布 `Hs` を出力した計算(Run.sh に
+  入れていない計算。`param.txt` に `f_out_hs = 1` と `f_output_mode = 3` を足して逐次に回し、float32 の `Hs` と `H` から
+  $`C_{ss} = \rho_s h_s/h`$ を求めた)では、点源のセルの $`C_{ss}`$ は 6e-6 kg/m³ とほぼ 0 で、浮遊砂が濃いのは点源から
+  10〜20 m の環(2.4 kg/m³ 前後、最大 2.6 kg/m³)です。物質が届く範囲(C > 0 のセル)の $`C_{ss}`$ は 0〜1.2 kg/m³ で、
+  地表の質量で重みを付けた $`f_d`$ は Kd = 200 L/kg で 0.995、Kd = 2e5 L/kg で 0.71 です。Kd = 200 L/kg では、$`f_d`$ = 0.5
+  になるのは $`C_{ss}`$ = 5 kg/m³ のときで、この計算の $`f_d`$ はどのセルでも 0.65 以上です。
+- プール B は、どちらの Kd でも点源のセルで周りより小さくなります(図 2 (e)(f)。点源のセルは 0.0000 と 0.0341 kg/ha、
+  隣の 8 セルは 0.059〜0.337 と 19.1〜38.6 kg/ha)。点源のセルでは 8 s の $`C_{ss}`$ がほぼ 0 で(上の別に回した計算)、
+  粒子態がほとんどできないことと合います。
+
+## 限界
+
+- 判定 2・3 は閉合と増減の向きだけを見ます。沈降・浸透の量を解析解と比べてはおらず、量は判定 1(Kd = 200 L/kg の
+  reference)で固定されるだけです。Kd = 2e5 L/kg の結果は reference と比べません。
+- Run.sh の計算は浮遊砂の分布を出力しないので、溶存率 $`f_d`$ は結果のファイルから確かめられません(上の値は別に回した
+  計算)。物質は 8 s では浮遊砂の濃い環まで届かず、分配が強く効く状態(地表の大半が粒子態)は試していません。
+- 洗い出し(`wq_wash_kf`)を使わないので、`f_wq_settle = 1` の再懸濁のサイクルは確かめていません。地下の側方流動もなく、
+  地下の物質は動きません。
+- 浮遊砂の侵食・堆積のフラックスとの厳密な結合(河床の交換層の金属と砂の比)はしていません(K2。developer.md §30.6、
+  [docs/wq_metal_plan.md](../../docs/wq_metal_plan.md) §5)。
+- リスタートの往復(4 s で保存して 8 s まで)で C・H・B の分布と Log がビット一致することは、developer.md §30.6 の記録です
+  (Run.sh に入れていない計算)。
 
 ## 実行
 
-```bash
+```
 make
-./Run.sh
-./Run_MPI.sh 4
-python3 Fig.py    # figs/kdpart.png(引数 en で英語版を en/figs/ に)
+./Run.sh            # 逐次(約 10 秒以下)。reference と比べ(ULP = 0)、判定 2 を行い、param_hi.txt を回して判定 2・3 を行う
+./Run_MPI.sh 2      # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
+python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-## 図
+`Run_MPI.sh N` は、N ランクの計算の `Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0、`SKIPCOLS = 6`)で比べ、
+`param.txt` の判定 2 を行います(`param_hi.txt` は回さず、判定 3 は行いません)。夜間の CI(`.github/workflows/nightly.yml`)は、
+`./Run.sh` と `./Run_MPI.sh` の 1・2・4 ランクを回します。reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します
+(CLAUDE.md の絶対規律 1)。
 
-![Kd 分配](figs/kdpart.png)
-
-左: 8 s 後の投入質量 400 g の行き先(対数軸)。Kd = 200 では大半が地表水に
-残り、浸透した溶存態 0.045 g、沈降した粒子態 0.67 g。Kd = 2e5 では粒子態
-支配になり、沈降 36.0 g に増え、浸透は 0.028 g に減ります。どちらも
-3 つの合計が 400.0000 g に一致します。中: Kd = 200 の最終濃度。点源から
-環状波に乗って広がっています。右: 粒子態(浮遊砂に付着した分)。
-
-## 所見
-
-| 量 | Kd = 200 | Kd = 2e5 | 判定 |
-|---|---|---|---|
-| mass_surface / mass_gw / mass_pool (g) | 399.28 / 0.0445 / 0.671 | 363.98 / 0.0282 / 35.99 | — |
-| 閉合 合計 − 投入 400 g | 0.000000 | 0.000000 | PASS |
-| 単調性 settle_g | 0.671 → 36.0(増) | | PASS |
-| 単調性 to_gw_g | 4.45e-2 → 2.82e-2(減) | | PASS |
-
-- 溶存比 fd = 1/(1 + Kd·Css) で、浸透は溶存態だけ、沈降は粒子態だけが
-  対象です。浮遊砂のないセル(hs = 0)は fd = 1 なので、Kd を大きく
-  しても浸透はゼロにはなりません(設計どおり。§30.6)。
-- E-D フラックスとの厳密結合(河床交換層の金属 / 砂比)は、K1 の実流域
-  適用で不足が示されてからの保留課題です(wq_metal_plan.md §5)。
+| ファイル | 内容 |
+|---|---|
+| `param.txt` | 基本の構成(Kd = 200 L/kg) |
+| `param_hi.txt` | Kd 1000 倍の構成(2e5 L/kg。reference とは比べない) |
+| `Run.sh`、`Run_MPI.sh` | 実行と判定(逐次は判定 1〜3、MPI は判定 1 と `param.txt` の判定 2) |
+| `Check_kdpart.py` | 判定 2(`closure`)と判定 3(`monotonic`) |
+| `reference/` | 比べる `Log.txt`・`wq.csv`・`param.txt` と、ビルドの記録(`env/`) |
+| `Fig.py` | 図 1・2 |
+| `result/`、`result_hi/` | 結果(`wq.csv`、濃度 C・表面蓄積プール B・水深 H の分布) |
 
 ## 関連文書
 
-- [docs/users_guide/wq.md](../../docs/users_guide/wq.md) — `wq_kd`、`f_wq_settle`、台帳の列
-- developer.md §30.6(K1 の実装・検証)、[docs/wq_metal_plan.md](../../docs/wq_metal_plan.md)
+- [水質](../../docs/users_guide/wq.md) — 「吸着性物質の二相分配」、`wq_kd`・`f_wq_settle`、台帳 `wq.csv` の列
+- [水質のモデルの解説](../../docs/users_guide/wq_models.md) §3 — 溶存率と粒子態の沈降の式、Kd の文献値
+- [土砂の輸送のモデル](../../docs/users_guide/sediment.md) §4 — 浮遊砂(`f_suspend`)と沈降速度
+- developer.md §30.6(Kd 平衡分配の実装と検証の記録)、[docs/wq_metal_plan.md](../../docs/wq_metal_plan.md) §5
+- [test/suspend](../suspend/README.md)(同じ水の山の崩壊での浮遊砂の保存)、[test/gwseep](../gwseep/README.md)(地下の経路)
+
+## 参考文献
+
+[^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.(浮遊砂の沈降速度)

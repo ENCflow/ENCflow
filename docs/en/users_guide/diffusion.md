@@ -302,11 +302,12 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   $`\partial z/\partial t = D\nabla^2 z`$) checked against the analytical
   solution of a Gaussian hill. An example of the explicit time-step
   condition of a diffusion equation and of diffusion creating no extremum
-  (five-point Laplacian; the nine-point weights of this page with the
-  diagonal shares set to 0).
-- [test/nhbreak](../../../test/nhbreak/en/README.md) -- shows the breaking eddy
-  viscosity `nh_break_visc` lowering the run-up through this diffusion term
-  (§5).
+  (the default nine-point Laplacian: the same partition rule as the
+  nine-point weights of this page, with the diagonal share set to
+  `creep_diagratio` = 1/3).
+- [test/nhbreak](../../../test/nhbreak/en/README.md) -- shows, in recorded
+  calculations (`Diag.py`; not run by `Run.sh`), the breaking eddy viscosity
+  `nh_break_visc` lowering the run-up through this diffusion term (§5).
 - diff and mix of [test/wfcurrent](../../../test/wfcurrent/en/README.md) --
   add a constant viscosity (diff) and the horizontal mixing by wave breaking
   `wf_break_visc` (mix; §5) to the longshore current on a beach, and check the

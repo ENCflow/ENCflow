@@ -376,7 +376,7 @@ defaults. The basis of soil thickness and specific yield is also in
 ## Tests and examples
 
 - [test/chichibu](../../../test/chichibu/en/README.md): a real-terrain regression case combining elevation, catchment/channel masks and roughness.
-- [test/gtif](../../../test/gtif/en/README.md): GeoTIFF input test assets covering data types, compression, layout and coordinate systems.
+- [test/gtif](../../../test/gtif/en/README.md): unit test of reading GeoTIFFs that differ in data type, compression, layout and coordinate system (33 files written by GDAL, QGIS and ArcGIS Pro) and of the write round trip.
 - [examples/toce_urban](../../../examples/toce_urban/en/README.md): an example comparing, against a flume experiment of an idealised city, grids with the buildings as holes in the domain mask and coarse grids with the buildings as building porosity and size (fn_gv, fn_bb).
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)

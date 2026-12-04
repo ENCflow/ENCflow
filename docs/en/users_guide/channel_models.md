@@ -89,11 +89,13 @@ counted by the weir formula. developer.md §134).
 On a cell with width $`W`$ the plan-area fraction
 
 ```math
-f_w = \min\!\left(\frac{W}{\Delta},\ 1\right)
+f_w = \min\!\left(\frac{W L_{\mathrm{ch}}}{\Delta^2},\ 1\right)
 ```
 
-is used for storage (water volume of the cell = $`f_w\,\Delta^2 h`$) and as
-the conveyance cap, and the depth, level and discharge represent only the
+($`L_{\mathrm{ch}}`$: the channel length inside the cell, the sum of half the distances to the neighbouring channel cells:
+$`\Delta`$ along a straight channel and $`\Delta/2`$ at the cells at the upstream and downstream ends of a channel;
+developer.md §18) is used for storage (water volume of the cell = $`f_w\,\Delta^2 h`$), and the ratio of the width to the face
+length $`\min(W/\text{face length}, 1)`$ is used as the conveyance cap, and the depth, level and discharge represent only the
 channel portion of the cell. The landside portion of the cell is treated
 as nonexistent, and the exchange between channel and landside takes place
 directly with the adjacent landside cells. This differs from models that
@@ -143,8 +145,8 @@ summed up in [Channels](channel.md#subgrid-channel-width).
   free-outflow and long-wave-radiation faces are scaled to the channel
   width (the boundary cannot drain the small storage of a narrow channel).
   Inflow segments deliver the prescribed discharge as before.
-- **Insensitivity to the width value.** The width is only ever used as
-  $`\min(W/\Delta, 1)`$, so any value beyond the cell size gives strictly
+- **Insensitivity to the width value.** The width is only ever used in ratios capped at 1 (the plan-area
+  fraction and the conveyance cap), so any value beyond the cell size gives strictly
   identical results. Strictly, only the cells at the upstream and
   downstream ends of a channel need twice the cell size to saturate the
   plan-area fraction, so paint reaches to be treated as resolved with at

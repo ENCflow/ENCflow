@@ -1,258 +1,430 @@
-# test/glacier — glacier module: Halfar dome similarity solution, cirque-formation smoke test, isotropy of the avalanche redistribution, the erosion coupling length, and ice flow in valleys (8 neighbours)
+# test/glacier — glacier module: the Halfar dome similarity solution, isotropy of the avalanche redistribution and of valley flow, the erosion coupling length, and a cirque-formation smoke test
 
 > English mirror of test/glacier/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-This is the verification case of the glacier module (`fn_glacier`,
-[the glacier chapter of the users guide](../../../docs/en/users_guide/glacier.md)).
-It consists of seven configurations (docs/glacier_plan.md §7, developer.md §45 and §99).
-The SIA flow is computed on the default 8-neighbour 9-point stencil
-(`gl_diagratio = 1/3`; from 2026-11-05). Four neighbours are given explicitly in
-configuration 6 (control) and `ch45w3q` of configuration 7 (control).
+Verification case of the glacier module (`fn_glacier`; [the glacier chapter of the users guide](../../../docs/en/users_guide/glacier.md)).
+It compares the ice flow of the shallow ice approximation (SIA) with the Halfar similarity solution on a flat bed[^halfar83], and
+checks against analytical solutions, symmetry and runs on different grids that the avalanche redistribution and ice flow in valleys
+do not depend on the grid orientation, and that the shape of erosion does not depend on the grid once the erosion coupling length
+`gl_lc` is given. It also contains a cirque-formation smoke test with all processes on and a check of the equivalence of default
+values. There is no comparison with a reference; the five `Check_*.py` and the byte comparison inside `Run.sh` decide pass or fail.
 
-1. **Halfar dome** (`param.txt`): an ice cap on a flat bed with zero mass
-   balance spreads by shallow-ice-approximation (SIA) flow. A quantitative
-   benchmark against the similarity solution of Halfar (1983).
-2. **Cirque-formation smoke test** (`param_cirque.txt`): a conical mountain is
-   given a temperature lapse rate and elevation-dependent precipitation, and
-   the whole chain snow → avalanche redistribution → firnification → SIA flow
-   + Weertman sliding → glacial erosion is enabled, to confirm that "a glacier
-   forms and erosion occurs beneath it" and that the conserved quantities are
-   sound. Erosion uses the local τb (gl_lc = 0 written explicitly), so that the
-   configuration also serves as a detector of grid-orientation distortion in
-   the erosion (the default erosion coupling length of 500 m would hide it;
-   developer.md §45.4).
-3. **Equivalence check of the defaults** (`param_min.txt` / `param_minx.txt`):
-   the save and the Log of the configuration that omits four material
-   constants and the erosion coupling length gl_lc and of the configuration
-   that writes them explicitly are byte-identical (§65, §45.4; the default
-   gl_lc is 500 m, so the erosion differs from configuration 2).
-4. **Isotropy of the avalanche redistribution** (`param_ava.txt`): uniform
-   snow (SWE 1000 mm) is placed over the whole conical mountain of
-   configuration 2 and only the avalanche redistribution runs for one day
-   (24 times, once an hour). Confirms that the snow amount on a circle around
-   the summit does not depend on the direction (no bias from the grid
-   orientation) and that the water equivalent is conserved (developer.md
-   §45.2).
-5. **Erosion coupling length** (`param_lc.txt` / `param_lc2.txt` /
-   `param_lc0.txt` / `param_lc02.txt`): ice filling a uniformly inclined
-   V-shaped valley to a depth of 250 m flows, slides and erodes for 10 years of
-   landform time. Confirms that when the driving stress used for erosion is
-   averaged over the length gl_lc (developer.md §45.3), the erosion across the
-   valley spreads over the ice width independently of the grid spacing (200 m
-   and 100 m), and that without averaging (gl_lc = 0 = local τb, written explicitly)
-   it concentrates on the valley axis and its shape changes with the grid.
-6. **4-neighbour control of the Halfar dome** (`param_d4.txt`): the same input
-   as configuration 1 with the SIA flow on 4 neighbours (`gl_diagratio = 0`,
-   the default before 2026-11-05; developer.md §99); it must pass the same
-   judgement as configuration 1 (Check_halfar.py).
-7. **Dependence of ice flow in valleys on their orientation**
-   (`param_ch0w1.txt`, `param_ch45w1.txt`, `param_ch0w3.txt`,
-   `param_ch45w3.txt`, `param_ch45w3q.txt`; `gl_diagratio = 1/3`): valleys one
-   and three cells wide at 0° and 45° are cut into a slope of 0.1 (walls 500 m
-   higher on both sides), a cos² bump of ice (up to 200 m, 1 km long along the
-   valley) placed in the valley flows for two years of landform time, and the
-   movement of the centroid of the ice volume along the valley is compared.
-   The SIA flux per unit width depends only on the ice thickness and the
-   surface gradient (no wall drag), so the ice should advance the same
-   distance whatever the orientation. The 4-neighbour control (`ch45w3q`,
-   `gl_diagratio = 0`) must lag behind.
+The final ice thickness of the Halfar dome agrees with the similarity solution to 0.337 m on average (0.17 % of H₀ = 200 m) and
+0.138 m at the centre, and the largest error, 12.2 m, appears in a cell at the ice margin. The ratio of the ice volume in the sectors
+along the grid axes and along the diagonals differs from the analytical ratio by +0.41 % (+0.59 % for the 4-neighbour control), the
+coefficient of variation of the avalanche redistribution around circles is 0.017–0.042 (tolerance 0.08), and ice in a valley turned
+by 45° advances 1.001 times (one cell wide) and 1.019 times (three cells wide) as far as at 0°. The grid difference of the shape of
+erosion across the valley is 0.0017 (relative) with gl_lc = 400 m and 0.194 with gl_lc = 0. The water equivalent of ice and snow does
+not change in any printed digit in the eight judged runs (configurations 1, 4, 6, 7).
 
-## Configuration
+## Setup
 
-| Item | Halfar dome | Cirque formation |
-|---|---|---|
-| Domain and grid | 1525 m × 1525 m, 61 × 61 cells (Δx = 25 m), flat | 81 × 81 cells, conical mountain (`data/zcone.txt`) |
-| Initial ice thickness | Similarity solution at t = t₀, H(r) = H₀ [1 − (r/R₀)^{4/3}]^{3/7}, H₀ = 200 m, R₀ = 600 m (`data/hi0.txt`) | None (formed from snow by firnification) |
-| Meteorology | Constant temperature −30 ℃ (no melt or precipitation; zero mass balance) | With the temperature lapse rate the summit side receives snow; precipitation is scaled with elevation, more toward the summit |
-| Flow | SIA, Glen A = 1e-16 Pa⁻³ yr⁻¹ (n = 3) | SIA + Weertman sliding (gl_as = 1e-13) + erosion (gl_kg = 1e-4, local τb = gl_lc = 0). The firnification time constant is made tiny for acceleration |
-| Time | dt = 60 s, 1 day. Landform-time factor gl_morfac = 80 → flow for 80 days ≈ 2 t₀ (t₀ = 40.1 days) | dt = 30 s, 1 day × 500 ≈ 1.4 years |
+![Setup: section and sectors of the Halfar dome, the cone and the judged circles, cross-section and plan of the V-shaped valley, valleys at 0° and 45°](figs/setup.png)
 
-Configuration 5 (erosion coupling length) fills a 6000 m × 4000 m V-shaped
-valley (floor slope 0.03, wall slope 0.4; `data/zv200.txt`, `data/zv100.txt`)
-with ice 250 m deep at the valley axis (ice surface flat across the valley;
-`data/hiv200.txt`, `data/hiv100.txt`), and runs SIA flow + Weertman sliding +
-erosion at −30 ℃ without precipitation (zero mass balance) for 1 day × 3652.5
-= 10 years. The erosion coefficient is 100 times the default (gl_kg = 1e-2) to
-make the shape easy to see.
+**Figure 1** Setup. (a)(b) Configurations 1 and 6: an ice cap given by the similarity solution at t = t₀ (200 m at the centre, margin
+at 600 m) is placed on a flat bed (z = 0) and flows until t₀ + 80 days. Check (4) compares the ice volume in the sectors within ±22.5°
+of the grid axes (white) and within 45° ± 22.5° (coloured), by the azimuth of the cell centres. The dashed line is the margin of the
+similarity solution at t_fin (637.7 m). (c) The cone of configurations 2, 3 and 4 (summit 900 m, slope 0.35; flat ground at z = 0
+only in the four corners). The blue circles are the circles of the check of configuration 4 (solid 800–1600 m, dashed 400 m), and
+the dotted line is the height where the air temperature of configurations 2 and 3 is 0 °C (z = 77 m). (d)(e) Configuration 5: a
+V-shaped valley filled with ice 250 m deep at the valley axis. The check looks at the cross-section averaged over the columns
+x = 2–4 km. (f) Configuration 7: a cos² mound of ice placed in a valley left in a slope of gradient 0.1 (the ground on both sides is a
+wall 500 m higher) flows in the direction of the along-valley coordinate s. The one-cell-wide valley is the middle row at 0° and one
+diagonal at 45°. In every configuration the four sides are closed boundaries, and ice and snow do not leave.
 
-| Configuration | Δx | gl_lc | Smoothing passes |
+| Item | Halfar (configurations 1, 6) | Cone (configurations 2, 3, 4) | V-shaped valley (configuration 5) | Valleys (configuration 7) |
+|---|---|---|---|---|
+| Domain, grid | 1525 m × 1525 m, Δx = 25 m (61 × 61) | 4050 m × 4050 m, Δx = 50 m (81 × 81) | 6000 m × 4000 m, Δx = 200 m (30 × 20) and 100 m (60 × 40) | 0°: 3000 m × 550 m (60 × 11), 45°: 2200 m × 2200 m (44 × 44), Δx = 50 m |
+| Topography | flat bed z = 0 | z = max(0, 900 − 0.35 r) (`data/zcone.txt`) | valley floor 1000 − 0.03 x, valley-wall slope 0.4 (`data/zv*.txt`) | slope of gradient 0.1, +500 m outside the valley (`data/zch*.txt`) |
+| Initial state | similarity solution at t₀, H₀ = 200 m, R₀ = 600 m (`data/hi0.txt`) | 2, 3: no ice or snow. 4: uniform SWE 1000 mm | 250 m at the valley axis, ice surface flat across the valley (`data/hiv*.txt`) | cos² along the valley, centre 700 m, half-length 500 m, maximum 200 m (`data/hich*.txt`) |
+| Weather | −30 °C, no precipitation | 2, 3: 0.5 °C, lapse rate 0.65 °C/100 m, precipitation 5 mm/h, elevation factor 5 %/100 m. 4: −30 °C, no precipitation | −30 °C, no precipitation | −30 °C, no precipitation |
+| Processes | SIA flow (`gl_afl` = 1e-16 Pa⁻³ yr⁻¹) | 2, 3: avalanches, firnification (`gl_tfirn_yr` = 1e-3), SIA, sliding, erosion. 4: avalanches only (`gl_tfirn_yr` = 1e4 stops firnification) | SIA, sliding (`gl_as` = 1e-13), erosion (`gl_kg` = 1e-2, 100 times the default) | SIA only (`gl_afl` = 1e-15) |
+| Time | dt = 60 s, 1 day, `gl_morfac` = 80 (80 days of topographic time) | dt = 30 s, 1 day. ×500 for 2, 3 (1.4 years), ×1 for 4 | dt = 60 s, 1 day × 3652.5 = 10 years | dt = 60 s, 2 days × 365 = 2 years |
+| Glacier update | every hour (24 times) | every hour (24 times) | every hour (24 times; 0.42 years each) | every hour (48 times) |
+
+The critical slope of the avalanches is `gl_ava_tanc` = 0.30 in configurations 2, 3 and 4, so the cone slope of 0.35 is subject to
+it. The snow line of configurations 2 and 3 (0 °C, above which all precipitation is snow) is at z = 77 m, so snow falls on the whole
+cone except near the flat ground in the corners.
+
+| Configuration | param | Content | Check |
 |---|---|---|---|
-| 5 (`param_lc.txt`) | 200 m | 400 m | 16 |
-| 5b (`param_lc2.txt`) | 100 m | 400 m | 64 |
-| 5c (`param_lc0.txt`) | 200 m | 0 (local τb) | — |
-| 5d (`param_lc02.txt`) | 100 m | 0 (local τb) | — |
+| 1 | `param.txt` | Halfar dome. SIA flow with the default 8-neighbour 9-point stencil (`gl_diagratio` = 1/3) | `Check_halfar.py` (1)–(4) |
+| 2 | `param_cirque.txt` | cirque-formation smoke test. All processes, erosion with the local τb (`gl_lc` = 0 given explicitly) | `Check_cirque.py` (1)–(4) |
+| 3 | `param_min.txt`, `param_minx.txt` | configuration 2 with `snow_ddf`, `gl_ddfi`, `gl_as`, `gl_kg` and `gl_lc` left out (defaults), and the same with the defaults written out | `Run.sh`: byte equality of save and Log.txt, 5 "(default)" lines |
+| 4 | `param_ava.txt` | uniform snow on the cone moved for one day by the avalanche redistribution alone | `Check_ava.py` (1)–(3) |
+| 5 | `param_lc.txt`, `param_lc2.txt`, `param_lc0.txt`, `param_lc02.txt` | erosion in the V-shaped valley. `gl_lc` = 400 m (16 passes, 64 passes) and 0, Δx = 200 m and 100 m | `Check_lc.py` (1)–(6) |
+| 6 | `param_d4.txt` | control: configuration 1 with 4 neighbours (`gl_diagratio` = 0) | `Check_halfar.py` (1)–(4) |
+| 7 | `param_ch0w1.txt`, `param_ch45w1.txt`, `param_ch0w3.txt`, `param_ch45w3.txt`, `param_ch45w3q.txt` | valleys one and three cells wide at 0° and 45° (`gl_diagratio` = 1/3). `ch45w3q` is the 4-neighbour control | `Check_chan.py` (1)–(3) |
 
-Halfar similarity solution: H(r, t) = H₀ (t₀/t)^{1/9} [1 − ((t₀/t)^{1/18} r/R₀)^{4/3}]^{3/7},
-t₀ = (1/(18Γ)) (7/4)³ R₀⁴/H₀⁷, Γ = 2A(ρ_i g)³/(n + 2). Advancing 80 days of
-landform time from the initial state (t₀) gives t ≈ 3 t₀, where the central
-thickness goes from 200 to 177 m and the radius spreads from 600 to 640 m.
+The defaults of configuration 3 differ from configuration 2 in `snow_ddf` = 4 mm/°C/day (3 in configuration 2) and
+`gl_lc` = max(500 m, 2Δx) = 500 m (0 in configuration 2), so its results also differ from those of configuration 2.
 
-| File | Contents |
-|---|---|
-| `Make_input.py` | Generates `data/hi0.txt` (Halfar initial ice thickness), `data/zcone.txt` (conical mountain), `data/zv*.txt` / `data/hiv*.txt` (V-shaped valley and initial ice of configuration 5), and `data/zch*.txt` / `data/hich*.txt` (valleys and ice bumps of configuration 7) |
-| `Check_halfar.py` | Judges the mean, maximum and central errors of the final ice thickness Hi9998 against the similarity solution, the ratio of the ice volumes in the sectors along the grid axes and the diagonals (isotropy), and the conservation of S_total (water equivalent of the ice) |
-| `Check_cirque.py` | Judges glacier formation (max Hi > 1 m), subglacial erosion (dz < −0.01 m), no uplift, and no NaN |
-| `Check_ava.py` | Configuration 4: judges the coefficient of variation of SWE on circles of radius 800–1600 m (< 0.08), the mean SWE on the 400 m circle (below 90% of the initial value, i.e. the redistribution works), and the conservation of the water equivalent |
-| `Check_chan.py` | Configuration 7: relative change of S_total in the five runs < 1e-12, and the ratio R = 45°/0° of the centroid movement along the valley within 1 ± 0.03 for one line and 1 ± 0.05 for three lines, with R < 0.92 for three lines in the 4-neighbour control (the check can detect the difference) |
-| `Check_lc.py` | Configuration 5: for the erosion across the valley (mean over x = 2–4 km), judges that with gl_lc = 400 m the difference between Δx = 200 m and 100 m is below 5% in relative L1; that the erosion spreads over the ice width more than with gl_lc = 0 (the width where erosion exceeds half its maximum at least twice as large, and the mean/maximum within the ice at least 0.15 larger); that it decreases monotonically from the valley axis to the ice margin; that with gl_lc = 0 the same comparison exceeds 5% (the check can detect the grid dependence); that erosion occurs only in ice-covered cells (the ice thickness at the end is read with all digits from the save and combined with the initial ice thickness; the field output Hi has 4 decimals and reads ice of order 1e-7 m in margin cells on the valley walls as 0); and no uplift and no NaN |
-| `Fig.py` | Draws the figures `en/figs/*.png` below (`python3 Fig.py en`; `figs/*.png` are the Japanese versions) |
+## Theory
 
-## Running
+**Shallow ice approximation (SIA).** Ice deforms under its own weight and flows towards the lower ice surface $`s = z + h`$. The
+equation for the ice thickness $`h`$ is a nonlinear diffusion.
+
+```math
+\frac{\partial h}{\partial t} = \nabla\cdot\left(D\,\nabla s\right),\qquad
+D = \frac{2A}{5}(\rho_i g)^3\,h^{5}\,\lvert\nabla s\rvert^2 + A_s(\rho_i g)^3\,h^{4}\,\lvert\nabla s\rvert^2
+```
+
+The first term is the deformation of the SIA[^hutter83], Glen's flow law[^glen55] (n = 3) integrated over the vertical; the second
+term is Weertman sliding[^weertman57]. Stress transfer between ice columns (valley-wall drag, push and pull along the flow) is not
+represented.
+
+**Halfar similarity solution.** The SIA on a flat bed with zero mass balance and no sliding has an exact solution that spreads while
+conserving volume[^halfar83].
+
+```math
+H(r,t) = H_0\left(\frac{t_0}{t}\right)^{1/9}\left[1 - \left(\left(\frac{t_0}{t}\right)^{1/18}\frac{r}{R_0}\right)^{4/3}\right]^{3/7},\qquad
+t_0 = \frac{1}{18\,\Gamma}\left(\frac{7}{4}\right)^3\frac{R_0^4}{H_0^7},\qquad
+\Gamma = \frac{2A(\rho_i g)^3}{n + 2},\qquad
+R(t) = R_0\left(\frac{t}{t_0}\right)^{1/18}
+```
+
+With A = 1e-16 Pa⁻³ yr⁻¹ (1 year = 365.25 days), ρ_i = 900 kg/m³ and g = 9.8 m/s², t₀ = 40.12 days. Flowing from t₀ for 80 days of
+topographic time (1440 steps × dt × `gl_morfac`) gives t_fin = 2.994 t₀; the centre goes from 200 to 177.057 m and the margin R from
+600 to 637.7 m. At the margin ∂H/∂r is infinite, so a shift of the margin by only half a cell makes a thickness difference of tens of
+metres.
+
+**Grid orientation.** A dome on a flat bed is axisymmetric, so the ratio of the ice volume in the sector along the grid axes (azimuth
+±22.5°) and in the sector along the diagonals (45° ± 22.5°) should equal the ratio of the similarity solution split in the same way
+(0.9973; not 1 because the split is by cells). If $`\lvert\nabla s\rvert^2`$ in D is evaluated from the gradient normal to the edge
+alone, D looks halved on an ice surface tilted at 45°, and ice is biased towards the grid axes. ENCflow uses the sum of the squares of
+the normal and tangential gradients on axis edges and the corner gradient on diagonal edges (the tangential gradient is taken only
+from cells with ice; ENCflow's own choice; developer.md §45.1, §99).
+
+**8-neighbour 9-point stencil (`gl_diagratio`).** The ice flux through edge k is set by the diffusion coefficient, the passage width
+$`w_k`$ and the centre-to-centre distance $`\ell_k`$; on square cells the weight $`w_k/\ell_k`$ is 1 − d on the axis edges
+(k = 1–4) and d/2 on the diagonal edges (k = 5–8) ([Choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md) §2.1).
+
+```math
+F_k = D_k\,\frac{w_k}{\ell_k}\,(s_c - s_k),\qquad
+\frac{w_k}{\ell_k} = 1 - d\quad(k = 1..4),\qquad
+\frac{w_k}{\ell_k} = \frac{d}{2}\quad(k = 5..8)
+```
+
+The leading error term of the discretisation is $`(\Delta^2/12)(f_{xxxx} + 6d\,f_{xxyy} + f_{yyyy})`$, which becomes independent of
+direction at d = 1/3 (ibid. §2.3). Where the ground of the diagonal cell is higher than the ice surface and blocks the diagonal share,
+the share is reassigned to the axis edges crossing the same boundary according to the ice thickness, and in a diagonal valley whose
+axis neighbours are both blocked, to the diagonal edge (the same rule as `f_opening_dynamic = 3` for surface water; ENCflow's own;
+developer.md §99). d = 0 is the 4-neighbour scheme, in which the cells of a one-cell-wide diagonal valley touch only at corners and
+the ice does not flow.
+
+**Valley orientation.** The SIA flux per unit width $`-D\nabla s`$ is set only by the ice thickness and the surface gradient, and
+valley-wall drag is not in the model, so ice of the same cross-section should advance the same distance whatever the orientation of
+the valley. The centre of mass of the ice volume $`\bar s`$ is computed in the along-valley coordinate s, and the ratio R of its
+displacements is examined.
+
+```math
+\bar s = \frac{\sum h\,s}{\sum h},\qquad
+s = \left(i - \tfrac12\right)\Delta x\ \ (0^\circ),\qquad
+s = (i + j - 1)\frac{\Delta x}{\sqrt2}\ \ (45^\circ),\qquad
+R = \frac{\Delta\bar s(45^\circ)}{\Delta\bar s(0^\circ)} = 1
+```
+
+i and j are cell numbers starting from 1 (j in the order of the output rows). In a 45° valley the spacing of the cells along the
+valley is √2 times larger, so the resolution along the valley is coarser.
+
+**Avalanche redistribution (D∞).** In cells where the steepest slope of the ice surface $`\tan\theta`$ exceeds the critical slope
+$`\tan\theta_c`$, the fraction of snow $`f = \min\left(1, (\tan\theta - \tan\theta_c)/\tan\theta_c\right)`$ is moved to the two
+neighbours bracketing the steepest downslope direction, split by the ratio of angles[^tarboton97]. The direction and the slope come
+from the triangular facets of the cell and two neighbours, so on a plane slope they do not depend on the grid orientation. On the
+cone slope one redistribution gives f = 0.167, and the SWE around a circle at the same distance from the summit should not depend on
+the azimuth (coefficient of variation 0). In one redistribution snow advances only to the neighbouring cell.
+
+**Erosion and the coupling length.** The sliding speed and the erosion rate follow power laws[^humphrey94].
+
+```math
+u_s = A_s\,\tau_b^{\,3},\qquad
+\dot e = K_g\,u_s^{\,l},\qquad
+\tau_b = \rho_i g\,h\,\lvert\nabla s\rvert\ \ (\ell = 0),\qquad
+\tau_b = \frac{\lvert\langle \boldsymbol{\tau} m\rangle_\ell\rvert}{\langle m\rangle_\ell}\ \ (\ell > 0)
+```
+
+$`\langle\cdot\rangle_\ell`$ is the average with a Gaussian kernel of standard deviation ℓ = `gl_lc` (an iterated 5-point kernel; the
+number of passes is $`N = 4(\ell/\Delta)^2`$, which for ℓ = 400 m is 16 at Δx = 200 m and 64 at 100 m), $`\boldsymbol{\tau} = \rho_i g h \nabla s`$
+is the driving-stress vector, and m is 1 in cells with ice and 0 elsewhere. With the local τb, erosion ∝ $`(h\lvert\nabla s\rvert)^{3l}`$
+concentrates where the ice is thickest, and there is no length to stop the concentration, so the shape of erosion changes with the
+grid (developer.md §45.3). The coupling length is the length of stress averaging along the flow of Kamb & Echelmeyer[^kamb86].
+Applying it also across the valley and using a Gaussian kernel and a vector average are ENCflow's own simplifications. Eroded rock
+is removed from the system.
+
+**Conservation.** The ice flux and the snow transfer are added and subtracted antisymmetrically at the edges, so the water equivalent
+S_total of the closed domain (the S_total column on screen; it includes the water equivalent of the snow cover and the ice) does not
+change beyond rounding.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$ (H) | ice thickness | m |
+| $`z`$, $`s`$ | ground elevation, ice surface $`z + h`$ | m |
+| $`D`$ | SIA diffusion coefficient | m²/s |
+| $`A`$ | coefficient of Glen's flow law (`gl_afl`) | Pa⁻³ yr⁻¹ |
+| $`A_s`$ | Weertman sliding coefficient (`gl_as`) | m yr⁻¹ Pa⁻³ |
+| $`\rho_i`$, $`g`$ | ice density 900, gravitational acceleration 9.8 | kg/m³, m/s² |
+| $`H_0`$, $`R_0`$, $`t_0`$ | centre thickness, margin radius and time of the similarity solution (at t₀) | m, m, s |
+| $`d`$ | diagonal share (`gl_diagratio`) | − |
+| $`F_k`$, $`w_k`$, $`\ell_k`$ | flux, passage width and centre-to-centre distance of edge k | m³/s, m, m |
+| $`\tan\theta_c`$ | critical slope of avalanches (`gl_ava_tanc`) | − |
+| $`K_g`$, $`l`$ | erosion coefficient (`gl_kg`), exponent (`gl_lexp`) | −, − |
+| $`\tau_b`$ | basal driving stress | Pa |
+| $`\ell`$ | erosion coupling length (`gl_lc`) | m |
+| $`u_s`$, $`\dot e`$ | sliding speed, erosion rate | m/yr |
+| $`\bar s`$, $`R`$ | along-valley centre of mass of the volume, ratio of its displacements | m, − |
+
+## Pass criteria
+
+**Configurations 1 and 6 (`Check_halfar.py`; the same checks).** For every cell of the 61 × 61 grid,
+$`e = \mathrm{Hi9998} - H(r, t_{fin})`$ (r is the distance from the centre cell (31, 31)) is computed, and the checks look at (1)
+the mean and the maximum, (2) the centre cell, (3) the relative difference between the first and last S_total on screen, and (4) the
+sector volume ratio. Cells whose azimuth θ modulo 90° is below 22.5° or above 67.5° are axis cells and the others diagonal cells (the
+centre cell is excluded), and $`\rho = \sum_{\mathrm{diag}} h / \sum_{\mathrm{axis}} h`$ is computed for the run (c) and for the
+similarity solution (a).
+
+```math
+\frac{1}{3721}\sum\lvert e\rvert < 4\ \mathrm{m},\qquad
+\max\lvert e\rvert < 45\ \mathrm{m},\qquad
+\lvert e_c\rvert < 6\ \mathrm{m},\qquad
+\frac{\lvert S_{end} - S_0\rvert}{\lvert S_0\rvert} < 10^{-7},\qquad
+\left\lvert\frac{\rho_c}{\rho_a} - 1\right\rvert < 0.02
+```
+
+The maximum tolerance of 45 m is an estimate of the thickness difference for a margin shifted by 1.5 cells, and the centre tolerance
+of 6 m is a width that tells "no flow" (centre error 23 m) apart (notes in `Check_halfar.py`).
+
+**Configuration 2 (`Check_cirque.py`).** From the final ice thickness and the topographic change
+$`\Delta z = \mathrm{Z9998} - \mathrm{Z0000}`$, the checks look at whether (1) a glacier has formed, (2) erosion has occurred, (3)
+there is no uplift, and (4) Z0000, Z9998 and Hi9998 contain no NaN.
+
+```math
+\max \mathrm{Hi} > 1\ \mathrm{m},\qquad
+\min \Delta z < -0.01\ \mathrm{m},\qquad
+\max \Delta z \le 10^{-9}\ \mathrm{m}
+```
+
+**Configuration 4 (`Check_ava.py`).** Sw9998 is read at 720 points (every 0.5°, bilinear interpolation) on circles centred on the
+summit cell (41, 41), and the checks look at (1) the coefficient of variation CV (standard deviation / mean) on each of the circles
+r = 800, 1000, 1200, 1400 and 1600 m, (2) the mean on the circle r = 400 m (because (1) passes trivially if nothing moves), and (3)
+the relative difference of S_total on screen.
+
+```math
+\mathrm{CV}(r) < 0.08,\qquad
+\overline{\mathrm{SWE}}(400\ \mathrm{m}) < 0.9 \times 1000\ \mathrm{mm},\qquad
+\frac{\lvert S_{end} - S_0\rvert}{\lvert S_0\rvert} < 10^{-12}
+```
+
+**Configuration 5 (`Check_lc.py`).** The cross-section p(y) is $`\Delta z`$ averaged over the columns 2000 ≤ x ≤ 4000 m. The
+Δx = 100 m profile is averaged over pairs of rows to 200 m and compared with the relative L1
+$`L_1(a, b) = \sum\lvert a - b\rvert / \sum\lvert a\rvert`$. The checks look at (1) the grid difference with gl_lc = 400 m, (4) the
+grid difference with gl_lc = 0 (confirming that the test can detect grid dependence), (2) the spread of erosion, (3) that
+$`\lvert p\rvert`$ does not increase from the valley axis (the boundary between the two middle rows) towards the ice margin (to
+1e-6 m, including the zeros of ice-free rows, in both `lc` and `lc2`), (5) that no cell whose final ice thickness (all digits in
+`save_<case>/glacier.dat`) and initial ice thickness are both 0 has $`\Delta z < -10^{-9}`$ m, and (6) no uplift and no NaN. W is the
+number of rows where p is deeper than min(p)/2, times Δx, and φ is the mean of p over the rows whose final ice thickness (column mean)
+exceeds 1 m, divided by min(p).
+
+```math
+L_1(\mathrm{lc}, \mathrm{lc2}) < 0.05,\qquad
+L_1(\mathrm{lc0}, \mathrm{lc02}) > 0.05,\qquad
+W_{\mathrm{lc}} \ge 2\,W_{\mathrm{lc0}},\qquad
+\varphi_{\mathrm{lc}} \ge \varphi_{\mathrm{lc0}} + 0.15,\qquad
+\max\Delta z \le 10^{-9}\ \mathrm{m}
+```
+
+(5) reads the save because the gridded output Hi has four decimals, and with the 9-point stencil it would read as 0 the ice of the
+order of 1e-7 m that enters the cells at the edge of the valley walls (the erosion beneath it is correct) (developer.md §99).
+
+**Configuration 7 (`Check_chan.py`).** $`\Delta\bar s`$ is found from the centres of mass of Hi0000 and Hi9998, and with
+$`R_1`$ = ch45w1 / ch0w1, $`R_3`$ = ch45w3 / ch0w3 and $`R_q`$ = ch45w3q / ch0w3 the checks look at (1) the relative difference of
+S_total in the five runs, (2) one cell wide, and (3) three cells wide and the 4-neighbour control (that the test can detect this
+difference).
+
+```math
+\frac{\lvert S_{end} - S_0\rvert}{\lvert S_0\rvert} < 10^{-12},\qquad
+\lvert R_1 - 1\rvert < 0.03,\qquad
+\lvert R_3 - 1\rvert < 0.05,\qquad
+R_q < 0.92
+```
+
+**Configuration 3 (`Run.sh`).** `diff -r -I '^! ENCflow restart save' save_min save_minx` reports no difference (all files of the
+save agree, except the lines that begin with "! ENCflow restart save"), `cmp result_min/Log.txt result_minx/Log.txt` reports
+equality, and `Screen_min.log` has five "(default)" lines. When everything passes, `Run.sh` prints "=== glacier verification PASS ===".
+
+## Results
+
+![Results: ice thickness of the Halfar dome and the similarity solution, distribution of the error and radius, sector volume ratio](figs/halfar.png)
+
+**Figure 2** Halfar dome (configurations 1 and 6). (a) The ice thickness of the cells along the grid axis (middle row) and along the
+diagonal both lie on the similarity solution at t_fin. (b) Error of configuration 1 (colours clipped at ±2 m). Inside two cells from
+the ice margin it is −0.66 to +0.57 m, and the large errors gather in the one-cell-wide band at the margin. (c) Error of all cells
+against the distance from the centre. (d) The difference of the sector volume ratio of check (4) from the ratio of the similarity
+solution, and the tolerance ±2 %.
+
+![Results: ice thickness and topographic change of the cirque-formation smoke test](figs/cirque.png)
+
+**Figure 3** Cirque formation (configuration 2). (a)(b) Ice thickness and topographic change after one day (1.4 years of
+topographic time). Ice covers the whole cone, and the topography only goes down. (c)(d) Relation to the distance from the summit.
+The cells of the axis sectors (blue) and of the diagonal sectors (orange) overlap, and there are no streaks along the grid
+directions. At the edge of the domain (beyond 2 km from the summit), ice and avalanche snow pile up against the closed boundary, so
+the ice is thicker and the erosion shallower.
+
+![Results: SWE after one day of avalanche redistribution, SWE around circles, coefficient of variation](figs/avalanche.png)
+
+**Figure 4** Avalanche redistribution (configuration 4). (a) SWE after one day (colours clipped at 2000 mm). Snow moves down the
+slopes, decreases near the summit and accumulates where the cone is cut by the edge of the domain. The flat ground at z = 0 in the
+four corners keeps the initial 1000 mm. (b) SWE around circles at the same distance from the summit. (c) The coefficient of
+variation of check (1) and the tolerance 0.08.
+
+![Results: cross-section of the V-shaped valley, shape of erosion across the valley, difference between grids](figs/lc.png)
+
+**Figure 5** Erosion coupling length (configuration 5). (b) With gl_lc = 400 m (blue) erosion spreads over the width of the ice,
+and Δx = 200 m (dashed) and 100 m (solid) nearly coincide. With the local τb (gl_lc = 0; orange) erosion concentrates at the valley
+axis, and the axis gets deeper as the grid is refined. (c) The relative L1 of checks (1) and (4).
+
+![Results: final ice thickness in the 45° valleys, ice thickness along the valley, ratio of the centre-of-mass displacements](figs/chan.png)
+
+**Figure 6** Ice flow in valleys (configuration 7). (a) Ice thickness in the three-cell-wide valley at 45° after two years. (b) Mean
+ice thickness of the valley cells (the vertical dashed lines are the centres of mass of the volume, the dotted line is the initial
+centre of mass at 700 m). 0° and 45° (9-point) nearly coincide, and the front of the 4-neighbour control lags. (c) The ratios R of
+checks (2) and (3) and the tolerance ranges.
+
+| Configuration | Check | Computed | Tolerance |
+|---|---|---|---|
+| 1 | (1) mean / maximum error | 0.337 m / 12.21 m | < 4 m / < 45 m |
+| 1 | (2) centre error | 0.138 m (similarity solution 177.057 m, computed 177.195 m) | < 6 m |
+| 1 | (3) relative difference of S_total | 0.00e+00 | < 1e-7 |
+| 1 | (4) difference of the sector ratio | +0.41 % (1.0014; similarity solution 0.9973) | ±2 % |
+| 6 | (1)–(4) | 0.316 m / 12.47 m, 0.128 m, 0.00e+00, +0.59 % (1.0032) | as for configuration 1 |
+| 2 | (1) max Hi | 92.691 m | > 1 m |
+| 2 | (2)(3) min, max Δz | −0.0121 m, 0 | < −0.01 m, ≤ 1e-9 m |
+| 2 | (4) NaN | 0 cells | 0 |
+| 4 | (1) coefficient of variation (r = 800, 1000, 1200, 1400, 1600 m) | 0.042, 0.034, 0.027, 0.021, 0.017 | < 0.08 |
+| 4 | (2) mean SWE at r = 400 m | 408.3 mm | < 900 mm |
+| 4 | (3) relative difference of S_total | 0.00e+00 | < 1e-12 |
+| 5 | (1) relative L1 with gl_lc = 400 m | 0.0017 | < 0.05 |
+| 5 | (4) relative L1 with gl_lc = 0 | 0.1942 | > 0.05 |
+| 5 | (2) width W / flatness φ | 1200 m vs 400 m / 0.824 vs 0.516 | at least twice / at least 0.15 larger |
+| 5 | (3) decreasing from the axis to the margin | holds for `lc` and `lc2` (does not hold for gl_lc = 0 with Δx = 200 m) | holds |
+| 5 | (5)(6) erosion of ice-free cells, uplift, NaN | 0 cells in all four runs, max Δz = 0, 0 cells | none |
+| 7 | (1) relative difference of S_total | 0.0e+00 in all five runs | < 1e-12 |
+| 7 | (2) R₁ | 1.001 (0° 142.34 m, 45° 142.45 m) | 1 ± 0.03 |
+| 7 | (3) R₃ / R_q | 1.019 (145.00 m) / 0.871 (124.00 m) | 1 ± 0.05 / < 0.92 |
+| 3 | byte comparison | save and Log.txt agree, 5 "(default)" lines | agree, 5 lines |
+
+- **The Halfar errors appear at the margin.** The largest error is in the cell at r = 632.5 m: 13.3 m computed against 25.6 m of the
+  similarity solution. The mean of check (1) is over all 3721 cells including the 1520 ice-free cells (error 0); over the cells with
+  ice alone it is 0.570 m. Thin ice also appears beyond the margin of the similarity solution at 637.7 m (up to 4.8 m, 0.05 % of the
+  volume; 4.9 m and 0.04 % for configuration 6). Inside two cells from the margin, the error of the 4-neighbour run (configuration 6)
+  is −0.82 to +0.43 m.
+- **The check with the smallest margin is cirque erosion.** The largest erosion, 0.0121 m, is 1.2 times the tolerance of 0.01 m. The
+  largest ice thickness, 92.7 m, is in a cell at the edge of the domain (2000 m from the summit); the ice thickness on the circles
+  800–1600 m from the summit is 47–50 m, and 23.5 m at the summit. The coefficient of variation with azimuth on the circles is
+  0.0012–0.0040 for the ice thickness and 0.0064–0.0171 for the topographic change; these are not checked. The rock eroded and
+  removed from the system is 1.598 × 10⁵ m³ (WARNING line on the standard error of the screen).
+- **Shape around the circles of the avalanche.** There are narrow peaks in the grid-axis directions (0°, 90°, …) and the diagonal
+  directions (45°, 135°, …), and between them the SWE rises towards the diagonal (at r = 800 m: 834 mm in the axis direction, a
+  minimum of 636 mm just beside it, 729 mm just before the diagonal and 794 mm in the diagonal direction). The SWE after one day is
+  asymmetric by up to 37 mm under mirroring and 90° rotation. On a perfectly symmetric cone, facets with equal slopes occur side by
+  side on the symmetry axes and at the summit cell, and the rule that takes the first facet breaks the symmetry, but the cause of the
+  remaining variation has not been isolated (developer.md §45.2). Snow turns into ice by firnification (time constant 1e4 years) at a
+  rate of only 2.7e-7 per day (the SWE of the flat ground in the corners is 999.9997 mm).
+- **Cross-section of erosion.** With gl_lc = 400 m the Δx = 200 m profile is −0.537, −0.452 and −0.337 m from the axis to the margin.
+  With gl_lc = 0 the axis is at −1.534 m (−1.989 m at Δx = 100 m), and there is a step where the margin cell at −0.470 m is deeper than
+  the next cell inwards at −0.369 m. This is because the central-difference gradient of the margin cell includes the ground elevation
+  of the ice-free neighbour (an ice cliff) (developer.md §45.3). In every run the largest erosion is at the valley axis, and the
+  10-year test does not tell whether the cross-section becomes U-shaped.
+- **Valley flow.** The 0° valley advances the same distance (142.34 m) whether one or three cells wide. The ice front (h > 0.01 m) is
+  at s = 1525 m at 0°, 1556 m in the three-cell-wide valley at 45° and 1485 m in the 4-neighbour control.
+- **Equivalence of defaults.** The erosion of configuration 3 is at most 0.0087 m with the default gl_lc = 500 m, and the rock removed
+  from the system is 1.127 × 10⁵ m³. This does not reach the tolerance of 0.01 m of check (2) of configuration 2, but configuration 3
+  is judged only by the byte comparison (developer.md §45.4).
+
+Runs not included in Run.sh (controls with the SIA flow on 4 neighbours, `gl_diagratio = 0`; the param was copied and run serially):
+
+| Configuration | Quantity | 9-point (Run.sh) | 4 neighbours |
+|---|---|---|---|
+| 2 | max Hi / coefficient of variation of the topographic change around circles | 92.691 m / 0.0064–0.0171 | 92.680 m / 0.0078–0.0175 |
+| 5 | relative L1 with gl_lc = 400 m | 0.0017 | 0.0026 |
+| 7 | centre-of-mass displacement in the one-cell-wide valley at 45° | 142.45 m | 0.000 m (no flow) |
+
+With the avalanche scheme that sends snow to the single cell of steepest descent (D8), the coefficient of variation of configuration
+4 becomes 0.23–0.35, and with the scheme that evaluates D from the normal gradient alone (4 neighbours), the difference of the sector
+ratio of configuration 1 becomes −5.49 %; both fail the checks (computations in developer.md §45.1 and §45.2; not included in
+Run.sh). A slab of ice with cliffs flowing in a 45° valley gives R = 1.10, and agrees within ±1 % when the spacing along the valley is
+made equal (prototype in developer.md §99; not included in Run.sh). Configuration 7 uses a smooth mound to keep this difference of
+resolution small.
+
+## Limitations
+
+- The SIA has no longitudinal stresses and no valley-wall drag. The Halfar test checks only the deformation on a flat bed; sliding
+  and erosion have no comparison with analytical solutions (configuration 2 checks that the run goes through and the signs,
+  configuration 5 compares grids).
+- The similarity solution has an infinite gradient at the margin, so the error in the one or two margin cells does not decrease
+  unless the grid is refined. Thin ice runs ahead beyond the margin.
+- The avalanche redistribution moves snow one cell at a time and does not represent the run-out distance or the speed of avalanches.
+  Even on a perfect cone, a coefficient of variation of 0.02–0.04 remains.
+- A 45° valley has a √2 times coarser resolution along the valley, and at the edges of a three-cell-wide band the reassignment rule
+  gives a slightly larger conveyance (R₃ = 1.019; +6.5 % in the three-cell bands of lava flow;
+  [Choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md) §5).
+- The default gl_lc = 500 m is meant for valley glaciers 200–300 m thick; for thin glaciers such as cirque glaciers, lower it to
+  about twice the ice thickness ("Erosion coupling length" in the users guide). Running more than a thousand years of erosion with
+  the local τb grows grooves in the valley floor and single-cell holes until the computation stops (trial runs in developer.md
+  §45.3; not included in Run.sh).
+- The largest ice thickness of the cirque run appears at the closed edge of the domain and is not the shape of a cirque glacier.
+  Cirque formation on a 10⁴-year scale is not checked.
+- Ice temperature and polythermal structure, calving, subglacial hydrology and moraines (eroded rock is removed from the system) are
+  not represented. With `gl_morfac` > 1 the exchange between ice and water is the MORFAC approximation
+  ([docs/glacier_plan.md](../../../docs/glacier_plan.md) §7, in Japanese).
+
+## How to run
 
 ```bash
 make
-./Run.sh          # generate inputs → Halfar → cirque → avalanche → erosion coupling length → 4-neighbour Halfar (control) → ice flow in valleys → the 6 Checks → equivalence check of the defaults. PASS when all pass
-./Run_MPI.sh 4
-python3 Fig.py en # en/figs/halfar.png, en/figs/cirque.png, en/figs/avalanche.png, en/figs/lc.png
+./Run.sh          # builds the inputs, runs configurations 1, 2, 4, 5, 6, 7 and the five Checks, then the byte comparison of configuration 3 (about 2 minutes or less with 1 thread)
+./Run_MPI.sh 2    # runs configurations 1, 2, 4, 5, 6, 7 with MPI (N ranks; default 2) with the same checks, and compares the gridded output with result*_serial/ if present
+python3 Fig.py    # figures in figs/ (python3 Fig.py en for the English versions in en/figs/)
 ```
 
-## Figures
+Pass or fail is decided by the five `Check_*.py` and the byte comparison of configuration 3; there is no comparison with a
+reference. `Run_MPI.sh` does not run configuration 3. If the serial `result*/` have been moved to `result*_serial/` (the mv in the
+notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, and prints MISMATCH and fails when they differ.
 
-![Halfar dome](figs/halfar.png)
-
-Left: the ice thickness along the central row. The computation after 80 days of
-flow (blue dots) from the initial state (grey) lies over the similarity
-solution (black). Right: the distribution of the computed ice thickness minus
-the similarity solution. Most of the error is concentrated in the one-cell
-width at the ice margin (the similarity solution has an infinite gradient at
-the margin, so even a half-cell positional offset gives a thickness difference
-of tens of metres). More than two cells inside the margin the error is −0.7 to
-+0.6 m (−0.8 to +0.4 m on 4 neighbours), with no difference between the grid axes and the diagonals. Before the
-fix of 2026-11-03 the diffusivity was evaluated with the gradient normal to the
-edge only, and the interior showed a pattern of −8.9 to +6.0 m with opposite
-signs along the grid axes and the diagonals (developer.md §45.1).
-
-![Cirque-formation smoke test](figs/cirque.png)
-
-Left: the initial conical mountain. Centre: the ice thickness after 1 day
-(1.4 years of landform time). The whole mountain is covered with ice (maximum
-93 m). Right: the terrain change. Negative everywhere (erosion only, no
-uplift). This is not a quantitative benchmark but a figure for checking the
-connectivity of the whole chain and the soundness of the signs. The mountain
-is a cone, so the result is close to axisymmetric (the square outer rim is the
-effect of the domain edges). On circles 800–1600 m from the summit, the
-coefficient of variation with direction is 0.001–0.004 for the ice thickness
-and 0.006–0.017 for the erosion depth (0.008–0.018 on 4 neighbours). Before the two fixes of 2026-11-03,
-radial streaks from the grid orientation appeared: streaks along the 4 grid
-axes from the distortion of the SIA diffusivity (developer.md §45.1; without
-avalanches, the ice along the grid axes was 19% thicker than along the
-diagonals and the erosion 42% deeper), and streaks along the 8 directions of
-the grid axes and diagonals because the avalanche redistribution sent snow to
-the single steepest of the 8 neighbours (§45.2; coefficients of variation
-0.012–0.030 for the ice thickness and 0.073–0.088 for the erosion depth).
-
-![Isotropy of the avalanche redistribution](figs/avalanche.png)
-
-Configuration 4. Left: the SWE after 1 day. The snow moves down the slope,
-decreases near the summit, and collects at the domain edges (where the domain
-cuts off the foot of the cone). Right: the SWE on circles around the summit.
-The lines are nearly flat, with coefficients of variation of 0.017–0.042 with
-direction. Narrow peaks along the grid axes and diagonals (0°, 45°, 90°, ...)
-remain, as does a slope rising from one grid axis to the next. One reason is
-that on a perfectly symmetric cone, facets with the same slope occur on the
-symmetry lines and at the summit, and the rule of taking the first of them
-breaks the symmetry (remaining limitations of developer.md §45.2). Before the
-fix, when the snow went to the single steepest of the 8 neighbours, 1000 mm of
-snow remained along the grid axes and diagonals and the amount fell to 100 mm
-in the directions in between (coefficients of variation 0.230–0.350).
-
-![Erosion coupling length](figs/lc.png)
-
-Configuration 5. Left: the valley cross-section and the initial ice. Right:
-the erosion across the valley after 10 years (mean over x = 2–4 km). With the
-local τb (gl_lc = 0, grey) the erosion concentrates on the valley axis (the
-width where it exceeds half its maximum is 400 m), and refining the grid from
-200 m to 100 m increases the erosion at the axis from 1.53 m to 1.99 m and
-changes the shape (relative L1 difference 0.194). There is also a step where
-the cell at the ice margin is eroded more deeply than the next cell inside
-(at Δx = 200 m, −0.47 m at the margin and −0.37 m inside), because the central
-difference gradient at the margin cell includes the bed elevation of the
-ice-free neighbour (an ice cliff). With gl_lc = 400 m (red) the erosion spreads
-over the whole ice width (the same width is 1200 m) and the shapes on the two
-grids nearly coincide (difference 0.002). The erosion decreases monotonically
-from the valley axis to the ice margin (the gradient for the averaged driving
-stress uses ice-covered cells only). In both cases the largest erosion is at
-the valley axis; whether the cross-section becomes U-shaped cannot be told from
-this 10-year check (for the long-term trial runs see developer.md §45.3).
-
-## Findings
-
-| Check | Computed value | Criterion | Verdict |
-|---|---|---|---|
-| Halfar mean absolute error | 0.34 m (0.17% of H₀) | < 4 m | PASS |
-| Halfar maximum absolute error | 12.2 m (ice margin) | < 45 m (equivalent to a 1.5-cell offset of the margin) | PASS |
-| Halfar central error | 0.14 m | < 6 m (23 m without flow) | PASS |
-| Halfar isotropy (ratio of the ice volumes in the diagonal and axis sectors, relative to the analytic ratio) | +0.41% | < 2% (−5.49% with the code before the fix) | PASS |
-| Relative change of the ice volume S_total | about 1e-14 or less (round-off) | Machine precision | PASS |
-| Cirque: max Hi / min dz / max dz | 92.7 m / −0.012 m / 0 | > 1 m / < −0.01 m / ≤ 0 | PASS |
-| Avalanche: coefficient of variation of SWE on circles of radius 800–1600 m | 0.017–0.042 | < 0.08 (0.230–0.350 with the code before the fix) | PASS |
-| Avalanche: mean SWE on the 400 m circle | 408 mm | < 900 mm (90% of the initial 1000 mm) | PASS |
-| Avalanche: relative change of the water equivalent S_total | 0 (unchanged in all displayed digits) | < 1e-12 | PASS |
-| Equivalence check of the defaults | save and Log byte-identical, 5 "(default)" lines | — | PASS |
-| Coupling length: difference of the erosion across the valley between Δx = 200 m and 100 m (relative L1) | 0.002 with gl_lc = 400 m | < 0.05 | PASS |
-| Coupling length: the same comparison with gl_lc = 0 (detector check) | 0.194 | > 0.05 | PASS |
-| Coupling length: width where erosion exceeds half its maximum / mean/maximum within the ice | 1200 m / 0.82 (400 m / 0.52 with gl_lc = 0) | at least twice / at least 0.15 larger | PASS |
-| Coupling length: erosion decreases monotonically from the valley axis to the ice margin | holds on both grids with gl_lc = 400 m (step at the margin with gl_lc = 0) | holds | PASS |
-| Coupling length: erosion in ice-free cells, uplift, NaN | none | none | PASS |
-| 4-neighbour Halfar (configuration 6, control): mean, maximum and central errors | 0.32 m / 12.5 m / 0.13 m | < 4 m / < 45 m / < 6 m | PASS |
-| 4-neighbour Halfar: isotropy (difference of the sector volume ratio from the analytic ratio) | +0.59% | < 2% | PASS |
-| Ice flow in valleys (configuration 7): ratio R = 45°/0° of the centroid movement, one line | 1.001 (142.3 m at 0°) | 1 ± 0.03 (no flow on 4 neighbours) | PASS |
-| Ice flow in valleys: the same, three lines / 4-neighbour control | 1.019 / 0.871 | 1 ± 0.05 / < 0.92 | PASS |
-| Ice flow in valleys: relative change of the ice volume S_total | 0 (all five runs) | < 1e-12 | PASS |
-
-- The SIA flow agrees with the similarity solution to 0.17% of H₀ on average,
-  and the ice volume is conserved at machine precision owing to the
-  antisymmetric flux accounting. Before the fix of 2026-11-03 (the diffusivity
-  is evaluated with the magnitude of the gradient at the edge; developer.md
-  §45.1), the mean error was 1.2%, the central error 4.7 m and the maximum
-  error 38.6 m, and the diagonal sectors held 5.5% less ice.
-- The cirque formation is a connectivity check that "a glacier forms and the
-  upper part of the mountain is eroded"; the eroded material is discharged out
-  of the system (the WARNING line on the screen gives its amount;
-  glacier_plan.md §7 "known compromises").
-- The default erosion coupling length gl_lc is 500 m (or twice the grid
-  spacing when that is longer; changed from 0 on 2026-11-04, developer.md
-  §45.4). In long-term erosion experiments with the local τb (gl_lc = 0), the
-  positive feedback in which thicker ice erodes more and the eroded place gets
-  thicker ice shrinks to the scale of the grid spacing, and slots in the valley
-  floor or cell-sized pits can grow until the computation stops (1500–4000
-  years in the trial runs; developer.md §45.3). The default 500 m is meant for
-  valley glaciers; for thin glaciers such as cirque glaciers lower it to about
-  twice the ice thickness (guidelines in
-  [the glacier chapter of the users guide](../../../docs/en/users_guide/glacier.md)).
-- Configuration 7 checks the 8-neighbour 9-point stencil of the SIA flow
-  (`gl_diagratio`; default 1/3; parts shared with `lv_diagratio` of lava flows;
-  developer.md §99), and configuration 6 is the 4-neighbour control of the
-  Halfar dome. On 4 neighbours a diagonal valley one cell wide,
-  whose cells touch only at corners, does not let the ice flow (confirmed in a
-  trial; not in the check). A band of three lines flows only through the zigzag
-  of the axis edges and advances only 0.87 times as far as at 0° (`ch45w3q`).
-  With 8 neighbours the blocked diagonal shares are reassigned according to the
-  ice thickness, so the flow in a valley at 0° stays the same as on 4 neighbours,
-  and at 45° the ice advances 1.00 times as far for one line and 1.02 times for
-  three lines. In a valley at 45° the cells along the valley are √2 times
-  farther apart, so a slab of ice with a cliff shows a difference in the
-  resolution along the valley (R = 1.10 in a trial; ±1% when the spacing at 0°
-  is matched). Configuration 7 uses a smooth bump to make this difference
-  small. The field outputs of configurations 1–5 were byte-identical before and
-  after the addition of the 8 neighbours (the default was then 0). Making 1/3 the
-  default (2026-11-05) changes the values of configurations 1, 2, 3 and 5, which
-  use the SIA flow (the findings above are the values for 1/3; the differences
-  from 4 neighbours are of the order of the mean Halfar error 0.32 → 0.34 m and
-  sector ratio +0.59 → +0.41%, the max Hi of the cirque 92.680 → 92.691 m, and
-  the coupling-length L1 0.0026 → 0.0017). Configuration 4, which is only the
-  avalanche redistribution, and configuration 6 and `ch45w3q` of 7, which give 4
-  neighbours explicitly, do not change (the field outputs of configuration 6 are
-  byte-identical to the former configuration 1).
-- Ice temperature and polythermal structure, calving, subglacial hydrology and
-  the like are not included. A long-term case that quantitatively confirms
-  cirque formation on the 10⁴-year scale is a candidate for future extension
-  (ibid. §7).
+| File | Content |
+|---|---|
+| `param.txt`, `param_d4.txt` | configurations 1 and 6 (Halfar dome, 9-point and 4 neighbours) |
+| `param_cirque.txt`, `param_min.txt`, `param_minx.txt` | configurations 2 and 3 (cirque formation, equivalence of defaults) |
+| `param_ava.txt` | configuration 4 (avalanche redistribution) |
+| `param_lc.txt`, `param_lc2.txt`, `param_lc0.txt`, `param_lc02.txt` | configuration 5 (erosion coupling length) |
+| `param_ch*.txt` | configuration 7 (ice flow in valleys) |
+| `Make_input.py` | builds the inputs in `data/` (initial ice thickness of the similarity solution, cone, V-shaped valley and ice, valleys and ice mounds) |
+| `Check_halfar.py`, `Check_cirque.py`, `Check_ava.py`, `Check_lc.py`, `Check_chan.py` | checks |
+| `Run.sh`, `Run_MPI.sh` | execution (serial, MPI) |
+| `Fig.py` | figures (setup.png, halfar.png, cirque.png, avalanche.png, lc.png, chan.png) |
+| `result*/` | gridded output (Hi, Sw, Z and others) and Log.txt |
+| `save_lc*/`, `save_min*/` | saves of configurations 5 and 3 (`glacier.dat` and others) |
+| `Screen*.log` | screen output (the checks read the S_total column) |
 
 ## Related documents
 
-- [docs/users_guide/glacier.md](../../../docs/en/users_guide/glacier.md) — parameters of `&list_glacier`, recommended values
-- [docs/glacier_plan.md](../../../docs/glacier_plan.md) (in Japanese) — design plan, §7 verification and known compromises
-- developer.md §45 (implementation of the glacier module), §65 (preparation of the defaults)
+- [Glacier chapter of the users guide](../../../docs/en/users_guide/glacier.md) — equations and parameters of "Ice flow", "Basal
+  sliding and glacial erosion", "Erosion coupling length" and "Avalanche redistribution", and the basis of the defaults
+- [Choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md) — the 9-point weights (§2.1), isotropy at d = 1/3
+  (§2.3), d for glaciers and lava flows (§3)
+- [docs/glacier_plan.md](../../../docs/glacier_plan.md) (in Japanese) — design and the known compromises in §7
+- developer.md §45 (glacier module; §45.1 SIA diffusion coefficient, §45.2 D∞ avalanches, §45.3 erosion coupling length, §45.4
+  default of gl_lc), §65 (defaults of snow and glacier), §99 (8-neighbour 9-point stencil for the SIA and lava flow)
+- [test/lava](../../lava/en/README.md) — test of lava flow using the same 8-neighbour components
+- [examples/glacier_valley](../../../examples/glacier_valley/en/README.md) — example of a valley glacier
+
+## References
+
+[^halfar83]: Halfar, P. (1983): On the dynamics of the ice sheets 2. *J. Geophys. Res.*, 88(C10), 6043–6051. doi:10.1029/JC088iC10p06043.
+[^glen55]: Glen, J. W. (1955): The creep of polycrystalline ice. *Proc. R. Soc. Lond. A*, 228, 519–538.
+[^hutter83]: Hutter, K. (1983): *Theoretical Glaciology*. Reidel, Dordrecht. (shallow ice approximation)
+[^weertman57]: Weertman, J. (1957): On the sliding of glaciers. *J. Glaciol.*, 3, 33–38.
+[^tarboton97]: Tarboton, D. G. (1997): A new method for the determination of flow directions and upslope areas in grid digital elevation models. *Water Resour. Res.*, 33, 309–319. (D∞; destinations of the avalanche redistribution)
+[^humphrey94]: Humphrey, N. F. and Raymond, C. F. (1994): Hydrology, erosion and sediment production in a surging glacier: Variegated Glacier, Alaska, 1982–83. *J. Glaciol.*, 40, 539–552.
+[^kamb86]: Kamb, B. and Echelmeyer, K. A. (1986): Stress-gradient coupling in glacier flow: I. Longitudinal averaging of the influence of ice thickness and surface slope. *J. Glaciol.*, 32, 267–284. (coupling length; guide for the erosion coupling length gl_lc)

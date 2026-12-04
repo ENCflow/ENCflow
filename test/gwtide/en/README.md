@@ -1,194 +1,304 @@
-# test/gwtide — tidal response of a coastal aquifer against analytical solutions
+# test/gwtide — Tidal response of a coastal aquifer against analytical solutions
 
-English mirror of [test/gwtide/README.md](../README.md)
+> English mirror of test/gwtide/README.md. The Japanese file is the master copy.
 
-This case verifies the **amplitude decay and phase lag** with which tidal fluctuations of the sea are passed into
-the water table of an aquifer. The subsurface salt zone and sea boundary of the fresh/salt two-layer model
-(`fn_salt`, [the salt chapter of the users guide](../../../docs/en/users_guide/salt.md)) use the tide directly as
-the head on the seaward boundary of the aquifer. Groundwater and the sea are connected only through this sea
-boundary.
+[日本語](../README.md)
 
-A sinusoidal tide is applied to a uniform aquifer that is saline throughout, and the result is compared with three
-analytical solutions.
+This check compares the amplitude decay and the phase lag with which the tide of the sea is passed into the water table
+of an aquifer with analytical solutions: the solution for a semi-infinite aquifer (Jacob, Ferris), the solution for an
+aquifer closed at its inland end (the same solution holds on the seaward side of the cutoff wall of a subsurface dam),
+and the rise of the mean water table under a large tide (Philip). The tide enters the aquifer only through the
+groundwater sea boundary of the fresh/salt two-layer model (`fn_salt`)
+([fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md)
+§5; lateral flow in [groundwater](../../../docs/en/users_guide/gwflow.md)).
 
-- The solution for a semi-infinite aquifer (Jacob 1950, Ferris 1951).
-- The solution for an aquifer closed at its inland end, including the reflection at the end. A configuration with
-  the cutoff wall of a subsurface dam is compared with the same solution.
-- The rise of the mean water table when the amplitude is large compared with the aquifer thickness (Philip 1973).
-
-It has no reference; pass or fail is decided by the check `Check_gwtide.py` (developer.md §155).
-
-## Analytical solutions
-
-In an aquifer that is saline throughout, the lateral flow of the total and the flux of the salt zone together give
-a discharge of K(1+ε)·b·∇η. Here ε = (ρs − ρf)/ρf accounts for converting the saltwater head into a freshwater
-head. The diffusivity of the linearized Boussinesq equation is
-
-D = K(1+ε)b / Sy
-
-(b: mean saturated thickness, Sy: effective porosity). For a tide A·sin ωt, the water table at distance x from the
-sea takes the following form.
-
-| Aquifer | Solution |
-|---|---|
-| Semi-infinite | h = A·e^(−kx)·sin(ωt − kx), k = √(ω/(2D)) |
-| Closed at x = L | h = A·Re[cosh(κ(L − x))/cosh(κL)·e^(iωt)], κ = (1+i)k |
-
-In a semi-infinite aquifer, the amplitude decay and the phase lag advance with the same k. The tidal method uses
-this relation to back-calculate D (= T/S) from the amplitude ratio and the phase difference at observation wells.
-
-In a closed aquifer the amplitude grows at the closed end (doubling for L = 2.5/k in this check). The water table
-on the seaward side of the cutoff wall of a subsurface dam takes the same form.
-
-For a large tidal amplitude, the time-mean discharge of the nonlinear Boussinesq equation is zero in the periodic
-steady state. The time mean of the squared saturated thickness is therefore the same everywhere as on the sea side,
-b0² + A²/2, and the inland mean water table lies √(b0² + A²/2) − b0 above sea level (Philip 1973).
+All four configurations pass. In the semi-infinite aquifer, the slopes of the amplitude decay and the phase lag with
+distance agree with $`k`$ within 0.02 %, and the diffusivity back-calculated by the tidal method is within +0.05 % of
+the given value. The amplitude in each cell is 0.25–0.58 % smaller than the solution and the phase lag is
+0.001–0.004 rad larger (a constant offset acquired within the first two cells from the coast). The check also covers
+the doubling of the amplitude at a closed end, the inland side of a cutoff wall staying still, and the rise of the
+inland mean water table (+0.87 % of the solution).
 
 ## Setup
 
-Common settings:
+![Setup: sections of the four configurations, cells near the coast, tide](figs/setup.png)
 
-- A north-south strip three columns wide. The northern two rows are sea (sea mask) and the land aquifer lies to the
-  south.
-- Effective porosity 0.2, K = 1×10⁻² m/s, ρs/ρf = 1.025.
-- Saline up to sea level throughout from the start, with no recharge.
-- The tide is the sinusoid of the M2 constituent (period 12.42 h), given as a polyline of 72 points per period and
-  updated every step.
-- dt = 9 s, distributed output every 1/72 period. The last 2 periods are analysed.
+**Figure 1** Setup. (a)–(d) Longitudinal sections of the four configurations (middle column; vertical exaggeration). In
+each, the northern 2 rows are sea and the aquifer is saline up to sea level throughout from the start. The southern end
+of the land is a no-flow boundary, and in (c) the aquifer base of the wall row is raised to the crest +1.0 m. The band in
+(a) is the fitting range of criterion 1. (e) Cells near the coast. The distance $`x`$ is measured from the centre of the
+sea cell next to land. (f) Tide. The last 2 cycles are analysed.
 
-| Case | Aquifer base, ground | Amplitude | Δx | Land | Periods | What is checked |
-|---|---|---|---|---|---|---|
-| semi | −20 m, +5 m | 0.5 m | 10 m | 145 rows (12 times 1/k) | 8 | amplitude decay and phase lag |
-| wall | same | 0.5 m | 10 m | 30 rows (closed at the southern end) | 8 | reflection at the closed end |
-| dam | same | 0.5 m | 10 m | 30 seaward rows, 1 wall row, 20 inland rows | 8 | response across the cutoff wall |
-| nonlin | −5 m, +2 m | 1.0 m | 5 m | 60 rows (closed at the southern end) | 30 | rise of the mean water table |
+| Item | Value |
+|---|---|
+| Domain and grid | a strip 3 columns wide elongated north–south (ENC grid). The northern 2 rows are sea (sea mask, ground −5 m), the land aquifer lies to the south |
+| Aquifer | specific yield 0.2, hydraulic conductivity K = 1×10⁻² m/s, nonlinear Boussinesq lateral flow (`f_gwlateral = 1`), no vertical infiltration, no recharge |
+| Salt | ρf = 1000 kg/m³, ρs = 1025 kg/m³ (ε = 0.025). Saline up to sea level 0 m throughout from the start (`fn_salt_hgs0`). `f_salt_gw = 1`, `f_salt_surf = 0` |
+| Tide | sinusoid A sin ωt of the M2 constituent (period 12.42 h) as a polyline of 72 points per cycle, updated every step |
+| Boundaries | the southern end of the land and the east and west sides are no-flow boundaries. Groundwater and the sea are connected only through the sea boundary |
+| Time | dt = 9 s. 8 cycles (30 cycles for nonlin) |
+| Output | Hg and Hgs maps (bil) every 1/72 cycle (621 s) over the last 2 cycles |
+| Measurement | all land cells of the middle column |
 
-For semi, wall and dam, D is 1.025 m²/s and the decay length 1/k is 121 m. For nonlin the amplitude/thickness is
-0.2 and the decay length is 60 m.
+| Configuration | Aquifer base, ground | Amplitude A | Δx | Land | Cycles | Solution compared | Criteria |
+|---|---|---|---|---|---|---|---|
+| semi | −20 m, +5 m | 0.5 m | 10 m | 145 rows (12/k) | 8 | semi-infinite aquifer | 1, 2 |
+| wall | −20 m, +5 m | 0.5 m | 10 m | 30 rows (L = 2.53/k) | 8 | closed aquifer | 3 |
+| dam | −20 m, +5 m | 0.5 m | 10 m | 30 seaward rows, 1 wall row, 20 inland rows | 8 | seaward of the wall: same as wall | 3, 6 |
+| nonlin | −5 m, +2 m | 1.0 m | 5 m | 60 rows (5/k) | 30 | rise of the mean water table | 4, 5 |
 
-The cutoff wall of case dam is represented by raising the aquifer base of the wall row to the crest at +1.0 m
-(soil depth = ground − crest; the same representation as the example
-[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)). The crest is higher than high tide, so the wall row
-stays dry and passes no water.
+For semi, wall and dam the diffusivity is D = 1.025 m²/s and the decay length 1/k is 120.78 m. In nonlin the amplitude
+is 0.2 of the thickness and the decay length is about 60 m.
+
+## Theory
+
+**Diffusivity of an aquifer saline throughout.** When the aquifer is saline throughout, the salt surface coincides with
+the water table ($`\zeta = \eta`$), and the total flow of the two-layer model (lateral flow plus the buoyancy term;
+[model notes](../../../docs/en/users_guide/salt_models.md) §4) is $`K(1+\varepsilon)\,b\,\nabla\eta`$. Linearising the
+continuity equation about the mean saturated thickness $`b`$ gives a diffusion equation.
+
+```math
+S_y\,\frac{\partial\eta}{\partial t} = \frac{\partial}{\partial x}\!\left(K(1+\varepsilon)\,b\,\frac{\partial\eta}{\partial x}\right)
+\quad\Longrightarrow\quad
+\frac{\partial\eta}{\partial t} = D\,\frac{\partial^2\eta}{\partial x^2},
+\qquad
+D = \frac{K(1+\varepsilon)\,b}{S_y}
+```
+
+$`D`$ is 2.5 % larger than $`Kb/S_y`$ for fresh water alone: salt water is heavier than fresh water and flows slightly
+more for the same difference of fresh-water head.
+
+**Semi-infinite aquifer.** For the sea level $`\eta(0,t) = A\sin\omega t`$, the solution for an aquifer extending
+infinitely inland is[^jacob50][^ferris51]
+
+```math
+\eta(x,t) = A\,e^{-kx}\sin(\omega t - kx),
+\qquad
+k = \sqrt{\frac{\omega}{2D}}
+```
+
+The amplitude decay and the phase lag advance with the same $`k`$. The tidal method back-calculates $`D`$ from the
+amplitude ratio and the phase difference at observation wells with this relation; the slope $`s_a`$ of the log amplitude
+and the slope $`s_p`$ of the phase lag give, respectively,
+
+```math
+D_a = \frac{\omega}{2\,s_a^2},
+\qquad
+D_p = \frac{\omega}{2\,s_p^2}
+```
+
+**Aquifer closed at the inland end.** Writing $`\eta = \mathrm{Re}[H e^{i\omega t}]`$ with the complex amplitude
+$`H(x)`$, the diffusion equation becomes $`i\omega H = D H''`$. The solution with $`H = A`$ at the sea and no flow
+($`H' = 0`$) at the closed end $`x = L`$ is
+
+```math
+H(x) = A\,\frac{\cosh\kappa(L - x)}{\cosh\kappa L},
+\qquad
+\kappa = (1 + i)\,k
+```
+
+The amplitude at the closed end is $`A/\lvert\cosh\kappa L\rvert`$, twice that of the open aquifer ($`2Ae^{-kL}`$) for
+$`kL \gg 1`$. A cutoff wall whose crest is above high water passes no water, so its seaward side follows the same solution
+with the wall face as the closed end, and its inland side does not move.
+
+**Mean water table under a large tide.** With a horizontal base, the nonlinear Boussinesq equation for the saturated
+thickness $`b = \eta - z_b`$ can be written as diffusion of $`b^2`$. In the periodic steady state the time-mean flow is
+zero, so the time mean $`\langle b^2\rangle`$ is everywhere the same as at the sea, and the mean water table at the inland
+end, where the amplitude vanishes, lies above sea level[^philip73].
+
+```math
+S_y\,\frac{\partial b}{\partial t} = \frac{\partial}{\partial x}\!\left(\frac{K(1+\varepsilon)}{2}\,\frac{\partial b^2}{\partial x}\right)
+\quad\Longrightarrow\quad
+\langle b^2\rangle = b_0^2 + \frac{A^2}{2},
+\qquad
+\bar\eta_{\mathrm{end}} = \sqrt{b_0^2 + \frac{A^2}{2}} - b_0
+```
+
+With the values of nonlin, $`\bar\eta_{\mathrm{end}}`$ = 0.04975 m. The flow on an edge of the lateral flow is the
+arithmetic mean of the two saturated thicknesses times the head difference, which with an equal base is proportional to
+$`(b_c^2 - b_v^2)/2`$, so $`\langle b^2\rangle`$ is uniform in the discrete equations as well (the sea-boundary exchange has
+the same form). For a sinusoid of amplitude $`a(x)`$, $`\langle b^2\rangle = (b_0 + \bar\eta)^2 + a^2/2`$ (neglecting
+harmonics), so the mean water table in between is $`\bar\eta = \sqrt{b_0^2 + A^2/2 - a^2/2} - b_0`$ (solid line in
+Figure 2 (f)).
+
+**Effective coast.** The sea boundary exchanges water according to the difference between the head at the centre of the
+sea cell (the tide) and the head of the land cell. The effective coast is therefore at the centre of the sea cell (half a
+cell offshore of the land edge), and $`x`$ is measured from there.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`\eta`$, $`\zeta`$ | water table and salt surface | m |
+| $`A`$, $`\omega`$ | tidal amplitude and angular frequency ($`2\pi`$/12.42 h) | m, 1/s |
+| $`K`$ | hydraulic conductivity (1×10⁻²) | m/s |
+| $`\varepsilon`$ | relative density difference $`(\rho_s - \rho_f)/\rho_f`$ (0.025) | — |
+| $`b`$, $`b_0`$ | saturated thickness, and at mean sea level | m |
+| $`S_y`$ | specific yield (0.2) | — |
+| $`D`$ | diffusivity | m²/s |
+| $`k`$ | decay wavenumber ($`1/k`$ is the decay length) | 1/m |
+| $`x`$ | distance from the centre of the sea cell next to land | m |
+| $`L`$ | distance to the closed end (wall: the face of the southern end of the land; dam: the northern face of the cutoff wall) (305 m) | m |
+| $`H`$, $`\kappa`$ | complex amplitude and complex wavenumber | m, 1/m |
+| $`s_a`$, $`s_p`$ | slopes of the log amplitude and of the phase lag with distance | 1/m |
+| $`z_b`$, $`b_c`$, $`b_v`$ | aquifer base, and the saturated thicknesses of the two cells of an edge | m |
+| $`\langle\cdot\rangle`$, $`\bar\eta`$ | time mean and mean water table | — , m |
+
+## Pass criteria
+
+For each land cell of the middle column, `Check_gwtide.py` fits the water table $`\eta = z_b + h_g/S_y`$ over the 144
+outputs of the last 2 cycles by least squares to the expression below, and obtains the amplitude $`\hat A`$ and the phase
+lag $`\hat\varphi`$ of the fundamental. The linear trend $`s`$ absorbs the slow change of the mean water table still going
+on inland (as in removing the trend in tidal analysis).
+
+```math
+\eta(t) \approx m + s\,\frac{t - \bar t}{T} + a_1\cos\omega t + b_1\sin\omega t + a_2\cos 2\omega t + b_2\sin 2\omega t,
+\qquad
+\hat A = \sqrt{a_1^2 + b_1^2},
+\qquad
+\hat\varphi = -\mathrm{atan2}(a_1,\ b_1)
+```
+
+**1. The slopes match k** (semi). For the slopes $`s_a`$ and $`s_p`$ of linear fits of $`-\ln\hat A`$ and $`\hat\varphi`$
+against $`x`$ over the cells with $`0.5/k \le x \le 5/k`$ (equivalent to the tidal-method $`D`$ within ±2 %)
+
+```math
+\left|\frac{s_a}{k} - 1\right| \le 0.01,
+\qquad
+\left|\frac{s_p}{k} - 1\right| \le 0.01
+```
+
+**2. The values in each cell match the semi-infinite solution** (semi; each cell with $`x \le 5/k`$).
+
+```math
+\max_x \left|\frac{\hat A}{A e^{-kx}} - 1\right| \le 0.015,
+\qquad
+\max_x \left|\hat\varphi - kx\right| \le 0.02\ \mathrm{rad}
+```
+
+**3. The values in each cell match the closed-aquifer solution** (wall: the 30 land rows; dam: the 30 rows seaward of
+the cutoff wall; $`L`$ = 305 m in both).
+
+```math
+\max_x \left|\frac{\hat A}{\lvert H(x)\rvert} - 1\right| \le 0.015,
+\qquad
+\max_x \left|\hat\varphi + \arg H(x)\right| \le 0.02\ \mathrm{rad}
+```
+
+**4. Mean water table at the inland end** (nonlin). $`\bar\eta`$ is the simple mean of the 144 outputs of the southernmost
+land cell.
+
+```math
+\left|\frac{\bar\eta_{\mathrm{end}}}{\sqrt{b_0^2 + A^2/2} - b_0} - 1\right| \le 0.03
+```
+
+**5. ⟨b²⟩ is uniform** (nonlin; the 60 land rows). $`\langle b^2\rangle`$ is the mean of $`(\eta - z_b)^2`$ over the 144 outputs.
+
+```math
+\frac{\max_x\langle b^2\rangle - \min_x\langle b^2\rangle}{A^2/2} \le 0.03
+```
+
+**6. The inland side of the cutoff wall does not move** (dam). The Hg map of the wall row and the 20 inland rows (all 3
+columns) is byte-identical to that of the first output in all 144 analysed outputs.
+
+The tolerances are larger than the estimates of the leading spatial discretisation error $`(k\Delta x)^2/12`$ = 0.06 % and
+the temporal one $`\omega\Delta t/4`$ = 0.03 %, so that differences between compilers, optimisation and numbers of ranks do
+not make the check fail. There is no comparison with a reference. `Run_MPI.sh N` runs the same checks and, in addition,
+reruns the four configurations with the same binary at np = 1 and confirms that the Hg and Hgs maps (`Hg*.bil`) and
+`Log.txt` (except the 6th column, Runge) are byte-identical.
+
+## Results
+
+![Results: amplitude decay, phase lag, errors, reflection at the closed end, rise of the mean water table](figs/gwtide.png)
+
+**Figure 2** (a)(b) Amplitude and phase lag of semi. The yellow band is the fitting range of criterion 1. (c)(d) Errors
+of criteria 2 and 3. The grey bands are the tolerances. (e) Amplitude of wall and dam and the solution with reflection at
+the closed end. The points of dam inland of the cutoff wall have zero amplitude. (f) Mean water table of nonlin. The grey
+band is the tolerance of criterion 4, and the solid line is the uniform-⟨b²⟩ relation computed from the computed amplitude.
+
+| Configuration | Criterion | Quantity | Computed | Tolerance | Result |
+|---|---|---|---:|---|---|
+| semi | 1 | slope of the amplitude / k − 1 (tidal-method D) | −0.01 % (1.0252 m²/s, +0.02 %) | ±1 % | pass |
+| semi | 1 | slope of the phase lag / k − 1 (tidal-method D) | −0.02 % (1.0255 m²/s, +0.05 %) | ±1 % | pass |
+| semi | 2 | maximum amplitude error for x ≤ 5/k | 0.58 % | 1.5 % | pass |
+| semi | 2 | maximum phase-lag error for x ≤ 5/k | 0.0038 rad | 0.02 rad | pass |
+| wall | 3 | maximum amplitude and phase-lag errors | 0.57 %, 0.0037 rad | 1.5 %, 0.02 rad | pass |
+| dam | 3 | maximum amplitude and phase-lag errors seaward of the wall | 0.57 %, 0.0037 rad | 1.5 %, 0.02 rad | pass |
+| dam | 6 | outputs in which Hg of the wall and inland rows differs | 0 (of 144) | 0 | pass |
+| nonlin | 4 | mean water table at the inland end / solution − 1 | +0.87 % (0.05018 m, solution 0.04975 m) | ±3 % | pass |
+| nonlin | 5 | spread of ⟨b²⟩ / (A²/2) | 0.08 % | 3 % | pass |
+
+- **Constant offset near the coast**: the amplitude is 0.25 % smaller than the solution in the cell next to the sea and
+  0.48 % smaller in the second cell, and beyond that it stays 0.52–0.58 % smaller while decaying at the same rate as the
+  solution (Figure 2 (c)). The phase lag also has a constant offset of 0.003–0.004 rad from the second cell on. The slopes
+  agree, so the tidal-method $`D`$ is not affected. The offset is larger than the discretisation estimate (0.06 %), and
+  its cause is not isolated in this check (the coastal cells of the east and west columns of the strip are corners of the
+  domain, where the conveyance of the exchange with the sea becomes 5/6; [open item 00au](../../../docs/handoff/00au.md).
+  The relation to the offset is not checked).
+- **Distant cells**: from 5/k to 8.5/k (outside the criteria) the amplitude error stays within 1.1 % and the phase-lag
+  error within 0.0033 rad. Beyond 8.5/k, where the amplitude falls below 0.1 mm, the fitted values depart strongly from
+  the solution (Figure 2 (a)(b)). There the amplitude is at most 50 times the step of the water level in the float32
+  output (about 2×10⁻⁶ m), and the output rounding and the slow change of the mean water table appear to affect the fit
+  (not isolated).
+- **Reflection at the closed end**: the amplitude at the closed end of wall is 0.0794 m (solution 0.0799 m), 2.00 times
+  that of the open aquifer. The seaward side of the cutoff wall in dam has the same values as wall, and the wall row
+  (Hg = 0, staying dry) and the inland water table (0.0000 m) do not move.
+- **Rise of the mean water table**: the mean water table of nonlin rises inland from 0.85 cm in the cell next to the sea
+  (amplitude 0.9165 m) to 5.02 cm at the southern end. ⟨b²⟩ is nearly uniform at 25.5044–25.5048 m², but about 0.9 % of
+  $`A^2/2`$ larger than the sea value $`b_0^2 + A^2/2`$ = 25.5000 m², which corresponds to the +0.87 % at the southern end
+  (cause not isolated).
+- **The mean water table of semi is still changing**: the time constant $`(2L/\pi)^2/D`$ of the mean water table is about
+  19 cycles over the domain of semi, so inland the mean water table is still changing in the 8-cycle run. Without the
+  linear trend in the fit, the phase shifts by 0.02 rad in cells farther than 4/k from the sea (developer.md §155.1). Over
+  the domain of nonlin (5/k) the time constant is about 3 cycles, so it settles in 30 cycles.
+
+## Limitations
+
+- **Confined and semi-confined aquifers**: groundwater is a single unconfined layer (storage is the specific yield). The
+  tidal response of a confined aquifer, which propagates far inland through elastic storage, is not represented.
+- **Shape of the coast**: the coast is a vertical cliff, and the sea is a prescribed head of salt water over the full depth
+  down to the base of the land aquifer. The rise of the mean water table by a sloping beach[^nielsen90] and the seepage face at
+  low tide are not represented.
+- **Aquifers with fresh water**: fresh water only flows out to the sea, and only salt water enters from the sea. The
+  response of aquifers with a fresh-water lens or a salt wedge is examined in the example
+  [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the amplitude is 3 % smaller than the solution near the
+  coast, and $`D`$ from the decay and the lag agrees within about 1 %; [open item 00ay](../../../docs/handoff/00ay.md)).
+- **Strip and middle column**: only the middle column of the 3-column strip is judged; planar spreading and coastlines
+  oblique to the grid are not checked.
+- **The cutoff wall is impermeable**: leakage through the wall cannot be given, and this check has no tide overtopping the
+  crest. The salt on the inland side of a cutoff wall is checked in [test/gwsill](../../gwsill/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh            # inputs → 4 configurations → Check_gwtide.py (about 20 seconds or less on 1 thread)
+./Run_MPI.sh 2      # MPI (N ranks; N ≤ 16 because of the 32-row grid). Byte comparison of the 4 configurations with np = 1
+python3 Fig.py      # Figures 1 and 2 into figs/ (English version: python3 Fig.py en → en/figs/)
+```
+
+`Check_gwtide.py` decides pass or fail (no comparison with a reference). The CI runs this case on every push, serially and
+with MPI (np = 2).
 
 | File | Contents |
 |---|---|
-| `make_input.py` | writes the sea mask, ground elevation, soil depth, initial salt water and the `&list_tide` of the tide to `data_gwtide/`. Called at the start of Run.sh and Run_MPI.sh |
-| `param_semi.txt`, `param_wall.txt`, `param_dam.txt`, `param_nonlin.txt` | the four cases |
-| `Run.sh` | runs the four cases serially and checks them (about 30 s with one thread) |
-| `Run_MPI.sh N` | runs the same check with N ranks and byte-compares the distributed output (Hg, Hgs) and Log.txt (except the Runge column) with np = 1 of the same binary. A grid has 32 rows, so N ≤ 16 |
-| `Check_gwtide.py` | the check ("Criteria" below) |
-| `Fig.py` | the figure below, `figs/gwtide.png` (with the argument `en`, the English version in `en/figs/`) |
-
-## Criteria
-
-To the water-table time series of each cell, a mean, a linear trend, and sinusoids of the fundamental period and
-twice that period are fitted by least squares, giving the amplitude and phase lag of the fundamental period. The
-linear trend absorbs the slow change of the mean water table that is still going on inland (the same as detrending
-in tidal analysis).
-
-The distance x from the sea is measured from the centre of the sea cell next to the land cell that touches the sea.
-The sea boundary exchanges water by the head difference between the centre of the sea cell and the land cell, so
-the effective coast lies at the centre of the sea cell (half a cell offshore of the outer edge of the land).
-
-1. **Slopes in semi**: the slopes of the log amplitude and of the phase lag against x (fitted over x = 0.5/k to
-   5/k) are within ±1 % of k. D back-calculated by the tidal method from the amplitude and from the phase is within
-   ±2 % of the given value.
-2. **Values in semi**: for each cell with x ≤ 5/k the amplitude is within ±1.5 % of the solution and the phase lag
-   within ±0.02 rad.
-3. **Values in wall and dam**: for each cell seaward of the closed face the amplitude is within ±1.5 % of the
-   solution and the phase lag within ±0.02 rad. L is measured from the centre of the sea cell to the closed face
-   (in wall the southern face of the land, in dam the northern face of the wall row).
-4. **Mean water table in nonlin**: the mean water table at the inland end is within ±3 % of √(b0² + A²/2) − b0.
-5. **Time mean of b² in nonlin**: the spread from the cell next to the sea to the inland end is within 3 % of
-   A²/2.
-6. **Inland side in dam**: the subsurface storage Hg of the wall row and the inland cells takes the same value
-   (byte-identical) in all analysed outputs.
-
-The tolerances are larger than the estimates of the spatial discretization error (leading term (kΔx)²/12 =
-0.06 %) and the temporal discretization error (ωΔt/4 = 0.03 %), so that differences between compilers,
-optimizations and numbers of ranks do not make the check fail.
-
-## Running
-
-```bash
-make
-./Run.sh
-./Run_MPI.sh 4
-python3 Fig.py en     # en/figs/gwtide.png (without en, the Japanese version)
-```
-
-## Figure
-
-![Verification of the tidal response of a coastal aquifer](figs/gwtide.png)
-
-(a)(b) Amplitude and phase lag in the semi-infinite aquifer. The model points lie on the solution lines over
-three orders of magnitude of the amplitude. (c) Aquifer closed at its inland end. Toward the end the amplitude
-becomes larger than in the open aquifer (dashed) and doubles at the end. (d) Mean water table for
-amplitude/thickness = 0.2. It rises away from the sea and approaches √(b0² + A²/2) − b0 = 5.0 cm inland. The solid
-line is the mean water table obtained from the model amplitude through the relation of a uniform time mean of b².
-
-## Findings
-
-| Check | Value | Result |
-|---|---|---|
-| semi: amplitude slope / k | −0.01 % (D by the tidal method +0.02 %) | PASS (tolerance 1 %) |
-| semi: phase-lag slope / k | −0.02 % (D by the tidal method +0.05 %) | PASS (tolerance 1 %) |
-| semi: amplitude for x ≤ 5/k | at most 0.58 % smaller | PASS (tolerance 1.5 %) |
-| semi: phase lag for x ≤ 5/k | at most 0.0038 rad larger | PASS (tolerance 0.02 rad) |
-| wall: amplitude, phase lag | at most 0.57 %, 0.0037 rad. Amplitude at the closed end 0.0794 m against 0.0799 m of the solution | PASS |
-| dam: seaward of the cutoff wall | same as wall (at most 0.57 %, 0.0037 rad) | PASS |
-| dam: wall and inland side | Hg byte-identical in all 144 analysed outputs | PASS |
-| nonlin: mean water table at the inland end | 0.0502 m (solution 0.0498 m, +0.87 %) | PASS (tolerance 3 %) |
-| nonlin: spread of the time mean of b² | 0.08 % of A²/2 | PASS (tolerance 3 %) |
-
-- **The effective coast is the centre of the sea cell**: measured from the outer edge of the land, the amplitude
-  is 4 % smaller than the solution; measured from the centre of the sea cell, it agrees within 0.6 %. The same
-  holds for the phase lag. When comparing the amplitude or phase lag at a point with observations, read the
-  distance with the coastline placed half a cell offshore of the outer edge of the land.
-- **The rates of decay and of phase lag are the same**: in a semi-infinite aquifer both slopes give the same D.
-  When the two estimates of the tidal method disagree in observations, suspect factors outside the assumptions of
-  this solution, such as heterogeneity, confinement, reflection at an inland boundary or a sloping beach (the example
-  [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) looks at an inland boundary and the reflection at a
-  cutoff wall).
-- **The diffusivity of a saline aquifer includes (1+ε)**: written with the freshwater hydraulic conductivity K, the
-  D of an aquifer saline throughout is K(1+ε)b/Sy, 2.5 % larger than K·b/Sy for fresh water only. Salt water is
-  heavier than fresh water and flows slightly more for the same difference of freshwater head.
-- **The rise of the mean water table follows from the conservative form**: the edge discharge of the lateral flow is
-  the arithmetic mean of the saturated thicknesses on both sides times the head difference. With bases at the same
-  elevation it is proportional to (b_c² − b_n²)/2, so in the periodic steady state with zero time-mean discharge the
-  time mean of b² is exactly uniform also in the discrete equations. The lateral flow of the total, the salt zone and
-  the exchange at the sea boundary have the same form. The 0.08 % spread comes from the polyline interpolation of
-  the tide and from averaging at the output interval.
-- **Time for the inland mean water table to settle**: the rise of the mean water table spreads inland from the sea
-  by diffusion. Its time constant is (2L/π)²/D, about 3 periods in the domain of nonlin (5/k), so it settles in 30
-  periods. In the domain of semi (12/k) it is about 19 periods, and in the 8-period run the mean water table at the
-  inland end is still changing. This is why the fit of the criteria includes a linear trend.
-
-## Outside the scope of this check
-
-- **Confined and semi-confined aquifers**: groundwater is a single unconfined layer (storage by effective
-  porosity). The tidal response propagating far inland through the elastic storage (specific storage) of a confined
-  aquifer is not represented.
-- **Shape of the coast**: the coast is a vertical cliff, and the sea is a prescribed head that is saline down to the
-  base of the land aquifer. The rise of the mean water table due to a sloping beach (Nielsen 1990) and the seepage
-  face at ebb tide are not represented.
-- **Aquifers containing fresh water**: fresh water only leaves to the sea, and only salt water enters from the sea
-  (the treatment of fresh and salt water at the sea boundary). The response of aquifers with a freshwater lens or a
-  saltwater wedge is looked at in the example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (in an
-  aquifer with a saltwater wedge, the amplitude near the coast is 3 % smaller than the solution, and the D obtained from
-  the decay and the lag agrees to about 1 %).
+| `make_input.py` | writes the sea mask, ground elevation, soil depth, initial salt and the tide `&list_tide` into `data_gwtide/` (called first by `Run.sh` and `Run_MPI.sh`) |
+| `param_semi.txt`, `param_wall.txt`, `param_dam.txt`, `param_nonlin.txt` | the four configurations |
+| `Run.sh`, `Run_MPI.sh` | input generation, 4 runs, checks |
+| `Check_gwtide.py` | checks (criteria 1–6) |
+| `Fig.py` | Figures 1 and 2 |
+| `result_<configuration>/` | results (Hg and Hgs maps of the last 2 cycles, `FILENUMBER.csv`) |
 
 ## Related documents
 
-- [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) and the [models](../../../docs/en/users_guide/salt_models.md) — fresh/salt two-layer model and the sea boundary
-- [docs/en/users_guide/gwflow.md](../../../docs/en/users_guide/gwflow.md) — lateral groundwater flow
-- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — example of the tidal response of a coastal aquifer and a subsurface dam
-- developer.md §155 (record of this check and the example; in Japanese)
+- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md) §5 (groundwater sea boundary)
+- [Groundwater](../../../docs/en/users_guide/gwflow.md) (lateral flow), [tide and sea level](../../../docs/en/users_guide/tide.md)
+- Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — the tidal method and the tidal response across the cutoff wall of a subsurface dam
+- [test/gwsill](../../gwsill/en/README.md), [test/freshlens](../../freshlens/en/README.md) — salt on the inland side of a cutoff wall, fresh-water lens of an island
+- developer.md §155 (this check and the example), §154 (cutoff walls and steps in the aquifer base)
+- [Open item 00au](../../../docs/handoff/00au.md) (corner conveyance of the sea boundary), [00ay](../../../docs/handoff/00ay.md) (remaining items on tidal response and subsurface dams)
 
 ## References
 
-- Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons, New York. (Not consulted; cited from Ferris 1951. The tidal solution is on p. 365.)
-- Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. Paper for the Brussels Assembly of the International Union of Geodesy and Geophysics, August 1951 (in the proceedings published by the International Association of Hydrology). Checked against the version released in advance by the U.S. Geological Survey in April 1952 (16 p., https://pubs.usgs.gov/publication/70133368).
-- Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520. (Abstract only.)
-- Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134. (Bibliographic data only.)
+[^jacob50]: Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons, New York. (Not consulted; cited from Ferris 1951. The tidal solution is on p. 365.)
+[^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. Paper for the Brussels Assembly of the International Union of Geodesy and Geophysics, August 1951 (in the proceedings published by the International Association of Hydrology). Checked against the version released in advance by the U.S. Geological Survey in April 1952 (16 p., https://pubs.usgs.gov/publication/70133368).
+[^philip73]: Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520. (Abstract only.)
+[^nielsen90]: Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134. (Bibliographic data only.)
