@@ -1,28 +1,300 @@
-# bmi_vars — acceptance test of feature-dependent BMI variables and of set on hg and swe
+# test/bmi_vars — The feature-dependent BMI variable lists, and get and set of groundwater storage and snow water equivalent
 
 > English mirror of test/bmi_vars/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-The BMI variable list is a dynamic list that "carries a quantity only on the
-grids where the feature producing it is enabled" (developer.md §76,
-bmi/README.md "Exposed variables"). This case checks that with three
-configurations. The terrain is flat (z=0), the domain closed, with uniform
-rainfall 36 mm/h and an initial depth of 5 cm.
+A BMI variable list carries only the variables whose producing feature is enabled on that grid
+([bmi/README.en.md "Feature-dependent variables"](../../../bmi/README.en.md#feature-dependent-variables-present-only-when-the-feature-is-enabled)).
+This case opens three configurations from Python, no features (none), bucket groundwater with snow (full), and Green-Ampt
+groundwater with snow (ga), and checks the contents of the variable lists, the values returned by get for the groundwater
+storage $`h_g`$ and the snow water equivalent swe, and which sets are accepted or rejected. Every cell holds the same value
+and $`h_g`$ and swe grow by a constant amount each step, so the values got at 30 s can be compared with analytical values to a
+relative 1e-9.
 
-| Configuration | Contents | Checks |
-|---|---|---|
-| param_none.txt | No features | Groundwater storage hg and snow water equivalent swe are absent from the variable list, and get / set raise BmiError. Roughness rn (always present; §77): get = rn0, a same-value set is accepted, a negative value rejected |
-| param_full.txt | Bucket groundwater (infiltration capacity 10 mm/h) + temperature −5 ℃ + snow (initial 100 mm) | hg and swe are listed. The values agree with the analytical values (a constant increment every step) and with the distribution outputs (Hg/Sw/H). Invariance under a same-value set (all Log lines identical). A set of a negative value raises BmiError |
-| param_ga.txt | Same, but Green-Ampt (soil depth 1 m) | hg, swe and sd are listed. set of hg is rejected (inconsistent with the private cumulative infiltration); set of swe is accepted |
+In this run, checks A–F and the static driver all pass. The deviation of $`h_g`$ and swe in Log.txt from the analytical values
+is at most 4.4e-15 m, within the rounding of the 14 decimals of the Log. The Log.txt of the run with a same-value set agrees
+with the run without a set in all 8 lines. In ga the capillary suction $`\psi_f`$ of Green-Ampt is at its default 0, so the
+infiltration capacity is constant and the result files are byte-identical to those of full.
 
-It also checks that re-initialize in the same process (none → full → none)
-rebuilds the list.
+## Setup
 
-```sh
-./Run.sh        # test_vars.py --set, the static driver, bmi-tester (if available)
+![Setup: stores and fluxes of the three configurations, and the BMI variable lists per configuration](figs/setup.png)
+
+**Figure 1** (a) Stores and fluxes per configuration, seen in the column of one cell. The bed is flat with walls on all four
+sides and the precipitation and initial depth are uniform, so every cell holds the same value and no horizontal flow occurs. In
+none the precipitation enters the surface water $`h`$ as rain. In full and ga the air temperature is −5 °C, so all precipitation
+becomes snow swe, and the surface water moves into the groundwater storage $`h_g`$ by infiltration (full: bucket, ga:
+Green-Ampt). (b) The BMI variable lists and the acceptance of set per configuration (the rules that test_vars.py checks). Coloured
+cells are variables in the lists. In ga, $`h_g`$ is in the input list but set is not accepted (existence and acceptance are
+separate).
+
+| Item | Value |
+|---|---|
+| Domain, grid | 21 × 21 cells, Δx = Δy = 5 m (105 m square), ENC grid |
+| Bed, roughness | Flat (z = 0), roughness coefficient rn0 = 0.03 |
+| Boundaries | Walls on all four sides (closed domain) |
+| Initial state | Depth $`h_0`$ = 0.05 m (uniform), at rest |
+| Precipitation | Constant 36 mm/h (prtype = 1; the values at 0 s and 100 s are both 36 mm/h) |
+| Run length | Δt = 0.5 s, until 60 s (120 steps) |
+| Output | Log.txt every 10 s (f_disp_debug = 1 prints the storage columns in full), distribution files H, Hg, Sw (and Sd in ga) every 30 s, period maximum H9999 |
+
+| Configuration | Enabled features | Parameters | Outputs, inputs | Checks |
+|---|---|---|---|---|
+| `param_none.txt` | None | — | 12, 4 | A, D |
+| `param_full.txt` | Bucket groundwater (f_gwvertical = 1), air temperature, snow | gw_infil_mmh = 10 mm/h, gw_capacity = 0.2 m, temp0 = −5 °C, snow_swe0 = 100 mm | 14, 6 | B, D, E |
+| `param_ga.txt` | Green-Ampt groundwater (f_gwvertical = 2), air temperature, snow | gw_ksv_mmh = 10 mm/h and gw_psif = 0 (both defaults), sd0 = 1 m, sy0 = 0.2, temp0 and snow_swe0 as in full | 15, 6 | C, F |
+
+## Theory
+
+**Analytical values.** All cells are alike and there is no flow, so the same amount moves in each cell at every step. In full
+the infiltration is $`K\Delta t`$ and the snow increment $`P\Delta t`$, and after $`n`$ steps
+
+```math
+h_g^{\,n} = nK\Delta t,\qquad
+\mathrm{swe}^{\,n} = \mathrm{swe}_0 + nP\Delta t,\qquad
+h^{\,n} = h_0 - nK\Delta t
 ```
 
-MPI: after `cd bmi && make clean && make MODE=mpi`, the result_full/Log.txt of
-`mpirun -np N ../../bmi/test_encflow_bmi_mpi param_full.txt` must agree with
-the serial Log.
+At 30 s ($`n`$ = 60), $`h_g`$ = 8.333e-5 m, swe = 0.1003 m and $`h`$ = 0.049917 m; at 60 s, $`h_g`$ = 1.667e-4 m,
+swe = 0.1006 m and $`h`$ = 0.049833 m. In none the rain enters the surface water directly, $`h = h_0 + Pt`$ (0.0506 m at 60 s).
+
+**Bucket infiltration.** The surface water moves at the infiltration capacity $`K`$ into a store of capacity $`c`$
+([groundwater models](../../../docs/en/users_guide/gwflow_models.md) §2).
+
+```math
+\Delta h_g = \min\left(K\,\Delta t,\ h,\ c - h_g\right) = K\,\Delta t
+```
+
+$`K\Delta t`$ = 1.39e-6 m is far smaller than $`h`$ (about 0.05 m) and $`c - h_g`$ (about 0.2 m), so each step moves $`K\Delta t`$.
+
+**Green-Ampt infiltration.** The piston-flow formula in which the capillary suction at the wetting front raises the
+infiltration capacity[^green11] is used (same page, §3).
+
+```math
+f_v = K_{sv}\left(1 + \frac{\psi_f\,\Delta\theta}{F_{\mathrm{eff}}}\right),\qquad
+\Delta h_g = \min\left(f_v\,\Delta t,\ h,\ s_d\,\Delta\theta - h_g\right)
+```
+
+$`\Delta\theta`$ is the specific yield sy0, $`F_{\mathrm{eff}} = \max(F, K_{sv}\Delta t)`$, and the cumulative infiltration $`F`$
+is identified with the storage $`h_g`$. With $`\psi_f`$ = 0, $`f_v = K_{sv}`$ = 10 mm/h = $`K`$ and the capacity
+$`s_d\Delta\theta`$ = 1 m × 0.2 = 0.2 m = $`c`$, so ga gives the same values as full (the groundwater update interval dt_gwflow
+is not given, so the time step in the formula is Δt).
+
+**Snow.** The air temperature $`T`$ is at or below the snow threshold snow_t_snow (default 0 °C), so all precipitation becomes
+snow and swe grows by $`P\Delta t`$ each step. The degree-day[^hock03] melt
+([rainfall and meteorology models](../../../docs/en/users_guide/forcing_models.md) §4)
+
+```math
+\Delta W_{\mathrm{melt}} = \min\left(\mathrm{SWE},\ D\,\max(T - T_{\mathrm{melt}},\,0)\,\frac{\Delta t}{86400}\right) = 0
+```
+
+is 0, because $`T`$ = −5 °C is below the melt threshold $`T_{\mathrm{melt}}`$ (default 0 °C).
+
+**Storage columns of Log.txt.** When groundwater or snow is enabled, Log.txt prints the cell means of $`h`$ (S_surf), $`h_g`$
+(S_grnd) and $`h + h_g + \mathrm{swe}`$ (S_total). The domain is closed and all precipitation becomes snow, so
+
+```math
+S_{\mathrm{total}}(t) = S_{\mathrm{total}}(0) + P\,t,\qquad S_{\mathrm{total}}(0) = h_0 + \mathrm{swe}_0 = 0.15\ \mathrm{m}
+```
+
+Since $`h_g`$ and swe enter these columns, the comparison of all lines of Log.txt in check E catches changes of the cell means
+of $`h_g`$ and swe within 14 digits.
+
+**Rules of the variable lists.** The 12 base outputs (h, z, pre, e, vv, qq, ux, uy, hmax, vvmax, qqmax, rn) and 4 base inputs
+(h, z, pre, rn) exist in every case. When groundwater is enabled, the groundwater storage $`h_g`$ (`soil_water__leq-depth`), and
+when snow is enabled, the snow water equivalent swe (`snowpack__liquid-equivalent_depth`) are added to both the outputs and the
+inputs; when a feature uses the soil thickness (here Green-Ampt), the soil thickness sd (`soil__thickness`) is added to the
+outputs only. Variables of disabled features are absent, and get and set fail as for an unknown name (no zero field is
+returned). Being in the input list (existence) and having set accepted (acceptance) are separate: a set of $`h_g`$ is accepted
+when the vertical model is the bucket or there is no vertical model (lateral only), and rejected with Green-Ampt. A set of a
+negative value is rejected for both variables. An accepted set is a replacement applied once to the land cells at the start of
+the next step ([When external inputs take effect](../../../bmi/README.en.md#when-external-inputs-take-effect)).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$ | Surface water depth | m |
+| $`h_g`$ | Groundwater storage (layer 1, column-equivalent) | m |
+| swe | Snow water equivalent (the distribution file Sw is in mm) | m |
+| $`K`$ | Bucket infiltration capacity gw_infil_mmh = 10 mm/h | m/s |
+| $`K_{sv}`$ | Vertical saturated conductivity of Green-Ampt gw_ksv_mmh (default 10 mm/h) | m/s |
+| $`\psi_f`$ | Capillary pressure head at the wetting front gw_psif (default 0) | m |
+| $`\Delta\theta`$ | Moisture deficit (= specific yield sy0 = 0.2) | — |
+| $`F`$, $`F_{\mathrm{eff}}`$ | Cumulative infiltration and its regularized value | m |
+| $`s_d`$ | Soil thickness sd0 = 1 m | m |
+| $`c`$ | Bucket capacity gw_capacity = 0.2 m | m |
+| $`P`$ | Precipitation intensity 36 mm/h | m/s |
+| $`D`$ | Degree-day factor snow_ddf (default 4 mm/°C/day) | mm/°C/day |
+| $`T`$, $`T_{\mathrm{melt}}`$ | Air temperature temp0 = −5 °C, melt threshold snow_t_melt (default 0 °C) | °C |
+| $`\Delta t`$, $`n`$ | Time step 0.5 s, number of steps | s, — |
+| S_surf, S_grnd, S_total | Storage columns of Log.txt | m |
+
+## Pass criteria
+
+Run.sh runs the following in order and stops with FAIL as soon as one fails. There is no comparison with a reference
+(Compare_ref.sh).
+
+1. `../Scripts/Check_mode.sh serial` (the build must be serial) and `make -s -C ../../bmi`.
+2. `python3 ../../bmi/python/test_vars.py --set` satisfies all of A–F below.
+3. The static driver `../../bmi/test_encflow_bmi param_full.txt` ends with exit code 0 ("Static driver" below).
+4. `cmp -s Log_full_noset.txt result_full/Log.txt`: the Log.txt of the static-driver run is byte-identical to that of the Python
+   run without a set (the first run of E).
+5. If bmi-tester is installed, `../../bmi/python/check_bmi.sh param_full.txt` passes. If not, it is skipped and does not count.
+
+**A (none).** 12 outputs, 4 inputs. $`h_g`$ and swe are in neither the output nor the input list, `has` is false, and get and a
+set of an array of zeros raise BmiError. The roughness rn is in the input list, and get equals rn0 = 0.03 exactly in every cell.
+A set of rn − 1 (negative) raises BmiError, a same-value set is accepted, and after running to 60 s rn = 0.03 (exactly) in every
+cell.
+
+**B (full; with `--set`, $`h_g`$ and swe count as inputs).** 14 outputs (base + $`h_g`$, swe), 6 inputs (base + $`h_g`$, swe).
+At t = 0, $`\max\lvert \mathrm{swe} - \mathrm{swe}_0\rvert \le 10^{-15}`$ m and $`h_g = 0`$ (exactly) in every cell. At 30 s ($`n`$ = 60)
+
+```math
+\max\lvert h_g - nK\Delta t\rvert \le 10^{-9}\,nK\Delta t,\qquad
+\max\lvert \mathrm{swe} - (\mathrm{swe}_0 + nP\Delta t)\rvert \le 10^{-9}\,\mathrm{swe}_0
+```
+
+(the right-hand sides are 8.3e-14 m and 1e-10 m). The fields got at the same 30 s and the distribution files numbered 0001 (row 1
+is north, so they are flipped to the BMI order with row 0 south; the array shapes must also agree) satisfy
+
+```math
+\max\lvert \mathrm{Hg0001} - h_g\rvert \le 6\times10^{-5},\qquad
+\max\lvert \mathrm{Sw0001} - 1000\,\mathrm{swe}\rvert \le 6\times10^{-5},\qquad
+\max\lvert \mathrm{H0001} - h\rvert \le 6\times10^{-5}
+```
+
+(Sw in mm, the others in m). At 60 s, $`h_{\max} \ge h`$ in every cell, and for the period-maximum summary file $`\max\lvert \mathrm{H9999} - h_{\max}\rvert \le 6\times10^{-5}`$ m.
+
+**C (ga).** 15 outputs (base + $`h_g`$, swe, sd), 6 inputs. sd equals 1.0 exactly in every cell. The check at t = 0, the swe
+inequality at 30 s, the comparison with the distribution files, and $`h_{\max}`$ and H9999 at 60 s are as in B. The inequality
+comparing $`h_g`$ at 30 s with the analytical value is not applied to ga.
+
+**D (re-initialize).** Opening none → full → none in that order in one process gives output counts [12, 14, 12].
+
+**E (full, same-value set).** The first run goes to 60 s without a set, and its Log.txt is copied to Log_full_noset.txt. The
+second run gets $`h_g`$ and swe at 30 s; a set of −1 in every cell raises BmiError for both, and a set of the got values
+themselves is accepted. At 60 s, $`h_g \ge h_g(30\ \mathrm{s})`$ and $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$ in every cell, and
+Log.txt agrees with the first run in all lines.
+
+**F (ga, acceptance rules).** At 30 s, $`h_g`$ is in the input list (it exists), and a set of the got values themselves raises
+BmiError (not accepted). A same-value set of swe is accepted, and the run continues to 60 s.
+
+**Static driver (test_bmi.f90, Fortran).** initialize, the units and grid queries of each output variable, and the time
+information succeed; the size of grid 0 is the product of its shape, and the nbytes of h is 8 × size. Eight misuses (2 queries
+of a nonexistent grid, get and set of an unknown name, get with a wrong size and sets of h and pre with a wrong size, and
+update_until into the past) and an update after the end time return BMI_FAILURE. Finally
+$`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V`$ ($`V`$ is the flow speed). Run.sh does not pass the second argument `set`, so
+this run makes no set.
+
+## Results
+
+![Results: storage in Log.txt and analytical values, relative deviation from the analytical values, difference between output files and analytical values](figs/result.png)
+
+**Figure 2** (a) Change from t = 0 of the storage in Log.txt of full (○) and ga (×), and the analytical values (dashed). The
+snow is S_total − S_surf − S_grnd. (b) Relative deviation of the Log.txt lines from the analytical values. $`h_g`$ is divided by
+$`nK\Delta t`$ and swe by $`\mathrm{swe}_0`$, the same normalization as the checks (grey: tolerance 1e-9; the checks use the values got
+at 30 s, not Log.txt). Zero deviations are drawn at the bottom. (c) Maximum difference from the analytical values of the
+distribution files at 30 s and of the period maximum H9999 (4 decimals). The checks compare the files with the values got; those
+values are not saved, so the figure uses the analytical values instead, relying on the values got at 30 s agreeing with them to
+a relative 1e-9 (check B).
+
+| Item | This run | Criterion |
+|---|---|---|
+| A (none): numbers of outputs and inputs | 12, 4 | 12, 4 |
+| B (full): numbers of outputs and inputs | 14, 6 | 14, 6 |
+| C (ga): numbers of outputs and inputs, sd | 15, 6, sd = 1.0 | 15, 6, sd = 1.0 |
+| D (re-initialize): numbers of outputs | 12 → 14 → 12 | [12, 14, 12] |
+| $`h_g`$ at 30 s (S_grnd of the Log − analytical) | −3.3e-15 m (relative 4.0e-11) | relative 1e-9 with get |
+| swe at 30 s (value from the Log − analytical) | 0 | 1e-10 m with get |
+| Hg0001 − analytical | 1.7e-5 m (0.0001 vs 8.33e-5) | 6e-5 against get |
+| Sw0001 − analytical | 0 (100.3000 mm) | 6e-5 against get |
+| H0001 − analytical | 1.7e-5 m (0.0499 vs 0.049917) | 6e-5 against get |
+| H9999 − period maximum $`h_0`$ | 0 (0.0500 m) | 6e-5 against $`h_{\max}`$ |
+| E (Log.txt before and after the same-value set) | All 8 lines agree | All lines agree |
+| Static driver | 14 outputs, 6 inputs, 21 × 21, all checks passed | Exit code 0 |
+| Log.txt of the static driver vs the Python run | Identical (cmp) | Byte-identical |
+| bmi-tester | Not installed, skipped | Passes if installed |
+
+- In full and ga, Log.txt and the distribution files (H, Hg, Sw numbered 0001, 0002, 9998, 9999) are byte-identical. The screen
+  output of ga shows gw_ksv_mmh = 10 mm/h (default), and gw_psif is also at its default 0, so the infiltration capacity is the
+  same constant as $`K`$. The ga of this case does not exercise the suction term of Green-Ampt.
+- The deviation of $`h_g`$ in Log.txt from the analytical value is at most 4.4e-15 m (20 s; relative 8.0e-11), and that of swe is
+  1.4e-17 m or less. This is below the rounding of the 14 decimals of the Log, 5e-15 m, so the Log cannot say more. test_vars.py
+  does not print the deviation of the values got, which the checks use (they satisfy the 1e-9 of the checks).
+- S_total goes 0.15 → 0.1506 m, and the increase of 0.6 mm agrees with the precipitation of 60 s, 36 mm/h × 60 s, to the 14
+  digits of the Log. The decrease of S_surf and the increase of S_grnd are both 0.1667 mm.
+- In the screen output of the none run, S goes 0.05 → 0.0506 m: the rain enters the surface water directly. result_none/Log.txt
+  holds only the line of t = 0, because the last initialize of D overwrites it.
+- Every cell holds the same value, so the comparison with the distribution files would pass even if the row order of the files
+  (row 1 = north) were swapped. What it checks is the values and shapes of the files.
+- The distribution files have 4 decimals, so the 0.0001 in Hg0001 is the rounded value of $`h_g`$ = 8.33e-5 m at 30 s. The
+  comparison with the files cannot resolve deviations finer than 5e-5 m (6 tenths of $`h_g`$ at that time). The value of $`h_g`$
+  itself is checked by the inequality against the analytical value.
+- $`h`$ keeps decreasing, so the period maximum stays at the initial 0.05 m and $`h_{\max} \ge h`$ holds trivially. The comparison
+  with H9999 checks that the period-maximum summary file is written.
+- E catches errors such as a set acting as an addition or with a wrong unit, but it would also pass if the set were ignored
+  (the value is the same). That a set of a different value of $`h_g`$ or swe takes effect is checked neither in this case nor in
+  bmi/python/test_set_value.py.
+- bmi-tester was not installed in this environment, so the conformance test was skipped.
+
+## Limitations
+
+- Of the feature-dependent variables, only $`h_g`$, swe and sd are checked. Suspended sediment, solute concentration, ice
+  thickness and lava thickness (the table in bmi/README.en.md) are not.
+- Of the configurations that accept a set of $`h_g`$, only the bucket is checked. The configuration without a vertical model
+  (lateral only), the halo exchange after a set combined with lateral flow, and a set of a different value taking effect at the
+  next step are not checked.
+- The case checks that a set of $`h_g`$ is rejected with Green-Ampt, but not whether the rejection is needed. bmi/README.en.md and
+  developer.md §76 give as the reason that Green-Ampt "keeps the cumulative infiltration as private state", but the Green-Ampt
+  implementation identifies the cumulative infiltration $`F`$ with the storage $`h_g`$ and keeps no private state
+  ([groundwater models](../../../docs/en/users_guide/gwflow_models.md) §3, the header of src/m_gwflow_greenampt.f90).
+- In ga $`\psi_f`$ = 0, so the suction term of Green-Ampt is not exercised. Snowmelt and rain–snow mixing are not exercised either
+  (at −5 °C all precipitation is snow and melt is 0). The models themselves are verified by the groundwater and snow cases in the
+  [list of verification cases](../../README.en.md).
+- Serial only (the shared library that Python loads is a serial build). MPI is checked by hand with the procedure in
+  "How to run" below.
+- Variables of nested grids are checked in [test/bmi_nest](../../bmi_nest/en/README.md), dam quantities in
+  [test/bmi_dam](../../bmi_dam/en/README.md).
+
+## How to run
+
+```
+./Run.sh            # serial only: builds bmi/, test_vars.py, static driver, bmi-tester if installed; about 1 minute or less
+python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py en, into en/figs/)
+```
+
+There is no Makefile in the case directory (Run.sh calls `make -s -C ../../bmi`). To run bmi-tester, install it with
+`pip install bmi-tester bmipy 'pytest<8' 'gimli.units==0.3.*'`. There is no comparison with a reference; pass or fail is decided
+by the checks of test_vars.py, the exit code of the static driver and the `cmp` in Run.sh. The test is not run in the per-push CI
+(ci.yml); the nightly CI (the bmi job of nightly.yml) installs bmi-tester and runs `./Run.sh`.
+
+There is no Run_MPI.sh. MPI is checked by hand: after `cd bmi && make clean && make MODE=mpi`, run
+`mpirun -np N ../../bmi/test_encflow_bmi_mpi param_full.txt` in this directory and see that result_full/Log.txt agrees with the
+serial Log.
+
+| File | Contents |
+|---|---|
+| `Run.sh` | Builds, tests and compares in one go |
+| `param_none.txt`, `param_full.txt`, `param_ga.txt` | The three configurations |
+| `Fig.py` | Figures 1 and 2 |
+| `Log_full_noset.txt` | Log.txt of the first run of E (full without a set); used by the `cmp` in Run.sh |
+| `result_none/` | Results of none. Log.txt, the output at t = 0 and the summary files (9998, 9999) are overwritten by the last run of D (closed without stepping) |
+| `result_full/` | Results of the static-driver run (they overwrite the results of the Python runs) |
+| `result_ga/` | Results of the run of F (the soil thickness Sd is also written) |
+| `Screen_driver.log` | Screen output of the static driver (variable lists, grid information, checks) |
+| `../../bmi/python/test_vars.py` | The body of the checks (A–F) |
+| `../../bmi/test_bmi.f90` | Static driver `test_encflow_bmi` |
+| `../../bmi/python/check_bmi.sh` | Runs bmi-tester |
+
+## Related documents
+
+- "Exposed variables", "When external inputs take effect" and "Feature-dependent variables" in [bmi/README.en.md](../../../bmi/README.en.md)
+- [Groundwater](../../../docs/en/users_guide/gwflow.md) and the [groundwater models](../../../docs/en/users_guide/gwflow_models.md) (§2 bucket, §3 Green-Ampt)
+- "Snowpack and snowmelt" in [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md) and the [rainfall and meteorology models](../../../docs/en/users_guide/forcing_models.md) (§4 degree-day method)
+- developer.md §76 (dynamic variable lists and get and set of feature-dependent state), §77 (set of the roughness coefficient)
+- [test/bmi_nest](../../bmi_nest/en/README.md) (variables and grids of a nested system), [test/bmi_dam](../../bmi_dam/en/README.md) (dam quantities and external operation)
+
+## References
+
+[^green11]: Green, W. H. and Ampt, G. A. (1911): Studies on soil physics, 1. The flow of air and water through soils. *J. Agric. Sci.*, 4, 1–24.
+[^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.

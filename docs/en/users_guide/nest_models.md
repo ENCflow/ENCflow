@@ -97,7 +97,7 @@ for φ) and become known (Dirichlet) cells of φ. By default (nest_nh = 1) the
 parent's φ (interpolated to the end of the sub-step) is placed there, so the
 non-hydrostatic pressure of a dispersive wave coming from the parent is
 continuous at the interface, and in a 1:1 self-nest the child's interior
-matches the parent (to the CG tolerance; maximum difference 2e-13 m in the
+matches the parent (to the CG tolerance; maximum difference 1.4e-13 m in the
 nh case of [test/nest_identity](../../../test/nest_identity/en/README.md)). nest_nh = 0 makes the band and the
 nh_bc_margin cells inside it hydrostatic (the same margin as the other forced
 boundaries), which shifts the phase of dispersive waves at the interface

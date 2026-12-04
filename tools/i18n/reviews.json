@@ -419,11 +419,11 @@
     {
       "source": "docs/users_guide/nest_models.md",
       "target": "docs/en/users_guide/nest_models.md",
-      "source_sha256": "b789def9d9604544fa71113b35f5a192ba19d33e224b8e927f62e025a10519ae",
-      "target_sha256": "2214c653defdc7fd39d916a6e70e2a35dd37772daaa0e491d5a3b648eddcac96",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "c36c291570477b3c83366c9b9680aaad2f5e9367752cb29b33674b0e062e89e8",
+      "target_sha256": "a06b72c20f9aa79ce0a9a8a4223d76b9679c9b7edc92958ef97975c6d7fbb138",
+      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/nonhydrostatic.md",
@@ -5244,7 +5244,7 @@
       "source": "test/README.md",
       "target": "test/README.en.md",
       "source_sha256": "3c75defa8415a02eef4c839b9598721b8faa5c6d45fef65b636a19da5479ec74",
-      "target_sha256": "28883277835bb90d2d66e74e601e9fcd04ca81414bd807ef433e422e761a1515",
+      "target_sha256": "46f3a77e85ac2c3ba06f8a24816b00bb9160228026020d07478cf3963f17427e",
       "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
@@ -5612,29 +5612,83 @@
     {
       "source": "test/bmi_dam/README.md",
       "target": "test/bmi_dam/en/README.md",
-      "source_sha256": "c12d5284a1241b061cbfab7d1cb1f3f2f2385370b889777d932616d0390b60a1",
-      "target_sha256": "64c895308a28e27e7492e3ccd001be9dd06cb83c701a0b2314df4cbdad12e6b2",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "905d36610febfd3718b8403488a8993608ae234e267af3fd9f9f4ce8643bc9d8",
+      "target_sha256": "8043dcfb312ff3cbf6081be38e90f258fa94808470579b09dfb4cad55f942772",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_dam/figs/result.png",
+      "target": "test/bmi_dam/en/figs/result.png",
+      "source_sha256": "63d12af7001c8e33ef6fedc2aad4d53d48c3be072c2b0477b84151279175629c",
+      "target_sha256": "8b994d72cceb312917bc1b093b0bf50065bc31ca8fd72649dec8669551e9ac24",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_dam/figs/setup.png",
+      "target": "test/bmi_dam/en/figs/setup.png",
+      "source_sha256": "0571b3945108cc12a2e72c2901b74e196dda806cf9afd3a9a4ab25046dc6a4b4",
+      "target_sha256": "d92bd09d6edff567d24af06592db07962ee614dc81a938769213cd9fc1c610b5",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bmi_nest/README.md",
       "target": "test/bmi_nest/en/README.md",
-      "source_sha256": "979b03644eed14fe3f001037a6f38792af9461e100a4518feddbb4fc04e54150",
-      "target_sha256": "b449aa2c90cf790d7cd1314f3ac8126b606477bb82bb07a4b34e3476d776df06",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "8c5f5734c1041f7a9930aee1257d519e35c5e88146637a4e2bdd36272f7d19d4",
+      "target_sha256": "3b0f5af020ad30c9c293a77abcf09ea3d85249f1f2171520d2090b2ace7f3201",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_nest/figs/result.png",
+      "target": "test/bmi_nest/en/figs/result.png",
+      "source_sha256": "165945a69a1e0bac4635ce5d77beae03a234f444ade01e9b5be6be3f49108a07",
+      "target_sha256": "764ae52323d57ce37a0d986e97333fc53be170d3aa11f18b143334cb613e02a7",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_nest/figs/setup.png",
+      "target": "test/bmi_nest/en/figs/setup.png",
+      "source_sha256": "d9c80827975cadfdb46b59d15b557ddc88b4759510d9c7372d4f99a904aa0859",
+      "target_sha256": "8c58a7beb38c2020406807365d5e5e65f06378b0f48196406bfe4451af7b6c96",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bmi_vars/README.md",
       "target": "test/bmi_vars/en/README.md",
-      "source_sha256": "55ee75c5de73d4e1eafdd3b475010369c1237b42a5e4c170930883ed177fcc67",
-      "target_sha256": "f3dbdf5565a856338c13e2e1a649d4490e7a56bc5cfc96a348b386591784ffe0",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "4683f51a1bcb98e9352550500125976041a53baa29fddddb292f590c9bd2d6ba",
+      "target_sha256": "f70b6d954e47fc6df16c8879ccd18c2e1a4c16d485d4a6665da14419dbfed4f5",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_vars/figs/result.png",
+      "target": "test/bmi_vars/en/figs/result.png",
+      "source_sha256": "884f458d7ddcb2e41241d46b6bfa6f821b4f5352abff9e94aa0e5c9cdabe94e6",
+      "target_sha256": "9fd22bcf60da0365d169b63b957ecb592e0656f8c8e249ca238e1060c17d0dc7",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bmi_vars/figs/setup.png",
+      "target": "test/bmi_vars/en/figs/setup.png",
+      "source_sha256": "9efeb37273db7d75783cd52bccfe9c24832d216a8ff971028d15b6444970d5a5",
+      "target_sha256": "6a7ab6ae32b0f54d07c7ce02397528952aef3dc2c9e7798e74ee6a1847ea954e",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/brink/README.md",
@@ -7178,20 +7232,56 @@
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "ae0b3e575bf49113582490e986ce8b9d5d76f093b5fc66938ffca31ce9e500cc",
-      "target_sha256": "90f5d79769b12a67d0b74ebdd9e42200898a7941fa500e40404425504be8b53b",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "5a57f79ab944cfb73a8a204499de5007e53fe86dcfdbc15b2af3868c893b57e0",
+      "target_sha256": "423fca6dac1b556a843efb6615bfbf57911b33234c35d87c65aa460f9771a13b",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
     },
     {
-      "source": "test/nest_identity/figs/identity.png",
-      "target": "test/nest_identity/en/figs/identity.png",
-      "source_sha256": "dce48a37803f8ad3febc627da45497c9bed47af342ae19530e1189bef5d55699",
-      "target_sha256": "3440b2f1e2ba2bc49efb5ab29da608bbd7af17dd7002b244b35f872cb672e4d6",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source": "test/nest_identity/figs/result.png",
+      "target": "test/nest_identity/en/figs/result.png",
+      "source_sha256": "45ffee79166ac2bf10ad52ffabeb34a495f9f3e114b2cfe91d669e5d215779e9",
+      "target_sha256": "c5c0a8aaafc452b69732d0efe2a070072e2b72456a6d87a4dc176ab2a853fe19",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/nest_identity/figs/setup.png",
+      "target": "test/nest_identity/en/figs/setup.png",
+      "source_sha256": "65219a5a282cc8639c1dc892f615a10a0a7671854764c7d5f9be436610946f0e",
+      "target_sha256": "8f3c0e7645f134db4f13fb6c0ac58e3f95b9f4797608f95171cd6798a0e8d052",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/nest_twin/README.md",
+      "target": "test/nest_twin/en/README.md",
+      "source_sha256": "bfb71ea691e25d475f38bc3922edce098719612c52fe5d230b2146a52ab31114",
+      "target_sha256": "c7ff69f708e1a8c8660a56c1676f07e7737176d6d0d5f1f185374b8723af3b86",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/nest_twin/figs/result.png",
+      "target": "test/nest_twin/en/figs/result.png",
+      "source_sha256": "aa653850c5fb336076f598e2d837c012a7b733e9fb2f4ed109cd29995526139b",
+      "target_sha256": "74ff2952e4180f76e611047f3dca0290bc998b4763b68dcbdf6fbacaf7e184e7",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/nest_twin/figs/setup.png",
+      "target": "test/nest_twin/en/figs/setup.png",
+      "source_sha256": "45b1ca44de128e0abb46d75df3d5a6f1968eda1432faa168a2bb113c2a9445fd",
+      "target_sha256": "49bac952b3c752f387835ac9f1bd2955cfc5a5c1746cefe1de882ca5c174cbd5",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhbore/README.md",

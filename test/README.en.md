@@ -169,7 +169,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [glacier/](glacier/en/README.md) | Halfar dome of SIA ice flow, cirque formation, isotropy of the avalanche redistribution, erosion coupling length | Glaciers | analytic |
 | [lava/](lava/en/README.md) | Lava flows compared with analytical solutions: the Huppert similarity solution, the Bingham stopping thickness, a plastic dome, solidification, temperature and more | Lava flow fn_lavaflow | analytic |
 | **Nesting and BMI** | | | |
-| [nest_twin/](nest_twin/) | Alternating two cases in one process reproduces the standalone runs (basis of multiple instances) | Multiple m_main instances | identity (script) |
+| [nest_twin/](nest_twin/en/README.md) | Alternating two cases in one process reproduces the standalone runs (basis of multiple instances) | Multiple m_main instances | identity (script) |
 | [nest_identity/](nest_identity/en/README.md) | 1:1 self-nesting identity (child interior == parent; two-way: root == standalone). Restart, conservative correction, groundwater | Nesting fn_nest | identity (driver) |
 | [bmi_nest/](bmi_nest/en/README.md) | Multi-grid BMI exposure (grid ids, qualified names). Identity, re-initialize and same-value set from Python; bmi-tester | BMI, nesting | identity (Python), bmi-tester |
 | [bmi_vars/](bmi_vars/en/README.md) | Acceptance test of the feature-dependent BMI variable table and of setting hg and swe: presence of variables, analytical values, same-value set, and rejection of invalid sets (§76) | BMI, groundwater, snow | identity (Python), bmi-tester |

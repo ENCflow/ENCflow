@@ -6,9 +6,6 @@ avalanche
 bedslide
 bldgdebris
 bldgdrag
-bmi_dam
-bmi_nest
-bmi_vars
 curvature
 dbonset
 debris
@@ -16,7 +13,5 @@ driftwood
 glacier
 gvchange
 lava
-nest_identity
-nest_twin
 slide
 volcano
