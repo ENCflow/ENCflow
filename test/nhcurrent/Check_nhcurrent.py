@@ -2,11 +2,12 @@
 # -*- coding: utf-8 -*-
 # nhcurrent: 一様流の上を進む線形の波の波数と、時間刻みによる振幅の変化を、理論と比べる検定(developer.md §165)
 #   使い方: Check_nhcurrent.py    (事前に ./Run_theory.sh か、./encflow で param.txt・param_0.txt・param_c.txt・
-#                                   param_h.txt・param_hc.txt・param_dt.txt・param_c_dt.txt・param_hc_dt.txt を
-#                                   回しておく。numpy を使う)
+#                                   param_h.txt・param_hc.txt・param_dt.txt・param_c_dt.txt・param_hc_dt.txt・
+#                                   param_adv.txt・param_c_adv.txt・param_c_adv_dt.txt を回しておく。numpy を使う)
 #   読むもの: result/(順流・非静水圧)、result_0/(静水・非静水圧)、result_c/(逆流・非静水圧)、
-#             result_h/(順流・静水圧)、result_hc/(逆流・静水圧)と、時間刻みを半分にした result_dt/・
-#             result_c_dt/・result_hc_dt/ のプローブ 41 点
+#             result_h/(順流・静水圧)、result_hc/(逆流・静水圧)、時間刻みを半分にした result_dt/・
+#             result_c_dt/・result_hc_dt/、鉛直加速度の移流項つき(f_nh_advection = 1)の result_adv/(順流)・
+#             result_c_adv/(逆流)・result_c_adv_dt/(逆流、時間刻み半分)のプローブ 41 点
 #
 #   (1) 測った波数 k_meas(41 点の複素振幅の位相の傾き。Current.py)を、その構成の分散関係の波数 k_th と比べる。
 #       非静水圧はスキームの式 (ω − U0 k)(ω(1 + βΛ) − U0 k) = gHΛ、静水圧は (ω − U0 k)² = gHΛ(Λ は ENC の半離散の
@@ -19,18 +20,27 @@
 #   (3) 時間刻みに比例する振幅の変化: 進む向きに 40 m での振幅の倍率 A40 を、時間刻み Δt = 0.02 s と半分の 0.01 s の
 #       計算で測り、その比 A40(Δt/2)/A40(Δt) を、線形解析の式(Current.py の dt_change)の比と比べる。摩擦と移流
 #       スキームの数値拡散による減衰は 2 つの計算に同じだけ入るので、比には時間刻みの分だけが残る。実測の差は
-#       順流の非静水圧 +0.04%・逆流の非静水圧 −0.74%・逆流の静水圧 −1.53%。許容は ±3%
+#       順流の非静水圧 +0.04%・逆流の非静水圧 −0.74%・逆流の静水圧 −1.53%、移流項つきの逆流 −1.23%。許容は ±3%
+#   (4) 鉛直加速度の移流項(f_nh_advection = 1)が、省いていた分を入れること: 移流項つきの計算の波数を、移流項つきの
+#       スキームの式 (ω − U0 k)(ω(1 + βΛ) − U0 k − βΛ U0 k_s) = gHΛ(k_s = sin(kΔx)/Δx。Δx → 0 で流れに乗った座標の
+#       式)と比べる。実測は順流 −0.07%・逆流 −1.03%、許容は (1) と同じ ±0.5%・±1.5%。さらに、移流項の有無による
+#       測った波数の差 (k_adv − k_off) が、2 つの式の波数の差の 0.85〜1.15 倍にあること(実測は順流 0.98 倍・逆流
+#       0.93 倍。2 つの計算に共通の離散化の誤差は、差を取ると消える)
 #   振幅の変化そのもの(進む向きに 40 m)は表に出すだけで、判定しない。構成は param*.txt・Current.py と対で保守する。
 import os
 import sys
 
 import Current as cur
 
-K_TOL = {"result": 0.005, "result_0": 0.005, "result_c": 0.015, "result_h": 0.005, "result_hc": 0.005}
+K_TOL = {"result": 0.005, "result_0": 0.005, "result_c": 0.015, "result_h": 0.005, "result_hc": 0.005,
+         "result_adv": 0.005, "result_c_adv": 0.015}
 SHIFT = (0.75, 1.25)            # (2) の比の範囲
 DT_TOL = 0.03                   # (3) の比の許容
+ADV_PAIRS = {"result_adv": "result", "result_c_adv": "result_c"}     # (4) 移流項つきの構成: 移流項なしの同じ構成
+ADV_SHIFT = (0.85, 1.15)        # (4) の比の範囲
 LABEL = {"result": "following current, NH", "result_0": "still water, NH", "result_c": "opposing current, NH",
-         "result_h": "following current, hydrostatic", "result_hc": "opposing current, hydrostatic"}
+         "result_h": "following current, hydrostatic", "result_hc": "opposing current, hydrostatic",
+         "result_adv": "following current, NH + advective terms", "result_c_adv": "opposing current, NH + advective terms"}
 
 
 def amp40(here, name):
@@ -53,6 +63,7 @@ def main():
             nfail += 1
 
     print("== nhcurrent: wavenumber of a linear wave on a uniform current against the dispersion relations")
+    kmeas = {}
     for name in K_TOL:
         rdir = os.path.join(here, name)
         if not os.path.isdir(os.path.join(rdir, "probes")):
@@ -60,7 +71,8 @@ def main():
             continue
         u0, sgn, t1, t2, model = cur.CASES[name]
         x, km, amp, chg = cur.analyze(rdir, u0, sgn, t1, t2)
-        kth = {m: abs(cur.solve_k(u0, sgn, m)) for m in cur.MODELS}
+        kth = {m: abs(cur.solve_k(u0, sgn, m)) for m in cur.ALL_MODELS}
+        kmeas[name] = km
         dev = km / kth[model] - 1.0
         check(abs(dev) <= K_TOL[name],
               f"{LABEL[name]}: k = {km:.4f} /m, {model} relation {kth[model]:.4f} /m "
@@ -71,6 +83,18 @@ def main():
                   f"{LABEL[name]}: shift from the relation in the frame moving with the flow "
                   f"({kth['nh_gal']:.4f} /m) is {r:.2f} of the shift the scheme predicts "
                   f"(limit {SHIFT[0]:g}-{SHIFT[1]:g})")
+    print("== nhcurrent: effect of the advective terms of the vertical acceleration (f_nh_advection = 1) on the wavenumber")
+    for name, base in ADV_PAIRS.items():
+        if name not in kmeas or base not in kmeas:
+            check(False, f"{LABEL[name]}: {name}/probes or {base}/probes not found (run ./Run_theory.sh)")
+            continue
+        u0, sgn = cur.CASES[name][:2]
+        k_adv, k_off = abs(cur.solve_k(u0, sgn, "nh_adv")), abs(cur.solve_k(u0, sgn, "nh"))
+        r = (kmeas[name] - kmeas[base]) / (k_adv - k_off)
+        check(ADV_SHIFT[0] <= r <= ADV_SHIFT[1],
+              f"{LABEL[name]}: measured wavenumber changes by {kmeas[name] - kmeas[base]:+.4f} /m with the terms "
+              f"({kmeas[base]:.4f} -> {kmeas[name]:.4f}), {r:.2f} of the difference of the two relations "
+              f"({k_off:.4f} -> {k_adv:.4f}; limit {ADV_SHIFT[0]:g}-{ADV_SHIFT[1]:g})")
     print("== nhcurrent: change of the amplitude with the time step against the linear analysis of the time stepping")
     for name, half in cur.DT_PAIRS.items():
         a1, a2 = amp40(here, name), amp40(here, half)

@@ -660,7 +660,8 @@ in Part I of the user's guide.
 
 <a id="uc-dispersive"></a>**Dispersive tsunamis and waves (soliton fission of river tsunamis, undular bores, solitary waves, near field of short sources and slides)**
 - The non-hydrostatic correction f_nonhydrostatic (research option; hydrostatic by default), with the bed-slope term f_nh_slope,
-  the moving-bed acceleration term f_nh_bottom and the breaking switch f_nh_breaking as needed. Grids of 1/4-1/8 of the depth
+  the moving-bed acceleration term f_nh_bottom, the advective terms of the vertical acceleration f_nh_advection and the
+  breaking switch f_nh_breaking as needed. Grids of 1/4-1/8 of the depth
   and a Courant number ≲ 0.1 are a guide. f_nh_adaptive = 1 solves only where needed.
 - The dispersion relation is that of one-layer theory (valid for kH ≲ 2). Breaking run-up comes out +8 % against the empirical
   law with the breaking switch, the eddy viscosity nh_break_visc and friction. The first wave of bores has limits

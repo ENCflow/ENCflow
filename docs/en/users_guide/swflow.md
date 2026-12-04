@@ -262,7 +262,9 @@ flat-bed one-layer model).
   run-up add `nh_break_visc = 1.44` and friction n ≈ 0.01 and check
   convergence at Courant ≲ 0.1 and Δx ≲ H/8. `f_nh_slope = 1` for abrupt
   bathymetry (shelves, submarine landslides), `f_nh_bottom = 1` for the
-  near field of landslide tsunamis.
+  near field of landslide tsunamis. `f_nh_advection = 1` to correct the speed
+  of short waves travelling against a current and of large-amplitude waves
+  (solitary waves, the lead wave of undular bores).
 - **Where it degrades to hydrostatic automatically**: depth below nh_hmin,
   the sea mask, levee walls, sub-grid channel width and cross-section,
   building-occupied cells, breaking cells, the neighbourhood of forced
@@ -307,6 +309,8 @@ flat-bed one-layer model).
 | nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Dissipates through the [diffusion term](diffusion.md) (§6) |
 | f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry; about twice the iterations (§7) |
 | f_nh_bottom | 0 | moving-bottom acceleration term. 1: for the near field of landslide tsunamis (one-layer approximation of the Kajiura filter); acts on f_bedslide, fn_bedmotion, morphological change and API updates of z (§7) |
+| f_nh_advection | 0 | advective terms of the vertical acceleration. 1: includes the part of the vertical acceleration carried by the flow (flat-bed form); changes the speed of short waves on a current and of large-amplitude waves (solitary waves, the lead wave of undular bores) (§7) |
+| nh_adv_gmax | 0.5 | cap on the vertical acceleration made by the advective terms of f_nh_advection = 1 (in multiples of the gravitational acceleration; 0: no cap) (§7) |
 
 ## Recommended values by pattern
 

@@ -20,7 +20,8 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   │      m_swflow_enc + submodule: _adv(移流) _bc(境界) _channel(河道・堤防) _diff(拡散)
   │                     _nh(1 層非静水圧補正。f_nonhydrostatic。静水圧ステップを predictor に
   │                         した射影。活性集合・砕波スイッチ・底面勾配項・動く底面の加速度項
-  │                         f_nh_bottom を含む。状態・ソルバ・診断は submodule 私有。§69)
+  │                         f_nh_bottom・鉛直加速度の移流項 f_nh_advection を含む。状態・ソルバ・
+  │                         診断は submodule 私有。§69・§165)
   │    m_gwflow      地下水の切替器(鉛直は排他: bucket / greenampt。
   │                  加算: lateral / layer2 / conduit(管路連続体層)/
   │                  pump(井戸揚水シンク)/ frost(凍土の浸透抑制)/

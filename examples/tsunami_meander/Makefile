@@ -3,6 +3,7 @@
 #   make run      既定の 7 構成(蛇行度 1.10 の水路の 3 構成、直線水路と蛇行度 1.25 の水路の各 2 構成)を順に計算する
 #   make sens     感度の 12 構成(砕波スイッチ・初期の段差をなだらかにした計算・砕波段波の非静水圧・エッジ水深・
 #                 水路を 30° 回した配置・格子間隔)を計算する
+#   make adv      鉛直加速度の移流項(f_nh_advection = 1)を入れた非静水圧の 5 構成を計算する
 #   make figs     図と数表(plot_results.py。日英)
 #   make clean    リンクと生成物を削除する(data_kobayashi/ は残す)
 # data_kobayashi/ は論文の PDF から extract_figs.py で読み取った実験値(PDF が要るのはその読み取りだけ。README)
@@ -12,6 +13,7 @@ BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= bk_h ub_h ub_nh str_h str_nh s125_h s125_nh
 SENS	= str_nhb str_nhb2 str_nh_s str_nhb_s bk_nh bk_h_c1 bk_h_r30 ub_nh_r30 bk_h_d4 ub_nh_d4 bk_h_d1 ub_nh_d1
+ADVS	= str_nha str_nhas s125_nha ub_nha bk_nha
 INPUTS	= geoinfo_s110.txt geoinfo_s125.txt geoinfo_str.txt
 
 all: links inputs
@@ -74,6 +76,25 @@ sens: all
 	    echo "== wrk_param_$$r.txt"; ./encflow wrk_param_$$r.txt > Screen_$$r.log 2>&1 || exit 1; tail -n 1 Screen_$$r.log; \
 	done
 
+# 鉛直加速度の移流項(f_nh_advection = 1)を入れた構成の param(wrk_param_*.txt)は、非静水圧の param から作る。
+#   str_nha    直線水路の波状段波
+#   str_nhas   同、底面勾配項(f_nh_slope = 1)も入れる
+#   s125_nha   蛇行度 1.25 の水路の波状段波
+#   ub_nha     蛇行度 1.10 の水路の波状段波
+#   bk_nha     蛇行度 1.10 の水路の砕波段波(移流項なしの bk_nh は make sens)
+adv: all
+	@for r in str s125 ub; do \
+	    sed -e "s/result_$${r}_nh/result_$${r}_nha/" \
+	        -e "s/^  f_nonhydrostatic = 1.*/  f_nonhydrostatic = 1\n  f_nh_advection = 1/" param_$${r}_nh.txt > wrk_param_$${r}_nha.txt; \
+	done
+	sed -e "s/result_str_nh/result_str_nhas/" \
+	    -e "s/^  f_nonhydrostatic = 1.*/  f_nonhydrostatic = 1\n  f_nh_advection = 1\n  f_nh_slope = 1/" param_str_nh.txt > wrk_param_str_nhas.txt
+	sed -e "s/result_ub_nh/result_bk_nha/" -e "s/initial_s110_ub/initial_s110_bk/" \
+	    -e "s/^  f_nonhydrostatic = 1.*/  f_nonhydrostatic = 1\n  f_nh_advection = 1/" param_ub_nh.txt > wrk_param_bk_nha.txt
+	@for r in $(ADVS); do \
+	    echo "== wrk_param_$$r.txt"; ./encflow wrk_param_$$r.txt > Screen_$$r.log 2>&1 || exit 1; tail -n 1 Screen_$$r.log; \
+	done
+
 figs:
 	python3 plot_results.py
 	python3 plot_results.py en
@@ -85,4 +106,4 @@ clean:
 	rm -f encflow encflow_mpi Screen_*.log wrk_*
 	rm -f mask_*.txt z_*.txt e_*.txt geoinfo_*.txt initial_*.txt record_*.txt probes_*.csv
 
-.PHONY: all links inputs run sens figs install clean
+.PHONY: all links inputs run sens adv figs install clean

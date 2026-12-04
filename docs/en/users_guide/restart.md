@@ -92,6 +92,11 @@ claim about statistics, entire logs, or every combination of features.
   save its breaking-flag history. The first restored step is judged without
   history, so the run does not agree with an uninterrupted run if any cell was
   breaking at the saved time ([nonhydrostatic](nonhydrostatic.md)).
+- The advective terms of the nonhydrostatic vertical acceleration,
+  `f_nh_advection = 1`, do not save the terms of the previous step. The first
+  restored step is computed without the extrapolation from the previous step,
+  so the run differs from an uninterrupted run by that much
+  ([nonhydrostatic](nonhydrostatic.md) §7).
 - In a configuration where the reference level of the long-wave radiation
   boundary (type 2) is derived automatically from the initial level
   (`bc_eta_*` unspecified and f_htype 0, 1 or 3), the restarted run derives

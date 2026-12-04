@@ -199,6 +199,10 @@ module list_enc
                                               !   圧力項 (φ/h)∇(h+2z_b) を含む(Version 2))
     integer :: f_nh_bottom = 0                ! 動く底面の加速度項 (0: なし, 1: 底面の鉛直加速度 z̈_b を NH の源項に加える。
                                               !   bedslide・geomorph・lavaflow・API の z 更新に効く。plan §16)
+    integer :: f_nh_advection = 0             ! 鉛直加速度の移流項 (0: 省く(φ = β∇·a), 1: 入れる(φ = β[∇·a + u·∇(∇·u) − (∇·u)²]。
+                                              !   流れの上の波と振幅の大きい波の速さが変わる。developer.md §165)
+    real :: nh_adv_gmax = 0.5                 ! 移流項が作る鉛直加速度 (h/2)|u·∇(∇·u) − (∇·u)²| の上限(重力加速度の倍数。
+                                              !   0: 上限なし)。壁の角などの局所の値が解を壊さないための上限(§165)
   end type
 
 
@@ -263,6 +267,8 @@ subroutine list_enc_read(p, list)
   integer :: nh_bc_margin               ! 強制境界から静水圧のままにするセル数
   integer :: f_nh_slope                 ! NH の底面勾配項 (0/1)
   integer :: f_nh_bottom                ! NH の動く底面の加速度項 (0/1)
+  integer :: f_nh_advection             ! NH の鉛直加速度の移流項 (0/1)
+  real :: nh_adv_gmax                   ! 移流項が作る鉛直加速度の上限(g の倍数)
   integer :: un
   integer :: ios
   character(len=1024) :: iom
@@ -277,7 +283,7 @@ subroutine list_enc_read(p, list)
                       f_nh_adaptive, nh_detector, nh_chi_on, nh_margin, nh_amin, nh_arel, &
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
-                      f_nh_bottom, wf_break_visc
+                      f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
@@ -324,6 +330,8 @@ subroutine list_enc_read(p, list)
   nh_bc_margin = list%nh_bc_margin
   f_nh_slope = list%f_nh_slope
   f_nh_bottom = list%f_nh_bottom
+  f_nh_advection = list%f_nh_advection
+  nh_adv_gmax = list%nh_adv_gmax
 
   ! ネームリストにありながらファイルに記述のなかった変数は、
   ! 事前に保存されていた値がそのまま保持される
@@ -377,6 +385,8 @@ subroutine list_enc_read(p, list)
   list%nh_bc_margin = nh_bc_margin
   list%f_nh_slope = f_nh_slope
   list%f_nh_bottom = f_nh_bottom
+  list%f_nh_advection = f_nh_advection
+  list%nh_adv_gmax = nh_adv_gmax
 
 end subroutine
 

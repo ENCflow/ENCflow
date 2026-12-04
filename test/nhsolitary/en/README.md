@@ -20,6 +20,11 @@ Theory). Part of the growth of the crest comes from the time step: with half the
 times (see Results). In the hydrostatic configuration (`param_h.txt`; not judged) the front steepens into a bore, and
 the crest drops to 0.86 times by 60 s.
 
+With the advective terms of the vertical acceleration (`f_nh_advection = 1`; not judged), the speed of the solitary
+wave of large amplitude, a/H = 0.28, comes within −0.15 to −0.42 % of the fully nonlinear relation
+$`\sqrt{g(H + \bar a)}`$ (−0.9 to −1.2 % without the terms). The part of the growth of the crest that comes from the
+time step becomes 1.2–1.5 times that of the runs without the terms (see Results).
+
 ## Setup
 
 ![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.png)
@@ -115,6 +120,24 @@ layer-averaged vertical acceleration that is carried by the flow
 travels slower by that much. `Solitary.py` puts the mean crest height over 5–60 s, $`\bar a`$, into this relation and
 prints the speed in the column `c_1L`.
 
+With the advective terms of the vertical acceleration (`f_nh_advection = 1`; §7 of the same chapter), which put the
+omitted part back, the speed follows the relations below ($`\varepsilon = a/H`$; derived for ENCflow; developer.md
+§165.7).
+
+```math
+\frac{c_{1L}^2}{gH} = \frac{2\,\bigl[\varepsilon - \ln(1 + \varepsilon)\bigr]}{\ln(1 + \varepsilon) - (1 - s^2)/2}
+\quad(\text{with the advective terms}),
+\qquad
+\frac{c_{1L}^2}{gH} = 1 + \varepsilon
+\quad(\text{with the advective and bed-slope terms})
+```
+
+With the advective terms $`c_{1L}/\sqrt{gH}`$ is 1.0484 at a/H = 0.1 and 1.1286 at 0.28, 0.04 % and 0.25 % below
+$`\sqrt{1 + a/H}`$ (0.15 % and 1.02 % for the default equations). With the bed-slope terms as well, the relation is the
+speed $`\sqrt{g(H + a)}`$ of the solitary wave of the fully nonlinear, weakly dispersive equations (the Serre
+equations[^serre53]). `python3 Solitary.py --adv` (`--slope --adv` for a run that also has the bed-slope terms) prints
+`c_1L` from these relations.
+
 **Hydrostatic case.** Without dispersion, the deeper crest travels faster ($`\sqrt{gh} + u`$), and the front steepens
 into a bore. Energy is lost numerically at the front of the bore, and the crest drops.
 
@@ -141,7 +164,7 @@ initial maximum in row 17 (0.0999 m; 0.1 % lower than a because the crest x₀ =
 | $`a`$, $`a_0`$, $`a(t)`$ | amplitude of the solitary wave (0.1), initial crest height in row 17, crest height at time t | m |
 | $`k`$ | width coefficient of the solitary wave | 1/m |
 | $`c`$, $`c_0`$, $`c_{\rm fit}`$ | speed of the solitary wave, $`\sqrt{gH}`$, computed speed of the crest | m/s |
-| $`c_{1L}`$, $`s`$, $`\bar a`$ | speed of a solitary wave of the one-layer model, $`H/(H + a)`$, mean crest height over 5–60 s | m/s, —, m |
+| $`c_{1L}`$, $`s`$, $`\varepsilon`$, $`\bar a`$ | speed of a solitary wave of the one-layer model, $`H/(H + a)`$, $`a/H`$, mean crest height over 5–60 s | m/s, —, —, m |
 | $`\gamma`$ | dispersion coefficient (surface waves 1/6, one-layer model 1/8) | — |
 | $`s`$, $`a_1`$, $`a_2`$ | eigenvalue quantity of inverse scattering, heights of the leading and second solitary waves | —, m, m |
 | $`\beta`$ | $`h^2/4`$ (coefficient of the one-layer model) | m² |
@@ -205,7 +228,8 @@ added or rewritten.
 solitary wave of large amplitude, a/H = 0.28 (set `f_user_routine` to `"wave_solitary28"` in `param.txt`;
 $`a_0`$ = 0.2791 m) (not judged). $`\bar a`$ is the mean crest height over 5–60 s, and $`c_{1L}`$ is the speed given by
 the formula of the Theory section for $`\bar a`$ (for the row with the bed-slope terms, the formula with the bed-slope
-terms; `python3 Solitary.py --slope`).
+terms; `python3 Solitary.py --slope`). The rows with the advective terms are runs with `f_nh_advection = 1` added to
+`&list_enc` of `param.txt`, and their $`c_{1L}`$ is the formula with the advective terms (`python3 Solitary.py --adv`).
 
 | Amplitude | Δt (s) | $`c_{\rm fit}`$ (m/s) | $`\bar a/a_0`$ | $`c_{\rm fit}/c_{1L}`$ | $`c_{\rm fit}/\sqrt{g(H + \bar a)}`$ | $`a/a_0`$ (20, 40, 60 s) |
 |---|---:|---:|---:|---:|---:|---|
@@ -216,6 +240,11 @@ terms; `python3 Solitary.py --slope`).
 | same | 0.01 | 3.5083 | 1.009 | 1.0002 | 0.9899 | 1.005, 1.010, 1.020 |
 | same | 0.005 | 3.5039 | 0.989 | 1.0008 | 0.9908 | 0.991, 0.988, 0.984 |
 | a/H = 0.28, bed-slope terms (`f_nh_slope = 1`) | 0.02 | 3.5206 | 1.042 | 0.9987 | 0.9898 | 1.022, 1.051, 1.088 |
+| a/H = 0.1, advective terms (`f_nh_advection = 1`) | 0.02 | 3.2939 | 1.059 | 1.0010 | 1.0006 | 1.047, 1.072, 1.086 |
+| a/H = 0.28, advective terms | 0.02 | 3.5656 | 1.105 | 0.9987 | 0.9958 | 1.072, 1.123, 1.182 |
+| same | 0.01 | 3.5468 | 1.038 | 1.0003 | 0.9977 | 1.032, 1.042, 1.053 |
+| same | 0.005 | 3.5388 | 1.009 | 1.0010 | 0.9985 | 1.014, 1.009, 1.004 |
+| a/H = 0.28, advective and bed-slope terms | 0.02 | 3.5697 | 1.089 | 0.9986 | 0.9986 | 1.057, 1.108, 1.162 |
 
 - **Speed.** The crest travels 197.4 m in 60 s and is 0.40 m (1.6 cells) ahead of the speed $`\sqrt{g(H + a_0)}`$
   (Figure 2 (d)). Because the crest grows during the run, the comparison with a relation for the same height uses the
@@ -237,6 +266,28 @@ terms; `python3 Solitary.py --slope`).
   $`c_{1L}`$ within 0.14 % for every time step ($`c_{\rm fit}`$ changes only as much as $`\bar a`$ changes with the
   time step), and for a/H = 0.28 it is 0.9–1.2 % slower than $`\sqrt{g(H + \bar a)}`$. The run with the bed-slope
   terms also agrees with the formula with the bed-slope terms, to −0.13 %.
+- **Advective terms of the vertical acceleration.** The runs of a/H = 0.28 with `f_nh_advection = 1` agree with
+  $`c_{1L}`$ of the formula with the advective terms to −0.13 %, +0.03 % and +0.10 % for Δt = 0.02, 0.01 and 0.005 s,
+  and are 0.42 %, 0.23 % and 0.15 % slower than $`\sqrt{g(H + \bar a)}`$ (0.9–1.2 % without the terms). With the
+  omitted part put back, the speed of a solitary wave of large amplitude comes close to the fully nonlinear relation.
+  The run that also has the bed-slope terms is −0.14 % from $`\sqrt{g(H + \bar a)}`$. For a/H = 0.1 the speed is
+  +0.10 % from the formula with the advective terms and +0.06 % from $`\sqrt{g(H + \bar a)}`$; at this amplitude the
+  relations differ too little (0.04 %) to be told apart.
+  - The part of the growth of the crest that comes from the time step is larger with the advective terms. The crest
+    of a/H = 0.28 at 60 s is 1.182, 1.053 and 1.004 times for Δt = 0.02, 0.01 and 0.005 s, and the extrapolation to a
+    zero time step with a quadratic in the time step through the three values is 0.965 times (without the terms:
+    1.101, 1.020 and 0.984 times, extrapolation 0.951 times; derived quantities). The difference from the
+    extrapolation is 0.217 for Δt = 0.02 s (0.150 without the terms) and 0.039 for 0.005 s (0.033), 1.2–1.5 times as
+    large. For linear waves on a uniform current the growth of a wave travelling with the current hardly changes
+    with the terms (Theory section of [test/nhcurrent](../../nhcurrent/en/README.md); +0.0108 /s against
+    +0.0109 /s), so why the difference opens for waves of large amplitude is not understood
+    ([open item 00bk](../../../docs/handoff/00bk.md)).
+  - For a/H = 0.1 at 60 s the crest is 1.086 times, the RMS difference of the profile 0.040 and the trailing wave
+    0.046, departing more from the initial profile than the run without the terms (1.076, 0.033, 0.036). No runs with
+    other time steps were made at this amplitude, so the part caused by the time step has not been separated.
+  - The CG iterations are 29–30 on average and at most 30–31, the same as without the terms (71 on average and at
+    most 74 with the bed-slope terms as well). The limit on the advective terms (`nh_adv_gmax`) did not act on any
+    cell in any of the runs.
 - **Shape.** The crest keeps growing (1.076 times at 60 s; `h_max` in `Log.txt` still rises by 0.0001 m per second at
   60 s). Without the part caused by the time step it is about 1.037 times at 60 s (a derived quantity, extrapolated
   from the three time steps of the table above), short of the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
@@ -272,6 +323,10 @@ terms; `python3 Solitary.py --slope`).
 - The crest height changes with the time step ("Time step" in Results). The evolution of the crest height in the
   regression configuration (Courant number 0.29) includes the part caused by the time step. Convergence with the grid
   spacing is not tested here.
+- The runs with the advective terms of the vertical acceleration (`f_nh_advection = 1`) only compare two amplitudes,
+  a/H = 0.1 and 0.28, on this grid, and are not judged. The speed of a solitary wave of large amplitude comes close
+  to the fully nonlinear relation, but the part of the growth of the crest that comes from the time step is larger
+  than without the terms (see Results).
 - The dispersion coefficient of the one-layer model is 1/8, smaller than the 1/6 of surface waves, so in the KdV
   approximation a solitary wave of the same height is narrower by a factor of $`\sqrt{4/3}`$. If a laboratory solitary
   wave (KdV-type profile) is given, its height changes by a few percent during the computation, and it leaves small
@@ -294,6 +349,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ./encflow param_h.txt && ./encflow param_a.txt   # configurations outside Run.sh (not judged; CPU about 3 and 4 min)
 python3 Solitary.py # table of speed, height and profile for result, result_h and result_a
                     # other time steps and amplitudes: change dt and f_user_routine in param.txt and run (table in Results)
+                    # advective terms of the vertical acceleration: add f_nh_advection = 1 to &list_enc of param.txt, run,
+                    # and summarize with python3 Solitary.py --adv (--slope --adv for a run that also has the bed-slope terms)
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
@@ -306,20 +363,22 @@ CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.
 | `param_h.txt`, `param_a.txt` | hydrostatic and active-set configurations (not judged) |
 | `Run.sh`, `Run_MPI.sh` | run and compare with the reference |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
-| `Solitary.py` | table of crest position and height, speed, the solitary-wave speed of the one-layer model `c_1L`, RMS difference of the profile and trailing wave (`--slope` uses the formula with the bed-slope terms) |
+| `Solitary.py` | table of crest position and height, speed, the solitary-wave speed of the one-layer model `c_1L`, RMS difference of the profile and trailing wave (`--slope` uses the formula with the bed-slope terms, `--adv` the formula with the advective terms of the vertical acceleration) |
 | `Fig.py` | Figures 1 and 2 |
 | `result/` | results (`Log.txt`, depth distributions `H00NN.txt` and their times `FILENUMBER.csv`, probes `probes/`); the number of CG iterations is at the end of `Screen.log` |
 
 ## Related documents
 
-- [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §1 (frequency dispersion), §2 (equations and dispersion relation of the one-layer model), §5 (active set), §7 (bed-slope terms)
+- [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §1 (frequency dispersion), §2 (equations and dispersion relation of the one-layer model), §5 (active set), §7 (bed-slope terms, advective terms of the vertical acceleration)
 - [The shallow water equations](../../../docs/en/users_guide/shallow_water.md) §10 (limits of the hydrostatic approximation)
 - developer.md §69.3 (record of this test), §69.2 (active set), §69.5 (bed-slope terms), §68.7 (`f_hcap_upwind = 2`),
-  §165 (solitary-wave speed of the one-layer model, and the change of amplitude caused by the time step)
+  §165 (solitary-wave speed of the one-layer model, the change of amplitude caused by the time step, and the
+  advective terms of the vertical acceleration)
 - [ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (how the first-order accuracy in time shows up)
 - [test/nhwave_nh](../../nhwave_nh/en/README.md) (linear standing wave), [test/nhbore](../../nhbore/en/README.md), [test/nhshelf](../../nhshelf/en/README.md),
   [test/nhbreak](../../nhbreak/en/README.md), [test/nhcurrent](../../nhcurrent/en/README.md)
-- [Open item 00af](../../../docs/handoff/00af.md) (lower non-hydrostatic waves in the rows along a wall)
+- [Open item 00af](../../../docs/handoff/00af.md) (lower non-hydrostatic waves in the rows along a wall),
+  [00bk](../../../docs/handoff/00bk.md) (what remains for the advective terms of the vertical acceleration)
 
 ## References
 
@@ -327,3 +386,4 @@ CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.
 [^sz03]: Stelling, G. S. and Zijlema, M. (2003): An accurate and efficient finite-difference algorithm for non-hydrostatic free-surface flow with application to wave propagation. *Int. J. Numer. Meth. Fluids*, 43, 1–23.
 [^dd91]: Dean, R. G. and Dalrymple, R. A. (1991): *Water Wave Mechanics for Engineers and Scientists*. World Scientific, Singapore. (the dispersion relation of surface waves, and the shallow- and deep-water classification)
 [^dj89]: Drazin, P. G. and Johnson, R. S. (1989): *Solitons: An Introduction*. Cambridge University Press, Cambridge. (the inverse scattering method for the KdV equation, and the solitary waves left by a sech² initial condition)
+[^serre53]: Serre, F. (1953): Contribution à l'étude des écoulements permanents et variables dans les canaux. *La Houille Blanche*, (3), 374–388; (6), 830–872. (The fully nonlinear, weakly dispersive one-layer equations and their solitary wave)

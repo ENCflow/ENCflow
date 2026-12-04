@@ -344,6 +344,16 @@
                             !   Acts on landslide tsunamis (f_bedslide), landform
                             !   evolution, lava flows and z updates through the API.
                             !   Near-field waveforms of short landslides b/H <~ 2)
+  !f_nh_advection = 0       ! advective terms of the vertical acceleration (0: left out
+                            !   (default), 1: adds the part of the vertical acceleration
+                            !   carried by the flow, u.grad(div u) - (div u)^2, to the NH
+                            !   source term (flat-bed form). Changes the speed of short
+                            !   waves on a current and of waves of large amplitude
+                            !   (solitary waves, the leading wave of an undular bore))
+  !nh_adv_gmax = 0.5        ! upper limit of the vertical acceleration made by the
+                            !   advective terms of f_nh_advection = 1 (in multiples of the
+                            !   gravitational acceleration. 0: no limit. A numerical
+                            !   setting for the corners of walls)
 
   ! ---- Miscellaneous ----
   !f_rivermouth_drop = 0    ! overfall from the river mouth to the sea (old

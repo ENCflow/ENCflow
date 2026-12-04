@@ -204,6 +204,8 @@ module m_swflow_enc
     integer :: nh_bc_margin = 0               ! 強制境界から静水圧のままにするセル数(0: 2H/Δx から自動)
     integer :: f_nh_slope = 0                 ! 底面勾配項 (0: Version 1 平坦床, 1: Version 2)
     integer :: f_nh_bottom = 0                ! 動く底面の加速度項 (0: なし, 1: z̈_b を NH の源項に。plan §16)
+    integer :: f_nh_advection = 0             ! 鉛直加速度の移流項 (0: 省く, 1: u·∇(∇·u) − (∇·u)² を右辺に足す。§165)
+    real :: nh_adv_gmax = 0.5                 ! 移流項が作る鉛直加速度の上限(g の倍数。0: 上限なし)
     real, allocatable :: nh_nub(:,:)          ! 砕波域の渦粘性 ν_b (1:nx, jsh:jeh)。nh_break_visc > 0
                                             !   のときだけ確保。nh_project(breaking_switch)が
                                             !   担当帯に書いて halo 交換し、次ステップの
@@ -578,7 +580,10 @@ module m_swflow_enc
     real, allocatable :: diag(:,:)        ! Jacobi: 1 + β Σ w、CG: 1/β + Σ w
     real, allocatable :: rr(:,:)          ! CG 残差
     real, allocatable :: ap(:,:)          ! CG の M p
-    real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う)
+    real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う。f_nh_advection = 1 では移流項を足した値)
+    real, allocatable :: dun(:,:)         ! f_nh_advection: ステップ頭の流速の発散 D u^n (ish:ieh, jsh:jeh。NH 候補セル以外 0)
+    real, allocatable :: adv(:,:)         ! f_nh_advection + f_nh_slope: 移流項 u·∇(D u) − (D u)²(Version 2 の右辺に足す分)
+    real, allocatable :: nprv(:,:)        ! f_nh_advection: 前のステップの移流項 N^{n−1}(ish:ieh, jsh:jeh。無効なセルは nprv_none)
     real, allocatable :: work(:,:)        ! 活性集合の膨張用(0/1。halo 交換のため実数)
     real, allocatable :: brk(:,:)         ! 砕波セル(0/1。halo 交換のため実数)
     integer, allocatable :: cmask(:,:)    ! NH セル (1:nx, jsh:jeh)
@@ -607,6 +612,7 @@ module m_swflow_enc
     integer(8) :: actsum = 0              ! 活性セル数の累計(ランク局所)
     integer(8) :: brksum = 0              ! 砕波セル数の累計(ランク局所)
     integer :: nfail = 0                  ! 不収束のステップ数
+    integer(8) :: limsum = 0              ! f_nh_advection: 上限 nh_adv_gmax が働いたセル数の累計(ランク局所)
   end type
   type(t_enc_nh), allocatable :: nh_mod     ! NH の私有状態(実装は submodule m_swflow_enc_nh)
 
@@ -1081,6 +1087,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   nhp%nh_bc_margin = list%nh_bc_margin
   nhp%f_nh_slope = list%f_nh_slope
   nhp%f_nh_bottom = list%f_nh_bottom
+  nhp%f_nh_advection = list%f_nh_advection
+  nhp%nh_adv_gmax = list%nh_adv_gmax
   select case (opt%f_diffusion_term)
     case (0)      ! 無効
     case (1)      ! 定数モデル

@@ -113,11 +113,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "1c4839214deaae77b022c005521a7bb4a56915609b621002da4d7817dd10b26d",
-      "target_sha256": "d3a3abe035e995a5f9b1b328d6c33cf36d948a5df205058f4aa1d3b9c6a1d148",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "140ea0844bb48eb812ed213d7e75d960271e4e750a61907f9df3da8fb24de35c",
+      "target_sha256": "062f210b5aa61805ca2f54945b10c2c6502e243b668bb098aed7ec9fc1e49d58",
+      "reviewer": "Claude (Claude Code session; parameter count of the full parameter index changed to 892; the changed line compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -428,9 +428,9 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "3d952364203d50f47941062a7113eabe3810079d4878376d02b08783be238eac",
-      "target_sha256": "84d6b8cf15e06e8846c64395d54d9e2e27f651e034fc2b4717b4ac6ee87f0d76",
-      "reviewer": "Claude (Claude Code session; section 2 passages on the omitted advective part of the vertical acceleration, waves on a current, waves of large amplitude and the leading wave of an undular bore added, section 8 items on bores and the time step and the verification-table rows of nhsolitary, nhbore and nhcurrent rewritten (developer.md §165); every changed passage of the English mirror compared sentence by sentence with the Japanese master, formulas, tables and numbers compared by script)",
+      "source_sha256": "208d854c574c94bcd127956081d25f03b2ddfdfeaad56ad2ba30df0e914245f6",
+      "target_sha256": "de89d612435702fe438e166cc1dbff4d69405b4cf90de9f7f066e483d2eaf562",
+      "reviewer": "Claude (Claude Code session; passages on the advective terms of the vertical acceleration f_nh_advection and the limit nh_adv_gmax in sections 2, 7 and 8 (formulas, tables of the solitary-wave speed and of the lower bound of the leading wave, cautions and limits, parameter and verification tables) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -455,11 +455,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "cabd1df3b87fb81dc1b23aacd851e33d52fa118c239c258507e66f740bab461d",
-      "target_sha256": "7430ee6be9581e51e6bf625d44088e6759323d4cbe5e9a12ef144a27e8776018",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "68f76ef74d22eec661ff7574cc85dc9a390801a3b18b76fd3696f7a093ced955",
+      "target_sha256": "251480fe1b11360d18ee7f7e4fb27e188e6182977f3427d7d112ea5020397a81",
+      "reviewer": "Claude (Claude Code session; the two new rows f_nh_advection and nh_adv_gmax and the count 892 compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "c43a97fa950869a6bdbcaf560d9a0896a14e70c3cdb40129c80d1c337c3d9e3a",
-      "target_sha256": "8472c830f8aac38be40e9639f05852f039668e75eb9d8765e2051a428e1d13b1",
-      "reviewer": "Claude (Claude Code session; mixed-size stage 2c-1 (debris flow combined with mixed grain sizes): the additions were written in Japanese and English in the same work and the changed passages compared side by side; values checked against the test runs and the source)",
+      "source_sha256": "2a1616793c46e6c7942ad391262a9423a517aa231ab7b3facdfd82c11ca16063",
+      "target_sha256": "8616b29d7a34af4f204ace03557bfbd94d42cc0942c6bb197176b66de604e10b",
+      "reviewer": "Claude (Claude Code session; the new known exception on f_nh_advection (the terms of the previous step are not saved) compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "3f85789f2038a14e289d422476baf5b254e09f88656b0200b3bf117e719c9474",
-      "target_sha256": "6952afde00e310141d0cc157ceaa968802f02a9fe28edd27dbdd7eb5439525df",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "3bd68b82a94707b5819a6d3e1bbc200e08fe75b159bf92025a5806781058a40c",
+      "target_sha256": "d23b09bdd12e809640ca14ff408a6a8466c63d7483bab5470276494543a94a44",
+      "reviewer": "Claude (Claude Code session; the sentence on f_nh_advection in the recommended combinations and the two parameter rows f_nh_advection and nh_adv_gmax compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "373afcff2ae1a349db029a7686e7eeb6519e64efd4f75e2d7edb581ad40c2028",
-      "target_sha256": "6e1d9cb1685c1c73ec4de594101e3451088a895e57b62e21e29f6cef708d7e80",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "fb008755c26ff42da435d4e74423d65029d3b47b7da800bd9139dd113e840918",
+      "target_sha256": "a6b47cc7541aa2ce7f1df58fef85c400a564569c70147dc96401feebf52e64cb",
+      "reviewer": "Claude (Claude Code session; the gist line of dispersive tsunamis and waves, with f_nh_advection added, compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -716,11 +716,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "0898b2976f4aef4ece4788d16f15deb8d7abdbc204307e26666d632409318981",
-      "target_sha256": "c5d8797228ac319695f4222bb3c8d3e57ed45b7caddb3c7302fc107865a33e92",
-      "reviewer": "Claude (Claude Code session; the scope of the recommendation f_opening_dynamic = 0 narrowed to V-shaped gullies, and the limit for valleys with a flat floor added, in both languages in the same work (comparison on the example debris_fan, developer.md §130.11); the changed passages compared side by side and their numbers checked against the comparison runs; the rest unchanged since the previous record)",
+      "source_sha256": "b3ea2c6069645ce28e82396656fb32f93f1d67c25a616c644478c88abb97e512",
+      "target_sha256": "a5f02c54d2bb7172fdfe7e22b4362ec57d0aabe8424cc3299fc9a66ddcffa04c",
+      "reviewer": "Claude (Claude Code session; the two commented-out parameters f_nh_advection and nh_adv_gmax added in both files; comments translated, names, values and the commented-out state kept; compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -941,11 +941,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "6f01dd7eb21300a46da4a4933e21629f37e746cd9e30bf4d60d6b3cd701b8802",
-      "target_sha256": "bd5d79a7f2ca609663ba113d9f4571681081cf23753d003185ba096bae54b0f9",
-      "reviewer": "Claude (Claude Code session; the retention_basin and detention_infiltration rows and chain entries compared side by side with the Japanese source)",
+      "source_sha256": "c49d72cc9f8660eff0164d4364005a016151a4abe2fbcda7743c92082da72f7e",
+      "target_sha256": "b20be24ac2cd999da841ec753a6a771380b9a46d251d597e1c957acb745d5c3e",
+      "reviewer": "Claude (Claude Code session; main-features cell of the tsunami_meander row, with f_nh_advection added, compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -5027,9 +5027,18 @@
     {
       "source": "examples/tsunami_meander/README.md",
       "target": "examples/tsunami_meander/en/README.md",
-      "source_sha256": "b65363f5c119c367b212ba566af5754dc5d07bc705f2e50bbb4b533296bd6af4",
-      "target_sha256": "3326ab00c7f2962280dce9c761a01c7cc424b0579d5cc9615732194c302a9bf8",
-      "reviewer": "Claude (Claude Code session; explanation of the growing and late first wave corrected (developer.md §165.4) and the sentence on the run with half the time step reworded: changed passages of the English mirror compared sentence by sentence with the Japanese master; the numbers 2.50, 1.7-1.8, 1.99, 2.42 and 2.40 checked in both)",
+      "source_sha256": "d916be00141e506ee4fb73a6f384adca625256f1fd5710bf29feebe65b10619e",
+      "target_sha256": "c0e89a24ca8a660f7b6fde75eff66e5ef627173aa5dc2cc1c90fcff7fdbdc2d8",
+      "reviewer": "Claude (Claude Code session; summary bullet, conclusion, settings row, make adv line, the new section on the runs with the advective terms of the vertical acceleration (tables and bullets) and the limits compared passage by passage with the Japanese master; numbers cross-checked against Table 8 of plot_results.py)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "examples/tsunami_meander/figs/advection.png",
+      "target": "examples/tsunami_meander/en/figs/advection.png",
+      "source_sha256": "47059e8afb6c230037c2db94faed0e95ce6a6e8c4118a941bff4056b8470b044",
+      "target_sha256": "f8c08a45ef7a8fd8d6002f8eb99f64e9c3aac26193410ae39c3ae83bda605614",
+      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -5243,9 +5252,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "a87bc5a1ae3e6dab2e8986e142e4701089c48cd7376a7eec4285764cd5db3486",
-      "target_sha256": "189acaa06a6ec9116fc5f409c36abaf4d9e9f9d9b68264cca7de4a67553cbde3",
-      "reviewer": "Claude (Claude Code session; nhcurrent row reworded to the dispersion relation of the scheme; the changed row compared with the Japanese master)",
+      "source_sha256": "780d1d6e3f5996f6fd8684c7a1d8b99adac62b591b47a3b7c6833b50928c92ef",
+      "target_sha256": "fb74f9b6fd1df02b882e5e5c4ea099d36b7484a4a0e4f9671ca76122918ebeb4",
+      "reviewer": "Claude (Claude Code session; main-features cell of the nhcurrent row, with f_nh_advection added, compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7520,9 +7529,9 @@
     {
       "source": "test/nhbore/README.md",
       "target": "test/nhbore/en/README.md",
-      "source_sha256": "4f8f92881633bc0df93510c10a232944ece666d66847121de34e2acb8d9f825a",
-      "target_sha256": "75f84a59a1f07433cd905e2de14466029f68d74df7a755319242e3cabc93c524",
-      "reviewer": "Claude (Claude Code session; fully nonlinear theory value, lower bound of the leading wave, rows and table for half and a quarter of the time step and the corrected reading of the growth beyond 2a added (developer.md §165.4, §165.5); changed passages of the English mirror compared sentence by sentence with the Japanese master, tables and numbers compared by script)",
+      "source_sha256": "c803faf661de6105f8d1004ea36ec5730171a1852e3827a8c1b137c66bccc086",
+      "target_sha256": "dbf8a2e9ecc8133884f6c85e20857bf061640f2ed33263ea51d4e951641fc486",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_nh_advection = 1 (summary paragraph, configuration note, lower bound, result rows, second time-step table, result and limit bullets, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7664,18 +7673,18 @@
     {
       "source": "test/nhcurrent/README.md",
       "target": "test/nhcurrent/en/README.md",
-      "source_sha256": "e3ad178ed6f6cbb79d276e2fa7c10de2670aad20aca623c6e745534c312cb590",
-      "target_sha256": "cbdaaa23cc09f8b51255ca3b8fc7899bca4be96f6e2ea68fd7828040889e39d2",
-      "reviewer": "Claude (Claude Code session; README rewritten to compare with the dispersion relation of the scheme and to add the opposing-current, still-water and half-time-step configurations (developer.md §165.2, §165.3, §165.5); heading, formula, table, figure, footnote and number parity of the English mirror checked by script and the text compared section by section; pass criteria compared with Check_nhcurrent.py, numbers traced to the Check_nhcurrent.py and Current.py output of this session's runs)",
+      "source_sha256": "f027351f2eeabdd579c6699100574fb1e0874479d7ebdfe5d4ecc1633d8facd8",
+      "target_sha256": "2710626dc9c12b1f5f12cfca4ed19a2e09a5ec7bf2f530fbd19fd725dd264978",
+      "reviewer": "Claude (Claude Code session; passages on the three configurations with f_nh_advection = 1 (dispersion relation and amplitude formula with the terms, tables, the fourth check, results, limits, files) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhcurrent/figs/dispersion.png",
       "target": "test/nhcurrent/en/figs/dispersion.png",
-      "source_sha256": "075572f3df4550b7dcc03fdb6c520d19bce1bc22f7b007c26038e229378d0b9a",
-      "target_sha256": "df27aedd099d8d3b8fb9ca2da8d6f278242a1c3b7b5d22af54e4261be39aac74",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
+      "source_sha256": "3690771f32bfdbd1c9fe4c6258449264fc327433796bd9d4bbcf4ba5d7f7bab3",
+      "target_sha256": "6760139a0945185dc5b7cbc0d154ea99d84c5e9225c050f4523ad9e3cc4d32f5",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results with the two configurations with the advective terms added; viewed the two images side by side: same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7736,9 +7745,9 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "2cf32f98d3ce0e547e104228ff46eeb13e79a69db52252d127f9b0d32747aaac",
-      "target_sha256": "4d0f5f94904953379d8a03e91e6172f8673cbbcb17b008a9157aaf598b2af3b4",
-      "reviewer": "Claude (Claude Code session; speed compared with the solitary-wave formula of the one-layer model, table of time steps and amplitudes and the items on the time step added (developer.md §165.4, §165.5); changed passages of the English mirror compared sentence by sentence with the Japanese master, tables and numbers compared by script)",
+      "source_sha256": "9a34478c0efaa95a6983b5c89270d118bfe02c33324a9280a58783fac7a68456",
+      "target_sha256": "194e64582ad8e88272f524a53fabbd20f135045b465b39ef8b0f191b67cd27da",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_nh_advection = 1 (summary paragraph, speed formulas with the advective terms, result rows and bullets, limit, run comment, files, related documents, the Serre reference) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },

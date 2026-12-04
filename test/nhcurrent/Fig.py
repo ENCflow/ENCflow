@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """test/nhcurrent の図: 一様流の上を進む線形の波の分散関係(1 層の非静水圧補正)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/nhcurrent.png(回帰の構成の結果)・figs/dispersion.png(5 構成と理論)
+  python3 Fig.py        → figs/setup.png(配置)・figs/nhcurrent.png(回帰の構成の結果)・figs/dispersion.png(7 構成と理論)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(水路・水位規定セル・プローブ)、地形の user routine の定数(src/user_geoinfo.f90 の
 channel_slope: z = S (lx − x)、S = 2.25e-4)、西端の水位の時系列 stage_w.txt から描く。nhcurrent.png は ./Run.sh の結果
 (順流の非静水圧。result/probes の 41 点・result/Log.txt と reference/Log.txt)だけを読む。dispersion.png は
-./Run_theory.sh が回す 5 構成(result・result_0・result_c・result_h・result_hc)を読み、1 つでも無ければ描かない。
+./Run_theory.sh が回す構成のうち Δt = 0.02 s の 7 構成(result・result_0・result_c・result_h・result_hc と、鉛直加速度の
+移流項つきの result_adv・result_c_adv)を読み、1 つでも無ければ描かない。
 波数の測り方と理論の波数は Current.py(CASES・analyze・solve_k・omega_k・enc_lambda)と同じにする。
 """
 import glob
@@ -367,29 +368,33 @@ def result():
     print('Log worst quanta per column:', dict(zip(LOG_COLS, worst)) if worst else (nrun, nref))
 
 
-# 5 構成: (結果のディレクトリ, 名前, 色(流れごと), 非静水圧か)
-CONFIGS = [('result', T('順流・非静水圧', 'following, NH'), F.SERIES[0], True),
-           ('result_0', T('静水・非静水圧', 'still, NH'), F.SERIES[1], True),
-           ('result_c', T('逆流・非静水圧', 'opposing, NH'), F.SERIES[2], True),
-           ('result_h', T('順流・静水圧', 'following, hydrostatic'), F.SERIES[0], False),
-           ('result_hc', T('逆流・静水圧', 'opposing, hydrostatic'), F.SERIES[2], False)]
+# 7 構成: (結果のディレクトリ, 名前, 色(流れごと), 種類)。種類は 'nh' = 非静水圧(丸)、'adv' = 非静水圧 + 鉛直加速度の
+# 移流項(菱形)、'hydro' = 静水圧(白抜きの四角)
+CONFIGS = [('result', T('順流・非静水圧', 'following, NH'), F.SERIES[0], 'nh'),
+           ('result_0', T('静水・非静水圧', 'still, NH'), F.SERIES[1], 'nh'),
+           ('result_c', T('逆流・非静水圧', 'opposing, NH'), F.SERIES[2], 'nh'),
+           ('result_adv', T('順流・移流項つき', 'following, NH + adv.'), F.SERIES[0], 'adv'),
+           ('result_c_adv', T('逆流・移流項つき', 'opposing, NH + adv.'), F.SERIES[2], 'adv'),
+           ('result_h', T('順流・静水圧', 'following, hydrostatic'), F.SERIES[0], 'hydro'),
+           ('result_hc', T('逆流・静水圧', 'opposing, hydrostatic'), F.SERIES[2], 'hydro')]
+KIND_LS = {'nh': '-', 'adv': (0, (1, 1.3)), 'hydro': (0, (4, 2))}
 
 
 def dispersion():
-    """5 構成(Run_theory.sh)の波数と理論、振幅の変化。"""
+    """Δt = 0.02 s の 7 構成(Run_theory.sh)の波数と理論、振幅の変化。"""
     missing = [n for n, _, _, _ in CONFIGS if not os.path.isdir(os.path.join(HERE, n, 'probes'))]
     if missing:
         print('dispersion.png: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
         return
     rows = []
-    for name, lab, col, nh in CONFIGS:
+    for name, lab, col, kind in CONFIGS:
         u0, sgn, t1, t2, model = cur.CASES[name]
         x, km, amp, chg = cur.analyze(os.path.join(HERE, name), u0, sgn, t1, t2)
-        kth = {m: abs(cur.solve_k(u0, sgn, m)) for m in cur.MODELS}
+        kth = {m: abs(cur.solve_k(u0, sgn, m)) for m in cur.ALL_MODELS}
         dist = x if sgn > 0 else LX - x                 # 波を出す端からの距離
-        rows.append(dict(name=name, lab=lab, col=col, nh=nh, u0=u0, sgn=sgn, model=model, km=km, kth=kth,
+        rows.append(dict(name=name, lab=lab, col=col, kind=kind, u0=u0, sgn=sgn, model=model, km=km, kth=kth,
                          dist=dist, amp=amp, chg=chg))
-    fig = F.plt.figure(figsize=(11.0, 4.3))
+    fig = F.plt.figure(figsize=(11.0, 5.0))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.0, 0.95], wspace=0.38)
     a = fig.add_subplot(gs[0, 0])
     b = fig.add_subplot(gs[0, 1])
@@ -411,8 +416,10 @@ def dispersion():
     pts = []
     for r in rows:
         sg = cur.OMEGA - r['sgn'] * r['u0'] * r['km']
-        if r['nh']:
+        if r['kind'] == 'nh':
             pts += a.plot([r['km']], [sg], 'o', ms=6.5, color=r['col'], mec='white', mew=0.7, zorder=5, label=r['lab'])
+        elif r['kind'] == 'adv':
+            pts += a.plot([r['km']], [sg], 'D', ms=5.8, color=r['col'], mec='white', mew=0.7, zorder=6, label=r['lab'])
         else:
             pts += a.plot([r['km']], [sg], 's', ms=5.5, mfc='white', mec=r['col'], mew=1.4, zorder=5, label=r['lab'])
     a.set_xlim(0.55, 1.65)
@@ -432,20 +439,24 @@ def dispersion():
     for y, r in zip(yy, rows):
         tol = chk.K_TOL[r['name']] * 100
         b.fill_between([-tol, tol], y - 0.32, y + 0.32, color=F.BAND, lw=0, zorder=0)
-        dev = {m: (r['km'] / r['kth'][m] - 1) * 100 for m in cur.MODELS}
-        mk = 'o' if r['nh'] else 's'
-        b.plot([dev[r['model']]], [y], mk, ms=7, color=r['col'], mec='white', mew=0.7, zorder=5)
-        if r['nh']:
+        dev = {m: (r['km'] / r['kth'][m] - 1) * 100 for m in cur.ALL_MODELS}
+        mk = {'nh': 'o', 'adv': 'D', 'hydro': 's'}[r['kind']]
+        b.plot([dev[r['model']]], [y], mk, ms=7 if r['kind'] != 'adv' else 6.2, color=r['col'], mec='white', mew=0.7, zorder=5)
+        if r['kind'] == 'nh':
             b.plot([dev['nh_gal']], [y], 'o', ms=6.5, mfc='white', mec=r['col'], mew=1.4, zorder=4)
+        if r['kind'] == 'adv':                          # 移流項なしのスキームの式との差(流れに乗った座標の式は塗った印に重なる)
+            b.plot([dev['nh']], [y], 'D', ms=5.8, mfc='white', mec=r['col'], mew=1.4, zorder=4)
+        if r['kind'] != 'hydro':
             b.plot([dev['exact']], [y], 'x', ms=6, color=r['col'], mew=1.5, zorder=4)
         F.note(b, -12.6, y + 0.36, '%s  %+.2f %%' % (r['lab'], dev[r['model']]), ha='left', va='bottom', fontsize=7.5, color=F.TEXT)
     b.plot([], [], 'o', ms=6.5, color=F.TEXT2, label=T('その構成の式', 'relation of the configuration'))
     b.plot([], [], 'o', ms=6.5, mfc='white', mec=F.TEXT2, mew=1.4, label=MODEL_NAME['nh_gal'])
+    b.plot([], [], 'D', ms=5.8, mfc='white', mec=F.TEXT2, mew=1.4, label=T('移流項なしのスキームの式', 'scheme relation without the terms'))
     b.plot([], [], 'x', ms=6, color=F.TEXT2, mew=1.5, label=MODEL_NAME['exact'])
     b.fill_between([], [], [], color=F.BAND, lw=0, label=T('検定の許容', 'tolerance of the check'))
     b.axvline(0, color=F.TEXT2, lw=0.6)
-    b.set_xlim(-13, 3)
-    b.set_ylim(-0.75, len(rows) + 1.15)
+    b.set_xlim(-13, 5.5)
+    b.set_ylim(-0.75, len(rows) + 2.2)
     b.set_yticks([])
     b.spines['left'].set_visible(False)
     b.set_xlabel(T('測った波数の、式の波数からの差 (%)', 'measured wavenumber relative to the relation (%)'))
@@ -455,10 +466,10 @@ def dispersion():
 
     # (c) 振幅 |A| と、波を出す端からの距離
     for r in rows:
-        c.plot(r['dist'], r['amp'] * 100, color=r['col'], lw=1.6 if r['nh'] else 1.2, ls='-' if r['nh'] else (0, (4, 2)),
+        c.plot(r['dist'], r['amp'] * 100, color=r['col'], lw=1.2 if r['kind'] == 'hydro' else 1.6, ls=KIND_LS[r['kind']],
                label='%s (%+.0f %%)' % (r['lab'], r['chg'] * 100))
     c.set_yscale('log')
-    c.set_ylim(0.1, 2.6)
+    c.set_ylim(0.1, 9.0)
     c.set_yticks([0.1, 0.2, 0.5, 1.0, 2.0])
     c.set_yticklabels(['0.1', '0.2', '0.5', '1', '2'])
     c.yaxis.set_minor_formatter(F.matplotlib.ticker.NullFormatter())
@@ -466,12 +477,12 @@ def dispersion():
     c.set_xlabel(T('波を出す端からの距離 (m)', 'distance from the wave-making end (m)'))
     c.set_ylabel(T('振幅 |A| (cm)', 'amplitude |A| (cm)'))
     c.set_title(T('(c) 振幅(括弧は 40 m での変化)', '(c) Amplitude (change over 40 m in brackets)'))
-    c.legend(loc='lower left', fontsize=6.5, handlelength=2.4)
+    c.legend(loc='upper left', fontsize=6.5, handlelength=2.4)
     F.grid(c)
     F.save(fig, 'dispersion.png')
     for r in rows:
         print('%-10s k_meas %.4f  ' % (r['name'], r['km'])
-              + '  '.join('%s %.4f (%+.2f%%)' % (m, r['kth'][m], (r['km'] / r['kth'][m] - 1) * 100) for m in cur.MODELS)
+              + '  '.join('%s %.4f (%+.2f%%)' % (m, r['kth'][m], (r['km'] / r['kth'][m] - 1) * 100) for m in cur.ALL_MODELS)
               + '  |A| %.3f-%.3f cm  change %+.1f%%  cg %+.3f m/s'
               % (r['amp'].min() * 100, r['amp'].max() * 100, r['chg'] * 100,
                  cur.group_velocity(r['sgn'] * r['kth'][r['model']], r['u0'], r['model'])))

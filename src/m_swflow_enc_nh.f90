@@ -44,6 +44,15 @@
 !     反転し、慣性なしの底層(f_bedslide)と格子スケールの正帰還で発散した
 !     (§69.10)。init 後の最初の射影は z̈ = 0(restart で衝撃を作らない)。
 !     底面が静止のステップ(max|z̈| = 0。allreduce)は余分な解を省く。
+!   - 鉛直加速度の移流項(f_nh_advection=1。developer.md §165): 層平均の鉛直
+!     加速度を流れに乗った微分 D w̄/Dt で取る。平坦な床では
+!         φ = β [∇·a + u·∇(∇·u) − (∇·u)²]
+!     で、後ろの 2 項 N をステップ頭の流速 u^n(uv0)から求め、前のステップの値と
+!     外挿した半ステップ先の値 (3/2)N^n − (1/2)N^{n−1} を右辺の D a* に足す
+!     (advective_terms)。流れの上の波の分散関係が流れに乗った座標の形に、
+!     振幅の大きい波の速さが完全非線形の式に近づく。N^{n−1}(nprv)は保存しない
+!     (init・restart の直後と、NH 候補に入った直後のセルは N^n だけを使う)。
+!     f_nh_advection=0 では配列を確保せず、演算は従来と同一。
 !   - NH OFF(f_nonhydrostatic=0)では配列を確保せず、何も呼ばない
 !     (メモリ・CPU・通信ゼロ追加 = 既存 reference とビット一致)。
 !   - リスタート状態なし(φ はステップ内の診断量。cold start)。
@@ -56,7 +65,7 @@
 !======================================================================
 submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_halo_cell, par_edge_merge, par_allreduce_max, &
+  use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
                          par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop
   use m_util, only : itoa
   use, intrinsic :: iso_fortran_env, only : real64
@@ -67,6 +76,7 @@ submodule(m_swflow_enc) m_swflow_enc_nh
   ! 8 近傍番号 → エッジ成分・符号(continuous と同じ規約)
   integer, parameter :: ke8(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1 ]
   real, parameter :: sgn8(1:8) = [ 1., 1., 1., 1., -1., -1., -1., -1. ]
+  real, parameter :: nprv_none = huge(1.0)    ! nprv の無効値(前のステップで NH 候補でなかったセル・init 直後)
 
 contains
 
@@ -139,6 +149,19 @@ module subroutine nh_init(p, g, b, s)
       call par_info("  moving-bottom acceleration term ON (source -(h/4)(z'' + (1+bL)^-1 z''), one-step lag)")
     case default
       call par_stop("list_enc: f_nh_bottom must be 0(off) or 1(bottom acceleration term)")
+  end select
+  select case (nhp%f_nh_advection)
+    case (0)
+    case (1)
+      if (nhp%nh_adv_gmax < 0.0) call par_stop("list_enc: nh_adv_gmax must be >= 0")
+      if (nhp%nh_adv_gmax > 0.0) then
+        call par_info("  vertical-advection terms ON (phi = beta [D a + u.grad(D u) - (D u)^2], limit (h/2)|N| <= " &
+                      //trim(rtoa(nhp%nh_adv_gmax))//" g)")
+      else
+        call par_info("  vertical-advection terms ON (phi = beta [D a + u.grad(D u) - (D u)^2], no limit)")
+      end if
+    case default
+      call par_stop("list_enc: f_nh_advection must be 0(off) or 1(advective terms of the vertical acceleration)")
   end select
   select case (nhp%f_nh_breaking)
     case (0)
@@ -238,6 +261,11 @@ module subroutine nh_init(p, g, b, s)
   if (k > 0) call par_info("  forced-boundary cells kept hydrostatic (stage / open faces + margin " &
                            //itoa(m)//" cells): "//itoa(k)//" on this rank")
   allocate(nh_mod%dast(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  if (nhp%f_nh_advection == 1) then
+    allocate(nh_mod%dun(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(nh_mod%nprv(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = nprv_none)
+    if (nhp%f_nh_slope == 1) allocate(nh_mod%adv(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  end if
   if (nhp%f_nh_adaptive == 1) allocate(nh_mod%work(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   if (nhp%f_nh_breaking == 1) allocate(nh_mod%brk(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   if (nhp%nh_break_visc > 0.0) allocate(nhp%nh_nub(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -272,6 +300,7 @@ module subroutine nh_init(p, g, b, s)
   nh_mod%actsum = 0
   nh_mod%brksum = 0
   nh_mod%nfail = 0
+  nh_mod%limsum = 0
 
 contains
   function rtoa(x) result(str)
@@ -398,6 +427,9 @@ module subroutine nh_project(p, g, s, sx)
   end do
   !$omp end parallel do
 
+  ! --- 2a. 鉛直加速度の移流項(f_nh_advection=1): u·∇(D u) − (D u)² を D a* に足す ---
+  if (nhp%f_nh_advection == 1) call advective_terms(p, g, s)
+
   ! --- 2b. 活性集合(f_nh_adaptive=1): 検出セル + 縁だけを NH セルに絞る ---
   if (nhp%f_nh_adaptive == 1) call active_set(p, g, s, sx)
 
@@ -470,6 +502,7 @@ module subroutine nh_project(p, g, s, sx)
             end if
           end if
         end do
+        if (nhp%f_nh_advection == 1) r0 = r0 + nh_mod%beta(i,j) * nh_mod%adv(i,j)
         nh_mod%rhs0(i,j) = r0
         if (nhp%nh_solver == 1) then
           nh_mod%rhs(i,j) = r0
@@ -866,6 +899,94 @@ function surface_slope(p, g, s, i, j) result(bb)
                      - s%z(i,j) - s%h(i,j)) / geo%w8dr(kk))
   end do
 end function
+
+
+!----------------------------------------------------------------------
+! 鉛直加速度の移流項(f_nh_advection=1。developer.md §165)
+!   層平均の鉛直加速度を流れに乗った微分で取ると、平坦な床で
+!       D w̄/Dt = −(h/2) [∇·a + u·∇(∇·u) − (∇·u)²]
+!   になる(w̄ = −(h/2)∇·u と連続式 Dh/Dt = −h∇·u から)。nh_project の右辺は
+!   第 1 項だけなので、後ろの 2 項 N = u·∇(D u) − (D u)² をここで求めて D a*
+!   (dast)に足す。φ = β(D a + N) になり、流れの上の波の分散関係が流れに乗った
+!   座標の形 (ω − U k)²(1 + βΛ) = gHΛ に、孤立波の速さが完全非線形の式に近づく。
+!   - 流速はステップ頭の u^n(uv0。nh_prepare が毎ステップ複製する)。
+!   - 時刻: D a* はステップの中(n → n+1)の加速度なので、N も半ステップ先の値に
+!     そろえる。前のステップの N^{n−1}(nprv)と外挿して (3/2)N^n − (1/2)N^{n−1}
+!     (2 次の Adams–Bashforth。Δt は一定)。N^n だけを使う形(陽的オイラー)は、
+!     時間刻みに比例する振幅の誤差が大きく、予測した流速 u* で N を作る形は格子
+!     スケールで不安定だった(§165.7)。nprv は上限を掛ける前の値で、保存しない。
+!     init・restart の直後と、前のステップで NH 候補でなかったセルは N^n だけを使う
+!     (nprv_none で見分ける。リスタートの往復は、この 1 ステップの分だけ変わる)。
+!   - D u^n は担当帯で求めて halo 交換する(N は近傍の D u を読む)。
+!   - u·∇f は 8 方向の重み Σ_k l8 d_k n_k n_kᵀ/(2A) = I から
+!         (u·∇f)_i = Σ_k (wd_k/2) u_k^out (f_{n_k} − f_i)
+!     (底面勾配項の a·∇z_b と同じ恒等式)。NH 候補でない近傍(壁の向こう・静水圧の
+!     ままのセル・ネストの帯)の方向は落とす(壁のエッジは u_k = 0 で寄与がない)。
+!   - 上限: (h/2)|N| ≤ nh_adv_gmax·g(N が作る鉛直加速度を重力加速度の倍数で抑える。
+!     独自。初期水位の段差や階段状の壁の角では N が大きく、上限なしでは水位に格子幅の
+!     スパイクが出る。孤立波の中の値は a/h = 0.75 でも 0.1 g で、上限は働かない。§165.7)。
+!   - 底面勾配つきの移流の分 u·∇(u·∇z_b) は入れない(Version 2 でも上の 2 項だけ。
+!     adv に置き、nh_project が Version 2 の右辺に β·adv を足す)。
+!----------------------------------------------------------------------
+subroutine advective_terms(p, g, s)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer :: i, j, kk, in, jn, nlim
+  real :: du, ugd, eex, elim, en
+
+  ! D u^n(担当帯。NH 候補セル以外は 0)
+  !$omp parallel do schedule(static) private(i, j, kk, du)
+  do j = dcp%js, dcp%je
+    do i = dcp%ish, dcp%ieh
+      nh_mod%dun(i,j) = 0.0
+      if (nh_mod%cmask(i,j) == 0) cycle
+      du = 0.0
+      do kk = 1, 8
+        du = du + sgn8(kk) * nh_mod%uv0(ke8(kk), i+die(kk), j+dje(kk)) * nh_mod%wd(kk)
+      end do
+      nh_mod%dun(i,j) = du
+    end do
+  end do
+  !$omp end parallel do
+  call par_halo_cell(nh_mod%dun)
+
+  nlim = 0
+  !$omp parallel do schedule(static) private(i, j, kk, in, jn, ugd, eex, elim, en) reduction(+:nlim)
+  do j = dcp%js, dcp%je
+    do i = dcp%ish, dcp%ieh
+      if (nh_mod%cmask(i,j) == 0) then
+        nh_mod%nprv(i,j) = nprv_none
+        cycle
+      end if
+      ugd = 0.0
+      do kk = 1, 8
+        in = i + din(kk)
+        jn = j + djn(kk)
+        if (in < 1 .or. in > g%nx) cycle
+        if (jn < dcp%jsh .or. jn > dcp%jeh) cycle
+        if (nh_mod%cmask(in,jn) == 0) cycle
+        ugd = ugd + 0.5 * nh_mod%wd(kk) * sgn8(kk) * nh_mod%uv0(ke8(kk), i+die(kk), j+dje(kk)) &
+                    * (nh_mod%dun(in,jn) - nh_mod%dun(i,j))
+      end do
+      en = ugd - nh_mod%dun(i,j)**2
+      eex = en
+      if (nh_mod%nprv(i,j) < 0.5 * nprv_none) eex = 1.5 * en - 0.5 * nh_mod%nprv(i,j)
+      nh_mod%nprv(i,j) = en
+      if (nhp%nh_adv_gmax > 0.0) then
+        elim = 2.0 * nhp%nh_adv_gmax * p%gg / s%h(i,j)
+        if (abs(eex) > elim) then
+          eex = sign(elim, eex)
+          nlim = nlim + 1
+        end if
+      end if
+      nh_mod%dast(i,j) = nh_mod%dast(i,j) + eex
+      if (nhp%f_nh_slope == 1) nh_mod%adv(i,j) = eex
+    end do
+  end do
+  !$omp end parallel do
+  nh_mod%limsum = nh_mod%limsum + nlim
+end subroutine
 
 
 !----------------------------------------------------------------------
@@ -1337,6 +1458,12 @@ module subroutine nh_dispose()
                   ", active cells avg "//itoa(ivals(1) / nh_mod%nstep)// &
                   ", breaking cells avg "//itoa(ivals(2) / nh_mod%nstep)// &
                   ", not converged "//itoa(ivals(3)))
+    if (nhp%f_nh_advection == 1) then
+      ! ランクごとの上限を huge/nproc にして、ランクをまたぐ整数の和をあふれさせない(多いときは頭打ちの数を表示)
+      ivals(1) = int(min(nh_mod%limsum, int(huge(1) / nproc, 8)))
+      call par_allreduce_sumi(ivals(1:1))
+      call par_info("swflow_enc_nh: advective terms limited by nh_adv_gmax in "//itoa(ivals(1))//" cell-steps")
+    end if
   end if
   if (allocated(nh_mod%uv0)) deallocate(nh_mod%uv0)
   if (allocated(nhp%nh_he)) deallocate(nhp%nh_he)
@@ -1351,6 +1478,9 @@ module subroutine nh_dispose()
   if (allocated(nh_mod%cmask)) deallocate(nh_mod%cmask)
   if (allocated(nh_mod%fmask)) deallocate(nh_mod%fmask)
   if (allocated(nh_mod%dast)) deallocate(nh_mod%dast)
+  if (allocated(nh_mod%dun)) deallocate(nh_mod%dun)
+  if (allocated(nh_mod%nprv)) deallocate(nh_mod%nprv)
+  if (allocated(nh_mod%adv)) deallocate(nh_mod%adv)
   if (allocated(nh_mod%work)) deallocate(nh_mod%work)
   if (allocated(nh_mod%brk)) deallocate(nh_mod%brk)
   if (allocated(nh_mod%rhs0)) deallocate(nh_mod%rhs0)
