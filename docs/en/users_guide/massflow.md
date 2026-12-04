@@ -159,8 +159,11 @@ analytical solution of a rigid sliding block within 0.4%, regardless of
 the slope direction 0°, 22.5° or 45° and of eight or four neighbours).
 Because the yield term is put in semi-implicitly, the onset of motion from
 rest is delayed in proportion to the time step (on a slope 1.1 times the
-yield slope, the speed after 2 seconds is 0.8 times the analytical value
-with dt = 0.01 s and 0.96 times with 0.002 s). Before 2026-11-04 only the
+yield slope, the speed after 2 seconds is 0.80 times the analytical value
+with dt = 0.01 s and 0.97 times with 0.002 s). The lower bound `vv` of the
+friction velocity, on the other hand, makes the flow faster, so with finer
+steps the speed exceeds the analytical value (1.005 times with 0.00025 s;
+with the 0.0005 s of the test the two cancel to 0.9996 times). Before 2026-11-04 only the
 drive in the normal direction was compared, so edges oblique to the slope
 were held at rest, the onset was delayed or did not happen (in some
 combinations the flow did not move even on a slope 1.3 times the yield

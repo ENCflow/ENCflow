@@ -1,187 +1,304 @@
-# test/avalanche — dense-flow snow avalanche (equivalent fluid Voellmy + velocity-proportional entrainment): operation and conservation
+# test/avalanche — conservation in entrainment and stopping of a dense-flow snow avalanche (equivalent fluid Voellmy + velocity-proportional entrainment), and entrainment and momentum on a uniform slope
 
 > English mirror of test/avalanche/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-A check of the **dense-flow snow avalanche** configuration that borrows the
-sediment-flow model ("application to avalanches" in developer.md §28.8; the
-[snow avalanches](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow) on the applications page of the user's guide). It combines the equivalent
-fluid with the Voellmy resistance law (`f_dbres = 4`) and the
-**velocity-proportional entrainment** E = δe|V| that scours the snow along the
-path (`f_dbed = 4`; entrainment only, deposition by stopping `f_dbstop`), and
-checks the whole sequence in which the snow fluidized by fracture in the
-release area grows by incorporating the snow along the path and stops and
-deposits below the slope break. The reinterpretation of the reservoirs is
-sd = entrainable snow depth, hs = net volume of flowing snow, z = elevation
-including the snow surface (z − sd is the ground), fluv_porosity = porosity
-of the snow.
+With the dense-flow snow avalanche configuration that borrows the sediment-flow model (the Voellmy equivalent fluid
+`f_dbres = 4`, the velocity-proportional entrainment `f_dbed = 4` that scours the snow along the path, and stopping
+`f_dbstop = 1`), this case checks, through the conservation of the solid ledger and the co-update, the process in
+which the snow of the release area takes up the snow along the path, grows, stops below the slope break and deposits
+(run 1; the amounts of growth and stopping are not compared with an analytical solution, only that they happen). On
+a uniform slope released all at once (runs 2–5), the velocity and flow depth with the entrainment options (momentum
+of the entrained snow `f_dbmom`, Hungr's law `f_dbed = 5`, minimum flow depth for entrainment `db_hent`) are compared
+with the solution of an ordinary differential equation in time. The reading of the model in snow terms and the
+settings are in [snow avalanches (dense flow)](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow)
+of the users guide, and the entrainment laws in [mixture flows](../../../docs/en/users_guide/massflow.md) §3.
 
-## Configuration
+In run 1 the entrained solids are 1.97 times the released solids (the avalanche grows to 2.97 times the release), all
+of it stops by 60 s and deposits around the slope break, and the solid ledger closes to 8.9 × 10⁻¹⁴ m³. In runs 2–5
+the velocity and flow depth after 8 seconds agree with the solution within 0.42 %.
 
-| Item | Value |
+## Setup
+
+![Setup: plan and long section of run 1 (release area, snow cover, slope break), plan and section of runs 2–5 (released snow and entrainable snow)](figs/setup.png)
+
+**Figure 1** (a), (b) Run 1. A slope of 0.4 joins a flat at the slope break x = 30 m, with snow cover 0.5 m thick
+everywhere. The snow of the release area (dark blue) is fluidized at t = 1 s. (c), (d) Runs 2–5. On the whole of a
+uniform slope of 0.5, snow 0.5 m thick starts moving at once at t = 0 and takes up the snow 3 m thick below it. The
+dot is the centre cell compared with the solution; the dashed frame is the range of the no-entrainment check of
+run 5.
+
+Because the avalanche borrows the sediment-flow model, its quantities are read in snow terms: soil depth sd = the
+entrainable snow thickness along the path, sediment column hs = the actual volume of the flowing snow, elevation
+z = the elevation including the snow surface (z − sd is the ground), `fluv_porosity` λ = the porosity of the snow
+(0.1 gives C* = 0.9, hs ≈ snow thickness), failure depth D = the fracture depth of the release area.
+
+| Item | Run 1 (`param.txt`) |
 |---|---|
-| Terrain | slope_break (slope with tanθ = 0.4 → flat from x = 30 m), 60 m × 20 m (Δx = 1 m) |
-| Snow | Snow along the path sd₀ = 0.5 m (whole domain; z includes the snow surface), porosity λ = 0.1 (C* = 0.9, hs ≈ snow depth) |
-| Release area | Fracture depth D = 0.5 m given at i ∈ [3, 10], j ∈ [8, 13] (`make_init.py`), fluidized all at once at t = 1 s. Pseudo pore water relsat = 0.15 |
-| Resistance law | Voellmy μ = 0.2, ξ = 1500 m/s² (the customary range for avalanches) |
-| Entrainment | δe = 0.05 (scouring of 0.25 m/s at V = 5 m/s). Only dense flowing cells with concentration C ≥ `db_cmin` = 0.02 (prevents runaway in the dilute fringe) |
-| Stopping | Low-speed consolidation `f_dbstop = 1` (stop → fixed to the snow surface z), w_stop = 0.1 |
-| Time | dt = 0.02 s, 60 s (everything stopped) |
+| Domain and grid | 60 m × 20 m, 60 × 20 cells (Δx = 1 m). Walls on all four sides |
+| Terrain | `slope_break` (slope tanθ = 0.4 → flat from x = 30 m; `f_gravity_correction = 2`) |
+| Snow | snow cover sd₀ = 0.5 m (everywhere; z includes the snow surface), porosity λ = 0.1 |
+| Release area | fracture depth D = 0.5 m on the 48 cells i = 3–10, j = 8–13 (`make_init.py` → `dbinit.txt`), fluidized all at once at t = 1 s. Carrier water `db_relsat = 0.15` |
+| Resistance | Voellmy (`f_dbres = 4`) μ = 0.2, ξ = 1500 m/s² |
+| Entrainment | velocity-proportional (`f_dbed = 4`) δe = 0.05 (the snow surface drops 0.25 m/s at V = 5 m/s). Only cells of dense flow with concentration C ≥ `db_cmin` = 0.02 |
+| Stopping | slow coagulation `f_dbstop = 1` (`db_vstop = 0.05` m/s, `db_wstop = 0.1`; stopped snow is fixed into the snow surface z) |
+| Time and output | dt = 0.02 s, 60 s. The checks read `save/state.dat` at the end |
 
-| File | Contents |
-|---|---|
-| `Check_avalanche.py <save>` | (1) solid ledger \|Σhs + (1 − λ)Σ(z − z₀)\| < 1e-9, (2) co-update max\|(sd − sd₀) − (z − z₀)\| < 1e-10, (3) entrainment activity: min(sd − sd₀) < −0.05 m on the path (outside the release area), (4) growth: entrained solid / released solid > 0.2, (5) stopping: remaining Σhs / (released + entrained) < 0.3 |
-| `Fig.py` | The figure `en/figs/avalanche.png` below (`python3 Fig.py en`; `figs/avalanche.png` is the Japanese version) |
+| Run | Settings file | Entrainment | Momentum of the entrained snow | Checks |
+|---|---|---|---|---|
+| 1 | `param.txt` | velocity-proportional δe = 0.05 | not counted (default) | (1)–(5) |
+| 2 | `param_sh0.txt` | velocity-proportional δe = 0.02 | not counted (`f_dbmom = 0`) | (a)(b) |
+| 3 | `param_shm.txt` | the same | counted (`f_dbmom = 1`) | (a)(b), restart |
+| 4 | `param_shh.txt` | Hungr's law (`f_dbed = 5`, `db_er` = 0.02 /m) | counted | (a)(b)(c) |
+| 5 | `param_sht.txt` | velocity-proportional + minimum flow depth `db_hent` = 0.6 m (no entrainment, the flow depth being 0.5 m) | counted | (a)(b)(d) |
 
-The tables above are configuration 1 (`param.txt`).
+Runs 2–5 are a uniform slope S = 0.5 of 600 m × 40 m (300 × 20 cells, Δx = 2 m; walls on all four sides; inputs made
+by `make_init.py sheet`). The carrier is exchanged together with the snow (`f_dbwet = 1`,
+`db_satbed = db_relsat = 1`), and stopping and deposition are off (`f_dbstop = 0`) because the flow depth is compared
+with the solution. μ = 0.2, ξ = 1500 m/s², `f_gravity_correction = 2`, dt = 0.005 s, 8 seconds; the velocity u and the
+flow depth h_t = h + hs at 8 seconds are written out. `param_shm1.txt` and `param_shm2.txt` are the pair that saves
+run 3 at 4 seconds and restores it.
 
-### Configurations 2 to 5: a sheet released at once on a uniform slope (momentum of the entrained snow, Hungr's law, minimum flow depth for entrainment)
+## Theory
 
-These configurations compare the options of the entrainment law (developer.md §129) with the solutions of
-ordinary differential equations in time only. Over the whole of a uniform slope of S = 0.5 (600 m × 40 m,
-Δx = 2 m), a layer of snow D = 0.5 m thick starts to move at t = 0 and takes up the snow below (3 m thick).
-Nothing varies along the flow, so the velocity u (horizontal) and the flow depth h_t = h + hs (vertical) at
-the centre of the domain follow
+**Equivalent fluid and entrainment.** The resistance is the deceleration of the Voellmy law[^voellmy55], and the
+entrainment is given as the rate $`E`$ at which the snow surface drops.
 
-```text
-du/dt   = g cos²θ (S − μ) − g u² / (ξ h_t cos²θ) − [when f_dbmom = 1] u E / h_t
-dh_t/dt = E
+```math
+a = g_e\,\mu + \frac{g_e\,\lvert\mathbf{V}\rvert^2}{\xi\,h_t},
+\qquad
+E_4 = \delta_e\,\lvert\mathbf{V}\rvert,
+\qquad
+E_5 = E_r\,h_t\,\lvert\mathbf{V}\rvert
 ```
 
-(cos²θ = 1/(1 + S²); the form of the slope-parallel resistance of `f_gravity_correction = 2`; our own
-arrangement). E is the lowering rate of the snow surface: δe u for the velocity-proportional law and
-E_r h_t u for Hungr's law. The last term is the acceleration of the entrained snow from rest to the flow
-velocity. The carrier is exchanged together with the snow (`f_dbwet = 1`, `db_satbed = db_relsat = 1`), and
-stopping and deposition are switched off (`f_dbstop = 0`) because the flow depth is compared with the
-solution. μ = 0.2, ξ = 1500 m/s², dt = 0.005 s, 8 s.
+The subscript of $`E`$ is the value of `f_dbed`. The velocity-proportional entrainment has the same form as the
+entrainment law of the practical avalanche model RAMMS[^christen08]; with Hungr's law[^hungr95][^qiao23] the flow
+depth grows exponentially with the distance travelled. Cells with flow depth below `db_hent` do not entrain.
+`f_dbmom = 1` counts the acceleration of the entrained snow from rest to the flow velocity as the deceleration
+$`-\mathbf{V}E/h_t`$[^sailer08][^fischer15][^avaframe].
 
-| Configuration | Settings file | Entrainment | Momentum of the entrained snow |
-|---|---|---|---|
-| 2 | `param_sh0.txt` | velocity-proportional, δe = 0.02 | not counted (`f_dbmom = 0`, the default) |
-| 3 | `param_shm.txt` | same | counted (`f_dbmom = 1`) |
-| 4 | `param_shh.txt` | Hungr's law (`f_dbed = 5`, `db_er` = 0.02 /m) | counted |
-| 5 | `param_sht.txt` | velocity-proportional + minimum flow depth for entrainment `db_hent` = 0.6 m (the flow depth is 0.5 m, so nothing is entrained) | counted |
+**Conservation in run 1.** Entrained snow lowers sd and z by the same amount (the ground z − sd does not move) and
+joins the flowing snow hs. Stopped snow goes back from hs to z and sd. Both keep the solid volume, so for the initial
+snow surface $`z_0`$ and snow thickness $`s_{d0}`$
 
-`param_shm1.txt` and `param_shm2.txt` save configuration 3 at 4 s and restore it. `Run.sh` checks that the
-final save (state.dat, swflow_enc.dat and geomorph_debris.dat, the private file of `f_dbmom = 1`) is
-bit-identical to the uninterrupted run. The inputs are written by `make_init.py sheet`. `Check_sheet.py`
-judges (a) u and h_t after 8 s within 1 % of the solution, (b) the solid ledger Σhs + (1 − λ)Σ(z − z₀) below
-1e-9 of the initial snow, (c) the volume growth of configuration 4, ln(h_t/D)/E_r, within 1 % of the distance
-travelled in the solution, and (d) no entrainment in the central part of configuration 5 (the remaining snow
-stays 3 m thick).
+```math
+\sum h_s + (1-\lambda)\sum (z - z_0) = 0,
+\qquad
+s_d - s_{d0} = z - z_0
+```
 
-## Running
+hold (sums over all cells). The amount of growth and the place of stopping have no analytical solution, so the
+checks judge, with loose thresholds, that entrainment acted, that the avalanche grew and that it stopped.
+
+**Ordinary differential equation of runs 2–5.** When the whole of a uniform slope moves at once there is no change
+along the flow, and the velocity $`u`$ (horizontal) and flow depth $`h_t`$ (vertical) at the centre follow equations
+in time alone (the form of the resistance along the slope of `f_gravity_correction = 2`; ENCflow's own arrangement).
+
+```math
+\frac{du}{dt} = g\cos^2\theta\,(S-\mu) - \frac{g\,u^2}{\xi\,h_t\cos^2\theta} - m\,\frac{u\,E}{h_t},
+\qquad
+\frac{dh_t}{dt} = E,
+\qquad
+\cos^2\theta = \frac{1}{1+S^2}
+```
+
+$`m`$ is `f_dbmom` (0 or 1), and $`E`$ is $`\delta_e u`$ (runs 2 and 3), $`E_r h_t u`$ (run 4) or 0 (run 5). The
+last term is the acceleration of the entrained snow. The entrained snow joins with its pore water (as bulk volume), so
+$`h_t`$ grows at the same rate as the snow surface drops. With Hungr's law $`dh_t/dx = E_r h_t`$, so
+
+```math
+h_t = D\,e^{E_r x},\qquad x = \int_0^t u\,dt
+```
+
+`Check_sheet.py` integrates these with the explicit Euler method (step 10⁻⁴ s) up to 8 seconds. The snow taken up in
+8 seconds is at most 1.3 m, so the entrainable snow (3 m) is not exhausted.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`\mu`$, $`\xi`$ | Voellmy friction coefficient, turbulence coefficient | —, m/s² |
+| $`g`$, $`g_e`$ | gravitational acceleration (9.8), effective gravity | m/s² |
+| $`\mathbf{V}`$, $`u`$ | velocity, velocity at the centre in runs 2–5 (horizontal) | m/s |
+| $`h_t`$ | flow depth $`h + h_s`$ (vertical) | m |
+| $`E`$ | rate of drop of the snow surface (entrainment) | m/s |
+| $`\delta_e`$, $`E_r`$ | coefficient of the velocity-proportional entrainment, growth rate of Hungr's law | —, 1/m |
+| $`S`$, $`\theta`$ | slope (0.5), inclination | —, rad |
+| $`D`$ | thickness of the released snow (0.5) | m |
+| $`\lambda`$ | porosity of the snow (0.1) | — |
+| $`z`$, $`z_0`$, $`s_d`$, $`s_{d0}`$ | elevation including the snow surface, its initial value, entrainable snow thickness, its initial value | m |
+| $`m`$ | whether the momentum of the entrained snow is counted (`f_dbmom`) | — |
+
+## Pass criteria
+
+**Run 1** (`Check_avalanche.py save`). It reads `save/state.dat` at the end. The released solids are
+$`M_r = (1-\lambda)\,D \times 48`$ = 21.6 m³, and the entrained solids are
+$`M_e = (1-\lambda)\sum (s_{d0} - s_d)`$ over the cells outside the release area where the snow decreased.
+
+**1. Solid ledger.** Summed over all cells,
+
+```math
+\Bigl\lvert \sum h_s + (1-\lambda)\sum (z-z_0) \Bigr\rvert < 10^{-9}
+```
+
+**2. Co-update.** Over all cells,
+
+```math
+\max \bigl\lvert (s_d - s_{d0}) - (z - z_0) \bigr\rvert < 10^{-10}\ \mathrm{m}
+```
+
+**3. Entrainment acts.** $`\min (s_d - s_{d0}) < -0.05`$ m over the slope cells with x < 30 m outside the release
+area.
+
+**4. Growth.** $`M_e > 0.2\,M_r`$.
+
+**5. Stopping.** The fraction of snow still flowing $`\sum h_s/(M_r + M_e) < 0.3`$.
+
+(1)–(3) check that the ledger, the co-update and the entrainment work, (4) that the avalanche grows, and (5) that it
+has nearly stopped by 60 s.
+
+**Runs 2–5** (`Check_sheet.py`). u at 8 seconds (`result_sh*/u0001.bil`) and h_t = h + hs (`save_sh*/state.dat`) at
+the centre cell (150, 10) are compared with the solutions $`u_{ode}`$, $`h_{ode}`$ and $`x_{ode}`$ of the ordinary
+differential equation. (a) and (b) are judged for all 4 runs.
+
+**a. Velocity and flow depth.**
+
+```math
+\left\lvert \frac{u}{u_{ode}} - 1 \right\rvert < 0.01,
+\qquad
+\left\lvert \frac{h_t}{h_{ode}} - 1 \right\rvert < 0.01
+```
+
+**b. Solid ledger.** Relative to the initial amount of snow ($`N`$ = 6000 is the number of cells),
+
+```math
+\Bigl\lvert \sum h_s + (1-\lambda)\sum (z-z_0) \Bigr\rvert < 10^{-9}\,(1-\lambda)(D+3)\,N
+```
+
+**c. Volume growth** (run 4).
+
+```math
+\left\lvert \frac{\ln(h_t/D)/E_r}{x_{ode}} - 1 \right\rvert < 0.01
+```
+
+**d. No entrainment** (run 5). $`\max \lvert s_d - 3 \rvert < 10^{-12}`$ m over all rows of i = 100–200 (the snow
+remaining after the released 0.5 m keeps the thickness of the entrainable layer).
+
+**Restart** (`Run.sh`). The last saves (`state.dat`, `swflow_enc.dat` and the private file `geomorph_debris.dat` of
+`f_dbmom = 1`) of the pair that saves run 3 at 4 seconds and restores it are bit-identical, by `cmp`, to the saves of
+the uninterrupted run.
+
+If all hold, the script prints `=== avalanche 検定 PASS ===` and exits with code 0. There is no comparison with a
+reference.
+
+## Results
+
+![Results: run 1 entrained snow thickness, change of the snow surface, long profile, solid ledger and checks](figs/avalanche.png)
+
+**Figure 2** Run 1 at 60 s. (a) Entrained snow thickness (outside the release area; hatched: release area). (b) Change
+of the snow surface (blue: scoured, red: deposit). (c) Long profile averaged over all rows. The two lines of the
+change of the snow surface and of the entrainable layer coincide, which is the co-update itself (check (2)).
+(d) Solid ledger and the thresholds of checks (4) and (5) (black vertical lines).
+
+| Check | Value | Threshold |
+|---|---|---|
+| (1) Solid ledger | 8.9 × 10⁻¹⁴ m³ | < 10⁻⁹ |
+| (2) Co-update | 1.8 × 10⁻¹⁴ m | < 10⁻¹⁰ m |
+| (3) min(sd − sd₀) on the path | −0.438 m (88 % of the layer thickness 0.5 m) | < −0.05 m |
+| (4) Entrained / released | 42.6 / 21.6 = 1.97 | > 0.2 |
+| (5) Fraction of hs remaining | 0.000 | < 0.3 |
+
+- **Growth and stopping.** The avalanche grows to 2.97 times the release, and no snow is flowing at 60 s. In the long
+  profile averaged over all rows the deposit exceeds 5 mm over x = 25–43 m, and the largest deposit is 0.557 m
+  (x = 36.5 m). Thin deposits also remain along the sides of the path (deposits over 10 cm from x = 5 m).
+- **Scouring.** The largest scoured depth of each column is 0.43, 0.37, 0.26 and 0.15 m at x = 14.5, 19.5, 24.5 and
+  28.5 m, shallower further down the slope. The rows scoured by more than 1 cm number 10 at x = 14.5 and 19.5 m,
+  wider than the release area (6 rows).
+- **The amount of growth changes with numerical options.** Running run 1 with one advection or opening option at a
+  time changed from the default (not in Run.sh), the ratio entrained / released is 2.80 with `f_dry_head_cap = 2`,
+  2.29 with `f_advection_bend = 1`, 2.10 with `f_opening_dynamic = 0` or 1, 1.96 with `f_advection_donor = 3` or
+  `f_advection_lateral = 1`, and 1.97 with `f_dry_head_cap = 3`. The threshold 0.2 of check (4) is far below this
+  range, and the amount of growth itself is not checked.
+
+![Results: runs 2–5 velocity and flow depth at the centre in time (solution of the ordinary differential equation and the computation at 8 seconds), deviation from the solution with the tolerance, velocity along the centre row](figs/sheet.png)
+
+**Figure 3** Runs 2–5. (a), (b) Velocity and flow depth at the centre cell. The lines are the solutions of the
+ordinary differential equation (the dash pattern tells the run), the dots the computation at 8 seconds. (c) Deviation
+from the solution at 8 seconds (checks (a) and (c)) and the tolerance ±1 %. (d) Velocity along the centre row divided
+by the solution.
+
+| Run | u (m/s) computed / solution | Difference | h_t (m) computed / solution | Difference | Solid ledger / initial snow |
+|---|---|---|---|---|---|
+| 2 velocity-proportional, momentum not counted | 14.260 / 14.301 | −0.28 % | 1.752 / 1.759 | −0.38 % | 9.0 × 10⁻¹⁵ |
+| 3 velocity-proportional, momentum counted | 9.309 / 9.328 | −0.21 % | 1.433 / 1.438 | −0.29 % | 1.4 × 10⁻¹⁶ |
+| 4 Hungr's law, momentum counted | 8.819 / 8.828 | −0.10 % | 1.293 / 1.299 | −0.42 % | 1.5 × 10⁻¹⁴ |
+| 5 minimum flow depth (no entrainment) | 10.989 / 11.001 | −0.11 % | 0.500 / 0.500 | 0.00 % | 0 |
+
+- **Momentum.** Counting the acceleration of the entrained snow (run 3) lowers the velocity at 8 seconds from
+  14.26 m/s to 9.31 m/s, matching the momentum-conserving solution. The default without it (run 2) matches the
+  solution without that term.
+- **Hungr's law.** ln(h_t/D)/E_r of run 4 is 47.52 m, −0.44 % from the solution of the distance travelled, 47.73 m.
+- **Minimum depth for entrainment.** In run 5 the flow depth does not reach the minimum 0.6 m, so the snow thickness
+  in the central part stays at 3 m (change 0).
+- **Sign of the deviations.** Velocity and flow depth both come out 0.10–0.42 % below the solution (except the flow
+  depth of run 5). The cause has not been isolated. The velocity of the centre row is within 1 % of the solution from
+  x = 75–95 m (away from the upstream wall) to 11–13 m before the downstream wall, so the centre cell (x = 299 m) is
+  free of the effects of both ends.
+- **Restart.** The three save files of the run-3 pair are bit-identical to the uninterrupted run.
+
+## Limitations
+
+- The amount of growth and the place of stopping in run 1 are not compared with an analytical solution, and they
+  change by 1.96–2.80 times with numerical options (see the results). There is no comparison with the runout of real
+  avalanches.
+- Powder avalanches are not covered. The release is a scenario with a given fracture depth, and impact pressure is
+  converted with the snow density ([snow avalanches](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow)).
+  There is no coupling with the snowpack computation (SWE); converting SWE to sd is preprocessing.
+- Runs 2–5 are only a uniform slope with no change along the flow, and do not check how thin flow at the margins takes
+  up snow and spreads sideways ([mixture flows](../../../docs/en/users_guide/massflow.md) §3). The amount of snow along
+  the path, the limiting depth and the grid dependence of an avalanche running down a gully are in
+  [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md).
+- The analytical solution of the steady uniform Voellmy flow is checked by run 1 of
+  [test/volcano](../../volcano/en/README.md), and the uniform flow with the resistance evaluated along the slope by
+  [test/dbslope](../../dbslope/en/README.md).
+
+## How to run
 
 ```bash
 make
-./Run.sh          # generate the inputs → run (configurations 1 to 5 and the restart pair) → Check (about 10 s)
-./Run_MPI.sh 4    # MPI; the saves are byte-identical to the serial run
-python3 Fig.py en # en/figs/avalanche.png
+./Run.sh          # generate inputs → run runs 1–5 and the restart pair → checks. About 3 min or less with 1 thread
+./Run_MPI.sh 2    # MPI (N ranks, default 2): the same runs and checks → compare the saves with the serial runs
+python3 Fig.py    # figures (figs/setup.png, figs/avalanche.png, figs/sheet.png; English version with python3 Fig.py en)
 ```
 
-## Figure
+Pass or fail is decided by `Check_avalanche.py`, `Check_sheet.py` and the `cmp` of the restart. `./Run.sh` copies
+`save/` and `save_sh0`, `save_shm`, `save_shh`, `save_sht` to `*_serial/` after the run, and `./Run_MPI.sh` compares the
+MPI saves with them byte by byte (a mismatch is a warning; the exit code is set by the checks and the restart
+comparison).
 
-![Dense-flow snow avalanche](figs/avalanche.png)
-
-Top left: fracture depth D = 0.5 m of the release area. Top right: thickness
-of the entrained snow sd₀ − sd. Along the path from the release area to the
-slope break the snow is scoured. The depth is at most 0.44 m on the upper
-slope (88 % of the 0.5 m layer) and becomes shallower toward the lower slope.
-Bottom left: change of the snow surface z − z₀. The path is negative from
-scouring, and stopped debris deposits up to 0.56 m around the slope break
-(x = 30 m) at x = 25–43 m. Bottom right: longitudinal profile (average over
-all rows). That the two curves z − z₀ and −(sd₀ − sd) coincide is the
-co-update identity itself (z and sd move by the same amount). At 60 s no
-snow is still flowing (remaining hs).
-
-## Findings
-
-| Check | Computed | Result |
-|---|---|---|
-| (1) Solid ledger | about 1e-13 m·cell or less (round-off) | PASS |
-| (2) Co-update | about 1e-14 m or less (round-off) | PASS |
-| (3) Entrainment activity | path min(sd − sd₀) = −0.438 m (layer 0.5 m) | PASS |
-| (4) Growth | entrained solid 42.6 / released solid 21.6 = 1.97 times | PASS |
-| (5) Stopping | remaining Σhs / (released + entrained) = 0.000 | PASS |
-
-- By entrainment the avalanche grows to about 3.0 times the released amount,
-  and all of it stops by 60 s and deposits around the slope break. The ledger
-  and the co-update are at machine precision.
-- The entrainable layer is given by reinterpreting the existing soil depth
-  sd, and the co-update, ledger, clamp and two-pass MPI structure are all
-  reused (no new state and no new parameters; δe shares `db_delte`). By
-  design it is not coupled with the snowpack module (SWE); SWE → sd is
-  converted in preprocessing (§28.8).
-- The limits — powder-snow avalanches are out of scope, release is a
-  scenario (prescribed fracture depth), and impact pressures are converted
-  with the snow density — are stated explicitly in the user's guide.
-
-- The growth ratio (entrained / released) was 2.51 with the default 2 of
-  2026-10-18 to 31 (reflecting the changes of 2026-10-18: with the former default
-  f_opening_dynamic = 1 written explicitly it is 2.96; 2.78 when recorded, the
-  remaining difference coming from the advection fixes of §68.37 and §68.39;
-  confirmed 2026-10-24) and is 2.22 with the default 3 since 2026-10-31 (§68.41). The code
-  just before the fix of the yield rest check of 2026-11-04 (§28.16) gave 2.41 (remaining 0.054,
-  largest deposit 0.68 m; the difference from the record of 10-31 comes from later changes to
-  the code, not separated out), and the fixed code gives 2.36 (remaining 0.067,
-  largest deposit 0.81 m). After the fix of the steep-slope gravity correction (same day;
-  §91) it is 2.23 (remaining 0.014, largest deposit 0.79 m; the effective gravity, which came
-  out too large on edges oblique to the slope, is now right, so the flow is slightly slower
-  and entrains less). After the suppression of excessive outflow by the cell total and the fix of the
-  upwind side of the edge depth of 2026-11-05 (§94, §95) it is 2.57 (remaining 0.071), and with the
-  steep-slope gravity correction aligned to the default 2 (friction along the slope; §93) it is 2.58
-  (remaining 0.077, largest deposit 0.82 m). After the change of 2026-11-06 by which 2 also evaluates
-  the resistance laws of mixture flows along the slope (developer.md §101) it is 2.43 (remaining 0.079,
-  largest deposit 0.64 m; on the steep path the turbulent term of Voellmy is 1/cos⁴θ times larger, the
-  flow is slower and entrains less). Rerun on 2026-11-10 with the current defaults (including the
-  later f_advection_donor = 3 and others; not separated out) it is 2.53 (remaining 0.092, largest
-  deposit 0.85 m). After the default of the edge-depth cap became f_dry_head_cap = 2 on 2026-11-13
-  it stays at 2.53 (entrained solid 54.8 → 54.5, remaining 0.089, largest deposit 0.83 m;
-  developer.md §108). After the default of the upwind value on the edge just after a bend became
-  f_advection_bend = 1 on 2026-11-15 it is 2.46 (entrained solid 53.2, remaining 0.101, largest deposit
-  0.92 m; developer.md §110). After the default of the edge-depth cap became f_dry_head_cap = 3 and the
-  default of the advection on side faces became f_advection_lateral = 1 on 2026-11-16 it is 1.99
-  (entrained solid 43.0, remaining 0.000, largest deposit 0.56 m; developer.md §110.32). The change comes
-  from f_dry_head_cap = 3 (with 3 kept and f_advection_lateral = 0 it is 1.97; with f_dry_head_cap = 2
-  restored it is 2.48). Compared on the final snow surface, the path widens (the rows scoured by more
-  than 1 cm go from 8 to 10 in the columns at x = 14.5 and 19.5 m) and the scouring depth on the lower
-  slope becomes smaller (the largest value of each column goes from 0.47, 0.48 and 0.50 m to 0.40, 0.31
-  and 0.13 m at x = 19.5, 24.5 and 28.5 m). The mechanism has not been examined. After the four values of
-  the advection term (f_advection_donor = 4, f_advection_bend = 2, f_advection_lateral = 2,
-  f_dry_head_cap = 4) became the default on 2026-11-21 it is 1.81 (entrained solid 39.1, remaining 0.000,
-  largest deposit 0.49 m; developer.md §114). The change comes mainly from f_advection_bend = 2 (with 1
-  restored it is 1.95); restoring only f_advection_donor or only f_advection_lateral to the old value gives
-  1.77, and restoring f_dry_head_cap to 3 keeps 1.81. After the blockage ratio of the dynamic reassignment
-  of blocked openings was corrected on 2026-11-25 to be measured with the flow depth h + hs, it is 1.97
-  (entrained solid 42.6, remaining 0.000, largest deposit 0.56 m; developer.md §130. How far the snow
-  surface on both sides of the path lowered by entrainment counts as a blockage is now set by the flow depth
-  instead of the water depth of the carrier. The largest scoured depth per column is 0.43, 0.37, 0.26 and
-  0.15 m at x = 14.5, 19.5, 24.5 and 28.5 m). The table, the values in the text and the figures are from
-  this computation.
-
-### Configurations 2 to 5 (uniform slope)
-
-| Configuration | Velocity after 8 s (m/s), computed / solution | Flow depth (m), computed / solution | Result |
-|---|---|---|---|
-| 2 velocity-proportional, momentum not counted | 14.260 / 14.301 | 1.752 / 1.759 | PASS |
-| 3 velocity-proportional, momentum counted | 9.309 / 9.328 | 1.433 / 1.438 | PASS |
-| 4 Hungr's law, momentum counted | 8.819 / 8.828 | 1.293 / 1.299 | PASS |
-| 5 minimum flow depth (no entrainment) | 10.989 / 11.001 | 0.500 / 0.500 | PASS |
-
-- The default (configuration 2) agrees with the solution without the term that accelerates the mass. Counting
-  the acceleration of the entrained snow from rest (configuration 3) lowers the velocity after 8 s from 14.3
-  to 9.3 m/s, in agreement with the momentum-conserving solution.
-- In configuration 4, ln(h_t/D)/E_r is 47.52 m, in agreement with the distance travelled in the solution,
-  47.73 m (the flow depth grows as D exp(E_r x) with the distance travelled x).
-- The solid ledger is below 1e-14 of the initial snow, and the snow depth in the central part of
-  configuration 5 does not change.
-- In the restart pair of configuration 3 the three save files are bit-identical to the uninterrupted run. The
-  saves of the MPI runs (np = 1, 2, 4; strict-math -O2 builds) are byte-identical to the serial run in all
-  configurations.
+| File | Contents |
+|---|---|
+| `make_init.py` | fracture depth of the release area of run 1 (standard output → `dbinit.txt`); with argument `sheet` the inputs of runs 2–5 (`sheet_z.txt`, `sheet_sd.txt`, `sheet_dbinit.txt`) |
+| `Check_avalanche.py` | checks (1)–(5) of run 1 (argument: the save directory) |
+| `Check_sheet.py` | checks (a)–(d) of runs 2–5 and the solution of the ordinary differential equation |
+| `Fig.py` | setup and result figures |
+| `save/`, `save_sh*/` | state at the end (read by the checks). `save_shmr/` is the save of the restart pair |
+| `result/`, `result_sh*/` | output (`.bil` for runs 2–5) and `Log.txt` |
+| `Screen.log` | screen output |
 
 ## Related documents
 
-- [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — setup pattern for (dense-flow) avalanches, customary ranges of μ/ξ, table of reinterpretations
-- developer.md §28.8 (equivalent-fluid mode, velocity-proportional entrainment f_dbed=4, design decisions for the avalanche application), §129 (Hungr's law f_dbed=5, minimum flow depth for entrainment db_hent, momentum of the entrained mass f_dbmom)
-- [test/volcano](../../volcano/en/README.md) (analytical solution of Voellmy uniform flow), [test/slide](../../slide/en/README.md) (instantaneous fluidization)
+- [Snow avalanches (dense flow)](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow) — reading in snow terms, settings, limits
+- [Mixture flows](../../../docs/en/users_guide/massflow.md) — the Voellmy law (§2), velocity-proportional entrainment, Hungr's law, minimum flow depth for entrainment and momentum of the entrained mass (§3)
+- developer.md §28.8 (the equivalent-fluid configuration and the design of borrowing it for avalanches), §129 (Hungr's law, minimum flow depth for entrainment, momentum of the entrained mass)
+- [test/volcano](../../volcano/en/README.md) (analytical solution of uniform Voellmy flow), [test/slide](../../slide/en/README.md) (instantaneous fluidization), example [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md)
+
+## References
+
+[^voellmy55]: Voellmy, A. (1955): Über die Zerstörungskraft von Lawinen. *Schweizerische Bauzeitung*, 73, 159–165, 212–217, 246–249, 280–285.
+[^christen08]: Christen, M., Bartelt, P., Kowalski, J. and Stoffel, L. (2008): Calculation of dense snow avalanches in three-dimensional terrain with the numerical simulation program RAMMS. *Proc. International Snow Science Workshop 2008, Whistler*, 709–716. <https://arc.lib.montana.edu/snow-science/objects/P__8140.pdf>
+[^hungr95]: Hungr, O. (1995): A model for the runout analysis of rapid flow slides, debris flows, and avalanches. *Can. Geotech. J.*, 32, 610–623. doi:10.1139/t95-063 (the form of the entrainment law follows equations (14) and (15) of Qiao et al. 2023; the original paper has not been read)
+[^qiao23]: Qiao, Z., Li, T., Simoni, A., Gregoretti, C., Bernard, M., Wu, S., Shen, W. and Berti, M. (2023): Numerical modelling of an alpine debris flow by considering bed entrainment. *Front. Earth Sci.*, 10, 1059525. doi:10.3389/feart.2022.1059525
+[^sailer08]: Sailer, R. et al. (2008): *Ann. Glaciol.*, 48, 183–192. doi:10.3189/172756408784700707 (entrainment in SamosAT; equation (14) holds the term accelerating the entrained mass)
+[^fischer15]: Fischer, J.-T. et al. (2015): *J. Glaciol.*, 61(229), 875–888. doi:10.3189/2015JoG14J168 (the term −(u/h)q̇ of equation (2))
+[^avaframe]: AvaFrame com1DFA theory documentation (Entrainment section) and algorithm documentation. <https://docs.avaframe.org/en/latest/theoryCom1DFA.html>, <https://docs.avaframe.org/en/latest/com1DFAAlgorithm.html> (accessed 2026-11-25; version 2.2.1)

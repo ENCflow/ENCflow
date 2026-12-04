@@ -148,7 +148,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [curvature/](curvature/) | 斜面の凹んだ円弧で、曲率項の有無による混合体の定常流の違いが、1 次元の常微分方程式の数値解に合うこと | 等価流体 f_dbcurv | 解析 |
 | [dbonset/](dbonset/) | 降伏による静止と動き出し、急勾配の有効重力、斜面安定判定の最急勾配が、斜面の向きと 8・4 近傍によらないこと(§28.16・§91・§92) | 混合体流動 f_dbres・f_gravity_correction・f_slide | 解析 |
 | [avalanche/](avalanche/) | 流れ型の雪崩が走路の雪を取り込んで成長し、止まって堆積するまでの過程で、雪の量が保存されること | 等価流体 f_dbres・f_dbed・積雪 | 解析 |
-| [bedslide/](bedslide/) | 動く底層。岩屑なだれの湖突入と津波、海底地滑り、土石流からの引き渡し | 動く底層 f_bedslide | 解析 |
+| [bedslide/](bedslide/) | 動く底層の速さが Voellmy 則の解析値に合い、湖への突入と土石流からの引き渡しで湖底に届き(突入は波も立てる)、保存則が成り立つこと | 動く底層 f_bedslide | 解析 |
 | **流木・家屋破壊** | | | |
 | [driftwood/](driftwood/) | 土石流と流木の混合流れ・洪水による流失と、構造物やカルバートの流入口での捕捉と集積で、材積の保存と堰上げの解析解が成り立つこと | 流木 fn_driftwood、fn_dwtrap、culv_jam | 解析 |
 | [bldgdebris/](bldgdebris/) | 氾濫流による家屋破壊と瓦礫の疎通・保存則。流木との併用、空隙率の帰還 | 家屋破壊 fn_bldgdebris | 解析 |
