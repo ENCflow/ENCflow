@@ -130,11 +130,11 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [wave_shore/](wave_shore/) | 直線の汀線の正弦波状の擾乱が、Ashton & Murray (2006) の線形理論の率で、低角の波では消え、高角の波では育つこと | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
 | [wave_river/](wave_river/) | 河口の規則 wave_vmax。河道の淵が波の源になって早瀬に沿岸漂砂が働く問題の再現と、規則による河道の不変(海側では波が働く) | 掃流砂 fn_wave wave_vmax | 自己検証 |
 | [uniflow/](uniflow/) | 乾いた地盤に挟まれた幅 1・5 セルの直線水路の等流が、開口の動的振り替えで Manning に一致し、振り替えなしでは流量が足りないこと | ENC の通水能、f_opening_dynamic | 解析 |
-| [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度と適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
-| [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 保存則(Log) |
-| [wetlw/](wetlw/) | 湿潤侵食の剥離深の横方向拡散 wet_lw: 固体総量の保存、格子規模の凹凸の減少、MPI 一致 | 土砂 wet_lw | 自己検証 |
-| [splash/](splash/) | 地表流の出ない斜面に雨を降らせ、乾式斜面侵食の侵食深が解析解に合うこと | 土砂 f_splash | ref |
-| [splashslide/](splashslide/) | 同じ崖と雨で、固結した崖には谷が刻まれ、未固結の崖は崩れて平らになること | f_splash・f_slide | 解析 |
+| [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
+| [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |
+| [wetlw/](wetlw/) | 湿潤侵食の剥離深の横方向拡散 wet_lw で、固体の総量が保存され、格子規模の凹凸が拡散なしの半分未満になること | 土砂 wet_lw | 解析・自己検証 |
+| [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、水の台帳が reference と一致すること(侵食深と解析解の比べは図で見る) | 土砂 f_splash | ref |
+| [splashslide/](splashslide/) | 同じ崖と雨で、固結した崖には谷が刻まれ、未固結の崖は土層が崩れて谷が育たないこと(起伏の指標の比で見る) | f_splash・f_slide | 自己検証 |
 | [splashlc/](splashlc/) | 曲率の相関長 spl_lc による谷の波長選択(2 波長擾乱の成長比の対照) | f_splash(spl_lc・spl_zbase) | 解析 |
 | [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層の計算が reference と一致すること(解析解との比べは手で回す) | f_splash(spl_strata) | ref |
 | [stencil9/](stencil9/) | 8 近傍の 9 点のクリープと乾式斜面侵食の曲率が等方的で、壁で塞がれた斜めの配分の振り替えが厳密な離散解に合うこと(§96) | f_creep(creep_diagratio)、f_splash(spl_diagratio) | 解析・自己検証 |

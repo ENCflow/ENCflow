@@ -622,16 +622,16 @@ w_f = \left[\sqrt{\frac{2}{3} + \frac{36\nu^2}{s g d^3}} - \sqrt{\frac{36\nu^2}{
 同型とみなして `susp_esa`・`susp_tausc` を校正します。
 
 **既定値。** `susp_d50` = 0.2 mm は細砂(浮遊砂の代表粒径)、
-`susp_esa` = 1e-4 は文献値のない簡易式の係数で
-[test/suspend](../../test/suspend/README.md)の校正値です(**経験値**)。
-検証: 同テストで 2 つの平衡濃度式の固体総量保存 2.2e-15。
+`susp_esa` = 1e-4 は文献値のない簡易式の係数です(**経験値**。
+[test/suspend](../../test/suspend/README.md) もこの値で回しますが、校正はしていません)。
+検証: 同テストで 2 つの平衡濃度式とも固体の総量が厳密に保存されます(差 0)。
 混合粒径(f_bedmix)では `susp_d50` は粒径階 1 の粒径で、巻き上げに交換層の粒径階 1 の割合を掛けます
 ([§3 の混合粒径](#混合粒径f_bedmix))。
 
 ![浮遊砂の適応距離: 平衡濃度に近づく距離 L = q/(β w_f)](../figs/sediment_adapt.png)
 
 上の交換式を定常・一様な流れで解くと、濃度は平衡濃度 $`C_{eq}/\beta`$ に向かって距離 $`L = q/(\beta w_f)`$
-($`q = hV`$)で近づきます(図の (a)。[test/suspend](../../test/suspend/README.md) の構成 3・4 が比べる連続解)。
+($`q = hV`$)で近づきます(図の (a)。[test/suspend](../../test/suspend/README.md) の構成 3・4 は、この減衰を離散化した予測と比べます)。
 $`L`$ は巻き上げの式によらず、沈降速度で決まります。図の (b) は $`q`$ = 1 m²/s での $`L`$ と粒径の関係で、細砂では
 数十 m と格子幅に近く、シルトや泥のフロックでは km の桁になるので、泥は巻き上がった場所から遠くまで運ばれてから
 積もります。曲線は式を説明用の値で評価したもので、計算結果ではありません。
@@ -723,7 +723,8 @@ examples/badland)。`spl_zbase` は侵食基準面(崖下が海なら海面)、
 ([test/stencil9](../../test/stencil9/README.md)。2026-11-05 に既定を 0 から変更。developer.md §96)。既定 $`k_r`$ = 0.0005、$`k_t`$ = 0.05 は
 テストの中央値(**経験値**)で、検証は
 [test/splash](../../test/splash/README.md)(増幅なしの解析形
-$`\Delta z = P(k_r + k_t S)T`$ に全桁一致、排出台帳が解析和に一致)と
+$`\Delta z = P(k_r + k_t S)T`$ に侵食深が出力の印字の桁(0.1 mm)で一致し、排出量が勾配を更新ごとに取り直す予測と 5 桁で一致。
+どちらも図で見るもので、`Run.sh` の判定は水の台帳の reference との一致)と
 [test/splashslide](../../test/splashslide/README.md)(固結・未固結の
 崖の対照)です。詳しい根拠と試行の記録は docs/splash_plan.md にあります。
 
@@ -1008,14 +1009,14 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | f_esform | 1 | 平衡濃度式(§4) | **方式** 1: 簡易(校正用)、2: 板倉・岸(砂では推奨)[^itakura80] |
 | susp_d50 / susp_wf | 0.2 mm / 0 | 浮遊砂の粒径 / 沈降速度 | **慣用値** 細砂の代表 / **導出** 0 なら Rubey 式[^rubey33] |
 | susp_beta | 1.0 | 底面濃度係数 $`\beta`$ | **方式** 1 = 鉛直一様の近似 |
-| susp_esa | 1e-4 | 簡易式の係数 | **検証ケース** [test/suspend](../../test/suspend/) の校正値(根拠は弱い) |
+| susp_esa | 1e-4 | 簡易式の係数 | **経験値** 文献値がない([test/suspend](../../test/suspend/README.md) もこの値で回す。校正はしていない) |
 | f_bedfines / fines_la / fines_frac0 | 0 / 必須 / 0 | 河床の細粒分の帳簿(§4) | **方式** 2 成分の在庫。L_a は数値的な混合厚(数 cm〜0.1 m)、割合は与件 |
 | f_bedmix / bmix_d / bmix_frac0 | 0 / 必須 / 必須 | 混合粒径の粒径階と交換層の初期の割合(§3) | **与件** 河床材料の粒度(河床材料調査など) |
 | bmix_la | 初期の組成の D90 の 2 倍 | 交換層厚 $`L_a`$(§3) | **文献値** 表層の $`D_{90}`$ の 1〜2 倍の目安[^parker04]の上端。数値的な性質も持つ(悪設定への強さ) |
 | bmix_hiding | 1 | 遮蔽係数(§3) | **文献値** 修正 Egiazaroff[^egiazaroff65](芦田・道上[^ashida72] 式 (31)) |
 | inflow_csfrac / fn_inflow_csfrac | なし(併用で土砂を入れるなら必須) | 混合粒径と土石流の併用の、境界から入る土砂の粒径階の組成(§3) | **与件** 流入する土砂の粒度(一定か時系列) |
 | wash_kr / wash_kf | 0.01 / 1e-5 m/s | 雨滴 / 面状侵食係数(§5) | **経験値** [test/wash](../../test/wash/) の値。校正前提 |
-| wet_lw | 0 m | 剥離深の横方向拡散の相関長 $`\ell_w`$(§5) | **与件** 0 = なし。リル(流路)の幅の目安。Δx ≤ ℓ_w/2 で谷間隔が格子によらない([test/wetlw](../../test/wetlw/)) |
+| wet_lw | 0 m | 剥離深の横方向拡散の相関長 $`\ell_w`$(§5) | **与件** 0 = なし。リル(流路)の幅の目安。Δx ≤ ℓ_w/2 で谷の間隔は格子に近づくが、起伏・下刻は 2〜3 割違う([examples/badland_storm](../../examples/badland_storm/README.md) の結果 5。[test/wetlw](../../test/wetlw/README.md) は格子 1 つで、格子規模の凹凸が均されることを確かめる) |
 | spl_kr / spl_kt / spl_h | 5e-4 / 0.05 / 1 | 乾式侵食の係数と勾配指数(§6) | **経験値** テストの中央値 |
 | spl_ca / spl_cb | 0 / 0 m | 凹地形増幅長 | **与件** 0 = 増幅なし。谷の成長には数 m〜数十 m |
 | spl_dzmax | 0 | 1 更新の侵食上限 | **数値設定** 0 = 無効。暴走の安全弁 |
@@ -1063,15 +1064,15 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | [test/creep](../../test/creep/README.md) | ガウス丘の拡散 | 解析解に最大誤差 7.8e-5 m、morfac 等価性。深さ依存クリープの岩盤面の不変・土層の保存・裸岩で不変 |
 | [test/stencil9](../../test/stencil9/README.md) | 9 点のクリープ・曲率の等方性と壁際の振り替え | σ = 2Δ の丘の格子の向きの差がクリープで −1.92 % → −0.03 %、曲率で −8.4 % → −0.27 %(ℓ = 2 m で +3.3 % → +0.13 %)。帯の減衰が厳密な離散解に 1e-14 |
 | [test/fluvial](../../test/fluvial/README.md) | 閉領域の段波と河床変動 | 固体総量・共動更新が機械精度 |
-| [test/suspend](../../test/suspend/README.md) | 2 つの平衡濃度式、等流の水路の平衡と適応 | 固体総量 2.2e-15、平衡濃度が式の値と 1.5e-6、適応の減衰率が離散の予測と 1.4e-5 |
+| [test/suspend](../../test/suspend/README.md) | 2 つの平衡濃度式、等流の水路の平衡と適応 | 固体の総量が厳密に保存(差 0)、平衡濃度が式の値と 4.5e-6・3.3e-6、適応の減衰率が離散の予測と 1.5e-5・3e-6 |
 | [test/sedinflow](../../test/sedinflow/README.md) | 境界からの土砂供給 | 流入総量の台帳閉合 ~1e-16 |
 | [test/bedmix](../../test/bedmix/README.md) | 混合粒径(f_bedmix) | 単一粒径の極限に 5e-15 m、静的アーマーの低下量・細粒の減衰率(0.3 %)、式 (31)・(32) の流出(0.02 %)、粒径階ごとの収支 1e-13 m³ |
 | [test/dbmix](../../test/dbmix/README.md) | 土石流と混合粒径の併用(f_debris + f_bedmix) | 単一粒径の極限に 2e-15 m、粒径階ごとの収支 2e-13 m³、流動化と境界の組成が式・与件に 4e-15、交互計算で総量を保存 |
 | [test/gvsed](../../test/gvsed/README.md) | 家屋の空隙率(fn_gv)のセルの土砂の交換(浮遊砂・斜面侵食・土石流・掃流砂・混合粒径) | 固体の総量 5e-13・水の総量 1.5e-13(m·セル)、混合粒径の台帳の河床の側と流れの側が全桁一致、np=1,2,4 一致 |
 | [examples/joganji_flume](../../examples/joganji_flume/README.md) | 混合粒径と公開の模型実験(国総研の常願寺川 1/100、ケース 2-1) | 変化の面積・侵食の量は計測に近い(単一粒径は大きすぎる)、変化の場所の相関 0.1〜0.25、表層は粗くなりすぎる |
-| [test/wash](../../test/wash/README.md) | 降雨 + 段波の斜面浸食 | 固体総量 1.7e-13 |
-| [test/splash](../../test/splash/README.md) | 遷緩点斜面の乾式侵食 | 解析形に全桁一致、排出台帳一致 |
-| [test/splashslide](../../test/splashslide/README.md) | 固結 / 未固結の崖 | 起伏の成長率 ×1.34 / ×0.77 |
+| [test/wash](../../test/wash/README.md) | 降雨 + 段波の斜面浸食 | 固体の総量が厳密に保存(差 0)、共動更新 2.2e-14 m |
+| [test/splash](../../test/splash/README.md) | 遷緩点斜面の乾式侵食 | 侵食深が解析形に印字の桁(0.1 mm)で一致、排出量が予測と 5 桁で一致(図で見る。判定は水の台帳の reference との一致) |
+| [test/splashslide](../../test/splashslide/README.md) | 固結 / 未固結の崖 | 起伏の指標の比 ×1.24 / ×0.77(未固結は崖面帯の列の入れ替わりによる値で、列を固定すると ×0.93) |
 | [examples/badland](../../examples/badland/) | 台地と崖の谷形成 | 表面流ゼロのまま崖縁から谷が成長 |
 | [test/rockinc](../../test/rockinc/README.md) | 流水による岩盤下刻 | 自己被覆の解析解 9e-8、被覆の準定常 4e-4、研磨の山形 7e-4、閉じた箱の保存(台帳と 9 桁)、谷頭の給砂の下の定常勾配が準解析解と 1.5 % 以内・土砂収支 4e-10 |
 | [examples/bedrock_cover](../../examples/bedrock_cover/README.md) | 岩盤河道の被覆効果 | 3 モデルの定常の下刻速度が理論と 2.3 % 以内、同じ総量の一定給砂とパルス給砂、初期の被覆、段差の後退 |
