@@ -372,8 +372,8 @@ checked). How XBeach combines it with the background viscosity has not been chec
 implementation takes the sum (ν = ν_model + ν_b + ν_w), like the breaking eddy viscosity of the
 non-hydrostatic correction `nh_break_visc` (**original combination**). In the quasi-steady mode ν_w is
 held between updates of the wave field. On the beach of test/wfcurrent, ν_w peaks at 0.54 m²/s in the
-surf zone, the peak of the longshore current drops by 3.3% and the spread of its distribution grows by
-3.8%.
+surf zone, the peak of the longshore current drops by 3.2% and the spread of its distribution grows by
+3.7%.
 
 ### 6.5 Ramp-up of the force
 
@@ -412,7 +412,7 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   of the face one cell inward along the side normal.
 
 For the longshore current on the beach of test/wfcurrent, all rows including the boundary rows agree
-to about 0.03% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
+to 0.06–0.11% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
 boundary face from the face one cell inward diverged through a positive feedback between the water
 level and the flux of the boundary rows. Copying the advection term of a boundary face from the face
 one cell inward (the first version) could let the inflow keep strengthening at the inflow side of a
@@ -575,8 +575,8 @@ L_mix = H_rms. The orbital amplitude A, the onshore velocity u_a and the wave–
 keep u_rms without turbulence (as in XBeach); only adding it to u_w is **our own simplification**
 (XBeach adds it to the velocity of the equilibrium concentration formula). The turbulence acts near
 the shoreline, where the roller is thick compared with the depth (on the beach of test/wfsed the
-stirring speed is 1.10 times larger in the shoreline cell and 1.01 times at the peak of breaking
-dissipation, and the longshore transport increases by 1.9%).
+stirring speed is 1.10 times larger in the cell of the largest near-bed turbulence near the shoreline,
+1.14 times in the last wave cell and 1.01 times at the peak of breaking dissipation, and the longshore transport increases by 1.9%).
 
 ### 8.3 Transport velocity (Eulerian mean velocity and onshore velocity)
 

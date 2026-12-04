@@ -1,160 +1,399 @@
-# test/wfsed — verification of the stirring and transport of sediment by the coastal wave field (f_wfsed of fn_geomorph; stages W4 and W5)
+# test/wfsed — Stirring and transport of sediment by the wave field: equilibrium concentration, bed load, longshore transport and the onshore velocity
 
 > English mirror of test/wfsed/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-Verification of stage W4, in which the coastal wave field ([User's Guide
-chapter](../../../docs/en/users_guide/wavefield.md), developer.md §90) acts on bed load and
-suspended load (stirring by the wave–current bed shear stress, and transport with the Eulerian
-mean velocity u^E), and of stage W5 (the onshore transport velocity u_a of wave skewness and
-asymmetry). The results are compared with the shear stress, equilibrium concentration and
-transport of Soulsby (1997) and the u_a of Ruessink et al. (2012) assembled independently from
-the model output, with the conservation of sediment and with the CERC longshore transport, and the results of `param.txt`
-are also compared with the reference Log.txt, Z9998.txt and Hs9998.txt (within one unit of the last
-printed digit or a relative 1e-6: on a machine with a different CPU from the one that made the reference,
-the vectorization of -march=native changes the last digits; developer.md §90.18, Japanese. On the same
-machine, `ULP=0 RTOL=0 FILES="Log.txt wavefield.csv Z9998.txt Hs9998.txt" ./Run.sh` compares bit for bit).
+This case checks how the coastal wave field moves sediment (`f_wfsed`: stirring by the wave–current bed shear stress, and
+transport by the Eulerian mean velocity and by the onshore velocity of wave skewness and asymmetry) against formulas assembled
+independently from the model output (the equilibrium concentration and bed load of Soulsby 1997, the onshore velocity of
+Ruessink et al. 2012, the breaking turbulence), the conservation of sediment, and the CERC longshore transport. The mechanisms
+are in "Action on sediment" of the [coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed)
+chapter and in §8 of the [explanation](../../../docs/en/users_guide/wavefield_models.md#8-action-on-sediment-f_wfsed).
 
-## Configuration
+The relative differences from the assembled formulas are 4.9e-7 for the equilibrium concentration, 1.5e-7 for the bed load,
+4.8e-7 for the onshore velocity and 1.1e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
+single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 m³/s (northward; 96 % is suspended load), 1.56 times
+CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
+surf zone, and the total sediment in a closed basin is conserved to 8.5e-14 of the total.
 
-| Configuration | File | Content |
+## Setup
+
+![Layout: plan and section of the beach, plans of the stirring and bed load configurations](figs/setup.png)
+
+**Figure 1** Layout. (a) Plan of the beach (vertical scale ×3). On the same beach as the base of test/wfcurrent, random waves
+enter from the west heading 20° north of east and drive a northward longshore current that carries the sand north. The north and
+south sides are lateral Neumann and represent a coast that continues alongshore. Most checks use the central row j = 4. (b)
+Cross-shore section: a uniform 1:80 beach with the shoreline at x = 1100 m. The dashed lines are the flat beds of stir and bed. (c)
+Plan of stir: waves alone enter normally over a bed at 5 m depth, raise no flow, and only the stirring of suspended load is seen. (d)
+Plan of bed: a uniform current flows from a source in the westernmost column of a channel 2 m deep, and 30° waves are added to see
+the bed load.
+
+| Item | Value |
+|---|---|
+| Domain | 1200 m × 80 m (120 × 8 cells, Δx = Δy = 10 m). Rows j are counted from the north and cells i from the west ($`x = (i - 0.5)\Delta x`$) |
+| Topography | uniform 1:80 beach $`z = (x - 1100)/80`$ (`z.txt`). Depth of the offshore end cell 13.6875 m |
+| Flow boundaries | west: long-wave radiation (reference level 0). North and south: lateral Neumann (`f_bc_n = f_bc_s = 3`). East: land |
+| Wave boundaries | `wf_bc_side = 1, 0, 2, 2` (incident at the west, absorbing at the east, lateral Neumann at the north and south) |
+| Offshore waves | random waves $`H_{m0}`$ = 1 m, T = 8 s, direction 20°, directional spreading 20° (default), 40 direction bins |
+| Wave field | quasi-steady (default), `dt_wave` = 60 s, `wf_tol` = 1e-7, `wf_flow = 2`, roller on, `f_wf_outdiag = 1` |
+| Flow | dt = 0.5 s, roughness n = 0.025, opening reallocation at its default (`f_opening_dynamic = 3`) |
+| Sediment | bed load by MPM (`f_qbform = 2`), suspended load by the simple formula (`f_esform = 1`, esa = 1e-4, β = 1). Grain size 0.2 mm, critical Shields number 0.05, porosity 0.4. Settling velocity 2.528e-2 m/s by the Rubey formula. Capacity feed for the bed load at the north and south sides (`fluv_bcfeed = 1`). Landform update `dt_geomorph` = 5 s |
+| Wave action | `f_wfsed = 1`, coefficients of the onshore velocity $`f_{Sk} = f_{As}`$ = 0.1 (default), no breaking turbulence |
+| Initial state | still water (level 0), no suspended load |
+| Simulated time | 3600 s. The checks use the final output (`*9998.bil`) and the save (`state.dat`) |
+
+There are 15 configurations (parameter files) (the item numbers are those of the pass criteria).
+
+| Configuration | Difference from the base | Items |
 |---|---|---|
-| Base (beach) | `param.txt` | The base case of test/wfcurrent (a 1:80 beach of 120 × 8 cells, Δx = 10 m, random waves H_m0 = 1 m, T = 8 s, direction 20°, `wf_flow = 2` with the roller) plus bed load (MPM) and suspended load (fine sand 0.2 mm) with `f_wfsed = 1` (the coefficients of u_a at the default 0.1). The north and south sides are lateral Neumann. One hour. Also the straight run for the restart check (save_all) |
-| Stirring | `param_stir.txt` | Random waves H_m0 = 0.5 m, T = 8 s only, on a flat bed 5 m deep (no flow; `wf_flow = 0`). Suspended load only, without u_a (`wfsed_facsk = wfsed_facas = 0`). 30 minutes |
-| Bed load | `param_bed.txt` | A flat channel 2 m deep (600 m × 40 m) with a current of 0.45 m/s from sources and random waves H_m0 = 0.5 m, T = 6 s, direction 30° (`wf_flow = 0`). Bed load only, without u_a. 30 minutes |
-| Closed basin | `param_closed.txt` | The base case with walls on all four sides for the flow (the longshore current turns at the north wall and circulates). 30 minutes |
-| High and low waves | `param_storm.txt` / `param_calm.txt` | Normally incident H_m0 = 2 m, T = 8 s (erosion) and H_m0 = 0.6 m, T = 12 s (recovery) on the base beach. 30 minutes |
-| Breaking turbulence | `param_turb.txt` | The base case with the stirring by the turbulence of wave breaking (`f_wfsed_turb = 1`; the form of turb = wave_averaged of XBeach) |
-| Restart | `param_rt1.txt` → `param_rt2.txt` | The base case saved at 1530 s (between the wave-field updates and the bed updates), restored and continued to 3600 s |
-| Invalid settings | `param_bad1.txt` to `param_bad6.txt` | No `fn_wavefield`, together with the longshore transport of fn_wave, `f_wfsed = 2`, `f_wavefield = 0`, `f_wfsed_turb = 1` with `f_wfsed = 0`, wave-driven flow (`wf_flow = 2`) together with the longshore transport of fn_wave (each must stop) |
+| base `param.txt` | — | 1, 4, 6, 8, 9 |
+| stir | flat bed at 5 m depth. $`H_{m0}`$ = 0.5 m at 0°, `wf_flow = 0` (no flow; the flow sides are walls by default), suspended load only, no $`u_a`$ (`wfsed_facsk = wfsed_facas = 0`). 1800 s | 2 |
+| bed | flat channel 600 m × 40 m (Δx = 5 m), 2 m deep. Source of 40 m³/s in the western column i = 1 (ramped over 10 min), wall at the west, long-wave radiation at the east. n = 0.02. $`H_{m0}`$ = 0.5 m, T = 6 s, 30°, `wf_flow = 0`, `wf_itmax = 2000`, bed load only, no $`u_a`$. 1800 s | 3 |
+| closed | walls on all four sides of the flow (the longshore current turns at the northern wall and circulates). 1800 s | 5 |
+| storm | $`H_{m0}`$ = 2 m at 0° (normal incidence). 1800 s | 7 |
+| calm | $`H_{m0}`$ = 0.6 m, T = 12 s, 0°. 1800 s | 7 |
+| turb | stirring by breaking turbulence `f_wfsed_turb = 1` | 8 |
+| rt1 → rt2 | the base saved at 1530 s (in the middle of the 60 s update interval of the wave field), restored and run to 3600 s | 9 |
+| bad1–bad6 | invalid settings (pass criteria) | 10 |
 
-## Checks (Check_wfsed.py)
+## Theory
 
-- **Stirring** (stir): there is no flow, so the suspended sediment is not transported and the
-  concentration of each cell approaches the equilibrium concentration. From the orbital velocity
-  Wu of the model, τ*_w = ½ f_w u_w²/(s g d) (u_w = √2 u_rms, f_w = 1.39 (A/z0)^−0.52,
-  A = u_w/ω, z0 = d50/12; Soulsby 1997) and the equilibrium concentration
-  C_eq = esa (τ*_w/τ*c − 1) are assembled, and the concentration hs/h of the model agrees within
-  1e-5 (relative) with the E-D relaxation per bed update c_n = (C_eq/β)(1 − (1 − β w_f Δt/h)^n).
-  The total solid Σ hs + (1 − λ) Σ (z − z0) is conserved (within 1e-10 of the total, in the
-  double precision of the save).
-- **Bed load** (bed): the cell estimates of the bed load Qbx and Qby agree within 1e-5
-  (relative) with q_b = q*(τ*_max) √(τ*_c/τ*_max) √(sgd³) assembled from the velocity, depth,
-  orbital velocity and mean wave direction of the model (τ*_max from eqs. 69 and 70 of Soulsby
-  1997, q* by MPM; with u_a = 0 in this configuration the shear stress τ*_s of the transport
-  speed equals τ*_c), point in the current direction, and the waves increase the transport of the
-  current alone at least 1.5 times.
-- **Longshore transport on the beach** (beach): the longshore transport is northward (the same as
-  the current) in every row, its cross-shore distribution peaks in the surf zone (the cells where
-  breaking dissipation exceeds 5% of its maximum), offshore of the surf zone it is at most 5% of
-  the peak, the row totals differ by at most 1e-4 and the bed change by at most 1e-5 m between
-  rows (lateral Neumann sides), the total is 0.2 to 5 times CERC (Komar & Inman 1970; K = 0.77,
-  with H_rms, depth and direction at the cell of the maximum wave height taken as the breaker
-  point; agreement in order of magnitude, since it is a quantity fitted by a coefficient), the
-  cross-shore transport in the surf zone is offshore (undertow), and deposition lies offshore of
-  erosion (bar formation by the undertow).
-- **Closed basin** (closed): the total solid with bed load, advection of suspended load (face
-  fluxes with the Stokes transport and u_a subtracted) and E-D together is conserved (within
-  1e-10 of the total).
-- **Onshore transport velocity** (asym; result of the base case): the u_a of the model (output
-  Wua) agrees within 2e-4 (relative) with u_a = (f_Sk S_k − f_As A_s) u_rms (van Thiel de Vries
-  2009; S_k = B cos ψ and A_s = B sin ψ from the parameterization of Ruessink et al. 2012 with the
-  Ursell number Ur = (3/8)√2 H_rms k/(kh)³, coefficients as in the public XBeach source)
-  assembled from the wave height, depth, period and orbital velocity, and is onshore in the
-  cells with waves.
-- **Erosion by high waves and recovery by low waves** (shore): with high waves the cross-shore
-  transport is offshore everywhere in the surf and shoaling zones (the undertow beats u_a); with
-  low waves it is onshore in every cell with transport offshore of the surf zone (u_a beats the
-  undertow). A qualitative check (V13 of wavefield_plan.md).
-- **Stirring by the turbulence of wave breaking** (turb; compared with the base case): the output
-  near-bed turbulence Wkb agrees within 1e-4 of its maximum with k_b = k_s/(exp(h/L_mix) − 1)
-  (k_s = (D_r/ρ)^{2/3}, D_r = 2βgE_r/c, L_mix = √(2E_r T/(ρc))) assembled from the output roller
-  energy E_r, the depth and the period, and the output Wu stays u_rms without turbulence (the linear
-  theory H_rms σ/(2√2 sinh kh)). The maximum of k_b lies shoreward of the maximum of breaking
-  dissipation, the longshore transport exceeds that of the base case (ratio 1 to 1.5), and the row
-  totals differ by less than 1e-4.
-- **Restart** (Run.sh): state.dat, swflow_enc.dat, wavefield.dat (including the export to
-  sediment) and the final fields (Z, Hs, Qby, Qsy) of the split run are byte-identical to the
-  straight run.
-- **Invalid settings** (Run.sh): the five configurations stop with the reason.
+**Stirring: wave–current bed shear stress.** The wave shear stress follows from the amplitude $`u_w`$ of the near-bed orbital
+velocity and the orbital excursion $`A`$, and is combined with the current shear stress by the formulas of Soulsby (1997)[^soulsby97].
+The cap 0.3 of the friction factor is the value of Swart (1974) for small $`A`$[^swart74].
 
-## Running
-
-```bash
-make
-./Run.sh          # serial + reference comparison + checks (about 2 minutes with one thread)
-./Run_MPI.sh 4    # MPI (np ≤ 4). ULP=1 and RTOL=1e-6 against the reference; stirring, bed load, the closed basin and the breaking turbulence byte-identical to np = 1; restart also under MPI
+```math
+u_w = \sqrt{2}\,u_{rms},\quad A = \frac{u_w}{\sigma},\quad f_w = \min\left(1.39\,(A/z_0)^{-0.52},\ 0.3\right),\quad z_0 = \frac{d}{12},\quad
+\tau_{*w} = \frac{f_w u_w^2}{2 s g d},\quad \tau_{*c} = \frac{n^2\lvert\boldsymbol{u}^E\rvert^2}{s\,d\,h^{1/3}}
 ```
 
-## Verification record (2026-10-27; gfortran 13.3 / Open MPI 4.1.6, Ubuntu 24.04)
+```math
+\tau_{*m} = \tau_{*c}\left[1 + 1.2\left(\frac{\tau_{*w}}{\tau_{*c} + \tau_{*w}}\right)^{3.2}\right],\qquad
+\tau_{*max} = \sqrt{\left(\tau_{*m} + \tau_{*w}\lvert\cos\varphi\rvert\right)^2 + \left(\tau_{*w}\sin\varphi\right)^2}
+```
 
-For stirring (u_rms 0.157 m/s, τ*_w 0.0666) the largest relative difference between the model
-concentration and the relaxation towards the equilibrium concentration is 4.9e-7, and the total
-solid is conserved within 3.2e-12 of the total suspended load. For bed load the largest relative
-difference from the assembled transport is 1.5e-7, the direction differs by 5.5e-15 rad, and the
-waves increase the transport 2.24 times. The longshore transport on the beach totals 4.47e-2 m³/s
-(northward; bed load 1.6e-3, suspended load 4.31e-2), 1.62 times CERC (2.76e-2 m³/s); its
-cross-shore distribution peaks at i = 95 inside the surf zone (i = 86 to 109), offshore of the surf
-zone it is at most 0.7% of the peak, the row totals differ by 1.6e-5 and the bed change by 2.2e-7 m
-between rows, the cross-shore transport summed over the surf zone is −1.28e-3 m²/s (offshore), and
-the largest deposition (i = 92) lies offshore of the largest erosion (i = 109). In the closed basin
-the total solid is conserved within 4.6e-14 of the total. u_a agrees with the assembled formula
-within 8.8e-7 (relative) over 872 cells, with a maximum of 0.061 m/s (i = 96). With high waves the
-transport is offshore in cells 20 to 110, and with low waves it is onshore in cells 46 to 89 offshore
-of the surf zone. The restart continuation is byte-identical to the straight run. With
-`-Og -fcheck=all` the serial run and np = 2 agree (no out-of-bounds access); with release builds
-np = 1, 2 and 4 are ULP=0 against the serial reference (stirring, bed load and the closed basin
-byte-identical to np = 1; restart also under MPI).
+$`\tau_{*max}`$ is used as the Shields number of the bed load formula and of the equilibrium concentration formula of suspended load
+(also for the threshold). Without waves $`\tau_{*max} = \tau_{*c}`$, the same formula as `f_wfsed = 0`. In this case the current does
+not act on the waves, so $`\sigma = \omega = 2\pi/T`$.
 
-The stirring by the turbulence of wave breaking (added 2026-10-28; developer.md §90.14) has a
-largest difference between the output Wkb and the assembled k_b of 9.2e-6 of the maximum and
-between the output Wu and the linear-theory u_rms of 1.1e-6 of the maximum (Wu contains no
-turbulence); the maximum k_b of 0.019 m²/s² is at the shoreline cell (i = 109, depth 0.30 m,
-stirring speed ×1.10), shoreward of the peak breaking dissipation (i = 98); the longshore transport
-is 1.019 times the base case and the row totals differ by 1.6e-5. With release builds np = 1, 2 and
-4 are ULP=0 against the serial reference and the turbulence case is byte-identical to np = 1; with
-`-Og -fcheck=all` the serial run and np = 2 agree; the restart continuation saved at 1530 s is
-byte-identical to the straight run.
+**Equilibrium concentration and relaxation of suspended load.** The exchange with the bed at each landform update is
+$`\Delta h_s = w_f(C_{eq} - \beta C)\Delta t`$, $`\Delta z = -\Delta h_s/(1 - \lambda)`$ (settling velocity $`w_f`$ by the Rubey
+formula[^rubey33]). In stir, without flow, no sand is carried, and the concentration $`C = h_s/h`$ of each cell approaches the
+equilibrium from 0 geometrically.
 
-The fix of the advection term of the lateral Neumann boundary faces (added 2026-10-29; developer.md
-§90.19) changes the results at the rounding level (S in Log.txt by a relative 3.7e-8 and the budget
-columns of wavefield.csv; Z9998 and Hs9998 are unchanged), and the reference was updated. All checks
-pass (on the beach the row totals of the longshore transport differ by 8.2e-6 and the bed change by
-2.5e-7 m); with release builds np = 1, 2 and 4 are ULP=0 against the serial reference, and with `-Og
--fcheck=all` the serial run and np = 2 agree.
+```math
+C_{eq} = e_{sa}\left(\frac{\tau_{*max}}{\tau_{*cr}} - 1\right),\qquad
+c_n = \frac{C_{eq}}{\beta}\left[1 - \left(1 - \frac{\beta w_f\Delta t}{h}\right)^n\right],\qquad n = \frac{1800\ \mathrm{s}}{5\ \mathrm{s}} = 360
+```
 
-The switch of the default of f_opening_dynamic from 2 to 3 (added 2026-10-31; developer.md §68.41)
-changes the beach results (the total longshore transport 4.47e-2 → 4.32e-2 m³/s (bed load 1.56e-3,
-suspended 4.16e-2), 1.56 times CERC; the row totals differ by 7.5e-7 and the bed change by 1.2e-7 m;
-the sum of the cross-shore transport in the surf zone is −1.27e-3 m²/s; the largest deposition 0.0015 m
-is at i = 91 and the largest erosion −0.0058 m at i = 102 (at the shoreline cell i = 109 with 2); the
-longshore transport with the breaking turbulence is 4.40e-2 m³/s (1.019 times the base); the solid in
-the closed basin is conserved to 2.8e-14 of the total. The values of the stirring, bed-load, asymmetry
-and cross-shore-direction checks are unchanged), and the reference was updated. The longshore current
-is 3% weaker than with 2 because of the first-order bias of the open diagonal openings for a flow along
-a slope (note of 2026-10-31 in the README of test/wfcurrent). All checks pass; with the release build np = 2 is
-ULP=0 against the serial reference and the whole set of Run_MPI.sh checks passes.
+**Bed load.** The amount of bed load that a current of $`\tau_{*max}`$ carries is moved at the speed of the transport velocity
+$`\boldsymbol{u}_s`$ (**ENCflow's own combination**; without waves it reduces to the existing formula). $`q^*`$ is the MPM
+formula[^mpm48].
 
-The switch of the defaults of the edge-depth cap and of the advection on side faces (added 2026-11-16;
-`f_dry_head_cap = 3` and `f_advection_lateral = 1`; developer.md §110.32) changes the beach results slightly
-(the total longshore transport goes from 4.3130e-2 to 4.3113e-2 m³/s (bed load 1.556e-3, suspended load
-4.156e-2), the row totals differ by 1.6e-6, the row difference of the bed change is 9.5e-7 m, the sum of the
-cross-shore transport in the surf zone is −1.26e-3 m²/s, the longshore transport with the breaking turbulence
-is 4.3935e-2 m³/s (1.019 times the base), and the solids in the closed basin are conserved to 1.6e-14 of the
-total; the stirring, bed-load, asymmetry and cross-shore-direction checks still pass), and the reference was
-updated. All checks pass; with the release build np = 2 agrees with the serial reference (Log.txt, Z9998,
-Hs9998) and the whole set of Run_MPI.sh checks passes.
+```math
+q_b = q^*(\tau_{*max})\sqrt{\frac{\tau_{*s}}{\tau_{*max}}}\sqrt{s g d^3},\qquad q^*(\tau_*) = 8\left(\tau_* - \tau_{*cr}\right)^{1.5},\qquad
+\boldsymbol{u}_s = \boldsymbol{u}^E + u_a\hat{\boldsymbol{e}}_\theta
+```
 
-The switch of the defaults to the four values of the advection term (added 2026-11-21;
-`f_advection_donor = 4`, `f_advection_bend = 2`, `f_advection_lateral = 2` and `f_dry_head_cap = 4`;
-developer.md §114) changes the beach results slightly (the total longshore transport goes from 4.3113e-2 to
-4.3114e-2 m³/s, the longshore transport with the breaking turbulence is 4.3936e-2 m³/s (1.019 times the
-base), and the solids in the closed basin are conserved to 8.5e-14 of the total; the stirring, bed-load,
-asymmetry and cross-shore-direction checks still pass), and the reference was updated. The row differences
-of quantities that should be uniform alongshore grow from 1.6e-6 to 8.0e-6 in the row totals of the
-longshore transport and from 9.5e-7 to 3.5e-6 m in the bed change (the bounds are 1e-4 and 1e-5 m). These
-differences come from the boundary faces of lateral Neumann sides not using the rules of the four values, a
-limit described in §4.4 of [Advection schemes](../../../docs/en/users_guide/advection.md). All checks pass,
-and with the release build np = 1, 2 and 4 agree with the serial results of the same build (Log.txt, Z9998,
-Hs9998).
+In bed, $`u_a = 0`$ and the waves drive no flow, so $`\boldsymbol{u}_s = \boldsymbol{u}`$ and $`\tau_{*s} = \tau_{*c}`$: the bed load moves
+in the current direction and exceeds the current-only rate $`q_c = q^*(\tau_{*c})\sqrt{sgd^3}`$.
+
+**Transport velocity.** The shallow-water velocity is the Lagrangian mean $`\boldsymbol{u}^L`$, and the Stokes transport
+$`\boldsymbol{u}^S`$ is concentrated above the wave troughs. Sand, which is mostly near the bed, moves with the Eulerian mean velocity
+$`\boldsymbol{u}^E = \boldsymbol{u}^L - \boldsymbol{u}^S`$ (Reniers et al. 2004[^reniers04], XBeach[^xbeach]). Suspended load is carried
+by the shallow-water face flux minus $`h(\boldsymbol{u}^S - u_a\hat{\boldsymbol{e}}_\theta)`$, with no subtraction on faces where the
+water discharge is 0 (walls). In the surf zone $`\boldsymbol{u}^E`$ becomes the offshore undertow.
+
+**Onshore velocity.** In shallow water the wave crests are peaked (skewness $`S_k`$) and pitched forward (asymmetry $`A_s`$), so
+sand moves onshore on balance. The form is that of van Thiel de Vries (2009)[^vtdv09], with $`S_k`$ and $`A_s`$ from the Ursell
+number parameterization of Ruessink et al. (2012)[^ruessink12].
+
+```math
+u_a = \left(f_{Sk}S_k - f_{As}A_s\right)u_{rms},\quad S_k = B\cos\psi,\quad A_s = B\sin\psi,\quad
+B = \frac{p_2}{1 + \exp\left[(p_3 - \log_{10}U_r)/p_4\right]},\quad \psi = -90^\circ + 90^\circ\tanh\left(\frac{p_5}{U_r^{p_6}}\right),\quad
+U_r = \frac{3}{8}\,\frac{\sqrt{2}\,H_{rms}k}{(kh)^3}
+```
+
+The coefficients are the values $`p_2, \dots, p_6`$ = 0.7939, −0.6065, 0.3539, 0.6373, 0.5995 of the public XBeach source, which
+differ from the best-fit values of the paper (explanation §8.3). Since $`\psi < 0`$, $`-f_{As}A_s > 0`$ and $`u_a`$ points along the
+waves (onshore).
+
+**Stirring by breaking turbulence.** The surface turbulence made by the roller dissipation (Battjes 1975[^battjes75]) decays
+exponentially towards the bed over the roller thickness (Svendsen 1984[^svendsen84]; Roelvink & Stive 1989[^rs89]) and is added to the
+stirring orbital velocity (the same form as XBeach `turb` = wave_averaged).
+
+```math
+k_s = \left(\frac{D_r}{\rho}\right)^{2/3},\quad D_r = \frac{2\beta_r g E_r}{c},\quad L_{mix} = \sqrt{\frac{2E_r T}{\rho c}},\quad
+k_b = \frac{k_s}{\exp(h/L_{mix}) - 1},\quad u_{rms,2} = \sqrt{u_{rms}^2 + 1.45\,k_b}
+```
+
+Only $`u_w`$ becomes $`\sqrt{2}\,u_{rms,2}`$ (**our own simplification**; XBeach adds it to the velocity of the equilibrium
+concentration formula); the orbital excursion, $`u_a`$ and the output Wu keep $`u_{rms} = H_{rms}\sigma/(2\sqrt{2}\sinh kh)`$
+without turbulence.
+
+**CERC and conservation of sediment.** As a measure of the longshore transport, the CERC formula (Komar & Inman 1970[^ki70]) is
+assembled from the waves at the breaker. The CERC coefficient and the coefficients of the process-based transport ($`e_{sa}`$,
+$`f_{Sk}`$, $`f_{As}`$) are calibration quantities, so the comparison is of the order of magnitude. Sediment is conserved through the
+advection of bed load and suspended load and the exchange with the bed, and the total solid volume of a closed domain does not change.
+
+```math
+Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{\rho g H_{rms}^2}{8},\quad K = 0.77,\qquad
+\sum h_s + (1 - \lambda)\sum\left(z - z_{ini}\right) = 0
+```
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`u_{rms}`$, $`u_w`$, $`A`$ | root mean square of the near-bed orbital velocity (output Wu), its amplitude, the orbital excursion | m/s, m/s, m |
+| $`\sigma`$, $`\omega`$, $`T`$ | intrinsic angular frequency, angular frequency, representative period | 1/s, 1/s, s |
+| $`f_w`$, $`z_0`$ | wave friction factor, grain roughness | —, m |
+| $`\tau_{*w}`$, $`\tau_{*c}`$, $`\tau_{*m}`$, $`\tau_{*max}`$, $`\varphi`$ | Shields numbers of the waves, the current alone, the mean and the maximum over a wave period; angle between the current and the mean wave direction | —, ° |
+| $`\tau_{*cr}`$, $`\tau_{*s}`$ | critical Shields number 0.05, Manning shear stress at the transport speed $`\lvert\boldsymbol{u}_s\rvert`$ | — |
+| $`s`$, $`d`$, $`g`$, $`\rho`$, $`n`$ | submerged specific gravity 1.65, grain size 0.2 mm, gravity 9.8, seawater density 1025, Manning roughness | —, m, m/s², kg/m³, $`\mathrm{s/m^{1/3}}`$ |
+| $`h`$, $`h_s`$, $`C`$ | depth, suspended load (output Hs; solid volume ÷ area), concentration $`h_s/h`$ | m, m, — |
+| $`C_{eq}`$, $`c_n`$ | equilibrium concentration, concentration of the formula after n updates | — |
+| $`e_{sa}`$, $`\beta`$, $`w_f`$, $`\Delta t`$ | equilibrium concentration coefficient 1e-4, near-bed concentration factor 1, settling velocity, landform update interval 5 s | —, —, m/s, s |
+| $`\lambda`$, $`z_{ini}`$ | porosity 0.4, initial bed elevation | —, m |
+| $`q_b`$, $`q_c`$, $`q^*`$ | bed load per unit width, current-only rate, MPM dimensionless rate | m²/s, m²/s, — |
+| $`\boldsymbol{u}^L`$, $`\boldsymbol{u}^S`$, $`\boldsymbol{u}^E`$, $`\boldsymbol{u}_s`$ | Lagrangian mean (shallow water), Stokes transport, Eulerian mean, transport velocity | m/s |
+| $`u_a`$, $`\hat{\boldsymbol{e}}_\theta`$ | onshore velocity (output Wua), unit vector of the mean wave direction | m/s, — |
+| $`f_{Sk}`$, $`f_{As}`$ | skewness and asymmetry coefficients (`wfsed_facsk`, `wfsed_facas`) | — |
+| $`U_r`$, $`H_{rms}`$, $`k`$, $`c`$, $`c_g`$ | Ursell number, root mean square wave height (output Wh ÷ √2), wavenumber, phase speed, group velocity | —, m, 1/m, m/s, m/s |
+| $`E_r`$, $`D_r`$, $`\beta_r`$ | roller energy (output Wr), its dissipation, coefficient 0.1 (`wf_beta`) | J/m², W/m², — |
+| $`k_s`$, $`k_b`$, $`L_{mix}`$ | surface and near-bed turbulence (output Wkb), roller thickness | m²/s², m²/s², m |
+| $`K`$, $`\alpha_b`$, $`Q_{CERC}`$, $`D_b`$ | CERC coefficient, wave direction at the breaker (output Wa), longshore transport (solid volume), breaking dissipation (output Wb) | —, °, m³/s, W/m² |
+
+## Pass criteria
+
+`Run.sh` checks the following 10 items; the case passes when all hold. Items 2–8 are checked by `Check_wfsed.py` on the final
+output (single-precision bil) and the save (double-precision `state.dat`). The y components (v, Qby, Qsy) are positive southward,
+so northward transport is negative. Cell numbers i are written from 1 (the i printed by `Check_wfsed.py` is 0-based, one less, for
+beach, asym and shore, and 1-based for turb).
+
+**1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `Z9998.txt` and
+`Hs9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (the 4th column of `Log.txt`, Runge, is
+skipped). $`a`$ is the model, $`b`$ the reference, $`q`$ the last printed digit. If `param.txt` differs from `reference/param.txt`, the
+comparison stops as impossible.
+
+```math
+\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
+\quad\text{or}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+```
+
+**2. Stirring** (stir). In all cells (960), the relative difference between the model concentration and $`c_n`$ assembled from the
+model Wu (no current, so $`\tau_{*c} = 0`$ and $`\tau_{*max} = \tau_{*w}`$; $`w_f`$ is read from the message in `Screen_stir.log`), and the
+total solid volume in `save_stir/state.dat` ($`z_{ini} = -5`$ m), satisfy
+
+```math
+\max\frac{\lvert h_s/h - c_n\rvert}{c_n} < 10^{-5},\qquad
+\frac{\left\lvert\sum h_s + (1 - \lambda)\sum(z - z_{ini})\right\rvert}{\sum h_s} < 10^{-10}
+```
+
+**3. Bed load** (bed). In i = 21–110 of all rows, the model $`q_m = \sqrt{Q_{bx}^2 + Q_{by}^2}`$ and $`q_b`$ assembled from the model
+velocity, depth, Wu and mean wave direction Wa (n = 0.02, T = 6 s,
+$`\cos\varphi = \lvert\boldsymbol{u}\cdot\hat{\boldsymbol{e}}_\theta\rvert/\lvert\boldsymbol{u}\rvert`$) satisfy
+
+```math
+\max\frac{\lvert q_m - q_b\rvert}{q_b} < 10^{-5},\qquad
+\max\left\lvert\mathrm{atan2}(Q_{by}, Q_{bx}) - \mathrm{atan2}(v, u)\right\rvert < 10^{-5}\ \mathrm{rad},\qquad
+\min_{q_c > 0}\frac{q_b}{q_c} > 1.5
+```
+
+**4. Longshore transport on the beach** (base). With $`q_i = Q_{by,i} + Q_{sy,i}`$ in the central row, the total of row j
+$`Q_j = \sum_i q_i\,\Delta x`$, the surf zone $`S = \{i : D_{b,i} > 0.05\max D_b\}`$, the peak $`i_{pk} = \arg\min q_i`$ and $`i_0`$ the
+first cell with $`D_b > 10^{-3}\max D_b`$: (a) $`Q_j < 0`$ (northward) in all rows. (b) $`\min S \le i_{pk} \le \max S`$. (c)
+$`\max_{i < i_0}\lvert q_i\rvert \le 0.05\lvert q_{i_{pk}}\rvert`$. (d)–(h) are as follows (Δz is the bed change from the start; $`Q_{CERC}`$
+takes the cell of maximum Wh as the breaker, with $`H_{rms}`$ = Wh/√2, the depth and Wa there and $`c_g`$ from linear theory). The
+last two say that the cross-shore transport in the surf zone is offshore (undertow) and that the maximum deposition lies offshore of
+the maximum erosion (how a bar forms).
+
+```math
+\frac{\max_j Q_j - \min_j Q_j}{\lvert Q_4\rvert} < 10^{-4},\quad
+\max_i\left(\max_j\Delta z - \min_j\Delta z\right) < 10^{-5}\ \mathrm{m},\quad
+0.2 \le \frac{\lvert Q_4\rvert}{Q_{CERC}} \le 5,\quad
+\sum_{i\in S}\left(Q_{bx} + Q_{sx}\right)_i < 0,\quad
+\arg\max_i\Delta z < \arg\min_i\Delta z
+```
+
+**5. Closed basin** (closed). In `save_closed/state.dat` the bed moves ($`\max\lvert z - z_{ini}\rvert > 10^{-3}`$ m,
+$`z_{ini} = (x - 1100)/80`$) and the total solid volume is conserved to a relative difference below $`10^{-10}`$, as in the right formula
+of item 2.
+
+**6. Onshore velocity** (asym; base). In the cells of all rows with Wu > 1e-3 m/s and depth of at least 0.2 m, the relative
+difference between the output Wua and $`u_a`$ assembled from Wh, the depth, Wu and T = 8 s is below $`2\times10^{-4}`$. Wua > 0
+(onshore) in all cells with Wu > 1e-3 m/s.
+
+**7. Erosion by high waves and recovery by low waves** (storm, calm; $`q_{x,i} = Q_{bx,i} + Q_{sx,i}`$ in the central row). storm:
+$`q_x < 0`$ (offshore) in all cells with waves (Wh > 0) and i ≥ 21. calm: with $`i_0`$ the first cell with $`D_b > 0.05\max D_b`$, the
+zone Z of cells with waves and $`i < i_0 - 4`$, and $`q_{ref} = \max_Z\lvert q_x\rvert`$, there are at least 10 cells with transport
+$`\{i \in Z : \lvert q_{x,i}\rvert > 0.01\,q_{ref}\}`$ and $`q_x > 0`$ (onshore) in all of them. These are qualitative checks (deep cells
+do not reach the critical shear stress and carry nothing, so only cells with transport count).
+
+**8. Breaking turbulence** (turb and base). In the cells of the central row with Wh > 0 and depth of at least 0.1 m, for $`k_b`$
+assembled from the output Wr, the depth and T ($`\beta_r`$ = 0.1) and for $`u_{rms}`$ from linear theory,
+
+```math
+\max\lvert W_{kb} - k_b\rvert \le 10^{-4}\max k_b,\quad
+\max\lvert W_u - u_{rms}\rvert \le 10^{-4}\max u_{rms},\quad
+i(\max k_b) > i(\max D_b),\quad
+1 < \frac{Q_4^{turb}}{Q_4^{base}} \le 1.5,\quad
+\frac{\max_j Q_j^{turb} - \min_j Q_j^{turb}}{\lvert Q_4^{turb}\rvert} < 10^{-4}
+```
+
+**9. Restart** (`Run.sh`). `state.dat`, `swflow_enc.dat` and `wavefield.dat` (including the export to sediment) in `save_rt/` of
+rt1 → rt2 and `Z9998.bil`, `Hs9998.bil`, `Qby9998.bil`, `Qsy9998.bil` in `result_rt2/` are byte-identical with the straight run
+(`save_all/`, `result/`).
+
+**10. Invalid settings** (`Run.sh`). The following 6 stop with their messages: no `fn_wavefield` (bad1), together with the longshore
+transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5), and
+`wf_flow = 2` together with the longshore transport of fn_wave (bad6).
+
+## Results
+
+![Results: stirred concentration, bed load, onshore velocity, near-bed turbulence and their differences from the assembled formulas](figs/result_formula.png)
+
+**Figure 2** Comparison with the assembled formulas (top) and the differences (bottom; log axis, grey band = tolerance). (a)(e)
+Concentration of stir in time and the relative difference of the final concentration. (b)(f) Bed load of bed (dashed: MPM for the
+current alone) and its relative difference. (c)(g) Onshore velocity of the base and its relative difference. (d)(h) Near-bed
+turbulence of turb and the differences of Wkb and Wu (relative to the maximum; 0 drawn at the bottom).
+
+![Results: cross-shore distribution of longshore transport, total against CERC, cross-shore transport, bed change](figs/result_beach.png)
+
+**Figure 3** Central row of the beach (base). (a) Cross-shore distribution of the northward longshore transport (pale yellow:
+surf zone; grey band: offshore tolerance ±5 %). (b) Total longshore transport against CERC and the ratio with turbulence (grey
+bands: tolerances). (c) Cross-shore transport (onshore positive). (d) Bed change in 1 h.
+
+![Results: cross-shore transport and bed change under high and low waves](figs/result_shore.png)
+
+**Figure 4** Cross-shore transport of (a) storm and (b) calm (pale yellow: checked range; the vertical units differ). (c) Bed change
+in 30 min (not checked).
+
+| Configuration | Quantity | Value | Tolerance |
+|---|---|---|---|
+| base | comparison with the reference (3 files) | all digits identical | one last digit, relative 1e-6 |
+| stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / model C (middle cell) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
+| stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.2e-12 | 1e-5 / 1e-10 |
+| bed | U / h / mean wave direction / $`q_b`$ (middle cell) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
+| bed | relative difference of the rate / direction difference / increase by the waves | 1.5e-7 / 4.5e-15 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
+| base | total longshore transport (bed load + suspended) | −1.5563e-3 + −4.1558e-2 = −4.3114e-2 m³/s | all rows < 0 |
+| base | surf zone / maximum of $`D_b`$ / peak | i = 87–110 / i = 98 / i = 96 | peak in the surf zone |
+| base | maximum offshore (i < 82) ÷ peak | 2.66e-6 ÷ 3.75e-4 m²/s (0.71 %) | 5 % |
+| base | difference of the row totals / row difference of the bed change | 8.0e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
+| base | $`H_{rms}`$ / h / $`\alpha_b`$ at the breaker i = 90 → $`Q_{CERC}`$ / ratio | 0.835 m / 2.549 m / 8.56° → 2.7614e-2 m³/s / 1.56 | 0.2–5 |
+| base | sum of the cross-shore transport in the surf zone / max deposition and erosion | −1.26e-3 m²/s / +0.0015 m (i = 92), −0.0058 m (i = 103) | < 0 / deposition offshore |
+| closed | max bed change / conservation of the total | 0.0060 m / 8.5e-14 | > 1e-3 m / 1e-10 |
+| asym | max relative difference (872 cells) / max $`u_a`$ | 4.8e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
+| storm | max $`q_x`$ in i = 21–111 | −4.12e-6 m²/s | < 0 |
+| calm | min $`q_x`$ in i = 47–90 (44 cells) (surf zone from i = 95) | 8.38e-8 m²/s | > 0 |
+| turb | difference of Wkb / of Wu (relative to the maximum) | 1.1e-5 / 1.4e-6 | 1e-4 / 1e-4 |
+| turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9156e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
+| turb | longshore transport / ratio to the base / row difference | −4.3936e-2 m³/s / 1.019 / 6.6e-6 | 1–1.5 / 1e-4 |
+
+- The 3 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 6 invalid settings
+  stop.
+- The differences from the assembled formulas are at the rounding level of the single-precision output (bottom of Figure 2). stir
+  checks only the wave shear stress (no current), and bed only the wave–current combination ($`u_a = 0`$). The dimensionless bed load
+  $`q_b/\sqrt{sgd^3}`$ of bed is 0.924, against 0.978 by the wave–current bed load formula of Soulsby (1997) and 0.410 by MPM for the
+  current alone (not checked; the comparison of explanation §8.4).
+- 96 % of the longshore transport is suspended load, and the peak of the cross-shore distribution (i = 96, x = 955 m) lies 2 cells
+  offshore of the maximum of $`D_b`$ (i = 98). The maximum longshore current is 0.222 m/s (x = 975 m), and 0.208 m/s in the peak
+  cell.
+- In the base the cross-shore transport is offshore everywhere, about 1e-5 m²/s even offshore of the surf zone (Figure 3 (c)). These
+  are waves for which the undertow of $`\boldsymbol{u}^E`$ beats $`u_a`$; in calm this reverses offshore of the surf zone (Figure 4
+  (b)).
+- The uniform lowering of 2–3 mm offshore of the surf zone (Figure 3 (d)) is not transported sand but the sand held in suspension
+  (at x = 595 m, Δz = −2.20 mm against $`-h_s/(1 - \lambda)`$ = −2.30 mm). The deposition and erosion in the surf zone are the
+  convergence and divergence of the cross-shore transport.
+- storm lowers the bed by 3–8 mm everywhere, mostly by the sand held in suspension (at i = 86, Δz = −8.4 mm against
+  $`-h_s/(1 - \lambda)`$ = −6.4 mm). calm deposits 0.8 mm near the offshore edge of the surf zone (i = 98) but erodes 3.8 mm on the
+  shoreline side (i = 106). The swash transport that returns sand onshore near the shoreline is not part of this case, and the check
+  covers only the direction of transport offshore of the surf zone (Figure 4 (c)).
+- The breaking turbulence raises the stirring speed by a factor of 1.100 in the cell of maximum $`k_b`$ (i = 109), 1.145 in the last
+  wave cell (i = 110, h = 0.20 m) and 1.008 in the cell of maximum $`D_b`$, and increases the longshore transport by 1.9 %. The margin
+  above the lower bound 1 of the ratio is small, reflecting the small effect of the turbulence.
+- The smallest margin to a tolerance is the row difference of the bed change (0.35 of the tolerance). The row differences are taken
+  to come from the lateral Neumann boundary faces of the Limitations section (developer.md §90.9 records that the row differences left
+  after the fix of the sediment boundary are at the level of a computation on a fixed bed; this run does not isolate the cause).
+
+## Limitations
+
+- Most checks are agreement with formulas assembled from the model output (orbital velocity, mean wave direction, velocity, depth,
+  roller energy) and confirm that the implementation follows the formulas. The correctness of the output waves and flow is checked
+  in [test/wfshoal](../../wfshoal/en/README.md) and [test/wfcurrent](../../wfcurrent/en/README.md), and the validity of the formulas
+  themselves (field transport rates) is not checked here.
+- The comparison with CERC is of the order of magnitude only (0.2–5 times). The equilibrium concentration coefficient,
+  $`f_{Sk}`$, $`f_{As}`$ and the CERC K are calibration quantities, and whether erosion or recovery of the beach wins is sensitive to
+  $`f_{Sk}`$ and $`f_{As}`$.
+- The coefficients $`p_2, \dots, p_6`$ of the onshore velocity are those of XBeach; with the best-fit values of Ruessink et al. (2012),
+  $`u_a`$ becomes 0.6–0.8 times at $`U_r`$ ≈ 0.1–0.3 and about 1.1 times at $`U_r`$ ≈ 2–20 (explanation §8.3). $`U_r`$ in this case is
+  0.023–16.6.
+- For the breaking turbulence, only the implementation of the addition to $`u_w`$ (our own simplification) as written and the
+  increase of the longshore transport are checked.
+- The beach is a straight coast uniform alongshore only. Topography with groynes, rip currents or shoreline undulations, and the
+  decay and growth of shoreline undulations, are not checked. storm and calm last 30 min, and the bed is far from equilibrium.
+- There is no swash transport (the phase-averaged waves stop short of the shoreline). The swash zone is `f_wfswash`, checked by
+  [test/wfswash](../../wfswash/en/README.md). There is no horizontal diffusion of suspended load, and bed load and suspended load have
+  one representative grain size each.
+- The default opening reallocation `f_opening_dynamic = 3` has a first-order friction bias for flow along a uniform slope, and the
+  longshore transport on the beach is about 3 % less than with 2 (developer.md §68.41; the cause of the bias and a remedy are
+  unresolved). This case runs with the default.
+- On lateral Neumann boundary faces the default combination of values of the advection term does not apply, so quantities that
+  should be uniform alongshore show tiny row differences (8.0e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
+  change; [advection scheme](../../../docs/en/users_guide/advection.md) §4.4).
+- On a machine with a different CPU from the one that made the reference, the vectorization of `-march=native` changes the last
+  digits, and through the two-way coupling of waves and flow the S of `Log.txt` changes by a relative 1e-7 or so. This is why the
+  comparison allows one last printed digit or a relative 1e-6 and why `wavefield.csv` is not compared (developer.md §90.18).
+
+## How to run
+
+```
+make
+./Run.sh            # serial + comparison with the reference + 10 checks (about 3 minutes or less on 1 thread)
+./Run_MPI.sh 2      # MPI (2 ranks; 8 rows, so np ≤ 4)
+python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws the English version into en/figs/)
+```
+
+Pass or fail is decided by the comparison with the reference (item 1), `Check_wfsed.py` (items 2–8) and the comparisons inside
+`Run.sh` (items 9 and 10). On the same machine, `ULP=0 RTOL=0 FILES="Log.txt wavefield.csv Z9998.txt Hs9998.txt" ./Run.sh` compares bit
+for bit. `Run_MPI.sh` compares the base with the serial reference under the same tolerance, runs stir, bed, closed, storm, calm, turb
+and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed and turb (Z, H, u, Hs
+`*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
+has checked the results (absolute rule 1 of CLAUDE.md). CI runs it on every push serially and with MPI (np = 2), and nightly
+serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+
+| File | Content |
+|---|---|
+| `make_z.py` | generates the topography `z.txt` (a copy of test/wfcurrent's; it also writes `z_rot.txt`, which this case does not use; the input is committed) |
+| `param.txt` and `param_*.txt` | parameters of each configuration (15 files) |
+| `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–10) |
+| `Check_wfsed.py` | checks (items 2–8; standard library only) |
+| `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt` and `param.txt` compared against, and the build record (`env/`) |
+| `Fig.py` | Figures 1–4 (uses the readers and formula functions of `Check_wfsed.py`) |
+| `result*/`, `save_*/` | results and saves. The checks use the final output (`*9998.bil`) and `state.dat` |
+
+## Related documents
+
+- [Coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed) — action on sediment (`f_wfsed`), calibration of beach erosion and recovery, output of longshore transport and comparison with CERC
+- [Explanation of the coastal wave field](../../../docs/en/users_guide/wavefield_models.md#8-action-on-sediment-f_wfsed) §8 — formulas of stirring, breaking turbulence, transport velocity, form of transport and the comparison with CERC
+- [Explanation of sediment](../../../docs/en/users_guide/sediment.md#4-suspended-sediment-f_suspend) §4 — exchange and equilibrium concentration of suspended load, settling velocity
+- [Advection scheme](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the defaults of the advection term
+- developer.md §90.9 (sediment at lateral Neumann sides), §90.10 and §90.11 (implementation and verification of stages W4 and W5), §90.14
+  (stirring by breaking turbulence), §90.18 (last digits on different CPUs), §90.23 (check against Ruessink et al. 2012), §68.41
+  (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
+- [test/wfcurrent](../../wfcurrent/en/README.md) (longshore current on the same beach), [test/wfswash](../../wfswash/en/README.md) (swash
+  transport), [test/suspend](../../suspend/en/README.md) (equilibrium concentration and conservation of suspended load)
+
+## References
+
+[^soulsby97]: Soulsby, R. L. (1997) Dynamics of Marine Sands: A Manual for Practical Applications. Thomas Telford, London. Wave friction factor (eq. 62a), combination of wave and current shear stresses (eqs. 69 and 70).
+[^swart74]: Swart, D. H. (1974) Offshore sediment transport and equilibrium beach profiles. Delft Hydraulics Laboratory, Publication No. 131.
+[^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
+[^mpm48]: Meyer-Peter, E. and Müller, R. (1948): Formulas for bed-load transport. *Proc. 2nd Meeting IAHSR*, Stockholm, 39–64.
+[^reniers04]: Reniers, A. J. H. M., Roelvink, J. A. & Thornton, E. B. (2004) Morphodynamic modeling of an embayed beach under wave group forcing. J. Geophys. Res. 109, C01030.
+[^vtdv09]: van Thiel de Vries, J. S. M. (2009) Dune erosion during storm surges. PhD thesis, Delft University of Technology.
+[^ruessink12]: Ruessink, B. G., Ramaekers, G. & van Rijn, L. C. (2012) On the parameterization of the free-stream non-linear wave orbital motion in nearshore morphodynamic models. Coastal Engineering 65, 56–63. (Eqs. (6)–(10); the best-fit coefficients on p. 58)
+[^battjes75]: Battjes, J. A. (1975) Modeling of turbulence in the surf zone. Proc. Symposium on Modeling Techniques, ASCE, San Francisco, 1050–1061. (the original paper has not been checked)
+[^svendsen84]: Svendsen, I. A. (1984) Wave heights and set-up in a surf zone. Coastal Engineering 8, 303–329.
+[^rs89]: Roelvink, J. A. & Stive, M. J. F. (1989) Bar-generating cross-shore flow mechanisms on a beach. J. Geophys. Res. 94(C4), 4785–4800. (Exponential decay of breaking turbulence towards the bed; the form of the formula follows the turb implementation of XBeach)
+[^xbeach]: Roelvink, D., Reniers, A., van Dongeren, A., van Thiel de Vries, J., McCall, R. & Lescinski, J. (2009) Modelling storm impacts on beaches, dunes and barrier islands. Coastal Engineering 56, 1133–1152. Formulations and defaults are from the XBeach manual (xbeach.readthedocs.io) and the public source code (params.F90).
+[^ki70]: Komar, P. D. & Inman, D. L. (1970) Longshore sand transport on beaches. J. Geophys. Res. 75(30), 5914–5927.

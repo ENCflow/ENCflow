@@ -43,12 +43,6 @@ tracer
 volcano
 wave_river
 wave_shore
-wfcurrent
-wfdoppler
-wfsed
-wfshadow
-wfshoal
-wfswash
 wqbound
 wqsalt
 wqstruct

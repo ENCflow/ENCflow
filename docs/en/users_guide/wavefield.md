@@ -336,7 +336,7 @@ dissipation, or the roller dissipation with the roller), to ν of the
 `f_diffusion_term = 0`). M = 1 is the XBeach default, and the strength of the mixing is a
 calibration quantity. ν_w peaks in the surf zone (0.54 m²/s on the beach of test/wfcurrent),
 lowers the peak of the longshore current and spreads its distribution across the shore (the peak
-drops by 3.3% on the same beach). The distribution can be checked with the output `Wnu`
+drops by 3.2% on the same beach). The distribution can be checked with the output `Wnu`
 (`f_wf_outdiag = 1`).
 
 ### Lateral boundaries (f_bc = 3)
@@ -347,7 +347,7 @@ conditions](boundary.md))**. The lateral Neumann boundary of the flow treats the
 as continuing beyond the boundary, and the longshore current passes through the side
 (with a wall the longshore current is blocked and a false circulation forms at the side).
 On a coast that is uniform alongshore the boundary rows have the same solution as the
-interior rows (in test/wfcurrent all rows agree to about 0.03% of the maximum velocity).
+interior rows (in test/wfcurrent all rows agree to 0.06–0.11% of the maximum velocity).
 Sediment is treated the same way: suspended load (and other scalars such as water quality and
 salt water) and bed load have zero gradient at the side (a coast that is uniform alongshore
 stays uniform as the bed changes; test/wfsed).
@@ -446,8 +446,9 @@ the start so that the same transport is not counted twice), nor with debris flow
   threshold. Without waves the formula is the same as with `f_wfsed = 0`.
 - **Stirring by the turbulence of wave breaking** (`f_wfsed_turb = 1`; default 0 = none):
   strengthens the stirring near the shoreline, where breaking turbulence reaches the bed (on the
-  beach of test/wfsed the stirring speed is 1.10 times larger in the shoreline cell and 1.01 times
-  at the peak of breaking dissipation, and the longshore transport increases by 1.9%). The
+  beach of test/wfsed the stirring speed is 1.10 times larger in the cell of the largest near-bed
+  turbulence near the shoreline, 1.14 times in the last wave cell and 1.01 times at the peak of
+  breaking dissipation, and the longshore transport increases by 1.9%). The
   near-bed turbulence can be checked with the output `Wkb` (`f_wf_outdiag = 1`).
 - **Transport**: the sand is carried by the Eulerian mean velocity of the wave-driven flow, i.e.
   without the Stokes transport (the offshore undertow in the surf zone), and by the onshore
