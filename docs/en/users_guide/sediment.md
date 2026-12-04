@@ -529,8 +529,8 @@ multiplies the $`\tau_*`$ passed to the transport formula by this factor
   boundary agrees within ±0.5 % with the capacity evaluated from the depth and
   velocity of the outlet cell with the transport formula including the factor
   (h/D84 = 8.6, 4.3, 1.0 and 0.25 below the threshold; Ashida–Michiue and MPM).
-  When off it is bit-identical, and MPI with np = 2 and 4 is byte-identical to
-  the serial run.
+  When off it is bit-identical, and for MPI Run_MPI.sh compares the Log.txt of d19 and
+  te byte by byte with the serial run.
 - **Related item on the flow side**: a constant grain-based Manning n
   overestimates the velocity greatly on shallow gravel and boulder beds
   (3–4.5 times in the median when shallower than D84[^rickenmann11]). Making
@@ -755,8 +755,9 @@ shoreline roughness grows, which is physical, but the only length that selects
 the growing wavelength is the smoothing cut-off, so the cell-radius kernel lines
 up bars at the grid spacing. With σ given as a length of 2Δx or more the cut-off
 no longer depends on the grid and the straight-shoreline linear theory is
-reproduced (test/wave_shore: with σ = 2Δx the low-angle decay rate is 1.05 and
-the high-angle growth rate 0.86 of theory, grid-scale power 30 % → 6 %). Use
+roughly reproduced (test/wave_shore: with σ = 2Δx the low-angle decay rate is 1.03 and
+the high-angle growth rate 0.77 of theory, the latter slowing to 0.50 in the second
+2.5 h; grid-scale power 27 % → 5 %). Use
 2Δx up to about a quarter of the surf-zone width W_b. Irregularities shorter than
 σ are smoothed by the local slope term β (`wave_bslp`, default 5).
 
@@ -768,8 +769,8 @@ lee column (inner beach included) is reduced by (h_c/h_trough)^{5/2}
 breakwater in one-line models). Diffraction is not represented, so sand piles at
 the updrift edge of the lee rather than at its centre, and the downdrift side
 erodes. In the submerged breakwater case of test/wave_shore the bed change at
-the lee centre drops to 1/5, the deposition at the updrift edge rises 4× and the
-downdrift erosion 2.6×. The test uses the depth steps of the grid, so bars and
+the lee centre drops to 0.21 times, the deposition at the updrift edge rises 2.2× and the
+downdrift erosion 2.4×. The test uses the depth steps of the grid, so bars and
 holes shorter than σ also shadow weakly (developer.md §84.15).
 
 **`wave_vmax` is required at river mouths with a mobile bed**: once the
@@ -1252,7 +1253,7 @@ $`H_*(1-\lambda)\Delta x / q_c`$.
 **Bias of τ_b on steep slopes.** In the uniform-flow test (T9 of
 [test/rockinc](../../../test/rockinc/en/README.md)), τ_b computed from the
 cell velocity exceeded the uniform-flow balance ρ g h tanθ by 1 % at slope
-0.01, 14 % at 0.1 and 29 % at 0.2 (5 cells wide, Δx = 1 m, depth 0.3 m).
+0.01, 14 % at 0.1 and 28 % at 0.2 (5 cells wide, Δx = 1 m, depth 0.3 m).
 The dynamic reassignment of blocked openings (`f_opening_dynamic = 2`, the
 default from 2026-10-18 to 31) counts the upslope ground of a uniform slope
 as a partial wall and speeds up the flow; the effect grows with grid spacing
@@ -1409,7 +1410,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm); exported volume agrees with the prediction to 5 digits (seen in figures; the judgment is the agreement of the water ledger with the reference) |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index ×1.24 / ×0.77 (for the loose cliff, the value comes from the columns of the cliff-face band switching; with the columns fixed, ×0.93) |
 | [examples/badland](../../../examples/badland/) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
-| [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution 9e-8, quasi-steady cover 4e-4, hump of abrasion 7e-4, conservation in a closed box (9 digits with the ledger), the steady slope under a supply at the head within 1.5 % of the quasi-analytic solution with the sediment budget to 4e-10 |
+| [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution 4.1e-8, quasi-steady cover 4e-4, hump of abrasion 1.3e-4, conservation in a closed box (9 digits with the ledger), the steady slope under a supply at the head within 1.5 % of the quasi-analytic solution with the sediment budget to 4.5e-10 |
 | [examples/bedrock_cover](../../../examples/bedrock_cover/en/README.md) | cover effect in bedrock channels | steady incision rates of the 3 models within 2.3 % of the theory, constant versus pulsed supply with the same total, initial cover, retreat of a step |
 | [examples/mountain_valley](../../../examples/mountain_valley/en/README.md) | coupled hillslopes and stream of a V-shaped valley | steady hillslopes within 0.14 % of the prediction for the hillslopes alone, stream slope within 1.1 % of the stream-only equation with the hillslope supply added; response to a base-level fall; with pulses of the same mean supply an abrasion-only stream is 1.40 times as steep |
 | [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | 1.6e-15 to the analytical solutions with a uniform and a distributed (fn_wthr) rate, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |

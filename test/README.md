@@ -127,8 +127,8 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [taupart/](taupart/) | 急勾配礫床の抵抗分割で、等流の水路の掃流砂の台帳が、相対水深の係数を通した流砂量式と有効掃流力の式に ±0.5 % で一致すること(§89.30・§121) | 掃流砂 f_taupart(τ* の分離・有効掃流力) | ref・解析 |
 | [rockinc/](rockinc/) | 流水による岩盤下刻で、自己被覆の解析解と被覆の準定常に合い、閉じた箱で保存され、隆起の下で定常の縦断形になること | 地形 f_rockinc、fn_rock、fn_uplift | 解析・自己検証 |
 | [dbrock/](dbrock/) | 土石流による岩盤侵食で、自己被覆の解析解に合い、閉じた箱で保存され、出水と土石流の交互計算が続けられること | 地形 f_rockinc の rock_kdb、f_debris | 解析・自己検証 |
-| [wave_shore/](wave_shore/) | 直線の汀線の正弦波状の擾乱が、Ashton & Murray (2006) の線形理論の率で、低角の波では消え、高角の波では育つこと | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
-| [wave_river/](wave_river/) | 河口の規則 wave_vmax。河道の淵が波の源になって早瀬に沿岸漂砂が働く問題の再現と、規則による河道の不変(海側では波が働く) | 掃流砂 fn_wave wave_vmax | 自己検証 |
+| [wave_shore/](wave_shore/) | 直線の汀線の正弦波状の擾乱が、低角の波では Ashton & Murray (2006) の線形理論の率で消え、高角の波では育つこと | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
+| [wave_river/](wave_river/) | 河口の規則 wave_vmax。河道の淵が波の源になって早瀬に沿岸漂砂が働く問題の再現と、規則で河道がほぼ変わらないこと(海側では波が働く) | 掃流砂 fn_wave wave_vmax | 自己検証 |
 | [uniflow/](uniflow/) | 乾いた地盤に挟まれた幅 1・5 セルの直線水路の等流が、開口の動的振り替えで Manning に一致し、振り替えなしでは流量が足りないこと | ENC の通水能、f_opening_dynamic | 解析 |
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
 | [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |

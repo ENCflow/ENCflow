@@ -1216,7 +1216,7 @@ involved, so a double-precision build is recommended.
 uniform-flow balance within 1 ± 0.5 % even on steep slopes (T9 of
 [test/rockinc](../../../test/rockinc/en/README.md)). If you set `f_opening_dynamic = 2`
 explicitly, τ_b comes out larger the larger the grid spacing × slope is relative to the depth
-(29 % at slope 0.2), so calibrate `rock_kp` and `rock_tauc` including this bias (background in
+(28 % at slope 0.2), so calibrate `rock_kp` and `rock_tauc` including this bias (background in
 the [supplement](sediment.md#bedrock-incision-by-flowing-water-f_rockinc)).
 
 **Outputs for this section**: cumulative incision `Ri0001...` (total plucked

@@ -12,7 +12,6 @@ bmi_vars
 curvature
 damwq
 dbonset
-dbrock
 debris
 driftwood
 fluxline
@@ -26,13 +25,9 @@ nest_identity
 nest_twin
 recordxy
 river_flowline
-rockinc
 slide
-taupart
 tracer
 volcano
-wave_river
-wave_shore
 wqbound
 wqsalt
 wqstruct
