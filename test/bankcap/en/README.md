@@ -1,239 +1,376 @@
-# test/bankcap — Channel water below the bank does not climb onto a thinly wet bank (check of f_dry_head_cap = 2 and 3)
+# test/bankcap — Channel water below the bank does not climb onto a thinly wet bank (check of f_dry_head_cap)
 
 > English mirror of test/bankcap/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-A check of the energy-head cap on the edge depth (`f_dry_head_cap` of `&list_enc`;
-[The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md); developer.md §68.16 and §108).
-`f_dry_head_cap = 2` applies the cap also when the receiving cell is wet, as long as its bed is
-above the water level of the sending cell. It is checked with a flowing incised channel and a
-thinly wet bank. A further configuration makes the channel water level cross the height of the bank
-and checks that the discharge does not flip back and forth at the threshold of the cap
-(configuration 5). `f_dry_head_cap = 3` (caps climbing edges by the energy head that also counts the
-velocity head of the flow entering the sending cell; developer.md §110.24) is checked to satisfy the
-same items in the same set-up (configurations 6–8). The combination of the four values for deep, slow
-neighbouring cells (`f_advection_donor = 4`, `f_advection_bend = 2`, `f_advection_lateral = 2`,
-`f_dry_head_cap = 4`; [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4) is checked with the same
-items as well (configurations 9–11).
+This check confirms that, when the water level of an incised channel is 1.0 m below the bank, the channel water does not
+climb onto a thinly wet bank. The rule under test caps the edge depth toward higher ground by the energy head
+(`f_dry_head_cap` of `&list_enc`; [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md)).
+It also confirms that, when the channel water level crosses the height of the bank, the discharge does not flip back and
+forth every step at the threshold of the cap.
 
-## Rule
+With the default 4, and with 2 and 3, the film on the bank does not grow beyond 2 cm. With 1, which does not cap toward a
+wet receiver, channel water climbs and the depth in the bank row reaches 15 cm. In the configurations where the water
+level crosses the bank, the largest step-to-step second difference of the discharge is 0.69 m³/s with 2 and 0.002 m³/s
+with 3 and 4 (tolerance 2.0 m³/s).
 
-The edge depth $`h_e`$ that can be carried to the cell the flow heads for (the receiver) is
-limited to the part of the energy head of the sender that exceeds the bed of the receiver.
+## Setup
+
+![Setup: plan, cross-section and inflow](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan. An incised channel between a floodplain to the north and a plateau to the south receives
+its discharge at the west end. The thick line is the bank line whose crossing discharge is recorded every step; the dots
+are the cells whose water level and depth are recorded every step. (b) Cross-section. The energy head of the channel
+water is 0.62 m short of the bank. (c) Inflow at the west end.
+
+| Item | Value |
+|---|---|
+| Domain | 400 m × 80 m (80 × 16 cells, Δx = Δy = 5 m) |
+| Channel | 20 m wide (4 cells), slope 0.002 (higher in the west), n = 0.03 |
+| Floodplain (8 northern rows) | bed + 3.5 m, n = 0.05. The wet configurations start with a 2 cm film |
+| Plateau (4 southern rows) | bed + 7 m |
+| Inflow | segment inflow of 137.3 m³/s at the west end (uniform depth 2.50 m). In the crossing configurations it rises to 330 m³/s in 10 minutes and returns in 10 minutes |
+| Downstream end | free outflow at the east edge |
+| Initial state | uniform depth and uniform-flow velocity in the channel |
+| Time | Δt = 0.2 s. 15 minutes for the wet- and dry-bank configurations, 30 minutes for the crossing configurations |
+| Output | maps of depth and speed every 5 minutes. The crossing configurations write maps of depth, and record the line and cells of Figure 1 (a) every step |
+
+There are 11 configurations. The columns are the values of `f_dry_head_cap`, and the numbers are the configuration
+numbers (the same as in the headings of the parameter files). `wet2` stands for `param_wet2.txt` and `result_wet2/`.
+
+| Situation | 1 | 2 | 3 | 4 (default) |
+|---|---|---|---|---|
+| Wet bank (2 cm film) | 2 `wet1` | 1 `wet2` | 6 `wet3` | 9 `wet4` |
+| Dry bank | 4 `dry1` | 3 `dry2` | 7 `dry3` | 10 `dry4` |
+| Water level crossing the bank | — | 5 `cross` | 8 `cross3` | 11 `cross4` |
+
+Every configuration states the switches of the advection term explicitly. The column of 4 uses the default combination
+(`f_advection_donor`, `f_advection_bend`, `f_advection_lateral` = 4, 2, 2); the other columns use 3, 1, 1.
+
+## Theory
+
+**Uniform flow in the channel.** The Manning uniform depth and velocity of a channel of width $`B`$ are as
+follows[^chow59]. In the dry-bank configurations the channel depth should equal this uniform depth.
+
+```math
+h_n = \left(\frac{n\,Q}{B\sqrt{S}}\right)^{3/5} = 2.50\ \mathrm{m},
+\qquad
+V_n = \frac{Q}{B\,h_n} = 2.75\ \mathrm{m/s}
+```
+
+**Energy head and the bank.** Water cannot climb onto ground above its own energy head (the Bernoulli
+relation[^chow59]). The energy head of the channel water is 0.62 m below the bank, so the channel water should not climb
+onto the bank.
+
+```math
+\eta + \frac{V_n^2}{2g} = z_b + 2.50 + 0.38\ \mathrm{m} \;<\; z_{\mathrm{bank}} = z_b + 3.50\ \mathrm{m}
+```
+
+$`z_b`$ is the channel bed. The flow is parallel to the bank, so it has no velocity component toward the bank. With the
+8-direction connections, however, the edges running diagonally toward the bank row also carry the flow component
+$`V\cos 45^\circ`$. Its velocity head is $`V^2/4g`$: 0.19 m at the uniform-flow velocity, and 0.41 m at 4.0 m/s, the
+channel velocity in the crossing configurations when water starts to get onto the bank.
+
+**The cap.** In the discretisation, the edge depth $`h_e`$ toward the cell the flow is heading for (the receiver) is
+limited to the amount by which the energy head of the sender exceeds the bed of the receiver. $`\eta_s`$ is the water
+level of the sender, $`u_n`$ the normal velocity on the edge, and $`z_r`$ the bed of the receiver.
 
 ```math
 h_e \leftarrow \min\!\left(h_e,\ \max\!\left(\eta_s + \frac{u_n^2}{2g} - z_r,\ 0\right)\right)
 ```
 
-$`\eta_s = z_s + h_s`$ is the water level of the sender, $`u_n`$ the normal velocity on the edge
-and $`z_r`$ the bed of the receiver. An edge whose depth becomes 0 also gets zero velocity. It is
-ENCflow's own rule built on the Bernoulli relation "water does not climb onto ground above its
-energy head".
+An edge capped to 0 also gets zero velocity. The values differ in which edges are capped and in how the velocity head
+is taken. All of them are ENCflow's own rules.
 
-| f_dry_head_cap | When the cap is applied |
-|---|---|
-| 0 | never |
-| 1 | the receiver is dry ($`h_r < d_d`$) |
-| 2 | as 1, and also when the receiver is wet but its bed is above the water level of the sender ($`z_r > \eta_s`$) |
-| 3 (default) | whether the receiver is dry or wet, when its bed is above the bed of the sender ($`z_r > z_s`$; a climbing edge). The formula is given below |
+| Value | Edges capped | Velocity head |
+|---|---|---|
+| 1 | edges toward a dry receiver | velocity of this edge |
+| 2 | as 1, and also edges toward a wet receiver whose bed is above the water level of the sender; a transition joins the two sides of the threshold | velocity of this edge |
+| 3 | climbing edges (the bed of the receiver is above the bed of the sender), whether the receiver is dry or wet | the larger of the velocity of this edge and that of the flow entering the sending cell |
+| 4 (default) | as 3 | as 3, but the speed of the entering flow is limited by the mean velocity of the sending cell projected on the edge |
 
-When 2 is applied to a wet receiver, the cap is relaxed while the water level of the sender is
-just below the bed of the receiver. With the bed of the receiver $`d = z_r - \eta_s`$ above the
-water level of the sender, the edge depth becomes
+With 1, a thinly wet bank cell is not capped. The edge depth of the continuity equation goes back to the mean of the two
+sides (the mean of the deep channel and the thin film). The diagonal edges get a normal velocity from the mean of the
+velocities of the channel cell and the bank cell, so channel water below the bank climbs onto it. This check uses 1 as
+a control that confirms that item 1 can tell the difference.
+
+**The transition of 2.** When 2 caps toward a wet receiver, the cap is relaxed while the water level of the sender is
+just below the bed of the receiver. When the bed of the receiver is $`d = z_r - \eta_s`$ above the water level of the
+sender, the edge depth is as follows.
 
 ```math
 h_e \leftarrow \max\!\left(\max\!\left(\frac{u_n^2}{2g} - d,\ 0\right),\ h_e - \frac{\kappa\,d}{|u_n|\,m_s}\right),\qquad \kappa = \frac{1}{4}
 ```
 
-The first term is the energy-head cap of the formula above. The second term is a transition
-between $`d = 0`$ (no cap) and the first term: it reduces the unit-width discharge $`|u_n| h_e`$
-by $`\kappa d / m_s`$. $`m_s`$ is the factor that converts the unit-width discharge on this edge
-into the change of depth of the sender in one time step (the same
-$`l_k \Delta t / (\Delta x \Delta y)`$ as in the continuity equation, divided by the porosity and by
-the plan-area fraction of the channel), so the term means "the flow on this edge lowers the water
-level of the sender in one step by $`\kappa d`$ less than it would without the cap". Without the
-transition, when the water level sits at the height of the bed of the receiver, the cap flips on
-(the outflow drops and the level rises) and off (the outflow grows and the level falls) every few
-steps. The width of the transition is proportional to the Courant number of the normal velocity
-on the edge, so it is narrow, and the rule converges to the first term alone as the time step is
-reduced. $`\kappa = 1/4`$ is the value with which the one-step response of the water level does
-not overshoot the threshold even when four edges lead to receivers of the same height. The
-transition is also ENCflow's own treatment (developer.md §108.9).
+The first term is the cap above. The second term joins no cap ($`d = 0`$) and the first term: it reduces the unit-width
+discharge $`|u_n| h_e`$ by $`\kappa d / m_s`$. $`m_s`$ converts the unit-width discharge of this edge into the change in
+depth of the sender over one step ($`l_k \Delta t / (\Delta x \Delta y)`$ of the continuity equation, divided by the
+porosity and the plan-area ratio of the channel).
 
-With 1, the cap is lifted as soon as a bank cell is thinly wet, and the edge depth of the
-continuity equation returns to the mean of the two cells (the mean of a deep channel and a thin
-film). On the diagonal edges of the 8-neighbour stencil, the mean of the velocities of the channel
-cell and the bank cell gives a normal velocity, so channel water whose level is below the bank
-climbs onto the bank. 2 is not applied to a submerged step ($`z_r < \eta_s`$): ordinary flow up a
-wet slope is the same as with 1.
+- Without the transition, the cap switches on and off every few steps while the water level is at the height of the bed
+  of the receiver.
+- The width of the transition is proportional to the Courant number normal to the edge, and the rule converges to the
+  first term alone as the time step is reduced.
+- $`\kappa = 1/4`$ keeps the one-step response of the water level from crossing the threshold even when four edges
+  lead to receivers of the same height.
 
-3 caps the edge depth on climbing edges by the following value. It has no transition.
+**The caps of 3 and 4.** 3 caps the edge depth of a climbing edge by the following value. It has no transition.
 
 ```math
 h_e \leftarrow \min\!\left(h_e,\ \max\!\left(w\,h_\mathrm{harm},\ \sigma + v_h,\ 0\right)\right),\qquad
-v_h = \max\!\left(\frac{u_n^2}{2g},\ v_a\right),\qquad
-v_a = \begin{cases} u_a^2/2g & (u_a^2 \le g h_s) \\ \tfrac{3}{2} h_c - h_s & (u_a^2 > g h_s) \end{cases},\qquad
-h_c = \left(\frac{u_a^2 h_s^2}{g}\right)^{1/3}
+\sigma = \eta_s - z_r,\qquad
+v_h = \max\!\left(\frac{u_n^2}{2g},\ v_a\right)
 ```
 
 ```math
-\sigma = \eta_s - z_r,\quad h_\mathrm{harm} = \frac{2 h_s h_r}{h_s + h_r},\quad w = \min\!\left(\max\!\left(\frac{\sigma}{h_r},\ 0\right),\ 1\right)
+v_a = \begin{cases} u_a^2/2g & (u_a^2 \le g\,h_s) \\ \tfrac{3}{2} h_c - h_s & (u_a^2 > g\,h_s) \end{cases},\qquad
+h_c = \left(\frac{u_a^2 h_s^2}{g}\right)^{1/3},\qquad
+h_\mathrm{harm} = \frac{2 h_s h_r}{h_s + h_r},\qquad
+w = \min\!\left(\max\!\left(\frac{\sigma}{h_r},\ 0\right),\ 1\right)
 ```
 
-$`v_h`$ is the velocity head: $`u_n`$ is the normal velocity on this edge and $`u_a`$ is the speed of the
-flow entering the sending cell along the same line (the unit-width discharge of the next edge upstream
-divided by the depth of the sender). The part of the entering flow, $`v_a`$, is its velocity head for a
-subcritical flow and, for a supercritical flow, the specific energy of the critical flow of the same
-discharge, $`\tfrac{3}{2}h_c`$, minus the depth of the sender ($`h_c`$ is the critical depth). The second term is the same energy-head cap as
-in 1 and 2, with the velocity head taken also from the entering flow, which has a value even while the
-edge is closed. The
-first term is a floor for submerged steps (the harmonic mean of the depths on both sides when the
-water level of the receiver is not above that of the sender). In the set-up of this check the
-channel flow is parallel to the bank and there is no velocity head toward the bank, so 3, like 2,
-does not let water climb onto the bank. The difference at a bank directly ahead of the flow is
-examined by [test/bankspill](../../bankspill/en/README.md). It is ENCflow's own rule.
+- $`u_a`$ is the speed of the flow entering the sending cell along the same line (the unit-width discharge of the edge
+  one step upstream divided by the depth of the sender).
+- $`v_a`$ is its velocity head. For a supercritical flow it is the specific energy of the critical flow of the same
+  discharge, $`\tfrac{3}{2}h_c`$, minus the depth of the sender ($`h_c`$ is the critical depth).
+- The first term is a floor for submerged steps (the harmonic mean of the depths on both sides when the water level of
+  the receiver is at or below that of the sender).
 
-## Set-up
+Because it uses the velocity head of the entering flow, which has a value even while the edge is closed, water starts to
+enter shallowly when the energy head of the sender reaches the bed of the receiver, and the amount grows continuously
+with the water level.
 
-Length 400 m, Δx = 5 m, slope 0.002. An incised channel 4 cells (20 m) wide with n = 0.03 carries
-137.3 m³/s (uniform depth 2.50 m, velocity 2.75 m/s, velocity head 0.38 m). The floodplain to the
-north (8 rows, n = 0.05) is 3.5 m above the channel bed, so the channel water level is 1.0 m below
-the bank. To the south is a terrace (channel bed + 7 m). Reach inflow at the west end, free outflow
-at the east edge; the initial velocity is that of the uniform flow, and the run lasts 15 minutes.
-The inputs are written by `make_bankcap.py`.
+4 limits the speed $`u_a`$ of the entering flow from above by the component, along the edge, of the mean unit-width
+discharge $`(M, N)`$ of the sending cell. $`(n_x, n_y)`$ is the unit vector along the edge (from the sender to the
+receiver).
 
-| Configuration | File | Initial floodplain | f_dry_head_cap | What is checked |
-|---|---|---|---:|---|
-| 1 | `param_wet2.txt` | 2 cm film | 2 | channel water does not climb onto the bank |
-| 2 | `param_wet1.txt` | 2 cm film | 1 | it climbs (the check of configuration 1 tells the difference) |
-| 3 | `param_dry2.txt` | dry | 2 | the bank stays dry and the channel is in uniform flow; byte-identical to configuration 4 |
-| 4 | `param_dry1.txt` | dry | 1 | as above |
-| 5 | `param_cross.txt` | 2 cm film | 2 | the discharge is raised and lowered as 137.3 → 330 → 137.3 m³/s over 10 minutes each (the run lasts 30 minutes), so that the channel water level crosses the height of the bank; the discharge across the bank line is recorded every step to see that it does not flip back and forth |
-| 6 | `param_wet3.txt` | 2 cm film | 3 | as configuration 1 |
-| 7 | `param_dry3.txt` | dry | 3 | as configuration 3; byte-identical to configuration 3 |
-| 8 | `param_cross3.txt` | 2 cm film | 3 | as configuration 5 |
-| 9 | `param_wet4.txt` | 2 cm film | 4 (combination of the four values) | as configuration 1 |
-| 10 | `param_dry4.txt` | dry | 4 (same) | as configuration 3 (the banks stay dry and the channel is in uniform flow) |
-| 11 | `param_cross4.txt` | 2 cm film | 4 (same) | as configuration 5 |
+```math
+u_a \leftarrow \min\!\left(u_a,\ \frac{\max(M\,n_x + N\,n_y,\ 0)}{h_s}\right)
+```
 
-Every configuration states all four switches of the advection rules (none depends on the defaults). The other
-three switches (`f_advection_donor`, `f_advection_bend`, `f_advection_lateral`) are 3, 1, 1 (the combination of the
-old values) in configurations 1–8 and 4, 2, 2 in configurations 9–11.
+The full definitions and the trade-offs of each value are in §3, §4.1 and §5 of the
+[guide](../../../docs/en/users_guide/dry_head_cap.md).
 
-## Checks (Check_bankcap.py and Run.sh)
+**What the crossing configurations are compared with.** They have no analytic solution. Instead, items 8 to 10 confirm
+that the discharge does not flip back and forth every step, that water moves between the channel and the floodplain once
+the water level is above the bank, and that no water gets onto the bank while the water level is well below it.
 
-1. Configuration 1: the maximum depth over the run in the bank row (the floodplain row next to
-   the channel) does not exceed the initial film of 2 cm.
-2. Configuration 1: the depth of the bank row at the end is below 1 cm (the film drains into the
-   channel).
-3. Configuration 1: the water volume on the floodplain decreases at every output.
-4. Configuration 2: the maximum depth over the run in the bank row exceeds 4 cm.
-5. Configurations 3 and 4: the floodplain stays dry.
-6. Configurations 3 and 4: the channel depth at the end (mean over x = 100–300 m) is within ±1 %
-   of the uniform depth.
-7. The depth and velocity outputs and Log.txt of configurations 3 and 4 are byte-identical (with
-   a dry receiver, 1 and 2 are the same).
-8. Configuration 5: the maximum second difference, from step to step, of the discharge across the
-   bank line (between the channel and the floodplain, x = 100–300 m) is below 2.0 m³/s (the first
-   60 seconds are excluded). With a rule without the transition, the discharge jumps by
-   17–36 m³/s from step to step while the water level is at the height of the bank.
-9. Configuration 5: while the channel water level is above the bed of the bank, the mean discharge
-   onto the floodplain exceeds 3 m³/s (the water does go over when it should).
-10. Configuration 5: on the rising limb, until the channel water level comes within 0.3 m below
-    the bed of the bank, the depth of the bank row does not exceed the initial film (the
-    transition is narrower than 0.3 m).
-11. Configuration 6 (`f_dry_head_cap = 3`): the same as items 1–3.
-12. Configuration 7: the same as items 5 and 6. The depth and velocity outputs and Log.txt are
-    byte-identical to configuration 3 (in a flow parallel to a dry bank, 3 is the same as 2).
-13. Configuration 8: the same as items 8–10 (3 has no transition, but the value of the cap rises
-    continuously from 0, so the discharge does not flip back and forth).
-14. Configurations 9–11 (combination of the four values): the same as items 1–3 (configuration 9), 5 and 6
-    (configuration 10) and 8–10 (configuration 11), except that the margin of item 10 for configuration 11 is
-    0.41 m below the bank ground. 4 counts, in the cap on a climbing edge, up to the velocity head of the
-    component along the edge of the mean velocity of the sending cell, so by its rule water may start to
-    spill onto the bank while the channel level is lower by that much (on a diagonal edge, half the velocity
-    head of the channel flow; 0.41–0.42 m for the channel velocity of 4.0 m/s when water starts to spill onto
-    the bank).
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`Q`$, $`B`$ | channel discharge (137.3) and width (20) | m³/s, m |
+| $`n`$, $`S`$ | Manning roughness of the channel (0.03) and bed slope (0.002) | s/m^(1/3), — |
+| $`h_n`$, $`V_n`$ | uniform depth and velocity of the channel | m, m/s |
+| $`g`$ | gravitational acceleration (9.8) | m/s² |
+| $`\eta`$, $`\eta_s`$ | water level, water level of the sender | m |
+| $`z_b`$, $`z_{\mathrm{bank}}`$, $`z_r`$ | channel bed, bank, bed of the receiver | m |
+| $`h_e`$ | edge depth (the depth that carries the discharge in the continuity equation) | m |
+| $`u_n`$ | normal velocity on the edge | m/s |
+| $`d`$ | bed of the receiver − water level of the sender | m |
+| $`\kappa`$, $`m_s`$ | coefficient of the transition of 2 (1/4), and the factor converting a unit-width discharge into the one-step change in depth of the sender | —, s/m |
+| $`\sigma`$ | water level of the sender − bed of the receiver (thickness of the water going over) | m |
+| $`v_h`$, $`v_a`$ | velocity head, share of the entering flow | m |
+| $`u_a`$, $`h_c`$ | speed of the flow entering the sending cell, its critical depth | m/s, m |
+| $`h_s`$, $`h_r`$, $`h_\mathrm{harm}`$ | depths of the sender and the receiver, their harmonic mean | m |
+| $`M`$, $`N`$ | mean unit-width discharge of the sending cell (components along the two grid directions) | m²/s |
+
+## Pass criteria
+
+$`h_f`$ = 0.02 m is the initial film. $`Q_t`$ is the discharge across the bank line at each step, and it is
+<strong>positive from the floodplain to the channel</strong> (a flux transect counts flow passing to the right of the walk from
+its start R to its end L as positive; this line runs from R in the west to L in the east, so southward flow is positive;
+"Flux transects" in [Measurement](../../../docs/en/users_guide/record.md)). $`\delta_t`$ is the bed of the bank cell
+(40, 8) minus the water level of the channel cell next to the bank (40, 9).
+
+**1 to 3. No climbing onto the wet bank** (wet2, wet3, wet4). $`h_b^{\max}`$ is the largest depth in the bank row
+(row 8) over the run, $`h_b^{\mathrm{end}}`$ the largest depth in the bank row at the end, and $`V_k`$ the volume of
+water on the floodplain at the $`k`$-th output. Item 1 requires that the film does not grow (tolerance 0.1 mm), item 2
+that the film drains into the channel, and item 3 that the floodplain volume does not grow from one output to the next.
+
+```math
+h_b^{\max} \le h_f + 10^{-4}\ \mathrm{m},
+\qquad
+h_b^{\mathrm{end}} < \frac{h_f}{2},
+\qquad
+V_{k+1} \le V_k
+```
+
+**4. Control: 1 climbs** (wet1). This confirms that item 1 can tell the difference.
+
+```math
+h_b^{\max} > 2\,h_f
+```
+
+**5 and 6. The dry bank stays dry, and the channel is uniform** (dry1 to dry4). $`h_{fp}^{\max}`$ is the largest depth
+on the floodplain (rows 1 to 8) over the run, and $`\bar h_{ch}`$ the channel depth at the end (rows 9 to 12, averaged
+over x = 100 to 300 m).
+
+```math
+h_{fp}^{\max} = 0,
+\qquad
+\left|\frac{\bar h_{ch}}{h_n} - 1\right| < 0.01
+```
+
+**7. On a dry bank 1, 2 and 3 give the same result** (`Run.sh`). The depth and speed outputs and `Log.txt` of dry1 and
+dry2, and of dry2 and dry3, are byte-identical. Toward a dry receiver 1 and 2 are the same rule, and for flow parallel
+to the bank 3 gives the same values as 2.
+
+**8. The discharge does not flip back and forth every step** (cross, cross3, cross4). The first 60 seconds of transient
+are excluded. The tolerance of 2.0 m³/s is about a tenth of the jumps of a rule that flips at the threshold (17 to
+36 m³/s per step; developer.md §108.9).
+
+```math
+\max_{t \ge 60\ \mathrm{s}} \left|Q_{t+1} - 2Q_t + Q_{t-1}\right| < 2.0\ \mathrm{m^3/s}
+```
+
+**9. Water moves across the bank line while the water level is above the bank** (the same runs). The mean of $`Q_t`$
+over the steps with $`\delta_t < 0`$; $`N_{\mathrm{over}}`$ is their number.
+
+```math
+\frac{1}{N_{\mathrm{over}}}\sum_{\delta_t < 0} Q_t > 3.0\ \mathrm{m^3/s}
+```
+
+$`Q_t`$ is negative (from the channel onto the floodplain) until about 600 s and positive (from the floodplain back to
+the channel) afterwards. The mean is positive because of the returning flow. If the cap stayed closed and no water got
+onto the floodplain, there would be no returning flow either, and the mean would be close to 0. The item confirms the
+spilling indirectly, through the returning flow rather than the spilling flow itself.
+
+**10. No water gets onto the bank while the water level is well below it** (the same runs). $`h_{b,t}`$ is the depth in
+the bank cell (40, 8) and $`m`$ the margin.
+
+```math
+\max_{t < t_m} h_{b,t} \le h_f + 10^{-4}\ \mathrm{m},
+\qquad
+t_m = \min\{\, t : \delta_t < m \,\}
+```
+
+The margin is 0.3 m for 2 and 3, and 0.41 m for 4. 0.41 m is the upper limit of the velocity head counted by the cap of
+4 (the velocity head of the component of the channel flow along a diagonal edge; see Theory): while the water level is
+lower than this, the counted energy head does not reach the bank. 0.3 m is a regression bound set at the water level
+at which the depth in the bank cell exceeds the initial film with 3 (0.29 m below the bank).
 
 ## Results
 
-| Item | Value | Verdict |
-|---|---|---|
-| 1 maximum depth over the run in the bank row, configuration 1 | 0.0200 m (the initial film) | PASS |
-| 2 depth of the bank row at the end, configuration 1 | 0.0041 m | PASS |
-| 3 water volume on the floodplain, configuration 1 | 320.0 → 237.9 → 204.6 → 179.1 m³ | PASS |
-| 4 depth of the bank row, configuration 2 | maximum over the run 0.154 m, 0.004 m at the end | PASS |
-| 5 and 6 configurations 3 and 4 | maximum floodplain depth over the run 0; channel depth 2.5006 m (1.0002 times the uniform depth) | PASS |
-| 7 configurations 3 and 4 | the 12 files of H and V outputs and Log.txt are byte-identical | PASS |
-| 8 second difference of the step-by-step discharge, configuration 5 | maximum 0.69 m³/s (at 415 s) | PASS |
-| 9 discharge onto the floodplain, configuration 5 | mean 7.92 m³/s over 477–1,021 s, while the water level is above the bank | PASS |
-| 10 depth of the bank row on the rising limb, configuration 5 | 0.0200 m (the initial film) until 321 s, when the water level comes within 0.3 m below the bank | PASS |
-| 11 configuration 6 | maximum depth over the run in the bank row 0.0200 m, 0.0041 m at the end; water volume on the floodplain 320.0 → 237.9 → 204.6 → 179.1 m³ | PASS |
-| 12 configuration 7 | maximum floodplain depth over the run 0; channel depth 2.5006 m; the 12 files are byte-identical to configuration 3 | PASS |
-| 13 configuration 8 | maximum second difference of the step-by-step discharge 0.002 m³/s (at 1,022 s); mean 9.30 m³/s over 457–996 s, while the water level is above the bank; 0.0200 m until 339 s, when the water level comes within 0.3 m below the bank | PASS |
-| 14 configuration 9 | maximum depth over the run in the bank column 0.0200 m, 0.0039 m at the end; floodplain volume 320.0 → 237.9 → 204.5 → 179.0 m³ | PASS |
-| 14 configuration 10 | maximum depth over the run on the floodplain 0; channel depth 2.5005 m (1.0002 times the normal depth) | PASS |
-| 14 configuration 11 | maximum second difference of the step-by-step discharge 0.002 m³/s (at 1,010 s); mean 8.33 m³/s over 477–987 s, while the water level is above the bank; 0.0200 m until 293 s, when the water level comes within 0.41 m below the bank (water starts to spill at 348 s, when it comes within 0.30 m) | PASS |
+![Results: wet and dry banks](figs/result_bank.png)
 
-## Usage
+**Figure 2** Wet- and dry-bank configurations. (a) Largest depth in the bank row over the run. (b) Water on the
+floodplain; 2, 3 and 4 overlap. (c) Channel depth at the end (mean of the 4 channel rows) divided by the uniform depth.
+The grey band is the tolerance of item 6 and the yellow band the averaging window.
 
-```bash
+| Item | Configurations | Value | Result |
+|---|---|---|---|
+| 1 | wet2, wet3, wet4 | largest depth in the bank row 0.0200 m (the initial film) | pass |
+| 2 | same | depth in the bank row at the end 0.0041, 0.0041, 0.0039 m | pass |
+| 3 | same | floodplain volume 320.0 → 237.9 → 204.6 → 179.1 m³ (wet4: 204.5 → 179.0) | pass |
+| 4 | wet1 | largest depth in the bank row 0.1538 m, 0.0042 m at the end | pass |
+| 5, 6 | dry1 to dry4 | largest depth on the floodplain 0, channel depth 2.5006 m (dry4: 2.5005 m; 1.0002 times the uniform depth) | pass |
+| 7 | dry1, dry2, dry3 | the 12 depth and speed outputs and `Log.txt` are byte-identical | pass |
+
+- With 1, channel water climbs onto the bank within the first 5 minutes, and the largest depth in the bank row reaches
+  12 to 15 cm everywhere except the upstream column. This water cannot physically climb: its energy head does not
+  reach the bank. It later drains into the channel and is 0.4 cm at the end.
+- With 2, 3 and 4 the depth in the bank row does not exceed the initial 2 cm. The film drains into the channel and is
+  0.4 cm at the end.
+- The dry-bank configurations match the uniform depth along the whole channel.
+
+![Results: water level crossing the bank](figs/result_cross.png)
+
+**Figure 3** Configurations in which the water level crosses the bank. (a) Water level of the channel cell next to the
+bank minus the bank level. The grey band is the margin of item 10. (b) Depth in the bank cell. The dots mark when the
+water level reaches the lower edge of the margin. (c) Discharge across the bank line; positive is the direction from the
+floodplain back to the channel. (d) Step-to-step second difference of the discharge (maximum over each 5 s). The yellow
+band is the period in which the water level is above the bank with 2.
+
+| Item | cross (2) | cross3 (3) | cross4 (4) | Result |
+|---|---|---|---|---|
+| 8 largest second difference | 0.693 m³/s (414.6 s) | 0.002 m³/s (1,021.8 s) | 0.002 m³/s (1,010.4 s) | pass |
+| 9 mean discharge while the water level is above the bank | 7.92 m³/s (477 to 1,021 s) | 9.30 m³/s (457 to 996 s) | 8.33 m³/s (477 to 987 s) | pass |
+| 10 largest depth in the bank cell before the margin is reached | 0.0200 m (up to 321 s) | 0.0200 m (up to 339 s) | 0.0200 m (up to 293 s) | pass |
+
+- With 2, the depth in the bank cell jumps from 0.7 cm to 25 cm within 8 seconds after 445 s, when the water level
+  reaches 0.09 m below the bank (Figure 3 (b)).
+  - For about 2 minutes, from 398 to 511 s, the discharge swings by 0.1 to 0.7 m³/s every step (Figure 3 (d)). This is
+    within the tolerance of 2.0 m³/s.
+- With 3 and 4, water starts to get onto the bank cell at 334 and 337 s, when the water level reaches 0.31 and 0.33 m
+  below the bank (the depth exceeds the initial film of 2 cm at 344 and 348 s, 0.29 and 0.30 m below the bank).
+  - The water on the bank grows continuously with the water level, and the step-to-step second difference of the
+    discharge stays at 0.002 m³/s or less.
+  - Water gets onto the bank before the water level reaches it because the cap counts the velocity head of the flow
+    component along the diagonal edges (0.41 m at the channel velocity of 4.0 m/s at that time; see Theory).
+- In every configuration, the discharge across the bank line is negative until about 600 s, with up to 8 to 10 m³/s
+  getting onto the floodplain. Afterwards it is positive, with up to 14 to 17 m³/s returning to the channel
+  (Figure 3 (c)).
+  - Most of the water on the floodplain gets there outside this line (x < 100 m and x > 300 m). From 300 to 600 s
+    the water on the whole floodplain grows by 5,700 to 6,500 m³, while the net amount crossing this line onto the
+    floodplain is 1,000 to 1,340 m³.
+- At the peak, the channel water level is 0.37 to 0.43 m above the bank and the depth in the bank cell is 0.49 to
+  0.58 m.
+
+## Limitations
+
+- In the wet-bank configurations the channel depth is not uniform with any value (Figure 2 (c)).
+  - At the end the depth falls from 2.49 m at the upstream end to 2.24 m at the downstream end, and the mean over
+    x = 100 to 300 m is 2.42 m (2.40 m with 4).
+  - This is shallower than the 2.50 m of the dry bank, and the water surface falls toward the free outflow at the
+    downstream end. The cause has not been investigated (developer.md §110). It is outside the pass criteria.
+- The channel flow is parallel to the bank. Spilling into a bank ahead of the flow is covered by
+  [test/bankspill](../../bankspill/en/README.md).
+- With 3 and 4, water gets onto the bank before the water level reaches it, by the velocity head of the flow component
+  along the diagonal edges, even for flow parallel to the bank (from 0.3 m below the bank in this setup). A real flow
+  with no velocity component toward the bank should not get onto it until the water level is above the bank. This
+  comes from the flow component carried by the diagonal edges of the 8-direction connections; item 10 only bounds
+  the amount from above.
+- While the water level is above the bank, the water surface in the bank row stays higher than that of the channel
+  cell next to it (at 600 and 900 s over x = 100 to 300 m: 0.20 to 0.30 m with 2, 0.09 to 0.24 m with 3 and 4). The
+  floodplain water returns to the channel with this step kept. Why the step remains has not been investigated. It is
+  outside the pass criteria.
+- Item 9 confirms the spilling indirectly, through the returning flow. The discharge onto the floodplain (the negative
+  side of Figure 3 (c)) is not judged directly.
+- Item 10 checks whether the depth in the bank cell exceeds the initial film (2 cm). By the time the margin is reached
+  the film has drained to 0.6 cm, so growth of up to 1.4 cm before then goes unnoticed. With 3 the depth starts to grow
+  before the margin is reached (0.31 m below the bank).
+- The width of the transition of 2 is proportional to the normal velocity and the time step. In deep, fast channels on
+  real terrain or with large time steps it has reached tens of centimetres, and over 1 m in a narrow channel given a
+  width (§5.2 of the [guide](../../../docs/en/users_guide/dry_head_cap.md)).
+- There is only one grid, time step and bank height.
+- The discharge is recorded with 4 decimals, so changes below 1e-4 m³/s cannot be read.
+
+## How to run
+
+```
 make
-./Run.sh            # serial (8 runs, about 40 seconds)
-./Run_MPI.sh 2      # MPI (the boundary between the bank row and the channel is a band boundary)
+./Run.sh            # serial (11 runs, about 30 seconds)
+./Run_MPI.sh 2      # MPI (the boundary between the bank row and the channel becomes a band boundary)
+python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
-## Findings and limits of accuracy
+There is no comparison with a reference. Pass or fail is decided by `Check_bankcap.py` and by the byte comparison in
+`Run.sh` (item 7). How to reproduce cases computed with the earlier defaults (1, 2 and 3) is in §6 of the
+[guide](../../../docs/en/users_guide/dry_head_cap.md).
 
-- The water that climbs onto the bank in configuration 2 raises the depth of the bank row from
-  2 cm to at most 15 cm early in the run (it recedes to 0.4 cm by the end). The channel water
-  level is 1.0 m below the bank and does not reach it even with the velocity head of 0.38 m added,
-  so physically this water cannot climb.
-- In the configurations with a wet bank (1, 2 and 6), whichever cap is chosen, the channel depth
-  is not uniform along the flow. The depth at the end is 2.49 m at the upstream end, 2.43 m in the
-  middle and 2.24 m at the downstream end (2.42 m as the mean over x = 100–300 m): the water
-  surface falls toward the free outflow at the downstream end. In the configurations with a dry
-  bank (3, 4 and 7) it is the uniform depth of 2.50 m over the whole length. How the wet bank
-  changes the outflow at the downstream end has not been examined (outside the scope of this
-  check). With `f_advection_lateral = 0` (the default until 2026-11-16) the brake of the film on
-  the bank is added, and the depth becomes 2.76 m at the upstream end, 2.61 m in the middle and
-  2.38 m at the downstream end (§4.4 of
-  [Advection schemes](../../../docs/en/users_guide/advection.md)).
-- In configuration 5 the channel depth reaches 3.87 m (0.37 m above the bank; the mean over
-  x = 100–300 m) and the depth of the bank row reaches 0.57 m. Within the width of the transition,
-  water starts to go onto the bank while the water level is still below it, but in this set-up the
-  width is about 2 cm (measured with `f_advection_lateral = 0`: the "bed of the bank − channel
-  water level" at the time the depth of the bank row has risen by 1 cm is 0.04 m without the
-  transition and 0.06 m with it). The width is proportional to the normal
-  velocity and to the time step, so it widens where the flow toward the bank is fast or the time
-  step is large (several tens of centimetres in deep channels on real terrain, and more than 1 m in
-  one case with a narrow channel given by its width;
-  §5.2 of [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md); the amount that goes over never
-  exceeds that of 1).
-- In configuration 8 (3), without a transition at the threshold, the second difference of the
-  step-by-step discharge falls from 0.69 m³/s in configuration 5 to 0.002 m³/s. The value of the cap
-  rises continuously from 0 where the water level of the sender reaches the bed of the bank.
-- The combination of the four values (configurations 9–11) does not let channel water climb a wet bank either.
-  The channel depth in the configuration with wet banks (mean over x = 100–300 m) is 2.40 m, 0.03 m shallower than
-  the 2.42 m with the combination of the old values. In configuration 11 water starts to spill onto the bank when
-  the channel level comes within 0.30 m below the bank ground (0.29 m in configuration 8), shallower than the
-  velocity head of the component along the diagonal edge of the channel velocity of 4.0 m/s at that time
-  (0.42 m).
-- The default is `f_dry_head_cap = 4` (combined with the three values of the advection term; it was 3
-  until 2026-11-21, 2 until 2026-11-16 and 1 until 2026-11-13). In
-  rain-wetted steep valleys and at run-up fronts the results differ between 1 and 2 or 3
-  (developer.md §108). Where channel water starts to spill onto a bank directly ahead of the flow,
-  the results differ between 2 and 3 ([test/bankspill](../../bankspill/en/README.md);
-  developer.md §110.24). To reproduce results of the versions up to then, set the value of that
-  version explicitly together with the three switches of the advection term
-  ([The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) §6).
+| File | Contents |
+|---|---|
+| `make_bankcap.py` | generates the ground, roughness and initial depth; shares its constants with `Check_bankcap.py` and `Fig.py` |
+| `param_wet2.txt` and 10 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 11 configurations, judge |
+| `Check_bankcap.py` | items 1 to 6 and 8 to 10 |
+| `Fig.py` | Figures 1 to 3 |
+| `result_<configuration>/` | results. The crossing configurations record every step in `probes/` and `fluxes/` |
 
 ## Related documents
 
-- [docs/en/users_guide/dry_head_cap.md](../../../docs/en/users_guide/dry_head_cap.md) — the rule of the cap on the edge depth (`f_dry_head_cap`), the differences between its options and its limits
-- [docs/en/users_guide/advection.md](../../../docs/en/users_guide/advection.md) §5 — switches around the advection term
-- [docs/en/users_guide/swflow.md](../../../docs/en/users_guide/swflow.md) — parameter list of `&list_enc`
-- developer.md §68.16 (cap toward dry receivers), §108 (extension to wet receivers), §110.24 (cap 3 on climbing edges), §50.9 (how it was found with the example bridge_wood_jam)
-- [test/bankspill](../../bankspill/en/README.md) — onset of spilling into a bank pocket directly ahead of the flow (the difference between 2 and 3)
-- [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) — backwater and bypass flooding from driftwood jammed at a bridge
+- [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) — the rule, the
+  differences between the values, limits, reproducing earlier results
+- [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the three switches of the advection term used
+  together with the cap
+- [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — parameters of `&list_enc`
+- [Measurement](../../../docs/en/users_guide/record.md) — probes and flux transects (the sign of the discharge)
+- developer.md §68.16 (cap toward a dry receiver), §108 (extension to wet receivers and the transition), §110.24 (3),
+  §112.11 and §113 (4), §50.9 (how the problem was found in the example bridge_wood_jam)
+- [test/bankspill](../../bankspill/en/README.md) — spilling into a hollow in a bank ahead of the flow
+- [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) — backwater from driftwood caught on a
+  bridge, and the flooding that bypasses it
+
+## References
+
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (Uniform flow by the Manning formula, and open channels treated with the specific energy and the energy head.)

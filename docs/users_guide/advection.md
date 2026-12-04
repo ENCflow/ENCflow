@@ -616,7 +616,7 @@ $`r \le 0`$(勾配の符号反転など)で $`\psi = 0`$ となり 1 次風上�
      加速を、エネルギー水頭を保存する形の移流項で数えます。
 
      ```math
-     \Delta\!\left(\frac{\partial u_e}{\partial t}\right) = -\operatorname{sign}(u_e)\,(1-w)\,\phi\,\frac{\max(u_e^2 - a^2,\ 0)}{2L_e},\qquad
+     \Delta\!\left(\frac{\partial u_e}{\partial t}\right) = -\mathrm{sign}(u_e)\,(1-w)\,\phi\,\frac{\max(u_e^2 - a^2,\ 0)}{2L_e},\qquad
      a^2 = \frac{\sum_l Q_l\,(s_l c_l)^2}{\max\bigl(\sum_l Q_l,\ \varepsilon(\sum_l Q_l + Q_\mathrm{un})\bigr)},\qquad
      c_l = \max\!\left(f\,\frac{W_l}{W_e},\ \min\!\left(1,\ \frac{W_l}{W_e}\right)\right)
      ```
@@ -658,7 +658,7 @@ $`r \le 0`$(勾配の符号反転など)で $`\psi = 0`$ となり 1 次風上�
 
      ```math
      r_l = \min\!\left(1,\ \kappa\,\frac{b_l^{+} + q_0}{|a_p| + q_0}\right),\qquad
-     b_l^{+} = \max\bigl(0,\ b_l\,\operatorname{sign}(a_p)\bigr),\qquad q_0 = \varepsilon\,q_t
+     b_l^{+} = \max\bigl(0,\ b_l\,\mathrm{sign}(a_p)\bigr),\qquad q_0 = \varepsilon\,q_t
      ```
 
      $`b_l^{+}`$ は、$`b_l`$ の、平行リンクの流れの向きの成分です(逆向きなら 0)。$`q_t`$ は、面を横切って
@@ -670,7 +670,7 @@ $`r \le 0`$(勾配の符号反転など)で $`\psi = 0`$ となり 1 次風上�
        急に変わる所(段波の前面)で、上流側にある流入元のセルと平行リンクの流量の違いを「似ていない」と
        数えてしまい、ダム破壊の段波の位置の誤差が 1.25 → 1.44 % に増えます(2 では 1.23 % で、1 と変わりません)。
      - 平行リンクが、このエッジと向かい合って流れているときも、下げません。このエッジの単位幅流量 $`q_e`$ を、
-       平行リンクの向きに測って、その大きさで割った $`s = q_e\,\operatorname{sign}(a_p)/|a_p|`$ が負のとき、
+       平行リンクの向きに測って、その大きさで割った $`s = q_e\,\mathrm{sign}(a_p)/|a_p|`$ が負のとき、
        $`R \leftarrow 1 - (1 - R)\max(0,\ 1 + \kappa s)`$ とします($`s \le -1/\kappa`$ で $`R = 1`$)。向かい合う
        平行リンクの流速は、エッジを減速する向きです。これも下げると、セルの平均の流量が 0 になる、格子の偶奇で
        逆回転する循環([test/sublattice](../../test/sublattice/README.md))に、移流項の減衰が働かなくなります。

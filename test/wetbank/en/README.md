@@ -47,7 +47,9 @@ decided by the self-check `Check_wetbank.py`, not by a reference comparison.
 The mean depth h of the channel cells in the middle half of the oblique reach is compared between the rain case and the
 dry-bank case with the same configuration, and
 
-$$E = \frac{h_{rain}}{h_{dry}} - 1 - 0.6\left(\frac{Q}{Q_0} - 1\right)$$
+```math
+E = \frac{h_\mathrm{rain}}{h_\mathrm{dry}} - 1 - 0.6\left(\frac{Q}{Q_0} - 1\right)
+```
 
 is taken as the extra depth caused by the wet banks. Q is the discharge at the middle of the reach (the upstream inflow
 plus the domain area up to there times the rain intensity), and 0.6 (Q/Q0 − 1) is the depth increase from the rain

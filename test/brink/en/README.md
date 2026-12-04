@@ -76,23 +76,25 @@ would have at the width of this edge and at the depth it arrived with".
   without inflow (a cell fed only by a source, the tip of a receding front) is the same as with 0.
   Inflow from sea cells is not counted in $`Q_\mathrm{in}`$, and the fraction of the inflow that
   does not come from sea cells is applied as a factor in the same way.
-- When the line of an inflow continues beyond the face cell (the neighbour on the opposite side of
-  inflow link $`l`$ belongs to the same water body as the face cell), the momentum of that inflow is
-  carried to the next edge on the same line by the ordinary upwind value. So that the same momentum
-  is not added again to this edge, which turns away, the depth of that inflow is counted with a
-  lower bound at the depth of this edge, $`h_e = Q_e/(W_e\,|u_e|)`$.
 
-  ```math
-  h'_{e,l} = \beta_l\,h_{e,l} + (1-\beta_l)\max(h_{e,l},\,h_e),\qquad
-  \beta_l = 1 - \min\!\left(1,\ \frac{h_o}{\varepsilon\,h_c}\right)
-  ```
+**When the line of an inflow continues.** When the line of an inflow continues beyond the face cell (the
+neighbour on the opposite side of inflow link $`l`$ belongs to the same water body as the face cell), the
+momentum of that inflow is carried to the next edge on the same line by the ordinary upwind value. So that the
+same momentum is not added again to this edge, which turns away, the depth of that inflow is counted with a
+lower bound at the depth of this edge, $`h_e = Q_e/(W_e\,|u_e|)`$.
 
-  $`h_o`$ is the depth of the neighbour on the opposite side and $`h_c`$ the depth of the face cell
-  (when the opposite side is a wall or dry, $`\beta_l = 1`$ and the inflow is counted as it is). The
-  part in which the inflow is shallower than this edge (a decelerating bend, where $`\bar u`$ would
-  exceed $`u_e`$) is not counted; the part in which the inflow is deeper than this edge (the inertia
-  needed in an accelerating bend) is counted as it is. In a channel one cell wide the line of the
-  inflow ends at a wall, so the formula above applies unchanged.
+```math
+h'_{e,l} = \beta_l\,h_{e,l} + (1-\beta_l)\max(h_{e,l},\,h_e),\qquad
+\beta_l = 1 - \min\!\left(1,\ \frac{h_o}{\varepsilon\,h_c}\right)
+```
+
+$`h_o`$ is the depth of the neighbour on the opposite side and $`h_c`$ the depth of the face cell
+(when the opposite side is a wall or dry, $`\beta_l = 1`$ and the inflow is counted as it is). The
+part in which the inflow is shallower than this edge (a decelerating bend, where $`\bar u`$ would
+exceed $`u_e`$) is not counted; the part in which the inflow is deeper than this edge (the inertia
+needed in an accelerating bend) is counted as it is. In a channel one cell wide the line of the
+inflow ends at a wall, so the formula above applies unchanged.
+
 - The same value is used for the part that `f_advection_donor = 3` pulls toward $`u_e`$ for a
   thin-film donor.
 - This is ENCflow's own treatment. It changes only the inflow faces in the flow direction (on the

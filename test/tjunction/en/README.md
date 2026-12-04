@@ -83,18 +83,18 @@ friction terms are integrated by the trapezoidal rule using the computed depths 
 section, per unit width; $`q_1`$ is the unit-width discharge of the main channel upstream and
 $`q_3`$ that downstream of the junction).
 
-- **Momentum theory**: the tributary water entering at a right angle is taken to carry no momentum
-  in the direction of the main channel.
+**Momentum theory**: the tributary water entering at a right angle is taken to carry no momentum
+in the direction of the main channel.
 
-  ```math
-  \frac{h_1^2}{2} + \frac{q_1^2}{g h_1} + \int (S_0 - S_f)\,h\,dx = \frac{h_3^2}{2} + \frac{q_3^2}{g h_3}
-  ```
+```math
+\frac{h_1^2}{2} + \frac{q_1^2}{g h_1} + \int (S_0 - S_f)\,h\,dx = \frac{h_3^2}{2} + \frac{q_3^2}{g h_3}
+```
 
-- **No-loss theory**: no energy is lost at the junction (lower bound).
+**No-loss theory**: no energy is lost at the junction (lower bound).
 
-  ```math
-  h_1 + \frac{q_1^2}{2 g h_1^2} = h_3 + \frac{q_3^2}{2 g h_3^2} + h_f - S_0 L
-  ```
+```math
+h_1 + \frac{q_1^2}{2 g h_1^2} = h_3 + \frac{q_3^2}{2 g h_3^2} + h_f - S_0 L
+```
 
 The momentum equation is the standard treatment of open-channel junctions (Taylor 1944; experiments
 on right-angle equal-width junctions in Hsu et al. 1998). Adding the bed-slope and friction terms
