@@ -605,7 +605,7 @@ module subroutine nh_project(p, g, s, sx)
 
   ! --- 5. エッジ流速・流量の補正(基準セル js..je の k=1..4。界面行は merge) ---
   call par_halo_cell(nh_mod%phi)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je, phic, phin)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je, phic, phin, ck, sig)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) then
