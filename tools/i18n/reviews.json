@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "5d78911e0e682a5b706a4f4302b62c0ecbfe3c694ba95b2f49d8d70f1dace3b3",
-      "target_sha256": "09a238e50f071c15674bf75860db87bd9f4fba31d9697fd289aff48d42ba21e8",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "3441f68160bc964e07c0716f648830090ed7c9540cfc6aad5d042800b2a6d457",
+      "target_sha256": "0e549f9a3a36c65760b3e54c303698a026eb0d554473d7671f7f4a4913d54906",
+      "reviewer": "Claude (Claude Code session; the Log.txt column item extended in both languages: the Q_max column (f_disp_qq = 1) and that the columns from Runge on are maxima over the steps since the previous row (checked against src/m_state.f90: s%sp% maxima reset after each row); the changed lines compared pairwise, the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/swi.md",

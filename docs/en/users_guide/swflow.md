@@ -358,7 +358,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   domain-mean storage depth (m; with the gv conversion, pond/dam
   storage and the tanks of [paddy-field storage](paddy.md), sea cells excluded; `h_max` likewise), `Runge` the fraction of edges recomputed
   by the adaptive Runge-Kutta, `ex_flux` the count of suppressed excessive
-  outflow fluxes, `Cn_max` the domain maximum Courant number.
+  outflow fluxes, `Cn_max` the domain maximum Courant number (`f_disp_qq = 1`
+  adds the largest unit discharge `Q_max`). S is the value at the time of the
+  row, but the columns from `Runge` on are the largest of the values at each
+  step since the previous row (not the value at the time of the row; the
+  maxima go back to 0 each time a row is written).
 
 **Measurements** (probe and transect columns)
 
