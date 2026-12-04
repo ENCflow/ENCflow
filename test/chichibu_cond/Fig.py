@@ -1,74 +1,178 @@
 #!/usr/bin/env python3
-"""test/chichibu_cond の回帰ケース(100 m 格子、6 h)の結果を図にする。
+"""test/chichibu_cond の図: test/chichibu と同じ流域・設定で、入力を河床を整えた標高と河道の粗度 0.04 に替えた回帰ケース。
 
-  python3 Fig.py [result_dir] [ref=<dir>] [en]
-      既定 result → figs/chichibu_cond.png(en で英語版を en/figs/chichibu_cond.png に)
+  python3 Fig.py        → figs/setup.png(2 つの回帰ケースの入力の違い)・figs/result_log.png(判定する Log.txt の値)・
+                          figs/chichibu_cond.png(洪水の広がりと流量。test/chichibu の結果があれば破線で重ねる)
+  python3 Fig.py en     → en/figs/ に英語ラベル版
 
-左: 測線 1〜4 のハイドログラフ(fluxes/flux000N.csv の Q)。
-右: プローブ 2 点の水深(probes/probe000N.csv)。
-ref=<dir>(既定 ../chichibu/result)に test/chichibu の回帰ケースの結果があれば、
-破線で重ねる(入力だけが違う 2 つの計算の比較。なければ、このケースだけを描く)。
+配置図は、データ(../chichibu/data_chichibu)の 2 つの標高(このケースの Chichibu_100m_cond.txt と、test/chichibu の
+Chichibu_100m_filled2.txt)と、2 つの param.txt から描く。本流は、test/chichibu と同じく、窪地処理済みの標高の落水線
+(河道セルのつながりは、この落水線で決めてある)。結果図は ./Run.sh の結果(result/)と reference/Log.txt を読み、
+../chichibu/result があれば重ねる。図の部品は ../chichibu/Fig.py の関数を使う。
 """
-import os, sys
+import importlib.util
+import os
+import sys
+
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
-EN = "en" in sys.argv[1:]
-def T(ja, en): return en if EN else ja
-here = os.path.dirname(os.path.abspath(__file__))
-FIGDIR = os.path.join(here, "en/figs" if EN else "figs")
-args = [a for a in sys.argv[1:] if a != "en"]
-ref = os.path.join(here, "..", "chichibu", "result")
-for a in list(args):
-    if a.startswith("ref="):
-        ref = a[4:]; args.remove(a)
-res = args[0] if args else os.path.join(here, "result")
-plt.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+sys.dont_write_bytecode = True   # ../chichibu/Fig.py と figlib の __pycache__ を作らない
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
+import figlib as F  # noqa: E402
+from figlib import T  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
-def load(path):
-    return np.loadtxt(path, delimiter=",", comments="#")
+_spec = importlib.util.spec_from_file_location('chichibu_fig', os.path.join(HERE, '..', 'chichibu', 'Fig.py'))
+C = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(C)
 
-has_ref = os.path.exists(os.path.join(ref, "fluxes", "flux0001.csv"))
-C = ["#9467bd", "#2ca02c", "#1f9fd0", "#e08a00"]
-fig, ax = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw=dict(width_ratios=[1.4, 1]))
+SIB = os.path.join(HERE, '..', 'chichibu')
+DATA = os.path.join(SIB, 'data_chichibu')
+LOWER = LinearSegmentedColormap.from_list('lower', ['#f0c97e', '#d98b2b', '#9c4f0e', '#4f2400'])
 
-# 左: 測線 1〜4 の流量
-for n in range(1, 5):
-    d = load(os.path.join(res, "fluxes", f"flux{n:04d}.csv"))
-    ax[0].plot(d[:, 0], d[:, 2], color=C[n - 1], lw=1.8, label=T(f"測線 {n}", f"transect {n}"))
-    i = int(np.argmax(d[:, 2]))
-    print(f"flux{n}: peak {d[i, 2]:.1f} m3/s at {d[i, 0]:.2f} h")
-    if has_ref:
-        r = load(os.path.join(ref, "fluxes", f"flux{n:04d}.csv"))
-        ax[0].plot(r[:, 0], r[:, 2], color=C[n - 1], lw=1.2, ls="--")
-ax[0].plot([], [], color="k", lw=1.8, label=T("実線: このケース(河床を整えた標高・河道の粗度 0.04)",
-                                              "solid: this case (conditioned bed, channel n = 0.04)"))
-if has_ref:
-    ax[0].plot([], [], color="k", lw=1.2, ls="--", label=T("破線: test/chichibu(窪地処理済みの標高・0.02)",
-                                                          "dashed: test/chichibu (depression-filled, 0.02)"))
-ax[0].set_xlabel(T("時間 (h)", "time (h)")); ax[0].set_ylabel(T("流量 (m$^3$/s)", "discharge (m$^3$/s)"))
-ax[0].set_xlim(0, 6); ax[0].set_ylim(0, 9000); ax[0].grid(alpha=0.4)
-ax[0].legend(fontsize=8.5, loc="upper right")
-ax[0].set_title(T("測線 1〜4 の流量", "Discharge at transects 1 to 4"))
 
-# 右: プローブの水深
-for n in (1, 2):
-    d = load(os.path.join(res, "probes", f"probe{n:04d}.csv"))
-    ax[1].plot(d[:, 0], d[:, 3], color=C[n - 1], lw=1.8, label=T(f"プローブ {n}", f"probe {n}"))
-    i = int(np.argmax(d[:, 3]))
-    print(f"probe{n}: max depth {d[i, 3]:.2f} m at {d[i, 0]:.2f} h")
-    if has_ref:
-        r = load(os.path.join(ref, "probes", f"probe{n:04d}.csv"))
-        ax[1].plot(r[:, 0], r[:, 3], color=C[n - 1], lw=1.2, ls="--")
-ax[1].set_xlabel(T("時間 (h)", "time (h)")); ax[1].set_ylabel(T("水深 (m)", "depth (m)"))
-ax[1].set_xlim(0, 6); ax[1].set_ylim(bottom=0); ax[1].grid(alpha=0.4); ax[1].legend(fontsize=9)
-ax[1].set_title(T("プローブの水深", "Depth at the probes"))
+def setup():
+    p, zc, mask, rw = C.load_inputs(os.path.join(HERE, 'param.txt'), DATA)
+    q = C.read_param(os.path.join(SIB, 'param.txt'))
+    zf = np.loadtxt(os.path.join(DATA, q['fn_z']))
+    dz = np.where(rw, zf - zc, np.nan)
+    start = [int(v) for v in p['pbxy'][0]]
+    path = C.mainstem(zf, mask, start)
+    pi, pj, s = path
+    nf = int(np.sum(np.diff(zf[pj - 1, pi - 1]) == 0.0))
+    nc = int(np.sum(np.diff(zc[pj - 1, pi - 1]) == 0.0))
+    lake = rw & (np.isclose(zc, 395.0) | np.isclose(zc, 519.8))
+    n_rw, n_low, n_up = int(rw.sum()), int(np.sum(dz > 0)), int(np.sum(dz < 0))
+    med, big, rise = float(np.nanmedian(dz[dz > 0])), float(np.nanmax(dz)), float(-np.nanmin(dz))
+    rn_this, rn_sib, rn_slope = float(p['rn0_rw']), float(q['rn0_rw']), float(p['rn0'])
 
-fig.tight_layout()
-os.makedirs(FIGDIR, exist_ok=True)
-out = os.path.join(FIGDIR, "chichibu_cond.png")
-fig.savefig(out, dpi=110)
-print("saved", out)
+    fig = F.plt.figure(figsize=(11.0, 10.0))
+    gs = fig.add_gridspec(3, 4, height_ratios=[1.45, 1.0, 0.95], hspace=0.45, wspace=0.32)
+    ax = fig.add_subplot(gs[0, 0:3])
+    lx = fig.add_subplot(gs[0, 3])
+    bx = fig.add_subplot(gs[1, :])
+    cxs = [fig.add_subplot(gs[2, k]) for k in range(4)]
+
+    # (a) 平面: 河床を下げた量
+    ny, nx = zc.shape
+    ext = (0.5, nx + 0.5, ny + 0.5, 0.5)
+    ax.imshow(np.where(mask, 1.0, np.nan), extent=ext, interpolation='nearest', aspect='equal',
+              cmap=LinearSegmentedColormap.from_list('b', ['#f3f1ec', '#f3f1ec']))
+    im = ax.imshow(dz, extent=ext, cmap=LOWER, vmin=0, vmax=60, interpolation='nearest', aspect='equal')
+    jj, ii = np.where(lake)
+    ax.plot(ii + 1, jj + 1, ls='none', marker='s', ms=2.0, mfc='none', mec=F.WALL, mew=0.5)
+    for v, (i0, j0) in ((395.0, (394, 225)), (519.8, (262, 221))):
+        F.label(ax, i0, j0, T('水面 %.1f m', 'lake %.1f m') % v, ha='center', va='top', fontsize=7.5)
+    ax.contour(np.arange(1, nx + 1), np.arange(1, ny + 1), mask.astype(float), levels=[0.5], colors=[F.WALL],
+               linewidths=0.8)
+    C.transects(ax, p)
+    C.scalebar(ax, 20, 290)
+    ax.set_xlim(0.5, nx + 0.5)
+    ax.set_ylim(ny + 0.5, 0.5)
+    ax.set_xlabel(T('列 i(東へ。Δx = 100 m)', 'column i (east; Δx = 100 m)'))
+    ax.set_ylabel(T('行 j(南へ)', 'row j (south)'))
+    ax.set_title(T('(a) 河道のセルの河床を下げた量(窪地処理済みの標高 − 河床を整えた標高)',
+                   '(a) Lowering of the channel cells (depression-filled minus conditioned elevation)'))
+
+    # 凡例と違いの説明
+    lx.axis('off')
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], ls='none', marker='s', ms=4, color='#b5651d', mew=0),
+          Line2D([], [], ls='none', marker='s', ms=4, mfc='none', mec=F.WALL, mew=0.7),
+          Line2D([], [], color=F.SERIES[0], lw=2.6),
+          Line2D([], [], ls='none', marker='o', ms=5, color=F.TEXT, mec='white'),
+          Line2D([], [], color=F.WALL, lw=0.8)]
+    ls = [T('河道のセル(色 = 下げた量)', 'channel cells (colour = lowering)'),
+          T('水面として平らにした\n河道のセル', 'channel cells kept flat\nas lake surfaces'),
+          T('測線(流量。色は測線ごと)', 'transects (discharge;\none colour each)'),
+          T('プローブ(水深)', 'probes (depth)'),
+          T('流域の縁(外は壁。\n出口も閉じている)', 'basin edge (walls; the\noutlet is closed too)')]
+    lx.legend(hs, ls, loc='upper left', bbox_to_anchor=(-0.05, 1.04), labelspacing=0.55)
+    F.note(lx, -0.02, 0.47, T('違い 1: 河道のセル %s 個の標高\n'
+                              '  下げた %s 個(中央値 %.1f m・最大 %.1f m)\n'
+                              '  上げた %d 個(最大 %.2f m)\n'
+                              '違い 2: 河道のセルの粗度\n'
+                              '  n = %.2f(test/chichibu は %.2f)\n'
+                              '同じ: ほかのセルの標高・斜面の n = %.2f・\n'
+                              '  降雨・格子・設定・測線・プローブ'
+                              % (format(n_rw, ','), format(n_low, ','), med, big, n_up, rise, rn_this, rn_sib, rn_slope),
+                              'difference 1: elevation of the %s\n'
+                              '  channel cells: %s lowered (median\n'
+                              '  %.1f m, max %.1f m), %d raised (max %.2f m)\n'
+                              'difference 2: channel roughness\n'
+                              '  n = %.2f (test/chichibu: %.2f)\n'
+                              'same: other cells, hillslope n = %.2f,\n'
+                              '  rain, grid, settings, transects, probes'
+                              % (format(n_rw, ','), format(n_low, ','), med, big, n_up, rise, rn_this, rn_sib, rn_slope)),
+           transform=lx.transAxes, ha='left', va='top', color=F.TEXT, fontsize=8, linespacing=1.45)
+    cax = lx.inset_axes([0.0, -0.06, 0.85, 0.04])
+    cb = fig.colorbar(im, cax=cax, orientation='horizontal', extend='max')
+    cb.set_label(T('河床を下げた量 (m)', 'bed lowering (m)'))
+    cb.outline.set_visible(False)
+
+    # (b) 本流の縦断
+    zb = zc[pj - 1, pi - 1]
+    bx.fill_between(s / 1000, 0, zb, color=F.GROUND, lw=0, step='mid', zorder=1)
+    bx.step(s / 1000, zb, where='mid', color=F.GROUND_LINE, lw=1.0, zorder=3,
+            label=T('河床を整えた標高(このケース)', 'conditioned bed (this case)'))
+    bx.step(s / 1000, zf[pj - 1, pi - 1], where='mid', color=F.TEXT2, lw=0.9, ls=(0, (3, 2)), zorder=4,
+            label=T('窪地処理済みの標高(test/chichibu)', 'depression-filled elevation (test/chichibu)'))
+    for k, line in enumerate(p['flxy']):
+        sk = C.crossing(path, line) / 1000
+        bx.axvline(sk, color=F.SERIES[k], lw=1.0, ls=(0, (4, 2)), zorder=2)
+        F.label(bx, sk + 0.3, 1270, T('測線 %d', 'T%d') % (k + 1), ha='left', va='center')
+    bx.set_xlim(-1, s[-1] / 1000 + 1)
+    bx.set_ylim(0, 1400)
+    bx.set_xlabel(T('測線 1 からの流下距離 s (km)', 'distance downstream of transect 1, s (km)'))
+    bx.set_ylabel(T('標高 (m)', 'elevation (m)'))
+    bx.set_title(T('(b) 本流の縦断(%.1f km)。流下先と同じ高さのつながり: このケース %d 本、test/chichibu %d 本(%d 本のうち)'
+                   % (s[-1] / 1000, nc, nf, len(s) - 1),
+                   '(b) Long profile of the main stem (%.1f km). Links level with the next cell: %d here, %d in test/chichibu '
+                   '(of %d)' % (s[-1] / 1000, nc, nf, len(s) - 1)))
+    bx.legend(loc='center right')
+    F.grid(bx)
+
+    # (c) 測線の位置の谷の横断(列 i に沿う。南が右)
+    for k, (cx, line) in enumerate(zip(cxs, p['flxy'])):
+        i1, j1, i2, j2 = [int(v) for v in line]
+        jc = [j for j in range(min(j1, j2), max(j1, j2) + 1) if rw[j - 1, i1 - 1]][0]
+        js = np.arange(jc - 8, jc + 9)
+        y = (js - jc) * 100.0
+        xs, zs = F.steps(y, zc[js - 1, i1 - 1])
+        cx.fill_between(xs, 0, zs, color=F.GROUND, lw=0)
+        cx.plot(xs, zs, color=F.GROUND_LINE, lw=1.0, label=T('このケース', 'this case'))
+        xs, zs = F.steps(y, zf[js - 1, i1 - 1])
+        cx.plot(xs, zs, color=F.TEXT2, lw=0.9, ls=(0, (3, 2)), label='test/chichibu')
+        cx.axvspan(-50, 50, color=F.WINDOW, lw=0, zorder=0, label=T('河道のセル', 'channel cell'))
+        lo = zc[jc - 1, i1 - 1]
+        cx.plot([(min(j1, j2) - jc - 0.5) * 100, (max(j1, j2) - jc + 0.5) * 100], [lo + 205, lo + 205],
+                color=F.SERIES[k], lw=2.6, solid_capstyle='butt', label=T('測線の範囲', 'transect'))
+        cx.set_xlim(-850, 850)
+        cx.set_ylim(lo - 15, lo + 220)
+        cx.set_xlabel(T('河道のセルから南へ (m)', 'south of the channel cell (m)'))
+        if k == 0:
+            cx.set_ylabel(T('標高 (m)', 'elevation (m)'))
+            cx.legend(loc='lower left', fontsize=7, frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
+        cx.set_title(T('(c%d) 測線 %d の谷: %.1f m 下げた', '(c%d) Valley at T%d: lowered %.1f m')
+                     % (k + 1, k + 1, zf[jc - 1, i1 - 1] - lo), fontsize=9)
+        F.grid(cx)
+    F.save(fig, 'setup.png')
+    print('channel cells %d: lowered %d (median %.2f m, max %.2f m), raised %d (max %.2f m), kept flat as lakes %d'
+          % (n_rw, n_low, med, big, n_up, rise, int(lake.sum())))
+    print('main stem: %d cells, %.2f km; flat links %d here, %d in test/chichibu' % (len(s), s[-1] / 1000, nc, nf))
+
+
+def main():
+    setup()
+    if os.path.exists(os.path.join(HERE, 'result', 'Log.txt')):
+        C.result_log(case_dir=HERE)
+        zf = np.loadtxt(os.path.join(DATA, C.read_param(os.path.join(SIB, 'param.txt'))['fn_z']))
+        C.flood(case_dir=HERE, data_dir=DATA, other=(os.path.join(SIB, 'result'), 'test/chichibu'),
+                fname='chichibu_cond.png', zpath=zf, this=T('このケース', 'this case'))
+    else:
+        print('result/Log.txt がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+
+
+if __name__ == '__main__':
+    main()

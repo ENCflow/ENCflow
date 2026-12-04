@@ -19,8 +19,6 @@ bmi_nest
 bmi_vars
 brink
 cascade
-chichibu
-chichibu_cond
 chutepool
 coastal_drain
 conduit
@@ -112,9 +110,7 @@ taupart
 tide
 tjunction
 tracer
-vchannel
 volcano
-vshaped
 vzcol
 vzzone
 wallpond
