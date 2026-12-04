@@ -266,8 +266,9 @@ period grows from the inlet or on the top of a delta (it does not occur with 4-d
 §152.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
 solver (q_b/q_w × the edge discharge, q_w = h|V|), and only the bed-slope and secondary-flow direction terms on the
 geometric pass widths. In a flow uniform across the section the result is the same as before (when `fluv_diagratio`
-and `p_diagratio` have the same default value) and the oscillation does not grow
-([test/fluvroute](../../../test/fluvroute/en/README.md)). It cannot be combined with the wave-driven bed load
+and `p_diagratio` have the same default value) and, away from the inlet and the outlet, the oscillation
+hardly grows ([test/fluvroute](../../../test/fluvroute/en/README.md); near both ends second differences
+remain, and the bed just upstream of the outlet falls in steps of two cells). It cannot be combined with the wave-driven bed load
 (`f_wfsed = 1`). The default stays at 0; whether to make 1 the default will be decided together with re-running the
 examples that use bed load.
 

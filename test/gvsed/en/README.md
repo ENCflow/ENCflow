@@ -1,71 +1,275 @@
-# test/gvsed — Conservation of sediment and water in cells with building porosity (fn_gv)
+# test/gvsed — In cells with a building porosity (fn_gv), the sediment exchange and the surface–subsurface water exchange conserve the total solids and water
 
 > English mirror of test/gvsed/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-This case verifies that, in cells given a building porosity `fn_gv`, the exchange of sediment between the flow
-and the bed and the exchange of water between the surface and the subsurface conserve the totals of solids and
-water (developer.md §148.4, §148.7). The sediment carried by the flow h_s and the surface water h are columns in
-the voids between the buildings (thicknesses per unit void area), so the volumes in a cell are h_s·gv·A and
-h·gv·A. The ground elevation z is the cell mean. The solids moved by an exchange, Δh_s·gv·A, change z and the soil
-depth sd by the thickness Δh_s·gv/(1 − λ) spread over the whole cell, including under the buildings. The edge discharge of bed load is multiplied by the same edge passage ratio as the water (the
-harmonic mean of the porosities of the two cells). The subsurface storage hg is a depth per unit cell area
-(volume hg·A), and the exchange with the surface is converted to match the volumes (infiltration divides the
-volume removed from the surface by the cell area; exfiltration becomes a surface depth 1/gv times as large). All
-these factors are 1 in a run without porosity.
+This case checks that, in cells with a building porosity `fn_gv`, the sediment exchange between the flow and the bed
+(suspended load, slope erosion, debris flow, bed load, mixed grain sizes) and the water exchange between the surface and
+the subsurface (infiltration, exfiltration, lateral flow, evapotranspiration, pore water of debris flow) conserve the
+total solids and water of a closed domain. The conversion rules are in "Cells with a building porosity (fn_gv)" in §1 of
+[the sediment transport supplement](../../../docs/en/users_guide/sediment.md) and in "Combination with a building
+porosity (fn_gv)" in [Groundwater](../../../docs/en/users_guide/gwflow.md).
 
-The terrain is the transposed slope with a break in gradient used in [test/dbmix](../../dbmix/en/README.md)
-(20 × 60 cells, Δx = 1 m; gradient 0.4 for y < 40 m, flat downstream). The flow runs south and crosses the
-boundaries between the MPI bands. The soil depth is a uniform 0.3 m, the bed porosity λ = 0.4, the domain is
-closed, and each run lasts 30 s (600 s for gw). The building porosity (`gv.txt`) has scattered house cells on
-the slope and on the flat (one cell in five, 0.5) and a block of houses on the flat (9 × 9 cells, 0.3): 305 of the
-1200 cells. `make_init.py` writes the inputs.
+The residual of the total solids is 9.6e-15 to 5.3e-13 m·cell in the 5 of the 6 configurations whose terrain moves
+(tolerance 1e-9), and the residual of the total water is 1.5e-13 in db and 1.3e-12 m·cell in dbgw (tolerance 1e-9) and
+3.9e-7 m·cell in gw (tolerance 1e-5). The sums without the building-porosity weight are off by 0.0001 to 1.9 m·cell, so
+the checks detect a missing porosity conversion.
 
-## Configurations
+## Setup
 
-| Configuration | File | Processes |
-|---|---|---|
-| su | `param_su.txt` | Rain of 200 mm/h. Suspended sediment (`f_suspend`) + slope erosion (`f_wash`; raindrop and sheet erosion) + bed load (`f_fluvial`; a single grain size of 2 mm) |
-| db | `param_db.txt` | Rain of 200 mm/h. Debris flow (`f_debris`; the Takahashi–Nakagawa laws `f_dbed = 3`, `f_dbres = 3`) + entrainment of pore water (`f_dbwet = 1`, s_b = 1) + low-speed coagulation + bed load. The 0.3 m soil layer of a landslide patch on the slope (12 × 12 cells, including house cells) is fluidised at the start (`fn_dbinit`, `db_relsat = 1`) |
-| mix | `param_mix.txt` | db without the pore-water entrainment and with mixed grain sizes (`f_bedmix`; 0.5, 2 and 8 mm; exchange layer 0.2, 0.5, 0.3; substrate 0.5, 0.3, 0.2; exchange-layer thickness 4 mm) |
-| msu | `param_msu.txt` | Rain of 200 mm/h. Bed load of mixed grain sizes (0.3, 2 and 8 mm; 0.3, 0.4, 0.3) + suspended sediment (class 1) |
-| gw | `param_gw.txt` | No landform change. Rain of 200 mm/h, groundwater (Green-Ampt infiltration with Ks = 100 mm/h + lateral flow with Ks = 3600 mm/h, initial saturation 0.5), a constant evapotranspiration of 400 mm/h (larger than the rain, so that cells whose surface water runs out draw from the subsurface), 600 s. The groundwater runs down the slope and exfiltrates below the break in gradient |
-| dbgw | `param_dbgw.txt` | db with the pore water exchanged with the groundwater model (`f_dbwet = 3`: drainable part sy0·Δz and retained water (λ − sy0)·Δz). Groundwater as in gw |
+![Setup: plan of the building porosity and long section of the slope with a slope break](figs/setup.png)
 
-## Checks (`Check_gvsed.py <configuration>`)
+**Figure 1** Setup. (a) Plan. The horizontal axis is the distance from the north edge, and the flow runs down to the
+right (south). There are scattered house cells (porosity 0.5) and a contiguous house block on the flat part (0.3); the
+dashed frame is the collapse zone that is fluidised at the start of the run in db, mix and dbgw. (b) Long section. For
+y < 40 m the ground is a slope of 0.4, downstream of it the ground is flat, and a 0.3 m soil layer covers the whole
+domain. All 4 edges are walls.
 
-From `save_<configuration>/state.dat` and the inputs (`z_slope.txt`, `gv.txt`):
-
-| Item | Criterion |
+| Item | Value |
 |---|---|
-| Total solids | \|Σ h_s·gv + (1 − λ) Σ(z − z₀)\| < 1e-9 m·cell (the sum without the gv weight is printed for reference) |
-| z and sd move together | max\|(sd − sd₀) − (z − z₀)\| < 1e-10 m (also in the landslide patch) |
-| Activity | max\|z − z₀\| > 1e-4 m in the house cells (gv < 1): the exchange happens in house cells |
-| Total water (db) | \|Σ h·gv + λ s_b Σ(z − z₀) − total rain\| < 1e-9 m·cell (pore-water entrainment and the pore water of the fluidised soil; one formula because relsat = s_b = 1) |
-| Total water (gw) | \|Σ h·gv + Σ hg + total evapotranspiration − total rain − initial subsurface storage\| < 1e-5 m·cell (the total evapotranspiration is taken from `result_gw/evap.csv`, printed with 8 significant digits, hence the wider tolerance); the subsurface storage of the house cells moves by more than 1e-3 m and the evapotranspiration from the groundwater is positive (z and sd do not move, so the solids are not checked) |
-| Total water (dbgw) | \|Σ h·gv + Σ hg + w_r Σ(z − z₀) − total rain − initial subsurface storage − retained-water shortfall\| < 1e-9 m·cell (w_r = λ − sy0 = 0.2; the shortfall is read from the end-of-run screen output) |
-| Class ledgers (mix, msu) | In the ledgers printed at the end of the run, the residuals of the bed and of the flow (debris-flow columns, suspended load) are below 1e-9 m³, and the exchange counted on the bed side and on the flow side agree to a relative 1e-9 |
+| Domain | 20 m × 60 m (20 × 60 cells, Δx = 1 m; the cell area is 1 m², so 1 m·cell = 1 m³) |
+| Terrain | transposed slope with a slope break (the same as [test/dbmix](../../dbmix/en/README.md)): tanθ = 0.4 for y < 40 m, flat (z = 0) downstream; the flow runs in the j direction and crosses the interfaces of the MPI bands |
+| Soil | 0.3 m thick (uniform; soil thickness = movable-layer thickness), porosity λ = 0.4, specific yield sy0 = 0.2 |
+| Building porosity | 224 scattered house cells (gv = 0.5; 1 in 5 cells) and a house block of 81 cells on the flat part (9 × 9 cells, gv = 0.3); 305 of the 1200 cells |
+| Boundaries, initial state | closed domain (walls on all 4 edges); dry at the start (h = 0) |
+| Rain | uniform 200 mm/h |
+| Time | Δt = 0.02 s (gw 0.05 s), terrain updated every step; 30 s (gw 600 s) |
+| Input | `make_init.py` writes `z_slope.txt`, `gv.txt` and `dbinit.txt` (collapse depth 0.3 m in the collapse zone) |
 
-Results (serial, -Ofast): the residual of the total solids is 1e-14 to 5e-13 m·cell; that of the total water is
-1.5e-13 in db, 1.3e-12 in dbgw and 3.9e-7 m·cell in gw (evapotranspiration of 68.0 m³, of which 45.3 m³ from the
-groundwater); those of the ledgers are at most 1e-13 m³; the exchanges counted on the two sides agree to all
-digits. The largest change of the bed in the house cells is 0.7 mm (msu) to 0.5 m (db). The sum without the gv
-weight, Σ h_s + (1 − λ) Σ(z − z₀), departs from 0 by the sediment still in the flow at the end (1.6 m·cell in db).
+There are 6 configurations. `db` refers to `param_db.txt`, `result_db/` and `save_db/`.
 
-`Run_MPI.sh N` runs the same six configurations on N ranks, applies the same checks and confirms that
-`state.dat` is byte-identical to the serial run (identical for np = 1, 2 and 4).
+| Configuration | Processes | Checks |
+|---|---|---|
+| su | suspended load (`f_suspend`) + slope erosion (`f_wash`; rain-splash and sheet erosion) + bed load (`f_fluvial`; Ashida–Michiue formula[^ashida72], single size 2 mm) | 1–3 |
+| db | debris flow (`f_debris`; Takahashi–Nakagawa laws[^tn91] `f_dbed = 3`, `f_dbres = 3`) + pore-water entrainment (`f_dbwet = 1`, bed saturation s_b = 1) + low-speed coagulation + bed load; the soil of the collapse zone (12 × 12 cells, including house cells) is fluidised at the start of the run (`fn_dbinit`, saturation of the collapsed mass `db_relsat = 1`) | 1–4 |
+| mix | db without pore-water entrainment, with mixed grain sizes (`f_bedmix`; 0.5, 2 and 8 mm, exchange layer 0.2, 0.5, 0.3, substrate 0.5, 0.3, 0.2, exchange-layer thickness 4 mm) | 1–3, 5, 6 |
+| msu | mixed-size (0.3, 2 and 8 mm; 0.3, 0.4, 0.3) bed load + suspended load (class 1) | 1–3, 5, 6 |
+| gw | no terrain change; groundwater (Green–Ampt infiltration[^green11] Ks = 100 mm/h + lateral flow Ks = 3600 mm/h, initial saturation 0.5) and a constant evapotranspiration of 400 mm/h (larger than the rain, so that cells whose surface water is gone draw from the subsurface); 600 s | 7 |
+| dbgw | db with the pore-water exchange combined with groundwater (`f_dbwet = 3`; drainable part sy0·Δz and retained water (λ − sy0)·Δz); groundwater settings as in gw, no evapotranspiration | 1–3, 8 |
 
-## Running
+## Theory
 
-```bash
-make
-./Run.sh          # runs the six configurations in turn, each followed by its check (about 30 seconds)
-./Run_MPI.sh 4    # MPI; state.dat byte-identical to the serial run
+**Void columns and a cell-mean ground.** The surface water depth $`h`$ and the thickness of the sediment in the flow
+$`h_s`$ are columns in the voids between the houses (thickness per unit void area), and their cell volumes are
+$`h\,g_v A`$ and $`h_s\,g_v A`$. The ground elevation $`z`$ and the soil thickness $`s_d`$ are cell means. When an
+exchange between the flow and the bed increases the flow column by $`\Delta h_s`$, the moved solids $`\Delta h_s\,g_v A`$
+are spread over the whole cell, including the part under the houses, and the ground and the soil thickness move by the
+same amount (developer.md §148.4; a simplification of ENCflow in which the ground under the houses erodes and deposits
+at the same height; this case uses morfac = 1).
+
+```math
+\Delta z = \Delta s_d = -\frac{\mathrm{morfac}\,g_v\,\Delta h_s}{1 - \lambda}
 ```
 
-## Limits
+The bed-load flux of an edge is multiplied by the same edge passage ratio as the water (the harmonic mean of the
+porosities of the two cells). An edge flux is taken from one cell and added to the other, so it does not change the sum
+of the bed heights whatever the passage ratio is. Soil that enters the flow by collapse or instantaneous fluidisation
+becomes a column $`1/g_v`$ times its cell-mean thickness. In a closed domain where $`h_s`$ starts at 0, the total solids
+are conserved.
 
-The ground under the buildings is eroded and buried at the same height as the voids (a cell-mean ground). Buildings
-being buried or undermined, and the resulting damage, are not represented. The soil layer under the buildings also
-holds groundwater, which flows laterally (evapotranspiration only from the ground between the buildings).
+```math
+\sum h_s\,g_v + (1 - \lambda) \sum (z - z_0) = 0
+```
+
+**Pore-water entrainment (db).** When the bed erodes by $`\Delta z`$, its pore water $`\lambda s_b \lvert\Delta z\rvert`$
+is added to the surface water; deposition takes it from the surface. The pore water of the collapsed mass is
+$`\lambda\,r_s D`$ ($`r_s`$ is the saturation of the collapsed mass `db_relsat` and $`D`$ the collapse depth), and since
+$`r_s = s_b = 1`$ both combine into one equation. $`R`$ is the total rain (1200 cells × 200 mm/h × 30 s = 2.0 m·cell).
+
+```math
+\sum h\,g_v + \lambda\,s_b \sum (z - z_0) = R
+```
+
+**Surface–subsurface exchange (gw).** The subsurface storage $`h_g`$ is a depth per unit cell area (volume $`h_g A`$);
+there is groundwater in the soil under the houses too, and it flows laterally. Infiltration divides the lost surface
+volume $`\Delta h\,g_v A`$ by the cell area and adds it to $`h_g`$, and exfiltration adds $`1/g_v`$ times the decrease of
+$`h_g`$ to the surface water depth. Evapotranspiration takes place only from the ground between the houses; its
+subsurface stage multiplies the demand per unit void area by $`g_v`$ and takes it from $`h_g`$ (developer.md §148.7).
+$`E`$ is the total evapotranspiration (`ev_total_m3` in `result_gw/evap.csv`), $`H_{g0}`$ the initial subsurface
+storage (0.5 × 0.2 × 0.3 m × 1200 cells = 36 m·cell), and $`R_{gw}`$ the total rain of 600 s (40 m·cell).
+
+```math
+\sum h\,g_v + \sum h_g + E = R_{gw} + H_{g0}
+```
+
+**Pore water combined with groundwater (dbgw).** With `f_dbwet = 3`, the drainable part of the soil $`s_{y0}\Delta z`$
+is exchanged with the subsurface storage, and the retained water that moves with the soil $`w_r \Delta z`$
+($`w_r = \lambda - s_{y0}`$ = 0.2) with the surface water. The shortfall of retained water $`S`$ when deposition finds too
+little surface water is printed on the screen at the end.
+
+```math
+\sum h\,g_v + \sum h_g + w_r \sum (z - z_0) = R + H_{g0} + S
+```
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$, $`h_s`$ | surface water depth, thickness of the sediment in the flow (void columns) | m |
+| $`g_v`$ | building porosity (1 means no houses) | — |
+| $`z`$, $`z_0`$, $`s_d`$ | ground elevation, initial ground elevation, soil thickness (cell means) | m |
+| $`\lambda`$, $`s_b`$, $`s_{y0}`$, $`w_r`$ | porosity (0.4), bed saturation (1), specific yield (0.2), retained-water ratio (0.2) | — |
+| $`A`$ | cell area (1 m²) | m² |
+| $`h_g`$, $`H_{g0}`$ | subsurface storage (per unit cell area), its initial total | m, m·cell |
+| $`R`$, $`R_{gw}`$, $`E`$, $`S`$ | total rain (30 s, 600 s), total evapotranspiration, retained-water shortfall | m·cell |
+| $`r_s`$, $`D`$ | saturation of the collapsed mass (1), collapse depth (0.3) | —, m |
+
+## Pass criteria
+
+`Check_gvsed.py <configuration>` judges from `save_<configuration>/state.dat` and the inputs (`z_slope.txt`, `gv.txt`).
+The sums run over all 1200 cells, in m·cell.
+
+**1. Total solids** (su, db, mix, msu, dbgw). The sum without the gv weight $`\sum h_s + (1 - \lambda)\sum(z - z_0)`$ is
+printed for reference.
+
+```math
+\left|\sum h_s\,g_v + (1 - \lambda) \sum (z - z_0)\right| < 10^{-9}
+```
+
+**2. Ground elevation and soil thickness move together** (the same 5 configurations; also in the collapse zone).
+$`s_{d0}`$ = 0.3 m.
+
+```math
+\max \left|(s_d - s_{d0}) - (z - z_0)\right| < 10^{-10}\ \mathrm{m}
+```
+
+**3. Exchange in the house cells** (the same 5 configurations). The bed moves in the house cells ($`g_v < 1`$).
+
+```math
+\max_{g_v < 1} \left|z - z_0\right| > 10^{-4}\ \mathrm{m}
+```
+
+**4. Total water** (db).
+
+```math
+\left|\sum h\,g_v + \lambda\,s_b \sum (z - z_0) - R\right| < 10^{-9}
+```
+
+**5. Ledgers per grain-size class** (mix, msu). The end-of-run ledgers on the screen (3 lines for the bed classes and the
+flow ledgers: 3 debris-flow columns in mix, 1 suspended load in msu) are found and all residuals are small.
+
+```math
+\max \left|\text{residual}\right| < 10^{-9}\ \mathrm{m^3}
+```
+
+**6. The two counts of the exchange agree** (mix, msu). The exchange counted on the bed side $`X_b`$ (to the debris flow
+in mix, to the suspended load in msu) and on the flow side $`X_f`$ agree to a relative 1e-9 for every class that has
+both, and $`X_f \ne 0`$.
+
+```math
+\frac{\lvert X_b - X_f\rvert}{\lvert X_f\rvert} < 10^{-9}
+```
+
+**7. Total surface and subsurface water** (gw). `evap.csv` prints 8 significant digits, so the tolerance is wider. In
+addition, the subsurface storage of the house cells moves by at least 1e-3 m from its initial value, and the
+evapotranspiration from groundwater (`ev_gw_m3`) is larger than 0.
+
+```math
+\left|\sum h\,g_v + \sum h_g + E - R_{gw} - H_{g0}\right| < 10^{-5},
+\qquad
+\max_{g_v < 1} \left|h_g - h_{g0}\right| > 10^{-3}\ \mathrm{m}
+```
+
+**8. Total water including the pore-water exchange** (dbgw). The screen output has the line of the retained-water
+shortfall, and
+
+```math
+\left|\sum h\,g_v + \sum h_g + w_r \sum (z - z_0) - R - H_{g0} - S\right| < 10^{-9}
+```
+
+## Results
+
+![Results: residuals of the total solids and water, and the exchange per class](figs/result_budget.png)
+
+**Figure 2** (a) Residual of the total solids (check 1). (b) Residual of the total water (checks 4, 7 and 8; the dashed
+segments are the tolerance of each configuration). Both use a log scale; orange is the reference sum (without the
+building-porosity weight). (c) Exchange per class counted on the bed side and on the flow side (check 6).
+
+![Results: bed change of each configuration and change of the subsurface storage](figs/result_maps.png)
+
+**Figure 3** Bed change at the end of the run (a–e) and change of the subsurface storage in gw (f). Dots are the
+scattered house cells, the solid frame is the house block, and the dashed frame is the collapse zone. The colour scale
+differs between configurations (mm for su and msu).
+
+| Configuration | Check 1 residual (m·cell) | Check 2 (m) | Check 3 largest change in house cells | Residual of the total water (m·cell) | Checks 5 and 6 | Result |
+|---|---|---|---|---|---|---|
+| su | −9.6e-15 | 2.0e-13 | 1.94 mm | — | — | pass |
+| db | −1.4e-13 | 6.4e-14 | 0.504 m | −1.5e-13 | — | pass |
+| mix | −5.3e-13 | 5.5e-14 | 0.443 m | — | residuals 9.6e-14 m³; exchanges 4.086, 2.523 and 1.677 m³ agree to all digits | pass |
+| msu | −4.5e-13 | 7.2e-14 | 0.74 mm | — | residuals 1.9e-14 m³; exchange 8.739e-4 m³ agrees to all digits | pass |
+| gw | — | — | — | 3.9e-7 (tolerance 1e-5); change of the subsurface storage in house cells 20.6 mm, evapotranspiration from groundwater 45.27 m³ | — | pass |
+| dbgw | −1.2e-13 | 5.8e-14 | 0.594 m | −1.3e-12 | — | pass |
+
+- The sums without the building-porosity weight (orange in Figure 2) are 2.8e-3 (su), 1.6 (db), 1.5 (mix), 1.1e-4 (msu)
+  and 1.3 (dbgw) m·cell for the solids, and 1.9 (db), 1.3 (dbgw) and 0.25 (gw) m·cell for the total water with the
+  surface water counted as $`h`$. The difference from the checked sums is the flow sediment and surface water left in the
+  house cells at the end, counted as if the houses were not there: $`\sum h_s (1 - g_v)`$ and $`\sum h (1 - g_v)`$.
+- A calculation outside Run.sh (developer.md §148.4, §148.7): with the executable before the conversions were fixed, the
+  residual of the total solids was −6.6e-3 (su), +5.3 (db), +5.2 (mix) and −2.4e-4 (msu) m·cell, the residual of the total
+  water of db was +3.6 m·cell, the bed-side exchange per class in mix was 0.42 times the flow-side one, and the residuals
+  of the total water of gw and dbgw were +1.0 and −0.094 m·cell, all failing the checks.
+- The evapotranspiration of gw is 67.97 m³, of which 45.27 m³ comes from groundwater (rain 40 m³, initial subsurface
+  storage 36 m³). The subsurface storage runs out in 651 of the 895 cells without houses. Because evapotranspiration
+  takes place only from the ground between the houses, the house cells lose less subsurface storage (at most 20.6 mm in
+  the gv = 0.5 cells), and in the house block it changes by −1.1 to +5.0 mm (Figure 3 (f)).
+- The retained-water shortfall of dbgw is 0, so the $`S`$ term of check 8 is not exercised in this run.
+- The largest change of the terrain in su and msu is the deposition just above the slope break (y = 39.5 m), 1.9 and
+  0.9 mm. In db, mix and dbgw the whole 0.3 m soil of the collapse zone flows away and deposits of up to 0.68, 0.53 and
+  0.68 m form downstream of the slope break (y = 40–43 m).
+- Warnings on the screen: in db and dbgw the bed-load supply limiter (soil thickness) acts in 79,623 and 40,768
+  cell-updates; in mix the exchange-layer thickness of 4 mm is thinner than the largest grain size of 8 mm, and the
+  exchange-layer supply limiter acts in 430,505 cell-class updates. The limiters reduce the amounts moved, but all the
+  budget checks pass.
+
+## Limitations
+
+- The ground under the houses erodes and deposits at the same height as the void part (cell-mean ground). Burial or
+  scour of houses and the damage are not represented. The soil under the houses also holds groundwater, which flows
+  laterally (evapotranspiration only from the ground between the houses).
+- This case looks at the conservation of the totals; it does not compare how much sediment or water moves where (the
+  rates). The edge passage ratio of bed load changes only the size of the fluxes, and the totals are conserved whatever
+  the passage ratio is, so its value is not checked (the hydraulics of flow among houses is checked by
+  [test/bldgdrag](../../bldgdrag/en/README.md)).
+- Only a closed domain: ledgers with inflow and outflow through open boundaries are not examined. There is only one
+  terrain.
+- The gw tolerance of 1e-5 is set by the 8 significant digits printed in `evap.csv`.
+- The retained-water shortfall of dbgw is 0, so the budget when a shortfall occurs is not checked.
+- MPI: `Run_MPI.sh N` runs the same 6 configurations on N ranks with the same checks and confirms that `state.dat` is
+  byte-identical to the serial run. A calculation outside Run.sh (developer.md §148.4, §148.7): with np = 1, 2 and 4,
+  all 6 configurations were bit-identical to the serial run.
+
+## How to run
+
+```
+make
+./Run.sh            # serial (the 6 configurations in turn, each checked; about 1 minute or less on 1 thread)
+./Run_MPI.sh 2      # MPI (the same checks and a byte comparison with the serial save; run ./Run.sh first)
+python3 Fig.py      # draws Figures 1–3 into figs/ (python3 Fig.py en draws the English version into en/figs/)
+```
+
+There is no comparison with a reference. `Check_gvsed.py` decides pass or fail. The CI (ci.yml and nightly.yml in
+.github/workflows) does not run this case.
+
+| File | Contents |
+|---|---|
+| `make_init.py` | generates the terrain, the building porosity and the collapse depth (constants maintained together with `Check_gvsed.py` and `param_*.txt`) |
+| `param_<configuration>.txt` | parameters of each configuration (6) |
+| `Run.sh`, `Run_MPI.sh` | input generation, the 6 runs, checks (copies to `save_<configuration>_serial/` and the byte comparison with the MPI save) |
+| `Check_gvsed.py` | checks 1–8 |
+| `Fig.py` | Figures 1–3 (uses the constants and reader functions of `Check_gvsed.py`) |
+| `screen_<configuration>.log` | screen output (mixed-size ledgers, retained-water shortfall, warnings) |
+| `result_<configuration>/`, `save_<configuration>/` | results and the end save (`result_gw/evap.csv` holds the total evapotranspiration) |
+
+## Related documents
+
+- [The sediment transport supplement](../../../docs/en/users_guide/sediment.md) §1 — the exchange conversion in cells with a building porosity and the passage ratio of bed load
+- [Groundwater](../../../docs/en/users_guide/gwflow.md) — combination with a building porosity (area basis of the subsurface storage and conversion of the exchange)
+- [Debris flow, slope failure and moving bed layer](../../../docs/en/users_guide/massflow.md) — Takahashi–Nakagawa laws, pore-water entrainment, instantaneous fluidisation
+- [ENC grid and time integration](../../../docs/en/users_guide/encgrid.md) §3 — continuity equation with building porosity
+- developer.md §148.4 (conversion of the sediment exchange), §148.7 (area basis of the subsurface storage)
+- [test/dbmix](../../dbmix/en/README.md) (mixed-size debris flow on the same terrain), [test/bldgdrag](../../bldgdrag/en/README.md) (uniform flow in a channel with houses)
+
+## References
+
+[^ashida72]: Ashida, K. and Michiue, M. (1972): Study on hydraulic resistance and bed-load transport rate in alluvial streams. *Proc. JSCE*, 206, 59–69 (in Japanese). doi:10.2208/jscej1969.1972.206_59
+[^tn91]: Takahashi, T. and Nakagawa, H. (1991): Prediction of stony debris flow induced by severe rainfall. *J. Jpn. Soc. Erosion Control Eng.*, 44(3), 12–19 (in Japanese). (erosion and deposition rate formulas, resistance laws)
+[^green11]: Green, W. H. and Ampt, G. A. (1911): Studies on soil physics, 1. The flow of air and water through soils. *J. Agric. Sci.*, 4, 1–24.

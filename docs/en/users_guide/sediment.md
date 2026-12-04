@@ -697,9 +697,12 @@ load (the design document is docs/mixed_sediment_plan.md).
 - **Verification**: [test/bedmix](../../../test/bedmix/en/README.md). With all classes set to the same size
   the bed agrees with the single-size bed to 5e-15 m and the composition does not change; the lowering of
   static armouring without feed agrees with $`L_a F_0/(1 - f_{\rm sub})`$ and the decay rate of the fine
-  fraction is within 0.3 % of the one-cell formula; the outflow of each class is within 0.02 % of eqs. (31)
-  and (32); the balance of each class closes to 1e-13 m³; MPI np = 1, 2, 4 are byte-identical to the serial
-  run, and a restart is bit-identical. With the suspended load linked, setting all classes to the same size
+  fraction is within 0.3 % of the one-cell formula; the outflow of each class is within 0.025 % of eqs. (31)
+  and (32); the residual of each class balance is about 1e-15 of the stock (at most 1.3e-13 m³ on the channel
+  and at most 2.2e-11 m³ on the mesa and the beach, whose stocks are larger), and a restart is bit-identical.
+  For MPI, Run_MPI.sh compares np = 2 byte by byte with the serial run (the record in developer.md §123.7 has
+  np = 1, 2, 4 byte-identical; with the current source the computation does not advance with np = 3 or 4,
+  docs/handoff/00aw.md). With the suspended load linked, setting all classes to the same size
   with the composition 1, 0, 0 gives a bed and a suspended load that agree with single-size bed load plus
   suspended load to 1e-14 m and 3e-17 m; the class-1 balance (including what went to the suspended load)
   closes to 7e-14 m³ and the suspended balance to 1e-14 m³, and the exchange counted on the bed side and on
@@ -709,7 +712,7 @@ load (the design document is docs/mixed_sediment_plan.md).
   the D84 of the initial composition fixed, and departs from it as the composition changes. Rockfall (soil
   only, bedrock, into sea cells), depth-dependent creep and longshore transport give, with a 0.5, 2 and 8 mm
   mixture (different compositions in the exchange layer and the substrate), a ground elevation that agrees
-  with the single-size run to 1e-14 m; the balance of each class closes including the production from bedrock
+  with the single-size run to within 1e-13 m; the balance of each class closes including the production from bedrock
   and the outflow into sea cells, and the production from bedrock equals the lowering of the bedrock times
   `rf_frac`. With the capacity feed, the bed and composition of the inflow cells stay fixed even when the
   per-class supply limiter fires there (difference 0 and 6e-16), and with the equilibrium-concentration feed
@@ -722,23 +725,25 @@ load (the design document is docs/mixed_sediment_plan.md).
   [test/dbmix](../../../test/dbmix/en/README.md). With all classes set to the same size and a uniform
   composition the run agrees with single-size debris flow plus bed load to 2e-15 m, and with different
   classes (of the same size) placed in the exchange layer and the substrate it agrees to 4e-16 m with
-  first-order upwind (with MUSCL the difference is 0.3 % of the landform change). The balance of each class
-  (bed and flow) closes to 2e-13 m³, and the total of each class counted from the save agrees with the
+  first-order upwind (with MUSCL the difference is 0.3 % of the landform change). The residual of each class
+  balance (bed and flow) is at most 1.3e-12 m³, and the total of each class counted from the save agrees with the
   initial total to 1e-12 m³ (including a configuration with fluidisation by the slope-stability test and one
   with the Takahashi–Nakagawa laws). The composition of a mass fluidised over the whole layer,
   $`\{L_a A + (D - L_a) B\}/D`$, is kept everywhere in the flow and in the deposit (4e-15), and after
   fluidising the upper half the exchange layer of the remaining soil has the composition of the substrate.
   The class ratios of sediment entering through a boundary agree with the given composition in the inflow,
-  the outflow and the deposit, and the inflow with a composition series agrees with the sum over the steps
+  the outflow and the deposit (the composition to 1.3e-14), and the inflow with a composition series agrees with the sum over the steps
   of the fractions to 1e-9 m³. With `f_dbsel`, which limits the erosion to the movable classes, a class
-  larger than the flow depth (1 m) never enters the flow, its content is unchanged in every cell (6e-16 m),
-  its surface fraction agrees with $`F(0) + f \Delta/L_a`$ to 1e-13, and the erosion depth stops at the
+  larger than the flow depth (1 m) never enters the flow, its content is unchanged in every cell (7e-16 m),
+  its surface fraction agrees with $`F(0) + f \Delta/L_a`$ to 1.3e-13, and the erosion depth stops at the
   limit $`(1 - F(0)) L_a/f`$ = 14 mm. The erosion of one step equals $`K_3^2`$ (`f_dbsel = 1`) and
-  $`K_3`$ (`f_dbsel = 2`) times that of the size-blind law within round-off, and when all classes are
-  movable the result is bit-identical to the computation without the selection.
-  A restart is bit-identical, a restore into a configuration without debris
-  flow (alternating runs) conserves the total of each class, and MPI np = 1, 2, 4 are byte-identical to the
-  serial run.
+  $`K_3`$ (`f_dbsel = 2`) times that of the size-blind law within round-off. When all classes are
+  movable, the result is bit-identical to the computation without the selection with the flow-depth test;
+  with the shear-stress test (critical value 1e-30), cells at the tip of the flow with a tiny velocity fall
+  on the immobile side and the ground elevation differs by 9.2e-121 m.
+  A restart is bit-identical, and a restore into a configuration without debris
+  flow (alternating runs) conserves the total of each class. For MPI, Run_MPI.sh compares np = 2 byte by
+  byte with the serial run (np = 1, 2, 4 byte-identical is the record in developer.md §143.7).
 
 ### Wave-driven longshore transport (fn_wave)
 
@@ -1396,8 +1401,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/fluvial](../../../test/fluvial/en/README.md) | dam break and bed change in a closed domain | total solid and co-moving update to machine precision |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved exactly (difference 0); equilibrium concentration within 4.5e-6 and 3.3e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | ledger closure ~1e-16 |
-| [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit to 5e-15 m, lowering by static armouring and decay rate of the fines (0.3 %), outflow by eqs. (31) and (32) (0.02 %), balance of each class 1e-13 m³ |
-| [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit to 2e-15 m, balance of each class 2e-13 m³, composition of fluidised and inflowing sediment within 4e-15 of the formula and the given data, totals conserved in alternating runs |
+| [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit to 5e-15 m, lowering by static armouring and decay rate of the fines (0.3 %), outflow by eqs. (31) and (32) (0.025 %), balance of each class (1e-15 of the stock) |
+| [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit to 2e-15 m, balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment within 1.3e-14 of the formula and the given data, totals conserved in alternating runs |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solids 5e-13 and total water 1.5e-13 (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
 | [test/wash](../../../test/wash/en/README.md) | rain + dam break hillslope erosion | total solid conserved exactly (difference 0); co-update 2.2e-14 m |
