@@ -811,7 +811,9 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   (`fn_nh`) has not been verified (in the configuration of the submarine landslide on a
   steep lake shore in test/nhbottom, the highest water level just beyond the shoreline
   with the non-hydrostatic model is 1.92 m with 2 and 2.80 m with 3, a large difference,
-  and which is right has not been checked; developer.md §100, in Japanese).
+  and which is right has not been checked; a record in developer.md §100, in Japanese. With
+  the current code, 2 gives 1.54 m without the acceleration term and 1.41 m with it; 3 has
+  not been re-run).
 - **Steps and free overfalls**: at a step of a single edge (wall, kerb, step in the
   DEM) the water falls and the shallow-water assumptions do not hold. 2 treats a step
   as with 1 (§3.4). With 0, 1 and 2 alike, at a free overfall (the edge of a roof, the

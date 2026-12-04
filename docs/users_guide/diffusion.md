@@ -256,7 +256,8 @@ $`\nu`$ に加え($`\nu = \nu_{\rm model} + \nu_b + \nu_w`$)、`f_diffusion_term
   作らないことの実例(5 点ラプラシアン。本章の 9 点重みの対角成分を 0 に
   した形)。
 - [test/nhbreak](../../test/nhbreak/README.md) — 砕波域の渦粘性
-  `nh_break_visc` がこの拡散項を通して遡上高を下げる検定(§5)。
+  `nh_break_visc` がこの拡散項を通して遡上高を下げることを、記録の計算(`Diag.py`。`Run.sh` では
+  回さない)で示します(§5)。
 - [test/wfcurrent](../../test/wfcurrent/README.md) の diff・mix — 海浜の
   沿岸流に定数粘性(diff)と砕波による水平混合 `wf_break_visc`(mix。§5)を
   加え、側方 Neumann の辺を含む岸沿いの一様性・運動量の積分の釣り合い・

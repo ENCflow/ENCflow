@@ -50,10 +50,6 @@ kdpart
 lava
 nest_identity
 nest_twin
-nhbore
-nhbottom
-nhbreak
-nhshelf
 paddy
 prmap
 recordxy

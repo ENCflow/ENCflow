@@ -64,10 +64,10 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhwave_nh/](nhwave_nh/) | nhwave と同じ水槽に 1 層の非静水圧補正を掛け、定在波の周期が補正の分散関係の理論値に合うこと | 非静水圧 f_nonhydrostatic | ref |
 | [nhsolitary/](nhsolitary/) | 平坦な水路で孤立波を伝播させ、1 層の非静水圧補正で速さが理論に合い、波形の変化が小さいこと | 非静水圧 f_nonhydrostatic | ref |
 | [nhcurrent/](nhcurrent/) | 一様流の上を順流で進む微小振幅の波の波数が、1 層の非静水圧補正の分散関係の理論に合うこと | 非静水圧 f_nonhydrostatic・水位規定セル | ref |
-| [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂で、非静水圧補正の底面勾配項を確かめること | 非静水圧 f_nh_slope | ref |
-| [nhbore/](nhbore/) | 長波の段差の前面が立って波列に分裂する undular bore で、先頭の波の速さが理論に合うこと | 非静水圧 f_nonhydrostatic | ref |
-| [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上し、非静水圧補正の砕波スイッチ・渦粘性・乾湿の退化が働くこと | 非静水圧 f_nh_breaking | ref |
-| [nhbottom/](nhbottom/) | 動く底面の加速度項。規定隆起の厳密解、海底地滑りとの結合、規定底面運動 | 非静水圧 f_nh_bottom、fn_bedmotion | ref・解析 |
+| [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂の計算(底面勾配項あり)を reference と比べること | 非静水圧 f_nh_slope | ref |
+| [nhbore/](nhbore/) | 長波の段差の前面が波列に分裂する undular bore の計算を reference と比べること | 非静水圧 f_nonhydrostatic | ref |
+| [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上する計算(砕波スイッチあり)を reference と比べること | 非静水圧 f_nh_breaking | ref |
+| [nhbottom/](nhbottom/) | 規定隆起の先頭波を reference と比べ、手で回す確認で各モデルの線形理論と比べること(動く底面の加速度項) | 非静水圧 f_nh_bottom、fn_bedmotion | ref・解析 |
 | **沿岸・潮位** | | | |
 | [tide/](tide/) | 潮位を上げて、陸からの排水と陸への浸水がどちらも通ること、既定値と分布リストの書き方で結果が変わらないこと | 潮位 fn_tide | ref |
 | [coastal_drain/](coastal_drain/) | 潮位より低いポルダーの排水で、管路連続体層の負の管底・海域の吐口・機場が働くこと | 管路連続体層 f_gwconduit・潮位 | ref |
