@@ -4,11 +4,8 @@
 # 失敗する)。一覧は減る向きにだけ変わる。新しいケースは最初から規約どおりに書き、ここに足さない。
 avalanche
 bankface
-bedfines
 bedmix
 bedslide
-bendsed
-berode
 bldgdebris
 bldgdrag
 bmi_dam
@@ -25,7 +22,6 @@ debris
 dissol
 driftwood
 evapdry
-fixation
 fluvial
 fluvroute
 fluxline
@@ -43,7 +39,6 @@ nest_twin
 paddy
 prmap
 recordxy
-repose
 river_flowline
 rockinc
 sedfeed

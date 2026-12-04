@@ -491,7 +491,11 @@ feed at open boundaries (fluv_bcfeed = 1) enters with the composition of
 the inflow cell (both the bed level and the stock at the inlet stay
 fixed). Dry hillslope erosion, the moving bottom layer, weathering and
 the bed-load source inflow_qb are treated as coarse. There is no vertical stratigraphy, so
-fines buried under a thick coarse deposit remain available.
+fines buried under a thick coarse deposit remain available. The availability divides by L_a, not by the soil thickness, so in cells whose soil is thinner than L_a (a thin soil
+over bedrock, for example) the fines entrained and carried with the bed load are fewer than the composition sf/sd
+implies, and fines stay behind. Verification: [test/bedfines](../../../test/bedfines/en/README.md) (with 100 % fines,
+bit-identical to the run without the ledger; conservation of solids and fines in a closed box; the stock of fed fines.
+The downstream end of bfeed shows the fines staying behind in a thin soil).
 
 Sediment inflow from the boundaries (time series of concentration and
 bedload discharge) is given by the segment inflows (inflow_cs /
