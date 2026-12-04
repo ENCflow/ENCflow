@@ -110,8 +110,9 @@ difference of the phase speed of gravity waves is about half of it.
 
 The bias with the grid direction has also been measured. On a hill with σ = 2Δ, the
 difference between the cells towards an axis and towards a diagonal at the same distance
-from the centre (r² = 50) is −1.92 % for the 5-point stencil, −0.03 % for 1/3 and +1.46 % for
-0.586 with hillslope creep ([test/stencil9](../../../test/stencil9/en/README.md)), −1.77 %,
+from the centre (r² = 50) is −1.92 % for the 5-point stencil and −0.03 % for 1/3 with hillslope
+creep ([test/stencil9](../../../test/stencil9/en/README.md)), and +1.46 % for 0.586 (the same hill run
+with d = 0.586; this run is not part of test/stencil9), −1.77 %,
 +0.01 % and +1.42 % for a groundwater mound, and −1.1 to −0.6 %, 0.02 % or less, and +0.8 to
 +0.5 % for the drawdown cone of a well (developer.md §98, in Japanese). 0.586 leaves 70–80 %
 of the bias of the 5-point stencil, in the opposite direction.

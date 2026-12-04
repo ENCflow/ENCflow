@@ -983,7 +983,7 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    the high to the low cell with the same numerical form as the angle-of-repose
    avalanching (relax x excess / 2 / 8 per update; conservative). With a window
    radius `rf_rc` the free-face height is measured as the drop to the lowest point
-   within r_c (a square window of nint(r_c/dx) cells), and the excess over H_c
+   within r_c (a square window of (2n + 1) × (2n + 1) cells, half-width n = nint(r_c/dx) cells), and the excess over H_c
    (capped by the excess of that edge over the talus repose angle) is moved on
    edges steeper than the talus angle. The whole face then takes part even on a
    fine grid where the cliff spans several cells, and the critical height no
