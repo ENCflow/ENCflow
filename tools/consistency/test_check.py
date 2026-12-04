@@ -505,6 +505,182 @@ class EmphasisTest(unittest.TestCase):
         self.assertEqual(src[oi:cj], "**a(b)**")
 
 
+FIG_README = """\
+# test/{name}
+
+![配置](figs/setup.png)
+
+```
+![コードブロックの中の画像は数えない](other.png)
+```
+
+![結果](figs/result.png) と、外部の画像 ![x](https://example.org/x.png)
+"""
+FIG_SCRIPT = "F.save(fig, 'setup.png')\nF.save(fig, 'result.png')\n"
+
+
+def testfigs_repo(cases, pending=""):
+    """cases: {ケース名: {相対パス: 中身}}。図の .png は中身を問わない"""
+    root = Path(tempfile.mkdtemp())
+    write(root, "tools/consistency/testfigs_pending.txt", "# 図をまだ載せていないケース\n" + pending)
+    write(root, "test/Scripts/figlib.py", "")
+    for name, files in cases.items():
+        for rel, body in files.items():
+            write(root, f"test/{name}/{rel}", body)
+    return root
+
+
+def fig_case(name="a", **override):
+    files = {"README.md": FIG_README.format(name=name), "en/README.md": FIG_README.format(name=name),
+             "figs/setup.png": "png", "figs/result.png": "png", "en/figs/setup.png": "png",
+             "en/figs/result.png": "png", "Fig.py": FIG_SCRIPT}
+    files.update(override)
+    return {k: v for k, v in files.items() if v is not None}
+
+
+class TestfigsTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_testfigs(testfigs_repo({"a": fig_case(), "b": {"README.md": "# b\n"}}, "b\n"))
+        self.assertEqual(errors, [])
+        self.assertIn("info: 1 of 2 test case(s) checked (1 pending in tools/consistency/testfigs_pending.txt)", notes)
+
+    def test_setup_and_result_figures_are_required(self):
+        only_result = FIG_README.replace("figs/setup.png", "figs/result.png")
+        only_setup = FIG_README.replace("figs/result.png", "figs/setup.png")
+        errors, _ = check.check_testfigs(testfigs_repo({
+            "a": fig_case("a", **{"README.md": only_result, "en/README.md": only_result}),
+            "b": fig_case("b", **{"README.md": only_setup, "en/README.md": only_setup})}))
+        self.assertEqual(errors, [
+            "test/a/README.md embeds no setup figure (figs/setup*.png: the geometry and the conditions) "
+            "(developer.md §35.19)",
+            "test/b/README.md embeds no result figure (figs/*.png other than setup*) (developer.md §35.19)"])
+
+    def test_images_outside_figs_and_missing_files(self):
+        readme = FIG_README + "\n![旧図](fig_old.png)\n"
+        errors, _ = check.check_testfigs(testfigs_repo({"a": fig_case(**{
+            "README.md": readme, "figs/result.png": None, "en/figs/setup.png": None})}))
+        self.assertEqual(len(errors), 3, errors)
+        self.assertIn("test/a/README.md:9: figs/result.png does not exist", errors[0])
+        self.assertIn("test/a/README.md:11: the image fig_old.png is not in figs/ of the case", errors[1])
+        self.assertIn("test/a/en/README.md:3: figs/setup.png does not exist", errors[2])
+
+    def test_english_figures_have_the_same_names(self):
+        en = FIG_README.replace("figs/result.png", "figs/result_en.png")
+        errors, _ = check.check_testfigs(testfigs_repo({"a": fig_case(**{"en/README.md": en,
+                                                                        "en/figs/result_en.png": "png"})}))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("en/README.md embeds ['result_en.png', 'setup.png'] from en/figs/, but README.md embeds "
+                      "['result.png', 'setup.png']", errors[0])
+
+    def test_the_script_names_each_figure(self):
+        errors, _ = check.check_testfigs(testfigs_repo({"a": fig_case(**{"Fig.py": "F.save(fig, 'setup.png')\n"})}))
+        self.assertEqual(errors, ["test/a/figs/result.png: no *.py of the case names result.png "
+                                  "(the script that draws it) (developer.md §35.19)"])
+
+    def test_missing_readmes(self):
+        errors, _ = check.check_testfigs(testfigs_repo({"a": fig_case(**{"en/README.md": None})}))
+        self.assertEqual(errors, ["test/a/en/README.md is missing (developer.md §35.19)"])
+
+    def test_pending_list_only_shrinks(self):
+        root = testfigs_repo({"a": fig_case(), "b": {"README.md": "# b\n"}}, "a\nb  # 説明\nb\nzz\n")
+        errors, _ = check.check_testfigs(root)
+        self.assertEqual(errors, [
+            "tools/consistency/testfigs_pending.txt:4: b is listed twice",
+            "tools/consistency/testfigs_pending.txt:5: test/zz/ does not exist (remove the line)",
+            "tools/consistency/testfigs_pending.txt: test/a/ now meets the figure rule; remove it from the list "
+            "(the list only shrinks)"])
+        (root / "tools/consistency/testfigs_pending.txt").unlink()
+        errors, _ = check.check_testfigs(root)
+        self.assertEqual(errors[0], "tools/consistency/testfigs_pending.txt: not found")
+
+
+MATH_CLEAN = """\
+# 数式
+
+ブロックは次のとおりです。
+
+```math
+E = mc^2,\\qquad \\mathrm{sign}(x)
+```
+
+インラインは $`a_b = c`$ と $`x`$、ドル記号は \\$5、コードの `$HOME` と `$$` は数式でない。
+<!-- コメントの中の $x$ も数えない -->
+
+| 量 | 式 |
+|---|---|
+| 大きさ | $`\\lvert \\mathbf v\\rvert`$ |
+
+文の中の $`|\\mathbf v|`$ はよい。
+
+```sh
+echo $PATH $$
+  ```math
+  x
+  ```
+```
+"""
+
+
+class MathTest(unittest.TestCase):
+    def errors(self, files, pending=()):
+        with mock.patch.object(check, "MATH_LIST_PENDING", set(pending)):
+            return check.check_math(emphasis_repo(files))
+
+    def test_clean(self):
+        errors, notes = self.errors({"README.md": MATH_CLEAN, "docs/en/a.md": "$`x`$\n"})
+        self.assertEqual(errors, [])
+        self.assertTrue(notes[0].startswith("info: 2 Markdown file(s) checked"))
+
+    def test_dollar_forms(self):
+        errors, _ = self.errors({"a.md": "前\n\n$$E = mc^2$$\n\n値は $x$ で、\\$ はよい\n"})
+        self.assertEqual(len(errors), 2, errors)          # 同じ行の同じ誤りは 1 回だけ報告する
+        self.assertTrue(errors[0].startswith("a.md:3: $$ … $$ (GitHub reads the inside as Markdown first"))
+        self.assertTrue(errors[1].startswith("a.md:5: a bare $ (GitHub reads $ … $ as Markdown first)"))
+        self.assertTrue(errors[0].endswith("(developer.md §34.2)"))
+
+    def test_inline_formula_on_one_line_and_closed(self):
+        errors, _ = self.errors({"a.md": "式 $`a +\nb`$ と $`c` と\n"})
+        self.assertEqual(errors, [
+            "a.md:1: an inline formula $`…`$ spans lines; keep it on one line (developer.md §34.2)",
+            "a.md:2: an inline formula $`… is not closed with `$ (developer.md §34.2)"])
+
+    def test_indented_math_fence(self):
+        src = "- 項目\n\n  ```math\n  x\n  ```\n\n- 次\n"
+        errors, _ = self.errors({"a.md": src})
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("a.md:3: an indented ```math fence (inside a list item)"))
+
+    def test_operatorname(self):
+        errors, _ = self.errors({"a.md": "```math\n\\operatorname{sign}(x)\n```\n\n文 $`\\operatorname{erfc}`$\n"})
+        self.assertEqual([e.split(":")[1] for e in errors], ["2", "5"])
+        self.assertIn("write \\mathrm{…}", errors[0])
+
+    def test_pipe_in_a_table_formula(self):
+        errors, _ = self.errors({"a.md": "| a | b |\n|---|---|\n| x | $`|v|`$ と $`\\|v\\|`$ |\n"})
+        self.assertEqual(errors, ["a.md:3: | in a formula splits the table cell; write \\lvert … \\rvert "
+                                  "(\\Vert for a norm) (developer.md §34.2)"])
+
+    def test_internal_records_are_skipped(self):
+        bad = "$x$ と $$y$$\n"
+        errors, notes = self.errors({"docs/developer/001.md": bad, "docs/handoff/x.md": bad,
+                                     "docs/foo_plan.md": bad, "docs/bar_design.md": bad, "docs/x/foo_plan.md": bad})
+        self.assertEqual([e.split(":")[0] for e in errors], ["docs/x/foo_plan.md"] * 2)
+        self.assertTrue(notes[0].startswith("info: 1 Markdown file(s) checked"))
+
+    def test_pending_pages_for_indented_math(self):
+        src = "- 項目\n\n  ```math\n  x\n  ```\n"
+        errors, _ = self.errors({"p.md": src, "q.md": "$`x`$\n"}, pending={"p.md", "q.md", "gone.md"})
+        self.assertEqual(errors, [
+            "MATH_LIST_PENDING: gone.md is not a Markdown file checked here (remove it)",
+            "MATH_LIST_PENDING: q.md has no indented ```math fence now; remove it from the list "
+            "(the list only shrinks)"])
+
+    def test_real_pending_pages_exist(self):
+        root = Path(__file__).resolve().parents[2]
+        for rel in check.MATH_LIST_PENDING:
+            self.assertTrue((root / rel).is_file(), rel)
+
+
 UC_JA = """\
 # 用途集
 

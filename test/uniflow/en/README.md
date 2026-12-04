@@ -4,57 +4,271 @@
 
 [日本語](../README.md)
 
-In a "raster incised channel" that uses neither the channel mask (fn_rw) nor
-the channel-width mode, the conveyance of the rows adjacent to the walls is
-compared with Manning uniform flow (developer.md §84.7).
+A constant discharge runs down a straight channel between dry high ground, and the uniform-flow depth and velocity
+are compared with the Manning formula. The channel is simply cut into the ground, with neither a channel mask
+(`fn_rw`) nor a channel width, and the test checks the conveyance of the rows next to the banks.
+
+With the default reassignment (`f_opening_dynamic = 3`) and with reassignment on all edges (2), the depth and
+velocity of every row match Manning within 0.1 %, for channels 1 and 5 cells wide. Without reassignment (0), the
+depth of the 1-cell channel is 1.30 times too deep, and in the 5-cell channel the bank rows flow at 0.80 times the
+velocity of the inner rows. The mechanism is explained in the chapter
+[Passage-width adjustment](../../../docs/en/users_guide/passage_width.md).
 
 ## Setup
 
-Length 1000 m, Δx = 1 m, slope 0.002, n = 0.03. Channels of width W = 1 and
-5 cells with dry ground at bed +2 m on both sides. Segment inflow Q = q·W at
-the west end (q = 0.4695 m²/s corresponds to a uniform-flow depth of 0.5 m);
-free outflow at the east edge. Measurements are taken at x = 400–700 m to
-avoid the drawdown backwater at the downstream end (about 250 m). Three
-settings of `f_opening_dynamic`: 0 (no reassignment), 2 (all edges) and 3
-(all edges, with the blockage measured above the local plane; added on
-2026-10-29, developer.md §68.41, in Japanese).
+![Setup: plan, cross-section and the 8 edges of a cell](figs/setup.png)
 
-Supercritical segment inflow (configuration w1_sc): the same q flows into a
-channel one cell wide with slope 0.05 (reassignment 2; Manning uniform-flow
-depth 0.190 m, Fr = 1.8). If the depth floor of the inflow face exceeds the
-depth of the flow, the inflow cell flows slower than the uniform flow
-(developer.md §89.25, in Japanese).
+**Figure 1** Setup. (a) Plan. A channel 1000 m long runs between dry ground 2 m above its bed. The
+discharge enters at the west end and leaves freely at the east end. (b) Cross-section. The water depth is the
+Manning uniform-flow depth $`h_n`$. (c) The 8 edges of one cell. Edges toward dry high ground carry no flow.
 
-## Checks (Check_uniflow.py)
+| Item | Value |
+|---|---|
+| Domain | 1000 m × 20 m (1000 × 20 cells, Δx = Δy = 1 m) |
+| Channel | W = 1 and 5 cells wide, in the middle rows of the domain |
+| Bed slope S | 0.002 (higher in the west); 0.05 in the supercritical configuration |
+| Roughness n | 0.03 |
+| Banks | dry ground 2 m above the channel bed |
+| Discharge | segment inflow Q = qW at the west end; unit discharge q = 0.4695 m²/s |
+| Downstream end | free outflow on the east edge |
+| Initial depth | Manning uniform-flow depth along the whole channel |
+| Run time | 3600 s (1200 s in the supercritical configuration); judged on the last output |
+| Measurement window | x = 400–700 m (avoids most of the drawdown near the outlet) |
 
-1. Steady uniform flow: the water-surface slope agrees with the bed slope
-   within ±2 % (4 configurations).
-2. Mass balance: the sum of V·h over the rows agrees with Q within 1e-3
-   (4 configurations).
-3. `f_opening_dynamic = 2` matches Manning: h/h_n and V/V_n are 1 ± 0.5 % in
-   all rows.
-4. Known properties without reassignment are recorded: at width 1,
-   h/h_n = 1.30 (the conveyance is 64 % of Manning); at width 5, the velocity
-   of the bank rows is 0.80 of the interior rows (h/h_n = 1.04). This is
-   because the diagonal links to dry cells carry no flux and their passage
-   width is lost (the same motivation as §68.14).
-5. Supercritical segment inflow (w1_sc; checks 1 and 2 are also applied): the
-   depth and velocity of the inflow cell agree with the mean of the uniform
-   reach within ±1 %. After the change of 2026-10-28 (the depth floor of the
-   inflow face no deeper than the uniform-flow depth) both are 1.0000 times
-   (equal to the four digits printed); with the executable before the change,
-   the velocity was 0.71 times and the depth 0.96 times (the floor of the
-   inflow face was the critical depth).
-6. `f_opening_dynamic = 3` (configurations w1_on3 and w5_on3; checks 1 and 2
-   are also applied): as in check 3, h/h_n and V/V_n are 1 ± 0.5 % in all
-   rows. Both banks are high, so the blockage is counted nearly as with 2 and the
-   agreement with Manning is kept (on 2026-11-10 the differences were 1e-4 in
-   depth and 1e-4 in velocity at width 1, and 2e-4 and 2e-4 at width 5).
+There are 7 configurations. `f_opening_dynamic` selects how blocked passage widths are reassigned.
 
-## Usage
+| Configuration | Width W | Slope S | `f_opening_dynamic` | Items judged |
+|---|---|---|---|---|
+| w1_off, w5_off | 1, 5 | 0.002 | 0 (no reassignment) | 1, 2, 4 |
+| w1_on, w5_on | 1, 5 | 0.002 | 2 (all edges) | 1, 2, 3 |
+| w1_on3, w5_on3 | 1, 5 | 0.002 | 3 (default) | 1, 2, 6 |
+| w1_sc | 1 | 0.05 (supercritical) | 2 | 1, 2, 5 |
+
+## Theory
+
+**Uniform-flow balance.** When the flow is steady and uniform in x, only the downslope component of gravity and the
+bed friction remain in the momentum equation. The balance per unit area gives the Manning uniform-flow velocity and
+discharge[^chow59].
+
+```math
+g\,h\,S = \frac{g\,n^2\,V^2}{h^{1/3}}
+\quad\Longrightarrow\quad
+V_n = \frac{1}{n}\,h_n^{2/3}\,S^{1/2},
+\qquad
+q = V_n\,h_n = \frac{1}{n}\,h_n^{5/3}\,S^{1/2}
+```
+
+In this test $`h_n = 0.500`$ m and $`V_n = 0.939`$ m/s. The depth takes the place of the hydraulic radius because
+friction in the two-dimensional shallow water equations acts on the bed only; there is no side-wall friction.
+The horizontal diffusion term (`f_diffusion_term`) is off by default, so rows exchange no momentum either.
+A correct discretisation therefore gives the same $`h_n`$ and $`V_n`$ in the bank rows and in the inner rows.
+
+If a row conveys only $`c`$ times the Manning value, the depth needed to pass the same discharge grows as follows.
+
+```math
+q = c\,\frac{1}{n}\,h^{5/3}\,S^{1/2}
+\quad\Longrightarrow\quad
+\frac{h}{h_n} = c^{-3/5}
+```
+
+**Passage widths of the ENC grid.** The ENC grid splits each side shared with a neighbour into three parts. The
+middle $`(1-p_d)`$ goes to the axis edge, and the two ends, $`p_d/2`$ each, go to the diagonal edges that turn
+around the corners[^tada26].
+
+```math
+L_{\mathrm{axis}} = (1 - p_d)\,\Delta,
+\qquad
+L_{\mathrm{diag}} = \frac{p_d}{2}\sqrt{2}\,\Delta
+```
+
+With the default $`p_d = 2/(2+\sqrt2) \approx 0.586`$, all 8 edges are $`0.414\Delta`$ wide. In the 1-cell channel
+the diagonal neighbours are dry banks, so the diagonal edges carry no flow and only $`0.414\Delta`$ of the side is
+used (Figure 1 (c), left). In the 5-cell channel the rows next to the banks lose the diagonal share on one side
+(Figure 1 (c), right). The deviations that remain without reassignment (1.30 and 0.80) come from the balance of this
+discretisation and have no analytic solution. The test records them as known properties.
+
+**Reassignment.** The blocked diagonal share is returned to the axis edge of the same side. $`n_b`$ is the blocked
+fraction of the diagonal shares at the two ends of the side (0 to 2).
+
+```math
+L_{\mathrm{axis}}' = L_{\mathrm{axis}} + n_b\,\frac{p_d}{2}\,\Delta
+```
+
+In the 1-cell channel $`n_b = 2`$ and the axis edge regains the whole side $`\Delta`$. In a bank row of the 5-cell
+channel $`n_b = 1`$, and together with the open diagonal on the other side it again spans the whole side. Settings
+2 and 3 measure blocking differently (2: how much higher the neighbour's ground is than the cell's own; 3: the rise
+above the local plane). The banks here stand 1.5 m above the water surface, so both count them as fully blocked.
+This rule is ENCflow's own ([Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4).
+
+**Supercritical segment inflow.** The same $`q`$ on a slope of 0.05 gives a supercritical uniform flow with
+$`h_n = 0.190`$ m and $`V_n = 2.47`$ m/s[^chow59].
+
+```math
+\mathrm{Fr} = \frac{V_n}{\sqrt{g\,h_n}} = 1.80 > 1
+```
+
+In supercritical flow no influence travels upstream, so the flow should be uniform from the inflow cell on. A
+segment inflow prescribes the discharge through a face, and the face velocity is that discharge divided by the face
+depth. To keep the velocity finite when water enters a dry bed, the face depth has a floor: the smaller of the
+critical depth and the uniform-flow depth, which here is the uniform-flow depth. If the floor exceeded the flow depth,
+the inflow cell would flow slower than the uniform flow (formula in
+[Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §5; the floor is ENCflow's own
+simplification).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$, $`V`$ | depth, and velocity along the flow | m, m/s |
+| $`h_n`$, $`V_n`$ | Manning uniform-flow depth and velocity | m, m/s |
+| $`q`$ | unit discharge (0.4695) | m²/s |
+| $`S`$ | bed slope | — |
+| $`n`$ | Manning roughness coefficient (0.03) | s/m^(1/3) |
+| $`g`$ | gravitational acceleration (9.8) | m/s² |
+| $`c`$ | conveyance relative to Manning | — |
+| $`\Delta`$ | side length of a cell (1) | m |
+| $`p_d`$ | share of a side given to the diagonal edges (`p_diagratio`) | — |
+| $`L_{\mathrm{axis}}`$, $`L_{\mathrm{diag}}`$ | passage widths of the axis and diagonal edges | m |
+| $`n_b`$ | blocked fraction of the diagonal shares at the two ends of a side (0 to 2) | — |
+| Fr | Froude number | — |
+
+## Pass criteria
+
+`Check_uniflow.py` averages the depth $`h_{i,j}`$ and velocity $`V_{i,j}`$ of the last output over the 300 columns
+of the measurement window, giving $`\bar h_j`$ and $`\bar V_j`$ for each channel row $`j`$. Each item is judged by
+the inequalities below.
+
+**1. The water-surface slope matches the bed slope** (all configurations). $`\bar\eta`$ is the row-averaged water
+level of the first and last columns of the window. Backwater inside the window would pull the surface slope away
+from the bed slope, so this confirms that the flow is uniform.
+
+```math
+\left|\frac{S_w}{S} - 1\right| < 0.02,
+\qquad
+S_w = \frac{\bar\eta_{\mathrm{first}} - \bar\eta_{\mathrm{last}}}{299\,\Delta x}
+```
+
+**2. The discharge through the section matches the inflow** (all configurations). In steady flow every section
+carries the inflow.
+
+```math
+\left|\frac{\sum_j \bar V_j\,\bar h_j\,\Delta y}{q\,W\,\Delta y} - 1\right| < 10^{-3}
+```
+
+**3. Reassignment 2 matches Manning** (w1_on, w5_on). The 0.5 % tolerance is an order of magnitude below the
+deviations without reassignment (4–30 %).
+
+```math
+\max_j \left|\frac{\bar h_j}{h_n} - 1\right| < 0.005,
+\qquad
+\max_j \left|\frac{\bar V_j}{V_n} - 1\right| < 0.005
+```
+
+**4. The known properties without reassignment are still there** (w1_off, w5_off). For W = 1 the row-mean depth is
+checked; for W = 5 the velocity ratio of the bank row to the middle row. These are loose bounds that notice when the
+deviations shrink without reassignment.
+
+```math
+\frac{\bar h}{h_n} > 1.2 \quad (W = 1),
+\qquad
+\frac{\bar V_{\mathrm{bank}}}{\bar V_{\mathrm{mid}}} < 0.9 \quad (W = 5)
+```
+
+**5. The supercritical inflow cell is already uniform** (w1_sc; items 1 and 2 are judged too).
+$`h_{\mathrm{in}}`$ and $`V_{\mathrm{in}}`$ are the values in the inflow cell (the westernmost column).
+
+```math
+\left|\frac{h_{\mathrm{in}}}{\bar h} - 1\right| < 0.01,
+\qquad
+\left|\frac{V_{\mathrm{in}}}{\bar V} - 1\right| < 0.01
+```
+
+**6. The default reassignment 3 also matches Manning** (w1_on3, w5_on3; items 1 and 2 are judged too). The
+inequalities are those of item 3.
+
+## Results
+
+![Results: long profile, cross-section and deviation from Manning](figs/result.png)
+
+**Figure 2** The last output. (a) Long profile of the depth in the 1-cell channel, divided by the
+Manning depth. (b) Velocity of each row of the 5-cell channel divided by the Manning velocity (mean over the
+window). The grey band is the tolerance. (c) The largest deviation over the rows for each configuration (log scale).
+The dashed line is the tolerance of items 3 and 6. The points of setting 0 lie outside it and are judged by the
+separate condition of item 4.
+
+| Configuration | Surface slope / S | Section discharge / Q | Depth / h_n | Velocity / V_n | Result |
+|---|---:|---:|---|---|---|
+| w1_off | 1.003 | 1.00000 | 1.302 | 0.768 | pass (item 4) |
+| w1_on | 1.001 | 1.00001 | 1.000 | 1.000 | pass |
+| w1_on3 | 1.001 | 1.00001 | 1.000 | 1.000 | pass |
+| w5_off | 1.001 | 1.00002 | 1.041 (all rows) | bank 0.836, inner 1.043 | pass (item 4) |
+| w5_on | 1.001 | 1.00000 | 0.999 | 1.000–1.001 | pass |
+| w5_on3 | 1.001 | 1.00001 | 1.000 | 1.000 | pass |
+| w1_sc | 1.000 | 1.00011 | 1.002 | 0.998 | pass |
+
+- With reassignment 2 or 3, the depth and velocity of every row match Manning within 0.07 % (the largest is the
+  velocity of w5_on, 0.0007).
+- Without reassignment, the 1-cell channel is 1.30 times too deep. By the formula above, its conveyance is 64 % of
+  Manning.
+  - In the 5-cell channel the bank rows slow to 0.80 times the inner rows, and the inner rows speed up to 1.04
+    times to make up the discharge.
+  - In every configuration the section discharge matches the inflow within 0.02 %. The slow flow without
+    reassignment is a real shortfall of conveyance, not an artefact of the output velocity.
+- In the supercritical configuration, the depth and velocity of the inflow cell match the window means within 1e-4
+  (Froude number 1.80).
+- In the subcritical configurations the surface drops toward the free outflow at the downstream end
+  (Figure 2 (a)). The drop just reaches the downstream end of the window.
+  - Inside the window the depth falls by 0.4 mm (0.08 %) with reassignment 2 or 3, and by 2 mm (0.3 %) in the
+    deeper w1_off.
+  - This is why the surface slope is slightly steeper than the bed slope (1.001 and 1.003 times). It is well within
+    the tolerance of 2 %.
+  - In the supercritical configuration the outlet has no influence upstream, and the surface stays level with the
+    uniform flow down to the outlet.
+
+## Limitations
+
+- Side-wall friction is not computed (the 2D shallow water equations have bed friction only). A real channel 1 m
+  wide with 0.5 m of water has a hydraulic radius of 0.25 m and conveys about 60 % of the Manning value measured
+  with the depth. This test checks the consistency of the discretisation; it does not predict the real conveyance
+  of a narrow channel.
+- The channel runs along the x axis only. Diagonal channels are covered by [test/bendloss](../../bendloss/en/README.md),
+  and V-shaped cross-sections by [test/vchannel](../../vchannel/en/README.md).
+- The banks stand well above the water, so the blocked fraction is either 0 or 1. Partial blocking with the water
+  near the bank top is not exercised here.
+- Only steady uniform flow. The effect of reassignment on unsteady flow such as a bore is checked by
+  [test/dambreak](../../dambreak/en/README.md).
+- Only the widths of 1 and 5 cells.
+
+## How to run
 
 ```
 make
 ./Run.sh            # serial (7 runs, about 6 minutes)
-./Run_MPI.sh 2      # MPI
+./Run_MPI.sh 2      # MPI (N ranks; default 2)
+python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
+
+There is no comparison with a reference. `Check_uniflow.py` judges pass or fail against the analytic solution.
+
+| File | Contents |
+|---|---|
+| `make_init.py` | generates the ground and the initial depth; shares the slope, roughness, discharge and window constants with `Check_uniflow.py` and `Fig.py` |
+| `param_w1_off.txt` and 6 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 7 configurations, judge |
+| `Check_uniflow.py` | the pass criteria (items 1–6) |
+| `Fig.py` | Figures 1 and 2 |
+| `result_<configuration>/` | results; the criteria use the third output of H and V |
+
+## Related documents
+
+- [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) — passage widths, reassignment and the
+  blocked fraction
+- [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §5 — the face depth of a
+  segment inflow
+- developer.md §84.7 (this test, and the values for widths of 2 and 10 cells), §68.14 and §68.41 (reassignment
+  and setting 3), §89.25 (the supercritical segment inflow)
+- [test/bendloss](../../bendloss/en/README.md), [test/dambreak](../../dambreak/en/README.md),
+  [test/vchannel](../../vchannel/en/README.md)
+
+## References
+
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (Manning uniform flow, and subcritical and supercritical flow by the Froude number)
+[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the eight-neighborhood connected collocated grid and the split of passage widths)

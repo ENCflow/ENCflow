@@ -3,7 +3,7 @@
 Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                                                                          (省略時はすべて)
+                                     [testfigs] [math]                                   (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -62,6 +62,24 @@ emphasis: リポジトリの Markdown(git の管理下の *.md。git がなけ�
   起きやすい)。句読点には ASCII の記号と Unicode の P(句読点)を数え、CommonMark 0.31 が加えた S(記号)を数えても太字に
   なることを求める(GitHub の cmark-gfm は P だけを数える)。対にならない ** も報告する。そうした組は `<strong>…</strong>` で書く
   (developer.md §35.11)。コードブロック・コードスパン・HTML のコメントの中、\\* と、*** だけの区切り線は調べない。
+testfigs: 検証ケース(test/ の各ディレクトリ。Scripts を除く)の README の図を調べる(何をどんな配置で確かめ、結果がどうだったかを
+  人が図で読めるようにする規約。developer.md §35.19)。TESTFIGS_PENDING(tools/consistency/testfigs_pending.txt)に挙げた、
+  まだ書き直していないケースは調べない。
+  1. README.md と英語版 en/README.md がある
+  2. README.md が埋め込む画像は、どれもケースの figs/ にあり、配置図 figs/setup*.png と、それ以外の図(結果)を 1 枚以上含む
+  3. en/README.md は、同じ名前の図を en/figs/ から埋め込む(文字を英語にした図)
+  4. 図のファイル名が、ケースの *.py(図を描くスクリプト)のどれかに書いてある
+  一覧のケースがすべてを満たしたら、一覧から外すよう報告する(一覧は減る向きにだけ変わる)。一覧の名前は test/ にある
+  ディレクトリに限る。
+math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/handoff/・docs/*_plan.md・docs/*_design.md を除く)の
+  数式の書き方を調べる(GitHub が描画できる形だけを使う規約。developer.md §34.2)。コードブロック・コードスパン・HTML の
+  コメントの中は数式として読まない。
+  1. `$$ … $$` と素の `$ … $` を使わない(ブロックは ```math のフェンス、インラインは $`…`$。ドル記号そのものは \\$)
+  2. インラインの $`…`$ は 1 行に収め、`$ で閉じる
+  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない)。MATH_LIST_PENDING のページは、直すまで
+     調べない(一覧は減る向きにだけ変わる)
+  4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
+  5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -144,6 +162,20 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
 STAR_RUN = re.compile(r"\*{2,}")
 ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+TESTFIGS_PENDING = "tools/consistency/testfigs_pending.txt"     # 図をまだ載せていない検証ケース(減る向きにだけ変わる)
+MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+FIG_PATH = re.compile(r"^figs/([\w.-]+\.(?:png|svg))$")
+MATH_INTERNAL = re.compile(r"^docs/(?:developer/|handoff/|[\w-]+_(?:plan|design)\.md$)")   # 内部の作業記録
+# 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わる)
+MATH_LIST_PENDING = {
+    "docs/users_guide/advection.md", "docs/en/users_guide/advection.md",
+    "docs/users_guide/driftwood.md", "docs/en/users_guide/driftwood.md",
+    "docs/users_guide/driftwood_models.md", "docs/en/users_guide/driftwood_models.md",
+    "docs/users_guide/lavaflow.md", "docs/en/users_guide/lavaflow.md",
+    "docs/users_guide/massflow.md", "docs/en/users_guide/massflow.md",
+    "docs/users_guide/wavefield_models.md", "docs/en/users_guide/wavefield_models.md",
+}
+ANY_FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
 
 
 def text(path: Path) -> str:
@@ -991,18 +1023,214 @@ def check_emphasis(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def readme_images(path: Path) -> list[tuple[int, str]]:
+    """Markdown に埋め込んだ画像のリンク先 → [(行番号, パス)]。コードブロック・コードスパンの中は数えない"""
+    source = text(path)
+    out = []
+    for start, block in md_blocks(source):
+        for m in MD_IMAGE.finditer(mask_inline(block)):
+            out.append((source.count("\n", 0, start + m.start()) + 1, m.group(1)))
+    return out
+
+
+def testfig_issues(case: Path) -> list[str]:
+    """検証ケースの README の図の不備(developer.md §35.19)→ 説明の一覧(空なら規約どおり)"""
+    ja, en = case / "README.md", case / "en" / "README.md"
+    missing = [f"{p.relative_to(case).as_posix()} is missing" for p in (ja, en) if not p.is_file()]
+    if missing:
+        return missing
+    issues, names = [], {}
+    for lang, path, base in (("ja", ja, case), ("en", en, case / "en")):
+        rel = path.relative_to(case).as_posix()
+        found = []
+        for no, link in readme_images(path):
+            if "://" in link:
+                continue
+            m = FIG_PATH.match(link)
+            if not m:
+                issues.append(f"{rel}:{no}: the image {link} is not in figs/ of the case "
+                              f"({'en/figs/' if lang == 'en' else 'figs/'}; drawn by the case's Fig.py)")
+            else:
+                found.append(m.group(1))
+                if not (base / link).is_file():
+                    issues.append(f"{rel}:{no}: {link} does not exist")
+        names[lang] = found
+    ja_names = names["ja"]
+    if not any(n.startswith("setup") for n in ja_names):
+        issues.append("README.md embeds no setup figure (figs/setup*.png: the geometry and the conditions)")
+    if not any(not n.startswith("setup") for n in ja_names):
+        issues.append("README.md embeds no result figure (figs/*.png other than setup*)")
+    if sorted(set(names["en"])) != sorted(set(ja_names)):
+        issues.append(f"en/README.md embeds {sorted(set(names['en']))} from en/figs/, but README.md embeds "
+                      f"{sorted(set(ja_names))} from figs/ (the English figures have the same names)")
+    scripts = "\n".join(text(p) for p in sorted(case.glob("*.py")))
+    for name in sorted(set(ja_names)):
+        if name not in scripts:
+            issues.append(f"figs/{name}: no *.py of the case names {name} (the script that draws it)")
+    return issues
+
+
+def check_testfigs(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    tdir = root / TEST_DIR
+    dirs = sorted(d.name for d in tdir.iterdir()
+                  if d.is_dir() and d.name not in EXCLUDE_TEST_DIRS and not d.name.startswith((".", "_")))
+    pending, seen = set(), set()
+    path = root / TESTFIGS_PENDING
+    if path.is_file():
+        for no, line in enumerate(text(path).splitlines(), 1):
+            name = line.split("#", 1)[0].strip()
+            if not name:
+                continue
+            if name in seen:
+                errors.append(f"{TESTFIGS_PENDING}:{no}: {name} is listed twice")
+            elif name not in dirs:
+                errors.append(f"{TESTFIGS_PENDING}:{no}: test/{name}/ does not exist (remove the line)")
+            seen.add(name)
+            pending.add(name)
+    else:
+        errors.append(f"{TESTFIGS_PENDING}: not found")
+    for name in dirs:
+        issues = testfig_issues(tdir / name)
+        if name in pending:
+            if not issues:
+                errors.append(f"{TESTFIGS_PENDING}: test/{name}/ now meets the figure rule; remove it from the list "
+                              f"(the list only shrinks)")
+            continue
+        for issue in issues:
+            errors.append(f"test/{name}/{issue} (developer.md §35.19)")
+    done = len([d for d in dirs if d not in pending])
+    notes.append(f"info: {done} of {len(dirs)} test case(s) checked ({len(pending & set(dirs))} pending in "
+                 f"{TESTFIGS_PENDING})")
+    return errors, notes
+
+
+def _inline_math(masked: str, i: int):
+    """masked[i] の $ の直後のコードスパン(インライン数式 $`…`$)→ (中身の始め, 中身の終わり, 閉じの後の位置) か None"""
+    j = i + 1
+    while j < len(masked) and masked[j] == "`":
+        j += 1
+    run, k = j - i - 1, j
+    while True:
+        k = masked.find("`" * run, k)
+        if k < 0:
+            return None
+        if (k + run >= len(masked) or masked[k + run] != "`") and masked[k - 1] != "`":
+            return j, k, k + run
+        k += 1
+
+
+def math_issues(source: str) -> list[tuple[int, str, str]]:
+    """数式の書き方の誤り(developer.md §34.2)→ [(行番号, 種類, 説明)]。種類は list(字下げした ```math)とそのほか"""
+    out = []
+
+    def scan(first: int, lines: list[str]):
+        block = "\n".join(lines)
+        masked = mask_inline(block)
+        handled = set()
+        for i, ch in enumerate(masked):
+            if ch != "$" or i in handled:
+                continue
+            no = first + masked.count("\n", 0, i)
+            if masked.startswith("$$", i):
+                handled.update((i, i + 1))
+                out.append((no, "dollar", "$$ … $$ (GitHub reads the inside as Markdown first, so - _ \\\\ break "
+                                          "the formula); write a ```math fence"))
+                continue
+            if i and masked[i - 1] == "\\":
+                continue
+            span = _inline_math(masked, i) if masked.startswith("$`", i) else None
+            if span is None:
+                out.append((no, "dollar", "a bare $ (GitHub reads $ … $ as Markdown first); write $`…`$ for a "
+                                          "formula and \\$ for a dollar sign"))
+                continue
+            c0, c1, after = span
+            body = block[c0:c1]
+            row = lines[masked.count("\n", 0, i)].lstrip().startswith("|")
+            if "\n" in masked[i:after]:
+                out.append((no, "inline", "an inline formula $`…`$ spans lines; keep it on one line"))
+            if not masked.startswith("$", after):
+                out.append((no, "inline", "an inline formula $`… is not closed with `$"))
+            else:
+                handled.add(after)
+            if "\\operatorname" in body:
+                out.append((no, "macro", "\\operatorname is not allowed by GitHub (the whole formula fails); "
+                                         "write \\mathrm{…}"))
+            if row and "|" in body:
+                out.append((no, "table", "| in a formula splits the table cell; write \\lvert … \\rvert "
+                                         "(\\Vert for a norm)"))
+
+    fence, is_math, para, first = None, False, [], 0      # fence: 開いているコードブロックの区切り(``` など)
+    for no, line in enumerate(source.split("\n"), 1):
+        m = ANY_FENCE.match(line)
+        if fence:
+            if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= len(fence) and not m.group(3).strip():
+                fence = None
+            elif is_math and "\\operatorname" in line:
+                out.append((no, "macro", "\\operatorname is not allowed by GitHub (the whole formula fails); "
+                                         "write \\mathrm{…}"))
+            continue
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            if para:
+                scan(first, para)
+                para = []
+            info = (m.group(3).split() or [""])[0]
+            fence, is_math = m.group(2), info == "math"
+            if is_math and m.group(1):
+                out.append((no, "list", "an indented ```math fence (inside a list item) is shown as plain code; "
+                                        "write the explanation as a paragraph with a bold heading"))
+            continue
+        if not line.strip():
+            if para:
+                scan(first, para)
+                para = []
+            continue
+        if not para:
+            first = no
+        para.append(line)
+    if para:
+        scan(first, para)
+    return out
+
+
+def check_math(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = [f for f in md_files(root) if not MATH_INTERNAL.match(f)]
+    for rel in sorted(MATH_LIST_PENDING):
+        if rel not in files:
+            errors.append(f"MATH_LIST_PENDING: {rel} is not a Markdown file checked here (remove it)")
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        issues = math_issues(text(path))
+        listed = [x for x in issues if x[1] == "list"]
+        if rel in MATH_LIST_PENDING:
+            if not listed:
+                errors.append(f"MATH_LIST_PENDING: {rel} has no indented ```math fence now; remove it from the list "
+                              f"(the list only shrinks)")
+            issues = [x for x in issues if x[1] != "list"]
+        for no, why in dict.fromkeys((no, why) for no, _kind, why in issues):
+            errors.append(f"{rel}:{no}: {why} (developer.md §34.2)")
+    notes.append(f"info: {len(files)} Markdown file(s) checked (internal records under docs/developer/, docs/handoff/ "
+                 f"and docs/*_plan.md, docs/*_design.md are skipped; {len(MATH_LIST_PENDING)} page(s) pending for "
+                 f"indented math)")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
-                    choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis"],
+                    choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
+                             "math"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis"]
+    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
-                     ("emphasis", check_emphasis)):
+                     ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
