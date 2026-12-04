@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "870bdae16ae00c5699cd1a03e3da5a1c685ef023e5d260c5328e16063f93d7f1",
-      "target_sha256": "54cf3cc75ff4fc0891161d26556a036e0a46e41c99dda5cdc676e67728b67c17",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "70dc4cb537f8947be66b7b810ed7cbd5b8a5468326e0a03ff4121e86380f6411",
+      "target_sha256": "29825233572b9f16ecfe0ee9ffbf25fbd3800a74373507319576fb813344fb52",
+      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "823992f82126fac7c015c19e55c4593d6fc7e561fd0fee88f76d397862a29093",
-      "target_sha256": "3a7f3de80c20faa31c27d2ba5ea42ed2fd556bf1f22b6e5874c5fc316808d852",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: main's river-crossing section and this branch's links to retention_basin and detention_infiltration compared side by side in both versions)",
+      "source_sha256": "3ab642b5e2226847eb8c7b5f49126a41979430184e93947317236254940925cf",
+      "target_sha256": "ef371f72f5f9377706050d275dba9a961b844c8fd914ebe3548e6a734926fc66",
+      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/swflow.md",
@@ -5243,8 +5243,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "282ac794917999aca0a682f26832df155d359f94cd051d635212bb4dc470527d",
-      "target_sha256": "de71551f444bf00da39154f0ef6862b9c56d8fd3d3359e740aff6cda43aa389c",
+      "source_sha256": "4326c04f637766cce8fed07d1340391d3023acf724b75038c65c7f100c770ea8",
+      "target_sha256": "5083a1d1f6c56348feddb9de90640a8ac333b1115f4cf1dbbadc66826e7f659d",
       "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
@@ -5765,20 +5765,29 @@
     {
       "source": "test/coastal_drain/README.md",
       "target": "test/coastal_drain/en/README.md",
-      "source_sha256": "2f8208a0b1b33b35df3c86eb9ea0c986822133ad83ce3583ee16b5e2283d8175",
-      "target_sha256": "ca8bff9e246da07ab8fd5330d68a2304cc3120cf0e361b6e1f85c6fe58110edf",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "69ba0013df511945c81d75bde01af0ae51ac5bb8c854e59de8c22ccae65d763b",
+      "target_sha256": "387bbd72d2c416df632ceb7f218f1403f6d4e25bae135c1fae3cd7f8e12e3a52",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/coastal_drain/figs/coastal_drain.png",
       "target": "test/coastal_drain/en/figs/coastal_drain.png",
-      "source_sha256": "a66f6fe76f1d056856a8f9fa0ba23ae4df4089ed9e8977cfb24596512b7e6d7e",
-      "target_sha256": "d85a95204f8d6f0df1ae88ba23c6d12f43f1cbc02247025a93e1adbdf9b15e75",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "source_sha256": "189d7d9adfce79fa74c3c62259b5e6970ef9ac789dbb99870a3ac4aebeb913a4",
+      "target_sha256": "7d9a045d9f03c39473c77c53a11abdfc9a61357961c0490a65cec0ffbcf91c77",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/coastal_drain/figs/setup.png",
+      "target": "test/coastal_drain/en/figs/setup.png",
+      "source_sha256": "b7f4b996aaf13c33c6897c04669458e00f594937bc8d94cffa714a8edc08c16e",
+      "target_sha256": "aa70c28f5635a47d8dba1c4da9863270ba726cf2f14139b701e2be76cfe8f4a9",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/conduit/README.md",
@@ -5828,29 +5837,65 @@
     {
       "source": "test/crossing/README.md",
       "target": "test/crossing/en/README.md",
-      "source_sha256": "958d60af0fc314d021ce051dfa6e7563314302b728be6c20969a7f152093097d",
-      "target_sha256": "b761aab96435d772ee8e017c85682c4d1188104723f24787aa013992f1aa15a3",
-      "reviewer": "Claude",
+      "source_sha256": "c8815b62fad3a880a7a9d8ac0b8db3a7e7dac8b0b0d22c0dd864edcc2b01fdc4",
+      "target_sha256": "2e033dae84f6bb5cc417c1b7623ffc27b7620f455cdceb342f486a48d8668353",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/crossing/figs/result.png",
+      "target": "test/crossing/en/figs/result.png",
+      "source_sha256": "7865f2f146af03f4c08412127781db252e6a5ce5bb733cb8a7a5364bb4074d19",
+      "target_sha256": "0384b9baf2da06b825300103f5466a97e2a6e8af9e1cc8acd29c614348858677",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/crossing/figs/result_leak.png",
+      "target": "test/crossing/en/figs/result_leak.png",
+      "source_sha256": "ac35060dcfe7de2da6d3963539fcbb40e0c0c030d9c726bb4dfd7af268f42aea",
+      "target_sha256": "e4f9ec7c5310106085970ac8d735da077374a3da8e0eef68481ccaadc819926c",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/crossing/figs/setup.png",
+      "target": "test/crossing/en/figs/setup.png",
+      "source_sha256": "50b535eac71234a29ed50ba0cab75b6cf12a96894d335d4cf50b06b21867f4f5",
+      "target_sha256": "af965fa323edfeb83b7058e020b5bda777868a20a75cdc165fd66cc00d29a1cc",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/culvert/README.md",
       "target": "test/culvert/en/README.md",
-      "source_sha256": "828c8bbaafc080d70fdecf064c6196794e41ae50c97e3a6bbf3ffb368a04697a",
-      "target_sha256": "2dbde67bd2591e117ccbd1da6de740c0b677dd57a63073e905438babd6289d4c",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "21a815a5dd52945b8b445759175ea10e9c7f435e2a9e84c410c6f62f2a312797",
+      "target_sha256": "49c0efc0432b3698d6847b790abfddf6b631d8626b2a5e835992a2069058a22f",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/culvert/figs/law.png",
       "target": "test/culvert/en/figs/law.png",
-      "source_sha256": "9121c739b85b49394210ec4e62c45f01627eae42b394ecab8f1e5800051bcf78",
-      "target_sha256": "25d148cb06315c16e707a020cd89bef2050e14196e3c927b225f4cf65584bfab",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "source_sha256": "915c230dccfdb76722d85e84aa642fe238497b5edb4aa495fb37d93a22c04e9e",
+      "target_sha256": "cb6b172bdb93e9cfad199998b74f8f013db6d10fccf797cfc2d8416cbd04366a",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/culvert/figs/setup.png",
+      "target": "test/culvert/en/figs/setup.png",
+      "source_sha256": "ed72bcb9f72c5584122de1af70b05ac6157541de98774ab32fe6e953920320fd",
+      "target_sha256": "3feecc7526e9d9792b87a8b2016be83154a44cc15c61d1ecb67b36f347fd3c09",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/curvature/README.md",
@@ -5909,20 +5954,29 @@
     {
       "source": "test/damops/README.md",
       "target": "test/damops/en/README.md",
-      "source_sha256": "349a01dda9b98db2ea44f119745d88481813f5889d73216bd34b130089f74e91",
-      "target_sha256": "2bb137343f0c7bb090d8c3548ff7b759a2c78ea5ef7bfe4a07e35bf8d0bd2b0c",
-      "reviewer": "Claude (Claude Code session; dam operation modes 4/5 (release and water-level time series), dam_hlim / dam_qon / dam_qmax cap of mode 2, developer.md §132; both files compared)",
+      "source_sha256": "702b716c8bb7fe79a8adc5ac959ed5c108f736dd798d3a11a1651bdb481a9ed1",
+      "target_sha256": "69fedd46062749544db6e84e5774cd4d7e370b7f3f04421e715cd80d34179593",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/damops/figs/damops.png",
       "target": "test/damops/en/figs/damops.png",
-      "source_sha256": "5c7e4e115ba91498869ec2bca7920c17a987a13c23a3baeb12972a90f274a543",
-      "target_sha256": "7888e25ebcd60606f9697212ddb63e08b6d79111f062688b0ca06ccb7ab004e1",
-      "reviewer": "Claude (Claude Code session; same plot drawn by test/damops/Fig.py with English labels (argument en); both images viewed)",
+      "source_sha256": "d9463d0749fe671e696876cc97f58c10c4e1bd3d57f828871ca830cd3b9e5df1",
+      "target_sha256": "83c6933e75b0f503a2a7dfccd8745f4e7024eab787165477989bd3551921d037",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/damops/figs/setup.png",
+      "target": "test/damops/en/figs/setup.png",
+      "source_sha256": "b9cf910176b7e4a6bb2a245abe6a74e34b1014a04e25c539d8a3efb3b216e66c",
+      "target_sha256": "516c91a7e5a029a9218cfe74bc82f55cbe9bf3584ae89f536f0f4f0be787e4fa",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/damwq/README.md",
@@ -6098,20 +6152,38 @@
     {
       "source": "test/floors/README.md",
       "target": "test/floors/en/README.md",
-      "source_sha256": "d411726d5b530c3150153c846396f78858616b42ec09773225f4b7c03e3578ca",
-      "target_sha256": "ec76cac70560ce2f18e0c479ad2091d61699e9b538755624dda6a57718820630",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "10a62a65d7756d2d54ba68aff30f59b4aff42a1a3d631ddb40e09d3628b735fe",
+      "target_sha256": "739ff461b6966857c1f9cb8a953f5a9bbba4b91767151c066c2cf165991b0bb6",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/floors/figs/floors.png",
       "target": "test/floors/en/figs/floors.png",
-      "source_sha256": "fc1fbd036d8cafb8a6dae42922477c89c6c8ca985ac49d08601a1055896b5d08",
-      "target_sha256": "70a1c4358c132dafba7b024c1bf1b3a85f12e41ba97aacd81d0be90d77dd9c8e",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "source_sha256": "a87cc21423ccacb38e22cdb06b8a82c560036e434a85f8d3bd4fd6c2036a1302",
+      "target_sha256": "e668b72f581fcf8852f6a464d6b1516aba26ced58616869f21b8ae904be12f20",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/floors/figs/gate.png",
+      "target": "test/floors/en/figs/gate.png",
+      "source_sha256": "b99f7b6cfb0e4c5149d06fc8f22ad83390e21aa3dfaf949d11b2cae6c2682873",
+      "target_sha256": "afd6492fb79dfa8fd9ac2c4441e4cc40b2a8a8547cc20c5fffc2b6fbdb981b4e",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/floors/figs/setup.png",
+      "target": "test/floors/en/figs/setup.png",
+      "source_sha256": "3d11e7f7150137cb35042b7a3b7fe16522fd43257468a38d0cfa8a288823c286",
+      "target_sha256": "1b73db4481899daf394d4872751c10c94e5a93786667541aae005f2fa5b13067",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/fluvial/README.md",
@@ -7610,29 +7682,38 @@
     {
       "source": "test/tide/README.md",
       "target": "test/tide/en/README.md",
-      "source_sha256": "f967129ea2da7e5689bd260b786067a41e6ec9947d5affbe565656b051f1d782",
-      "target_sha256": "26ebf638d3fd1da55d1d8bddb2fcc6e240cadc3ac96f108d4c730a153523b4dd",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "b4648b55be4f572b27d4eae22ffe44cac4b1633fe30ca88f4ebfd4f2f2006515",
+      "target_sha256": "3768f0154bed31f2913c44b2d9d4f9e9e4c3e10d5c4903104599e2963a59af6f",
+      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/tide/figs/map.png",
       "target": "test/tide/en/figs/map.png",
-      "source_sha256": "710f91637dda43bb290b8e3205af5d1ba1d1c955337e6aab4bb93ba3b82a8a4a",
-      "target_sha256": "fa6a6d427a5d407171a80eebbea7bd1c587bf065da7338aee9ec418593a801f3",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "source_sha256": "6ba4d2356787734d93bbf86db3b484e8ac435623aa6e9f77ee936271563c5eb7",
+      "target_sha256": "550ecc87cc0c5a770e9fe01abaec906954b1c54972cf3a26203bd6dec8fb5821",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/tide/figs/setup.png",
+      "target": "test/tide/en/figs/setup.png",
+      "source_sha256": "5b8d2fbcc6d937e0b464cf2ebff838b4bee0eab48e5865b717e80c8e3f9b4421",
+      "target_sha256": "676348dec420c9d8c8ef3f3dc37152fdf6382d08d14bf99268a562b831872982",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/tide/figs/storage.png",
       "target": "test/tide/en/figs/storage.png",
-      "source_sha256": "4a65813f48bb7ac8a59d19a6a0185c8f425b7672e63c360d804bc2a7b1980ae2",
-      "target_sha256": "58d395c959da8c97963a0e4e6110aba35aebb210a3cc6e07bc0b94467d6556d5",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py from the same results; labels checked)",
+      "source_sha256": "fa40e21155a6d38f2c78212f8b2aa011275c3a84c5b2d5876392e89ef954617c",
+      "target_sha256": "f30092abbe68d4cdd0a1c217b2337a200286b38d646f018b71f9da073131e69f",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/tjunction/README.md",

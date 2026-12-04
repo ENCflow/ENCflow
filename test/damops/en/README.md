@@ -4,117 +4,298 @@
 
 [日本語](../README.md)
 
-This case verifies the operation rules of the dams of the structure module
-(`&list_struct_dam`) by agreement with the formulas at every recorded row and
-by the volume conservation of a closed system (developer.md Sec. 132). It covers
+Verification case for the operation rules of dams and lakes among the internal hydraulic structures (`&list_struct_dam`; "Operating
+rules from practice", "Replaying operation records" and "Multiple release works" in
+[Internal hydraulic structures](../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam); developer.md §132).
+Hydrographs are put into five isolated single-cell capture zones by internal sources, and seven dams and release works (the
+constant-release method, the form of the constant-rate constant-release method, a release time series, a water-level time series,
+two additional release works drawing from a lake, and the conventional constant-rate cut) operate on them and release into a closed
+pond. `Check_damops.py` confirms that at every recorded row of the dam CSV files the release and the level follow the rule formulas
+and the given time series, that the volume of the closed system is conserved, and that a run saved part-way and restarted matches
+the straight run. `Run.sh` also compares `Log.txt` and the seven dam CSV files with the reference and confirms that nine settings that
+do not fit the mode stop at start-up.
 
-- the constant-release method (mode 1 + the restricted level `dam_hlim`)
-- the constant-rate constant-release method up to the peak (mode 2 + the
-  regulation start flow `dam_qon`, the release cap `dam_qmax` and the
-  restricted level)
-- the release time series (mode 4; a polyline in the namelist, including a
-  step made by a repeated time point)
-- the water-level time series (mode 5; a file; the initial level is the value
-  of the series at t0)
-- additional release works (`dam_lake`) with a release time series, and with
-  the constant-rate constant-release form + their own restricted level
-- the existing constant-rate cut (mode 2)
-
-The formulas of the operation rules are in §4 of
-[Hydraulic laws of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#4-operation-of-dams-and-lakes),
-and how to use them in [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam).
+For all seven, the differences between the recorded releases and levels and the formulas and series are at most $`6.0 \times 10^{-5}`$
+(tolerance $`1.5 \times 10^{-4}`$; the CSV prints 4 decimals), and the volume of the closed system is conserved to
+$`2.2 \times 10^{-13}`$ m in mean depth (tolerance $`10^{-9}`$ m).
 
 ## Setup
 
+![Setup: plan (capture zones, pond, release cells), common HV, inflow and given time series](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan. The isolated single cells in column i = 2 (j = 2, 4, 6, 8, 10) are the capture zones (lakes) of five
+dams; ↓ marks the inflow by internal sources. Solid arrows are dam releases, dashed arrows are the releases of release works 5 and 7
+drawing from lakes 3 and 6, and □ marks the release cells (numbers = dams and release works). The pond in i = 5–24 has walls on all
+sides, and no water leaves the system. (b) The HV common to all dams and key levels. (c) Inflow into the capture zones. (d) Release
+series given to dam 3 and release work 5. (e) Water-level series given to dam 4 (`level4.txt`).
+
 | Item | Value |
 |---|---|
-| Domain and grid | 24 × 14 cells, dx = dy = 10 m (`make_data.py` creates `data_damops/`) |
-| Capture zones | 5 isolated single cells in column i = 2 (j = 2, 4, 6, 8, 10). Their 8 neighbors are outside the domain, so no flow is exchanged |
-| Inflow | A hydrograph put into each capture zone by an internal source: a triangle from a base of 0.2 to 1.7 m³/s at 60 min and back to 0.2 at 180 min (dam 4 only: a constant 1.2 m³/s). The capture zone absorbs all of it in the next step |
-| Release destination | A flat closed pond at i = 5–24 (walls on all sides). No water leaves the system |
-| HV | Common to all dams: (100 m, 0) (105 m, 2.0×10⁴ m³) (112 m, 6.0×10⁴ m³). The emergency release starts at the default 110.8 m, which the levels of this case do not reach |
-| Time | dt = 1 s, 19800 s (330 min). The dam CSV every 60 s |
+| Domain and grid | 24 × 14 cells, Δx = Δy = 10 m. 285 valid cells (5 capture zones + 280 pond cells). Ground 0 m in all cells (`make_data.py` writes `data_damops/`) |
+| Capture zones | 5 isolated single cells in column i = 2 (j = 2, 4, 6, 8, 10). Their 8 neighbours are outside the domain, so they exchange no flow |
+| Inflow | Put into each capture zone by internal sources (`&list_bound_source`). Dams 1, 2, 3 and 6: a triangle from a base of 0.2 to 1.7 at 60 min and back to 0.2 m³/s at 180 min; dam 4: a constant 1.2 m³/s |
+| Receiving pond | Flat pond in i = 5–24 (walls on all sides, dry at first). No water leaves the system |
+| HV | Polyline common to all dams: (100 m, 0), (105 m, 2.0 × 10⁴ m³), (112 m, 6.0 × 10⁴ m³). Minimum level 100 m and surcharge level 112 m; the emergency release starts at the default 110.8 m |
+| Time | Δt = 1 s, 19800 s (330 min). Dam CSV files (`result/dams/dam0001.csv`–`dam0007.csv`) every 60 s, `Log.txt` every 600 s |
 
-| Dam | Setting | What is checked |
+| Dam | Settings | What is checked |
 |---|---|---|
-| 1 | mode 1, q0 = 0.8, restricted level 103 m | An inflow below 0.8 passes through at the held level 103 m; above it, 0.8 is released and the rest stored; after the flood the reservoir returns to 103 m at 0.8 and passes the inflow again |
-| 2 | mode 2, r = 0.5, Qon = 0.6, Qmax = 1.0, restricted level 103 m | Goes through the four phases: pass-through at the floor, constant rate, cap, and return at Qon above the floor |
-| 3 | mode 4 (namelist), with a step 0.3 → 0.6 at 30 min | release = the given release |
-| 4 | mode 5 (`level4.txt`), initial level omitted | level = the given level (including t = 0); release = inflow − change of the target storage |
-| 5 | additional release work drawing from the lake of dam 3; mode 4 (a step 0.1 → 0 at 200 min) | release = the given intake; same level as dam 3 |
-| 6 | mode 2, r = 0.6 (the existing constant-rate cut) | release = 0.6 × inflow |
-| 7 | additional release work drawing from the lake of dam 6; mode 2, r = 0.25, Qon = 0.5, Qmax = 0.6, its own restricted level 100.5 m | Above the floor release = the formula; at the floor, at most what remains after the main release (dam 6) |
+| 1 | Mode 1, $`Q_0`$ = 0.8 m³/s, restricted level 103 m (initial level 103 m) | Below an inflow of 0.8 it keeps the level at 103 m and passes the inflow; above it, it releases 0.8 and stores; after the flood it returns to 103 m at 0.8 and passes the inflow again |
+| 2 | Mode 2, r = 0.5, $`Q_{on}`$ = 0.6, $`Q_{\max}`$ = 1.0 m³/s, restricted level 103 m (initial 103 m) | Goes through four stages: pass-through at the floor, constant rate, the cap, and the return at $`Q_{on}`$ above the floor |
+| 3 | Mode 4 (polyline in the namelist; a step from 0.3 to 0.6 at 30 min), initial 104 m | Release = the given release |
+| 4 | Mode 5 (`level4.txt`; initial level omitted = the first value of the series, 104 m) | Level = the given level (including t = 0); release = inflow − change of the target storage |
+| 5 | Additional release work drawing from the lake of dam 3 (`dam_lake(5) = 3`). Mode 4 (a step from 0.1 to 0 at 200 min) | Release = the given intake; level and storage the same as dam 3 |
+| 6 | Mode 2, r = 0.6 (the conventional constant-rate cut), initial 101 m | Release = 0.6 × inflow |
+| 7 | Additional release work drawing from the lake of dam 6 (`dam_lake(7) = 6`). Mode 2, r = 0.25, $`Q_{on}`$ = 0.5, $`Q_{\max}`$ = 0.6 m³/s, its own restricted level 100.5 m | Above the floor, release = the formula for the inflow to the lake; at the floor, only up to the water left after the main release (dam 6) |
 
-| File | Content |
+## Theory
+
+Each dam absorbs all the water that reaches its capture zone (lake), stores it as the storage $`V`$ and releases it by its operation
+rule (a bucket model that does not solve the flow on the lake surface;
+[Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#4-operation-of-dams-and-lakes) §4). The level $`H`$
+is tied to $`V`$ by the HV polyline, whose slope $`dV/dH`$ is 4000 m² below 105 m and 40000/7 ≈ 5714 m² above. The storage at the end
+of step $`n`$ is
+
+```math
+V^{n} = V^{n-1} + Q_{in}\,\Delta t - Q\,\Delta t
+```
+
+and, because the capture zones are isolated, the inflow $`Q_{in}`$ is the discharge $`Q_{src}(t - \Delta t)`$ that the internal source put
+in during the previous step ($`t`$ is the time at the end of this step).
+
+**Operation rules and restricted level (modes 1 and 2).** The rule release $`Q_{rule}`$ is the constant release $`Q_0`$ in mode 1 and the
+constant rate $`r\,Q_{in}`$ in mode 2. Adding the regulation start flow $`Q_{on}`$ and the release cap $`Q_{\max}`$ to mode 2 gives
+
+```math
+Q_{rule} = \begin{cases}
+Q_{on} & (Q_{in} \le Q_{on}) \\
+\min\{\,Q_{on} + r\,(Q_{in} - Q_{on}),\ Q_{\max}\,\} & (Q_{in} > Q_{on})
+\end{cases}
+```
+
+The release never lowers the storage below that of the restricted level $`H_{lim}`$ (the minimum level when omitted), the floor.
+
+```math
+Q\,\Delta t = \min\{\,Q_{rule}\,\Delta t,\ \max(V^{n-1} + Q_{in}\,\Delta t - V(H_{lim}),\ 0)\,\}
+```
+
+At the floor ($`V^{n-1} = V(H_{lim})`$), $`Q = \min(Q_{in}, Q_{rule})`$ (an inflow below the formula passes through at a constant level);
+above the floor, $`Q = Q_{rule}`$. Mode 1 with a floor is the constant-release method of the Technical Criteria for River Works[^mlit19], and the mode-2
+form represents the constant-rate constant-release method[^mlit19] up to the peak without history; $`H_{lim}`$ corresponds to the lower
+end of the flood-control capacity (the flood-storage preparation level)[^mlit19]. The form of the formula, the return to the floor at
+$`Q_{on}`$ after the flood and the cap $`Q_{\max}`$ are choices of this project (original). An additional release work drawing from a
+lake (`dam_lake`) applies the same formula, for the inflow to the referenced lake, to the storage left after the main release, so at
+the floor it can draw only the inflow left after the main release ($`Q_{in} - 0.6\,Q_{in} = 0.4\,Q_{in}`$ for release work 7).
+
+**Replaying records (modes 4 and 5).** The given release $`Q_{rec}(t)`$ or level $`H_{rec}(t)`$ is used as it is.
+
+```math
+Q = Q_{rec}(t)\ (\text{mode 4}),
+\qquad
+Q\,\Delta t = \max\{\,V^{n-1} + Q_{in}\,\Delta t - V(H_{rec}(t)),\ 0\,\}\ (\text{mode 5})
+```
+
+The series are interpolated linearly in $`t`$; where two points share a time, the value from that time on is that of the later point
+(a step). In mode 5, if the previous step met its target, $`V^{n-1} = V(H_{rec}(t - \Delta t))`$, so the release is
+$`Q = Q_{in} - [V(H_{rec}(t)) - V(H_{rec}(t - \Delta t))]/\Delta t`$. For dam 4 the target rises by 1.5 m in 60–180 min (passing 105 m at
+140 min) and falls by 1.0 m in 240–330 min (passing 105 m at 285 min), so the release takes the steps
+$`1.2 - (dV/dH)(dH_{rec}/dt)`$ = 0.3667, 0.0095, 2.2582 and 1.9407 m³/s.
+
+**Volume of the closed system.** The releases only move water from the lakes to the pond, so the S of `Log.txt` (mean depth over all
+valid cells, including the lake storage) is
+
+```math
+S = \frac{V_0 + \sum_{k=1}^{t/\Delta t} \sum_{s} Q_{src,s}(k\,\Delta t)\,\Delta t}{A}
+```
+
+with the initial storage $`V_0`$ = 60000 m³ (12000 m³ for dams 1 and 2, 16000 m³ for dams 3 and 4, 4000 m³ for dam 6) and the valid
+area $`A`$ = 28500 m²; adding the 72000 m³ that the sources bring in 330 min gives 132000 m³.
+
+**Analytic values for this case** (continuous-time water balance; not used by the criteria, a guide for reading the results). The
+inflow to dam 1 exceeds 0.8 at 24 min and falls back to 0.8 at 132 min, so in between the dam stores
+$`0.5 \times 0.9 \times 108 \times 60`$ = 2916 m³ and reaches its highest level 103.729 m (V = 14916 m³); it then draws down at 0.8 and is
+back at the floor at 237.0 min. Dam 2 starts storing when the inflow exceeds $`Q_{on}`$ at 16 min, is at the cap 1.0 in 48–84 min,
+reaches its highest level 103.585 m (14340 m³) at 148 min when the inflow falls back to $`Q_{on}`$, and is back at the floor at
+261.5 min. Release work 7 is at its cap 0.6 in 28–124 min while the inflow is 0.9 or more, and lake 6 falls to the floor 100.5 m at
+179.4 min. The final storage of lake 3 is 16000 + 12060 − 6840 − 1200 = 20020 m³ (105.0035 m).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`V`$, $`H`$ | storage and level (tied by the HV) | m³, m |
+| $`Q_{in}`$ | inflow to the lake (volume absorbed in this step / Δt) | m³/s |
+| $`Q`$, $`Q_{rule}`$ | release, release by the rule formula | m³/s |
+| $`Q_0`$, $`r`$ | constant release (`dam_q0`), release rate (`dam_rate`) | m³/s, − |
+| $`Q_{on}`$, $`Q_{\max}`$ | regulation start flow, release cap (`dam_qon`, `dam_qmax`) | m³/s |
+| $`H_{lim}`$ | restricted level (`dam_hlim`; floor of the rule releases) | m |
+| $`Q_{rec}`$, $`H_{rec}`$ | given release and level series | m³/s, m |
+| $`Q_{src,s}`$ | discharge of source $`s`$ (five sources) | m³/s |
+| $`S`$, $`A`$ | mean depth in `Log.txt`, area of the valid cells | m, m² |
+
+## Pass criteria
+
+`Run.sh` passes when all of the following hold, printing `=== damops verification PASS ===` and exiting with 0 (it stops at the first
+failure).
+
+**Regression (agreement with the reference).** `../Scripts/Run_case.sh` and `Compare_ref.sh` compare the numbers in `Log.txt` and the
+seven dam CSV files in `result/` with the numbers at the same positions in `reference/`. The fourth number of each line (Runge in
+`Log.txt`, the storage V in the dam CSV files) is not compared (`SKIPCOLS=4`; the level H in the dam CSV files is compared). $`a`$ is the
+computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The comparison passes when every number
+satisfies the following and the non-numeric items and the numbers of lines and columns agree. When `param.txt` differs from
+`reference/param.txt`, the comparison stops as not comparable.
+
+```math
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+```
+
+`ULP=1` is used because on a machine whose CPU differs from the one that made the reference, the code generated by `-march=native` can
+change the last digit of S in `Log.txt`. On the same machine, `ULP=0 ./Run.sh` compares bit for bit.
+
+**Operation rules at the recorded rows (`Check_damops.py rules result`; independent of the reference).** The tolerance is
+$`\varepsilon = 1.5 \times 10^{-4}`$ (H and Q include the rounding of ±5 × 10⁻⁵ of a print with 4 decimals). Unless stated otherwise,
+all 330 rows except the row at t = 0 are checked.
+
+| Criterion | Target | Condition |
+|---|---|---|
+| 1 | inflow (dams 1, 2, 3, 4, 6) | $`\lvert Q_{in} - Q_{src}(t - \Delta t) \rvert \le \varepsilon`$ |
+| 2 | spill (all dams, all rows) | Qsp = 0 |
+| 3 | rule with a floor (dams 1, 2, 7) | $`H \ge H_{lim} - \varepsilon`$. Rows with $`H > H_{lim} + \varepsilon`$: $`\lvert Q - Q_{rule} \rvert \le \varepsilon`$; the other rows (at the floor): $`\min(Q_{avail}, Q_{rule}) - \varepsilon \le Q \le Q_{rule} + \varepsilon`$. $`Q_{avail}`$ is the inflow ($`Q_{in,6} - Q_6`$ for dam 7), and $`Q_{rule}`$ of dam 7 uses the inflow to lake 6 |
+| 4 | return of dam 1 | Some row is above the floor; in the last row $`\lvert H - 103 \rvert \le \varepsilon`$ and $`\lvert Q - Q_{in} \rvert \le \varepsilon`$ |
+| 5 | four stages of dam 2 | Rows exist for each of pass-through at the floor ($`\lvert H - 103 \rvert \le \varepsilon`$, $`Q_{in} < Q_{on} - \varepsilon`$, $`\lvert Q - Q_{in} \rvert \le \varepsilon`$), constant rate ($`Q_{on} + \varepsilon < Q < Q_{\max} - \varepsilon`$), cap ($`\lvert Q - Q_{\max} \rvert \le \varepsilon`$) and return above the floor ($`H > 103 + \varepsilon`$, $`Q_{in} < Q_{on} - \varepsilon`$, $`\lvert Q - Q_{on} \rvert \le \varepsilon`$) |
+| 6 | dams 3 and 5 | $`\lvert Q - Q_{rec}(t) \rvert \le \varepsilon`$. Dam 3: 0.3 in the row at 29 min and 0.6 in the row at 30 min (the step), level above the minimum level + ε. Dam 5: printed H and V the same as dam 3, $`Q_{in}`$ = 0 |
+| 7 | dam 4 | In all rows including t = 0, $`\lvert H - H_{rec}(t) \rvert \le \varepsilon`$ (104 m at t = 0); $`\lvert Q - \max(Q_{in} - [V(H_{rec}(t)) - V(H_{rec}(t - \Delta t))]/\Delta t,\ 0) \rvert \le \varepsilon`$ |
+| 8 | dam 6 | $`\lvert Q - 0.6\,Q_{in} \rvert \le \varepsilon`$ |
+| 9 | dam 7 | Printed H the same as dam 6; rows both above the floor and at the floor exist, and some row has $`\lvert Q - 0.6 \rvert \le \varepsilon`$ |
+| 10 | volume of the closed system (all 34 rows of `Log.txt`) | the formula below |
+
+```math
+\left\lvert S - \frac{V_0 + \sum_{k=1}^{t/\Delta t} \sum_{s} Q_{src,s}(k\,\Delta t)\,\Delta t}{A} \right\rvert \le 10^{-9}\ \mathrm{m}
+```
+
+**Restart (`Check_damops.py restart`).** From a run that saves its state at 165 min and stops (`wrk_param_rt1.txt`;
+`f_state_save = 1`), a run is restarted and continued to 330 min (`wrk_param_rt2.txt`; `f_state_restore = 1`); its rows after 165 min
+in the seven dam CSV files (165 rows each) and S in `Log.txt` (17 rows) must match the straight run as strings. The row at the restart
+time is not compared (its Qin and Qout are diagnostics that are not saved).
+
+**Stop on invalid settings.** The following nine settings, made by replacing the line `! @BAD@` in `param.txt`, must stop at start-up
+with the expected message.
+
+| Replaced line | Reason for stopping |
 |---|---|
-| `Run.sh` | Compares Log.txt and the CSVs of the 7 dams with the reference → `Check_damops.py rules` → the restart (save at 165 min and resume) matches the straight run → 9 invalid settings stop |
-| `Run_MPI.sh` | The same comparison and `Check_damops.py rules` with MPI |
-| `Check_damops.py rules\|restart` | Per-row checks and volume conservation / agreement of the restart continuation |
-| `make_data.py` | Generates the inputs (`mask.txt`, `z.txt`, `level4.txt`) |
-| `Fig.py` | The figure below, `figs/damops.png` (with the argument en, the English version in `en/figs/`) |
+| `dam_qon(1) = 0.5` | `dam_qon` is a parameter of mode 2 only (dam 1 is in mode 1) |
+| `dam_hlim(3) = 101.0` | `dam_hlim` is for modes 1 and 2 only (dam 3 is in mode 4) |
+| `dam_qout_val(:,1,1) = 0, 0.5` | `dam_qout_val` is for mode 4 only |
+| `dam_qmax(2) = 0.5` | `dam_qmax` is smaller than `dam_qon` |
+| `dam_qout_val(:,4,3) = 20, 0.6` | the times of the series decrease |
+| `dam_tadashigaki(3) = 110.0` | the emergency release does not apply to modes 4 and 5 |
+| `dam_hlim(1) = 111.0` | the restricted level is at or above the start of the emergency release |
+| `fn_dam_h_val(4) = ''` and `dam_h_val(:,1,4) = 0, 99.0` | the level series lies outside the range from the minimum level to the surcharge level |
+| `dam_lake(8) = 4` and more (adding release work 8) | an additional release work cannot draw from a lake operated by a level series (mode 5) |
 
-## What is checked
-
-- **Inflow = the source of the previous step**: since the capture zones are
-  isolated, the water put in by an internal source is absorbed entirely in the
-  next step (a check of the setup).
-- **Formulas of the operation rules**: on rows above the floor (the restricted
-  level) release = the formula; on rows at the floor
-  min(available inflow, formula) ≤ release ≤ formula (the available inflow is
-  the inflow; for an additional release work, what remains after the main
-  release). The level never falls below the floor.
-- **Time series**: the release of mode 4 and the level of mode 5 match the
-  interpolated values of the given series (at the end time of each step)
-  within the printed digits (f13.4). The release of mode 5 is
-  inflow − (V(H(t)) − V(H(t − dt))) / dt.
-- **Volume conservation**: S of Log.txt × the valid cell area = initial
-  storage + cumulative source volume (the system is closed, and releases only
-  move water from the capture-zone storage to the pond). Tolerance 1×10⁻⁹ m.
-- **Restart**: the dam CSVs and S of the run saved at 165 min and resumed
-  match the straight run after the restart time (Qin and Qout on the first row
-  of the resumed run are diagnostics that are not saved, so they are not
-  compared).
-- **Stops**: parameters that do not fit the mode (`dam_qon` in mode 1,
-  `dam_hlim` in mode 3, `dam_qout_val` in mode 1, `dam_tadashigaki` in mode 4),
-  `dam_qmax` < `dam_qon`, decreasing times, a restricted level at or above the
-  emergency-release start level, a water-level series out of range, and an
-  additional release work referencing a lake in mode 5 stop with an error at
-  start-up.
+`Run_MPI.sh N` computes with N ranks (default 2), compares the result with the same serial reference with `ULP=1` and checks
+`Check_damops.py rules` (it does not run the restart and stop checks).
 
 ## Results
 
-![Inflow, release and level of the 7 dams and release works, and the volume of the closed system](figs/damops.png)
+![Results: discharge, level and judged differences of the seven dams and release works, and the volume of the closed system](figs/damops.png)
 
-(a) Dam 1 holds the level of 103 m and passes the inflow until it exceeds 0.8 m³/s; above it, 0.8 is
-released and the rest stored; after the flood it returns to 103 m at 0.8 (at 238 min) and passes the
-inflow again. (b) Dam 2 moves through pass-through at the floor → constant rate → cap 1.0 → constant
-rate → return at Qon = 0.6 → pass-through at the floor (the dashed line is the formula; it overlaps the
-release above the floor). (c) The release of dam 3 and the intake of dam 5 overlap the given series
-(including the steps). (d) The level of dam 4 overlaps the given level, and the release changes with the
-change of the target storage (the slope of the HV changes at 105 m). (e) Once dam 7 reaches its own floor
-of 100.5 m, it draws only what remains after the main release (dam 6), i.e. 0.4 × inflow. (f) S × the
-valid area equals the initial storage + the cumulative source volume. The figure is drawn by
-`python3 Fig.py` (the English version by `python3 Fig.py en`).
+**Figure 2** (a)–(e) Discharge (top; dashed lines are the formulas and the given series), level (middle) and the judged differences
+(bottom; the light grey band is the tolerance $`1.5 \times 10^{-4}`$, and zero differences are drawn at $`10^{-8}`$) for each dam and
+release work. (f) Volume of the closed system (S × valid area, and the initial storage + the cumulative sources) and their difference.
 
-## Running
+(a) Dam 1 keeps the level at 103 m and passes the inflow until the inflow exceeds 0.8 m³/s; in the rows of 25–237 min it releases 0.8
+(storing until 132 min and drawing down afterwards), and from the row at 238 min it passes the inflow at the floor. (b) Dam 2 moves
+through pass-through at the floor → constant rate → cap 1.0 → constant rate → return at $`Q_{on}`$ = 0.6 → pass-through at the floor
+(above the floor the release lies on the dashed formula). (c) The release of dam 3 and the intake of dam 5 lie on the given series
+(including the steps). (d) The level of dam 4 lies on the given level, and the release changes its step at 140 and 285 min, when the
+level passes the HV break at 105 m. (e) Release work 7 reaches its own floor 100.5 m in the row at 180 min and from then on draws only
+the 0.4 × inflow = 0.08 m³/s left after the main release (dam 6). (f) S × valid area lies on the initial storage + the cumulative
+sources. All the differences in the bottom panels are of the size of the rounding of the CSV print (4 decimals) and lie inside the
+tolerance band.
 
-```bash
+| Criterion | Result | Tolerance | Verdict |
+|---|---|---|---|
+| Regression | `Log.txt` and the seven dam CSV files are byte-identical to the reference | one last printed digit | pass |
+| 1 inflow | at most 1.7 × 10⁻⁵ (0 for dam 4) | 1.5 × 10⁻⁴ | pass |
+| 2 spill | 0 in all dams and rows | 0 | pass |
+| 3 dam 1 | difference 0 in the 212 rows above the floor; the 118 rows at the floor within the bounds | 1.5 × 10⁻⁴ | pass |
+| 3 dam 2 | at most 5.0 × 10⁻⁵ in the 244 rows above the floor; the 86 rows at the floor within the bounds | 1.5 × 10⁻⁴ | pass |
+| 3 dam 7 | at most 5.0 × 10⁻⁵ in the 179 rows above the floor; the 151 rows at the floor within the bounds | 1.5 × 10⁻⁴ | pass |
+| 4 return of dam 1 | in the last row H = 103.0000 m, Q = 0.2000 = $`Q_{in}`$ | 1.5 × 10⁻⁴ | pass |
+| 5 stages of dam 2 | all four visited | − | pass |
+| 6 dams 3 and 5 | at most 3.3 × 10⁻⁵ and 0; the step at 30 min, the same level | 1.5 × 10⁻⁴ | pass |
+| 7 dam 4 | at most 4.4 × 10⁻⁵ in the level and 4.1 × 10⁻⁵ in the release | 1.5 × 10⁻⁴ | pass |
+| 8 dam 6 | at most 6.0 × 10⁻⁵ | 1.5 × 10⁻⁴ | pass |
+| 9 dam 7 | the same level; visits both the cap and the floor | 1.5 × 10⁻⁴ | pass |
+| 10 volume | at most 2.2 × 10⁻¹³ m over 34 rows | 10⁻⁹ m | pass |
+| Restart | 7 dam CSV files × 165 rows and the 17 rows of S match | identical | pass |
+| Stop | all 9 settings stop with the expected message | − | pass |
+
+| Quantity | Analytic (continuous time) | Computed (recorded rows of the CSV) |
+|---|---|---|
+| highest level of dam 1 | 103.729 m (132.0 min, 14916 m³) | 103.7290 m (132 min, 14916.0 m³) |
+| dam 1 releasing 0.8 | 24.0–237.0 min | rows of 25–237 min (at the floor from the row at 238 min) |
+| dam 2 at the cap 1.0 | 48.0–84.0 min | rows of 49–84 min |
+| highest level of dam 2 | 103.585 m (148.0 min, 14340 m³) | 103.5850 m (147 and 148 min; 14340.0 m³ in the row at 148 min) |
+| dam 2 back at the floor | 261.5 min | at the floor from the row at 262 min |
+| release of dam 4 | 0.3667, 0.0095, 2.2582 and 1.9407 m³/s | the same values (rows of 61–140, 141–180, 241–285 and 286–330 min) |
+| release work 7 at the cap 0.6 | 28.0–124.0 min | rows of 29–124 min (0.5999 in the row at 28 min) |
+| lake 6 reaching the floor 100.5 m | 179.4 min | at the floor from the row at 180 min (100.5022 m in the row at 179 min) |
+| final storage of lake 3 | 20020 m³ (105.0035 m) | 20019.85 m³ (105.0035 m) |
+| volume of the closed system (330 min) | 132000 m³ | S × A = 132000.000 m³ |
+
+The differences between the analytic values and the recorded rows come from the inflow entering the capture zones one step (1 s)
+late, the time discretisation that accumulates discharges at the end time of each step, and the records being rows every minute; they
+are within one row in time and under 1 m³ in storage.
+
+## Limitations
+
+- The case confirms only that the rules work as written (as the implemented formulas); it does not check how well the rules reproduce
+  real dam operation. The mode-2 form represents the constant-rate constant-release method up to the peak and does not represent the
+  constant release after the peak (after the peak the release keeps falling along the formula, storing more than the real rule).
+  Dam 2 also lowers its release from 1.0 to 0.6 in 84–148 min as the inflow falls.
+- The emergency-release ramp and the spill above the surcharge level are not exercised (the highest level is the 105.5 m target of
+  dam 4, below the start of the emergency release at 110.8 m). Neither are the stop of drawdown at the minimum level 100 m (dead
+  storage) and the case in mode 5 where the inflow is too small for the target rise and the release becomes 0 (the smallest release in
+  this case is 0.0095 m³/s).
+- The tolerance $`1.5 \times 10^{-4}`$ of the criteria is set by the CSV print (4 decimals); errors in the formulas smaller than that
+  are not caught. The overall water volume is checked by the volume conservation of criterion 10 ($`10^{-9}`$ m).
+- The HV is a single three-point polyline; the linear HV (when `dam_hv` is omitted) is not used. Mode 3 (natural regulation) and
+  mode 6 (external operation; [test/bmi_dam](../../bmi_dam/en/README.md)) are outside this case.
+- The inflow is put directly into isolated capture zones by internal sources, so the arrival of a river at a lake, wide capture sets of
+  a lake surface and the flow around the cells that receive releases are not checked (only the volume of the pond is seen).
+
+## How to run
+
+```
 make
-./Run.sh
-./Run_MPI.sh 4
+./Run.sh            # serial: regression + criteria 1-10 + restart + stop checks (main run about 11 s of CPU on one thread; under 1 minute in total)
+./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
+python3 Fig.py      # draws figures 1 and 2 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```
 
-The comparison with the reference uses ULP = 1 (up to one unit of the last
-printed digit), because on a machine with a different CPU from the one that
-made the reference, differences in the code generated by `-march=native` can
-change the last digit of S in Log.txt (handled as in test/damwq). On the same
-machine, `ULP=0 ./Run.sh` compares bit for bit.
+The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 in CLAUDE.md). The per-push
+CI runs `./Run.sh` and `./Run_MPI.sh 2`, and the nightly CI runs the case serially, with MPI (np = 1, 2, 4) and in a `-fcheck=all`
+build.
 
-## Not checked by this case
+| File | Contents |
+|---|---|
+| `param.txt` | settings (five internal sources, seven dams and release works; `! @BAD@` is the line the stop checks replace) |
+| `data_damops/` | domain mask, ground and target level of dam 4 (`mask.txt`, `z.txt`, `level4.txt`) |
+| `make_data.py` | script that writes `data_damops/` (the data are committed) |
+| `Run.sh`, `Run_MPI.sh` | run, comparison with the reference, checks, restart and stop checks |
+| `Check_damops.py` | criteria 1–10 (`rules`) and the restart agreement (`restart`) |
+| `reference/` | `Log.txt`, the seven dam CSV files and `param.txt` to compare with, and the build record (`env/`) |
+| `Fig.py` | figures 1 and 2 (the setup from `param.txt` and `data_damops/`, the results from `result/`) |
+| `result/`, `result_rt1/`, `result_rt2/` | results of the straight run, the run saved at 165 min and stopped, and the restarted continuation (`Log.txt`, dam CSV files in `dams/`) |
+| `wrk_param_*.txt`, `wrk_save_rt/` | derived settings that `Run.sh` writes each time by string replacement in `param.txt`, and the saved state |
 
-- The ramp of the emergency release (abnormal-flood operation) and the spill
-  above the surcharge (the levels do not reach them).
-- Comparison with the records of a real dam. The case checks that the rules
-  work as written, not how well the rules reproduce real operation (for
-  example, the effect of the approximation without the post-peak constant
-  release of the constant-rate constant-release method).
+## Related documents
+
+- [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam) — dams and lakes (operating rules from practice, replaying operation records, multiple release works, parameters)
+- [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#4-operation-of-dams-and-lakes) §4 — the rule formulas and their sources, what cannot be done
+- developer.md §132 (extension of the operation rules; §132.4 is this verification) and §22 (design of dams and lakes)
+- [test/damwq](../../damwq/en/README.md) (water quality of a mode-1 dam) and [test/bmi_dam](../../bmi_dam/en/README.md) (external operation in mode 6)
+
+## References
+
+[^mlit19]: Water and Disaster Management Bureau, Ministry of Land, Infrastructure, Transport and Tourism (2019): Technical Criteria for River Works, Planning, technical materials, Facility layout planning, Chapter 2, Chapter 2-1, Section 3 Reservoirs (dams), 3.1.2 Flood-control methods and 3.1.3 Flood-control capacity (March 2019 edition). https://www.mlit.go.jp/river/shishin_guideline/gijutsu/gijutsukijunn/keikaku/pdf/2-1-3_g.pdf (definitions of the constant-rate constant-release, constant-release, natural-regulation and variable-rate methods; the lower end of the flood-control capacity = the normal highest level or the flood-storage preparation level; release in advance when a flood is expected)

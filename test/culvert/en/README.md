@@ -1,75 +1,238 @@
-# test/culvert — passage through the three regimes of the culvert discharge law
+# test/culvert — Culvert discharge law: draining an upstream tank through three ranges
 
 > English mirror of test/culvert/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-This is the verification case for a box culvert crossing an embankment
-(`&list_struct_culvert`; [the structures chapter of the user's guide](../../../docs/en/users_guide/structure.md);
-the discharge law is in [the hydraulic laws supplement](../../../docs/en/users_guide/hydraulics.md) §2).
-Water 3 m deep is placed in a flat upstream basin and drained through a single
-1 m × 1 m culvert into a downstream column that is always dry. While the
-upstream depth h₁ falls from 3D to 0.4D, the flow passes through the three
-regimes: full pipe (inlet submerged) → transition (near the crown) → free
-surface (weir). Because the downstream side is dry, Q is a function of h₁
-alone, and Q(h₁) recovered from the storage S in the Log can be compared
-directly with the discharge law (a check of the 2026-10-12 revision in
-developer.md §22).
+A regression test in which a single 1 m × 1 m box culvert across an embankment (`&list_struct_culvert`;
+[Internal hydraulic structures](../../../docs/en/users_guide/structure.md)) drains an upstream tank into a downstream column that
+is always dry. While the upstream depth $`h_1`$ falls from 3 m to 0.43 m, the flow passes in turn through the three ranges of the
+discharge law in [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §2 (the pipe formula as the
+cap, a submerged inlet with the weir formula still smaller, and a free weir with the inlet not submerged). Pass or fail is decided
+by agreement of `Log.txt` with the reference (ULP = 0).
 
-## Configuration
+Since the downstream side is dry, the discharge depends on $`h_1`$ alone and can be recovered from the differences of the storage S
+in `Log.txt`. The recovered discharge decreases monotonically over the whole range and differs from the discharge law by −0.098 to
++0.055 % (not used for pass or fail).
+
+## Setup
+
+![Setup: plan and section near the culvert](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan. In the 120 m × 110 m domain, the 10 western columns are the upstream tank (depth 3 m), column i = 11
+is a 10 m high embankment, column i = 12 is the downstream column with a prescribed stage (▼), and the four sides are walls. The
+culvert crosses the embankment and connects cell (10, 6) at the east end of the tank with cell (12, 6) of the downstream column.
+(b) Section near the culvert (j = 6, t = 0). The discharge law measures the upstream depth $`h_1`$ from the water level
+$`\eta_u`$ of the representative cell (10, 6) on the inlet side, and, while the outlet is not submerged, takes the downstream head
+as the outlet invert + $`(d_c + D)/2`$ (the dashed line is its value at $`h_1 = D`$).
 
 | Item | Value |
 |---|---|
-| Domain and grid | 120 m × 110 m, 12 × 11 cells (Δx = 10 m), walls on all four sides |
-| Terrain | i = 1..10 upstream basin z = 0, i = 11 embankment z = 10 m, i = 12 downstream column z = 0 (`data_culvert/z.txt`) |
-| Initial condition | Depth 3.0 m in the upstream basin (`hinit.txt`); dry elsewhere |
-| Downstream column | Perfect outlet with prescribed stage η = −999 (`stage.txt`; always dry) |
-| Culvert | (10, 6) → (12, 6), B = D = 1 m, inverts 0/0, L = 0 (no friction), c_e = 0.5 |
-| Time | dt = 0.5 s, 14400 s. Log every 120 s |
+| Domain and grid | 120 m × 110 m, 12 × 11 cells (Δx = Δy = 10 m), ENC grid, walls on all four sides |
+| Topography and roughness | i = 1–10 upstream tank z = 0, i = 11 embankment z = 10 m, i = 12 downstream column z = 0 (`data_culvert/z.txt`). Manning n = 0.03 |
+| Initial condition | Depth 3.0 m in the upstream tank (110 cells, $`A_{up}`$ = 11000 m²; `hinit.txt`), dry elsewhere |
+| Downstream column | All 11 cells have a prescribed stage η = −999 m (`stage.txt`). The stage is below the ground, so water that enters is removed and the column always stays dry |
+| Culvert | Inlet (10, 6) → outlet (12, 6). Width B = 1 m, height D = 1 m, inverts $`z_{in} = z_{out} = 0`$, length L = 0 (no friction), entrance loss coefficient $`c_e = 0.5`$ |
+| Time and output | Δt = 0.5 s, 4 hours. `Log.txt` every 2 minutes (`f_disp_debug = 1` prints S with all digits), the culvert ledger `result/structures/culvert0001.csv` every minute |
 
-With all 132 active cells × 100 m² = 13200 m² as A_total and the upstream
-basin 11000 m² as A_up, Q = −A_total dS/dt and h₁ ≈ S A_total / A_up.
+## Theory
+
+**Weir formula.** While the inlet is not submerged ($`h_1 < D`$), the discharge follows Honma's weir formula[^honma40]. The
+downstream side is dry and the downstream depth is $`h_2 = 0`$, so the free-overflow form applies.
+
+```math
+Q_w = 0.35\,B\,h_1\sqrt{2g\,h_1},
+\qquad
+h_1 = \eta_u - z_{in}
+```
+
+**Pipe formula.** Once the inlet is submerged ($`h_1 \ge D`$), the discharge $`Q_p`$ of an energy equation with the entrance loss
+and pipe friction is the cap. While the outlet is not submerged, the downstream head is the outlet invert + $`(d_c + D)/2`$, as in
+the outlet control of the FHWA culvert design[^fhwa12]. $`d_c`$ is the critical depth of the rectangular section for the weir
+discharge.
+
+```math
+Q_p = C_p\sqrt{\eta_u - \max\!\left(\eta_d,\ z_{out} + \tfrac{d_c + D}{2}\right)},
+\qquad
+C_p = BD\sqrt{\frac{2g}{1 + c_e + f_L}},
+\qquad
+d_c = \min\!\left(D,\ \left(\frac{Q_w^2}{g B^2}\right)^{1/3}\right)
+```
+
+In this case L = 0, so the friction term $`f_L = 2g\,n^2 L/R^{4/3}`$ is 0 and $`C_p = \sqrt{2 \times 9.8/1.5} = 3.615\ \mathrm{m^{5/2}\,s^{-1}}`$.
+
+**Joining.** The three ranges are joined by the minimum.
+
+```math
+Q = \begin{cases}
+0 & (h_1 \le 0\ \text{or}\ \eta_u \le z_{out})\\
+Q_w & (h_1 < D)\\
+\min(Q_w,\ Q_p) & (h_1 \ge D)
+\end{cases}
+```
+
+At $`h_1 = D`$, $`Q_w`$ = 1.5495 m³/s and $`Q_p`$ = 1.5637 m³/s, so the pipe formula starts almost from the weir discharge. The
+two formulas cross at $`h_1`$ = 1.2502 m ($`Q`$ = 2.166 m³/s); deeper than that the discharge is $`Q_p`$, shallower it is $`Q_w`$.
+So $`h_1`$ passes in turn through the range where the pipe formula is the cap ($`h_1 > 1.25`$ m), the range with a submerged inlet
+where the weir formula is still smaller ($`D \le h_1 \le 1.25`$ m), and the weir range ($`h_1 < D`$). Because the downstream head is
+set with $`d_c`$, $`Q(h_1)`$ has no dip just above $`h_1 = D`$ and is monotonic.
+
+**Step cap.** The volume sent in one step is limited to the volume that fills half of the difference of the representative levels
+on the two sides, $`\lvert Q \rvert \le 0.5\,A_h\,\lvert \eta_u - \eta_d \rvert/\Delta t`$ (a stabilisation original to ENCflow
+that prevents back-and-forth oscillation; developer.md §22). $`A_h = A_{in} A_{out}/(A_{in} + A_{out})`$ is an area made from the
+effective plan areas of the two cell groups; here both sides are one cell (100 m²), so $`A_h`$ = 50 m². With Δt = 0.5 s the cap is
+still 21 m³/s after 4 hours, so it never acts.
+
+**Recovering the discharge.** The downstream column removes all water, so the only loss of water from the domain is the culvert
+discharge. S in `Log.txt` is the mean depth over all 132 cells ($`A_{total}`$ = 13200 m², including the embankment and the
+downstream column), so rows k and k + 1, 2 minutes apart, give the mean discharge of the interval and the tank-mean depth at the
+middle of the interval.
+
+```math
+Q_k = -A_{total}\,\frac{S_{k+1} - S_k}{t_{k+1} - t_k},
+\qquad
+\bar h_{1,k} = \frac{A_{total}}{A_{up}}\,\frac{S_k + S_{k+1}}{2}
+```
+
+The discharge law is evaluated with the level of one representative cell, so $`Q_k`$ departs from the law $`Q(\bar h_{1,k})`$ by the
+slope and sloshing of the water surface in the tank. The target discharge Qtarget of the ledger and the level ref_in of the
+representative cell are values of the same step, so they should match the law to the printed digits.
+
+**Drain curve.** If the water surface of the tank is taken as level, the change of $`h_1`$ with time follows an ordinary
+differential equation. `Fig.py` solves it with the fourth-order Runge–Kutta method and a 1 s step (Figure 2 (c) and (d)).
+
+```math
+A_{up}\,\frac{dh_1}{dt} = -Q(h_1),
+\qquad
+h_1(0) = 3\ \mathrm{m}
+```
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`B`$, $`D`$ | Width and height of the culvert (1, 1) | m |
+| $`\eta_u`$, $`\eta_d`$ | Water levels of the representative cells on the inlet and outlet sides ($`\eta_d`$ here is the ground 0 of a dry cell) | m |
+| $`h_1`$ | Upstream depth $`\eta_u - z_{in}`$ | m |
+| $`z_{in}`$, $`z_{out}`$ | Inlet and outlet inverts (0, 0) | m |
+| $`d_c`$ | Critical depth of the rectangular section for the weir discharge | m |
+| $`c_e`$, $`f_L`$ | Entrance loss coefficient (0.5) and pipe friction loss (0 with L = 0) | − |
+| $`C_p`$ | Discharge coefficient of the pipe | $`\mathrm{m^{5/2}\,s^{-1}}`$ |
+| $`A_h`$ | Area $`A_{in} A_{out}/(A_{in} + A_{out})`$ made from the effective plan areas $`A_{in}`$, $`A_{out}`$ of the two cell groups | m² |
+| $`S`$ | Mean depth over all cells in `Log.txt` | m |
+| $`A_{total}`$, $`A_{up}`$ | Areas of all cells and of the upstream tank (13200, 11000) | m² |
+
+## Pass criteria
+
+`Run.sh` makes one judgement.
+
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared with
+the number at the same position in `reference/Log.txt`. Column 4 (Runge) is not compared (`SKIPCOLS=4`). $`a`$ is the computed
+value, $`b`$ the reference value and $`q`$ the last printed digit of that number (S $`10^{-14}`$ m; Cn_max, h_max and V_max
+$`10^{-4}`$, and so on). The case passes when every number satisfies the following (`ULP=0`: all printed digits agree) and the
+non-numeric items such as times and the numbers of rows and columns agree.
+
+```math
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
+```
+
+If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable. `Run_MPI.sh N` compares a run on N ranks
+(default 2) with the same serial reference under the same condition (`ULP=0`). The comparison with the discharge law (Figure 2) and
+the ledger `culvert0001.csv` are not part of the judgement.
+
+## Results
+
+![Results: discharge and upstream depth, relative difference from the law, upstream depth over time, depth differences](figs/law.png)
+
+**Figure 2** Results. (a) Discharge and upstream depth. Circles are the discharge recovered every 2 minutes from S in `Log.txt`
+(horizontal axis: tank-mean depth), dots are the target discharge of the ledger (horizontal axis: depth of the representative
+cell; thinned to every 3 minutes), and the black line is the discharge law. (b) Relative difference from the law (not judged).
+(c) Upstream depth over time. The thick grey line is the drain curve of a level tank solved with the discharge law. (d) Depth
+differences: representative cell − tank mean (instantaneous values of the ledger every minute) and tank mean − drain curve.
+
+| Criterion | Quantity compared | Result |
+|---|---|---|
+| 1. Agreement with the reference | 121 rows of `Log.txt` (without column 4) | All digits agree (`PASS: result/Log.txt (identical)`) |
+
+| Tank-mean depth $`\bar h_1`$ (m) | Range | Discharge recovered from S (m³/s) | Discharge law (m³/s) | Relative difference |
+|---|---|---|---|---|
+| 2.5054 | Pipe | 4.4345 | 4.4352 | −0.016 % |
+| 1.5093 | Pipe | 2.6483 | 2.6492 | −0.035 % |
+| 1.0064 | Submerged inlet, weir formula | 1.5635 | 1.5644 | −0.057 % |
+| 0.5986 | Weir | 0.7172 | 0.7177 | −0.067 % |
+| All 120 intervals | Pipe 45, submerged weir 13, weir 62 | 5.075 → 0.440 | | −0.098 to +0.055 % |
+
+- Criterion 1 passes.
+- The recovered discharge is smaller than in the previous interval in all 120 intervals and decreases monotonically from
+  5.075 m³/s ($`\bar h_1`$ = 2.972 m) to 0.440 m³/s (0.433 m). There is no dip just above $`h_1 = D`$.
+- The target discharge of the ledger matches the discharge law computed with the level of the representative cell in the same step
+  within a relative $`8.3 \times 10^{-8}`$ (the ledger prints 8 significant digits). The culvert sets its discharge exactly by the
+  law.
+- The difference between the recovered discharge and the law (tank-mean depth) is, by range, −0.050 to +0.055 % in the pipe range,
+  −0.098 to −0.052 % with the submerged weir, and −0.070 to −0.049 % in the weir range. In the weir range it is always smaller than
+  the law because the representative cell sits on the water surface that falls towards the inlet and, after 180 minutes, is 0.1–0.3
+  mm lower than the tank mean (Figure 2 (d); with the weir formula $`\Delta Q/Q = 1.5\,\Delta h_1/h_1`$, so at $`h_1`$ = 0.6 m,
+  −0.2 mm corresponds to −0.05 %).
+- The largest difference, −0.098 %, is in the interval from 90 to 92 minutes that contains the crossing $`h_1`$ = 1.25 m of the two
+  formulas (the kink of the law). The scatter of the difference in the pipe range comes mainly from the sloshing of the level of
+  the representative cell. That level oscillates around the tank mean by −5.5 to +10.6 mm in the first 10 minutes, −8.1 to +2.7 mm
+  from 10 to 30 minutes and −2.0 to +1.0 mm from 60 to 120 minutes (the ledger holds instantaneous values every minute, so
+  oscillations with shorter periods appear aliased).
+- The tank-mean depth matches the drain curve within 0.3 mm (the difference is largest at 146 minutes, with the tank mean higher,
+  because the discharge is slightly smaller than the law). After 4 hours the tank-mean depth is 0.4301 m and the drain curve
+  0.4299 m.
+- The cumulative volume V of the ledger is 28268.7 m³ after 4 hours, equal to the decrease of S × $`A_{total}`$ = 28268.7 m³ (86 %
+  of the initial 33000 m³). All water that enters the downstream column leaves the domain.
+- The depth ref_in of the representative cell falls below 2 m at 43 minutes, 1.25 m at 91 minutes (from the pipe formula to the weir
+  formula), D = 1 m at 116 minutes (the top of the inlet emerges above the water surface) and 0.5 m at 214 minutes, and is 0.430 m
+  after 4 hours.
+
+## Limitations
+
+- The only judgement is the agreement with the reference. The difference from the law, the monotonicity and the drain curve are
+  not judged by `Run.sh` (they are seen in Figure 2). If the discharge law changes, the case passes once the reference is
+  regenerated.
+- Because the downstream side is dry, submerged overflow ($`h_2/h_1 \ge 2/3`$), a submerged outlet
+  ($`\eta_d > z_{out} + (d_c + D)/2`$), pipe friction ($`L > 0`$) and the step cap are not exercised. Reverse flow is used by
+  [test/wqstruct](../../wqstruct/en/README.md), the weir coefficient `culv_cw` and the gate rule by
+  [test/floors](../../floors/en/README.md), and debris accumulation at the inlet by configuration 6 of
+  [test/driftwood](../../driftwood/en/README.md).
+- The discharge law is evaluated with the level of one representative cell, so it is smaller than a discharge measured with the
+  depth away from the inlet by the drawdown towards the inlet (0.05–0.07 % here with Δx = 10 m; the size depends on the grid and
+  the discharge).
+- The coefficients (0.35 of the weir, $`c_e`$ = 0.5) are empirical values, and this case only checks that the flow follows the
+  formulas. It is not compared with discharges of real culverts.
+- The transfer is done outside the momentum equations, so it is not included in the fluxes of flux lines (the discharge is read
+  from the ledger; developer.md §22).
+
+## How to run
+
+```
+make
+./Run.sh            # serial (about 6 s of CPU on 1 thread); compares Log.txt with the reference (ULP = 0)
+./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
+python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English versions in en/figs/)
+```
+
+The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md). This
+case is not run in CI.
 
 | File | Contents |
 |---|---|
-| `param.txt` | The case above (with a reference) |
-| `make_init.py` | Regenerates the 3 files in `data_culvert/` |
-| `Fig.py` | The figure `en/figs/law.png` below (`python3 Fig.py en`; `figs/law.png` is the Japanese version) and the numbers in the findings |
+| `param.txt` | The configuration (with a reference) |
+| `data_culvert/` | Ground `z.txt`, initial depth `hinit.txt` and the stage cells `stage.txt` |
+| `make_init.py` | Script that writes `data_culvert/` (the data are committed) |
+| `Run.sh`, `Run_MPI.sh` | Run and comparison with the reference |
+| `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
+| `Fig.py` | Figures 1 and 2 (the setup from `param.txt` and `data_culvert/`, the results from `result/`) |
+| `result/` | Results (`Log.txt`, the culvert ledger `structures/culvert0001.csv`, the fields at the start and after 4 hours) |
 
-## Running
+## Related documents
 
-```bash
-make
-./Run.sh          # compare Log.txt with the reference (ULP = 0, excluding the Runge column)
-./Run_MPI.sh 4
-python3 Fig.py en # en/figs/law.png
-```
+- [Internal hydraulic structures](../../../docs/en/users_guide/structure.md) — settings of the culvert (`&list_struct_culvert`) and the discharge ledger
+- [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §1 and §2 — Honma's weir formula and the three ranges of the culvert
+- developer.md §22 (the family of internal hydraulic structures: the culvert discharge law, the equalisation cap and known compromises)
+- [test/floors](../../floors/en/README.md), [test/wqstruct](../../wqstruct/en/README.md), [test/driftwood](../../driftwood/en/README.md)
 
-## Figures
+## References
 
-![Recovered discharge and the discharge law](figs/law.png)
-
-The red dots are the computed discharge recovered from differences of S, and
-the black line is the discharge law $`Q = \min(Q_w, Q_p)`$ (h₁ ≥ D). Because
-the pipe formula takes the downstream head at the outlet invert +
-(d_c + D)/2, it starts almost continuously from the weir discharge at
-h₁ = D, where the inlet submerges, and acts as the upper bound from about
-h₁ ≈ 1.3D upward.
-
-## Findings
-
-| h₁ (m) | Computed Q (m³/s) | Discharge-law Q (m³/s) | Difference |
-|---|---|---|---|
-| 2.505 | 4.435 | 4.435 | 0.0 % |
-| 1.509 | 2.648 | 2.649 | 0.0 % |
-| 1.006 | 1.563 | 1.565 | −0.1 % |
-| 0.599 | 0.717 | 0.718 | −0.1 % |
-
-- The recovered Q decreases monotonically over the whole range as h₁ falls,
-  with no dip just above the crown (h₁ = 1.0–1.1 m). (Under the reference
-  before the revision it dropped from 1.60 to 0.51 m³/s at h₁ = 1.02 m.)
-- The difference of 0.1 % or less from the discharge law comes from the
-  difference between the water level of the representative cell (10, 6) and
-  the basin-mean water level (the local water-surface gradient caused by the
-  drainage).
-- np = 1, 2, 4 are bit-identical to the serial reference (ULP = 0).
+[^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
+[^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)

@@ -87,17 +87,19 @@ $`d_c = \min\!\left(D, (Q_w^2/gB^2)^{1/3}\right)`$, obtained explicitly
 without iteration. As the barrel approaches capacity $`d_c \to D`$ and the
 reference returns to the crown, and right after the inlet submerges
 (h₁ = D) $`Q_p \approx Q_w`$, so the three regimes join smoothly through
-$`\min`$ (panel (b); [test/culvert](../../../test/culvert/en/README.md) checks that the
-recovered discharge is monotonic). Before 2026-10-12 the crown was used
+$`\min`$ (panel (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
+discharge recovered from the depth decreases monotonically with no dip just above $`h_1 = D`$, as the
+case's figure shows; the case judges only agreement with its reference). Before 2026-10-12 the crown was used
 as the reference regardless of inlet submergence, so $`Q_p \to 0`$ right
 after the upstream level passed the crown and the discharge dipped
 temporarily (developer.md §22, Japanese). The gate opening (`culv_gate_rule`) is a linear multiplier of
 the discharge and the flap (`culv_flap`) blocks reverse flow; the order of
 evaluation is three regimes → opening → flap. In addition the transfer per
 step is capped at the volume that fills half of the representative level
-difference, $`|Q| \le 0.5\,A_h\,|\eta_u - \eta_d|/\Delta t`$ ($`A_h`$ is the
-harmonic mean of the effective plan areas Σgv·Δx·Δy of the two cell groups;
-the channel width fn_width is not included). The cap prevents back-and-forth
+difference, $`|Q| \le 0.5\,A_h\,|\eta_u - \eta_d|/\Delta t`$ ($`A_h = A_{in}A_{out}/(A_{in} + A_{out})`$,
+where $`A_{in}`$ and $`A_{out}`$ are the effective plan areas Σgv·Δx·Δy of the two cell groups;
+the volume that levels the two sides is $`A_h\,|\eta_u - \eta_d|`$, and $`A_h`$ is half the harmonic
+mean; the channel width fn_width is not included). The cap prevents back-and-forth
 oscillation at coarse Δt (developer.md §22, Japanese).
 
 **Loss of driftwood jammed at the inlet (`culv_jam = 1`).** When the [Driftwood](driftwood.md)
