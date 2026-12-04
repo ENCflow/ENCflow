@@ -60,11 +60,7 @@ nest_twin
 nhbore
 nhbottom
 nhbreak
-nhcurrent
 nhshelf
-nhsolitary
-nhwave
-nhwave_nh
 paddy
 prmap
 pump

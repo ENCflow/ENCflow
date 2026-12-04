@@ -64,7 +64,7 @@ On a grid with $`\Delta x > 1.7H`$ the correction is buried in numerical
 dispersion and meaningless; **practical use assumes $`\Delta x \lesssim H/2`$**
 (for a tsunami running up a 10 m deep river, $`\Delta x \approx`$ 2.5–5 m).
 The cost is set by this resolution requirement rather than by the solver.
-The measured numerical dispersion of the ENC grid ([test/nhwave](../../../test/nhwave/en/README.md)) is 0.3–0.8%
+The measured numerical dispersion of the ENC grid ([test/nhwave](../../../test/nhwave/en/README.md)) is +0.07 to +0.33% in the period relative to the continuous theory
 ($`k\Delta x`$ = 0.13–0.18), clearly distinguishable from the target of the
 one-layer model (12% at $`kH = 1`$).
 
@@ -167,7 +167,7 @@ profile is not worse, and it needs only one scalar, so **the linear profile
 $`\beta = h^2/4`$ is used**. On a uniform current $`U_0`$ the relation becomes
 $`(\omega - U_0 k)^2 = gHk^2/(1 + (kH)^2/4)`$, consistent with applying the
 filter to the total acceleration including advection (confirmed numerically
-in [test/nhcurrent](../../../test/nhcurrent/en/README.md)).
+with the current in [test/nhcurrent](../../../test/nhcurrent/en/README.md)).
 
 ## 3. Algorithm: projection at the end of the step (fractional step)
 
@@ -222,15 +222,15 @@ where $`h_e`$ is exactly the edge depth the momentum equation used for its
 face flux. In the one-dimensional flat-bed linear analysis the semi-discrete
 dispersion relation is **exactly**
 $`\omega^2 = gH\Lambda/(1 + \beta\Lambda)`$ ($`\Lambda`$: eigenvalue of the
-discrete Laplacian); in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) the periods for $`kH`$ = 0.25–2 match
-the theory within ±0.2%.
+discrete Laplacian); in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) the periods of the middle row for $`kH`$ = 0.25–2 match
+the theory within 0.12%.
 
 **Solver.** `nh_solver = 2` (CG, default) or 1 (Jacobi). Because of the
 identity term the condition number $`\kappa \approx 1 + 2\varepsilon`$
 ($`\varepsilon = \beta\Lambda_{\max} \approx 2.83\,\beta/\Delta x^2`$) does
 not depend on the number of cells, and CG converges in 10–80 iterations.
-Jacobi converges slowly for $`\Delta x \ll H`$ (not converged after 500 sweeps
-at $`\Delta x = H/8`$) and is kept for comparison. Inner products are
+Jacobi converges slowly for $`\Delta x \ll H`$ (416 sweeps on average
+at $`\Delta x = H/8`$, with some steps stopping at the cap of 500) and is kept for comparison. Inner products are
 deterministic sums of row partial sums in a fixed order, so **with a single
 thread (`OMP_NUM_THREADS=1`) the results are bitwise identical for any
 number of MPI ranks**. With **several OpenMP threads, however, the order of
@@ -252,8 +252,8 @@ developer.md §69, plan §4). An elliptic correction acts on the neighbourhood
 simultaneously, so it has to be iterated.
 
 **Cost.** Solved on the whole domain, the standing-wave test ([test/nhwave_nh](../../../test/nhwave_nh/en/README.md);$`10^4`$ cells,
-45 CG iterations per step) takes about three times the wall-clock time of
-the hydrostatic run. With the active set (§5) the regions of long waves,
+48 CG iterations per step on average) takes about 1.3 times the CPU time of
+the hydrostatic run (one thread). With the active set (§5) the regions of long waves,
 steady flow and inundation carry no cost.
 
 ## 4. Where the correction degrades to hydrostatic (mask)
@@ -484,7 +484,7 @@ defaults is given here.
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
 | nh_hmin | 0.1 m | cells shallower than this stay hydrostatic | **empirical** wet/dry fronts, very shallow water and bores after breaking are left to the momentum-conservative advection as bores (§4). Must exceed dd |
-| nh_solver | 2 (CG) | iterative solver | **verification case** in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) CG converges in 10–80 iterations while Jacobi has not converged after 500 sweeps at $`\Delta x = H/8`$ (§3) |
+| nh_solver | 2 (CG) | iterative solver | **verification case** in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) CG converges in 10–80 iterations while Jacobi takes 416 sweeps on average at $`\Delta x = H/8`$ (some steps stop at the cap of 500; §3) |
 | nh_tol / nh_itmax | 1e-6 / 500 | convergence criterion and iteration cap | **numerical** the condition number does not depend on the number of cells ($`\kappa \approx 1 + 2\varepsilon`$), so the cap is generous (§3) |
 | nh_bc_margin / nh_margin / nh_break_margin | 0 (automatic $`\lceil 2H/\Delta x\rceil`$) | margin around forced boundaries, seeds and breaking cells | **derived** four times the e-folding distance $`H/2`$ of the Green function (§5); in the hump-wave test the margins 4 / 8 / 16 cells differ by 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | detection threshold of the active set (dispersion ratio $`\chi`$) | **derived** from the dispersion relation of §2: the value of $`(kH)^2/4 / (1 + (kH)^2/4)`$ at a 3% phase-speed difference from hydrostatic |
@@ -501,11 +501,11 @@ in the READMEs):
 
 | Case | Content | Key result |
 |---|---|---|
-| [nhwave](../../../test/nhwave/en/README.md) / [nhwave_nh](../../../test/nhwave_nh/en/README.md) | standing waves in a closed basin | hydrostatic numerical dispersion < 1%; non-hydrostatic periods within ±0.2% of theory ($`kH`$ = 0.25–2) |
-| [nhsolitary](../../../test/nhsolitary/en/README.md) | propagation of a solitary wave | after 60 s the shape RMS is 2.9%, speed −0.8%; hydrostatic turns into a bore |
+| [nhwave](../../../test/nhwave/en/README.md) / [nhwave_nh](../../../test/nhwave_nh/en/README.md) | standing waves in a closed basin | hydrostatic numerical dispersion < 1%; non-hydrostatic periods within 0.12% of theory (middle row; $`kH`$ = 0.25–2) |
+| [nhsolitary](../../../test/nhsolitary/en/README.md) | propagation of a solitary wave | after 60 s the shape RMS is 3.3%, speed +0.14%; hydrostatic turns into a bore |
 | [nhbore](../../../test/nhbore/en/README.md) | undular bore splitting from a step | the leading wave approaches the KdV asymptote $`2a`$ monotonically[^gurevich74]; exceeds 2 for $`a/H = 0.2`$ (consistent with the fully nonlinear theory[^el06]) |
 | [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | fission into a leading soliton plus a train of 6; hydrostatic gives a bore with 1 crest |
-| [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | dispersion relation of the form $`(\omega - U_0k)^2`$ confirmed with and against the current (+1.4–2.5%) |
+| [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | dispersion relation of the form $`(\omega - U_0k)^2`$ confirmed with the current (non-hydrostatic wavenumber +1.2% from theory); non-hydrostatic against the current not confirmed |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
 | [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height within +3.9% of the exact solution; the acceleration term matters in the near field of the landslide |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells) matches the parent within 1e-10 |

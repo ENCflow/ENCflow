@@ -52,7 +52,7 @@ C 格子では長波展開が $`\omega^2 = gHk^2\,[1 - (k\Delta x)^2/12 + \cdots
 意味がなく、**実用は $`\Delta x \lesssim H/2`$ が前提**です(深さ 10 m の
 河川遡上津波なら $`\Delta x \approx`$ 2.5〜5 m)。計算コストはソルバより
 この解像度要件で決まります。ENC 格子の数値分散の実測([test/nhwave](../../test/nhwave/README.md))は
-0.3〜0.8%($`k\Delta x`$ = 0.13〜0.18)で、1 層モデルの目標($`kH = 1`$ で
+周期で連続の理論の +0.07〜+0.33%($`k\Delta x`$ = 0.13〜0.18)で、1 層モデルの目標($`kH = 1`$ で
 12%)と明確に区別できます。
 
 ## 2. 1 層非静水圧モデルの方程式
@@ -142,7 +142,7 @@ $`1/(1 + (kH)^2/3)`$)[^jeschke17]は $`kH \le 1`$ では精度が高い
 劣らず、スカラー 1 個で済むため、**線形分布 $`\beta = h^2/4`$ を採って
 います**。一様流 $`U_0`$ の上では $`(\omega - U_0 k)^2 = gHk^2/(1 + (kH)^2/4)`$
 となり、移流を含む全加速度にフィルタを掛ける方針と整合します
-([test/nhcurrent](../../test/nhcurrent/README.md) で数値確認)。
+([test/nhcurrent](../../test/nhcurrent/README.md) の順流で数値確認)。
 
 ## 3. アルゴリズム — ステップ末尾の射影(fractional step)
 
@@ -189,12 +189,12 @@ mn_e = u^{n+1}_e\,h_e
 $`h_e`$ は運動方程式が面流束に使ったエッジ水深そのものです。1 次元・
 平坦床の線形解析では、半離散の分散関係が $`\omega^2 = gH\Lambda/(1 + \beta\Lambda)`$
 ($`\Lambda`$: 離散ラプラシアンの固有値)に**厳密に**一致します
-([test/nhwave_nh](../../test/nhwave_nh/README.md) で $`kH`$ = 0.25〜2 の周期が理論に ±0.2%)。
+([test/nhwave_nh](../../test/nhwave_nh/README.md) で $`kH`$ = 0.25〜2 の中央の行の周期が理論に 0.12% 以内)。
 
 **ソルバ。** `nh_solver = 2`(CG。既定)と 1(Jacobi)。恒等項があるため
 条件数は $`\kappa \approx 1 + 2\varepsilon`$($`\varepsilon = \beta\Lambda_{\max} \approx 2.83\,\beta/\Delta x^2`$)で格子数に依存せず、CG は 10〜80 反復で
 収束します。Jacobi は $`\Delta x \ll H`$ で収束が遅く($`\Delta x = H/8`$ で
-500 掃引でも未収束)比較用です。内積は行ごとの部分和を決まった順序で
+平均 416 掃引、上限 500 で止まるステップもある)比較用です。内積は行ごとの部分和を決まった順序で
 足す決定的総和で、**単一スレッド(`OMP_NUM_THREADS=1`)なら MPI ランク数に
 よらず結果はビット単位で同一**です。一方、**OpenMP の複数スレッド実行では
 ソルバ内の reduction の順序が実行間で変わり、結果が最終桁で揺れることが
@@ -210,8 +210,8 @@ $`\Delta x \lesssim H/2`$ では目標の補正量の 1/3〜1/9 しか出ない(
 developer.md §69、plan §4)。楕円型の補正は 1 点の変化が近傍に同時に
 効くため、反復で解くしかありません。
 
-**コスト。** 全域で解く場合、定在波の試験([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、CG 45 反復/
-ステップ)で壁時計は静水圧の約 3 倍です。活性集合(§5)で解く範囲を
+**コスト。** 全域で解く場合、定在波の試験([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、CG 平均 48 反復/
+ステップ)で CPU 時間は静水圧の約 1.3 倍です(1 スレッド)。活性集合(§5)で解く範囲を
 限ると、長波・定常流・氾濫の領域にはコストが乗りません。
 
 ## 4. 静水圧に退化させる場所(マスク)
@@ -413,7 +413,7 @@ $`z`$ との 2 階差分(1 ステップ遅れ。$`z`$ を動かすすべての�
 | パラメータ | 既定 | 意味 | 根拠 |
 |---|---:|---|---|
 | nh_hmin | 0.1 m | この水深未満は静水圧のまま | **経験値** 乾湿前縁・極浅水・砕波後の段波を運動量保存形移流の段波として扱う(§4)。dd より大きい値 |
-| nh_solver | 2(CG) | 反復ソルバ | **検証ケース** [test/nhwave_nh](../../test/nhwave_nh/README.md) で CG は 10〜80 反復、Jacobi は $`\Delta x = H/8`$ で 500 掃引でも未収束(§3) |
+| nh_solver | 2(CG) | 反復ソルバ | **検証ケース** [test/nhwave_nh](../../test/nhwave_nh/README.md) で CG は 10〜80 反復、Jacobi は $`\Delta x = H/8`$ で平均 416 掃引(上限 500 で止まるステップもある。§3) |
 | nh_tol / nh_itmax | 1e-6 / 500 | 収束判定・反復上限 | **数値設定** 条件数が格子数に依らない($`\kappa \approx 1 + 2\varepsilon`$)ため余裕のある上限(§3) |
 | nh_bc_margin / nh_margin / nh_break_margin | 0(自動 $`\lceil 2H/\Delta x\rceil`$) | 強制境界・種・砕波セルの周りの縁幅 | **導出** Green 関数の e 倍減衰距離 $`H/2`$ の 4 倍(§5)。盛り上がり波の試験で縁 4 / 8 / 16 セルの差 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | 活性集合の検出閾値(分散比 $`\chi`$) | **導出** §2 の分散関係から: 静水圧との位相速度差 3% に相当する $`(kH)^2/4 / (1 + (kH)^2/4)`$ の値 |
@@ -429,11 +429,11 @@ $`z`$ との 2 階差分(1 ステップ遅れ。$`z`$ を動かすすべての�
 
 | ケース | 内容 | 要点 |
 |---|---|---|
-| [nhwave](../../test/nhwave/README.md) / [nhwave_nh](../../test/nhwave_nh/README.md) | 閉水槽の定在波 | 静水圧の数値分散 < 1%。非静水圧の周期が理論に ±0.2%($`kH`$ = 0.25〜2) |
-| [nhsolitary](../../test/nhsolitary/README.md) | 孤立波の伝播 | 60 s で波形 RMS 2.9%、速度 −0.8%。静水圧は段波化 |
+| [nhwave](../../test/nhwave/README.md) / [nhwave_nh](../../test/nhwave_nh/README.md) | 閉水槽の定在波 | 静水圧の数値分散 < 1%。非静水圧の周期が理論に 0.12% 以内(中央の行。$`kH`$ = 0.25〜2) |
+| [nhsolitary](../../test/nhsolitary/README.md) | 孤立波の伝播 | 60 s で波形 RMS 3.3%、速度 +0.14%。静水圧は段波化 |
 | [nhbore](../../test/nhbore/README.md) | 段差から分裂する undular bore | 先頭波が KdV の漸近値 $`2a`$ に単調に近づく[^gurevich74]。$`a/H = 0.2`$ では 2 を超える(完全非線形理論[^el06]と整合) |
 | [nhshelf](../../test/nhshelf/README.md) | 棚に乗り上げる孤立波 | 先頭ソリトン+後続 6 山に分裂。静水圧は段波 1 山 |
-| [nhcurrent](../../test/nhcurrent/README.md) | 一様流上の線形波 | $`(\omega - U_0k)^2`$ 型の分散関係を順流・逆流で確認(+1.4〜2.5%) |
+| [nhcurrent](../../test/nhcurrent/README.md) | 一様流上の線形波 | $`(\omega - U_0k)^2`$ 型の分散関係を順流で確認(非静水圧の波数が理論に +1.2%)。逆流の非静水圧は未確認 |
 | [nhbreak](../../test/nhbreak/README.md) | 砕波性孤立波の遡上 | §6 の表 |
 | [nhbottom](../../test/nhbottom/README.md) | 規定隆起と海底地滑り | 先頭波高が厳密解に +3.9%。地滑りの近地波形で加速度項の効果が大きい |
 | [nest_identity](../../test/nest_identity/README.md) | ネストの親子一致 | 非静水圧の子(帯 = 親の $`\phi`$ の既知セル)の内部が親と 1e-10 以内で一致 |

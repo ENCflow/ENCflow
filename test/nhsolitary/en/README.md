@@ -1,84 +1,262 @@
-# test/nhsolitary — Propagation of a solitary wave (nonlinear verification of the non-hydrostatic correction)
+# test/nhsolitary — solitary wave in a flat channel (nonlinear verification of the one-layer non-hydrostatic correction)
 
 > English mirror of test/nhsolitary/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-docs/nonhydrostatic_plan.md §11 Phase 5 Test 3 (in Japanese). A Boussinesq-type
-solitary wave with H = 1 m and a/H = 0.1 (η = a sech²(k_s(x − x0)),
-u = cη/(H+η); user routine `wave_solitary`) is placed in a flat-bed,
-frictionless, wall-bounded channel (300 m × 8 m, Δx = Δy = 0.25 m = H/4,
-32 rows) and propagated for 60 s.
+A solitary wave of amplitude a/H = 0.1 on a depth H = 1 m is placed in a long channel (300 m × 8 m) with a flat,
+frictionless bed and walls on all four sides, and propagated for 60 s with the one-layer non-hydrostatic correction
+(`f_nonhydrostatic = 1`); `Log.txt` is compared with the reference: a regression test. The speed of the crest is also
+compared with the theoretical speed of a solitary wave, $`c = \sqrt{g(H+a)}`$, and the profile after 60 s with the
+initial profile. The model equations are in [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md).
 
-- `./Run.sh` / `./Run_MPI.sh N`: regression test of param.txt
-  (f_nonhydrostatic=1, CG) (Log.txt; the Runge column excluded).
-- After running `./encflow param_h.txt` (hydrostatic) and
-  `./encflow param_a.txt` (active set), `./Solitary.py` tabulates, from the
-  central row of the depth distributions H00NN.txt, the crest position and
-  height, the propagation speed (linear regression), the preservation of the
-  waveform (RMS difference / a between the final waveform and the initial
-  waveform shifted by the crest displacement), and the amplitude of the
-  trailing waves.
+The serial run matches the reference in 61 rows to every digit, apart from the Runge column, which is not compared.
+The speed of the crest is 3.2878 m/s, +0.14 % from the theoretical 3.2831 m/s, and the difference between the profile
+after 60 s and the initial profile is 3.3 % of the amplitude in RMS. The crest grows to 1.076 times and leaves behind
+it waves of 3.6 % of the amplitude, because the initial KdV-type profile is wider than a solitary wave of the one-layer
+model (see Theory). In the hydrostatic configuration (`param_h.txt`; not judged) the front steepens into a bore, and the
+crest drops to 0.86 times by 60 s.
 
-## Figures
+## Setup
 
-![Propagation of the solitary wave: evolution of the water surface and crest height](figs/profiles.png)
+![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.png)
 
-The water surface η/a0 along the central row overlaid every 20 s (top:
-non-hydrostatic, middle: hydrostatic) and the crest height a(t)/a0 (bottom).
-The non-hydrostatic wave keeps its shape as it travels; the hydrostatic one
-steepens at its front into a bore and decays. `./Fig.py en` generates `en/figs/profiles.png` (`figs/profiles.png` is the Japanese version).
+**Figure 1** Setup. (a) Plan (drawn stretched across the width). The initial water level $`\eta/a`$ is uniform in y;
+the dashed lines are the positions of the crest at 20, 40 and 60 s when it moves at the theoretical speed. P1–P3 are
+probes. (b) Longitudinal section (water surface at true scale). (c) Close-up of the initial wave. The cell values
+(steps) and the formula overlap, and the width of the wave, $`2/k`$ = 7.3 m, spans 29 cells. (d) Cross-section. Of the
+32 rows, the 2 rows next to the walls (orange) lack diagonal edges. The probes are in row 16 from the north and
+`Solitary.py` reads row 17 (both are middle rows).
 
-## Findings (2026-10-12; the hydrostatic row is the value of 2026-10-24 with f_hcap_upwind = 2)
+| Item | Value |
+|---|---|
+| Domain | 300 m × 8 m, Δx = Δy = 0.25 m = H/4 (1200 × 32 cells) |
+| Topography, roughness | flat bed z = 0, frictionless |
+| Boundaries | walls on all 4 sides (no boundary conditions specified) |
+| Initial state | on a depth H = 1 m, a solitary wave at x₀ = 50 m, $`\eta = a\,\mathrm{sech}^2 k(x - x_0)`$ (a = 0.1 m, $`k = \sqrt{3a/(4H^3)}`$ = 0.274 /m), with velocity $`u = c\eta/(H + \eta)`$ (c = 3.283 m/s), v = 0. User routine `wave_solitary` (`solitary_profile` in `src/user_initial.f90`) |
+| Computation | Δt = 0.02 s (largest Courant number 0.29), 60 s. Adaptive Runge–Kutta, `f_hcap_upwind = 0` |
+| Non-hydrostatic correction | one layer (`f_nonhydrostatic = 1`, $`\beta = h^2/4`$), CG (`nh_solver = 2`), `nh_tol = 1e-6`. No active set; all cells are solved |
+| Output | `Log.txt` every 1 s, depth distributions `H00NN.txt` every 5 s, probes P1–P3 (x = 99.875, 199.875, 249.875 m) every 0.02 s |
 
-| Case | c_fit (m/s) | c_fit / √(g(H+a)) | a(60 s)/a0 | Waveform RMS/a | Trailing wave/a |
-|---|---:|---:|---:|---:|---:|
-| Non-hydrostatic (whole domain) | 3.288 | 1.001 | 1.076 | 0.033 | 0.036 |
-| Non-hydrostatic (active set, margin 8) | 3.288 | 1.001 | 1.076 | 0.033 | 0.036 |
-| Hydrostatic (f_hcap_upwind = 2) | 3.375 | 1.028 | 0.864 | 0.32 | 0.23 |
+| Configuration | Difference | How to run | Judgement |
+|---|---|---|---|
+| `param.txt` | the table above | `./Run.sh` | `Log.txt` is compared with the reference |
+| `param_h.txt` | hydrostatic (`f_nonhydrostatic = 0`), `f_hcap_upwind = 2`, output `result_h/` | `./encflow param_h.txt` | none (control) |
+| `param_a.txt` | active set (`f_nh_adaptive = 1`, `nh_margin = 8`), output `result_a/` | `./encflow param_a.txt` | none |
 
-- In the one-layer NH model the solitary wave propagates keeping its shape
-  (RMS 3.3%). The KdV-type initial waveform is not an exact solution of the
-  one-layer model (dispersion coefficient 1/8; KdV has 1/6), so the width
-  adjusts slightly, leaving 3.6% trailing waves, and the amplitude is +7.6%.
-  The speed is +0.1% relative to √(g(H+a)).
-- The hydrostatic run has no dispersion, so the front steepens into a bore,
-  which dissipates and decays (amplitude 0.86 at 60 s, waveform RMS 32%).
-  param_h.txt specifies f_hcap_upwind = 2 (upstream depth), as nhbreak does,
-  to avoid the one-cell-wide spike at the bore front (§68.6, §68.7)
-  (2026-10-24). With the default 0 (two-sided average) a spike rises at the
-  front (amplitude 2.60 a0 at 60 s, RMS 0.44, trailing wave 0.57, c_fit
-  3.541 m/s), and the table up to 2026-10-24 carried those values. The NH run
-  (param.txt) stays at 0, since dispersion keeps the front from steepening
-  and no spike appears.
-- With dt halved (0.01 s) and without adaptive RK the speed is the same
-  (−0.02%; the amplitude is +3.1%).
-- **Effect of the channel width**: with 8 rows (width 2 m) the speed is
-  −3.6%, and still −1.7% at Δx = H/8. This is the ENC property that the
-  diagonal edges are missing in cells adjacent to a wall (the same origin as
-  Λ_wall/Λ_plane in the standing-wave test), and it is proportional to the
-  fraction of rows adjacent to a wall. Take a sufficient width when
-  discussing solitary-wave speed in a narrow channel (this case uses 32 rows,
-  giving 0.1%).
-- The active set is identical to the whole-domain solution in both the
-  probes and the crest positions (to the printed digits). Active cells
-  average 53%.
+`f_hcap_upwind = 2` in `param_h.txt` (the edge depth uses the upstream depth) avoids the one-cell-wide spike that
+stands at the front of a hydrostatic bore, as in [test/nhbreak](../../nhbreak/en/README.md) (developer.md §68.7).
+In the non-hydrostatic `param.txt`, dispersion keeps the front from steepening, so it stays at the default 0.
 
-- The change of the NH speed (3.256 → 3.288 m/s) and the growth of the spike
-  of the hydrostatic run with f_hcap_upwind = 0 (1.48 → 2.60 a0) are due to the
-  change of the default on 2026-10-18 (f_opening_dynamic = 2; developer.md
-  §68.38). With the former default 1 written explicitly (and hcap 0 for the
-  hydrostatic run), both the NH and the hydrostatic rows of the table of 10-12
-  (3.256 / 0.992 / 1.049 / 0.029 / 0.043 and 3.334 / 1.015 / 1.48 / 0.30 /
-  0.29) are reproduced (confirmed 2026-10-24).
+## Theory
 
-## Effect of the bottom-slope terms (f_nh_slope=1, Version 2) on a flat bed (2026-10-12)
+**Solitary wave.** The KdV equation[^kdv95], which expresses the balance between weak nonlinearity and weak
+dispersion, reads as follows for a wave travelling in the positive x direction over a flat bed; $`\gamma = 1/6`$ is the
+dispersion coefficient of surface waves. Its solitary-wave solution travels at a constant speed without changing
+shape.
 
-| Case | c_fit / √(g(H+a)) | a(60 s)/a0 | Waveform RMS/a |
+```math
+\eta_t + c_0\,\eta_x + \frac{3c_0}{2H}\,\eta\,\eta_x + \gamma\,c_0 H^2\,\eta_{xxx} = 0,
+\qquad
+\eta = a\,\mathrm{sech}^2 k(x - ct),
+\quad
+k^2 = \frac{a}{8\gamma H^3},
+\quad
+c = c_0\Bigl(1 + \frac{a}{2H}\Bigr)
+```
+
+Here $`c_0 = \sqrt{gH}`$. With $`\gamma = 1/6`$, $`k^2 = 3a/(4H^3)`$, and the initial profile uses this width. The speed is
+compared with $`c = \sqrt{g(H+a)}`$ (equal to $`c_0(1 + a/(2H))`$ to first order in $`a/H`$; they differ by 0.11 % at
+a/H = 0.1). The velocity $`u = c\eta/(H+\eta)`$ follows from the continuity equation of a wave of permanent form,
+$`hu = c\eta`$.
+
+**Solitary wave of the one-layer model.** Expanding the linear dispersion relation of the one-layer non-hydrostatic
+correction, $`\omega^2 = gHk^2/(1 + (kH)^2/4)`$[^sz03], gives $`\omega \approx c_0 k\,(1 - (kH)^2/8)`$, so the dispersion
+coefficient is $`\gamma = 1/8`$ (the exact $`\omega^2 = gk\tanh kH`$[^dd91] gives $`1 - (kH)^2/6`$). In the KdV
+approximation, a solitary wave of the one-layer model of the same height has $`k^2 = a/H^3`$, narrower by a factor of
+$`\sqrt{4/3}`$. The initial profile is therefore not a solitary wave of the one-layer model, and it changes shape as it
+travels. The KdV initial-value problem can be solved by the inverse scattering method, and the heights of the solitary
+waves finally left by the initial $`a\,\mathrm{sech}^2 kx`$ are set by $`s`$ below[^dj89].
+
+```math
+s(s+1) = \frac{1}{3\gamma} = \frac{8}{3},
+\quad
+s = 1.208,
+\qquad
+\frac{a_1}{a} = 6\gamma s^2 = 1.094,
+\qquad
+\frac{a_2}{a} = 6\gamma (s - 1)^2 = 0.032
+```
+
+The leading solitary wave grows higher and narrower, to a height of 1.094 a, and a second solitary wave of height
+0.032 a and dispersive waves are left behind it. This estimate applies the classical KdV result to the dispersion
+coefficient of the one-layer model; it is specific to ENCflow and does not solve the model equations themselves.
+
+**Hydrostatic case.** Without dispersion, the deeper crest travels faster ($`\sqrt{gh} + u`$), and the front steepens
+into a bore. Energy is lost numerically at the front of the bore, and the crest drops.
+
+**Quantities compared.** From row 17 of the depth distributions `H00NN.txt` every 5 s, `Solitary.py` finds the crest
+position $`x_c`$ (parabolic interpolation through the largest cell $`i`$ and its two neighbours) and the height $`a(t)`$,
+and takes the least-squares slope of $`x_c`$ over 5–60 s as the speed $`c_{\rm fit}`$. The profile at 60 s is compared,
+within 15 m ahead of and behind the crest, with the initial profile shifted by the crest displacement $`s_x`$.
+
+```math
+x_c = x_i + \frac{\eta_{i-1} - \eta_{i+1}}{2(\eta_{i-1} - 2\eta_i + \eta_{i+1})}\,\Delta x,
+\qquad
+\frac{\mathrm{RMS}}{a_0} = \frac{1}{a_0}\sqrt{\frac{1}{N}\sum_{\lvert x_j - x_c\rvert < 15\,\mathrm{m}}\bigl(\eta(x_j, 60) - \eta(x_j - s_x, 0)\bigr)^2}
+```
+
+The trailing wave is the largest $`\lvert\eta\rvert`$ 15–60 m behind the crest at 60 s, divided by $`a_0`$. $`a_0`$ is the
+initial maximum in row 17 (0.0999 m; 0.1 % lower than a because the crest x₀ = 50 m lies on a cell boundary).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`\eta`$, $`h`$, $`u`$ | rise of the water level ($`h - H`$), depth, velocity in x | m, m, m/s |
+| $`H`$, $`g`$ | still-water depth (1), gravitational acceleration (9.8) | m, m/s² |
+| $`a`$, $`a_0`$, $`a(t)`$ | amplitude of the solitary wave (0.1), initial crest height in row 17, crest height at time t | m |
+| $`k`$ | width coefficient of the solitary wave | 1/m |
+| $`c`$, $`c_0`$, $`c_{\rm fit}`$ | speed of the solitary wave, $`\sqrt{gH}`$, computed speed of the crest | m/s |
+| $`\gamma`$ | dispersion coefficient (surface waves 1/6, one-layer model 1/8) | — |
+| $`s`$, $`a_1`$, $`a_2`$ | eigenvalue quantity of inverse scattering, heights of the leading and second solitary waves | —, m, m |
+| $`\beta`$ | $`h^2/4`$ (coefficient of the one-layer model) | m² |
+| $`x_c`$, $`s_x`$ | crest position, crest displacement over 0–60 s | m |
+
+## Pass criteria
+
+`Run.sh` compares the numbers in `result/Log.txt` with the numbers at the same positions in `reference/Log.txt`.
+$`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The test passes
+when every compared number satisfies the inequality below, and the non-numeric items such as the times and the
+numbers of rows and columns agree.
+
+```math
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+```
+
+The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge, is not compared
+(`SKIPCOLS=4`). If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
+as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same
+conditions. The comparison of the speed, height and profile with the theory is not part of the judgement (it is seen
+with `Solitary.py` and `Fig.py`).
+
+## Results
+
+![Results: evolution of the surface, profile at 60 s, crest height, crest position, difference from the reference](figs/profiles.png)
+
+**Figure 2** (a) The surface in row 17 divided by the initial height (0, 20, 40, 60 s), and the initial profile moved at
+the theoretical speed (dashed). (b) Close-up of the profile at 60 s. The dashed line is the initial profile shifted by
+the crest displacement, and the dotted line is a solitary wave of the one-layer model of the same height
+($`k^2 = a/H^3`$). The yellow band is the interval of the RMS difference of the profile, the grey band the interval of
+the trailing wave. (c) Crest height. The line is `h_max` of `Log.txt` (every 1 s), circles are row 17 and squares a
+row next to the wall (every 5 s). (d) Departure of the crest position from the position travelling at the theoretical
+speed. (e) The judged values: the largest difference from the reference in each column of `Log.txt` (in last printed
+digits). The grey band is the tolerance; open circles are columns not compared.
+
+| Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
-| V1 (param.txt) | 1.0014 | 1.076 | 0.033 |
-| V2, CG + Picard | 0.9920 | 1.045 | 0.028 |
-| V2, Jacobi | 0.9920 | 1.045 | 0.028 |
+| Difference of `Log.txt` from the reference | 0 digits (61 rows; the Runge column, not compared, differs by 1 digit in 7 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
+| Crest speed $`c_{\rm fit}`$ | 3.2878 m/s | $`\sqrt{g(H + a_0)}`$ = 3.2831 m/s | +0.14 % |
+| Crest height at 60 s $`a/a_0`$ | 1.076 | leading solitary wave of the one-layer KdV 1.094 | −1.6 % |
+| RMS difference of the profile at 60 s ÷ $`a_0`$ | 0.033 | 0 (permanent form) | |
+| Trailing wave ÷ $`a_0`$ | 0.036 | second solitary wave of the one-layer KdV 0.032 | |
+| Crest in the row next to the wall ÷ row 17 | 0.976 (60 s) | 1 (uniform in y) | −2.4 % |
+| Mean depth of the domain S | 1.00243432247780 m in all 61 rows | constant | 0 |
+| CG iterations | mean 29, max 30 per step | limit 500 | 0 steps not converged |
 
-The effect of the nonlinear term (φ/h)∇h that remains on a flat bed is
-small, and CG-Picard and Jacobi agree to 4 digits.
+The configurations outside `Run.sh` are run with `./encflow param_h.txt` and so on, and `python3 Solitary.py` gives
+the same quantities (not judged). Apart from `param_a.txt` and `param_h.txt`, they are `param.txt` with the line below
+added or rewritten.
+
+| Configuration | File, line changed | $`c_{\rm fit}/c_{\rm th}`$ | $`a/a_0`$ at 60 s | RMS difference ÷ $`a_0`$ | trailing wave ÷ $`a_0`$ | CG iterations (mean, max) | CPU |
+|---|---|---:|---:|---:|---:|---:|---:|
+| non-hydrostatic (`Run.sh`) | `param.txt` | 1.0014 | 1.076 | 0.033 | 0.036 | 29, 30 | 4 min 11 s |
+| active set | `param_a.txt` (`f_nh_adaptive = 1`) | 1.0014 | 1.076 | 0.034 | 0.036 | 29, 30 | 4 min 10 s |
+| bed-slope terms (Version 2) | `f_nh_slope = 1` | 1.0017 | 1.070 | 0.032 | 0.034 | 54, 55 | 5 min 1 s |
+| width 2 m (8 rows) | `ly = 2.0`, `ny = 8`, probe row 4 | 1.0029 | 1.118 | 0.047 | 0.054 | 26, 27 | 52 s |
+| hydrostatic | `param_h.txt` (`f_nonhydrostatic = 0`) | 1.0281 | 0.864 | 0.324 | 0.225 | — | 3 min 17 s |
+
+- **Speed.** The crest travels 197.4 m in 60 s and is 0.40 m (1.6 cells) ahead of the theoretical speed (Figure 2 (d)).
+  The speed increases with height: $`\sqrt{g(H+a)}`$ for the height at 60 s, 1.076 $`a_0`$, is +0.35 %, and the computed
+  +0.14 % lies between the theories for the initial height and for the height at 60 s.
+- **Shape.** The crest keeps growing (1.076 times at 60 s; `h_max` in `Log.txt` still rises by 0.0001 m per second at
+  60 s) and is on its way toward the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
+  the profile at 60 s is 0.305 /m, between the KdV solitary wave of the same height (0.284 /m) and the solitary wave of
+  the one-layer model (0.328 /m), so the wave is on its way to becoming narrower (derived quantity). The waves left
+  behind (0.036 $`a_0`$) are of the same order as the estimated second solitary wave (0.032 a).
+- **Row next to the wall.** The crest in the row next to the wall is 2.4 % lower than in row 17 (0.976–0.980 times over
+  5–60 s), and row 2 is 0.996–0.998 times (Figure 2 (c)). In the hydrostatic configuration these are 1.000–1.004 times,
+  so the non-hydrostatic correction lowers the wave in the wall row. `Solitary.py` and the probes read middle rows, so
+  this does not enter the speed, height and profile in the table. The lower non-hydrostatic waves in the rows along a
+  wall are being investigated in [open item 00af](../../../docs/handoff/00af.md).
+- **Hydrostatic.** The surface slope at the front reaches 7 times its initial value (0.14) at 20 s, and the crest first
+  rises to 1.16 $`a_0`$ around 18 s (`h_max` in `Log.txt`) and then drops to 0.86 $`a_0`$ at 60 s. The speed is +2.8 % and
+  the RMS difference of the profile 32 %.
+- **Active set.** On average 53 % of the cells are solved non-hydrostatically, and the difference from the run solving
+  the whole domain is 1 unit of the last printed digit (0.0001) in `Log.txt` and within 5×10⁻⁵ m in the probe water
+  levels. In a domain of this size the saving in iterations is offset by the cost of the selection, and the CPU time is
+  the same.
+- **Bed-slope terms (Version 2).** Even on a flat bed, the part of the pressure term $`(\phi/h)\nabla(h + 2z_b)`$ due to
+  the surface slope remains, so the results differ slightly from Version 1 (crest 1.070 $`a_0`$ at 60 s, RMS
+  difference 0.032; the equations are in [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §7).
+  CG moves the slope terms to the right-hand side by Picard iteration, so the iterations roughly double. Combined with
+  Jacobi (`nh_solver = 1`), the run stops at the first step with a floating-point exception (division by zero or
+  overflow), at the place in `src/m_swflow_enc_nh.f90` that assembles the right-hand side and the diagonal (the same
+  happens in the tank of [test/nhwave_nh](../../nhwave_nh/en/README.md)). The cause has not been investigated.
+
+## Limitations
+
+- Only one solitary wave with a/H = 0.1 on a flat bed with Δx = H/4 is tested. Fission over a shoaling bed is tested in
+  [test/nhshelf](../../nhshelf/en/README.md), the run-up of breaking waves in [test/nhbreak](../../nhbreak/en/README.md),
+  and the wave train separating from a step in [test/nhbore](../../nhbore/en/README.md). Convergence with the time step
+  and the grid spacing is not tested here.
+- The dispersion coefficient of the one-layer model is 1/8, smaller than the 1/6 of surface waves, so in the KdV
+  approximation a solitary wave of the same height is narrower by a factor of $`\sqrt{4/3}`$. If a laboratory solitary
+  wave (KdV-type profile) is given, its height changes by a few percent during the computation, and it leaves small
+  waves behind.
+- The wave in the row next to the wall is lower than in the middle rows (see Results). In a narrow channel, where the
+  wall rows are a large share, this also affects the wave in the middle rows. In a channel 2 m wide (8 rows), the crest
+  in the middle row at 60 s is 1.118 $`a_0`$, the speed +0.29 % and the RMS difference of the profile 0.047, departing
+  more from the one-layer solitary wave than in the 8 m width (1.076, +0.14 %, 0.033) (the wall rows are 0.977–0.982
+  times the middle row; the table in Results).
+- The judgement uses only the domain values in `Log.txt` every second (mean depth, and the maxima of depth and
+  velocity); the speed and shape are not judged.
+
+## How to run
+
+```
+make
+./Run.sh            # serial (CPU about 4 min with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run_MPI.sh 2      # MPI (2 ranks)
+python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+./encflow param_h.txt && ./encflow param_a.txt   # configurations outside Run.sh (not judged; CPU about 3 and 4 min)
+python3 Solitary.py # table of speed, height and profile for result, result_h and result_a
+```
+
+The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
+CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.sh`, and uses `load` and `analyze` of
+`Solitary.py`.
+
+| File | Contents |
+|---|---|
+| `param.txt` | the regression configuration (non-hydrostatic, 60 s) |
+| `param_h.txt`, `param_a.txt` | hydrostatic and active-set configurations (not judged) |
+| `Run.sh`, `Run_MPI.sh` | run and compare with the reference |
+| `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
+| `Solitary.py` | table of crest position and height, speed, RMS difference of the profile and trailing wave |
+| `Fig.py` | Figures 1 and 2 |
+| `result/` | results (`Log.txt`, depth distributions `H00NN.txt` and their times `FILENUMBER.csv`, probes `probes/`); the number of CG iterations is at the end of `Screen.log` |
+
+## Related documents
+
+- [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §1 (frequency dispersion), §2 (equations and dispersion relation of the one-layer model), §5 (active set), §7 (bed-slope terms)
+- [The shallow water equations](../../../docs/en/users_guide/shallow_water.md) §10 (limits of the hydrostatic approximation)
+- developer.md §69.3 (record of this test), §69.2 (active set), §69.5 (bed-slope terms), §68.7 (`f_hcap_upwind = 2`)
+- [test/nhwave_nh](../../nhwave_nh/en/README.md) (linear standing wave), [test/nhbore](../../nhbore/en/README.md), [test/nhshelf](../../nhshelf/en/README.md),
+  [test/nhbreak](../../nhbreak/en/README.md), [test/nhcurrent](../../nhcurrent/en/README.md)
+- [Open item 00af](../../../docs/handoff/00af.md) (lower non-hydrostatic waves in the rows along a wall)
+
+## References
+
+[^kdv95]: Korteweg, D. J. and de Vries, G. (1895): On the change of form of long waves advancing in a rectangular canal, and on a new type of long stationary waves. *Philosophical Magazine*, Series 5, 39, 422–443.
+[^sz03]: Stelling, G. S. and Zijlema, M. (2003): An accurate and efficient finite-difference algorithm for non-hydrostatic free-surface flow with application to wave propagation. *Int. J. Numer. Meth. Fluids*, 43, 1–23.
+[^dd91]: Dean, R. G. and Dalrymple, R. A. (1991): *Water Wave Mechanics for Engineers and Scientists*. World Scientific, Singapore. (the dispersion relation of surface waves, and the shallow- and deep-water classification)
+[^dj89]: Drazin, P. G. and Johnson, R. S. (1989): *Solitons: An Introduction*. Cambridge University Press, Cambridge. (the inverse scattering method for the KdV equation, and the solitary waves left by a sech² initial condition)

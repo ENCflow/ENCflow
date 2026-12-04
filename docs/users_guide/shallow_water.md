@@ -627,7 +627,7 @@ ENCflow には、上下方向の加速を 1 層で近似して圧力を補正す
 |---|---|
 | [tutorials/wave の補足](../../tutorials/wave/README.md#補足-波面の振動の正体--格子の細分と物理分散) | 同じ水槽の波を、静水圧と非静水圧で解いた違い。数値分散と物理の分散の区別 |
 | [test/nhwave](../../test/nhwave/README.md)・[test/nhwave_nh](../../test/nhwave_nh/README.md) | 定在波の周期。波長が水深の約 6 倍(kH = 1)のとき、静水圧の 5.65 秒に対して非静水圧は 6.33 秒(12 % 長い) |
-| [test/nhsolitary](../../test/nhsolitary/README.md) | 孤立波。非静水圧では形を保って進み、静水圧では前面が切り立って段波になり、低くなる |
+| [test/nhsolitary](../../test/nhsolitary/README.md) | 孤立波。非静水圧ではほぼ形を保って進み(60 s で波高が 8 % 増える)、静水圧では前面が切り立って段波になり、低くなる |
 | [test/nhbore](../../test/nhbore/README.md) | 段差が波の列に分かれる様子(上の図) |
 | [test/nhshelf](../../test/nhshelf/README.md) | 浅い棚に乗り上げた孤立波が、複数の波に分かれる様子 |
 | [test/nhbreak](../../test/nhbreak/README.md) | 砕ける波の海浜への遡上。砕けた後を静水圧の段波として扱う切り替え |

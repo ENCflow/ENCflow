@@ -65,8 +65,8 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | **Non-hydrostatic correction** | | | |
 | [nhwave/](nhwave/en/README.md) | A standing wave in a closed square tank, measuring the numerical dispersion of the hydrostatic ENC grid | Shallow water | ref |
 | [nhwave_nh/](nhwave_nh/en/README.md) | The same tank as nhwave with the one-layer non-hydrostatic correction: the period of the standing wave matches the dispersion relation of the correction | Non-hydrostatic f_nonhydrostatic | ref |
-| [nhsolitary/](nhsolitary/en/README.md) | A solitary wave propagating along a flat channel keeps its shape with the one-layer non-hydrostatic correction, and its speed matches the theory | Non-hydrostatic f_nonhydrostatic | ref |
-| [nhcurrent/](nhcurrent/en/README.md) | The dispersion relation of small-amplitude waves on a uniform current matches the theory of the one-layer non-hydrostatic correction | Non-hydrostatic f_nonhydrostatic, segment inflow, radiation boundary | ref |
+| [nhsolitary/](nhsolitary/en/README.md) | A solitary wave propagating along a flat channel: with the one-layer non-hydrostatic correction its speed matches the theory and its shape changes little | Non-hydrostatic f_nonhydrostatic | ref |
+| [nhcurrent/](nhcurrent/en/README.md) | The wavenumber of small-amplitude waves travelling with a uniform current matches the dispersion relation of the one-layer non-hydrostatic correction | Non-hydrostatic f_nonhydrostatic, prescribed-stage cells | ref |
 | [nhshelf/](nhshelf/en/README.md) | Soliton fission of a solitary wave running up a slope onto a shallow shelf, checking the bottom-slope term of the non-hydrostatic correction | Non-hydrostatic f_nh_slope | ref |
 | [nhbore/](nhbore/en/README.md) | An undular bore whose steepening front splits into a wave train: the speed of the leading wave matches the theory | Non-hydrostatic f_nonhydrostatic | ref |
 | [nhbreak/](nhbreak/en/README.md) | A breaking solitary wave running up a beach in the setup of Synolakis (1987), checking the breaking switch, eddy viscosity and wet-dry degeneration of the non-hydrostatic correction | Non-hydrostatic f_nh_breaking | ref |

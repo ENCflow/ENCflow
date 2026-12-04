@@ -756,7 +756,7 @@ be seen in the following verification cases.
 |---|---|
 | [supplement of tutorials/wave](../../../tutorials/wave/en/README.md#supplement-what-the-front-oscillation-is----grid-refinement-and-physical-dispersion) | the same wave in a tank solved with and without hydrostatic pressure; the distinction between numerical and physical dispersion |
 | [test/nhwave](../../../test/nhwave/en/README.md), [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) | the period of a standing wave; when the wavelength is about 6 times the depth (kH = 1), 6.33 s non-hydrostatic against 5.65 s hydrostatic (12 % longer) |
-| [test/nhsolitary](../../../test/nhsolitary/en/README.md) | a solitary wave; non-hydrostatic, it travels keeping its shape; hydrostatic, its front steepens into a bore and it becomes lower |
+| [test/nhsolitary](../../../test/nhsolitary/en/README.md) | a solitary wave; non-hydrostatic, it travels nearly keeping its shape (its height grows by 8 % in 60 s); hydrostatic, its front steepens into a bore and it becomes lower |
 | [test/nhbore](../../../test/nhbore/en/README.md) | a step splitting into a train of waves (the figure above) |
 | [test/nhshelf](../../../test/nhshelf/en/README.md) | a solitary wave riding onto a shallow shelf and splitting into several waves |
 | [test/nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking wave on a beach; the switch that treats the broken wave as a hydrostatic bore |
