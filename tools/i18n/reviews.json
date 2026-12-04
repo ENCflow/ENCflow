@@ -7277,11 +7277,11 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "e84c26b5f013c065888f331068b6a80081438f9bb57d814664b41c1270b5b48d",
-      "target_sha256": "9221d554ccb560e14139df1e68442a9863fc8abcf195a109a2734a0ef96b8ebe",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "6346f40a1d17e4890fcb6523ffd642c6aa135c08f1bac00db249bd4d745b675e",
+      "target_sha256": "2d9d093860f58648c78c15f3e2dde0aefeeeebc9aea50334d78e728ae9fb708d",
+      "reviewer": "Claude (Claude Code session; Step 3 only: fn_record line added to the parameter excerpt and one paragraph added after it, compared sentence by sentence with the Japanese master; the excerpt line matches param_step3.txt and en/param_step3.txt; the behaviour without fn_record was confirmed by running Step 3 with and without the line; the rest of the file is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "tutorials/chichibu/figs/step1_hend.png",

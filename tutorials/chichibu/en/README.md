@@ -316,7 +316,9 @@ and 4 transects along the main river.
 &list_sysparam
   ...
   dt_recrd_c = "1 min"       ! probe output interval
-
+  ...
+  fn_record  = "-"           ! record settings file
+  ...
   f_out_h = 1                ! file output (depth H0001)
   f_out_vv = 1               ! file output (velocity magnitude V0001)
   f_out_qq = 1               ! file output (discharge magnitude Q0001)
@@ -343,6 +345,14 @@ and 4 transects along the main river.
   flxy(:,4) = 216,  43,  216,  37
 /
 ```
+
+What enables the measurement is `fn_record` in `&list_sysparam`. Its value is the name of the file in which
+`&list_record` is written. `"-"` means "read from the same file", as for `fn_geoinfo` and `fn_precip`, which have
+been used since Step 1. **Without `fn_record`, no measurement is made, even if `&list_record` and `dt_recrd_c` are
+written.** The run goes on to the end with no error or warning, and the only sign is that `probes/` and `fluxes/`
+are missing from the results, so it is easy to overlook. When the measurement is enabled,
+`reading list_record in en/param_step3.txt` is added to the `reading list_…` lines shown at the start of the run.
+`dt_recrd_c` is the time interval at which the probes and transects are recorded.
 
 Cell numbers start from 1. The row and column numbers of a raster in QGIS start from 0, so add 1 when you use cell
 numbers looked up in GIS. For a transect, flow toward the right of the direction from the start point to the end
