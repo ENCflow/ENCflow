@@ -319,7 +319,7 @@ fn_bank と同じ仕組みの海岸応用)。海側判定は `fn_seaside` と `s
 ## 検証・例題
 
 - [test/chichibu](../../test/chichibu/): 標高・流域マスク・河道マスク・粗度を組み合わせた実地形の回帰ケース。
-- [test/gtif](../../test/gtif/): 型・圧縮・配置・座標系の異なるGeoTIFF入力のテスト資産。
+- [test/gtif](../../test/gtif/): 型・圧縮・配置・座標系の異なる GeoTIFF(GDAL・QGIS・ArcGIS Pro の出力 33 ファイル)の読み込みと、書き込みの往復の単体テスト。
 - [examples/toce_urban](../../examples/toce_urban/): 市街地を模した水理実験で、建物を領域マスクの穴で表す格子と、家屋の空隙率・寸法(fn_gv・fn_bb)で表す粗い格子を計測と比べる例題。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)

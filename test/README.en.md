@@ -175,9 +175,9 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [bmi_vars/](bmi_vars/en/README.md) | Acceptance test of the feature-dependent BMI variable table and of setting hg and swe: presence of variables, analytical values, same-value set, and rejection of invalid sets (§76) | BMI, groundwater, snow | identity (Python), bmi-tester |
 | [bmi_dam/](bmi_dam/en/README.md) | Exposing dam quantities through BMI and external operation: a release given from outside agrees on every row with a time-series dam, and the sample controller and volume conservation hold (§133) | BMI, structures (dams) f_dam_mode = 6 | identity (Python), analytic, bmi-tester |
 | **Input and output** | | | |
-| [gtif/](gtif/en/README.md) | Test assets for the GeoTIFF reader (compression and coordinate-system variants) | GeoTIFF | unit test |
+| [gtif/](gtif/en/README.md) | GeoTIFF reading and writing: the values and metadata of 33 files differing in data type, compression, layout and coordinate system, and the re-read of written files, match the expected values | GeoTIFF | unit test |
 | [river_flowline/](river_flowline/en/README.md) | The pre-processing that moves a channel mask onto the flow lines of the elevation rebuilds the realigned masks of the four Chichibu grids byte for byte | Preprocessing utils/river_flowline | unit test |
-| [fluxline/](fluxline/en/README.md) | Angle sweep of flux transects: a transect across from wall to wall matches the total discharge, and interior segments and parallel transects match the theoretical values (§24.3) | Transects of fn_record | analytic |
+| [fluxline/](fluxline/en/README.md) | Angle sweep of flux transects: wall-to-wall transects, interior segments and parallel transects match the theoretical values, including the end conventions of cell-index transects (the wall row, the end deficit) (§24.3) | Transects of fn_record | analytic |
 | [recordxy/](recordxy/en/README.md) | The coordinates in the headers of the probe and transect CSVs are the real coordinates of the same cell center whether the location is given by cell indices or by real coordinates (§163) | Probes and transects of fn_record, georeference (bil + hdr) | analytic |
 | Scripts/ | Common run engine and comparison scripts | — | — |
 

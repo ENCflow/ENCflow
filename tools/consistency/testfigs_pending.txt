@@ -13,14 +13,10 @@ curvature
 dbonset
 debris
 driftwood
-fluxline
 glacier
-gtif
 gvchange
 lava
 nest_identity
 nest_twin
-recordxy
-river_flowline
 slide
 volcano

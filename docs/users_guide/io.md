@@ -55,7 +55,7 @@ summary.csv にも適用されます。`FILENUMBER.csv`・ログ・設定ファ�
   `lx, ly`)の namelist 指定が必須です。hdr あり bil・GeoTIFF では
   基本的に不要です(ファイルの値で補完されます。ただし経緯度格子では
   `dx, dy`(m)の指定が必要 — [座標系の章](coordinates.md))。
-- GeoTIFF は無圧縮・LZW・Deflate(predictor 付き含む)、ストリップ・
+- GeoTIFF は無圧縮・LZW・Deflate(predictor 付き含む)・PackBits、ストリップ・
   タイル配置に対応し、QGIS / ArcGIS / GDAL の実出力で検証済みです。
   外部ライブラリは使っていません(自前実装)。
 - 入力形式は1つを選びます(出力と違いビット和ではありません)。
@@ -108,7 +108,7 @@ float32 です。したがって、異なる形式の値や計算内部の実数
 > 実数場でも概ね 1/2〜1/4 になります。圧縮した GeoTIFF は GIS で
 > そのまま開けるだけでなく、**ENCflow の入力(f_input_mode=4)にも
 > utils/out2vtk にもそのまま使えます**(Deflate+predictor 3 の
-> 読み込みは対応済みで、GDAL 実出力との一致を回帰テストで検査
+> 読み込みは対応済みで、GDAL 実出力との一致を単体テストで検査
 > しています — [test/gtif](../../test/gtif/))。
 > 圧縮後にそのまま out2vtk を実行しても問題ありません(ファイル名を
 > 正確に組み立てて読むため `_c` 付きは無視され、原本が使われます)。
