@@ -26,7 +26,6 @@ creep
 crossing
 culvert
 curvature
-dambreak
 damops
 damwq
 dbmix
@@ -34,7 +33,6 @@ dbonset
 dbrock
 dbslope
 debris
-diffusion
 dissol
 driftwood
 evapdry
@@ -102,7 +100,6 @@ stageside
 stairbank
 steepwave
 stencil9
-stg
 sublattice
 suspend
 swi
@@ -115,7 +112,6 @@ vzcol
 vzzone
 wallpond
 wash
-wave
 wave_river
 wave_shore
 wetbank
