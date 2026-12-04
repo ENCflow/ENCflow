@@ -8,7 +8,8 @@ This check confirms that, when the water level of an incised channel is 1.0 m be
 climb onto a thinly wet bank. The rule under test caps the edge depth toward higher ground by the energy head
 (`f_dry_head_cap` of `&list_enc`; [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md)).
 It also confirms that, when the channel water level crosses the height of the bank, the discharge does not flip back and
-forth every step at the threshold of the cap.
+forth every step at the threshold of the cap, and that water gets from the channel onto the floodplain once the level is
+above the bank.
 
 With the default 4, and with 2 and 3, the film on the bank does not grow beyond 2 cm. With 1, which does not cap toward a
 wet receiver, channel water climbs and the depth in the bank row reaches 15 cm. In the configurations where the water
@@ -153,7 +154,7 @@ The full definitions and the trade-offs of each value are in §3, §4.1 and §5 
 [guide](../../../docs/en/users_guide/dry_head_cap.md).
 
 **What the crossing configurations are compared with.** They have no analytic solution. Instead, items 8 to 10 confirm
-that the discharge does not flip back and forth every step, that water moves between the channel and the floodplain once
+that the discharge does not flip back and forth every step, that water gets from the channel onto the floodplain once
 the water level is above the bank, and that no water gets onto the bank while the water level is well below it.
 
 | Symbol | Meaning | Unit |
@@ -223,17 +224,18 @@ are excluded. The tolerance of 2.0 m³/s is about a tenth of the jumps of a rule
 \max_{t \ge 60\ \mathrm{s}} \left|Q_{t+1} - 2Q_t + Q_{t-1}\right| < 2.0\ \mathrm{m^3/s}
 ```
 
-**9. Water moves across the bank line while the water level is above the bank** (the same runs). The mean of $`Q_t`$
-over the steps with $`\delta_t < 0`$; $`N_{\mathrm{over}}`$ is their number.
+**9. Water gets from the channel onto the floodplain while the water level is above the bank** (the same runs).
+$`V_{\mathrm{load}}`$ is the discharge in the loading (negative) direction, summed over the steps with
+$`\delta_t < 0`$; $`\Delta t_t`$ is the record interval (one step).
 
 ```math
-\frac{1}{N_{\mathrm{over}}}\sum_{\delta_t < 0} Q_t > 3.0\ \mathrm{m^3/s}
+V_{\mathrm{load}} = \sum_{\delta_t < 0} \max\left(-Q_t,\ 0\right)\Delta t_t > 400\ \mathrm{m^3}
 ```
 
-$`Q_t`$ is negative (from the channel onto the floodplain) until about 600 s and positive (from the floodplain back to
-the channel) afterwards. The mean is positive because of the returning flow. If the cap stayed closed and no water got
-onto the floodplain, there would be no returning flow either, and the mean would be close to 0. The item confirms the
-spilling indirectly, through the returning flow rather than the spilling flow itself.
+If the cap stayed closed after the water level rose above the bank, no water would get onto the floodplain and
+$`V_{\mathrm{load}}`$ would be 0. The 400 m³ is a regression lower bound set at about half of the smallest value of the
+three configurations (771 to 859 m³). The flow from the floodplain back to the channel (positive) in the same period is
+not judged: it runs down toward lower ground, so it does not use a climbing edge, where the cap applies.
 
 **10. No water gets onto the bank while the water level is well below it** (the same runs). $`h_{b,t}`$ is the depth in
 the bank cell (40, 8) and $`m`$ the margin.
@@ -278,13 +280,13 @@ The grey band is the tolerance of item 6 and the yellow band the averaging windo
 **Figure 3** Configurations in which the water level crosses the bank. (a) Water level of the channel cell next to the
 bank minus the bank level. The grey band is the margin of item 10. (b) Depth in the bank cell. The dots mark when the
 water level reaches the lower edge of the margin. (c) Discharge across the bank line; positive is the direction from the
-floodplain back to the channel. (d) Step-to-step second difference of the discharge (maximum over each 5 s). The yellow
+floodplain back to the channel, and the shaded area is the volume loaded in item 9. (d) Step-to-step second difference of the discharge (maximum over each 5 s). The yellow
 band is the period in which the water level is above the bank with 2.
 
 | Item | cross (2) | cross3 (3) | cross4 (4) | Result |
 |---|---|---|---|---|
 | 8 largest second difference | 0.693 m³/s (414.6 s) | 0.002 m³/s (1,021.8 s) | 0.002 m³/s (1,010.4 s) | pass |
-| 9 mean discharge while the water level is above the bank | 7.92 m³/s (477 to 1,021 s) | 9.30 m³/s (457 to 996 s) | 8.33 m³/s (477 to 987 s) | pass |
+| 9 volume loaded while the water level is above the bank | 858.9 m³ (477 to 1,021 s) | 771.1 m³ (457 to 996 s) | 790.0 m³ (477 to 987 s) | pass |
 | 10 largest depth in the bank cell before the margin is reached | 0.0200 m (up to 321 s) | 0.0200 m (up to 339 s) | 0.0200 m (up to 293 s) | pass |
 
 - With 2, the depth in the bank cell jumps from 0.7 cm to 25 cm within 8 seconds after 445 s, when the water level
@@ -303,6 +305,10 @@ band is the period in which the water level is above the bank with 2.
   - Most of the water on the floodplain gets there outside this line (x < 100 m and x > 300 m). From 300 to 600 s
     the water on the whole floodplain grows by 5,700 to 6,500 m³, while the net amount crossing this line onto the
     floodplain is 1,000 to 1,340 m³.
+  - The volume counted by item 9, loaded while the water level is above the bank (771 to 859 m³), is 13 to 17 % of the
+    volume returning in the same period (5,040 to 5,780 m³). Water also gets onto the floodplain while the level is
+    below the bank: 194 m³ with 2, and 570 and 557 m³ with 3 and 4 (the Limitations section explains why 3 and 4 load
+    early).
 - At the peak, the channel water level is 0.37 to 0.43 m above the bank and the depth in the bank cell is 0.49 to
   0.58 m.
 
@@ -324,8 +330,8 @@ band is the period in which the water level is above the bank with 2.
   cell next to it (at 600 and 900 s over x = 100 to 300 m: 0.20 to 0.30 m with 2, 0.09 to 0.24 m with 3 and 4). The
   floodplain water returns to the channel with this step kept. Why the step remains has not been investigated. It is
   outside the pass criteria.
-- Item 9 confirms the spilling indirectly, through the returning flow. The discharge onto the floodplain (the negative
-  side of Figure 3 (c)) is not judged directly.
+- Item 9 looks only at the volume crossing the bank line (x = 100 to 300 m). Most of the water on the floodplain gets
+  there outside this line, and the loading outside the line is not judged.
 - Item 10 checks whether the depth in the bank cell exceeds the initial film (2 cm). By the time the margin is reached
   the film has drained to 0.6 cm, so growth of up to 1.4 cm before then goes unnoticed. With 3 the depth starts to grow
   before the margin is reached (0.31 m below the bank).

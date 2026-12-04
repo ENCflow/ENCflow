@@ -5270,9 +5270,9 @@
     {
       "source": "test/bankcap/README.md",
       "target": "test/bankcap/en/README.md",
-      "source_sha256": "481502b771619bde52d3a1e5f31d353673dea38abc0588007465a837294859b4",
-      "target_sha256": "17715e1015e04c5bb6cd7851b5d61f5b4ede963eb3d86281b6983c95a4a7210e",
-      "reviewer": "Claude (Claude Code session; README rewritten in the layout of developer.md §35.19 (setup, theory, pass criteria, results, limitations, how to run); the English mirror compared section by section with the Japanese master, with the same headings, figures, footnotes, equations and numbers; numbers checked against the runs and Check_*.py / Compare_ref.sh of this session)",
+      "source_sha256": "112b09aa67dabdf118ab35160dda84cca7d4b5bfd9553fef4a676cc4eadc0985",
+      "target_sha256": "0f888f0bff844b476b1356ea7d55b06f6ad9cecc335be5b61a47704c323b1d3f",
+      "reviewer": "Claude (Claude Code session; pass criterion 9 rewritten as the volume loaded from the channel onto the floodplain while the water is above the bank (user decision, developer.md §108.11); the changed paragraphs, results table, figure caption and limitations of the English mirror compared sentence by sentence with the Japanese master; numbers checked against the Check_bankcap.py output of this session's run)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -5288,9 +5288,9 @@
     {
       "source": "test/bankcap/figs/result_cross.png",
       "target": "test/bankcap/en/figs/result_cross.png",
-      "source_sha256": "56cd67d00c4ffe6cc8769b137b36198dd76f8611147be146cf9fcb245958b7c5",
-      "target_sha256": "bf7940b0f0f313447838952fc9d5e2ec6c6c97f5d29210e2571d63daff72cb29",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "456529375f0c7c0dffe0ad18e980d51a93cbfad9b2edc8f15da5892a1d7c6532",
+      "target_sha256": "8a55d21b2e033e145162a547a5415f9f2d3c7e8305ffe3d36febe913ca003305",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and compared side by side: same plotted data and layout, labels translated; panel (c) shades the volume judged by item 9)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
