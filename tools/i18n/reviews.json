@@ -5243,11 +5243,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "d0079a933211f712386b91b7cc4a49ba422a167e3a79710aef91358ace442e9c",
-      "target_sha256": "11b3eda8f568d5b018899ee62fc4227cd8ee032e952b2dcc8c0841ef57c9e207",
-      "reviewer": "Claude (Claude Code session; re-recorded after merging main: main's crossing row and this branch's gwmound and recordxy rows compared side by side in both versions)",
+      "source_sha256": "6760d95bc09442b9f7ea53cb7ce2d791e1fa055941cb57af67c9b99b683f1837",
+      "target_sha256": "e20788a9f5a611323667dd9d55eef850f9f79e5aea107a8ecc3f88a49ab900da",
+      "reviewer": "Claude (Claude Code session; the chichibu_icmap row rewritten (contents and the verification column ref → ref, analytic) and compared with the Japanese row; the rest of the table unchanged since the last record)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5558,9 +5558,9 @@
     {
       "source": "test/chichibu_icmap/README.md",
       "target": "test/chichibu_icmap/en/README.md",
-      "source_sha256": "3eea53e7de012055d78e5bf14705865d4727bfb25c3f2674fd246945964b1306",
-      "target_sha256": "55867d577cbeaa508ce7e6679d5c166e8a7ac3e750473f6b65cd40f6cf431580",
-      "reviewer": "Claude (Claude Code session; README rewritten in the layout of developer.md §35.19 (setup, theory, pass criteria, results, limitations, how to run); the English mirror compared section by section with the Japanese master, with the same headings, figures, footnotes, equations and numbers; numbers checked against the runs and Check_*.py / Compare_ref.sh of this session)",
+      "source_sha256": "aeec7629ffe940d3ca8a30e2970af0768d6a3b1880625822dc2af984183ae08d",
+      "target_sha256": "bff1b18bce4a52dd7eeeb21fb629bb040514bf872bec6c99f321de09b687ab27",
+      "reviewer": "Claude (Claude Code session; water-balance criterion (Check_icmap.py) added as item 2 beside the reference comparison (user decision, developer.md §82.2); the changed paragraphs, the formula of the held rain, the criteria, the results table, limitations and file table of the English mirror compared sentence by sentence with the Japanese master; numbers checked against the Run.sh output of this session)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },

@@ -1,5 +1,5 @@
 #!/bin/bash
-# chichibu_icmap: MPI 実行 + 回帰テスト
+# chichibu_icmap: MPI 実行 + 回帰テスト + 水収支の検定
 #   ./Run_MPI.sh [ランク数] [-u]
 #   
 # 使い方:  ./Run_MPI.sh            2ランクで実行して reference と比較
@@ -18,4 +18,6 @@ export ULP=1      # 印字の最終桁を単位とした許容誤差
 #export MPIRUN_OPTS="--map-by l3cache:pe=$OMP_NUM_THREADS --bind-to core"
 export MPIRUN_OPTS="--bind-to none"          # Open MPIではこれが無いと全スレッドが1CPUに乗る
 
-exec ../Scripts/Run_case.sh mpi "$@"
+../Scripts/Run_case.sh mpi "$@" || exit 1
+echo ""
+python3 ./Check_icmap.py result || exit 1
