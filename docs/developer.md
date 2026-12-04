@@ -43,12 +43,12 @@
 ### 規約・基盤(コードを変える前に読む)
 
 - 現行: [§1](developer/001.md)〜[§14](developer/014.md)(実数精度・単一ソース MPI・ビルド・エラー処理・is_root・文字列・状態変数の時刻と save/restore・OpenMP の決定性・コンパイラ間の差・回帰テスト・MPI 化の原則・モジュール設計・Fortran の落とし穴・性能)。要点は CLAUDE.md の「頻出の規約」にある
-- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)
+- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)
 
 ### 並列化と配列の確保範囲(帯分割・窓)
 
 - 現行: [§11](developer/011.md)(分割実装の基準)と [§79](developer/079.md)〜[§83](developer/083.md)(行窓・列の確保範囲・全域配列の窓化・入力の窓読み・save/restore)。利用者向けは [並列実行](users_guide/parallel.md)
-- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)
+- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)
 
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
@@ -78,7 +78,7 @@
 ### 非静水圧
 
 - 現行: [非静水圧補正の解説](users_guide/nonhydrostatic.md)。設計の正本は docs/nonhydrostatic_plan.md、決定の記録は [§69](developer/069.md)
-- 記録: [§69](developer/069.md)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)
+- 記録: [§69](developer/069.md)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)・[§164](developer/164.md)(補正段の並列ループの private 漏れ。底面勾配項の複数スレッドの計算)
 
 ### 河道
 
@@ -342,3 +342,4 @@
 - [§161](developer/161.md) 川の立体交差(底樋・水路橋)をカルバートの「ジャンプ」で表す(2026-12-02。利用者の質問と依頼。文書のみ)
 - [§162](developer/162.md) 遊水地と雨水貯留浸透の例題 retention_basin・detention_infiltration、堤防の越流の係数 bank_cw、地下水の盛り上がりの検定 test/gwmound(2026-12-02。利用者の相談「用途集で、遊水池や、雨水浸透施設の効果に関する欄の実例が無い状態です。…どちらもそれだけでは面白味のない例題になってしまいそうで、躊躇してしまいます。興味深いシナリオや、実務で絶対に役立つパターンなどありますか」と指示「全て推奨で進めてください」。機能の追加。bank_cw を与えない計算はビット一致)
 - [§163](developer/163.md) 計測のプローブ・測線の CSV の見出しの座標を、セル番号指定でも実座標にそろえる(2026-12-02。利用者の依頼「セル番号で指定したプローブの CSV の見出しの y が、北の縁から数えた値になっています(記録される値は正しい)、この内容を詳しく説明してください」と選択「推奨で」。挙動の変更。計算・記録の値・Log.txt は変わらない)
+- [§164](developer/164.md) 非静水圧補正の補正段の並列ループの private 漏れ: 底面勾配項(f_nh_slope = 1)の複数スレッドの計算が実行ごとに変わっていた原因と、「ソルバの reduction の順序」としていた説明の訂正(2026-12-04。利用者の選択「全て推奨で進めてください」。バグ修正。1 スレッドの結果は変わらない)

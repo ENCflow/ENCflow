@@ -155,10 +155,9 @@ numbers of rows and columns agree.
 The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge, is not compared
 (`SKIPCOLS=4`). If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
 as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same
-conditions. The CG inner products are summed in a fixed order, so with a single thread the result does not depend on
-the number of ranks. With several OpenMP threads the last digit can fluctuate, so set `OMP_NUM_THREADS=1` when
-comparing ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3). The comparison of the
-wavenumber and amplitude with the theory is not part of the judgement.
+conditions. The CG inner products are summed in a fixed order, so with the same executable the result does not depend
+on the number of threads or ranks ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3).
+The comparison of the wavenumber and amplitude with the theory is not part of the judgement.
 
 ## Results
 

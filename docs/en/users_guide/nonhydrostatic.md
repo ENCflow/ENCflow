@@ -231,13 +231,14 @@ identity term the condition number $`\kappa \approx 1 + 2\varepsilon`$
 not depend on the number of cells, and CG converges in 10–80 iterations.
 Jacobi converges slowly for $`\Delta x \ll H`$ (416 sweeps on average
 at $`\Delta x = H/8`$, with some steps stopping at the cap of 500) and is kept for comparison. Inner products are
-deterministic sums of row partial sums in a fixed order, so **with a single
-thread (`OMP_NUM_THREADS=1`) the results are bitwise identical for any
-number of MPI ranks**. With **several OpenMP threads, however, the order of
-the reductions inside the solver varies between runs and the results have
-been observed to differ in the last digits** (test/nhshelf; a known issue,
-`developer.md` §71). Do bitwise comparisons of non-hydrostatic runs with a
-single thread ([Parallel execution](parallel.md)).
+deterministic sums of row partial sums in a fixed order, so **with the same
+executable the results are bitwise identical for any number of threads and
+MPI ranks** ([Parallel execution](parallel.md)). In versions before
+2026-12-04, a run that used the bottom-slope terms (`f_nh_slope = 1`) with
+several OpenMP threads could mix the coefficients of another cell into the
+velocity correction, and its results changed from run to run (runs with one
+thread and runs with `f_nh_slope = 0` are not affected; `developer.md` §164).
+Computations of that kind made with those versions should be run again.
 Communication inside the iteration is one halo exchange per matrix-vector
 product plus the reduction of the inner products.
 
@@ -538,7 +539,7 @@ work on local adaptivity. What is specific to ENCflow is the combination
 with the 8-direction ENC grid, the momentum-conservative advection[^sd03] and the
 adaptive Runge–Kutta, the dispersion-based detector $`\chi`$ with a margin set
 from the decay distance, the solver built on deterministic sums (bitwise
-reproducible across rank counts with a single thread), and the zero-overhead
+reproducible across thread and rank counts), and the zero-overhead
 integration when the option is off.
 
 | Model / study | What this implementation took from it | Differences |

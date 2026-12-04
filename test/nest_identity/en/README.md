@@ -229,8 +229,7 @@ the values in memory).
 - The values of the band cells are not compared (as the results show, they differ from the parent by design).
 - The Flather identity holds only with a still parent. With a flowing parent $`u_{n,e} \ne 0`$, and differing from the
   existing radiation boundary is the correct behaviour.
-- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. One OpenMP thread is used (to fix the order of
-  the non-hydrostatic reductions).
+- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. The runs use one OpenMP thread.
 - There is one child; multiple levels, several children and operation from BMI are not checked. The same identity through
   BMI is checked by [test/bmi_nest](../../bmi_nest/en/README.md).
 - `nestcheck` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with

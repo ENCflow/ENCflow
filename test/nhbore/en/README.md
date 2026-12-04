@@ -204,8 +204,6 @@ printed digit). The grey band is the tolerance.
   with other grids (Δx = H/4 here) is not checked by this case either.
 - The dispersion of the one-layer correction departs from real waves by a few per cent for short waves with $`kH`$ of 1–2
   (users guide, section 2). The shorter waves at the back of the train are the more affected.
-- With several OpenMP threads, the order of the sums in the non-hydrostatic solver changes from run to run and the results
-  wobble in the last digit (users guide, section 3). Compare with the reference on one thread.
 
 ## How to run
 

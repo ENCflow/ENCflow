@@ -163,11 +163,11 @@ acceleration term, blue/green = non-hydrostatic + acceleration term).
 | Case | x=212 m | x=298 m | x=398 m | x=548 m | Underwater bed layer: stopped / moving (m³) |
 |---|---|---|---|---|---|
 | A hydrostatic | +1.55@8s / -1.06 | +1.41@13s / -0.39 | +1.01@18s / -0.27 | +0.76@25s / -0.25 | 18,458 / 652 |
-| A non-hydrostatic (no acceleration term) | +1.60@8s / -1.05 | +1.65@15s / -1.37 | +0.72@20s / -0.65 | +0.40@27s / -0.37 | 18,423 / 687 |
-| A non-hydrostatic + acceleration term | +1.54@8s / -1.04 | +1.07@15s / -0.72 | +0.64@20s / -0.53 | +0.36@27s / -0.30 | 16,264 / 2,846 |
+| A non-hydrostatic (no acceleration term) | +1.60@8s / -1.05 | +1.65@15s / -1.36 | +0.72@20s / -0.65 | +0.40@27s / -0.37 | 18,423 / 687 |
+| A non-hydrostatic + acceleration term | +1.54@8s / -1.04 | +1.07@15s / -0.72 | +0.64@20s / -0.54 | +0.36@27s / -0.30 | 16,852 / 2,258 |
 | C hydrostatic | +1.43@14s / -2.76 | +1.57@2s / -1.20 | +1.15@7s / -0.63 | +0.71@15s / -0.53 | 19,099 / 11 |
-| C non-hydrostatic (no acceleration term) | +1.54@14s / -3.02 | +1.96@2s / -2.07 | +0.61@18s / -0.92 | +0.44@25s / -0.50 | 19,077 / 33 |
-| C non-hydrostatic + acceleration term | +1.41@16s / -2.42 | +1.02@12s / -1.29 | +0.54@17s / -0.78 | +0.36@25s / -0.43 | 16,277 / 2,833 |
+| C non-hydrostatic (no acceleration term) | +1.54@14s / -3.02 | +1.96@2s / -2.07 | +0.65@18s / -0.91 | +0.44@25s / -0.50 | 19,088 / 22 |
+| C non-hydrostatic + acceleration term | +1.41@16s / -2.43 | +1.02@12s / -1.29 | +0.54@17s / -0.78 | +0.36@25s / -0.43 | 16,614 / 2,496 |
 
 Each entry is maximum@time / minimum (m). The bed-layer column gives the
 stopped and moving volumes at 120 s.
@@ -205,7 +205,7 @@ below).
   ω → √(4g/H) (T = 6.3 s) and the group velocity becomes 0, so the short
   waves excited by the front of the slide stay where they were generated and
   shake the driving head Φ = z + r·h of the bed layer, and part of the bed
-  layer (about 2,800 m³ in both A and C) never meets the stopping criterion and
+  layer (about 2,300 m³ in A and 2,500 m³ in C) never meets the stopping criterion and
   keeps moving. Without the acceleration term it is about ±0.1 m. **This
   oscillation is superimposed on the water level directly above the
   deposition zone and on the stopped volume**, so for the near-field wave

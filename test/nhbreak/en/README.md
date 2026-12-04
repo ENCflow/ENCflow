@@ -303,8 +303,6 @@ Drawn by `python3 Diag.py --figvisc` (the values of tables B and C).
 - One slope (1:19.85) and mainly one wave height (a/H = 0.28); the amplitude series exists only in the record runs. The switch
   threshold 0.2 differs from the users guide default (0.3). This test has not been run with the default `f_dry_head_cap` (4).
 - The run-up can only be measured in steps of one cell (0.0126 m), and outputs every 2 s miss maxima between outputs.
-- With several OpenMP threads, the summation order of the non-hydrostatic solver changes from run to run and the results
-  fluctuate in the last digits (users guide §3). Compare with the reference using one thread.
 
 ## How to run
 

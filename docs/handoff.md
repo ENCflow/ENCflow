@@ -110,6 +110,7 @@
 - [00be](handoff/00be.md) 計測の CSV の見出しの、経緯度格子での座標の書式(2026-12-02。developer.md §163)の残り
 - [00bf](handoff/00bf.md) 検証ケースの README を図と数式で書き直す作業(2026-12-04。developer.md §35.19)で見つかったこと
 - [00bg](handoff/00bg.md) 非静水圧の Jacobi(nh_solver = 1)に底面勾配項(f_nh_slope = 1)を重ねると最初のステップで止まる
+- [00bh](handoff/00bh.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 旧互換 STG の同じ型の漏れ・機械検査・v3.0.0 のリリースノート
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
