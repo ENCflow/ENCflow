@@ -1,283 +1,386 @@
-# test/slide — connectivity and conservation of instantaneous mobilization (f_release) and the slope stability test (f_slide)
+# test/slide — Conservation in instantaneous fluidisation and the slope-stability test, and the safety factor against the formula
 
 > English mirror of test/slide/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-Checks of the two triggering mechanisms of landslide-type sediment flow and
-of the treatment of pore water on mobilization (developer.md §28.1, §28.9,
-§28.17, §28.19).
+This test covers the two triggering mechanisms of landslide-type mass flows: instantaneous fluidisation with a given
+failure depth (`fn_dbinit`) and the slope-stability test with the infinite-slope safety factor (`f_slide`).
+Configurations 1–4 include run-out and deposition and have no analytical solution, so they check the solid and water
+ledgers (conservation), the co-moving update of elevation and soil thickness, and that failure and deposition happen
+(activity). Configurations 5–8 use a plane of uniform gradient: they compare the output safety factor with the formula
+and compare the soil thickness left by the options of the test with exact values and ranges. The formulas are in
+§4 of [Mass flows](../../../docs/en/users_guide/massflow.md).
 
-1. **Instantaneous mobilization f_release** (`param.txt`): a collapse-depth
-   distribution `fn_dbinit` is given and mobilized all at once at the
-   specified time `db_reltime` (a landslide-type initial condition).
-   The conversion is hs += (1 − λ)D, z −= D, sd −= D, so the solid ledger
-   closes structurally, and the pore water λ·relsat·D becomes surface water.
-2. **Slope stability test f_slide** (`param_fs.txt`, `param_fs2.txt`): the
-   infinite-slope safety factor
-   Fs = (c′ + (γt sd − γw hw) cos²θ tanφs)/(γt sd sinθ cosθ) is evaluated
-   cell by cell, and cells whose pore pressure rises through Green-Ampt
-   infiltration until Fs < 1 are mobilized over the whole layer
-   (sd = 0 = exposed bedrock). `f_slide = 2` is judge-only (a hazard map
-   that outputs Fs without mobilizing).
-3. **Exchange of retained water f_dbwet = 3 and initial groundwater gw_sat0**
-   (`param_wet.txt`): in an instantaneous mobilization combined with the
-   groundwater computation, the retained water w_r = λ − sy0 that moves with
-   the soil is exchanged. When a saturated soil layer (gw_sat0 = 1) is
-   mobilized, the retained water w_r·D and the sy0·D released from the
-   subsurface storage come out together as λ·D of water, giving a mixture at
-   concentration C*. The total amount of water is conserved in the form
-   Σh + Σhg + w_r·Σ(z − z0).
-4. **Options of the slope stability test** (`p_fs_*.txt` written by `make_fs.py`): the safety
-   factor with the seepage force from the total-head gradient `f_slide_seep`, the upper limit of
-   the judged and mobilized depth `slide_dmax`, only failures caused by pore pressure
-   `f_slide_wet`, and no test under a dense mixture `f_slide_noflow` (the cells whose mixture is thin
-   are still judged; the default is 1 when the stability test is used). On a plane slope of uniform
-   gradient, the output of the safety factor is
-   compared with the value of the formula.
+The solid ledger closes within 1.3e-12 m³ and the water ledger within 2.7e-12 m³, and the output safety factor agrees
+with the formula within a relative 5.7e-8 in the 9 cases of configurations 5 and 6 (tolerance 2e-6; the output is
+single precision). On the slope of configuration 2, infiltration of the rain makes 580 cells fail at once at 298 s,
+just after the formula's 297.7 s; the failed mass stays in place, and from 377 s the failure moves upslope by one
+column per second (a run with output added every second; a computation not in Run.sh).
 
-Pass or fail is decided not by a reference comparison but by the
-self-checks of `Check_slide.py` (conservation, water budget, activity and
-consistency of the hazard outputs).
+## Setup
 
-## Configuration
+![Setup: section and plan of configurations 1–4, plan of configurations 5–8 and a section of the lake cases](figs/setup.png)
 
-Common: slope_break terrain (a slope of tanθ = 0.4 → flat from x = 30 m),
-60 m × 20 m (Δx = 1 m), combined Coulomb + Manning resistance, stopping by
-low-speed consolidation.
+**Figure 1** Setup. (a) Section of configurations 1–4 (y = 10 m). A slope of gradient tanθ = 0.4 turns flat at the
+slope break x = 30 m (`f_user_routine = "slope_break"`). The dashed line is the base of the mobile layer of
+configurations 1 and 4 (5 m thick), the dotted line the base of the soil layer of configurations 2 and 3 (0.5 m).
+(b) Plan of configurations 1–4. Configurations 1 and 4 give a failure depth D = 1 m to the 132 orange cells (i = 5–15,
+j = 5–16) and fluidise it at t = 1 s. Configurations 2 and 3 give a constant rain of 500 mm/h over the whole domain.
+(c) Plan of configurations 5–8. The plane of uniform gradient z = 30 − 0.30x − 0.25y has its steepest slope
+(tanθ = 0.3905) in none of the eight grid directions (y is measured southward from the north edge). The lake cases
+hold still water at the level 19 m (475 cells) on the downstream side. The test uses the cells inside the dashed line.
+(d) Section of the lake cases of configuration 5 (row j = 19). `fs_m1` fluidises the orange 0.5 m (5 × 6 cells) under
+the lake, and `fs_m0` digs the same shape from the start and fills it with clear water.
 
-| Configuration | File | Contents | Time |
+| Item | Configurations 1–4 | Configurations 5–8 |
+|---|---|---|
+| Domain, grid | 60 m × 20 m, Δx = 1 m, walls on all four edges | 40 m × 30 m, Δx = 1 m, walls on all four edges |
+| Soil layer | configs 1, 4: 5 m thick, sy0 = 0.2; configs 2, 3: 0.5 m, sy0 = 0.3 | 1–2 m (per case), sy0 = 0.3 |
+| Mixture | combined Coulomb–Manning resistance (`f_dbres = 1`, n = 0.03), low-speed stopping (`f_dbstop = 1`, `db_wstop = 0.05` m/s) | `f_dbres = 1`, `db_phi` = 35°, no stopping |
+| Porosity, unit weight | λ = 0.4, γt = 19,000 N/m³ (configs 2, 3) | λ = 0.4, γt = 19,000 N/m³ |
+| Time | configs 1, 4: dt 0.02 s, 10 s; configs 2, 3: dt 0.05 s, 400 s (terrain update every 1 s) | dt 0.05 s, 1–5 terrain updates at 1 s intervals |
+
+| Config. | Settings, cases | Conditions | What it checks |
 |---|---|---|---|
-| 1 release | `param.txt` | Mobile layer 5 m. Collapse depth D = 1 m is given at i ∈ [5, 15], j ∈ [5, 16] (`make_dbinit.py`) and mobilized at t = 1 s (relsat = 1, φ = 30°) | dt 0.02 s, 10 s |
-| 2 fslide | `param_fs.txt` | Thin soil layer sd₀ = 0.5 m, sy = 0.3. Rainfall → Green-Ampt infiltration → `f_slide = 1`. Hazard outputs Fs9999, D9999, Dt9999, F9999 and Hs enabled | dt 0.05 s, 400 s |
-| 3 fsdiag | `param_fs2.txt` | Same as configuration 2 with `f_slide = 2` (judge only) | Same as above |
-| 4 wet | `param_wet.txt` | Configuration 1 + the groundwater computation (Green-Ampt; infiltration capacity nearly 0) + `gw_sat0 = 1` (saturated soil layer) + `f_dbwet = 3` (sy0 = 0.2, λ = 0.4, w_r = 0.2). `Run.sh` also runs the same settings with `gw_sat0 = 0` (dry soil layer; the settings file `param_wetdry.txt` is made from `param_wet.txt`) | dt 0.02 s, 10 s |
-| 5 seep | `p_fs_u0`, `_u1`, `p_fs_g0`, `_g1`, `p_fs_l0`, `_l1`, `p_fs_lq1`, `_le1`, `p_fs_m1`, `_m0`, `p_fs_gdyn` | `f_slide_seep` 0 and 1 (below). Judge only (`f_slide = 2`). `p_fs_gdyn` mobilizes | dt 0.05 s, 1 s (gdyn 5 s) |
-| 6 dmax | `p_fs_d2`, `p_fs_d1` | `slide_dmax = 0.5` m. Soil depth 2 m, saturation 0.9. `_d2` is judge only, `_d1` mobilizes | 1 s |
-| 7 wet | `p_fs_w1`, `_w0`, `_w2` | `f_slide_wet` 1 and 0 (φs = 20°; Fs < 1 even when dry), and 1 with φs = 25° | 1 s |
-| 8 noflow | `p_fs_n1`, `_n0`, `p_fs_f1`, `_f0`, `p_fs_k1`, `_k0` | `f_slide_noflow` 1 and 0. `_n*` are `_d1` of configuration 6 with two bed updates. `_f*` and `_k*` are an unstable layer under a thin film (below), with three updates | 2 s (3 s for `_f*` and `_k*`) |
+| 1 | `param.txt` | D = 1 m fluidised at t = 1 s (saturation of the released pore water 1, `db_phi` = 30°) | solids, co-moving, water, activity |
+| 2 | `param_fs.txt` | rain, Green-Ampt (vertical saturated hydraulic conductivity 600 mm/h), `f_slide = 1` (φs = 25°, `db_phi` = 35°) | failure occurs, hazard outputs |
+| 3 | `param_fs2.txt` | configuration 2 with `f_slide = 2` (test only) | unchanged, hazard detected |
+| 4 | `param_wet.txt` | configuration 1 + groundwater (infiltration capacity nearly 0) + `f_dbwet = 3`, `gw_sat0` = 1 (saturated), 0 (dry) | water ledger and retained water |
+| 5 | `u0`, `u1` | soil 1 m, saturation 0.6, `f_slide_seep` = 0, 1 | 0 and 1 equal on a uniform layer |
+| 5 | `g0`, `g1` | soil 1 + 0.08x + 0.06y m, 0.5, c′ = 2 kPa | total-head gradient steeper than the terrain |
+| 5 | `l0`, `l1`; `lq1`, `le1` | 1 m, 1 (`lq1`, `le1`: 1 − 2.5×10⁻⁴, 1 − 10⁻⁶), lake | under still water; connection of the surface-water head |
+| 5 | `m1`, `m0`; `gdyn` | 0.5 m under the lake of `l1` fluidised / dug; `g1` with fluidisation for 5 s | total head read at the flow surface; ledgers |
+| 6 | `d2`, `d1` | 2 m, 0.9, `slide_dmax = 0.5` m | only the top 0.5 m judged and fluidised |
+| 7 | `w1`, `w0`, `w2` | 1 m, 1, `f_slide_wet` = 1, 0, 1, φs = 20° (`w2`: 25°) | only failures caused by pore pressure |
+| 8 | `n1`, `n0`; `f1`, `f0`, `k1`, `k0` | 2 m, 0.9 with `d1` for 2 updates; 2 m, 0.8 with films of 0.1 and 0.3 m for 3 updates | `f_slide_noflow` = 1, 0 |
 
-The terrain of configurations 5 to 8 is a plane of uniform gradient, z = 30 − 0.30 x − 0.25 y
-(40 m × 30 m, Δx = 1 m). The steepest slope is tanθ = 0.3905 and its direction matches none of the
-eight grid directions. It also slopes in y, so neighbours are read across the band boundaries of
-MPI. The groundwater computation is Green-Ampt (infiltration capacity nearly 0), and the initial
-saturation of layer 1, `gw_sat0`, sets the saturated thickness hw = gw_sat0·sd. The bed is updated
-once per second, and the judge-only cases read the safety factor of the first update, `Fs0001`
-(bil = single-precision binary). With a plane terrain and a plane soil depth the total head
-H = (z − sd) + hw is also a plane, so its steepest-descent gradient J is known analytically and the
-safety factor can be compared directly with the value of the formula.
+The cases of configuration 5 other than `gdyn`, and `d2`, only evaluate (`f_slide = 2`) and compare the safety factor
+`Fs0001.bil` at the end of the run (the first update; the second for `m1`). The others fluidise (`f_slide = 1`).
 
-- **Configuration 5** (`f_slide_seep`). Fs = [c′ + (γt d − γw hw) cos²θ tanφs] / [cos²θ {(γt d − γw hw) tanθ + γw hw J}].
-  - `_u0`, `_u1`: uniform soil depth (1 m), saturation 0.6. J = tanθ, so 0 and 1 give the same value
-    (the conventional formula).
-  - `_g0`, `_g1`: a plane soil depth that thickens downslope (1 + 0.08 x + 0.06 y m), saturation 0.5,
-    c′ = 2 kPa. J = 0.4405 > tanθ, and 1 is 3 % smaller than the conventional formula.
-  - `_l0`, `_l1`: soil depth 1 m, saturated. About the downstream third is a still lake (water level
-    19 m). Under the lake J = 0, so 1 gives Fs = tanφs/tanθ = 1.194 and 0 gives (γt − γw)/γt times
-    that, 0.578 (the underestimate of the conventional formula). On land both give 0.578.
-  - `_lq1`, `_le1`: `_l1` with the saturation set to 1 − 2.5×10⁻⁴ and 1 − 10⁻⁶ (the subsurface storage
-    falls marginally short of its capacity). The head of the surface water is joined continuously,
-    from 0 to 1 between 99.9 % and 100 % of the capacity (the connection κ; the total head is
-    H = (z − sd) + hw + κ h), so under the lake J = (1 − κ) tanθ. `_lq1` has κ = 0.75 and Fs = 0.943;
-    `_le1` has κ = 0.999 and Fs = 1.193 (0.1 % below the value for still water). An implementation
-    that joins the surface water only when the capacity is reached (two-valued) drops both to the
-    value of the conventional formula, 0.578.
-  - `_m1`, `_m0`: the head of cells covered by moving sediment. `_m1` instantly mobilizes 5 × 6 cells
-    under the lake of `_l1` to a depth of 0.5 m (`fn_dbinit`, t = 1 s; with `f_dbwet = 3` all the water
-    of the failed layer goes into the flow). The mobilized cells are lowered by 0.5 m and carry 0.2 m
-    of water and 0.3 m of sediment, so the flow surface z + h + hs stays at the lake level. `_m0` is
-    the same shape excavated from the start and filled with clear water. With the total head read at
-    the flow surface (H = (z − sd) + hw + κ (h + hs)), J = 0 under the lake in both, and the two
-    safety factors are the same. An implementation that reads only the water depth h lowers the head
-    of the mobilized cells by hs = 0.3 m, and the safety factor next to them differs by up to 45 %.
-  - `_gdyn`: `_g1` with mobilization (`f_slide = 1`) for 5 s. Checks the conservation of solids and
-    water, and the agreement under MPI.
-- **Configuration 6** (`slide_dmax`). Only the top d = 0.5 m is judged. The saturated thickness within
-  it is max(0, hw − (sd − d)) = 0.3 m. With one update, `_d1` lowers the elevation by exactly 0.5 m,
-  leaves 1.5 m of soil, and releases to the surface the subsurface storage above the capacity of
-  the remaining layer (0.09 m).
-- **Configuration 7** (`f_slide_wet`). With φs = 20°, Fs = tanφs/tanθ = 0.93 < 1 even when dry
-  (geometric instability). 1 does not mobilize, and 0 mobilizes the whole layer. The saturated
-  `_w2` with φs = 25° (dry Fs = 1.19) reaches Fs = 0.58 through pore pressure, so it mobilizes even
-  with 1.
-- **Configuration 8** (`f_slide_noflow`). The first update mobilizes 0.5 m and leaves a dense
-  mixture (hs = 0.3 m) on the cell. With 1 the cell is not judged while its own mobilized mass (0.5 m
-  as a deposit, the same amount as the judged depth) lies on it, so the soil depth stays 1.5 m in the
-  second update; with 0 another 0.5 m is mobilized, leaving 1.0 m.
-  - An unstable layer under a thin film (`_f*`, `_k*`; developer.md §28.24, §136). With a soil depth of
-    2 m and a saturation of 0.8, the saturated thickness within the top 0.5 m is 0.1 m and the layer
-    is stable at first (Fs = 1.07). Mobilizing a thin layer everywhere at the end of the first update
-    (`fn_dbinit`) brings the water table closer to the surface and makes the layer unstable
-    (Fs = 0.95 for a depth of 0.1 m, 0.70 for 0.3 m), with the mobilized soil lying on it as a film.
-    With 1, a film of 0.2 times the judged depth (`_f1`) is judged in the second update and 0.5 m is
-    mobilized, and the third update does not judge the cell under its own mass (1.5 m); a film of
-    0.6 times (`_k1`) is not judged (2 m). With 0 both are mobilized in the second and the third update (`_f0`, `_k0`;
-    1.0 m). Together they show that the ratio below which the cell is judged (the constant 0.5 in
-    the code) lies between 0.2 and 0.6. The film is soil without water, so the erosion and
-    deposition step of the second update returns it to the slope (after the judgement).
+## Theory
+
+**Instantaneous fluidisation and the ledgers.** The failure depth $`D`$ of `fn_dbinit` is fluidised at once at time
+`db_reltime` (left). The erosion and deposition that follow also move $`z`$ and $`s_d`$ by the same amount, and sediment
+is exchanged only between the mixture and the bed, so in a domain closed by walls the solid ledger and the co-moving
+update (right) always hold (sums over all cells; the cell area is 1 m²).
+
+```math
+h_s \mathrel{+}= (1-\lambda)D,\quad z \mathrel{-}= D,\quad s_d \mathrel{-}= D,\quad h \mathrel{+}= \lambda\,r_{sat}\,D;
+\qquad
+\sum h_s + (1-\lambda)\sum (z - z_0) = 0,\quad (s_d - s_{d0}) - (z - z_0) = 0
+```
+
+Configuration 1 does not use the groundwater computation, so the total water stays equal to the released pore water
+$`\lambda r_{sat}\sum D = 52.8`$ m³. Instantaneous fluidisation happens only once, when the time crosses `db_reltime`,
+and does not happen again after a restart (developer.md §28.1; not checked here).
+
+**Exchange of retained water (configuration 4).** Besides the drainable water of the groundwater computation,
+`f_dbwet = 3` releases the retained water $`w_r = \lambda - s_y`$ that moves with the soil to the surface water on failure
+and erosion, and takes it from the surface water (or, if short, from the subsurface storage) on deposition (massflow §3).
+Retained water has no state variable, so the total water is conserved in the following form (our own simplification).
+
+```math
+\sum h + \sum h_g + w_r \sum (z - z_0) = r_{g0}\, s_y \sum s_{d0} + S
+```
+
+$`S`$ is the shortfall of retained water that could not be taken on deposition, shown on screen at the end of the run as
+`retained pore water shortfall`. When a saturated layer ($`r_{g0} = 1`$; initial subsurface storage 1200 m³) fails,
+$`s_y D + w_r D = \lambda D`$ of water comes out and the mixture has concentration $`C_*`$; a dry layer ($`r_{g0} = 0`$)
+becomes a dense mixture carrying only $`w_r D`$, and deposition can give $`S > 0`$.
+
+**Infinite-slope safety factor.** The classical formula with effective stress and slope-parallel seepage.
+
+```math
+F_s = \frac{c' + (\gamma_t d - \gamma_w h_w)\cos^2\theta\,\tan\phi_s}{\gamma_t d\,\sin\theta\cos\theta},
+\qquad
+h_w = \min\!\left(\frac{h_g}{s_y},\ s_d\right)
+```
+
+$`d`$ is the judged thickness of the layer ($`s_d`$ by default), and $`\theta`$ is the steepest slope of the terrain, the
+largest slope of eight triangular facets (D∞[^tarboton97]), which is exact on a plane whatever its direction. The
+cell-by-cell (no lateral support), shallow approximation is at the level of SHALSTAB[^montgomery94]. `f_slide = 1`
+fluidises the thickness $`d`$ of cells with $`F_s < 1`$, and `f_slide = 2` only evaluates. The safety factor is written to
+`Fs0001…` and to its minimum over the run `Fs9999` (−1 for cells not evaluated: no gradient, bedrock $`s_d = 0`$;
+developer.md §28.9).
+
+**Time course of the safety factor in configurations 2 and 3.** The rain $`r`$ = 500 mm/h is below the Green-Ampt[^green11]
+infiltration capacity (at least the vertical saturated hydraulic conductivity of 600 mm/h), so all of it infiltrates, and with no
+lateral flow $`h_g = r t`$. With $`c' = 0`$:
+
+```math
+F_s(t) = \left(1 - \frac{\gamma_w}{\gamma_t}\,\frac{r\,t}{s_y\,s_d}\right)\frac{\tan\phi_s}{\tan\theta},
+\qquad
+t_1 = \left(1 - \frac{\tan\theta}{\tan\phi_s}\right)\frac{\gamma_t\, s_y\, s_d}{\gamma_w\, r}
+```
+
+The dry slope has $`F_s = 1.1658`$, $`F_s = 1`$ is reached at $`t_1`$ = 297.7 s, it is 0.94307 at 400 s, and 0.5645 when
+saturated. The column at x = 29.5 m just before the slope break has a flat downstream neighbour, so $`\tan\theta = 0.2`$ and
+the safety factor is twice as large.
+
+**Seepage force from the total-head gradient (`f_slide_seep = 1`).** Our own arrangement of the standard infinite-slope
+balance (massflow §4).
+
+```math
+F_s = \frac{c' + (\gamma_t d - \gamma_w h_w)\cos^2\theta\,\tan\phi_s}
+           {\cos^2\theta\,\{(\gamma_t d - \gamma_w h_w)\tan\theta + \gamma_w h_w J\}},
+\qquad
+H = (z - s_d) + h_w + \kappa\,(h + h_s)
+```
+
+$`J`$ is the steepest descent of the total head $`H`$ (the same operation as for the terrain), and $`\kappa`$ is the
+connection between the surface water and the saturated zone, ramped from 0 to 1 while the subsurface storage goes from
+99.9 % to 100 % of its capacity (our own regularisation). With planar terrain, soil thickness and saturated thickness,
+$`H`$ is also planar and $`J`$ follows analytically. On land without surface water $`H = z - (1 - r_{g0}) s_d`$, so a
+uniform layer has $`J = \tan\theta`$ (the same value as the classical formula) and the layer of `g` has
+$`J = \sqrt{0.34^2 + 0.28^2} = 0.4405`$. Under still water $`J = (1 - \kappa)\tan\theta`$; when saturated $`J = 0`$ and
+$`F_s = \tan\phi_s/\tan\theta = 1.1941`$, and the classical formula gives $`(\gamma_t - \gamma_w)/\gamma_t = 0.48`$ times that.
+
+**Options of the test.** `slide_dmax` judges only the top $`d = \min(s_d, d_{\max})`$ and takes the saturated thickness
+within it as $`\max(0,\ h_w - (s_d - d))`$. `f_slide_wet = 1` does not fluidise cells with $`F_s < 1`$ even at $`h_w = 0`$.
+`f_slide_noflow = 1` (the default when the stability test is used) does not judge a cell whose concentration
+$`h_s/(h + h_s)`$ is at least `db_cmin` and whose load converted to deposit thickness, $`h_s/C_*`$, is at least half of
+$`d`$ (the ratio 0.5 is our own constant).
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $`h`$, $`h_s`$, $`h_g`$ | water depth, sediment of the mixture as thickness, subsurface storage | m |
+| $`z`$, $`s_d`$ (subscript 0) | bed elevation, soil thickness (their initial values) | m |
+| $`D`$, $`d`$, $`h_w`$ | failure depth, judged thickness of the layer, saturated thickness | m |
+| $`\lambda`$, $`C_*`$ | porosity (0.4), packing concentration $`1 - \lambda`$ | — |
+| $`r_{sat}`$, $`r_{g0}`$ | saturation of the released pore water (`db_relsat`), initial saturation of layer 1 (`gw_sat0`) | — |
+| $`s_y`$, $`w_r`$ | drainable porosity (`sy0`), retained water $`\lambda - s_y`$ | — |
+| $`S`$ | shortfall of retained water on deposition | m³ |
+| $`F_s`$, $`c'`$, $`\phi_s`$ | safety factor, effective cohesion (`slide_c`), angle of shearing resistance (`slide_phi`) | —, Pa, ° |
+| $`\gamma_t`$, $`\gamma_w`$ | saturated unit weight (`slide_gamma`), unit weight of water (9,800) | N/m³ |
+| $`\theta`$, $`H`$, $`J`$, $`\kappa`$ | angle of the steepest slope, total head, its steepest descent, connection of surface water and saturated zone | —, m, —, — |
+| $`r`$, $`t_1`$ | rain intensity, time at which $`F_s = 1`$ | m/s, s |
+
+## Pass criteria
+
+`Check_slide.py` reads the final `state.dat` of configurations 1–4, and `Check_slide_fs.py` reads `state.dat` and
+`Fs0001.bil` of configurations 5–8; they apply the inequalities below. $`R`$ is the failure area (i = 5–15, j = 5–16).
+
+**Configuration 1 (`release`) and configuration 4 (`wet`).** Configuration 4 replaces (3) with the ledger including
+retained water and adds (5) ($`S > 0`$ only for the dry layer).
+
+```math
+\text{(1)}\ \Bigl\lvert \sum h_s + (1-\lambda)\sum (z - z_0) \Bigr\rvert < 10^{-9},
+\quad
+\text{(2)}\ \max \bigl\lvert (s_d - s_{d0}) - (z - z_0) \bigr\rvert < 10^{-10},
+\quad
+\text{(3)}\ \Bigl\lvert \sum h + \sum h_g - 52.8 \Bigr\rvert < 10^{-9},
+\quad
+\text{(4)}\ \min_{R}\,(z - z_0) < -0.5,\ \ \max_{i \ge 16}\,(z - z_0) > 10^{-3}
+```
+
+```math
+\text{(3)}\ \Bigl\lvert \sum h + \sum h_g + w_r \sum (z - z_0) - r_{g0}\, s_y \sum s_{d0} - S \Bigr\rvert < 10^{-9},
+\qquad
+\text{(5)}\ \Bigl\lvert w_r \sum (z - z_0) \Bigr\rvert > 10^{-6},\quad S > 0
+```
+
+**Configuration 2 (`fslide`) and configuration 3 (`fsdiag`).** Configuration 2 checks (1) with the tolerance raised to
+$`10^{-8}`$, (2), a failed cell on the slope (4), and the hazard outputs (5). Configuration 3 checks that nothing is
+fluidised (1) and that the hazard is detected (2) ($`N`$ is the number of evaluated cells and of sentinel −1 cells; the
+minimum of Fs9999 is taken over evaluated cells).
+
+```math
+\text{(4)}\ \min_{i \le 29} s_d < 10^{-12},
+\quad
+\text{(5)}\ \min F_s^{9999} < 1,\ \ \min\,(D^{9999} - H^{9999}) \ge 0;
+\qquad
+\text{(1)}\ \max \lvert z - z_0 \rvert = \max \lvert s_d - s_{d0} \rvert = \max h_s = 0,
+\quad
+\text{(2)}\ N_{\mathrm{eval}} > 0,\ \min F_s^{9999} < 1,\ N_{\mathrm{sent}} > 0
+```
+
+**Configurations 5 and 6 (`fs`, `pair`, `twin`, `ledger`, `dmax1`).** On interior cells (the edge row of cells excluded;
+in the lake cases, cells whose 3 × 3 neighbourhood is all lake or all land, with land and lake taken separately, at
+least 50 cells each), the output safety factor is compared with the formula. The case pairs check that `u1` and `u0` are
+equal and that `g1`/`g0` and `l1`/`l0` (cells under the lake) differ by at least 2 %.
+
+```math
+\max \left\lvert \frac{F_s}{F_s^{\mathrm{formula}}} - 1 \right\rvert \le 2\times 10^{-6},
+\qquad
+\max \left\lvert \frac{F_{s1}}{F_{s0}} - 1 \right\rvert \le 2\times 10^{-6}\ \ (\mathrm{same}),
+\qquad
+\min \left\lvert \frac{F_{s1}}{F_{s0}} - 1 \right\rvert \ge 0.02\ \ (\mathrm{differ})
+```
+
+`twin` (`m1`, `m0`) checks that in the fluidised cells $`h_s`$ and the lowering of the bed are within $`10^{-12}`$ m of
+$`(1-\lambda)D`$ and $`D`$, that the flow surface $`z + h + h_s`$ is within $`10^{-9}`$ m of the lake level 19 m, and that the
+two safety factors differ by a ratio of at most $`2\times 10^{-6}`$ (with the sentinels in the same places and at least 30
+cells in or next to the fluidised cells). `ledger` (`gdyn`) checks the solid and water
+($`\sum h + \sum h_g - \sum h_{g0} - \sum h_0`$) ledgers below $`10^{-9}`$ and a minimum interior $`z - z_0`$ below −0.5 m,
+and `dmax1` (`d1`) checks that the interior lowering of the bed, $`s_d`$, $`h_s`$, $`h_g`$ and $`h`$ are within $`10^{-12}`$ m of
+the exact values 0.5, 1.5, 0.3, 0.45 and 0.09 m, with the ledgers below $`10^{-9}`$.
+
+**Configurations 7 and 8 (`wet`, `noflow`, `film`).** These check the soil thickness of interior cells. `w1` requires
+$`\max\lvert z - z_0\rvert \le 10^{-12}`$ with $`s_d`$ still 1 m, and `w0` and `w2` require $`\max s_d = 0`$. Configuration 8
+excludes two rows of edge cells: `n1` requires $`\min s_d > 1.4`$ and `n0` $`\max s_d < 1.2`$, and the film cases check the
+number of fluidisations $`n`$ = 1 (`f1`), 2 (`f0`), 0 (`k1`), 2 (`k0`) through the range below
+((1.2, 1.7), (0.7, 1.2), (1.6, 2.1), (0.6, 1.1) m).
+
+```math
+s_{d0} - \left(n + \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}} < s_d < s_{d0} - \left(n - \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}}
+```
+
+When all items pass, Run.sh ends with `=== slide verification PASS ===`.
+
+## Results
+
+![Results: terrain change and ledgers of configurations 1 and 4](figs/release.png)
+
+**Figure 2** Configurations 1 and 4. (a) Terrain change $`z - z_0`$ of configuration 1 at 10 s. The failure area (dotted)
+is lowered by up to 0.977 m, and the deposit outside it reaches 0.305 m at x = 30.5 m below the slope break. (b) Flow
+depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over the 12 rows of the failure area.
+(d) Judged values divided by their tolerances (grey band below 1 = pass).
+
+| Config. | Solid ledger (m³) | Co-moving update (m) | Water | Activity |
+|---|---|---|---|---|
+| 1 | 1.1e-13 | 3.6e-14 | Σh + Σhg = 52.800000 (residual 0) | failure area min dz −0.977 m, outside max dz 0.305 m |
+| 2 | 2.7e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
+| 3 | dz, sd − sd₀ and hs all 0 | — | — | 600 cells evaluated, min Fs9999 0.943, 600 sentinel cells |
+| 4 saturated | −9.9e-14 | 3.7e-14 | residual −2.7e-12 m³ (initial subsurface storage 1200 m³, S = 0) | −0.973 m, 0.288 m, w_r Σdz −17.1 m³ |
+| 4 dry | 1.3e-12 | 1.1e-13 | residual 2.7e-12 m³ (S = 0.0855 m³) | −0.825 m, 0.544 m, w_r Σdz −18.3 m³ |
+
+- The water ledger of configuration 4 closes with the retained-water term $`w_r\sum(z - z_0)`$ (17–18 m³ in magnitude,
+  10 orders of magnitude above the tolerance). The saturated layer flows out with the same amount of water as configuration 1, so
+  the lowering of the failure area and the deposit outside it are close to configuration 1. The dry layer is lowered
+  less (0.763 m on average), does not reach the slope break within 10 s, and deposits just below the failure area at
+  x = 15.5 m.
+
+![Results: safety factor and soil thickness of configurations 2 and 3](figs/fslide.png)
+
+**Figure 3** Configurations 2 and 3. (a) Minimum safety factor over the run, Fs9999, of configuration 2 (grey: flat
+cells never evaluated). The red columns at x = 2.5–24.5 m (mostly 0.46–0.47) and x = 25.5 m (0.85–1.00) failed in the
+retrogressive failure described below; the yellow columns at x = 0.5, 1.5 m and 26.5–28.5 m (0.9999) did not fail after
+the simultaneous failure at 298 s; the blue cells below the slope break were evaluated once deposition gave them a
+gradient. (b) Soil thickness at 400 s (dark grey: sd = 0). (c) Soil thickness and maximum flow depth D9999 averaged over
+the 20 rows. (d) The formula for the slope's safety factor, Fs9999 of configuration 3 (median of the slope cells at
+400 s, 0.9431) and the median of the time of maximum flow depth Dt9999 of configuration 2 (299 s).
+
+Fs9999 of configuration 2 is evaluated in 766 cells, with a minimum of 0.4585 and 580 cells below 1. The screen output
+gives 1158 cell-fluidisations in total and 5934 cell-evaluations not judged under a dense mixture. At 400 s, 40 cells
+have sd = 0, in the columns at x = 2.5 m and 11.5 m, and the soil on the other slope cells is 0.006–0.815 m thick. The
+maxima of D9999, H9999 and F9999 are 0.3415 m, 0.1133 m and 0.1121 m³/s² (not judged). Fs9999 of configuration 3 is
+0.9431 in 580 cells (the screen minimum 0.94307 equals the formula's 0.94307) and 1.8861 in the 20 cells at x = 29.5 m.
+
+**Time course of configuration 2 (a computation not in Run.sh).** Running with `dt_file` of `param_fs.txt` set to 1 gives
+frames of Fs, Sd, H and Hs every second (the final state is byte-identical to `save_fs/state.dat` of Run.sh). The values
+below are read from those frames.
+
+| Time | What happens on the slope |
+|---|---|
+| up to 297 s | all the rain infiltrates and Fs falls as the formula says (minimum 1.0004 at 297 s) |
+| 298 s | the 580 cells except the column at x = 29.5 m reach Fs = 0.9999 together and the whole layer is fluidised; the mixture has h = 0.041 m, hs = 0.300 m, concentration C = 0.879 |
+| 299–305 s | cells under the dense mixture are not judged; the Coulomb yield coefficient tanφ_db·sC/(1 + sC) = 0.414 exceeds the slope gradient 0.4, so the mixture stays in place and the soil returns to the bed by 0.05 m per second |
+| 306–376 s | the test resumes; Fs falls with the rain from 1.064 to 1.0001 at 376 s |
+| 377–400 s | from the column at x = 25.5 m, the column just upslope of a failed column fails at the next update (Fs 0.46–0.47), and the failure moves upslope by one column per second; at 396 s a second front starts at x = 15.5 m, and at 400 s the fronts are at x = 2.5 m and 11.5 m |
+
+- The 0.27 m of solids that left the flow during 298–307 s equals the solid part of the 0.45 m of soil returned in that
+  time, so the failed mass stays on the slope.
+- The Fs of 0.46–0.47 in the retrogressive failure is below the saturated value 0.5645 for tanθ = 0.4, so the steepest
+  slope of the column just upslope of a failed column has steepened to at least 0.48 (from the formula with
+  $`h_w \le s_d`$).
+- The number of cells with sd = 0 changes with time (22 at 380 s, 20 at 390 s, 40 at 400 s) and does not represent the
+  area that failed. The failed cells are read from the 580 cells with Fs9999 < 1 and from the 1158 fluidisations (580 at
+  298 s and 578 from 377 s on).
+- Configuration 2 with `f_slide_noflow = 0` added (a computation not in Run.sh) also fails the same 580 cells at 298 s;
+  after that the thin layers returned to the bed repeatedly saturate (Fs 0.5645) and fluidise with a period of about 2 s,
+  giving 25630 cell-fluidisations in total and 474 cells with sd = 0 at 400 s.
+
+![Results: safety factor and soil thickness of configurations 5–8](figs/selectors.png)
+
+**Figure 4** Configurations 5–8. (a) Safety factor of the land cases of configuration 5 (row j = 15) and the formula.
+`u0` and `u1` are equal. (b) Lake cases. Under the lake, `l1` gives tanφs/tanθ = 1.1941, `l0` 0.48 times that, `lq1`
+0.9431 and `le1` 1.1928 (overlapping `l1`). The shoreline cells (band) are not compared. (c) Maximum relative difference
+between the output safety factor and the formula (bottom two: ratio of two cases). (d) Soil thickness of the interior
+cells of configurations 6–8 (minimum to maximum) and the accepted ranges.
+
+| Case | Quantity | Formula, expected | Computed |
+|---|---|---|---|
+| `u0`, `u1`, `d2` | safety factor (1064 cells) | 0.8246 | relative 1.6e-9; ratio of `u1` to `u0` differs by 0 |
+| `g0`, `g1` | same | 0.9398–1.1429, 0.9098–1.1064 | 5.7e-8, 5.5e-8; ratio differs by 0.032 |
+| `l0`, `l1` | safety factor (598 land, 364 lake cells) | land 0.5782, lake 0.5782, 1.1941 | 2.8e-9 to 4.8e-9; ratio under the lake differs by 1.065 |
+| `lq1`, `le1` | same | lake 0.9431 (κ = 0.75), 1.1928 (κ = 0.999) | land 3.1e-8, 3.7e-8; lake 3.0e-9, 2.9e-8 |
+| `m1`, `m0` | safety factor (1064 cells; 56 fluidised or next to them) | the two equal | ratio differs by 0; errors of hs, lowering, flow surface 0, 3.6e-15, 3.6e-15 m |
+| `gdyn` | ledgers | 0 | solids 0, water 1.1e-13 m³, min dz −5.789 m (1167 cell-fluidisations) |
+| `d1` | lowering, sd, hs, hg, h | 0.5, 1.5, 0.3, 0.45, 0.09 m | at most 3.6e-15 m; ledgers solids 0, water 6.8e-13 m³ |
+| `w1`, `w0`, `w2` | interior sd | 1, 0, 0 m | 1, 0, 0 m (dz of `w1` 3.6e-15 m) |
+| `n1`, `n0`; `f1`, `f0`, `k1`, `k0` | interior sd (two edge rows excluded) | > 1.4, < 1.2 m; the ranges above | 1.500, 1.000; 1.500, 1.000, 2.000, 1.000 m |
+
+- Under the lake `le1` is only 0.11 % below the still-water value. In computations with lateral groundwater flow the
+  subsurface storage under a lake falls short of capacity by about 10⁻⁶ per step, so computations with ponded areas
+  need the safety factor to stay almost unchanged by that shortfall. An implementation that connects by whether the
+  capacity is reached or not lowers both `lq1` and `le1` to the classical value 0.578 (developer.md §28.20).
+- `m1` and `m0` check that the head of a cell carrying moving sediment is read at the flow surface. Reading it from the
+  water depth $`h`$ alone would lower the head of the fluidised cells by $`h_s`$ = 0.3 m and change the safety factor of
+  their neighbours by up to 45 % (developer.md §28.21).
+- Edge cells have a different steepest slope from the interior (neighbours outside the domain are left out) and are
+  judged differently. The 68 cells fluidised in `w1` are all edge cells; their dry safety factor is at least 1 and they
+  fail by pore pressure.
+- `f1` (a film 0.2 times the judged thickness) is judged and fluidised at the second update (Fs 0.948) and not judged
+  under its own mass at the third. `k1` (0.6 times) is not judged at the second update (1200 cell-evaluations) and is
+  stable at the third (Fs 1.071) once the film has returned to the slope. The test only brackets the ratio 0.5 for
+  leaving cells unjudged between 0.2 and 0.6.
+
+## Limitations
+
+- The run-out distance, the shape of the deposit and the failed area of configurations 1–4 are not judged (no
+  analytical solution). Item (4) of configuration 2 passes if a single slope cell has sd = 0.
+- The safety factor is the cell-by-cell infinite-slope formula without lateral support. The retrogressive failure
+  advances one column per terrain update, so its speed (Δx/`dt_geomorph` = 1 m/s) is set by the grid spacing and the
+  update interval, not by physics.
+- Configuration 2 does not match the failure condition (φs = 25°) and the flow condition (`db_phi` = 35°), so the failed
+  mass cannot move and returns in place. Computations that let the failed mass flow follow "Matching the failure
+  condition and the flow condition" in massflow §4.
+- The comparison of the safety factor reaches only a relative 2e-6, the rounding of the single-precision (bil) output.
+  The text Fs9999 has 4 decimals.
+- Configurations 5–8 cover only planar slopes. On curved slopes and breaks, the steepest slope and the total-head
+  gradient are facet-wise planar approximations whose error is not examined here. The dependence of the safety factor on
+  the slope direction (0°, 22.5°, 45°) is checked by [test/dbonset](../../dbonset/en/README.md).
+- The retained water $`w_r`$ is our own simplification without a state variable; what cannot be taken on deposition is
+  only counted as the shortfall $`S`$.
+
+## How to run
+
+```
+make
+./Run.sh            # serial (configurations 1–4 and the 22 cases of 5–8, about 1 minute or less)
+./Run_MPI.sh 2      # MPI (N ranks; default 2)
+python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
+```
+
+There is no comparison with a reference. `Check_slide.py` and `Check_slide_fs.py` decide pass or fail. `Run.sh` copies
+the final state of each configuration to `save*_serial/` (together with Fs9999, D9999 and F9999 of configuration 2,
+Fs9999 of configuration 3 and `Fs0001.bil` of configurations 5–8), and `Run_MPI.sh` compares the MPI `state.dat` and these
+outputs byte by byte with the serial results. The hazard outputs are not in `state.dat`, so the output files themselves
+are compared (developer.md §28.9). A difference only gives a warning; the Check scripts decide pass or fail.
 
 | File | Contents |
 |---|---|
-| `Check_slide.py <save> release\|fslide\|fsdiag [result]` | release: (1) total solid, (2) co-moving update, (3) water budget Σh = λ relsat ΣD, (4) activity. fslide: (1)(2), (4) cells with sd = 0 on the slope, (5) hazard outputs min Fs9999 < 1 and D9999 ≥ H9999. fsdiag: (1) no mobilization (z, sd, hs unchanged), (2) detection of the hazardous range of Fs |
-| `Check_slide.py <save> wet <screen output> <gw_sat0>` | (1) total solid, (2) co-moving update, (3) water ledger Σh + Σhg + w_r Σ(z − z0) = gw_sat0·sy0·Σsd0 + shortfall of retained water (the shortfall is the retained water that deposition could not take from the surface water or the subsurface storage, read from the line `retained pore water shortfall` printed at the end of the run), (4) activity, (5) activity of the retained-water exchange (\|w_r Σ(z − z0)\| > 1e-6; shortfall > 0 for the dry soil layer) |
-| `make_fs.py` | Writes the inputs `d_fs/` (terrain, soil depth, initial depth of the lake) and the settings `p_fs_*.txt` of configurations 5 to 8 (Run.sh and Run_MPI.sh call it; the argument `list` prints the case names) |
-| `Check_slide_fs.py fs <case>` | Configurations 5 and 6: the safety factor of the interior cells (excluding one column at the edges; in the lake cases, cells whose 8 neighbours and themselves are all lake or all land) agrees with the formula within a relative 2e-6 (round-off of the single-precision output) |
-| `Check_slide_fs.py pair <case1> <case0> same\|differ` | Configuration 5: the safety factors of two cases are the same (within 2e-6) or differ by 2 % or more (detection power) |
-| `Check_slide_fs.py dmax1\|wet\|noflow\|film\|ledger …` | Configuration 6: the lowering of the elevation, the soil depth, hs, hg and h agree with the exact values within 1e-12 m, and the ledgers of solids and water. Configurations 7 and 8: the soil depths described above (`film` is for the thin-film cases and reads the number of mobilizations from the range of the soil depth). `ledger` checks the ledgers of solids and water (1e-9) and the activity of `_gdyn` of configuration 5 |
-| `Fig.py` | The figures `en/figs/*.png` below (`python3 Fig.py en`; `figs/*.png` are the Japanese versions) |
-
-## Running
-
-```bash
-make
-./Run.sh          # generate dbinit → run the 8 configurations (configuration 4 is run saturated and dry; configurations 5 to 8 are 18 cases) and Check. PASS when all PASS (about 10 seconds)
-./Run_MPI.sh 4    # MPI. state.dat and the output files (Fs9999, Fs0001 etc.) are byte-identical to the serial run
-python3 Fig.py en # en/figs/release.png, en/figs/fslide.png
-```
-
-## Figures
-
-![Instantaneous mobilization](figs/release.png)
-
-Configuration 1. Left: the collapse area with collapse depth D = 1 m.
-Center: the terrain change after 10 s. The collapse area is lowered by
-about 0.98 m (part of the released 1 m is redeposited immediately), and
-deposition of up to 0.31 m has begun downstream of the slope break.
-Right: the flow depth h + hs. The released mass spreads from the collapse
-area over the slope break onto the flat part as a fan.
-
-![Slope stability test](figs/fslide.png)
-
-Configuration 2 (left three panels) and 3 (right). Left: the run minimum
-safety factor Fs9999. Fs < 1 over the whole slope (minimum 0.459), and
-only the gentle part near the slope break has Fs > 1. Center left: the
-final soil thickness sd. The layer fails down to bedrock (sd = 0) in 40
-cells, in the bands at x = 2–4 m and 11–15 m. The other cells of the
-slope are not judged while the dense mixture flowing down from upslope
-lies on them (the default 1 of `f_slide_noflow`), and erosion and
-deposition leave 0.15–0.65 m of soil (0.5 m at first). Center right: the
-maximum flow depth D9999 (maximum 0.34 m). Right: Fs9999 of configuration 3. Since
-nothing is mobilized, the minimum of Fs stays at 0.943, and only the
-detection of the hazardous range (< 1) takes place (the hazard map of the
-judge-only mode).
-
-## Findings
-
-| Configuration | Total solid | Co-moving update | Water budget / activity | Result |
-|---|---|---|---|---|
-| 1 release | about 1e-12 or less | about 1e-13 or less | Σh = 52.8000 (expected λ relsat ΣD = 52.8000) / collapse area min dz −0.98 m, deposition outside the area +0.31 m | PASS |
-| 2 fslide | about 1e-11 or less (tolerance 1e-8: rounding accumulated over about 20 000 cell conversions) | about 1e-13 or less | slope min sd = 0 (40 cells failed) / min Fs9999 0.459, D9999 ≥ H9999 | PASS |
-| 3 fsdiag | — | — | z, sd and hs unchanged; min Fs 0.943 < 1 detected (600 cells evaluated) | PASS |
-| 4 wet (saturated) | about 1e-13 or less | about 1e-13 or less | residual of the water ledger 3e-12 (initial subsurface storage 1200 m³, retained-water term 17.1 m³, shortfall 0) / collapse area min dz −0.97 m, deposition outside the area +0.29 m | PASS |
-| 4 wet (dry) | about 1e-12 or less | about 1e-13 or less | residual of the water ledger 3e-12 (retained-water term 18.3 m³, shortfall 0.09 m³) / collapse area min dz −0.83 m, deposition outside the area +0.54 m | PASS |
-
-| Case of configurations 5 to 8 | Compared quantity | Value of the formula | Difference from the computation | Verdict |
-|---|---|---|---|---|
-| 5 `_u0`, `_u1` | safety factor (1064 cells) | 0.8246 (conventional formula) | relative 2e-9. The outputs of 0 and 1 are the same | PASS |
-| 5 `_g0` | same | 0.940–1.143 (conventional formula) | relative 6e-8 | PASS |
-| 5 `_g1` | same | 0.910–1.106 (J = 0.4405) | relative 6e-8. 3.2 % smaller than `_g0` | PASS |
-| 5 `_l0` | safety factor (598 land and 364 lake cells) | land 0.5782, lake 0.5782 | relative 3e-9 | PASS |
-| 5 `_l1` | same | land 0.5782, lake 1.1941 (= tanφs/tanθ) | relative 5e-9. Under the lake, 2.07 times `_l0` | PASS |
-| 5 `_lq1` | same | land 0.5783, lake 0.9431 (κ = 0.75, J = 0.25 tanθ) | relative 3e-8 | PASS |
-| 5 `_le1` | same | land 0.5782, lake 1.1928 (κ = 0.999) | relative 4e-8. Under the lake, 0.11 % below `_l1` | PASS |
-| 5 `_m1`, `_m0` | safety factor (1064 cells, 56 of them in or next to the mobilized cells) | the two cases are the same | the outputs are identical (relative 0). The flow surface is within 4e-15 m of the lake level | PASS |
-| 5 `_gdyn` | ledgers of solids and water | 0 | solids 2e-12, water 1e-13 (1167 mobilizations) | PASS |
-| 6 `_d2` | safety factor | 0.8246 (d = 0.5 m, saturated thickness 0.3 m) | relative 2e-9 | PASS |
-| 6 `_d1` | lowering of the elevation, soil depth, hs, hg, h | 0.5, 1.5, 0.3, 0.45, 0.09 m | 4e-15 m or less. Ledgers: solids 0, water 7e-13 | PASS |
-| 7 `_w1`, `_w0`, `_w2` | interior soil depth | 1 (unchanged), 0, 0 m | exact | PASS |
-| 8 `_n1`, `_n0` | interior soil depth, excluding two columns at the edges | 1.5, 1.0 m | exact | PASS |
-
-- The mobilization fires only once, by a time-crossing test, and does not
-  fire again after a restart (§28.1). The water budget of the released
-  pore water agrees to 6 digits.
-- f_slide is a cell-independent test in which the progress of gwflow
-  infiltration decides the time of failure (no lateral support = the same
-  level as the SHALSTAB family), and a cell is judged again if deposition
-  regenerates sd (progressive failure). Since the statistical outputs
-  (Fs9999 etc.) are not included in the save, the check of invariance with
-  the number of ranks is done on the output files (`Run_MPI.sh` makes this
-  permanent).
-- The fluid force F9999 = (h + hs)V² includes the mixture density, and it
-  has been confirmed to become ρm/ρw ≈ 2 times larger in the τ_y case
-  (§28.9).
-- The water ledger of configuration 4 closes only when the retained-water term
-  w_r·Σ(z − z0) is included (the term is 17 to 18 m³, ten orders above the
-  tolerance 1e-9). The saturated soil layer (configuration 4, saturated)
-  releases sy0·D from the subsurface storage and w_r·D from the retained water
-  and flows out with the same amount of water as configuration 1 without the
-  groundwater computation (λ·relsat·D), so the lowering of the collapse area
-  and the deposition outside it are nearly the same as in configuration 1. The
-  dry soil layer (configuration 4, dry) carries only the retained water and
-  becomes a dense mixture, and on deposition some cells run short of retained
-  water. Counting that shortfall (0.09 m³) in the ledger brings the residual
-  back to machine precision (§28.17).
-- The lake cases of configuration 5 show numerically that the conventional formula (slope-parallel
-  seepage) estimates the safety factor of a saturated slope under still water at
-  (γt − γw)/γt = 0.48 times its value. On land (no surface water; the gradient of the total head equals
-  that of the terrain) `f_slide_seep = 1` keeps the same value as the conventional formula.
-- `_lq1` and `_le1` of configuration 5 check that the head of the surface water is joined to the
-  saturated zone continuously. In a computation with lateral groundwater flow, the subsurface storage
-  of a cell under a lake falls short of its capacity by about 10⁻⁶ of it in every step. A computation
-  with a ponded reach needs the safety factor to be unaffected by a deficit of that size (`_le1`)
-  (developer.md §28.20).
-- `_m1` and `_m0` of configuration 5 check that the head of a cell covered by moving sediment is read
-  at the flow surface. If only the water depth is read, the head of a mobilized cell drops, the
-  gradient of the total head in the neighbouring cells grows, and on a fine grid mobilization
-  propagates as a chain across a saturated slope under a lake (developer.md §28.21).
-- The edge cells of configurations 7 and 8 have a steepest slope different from the interior (the
-  neighbours outside the domain are excluded), so they are judged differently from the interior. Even
-  in `_w1` of configuration 7, the edge cells whose dry safety factor is 1 or more (68 cells) are
-  mobilized by pore pressure. In configuration 8 the slope of the second update changes next to the
-  edge cells that were not mobilized in the first, so the comparison excludes two columns at the edges.
-
-- The deposition outside the area was +0.61 m with the default 2 of 2026-10-18 to 31
-  (the change of the default on 2026-10-18, f_opening_dynamic = 2; developer.md
-  §68.38) and is +0.24 m with the default 3 since 2026-10-31 (2 sped up the flow on
-  steep slopes; §68.41); with the former default 1 written explicitly, −0.90 / +0.22 m are
-  reproduced (confirmed 2026-10-24).
-- The fix of the yield rest check (2026-11-04; developer.md §28.16) changed the values in the
-  table and figures. The code before the fix (same day) gave −0.90 m in the collapse area and
-  +0.24 m of deposition outside it for configuration 1, and 240 failed cells, min Fs9999 0.455
-  and a maximum flow depth of 0.36 m for configuration 2. Before the fix, edges oblique to the
-  slope (the diagonal edges of the eight neighbours) were held by the yield and the released
-  mass hardly went down the slope; the flow of configuration 2 stayed on the slope (the maximum
-  flow depth extended only to just above the slope break). After the fix it flows past the slope
-  break, and the failed cells increased to 470.
-- After the fix of the steep-slope gravity correction (2026-11-04; developer.md §91) and the
-  D∞ steepest slope (§92), configuration 1 deposits +0.31 m outside the collapse area, and
-  configuration 2 has 434 failed cells, min Fs9999 0.493 and a maximum flow depth of 0.44 m
-  (+0.32 m, 470 cells, 0.481 and 0.46 m right after the fix of §28.16). After the suppression of
-  excessive outflow by the cell total and the fix of the upwind side of the edge depth of 2026-11-05
-  (§94, §95), configuration 2 has 426 cells, 0.469 and 0.44 m (configuration 1 stays at +0.31 m), and
-  with the steep-slope gravity correction aligned to the default 2 (friction along the slope; §93),
-  configuration 1 deposits +0.28 m outside the collapse area and configuration 2 has 406 cells, 0.492
-  and 0.47 m. After the change of 2026-11-06 by which 2 also evaluates the resistance laws of mixture
-  flows along the slope (developer.md §101), configuration 2 has 428 cells, 0.493 and 0.45 m
-  (configuration 1 stays at +0.28 m). After the default of the edge-depth cap became
-  f_dry_head_cap = 2 on 2026-11-13, configuration 2 has 425 cells, 0.493 and 0.46 m (configuration 1
-  stays at +0.28 m; developer.md §108). After the default of the edge-depth cap became
-  f_dry_head_cap = 3 and the default of the advection on side faces became f_advection_lateral = 1 on
-  2026-11-16, the deposit of configuration 1 outside the collapse area goes from +0.28 to +0.31 m (the
-  lowering of the collapse area from 0.975 to 0.979 m), and configuration 2 has 426 cells, 0.493 and
-  0.46 m (the step from 425 to 426 cells comes from changes of defaults before this switch;
-  developer.md §110.32). After the four values of the advection term (f_advection_donor = 4,
-  f_advection_bend = 2, f_advection_lateral = 2, f_dry_head_cap = 4) became the default on 2026-11-21, the
-  values are the same to the digits shown (the deposit outside of configuration 1 is +0.31 m; configuration 2
-  has 426 cells, 0.493 and 0.46 m; developer.md §114). After the blockage ratio of the dynamic reassignment
-  of blocked openings was corrected on 2026-11-25 to be measured with the flow depth h + hs, configuration 1
-  is the same to the digits shown (lowering of the collapse area from 0.979 to 0.977 m, deposit outside
-  +0.31 m), configuration 2 goes from 426 to 474 cells, 0.493, and from 0.46 to 0.43 m, the saturated case of
-  configuration 4 has the deposit outside from +0.30 to +0.29 m and the retained-water term from 16.8 to
-  17.1 m³, and the dry case has the lowering of the collapse area from 0.84 to 0.83 m, the deposit outside
-  from +0.65 to +0.54 m, the retained-water term from 17.9 to 18.3 m³ and the shortfall from 0.18 to 0.09 m³
-  (developer.md §130). After `f_slide_noflow = 1`, which does not judge cells under a dense mixture, became
-  the default of the stability test on 2026-11-26 (the former test of 2 replaced 1; developer.md §136),
-  configuration 2 goes from 474 to 40 cells, from 0.493 to 0.459 and from 0.43 to 0.34 m (the cells under
-  the mixture flowing down from upslope are no longer judged; configuration 3 has no flow and does not
-  change). In configuration 8 the former cases of 2 take the names of 1 (`_n2`, `_f2`, `_k2` → `_n1`,
-  `_f1`, `_k1`; the former cases of 1 are gone). The table and the figures show these values.
+| `param.txt`, `param_fs.txt`, `param_fs2.txt` | configurations 1, 2, 3 |
+| `param_wet.txt` | configuration 4, saturated (Run.sh makes the dry `param_wetdry.txt` with sed) |
+| `make_dbinit.py` | failure-depth distribution `dbinit.txt` (configurations 1, 4) |
+| `make_fs.py` | inputs `d_fs/` and settings `p_fs_*.txt` of configurations 5–8 (22 cases; the argument `list` prints the names) |
+| `Check_slide.py`, `Check_slide_fs.py` | criteria of configurations 1–4 and 5–8 (the latter keeps its constants paired with `make_fs.py`) |
+| `Run.sh`, `Run_MPI.sh` | input generation, runs, checks |
+| `Fig.py` | Figures 1–4 (uses functions of `Check_slide_fs.py`) |
+| `save*/`, `result*/` | final states and outputs; configurations 1 and 2 both write `result/`, so the outputs of configuration 2 remain |
+| `Screen*.log` | screen output (the Check reads the shortfall of retained water of configuration 4 from it) |
 
 ## Related documents
 
-- [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — `fn_dbinit`, `db_reltime`, `db_relsat`, `f_slide`, hazard outputs `f_out_fs` etc.
-- developer.md §28.1 (configuration of f_release / f_slide), §28.9 (hazard outputs), §28.3–28.5 (verification records and the practice of bitwise MPI comparison), §28.19 (options of the slope stability test) (in Japanese)
+- [Mass flows](../../../docs/en/users_guide/massflow.md) §4 (instantaneous fluidisation, slope-stability test, options) and §3 (exchange of retained water, `f_dbwet = 3`)
+- The section "Debris flow / landslide" of [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fn_dbinit`, `f_slide`, hazard output `f_out_fs`
+- The Green-Ampt section of [Groundwater](../../../docs/en/users_guide/gwflow.md) — infiltration and initial saturation `gw_sat0`
+- developer.md §28.1 (structure), §28.9 (hazard outputs), §28.17 (retained water and initial groundwater), §28.19 (options), §28.20 and §28.21 (head under a lake), §28.24 and §136 (`f_slide_noflow`)
+- [test/debris](../../debris/en/README.md) (retained water in configuration 8), [test/dbonset](../../dbonset/en/README.md) (slope direction and safety factor), [examples/debris_dam](../../../examples/debris_dam/en/README.md) (landslide dam)
+
+## References
+
+[^montgomery94]: Montgomery, D. R. and Dietrich, W. E. (1994): A physically based model for the topographic control on shallow landsliding. *Water Resour. Res.*, 30, 1153–1171. (SHALSTAB)
+[^tarboton97]: Tarboton, D. G. (1997): A new method for the determination of flow directions and upslope areas in grid digital elevation models. *Water Resour. Res.*, 33(2), 309–319. (D∞)
+[^green11]: Green, W. H. and Ampt, G. A. (1911): Studies on soil physics, 1. The flow of air and water through soils. *J. Agric. Sci.*, 4, 1–24.

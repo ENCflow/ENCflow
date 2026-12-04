@@ -4,10 +4,6 @@
 # 失敗する)。一覧は減る向きにだけ変わる。新しいケースは最初から規約どおりに書き、ここに足さない。
 avalanche
 bedslide
-curvature
 dbonset
-debris
 glacier
 lava
-slide
-volcano
