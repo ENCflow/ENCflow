@@ -122,11 +122,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "63033b75eddfa83a6aecfa454208bb134b34fad5cdf02a31b165f9933f8f06fe",
-      "target_sha256": "9e1508cc35271c2688f9b58fbf890f9d84646a5aec7fcf480dc61804f0090fd6",
-      "reviewer": "Claude (Claude Code session; the test/wallpond entry in the list of tests gained the 26.6° thickened two-cell band in both files and was compared; the rest unchanged)",
+      "source_sha256": "2e4458414981c2dc0566bc05b212bfbfee0142db835945eced1aa7adce0649d2",
+      "target_sha256": "be7ad0f9203775d3b70b1cd3be633536cb7bcec754098982fa626f83f5d3b127",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: \\operatorname{sign} replaced by \\mathrm{sign} in three formulas; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "f0321efa92c3fe3e1a40df27989394274ff79344796683ac4da5243a33d6955e",
-      "target_sha256": "53fc2f5a3b9b22546e5b3d5bb42ecf9c96a561c8d6bca5a6f860f06b90e6d4d6",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "8e89035b3d17bc0bf2e8706eb4a3dcf6803309d26d709c029e5ad707ec22028f",
+      "target_sha256": "deed9e7e238b281e35a792279f52519fab94408ed456023340cc708f579fd616",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: two inline formulas that spanned two lines rewrapped onto one line each; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -536,11 +536,11 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "8a5bc91ee3907715c0acf4fef24322b59b88eec95b5eb2ae2a006e1b94b666d9",
-      "target_sha256": "ccc4ca88d568d234d9935abe5d91467f511e0f952002a2abb7b4034c03c18465",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 2 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "f3ea33cb3433d89afb6d8876b355ddab0d9dc4c3fb6e59a6f408140efeb10b5d",
+      "target_sha256": "95fa17a5f51ca294a48727ffc48f5355d8b124f159cc9c104f32ad8f2a4c2107",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: |...| written as \\lvert ... \\rvert in the formulas of four table rows; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/structure.md",
@@ -5450,11 +5450,11 @@
     {
       "source": "test/brink/README.md",
       "target": "test/brink/en/README.md",
-      "source_sha256": "e731f4668611b74ac1c317ed94355d0725a197f521b7c852df5ff3ea2f69ba1e",
-      "target_sha256": "221a6a55640690f9f0bb26f513e2b57fec05ae5a1f77bd0636d01133e8be9bc0",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "008e15c92c770e85dce6bed399c80811250c85bffc6d9f3f63be8c62ffe5e3aa",
+      "target_sha256": "b218034d11470b4450e8a07f102be4e3c0b4cbda3dd49ba69660280e1ea48591",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: the list item holding a display formula moved out of the list as a paragraph with a bold heading; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/cascade/README.md",
@@ -6881,11 +6881,11 @@
     {
       "source": "test/tjunction/README.md",
       "target": "test/tjunction/en/README.md",
-      "source_sha256": "8c285f62eb1a3db3c0ce63a572deefab8a0521882bfc4ca1f75624dd8e539df2",
-      "target_sha256": "7dcef2b1014e51c95dd02b363ad95c206ea211d6d847f0fe0fb02b1229dc9428",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "305aa3625392814037df23bb4e0e7be856135242fa64abc45a881ac5963996bc",
+      "target_sha256": "870e9b3810db556ee6561f665cbf16cd97520debee14a2c8567a040e624a60c4",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: the two list items holding display formulas rewritten as paragraphs; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/tracer/README.md",
@@ -7106,11 +7106,11 @@
     {
       "source": "test/wetbank/README.md",
       "target": "test/wetbank/en/README.md",
-      "source_sha256": "5bd667ca2f29387d6a7d568bcd09a74571eba75b798fec4989b0eb1d2fe88851",
-      "target_sha256": "39cfa41b0402cad7320e57e6d763ad3176c1b779e11268a2eea9c36d4e803257",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "0930922c46605d21a6ac4acc16416967aaead381089fe0fb49aab08f8f488ed4",
+      "target_sha256": "bc40b77308721f96f5249f44d3b15328125d30f334008e7523a10dcd5f194381",
+      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: the $$ ... $$ formula of E rewritten as a math fence with text subscripts; the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/wetlw/README.md",

@@ -856,7 +856,7 @@ With `f_advection_donor` = 3 or 4 (the default is 4) the wet/dry test of the par
      runs faster than the "arrival speed" $`a`$ of the water is counted by an advection term in energy-head form.
 
      ```math
-     \Delta\!\left(\frac{\partial u_e}{\partial t}\right) = -\operatorname{sign}(u_e)\,(1-w)\,\phi\,\frac{\max(u_e^2 - a^2,\ 0)}{2L_e},\qquad
+     \Delta\!\left(\frac{\partial u_e}{\partial t}\right) = -\mathrm{sign}(u_e)\,(1-w)\,\phi\,\frac{\max(u_e^2 - a^2,\ 0)}{2L_e},\qquad
      a^2 = \frac{\sum_l Q_l\,(s_l c_l)^2}{\max\bigl(\sum_l Q_l,\ \varepsilon(\sum_l Q_l + Q_\mathrm{un})\bigr)},\qquad
      c_l = \max\!\left(f\,\frac{W_l}{W_e},\ \min\!\left(1,\ \frac{W_l}{W_e}\right)\right)
      ```
@@ -909,7 +909,7 @@ With `f_advection_donor` = 3 or 4 (the default is 4) the wet/dry test of the par
 
      ```math
      r_l = \min\!\left(1,\ \kappa\,\frac{b_l^{+} + q_0}{|a_p| + q_0}\right),\qquad
-     b_l^{+} = \max\bigl(0,\ b_l\,\operatorname{sign}(a_p)\bigr),\qquad q_0 = \varepsilon\,q_t
+     b_l^{+} = \max\bigl(0,\ b_l\,\mathrm{sign}(a_p)\bigr),\qquad q_0 = \varepsilon\,q_t
      ```
 
      $`b_l^{+}`$ is the component of $`b_l`$ in the direction of the flow of the parallel link (0 when they are
@@ -926,7 +926,7 @@ With `f_advection_donor` = 3 or 4 (the default is 4) the wet/dry test of the par
        the flow (the front of a bore), and the error of the bore position of the dam break grows from 1.25 to
        1.44 % (with 2 it is 1.23 %, unchanged from 1).
      - When the parallel link flows against this edge, it is not reduced either. With
-       $`s = q_e\,\operatorname{sign}(a_p)/|a_p|`$, the unit-width discharge $`q_e`$ of this edge measured in the
+       $`s = q_e\,\mathrm{sign}(a_p)/|a_p|`$, the unit-width discharge $`q_e`$ of this edge measured in the
        direction of the parallel link and divided by its magnitude, $`R \leftarrow 1 - (1 - R)\max(0,\ 1 + \kappa s)`$
        is used when $`s`$ is negative ($`R = 1`$ for $`s \le -1/\kappa`$). The velocity of a parallel link flowing
        the opposite way acts to decelerate the edge. Reducing it as well would remove the damping by the advection

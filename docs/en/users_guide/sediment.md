@@ -285,8 +285,8 @@ the effect of the near-bed secondary flow pointing to the inside of the
 bend (equilibrium secondary flow of the Engelund type). The secondary flow
 carries sediment to the inner bank and the slope term brings it back down
 the transverse slope that forms; the balance gives a cross section with a
-deep outer and a shallow inner side, $`\partial z/\partial n \approx
-r/\gamma`$. The curvature is evaluated only in cells whose four
+deep outer and a shallow inner side,
+$`\partial z/\partial n \approx r/\gamma`$. The curvature is evaluated only in cells whose four
 neighbours are all wet ($`r = 0`$ along banks and boundary columns), and
 bank-face steps are excluded from $`\nabla z`$. The coefficients
 $`\mu_s = 1.0, \mu_k = 0.45`$ (Asahi et al. 2013[^asahi13] eq. (22), Hasegawa 1984) and $`N_* = 7.0`$ (Engelund 1974[^engelund74]) are the defaults (literature check in §84.12). `fluv_taufac` is a simple separation of
@@ -478,8 +478,8 @@ when no detailed roughness information is available. `f_taupart = 1`
 multiplies the $`\tau_*`$ passed to the transport formula by this factor
 (implemented on 2026-11-02; developer.md §89.30, docs/mountain_stream_plan.md §14).
 
-- **Form**: the factor is $`\varphi(h) = (f_0/f_{\rm tot})^{e/2}
-  = \{1 + (a_1/a_2)^2 (h/D_{84})^{-5/3}\}^{-e/2}`$; it depends only on the
+- **Form**: the factor is
+  $`\varphi(h) = (f_0/f_{\rm tot})^{e/2} = \{1 + (a_1/a_2)^2 (h/D_{84})^{-5/3}\}^{-e/2}`$; it depends only on the
   relative depth $`h/D_{84}`$ (not on the user's Manning n). It is computed from
   the depth at each edge (the depth of the cell for open-boundary faces and for
   the cover capacity of bedrock incision). For $`h/D_{84}`$ = 0.5, 1, 2, 5, 10 and
