@@ -38,11 +38,6 @@ glacier
 gtif
 gvchange
 gvsed
-gwbank
-gwbed
-gwdefault
-gwlateral
-gwmound
 gwseep
 hillsoil
 icevap
