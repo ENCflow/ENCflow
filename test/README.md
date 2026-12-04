@@ -52,13 +52,13 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [tjunction/](tjunction/) | 1 セル幅の T 字の合流で、合流の直上流の本川の水深を 1 次元の運動量の理論と比べ、堰上げが岸の濡れや格子の向きによらないこと(§110.19・§110.22・§110.25・§113) | 河道・移流スキーム f_advection_lateral・f_advection_donor・f_advection_bend | 解析 |
 | [stairbank/](stairbank/) | 格子に斜めの 1 セル幅の河道と脇の高いセルで、流量を上げ下げしても同じ水深になり、最大流速が壁だけの河道を超えず、壁のセルに水が登らないこと(§112・§113) | 河道・移流スキーム f_advection_donor・f_advection_bend・f_advection_lateral・f_dry_head_cap | 解析 |
 | [stageside/](stageside/) | 東端の列を水位規定セルか湧き出しにした水路で、側方 Neumann の辺に接して流れ出す水が、移流項の規則によらず定常で岸沿いに一様になること(§113.9) | 浅水流・水位規定セル・湧き出し・側方 Neumann・移流スキーム f_advection_bend・f_advection_lateral | 自己検証 |
-| [slopefric/](slopefric/) | 急斜面の薄層流の等流と流砂のせん断で、斜面に沿う式と水平投影の式が、斜面の向きと 8・4 近傍によらず成り立つこと(§91・§93) | 浅水流 f_gravity_correction・掃流砂 f_fluvial | 解析 |
+| [slopefric/](slopefric/) | 急斜面の薄層流の等流と流砂のせん断を、斜面に沿う式・水平投影の式と、斜面の向きや近傍の数を変えて比べること(§91・§93) | 浅水流 f_gravity_correction・掃流砂 f_fluvial | 解析 |
 | [steepwave/](steepwave/) | 水面の勾配の項の可変の重力 g′ で、急な湖岸の湖が静止を保ち、長波の到達時刻と斜面の上の波の速さが理論に合うこと(§100) | 浅水流 f_gravity_correction | 解析 |
 | [dbslope/](dbslope/) | 30° の斜面の混合体流動の等流の深さが、5 つの抵抗則のどれでも、斜面に沿う評価と水平の評価の式に合うこと(§28.18・§101) | 土石流 f_debris・浅水流 f_gravity_correction | 解析 |
 | [diffusion/](diffusion/) | 運動方程式の拡散項のガウス形ジェット・ベンチマーク(解析解・格子収束) | 浅水流 f_diffusion_term | 解析 |
 | [sublattice/](sublattice/) | 無摩擦の閉じた水槽に逆回転する斜め循環を置き、運動量保存形移流の斜め副格子(市松)モードの減衰を各スキームで測ること(§68.36) | 浅水流・移流スキーム | 自己検証 |
 | [stg/](stg/) | 旧互換の STG 格子の動作確認で、閉じた斜面の雨の水量が保存され、領域マスクや MPI の 2 ランク以上では初期化で止まること | 浅水流(STG) f_gridsystem | 解析 |
-| [inflowadv/](inflowadv/) | 区間流入の外縁セルに接するエッジの規則で、流入行が振動せず、流入区間の端と直下でエネルギーを作らず、射流の流入を絞らないこと | 浅水流・区間流入 f_inflow_edge・移流スキーム | 解析 |
+| [inflowadv/](inflowadv/) | 区間流入の外縁セルに接するエッジの規則で、流入行の振動、流入区間の端と直下のエネルギーの増加、射流の流入の絞り込みが許容内に収まること | 浅水流・区間流入 f_inflow_edge・移流スキーム | 解析 |
 | **非静水圧補正** | | | |
 | [nhwave/](nhwave/) | 閉じた正方水槽の定在波で、静水圧の ENC 格子の数値分散を計測すること | 浅水流 | ref |
 | [nhwave_nh/](nhwave_nh/) | nhwave と同じ水槽に 1 層の非静水圧補正を掛け、定在波の周期が補正の分散関係の理論値に合うこと | 非静水圧 f_nonhydrostatic | ref |

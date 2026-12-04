@@ -31,7 +31,6 @@ damwq
 dbmix
 dbonset
 dbrock
-dbslope
 debris
 dissol
 driftwood
@@ -61,7 +60,6 @@ gwwidth
 hillslope
 hillsoil
 icevap
-inflowadv
 kdpart
 lava
 nest_identity
@@ -90,7 +88,6 @@ sewer_wq
 sfzone
 slide
 sliver
-slopefric
 splash
 splashlc
 splashsat
@@ -98,9 +95,7 @@ splashslide
 splashstrata
 stageside
 stairbank
-steepwave
 stencil9
-sublattice
 suspend
 swi
 taupart
