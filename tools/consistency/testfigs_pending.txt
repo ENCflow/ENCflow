@@ -4,12 +4,9 @@
 # 失敗する)。一覧は減る向きにだけ変わる。新しいケースは最初から規約どおりに書き、ここに足さない。
 avalanche
 bankface
-bankhalo
-bankspill
 bedfines
 bedmix
 bedslide
-bendloss
 bendsed
 berode
 bldgdebris
@@ -17,9 +14,6 @@ bldgdrag
 bmi_dam
 bmi_nest
 bmi_vars
-brink
-cascade
-chutepool
 coastal_drain
 conduit
 creep
@@ -57,7 +51,6 @@ gwsill
 gwtani
 gwtide
 gwwidth
-hillslope
 hillsoil
 icevap
 kdpart

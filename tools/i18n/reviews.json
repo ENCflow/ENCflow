@@ -122,9 +122,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "0db065f30888f7de7b8d584ff106c8019791377dbf810b5ef33cd1265e9c5f80",
-      "target_sha256": "5808b2e6e021bef3aa8baa1b39ca4080bc5c9f0e312afe8d59fd4bc715627f05",
-      "reviewer": "Claude (Claude Code session; the scheme 3 bore position error and overshoot in the section 5 table and the f_advection_scheme row updated in both languages to the current test/dambreak run (+1.23 % / 0.003 m; scheme 1 −15.45 % / 3.207 m and scheme 2 +0.47 % / 0.805 m, rerun in a scratch copy, still match the table); the changed cells compared pairwise, the rest unchanged since the previous record)",
+      "source_sha256": "42da11cc10134c623445485b9fae44dcce2d1bede9b32fc7b32f4a6884b398ed",
+      "target_sha256": "99bc9599f08624c373dd0dbf6767838204362f3ae563179966df15b85246bd85",
+      "reviewer": "Claude (Claude Code session; the scheme 3 depth ratio with lateral inflow in the section 5 table and the f_advection_scheme row updated in both languages from 0.992 to the current test/bendloss run (0.998–1.000 at 1, 2 and 3 km for lat1r and lat2r); the changed cells compared pairwise, the rest unchanged since the previous record)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "24e5a520ed429a2175d61fa346782ade3ae063a612ab09b04787933b6759938d",
-      "target_sha256": "4b1172f8c53f6e41d431ab664265b808627f4a7fae20010300f3de8d86a44ec4",
-      "reviewer": "Claude (Claude Code session; values of the v-shaped benchmark updated after the example was recomputed with the 2026-11-21 advection defaults; both files compared)",
+      "source_sha256": "9b5a0950f9150649db8004e0f4e890adaa8673c371a9d2381d91b2adbaa8a836",
+      "target_sha256": "6c9baa153b97bff943749bfa2817ab78c26b41487b065b34acdcd4fc58bb24da",
+      "reviewer": "Claude (Claude Code session; the stepped-slope peaks in the table of examples updated in both languages to the current test/hillslope runs (210.78 m³/s with scheme 3 and 210.77 m³/s without the advection term, recomputed from the flux files); the changed cell compared pairwise, the rest unchanged since the previous record)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
@@ -5243,9 +5243,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "dc02948420cf4e1897513e603392b2344ff2907c5bb8ec347bfc44eecf8c4f3c",
-      "target_sha256": "0a26caab2816987cfc1856855070fa36fd7630f753038293d69f9b617a83c781",
-      "reviewer": "Claude (Claude Code session; the sliver and tjunction rows reworded to what the checks actually test (level differences within the tolerances; backwater unchanged when the grid is mirrored), the English rows compared with the Japanese rows; the rest of the index unchanged)",
+      "source_sha256": "e355922bc880073ca3ffb937686ff1ff981f23088d3fca21a471cf858efceec3",
+      "target_sha256": "65f31c68dbe621f4645225eafecf52c13c8a069d55289ea91b404d2ac8c797d5",
+      "reviewer": "Claude (Claude Code session; the bendloss, cascade and brink rows reworded to what the checks actually test (lateral inflow judged against spatially varied flow; head excess below 10 m; jump position and apron head within the tolerances), the English rows compared with the Japanese rows; the rest of the index unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -5315,20 +5315,65 @@
     {
       "source": "test/bankhalo/README.md",
       "target": "test/bankhalo/en/README.md",
-      "source_sha256": "0dba28f60bf706bde6a164e2e9f38bfd3b75aa6e7ffb15515455eb7b005e437e",
-      "target_sha256": "551081ff697ac49c7492e4b23caea4dc6f37c2df548062b47289a2e3cd6204c2",
-      "reviewer": "Claude (Claude Code session; renumbering of the developer record and handoff citations checked in both files, no model execution)",
+      "source_sha256": "ddc3439eb28104485c67ace28954ff867206647ab706b36ec1e1c46b4e63c722",
+      "target_sha256": "b052c2f33f12d0ba0dc39623467b0e580f15ff2652150f5a9ba85171c9a34f4d",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, the values taken from developer.md or the earlier README marked as runs outside Run.sh, and the figures compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bankhalo/figs/result.png",
+      "target": "test/bankhalo/en/figs/result.png",
+      "source_sha256": "c4bbf1ff8581f28dd87990dd63dd50757b04f489aaa17d60aebd6b78458e8d62",
+      "target_sha256": "b46b41a21440ed6042f0b27e958bb0381a9a1c744f98c890a06774f5fda39bd3",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bankhalo/figs/setup.png",
+      "target": "test/bankhalo/en/figs/setup.png",
+      "source_sha256": "9e88117846e8311250407e64f95bde37b83a3185f1125a898705c9576c2f8a14",
+      "target_sha256": "3679a5589178754040e4254cb1c044231f9077040d67eef784823f6158aed91c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bankspill/README.md",
       "target": "test/bankspill/en/README.md",
-      "source_sha256": "0afbf8f04235f4809ec4f76ac79a1fee238ae3d1d31553aa4fb9384c45552265",
-      "target_sha256": "853b9997d1bd9fd60e4705e8e1b7d45d0d105a120f814d3a1d3cafad05c04bd4",
-      "reviewer": "Claude (Claude Code session; the reference to the removed tutorial supplement reworded as the former supplement; both sides compared)",
+      "source_sha256": "24ae6288a2f4c04981993ee3553a143649a08052de6991d84775d6061d83e8c6",
+      "target_sha256": "ce1b37423ad8c36294463db133640518876a7ad5406535390dee373fc6fc1d7c",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, the values taken from developer.md or the earlier README marked as runs outside Run.sh, and the figures compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bankspill/figs/result.png",
+      "target": "test/bankspill/en/figs/result.png",
+      "source_sha256": "fb42168480699f9564624fe997ee3a4df0d1065ade41131a039c50d4a489295e",
+      "target_sha256": "b62f6fa227ab608af89db884a4e37c0f6048d4f553289b73329dbf77c0d74e49",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bankspill/figs/result_items.png",
+      "target": "test/bankspill/en/figs/result_items.png",
+      "source_sha256": "148007e68c8ed2d1280d605d9ced41e358eb1561b173a335844bb0aeaeeac176",
+      "target_sha256": "3df394f4c0b8e3f46b23d60f5bbec19ba895cdd1e58d13e5a6f0fd98cb0ec848",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bankspill/figs/setup.png",
+      "target": "test/bankspill/en/figs/setup.png",
+      "source_sha256": "1ed8f1482ed9a219c8d5f6777cc4e2a0d2e90113c972b04f539caad4079e3091",
+      "target_sha256": "5609841fee6c3c0cd400866c2389bef5100845e6781a8cd742f6c6d08658a8a1",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bedfines/README.md",
@@ -5387,20 +5432,38 @@
     {
       "source": "test/bendloss/README.md",
       "target": "test/bendloss/en/README.md",
-      "source_sha256": "7863c861a2dc7500d8d50a0d117eb86840b7c740988fbc510060ec06e5e58822",
-      "target_sha256": "dd44940f34d01f9882f5c69aecb12c066b7d895f16c73c2e1f479d3c49b41c4a",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "9b30fb976f3ed5cf32cc582e36f2d66045f7afa2e80468a9091080ed8fa4858f",
+      "target_sha256": "145b6199bc483e41dfc4b98170b751a2fa6fc2c2924ba7020945785e42c83325",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: parity of the English mirror checked by script, the pass criteria compared with Check_lateral.py, the numbers traced to the run log and the subagent's derived-value script, and the scheme 3 bend result (K = 0.00, largest depth 1.416 m) added in both languages from ./Run.sh _s3 run by the main session)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bendloss/figs/bendloss.png",
       "target": "test/bendloss/en/figs/bendloss.png",
-      "source_sha256": "656827172626cd55d74f52dd71ce6f95d053b96c4208c4e65609270ed0db5278",
-      "target_sha256": "97aa7cf487f3ce76caa259fdda45430c54014f013d74699530bc2b8261e3b03b",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source_sha256": "3faffdeea97d4f34183af12d832c3503532f78430e0956e7119c0ec60576d305",
+      "target_sha256": "ea6eedc652d1a212e79d9d0650e80286f7ad1e6f4780023108d6ac71e8f01e1d",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bendloss/figs/setup.png",
+      "target": "test/bendloss/en/figs/setup.png",
+      "source_sha256": "a7f3b178e5bc83ba8780366a4eabd71527d334a4d1fe80bc1aa1bb2bff343864",
+      "target_sha256": "82d26232674a1af53b0e0b1113d1944ecf1966a94aeb5650d87162c9a5e7b974",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/bendloss/figs/setup_lateral.png",
+      "target": "test/bendloss/en/figs/setup_lateral.png",
+      "source_sha256": "5b2d31dce9402dde8d8636636bfb1043b38acf24701c7293612294723dcc9026",
+      "target_sha256": "d1ec60a8a6bf9613c4e469e94efc56048ba8d3f44b86a43758d411872d9bc5cf",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/bendsed/README.md",
@@ -5477,20 +5540,74 @@
     {
       "source": "test/brink/README.md",
       "target": "test/brink/en/README.md",
-      "source_sha256": "008e15c92c770e85dce6bed399c80811250c85bffc6d9f3f63be8c62ffe5e3aa",
-      "target_sha256": "b218034d11470b4450e8a07f102be4e3c0b4cbda3dd49ba69660280e1ea48591",
-      "reviewer": "Claude (Claude Code session; markup-only change made identically in both files and compared: the list item holding a display formula moved out of the list as a paragraph with a bold heading; the rest unchanged since the previous record)",
+      "source_sha256": "b8b23d9324b44418fafd991eb03435a0d15c0d12613a6019d9e54e9f336f49f6",
+      "target_sha256": "993d62d8a1a560b44b4bd4f730b764b9a22f70dd4a681dd9cb6d2ee0932ba27f",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: parity of the English mirror checked by script, the pass criteria compared with Check_brink.py, the numbers traced to the run log and the derived-value script, and the theoretical jump positions at the given discharges (154, 306, 458 m, computed with make_brink.jump_position) added in both languages to match Figure 1)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/brink/figs/result.png",
+      "target": "test/brink/en/figs/result.png",
+      "source_sha256": "61b9fbe22fe625dd8eb5dd321e5bee44101f43676865266c3ba8f386d53625ea",
+      "target_sha256": "80eff55309df77e0d7c7e0be29c199e070b9bc751c1ed96a8aec2031c5e17942",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/brink/figs/result_wide.png",
+      "target": "test/brink/en/figs/result_wide.png",
+      "source_sha256": "9c8c5d319ecc96cebf3424698ddea284fdabaa56da409f490a71a8f4c94a9af6",
+      "target_sha256": "eab877c49d8422d6640df77c076c50de69367b2ba6ed8ab8385e7fcbf3e6e6c6",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/brink/figs/setup.png",
+      "target": "test/brink/en/figs/setup.png",
+      "source_sha256": "103ed7d3398ef3b400ead9dae91c457c4ab4fdbeb7ab490fae4c39c34debc420",
+      "target_sha256": "920987ee03fbf80ad9f41700d36861c1a7c8fc44b0442f5e810fbea8460f9415",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/brink/figs/setup_wide.png",
+      "target": "test/brink/en/figs/setup_wide.png",
+      "source_sha256": "3afc30661d95ad665324968bdd6baa62306692cdddf0203162a787f64cbb0f8d",
+      "target_sha256": "8a68b479cc6937460c8fb618e509464ca07c8393366b65c48784abd8b09981c2",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/cascade/README.md",
       "target": "test/cascade/en/README.md",
-      "source_sha256": "fbe306f34fd5ab547f0860d7421110f5e02a391058634b88c4827430e08d0824",
-      "target_sha256": "57f41a61ff3ad641112d0c656a797d70e74f117049f4190efab7ff802de37270",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "78ae80b81c8d935c6daac834866a27487be25bbca6c6b1ebc1dec34ae59bb323",
+      "target_sha256": "bc512266f72d7abe70c309eb9a33346819aec676c1b5bb70930669f38d83363c",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, the values taken from developer.md or the earlier README marked as runs outside Run.sh, and the figures compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/cascade/figs/result.png",
+      "target": "test/cascade/en/figs/result.png",
+      "source_sha256": "8a5b828986042e6b3aa9589d7269acbc758ee7c06d5a138befbc4278f616c859",
+      "target_sha256": "47ea128631b75b3ecc98adca66ee2f4d9db83f0d6c8ae68c6e9d18d9d5f37668",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/cascade/figs/setup.png",
+      "target": "test/cascade/en/figs/setup.png",
+      "source_sha256": "6370ec89b9f2db95bf0e9c21775e08e0c35c5a1e2e83eb41d61c1c4d4393d8dc",
+      "target_sha256": "e97102cce694a98ade9f097642094daf86c057f2e62dcc6d4d0304047cbb62c0",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/chichibu/README.md",
@@ -5621,11 +5738,29 @@
     {
       "source": "test/chutepool/README.md",
       "target": "test/chutepool/en/README.md",
-      "source_sha256": "8ba40b7c7460910664bf7979fc38fe415973fffa7b0a82bd563920000771f628",
-      "target_sha256": "cda7a5cf9fd8e5a54db0f551643cafcd82a382b8667c3ce38f0985a0617ed839",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "1a111ffd30fad100693f333420221c9af83b3a1d393b0667519ed1aab9be18c7",
+      "target_sha256": "fa7ac4f066261a10d65877644c457d21fe91506ba4c306cd71c459daee94a9b1",
+      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, the values taken from developer.md or the earlier README marked as runs outside Run.sh, and the figures compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/chutepool/figs/result.png",
+      "target": "test/chutepool/en/figs/result.png",
+      "source_sha256": "a34fb41a4fa048c9bc2ae61c71cc754a5136bac3a95147520a536f56355425db",
+      "target_sha256": "964a944d93fe43cc3404eac68cf0248ccc5b11ea8dba42dba13e4ce80c8ac570",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/chutepool/figs/setup.png",
+      "target": "test/chutepool/en/figs/setup.png",
+      "source_sha256": "89eb6261130c1f815703c671a444519a6d143ed6ce43a6521940dbb7af79a888",
+      "target_sha256": "75dc2f68d4975552b88bec37a0e67199e25cc851c2c59fa20a21fc3674a8a87c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/coastal_drain/README.md",
@@ -6287,38 +6422,47 @@
     {
       "source": "test/hillslope/README.md",
       "target": "test/hillslope/en/README.md",
-      "source_sha256": "2db1cef1c2d84eeb0fa1dbb24587ac8111087376b687d56c6989761cb0f03bd2",
-      "target_sha256": "6a82957a94b5a789f06f3ce40fdc97cb700a0d4431e154e260d4d4263772e72d",
-      "reviewer": "Claude (Claude Code session; links to the shallow-water primer and the renaming of f_govequation = 1 to local inertia (note at first mention in tutorials, examples and tests): Japanese and English edited together and the changed passages compared)",
+      "source_sha256": "2cb2a43d8c277a94ec06117df5842d389293e67affd8c0ab97a75fff583f69b1",
+      "target_sha256": "749239808b61d273aff3e3acd3c2426bfc4d44ac7d16e211feb7d69e6e6a4a62",
+      "reviewer": "Claude (Claude Code session; README of the manual case rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: parity of the English mirror checked by script, the numbers traced to the table printed by Fig.py from the runs and the 240-minute discharges recomputed from the flux files, and the recipe of the trial runs (grids, time steps, transect) added in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/hillslope/figs/plane.png",
       "target": "test/hillslope/en/figs/plane.png",
-      "source_sha256": "e25ca25d6dfa2134033e59d1e6910a163a6aa8ec5ce65996a13a10c386fc0641",
-      "target_sha256": "6cd48d764e6cccaaefa023d6c3054e2385b687e1fe05644eca43dabc04f4e25f",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source_sha256": "1467564bb1f6837550d796f6d549453a36b01eb196fed0e7da30d8aa75de73b9",
+      "target_sha256": "9db6a7356247614782a584184c16ca6fa62cfde0eb9ee4b2e1485f5407149fd5",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/hillslope/figs/setup.png",
+      "target": "test/hillslope/en/figs/setup.png",
+      "source_sha256": "cef92ac38c45e8e69dcbf74b5d8f7739a7f2718f5b3404530f00273390a39bad",
+      "target_sha256": "ce0dc21f31f2295ce17ab2734a91fbdba804bb3389bf39af517af08a2c142a6b",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/hillslope/figs/stair.png",
       "target": "test/hillslope/en/figs/stair.png",
-      "source_sha256": "6fff83645af9306f59a7b0c9c5a7ed4296403eadab040cff9cf4fd09c6b4861b",
-      "target_sha256": "188befe16e4c733cb0f6184d752470ae626d3f1e52c4a3616ee5d7638271c17b",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source_sha256": "09d43ef9f4afc8abb9251ab6ae85be8ed03decd18f6ff63e6d9569dc36039287",
+      "target_sha256": "6d6b6525b6a04ac2215606cc29944d05ade5a93bc5aa2ffd9db035474acf4813",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/hillslope/figs/vcat.png",
       "target": "test/hillslope/en/figs/vcat.png",
-      "source_sha256": "e3cd8a60f8010a073f8d5cb5f8a3bc091fd8308e3e4faa835ad9e5e96efbb0da",
-      "target_sha256": "ba244fe391e73558e966c621cd968449350580ba5a260b90c74b2942abfa1e64",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source_sha256": "5b6d754d88648ae6a1d58dc810b44e6b122f1dfcb46f5c4e3f76e93fd91c5cf8",
+      "target_sha256": "ee11075261b7a2eacd4eee056c6dd41f41e3be3f9362d50b172e1b0670a20aa4",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/hillsoil/README.md",

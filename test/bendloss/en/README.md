@@ -1,284 +1,286 @@
-# test/bendloss — experiments on advection schemes and opening correction in raster channels (one-cell-wide channels)
+# test/bendloss — Isolating the artificial loss at 90° bends of a one-cell-wide channel, and spatially varied flow in a channel with lateral inflow
 
 > English mirror of test/bendloss/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-A set of experimental cases that isolate, for channels in raster
-representation (one cell wide, 90° bends, diagonal, subgrid width, levee
-walls), whether the advection scheme and the opening correction produce
-**artificial losses or attenuation**, by comparison with the Manning
-uniform-flow solution, the analytical solution of spatially varied flow and
-a straight channel (developer.md §68.8–68.32). There is no regression
-comparison with a reference; each experiment is judged by its check
-script (`Check_bendloss.py`, `Check_lateral.py`) and analytical values
-(`./Run.sh` finally runs the channel with lateral inflow and judges pass or
-fail on whether scheme 3 is within ±2% of the analytical solution). It
-is also the record of the experiments that gave the basis for adopting the
-default scheme (f_advection_scheme = 3, f_opening_dynamic = 1; the latter was changed to 2 on 2026-10-18 and to 3 on 2026-10-31, §68.38, §68.41) (the table
-of §68.19).
+This experimental case checks that the 90° bends of a one-cell-wide raster channel produce no artificial head loss, by
+comparing the channel with a straight channel of the same length and the same slope. It also compares the steady depth
+of a one-cell-wide channel receiving lateral inflow from side slopes with the solution of the ordinary differential
+equation of spatially varied flow[^chow59], and judges whether it lies within ±2 %
+([advection schemes](../../../docs/en/users_guide/advection.md),
+[passage-width adjustment](../../../docs/en/users_guide/passage_width.md)).
 
-## Configuration (base case)
+In the bend configuration of `./Run.sh` (advection scheme 1), the reach-mean depths of the zigzag channel agree with the
+straight channel within 0.0001 m, and the head loss per bend is 0.000 m. The bend cells have a local rise of the depth
+to 1.946 m (normal depth 1.373 m). The depth of the channels with lateral inflow (scheme 3) is 0.998–1.000 times the
+theory at 1, 2 and 3 km.
+
+## Setup
+
+![Setup: straight channel, zigzag channel and the edges of the ENC grid](figs/setup.png)
+
+**Figure 1** Setup of the bend experiment. (a) Straight channel. Of the 5 rows only the middle one is the channel; the
+others are inactive cells (walls). Yellow marks the cells averaged per reach. (b) Zigzag channel. Five straight reaches of
+80 cells are joined east → south → east → south → east, with four 90° bends. The length and the bed slope along the
+channel are the same as in the straight channel. (c) The 8 edges of a cell of the ENC grid. In a one-cell-wide channel
+the diagonal edges toward inactive cells (dotted with ×) carry no flow.
 
 | Item | Value |
 |---|---|
-| Channel | Δx = 10 m, length 400 cells (4 km), bed slope S = 0.005 (along the channel), n = 0.03. `Make_channel.py` generates the terrain, the mask and the on-path cell table `path_*.csv` |
-| Inflow and outflow | Section inflow Q = 40 m³/s (q = 4 m²/s) at the start on the west edge; the end is a free outflow on the east edge. Outside the channel the mask is 0 (wall) |
-| Straight / zigzag | `param_straight.txt` (402 × 5) / `param_zigzag.txt` (240 × 164; five straight reaches of 80 cells, east → north → east → north → east, four bends) |
-| Uniform flow (Manning) | h_n = 1.373 m, u = 2.91 m/s, Fr = 0.79, u²/2g = 0.433 m |
-| Time | 2 h (to steady state). The flood-wave cases have a triangular wave 40 → 200 → 40 m³/s (60 → 70 → 80 min) after 60 min of steadying, 2.5 h |
+| Channel | one cell wide (Δx = 10 m), 400 cells long (4 km), bed slope along the channel S = 0.005, n = 0.03 |
+| Straight / zigzag | `param_straight.txt` (400 × 5 cells) / `param_zigzag.txt` (240 × 164 cells; 4 bends) |
+| Outside the channel | inactive cells (mask 0; walls) |
+| Inflow and outflow | section inflow Q = 40 m³/s at the first cell on the west edge (constant from t = 0; unit discharge q = 4 m²/s). The last cell is a free outflow on the east edge |
+| Initial state | depth 1.4 m, at rest |
+| Time | Δt = 0.5 s, 2 hours (the flow becomes steady). Maps of depth and discharge every hour |
+| `&list_enc` | `f_advection_scheme = 1`, `f_hcap_upwind = 1`. Everything else at the defaults (the reassignment of blocked openings `f_opening_dynamic = 3` and others) |
 
-| File | Contents |
+![Setup: channel with lateral inflow](figs/setup_lateral.png)
+
+**Figure 2** Setup of the lateral-inflow experiment. (a) Plan of the one-sided lateral inflow (lat1r). A side slope lies
+south of the channel in row 3; rain runs down the slope and enters the channel from the side. Rows 1 and 2 are inactive
+cells. Black dots are the judged positions. (b) Cross-sections. The two-sided lateral inflow (lat2r) has side slopes
+north and south of the channel in row 11. The side slopes start 5 m above the bed and rise outward at 2 %.
+
+| Item | Value |
 |---|---|
-| `Run.sh [suffix ...]` | Generates and runs the straight and zigzag channels and shows with `Check_bendloss.py` the reach-averaged depth and the head loss K per bend. No suffix = param as it is (scheme 1), `_s3` = scheme 3, `_h2` = f_hcap_upwind 2, `_s3h2` |
-| `Make_channel.py <kind>` | straight / zigzag / wave10 / width / diag / diagw[W] / zigzagw / stair / stair3 / steep / sbreak / lower (terrain generation; see the header) |
-| `Make_lateral.py` / `Check_lateral.py` | Generation of channels with lateral inflow and comparison with the analytical solution of spatially varied flow |
-| `param_*.txt` | The experiments below (name suffixes `_s1` / `_s3` = scheme, `_noadv` = no advection term, `dyn` = dynamic opening correction, `nolev` = no levee, `o0` / `o1` = wall + opening correction off / on) |
-| `Fig.py` | The figure `en/figs/bendloss.png` below (`python3 Fig.py en`; `figs/bendloss.png` is the Japanese version) |
+| Channel | one-cell-wide channel (channel mask), 400 cells (4 km), Δx = Δy = 10 m, bed slope S₀ = 0.02, channel n = 0.03 |
+| One-sided / two-sided | `param_lat1r_s3.txt` (13 × 400 cells; channel in row 3, rows 1 and 2 inactive) / `param_lat2r_s3.txt` (21 × 400 cells; channel in row 11) |
+| Side slopes | from bed + 5 m rising outward at 2 %. n = 0.3 (weakens the lateral jets) |
+| Rain | 1,440 mm/h on all cells (constant from t = 0) |
+| Inflow and outflow | section inflow 40 m³/s at the westernmost channel cell. The east edge is a free outflow |
+| Initial state | dry |
+| Time | Δt = 0.25 s, 1 hour. Maps of depth and discharge every 30 minutes |
+| `&list_enc` | `f_advection_scheme = 3`, `f_gravity_correction = 0`, `f_hcap_upwind = 1`, `f_opening_dynamic = 1`, `f_dry_head_cap = 1` |
 
-## Running
+`Run.sh` makes `param_lat1r_s3.txt` and `param_lat2r_s3.txt` from `param_lat1r_s1.txt` and `param_lat2r_s1.txt` by
+setting the scheme to 3. The channel flow is supercritical (Froude number 1.6 at 3 km).
 
-```bash
-make
-./Run.sh "" _s3                # straight and zigzag × scheme 1 / 3 (2 h each; tens of seconds)
-python3 Make_channel.py wave10 # straight rw channel for the flood wave
-for p in param_wave_nolev_s1 param_wave_nolev_s3 param_wave_dyn_s1 param_wave_dyn_s3; do ./encflow $p.txt; done
-python3 Fig.py en              # en/figs/bendloss.png
+## Theory
+
+**Uniform flow.** The Manning normal depth and velocity of the channel of the bend experiment are as follows[^chow59].
+The depth of the straight channel should take this value.
+
+```math
+h_n = \left(\frac{q\,n}{\sqrt{S}}\right)^{3/5} = 1.373\ \mathrm{m},
+\qquad
+u_n = \frac{q}{h_n} = 2.912\ \mathrm{m/s},
+\qquad
+\frac{u_n^2}{2g} = 0.433\ \mathrm{m},
+\qquad
+Fr = 0.79
 ```
 
-`param_wave_nolev_s3.txt` / `param_wave_dyn_s3.txt` are copies of the `_s1`
-files made with
-`sed 's/f_advection_scheme = 1/f_advection_scheme = 3/; s/_s1/_s3/'`
-(the other `_s3` versions are made in the same way).
+**Passage width of a one-cell-wide channel.** On a side of a cell of the ENC grid[^tada26], the axis edge takes the
+middle $`0.414\Delta`$ and the diagonal edges take the rest. In a one-cell-wide channel the diagonal edges point to
+inactive cells, so without adjustment the same discharge passes through a width of $`0.414\Delta`$: the edge velocity
+becomes 2.4 times the cell velocity and the normal depth becomes 30 % deeper than the Manning value (1.789 m;
+[passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §3.1). The default reassignment
+(`f_opening_dynamic = 3`) gives the blocked diagonal share of the passage width back to the axis edge of the same side,
+so the passage width becomes $`\Delta`$ and the depth takes the Manning value.
 
-## Figures
+**How the bend loss is measured.** The straight and zigzag channels have the same length, bed slope along the channel and
+discharge. If a bend produces a head loss, the flow is subcritical (Fr = 0.79), so the water surface of the zigzag
+channel rises upstream of the bend, and the more upstream a reach is, the deeper it is than the straight channel. With
+$`dh_r`$ the difference between the mean depths over the middle 40 cells of reach $`r`$ ($`r`$ = 1–5), the head loss
+and loss coefficient of bend $`r`$ are
 
-![Bend loss and flood wave](figs/bendloss.png)
+```math
+dh_r = \bar h_{\mathrm{zig},r} - \bar h_{\mathrm{str},r},
+\qquad
+\Delta H_r = dh_r - dh_{r+1},
+\qquad
+K_r = \frac{\Delta H_r}{u_n^2/2g}
+```
 
-Left: distribution along the channel of the steady depth for the straight
-(solid) and zigzag (dashed) channels. For both schemes 1 and 3 the straight
-and zigzag channels coincide, and **the head loss per bend is 0.000 m
-(K = 0.00)** (the property after the fix of §68.8). The bend cells
-themselves show a local rise of the depth (1.95 m with scheme 1, 1.44 m
-with scheme 3), but it does not appear in the reach average. The depth
-agrees with Manning's 1.373 m because of the default dynamic opening
-correction (f_opening_dynamic = 3; 2 became the default on 2026-10-18
-and 3 on 2026-10-31; §68.38, §68.41); with the default before
-2026-10-18 (no opening correction) it was 1.789 m (+30%), because a
-one-cell-wide channel lacks the diagonal edges, so without the opening
-correction the flow passes only through the passage width of the axis
-edges (lpy = 0.42) (it agrees with p_diagratio = 0). The experiment looks
-only at the difference between straight and zigzag.
-Right: hydrograph at x = 3.8 km of the flood wave in the straight rw channel
-(landside = bed + 10 m). Without the opening correction (dashed) the peak
-of scheme 3 attenuates more than that of scheme 1 (peaks 182.1 /
-166.0 m³/s), but with the dynamic opening correction (solid), which makes
-the edge velocity = the cell velocity, both schemes agree (176.5 /
-176.5 m³/s). This confirms the hypothesis that in a one-cell-wide channel
-lacking the diagonal edges the edge velocity is 1/lpy = 2.4 times the cell
-velocity, and the momentum-conservative advection written in edge
-velocities amplifies the acceleration and deceleration 2.4 times
-(§68.13–68.14).
+A real 90° bend has a loss due to its shape, but the bends of a raster channel are often a by-product of representing a
+smooth river that runs obliquely to the grid. ENCflow aims at bends that produce no loss ($`K_r = 0`$; developer.md
+§68.8; a target set by ENCflow).
 
-## Findings (summary)
+**Channel with lateral inflow (spatially varied flow).** The steady water-surface profile of a channel receiving lateral
+inflow $`q_L`$ without momentum along the channel is given by the following ordinary differential equation[^chow59].
 
-| Experiment | Result | Record |
+```math
+\frac{dh}{dx} = \frac{S_0 - S_f - c\,\dfrac{Q\,q_L}{g A^2}}{1 - Fr^2},
+\qquad
+S_f = \frac{n^2 Q^2}{B^2 h^{10/3}},
+\qquad
+Fr^2 = \frac{Q^2}{g B^2 h^3},
+\qquad
+A = B\,h
+```
+
+$`c = 2`$ is the case in which the lateral inflow has no momentum along the channel (the water that enters is
+accelerated to the channel velocity), which is the physics of this case. $`c = 1`$ is the case in which the lateral
+inflow joins at the channel velocity, compared for reference. The friction slope is the wide-channel form with the
+hydraulic radius replaced by the depth, the same as the shallow-water friction. The discharge is
+$`Q(x) = Q(x_0) + q_L (x - x_0)`$, and rain falls on the side slopes and on the channel cell, so
+
+```math
+q_L = P\,(L_s + B)
+```
+
+This is 0.044 m²/s for the one-sided lat1r with a side-slope width $`L_s`$ = 100 m, and 0.084 m²/s for the two-sided
+lat2r with 200 m. The flow is supercritical, so the equation is integrated downstream (fourth-order Runge–Kutta) from the
+normal depth $`h(x_0) = (Q(x_0)\,n/(B\sqrt{S_0}))^{3/5}`$ at $`x_0`$ = 205 m.
+
+| Symbol | Meaning | Unit |
 |---|---|---|
-| 90° bends (straight vs zigzag) | Bend loss 0.000 m, K = 0.00 (both schemes 1 and 3) | §68.8 |
-| Flood-wave peak at 3.8 km (m³/s) | Without opening correction: 182.1 / 166.0; dynamic opening correction: 176.5 / 176.5 (scheme 1 / 3) | §68.13–68.14 |
-| Subgrid channel width W = 4 m | Scheme 3 agrees exactly with Manning (h 2.380 m, u 4.202 m/s) | §68.9, 68.11 |
-| Diagonal one-cell channel | Agrees with Manning when the width is specified (capped at the natural width 7.07 m) | §68.11 |
-| Channel with lateral inflow | Scheme 3 is within 1% of the analytical solution (`./Run.sh` judges pass or fail at ±2%), scheme 1 is 1.7–2.6 times it (becomes subcritical) | §68.17 |
-| Stepped bed | The advection term carries the dissipation at the steps (a difference only for n = 0.03, Q 40 → 200) | §68.20 |
+| $`q`$, $`Q`$ | unit discharge (4), discharge | m²/s, m³/s |
+| $`n`$, $`S`$, $`S_0`$ | Manning roughness coefficient (0.03), bed slope of the bend experiment (0.005), bed slope of the lateral-inflow experiment (0.02) | s/m^(1/3), —, — |
+| $`h`$, $`h_n`$, $`u_n`$ | depth, normal depth, normal-flow velocity | m, m, m/s |
+| $`\bar h_{\mathrm{str},r}`$, $`\bar h_{\mathrm{zig},r}`$ | mean depth over the middle 40 cells of reach $`r`$, straight and zigzag | m |
+| $`\Delta H_r`$, $`K_r`$ | head loss and loss coefficient of bend $`r`$ | m, — |
+| $`\Delta`$ | cell size (10) | m |
+| $`q_L`$, $`P`$, $`L_s`$ | lateral inflow (per unit length), rain (1,440 mm/h), side-slope width | m²/s, m/s, m |
+| $`B`$, $`A`$ | channel width (10), cross-sectional area | m, m² |
+| $`S_f`$, $`Fr`$ | friction slope, Froude number | —, — |
+| $`c`$ | coefficient of the momentum of the lateral inflow (2: no momentum, 1: joining at the channel velocity) | — |
+| $`g`$ | gravitational acceleration (9.8) | m/s² |
 
-Below are the detailed records of each experiment (the dates are the dates
-of execution; the numbers are from the code of that time).
+## Pass criteria
 
----
+Pass or fail is decided by the lateral-inflow experiment alone. `Check_lateral.py <lat1r|lat2r> _s3 --tol 0.02`
+compares the depth $`h_\mathrm{ENC}`$ of the channel row in the last output (1 hour) with the theoretical depth
+$`h_{c=2}`$ integrated with $`c = 2`$ from the normal depth at $`x_0`$. The lateral inflow $`q_L`$ is the slope of a
+straight line fitted to the computed discharge $`Q = m\,\Delta y`$ over $`x`$ = 205–3,795 m (columns 21–380).
 
-## Attenuation of the flood wave (param_straight_wave.txt)
+**1, 2. The depth of the channel with lateral inflow matches the theory within ±2 %** (1: lat1r, 2: lat2r).
 
-A triangular wave (40 → 200 → 40 m³/s) is put into the straight channel
-and the peaks are recorded at the transects x = 0.4, 2.0 and 3.8 km.
-`f_advection_scheme` and `p_diagratio` are varied (copied with sed and
-run). Results of 2026-10-02 (peak m³/s at 3.8 km):
+```math
+\left\lvert \frac{h_\mathrm{ENC}(x_m)}{h_{c=2}(x_m)} - 1 \right\rvert \le 0.02,
+\qquad
+x_m = 1005,\ 2005,\ 3005\ \mathrm{m}
+```
 
-| | p_diagratio default | p_diagratio = 0 |
+On failure `Check_lateral.py` returns exit code 1 and `Run.sh` stops.
+
+**Display only (not judged).** `Check_bendloss.py` reads the depth of the last output (2 hours) of the straight and
+zigzag channels at the cells on the path, and displays the mean $`\bar h_r`$ over the middle 40 cells of reach $`r`$
+(cells 21–60 of the reach), $`\Delta H_r`$ and $`K_r`$ for each bend, and the mean depth over 200–3,000 m along the
+channel (bend cells included). `Check_lateral.py` also displays the relative errors against the $`c = 2`$ and $`c = 1`$
+solutions integrated from the computed depth at $`x_0`$.
+
+There is no comparison with a reference.
+
+## Results
+
+![Results: depth along the bends, depth with lateral inflow, judged depth ratio](figs/bendloss.png)
+
+**Figure 3** (a) Steady depth along the channel in the bend experiment (scheme 1). Yellow marks the averaging ranges and
+dotted lines the bends. (b) Channel depth in the lateral-inflow experiment with the theory ($`c = 2`$; solid black) and
+the reference ($`c = 1`$; dashed grey). Yellow is the fitting and integration window and the dots are the judged
+positions. (c) Judged depth ratio. The grey band is the allowed range.
+
+| Reach | Straight $`\bar h_r`$ | Zigzag $`\bar h_r`$ | $`dh_r`$ |
+|---|---|---|---|
+| 1–4 | 1.3735 m | 1.3736 m | +0.0001 m |
+| 5 | 1.3735 m | 1.3735 m | 0.0000 m |
+
+- The depth of the straight channel is 1.3735 m and agrees with the Manning normal depth of 1.373 m.
+- The head loss at bends 1–4 is 0.000 m for every bend ($`K_r`$ = 0.00).
+- The depth in a bend cell is 1.946 m, 0.57 m deeper than the normal depth. The upstream neighbour has 1.638 m and the
+  downstream neighbour 1.690 m, and the rise reaches about 6 cells upstream (1.389 m) and 4 cells downstream (1.384 m)
+  of the bend. The mean depth over 200–3,000 m along the channel includes these rises and is 1.389 m against 1.373 m for
+  the straight channel.
+
+| Lateral-inflow experiment | lat1r (one side) | lat2r (both sides) |
 |---|---|---|
-| Scheme 1 | 185.1 | 181.7 |
-| Scheme 3 | 173.0 | 181.8 |
+| Fitted $`q_L`$ | 0.0440 m²/s | 0.0840 m²/s |
+| Discharge $`Q`$ ($`x_0`$ → 3,795 m) | 47.0 → 204.9 m³/s | 53.1 → 354.5 m³/s |
+| Computed depth (1, 2, 3 km) | 1.461 / 1.881 / 2.244 m | 1.904 / 2.590 / 3.165 m |
+| Theoretical depth $`c = 2`$ | 1.463 / 1.884 / 2.248 m | 1.905 / 2.592 / 3.170 m |
+| Judged depth ratio | 0.999 / 0.999 / 0.998 | 1.000 / 0.999 / 0.999 |
+| Froude number at 3 km | 1.62 | 1.64 |
+| For reference: mean relative error against the solutions integrated from the computed depth at $`x_0`$ ($`c = 2`$ / $`c = 1`$) | −0.13 % / +2.54 % | −0.08 % / +4.63 % |
 
-In a one-cell-wide channel lacking the diagonal edges the edge velocity is
-1/lpy = 2.4 times the cell velocity, and the momentum-conservative
-advection written in edge velocities amplifies the acceleration and
-deceleration 2.4 times (without diagonals = when the edge velocity and the
-cell velocity agree, both schemes agree).
+- Items 1 and 2 both pass. The largest difference from the theory is 0.15 %.
+- The fitted lateral inflow $`q_L`$ matches the 0.044 and 0.084 m²/s estimated from the rain.
+- The $`c = 1`$ solution is 2.4–2.8 % (lat1r) and 4.1–4.9 % (lat2r) shallower than $`c = 2`$ at 1, 2 and 3 km, outside
+  the ±2 % tolerance. The check therefore distinguishes the two treatments of the momentum of the lateral inflow. For
+  lat1r the margin is 0.4–0.8 %.
+- The computed depth at $`x_0`$ is deeper than the normal depth (1.052 m against 0.998 m for lat1r, 1.187 m against
+  1.074 m for lat2r): the effect of the inflow end remains there. The flow is supercritical, so it approaches the
+  theoretical curve downstream, and at 1 km the difference is 0.1 % or less.
 
-## Consistency with the subgrid channel width (param_width.txt)
+## Limitations
 
-`python3 Make_channel.py width` builds a straight channel of W = 4 m
-(wfrac = 0.4) (landside at bed + 3 m, with an explicit wall bank0 = 1.
-Until 2026-10-04 it was bank0 = 0, but a levee of height 0 whose crest is
-at or below the ground no longer forms a wall, so it was changed to +1 m;
-there is no overtopping, so the results are unchanged), and
-`./encflow param_width.txt` computes the steady flow. The uniform-flow
-depth for q_channel = 40/4 = 10 m²/s is 2.380 m. Results of 2026-10-02
-(average over cells 20–300):
+- By default `Run.sh` runs the bend experiment with scheme 1 (the former default); the default scheme 3 is run with
+  `./Run.sh _s3`. Neither is judged; only the head loss is displayed. With scheme 3 the head loss at the four bends is
+  also 0.000 m (K = 0.00), and the largest depth in the domain is 1.416 m (1.946 m with scheme 1; values of `./Run.sh _s3`).
+- The local rise of the depth in the bend cells (0.57 m with scheme 1) is not judged. When looking at the onset of
+  overtopping or overflow at bends, read the results with this rise in mind.
+- Real shape losses at bends are not represented (as targeted above). A loss can only be put in through the roughness.
+- The `&list_enc` of the lateral-inflow experiment differs from the defaults (`f_gravity_correction = 0`,
+  `f_opening_dynamic = 1`, `f_dry_head_cap = 1`). The theory uses horizontal Manning friction, so
+  `f_gravity_correction = 0` is set explicitly. With the default 2, in lat1r, where one side is inactive cells, the
+  lateral gradient of the channel cell is taken from the difference on the valid side alone and counted as 0.5, the
+  friction becomes about 1.45 times larger, and the depth ratio becomes 1.118 (lat2r, with side slopes on both sides,
+  stays at 1.000; [steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) §6).
+- The lateral-inflow experiment covers supercritical flow (Froude number 1.6) only. Lateral inflow into a subcritical
+  channel is not checked.
+- With advection scheme 1 the depth of the channels with lateral inflow departs far from the theory (1.7–2.6 times in
+  the record of developer.md §68.17).
 
-| | h (m) | m (per cell width) | u (in the channel) | Remarks |
-|---|---|---|---|---|
-| Scheme 1 (default) | 3.46 | 1.72 | 2.56 | Unsteady, overtopping (Runge 18–29%, frequent ex_flux) |
-| Scheme 1 + f_channel_advection=0 | 2.380 | 4.000 | 4.202 | Agrees with Manning |
-| Scheme 3 | 2.380 | 4.000 | 4.202 | Agrees with Manning |
+## How to run
 
-Combination with the section shape σ (p_sect_m) is unverified, because in
-this synthetic case the run diverges even with the advection term dropped
-(ex_flux fires in all cells during the initial transient) (§68.9).
+```
+make
+./Run.sh            # serial (about 6 minutes): straight and zigzag (scheme 1) and the two lateral-inflow channels (scheme 3)
+./Run.sh _s3        # bend experiment with scheme 3 (_h2: f_hcap_upwind = 2, _s3h2: both; the lateral-inflow channels run too)
+python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English versions in en/figs/)
+```
 
-## Diagonal one-cell channel (param_diag.txt)
+There is no comparison with a reference. Pass or fail is decided by the exit code of `Check_lateral.py --tol 0.02`
+(items 1 and 2). `Fig.py` reads the results of `./Run.sh` without arguments (`result_straight/`, `result_zigzag/`,
+`result_lat1r_s3/`, `result_lat2r_s3/`).
 
-`python3 Make_channel.py diag` builds an 8-connected one-cell channel at
-45° (only the first 3 cells in the x direction, length 400 cells, slope
-measured along the channel). Q = 28.28 m³/s so that q = 4 m²/s per natural
-width (cell area / channel length = dx²/dr = 7.07 m). Results of 2026-10-02
-(reach average, default p_diagratio):
+| File | Content |
+|---|---|
+| `Make_channel.py` | terrain, mask and table of the cells on the path `path_*.csv` for the bend experiment (and terrain for the other experiments; see its header) |
+| `Make_lateral.py` | terrain, channel mask and mask of the lateral-inflow experiment (and `param_lat1_s*.txt`, `param_lat2_s*.txt`) |
+| `param_straight.txt`, `param_zigzag.txt` | bend experiment |
+| `param_lat1r_s1.txt`, `param_lat2r_s1.txt` | lateral-inflow experiment (`Run.sh` makes the `_s3` versions with scheme 3) |
+| `Run.sh [suffix ...]` | terrain generation, runs, `Check_bendloss.py` (display) and `Check_lateral.py` (judged) |
+| `Check_bendloss.py` | display of the reach-mean depths and the head loss at bends |
+| `Check_lateral.py` | comparison with the theory of spatially varied flow (items 1 and 2) |
+| `Fig.py` | Figures 1–3 |
 
-| Channel | Passage width / natural width | Steady depth | Ratio to Manning |
-|---|---|---|---|
-| Axis-aligned one cell (param_straight) | 4.14 / 10 = 0.41 | 1.789 m | +30% |
-| Diagonal one cell (param_diag) | 4.14 / 7.07 = 0.59 | 1.612 m | +17% |
+### Experiments not run by Run.sh
 
-The conveyance also drops on the diagonal, but less than along the axis
-(with the default p_diagratio the passage widths of all 8 directions are
-equal, 4.14 m, and the natural width of the diagonal is smaller).
-The table above gives the results of 2026-10-02, without reassignment. With
-the current default (`f_opening_dynamic = 3`; the dynamic reassignment gives
-the diagonal channel the diagonal natural width), param_diag.txt gives a
-mean depth of 1.373 m over the path k = 50 to 350 (0.9999 times Manning;
-the same with scheme 3). The values in the table are reproduced by setting
-`f_opening_dynamic = 0` explicitly (1.612 m; added 2026-11-03, developer.md
-§68.44).
-Note: if the inflow section is placed in the corner cell (1,1) of the
-domain, the set of normal + diagonal faces is incomplete and only 63% of
-the total discharge enters (constraint (5) of §18).
+The following experiments are not run by `Run.sh` and are not judged. The terrain is made with
+`Make_channel.py <kind>` and a case is run with `./encflow <param>` (the `_s3` versions are made from `_s1` with
+`sed 's/f_advection_scheme = 1/f_advection_scheme = 3/; s/_s1/_s3/'`). The results are recorded in the sections of
+developer.md.
 
-## After the symmetrization of the opening correction (2026-10-02; §68.11)
-
-Generated with `width[W]`, `diagw[W]` (diagonal; the 3 cells at each end
-are axis-aligned) and `zigzagw` (zigzag + landside + W=10) of
-`Make_channel.py`. `diagwe[W]` is a variant that places the end on the east
-edge while keeping it diagonal (param_diagwe4.txt; verification of the
-width correction of boundary faces, §68.26. Before the correction, the
-free-outflow face without width correction drained the storage of the
-narrow channel completely and the run diverged within seconds). The
-10-minute ramp-up of the inflow is kept for diagnostics (not required after
-the correction).
-
-| Case | W | h (computed) | h (Manning, q=Q/W) |
-|---|---|---|---|
-| Straight axis width10 | 10 m | 1.373 | 1.373 |
-| Diagonal diagw | 7.07 m (natural width) | 1.373 | 1.373 |
-| Diagonal diagw4 | 4 m | 1.933 | 1.933 |
-| Diagonal diagw10 | 10 m | 1.373 (capped at the natural width) | 1.115 |
-| Diagonal end diagwe4 (end on the east edge, kept diagonal; §68.26, §68.30) | 4 m | 1.933 (1.934–1.936 up to the end) | 1.933 |
-| Zigzag + levee zigzagw | 10 m | reach average 1.373 | 1.373 |
-| Zigzag W=4 (width_zigzagw4.txt = width_zigzagw with 10 → 4; §68.32) | 4 m | straight 2.380 (with walls) / 1.970 (without walls = inconsistency of the velocity normalization) | 2.380 |
-
-Uniform flow with σ (section shape, §26; the face flux is area-based u·vh,
-§68.28). The expected value is the numerical solution of
-Q/W = (1/n)·h^{2/3}·√S·vh(h):
-
-| Case | W | D | h (computed) | h (expected) |
-|---|---|---|---|---|
-| width10 + p_sect_m=0.5 (wrk) | 10 m | 3 m | 1.983 | 1.983 |
-| width_sect (W=4, initial water 2.5 m) | 4 m | 3 m | 3.00–3.04 | 3.027 (just above bankfull) |
-| sectvar (D=3 → 1.5 → no levee; param_sectvar.txt / bank_sectvar.txt) | 10 m | 3 / 1.5 / 0 | 1.983 / 1.694 / 1.374 | 1.983 / 1.694 / 1.373 |
-
-The σ cases use terrain with the landside at bed +2.9 m
-(`python3 Make_channel.py lower z_width.txt rw_width.txt z_width_sect.txt 0.1`;
-likewise for width10). Since a wall can only form on an edge whose crest
-is higher than the ground on both sides (§68.29 (B)), the landside is
-placed below the crest of D = 3 (bed +3) (width_sect uses bank0 = 0.1 with
-the landside datum, so the crest = bed +3). Before 2026-10-04 the terrain
-had landside = crest (bed +3), and ground at the same height as the crest
-was treated as a wall (the 2.95–3.07 of width_sect is that value).
-
-## 2×2 of scheme × opening correction (no width) (param_{wave,zz}_{nolev,o0,o1}_s*.txt)
-
-developer.md §68.13. With `python3 Make_channel.py wave10` (rw channel
-with landside = bed + 10 m) and z_zigzagw / rw_zigzagw (the width file is
-not used), three representations of the channel × schemes 1/3 are
-compared. nolev = no levee (the dry landside cells block), o0 = high wall
-(bank0 = 10 m) without opening correction, o1 = the same wall with opening
-correction. Scheme 3 is copied in the manner of
-`sed 's/f_advection_scheme = 1/f_advection_scheme = 3/; s/_s1/_s3/' param_wave_o1_s1.txt > param_wave_o1_s3.txt`.
-The flood wave is a triangular wave (60 → 70 → 80 min) after 60 min of
-steadying. Results of 2026-10-02 (peak m³/s at 3.8 km, steady depth m):
-
-| | nolev | o0 (wall) | o1 (wall + opening correction) |
-|---|---|---|---|
-| Scheme 1 | 182.2 (h 1.789) | 182.2 (h 1.789) | 176.5 (h 1.373) |
-| Scheme 3 | 166.1 (h 1.789) | 166.1 (h 1.789) | 176.5 (h 1.373) |
-
-Dry cells act identically to walls (nolev and o0 give identical Logs), and
-once the opening correction makes the edge velocity = the cell velocity the
-peaks of both schemes agree (confirmation of the amplification hypothesis).
-
-## Dynamic opening correction (param_{wave,zz}_dyn_s*.txt)
-
-developer.md §68.14. The terrain without levees (nolev) with
-`f_opening_dynamic = 1` added. The passage-width share of openings whose
-diagonal target ground is above the water surface is reassigned every step
-to the open edges (the dynamic version of the same rule as wall + static
-opening correction). Results of 2026-10-02: for the flood wave, the
-discharge records of the three transects are byte-identical to o1 (wall +
-opening correction) (peak 176.5 at 3.8 km, uniform flow 1.373 m, for both
-schemes 1 and 3). The zigzag has a reach average of 1.373–1.374 m and zero
-bend loss. The differences from the wall version are only near the bend
-cells (because the edge velocity toward a dry, high lateral cell remains in
-the reconstruction).
-
-## Channel with lateral inflow (Make_lateral.py / Check_lateral.py)
-
-developer.md §68.17. Rain is applied to a hillslope strip beside the channel
-(bed + 5 m), and the steady flow with lateral inflow entering the channel
-through the side edges (no momentum in the flow direction) is compared with
-the solution of the ordinary differential equation of spatially varied flow
-(Chow). `python3 Make_lateral.py` generates the cases,
-`./encflow param_lat1r_s1.txt` etc. run them, and
-`python3 Check_lateral.py lat1r _s1 _s3` compares (with `--tol 0.02` it exits
-with code 1 when a depth ratio at 1/2/3 km is outside 1 ± 0.02; `./Run.sh`
-judges lat1r and lat2r with scheme 3 this way). Results (depth ratio ENC /
-physical solution at 1/2/3 km):
-
-| | Scheme 1 | Scheme 3 |
+| Parameters | What they show | Record |
 |---|---|---|
-| One-sided lateral inflow (lat1r) | 1.72 / 1.89 / 2.00 (becomes subcritical) | 0.999 / 0.999 / 0.998 |
-| Two-sided lateral inflow (lat2r) | 2.17 / 2.56 / 2.45 (unsteady) | 1.000 / 0.999 / 0.999 |
+| `param_straight_wave.txt`, `param_wave_*` (terrain `straight`, `wave10`, `wave2`) | attenuation of a flood wave (40 → 200 → 40 m³/s) in a one-cell-wide channel, compared across schemes, levees, opening correction and dynamic reassignment. Without reassignment the peak of scheme 3 attenuates much more; with reassignment the two schemes agree | §68.8, §68.13, §68.14 |
+| `param_zz_*` (terrain `zigzagw`) | the zigzag channel compared across combinations of levees, opening correction, dynamic reassignment and rain on the side slopes | §68.13, §68.14, §68.17 |
+| `param_width.txt`, `param_zigzagw.txt` (terrain `width`, `zigzagw`) | normal depth of a channel with sub-grid channel width compared with the Manning value per channel width | §68.9, §68.11, §68.32 |
+| `param_diag*.txt` (terrain `diag`, `diagw[W]`, `diagwe[W]`) | a diagonal one-cell-wide channel. Without reassignment the normal depth is 17 % deeper; with the default reassignment it takes the Manning value. `diagwe` leaves through the east edge while still diagonal | §68.11, §68.26, §68.30, §68.44 |
+| `param_sectvar.txt` (`bank_sectvar.txt`) | uniform flow in a channel whose transition depth D of the section shape σ changes downstream | §68.28 |
+| `param_lat1_s*`, `param_lat2_s*`, `param_lat1r_noadv.txt` | other configurations of the lateral-inflow channel (side-slope roughness 0.03, no advection term) | §68.17 |
+| `param_steep_s1.txt`, `param_sbreak_s1.txt` | flood waves in a steep (0.03) channel and at a break in slope | §68.17 |
+| `param_stair*_dyn_*` | flood waves over a stepped bed, checking that the advection term carries the dissipation at the steps | §68.20 |
 
-The analytical solution uses horizontal Manning friction, so the settings
-specify `f_gravity_correction = 0` explicitly. With the default 2 (friction
-evaluated along the slope), in lat1r, whose rows 1–2 are inactive cells, the
-cross gradient of the channel cells is taken from the difference toward the
-valid side only (the 5 m step of the bank ÷ 10 m = 0.5); the friction becomes
-(1 + 0.5²)^{5/3} ≈ 1.45 times larger and the depth ratio of scheme 3 becomes
-1.118 (in lat2r, with banks on both sides, the minmod gives a gradient of 0
-and the ratio stays 1.000). This is a limitation in the
-[steep-slope chapter](../../../docs/en/users_guide/steep_slope.md) of the user's guide ("Steps and free overfalls" in §6.2).
+## Related documents
 
-## Stepped bed (Make_channel.py stair / stair3, param_stair{,3}_dyn_{noadv,s1}.txt)
+- [Advection schemes](../../../docs/en/users_guide/advection.md) — schemes 1 and 3 and the treatment of bends and lateral
+  inflow
+- [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §3.1 — passage width of a one-cell-wide channel
+  and reassignment
+- [Channels](../../../docs/en/users_guide/channel.md), [channel models](../../../docs/en/users_guide/channel_models.md) —
+  sub-grid channel width and opening correction
+- [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) §6 — friction factor in a channel with
+  inactive cells on one side
+- developer.md §68.8 (bend loss), §68.17 (momentum of lateral inflow), §68.13, §68.14 (opening correction and dynamic
+  reassignment), §68.38, §68.41 (default of the reassignment)
+- [test/uniflow](../../uniflow/en/README.md) — uniform flow in a wide channel and a one-cell-wide channel
+- [test/brink](../../brink/en/README.md) — treatment of the edge just after a bend, and the free overfall at a pond outlet
 
-The fact that the bed of a real DEM is a succession of grid-scale steps (in
-the 100 m chichibu grid the drop from a channel cell to the adjacent channel
-cell has a median slope of 0.12, with 8 steps over 2 m per km) is mimicked
-with a one-cell channel. stair has 1 m every 200 m (mean slope 0.005, the
-same as wave10), stair3 has 3 m every 100 m (mean 0.03). The treads are
-horizontal. The inflow is the same triangular wave 40 → 200 → 40 m³/s as
-param_wave. No advection term (f_govequation=1; the local inertia equation), scheme 1 and scheme 3
-(copied with sed) are compared to confirm that the advection term carries
-the dissipation at the steps (developer.md §68.20).
-For stair3, combinations of roughness and discharge were also prepared:
-stair3n (n = 0.15), stair3q (inflow 1 → 5 → 1 m³/s), stair3nq (both). The
-dissipation at the steps is effective only when the velocity head is
-comparable to the step height (n = 0.03, Q 40 → 200); otherwise the three
-agree.
+## References
+
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (Manning uniform flow, and spatially varied flow (Chapter 12))
+[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the eight-neighborhood connected collocated grid and the split of passage widths)
