@@ -35,7 +35,6 @@ fluvial
 fluvroute
 fluxline
 freshlens
-frost
 glacier
 gtif
 gvchange
@@ -45,12 +44,9 @@ gwbed
 gwdefault
 gwlateral
 gwmound
-gwsect
 gwseep
 gwsill
-gwtani
 gwtide
-gwwidth
 hillsoil
 icevap
 kdpart
@@ -63,7 +59,6 @@ nhbreak
 nhshelf
 paddy
 prmap
-pump
 recordxy
 repose
 river_flowline
