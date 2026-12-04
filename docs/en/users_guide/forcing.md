@@ -446,6 +446,7 @@ list_meteo / list_evap / list_snow in
 ## Tests and examples
 
 - [test/chichibu](../../../test/chichibu/en/README.md): uniform rainfall on a real-terrain catchment, with regression checks for runoff collection and flood-wave propagation.
+- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral).

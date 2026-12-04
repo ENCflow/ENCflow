@@ -2,60 +2,229 @@
 
 [English](en/README.md)
 
-[蒸発散](../../docs/users_guide/forcing.md#蒸発散list_evap)の `evap_hglim` を与えると、
-地下水から引く蒸発散を、地下の貯留 hg が evap_hglim より少ないときに
-hg/evap_hglim の割合へ減らします(Ks = min(1, hg/evap_hglim)。FAO-56 の水分ストレス
-係数と同じ線形の低減。[解説](../../docs/users_guide/forcing_models.md) §3、
-developer.md §27.2)。ステップの中では dhg/dt = −E·min(1, hg/evap_hglim) を厳密に
-解くので、雨の後の hg は解析解(evap_hglim を上回る間は速さ E で線形、下回ると
-時定数 evap_hglim/E の指数減衰)に丸めの範囲で一致するはずです。その検定です。
+[蒸発散](../../docs/users_guide/forcing.md#蒸発散list_evap)の `evap_hglim`($`h_{lim}`$)を与えると、地下水から引く蒸発散を、
+地下の貯留 $`h_g`$ が $`h_{lim}`$ より少ないときに $`h_g/h_{lim}`$ の割合に減らします。平らな閉領域に 1 時間の雨をしみ込ませ、
+雨の後の地下の貯留の減り方を解析解と比べ、水の収支と水質の台帳が閉じることを確かめる検定です。式は
+[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) §3 にあります。
 
-- **param.txt(回帰の reference と比較)**: 平らな閉領域(10 × 10 セル、dx = 10 m、
-  地盤高一様)。バケツ型の浸透(浸透能 200 mm/h、容量 0.1 m)で 1 時間の一様降雨
-  50 mm/h をすべてしみ込ませ、可能蒸発散 PET 一定 48 mm/day(2 mm/h)で地下の貯留
-  から蒸発させる。地表の流れも地下の流れもないので、雨の後は蒸発散だけが hg を
-  減らす。evap_hglim = 0.02 m(雨の後の 0.048 m より小さい = 線形 → 指数減衰)。
-  雨には濃度 1 mg/L のトレーサを持たせる(水質の台帳から雨の総量を得る)。
-- **param_b.txt**: evap_hglim = 0.1 m(雨の後の貯留より大きい = はじめから指数減衰。
-  時定数 50 時間)。
-- **param_c.txt**: evap_hglim を指定しない対照(抑制なし = 従来の「あるだけ引く」)。
-  hg は速さ PET で線形に減り、25 時間ほどで尽きて 0 になる。
+3 構成とも、雨の後(1.5 時間以降)の地下の貯留は解析解に、1.5 時間の値に対して最大 2.6e−13(Log の印字の最終桁)で合い、
+許容 1e−9 の内です。水の収支の相対残差は最大 1.6e−8、水質の台帳は 1.8e−8 で、許容 1e−6 の内です。ただし水質の台帳では、
+雨の 1 ステップ分の物質が、水のない地表に最後まで残ります(判定は通る)。
 
 ## 構成
 
-| 項目 | param.txt | param_b.txt | param_c.txt |
-|---|---|---|---|
-| 地形 | 平らな閉領域(10 × 10 セル、dx = 10 m) | 同左 | 同左 |
-| 水 | 雨 50 mm/h × 1 時間(1 mg/L) | 同左 | 同左 |
-| 地下 | バケツ型(浸透能 200 mm/h、容量 0.1 m。側方流なし) | 同左 | 同左 |
-| 蒸発散 | PET 一定 48 mm/day、evap_hglim = 0.02 m | PET 同左、evap_hglim = 0.1 m | PET 同左、evap_hglim なし |
-| 時間 | dt = 10 s、30 時間 | 同左 | 同左 |
+![配置図: 平面・1 セルの水の行き先・水分ストレス係数](figs/setup.png)
 
-| ファイル | 内容 |
+**図 1** 配置。(a) 平面。平らな閉領域で、全セルが同じ状態になります(地表の流れも地下の流れもない)。(b) 1 セルの水の
+行き先。雨はバケツ型の浸透ですべて地下の貯留 $`h_g`$ にしみ込み、蒸発散は $`h_g`$ から速さ $`E K_s(h_g)`$ で引かれます。
+破線は構成 a・b の $`h_{lim}`$ です。(c) 水分ストレス係数 $`K_s`$。点は判定の起点(1.5 時間)の貯留 $`H_1`$ で、構成 a・c は
+$`K_s = 1`$、構成 b は 0.50 から始まります。
+
+| 項目 | 値 |
 |---|---|
-| `Run.sh` | param.txt の Log.txt・evap.csv を reference と比較(ULP = 0。Log の Runge 列は除外)→ `Check_evapdry.py` の検定 → param_b.txt・param_c.txt を実行して検定 |
-| `Run_MPI.sh N` | N ランクで param.txt を実行し、逐次の reference と ULP = 0 で比較して検定 |
-| `Check_evapdry.py decay\|evbal\|ledger` | 雨の後(1.5 時間以降)の地下の貯留(Log.txt の S_grnd)が解析解に一致(1.5 時間の値に対して 1e-9)/ 最終の総水量 + 蒸発散 = 雨の総量(相対 1e-6)/ 水質の台帳の閉合(蒸発では物質が残る) |
+| 領域 | 100 m × 100 m(10 × 10 セル、Δx = Δy = 10 m) |
+| 地形 | 平ら(地盤高 1 m)。4 辺とも閉じた壁 |
+| 雨 | 一様。50 mm/h を 0〜60 分、61 分で 0 へ線形に下げる(`prtype = 1`、`dt_prupdate` = 1 分)。濃度 1 mg/L のトレーサを持つ(`wq_rain_conc`) |
+| 地下 | バケツ型(`f_gwvertical = 1`)。浸透能 200 mm/h、容量 0.1 m。側方流なし |
+| 蒸発散 | 一定の可能蒸発散 $`E`$ = 48 mm/day(2 mm/h。`f_evmodel = 1`)。`evap_hglim` は構成ごと |
+| 粗度 | n = 0.05 |
+| 時間刻み | Δt = 10 s |
+| 計算時間 | 30 時間。Log.txt・evap.csv・wq.csv は 30 分ごと、分布(H・C)は 6 時間ごと |
+| 出力 | Log.txt(`f_disp_debug = 1` で S_surf・S_grnd・S_total を全桁)、evap.csv、wq.csv |
+
+| 構成 | 入力 | evap_hglim | 雨の後の減り方 | 判定の項目 |
+|---|---|---|---|---|
+| a | `param.txt` | 0.02 m | $`h_g > h_{lim}`$ の間は線形、下回ると時定数 10 時間の指数減衰 | 1・2・3・4 |
+| b | `param_b.txt` | 0.1 m | はじめから時定数 50 時間の指数減衰 | 2・3 |
+| c | `param_c.txt` | なし | 速さ $`E`$ で線形に減り、尽きて 0 | 2・3 |
+
+## 理論
+
+**土の乾き具合による抑制。** 蒸発散は、樹冠保水 → 地表水 → ため池などの貯留 → 地下水の順に、ある水量を上限に引きます
+(developer.md §27)。`evap_hglim` を与えると、地下水の段の要求に水分ストレス係数 $`K_s`$ を掛けます。FAO-56 の水分
+ストレス係数[^allen98]で、残りの有効水分を $`h_g`$、$`(1-p)\,TAW`$ を $`h_{lim}`$ と読んだもので、HBV の土壌水分による
+低減[^bergstrom95]と同じ線形の形です(developer.md §27.2)。
+
+```math
+E_g = K_s\,E,
+\qquad
+K_s = \min\left(1,\ \frac{h_g}{h_{lim}}\right)
+```
+
+**ステップの中の厳密解。** 雨の後は地表の水がなく(浸透能 200 mm/h が雨 50 mm/h より大きい)、流れもないので、各セルの
+$`h_g`$ は次の常微分方程式に従います。ENCflow はこれを、ステップの中で要求の速さ $`E`$ を一定として厳密に解きます
+(`m_evap` の `hg_draw`)。厳密な解の写像を重ねても厳密なので、数値解は時間刻みによらず解析解に丸めの範囲で一致します。
+
+```math
+\frac{dh_g}{dt} = -E\,\min\left(1,\ \frac{h_g}{h_{lim}}\right)
+```
+
+時刻 $`T_1`$ = 1.5 時間の貯留 $`H_1`$ から経過時間 $`\tau`$ の解は次のとおりです(`Check_evapdry.py` の `expected`)。
+
+```math
+h_g(\tau) =
+\begin{cases}
+\max\left(H_1 - E\tau,\ 0\right) & (h_{lim}\ \text{なし})\\
+H_1 - E\tau & (H_1 > h_{lim},\ \tau \le t_{lin})\\
+h_{lim}\exp\left(-E\,(\tau - t_{lin})/h_{lim}\right) & (H_1 > h_{lim},\ \tau > t_{lin})\\
+H_1\exp\left(-E\tau/h_{lim}\right) & (H_1 \le h_{lim})
+\end{cases}
+\qquad
+t_{lin} = \frac{H_1 - h_{lim}}{E}
+```
+
+時定数 $`h_{lim}/E`$ は構成 a が 10 時間、構成 b が 50 時間です。構成 a は $`t_{lin}`$ = 14.05 時間後(15.55 時)に $`h_{lim}`$ に
+達し、構成 c は 23.85 時間後(25.35 時)に 0 になります。
+
+**雨の間。** 雨の間も蒸発散は働き、$`h_g < h_{lim}`$ の間は抑えられるので、$`H_1`$ は構成ごとに違います(抑制の強い構成
+ほど多く残る)。判定は雨の後の $`H_1`$ から解析解を始めます。抑制のない構成 c では、地下の貯留は降った雨 $`P_{held}(t)`$ から
+$`Et`$ を引いた値です。
+
+**水の収支と台帳。** 領域は閉じているので、最後の総水量(S_total)と蒸発散の総量の和は、雨の総量に等しくなります。雨の
+濃度が 1 mg/L(= 1 g/m³)なので、水質の台帳の雨の質量 in_rain_g [g] は雨の体積 [m³] に等しく、雨の総量はそれを面積で
+割って得ます。蒸発では物質が残るので、台帳では入れた質量が、地表・地下などに今ある質量の和に等しくなります。
+
+```math
+S_{\mathrm{total}}(T) + \frac{V_{\mathrm{ev}}(T)}{A} = \frac{M_{\mathrm{rain}}(T)}{c_{\mathrm{rain}}\,A},
+\qquad
+M_{\mathrm{rain}}(t) = \sum M(t)
+```
+
+雨の総量は 50.694 mm です。50 mm/h を 60 分降らせた 50 mm より 0.694 mm 多いのは、強度を `dt_prupdate`(1 分)ごとに更新
+ステップの終わりの時刻で評価して保つためです(developer.md §82.2)。
+
+| 記号 | 意味 | 単位 |
+|---|---|---|
+| $`h_g`$ | 地下の貯留(柱状換算水深。Log.txt の S_grnd はその領域平均) | m |
+| $`h_{lim}`$ | 抑制を始める地下の貯留量(evap_hglim) | m |
+| $`E`$ | 可能蒸発散(evap0 = 48 mm/day) | m/s |
+| $`E_g`$, $`K_s`$ | 地下水から引く蒸発散・水分ストレス係数 | m/s, — |
+| $`T_1`$, $`H_1`$ | 判定の起点(1.5 時間)・その時刻の S_grnd | h, m |
+| $`\tau`$, $`t_{lin}`$ | $`T_1`$ からの経過時間・$`h_{lim}`$ に達するまでの時間 | s |
+| $`P_{held}`$ | 保った強度で降った累積雨量 | m |
+| $`S_{\mathrm{total}}`$, $`S_{\mathrm{surf}}`$ | 地表と地下の貯留の和・地表の貯留(領域平均。Log.txt) | m |
+| $`V_{\mathrm{ev}}`$ | 累積蒸発散量(evap.csv の ev_total_m3) | m³ |
+| $`M_{\mathrm{rain}}`$, $`c_{\mathrm{rain}}`$ | 雨で入れた物質の質量(wq.csv の in_rain_g)・雨の濃度(1 g/m³) | g, g/m³ |
+| $`\sum M`$ | 地表・地下・表面プール・ダム／湖沼・ため池の現在質量の和(wq.csv の mass_surface_g・mass_gw_g・mass_pool_g・mass_dam_g・mass_rs_g) | g |
+| $`A`$ | 有効セルの総面積(10 000 m²) | m² |
+| $`T`$ | 計算時間(30 時間) | h |
+
+## 判定
+
+`Run.sh` は構成 a で項目 1〜4 を、構成 b・c で項目 2・3 を判定し、どれかが外れると止まります(終了コード 1)。
+
+**1. reference と一致する**(構成 a。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` と `result/evap.csv` の
+数値を、`reference/` の同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁です。
+数値のトークン(末尾の % と CSV の区切りのカンマは除く)がどれも次のどちらかを満たすことを見ます。
+
+```math
+\lvert a - b\rvert \le \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)
+\quad\text{または}\quad
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le \mathrm{ULP},
+\qquad
+\mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
+```
+
+数値でないトークンは文字列として一致を求め、行数とトークン数も一致を要します。空白で区切った 6 番目のトークンは比べ
+ません(`SKIPCOLS=6`)。`Log.txt` では Runge の列、`evap.csv` では ev_total_m3 の列です(evap.csv の先頭の 2 列は空白なしで
+つながって 1 つのトークンになる)。このケースでは ev_total_m3 は ev_gw_m3 と同じ値で、ev_gw_m3 は比べます。`param.txt` が
+`reference/param.txt` と違うときは、比較できないとして止めます。
+
+**2. 解析解に一致する**(構成 a・b・c。`Check_evapdry.py decay`)。Log.txt の 1.5 時間の行を起点に、2〜30 時間の 57 行で
+比べます。起点の地表の貯留は 0 でなければなりません。
+
+```math
+\max_{t > T_1}\frac{\lvert S_{\mathrm{grnd}}(t) - h_g(t - T_1)\rvert}{H_1} \le 10^{-9},
+\qquad
+S_{\mathrm{surf}}(T_1) = 0
+```
+
+**3. 水の収支が閉じる**(構成 a・b・c。`Check_evapdry.py evbal`)。30 時間の値で比べます。許容は CSV の印字(有効 8 桁)の
+精度です。
+
+```math
+\frac{\left\lvert S_{\mathrm{total}}(T) + V_{\mathrm{ev}}(T)/A - M_{\mathrm{rain}}(T)/(c_{\mathrm{rain}}A)\right\rvert}{M_{\mathrm{rain}}(T)/(c_{\mathrm{rain}}A)} \le 10^{-6}
+```
+
+**4. 水質の台帳が閉じる**(構成 a。`Check_evapdry.py ledger`)。wq.csv の、$`M_{\mathrm{rain}} > 0`$ の全行の最大で比べます。
+
+```math
+\max_{t}\frac{\left\lvert M_{\mathrm{rain}}(t) - \sum M(t)\right\rvert}{M_{\mathrm{rain}}(t)} \le 10^{-6}
+```
+
+## 結果
+
+![結果: 地下の貯留と解析解、解析解とのずれ、水の収支と台帳の相対残差](figs/result.png)
+
+**図 2** (a) 地下の貯留 S_grnd(Log.txt、30 分ごと)。点は計算、破線は 1.5 時間の値 $`H_1`$ から始めた解析解、青の点線は
+構成 a の $`h_{lim}`$(構成 b の 100 mm は図の外)、黄色の範囲は雨です。(b) 項目 2 の量。解析解とのずれを $`H_1`$ で割った値で、
+灰色の帯が許容(1e−9 以下)、点線は Log の印字の最終桁(1e−14 m)を $`H_1`$ で割った値、▼はずれが 0 の行です。(c) 項目 3・4 の
+量。水の収支(30 時間)と水質の台帳(全行の最大)の相対残差で、灰色の帯が許容(1e−6 以下)です。
+
+| 構成 | $`h_{lim}`$ | $`H_1`$ (m) | 30 時間の S_grnd (m) | 解析解 (m) | 項目 2 | 蒸発散の総量 (mm) | 項目 3 | 項目 4 |
+|---|---|---|---|---|---|---|---|---|
+| a | 0.02 m | 0.048097110151 | 0.004714240310 | 0.004714240310 | 2.57e−13 | 45.980 | 6.11e−9 | 1.76e−8 |
+| b | 0.1 m | 0.049697000110 | 0.028104917789 | 0.028104917789 | 1.00e−13 | 22.590 | 1.56e−8 | — |
+| c | なし | 0.047694444444 | 0 | 0 | 2.10e−13 | 50.694 | 0 | — |
+
+項目 1: 構成 a の Log.txt と evap.csv は reference とバイト一致します。
+
+- 3 構成とも、57 行のずれは最大 2.6e−13 で、絶対値では 1.2e−14 m 以下(Log の印字の最終桁)です。許容 1e−9 まで 3 桁以上の
+  余裕があります。
+- 構成 a は 15.55 時に $`h_{lim}`$ を下回り、そこから指数減衰に変わります。構成 c は 25.35 時に 0 になり、以後 0 のままです
+  (負にならない)。
+- 30 時間の蒸発散の総量は a 45.980 mm・b 22.590 mm・c 50.694 mm(雨の総量のすべて)で、抑制が強いほど地下に水が残ります。
+- 雨の終わり(1 時間)の貯留は a 48.403 mm・b 49.502 mm・c 48.000 mm です。構成 c は $`P_{held} - Et`$ のとおり 50 − 2 = 48 mm、
+  1.5 時間で 50.694 − 3 = 47.694 mm です。構成 b は 1〜1.5 時間に 0.195 mm 増えます。この 0.5 時間の雨は 61 分までの
+  0.694 mm で、差し引きの蒸発散 0.694 − 0.195 = 0.499 mm は、$`K_s`$ ≈ 0.5 で抑えた $`E K_s \times 0.5`$ h ≈ 0.50 mm に合います。
+- 都合の悪い点: wq.csv の地表の物質 mass_surface_g は、0.5 時間から最後まで 1.3888889 g のまま残ります。50 mm/h の雨の
+  1 ステップ分(雨の物質の 0.27 %)と同じ量で、地表の水は 0(S_surf = 0)です。なぜ残るのか、原因は切り分けていません。
+  台帳は和で閉じるので項目 4 は通ります。
+- 項目 3 は 30 時間の 1 時点の釣り合いで、雨の総量を水質の台帳から得ます。
+
+## 限界
+
+- 抑制は地下水の段だけに掛かります。樹冠・地表水・ため池の水面からの蒸発は抑えません(この検定では地表の水がない)。
+- $`h_g`$ は層 1 全体の貯留で、鉛直の分布を持ちません。根の深さ・土の保水性・表層だけ湿った状態・裸地の蒸発と蒸散の違いは
+  表せないので、$`h_{lim}`$ は乾季の流量の観測などで校正する値です([降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) §3)。
+- 一定の可能蒸発散(`f_evmodel = 1`)とバケツ型の地下だけを使います。ほかの可能蒸発散のモード、`evap_kc`、Green-Ampt・側方流の
+  ある地下水、家屋の空隙率のセルは含みません。
+- 時間刻みは 10 s だけです。時間刻みによらないことは式の上の性質で、別の刻みでは回していません。
+- 雨の間の貯留は判定しません(構成 c の $`P_{held} - Et`$ との一致も判定に入らない)。
+- 構成 b・c は reference と比べません。`Run_MPI.sh` は構成 a だけを回します。
+- この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
-```bash
+```
 make
-./Run.sh
-./Run_MPI.sh 4
+./Run.sh            # 逐次(3 本。経過時間で約 2 秒)
+./Run_MPI.sh 2      # MPI(構成 a だけ。N ランク、既定 2)
+python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-## 所見
+reference と比べるのは構成 a の Log.txt・evap.csv です。合否は `Run.sh` が項目 1〜4 で判定します。`Run_MPI.sh N` は
+構成 a だけを N ランク(既定 2)で回し、Log.txt・evap.csv を逐次の reference と同じ条件(ULP = 0、6 番目のトークンを除く)で
+比べて、項目 2〜4 を判定します。Fig.py は `Run.sh` の結果を読み、解析解とずれは `Check_evapdry.py` の関数で計算します。
 
-| 構成 | 1.5 時間の hg (m) | 30 時間の hg (m) | 解析解とのずれ(1.5 時間の値に対して) |
-|---|---:|---:|---:|
-| param.txt(evap_hglim 0.02 m) | 0.048097 | 0.004714 | 3e-13 |
-| param_b.txt(evap_hglim 0.1 m) | 0.049697 | 0.028105 | 1e-13 |
-| param_c.txt(抑制なし) | 0.047694 | 0 | 2e-13 |
+| ファイル | 内容 |
+|---|---|
+| `param.txt`・`param_b.txt`・`param_c.txt` | 構成 a・b・c(evap_hglim = 0.02 m・0.1 m・なし) |
+| `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜4) |
+| `Check_evapdry.py` | 項目 2〜4(`decay`・`evbal`・`ledger`) |
+| `Fig.py` | 図 1・図 2 |
+| `reference/` | 構成 a の Log.txt・evap.csv の基準 |
+| `result/`・`result_b/`・`result_c/` | Log.txt・evap.csv・wq.csv と H・C の分布(bil) |
+| `Screen.log`・`Screen_b.log`・`Screen_c.log` | 画面の記録 |
 
-- ずれは Log.txt の印字の桁(14 桁)の範囲です。ステップの中で厳密に解くので、
-  時間刻みによらず解析解に一致します。
-- 雨の間も蒸発散は働くので、1.5 時間の hg は雨の総量(0.0507 m)より少なく、
-  構成ごとに違います(抑制の強い構成ほど多く残る)。検定は 1.5 時間の値から解析解を
-  始めます。
-- 抑制なし(param_c.txt)は従来の式のまま(抑制の分岐を通らない)です。
+## 関連文書
+
+- [降雨・気象](../../docs/users_guide/forcing.md#蒸発散list_evap) — 蒸発散の設定と `evap_hglim`
+- [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) — 可能蒸発散と土の乾き具合による抑制の式(§3)
+- developer.md §27(蒸発散)・§27.2(抑制の設計とこの検定)・§82.2(降雨の強度の保ち方)
+- 関連する検定: [test/icevap](../icevap/README.md)(一定蒸発散の既定値)、[test/gwdefault](../gwdefault/README.md)(バケツ型の既定値)
+
+## 参考文献
+
+[^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
+[^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.

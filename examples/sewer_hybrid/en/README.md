@@ -276,7 +276,7 @@ figure).
   slot_sy). This example stays within the limit at dt = 0.02 s, but with a
   stiffer slot_sy or a finer grid the subcycling subdivides the step
   automatically ("subcycles = N" on screen).
-- The same configuration turned into a short 30-minute regression test is
+- The same layout with 100 mm/h of rain for 30 minutes, as a short one-hour regression test, is
   [test/sewer_wq](../../../test/sewer_wq/en/README.md), which adds the
   water-quality module and follows the spread of coliform bacteria in the
   erupted water as sewage. Drainage of a system below sea level (negative

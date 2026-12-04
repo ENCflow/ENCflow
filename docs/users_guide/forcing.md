@@ -390,6 +390,7 @@ vevap に数えます)。
 ## 検証・例題
 
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨と、斜面から河道への集水・洪水波の回帰ケース。
+- [test/prmap](../../test/prmap/README.md): 降雨分布の時間の単位(dt_mapunit・dt_maplist)・流出率 runoff_rate・フレームの途中の保存 → 再開を、平らな閉領域の水深が雨の積算に等しいことで検定。長い計算の Log.txt の時刻の欄の書式も確かめる。
 - [test/icevap](../../test/icevap/): 固定遮断率・初期損失・一定蒸発散について、最小入力と既定値を明示した入力の同値を検定。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制(evap_hglim)。平らな閉領域で、雨の後の地下の貯留が解析解(線形 → 指数減衰)に一致。
 - [test/wqsalt](../../test/wqsalt/): 可能蒸発散の時系列入力(evts。三角形の時系列を周期強制で 2 回繰り返し、累積蒸発量が積分に一致)。

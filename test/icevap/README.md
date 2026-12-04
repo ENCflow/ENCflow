@@ -2,51 +2,228 @@
 
 [English](en/README.md)
 
-降雨遮断(`fn_intercept`)と蒸発散(`fn_evap`)の物性値に既定を与えた
-方針(developer.md §66)の検定です。3 つの構成で、最小入力(既定値を
-省略)と既定値を明示した入力の save と Log.txt がバイト一致し、画面に
-"(default)" が 3 行表示されることを検定します。
-[test/gwdefault](../gwdefault/) と同じ型で、図はありません。
+降雨遮断(`fn_intercept`)の固定遮断率・初期損失と、蒸発散(`fn_evap`)の一定蒸発散について、物性値を省いた最小入力と、
+同じ値を書いた入力を回し、保存状態(save)の全ファイルと Log.txt がバイト一致すること、既定値を採用した印 "(default)" の
+表示が期待どおり 3 行出ることを確かめる検定です。設定と最小入力は[降雨・気象](../../docs/users_guide/forcing.md#降雨遮断list_intercept)の章、
+式と既定値の根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §1・§5 にあります。
+
+`Run.sh` が判定するのはこの一致と表示の行数で、3 構成とも一致し、表示は 3 行です。理論との比較は、結果のファイルから
+計算する手で回す確認です(Run.sh に入れていない計算)。閉じた領域の貯留 S は、遮断の 2 構成で既定値から計算した
+$`(1-\alpha)Rt`$・$`Rt - S_{\max}`$ に Log の 14 桁で合い、蒸発散の構成では evap.csv の累積蒸発量と釣り合います。ただし
+蒸発散の構成では、水が抜けて乾いたセル(20 セル分)が 300〜360 s から蒸発しなくなるので、900 s の累積蒸発量は全セルが
+濡れているときの値の 98.4 % です。
 
 ## 構成
 
-共通: 40 × 20 セルの閉領域斜面(`z.txt`)、dt = 0.2 s、900 s。
+![配置図: 平面・縦断・3 つの構成の仕組みと値](figs/setup.png)
 
-| 構成 | 有効化 | 省略 → 既定が表示される値 |
-|---|---|---|
-| e | 固定遮断率(`f_icmodel = 1`)、降雨 36 mm/h | ic_alpha = 0.15 |
-| f | 初期損失(`f_icmodel = 2`)、降雨 36 mm/h | ic_smax_mm = 1.5 mm |
-| g | 一定蒸発散(`f_evmodel = 1`)、初期水 0.05 m | evap0 = 3.0 mm/day |
+**図 1** 配置。(a) 平面。閉じた一様斜面で、構成 e・f は全セルに一様な雨を降らせ、構成 g は全セルに初期水深 5 cm の
+水を置きます。(b) 縦断。どの行も同じで、水は斜面を下って東の壁際にたまります。(c) 構成ごとの仕組みと値。黄色の地は
+最小入力で省く既定値、地なしは両方の入力に書く値です。
 
-| ファイル | 内容 |
+| 項目 | 値 |
 |---|---|
-| `param_e.txt` / `param_ex.txt`、`param_f.txt` / `param_fx.txt`、`param_g.txt` / `param_gx.txt` | 最小入力 / 既定値の明示 |
-| `Run.sh` | 3 対を実行し、`diff -r save_<tag> save_<tag>x`、`cmp Log.txt`、"(default)" 行数 = 3 を検定 |
-| `Run_MPI.sh N` | 同じ対を N ランクで実行 |
+| 領域 | 40 m × 20 m(40 × 20 セル、Δx = Δy = 1 m) |
+| 地形 | 一様斜面。標高 3.9 m(西)→ 0 m(東)、勾配 0.1(`data_icevap/z.txt`。どの行も同じ。test/gwdefault と同じ地形) |
+| 境界 | 4 辺とも閉じた壁。地下水と流出口はない |
+| 初期 | 構成 e・f は乾いた地表、構成 g は全セルに水深 0.05 m |
+| 外力 | 構成 e・f: 一様な雨 36 mm/h(`prtype = 1`。0〜1440 分で一定、`dt_prupdate` = 60 s)。構成 g: 雨なし |
+| 粗度 | n = 0.03 |
+| 時間刻み | Δt = 0.2 s |
+| 計算時間 | 900 s。Log.txt は 300 s ごと、分布と save は 900 s、構成 g の evap.csv は 60 s ごと(`dt_recrd` の既定) |
+| 出力 | Log.txt(`f_disp_debug = 1` で貯留 S を全桁)、H(水深)、evap.csv(構成 g)、save/ |
+
+構成は 3 つで、それぞれ最小入力 `param_<構成>.txt` と既定値を明示した `param_<構成>x.txt` の 2 本を回します。
+
+| 構成 | 有効にするモデル | 最小入力で省く既定値("(default)" の行) | 外力・初期 |
+|---|---|---|---|
+| e | 固定遮断率(`f_icmodel = 1`、空の `&list_intercept_fixed`) | ic_alpha = 0.15(1 行) | 雨 36 mm/h |
+| f | 初期損失(`f_icmodel = 2`、空の `&list_intercept_initloss`) | ic_smax_mm = 1.5 mm(1 行) | 雨 36 mm/h |
+| g | 一定蒸発散(`f_evmodel = 1` だけ) | evap0 = 3 mm/day(1 行) | 初期水深 0.05 m |
+
+## 理論
+
+**既定値の採用。** 降雨遮断と蒸発散の初期化は、物性値を `param_default`(`src/m_util.f90`)に通します。namelist の値
+$`x`$ が未指定の番兵 $`x_{\mathrm{u}}`$ のままなら既定値 $`x_{\mathrm{def}}`$ を採用し、採用した値を "(default)" 付きで
+1 行表示します(developer.md §64.1・§66)。番兵は `ic_alpha`・`ic_smax_mm` が −1、`evap0` が −9999(−9998 以下を
+未指定とみなす)です。
+
+```math
+x_{\mathrm{eff}} =
+\begin{cases}
+x_{\mathrm{def}} & (x = x_{\mathrm{u}}:\ \text{未指定。"(default)" を付けて表示})\\
+x & (\text{それ以外}:\ \text{明示。値だけを表示})
+\end{cases}
+```
+
+採用の後に値域を確かめ($`0 < \alpha < 1`$、$`S_{\max} > 0`$、$`E \ge 0`$)、明示された不正な値は停止します。分布の指定
+(`fn_icalpha`・`fn_icsmax`)には既定を置きません。既定値は、$`\alpha`$ = 0.15・$`S_{\max}`$ = 1.5 mm が広葉樹・混交林の
+代表値[^crockford00]($`S_{\max}`$ は市街地の窪地貯留の慣用値[^rossman15]とも同程度)、$`E`$ = 3 mm/day が温帯湿潤の
+暖候期の基準蒸発散の下寄り[^allen98]です。
+
+**同値の筋道。** 既定値が `param_<構成>x.txt` に書いた値と同じ 2 進の値なら、2 本の run は同じ浮動小数点の演算を同じ順に
+行うので、save の全ファイルと Log.txt がバイト一致します。下の式のとおり、3 つの既定値はどれも地表の水深と貯留 S に
+直接効くので、既定値がずれれば Log.txt の S と save の水深が違います。表示の行数は、既定値を採用した値の数(3 構成で 3)を
+確かめます。
+
+**既定値が効く式。** 固定遮断率は雨の一定割合 $`\alpha`$ を損失として取り除き、初期損失は降り始めの雨を樹冠の保水
+$`S_c`$ に最大貯留量 $`S_{\max}`$ まで蓄えてから素通しにします(Rutter・Gash 系の貯留型モデル[^crockford00]の最簡形)。
+蒸発散は可能蒸発散 $`E`$ の分を、各セルの地表水 $`h`$ から、ある水量を上限に引きます(この検定では樹冠保水・ため池・
+地下水の段は空)。式は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) §1 と developer.md §27 にあります。
+
+```math
+\begin{aligned}
+&\text{固定遮断率:} && P_{\mathrm{out}} = (1 - \alpha)\,P\\
+&\text{初期損失:} && \Delta S_c = \min\left(P\,\Delta t,\ S_{\max} - S_c\right),
+\quad P_{\mathrm{out}} = P - \frac{\Delta S_c}{\Delta t}\\
+&\text{一定蒸発散:} && \Delta h = -\min\left(h,\ E\,\Delta t\right)\quad (h > 0\ \text{のセルだけ})
+\end{aligned}
+```
+
+**閉じた領域の貯留。** 領域は閉じていて地下水もないので、地表の水の領域平均 $`S`$(Log.txt の S)は、地表に届いた雨と
+蒸発の分だけ変わります。雨の強さ $`R`$ が一定なら、構成 e・f の $`S`$ は次の式になります。構成 f は
+$`t_f = S_{\max}/R`$ = 150 s で樹冠が満杯になり、以後は雨を素通しにします。
+
+```math
+S_e(t) = (1 - \alpha)\,R\,t,
+\qquad
+S_f(t) = \max\left(R\,t - S_{\max},\ 0\right)
+```
+
+$`T`$ = 900 s では $`S_e`$ = 0.85 × 9 mm = 7.65 mm、$`S_f`$ = 9 − 1.5 = 7.50 mm です。構成 g の $`S`$ は、蒸発した体積
+$`V_{\mathrm{ev}}`$(evap.csv の `ev_total_m3`)の分だけ減ります。全セルが濡れている間は $`V_{\mathrm{ev}} = E A t`$ で、
+$`T`$ = 900 s の $`ET`$ は 0.03125 mm です。水が抜けて $`h = 0`$ になったセルは蒸発しないので、それ以後は等号が成り立ちません。
+
+```math
+S_g(t) = h_0 - \frac{V_{\mathrm{ev}}(t)}{A},
+\qquad
+V_{\mathrm{ev}}(t) \le E\,A\,t \quad (\text{等号は全セルが}\ h > 0\ \text{の間})
+```
+
+| 記号 | 意味 | 単位 |
+|---|---|---|
+| $`x`$, $`x_{\mathrm{u}}`$, $`x_{\mathrm{def}}`$, $`x_{\mathrm{eff}}`$ | namelist の値・未指定の番兵・既定値・採用した値 | — |
+| $`P`$, $`P_{\mathrm{out}}`$ | 遮断の前の降水強度・遮断の後に地表へ届く強度 | m/s |
+| $`R`$ | 一様な雨の強さ(36 mm/h) | m/s |
+| $`\alpha`$ | 固定遮断率(ic_alpha。既定 0.15) | — |
+| $`S_c`$, $`S_{\max}`$ | 樹冠の保水・その最大貯留量(ic_smax_mm。既定 1.5 mm) | m |
+| $`E`$ | 可能蒸発散(evap0。既定 3 mm/day) | m/s |
+| $`h`$, $`h_0`$ | 地表の水深・構成 g の初期水深(0.05 m) | m |
+| $`S`$ | 地表の水の領域平均(Log.txt の S) | m |
+| $`V_{\mathrm{ev}}`$ | 累積蒸発量(evap.csv の ev_total_m3) | m³ |
+| $`A`$ | 領域の面積(800 m²) | m² |
+| $`\Delta t`$, $`t`$, $`t_f`$, $`T`$ | 時間刻み(0.2 s)・時刻・樹冠が満杯になる時刻・計算時間(900 s) | s |
+
+## 判定
+
+**Run.sh が判定するもの。** `Run.sh` は reference を使いません(既定値を明示した run が対照)。構成 X = e, f, g ごとに
+項目 1 を、全体で項目 2 を判定し、どちらかが外れると FAIL です。
+
+**1. save と Log.txt のバイト一致**(構成ごと)。$`N_{\mathrm{diff}}`$ は違うバイトの数です。save/ は `diff -r` で全ファイル
+(ファイルの組も)を比べ、`save_info.txt` の 1 行目(`! ENCflow restart save` で始まる保存の日時)だけを除きます。
+Log.txt は `cmp` で比べます。
+
+```math
+N_{\mathrm{diff}}\left(\texttt{save\_X},\ \texttt{save\_Xx}\right) = 0,
+\qquad
+N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Xx/Log.txt}\right) = 0
+```
+
+**2. 既定値の表示の行数**(全体)。6 本の run の画面の記録 `Screen.log` で "(default)" を含む行を数えます。期待の 3 は
+最小入力の run の 1 + 1 + 1 で、明示の run は 0 行です。構成ごとの内訳と表示の値は判定しません。
+
+```math
+N_{\texttt{(default)}} = 3
+```
+
+**手で回す確認(Run.sh に入れていない計算)。** 結果のファイルから次を計算します。合否には入れず、値は結果の節にあります。
+図 2 は `Fig.py` が同じ量を描きます。(a) 構成 e・f の Log.txt の S(300・600・900 s)と、理論の $`S_e`$・$`S_f`$ の差。
+(b) 構成 g の $`h_0 - S`$ と evap.csv の $`V_{\mathrm{ev}}/A`$ の差、$`V_{\mathrm{ev}}/A`$ と $`Et`$ の比。(c) 構成 g の 2 本の
+evap.csv の一致(`Run.sh` は evap.csv を比べない)。(d) "(default)" の行の構成ごとの内訳と、表示の値と明示値の照合(図 2 (d))。
+
+## 結果
+
+![結果: 遮断の構成の貯留と理論、蒸発散の構成の累積蒸発量、900 s の水深、既定値の表示の行数](figs/result.png)
+
+**図 2** (a) 構成 e・f の領域平均の貯留 S(Log.txt、300 s ごと)。塗りの印は最小入力、白抜きの印は明示の run で、
+重なります。破線と一点鎖線は既定値から計算した理論、点線は遮断のないときの $`Rt`$ です。(b) 構成 g の累積蒸発量
+(evap.csv の ev_total_m3 を面積で割った水深)、Log.txt の収支 $`h_0 - S`$(ひし形)、全セルが濡れているときの理論
+$`Et`$(破線)。差し込みは、1 分ごとの蒸発の速さを、蒸発しているセルの数に換算した値です。(c) 900 s の水深(H0001.txt の
+行の平均。対数軸)。線は最小入力、白抜きの印は明示の run で、▼は出力の桁(4 桁)で 0 のセルの列です。(d) `Screen.log` の
+"(default)" の行数。青は最小入力の run、橙は既定値を明示した run(0 行)、黒の縦線は `param_<構成>x.txt` に書いた
+既定値の数(期待)です。表示された値と明示値の照合は Fig.py が行い、合否には入りません。
+
+| 構成 | "(default)" の行 | 比べたファイル | 一致 | 900 s の S (m) | 理論 (m) |
+|---|---|---|---|---|---|
+| e | `intercept: ic_alpha = 0.1500 (default)` | state.dat・swflow_enc.dat・save_info.txt・Log.txt | 一致 | 0.00765000000000 | 0.00765 |
+| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | e と同じ + intercept_initloss.dat | 一致 | 0.00750000000000 | 0.00750 |
+| g | `evap: evap0 = 3.0000 mm/day (default)` | e と同じ | 一致 | 0.04996925012793 | 0.04996875(全セルが濡れているとき) |
+| 計 | 3 行(期待 3) | | 合格 | | |
+
+- 3 構成とも save の全ファイル(3〜4 個)と Log.txt がバイト一致し、"(default)" の行は最小入力の run で 1 行ずつ、明示の
+  run で 0 行、合計 3 行です。明示の run も同じ値を "(default)" なしで表示します(図 2 (d))。
+- 手で回す確認 (a): 構成 e・f の S は、300・600・900 s のすべてで理論と Log の 14 桁まで一致します(差は最大 2e−18 m)。
+  構成 f は 150 s で樹冠が満杯になり、以後の S の増え方は雨の強さ $`R`$ そのものです(図 2 (a))。
+- 手で回す確認 (b)・(c): 構成 g の S は、evap.csv の累積蒸発量と $`h_0 - S = V_{\mathrm{ev}}/A`$ で釣り合います(差は最大
+  4.3e−13 m で、evap.csv の 8 桁の丸めの範囲)。`Run.sh` は evap.csv を比べませんが、2 本の evap.csv も同じです(図 2 (b))。
+- 都合の悪い点: 構成 g の蒸発の速さは、300〜360 s のあいだに 800 セル分から 780 セル分に落ち、以後そのままです
+  (図 2 (b) の差し込み)。地表水の蒸発は $`h > 0`$ のセルからだけ引くので、水が抜けて $`h = 0`$ になったセル(20 セル分)は
+  蒸発しません。900 s には、池(列 35〜40。水面の標高 0.5805 m)のすぐ上の列 33〜34 の 40 セルが出力の桁で 0 です
+  (図 2 (c))。このため 900 s の累積蒸発量は 0.03075 mm で、全セルが濡れているときの $`ET`$ = 0.03125 mm の 98.4 % に
+  なり、S は理論より 5.0e−7 m 多くなります。斜面のほかの列には 0.3〜0.6 mm の薄い膜が残り、蒸発し続けます。
+- 遮断の 2 構成では、雨は斜面を流れ下って東の壁際の 2 列にたまり(900 s の水面の標高 e 0.1775 m・f 0.1724 m)、斜面には
+  0.7〜2.9 mm の膜が残ります。
+
+## 限界
+
+- 項目 2 は行数だけを数えます。構成ごとの内訳と表示の値の照合は図 2 (d) にあるだけで、合否には入りません。
+- 理論との比較(S と $`S_e`$・$`S_f`$、evap.csv との釣り合い)は判定に入りません。既定値の物理的な妥当性(林相・気候との
+  比較)は、この検定の範囲の外です。根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §5 と
+  developer.md §66 にあります。
+- 遮断の分布の指定(`fn_icalpha`・`fn_icsmax`)、2 段の遮断率(`ic_alpha_fill`・`ic_alpha_full`。与えないときは使わず、
+  表示もしない)、蒸発散のモード 2〜5(月別値・緯度・平年気温・時系列は与件で既定なし)と `evap_kc`・`evap_hglim` は
+  含みません。分布の指定は [test/chichibu_icmap](../chichibu_icmap/README.md)、2 段の遮断率は [test/sfzone](../sfzone/README.md)、
+  `evap_hglim` は [test/evapdry](../evapdry/README.md) で確かめます。
+- 遮断と蒸発散の併用(樹冠保水の蒸発で空き容量が回復する経路)と積雪との併用は含みません。構成 f は蒸発散がないので、
+  樹冠の空き容量は回復しません。
+- 初期損失の保存と再開の往復(`intercept_initloss.dat`)は、この検定では確かめていません。
+- この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
-```bash
+```
 make
-./Run.sh          # 6 ラン(数十秒)。すべてバイト一致で PASS
-./Run_MPI.sh 4
+./Run.sh            # 逐次(6 本で約 1 分以下)
+./Run_MPI.sh 2      # MPI(N ランク。既定 2)
+python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-## 所見
+reference との比較はしません。合否は `Run.sh` が項目 1・2 で判定します。`Run_MPI.sh` は同じ 3 対を N ランクで回して
+同じ判定をし、`Run.sh` が残した逐次の save(`save_<構成>_serial/`)とも比べます(違いは警告だけ。最適化のビルドの
+違いで起こり得るため)。`Run_MPI.sh` は `save_<構成>/`・`result_<構成>/` を上書きします。Fig.py は `Run.sh` の
+`Screen.log` と結果を読みます。
 
-| 構成 | save / Log のバイト一致 | "(default)" 行 |
-|---|---|---|
-| e 固定遮断率 | 一致 | `intercept: ic_alpha = 0.1500 (default)` |
-| f 初期損失 | 一致 | `intercept: ic_smax_mm = 1.5000 mm (default)` |
-| g 一定蒸発散 | 一致 | `evap: evap0 = 3.0000 mm/day (default)` |
-
-- 既定値の根拠(遮断率 0.15、初期損失 1.5 mm、蒸発散 3 mm/day)は
-  developer.md §66 の表にあります。既定を変えるときは表と `param_*x.txt`
-  を対で更新してください。
-- 遮断・蒸発散の使い方は [tutorials/chichibu](../../tutorials/chichibu/README.md) の
-  Step 4(降雨遮断と地下浸透)が教材です。
+| ファイル | 内容 |
+|---|---|
+| `param_e.txt`・`param_f.txt`・`param_g.txt` | 最小入力(既定値を省く) |
+| `param_ex.txt`・`param_fx.txt`・`param_gx.txt` | 既定値を明示した対照 |
+| `data_icevap/z.txt` | 地形(勾配 0.1 の一様斜面) |
+| `Run.sh`・`Run_MPI.sh` | 6 本の実行と判定(項目 1・2) |
+| `Fig.py` | 図 1・図 2 |
+| `Screen.log` | 6 本の画面の記録(項目 2 で "(default)" を数える) |
+| `result_<構成>/`・`result_<構成>x/` | Log.txt と H などの分布(0 s・900 s)。構成 g は evap.csv も |
+| `save_<構成>/`・`save_<構成>x/` | 900 s の保存状態(項目 1 で比べる)。`save_<構成>_serial/` は `Run_MPI.sh` と比べるための写し |
 
 ## 関連文書
 
-- [docs/users_guide/forcing.md](../../docs/users_guide/forcing.md) — 降雨遮断・蒸発散の設定
-- developer.md §62(既定値方針)、§66(intercept・evap・lavaflow の既定値と検証)
+- [降雨・気象](../../docs/users_guide/forcing.md#降雨遮断list_intercept) — 降雨遮断・蒸発散の設定と最小入力
+- [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) — 遮断の式(§1)と既定値の根拠(§5)
+- developer.md §27(蒸発散)・§62(既定値の方針)・§64.1(仕組み)・§66(既定値の根拠とこの検定)
+- 同じ型の検定: [test/gwdefault](../gwdefault/README.md)、[test/lava](../lava/README.md) 構成 3
+- 遮断の使い方の教材: [tutorials/chichibu](../../tutorials/chichibu/README.md#step-4-降雨遮断と地下浸透) の Step 4(降雨遮断と地下浸透)
+
+## 参考文献
+
+[^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
+[^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b.(窪地貯留の慣用値)
+[^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
