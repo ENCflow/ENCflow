@@ -1,70 +1,308 @@
-# test/dissol — analytical verification of limestone dissolution (f_dissol) and restart round trip
+# test/dissol — limestone dissolution (f_dissol) against analytical solutions, and restart round trips
 
 > English mirror of test/dissol/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-The verification case for limestone dissolution in the landform-change module
-(`f_dissol = 1` in `&list_geomorph`;
-[the landform-change chapter of the user's guide](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol))
-(developer.md §86, docs/karst_plan.md §3). Dissolution is a local, linear
-update that lowers z by exactly "the amount of water entering the rock × k_d
-(= c_eq/ρ_r) × morfac", so the ground elevation at the end is checked in
-configurations A–G in which the water amount is determined analytically.
+This case checks that limestone dissolution in the landform-change module (`f_dissol = 1` in `&list_geomorph`) lowers the
+ground in proportion to the water entering the rock, by comparing the final ground elevation of 9 configurations (A–I) in which
+the amount of water is known analytically. Dissolution is a linear update in each cell, so apart from configuration E the results
+match the analytical values to the rounding of the single-precision output (relative error 5.5e-8 or less; tolerance 1e-6, 1e-3
+for configuration I). In E the share given to the rock walls drifts as the ponded depth changes during the run, and the relative
+error is 1.2e-6 (tolerance 1e-4). The model is described in the chapter
+[Sediment and landform change](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) and in the
+[notes on sediment transport](../../../docs/en/users_guide/sediment.md#limestone-dissolution-f_dissol).
 
-| Configuration | File | Source of the water | Analytical value |
-|---|---|---|---|
-| A diffuse dissolution | `param.txt` | Bucket infiltration 36 mm/h (= 1e-5 m/s) for 100 s → I = 1e-3 m. dt_geomorph = 5 s (accumulation over 100 steps), morfac = 1e4, residue fraction 0.25 | w = 4e-5 × 1e-3 × 1e4 = 4e-4 m → Δz = −3e-4 m, Δsd = +1e-4 m |
-| B concentrated dissolution (doline term) | `param_sink.txt` | Schematic experiment A of [test/conduit](../../conduit/en/README.md) (ponded water drops into a conduit layer of uniform inlet density and reaches equilibrium) with the sink term superposed, soluble only in the central 5×5 (`data_dissol/sol.txt`). dt_geomorph = tt (once at the final step), f_sink = 0.5 | Δz(center) = −4e-5 × 0.5 × hgc(150 s) × 1e4 = −0.2 × Hgc0003, Δz(outside) = 0 |
-| C rainfall source | `param_rain.txt` | No groundwater; uniform rainfall 30 mm/h for 3600 s (dissol_src = 2). morfac = 1000 | Δz = −4e-5 × 0.03 × 1000 = −1.2e-3 m |
-| D lateral dissolution | `param_lat.txt` | Ponded water at level −0.5 m (f_htype = 2) in a −1 m pit occupying only the central 3×3 of a flat 0 m domain (`data_dissol/zpit.txt`). Bucket infiltration gives the 9 pit cells a dissolution capacity W = 4e-4 m, dissol_lat = 0.4 | Floor (1−p)W, walls of the surrounding 16 cells pW·L_k/ΣL (axial 1, diagonal 2/(2+√2); karst_plan §2.5). Total 9W |
-| F surface-flow source | `param_surf.txt` | Uniform rainfall 30 mm/h for 1 hour on bare rock (sd0 = 1e-3 m), bucket infiltration 10 mm/h, dissol_src = 3 (fsurf = 0.3, sdsurf = 0.1). morfac = 1000 | Δz = −k_d (I + fsurf·fb·(P − I)) morfac = −4e-5 × 0.01594 × 1000 = −6.376e-4 m (all cells). The rt1 → rt2 round trip is also checked |
-| G safety valve | `param_clip.txt` | The same infiltration as A (dissolution 2e-5 m per update) with dissol_dzmax = 1e-5 | Δz = −20 × 1e-5 = −2e-4 m (all cells; the excess capacity is discarded) |
-| H solubility multiplier | `param_map2.txt` | The same infiltration as A with a uniform solubility map of 2.0 (`data_dissol/sol2.txt`), no residue | Δz = −2 × 20 × 2e-5 = −8e-4 m (all cells; fn_dissol > 1 is the multiplier of a joint zone) |
-| I recharge to the rock | `param_rech.txt` | Uniform rainfall 30 mm/h enters the soil by Green-Ampt infiltration (36 mm/h); the soil → conduit-layer exchange of 20 mm/h is counted as recharge to the rock (dissol_src = 4) | Δz = −k_d × 20 mm/h × 1 h × 1000 = −8e-4 m (proportional to the exchange, not to the infiltration of 30 mm/h) |
-| E automatic distribution | `param_lata.txt` | The same pit as D, with a tiny uniform rainfall of 0.36 mm/h as the rainfall source giving W = 4e-4 m to every cell, dissol_lat = −1 (wetted-area ratio) | p = hΣL/(hΣL + Δx²) for each pit cell (h = 0.5 m, Δx = 2 m). Dry cells put W on the floor. Total 441W (relative 1e-4) |
-| Restart round trip | `param_rt1.txt` → `param_rt2.txt` | A is saved at 52 s (part way through the 5 s update interval) and continued to 100 s | state.dat, geomorph_dissol.dat and Z9998.bil are byte-identical to the straight-through run (`save_all`, `result`) |
+The case also checks that a restart saved part way through a landform-update interval continues byte-identically to the
+straight run (A and F), and that the screen record `Log.txt` of configuration A agrees with the reference.
 
-k_d = c_eq/ρ_r = (100 mg/L)/(2500 kg/m³) = 4e-5 m/m is written in both
-`param*.txt` and `Check_analytic.py`. Change both at the same time. Because
-the bil output (float32) is read, `f_output_mode = 3` is required.
+## Setup
+
+![Setup: soluble fraction and sinks of B, pit and rock walls of D and E, list of configurations](figs/setup.png)
+
+**Figure 1** Setup. (a) Plan of configuration B. Every cell has sinks (inlets) of the conduit continuum layer (dots), and only the
+central 5 × 5 cells are soluble (`sol.txt`). (b) Around the pit of configurations D and E. The central 3 × 3 cells form a pit
+1 m deep (`zpit.txt`), and the 16 cells around it (darker) are rock walls. The numbers are the contact widths $`L_k/\Delta x`$ of the
+walls seen from a corner pit cell. (c) Section along the central row. Of the dissolving capacity W of a pit cell, the share p goes
+to the rock walls and 1 − p to the floor. (d) List of configurations. The number in brackets after the water amount is
+`dissol_src`.
+
+| Item | Value |
+|---|---|
+| Domain, grid | 21 × 21 cells (Δx = 2 m, 42 m square). All four edges are impermeable walls (default) |
+| Terrain | Flat, z = 0 m. Only in D and E the central 3 × 3 cells form a pit at z = −1 m (`zpit.txt`) |
+| Water | A, B, G, H: uniform ponding of 0.1 m. C, F, I: uniform rain of 30 mm/h on a dry surface. D: ponding at level −0.5 m in the pit only (0.5 m deep, `f_htype = 2`). E: the ponding of D plus uniform rain of 0.36 mm/h |
+| Groundwater | A, D, G, H: bucket infiltration 36 mm/h (capacity 0.05 m; 10 m in D). F: bucket infiltration 10 mm/h (capacity 10 m). B: conduit continuum layer (sinks with an inlet density of 0.01 in every cell; the same as configuration A of [test/conduit](../../conduit/en/README.md)). I: Green-Ampt infiltration 36 mm/h and the conduit continuum layer (soil → conduit exchange 20 mm/h). C, E: none |
+| Dissolution | $`c_{\rm eq}`$ = 100 mg/L and $`\rho_{\rm r}`$ = 2500 kg/m³ give $`k_d`$ = 4e-5. Soluble fraction 1 (B: 0 and 1 from `sol.txt`; H: 2 from `sol2.txt`). Residue fraction 0.25 in A (accumulating on a soil of 1 m), 0 elsewhere. F is bare rock with a soil depth of 1e-3 m |
+| Time | A, B, D, E, G, H: Δt = 0.05 s for 100 s (150 s in B). C, F, I: Δt = 1 s for 3600 s. Landform-update interval and morfac in the table below |
+| Output | Final ground elevation `Z9998.bil` (single precision; also the soil depth `Sd9998.bil` in A and the conduit storage `Hgc0003.bil` in B). `Log.txt` every 10 s in A |
+
+| Configuration | File | Water source (`dissol_src`) | morfac | Update interval | Analytical value | Criteria |
+|---|---|---|---|---|---|---|
+| A | `param.txt` | Infiltration (1). I = 36 mm/h × 100 s = 1e-3 m | 1e4 | 5 s | Δz = −3e-4 m, $`\Delta s_d`$ = +1e-4 m | 1, 3 |
+| B | `param_sink.txt` | Inflow into the sinks × `dissol_fsink` 0.5 (`dissol_sink = 1`). No infiltration | 1e4 | 150 s (once at the end) | Δz = −0.2 hgc in the central 5 × 5, 0 outside | 1 |
+| C | `param_rain.txt` | Rainfall at the surface (2). P = 30 mm/h × 1 h = 0.03 m | 1e3 | 60 s | Δz = −1.2e-3 m | 1 |
+| D | `param_lat.txt` | Infiltration (1). I = 1e-3 m in the 9 pit cells only. Share to the walls p = 0.4 | 1e4 | 5 s | W = 4e-4 m split between floor and rock walls | 1 |
+| E | `param_lata.txt` | Rainfall at the surface (2). P = 1e-5 m in every cell. Share to the walls p = $`p_w`$ (`dissol_lat = −1`) | 1e6 | 5 s | W = 4e-4 m in every cell, split between floor and walls in the pit | 1 |
+| F | `param_surf.txt` | Infiltration + runoff from bare rock (3). I = 0.01 m, P = 0.03 m | 1e3 | 60 s | Δz = −6.376e-4 m | 1 |
+| G | `param_clip.txt` | The infiltration of A (no residue) with `dissol_dzmax` = 1e-5 m | 1e4 | 5 s | Δz = −20 × 1e-5 = −2e-4 m | 1 |
+| H | `param_map2.txt` | The infiltration of A (no residue) with a soluble fraction of 2 (`sol2.txt`) | 1e4 | 5 s | Δz = −8e-4 m | 1 |
+| I | `param_rech.txt` | Recharge to the rock (4). R = 20 mm/h × 1 h = 0.02 m | 1e3 | 60 s | Δz = −8e-4 m | 1 |
+| Round trip of A | `param_rt1.txt` → `param_rt2.txt` | A is saved at 52 s (inside an update interval), restored and continued to 100 s | 1e4 | 5 s | Byte-identical to the straight run | 2 |
+| Round trip of F | `param_surf_rt1.txt` → `param_surf_rt2.txt` | F is saved at 1830 s (inside an update interval), restored and continued to 3600 s | 1e3 | 60 s | Byte-identical to the straight run | 2 |
+
+$`k_d`$ = 4e-5 is written both in `param*.txt` (`dissol_ceq`, `dissol_rho`) and in `Check_analytic.py` (`KD`), and the other values
+(water amounts, morfac, shape of the pit) are paired as well. Change them together. The checks read the bil files, so
+`f_output_mode = 3` is required.
+
+## Theory
+
+**Dissolved thickness.** Limestone dissolves in proportion to the water entering the rock, and the ground elevation z goes down.
+No sediment is produced[^white84][^gabrovsek09].
+
+```math
+\frac{dz}{dt} = -\,k_d\, f_{\rm sol}\,(q_{\rm r} + f_{\rm sink}\, q_{\rm sink}),
+\qquad k_d = \frac{c_{\rm eq}}{\rho_{\rm r}}
+```
+
+One landform update dissolves the thickness w, the water F accumulated over the update interval times morfac, and leaves the
+residue fraction $`f_{\rm res}`$ of it in the soil.
+
+```math
+w = k_d\, f_{\rm sol}\, F\,\mathrm{morfac},
+\qquad
+z \leftarrow z - (1 - f_{\rm res})\,w,
+\qquad
+s_d \leftarrow s_d + f_{\rm res}\,w
+```
+
+Since w is proportional to F, the final change depends only on the total water of the run $`F_{\rm tot}`$, however the updates
+are split. This gives the analytical values of the checks.
+
+```math
+\Delta z = -(1 - f_{\rm res})\,k_d\, f_{\rm sol}\, F_{\rm tot}\,\mathrm{morfac},
+\qquad
+\Delta s_d = f_{\rm res}\,k_d\, f_{\rm sol}\, F_{\rm tot}\,\mathrm{morfac}
+```
+
+In A, $`F_{\rm tot}`$ = 1e-3 m gives w = 4e-5 × 1e-3 × 1e4 = 4e-4 m, so Δz = −0.75 w = −3e-4 m and $`\Delta s_d`$ = 0.25 w = +1e-4 m.
+
+**Water sources.** $`F_{\rm tot}`$ is the water chosen by `dissol_src`, and it follows from the inputs in every configuration.
+Infiltration (1) is the bucket infiltration capacity × time (the ponding never runs out), rainfall at the surface (2) is the rain,
+and recharge to the rock (4) is the exchange from the soil to the conduit layer (0.02 m = 20 mm/h × 1 h in I, not the infiltrated
+rain of 0.03 m). The surface-flow source (3) adds the runoff generated on bare rock to the infiltration I.
+
+```math
+F = I + f_{\rm surf}\, f_b\,(P - I),
+\qquad
+f_b = \max\left(0,\ 1 - \frac{s_d}{s_{\rm surf}}\right)
+```
+
+F has I = 0.01 m, P = 0.03 m, $`f_{\rm surf}`$ = 0.3 and $`f_b`$ = 1 − 0.001/0.1 = 0.99, so $`F_{\rm tot}`$ = 0.01594 m and
+Δz = −4e-5 × 0.01594 × 1000 = −6.376e-4 m. The water of the sink term (B) is the total inflow into the inlets of the conduit
+continuum layer, which in a closed conduit layer equals the final storage hgc. The safety valve (G) caps the dissolution of one
+cell in one update at `dissol_dzmax` and discards the excess, so w = 2e-5 m per update is cut to 1e-5 m, and 20 updates give
+Δz = −2e-4 m. The soluble fraction (H) multiplies w.
+
+**Lateral dissolution (D, E).** Of the dissolving capacity $`W_w`$ of a ponded cell w, the share p is given to the 8-neighbour cells
+n whose floor is above the water surface of w (the rock walls), in proportion to the contact width $`L_k`$, and the rest 1 − p goes
+to the floor. Ponded cells without walls and dry cells put everything on the floor.
+
+```math
+\Delta z_n = -\,f_{{\rm sol},n}\, p\, W_w \frac{L_k}{\sum_{m\in{\rm walls}(w)} L_m},
+\qquad \Delta z_w = -\,f_{{\rm sol},w}(1-p)\,W_w
+```
+
+The contact width is Δx in the axial directions and $`2\Delta x/(2+\sqrt{2})`$ ≈ 0.586Δx on the diagonals. p is a fixed value
+(0.4 in D) or, with `dissol_lat = −1`, the ratio of the wetted areas (E).
+
+```math
+p_w = \frac{h_w \sum L}{h_w \sum L + \Delta x^2}
+```
+
+A corner pit cell has 2 axial and 3 diagonal walls with $`\sum L/\Delta x`$ = 3.757, an edge pit cell has 1 axial and 2 diagonal
+walls with 2.172, and the central cell has no walls. With $`h_w`$ = 0.5 m and Δx = 2 m the automatic value is 0.4844 at the corners
+and 0.3519 at the edges. D has the dissolving capacity W = 4e-4 m in the 9 pit cells only and E in every cell; as this is a
+partition, the total dissolved thickness stays 9W (D) and 441W (E). The partition and the contact widths are ENCflow's own choice
+(docs/karst_plan.md §2.5).
+
+**Restart round trip.** The water for dissolution is accumulated part way through the update interval, so a save inside the
+interval writes the accumulated water to the private file `geomorph_dissol.dat`. When A is saved at 52 s (2 s after the update at
+50 s), without this file the 2 s of infiltration, 2e-5 m, would be lost and z would differ by 0.75 × 4e-5 × 2e-5 × 1e4 = 6e-6 m
+(developer.md §86.2). The round trip of F checks that the accumulated rain of the surface-flow source is saved.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| z, $`s_d`$ | Ground elevation, soil depth | m |
+| $`k_d`$ | Thickness of rock dissolved by 1 m of water, $`c_{\rm eq}/\rho_{\rm r}`$ (`dissol_ceq`, `dissol_rho`; default 100 mg/L ÷ 2500 kg/m³) | m/m |
+| $`f_{\rm sol}`$ | Soluble fraction (`fn_dissol`; 1 when not given) | − |
+| $`q_{\rm r}`$, $`q_{\rm sink}`$ | Areal recharge flux and inflow flux into the sinks | m/s |
+| $`f_{\rm sink}`$ | Ratio of the dissolving power of the sink inflow (`dissol_fsink`) | − |
+| F, $`F_{\rm tot}`$ | Water accumulated over one update and over the whole run | m |
+| morfac | Acceleration factor of landform time | − |
+| w | Thickness dissolved in one update | m |
+| $`f_{\rm res}`$ | Volume fraction of insoluble residue (`dissol_fres`) | − |
+| I, P, R | Infiltration, rainfall at the surface, recharge to the rock | m |
+| $`f_{\rm surf}`$ | Share of the dissolving power of runoff from bare rock used on the spot (`dissol_fsurf`) | − |
+| $`s_{\rm surf}`$, $`f_b`$ | Soil depth below which a cell counts as bare rock (`dissol_sdsurf`), and the bare-rock fraction | m, − |
+| $`W_w`$, W | Dissolving capacity of a ponded cell w (all W in D and E) | m |
+| p, $`p_w`$ | Share given to the rock walls and its automatic value (`dissol_lat`) | − |
+| $`L_k`$, $`h_w`$ | Contact width with a wall, ponded depth | m |
+| hgc | Storage of the conduit continuum layer (`Hgc`) | m |
+
+## Pass criteria
+
+`Run.sh` runs 13 computations (9 configurations and 2 round trips), judges them with `Check_analytic.py` (criterion 1), `cmp`
+(criterion 2) and `Compare_ref.sh` (criterion 3), and prints `=== dissol verification PASS ===` when all pass.
+
+**1. Agreement with the analytical values** (A–I). `Check_analytic.py <configuration> <result directory>` reads the final
+`Z9998.bil` (single precision) into double precision and checks in every cell
+
+```math
+\left| z - z^{\mathrm{ana}} \right| \le a_{\mathrm{tol}} + r_{\mathrm{tol}} \left| z^{\mathrm{ana}} \right|
+```
+
+with $`r_{\mathrm{tol}}`$ = 1e-6 (1e-4 for E, 1e-3 for I) and $`a_{\mathrm{tol}}`$ = 0. $`z^{\mathrm{ana}}`$ is the Δz of the theory
+(the initial z is 0, or `zpit.txt` in D and E). In A the soil depth `Sd9998.bil` is compared with $`s_d^{\mathrm{ana}}`$ = 1.0001 m by
+the same inequality. In B, $`z^{\mathrm{ana}}`$ = −0.2 hgc in the central 5 × 5 cells (hgc from `Hgc0003.bil` of the same run), and
+$`z^{\mathrm{ana}}`$ = 0 with $`a_{\mathrm{tol}}`$ = 1e-12 m outside. D and E are compared, in the cells that dissolve, with an
+independent implementation of the partition, and the cells of D that do not dissolve have $`z^{\mathrm{ana}}`$ = 0 with
+$`a_{\mathrm{tol}}`$ = 1e-12 m. D and E also check the total dissolved thickness (N = 9 for D, 441 for E).
+
+```math
+\left| \sum_{i,j} (z_0 - z) - N W \right| \le 10^{-3}\, N W
+```
+
+**2. The restart round trips match the straight runs** (A, F). `save_rt/state.dat` and `save_rt/geomorph_dissol.dat` of the continued
+run of A are byte-identical under `cmp` to the same files in `save_all/` of the straight run, `result_rt2/Z9998.bil` to
+`result/Z9998.bil`, and `result_surf_rt2/Z9998.bil` of the continued run of F to `result_surf/Z9998.bil`.
+
+**3. Regression (Log.txt of A).** `Compare_ref.sh` compares `result/Log.txt` with `reference/Log.txt`. After confirming that
+`param.txt` is the same as the `param.txt` of the reference (ignoring comments and white space), it passes identical files; otherwise
+each numeric token agrees when the difference is within one unit of the last printed digit (`Run.sh` sets ULP = 1 and
+RTOL = ATOL = 0; column 6, the Runge share, is not compared). `Log.txt` records the water storage (surface S_surf, subsurface
+S_grnd) every 10 s and does not contain the ground elevation.
+
+## Results
+
+![Results: judged values and tolerances, dissolved thickness in D and E, central row of B](figs/result.png)
+
+**Figure 2** Results. (a) Judged values. The dots are the largest relative errors against the analytical values,
+$`\max \lvert z - z^{\rm ana}\rvert / \lvert z^{\rm ana}\rvert`$ (for the totals of D and E, the relative error of the total); the
+grey range is the tolerance and the dashed line its limit. (b) D and (c) E: the dissolved thickness $`z_0 - z`$ along two rows through
+the pit (the central row 11 and the northern edge row 10) with the analytical values of the partition (dashed). The shaded band is
+the pit. (d) Δz along the central row of B. The shaded band is the 5 soluble cells.
+
+| Configuration | Quantity | Analytical value | Largest error (m) | Largest relative error | Tolerance (relative) |
+|---|---|---|---|---|---|
+| A | z | −3e-4 m | 1.425e-11 | 4.75e-8 | 1e-6 |
+| A | $`s_d`$ | 1.0001 m | 1.659e-8 | 1.66e-8 | 1e-6 |
+| B | z (central 5 × 5) | −0.2 hgc = −1.020979e-2 m | 5.588e-10 | 5.47e-8 | 1e-6 |
+| B | z (outside) | 0 | 0 | − | 1e-12 m (absolute) |
+| C | z | −1.2e-3 m | 5.700e-11 | 4.75e-8 | 1e-6 |
+| D | z (25 floor and wall cells) | partition | 5.283e-8 | 5.28e-8 | 1e-6 |
+| D | z (cells that do not dissolve) | 0 | 0 | − | 1e-12 m (absolute) |
+| D | total dissolved thickness | 9W = 3.6e-3 m | 3.06e-7 | 8.51e-5 | 1e-3 |
+| E | z (all cells) | partition | 5.283e-8 | 1.19e-6 | 1e-4 |
+| E | total dissolved thickness | 441W = 0.1764 m | 4.1e-8 | 2.34e-7 | 1e-3 |
+| F | z | −6.376e-4 m | 2.377e-11 | 3.73e-8 | 1e-6 |
+| G | z | −2e-4 m | 5.052e-12 | 2.53e-8 | 1e-6 |
+| H | z | −8e-4 m | 2.021e-11 | 2.53e-8 | 1e-6 |
+| I | z | −8e-4 m | 2.021e-11 | 2.53e-8 | 1e-3 |
+
+The largest errors are those printed by `Check_analytic.py` (for the totals, the difference between the printed totals 3.599694e-3 m
+and 0.1764000 m and NW); the largest relative error is the maximum of each cell's error divided by $`\lvert z^{\rm ana}\rvert`$ of the
+same cell, as in Figure 2 (a).
+
+- Apart from E, the errors are the single-precision rounding applied when the bil files are written (relative 6e-8 or less). In A,
+  C, D, F, G, H and I every cell of the bil file equals the analytical value rounded to single precision. In B the hgc used for the
+  analytical value is also a single-precision output, so two roundings enter, at most 0.6 single-precision spacings. The
+  computation itself runs in double precision.
+- The pit floor of D and E is at z ≈ −1 m, so the rounding (at most 5.3e-8 m) amounts to 1.0e-4 to 1.3e-4 of the dissolved floor
+  thickness (2.1e-4 to 4e-4 m). The relative error 8.51e-5 of the total of D is this rounding summed over the floor cells.
+- The largest relative error of E, 1.19e-6, occurs in rock walls outside the pit (row 9, column 11 and the like). The analytical
+  value keeps the ponded depth at $`h_w`$ = 0.5 m, but the computed depth in the pit is 0.49998 to 0.50017 m at the end
+  (`H9998.bil`). A depth differing by 5e-6 m changes the analytical value of the walls by about 1e-6 relative, so the error is
+  of the same size as a shift of the automatic p, but its cause has not been isolated. This exceeds the default 1e-6, which is
+  why the check uses a tolerance of 1e-4 for E.
+- Outside the soluble cells of B (soluble fraction 0) and in the cells of D that do not dissolve, z stays 0. hgc in B is
+  0.0510489 m in every cell, and the surface depth 0.1 − hgc agrees with the analytical equilibrium 49/1001 = 0.0489510 m of
+  configuration A of test/conduit to single precision.
+- In G the safety valve acts in every cell at every update (441 × 20 = 8820 times), and at the end
+  "dissolution dzmax clip fired in 8820 cell-updates" is written to standard error.
+- Both round trips are byte-identical to the straight runs in all 4 files, and the `Log.txt` of A is identical to the reference.
+- The volume of dissolved rock printed at the end, "dissolution removed … m3 of rock", equals the sum of the dissolved thickness
+  w × the cell area of 4 m² to the printed digits in every configuration (A 0.70560, B 1.02098, C 2.11680, D 0.01440, E 0.70560,
+  F 1.12473, G 0.35280, H 1.41120, I 1.41120 m³; A includes the part that becomes residue). It is not judged.
+- Computations not in Run.sh (records in developer.md §86.2 to §86.6): without `f_dissol`, wave, conduit, chichibu, creep and
+  splash are bit-identical to their existing references.
+
+## Limitations
+
+- The chemistry of dissolution (carbonate equilibrium, CO₂ partial pressure, temperature) is not solved but folded into
+  $`c_{\rm eq}`$. Water always dissolves its full $`c_{\rm eq}`$, and the decline due to saturation along the flow is not represented.
+  This case checks the update formula and the passing of water amounts, not whether $`c_{\rm eq}`$ and the resulting denudation rate
+  (literature range 20 to 100 mm/kyr) are realistic.
+- Every configuration is a flat surface or a single pit, with the water amount uniform or known analytically. The positive feedback
+  in which dissolution changes the terrain, ponding and inflow into the sinks grow, and dissolution speeds up (growth of dolines)
+  is seen in [examples/karst](../../../examples/karst/en/README.md).
+- The checks read single-precision output, so on the pit floor at z ≈ −1 m errors finer than 6e-8 m are invisible. The tolerance
+  is $`r_{\mathrm{tol}} \lvert z^{\mathrm{ana}}\rvert`$, so on the floor it is a ratio to z ≈ −1 m and, relative to the dissolved floor
+  thickness, spans 0.25 to 0.42 % in D and 25 to 49 % in E (the total check of E also allows a deviation of up to 1.8e-4 m overall).
+- The retreat of rock walls is represented by lowering the wall cells; the collapse of walls is not (collapse is `f_rockfall`).
+  Dissolution of talus is checked in [test/rockfall](../../rockfall/en/README.md).
+- There is no mechanism that stops dissolution below the water table. The recharge to the rock in I also only becomes 0 where the
+  conduit head is above the soil-water head.
+- The safety valve (G) discards the excess dissolving capacity, so the dissolving capacity is not conserved. The number of
+  activations is shown at the end, but not in which cells.
+- The reference comparison of `Log.txt` looks only at the water storage, not at the ground elevation.
+
+## How to run
+
+```
+make
+./Run.sh            # serial (13 computations, about 1 minute or less)
+./Run_MPI.sh 2      # MPI (N ranks; default 2)
+python3 Fig.py      # draws Figures 1 and 2 in figs/ (English: python3 Fig.py en, in en/figs/)
+```
+
+Only the `Log.txt` of A is compared with a reference (criterion 3); the rest is judged by `Check_analytic.py` (criterion 1) and
+`cmp` (criterion 2). `Run_MPI.sh` runs the 9 configurations other than the round trips on N ranks, applies the same analytical
+checks and compares the `Log.txt` of A with the serial reference (ULP = 0). If the serial `result*` are copied to
+`result*_serial` beforehand, the bil files are also compared byte by byte with the serial ones (`Run.sh` does not make the
+copies). The pit (rows 10 to 12) straddles a band boundary on both 2 and 4 ranks, so the halo exchange of lateral dissolution is
+exercised as well.
 
 | File | Contents |
 |---|---|
-| `param.txt` / `param_sink.txt` / `param_rain.txt` / `param_lat.txt` / `param_lata.txt` / `param_surf.txt` / `param_clip.txt` / `param_map2.txt` / `param_rech.txt` | Configurations A / B / C / D / E / F / G / H / I |
-| `param_rt1.txt` / `param_rt2.txt` | Restart split of A (first half 0→52 s, second half 52→100 s) |
-| `param_surf_rt1.txt` / `param_surf_rt2.txt` | Restart split of F (saved at 1830 s = part way through the update interval; a check of the private save of the rainfall accumulation frn) |
-| `data_dissol/sol.txt` | Soluble-fraction map of B (central 5×5 = 1, 0 elsewhere) |
-| `data_dissol/zpit.txt` | Terrain of D (central 3×3 = −1 m, 0 elsewhere) |
-| `Check_analytic.py` | Reads the bil of Z9998 (and Sd9998, Hgc0003) and compares with the analytical values (relative error 1e-6; 1e-3 for the total of D because of float32 rounding) |
-| `Run.sh` / `Run_MPI.sh N` | Runs all configurations + analytical checks + round-trip checks (+ reference comparison of the Log.txt of A) |
+| `param.txt`, `param_sink.txt`, `param_rain.txt`, `param_lat.txt`, `param_lata.txt`, `param_surf.txt`, `param_clip.txt`, `param_map2.txt`, `param_rech.txt` | Configurations A to I |
+| `param_rt1.txt`, `param_rt2.txt` | Round trip of A (0 → 52 s saved, 52 → 100 s continued) |
+| `param_surf_rt1.txt`, `param_surf_rt2.txt` | Round trip of F (0 → 1830 s saved, 1830 → 3600 s continued) |
+| `data_dissol/sol.txt`, `data_dissol/sol2.txt` | Soluble fraction of B (1 in the central 5 × 5, 0 elsewhere) and of H (2 in every cell) |
+| `data_dissol/zpit.txt` | Terrain of D and E (−1 m in the central 3 × 3, 0 elsewhere) |
+| `Check_analytic.py` | Criterion 1 (the configuration is chosen by `a` to `i`) |
+| `Run.sh`, `Run_MPI.sh` | Runs and checks |
+| `Fig.py` | Figures 1 and 2 |
+| `result*/Z9998.bil` | Final ground elevation (single precision; read by the checks and the figures). `result/Sd9998.bil` is the soil depth of A, `result_sink/Hgc0003.bil` the conduit storage of B |
+| `save_all/`, `save_rt/`, `save_surf_rt/` | Saves of the straight run and round trip of A and of the round trip of F (`state.dat`, `geomorph_dissol.dat`) |
+| `result/Log.txt`, `reference/Log.txt` | Screen record of A and its reference |
 
-## Running
+## Related documents
 
-```bash
-make
-./Run.sh            # serial: runs A–I and the round trip with the analytical and round-trip checks. The Log.txt of A is compared with the reference (ULP = 1)
-./Run_MPI.sh 4      # MPI: runs A–I with the analytical checks. Log.txt is ULP = 0 against the serial reference.
-                    # If the serial result* are copied to result*_serial beforehand, the bil files are also compared byte by byte
-```
+- "Limestone dissolution (f_dissol)" in [Sediment and landform change](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol)
+  — parameter table, choice of the water source, lateral dissolution, output
+- "Limestone dissolution (f_dissol)" in the [notes on sediment transport](../../../docs/en/users_guide/sediment.md#limestone-dissolution-f_dissol)
+  — equations and typical rates
+- The conduit continuum layer in [Groundwater](../../../docs/en/users_guide/gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit)
+  — sinks of B and the layer exchange of I
+- developer.md §86 (limestone dissolution): §86.3 lateral dissolution, §86.4 surface-flow source, §86.5 safety valve, §86.6
+  multiplier of the soluble fraction, §86.8 recharge to the rock
+- [docs/karst_plan.md](../../../docs/karst_plan.md) (in Japanese) §2.5 (lateral dissolution), §2.7 (surface-flow source), §3 (verification)
+- [test/conduit](../../conduit/en/README.md) (the conduit continuum layer underlying B), [test/rockfall](../../rockfall/en/README.md)
+  (talus dissolution), [examples/karst](../../../examples/karst/en/README.md), [examples/tower_karst](../../../examples/tower_karst/en/README.md),
+  [examples/stone_forest](../../../examples/stone_forest/en/README.md) (multiplier of the soluble fraction)
 
-## Verification record (2026-10-21; gfortran 13.3 / Open MPI, -O2)
+## References
 
-- Analytical checks: in A, B and C every cell of the bil agrees with the
-  analytical value (maximum relative error 6e-8 or less = float32 rounding).
-  In D (2026-10-22) every floor and wall cell agrees with the distribution
-  formula, and the total dissolution capacity 9W is conserved (within float32
-  rounding); at np = 4 the pit straddles bands. E (automatic distribution)
-  agrees likewise (relative error of p within 1e-4 = the change of h due to
-  the rainfall). F (surface-flow source) agrees in every cell with the
-  analytical value, and the round trip saved part way through the update
-  interval is byte-identical (private save of the rainfall accumulation).
-- Restart round trip: a save part way through the update interval (52 s) →
-  continuation is byte-identical to the straight-through run in state.dat,
-  geomorph_dissol.dat and Z9998.bil (verification of the private file of the
-  accumulation field).
-- MPI: np = 1, 2, 4 give ULP = 0 against the serial run in Log.txt, and all
-  bil files are byte-identical. No bounds violation at np = 2 with
-  -Og -fcheck=all.
-- When disabled (no f_dissol): wave, conduit, chichibu, creep and splash are
-  bit-identical to the existing references.
+[^white84]: White, W. B. (1984): Rate processes: chemical kinetics and karst landform development. In: La Fleur, R. G. (ed.) *Groundwater as a Geomorphic Agent*, Allen & Unwin, 227–248. (maximum denudation rate D = (P − E) c_eq/ρ)
+[^gabrovsek09]: Gabrovšek, F. (2009): On concepts and methods for the estimation of dissolutional denudation rates in karst areas. *Geomorphology*, 106, 9–14.

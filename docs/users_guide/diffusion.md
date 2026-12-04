@@ -253,8 +253,8 @@ $`\nu`$ に加え($`\nu = \nu_{\rm model} + \nu_b + \nu_w`$)、`f_diffusion_term
 - [test/creep](../../test/creep/README.md) — 地形変化モジュールの斜面
   クリープ(等方線形拡散 $`\partial z/\partial t = D\nabla^2 z`$)をガウス丘の
   解析解で検定します。拡散方程式の陽解法の時間刻み条件と、拡散が極値を
-  作らないことの実例(5 点ラプラシアン。本章の 9 点重みの対角成分を 0 に
-  した形)。
+  作らないことの実例(既定の 9 点ラプラシアン。本章の 9 点重みと同じ配分則で、
+  斜めの配分を `creep_diagratio` = 1/3 にした形)。
 - [test/nhbreak](../../test/nhbreak/README.md) — 砕波域の渦粘性
   `nh_break_visc` がこの拡散項を通して遡上高を下げることを、記録の計算(`Diag.py`。`Run.sh` では
   回さない)で示します(§5)。

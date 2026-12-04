@@ -1521,8 +1521,8 @@ Verified test cases exist per process:
 velocity, grid-dependence detection on a 45-degree slope, plunge into a
 lake and wave generation),
 [test/dissol](../../../test/dissol/en/README.md) (limestone dissolution: analytic
-solutions for the infiltration, sink and rainfall sources and for the
-lateral-dissolution partition, and a restart round trip),
+solutions for the five water sources (infiltration, sink, rainfall, runoff
+from bare rock and recharge to the rock) and for the lateral-dissolution partition, and a restart round trip),
 [test/rockinc](../../../test/rockinc/en/README.md) (bedrock incision by flowing
 water: analytic self-cover solution, quasi-steady cover, the hump of abrasion,
 conservation in a closed box, restart round trip from bare rock, the steady

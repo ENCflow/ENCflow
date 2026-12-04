@@ -110,9 +110,10 @@ D\,\Delta t_s\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2}\right) \le \frac{
 ```
 
 The classical linear-diffusion model of soil creep[^culling60], solved
-explicitly with four-neighbour conservative fluxes (five-point Laplacian).
-The inequality is the explicit stability condition, checked at
-initialisation. Only $`z`$ is updated and $`s_d`$ is left unchanged (this is
+explicitly with conservative edge fluxes (by default on the 8-neighbour
+9-point stencil below). The inequality is the explicit stability condition
+of the four-neighbour five-point Laplacian (the condition of the 9-point
+stencil is given below), checked at initialisation. Only $`z`$ is updated and $`s_d`$ is left unchanged (this is
 not a model that transports a soil layer of finite thickness), so creep
 acts even where $`s_d = 0`$ and moves the soil base too. The default
 $`D`$ = 0.005 m²/yr is the middle of the published range of hillslope
@@ -172,7 +173,7 @@ update) are discretisation choices of this model. The effective diffusivity
 does not exceed $`D`$, so the stability condition is the same as above.
 Verification: the four depth-dependent creep configurations of
 [test/creep](../../../test/creep/en/README.md) (agreement with the
-conventional linear diffusion to 1.8e-15 m under a thick soil, the bedrock
+conventional linear diffusion to 2.2e-16 m under a thick soil, the bedrock
 surface $`z - s_d`$ unchanged to 4e-14 m, conservation of the total soil,
 $`s_d \ge 0`$, no change on bare rock). The steady hillslope combined with
 soil production (§7) is to be checked in a coupled experiment with a stream at
@@ -393,7 +394,7 @@ bed (0.5 mm) and a mountain gravel bed (5 cm); values for sand and gravel
 beds are in the recommended values at the end of the chapter.
 `fluv_porosity` = 0.4 and `fluv_sgrav` = 1.65 are the standard values of
 sand and gravel. Verification: [test/fluvial](../../../test/fluvial/en/README.md)
-(total solid 4.6e-16, co-moving update 1.2e-14),
+(total solid 4.6e-17, co-moving update 1.1e-14),
 [test/sedinflow](../../../test/sedinflow/en/README.md) (closure of the
 sediment supplied through the boundary).
 
@@ -1390,7 +1391,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 | Case | Content | Point |
 |---|---|---|
-| [test/creep](../../../test/creep/en/README.md) | diffusion of a Gaussian hill | maximum error 7.8e-5 m, morfac equivalence. Depth-dependent creep: bedrock surface unchanged, soil conserved, no change on bare rock |
+| [test/creep](../../../test/creep/en/README.md) | diffusion of a Gaussian hill | maximum error 2.0e-4 m, morfac equivalence. Depth-dependent creep: bedrock surface unchanged, soil conserved, no change on bare rock |
 | [test/stencil9](../../../test/stencil9/en/README.md) | isotropy of the 9-point creep and curvature, and the reassignment at walls | the grid-direction difference on a hill with σ = 2Δ goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the curvature (+3.3 % to +0.13 % with ℓ = 2 m). The decay in strips agrees with the exact discrete solution to 1e-14 |
 | [test/fluvial](../../../test/fluvial/en/README.md) | dam break and bed change in a closed domain | total solid and co-moving update to machine precision |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved exactly (difference 0); equilibrium concentration within 4.5e-6 and 3.3e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |

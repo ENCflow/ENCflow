@@ -3,7 +3,6 @@
 # en/figs/ から載せ、図はケースの Fig.py が描く。ケースを書き直して規約を満たしたら、その行を消す(残すと検査が
 # 失敗する)。一覧は減る向きにだけ変わる。新しいケースは最初から規約どおりに書き、ここに足さない。
 avalanche
-bankface
 bedmix
 bedslide
 bldgdebris
@@ -11,16 +10,13 @@ bldgdrag
 bmi_dam
 bmi_nest
 bmi_vars
-creep
 curvature
 damwq
 dbmix
 dbonset
 dbrock
 debris
-dissol
 driftwood
-fluvial
 fluvroute
 fluxline
 glacier
@@ -28,7 +24,6 @@ gtif
 gvchange
 gvsed
 gwseep
-hillsoil
 kdpart
 lava
 nest_identity
