@@ -153,7 +153,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [avalanche/](avalanche/en/README.md) | A flowing avalanche that entrains the snow of its track, grows, stops and deposits, with the snow conserved throughout | Equivalent fluid f_dbres, f_dbed, snow | analytic |
 | [bedslide/](bedslide/en/README.md) | Moving bed layer: debris avalanche plunging into a lake and its tsunami, a submarine slide, hand-over from a debris flow | Moving bed layer f_bedslide | analytic |
 | **Driftwood and building destruction** | | | |
-| [driftwood/](driftwood/en/README.md) | Mixed debris-flow and driftwood flow, washout by floods, remobilisation, and capture and jamming at structures and culvert inlets, with conservation of wood volume and the analytical backwater | Driftwood fn_driftwood, fn_dwtrap, culv_jam | analytic |
+| [driftwood/](driftwood/en/README.md) | Mixed debris-flow and driftwood flow, washout by floods, and capture and jamming at structures and culvert inlets, with conservation of wood volume and the analytical backwater | Driftwood fn_driftwood, fn_dwtrap, culv_jam | analytic |
 | [bldgdebris/](bldgdebris/en/README.md) | Building destruction by flood flow and debris: smoke test and conservation; combination with driftwood, void-ratio feedback | Building destruction fn_bldgdebris | analytic |
 | [gvchange/](gvchange/en/README.md) | Unit test of the void-ratio change procedure (volume conservation; no time loop) | m_state_set_gv | unit test |
 | [bldgdrag/](bldgdrag/en/README.md) | In uniform flow through a channel with buildings, the depth and velocity match the theoretical balance of the momentum equation including the building drag (§107) | Building-group drag fn_gv, fn_bb, cd, kk | analytic |

@@ -4,14 +4,10 @@
 # 失敗する)。一覧は減る向きにだけ変わる。新しいケースは最初から規約どおりに書き、ここに足さない。
 avalanche
 bedslide
-bldgdebris
-bldgdrag
 curvature
 dbonset
 debris
-driftwood
 glacier
-gvchange
 lava
 slide
 volcano
