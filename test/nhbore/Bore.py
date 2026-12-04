@@ -7,10 +7,25 @@
   比較: KdV の undular bore(Gurevich & Pitaevskii 1974)では先頭波の高さが 2a に漸近し、
   先頭の速度は √(gH)(1 + a/H)(高さ 2a の孤立波の速度)、後端は √(gH)(1 − a/(2H)) ... の
   扇状に広がる。静水圧は段波のまま(先頭波なし)。計算本体の外(方針 10)。numpy のみ。
+  完全非線形の浅水の式(Serre)の undular bore の先頭の孤立波の高さは el06_lead(El, Grimshaw & Smyth 2006 の式 (54))。
 """
 import sys, os, glob
 import numpy as np
 G = 9.8; H = 1.0; dx = 0.25
+def el06_lead(delta):
+    """完全非線形の浅水の式(Serre)の undular bore の、時間が十分たったあとの先頭の孤立波の高さ ÷ 段差。
+       delta = 段差の後ろの水深 / 前の水深(1 < delta < 1.43 で使う)。El, Grimshaw & Smyth (2006) の式 (54)
+         delta/(a_s + 1)^(1/4) − (3/(4 − √(a_s + 1)))^(21/10) (2/(1 + √(a_s + 1)))^(2/5) = 0
+       (a_s = 先頭の孤立波の高さ ÷ 前の水深)を二分法で解く。段差が小さい極限は KdV の 2"""
+    def f(a):
+        r = np.sqrt(a + 1.0)
+        return delta / (a + 1.0) ** 0.25 - (3.0 / (4.0 - r)) ** 2.1 * (2.0 / (1.0 + r)) ** 0.4
+    lo, hi = 1e-9, 3.0 * (delta - 1.0)          # f(lo) > 0、f(hi) < 0(根は 2(delta − 1) の近く)
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if f(mid) > 0: lo = mid
+        else: hi = mid
+    return 0.5 * (lo + hi) / (delta - 1.0)
 def load(resdir):
     times = {}
     for l in open(os.path.join(resdir, "FILENUMBER.csv")):
@@ -47,7 +62,8 @@ if __name__ == "__main__":
     for d in (sys.argv[1:] or ["result", "result_20", "result_h"]):
         if not os.path.isdir(d): continue
         a0, r = analyze(d)
-        print(f"=== {d}: a0/H = {a0/H:.3f}   (KdV undular bore: leading wave -> 2a, speed -> sqrt(gH)(1 + a/H) = {np.sqrt(G*H)*(1+a0/H):.3f} m/s)")
+        print(f"=== {d}: a0/H = {a0/H:.3f}   (KdV undular bore: leading wave -> 2a, speed -> sqrt(gH)(1 + a/H) = {np.sqrt(G*H)*(1+a0/H):.3f} m/s;"
+              f" fully nonlinear (El et al. 2006): leading wave -> {el06_lead(1 + a0/H):.3f}a)")
         print("    t(s)  x_front  x_lead  eta_1/a  n_peaks")
         for t, xf, x1, e1, n in r:
             print(f"  {t:6.1f}  {xf:7.2f}  {x1:7.2f}  {e1:7.3f}  {int(n):4d}")

@@ -12,8 +12,11 @@ side by side with a hydrostatic run (which stays a bore). The judgement of `./Ru
 
 With the non-hydrostatic correction and $`a/H = 0.1`$, the leading wave grows to $`1.78a`$ at 50 s and $`2.03a`$ at 90 s,
 passes $`2a`$ at 85 s and keeps growing. Its speed is $`1.087\sqrt{gH}`$, 1.2 % slower than the asymptotic 1.100. With
-$`a/H = 0.2`$ it reaches $`2.57a`$ at 90 s, well above 2. The hydrostatic run stays a bore with a small crest of $`1.2a`$ at
-the front, and its speed is 1.6 % faster than the bore theory.
+$`a/H = 0.2`$ it reaches $`2.57a`$ at 90 s, well above 2. The continuing growth comes from the time step: in runs of
+$`a/H = 0.2`$ with half and a quarter of the time step the leading wave is $`2.28a`$ and $`2.17a`$ at 90 s, and
+extrapolating the three time steps to a zero time step gives $`2.09a`$, where it almost levels off (section Results).
+The hydrostatic run stays a bore with a small crest of $`1.2a`$ at the front, and its speed is 1.6 % faster than the
+bore theory.
 
 ## Setup
 
@@ -102,9 +105,27 @@ c_1 \;\to\; \sqrt{gH}\left(1 + \frac{a}{H}\right)
 $`c_1/\sqrt{gH}`$ is 1.100 for $`a/H = 0.1`$ and 1.200 for 0.2. These two values do not depend on the dispersion
 coefficient of KdV (the strength of the dispersion sets the spacing and the growth rate of the train), so they apply with
 the same values to the one-layer model, whose dispersion is weaker. The leading wave takes time to separate as a solitary
-wave, and in the 450 m channel the train is still developing at 100 s. In fully nonlinear shallow water theory, the ratio
-$`\eta_1/a`$ of the leading wave rises above 2 the larger the step is[^el06]. The case $`a/H = 0.2`$ is compared with that
-trend (a qualitative comparison).
+wave, and in the 450 m channel the train is still developing at 100 s.
+
+**Fully nonlinear theory.** In the theory of the undular bore of the fully nonlinear, weakly dispersive shallow water
+equations (the Serre equations)[^el06], the height of the leading solitary wave after a long time is $`2.011a`$ for both
+$`a/H = 0.1`$ and 0.2 (the solution of Eq. (54) of that paper; `el06_lead` of `Bore.py`). For the steps of this check it
+hardly differs from the $`2a`$ of KdV.
+
+**Lower bound of the leading wave of the one-layer correction.** The one-layer non-hydrostatic correction leaves out the
+part of the vertical acceleration that is carried by the flow, and a solitary wave of large amplitude travels more slowly
+than in the fully nonlinear equations ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md),
+section 2). The leading wave cannot travel more slowly than the bore ($`U_b`$), so the height of the solitary wave of the
+one-layer model that travels at $`U_b`$ is a lower bound of the height of the leading wave (an estimate of ENCflow's own).
+The bound is $`1.64a`$ for $`a/H = 0.1`$ and $`1.82a`$ for 0.2; for the steps of this check it is below $`2a`$ and does
+not explain why the leading wave passes $`2a`$ (the bound passes $`2a`$ for steps from $`a/H`$ of about 0.3 upward).
+The asymptotic value of the undular bore of the equations of the one-layer correction themselves has not been derived.
+
+**Growth caused by the time step.** The time integration of ENCflow is first-order accurate, and the amplitude of a wave
+that travels in the same direction as the flow grows in proportion to the time step ([test/nhcurrent](../../nhcurrent/en/README.md)
+compares this with a formula for a linear wave on a uniform current). The train of an undular bore travels in the same
+direction on the flow behind the step. This check shows its size by comparing with runs with half and a quarter of the
+time step (it is not compared with a formula).
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -154,17 +175,46 @@ where the front has passed x = 440 m (10 m before the east wall; 95 and 100 s fo
 | Configuration | $`\eta_1/a`$ (50 s) | $`\eta_1/a`$ (90 s) | Crests (90 s) | Leading-wave speed / $`\sqrt{gH}`$ | Theoretical speed / $`\sqrt{gH}`$ |
 |---|---:|---:|---:|---:|---|
 | non-hydrostatic a/H = 0.1 (`param.txt`) | 1.775 | 2.030 | 6 | 1.087 | 1.100 (KdV) |
+| same, half the time step (`dt = 0.01` in `param.txt`) | 1.746 | 1.963 | 6 | 1.086 | 1.100 (KdV) |
 | non-hydrostatic a/H = 0.2 (`param20.txt`) | 2.264 | 2.573 | 11 | 1.184 | 1.200 (KdV) |
+| same, half the time step (`dt = 0.01` in `param20.txt`) | 2.149 | 2.283 | 10 | 1.176 | 1.200 (KdV) |
+| same, a quarter of the time step (`dt = 0.005` in `param20.txt`) | 2.100 | 2.174 | 9 | 1.172 | 1.200 (KdV) |
 | hydrostatic a/H = 0.1 (`param_h.txt`) | 1.200 | 1.186 | 1 | 1.092 | 1.075 (bore) |
 
-- With the non-hydrostatic correction and $`a/H = 0.1`$, the leading wave grows monotonically, passes the asymptote at 85 s
-  ($`2.009a`$) and is still growing at 100 s ($`2.067a`$). The KdV asymptote is approached from below, so going past it
-  reads as an effect of full nonlinearity[^el06].
+**Time step and leading wave.** The height of the leading wave $`\eta_1/a`$ for $`a/H = 0.2`$ with three time steps
+(not judged). "Extrapolation" is the value extrapolated to a zero time step with a quadratic in the time step through
+the values of the three time steps (a derived quantity).
+
+| Δt (s) | 30 s | 50 s | 70 s | 90 s | Crests (90 s) |
+|---|---:|---:|---:|---:|---:|
+| 0.02 (`param20.txt`) | 2.032 | 2.264 | 2.420 | 2.573 | 11 |
+| 0.01 | 1.976 | 2.149 | 2.227 | 2.283 | 10 |
+| 0.005 | 1.950 | 2.100 | 2.149 | 2.174 | 9 |
+| Extrapolation (Δt → 0) | 1.92 | 2.06 | 2.08 | 2.09 | — |
+
+- With the non-hydrostatic correction and $`a/H = 0.1`$, the leading wave grows monotonically, passes the KdV asymptote at
+  85 s ($`2.009a`$) and is still growing at 100 s ($`2.067a`$). The value of fully nonlinear theory is also
+  $`2.011a`$[^el06], so the growth beyond it is a growth that the theory does not have.
   - The speed is 1.2 % slower than the KdV value and almost the same as the front of the hydrostatic bore (1.092). The
     5-s speed keeps rising from 1.07 to 1.09: the leading wave has not yet fully separated as a solitary wave.
-- With $`a/H = 0.2`$, the leading wave passes $`2a`$ at 30 s and is $`2.57a`$ at 90 s. This agrees qualitatively with the
-  trend of fully nonlinear theory, in which the ratio rises above 2 the larger the step is. The speed is 1.3 % slower than
+- With $`a/H = 0.2`$, the leading wave passes $`2a`$ at 30 s and is $`2.57a`$ at 90 s. The speed is 1.3 % slower than
   the KdV value.
+- **The continuing growth is a growth caused by the time step** (table "Time step and leading wave" above). Each time
+  the time step is halved, the leading wave of $`a/H = 0.2`$ at 90 s drops by $`0.290a`$ and $`0.109a`$. The ratio of
+  the two differences is 2.2 at 30 s and 2.7 at 90 s: a part proportional to the square of the time step adds to the
+  part proportional to the time step (the velocity inside the wave grows as the wave grows). The height extrapolated to
+  a zero time step almost levels off at $`2.08a`$–$`2.09a`$ from 70 s on, 4 % above the $`2.011a`$ of the fully
+  nonlinear theory. This check does not separate the reasons for the excess (both the part left out of the vertical
+  acceleration, which makes a solitary wave of the same speed higher, and the grid spacing Δx = H/4 are possible).
+  - For every time step the leading wave travels at the speed of the solitary wave of the one-layer model of its
+    height. The speed over 70–90 s (difference of the positions at the two times) agrees with the speed given by the
+    formula of the Theory section of [test/nhsolitary](../../nhsolitary/en/README.md) for the height over that time to
+    −0.22 %, +0.06 % and +0.17 % for Δt = 0.02, 0.01 and 0.005 s, and is 2–3 % slower than the speed of the solitary
+    wave of the fully nonlinear equations, $`\sqrt{g(H + \eta_1)}`$.
+  - For $`a/H = 0.1`$, too, the leading wave drops with half the time step, to $`1.963a`$ at 90 s and $`1.989a`$ at
+    100 s. The height extrapolated linearly from the two time steps is $`1.91a`$ at 100 s (for $`a/H = 0.2`$ the linear
+    extrapolation from the same two time steps, $`1.99a`$, is lower than the extrapolation from three, $`2.09a`$, so
+    this is also a low estimate).
 - The hydrostatic run stays a bore, and a small crest of constant height ($`1.17a`$–$`1.21a`$ after 30 s) remains at the
   front. A bore of the shallow water equations has height $`a`$ and no crest, so this is an overshoot of the
   discretization. The speed is 1.6 % faster than the bore theory.
@@ -200,8 +250,10 @@ printed digit). The grey band is the tolerance.
   and depth are not exercised by this check.
 - Only steps that do not break ($`a/H \le 0.2`$). When the step is larger and its front breaks, the breaking switch is
   needed ([test/nhbreak](../../nhbreak/en/README.md)).
-- The channel is short for a comparison with the asymptote, and the leading wave is still growing at 100 s. Convergence
-  with other grids (Δx = H/4 here) is not checked by this case either.
+- The height of the leading wave changes with the time step (section Results; a part proportional to the time step
+  and a part proportional to its square). The height of the regression
+  configuration (Courant number 0.3) cannot be compared directly with the asymptote of the theory. Convergence with other
+  grids (Δx = H/4 here) is not checked by this case.
 - The dispersion of the one-layer correction departs from real waves by a few per cent for short waves with $`kH`$ of 1–2
   (users guide, section 2). The shorter waves at the back of the train are the more affected.
 
@@ -213,6 +265,8 @@ make
 ./Run_MPI.sh 2             # MPI (2 ranks; 4 ranks with ./Run_MPI.sh 4)
 ./encflow param20.txt      # a/H = 0.2 (writes result_20/; about 11 min of CPU; not judged)
 ./encflow param_h.txt      # hydrostatic (writes result_h/; about 7 min of CPU; not judged)
+                           # half and a quarter of the time step: set dt to 0.01 or 0.005 in param.txt or param20.txt
+                           # and run (2 and 4 times the number of steps)
 ./Bore.py                  # table of position, height and crest count of the leading wave (result, result_20, result_h)
 python3 Fig.py             # draws Figures 1-3 into figs/ (English version: python3 Fig.py en, into en/figs/)
 ```
@@ -226,7 +280,7 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 | `param20.txt`, `param_h.txt` | runs for comparison (a/H = 0.2, hydrostatic) |
 | `Run.sh`, `Run_MPI.sh` | run and comparison with the reference |
 | `reference/` | the `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
-| `Bore.py` | tabulates, from the depth along the centre row, the front position, the position and height of the leading wave, the crest count and the second-half speed |
+| `Bore.py` | tabulates, from the depth along the centre row, the front position, the position and height of the leading wave, the crest count and the second-half speed. Also prints the height of the leading wave of fully nonlinear theory (`el06_lead`) |
 | `Fig.py` | Figures 1–3 (uses the functions of `Bore.py`) |
 | `result/` | results (`Log.txt`, depth every 5 s, `probes/`) |
 
@@ -235,7 +289,8 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md), sections 1 and 2 — frequency dispersion and the dispersion relation of the one-layer model
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — list of `f_nonhydrostatic` and `f_hcap_upwind`
 - [Limits of the hydrostatic approximation](../../../docs/en/users_guide/shallow_water.md#hydrostatic) — what the shallow water equations cannot represent (shows the figure of this case)
-- developer.md §69.8 (this case), §68.7 and §68.38 (upwind edge depth and the setting of the hydrostatic configuration), §114 (values for a/H = 0.2)
+- developer.md §69.8 (this case), §68.7 and §68.38 (upwind edge depth and the setting of the hydrostatic configuration), §114 (values for a/H = 0.2),
+  §165 (lower bound of the leading wave and growth caused by the time step)
 - [test/nhsolitary](../../nhsolitary/en/README.md), [test/nhshelf](../../nhshelf/en/README.md), [test/nhbreak](../../nhbreak/en/README.md),
   [test/nhwave_nh](../../nhwave_nh/en/README.md), [test/dambreak](../../dambreak/en/README.md)
 
@@ -243,4 +298,4 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 
 [^stoker57]: Stoker, J. J. (1957): *Water Waves*. Interscience, New York. (mass and momentum balance across a bore)
 [^gurevich74]: Gurevich, A. V. and Pitaevskii, L. P. (1974): Nonstationary structure of a collisionless shock wave. *Sov. Phys. JETP*, 38, 291–297. (leading wave 2a of the KdV undular bore)
-[^el06]: El, G. A., Grimshaw, R. H. J. and Smyth, N. F. (2006): Unsteady undular bores in fully nonlinear shallow-water theory. *Phys. Fluids*, 18, 027104. (undular bore in fully nonlinear shallow water theory)
+[^el06]: El, G. A., Grimshaw, R. H. J. and Smyth, N. F. (2006): Unsteady undular bores in fully nonlinear shallow-water theory. *Phys. Fluids*, 18, 027104. (undular bore in fully nonlinear shallow water theory; the height of the leading solitary wave is Eq. (54))

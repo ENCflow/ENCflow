@@ -23,8 +23,9 @@ figures of the papers.
   non-hydrostatic run does form a wave train with a period close to the measured one (dimensionless time 4.05 against
   3.52), but its first wave is 0.4 too high on average and arrives 0.2 s late. In the straight flume the measured first
   wave falls from 1.67 to 1.31 as the bore travels, whereas the computed one grows from 1.85 to 2.42. The measured
-  undular bore lies in the range where the first wave starts to break, and the one-layer non-hydrostatic correction has
-  no mechanism that damps the waves by breaking while keeping the dispersion.
+  undular bore lies in the range where the first wave starts to break. The one-layer non-hydrostatic correction has
+  no mechanism that damps the waves by breaking while keeping the dispersion, and in addition it computes waves of
+  large amplitude too slow (the first wave grows until it is high enough to keep up with the bore).
 - **The measurements fall between the two runs.** Hydrostatic ≤ measured ≤ non-hydrostatic holds at 27 of the 30
   points of the first-wave height in the three flumes and at 15 of the 16 points of the maximum wave height along the
   banks of the S = 1.10 flume.
@@ -263,7 +264,13 @@ The wave form at the outer bank of Section 4 (0.02 m from the left wall). The ar
   to 0.12 s) later than that of the hydrostatic run, and the delay grows downstream. While the wave train develops
   from the step, the leading wave of the computation travels more slowly than the hydrostatic bore (in the straight
   flume the first crest travels at 1.53 m/s from 1 to 4 m from the gate and at 1.56 m/s from 4 to 8 m; the theoretical
-  bore travels at 1.58 m/s). The measured arrival of the section-mean wave height agrees with the theoretical bore
+  bore travels at 1.58 m/s). The one-layer non-hydrostatic correction leaves out the part of the vertical acceleration
+  that is carried by the flow, and computes solitary waves of large amplitude too slow
+  ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2). In the equations of this
+  correction, the solitary wave that travels at the 1.58 m/s of the bore has a height of 2.50 (1.7 to 1.8 in the
+  one-layer equations that include the part carried by the flow), and until the first wave has grown to this height
+  it travels more slowly than the bore. The measured arrival of the section-mean wave height agrees with the
+  theoretical bore
   within 0.1 and has no such delay. The origin of time of the measurements is the time the opening of the gate ended
   (the opening took 0.2 to 0.3 s; Kobayashi 2023), so comparisons of time carry an uncertainty of this size, but a
   delay that grows downstream cannot be explained by the choice of the origin.
@@ -293,10 +300,14 @@ The wave form at the outer bank of Section 4 (0.02 m from the left wall). The ar
   of the hydrostatic bore, the first crest comes at +0.2 in the measurements and +2.1 in the computation. The values
   1.06 to 1.12 of the hydrostatic run are a numerical overshoot at the discontinuous front (a bore of the shallow
   water equations in a straight channel has no crest). In the theory of dispersive waves without breaking, the leading
-  wave of a bore grows towards twice the bore height or more (Gurevich and Pitaevskii 1974; El et al. 2006;
-  [test/nhbore](../../../test/nhbore/en/README.md)). The computation behaves as this theory says, and the measurements
-  do not. A wave height of 2.2 is 0.94 times the initial depth, above the height at which a solitary wave can exist
-  without breaking (about 0.8 times the depth).
+  wave of a bore grows towards about twice the bore height (twice in weakly nonlinear theory, Gurevich and Pitaevskii
+  1974; 1.99 times for this bore in fully nonlinear theory, El et al. 2006;
+  [test/nhbore](../../../test/nhbore/en/README.md)). The computed first wave is 2.42 at 8 m: it grows past the value
+  of the theory and keeps growing, because the one-layer non-hydrostatic correction computes waves of large amplitude
+  too slow and the first wave heads for the height at which it can keep up with the bore (2.50; "Delay of the
+  arrival" above). In a run with half the time step (`dt = 0.001`) the first wave at 8 m is 2.40, only 1 % lower (the
+  part caused by the time step is small). The measured first wave grows as neither theory says. A wave height of 2.2 is 0.94 times
+  the initial depth, above the height at which a solitary wave can exist without breaking (about 0.8 times the depth).
 - **S = 1.25 flume**: the measured first wave at the outer bank is almost the same as in the straight flume (1.3 to
   1.6) except at Section 1. The peak at the front of the hydrostatic run (1.2 to 1.6) is close to it, and the
   non-hydrostatic run (2.0 to 2.6) is too high.
@@ -411,8 +422,12 @@ the flume rotated by 30° 13 minutes).
 - **An undular bore that starts to break**: the measured undular bore (Froude number 1.32) lies in the range where the
   first wave starts to break (experiments in straight channels find that the leading wave of an undular bore starts
   to break at a Froude number of about 1.25 to 1.3; Favre 1935; Treske 1994). The one-layer non-hydrostatic correction
-  has no mechanism that damps the wave crests by breaking while keeping the dispersion, and the first wave keeps
-  growing. Where it acts, the breaking switch replaces the whole front of the bore with a hydrostatic bore and does
+  has no mechanism that damps the wave crests by breaking while keeping the dispersion. In addition, it leaves out the
+  part of the vertical acceleration that is carried by the flow, so waves of large amplitude travel more slowly, and
+  the first wave keeps growing towards the height at which it can keep up with the bore (2.50 for this bore; the first
+  wave of the theory without breaking is about 2) and arrives late
+  ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 and §8). Where it acts, the
+  breaking switch replaces the whole front of the bore with a hydrostatic bore and does
   not release once it has acted, so it does not represent the intermediate state (a wave train in which only the
   crests break). Narrowing the margin of the switch to cap only the crests gives irregular results ("Sensitivity").
   All that can be said of the first-wave height of an undular bore with a Froude number above 1.3 is that it lies

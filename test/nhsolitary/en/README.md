@@ -7,15 +7,18 @@
 A solitary wave of amplitude a/H = 0.1 on a depth H = 1 m is placed in a long channel (300 m × 8 m) with a flat,
 frictionless bed and walls on all four sides, and propagated for 60 s with the one-layer non-hydrostatic correction
 (`f_nonhydrostatic = 1`); `Log.txt` is compared with the reference: a regression test. The speed of the crest is also
-compared with the theoretical speed of a solitary wave, $`c = \sqrt{g(H+a)}`$, and the profile after 60 s with the
-initial profile. The model equations are in [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md).
+compared with the speed of a solitary wave of the one-layer model (see Theory) and with the weakly nonlinear
+$`c = \sqrt{g(H+a)}`$, and the profile after 60 s with the initial profile. The model equations are in
+[Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md).
 
 The serial run matches the reference in 61 rows to every digit, apart from the Runge column, which is not compared.
-The speed of the crest is 3.2878 m/s, +0.14 % from the theoretical 3.2831 m/s, and the difference between the profile
-after 60 s and the initial profile is 3.3 % of the amplitude in RMS. The crest grows to 1.076 times and leaves behind
-it waves of 3.6 % of the amplitude, because the initial KdV-type profile is wider than a solitary wave of the one-layer
-model (see Theory). In the hydrostatic configuration (`param_h.txt`; not judged) the front steepens into a bore, and the
-crest drops to 0.86 times by 60 s.
+The speed of the crest is 3.2878 m/s, +0.08 % from the speed of a solitary wave of the one-layer model, 3.2852 m/s,
+and +0.14 % from $`\sqrt{g(H+a_0)}`$ = 3.2831 m/s for the initial height. The difference between the profile after 60 s
+and the initial profile is 3.3 % of the amplitude in RMS. The crest grows to 1.076 times and leaves behind it waves of
+3.6 % of the amplitude, because the initial KdV-type profile is wider than a solitary wave of the one-layer model (see
+Theory). Part of the growth of the crest comes from the time step: with half the time step the crest grows to 1.057
+times (see Results). In the hydrostatic configuration (`param_h.txt`; not judged) the front steepens into a bore, and
+the crest drops to 0.86 times by 60 s.
 
 ## Setup
 
@@ -92,6 +95,26 @@ The leading solitary wave grows higher and narrower, to a height of 1.094 a, and
 0.032 a and dispersive waves are left behind it. This estimate applies the classical KdV result to the dispersion
 coefficient of the one-layer model; it is specific to ENCflow and does not solve the model equations themselves.
 
+**Speed of a solitary wave of the one-layer model.** The KdV equation is an approximation to first order in the
+amplitude. For the equations of the one-layer non-hydrostatic correction themselves, the speed $`c_{1L}`$ of a wave that
+travels without changing shape is related to its height $`a`$ as follows ($`s = H/(H + a)`$; derived for ENCflow,
+developer.md §165.4).
+
+```math
+\frac{c_{1L}^2}{gH} = \frac{5\,(1 + 2s)}{2 + 4s + 6s^2 + 3s^3}
+\quad(\text{default}),
+\qquad
+\frac{c_{1L}^2}{gH} = \frac{5\,(1 + s)^2}{2\,(1 + 2s + 3s^2 + 4s^3)}
+\quad(\text{with the bottom-slope terms})
+```
+
+For the default equations $`c_{1L}/\sqrt{gH}`$ is 1.0472 at a/H = 0.1, 0.15 % below $`\sqrt{1 + a/H}`$ = 1.0488, and the
+difference widens with the height (1.15 % at a/H = 0.3, 2.7 % at 0.5). The correction leaves out the part of the
+layer-averaged vertical acceleration that is carried by the flow
+([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2), and a solitary wave of large amplitude
+travels slower by that much. `Solitary.py` puts the mean crest height over 5–60 s, $`\bar a`$, into this relation and
+prints the speed in the column `c_1L`.
+
 **Hydrostatic case.** Without dispersion, the deeper crest travels faster ($`\sqrt{gh} + u`$), and the front steepens
 into a bore. Energy is lost numerically at the front of the bore, and the crest drops.
 
@@ -106,6 +129,8 @@ x_c = x_i + \frac{\eta_{i-1} - \eta_{i+1}}{2(\eta_{i-1} - 2\eta_i + \eta_{i+1})}
 \frac{\mathrm{RMS}}{a_0} = \frac{1}{a_0}\sqrt{\frac{1}{N}\sum_{\lvert x_j - x_c\rvert < 15\,\mathrm{m}}\bigl(\eta(x_j, 60) - \eta(x_j - s_x, 0)\bigr)^2}
 ```
 
+"The theoretical speed" and $`c_{\rm th}`$ in the figures and tables are the weakly nonlinear
+$`\sqrt{g(H + a_0)}`$ = 3.2831 m/s.
 The trailing wave is the largest $`\lvert\eta\rvert`$ 15–60 m behind the crest at 60 s, divided by $`a_0`$. $`a_0`$ is the
 initial maximum in row 17 (0.0999 m; 0.1 % lower than a because the crest x₀ = 50 m lies on a cell boundary).
 
@@ -116,6 +141,7 @@ initial maximum in row 17 (0.0999 m; 0.1 % lower than a because the crest x₀ =
 | $`a`$, $`a_0`$, $`a(t)`$ | amplitude of the solitary wave (0.1), initial crest height in row 17, crest height at time t | m |
 | $`k`$ | width coefficient of the solitary wave | 1/m |
 | $`c`$, $`c_0`$, $`c_{\rm fit}`$ | speed of the solitary wave, $`\sqrt{gH}`$, computed speed of the crest | m/s |
+| $`c_{1L}`$, $`s`$, $`\bar a`$ | speed of a solitary wave of the one-layer model, $`H/(H + a)`$, mean crest height over 5–60 s | m/s, —, m |
 | $`\gamma`$ | dispersion coefficient (surface waves 1/6, one-layer model 1/8) | — |
 | $`s`$, $`a_1`$, $`a_2`$ | eigenvalue quantity of inverse scattering, heights of the leading and second solitary waves | —, m, m |
 | $`\beta`$ | $`h^2/4`$ (coefficient of the one-layer model) | m² |
@@ -154,8 +180,9 @@ digits). The grey band is the tolerance; open circles are columns not compared.
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
 | Difference of `Log.txt` from the reference | 0 digits (61 rows; the Runge column, not compared, differs by 1 digit in 7 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
-| Crest speed $`c_{\rm fit}`$ | 3.2878 m/s | $`\sqrt{g(H + a_0)}`$ = 3.2831 m/s | +0.14 % |
-| Crest height at 60 s $`a/a_0`$ | 1.076 | leading solitary wave of the one-layer KdV 1.094 | −1.6 % |
+| Crest speed $`c_{\rm fit}`$ | 3.2878 m/s | solitary wave of the one-layer model, $`c_{1L}`$ ($`\bar a`$ = 1.051 $`a_0`$) = 3.2852 m/s | +0.08 % |
+| same | 3.2878 m/s | $`\sqrt{g(H + a_0)}`$ = 3.2831 m/s | +0.14 % |
+| Crest height at 60 s $`a/a_0`$ | 1.076 (1.057 with half the time step) | leading solitary wave of the one-layer KdV 1.094 | −1.6 % (−3.4 %) |
 | RMS difference of the profile at 60 s ÷ $`a_0`$ | 0.033 | 0 (permanent form) | |
 | Trailing wave ÷ $`a_0`$ | 0.036 | second solitary wave of the one-layer KdV 0.032 | |
 | Crest in the row next to the wall ÷ row 17 | 0.976 (60 s) | 1 (uniform in y) | −2.4 % |
@@ -174,11 +201,45 @@ added or rewritten.
 | width 2 m (8 rows) | `ly = 2.0`, `ny = 8`, probe row 4 | 1.0029 | 1.118 | 0.047 | 0.054 | 26, 27 | 52 s |
 | hydrostatic | `param_h.txt` (`f_nonhydrostatic = 0`) | 1.0281 | 0.864 | 0.324 | 0.225 | — | 3 min 17 s |
 
-- **Speed.** The crest travels 197.4 m in 60 s and is 0.40 m (1.6 cells) ahead of the theoretical speed (Figure 2 (d)).
-  The speed increases with height: $`\sqrt{g(H+a)}`$ for the height at 60 s, 1.076 $`a_0`$, is +0.35 %, and the computed
-  +0.14 % lies between the theories for the initial height and for the height at 60 s.
+**Time step and amplitude.** Speed and crest height of runs with half and a quarter of the time step, and of a
+solitary wave of large amplitude, a/H = 0.28 (set `f_user_routine` to `"wave_solitary28"` in `param.txt`;
+$`a_0`$ = 0.2791 m) (not judged). $`\bar a`$ is the mean crest height over 5–60 s, and $`c_{1L}`$ is the speed given by
+the formula of the Theory section for $`\bar a`$ (for the row with the bed-slope terms, the formula with the bed-slope
+terms; `python3 Solitary.py --slope`).
+
+| Amplitude | Δt (s) | $`c_{\rm fit}`$ (m/s) | $`\bar a/a_0`$ | $`c_{\rm fit}/c_{1L}`$ | $`c_{\rm fit}/\sqrt{g(H + \bar a)}`$ | $`a/a_0`$ (20, 40, 60 s) |
+|---|---:|---:|---:|---:|---:|---|
+| a/H = 0.1 (`Run.sh`) | 0.02 | 3.2878 | 1.051 | 1.0008 | 0.9991 | 1.041, 1.062, 1.076 |
+| same | 0.01 | 3.2876 | 1.040 | 1.0012 | 0.9996 | 1.033, 1.049, 1.057 |
+| same | 0.005 | 3.2873 | 1.034 | 1.0014 | 0.9997 | 1.029, 1.042, 1.047 |
+| a/H = 0.28 | 0.02 | 3.5177 | 1.055 | 0.9988 | 0.9877 | 1.034, 1.067, 1.101 |
+| same | 0.01 | 3.5083 | 1.009 | 1.0002 | 0.9899 | 1.005, 1.010, 1.020 |
+| same | 0.005 | 3.5039 | 0.989 | 1.0008 | 0.9908 | 0.991, 0.988, 0.984 |
+| a/H = 0.28, bed-slope terms (`f_nh_slope = 1`) | 0.02 | 3.5206 | 1.042 | 0.9987 | 0.9898 | 1.022, 1.051, 1.088 |
+
+- **Speed.** The crest travels 197.4 m in 60 s and is 0.40 m (1.6 cells) ahead of the speed $`\sqrt{g(H + a_0)}`$
+  (Figure 2 (d)). Because the crest grows during the run, the comparison with a relation for the same height uses the
+  mean height over that time, $`\bar a`$ = 1.051 $`a_0`$. The computed speed is +0.08 % from $`c_{1L}`$ of the one-layer
+  model and −0.09 % from $`\sqrt{g(H + \bar a)}`$. At this amplitude the two relations differ little (0.16 %); the
+  computed speed lies between them, and the run cannot tell which relation it follows. The run with the larger
+  amplitude a/H = 0.28 agrees with $`c_{1L}`$ to −0.12 % and travels 1.2 % slower than $`\sqrt{g(H + \bar a)}`$ (table
+  "Time step and amplitude" above).
+- **Time step.** The crest height changes with the time step. For Δt = 0.02, 0.01 and 0.005 s the crest of
+  a/H = 0.1 is 1.041, 1.033 and 1.029 times at 20 s and 1.076, 1.057 and 1.047 times at 60 s. The differences (0.008
+  and 0.004 at 20 s, 0.019 and 0.010 at 60 s) are proportional to the time step, and the extrapolation to a zero time
+  step is 1.025 times at 20 s and 1.037 times at 60 s (derived quantity). Of the 7.6 % by which the crest rises up to
+  60 s, 3.9 % comes from the time step, and the rest from the initial profile changing into the solitary wave of the
+  one-layer model. The crest of a/H = 0.28 at 60 s is 1.101, 1.020 and 0.984 times: it rises by 10 % with
+  Δt = 0.02 s and drops by 1.6 % with 0.005 s. The reason is that the time integration is first-order accurate, and
+  the velocity inside the wave (in the direction of the wave) acts like a current that increases the amplitude of a
+  wave travelling with it ([test/nhcurrent](../../nhcurrent/en/README.md) compares this with a formula for linear
+  waves on a uniform current; [ENC grid](../../../docs/en/users_guide/encgrid.md) §6). The speed agrees with
+  $`c_{1L}`$ within 0.14 % for every time step ($`c_{\rm fit}`$ changes only as much as $`\bar a`$ changes with the
+  time step), and for a/H = 0.28 it is 0.9–1.2 % slower than $`\sqrt{g(H + \bar a)}`$. The run with the bed-slope
+  terms also agrees with the formula with the bed-slope terms, to −0.13 %.
 - **Shape.** The crest keeps growing (1.076 times at 60 s; `h_max` in `Log.txt` still rises by 0.0001 m per second at
-  60 s) and is on its way toward the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
+  60 s). Without the part caused by the time step it is about 1.037 times at 60 s (a derived quantity, extrapolated
+  from the three time steps of the table above), short of the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
   the profile at 60 s is 0.305 /m, between the KdV solitary wave of the same height (0.284 /m) and the solitary wave of
   the one-layer model (0.328 /m), so the wave is on its way to becoming narrower (derived quantity). The waves left
   behind (0.036 $`a_0`$) are of the same order as the estimated second solitary wave (0.032 a).
@@ -204,10 +265,13 @@ added or rewritten.
 
 ## Limitations
 
-- Only one solitary wave with a/H = 0.1 on a flat bed with Δx = H/4 is tested. Fission over a shoaling bed is tested in
-  [test/nhshelf](../../nhshelf/en/README.md), the run-up of breaking waves in [test/nhbreak](../../nhbreak/en/README.md),
-  and the wave train separating from a step in [test/nhbore](../../nhbore/en/README.md). Convergence with the time step
-  and the grid spacing is not tested here.
+- The regression tests only one solitary wave with a/H = 0.1 on a flat bed with Δx = H/4. Fission over a shoaling bed
+  is tested in [test/nhshelf](../../nhshelf/en/README.md), the run-up of breaking waves in
+  [test/nhbreak](../../nhbreak/en/README.md), and the wave train separating from a step in
+  [test/nhbore](../../nhbore/en/README.md).
+- The crest height changes with the time step ("Time step" in Results). The evolution of the crest height in the
+  regression configuration (Courant number 0.29) includes the part caused by the time step. Convergence with the grid
+  spacing is not tested here.
 - The dispersion coefficient of the one-layer model is 1/8, smaller than the 1/6 of surface waves, so in the KdV
   approximation a solitary wave of the same height is narrower by a factor of $`\sqrt{4/3}`$. If a laboratory solitary
   wave (KdV-type profile) is given, its height changes by a few percent during the computation, and it leaves small
@@ -229,6 +293,7 @@ make
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ./encflow param_h.txt && ./encflow param_a.txt   # configurations outside Run.sh (not judged; CPU about 3 and 4 min)
 python3 Solitary.py # table of speed, height and profile for result, result_h and result_a
+                    # other time steps and amplitudes: change dt and f_user_routine in param.txt and run (table in Results)
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
@@ -241,7 +306,7 @@ CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.
 | `param_h.txt`, `param_a.txt` | hydrostatic and active-set configurations (not judged) |
 | `Run.sh`, `Run_MPI.sh` | run and compare with the reference |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
-| `Solitary.py` | table of crest position and height, speed, RMS difference of the profile and trailing wave |
+| `Solitary.py` | table of crest position and height, speed, the solitary-wave speed of the one-layer model `c_1L`, RMS difference of the profile and trailing wave (`--slope` uses the formula with the bed-slope terms) |
 | `Fig.py` | Figures 1 and 2 |
 | `result/` | results (`Log.txt`, depth distributions `H00NN.txt` and their times `FILENUMBER.csv`, probes `probes/`); the number of CG iterations is at the end of `Screen.log` |
 
@@ -249,7 +314,9 @@ CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.
 
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §1 (frequency dispersion), §2 (equations and dispersion relation of the one-layer model), §5 (active set), §7 (bed-slope terms)
 - [The shallow water equations](../../../docs/en/users_guide/shallow_water.md) §10 (limits of the hydrostatic approximation)
-- developer.md §69.3 (record of this test), §69.2 (active set), §69.5 (bed-slope terms), §68.7 (`f_hcap_upwind = 2`)
+- developer.md §69.3 (record of this test), §69.2 (active set), §69.5 (bed-slope terms), §68.7 (`f_hcap_upwind = 2`),
+  §165 (solitary-wave speed of the one-layer model, and the change of amplitude caused by the time step)
+- [ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (how the first-order accuracy in time shows up)
 - [test/nhwave_nh](../../nhwave_nh/en/README.md) (linear standing wave), [test/nhbore](../../nhbore/en/README.md), [test/nhshelf](../../nhshelf/en/README.md),
   [test/nhbreak](../../nhbreak/en/README.md), [test/nhcurrent](../../nhcurrent/en/README.md)
 - [Open item 00af](../../../docs/handoff/00af.md) (lower non-hydrostatic waves in the rows along a wall)

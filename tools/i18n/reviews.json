@@ -284,11 +284,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "393f9711920338e0ca808facdbfec949c53f6b4e86643c0d6896f6216cfb05bc",
-      "target_sha256": "3edbc832fb7a704054fed67d5e7dcc5311338fd7d85cb120698908388b7f4142",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
+      "source_sha256": "d8bf5bb7875fa3ec83cf5dbbdb1c19ad0da133b89fea3e0ec69e0e2838be2d8c",
+      "target_sha256": "803352943f50c21c6ab0d1ea4818d2981f218f4a94ff6a777b477427fcdf6b38",
+      "reviewer": "Claude (Claude Code session; paragraph on the first-order time accuracy for waves on a current added to section 6 (developer.md §165.5); the added paragraph and formula of the English mirror compared sentence by sentence with the Japanese master, numbers checked against test/nhcurrent)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -428,9 +428,9 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "261665072ee61eb7b7ec84d01f279425f4cd798577685340eb57fc2b2c80cff7",
-      "target_sha256": "7941285e6f2502c007aea3d7c9d6a734580751a439e63fceea20fddcaf4ab74e",
-      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
+      "source_sha256": "3d952364203d50f47941062a7113eabe3810079d4878376d02b08783be238eac",
+      "target_sha256": "84d6b8cf15e06e8846c64395d54d9e2e27f651e034fc2b4717b4ac6ee87f0d76",
+      "reviewer": "Claude (Claude Code session; section 2 passages on the omitted advective part of the vertical acceleration, waves on a current, waves of large amplitude and the leading wave of an undular bore added, section 8 items on bores and the time step and the verification-table rows of nhsolitary, nhbore and nhcurrent rewritten (developer.md §165); every changed passage of the English mirror compared sentence by sentence with the Japanese master, formulas, tables and numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -5027,11 +5027,11 @@
     {
       "source": "examples/tsunami_meander/README.md",
       "target": "examples/tsunami_meander/en/README.md",
-      "source_sha256": "c503b48b322271c1ecf39261cd0bdb53a643ac4db0a0ee1e3667884f36209812",
-      "target_sha256": "13f8ece423f55ab896cc0fc0e7721c3ea50585e093aaa1a0f5717cd3bb4db5e3",
-      "reviewer": "Claude (Claude Code session; new example written in Japanese and English in the same work; both files read side by side in full after the last edit; numbers checked against the tables printed by plot_results.py)",
+      "source_sha256": "b65363f5c119c367b212ba566af5754dc5d07bc705f2e50bbb4b533296bd6af4",
+      "target_sha256": "3326ab00c7f2962280dce9c761a01c7cc424b0579d5cc9615732194c302a9bf8",
+      "reviewer": "Claude (Claude Code session; explanation of the growing and late first wave corrected (developer.md §165.4) and the sentence on the run with half the time step reworded: changed passages of the English mirror compared sentence by sentence with the Japanese master; the numbers 2.50, 1.7-1.8, 1.99, 2.42 and 2.40 checked in both)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/tsunami_meander/figs/breaking.png",
@@ -5243,9 +5243,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1b241060bc3a16a38a6cfc6ea9ed4127e381593f0ae449eff04ac7b6ca30d977",
-      "target_sha256": "efd4a25713fde6f6a882c703571ac0367e505732d06b4ecc86fc80f92ea24634",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "a87bc5a1ae3e6dab2e8986e142e4701089c48cd7376a7eec4285764cd5db3486",
+      "target_sha256": "189acaa06a6ec9116fc5f409c36abaf4d9e9f9d9b68264cca7de4a67553cbde3",
+      "reviewer": "Claude (Claude Code session; nhcurrent row reworded to the dispersion relation of the scheme; the changed row compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7520,9 +7520,9 @@
     {
       "source": "test/nhbore/README.md",
       "target": "test/nhbore/en/README.md",
-      "source_sha256": "039760a6741927c6590dd68b7f3dbe8020c7fc82f3bb3e6dffb5e8af1c099507",
-      "target_sha256": "2c52e5984227ef5a1fdeecb064af0bad5de34497d81e25468d7a873e57fa5484",
-      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
+      "source_sha256": "4f8f92881633bc0df93510c10a232944ece666d66847121de34e2acb8d9f825a",
+      "target_sha256": "75f84a59a1f07433cd905e2de14466029f68d74df7a755319242e3cabc93c524",
+      "reviewer": "Claude (Claude Code session; fully nonlinear theory value, lower bound of the leading wave, rows and table for half and a quarter of the time step and the corrected reading of the growth beyond 2a added (developer.md §165.4, §165.5); changed passages of the English mirror compared sentence by sentence with the Japanese master, tables and numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7664,27 +7664,36 @@
     {
       "source": "test/nhcurrent/README.md",
       "target": "test/nhcurrent/en/README.md",
-      "source_sha256": "b245aeeafda243b8fdc75eebbe34998df8fc3af0063e4190950a327effafdc40",
-      "target_sha256": "f1d883d2ca28aa6726d541c1b6bce08d8af9f554d116b1d2a84a7347de9da544",
-      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
+      "source_sha256": "e3ad178ed6f6cbb79d276e2fa7c10de2670aad20aca623c6e745534c312cb590",
+      "target_sha256": "cbdaaa23cc09f8b51255ca3b8fc7899bca4be96f6e2ea68fd7828040889e39d2",
+      "reviewer": "Claude (Claude Code session; README rewritten to compare with the dispersion relation of the scheme and to add the opposing-current, still-water and half-time-step configurations (developer.md §165.2, §165.3, §165.5); heading, formula, table, figure, footnote and number parity of the English mirror checked by script and the text compared section by section; pass criteria compared with Check_nhcurrent.py, numbers traced to the Check_nhcurrent.py and Current.py output of this session's runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/nhcurrent/figs/dispersion.png",
+      "target": "test/nhcurrent/en/figs/dispersion.png",
+      "source_sha256": "075572f3df4550b7dcc03fdb6c520d19bce1bc22f7b007c26038e229378d0b9a",
+      "target_sha256": "df27aedd099d8d3b8fb9ca2da8d6f278242a1c3b7b5d22af54e4261be39aac74",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhcurrent/figs/nhcurrent.png",
       "target": "test/nhcurrent/en/figs/nhcurrent.png",
-      "source_sha256": "28ead3b3e2c9ce34955a0d0641ea9d7f58bcdb796cc91b6a242f793bcbcf113e",
-      "target_sha256": "379453c61f078732036e068a5346d26457d275ebccc7d455d3eaaa175ab669cd",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "01b7b6b7ae1041fec91d41aea6fa167913c736813127c7a17bb1d91f572575dc",
+      "target_sha256": "11b3bbbf3331b4ec70861e540cd62732b3ea9d94ebab6bbb7a2eb9455cb12f18",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhcurrent/figs/setup.png",
       "target": "test/nhcurrent/en/figs/setup.png",
-      "source_sha256": "e946ab5861b34b6cc4b4988f01db84986e3dfecd58fba40f5ff95f8e4930ab6c",
-      "target_sha256": "08a6b40cacd5ee67bcf22139576469967a1b60b57e6a74c864fc70a1761635fe",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "ea7b9a44e5c65101ad4b08bcc6edfea21cb73e7d890375b70d818661544318e0",
+      "target_sha256": "eb1592bf1a2ba17af24d3204b040c365d851e25d5b5f0f2410d590061ee3cc55",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -7727,9 +7736,9 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "cece90867a1292e8803403035973a1e24007f0bb7f481783f0cbfe2d6ef5496b",
-      "target_sha256": "a5a74f5f072464d62be925e37e9d61de47c1a146b8377ca65f17e06de6d9bb50",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "2cf32f98d3ce0e547e104228ff46eeb13e79a69db52252d127f9b0d32747aaac",
+      "target_sha256": "4d0f5f94904953379d8a03e91e6172f8673cbbcb17b008a9157aaf598b2af3b4",
+      "reviewer": "Claude (Claude Code session; speed compared with the solitary-wave formula of the one-layer model, table of time steps and amplitudes and the items on the time step added (developer.md §165.4, §165.5); changed passages of the English mirror compared sentence by sentence with the Japanese master, tables and numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },

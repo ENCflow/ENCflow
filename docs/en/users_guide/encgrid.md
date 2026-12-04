@@ -412,6 +412,30 @@ rate. Reducing dt is the reliable way to gain accuracy, and a Runge column
 of tens of percent means that dt is too large. Specify 1.1 or more; below
 that the band is so narrow that almost every edge is recomputed.
 
+**How the first-order time accuracy shows up (waves on a current).** The pressure term and the continuity equation
+form a pair in which the depth is advanced with the new velocity (forward-backward), and this pair keeps the amplitude
+of a wave. The advection term is entered explicitly with its time-level-$`n`$ value, so the combination of the
+advection term with the wave terms is first-order accurate in time. For a small-amplitude wave on a uniform current
+$`U_0`$ (angular frequency $`\omega`$ seen from the ground, wavenumber $`k`$; $`k > 0`$ for a wave travelling with
+the current and $`k < 0`$ for a wave travelling against it), the amplitude changes at the following rate per unit time
+(linear analysis in one dimension on a flat bed; own derivation, developer.md §165.5).
+
+```math
+r = \frac{\Delta t}{2}\,\omega\,U_0\,k
+```
+
+A wave travelling with the current is amplified ($`r > 0`$) and a wave travelling against it is damped. The amplitude
+changes by a factor $`e^{\pi U_0 k \Delta t}`$ per period. The numerical diffusion of the advection scheme and the
+damping by friction come on top of this. In the hydrostatic opposing-current configuration of
+[test/nhcurrent](../../../test/nhcurrent/en/README.md) ($`U_0`$ = 0.5 m/s, wavelength 5.9 m, $`\Delta t`$ = 0.02 s) the
+amplitude falls by 39 % over 40 m of travel, and by 33 % with half the $`\Delta t`$ (the part the formula attributes
+to the time step falls from 21 % to 11 %). Because the error is proportional to $`\Delta t`$, a computation that needs
+the height of waves on a current should be compared with a run at half the $`\Delta t`$. The same error acts in the
+amplifying direction on waves whose own particle velocity is large, such as a solitary wave or the leading wave of an
+undular bore ([Non-hydrostatic correction](nonhydrostatic.md) §8). The four-stage recomputation above applies only to
+edges whose flux changed abruptly and does not update the advection term inside the stages, so it does not change this
+property.
+
 ## 7. Courant number and time step
 
 The **Cn column** on the screen is the maximum over the cells of

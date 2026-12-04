@@ -63,7 +63,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhwave/](nhwave/) | 閉じた正方水槽の定在波で、静水圧の ENC 格子の数値分散を計測すること | 浅水流 | ref |
 | [nhwave_nh/](nhwave_nh/) | nhwave と同じ水槽に 1 層の非静水圧補正を掛け、定在波の周期が補正の分散関係の理論値に合うこと | 非静水圧 f_nonhydrostatic | ref |
 | [nhsolitary/](nhsolitary/) | 平坦な水路で孤立波を伝播させ、1 層の非静水圧補正で速さが理論に合い、波形の変化が小さいこと | 非静水圧 f_nonhydrostatic | ref |
-| [nhcurrent/](nhcurrent/) | 一様流の上を順流で進む微小振幅の波の波数が、1 層の非静水圧補正の分散関係の理論に合うこと | 非静水圧 f_nonhydrostatic・水位規定セル | ref |
+| [nhcurrent/](nhcurrent/) | 一様流の上を進む微小振幅の波の波数が、1 層の非静水圧補正のスキームの分散関係に合うこと | 非静水圧 f_nonhydrostatic・水位規定セル | ref |
 | [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂の計算(底面勾配項あり)を reference と比べること | 非静水圧 f_nh_slope | ref |
 | [nhbore/](nhbore/) | 長波の段差の前面が波列に分裂する undular bore の計算を reference と比べること | 非静水圧 f_nonhydrostatic | ref |
 | [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上する計算(砕波スイッチあり)を reference と比べること | 非静水圧 f_nh_breaking | ref |
