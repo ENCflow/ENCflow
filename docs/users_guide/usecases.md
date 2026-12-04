@@ -343,7 +343,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [帯水層への海水浸入・後退](#uc-intrusion) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[freshlens_island](../../examples/freshlens_island/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
 | [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [freshlens_island](../../examples/freshlens_island/README.md)<br>[freshlens_lab](../../examples/freshlens_lab/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
 | [海面上昇による淡水レンズ・沿岸帯水層の変化](#uc-sea-level-rise) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md)+[中断と再開](restart.md) | [freshlens_island](../../examples/freshlens_island/README.md) |

@@ -1,185 +1,357 @@
-# test/salt — surface salt-water layer (f_salt_surf) and the equilibrium of seawater intrusion
+# test/salt — Schematic experiments of the fresh/salt two-layer model: the final state of a lock exchange, the hand-over of salt water between the surface and the subsurface, and a gravity current stopped by a wall
 
 > English mirror of test/salt/README.md. The Japanese file is the master copy.
 
 [日本語](../README.md)
 
-Checks of the salt-water module, which treats fresh water and salt water as
-two layers of different density (`fn_salt`; [the salt-water chapter of the
-users guide](../../../docs/en/users_guide/salt.md), developer.md §47). It
-consists of nine schematic experiments.
+A check of the basic rules of the fresh/salt two-layer model, which treats fresh water and salt water as two layers of
+different density (`fn_salt`; [the fresh/salt two-layer chapter](../../../docs/en/users_guide/salt.md) and
+[its explanation](../../../docs/en/users_guide/salt_models.md)), with schematic experiments that have an analytical final
+state. `Run.sh` runs eight experiments: the lock exchange A of the surface salt layer (regression against the reference),
+the fresh/salt split of the surface–subsurface hand-over C1–C4 (`Check_exch.py`), and the bottom gravity current and
+virtual walls D1 and D2 (`Check_wall.py`). The equilibrium of seawater intrusion B is an experiment run by hand
+(`Run_sea.sh`).
 
-1. **Schematic experiment A** (`param.txt`, with a reference): a "lock
-   exchange" in which the 10 leftmost columns of a closed pool of uniform
-   depth 1 m are made salt water (thickness 1 m) and the partition is
-   removed. The exchange flow driven by the density difference spreads the
-   salt water over the bottom, and the salt-layer thickness in the final
-   state becomes uniform at the analytical value 10/21 m (salt-water volume
-   / total area). The surface water depth H is exactly unchanged (the
-   exchange flow only swaps water between the layers).
-2. **Schematic experiment B** (`param_sea.txt`, `Run_sea.sh`): seawater
-   intrudes into a dry land aquifer in contact with the sea (tide level
-   0 m, seawater 1 m), and in static equilibrium the groundwater level
-   converges to 0.5 m, the degenerate form of Ghyben-Herzberg.
-3. **Schematic experiment C1** (`param_exch_in.txt`, `Run_exch.sh`): the
-   infiltration part of the fresh/salt split of the surface–subsurface
-   exchange (`f_salt_exch`; developer.md §47.5). A closed pool 1 m deep,
-   whose bottom 0.4 m is salt water, infiltrates into an empty aquifer
-   (capacity 0.3 m). Infiltration takes the bottom salt water touching the
-   bed first, so the analytical final state is H 0.7, Hss 0.1, Hg 0.3,
-   Hgs 0.3 (with f_salt_exch=0, Hss stays 0.4 and Hgs 0).
-4. **Schematic experiment C2** (`param_exch_out.txt`, `Run_exch.sh`): the
-   seepage part. An aquifer that is entirely salt (80 % of capacity) flows
-   down a slope and overflows its capacity beneath an empty hollow. Seepage
-   releases the upper fresh water of the aquifer first, but there is no fresh
-   water, so what seeps out is salt water (with f_salt_exch=0 the water in the
-   hollow becomes "fresh" with Hss = 0). The salt zone is evaluated on the
-   state just before the lateral flow of layer 1 (§47.7), so the salt-water
-   volume of the closed domain is conserved.
-5. **Schematic experiment C3** (`param_exch_dtg.txt`, `Run_exch.sh`): C2 with
-   the groundwater update interval `dt_gwflow = 2 s` (once every 4 steps). It
-   checks that the subsurface salt processing is synchronised with the lateral
-   flow at the same steps and with the same time step (§47.7).
-6. **Schematic experiments C4a and C4b** (`param_exch_mix1.txt`,
-   `param_exch_mix2.txt`, `Run_exch.sh`): the slope and hollow of C2, with
-   only the lower 40 % of the aquifer salt (the upper part is filled by fresh
-   surface water infiltrating). The fresh/salt split of the water seeping into
-   the hollow is compared between f_salt_exch = 1 (upper fresh water first) and
-   2 (mixed in the salt fraction before seepage; the lower-bound sensitivity
-   case, §47.9). Both conserve the salt-water volume (relative 1e-9), and the
-   salt fraction of the water in the hollow is larger with 2.
-7. **Schematic experiments D1 and D2** (`param_wall_bank.txt`,
-   `param_wall_sea.txt`, `Run_wall.sh`): the bottom gravity current of the
-   surface salt layer and virtual walls. The water on the western land
-   (z = 0) is entirely salt (interface +1.2 m), the eastern river / sea side
-   (z = −3 m) is fresh, the water surface is level (1.2 m) and the wall crest
-   is +2 m (D1 = levee bank0, D2 = seawall seawall0). Only the gravity current
-   could move the salt water, and since the interface is below the crest it
-   does not cross the wall (§47.8). Analytical final state: land Hss = 1.2,
-   river / sea side Hss = 0, H unchanged (before 2026-10-29 the gravity current
-   ignored the walls and about 98 % of the salt water crossed).
+The final states of C1, D1 and D2 agree with the analytical values to double-precision rounding (relative 5.6e-16 or
+less), and in C2 and C3 at least 99.98 % of the water that seeps into the hollow is salt water. The salt-water volume of the
+closed domain is kept to within relative 3.2e-14 in C4 and decreases by only 2.7e-6 and 2.3e-5 in C2 and C3 (the surface
+consistency clamp). The salt layer of A becomes uniform at the analytical value 10/21 m in 600 s, but Log.txt, which the
+regression compares, has no salt-water column, so the final state of the salt layer is not judged automatically.
 
-## Configuration
+## Setup
 
-| Item | Schematic experiment A | Schematic experiment B |
+![Setup: plans and sections of the nine configurations](figs/setup.png)
+
+**Figure 1** Setup. (a)(b) A: the 10 western columns of a flat closed pool (depth 1 m) are made entirely salt and the
+partition is removed. The dashed line is the analytical interface of the final state. (c) C1: a uniform pool (the bottom
+0.4 m salt) infiltrates into an empty soil layer. (d) C2, C3: groundwater from an aquifer that is entirely salt seeps out
+into the hollow at the foot of a slope. (e) C4a, C4b: only the lower 40 % of the aquifer is salt, and 0.3 m of fresh
+surface water infiltrates into the empty upper part. (f) D1, D2: a wall with its crest at +2 m separates salt water on the
+western land from fresh water in the east; the water surface is level. (g) B: seawater enters an empty aquifer in contact
+with the sea (not run by `Run.sh`).
+
+| Item | Value |
+|---|---|
+| Grid | ENC grid. Closed walls on all four sides (in B the western column is sea) |
+| Density | $`\rho_f`$ = 1000 kg/m³, $`\rho_s`$ = 1025 kg/m³ ($`\varepsilon`$ = 0.025) |
+| Surface salt layer | `f_salt_surf = 1` (A, C, D). Interface roughness `salt_ni` = 0.025, linearisation width of the square-root law `salt_eps_h` = 0.01 m, sub-cycle limit `salt_nsubmax` (500 in A, the default 200 elsewhere) |
+| Subsurface salt zone | `f_salt_gw = 1` (B, C). Lateral flow of the soil layer `f_gwlateral = 1` (nonlinear Boussinesq), specific yield $`s_y`$ = 0.2 |
+| Split of the exchange | `f_salt_exch = 1` (C1–C4a), `= 2` (C4b) |
+| Output | A: H, Hss, E in result/ (0, 300, 600 s), Log.txt, ledger salt.csv. C, D: the final state saved in double precision to `save_exch_*/` and `save_wall_*/` (`f_state_save = 1`) |
+
+| Configuration | param (script that runs it) | Domain and grid | Topography and aquifer | Initial state | Time | Criteria |
+|---|---|---|---|---|---|---|
+| A | `param.txt` (`Run.sh`) | 42 × 42 m, 21 × 21 (Δx = 2 m) | Flat z = 0. No subsurface | Depth 1 m, the 10 western columns entirely salt (`hss0.txt`) | dt 0.1 s, 600 s | 1 |
+| C1 | `param_exch_in.txt` (`Run_exch.sh`) | 80 × 80 m, 8 × 8 (Δx = 10 m) | Flat z = 0, soil depth 1.5 m (capacity 0.3 m), Green-Ampt $`K_{sv}`$ 3600 mm/h, $`\psi_f`$ = 0 | Of the 1 m depth, the bottom 0.4 m is salt. The aquifer is empty | dt 1 s, 600 s | 2 |
+| C2 | `param_exch_out.txt` (same) | 40 × 16 m, 20 × 8 (Δx = 2 m) | Slope z = 1 → 0 m (x = 0–34 m) and hollow z = −0.5 m (x = 34–40 m), aquifer base −1 m, $`K_{sv}`$ 360 mm/h, lateral $`K_{sh}`$ = 0.01 m/s | Dry surface. The aquifer is entirely salt up to 80 % of capacity (`hgs0_slope.txt`) | dt 0.5 s, 7200 s | 3, 4 |
+| C3 | `param_exch_dtg.txt` (same) | Same as C2 | Same as C2 | Same as C2 | Same as C2 with groundwater update interval `dt_gwflow` = 2 s | 3, 4 |
+| C4a | `param_exch_mix1.txt` (same) | Same as C2 | Same as C2 | Uniform fresh surface water 0.3 m. The lower 40 % of the aquifer salt (`hgs0_slope_half.txt`) | Same as C2 | 5 |
+| C4b | `param_exch_mix2.txt` (same) | Same as C2 | Same as C2 | Same as C4a (`f_salt_exch = 2`) | Same as C2 | 5 |
+| D1 | `param_wall_bank.txt` (`Run_wall.sh`) | 12 × 8 m, 6 × 4 (Δx = 2 m) | Western 3 columns z = 0, eastern 3 columns a channel at z = −3 m (`rw_wall.txt`), levee `bank0` = 2 m (above the landside ground) | Water level 1.2 m, the western water entirely salt | dt 0.1 s, 600 s | 6 |
+| D2 | `param_wall_sea.txt` (same) | Same as D1 | Eastern 3 columns sea side (`seaside_wall.txt`), seawall `seawall0` = 2 m (absolute elevation) | Same as D1 | Same as D1 | 6 |
+| B | `param_sea.txt` (`Run_sea.sh`; not run by `Run.sh`) | 24 × 16 m, 12 × 8 (Δx = 2 m) | Land z = 1 m, soil depth 3 m (base −2 m), the western column sea (`sw.txt`), $`K_{sh}`$ = 0.01 m/s | Dry land, empty aquifer. Tide fixed at 0.5 m (`hsea0` = 1 m) | dt 0.25 s, 40,000 s | 7 |
+
+## Theory
+
+**Lock exchange (A).** The surface salt layer leaves the total depth $`h`$ moved by the shallow-water flow unchanged and
+moves only the part $`h_{ss}`$ inside it (explanation §2, §3). The salt water through an edge is a Manning-type discharge
+set by the difference of the salt driving head $`\Phi_s`$ (the bottom gravity current).
+
+```math
+\Phi_s = (z + h) + \varepsilon\,(z + h_{ss}),
+\qquad
+Q_s = \frac{1}{n_i}\,h_{se}^{5/3}\sqrt{\frac{\lvert\Delta\Phi_s\rvert}{\Delta r}}\;w
+```
+
+Where $`\lvert\Delta\Phi_s\rvert`$ is smaller than `salt_eps_h` it is linearised. It is a friction-dominated diffusive
+one-equation model without the inertia of internal waves or the mixing of the layers (there is no source in the
+literature; it is an ENCflow simplification, explanation §3). It is an exchange flow in which fresh water leaves as much as
+salt water enters, so $`h`$ does not change. The final state in which $`\Phi_s`$ is uniform in a flat closed domain is a
+uniform salt layer, whose thickness is the salt-water volume divided by the area.
+
+```math
+H_{ss}^{\infty} = \frac{1}{N}\sum_{i=1}^{N} h_{ss,i}^{0} = \frac{10 \times 21 \times 1\ \mathrm{m}}{21 \times 21} = \frac{10}{21}\ \mathrm{m} = 0.476190\ \mathrm{m},
+\qquad H = 1\ \mathrm{m}
+```
+
+**Hand-over between the surface and the subsurface (C1–C4).** The groundwater computation decides the amounts of
+infiltration and seepage, and the two-layer model splits them into fresh and salt water (an ENCflow-specific
+simplification; explanation §6, developer.md §47.5 and §47.9). Of the infiltration $`q^{\mathrm{in}}`$ in one step, the
+salt water at the bottom, which touches the bed, enters first (`f_salt_exch = 1` and `2`).
+
+```math
+q_s^{\mathrm{in}} = \min\left(q^{\mathrm{in}},\ h_{ss}\right)
+```
+
+Of the seepage $`q^{\mathrm{out}}`$, the salt water is taken after the fresh water at the top of the aquifer with
+`f_salt_exch = 1` (salt only for what the fresh water cannot supply), and at the salt fraction before the seepage with
+`= 2` ($`h_g`$ and $`h_{gs}`$ are the values before the seepage).
+
+```math
+q_s^{\mathrm{out},1} = \max\left(0,\ q^{\mathrm{out}} - (h_g - h_{gs})\right),
+\qquad
+q_s^{\mathrm{out},2} = q^{\mathrm{out}}\,\frac{h_{gs}}{h_g}
+```
+
+Their difference is $`(h_g - q^{\mathrm{out}})(h_g - h_{gs})/h_g \ge 0`$, so one seepage releases as much salt water or
+more with 2, and the same when the aquifer has no fresh water ($`h_{gs} = h_g`$).
+
+**Final state of C1.** It is uniform with no flow, so infiltration stops at the aquifer capacity $`s_d s_y`$ = 1.5 × 0.2 =
+0.3 m, taken first from the bottom salt water of 0.4 m.
+
+```math
+H = h_0 - s_d s_y = 0.7\ \mathrm{m},
+\quad
+H_{ss} = h_{ss}^{0} - s_d s_y = 0.1\ \mathrm{m},
+\quad
+H_g = H_{gs} = s_d s_y = 0.3\ \mathrm{m}
+```
+
+**What C2–C4 look at.** The aquifer of C2 and C3 is entirely salt, so with either rule the water that seeps into the hollow
+is salt water ($`H_{ss}/H \to 1`$; 0 with `f_salt_exch = 0`, which does no split). C4 has fresh water on top, and the salt
+fraction of the water in the hollow should be larger with the mixing ratio of C4b. The salt-water volume of the closed
+domain is kept.
+
+```math
+V_s = \sum_{i} \left(h_{ss,i} + h_{gs,i}\right) = \mathrm{const.}
+```
+
+The salt-water volume is kept because the flow of the subsurface salt zone is evaluated on the same state (a copy) as the
+total lateral flow just before it, and the composition of the outgoing water is that of the upstream cell (explanation §4,
+developer.md §47.7). Where the total falls below the salt water, the salt water is trimmed (the consistency clamp
+$`h_{ss} \le h`$, $`h_{gs} \le h_g`$), and the trimmed amount is counted in `lost_surf_m3` and `lost_gw_m3` of the ledger
+salt.csv (explanation §9). The dry test and the limiter of overshoot use the same saturated-thickness unit
+$`b = h_{gs}/s_y`$ as the lateral flow (developer.md §47.2). The weight $`\varepsilon h_{ss}`$ of the salt water collected
+in the hollow enters the groundwater head (explanation §7, developer.md §151).
+
+**Sill of the wall (D1, D2).** What crosses an edge by the bottom gravity current is only the part of the upstream salt
+water above the sill $`z_{\mathrm{sill}}`$ (the higher ground of the two sides, and the crest of a levee or seawall) (an
+ENCflow rule; explanation §3, developer.md §47.8).
+
+```math
+h_u' = \max\left(0,\ h_{ss,u} - \max(0,\ z_{\mathrm{sill}} - z_u)\right),
+\qquad
+z_{\mathrm{sill}} = \max\left(z_u,\ z_d,\ z_{\mathrm{crest}}\right)
+```
+
+In D, $`h_{ss,u} - (z_{\mathrm{crest}} - z_u)`$ = 1.2 − 2 < 0, so the salt water does not cross, and the water surface is
+level, so the shallow-water flow does not move either. The final state is the initial one: $`H_{ss}`$ = 1.2 m on the land,
+0 on the other side, and $`H`$ 1.2 m on the land and 4.2 m on the other side.
+
+**Equilibrium of seawater intrusion (B).** The driving head of the subsurface salt zone is $`\Phi_s = \eta + \varepsilon\zeta`$,
+and $`(1+\varepsilon)\eta_{sea}`$ in a sea cell (the two-zone Dupuit approximation with a sharp interface[^bear79]; the same
+equations as MODFLOW SWI2[^bakker13]; explanation §1, §5). Without fresh water $`\zeta = \eta`$, so the equilibrium is the
+state in which the water level equals the tide. It is the Ghyben–Herzberg relation without fresh water (the degenerate
+form).
+
+```math
+(1+\varepsilon)\,\eta = (1+\varepsilon)\,\eta_{sea}
+\ \Rightarrow\
+\eta = \zeta = \eta_{sea} = 0.5\ \mathrm{m},
+\qquad
+H_g = H_{gs} = s_y\,(\eta_{sea} - z_b) = 0.2 \times 2.5 = 0.5\ \mathrm{m}
+```
+
+| Symbol | Meaning | Unit |
 |---|---|---|
-| Domain and grid | 42 m × 42 m, 21 × 21 cells (Δx = 2 m), flat z = 0, walls on all four sides | 24 m × 16 m, 12 × 8 cells, land z = 1 m, the 1 western column is sea (`sw.txt`) |
-| Water | Uniform h₀ = 1 m, zero velocity | Land is dry (h₀ = 0). Apparent water column of the sea cells 1 m, fixed tide level 0 m |
-| Salt water | Surface salt layer `f_salt_surf = 1`, ρf = 1000, ρs = 1025, interface roughness 0.025, initial `hss0.txt` (10 leftmost columns = 1 m) | Subsurface salt layer. Aquifer sd₀ = 3 m (bottom −2 m), sy = 0.2, nonlinear Boussinesq lateral flow (every step) |
-| Time | dt = 0.1 s, 600 s | dt = 0.25 s, 40,000 s |
+| $`h`$ / H | Surface water depth (total of fresh and salt) | m |
+| $`h_{ss}`$ / Hss | Thickness of the salt layer at the bottom of the surface water | m |
+| $`h_g`$ / Hg, $`h_{gs}`$ / Hgs | Subsurface storage of the soil layer (total) and its bottom salt water (both as column depth) | m |
+| $`z`$, $`z_b = z - s_d`$ | Ground elevation, aquifer base | m |
+| $`s_d`$, $`s_y`$ | Soil depth, specific yield | m, — |
+| $`\eta`$, $`\zeta`$ | Water table, elevation of the subsurface interface | m |
+| $`\varepsilon`$ | Density-difference ratio $`(\rho_s - \rho_f)/\rho_f`$ | — |
+| $`\Phi_s`$ | Driving head of the salt water | m |
+| $`n_i`$, $`h_{se}`$, $`\Delta r`$, $`w`$ | Interface roughness, salt thickness through the edge, distance between cell centres, edge width | s/m^(1/3), m, m, m |
+| $`q^{\mathrm{in}}`$, $`q^{\mathrm{out}}`$ | Infiltration and seepage in one step (subscript s for the salt part) | m |
+| $`z_{\mathrm{sill}}`$, $`z_{\mathrm{crest}}`$ | Sill of the edge, crest of the wall | m |
+| $`\eta_{sea}`$ | Tide level | m |
+| $`V_s`$ | Salt-water volume of the closed domain (sum of column depths) | m |
 
-| Item | Schematic experiment C1 | Schematic experiment C2 |
-|---|---|---|
-| Domain and grid | 80 m × 80 m, 8 × 8 cells, flat z = 0, walls on all four sides | 40 m × 16 m, 20 × 8 cells, slope z = 1 → 0 m (i = 1–17) and hollow z = −0.5 m (i = 18–20), walls on all four sides |
-| Water and groundwater | h₀ = 1 m with the bottom 0.4 m salt water (`salt_hss0`). Aquifer sd₀ = 1.5 m, sy = 0.2 (capacity 0.3 m), initially empty | Surface dry. Aquifer bottom −1 m, sy = 0.2, initially entirely salt up to 80 % of capacity (`fn_salt_hgs0`) |
-| Groundwater models | Green-Ampt (K_sv = 3600 mm/h, ψ_f = 0) + lateral flow (uniform, so no flow) | Green-Ampt (K_sv = 360 mm/h) + lateral flow (K_sh = 0.01 m/s) |
-| Time | dt = 1 s, 600 s (full after 300 s) | dt = 0.5 s, 7,200 s (C3: the same configuration with dt_gwflow = 2 s) |
+## Pass criteria
+
+**1. Regression of A.** `Compare_ref.sh`, called at the end of `Run.sh` and `Run_MPI.sh`, compares `result/Log.txt` with
+`reference/Log.txt`. Every number except the Runge column (column 4; `SKIPCOLS = 4`) must agree to the last printed digit
+(`ULP = 0`, `RTOL = 0`). `param.txt` must also be the same as the reference. The columns of Log.txt are the mean depth S
+(total of fresh and salt), ex_flux, Cn_max, h_max and V_max; there is no salt-water column. This item checks that the total
+of the shallow-water flow does not move; it does not judge the final state of the salt layer.
+
+**2. Analytical final state of C1** (`Check_exch.py`; all 64 cells).
+
+```math
+\frac{\max_i \lvert a_i - a^{\mathrm{ex}} \rvert}{a^{\mathrm{ex}}} < 10^{-12},
+\qquad
+(a,\ a^{\mathrm{ex}}) = (h,\ 0.7),\ (h_{ss},\ 0.1),\ (h_g,\ 0.3),\ (h_{gs},\ 0.3),\ (h_{ss} + h_{gs},\ 0.4)
+```
+
+**3. The water in the hollow of C2 and C3 is salt water.** The hollow P is the cells with z < −0.25 m (the 3 columns × 8
+rows at z = −0.5 m = 24 cells).
+
+```math
+\frac{\sum_{i \in P} h_{ss,i}}{\sum_{i \in P} h_i} \ge 0.99
+```
+
+**4. Salt-water volume of C2 and C3.** The initial salt water $`h_{gs}^{0}`$ is `data_salt/hgs0_slope.txt` (sum 34.56 m).
+
+```math
+\left\lvert \frac{\sum_i \left(h_{ss,i} + h_{gs,i}\right)}{\sum_i h_{gs,i}^{0}} - 1 \right\rvert < 10^{-3}
+```
+
+**5. C4a and C4b.** With the initial salt water `data_salt/hgs0_slope_half.txt` (sum 17.28 m), the quantity of item 4 must
+be below $`10^{-9}`$ (both), and the salt fractions of the water in the hollow must be ordered as follows.
+
+```math
+\left(\frac{\sum_{P} h_{ss}}{\sum_{P} h}\right)_{\mathrm{C4b}} > \left(\frac{\sum_{P} h_{ss}}{\sum_{P} h}\right)_{\mathrm{C4a}}
+```
+
+**6. Analytical final state of D1 and D2** (`Check_wall.py`). The land L is the cells with z > −1 m, the other side R
+the cells with z < −1 m.
+
+```math
+\frac{\max_{L} \lvert h_{ss} - 1.2 \rvert}{1.2} < 10^{-12},
+\quad
+\max_{R} \lvert h_{ss} \rvert < 10^{-12}\ \mathrm{m},
+\quad
+\frac{\max\left(\max_{L} \lvert h - 1.2 \rvert,\ \max_{R} \lvert h - 4.2 \rvert\right)}{1.2} < 10^{-12}
+```
+
+The values of C and D are read from the double-precision saved states (`save_*/state.dat`, `saltwater.dat`).
+
+**7. Consistency of the diagonal share in B** (`Run_sea.sh`; not run by `Run.sh` or the CI). After B, a run of the same
+input with `salt_diagratio = 0.0` added must stop (non-zero exit status), and its screen output must contain
+`salt_diagratio` and `differs from gw_diagratio` (the salt zone shares the passage widths with the lateral flow of the soil
+layer, so a value different from `gw_diagratio` stops as a mismatch; developer.md §98, in Japanese). The equilibrium values
+of B are not judged.
+
+## Results
+
+![Results: salt-layer thickness of A, the column of C1, and all checked values](figs/salt.png)
+
+**Figure 2** (a) West–east profile of the salt-layer thickness of A (row mean). (b) Its departure from the analytical value
+10/21 m. At 300 s the profile is still tilted, +0.5 mm at the western end and −0.6 mm at the eastern end, and at 600 s every
+cell is 0.4762 m (the analytical value to the 4 digits of the output). (c) Mean of all cells of C1, with the surface stacked
+upwards and the subsurface downwards as column depth. All 0.3 m that infiltrated is salt water. (d) Checked values of C1–C4,
+D1 and D2 (dots) and the tolerances (grey bands; the vertical line is the limit). Zero is shown with an open dot.
+
+![Results: sections of C2–C4 at 7200 s and the salt water in the hollow](figs/salt_exch.png)
+
+**Figure 3** (a) Section of C2 at 7200 s. The aquifer stays entirely salt, and the 0.2549 m of water collected in the hollow
+is almost entirely salt as well. C3 is the same within 0.1 mm. (b) Sections of C4a and C4b. The water surface rises to
+0.366 m and floods the lower slope too. The top of the salt water in the hollow (dashed) is higher in C4b. (c) Salt
+fraction of the water in the hollow: C2, C3 and the tolerance at the top, C4a and C4b at the bottom. (d) Volume of the
+surface salt layer (salt.csv).
+
+| Configuration | Checked quantity | Computed | Tolerance | Result |
+|---|---|---|---|---|
+| A | Log.txt against the reference | Identical at all times except the Runge column (S = 1.00000000000000, h_max 1.0000, V_max 0.0000) | ULP = 0 | pass |
+| A | Hss at 600 s (not judged) | 0.4762 m in every cell (analytical 0.476190) | — | — |
+| C1 | Relative errors of H, Hss, Hg, Hgs, Hss + Hgs | 0, 5.6e-16, 1.9e-16, 1.9e-16, 0 | < 1e-12 | pass |
+| C2 | Hss/H of the hollow | 0.99998 (H 0.2549 m) | ≥ 0.99 | pass |
+| C2 | Salt-volume ratio − 1 | −2.7e-6 (34.56 → 34.559906 m) | absolute value < 1e-3 | pass |
+| C3 | Hss/H of the hollow | 0.99987 (H 0.2550 m) | ≥ 0.99 | pass |
+| C3 | Salt-volume ratio − 1 | −2.3e-5 (34.56 → 34.559201 m) | absolute value < 1e-3 | pass |
+| C4a | Salt-volume ratio − 1, Hss/H of the hollow | absolute value 3.2e-14, 0.0248 | < 1e-9 | pass |
+| C4b | Same | absolute value 2.3e-14, 0.1143 | < 1e-9, C4b > C4a | pass |
+| D1, D2 | Hss on the land, Hss on the other side, H | 0, 0, 0 | < 1e-12 | pass |
+
+- A: the salt water has almost finished spreading by 300 s, and Hss at 600 s agrees with the analytical value in every cell
+  to the digits of the output (0.1 mm). H stays 1.0000 m in every cell at every output, and the surface salt volume
+  `vol_surf_m3` of the ledger is 840.00000 m³ in all 11 records. This agreement is seen in the figure; there is no
+  automatic judgement (criterion 1). The speed of spreading is not compared with a theory.
+- C1 is the analytical final state within double-precision rounding. The 0.3 m that infiltrated enters from the bottom salt
+  water first, and Hgs equals Hg.
+- C2 and C3 lose a little salt-water volume. The lost volume (C2 3.7e-4 m³, C3 3.2e-3 m³, out of an initial 138.24 m³) equals
+  `lost_surf_m3` of the ledger (the surface consistency clamp), and 80 % of it in C2 and 96 % in C3 occurs in the first 300 s,
+  when seepage starts into the dry hollow. This configuration has no evapotranspiration or abstraction, and the process that
+  triggers the clamp has not been isolated. C3, which updates the groundwater once every 4 steps, loses 8.5 times as much as
+  C2.
+- C4: the hollow of the criteria is only the 3 columns at z = −0.5 m, while the lower 6 columns of the slope (x = 22–34 m)
+  are flooded too (Hss of the flooded slope is 3e-5 m or less in C4a and 1.4 mm or less in C4b). Hss of the hollow is
+  0.0214 m in C4a and 0.0989 m in C4b. By 7200 s, 19.1 m³ of salt water seeps out in C4a and 69.6 m³ in C4b, and 17.0 and
+  60.1 m³ infiltrate back from the bottom (`seep_m3` and `infil_m3` of the ledger). The surface salt volume is still
+  growing at 7200 s (Figure 3 (d)); it is not a steady state.
+- D1 and D2 stay at the initial state to all digits (land Hss 1.2 m, other side 0, H 1.2 and 4.2 m).
+
+**Calculations not in Run.sh.** The following values have not been recomputed (they are the values of the cited records).
+
+- B (`Run_sea.sh`): Hg = Hgs = 0.5000 m in every land cell at 40,000 s (developer.md §47.7 and §16.6, in Japanese).
+- Without the transfer of blocked diagonal shares of the lateral groundwater flow (`f_gw_opening = 0`; the default is 1):
+  Hss/H 0.999 and a 0.02 % decrease of the salt-water volume in C2, the same digits in C3, and Hss/H 0.051 and 0.075 in C4
+  (developer.md §16.6; computed with a version older than the current code). The conductance of the aquifer along the walls
+  changes, and so does the composition of the water seeping into the hollow.
+- Values of the surface-flow rules (developer.md §114.4; with the version before the weight of the ponded salt layer entered
+  the groundwater head, when Hss/H of C4 with the defaults was 0.028 and 0.113): setting `f_advection_donor`,
+  `f_advection_bend`, `f_advection_lateral` and `f_dry_head_cap` to 3, 1, 1, 3 gives 0.026 and 0.081; changing only one
+  gives 0.023 and 0.084 with `f_advection_donor = 3`, 0.027 and 0.082 with `f_advection_lateral = 1`, 0.060 and 0.111 with
+  `f_advection_bend = 1`, 0.059 and 0.112 with `f_dry_head_cap = 3`, and the pair `f_dry_head_cap = 2`,
+  `f_advection_lateral = 0` gives 0.025 and 0.108. The salt fraction of the hollow in C4 changes much with the surface-flow
+  rules. The criteria look only at conservation and the order.
+- MPI: for C1–C4, Log.txt and the saved states at np = 1, 2, 4 are byte-identical to the serial run (developer.md §151.4),
+  and the same holds for D1 and D2 (§47.8). For A, the restart round trip through saltwater.dat is bit-identical to an
+  uninterrupted run (§47.3).
+
+## Limitations
+
+- The regression of A does not look at the salt water. The final state of the salt layer and the salt-water volume are
+  checked only in the figure and the ledger.
+- The surface salt layer is a friction-dominated diffusive approximation and does not represent the inertia of internal
+  waves or the mixing of the layers (brackish water). The speed of spreading changes with the interface roughness
+  `salt_ni`, and this check looks only at the final state (for real rivers it is calibrated with observations; "Cautions"
+  in [the fresh/salt two-layer chapter](../../../docs/en/users_guide/salt.md)).
+- The split of the exchange is an ENCflow-specific simplification: `f_salt_exch = 1` is the upper bound of the salinisation
+  just below the bed, `2` the lower bound. C4 judges only the order; the values themselves depend on the surface-flow rules
+  and on the transient state after 2 hours.
+- The salt-water volume is not kept where the consistency clamp acts (explanation §9). The decrease in C2 and C3 is an
+  example.
+- D covers only the static case with the interface below the crest. The case with the interface above the crest and the
+  lowering of the crest by a breach (not followed by the gravity current) are not checked.
+- B and the `salt_diagratio` check are not run by `Run.sh` or the CI. The Ghyben–Herzberg relation with fresh water is
+  checked in [test/freshlens](../../freshlens/en/README.md), the propagation of the tide in
+  [test/gwtide](../../gwtide/en/README.md), the step of the aquifer base in [test/gwsill](../../gwsill/en/README.md), and the
+  closure of the ledger and the value of each path in [test/saltledger](../../saltledger/en/README.md).
+
+## How to run
+
+```
+make
+./Run.sh          # regression of A → C1–C4 (Check_exch.py) → D1, D2 (Check_wall.py); about 11 s of CPU on 1 thread
+./Run_MPI.sh 2    # regression of A with MPI (np = 2); ULP = 0 against the serial reference
+./Run_sea.sh      # B and the salt_diagratio check (not run by Run.sh; writes result_sea/)
+python3 Fig.py    # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
+```
+
+Pass or fail is judged by `Compare_ref.sh` for A (comparison with the reference), `Check_exch.py` for C and
+`Check_wall.py` for D, and becomes the exit status of `Run.sh`. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on
+every push, and the nightly CI also runs it in the full serial regression, with MPI np = 1, 2, 4 (the regression of A) and
+in the `-fcheck=all` debug build (bit-identity of serial and np = 2). `Fig.py` reads the results of `Run.sh` (`result/`,
+`save_exch_*/`, `save_wall_*/`, `result_exch_*/salt.csv`). It does not draw the results of B.
 
 | File | Contents |
 |---|---|
-| `Run.sh` / `Run_MPI.sh N` | Regression test of A (Log.txt, ULP = 0). `Run.sh` then also runs `Run_exch.sh` (C1–C4) and `Run_wall.sh` (D1, D2) |
-| `Run_sea.sh` | Run of B (result_sea/). Then a check that the same input with `salt_diagratio = 0` stops (the saltwater zone shares the passage widths with the soil lateral flow, so a value different from `gw_diagratio` is detected as a mismatch; before 2026-11-05 it was silently ignored; developer.md §98, in Japanese) |
-| `Run_wall.sh` / `Check_wall.py` | Run and check of D1 and D2 (reads the double-precision saved states save_wall_*/) |
-| `Run_exch.sh` / `Check_exch.py` | Run and check of C1–C4 (reads the double-precision saved states save_exch_*/) |
-| `Fig.py` | The figure `en/figs/salt.png` below (`python3 Fig.py en`; `figs/salt.png` is the Japanese version) |
-
-## Running
-
-```bash
-make
-./Run.sh          # A: compare with the reference (then the C1–C4, D1 and D2 checks)
-./Run_MPI.sh 4
-./Run_sea.sh      # B (a few seconds)
-./Run_exch.sh     # C1–C4 with the Check_exch.py check (a few seconds)
-./Run_wall.sh     # D1 and D2 with the Check_wall.py check (a few seconds)
-python3 Fig.py en # en/figs/salt.png
-```
-
-## Figures
-
-![Exchange flow of the salt layer and seawater intrusion](figs/salt.png)
-
-Left and center: the salt-layer thickness Hss of schematic experiment A.
-The 1 m of salt water placed in the 10 leftmost columns spreads uniformly
-over the whole domain in 600 s; the final state agrees with the analytical
-value 10/21 = 0.4762 m to the output precision (4 digits), and the scatter
-between cells is at machine precision (1.7e-16). During this time the
-surface water depth H does not change in a single cell (as designed for
-the exchange flow). Right: the groundwater level Hg of schematic
-experiment B (row average, t = 40,000 s). Except for the column in contact
-with the sea it is 0.5000 m in every cell, agreeing with the analytical value
-0.5 m (the degenerate form seawater 1 m × ρf/ρs; the salt Hgs has the same value).
-
-## Findings
-
-| Check | Computed | Result |
-|---|---|---|
-| A: final Hss | 0.4762 m uniform (analytical 10/21 = 0.47619…), scatter 1.7e-16 | reference PASS |
-| A: surface water depth H | Exactly unchanged at all times and in all cells (max\|ΔH\| = 0.0) | — |
-| A: salt-water volume | Relative 2e-5 (within the rounding of the float32 output) | — |
-| B: groundwater level Hg and salt Hgs | Hg = Hgs = 0.5000 m (all land cells; analytical 0.5) | — |
-| C1: final H / Hss / Hg / Hgs | 0.7 / 0.1 / 0.3 / 0.3 (within relative 6e-16 in double precision; Hgs and Hg bit-identical) | Check_exch PASS |
-| C1: salt-water volume Hss + Hgs | 0.4 conserved to all digits | Check_exch PASS |
-| C2: Hss/H of the surface water in the hollow | 0.99998 (0 with f_salt_exch=0) | Check_exch PASS (≥ 0.99) |
-| C2: salt-water volume | 0.0003 % decrease in 2 hours | Check_exch PASS (\|ratio − 1\| < 1e-3) |
-| C3: the same (dt_gwflow = 2 s) | Hss/H 0.9999, salt-water volume 0.002 % decrease | Check_exch PASS |
-| C4a, C4b: salt-water volume, Hss/H of the water in the hollow | both conserved to relative 4e-14 or better; Hss/H 0.025 (fresh first) < 0.114 (mixing ratio) | Check_exch PASS |
-| D1, D2: Hss on land / river or sea side, H | 1.2 / 0 to all digits, H unchanged (before the fix: land 0.001–0.028, river 1.18) | Check_wall PASS |
-
-- The dry-cell test and the excess-outflow reduction of the salt zone are
-  written in the same saturated-thickness unit (b = hgs/sy) as the lateral
-  flow (in column-quantity units they would be sy times more conservative,
-  a systematic error in which only the salt transport is cut at the front;
-  actually detected during implementation. §47.2).
-- The head of the salt zone is evaluated on a copy of hg and h taken just
-  before the lateral flow of layer 1 (§47.7; 2026-10-29). Before that it was
-  evaluated on the state after the lateral flow had moved the water, so
-  schematic experiment B had a first-order time-splitting error (with
-  K = 0.01 m/s and dt = 0.25, hgs 1.5 % short), and in C2 salt water was
-  removed by the consistency clamp at the seepage face (the boundary between a
-  saturated cell with surface water and an unsaturated cell, where the head
-  switches by the surface water depth), 16 % in 2 hours (reducing dt hardly
-  helped). After the fix Hgs in B equals Hg = 0.5000 in every cell, and the
-  decrease in C2 became 0.02 %. In addition, the interface thickness of the salt
-  zone is aligned with the interface saturated thickness of the total times the
-  salt fraction of the upwind cell (when flowing in the same direction as the
-  total), which removes the inconsistency of fresh water leaving an entirely
-  salt cell (C4a: 9.5 % → 7e-14).
-- The values of C2–C4 in the table include the transfer of blocked diagonal
-  shares of the lateral groundwater flow (`f_gw_opening`; the default became 1
-  on 2026-10-30; developer.md §16.6). Without the transfer (0) they were
-  Hss/H 0.999 and a 0.02 % decrease of the salt-water volume in C2, the same
-  digits in C3, and Hss/H 0.051 and 0.075 in C4. The conductance of the
-  aquifer along the walls (domain edges) becomes the same as the interior, so
-  the composition of the water seeping out into the hollow changes.
-- The values of C2–C4 in the table are those after the weight of the salt
-  layer of ponded water was added to the groundwater head (2026-12-01;
-  developer.md §151). The weight of the salt water collected in the hollow
-  pushes back the groundwater, so the water depth of the hollow in C2 went
-  from 0.2568 to 0.2549 m and Hss/H in C4 from 0.028 and 0.113 to 0.025 and
-  0.114 (C1 is uniform with no flow and does not change).
-- Hss/H of the hollow in C4 also moves with the defaults of the rules of the
-  surface flow. The following comparison was computed when the four values of
-  the advection term (`f_advection_donor = 4`, `f_advection_bend = 2`,
-  `f_advection_lateral = 2`, `f_dry_head_cap = 4`) became the default
-  (2026-11-21; developer.md §114; before §151 above, when the values in the
-  table were 0.028 and 0.113). With the combination of the old values
-  (3, 1, 1, 3) they are 0.026 and 0.081; restoring the old values one at a time
-  gives 0.023 and 0.084 with `f_advection_donor`, 0.027 and 0.082 with
-  `f_advection_lateral`, 0.060 and 0.111 with `f_advection_bend` and 0.059 and
-  0.112 with `f_dry_head_cap`, so they change much with the combination of the
-  values (0.025 and 0.108 with `f_dry_head_cap = 2` and
-  `f_advection_lateral = 0`, the defaults until 2026-11-16; the part due to
-  earlier changes of defaults has not been separated out). What the check
-  looks at is the conservation of the salt-water volume and that the
-  mixing-ratio split gives the higher salinity in the hollow.
-- The Logs of MPI np = 1, 2, 4 are byte-identical, and the restart round
-  trip (saltwater.dat) also agrees (§47.3). C1–C4, D1 and D2 at np = 1, 2, 4
-  are also byte-identical to the serial run down to Log.txt and the saved
-  states (§47.5, §47.7, §47.8). Pumping-induced seawater
-  intrusion is recorded in the derivative experiment of developer.md §16.3.
+| `Run.sh`, `Run_MPI.sh` | Run and regression of A (`ULP = 0`, `SKIPCOLS = 4`). `Run.sh` then runs `Run_exch.sh` and `Run_wall.sh` |
+| `Run_exch.sh`, `Check_exch.py` | The 5 runs of C1–C4 and criteria 2–5 |
+| `Run_wall.sh`, `Check_wall.py` | The runs of D1 and D2 and criterion 6 |
+| `Run_sea.sh` | The run of B and criterion 7 |
+| `param*.txt` | The nine configurations |
+| `data_salt/` | Initial salt water (`hss0.txt`, `hss0_wall.txt`, `hgs0_slope.txt`, `hgs0_slope_half.txt`), topography and soil depth (`z_slope.txt`, `sd_slope.txt`, `z_wall.txt`), masks (`sw.txt`, `rw_wall.txt`, `seaside_wall.txt`) |
+| `reference/` | Log.txt and param.txt of A |
+| `Fig.py` | Figures 1–3 |
 
 ## Related documents
 
-- [docs/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — settings of the surface and subsurface salt layers
-- developer.md §47 (design, known numerical properties, verification record) (in Japanese), [docs/swi_plan.md](../../../docs/swi_plan.md) (in Japanese)
+- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (settings, ledger salt.csv, cautions) and
+  [its explanation](../../../docs/en/users_guide/salt_models.md) (§1 basic equations, §2 total and the part inside it,
+  §3 surface salt layer, §4 subsurface salt zone, §5 sea boundary, §6 exchange between the surface and the subsurface,
+  §7 weight of the ponded salt layer, §9 salt-water volume)
+- developer.md §47 (§47.2 unit of the guards, §47.3 verification record, §47.5 split of the exchange, §47.7 state and
+  composition used for the salt zone, §47.8 sill of the gravity current, §47.9 mixing ratio), §16.3 (derived experiment of
+  seawater drawn in by well pumping), §16.6, §98, §114.4, §151 (in Japanese), [docs/swi_plan.md](../../../docs/swi_plan.md)
+  (in Japanese)
+- [test/saltledger](../../saltledger/en/README.md), [test/freshlens](../../freshlens/en/README.md),
+  [test/gwtide](../../gwtide/en/README.md), [test/gwsill](../../gwsill/en/README.md), example
+  [estuary_barrage](../../../examples/estuary_barrage/en/README.md) (the range between f_salt_exch = 1 and 2)
+
+## References
+
+[^bear79]: Bear, J. (1979): *Hydraulics of Groundwater*. McGraw-Hill, New York. (Sharp-interface approximation and the Ghyben–Herzberg relation)
+[^bakker13]: Bakker, M., Schaars, F., Hughes, J. D., Langevin, C. D. and Dausman, A. M. (2013): Documentation of the Seawater Intrusion (SWI2) Package for MODFLOW. *U.S. Geological Survey Techniques and Methods*, 6-A46. (A practical implementation of the two-zone sharp-interface method)

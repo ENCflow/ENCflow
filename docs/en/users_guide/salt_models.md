@@ -327,8 +327,10 @@ capture band of a dam or lake goes to `lost_surf_m3`.
 ## 9. Keeping the salt-water volume, and the part that disappears
 
 The salt-water volume is conserved by each of advection, the gravity current, the subsurface lateral flow, the sea
-boundary, the exchange split and the transfer by structures (relative 1e-13 in the closed-domain checks; schematic
-experiments C1–C4 of [test/salt](../../../test/salt/en/README.md)). Still, the salt water is part of the total, so when
+boundary, the exchange split and the transfer by structures (within relative 1e-13 in the closed-domain checks,
+schematic experiments C1 and C4 of [test/salt](../../../test/salt/en/README.md); the relative 2.7e-6 and 2.3e-5 lost in
+C2 and C3 are the consistency clamp described below and match `lost_surf_m3` of the ledger to the digits of the CSV).
+Still, the salt water is part of the total, so when
 the total falls below the salt layer, the salt water has to be reduced (the **consistency clamp**; $`h_{ss} \le h`$,
 $`h_{gs} \le h_g`$). This happens when the total falls below the salt water in the processes taken to remove fresh
 water only — evapotranspiration, withdrawals and absorption by ponds and dams, percolation into layer 2, exchange with

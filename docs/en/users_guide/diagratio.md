@@ -223,7 +223,7 @@ shallow water flow is small.
 |---|---|
 | [test/stencil9](../../../test/stencil9/en/README.md) | Isotropy of 9-point hillslope creep and curvature, reassignment next to walls (d = 0 and 1/3) |
 | [test/conduit](../../../test/conduit/en/README.md) schematic experiment C | Changing the d of the soil lateral flow does not change the passage widths of the conduit layer |
-| [test/salt](../../../test/salt/en/README.md) `Run_sea.sh` | A mismatch between `salt_diagratio` and `gw_diagratio` stops the run |
+| [test/salt](../../../test/salt/en/README.md) `Run_sea.sh` | A mismatch between `salt_diagratio` and `gw_diagratio` stops the run (run by hand, outside `Run.sh` and CI) |
 | developer.md §96 (in Japanese) | Analysis of the isotropy of the 5-point and 9-point stencils (the derivation of d = 1/3), the implementation for hillslope creep and curvature |
 | developer.md §98 (in Japanese) | Measurement of the isotropy of groundwater lateral flow, the passage widths shared by layers, why the conduit layer uses 0.586, the effect of d = 1/3 |
 | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md) | Direction dependence of the crosswind numerical diffusion (measured at d = 0.586) |

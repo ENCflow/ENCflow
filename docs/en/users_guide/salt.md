@@ -241,8 +241,9 @@ columns of current amounts and 14 columns of cumulative inflows and outflows.
 - Fresh-layer thickness = H − Hss; subsurface fresh water = Hg − Hgs. The elevation of the subsurface interface is
   ground elevation − soil thickness + Hgs / sy0.
 - The quasi-steady state of seawater intrusion can be checked by whether the depth of the interface against the
-  distance from the coast follows the Ghyben–Herzberg relation (about 40 times the fresh-water head) (procedure of
-  [test/salt](../../../test/salt/en/README.md)).
+  distance from the coast follows the Ghyben–Herzberg relation (about 40 times the fresh-water head)
+  ([test/freshlens](../../../test/freshlens/en/README.md) compares a freshwater lens on an island with the exact
+  solution).
 - Where run-up seawater went is checked with the last frame of `Hss0001...` (salt water left after drainage) and with
   the columns of `salt.csv` (the amounts that returned to the sea, that infiltrated into the ground, and that structures
   carried out).
@@ -318,11 +319,12 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 ## Tests and examples
 
-- [test/salt](../../../test/salt/en/README.md): the pool-partition experiment (approach to a stable stratification) and
-  seawater intrusion with analytic checks, the fresh/salt split of the surface–subsurface exchange (schematic
-  experiment C1: the analytic end state of infiltration; C2, C3: seepage from an entirely salt aquifer and
-  synchronization with dt_gwflow; C4: seepage from a partly salt aquifer with f_salt_exch=1 and 2), and the gravity
-  current and virtual walls (D1: levee, D2: seawall).
+- [test/salt](../../../test/salt/en/README.md): judges the fresh/salt split of the surface–subsurface exchange
+  (schematic experiment C1: the analytic end state of infiltration; C2, C3: seepage from an entirely salt aquifer and
+  synchronization with dt_gwflow; C4: seepage from a partly salt aquifer with f_salt_exch=1 and 2) and the gravity
+  current and virtual walls (D1: levee, D2: seawall) against analytic end states. The pool-partition experiment
+  (approach to a stable stratification) is a regression only and does not judge the salt layer; the seawater-intrusion
+  equilibrium is run by hand with `Run_sea.sh` (it only checks that a mismatching `salt_diagratio` stops the run).
 - [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md): how the presence of an estuary barrage
   affects the salt wedge travelling up a river and the intrusion of salt water into the surrounding aquifer (eight
   cases: with/without the barrage × no exchange split / split / mixing ratio / clogged river bed).

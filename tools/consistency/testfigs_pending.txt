@@ -34,7 +34,6 @@ floors
 fluvial
 fluvroute
 fluxline
-freshlens
 glacier
 gtif
 gvchange
@@ -45,8 +44,6 @@ gwdefault
 gwlateral
 gwmound
 gwseep
-gwsill
-gwtide
 hillsoil
 icevap
 kdpart
@@ -64,8 +61,6 @@ repose
 river_flowline
 rockfall
 rockinc
-salt
-saltledger
 sedfeed
 sedinflow
 sewer_wq

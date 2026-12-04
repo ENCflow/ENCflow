@@ -177,7 +177,7 @@ $`D_\perp = [(1 - d)F(\varphi) + d\sqrt2\,F(\varphi - 45°)]\,u\Delta`$
 |---|---|
 | [test/stencil9](../../test/stencil9/README.md) | 9 点の斜面クリープ・曲率の等方性、壁際の振り替え(d = 0・1/3) |
 | [test/conduit](../../test/conduit/README.md) 模式実験 C | 土層の側方流の d を変えても管路層の通過幅が変わらないこと |
-| [test/salt](../../test/salt/README.md) `Run_sea.sh` | `salt_diagratio` と `gw_diagratio` の不一致で停止すること |
+| [test/salt](../../test/salt/README.md) `Run_sea.sh` | `salt_diagratio` と `gw_diagratio` の不一致で停止すること(手で回す。`Run.sh`・CI の外) |
 | developer.md §96 | 5 点・9 点の等方性の解析(d = 1/3 の導出)、斜面クリープ・曲率の実装 |
 | developer.md §98 | 地下水の側方流の等方性の計測、層が共有する通過幅、管路層を 0.586 にした理由、d = 1/3 にしたときの影響 |
 | [斜めエッジの流束による数値拡散](diagonal_diffusion.md) | 横断の数値拡散の向きによる違い(d = 0.586 の計測) |
