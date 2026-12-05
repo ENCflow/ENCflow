@@ -14,6 +14,10 @@
   3. プローブの最初の記録(t = 0)の水深が、そのセルの初期水深 1.0 + 0.01 i + 0.1 j に一致する(記録したのが、
      西から i 列目・北から j 行目のセル)
   4. 2 つの計算のプローブの記録(# で始まらない行)が全行一致する(同じセルを記録する)
+  5. 測線の見出しの長さ(length of transect)が定義に一致する。セル番号指定は、両端のセルの中心を結ぶ直線を、
+     長手方向(セルの数の多い向き)に両端のセルの外縁まで延ばした長さ (n_l + 1) Δl √(1 + (n_s Δs / (n_l Δl))²)
+     (n_l・n_s は長手・短手のセルの数の差、Δl・Δs はその向きのセルの大きさ)、実座標指定は与えた線分の長さ。
+     見出しは小数 3 桁なので、差 0.0015 以下
 CI のランナーで回すので標準ライブラリだけで書く(developer.md §10)。
 """
 import os
@@ -37,6 +41,16 @@ def center(mode, i, j):
 
 def h0(i, j):
     return 1.0 + 0.01 * i + 0.1 * j
+
+
+def transect_length(tag, i0, j0, i1, j1):
+    """測線の見出しの長さの定義(項目 5)。tag = 'cell'(セル番号指定)か 'xy'(実座標指定。セルの中心どうし)"""
+    lx, ly = abs(i1 - i0) * DX, abs(j1 - j0) * DY       # 中心どうしの x・y の長さ
+    if tag == 'xy':
+        return (lx * lx + ly * ly) ** 0.5
+    if abs(i1 - i0) >= abs(j1 - j0):                    # x が長手(セルの数で決める。45° も x)
+        return (abs(i1 - i0) + 1) * DX * (1.0 + (ly / lx) ** 2) ** 0.5
+    return (abs(j1 - j0) + 1) * DY * (1.0 + (lx / ly) ** 2) ** 0.5
 
 
 def read_csv(path):
@@ -99,6 +113,10 @@ def main():
             check(max(abs(a - b) for a, b in zip(xy, e)) <= TOL_XY,
                   'flux %d (%s): header (xR, yR, xL, yL) = (%s), cell centers (%s)'
                   % (k, tag, ', '.join('%.3f' % v for v in xy), ', '.join('%.3f' % v for v in e)))
+            tl = float(head['length of transect(m)'][0])
+            tle = transect_length(tag, i0, j0, i1, j1)
+            check(abs(tl - tle) <= TOL_XY,
+                  'flux %d (%s): header length %.3f m, definition %.3f m' % (k, tag, tl, tle))
 
     if ng:
         print('=== recordxy check (%s) FAIL: %d item(s) ===' % (mode, ng))

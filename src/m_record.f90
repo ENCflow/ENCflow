@@ -79,8 +79,9 @@ module m_record
     ! 縦横の直線測線では旧方式(重み付き平均×測線長)と解析的に同値。
     ! 符号は旧方式と同じ「始点から終点に向かって右側が正」
     ! (連続系の法線 (−Δy, Δx)/L との内積に一致)
-    real :: trlen                          ! 測線の長さ(m。両端セルの外縁まで延長した
-                                           !   直線長。報告用=計測には使わない)
+    real :: trlen                          ! 測線の長さ(m。両端セルの中心を結ぶ直線を、
+                                           !   長手方向に両端セルの外縁まで延長した長さ。
+                                           !   報告用=計測には使わない)
     real :: xy0(1:4)                       ! 測線の両端の実座標(見出し用。プローブと同じ座標系。セル番号指定は
                                            !   両端セルの中心、実座標指定は与えた座標。§163)
     integer :: ixy0(1:4)                   ! 測線の両端点のセルの座標
@@ -377,7 +378,9 @@ subroutine set_flux
       r%flux(i)%ct = real(sign(1, ix1 - ix0)) * g%dx
       r%flux(i)%cr = -real(sign(1, iy1 - iy0)) * g%dy
       ext = real(adx + 1) * g%dx   ! 長手方向の全幅(両端セルの外縁まで)
-      r%flux(i)%trlen = ext * sqrt(1.0 + (real(ady) / real(adx))**2)
+      ! 傾きは実長の比(短手の長さ / 長手の長さ)。Δx = Δy なら
+      ! g%dy / g%dx = 1 で、セルの数の比と同じ値
+      r%flux(i)%trlen = ext * sqrt(1.0 + (real(ady) / real(adx) * (g%dy / g%dx))**2)
     else
       ! y が長手
       r%flux(i)%major = 2
@@ -397,7 +400,7 @@ subroutine set_flux
       r%flux(i)%ct = -real(sign(1, iy1 - iy0)) * g%dy
       r%flux(i)%cr = real(sign(1, ix1 - ix0)) * g%dx
       ext = real(ady + 1) * g%dy
-      r%flux(i)%trlen = ext * sqrt(1.0 + (real(adx) / real(ady))**2)
+      r%flux(i)%trlen = ext * sqrt(1.0 + (real(adx) / real(ady) * (g%dx / g%dy))**2)
     end if
     r%flux(i)%ncell = ncell
 

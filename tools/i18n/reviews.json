@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "692e81c29c554d14c91ee8299c87008fe6bee6210a613e81aa81c7844316dd37",
-      "target_sha256": "59dc07682db13ef62740fd1a90afb2d0757488987874ceade099c18c4a3e058b",
-      "reviewer": "Claude (Claude Code session; the sign note in the probe column description compared side by side with the Japanese source; the header paragraphs as recorded before)",
+      "source_sha256": "8b73a4a230bb506539fbd5b09776528a74b2bb85096556da131cbe10760b6c45",
+      "target_sha256": "f8046e8d21466a250d2d43cfb355d39b47964a42125c720a12ce01829ff0be5c",
+      "reviewer": "Updated by the main session for the transect length definition (developer.md 163.6); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/restart.md",
@@ -7934,11 +7934,11 @@
     {
       "source": "test/recordxy/README.md",
       "target": "test/recordxy/en/README.md",
-      "source_sha256": "87b07b05ca23302ccb8918e8bb7d0c2e0493d2367e136b32c208daebbf5ecd81",
-      "target_sha256": "9c146e06c10fc5e97ed71b99ac01e2ecc0beccfa22b30eb48abec22bd7bd6a85",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "c7376ecc564d24d9b6a1a0b9e2834ce5c6205e39f930faa6de7de2a6e80e926f",
+      "target_sha256": "ae2e2a4dab2db3b326ae119d0f677d8d100e9084dc8992e5c5815771240b24d3",
+      "reviewer": "Updated by the main session for the transect length definition (developer.md 163.6); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/recordxy/figs/result.png",
