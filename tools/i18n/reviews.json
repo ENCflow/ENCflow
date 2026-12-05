@@ -8402,11 +8402,11 @@
     {
       "source": "test/splashlc/README.md",
       "target": "test/splashlc/en/README.md",
-      "source_sha256": "725339ab2e4cfecc2d8665044cd05ec9af0fb451aba7b3ad3f3213d234471918",
-      "target_sha256": "25eb9dcd1fc6aaa6509cfdb26a2137660e96c7f24d6ea85eda68d660da093367",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "87b69582685d482d35a120814214be672eb257c08c93f60e96689266e45ab21a",
+      "target_sha256": "506d45ee3dd195a21e3538d5c1175246a958d94e5cfa620103205c0d814c2cc7",
+      "reviewer": "Claude (Claude Code session; changed sentence on the skipped comparison compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashlc/figs/setup.png",
