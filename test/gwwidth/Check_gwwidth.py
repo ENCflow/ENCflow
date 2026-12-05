@@ -158,7 +158,8 @@ def evbal(d, area):
 
 def main(argv):
     if len(argv) < 2:
-        print(__doc__)
+        print("usage: Check_gwwidth.py conserve DIR | match DIR1 DIR2 | conc DIR K | rain DIR AREA | ledger DIR |\n"
+              "                        evap DIR AREA PET [T0] | evbal DIR AREA   (each mode: see the header comments)")
         return 2
     mode = argv[1]
     if mode == "conserve":

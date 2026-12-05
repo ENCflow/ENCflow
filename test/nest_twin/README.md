@@ -101,11 +101,9 @@ ex_flux・Cn_max・h_max・V_max・Q_max)の差も、全部のファイルのバ
 | ケース | 比べたファイル | 比べたバイト数 | 違うバイト | Run.sh の出力 |
 |---|---|---|---|---|
 | wave | 26 | 40,331,791 | 0 | `nest_twin wave: IDENTICAL (26 files)` |
-| chichibu | 21(直下 15 + `fluxes/` 4 + `probes/` 2) | 907,549 | 0 | `nest_twin chichibu: IDENTICAL (17 files)` |
+| chichibu | 21(直下 15 + `fluxes/` 4 + `probes/` 2) | 907,549 | 0 | `nest_twin chichibu: IDENTICAL (21 files)` |
 
 - 判定はどちらのケースも合格で、`nest_twin (serial): verification PASS` です。
-- Run.sh の出力の「17 files」は `ls result_chichibu | wc -l` で数えた直下の項目数で、`fluxes/` と `probes/` の
-  ディレクトリを 1 つずつ数えます。`diff -rq` が比べるのは、その中の 6 ファイルを含む 21 ファイルです。
 - wave の S は 1.02101897412350 m のまま変わりません(閉じた水槽。表示した全桁で体積が保たれます)。h_max は
   2.0000 m から 8 s で 1.2094 m に下がります。chichibu の S は 60 分で 0.09998070987654 m(雨の 100 mm のうち
   99.98 mm)です。

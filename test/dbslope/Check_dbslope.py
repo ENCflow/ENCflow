@@ -111,7 +111,7 @@ def main():
             print(f"FAIL (1) {name}: <h_t> = {m:.4f} m が解析解 {ha:.4f} m と {100 * err:+.2f} % ずれる(許容 ±{100 * TOL_ANA:g} %)")
             ok = False
         if cv > TOL_CV:
-            print(f"FAIL (1) {name}: 窓の変動係数 {cv:.4f} が {TOL_CV} 以上(等流になっていない)")
+            print(f"FAIL (1) {name}: 窓の変動係数 {cv:.4f} が {TOL_CV} を超える(等流になっていない)")
             ok = False
         if abs(cm - cc) > TOL_C:
             print(f"FAIL (1) {name}: 濃度 {cm:.6f} が流入の値 {cc:.6f} と違う")

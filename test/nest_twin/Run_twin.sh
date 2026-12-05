@@ -31,7 +31,7 @@ $run ./twin$sfx $(for c in $cases; do echo param_$c.txt; done) > Screen_twin.log
 fail=0
 for c in $cases; do
     if diff -rq single_$c result_$c > /dev/null; then
-        echo "nest_twin $c: IDENTICAL ($(ls result_$c | wc -l) files)"
+        echo "nest_twin $c: IDENTICAL ($(find result_$c -type f | wc -l) files)"
     else
         echo "nest_twin $c: DIFFER"
         diff -rq single_$c result_$c | head

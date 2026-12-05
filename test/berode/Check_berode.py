@@ -80,8 +80,8 @@ for tag in ("kb1", "kb2"):
     g2 = all(v < 0.0 for v in adj) and max(abs(v) for v in far) == 0.0
     g4 = ident < TOL_SD
     print("(1) %s 体積保存     : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (tag, sum_dz, TOL_SUM, "PASS" if g1 else "FAIL"))
-    print("(2) %s 河岸の選択性 : 接する河岸 %d セルすべて Δz < 0 (min %.2e), 接しない河岸 max|Δz| = %.1e : %s"
-          % (tag, len(adj), max(adj), max(abs(v) for v in far), "PASS" if g2 else "FAIL"))
+    print("(2) %s 河岸の選択性 : 接する河岸 %d セルすべて Δz < 0 (Δz %.2e 〜 %.2e), 接しない河岸 max|Δz| = %.1e : %s"
+          % (tag, len(adj), min(adj), max(adj), max(abs(v) for v in far), "PASS" if g2 else "FAIL"))
     print("(4) %s 共動更新     : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (tag, ident, "PASS" if g4 else "FAIL"))
     ok = ok and g1 and g2 and g4
 ratio = loss["kb2"] / loss["kb1"]

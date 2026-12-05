@@ -7493,11 +7493,11 @@
     {
       "source": "test/nest_twin/README.md",
       "target": "test/nest_twin/en/README.md",
-      "source_sha256": "bfb71ea691e25d475f38bc3922edce098719612c52fe5d230b2146a52ab31114",
-      "target_sha256": "c7ff69f708e1a8c8660a56c1676f07e7737176d6d0d5f1f185374b8723af3b86",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d33a9955237831b1297edd7459c6a7cfcedf1f2b3c89bfa5fb293ebd6e193aad",
+      "target_sha256": "73d0698341db6eb7cd2e58daad9d45c92f274997f083d8411948b2f819ffa91a",
+      "reviewer": "Claude (Claude Code session; changed table row and removed note compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nest_twin/figs/result.png",

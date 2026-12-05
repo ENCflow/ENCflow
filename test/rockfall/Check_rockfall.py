@@ -12,7 +12,7 @@
 #     -O2 では 0、-Ofast では式形の違いによる縮約で最終桁 2e-15 が出るので TOL_Z = 1e-12 を許す)、を加える
 #     sea を与えると海セル版: (1) は「陸の体積減少 = 台帳 vsea(海へ排出)」、
 #     (5) 海セルの z は不変、を検定する(zinit_sea.txt / sw_sea.txt を使う)
-#     rc を与えると (2) は「安息角より急なエッジを持つセルの、窓(nint(rc) セルの正方形)内の
+#     rc を与えると (2) は「安息角より急なエッジを持つセルの、窓(半幅 nint(rc) セルの正方形)内の
 #     最低点との落差 <= H_c + TOL_H」(窓版 rf_rc の規則)に置き換える
 #     face=1(rc と併用)は支え方式(rf_fface): (2) の対象を「上に H_c より高い段がないセル」
 #     (始まりうる柱)に限り、(6) 岩盤の面が残る(ht = 0 の供給側で安息角より急な段差がある)
@@ -182,7 +182,7 @@ elif SEA:
     print("(5) 海セル不変 : max|z - z0| (sea) = %.3e m : %s" % (sea_change, "PASS" if ok5 else "FAIL"))
 else:
     print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(窓 %d セル、急なエッジを持つ%sセル)" % (RC, "頂の " if FACE else "")) if RC else "", hmax, TOL_H2, HC, "PASS" if ok2 else "FAIL", ZTOP, zmax))
+print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (2 * RC + 1, 2 * RC + 1, RC, "頂の " if FACE else "")) if RC else "", hmax, TOL_H2, HC, "PASS" if ok2 else "FAIL", ZTOP, zmax))
 print("(3) 崖錐の収支 : min(ht - (z-z0)^+) = %.2e m, Σht = %.2f, Σ(z-z0)^+ = %.2f m*cell : %s"
       % (htdef, sum_ht, sum_dep, "PASS" if ok3 else "FAIL"))
 if BED:

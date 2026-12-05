@@ -658,7 +658,7 @@ def check_b_over(res):
     check_ledger(rows)
 
 
-def check_b_even(res, efile, e0_out, levee_in_expected):
+def check_b_even(res, e0_out, levee_in_expected):
     """閉じた領域で区画の外(水位 e0_out)から区画へ水が入り、水位がそろう(水位 = 体積の保存から決まる値)"""
     nx, ny = 20, 20
     rows = read_csv(os.path.join(res, "paddy.csv"))
@@ -920,6 +920,7 @@ def check_wq_b(res):
     w = wq_closure(res, 10.0 * 0.28 * 2500.0)
     if not w[-1]["out_paddy_perc_g"] > 0.0:
         fail("no substance left with the percolation")
+    ok("substance leaves with the percolation (%.4f g)" % w[-1]["out_paddy_perc_g"])
 
 
 
@@ -1282,9 +1283,9 @@ def main():
     elif cmd == "b_over":
         check_b_over(sys.argv[2])
     elif cmd == "b_back":
-        check_b_even(sys.argv[2], "b_back_e.txt", 0.20, False)
+        check_b_even(sys.argv[2], 0.20, False)
     elif cmd == "b_ext":
-        check_b_even(sys.argv[2], "b_ext_e.txt", 0.40, True)
+        check_b_even(sys.argv[2], 0.40, True)
     elif cmd == "b_bank":
         check_b_bank(sys.argv[2])
     elif cmd == "b_chain":
