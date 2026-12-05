@@ -136,9 +136,9 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、水の台帳が reference と一致すること(侵食深と解析解の比べは図で見る) | 土砂 f_splash | ref |
 | [splashslide/](splashslide/) | 同じ崖と雨で、固結した崖には谷が刻まれ、未固結の崖は土層が崩れて谷が育たないこと(起伏の指標の比で見る) | f_splash・f_slide | 自己検証 |
 | [splashlc/](splashlc/) | 曲率の相関長 spl_lc による谷の波長選択(2 波長擾乱の成長比の対照) | f_splash(spl_lc・spl_zbase) | 解析 |
-| [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層の計算が reference と一致すること(解析解との比べは手で回す) | f_splash(spl_strata) | ref |
+| [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層で、列ごとの侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_strata) | ref・解析 |
 | [stencil9/](stencil9/) | 8 近傍の 9 点のクリープと乾式斜面侵食の曲率が等方的で、壁で塞がれた斜めの配分の振り替えが厳密な離散解に合うこと(§96) | f_creep(creep_diagratio)、f_splash(spl_diagratio) | 解析・自己検証 |
-| [splashsat/](splashsat/) | 凹地形増幅の飽和 spl_ksat の放物線の谷の計算が reference と一致すること(解析解との比べは手で回す) | f_splash(spl_ksat) | ref |
+| [splashsat/](splashsat/) | 凹地形増幅の飽和 spl_ksat の放物線の谷で、侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_ksat) | ref・解析 |
 | [rockfall/](rockfall/) | 垂直な台地の崩落と崖錐で、体積が保存され、終端の高さの差が H_c に許容を足した値以下になり、崖錐の収支が閉じること | f_rockfall | 解析 |
 | [sedinflow/](sedinflow/) | 区間流入に土砂濃度か流砂量の時系列を付け、入った土砂の総量が水量 × 濃度に機械精度で一致すること | 境界・土砂 inflow_cs・inflow_qs | 解析 |
 | **土石流・崩壊・火山流動・雪崩** | | | |

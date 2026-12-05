@@ -112,7 +112,8 @@ $`\Phi_A = 1 + c_a\kappa = 2.0`$ で 1.2 mm です。どちらも出力の印字
 
 ## 判定
 
-1. **解析解**(`Check_analytic.py`。./Run.sh は呼ばないので手で回す): 内部行(j = 2〜39、i = 1〜20)の全セルで
+1. **解析解**(`Check_analytic.py`。./Run.sh・./Run_MPI.sh が回帰の後に回す): 内部行(j = 2〜39、
+   i = 1〜20)の全セルで
 
    $`\max \lvert (s_d^{0} - s_d^{end}) - \Delta z_{th} \rvert \le 10^{-6}`$ m、$`\Delta z_{th} = P k_r \Phi_A T_{geo}`$ = 0.9e-3 m
 
@@ -156,7 +157,7 @@ $`\Phi_A = 1 + c_a\kappa = 2.0`$ で 1.2 mm です。どちらも出力の印字
 ## 限界
 
 - 判定は印字の桁で行うので、±0.05 mm(解析解の 5.6 %)より小さいずれは捉えません。端の列の −3.0 % もこの幅の中です。
-- 回帰は水の台帳だけを比べ、侵食を比べません。侵食の確かめは `Check_analytic.py` を手で回したときだけです。
+- 回帰は水の台帳だけを比べ、侵食は判定 1 の `Check_analytic.py` だけが確かめます。
 - 確かめるのは雨滴項の増幅の、曲率が一定で $`\kappa = \kappa_s`$ の 1 点だけです。リル項の増幅 $`c_b`$ の飽和、
   $`\kappa \gg \kappa_s`$ で上限 $`1 + c_a\kappa_s`$ に近づくこと、地形とともに曲率が変わる場合、飽和が谷の間隔の
   選択(線形段階)を変えないことは、このケースでは確かめません。
@@ -169,19 +170,19 @@ $`\Phi_A = 1 + c_a\kappa = 2.0`$ で 1.2 mm です。どちらも出力の印字
 
 ```bash
 make
-./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較
-python3 Check_analytic.py  # 解析解との照合(PASS/FAIL)
-./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較
+./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較し、解析解と照合
+./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較し、解析解と照合
+python3 Check_analytic.py  # 解析解との照合だけを回し直す
 python3 Fig.py             # figs/setup.png・result.png(引数 en で en/figs/ に英語版)
 ```
 
-./Run.sh の合否は Log.txt の回帰だけで決まります。侵食の解析解との照合は `Check_analytic.py` が PASS/FAIL を
-表示します。
+./Run.sh・./Run_MPI.sh は、Log.txt の回帰が PASS したあとに `Check_analytic.py` を回し、PASS/FAIL を表示します。
+どちらかが FAIL なら終了コードが 0 以外になります(回帰が FAIL・SKIP なら解析解との照合は回しません)。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | 計算条件(地形はユーザールーチン `parabolic_trough`) |
-| `Run.sh` / `Run_MPI.sh` | 実行と回帰(ULP = 0、6 列目を除く) |
+| `Run.sh` / `Run_MPI.sh` | 実行、回帰(ULP = 0、6 列目を除く)、解析解との照合 |
 | `Check_analytic.py` | 内部行の侵食深を解析解と照合 |
 | `Fig.py` | 図 1・図 2 を描く |
 | `result/Sd0000.txt`・`Sd9998.txt` | 初期と終了時の土層厚(差が侵食深) |

@@ -5243,11 +5243,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1b241060bc3a16a38a6cfc6ea9ed4127e381593f0ae449eff04ac7b6ca30d977",
-      "target_sha256": "efd4a25713fde6f6a882c703571ac0367e505732d06b4ecc86fc80f92ea24634",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "e7f78b7fa91ed825e9b3cb0fb10254c7bda2a16650d0e0362335c981bde9f9b5",
+      "target_sha256": "c5ad4ad73544bd36c86a034ae878a378fb8836555fb3435f6925f67f7c23eaa8",
+      "reviewer": "Updated by the main session: the splashsat and splashstrata rows now name the analytic check run by Run.sh (developer.md 48.11); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8429,11 +8429,11 @@
     {
       "source": "test/splashsat/README.md",
       "target": "test/splashsat/en/README.md",
-      "source_sha256": "df0959f77723aaeb905e1140b4b2aeb18da791e158b555b4c72b1e0f4ab5f4f3",
-      "target_sha256": "7425cba2ea37f47cce3be59dd5ecb47739b0117cda37aa82af4aa8e8206b5479",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "26218267d866149d49443e92fa3527733b4b770d78ea094eb68b47a46bb83a85",
+      "target_sha256": "dd0fdc7da203ff3076a003bc61b0f8982c6d564cff0b6a8a16d5b90f7259ec34",
+      "reviewer": "Updated by the main session: Run.sh and Run_MPI.sh now run Check_analytic.py after the regression (developer.md 48.11); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashsat/figs/result.png",
@@ -8483,11 +8483,11 @@
     {
       "source": "test/splashstrata/README.md",
       "target": "test/splashstrata/en/README.md",
-      "source_sha256": "ef40bfce1fce4031a43f8f1ffc04181ef198c26b2692e7d953531856e4b689d1",
-      "target_sha256": "45ca5fafc74b7cf41ccfc5f1bf6abe16e35ca3b9125d1d59df5f23174cb3d87f",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "2d8627f70dd40f22a60a40d61c5ea25158960a713b72006835a890e3aeaf902a",
+      "target_sha256": "edb0d4d2ee038a00eae122941124eff1f2cba0b387643085f3d49e31883918ad",
+      "reviewer": "Updated by the main session: Run.sh and Run_MPI.sh now run Check_analytic.py after the regression (developer.md 48.11); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashstrata/figs/result.png",

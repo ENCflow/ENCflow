@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/splashstrata の解析検証(事前に ./Run.sh を実行しておく)。
+"""test/splashstrata の解析検証(./Run.sh・./Run_MPI.sh が回帰テストのあとに呼ぶ。単独でも回せる)。
 水平層理の倍率 f(z) を掛けた解析形 Δz = f(z) P (kr + kt S) T_geo に対し、
 出力 Sd0000 − Sd9998(= 侵食深)の列平均を列クラス別に照合する。
 """
