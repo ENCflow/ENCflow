@@ -1,7 +1,7 @@
 #!/bin/bash
 # bldgdebris: MPI 実行(ランク数不変の検定)
 #   ./Run_MPI.sh [N]   (既定 N=2)
-# 構成1・2 を N ランクで実行し、Check_bldgdebris.py の検定に加えて、
+# 構成1・2・4 を N ランクで実行し、Check_bldgdebris.py の検定に加えて、
 # Run.sh が残した save*_serial/ と state.dat・bldgdebris.dat をバイト比較する。
 
 NP=${1:-2}
