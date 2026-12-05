@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""test/bmi_dam の図: 4 基のダムの配置・HV・流入と、Run.sh の順(配置図)、見本の制御器のランの流量と水位(結果図)。
+"""test/bmi_dam の図: 4 基のダムの配置・HV・流入と、Run.sh の順(配置図)、工程 1〜3 のランの流量と水位(結果図)。
 
-  python3 Fig.py        → figs/setup.png(配置と Run.sh の順)・figs/result.png(制御器のランと静的ドライバのラン)
+  python3 Fig.py        → figs/setup.png(配置と Run.sh の順)・figs/result.png(工程 1〜3 のラン)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(ダムの捕捉セル・放流セル・運転モード・HV・初期水位・内部ソース・ダム 1 の放流量の時系列)と
 data_bmi_dam/mask.txt から描く。制御器の定数は bmi/python/test_dam.py(判定 C の RATE・QMAX・TAU)と
 bmi/python/dam_control.py(コマンドの既定)から読む。
 
-結果図は ./Run.sh の後に残るファイルから描く。test_dam.py のラン(判定 A〜E)の result/ は、後の工程
-(dam_control.py のコマンドと静的ドライバ)が同じ dir_result に上書きするので残らない。図にするのは、
-  - wrk_dam_control.csv: dam_control.py のコマンドのラン(1 s ごと。Run.sh はダム 2・3 の最終水位を判定する)
-  - result/dams/dam000k.csv: 静的ドライバのラン(1 分ごと。毎歩 目標 = max(0, Qin + (V − V0)/1800))
-の 2 つ。静的ドライバのダム 2・3 の水位の 104 m からのずれは、CSV の H(小数 4 桁)では粗いので、
+結果図は ./Run.sh の後に残るファイルから描く。Run.sh は工程ごとに dir_result を分けるので、
+  - result/dams/dam000k.csv: 工程 1 の test_dam.py のラン(判定 A〜E。1 分ごと)
+  - wrk_dam_control.csv: 工程 2 の dam_control.py のコマンドのラン(1 s ごと。Run.sh はダム 2・3 の最終水位を判定する)
+  - result_driver/dams/dam000k.csv: 工程 3 の静的ドライバのラン(1 分ごと。毎歩 目標 = max(0, Qin + (V − V0)/1800))
+の 3 つを描く。静的ドライバのダム 2・3 の水位の 104 m からのずれは、CSV の H(小数 4 桁)では粗いので、
 貯水量 V(有効 8 桁)と HV の 100〜105 m の区間(V = 4000 (H − 100))から求める。
 """
 import inspect
@@ -35,6 +35,7 @@ CLI_RATE = inspect.signature(DC.run).parameters['rate'].default     # コマン�
 CLI_TAU = inspect.signature(DC.run).parameters['tau'].default
 CLI_QMAX = inspect.signature(DC.run).parameters['qmax'].default
 H_TOL = 0.10                     # Run.sh: ダム 2・3 の最終水位が 104 m ± 0.10 m
+H_TOL_C = 0.10                   # test_dam.py の判定 C: ダム 3 の水位が 104 m ± 0.10 m(60 s ごとの行)
 H_TARGET = 104.0
 MODE_NAME = {1: T('一定量', 'constant release'), 4: T('放流量の時系列', 'release series'),
              6: T('外部運転', 'external operation')}
@@ -221,17 +222,18 @@ def setup():
     dxa.set_ylim(0, 1)
     dxa.set_title(T('(c) Run.sh の順と、ランごとのダムへの set', '(c) Order of Run.sh and the sets given to the dams in each run'))
     items = (
-        (T('1. test_dam.py(判定 A〜F。結果は後の工程が上書き)', '1. test_dam.py (checks A–F; its results are overwritten later)'),
+        (T('1. test_dam.py(判定 A〜F)→ result/', '1. test_dam.py (checks A–F) → result/'),
          T('毎歩 set: ダム 2 ← ダム 1 と同じ段状の放流量、ダム 3 ← 見本の制御器\n'
            '(τ = %g s、上限 %g m³/s、変化の上限 %s m³/s/s)、ダム 1・4 ← 999(無視される)' % (TD.TAU, TD.QMAX, sci(TD.RATE)),
            'every step: dam 2 ← the stepped release of dam 1, dam 3 ← the sample controller\n'
            '(τ = %g s, max %g m³/s, rate limit %s m³/s/s), dams 1, 4 ← 999 (ignored)' % (TD.TAU, TD.QMAX, sci(TD.RATE)))),
-        (T('2. dam_control.py(コマンド)→ wrk_dam_control.csv', '2. dam_control.py (command) → wrk_dam_control.csv'),
+        (T('2. dam_control.py(コマンド)→ result_control/・wrk_dam_control.csv',
+           '2. dam_control.py (command) → result_control/, wrk_dam_control.csv'),
          T('全ダムに見本の制御器の目標(τ = %g s、上限 %g m³/s、変化の上限 %s m³/s/s)。\n'
            '効くのは外部運転のダム 2・3 だけ。最終水位が 104 m ± %g m' % (CLI_TAU, CLI_QMAX, sci(CLI_RATE), H_TOL),
            'the sample controller for all dams (τ = %g s, max %g m³/s, rate limit %s m³/s/s);\n'
            'only the externally operated dams 2, 3 follow. Final level 104 m ± %g m' % (CLI_TAU, CLI_QMAX, sci(CLI_RATE), H_TOL))),
-        (T('3. 静的ドライバ test_encflow_bmi → result/', '3. Static driver test_encflow_bmi → result/'),
+        (T('3. 静的ドライバ test_encflow_bmi → result_driver/', '3. Static driver test_encflow_bmi → result_driver/'),
          T('毎歩 目標 = max(0, Qin + (V − V0)/1800 s)。終了コード 0', 'every step target = max(0, Qin + (V − V0)/1800 s); exit code 0')),
         (T('4. encflow(BMI なし)', '4. encflow (without BMI)'),
          T('モード 6 と合わない設定 2 通りが、起動時に決まった文言で止まる', 'two settings that do not fit mode 6 stop at start-up with the expected message')),
@@ -250,8 +252,9 @@ def read_cli():
     return w
 
 
-def read_dam(k):
-    rows = [ln for ln in open(os.path.join(HERE, 'result', 'dams', 'dam%04d.csv' % k)) if not ln.startswith('#')]
+def read_dam(rdir, k):
+    """ダムの CSV(列: t (h)、t (min)、H、V、Qin、Qout、Qspill、Qgw)。"""
+    rows = [ln for ln in open(os.path.join(HERE, rdir, 'dams', 'dam%04d.csv' % k)) if not ln.startswith('#')]
     return np.array([[float(x) for x in ln.split(',')] for ln in rows])
 
 
@@ -259,10 +262,53 @@ def result():
     c = conf()
     w = read_cli()
     t = w['t_s'] / 60.0
-    fig, (ax, bx, cx) = F.figure(1, 3, width=11.0, height=4.3)
-    fig.subplots_adjust(wspace=0.36)
+    d1 = [read_dam('result', k) for k in (1, 2, 3, 4)]      # 工程 1: test_dam.py のラン
+    fig, axs = F.figure(2, 2, width=11.0, height=8.0)
+    fig.subplots_adjust(wspace=0.24, hspace=0.42)
+    (px, qx), (ax, cx) = axs
 
-    # (a) 流量(コマンドのラン)
+    # (a) 流量(工程 1: test_dam.py のラン。判定 B・C・D)
+    tm = d1[0][:, 1]
+    px.plot(tm, d1[0][:, 4], color=F.THEORY, lw=1.6, label=T('流入(4 基とも)', 'inflow (all dams)'))
+    names = {1: T('ダム 1(時系列)', 'dam 1 (series)'), 2: T('ダム 2(外部 = ダム 1 の値。B)', 'dam 2 (external = values of dam 1; B)'),
+             3: T('ダム 3(見本の制御器。C)', 'dam 3 (sample controller; C)'), 4: T('ダム 4(一定量)', 'dam 4 (constant)')}
+    for k in (1, 2, 3, 4):
+        px.plot(tm, d1[k - 1][:, 5], color=F.SERIES[k - 1], lw=1.6 if k == 2 else 1.0, ls=(0, (3, 2.5)) if k == 2 else '-',
+                label=names[k], zorder=3 if k == 2 else 2)
+    F.note(px, 3, 2.06, T('ダム 1・4 には 999 を set(無視される。D)', '999 is set for dams 1, 4 (ignored; D)'), ha='left',
+           va='bottom', fontsize=7)
+    F.grid(px)
+    px.set_xlim(0, c['tt'] / 60)
+    px.set_ylim(0, 2.95)
+    px.set_xlabel(T('時刻 (分)', 'time (min)'))
+    px.set_ylabel(T('流量 (m³/s)', 'discharge (m³/s)'))
+    px.legend(loc='upper left', fontsize=6.6, frameon=False, ncol=2, columnspacing=0.8, handlelength=1.8)
+    px.set_title(T('(a) 工程 1(test_dam.py)の流入と放流(放流は 60 s ごと)', '(a) Inflow and releases, step 1 (test_dam.py; every 60 s)'))
+
+    # (b) 貯水位(工程 1)
+    F.band(qx, H_TARGET - H_TOL_C, H_TARGET + H_TOL_C, label=T('判定 C の許容(ダム 3)', 'tolerance of check C (dam 3)'))
+    for k in (1, 2, 3, 4):
+        qx.plot(tm, d1[k - 1][:, 2], color=F.SERIES[k - 1], lw=1.6 if k == 2 else 1.0, ls=(0, (3, 2.5)) if k == 2 else '-',
+                label=T('ダム %d' % k, 'dam %d' % k), zorder=3 if k == 2 else 2)
+    dev3 = np.abs(d1[2][1:, 2] - H_TARGET)
+    k3 = int(np.argmax(dev3)) + 1
+    F.probe(qx, tm[k3], d1[2][k3, 2])
+    F.label(qx, tm[k3] - 2, H_TARGET + H_TOL_C + 0.02, T('ダム 3 の最大のずれ %.4f m(%g 分。点)' % (dev3.max(), tm[k3]),
+                                                         'largest deviation of dam 3: %.4f m (%g min; dot)' % (dev3.max(), tm[k3])),
+            ha='right', va='bottom', fontsize=7)
+    d4 = c['dams'][3]
+    qx.axhline(d4['hlim'], color=F.TEXT2, lw=0.7, ls=(0, (2, 2)))
+    F.note(qx, 2, d4['hlim'] - 0.03, T('ダム 4 の制限水位 %g m' % d4['hlim'], 'restricted level of dam 4, %g m' % d4['hlim']),
+           ha='left', va='top', fontsize=7)
+    F.grid(qx)
+    qx.set_xlim(0, c['tt'] / 60)
+    qx.set_ylim(102.85, 105.15)
+    qx.set_xlabel(T('時刻 (分)', 'time (min)'))
+    qx.set_ylabel(T('貯水位 (m)', 'reservoir level (m)'))
+    qx.legend(loc='upper left', fontsize=6.8, frameon=False, ncol=2, columnspacing=0.8, handlelength=1.8)
+    qx.set_title(T('(b) 工程 1 の貯水位(ダム 2 はダム 1 に重なる)', '(b) Reservoir levels, step 1 (dam 2 on top of dam 1)'))
+
+    # (c) 流量(工程 2: コマンドのラン)
     ax.plot(t, w['inflow_m3s_1'], color=F.THEORY, lw=1.6, label=T('流入(4 基とも)', 'inflow (all dams)'))
     for k in (1, 2, 3, 4):
         ax.plot(t, w['release_m3s_%d' % k], color=F.SERIES[k - 1], lw=1.0, label=T('ダム %d の放流' % k, 'release of dam %d' % k))
@@ -276,39 +322,23 @@ def result():
     ax.set_xlabel(T('時刻 (分)', 'time (min)'))
     ax.set_ylabel(T('流量 (m³/s)', 'discharge (m³/s)'))
     ax.legend(loc='upper left', fontsize=6.6, frameon=False, ncol=2, columnspacing=0.8, handlelength=1.6)
-    ax.set_title(T('(a) コマンドのランの流入と放流', '(a) Inflow and releases, command run'))
+    ax.set_title(T('(c) 工程 2(コマンド)の流入と放流(1 s ごと)', '(c) Inflow and releases, step 2 (command; every 1 s)'))
 
-    # (b) 貯水位(コマンドのラン)
-    F.band(bx, H_TARGET - H_TOL, H_TARGET + H_TOL, label=T('許容(ダム 2・3 の最終水位)', 'tolerance (final level of dams 2, 3)'))
-    for k in (1, 2, 3, 4):
-        bx.plot(t, w['level_m_%d' % k], color=F.SERIES[k - 1], lw=1.0, label=T('ダム %d' % k, 'dam %d' % k))
-    d4 = c['dams'][3]
-    bx.axhline(d4['hlim'], color=F.TEXT2, lw=0.7, ls=(0, (2, 2)))
-    F.note(bx, 2, d4['hlim'] - 0.03, T('ダム 4 の制限水位 %g m' % d4['hlim'], 'restricted level of dam 4, %g m' % d4['hlim']),
-           ha='left', va='top', fontsize=7)
-    F.grid(bx)
-    bx.set_xlim(0, c['tt'] / 60)
-    bx.set_ylim(102.85, 105.15)
-    bx.set_xlabel(T('時刻 (分)', 'time (min)'))
-    bx.set_ylabel(T('貯水位 (m)', 'reservoir level (m)'))
-    bx.legend(loc='upper left', fontsize=6.8, frameon=False, ncol=2, columnspacing=0.8)
-    bx.set_title(T('(b) コマンドのランの貯水位', '(b) Reservoir levels, command run'))
-
-    # (c) ダム 2・3 の 104 m からのずれ (mm): コマンドのラン(1 s)と静的ドライバのラン(1 分。V から)
+    # (d) ダム 2・3 の 104 m からのずれ (mm): 工程 2 のコマンドのラン(1 s)と工程 3 の静的ドライバのラン(1 分。V から)
     for k in (2, 3):
         dev = (w['level_m_%d' % k] - H_TARGET) * 1000
         cx.plot(t, dev, color=F.SERIES[k - 1], lw=1.0,
-                label=T('ダム %d(コマンド、変化の上限 %s)' % (k, sci(CLI_RATE)), 'dam %d (command, rate limit %s)' % (k, sci(CLI_RATE))))
+                label=T('ダム %d(工程 2、変化の上限 %s)' % (k, sci(CLI_RATE)), 'dam %d (step 2, rate limit %s)' % (k, sci(CLI_RATE))))
         cx.plot([t[-1]], [dev[-1]], marker='o', ms=4, color=F.SERIES[k - 1], ls='none')
     hv = c['dams'][1]['hv']
-    a2, a3 = read_dam(2), read_dam(3)
+    a2, a3 = read_dam('result_driver', 2), read_dam('result_driver', 3)
     slope = (hv[1, 1] - hv[0, 1]) / (hv[1, 0] - hv[0, 0])        # 100〜105 m の区間の dV/dH (m2)
     v0 = vol(hv, H_TARGET)
     dev_d = (a2[:, 3] - v0) / slope * 1000
     same = np.array_equal(a2, a3)
     cx.plot(a2[:, 1], dev_d, ls='none', marker='x', ms=3.5, mew=0.9, color=F.TEXT2,
-            label=T('ダム 2 = 3(静的ドライバ、上限なし)' if same else 'ダム 2(静的ドライバ)',
-                    'dams 2 = 3 (static driver, no limit)' if same else 'dam 2 (static driver)'))
+            label=T('ダム 2 = 3(工程 3 の静的ドライバ、上限なし)' if same else 'ダム 2(工程 3 の静的ドライバ)',
+                    'dams 2 = 3 (step 3, static driver, no limit)' if same else 'dam 2 (step 3, static driver)'))
     F.grid(cx)
     cx.axhline(0, color=F.TEXT2, lw=0.6)
     cx.set_xlim(0, c['tt'] / 60)
@@ -320,17 +350,18 @@ def result():
     F.note(cx, 3, 0.5, T('許容は ±%g mm(最終水位。枠の外)\n最終: %s mm(ダム 2, 3)' % (H_TOL * 1000, fin),
                          'tolerance ±%g mm (final level; off the plot)\nfinal: %s mm (dams 2, 3)' % (H_TOL * 1000, fin)),
            ha='left', va='top', fontsize=7, linespacing=1.35)
-    cx.set_title(T('(c) ダム 2・3 の水位の 104 m からのずれ', '(c) Levels of dams 2, 3 relative to 104 m'))
+    cx.set_title(T('(d) ダム 2・3 の水位の 104 m からのずれ(工程 2・3)', '(d) Levels of dams 2, 3 relative to 104 m (steps 2, 3)'))
     F.save(fig, 'result.png')
 
 
 def main():
     setup()
-    need = [os.path.join(HERE, 'wrk_dam_control.csv')] + [os.path.join(HERE, 'result', 'dams', 'dam%04d.csv' % k) for k in (2, 3)]
+    need = [os.path.join(HERE, 'wrk_dam_control.csv')] + [os.path.join(HERE, r, 'dams', 'dam%04d.csv' % k)
+                                                          for r in ('result', 'result_driver') for k in (1, 2, 3, 4)]
     if all(os.path.exists(p) for p in need):
         result()
     else:
-        print('wrk_dam_control.csv・result/dams/ がないので結果図を描かない(先に ./Run.sh)')
+        print('result/dams/・wrk_dam_control.csv・result_driver/dams/ がないので結果図を描かない(先に ./Run.sh)')
 
 
 if __name__ == '__main__':

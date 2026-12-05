@@ -166,7 +166,7 @@
 ### BMI(外部連携)
 
 - 現行: bmi/README.md。設計の文書は docs/bmi_plan.md
-- 記録: [§53](developer/053.md)〜[§60](developer/060.md)・[§73](developer/073.md)・[§76](developer/076.md)・[§77](developer/077.md)・[§133](developer/133.md)(ダムの量の公開と外部運転)
+- 記録: [§53](developer/053.md)〜[§60](developer/060.md)・[§73](developer/073.md)・[§76](developer/076.md)・[§77](developer/077.md)・[§133](developer/133.md)(ダムの量の公開と外部運転)・[§133.8](developer/133.md)(test/bmi_dam の工程ごとに結果のフォルダを分ける)
 
 ### 公開・文書・言語
 

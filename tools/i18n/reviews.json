@@ -5675,29 +5675,29 @@
     {
       "source": "test/bmi_dam/README.md",
       "target": "test/bmi_dam/en/README.md",
-      "source_sha256": "905d36610febfd3718b8403488a8993608ae234e267af3fd9f9f4ce8643bc9d8",
-      "target_sha256": "8043dcfb312ff3cbf6081be38e90f258fa94808470579b09dfb4cad55f942772",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "8c4d48cf7659bb2b60fba072067fcff2b3601e43da7e250fdbf103ef03ab97ca",
+      "target_sha256": "db13e191b11864ceea45ab39fcc127c136f82675fc751d9668faeaf08e9f1773",
+      "reviewer": "Claude (AI assistant): ja/en compared section by section after separating the result folders",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bmi_dam/figs/result.png",
       "target": "test/bmi_dam/en/figs/result.png",
-      "source_sha256": "63d12af7001c8e33ef6fedc2aad4d53d48c3be072c2b0477b84151279175629c",
-      "target_sha256": "8b994d72cceb312917bc1b093b0bf50065bc31ca8fd72649dec8669551e9ac24",
+      "source_sha256": "3db3476cd6d365c69dfc376c0e26d813fc6111f834284d0f08a0d941c7bd8fd1",
+      "target_sha256": "4a577763513bd44bf086613043e498fa209d6b9295f75969bfcbe01daffb407a",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bmi_dam/figs/setup.png",
       "target": "test/bmi_dam/en/figs/setup.png",
-      "source_sha256": "0571b3945108cc12a2e72c2901b74e196dda806cf9afd3a9a4ab25046dc6a4b4",
-      "target_sha256": "d92bd09d6edff567d24af06592db07962ee614dc81a938769213cd9fc1c610b5",
+      "source_sha256": "aa1e0ea01b2a2a4d760d566daf0c4331a3124cf1311685740af99b961b17e6c8",
+      "target_sha256": "f80a3a4a626e4937c3f3fec92010d4a463927c8181d60d98e841c20b0d121a06",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bmi_nest/README.md",
