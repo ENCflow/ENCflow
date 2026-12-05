@@ -162,7 +162,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         end if
         ! 河床の細粒分の帳簿(§84.10): 浸食は在庫の利用可能率 f = min(1, sf/L_a)
         ! で減らす(f = 1 のセルは 1.0 の乗算で厳密に不変)
-        if (gm%f_bedfines > 0) ceq = ceq * min(1.0, s%sf(i,j) * gm%fin%lainv)
+        if (gm%f_bedfines > 0) ceq = ceq * fines_avail(gm%fin, s%sf(i,j))
         ! 濃度は水の体積あたり = hs / vh(vh = σ の矩形換算水深。swflow の
         ! 移流の供給元濃度・水質の cqc と同じ解釈。σ 非適用セルは vh = h)
         cc = 0.0

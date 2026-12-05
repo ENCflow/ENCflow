@@ -1836,7 +1836,7 @@ module subroutine apply_edge_flux(gm, g, s, dts)
         if (have_sf) then
           ff = 0.0
           if (s%sf(i,j) > 0.0) then
-            ff = min(1.0, s%sf(i,j) * gm%fin%lainv)
+            ff = fines_avail(gm%fin, s%sf(i,j))
             tout = vout * gm%flv%fdon(i,j) * dts * gm%wrk%ainv * winv * gm%poroi
             if (tout > 0.0) then
               ff = min(ff, s%sf(i,j) / tout)
