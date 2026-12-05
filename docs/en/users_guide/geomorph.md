@@ -473,7 +473,7 @@ sd as fines. When bed load (fluv_d50) and suspended load (susp_d50) are
 combined, a coarse bed is then eroded at the rate of the fines. With
 `f_bedfines = 1` the model keeps a ledger of "the thickness of the bed
 that moves as suspended load", sf (output Sf, 0 <= sf <= sd).
-Entrainment is limited to the stock sf (availability min(1, sf/L_a)),
+Entrainment is limited to the stock sf (availability min(1, sf/min(L_a, sd))),
 settling adds to sf, and soil moved by bed load, bank erosion or
 avalanching carries its fines along with it (equal mobility; the
 exchange with the suspended load is only through entrainment and
@@ -483,20 +483,24 @@ hiding/exposure function (a two-component ledger).
 | Parameter | Default | Meaning |
 |---|---|---|
 | f_bedfines | 0 | 1 enables it (requires f_suspend = 1) |
-| fines_la | (required) | Exchange layer thickness L_a (m). The mixing thickness that sets the availability min(1, sf/L_a); a few cm to 0.1 m |
+| fines_la | (required) | Exchange layer thickness L_a (m). The mixing thickness that sets the availability min(1, sf/min(L_a, sd)); a few cm to 0.1 m |
 | fines_frac0 | 0 | Initial fraction of fines (sf = fines_frac0 x sd). 0 = a purely coarse bed, 1 = the whole layer is fines, as before |
 
 Hillslope erosion f_wash also draws on the stock sf (set fines_frac0 = 1
-when the hillslope soil is fines that can be washed off). The capacity
+when the hillslope soil is fines that can be washed off; the availability is then 1 whatever the soil
+thickness). The capacity
 feed at open boundaries (fluv_bcfeed = 1) enters with the composition of
 the inflow cell (both the bed level and the stock at the inlet stay
 fixed). Dry hillslope erosion, the moving bottom layer, weathering and
-the bed-load source inflow_qb are treated as coarse. There is no vertical stratigraphy, so
-fines buried under a thick coarse deposit remain available. The availability divides by L_a, not by the soil thickness, so in cells whose soil is thinner than L_a (a thin soil
-over bedrock, for example) the fines entrained and carried with the bed load are fewer than the composition sf/sd
-implies, and fines stay behind. Verification: [test/bedfines](../../../test/bedfines/en/README.md) (with 100 % fines,
-bit-identical to the run without the ledger; conservation of solids and fines in a closed box; the stock of fed fines.
-The downstream end of bfeed shows the fines staying behind in a thin soil).
+the bed-load source inflow_qb are treated as coarse. The exchange layer is the top L_a of the soil; in cells whose
+soil is thinner than L_a (a thin soil over bedrock, for example) the whole soil is the exchange layer and the
+availability is the composition sf/sd (the non-erodible substrate below is not counted, as in the exchange layer of
+the mixed-size bed f_bedmix). There is no vertical stratigraphy and the fines are counted from the top of the
+exchange layer, so in a soil thicker than L_a the availability exceeds the composition sf/sd, and fines buried
+under a thick coarse deposit remain available. Verification: [test/bedfines](../../../test/bedfines/en/README.md)
+(with 100 % fines, bit-identical to the run without the ledger; conservation of solids and fines in a closed box;
+the stock of fed fines; in a channel that includes thin soil, bed load carries fines in proportion to the
+composition).
 
 Sediment inflow from the boundaries (time series of concentration and
 bedload discharge) is given by the segment inflows (inflow_cs /

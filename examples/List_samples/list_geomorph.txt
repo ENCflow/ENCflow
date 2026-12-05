@@ -143,7 +143,7 @@
   !susp_esa = 0.001         ! 平衡濃度係数(f_esform=1。0 = 既定 1e-4。校正パラメータ)
   !f_bedfines = 1           ! 河床の細粒分の帳簿(f_suspend 必須)。巻き上げを在庫 sf(出力 Sf)に
                             !   限る。掃流砂が動かす河床の細粒分は掃流砂と一緒に運ばれる(等移動度)
-  !fines_la = 0.05          ! 交換層厚 L_a (m)。利用可能率 min(1, sf/L_a)(必須)
+  !fines_la = 0.05          ! 交換層厚 L_a (m)。利用可能率 min(1, sf/min(L_a, sd))(必須)
   !fines_frac0 = 0.0        ! 初期の細粒分割合(sf = 割合 × sd。0 = 粗粒のみ = 既定、1 = 全層細粒)
 
   ! ---- 沿岸の波浪場による攪拌と輸送(fn_wavefield と f_fluvial か f_suspend が必須)----

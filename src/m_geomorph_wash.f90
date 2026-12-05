@@ -103,8 +103,8 @@ module subroutine calc_wash(gm, p, g, s, dtw)
         if (taus > gm%wtausc) er = er + gm%wkf * (taus / gm%wtausc - 1.0)
       end if
       if (er <= 0.0) cycle
-      ! 河床の細粒分の帳簿(§84.10): 利用可能率 f = min(1, sf/L_a) を乗じる
-      if (gm%f_bedfines > 0) er = er * min(1.0, s%sf(i,j) * gm%fin%lainv)
+      ! 河床の細粒分の帳簿(§84.10): 利用可能率 f = min(1, sf/min(L_a, sd)) を乗じる(§84.20)
+      if (gm%f_bedfines > 0) er = er * fines_avail(gm%fin, s%sf(i,j), s%sd(i,j))
       ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限。家屋の空隙率の
       ! セルは ×gv も)
       if (gva) then

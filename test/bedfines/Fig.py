@@ -29,7 +29,7 @@ NB = 101                          # 箱のセル数(param_*.txt の nx = ny、Δ
 H0_BOX, HUMP_L, HUMP_A = 0.5, 30.0, 0.5   # param の h0、wave_hump の ll・hh(水塊は中心で +2 hh)
 PORO = 0.4                        # fluv_porosity(Check_bedfines.py の PORO)
 SF0_MIX = 0.5 * 10.0              # mix の初期の在庫 fines_frac0 × sd0
-LA_BFEED, FRAC_BFEED = 10.0, 0.5  # param_bfeed.txt の fines_la・fines_frac0
+LA_BFEED, FRAC_BFEED = 20.0, 0.5  # param_bfeed.txt の fines_la・fines_frac0
 Q_IN, CS_IN = 1.7, 0.002          # param_feed.txt の inflow_val・inflow_cs
 CH = slice(J1 - 1, J2)            # 水路の行(0 始まりの添字)
 CONF = ('off', 'all', 'mix', 'coarse')
@@ -150,7 +150,8 @@ def setup():
     F.label(c, (xm + x1) / 2, 1.7, T('s_d − s_f\n粗粒分', 's_d − s_f\ncoarse'), ha='center', va='center',
             fontsize=7.5)
     F.rect(c, x0, yt - 0.8, x1 - x0, 0.8, 'none', ec=F.TEXT, lw=0.9, ls=(0, (3, 2)), zorder=4)
-    F.note(c, x1 + 0.15, yt - 0.4, T('L_a: 混合厚\nf = min(1,\n  s_f/L_a)', 'L_a: mixing\nthickness\nf = min(1,\n  s_f/L_a)'),
+    F.note(c, x1 + 0.15, yt - 0.4, T('L_a: 混合厚\nf = min(1,\n  s_f/min(L_a, s_d))',
+                                    'L_a: mixing\nthickness\nf = min(1,\n  s_f/min(L_a, s_d))'),
            ha='left', va='center', fontsize=7)
     F.dim(c, (x0 - 0.3, yb), (x0 - 0.3, yt), 's_d', offset=(0, -2.0), fontsize=7.5)
     F.arrow(c, (3.6, 4.6), (3.6, 6.95), color=F.SERIES[1], lw=1.4)
@@ -227,13 +228,14 @@ def setup():
     e.plot(xs, ss, color=F.SERIES[1], lw=1.0, ls=(0, (1, 1.5)), label=T('bfeed: s_f0 = 0.5 s_d0',
                                                                        'bfeed: s_f0 = 0.5 s_d0'))
     e.plot([0, Lc], [LA_BFEED, LA_BFEED], color=F.THEORY, lw=0.8, ls=(0, (6, 3)), zorder=1)
-    F.note(e, Lc - 0.5, LA_BFEED + 0.35, T('bfeed の L_a = 10 m', 'L_a = 10 m in bfeed'), ha='right', va='bottom',
-           fontsize=7)
-    e.annotate(T('ランプ(列 51〜54)\ns_d0 < L_a', 'ramp (columns 51–54)\ns_d0 < L_a'), xy=(52.3, 3.0),
+    F.note(e, Lc - 0.5, LA_BFEED - 0.5, T('bfeed の L_a = 20 m\n(どのセルの s_d より厚い)',
+                                         'L_a = 20 m in bfeed\n(thicker than s_d in every cell)'), ha='right',
+           va='top', fontsize=7)
+    e.annotate(T('ランプ(列 51〜54)', 'ramp (columns 51–54)'), xy=(52.3, 3.0),
                xytext=(47.5, 2.6), ha='right', va='center', fontsize=7, color=F.TEXT2,
                arrowprops=dict(arrowstyle='-|>', color=F.TEXT2, lw=0.7, mutation_scale=7))
     e.set_xlim(0, Lc)
-    e.set_ylim(0, 15.5)
+    e.set_ylim(0, 28.0)
     e.set_xlabel('x (m)')
     e.set_ylabel(T('厚さ (m)', 'thickness (m)'))
     e.set_title(T('(e) 土層厚 s_d0 と在庫 s_f0(全行で同じ)', '(e) Soil s_d0 and stock s_f0\n(same in all rows)'))
@@ -350,30 +352,30 @@ def result():
     d.plot(xs, vs, color=F.SERIES[0], lw=1.5, label=T('Δz', 'Δz'))
     xs, vs = F.steps(xcc, mdsf)
     d.plot(xs, vs, color=F.SERIES[1], lw=1.5, label=T('Δs_f', 'Δs_f'))
-    up = slice(0, I_END)
-    d.plot(xcc[up], FRAC_BFEED * mdz[up], color=F.THEORY, lw=0.9, ls=(0, (4, 2)),
-           label=T('0.5 Δz(ff = s_f0/L_a = 0.5)', '0.5 Δz (ff = s_f0/L_a = 0.5)'))
+    xs, vs = F.steps(xcc, FRAC_BFEED * mdz)
+    d.plot(xs, vs, color=F.THEORY, lw=0.9, ls=(0, (4, 2)),
+           label=T('0.5 Δz(ff = s_f/s_d = 0.5)', '0.5 Δz (ff = s_f/s_d = 0.5)'))
     d.plot([xcc[0]], [0], marker='o', ms=5, color=F.TEXT, mec='white', ls='none', zorder=6)
-    F.label(d, 1.5, -8.5, T('(6a)(6b) 入口 i = 1: max|Δz| = %.2e m、max|Δs_f| = %.2e m'
+    F.label(d, 1.5, -7.0, T('(6a)(6b) 入口 i = 1:\nmax|Δz| = %.2e m、max|Δs_f| = %.2e m'
                             % (np.abs(dz[CH, 0]).max(), np.abs(dsf[CH, 0]).max()),
-                            '(6a)(6b) inlet i = 1: max|Δz| = %.2e m, max|Δs_f| = %.2e m'
+                            '(6a)(6b) inlet i = 1:\nmax|Δz| = %.2e m, max|Δs_f| = %.2e m'
                             % (np.abs(dz[CH, 0]).max(), np.abs(dsf[CH, 0]).max())),
             ha='left', va='top', fontsize=7)
-    F.label(d, 48.5, 14.0, T('ランプ(s_d < L_a)は\nff = s_f/L_a < s_f/s_d\nなので細粒分が残る\n(判定していない)',
-                             'ramp (s_d < L_a):\nff = s_f/L_a < s_f/s_d,\nso fines stay behind\n(not judged)'),
-            ha='right', va='center', fontsize=7)
-    F.note(d, 30, -15.5, T('(6d) max|Δz| = %.1f mm、max|Δs_f| = %.1f mm(どちらもランプのセル)'
-                           % (np.abs(dz).max() * 1e3, np.abs(dsf).max() * 1e3),
-                           '(6d) max|Δz| = %.1f mm, max|Δs_f| = %.1f mm (both in ramp cells)'
-                           % (np.abs(dz).max() * 1e3, np.abs(dsf).max() * 1e3)),
-           ha='center', va='center', fontsize=7, color=F.TEXT)
-    F.note(d, 57.0, 26.0, T('非侵食', 'non-\nerodible'), ha='center', va='top', fontsize=6.5)
+    F.note(d, 1.5, -17.0, T('(6d) max|Δz| = %.1f mm、max|Δs_f| = %.1f mm(どちらもランプのセル)\n'
+                            '(6e) 全セルの max|s_f − 0.5 s_d| = %.1e m\n      (ランプと非侵食の列の堆積も)'
+                            % (np.abs(dz).max() * 1e3, np.abs(dsf).max() * 1e3, np.abs(sf - FRAC_BFEED * sd).max()),
+                            '(6d) max|Δz| = %.1f mm, max|Δs_f| = %.1f mm (both in ramp cells)\n'
+                            '(6e) max|s_f − 0.5 s_d| over all cells = %.1e m\n'
+                            '      (ramp and deposit on the non-erodible columns included)'
+                            % (np.abs(dz).max() * 1e3, np.abs(dsf).max() * 1e3, np.abs(sf - FRAC_BFEED * sd).max())),
+           ha='left', va='center', fontsize=7, color=F.TEXT)
+    F.note(d, 57.0, 7.5, T('非侵食', 'non-\nerodible'), ha='center', va='top', fontsize=6.5)
     d.set_xlim(0, NX * DX)
-    d.set_ylim(-20, 30)
+    d.set_ylim(-22, 8)
     d.set_xlabel('x (m)')
     d.set_ylabel(T('10 分の変化、水路の 10 行の平均 (mm)', 'change at 10 min, mean of channel rows (mm)'))
     d.set_title(T('(d) bfeed: 掃流砂に同伴する細粒分', '(d) bfeed: fines carried with the bed load'))
-    d.legend(loc='upper left', fontsize=7)
+    d.legend(loc='upper center', ncol=3, fontsize=7)
     F.grid(d)
     F.save(fig, 'result.png')
 

@@ -667,6 +667,9 @@ in Part I of the user's guide.
 - The dispersion relation is that of one-layer theory (valid for kH ≲ 2). Breaking run-up comes out +8 % against the empirical
   law with the breaking switch, the eddy viscosity nh_break_visc and friction. The first wave of bores has limits
   ([tsunami_meander](../../../examples/tsunami_meander/en/README.md)). Computation takes 2-10 times the hydrostatic time.
+- For the edge depth, use the two-sided mean f_hcap_upwind = 0 for waves without breaking or bores (the default 1 and 2 trim
+  narrow waves by numerical diffusion, and the leading wave of soliton fission does not grow;
+  [test/nhshelf](../../../test/nhshelf/en/README.md)), and 2 with breaking or bores.
 
 <a id="uc-landslide-tsunami"></a>**Tsunamis from landslides and sector collapses (surges in reservoirs, landslide-dam lakes and bays), submarine-slide tsunamis**
 - The moving bed layer f_bedslide. Give the slide mass (planar slip surface) with fn_bsinit; running on land and under water,

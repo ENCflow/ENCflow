@@ -140,7 +140,12 @@ The lines starting with `#` (the header) are the transect number, the real
 coordinates of both ends xR, yR, xL, yL, the cell indices of both ends, the
 length of the transect (m) and the column names. The real coordinates are in
 the same system as in the probe header: the centers of the end cells for
-cell-index input and the given end points for real-coordinate input.
+cell-index input and the given end points for real-coordinate input. The
+length is for reporting (it is not used in the measurement): for cell-index
+input it is the straight line through the centers of the end cells, extended
+along the long direction (the one with the larger difference in cell counts)
+to the outer edges of the end cells; for real-coordinate input it is the
+length of the given segment.
 
 Discharge transferred through structures such as culverts does not register
 on transects ([structures](structure.md)). For a transect crossing the

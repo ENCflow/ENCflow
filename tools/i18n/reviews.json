@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "6d2ac87ff31d68d1c02266c82773f094ab1474ee4e8c5bbca91237a64f4ec781",
-      "target_sha256": "58b9cdf8d2a12e57a7c5c92a420d0e8bbf19e590d41815aaa798e128d58283fe",
-      "reviewer": "Dated notes rewritten in present tense and the change table (§12) added by the main session; both languages compared side by side against developer.md §7, §91, §93, §148 and §148.1",
+      "source_sha256": "130d6d199792f74c057d365d9c636516618f3410f7d795e2550550bf1239657d",
+      "target_sha256": "3497234e8c3c781602b51150c759d3284180363c7e6fd412dee5bf2dd689dce9",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0bfe3daa05acefa20be3aed11ebcc28e897a45593fd914156538ff93849a4147",
-      "target_sha256": "ce6aad536fe4b06f90eafbc94110ddcc7338e5e647a3182ad345547eed1e16ac",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "3687ba17331a3e383e072827c0b1ab0bcebfb66457682fafc2a6966c889c49e2",
+      "target_sha256": "d1495da874c436f322b02a443c794e9d3c2e7ca2529972b4032ebe674aff4f36",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -428,11 +428,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "017d60d223fbb786df340f0bc321be836843fbca2ee3e5ea43840ad28b1a1cad",
-      "target_sha256": "34d37f3a26c60cba64c3066050ee878636f47ca5bc2c32a425579d3767d7a6b2",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "d9b24374e68cb862d16bd226e781cd6adfa40f9ee9ad42ffbc54198a321403da",
+      "target_sha256": "1d623d30649db8bffa7fee3d45ebe4ab29b79f88d89f5fd0b84e7796e665292d",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "692e81c29c554d14c91ee8299c87008fe6bee6210a613e81aa81c7844316dd37",
-      "target_sha256": "59dc07682db13ef62740fd1a90afb2d0757488987874ceade099c18c4a3e058b",
-      "reviewer": "Claude (Claude Code session; the sign note in the probe column description compared side by side with the Japanese source; the header paragraphs as recorded before)",
+      "source_sha256": "8b73a4a230bb506539fbd5b09776528a74b2bb85096556da131cbe10760b6c45",
+      "target_sha256": "f8046e8d21466a250d2d43cfb355d39b47964a42125c720a12ce01829ff0be5c",
+      "reviewer": "Updated by the main session for the transect length definition (developer.md 163.6); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/restart.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "767c16f9c04c4a3683e976e89bc8503758fec146be61d36fa21c24acd700ca30",
-      "target_sha256": "a048b80be0f3ffc6acee53a2a84ed10d98681e9238229b07707808c6d39c4ccb",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "b2224bcea5dcb0e1d28156c2007c545991772d61d1c0972ea88466c6b06c18f9",
+      "target_sha256": "2c8390585047fa8190cbba49420d07bf83cbb6743dc8966140af37562961da3f",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "3f85789f2038a14e289d422476baf5b254e09f88656b0200b3bf117e719c9474",
-      "target_sha256": "6952afde00e310141d0cc157ceaa968802f02a9fe28edd27dbdd7eb5439525df",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "3b6f31b65bb4079fe010ebff1926ff5e18973b751a93c81645bc5659038eb3f0",
+      "target_sha256": "afe271ceae1d39a2643985eff7410b6e594d8a19676e81b16fff4889d2363b58",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "e32ce38d75dc24715559a5687e4c37bd6761cc959bee3e95fa6f4bb618df5ccd",
-      "target_sha256": "e3eab63b82d13428a617be0fd96db3c582fbdf5ff999f84dcceaa4c0936bc2bd",
-      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
+      "source_sha256": "666f46a6c0c9a4741c7ca97570f0f139d1e6a171890c54d132f48907b7480548",
+      "target_sha256": "7edeb99793ecb6b8b38fc1bc253dd3254c40fe6e34a07f8f4926d808d494dd3d",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -743,11 +743,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "1899be976b1d877251a75aa3c8e939d2e05284eacc6907e8e67b8490fab78946",
-      "target_sha256": "0a9254eec3b5e34d2947a13b75a43e8ca4d45f6b9acde472446d76c533b7141b",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "b6ddc386a1082c1e9e0c52ff4968e4294ae1d2f6eb2babc8d0f90cb457d01ccc",
+      "target_sha256": "a4770730f680418aa50eec37338a39fb77d29b323adcbf266416604d8eaeb84a",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -5414,29 +5414,29 @@
     {
       "source": "test/bedfines/README.md",
       "target": "test/bedfines/en/README.md",
-      "source_sha256": "f369019026dc12fa0738f3eacdcfad77b22c0233c3e2e3d1dd0f8b6b20e07048",
-      "target_sha256": "7560d755da6a756653045aeb4a59d79e406ae206ac35fa703398ed6cb8eb0315",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "769ceca380440dc3084994877d43c265395181781ce26cc096efa16496cc3bf4",
+      "target_sha256": "56561fd8782a4e70ccd15e58e121e429160a4990b96d4bcf1ba4af7a8c629728",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedfines/figs/result.png",
       "target": "test/bedfines/en/figs/result.png",
-      "source_sha256": "0ab89c2cadf9258fbacc33e948c14d99b9239e6a72616beb7da642a475908877",
-      "target_sha256": "1083650e653f56aa20bd71ffeb79b11a171bda96c8ab9f98bfa7cb3eea43e03a",
+      "source_sha256": "2d05bbc0790670c62a80ac92199f24556ce1a81eedc90f0f272aac0588774988",
+      "target_sha256": "4cddbf3a3a60ea10da90737a0569d3d6e6097ea1266591885ef476baba0b5c8c",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedfines/figs/setup.png",
       "target": "test/bedfines/en/figs/setup.png",
-      "source_sha256": "0d16ae25e03b4670dcf0c3503338de636db16f7114938863bc976ffc5b02503c",
-      "target_sha256": "5595565ebf1a55f5c2cf80d9ddb2bd8fa22768246d4ab5ef2934a2a292c38eda",
+      "source_sha256": "825281e0d51c9a2db4d73ab52456b9a6186194bc9cae148bcaf3bacd15e31318",
+      "target_sha256": "10d83d423ac602c33cfcbca71af79de81fa28c4481ab2666fb88b1de67a8195a",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedmix/README.md",
@@ -7691,29 +7691,29 @@
     {
       "source": "test/nhshelf/README.md",
       "target": "test/nhshelf/en/README.md",
-      "source_sha256": "154feed4bec5059990c81271a5c4121635fcd9d10d7bf0c7147ee05fde2b4264",
-      "target_sha256": "cf57ac9063813b2a9d6f4b58353bce3cbe5f45984bdf86f9fcc23fc47a9e5899",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "efe3a744270fbb770df7f2f2c336619dbab1533912ee7cf1d1a6855a9c5e6c49",
+      "target_sha256": "109796671ef581486876b7b43257072b306a4d419f082c74e1a4f6f1dd1f2842",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/fission.png",
       "target": "test/nhshelf/en/figs/fission.png",
-      "source_sha256": "9ab0b8428abb7ec94818eb222c2d37b0e4dbeedbe380fe4944b32eccd191d136",
-      "target_sha256": "9b61deb3b87cb4f77307abf554014202b81c9e710b75cdeef4201ca86bca9364",
+      "source_sha256": "1bfe615df80f2e4cba3b9eceba22155cbb2bc889f95942f3a42b4a6f4c1e2d5b",
+      "target_sha256": "58bf797089afb61aecbd0a01a49ced28cc15a6c02aea15e716da7c2b675c2d05",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/result_log.png",
       "target": "test/nhshelf/en/figs/result_log.png",
-      "source_sha256": "c630b9096fa2da2db9a650dfadb98c25fc4e93224970e53ced3ec39bf63c00f2",
-      "target_sha256": "3be4b6b68aa86e3205929dad903b2c3a987fea0fc4eee8cc42d23c6f727d999f",
+      "source_sha256": "8b57866d2cf25bd1bae5de98b7de78602c3b25c8231d342431d5440ba4aed14d",
+      "target_sha256": "099d4499ee4868fa6647e85fb2431416776cc3fb131b26cfbc4de9c2e72ac122",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/setup.png",
@@ -7934,11 +7934,11 @@
     {
       "source": "test/recordxy/README.md",
       "target": "test/recordxy/en/README.md",
-      "source_sha256": "87b07b05ca23302ccb8918e8bb7d0c2e0493d2367e136b32c208daebbf5ecd81",
-      "target_sha256": "9c146e06c10fc5e97ed71b99ac01e2ecc0beccfa22b30eb48abec22bd7bd6a85",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "c7376ecc564d24d9b6a1a0b9e2834ce5c6205e39f930faa6de7de2a6e80e926f",
+      "target_sha256": "ae2e2a4dab2db3b326ae119d0f677d8d100e9084dc8992e5c5815771240b24d3",
+      "reviewer": "Updated by the main session for the transect length definition (developer.md 163.6); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/recordxy/figs/result.png",

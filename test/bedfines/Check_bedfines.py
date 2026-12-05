@@ -14,7 +14,8 @@
 #     (6) bfeed(細粒 50 % の河床、掃流砂のみが動く(巻き上げなし)、容量給砂): 入口列
 #         (i = 1、水路の行)の |z − z0| と |sf − sf0| が TOL_FEED 未満(給砂は流入セルと
 #         同じ組成 = 入口の高さと在庫が固定)、0 <= sf <= sd、河床と在庫が動いている
-#         (細粒分が掃流砂に同伴)
+#         (細粒分が掃流砂に同伴)、全セルで |sf − 0.5 sd| < TOL_INV(L_a が土層厚より厚いので
+#         ff = sf/sd = 0.5 の組成で動き、組成が保たれる = 等移動度。developer.md §84.20)
 #   リスタート往復(mix と同じ設定の rt1 → rt2)と MPI の一致は Run.sh / Run_MPI.sh が cmp で見る
 import sys, struct, os, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -116,6 +117,8 @@ inv = min(min(sf), min(b - a for a, b in zip(sf, sd)))
 rep("(6c) bfeed 不変条件 0 <= sf <= sd", inv > -TOL_INV, "min(sf, sd - sf) = %.2e" % inv)
 rep("(6d) bfeed 河床と在庫が動いている(細粒分が掃流砂に同伴)", max(abs(a) for a in dz) > MIN_DZ and max(abs(a) for a in dsf) > MIN_DZ,
     "max|z-z0| = %.3e, max|sf-sf0| = %.3e" % (max(abs(a) for a in dz), max(abs(a) for a in dsf)))
+comp = max(abs(a - 0.5 * b) for a, b in zip(sf, sd))
+rep("(6e) bfeed 組成が保たれる(ff = sf/sd = 0.5 の等移動度)", comp < TOL_INV, "max|sf - 0.5 sd| = %.2e" % comp)
 
 # (5) off に Sf 出力がない
 rep("(5) off に Sf 出力なし", not glob.glob("result_off/Sf*.txt") and bool(glob.glob("result_all/Sf*.txt")),
