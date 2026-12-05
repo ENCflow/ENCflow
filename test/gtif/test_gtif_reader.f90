@@ -1,10 +1,10 @@
 !======================================================================
-! GeoTIFF リーダーの回帰テスト
+! GeoTIFF の読み書き(src/m_geotiff.f90)の回帰テスト
 !   - data_gtif/ : GDAL 生成の系統的変種(期待値は expected/)
 !   - data_user/ : QGIS / ArcGIS Pro の実出力サンプル(期待値は
 !                  expected_user/。README.md 参照)
-!   値のビット一致、未対応形式(Deflate=Phase 2、BigTIFF=Phase 4)の
-!   エラー停止、メタ情報(位置・CRS・nodata)を検査する。
+!   値のビット一致(無圧縮・PackBits・LZW・Deflate)、未対応形式(BigTIFF)と
+!   型の取り違えのエラー停止、メタ情報(位置・CRS・nodata)、書き込みの往復を検査する。
 !   実行は ./Run.sh(ビルドは同ディレクトリの Makefile)
 !======================================================================
 program test_gtif_reader
@@ -37,7 +37,7 @@ program test_gtif_reader
   call t_real("data_gtif/i32_none_strip.tif", "expected/i32.txt", 60, 48)
   call t_real("data_gtif/u8_none_strip.tif", "expected/u8.txt", 60, 48)
 
-  ! Deflate(Phase 2 で対応)
+  ! Deflate(zlib。src/m_geotiff_inflate.f90)
   call t_real("data_gtif/f32_deflate_strip.tif", "expected/f32.txt", 60, 48)
   call t_real("data_gtif/f32_deflate_pred3_tile.tif", "expected/f32.txt", 60, 48)
   call t_int("data_gtif/u16_deflate_tile.tif", "expected/u16.txt", 60, 48)
@@ -201,7 +201,7 @@ subroutine t_meta_gdal()
   end if
   call report("meta data_gtif/f32_none_strip.tif", ok, msg)
 
-  ! 未対応圧縮でもメタ情報は取れること(m_geoinfo の probe が使う)
+  ! 画素を復号せずにメタ情報だけを取れること(Deflate の画像で。m_geoinfo の probe が使う)
   call gtif_inquire("data_gtif/f32_deflate_strip.tif", info, stat, msg)
   ok = (stat == 0)
   if (ok) then

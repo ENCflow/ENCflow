@@ -1,7 +1,7 @@
 !======================================================================
-! m_geotiff: GeoTIFF リーダー(書き込みは Phase 3 で追加予定)
-!   対応範囲(docs/geotiff_plan.md §2, §8。QGIS/ArcGIS 産の1バンドを想定):
-!   - classic TIFF(BigTIFF は Phase 4)。両バイト順(II/MM)
+! m_geotiff: GeoTIFF の読み書き(書きは classic TIFF・無圧縮・1 バンド。gtif_write_real の注釈)
+!   読みの対応範囲(docs/geotiff_plan.md §2, §8。QGIS/ArcGIS 産の1バンドを想定):
+!   - classic TIFF(BigTIFF は未対応。§8 Phase 4 = 必要になってから)。両バイト順(II/MM)
 !   - 画素型: u8 / i16 / u16 / i32 / u32 / f32 / f64(1 バンドのみ)
 !   - 圧縮: 無圧縮 / PackBits / LZW / Deflate(zlib)
 !   - predictor: 1 / 2(水平差分)/ 3(浮動小数点)
