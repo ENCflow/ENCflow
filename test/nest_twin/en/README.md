@@ -108,11 +108,9 @@ Cn_max, h_max, V_max, Q_max) and the byte difference of all files are 0.
 | Case | Files compared | Bytes compared | Differing bytes | Output of Run.sh |
 |---|---|---|---|---|
 | wave | 26 | 40,331,791 | 0 | `nest_twin wave: IDENTICAL (26 files)` |
-| chichibu | 21 (15 at the top + 4 in `fluxes/` + 2 in `probes/`) | 907,549 | 0 | `nest_twin chichibu: IDENTICAL (17 files)` |
+| chichibu | 21 (15 at the top + 4 in `fluxes/` + 2 in `probes/`) | 907,549 | 0 | `nest_twin chichibu: IDENTICAL (21 files)` |
 
 - Both cases pass, and Run.sh prints `nest_twin (serial): verification PASS`.
-- The "17 files" printed by Run.sh is the number of top-level entries counted by `ls result_chichibu | wc -l`, which counts
-  the directories `fluxes/` and `probes/` once each. `diff -rq` compares 21 files, including the 6 inside them.
 - S of wave stays at 1.02101897412350 m (a closed tank; the volume is kept to all printed digits). h_max falls from
   2.0000 m to 1.2094 m in 8 s. S of chichibu at 60 min is 0.09998070987654 m (99.98 mm of the 100 mm of rain).
 - The screen output `Screen_twin.log` shows the 0.5 s rows of wave and the 10 min rows of chichibu interleaved; after wave

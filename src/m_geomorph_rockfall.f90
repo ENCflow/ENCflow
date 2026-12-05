@@ -112,8 +112,9 @@ module subroutine init_rockfall(gm, p, g, s, list)
     gm%rf%npass = max(1, nint(list%rf_rc / min(g%dx, g%dy)))
     allocate(gm%rf%zmin(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(gm%rf%zt(dcp%ish:dcp%ieh, dcp%js:dcp%je), source = 0.0)
-    call par_info("geomorph: rockfall free-face height over a window of " // itoa(gm%rf%npass) &
-                  // " cells (rf_rc = " // rtoa(list%rf_rc) // " m)")
+    call par_info("geomorph: rockfall free-face height over a window of " // itoa(2*gm%rf%npass + 1) &
+                  // " x " // itoa(2*gm%rf%npass + 1) // " cells (half-width " // itoa(gm%rf%npass) &
+                  // ", rf_rc = " // rtoa(list%rf_rc) // " m)")
   end if
   ! 崖錐に支えられた面(rf_fface >= 0。窓版が前提)
   gm%rf%face = (list%rf_fface >= 0.0)
