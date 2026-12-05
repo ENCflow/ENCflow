@@ -5477,11 +5477,11 @@
     {
       "source": "test/bedslide/README.md",
       "target": "test/bedslide/en/README.md",
-      "source_sha256": "265d95d6e90e8fa5b1869403094140700643c9e52f7bdfd5df73ab2be3d8c0ba",
-      "target_sha256": "74a5bea6c9f391fcc96fb70d416182e559fee07d1df7127ba5a26e1e2405d74c",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "f937e617842d0cefafd7a4cbcdcf83e07df0846d9b98e7c54d0398007a1dafe4",
+      "target_sha256": "6f170364fe3bf8b1706799aea83baa82efb8e321e0e29d471fb62bdf96690c72",
+      "reviewer": "Claude (AI assistant): ja/en compared section by section after the 5 s output change",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedslide/figs/bench.png",
@@ -5513,11 +5513,11 @@
     {
       "source": "test/bedslide/figs/tsunami.png",
       "target": "test/bedslide/en/figs/tsunami.png",
-      "source_sha256": "33e873496d542f0388c1f292085bb046439610981c416224f9a10aa7f4445cc8",
-      "target_sha256": "478057e00404e8103c081989cec9d89ecc61a1c84d3e1c8239e399ce806808f4",
+      "source_sha256": "c6129f10afcdb7aad8fa2a590aa7df53352bf7d1a697e445b6095b8e70b74534",
+      "target_sha256": "9d0486f0f8d4487f7adfe72068b628d387c5d8819d8b8a33447528b6987e8eb3",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bendloss/README.md",
