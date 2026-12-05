@@ -1830,13 +1830,13 @@ module subroutine apply_edge_flux(gm, g, s, dts)
           nlim = nlim + 1
         end if
         ! 河床の細粒分の帳簿(§84.10): このセルの流出に占める細粒分の割合 ff。
-        ! 交換層の組成 min(1, sf/L_a) から始め、細粒分の流出 <= sf、粗粒分の
+        ! 交換層の組成 min(1, sf/min(L_a, sd)) から始め、細粒分の流出 <= sf、粗粒分の
         ! 流出 <= sd − sf を満たす範囲に入れる(流出の総厚 tout <= sd は供給量
         ! 制限が保証するので両立する区間は空でない)
         if (have_sf) then
           ff = 0.0
           if (s%sf(i,j) > 0.0) then
-            ff = fines_avail(gm%fin, s%sf(i,j))
+            ff = fines_avail(gm%fin, s%sf(i,j), s%sd(i,j))
             tout = vout * gm%flv%fdon(i,j) * dts * gm%wrk%ainv * winv * gm%poroi
             if (tout > 0.0) then
               ff = min(ff, s%sf(i,j) / tout)

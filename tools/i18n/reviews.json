@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0bfe3daa05acefa20be3aed11ebcc28e897a45593fd914156538ff93849a4147",
-      "target_sha256": "ce6aad536fe4b06f90eafbc94110ddcc7338e5e647a3182ad345547eed1e16ac",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "3687ba17331a3e383e072827c0b1ab0bcebfb66457682fafc2a6966c889c49e2",
+      "target_sha256": "d1495da874c436f322b02a443c794e9d3c2e7ca2529972b4032ebe674aff4f36",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "767c16f9c04c4a3683e976e89bc8503758fec146be61d36fa21c24acd700ca30",
-      "target_sha256": "a048b80be0f3ffc6acee53a2a84ed10d98681e9238229b07707808c6d39c4ccb",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "b2224bcea5dcb0e1d28156c2007c545991772d61d1c0972ea88466c6b06c18f9",
+      "target_sha256": "2c8390585047fa8190cbba49420d07bf83cbb6743dc8966140af37562961da3f",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -743,11 +743,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "1899be976b1d877251a75aa3c8e939d2e05284eacc6907e8e67b8490fab78946",
-      "target_sha256": "0a9254eec3b5e34d2947a13b75a43e8ca4d45f6b9acde472446d76c533b7141b",
-      "reviewer": "Claude (Claude Code session; fluv_route rows, paragraphs and the test/fluvroute pages compared sentence by sentence in both versions; values, identifiers and links checked)",
+      "source_sha256": "b6ddc386a1082c1e9e0c52ff4968e4294ae1d2f6eb2babc8d0f90cb457d01ccc",
+      "target_sha256": "a4770730f680418aa50eec37338a39fb77d29b323adcbf266416604d8eaeb84a",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -5414,29 +5414,29 @@
     {
       "source": "test/bedfines/README.md",
       "target": "test/bedfines/en/README.md",
-      "source_sha256": "f369019026dc12fa0738f3eacdcfad77b22c0233c3e2e3d1dd0f8b6b20e07048",
-      "target_sha256": "7560d755da6a756653045aeb4a59d79e406ae206ac35fa703398ed6cb8eb0315",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "769ceca380440dc3084994877d43c265395181781ce26cc096efa16496cc3bf4",
+      "target_sha256": "56561fd8782a4e70ccd15e58e121e429160a4990b96d4bcf1ba4af7a8c629728",
+      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedfines/figs/result.png",
       "target": "test/bedfines/en/figs/result.png",
-      "source_sha256": "0ab89c2cadf9258fbacc33e948c14d99b9239e6a72616beb7da642a475908877",
-      "target_sha256": "1083650e653f56aa20bd71ffeb79b11a171bda96c8ab9f98bfa7cb3eea43e03a",
+      "source_sha256": "2d05bbc0790670c62a80ac92199f24556ce1a81eedc90f0f272aac0588774988",
+      "target_sha256": "4cddbf3a3a60ea10da90737a0569d3d6e6097ea1266591885ef476baba0b5c8c",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedfines/figs/setup.png",
       "target": "test/bedfines/en/figs/setup.png",
-      "source_sha256": "0d16ae25e03b4670dcf0c3503338de636db16f7114938863bc976ffc5b02503c",
-      "target_sha256": "5595565ebf1a55f5c2cf80d9ddb2bd8fa22768246d4ab5ef2934a2a292c38eda",
+      "source_sha256": "825281e0d51c9a2db4d73ab52456b9a6186194bc9cae148bcaf3bacd15e31318",
+      "target_sha256": "10d83d423ac602c33cfcbca71af79de81fa28c4481ab2666fb88b1de67a8195a",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bedmix/README.md",

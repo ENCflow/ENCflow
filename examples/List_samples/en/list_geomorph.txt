@@ -199,7 +199,7 @@
                             !   bed fines moved by bed load travel with it (equal
                             !   mobility)
   !fines_la = 0.05          ! exchange layer thickness L_a (m). Availability
-                            !   min(1, sf/L_a) (required)
+                            !   min(1, sf/min(L_a, sd)) (required)
   !fines_frac0 = 0.0        ! initial fraction of fines (sf = fraction x sd.
                             !   0 = coarse only = default, 1 = all fines)
 

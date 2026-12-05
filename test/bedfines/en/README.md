@@ -8,14 +8,16 @@ In computations that combine bed load and suspended load, this verification chec
 the fines in the bed (the part that moves as suspended load): entrainment is limited to this stock, and the fines move
 together with the bed load (equal mobility). A dam break in a closed box checks agreement with the run without the
 ledger, conservation of the totals of solids and fines, and that a purely coarse bed produces no suspended load; a
-straight channel checks that the stock of supplied fines equals the deposit and that capacity feed fixes the inlet. The
+straight channel checks that the stock of supplied fines equals the deposit, that capacity feed fixes the inlet, and that
+the bed load carries fines in proportion to the composition. The
 model is described in "Ledger of fines in the bed (f_bedfines)" of
 [Sediment and Landform Change](../../../docs/en/users_guide/geomorph.md).
 
 The configuration with 100 % fines matches the run without the ledger in every byte of the saved files; in the closed box
 the residual of the total solids is 0 and that of the fines is 2.2e-14 m³. In a coarse channel fed with fines, the stock
-equals the thickness of the deposit to within 2.9e-13 m, and with capacity feed the bed elevation and the stock at the
-inlet do not move at all.
+equals the thickness of the deposit to within 3.4e-13 m, and with capacity feed the bed elevation and the stock at the
+inlet do not move at all. In a channel with 50 % fines, the fraction of fines stays within 8.9e-16 of 0.5 in every cell,
+including the thin soil at the downstream end.
 
 ## Setup
 
@@ -26,8 +28,8 @@ inlet do not move at all.
 part $`s_f`$ is fines; entrainment E and settling D exchange only with $`s_f`$, and the bed load carries fines at the
 composition $`ff`$ of the supplying cell. $`s_f`$ is a split of the column thickness; there is no stratigraphy. (d) Plan
 of the straight channel and its boundaries. (e) Longitudinal profile of the soil thickness $`s_{d0}`$ and the initial
-stock $`s_{f0}`$ of the channel. In bfeed, $`s_{d0}`$ is thinner than the exchange layer $`L_a`$ = 10 m on the downstream
-ramp (columns 51–54).
+stock $`s_{f0}`$ of the channel. In bfeed, the exchange layer $`L_a`$ = 20 m is thicker than the soil in every cell, so
+the exchange layer is the whole soil.
 
 | Item | Box (off, all, mix, coarse, rt1 → rt2) | Channel (feed, bfeed) |
 |---|---|---|
@@ -49,7 +51,7 @@ ramp (columns 51–54).
 | coarse | the bed of mix made purely coarse (fines_frac0 = 0) | $`h_s`$ and $`s_f`$ stay exactly 0 while the bed moves (3) |
 | rt1 → rt2 | mix saved at 4 s and restarted | saved files byte-identical to mix |
 | feed | channel, purely coarse bed (fines_frac0 = 0, $`L_a`$ = 0.01 m), suspended load only, fines at concentration 0.002 in the inflow | the bed does not drop below its initial level, stock = deposit (4a)–(4c) |
-| bfeed | channel, 50 % fines ($`L_a`$ = 10 m), only bed load moves, mobile up to the upstream end, capacity feed (fluv_bcfeed = 1) | $`z`$ and $`s_f`$ fixed at the inlet, range of the stock, the bed and the stock move (6a)–(6d) |
+| bfeed | channel, 50 % fines ($`L_a`$ = 20 m), only bed load moves, mobile up to the upstream end, capacity feed (fluv_bcfeed = 1) | $`z`$ and $`s_f`$ fixed at the inlet, range of the stock, the bed and the stock move, the composition is kept (6a)–(6e) |
 
 `Run.sh` first generates the channel inputs (`zinit.txt`, `hinit.txt`, `sdinit.txt`, `sdfeed.txt`) with `make_init.py`
 (not tracked).
@@ -58,12 +60,14 @@ ramp (columns 51–54).
 
 **The ledger.** Each cell keeps, of its soil thickness $`s_d`$, the thickness of fines $`s_f`$, with
 $`0 \le s_f \le s_d`$. The initial value is $`s_{f0}`$ = fines_frac0 × $`s_{d0}`$. There is no vertical stratigraphy;
-$`s_f`$ is the total of the column. The fraction available for entrainment (availability) is set by a numerical mixing
-thickness $`L_a`$ (fines_la). The two-component ledger and the form of the availability are a simplification of
-ENCflow's own.
+$`s_f`$ is the total of the column. The fraction available for entrainment (availability) is the fraction of fines in
+the exchange layer, the top $`L_a`$ (fines_la, a numerical mixing thickness) of the soil, with the fines counted from the
+top of the exchange layer. In cells whose soil is thinner than $`L_a`$ the whole soil is the exchange layer (the
+non-erodible substrate below is not counted), and the availability is the composition $`s_f/s_d`$. The two-component
+ledger and the form of the availability are a simplification of ENCflow's own.
 
 ```math
-f = \min\left(1,\ \frac{s_f}{L_a}\right)
+f = \min\left(1,\ \frac{s_f}{\min(L_a,\ s_d)}\right)
 ```
 
 **Exchange with the suspended load.** The entrainment of the exchange equation of suspended load
@@ -110,15 +114,20 @@ rounding.
 ```
 
 **Special cases.** For each configuration, the following properties follow from the equations.
-- all ($`s_f = s_d = 10`$ m ≥ $`L_a`$): $`f = 1`$, and the limit by the stock equals the limit by the soil thickness.
-  The computation performs the same operations as without the ledger, and the results agree byte for byte.
+- all ($`s_f = s_d`$ = 10 m): $`f = 1`$ whatever the soil thickness, and the limit by the stock equals the limit by the
+  soil thickness. The computation performs the same operations as without the ledger, and the results agree byte for
+  byte.
 - mix ($`s_f`$ = 5 m ≫ $`L_a`$ = 0.05 m): $`f = 1`$, so $`ff`$ of the bed load is also 1 and the bed load carries only
   fines. The coarse part $`s_d - s_f`$ = 5 m does not move, and $`\Delta s_f = \Delta z`$.
 - coarse ($`s_f = 0`$): $`f = 0`$, so there is no entrainment and $`h_s`$ stays 0; $`ff = 0`$, so $`s_f`$ also stays 0.
 - feed: only the deposited fines can be entrained from the coarse bed, so the bed does not drop below its initial level,
-  and $`s_f = z - z_0`$.
-- bfeed: there is no entrainment ($`\tau_{*c}`$ = 100), and in the reach with $`s_{d0}`$ = 10 m,
-  $`ff \approx s_{f0}/L_a`$ = 0.5, so $`\Delta s_f \approx 0.5\,\Delta z`$ is expected (not judged).
+  and $`s_f = z - z_0`$. On the mobile columns ($`s_d \ge L_a`$), $`f = s_f/L_a < 1`$ while the stock is thinner than
+  $`L_a`$; on the columns with soil thickness 0 the deposited fines are the whole soil, so $`f = 1`$.
+- bfeed: there is no entrainment ($`\tau_{*c}`$ = 100), and $`L_a`$ = 20 m is thicker than the soil in every cell, so
+  $`f = s_f/s_d`$ everywhere. The initial composition is 0.5, and since $`t_{out} \le s_d`$,
+  $`s_f/t_{out} \ge 0.5 \ge 1 - (s_d - s_f)/t_{out}`$, so $`ff = 0.5`$ satisfies both limits. Every edge carries fines at
+  the fraction 0.5 (the capacity feed also enters at the composition of the inlet cell), so
+  $`\Delta s_f = 0.5\,\Delta z`$ keeps the composition, and $`s_f = 0.5\,s_d`$ holds in every cell apart from rounding.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -177,7 +186,8 @@ $`s_{f0} = 0.5\,s_{d0}`$ ($`s_{d0}`$ from `sdfeed.txt`).
 \min_{\text{all cells}}\left(s_f,\ s_d - s_f\right) > -10^{-12}
 ```
 
-are (6a)–(6c), and (6d) is $`\max\lvert z - z_0\rvert > 10^{-6}`$ and $`\max\lvert s_f - s_{f0}\rvert > 10^{-6}`$.
+are (6a)–(6c), (6d) is $`\max\lvert z - z_0\rvert > 10^{-6}`$ and $`\max\lvert s_f - s_{f0}\rvert > 10^{-6}`$, and (6e) is
+$`\max_{\text{all cells}}\lvert s_f - 0.5\,s_d\rvert < 10^{-12}`$.
 
 **Restart.** `Run.sh` compares `state.dat` and `geomorph_fines.dat` in `save_rt/`, restarted rt1 → rt2, with the saves of
 the straight mix run by `cmp` and requires them to be byte-identical. There is no comparison with a reference.
@@ -203,13 +213,14 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
 | (2d) | mix | $`\sum(s_f - s_{f0})`$ = −1.474 m·cell, $`\max h_s`$ = 4.908e-4 m | < −1e-6, > 1e-6 |
 | (2e) | mix | $`\max\lvert z\rvert`$ = 2.483e-3 m | > 1e-6 |
 | (3) | coarse | $`\max\lvert h_s\rvert`$ = 0, $`\max\lvert s_f\rvert`$ = 0, $`\max\lvert z\rvert`$ = 1.534e-3 m | = 0, = 0, > 1e-6 |
-| (4a) | feed | $`\min(z - z_0)`$ = 0.00e+00 | > −1e-12 |
-| (4b) | feed | $`\max\lvert s_f - (z - z_0)\rvert`$ = 2.88e-13 m | < 1e-9 |
-| (4c) | feed | $`\max s_f`$ = 5.869e-3 m | > 1e-6 |
+| (4a) | feed | $`\min(z - z_0)`$ = −1.53e-13 m | > −1e-12 |
+| (4b) | feed | $`\max\lvert s_f - (z - z_0)\rvert`$ = 3.36e-13 m | < 1e-9 |
+| (4c) | feed | $`\max s_f`$ = 5.874e-3 m | > 1e-6 |
 | (5) | off, all | `result_off/Sf*`: 0 files, `result_all/Sf*`: 3 files | 0 files, 1 or more |
 | (6a), (6b) | bfeed | at the inlet $`\max\lvert z - z_0\rvert`$ = 0.00e+00, $`\max\lvert s_f - s_{f0}\rvert`$ = 0.00e+00 | < 1e-9 |
 | (6c) | bfeed | $`\min(s_f, s_d - s_f)`$ = 0.00e+00 (cells with soil thickness 0) | > −1e-12 |
-| (6d) | bfeed | $`\max\lvert z - z_0\rvert`$ = 1.837e-2 m, $`\max\lvert s_f - s_{f0}\rvert`$ = 2.755e-2 m | > 1e-6 |
+| (6d) | bfeed | $`\max\lvert z - z_0\rvert`$ = 1.837e-2 m, $`\max\lvert s_f - s_{f0}\rvert`$ = 9.186e-3 m | > 1e-6 |
+| (6e) | bfeed | $`\max\lvert s_f - 0.5\,s_d\rvert`$ = 8.88e-16 m | < 1e-12 |
 | Restart | rt1 → rt2 | state.dat and geomorph_fines.dat byte-identical to mix | byte-identical |
 
 - **Box.** In off and all the bed and the suspended load have the same value in every cell, and
@@ -221,32 +232,29 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
   the split 0 < $`ff`$ < 1.
 - **coarse.** The bed load only moves sediment around inside the box: erosion of −0.320 m·cell balances deposition of
   +0.320 m·cell (not judged).
-- **feed.** Fines settle also on the non-erodible columns (soil thickness 0), and the stock thins downstream from 5.84 mm
-  at the inlet to 3.58 mm at the outlet (means of the 10 channel rows). The total stock is 2.487, 3.052 and 3.082 m·cell
-  at 10, 20 and 30 minutes (from the Sf output), growing by 1 % in the last 10 minutes. The stock is thinner than
-  $`L_a`$ = 10 mm, so the availability for re-entrainment is $`f \le`$ 0.59.
-- **The uniform reach of bfeed.** The inlet does not move at all, and in columns 4–50, in cells with
-  $`\lvert\Delta z\rvert`$ > 0.1 mm, $`\Delta s_f/\Delta z`$ = 0.488–0.500, close to the expected 0.5. The channel lowers
-  more downstream (−5.9 mm in column 50), and the lost sediment $`(1-\lambda)\sum(z - z_0)`$ = −1.014361519 m³ agrees in
-  all digits with the net outflow through the open boundaries in the log's ledger, 1.014361519 m³.
-- **The downstream ramp of bfeed (not judged).** In columns 51–54, $`s_{d0}`$ = 8–2 m is thinner than $`L_a`$ = 10 m,
-  and $`ff = s_f/L_a`$ = 0.4–0.1 is smaller than the composition $`s_f/s_d`$ = 0.5. The leaving bed load carries fewer
-  fines than the bed holds, so the fines increase by $`\Delta s_f`$ = +24.0 to +27.5 mm while the bed is eroded by
-  $`\Delta z`$ = −4.9 to −18.4 mm ($`s_f/s_d`$ reaches 0.518). The columns 55–60 with soil thickness 0 receive
-  0.022–0.024 mm of sediment with 10.3 % fines. The maxima of (6d) are values of these ramp cells, and since (6d) only
-  checks that things moved, it does not catch this bias.
+- **feed.** Fines settle on the mobile columns (columns 6–54), and the stock thins downstream from 5.86 mm in column 6
+  to 4.02 mm in column 54 (means of the 10 channel rows). The total stock is 2.205, 2.515 and 2.524 m·cell at 10, 20 and
+  30 minutes (from the Sf output), growing by 0.4 % in the last 10 minutes. The stock is thinner than $`L_a`$ = 10 mm,
+  and with the availability for re-entrainment $`f \le`$ 0.59, entrainment and settling are nearly in balance. This
+  $`f`$ means $`\beta C < C_{eq}`$, so on the columns with soil thickness 0 (1–5 and 55–60), where $`f = 1`$, entrainment
+  exceeds settling, and the stock stays at 0.8–3.4 μm.
+- **bfeed.** The inlet does not move at all, $`s_f = 0.5\,s_d`$ holds within 8.9e-16 m in every cell, and in cells with
+  $`\lvert\Delta z\rvert`$ > 0.1 mm, $`\Delta s_f/\Delta z`$ is 0.500000 to six digits. The channel lowers more downstream
+  (−5.9 mm in column 50, −4.9 to −18.4 mm on the downstream ramp, columns 51–54; the maxima of (6d) are ramp cells), and
+  the columns 55–60 with soil thickness 0 receive 0.022–0.024 mm of sediment with 50 % fines. The lost sediment
+  $`(1-\lambda)\sum(z - z_0)`$ = −1.014361519 m³ agrees in all digits with the net outflow through the open boundaries in
+  the log's ledger, 1.014361519 m³.
 
 ## Limitations
 
 - The ledger has no stratigraphy; fines buried under a thick coarse deposit are treated as available. Carrying fines
   with the bed load assumes equal mobility, with no selection by grain size, and the coarse side has one grain size.
-- $`f = \min(1, s_f/L_a)`$ divides by $`L_a`$, not by the soil thickness, so in cells with $`s_d < L_a`$ (such as a thin
-  soil on bedrock) both the entrainment and the fines in the bed load are underestimated relative to the composition
-  $`s_f/s_d`$, and fines stay behind (the ramp of bfeed). The results depend on $`L_a`$. The difference from general mixed
-  sizes is in developer.md §122.5.
-- mix has $`f = 1`$, so the criteria of the closed box do not check the split of the composition (0 < $`ff`$ < 1).
-  bfeed does not judge the value of the split ($`\Delta s_f \approx ff\,\Delta z`$) either; it only checks that things
-  moved.
+- The fines are counted from the top of the exchange layer, so in a soil thicker than $`L_a`$ the availability exceeds the
+  composition $`s_f/s_d`$ ($`f = 1`$ in mix). The results depend on $`L_a`$. How the availability is defined is in
+  developer.md §84.20.
+- mix has $`f = 1`$, so the criteria of the closed box do not check the split of the composition (0 < $`ff`$ < 1). bfeed
+  checks the split only for $`ff = 0.5`$ (6e); the split of the bed load in a soil thicker than $`L_a`$, where
+  $`f = s_f/L_a < 1`$, is not judged (feed exercises this path for the entrainment of suspended load).
 - No comparison with an analytic solution of the transport; only conservation, invariants and special cases are judged.
   The equilibrium and adaptation of the exchange of suspended load are checked in
   [test/suspend](../../suspend/en/README.md), bed load and bed change in [test/fluvial](../../fluvial/en/README.md), the
@@ -292,7 +300,8 @@ default build too, the Log of the 8 configurations with np = 2, 4 is recorded as
   how to use it and the parameters `f_bedfines`, `fines_la`, `fines_frac0`
 - [Sediment transport supplement](../../../docs/en/users_guide/sediment.md) §4 (exchange equation of suspended load),
   §8 (parameters and the basis of their defaults)
-- developer.md §84.10 (design and verification of the ledger), §122.5 (difference from the availability of mixed sizes)
+- developer.md §84.10 (design and verification of the ledger), §84.20 (capping the exchange layer of the availability at
+  the soil thickness), §122.5 (availability of mixed sizes)
 - docs/meander_plan.md §3.6c (study of the design of the ledger)
 - [test/suspend](../../suspend/en/README.md), [test/fluvial](../../fluvial/en/README.md),
   [test/sedfeed](../../sedfeed/en/README.md), [test/bedmix](../../bedmix/en/README.md),

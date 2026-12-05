@@ -7,8 +7,9 @@
 !   動く成分の厚さ」s%sf(m。0 <= sf <= sd。出力 Sf)を柱状量 1 枚で帳簿づけする。
 !   一般の混合粒径(交換層 × 粒径階)は採らない(方針 §0。遮蔽・露出関数なし)。
 !
-!   利用可能率 f = min(1, sf / L_a)(L_a = 交換層厚 fines_la。交換層に占める
-!   細粒分の割合とみなす):
+!   利用可能率 f = min(1, sf / min(L_a, sd))(L_a = 交換層厚 fines_la。交換層に占める
+!   細粒分の割合とみなす。土層が L_a より薄いセルでは土層の全体が交換層 = 組成 sf/sd。
+!   §84.20。実装は fines_avail):
 !     - 浮遊砂 E-D(calc_suspend): 浸食 E = f・w_f・C_eq、浸食量 <= sf。
 !       沈降・乾燥時の全量堆積は sd・sf を同じ Δz で増やす
 !     - 掃流砂・側岸侵食・崩落・容量給砂(apply_edge_flux): 細粒分は掃流砂と
@@ -88,13 +89,26 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 細粒分の利用可能率 f = min(1, sf / L_a)(§84.10)
+! 細粒分の利用可能率 f = min(1, sf / min(L_a, sd))(§84.10・§84.20)
+!   交換層は土層の上から厚さ L_a。土層が L_a より薄いセルでは土層の全体が交換層で、
+!   その下の非侵食の基盤は交換層に数えない(f_bedmix の交換層厚 min(L_a, sd) と同じ)。
+!   sd >= L_a のセルは min(1, sf・(1/L_a)) そのもの。sd < L_a のセルは土層の組成 sf/sd
+!   (土層が全部細粒分なら 1 = 帳簿なしと同じ浸食)。sf <= 0 は 0、丸めで sf >= sd
+!   (sd <= 0 を含む)は 1
 !----------------------------------------------------------------------
-module pure function fines_avail(fin, sf) result(f)
+module pure function fines_avail(fin, sf, sd) result(f)
   type(t_fines), intent(in) :: fin
-  real, intent(in) :: sf
+  real, intent(in) :: sf, sd
   real :: f
-  f = min(1.0, sf * fin%lainv)
+  if (sd >= fin%la) then
+    f = min(1.0, sf * fin%lainv)
+  else if (sf <= 0.0) then
+    f = 0.0
+  else if (sf >= sd) then
+    f = 1.0
+  else
+    f = sf / sd
+  end if
 end function
 
 
