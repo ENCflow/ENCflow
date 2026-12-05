@@ -6143,20 +6143,20 @@
     {
       "source": "test/curvature/README.md",
       "target": "test/curvature/en/README.md",
-      "source_sha256": "a968206e7cd6323a761797f5e379317279507237ab136a3484c87827233332b0",
-      "target_sha256": "c6972ea1ef209045a05df0ff1d84778bb71f3100c5f8cc77020854a28bd9fa63",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "b1ab8e1fbaae39f004203747a3f08e8af86571deccd1cdcf6cab39b66abc4b07",
+      "target_sha256": "8d0ad8c8721e12df5b7c7f21c7894ca3062f318076416bf956c69b9e8feb62f4",
+      "reviewer": "Claude (Claude Code session; items 3/4 now take the ODE at the same cell centres: definition, table rows 3/4, transition-shift and thickening bullets updated; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/curvature/figs/profile.png",
       "target": "test/curvature/en/figs/profile.png",
-      "source_sha256": "d33eaba069e5d50919f932459659056bec371731f2a34bce86387529c92ce2be",
-      "target_sha256": "bed7630a4334cdea0d9ae2feb3cb5d41ef55e8d703901b09ea533cf5fca822ef",
+      "source_sha256": "2d5faf0d886d4d61a93deedbfdd941c69506727e9b5aaff9c49ed91a3e8ea626",
+      "target_sha256": "01ef64a2c62d3233afc3f1210a1da77aaba26695098c2f1ce17454c25173885c",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/curvature/figs/setup.png",

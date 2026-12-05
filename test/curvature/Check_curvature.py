@@ -11,9 +11,10 @@
 #   (1) 等流(A) : 窓 WA の <h_t> が Voellmy 等流深 h_nA に相対 TOL_N 以内(両構成)
 #   (2) 等流(B) : 窓 WB(円弧の十分下流)の <h_t> が h_nB に相対 TOL_N 以内(両構成)。
 #                 曲率項は直線部では消えるため on/off の差 < TOL_SAME
-#   (3) 円弧上  : 窓 WC(円弧の接点 A+5m 〜 接点 B)の <h_t> が h_ode の窓平均に
-#                 相対 TOL_C 以内(両構成)
-#   (4) 効果    : 窓 WC の厚化 <h_t>(on) − <h_t>(off) が ODE の差の [RATIO_LO, RATIO_HI] 倍
+#   (3) 円弧上  : 窓 WC(円弧の接点 A+5m 〜 接点 B)にセル中心が入る列(x = 65.5〜93.5 m)の
+#                 <h_t> の平均が、同じセル中心での h_ode の平均に相対 TOL_C 以内(両構成)
+#   (4) 効果    : 窓 WC の厚化 <h_t>(on) − <h_t>(off) が、同じセル中心での ODE の差の
+#                 [RATIO_LO, RATIO_HI] 倍
 #   <h_t> は全行平均。斜面 A の流入の近くに行どうしの流動深の差が残る(区間 A の
 #   行ごとの平均で 22 %。原因は切り分けていない。README の結果)ので、行平均で
 #   1 次元解と比べる。斜面 B では行がそろう(行間の質量交換を凍結していた降伏の
@@ -119,8 +120,15 @@ def ode_profile(curv, x0, h0, x1, dx=0.01):
     return xs, hs
 
 
-def window_mean(xs, hs, w):
-    v = [hh for xx, hh in zip(xs, hs) if w[0] <= xx <= w[1]]
+def ode_cell_window_mean(xs, hs, w):
+    """ODE の解を、cell_window_mean と同じセル中心(区間 w に入る列)で取って平均する。
+    ode_profile は等間隔の刻みで積分するので、セル中心 xc の値は添字 round((xc − x0)/刻み) の点"""
+    x0, step = xs[0], (xs[-1] - xs[0]) / (len(xs) - 1)
+    v = []
+    for i in range(mi.NX):
+        xc = (i + 0.5) * mi.DX
+        if w[0] <= xc <= w[1]:
+            v.append(hs[int(round((xc - x0) / step))])
     return sum(v) / len(v)
 
 
@@ -155,10 +163,10 @@ ok = ok and okS
 ode = {}
 for name, curv in (("off", False), ("on", True)):
     xs, hs = ode_profile(curv, WA[0], hnA, WB[1])
-    ode[name] = window_mean(xs, hs, WC)
+    ode[name] = ode_cell_window_mean(xs, hs, WC)
     eC = abs(mean[name]["C"] - ode[name]) / ode[name]
     okC = eC < TOL_C
-    print("[%s] (3) 円弧上  : <h_t> = %.4f m vs ODE %.4f m (err %.2f%%, tol %.0f%%) : %s"
+    print("[%s] (3) 円弧上  : <h_t> = %.4f m vs ODE %.4f m(同じセル中心) (err %.2f%%, tol %.0f%%) : %s"
           % (name, mean[name]["C"], ode[name], 100 * eC, 100 * TOL_C, "PASS" if okC else "FAIL"))
     ok = ok and okC
 

@@ -11,8 +11,8 @@ terrain curvature to the load normal to the bed and so raises the yield friction
 ([Mixture flows](../../../docs/en/users_guide/massflow.md) §2).
 
 On the straight slopes, the depth averaged over all rows matches the Voellmy uniform-flow depth within 0.5 % in both
-configurations. On the arc, the window mean matches the ODE within 0.9 %, and the thickening by the curvature term
-(window mean 0.0103 m) is 1.02 times the ODE difference (0.0100 m). The criteria look only at the mean of all rows.
+configurations. On the arc, the window mean matches the ODE within 0.6 %, and the thickening by the curvature term
+(window mean 0.0103 m) is 1.02 times the ODE difference (0.0101 m). The criteria look only at the mean of all rows.
 On slope A, near the inflow, the depths of the rows differ by up to 69 %.
 
 ## Setup
@@ -141,8 +141,8 @@ with the computation of the same configuration.
 
 `Check_curvature.py` reads $`h_t = h + h_s`$ from `state.dat` of the final state (80 s), averages it over all 8 rows
 to $`\bar h_t(x)`$ and averages that over the columns whose cell centres lie in a window ($`\langle h_t\rangle_A`$ and
-so on). The window mean of the ODE, $`\langle h_{\mathrm{ode}}\rangle_C`$, is the mean of the points, 0.01 m apart,
-that lie in window C. The test passes when every item passes.
+so on). The window mean of the ODE, $`\langle h_{\mathrm{ode}}\rangle_C`$, is the mean of the ODE solution taken at the
+same cell centres (the 29 columns of window C, x = 65.5–93.5 m). The test passes when every item passes.
 
 **1. Uniform flow on slope A** (off, on).
 
@@ -192,9 +192,9 @@ spread in window A).
 | 1 window A (off, on) | 0.3172 m, 0.3172 m | $`h_{nA}`$ = 0.3188 m | 0.50 %, 0.50 % | 5 % | pass |
 | 2 window B (off, on) | 0.6375 m, 0.6375 m | $`h_{nB}`$ = 0.6376 m | 0.02 %, 0.02 % | 5 % | pass |
 | 2′ window B, on − off | 1.7e-5 m | 0 | 0.0026 % (the log prints 0.00 %) | 1 % | pass |
-| 3 window C (off) | 0.3878 m | ODE 0.3844 m | 0.88 % | 10 % | pass |
-| 3 window C (on) | 0.3981 m | ODE 0.3945 m | 0.92 % | 10 % | pass |
-| 4 thickening in window C | 0.0103 m | ODE 0.0100 m | r = 1.02 | 0.7–1.4 | pass |
+| 3 window C (off) | 0.3878 m | ODE 0.3859 m | 0.50 % | 10 % | pass |
+| 3 window C (on) | 0.3981 m | ODE 0.3960 m | 0.53 % | 10 % | pass |
+| 4 thickening in window C | 0.0103 m | ODE 0.0101 m | r = 1.02 | 0.7–1.4 | pass |
 
 - Straight slopes: the mean of all rows in window A is 0.50 % thinner than the uniform-flow depth in both
   configurations (the cause has not been isolated). In window B it is within 0.02 %. The difference between on and
@@ -202,14 +202,12 @@ spread in window A).
 - On the arc: the ENCflow transition rises about 0.4 m upstream of the ODE. The depth halfway between the uniform
   depths A and B (0.478 m) is reached at x = 92.70 m (off) and 91.31 m (on) in ENCflow, and at 93.10 m and 91.69 m
   in the ODE.
-  - Of the window C deviations, 0.88 % and 0.92 %, 0.37 % and 0.38 % come from the way the window means are taken.
-    `Check_curvature.py` averages the computation at the cell centres (29 columns, x = 65.5–93.5 m) and the ODE at
-    points 0.01 m apart over x = 65–93.58 m. Sampling the ODE at the cell centres gives 0.3859 m and 0.3960 m, and
-    the deviations become 0.50 % and 0.53 %.
+  - In window C, ENCflow is 0.50 % and 0.53 % thicker than the ODE mainly because of this shift. With the ODE moved
+    0.4 m upstream and taken at the same cell centres, ENCflow is instead 0.09 % and 0.08 % thinner.
   - ENCflow − ODE at the cell centres ranges from −0.0014 to +0.0046 m. The positive maximum (x = 93.5 m) nearly
     equals the product of the 0.4 m shift and the slope of the transition, 0.011 m/m (0.0044 m).
-- Thickening: in the window C mean, 0.0103 m in ENCflow and 0.0100 m in the ODE (ratio 1.02), 2.7 % and 2.6 % of the
-  depth in off. Sampling the ODE at the cell centres still gives a ratio of 1.02.
+- Thickening: in the window C mean, 0.0103 m in ENCflow and 0.0101 m in the ODE (ratio 1.02), 2.7 % and 2.6 % of the
+  depth in off.
   - The maximum is 0.0152 m at x = 92.5 m in ENCflow and 0.0154 m at the end of the arc (x = 93.58 m) in the ODE.
   - Below the arc the thickening decays: both give 0.0019 m at x = 120.5 m and 1e-4 m at x = 150.5 m. ENCflow and
     the ODE decay along the same curve.
