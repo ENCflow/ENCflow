@@ -115,7 +115,7 @@ dt is the proper remedy. The effect of the threshold is demonstrated in
 |---|---|---|
 | f_gravity_correction | 2 | steep-slope correction. 0: none, 1: effective gravity g cos²θ (Ni et al. 2019[^ni19]), 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth (uniform flow follows the along-slope equations; the default since 2026-11-05). No effect on gentle slopes (§5) |
 | f_exflux_reduction | 1 | suppression of excessive outflow. Prevents negative depths at fronts advancing over dry ground (keep on in computations with dry beds) (§5) |
-| f_hcap_upwind | 1 | edge depth. 0: mean of both cells, 1: the mean capped by the upwind depth (default), 2: the upwind depth itself (removes the spike at a bore front; required in non-hydrostatic cases with breaking or bores. It increases the outflow onto dry ground, so check ex_flux in inundation runs) (§3, [advection](advection.md) §5) |
+| f_hcap_upwind | 1 | edge depth. 0: mean of both cells (non-hydrostatic cases of dispersive waves without breaking or bores; [non-hydrostatic correction](nonhydrostatic.md) §8), 1: the mean capped by the upwind depth (default), 2: the upwind depth itself (removes the spike at a bore front; required in non-hydrostatic cases with breaking or bores. It increases the outflow onto dry ground, so check ex_flux in inundation runs) (§3, [advection](advection.md) §5) |
 | f_friction_fastmath | 0 | table approximation of h^(-4/3) in the friction term. 0: exact (default), 1-5: coarser and faster (relative error 2e-4 to 6%) (§8) |
 | p_diagratio | 2/(2+sqrt(2)) | share of the passage width given to the diagonal edges; the default makes the eight passage widths equal (normally no need to change) (§2) |
 

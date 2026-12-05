@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "6d2ac87ff31d68d1c02266c82773f094ab1474ee4e8c5bbca91237a64f4ec781",
-      "target_sha256": "58b9cdf8d2a12e57a7c5c92a420d0e8bbf19e590d41815aaa798e128d58283fe",
-      "reviewer": "Dated notes rewritten in present tense and the change table (§12) added by the main session; both languages compared side by side against developer.md §7, §91, §93, §148 and §148.1",
+      "source_sha256": "130d6d199792f74c057d365d9c636516618f3410f7d795e2550550bf1239657d",
+      "target_sha256": "3497234e8c3c781602b51150c759d3284180363c7e6fd412dee5bf2dd689dce9",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -428,11 +428,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "017d60d223fbb786df340f0bc321be836843fbca2ee3e5ea43840ad28b1a1cad",
-      "target_sha256": "34d37f3a26c60cba64c3066050ee878636f47ca5bc2c32a425579d3767d7a6b2",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "d9b24374e68cb862d16bd226e781cd6adfa40f9ee9ad42ffbc54198a321403da",
+      "target_sha256": "1d623d30649db8bffa7fee3d45ebe4ab29b79f88d89f5fd0b84e7796e665292d",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "3f85789f2038a14e289d422476baf5b254e09f88656b0200b3bf117e719c9474",
-      "target_sha256": "6952afde00e310141d0cc157ceaa968802f02a9fe28edd27dbdd7eb5439525df",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "3b6f31b65bb4079fe010ebff1926ff5e18973b751a93c81645bc5659038eb3f0",
+      "target_sha256": "afe271ceae1d39a2643985eff7410b6e594d8a19676e81b16fff4889d2363b58",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "e32ce38d75dc24715559a5687e4c37bd6761cc959bee3e95fa6f4bb618df5ccd",
-      "target_sha256": "e3eab63b82d13428a617be0fd96db3c582fbdf5ff999f84dcceaa4c0936bc2bd",
-      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
+      "source_sha256": "666f46a6c0c9a4741c7ca97570f0f139d1e6a171890c54d132f48907b7480548",
+      "target_sha256": "7edeb99793ecb6b8b38fc1bc253dd3254c40fe6e34a07f8f4926d808d494dd3d",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -7691,29 +7691,29 @@
     {
       "source": "test/nhshelf/README.md",
       "target": "test/nhshelf/en/README.md",
-      "source_sha256": "154feed4bec5059990c81271a5c4121635fcd9d10d7bf0c7147ee05fde2b4264",
-      "target_sha256": "cf57ac9063813b2a9d6f4b58353bce3cbe5f45984bdf86f9fcc23fc47a9e5899",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "efe3a744270fbb770df7f2f2c336619dbab1533912ee7cf1d1a6855a9c5e6c49",
+      "target_sha256": "109796671ef581486876b7b43257072b306a4d419f082c74e1a4f6f1dd1f2842",
+      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/fission.png",
       "target": "test/nhshelf/en/figs/fission.png",
-      "source_sha256": "9ab0b8428abb7ec94818eb222c2d37b0e4dbeedbe380fe4944b32eccd191d136",
-      "target_sha256": "9b61deb3b87cb4f77307abf554014202b81c9e710b75cdeef4201ca86bca9364",
+      "source_sha256": "1bfe615df80f2e4cba3b9eceba22155cbb2bc889f95942f3a42b4a6f4c1e2d5b",
+      "target_sha256": "58bf797089afb61aecbd0a01a49ced28cc15a6c02aea15e716da7c2b675c2d05",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/result_log.png",
       "target": "test/nhshelf/en/figs/result_log.png",
-      "source_sha256": "c630b9096fa2da2db9a650dfadb98c25fc4e93224970e53ced3ec39bf63c00f2",
-      "target_sha256": "3be4b6b68aa86e3205929dad903b2c3a987fea0fc4eee8cc42d23c6f727d999f",
+      "source_sha256": "8b57866d2cf25bd1bae5de98b7de78602c3b25c8231d342431d5440ba4aed14d",
+      "target_sha256": "099d4499ee4868fa6647e85fb2431416776cc3fb131b26cfbc4de9c2e72ac122",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhshelf/figs/setup.png",

@@ -78,7 +78,7 @@
 ### 非静水圧
 
 - 現行: [非静水圧補正の解説](users_guide/nonhydrostatic.md)。設計の正本は docs/nonhydrostatic_plan.md、決定の記録は [§69](developer/069.md)
-- 記録: [§69](developer/069.md)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)
+- 記録: [§69](developer/069.md)・[§69.11](developer/069.md)(test/nhshelf の非静水圧の構成のエッジ水深を両側平均に)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)
 
 ### 河道
 

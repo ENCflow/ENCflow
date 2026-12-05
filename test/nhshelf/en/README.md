@@ -7,15 +7,16 @@
 This check sends a solitary wave ($`a/H = 0.1`$) from a flat part of depth 1 m up a 1:20 slope onto a shelf of depth
 0.5 m and confirms, with the non-hydrostatic correction (bottom-slope terms on), that the wave splits into several waves
 on the shelf. It compares the number and heights of the waves on the shelf with the prediction of KdV soliton fission,
-side by side with runs without the bottom-slope terms and hydrostatic. The judgement of `./Run.sh` is a regression that
+side by side with runs without the bottom-slope terms, hydrostatic, and with the upwind edge depth. The judgement of `./Run.sh` is a regression that
 compares `Log.txt` with the reference. The method is described in
 [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) (bottom-slope terms in section 7).
 
-In the regression configuration (edge depth = upwind depth, `f_hcap_upwind = 2`) the wave does split into three crests on
-the shelf, but the leading crest keeps decreasing from 0.138 m at 40 s to 0.086 m at 120 s. KdV predicts a leading wave
-that grows toward 0.172 m. In a comparison run that changes only the edge depth to the two-sided mean (0), the leading
-crest grows to 0.204 m, and the second and third crests are close to the KdV prediction. The bottom-slope terms change the
-leading crest by 1 %. The hydrostatic run becomes a bore.
+In the regression configuration (edge depth = two-sided mean, `f_hcap_upwind = 0`) the wave splits into three crests on
+the shelf, and the leading crest grows to 0.204 m at 120 s (18 % above the KdV prediction of 0.172 m, and still growing).
+The second and third crests are close to the KdV prediction. In comparison runs that change only the edge depth to the
+mean capped by the upwind depth (the default 1) or to the upwind depth itself (2), the leading crest keeps decreasing from
+0.156 and 0.138 m at 40 s to 0.117 and 0.086 m at 120 s. The bottom-slope terms change the leading crest by −5.8 %. The
+hydrostatic run becomes a bore.
 
 ## Setup
 
@@ -34,22 +35,23 @@ wave on the shelf, drawn as steps of cell values. The half width at half maximum
 | Boundaries | walls on all four sides |
 | Initial state | solitary wave a = 0.1 m (a/H₁ = 0.1), crest at x₀ = 50 m (user routine `wave_solitary`) |
 | Non-hydrostatic | one-layer non-hydrostatic correction, bottom-slope terms (`f_nh_slope = 1`), CG (`nh_tol = 1e-6`) |
-| Edge depth | upwind depth (`f_hcap_upwind = 2`) |
+| Edge depth | two-sided mean (`f_hcap_upwind = 0`); the hydrostatic `param_h.txt` uses the upwind depth (2) |
 | Time step | Δt = 0.02 s, adaptive Runge–Kutta |
 | Duration | 120 s (the leading wave travels about 240 m on the shelf) |
 | Record points | x = 110 m (P1, before the slope), 200 m (P2) and 300 m (P3) on the centre row; every 0.02 s |
 | Output | `Log.txt` every 1 s, depth maps every 10 s |
 
-There are three configurations and one comparison run. `./Run.sh` runs only `param.txt`. All three params use the upwind
-edge depth (`f_hcap_upwind = 2`): the setting that makes the hydrostatic configuration a bore is applied to the
-non-hydrostatic configurations as well.
+There are three configurations and two comparison runs. `./Run.sh` runs only `param.txt`. The two non-hydrostatic params
+use the two-sided mean for the edge depth (`f_hcap_upwind = 0`), so that numerical diffusion does not trim the narrow
+waves that grow by dispersion. The hydrostatic `param_h.txt` uses the upwind depth (2) so that the wave on the shelf
+becomes a bore.
 
 | Configuration | Difference | Judgement |
 |---|---|---|
 | `param.txt` | non-hydrostatic, bottom-slope terms on | `Log.txt` compared with the reference |
 | `param_v1.txt` | non-hydrostatic, no bottom-slope terms (`f_nh_slope = 0`) | none (figures and table) |
-| `param_h.txt` | hydrostatic (`f_nonhydrostatic = 0`) | none (figures and table) |
-| two-sided-mean run (`result_hc0/`) | `param.txt` with `f_hcap_upwind` set to 0; no param file is kept (made in How to run) | none (figures and table) |
+| `param_h.txt` | hydrostatic (`f_nonhydrostatic = 0`), edge depth = upwind depth (`f_hcap_upwind = 2`) | none (figures and table) |
+| upwind-depth runs (`result_hc1/`, `result_hc2/`) | `param.txt` with `f_hcap_upwind` set to 1 (the default) and 2; no param files are kept (made in How to run) | none (figures and table) |
 
 ## Theory
 
@@ -142,27 +144,34 @@ wall passes again at about 100 s.
 
 | Configuration | Crests on the shelf | Leading crest (m) | 2nd (m) | 3rd (m) | Largest leading crest (m) | Reflection at P1 (m) |
 |---|---:|---:|---:|---:|---|---:|
-| non-hydrostatic, slope terms on (`param.txt`) | 3 | 0.0861 | 0.0445 | 0.0125 | 0.138 (40 s) | 0.0055 |
-| non-hydrostatic, no slope terms (`param_v1.txt`) | 3 | 0.0871 | 0.0445 | 0.0126 | 0.141 (40 s) | 0.0056 |
+| non-hydrostatic, slope terms on (`param.txt`) | 3 | 0.2037 | 0.0647 | 0.0122 | 0.204 (120 s) | 0.0056 |
+| non-hydrostatic, no slope terms (`param_v1.txt`) | 4 | 0.2163 | 0.0635 | 0.0113 | 0.216 (120 s) | 0.0057 |
 | hydrostatic (`param_h.txt`) | 1 | 0.0572 | — | — | 0.115 (20 s) | 0.0048 |
-| non-hydrostatic, two-sided mean (`result_hc0/`) | 3 | 0.2037 | 0.0647 | 0.0122 | 0.204 (120 s) | 0.0056 |
+| non-hydrostatic, capped by the upwind depth (`result_hc1/`) | 3 | 0.1171 | 0.0480 | 0.0124 | 0.156 (40 s) | 0.0056 |
+| non-hydrostatic, upwind depth (`result_hc2/`) | 3 | 0.0861 | 0.0445 | 0.0125 | 0.138 (40 s) | 0.0055 |
 | KdV soliton fission (theory) | 3 | 0.172 | 0.066 | 0.010 | — | — |
 
 The crests are counted at t = 120 s along the centre row as maxima with $`\eta > 0.01`$ m on the shelf (x > 135 m); maxima
 within 2 m are merged into the higher one (as in `Fission.py`). The reflection at P1 is the largest surface over 22–40 s.
 
-- In the regression configuration, the leading crest rises to 0.138 m (40 s) after passing the slope and then keeps
-  decreasing on the shelf, to 0.086 m at 120 s. It falls below the incident height of 0.1 m, the opposite direction to the
-  KdV prediction (growth toward 0.172 m).
-- In the two-sided-mean run, the leading crest keeps growing to 0.204 m (still growing at 120 s). The second and third
-  crests (0.065 and 0.012 m) are close to the KdV prediction (0.066 and 0.010 m), and the leading crest exceeds the
-  prediction by 18 %. KdV is a weakly nonlinear approximation, and $`\eta/H_2`$ on the shelf is not small (0.2–0.4).
-- The two runs differ only in the edge depth. The upwind depth makes the mass flux of the continuity equation first-order
-  upwind, and its numerical diffusion is likely what trims the narrow leading wave (half width at half maximum 3.5 cells).
-- The bottom-slope terms change the leading crest by −1.1 % (0.0861 against 0.0871 m) and the second crest by 0.
+- In the regression configuration (two-sided mean), the leading crest keeps growing to 0.204 m (still growing at 120 s).
+  The second and third crests (0.065 and 0.012 m) are close to the KdV prediction (0.066 and 0.010 m), and the leading
+  crest exceeds the prediction by 18 %. KdV is a weakly nonlinear approximation, and $`\eta/H_2`$ on the shelf is not
+  small (0.2–0.4).
+- With the edge depth capped by the upwind depth (the default 1), the leading crest rises to 0.156 m (40 s) after passing
+  the slope and then keeps decreasing on the shelf, to 0.117 m at 120 s. With the upwind depth itself (2) it decreases
+  from 0.138 m (40 s) to 0.086 m, below the incident height of 0.1 m. Both go in the opposite direction to the KdV
+  prediction (growth toward 0.172 m).
+- The three runs differ only in the edge depth. The upwind depth (2) makes the mass flux of the continuity equation
+  first-order upwind, and the cap (1) makes it upwind only on edges where the two-sided mean exceeds the upwind depth
+  (edges whose upwind side is shallower). Their numerical diffusion is likely what trims the narrow leading wave (half
+  width at half maximum 3.5 cells).
+- The bottom-slope terms change the leading crest by −5.8 % (0.2037 against 0.2163 m) and the second crest by +1.9 %
+  (0.0647 against 0.0635 m). Without the slope terms, four maxima are counted (the fourth is a 0.011 m maximum 4 m behind
+  the second crest, close to the counting threshold of 0.01 m).
 - The hydrostatic run becomes a triangular wave with a steep front (a bore) on the shelf, with a single crest.
-- The reflection from the slope is 5.5 mm at P1 (5.5 % of the incident wave), and 4.8 mm for the hydrostatic run. The
-  "largest $`\lvert\eta\rvert`$ at 135–150 m" printed by `Fission.py` (0.8 mm) is what remains on the shelf just east of the
+- The reflection from the slope is 5.6 mm at P1 (5.6 % of the incident wave), and 4.8 mm for the hydrostatic run. The
+  "largest $`\lvert\eta\rvert`$ at 135–150 m" printed by `Fission.py` (0.9 mm) is what remains on the shelf just east of the
   slope at 120 s, not the reflection.
 
 ![Results: the judged values of Log.txt compared with the reference](figs/result_log.png)
@@ -182,10 +191,12 @@ from the reference for each column (in units of the last printed digit). The gre
 - The number and heights of the waves on the shelf are only compared with the values of the Theory section; they are not
   judged. The regression looks at the domain maxima and the mean depth in `Log.txt`, and the waves on the shelf do not
   even show up in h_max.
-- Because the regression configuration uses the upwind edge depth, the leading wave does not grow as KdV predicts. What
-  the reference keeps is the result of this setting, not a reproduction of the physics of fission. The users guide calls
-  the upwind depth necessary for non-hydrostatic runs with breaking or bores (section 6); its trimming of short waves that
-  grow by dispersion is a trade-off that users need to check for each computation.
+- With the upwind edge depth (the default 1 and 2), the leading wave does not grow as KdV predicts and decays on the
+  shelf (the comparison runs). The regression configuration uses the two-sided mean, but the users guide calls the upwind
+  depth (2) necessary for non-hydrostatic runs with breaking or bores (section 6). Its trimming of short waves that grow by
+  dispersion is a trade-off that users need to check for each computation.
+- With the two-sided mean the leading crest is still growing at 120 s; the height it settles at is not checked by this
+  case.
 - The half width at half maximum of the leading wave is 3.5 cells, a narrow wave for this grid. Convergence with other
   grids is not checked by this case.
 - The incident solitary wave is given by the classical formula, so in the one-layer model, whose dispersion is weaker, it
@@ -204,8 +215,10 @@ make
 ./Run_MPI.sh 2            # MPI (2 ranks; 4 ranks with ./Run_MPI.sh 4)
 ./encflow param_v1.txt    # no slope terms (writes result_v1/; about 14 min of CPU; not judged)
 ./encflow param_h.txt     # hydrostatic (writes result_h/; about 8 min of CPU; not judged)
-sed -e 's/^ *f_hcap_upwind = 2.*/  f_hcap_upwind = 0/' -e "s/'result'/'result_hc0'/" param.txt > param_hc0.txt
-./encflow param_hc0.txt   # two-sided mean (writes result_hc0/; about 17 min of CPU; not judged)
+sed -e 's/^ *f_hcap_upwind = 0.*/  f_hcap_upwind = 1/' -e "s/'result'/'result_hc1'/" param.txt > param_hc1.txt
+./encflow param_hc1.txt   # capped by the upwind depth = the default (writes result_hc1/; about 17 min of CPU; not judged)
+sed -e 's/^ *f_hcap_upwind = 0.*/  f_hcap_upwind = 2/' -e "s/'result'/'result_hc2'/" param.txt > param_hc2.txt
+./encflow param_hc2.txt   # upwind depth (writes result_hc2/; about 17 min of CPU; not judged)
 ./Fission.py              # positions and heights of the crests on the shelf (result, result_v1, result_h; result directories can be given as arguments)
 python3 Fig.py            # draws Figures 1-3 into figs/ (English version: python3 Fig.py en, into en/figs/)
 ```
@@ -215,7 +228,7 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 
 | File | Content |
 |---|---|
-| `param.txt` | parameters of the regression case (non-hydrostatic, bottom-slope terms on) |
+| `param.txt` | parameters of the regression case (non-hydrostatic, bottom-slope terms on, two-sided mean edge depth) |
 | `param_v1.txt`, `param_h.txt` | runs for comparison (no slope terms, hydrostatic) |
 | `Run.sh`, `Run_MPI.sh` | run and comparison with the reference |
 | `reference/` | the `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
@@ -227,7 +240,8 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md), section 7 — bottom-slope terms (Version 2); section 3 — the solver and the OpenMP caveat
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — list of `f_nh_slope` and `f_hcap_upwind`
-- developer.md §69.5 (bottom-slope terms and this case), §68.7 (upwind edge depth)
+- developer.md §69.5 (bottom-slope terms and this case), §69.11 (two-sided mean edge depth for the non-hydrostatic
+  configurations), §68.7 (upwind edge depth)
 - [test/nhbore](../../nhbore/en/README.md) (soliton fission over a flat bed), [test/nhsolitary](../../nhsolitary/en/README.md),
   [test/nhbreak](../../nhbreak/en/README.md)
 
