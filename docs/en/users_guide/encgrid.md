@@ -520,8 +520,9 @@ Note the following when using the time centering.
 - The values of the previous step are saved in the restart files only when the flag is on. A restarted run agrees
   with an uninterrupted one ([Restart](restart.md)).
 - It adds 2 arrays of the size of the cells and 1 array of the size of the edges (4 components), and one sweep over
-  the cells and one over the edges per step (the computing time rises by 4 % in test/wave and 0.3 % in test/dambreak,
-  within the scatter of the repeated measurements (up to 12 % of the mean); developer.md §166.6).
+  the cells and one over the edges per step. The computing time (1 thread) rises by 3.5 % in test/wave. In
+  test/dambreak, in the non-hydrostatic test/nhwave and in test/chichibu (a catchment with wetting and drying), the
+  rise is smaller than the scatter of the measurement (±1 to 3 %) and cannot be seen (developer.md §166.6).
 - The accuracy has been checked for linear waves on a uniform current (test/nhcurrent) and for the dependence of the
   wave height on the time step for solitary waves (test/nhsolitary) and undular bores (test/nhbore). Combinations with
   other features have been checked only in that the 134 existing verification cases, run with the time centering (129 of
