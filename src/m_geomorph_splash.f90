@@ -51,7 +51,8 @@
 !   2パス構造(MPI 規約): eval_splash が時刻 n の z(近傍参照)から
 !   侵食深 gm%spl%fx を評価し(debris の適用より前に呼ぶ=全プロセスが
 !   時刻 n の z を見る)、apply_splash が局所適用する(debris の後)。
-!   これにより帯界面でランク数に依存しない。
+!   これにより帯界面でランク数に依存しない。評価の頭打ち(土層厚・侵食基準面)は
+!   適用時に debris の後の sd・z で取り直す(同じ更新で崩れたセルの岩盤を削らない。§48.9)。
 !
 !   積み残し(§48。Phase 2: 風向依存の雨滴項 Φ_A(θ_wind)、
 !   Phase 3: 容量式の堆積 D = max(0, ΣQs − Qc)/δ²(D8 経路))
@@ -397,7 +398,12 @@ module subroutine apply_splash(gm, g, s)
   do j = dcp%js, dcp%je
     rsum(j) = 0.0
     do i = g%wx(1,j), g%wx(2,j)
-      fx = gm%spl%fx(i,j)
+      ! 評価(eval_splash)の頭打ちは時刻 n の sd・z で取っている。同じ更新の debris
+      ! (斜面崩壊の流動化・土石流の侵食)が土層や地表を下げたセルでは、適用時の状態で
+      ! 取り直す: 残った土層まで(岩盤は削らない)、侵食基準面まで(§48.9)。debris が
+      ! なければ評価の値のまま(fx <= sd、fx <= z − spl_zbase)
+      fx = min(gm%spl%fx(i,j), max(s%sd(i,j), 0.0))
+      if (gm%szbase > -9000.0) fx = min(fx, max(s%z(i,j) - gm%szbase, 0.0))
       ! 張り出し量(rf_uc): 脚部(前回更新のフラグ)でなければ 0 に戻す(侵食の有無によらず)
       if (gm%rf%uc > 0.0) then
         if (gm%rf%ftf(i,j) <= 0.5) gm%rf%u(i,j) = 0.0

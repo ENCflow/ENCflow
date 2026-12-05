@@ -9,16 +9,24 @@
 #   (1) 固結:   relief(final)/relief(init) >= 1.15(谷の成長)
 #   (2) 未固結: relief(final)/relief(init) <= 0.9(谷が維持されない)
 #   (3) 両構成: 台地の内部(列 1〜6、x <= 12 m)は無傷(|Δz| < 0.05 m)
-#   (4) 両構成: 侵食の下限が有界(z >= -1.5。sd0 = 1.3。未固結では崩落土砂の
-#       移動で z − sd が厳密不変でない分の余裕)
+#   (4) 両構成: 岩盤の面より下を削らない(z_end >= z_0 − sd0 − 1e-4 m。sd0 = 1.3。
+#       岩盤の面 z − sd は侵食・崩壊・堆積で動かない。1e-4 m は Z ファイルの印字
+#       (小数 4 桁)の丸めの分)
 import sys
 import numpy as np
+
+SD0 = 1.3      # 初めの土層厚(param の sd0。その下は削れない岩盤)
 
 def relief(z):
     """崖面帯(列平均標高が台地と平地の間)の y 方向起伏の平均"""
     cols = [c for c in range(z.shape[1]) if 0.5 < z[:, c].mean() < 8.5]
     assert cols, "no cliff-zone columns found"
     return float(np.mean([z[:, c].std() for c in cols]))
+
+def above_bedrock(z0, z1):
+    """z_end − (z_0 − sd0) の最小(m)。印字どうしの差を 1e-4 m の整数倍に丸めて、
+    浮動小数の誤差で境目の値が判定を割らないようにする"""
+    return float(np.rint((z1 - (z0 - SD0)) * 1e4).min()) * 1e-4
 
 rc = 0
 def check(name, ok, detail):
@@ -40,9 +48,11 @@ dpl = np.abs(zl0[:, :6] - zl1[:, :6]).max()
 check("plateau interior intact (coherent)", dpc < 0.05, "max|dz| = %.4f m" % dpc)
 check("plateau interior intact (loose)", dpl < 0.05, "max|dz| = %.4f m" % dpl)
 
-check("erosion bounded (coherent)", zc1.min() >= -1.5,
-      "zmin = %.2f" % zc1.min())
-check("erosion bounded (loose)", zl1.min() >= -1.5,
-      "zmin = %.2f" % zl1.min())
+bc = above_bedrock(zc0, zc1)
+bl = above_bedrock(zl0, zl1)
+check("no erosion below the bedrock surface (coherent)", bc >= -1e-4,
+      "min(z - (z0 - %.1f)) = %.4f m >= -0.0001 m" % (SD0, bc))
+check("no erosion below the bedrock surface (loose)", bl >= -1e-4,
+      "min(z - (z0 - %.1f)) = %.4f m >= -0.0001 m" % (SD0, bl))
 
 sys.exit(rc)
