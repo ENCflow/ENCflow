@@ -171,7 +171,7 @@
 ### 公開・文書・言語
 
 - 現行: docs/multilingual.md(多言語化の規約)・[§34](developer/034.md)(公開体制と言語方針)・[§35](developer/035.md)(利用者向け文書の構成)・本書の「引用と記録のしかた」と [§116](developer/116.md)(開発記録と引き継ぎメモの分割と書き方)
-- 記録: [§34](developer/034.md)・[§35](developer/035.md)・[§105](developer/105.md)(浅水方程式の入門ページ)・[§116](developer/116.md)・[§35.19](developer/035.md)(検証ケースの README の様式と、図・数式の検査 testfigs・math)・[§35.20](developer/035.md)(図の保留の一覧を外した。移行のための保留の一覧は空になったら外す)・[§35.22](developer/035.md)(検証ケースの注釈・docstring の誤りと古い記述を直した。値は README と記録からだけ取る)
+- 記録: [§34](developer/034.md)・[§35](developer/035.md)・[§105](developer/105.md)(浅水方程式の入門ページ)・[§116](developer/116.md)・[§35.19](developer/035.md)(検証ケースの README の様式と、図・数式の検査 testfigs・math)・[§35.20](developer/035.md)(図の保留の一覧を外した。移行のための保留の一覧は空になったら外す)・[§35.22](developer/035.md)(検証ケースの注釈・docstring の誤りと古い記述を直した。値は README と記録からだけ取る)・[§35.23](developer/035.md)(検証ケースの表示と片付けを直した。逐次の複製との比較を黙って飛ばす Run_MPI.sh は未決)
 
 ### 例題・教材・データ
 
