@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "26600261555cc0b425e1760d64d0c4abcc8fd78b3ee7b699b478ba7a634fc2b3",
-      "target_sha256": "784d06c48470022134ffa4cba8264fa9c3e7f580816c2638044d9e81f89e3f73",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "85665f148fda62f70b4868ab3f014a0abae5925b7af8b6f1f3c13de89994a9ff",
+      "target_sha256": "8c2d3daf2dbb245e16fc89cab2f01fd965985c90231773d9122716ce0007fb8e",
+      "reviewer": "Claude (Claude Code session; the test/volcano benchmark value changed to the 8-direction relative 3.7e-5; both passages compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "1a373a4b33d778546072aaeeb8996471b864f06946b9ab4f00e3743dc2ead56f",
-      "target_sha256": "3dc58682db47ce0a91b70a816fac86243514591a70a5d937adfa04f4202b5d88",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "6a7e00baa46f8ba9c5d108c82496f91a4b5d5902369aef31fc682ff18bfaa01d",
+      "target_sha256": "6b1f69698b944b235479e24f28386b97d44e65630373ef9f4826fedaa8243c2b",
+      "reviewer": "Claude (Claude Code session; test/volcano row of the verification table now gives the 8-direction value; both rows compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -8951,20 +8951,20 @@
     {
       "source": "test/volcano/README.md",
       "target": "test/volcano/en/README.md",
-      "source_sha256": "d9c7deefcd51d5395f19441a1fd31ce7a6f3b6ac2c997617e902065760092654",
-      "target_sha256": "1a4af134590a33ee95179f45dc75b4c752b37c318c8db4efb7652c2c369dd4d9",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "1b9543013dbf25536a64c7ad9ec0886ba35ec17f2ae51c2f616b173a7bb36de6",
+      "target_sha256": "eca769664d3b28ff6a9a4c5b63cc4913112e05d77b866b713bbd7446bfbe1003",
+      "reviewer": "Claude (Claude Code session; configuration 1 now runs with the default 8 directions: summary, setup table and figure caption, item values, bullets and the 4-neighbour limitation updated; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/volcano/figs/setup.png",
       "target": "test/volcano/en/figs/setup.png",
-      "source_sha256": "ca673658ebc11b2a62bd0e41b37faff3c9ce1a99ee389a1c26509bdeadb3e13e",
-      "target_sha256": "4e317c4c4200dcb7aa90bee15e36dbd1272585cc82665e37aa31a329ca58f099",
+      "source_sha256": "309130c3a02036ba76af5a3d4abece0c4597522e01c9c701b05b13cc10c00f9e",
+      "target_sha256": "e25eb72a68b5caaedb4289bba01aa385f9f53b5a1e6dd3a7e6ba8efe82696339",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/volcano/figs/tauy.png",
@@ -8978,11 +8978,11 @@
     {
       "source": "test/volcano/figs/voellmy.png",
       "target": "test/volcano/en/figs/voellmy.png",
-      "source_sha256": "e6d467a47dfcdcbd96ffc4110c9710bd6f3514da4f3d6ba9a2543c228ae8de48",
-      "target_sha256": "5cfbb0d20cc8e2c63ca514c9932bfd1d87c28673202d08c7e13dc49856737930",
+      "source_sha256": "a05e89df074d125038514327d61318860208d1d0d0fad34a8075c542d39ef1ec",
+      "target_sha256": "66127bf580953aa5e97cea17e04a7a5a52c34b978221e56b1bdad478206bfbac",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/vshaped/README.md",

@@ -303,7 +303,7 @@ snow is fixed into the terrain by f_dbstop. Panel (b) summarizes the setup below
   solid ledger at machine precision; for a sheet released at once on a uniform slope, the velocity and flow
   depth with the velocity-proportional law, Hungr's law, the minimum flow depth, and with and without the
   momentum switch are within 0.5 % of the solutions of the ordinary differential equations). The Voellmy steady uniform-flow
-  analytic benchmark (agreement to a relative 2.3e-6) is continuously tested in
+  analytic benchmark (agreement to a relative 3.7e-5) is continuously tested in
   [test/volcano](../../../test/volcano/en/README.md) configuration 1 (the same
   resistance law). A worked example is
   [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md) (an avalanche down a gully: how the
