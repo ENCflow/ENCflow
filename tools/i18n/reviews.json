@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "7dc8571b006a942030da3ad2b2c0cac45771100cb04df5c672ebfa8bb7107d76",
-      "target_sha256": "6e99feb88e2ea75ff265d8718f1ba4b004c96f0bcb79e4259fbbba6497005842",
-      "reviewer": "Updated by the main session for the splashslide checks on the initial cliff-face columns (developer.md 48.10); ja/en compared line by line",
+      "source_sha256": "411fbf548825bf20f1371b2a67a48e96d1e2bdd8210baa9a5f5db3d2079cf2ac",
+      "target_sha256": "be3ea7013f63b73a9d8c231a1a0cbb24262dcfa7e515f0d036ebe3aad709186d",
+      "reviewer": "Updated by the main session: the equilibrium check of test/suspend now includes the slope-shear factor in tau* (developer.md 19.14); ja/en compared",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -8690,20 +8690,20 @@
     {
       "source": "test/suspend/README.md",
       "target": "test/suspend/en/README.md",
-      "source_sha256": "1fe5ea0b5167891eeca7954e1ed7583834fbc1f68d96f0c2b33681bc83136bd8",
-      "target_sha256": "e0fd8099fe17e3fb019dd7eb254f8b8063e452aa96737b403da2c71009130473",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "fbfa62c0e87fb01a03835626bd8ab2a09b9e0cf133d4f72baa4ceff470aad895",
+      "target_sha256": "aadd7a00690771a4d1f675c6b850dd2137db9c2526bdd443838ace20ace1608b",
+      "reviewer": "Updated by the main session: the equilibrium check of test/suspend now includes the slope-shear factor in tau* (developer.md 19.14); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/suspend/figs/result_eq.png",
       "target": "test/suspend/en/figs/result_eq.png",
-      "source_sha256": "6d71478910a16743156720c7cc776bc3407820cd830e6b4fe26411ee0bf033ac",
-      "target_sha256": "de2fd438b52a2fbdb0e306288f4ab2f737224bbcd8cd1a02a8ef86ccd873702c",
+      "source_sha256": "3939a2b4c2356770740febbada17f60e1febed0f1f2b1e317eb5f5f9930917ac",
+      "target_sha256": "9929934d6cdd8be03ab0c4d7b9e94a23ebefc269b4ea70add2362317027458d8",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/suspend/figs/setup.png",

@@ -258,7 +258,7 @@ def eq_values(case):
     j = np.arange(1, C.EQ_NY + 1)
     sel = lambda r: (j >= r[0]) & (j <= r[1])
     vn = C.EQ_Q / C.EQ_HN
-    taus = C.EQ_N ** 2 * vv ** 2 / (C.SGRAV * C.D50 * h ** (1.0 / 3.0))
+    taus = C.taus_of(vv, h)                       # 斜面に沿うせん断を含む(Check と同じ式)
     ceq = np.array([C.ceq_of(cs, t, wf) for t in taus])
     dev_c = (hs / h) / (ceq / beta) - 1.0
     heq = hs[sel(C.EQ_PLATEAU)].mean()

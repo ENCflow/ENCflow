@@ -12,7 +12,7 @@ decreases downstream by the ratio of the discrete prediction (configurations 3 a
 [Sediment transport](../../../docs/en/users_guide/sediment.md) §4.
 
 The residual of the total solids is 0 for both equilibrium formulas (exact in floating point). In the channel, the
-equilibrium concentration matches the formula built independently by the check script within 4.5e-6 and 3.3e-6
+equilibrium concentration matches the formula built independently by the check script within 1.7e-6 and 1.4e-6
 (limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and 0.999997
 (1.2 % and 1.0 % faster than the continuous solution).
 
@@ -73,9 +73,14 @@ The bed elevation $`z`$ and the soil thickness $`s_d`$ move by the same amount.
 (s_d - s_{d0}) - (z - z_0) = 0
 ```
 
-**Equilibrium concentration.** It is computed from the dimensionless shear stress $`\tau_* = n^2 V^2/(s\,d\,h^{1/3})`$.
-Formula 1 is a simple formula for calibration; its coefficient `susp_esa` is an empirical value with no value in the
-literature. Formula 2 is the entrainment formula of Itakura and Kishi[^itakura80].
+**Equilibrium concentration.** It is computed from the dimensionless shear stress
+$`\tau_* = n^2 \lvert\mathbf V_s\rvert^2/(s\,d\,(h\cos\theta)^{1/3})`$. With the default `f_gravity_correction = 2`, it is
+evaluated with the speed along the slope $`\lvert\mathbf V_s\rvert^2 = V^2\,(1 + (\hat{\mathbf V}\cdot\nabla z)^2)`$ and the depth
+normal to the ground $`h\cos\theta = h/\sqrt{1 + \lvert\nabla z\rvert^2}`$ (users guide sediment.md §1). In the channel the
+slope along the flow and the steepest slope are the same $`S`$, so $`\tau_*`$ is $`(1 + S^2)^{7/6}`$ times the value from
+the horizontal velocity and the vertical depth (1 + 4.7e-6 on the slope 0.002). Formula 1 is a simple formula for
+calibration; its coefficient `susp_esa` is an empirical value with no value in the literature. Formula 2 is the
+entrainment formula of Itakura and Kishi[^itakura80].
 
 ```math
 C_{eq}^{(1)} = \texttt{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right),
@@ -188,10 +193,11 @@ and the steadiness check uses `Hs0002.bil` (2400 s) and `Hs0003.bil` (3600 s). $
 ```math
 \text{(1)}\ \max_{250 \le j \le 350}\left|\frac{h_{s,j}/h_j}{C_{eq}(\tau_{*j})/\beta} - 1\right| \le 10^{-5},
 \qquad
-\tau_{*j} = \frac{n^2 V_j^2}{s\,d\,h_j^{1/3}}
+\tau_{*j} = \frac{n^2 V_j^2\,(1 + S^2)}{s\,d\,\left(h_j/\sqrt{1 + S^2}\right)^{1/3}}
 ```
 
-The check script computes $`C_{eq}`$ and the Rubey $`w_f`$ by building the formulas above independently.
+$`S`$ = 0.002 is the slope of the channel. The check script computes $`\tau_*`$, $`C_{eq}`$ and the Rubey $`w_f`$ by
+building the formulas above independently (it does not use the src functions).
 
 ```math
 \text{(2)}\ \left|\frac{\lambda}{\lambda_d} - 1\right| \le 10^{-3},
@@ -242,8 +248,8 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
 
 | Configuration | (0) uniform h, V | (0) steady | (1) equilibrium | $`C_{eq}`$ | (2) decay rate / discrete prediction | decay rate / continuous solution | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 3 linear | 2.8e-6, 2.8e-6 | 2.3e-7 | 4.5e-6 | 5.9606e-3 | 0.999985 | 1.0125 | pass |
-| 4 Itakura–Kishi | 2.8e-6, 2.8e-6 | 1.9e-7 | 3.3e-6 | 1.4672e-2 | 0.999997 | 1.0105 | pass |
+| 3 linear | 2.8e-6, 2.8e-6 | 2.3e-7 | 1.7e-6 | 5.9606e-3 | 0.999985 | 1.0125 | pass |
+| 4 Itakura–Kishi | 2.8e-6, 2.8e-6 | 1.9e-7 | 1.4e-6 | 1.4673e-2 | 0.999997 | 1.0105 | pass |
 
 - The decay rates are 0.0646893 and 0.0544050 per cell and match the discrete predictions 0.0646902 and 0.0544051
   within 1.5e-5 and 3e-6. The spread of the rates of the cells is 4.5e-5 and 6.7e-6 of the mean.
@@ -253,13 +259,13 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
   difference between the mean over 250–350 m used as the equilibrium value and the local equilibrium affects the
   rate. The rate of configuration 3 falls 0.07 % below the prediction at 100 m and 0.24 % at 120 m (Figure 3 (b)),
   outside the judged reach (10–60 m).
-- The equilibrium deviation (4.5e-6, 3.3e-6) is about half of the limit 1e-5, the smallest margin among the items
-  (Figure 3 (d)).
-  - Most of it is the factor of shear along the slope. The default `f_gravity_correction = 2` multiplies $`\tau_*`$
-    by $`(1 + S^2)^{7/6}`$ (in the channel the slope along the flow and the steepest slope are the same $`S`$).
-  - On the slope 0.002 the factor is 1 + 4.7e-6, which raises $`C_{eq}`$ by 4.7e-6 (configuration 3) and 3.8e-6
-    (configuration 4). The $`\tau_*`$ of the check does not include this factor (an estimate not included in Run.sh or
-    Fig.py).
+- The equilibrium deviation (1.7e-6, 1.4e-6) is about one sixth of the limit 1e-5. The $`\tau_*`$ of the check includes
+  the factor of shear along the slope $`(1 + S^2)^{7/6}`$; without it the deviation would be 4.5e-6 and 3.3e-6.
+  - The remaining deviation is negative in every cell over 250–350 m, with means of −6e-7 and −8e-7. It is not
+    explained by the rounding of the output velocity (float32; relative 1.2e-7 in $`\tau_*`$) or by unsteadiness (the
+    $`h_s`$ at 2400 s and 3600 s differ by at most 2.3e-7), and its source has not been isolated.
+  - The smallest margin among the items is the uniformity of the decay of the deficit in configuration 3 (4.5e-5;
+    0.45 of the limit 1e-4) (Figure 3 (d)).
 - The water surface drops toward the free outflow at the downstream end, and below 450 m the depth deviation exceeds
   1e-5. In the last cell the depth is −15 % from uniform flow and the concentration −11 % from equilibrium. The
   judgement stops at 350 m.
@@ -273,8 +279,6 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
   back on the flow (with a large `morfac`) is not checked.
 - The coefficients of the equilibrium formulas need calibration. `susp_esa = 1e-4` of formula 1 is the value of this
   case and has no support in the literature.
-- The $`\tau_*`$ in the judgement of configurations 3 and 4 does not include the factor of shear along the slope, so
-  in a steep channel that factor would appear in the equilibrium deviation.
 - The sediment inflow boundary is checked in [test/sedinflow](../../sedinflow/en/README.md), hillslope erosion (wash
   load) in [test/wash](../../wash/en/README.md), the coupling with sorption in [test/kdpart](../../kdpart/en/README.md),
   and the conservation of bedload in [test/fluvial](../../fluvial/en/README.md).
