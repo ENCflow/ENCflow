@@ -85,7 +85,7 @@ if [ -d save_face_serial ]; then
         rc=1
     fi
 fi
-# 張り出し版(rf_uc = 0.05 m。降雨 + 乾式侵食)
+# 張り出し版(rf_uc = 0.5 m。降雨 + 乾式侵食)
 set -o pipefail
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_uc.txt 2>&1 | tee Screen_uc.log || exit 1
 set +o pipefail

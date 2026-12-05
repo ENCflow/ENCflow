@@ -264,7 +264,7 @@ rep("(1e) 有効掃流力の開境界の流出(equal_te = single_te、有効掃�
     abs(out_et - out_st) <= 1.0e-8 * abs(out_st) and 0.0 < out_st < 0.95 * out_s,
     "equal_te %.9e、single_te %.9e m3(有効掃流力なしの %.3f 倍)" % (out_et, out_st, out_st / out_s))
 # (1f)(1g) 抵抗分割(f_taupart = 1)の D84 を組成から求める equal_tp と、D84 を与える single_tp(段 2。§122)。
-#   3 mm・水深約 0.1 m では φ ≈ 0.985 で流出は 0.2 % ほどしか減らないので、効いていることは 0.1 % 以上の減少で見る
+#   3 mm・水深 0.44〜0.49 m では φ ≈ 0.999 で流出は 0.2 % ほどしか減らないので、効いていることは 0.1 % 以上の減少で見る
 _, z_sp, _ = load_state("single_tp")
 _, z_ep, _ = load_state("equal_tp")
 dzp = max(abs(a - b) for a, b in zip(z_sp, z_ep))
@@ -353,7 +353,7 @@ rep("(8f) suw(河道幅 0.6 m の行)の台帳と交換の両側",
 
 # (8g) sueq: 掃流砂の容量給砂 + 浮遊砂の平衡濃度給砂(§123.7)。平衡濃度に流入セルの交換層の粒径階 1 の割合を掛けるので、
 #      流入と河床が釣り合い、流入セルの粒径階 1 の割合と河床はほとんど変わらない(残るのは流れ始めに浮遊砂が満ちるまでの
-#      巻き上げの分。割合を掛けない以前の実装では、160 s で割合が 0.3 → 0.8、河床が 1.3 cm 上がった)
+#      巻き上げの分)。割合を掛けない誤りは、160 s で割合が 0.3 → 0.82、河床が 1.3 cm 上がる形で上限を超える
 h, z, sd = load_state("sueq")
 nc, d, la, fa, fs = load_bedmix("sueq")
 dzq = max(abs(z[idx(1, j)] - z_of("free", 1, j)) for j in range(J1, J2 + 1))
@@ -495,7 +495,7 @@ rep("(4) bcfeed 流入セルの河床と組成が固定", dzin < TOL_COMP and df
     "max|dz| = %.2e m、max|dF| = %.2e(下流の河床の変化 %.4f m)" % (dzin, dfin, moved))
 
 # (4b) bclim: 流入セルで粒径階ごとの供給量制限が働く容量給砂(§123.7)。制限の前の流出で給砂を作ると、制限が削った
-#      分が流入セルに溜まる(以前の実装で 0.12 m)。制限の後の正味流出で作れば河床と組成は丸め誤差の範囲で固定
+#      分が流入セルに溜まる(この構成で 0.12 m)。制限の後の正味流出で作れば河床と組成は丸め誤差の範囲で固定
 h, z, sd = load_state("bclim")
 nc, d, la, fa, fs = load_bedmix("bclim")
 dzin = max(abs(z[idx(1, j)] - z_of("std", 1, j)) for j in range(J1, J2 + 1))

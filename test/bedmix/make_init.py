@@ -13,7 +13,7 @@
 #   python3 make_init.py rw > rw_suw.txt            (構成 suw の河道マスク: 水路の中央の行 J_SUB だけ 1)
 #   python3 make_init.py width > width_suw.txt      (構成 suw の河道幅: 中央の行だけ W_SUB(セル幅より狭い))
 #   python3 make_init.py mesa z|cap|seaz|sw          (段 2b の崩落・クリープの台地。test/rockfall と同じ形: 41 × 41 m の
-#                                                    平地に一辺 20 m・高さ 10 m の台地。cap = 台地の上 1 m だけの土層、
+#                                                    平地に 21 × 21 セル(一辺 21 m)・高さ 10 m の台地。cap = 台地の上 1 m だけの土層、
 #                                                    seaz・sw = 西側 x < 10 m を海セルにした地形とマスク)
 #   python3 make_init.py shore z|sd                  (段 2b の沿岸漂砂の海浜。test/wave_shore を小さくした形:
 #                                                    200 × 100 m、勾配 0.02、正弦波状の汀線、土層厚 10 m)

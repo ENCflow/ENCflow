@@ -22,7 +22,7 @@
 &list_enc
 /
 &list_initial
-  f_htype = 2               ! 水位 0 で初期化(全域が湿潤。汀線は等深線で測る)
+  f_htype = 2               ! 水位 0 で初期化(汀線より北の 2560 セルは乾く。汀線は等深線で測る)
   e0 = 0.0
 /
 &list_geoinfo

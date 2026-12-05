@@ -1,7 +1,7 @@
 #!/bin/bash
 # sedinflow: 区間流入の土砂濃度時系列の台帳検定(逐次実行)
 #   ./Run.sh
-# 合否は Check_sedinflow.py(体積保存・共動更新恒等・活性確認)。
+# 合否は Check_sedinflow.py(固体総量 Σhs + (1−λ)Σ(z − z0) が流入土砂総量 C・Q・tt に 1e-9 m3 未満で一致)。
 # 実行後の save/ は save_serial/ にも複製する(Run_MPI.sh のバイト比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")

@@ -4,7 +4,8 @@
 #   南へ深くなる。汀線は領域の内側にある(領域の縁の扱いに依らない)ので、検定は
 #   等深線(h = 0.5 m と 0.8 m)の位置で測る。
 #   bar 構成(段 3 (b) の検定): 擾乱のない直線汀線の沖に水没砂州(x = XB1〜XB2、y = YB1〜YB2、
-#   天端の水深 HBAR、非侵食 = 水没離岸堤)を置く。遮蔽ありでは砂州の陰の浜に舌状砂州(サリエント)ができる。
+#   天端の水深 HBAR、非侵食 = 水没離岸堤)を置く。遮蔽ありでは陰の浜の中央が休み、砂は陰の
+#   風上側(東)の縁に溜まり、風下側が侵食される(回折がないので陰の中央に舌状砂州はできない)。
 #   python3 make_init.py z > zinit.txt / sd > sdinit.txt /  z bar > zinit_bar.txt / sd bar > sdinit_bar.txt
 import sys
 import numpy as np

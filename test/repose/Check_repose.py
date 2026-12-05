@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, DX, ZTOP
 
 PHI, SD0 = 30.0, 10.0
-TOL_SUM, TOL_SLOPE, MIN_DROP, TOL_SD = 1.0e-9, 1.0e-4, 0.5, 1.0e-10   # 勾配は relax の幾何収束の残差(1e-7 程度)を許す
+TOL_SUM, TOL_SLOPE, MIN_DROP, TOL_SD = 1.0e-9, 1.0e-4, 0.5, 1.0e-10   # 勾配は relax の幾何収束の残差を許す(tan30° の超過は 1.7e-8)
 
 
 def read_rec(f):
