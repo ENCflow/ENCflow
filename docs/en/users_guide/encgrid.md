@@ -153,9 +153,8 @@ and the drag use the velocity in the pores, and the output cell fluxes M, N are
 fluxes per unit total width including the passage ratio. The edge discharge of bed load
 in the landform model is multiplied by the same passage ratio ([sediment](sediment.md) §1).
 Uniform flow in a porous channel is compared with the theoretical value in
-[test/bldgdrag](../../../test/bldgdrag/en/README.md). Until 2026-11-28,
-$`\phi_k = 1`$, and a porous cell passed the same amount of water at the same
-velocity as ground without buildings (developer.md §148).
+[test/bldgdrag](../../../test/bldgdrag/en/README.md) (the basis of the passage
+ratio is in developer.md §148).
 
 ## 4. Reconstruction of the cell velocity
 
@@ -233,12 +232,12 @@ $`|\nabla z|_k^2`$ is taken from the slope in the normal direction of the edge
 (the difference across the edge) and the ground slope of the two cells
 $`\overline{\nabla z}`$ (the mean of the minmod of the differences to the two
 neighbours along each axis) projected onto the tangent $`\mathbf{t}_k`$ of the
-edge. The minmod is exact on a plane and takes the gentler side at a break
-between a valley floor and its walls, so the slope of the walls does not enter
-the cells of the floor (until 2026-11-04 the correction used the slope in the
-normal direction of the edge alone, so $`g_e`$ came out large on edges oblique
-to the slope: +7 % on an edge at 45° and +16 % on an edge across the slope at a
-slope of 0.4; developer.md §91). With 1, $`g_e`$ also multiplies the friction
+edge, because with the slope in the normal direction of the edge alone the
+slope looks smaller on edges oblique to the slope and $`g_e`$ comes out large
+(+7 % on an edge at 45° and +16 % on an edge across the slope at a slope of
+0.4; developer.md §91). The minmod is exact on a plane and takes the gentler
+side at a break between a valley floor and its walls, so the slope of the walls
+does not enter the cells of the floor. With 1, $`g_e`$ also multiplies the friction
 term below, so it cancels in uniform flow: the depth and velocity of uniform flow
 are the same as without the correction (the classical horizontally projected
 Manning formula). The correction acts on the unsteady part (acceleration and
@@ -269,8 +268,7 @@ it is used with 2; set 1 when $`n`$ was calibrated with a horizontally projected
 model. On a step of a single edge (walls, kerbs, steps in the DEM) the field
 gradient is nearly zero, so the friction and the sediment shear are treated as
 with 1 there (the hydraulics of a step lie outside the shallow-water
-assumptions). The default was changed from 1 to 2 on 2026-11-05 (developer.md
-§93, test test/slopefric).
+assumptions). The test is test/slopefric (developer.md §93).
 
 **Friction term $`F`$.** The Manning law is treated semi-implicitly.
 
@@ -318,8 +316,7 @@ upstream building receives less drag than it would alone (sheltering,
 $`k < 1`$); when buildings stand densely and the flow between them speeds up,
 the drag expressed with the mean velocity is larger than for a single
 building (blockage, $`k > 1`$). Which one wins depends on the layout and the
-density. Before 2026-11-29 the default of `kk` was 0.5, and the default
-building drag of ENC was half of the present one (developer.md §148.1). These
+density, so the default is 1, no correction (developer.md §148.1). These
 are **empirical defaults** within the range of published values; calibrate
 them together with the roughness when reproducing urban inundation
 ([geographic information](geoinfo.md)). In a comparison with a flume
@@ -402,7 +399,7 @@ are not tested because their flux is replaced by the weir flux later. The
 $`100 \times`$ (recomputed edges) / (valid cells × 4). In runs that start
 with a velocity, the initialisation builds $`q = u_n h_e`$ together with
 the edge velocity so that the decision of the first step is consistent
-(fix of 2026-10-12, developer.md §7).
+(developer.md §7).
 
 **Basis of the threshold.** The default $`\theta = 1.5`$ is an empirical
 value from [tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters):
@@ -496,18 +493,16 @@ The drag of buildings (§5) has the coefficient $`k\,C_D`$ in STG, twice the
 $`k\,C_D/2`$ of ENC. With the same `cd`, `kk` and `fn_bb`, the building drag is
 twice as large in STG (multiplying the pressure and friction terms by $`g_v`$ and
 using $`\lambda_m`$ for the inertia are the same as in ENC). STG keeps its formula for
-compatibility, so since the default of `kk` became 1.0 on 2026-11-29, the default
-building drag of STG is twice the earlier one; give `kk = 0.5` to reproduce STG
-results from before that date (developer.md §148.1). The continuity equation
-of STG does not multiply the edge flux by a porosity (the form of ENC before
-2026-11-28; §3).
+compatibility (for the difference from earlier versions of STG caused by the change of
+the default of `kk`, see §12). The continuity equation of STG does not multiply the
+edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set to 1).
 
 ## 10. Parameters
 
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
 | p_diagratio | 2/(2+√2) | share $`p_d`$ of the passage width given to the diagonal edges (§2) | **method** the choice that makes the eight widths equal (the conveyance of a one-cell-wide channel without reassignment does not depend on direction, and the gravity-wave time-step limit is in its largest range); the isotropy of the error is best at 1/3, and the trade-offs between criteria are in [choosing the diagonal share d](diagratio.md); 0 gives a four-neighbour grid |
-| f_gravity_correction | 2 | steep-slope correction (§5). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth (the default since 2026-11-05) | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; no effect on gentle slopes |
+| f_gravity_correction | 2 | steep-slope correction (§5). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; no effect on gentle slopes |
 | f_exflux_reduction | 1 | suppression of excessive outflow (§5) | **method** prevents negative depths at dry-bed fronts; keep on with dry beds |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
@@ -530,6 +525,20 @@ non-hydrostatic correction are in the tables of their own pages.
 | [test/diffusion](../../../test/diffusion/en/README.md) | Gaussian jet | size of the smoothing $`(p_d/4)\Delta^2 u''`$ of the velocity reconstruction (§4) and the consistency of the initial flux (§6) |
 | [test/nhwave](../../../test/nhwave/en/README.md) | standing waves in a closed tank | numerical dispersion of the hydrostatic ENC below 1% |
 | [test/bldgdrag](../../../test/bldgdrag/en/README.md) | uniform flow in a channel with buildings | depth and velocity of the uniform flow including the building drag match the theoretical values (§5) |
+
+## 12. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the terms covered by this supplement are listed (newest first). The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-11-29 | the default of `kk` of the building drag from 0.5 to 1 (no correction) (§5) | the default building drag of runs with `fn_gv` and `fn_bb` doubles in both ENC and STG. Earlier STG results are reproduced with `kk = 0.5` | §148.1 |
+| 2026-11-28 | the edge flux is multiplied by the passage ratio $`\phi_k`$ (the harmonic mean of the porosities on the two sides) (§3; 1 before) | ENC runs with `fn_gv`. A porous cell passed the same amount of water at the same velocity as ground without buildings | §148 |
+| 2026-11-05 | the default of `f_gravity_correction` from 1 to 2 (§5) | friction and sediment shear on steep slopes. The vertical depth of uniform flow is 1.21 times larger on a 30° slope. No change on gentle slopes | §93 |
+| 2026-11-04 | the slope in the effective gravity $`g_e`$ from the difference normal to the edge alone to the field gradient including the tangential component (§5) | steep slopes with `f_gravity_correction` of 1 or more. $`g_e`$ came out large on edges oblique to the slope (up to +16 % at a slope of 0.4) | §91 |
+| 2026-10-12 | the initialisation builds the flux of the previous step $`q = u_n h_e`$ together with the edge velocity (§6) | the first step of runs that start with a velocity. The adaptive Runge-Kutta scheme recomputed nearly all edges with a velocity, and a one-time deceleration entered | §7 |
 
 ## References
 
