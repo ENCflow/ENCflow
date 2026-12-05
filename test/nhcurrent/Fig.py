@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """test/nhcurrent の図: 一様流の上を進む線形の波の分散関係(1 層の非静水圧補正)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/nhcurrent.png(回帰の構成の結果)・figs/dispersion.png(7 構成と理論)
+  python3 Fig.py        → figs/setup.png(配置)・figs/nhcurrent.png(回帰の構成の結果)・figs/dispersion.png(7 構成と理論)・
+                          figs/timecenter.png(時間中心の 4 構成と、時間中心なしの同じ構成の振幅)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(水路・水位規定セル・プローブ)、地形の user routine の定数(src/user_geoinfo.f90 の
 channel_slope: z = S (lx − x)、S = 2.25e-4)、西端の水位の時系列 stage_w.txt から描く。nhcurrent.png は ./Run.sh の結果
 (順流の非静水圧。result/probes の 41 点・result/Log.txt と reference/Log.txt)だけを読む。dispersion.png は
 ./Run_theory.sh が回す構成のうち Δt = 0.02 s の 7 構成(result・result_0・result_c・result_h・result_hc と、鉛直加速度の
-移流項つきの result_adv・result_c_adv)を読み、1 つでも無ければ描かない。
+移流項つきの result_adv・result_c_adv)を読み、1 つでも無ければ描かない。timecenter.png は時間中心
+(f_time_center = 1)の result_tc・result_tc_dt・result_c_tc・result_c_tc_dt と、時間中心なしの result・result_dt・
+result_c・result_c_dt を読み、1 つでも無ければ描かない。
 波数の測り方と理論の波数は Current.py(CASES・analyze・solve_k・omega_k・enc_lambda)と同じにする。
 """
 import glob
@@ -488,7 +491,94 @@ def dispersion():
                  cur.group_velocity(r['sgn'] * r['kth'][r['model']], r['u0'], r['model'])))
 
 
+# 時間中心(f_time_center = 1)の図の組: (流れ, 色, 時間中心なしの Δt・Δt/2, 時間中心の Δt・Δt/2 の結果のディレクトリ)
+TC_SETS = [(T('順流', 'following'), F.SERIES[0], 'result', 'result_dt', 'result_tc', 'result_tc_dt'),
+           (T('逆流', 'opposing'), F.SERIES[2], 'result_c', 'result_c_dt', 'result_c_tc', 'result_c_tc_dt')]
+
+
+def timecenter():
+    """時間中心(f_time_center = 1)の 4 構成と、時間中心なしの同じ構成(非静水圧の順流と逆流)の振幅。"""
+    missing = [n for s in TC_SETS for n in s[2:] if not os.path.isdir(os.path.join(HERE, n, 'probes'))]
+    if missing:
+        print('timecenter.png: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
+        return
+    fig = F.plt.figure(figsize=(11.0, 4.7))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.95], wspace=0.36)
+    axes = [fig.add_subplot(gs[0, n]) for n in range(3)]
+    c = axes[2]
+    dts = (cur.DT, cur.DT / 2)
+    for ax, (lab, col, n1, n2, m1, m2), tag, ylim, ticks in zip(
+            axes[:2], TC_SETS, 'ab', ((0.7, 1.45), (0.13, 1.25)), ((0.7, 0.8, 0.9, 1.0, 1.2), (0.15, 0.2, 0.3, 0.5, 0.7, 1.0))):
+        d = {}
+        for n in (n1, n2, m1, m2):
+            u0, sgn, t1, t2, model = cur.CASES[n]
+            x, km, amp, chg = cur.analyze(os.path.join(HERE, n), u0, sgn, t1, t2)
+            dist = x if sgn > 0 else LX - x                 # 波を出す端からの距離
+            o = np.argsort(dist)
+            d[n] = (dist[o], amp[o] * 100, 1.0 + chg, km)
+        assert all(np.allclose(d[n][0], d[n1][0]) for n in d)
+        dist = d[n1][0]
+        amp0 = d[n2][1] ** 2 / d[n1][1]                     # 時間中心なしの 2 つの時間刻みから Δt = 0 へ(Current.dt0 と同じ形)
+        a0 = cur.dt0(d[n1][2], d[n2][2])
+        ax.plot(dist, d[n1][1], color=col, lw=1.2, ls=(0, (4, 2)),
+                label=T('時間中心なし Δt = %g s(A₄₀ = %.3f)', 'not centered, Δt = %g s (A₄₀ = %.3f)') % (dts[0], d[n1][2]))
+        ax.plot(dist, d[n2][1], color=col, lw=1.2, ls=(0, (1, 1.3)),
+                label=T('時間中心なし Δt = %g s(%.3f)', 'not centered, Δt = %g s (%.3f)') % (dts[1], d[n2][2]))
+        ax.plot(dist, amp0, color=F.THEORY, lw=0.9,
+                label=T('時間中心なしを Δt = 0 に外挿(%.3f)', 'not centered, extrapolated to Δt = 0 (%.3f)') % a0)
+        ax.plot(dist, d[m1][1], color=col, lw=2.0, alpha=0.75,
+                label=T('時間中心 Δt = %g s(%.3f)', 'time-centered, Δt = %g s (%.3f)') % (dts[0], d[m1][2]))
+        ax.plot(dist[::4], d[m2][1][::4], 'o', ms=4.6, mfc='white', mec=col, mew=1.2, zorder=5,
+                label=T('時間中心 Δt = %g s(%.3f)', 'time-centered, Δt = %g s (%.3f)') % (dts[1], d[m2][2]))
+        ax.set_yscale('log')
+        ax.set_ylim(*ylim)
+        ax.set_yticks(ticks)
+        ax.set_yticklabels(['%g' % v for v in ticks])
+        ax.yaxis.set_minor_formatter(F.matplotlib.ticker.NullFormatter())
+        ax.set_xlim(59, 101)
+        ax.set_xlabel(T('波を出す端からの距離 (m)', 'distance from the wave-making end (m)'))
+        ax.set_ylabel(T('振幅 |A| (cm)', 'amplitude |A| (cm)'))
+        ax.set_title(T('(%s) %sの振幅(括弧は 40 m での倍率 A₄₀)', '(%s) Amplitude, %s (A₄₀ in brackets)') % (tag, lab))
+        ax.legend(loc='upper left', fontsize=6.5, handlelength=2.6)
+        F.grid(ax)
+
+        # (c) 40 m での倍率と時間刻み
+        tt = np.linspace(0.0, 1.08 * dts[0], 60)
+        rate = math.log(d[n1][2] / d[n2][2]) / (dts[0] - dts[1])
+        c.plot(tt, a0 * np.exp(rate * tt), color=col, lw=1.0, ls=(0, (4, 2)))
+        c.plot(dts, [d[n1][2], d[n2][2]], 's', ms=5.5, mfc='white', mec=col, mew=1.4, zorder=5)
+        c.plot([0.0], [a0], 'D', ms=5.2, mfc='white', mec=F.THEORY, mew=1.1, zorder=6, clip_on=False)
+        c.plot(dts, [d[m1][2], d[m2][2]], '-o', ms=6.2, color=col, mec='white', mew=0.7, lw=1.6, zorder=7)
+        F.note(c, 0.0118, d[m1][2] * 1.035, T('%s 時間中心 %.3f・%.3f', '%s, time-centered %.3f, %.3f') % (lab, d[m2][2], d[m1][2]),
+               ha='left', va='bottom', fontsize=7.5, color=F.TEXT)
+        print('%s: not centered A40 %.5f (dt %g) %.5f (dt %g) -> dt 0: %.5f; time-centered %.5f %.5f (ratio %+.3f%%, vs dt 0 %+.3f%%); '
+              'k %.4f %.4f %.4f %.4f; |A| at the first probe %.3f %.3f (dt 0: %.3f) %.3f %.3f cm'
+              % (m1, d[n1][2], dts[0], d[n2][2], dts[1], a0, d[m1][2], d[m2][2], (d[m2][2] / d[m1][2] - 1) * 100,
+                 (d[m1][2] / a0 - 1) * 100, d[n1][3], d[n2][3], d[m1][3], d[m2][3],
+                 d[n1][1][0], d[n2][1][0], amp0[0], d[m1][1][0], d[m2][1][0]))
+    c.plot([], [], 's', ms=5.5, mfc='white', mec=F.TEXT2, mew=1.4, ls=(0, (4, 2)), color=F.TEXT2, lw=1.0,
+           label=T('時間中心なし(線は 2 点を通る指数関数)', 'not centered (line: exponential through the two points)'))
+    c.plot([], [], 'D', ms=5.2, mfc='white', mec=F.THEORY, mew=1.1, ls='none', label=T('その Δt = 0 への外挿', 'its extrapolation to Δt = 0'))
+    c.plot([], [], '-o', ms=6.2, color=F.TEXT2, mec='white', mew=0.7, lw=1.6, label=T('時間中心', 'time-centered'))
+    c.set_yscale('log')
+    c.set_ylim(0.4, 1.3)
+    ticks = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2)
+    c.set_yticks(ticks)
+    c.set_yticklabels(['%g' % v for v in ticks])
+    c.yaxis.set_minor_formatter(F.matplotlib.ticker.NullFormatter())
+    c.set_xlim(-0.0008, 1.1 * dts[0])
+    c.set_xticks([0.0, dts[1], dts[0]])
+    c.set_xticklabels(['0', '%g' % dts[1], '%g' % dts[0]])
+    c.set_xlabel(T('時間刻み Δt (s)', 'time step Δt (s)'))
+    c.set_ylabel(T('40 m での振幅の倍率 A₄₀', 'amplitude ratio over 40 m, A₄₀'))
+    c.set_title(T('(c) 倍率と時間刻み', '(c) Ratio against the time step'))
+    c.legend(loc='upper left', fontsize=6.5, handlelength=2.6)
+    F.grid(c)
+    F.save(fig, 'timecenter.png')
+
+
 if __name__ == '__main__':
     setup()
     result()
     dispersion()
+    timecenter()

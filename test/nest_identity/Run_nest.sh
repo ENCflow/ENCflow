@@ -148,4 +148,21 @@ echo "nest_identity nh contrast (nest_nh = 0, hydrostatic band + margin): $(grep
 rm -rf result_wave_nha_*
 OMP_NUM_THREADS=1 $run $exe run param_wave_nha_root.txt 133 133 3 1e-10 > Screen_wave_nha.log 2>&1 || true
 echo "nest_identity nh adaptive child (active set seeded from the band): $(grep 'nestcheck: steps' Screen_wave_nha.log | sed 's/nestcheck: //')"
+# --- 時間中心(f_time_center = 1。developer.md §166)の比 1:1 恒等: 親と子が、1 つ前のステップの値(移流項と
+#     水深)を別々に持って進む。静水圧(wave_tc = wave の構成 + 時間中心)は子の内部 == 親(差 0)。非静水圧
+#     (nhtc = nh の構成 + 時間中心)は許容 1e-10 で、CG の丸めの大きさの違いが、外挿するかどうかの分岐(移流項の
+#     値が厳密に 0 か)で有限の差にならないことを見る(§166.5 の実バグ)。nhtc は 1 スレッドで回す ---
+cp hinit_wave_child.txt hinit_wave_tc_child.txt
+cp hinit_wave_child.txt hinit_wave_nhtc_child.txt
+rm -rf result_wave_tc_* result_wave_nhtc_*
+if $run $exe run param_wave_tc_root.txt 133 133 3 > Screen_wave_tc.log 2>&1; then
+    grep "nestcheck: steps" Screen_wave_tc.log; echo "nest_identity time-centered (wave_tc): PASS"
+else
+    echo "nest_identity time-centered (wave_tc): FAIL"; grep "nestcheck\|ERROR" Screen_wave_tc.log | tail -5; fail=1
+fi
+if OMP_NUM_THREADS=1 $run $exe run param_wave_nhtc_root.txt 133 133 3 1e-10 > Screen_wave_nhtc.log 2>&1; then
+    grep "nestcheck: steps" Screen_wave_nhtc.log; echo "nest_identity time-centered nh (nhtc): PASS"
+else
+    echo "nest_identity time-centered nh (nhtc): FAIL"; grep "nestcheck\|ERROR" Screen_wave_nhtc.log | tail -5; fail=1
+fi
 if [ $fail -eq 0 ]; then echo "nest_identity ($mode): verification PASS"; else echo "nest_identity ($mode): verification FAIL"; exit 1; fi

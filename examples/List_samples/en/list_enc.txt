@@ -27,6 +27,17 @@
   !p_adprunge_thresh = 1.5  ! velocity variation ratio threshold triggering
                             !   recomputation (1.1 and up; smaller = more
                             !   accurate and more costly)
+  !f_time_center = 0        ! time centering (0: none (default), 1: take the
+                            !   advective terms and the edge depths of the
+                            !   continuity equation at the half step, by
+                            !   extrapolation from the values of the previous
+                            !   step. The height of waves on a current and of
+                            !   large-amplitude waves no longer changes in
+                            !   proportion to the time step. Needs
+                            !   f_advection_scheme = 2 or 3 and
+                            !   f_govequation = 0. Keep the Courant number at
+                            !   0.5 or below. Does not improve the position
+                            !   and height of bores)
 
   ! ---- Fluxes and stabilization ----
   !f_gravity_correction = 2 ! steep-slope gravity correction (0: none,

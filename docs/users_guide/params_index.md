@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 892 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 893 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -349,6 +349,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_swi | &list_swi | [土壌雨量指数](swi.md) |
 | f_taupart | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_temp_lapse | &list_meteo | [降雨・気象](forcing.md) |
+| f_time_center | &list_enc | [浅水流計算](swflow.md) |
 | f_uplift | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_user_routine | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_user_routine | &list_initial | [初期条件](initial.md) |

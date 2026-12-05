@@ -22,7 +22,7 @@ state included in the save**. Mode 2 is not limited to depth and terrain.
 | File | Saved contents |
 |---|---|
 | `state.dat` | Six shared fields: `h, z, hrs, hg, sd, hs` (depth, terrain, storage, sediment, etc.) |
-| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; dynamic allocation and conveyance tables when active |
+| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, and the advective terms and depths of the previous step for the time centering (`f_time_center = 1`) |
 | Private files for individual features | State saved by groundwater, snow, driftwood, building debris, and other features |
 | `save_info.txt` | Format version, grid counts, real precision, field count, saved time `t`, step `it`, output counter `ifn`, `t0`, and `dt` |
 
@@ -97,6 +97,12 @@ claim about statistics, entire logs, or every combination of features.
   restored step is computed without the extrapolation from the previous step,
   so the run differs from an uninterrupted run by that much
   ([nonhydrostatic](nonhydrostatic.md) §7).
+- The time centering, `f_time_center = 1`, saves the advective terms and the
+  depths of the previous step and reads them on restart (the run agrees with
+  an uninterrupted run). Restarting with `f_time_center = 1` from a state
+  saved with `f_time_center = 0` finds no values of the previous step, so the
+  first restored step is computed without the extrapolation
+  ([ENC grid and time integration](encgrid.md) §6).
 - In a configuration where the reference level of the long-wave radiation
   boundary (type 2) is derived automatically from the initial level
   (`bc_eta_*` unspecified and f_htype 0, 1 or 3), the restarted run derives
@@ -107,7 +113,7 @@ claim about statistics, entire logs, or every combination of features.
   `bc_eta_*` explicitly or use f_htype=2 (e0 as the reference)
   ([boundary conditions](boundary.md)).
 
-The basis is [developer.md](../../developer.md) §7 and §69.10, together with
+The basis is [developer.md](../../developer.md) §7, §69.10 and §166, together with
 `m_state.f90`, `m_swflow_enc.f90`, and `m_swflow_enc_nh.f90`.
 
 ## Using as an initial condition (f_state_restore = 2)
@@ -130,7 +136,9 @@ first step whose number is a multiple of dt_tiupdate/dt; the first step itself
 only if dt_tiupdate ≤ dt) (the sea in the starting-state outputs `H0000` and `E0000`
 still carries the tide of the saved time). Mode 2
 provides initial conditions and does not promise exact agreement with an
-uninterrupted run.
+uninterrupted run. The values of the previous step for the time centering
+(`f_time_center = 1`) are not read, and the first step is computed without
+the extrapolation.
 
 When using `bedmotion`, mode 2 also starts its applied-displacement history
 from zero. Set the reference for the new displacement series so that it does

@@ -23,7 +23,7 @@ import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 
 HUMP_L, HUMP_H = 30.0, 0.5          # src/user_initial.f90 の initial_wave_hump の ll・hh
-TOL_NH = 1e-10                      # Run_nest.sh が nh・nh0・nha の nestcheck に渡す許容差
+TOL_NH = 1e-10                      # Run_nest.sh が nh・nh0・nha・nhtc の nestcheck に渡す許容差
 
 
 def nml(name):
@@ -351,7 +351,8 @@ def result():
     F.band(dx_, 1e-17, TOL_NH, label=T('許容 1e-10 以下', 'tolerance ≤ 1e-10'))
     for k, (name, lab) in enumerate((('wave_nh', T('nh(帯の φ = 親)', 'nh (band φ = parent)')),
                                      ('wave_nha', T('nha(子の活性集合)', 'nha (child active set)')),
-                                     ('wave_nh0', T('nh0(静水圧の帯)', 'nh0 (hydrostatic band)')))):
+                                     ('wave_nh0', T('nh0(静水圧の帯)', 'nh0 (hydrostatic band)')),
+                                     ('wave_nhtc', T('nhtc(nh + 時間中心)', 'nhtc (nh + time centering)')))):
         st = nestcheck_steps(name)
         v = st[1:]
         dx_.semilogy(v[:, 0] * w['dt'], np.maximum(v[:, 1], 1e-17), color=F.SERIES[k], lw=1.1,

@@ -13,9 +13,10 @@ interpolation or replacement appear here as mismatches at ULP 0. The mechanism i
 [Nesting](../../../docs/en/users_guide/nest.md) and the [nesting models](../../../docs/en/users_guide/nest_models.md).
 
 In 10 runs on a wave in wet water (wave) and a basin wetted by rain (chichibu 500 m), one-way, restart, two-way,
-conservative correction and groundwater, the difference between the child interior and the parent is 0 at every step.
+conservative correction and groundwater, and in the wave with the time centering (`f_time_center = 1`) in parent and
+child (wave_tc), the difference between the child interior and the parent is 0 at every step.
 Non-hydrostatic pressure (nh) is not bit-identical because the CG iteration sequence depends on the domain; the largest
-difference is 1.434e-13 m (tolerance 1e-10). The contrast with a hydrostatic band (nh0) differs by 1.372e-2 m. For Flather
+difference is 1.441e-13 m (tolerance 1e-10), and 2.389e-13 m with the time centering added (nhtc). The contrast with a hydrostatic band (nh0) differs by 1.372e-2 m. For Flather
 radiation with a still parent, the Log.txt of the child is byte-identical to a stand-alone run with the radiation boundary
 only.
 
@@ -56,6 +57,8 @@ parent footprint.
 | nh | Non-hydrostatic in parent and child (CG, `nh_tol = 1e-12`, whole domain), band φ = parent φ (`nest_nh = 1`) | nestcheck (tolerance 1e-10) |
 | nh0 | The child of nh with `nest_nh = 0` (band and margin hydrostatic) | nestcheck values printed only (contrast) |
 | nha | Only the child of nh uses the active set (`f_nh_adaptive = 1`); the parent solves the whole domain | nestcheck values printed only |
+| wave_tc | The time centering (`f_time_center = 1`) in parent and child of wave; one-way | nestcheck (difference 0) |
+| nhtc | The time centering in parent and child of nh | nestcheck (tolerance 1e-10) |
 
 ## Theory
 
@@ -117,6 +120,15 @@ accuracy of the CG residual tolerance. The CG iteration sequence depends on the 
 the child interior differs from the parent. Using the active set only in the child adds the truncation error of not solving
 the cells outside the active set.
 
+**Time centering.** The time centering (`f_time_center = 1`; [The ENC grid](../../../docs/en/users_guide/encgrid.md)
+§6) keeps, for each grid, the values of the advection term of the momentum equation and of the cell depth at the
+previous step, and extrapolates them with the present values to the half step ahead. The previous values read by an
+interior cell were made one step earlier from the same stencil, when child and parent also agreed over the whole
+footprint, so the induction above holds with the same band width. Together with non-hydrostatic pressure the values of
+parent and child differ by the rounding of CG. If the choice of whether to extrapolate depended on rounding, that
+difference would become a finite one (the bug recorded in developer.md §166.5), and nhtc checks that there is no such
+branch.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`P^n`$, $`C^n`$ | States of parent and child at step n (depth, velocity, edge discharge) | — |
@@ -135,8 +147,8 @@ stand-alone run of the same build; there is no reference.
 
 ## Pass criteria
 
-Run.sh (`Run_nest.sh serial`) judges the following 8 items and prints
-`nest_identity (serial): verification PASS` when all of items 1–7 pass (item 8 only prints values). If a stand-alone run or
+Run.sh (`Run_nest.sh serial`) examines the following 9 items and prints
+`nest_identity (serial): verification PASS` when all eight items other than item 8 pass (item 8 only prints values). If a stand-alone run or
 a nested run ends with a non-zero exit code, that item fails.
 
 **Definition of agreement in nestcheck.** At each step n (the initial step 0 and after every update), it compares, in the
@@ -164,6 +176,7 @@ runs and 0 otherwise.
    radiation boundary only.
 7. nh: nestcheck (τ = 1e-10; `OMP_NUM_THREADS=1`).
 8. nh0, nha: nestcheck runs with τ = 1e-10 and its values are printed only; they do not enter the verdict.
+9. Time centering: nestcheck of wave_tc (τ = 0) and nestcheck of nhtc (τ = 1e-10; `OMP_NUM_THREADS=1`).
 
 ## Results
 
@@ -192,11 +205,13 @@ the values in memory).
 | chichibu_fb3 | 288 | 0 | 0 | 0 | Same |
 | chichibu_gw | 288 | 0 | 0 | 0 | Both root save files identical to the stand-alone run; volume change 0 m³ |
 | flather | 160 | — | — | — | Log.txt of the child identical to the stand-alone run (804 Flather cells) |
-| nh | 160 | 0 (τ = 1e-10) | 1.434e-13 | 1.349e-13 | — |
+| nh | 160 | 0 (τ = 1e-10) | 1.441e-13 | 1.342e-13 | — |
 | nh0 (contrast) | 160 | 160 | 1.372e-2 | 4.360e-2 | Not judged |
 | nha | 160 | 92 | 3.006e-4 | 7.883e-4 | Not judged |
+| wave_tc | 160 | 0 | 0 | 0 | — |
+| nhtc | 160 | 0 (τ = 1e-10) | 2.389e-13 | 1.957e-13 | — |
 
-- All seven items pass, and Run.sh prints `nest_identity (serial): verification PASS`.
+- All eight items pass, and Run.sh prints `nest_identity (serial): verification PASS`.
 - Waves reach the band from the first output. The edge of the mound (15 m from the centre) lies just inside the edge of the
   child (15.7 m from the centre); the parent max|h − h₀| in the band of wave is 0.0000 m (4 decimals) at t = 0, 0.0507 m at
   1 s and at most 0.2395 m at 3 s (Figure 2b).
@@ -209,8 +224,11 @@ the values in memory).
   and 7.8952e5 m³ (1.9778e6 m³) for chichibu_gw. Because the band values after the child step differ from the parent (the
   item above), it is not 0 even with ratio 1:1. On land the rain falling on the band is also overwritten by the parent
   values, so the water budget of the child is reconciled by adding this volume (nesting models §6).
-- The nh difference stays between 3.553e-15 and 1.434e-13 m over all steps; the largest (step 126) is about 1/700 of the
+- The nh difference stays between 3.553e-15 and 1.441e-13 m over all steps; the largest (step 126) is about 1/700 of the
   tolerance 1e-10.
+- The nhtc difference stays between 3.553e-15 and 2.389e-13 m over all steps (the largest at step 142), the same order
+  as for nh (the largest is 1.7 times that of nh): the extrapolation of the time centering does not turn the rounding
+  differences of CG into a finite difference. wave_tc is 0 at every step, like wave without the time centering.
 - nha stays at or below 1e-10 up to step 68; from step 69 (t = 3.45 s) the truncation error of the active set appears, at
   most 3.006e-4 m (step 75). The value 3.4e-4 m without the seeds from the band (cells adjacent to the band added to the
   active set) is a computation not in Run.sh (developer.md §75).
@@ -229,7 +247,11 @@ the values in memory).
 - The values of the band cells are not compared (as the results show, they differ from the parent by design).
 - The Flather identity holds only with a still parent. With a flowing parent $`u_{n,e} \ne 0`$, and differing from the
   existing radiation boundary is the correct behaviour.
-- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. The runs use one OpenMP thread.
+- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. The runs use one OpenMP thread. The nh and
+  nhtc differences are of the size of rounding, so their values can vary with the build (compiler, optimization
+  options, machine).
+- The time centering is checked only one-way on the wave in wet water (wave_tc, nhtc). Run.sh has no run with the time
+  centering on chichibu, which wets and dries, or with two-way nesting or a restart.
 - There is one child; multiple levels, several children and operation from BMI are not checked. The same identity through
   BMI is checked by [test/bmi_nest](../../bmi_nest/en/README.md).
 - `nestcheck` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with
@@ -241,7 +263,7 @@ the values in memory).
 
 ```
 make                # build nestcheck and link encflow (Run.sh also calls make)
-./Run.sh            # serial (13 nestcheck runs and 7 encflow runs; about 9 minutes or less)
+./Run.sh            # serial (15 nestcheck runs and 7 encflow runs; about 12 minutes or less)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py en, into en/figs/)
 ```
@@ -270,7 +292,8 @@ the per-push CI (ci.yml) nor in the nightly CI (nightly.yml).
 - [Nesting models](../../../docs/en/users_guide/nest_models.md) §3 (non-hydrostatic child grids), §4 (Flather radiation),
   §6 (replacement and conservative correction), §7 (basis of the default band width)
 - developer.md §72 (one-way band Dirichlet, two-way, r_t > 1, field tables, with verification and pitfalls), §74 (Flather
-  radiation), §75 (the φ band for non-hydrostatic pressure)
+  radiation), §75 (the φ band for non-hydrostatic pressure), §166 (time centering)
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 — time integration and the time centering (`f_time_center`)
 - [test/bmi_nest](../../bmi_nest/en/README.md), [test/nest_twin](../../nest_twin/en/README.md),
   [examples/nest_reflect](../../../examples/nest_reflect/en/README.md)
 

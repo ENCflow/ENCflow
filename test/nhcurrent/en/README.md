@@ -11,9 +11,10 @@ oscillates with a period of 2.24 s to emit waves, and the wavenumber is obtained
 60–100 m from the emitting end. `./Run.sh` compares `Log.txt` of the non-hydrostatic run with waves travelling with the
 current (following current) with the reference. `./Run_theory.sh` runs the 5 configurations — non-hydrostatic on the
 following current, in still water and on the opposing current, and hydrostatic on the following and opposing currents —
-plus 3 configurations with half the time step and 3 configurations with the advective terms of the vertical acceleration
-(`f_nh_advection = 1`), and `Check_nhcurrent.py` compares the measured wavenumbers, and the change of the amplitude with
-the time step, with the theory. The model equations are in
+plus 3 configurations with half the time step, 3 configurations with the advective terms of the vertical acceleration
+(`f_nh_advection = 1`) and 4 configurations with the time centering (`f_time_center = 1`), and `Check_nhcurrent.py`
+compares the measured wavenumbers, and the change of the amplitude with the time step, with the theory. The model
+equations are in
 [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 and §3, and the stage cell groups in
 [Boundary conditions](../../../docs/en/users_guide/boundary.md).
 
@@ -47,7 +48,20 @@ one, and +17 % for the non-hydrostatic run on the following current. With half t
 from −54 % to −45 % (opposing, non-hydrostatic), from −39 % to −33 % (opposing, hydrostatic) and from +2.5 % to −5.0 %
 (following, non-hydrostatic), and the way it changes matches the linear analysis within 2 %. With the advective terms
 the waves on the opposing current decrease more than without them (−62 % over 40 m, of which −39 % is the part of the
-time step; −51 % with half the time step, and the way it changes matches the linear analysis within 1.2 %). The serial regression
+time step; −51 % with half the time step, and the way it changes matches the linear analysis within 1.2 %).
+
+The time centering (`f_time_center = 1`) takes the advective terms, and the edge depths of the continuity equation, at
+the half step ahead, and removes this change proportional to the time step
+([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6). With the time centering the factor of the amplitude over
+40 m is 0.880 on the following current and 0.671 on the opposing current with Δt = 0.02 s, and 0.880 and 0.672 with
+Δt = 0.01 s: it does not change with the time step (the ratios differ from 1 by −0.01 % and +0.09 %; without the time
+centering by −7.3 % and +20.9 %), and it matches the value extrapolated to a time step of 0 from the two runs without the
+time centering (0.880 and 0.671) within +0.02 % and −0.02 %. The time centering does not change the wavenumber (−0.12 %
+on the following current and −0.62 % on the opposing current from the scheme's relation). The waves still decrease
+while they travel (by 12 % on the following current and 33 % on the opposing current over 40 m), which we attribute to
+friction (6 % and 11 % by the estimate) and to the damping by the spatial discretization of the advection term.
+
+The serial regression
 matches the reference in the 111 rows of `Log.txt` within 1 unit of the last digit, apart from the Runge column, which
 is not compared (only one row of the S column differs).
 
@@ -72,10 +86,10 @@ non-hydrostatically.
 | Boundaries | the west column (i = 1) and the east column (i = 800) are stage cell groups (32 cells each), given the levels of the uniform flow (west 1.0450 m, east 1.0000 m) |
 | Waves | the prescribed level at the emitting end (west for the following current, east for the opposing current and still water) oscillates as a sine of amplitude a = 1 cm and period T = 2.24 s (kH ≈ 1 in still water). Given in `stage_w.txt` and `stage_e.txt` (times in minutes, every 0.1 s); the amplitude is ramped up over the first 2 periods |
 | Non-hydrostatic correction | one layer, CG (`nh_solver = 2`), `nh_tol = 1e-6`. The stage cells and the cells within 8 cells of them (the default of `nh_bc_margin`, ⌈2H/Δx⌉) stay hydrostatic (576 cells at the two ends; 25024 cells are solved non-hydrostatically) |
-| Computation | Δt = 0.02 s (Courant number about 0.3), 110 s (120 s for the 2 opposing-current configurations with the advective terms). Adaptive Runge–Kutta. The 4 configurations with half the time step use Δt = 0.01 s |
+| Computation | Δt = 0.02 s (Courant number about 0.3), 110 s (120 s for the 2 opposing-current configurations with the advective terms). Adaptive Runge–Kutta. The 6 configurations with half the time step use Δt = 0.01 s |
 | Output | depth at the 41 probes (every 1 m, row 16 from the north = y 4.125 m; x = 60.125–100.125 m for the following current, x = 99.875–139.875 m for the opposing current and still water) every Δt. `Log.txt` every 1 s. Depth distributions every 10 s |
 
-`Run.sh` runs only the one configuration of `param.txt`. `Run_theory.sh` runs the upper 11 configurations of the table
+`Run.sh` runs only the one configuration of `param.txt`. `Run_theory.sh` runs the upper 15 configurations of the table
 below and checks them.
 
 | Configuration | File | Current | Emitting end | Wave direction |
@@ -91,11 +105,17 @@ below and checks them.
 | following current, with the advective terms | `param_adv.txt` | U₀ = 0.5 m/s | west | +x |
 | opposing current, with the advective terms | `param_c_adv.txt` | U₀ = 0.5 m/s | east | −x |
 | opposing current, with the advective terms, Δt = 0.01 s | `param_c_adv_dt.txt` | U₀ = 0.5 m/s | east | −x |
+| following current, time-centered | `param_tc.txt` | U₀ = 0.5 m/s | west | +x |
+| opposing current, time-centered | `param_c_tc.txt` | U₀ = 0.5 m/s | east | −x |
+| following current, time-centered, Δt = 0.01 s | `param_tc_dt.txt` | U₀ = 0.5 m/s | west | +x |
+| opposing current, time-centered, Δt = 0.01 s | `param_c_tc_dt.txt` | U₀ = 0.5 m/s | east | −x |
 | diagnosis of the uniform flow (hydrostatic, 40 s) | `param_osc.txt` (stage at both ends, no waves), `param_osc_inflow.txt` (reach inflow 4 m³/s and downstream stage, flat and frictionless) | U₀ = 0.5 m/s | — | — |
 
 The 3 configurations with the advective terms are the same non-hydrostatic configurations with `f_nh_advection = 1`
 added. The 2 on the opposing current run to 120 s, because the wave train takes longer to fill the measuring reach
-("Group velocity and the analysis window" in the Theory section).
+("Group velocity and the analysis window" in the Theory section). The 4 time-centered configurations are the same
+non-hydrostatic configurations (`param.txt`, `param_c.txt`, `param_dt.txt`, `param_c_dt.txt`) with `f_time_center = 1`
+added.
 
 The 2 diagnostic configurations checked a real bug in which a uniform flow through prescribed boundaries oscillated
 (the MUSCL face values; developer.md §69.9), and the corner cells at the end of a reach inflow (countermeasure (a) of
@@ -255,6 +275,35 @@ X = \omega - U_0 k,
 Y = \omega - F\,(U_0 k + \beta\Lambda\,U_0 k_s)
 ```
 
+**Time centering.** With `f_time_center = 1` the advective terms of the predictor, and the edge depths that make the
+fluxes of the continuity equation, are values extrapolated half a step ahead from the present and the previous step
+([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6; the advective terms by the second-order Adams–Bashforth
+method[^durran10], the extrapolation of the depth and its use being our own). In the linear step above, $`u^{n}`$ and
+$`\eta^{n}`$ in $`U_0\,\partial u^{n}/\partial x`$ and $`U_0\,\partial \eta^{n}/\partial x`$ on the right-hand sides are replaced
+by the values below.
+
+```math
+q^{n+1/2} = \tfrac{3}{2}\,q^{n} - \tfrac{1}{2}\,q^{n-1}
+\qquad (q = u,\ \eta)
+```
+
+The factor $`z`$ of one step is then a root of the quartic below, and for the root that corresponds to the wave the
+parts of the rate of change of the amplitude $`r`$ of first and second order in $`\Delta t`$ vanish. What remains is
+proportional to $`\Delta t^3`$: with Δt = 0.02 s in this configuration, +0.02 % on the following current and −0.06 % on
+the opposing current over 40 m (roots obtained numerically; own derivation; developer.md §166.3).
+
+```math
+\left(z^2 - z + \tfrac{i}{2}F\theta_a(3z - 1)\right)\left(z^2 - z + \tfrac{i}{2}\theta_a(3z - 1)\right) = -F\,\theta_g^2\,z^3
+```
+
+If the factor over 40 m of the runs without the time centering, $`A_{40}`$, depends on the time step as
+$`A_{40}(\Delta t) = A_{40}(0)\,e^{c\,\Delta t}`$, the value for a time step of 0, $`A_{40}(0)`$, follows from the runs with two
+time steps by the formula below. The factor of a time-centered run should match this value whatever the time step.
+
+```math
+A_{40}(0) = \frac{A_{40}(\Delta t/2)^2}{A_{40}(\Delta t)}
+```
+
 **Measuring the wavenumber.** From the water level $`\eta`$ at each probe (the deviation from the mean over the window),
 `Current.py` takes the complex amplitude $`A(x)`$ over a whole number of periods in the window, and obtains the
 wavenumber by a linear regression of the phase at the 41 points. The change of the amplitude is obtained from the slope
@@ -301,7 +350,9 @@ end only at 78 s, so the window starts at 92 s and the computation runs to 120 s
 | $`z`$, $`\theta_a`$, $`\theta_g`$ | factor of the complex amplitude in one step, $`U_0 k\,\Delta t`$, $`\sqrt{gH\Lambda}\,\Delta t`$ | — |
 | $`r`$ | rate of change of the amplitude due to the time step (positive is growth) | 1/s |
 | $`X`$, $`Y`$ | $`\omega - U_0 k`$ and $`\omega - F(U_0 k + \beta\Lambda U_0 k_s)`$ in the formula of $`r`$ with the advective terms | 1/s |
-| $`A_{40}(\Delta t)`$ | factor of the amplitude over 40 m in the direction of travel, measured in the run with the time step $`\Delta t`$ | — |
+| $`A_{40}(\Delta t)`$, $`A_{40}(0)`$ | factor of the amplitude over 40 m in the direction of travel, measured in the run with the time step $`\Delta t`$, and its value extrapolated to a time step of 0 from the two runs without the time centering | — |
+| $`A_{40}^{\mathrm{tc}}`$ | $`A_{40}`$ of a run with the time centering (`f_time_center = 1`) | — |
+| $`q^{n+1/2}`$ | value extrapolated half a step ahead from the present and the previous step ($`q`$ is $`u`$ or $`\eta`$) | — |
 | $`g`$, $`\Delta x`$, $`\Delta t`$ | gravitational acceleration (9.8), cell width (0.25), time step (0.02) | m/s², m, s |
 
 ## Pass criteria
@@ -321,18 +372,18 @@ as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with t
 conditions. The CG inner products are summed in a fixed order, so with the same executable the result does not depend
 on the number of threads or ranks ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3).
 
-**Check against the theory (`Check_nhcurrent.py`).** Called by `Run_theory.sh` after it has run the 11 configurations.
+**Check against the theory (`Check_nhcurrent.py`).** Called by `Run_theory.sh` after it has run the 15 configurations.
 $`k_{\mathrm{th}}`$ is the wavenumber of the relation of the configuration (the scheme's relation for the non-hydrostatic
 runs, the relation with the advective terms for the runs with the terms, the hydrostatic relation for the hydrostatic
 runs), and $`k_{\mathrm{gal}}`$ that of the one-layer relation in the frame moving with the flow. The check passes when all
-of the following 4 hold.
+of the following 5 hold.
 
 ```math
 \left\lvert \frac{k_{\mathrm{meas}}}{k_{\mathrm{th}}} - 1 \right\rvert \le
-\begin{cases} 0.015 & \text{opposing current: non-hydrostatic, and with the advective terms} \\ 0.005 & \text{the other 5 configurations} \end{cases}
+\begin{cases} 0.015 & \text{opposing current: non-hydrostatic, with the advective terms, and time-centered} \\ 0.005 & \text{the other 6 configurations} \end{cases}
 \qquad
 0.75 \le \frac{k_{\mathrm{meas}} - k_{\mathrm{gal}}}{k_{\mathrm{th}} - k_{\mathrm{gal}}} \le 1.25
-\quad \text{(non-hydrostatic on the following and opposing currents)}
+\quad \text{(non-hydrostatic on the following and opposing currents, and the same time-centered)}
 ```
 
 ```math
@@ -345,6 +396,13 @@ of the following 4 hold.
 \quad \text{(with the advective terms on the following and opposing currents)}
 ```
 
+```math
+\left\lvert \frac{A_{40}^{\mathrm{tc}}(\Delta t/2)}{A_{40}^{\mathrm{tc}}(\Delta t)} - 1 \right\rvert \le 0.01,
+\qquad
+\left\lvert \frac{A_{40}^{\mathrm{tc}}(\Delta t)}{A_{40}(0)} - 1 \right\rvert \le 0.01
+\quad \text{(time-centered on the following and opposing currents)}
+```
+
 The first checks that the wavenumber matches the theory; the second that the departure from the relation in the moving
 frame has the size the scheme's relation predicts (the ratio would be 0 if the advective part of the vertical
 acceleration were included). The third checks that the ratio of the amplitude factors over 40 m, when the time step is
@@ -355,7 +413,11 @@ margin. The first tolerance is wider only for the non-hydrostatic run on the opp
 as short as 20 cells and the amplitude falls to less than half while the waves travel. The fourth checks that the
 change of the measured wavenumber with the advective terms matches the difference of the wavenumbers of the two
 relations (the superscript adv is the run with the terms, off the same configuration without them). The discretization
-error common to the two runs cancels in the difference. The change of the amplitude itself is not part of the judgement.
+error common to the two runs cancels in the difference. The fifth checks that the factor over 40 m of the time-centered
+runs does not change when the time step is halved, and that it matches the value $`A_{40}(0)`$ extrapolated to a time step
+of 0 from the two runs of the same configuration without the time centering (see Theory). The wavenumbers of the 2
+time-centered configurations (Δt = 0.02 s) are compared in the first and second checks with the same relations and
+tolerances as without the time centering. The change of the amplitude itself is not part of the judgement.
 
 ## Results
 
@@ -391,8 +453,8 @@ the changes over 40 m in the direction of travel.
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
 | Difference of `Log.txt` from the reference (following current, non-hydrostatic) | 1 digit in one row of the S column, 0 digits elsewhere (111 rows; the Runge column, not compared, differs by 1 digit in 51 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
-| Check against the theory | all 15 items pass | | `nhcurrent theory check: PASS` |
-| CG iterations (the 8 non-hydrostatic configurations) | mean 27, max 30 per step | limit 500 | 0 steps not converged |
+| Check against the theory | all 23 items pass | | `nhcurrent theory check: PASS` |
+| CG iterations (the 12 non-hydrostatic configurations) | mean 27, max 30 per step | limit 500 | 0 steps not converged |
 | Cell-steps in which the cap of the advective terms (`nh_adv_gmax`) acted (the 3 configurations with the terms) | 0 | | the cap does not act |
 
 | Configuration | $`k_{\mathrm{meas}}`$ | scheme's relation | one-layer relation in the moving frame | hydrostatic relation | exact relation | ratio of the shifts | amplitude (60 m → 100 m) | change of the amplitude |
@@ -425,6 +487,34 @@ wavenumber changes" the ratio of the fourth check (the change of the measured wa
 Bold is the value of the third check. Halving the time step does not change the wavenumber (the differences from the
 relation of each configuration are −0.09 %, −0.66 %, −0.19 % and −0.98 %).
 
+![Amplitude with the time centering: amplitude against distance on the following and opposing currents, and the factor over 40 m against the time step](figs/timecenter.png)
+
+**Figure 4** The 4 time-centered configurations (`f_time_center = 1`) and the same configurations without the time
+centering (runs of `Run_theory.sh`). The amplitude $`\lvert A\rvert`$ against the distance from the emitting end on (a) the
+following current and (b) the opposing current. The dashed and dotted lines are the runs without the time centering
+with Δt = 0.02 s and 0.01 s, the thin black line the two extrapolated to a time step of 0
+($`\lvert A\rvert(\Delta t/2)^2/\lvert A\rvert(\Delta t)`$), and the thick solid line and the open circles the time-centered runs
+with Δt = 0.02 s and 0.01 s. The values in brackets are the factors over 40 m, $`A_{40}`$. (c) $`A_{40}`$ against the time
+step. Squares are the runs without the time centering (the dashed line is the exponential through the two points),
+diamonds their extrapolation to a time step of 0, and circles the time-centered runs.
+
+| Configuration | $`k_{\mathrm{meas}}`$ | scheme's relation | one-layer relation in the moving frame | exact relation | ratio of the shifts | amplitude (60 m → 100 m) | $`A_{40}`$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| following, time-centered (`param_tc.txt`) | 0.8374 /m | **−0.12 %** | +1.15 % | −0.68 % | 0.91 | 0.90 → 0.78 cm | 0.8802 |
+| following, time-centered, Δt = 0.01 s (`param_tc_dt.txt`) | 0.8376 /m | −0.09 % | +1.18 % | −0.65 % | 0.93 | 0.90 → 0.78 cm | 0.8801 |
+| opposing, time-centered (`param_c_tc.txt`) | 1.2633 /m | **−0.62 %** | −5.79 % | −10.84 % | 1.11 | 0.65 → 0.42 cm | 0.6711 |
+| opposing, time-centered, Δt = 0.01 s (`param_c_tc_dt.txt`) | 1.2632 /m | −0.63 % | −5.80 % | −10.85 % | 1.11 | 0.65 → 0.42 cm | 0.6717 |
+
+These are the 4 time-centered configurations. Bold is the value of the first check, and the upper 2 rows of "ratio of
+the shifts" (Δt = 0.02 s) are the ratios of the second check.
+
+| Current | $`A_{40}^{\mathrm{tc}}`$ (Δt = 0.02 s) | $`A_{40}^{\mathrm{tc}}`$ (Δt = 0.01 s) | ratio − 1 | $`A_{40}`$ without the time centering (Δt = 0.02 s → 0.01 s) | its ratio − 1 | $`A_{40}(0)`$ | difference of $`A_{40}^{\mathrm{tc}}`$ (Δt = 0.02 s) from it |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| following | 0.8802 | 0.8801 | **−0.01 %** | 1.0249 → 0.9497 | −7.3 % | 0.8801 | **+0.02 %** |
+| opposing | 0.6711 | 0.6717 | **+0.09 %** | 0.4591 → 0.5551 | +20.9 % | 0.6712 | **−0.02 %** |
+
+Bold are the two values of the fifth check.
+
 | Configuration | measured $`A_{40}`$ (Δt = 0.02 s) | part of the time step (linear analysis) | part of friction (estimate) | rest |
 |---|---:|---:|---:|---:|
 | following, non-hydrostatic | 1.025 | 1.166 | 0.940 | 0.936 |
@@ -434,8 +524,11 @@ relation of each configuration are −0.09 %, −0.66 %, −0.19 % and −0.98 %
 | opposing, hydrostatic | 0.609 | 0.794 | 0.934 | 0.821 |
 | following, with the advective terms | 1.023 | 1.157 | 0.942 | 0.938 |
 | opposing, with the advective terms | 0.384 | 0.610 | 0.872 | 0.723 |
+| following, time-centered | 0.880 | 1 | 0.940 | 0.936 |
+| opposing, time-centered | 0.671 | 1 | 0.892 | 0.752 |
 
-This is a breakdown of the measured factor into the part of the time step (the formula of the Theory section) and the
+This is a breakdown of the measured factor into the part of the time step (the formula of the Theory section; set to 1
+for the time-centered runs) and the
 part of friction (derived quantities). The part of friction is an estimate of the decrease of the amplitude while the
 wave train travels 40 m, with half the decay rate of the velocity of Manning friction linearized about the uniform flow,
 $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the two.
@@ -489,6 +582,20 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
   time step approaching 0 are estimated from the runs with the two time steps as 0.88 (following, non-hydrostatic), 0.67
   (opposing, non-hydrostatic), 0.74 (opposing, hydrostatic) and 0.62 (opposing, with the advective terms) (the logarithm
   of the factor extrapolated linearly in Δt; derived quantity).
+- With the time centering (`f_time_center = 1`) the amplitude does not change with the time step (Figure 4). The factors
+  over 40 m with Δt = 0.02 s and 0.01 s are 0.8802 and 0.8801 on the following current and 0.6711 and 0.6717 on the
+  opposing current, and they match the values extrapolated to a time step of 0 from the two runs without the time
+  centering (0.8801 and 0.6712) within +0.02 % and −0.02 %. The amplitudes 60 m from the emitting end (0.900 cm on the
+  following current, 0.645 cm on the opposing current) also match the same extrapolation (0.901 cm and 0.648 cm)
+  (derived quantity). The difference between the time steps in the runs without the time centering is an error
+  proportional to the time step, and the time centering gives the value without it in a run with a single time step.
+- Even with the time centering the waves decrease while they travel (by 12 % on the following current and 33 % on the
+  opposing current over 40 m). Apart from the estimate of friction the rest is 0.936 and 0.752, almost the same as the
+  rest of the runs without the time centering after the part of the time step (linear analysis) and the estimate of
+  friction are removed (0.936 and 0.764; the breakdown table above). We attribute this rest not to the time integration
+  but to the damping by the spatial discretization of the advection term.
+- The time centering does not change the wavenumber (the differences from the scheme's relation are −0.12 % on the
+  following current and −0.62 % on the opposing current; −0.10 % and −0.71 % without the time centering).
 - In the still-water configuration the amplitude is 1.04–1.10 cm, larger than the prescribed 1 cm, and decreases by
   2.1 % in the direction of travel. The relation between the amplitude of the prescribed level and that of the emitted
   wave, and the breakdown of the decrease in still water, have not been investigated.
@@ -512,7 +619,11 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
   advective terms it reaches 0.0148 m at 110 s on the following current (17 m from the west end; 0.0024 m inside the
   measuring reach), and on the opposing current the disturbance at the interface at the east end stays at 0.0033 m
   without growing (up to 120 s). In the non-hydrostatic run on the following current with half the time step it is
-  0.0022 m at 110 s. This disturbance is being investigated in [open item 00aa](../../../docs/handoff/00aa.md).
+  0.0022 m at 110 s. In the time-centered run on the following current it stays at 0.0013–0.0016 m without growing up
+  to 110 s (the same with Δt = 0.01 s). In the time-centered run on the opposing current the disturbance at the
+  interface at the east end is 0.005 m at 60 s and 0.023 m at 110 s (0.014 m with Δt = 0.01 s): smaller than without the
+  time centering, but it grows. This disturbance is being investigated in
+  [open item 00aa](../../../docs/handoff/00aa.md).
 - The CPU time is 4–5 min per configuration with 1 thread (about 10 min for the configurations with Δt = 0.01 s).
 
 ## Limitations
@@ -533,6 +644,12 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
   the time step to see the size of this part. The formula is a linear analysis for one dimension, a flat bed and a
   uniform current, and only the 4 pairs of this configuration have been checked. The advective terms do not remove this
   change (on the opposing current it becomes larger).
+- The time centering (`f_time_center = 1`) removes this change proportional to the time step. Only the 2 pairs of this
+  configuration, non-hydrostatic on the following and opposing currents (Courant numbers of about 0.3 and 0.15), have
+  been checked; hydrostatic runs and the combination with the advective terms of the vertical acceleration
+  (`f_nh_advection = 1`) are not part of this test. In the linear analysis the time centering becomes unstable when the
+  Courant number exceeds 0.6, so use it at 0.5 or less ([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 and
+  §7). It does not improve bores ([test/dambreak](../../dambreak/en/README.md)).
 - Even apart from the part of the time step, waves on the opposing current decrease while they travel on this grid
   (19–20 cells per wavelength): over 40 m by 32 % non-hydrostatic, 37 % with the advective terms and 23 % hydrostatic,
   including the estimate of friction. How the decrease changes on a finer grid has not been checked.
@@ -549,14 +666,17 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
 make
 ./Run.sh            # serial (CPU about 5 min with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
 ./Run_MPI.sh 2      # MPI (2 ranks)
-./Run_theory.sh     # runs the 11 configurations (about 80 min with 1 thread) and compares the wavenumbers and the change of the amplitude with the time step with the theory
-python3 Current.py  # table of the wavenumbers and amplitude changes of the 11 configurations
-python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+./Run_theory.sh     # runs the 15 configurations (about 110 min with 1 thread) and compares the wavenumbers and the change of the amplitude with the time step with the theory
+python3 Current.py  # table of the wavenumbers and amplitude changes of the 15 configurations
+python3 Fig.py      # draws Figures 1 to 4 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
 CLAUDE.md). This case is not run in CI. Figure 2 is drawn only from the run of `Run.sh` (`result/`), and Figure 3 from
-the 7 configurations of `Run_theory.sh` with Δt = 0.02 s (Figure 3 is not drawn unless all 7 are present).
+the 7 configurations of `Run_theory.sh` with Δt = 0.02 s (Figure 3 is not drawn unless all 7 are present). Figure 4 is
+drawn from the 4 time-centered configurations and the 4 non-hydrostatic configurations on the following and opposing
+currents without the time centering (`result/`, `result_dt/`, `result_c/`, `result_c_dt/`; it is not drawn unless all
+8 are present).
 
 | File | Contents |
 |---|---|
@@ -564,23 +684,24 @@ the 7 configurations of `Run_theory.sh` with Δt = 0.02 s (Figure 3 is not drawn
 | `param_0.txt`, `param_c.txt`, `param_h.txt`, `param_hc.txt` | the other configurations of the check (the table above) |
 | `param_dt.txt`, `param_c_dt.txt`, `param_hc_dt.txt` | the configurations with half the time step (they differ from `param.txt`, `param_c.txt` and `param_hc.txt` only in `dt` and `dir_result`) |
 | `param_adv.txt`, `param_c_adv.txt`, `param_c_adv_dt.txt` | the configurations with the advective terms of the vertical acceleration (`param.txt` and `param_c.txt` with `f_nh_advection = 1` added and `dir_result` changed; the 2 on the opposing current have `tt = 120`, and `param_c_adv_dt.txt` has `dt = 0.01`) |
+| `param_tc.txt`, `param_c_tc.txt`, `param_tc_dt.txt`, `param_c_tc_dt.txt` | the time-centered configurations (`param.txt`, `param_c.txt`, `param_dt.txt` and `param_c_dt.txt` with `f_time_center = 1` added and `dir_result` changed) |
 | `param_osc.txt`, `param_osc_inflow.txt` | configurations for diagnosing the uniform flow (developer.md §69.9) |
 | `stage_w.txt`, `stage_e.txt` | time series of the prescribed levels at the west and east ends (times in minutes) |
 | `Run.sh`, `Run_MPI.sh` | run and compare with the reference |
-| `Run_theory.sh`, `Check_nhcurrent.py` | run the 11 configurations and check them against the theory |
+| `Run_theory.sh`, `Check_nhcurrent.py` | run the 15 configurations and check them against the theory |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
-| `Current.py` | analysis of the complex amplitudes and wavenumbers, the wavenumbers of each relation (including the one with the advective terms; bisection) and the group velocities, and the formula of the change of the amplitude with the time step |
-| `Fig.py` | Figures 1 to 3 |
-| `result/`, `result_0/`, `result_c/`, `result_h/`, `result_hc/`, `result_dt/`, `result_c_dt/`, `result_hc_dt/`, `result_adv/`, `result_c_adv/`, `result_c_adv_dt/` | results (`Log.txt`, probes `probes/probe*.csv`, depth distributions `H*.txt`); the numbers of CG iterations are at the end of `Screen.log` and `Screen_param_*.log` |
+| `Current.py` | analysis of the complex amplitudes and wavenumbers, the wavenumbers of each relation (including the one with the advective terms; bisection) and the group velocities, the formula of the change of the amplitude with the time step, and the extrapolation to a time step of 0 |
+| `Fig.py` | Figures 1 to 4 |
+| `result/`, `result_0/`, `result_c/`, `result_h/`, `result_hc/`, `result_dt/`, `result_c_dt/`, `result_hc_dt/`, `result_adv/`, `result_c_adv/`, `result_c_adv_dt/`, `result_tc/`, `result_c_tc/`, `result_tc_dt/`, `result_c_tc_dt/` | results (`Log.txt`, probes `probes/probe*.csv`, depth distributions `H*.txt`); the numbers of CG iterations are at the end of `Screen.log` and `Screen_param_*.log` |
 
 ## Related documents
 
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 (one-layer dispersion relation, and the omitted advective part), §3 (projection, solvers), §4 (the margin kept hydrostatic near forced boundaries), §7 (the advective terms of the vertical acceleration, `f_nh_advection`)
-- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (time integration, and how the first-order time accuracy shows up)
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (time integration, how the first-order time accuracy shows up, and the time centering `f_time_center`)
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) (stage cell groups and the format of the time series)
 - developer.md §69.8 (record of this test), §69.9 (cause and fix of the oscillation of a uniform flow through prescribed
   boundaries), §165 (derivation of the scheme's dispersion relation and of the change of the amplitude with the time
-  step, the re-reading of this test, and the advective terms of the vertical acceleration)
+  step, the re-reading of this test, and the advective terms of the vertical acceleration), §166 (the time centering)
 - [test/nhwave](../../nhwave/en/README.md), [test/nhwave_nh](../../nhwave_nh/en/README.md) (dispersion relation of standing waves in still water),
   [test/nhsolitary](../../nhsolitary/en/README.md), [test/wfdoppler](../../wfdoppler/en/README.md) (waves on a current in the coastal wave field)
 
@@ -589,3 +710,4 @@ the 7 configurations of `Run_theory.sh` with Δt = 0.02 s (Figure 3 is not drawn
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (the Manning formula and uniform flow)
 [^bg68]: Bretherton, F. P. and Garrett, C. J. R. (1968): Wavetrains in inhomogeneous moving media. *Proc. R. Soc. Lond. A*, 302, 529–554. (the dispersion relation on a current)
 [^dd91]: Dean, R. G. and Dalrymple, R. A. (1991): *Water Wave Mechanics for Engineers and Scientists*. World Scientific, Singapore. (the dispersion relation of surface waves, and the shallow- and deep-water classification)
+[^durran10]: Durran, D. R. (2010): *Numerical Methods for Fluid Dynamics: With Applications to Geophysics*, 2nd ed. Springer, New York. (the second-order Adams–Bashforth method)

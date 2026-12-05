@@ -63,7 +63,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhwave/](nhwave/) | 閉じた正方水槽の定在波で、静水圧の ENC 格子の数値分散を計測すること | 浅水流 | ref |
 | [nhwave_nh/](nhwave_nh/) | nhwave と同じ水槽に 1 層の非静水圧補正を掛け、定在波の周期が補正の分散関係の理論値に合うこと | 非静水圧 f_nonhydrostatic | ref |
 | [nhsolitary/](nhsolitary/) | 平坦な水路で孤立波を伝播させ、1 層の非静水圧補正で速さが理論に合い、波形の変化が小さいこと | 非静水圧 f_nonhydrostatic | ref |
-| [nhcurrent/](nhcurrent/) | 一様流の上を進む微小振幅の波の波数が、1 層の非静水圧補正のスキームの分散関係に合うこと | 非静水圧 f_nonhydrostatic・f_nh_advection・水位規定セル | ref |
+| [nhcurrent/](nhcurrent/) | 一様流の上を進む微小振幅の波の波数が、1 層の非静水圧補正のスキームの分散関係に合うこと | 非静水圧 f_nonhydrostatic・f_nh_advection・時間中心 f_time_center・水位規定セル | ref |
 | [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂の計算(底面勾配項あり)を reference と比べること | 非静水圧 f_nh_slope | ref |
 | [nhbore/](nhbore/) | 長波の段差の前面が波列に分裂する undular bore の計算を reference と比べること | 非静水圧 f_nonhydrostatic | ref |
 | [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上する計算(砕波スイッチあり)を reference と比べること | 非静水圧 f_nh_breaking | ref |
@@ -167,7 +167,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [lava/](lava/) | 溶岩流の Huppert の相似解・Bingham の停止厚・塑性ドーム・固化・温度などを解析解と比べること | 溶岩流 fn_lavaflow | 解析 |
 | **ネスティング・BMI** | | | |
 | [nest_twin/](nest_twin/) | 2 ケースの交互実行が単独実行と一致(複数インスタンス化の基盤) | m_main の複数インスタンス | 一致(スクリプト) |
-| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水 | ネスティング fn_nest | 一致(ドライバ) |
+| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水・時間中心 | ネスティング fn_nest | 一致(ドライバ) |
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
 | [bmi_vars/](bmi_vars/) | 機能に応じて変わる BMI の変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |

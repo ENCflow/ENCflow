@@ -17,6 +17,10 @@ the bore lags by 15 % and a 3.2 m oscillation forms behind it. When the same pro
 cell wide, even scheme 3 delays the bore by 36 % unless the blocked diagonal passage widths are reassigned; with the
 reassignment it returns to +1.09 %.
 
+The error of the bore changes with the time step (+3.4 to −0.3 % for Δt = 0.1 to 0.0125 s). The time centering
+(`f_time_center = 1`) does not reduce it; the sign is reversed (−1.85 % at the time step of the regression; see
+Results).
+
 ## Setup
 
 ![Setup: plan, long section along the middle row, channel cross-sections](figs/setup.png)
@@ -191,6 +195,31 @@ script judges the configurations other than `param.txt`.
   3.6 % lower. The y-uniformity of 1.924 m printed by `Check_stoker.py` (the largest difference over all rows) is this
   lag showing up in the bore cell. The solution is exactly mirror-symmetric north–south.
 
+**Time step and the bore.** Differences from the analytical solution for the scheme 3 configuration (`param.txt`)
+with other time steps, and with the time centering (`f_time_center = 1` added to `&list_enc`;
+[The ENC grid](../../../docs/en/users_guide/encgrid.md) §6) (not judged). The three values are the differences of the
+bore position / $`h_m`$ / $`u_m`$, and the "spike" is the largest depth near the bore (700 < x < 900 m) minus the
+computed depth of the middle state. Cn_max is the value at t = 30 s of the runs without the time centering.
+
+| Δt (s) | Cn_max | without the time centering (default) | spike | time-centered | spike |
+|---:|---:|---|---:|---|---:|
+| 0.1 | 0.80 | +3.41 % / −3.22 % / +2.70 % | 0.61 m | −2.78 % / +2.31 % / −2.02 % | 0.24 m |
+| 0.05 (`param.txt`) | 0.40 | +1.23 % / −1.45 % / +1.17 % | 0.86 m | −1.85 % / +1.31 % / −1.18 % | 0.31 m |
+| 0.025 | 0.19 | −0.10 % / −0.32 % / +0.21 % | 0.72 m | −1.55 % / +1.00 % / −0.91 % | 0.57 m |
+| 0.0125 | 0.10 | −0.26 % / −0.16 % / +0.08 % | 0.65 m | −1.00 % / +0.50 % / −0.48 % | 0.53 m |
+
+- Without the time centering, the error of the bore changes with the time step and settles at −0.1 to −0.3 % for
+  time steps of Δt = 0.025 s and finer. The +1.23 % at the time step of the regression comes from the time integration.
+- The time centering does not improve the bore position or the middle state. The sign of the error is reversed (the
+  bore is slower and the middle state deeper), and the error decreases monotonically with the time step, but for
+  Δt = 0.025 s and finer it stays larger than without the time centering (−1.55 % against −0.10 % at Δt = 0.025 s).
+  The time centering removes the change of the amplitude of smooth waves that is proportional to the time step
+  ([test/nhcurrent](../../nhcurrent/en/README.md)); the extrapolation from the values of the previous step is not
+  second-order accurate at a discontinuity. The row of Δt = 0.1 s is beyond the Courant number recommended for the
+  time centering (0.5 or less).
+- The spike in the leading cell of the bore becomes lower with the time centering (from 0.86 m to 0.31 m at the time
+  step of the regression). With finer time steps both come to 0.5–0.7 m.
+
 ![Results: the bore in channels one and two cells wide](figs/incised.png)
 
 **Figure 3** The bore at t = 30 s in channels one and two cells wide. (a) Error of the bore position. (b) Overshoot
@@ -225,7 +254,8 @@ z = 20 m, incised z = 12 m) give the same values to the digits of the table in e
   rules of CLAUDE.md).
 - The +1.23 % lead of the bore and the −1.45 % of $`h_m`$ with scheme 3 come from the time integration at this time
   step (Cn around 0.4). Halving Δx and dt together (the same Cn) does not shrink them; halving dt alone brings the
-  bore error to −0.1 % (developer.md §68.43).
+  bore error to −0.1 % (developer.md §68.43). The time centering (`f_time_center = 1`) does not reduce this error
+  either; the sign is reversed ("Time step and the bore" in Results).
 - No script judges the channels one and two cells wide or the scheme 1 and reassignment 2 configurations; they are
   run by hand and checked with Figure 3 and the printed values. The 4 % lag in the channel two cells wide is
   unresolved.
@@ -252,6 +282,9 @@ for p in param_m[12]_s*.txt param_ch*_s*.txt; do
   RESDIR=result_${r#param_} PARAM=$p python3 Check_stoker.py
 done
 
+# time steps and the time centering ("Time step and the bore" in Results): edit dt in param.txt, add
+# f_time_center = 1 to &list_enc for the time centering, run, and read with Check_stoker.py given RESDIR and PARAM
+
 python3 Fig.py            # draws Figures 1-3 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```
 
@@ -277,9 +310,11 @@ configurations have no results are left out.
   reassignment, and the rows next to walls
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — the items of `&list_enc` and their
   defaults
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 — time integration and the time centering
+  (`f_time_center`)
 - developer.md §68.4 (design of this case), §68.6 (momentum-conservative advection and the spike at the bore front),
   §68.15 (channels one and two cells wide), §68.16 (`f_dry_head_cap`), §68.43 (lead of the bore from the time
-  integration)
+  integration), §166.2 and §166.6 (the bore with the time centering)
 - [test/wave](../../wave/en/README.md), [test/nhbore](../../nhbore/en/README.md),
   [test/uniflow](../../uniflow/en/README.md), [test/sublattice](../../sublattice/en/README.md)
 

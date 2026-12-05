@@ -112,7 +112,7 @@
 - [00bg](handoff/00bg.md) 非静水圧の Jacobi(nh_solver = 1)に底面勾配項(f_nh_slope = 1)を重ねると最初のステップで止まる
 - [00bh](handoff/00bh.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 旧互換 STG の同じ型の漏れ・機械検査・v3.0.0 のリリースノート
 - [00bi](handoff/00bi.md) 弱く砕ける波状段波: 非静水圧のまま波の山の砕波を渦粘性で減衰させる案(砕波スイッチの置き換え。developer.md §165 の案 C)
-- [00bj](handoff/00bj.md) 時間 1 次精度: 流れの上の波の振幅が時間刻みに比例して変わる(移流項と連続式のエッジ水深の時刻の取り方。developer.md §165.5 の解析と、時間中心にする案 D)
+- [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定にするかの議論、クーラン数の警告、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り

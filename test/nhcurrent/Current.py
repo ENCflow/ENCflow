@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """nhcurrent: 一様流 U0 上の線形波の波数を測り、分散関係と比べる(docs/nonhydrostatic_plan.md §11 Phase 5 Test 2)
 
-  使い方: ./Current.py [result_dir ...]   既定は CASES の 11 構成(result = 順流 NH、result_0 = 静水 NH、
+  使い方: ./Current.py [result_dir ...]   既定は CASES の 15 構成(result = 順流 NH、result_0 = 静水 NH、
                                           result_c = 逆流 NH、result_h = 順流 静水圧、result_hc = 逆流 静水圧、
-                                          時間刻みを半分にした result_dt・result_c_dt・result_hc_dt と、鉛直加速度の
+                                          時間刻みを半分にした result_dt・result_c_dt・result_hc_dt、鉛直加速度の
                                           移流項つき(f_nh_advection = 1)の result_adv = 順流・result_c_adv = 逆流・
-                                          result_c_adv_dt = 逆流で時間刻み半分)
+                                          result_c_adv_dt = 逆流で時間刻み半分と、時間中心(f_time_center = 1)の
+                                          result_tc = 順流・result_c_tc = 逆流・その時間刻み半分の result_tc_dt・
+                                          result_c_tc_dt)
   両端の水位規定セル群の一方を振動させて波を出す(順流: 西端、逆流・静水: 東端)。波を出す端から 60〜100 m の
   プローブ 41 点(順流は x = 60〜100 m、逆流・静水は x = 100〜140 m)の h(t) から、波列がそろった後の窓で複素振幅
   A(x) = (2/N) Σ η e^{−iωt} を取り、位相の x 勾配から波数 k、|A| から進む向きの振幅の変化を得る。
@@ -31,6 +33,10 @@
   半ステップ先の値を使うのと同じで、上の u の式の右辺に −Δt F βΛ U0 k_s ∂x(u + (Δt/2) ∂t u) にあたる項が加わり、
     r = (Δt/2) ω U0 k (F X + Y) / (X + Y)、X = ω − U0 k、Y = ω − F (U0 k + βΛ U0 k_s)
   になる(k_s = 0 が移流項なしの上の式。k_s = k では r = (Δt/4)(1 + F) ω U0 k)。dt_rate はこの形で書いてある。
+  時間中心(f_time_center = 1。developer.md §166)は、移流項と連続式のエッジ水深を半ステップ先の値にするので、
+  Δt の 1 次の r が 0 になる(dt_rate・dt_change は時間中心なしの式。時間中心の構成には使わない)。時間中心なしの
+  2 つの時間刻みの計算からは、振幅の倍率が A40(Δt) = A40(0) e^{cΔt} の形なら A40(0) = A40(Δt/2)²/A40(Δt) で
+  時間刻み 0 の値が出る(dt0)。時間中心の計算の A40 は、これに合うはずである。
 """
 import sys, os, glob, math, re
 import numpy as np
@@ -46,12 +52,19 @@ CASES = {"result": (U0, +1, 45, 95, "nh"), "result_0": (0.0, -1, 65, 100, "nh"),
          # 鉛直加速度の移流項つき(param_adv.txt・param_c_adv.txt・param_c_adv_dt.txt)。逆流は群速度が 1.28 m/s と
          # 小さく、波列の先頭が計測区間の遠い端に着くのが 78 s なので、窓を遅らせて計算を 120 s まで回す
          "result_adv": (U0, +1, 45, 95, "nh_adv"), "result_c_adv": (U0, -1, 92, 120, "nh_adv"),
-         "result_c_adv_dt": (U0, -1, 92, 120, "nh_adv")}
+         "result_c_adv_dt": (U0, -1, 92, 120, "nh_adv"),
+         # 時間中心(f_time_center = 1。param_tc.txt・param_c_tc.txt と、時間刻みを半分にした param_tc_dt.txt・
+         # param_c_tc_dt.txt)。窓は時間中心なしの同じ構成と同じ
+         "result_tc": (U0, +1, 45, 95, "nh"), "result_c_tc": (U0, -1, 75, 110, "nh"),
+         "result_tc_dt": (U0, +1, 45, 95, "nh"), "result_c_tc_dt": (U0, -1, 75, 110, "nh")}
 MODELS = ("nh", "nh_gal", "hydro", "exact")
 ALL_MODELS = MODELS + ("nh_adv",)           # 移流項つきのスキームの式を含む全部
 DT = 0.02                                   # 時間刻みを半分にしていない構成の時間刻み (s)
 DT_PAIRS = {"result": "result_dt", "result_c": "result_c_dt", "result_hc": "result_hc_dt",
             "result_c_adv": "result_c_adv_dt"}                                               # 元の構成: 半分の構成
+# 時間中心の構成: (その時間刻み半分, 時間中心なしの同じ構成, その時間刻み半分)
+TC_PAIRS = {"result_tc": ("result_tc_dt", "result", "result_dt"), "result_c_tc": ("result_c_tc_dt", "result_c", "result_c_dt")}
+TC_NAMES = set(TC_PAIRS) | {v[0] for v in TC_PAIRS.values()}
 DIST = 40.0                                 # 振幅の変化を測る距離 (m)(計測区間の長さ)
 
 def enc_lambda(k, dx=DX):
@@ -119,6 +132,10 @@ def dt_change(u0, sgn, model, dt, dist=DIST):
     k = solve_k(u0, sgn, model)
     return math.exp(dt_rate(k, u0, model, dt) * dist / abs(group_velocity(k, u0, model)))
 
+def dt0(a_dt, a_half):
+    """時間刻み dt と dt/2 の振幅の倍率から、時間刻み 0 へ外挿した倍率(倍率が A(0) e^{c dt} の形として)"""
+    return a_half * a_half / a_dt
+
 def probe(csv):
     t, h = [], []
     for line in open(csv):
@@ -163,5 +180,7 @@ def table(dirs):
 if __name__ == "__main__":
     print(f"{'case':15s} {'U0':>5s} dir {'k_meas':>8s} {'k_NH':>8s} {'k_NHadv':>8s} {'k_NHgal':>8s} {'k_hyd':>8s} {'k_exact':>8s} {'theory':>7s} {'k/k_th':>7s} {'a(near)':>8s} {'change/40m':>10s} {'by dt':>7s}")
     for d, u0, sgn, km, kth, model, a0, chg in table(sys.argv[1:] or list(CASES)):
-        dt = DT / 2 if os.path.basename(os.path.normpath(d)).endswith("_dt") else DT
-        print(f"{d:15s} {u0:5.2f} {'+x' if sgn > 0 else '-x':>3s} {km:8.4f} {kth['nh']:8.4f} {kth['nh_adv']:8.4f} {kth['nh_gal']:8.4f} {kth['hydro']:8.4f} {kth['exact']:8.4f} {model:>7s} {km/kth[model]:7.4f} {a0*100:6.2f}cm {chg:+10.3f} {dt_change(u0, sgn, model, dt) - 1:+7.3f}")
+        name = os.path.basename(os.path.normpath(d))
+        dt = DT / 2 if name.endswith("_dt") else DT
+        by_dt = 0.0 if name in TC_NAMES else dt_change(u0, sgn, model, dt) - 1      # 時間中心は Δt の 1 次の分が 0
+        print(f"{d:15s} {u0:5.2f} {'+x' if sgn > 0 else '-x':>3s} {km:8.4f} {kth['nh']:8.4f} {kth['nh_adv']:8.4f} {kth['nh_gal']:8.4f} {kth['hydro']:8.4f} {kth['exact']:8.4f} {model:>7s} {km/kth[model]:7.4f} {a0*100:6.2f}cm {chg:+10.3f} {by_dt:+7.3f}")
