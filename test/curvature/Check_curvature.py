@@ -14,10 +14,11 @@
 #   (3) 円弧上  : 窓 WC(円弧の接点 A+5m 〜 接点 B)の <h_t> が h_ode の窓平均に
 #                 相対 TOL_C 以内(両構成)
 #   (4) 効果    : 窓 WC の厚化 <h_t>(on) − <h_t>(off) が ODE の差の [RATIO_LO, RATIO_HI] 倍
-#   <h_t> は全行平均。Voellmy 則の等流は横断方向に一様にならない(壁際の行が
-#   薄く速い。Manning 則では出ない。§28.10 の観察)ため、行平均で 1 次元解と
-#   比べる(test/volcano と同じ扱い)。円弧下端より下流では行間の流量再配分が
-#   進むため、窓 WC は曲率項が働く円弧上に置く
+#   <h_t> は全行平均。斜面 A の流入の近くに行どうしの流動深の差が残る(区間 A の
+#   行ごとの平均で 22 %。原因は切り分けていない。README の結果)ので、行平均で
+#   1 次元解と比べる。斜面 B では行がそろう(行間の質量交換を凍結していた降伏の
+#   停止判定を developer.md §28.11 で直した)。円弧下端より下流では行間の流量
+#   再配分が進むため、窓 WC は曲率項が働く円弧上に置く
 import sys, struct, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_init as mi
