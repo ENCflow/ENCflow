@@ -6,8 +6,8 @@
 !   流動瓦礫として移流、沈下分(bd_fsink)はその場で堆積 → 低速域で堆積。
 !   空隙率への帰還なし(f_bdgv=0 = 片方向結合)。
 !   検定(Check_bldgdebris.py, 最終 save/bldgdebris.dat から):
-!     (1) 材積保存: Σwbs + Σhbd + Σwbd = 初期ストック総量(閉領域・ダムなし)
-!     (2) 活性確認: 破壊の発生(Σwbs < 初期)と堆積(Σwbd > 0)
+!     (1) 材積保存: Σwbs + Σ(hbd + wbd)·gv = 初期ストック総量(閉領域・ダムなし)
+!     (2) 活性確認: 破壊 Σ(wbs0 − wbs) > 1e-3 と堆積 Σwbd·gv > 1e-3(m*cell)
 !     (3) 運搬確認: 列の境を越えた瓦礫の正味の材積 max|N_e| > 1e-3 m*cell
 !   ランク数不変(state.dat / bldgdebris.dat のバイト一致)は Run_MPI.sh、
 !   リスタート往復(save→restore→save バイト一致)は Run.sh が検定する。

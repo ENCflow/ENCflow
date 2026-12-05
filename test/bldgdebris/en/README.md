@@ -135,13 +135,13 @@ $`k`$ (configurations 1, 2, 4 and 5: `save`, `save_dw`, `save_gv`, `save_min`).
 \left\lvert\,\sum_k (h_{bd,k} + w_{bd,k})\,g_{v,k} + \sum_k w_{bs,k} - \sum_k w_{bs0,k}\,\right\rvert < 10^{-9}\ \mathrm{m^3}
 ```
 
-**2. Destruction and deposition occur.** The deposited amount is the plain sum of $`w_{bd}`$ (per void area, not multiplied
-by $`g_v`$).
+**2. Destruction and deposition occur.** The deposited debris $`w_{bd}`$ is an amount per void area, so it is multiplied
+by $`g_v`$ to give a volume.
 
 ```math
 \sum_k (w_{bs0,k} - w_{bs,k}) > 10^{-3}\ \mathrm{m^3},
 \qquad
-\sum_k w_{bd,k} > 10^{-3}\ \mathrm{m^3}
+\sum_k w_{bd,k}\,g_{v,k} > 10^{-3}\ \mathrm{m^3}
 ```
 
 **3. Debris is carried.** The debris east of the edge between columns $`e`$ and $`e+1`$ ($`x = e`$ m) minus the debris
@@ -183,13 +183,13 @@ mm = 10⁻³ m³/m²). (g) Values of checks (1)–(3). Triangles are the absolut
 values. (h)–(k) The quantity Nₑ of check (3), plotted at the edge position x = e m. Yellow is the range |Nₑ| ≤ 10⁻³ m³ in
 which check (3) fails (thinner than the line in configuration 5), and the diamond marks the largest |Nₑ|.
 
-| Configuration | (1) volume residual (m³) | (2) destroyed / deposited Σwbd (m³) | (3) largest absolute Nₑ (m³) | (4)(5) | Result |
+| Configuration | (1) volume residual (m³) | (2) destroyed / deposited (m³) | (3) largest absolute Nₑ (m³) | (4)(5) | Result |
 |---|---:|---|---|---|---|
 | 1 depth criterion | 2.3e-14 | 0.0209 / 0.00628 | 4.89e-3 (x = 31 m, eastward) | — | pass |
 | 2 driftwood + debris (load criterion) | 3.6e-15 | 0.0507 / 0.0186 | 4.96e-3 (x = 28 m, eastward) | `state.dat`, `driftwood.dat` identical to 2′ | pass |
 | 3 restart | — | — | — | `bldgdebris.dat`, `state.dat` identical to configuration 1 | pass |
-| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0731 | 9.68e-3 (x = 32 m, eastward) | S(t) identical to 4′ | pass |
-| 5 defaults | −1.1e-11 | 15.99 / 6.58 | 1.22 (x = 29 m, westward) | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
+| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0444 | 9.68e-3 (x = 32 m, eastward) | S(t) identical to 4′ | pass |
+| 5 defaults | −1.1e-11 | 15.99 / 4.43 | 1.22 (x = 29 m, westward) | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
 
 - The volume residuals are at most 6e-14 times the initial stock (12 m³ in configurations 1–4, 186 m³ in configuration 5);
   the largest, configuration 5, is 1/90 of the tolerance.
@@ -204,9 +204,8 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
   Figure 2 (c)), lower than the 5.6 mm (= P t / 0.6) of 4′ without feedback. Even so, S(t) is the same text as 4′ at all 7
   times and differs from P t by 4.4e-15 m or less. The destroyed volume is 0.8 % smaller than in 4′ (0.0757 m³) (a
   comparison not in Run.sh).
-- Σwbd of check (2) is a sum per void area, so in configurations 4 and 5, which have gv < 1, it differs from a volume.
-  Multiplied by gv, the volumes are 0.0444 m³ and 4.43 m³ deposited and 0.0307 m³ and 11.56 m³ floating, and their sum equals
-  the destroyed volume.
+- In configurations 4 and 5, which have gv < 1, the destroyed volumes 0.0751 m³ and 15.99 m³ split into 0.0444 m³ and
+  4.43 m³ deposited and 0.0307 m³ and 11.56 m³ floating (both as volumes multiplied by gv; the breakdown of check (1)).
 - In configurations 1 and 4, Nₑ of check (3) (Figure 2 (h)–(k)) is a peak of debris destroyed on the flat part and carried
   east, largest at the edges x = 31 m and 32 m. In configuration 2, debris destroyed on the slope is carried east, and
   4.86e-3 m³ also crosses the edge at the slope break x = 30 m. The margin over the threshold 1e-3 m³ is 4.9 times in
