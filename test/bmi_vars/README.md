@@ -4,13 +4,14 @@
 
 BMI の変数表には、その量を生産する機能が有効な格子の変数だけが載ります([bmi/README.md「機能依存の変数」](../../bmi/README.md#機能依存の変数有効なケースにだけ存在する))。
 このケースは、機能なし(none)、バケツの地下水と積雪(full)、Green-Ampt の地下水と積雪(ga)の 3 つの構成を Python から
-開き、変数表の中身と、地下貯留 $`h_g`$・積雪水量 swe の get の値、set の受理と拒否を調べます。全セルが同じ値で、
-$`h_g`$ と swe が毎ステップ一定量ずつ増える条件なので、30 s の get の値を解析値と相対 1e-9 で比べられます。
+開き、変数表の中身と、地下貯留 $`h_g`$・積雪水量 swe の get の値、set の受理と拒否、違う値の set が効くことを調べます。
+全セルが同じ値で、$`h_g`$ と swe が毎ステップ一定量ずつ増える条件なので、30 s の get の値を解析値と相対 1e-9 で比べられます。
 
 今回のランでは検査 A〜F と静的ドライバがすべて通ります。Log.txt から見た $`h_g`$ と swe の解析値からのずれは
 4.4e-15 m 以下で、Log の小数 14 桁の丸めの幅に収まります。同じ値を set したランの Log.txt は、set しない
-ランと 8 行すべて一致します。ga は Green-Ampt の毛管吸引 $`\psi_f`$ が既定の 0 なので浸透能が一定になり、結果のファイルは
-full とバイト単位で同じです。
+ランと 8 行すべて一致します。30 s で $`h_g`$ と swe に 0.01 m を足して set したランは、60 s の両者が set しないランの値 + 0.01 m
+と 2.4e-17 m 以内で合い、$`h`$ は set しないランと同じです。ga は Green-Ampt の毛管吸引 $`\psi_f`$ が既定の 0 なので浸透能が
+一定になり、結果のファイルは full とバイト単位で同じです。
 
 ## 構成
 
@@ -89,6 +90,18 @@ S_{\mathrm{total}}(t) = S_{\mathrm{total}}(0) + P\,t,\qquad S_{\mathrm{total}}(0
 
 です。$`h_g`$ と swe がこの列に入るので、判定 E の Log.txt の全行の比較は、$`h_g`$ と swe のセル平均の変化を 14 桁の範囲で捉えます。
 
+**違う値の set。** 30 s で $`h_g`$ と swe を $`\delta`$ = 0.01 m 上げても、$`c - h_g`$ は約 0.19 m で $`K\Delta t`$ よりずっと大きく、
+浸透は $`K\Delta t`$ のままです。融雪も 0 のままなので、その後の増分は set しないラン(ref)と同じで、60 s では
+
+```math
+h_g = h_g^{\mathrm{ref}} + \delta,\qquad
+\mathrm{swe} = \mathrm{swe}^{\mathrm{ref}} + \delta,\qquad
+h = h^{\mathrm{ref}}
+```
+
+です。$`h`$ の更新に入るのは $`\min`$ が選ぶ $`K\Delta t`$ だけなので、$`h`$ は丸めまで同じになります。$`h_g`$ と swe は足し算の
+順序が違うので、丸めの分(1e-16 m 程度)だけ違ってよいとします。
+
 **変数表の規則。** 基本の出力 12 個(h、z、pre、e、vv、qq、ux、uy、hmax、vvmax、qqmax、rn)と入力 4 個(h、z、pre、rn)は
 どのケースにもあります。地下水が有効なら地下貯留 $`h_g`$(`soil_water__leq-depth`)、積雪が有効なら積雪水量 swe
 (`snowpack__liquid-equivalent_depth`)が出力と入力の両方に加わり、土層厚を使う機能(ここでは Green-Ampt)があれば土層厚 sd
@@ -154,9 +167,18 @@ t = 0 で $`\max\lvert \mathrm{swe} - \mathrm{swe}_0\rvert \le 10^{-15}`$ m、�
 
 **D(再 initialize)。** 同じプロセスで none → full → none の順に開いたときの出力の数が [12, 14, 12]。
 
-**E(full、同じ値の set)。** 1 本目は set せずに 60 s まで回し、Log.txt を Log_full_noset.txt に写す。2 本目は 30 s で
-$`h_g`$ と swe を get し、全セル −1 の set がどちらも BmiError、get した値そのものの set は受理される。60 s で全セル
-$`h_g \ge h_g(30\ \mathrm{s})`$ と $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$、Log.txt が 1 本目と全行一致。
+**E(full、同じ値の set と違う値の set)。** 1 本目は set せずに 60 s まで回し、60 s の $`h_g`$・swe・$`h`$ を控え、Log.txt を
+Log_full_noset.txt に写す。2 本目は 30 s で $`h_g`$ と swe を get し、全セル −1 の set がどちらも BmiError、get した値そのものの
+set は受理される。60 s で全セル $`h_g \ge h_g(30\ \mathrm{s})`$ と $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$、Log.txt が 1 本目と
+全行一致。3 本目は 30 s で get した $`h_g`$ と swe に全セル $`\delta`$ = 0.01 m を足して set し、60 s で(ref は 1 本目の 60 s の値)
+
+```math
+\max\left\lvert h_g - (h_g^{\mathrm{ref}} + \delta)\right\rvert \le 10^{-9}\,\delta,\qquad
+\max\left\lvert \mathrm{swe} - (\mathrm{swe}^{\mathrm{ref}} + \delta)\right\rvert \le 10^{-9}\,\delta
+```
+
+かつ $`h`$ が全セルで $`h^{\mathrm{ref}}`$ と厳密に等しい。許容 1e-11 m は、足し算の順序による丸めより十分大きく、1 ステップの
+増分($`h_g`$ は $`K\Delta t`$ = 1.39e-6 m、swe は $`P\Delta t`$ = 5e-6 m)より十分小さい。
 
 **F(ga、受理の条件)。** 30 s で $`h_g`$ が入力の表にあり(存在する)、get した値そのものの set が BmiError(受理しない)。
 swe の同じ値の set は受理され、60 s まで進む。
@@ -190,6 +212,7 @@ $`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V`$($`V`$ は流速の大きさ)�
 | H0001 − 解析値 | 1.7e-5 m(0.0499 と 0.049917) | get と 6e-5 |
 | H9999 − 期間最大 $`h_0`$ | 0(0.0500 m) | $`h_{\max}`$ と 6e-5 |
 | E(同じ値の set の前後の Log.txt) | 8 行すべて一致 | 全行一致 |
+| E(違う値の set。60 s の $`h_g`$・swe − (ref + 0.01 m)、$`h`$ − ref) | 最大 2.4e-17 m、$`h`$ は 0 | 1e-11 m 以下、$`h`$ は 0 |
 | 静的ドライバ | 出力 14・入力 6、21 × 21、all checks passed | 終了コード 0 |
 | 静的ドライバの Log.txt と Python のラン | 同じ(cmp) | バイト単位で同じ |
 | bmi-tester | 入っていないので飛ばした | 入っていれば合格 |
@@ -210,15 +233,17 @@ $`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V`$($`V`$ は流速の大きさ)�
   5e-5 m(この時刻の $`h_g`$ の 6 割)より細かいずれを見分けません。$`h_g`$ の値そのものは解析値との不等式が見ます。
 - $`h`$ は減り続けるので期間最大は初期の 0.05 m のままで、$`h_{\max} \ge h`$ は自明に満たされます。H9999 の照合は、期間
   最大の要約出力が書かれることを確かめます。
-- E は、set が加算になる・単位を取り違えるといった誤りは見つけますが、set が無視されても通ります(同じ値なので)。違う値の
-  $`h_g`$・swe の set が効くことは、このケースでも bmi/python/test_set_value.py でも確かめません。
+- E の同じ値の set は、set が加算になる・単位を取り違えるといった誤りは見つけますが、set が無視されても通ります。違う値の
+  set は、set が無視される・加算になる・1 ステップ遅れて効く・毎ステップかけ直されるといった誤りを見つけます(どれも 60 s の
+  差が 1 ステップの増分 $`K\Delta t`$ = 1.39e-6 m 以上になります)。
 - 今回の環境には bmi-tester が入っておらず、適合性の試験は飛ばしました。
 
 ## 限界
 
 - 確かめる機能依存の変数は $`h_g`$・swe・sd だけです。浮遊砂・物質濃度・氷厚・溶岩厚(bmi/README.md の表)は確かめません。
-- $`h_g`$ の set を受理する構成のうち、確かめるのはバケツだけです。鉛直のモデルなし(側方だけ)の構成、側方流動と組んだ
-  ときの set の後のハロ交換、違う値の set が次のステップで効くことは確かめません。
+- $`h_g`$ の set を受理する構成のうち、確かめるのはバケツだけです。鉛直のモデルなし(側方だけ)の構成と、側方流動と組んだ
+  ときの set の後のハロ交換は確かめません。違う値の set は全セルに同じ量を足すので、set の行の向き(南北)の取り違えも
+  見つけません。
 - Green-Ampt の構成で $`h_g`$ の set を拒否することは確かめますが、拒否が要るかどうかは確かめません。bmi/README.md と
   developer.md §76 は拒否の理由を「累積浸透を私有に持つ」こととしていますが、Green-Ampt の実装は累積浸透深 $`F`$ を貯留
   $`h_g`$ と同一視していて、私有の状態を持ちません([地下水モデルの解説](../../docs/users_guide/gwflow_models.md) §3、

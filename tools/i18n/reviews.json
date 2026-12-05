@@ -31,11 +31,11 @@
     {
       "source": "bmi/README.md",
       "target": "bmi/README.en.md",
-      "source_sha256": "23ab3e245f7f958b13f6579bd67e1a3d4e58ab5cd1eb27e3bf7fc2fd9ea530fc",
-      "target_sha256": "964937e65ed24d5ca6ee23fae7048a65de5cdaafd803d3c433240c8110973816",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "2212072272a9dcfad3ee0502d073d547e6fc514081c6db53a159136aec7980c9",
+      "target_sha256": "ec7b46c80a19b7166deff5776e6deb702872aeb9033ed03c94375196b74bfc95",
+      "reviewer": "Claude (main session): source and translation compared after the check E update",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/ai_guide.md",
@@ -5243,9 +5243,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "e7f78b7fa91ed825e9b3cb0fb10254c7bda2a16650d0e0362335c981bde9f9b5",
-      "target_sha256": "c5ad4ad73544bd36c86a034ae878a378fb8836555fb3435f6925f67f7c23eaa8",
-      "reviewer": "Updated by the main session: the splashsat and splashstrata rows now name the analytic check run by Run.sh (developer.md 48.11); ja/en compared",
+      "source_sha256": "bd73f70a31a22f0007cadcc52b2122bf5c7439c1c330b5be72232274db66ddde",
+      "target_sha256": "570b71f6670dec19d188da9cdc8bfe50edde6546df83d37041d36894e8539d41",
+      "reviewer": "Claude (main session): source and translation compared after the check E update",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -5729,11 +5729,11 @@
     {
       "source": "test/bmi_vars/README.md",
       "target": "test/bmi_vars/en/README.md",
-      "source_sha256": "4683f51a1bcb98e9352550500125976041a53baa29fddddb292f590c9bd2d6ba",
-      "target_sha256": "f70b6d954e47fc6df16c8879ccd18c2e1a4c16d485d4a6665da14419dbfed4f5",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d68696c43233dfa724e33e531e4243396464a6ea0ca25b2a155e9d491fc1be0c",
+      "target_sha256": "1b76e078dbd3e0b7916c3be676d8fce5996c28cc2eb2d3216c1a9ac344bcafb2",
+      "reviewer": "Claude (main session): source and translation compared after the check E update",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bmi_vars/figs/result.png",

@@ -169,7 +169,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nest_twin/](nest_twin/) | 2 ケースの交互実行が単独実行と一致(複数インスタンス化の基盤) | m_main の複数インスタンス | 一致(スクリプト) |
 | [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水 | ネスティング fn_nest | 一致(ドライバ) |
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
-| [bmi_vars/](bmi_vars/) | 機能に応じて変わる BMI の変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
+| [bmi_vars/](bmi_vars/) | 機能依存の BMI 変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値と違う値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |
 | **入出力** | | | |
 | [gtif/](gtif/) | GeoTIFF の読み書きで、型・圧縮・配置・座標系の異なる 33 ファイルの値とメタ情報、書き出したファイルの読み直しが期待値と一致すること | GeoTIFF | 単体テスト |

@@ -8,14 +8,16 @@ A BMI variable list carries only the variables whose producing feature is enable
 ([bmi/README.en.md "Feature-dependent variables"](../../../bmi/README.en.md#feature-dependent-variables-present-only-when-the-feature-is-enabled)).
 This case opens three configurations from Python, no features (none), bucket groundwater with snow (full), and Green-Ampt
 groundwater with snow (ga), and checks the contents of the variable lists, the values returned by get for the groundwater
-storage $`h_g`$ and the snow water equivalent swe, and which sets are accepted or rejected. Every cell holds the same value
-and $`h_g`$ and swe grow by a constant amount each step, so the values got at 30 s can be compared with analytical values to a
-relative 1e-9.
+storage $`h_g`$ and the snow water equivalent swe, which sets are accepted or rejected, and that a set of a different value
+takes effect. Every cell holds the same value and $`h_g`$ and swe grow by a constant amount each step, so the values got at
+30 s can be compared with analytical values to a relative 1e-9.
 
 In this run, checks A–F and the static driver all pass. The deviation of $`h_g`$ and swe in Log.txt from the analytical values
 is at most 4.4e-15 m, within the rounding of the 14 decimals of the Log. The Log.txt of the run with a same-value set agrees
-with the run without a set in all 8 lines. In ga the capillary suction $`\psi_f`$ of Green-Ampt is at its default 0, so the
-infiltration capacity is constant and the result files are byte-identical to those of full.
+with the run without a set in all 8 lines. In the run that sets $`h_g`$ and swe plus 0.01 m at 30 s, both agree at 60 s with the
+values of the run without a set plus 0.01 m to within 2.4e-17 m, and $`h`$ is the same as in the run without a set. In ga the
+capillary suction $`\psi_f`$ of Green-Ampt is at its default 0, so the infiltration capacity is constant and the result files
+are byte-identical to those of full.
 
 ## Setup
 
@@ -101,6 +103,19 @@ S_{\mathrm{total}}(t) = S_{\mathrm{total}}(0) + P\,t,\qquad S_{\mathrm{total}}(0
 Since $`h_g`$ and swe enter these columns, the comparison of all lines of Log.txt in check E catches changes of the cell means
 of $`h_g`$ and swe within 14 digits.
 
+**Set of a different value.** Raising $`h_g`$ and swe by $`\delta`$ = 0.01 m at 30 s leaves $`c - h_g`$ at about 0.19 m, much larger
+than $`K\Delta t`$, so the infiltration stays $`K\Delta t`$. The melt stays 0 as well, so the later increments are the same as in
+the run without a set (ref), and at 60 s
+
+```math
+h_g = h_g^{\mathrm{ref}} + \delta,\qquad
+\mathrm{swe} = \mathrm{swe}^{\mathrm{ref}} + \delta,\qquad
+h = h^{\mathrm{ref}}
+```
+
+Only the $`K\Delta t`$ chosen by the $`\min`$ enters the update of $`h`$, so $`h`$ is the same down to the rounding. $`h_g`$ and swe
+are summed in a different order, so they may differ by the rounding (about 1e-16 m).
+
 **Rules of the variable lists.** The 12 base outputs (h, z, pre, e, vv, qq, ux, uy, hmax, vvmax, qqmax, rn) and 4 base inputs
 (h, z, pre, rn) exist in every case. When groundwater is enabled, the groundwater storage $`h_g`$ (`soil_water__leq-depth`), and
 when snow is enabled, the snow water equivalent swe (`snowpack__liquid-equivalent_depth`) are added to both the outputs and the
@@ -171,10 +186,20 @@ comparing $`h_g`$ at 30 s with the analytical value is not applied to ga.
 
 **D (re-initialize).** Opening none → full → none in that order in one process gives output counts [12, 14, 12].
 
-**E (full, same-value set).** The first run goes to 60 s without a set, and its Log.txt is copied to Log_full_noset.txt. The
-second run gets $`h_g`$ and swe at 30 s; a set of −1 in every cell raises BmiError for both, and a set of the got values
-themselves is accepted. At 60 s, $`h_g \ge h_g(30\ \mathrm{s})`$ and $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$ in every cell, and
-Log.txt agrees with the first run in all lines.
+**E (full, same-value set and set of a different value).** The first run goes to 60 s without a set; $`h_g`$, swe and $`h`$ at
+60 s are kept, and its Log.txt is copied to Log_full_noset.txt. The second run gets $`h_g`$ and swe at 30 s; a set of −1 in
+every cell raises BmiError for both, and a set of the got values themselves is accepted. At 60 s,
+$`h_g \ge h_g(30\ \mathrm{s})`$ and $`\mathrm{swe} \ge \mathrm{swe}(30\ \mathrm{s})`$ in every cell, and Log.txt agrees with the first run
+in all lines. The third run sets the $`h_g`$ and swe got at 30 s plus $`\delta`$ = 0.01 m in every cell, and at 60 s (ref is the
+first run at 60 s)
+
+```math
+\max\left\lvert h_g - (h_g^{\mathrm{ref}} + \delta)\right\rvert \le 10^{-9}\,\delta,\qquad
+\max\left\lvert \mathrm{swe} - (\mathrm{swe}^{\mathrm{ref}} + \delta)\right\rvert \le 10^{-9}\,\delta
+```
+
+and $`h`$ equals $`h^{\mathrm{ref}}`$ exactly in every cell. The tolerance of 1e-11 m is well above the rounding from the order of
+summation and well below the increment of one step ($`K\Delta t`$ = 1.39e-6 m for $`h_g`$, $`P\Delta t`$ = 5e-6 m for swe).
 
 **F (ga, acceptance rules).** At 30 s, $`h_g`$ is in the input list (it exists), and a set of the got values themselves raises
 BmiError (not accepted). A same-value set of swe is accepted, and the run continues to 60 s.
@@ -211,6 +236,7 @@ a relative 1e-9 (check B).
 | H0001 − analytical | 1.7e-5 m (0.0499 vs 0.049917) | 6e-5 against get |
 | H9999 − period maximum $`h_0`$ | 0 (0.0500 m) | 6e-5 against $`h_{\max}`$ |
 | E (Log.txt before and after the same-value set) | All 8 lines agree | All lines agree |
+| E (set of a different value: $`h_g`$, swe at 60 s − (ref + 0.01 m), $`h`$ − ref) | At most 2.4e-17 m; 0 for $`h`$ | 1e-11 m or less; 0 for $`h`$ |
 | Static driver | 14 outputs, 6 inputs, 21 × 21, all checks passed | Exit code 0 |
 | Log.txt of the static driver vs the Python run | Identical (cmp) | Byte-identical |
 | bmi-tester | Not installed, skipped | Passes if installed |
@@ -232,9 +258,10 @@ a relative 1e-9 (check B).
   itself is checked by the inequality against the analytical value.
 - $`h`$ keeps decreasing, so the period maximum stays at the initial 0.05 m and $`h_{\max} \ge h`$ holds trivially. The comparison
   with H9999 checks that the period-maximum summary file is written.
-- E catches errors such as a set acting as an addition or with a wrong unit, but it would also pass if the set were ignored
-  (the value is the same). That a set of a different value of $`h_g`$ or swe takes effect is checked neither in this case nor in
-  bmi/python/test_set_value.py.
+- The same-value set of E catches errors such as a set acting as an addition or with a wrong unit, but it would also pass if the
+  set were ignored. The set of a different value catches a set that is ignored, acts as an addition, takes effect one step late,
+  or is applied again at every step (each makes the difference at 60 s at least the increment of one step,
+  $`K\Delta t`$ = 1.39e-6 m).
 - bmi-tester was not installed in this environment, so the conformance test was skipped.
 
 ## Limitations
@@ -242,8 +269,8 @@ a relative 1e-9 (check B).
 - Of the feature-dependent variables, only $`h_g`$, swe and sd are checked. Suspended sediment, solute concentration, ice
   thickness and lava thickness (the table in bmi/README.en.md) are not.
 - Of the configurations that accept a set of $`h_g`$, only the bucket is checked. The configuration without a vertical model
-  (lateral only), the halo exchange after a set combined with lateral flow, and a set of a different value taking effect at the
-  next step are not checked.
+  (lateral only) and the halo exchange after a set combined with lateral flow are not checked. The set of a different value adds
+  the same amount in every cell, so it does not catch a swapped row order (north–south) of the set either.
 - The case checks that a set of $`h_g`$ is rejected with Green-Ampt, but not whether the rejection is needed. bmi/README.en.md and
   developer.md §76 give as the reason that Green-Ampt "keeps the cumulative infiltration as private state", but the Green-Ampt
   implementation identifies the cumulative infiltration $`F`$ with the storage $`h_g`$ and keeps no private state
