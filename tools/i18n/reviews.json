@@ -284,11 +284,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "393f9711920338e0ca808facdbfec949c53f6b4e86643c0d6896f6216cfb05bc",
-      "target_sha256": "3edbc832fb7a704054fed67d5e7dcc5311338fd7d85cb120698908388b7f4142",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's link and footnote edits and the branch's porosity and added-mass edits checked side by side in both versions)",
+      "source_sha256": "6d2ac87ff31d68d1c02266c82773f094ab1474ee4e8c5bbca91237a64f4ec781",
+      "target_sha256": "58b9cdf8d2a12e57a7c5c92a420d0e8bbf19e590d41815aaa798e128d58283fe",
+      "reviewer": "Dated notes rewritten in present tense and the change table (§12) added by the main session; both languages compared side by side against developer.md §7, §91, §93, §148 and §148.1",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/forcing.md",
