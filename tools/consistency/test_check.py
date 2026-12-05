@@ -519,10 +519,9 @@ FIG_README = """\
 FIG_SCRIPT = "F.save(fig, 'setup.png')\nF.save(fig, 'result.png')\n"
 
 
-def testfigs_repo(cases, pending=""):
+def testfigs_repo(cases):
     """cases: {ケース名: {相対パス: 中身}}。図の .png は中身を問わない"""
     root = Path(tempfile.mkdtemp())
-    write(root, "tools/consistency/testfigs_pending.txt", "# 図をまだ載せていないケース\n" + pending)
     write(root, "test/Scripts/figlib.py", "")
     for name, files in cases.items():
         for rel, body in files.items():
@@ -540,9 +539,9 @@ def fig_case(name="a", **override):
 
 class TestfigsTest(unittest.TestCase):
     def test_clean(self):
-        errors, notes = check.check_testfigs(testfigs_repo({"a": fig_case(), "b": {"README.md": "# b\n"}}, "b\n"))
+        errors, notes = check.check_testfigs(testfigs_repo({"a": fig_case(), "b": fig_case("b")}))
         self.assertEqual(errors, [])
-        self.assertIn("info: 1 of 2 test case(s) checked (1 pending in tools/consistency/testfigs_pending.txt)", notes)
+        self.assertIn("info: 2 test case(s) checked", notes)
 
     def test_setup_and_result_figures_are_required(self):
         only_result = FIG_README.replace("figs/setup.png", "figs/result.png")
@@ -581,17 +580,12 @@ class TestfigsTest(unittest.TestCase):
         errors, _ = check.check_testfigs(testfigs_repo({"a": fig_case(**{"en/README.md": None})}))
         self.assertEqual(errors, ["test/a/en/README.md is missing (developer.md §35.19)"])
 
-    def test_pending_list_only_shrinks(self):
-        root = testfigs_repo({"a": fig_case(), "b": {"README.md": "# b\n"}}, "a\nb  # 説明\nb\nzz\n")
+    def test_every_case_is_checked(self):
+        # 調べないケースの一覧は置かない(developer.md §35.20)。以前の一覧のファイルが残っていても読まない
+        root = testfigs_repo({"a": fig_case(), "b": {"README.md": "# b\n"}})
+        write(root, "tools/consistency/testfigs_pending.txt", "b\n")
         errors, _ = check.check_testfigs(root)
-        self.assertEqual(errors, [
-            "tools/consistency/testfigs_pending.txt:4: b is listed twice",
-            "tools/consistency/testfigs_pending.txt:5: test/zz/ does not exist (remove the line)",
-            "tools/consistency/testfigs_pending.txt: test/a/ now meets the figure rule; remove it from the list "
-            "(the list only shrinks)"])
-        (root / "tools/consistency/testfigs_pending.txt").unlink()
-        errors, _ = check.check_testfigs(root)
-        self.assertEqual(errors[0], "tools/consistency/testfigs_pending.txt: not found")
+        self.assertEqual(errors, ["test/b/en/README.md is missing (developer.md §35.19)"])
 
 
 MATH_CLEAN = """\

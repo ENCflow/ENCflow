@@ -63,21 +63,18 @@ emphasis: リポジトリの Markdown(git の管理下の *.md。git がなけ�
   なることを求める(GitHub の cmark-gfm は P だけを数える)。対にならない ** も報告する。そうした組は `<strong>…</strong>` で書く
   (developer.md §35.11)。コードブロック・コードスパン・HTML のコメントの中、\\* と、*** だけの区切り線は調べない。
 testfigs: 検証ケース(test/ の各ディレクトリ。Scripts を除く)の README の図を調べる(何をどんな配置で確かめ、結果がどうだったかを
-  人が図で読めるようにする規約。developer.md §35.19)。TESTFIGS_PENDING(tools/consistency/testfigs_pending.txt)に挙げた、
-  まだ書き直していないケースは調べない。
+  人が図で読めるようにする規約。developer.md §35.19)。全ケースを調べ、調べないケースの一覧は置かない(developer.md §35.20)。
   1. README.md と英語版 en/README.md がある
   2. README.md が埋め込む画像は、どれもケースの figs/ にあり、配置図 figs/setup*.png と、それ以外の図(結果)を 1 枚以上含む
   3. en/README.md は、同じ名前の図を en/figs/ から埋め込む(文字を英語にした図)
   4. 図のファイル名が、ケースの *.py(図を描くスクリプト)のどれかに書いてある
-  一覧のケースがすべてを満たしたら、一覧から外すよう報告する(一覧は減る向きにだけ変わる)。一覧の名前は test/ にある
-  ディレクトリに限る。
 math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/handoff/・docs/*_plan.md・docs/*_design.md を除く)の
   数式の書き方を調べる(GitHub が描画できる形だけを使う規約。developer.md §34.2)。コードブロック・コードスパン・HTML の
   コメントの中は数式として読まない。
   1. `$$ … $$` と素の `$ … $` を使わない(ブロックは ```math のフェンス、インラインは $`…`$。ドル記号そのものは \\$)
   2. インラインの $`…`$ は 1 行に収め、`$ で閉じる
   3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない)。MATH_LIST_PENDING のページは、直すまで
-     調べない(一覧は減る向きにだけ変わる)
+     調べない(一覧は減る向きにだけ変わり、空になったら一覧と処理を外す。developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
@@ -162,11 +159,11 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
 STAR_RUN = re.compile(r"\*{2,}")
 ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
-TESTFIGS_PENDING = "tools/consistency/testfigs_pending.txt"     # 図をまだ載せていない検証ケース(減る向きにだけ変わる)
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FIG_PATH = re.compile(r"^figs/([\w.-]+\.(?:png|svg))$")
 MATH_INTERNAL = re.compile(r"^docs/(?:developer/|handoff/|[\w-]+_(?:plan|design)\.md$)")   # 内部の作業記録
-# 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わる)
+# 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わり、空になったら
+# 一覧と処理を外す。developer.md §35.20)
 MATH_LIST_PENDING = {
     "docs/users_guide/advection.md", "docs/en/users_guide/advection.md",
     "docs/users_guide/driftwood.md", "docs/en/users_guide/driftwood.md",
@@ -1071,38 +1068,14 @@ def testfig_issues(case: Path) -> list[str]:
 
 
 def check_testfigs(root: Path) -> tuple[list[str], list[str]]:
-    errors, notes = [], []
+    errors = []
     tdir = root / TEST_DIR
     dirs = sorted(d.name for d in tdir.iterdir()
                   if d.is_dir() and d.name not in EXCLUDE_TEST_DIRS and not d.name.startswith((".", "_")))
-    pending, seen = set(), set()
-    path = root / TESTFIGS_PENDING
-    if path.is_file():
-        for no, line in enumerate(text(path).splitlines(), 1):
-            name = line.split("#", 1)[0].strip()
-            if not name:
-                continue
-            if name in seen:
-                errors.append(f"{TESTFIGS_PENDING}:{no}: {name} is listed twice")
-            elif name not in dirs:
-                errors.append(f"{TESTFIGS_PENDING}:{no}: test/{name}/ does not exist (remove the line)")
-            seen.add(name)
-            pending.add(name)
-    else:
-        errors.append(f"{TESTFIGS_PENDING}: not found")
     for name in dirs:
-        issues = testfig_issues(tdir / name)
-        if name in pending:
-            if not issues:
-                errors.append(f"{TESTFIGS_PENDING}: test/{name}/ now meets the figure rule; remove it from the list "
-                              f"(the list only shrinks)")
-            continue
-        for issue in issues:
+        for issue in testfig_issues(tdir / name):
             errors.append(f"test/{name}/{issue} (developer.md §35.19)")
-    done = len([d for d in dirs if d not in pending])
-    notes.append(f"info: {done} of {len(dirs)} test case(s) checked ({len(pending & set(dirs))} pending in "
-                 f"{TESTFIGS_PENDING})")
-    return errors, notes
+    return errors, [f"info: {len(dirs)} test case(s) checked"]
 
 
 def _inline_math(masked: str, i: int):
