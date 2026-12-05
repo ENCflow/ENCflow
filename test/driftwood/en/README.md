@@ -7,7 +7,8 @@
 This case tests the driftwood module, which represents driftwood with raster fields (ledgers) of standing stock, floating
 wood, deposited wood and jammed wood ([Driftwood](../../../docs/en/users_guide/driftwood.md)). On a slope with a slope break
 (configurations 1–4), it checks that the volume is conserved among the ledgers for both generation paths (erosion
-entrainment by a debris flow and hydraulic recruitment by a flood). In a straight channel (configurations 5–5g), it compares
+entrainment by a debris flow and hydraulic recruitment by a flood), and in configurations 2 and 4 it also checks that wood is
+carried over the slope break onto the flat part. In a straight channel (configurations 5–5g), it compares
 the backwater from the drag of the wood jammed at trap cells with the solution of the gradually-varied-flow equation with the
 drag term added, and compares the jammed share with the solution of the capture rule. In a culvert drainage test
 (configurations 6–6g), it compares the discharge obtained from the decrease of the storage with the discharge law including the
@@ -16,7 +17,8 @@ jammed at the inlet with the share of the water drawn. Byte comparisons also che
 unchanged, that explicitly written defaults give the same result, and that settings in which the jam does not act on the flow
 give the same flow as a run without driftwood.
 
-The volume residual is 5.3e-13 m³ or less (tolerances 1e-9 m³ and 2e-8 m³). The ratios of the backwater rise are 1.0047 and
+The volume residual is 5.3e-13 m³ or less (tolerances 1e-9 m³ and 2e-8 m³), and the net wood moved over the slope break onto
+the flat part is 0.0166 m³ and 0.0135 m³ (threshold 0.001 m³). The ratios of the backwater rise are 1.0047 and
 0.9864 (tolerance 1 ± 0.03), the jammed shares are 1.005–1.013 times the solutions (tolerance ±3 %), the largest differences of
 the culvert discharge from the discharge law are 0.038 % and 0.113 % (tolerance 0.5 %), and the jammed share of configuration 6h
 is 0.9983 times the share of the water drawn (tolerance ±1 %).
@@ -29,7 +31,8 @@ is 0.9983 times the share of the water drawn (tolerance ±1 %).
 
 **Figure 1** (a) Longitudinal section (uniform in y). x < 30 m is a slope with tanθ = 0.4 and x ≥ 30 m is flat; walls close
 all four sides. Configurations 1–3 rain uniformly on dry ground, and configuration 4 places a body of water 1.5 m deep (dashed).
-The yellow strip is the range of check (3) (columns i ≥ 30); i = 30 is the last slope cell (z = 0.2 m). (b) Ledgers and paths.
+The yellow strip is the flat part counted by check (3) (columns i ≥ 31, x ≥ 30 m); the slope break is the boundary between
+the last slope cell i = 30 (z = 0.2 m) and i = 31. (b) Ledgers and paths.
 The circled numbers are the path numbers of [Driftwood models explained](../../../docs/en/users_guide/driftwood_models.md) §1,
 labelled with the configurations that use each path. Only the jammed wood acts on the flow.
 
@@ -46,7 +49,7 @@ labelled with the configurations that use each path. Only the jammed wood acts o
 
 | Config. | File | Generation path and log properties (specific gravity 0.5 in all) | Stopping (`dw_wstop`, `dw_vstop`) | Checks |
 |---|---|---|---|---|
-| 1 | `param.txt` | erosion entrainment once the erosion of the debris flow (`f_debris = 1`) exceeds the root depth `dw_droot` = 2 mm; diameter 0.02 m | 0.005 m/s, 0.02 m/s | (1)–(3) |
+| 1 | `param.txt` | erosion entrainment once the erosion of the debris flow (`f_debris = 1`) exceeds the root depth `dw_droot` = 2 mm; diameter 0.02 m | 0.005 m/s, 0.02 m/s | (1), (2) |
 | 2 | `param_flood.txt` | no bed change; hydraulic recruitment for H > 2 mm and V > 0.2 m/s (rate 2e-5 m/s); diameter 0.005 m | 0.005 m/s, 0.01 m/s | (1)–(3) |
 | 3 | `param_rt1.txt` → `param_rt2.txt` | configuration 1 saved at 15 s, restored and continued to 30 s | — | byte comparison |
 | 4 / 4′ | `param_min.txt` / `param_minx.txt` | empty `&list_driftwood` (defaults) / all defaults written out; hydraulic recruitment for H > 0.5 m and V > 1 m/s (rate 1e-5 m/s); no erosion entrainment because the bed does not move; diameter 0.3 m | 0.01 m/s, 0 | (1)–(3), byte comparison |
@@ -265,13 +268,18 @@ directly with the discharge law.
 
 ### Check_driftwood.py (configurations 1, 2 and 4)
 
-`Check_driftwood.py <save> [stock0]` reads $`h_d`$, $`w_d`$ and $`w_{st}`$ of the final state from `<save>/driftwood.dat` and judges
+`Check_driftwood.py <save> [stock0] [--no-transfer]` reads $`h_d`$, $`w_d`$ and $`w_{st}`$ of the final state from `<save>/driftwood.dat` and judges
 sums over all cells $`k`$ ($`n_x n_y`$ = 1200). $`s_0`$ is the initial standing stock (0.01 in configurations 1 and 2, 0.001 m³/m²
 given as the argument in configuration 4). The sums are in m·cell (the same as m³ since the cell area is 1 m²).
 
 1. Volume conservation: $`\lvert \sum_k (h_{d,k} + w_{d,k} + w_{st,k}) - s_0 n_x n_y\rvert < 10^{-9}`$.
 2. Recruitment and deposition happen: $`s_0 n_x n_y - \sum_k w_{st,k} > 10^{-3}`$ and $`\sum_k w_{d,k} > 10^{-3}`$.
-3. Driftwood on the flat part: $`\max_{i \ge 30}(h_d + w_d) > 0`$. The range includes the last slope cell $`i = 30`$.
+3. Wood is carried from the slope onto the flat part: $`\sum_{i \ge 31} (h_d + w_d) - \sum_{i \ge 31} (s_0 - w_{st}) > 10^{-3}`$.
+   The sums are over all cells of the flat part (columns $`i \ge 31`$), and the second term is the volume recruited on the flat
+   part. In the closed domain the volume changes only by transfers among the ledgers and between cells (the conservation of
+   (1)), so this difference equals the net volume moved from the slope onto the flat part across the boundary between columns 30
+   and 31 (the slope break), and recruitment on the flat part does not affect it. In configuration 1 the wood does not pass the
+   slope break (see the results), so `--no-transfer` makes the script only print the value.
 
 ### Check_woodjam.py (configurations 5–6h)
 
@@ -346,38 +354,43 @@ byte identity.
 ![Results: driftwood distributions on the slope and the quantity of check (3)](figs/driftwood.png)
 
 **Figure 3** Driftwood at the end (30 s for configuration 1, 60 s for configurations 2 and 4). The top 3 rows are maps (columns:
-floating hd, deposited wd and recruited stock₀ − wst; mm = 10⁻³ m³/m²); the dotted line is the west edge of column i = 30. The
-bottom panel is the quantity of check (3) (max(hd + wd) per column; log axis, values below 0.001 mm are off the axis); the circles
-mark the cells of the judged values and yellow the range of the check.
+floating hd, deposited wd and recruited stock₀ − wst; mm = 10⁻³ m³/m²); the dotted line is the slope break (the boundary between
+columns 30 and 31, x = 30 m). The bottom panel shows, for each edge, the wood downstream (east) of the edge minus the volume
+recruited downstream, which is the net volume moved downstream across the edge (negative values moved upstream). The value at
+the slope break (circles) is the value of check (3), and yellow is the flat part counted by check (3).
 
-| Config. | (1) volume residual (m·cell) | (2) recruited / deposited (m·cell) | (3) max(hd + wd) (m) | Byte comparison | Result |
+| Config. | (1) volume residual (m·cell) | (2) recruited / deposited (m·cell) | (3) net volume over the slope break (m·cell) | Byte comparison | Result |
 |---|---:|---|---|---|---|
-| 1 debris flow + erosion entrainment | 0.000e+00 | 5.600 / 5.600 | 1.640e-3 (column 30) | — | pass |
-| 2 hydraulic recruitment (flood) | 3.233e-13 | 0.1996 / 0.1019 | 8.400e-4 (column 31) | — | pass |
+| 1 debris flow + erosion entrainment | 0.000e+00 | 5.600 / 5.600 | 0 (not judged) | — | pass |
+| 2 hydraulic recruitment (flood) | 3.233e-13 | 0.1996 / 0.1019 | 1.663e-2 | — | pass |
 | 3 restart | — | — | — | `driftwood.dat` and `state.dat` equal those of configuration 1 | pass |
-| 4 minimal input (defaults) | 1.310e-14 | 0.2254 / 0.005546 | 4.821e-4 (column 39) | `state.dat` and `driftwood.dat` equal those of 4′ | pass |
+| 4 minimal input (defaults) | 1.310e-14 | 0.2254 / 0.005546 | 1.354e-2 | `state.dat` and `driftwood.dat` equal those of 4′ | pass |
 
 - In configuration 1, between 20 and 25 s the erosion of the debris flow exceeds the root depth of 2 mm, and the whole stock of
-  columns 2–29, 5.6 m³ (560 cells), becomes driftwood by erosion entrainment. At 30 s no wood is floating and everything is
-  deposited on the slope (5.568 up to column 29 and 0.032 m·cell in column 30). The value 1.64 mm of check (3) is the deposit in
-  the last slope cell (column 30); there is no driftwood on the flat part (i ≥ 31). In this configuration the wood does not pass
-  the slope break.
+  columns 2–29, 5.6 m³ (560 cells), becomes driftwood by erosion entrainment. Floating wood appears only in the outputs at 24–26 s,
+  and by 27 s everything is deposited (a calculation not in Run.sh, with output every 1 s). The centroid of the wood has moved
+  only 0.16 m downstream of where it was recruited; 0.032 m·cell (0.6 %) reaches the last slope cell (column 30), and there is no
+  wood on the flat part (i ≥ 31). While the wood floats, the flow depth on the slope (the sum of the water depth and the sediment
+  column, H = h + hs) is 2.8 mm or less, shallower than the draft of 1 cm (diameter 0.02 m, specific gravity 0.5). Under the rule
+  that wood deposits at the rate `dw_wstop` when H is shallower than the draft (path ③ in
+  [Driftwood](../../../docs/en/users_guide/driftwood.md)), the wood stops near where it was recruited. Since the wood does not
+  pass the slope break, check (3) is not applied.
 - In configuration 2, 0.1996 m·cell (1.7 % of the stock) becomes driftwood by hydraulic recruitment in columns 10–31; at 60 s,
   0.0977 is floating and 0.1019 is deposited. The deposit is almost only on the slope (2.3e-11 on the flat part), and the wood on
-  the flat part is 0.0211 m·cell of floating wood. The value 0.84 mm of check (3) is floating wood in the first flat cell (column
-  31); beyond it the wood drops sharply to 0.24 mm in column 32 and 0.026 mm in column 33 (below 0.001 mm from column 34 on).
+  the flat part is 0.0211 m·cell of floating wood. Of this, 0.0045 was recruited in the first flat column (column 31), and the
+  remaining 0.0166 m·cell (8 % of the recruited volume) is the net volume carried from the slope over the slope break. The wood on
+  the flat part drops sharply: 0.84 mm in column 31, 0.24 mm in column 32 and 0.026 mm in column 33 (maxima per column; below
+  0.001 mm from column 34 on).
 - In configuration 4, the flow of the water body down the slope recruits 0.2254 m·cell (19 % of the stock) from all of columns
-  2–60; at 60 s, 0.2199 is floating.
-- Check (3) does not confirm transport from the slope to the flat part. Its range includes the last slope cell (the value of
-  configuration 1 is in this cell), and in configurations 2 and 4 recruitment also happens on the flat part (column 31 in
-  configuration 2, the whole flat part in configuration 4). Subtracting the volume recruited on the flat part from the wood on the
-  flat part, the net volume moved from the slope to the flat part is 0.0166 in configuration 2 and 0.0135 m·cell in configuration
-  4 (a calculation not in Run.sh).
+  2–60; at 60 s, 0.2199 is floating. Of the 0.1845 m·cell of wood on the flat part, 0.1710 was recruited on the flat part, and the
+  net volume over the slope break is 0.0135 m·cell. Across the edges at x = 35–56 m (from the boundary between columns 35 and 36
+  to that between columns 56 and 57), the net transport is upstream (the minimum is −0.0156 m·cell, across the boundary between
+  columns 44 and 45).
 - The amounts depend on choices in the flow computation. With the steep-slope gravity correction set to 1 (a calculation not in
-  Run.sh: the param copied with only `f_gravity_correction` changed, run serially), the value of check (3) of configuration 1 is
-  1.896e-3 m (still column 30), recruited / deposited of configuration 2 is 0.1860 / 0.1009 m·cell, and its value of check (3) is
-  9.724e-4 m (column 31) (with 2, as in this test, the values of the table above; developer.md §93). All pass checks
-  (1)–(3).
+  Run.sh: the param copied with only `f_gravity_correction` changed, run serially), recruited / deposited of configuration 2 is
+  0.1860 / 0.1009 m·cell and its value of check (3) is 0.0212 m·cell, and those of configuration 4 are 0.2303 / 0.005908 m·cell
+  and 0.0139 m·cell (with 2, as in this test, the values of the table above; developer.md §93). All pass checks (1)–(3), and the
+  wood of configuration 1 still does not pass the slope break.
 
 ### Configurations 5–5g
 
@@ -464,10 +477,11 @@ value, yellow the period of wood generation), and the jammed share at the end (d
 
 ## Limitations
 
-- Whether the amounts and places of generation and deposition are right is not judged (there is no solution to compare with).
-  The thresholds and rates of configurations 1 and 2 are smoke-test values. Recommended values are in "Recommended values by
-  pattern" of [Driftwood](../../../docs/en/users_guide/driftwood.md).
-- Check (3) does not confirm transport from the slope to the flat part (see the results).
+- Whether the amounts and places of generation, deposition and transport are right is not judged (there is no solution to
+  compare with). The thresholds and rates of configurations 1 and 2 are smoke-test values. Recommended values are in
+  "Recommended values by pattern" of [Driftwood](../../../docs/en/users_guide/driftwood.md).
+- In configuration 1 the wood does not pass the slope break, so it is not verified that wood generated by a debris flow is carried
+  onto the flat part. Transport from the slope onto the flat part is verified by configurations 2 and 4 (check (3)).
 - No configuration uses re-floating (path ④, `dw_wfloat`) or capture by dams (`refloat_m3` and `to_dam_m3` in the ledgers are 0).
   Volume conservation is checked in the closed domain and in configurations 5 and 5a, where everything stops; the budget of wood
   leaving through an edge is not checked.
@@ -506,7 +520,7 @@ exit code of `Run.sh`. It is not run with MPI.
 | `param.txt` and the other `param_*.txt` | parameters of configurations 1–6h |
 | `make_jam.py` | inputs `jam_*.txt` of configurations 5–6h (ground, initial depth, stock, capture ratio, stage cells; made by `Run.sh`) and constants |
 | `Run.sh`, `Run_MPI.sh` | runs and checks |
-| `Check_driftwood.py` | checks (1)–(3) of configurations 1, 2 and 4 |
+| `Check_driftwood.py` | checks (1)–(3) of configurations 1, 2 and 4 (configuration 1 without (3)) |
 | `Check_woodjam.py` | checks of configurations 5–6h (jam, ratio, grow, culv, share) |
 | `Fig.py` | Figures 1–5 |
 | `save*/`, `result*/` | final states (`driftwood.dat`, `state.dat` and others) and outputs (ledger `driftwood.csv`, `Log.txt`, section discharges `fluxes/`, structure records `structures/`) |

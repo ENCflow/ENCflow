@@ -1,7 +1,7 @@
 #!/bin/bash
 # driftwood: 流木ラスタ場の疎通・保存則・リスタート往復検定(逐次実行)
 #   ./Run.sh
-# 合否は Check_driftwood.py(材積保存・流木化/堆積の活性・平坦部到達)と、
+# 合否は Check_driftwood.py(材積保存・流木化/堆積の活性・遷緩点を越えた正味の運搬。運搬は構成 2・4)と、
 # 集積流木の構成 5・6 の Check_woodjam.py(材積保存・堰上げの解析解・捕捉率・カルバートの流量則・
 # カルバートが引いた水の割合の捕捉)。
 # 実行後の save 系は save*_serial/ にも複製する(Run_MPI.sh のバイト比較用)
@@ -16,7 +16,8 @@ set +o pipefail
 echo ""
 
 rc=0
-python3 "$sdir/Check_driftwood.py" save || rc=1
+# 構成 1 の流木は遷緩点を越えないので(斜面の流れが喫水より浅い)、判定 (3) を当てない
+python3 "$sdir/Check_driftwood.py" save --no-transfer || rc=1
 rm -rf save_serial && cp -r save save_serial
 
 # 構成2: 洪水氾濫での流木(水理的流失。geomorph なし)

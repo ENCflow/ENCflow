@@ -4,10 +4,10 @@
   python3 Fig.py        → figs/ に日本語版
   python3 Fig.py en     → en/figs/ に英語版
 
-- figs/setup.png          : 構成 1〜4 の配置(遷緩点のある斜面の縦断、判定 (3) の範囲)と、台帳と経路
+- figs/setup.png          : 構成 1〜4 の配置(遷緩点のある斜面の縦断、判定 (3) で数える平坦部)と、台帳と経路
 - figs/setup_jam.png      : 構成 5・6h の直線水路(平面・捕捉セルのまわり・横断)と、構成 6 の排水試験(平面・縦断)
 - figs/driftwood.png      : 構成 1・2・4 の終了時の流木の分布(流動 hd・堆積 wd・流木化した量 stock₀ − wst)と、
-                            判定 (3) の量(列ごとの max(hd + wd))
+                            判定 (3) の量(辺を越えて下流へ移った正味の流木。遷緩点の辺の値が判定の値)
 - figs/result.png         : 構成 5・5a の水深の縦断と漸変流の式の解、構成 5d・5f・5g の集積した割合と解
 - figs/result_culvert.png : 構成 6・6a のカルバートの流量と流量則、集積の出来上がり、構成 6h の引いた水の割合
 
@@ -60,7 +60,11 @@ def cells(fname, key):
 # 構成 1〜4(遷緩点のある斜面): param と Check_driftwood.py の定数
 SNX, SNY = int(nml('param.txt', 'nx')), int(nml('param.txt', 'ny'))
 SDX = float(nml('param.txt', 'lx')) / SNX
-IREACH = int(re.search(r'IREACH\s*=\s*(\d+)', open(path('Check_driftwood.py'), encoding='utf-8').read()).group(1))
+_CHECK = open(path('Check_driftwood.py'), encoding='utf-8').read()
+IBREAK = int(re.search(r'IBREAK\s*=\s*(\d+)', _CHECK).group(1))                       # 斜面の最後の列
+MIN_TRANSFER = float(re.search(r'MIN_TRANSFER\s*=\s*([0-9.eE+-]+)', _CHECK).group(1))  # 判定 (3) の閾値 (m³)
+# Run.sh で判定 (3) を当てない(--no-transfer)構成の保存先
+NOTRANSFER = set(re.findall(r'Check_driftwood\.py"\s+(\S+)[^\n]*--no-transfer', open(path('Run.sh'), encoding='utf-8').read()))
 SLOPE = (('save', 'param.txt', T('構成 1 土石流 + 侵食連行', 'Config. 1 debris flow + erosion entrainment')),
          ('save_flood', 'param_flood.txt', T('構成 2 洪水の水理的流失', 'Config. 2 hydraulic recruitment (flood)')),
          ('save_min', 'param_minx.txt', T('構成 4 最小入力(既定値)', 'Config. 4 minimal input (defaults)')))
@@ -96,11 +100,11 @@ def setup():
     xb = next(x for x, zz in zip(xc, z) if zz <= 0.0) - 0.5 * SDX      # 平坦になる位置
     tan = (z[0] - z[1]) / SDX
     zmin = F.section(a, xc, z, zmin=-2.3)
-    a.axvspan((IREACH - 1) * SDX, SNX * SDX, ymin=0, ymax=1, color=F.WINDOW, lw=0, zorder=0)
-    F.label(a, 45.0, 10.8, T('判定 (3) の範囲: 列 i ≥ %d(x ≥ %g m)\n(i = %d は斜面の最後のセル、z = %.1f m)'
-                             % (IREACH, (IREACH - 1) * SDX, IREACH, z[IREACH - 1]),
-                             'check (3) range: columns i ≥ %d (x ≥ %g m)\n(i = %d is the last slope cell, z = %.1f m)'
-                             % (IREACH, (IREACH - 1) * SDX, IREACH, z[IREACH - 1])), ha='center', va='center')
+    a.axvspan(IBREAK * SDX, SNX * SDX, ymin=0, ymax=1, color=F.WINDOW, lw=0, zorder=0)
+    F.label(a, 45.0, 10.8, T('判定 (3) で数える平坦部: 列 i ≥ %d(x ≥ %g m)\n遷緩点の境を越えて移った正味の流木を見る(構成 2・4)'
+                             % (IBREAK + 1, IBREAK * SDX),
+                             'flat counted by check (3): columns i ≥ %d (x ≥ %g m)\nnet wood carried across the break (configs. 2 and 4)'
+                             % (IBREAK + 1, IBREAK * SDX)), ha='center', va='center')
     h0 = float(nml('param_min.txt', 'h0'))
     xs, zs = F.steps(xc, z)
     a.plot(xs, zs + h0, color=F.WATER_LINE, lw=1.1, ls=(0, (4, 2)), zorder=5)
@@ -322,7 +326,7 @@ def setup_jam():
 
 # ---------------------------------------------------------------- 構成 1・2・4 の分布
 def driftwood_maps():
-    fig = F.plt.figure(figsize=(11.0, 7.0))
+    fig = F.plt.figure(figsize=(11.0, 7.3))
     gs = fig.add_gridspec(4, 3, height_ratios=[1, 1, 1, 1.75], hspace=0.55, wspace=0.42, top=0.93)
     ext = [0, SNX * SDX, 0, SNY * SDX]
     prof = []
@@ -348,46 +352,57 @@ def driftwood_maps():
                 ax.set_ylim(ext[2], ext[3])
                 ax.set_aspect('equal')
                 F.note(ax, 30, 10, T('終了時は 0(全量が堆積)', 'zero at the end (all deposited)'), ha='center', va='center')
-            ax.axvline((IREACH - 1) * SDX, color=F.TEXT2, lw=0.6, ls=':')
+            ax.axvline(IBREAK * SDX, color=F.TEXT2, lw=0.6, ls=':')
             ax.tick_params(labelsize=7)
             if c == 0:
                 ax.set_ylabel('y (m)', fontsize=8)
             if r == 2:
                 ax.set_xlabel('x (m)', fontsize=8)
-        col = (dw['hd'] + dw['wd']).reshape(SNY, SNX).max(axis=0)
-        prof.append((lab, col, dw, s0))
+        # 辺 i|i+1(i = 1〜nx−1)より下流の流木 − 下流で流木化した量 = その辺を越えて下流へ移った正味の材積
+        # (閉領域で材積が保存されるため。Check_driftwood.py の判定 (3) は i = IBREAK の値)
+        wood = (dw['hd'] + dw['wd']).reshape(SNY, SNX).sum(axis=0)
+        recc = (s0 - dw['wst']).reshape(SNY, SNX).sum(axis=0)
+        net = np.array([wood[i:].sum() - recc[i:].sum() for i in range(1, SNX)])
+        prof.append((sdir, lab, net))
         tot0 = s0 * SNX * SNY
-        rec = tot0 - dw['wst'].sum()
-        imax = IREACH + int(np.argmax(col[IREACH - 1:]))
-        print('%-10s 材積の残差 %.3e m*cell  流木化 %.4f  流動 %.4f  堆積 %.4f  判定(3) max(hd+wd) = %.3e m(列 %d)'
-              '  列 %d 以降の最大 %.3e m' % (sdir, dw['hd'].sum() + dw['wd'].sum() + dw['wst'].sum() - tot0, rec,
-                                          dw['hd'].sum(), dw['wd'].sum(), col[IREACH - 1:].max(), imax, IREACH + 1,
-                                          col[IREACH:].max()))
+        print('%-10s 材積の残差 %.3e m*cell  流木化 %.4f  流動 %.4f  堆積 %.4f  判定(3) 遷緩点を越えた正味の量 %.4e m*cell'
+              '  (最大 %.4e: 辺 %d|%d、最小 %.4e: 辺 %d|%d)'
+              % (sdir, dw['hd'].sum() + dw['wd'].sum() + dw['wst'].sum() - tot0, tot0 - dw['wst'].sum(),
+                 dw['hd'].sum(), dw['wd'].sum(), net[IBREAK - 1], net.max(), net.argmax() + 1, net.argmax() + 2,
+                 net.min(), net.argmin() + 1, net.argmin() + 2))
     ax = fig.add_subplot(gs[3, :])
-    xc = (np.arange(SNX) + 0.5) * SDX
-    ax.axvspan((IREACH - 1) * SDX, SNX * SDX, color=F.WINDOW, lw=0, zorder=0)
-    for k, (lab, col, dw, s0) in enumerate(prof):
-        v = np.where(col > 0, col * 1e3, np.nan)
-        ax.plot(xc, v, color=F.SERIES[k], lw=1.4, marker='o', ms=3, label=lab)
-        imax = IREACH - 1 + int(np.argmax(col[IREACH - 1:]))
-        ax.plot([xc[imax]], [col[imax] * 1e3], marker='o', ms=9, mfc='none', mec=F.SERIES[k], mew=1.4)
-        lx, ly, ha = ((28.6, 2.7, 'right'), (31.6, 2.0, 'left'), (39.6, 0.24, 'left'))[k]
-        F.label(ax, lx, ly, T('判定 (3) の値 %.2f mm(列 %d)' % (col[imax] * 1e3, imax + 1),
-                              'check (3) value %.2f mm (column %d)' % (col[imax] * 1e3, imax + 1)), ha=ha, va='center')
-    ax.axvline(30.0, color=F.TEXT2, lw=0.8, ls=(0, (3, 2)))
-    F.note(ax, 30.4, 22, T('遷緩点', 'slope break'), va='center')
-    F.note(ax, 59.5, 22, T('判定 (3) の範囲 i ≥ %d' % IREACH, 'check (3) range i ≥ %d' % IREACH), ha='right', va='center')
-    ax.set_yscale('log')
-    ax.set_ylim(1e-3, 900)
+    xe = np.arange(1, SNX) * SDX                     # 辺の位置
+    ax.axvspan(IBREAK * SDX, SNX * SDX, color=F.WINDOW, lw=0, zorder=0)
+    ax.axhline(0.0, color=F.TEXT2, lw=0.6)
+    ax.axhline(MIN_TRANSFER * 1e3, color=F.TEXT2, lw=0.8, ls=(0, (4, 2)))
+    F.note(ax, 59.5, MIN_TRANSFER * 1e3 + 1.2, T('閾値 %g × 10⁻³ m³' % (MIN_TRANSFER * 1e3),
+                                              'threshold %g × 10⁻³ m³' % (MIN_TRANSFER * 1e3)), ha='right', va='bottom')
+    for k, (sdir, lab, net) in enumerate(prof):
+        ax.plot(xe, net * 1e3, color=F.SERIES[k], lw=1.4, marker='o', ms=2.5, label=lab)
+        v = net[IBREAK - 1] * 1e3
+        ax.plot([IBREAK * SDX], [v], marker='o', ms=9, mfc='none', mec=F.SERIES[k], mew=1.4)
+        lx, ly, ha = ((28.4, 3.5, 'right'), (31.0, 19.5, 'left'), (35.5, 12.5, 'left'))[k]
+        short = lab.split(' ')[0] + ' ' + lab.split(' ')[1]
+        if sdir in NOTRANSFER:
+            txt = T('%s: %.2g(判定しない)' % (short, v), '%s: %.2g (not judged)' % (short, v))
+        else:
+            txt = T('%s: 判定 (3) の値 %.1f × 10⁻³ m³' % (short, v), '%s: check (3) value %.1f × 10⁻³ m³' % (short, v))
+        F.label(ax, lx, ly, txt, ha=ha, va='center')
+    F.note(ax, IBREAK * SDX + 0.4, 37.0, T('遷緩点(列 %d と %d の境)' % (IBREAK, IBREAK + 1),
+                                          'slope break (between columns %d and %d)' % (IBREAK, IBREAK + 1)), va='center')
+    ax.set_ylim(-20, 40)
     ax.set_xlim(0, SNX * SDX)
     F.grid(ax)
-    ax.set_xlabel('x (m)')
-    ax.set_ylabel(T('列ごとの max(hd + wd) (mm)', 'column max of hd + wd (mm)'))
-    ax.set_title(T('判定 (3) の量: 列ごとの max(hd + wd)(0.001 mm 未満は軸の外)',
-                   'Quantity of check (3): column maximum of hd + wd (below 0.001 mm: off the axis)'))
-    ax.legend(loc='upper left', ncol=3)
-    fig.suptitle(T('終了時の流木(構成 1: 30 s、構成 2・4: 60 s)。点線は列 i = %d の西端' % IREACH,
-                   'Driftwood at the end (config. 1: 30 s; configs. 2 and 4: 60 s); dotted line: west side of column i = %d' % IREACH),
+    ax.set_xlabel(T('辺の位置 x (m)', 'edge position x (m)'))
+    ax.set_ylabel(T('正味の量 (10⁻³ m³)', 'net volume (10⁻³ m³)'))
+    ax.set_title(T('判定 (3) の量: 辺より下流にある流木 − 下流で流木化した量(辺を越えて下流へ移った正味の材積。負は上流へ)',
+                   'Quantity of check (3): wood downstream of an edge minus wood recruited there '
+                   '(net volume carried downstream across the edge; negative: upstream)'))
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.3), ncol=3, fontsize=8, frameon=False)
+    fig.suptitle(T('終了時の流木(構成 1: 30 s、構成 2・4: 60 s)。点線は遷緩点(列 %d と %d の境、x = %g m)'
+                   % (IBREAK, IBREAK + 1, IBREAK * SDX),
+                   'Driftwood at the end (config. 1: 30 s; configs. 2 and 4: 60 s); dotted line: slope break '
+                   '(between columns %d and %d, x = %g m)' % (IBREAK, IBREAK + 1, IBREAK * SDX)),
                  fontsize=10, x=0.06, ha='left', y=0.985)
     F.save(fig, 'driftwood.png')
 

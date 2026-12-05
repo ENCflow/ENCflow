@@ -8,7 +8,7 @@
 !   検定(Check_driftwood.py, 最終 save/driftwood.dat から):
 !     (1) 材積保存: Σwst + Σhd + Σwd = 初期ストック総量(閉領域・ダムなし)
 !     (2) 活性確認: 侵食連行の発生(Σwst < 初期)と堆積(Σwd > 0)
-!     (3) 到達確認: 遷緩点下流(i>=30)への流木到達 max(hd+wd) > 0
+!     (3) 遷緩点を越えた正味の運搬は当てない(--no-transfer。流木が越えないため)
 !   ランク数不変(state.dat / driftwood.dat のバイト一致)は Run_MPI.sh、
 !   リスタート往復(save→restore→save バイト一致)は Run.sh が検定する。
 !   ※ dw_droot 等の値は疎通検定用の設定であり実地の推奨値ではない

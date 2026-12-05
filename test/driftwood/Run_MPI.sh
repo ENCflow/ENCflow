@@ -30,7 +30,7 @@ set -o pipefail
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param.txt | tee Screen.log || exit 1
 set +o pipefail
 echo ""
-python3 "$sdir/Check_driftwood.py" save || rc=1
+python3 "$sdir/Check_driftwood.py" save --no-transfer || rc=1
 compare_serial save "構成1"
 
 # 構成2: 洪水氾濫での流木(水理的流失)

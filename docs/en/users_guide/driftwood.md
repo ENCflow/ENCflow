@@ -452,18 +452,20 @@ field.
 
 ## Verification cases
 
-[test/driftwood](../../../test/driftwood/en/README.md) checks volume conservation, transport and
-deposition for both erosion entrainment and hydraulic recruitment, and compares
-saved states from split and uninterrupted runs. Capture and jamming at structures are checked
-in a straight channel: volume conservation, the backwater from the drag of the jam (agreement
-with the solution of the gradually-varied-flow equation), the capture ratio, and byte identity
-of the flow with `f_dwjam = 0` with a run without driftwood. The jam at a culvert inlet is
-checked in a set-up that drains an upstream pool through a single culvert: agreement of the
-discharge with the discharge law including the loss of the jam (both the weir and the
-full-pipe regimes), and byte identity of the flow with `culv_jam = 0` and with `f_dwjam = 0`
-with a run without driftwood. In a set-up with a culvert that draws part of the main flow,
-the share that jams at the inlet is checked against the share of the water drawn by the
-culvert.
+[test/driftwood](../../../test/driftwood/en/README.md) checks volume conservation and
+deposition for both erosion entrainment and hydraulic recruitment, and also checks that wood
+recruited hydraulically is carried over a slope break and that saved states from split and
+uninterrupted runs agree (wood from erosion entrainment stops nearby because the flow on the
+test slope is shallower than the draft, so its transport is not checked). Capture and jamming
+at structures are checked in a straight channel: volume conservation, the backwater from the
+drag of the jam (agreement with the solution of the gradually-varied-flow equation), the
+capture ratio, and byte identity of the flow with `f_dwjam = 0` with a run without driftwood.
+The jam at a culvert inlet is checked in a set-up that drains an upstream pool through a single
+culvert: agreement of the discharge with the discharge law including the loss of the jam (both
+the weir and the full-pipe regimes), and byte identity of the flow with `culv_jam = 0` and with
+`f_dwjam = 0` with a run without driftwood. In a set-up with a culvert that draws part of the
+main flow, the share that jams at the inlet is checked against the share of the water drawn by
+the culvert.
 
 ## Worked example: backwater and bypass flooding from driftwood jammed at a bridge
 

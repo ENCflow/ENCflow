@@ -257,20 +257,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "4ec5b3e601b1dfd70dfd3efdd8bb13eb9eefd61fb63c051a0d04c9dee036564e",
-      "target_sha256": "c1e238bd90fa0c316521b07d703f35335feee30a97283350980b156435ee6901",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "5e2c3a1866f8a91b3ac2fc2f1bcd7176071789ea74ca6e30dad8f29189856f02",
+      "target_sha256": "071581955f8429b0289adfe5602699d80c9428ae932757e7945c57bb6030f5ec",
+      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "a6b33cd983f852e952a60b6228a2100e37c19b07193d96caf0da8b2f5131067b",
-      "target_sha256": "5b5aed3d257f9ba156bb337cdb93e233ccad39c431e0a68a217b2b2a979da814",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "c0aa17d3ac08718a776cc1c7e95716cebc5341adf3199fd404d0ba384a8bc374",
+      "target_sha256": "b3f088b16bb090605124c523299ae8e1cea60b8a7c662c1e01f56c31ba487bf0",
+      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -599,11 +599,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "373afcff2ae1a349db029a7686e7eeb6519e64efd4f75e2d7edb581ad40c2028",
-      "target_sha256": "6e1d9cb1685c1c73ec4de594101e3451088a895e57b62e21e29f6cef708d7e80",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "e32ce38d75dc24715559a5687e4c37bd6761cc959bee3e95fa6f4bb618df5ccd",
+      "target_sha256": "e3eab63b82d13428a617be0fd96db3c582fbdf5ff999f84dcceaa4c0936bc2bd",
+      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -6503,20 +6503,20 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "6f1df2d0d7e282b6120a64d5864d16a9e2ad50534cb518614446046586783fd1",
-      "target_sha256": "8d6e9baee01c897333141e6b8edab312c5429c81e05595d8f760da652f5c1c7f",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "61d56df94a4a250d04e046a61563b26b4b1861743d7bdd0947248ca97888d9f9",
+      "target_sha256": "3bab9e969761bdab04c16ba0b795bd350ba9d915e3894ffc3a54cd3ea89665d7",
+      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/driftwood/figs/driftwood.png",
       "target": "test/driftwood/en/figs/driftwood.png",
-      "source_sha256": "1ddc0b0a1a30ce85efc2fe9721369c5484881812f65e57a60d96036edc1ffe68",
-      "target_sha256": "892f174ab1230bec2373d54ab75b8e0180567af1a90a3f4e63e3f9ed8ae9dc44",
+      "source_sha256": "d75c35fbf6d46489671dc192e5093c35d8e5922f523ec26ba00f4178c31d7d1d",
+      "target_sha256": "ed7382ac5656f61cb13ddd397eca3bd5652264c8fbe58e8af1b7717134ad9d07",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/driftwood/figs/result.png",
@@ -6539,11 +6539,11 @@
     {
       "source": "test/driftwood/figs/setup.png",
       "target": "test/driftwood/en/figs/setup.png",
-      "source_sha256": "12b0063a69b93c2b4a7fd425d36c64dac922b7ff6f5617be660fc346227245c3",
-      "target_sha256": "81b9f7de0a475c6546f0bf50c0a0017e8ad89de88d49ef2097fe521a77d92377",
+      "source_sha256": "9aabb4fdf42057569af8ee3c8d6235ddbdd0e854bfc86a5e1bd7664bbb1a2e68",
+      "target_sha256": "446bbe612f21fa2c1c079d2e8467727b7849724d09e0bf49ee923cbdea8221e7",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/driftwood/figs/setup_jam.png",
