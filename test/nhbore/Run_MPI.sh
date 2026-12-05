@@ -1,5 +1,5 @@
 #!/bin/bash
-# nhsolitary: MPI 実行 + 回帰テスト
+# nhbore: MPI 実行 + 回帰テスト
 #   ./Run_MPI.sh [ランク数] [-u]
 #   
 # 使い方:  ./Run_MPI.sh            2ランクで実行して reference と比較

@@ -1,5 +1,5 @@
 #!/bin/bash
-# nhsolitary: 逐次実行 + 回帰テスト
+# nhbore: 逐次実行 + 回帰テスト
 #   ./Run.sh [-u]
 #
 # 使い方:  ./Run.sh        実行して reference と比較(なければ作成)

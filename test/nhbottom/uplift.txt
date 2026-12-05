@@ -1,7 +1,7 @@
 ! uplift ドライバの隆起区間(docs/nonhydrostatic_plan.md §16.4-1)
 !   b/H = 2(H = 10 m)。箱型の隆起のスペクトルは sin(kb)/(kb) で、最初の
-!   零点 kH = πH/(2b) = 1.57 まで成分を持つ = 1 層 NH の底面フィルタ
-!   (1 − βk²)/(1 + βk²) と Kajiura の 1/cosh(kH) の差が見える帯域
+!   零点 kH = πH/(2b) = 1.57 まで成分を持つ = 1 層 NH(加速度項)の底面フィルタ
+!   1/(1 + βk²)² と Kajiura の 1/cosh(kH) の差が見える帯域
 &list_uplift
   xc = 500.0      ! 隆起区間の中心 (m)
   bh = 20.0       ! 半幅 b (m)
