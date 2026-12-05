@@ -13,7 +13,8 @@ There are three configurations: a shallow flow dominated by bed friction and two
 drag. In all three, the depth and velocity of every row in the measurement window agree with the theoretical values
 within 1e-4 (the tolerance is 0.5 %). The uniform flows of a formula that multiplies the drag coefficient by the depth
 and of a continuity equation that does not multiply the edge flux by the void ratio differ from the theoretical values
-by 9.7 % or more, so this test separates them.
+by 9.7 % or more, so this test separates them. The uniform depth without drag (void ratio only) is 15 % or more
+shallower than the theoretical value and fails both items 4 and 5.
 
 ## Setup
 
@@ -40,11 +41,11 @@ the resistance in uniform flow for the three configurations (theoretical values 
 | Duration | shallow 90 min (outputs at 45 and 90 min), deep and dense 120 min (outputs at 60 and 120 min); the last output is judged |
 | Measurement window | x = 300 to 900 m (away from the inflow and from the drawdown near the outlet) |
 
-| Configuration | gv | B (m) | `cd` | `kk` | q (m²/s) | $`h_u`$ (m) | $`V_u`$ (m/s) | Manning depth without buildings (m) | drag / friction |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| shallow | 0.7 | 10 | 1.0 | 1.0 | 0.4 | 0.410 | 1.394 | 0.280 | 0.74 |
-| deep | 0.7 | 10 | 1.0 | 1.0 | 6.0 | 4.131 | 2.075 | 1.423 | 16 |
-| dense | 0.5 | 20 | 2.0 | 0.5 | 4.0 | 4.146 | 1.929 | 1.116 | 19 |
+| Configuration | gv | B (m) | `cd` | `kk` | q (m²/s) | $`h_u`$ (m) | $`V_u`$ (m/s) | Manning depth without buildings (m) | depth without drag $`h_0`$ (m) | drag / friction |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| shallow | 0.7 | 10 | 1.0 | 1.0 | 0.4 | 0.410 | 1.394 | 0.280 | 0.347 | 0.74 |
+| deep | 0.7 | 10 | 1.0 | 1.0 | 6.0 | 4.131 | 2.075 | 1.423 | 1.762 | 16 |
+| dense | 0.5 | 20 | 2.0 | 0.5 | 4.0 | 4.146 | 1.929 | 1.116 | 1.691 | 19 |
 
 shallow and deep use the defaults of `cd` and `kk` and so check the defaults. dense changes the void ratio, the
 building size, the drag coefficient and the group correction, and checks how each coefficient enters. "drag / friction"
@@ -96,12 +97,22 @@ h_m = \left(\frac{q\,n}{\sqrt{S}}\right)^{3/5}
 Friction in the two-dimensional shallow-water equations acts on the bed only, so the depth is used instead of the
 hydraulic radius.
 
+Removing only the drag ($`C_D = 0`$) leaves the Manning formula for the flow in the voids, and the uniform depth is
+
+```math
+h_0 = \left(\frac{q\,n}{g_v\,\sqrt{S}}\right)^{3/5} = g_v^{-3/5}\,h_m
+```
+
+(`nodrag_depth` in `make_init.py`). The void ratio alone already makes the depth larger than $`h_m`$ (1.24 times for
+$`g_v`$ = 0.7 and 1.52 times for 0.5), and the building drag makes it larger still. Item 5 compares with this $`h_0`$.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`u`$, $`V`$ | edge-normal velocity, speed (values in the voids between buildings) | m/s |
 | $`h`$, $`\eta`$ | depth, water level | m |
 | $`h_u`$, $`V_u`$ | theoretical uniform depth and velocity | m, m/s |
 | $`h_m`$ | Manning uniform depth of a channel without buildings | m |
+| $`h_0`$ | uniform depth without drag (void ratio only) | m |
 | $`q`$ | discharge per unit total width | m²/s |
 | $`g_v`$ | building void ratio (`fn_gv`) | — |
 | $`B`$ | mean building size (`fn_bb`) | m |
@@ -146,13 +157,12 @@ theoretical values within 0.5 %.
 \max_j\left\lvert\frac{\bar V_j}{V_u} - 1\right\rvert < 0.005
 ```
 
-**5. Building drag is effective.** The depth averaged over the 4 rows is well above the Manning depth of a channel
-without buildings.
+**5. Building drag is effective.** The depth $`\bar h`$ averaged over the 4 rows exceeds the uniform depth without drag
+(void ratio only) $`h_0`$ by more than half of the theoretical increase $`h_u - h_0`$. Without drag the left-hand side
+is 0.
 
 ```math
-\frac{\bar h}{h_m} > 1.05\ \ (\text{shallow}),
-\qquad
-\frac{\bar h}{h_m} > 1.5\ \ (\text{deep and dense})
+\frac{\bar h - h_0}{h_u - h_0} > 0.5
 ```
 
 When all 5 items pass in all 3 configurations, the script prints `=== bldgdrag checks PASS ===`, and `Run.sh` ends with
@@ -167,13 +177,14 @@ theoretical uniform depth. The grey band is the tolerance of item 4 and the yell
 (b) Deviation from the theoretical values of the row means in the window. (c) Uniform depth divided by $`h_u`$ (log
 scale). Besides the computation, the panel shows the Manning depth of a channel without buildings, the uniform depths of
 the two wrong formulas, and the uniform depth without drag (void ratio only) (all theoretical values solved with the
-constants of `make_init.py`; not computed). The dashed lines are the lower limits of item 5.
+constants of `make_init.py`; not computed). The dashed lines are the lower limits of item 5,
+$`h_0 + 0.5\,(h_u - h_0)`$.
 
-| Configuration | steady difference (m) | $`S_w/S`$ | discharge / Q | $`\bar h/h_u`$ | $`\bar V/V_u`$ | largest row deviation (h, V) | $`\bar h/h_m`$ | Result |
+| Configuration | steady difference (m) | $`S_w/S`$ | discharge / Q | $`\bar h/h_u`$ | $`\bar V/V_u`$ | largest row deviation (h, V) | $`(\bar h - h_0)/(h_u - h_0)`$ | Result |
 |---|---:|---:|---:|---:|---:|---|---:|---|
-| shallow | 0 | 1.000 | 0.99992 | 1.0000 | 0.9999 | 0.0000, 0.0001 | 1.462 | pass |
-| deep | 1.0e-4 | 1.000 | 1.00000 | 1.0000 | 1.0000 | 0.0000, 0.0000 | 2.903 | pass |
-| dense | 2.0e-4 | 1.000 | 1.00001 | 1.0000 | 1.0000 | 0.0000, 0.0001 | 3.717 | pass |
+| shallow | 0 | 1.000 | 0.99992 | 1.0000 | 0.9999 | 0.0000, 0.0001 | 1.000 | pass |
+| deep | 1.0e-4 | 1.000 | 1.00000 | 1.0000 | 1.0000 | 0.0000, 0.0000 | 1.000 | pass |
+| dense | 2.0e-4 | 1.000 | 1.00001 | 1.0000 | 1.0000 | 0.0000, 0.0001 | 1.000 | pass |
 
 - In all three configurations the depth and velocity of every row in the window agree with the theoretical values
   within 1e-4 (1/50 of the tolerance 0.005). The cross-section discharge agrees with the inflow within 1e-4.
@@ -191,9 +202,14 @@ constants of `make_init.py`; not computed). The dashed lines are the lower limit
     times $`h_u`$, and the wrong continuity equation that does not multiply the edge flux by the void ratio
     (developer.md §148) gives 0.777, 0.712 and 0.517 times. Both fall far outside the tolerance of item 4.
   - The Manning depth with no buildings at all is 0.684, 0.344 and 0.269 times, which also fails item 5.
-  - The uniform depth without drag (void ratio only) is 0.847, 0.427 and 0.408 times, which is 1.24, 1.24 and 1.52 times
-    the Manning depth. It exceeds the lower limits of item 5 (1.05, 1.5 and 1.5 times) in shallow and dense, so it is
-    item 4 that detects missing drag. Item 5 is a rough check that the buildings have an effect.
+  - The uniform depth without drag (void ratio only) $`h_0`$ is 0.847, 0.427 and 0.408 times; the value of item 5 is
+    then 0, so it fails. The lower limits of item 5 are 1.09, 1.67 and 1.73 times $`h_0`$ (0.923, 0.713 and 0.704 times
+    $`h_u`$); even in shallow, where the drag has the smallest effect ($`h_u/h_0`$ = 1.18), the limit lies 9 % deeper than
+    $`h_0`$.
+- If item 4 passes, item 5 also passes. Item 5 is a check that, when item 4 fails, separates whether the drag has no
+  effect (a value near 0) or the cause is something else. It does not necessarily detect other errors (in deep, the
+  wrong continuity equation that does not multiply the edge flux by the void ratio gives 0.497 and nearly coincides
+  with the dashed lower limit in Figure 2 (c)).
 
 ## Limitations
 
@@ -225,7 +241,7 @@ results. The nightly CI (verify-serial in `nightly.yml`) runs `Run.sh` serially 
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the ground, initial depth, void ratio and building size, and the theoretical values (`uniform_depth`, `manning_depth`); shares the configuration constants with `Check_bldgdrag.py` and `Fig.py` |
+| `make_init.py` | generates the ground, initial depth, void ratio and building size, and the theoretical values (`uniform_depth`, `manning_depth`, `nodrag_depth`); shares the configuration constants with `Check_bldgdrag.py` and `Fig.py` |
 | `param_shallow.txt`, `param_deep.txt`, `param_dense.txt` | parameters of each configuration |
 | `Run.sh`, `Run_MPI.sh` | input generation, runs of the 3 configurations, checks |
 | `Check_bldgdrag.py` | checks (items 1 to 5) |
