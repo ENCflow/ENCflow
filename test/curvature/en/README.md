@@ -35,7 +35,7 @@ at its end and 1 on the straight slopes.
 | Boundaries | free outflow on the east edge (`f_bc_e = 1`); walls on the north and south edges |
 | Flow law | `f_debris = 1`, `f_dbed = 0` (no exchange with the bed: equivalent fluid), `f_dbres = 4` (Voellmy, μ = 0.2, ξ = 500 m/s²), `db_vstop = 0.05` m/s |
 | Steep-slope correction | `f_gravity_correction = 1` (effective gravity g cos²θ; resistance kept in the horizontal form; the default is 2) |
-| Neighbours | `p_diagratio = 0` (4 neighbours, for the comparison with a 1-D solution) |
+| Neighbours | `p_diagratio = 0` (4 neighbours, to keep testing the 4-neighbour path) |
 | Initial state | dry slope (no flow) |
 | Run time | dt = 0.02 s, 80 s. The final state is written to `state.dat` in `save_off/` and `save_on/` |
 | Measurement windows | A: x = 30–55 m, C: x = 65–93.58 m (from 5 m below the start of the arc to its end), B: x = 150–210 m. Mean over all 8 rows of the columns whose cell centres lie in the window |
@@ -224,9 +224,10 @@ spread in window A).
 - Only a one-dimensional concave arc along the flow is tested. Curvature across the flow (valley floors, bends) and
   convex terrain ($`F < 1`$; lift-off with $`F = 0`$) are not.
 - Only the combination of `f_gravity_correction = 1`, 4 neighbours and the Voellmy law (`f_dbres = 4`) is tested. The
-  curvature term with the default `f_gravity_correction = 2` (resistance along the slope), with 8 neighbours or with
-  the other resistance laws (1–3) is not tested here. `f_dbres = 5` does not depend on the normal stress, so its
-  combination with `f_dbcurv = 1` stops at initialisation (developer.md §28.10).
+  curvature term with the default `f_gravity_correction = 2` (resistance along the slope) or with the other resistance
+  laws (1–3) is not tested here. With the default 8 directions, a calculation not included in Run.sh passes every item
+  (window A 0.26 %, window C 0.75 % and 0.77 %, ratio 1.01). `f_dbres = 5` does not depend on the normal stress, so
+  its combination with `f_dbcurv = 1` stops at initialisation (developer.md §28.10).
 - Only steady flow is tested. Unsteady flows from a released mass are not compared: a deforming mass dissipates
   energy through the deceleration of its front and the piling up behind it and cannot be compared with a point-mass
   solution (developer.md §28.10).

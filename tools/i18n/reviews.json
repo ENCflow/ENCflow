@@ -6143,9 +6143,9 @@
     {
       "source": "test/curvature/README.md",
       "target": "test/curvature/en/README.md",
-      "source_sha256": "b1ab8e1fbaae39f004203747a3f08e8af86571deccd1cdcf6cab39b66abc4b07",
-      "target_sha256": "8d0ad8c8721e12df5b7c7f21c7894ca3062f318076416bf956c69b9e8feb62f4",
-      "reviewer": "Claude (Claude Code session; items 3/4 now take the ODE at the same cell centres: definition, table rows 3/4, transition-shift and thickening bullets updated; both files compared)",
+      "source_sha256": "ef33f4f8c613df60fe19685519deebef4b5752a3f021d46edca80b0d68603238",
+      "target_sha256": "b602f23241a37d15fad29cd3e6eb993eb1f0afe9dbfc9fcfec25f1749031f07c",
+      "reviewer": "Claude (Claude Code session; neighbour row of the setup table and the limitation on 8 directions updated, on top of the items 3/4 change; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
