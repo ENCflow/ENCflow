@@ -6386,11 +6386,11 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "d57ef5d594cac192e27a02f38d75ee4c90174c2c14c406f7e985f6d192276d9b",
-      "target_sha256": "a53f17fee8f63db0a121c0ec26c0fd1d513e433a779ab428ea1853e320554327",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "b4368a78cd24d67b461ad4eb2e294cbf658c504450bd40cd3a7af4ec0bb2ae72",
+      "target_sha256": "9b920e78f1d16711a39a25b5349f6fd05538d9d22831772c839ebeac2d811933",
+      "reviewer": "Updated by the main session to reword check (3) of test/debris (deposition or arrival from column 30, where the slope eases); ja/en compared",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/debris/figs/eq.png",

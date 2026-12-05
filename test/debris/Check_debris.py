@@ -3,12 +3,14 @@
 #   save/state.dat(ゼロ抑制 RLE。developer.md §7)から z, sd, hs を読み、
 #     (1) 固体総量保存: |Σhs + (1-λ)Σ(z-z0)| < TOL_SUM(E-D 反対称の帰結)
 #     (2) 共動更新恒等: max|(sd - sd0) - (z - z0)| < TOL_SD
-#     (3) 活性確認: 斜面部の侵食 min(dz) < -MIN_ERO かつ
-#         遷緩点(i>=30)下流の堆積 max(dz) > MIN_DEP
+#     (3) 活性確認: 斜面部(列 1〜29)の侵食 min(dz) < -MIN_ERO かつ
+#         勾配が緩む列 30 以降の堆積 max(dz) > MIN_DEP(列 30 は遷緩点の直前の
+#         斜面のセルで、平坦の列 31 との差で下り勾配が 0.2 に緩み、堆積がここから
+#         始まる。平坦部への到達は判定しない)
 #   を検定する。z0 は slope_break(tanθ=0.4, 遷緩点 x=30m)、sd0, λ は
 #   param.txt と対で保守する。
 #   使い方: Check_debris.py <savedir> [eg|wet|gw|fluv]
-#   eg モード(江頭則構成): (3) を「斜面侵食 + 平坦部への土砂到達
+#   eg モード(江頭則構成): (3) の 2 つ目を「列 30 以降への土砂の到達
 #   (max hs)」に替える。希薄なシート流では θe ≈ 0 のため平坦部の
 #   河床堆積は遅く(物理的に正しい)、短時間の疎通検定では hs の到達を
 #   活性の証拠とする。
@@ -138,11 +140,12 @@ print("(1) 固体総量保存: sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : 
 print("(2) 共動更新    : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
       % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
 if mode in ("eg", "wet"):
-    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, 平坦部到達 max hs = %.3e m : %s"
+    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, 列 30 以降への到達 max hs = %.3e m : %s"
           % (ero, arr, "PASS" if ok3 else "FAIL"))
 else:
-    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, 遷緩点下堆積 max dz = %.3e m : %s"
-          % (ero, dep, "PASS" if ok3 else "FAIL"))
+    where = "平坦部(行 41 以降)の堆積" if mode == "fluv" else "列 30 以降の堆積"
+    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, %s max dz = %.3e m : %s"
+          % (ero, where, dep, "PASS" if ok3 else "FAIL"))
 
 ok = ok1 and ok2 and ok3
 if mode == "wet":
