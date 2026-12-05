@@ -5675,9 +5675,9 @@
     {
       "source": "test/bmi_dam/README.md",
       "target": "test/bmi_dam/en/README.md",
-      "source_sha256": "8c4d48cf7659bb2b60fba072067fcff2b3601e43da7e250fdbf103ef03ab97ca",
-      "target_sha256": "db13e191b11864ceea45ab39fcc127c136f82675fc751d9668faeaf08e9f1773",
-      "reviewer": "Claude (AI assistant): ja/en compared section by section after separating the result folders",
+      "source_sha256": "1f611276aec2462707ff803fcdcb9e6a59f510da4c3d4b8b3fe11c48a7ed9d29",
+      "target_sha256": "6124009ea58c6f7e31f44d2bcdfc072d79d44d22e1c5d0076f412477b4625747",
+      "reviewer": "Claude (AI assistant): ja/en compared for the check A tolerance (rtol = 0)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },

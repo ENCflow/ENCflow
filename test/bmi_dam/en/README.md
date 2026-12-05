@@ -135,10 +135,9 @@ target release, and the input list has only the target release (none of the five
 "unstructured", the number of dams = 4, and the five quantities are on this grid. The node coordinates match the centers of
 the capture cells (15, 85), (15, 65), (15, 45), (15, 25) m, the initial levels match [104, 104, 104, 103] m, the targets match
 [0, 0.3, 0.2, 0] m³/s (the rule release 0 for dams not in external operation), and all inflows are exactly 0. A match is judged
-with numpy's allclose as $`\lvert a - b\rvert \le a_{\mathrm{tol}} + 10^{-5}\lvert b\rvert`$ ($`a_{\mathrm{tol}}`$ = 1e-9 for
-the coordinates and 1e-12 for the levels and targets; the relative 1e-5 is the allclose default). A set of the negative target
-[0, −0.1, 0.2, 0] raises BmiError, a set of an array of length 2 raises BmiError or ValueError, and the targets are unchanged
-after the rejections (the same allclose).
+with numpy's allclose (rtol = 0) as $`\lvert a - b\rvert \le a_{\mathrm{tol}}`$ ($`a_{\mathrm{tol}}`$ = 1e-9 for the
+coordinates and 1e-12 for the levels and targets). A set of the negative target [0, −0.1, 0.2, 0] raises BmiError, a set of an
+array of length 2 raises BmiError or ValueError, and the targets are unchanged after the rejections (the same allclose).
 
 **B (equivalence of external operation).** Before each update [999, $`Q_1(t + \Delta t)`$, $`q_3`$, 999] is set over 2 hours
 ($`Q_1`$ is the stepped release of dam 1 and $`q_3`$ the target of the controller of C), and dam0001.csv and dam0002.csv are
@@ -200,7 +199,7 @@ of step 1 in the table below are copied from Screen_test.log.
 
 | Check | Quantity | This run | Tolerance |
 |---|---|---|---|
-| A | Variable lists, dam point grid, initial values, rejections | Pass (the grid is unstructured with 4 nodes) | — |
+| A | Variable lists, dam point grid, initial values, rejections | Pass (the grid is unstructured with 4 nodes; the coordinates and initial values differ by 0) | coordinates 1e-9, levels and targets 1e-12 |
 | B | dam0001.csv and dam0002.csv | All 121 rows identical | Every row identical |
 | C | Steps in which the change of the target hit the limit | 7199 / 7200 | At least 3600 |
 | C | Largest departure of the level of dam 3 from 104 m | 0.0508 m | 0.10 m |
@@ -235,9 +234,9 @@ of step 1 in the table below are copied from Screen_test.log.
   included in Run.sh).
 - In the Log.txt of the static driver run (result_driver/), too, the volume error of the closed system is 1.3e-13 m (computed
   with the same formula as E; a computation not included in Run.sh). S rises from 2.94117647058824 m to 4.28235294117660 m.
-- The tolerance of A is set by the default relative 1e-5 of allclose: about 1.0e-3 m for the level of 104 m and 8.5e-4 m for the
-  coordinate 85 m (not the atol of 1e-12 or 1e-9). B compares at the printed digits of the CSV (4 decimals for levels and flows,
-  8 significant digits for the storage). The level and "release = target" of C are examined only at the 120 times every 60 s.
+- The coordinates, initial levels and targets of A match the expected values with a difference of 0 (max |d| in
+  Screen_test.log). B compares at the printed digits of the CSV (4 decimals for levels and flows, 8 significant digits for the
+  storage). The level and "release = target" of C are examined only at the 120 times every 60 s.
   The get–CSV difference of 5.0e-5 in E is the rounding width of the 4 decimals of the CSV.
 - The levels of the three runs stay within 103–104.92 m and reach neither the surcharge (112 m) nor the dead storage (100 m or
   below). Cases where the release falls short of the target or a forced spill occurs are not exercised (the spill in the CSVs of

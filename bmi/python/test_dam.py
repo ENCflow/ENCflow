@@ -101,21 +101,24 @@ def part_a(m):
         fail(f"dam grid {g}: type {m.grid_type(g) if g is not None else None}, ndam {m.ndam}")
     if any(m.var_grid(v) != g for v in DAM_VARS):
         fail("dam variables are not on the dam grid")
+    # 許容は絶対値だけ(rtol = 0。allclose の既定の相対 1e-5 は水位 104 m で約 1e-3 m になる)
     x, y = m.dam_xy()
-    if not np.allclose(np.c_[x, y], XY, atol=1e-9):
+    if not np.allclose(np.c_[x, y], XY, rtol=0.0, atol=1e-9):
         fail(f"dam coordinates {list(zip(x, y))} != {XY}")
     lv, tg = m.get(VAR_RESERVOIR_LEVEL), m.get(VAR_RESERVOIR_TARGET)
-    if not np.allclose(lv, [104.0, 104.0, 104.0, 103.0], atol=1e-12):
+    if not np.allclose(lv, [104.0, 104.0, 104.0, 103.0], rtol=0.0, atol=1e-12):
         fail(f"initial levels {lv}")
-    if not np.allclose(tg, [0.0, 0.3, 0.2, 0.0], atol=1e-12) or np.any(m.get(VAR_RESERVOIR_INFLOW) != 0.0):
+    if not np.allclose(tg, [0.0, 0.3, 0.2, 0.0], rtol=0.0, atol=1e-12) or np.any(m.get(VAR_RESERVOIR_INFLOW) != 0.0):
         fail(f"initial target {tg}")
+    dmax = max(np.max(np.abs(np.c_[x, y] - XY)), np.max(np.abs(lv - [104.0, 104.0, 104.0, 103.0])),
+               np.max(np.abs(tg - [0.0, 0.3, 0.2, 0.0])))
     expect_error("negative target", lambda: m.set(VAR_RESERVOIR_TARGET, [0.0, -0.1, 0.2, 0.0]))
     expect_error("target of wrong length", lambda: m.set(VAR_RESERVOIR_TARGET, [0.3, 0.2]),
                  (BmiError, ValueError))
-    if not np.allclose(m.get(VAR_RESERVOIR_TARGET), [0.0, 0.3, 0.2, 0.0], atol=1e-12):
+    if not np.allclose(m.get(VAR_RESERVOIR_TARGET), [0.0, 0.3, 0.2, 0.0], rtol=0.0, atol=1e-12):
         fail("a rejected set changed the targets")
-    ok(f"variables, dam grid (unstructured, {NDAM} nodes at the capture cells), initial values, "
-       "rejected sets")
+    ok(f"variables, dam grid (unstructured, {NDAM} nodes at the capture cells), initial values "
+       f"(max |d| = {dmax:.1e}), rejected sets")
 
 
 def run_controlled(param):
