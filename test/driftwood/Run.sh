@@ -28,8 +28,8 @@ python3 "$sdir/Check_driftwood.py" save_flood || rc=1
 rm -rf save_flood_serial && cp -r save_flood save_flood_serial
 
 # 構成3: リスタート分割継続(0→15 + 復元 15→30 が通し 0→30 と一致するか。
-# 本ケースはバイト一致で成立する(2026-08-21 実測)。将来一致が崩れた
-# 場合は §28.4 の「継続等価は ULP 水準」に該当するか原因を特定すること)
+# 本ケースはバイト一致で成立する。将来一致が崩れた場合は §28.4 の
+# 「継続等価は ULP 水準」に該当するか原因を特定すること)
 rm -rf save_rt
 set -o pipefail
 ./encflow param_rt1.txt | tee -a Screen.log || exit 1
