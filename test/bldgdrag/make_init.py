@@ -53,6 +53,12 @@ def manning_depth(q):
     return (q * N / math.sqrt(S)) ** 0.6
 
 
+def nodrag_depth(c):
+    """抗力を入れない(空隙率だけの)等流の水深 (m)。uniform_depth の釣り合いで抗力の係数を 0 にした解
+    h_0 = (q n / (gv √S))^{3/5} = gv^{-3/5} × manning_depth(q)(Check_bldgdrag.py の項目 5 が比べる)。"""
+    return (c["q"] * N / (c["gv"] * math.sqrt(S))) ** 0.6
+
+
 if __name__ == "__main__":
     kind = sys.argv[1]
     cfg = CONFIGS[sys.argv[2]] if len(sys.argv) > 2 else None

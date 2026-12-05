@@ -5648,20 +5648,20 @@
     {
       "source": "test/bldgdrag/README.md",
       "target": "test/bldgdrag/en/README.md",
-      "source_sha256": "1317bd28dbf3a10586eb6fb559d9d2ddba8d42cbf5c7681f3fdd7345919ba6f9",
-      "target_sha256": "5524ce7076b5186db82de7534bbb275fde128225f98695870a7765064e217e91",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "591ec49e40eebd276e2c965208609f66dbda8e334712e2bee19e6a49222ddf5d",
+      "target_sha256": "d04dc317798bd9ca6b82bf53fccb862668c5ab2b394124b92079c36bd0e06872",
+      "reviewer": "Item 5 sections updated by the main session; numbers traced to the Run.sh log and make_init.py, both languages compared by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bldgdrag/figs/result.png",
       "target": "test/bldgdrag/en/figs/result.png",
-      "source_sha256": "dd94f482f2c09bb942c3ef437d8f8f8ae78318da93004e70136a3eb488335733",
-      "target_sha256": "efb0ecc44299bfe5457a27bc9bdfe4c0c19b3a19c0b66010bf9a438288c7daf2",
+      "source_sha256": "d140886d9bda56d161c8d48cd23966f22fc745f5c29be4417d4f4fd2f047925a",
+      "target_sha256": "bd2988501276a2b42251280c7cdce9bbdb1795d366b8d1107190d3dbf4a07c8e",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bldgdrag/figs/setup.png",
