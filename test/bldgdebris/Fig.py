@@ -118,7 +118,7 @@ def judge(bd):
            for i in range(1, nx + 1)]
     net = [sum(col[e:]) for e in range(1, nx)]
     emax = max(range(1, nx), key=lambda e: abs(net[e - 1]))
-    return dict(resid=total - total0, des=total0 - sum(wbs), dep=sum(wbd),
+    return dict(resid=total - total0, des=total0 - sum(wbs), dep=sum(wbd[i] * gv[i] for i in range(n)),
                 net=np.array(net), emax=emax, move=net[emax - 1], stock=total0)
 
 
@@ -310,7 +310,7 @@ def result():
     g.plot(xs, [stats[n]['des'] for n, *_ in CFG], ls='none', marker='o', ms=6, color=F.SERIES[0],
            label=T('(2) 破壊 Σ(wbs₀ − wbs)', '(2) destroyed Σ(wbs₀ − wbs)'))
     g.plot(xs, [stats[n]['dep'] for n, *_ in CFG], ls='none', marker='s', ms=6, color=F.SERIES[2],
-           label=T('(2) 堆積 Σwbd', '(2) deposited Σwbd'))
+           label=T('(2) 堆積 Σwbd·gv', '(2) deposited Σwbd·gv'))
     g.plot(xs, [abs(stats[n]['move']) for n, *_ in CFG], ls='none', marker='D', ms=5.5, color=F.SERIES[1],
            label=T('(3) 境を越えた量の最大 max|Nₑ|', '(3) largest net volume max|Nₑ|'))
     g.plot(xs, [abs(stats[n]['resid']) for n, *_ in CFG], ls='none', marker='^', ms=7, color=F.SERIES[3],

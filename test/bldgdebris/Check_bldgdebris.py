@@ -6,7 +6,7 @@
 #         (閉領域・ダムなし・wfrac=1 が前提。hbd・wbd は空隙面積基底なので
 #          現在の空隙率 gv で重み付けする = 空隙率帰還の再スケールも検定)
 #     (2) 活性確認: 破壊の発生(Σwbs < Σwbs0 − MIN_DES)と
-#         堆積(Σwbd > MIN_DEP)
+#         堆積(Σwbd·gv > MIN_DEP。wbd は空隙面積基底なので gv を掛けて体積にする)
 #     (3) 運搬確認: 瓦礫が流れで運ばれていること。列 e と e+1 の境(e = 1〜NX−1)
 #         より東の瓦礫の量から、そこで壊れた量を引いた
 #         N_e = Σ_{列 i > e}[(hbd + wbd)·gv − (wbs0 − wbs)] の絶対値の最大
@@ -63,7 +63,7 @@ with open(savedir + "/bldgdebris.dat", "rb") as f:
 total0 = sum(wbs0)
 total = sum((hbd[i] + wbd[i]) * gv[i] for i in range(ntot)) + sum(wbs)
 des = total0 - sum(wbs)
-dep = sum(wbd)
+dep = sum(wbd[i] * gv[i] for i in range(ntot))
 # 列 i(1〜NX)ごとの「瓦礫の量 − そこで壊れた量」と、その東側の和 N_e
 col = [sum((hbd[k] + wbd[k]) * gv[k] - (wbs0[k] - wbs[k]) for k in range(i - 1, ntot, NX))
        for i in range(1, NX + 1)]

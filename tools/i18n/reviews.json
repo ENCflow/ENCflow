@@ -5612,9 +5612,9 @@
     {
       "source": "test/bldgdebris/README.md",
       "target": "test/bldgdebris/en/README.md",
-      "source_sha256": "7736114d6532bf3b99fa28509af92747d827c0f187dc28cf74a205bade06dc74",
-      "target_sha256": "8cd237f9e8fd7c9cd602970d2feab88b6d0c54f528946d2a079b95e520e87cdf",
-      "reviewer": "Claude (Claude Code session; check (3) replaced by the largest net debris volume across a column edge, with the caption, equations, results table, result bullets and limitations updated; both files compared)",
+      "source_sha256": "d1ec9ee7e0626bda9e3a934495486791bdcdd2cc996f939193bf1b06683eab34",
+      "target_sha256": "b5797f828926b36b01693bb003986d5ffb231a762e60ac8ac464ac1393412551",
+      "reviewer": "Claude (Claude Code session; added check (6), the byte comparison of 1 rank and N ranks in Run_MPI.sh, with the summary, results, limitations and how-to-run text including the nightly CI; both versions compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -5630,8 +5630,8 @@
     {
       "source": "test/bldgdebris/figs/result.png",
       "target": "test/bldgdebris/en/figs/result.png",
-      "source_sha256": "f9f5ad61da0314e615cdc42903da7940ffc6c3b6a7585b1c378b48e3db30f451",
-      "target_sha256": "d9373297d728074d5156d65acdf47b29a62e29cfc1b77fc79a0039def864ebe9",
+      "source_sha256": "e3d75f0a4daf70af27af59d4394a1e37bc79b9f76e1f96e24153aa23528cf68d",
+      "target_sha256": "a18b766aaf2a7e07fa3b088d6044a94cd13a3603d713bcc8ccaf877cdda18028",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
@@ -6890,11 +6890,11 @@
     {
       "source": "test/gvchange/README.md",
       "target": "test/gvchange/en/README.md",
-      "source_sha256": "daaac407e3cfdc2cf5ebcf1a0f9779e9a5bfe7217deccd5bbff464397cb19268",
-      "target_sha256": "4bda066241cbe7f560591b8ac718be09688e2cc811331fb3088a83ccef8663ab",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "ccb4606662278b85f2fcf090ba39ca313916afb7a61e5a0df09564eaa3a29237",
+      "target_sha256": "a7790b1d08b1ce1658e6a2049311ecdd9457caacf397ea9595eda09590097d74",
+      "reviewer": "Claude (Claude Code session; added §26.2 to the source of the σ-cell conversion and §63.13 to the related documents; both versions compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/gvchange/figs/result.png",

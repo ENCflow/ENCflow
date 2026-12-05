@@ -1,11 +1,11 @@
 program test_setgv
-  ! 空隙率変更手続き m_state_set_gv の単体検定(developer.md §63.1 A2)
-  !   小さな帯状態を直接組み立てて手続きを呼び、
-  !     (1) 体積保存: 柱状量 × gv が全量(h, hs, hrs, hd, cq, hss)で変更前後に
-  !         機械精度(相対 1e-15)で一致する
+  ! 空隙率変更手続き m_state_set_gv の単体検定(developer.md §63.1 A2。今の契約は §63.13)
+  !   3 × 3 セルの帯状態を直接組み立てて手続きを呼び、
+  !     (1) 体積保存: 6 つの柱状量(h, hs, hrs, hd, cq, hss)× gv が全 9 セルで変更前後に
+  !         相対 1e-14 で一致する(変えないセルでは柱状量が許容の中で変わらないことの確認)
   !     (2) 導出量: lm = gv + (1−gv)·cm、e = z + h、af が gv の因子だけ比例する
-  !     (3) 無変更セルは不変、gv_new == gv_old は no-op(ビット不変)
-  !     (4) 未確保の任意台帳(wd, hbd 等)があっても落ちない(allocated 判定)
+  !     (3) gv_new == gv_old は no-op(ビット不変)
+  !     (4) 未確保の任意台帳(hsk, wd, wj, hbd, wbd 等)があっても落ちない(allocated 判定)
   !   を検定する。計算本体(時間ループ)は回さない。
   use m_sysparam, only : t_sysparam
   use m_state, only : t_state, m_state_set_gv

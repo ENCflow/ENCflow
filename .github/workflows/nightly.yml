@@ -14,14 +14,14 @@
 #                   GitHub の 1 ジョブの上限 360 分に迫るため。developer.md §10)
 #     bmi         : CSDMS bmi-tester 適合性+BMI 経由実行の逐次 reference 一致
 #                   +多格子(bmi_nest)・機能依存変数(bmi_vars)・ダム(bmi_dam)の受け入れ試験
-#     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースと、
-#                   2026-11-30 に足した freshlens の 6 ケース
+#     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
+#                   freshlens(2026-11-30)・fluvroute(2026-12-01)・bldgdebris(2026-12-05)を足した 8 ケース
 #                   (VERIFY_CASES)を release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。ci.yml の
 #                   逐次のジョブが 30 分の制限で打ち切られていたため。developer.md §10)
-#     verify-mpi  : そのうち 4 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank と、
-#                   2026-11-28 に足した vchannel、2026-11-30 に足した freshlens)を release MPI np=2 で
+#     verify-mpi  : そのうち 6 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
+#                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris を足したもの)を release MPI np=2 で
 #                   (ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
-#   VERIFY_CASES の 6 ケース:
+#   VERIFY_CASES の 8 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
 #     位置・格子の向きによらないことは、側方面の扱い f_advection_lateral = 1(古い値の組み合わせ)と、深くて遅い隣の
@@ -49,6 +49,14 @@
 #     厳密解と比べ、Strack のポテンシャルの傾き・一次の収束・再開の往復を判定する検定(逐次 1 スレッドで 5 分ほど。
 #     developer.md §149.3)。逐次と MPI の両方で回す(np = 2 では島が帯の境をまたぐ。Run_MPI.sh は楕円の島と再開の
 #     構成を np = 1 と分布出力・Log でバイト比較する)
+#     fluvroute は、掃流砂を浅水流の辺の水の流量に沿って配る fluv_route = 1 の検定(横断に一様な流れで従来の配分と
+#     一致・急勾配の谷で 2 セル周期の市松状の河床の振動が育たない・閉じた箱で土砂の体積の保存。developer.md §151.3)。
+#     逐次と MPI の両方で回す(np = 2 の合否は Check_fluvroute.py の判定で、逐次の state.dat とのバイト比較は同じ場所で
+#     Run.sh を先に回したときだけ)
+#     bldgdebris は、家屋の破壊と瓦礫の検定(材積の保存・破壊と堆積・列の境を越えた瓦礫の運搬と、流木との片方向の
+#     結合・再開・既定値・空隙率の帰還の比較。逐次 1 スレッドで 1 分ほど)。逐次と MPI の両方で回す(Run_MPI.sh は
+#     構成 1・2・4 を同じ実行ファイルの np = 1 と np = 2 で回し、state.dat・bldgdebris.dat のバイト一致を求める。
+#     Run.sh の保存状態との比較は driftwood と同じく警告だけ。developer.md §63.12)
 #   手動実行は workflow_dispatch から。
 name: Nightly
 
@@ -67,9 +75,9 @@ env:
   REF_CASES: wave dambreak frost pump conduit salt coastal_drain damwq damops floors gwseep kdpart sewer_wq splash tide chichibu chichibu_cond vzcol vzzone sfzone wfshoal wfshadow wfcurrent wfdoppler wfsed paddy
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
   # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
-  # 淡水レンズの freshlens、掃流砂の配分の fluvroute)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute
-  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute
+  # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris
 
 jobs:
   full-serial:
