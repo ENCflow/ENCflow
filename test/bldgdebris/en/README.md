@@ -19,11 +19,11 @@ total-storage time series with and without the feedback all agree.
 
 ![Setup: longitudinal section, plan and destruction factor](figs/setup.png)
 
-**Figure 1** Setup. (a) Longitudinal section. x < 30 m is a slope with tanθ = 0.4 and x ≥ 30 m is flat; walls close all
-four sides. Configurations 1–4 rain on dry ground, and configuration 5 places a body of water 1.5 m deep. The yellow strip is
-the range of check (3) (columns i ≥ 30); i = 30 is the last slope cell (z = 0.2 m). (b) Plan. Configurations 4 and 5 set the
-void ratio of i ≥ 30 to 0.6 (`gv.txt`). (c) Destruction factor a. It grows once the criterion X exceeds the first threshold
-c₁ and reaches 1 at the second threshold c₂.
+**Figure 1** Setup. (a) Longitudinal section. x < 30 m is a slope with tanθ = 0.4 and x ≥ 30 m is flat; walls close all four
+sides. Configurations 1–4 rain on dry ground, and configuration 5 places a body of water 1.5 m deep. The cell of column i
+(1–60) covers x = i − 1 to i m, and i = 30 is the last slope cell (z = 0.2 m). (b) Plan. Configurations 4 and 5 set the void
+ratio of i ≥ 30 to 0.6 (`gv.txt`). (c) Destruction factor a. It grows once the criterion X exceeds the first threshold c₁ and
+reaches 1 at the second threshold c₂.
 
 | Item | Value |
 |---|---|
@@ -144,10 +144,20 @@ by $`g_v`$).
 \sum_k w_{bd,k} > 10^{-3}\ \mathrm{m^3}
 ```
 
-**3. Debris on the flat part.** The range is the columns $`i \ge 30`$, which include the last slope cell $`i = 30`$.
+**3. Debris is carried.** The debris east of the edge between columns $`e`$ and $`e+1`$ ($`x = e`$ m) minus the debris
+destroyed there,
 
 ```math
-\max_{i \ge 30}\,(h_{bd} + w_{bd}) > 0
+N_e = \sum_{k:\ i_k > e} \bigl[(h_{bd,k} + w_{bd,k})\,g_{v,k} - (w_{bs0,k} - w_{bs,k})\bigr]
+```
+
+($`i_k`$: the column of cell $`k`$), is the net volume carried east across the edge, because the debris volume is
+conserved in the closed domain (negative: carried west). It does not depend on where houses are destroyed, so it also
+applies to configurations 1, 4 and 5, where the destruction is on the flat part. Regardless of direction and place, some
+edge must satisfy
+
+```math
+\max_{1 \le e \le 59}\,\lvert N_e \rvert > 10^{-3}\ \mathrm{m^3}.
 ```
 
 **4. Byte identity.** `Run.sh` compares with `cmp`: `state.dat` and `driftwood.dat` of configurations 2 and 2′ (one-way
@@ -169,16 +179,17 @@ The check of each configuration prints a summary line ending in `(<save>): PASS 
 is the ramp between the thresholds c₁ and c₂, and the dotted line is the depth of rain alone P t / gv (gv at its final
 value). Fd9999 is written only to the digit of 1e-4 m³/s². (d)–(f) Longitudinal profiles of the destroyed stock, floating
 debris and deposited debris (row means; floating and deposited are multiplied by gv to give values per geometric area;
-mm = 10⁻³ m³/m²). (g) Values of checks (1) and (2). Triangles are the absolute volume residuals, labelled with their signed
-values.
+mm = 10⁻³ m³/m²). (g) Values of checks (1)–(3). Triangles are the absolute volume residuals, labelled with their signed
+values. (h)–(k) The quantity Nₑ of check (3), plotted at the edge position x = e m. Yellow is the range |Nₑ| ≤ 10⁻³ m³ in
+which check (3) fails (thinner than the line in configuration 5), and the diamond marks the largest |Nₑ|.
 
-| Configuration | (1) volume residual (m³) | (2) destroyed / deposited Σwbd (m³) | (3) maximum on the flat part (m) | (4)(5) | Result |
-|---|---:|---|---:|---|---|
-| 1 depth criterion | 2.3e-14 | 0.0209 / 0.00628 | 3.94e-4 | — | pass |
-| 2 driftwood + debris (load criterion) | 3.6e-15 | 0.0507 / 0.0186 | 3.97e-4 | `state.dat`, `driftwood.dat` identical to 2′ | pass |
+| Configuration | (1) volume residual (m³) | (2) destroyed / deposited Σwbd (m³) | (3) largest absolute Nₑ (m³) | (4)(5) | Result |
+|---|---:|---|---|---|---|
+| 1 depth criterion | 2.3e-14 | 0.0209 / 0.00628 | 4.89e-3 (x = 31 m, eastward) | — | pass |
+| 2 driftwood + debris (load criterion) | 3.6e-15 | 0.0507 / 0.0186 | 4.96e-3 (x = 28 m, eastward) | `state.dat`, `driftwood.dat` identical to 2′ | pass |
 | 3 restart | — | — | — | `bldgdebris.dat`, `state.dat` identical to configuration 1 | pass |
-| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0731 | 8.84e-4 | S(t) identical to 4′ | pass |
-| 5 defaults | −1.1e-11 | 15.99 / 6.58 | 0.0612 | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
+| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0731 | 9.68e-3 (x = 32 m, eastward) | S(t) identical to 4′ | pass |
+| 5 defaults | −1.1e-11 | 15.99 / 6.58 | 1.22 (x = 29 m, westward) | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
 
 - The volume residuals are at most 6e-14 times the initial stock (12 m³ in configurations 1–4, 186 m³ in configuration 5);
   the largest, configuration 5, is 1/90 of the tolerance.
@@ -196,12 +207,13 @@ values.
 - Σwbd of check (2) is a sum per void area, so in configurations 4 and 5, which have gv < 1, it differs from a volume.
   Multiplied by gv, the volumes are 0.0444 m³ and 4.43 m³ deposited and 0.0307 m³ and 11.56 m³ floating, and their sum equals
   the destroyed volume.
-- Check (3) is also met by debris from houses destroyed on the flat part (i ≥ 30) itself (all destruction in configurations
-  1, 4 and 5 is at i ≥ 30, and configuration 2 also destroys at i = 31). It does not confirm transport from the slope to the
-  flat part; the transport is seen in Figure 2 (d)–(f).
+- In configurations 1 and 4, Nₑ of check (3) (Figure 2 (h)–(k)) is a peak of debris destroyed on the flat part and carried
+  east, largest at the edges x = 31 m and 32 m. In configuration 2, debris destroyed on the slope is carried east, and
+  4.86e-3 m³ also crosses the edge at the slope break x = 30 m. The margin over the threshold 1e-3 m³ is 4.9 times in
+  configuration 1, the smallest.
 - In configuration 5, 8.6 % of the stock (16.0 m³) is destroyed and gv rises to 0.632–0.635. Debris is also carried west to
-  the middle of the slope (i = 16), where nothing is destroyed, and the deposits gather near the east wall (maximum 61 mm;
-  Figure 3).
+  the middle of the slope (i = 16), where nothing is destroyed (1.22 m³ westward across the edge x = 29 m; the value of
+  check (3)), and the deposits gather near the east wall (maximum 61 mm; Figure 3).
 - In configurations 2 and 5, negative hbd of magnitude 1.4e-75 or less remains in the cells at the front of the floating
   debris (too small to affect the ledger sums or the figures).
 - The amounts change with the choices of the flow computation (computations not in Run.sh: the param files copied, only
@@ -209,10 +221,10 @@ values.
   with the steep-slope gravity correction set to 1 (0.0507 / 0.0186 with the 2 of this test; developer.md §93), and
   0.0482 / 0.0177 and 0.0873 / 0.0426 m³ with the dynamic reassignment of blocked openings set to 1 and 2 (default 3;
   developer.md §68.38, §68.41). With the gravity correction set to 1, configuration 1 gives 0.0232 / 0.00699 m³ and
-  configuration 4 gives 0.0776 / 0.0741 m³. The maximum on the flat part in configuration 5 is 0.0811 m with
-  `f_advection_lateral = 1`, and 0.102 m with the four advection values set to `f_advection_donor = 3`,
+  configuration 4 gives 0.0776 / 0.0741 m³. The largest debris column in configuration 5 (hbd + wbd, near the east wall)
+  is 0.0811 m with `f_advection_lateral = 1`, and 0.102 m with the four advection values set to `f_advection_donor = 3`,
   `f_advection_bend = 1`, `f_advection_lateral = 1` and `f_dry_head_cap = 3` (0.0612 m with the defaults; developer.md
-  §114). All of them pass checks (1)–(3).
+  §114). All of them pass checks (1)–(3), with values of check (3) of 4.61e-3 to 1.24 m³.
 
 ![Results: plan distribution of debris](figs/bldgdebris.png)
 
@@ -233,7 +245,8 @@ gathering near the east wall.
   monitoring").
 - Refloating (`bd_wfloat`), a distribution of the destructible fraction (`fn_bdfrac`) and the sediment term
   $`(1 + s)h_s`$ of the load are not used. The added mass of driftwood enters the load only in configuration 2.
-- Check (3) does not confirm transport onto the flat part (see the results above).
+- Check (3) looks only at whether debris is carried (the net volume across some edge); it does not judge how far the debris
+  reaches or whether it is carried from the slope to the flat part.
 - The void-ratio feedback is checked through conservation of the water volume (S(t)) and of the debris volume (check (1)).
   The unit test of the procedure that changes the void ratio is [test/gvchange](../../gvchange/en/README.md).
 

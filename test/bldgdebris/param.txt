@@ -8,7 +8,7 @@
 !   検定(Check_bldgdebris.py, 最終 save/bldgdebris.dat から):
 !     (1) 材積保存: Σwbs + Σhbd + Σwbd = 初期ストック総量(閉領域・ダムなし)
 !     (2) 活性確認: 破壊の発生(Σwbs < 初期)と堆積(Σwbd > 0)
-!     (3) 到達確認: 平坦部(i>=30)の瓦礫 max(hbd+wbd) > 0
+!     (3) 運搬確認: 列の境を越えた瓦礫の正味の材積 max|N_e| > 1e-3 m*cell
 !   ランク数不変(state.dat / bldgdebris.dat のバイト一致)は Run_MPI.sh、
 !   リスタート往復(save→restore→save バイト一致)は Run.sh が検定する。
 !   ※ 閾値・レートは疎通検定用の設定であり実地の推奨値ではない
