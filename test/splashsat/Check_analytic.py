@@ -10,7 +10,7 @@ phi = 1.0 + CA * KAPPA / (1.0 + KAPPA / KSAT)
 dz_th = P * KR * phi * TGEO
 sd0 = np.loadtxt("result/Sd0000.txt"); sd1 = np.loadtxt("result/Sd9998.txt")
 dz = sd0 - sd1
-inner = dz[1:-1, :]                      # 境界行(鏡像で κ が半分)を除く
+inner = dz[1:-1, :]                      # 境界行(領域外の近傍の寄与が 0 で κ = 0)を除く
 err = np.abs(inner - dz_th).max()
 print("Φ_A = %.3f, 理論 Δz = %.4f mm, 計算 Δz(内部行): min %.4f / max %.4f mm, 境界行: %.4f mm"
       % (phi, dz_th * 1e3, inner.min() * 1e3, inner.max() * 1e3, dz[0].mean() * 1e3))
