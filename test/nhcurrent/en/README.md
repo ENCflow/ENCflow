@@ -648,8 +648,9 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
   configuration, non-hydrostatic on the following and opposing currents (Courant numbers of about 0.3 and 0.15), have
   been checked; hydrostatic runs and the combination with the advective terms of the vertical acceleration
   (`f_nh_advection = 1`) are not part of this test. In the linear analysis the time centering becomes unstable when the
-  Courant number exceeds 0.6, so use it at 0.5 or less ([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 and
-  §7). It does not improve bores ([test/dambreak](../../dambreak/en/README.md)).
+  Courant number exceeds 0.6 in subcritical and 0.5 in supercritical flow, so use it at 0.5 or less
+  ([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 and §7). It does not improve bores
+  ([test/dambreak](../../dambreak/en/README.md)).
 - Even apart from the part of the time step, waves on the opposing current decrease while they travel on this grid
   (19–20 cells per wavelength): over 40 m by 32 % non-hydrostatic, 37 % with the advective terms and 23 % hydrostatic,
   including the estimate of friction. How the decrease changes on a finer grid has not been checked.

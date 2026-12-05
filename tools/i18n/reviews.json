@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "573a22995d7d4131bb9b7fac25e0a83a23fec8604824cef50295610ff6c34b7a",
-      "target_sha256": "176b6ac2002c2f3759704fc167dd37d965f8c1e3515a00150dedb3600789914c",
-      "reviewer": "Claude (Claude Code session; f_time_center §6・§7)",
+      "source_sha256": "82ddd12a289eba0200495a426276322c8cf63fc177f3b5ded431b89ad4f27fd9",
+      "target_sha256": "43c3e92cc6a2db8ec1bd97694b69d7376549af18f7b37405784aa1920429c656",
+      "reviewer": "Claude (Claude Code session; section 6 passages on the time centering f_time_center (undular-bore values, the Courant-limit item with its two sub-items on the frictionless slope run and on test/chichibu, the new item on the remaining spatial error, the scope of what was checked) and the sentence of section 7 compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -428,11 +428,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "208d854c574c94bcd127956081d25f03b2ddfdfeaad56ad2ba30df0e914245f6",
-      "target_sha256": "de89d612435702fe438e166cc1dbff4d69405b4cf90de9f7f066e483d2eaf562",
-      "reviewer": "Claude (Claude Code session; passages on the advective terms of the vertical acceleration f_nh_advection and the limit nh_adv_gmax in sections 2, 7 and 8 (formulas, tables of the solitary-wave speed and of the lower bound of the leading wave, cautions and limits, parameter and verification tables) compared passage by passage with the Japanese master; numbers cross-checked)",
+      "source_sha256": "115d3dd0fbb3ea062c994cb3edb04431785a41908117d0646eb5cd025d21e4a4",
+      "target_sha256": "37d458ab5cd03cbdad7f1f9e0783443d2c0f82eb2873b4b8aa2917161c4ba802",
+      "reviewer": "Claude (Claude Code session; passages on the time centering f_time_center (run-up of the breaking wave in section 6, the items of section 7 on the advective terms used together with it, the time-step item of section 8, the rows nhsolitary, nhbore and nhcurrent of the table of verification cases) compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "971043d547a2881ac19619e86e5747a2f44952c30db92ecd5bd505c78ce19c5c",
-      "target_sha256": "795b793ac0ba5c3bcc71d300e52d8972557ae8eff7f76a60180f2aa3845f713b",
-      "reviewer": "Claude (Claude Code session; paragraph and parameter-table row on the time centering f_time_center compared sentence by sentence with the Japanese master; anchor of the link to section 6 of the ENC grid explanation checked)",
+      "source_sha256": "07d8cc5d36ac2bd715c083b65e37f344763434ed634dc1860fa1a8194423c6d3",
+      "target_sha256": "17efdb7d73db851e2fe8d06fa4cc1a24f3e791148cb33a6241ceebe98a01a8c2",
+      "reviewer": "Claude (Claude Code session; sentence on the Courant number with the time centering f_time_center (what happens above 0.5 in supercritical flow with weak friction) compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -7529,11 +7529,11 @@
     {
       "source": "test/nhbore/README.md",
       "target": "test/nhbore/en/README.md",
-      "source_sha256": "c803faf661de6105f8d1004ea36ec5730171a1852e3827a8c1b137c66bccc086",
-      "target_sha256": "dbf8a2e9ecc8133884f6c85e20857bf061640f2ed33263ea51d4e951641fc486",
-      "reviewer": "Claude (Claude Code session; passages on the runs with f_nh_advection = 1 (summary paragraph, configuration note, lower bound, result rows, second time-step table, result and limit bullets, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
+      "source_sha256": "bed10bfdca5fe002b5af75fd13cfeabc3b14b2c79b6b6135dd469f7375dc6912",
+      "target_sha256": "c5ad5b6008c66e2017c9c5b2430d4e3961075887b1a9fc32ca64fa3370bbf68a",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_time_center = 1 (summary paragraph, configuration note, theory sentence, result rows, third time-step table, result items incl. the runs that also have the advective terms, limits, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhbore/figs/bore.png",
@@ -7619,11 +7619,11 @@
     {
       "source": "test/nhbreak/README.md",
       "target": "test/nhbreak/en/README.md",
-      "source_sha256": "d1ccf37192948f3502451e9ca83410b39e595f92fe159bc2fed9de3ee9654901",
-      "target_sha256": "4d38848215a0c432fcb92ffef93ef32d6adb73484ad8c1fb11a785562acd8b41",
-      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
+      "source_sha256": "cae8b3e63ac8edd1cb700505e9c8152716660c3f3def370a6692bf4c24cd16fe",
+      "target_sha256": "4c8faa1490a9b9a85713d0697ab2f3d14d0ea7cbd65c5543650b10bc19b3d46a",
+      "reviewer": "Claude (Claude Code session; the reworded item on the time-step dependence, the new item on the runs with f_time_center = 1 with its two sub-items, the addition to the limits and the related documents compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhbreak/figs/result_log.png",
@@ -7673,9 +7673,9 @@
     {
       "source": "test/nhcurrent/README.md",
       "target": "test/nhcurrent/en/README.md",
-      "source_sha256": "ebcb5cea557bae959021bbdd7a5a90055190661fcbfdd5913313b83f781b6a1d",
-      "target_sha256": "0b9717b1d39f997694816296c6dfdec2ad2cecbb7a40881453a83184ef28cd78",
-      "reviewer": "Claude (Claude Code session; passages on the four time-centered configurations with f_time_center = 1 (summary, configuration table, theory with the extrapolation and the quartic, symbols, the fifth check, results with Figure 4 and three tables, notes, limits, run block, files, related documents, reference) compared passage by passage with the Japanese master; numbers cross-checked)",
+      "source_sha256": "b45747c7ce884544c4be9dca094245729b55df08c993ed3fbab965e192a9e176",
+      "target_sha256": "db098d1c2059283aada5a8f352ea06ef28438080ede97edb16edf8db09c5dbd9",
+      "reviewer": "Claude (Claude Code session; sentence of the limits on the Courant number with the time centering (0.6 in subcritical and 0.5 in supercritical flow) compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -7754,11 +7754,11 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "9a34478c0efaa95a6983b5c89270d118bfe02c33324a9280a58783fac7a68456",
-      "target_sha256": "194e64582ad8e88272f524a53fabbd20f135045b465b39ef8b0f191b67cd27da",
-      "reviewer": "Claude (Claude Code session; passages on the runs with f_nh_advection = 1 (summary paragraph, speed formulas with the advective terms, result rows and bullets, limit, run comment, files, related documents, the Serre reference) compared passage by passage with the Japanese master; numbers cross-checked)",
+      "source_sha256": "6848bc18fefa6a1ad7dec3805f89104ec52f85be394389a5f3cde6c85892bc97",
+      "target_sha256": "9151c031b28f2ae2612d4fa3dbcaab91df2d9b7cfe4ab143db51e5a783884821",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_time_center = 1 (summary paragraph, note and rows of the result table, the result item with its four sub-items, limits, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhsolitary/figs/profiles.png",
@@ -8609,11 +8609,11 @@
     {
       "source": "test/steepwave/README.md",
       "target": "test/steepwave/en/README.md",
-      "source_sha256": "3eeb66f49b3eacd76e76f436273cd7aa48c92d65350946716ef6a4da91d0b7b3",
-      "target_sha256": "4a852938d107700e15a1aadb1fba6aa804f8bff93f4a8ff8b20906d259c769f3",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, and the figures compared side by side)",
+      "source_sha256": "f29253fb9f5160c384ab88dee358b9be95d01de53f59ea17d0e250f308faa3e2",
+      "target_sha256": "4c4f733e838c080d820075e1fe25999563479bf4cece4fa0787321be2404e0eb",
+      "reviewer": "Claude (Claude Code session; the new result item on the dependence of the hump heights of bump on the time step and the grid spacing, the new item of the limits on check 3 with the time centering, and the related documents compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/steepwave/figs/result.png",

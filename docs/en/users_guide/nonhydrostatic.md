@@ -482,7 +482,10 @@ $`\Delta x = H/8`$ column is a recorded calculation of test/nhbreak, not re-run 
 | same + friction $`n`$ = 0.01 + eddy viscosity 1.44 | — | **0.46** (+9%) |
 
 The 0.56 of the test setting is a cancellation of the time-step error (+10% in the record)
-and the numerical dissipation on the flat part (−15% in the record). **For a quantitative
+and the numerical dissipation on the flat part (−15% in the record). With time centering (`f_time_center = 1`;
+[ENC grid](encgrid.md) §6) the run-up of this configuration is 0.49 whatever the time step (the same as the value
+of the run without it extrapolated to zero time step). In the hydrostatic configuration the run-up still falls by
+14–17 % when the time step is quartered, even with time centering (see the results of test/nhbreak). **For a quantitative
 evaluation of breaking and run-up, check convergence at Cr ≲ 0.1 and
 $`\Delta x \lesssim H/8`$, and use friction $`n \approx 0.01`$ together with the
 eddy viscosity 1.44.** Even then, run-up heights with breaking carry an
@@ -604,7 +607,8 @@ Points to note and limitations:
   current of [test/nhcurrent](../../../test/nhcurrent/en/README.md)). For a wave travelling with the current the
   cancellation with the omitted terms is gone, and the difference from the exact dispersion relation widens from
   −0.7 % to −1.9 %.
-- **The growth of waves caused by the time step (§8) remains, and becomes larger for waves of large amplitude.** In
+- **With the default time integration the growth of waves caused by the time step (§8) remains, and becomes larger for
+  waves of large amplitude.** In
   [test/nhsolitary](../../../test/nhsolitary/en/README.md) the crest of the solitary wave of $`a/H = 0.28`$ at 60 s is
   1.18, 1.05 and 1.00 times its initial value for Δt = 0.02, 0.01 and 0.005 s (1.10, 1.02 and 0.98 times without the
   terms), and its difference from the value extrapolated to a zero time step is 1.2 to 1.5 times that without the
@@ -613,6 +617,10 @@ Points to note and limitations:
   times) when extrapolated. For linear waves on a uniform current the change is almost the same (§8). Why the
   difference opens for waves of large amplitude is not understood. When wave heights are to be read from a run,
   compare it with a run with half the time step.
+  Used together with the time centering `f_time_center = 1` ([ENC grid](encgrid.md) §6), this growth is gone. The crest of
+  the same solitary wave at 60 s is 0.950 and 0.954 times its initial value for Δt = 0.02 and 0.01 s. The leading wave of
+  the same undular bore at 90 s is 1.84 and 1.86 times the step (2.03 and 2.06 times with the time centering
+  and without the advective terms), 7–9 % below the theory of the Serre equations (2.01 times).
 - **No breaking dissipation.** The first wave of an undular bore that starts to break is still computed higher than
   measured with the advective terms (1.95 against 1.31 times in the example above).
 - **Limit `nh_adv_gmax`.** The vertical acceleration produced by $`N`$, $`(h/2)\lvert N\rvert`$, is limited to
@@ -656,7 +664,8 @@ Points to note and limitations:
   `f_nh_slope = 1` for abrupt bathymetry, `f_nh_bottom = 1` for the near
   field of landslide tsunamis. `f_nh_advection = 1` to correct the speed of short waves travelling against a current
   and of waves of large amplitude (solitary waves, the leading wave of an undular bore with a Froude number above
-  1.2) (§7; when wave heights are read, compare with a run with half the time step).
+  1.2) (§7; when wave heights are read, compare with a run with half the time step, or use the time centering
+  `f_time_center = 1` as well).
 - **Bores (dam break, sudden gate opening, the front of a tsunami running up a river)**: the breaking switch replaces
   the place where it acts with a hydrostatic bore. The front of a hydrostatic bore keeps meeting the surface-slope
   criterion, so once the switch acts it does not release. Starting from a step in the initial water level, it acts at
@@ -678,7 +687,7 @@ Points to note and limitations:
   step (1.87 times with the bottom-slope terms as well), and the delay of the arrival behind the hydrostatic run
   shrinks from 1.0 to 0.3 in dimensionless time. The measured first wave is 1.31 times the step; what remains is the
   breaking dissipation of (1), which `f_nh_advection = 1` does not provide either.
-- **Time step**: the time integration of ENCflow is first-order accurate; the amplitude of a wave that travels in the
+- **Time step**: the default time integration of ENCflow is first-order accurate; the amplitude of a wave that travels in the
   same direction as the flow grows in proportion to the time step, and a wave that travels against the flow decays
   (formula in [ENC grid](encgrid.md) §6; [test/nhcurrent](../../../test/nhcurrent/en/README.md) checks it with waves
   on a uniform current). It acts in the same direction on waves whose own velocity is large: the leading wave of an
@@ -690,6 +699,13 @@ Points to note and limitations:
   When wave heights are read from a run, check them against a run with half the time step. With `f_nh_advection = 1`
   the change for linear waves on a current is almost the same (+0.0108 /s against +0.0109 /s for the following current
   of the same test), and the growth of waves of large amplitude becomes larger (§7).
+  The time centering `f_time_center = 1` ([ENC grid](encgrid.md) §6) takes the advective terms and the edge depths of the
+  continuity equation at the half step and removes this change in proportion to the time step. The leading wave of the
+  same step is then $`2.03a`$ at 90 s and $`2.06a`$ with half the time step, and the crest of the same solitary wave
+  at 60 s is 0.944 and 0.947 times its initial value (0.951 times when the default time integration is extrapolated
+  from three time steps to a zero time step). With the time centering keep the Courant number at 0.5 or less. The
+  position and height of a bore (a discontinuity of the water level) are not improved by the time centering
+  ([test/dambreak](../../../test/dambreak/en/README.md)).
 - **Cells next to a side wall**: in the cell next to a wall of the domain mask and in the cell beside it, the wave
   crests of the non-hydrostatic run are lower than at the centre of the channel (8 % and 3 % for the undular bore in
   the straight flume of the same example; the difference is about 1 % in the hydrostatic run). Allow for this when
@@ -732,10 +748,10 @@ in the READMEs):
 | Case | Content | Key result |
 |---|---|---|
 | [nhwave](../../../test/nhwave/en/README.md) / [nhwave_nh](../../../test/nhwave_nh/en/README.md) | standing waves in a closed basin | hydrostatic numerical dispersion < 1%; non-hydrostatic periods within 0.12% of theory (middle row; $`kH`$ = 0.25–2) |
-| [nhsolitary](../../../test/nhsolitary/en/README.md) | propagation of a solitary wave | after 60 s the shape RMS is 3.3%; the speed is +0.08% from the solitary-wave formula of the one-layer model (§2) (−0.12% for $`a/H`$ = 0.28, which is 1.2% slower than $`\sqrt{g(H+a)}`$; with `f_nh_advection = 1` it is only 0.42% slower, and the growth of the crest caused by the time step is 1.2–1.5 times as large); hydrostatic turns into a bore |
-| [nhbore](../../../test/nhbore/en/README.md) | undular bore splitting from a step | the leading wave grows monotonically and exceeds the KdV asymptote $`2a`$[^gurevich74] ($`2.01a`$ in the fully nonlinear theory[^el06]) ($`2.03a`$ at 90 s for $`a/H`$ = 0.1, $`2.57a`$ for 0.2); the continuing growth is caused by the time step: $`2.28a`$ and $`2.17a`$ with half and a quarter of the time step for 0.2, and $`2.09a`$ extrapolated to a zero time step ($`2.68a`$, $`2.15a`$ and $`2.00a`$, and $`1.91a`$ extrapolated, with `f_nh_advection = 1`); the speed is 1.2% below the asymptote |
+| [nhsolitary](../../../test/nhsolitary/en/README.md) | propagation of a solitary wave | after 60 s the shape RMS is 3.3%; the speed is +0.08% from the solitary-wave formula of the one-layer model (§2) (−0.12% for $`a/H`$ = 0.28, which is 1.2% slower than $`\sqrt{g(H+a)}`$; with `f_nh_advection = 1` it is only 0.42% slower, and the growth of the crest caused by the time step is 1.2–1.5 times as large; with `f_time_center = 1` the growth caused by the time step is gone); hydrostatic turns into a bore |
+| [nhbore](../../../test/nhbore/en/README.md) | undular bore splitting from a step | the leading wave grows monotonically and exceeds the KdV asymptote $`2a`$[^gurevich74] ($`2.01a`$ in the fully nonlinear theory[^el06]) ($`2.03a`$ at 90 s for $`a/H`$ = 0.1, $`2.57a`$ for 0.2); the continuing growth is caused by the time step: $`2.28a`$ and $`2.17a`$ with half and a quarter of the time step for 0.2, and $`2.09a`$ extrapolated to a zero time step ($`2.68a`$, $`2.15a`$ and $`2.00a`$, and $`1.91a`$ extrapolated, with `f_nh_advection = 1`); with `f_time_center = 1` it does not keep growing and peaks at $`2.04a`$ ($`2.06a`$ with half the time step; $`1.87a`$ with `f_nh_advection = 1` as well); the speed is 1.2% below the asymptote |
 | [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the regression setting (`f_hcap_upwind = 2`) the leading crest decays and does not reach the KdV 0.172 m; hydrostatic gives a bore with 1 crest |
-| [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1% |
+| [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1%; in the configurations with `f_time_center = 1` the factor of the amplitude over 40 m stays within 0.1% when the time step is halved |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
 | [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (0.9% above the model's linear theory); the acceleration term matters in the near field of the landslide |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells) matches the parent within 1e-10 |

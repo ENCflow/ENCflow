@@ -25,6 +25,12 @@ wave of large amplitude, a/H = 0.28, comes within −0.15 to −0.42 % of the fu
 $`\sqrt{g(H + \bar a)}`$ (−0.9 to −1.2 % without the terms). The part of the growth of the crest that comes from the
 time step becomes 1.2–1.5 times that of the runs without the terms (see Results).
 
+With the time centering (`f_time_center = 1`; not judged), the crest height no longer depends on the time step. At 60 s
+the crest is, for Δt = 0.02 and 0.01 s, 1.039 and 1.038 times for a/H = 0.1 (1.076 and 1.057 times without it) and 0.944 and
+0.947 times for a/H = 0.28 (1.101 and 1.020 times without it). In the runs of a/H = 0.28 with the advective terms of the
+vertical acceleration as well it is 0.950 and 0.954 times (1.182 and 1.053 times with the advective terms alone), and
+the speed agrees with $`\sqrt{g(H + \bar a)}`$ to −0.08 % (see Results).
+
 ## Setup
 
 ![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.png)
@@ -230,6 +236,9 @@ $`a_0`$ = 0.2791 m) (not judged). $`\bar a`$ is the mean crest height over 5–6
 the formula of the Theory section for $`\bar a`$ (for the row with the bed-slope terms, the formula with the bed-slope
 terms; `python3 Solitary.py --slope`). The rows with the advective terms are runs with `f_nh_advection = 1` added to
 `&list_enc` of `param.txt`, and their $`c_{1L}`$ is the formula with the advective terms (`python3 Solitary.py --adv`).
+The time-centered rows are runs with `f_time_center = 1` added to `&list_enc`
+([ENC grid](../../../docs/en/users_guide/encgrid.md) §6; $`c_{1L}`$ of the rows that also have the advective terms is
+the formula with the advective terms).
 
 | Amplitude | Δt (s) | $`c_{\rm fit}`$ (m/s) | $`\bar a/a_0`$ | $`c_{\rm fit}/c_{1L}`$ | $`c_{\rm fit}/\sqrt{g(H + \bar a)}`$ | $`a/a_0`$ (20, 40, 60 s) |
 |---|---:|---:|---:|---:|---:|---|
@@ -245,6 +254,12 @@ terms; `python3 Solitary.py --slope`). The rows with the advective terms are run
 | same | 0.01 | 3.5468 | 1.038 | 1.0003 | 0.9977 | 1.032, 1.042, 1.053 |
 | same | 0.005 | 3.5388 | 1.009 | 1.0010 | 0.9985 | 1.014, 1.009, 1.004 |
 | a/H = 0.28, advective and bed-slope terms | 0.02 | 3.5697 | 1.089 | 0.9986 | 0.9986 | 1.057, 1.108, 1.162 |
+| a/H = 0.1, time-centered (`f_time_center = 1`) | 0.02 | 3.2873 | 1.029 | 1.0015 | 0.9999 | 1.026, 1.036, 1.039 |
+| same | 0.01 | 3.2871 | 1.029 | 1.0015 | 0.9999 | 1.025, 1.036, 1.038 |
+| a/H = 0.28, time-centered | 0.02 | 3.4981 | 0.965 | 1.0013 | 0.9918 | 0.975, 0.958, 0.944 |
+| same | 0.01 | 3.4988 | 0.967 | 1.0014 | 0.9918 | 0.976, 0.961, 0.947 |
+| a/H = 0.28, time-centered, advective terms | 0.02 | 3.5291 | 0.978 | 1.0015 | 0.9992 | 0.994, 0.971, 0.950 |
+| same | 0.01 | 3.5301 | 0.980 | 1.0016 | 0.9992 | 0.994, 0.973, 0.954 |
 
 - **Speed.** The crest travels 197.4 m in 60 s and is 0.40 m (1.6 cells) ahead of the speed $`\sqrt{g(H + a_0)}`$
   (Figure 2 (d)). Because the crest grows during the run, the comparison with a relation for the same height uses the
@@ -288,9 +303,25 @@ terms; `python3 Solitary.py --slope`). The rows with the advective terms are run
   - The CG iterations are 29–30 on average and at most 30–31, the same as without the terms (71 on average and at
     most 74 with the bed-slope terms as well). The limit on the advective terms (`nh_adv_gmax`) did not act on any
     cell in any of the runs.
+- **Time centering.** In the runs with `f_time_center = 1` the crest height does not change with the time step.
+  - The crest of a/H = 0.28 at 60 s is 0.944 and 0.947 times for Δt = 0.02 and 0.01 s (1.101 and 1.020 times without the
+    time centering), within 0.4–0.7 % of the 0.951 times extrapolated to a zero time step from the three time steps
+    of the runs without it (derived quantity). For a/H = 0.1 the crest is, for Δt = 0.02 and 0.01 s, 1.026 and 1.025 times at
+    20 s and 1.039 and 1.038 times at 60 s, within 0.2 % of the extrapolation of the runs without the time centering
+    (1.025 and 1.037 times). The crest of a/H = 0.28 drops by 5–6 % in 60 s whatever the time step.
+  - The speed agrees with $`c_{1L}`$ to +0.13 to +0.15 %. For a/H = 0.1 at 60 s the RMS difference of the profile is
+    0.030 and the trailing wave 0.037, about the same as without the time centering (0.033 and 0.036).
+  - In the runs of a/H = 0.28 that also have the advective terms of the vertical acceleration, the crest at 60 s is
+    0.950 and 0.954 times for Δt = 0.02 and 0.01 s: the growth caused by the time step in the runs with the advective
+    terms alone (1.182 and 1.053 times) is gone. The values are 1.1–1.6 % below the 0.965 times extrapolated from the
+    runs with the advective terms alone (derived quantity) and within 0.1–0.5 % of the 0.955 times extrapolated
+    linearly from their two finest time steps (0.01 and 0.005 s). The speed agrees with $`c_{1L}`$ of the formula with the
+    advective terms to +0.15 to +0.16 % and with $`\sqrt{g(H + \bar a)}`$ to −0.08 % (−0.15 to −0.42 % with the
+    advective terms alone).
+  - The CG iterations are 29–30 on average and at most 30–31, the same as without the time centering.
 - **Shape.** The crest keeps growing (1.076 times at 60 s; `h_max` in `Log.txt` still rises by 0.0001 m per second at
   60 s). Without the part caused by the time step it is about 1.037 times at 60 s (a derived quantity, extrapolated
-  from the three time steps of the table above), short of the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
+  from the three time steps of the table above; 1.039 times in the time-centered run), short of the one-layer KdV estimate of 1.094 times. The width coefficient of a sech² fitted to
   the profile at 60 s is 0.305 /m, between the KdV solitary wave of the same height (0.284 /m) and the solitary wave of
   the one-layer model (0.328 /m), so the wave is on its way to becoming narrower (derived quantity). The waves left
   behind (0.036 $`a_0`$) are of the same order as the estimated second solitary wave (0.032 a).
@@ -321,12 +352,13 @@ terms; `python3 Solitary.py --slope`). The rows with the advective terms are run
   [test/nhbreak](../../nhbreak/en/README.md), and the wave train separating from a step in
   [test/nhbore](../../nhbore/en/README.md).
 - The crest height changes with the time step ("Time step" in Results). The evolution of the crest height in the
-  regression configuration (Courant number 0.29) includes the part caused by the time step. Convergence with the grid
-  spacing is not tested here.
+  regression configuration (Courant number 0.29) includes the part caused by the time step. With the time centering
+  (`f_time_center = 1`) this part is gone, but those runs only compare two amplitudes on this grid and are not
+  judged. Convergence with the grid spacing is not tested here.
 - The runs with the advective terms of the vertical acceleration (`f_nh_advection = 1`) only compare two amplitudes,
   a/H = 0.1 and 0.28, on this grid, and are not judged. The speed of a solitary wave of large amplitude comes close
   to the fully nonlinear relation, but the part of the growth of the crest that comes from the time step is larger
-  than without the terms (see Results).
+  than without the terms (it is gone when the time centering is used as well; see Results).
 - The dispersion coefficient of the one-layer model is 1/8, smaller than the 1/6 of surface waves, so in the KdV
   approximation a solitary wave of the same height is narrower by a factor of $`\sqrt{4/3}`$. If a laboratory solitary
   wave (KdV-type profile) is given, its height changes by a few percent during the computation, and it leaves small
@@ -351,6 +383,7 @@ python3 Solitary.py # table of speed, height and profile for result, result_h an
                     # other time steps and amplitudes: change dt and f_user_routine in param.txt and run (table in Results)
                     # advective terms of the vertical acceleration: add f_nh_advection = 1 to &list_enc of param.txt, run,
                     # and summarize with python3 Solitary.py --adv (--slope --adv for a run that also has the bed-slope terms)
+                    # time centering: add f_time_center = 1 to &list_enc of param.txt and run
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
@@ -373,12 +406,14 @@ CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.
 - [The shallow water equations](../../../docs/en/users_guide/shallow_water.md) §10 (limits of the hydrostatic approximation)
 - developer.md §69.3 (record of this test), §69.2 (active set), §69.5 (bed-slope terms), §68.7 (`f_hcap_upwind = 2`),
   §165 (solitary-wave speed of the one-layer model, the change of amplitude caused by the time step, and the
-  advective terms of the vertical acceleration)
-- [ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (how the first-order accuracy in time shows up)
+  advective terms of the vertical acceleration), §166 (time centering)
+- [ENC grid](../../../docs/en/users_guide/encgrid.md) §6 (how the first-order accuracy in time shows up, and the time
+  centering)
 - [test/nhwave_nh](../../nhwave_nh/en/README.md) (linear standing wave), [test/nhbore](../../nhbore/en/README.md), [test/nhshelf](../../nhshelf/en/README.md),
   [test/nhbreak](../../nhbreak/en/README.md), [test/nhcurrent](../../nhcurrent/en/README.md)
 - [Open item 00af](../../../docs/handoff/00af.md) (lower non-hydrostatic waves in the rows along a wall),
-  [00bk](../../../docs/handoff/00bk.md) (what remains for the advective terms of the vertical acceleration)
+  [00bk](../../../docs/handoff/00bk.md) (what remains for the advective terms of the vertical acceleration),
+  [00bj](../../../docs/handoff/00bj.md) (what remains for the time centering)
 
 ## References
 

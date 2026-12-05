@@ -471,19 +471,46 @@ the two runs of the default form.
 The crest height at 60 s of a large solitary wave (a/H = 0.28 in
 [test/nhsolitary](../../../test/nhsolitary/en/README.md)) changes with the time step in the default form (1.101, 1.020
 and 0.984 times the initial height with $`\Delta t`$ = 0.02, 0.01 and 0.005 s), and is 0.944 and 0.947 times with the
-time centering ($`\Delta t`$ = 0.02 and 0.01 s).
+time centering ($`\Delta t`$ = 0.02 and 0.01 s). The height at 90 s of the leading wave of an undular bore (a/H = 0.2 in
+[test/nhbore](../../../test/nhbore/en/README.md)) is 2.573, 2.283 and 2.174 times the step in the default form
+($`\Delta t`$ = 0.02, 0.01 and 0.005 s), and 2.030 and 2.056 times with the time centering ($`\Delta t`$ = 0.02 and
+0.01 s; the value extrapolated linearly to a time step of 0 from the two finest time steps of the default form is
+2.065 times).
 
 Note the following when using the time centering.
 
-- **Keep the Courant number at 0.5 or less (§7).** In the linear analysis (one dimension, uniform current; own) the
-  time centering is stable up to a Courant number of 0.6, but beyond that it becomes unstable much faster than the
-  default form (with `f_hcap_upwind = 2`, a Froude number of 1 and a Courant number of 0.8, the amplification factor of
-  one step is 1.44 against 1.05 for the default form). A slow flow with a Froude number of 0.1 is stable up to 0.9, but
-  a single place with fast flow is enough to make the run unstable there. The analysis contains no friction, limiter or
-  cap of the edge depth, so the Courant number at which an actual run starts to go unstable can be higher (in the
-  real-terrain flood of [test/chichibu](../../../test/chichibu/en/README.md), whose Courant number reaches 0.76, the
-  maximum depth and the maximum velocity of the time-centered run are almost the same as in the default form;
-  developer.md §166.5). No run has yet shown how the instability appears, so keep to 0.5 or less.
+- **Keep the Courant number at 0.5 or less (§7).** In the linear analysis (one dimension, uniform current, no
+  friction; own) the largest Courant number at which the time centering is stable depends on the Froude number and on
+  how the edge depth is taken. With the upstream depth (`f_hcap_upwind = 2`) it is 0.91, 0.66 and 0.60 at Froude
+  numbers of 0.1, 1 and 2, and 0.50–0.52 at 8 and above. With the mean of the two cells (`f_hcap_upwind = 0`) it is 0.63
+  up to a Froude number of 3, 0.50 at 8 and 0.38 at 12: in supercritical flow with a large Froude number it falls below
+  0.5 (the default `f_hcap_upwind = 1` takes the smaller of the two edge by edge; this switch is not in the analysis).
+  Beyond the limit the time centering becomes unstable much faster than the default form (with `f_hcap_upwind = 2`, a
+  Froude number of 1 and a Courant number of 0.8, the amplification factor of one step is 1.44 against 1.05 for the
+  default form). A single place with fast flow is enough to make the run unstable there.
+  - In a run of a layer accelerating down a frictionless 30° slope (the bump configuration of
+    [test/steepwave](../../../test/steepwave/en/README.md) extended to 12 s with 1.5 times the time step; Froude numbers
+    of 9–12) the velocity diverges and the run stops 2.4–2.7 s (330–360 steps) after the Courant number
+    exceeds 0.5 (with any of the three ways of taking the edge depth). The default form does not stop in the same run,
+    but its result is useless: it carries waves two cells long, its crest has grown to twice the theory at a Courant
+    number of 0.56, and at 0.75–0.81 the waves are 0.75–4.2 m high on a layer 1 m thick. With a time step for which
+    the Courant number ends at 0.54 the time-centered run also reaches the end (developer.md §166.6). In supercritical
+    flow with weak friction there is no margin at exactly 0.5, so aim at 0.4 or less and do not use
+    `f_hcap_upwind = 0`.
+  - Where friction is strong, no disturbance may appear even above 0.5. In the real-terrain flood of
+    [test/chichibu](../../../test/chichibu/en/README.md) (roughness coefficient 0.15) the Courant number reaches 0.76 in
+    cells of supercritical flow with Froude numbers of 4–5 (depths of 1.4–3.0 m, velocities of 17–25 m/s; at most
+    18 cells exceed 0.5), yet the time-centered run gives almost the same result as the default form (the largest
+    difference of the depth in the outputs every 10 minutes is 0.16 m or less, and once 0.74 m in a cell 8.8 m deep;
+    developer.md §166.5). Do not rely on this: keep to 0.5 or less.
+- **The spatial error remains.** The time centering removes the error proportional to the time step. Where this error
+  of the default form (which makes waves travelling with the flow grow) has been cancelling the numerical diffusion of
+  the advection and of the edge depth, the time-centered run looks farther from the theory on the same grid and time
+  step. The height of the two crests into which a 1 cm bump on the layer of the slope above splits (bump of
+  test/steepwave; Froude number 7.6 at 6 s) is 5.0 mm in theory; the default form gives 5.2, 4.0 and 3.7 mm with
+  $`\Delta t`$ = 0.005, 0.0025 and 0.00125 s, changing with the time step, and the time centering gives 3.4 mm whatever
+  the time step. With half the grid spacing the time centering gives 4.0 mm (the speed at which the crests separate
+  is within ±2 % of the thin-layer formula in every run; developer.md §166.6).
 - **Bores are not improved.** In [test/dambreak](../../../test/dambreak/en/README.md), with the time step of the
   regression, the difference from Stoker's solution changes from +1.23 % to −1.85 % in the position of the bore and from
   −1.45 % to +1.31 % in the middle depth: the sign reverses and a similar size remains (the spike at the head of the bore
@@ -495,9 +522,11 @@ Note the following when using the time centering.
 - It adds 2 arrays of the size of the cells and 1 array of the size of the edges (4 components), and one sweep over
   the cells and one over the edges per step (the computing time rises by 4 % in test/wave and 0.3 % in test/dambreak,
   within the scatter of the repeated measurements (up to 12 % of the mean); developer.md §166.6).
-- The accuracy has been checked for linear waves on a uniform current (test/nhcurrent) and for solitary waves
-  (test/nhsolitary). Combinations with other features have been checked only in that the existing verification cases,
-  run with the time centering, pass their checks (developer.md §166.5).
+- The accuracy has been checked for linear waves on a uniform current (test/nhcurrent) and for the dependence of the
+  wave height on the time step for solitary waves (test/nhsolitary) and undular bores (test/nhbore). Combinations with
+  other features have been checked only in that 55 of the existing verification cases, run with the time centering, pass
+  their checks (the one check that failed is in test/steepwave, where the crests become low and flat and their positions
+  are picked wrongly from the rounded output; developer.md §166.5).
 
 ## 7. Courant number and time step
 
@@ -514,7 +543,8 @@ fronts, bores and steep slopes choose dt so that $`C_n \le 0.5`$ (the
 default `f_check_cfl = 1` stops the run at $`C_n > 1`$). With the time
 centering (`f_time_center = 1`, §6) keep $`C_n \le 0.5`$ in every
 computation (in the linear analysis it becomes unstable faster than the
-default form beyond 0.6; check the Cn column on the screen). The diagonal
+default form beyond 0.6 in subcritical and 0.5 in supercritical flow; check
+the Cn column on the screen). The diagonal
 distance $`\Delta r`$ is longer than the axis distance, so the axes decide
 the stability. With the diffusion term there is the separate condition
 $`\nu \le \Delta x^2/(2.83\,\Delta t)`$ ([Diffusion term](diffusion.md) §4).

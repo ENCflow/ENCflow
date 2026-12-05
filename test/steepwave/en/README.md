@@ -243,6 +243,14 @@ What this run shows:
 - **The humps at 6 s are distorted.** With every setting the downslope side (right in Figure 2(c)) is steep and the upslope
   side trails a tail (the linear solution is symmetric). The heights are 0.50–0.52 cm for 3 and 0.52–0.53 cm for 2, close to
   the 0.5 cm of the linear solution, while 0 grows to 0.65–0.69 cm.
+- **The heights of the humps change with the time step and the grid spacing (not judged).** The height of the humps of 3
+  at 6 s falls to 0.38–0.40 cm and 0.34–0.37 cm when the time step is halved and quartered. With time centering
+  (`f_time_center = 1`; [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6) it is 0.32–0.34 cm whatever the time
+  step, and 0.38–0.40 cm when the grid spacing is halved. The heights are close to the linear solution at the time
+  step of the test because the time-step error of the default time integration (it amplifies waves that travel in the
+  direction of the flow; on the supercritical layer both humps travel downslope) cancels the numerical diffusion of the
+  advection and the edge depth. The separation speed of the humps stays within ±2 % of the thin-layer equations in
+  these computations too (read from output without rounding; developer.md §166.6, in Japanese).
 
 ## Limitations
 
@@ -264,6 +272,11 @@ What this run shows:
   hump on the grid (0.58 m along the slope) and rounds it leaves a reading error of 0.2–0.7 % (root mean square) in the
   separation speed. The 2 % tolerance of item 3 is larger than this, but differences from the expected ratio below 1 %
   cannot be told apart.
+- The heights of the humps of bump are not converged at this grid spacing and time step (see Results). Item 3 looks only
+  at the separation speed of the humps. With time centering (`f_time_center = 1`) the humps become low and flat, and
+  item 3, which picks the two highest local maxima from H written to four decimals, picks two maxima inside the same
+  hump and fails (the same picking applied to output without rounding gives 1.006 times the expected ratio, within
+  the tolerance).
 - bump is a one-dimensional computation with 4 neighbours. With 8 neighbours, the diagonal edges are missing in the rows
   along the north and south walls, and fast flows develop sideways disturbances. lake and wave cover rest and waves with 8
   neighbours.
@@ -300,8 +313,10 @@ There is no comparison with a reference. `Check_steepwave.py` decides pass or fa
 
 - [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) §2.1 (the thin-layer equations and the
   horizontal-coordinate equations), §2.6 (the formula and properties of 3) and §6.2 (limitations)
-- developer.md §100 (design and verification of the variable gravity g′) and §110.32 (the edge-depth cap and the arrival
-  times of wave), in Japanese
+- developer.md §100 (design and verification of the variable gravity g′), §110.32 (the edge-depth cap and the arrival
+  times of wave) and §166.6 (the dependence of the hump heights of bump on the time step and the grid spacing, and time
+  centering), in Japanese
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 — time integration and time centering (`f_time_center`)
 - [test/slopefric](../../slopefric/en/README.md) — friction and sediment shear of thin flow (3 also matches the same along-slope uniform flow as 2)
 - [test/dbonset](../../dbonset/en/README.md) — rigid sliding on a slope ($`g' = g_e`$ for a uniform layer)
 - [test/dbslope](../../dbslope/en/README.md) — uniform flow of the resistance laws of mixture flows

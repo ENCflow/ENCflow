@@ -107,8 +107,9 @@ dt is the proper remedy. The effect of the threshold is demonstrated in
 The default time integration takes the advective terms and the edge depths of the continuity equation at the head of
 the step, so the height of a wave travelling on a current, or of a large-amplitude wave (a solitary wave, the leading
 wave of an undular bore), changes in proportion to the time step. `f_time_center = 1` takes these two at the half step
-and removes that error. Keep the Courant number at 0.5 or below. The position and height of a bore (hydraulic jump) do
-not improve ([§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme)).
+and removes that error. Keep the Courant number at 0.5 or below (above it, a computation of supercritical flow with weak
+friction can diverge and stop; aim at 0.4 or below in supercritical flow). The position and height of a bore (hydraulic
+jump) do not improve ([§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme)).
 
 | Parameter | Default | Meaning (details in the § of [the explanation](encgrid.md)) |
 |---|---|---|

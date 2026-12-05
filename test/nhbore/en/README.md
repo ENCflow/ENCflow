@@ -23,6 +23,11 @@ height of the leading wave at 90 s extrapolated to a zero time step is $`1.91a`$
 $`2.01a`$ in the fully nonlinear theory). The growth caused by the time step is larger than without the terms: with the
 time step of the regression the height is $`2.68a`$ at 90 s (section Results).
 
+In runs with the time centering (`f_time_center = 1`; not judged) the growth caused by the time step disappears. The
+leading wave of $`a/H = 0.2`$ at 90 s is $`2.03a`$ and $`2.06a`$ for Δt = 0.02 and 0.01 s ($`2.57a`$ and $`2.28a`$
+without it). Together with the advective terms of the vertical acceleration it is $`1.84a`$ and $`1.86a`$, 7–9 %
+below the $`2.01a`$ of the fully nonlinear theory (section Results).
+
 ## Setup
 
 ![Setup: plan, longitudinal section and close-up of the step](figs/setup.png)
@@ -59,7 +64,9 @@ the front from steepening, and this oscillation does not appear.
 
 The rows "with the advective terms" in the section Results are runs with `f_nh_advection = 1` (the advective terms of
 the vertical acceleration; [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md), section 7) added
-to `&list_enc` of `param.txt` and `param20.txt` (not judged).
+to `&list_enc` of `param.txt` and `param20.txt` (not judged). The rows "time centering" are runs with
+`f_time_center = 1` added there (the advection term of the momentum equation and the edge depth of the continuity
+equation taken at the half step; [The ENC grid](../../../docs/en/users_guide/encgrid.md), section 6; not judged).
 
 ## Theory
 
@@ -132,11 +139,12 @@ The asymptotic value of the undular bore of the equations of the one-layer corre
 With the advective terms of the vertical acceleration (`f_nh_advection = 1`), the bound of the same estimate falls to
 $`1.57a`$ and $`1.64a`$ ($`1.55a`$ and $`1.60a`$ for the solitary wave of the fully nonlinear equations).
 
-**Growth caused by the time step.** The time integration of ENCflow is first-order accurate, and the amplitude of a wave
+**Growth caused by the time step.** The default time integration of ENCflow is first-order accurate, and the amplitude of a wave
 that travels in the same direction as the flow grows in proportion to the time step ([test/nhcurrent](../../nhcurrent/en/README.md)
 compares this with a formula for a linear wave on a uniform current). The train of an undular bore travels in the same
 direction on the flow behind the step. This check shows its size by comparing with runs with half and a quarter of the
-time step (it is not compared with a formula).
+time step (it is not compared with a formula). The time centering (`f_time_center = 1`) removes the part proportional
+to the time step (the section Results lists runs with it).
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -194,6 +202,11 @@ where the front has passed x = 440 m (10 m before the east wall; 95 and 100 s fo
 | non-hydrostatic a/H = 0.2, with the advective terms | 2.178 | 2.683 | 11 | 1.207 | 1.200 (KdV) |
 | same, half the time step | 2.012 | 2.151 | 10 | 1.185 | 1.200 (KdV) |
 | same, a quarter of the time step | 1.946 | 1.996 | 10 | 1.178 | 1.200 (KdV) |
+| non-hydrostatic a/H = 0.1, time centering (`f_time_center = 1`) | 1.718 | 1.900 | 5 | 1.085 | 1.100 (KdV) |
+| non-hydrostatic a/H = 0.2, time centering | 2.032 | 2.030 | 9 | 1.166 | 1.200 (KdV) |
+| same, half the time step | 2.042 | 2.056 | 9 | 1.167 | 1.200 (KdV) |
+| non-hydrostatic a/H = 0.2, time centering and advective terms | 1.871 | 1.839 | 9 | 1.169 | 1.200 (KdV) |
+| same, half the time step | 1.880 | 1.859 | 9 | 1.171 | 1.200 (KdV) |
 | hydrostatic a/H = 0.1 (`param_h.txt`) | 1.200 | 1.186 | 1 | 1.092 | 1.075 (bore) |
 
 **Time step and leading wave.** The height of the leading wave $`\eta_1/a`$ for $`a/H = 0.2`$ with three time steps
@@ -216,6 +229,16 @@ The same table for the runs with the advective terms of the vertical acceleratio
 | 0.005 | 1.831 | 1.946 | 1.981 | 1.996 | 10 |
 | Extrapolation (Δt → 0) | 1.80 | 1.89 | 1.91 | 1.91 | — |
 
+The same table for the runs with the time centering (`f_time_center = 1`). The lower two rows also have the advective
+terms of the vertical acceleration.
+
+| Run | Δt (s) | 30 s | 50 s | 70 s | 90 s | Crests (90 s) |
+|---|---|---:|---:|---:|---:|---:|
+| time centering | 0.02 | 1.919 | 2.032 | 2.043 | 2.030 | 9 |
+| time centering | 0.01 | 1.921 | 2.042 | 2.061 | 2.056 | 9 |
+| time centering and advective terms | 0.02 | 1.798 | 1.871 | 1.863 | 1.839 | 9 |
+| time centering and advective terms | 0.01 | 1.800 | 1.880 | 1.878 | 1.859 | 9 |
+
 - With the non-hydrostatic correction and $`a/H = 0.1`$, the leading wave grows monotonically, passes the KdV asymptote at
   85 s ($`2.009a`$) and is still growing at 100 s ($`2.067a`$). The value of fully nonlinear theory is also
   $`2.011a`$[^el06], so the growth beyond it is a growth that the theory does not have.
@@ -230,6 +253,7 @@ The same table for the runs with the advective terms of the vertical acceleratio
   a zero time step almost levels off at $`2.08a`$–$`2.09a`$ from 70 s on, 4 % above the $`2.011a`$ of the fully
   nonlinear theory. This check does not separate the reasons for the excess (both the part left out of the vertical
   acceleration, which makes a solitary wave of the same speed higher, and the grid spacing Δx = H/4 are possible).
+  The runs with the time centering (item below) give a value 1.2–1.6 % below this extrapolation.
   - For every time step the leading wave travels at the speed of the solitary wave of the one-layer model of its
     height. The speed over 70–90 s (difference of the positions at the two times) agrees with the speed given by the
     formula of the Theory section of [test/nhsolitary](../../nhsolitary/en/README.md) for the height over that time to
@@ -246,14 +270,16 @@ The same table for the runs with the advective terms of the vertical acceleratio
     $`0.109a`$ without the terms). The ratio of the two differences is 3.4 (2.7 without the terms): the part
     proportional to the square of the time step is large, and the extrapolation is less certain (the linear
     extrapolation from the two finer time steps gives $`1.84a`$). Why the growth is larger is not understood
-    ([open item 00bk](../../../docs/handoff/00bk.md)).
+    ([open item 00bk](../../../docs/handoff/00bk.md)). Together with the time centering this growth disappears (item
+    below).
   - The height extrapolated to a zero time step almost levels off at $`1.91a`$ from 70 s on. This is 5 % below the
     $`2.011a`$ of the fully nonlinear theory, on the other side of the theory from the extrapolation without the terms
     ($`2.09a`$, 4 % above). The speed of the leading wave hardly changes with the terms (1.178 and 1.172 for the second
     half with Δt = 0.005 s). A solitary wave of the same speed is lower in the equations with the advective terms, and
     the leading wave is lower by that much. This check does not separate the reasons for the difference from the
     theory (the grid spacing Δx = H/4, the dispersion coefficient of the one-layer model, and the possibility that
-    the asymptote has not been reached at 90 s).
+    the asymptote has not been reached at 90 s). The runs that also have the time centering give a value below
+    this extrapolation (item below).
   - The leading wave travels at the speed of the solitary wave, of its height, of the one-layer model with the
     advective terms. The speed over 70–90 s agrees with the speed given by the formula with the advective terms of the
     Theory section of [test/nhsolitary](../../nhsolitary/en/README.md) for the height over that time to −0.31 %,
@@ -266,6 +292,45 @@ The same table for the runs with the advective terms of the vertical acceleratio
     424 for 0.005 s), all of them during the transient of the column at the west wall in the first 2 s (the item
     on h_max below), and on none for $`a/H = 0.1`$. CG takes on average 31 and at most 32 iterations for
     $`a/H = 0.1`$, and on average 34 and at most 42 for 0.2.
+- **Runs with the time centering** (`f_time_center = 1`; the third table above):
+  - The growth caused by the time step disappears. The leading wave of $`a/H = 0.2`$ reaches its maximum,
+    $`2.044a`$ at 65 s for Δt = 0.02 s and $`2.061a`$ at 70 s for 0.01 s, and then drops by $`0.013a`$ and
+    $`0.006a`$ until 90 s. The two time steps differ at 90 s by $`0.025a`$ (1.2 %), one 11th of the
+    difference of $`0.290a`$ without the time centering. There are 9 crests, as in the run without it with
+    Δt = 0.005 s.
+  - The height at 90 s agrees with the linear extrapolation from the two finer time steps (0.01 and 0.005 s) of the
+    runs without the time centering, $`2.065a`$, and is 1.2–1.6 % below the quadratic extrapolation from the three
+    time steps, $`2.09a`$ (extrapolating the two time-centered runs with a difference proportional to the square of
+    the time step gives $`2.064a`$). The reading is that the coarsest time step of the runs without the time
+    centering, where the growth is large, pulls the quadratic extrapolation up. The height is 2.2 % (Δt = 0.01 s)
+    and 2.6 % (extrapolated) above the $`2.011a`$ of the fully nonlinear theory. From 70 s to 90 s it changes by
+    $`−0.013a`$, $`−0.006a`$ and $`−0.003a`$ for Δt = 0.02 s, 0.01 s and the extrapolation: the finer the time step,
+    the closer to level.
+  - The leading wave travels at the speed of the solitary wave of the one-layer model of its height. The speed
+    over 70–90 s agrees with the speed of the formula of the Theory section of
+    [test/nhsolitary](../../nhsolitary/en/README.md) to +0.24 % and +0.26 % for Δt = 0.02 and 0.01 s, and is 1.7 %
+    slower than $`\sqrt{g(H + \eta_1)}`$.
+  - For $`a/H = 0.1`$ (Δt = 0.02 s) the leading wave is $`1.900a`$ at 90 s and $`1.916a`$ at 100 s and still
+    growing ($`0.016a`$ in 10 s). It agrees to 0.2–0.3 % with the linear extrapolation from the two time steps
+    of the runs without the time centering ($`1.896a`$ at 90 s, $`1.911a`$ at 100 s). It has not reached
+    $`2a`$, and the asymptote cannot be compared within the length of this channel.
+  - The run of $`a/H = 0.2`$ that also has the advective terms of the vertical acceleration reaches its maximum,
+    $`1.872a`$ at 55 s for Δt = 0.02 s and $`1.883a`$ at 60 s for 0.01 s, and is $`1.839a`$ and
+    $`1.859a`$ at 90 s. The large growth of the runs with the advective terms alone ($`2.68a`$ at 90 s with the
+    time step of the regression) disappears. The height at 90 s is close to the linear extrapolation from the two
+    finer time steps of the runs with the advective terms alone, $`1.84a`$, and 3 % below the quadratic
+    extrapolation from the three time steps, $`1.91a`$. It is 7–9 % below the $`2.011a`$ of the fully nonlinear
+    theory: the difference from the theory is larger than without the advective terms (+2.2 to +2.6 %). The
+    speed over 70–90 s agrees with the speed of the solitary wave of the formula with the advective terms to
+    +0.21 % and +0.23 %.
+  - No run with another grid was made, so the differences from the asymptote of the theory (+2.2 to +2.6 %
+    without the advective terms, −7 to −9 % with them) cannot be separated into the part of the equations
+    (the dispersion coefficient of the one-layer model, the treatment of the advective terms of the vertical
+    acceleration) and the part of the grid (Δx = H/4).
+  - CG takes on average 31 and at most 33 iterations for $`a/H = 0.1`$, on average 34 and at most 41 for 0.2 and
+    on average 33 and at most 40 together with the advective terms, as without the time centering. The limit on the
+    advective terms (`nh_adv_gmax`) acts on 120 cell-steps (240 for Δt = 0.01 s), the same as without the time
+    centering.
 - The hydrostatic run stays a bore, and a small crest of constant height ($`1.17a`$–$`1.21a`$ after 30 s) remains at the
   front. A bore of the shallow water equations has height $`a`$ and no crest, so this is an overshoot of the
   discretization. The speed is 1.6 % faster than the bore theory.
@@ -303,11 +368,13 @@ printed digit). The grey band is the tolerance.
   needed ([test/nhbreak](../../nhbreak/en/README.md)).
 - The height of the leading wave changes with the time step (section Results; a part proportional to the time step
   and a part proportional to its square). The height of the regression
-  configuration (Courant number 0.3) cannot be compared directly with the asymptote of the theory. Convergence with other
-  grids (Δx = H/4 here) is not checked by this case.
+  configuration (Courant number 0.3) cannot be compared directly with the asymptote of the theory. With the time
+  centering (`f_time_center = 1`) the difference between the time steps falls to 1.2 % (section Results), but those runs
+  are not judged. Convergence with other grids (Δx = H/4 here) is not checked by this case.
 - The runs with the advective terms of the vertical acceleration (`f_nh_advection = 1`) only compare the two steps on
-  this grid and are not judged. Their growth caused by the time step is larger than without the terms (section
-  Results).
+  this grid and are not judged. Their growth caused by the time step is larger than without the terms. Together
+  with the time centering the growth disappears, and the leading wave is 7–9 % below the fully nonlinear theory
+  (section Results).
 - The dispersion of the one-layer correction departs from real waves by a few per cent for short waves with $`kH`$ of 1–2
   (users guide, section 2). The shorter waves at the back of the train are the more affected.
 
@@ -323,6 +390,7 @@ make
                            # and run (2 and 4 times the number of steps)
                            # with the advective terms of the vertical acceleration: add f_nh_advection = 1 to &list_enc of
                            # param.txt or param20.txt and run
+                           # with the time centering: add f_time_center = 1 at the same place and run
 ./Bore.py                  # table of position, height and crest count of the leading wave (result, result_20, result_h)
 python3 Fig.py             # draws Figures 1-3 into figs/ (English version: python3 Fig.py en, into en/figs/)
 ```
@@ -344,10 +412,13 @@ The reference is rebuilt with `./Run.sh -u` only after a person has checked the 
 
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md), sections 1 and 2 — frequency dispersion and the dispersion relation of the one-layer model; section 7 — advective terms of the vertical acceleration
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — list of `f_nonhydrostatic` and `f_hcap_upwind`
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md), section 6 — time integration and the time centering (`f_time_center`)
 - [Limits of the hydrostatic approximation](../../../docs/en/users_guide/shallow_water.md#hydrostatic) — what the shallow water equations cannot represent (shows the figure of this case)
 - developer.md §69.8 (this case), §68.7 and §68.38 (upwind edge depth and the setting of the hydrostatic configuration), §114 (values for a/H = 0.2),
-  §165 (lower bound of the leading wave, growth caused by the time step, and the advective terms of the vertical acceleration)
-- [Open item 00bk](../../../docs/handoff/00bk.md) — what remains for the advective terms of the vertical acceleration
+  §165 (lower bound of the leading wave, growth caused by the time step, and the advective terms of the vertical acceleration),
+  §166 (time centering)
+- Open items [00bk](../../../docs/handoff/00bk.md) (what remains for the advective terms of the vertical acceleration) and
+  [00bj](../../../docs/handoff/00bj.md) (what remains for the time centering)
 - [test/nhsolitary](../../nhsolitary/en/README.md), [test/nhshelf](../../nhshelf/en/README.md), [test/nhbreak](../../nhbreak/en/README.md),
   [test/nhwave_nh](../../nhwave_nh/en/README.md), [test/dambreak](../../dambreak/en/README.md)
 
