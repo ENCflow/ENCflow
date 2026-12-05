@@ -90,7 +90,7 @@ def vmax(name):
 
 
 def wall_depth(name):
-    """計算の終わりの、壁のセル(河道でも段・角のセルでもないセル)の水深の最大"""
+    """壁のセル(河道でも段・角のセルでもないセル)の、期間の最大浸水深(H9999)の最大"""
     nx, ny, z, rw, path, side = build(name)
     spec_shelf = name.rstrip("4") in ("zs", "ds")
     ch = set(path)

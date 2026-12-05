@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """1 セル幅水路の地形・マスクを生成する(直線 / 90° 屈曲つき折れ線)。
 
-  python3 Make_channel.py straight   → z_straight.txt, mask_straight.txt (402×5)
+  python3 Make_channel.py straight   → z_straight.txt, mask_straight.txt (400×5)
   python3 Make_channel.py zigzag     → z_zigzag.txt,   mask_zigzag.txt   (240×164)
   python3 Make_channel.py wave2      → z_wave2.txt, rw_wave2.txt(2 セル幅の直線 rw 河道)
   python3 Make_channel.py steep      → z_steep.txt(S0 = 0.03 の直線 rw 河道。rw は rw_width10.txt)
@@ -20,7 +20,7 @@
 
 いずれも路長 400 セル(dx = 10 m)、河床勾配 S = 0.005(路長に沿って)、
 西辺の始点に区間流入 Q、終点は東辺(自由流出)。折れ線は 80 セルの
-直線区間 5 本(東→北→東→北→東)で 90° 屈曲 4 回。水路外はマスク 0(壁)。
+直線区間 5 本(東→南→東→南→東)で 90° 屈曲 4 回。水路外はマスク 0(壁)。
 path_*.csv に路上のセル (i, j, 路長 s) を書く(解析用)。
 """
 import sys
