@@ -10,18 +10,19 @@ uniform-flow depth on a uniform slope with the analytic solution; configuration 
 stopping of a mass with a constant yield stress $`\tau_y`$ against conservation laws and qualitative conditions. The
 formulas are in [Mixture flows](../../../docs/en/users_guide/massflow.md) §2.
 
-In configuration 1 the mean over the measurement window matches the analytic solution to a relative 2.3e-6, and the
-water and solid ledgers close within 4e-12 m·cell. In configuration 2 the solid ledger closes within 2e-11 m·cell and
-99.4 % of the released solids are fixed to the bed by 90 s. The mass stops mostly on the slope; the deposit placed on
-the flat beyond the slope break is 3.8 % of the total. Configuration 2 has no analytic solution.
+In configuration 1 (with the default 8 directions) the mean over the measurement window matches the analytic solution
+to a relative 3.7e-5, and the water and solid ledgers close within 1.1e-11 m·cell. In configuration 2 the solid ledger
+closes within 2e-11 m·cell and 99.4 % of the released solids are fixed to the bed by 90 s. The mass stops mostly on the
+slope; the deposit placed on the flat beyond the slope break is 3.8 % of the total. Configuration 2 has no analytic
+solution.
 
 ## Setup
 
 ![Setup: long section and plan of configuration 1, plan and long section of configuration 2](figs/setup.png)
 
 **Figure 1** Setup. (a) Long section of configuration 1. The mixture enters at the west end of a uniform slope. The
-east edge is a wall, so the flow ponds at the east end. (b) Plan of configuration 1: a strip 8 m wide with 4
-neighbours (`p_diagratio = 0`). (c) Plan of configuration 2. A failure depth of 2 m is given on 66 cells of a slope
+east edge is a wall, so the flow ponds at the east end. (b) Plan of configuration 1: a strip 8 m wide with the
+default 8 directions. (c) Plan of configuration 2. A failure depth of 2 m is given on 66 cells of a slope
 with gradient 0.4 and is fluidised at t = 1 s. East of x = 30 m the ground is flat. (d) Long section of
 configuration 2 along the middle row of the release. The fluidised mass becomes a mixture of water $`\lambda D`$ and
 solids $`(1-\lambda)D`$.
@@ -33,7 +34,7 @@ solids $`(1-\lambda)D`$.
 | Supply | segment inflow on the 8 west cells: water Q = 4 m³/s, sediment-to-water volume ratio cs = 0.8; unit mixture discharge q_m = 4 × 1.8 / 8 = 0.9 m²/s | failure depth D = 2 m (66 cells, i = 5–15, j = 8–13; `make_init.py db`) fluidised at t = 1 s (`fn_dbinit`, `db_relsat = 1`) |
 | Resistance law | Voellmy (`f_dbres = 4`) μ = 0.1, ξ = 200 m/s² | constant yield stress (`f_dbres = 5`) τ_y = 4000 Pa with Manning n = 0.03 |
 | Stopping | none | slow sediment fixed to the bed (`f_dbstop = 1`, `db_vstop` = `db_wstop` = 0.05 m/s) |
-| Neighbours | `p_diagratio = 0` (4 neighbours) | default (8 directions) |
+| Neighbours | default (8 directions) | same |
 | Steep-slope correction | `f_gravity_correction = 2` (default) | same |
 | Boundaries | walls on the north, south and east edges | walls on all four edges |
 | Porosity | λ = 0.4 (C* = 0.6) | same |
@@ -210,24 +211,24 @@ $`0.01/\max (z-z_0)`$; both pass below 1.
 
 | Configuration, item | Computed | Tolerance | Verdict |
 |---|---|---|---|
-| 1, item 1 water ledger | 3.9e-12 m·cell | 1e-9 | pass |
-| 1, item 2 solid ledger | 1.4e-12 m·cell | 1e-9 | pass |
-| 1, item 3 window mean | 0.352511 m (analytic 0.352512 m, relative 2.3e-6) | 1 % | pass |
-| 1, item 3 coefficient of variation | 8.9e-5 (0.35251 m in all 8 rows) | 0.05 | pass |
-| 1, item 3 concentration | 0.444 (deviation 8e-16) | 0.02 | pass |
+| 1, item 1 water ledger | −1.1e-11 m·cell | 1e-9 | pass |
+| 1, item 2 solid ledger | −7.8e-12 m·cell | 1e-9 | pass |
+| 1, item 3 window mean | 0.352499 m (analytic 0.352512 m, relative 3.7e-5) | 1 % | pass |
+| 1, item 3 coefficient of variation | 9.8e-5 (row means 0.352492–0.352511 m) | 0.05 | pass |
+| 1, item 3 concentration | 0.444 (deviation 2e-15) | 0.02 | pass |
 | 2, item 1 solid ledger | 1.5e-11 m·cell | 1e-9 | pass |
 | 2, item 2 largest lowering of the release | −1.587 m | < −1 m | pass |
 | 2, item 2 largest deposit on the flat | 0.438 m (x = 30.5 m) | > 0.01 m | pass |
 | 2, item 3 fraction of solids left | 0.0055 (the log prints 0.006) | 0.3 | pass |
 
-- In configuration 1 the depth dips just below the analytic value right after the inflow, by just under 1 %
-  (minimum 0.3491 m at x = 2.5 m), and stays within 0.1 % of it from x = 9.5 m to 117.5 m. The window means of the 8
-  rows are all 0.35251 m; the rows do not differ.
+- In configuration 1 the depth oscillates about the analytic value right after the inflow (+1.1 % at x = 1.5 m, and
+  the minimum 0.3459 m, −1.9 %, at x = 3.5 m), and stays within 0.1 % of it from x = 11.5 m to 116.5 m. The window
+  means of the 8 rows are 0.352492–0.352511 m; the rows differ by 0.005 % of the analytic value.
   - The wall at the east end makes the flow pond there: east of x = 117.5 m the depth exceeds the analytic value by
-    more than 1 %, reaching 3.65 m at the east end.
-  - The concentration stays at the inflow value 0.444. Only the easternmost cells have 0.433.
-- In configuration 1, although `f_dbed = 0`, the ground rises by about 1 mm in 1192 of the 1200 cells (maximum
-  1.27 mm, 0.60 m·cell of solids, 0.16 % of the solids that entered). The solid ledger closes with this included.
+    more than 1 %, reaching 3.64 m at the east end.
+  - The concentration stays at the inflow value 0.444. Only the easternmost column has 0.430–0.434.
+- In configuration 1, although `f_dbed = 0`, the ground rises by about 1 mm in 1194 of the 1200 cells (maximum
+  1.27 mm, 0.63 m·cell of solids, 0.17 % of the solids that entered). The solid ledger closes with this included.
   The step that returns the sediment of dry cells (h ≤ `dd` = 1 mm) to the bed also acts with `f_dbed = 0`, and the
   largest thickness it can place, 0.8 × 1 mm / 0.6 = 1.33 mm, is larger than the observed maximum. When it was placed
   has not been checked.
@@ -246,9 +247,10 @@ $`0.01/\max (z-z_0)`$; both pass below 1.
 - Configuration 1 covers only one-dimensional uniform flow on a uniform slope. The Voellmy law on curved terrain is
   tested in [test/curvature](../../curvature/en/README.md), and the five resistance laws with corrections 1 and 2 on a
   30° slope in [test/dbslope](../../dbslope/en/README.md).
-- Configuration 1 is compared with 4 neighbours. In a calculation not included in Run.sh, the same configuration run
-  serially with the default `p_diagratio` (8 directions) gives a window mean of 0.352499 m (−3.7e-5 from the analytic
-  solution) and row means of 0.35249–0.35251 m, and passes items 1–3.
+- Configuration 1 is compared with the default 8 directions; the 4-neighbour path (`p_diagratio = 0`) is tested by
+  [test/curvature](../../curvature/en/README.md). In a calculation not included in Run.sh, configuration 1 run
+  serially with 4 neighbours gives a window mean of 0.352511 m (−2.3e-6 from the analytic solution) and row means of
+  0.352509–0.352515 m, and passes items 1–3.
 - Configuration 2 has no analytic solution; the run-out distance, the deposit thickness and the stopping time are not
   compared with any reference. Items 2 and 3 are loose conditions that only show that run-out, arrival and stopping
   happened.

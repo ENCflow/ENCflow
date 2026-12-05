@@ -208,7 +208,7 @@ def result():
     mean = {k: v.mean(axis=0) for k, v in ht.items()}
     oo = {'off': ode(False), 'on': ode(True)}
     wm = {k: {n: C.cell_window_mean(list(mean[k]), w) for n, w in WINS} for k in mean}
-    wo = {k: C.window_mean(list(oo[k][0]), list(oo[k][1]), C.WC) for k in oo}
+    wo = {k: C.ode_cell_window_mean(list(oo[k][0]), list(oo[k][1]), C.WC) for k in oo}
     col = {'off': F.SERIES[0], 'on': F.SERIES[1]}
     lab = {'off': T('曲率項なし(off)', 'curvature term off'), 'on': T('曲率項あり(on)', 'curvature term on')}
 

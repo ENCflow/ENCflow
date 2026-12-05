@@ -1,7 +1,8 @@
 #!/bin/bash
 # curvature: 曲率項(f_dbcurv)の検定(逐次実行)
 #   ./Run.sh
-# 構成 off/on を同じ地形・土塊で走らせ、終端の重心位置を質点モデルと比較する。
+# 構成 off/on(曲率項なし・あり)で、同じ地形に混合体の定常流を発達させ、流動深を
+# 定常 1 次元の常微分方程式の解と比べる。
 # 合否は Check_curvature.py。save は save*_serial にも複製(Run_MPI 比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
