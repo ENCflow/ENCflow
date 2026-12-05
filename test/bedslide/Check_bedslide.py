@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # bedslide(動く底層)検定
-#   使い方: Check_bedslide.py <bench|tsunami>
+#   使い方: Check_bedslide.py <bench|tsunami|plunge>
 #   bench  : 構成1(格子沿い)と構成2(45° 回転)の save_bench / save_rot
 #     (1) 台帳: Σ(z−z0) = 0(内部移転)、Σ(sd−sd0) = 0、岩盤面 z−sd 不変
 #     (2) 速度: 内部セル(壁の境界層の外・断面付近)の Vb 出力が
@@ -125,20 +125,6 @@ def ledger(savedir, nx, ny, z0_of, sd0):
     print("(1) 台帳    : sum(dz) = %.2e, sum(dsd) = %.2e, max|d(z-sd)| = %.2e (tol %.0e) : %s"
           % (dz, dsd, rock, TOL_SUM, "PASS" if ok else "FAIL"))
     return ok
-
-
-def centroid(mat, dx):
-    ny, nx = len(mat), len(mat[0])
-    m = sx = sy = 0.0
-    for j in range(ny):
-        for i in range(nx):
-            v = mat[j][i]
-            if v <= 0.0:
-                continue
-            m += v
-            sx += v * (i + 0.5) * dx
-            sy += v * (j + 0.5) * dx
-    return m, sx / m, sy / m
 
 
 mode = sys.argv[1]

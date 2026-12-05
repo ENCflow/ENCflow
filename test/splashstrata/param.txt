@@ -31,7 +31,7 @@
   fn_geomorph = '-'
   fn_enc = '-'
   dir_result = 'result'
-  f_out_z = 1               ! 地盤高の出力(解析検証は Z9998 を読む)
+  f_out_z = 1               ! 地盤高の出力(Fig.py が Z0000 を読む。解析検証は Sd を読む)
   f_check_cfl = 0
 /
 

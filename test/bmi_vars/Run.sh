@@ -5,7 +5,7 @@
 #   1. bmi/ をビルド(libencflow_bmi.so と検証ドライバ test_encflow_bmi)
 #   2. python3 ../../bmi/python/test_vars.py --set — 構成 none / full / ga で
 #      変数表の内容・get の値(解析値・分布出力との一致)・再 initialize・
-#      同値 set の不変性・受理条件を検査(developer.md §76)
+#      同値 set の不変性・違う値の set の効果・受理条件を検査(developer.md §76)
 #   3. 静的ドライバ test_encflow_bmi で full を完走(全変数のメタデータ・get)
 #   4. bmi-tester(インストール済みのとき)を full に対して実行
 #   逐次のみ(Python 用の共有ライブラリは逐次ビルド)。MPI は

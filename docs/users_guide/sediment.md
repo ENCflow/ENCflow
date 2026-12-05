@@ -728,7 +728,7 @@ examples/badland)。`spl_zbase` は侵食基準面(崖下が海なら海面)、
 テストの中央値(**経験値**)で、検証は
 [test/splash](../../test/splash/README.md)(増幅なしの解析形
 $`\Delta z = P(k_r + k_t S)T`$ に侵食深が出力の印字の桁(0.1 mm)で一致し、排出量が勾配を更新ごとに取り直す予測と 5 桁で一致。
-どちらも図で見るもので、`Run.sh` の判定は水の台帳の reference との一致)と
+`Run.sh` は全セルの侵食深をその予測と印字の丸めの幅で判定し、排出量は判定しない)と
 [test/splashslide](../../test/splashslide/README.md)(固結・未固結の
 崖の対照)です。詳しい根拠と試行の記録は docs/splash_plan.md にあります。
 
@@ -1068,14 +1068,14 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | [test/creep](../../test/creep/README.md) | ガウス丘の拡散 | 解析解に最大誤差 2.0e-4 m、morfac 等価性。深さ依存クリープの岩盤面の不変・土層の保存・裸岩で不変 |
 | [test/stencil9](../../test/stencil9/README.md) | 9 点のクリープ・曲率の等方性と壁際の振り替え | σ = 2Δ の丘の格子の向きの差がクリープで −1.92 % → −0.03 %、曲率で −8.4 % → −0.27 %(ℓ = 2 m で +3.3 % → +0.13 %)。帯の減衰が厳密な離散解に 1e-14 |
 | [test/fluvial](../../test/fluvial/README.md) | 閉領域の段波と河床変動 | 固体総量・共動更新が機械精度 |
-| [test/suspend](../../test/suspend/README.md) | 2 つの平衡濃度式、等流の水路の平衡と適応 | 固体の総量が厳密に保存(差 0)、平衡濃度が式の値と 4.5e-6・3.3e-6、適応の減衰率が離散の予測と 1.5e-5・3e-6 |
+| [test/suspend](../../test/suspend/README.md) | 2 つの平衡濃度式、等流の水路の平衡と適応 | 固体の総量が厳密に保存(差 0)、平衡濃度が式の値と 1.7e-6・1.4e-6、適応の減衰率が離散の予測と 1.5e-5・3e-6 |
 | [test/sedinflow](../../test/sedinflow/README.md) | 境界からの土砂供給 | 流入総量の台帳閉合 ~1e-16 |
 | [test/bedmix](../../test/bedmix/README.md) | 混合粒径(f_bedmix) | 単一粒径の極限に 5e-15 m、静的アーマーの低下量・細粒の減衰率(0.3 %)、式 (31)・(32) の流出(0.025 %)、粒径階ごとの収支(在庫の 1e-15 倍) |
 | [test/dbmix](../../test/dbmix/README.md) | 土石流と混合粒径の併用(f_debris + f_bedmix) | 単一粒径の極限に 2e-15 m、粒径階ごとの収支 1.3e-12 m³、流動化と境界の組成が式・与件に 1.3e-14、交互計算で総量を保存 |
 | [test/gvsed](../../test/gvsed/README.md) | 家屋の空隙率(fn_gv)のセルの土砂の交換(浮遊砂・斜面侵食・土石流・掃流砂・混合粒径) | 固体の総量 5e-13・水の総量 1.5e-13(m·セル)、混合粒径の台帳の河床の側と流れの側が全桁一致、np=1,2,4 一致 |
 | [examples/joganji_flume](../../examples/joganji_flume/README.md) | 混合粒径と公開の模型実験(国総研の常願寺川 1/100、ケース 2-1) | 変化の面積・侵食の量は計測に近い(単一粒径は大きすぎる)、変化の場所の相関 0.1〜0.25、表層は粗くなりすぎる |
 | [test/wash](../../test/wash/README.md) | 降雨 + 段波の斜面浸食 | 固体の総量が厳密に保存(差 0)、共動更新 2.2e-14 m |
-| [test/splash](../../test/splash/README.md) | 遷緩点斜面の乾式侵食 | 侵食深が解析形に印字の桁(0.1 mm)で一致、排出量が予測と 5 桁で一致(図で見る。判定は水の台帳の reference との一致) |
+| [test/splash](../../test/splash/README.md) | 遷緩点斜面の乾式侵食 | 侵食深が解析形に印字の桁(0.1 mm)で一致(全セルを判定)、排出量が予測と 5 桁で一致(判定しない) |
 | [test/splashslide](../../test/splashslide/README.md) | 固結 / 未固結の崖 | 初めの崖面帯の列で取った起伏の指標の比 ×1.24 / ×0.98(未固結は土層が崩れて岩盤の崖が残り、谷が育たない) |
 | [examples/badland](../../examples/badland/) | 台地と崖の谷形成 | 表面流ゼロのまま崖縁から谷が成長 |
 | [test/rockinc](../../test/rockinc/README.md) | 流水による岩盤下刻 | 自己被覆の解析解 4.1e-8、被覆の準定常 4e-4、研磨の山形 1.3e-4、閉じた箱の保存(台帳と 9 桁)、谷頭の給砂の下の定常勾配が準解析解と 1.5 % 以内・土砂収支 4.5e-10 |

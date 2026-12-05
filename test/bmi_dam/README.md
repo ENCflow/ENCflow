@@ -18,8 +18,8 @@ BMI では、ダム(`&list_struct_dam`)の貯水位・貯水量・流入・放�
 
 **図 1** (a) 平面。i = 2 の列に孤立した捕捉セル(ダムの貯水池)が 4 つあり、内部ソースで同じ流入を受けます。放流は破線の
 矢印のとおり、池の中の放流セルへ出ます。池は四周が壁の閉じた領域です。(b) 4 基に共通の HV(水位と貯水量の折れ線)と初期の
-貯水位。(c) Run.sh の工程の順と、ランごとにダムへ set するもの。test_dam.py のラン(判定 A〜F)の結果のファイルは、後の工程が
-同じ result/ に上書きします。(d) 流入(4 基とも同じ)と、運転則の放流(ダム 1 の放流量の時系列、ダム 4 の一定量)。
+貯水位。(c) Run.sh の工程の順と、ランごとにダムへ set するもの、結果の置き場所。(d) 流入(4 基とも同じ)と、運転則の放流
+(ダム 1 の放流量の時系列、ダム 4 の一定量)。
 
 | 項目 | 値 |
 |---|---|
@@ -30,7 +30,7 @@ BMI では、ダム(`&list_struct_dam`)の貯水位・貯水量・流入・放�
 | HV | 4 基とも (100 m, 0)、(105 m, 2.0e4 m³)、(112 m, 6.0e4 m³) の折れ線。最低水位 100 m、サーチャージ 112 m |
 | 初期 | 池は水なし。貯水位はダム 1〜3 が 104 m(V = 16000 m³)、ダム 4 が 103 m(V = 12000 m³) |
 | 計算時間 | Δt = 1 s、7200 s(2 時間) |
-| 出力 | ダムの CSV(result/dams/dam000k.csv)は 60 s ごと、Log.txt は 600 s ごと(f_disp_debug = 1 で S を全桁) |
+| 出力 | ダムの CSV(結果のフォルダの dams/dam000k.csv)は 60 s ごと、Log.txt は 600 s ごと(f_disp_debug = 1 で S を全桁)。結果のフォルダは工程ごとに分ける(下の表) |
 
 | ダム | 運転 | 判定 |
 |---|---|---|
@@ -41,11 +41,14 @@ BMI では、ダム(`&list_struct_dam`)の貯水位・貯水量・流入・放�
 
 | 工程 | ダムへの set | 残るもの |
 |---|---|---|
-| 1. `test_dam.py` | ダム 2 にダム 1 と同じ段状の放流量、ダム 3 に見本の制御器の目標(τ = 1800 s、上限 2 m³/s、変化の上限 4e-4 m³/s/s)、ダム 1・4 に 999 | 画面の判定。結果のファイルは工程 2・3 が上書きする。F の `wrk_param_rule.txt` と `result_rule/` |
-| 2. `dam_control.py param.txt --csv wrk_dam_control.csv` | 全ダムに見本の制御器の目標(τ = 1800 s、上限 2 m³/s、変化の上限 1e-3 m³/s/s。効くのはダム 2・3) | `wrk_dam_control.csv`(1 s ごと)、`Screen_control.log` |
-| 3. 静的ドライバ `test_encflow_bmi param.txt` | 毎歩、全ダムに max(0, Qin + (V − V0)/1800 s)(効くのはダム 2・3) | `result/`(最後の結果)、`Screen_driver.log` |
+| 1. `test_dam.py` | ダム 2 にダム 1 と同じ段状の放流量、ダム 3 に見本の制御器の目標(τ = 1800 s、上限 2 m³/s、変化の上限 4e-4 m³/s/s)、ダム 1・4 に 999 | `result/`(判定 A〜E のラン)、`Screen_test.log`(画面の判定)。F の `wrk_param_rule.txt` と `result_rule/` |
+| 2. `dam_control.py wrk_param_control.txt --csv wrk_dam_control.csv` | 全ダムに見本の制御器の目標(τ = 1800 s、上限 2 m³/s、変化の上限 1e-3 m³/s/s。効くのはダム 2・3) | `result_control/`、`wrk_dam_control.csv`(1 s ごと)、`Screen_control.log` |
+| 3. 静的ドライバ `test_encflow_bmi wrk_param_driver.txt` | 毎歩、全ダムに max(0, Qin + (V − V0)/1800 s)(効くのはダム 2・3) | `result_driver/`、`Screen_driver.log` |
 | 4. `encflow`(BMI なし) | — | `Screen_bad.log`、`wrk_param_bad.txt`(2 通り目の設定) |
 | 5. bmi-tester(入っていれば) | — | — |
+
+工程 2・3 の `wrk_param_control.txt`・`wrk_param_driver.txt` は、param.txt の `dir_result` だけを `result_control`・
+`result_driver` に変えた設定で、Run.sh が作ります。どの工程も test_dam.py の `result/` を上書きしません。
 
 ## 理論
 
@@ -105,10 +108,10 @@ Run.sh は、逐次のビルドであることを `../Scripts/Check_mode.sh seri
 `make -s -C ../../bmi` で共有ライブラリと静的ドライバを作ってから、次の順に回します。どれかが外れると FAIL で止まります。
 reference との比較(Compare_ref.sh)はありません。
 
-1. `python3 ../../bmi/python/test_dam.py` が下の A〜F をすべて満たす。
-2. `dam_control.py param.txt --csv wrk_dam_control.csv` が終わり、画面の「dam 2: final level」「dam 3: final level」の 2 行の
-   水位(小数 4 桁)が $`\lvert H - 104\rvert \le 0.10`$ m。
-3. 静的ドライバ `../../bmi/test_encflow_bmi param.txt` が終了コード 0 で終わる(下の「静的ドライバ」)。
+1. `python3 ../../bmi/python/test_dam.py` が下の A〜F をすべて満たす(画面は Screen_test.log に残す)。
+2. `dam_control.py wrk_param_control.txt --csv wrk_dam_control.csv` が終わり、画面の「dam 2: final level」「dam 3: final
+   level」の 2 行の水位(小数 4 桁)が $`\lvert H - 104\rvert \le 0.10`$ m。
+3. 静的ドライバ `../../bmi/test_encflow_bmi wrk_param_driver.txt` が終了コード 0 で終わる(下の「静的ドライバ」)。
 4. `encflow` が、ダム 2 に `dam_tadashigaki(2) = 110.0` を足した設定と、`dam_q0(3) = -0.1` にした設定で、どちらも起動時に
    0 でない終了コードで止まり、画面にそれぞれ「dam_tadashigaki of dam 2 does not apply to f_dam_mode=6」と「dam_q0 of dam 3
    (mode 6: the release until a target is set from outside) must be >= 0」が出る。
@@ -118,10 +121,10 @@ reference との比較(Compare_ref.sh)はありません。
 **A(initialize の直後)。** 出力の表にダムの量 5 つ(水位・貯水量・流入・放流・スピル)と目標放流量があり、入力の表には
 目標放流量だけがある(5 つの量はない)。ダムの点の格子は "unstructured" で、ダムの数 = 4、5 つの量がこの格子に載る。節点の
 座標が捕捉セルの中心 (15, 85)、(15, 65)、(15, 45)、(15, 25) m に、初期の水位が [104, 104, 104, 103] m に、目標が
-[0, 0.3, 0.2, 0] m³/s(外部運転でないダムは運転則の放流 0)に合い、流入がすべて 0 ちょうど。合うかどうかは numpy の allclose で
-$`\lvert a - b\rvert \le a_{\mathrm{tol}} + 10^{-5}\lvert b\rvert`$ を見ます(座標は $`a_{\mathrm{tol}}`$ = 1e-9、水位と目標は 1e-12。
-相対の 1e-5 は allclose の既定)。負の目標 [0, −0.1, 0.2, 0] の set は BmiError、長さ 2 の配列の set は BmiError か ValueError で、
-拒否の後も目標は変わらない(同じ allclose)。
+[0, 0.3, 0.2, 0] m³/s(外部運転でないダムは運転則の放流 0)に合い、流入がすべて 0 ちょうど。合うかどうかは numpy の allclose
+(rtol = 0)で $`\lvert a - b\rvert \le a_{\mathrm{tol}}`$ を見ます(座標は $`a_{\mathrm{tol}}`$ = 1e-9、水位と目標は 1e-12)。
+負の目標 [0, −0.1, 0.2, 0] の set は BmiError、長さ 2 の配列の set は BmiError か ValueError で、拒否の後も目標は変わらない
+(同じ allclose)。
 
 **B(外部運転の等価性)。** 各 update の前に [999, $`Q_1(t + \Delta t)`$, $`q_3`$, 999] を set して 2 時間回し($`Q_1`$ は
 ダム 1 の段状の放流量、$`q_3`$ は C の制御器の目標)、dam0001.csv と dam0002.csv の形とすべての値が等しい。
@@ -164,17 +167,19 @@ $`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V_{\mathrm{flow}}`$($`V_{\mathrm{f
 
 ## 結果
 
-![結果: コマンドのランの流入と放流、貯水位、ダム 2・3 の水位の 104 m からのずれ](figs/result.png)
+![結果: test_dam.py のランの流入・放流・貯水位、コマンドのランの流入と放流、ダム 2・3 の水位の 104 m からのずれ](figs/result.png)
 
-**図 2** (a) dam_control.py のコマンドのラン(工程 2。1 s ごと)の流入と放流。点線はダム 1・4 へ送った目標で、無視されます。
-ダム 2・3 の放流は目標どおりで、流入にほぼ重なります。(b) 同じランの貯水位。灰色の帯はダム 2・3 の最終水位の許容
-104 m ± 0.10 m です。(c) ダム 2・3 の水位の 104 m からのずれ (mm)。線はコマンドのラン、× は静的ドライバのラン(工程 3。
-ダム 2 と 3 は同じ値。CSV の貯水量から HV の 100〜105 m の区間で換算)です。test_dam.py のラン(判定 A〜E)は結果のファイルが
-残らないので描けず、その値は下の表に Run.sh の画面から写します。
+**図 2** (a) test_dam.py のラン(工程 1。result/dams/ の 60 s ごとの CSV)の流入と放流。ダム 2(破線)はダム 1 と同じ値で
+(判定 B)、ダム 3 は見本の制御器の目標どおりに放流し、変化の上限のために流入に遅れます(判定 C)。999 を set したダム 1・4 は
+運転則のまま放流します(判定 D)。(b) 同じランの貯水位。灰色の帯は判定 C の許容 104 m ± 0.10 m(ダム 3)で、点がダム 3 の
+最大のずれです。(c) dam_control.py のコマンドのラン(工程 2。1 s ごと)の流入と放流。点線はダム 1・4 へ送った目標で、無視
+されます。ダム 2・3 の放流は目標どおりで、流入にほぼ重なります。(d) ダム 2・3 の水位の 104 m からのずれ (mm)。線はコマンドの
+ラン、× は静的ドライバのラン(工程 3。result_driver/dams/。ダム 2 と 3 は同じ値。CSV の貯水量から HV の 100〜105 m の区間で
+換算)です。下の表の工程 1 の値は Screen_test.log から写します。
 
 | 判定 | 量 | 今回の値 | 許容 |
 |---|---|---|---|
-| A | 変数表・ダムの点の格子・初期値・拒否 | 通過(格子は unstructured で節点 4) | — |
+| A | 変数表・ダムの点の格子・初期値・拒否 | 通過(格子は unstructured で節点 4。座標・初期値の差は 0) | 座標 1e-9、水位・目標 1e-12 |
 | B | dam0001.csv と dam0002.csv | 121 行すべて一致 | 全行一致 |
 | C | 目標の変化が上限に当たった歩 | 7199 / 7200 | 3600 以上 |
 | C | ダム 3 の水位の 104 m からのずれの最大 | 0.0508 m | 0.10 m |
@@ -197,20 +202,20 @@ $`\max\lvert u_x\rvert \le (1 + 10^{-12})\max V_{\mathrm{flow}}`$($`V_{\mathrm{f
   余裕が大きく、この工程の判定は制御器の誤りを細かくは見分けません(値は wrk_dam_control.csv から数えたもの。Run.sh に入れて
   いない計算)。
 - 静的ドライバのランでは、ダム 2 と 3 の CSV が全行同じです(初めの歩から同じ目標を set するので `dam_q0` が効かない)。水位の
-  ずれは貯水量からの換算で −0.14〜+0.17 mm です(result/dams/ の CSV から。Run.sh に入れていない計算)。
+  ずれは貯水量からの換算で −0.14〜+0.17 mm です(result_driver/dams/ の CSV から。Run.sh に入れていない計算)。
 - ダム 1・4 は送った目標を無視します。コマンドのランでは、ダム 1・4 への目標が上限の 2 m³/s まで上がりますが、放流はダム 1 が
   0.3〜0.6 m³/s、ダム 4 が 0〜0.5 m³/s のままです。ダム 1 の水位は初めに 103.9969 m まで下がった後、最大 104.9119 m
-  (最終 104.8999 m)まで、ダム 4 は 103 m から最大 103.864 m(最終 103.837 m)まで上がります。ダム 1・4 の水位はコマンドの
-  ランと静的ドライバのランで 5e-5 m(CSV の小数 4 桁の丸め)以内で同じです(wrk_dam_control.csv と result/dams/ から
-  読んだ値。Run.sh に入れていない計算)。
-- 静的ドライバのランの Log.txt でも、閉じた系の水量のずれは 1.3e-13 m です(E と同じ式で計算した値。Run.sh に入れていない
-  計算)。S は 2.94117647058824 m から 4.28235294117660 m に増えます。
-- A の許容は allclose の既定の相対 1e-5 が決め、水位 104 m では約 1.0e-3 m、座標 85 m では 8.5e-4 m です(atol の 1e-12・1e-9
-  ではありません)。B は CSV の印字の桁(水位・流量は小数 4 桁、貯水量は有効 8 桁)で比べます。C の水位と「放流 = 目標」は
-  60 s ごとの 120 の時刻でだけ調べます。E の get と CSV の差 5.0e-5 は CSV の小数 4 桁の丸めの幅です。
-- コマンドと静的ドライバのランの貯水位は 103〜104.92 m で(test_dam.py のランでも、ダム 2 はダム 1 と同じ、ダム 3 は
-  104 m ± 0.0508 m)、サーチャージ(112 m)にも死水(100 m 以下)にも届きません。目標より少ない放流や強制スピルになる
-  場合は通りません(静的ドライバのランの CSV のスピルは 0。ファイルから読んだ値で、Run.sh に入れていない計算)。
+  (最終 104.8999 m)まで、ダム 4 は 103 m から最大 103.864 m(最終 103.837 m)まで上がります。ダム 1・4 の CSV は 3 つの
+  ランで全行同じで、コマンドのランの 1 s ごとの水位とも 5e-5 m(CSV の小数 4 桁の丸め)以内で同じです(result*/dams/ と
+  wrk_dam_control.csv から読んだ値。Run.sh に入れていない計算)。
+- 静的ドライバのランの Log.txt(result_driver/)でも、閉じた系の水量のずれは 1.3e-13 m です(E と同じ式で計算した値。
+  Run.sh に入れていない計算)。S は 2.94117647058824 m から 4.28235294117660 m に増えます。
+- A の座標・初期の水位・目標は、期待値と差 0 で一致します(Screen_test.log の max |d|)。B は CSV の印字の桁(水位・流量は
+  小数 4 桁、貯水量は有効 8 桁)で比べます。C の水位と「放流 = 目標」は 60 s ごとの 120 の時刻でだけ調べます。E の get と CSV
+  の差 5.0e-5 は CSV の小数 4 桁の丸めの幅です。
+- 3 つのランの貯水位は 103〜104.92 m で、サーチャージ(112 m)にも死水(100 m 以下)にも届きません。目標より少ない放流や
+  強制スピルになる場合は通りません(3 つのランの CSV のスピルはすべて 0。ファイルから読んだ値で、Run.sh に入れていない
+  計算)。
 - 今回の環境には bmi-tester が入っておらず、適合性の試験は飛ばしました。
 
 ## 限界
@@ -240,9 +245,14 @@ bmi-tester を回すには `pip install bmi-tester bmipy 'pytest<8' 'gimli.units
 回さず、夜間の CI(nightly.yml の bmi ジョブ)が bmi-tester を入れてから `./Run.sh` を回します。入力データ data_bmi_dam/ は
 `python3 make_data.py` で作り直せます。
 
-Run_MPI.sh はありません。MPI は手で確かめます: `cd bmi && make clean && make MODE=mpi` の後、このディレクトリで
-`mpirun -np N ../../bmi/test_encflow_bmi_mpi param.txt` を回し、result/dams/*.csv と result/Log.txt が、逐次の静的ドライバ
-(`../../bmi/test_encflow_bmi param.txt`)の結果と一致することを見ます。
+Run_MPI.sh はありません。MPI は手で確かめます: `./Run.sh` の後、`cd bmi && make clean && make MODE=mpi` でビルドし、この
+ディレクトリで結果のフォルダだけを変えた設定で回して、result_mpi/dams/*.csv と result_mpi/Log.txt が、Run.sh の逐次の静的
+ドライバの結果(result_driver/)と一致することを見ます。
+
+```
+sed "s/dir_result = 'result'/dir_result = 'result_mpi'/" param.txt > wrk_param_mpi.txt
+mpirun -np N ../../bmi/test_encflow_bmi_mpi wrk_param_mpi.txt
+```
 
 | ファイル | 内容 |
 |---|---|
@@ -250,9 +260,10 @@ Run_MPI.sh はありません。MPI は手で確かめます: `cd bmi && make cl
 | `param.txt` | 4 基のダムの設定 |
 | `make_data.py`、`data_bmi_dam/` | マスクと地形を作るスクリプトとその出力 |
 | `Fig.py` | 図 1・2 |
-| `result/` | 静的ドライバのランの結果(test_dam.py とコマンドのランの結果を上書きする)。ダムの CSV は `result/dams/` |
+| `result/`、`Screen_test.log` | test_dam.py のラン(判定 A〜E)の結果と画面出力(判定の行)。ダムの CSV は `result/dams/` |
+| `wrk_param_control.txt`、`result_control/` | コマンドのランの設定(param.txt の `dir_result` だけを変えたもの)と結果 |
 | `wrk_dam_control.csv`、`Screen_control.log` | コマンドのランの 1 s ごとの水位・流入・放流・目標と、最終水位の表示 |
-| `Screen_driver.log` | 静的ドライバの画面出力(変数表・格子情報・判定) |
+| `wrk_param_driver.txt`、`result_driver/`、`Screen_driver.log` | 静的ドライバのランの設定と結果、画面出力(変数表・格子情報・判定) |
 | `wrk_param_rule.txt`、`result_rule/` | F の設定(ダム 2・3 をモード 1)と、その initialize の出力 |
 | `wrk_param_bad.txt`、`Screen_bad.log` | 停止の検査の設定(2 通り目)と画面出力 |
 | `../../bmi/python/test_dam.py` | 判定の本体(A〜F) |

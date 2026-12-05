@@ -16,9 +16,12 @@ developer.md §76。変数表は「その量を生産する機能が有効な格
      が使う)も載り、値は sd0
   D. 同一プロセスでの再 initialize(none → full → none)で変数表が作り直される
 
-同値 set の不変性(hg・swe の set。§76 段 2)は run_set_* が検査する:
+hg・swe の set(§76 段 2)は run_set_* が検査する:
   E. full を半分まで進めて get した hg・swe をそのまま set して継続したランの
-     Log が、無介入ランの Log と全行一致。負値の set は BmiError
+     Log が、無介入ランの Log と全行一致。負値の set は BmiError。
+     違う値の set: 半分で hg・swe に全セル DSET を足した値を set して継続すると、
+     終了時の hg・swe が無介入ラン + DSET、h が無介入ランと厳密に一致する
+     (バケツの浸透は fx = rate·dt のまま hg によらず、雪は融けない)
   F. ga の hg set(私有の累積浸透と不整合。入力表には載る = 存在と受理の 2 層)と
      none の hg set は BmiError
 """
@@ -42,6 +45,7 @@ RN0 = 0.03                        # 粗度係数(param_*.txt の rn0。P 区分�
 DT = 0.5
 T_HALF = 30.0
 T_END = 60.0
+DSET = 0.01                       # E の違う値の set で hg・swe に足す量 (m)
 
 
 def fail(msg):
@@ -164,9 +168,10 @@ def compare_logs(fa, fb, what):
 
 
 def run_set_invariance():
-    """E. 同値 set の不変性(hg・swe)"""
+    """E. 同値 set の不変性と、違う値の set が効くこと(hg・swe)"""
     with ENCflow("param_full.txt") as m:
         m.update_until(m.end_time)
+        ref = {v: m.get(v) for v in (VAR_GW_STORAGE, VAR_SWE, VAR_DEPTH)}   # 無介入ランの終了時
     shutil.copy("result_full/Log.txt", "Log_full_noset.txt")
     with ENCflow("param_full.txt") as m:
         m.update_until(T_HALF)
@@ -181,6 +186,24 @@ def run_set_invariance():
             fail("full: state decreased after same-value set")
     compare_logs("Log_full_noset.txt", "result_full/Log.txt",
                  "E (full): same-value set of hg/swe is invariant")
+    # 違う値の set: 次のステップの冒頭で置き換わり、その後は無介入ランと同じ増分が積まれる。
+    # バケツの fx = min(rate·dt, h, cap − hg) は hg を DSET 上げても rate·dt のままなので h は変わらない。
+    # 許容 1e-9·DSET は、足し算の順序による丸め(1e-16 m 程度)より十分大きく、1 ステップの増分
+    # (hg 1.4e-6 m、swe 5e-6 m。set が 1 ステップずれる・毎ステップ再適用される誤り)より十分小さい
+    with ENCflow("param_full.txt") as m:
+        m.update_until(T_HALF)
+        m.set(VAR_GW_STORAGE, m.get(VAR_GW_STORAGE) + DSET)
+        m.set(VAR_SWE, m.get(VAR_SWE) + DSET)
+        m.update_until(m.end_time)
+        out = {v: m.get(v) for v in (VAR_GW_STORAGE, VAR_SWE, VAR_DEPTH)}
+    d = max(np.max(np.abs(out[v] - (ref[v] + DSET))) for v in (VAR_GW_STORAGE, VAR_SWE))
+    if d > 1e-9 * DSET:
+        fail(f"full: hg/swe after set(+{DSET}) differ from the no-set run + {DSET}: max |d| = {d:.3e}")
+    if not np.array_equal(out[VAR_DEPTH], ref[VAR_DEPTH]):
+        fail(f"full: h changed by set(hg/swe +{DSET}): max |d| = "
+             f"{np.max(np.abs(out[VAR_DEPTH] - ref[VAR_DEPTH])):.3e}")
+    print(f"test_vars: E (full): set of hg/swe + {DSET} m at t = {T_HALF:g} s carried to the end "
+          f"(max |d| = {d:.1e}), h unchanged")
 
 
 def run_set_rejection():

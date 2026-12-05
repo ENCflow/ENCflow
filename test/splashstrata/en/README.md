@@ -96,9 +96,9 @@ The coefficients are chosen so that the analytical values are integer multiples 
 
 ## Pass criteria
 
-1. **Analytical solution** (`Check_analytic.py`; ./Run.sh does not call it, so run it by hand): PASS if the 12-row mean of
-   the erosion depth of each column, $`\overline{\Delta z}_i = \overline{s_d^{0} - s_d^{end}}`$, satisfies over all 50
-   columns
+1. **Analytical solution** (`Check_analytic.py`; ./Run.sh and ./Run_MPI.sh run it after the regression): PASS if the
+   12-row mean of the erosion depth of each column, $`\overline{\Delta z}_i = \overline{s_d^{0} - s_d^{end}}`$, satisfies
+   over all 50 columns
 
    $`\max_i \lvert \overline{\Delta z}_i - f_i\,P\,(k_r + k_t S_i)\,T_{geo} \rvert \le 10^{-6}`$ m
 
@@ -148,7 +148,7 @@ raindrop and rill parts of the analytical value and the computed mean of each co
 ## Limitations
 
 - The check works at the printed digit, so it does not catch deviations smaller than ±0.05 mm. The regression compares
-  only the water ledger, not erosion. Erosion is checked only when `Check_analytic.py` is run by hand.
+  only the water ledger. Erosion is checked only by `Check_analytic.py` (check 1).
 - The erosion depth is smaller than the margin to the layer boundaries, so this case does not check the process in which
   erosion takes the surface across a layer boundary and the layer below appears (formation of steps). That is seen in the
   examples [examples/badland_round](../../../examples/badland_round/en/README.md) (bands of alternating hard and soft
@@ -162,19 +162,20 @@ raindrop and rill parts of the analytical value and the computed mean of each co
 
 ```bash
 make
-./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference
-python3 Check_analytic.py  # comparison with the analytical solution by column class (PASS/FAIL)
-./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0
+./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference, then with the analytical solution
+./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0, then with the analytical solution
+python3 Check_analytic.py  # reruns only the comparison with the analytical solution
 python3 Fig.py             # figs/setup.png, result.png (argument en: English version in en/figs/)
 ```
 
-The pass/fail of ./Run.sh is decided by the Log.txt regression alone. `Check_analytic.py` prints a table by column class
-and PASS/FAIL for the comparison of erosion with the analytical solution.
+./Run.sh and ./Run_MPI.sh run `Check_analytic.py` after the Log.txt regression passes, and it prints a table by
+column class and PASS/FAIL. If either fails, the exit code is nonzero (when the regression fails or is skipped, the
+comparison with the analytical solution is not run).
 
 | File | Contents |
 |---|---|
 | `param.txt` | run settings (terrain from the user routine `slope_break`, strata in `spl_strata`) |
-| `Run.sh` / `Run_MPI.sh` | run and regression (ULP = 0, column 6 excluded) |
+| `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, column 6 excluded), comparison with the analytical solution |
 | `Check_analytic.py` | compares the erosion depth of each column with the analytical solution |
 | `Fig.py` | draws Figures 1 and 2 |
 | `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil thickness (the difference is the erosion depth) |

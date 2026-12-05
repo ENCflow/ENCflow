@@ -39,7 +39,7 @@ underwater slope; the question is whether it reaches the flat lake bed (z = −4
 | Slide mass | D = 1 m everywhere (`dbbench.txt`, `dbrot.txt`), moves at t = 0 | Planar slide in x = 40–110 m, y = 70–130 m (slip plane slope 0.25, depth ≤ 10.1 m, thinned over 2 cells on each side; `db.txt`), t = 1 s |
 | Bed layer | Voellmy μ = 0.1, ξ = 200 m/s², bulk density 2000 kg/m³, `bs_vstop` = 0.01 m/s | μ = 0.15, ξ = 500 m/s², 2000 kg/m³ (r = 0.5), `bs_vstop` = 0.05 m/s |
 | Numerics | `bs_eps_s` = 0.02, `bs_cfl` = 0.4, `bs_diagratio` at its default 0.5858 | Same as left |
-| Time | dt = 0.05 s, 1 s, output every 1 s | dt = 0.05 s, 60 s, output every 60 s |
+| Time | dt = 0.05 s, 1 s, output every 1 s | dt = 0.05 s, 60 s, output every 5 s (configuration 3) or 60 s (configuration 4 and the control) |
 
 | Configuration | param | Contents | Checks (`Check_bedslide.py`) |
 |---|---|---|---|
@@ -165,15 +165,15 @@ configuration 1, u = 45 m for configuration 2; Δx = Δy = 1 m), divided by the 
 v_{sec} = \frac{\sum_{\mathrm{ds}} (z - z_0)\,\Delta x\,\Delta y}{D\,L\,t},\qquad \frac{\lvert v_{sec} - V \rvert}{V} < 0.10
 ```
 
-**tsunami (2) water volume**, from the sums of the outputs H0000 and H0001:
+**tsunami (2) water volume**, from the sums of the output H0000 and the last H output (60 s):
 
 ```math
 \left|\sum h - \sum h_0\right| < 10^{-6}\sum h_0
 ```
 
 **tsunami (3) and (4) underwater run and waves.** The rise of the ground on the flat lake bed (x ≥ 300 m) and the maximum
-water level $`e`$ over the wet cells ($`h`$ > 0.01 m). The water level is searched over all output times, but this
-configuration has only two outputs, 0 s and 60 s.
+water level $`e`$ over the wet cells ($`h`$ > 0.01 m). The water level is searched over all output times (13 outputs
+every 5 s from 0 to 60 s; `dt_file` = 5).
 
 ```math
 \max_{x \ge 300\ \mathrm{m}} (z - z_0) > 0.05\ \mathrm{m},\qquad \max_{t}\ \max_{x \ge 300\ \mathrm{m},\ h > 0.01\ \mathrm{m}} e > 0.2\ \mathrm{m}
@@ -225,35 +225,38 @@ the wall-row deficit).
   case. The sharper check is the interior speed (−0.14 %). The 4.6 % difference of the passage speeds between 45° and
   grid-aligned is printed for reference only and not checked.
 
-![Results: profile, terrain change and water level of configuration 3 at 60 s](figs/tsunami.png)
+![Results: profile, terrain change and water level of configuration 3](figs/tsunami.png)
 
-**Figure 3** Configuration 3 at 60 s. (a) Profile of the centre row. The slide mass enters the lake, runs down the
-underwater slope and deposits at the entrance of the flat lake bed. Even at 60 s a layer a few cm thick is still flowing down
-the slope. (b) Terrain change. (c) Water level (blue: maximum over the rows; orange: centre row). The dot is the value of
-check (4). (d) Change of the water level in the cells that were wet from the start.
+**Figure 3** Configuration 3 (at 60 s except the blue line in (c)). (a) Profile of the centre row. The slide mass enters
+the lake, runs down the underwater slope and deposits at the entrance of the flat lake bed. Even at 60 s a layer a few cm
+thick is still flowing down the slope. (b) Terrain change. (c) Water level, maximum over the rows at each x (blue: maximum
+over the 13 outputs; orange: 60 s). The dot is the value of check (4). (d) Change of the water level in the cells that were
+wet from the start.
 
 | Check (`tsunami`) | Value | Tolerance |
 |---|---|---|
 | (1) Σ(z − z0), Σ(sd − sd0), max Δ(z − sd) | −1.07e−11, −6.59e−12, 1.17e−12 | 1e−9 |
 | (2) Σh − Σh0 | 2.70e−3 m·cell (2.4e−8 of Σh0 = 112,000) | relative 1e−6 |
 | (3) max(z − z0) on the flat lake bed | 5.189 m (x = 302.5 m) | > 0.05 m |
-| (4) Maximum water level on the flat lake bed | 0.561 m (60 s, x = 562.5 m, in the row along a side wall) | > 0.2 m |
+| (4) Maximum water level on the flat lake bed | 1.934 m (30 s, far wall x = 597.5 m) | > 0.2 m |
 | (5) Release ledger | released 19,110.0 (given 19,110.0) = stopped 16,678.0 + moving 2,432.5 m³ | relative 2e−4 |
 
 - The deposit front ($`z - z_0`$ > 0.05 m) is at x = 332.5 m, and the deposit on the flat lake bed is 10,222 m³. In the
   centre row, the 2,432 m³ still moving is a layer 0.001–0.12 m thick left on the slope and a part up to 0.5 m thick in front
   of the deposit (computed from Z and Hb in `result/`).
-- The water level of check (4) is a single snapshot at 60 s. At 60 s the largest rise of the water level in cells wet from
-  the start is 0.98 m at the corner of the shoreline and a side wall (x = 207.5 m), and thin water (0.16 m deep) has run up
-  onto the dry slope along the side walls to an elevation of 3.16 m. These are not checked.
+- Over the 13 outputs, the maxima of quantities outside the checks are a rise of 2.83 m of the water level in cells wet
+  from the start, at the corner of the shoreline and a side wall (x = 202.5 m, 55 s), and a water level of 3.92 m on the
+  dry slope near a side wall (x = 197.5 m, 2.90 m deep, 55 s). At 60 s they are 0.98 m (x = 207.5 m) and 3.16 m (0.16 m
+  deep). These are not checked.
 
-Running with only the output interval changed to 5 s (a computation not in Run.sh: `dt_file` set to 5 in the param; the
-60 s values are the same as in Run.sh), the maximum over time of the quantity of check (4) is about 3–4 times the 60 s value.
+Running configuration 4 and the control with only the output interval changed to 5 s as well (a computation not in Run.sh:
+`dt_file` set to 5 in param_plunge.txt and param_mix.txt; the computation does not change and the 60 s values are the same as
+in Run.sh), the maximum over the period of the quantity of check (4) is 2.8–4.2 times the 60 s value.
 
-| Maximum water level on the flat lake bed (outputs every 5 s) | Configuration 3 | Configuration 4 | Control |
+| Maximum water level (outputs every 5 s) | Configuration 3 | Configuration 4 | Control |
 |---|---|---|---|
-| Maximum over time | 1.93 m (30 s, far wall x = 597.5 m) | 1.70 m (40 s) | 0.88 m (40 s) |
-| 60 s (the quantity of check (4)) | 0.561 m | 0.404 m | 0.311 m |
+| Flat lake bed, maximum over the 13 outputs (the quantity of check (4)) | 1.934 m (30 s, far wall x = 597.5 m) | 1.695 m (40 s) | 0.883 m (40 s) |
+| Flat lake bed, 60 s | 0.561 m | 0.404 m | 0.311 m |
 | First wave in the two centre rows, x = 250–350 m | 1.56 m (10 s) | 1.20 m (20 s) | 1.14 m (20 s) |
 
 ![Results: comparison of the deposits of configurations 3 and 4 and the control](figs/plunge.png)
@@ -291,7 +294,7 @@ Distributions for configuration 4 and the control.
   1.16 times at a gradient of 0.4, and μ and ξ are values calibrated in this form (developer.md §101).
 - Configurations 3 and 4 have no analytic solution; tsunami (3)(4) and plunge (3)(4) only test with one-sided thresholds
   whether the mass arrives and waves are raised, and do not check the accuracy of the deposit volume or the wave height. The
-  waves are judged on the single 60 s snapshot, not on the maximum over time (table above). The change of the wave height
+  waves are searched only at the output times every 5 s, so a maximum between outputs is missed. The change of the wave height
   with the time step and the restart round trip are not in Run.sh either.
 - bench (3) on the volume past the section is a coarse check that catches a √2 error; the sharp check is the interior speed
   in bench (2). The eight-direction distribution creates bands of reduced passage along walls, so when measuring the volume

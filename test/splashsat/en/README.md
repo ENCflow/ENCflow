@@ -122,8 +122,8 @@ The 9-point creep reassigns the diagonal shares blocked by a wall to the axis ed
 
 ## Pass criteria
 
-1. **Analytical solution** (`Check_analytic.py`; ./Run.sh does not call it, so run it by hand): PASS if every cell of the
-   interior rows (j = 2–39, i = 1–20) satisfies
+1. **Analytical solution** (`Check_analytic.py`; ./Run.sh and ./Run_MPI.sh run it after the regression): PASS if every
+   cell of the interior rows (j = 2–39, i = 1–20) satisfies
 
    $`\max \lvert (s_d^{0} - s_d^{end}) - \Delta z_{th} \rvert \le 10^{-6}`$ m, $`\Delta z_{th} = P k_r \Phi_A T_{geo}`$ = 0.9e-3 m
 
@@ -174,8 +174,7 @@ theoretical value of the edge columns, 0.873 mm, lies inside the rounding band a
 
 - The check works at the printed digit, so it does not catch deviations smaller than ±0.05 mm (5.6 % of the analytical
   value). The −3.0 % of the edge columns is within that width.
-- The regression compares only the water ledger, not erosion. Erosion is checked only when `Check_analytic.py` is run by
-  hand.
+- The regression compares only the water ledger. Erosion is checked only by `Check_analytic.py` (check 1).
 - Only one point of the raindrop-term amplification is checked, with constant curvature and $`\kappa = \kappa_s`$. This
   case does not check the saturation of the rill-term amplification $`c_b`$, the approach to the limit
   $`1 + c_a\kappa_s`$ for $`\kappa \gg \kappa_s`$, curvature that changes with the terrain, or that saturation leaves the
@@ -190,19 +189,20 @@ theoretical value of the edge columns, 0.873 mm, lies inside the rounding band a
 
 ```bash
 make
-./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference
-python3 Check_analytic.py  # comparison with the analytical solution (PASS/FAIL)
-./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0
+./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference, then with the analytical solution
+./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0, then with the analytical solution
+python3 Check_analytic.py  # reruns only the comparison with the analytical solution
 python3 Fig.py             # figs/setup.png, result.png (argument en: English version in en/figs/)
 ```
 
-The pass/fail of ./Run.sh is decided by the Log.txt regression alone. `Check_analytic.py` prints PASS/FAIL for the
-comparison of erosion with the analytical solution.
+./Run.sh and ./Run_MPI.sh run `Check_analytic.py` after the Log.txt regression passes, and it prints PASS/FAIL. If
+either fails, the exit code is nonzero (when the regression fails or is skipped, the comparison with the analytical
+solution is not run).
 
 | File | Contents |
 |---|---|
 | `param.txt` | run settings (terrain from the user routine `parabolic_trough`) |
-| `Run.sh` / `Run_MPI.sh` | run and regression (ULP = 0, column 6 excluded) |
+| `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, column 6 excluded), comparison with the analytical solution |
 | `Check_analytic.py` | compares the erosion depth of the interior rows with the analytical solution |
 | `Fig.py` | draws Figures 1 and 2 |
 | `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil thickness (the difference is the erosion depth) |

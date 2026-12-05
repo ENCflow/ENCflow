@@ -133,12 +133,12 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
 | [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |
 | [wetlw/](wetlw/) | 湿潤侵食の剥離深の横方向拡散 wet_lw で、固体の総量が保存され、格子規模の凹凸が拡散なしの半分未満になること | 土砂 wet_lw | 解析・自己検証 |
-| [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、水の台帳が reference と一致すること(侵食深と解析解の比べは図で見る) | 土砂 f_splash | ref |
+| [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、全セルの侵食深が印字の桁で 1 次元の再計算に、水の台帳が reference に一致すること | 土砂 f_splash | ref・解析 |
 | [splashslide/](splashslide/) | 同じ崖と雨で、固結した崖には谷が刻まれ、未固結の崖は土層が崩れて谷が育たないこと(起伏の指標の比で見る) | f_splash・f_slide | 自己検証 |
 | [splashlc/](splashlc/) | 曲率の相関長 spl_lc による谷の波長選択(2 波長擾乱の成長比の対照) | f_splash(spl_lc・spl_zbase) | 解析 |
-| [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層の計算が reference と一致すること(解析解との比べは手で回す) | f_splash(spl_strata) | ref |
+| [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層で、列ごとの侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_strata) | ref・解析 |
 | [stencil9/](stencil9/) | 8 近傍の 9 点のクリープと乾式斜面侵食の曲率が等方的で、壁で塞がれた斜めの配分の振り替えが厳密な離散解に合うこと(§96) | f_creep(creep_diagratio)、f_splash(spl_diagratio) | 解析・自己検証 |
-| [splashsat/](splashsat/) | 凹地形増幅の飽和 spl_ksat の放物線の谷の計算が reference と一致すること(解析解との比べは手で回す) | f_splash(spl_ksat) | ref |
+| [splashsat/](splashsat/) | 凹地形増幅の飽和 spl_ksat の放物線の谷で、侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_ksat) | ref・解析 |
 | [rockfall/](rockfall/) | 垂直な台地の崩落と崖錐で、体積が保存され、終端の高さの差が H_c に許容を足した値以下になり、崖錐の収支が閉じること | f_rockfall | 解析 |
 | [sedinflow/](sedinflow/) | 区間流入に土砂濃度か流砂量の時系列を付け、入った土砂の総量が水量 × 濃度に機械精度で一致すること | 境界・土砂 inflow_cs・inflow_qs | 解析 |
 | **土石流・崩壊・火山流動・雪崩** | | | |
@@ -169,7 +169,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nest_twin/](nest_twin/) | 2 ケースの交互実行が単独実行と一致(複数インスタンス化の基盤) | m_main の複数インスタンス | 一致(スクリプト) |
 | [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水 | ネスティング fn_nest | 一致(ドライバ) |
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
-| [bmi_vars/](bmi_vars/) | 機能に応じて変わる BMI の変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
+| [bmi_vars/](bmi_vars/) | 機能依存の BMI 変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値と違う値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |
 | **入出力** | | | |
 | [gtif/](gtif/) | GeoTIFF の読み書きで、型・圧縮・配置・座標系の異なる 33 ファイルの値とメタ情報、書き出したファイルの読み直しが期待値と一致すること | GeoTIFF | 単体テスト |

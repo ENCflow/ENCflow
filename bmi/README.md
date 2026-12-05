@@ -377,7 +377,7 @@ mpirun -np 4 ./test_encflow_bmi_mpi param.txt
 | --- | --- |
 | `test_encflow_bmi [param] [set]` | ケースを BMI 経由で完走させる検証ドライバ(結果はスタンドアロン実行と一致する。`set` を付けると同値 set の無害性も検査) |
 | [python/test_set_value.py](python/test_set_value.py) | set_value の等価性テスト(ファイル強制と外部供給で結果が一致すること、h・z・rn の同値 set の不変性、rn の set が効くこと。[test/wave](../test/wave/) で実行) |
-| [python/test_vars.py](python/test_vars.py) | 機能依存の変数の受け入れ試験(変数表の内容・値・再 initialize・hg / swe の同値 set の不変性と受理条件。[test/bmi_vars](../test/bmi_vars/) で実行。`Run.sh` が静的ドライバと bmi-tester も含めて一括実行) |
+| [python/test_vars.py](python/test_vars.py) | 機能依存の変数の受け入れ試験(変数表の内容・値・再 initialize・hg / swe の set(同値の不変性・違う値の効果)と受理条件。[test/bmi_vars](../test/bmi_vars/) で実行。`Run.sh` が静的ドライバと bmi-tester も含めて一括実行) |
 | [python/test_nest.py](python/test_nest.py) | 多格子公開の受け入れ試験(格子情報・変数表・比 1:1 自己ネストの恒等・再 initialize・同値 set。[test/bmi_nest](../test/bmi_nest/) で実行。`Run.sh` が静的ドライバと bmi-tester も含めて一括実行) |
 | [python/test_dam.py](python/test_dam.py) | ダムの量と外部運転の受け入れ試験(ダムの点の格子・外部から与えた放流量が時系列のダムと全行一致・見本の制御器・外部運転でないダムへの set の無視・get と CSV の一致・体積保存・再 initialize。[test/bmi_dam](../test/bmi_dam/) で実行。`Run.sh` が見本・静的ドライバ・bmi-tester も含めて一括実行) |
 | `python/check_bmi.sh` | CSDMS 公式適合性テスト bmi-tester の実行スクリプト(param の後に、param が参照する入力ファイルを列挙) |
