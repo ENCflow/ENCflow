@@ -1076,7 +1076,7 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | [examples/joganji_flume](../../examples/joganji_flume/README.md) | 混合粒径と公開の模型実験(国総研の常願寺川 1/100、ケース 2-1) | 変化の面積・侵食の量は計測に近い(単一粒径は大きすぎる)、変化の場所の相関 0.1〜0.25、表層は粗くなりすぎる |
 | [test/wash](../../test/wash/README.md) | 降雨 + 段波の斜面浸食 | 固体の総量が厳密に保存(差 0)、共動更新 2.2e-14 m |
 | [test/splash](../../test/splash/README.md) | 遷緩点斜面の乾式侵食 | 侵食深が解析形に印字の桁(0.1 mm)で一致、排出量が予測と 5 桁で一致(図で見る。判定は水の台帳の reference との一致) |
-| [test/splashslide](../../test/splashslide/README.md) | 固結 / 未固結の崖 | 起伏の指標の比 ×1.24 / ×0.77(未固結は崖面帯の列の入れ替わりによる値で、列を固定すると ×0.98) |
+| [test/splashslide](../../test/splashslide/README.md) | 固結 / 未固結の崖 | 初めの崖面帯の列で取った起伏の指標の比 ×1.24 / ×0.98(未固結は土層が崩れて岩盤の崖が残り、谷が育たない) |
 | [examples/badland](../../examples/badland/) | 台地と崖の谷形成 | 表面流ゼロのまま崖縁から谷が成長 |
 | [test/rockinc](../../test/rockinc/README.md) | 流水による岩盤下刻 | 自己被覆の解析解 4.1e-8、被覆の準定常 4e-4、研磨の山形 1.3e-4、閉じた箱の保存(台帳と 9 桁)、谷頭の給砂の下の定常勾配が準解析解と 1.5 % 以内・土砂収支 4.5e-10 |
 | [examples/bedrock_cover](../../examples/bedrock_cover/README.md) | 岩盤河道の被覆効果 | 3 モデルの定常の下刻速度が理論と 2.3 % 以内、同じ総量の一定給砂とパルス給砂、初期の被覆、段差の後退 |

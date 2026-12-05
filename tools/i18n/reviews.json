@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "067e8cba18a5cbe5bc4fbdafaf2e08d4d67b396a98bd611fa30596ba89d5e11b",
-      "target_sha256": "2b7155fda49dce5ae54dd1f55659367e0e8a36f9a79b857e9d64c17b639e1cae",
-      "reviewer": "Updated by the main session for the splashslide fixed-column ratio after the splash cap fix (developer.md 48.9); ja/en compared line by line",
+      "source_sha256": "7dc8571b006a942030da3ad2b2c0cac45771100cb04df5c672ebfa8bb7107d76",
+      "target_sha256": "6e99feb88e2ea75ff265d8718f1ba4b004c96f0bcb79e4259fbbba6497005842",
+      "reviewer": "Updated by the main session for the splashslide checks on the initial cliff-face columns (developer.md 48.10); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -8456,9 +8456,9 @@
     {
       "source": "test/splashslide/README.md",
       "target": "test/splashslide/en/README.md",
-      "source_sha256": "10dcf4fb094a5b2edd03eb3c8f387fab0f7184bad8c1d854e072989d53741056",
-      "target_sha256": "b573914d0a434fd2ae96990b7041be8a484fecdd807ca9e32e762bad6890ad0f",
-      "reviewer": "Updated by the main session for the splash cap at the remaining soil and check (4) (developer.md 48.9); numbers re-run and traced, ja/en compared line by line",
+      "source_sha256": "e1c33e2f07163e6753b7811045c0365cca48bd00d3c1e6dbaa028f2856c6cee4",
+      "target_sha256": "f6111eb81ec27be8e7fd3478cdd5cda91e2a7c9330d206c4b27d27e2c3c191e2",
+      "reviewer": "Updated by the main session for checks (1)(2) on the initial cliff-face columns, (2) <= 1.05 (developer.md 48.10); numbers traced to Fig.py and Check output, ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -8474,8 +8474,8 @@
     {
       "source": "test/splashslide/figs/splashslide.png",
       "target": "test/splashslide/en/figs/splashslide.png",
-      "source_sha256": "3ae4f710bca9063cd0bcaaf516ff9b86d44ec33ea8077014be9d94d05f65beb5",
-      "target_sha256": "d5fce64ffdb66a7ca9ffbe1e95dfeece991e5f8885ce9b01022dcc6b816fb943",
+      "source_sha256": "3b2c08f484e32599dbf85531ca0011841e9c433606e95c0a1a23cb10aacac00b",
+      "target_sha256": "c3219561c3590a25e3bc98903ee4f718b28408eb928a93d4a33fb3bd50746269",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
       "reviewed_on": "2026-12-05"

@@ -13,11 +13,11 @@ configuration l (unconsolidated) adds the slope stability test `f_slide` with ze
 [Sediment transport](../../../docs/en/users_guide/sediment.md) §6 and
 [Debris flow, slope failure and moving bed layer](../../../docs/en/users_guide/massflow.md) §4.
 
-The relief index of configuration c grows 1.24 times (check ≥ 1.15), and that of configuration l becomes 0.77 times
-(check ≤ 0.9). Most of the decrease in configuration l, however, comes from the columns of the index changing as the
-cliff retreats: with the columns fixed to the initial cliff-face zone the ratio is 0.98, and the spread of the position
-of the cliff edge is 1.00 times the initial one. In configuration l the 1.3 m soil layer of the cliff fails and exposes
-the bedrock, whose surface keeps the shape of the initial perturbation.
+The relief index of configuration c grows 1.24 times (check ≥ 1.15), and that of configuration l is 0.98 times and
+does not grow (check ≤ 1.05). The index is taken on the columns of the initial cliff-face zone (11–13). In
+configuration l the 1.3 m soil layer of the cliff fails and exposes the bedrock, whose surface keeps the shape of the
+initial perturbation, so the relief hardly changes (the spread of the position of the cliff edge is also 1.00 times
+the initial one).
 
 ## Setup
 
@@ -86,14 +86,15 @@ s_{d0} \le \Delta x\,\tan\phi_s = 2 \times 0.700 = 1.40\ \mathrm{m}
 with $`s_{d0}`$ = 1.3 m (step slope 0.65) (docs/splash_plan.md §6.4; a condition on the setup, ENCflow's own
 arrangement).
 
-**Relief index.** The columns whose mean elevation is 0.5–8.5 m form the cliff-face zone $`C`$, and the mean of the
-standard deviations over y of those columns is the relief index $`R`$. There is no theoretical value, so the ratio to
-the initial value is judged.
+**Relief index.** The columns whose mean elevation in the initial terrain is 0.5–8.5 m form the cliff-face zone
+$`C^0`$ (columns 11–13), and the mean of the standard deviations over y of those columns is the relief index $`R`$.
+The final terrain is taken on the same columns (the columns are not changed when the cliff retreats). There is no
+theoretical value, so the ratio to the initial value is judged.
 
 ```math
-R = \frac{1}{N_C}\sum_{i \in C} \sigma_y(z_i),
+R = \frac{1}{N_C}\sum_{i \in C^0} \sigma_y(z_i),
 \qquad
-C = \{\, i : 0.5\ \mathrm{m} < \bar z_i < 8.5\ \mathrm{m} \,\}
+C^0 = \{\, i : 0.5\ \mathrm{m} < \bar{z}_i^{0} < 8.5\ \mathrm{m} \,\}
 ```
 
 | Symbol | Meaning | Unit |
@@ -111,7 +112,7 @@ C = \{\, i : 0.5\ \mathrm{m} < \bar z_i < 8.5\ \mathrm{m} \,\}
 | $`s_d`$, $`h_w`$ | soil thickness and the saturated thickness within it | m |
 | $`h_g`$, $`s_y`$ | groundwater storage (water thickness) and specific yield | m, — |
 | $`\theta`$ | angle of the steepest slope of the ground | ° |
-| $`R`$, $`\sigma_y`$, $`\bar z_i`$ | relief index, standard deviation over y, mean elevation of column $`i`$ | m |
+| $`R`$, $`\sigma_y`$, $`\bar{z}_i^{0}`$ | relief index, standard deviation over y, initial mean elevation of column $`i`$ | m |
 | $`i`$, $`N_C`$ | column number (1, 2, … from the west), number of columns in the cliff-face zone | — |
 
 ## Pass criteria
@@ -123,7 +124,7 @@ start, end is after 20 min, and $`i`$ and $`j`$ are the column and row numbers.
 ```math
 \text{(1)}\ \frac{R_c^{\mathrm{end}}}{R_c^{0}} \ge 1.15,
 \qquad
-\text{(2)}\ \frac{R_l^{\mathrm{end}}}{R_l^{0}} \le 0.9
+\text{(2)}\ \frac{R_l^{\mathrm{end}}}{R_l^{0}} \le 1.05
 ```
 
 ```math
@@ -135,8 +136,10 @@ start, end is after 20 min, and $`i`$ and $`j`$ are the column and row numbers.
 (3) checks that the plateau interior (columns 1–6, x ≤ 12 m) stays intact and (4) that nothing is eroded below the
 bedrock surface (1.3 m below the initial ground), in both configurations. The bedrock surface z − s_d does not move with
 erosion, failure or deposition, so the right-hand side of (4) is only the rounding of the print (the difference is
-rounded to an integer multiple of 1e-4 m before the comparison). The thresholds 1.15 and 0.9 are not theoretical values
-but empirical values set with a margin from the computed values. There is no comparison with a reference.
+rounded to an integer multiple of 1e-4 m before the comparison). The index of (1) and (2) is taken, at both the start
+and the end, on the columns of the initial cliff-face zone $`C^0`$ (11–13). The threshold 1.15 is not a theoretical
+value but an empirical value set with a margin from the computed values, and the 1.05 of (2) expresses "the relief does
+not grow" as 1 plus a margin of 5 %. There is no comparison with a reference.
 
 ## Results
 
@@ -149,17 +152,16 @@ cliff-face zones. (f) Relief ratios. Grey is the pass range; open markers are vi
 
 | Quantity | Configuration c (consolidated) | Configuration l (unconsolidated) | Check |
 |---|---:|---:|---|
-| (1)(2) ratio of the relief index | 1.243 | 0.774 | pass (≥ 1.15, ≤ 0.9) |
-| columns of the index (start → end) | 11–13 → 11–13 | 11–13 → 10–12 | |
+| (1)(2) ratio of the relief index (columns 11–13 of the initial cliff-face zone) | 1.243 | 0.980 | pass (≥ 1.15, ≤ 1.05) |
 | (3) $`\max\lvert\Delta z\rvert`$ in the plateau interior | 0.0000 m | 0.0000 m | pass |
 | (4) minimum of $`z - (z_0 - 1.3\ \mathrm{m})`$ | 0.0000 m | 0.0000 m | pass (≥ −0.0001 m) |
-| ratio with the columns fixed to the initial zone | 1.243 | 0.980 | none |
+| ratio on the zone columns of each time (final columns: c 11–13, l 10–12) | 1.243 | 0.774 | none |
 | ratio of the spread of the edge position (elevations 2.0, 4.5, 7.0 m) | 1.38, 1.33, 1.13 | 0.99, 1.00, 1.05 | none |
 | sediment exported from the system (f_splash, solid) | 97.73 m³ | 8.22 m³ | none |
 | sediment left as mixture below the cliff (solid) | 0 | 316.84 m³ | none |
 
 The ratios are computed by `Fig.py` with the same formula as `Check_contrast.py` (Check prints them with 2 digits,
-×1.24 and ×0.77). The rows not in the checks are computed by `Fig.py` from the same output and `state.dat`; the
+×1.24 and ×0.98). The rows not in the checks are computed by `Fig.py` from the same output and `state.dat`; the
 exported sediment is the report printed to standard error at the end of the run (kept neither in `Screen.log` nor in
 `Log.txt`).
 
@@ -178,12 +180,15 @@ exported sediment is the report printed to standard error at the end of the run 
   initial value, at 1.008 and 1.007 m, and since f_splash does not erode bedrock, no valleys grow. Most of the soil
   layer of the cliff fails at the first terrain update (1 s), so hardly any soil is left for f_splash to erode, and the
   export from the system is less than a tenth of that of configuration c.
-- The index of configuration l falls to 0.774 because the columns of the cliff-face zone change from 11–13 to 10–12
-  (column 13 drops out when its mean falls below 0.5 m, and column 10 at the edge of the plateau comes in when its mean
-  falls below 8.5 m). With the columns fixed to the initial 11–13 the ratio is 0.980, which does not satisfy the 0.9 of
-  check (2) (the decrease is that of column 13, 0.930 → 0.871 m). The spread of the position of the cliff edge is
-  0.99–1.05 times the initial one: the cliff does not become flat but retreats with the shape of the initial
-  perturbation. The contrast "no valleys grow" holds, but "the relief decreases" cannot be claimed.
+- The index of configuration l on the columns of the initial cliff-face zone is 0.980 times: the relief does not grow
+  (the decrease is that of column 13, 0.930 → 0.871 m). The spread of the position of the cliff edge is also 0.99–1.05
+  times the initial one: the cliff does not become flat but retreats with the shape of the initial perturbation. The
+  contrast "no valleys grow" holds, but "the relief decreases" cannot be claimed.
+- On the zone columns of each time, the ratio of configuration l falls to 0.774. The soil layer fails and lowers the
+  mean elevation of the columns by 1.2–1.3 m, which shifts the cliff-face zone by one column from 11–13 to 10–12 (column 13
+  drops out when its mean falls below 0.5 m, and column 10 at the edge of the plateau comes in when its mean falls
+  below 8.5 m); the relief does not decrease. The checks avoid this shift by taking the columns of the initial
+  cliff-face zone.
 - Most of the sediment that failed in configuration l is still left below the cliff as mixture at the end (cell centres
   x = 25–31 m; sediment in the flow $`h_s`$ up to 2.12 m). The deposition returned to the bed is 16.6 m³ (including
   pores) at x = 27–31 m. On the flat below the cliff, 3 cells have also lost their soil layer down to the bedrock (lowest
@@ -199,8 +204,9 @@ exported sediment is the report printed to standard error at the end of the run 
 ## Limitations
 
 - There is no theoretical value for the growth of the relief, and the thresholds are empirical values matched to the
-  computed values. The index depends on the choice of the columns of the cliff-face zone, and in configuration l the
-  value falls because the columns change (results above).
+  computed values. The index depends on the choice of the columns of the cliff-face zone. The checks take the columns of
+  the initial cliff-face zone, so changes outside them (in configuration l, the failure in some rows of column 10 at the
+  edge of the plateau and the deposition in column 14 below the cliff) are not in the index.
 - The unconsolidated cliff is represented as a 1.3 m soil layer on non-erodible 56° bedrock. After the soil layer fails,
   the cliff remains as bedrock and never relaxes to the angle of repose. Because of the condition
   $`s_{d0} \le \Delta x\tan\phi_s`$ that stops chain failures, a thick unconsolidated cliff cannot be handled with this
