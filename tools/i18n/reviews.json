@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b2224bcea5dcb0e1d28156c2007c545991772d61d1c0972ea88466c6b06c18f9",
-      "target_sha256": "2c8390585047fa8190cbba49420d07bf83cbb6743dc8966140af37562961da3f",
-      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
+      "source_sha256": "7dc8571b006a942030da3ad2b2c0cac45771100cb04df5c672ebfa8bb7107d76",
+      "target_sha256": "6e99feb88e2ea75ff265d8718f1ba4b004c96f0bcb79e4259fbbba6497005842",
+      "reviewer": "Updated by the main session for the splashslide checks on the initial cliff-face columns (developer.md 48.10); ja/en compared line by line",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -8456,11 +8456,11 @@
     {
       "source": "test/splashslide/README.md",
       "target": "test/splashslide/en/README.md",
-      "source_sha256": "3691fdc90a47df3d4fd1ec35ee5f95cfae0f2298b34d73536e4705991c04b861",
-      "target_sha256": "e2f8ce00dacd55b5cefa32900e998e3d1db6f888552c822cf8331753c2384fec",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "e1c33e2f07163e6753b7811045c0365cca48bd00d3c1e6dbaa028f2856c6cee4",
+      "target_sha256": "f6111eb81ec27be8e7fd3478cdd5cda91e2a7c9330d206c4b27d27e2c3c191e2",
+      "reviewer": "Updated by the main session for checks (1)(2) on the initial cliff-face columns, (2) <= 1.05 (developer.md 48.10); numbers traced to Fig.py and Check output, ja/en compared line by line",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashslide/figs/setup.png",
@@ -8474,11 +8474,11 @@
     {
       "source": "test/splashslide/figs/splashslide.png",
       "target": "test/splashslide/en/figs/splashslide.png",
-      "source_sha256": "83f80705af7527514821f59bc29d04460716cb08d7ec9f7b26cae7633b13166a",
-      "target_sha256": "e7e0dd252b0936882810ca921ad90b4a5d078baa57aaf5da904320494444be2b",
+      "source_sha256": "3b2c08f484e32599dbf85531ca0011841e9c433606e95c0a1a23cb10aacac00b",
+      "target_sha256": "c3219561c3590a25e3bc98903ee4f718b28408eb928a93d4a33fb3bd50746269",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashstrata/README.md",

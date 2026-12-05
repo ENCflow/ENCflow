@@ -7,8 +7,9 @@
 配置図は make_terrain.py と同じ式(台地 9 m、崖の勾配 1.5、崖の縁に 2 つの正弦の擾乱)と param_c.txt・param_l.txt の
 値から描く。結果図は ./Run.sh の結果 result_c/・result_l/ の Z0000・Z9998(Check_contrast.py が読むのと同じ印字)と、
 save_c_serial/・save_l_serial/ の state.dat(Run.sh が save_* を複製したもの。./Run_MPI.sh は save_* だけを
-上書きする)の流動層の土砂 hs を読む。起伏の指標は Check_contrast.py と同じ式で計算し、判定に入らない見方として、
-列を初めの崖面帯に固定した指標と、崖の縁の位置(行ごとに、ある標高を横切る x)のばらつきも描く。
+上書きする)の流動層の土砂 hs を読む。起伏の指標は Check_contrast.py と同じ式(初めの崖面帯の列で取る)で計算し、
+判定に入らない見方として、各時刻の崖面帯の列で取った指標と、崖の縁の位置(行ごとに、ある標高を横切る x)の
+ばらつきも描く。
 """
 import os
 import re
@@ -60,12 +61,12 @@ def z_init():
 
 
 def zone(z):
-    """Check_contrast.py の崖面帯: 列平均の標高が 0.5〜8.5 m の列。"""
+    """Check_contrast.py の崖面帯: 列平均の標高が 0.5〜8.5 m の列(判定は初めの地形で決めた列)。"""
     return [c for c in range(NX) if 0.5 < z[:, c].mean() < 8.5]
 
 
 def relief(z, cols=None):
-    """Check_contrast.py の起伏の指標: 崖面帯の列ごとの y 方向の標準偏差の平均。"""
+    """Check_contrast.py の起伏の指標: 列 cols(既定はその地形の崖面帯)の y 方向の標準偏差の平均。"""
     cols = zone(z) if cols is None else cols
     return float(np.mean([z[:, c].std() for c in cols]))
 
@@ -181,9 +182,10 @@ def setup():
 def result():
     zc0, zc1, stc = load('c')
     zl0, zl1, stl = load('l')
-    rc0, rc1 = relief(zc0), relief(zc1)
-    rl0, rl1 = relief(zl0), relief(zl1)
-    rlf = relief(zl1, zone(zl0)) / rl0             # 列を初めの崖面帯に固定した比(判定に入らない見方)
+    gc = relief(zc1, zone(zc0)) / relief(zc0)      # 判定 (1)(2): 初めの崖面帯の列で取った比
+    gl = relief(zl1, zone(zl0)) / relief(zl0)
+    mc = relief(zc1) / relief(zc0)                 # 各時刻の崖面帯の列で取った比(判定に入らない見方)
+    ml = relief(zl1) / relief(zl0)
     ec = {lev: np.nanstd(edge_x(zc1, lev)) / np.nanstd(edge_x(zc0, lev)) for lev in LEVELS}
     el = {lev: np.nanstd(edge_x(zl1, lev)) / np.nanstd(edge_x(zl0, lev)) for lev in LEVELS}
     hs_l = stl[5]
@@ -257,9 +259,9 @@ def result():
 
     # (f) 判定の値と、判定に入らない見方
     c = fig.add_subplot(gs[1, 2])
-    items = [(rc1 / rc0, (1.15, 1.6), True, T('c: 起伏の指標(判定 1)', 'c: relief index (check 1)')),
-             (rl1 / rl0, (0.55, 0.9), True, T('l: 起伏の指標(判定 2)', 'l: relief index (check 2)')),
-             (rlf, None, False, T('l: 指標の列を初めの崖面帯に固定', 'l: index on the initial zone columns')),
+    items = [(gc, (1.15, 1.6), True, T('c: 起伏の指標(判定 1)', 'c: relief index (check 1)')),
+             (gl, (0.55, 1.05), True, T('l: 起伏の指標(判定 2)', 'l: relief index (check 2)')),
+             (ml, None, False, T('l: 指標の列を各時刻の崖面帯で取る', 'l: index on the zone columns of each time')),
              (ec[4.5], None, False, T('c: 縁の位置のばらつき(4.5 m)', 'c: spread of the edge position (4.5 m)')),
              (el[4.5], None, False, T('l: 縁の位置のばらつき(4.5 m)', 'l: spread of the edge position (4.5 m)'))]
     for i, (v, bandr, judged, lab) in enumerate(items):
@@ -281,10 +283,10 @@ def result():
                   'open = views not in the checks'))
     F.save(fig, 'splashslide.png')
 
-    print('relief index: c %.4f -> %.4f (x%.3f), cols %s -> %s' % (rc0, rc1, rc1 / rc0, [i + 1 for i in zone(zc0)],
-                                                                   [i + 1 for i in zone(zc1)]))
-    print('relief index: l %.4f -> %.4f (x%.3f), cols %s -> %s; fixed initial cols x%.3f'
-          % (rl0, rl1, rl1 / rl0, [i + 1 for i in zone(zl0)], [i + 1 for i in zone(zl1)], rlf))
+    print('relief index on the initial zone columns (checks 1, 2): c x%.3f, l x%.3f, cols %s'
+          % (gc, gl, [i + 1 for i in zone(zc0)]))
+    print('relief index on the zone columns of each time: c x%.3f (cols -> %s), l x%.3f (cols -> %s)'
+          % (mc, [i + 1 for i in zone(zc1)], ml, [i + 1 for i in zone(zl1)]))
     print('edge-position spread ratio c: %s; l: %s' % (', '.join('%.1f m x%.2f' % (k, v) for k, v in ec.items()),
                                                        ', '.join('%.1f m x%.2f' % (k, v) for k, v in el.items())))
     print('configuration l: solids in the flow (hs) %.2f m3, deposition on the bed %.2f m3 (bulk), min sd %.4f m'
