@@ -5612,9 +5612,9 @@
     {
       "source": "test/bldgdebris/README.md",
       "target": "test/bldgdebris/en/README.md",
-      "source_sha256": "dee53ac09a3c413648bd0559a874036c84fcd94fb6a1281436c3d1fb82b1bb70",
-      "target_sha256": "21e67f107dc11e7f6e202307cc326be60c7fab2d52dc10b038f569ad4b423149",
-      "reviewer": "Claude (Claude Code session; check (2) deposition changed to the volume Σwbd·gv, with the equation, results table and the breakdown bullet updated; both files compared)",
+      "source_sha256": "d1ec9ee7e0626bda9e3a934495486791bdcdd2cc996f939193bf1b06683eab34",
+      "target_sha256": "b5797f828926b36b01693bb003986d5ffb231a762e60ac8ac464ac1393412551",
+      "reviewer": "Claude (Claude Code session; added check (6), the byte comparison of 1 rank and N ranks in Run_MPI.sh, with the summary, results, limitations and how-to-run text including the nightly CI; both versions compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
