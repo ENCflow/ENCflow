@@ -524,9 +524,14 @@ Note the following when using the time centering.
   within the scatter of the repeated measurements (up to 12 % of the mean); developer.md §166.6).
 - The accuracy has been checked for linear waves on a uniform current (test/nhcurrent) and for the dependence of the
   wave height on the time step for solitary waves (test/nhsolitary) and undular bores (test/nhbore). Combinations with
-  other features have been checked only in that 55 of the existing verification cases, run with the time centering, pass
-  their checks (the one check that failed is in test/steepwave, where the crests become low and flat and their positions
-  are picked wrongly from the rounded output; developer.md §166.5).
+  other features have been checked only in that the 134 existing verification cases, run with the time centering (129 of
+  them have a configuration that meets its conditions), end without runtime errors or divergence and pass their checks;
+  their accuracy against the time step has not been checked. Three checks did not pass, none of them because of an
+  instability (developer.md §166.5). In one check of test/steepwave, the crests become low and flat and their positions
+  are picked wrongly from the rounded output. In one check of test/dbmix, a configuration in which rounding differences
+  grow easily, the bed elevations of two runs that should be the same differ by 1.3 cm against a tolerance of 1 cm. In
+  one configuration of test/taupart, the sand that moved only during the start-up in the default form no longer moves,
+  and the line that the check reads from the screen output is not written.
 
 ## 7. Courant number and time step
 

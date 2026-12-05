@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "82ddd12a289eba0200495a426276322c8cf63fc177f3b5ded431b89ad4f27fd9",
-      "target_sha256": "43c3e92cc6a2db8ec1bd97694b69d7376549af18f7b37405784aa1920429c656",
-      "reviewer": "Claude (Claude Code session; section 6 passages on the time centering f_time_center (undular-bore values, the Courant-limit item with its two sub-items on the frictionless slope run and on test/chichibu, the new item on the remaining spatial error, the scope of what was checked) and the sentence of section 7 compared sentence by sentence with the Japanese master; numbers cross-checked)",
+      "source_sha256": "a634be068238b7388bf12232d150521daf7eb89229a32f78d5bac1499793745a",
+      "target_sha256": "2a026814cba201134ece15eba3ffba8b26ba598f4998034915c9e9156c5fd3a7",
+      "reviewer": "Claude (Claude Code session; the item of section 6 on the scope of what was checked for the time centering f_time_center (all 134 verification cases run with it, 129 with a configuration that meets its conditions, the three checks that did not pass and why) compared sentence by sentence with the Japanese master; numbers cross-checked; the rest of the pair is unchanged since the previous record)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
