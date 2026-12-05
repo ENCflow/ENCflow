@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "411fbf548825bf20f1371b2a67a48e96d1e2bdd8210baa9a5f5db3d2079cf2ac",
-      "target_sha256": "be3ea7013f63b73a9d8c231a1a0cbb24262dcfa7e515f0d036ebe3aad709186d",
-      "reviewer": "Updated by the main session: the equilibrium check of test/suspend now includes the slope-shear factor in tau* (developer.md 19.14); ja/en compared",
+      "source_sha256": "1da6064d63ba98f22d8bfff03f32e02e6258f66e4562f1141b74a7262a5e1217",
+      "target_sha256": "3f2a2777a92fe8cd224d66744807703c7a2c0910538da1b65bd4429102e05077",
+      "reviewer": "Claude (main session): source and translation compared after adding Check_splash.py",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -5243,9 +5243,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "bd73f70a31a22f0007cadcc52b2122bf5c7439c1c330b5be72232274db66ddde",
-      "target_sha256": "570b71f6670dec19d188da9cdc8bfe50edde6546df83d37041d36894e8539d41",
-      "reviewer": "Claude (main session): source and translation compared after the check E update",
+      "source_sha256": "e406935539b4ffe4ac8cc5f6259df31f7296d3a52218ad9a80664629168b1e4f",
+      "target_sha256": "c4126b5d75106d985457bbb072e1b2d04f2b1ec39fb11567d40aeb92d4dafb8a",
+      "reviewer": "Claude (main session): source and translation compared after adding Check_splash.py",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
     },
@@ -8375,11 +8375,11 @@
     {
       "source": "test/splash/README.md",
       "target": "test/splash/en/README.md",
-      "source_sha256": "97957c23344128d1361689ed5097cec3c63507a565a894a80c190bbfdc7e5f9e",
-      "target_sha256": "166989990b7fe443f443e2b8eba1b490deb2eec51132d8aea6d7cd7b1a484454",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "810c84de7d645392cfbf995ddcb326027a3455ba84e6c1aa538eaf64e9353dae",
+      "target_sha256": "85623c5ddcf2cb7216c26055e68b47c3628804efb19cc9c1fb30c1e6a9a362e0",
+      "reviewer": "Claude (main session): source and translation compared after adding Check_splash.py",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splash/figs/setup.png",
@@ -8393,11 +8393,11 @@
     {
       "source": "test/splash/figs/splash.png",
       "target": "test/splash/en/figs/splash.png",
-      "source_sha256": "92d076291bfa1037fb52f43830bf438a4dee607263303a3dff4cdfbf95ec3369",
-      "target_sha256": "ab79a752b3ea4b4f099376c3291282aca5bcc259c24f540bec097db29479efc0",
+      "source_sha256": "d410561b8218f4cac2425a6bf667de7afd36b0c2db6b927561f4bd438830a820",
+      "target_sha256": "bd358edb015df974af517bbdf09c434df5e837db6e623efd7541d7f8e03d3114",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/splashlc/README.md",

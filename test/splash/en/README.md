@@ -9,11 +9,13 @@ cells without surface water, with its analytical form when the concavity amplifi
 30 mm/h falls on a slope with a slope break, and an infiltration capacity of 72 mm/h lets all of it soak in, so only
 f_splash erodes. The equations are in [Sediment transport](../../../docs/en/users_guide/sediment.md) §6.
 
-Pass or fail of `Run.sh` is a regression test that compares Log.txt (the water ledger) with the reference; the erosion
-depth and the exported volume are not checked. The erosion depth agrees with the analytical form within the printing of
-the output (0.1 mm steps): 1.5 mm in the slope interior, 1.0 mm in the slope-break column (theory 0.975 mm) and 0.5 mm in
-the flat part (theory 0.45 mm). The exported volume printed on the terminal at the end, 0.64168 m³, agrees to the 5
-printed digits with the prediction 0.641684 m³ that re-evaluates the slope at each morphology update.
+Pass or fail of `Run.sh` is decided by a regression test that compares Log.txt (the water ledger) with the reference and
+by `Check_splash.py`, which compares the erosion depth of every cell with a 1-D recomputation that re-evaluates the slope
+at each morphology update. The erosion depth agrees with the recomputation within 0.05 mm, the rounding of the printed
+output (0.1 mm steps): 1.5 mm in the slope interior, 1.0 mm in the slope-break column (recomputation 0.974 mm) and 0.5 mm
+in the flat part (recomputation 0.450 mm; exactly on a rounding boundary, so the difference is the full 0.05 mm of the
+tolerance). The exported volume printed on the terminal at the end, 0.64168 m³, agrees to the 5 printed digits with the
+prediction of the same recomputation, 0.641684 m³ (the exported volume is not checked).
 
 ## Setup
 
@@ -82,8 +84,8 @@ the run. The slope interior is lowered uniformly by 1.5 mm, so S stays 0.4, but 
 neighbour (the slope-break column) that is lowered by only 0.975 mm, so its S decreases a little, and the slope-break
 column also has an east neighbour (the flat part) lowered by only 0.45 mm, so its S decreases a little. Re-evaluating the
 slope at each of the 360 morphology updates gives erosion depths of 1.4993 mm and 0.9743 mm in these two columns and an
-exported volume of 0.641684 m³ (computed in 1-D by `Fig.py`). The difference is 0.7 µm, smaller than the printing of
-the output.
+exported volume of 0.641684 m³ (the 1-D recomputation of `Check_splash.py`, which `Fig.py` also uses). The difference is
+0.7 µm, smaller than the printing of the output.
 
 **Water ledger.** All rain soaks in, so the storage in the ground is the cumulative rain
 $`S_{\mathrm{grnd}} = P\,t`$ (5 mm in 10 minutes, 30 mm in 1 h), and the storage on the surface and the largest depth
@@ -116,30 +118,48 @@ impossible.
 ```
 
 Log.txt holds only the water ledger (`S_surf`, `S_grnd`, `S_total`, `ex_flux`, `Cn_max`, `h_max`, `V_max`). This
-regression test confirms the premise that no surface water appears and that the run completes; it does not check the
-erosion depth or the exported volume. The erosion depth and exported volume in the results below are comparisons made by
-`Fig.py` and this document.
+regression test confirms the premise that no surface water appears and that the run completes.
+
+When the regression test passes, `Run.sh` goes on to run `Check_splash.py` (if the regression test fails, it stops with
+that exit code). `Check_splash.py` compares the erosion depth $`\Delta z`$ = Sd0000 − Sd9998 and the lowering of the ground
+Z0000 − Z9998 of all 600 cells with the 1-D recomputation $`\Delta z_{\mathrm{1D}}`$ that re-evaluates the slope at each
+morphology update, and passes when, over all cells,
+
+```math
+\max \left\lvert \Delta z - \Delta z_{\mathrm{1D}} \right\rvert \le 0.05\ \mathrm{mm} + 10^{-9}\ \mathrm{m}
+```
+
+The 0.05 mm is the rounding of the printed Sd and Z (steps of 1e-4 m; half a quantum). The initial Sd (sd₀ = 5 m) and Z
+(multiples of 0.2 m) are not rounded by the printing, so the error of the difference is a single rounding of the output
+after 1 h (the check also confirms that Sd0000 and Z0000 match sd₀ and the initial ground to 1e-9 m). The 1e-9 m is a
+margin for subtracting values read from text. All rows have the same section, so the north and south neighbours give no
+drop, and a diagonal drop is $`1/\sqrt{2}`$ times the drop to the east or west neighbour and does not count. The slope is
+decided by the east and west neighbours alone, and the 1-D recomputation holds for every cell, including the boundary
+rows and columns. The exported volume is not checked; the check only prints its prediction (the value at the end of the
+run goes to standard error only).
 
 ## Results
 
 ![Results: erosion depth along x, its distribution, water ledger](figs/splash.png)
 
 **Figure 2** After 1 h. (a) Erosion depth along x (row mean of the difference of the printed Sd). The dashed line is the
-analytical form and the grey band is ±0.05 mm around it (the rounding of the printed output). (b) Distribution of the
+analytical form (slope from the initial ground), the grey band is the judged range (the 1-D recomputation ±0.05 mm, the
+rounding of the printed output), and the largest difference of the check is written at the left. (b) Distribution of the
 erosion depth. (c) Water ledger in Log.txt; the dashed line is the cumulative rain.
 
 | Quantity | Computed | Theory | Check |
 |---|---:|---:|---|
 | Log.txt (water ledger) | prints the same as the reference | $`S_{\mathrm{grnd}} = P\,t`$; storage on the surface and largest depth 0 | pass |
-| Δz in the slope interior (29 columns) | 1.5 mm | 1.500 mm | none |
-| Δz in the slope-break column | 1.0 mm | 0.975 mm (0.974 mm with the slope re-evaluated at each update) | none |
-| Δz in the flat part (20 columns) | 0.5 mm | 0.450 mm | none |
-| largest difference between rows | 0.0 mm | 0 | none |
+| Δz in the slope interior (29 columns) | 1.5 mm | 1.500 mm (the recomputation gives 1.4993 mm only in the column at x = 28.5 m) | difference from the recomputation 0.0007 mm or less |
+| Δz in the slope-break column | 1.0 mm | 0.975 mm (recomputation 0.9743 mm) | difference from the recomputation 0.0257 mm |
+| Δz in the flat part (20 columns) | 0.5 mm | 0.450 mm (the recomputation is the same) | difference from the recomputation 0.0500 mm (on a rounding boundary) |
+| largest difference of Check_splash.py (all 600 cells, Sd and Z) | 0.0500 mm | — | pass at 0.05 mm + 1e-9 m or less |
+| largest difference between rows | 0.0 mm | 0 | included in the largest difference above |
 | exported volume (solids) | 0.64168 m³ | 0.641700 m³ (initial slope), 0.641684 m³ (re-evaluated at each update) | none |
 
-- The computed erosion depths agree with the analytical form rounded to the printed digits (0.1 mm). The 0.45 mm of the
-  flat part prints as 0.5 mm, a rounding of half a quantum (11 % of the value). Summing the printed erosion depths gives
-  0.654 m³, 1.9 % more than the exported volume.
+- The computed erosion depths agree with the recomputation rounded to the printed digits (0.1 mm). The 0.45 mm of the
+  flat part lies exactly on a rounding boundary and prints as 0.5 mm; the difference is half a quantum (11 % of the
+  value), the full tolerance. Summing the printed erosion depths gives 0.654 m³, 1.9 % more than the exported volume.
 - The exported volume is what can be compared closely. The line printed on the terminal (standard error) at the end,
   "WARNING: geomorph: splash exported sediment volume = .64168 m3 (solid)", agrees to the 5 printed digits with the
   prediction 0.641684 m³ that re-evaluates the slope at each morphology update. It differs from the sum with the initial
@@ -147,15 +167,20 @@ erosion depth. (c) Water ledger in Log.txt; the dashed line is the cumulative ra
   the run. This line is kept neither in Log.txt nor in Screen.log.
 - The top column of the slope (x = 0.5 m) also has S = 0.4 from the drop to its east neighbour, and erodes by the same
   1.5 mm as the interior. The erosion depths of the 12 rows are the same to the printed digits.
-- Because only the water ledger is checked, `Run.sh` passes even if the erosion equations of f_splash change, as long
-  as the water ledger does not. The comparison of the erosion depth with the analytical form is an automated check in
-  [test/splashstrata](../../splashstrata/en/README.md) (on the same slope, with coefficients chosen so that the erosion
-  depth is an integer multiple of the printed digit), not in this case.
+- A pass of `Check_splash.py` means that the computed erosion depth agrees with the recomputation within one quantum
+  (0.1 mm: the 0.05 mm rounding of the print plus the 0.05 mm tolerance). A deviation of 0.05–0.1 mm can be missed,
+  depending on where the value falls between rounding steps. A run with the slope by central differences
+  (`spl_sgrad = 0`, the old behaviour) fails in the top column (difference 0.5 mm), the slope-break column (0.23 mm) and
+  the first column of the flat part (0.25 mm). The exported volume of that run is 0.64170 m³, differing from the steepest
+  descent only by 2 in the fifth printed digit.
+- [test/splashstrata](../../splashstrata/en/README.md) chooses coefficients so that the erosion depth is an integer multiple
+  of the printed digit and compares it with the analytical form to 1e-6 m (on the same slope).
 
 ## Limitations
 
-- The automated check covers only the water ledger; the erosion depth and the exported volume are not checked. No
-  state.dat is saved either, so the comparison of the erosion depth is limited to the printed 0.1 mm digit.
+- The erosion depth is checked only to the printed digit, and a deviation from the recomputation smaller than one quantum
+  (0.1 mm) can be missed (7 % of the slope interior, 22 % of the flat part; no state.dat is saved). The exported volume
+  is not checked. The porosity is λ = 0, so an error in the treatment of $`1/(1 - \lambda)`$ is not caught.
 - The concavity amplification (`spl_ca`, `spl_cb`), the correlation length of the curvature `spl_lc`, the saturation of
   the amplification `spl_ksat`, the horizontal strata `spl_strata`, the base level `spl_zbase` and slope exponents
   $`h \ne 1`$ do not act in this case. Valley wavelength selection is covered by
@@ -173,19 +198,21 @@ erosion depth. (c) Water ledger in Log.txt; the dashed line is the cumulative ra
 
 ```
 make
-./Run.sh            # serial (under 1 s); compares Log.txt with the reference (ULP = 0)
-./Run_MPI.sh 2      # MPI (N ranks, default 2); compares Log.txt with the same reference (ULP = 0)
+./Run.sh            # serial (under 1 s); compares Log.txt with the reference (ULP = 0), then Check_splash.py checks the erosion depth
+./Run_MPI.sh 2      # MPI (N ranks, default 2); the same comparison with the reference (ULP = 0) and Check_splash.py
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
 
 The reference is regenerated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
 CLAUDE.md). This case runs in the nightly CI (REF_CASES of nightly.yml): serial, MPI with np = 1, 2, 4, and the
-bit-identity of a -fcheck=all serial run and np = 2. All of them compare Log.txt.
+bit-identity of a -fcheck=all serial run and np = 2. All of them compare Log.txt and then run Check_splash.py on the erosion
+depth (it needs only the Python standard library).
 
 | File | Contents |
 |---|---|
 | `param.txt` | parameters |
-| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference (`../Scripts/Run_case.sh`) |
+| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference (`../Scripts/Run_case.sh`), then `Check_splash.py` |
+| `Check_splash.py` | check of the erosion depth (differences of Sd and Z in all cells against the 1-D recomputation; `Fig.py` also imports the recomputation) |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and a record of the build (`env/`) |
 | `Fig.py` | Figures 1 and 2 |
 | `result/` | results (Z, Sd and H at 0 s and 1 h, `Log.txt`) |

@@ -133,7 +133,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
 | [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |
 | [wetlw/](wetlw/) | 湿潤侵食の剥離深の横方向拡散 wet_lw で、固体の総量が保存され、格子規模の凹凸が拡散なしの半分未満になること | 土砂 wet_lw | 解析・自己検証 |
-| [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、水の台帳が reference と一致すること(侵食深と解析解の比べは図で見る) | 土砂 f_splash | ref |
+| [splash/](splash/) | 地表流の出ない斜面の乾式斜面侵食で、全セルの侵食深が印字の桁で 1 次元の再計算に、水の台帳が reference に一致すること | 土砂 f_splash | ref・解析 |
 | [splashslide/](splashslide/) | 同じ崖と雨で、固結した崖には谷が刻まれ、未固結の崖は土層が崩れて谷が育たないこと(起伏の指標の比で見る) | f_splash・f_slide | 自己検証 |
 | [splashlc/](splashlc/) | 曲率の相関長 spl_lc による谷の波長選択(2 波長擾乱の成長比の対照) | f_splash(spl_lc・spl_zbase) | 解析 |
 | [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層で、列ごとの侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_strata) | ref・解析 |

@@ -971,8 +971,9 @@ The defaults $`k_r`$ = 0.0005 and $`k_t`$ = 0.05 are the medians of the tests
 (**empirical**); verification is
 [test/splash](../../../test/splash/en/README.md) (the erosion depth agrees with the
 analytical form $`\Delta z = P(k_r + k_t S)T`$ without amplification to the printed digit (0.1 mm), and the
-exported volume agrees to 5 digits with the prediction that re-evaluates the slope at each update; both are
-seen in figures, and `Run.sh` judges the agreement of the water ledger with the reference) and
+exported volume agrees to 5 digits with the prediction that re-evaluates the slope at each update; `Run.sh`
+checks the erosion depth of every cell against that prediction within the rounding of the print, and does not
+check the exported volume) and
 [test/splashslide](../../../test/splashslide/en/README.md) (contrast of a
 cohesive and a loose cliff). The full reasoning and trials are in
 docs/splash_plan.md.
@@ -1407,7 +1408,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solids 5e-13 and total water 1.5e-13 (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
 | [test/wash](../../../test/wash/en/README.md) | rain + dam break hillslope erosion | total solid conserved exactly (difference 0); co-update 2.2e-14 m |
-| [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm); exported volume agrees with the prediction to 5 digits (seen in figures; the judgment is the agreement of the water ledger with the reference) |
+| [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm; checked in every cell); exported volume agrees with the prediction to 5 digits (not checked) |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
 | [examples/badland](../../../examples/badland/) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
 | [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution 4.1e-8, quasi-steady cover 4e-4, hump of abrasion 1.3e-4, conservation in a closed box (9 digits with the ledger), the steady slope under a supply at the head within 1.5 % of the quasi-analytic solution with the sediment budget to 4.5e-10 |

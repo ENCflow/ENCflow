@@ -5,9 +5,11 @@
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値と、地形のユーザールーチン slope_break(src/user_geoinfo.f90 の geoinfo_slope_break:
-z = 0.4 (30 − x)、x ≥ 30 m で 0)から描く。結果図は ./Run.sh の結果 result/ の Sd0000・Sd9998(土層厚。印字は
-1e-4 m 単位)と Log.txt を読む。侵食深の理論は、勾配 S を初期の地形から取る解析形 Δz = P (kr + kt S^h) T_geo/(1 − λ)。
-排出量は、それに加えて地形更新ごとに S を取り直す 1 次元の再計算(eval_splash と同じ最急降下)とも比べる。
+z = 0.4 (30 − x)、x ≥ 30 m で 0)から描く。結果図は ./Run.sh の結果 result/ の Sd0000・Sd9998(土層厚)・Z0000・
+Z9998(印字は 1e-4 m 単位)と Log.txt を読む。侵食深の理論は、勾配 S を初期の地形から取る解析形
+Δz = P (kr + kt S^h) T_geo/(1 − λ)。判定(Check_splash.py)は、地形更新ごとに S を取り直す 1 次元の再計算
+(eval_splash と同じ最急降下)との差を全セルで見る。図はその再計算と列ごとの差を Check_splash.py から読み込んで描き、
+排出量の予測にも使う。
 """
 import os
 import re
@@ -19,6 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
+sys.path.insert(0, HERE)
+import Check_splash as C  # noqa: E402  (判定と同じ 1 次元の再計算と、列ごとの差)
 
 ST, XB = 0.4, 30.0              # slope_break の勾配 tanθ と遷緩点の x(user_geoinfo.f90)
 PTXT = open(os.path.join(HERE, 'param.txt'), encoding='utf-8').read()
@@ -62,11 +66,9 @@ def theory_const():
 
 
 def theory_updated():
-    """地形更新ごとに勾配を取り直す再計算の侵食深 (m)(dt_geomorph × morfac の実効時間で tt/dt_geomorph 回)。"""
-    z = Z0.copy()
-    for _ in range(int(round(TT / DTG))):
-        z = z - rate(slope(z)) * DTG * MORFAC
-    return Z0 - z
+    """地形更新ごとに勾配を取り直す再計算の侵食深 (m)(dt_geomorph × morfac の実効時間で tt/dt_geomorph 回)。
+    判定(Check_splash.py)と同じ関数。"""
+    return np.array(C.erosion_updated())
 
 
 def read_log():
@@ -192,25 +194,38 @@ def result():
     th = theory_const()
     tu = theory_updated()
     log = read_log()
+    fields = {k: C.read_field(k + '.txt') for k in ('Sd0000', 'Sd9998', 'Z0000', 'Z9998')}
+    err = C.column_errors(fields, list(tu), NX, NY)
+    ecol = np.maximum(err['Sd'], err['Z'])          # 列ごとの判定の差(Sd と Z の大きい方)
+    imax = int(np.argmax(ecol))
 
     fig = F.plt.figure(figsize=(11.0, 6.9))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.15, 1.0], width_ratios=[1.25, 1.0], hspace=0.45, wspace=0.28)
 
     # (a) 侵食深の縦断
     a = fig.add_subplot(gs[0, :])
+    xs, yu = F.steps(XC, tu * 1e3)
+    a.fill_between(xs, yu - 0.05, yu + 0.05, color=F.BAND, lw=0, zorder=0,
+                   label=T('判定の範囲: 再計算 ± 0.05 mm(印字は 0.1 mm 単位)',
+                           'judged range: recomputation ± 0.05 mm (printed in 0.1 mm)'))
     xs, ys = F.steps(XC, th * 1e3)
-    a.fill_between(xs, ys - 0.05, ys + 0.05, color=F.BAND, lw=0, zorder=0,
-                   label=T('理論 ± 0.05 mm(出力の印字は 0.1 mm 単位)', 'theory ± 0.05 mm (output printed in 0.1 mm)'))
     a.plot(xs, ys, color=F.THEORY, lw=1.2, ls=(0, (4, 2)),
            label=T(r'理論 $P\,(k_r + k_t S)\,T_{geo}$(S は初期の地形から)',
                    r'theory $P\,(k_r + k_t S)\,T_{geo}$ (S from the initial ground)'))
     a.plot(XC, dzm * 1e3, 'o', ms=4, color=F.SERIES[0], mec='white', mew=0.6, zorder=5,
            label=T('計算(Sd0000 − Sd9998 の行平均)', 'computed (row mean of Sd0000 − Sd9998)'))
-    for i, (xt, yt, ha) in ((14, (14.5, 1.72, 'center')), (29, (28.7, 0.93, 'right')), (40, (40.0, 0.82, 'center'))):
+    for i, (xt, yt, ha) in ((14, (14.5, 1.72, 'center')), (29, (28.7, 0.80, 'right')), (40, (40.0, 0.82, 'center'))):
         F.label(a, xt, yt, T('%s: 計算 %.1f mm、理論 %.3f mm' % (CLASS[[14, 29, 40].index(i)], dzm[i] * 1e3, th[i] * 1e3),
                              '%s: computed %.1f mm, theory %.3f mm' % (CLASS[[14, 29, 40].index(i)], dzm[i] * 1e3,
                                                                       th[i] * 1e3)), ha=ha, va='bottom')
     a.axvline(XB, color=F.TEXT2, lw=0.8, ls=':')
+    cmax = CLASS[0 if imax < 29 else (1 if imax == 29 else 2)]
+    F.note(a, 1.0, 1.39, T('判定(Check_splash.py): 全 %d セルの Sd・Z の差の最大\n%.3f mm(%s)≤ 0.05 mm + 1e-9 m\n'
+                            '再計算は地形更新ごとに勾配を取り直す 1 次元の計算' % (NX * NY, ecol[imax] * 1e3, cmax),
+                            'check (Check_splash.py): largest difference of Sd and Z over all %d cells\n'
+                            '%.3f mm (%s) ≤ 0.05 mm + 1e-9 m\nrecomputation: 1-D, slope re-evaluated at each update'
+                            % (NX * NY, ecol[imax] * 1e3, cmax)),
+           ha='left', va='top', color=F.TEXT, fontsize=7.5)
     F.note(a, 1.0, 0.15, T('排出量(固体)の予測\n  勾配が初期のまま: %.6f m³\n  地形更新ごとに勾配を取り直す: %.6f m³'
                             % (th.sum() * NY * DX * DX * (1 - PORO), tu.sum() * NY * DX * DX * (1 - PORO)),
                             'exported solids, predicted\n  with the initial slope: %.6f m³\n  with the slope '
@@ -262,6 +277,7 @@ def result():
     print('exported solids predicted: initial slope %.6f m3, slope updated %.6f m3; sum of printed dz %.6f m3'
           % (th.sum() * NY * (1 - PORO), tu.sum() * NY * (1 - PORO), dz.sum() * DX * DX * (1 - PORO)))
     print('updated-slope dz (mm) at x = 28.5, 29.5: %.4f, %.4f' % (tu[28] * 1e3, tu[29] * 1e3))
+    print('check: largest |dz - dz_1D| over all cells (Sd, Z) %.6e m at x = %.1f m' % (ecol[imax], XC[imax]))
 
 
 def main():
