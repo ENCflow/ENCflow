@@ -56,7 +56,7 @@ substances cq, the saline layer hss, and moving and deposited debris hbd and wbd
 sediment and driftwood all spread over a larger area with the same volume. The water level $`e = z + h`$ falls as
 $`h`$ shrinks; this is how building destruction feeds back on the flow. In cells with the σ cross-section, $`h`$ is the
 depth as a water level, so the volume (rectangular-equivalent depth) is multiplied by $`r`$ and converted back to a
-depth. This rescaling procedure is ENCflow's own (developer.md §63.1).
+depth. This rescaling procedure is ENCflow's own (developer.md §63.1, §26.2).
 
 **Derived fields.** The effective plan-area ratio $`a_f`$ (the product of the void ratio, the plan-area ratio of the
 channel width and the wetting ratio; $`h\,a_f`$ is the stored water per unit cell area) is multiplied by $`1/r`$ so that
@@ -187,7 +187,8 @@ follow-up of utils/ with a top-level `make` (developer.md §10). `Fig.py` reads 
 - [Building destruction and debris](../../../docs/en/users_guide/bldgdebris.md) — how to use the void-ratio feedback (`f_bdgv`)
 - [Building destruction and debris models](../../../docs/en/users_guide/bldgdebris_models.md) §2 — the feedback formula and the rescaling of column quantities
 - [ENC grid](../../../docs/en/users_guide/encgrid.md) §3 and §5 — void ratio and effective inertia coefficient
-- developer.md §63.1 (void ratio as a state, and the contract of this procedure), §26.2 (volume conversion in σ cells), §10 (follow-up of utils)
+- developer.md §63.1 (void ratio as a state), §63.13 (the current contract of this procedure and the form of this test), §26.2
+  (volume conversion in σ cells), §10 (follow-up of utils)
 - [test/bldgdebris](../../bldgdebris/en/README.md) (configurations that change the void ratio within the flow), [test/gtif](../../gtif/en/README.md) (a unit test of the same style)
 
 ## References

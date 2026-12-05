@@ -6890,11 +6890,11 @@
     {
       "source": "test/gvchange/README.md",
       "target": "test/gvchange/en/README.md",
-      "source_sha256": "daaac407e3cfdc2cf5ebcf1a0f9779e9a5bfe7217deccd5bbff464397cb19268",
-      "target_sha256": "4bda066241cbe7f560591b8ac718be09688e2cc811331fb3088a83ccef8663ab",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "ccb4606662278b85f2fcf090ba39ca313916afb7a61e5a0df09564eaa3a29237",
+      "target_sha256": "a7790b1d08b1ce1658e6a2049311ecdd9457caacf397ea9595eda09590097d74",
+      "reviewer": "Claude (Claude Code session; added §26.2 to the source of the σ-cell conversion and §63.13 to the related documents; both versions compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/gvchange/figs/result.png",

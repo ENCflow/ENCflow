@@ -31,9 +31,9 @@ module m_bldgdebris
   !           fn_bldgdebris(空の &list_bldgdebris)+ fn_gv(§63.9)
   !   帰還:   f_bdgv=1(既定)で破壊率 d に応じて空隙率を gv = gv0 + (1−gv0)·fw·d
   !           に上げる(m_state_set_gv 経由 = 空隙面積基底の柱状量を再スケール
-  !           して体積保存。§63.1)。自帯更新後に s%gv・s%lm のハロ交換(毎
-  !           ステップ。全ランク同一の判定 = collective 安全)。f_bdgv=0 は
-  !           片方向結合(流れは変わらない)
+  !           して体積保存。§63.1・§63.13)。自帯更新後に s%gv・s%lm・s%af の
+  !           ハロ交換(毎ステップ。af は §128。全ランク同一の判定 = collective
+  !           安全)。f_bdgv=0 は片方向結合(流れは変わらない)
   !   ダム:   捕捉帯セルの流動瓦礫はダム台帳へ(m_driftwood と同じ契約)
   !   save:   s%hbd, s%wbd, wbs, wbs0, gv0, s%gv の 6 成分を私有ファイル
   !           bldgdebris.dat で保存(§7 の契約C。state.dat の形式は不変。
