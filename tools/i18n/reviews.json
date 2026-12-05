@@ -5612,11 +5612,11 @@
     {
       "source": "test/bldgdebris/README.md",
       "target": "test/bldgdebris/en/README.md",
-      "source_sha256": "ee494b2989596ad00eb326027b6f037d7636113ebf58242c7702a5f4fd648fc3",
-      "target_sha256": "010c28ff420c7f1c829f4c49f2381f52b11117abb11b1b4982076e8f29ede9cc",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "7736114d6532bf3b99fa28509af92747d827c0f187dc28cf74a205bade06dc74",
+      "target_sha256": "8cd237f9e8fd7c9cd602970d2feab88b6d0c54f528946d2a079b95e520e87cdf",
+      "reviewer": "Claude (Claude Code session; check (3) replaced by the largest net debris volume across a column edge, with the caption, equations, results table, result bullets and limitations updated; both files compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bldgdebris/figs/bldgdebris.png",
@@ -5630,20 +5630,20 @@
     {
       "source": "test/bldgdebris/figs/result.png",
       "target": "test/bldgdebris/en/figs/result.png",
-      "source_sha256": "192756d862836f2ee14b10172fe6a3e724cc3d9eaca5d1575eed7fba45a33108",
-      "target_sha256": "58b6e2a5a58601241d9a8cf15aeec018d5c3799fc415cb367582143b69613170",
+      "source_sha256": "f9f5ad61da0314e615cdc42903da7940ffc6c3b6a7585b1c378b48e3db30f451",
+      "target_sha256": "d9373297d728074d5156d65acdf47b29a62e29cfc1b77fc79a0039def864ebe9",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bldgdebris/figs/setup.png",
       "target": "test/bldgdebris/en/figs/setup.png",
-      "source_sha256": "f276a5c78f272e824bd6608af82425b0b6ea107061f4175a33c0acb8805d8fab",
-      "target_sha256": "99a6751948d7260aaf87c69a6687d84ac575fda9826cef1542edd837f4afb396",
+      "source_sha256": "6274830a40da53bd649e0a75b69f793a93279bbe5e13e288d91f65def3acd3c7",
+      "target_sha256": "6e0e30794effdcdab55aa972dc9e80852497a32108f3e81e47115dd264be3e37",
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/bldgdrag/README.md",
