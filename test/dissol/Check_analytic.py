@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # dissol の解析解比較(developer.md §86、docs/karst_plan.md §3)
 #   bil(float32)の終了時出力 Z9998(・Sd9998・Hgc0003)を読み、各構成の
-#   解析値と内部セルで比較する。
-#   使い方: Check_analytic.py {a|b|c|d} <resultdir> [rtol]
+#   解析値と全セルで比較する。
+#   使い方: Check_analytic.py {a|b|c|d|e|f|g|h|i} <resultdir> [rtol]
 #     a: result      Δz = -3e-4 m、Δsd = +1e-4 m(全セル)
 #     b: result_sink Δz(中心 5x5) = -0.2 x Hgc0003、Δz(外側) = 0
 #     c: result_rain Δz = -1.2e-3 m(全セル)

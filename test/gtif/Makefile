@@ -1,5 +1,5 @@
 # ENCflow/test/gtif/Makefile
-#   GeoTIFF リーダーの回帰テスト。src と同じコンパイラ設定(../../make.inc)
+#   GeoTIFF の読み書きの回帰テスト。src と同じコンパイラ設定(../../make.inc)
 #   でビルドし、libencflow.a(m_geotiff を含む)をリンクする。
 #   実行は ./Run.sh
 include ../../make.inc

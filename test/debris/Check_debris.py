@@ -45,8 +45,8 @@ DX = 1.0
 ST, XB = 0.4, 30.0          # slope_break のパラメータ(user_geoinfo と対)
 TOL_SUM, TOL_SD = 1.0e-9, 1.0e-10
 MIN_ERO, MIN_DEP = 1.0e-3, 1.0e-3
-MIN_DEP_FLUV = 0.5e-3       # 構成 5(fluv。sd0 = 2 mm)の遷緩点下の堆積の閾値。f_opening_dynamic = 3 が
-                            #   既定になった 2026-10-31 に 1e-3 から改めた(2 の 1.5 mm が 3 では 0.7 mm)
+MIN_DEP_FLUV = 0.5e-3       # 構成 5(fluv。sd0 = 2 mm)の遷緩点下の堆積の閾値。既定の f_opening_dynamic = 3
+                            #   では平坦部の堆積が 0.64 mm で、MIN_DEP に届かない(developer.md §68.41)
 RAIN = NX * NY * (200.0 / 1000.0 / 3600.0) * 60.0   # 降雨総量 (m*cell)。param_tkwet と対
 SATBED = 1.0                                        # db_satbed(wet モード)
 RAIN_GW = NX * NY * (200.0 / 1000.0 / 3600.0) * 30.0  # 降雨総量 (m*cell)。param_gw と対

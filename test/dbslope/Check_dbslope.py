@@ -13,7 +13,7 @@ fv は 2 で 1/c⁴(掃流状の (d/h) の 1 乗の形は 1/c³)、1 で 1。降
   collective2: g_e tanθ = g_e tanα' sC/(1+sC) + fv (d/h_t)² |V|²/(0.49 h_t)(db_immexp = 2。fv は 2 で 1/c⁴)
 2 の解析解は、斜面に沿う速さと地盤に直角な厚さで書いた原式(Voellmy なら V_s² = ξ h_n (sin θ − μ cos θ))と
 同じ。判定:
-  (1) 各ケースの <h_t> が解析解と TOL_ANA 以内、窓の変動係数 TOL_CV 未満、濃度が流入の値
+  (1) 各ケースの <h_t> が解析解と TOL_ANA 以内、窓の変動係数 TOL_CV 以下、濃度が流入の値
   (2) 検出力: 2 と 1 の解析解の比が 1 から DISC_MIN 以上離れる(2 つの形を区別できる)
 
   python3 Check_dbslope.py        判定(失敗があれば終了コード 1)

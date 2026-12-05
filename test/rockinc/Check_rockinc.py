@@ -40,7 +40,7 @@ LAM, SGRAV, TAUSC = 0.4, 1.65, 0.05  # fluv_porosity・fluv_sgrav・fluv_tausc
 CV_KP, CV_TAUC, CV_M, CV_HS, CV_T = 6.0e-5, 10.0, 1.5, 0.05, 1800.0
 TOL_COVER, TOL_SAME = 1.0e-5, 1.0e-9
 # TOL_SAME: 露出率の厳密積分なので更新間隔・morfac を変えた差は、水理が倍精度で
-# 続ける緩やかな調整(出口側で 1e-11 程度)の分しか出ない(陽解法なら 1e-1 規模の差)
+# 続ける緩やかな調整の分しか出ない(差は 1.59e-10。陽解法なら 1e-1 規模の差)
 # 構成 pluck(T3)
 PL_KP, PL_TAUC, PL_M, PL_HS, PL_D50, PL_DTS = 3.0e-6, 10.0, 1.5, 0.01, 0.01, 1.0
 TOL_PLUCK = 5.0e-3
@@ -434,7 +434,7 @@ def check_steep():
     """T9: 等流の中央部(j = 20〜40)のセル値の τ_b と釣り合いの比。2・0 は記録、3 は 1 ± TOL_ST で合格。
     τ_b と釣り合いは既定の f_gravity_correction = 2 の形(斜面に沿う速さ V/cosθ と地盤に直角な水深
     h cosθ の Manning 閉じ = ρ g n² V²/h^(1/3) × (1 + S²)^(7/6)、釣り合い ρ g h cosθ sinθ。§93)。
-    2026-11-05 までは f_gravity_correction = 1 の τ_b/ρ g h tanθ で判定していた(既定 2 では等流で
+    表の最後の列は f_gravity_correction = 1 の形の比 τ_b/ρ g h tanθ の記録(既定 2 では等流で
     cos^(13/3)θ になる)"""
     ok = True
     rows = ([("steep_s%03d" % round(s * 100), s, False) for s in SLOPES_ST] + [("steep_s020_od0", 0.2, False)]

@@ -1,4 +1,4 @@
-! wave_shore 検定 bar0: bar と同じ砂州で部分遮蔽なし(f_wave_shadow = 0)。サリエントができないことの対照
+! wave_shore 検定 bar0: bar と同じ砂州で部分遮蔽なし(f_wave_shadow = 0)。陰の浜も休まない、遮蔽なしの対照
 &list_sysparam
   f_gridsystem = 0
   f_govequation = 0
@@ -22,7 +22,7 @@
 &list_enc
 /
 &list_initial
-  f_htype = 2               ! 水位 0 で初期化(全域が湿潤。汀線は等深線で測る)
+  f_htype = 2               ! 水位 0 で初期化(汀線より北の 2560 セルは乾く。汀線は等深線で測る)
   e0 = 0.0
 /
 &list_geoinfo
@@ -52,7 +52,7 @@
 &list_wave
   f_wave_longshore = 1
   f_wave_shadow = 0         ! 部分遮蔽なし(対照)
-  wave_h0 = 0.5             ! 沖波 0.5 m、周期 5 s → 砕波水深 h_b/γ = 0.86 m(北端から 33 m の帯)
+  wave_h0 = 0.5             ! 沖波 0.5 m、周期 5 s → 砕波水深 h_b/γ = 0.86 m(汀線から 43 m、北端から 20〜63 m の帯)
   wave_t = 5.0
   wave_dir = 110.0          ! 進行方向 (deg。北 = 90°)。岸向き法線は北なので α = dir − 90
   wave_clock = 1

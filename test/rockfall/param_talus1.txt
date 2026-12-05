@@ -63,8 +63,8 @@
   rf_ftalus = 0.3           ! 崖錐の侵食性の倍率(本テストでは乾式侵食なしのため不使用)
   fluv_porosity = 0.4
   fluv_dzmax = 0.5          ! 1 エッジ・1 更新の変動上限 (m)
-  f_dissol = 1              ! 溶食(本段では雨 0 で何もしない。私有 save を作るため有効にしておく)
+  f_dissol = 1              ! 溶食(本段の雨 100 mm/h で崖錐と基岩を溶かす)
   dissol_src = 2            ! 地上降雨量を水量にする
   dissol_ceq = 100.0        ! k_d = 4e-5 m/m
-  dissol_fres = 0.2         ! 残渣率(次段の sd の検定に使う)
+  dissol_fres = 0.2         ! 残渣率(本段の sd の検定 sd1 に使う)
 /

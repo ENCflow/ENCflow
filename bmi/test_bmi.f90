@@ -11,7 +11,8 @@
 !   - 格子情報の整合(size = nx*ny、shape は [ny, nx] 順)。ネスト系
 !     (fn_nest)では全格子(grid 0 = ルート、1.. = 一覧の順)について
 !     検査し、各格子の変数(object 部に ~grid<id>)の get と nbytes も確認
-!   - get_value の flatten 順序(2つの取得法の一致)と時間情報
+!   - 時間情報(開始・終了・刻み。前半は update_until、後半は update で進める)と、
+!     導出量の整合(終了時の max |ux| <= max 速さ)
 !   - 誤用が BMI_FAILURE になること(未知変数・サイズ不一致・過去への
 !     update_until・終了後の update・存在しない格子)
 !

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # test/rockfall の入力生成(Check_rockfall.py / param.txt と定数を対で保守)
-#   zinit.txt: 平地(z = 0)の上の四角い台地(一辺 2 HALF、高さ ZTOP。垂直な自由面)。
+#   zinit.txt: 平地(z = 0)の上の四角い台地(セルの中心が |x|, |y| <= HALF の 21 × 21 セル =
+#              一辺 2 HALF + DX = 21 m、高さ ZTOP。垂直な自由面)。
 #              四周壁の閉領域、水なし。自由面 ZTOP > 限界高さ H_c なので崩落し、
 #              落下分が崖錐(安息角 PHI)として裾に広がる
 #   --sea: 西側(x < XSEA)を海セル(sw = 1、z = 0)にし、台地の西壁が海に面する構成

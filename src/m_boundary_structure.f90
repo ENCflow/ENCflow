@@ -387,8 +387,8 @@ module subroutine structure_makebdc(b, p, g, s, gwc)
     b%struct(ist)%refd = refs(2*ist)
     ! 双方向種別の均衡上限(§22): 1ステップの転送量を、代表水位差の
     ! 半分を埋める体積までに制限する(dt に依らず単調に平衡へ向かい、
-    ! 粗い dt での往復振動を防ぐ)。geom(7) = 有効平面積の調和平均
-    ! (代表水位と gv のみの近似。§22 の既知の妥協)
+    ! 粗い dt での往復振動を防ぐ)。geom(7) = A1 A2/(A1 + A2)(両側の有効平面積
+    ! の調和平均の半分 = 水位をそろえる体積/水位差。代表水位と gv のみの近似。§22 の既知の妥協)
     if (b%struct(ist)%kind == e_struct_culvert) then
       deta = refs(2*ist-1) - refs(2*ist)
       qcap = 0.5 * b%struct(ist)%geom(7) * abs(deta) / p%dt
@@ -731,7 +731,7 @@ end subroutine
 !     (4)=cw_free = 0.35 B √(2g)         (本間・自由)
 !     (5)=cw_sub  = 0.91 B √(2g)         (本間・潜り)
 !     (6)=cp = BD √(2g / (1+ce+2g n²L/R^(4/3)))  (管路。R=BD/(2(B+D)))
-!     (7)=Ah = 有効平面積(Σgv·dx·dy)の調和平均(均衡上限用。§22)
+!     (7)=Ah = A1 A2/(A1 + A2)(A1・A2 = 両側の有効平面積 Σgv·dx·dy。調和平均の半分。均衡上限用。§22)
 !     (8)=フラップ (0/1)、(9)=ゲート基準側 (0:in/1:out)、
 !     (10)=ゲート有無 (0/1。1 なら rule = 開度折れ線)
 !     (11)=g B²(満管上限の限界水深 dc = (Q²/gB²)^(1/3) 用。2026-10-12)
@@ -934,7 +934,7 @@ subroutine init_culvert(b, p, g, list, ofs, nculv)
       end if
     end do
 
-    !--- 均衡上限用の有効平面積(調和平均)---
+    !--- 均衡上限用の面積 A1 A2/(A1 + A2)(両側の有効平面積の調和平均の半分)---
     !   gv は帯配布済み(方式2)のため所有ランクの部分和を allreduce で
     !   合算する(§11。collective は全ランク同数実行)。wfrac(河道幅)は
     !   m_swflow_enc の私有状態のため含めない近似(§22 の既知の妥協)

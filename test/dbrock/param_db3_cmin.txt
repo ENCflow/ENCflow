@@ -60,7 +60,7 @@
   fluv_sgrav = 1.65
   f_rockinc = 1
   rock_kdb = 1.0e-3         ! 土石流による岩盤侵食の速度係数 (m/s。τ_d = 2τ_cd での低下速度)
-  rock_taucdb = 300.0       ! 閾値 τ_cd (Pa)。定常の τ_d ≈ 660 Pa
+  rock_taucdb = 300.0       ! 閾値 τ_cd (Pa)。定常の τ_d ≈ 677 Pa
   rock_mdb = 1.5            ! べき指数 m_d
   rock_hstar = 0.05         ! 被覆の長さ H* (m)
   fn_rock = 'fr_db1.txt'    ! 侵食性倍率 0〜2(9 行周期でずれる)

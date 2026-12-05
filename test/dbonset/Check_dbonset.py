@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_init as mi
 
 G = 9.8                      # param の gg(既定)と対
-MARGIN = 18.0                # 壁からの距離 (m)。壁で生じる乱れは T までに 13 m ほど入り込む
+MARGIN = 18.0                # 壁からの距離 (m)。壁で生じる乱れ(内部の平均から相対 0.1 % 以上)は T までに
+                             #   最大 15.5 m 入り込む(1.1 μ・0°)
 TOL_V, TOL_U, TOL_DEG = 0.015, 0.01, 0.5
 FS_MARGIN = 1.0              # 安全率の内部(閉じた壁の外は勾配の候補にならないので、壁際の 1 列を除く)
 TOL_FS = 1.0e-3
