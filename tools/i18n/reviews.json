@@ -6044,11 +6044,11 @@
     {
       "source": "test/creep/README.md",
       "target": "test/creep/en/README.md",
-      "source_sha256": "f72c3f9002467fe92b1c10c51df673882cce6728b791c8c9250554dea5ef854d",
-      "target_sha256": "13ca2edc7b3c4280099da575617263f33c2ba34d39261b67b1cad5e7a7ac2960",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d2cd120a7460bbb3de9012ca2aec57609beeef132f3ae541ef6d8d18d94346a1",
+      "target_sha256": "9faded3df062211ef9f622e75ee8d41020bdb83a049f916d216c84a4298ecddb",
+      "reviewer": "Claude (Claude Code session; changed sentences on the serial copies compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/creep/figs/profile.png",

@@ -271,15 +271,15 @@ python3 Fig.py      # draws Figures 1–3 in figs/ (English: python3 Fig.py en, 
 
 Nothing is compared with a reference. `Check_analytic.py` and `Check_hstar.py` decide pass or fail from the analytical
 solution and conservation laws. `Run_MPI.sh` runs param.txt and the four depth-dependent configurations on N ranks,
-applies the same checks, and compares state.dat byte by byte with save_hstar_*_serial left by `Run.sh` (the probe CSVs
-are compared only when result_serial/ exists, which `Run.sh` does not create).
+applies the same checks, and compares byte by byte with the serial copies left by `Run.sh` (the probe CSVs with
+result_serial/ and state.dat with save_hstar_*_serial).
 The byte comparisons of thin soil and the supply limiter guard the halo exchange of $`s_d`$ at the band boundaries (developer.md §89.8).
 
 | File | Content |
 |---|---|
 | `param.txt`, `param_morfac2.txt` | linear creep (morfac = 1, 2) |
 | `param_hstar_*.txt`, `sdzero.txt` | the four depth-dependent configurations and the zero-soil map for bare rock |
-| `Run.sh`, `Run_MPI.sh` | runs and checks; `Run.sh` copies save_hstar_* to save_hstar_*_serial |
+| `Run.sh`, `Run_MPI.sh` | runs and checks; `Run.sh` copies result to result_serial and save_hstar_* to save_hstar_*_serial |
 | `Check_analytic.py` | criterion 1 (probe CSVs against the analytical solution) |
 | `Check_hstar.py` | criteria 2–5 (z and $`s_d`$ in save*/state.dat) |
 | `Fig.py` | Figures 1–3 |

@@ -8,8 +8,8 @@
 #   3) 深さ依存クリープ(creep_hstar。developer.md §89.8)の 4 構成: 厚い土層(解析解と
 #      従来の線形拡散に一致)・薄い土層・供給量制限・裸岩(不変)
 # 判定は Check_analytic.py(最大絶対誤差 < 5e-3 m = 丘高の 0.5%)と Check_hstar.py
-# (岩盤面の不変・土層の保存・sd >= 0 ほか)。save_hstar_* は save_hstar_*_serial にも
-# 複製(Run_MPI.sh の比較用)
+# (岩盤面の不変・土層の保存・sd >= 0 ほか)。result/ は result_serial/ に、save_hstar_* は
+# save_hstar_*_serial にも複製(Run_MPI.sh の比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
 
@@ -27,6 +27,7 @@ echo ""
 
 rc=0
 python3 "$sdir/Check_analytic.py" result/probes 1.0 || rc=1
+rm -rf result_serial && cp -r result result_serial
 python3 "$sdir/Check_analytic.py" result_morfac2/probes 2.0 || rc=1
 python3 "$sdir/Check_analytic.py" result_hstar_thick/probes 1.0 || rc=1
 for c in thick thin lim bare; do
