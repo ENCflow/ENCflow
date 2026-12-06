@@ -5252,9 +5252,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "5f578cc5a647efc2ea1a941b3e557a6706e64bbbd1cc941011896700fb21f2fe",
-      "target_sha256": "3c5303499a1ed4a6b6bef7c58d059582a739d859286f28a68afc858079cded13",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
+      "source_sha256": "53f6f7cc8ce49f88eda72b50aa19d6de72edf27a293e99efe780cba9b288b8a2",
+      "target_sha256": "49c465958e80515c6f7eb5517416e5c0a993af080bb01dcde13cea9e18e496d8",
+      "reviewer": "Claude (Claude Code session; one row added for test/timecenter in both tables; the rest unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-06"
     },
@@ -8839,6 +8839,15 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/timecenter/README.md",
+      "target": "test/timecenter/en/README.md",
+      "source_sha256": "7a055a0ff92424e981e5fa52e4cfc787efb8276f8cb861cb7959552f1f132dec",
+      "target_sha256": "4a9742fc2c6878843edd8b77a6fcdf0e613e20c6bbeb2bd1c6bef74ccb9a4d9e",
+      "reviewer": "Claude (Claude Code session; new case README written in both languages in this session; structure, formulas, tables and all numbers compared mechanically, sentences compared by reading)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/tjunction/README.md",

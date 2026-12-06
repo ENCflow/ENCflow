@@ -1,5 +1,5 @@
 # ENCflow CI: ビルド+回帰テスト(基準 Log とのビット/ULP 照合)
-#   毎 push で、reference を持つ 16 ケースと、実行時間の短い検定型の 24 ケースを回す(逐次 40 ケース、うち 39 ケースは
+#   毎 push で、reference を持つ 17 ケースと、実行時間の短い検定型の 24 ケースを回す(逐次 41 ケース、うち 40 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
 #   (tjunction・stairbank・vchannel・bldgdrag・driftwood。ランナーで 1 本 2〜6 分)は、夜間の nightly.yml の
@@ -72,6 +72,10 @@
 #   recordxy は、計測のプローブと測線の CSV の見出しの座標が、セル番号指定と実座標指定で同じセルの中心の実座標に
 #   なることの検定(地理参照のないローカル座標と、投影座標系の bil + hdr の格子。§163)。逐次と MPI の両方で回す
 #   (各 1 秒未満。MPI のジョブは 2 ランクと 1 ランクのプローブと測線の CSV をバイト比較する)
+#   timecenter は、時間中心 f_time_center = 1 を有効にした計算の回帰と検定(乾湿のある部分ダム破壊の Log.txt とプローブ 6 点を
+#   reference と照合し、水量の保存・途中で保存して再開した計算との一致と、一様流の上の小さな山の高さが時間刻みに
+#   よらないこと・クーラン数 0.5 超の警告を判定する。developer.md §166.8)。逐次と MPI の両方で回す(1 スレッドで各 1 分
+#   以下。MPI のジョブは、帯の境が貯水池・堤体の開口・丘を横切る 2 ランクと 1 ランクで Log・分布・プローブをバイト比較する)
 #   フル回帰・MPI np=1,2,4・-fcheck=all・BMI 適合性と、上の実行時間の長い検定型の 5 ケースは、夜間の nightly.yml で回す
 name: CI
 
@@ -97,7 +101,7 @@ jobs:
       - name: Regression tests
         run: |
           set -e
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond sliver damops floors crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
             echo "===== test/$c ====="
             (cd "test/$c" && ./Run.sh)
           done
@@ -118,7 +122,7 @@ jobs:
         run: |
           set -e
           export OMP_NUM_THREADS=1
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done
