@@ -23,8 +23,18 @@ figures of the papers.
   non-hydrostatic run does form a wave train with a period close to the measured one (dimensionless time 4.05 against
   3.52), but its first wave is 0.4 too high on average and arrives 0.2 s late. In the straight flume the measured first
   wave falls from 1.67 to 1.31 as the bore travels, whereas the computed one grows from 1.85 to 2.42. The measured
-  undular bore lies in the range where the first wave starts to break, and the one-layer non-hydrostatic correction has
-  no mechanism that damps the waves by breaking while keeping the dispersion.
+  undular bore lies in the range where the first wave starts to break. The one-layer non-hydrostatic correction has
+  no mechanism that damps the waves by breaking while keeping the dispersion, and in addition it computes waves of
+  large amplitude too slow (the first wave grows until it is high enough to keep up with the bore).
+- **With the advective terms of the vertical acceleration (`f_nh_advection = 1`; `make adv`) the first wave of the
+  undular bore is lower and arrives earlier, but the part lost by breaking is still not represented.** The first wave
+  at 8 m in the straight flume falls from 2.42 to 1.95 (measured 1.31); in the S = 1.10 flume the bias of the maximum
+  wave heights along the banks falls from +0.42 to +0.09 at the outer bank and from +0.16 to +0.10 at the inner bank,
+  and the period at the outer bank of Section 4 changes from 4.05 to 3.57 (measured 3.52). The agreement at the outer
+  bank of the S = 1.10 flume includes a cancellation between a wave that is already too high in the straight flume
+  (+0.43 on average) and an amplification at the bank that is too small (1.15 times the straight flume; measured
+  1.43 times), and the outer bank of the S = 1.25 flume stays 0.45 too high on average ("Runs with the advective terms
+  of the vertical acceleration").
 - **The measurements fall between the two runs.** Hydrostatic ≤ measured ≤ non-hydrostatic holds at 27 of the 30
   points of the first-wave height in the three flumes and at 15 of the 16 points of the maximum wave height along the
   banks of the S = 1.10 flume.
@@ -38,7 +48,11 @@ figures of the papers.
 Where the bore Froude number exceeds 1.3, the one-layer non-hydrostatic correction of ENCflow is no more than a guide to
 the upper bound of the first-wave height, and the hydrostatic run is sufficient for the mean wave height, the arrival
 time and the water-level difference across the bends. This is the conclusion of the example (the reasons and the other
-limits are in "What this model cannot represent, and the limits of accuracy").
+limits are in "What this model cannot represent, and the limits of accuracy"). The runs with the advective terms of the
+vertical acceleration bring the first wave closer to the measurements (the mean difference from the measurements over
+the six sections of the straight flume falls from +0.80 to +0.43), but they contain no damping by breaking and fall
+below the measurements at some points of the section nearest the gate (1.64 against 1.67 in the straight flume), so the
+conclusion does not change.
 
 ![Plan of the three flumes, measurement sections and the staircase wall](figs/setup.png)
 
@@ -143,6 +157,7 @@ What the papers do not state is set as follows.
 | Edge depth of the hydrostatic runs | `f_hcap_upwind = 2` (upstream depth) | suppresses the one-cell spike at the front of a bore ([advection schemes](../../../docs/en/users_guide/advection.md) §5). The difference from the default 1 is in "Sensitivity" |
 | Non-hydrostatic runs | `f_nonhydrostatic = 1`, `nh_hmin = 0.01` | the one-layer non-hydrostatic correction solved over the whole domain. The default 0.1 m of `nh_hmin` (cells shallower than this stay hydrostatic) is a field-scale value of the same size as the depths in these flumes (0.11 to 0.29 m), so it is lowered |
 | Breaking switch | not used | "Breaking switch" below |
+| Advective terms of the vertical acceleration | not used (`f_nh_advection = 0`, the default) | the runs with them are in "Runs with the advective terms of the vertical acceleration" (`make adv`) |
 
 Everything else is the default (the advection term is the momentum-conserving one).
 
@@ -164,6 +179,7 @@ make              # link to the executable and the input (make_init.py)
 make run          # the seven default runs, one after another
 make figs         # figures and tables (Japanese and English)
 make sens         # the twelve sensitivity runs ("Sensitivity"; optional)
+make adv          # the five runs with the advective terms ("Runs with the advective terms of the vertical acceleration"; optional)
 ```
 
 On a 4-core machine, with two runs side by side on 2 threads each, `ub_nh` took 6 minutes, `bk_h`, `ub_h` and
@@ -263,7 +279,13 @@ The wave form at the outer bank of Section 4 (0.02 m from the left wall). The ar
   to 0.12 s) later than that of the hydrostatic run, and the delay grows downstream. While the wave train develops
   from the step, the leading wave of the computation travels more slowly than the hydrostatic bore (in the straight
   flume the first crest travels at 1.53 m/s from 1 to 4 m from the gate and at 1.56 m/s from 4 to 8 m; the theoretical
-  bore travels at 1.58 m/s). The measured arrival of the section-mean wave height agrees with the theoretical bore
+  bore travels at 1.58 m/s). The one-layer non-hydrostatic correction leaves out the part of the vertical acceleration
+  that is carried by the flow, and computes solitary waves of large amplitude too slow
+  ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2). In the equations of this
+  correction, the solitary wave that travels at the 1.58 m/s of the bore has a height of 2.50 (1.82 in the
+  equations that include the part carried by the flow; "Runs with the advective terms of the vertical
+  acceleration"), and until the first wave has grown to this height it travels more slowly than the bore. The measured arrival of the section-mean wave height agrees with the
+  theoretical bore
   within 0.1 and has no such delay. The origin of time of the measurements is the time the opening of the gate ended
   (the opening took 0.2 to 0.3 s; Kobayashi 2023), so comparisons of time carry an uncertainty of this size, but a
   delay that grows downstream cannot be explained by the choice of the origin.
@@ -293,10 +315,14 @@ The wave form at the outer bank of Section 4 (0.02 m from the left wall). The ar
   of the hydrostatic bore, the first crest comes at +0.2 in the measurements and +2.1 in the computation. The values
   1.06 to 1.12 of the hydrostatic run are a numerical overshoot at the discontinuous front (a bore of the shallow
   water equations in a straight channel has no crest). In the theory of dispersive waves without breaking, the leading
-  wave of a bore grows towards twice the bore height or more (Gurevich and Pitaevskii 1974; El et al. 2006;
-  [test/nhbore](../../../test/nhbore/en/README.md)). The computation behaves as this theory says, and the measurements
-  do not. A wave height of 2.2 is 0.94 times the initial depth, above the height at which a solitary wave can exist
-  without breaking (about 0.8 times the depth).
+  wave of a bore grows towards about twice the bore height (twice in weakly nonlinear theory, Gurevich and Pitaevskii
+  1974; 1.99 times for this bore in fully nonlinear theory, El et al. 2006;
+  [test/nhbore](../../../test/nhbore/en/README.md)). The computed first wave is 2.42 at 8 m: it grows past the value
+  of the theory and keeps growing, because the one-layer non-hydrostatic correction computes waves of large amplitude
+  too slow and the first wave heads for the height at which it can keep up with the bore (2.50; "Delay of the
+  arrival" above). In a run with half the time step (`dt = 0.001`) the first wave at 8 m is 2.40, only 1 % lower (the
+  part caused by the time step is small). The measured first wave grows as neither theory says. A wave height of 2.2 is 0.94 times
+  the initial depth, above the height at which a solitary wave can exist without breaking (about 0.8 times the depth).
 - **S = 1.25 flume**: the measured first wave at the outer bank is almost the same as in the straight flume (1.3 to
   1.6) except at Section 1. The peak at the front of the hydrostatic run (1.2 to 1.6) is close to it, and the
   non-hydrostatic run (2.0 to 2.6) is too high.
@@ -316,6 +342,107 @@ The wave form at the outer bank of Section 4 (0.02 m from the left wall). The ar
   limits of accuracy"). Of the 30 points of the first-wave height, only three at the outer bank of the S = 1.25 flume
   fall outside hydrostatic ≤ measured ≤ non-hydrostatic (Sections 4, 5 and 8, where the hydrostatic peak exceeds the
   measurement by 0.06 to 0.15).
+
+## Runs with the advective terms of the vertical acceleration
+
+By default the one-layer non-hydrostatic correction leaves out the part of the vertical acceleration that is carried
+by the flow (the advective terms). `f_nh_advection = 1` is the flag that includes it
+([explanation](../../../docs/en/users_guide/nonhydrostatic.md) §7). `make adv` computes five runs in which this flag is
+added to the non-hydrostatic runs. The numbers are copied from Table 8 of `plot_results.py`.
+
+![Runs with the advective terms of the vertical acceleration, runs without them and the measurements](figs/advection.png)
+
+| Run | Flume | Bore | Added to the original run |
+|---|---|---|---|
+| `str_nha` | straight | undular | `f_nh_advection = 1` added to `str_nh` |
+| `str_nhas` | straight | undular | `f_nh_advection = 1` and the bed-slope terms `f_nh_slope = 1` added to `str_nh` |
+| `s125_nha` | S = 1.25 | undular | `f_nh_advection = 1` added to `s125_nh` |
+| `ub_nha` | S = 1.10 | undular | `f_nh_advection = 1` added to `ub_nh` |
+| `bk_nha` | S = 1.10 | breaking | `f_nh_advection = 1` added to `bk_nh` of "Sensitivity" |
+
+Even over a flat bed, the bed-slope terms add to the non-hydrostatic equations a term that acts on the gradient of the
+depth. Together with the advective terms they give a solitary wave the same speed as the fully nonlinear equations
+(the Serre and Green–Naghdi equations; explanation §2).
+
+- **Straight flume** (panels (a) and (b)): the heights of the first wave are as follows.
+
+  | | Section 1 | 3 | 4 | 5 | 7 | 8 | Mean difference from the measurements |
+  |---|---|---|---|---|---|---|---|
+  | measured | 1.67 | 1.45 | 1.40 | 1.38 | 1.33 | 1.31 | — |
+  | non-hydrostatic `str_nh` | 1.85 | 2.13 | 2.23 | 2.30 | 2.39 | 2.42 | +0.80 |
+  | with the advective terms `str_nha` | 1.64 | 1.81 | 1.87 | 1.90 | 1.95 | 1.95 | +0.43 |
+  | with the advective and bed-slope terms `str_nhas` | 1.59 | 1.75 | 1.80 | 1.83 | 1.87 | 1.87 | +0.37 |
+
+  With the advective terms the first wave at 8 m falls from 2.42 to 1.95 and has the same height at Sections 7 and 8
+  (without the terms it keeps growing, from 2.39 to 2.42). This is close to the value of the theory of dispersive
+  waves without breaking (1.99; "Height of the first wave and the shape of the flume"). The reason is that the height
+  of the solitary wave that travels at the speed of the bore (the height the first wave needs to keep up with the
+  bore) falls from 2.50 in the equations without the terms to 1.82 with them and to 1.71 with the bed-slope terms as
+  well. The speed of the first crest changes from 1.53 m/s to 1.57 m/s from 1 to 4 m from the gate and from 1.56 m/s
+  to 1.60 m/s from 4 to 8 m (the theoretical bore travels at 1.58 m/s), and the delay of the arrival (height 0.5) at
+  Section 8 behind the hydrostatic run shrinks from 1.02 to 0.31 (0.18 with the bed-slope terms as well). At Section 4
+  the time of the first crest counted from the arrival of the hydrostatic bore changes from +2.1 to +1.5 (measured
+  +0.2). The measured first wave falls from 1.67 to 1.31 as the bore travels, and the computed one grows from 1.64 to
+  1.95. This difference is the damping by breaking, which the advective terms do not represent.
+- **Undular bore in the S = 1.10 flume** (panel (c)): the wave form at the outer bank of Section 4 is as follows.
+
+  | | First crest (time / height) | Next trough | Second crest | Period |
+  |---|---|---|---|---|
+  | measured (Kobayashi et al. 2021) | 15.39 / 2.23 | 17.15 / 0.24 | 18.91 / 1.86 | 3.52 |
+  | non-hydrostatic `ub_nh` | 16.42 / 2.56 | 18.65 / 0.09 | 20.47 / 2.64 | 4.05 |
+  | with the advective terms `ub_nha` | 15.89 / 2.31 | 17.88 / 0.06 | 19.47 / 2.05 | 3.57 |
+
+  The first crest comes to within 0.08 above and 0.5 (0.09 s) after the measured one (0.33 above and 1.0 after
+  without the terms), and the period almost agrees with the measured one. The trough is deeper than measured (0.06 against
+  0.24) and the second crest is 0.19 higher. The bias of the maximum wave heights along the banks falls from +0.42 to
+  +0.09 at the outer bank (RMSE from 0.44 to 0.11) and from +0.16 to +0.10 at the inner bank (RMSE from 0.22 to 0.13),
+  and the computed value is at or above the measured one at all 16 points. The section-mean wave height arrives at
+  3.80, 14.35 and 28.13 (measured 3.60, 13.85 and 27.74; hydrostatic run 3.60, 14.15 and 27.96), so the delay behind
+  the hydrostatic run shrinks to 0.2 (0.4 to 0.7 without the terms). The first crest of the section-mean wave height
+  at section 4 falls from 1.66 to 1.40 (measured 1.17).
+- **The amplification at the outer bank stays small**: the ratio of the first wave at the outer bank to that in the
+  straight flume (means of six sections) is 1.15 in the S = 1.10 flume (1.10 without the terms, 1.43 measured, 1.51
+  in the hydrostatic run) and 1.06 in the S = 1.25 flume (1.04, 1.07, 1.28). The first wave in the straight flume
+  is 0.43 above the measurements on average and the amplification at the bank of the S = 1.10 flume is smaller than
+  measured, so the agreement at the outer bank of this flume includes a cancellation of the two errors.
+- **S = 1.25 flume**: the first wave at the outer bank falls from 2.31 to 1.97 on average (measured 1.52), and at the
+  inner bank from 1.67 to 1.48 (measured 1.17). The bias is +0.45 at the outer bank (RMSE 0.55) and +0.30 at
+  the inner bank (RMSE 0.33): still too high.
+- **Order with respect to the measurements**: hydrostatic ≤ measured ≤ run with the advective terms holds at 25 of
+  the 30 points of the first-wave height and at all 16 points of the maximum wave height along the banks of the
+  S = 1.10 flume (27 and 15 points without the terms). The two points of the first-wave height that newly fall
+  outside are at Section 1, nearest the gate, where the run with the advective terms is below the measurement (1.64
+  against 1.67 in the straight flume, 1.73 against 1.97 at the outer bank of the S = 1.25 flume).
+- **Breaking bore** (`bk_nha`): with the advective terms, too, a wave train forms that the measurements do not show.
+  The maximum wave heights along the banks are 2.3 to 2.7 at the outer bank (bias +1.16; 2.8 to 4.5 and +2.40 in
+  `bk_nh` without the terms; measured 1.0 to 1.6) and 1.4 to 2.0 at the inner bank (+0.54; +0.84 in `bk_nh`), and the
+  first crest of the section-mean wave height at section 4 is 1.25 (1.89 in `bk_nh`, 1.11 measured, 1.04 in the
+  hydrostatic run). The delay of the arrival of the section-mean wave height behind the hydrostatic run shrinks to
+  0.1 to 0.2 (0.5 to 1.3 in `bk_nh`). The bias at the outer bank is halved, but the choice — compute a breaking bore
+  hydrostatically — does not change. The limit on the advective terms acts on 239 thousand cell-steps (0.15 % of
+  all).
+- **Time step**: with half the time step (`dt = 0.001`) in `str_nha`, the first wave at 8 m falls from 1.95 to 1.92
+  (from 2.42 to 2.40 without the terms). In the runs with the advective terms, the growth of waves of large amplitude
+  caused by the time step is larger than without them ([test/nhbore](../../../test/nhbore/en/README.md),
+  [test/nhsolitary](../../../test/nhsolitary/en/README.md)).
+- **Limit on the advective terms**: the vertical acceleration made by the advective terms is limited to `nh_adv_gmax`
+  times the gravitational acceleration (default 0.5; a numerical setting; explanation §7). The limit acts on 3874
+  cell-steps in the straight flume (only in the first 0.2 s, while the step of the initial water level collapses),
+  on 10 thousand in the S = 1.25 flume and on 42 thousand for the undular bore in the S = 1.10 flume (0.026 % of
+  all). With the limit changed to 0.25, 1 and none (`nh_adv_gmax = 0`) in the straight flume, the first wave at
+  Section 1 is 1.67, 1.61 and 1.61 (1.64 with the default), and from Section 3 downstream the values agree within
+  0.02.
+  When the undular bore in the S = 1.10 flume is computed without the limit (`nh_adv_gmax = 0` added to `&list_enc`
+  of `ub_nha`), the run does not stop, but from 2.5 s on grid-scale spikes of the water level appear and spread near
+  the corners where the flume joins the upstream tank (cells with a depth of 0.001 to 0.02 m where the depth is 0.2
+  to 0.3 m, and a domain-maximum velocity of 1.8 to 3.9 m/s; 0.9 to 1.3 m/s with the limit). The first wave at the
+  measurement sections is the same within 0.04, but this result cannot be used.
+- **Solver iterations and computing time**: the conjugate gradient solver makes on average 71 iterations in `str_nha`
+  (76 in `str_nh`) and 73 in `ub_nha` (83 in `ub_nh`), slightly fewer than without the terms. `str_nhas`, with the
+  bed-slope terms, makes 195 on average.
+  Run side by side with the same run without the terms (2 threads each), the runs with the terms took 0.95 to 0.98
+  times as long: with fewer iterations, the terms do not make a run longer. `str_nhas` took 1.7 times as long as
+  `str_nh`. The sum over the five runs is about the same as that over the seven default runs.
 
 ## Sensitivity
 
@@ -411,8 +538,15 @@ the flume rotated by 30° 13 minutes).
 - **An undular bore that starts to break**: the measured undular bore (Froude number 1.32) lies in the range where the
   first wave starts to break (experiments in straight channels find that the leading wave of an undular bore starts
   to break at a Froude number of about 1.25 to 1.3; Favre 1935; Treske 1994). The one-layer non-hydrostatic correction
-  has no mechanism that damps the wave crests by breaking while keeping the dispersion, and the first wave keeps
-  growing. Where it acts, the breaking switch replaces the whole front of the bore with a hydrostatic bore and does
+  has no mechanism that damps the wave crests by breaking while keeping the dispersion. In addition, it leaves out the
+  part of the vertical acceleration that is carried by the flow, so waves of large amplitude travel more slowly, and
+  the first wave keeps growing towards the height at which it can keep up with the bore (2.50 for this bore; the first
+  wave of the theory without breaking is about 2) and arrives late
+  ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 and §8). With the advective terms
+  of the vertical acceleration (`f_nh_advection = 1`) the height at which it can keep up falls to 1.82 and the delay
+  shrinks, but there is no damping by breaking, so the first wave stays higher than measured (1.95 against 1.31 at
+  8 m in the straight flume; "Runs with the advective terms of the vertical acceleration"). Where it acts, the
+  breaking switch replaces the whole front of the bore with a hydrostatic bore and does
   not release once it has acted, so it does not represent the intermediate state (a wave train in which only the
   crests break). Narrowing the margin of the switch to cap only the crests gives irregular results ("Sensitivity").
   All that can be said of the first-wave height of an undular bore with a Froude number above 1.3 is that it lies
@@ -420,7 +554,13 @@ the flume rotated by 30° 13 minutes).
   channel, too, the wave train disappears with the switch from the moment the slope of the front face of the first
   wave exceeds 0.3.
 - **Difference of the amplification with the shape of the flume**: it does not appear in the non-hydrostatic run
-  ("Height of the first wave and the shape of the flume").
+  ("Height of the first wave and the shape of the flume"), with or without the advective terms of the vertical
+  acceleration.
+- **Runs with the advective terms of the vertical acceleration**: the agreement at the outer bank of the S = 1.10
+  flume includes a cancellation (the first wave is 0.43 too high on average in the straight flume and 0.45 too high
+  at the outer bank of the S = 1.25 flume). The growth of the first wave caused by the time step is larger than
+  without the terms. At the corners of the staircase side walls the limit on the advective terms (`nh_adv_gmax`, a
+  numerical setting) acts. The flag has not been checked on slopes, in run-up or on real terrain (explanation §7).
 - **Choosing between a breaking and an undular bore**: the non-hydrostatic run without the switch forms a wave train
   for the breaking bore (Froude number 1.53) as well, with large waves that the measurements do not have
   ("Sensitivity"). The user chooses between the hydrostatic and the non-hydrostatic run from the bore Froude number.
@@ -508,6 +648,8 @@ two papers, read as numbers with `extract_figs.py`. The figures and the text of 
 - [The non-hydrostatic correction (one-layer model)](../../../docs/en/users_guide/nonhydrostatic.md) (equations,
   breaking switch, range of validity)
 - Verification: [test/nhbore](../../../test/nhbore/en/README.md) (undular bore in a straight channel),
+  [test/nhsolitary](../../../test/nhsolitary/en/README.md) (speed of a solitary wave; formula with the advective
+  terms of the vertical acceleration),
   [test/dambreak](../../../test/dambreak/en/README.md) (Stoker solution of the wet-bed dam break),
   [test/nhbreak](../../../test/nhbreak/en/README.md) (breaking switch)
 - Example: [tsunami_fault](../../tsunami_fault/en/README.md) (hydrostatic and non-hydrostatic runs of a fault tsunami)

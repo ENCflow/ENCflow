@@ -104,10 +104,19 @@ on the screen (share of recomputed edges) reaches tens of percent, reducing
 dt is the proper remedy. The effect of the threshold is demonstrated in
 [tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters).
 
+The default time integration takes the advective terms and the edge depths of the continuity equation at the head of
+the step, so the height of a wave travelling on a current, or of a large-amplitude wave (a solitary wave, the leading
+wave of an undular bore), changes in proportion to the time step. `f_time_center = 1` takes these two at the half step
+and removes that error. Keep the Courant number at 0.5 or below (above it, a computation of supercritical flow with weak
+friction can diverge and stop; aim at 0.4 or below in supercritical flow. If any step exceeds 0.5, a warning is written
+to the standard error output). The position and height of a bore (hydraulic
+jump) do not improve ([§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme)).
+
 | Parameter | Default | Meaning (details in the § of [the explanation](encgrid.md)) |
 |---|---|---|
 | f_adaptive_runge | 1 | adaptive Runge-Kutta: only edges whose flux leaves the band are recomputed with four RK stages (the advection term stays at time level n) (§6) |
 | p_adprunge_thresh | 1.5 | threshold thr of the recomputation (1.1 or more; smaller values recompute more edges. Accuracy is better gained by reducing dt) (§6) |
+| f_time_center | 0 | time centering. 1: take the advective terms and the edge depths of the continuity equation at the half step, by extrapolation from the values of the previous step (the height of waves on a current and of large-amplitude waves no longer changes in proportion to the time step). Needs f_advection_scheme = 2 or 3 and f_govequation = 0. Keep the Courant number at 0.5 or below (a warning is given above it; §6) |
 
 **Flux and stabilization**
 
@@ -262,7 +271,9 @@ flat-bed one-layer model).
   run-up add `nh_break_visc = 1.44` and friction n ≈ 0.01 and check
   convergence at Courant ≲ 0.1 and Δx ≲ H/8. `f_nh_slope = 1` for abrupt
   bathymetry (shelves, submarine landslides), `f_nh_bottom = 1` for the
-  near field of landslide tsunamis.
+  near field of landslide tsunamis. `f_nh_advection = 1` to correct the speed
+  of short waves travelling against a current and of large-amplitude waves
+  (solitary waves, the lead wave of undular bores).
 - **Where it degrades to hydrostatic automatically**: depth below nh_hmin,
   the sea mask, levee walls, sub-grid channel width and cross-section,
   building-occupied cells, breaking cells, the neighbourhood of forced
@@ -307,6 +318,8 @@ flat-bed one-layer model).
 | nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Dissipates through the [diffusion term](diffusion.md) (§6) |
 | f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry; about twice the iterations (§7) |
 | f_nh_bottom | 0 | moving-bottom acceleration term. 1: for the near field of landslide tsunamis (one-layer approximation of the Kajiura filter); acts on f_bedslide, fn_bedmotion, morphological change and API updates of z (§7) |
+| f_nh_advection | 0 | advective terms of the vertical acceleration. 1: includes the part of the vertical acceleration carried by the flow (flat-bed form); changes the speed of short waves on a current and of large-amplitude waves (solitary waves, the lead wave of undular bores) (§7) |
+| nh_adv_gmax | 0.5 | cap on the vertical acceleration made by the advective terms of f_nh_advection = 1 (in multiples of the gravitational acceleration; 0: no cap) (§7) |
 
 ## Recommended values by pattern
 

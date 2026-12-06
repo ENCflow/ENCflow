@@ -564,7 +564,7 @@
 
 <a id="uc-dispersive"></a>**分散性のある津波・波(河川遡上津波のソリトン分裂、波状段波、孤立波、短い震源・地すべりの近地)**
 - 非静水圧補正 f_nonhydrostatic(研究オプション。既定は静水圧)に、底面勾配項 f_nh_slope・動く底面の加速度項 f_nh_bottom・
-  砕波スイッチ f_nh_breaking を必要に応じて。格子は水深の 1/4〜1/8、クーラン数 ≲ 0.1 が目安。f_nh_adaptive = 1 で必要な所
+  鉛直加速度の移流項 f_nh_advection・砕波スイッチ f_nh_breaking を必要に応じて。格子は水深の 1/4〜1/8、クーラン数 ≲ 0.1 が目安。f_nh_adaptive = 1 で必要な所
   だけ解く。
 - 分散関係は 1 層の理論(kH ≲ 2 で有効)。砕波する遡上は、砕波スイッチと渦粘性 nh_break_visc・摩擦で実験則の +8 %。段波の
   第 1 波の扱いには限界がある([tsunami_meander](../../examples/tsunami_meander/README.md))。計算時間は静水圧の 2〜10 倍。

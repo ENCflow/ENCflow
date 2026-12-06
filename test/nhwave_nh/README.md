@@ -106,10 +106,9 @@ $`\Lambda_{\mathrm{wall}}/\Lambda = 0.9941`$ で、これを使った周期は 6
 
 許容の 1 桁(`ULP=1`)は `Run.sh` が逐次でも指定します。4 列目の Runge は比べません(`SKIPCOLS=4`)。`param.txt` が
 `reference/param.txt` と(コメントと空白を除いて)違うときは、比較できないとして止めます。`Run_MPI.sh N` は、N ランク
-(既定 2)の計算を同じ逐次の reference と同じ条件で比べます。CG の内積は決まった順序で足すので、単一スレッドなら
-ランク数によらず結果は同じです。OpenMP の複数スレッドでは最終桁が揺れることがあるので、比べるときは
-`OMP_NUM_THREADS=1` にします([解説](../../docs/users_guide/nonhydrostatic.md) §3)。周期・振幅と理論の比較は判定に
-含みません。
+(既定 2)の計算を同じ逐次の reference と同じ条件で比べます。CG の内積は決まった順序で足すので、同じ実行ファイルなら
+結果はスレッド数とランク数によりません([解説](../../docs/users_guide/nonhydrostatic.md) §3)。周期・振幅と理論の比較は
+判定に含みません。
 
 ## 結果
 

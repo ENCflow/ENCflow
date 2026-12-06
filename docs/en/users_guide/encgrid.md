@@ -409,6 +409,142 @@ rate. Reducing dt is the reliable way to gain accuracy, and a Runge column
 of tens of percent means that dt is too large. Specify 1.1 or more; below
 that the band is so narrow that almost every edge is recomputed.
 
+**How the first-order time accuracy shows up (waves on a current).** The pressure term and the continuity equation
+form a pair in which the depth is advanced with the new velocity (forward-backward), and this pair keeps the amplitude
+of a wave. The advection term is entered explicitly with its time-level-$`n`$ value, so the combination of the
+advection term with the wave terms is first-order accurate in time. For a small-amplitude wave on a uniform current
+$`U_0`$ (angular frequency $`\omega`$ seen from the ground, wavenumber $`k`$; $`k > 0`$ for a wave travelling with
+the current and $`k < 0`$ for a wave travelling against it), the amplitude changes at the following rate per unit time
+(linear analysis in one dimension on a flat bed; own derivation, developer.md §165.5).
+
+```math
+r = \frac{\Delta t}{2}\,\omega\,U_0\,k
+```
+
+A wave travelling with the current is amplified ($`r > 0`$) and a wave travelling against it is damped. The amplitude
+changes by a factor $`e^{\pi U_0 k \Delta t}`$ per period. The numerical diffusion of the advection scheme and the
+damping by friction come on top of this. In the hydrostatic opposing-current configuration of
+[test/nhcurrent](../../../test/nhcurrent/en/README.md) ($`U_0`$ = 0.5 m/s, wavelength 5.9 m, $`\Delta t`$ = 0.02 s) the
+amplitude falls by 39 % over 40 m of travel, and by 33 % with half the $`\Delta t`$ (the part the formula attributes
+to the time step falls from 21 % to 11 %). Because the error is proportional to $`\Delta t`$, a computation that needs
+the height of waves on a current should be compared with a run at half the $`\Delta t`$, or use the time centering
+below. The same error acts in the
+amplifying direction on waves whose own particle velocity is large, such as a solitary wave or the leading wave of an
+undular bore ([Non-hydrostatic correction](nonhydrostatic.md) §8). The four-stage recomputation above applies only to
+edges whose flux changed abruptly and does not update the advection term inside the stages, so it does not change this
+property.
+
+**Time centering (`f_time_center = 1`).** The advection term, and the edge depth that makes the flux of the continuity
+equation, are taken at the half step ahead, which removes the error proportional to the time step described above (the
+default is 0, the form above). The half-step values are extrapolated from the present and the previous step. $`A`$ is
+the advection term of an edge and $`h`$ the depth of a cell.
+
+```math
+A^{n+1/2} = A^{n} + \tfrac{1}{2}\left(A^{n} - A^{n-1}\right),
+\qquad
+h^{n+1/2} = \max\!\left(h^{n} + \tfrac{1}{2}\left(h^{n} - h^{n-1}\right),\ \tfrac{1}{2}\,h^{n}\right)
+```
+
+The formula for the advection term is the second-order Adams–Bashforth method[^durran10]. The extrapolation of the
+depth, its lower bound (the depth at the end of the step is never negative, so the half-step depth is not below half
+the present depth) and its use for the edge depth (the mean of the two cells and the upstream cap of `f_hcap_upwind`;
+used for the flux and the friction term) are our own. The advection term of an edge whose two cells were dry at the
+present or the previous step (the term was not computed there; an edge that has just been wetted keeps the default form
+for one step), the depth of a dry cell, and the first step of a run are not extrapolated. The pressure term, the
+diffusion term, the cap of the edge depth towards a dry bed, the discharges of levees and structures, and the
+provisional depths of the stages of the four-stage recomputation are unchanged (developer.md §166).
+
+In the linear analysis of a small-amplitude wave on a uniform current the parts of the rate of change of the amplitude
+of first and second order in $`\Delta t`$ vanish (own derivation). In the non-hydrostatic configurations of
+[test/nhcurrent](../../../test/nhcurrent/en/README.md) the factors of the amplitude over 40 m of travel are as follows.
+The time-centered values do not change with the time step, and match the value extrapolated to a time step of 0 from
+the two runs of the default form.
+
+| Wave | default form, $`\Delta t`$ = 0.02 s | default form, 0.01 s | its extrapolation to a time step of 0 | time-centered, 0.02 s | time-centered, 0.01 s |
+|---|---:|---:|---:|---:|---:|
+| travelling with the current | 1.025 | 0.950 | 0.880 | 0.880 | 0.880 |
+| travelling against the current | 0.459 | 0.555 | 0.671 | 0.671 | 0.672 |
+
+The crest height at 60 s of a large solitary wave (a/H = 0.28 in
+[test/nhsolitary](../../../test/nhsolitary/en/README.md)) changes with the time step in the default form (1.101, 1.020
+and 0.984 times the initial height with $`\Delta t`$ = 0.02, 0.01 and 0.005 s), and is 0.944 and 0.947 times with the
+time centering ($`\Delta t`$ = 0.02 and 0.01 s). The height at 90 s of the leading wave of an undular bore (a/H = 0.2 in
+[test/nhbore](../../../test/nhbore/en/README.md)) is 2.573, 2.283 and 2.174 times the step in the default form
+($`\Delta t`$ = 0.02, 0.01 and 0.005 s), and 2.030 and 2.056 times with the time centering ($`\Delta t`$ = 0.02 and
+0.01 s; the value extrapolated linearly to a time step of 0 from the two finest time steps of the default form is
+2.065 times).
+
+Note the following when using the time centering.
+
+- **Keep the Courant number at 0.5 or less (§7).** In the linear analysis (one dimension, uniform current, no
+  friction; own) the largest Courant number at which the time centering is stable depends on the Froude number and on
+  how the edge depth is taken. With the upstream depth (`f_hcap_upwind = 2`) it is 0.91, 0.66 and 0.60 at Froude
+  numbers of 0.1, 1 and 2, and 0.50–0.52 at 8 and above. With the mean of the two cells (`f_hcap_upwind = 0`) it is 0.63
+  up to a Froude number of 3, 0.50 at 8 and 0.38 at 12: in supercritical flow with a large Froude number it falls below
+  0.5 (the default `f_hcap_upwind = 1` takes the smaller of the two edge by edge; this switch is not in the analysis).
+  Beyond the limit the time centering becomes unstable much faster than the default form (with `f_hcap_upwind = 2`, a
+  Froude number of 1 and a Courant number of 0.8, the amplification factor of one step is 1.44 against 1.05 for the
+  default form). A single place with fast flow is enough to make the run unstable there.
+  - The program counts the steps at whose start the largest Courant number of the domain (the same quantity as the Cn
+    column on the screen) exceeds 0.5, and reports on the standard error output, in `WARNING` lines, the first such
+    step once and, at the end of the run, the number of such steps and the largest value
+    (`Courant number 0.581 exceeds 0.500 at t = 0.031 s`, `Courant number exceeded 0.500 in 256 steps (max 0.582)`).
+    The run is not stopped. When the warning appears, reduce the time step. The threshold is the single value 0.5 and
+    does not look at the Froude number or at how the edge depth is taken, so under conditions whose limit is below
+    0.5 (fast supercritical flow with `f_hcap_upwind = 0`) the run can become unstable without the warning. With
+    `f_check_cfl = 2` the Cn column excludes the wave speed, so the limit can be exceeded without the warning (a note
+    is printed at start-up). In nested runs the steps are counted and reported grid by grid (the lines do not carry
+    the number of the grid). The count is per run: a restarted run counts the steps after the restart.
+  - In a run of a layer accelerating down a frictionless 30° slope (the bump configuration of
+    [test/steepwave](../../../test/steepwave/en/README.md) extended to 12 s with 1.5 times the time step; Froude numbers
+    of 9–12) the velocity diverges and the run stops 2.4–2.7 s (330–360 steps) after the Courant number
+    exceeds 0.5 (with any of the three ways of taking the edge depth). The default form does not stop in the same run,
+    but its result is useless: it carries waves two cells long, its crest has grown to twice the theory at a Courant
+    number of 0.56, and at 0.75–0.81 the waves are 0.75–4.2 m high on a layer 1 m thick. With a time step for which
+    the Courant number ends at 0.54 the time-centered run also reaches the end (developer.md §166.6). In supercritical
+    flow with weak friction there is no margin at exactly 0.5, so aim at 0.4 or less and do not use
+    `f_hcap_upwind = 0`.
+  - Where friction is strong, no disturbance may appear even above 0.5. In the real-terrain flood of
+    [test/chichibu](../../../test/chichibu/en/README.md) (roughness coefficient 0.15) the Courant number reaches 0.76 in
+    cells of supercritical flow with Froude numbers of 4–5 (depths of 1.4–3.0 m, velocities of 17–25 m/s; at most
+    18 cells exceed 0.5), yet the time-centered run gives almost the same result as the default form (the largest
+    difference of the depth in the outputs every 10 minutes is 0.16 m or less, and once 0.74 m in a cell 8.8 m deep;
+    developer.md §166.5). Do not rely on this: keep to 0.5 or less.
+- **The spatial error remains.** The time centering removes the error proportional to the time step. Where this error
+  of the default form (which makes waves travelling with the flow grow) has been cancelling the numerical diffusion of
+  the advection and of the edge depth, the time-centered run looks farther from the theory on the same grid and time
+  step. The height of the two crests into which a 1 cm bump on the layer of the slope above splits (bump of
+  test/steepwave; Froude number 7.6 at 6 s) is 5.0 mm in theory; the default form gives 5.2, 4.0 and 3.7 mm with
+  $`\Delta t`$ = 0.005, 0.0025 and 0.00125 s, changing with the time step, and the time centering gives 3.4 mm whatever
+  the time step. With half the grid spacing the time centering gives 4.0 mm (the speed at which the crests separate
+  is within ±2 % of the thin-layer formula in every run; developer.md §166.6).
+- **Bores are not improved.** In [test/dambreak](../../../test/dambreak/en/README.md), with the time step of the
+  regression, the difference from Stoker's solution changes from +1.23 % to −1.85 % in the position of the bore and from
+  −1.45 % to +1.31 % in the middle depth: the sign reverses and a similar size remains (the spike at the head of the bore
+  falls from 0.86 m to 0.31 m). At a discontinuity the extrapolation does not have second-order accuracy.
+- `f_advection_scheme = 2` or `3` (the momentum-conserving advection term) and the dynamic wave
+  (`f_govequation = 0`) are required. Other combinations stop at initialization. The legacy STG grid does not have it.
+- The values of the previous step are saved in the restart files only when the flag is on. A restarted run agrees
+  with an uninterrupted one ([Restart](restart.md)).
+- It adds 2 arrays of the size of the cells and 1 array of the size of the edges (4 components), and one sweep over
+  the cells and one over the edges per step. The computing time (1 thread) rises by 3.5 % in test/wave. In
+  test/dambreak, in the non-hydrostatic test/nhwave and in test/chichibu (a catchment with wetting and drying), the
+  rise is smaller than the scatter of the measurement (±1 to 3 %) and cannot be seen (developer.md §166.6).
+- The accuracy has been checked for linear waves on a uniform current (test/nhcurrent, and the small hydrostatic hump
+  of [test/timecenter](../../../test/timecenter/en/README.md)) and for the dependence of the wave height on the time
+  step for solitary waves (test/nhsolitary) and undular bores (test/nhbore). test/timecenter also checks that a
+  time-centered dam-break run with wetting and drying agrees with its reference, with a run saved and restarted on the
+  way and with MPI runs, and that it conserves the water volume (it is not a comparison with an analytical solution).
+  Combinations with other features have been checked only in that the 134 existing verification cases, run with the
+  time centering (129 of them have a configuration that meets its conditions), end without runtime errors or
+  divergence and pass their checks;
+  their accuracy against the time step has not been checked. Three checks did not pass, none of them because of an
+  instability (developer.md §166.5). In one check of test/steepwave, the crests become low and flat and their positions
+  are picked wrongly from the rounded output. In one check of test/dbmix, a configuration in which rounding differences
+  grow easily, the bed elevations of two runs that should be the same differ by 1.3 cm against a tolerance of 1 cm. In
+  one configuration of test/taupart, the sand that moved only during the start-up in the default form no longer moves,
+  and the line that the check reads from the screen output is not written.
+
 ## 7. Courant number and time step
 
 The **Cn column** on the screen is the maximum over the cells of
@@ -421,7 +557,12 @@ C_n = \frac{|\mathbf{V}| + \sqrt{g h}}{\min(\Delta x, \Delta y)}\,\Delta t
 speed $`\sqrt{gh}`$). The stability condition $`C_n \le 1`$ of explicit
 schemes[^cfl] is a necessary condition; in computations with wet/dry
 fronts, bores and steep slopes choose dt so that $`C_n \le 0.5`$ (the
-default `f_check_cfl = 1` stops the run at $`C_n > 1`$). The diagonal
+default `f_check_cfl = 1` stops the run at $`C_n > 1`$). With the time
+centering (`f_time_center = 1`, §6) keep $`C_n \le 0.5`$ in every
+computation (in the linear analysis it becomes unstable faster than the
+default form beyond 0.6 in subcritical and 0.5 in supercritical flow; check
+the Cn column on the screen. If any step exceeds 0.5, a warning is written
+to the standard error output; §6). The diagonal
 distance $`\Delta r`$ is longer than the axis distance, so the axes decide
 the stability. With the diffusion term there is the separate condition
 $`\nu \le \Delta x^2/(2.83\,\Delta t)`$ ([Diffusion term](diffusion.md) §4).
@@ -508,6 +649,7 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
 | f_adaptive_runge | 1 | adaptive Runge-Kutta (§6) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
 | p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |
+| f_time_center | 0 | time centering (§6). 1: the advection term and the edge depths of the continuity equation at the half step ahead | **method** the advection term by the second-order Adams–Bashforth method[^durran10], the extrapolation of the depth is our own. Removes the change of the amplitude proportional to the time step of waves on a current and of large waves. Use at a Courant number of 0.5 or less (a warning is given above it). Bores are not improved |
 | f_check_cfl | 1 | monitoring of the Courant number (§7) | **method** 1: stop at $`C_n > 1`$; 2: advective Courant number |
 | dd, dv, vv, gg, cm, cd, kk | §8 | numerical constants (&list_sysparam) | **numerical** table of §8 |
 
@@ -520,10 +662,12 @@ non-hydrostatic correction are in the tables of their own pages.
 |---|---|---|
 | [tutorials/wave](../../../tutorials/wave/en/README.md) | waves in a tank (Steps 1-2) | effect of dt and of the threshold $`\theta`$; reading the Runge and Cn columns |
 | [test/wave](../../../test/wave/en/README.md) | basic regression case | bit reproduction of the default settings (np = 1, 2, 4) |
-| [test/dambreak](../../../test/dambreak/en/README.md) | Stoker's dam-break solution | bore speed and intermediate depth correct independently of dt |
+| [test/dambreak](../../../test/dambreak/en/README.md) | Stoker's dam-break solution | bore position and intermediate depth within 1.5 % of the analytical solution at the time step of the regression (they change with the time step; §6) |
 | [test/chichibu](../../../test/chichibu/en/README.md) | flood on real terrain | grid convergence and MPI agreement of the default settings |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Gaussian jet | size of the smoothing $`(p_d/4)\Delta^2 u''`$ of the velocity reconstruction (§4) and the consistency of the initial flux (§6) |
 | [test/nhwave](../../../test/nhwave/en/README.md) | standing waves in a closed tank | numerical dispersion of the hydrostatic ENC below 1% |
+| [test/nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the change of the amplitude proportional to the time step matches the linear analysis, and disappears with the time centering (`f_time_center = 1`) (§6) |
+| [test/timecenter](../../../test/timecenter/en/README.md) | a dam break with the time centering on, and a small hump on a uniform current | the run with wetting and drying agrees with its reference, with a restarted run and with MPI runs; the crest height does not depend on the time step; a Courant number above 0.5 gives the warning (§6) |
 | [test/bldgdrag](../../../test/bldgdrag/en/README.md) | uniform flow in a channel with buildings | depth and velocity of the uniform flow including the building drag match the theoretical values (§5) |
 
 ## 12. Changes that altered results (for comparing with earlier versions)
@@ -553,3 +697,4 @@ development record (developer.md) is in Japanese.
 [^ve14]: Van Emelen, S., Zech, Y. and Soares-Frazão, S. (2014): Limitations of the shallow water assumptions for problems involving steep slopes: Application to a dike overtopping test case. In: Schleiss et al. (Eds.), *River Flow 2014*, Taylor & Francis, London, 1669–1677. (classical and modified shallow water equations in slope and horizontal coordinates compared; uniform flow differs above 10°)
 [^jst81]: Jameson, A., Schmidt, W. and Turkel, E. (1981): Numerical solution of the Euler equations by finite volume methods using Runge–Kutta time stepping schemes. AIAA Paper 81-1259. (four-stage low-storage Runge–Kutta with coefficients 1/4, 1/3, 1/2, 1)
 [^cfl]: Courant, R., Friedrichs, K. and Lewy, H. (1928): Über die partiellen Differenzengleichungen der mathematischen Physik. *Math. Ann.*, 100, 32–74.
+[^durran10]: Durran, D. R. (2010): *Numerical Methods for Fluid Dynamics: With Applications to Geophysics*, 2nd ed. Springer, New York. (the second-order Adams–Bashforth method and its stability)

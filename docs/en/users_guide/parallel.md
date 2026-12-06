@@ -85,12 +85,12 @@ thread / MPI rank counts change, with the same executable, real precision,
 input and computing environment**. Comparing one rank with multiple ranks of
 the same `encflow_mpi` is an example. This does not mean that entire screen
 logs are identical: execution information such as rank and thread counts
-changes. **Known exception**: the solver of the
-[non-hydrostatic correction](nonhydrostatic.md) runs its reductions in an
-order that varies between runs with several OpenMP threads, so the last
-digits can differ (`developer.md` §71). Do bitwise comparisons of
-non-hydrostatic runs with `OMP_NUM_THREADS=1` (with a single thread the
-results agree for any rank count).
+changes. In versions before 2026-12-04, runs that used the bottom-slope
+terms (`f_nh_slope = 1`) of the
+[non-hydrostatic correction](nonhydrostatic.md) were the one case whose
+results changed from run to run with several OpenMP threads (work variables
+missing from the private list of a parallel loop; `developer.md` §164).
+Computations of that kind made with those versions should be run again.
 
 `encflow` and `encflow_mpi` are separate builds. Fast-math optimization under
 `-Ofast` can cause last-bit (ULP-level) differences between them. For strict

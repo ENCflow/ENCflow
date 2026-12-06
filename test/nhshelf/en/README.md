@@ -203,9 +203,6 @@ from the reference for each column (in units of the last printed digit). The gre
   changes its shape a little on the flat part (the model's own solitary wave of the same height is narrower). The
   prediction of the Theory section is a guide to that extent.
 - There is only one slope, 1:20. Steeper terrain, where the bottom-slope terms matter more, is not exercised by this check.
-- With several OpenMP threads, the order of the sums in the non-hydrostatic solver changes from run to run and the results
-  wobble in the last digit (a property found in this case; users guide, section 3). Compare with the reference on one
-  thread.
 
 ## How to run
 

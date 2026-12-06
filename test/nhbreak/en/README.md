@@ -271,9 +271,27 @@ Drawn by `python3 Diag.py --figvisc` (the values of tables B and C).
 | Non-breaking wave a/H = 0.0185: hydrostatic, non-hydrostatic (without and with the bottom-slope terms) | 0.064 |
 
 - **dt = 0.02 is not converged.** With smaller dt, the switch-on run falls from 0.57 to 0.52 and the hydrostatic run from 0.40
-  to 0.30. The dependence lies where the hydrostatic bore forms and at the wet/dry front (it falls by the same amount when
-  the non-hydrostatic part is limited to the flat part; the jump condition of a bore is right independently of dt in the
-  Stoker solution of [test/dambreak](../../dambreak/en/README.md)), and the error is proportional to the Courant number.
+  to 0.30. The dependence does not lie in the non-hydrostatic terms (it falls by the same amount when the non-hydrostatic
+  part is limited to the flat part), and the error is proportional to the Courant number.
+- **With time centering the run-up of the switch-on run no longer changes with the time step; the hydrostatic run still
+  changes (not judged).** With `f_time_center = 1` added to `&list_enc`
+  ([The ENC grid](../../../docs/en/users_guide/encgrid.md) §6), the maximum run-up of the present code (the centre row of
+  the maximum depth over all steps) is 0.492, 0.492 and 0.492 at dt 0.02, 0.01 and 0.005 for the switch-on run
+  (0.568, 0.518 and 0.505 without it), and 0.379 and 0.316 at dt 0.02 and 0.005 for the hydrostatic run (0.404 and 0.316
+  without it).
+  - The 0.492 of the switch-on run equals the value extrapolated linearly to zero time step from the two finer time steps
+    of the run without time centering (the run-up is resolved only in steps of one cell, 0.013). The crest arriving just
+    before the toe (x = 148 m) at 28 s is 0.247 and 0.243 m at dt 0.01 and 0.005 without time centering, and
+    0.239–0.240 m at every time step with it. The time-step dependence of the switch-on run is the error that time
+    centering removes (the error proportional to the time step that comes from taking the advective terms and the edge
+    depths of the continuity equation at the head of the step). Without this error the run-up on this grid is 16 %
+    above the run-up law, and it rises further on a finer grid (next item).
+  - The hydrostatic wave turns into a bore on the flat part. With time centering the height of the bore at 24 s, before
+    the toe, hardly changes with the time step (0.166 and 0.163 m at dt 0.02 and 0.005; 0.182 and 0.163 m without
+    it), but the bore at dt 0.02 is 2.0 m ahead (2.5 m without it) and the run-up remains 20 % higher. This is in
+    line with the position and height of a bore not improving with time centering
+    ([test/dambreak](../../dambreak/en/README.md)); where on the slope and at the wet/dry front the remaining dependence
+    arises has not been separated.
 - **Δx = H/4 is a coarse grid for the non-hydrostatic run.** At Δx = H/8 and Cr 0.07 the hydrostatic run gives 0.33 (within
   10 % of the coarse-grid converged 0.30) and the switch-on run 0.61 (coarse grid 0.52). The difference is the numerical
   dissipation of the solitary wave on the flat part (energy at the toe 0.84 E0 → 0.91 E0). The 0.57 of the test setting is
@@ -297,14 +315,13 @@ Drawn by `python3 Diag.py --figvisc` (the values of tables B and C).
 - The grid and time step of `param.txt` (Δx = H/4, Courant number about 0.3) are not converged, and the run-up is +31 % of
   the law. For a quantitative assessment, check convergence with Courant number ≲ 0.1 and Δx ≲ H/8, and use friction
   (n ≈ 0.01) together with the eddy viscosity 1.44 (users guide §6). Even then the run-up of breaking waves is uncertain by
-  ±10–20 %.
+  ±10–20 %. That time centering (`f_time_center = 1`) removes the time-step dependence was seen only in this one
+  switch-on configuration; it does not remove it in the hydrostatic configuration (see Results).
 - The switch alone gives only the dissipation of a bore's jump and cannot represent the energy lost by a plunging breaker.
   `param.txt` does not use the eddy viscosity.
 - One slope (1:19.85) and mainly one wave height (a/H = 0.28); the amplitude series exists only in the record runs. The switch
   threshold 0.2 differs from the users guide default (0.3). This test has not been run with the default `f_dry_head_cap` (4).
 - The run-up can only be measured in steps of one cell (0.0126 m), and outputs every 2 s miss maxima between outputs.
-- With several OpenMP threads, the summation order of the non-hydrostatic solver changes from run to run and the results
-  fluctuate in the last digits (users guide §3). Compare with the reference using one thread.
 
 ## How to run
 
@@ -343,7 +360,9 @@ the table, and `python3 Diag.py --fig` and `--figvisc` draw Figures 4 and 5 (add
 - [The diffusion term of the momentum equation](../../../docs/en/users_guide/diffusion.md) — the diffusion term that brings the eddy viscosity into the momentum equation
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) — the options of `f_dry_head_cap`
 - developer.md §69.4 (this test and the breaking switch), §69.5 (bottom-slope terms), §69.6 (analysis of the excess run-up),
-  §69.7 (eddy viscosity), §68.7 (the spike at a bore front and the upwind depth)
+  §69.7 (eddy viscosity), §68.7 (the spike at a bore front and the upwind depth), §166.6 (the time-step series with time
+  centering)
+- [The ENC grid](../../../docs/en/users_guide/encgrid.md) §6 — time integration and time centering (`f_time_center`)
 - [test/nhsolitary](../../nhsolitary/en/README.md), [test/nhshelf](../../nhshelf/en/README.md), [test/nhbore](../../nhbore/en/README.md),
   [test/dambreak](../../dambreak/en/README.md)
 

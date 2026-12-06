@@ -113,11 +113,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "1c4839214deaae77b022c005521a7bb4a56915609b621002da4d7817dd10b26d",
-      "target_sha256": "d3a3abe035e995a5f9b1b328d6c33cf36d948a5df205058f4aa1d3b9c6a1d148",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "9a2a91345ca5453da9f90b915ecb96ad13396266a633a455391674aefc650083",
+      "target_sha256": "c1fbaa79f8f0c3ad91e2f39b02b30fd368bc99dceac1b2ce6c3e5eb0ccda921f",
+      "reviewer": "Claude (Claude Code session; count of the parameter index updated from 892 to 893 with f_time_center; the changed line of the English mirror compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -284,11 +284,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "130d6d199792f74c057d365d9c636516618f3410f7d795e2550550bf1239657d",
-      "target_sha256": "3497234e8c3c781602b51150c759d3284180363c7e6fd412dee5bf2dd689dce9",
-      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
+      "source_sha256": "f2b70590e93e0a4bc8478c488008f5e42ce15c4d200ce8a042aba3a2c9533bfc",
+      "target_sha256": "14586ebfd712df95353a0232e203e6e7c8c173eb956e0dc2df76909475019aef",
+      "reviewer": "Claude (Claude Code session; one sentence on the per-run count of the Courant-number warning added in both; the rest as recorded before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -428,11 +428,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "d9b24374e68cb862d16bd226e781cd6adfa40f9ee9ad42ffbc54198a321403da",
-      "target_sha256": "1d623d30649db8bffa7fee3d45ebe4ab29b79f88d89f5fd0b84e7796e665292d",
-      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
+      "source_sha256": "220b76cc1a2940f12e4e337a4a7764a3f5fcd2361e62c30f46e4014231edc506",
+      "target_sha256": "c0163e50aa388855187c1bee6acc70d2e4cfd7e1b57ce54b7c70048fa209f54f",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; the two conflict regions (the end of the item on the default combination in section 8 followed by the new item on the edge depth, and the four rows nhsolitary, nhbore, nhshelf and nhcurrent of the table of verification cases) resolved the same way in both languages and compared sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -446,20 +446,20 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "315897952d16c2084d237fd36cdc02a3b327aba9449f0252ddb88e5be6753686",
-      "target_sha256": "f60e0d8bdb07689410b43713a9d9ea2e4cc82b61be0340eb79f4a65d60673c61",
-      "reviewer": "Claude (Claude Code session; diff-level content review of the 2026-10-25 reproducibility edits against the Japanese master)",
+      "source_sha256": "69c5b7a2ab05268931e190f22b7f6becbe339c59a9b57c4809cfcf90f6e48471",
+      "target_sha256": "873d1fbb1abe914207e1bddc2a82b66a00d70cfd04b546c76e3e740994cb206f",
+      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-10-25"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "cabd1df3b87fb81dc1b23aacd851e33d52fa118c239c258507e66f740bab461d",
-      "target_sha256": "7430ee6be9581e51e6bf625d44088e6759323d4cbe5e9a12ef144a27e8776018",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "265f042b31c841577638a527e5684f90b7226c6994d7a0ff5a423d06b16d1f2b",
+      "target_sha256": "f39996d7d22efb78934633f3e7645b1bd1e866602f97cb2de2d3fc8a09d7b5bd",
+      "reviewer": "Claude (Claude Code session; row of f_time_center added and the count updated to 893; the changed lines of the English mirror compared with the Japanese master, generated by tools/params_index)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "c43a97fa950869a6bdbcaf560d9a0896a14e70c3cdb40129c80d1c337c3d9e3a",
-      "target_sha256": "8472c830f8aac38be40e9639f05852f039668e75eb9d8765e2051a428e1d13b1",
-      "reviewer": "Claude (Claude Code session; mixed-size stage 2c-1 (debris flow combined with mixed grain sizes): the additions were written in Japanese and English in the same work and the changed passages compared side by side; values checked against the test runs and the source)",
+      "source_sha256": "ea5c715543f1689f36ff88782244c99a6e12a5a35d0adbdb072ace3861145c05",
+      "target_sha256": "b73476a540937b37cca3623aa3b0e231c9ba741f1730a12bbac5a6527188fc30",
+      "reviewer": "Claude (Claude Code session; passages on the values of the previous step saved for the time centering f_time_center (table row of swflow_enc.dat, the item on restart with and without the saved values, initial-condition use) compared sentence by sentence with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "3b6f31b65bb4079fe010ebff1926ff5e18973b751a93c81645bc5659038eb3f0",
-      "target_sha256": "afe271ceae1d39a2643985eff7410b6e594d8a19676e81b16fff4889d2363b58",
-      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
+      "source_sha256": "4b05b950ec7f831e43c4e882772217307a854984f2f0bbe9479812e3aca23123",
+      "target_sha256": "afcb76c81b0624132139dabecec99601ec975eb9aefb4235d044d1ec9c0a4098",
+      "reviewer": "Claude (Claude Code session; the sentence on the Courant-number warning and the f_time_center row compared; the rest unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -599,11 +599,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "666f46a6c0c9a4741c7ca97570f0f139d1e6a171890c54d132f48907b7480548",
-      "target_sha256": "7edeb99793ecb6b8b38fc1bc253dd3254c40fe6e34a07f8f4926d808d494dd3d",
-      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
+      "source_sha256": "f1f3e87c02519ead73d255edea74279484639a6a79883a3a5e5b8bad861a0737",
+      "target_sha256": "c0c6ac4497694ca00f01c7f32d2c161a07c71493ee2ad75091f0e82127fa57b8",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -716,11 +716,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "0898b2976f4aef4ece4788d16f15deb8d7abdbc204307e26666d632409318981",
-      "target_sha256": "c5d8797228ac319695f4222bb3c8d3e57ed45b7caddb3c7302fc107865a33e92",
-      "reviewer": "Claude (Claude Code session; the scope of the recommendation f_opening_dynamic = 0 narrowed to V-shaped gullies, and the limit for valleys with a flat floor added, in both languages in the same work (comparison on the example debris_fan, developer.md §130.11); the changed passages compared side by side and their numbers checked against the comparison runs; the rest unchanged since the previous record)",
+      "source_sha256": "586bd5a5a721c1a15c67a240e98628c3ab380292e47ec97060dbab58a94cc6ff",
+      "target_sha256": "e1e9e513670d423785f1268419e68cb3169e2857c49abffc4452a4c72a14cf46",
+      "reviewer": "Claude (Claude Code session; comment of f_time_center only; values, identifiers and commented-out state unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -941,11 +941,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "6f01dd7eb21300a46da4a4933e21629f37e746cd9e30bf4d60d6b3cd701b8802",
-      "target_sha256": "bd5d79a7f2ca609663ba113d9f4571681081cf23753d003185ba096bae54b0f9",
-      "reviewer": "Claude (Claude Code session; the retention_basin and detention_infiltration rows and chain entries compared side by side with the Japanese source)",
+      "source_sha256": "c49d72cc9f8660eff0164d4364005a016151a4abe2fbcda7743c92082da72f7e",
+      "target_sha256": "b20be24ac2cd999da841ec753a6a771380b9a46d251d597e1c957acb745d5c3e",
+      "reviewer": "Claude (Claude Code session; main-features cell of the tsunami_meander row, with f_nh_advection added, compared with the Japanese master)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -3101,11 +3101,11 @@
     {
       "source": "examples/landslide_tsunami/README.md",
       "target": "examples/landslide_tsunami/en/README.md",
-      "source_sha256": "cda816c9470cf888bcc515bdb6f22cd1b829f14dc57df9fb125e73c360c22526",
-      "target_sha256": "4378eb72c32a1f0dddcf60b1c8edf7b3b22b7c58019b3d6988e6e5d865d62beb",
-      "reviewer": "Claude (Claude Code session; landslide_tsunami recomputed with main 90881b8: tables, prose values, run times and result figures from the new results, Japanese and English compared)",
+      "source_sha256": "f936033abbff039b0930a22f62fd18931a9cdc1e60200181d4075ea61f4df7ec",
+      "target_sha256": "6044b8667c7cba13a964fdc2f5f6bec85e5320608e23e6ee7ca11a0ed7c9c37c",
+      "reviewer": "Claude (Claude Code session; non-hydrostatic table and bed-layer volumes recomputed with the private-clause fix of 2026-12-04; the changed rows and sentence of the Japanese and English versions compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/landslide_tsunami/figs/deposit.png",
@@ -3137,11 +3137,11 @@
     {
       "source": "examples/landslide_tsunami/figs/nonhydro.png",
       "target": "examples/landslide_tsunami/en/figs/nonhydro.png",
-      "source_sha256": "5632cee1ca96d23bb9adef4ce2b2576f5426c50a2b316af600786cd8f50e0e1e",
-      "target_sha256": "6ac8dc4d0b4f6437c7f07b15c2601c33be17c40aff83c0386afd427d445998fd",
-      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the rerun results, same data as the Japanese figure, English labels checked)",
+      "source_sha256": "881a78efdbfb3e98e74c6bcbdadbd476bfe760717011c7cce076ed1f42ca191e",
+      "target_sha256": "f6a1dc86b33f77da0d3804957cc16df6bc2935f95a937846c31418b820427768",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results recomputed with the private-clause fix of 2026-12-04; both viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/landslide_tsunami/figs/probes.png",
@@ -5027,11 +5027,20 @@
     {
       "source": "examples/tsunami_meander/README.md",
       "target": "examples/tsunami_meander/en/README.md",
-      "source_sha256": "c503b48b322271c1ecf39261cd0bdb53a643ac4db0a0ee1e3667884f36209812",
-      "target_sha256": "13f8ece423f55ab896cc0fc0e7721c3ea50585e093aaa1a0f5717cd3bb4db5e3",
-      "reviewer": "Claude (Claude Code session; new example written in Japanese and English in the same work; both files read side by side in full after the last edit; numbers checked against the tables printed by plot_results.py)",
+      "source_sha256": "d916be00141e506ee4fb73a6f384adca625256f1fd5710bf29feebe65b10619e",
+      "target_sha256": "c0e89a24ca8a660f7b6fde75eff66e5ef627173aa5dc2cc1c90fcff7fdbdc2d8",
+      "reviewer": "Claude (Claude Code session; summary bullet, conclusion, settings row, make adv line, the new section on the runs with the advective terms of the vertical acceleration (tables and bullets) and the limits compared passage by passage with the Japanese master; numbers cross-checked against Table 8 of plot_results.py)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "examples/tsunami_meander/figs/advection.png",
+      "target": "examples/tsunami_meander/en/figs/advection.png",
+      "source_sha256": "47059e8afb6c230037c2db94faed0e95ce6a6e8c4118a941bff4056b8470b044",
+      "target_sha256": "f8c08a45ef7a8fd8d6002f8eb99f64e9c3aac26193410ae39c3ae83bda605614",
+      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-04"
     },
     {
       "source": "examples/tsunami_meander/figs/breaking.png",
@@ -5243,11 +5252,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "e406935539b4ffe4ac8cc5f6259df31f7296d3a52218ad9a80664629168b1e4f",
-      "target_sha256": "c4126b5d75106d985457bbb072e1b2d04f2b1ec39fb11567d40aeb92d4dafb8a",
-      "reviewer": "Claude (main session): source and translation compared after adding Check_splash.py",
+      "source_sha256": "53f6f7cc8ce49f88eda72b50aa19d6de72edf27a293e99efe780cba9b288b8a2",
+      "target_sha256": "49c465958e80515c6f7eb5517416e5c0a993af080bb01dcde13cea9e18e496d8",
+      "reviewer": "Claude (Claude Code session; one row added for test/timecenter in both tables; the rest unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/avalanche/README.md",
@@ -6170,11 +6179,11 @@
     {
       "source": "test/dambreak/README.md",
       "target": "test/dambreak/en/README.md",
-      "source_sha256": "2319cdfa439b582b757043c7016a1d98c50c9c3d652f5525afc2f320fc2c8968",
-      "target_sha256": "db178cd15c7bb96c7df1c28ecc8910b8f56b126bdd81e9a050f601891dadbf53",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts and Run.sh (ULP, SKIPCOLS), the numbers in the results traced to the run log, and the extra configurations behind the figures checked to be the documented commands in the run section)",
+      "source_sha256": "1b7a083ed8fa101fb1860e4bcf295f7f49b01ccf6936b762bedc3fa6462da638",
+      "target_sha256": "d0f8c51d9b86c77f31647dff9ed6e183b0573306bb0200b1d8d2f64193f67a69",
+      "reviewer": "Claude (Claude Code session; passages on the time step and the time centering f_time_center (summary, the table 'Time step and the bore' with its three notes, limits, the comment in the run block, related documents) compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/dambreak/figs/incised.png",
@@ -7466,20 +7475,20 @@
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "5a57f79ab944cfb73a8a204499de5007e53fe86dcfdbc15b2af3868c893b57e0",
-      "target_sha256": "423fca6dac1b556a843efb6615bfbf57911b33234c35d87c65aa460f9771a13b",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "b05ebde3b4c753f374bf789fff1c98817218d759ad24d65caecbc0265299677a",
+      "target_sha256": "aa99f2032e227fa1c8bef4e83a43be1459524d429f031a2302f36c05eb97bf2a",
+      "reviewer": "Claude (Claude Code session; passages on the two time-centered configurations wave_tc and nhtc (summary, configuration table, theory paragraph, items and count of the checks, result rows, notes, limits, run time, related documents) and the refreshed values of the nh row compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nest_identity/figs/result.png",
       "target": "test/nest_identity/en/figs/result.png",
-      "source_sha256": "45ffee79166ac2bf10ad52ffabeb34a495f9f3e114b2cfe91d669e5d215779e9",
-      "target_sha256": "c5c0a8aaafc452b69732d0efe2a070072e2b72456a6d87a4dc176ab2a853fe19",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "fc92a37b7ed9771845798ef997fbcc2e988261f0d07b6a9450f6847756bff669",
+      "target_sha256": "a712f553ca048a9f63cc5536a291b90697c75109e6670d65c529aeecd2275ae7",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results with the nhtc curve added to panel (d); viewed the two images: same data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nest_identity/figs/setup.png",
@@ -7520,11 +7529,11 @@
     {
       "source": "test/nhbore/README.md",
       "target": "test/nhbore/en/README.md",
-      "source_sha256": "05bd434091f4a398ecae839314794efe6b727de29489a36373cfdb49fa85a6db",
-      "target_sha256": "82abdb47d124fab8251cbc0f0cc46e21183e7e7629a61dadaf970bcb73f10473",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "bed10bfdca5fe002b5af75fd13cfeabc3b14b2c79b6b6135dd469f7375dc6912",
+      "target_sha256": "c5ad5b6008c66e2017c9c5b2430d4e3961075887b1a9fc32ca64fa3370bbf68a",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_time_center = 1 (summary paragraph, configuration note, theory sentence, result rows, third time-step table, result items incl. the runs that also have the advective terms, limits, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhbore/figs/bore.png",
@@ -7610,11 +7619,11 @@
     {
       "source": "test/nhbreak/README.md",
       "target": "test/nhbreak/en/README.md",
-      "source_sha256": "08d0f51f786510549e1753807ed7171a5d7fd81f3ff30f84540f8fb97f2d10bf",
-      "target_sha256": "29b9a820e2a257d900d2d755538c40fe469fe3f97b24385c2025d1e4df8f6598",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "cae8b3e63ac8edd1cb700505e9c8152716660c3f3def370a6692bf4c24cd16fe",
+      "target_sha256": "4c8faa1490a9b9a85713d0697ab2f3d14d0ea7cbd65c5543650b10bc19b3d46a",
+      "reviewer": "Claude (Claude Code session; the reworded item on the time-step dependence, the new item on the runs with f_time_center = 1 with its two sub-items, the addition to the limits and the related documents compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhbreak/figs/result_log.png",
@@ -7664,38 +7673,56 @@
     {
       "source": "test/nhcurrent/README.md",
       "target": "test/nhcurrent/en/README.md",
-      "source_sha256": "6caad7ba435bb307cfbb36d77c9e2d5953f0c007891b4fe88f85def35048c7ad",
-      "target_sha256": "4b5ecb25d05240a470678d7fae639fd6502979765e34b58cf4f2cd668063504f",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "b45747c7ce884544c4be9dca094245729b55df08c993ed3fbab965e192a9e176",
+      "target_sha256": "db098d1c2059283aada5a8f352ea06ef28438080ede97edb16edf8db09c5dbd9",
+      "reviewer": "Claude (Claude Code session; sentence of the limits on the Courant number with the time centering (0.6 in subcritical and 0.5 in supercritical flow) compared with the Japanese master)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-05"
+    },
+    {
+      "source": "test/nhcurrent/figs/dispersion.png",
+      "target": "test/nhcurrent/en/figs/dispersion.png",
+      "source_sha256": "3690771f32bfdbd1c9fe4c6258449264fc327433796bd9d4bbcf4ba5d7f7bab3",
+      "target_sha256": "6760139a0945185dc5b7cbc0d154ea99d84c5e9225c050f4523ad9e3cc4d32f5",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results with the two configurations with the advective terms added; viewed the two images side by side: same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhcurrent/figs/nhcurrent.png",
       "target": "test/nhcurrent/en/figs/nhcurrent.png",
-      "source_sha256": "28ead3b3e2c9ce34955a0d0641ea9d7f58bcdb796cc91b6a242f793bcbcf113e",
-      "target_sha256": "379453c61f078732036e068a5346d26457d275ebccc7d455d3eaaa175ab669cd",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "01b7b6b7ae1041fec91d41aea6fa167913c736813127c7a17bb1d91f572575dc",
+      "target_sha256": "11b3bbbf3331b4ec70861e540cd62732b3ea9d94ebab6bbb7a2eb9455cb12f18",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
       "source": "test/nhcurrent/figs/setup.png",
       "target": "test/nhcurrent/en/figs/setup.png",
-      "source_sha256": "e946ab5861b34b6cc4b4988f01db84986e3dfecd58fba40f5ff95f8e4930ab6c",
-      "target_sha256": "08a6b40cacd5ee67bcf22139576469967a1b60b57e6a74c864fc70a1761635fe",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "ea7b9a44e5c65101ad4b08bcc6edfea21cb73e7d890375b70d818661544318e0",
+      "target_sha256": "eb1592bf1a2ba17af24d3204b040c365d851e25d5b5f0f2410d590061ee3cc55",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, redrawn in this session byte-identically, and viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
     {
-      "source": "test/nhshelf/README.md",
-      "target": "test/nhshelf/en/README.md",
-      "source_sha256": "efe3a744270fbb770df7f2f2c336619dbab1533912ee7cf1d1a6855a9c5e6c49",
-      "target_sha256": "109796671ef581486876b7b43257072b306a4d419f082c74e1a4f6f1dd1f2842",
-      "reviewer": "Updated by the main session for the two-sided mean edge depth of nhshelf (developer.md 69.11); ja/en compared line by line",
+      "source": "test/nhcurrent/figs/timecenter.png",
+      "target": "test/nhcurrent/en/figs/timecenter.png",
+      "source_sha256": "71a99d8ec71f62b473fc8467399069bda838c2585ed59ef224471bbeb3d9a33b",
+      "target_sha256": "1f9e5f15827c033ad1ca8903a64c1285a3663d1df27da0b30eeb77a540148fa6",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; viewed the two images: same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-05"
+    },
+    {
+      "source": "test/nhshelf/README.md",
+      "target": "test/nhshelf/en/README.md",
+      "source_sha256": "cb7e5398a810af8ce7127696191fbf4213f0daa54706e2fd41def97c2254c033",
+      "target_sha256": "55d4802069dcd4d2d23a47bf337088a42eeea3ede98568513e98e765edea3d1a",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/nhshelf/figs/fission.png",
@@ -7727,11 +7754,11 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "cece90867a1292e8803403035973a1e24007f0bb7f481783f0cbfe2d6ef5496b",
-      "target_sha256": "a5a74f5f072464d62be925e37e9d61de47c1a146b8377ca65f17e06de6d9bb50",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "6848bc18fefa6a1ad7dec3805f89104ec52f85be394389a5f3cde6c85892bc97",
+      "target_sha256": "9151c031b28f2ae2612d4fa3dbcaab91df2d9b7cfe4ab143db51e5a783884821",
+      "reviewer": "Claude (Claude Code session; passages on the runs with f_time_center = 1 (summary paragraph, note and rows of the result table, the result item with its four sub-items, limits, run comment, related documents) compared passage by passage with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/nhsolitary/figs/profiles.png",
@@ -7799,9 +7826,9 @@
     {
       "source": "test/nhwave_nh/README.md",
       "target": "test/nhwave_nh/en/README.md",
-      "source_sha256": "65413ae9ae82631df1bc31ccc142e723e4e672be5ce2c5109e05253f74160c6c",
-      "target_sha256": "1bc561e4fa359862045b3f8ec94582a4676b79b775698137ece40fc501df9fa0",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "0f1486e56ff6a3c4ded84cc345fdd512a4d74b62b825ac2e7a02b72f083a5f81",
+      "target_sha256": "4af149fac3bd141d769382520722e6ea60151168ad9f854518da03fff6fbd717",
+      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
     },
@@ -8582,11 +8609,11 @@
     {
       "source": "test/steepwave/README.md",
       "target": "test/steepwave/en/README.md",
-      "source_sha256": "3eeb66f49b3eacd76e76f436273cd7aa48c92d65350946716ef6a4da91d0b7b3",
-      "target_sha256": "4a852938d107700e15a1aadb1fba6aa804f8bff93f4a8ff8b20906d259c769f3",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, and the figures compared side by side)",
+      "source_sha256": "f29253fb9f5160c384ab88dee358b9be95d01de53f59ea17d0e250f308faa3e2",
+      "target_sha256": "4c4f733e838c080d820075e1fe25999563479bf4cece4fa0787321be2404e0eb",
+      "reviewer": "Claude (Claude Code session; the new result item on the dependence of the hump heights of bump on the time step and the grid spacing, the new item of the limits on check 3 with the time centering, and the related documents compared sentence by sentence with the Japanese master; numbers cross-checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-05"
     },
     {
       "source": "test/steepwave/figs/result.png",
@@ -8812,6 +8839,15 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/timecenter/README.md",
+      "target": "test/timecenter/en/README.md",
+      "source_sha256": "7a055a0ff92424e981e5fa52e4cfc787efb8276f8cb861cb7959552f1f132dec",
+      "target_sha256": "4a9742fc2c6878843edd8b77a6fcdf0e613e20c6bbeb2bd1c6bef74ccb9a4d9e",
+      "reviewer": "Claude (Claude Code session; new case README written in both languages in this session; structure, formulas, tables and all numbers compared mechanically, sentences compared by reading)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/tjunction/README.md",

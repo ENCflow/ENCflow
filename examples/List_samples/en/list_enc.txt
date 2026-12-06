@@ -27,6 +27,18 @@
   !p_adprunge_thresh = 1.5  ! velocity variation ratio threshold triggering
                             !   recomputation (1.1 and up; smaller = more
                             !   accurate and more costly)
+  !f_time_center = 0        ! time centering (0: none (default), 1: take the
+                            !   advective terms and the edge depths of the
+                            !   continuity equation at the half step, by
+                            !   extrapolation from the values of the previous
+                            !   step. The height of waves on a current and of
+                            !   large-amplitude waves no longer changes in
+                            !   proportion to the time step. Needs
+                            !   f_advection_scheme = 2 or 3 and
+                            !   f_govequation = 0. Keep the Courant number at
+                            !   0.5 or below (a warning is given above it).
+                            !   Does not improve the position and height of
+                            !   bores)
 
   ! ---- Fluxes and stabilization ----
   !f_gravity_correction = 2 ! steep-slope gravity correction (0: none,
@@ -344,6 +356,16 @@
                             !   Acts on landslide tsunamis (f_bedslide), landform
                             !   evolution, lava flows and z updates through the API.
                             !   Near-field waveforms of short landslides b/H <~ 2)
+  !f_nh_advection = 0       ! advective terms of the vertical acceleration (0: left out
+                            !   (default), 1: adds the part of the vertical acceleration
+                            !   carried by the flow, u.grad(div u) - (div u)^2, to the NH
+                            !   source term (flat-bed form). Changes the speed of short
+                            !   waves on a current and of waves of large amplitude
+                            !   (solitary waves, the leading wave of an undular bore))
+  !nh_adv_gmax = 0.5        ! upper limit of the vertical acceleration made by the
+                            !   advective terms of f_nh_advection = 1 (in multiples of the
+                            !   gravitational acceleration. 0: no limit. A numerical
+                            !   setting for the corners of walls)
 
   ! ---- Miscellaneous ----
   !f_rivermouth_drop = 0    ! overfall from the river mouth to the sea (old

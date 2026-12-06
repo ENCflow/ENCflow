@@ -7,7 +7,7 @@ module m_swflow_enc
   use m_ffactor, only : m_ffactor_init, m_ffactor_calc, m_ffactor_dispose
   use list_enc, only : t_list_enc, list_enc_read
   use list_channel, only : t_list_channel, list_channel_read
-  use m_parallel, only : par_info, par_stop, dcp, is_root, &
+  use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
                        par_halo_cell, par_halo_edge, par_edge_merge, &
                        par_gather_edge_to, par_scatter_edge, par_allreduce_sumi, &
                        par_allreduce_maxi, par_gather_to, par_scatter_cell
@@ -96,6 +96,8 @@ module m_swflow_enc
     integer :: f_exflux_reduction != 1         ! reduction of excessive flux
     integer :: f_hcap_upwind != 1              ! セル境界水深 (0:両側平均, 1:上流側水深で頭打ち, 2:上流側水深)
     integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
+    integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
+                                            !   する。§166)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
                                             !   2: 運動量保存形・1次風上, 3: 同+MUSCL。§68)
@@ -204,6 +206,8 @@ module m_swflow_enc
     integer :: nh_bc_margin = 0               ! 強制境界から静水圧のままにするセル数(0: 2H/Δx から自動)
     integer :: f_nh_slope = 0                 ! 底面勾配項 (0: Version 1 平坦床, 1: Version 2)
     integer :: f_nh_bottom = 0                ! 動く底面の加速度項 (0: なし, 1: z̈_b を NH の源項に。plan §16)
+    integer :: f_nh_advection = 0             ! 鉛直加速度の移流項 (0: 省く, 1: u·∇(∇·u) − (∇·u)² を右辺に足す。§165)
+    real :: nh_adv_gmax = 0.5                 ! 移流項が作る鉛直加速度の上限(g の倍数。0: 上限なし)
     real, allocatable :: nh_nub(:,:)          ! 砕波域の渦粘性 ν_b (1:nx, jsh:jeh)。nh_break_visc > 0
                                             !   のときだけ確保。nh_project(breaking_switch)が
                                             !   担当帯に書いて halo 交換し、次ステップの
@@ -508,9 +512,24 @@ module m_swflow_enc
     real, allocatable :: ghx(:,:), ghy(:,:)  ! セルの流動深(h、土石流が有効なら + hs)の勾配
                                      ! (minmod)。水面の勾配の項の g′ の接線成分に使う。
                                      ! f_gravity_correction = 3 のときだけ確保。§100)
+    ! --- 時間中心(f_time_center = 1 のときだけ確保。§166)---
+    real, allocatable :: hx(:,:)     ! 半ステップ先のセルの水深(time_center がステップの頭に作る作業配列。
+                                     ! 連続式のエッジ水深に使う。保存しない)
+    real, allocatable :: hp(:,:)     ! 1 つ前のステップの頭のセルの水深(履歴。保存する)
+    real, allocatable :: taep(:,:,:) ! 1 つ前のステップの移流項(外挿する前の値。uv と同じ格納規約。履歴。保存する)。
+                                     ! 移流項を計算しなかった辺は 0(計算した値が 0 の辺との区別は time_center)
+    logical :: tc_hist = .false.     ! hp・taep が 1 つ前のステップの値を持っているか(最初のステップと、履歴のない
+                                     ! 保存状態から始めた直後は偽 = そのステップは外挿しない)
+    integer :: tc_ncn = 0            ! ステップの頭の領域最大クーラン数が tc_cn_warn を超えたステップの数(この実行の
+                                     ! 中の数。保存しない。警告用。§166.8)
+    real :: tc_cnmax = 0.0           ! そのステップの頭の領域最大クーラン数の最大(同上)
     logical :: initialized = .false.
   end type
   type(t_enc_status), allocatable :: sx_mod   ! エッジ状態(同上: init が確保、dispose が解放)
+
+  ! 時間中心(f_time_center = 1)のクーラン数の警告の閾値(§166.8)。線形解析の安定の上限(常流 0.6、フルード数 8
+  ! 以上の射流 0.50〜0.52。§166.3)から決めた、利用者向けの目安(ユーザーガイドの ENC 格子の解説 §6)と同じ値
+  real, parameter :: tc_cn_warn = 0.5
 
   ! ---- submodule の私有状態(型と実体を親に置く。構築・使用は各 submodule。
   !      developer.md §13「状態は親、構築は submodule」の様式。allocatable
@@ -578,7 +597,10 @@ module m_swflow_enc
     real, allocatable :: diag(:,:)        ! Jacobi: 1 + β Σ w、CG: 1/β + Σ w
     real, allocatable :: rr(:,:)          ! CG 残差
     real, allocatable :: ap(:,:)          ! CG の M p
-    real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う)
+    real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う。f_nh_advection = 1 では移流項を足した値)
+    real, allocatable :: dun(:,:)         ! f_nh_advection: ステップ頭の流速の発散 D u^n (ish:ieh, jsh:jeh。NH 候補セル以外 0)
+    real, allocatable :: adv(:,:)         ! f_nh_advection + f_nh_slope: 移流項 u·∇(D u) − (D u)²(Version 2 の右辺に足す分)
+    real, allocatable :: nprv(:,:)        ! f_nh_advection: 前のステップの移流項 N^{n−1}(ish:ieh, jsh:jeh。無効なセルは nprv_none)
     real, allocatable :: work(:,:)        ! 活性集合の膨張用(0/1。halo 交換のため実数)
     real, allocatable :: brk(:,:)         ! 砕波セル(0/1。halo 交換のため実数)
     integer, allocatable :: cmask(:,:)    ! NH セル (1:nx, jsh:jeh)
@@ -607,6 +629,7 @@ module m_swflow_enc
     integer(8) :: actsum = 0              ! 活性セル数の累計(ランク局所)
     integer(8) :: brksum = 0              ! 砕波セル数の累計(ランク局所)
     integer :: nfail = 0                  ! 不収束のステップ数
+    integer(8) :: limsum = 0              ! f_nh_advection: 上限 nh_adv_gmax が働いたセル数の累計(ランク局所)
   end type
   type(t_enc_nh), allocatable :: nh_mod     ! NH の私有状態(実装は submodule m_swflow_enc_nh)
 
@@ -1045,6 +1068,32 @@ subroutine m_swflow_enc_init(p, g, b, s)
       call par_stop("list_enc: f_advection_scheme must be 1(cell-gradient), " // &
                     "2(momentum-conservative upwind) or 3(momentum-conservative MUSCL)")
   end select
+  ! 時間中心(§166)。1 つ前のステップの移流項をエッジの配列で持つので、エッジ上の移流項(スキーム 2・3)が要る。
+  ! 移流項と波の項の組み合わせの時間精度を直すものなので、移流項のない基礎式(拡散波・運動波)では受けない
+  opt%f_time_center = list%f_time_center
+  select case (opt%f_time_center)
+    case (0)      ! なし(既定)
+    case (1)
+      if (opt%f_advection_scheme < 2) then
+        call par_stop("list_enc: f_time_center = 1 requires f_advection_scheme = 2 or 3")
+      end if
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_time_center = 1 requires the dynamic wave equation " // &
+                      "(f_govequation = 0)")
+      end if
+      call par_info("swflow_enc: f_time_center = 1 (advective terms and edge depths of the " // &
+                    "continuity equation at the half step)")
+      ! クーラン数の警告(time_center)は、画面の Cn_max と同じ値で判定する。f_check_cfl = 2 の Cn_max は
+      ! 波速を含まないので、警告が出にくくなることを知らせる(§166.8)
+      if (p%f_check_cfl >= 2) then
+        call par_info("swflow_enc: f_time_center = 1: with f_check_cfl = 2 Cn_max excludes the wave speed, " // &
+                      "so the Courant number warning (above " // tc_ftoa(tc_cn_warn) // ") can miss steps beyond " // &
+                      "the stability limit")
+      end if
+    case default
+      call par_stop("list_enc: f_time_center must be 0(none) or 1(time-centered advective terms " // &
+                    "and edge depths)")
+  end select
   opt%f_rivermouth_drop = list%f_rivermouth_drop
   opt%f_diffusion_term = list%f_diffusion_term
   ! 河口の強制段落ちは潮位(fn_tide)と両立しない(高潮位時の背水を
@@ -1081,6 +1130,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   nhp%nh_bc_margin = list%nh_bc_margin
   nhp%f_nh_slope = list%f_nh_slope
   nhp%f_nh_bottom = list%f_nh_bottom
+  nhp%f_nh_advection = list%f_nh_advection
+  nhp%nh_adv_gmax = list%nh_adv_gmax
   select case (opt%f_diffusion_term)
     case (0)      ! 無効
     case (1)      ! 定数モデル
@@ -1596,6 +1647,9 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 側方 Neumann の境界面の移流項を、枠外を鏡像で読む検査体積で求める(put_neumann_face が
   ! 読む。§90.19)
   if (bcs%adv_neumann) call adv_neumann(p, g, s, sx_mod)
+  ! 時間中心(f_time_center = 1。§166): 移流項(内部の面と側方 Neumann の境界面)と、連続式のエッジ水深に使う
+  ! セルの水深を、1 つ前のステップの値との外挿で半ステップ先の値にする
+  if (opt%f_time_center > 0) call time_center(p, g, s, sx_mod, tx_mod)
 
   ! 拡散項を計算する
   call diff_prepare(p, g, s)
@@ -1812,6 +1866,14 @@ end subroutine
 subroutine m_swflow_enc_dispose(p)
   type(t_sysparam), intent(in) :: p
   if (p%f_state_save > 0) call save_state(p, sx_mod)
+  ! 時間中心のクーラン数の警告のまとめ(§166.8。数は全ランクで同じなので、ランク 0 が 1 度だけ書く)
+  if (allocated(sx_mod)) then
+    if (sx_mod%tc_ncn > 0 .and. is_root) then
+      call par_warn("swflow_enc: f_time_center = 1: Courant number exceeded " // tc_ftoa(tc_cn_warn) // " in " &
+                    // itoa(sx_mod%tc_ncn) // " steps (max " // tc_ftoa(sx_mod%tc_cnmax) &
+                    // "); the time centering is unstable above about 0.5 (reduce dt)")
+    end if
+  end if
   call bc_dispose
   call del_enc_status(sx_mod)
   call breach_dispose
@@ -1949,6 +2011,12 @@ subroutine init_enc_status(p, g, s, sx)
   if (opt%f_exflux_reduction > 0) allocate(sx%rout(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
   allocate(sx%mn1(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
   allocate(sx%mn(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+  ! 時間中心の作業配列と履歴(f_time_center = 1 のときだけ。§166)
+  if (opt%f_time_center > 0) then
+    allocate(sx%hx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(sx%hp(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(sx%taep(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+  end if
   ! 浮遊砂の書き込みバッファ(sed_active は m_geomorph_init が設定済み。
   ! 初期化順序: geomorph init → swflow init)。正準状態 s%hs の複製で
   ! 初期化する(mn1 = mn と同じ流儀): init 末尾の complete は移流を
@@ -2125,6 +2193,9 @@ subroutine del_enc_status(sx)
   if (allocated(sx%mn)) deallocate(sx%mn)
   if (allocated(sx%mn1)) deallocate(sx%mn1)
   if (allocated(sx%h1)) deallocate(sx%h1)
+  if (allocated(sx%hx)) deallocate(sx%hx)
+  if (allocated(sx%hp)) deallocate(sx%hp)
+  if (allocated(sx%taep)) deallocate(sx%taep)
   if (allocated(sx%rout)) deallocate(sx%rout)
   if (allocated(sx%hs1)) deallocate(sx%hs1)
   if (allocated(sx%hsk1)) deallocate(sx%hsk1)
@@ -2143,6 +2214,176 @@ end subroutine
 !----------------------------------------------------------------------
 ! (旧 prepare: mn0=mn の繰り越しコピーは mn1 方式への移行で不要になった。
 !  時刻n+1の値のコミットは complete で行う)
+
+
+!----------------------------------------------------------------------
+! 時間中心(f_time_center = 1。developer.md §166)
+!   ENC の時間積分は、圧力項と連続式を「新しい流速で水深を進める」組(前進・後退)で解く。この組は波の振幅を
+!   保つが、移流項と連続式のエッジ水深をステップの頭(時刻 n)の値で入れるので、移流項と波の項の組み合わせは
+!   時間 1 次精度で、流れの上の波・振幅の大きい波の振幅が時間刻みに比例して変わる(§165.5)。ここでは、その
+!   2 つを半ステップ先(時刻 n + 1/2)の値にする。半ステップ先の値は、1 つ前のステップの値との外挿で作る:
+!     移流項       A(n+1/2) = A(n) + (A(n) − A(n−1))/2   2 次の Adams–Bashforth(Durran 2010 の 2 章)
+!     セルの水深   h(n+1/2) = h(n) + (h(n) − h(n−1))/2   下限 h(n)/2
+!   - 移流項は、エッジごとの値 tx%tae(adv_prepare と adv_neumann が作った時刻 n の値)をその場で書き換え、
+!     書き換える前の値を sx%taep に控える。外挿に上限は付けない(付けた形との比較は §166)。
+!     移流項を計算しなかった辺(tae は 0 のまま)は外挿しない。「計算しなかった 0」と「計算した値が厳密に 0」
+!     (静水、対称の中心で流れが反転するときなど)は値では区別できないので、片方だけが 0 の辺では、その時刻に
+!     両側のセルが乾いていたか(adv_prepare・adv_neumann が移流項を計算しない条件のうち、時間で変わるのはこれだけ。
+!     ほかはマスクと境界の種類で決まり、両方の時刻が 0 になる)を、今の水深 s%h と 1 つ前の水深 sx%hp で見て分ける
+!     (tc_computed。側方 Neumann の境界面は、adv_neumann と同じ鏡像のセルで見る)。計算した 0 は 0 という値として
+!     外挿する。値が 0 かどうかだけで分けると、計算した値が丸めで厳密に 0 になるかどうかで外挿の有無が入れ替わり、
+!     丸めの大きさの違いが有限の差になる(§166.5)。最初のステップ(1 つ前の値がない)は、全部の辺を外挿しない。
+!     内部の面と側方 Neumann の境界面を同じに扱うために、このランクが tae を書く格納位置(行 js-1..je。内部の面は
+!     自帯のセルの k = 1..4、境界面は adv_neumann が書く面。どちらも毎ステップ 0 に戻してから書く)を、格納位置
+!     ごとに 1 回ずつ走査する(セルと方位で走査すると、角の斜めの境界面を 2 回数える)。隣のランクと冗長に計算する
+!     境界面(共有行)は、両ランクが同じ入力から同じ値を作るので、外挿した値も一致する(交換は要らない)。
+!     隣のランクのセルが持つ内部の面(行 js-1 の成分 4、行 je の成分 1〜3)は、このランクが移流項を計算しない
+!     (tae は 0 のままで、読まれない)ので、走査から外す。再開で読んだ taep は、その位置にも隣のランクの値を
+!     持つ(全域の表を確保範囲に配るため)ので、0 に戻す。
+!   - 水深は、ステップの頭のセルの水深 s%h(降雨・浸透などの湧き出しを含む)と、1 つ前のステップの頭の値 sx%hp
+!     から sx%hx を作る。calc_kth_flux が、陽的オイラーの経路のエッジ水深(両側の平均と上流側の頭打ち)に使う。
+!     下限 h(n)/2 は、ステップの終わりの水深が負にならないことから決まる(半ステップ先の水深は、今の水深の半分を
+!     下回らない)。乾いたセル(h ≤ 0)は外挿しない。乾いた床へのエッジ水深の頭打ち(f_dry_head_cap)と 4 段の
+!     再計算は、従来どおり時刻 n の水深と段ごとの仮の水深を使う。
+!   - 水深は確保範囲の全行で作る。s%h はステップの頭のハロ交換の後の値で、sx%hp も 1 つ前のステップの同じ時点の
+!     値なので、ハロ行の hx は隣のランクの値と一致する(交換は要らない)。移流項は sx%hp が 1 つ前の値のうちに
+!     処理する(水深より先)。
+!   - 時間刻みは一定であること(ENC は固定刻み)を使っている。
+!----------------------------------------------------------------------
+subroutine time_center(p, g, s, sx, tx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  type(t_enc_adv), intent(inout) :: tx
+  integer :: i, j, k, jj, i1, i2
+  real :: h, t, tp
+
+  ! クーラン数の警告(§166.8): 時間中心が安定なクーラン数の上限は、線形解析で常流 0.6、フルード数 8 以上の射流
+  ! 0.50〜0.52(§166.3)で、超えると従来の形よりずっと速く不安定になる。ステップの頭の領域最大クーラン数
+  ! (m_state_calcstat が 1 つ前のステップの終わりに全ランクで集約した s%cnmax。画面の Cn_max と同じ値で、最初の
+  ! ステップは初期状態の値)が tc_cn_warn を超えたステップを数え、最初に超えたときに 1 度、終了時
+  ! (m_swflow_enc_dispose)に数と最大を知らせる。計算は変えない。s%cnmax は全ランクで同じ値なので、数も同じになる
+  if (s%cnmax > tc_cn_warn) then
+    if (sx%tc_ncn == 0 .and. is_root) then
+      call par_warn("swflow_enc: f_time_center = 1: Courant number " // tc_ftoa(s%cnmax) // " exceeds " &
+                    // tc_ftoa(tc_cn_warn) // " at t = " // tc_ftoa(s%t) // " s; the time centering is unstable " &
+                    // "above about 0.5 (reduce dt)")
+    end if
+    sx%tc_ncn = sx%tc_ncn + 1
+    sx%tc_cnmax = max(sx%tc_cnmax, s%cnmax)
+  end if
+
+  ! 移流項(格納位置の行 j = js-1..je。行 j の格納位置を持つのは、セルの行 j(k = 4 と、k = 5..8 の境界面)と
+  ! 行 j + 1(k = 1..3)なので、列はその 2 行の計算対象範囲 g%wx を合わせた範囲に限る)。
+  ! 1 つ前の値がない(最初のステップ、履歴のない保存状態から始めた直後)ときは、控えるだけで外挿しない
+  !$omp parallel do schedule(static) private(i, j, k, jj, i1, i2, t, tp)
+  do j = dcp%js - 1, dcp%je
+    i1 = dcp%ieh + 1
+    i2 = dcp%ish - 2
+    do jj = max(j, 1), min(j + 1, dcp%ny_g)
+      if (g%wx(1,jj) > g%wx(2,jj)) cycle
+      i1 = min(i1, g%wx(1,jj) - 1)
+      i2 = max(i2, g%wx(2,jj))
+    end do
+    do i = max(i1, dcp%ish - 1), min(i2, dcp%ieh)
+      do k = 1, 4
+        ! 隣のランクのセルが持つ内部の面には触らない(同じ行の側方 Neumann の境界面は、両ランクが計算する)
+        if ((j == dcp%js - 1 .and. k == 4) .or. (j == dcp%je .and. k <= 3)) then
+          if (tc_interior(k, i, j)) then
+            sx%taep(k,i,j) = 0.0
+            cycle
+          end if
+        end if
+        t = tx%tae(k,i,j)
+        tp = sx%taep(k,i,j)
+        sx%taep(k,i,j) = t
+        if (.not. sx%tc_hist) cycle
+        if (t /= 0.0 .and. tp /= 0.0) then
+          tx%tae(k,i,j) = t + 0.5 * (t - tp)
+        else if (t /= 0.0) then        ! 1 つ前の値だけが 0
+          if (tc_computed(k, i, j, sx%hp)) tx%tae(k,i,j) = t + 0.5 * (t - tp)
+        else if (tp /= 0.0) then       ! 今の値だけが 0
+          if (tc_computed(k, i, j, s%h)) tx%tae(k,i,j) = t + 0.5 * (t - tp)
+        end if
+      end do
+    end do
+  end do
+  !$omp end parallel do
+
+  ! セルの水深
+  if (sx%tc_hist) then
+    !$omp parallel do schedule(static) private(i, j, h)
+    do j = dcp%jsh, dcp%jeh
+      do i = dcp%ish, dcp%ieh
+        h = s%h(i,j)
+        if (h > 0.0) then
+          sx%hx(i,j) = max(h + 0.5 * (h - sx%hp(i,j)), 0.5 * h)
+        else
+          sx%hx(i,j) = h
+        end if
+        sx%hp(i,j) = h
+      end do
+    end do
+    !$omp end parallel do
+  else
+    ! 1 つ前の値がない(最初のステップ、履歴のない保存状態から始めた直後): このステップは外挿しない
+    sx%hx(:,:) = s%h(:,:)
+    sx%hp(:,:) = s%h(:,:)
+    sx%tc_hist = .true.
+  end if
+
+contains
+  ! 格納位置 (kk, ie, je) の値が 0 のとき、それが「計算した値が 0」か(真)、「計算しなかった」か(偽)。
+  ! 格納位置を持つセル c = (ie − die, je − dje) と、その kk 近傍 n が、水深 hh の時刻にどちらも乾いていた
+  ! (adv_prepare・adv_neumann が移流項を計算しない条件 h_c < dd かつ h_n < dd)なら、計算しなかった。
+  ! 側方 Neumann の境界面は c か n が枠外で、adv_neumann は枠外の側を鏡像のセル(辺の法線方向に枠内へ寄せた
+  ! セル。bc_neumann_cell)で読むので、ここでも添字を枠内へ寄せて同じセルを読む(内部の面の添字は変わらない)。
+  ! マスク・通過幅ゼロ・海セル・区間流入で計算しない辺は、両方の時刻が 0 なので、ここには来ない
+  function tc_computed(kk, ie, je, hh) result(r)
+    integer, intent(in) :: kk, ie, je
+    real, intent(in) :: hh(dcp%ish:, dcp%jsh:)
+    logical :: r
+    integer :: ic, jc, in, jn
+    r = .false.
+    ic = ie - die(kk)
+    jc = je - dje(kk)
+    in = min(max(ic + din(kk), 1), dcp%nx_g)
+    jn = min(max(jc + djn(kk), 1), dcp%ny_g)
+    ic = min(max(ic, 1), dcp%nx_g)
+    jc = min(max(jc, 1), dcp%ny_g)
+    if (min(ic, in) < dcp%ish .or. max(ic, in) > dcp%ieh) return
+    if (min(jc, jn) < dcp%jsh .or. max(jc, jn) > dcp%jeh) return
+    if (g%x(ic,jc) <= 0 .or. g%x(in,jn) <= 0) return
+    r = .not. (hh(ic,jc) < p%dd .and. hh(in,jn) < p%dd)
+  end function
+
+  ! 格納位置 (kk, ie, je) が内部の面か(格納位置を持つセル c と、その kk 近傍 n が、どちらも領域の枠の中)。
+  ! 偽は、枠を横切る面(側方 Neumann なら境界面)か、面のない位置
+  function tc_interior(kk, ie, je) result(r)
+    integer, intent(in) :: kk, ie, je
+    logical :: r
+    integer :: ic, jc, in, jn
+    ic = ie - die(kk)
+    jc = je - dje(kk)
+    in = ic + din(kk)
+    jn = jc + djn(kk)
+    r = (min(ic, in) >= 1 .and. max(ic, in) <= dcp%nx_g .and. min(jc, jn) >= 1 .and. max(jc, jn) <= dcp%ny_g)
+  end function
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 時間中心の警告(time_center・m_swflow_enc_dispose。§166.8)の文に入れる実数: 小数 3 桁で、1 より小さい値にも
+! 先頭の 0 を書く(m_util の rtoa は書かない)
+!----------------------------------------------------------------------
+pure function tc_ftoa(x) result(str)
+  real, intent(in) :: x
+  character(:), allocatable :: str
+  character(len=32) :: buf
+  write(buf, '(f20.3)') x
+  str = trim(adjustl(buf))
+end function
 
 
 !----------------------------------------------------------------------
@@ -3178,6 +3419,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   real, parameter :: a(1:4) = [ 4., 3., 2., 1. ]
   real :: hc0, hn0
   real :: hc, hn
+  real :: hxc, hxn                ! エッジ水深を作る両セルの水深(時間中心なら半ステップ先の値。§166)
   real :: dtl
   real :: upre                    ! 新しい流速の向きの予測(半陰解法の分子。上流側の頭打ちに使う。§95)
   real :: uac, uan                ! 中心セル・近傍セルへ線 k に沿って入ってくる流れの速さ(f_dry_head_cap = 3)
@@ -3409,6 +3651,16 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   do while (l <= 4)
     ! セル境界での水深を求める
     he = (hc + hn) / 2
+    ! 時間中心(f_time_center = 1。§166): 陽的オイラーの経路では、両セルの半ステップ先の水深(time_center が
+    ! ステップの頭に作った sx%hx)から求める。4 段の再計算の経路は、段ごとの仮の水深(最終段は半ステップ先の値)を
+    ! 従来どおり使う。従来の文は変えずに、有効時だけ上書きする(無効時の結果を変えないため)
+    hxc = hc
+    hxn = hn
+    if (f_runge == 0 .and. opt%f_time_center > 0) then
+      hxc = sx%hx(i,j)
+      hxn = sx%hx(in,jn)
+      he = (hxc + hxn) / 2
+    end if
 
     ! セル境界での移流項(時刻 n の値で固定。RK 段内の更新は比例形・
     ! アフィン形とも評価のうえ不採用。developer.md §68.19, §68.23)
@@ -3436,7 +3688,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     if (opt%f_hcap_upwind > 0) then
       upre = uve0 + (tae + tge) * dtl
       if (s%wv_flow > 0) upre = upre + wfe / max((hc + hn) / 2, p%dv) * dtl
-      he = cap_he_upwind(he, hc, hn, upre)
+      he = cap_he_upwind(he, hxc, hxn, upre)
     end if
 
     ! 摩擦項で使用する水深
@@ -5080,8 +5332,8 @@ end subroutine
 !----------------------------------------------------------------------
 subroutine save_state(p, sx)
   type(t_sysparam), intent(in) :: p
-  type(t_enc_status), intent(in) :: sx
-  integer :: un, ifwd, icw
+  type(t_enc_status), intent(inout) :: sx     ! 時間中心の履歴 taep の界面の行を補完する(下)
+  integer :: un, ifwd, icw, itc
   ! 帯配列を窓形に集約しながら rank0 がゼロ抑制 RLE で書く(乾燥エッジ・
   ! 海域エッジのゼロを圧縮。§7。全域一時なし。§83)。窓外の値は旧実装の
   ! 全域バッファの初期値(uv/mn は 0、fwd・cwxd/cwyd は 1.0)と同じにして
@@ -5109,6 +5361,18 @@ subroutine save_state(p, sx)
     call restart_write_cell(un, chn%cwxd, fill = 1.0)
     call restart_write_cell(un, chn%cwyd, fill = 1.0)
   end if
+  ! 時間中心の履歴(f_time_center = 1 のときだけ、末尾に印 1 と、1 つ前のステップの移流項 taep・ステップの頭の
+  ! 水深 hp を書く。§166)。無効時のファイルは従来とバイト同一で、save_version は変えない(無効で保存した状態を
+  ! 有効で読むと印がなく、有効で保存した状態を無効で読むと末尾の余りを読まない)。taep の界面の行(行 js-1 の
+  ! 成分 4、行 je の成分 1〜3)は隣のランクが持つ値なので、書く前に補完する(集約は行 js..je を自ランクの値で
+  ! 送る。uv・mn は毎ステップ par_edge_merge で補完済み)。有効判定は namelist 由来で全ランク同一
+  if (opt%f_time_center > 0) then
+    call par_edge_merge(sx%taep, esync_s, esync_n)
+    itc = 1
+    if (is_root) write(un) itc
+    call restart_write_edge(un, sx%taep)
+    call restart_write_cell(un, sx%hp)
+  end if
   if (is_root) close(un)
 end subroutine
 
@@ -5120,7 +5384,7 @@ subroutine restore_state(p, sx)
   type(t_sysparam), intent(in) :: p
   type(t_enc_status), intent(inout) :: sx
   integer :: un, ios
-  integer :: nfl(1), ncw(1)
+  integer :: nfl(1), ncw(1), ntc(1)
   character(:), allocatable :: fname
   logical :: found
 
@@ -5172,6 +5436,30 @@ subroutine restore_state(p, sx)
     call restart_read_cell(un, chn%cwxd)
     call restart_read_cell(un, chn%cwyd)
     chn%cwd_restored = .true.
+  end if
+  ! 時間中心の履歴(§166)。有効で保存した状態にだけ、末尾に印 1 と 2 つの表がある。再開(f_state_restore = 1)では
+  ! 読んで、中断なしの計算と同じ外挿で続ける。印がない状態(無効で保存)と、初期条件としての利用
+  ! (f_state_restore = 2。時間軸も時間刻みも新しい)では読まず、最初のステップは外挿しない。
+  ! 手順は fwd・cw と同じ(rank0 が読み、印を和で共有し、有効時だけ配布)
+  if (opt%f_time_center > 0) then
+    ntc(1) = 0
+    if (is_root) then
+      if (ncw(1) == 1 .and. .not. chn%have_cwd) then   ! 使わない動的通水率の表を読み飛ばす
+        call restart_skip(un)
+        call restart_skip(un)
+      end if
+      read(un, iostat=ios) ntc(1)
+      if (ios /= 0) ntc(1) = 0
+    end if
+    call par_allreduce_sumi(ntc)
+    if (ntc(1) == 1 .and. p%f_state_restore == 1) then
+      call restart_read_edge(un, sx%taep)
+      call restart_read_cell(un, sx%hp)
+      sx%tc_hist = .true.
+    else
+      call par_info("swflow_enc: f_time_center = 1 starts without the values of the previous step " &
+                    //"(the first step is not time-centered)")
+    end if
   end if
   if (is_root) close(un)
 end subroutine

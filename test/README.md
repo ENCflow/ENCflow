@@ -36,6 +36,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [chichibu_cond/](chichibu_cond/) | 秩父の回帰ケースの、標準の入力版(河床を整えた標高・河道の粗度 0.04)。chichibu の回帰ケースと、入力のこの 2 点だけが違う | 浅水流・河道・降雨・計測 | ref |
 | [chichibu_icmap/](chichibu_icmap/) | 秩父に固定遮断率の勾配マップ。領域マスクの窓が原点から始まらないケースで分布ファイルの帯配布がずれないことを、reference と水収支で確かめる(§82) | 浅水流・降雨・遮断 | ref・解析 |
 | [dambreak/](dambreak/) | 湿潤床のダム破壊。Stoker 解析解による移流スキームの検証 | 浅水流 | ref・解析 |
+| [timecenter/](timecenter/) | 時間中心を有効にした乾湿のあるダム破壊を reference と比べ、一様流の上の山の高さが時間刻みによらず、クーラン数 0.5 超で警告が出ること(§166) | 浅水流・時間中心 f_time_center・再開・計測 | ref・解析 |
 | [hillslope/](hillslope/) | 滑らかな斜面・階段斜面・V 字集水域で、移流スキームの違いによる斜面流の差を、運動学的波の解析解と格子収束で切り分けること | 浅水流 f_advection_scheme・f_govequation・降雨 | 解析(スクリプト) |
 | [vshaped/](vshaped/) | V 字流域の降雨流出を、格子に対して 0° と 45° に置いた 20 m 格子で、運動学的波の理論解と比べること | 浅水流・降雨・計測、8 近傍の向きの非依存 | 解析 |
 | [vchannel/](vchannel/) | 一様な勾配の V 字水路の流れの横断分布と流量を、流れの向き 0°・22.5°・45° で厳密解と比べること | 浅水流・土砂流動、8 近傍の向きの非依存、塞がれた開口の動的振り替え | 解析 |
@@ -63,7 +64,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhwave/](nhwave/) | 閉じた正方水槽の定在波で、静水圧の ENC 格子の数値分散を計測すること | 浅水流 | ref |
 | [nhwave_nh/](nhwave_nh/) | nhwave と同じ水槽に 1 層の非静水圧補正を掛け、定在波の周期が補正の分散関係の理論値に合うこと | 非静水圧 f_nonhydrostatic | ref |
 | [nhsolitary/](nhsolitary/) | 平坦な水路で孤立波を伝播させ、1 層の非静水圧補正で速さが理論に合い、波形の変化が小さいこと | 非静水圧 f_nonhydrostatic | ref |
-| [nhcurrent/](nhcurrent/) | 一様流の上を順流で進む微小振幅の波の波数が、1 層の非静水圧補正の分散関係の理論に合うこと | 非静水圧 f_nonhydrostatic・水位規定セル | ref |
+| [nhcurrent/](nhcurrent/) | 一様流の上を進む微小振幅の波の波数が、1 層の非静水圧補正のスキームの分散関係に合うこと | 非静水圧 f_nonhydrostatic・f_nh_advection・時間中心 f_time_center・水位規定セル | ref |
 | [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂の計算(底面勾配項あり)を reference と比べること | 非静水圧 f_nh_slope | ref |
 | [nhbore/](nhbore/) | 長波の段差の前面が波列に分裂する undular bore の計算を reference と比べること | 非静水圧 f_nonhydrostatic | ref |
 | [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上する計算(砕波スイッチあり)を reference と比べること | 非静水圧 f_nh_breaking | ref |
@@ -167,7 +168,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [lava/](lava/) | 溶岩流の Huppert の相似解・Bingham の停止厚・塑性ドーム・固化・温度などを解析解と比べること | 溶岩流 fn_lavaflow | 解析 |
 | **ネスティング・BMI** | | | |
 | [nest_twin/](nest_twin/) | 2 ケースの交互実行が単独実行と一致(複数インスタンス化の基盤) | m_main の複数インスタンス | 一致(スクリプト) |
-| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水 | ネスティング fn_nest | 一致(ドライバ) |
+| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水・時間中心 | ネスティング fn_nest | 一致(ドライバ) |
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
 | [bmi_vars/](bmi_vars/) | 機能依存の BMI 変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値と違う値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |
