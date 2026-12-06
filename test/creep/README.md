@@ -248,15 +248,15 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 reference との比較はしません。合否は `Check_analytic.py` と `Check_hstar.py` が解析解と保存則で判定します。
-`Run_MPI.sh` は param.txt と深さ依存の 4 構成を N ランクで回し、同じ検定に加えて、state.dat を `Run.sh` が残した
-save_hstar_*_serial とバイト比較します(プローブの CSV の比較は result_serial/ があるときだけで、`Run.sh` は作りません)。
+`Run_MPI.sh` は param.txt と深さ依存の 4 構成を N ランクで回し、同じ検定に加えて、`Run.sh` が残した逐次の複製と
+バイト比較します(プローブの CSV は result_serial/ と、state.dat は save_hstar_*_serial と)。
 深さ依存の薄い土層と供給量制限のバイト比較は、帯の界面の $`s_d`$ のハロ交換を見張ります(developer.md §89.8)。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt`・`param_morfac2.txt` | 線形クリープ(morfac = 1・2) |
 | `param_hstar_*.txt`・`sdzero.txt` | 深さ依存クリープの 4 構成と、裸岩の土層厚 0 の分布 |
-| `Run.sh`・`Run_MPI.sh` | 実行と判定。`Run.sh` は save_hstar_* を save_hstar_*_serial に複製する |
+| `Run.sh`・`Run_MPI.sh` | 実行と判定。`Run.sh` は result を result_serial に、save_hstar_* を save_hstar_*_serial に複製する |
 | `Check_analytic.py` | 項目 1(プローブの CSV と解析解) |
 | `Check_hstar.py` | 項目 2〜5(save*/state.dat の z・$`s_d`$) |
 | `Fig.py` | 図 1〜3 |

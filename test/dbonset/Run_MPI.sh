@@ -31,6 +31,8 @@ for c in $cases; do
             echo "警告: save_$c/state.dat が逐次の結果と不一致" >&2
             ndiff=$((ndiff + 1))
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 if [ $((nsame + ndiff)) -gt 0 ]; then

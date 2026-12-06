@@ -23,6 +23,8 @@ if [ -d save_serial ]; then
         echo "MISMATCH: save/state.dat != save_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 # 基岩版(rf_bedrock = 1)
 python3 "$sdir/make_init.py" --sdzero
@@ -38,6 +40,8 @@ if [ -d save_bed_serial ]; then
         echo "MISMATCH: save_bed/state.dat != save_bed_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_bed_serial not found (run ./Run.sh first)" >&2
 fi
 # 崖錐の溶食(§86.7)
 set -o pipefail
@@ -56,6 +60,8 @@ if [ -d result_talus1_serial ]; then
     else
         rc=1
     fi
+else
+    echo "WARNING: result_talus1_serial not found (run ./Run.sh first)" >&2
 fi
 # 窓版(rf_rc = 3 m)
 set -o pipefail
@@ -70,6 +76,8 @@ if [ -d save_rc_serial ]; then
         echo "MISMATCH: save_rc/state.dat != save_rc_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_rc_serial not found (run ./Run.sh first)" >&2
 fi
 # 支え方式(rf_fface = 0。柱の崩落)
 set -o pipefail
@@ -84,6 +92,8 @@ if [ -d save_face_serial ]; then
         echo "MISMATCH: save_face/* != save_face_serial/*" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_face_serial not found (run ./Run.sh first)" >&2
 fi
 # 張り出し版(rf_uc = 0.5 m。降雨 + 乾式侵食)
 set -o pipefail
@@ -98,6 +108,8 @@ if [ -d save_uc_serial ]; then
         echo "MISMATCH: save_uc/* != save_uc_serial/*" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_uc_serial not found (run ./Run.sh first)" >&2
 fi
 # 海セル版
 python3 "$sdir/make_init.py" --sea
@@ -113,5 +125,7 @@ if [ -d save_sea_serial ]; then
         echo "MISMATCH: save_sea/state.dat != save_sea_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_sea_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc

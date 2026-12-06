@@ -27,6 +27,8 @@ for c in $CASES; do
             echo "MISMATCH: save_$c/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

@@ -19,7 +19,7 @@ for c in d19 te; do
             rc=1
         fi
     else
-        echo "(Log_${c}_serial.txt not found: run ./Run.sh first for the serial comparison)"
+        echo "WARNING: Log_${c}_serial.txt not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

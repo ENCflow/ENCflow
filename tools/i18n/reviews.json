@@ -6044,11 +6044,11 @@
     {
       "source": "test/creep/README.md",
       "target": "test/creep/en/README.md",
-      "source_sha256": "f72c3f9002467fe92b1c10c51df673882cce6728b791c8c9250554dea5ef854d",
-      "target_sha256": "13ca2edc7b3c4280099da575617263f33c2ba34d39261b67b1cad5e7a7ac2960",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d2cd120a7460bbb3de9012ca2aec57609beeef132f3ae541ef6d8d18d94346a1",
+      "target_sha256": "9faded3df062211ef9f622e75ee8d41020bdb83a049f916d216c84a4298ecddb",
+      "reviewer": "Claude (Claude Code session; changed sentences on the serial copies compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/creep/figs/profile.png",
@@ -8015,11 +8015,11 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "734ef04299435655fd1423a81a3302891b35f1a125da3e1cdcae263a80cf5deb",
-      "target_sha256": "0f9335a606fb972c66e6d4ccff36f0d6e2e347062cbfdf3f62661bcbad8d8d6d",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d1779da7f4e8da7a0305ad65183c0dcaf1dde4c674e2a81225ea3c1cf77a1ffe",
+      "target_sha256": "0d3f82edd62334a47305b02e3d54820fed9a98f807f1dd3f2737b6bfa87c80cd",
+      "reviewer": "Claude (Claude Code session; changed sentence on the skipped serial comparison compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/rockfall/figs/rockfall.png",
@@ -8609,11 +8609,11 @@
     {
       "source": "test/stencil9/README.md",
       "target": "test/stencil9/en/README.md",
-      "source_sha256": "02e1f9b91fb562b17fd16f4e0b18e584c2df30cb9bf08a4021f4fd2a4ba5df20",
-      "target_sha256": "d5b1ee5bccc141e101ae7c2c183fb40767a48405362a7d86f2171d947fe3d81a",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "ad9f6aedaea4ea8aa5bbb8ea074f1913181bdf6bb5054f713a932dd702ca77b1",
+      "target_sha256": "57e37292d5082880b816c8529345b3689e904e70e45640c3f0d9975952bda0b8",
+      "reviewer": "Claude (Claude Code session; changed sentence on the skipped serial comparison compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/stencil9/figs/setup.png",

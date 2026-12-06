@@ -24,6 +24,8 @@ for c in off on; do
             echo "警告: save_$c/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
             echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

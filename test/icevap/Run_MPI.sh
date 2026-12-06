@@ -32,6 +32,8 @@ for tag in e f g; do
             echo "警告: config $tag の save/ が逐次ビルドと不一致(-Ofast の fast-math ビルド間差の" >&2
             echo "      可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
         fi
+    else
+        echo "WARNING: save_${tag}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 ndef=$(grep -c "(default)" Screen_mpi.log)

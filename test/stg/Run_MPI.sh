@@ -39,5 +39,7 @@ if [ -d result_serial ]; then
     cmp -s result_stg/Log.txt result_serial/Log_stg.txt \
         || { echo "ERROR: result_stg/Log.txt differs from the serial run" >&2; exit 1; }
     echo "  ok   Log.txt identical to the serial run (np=$NP)"
+else
+    echo "WARNING: result_serial not found (run ./Run.sh first)" >&2
 fi
 echo "=== stg verification PASS (np=$NP) ==="

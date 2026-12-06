@@ -30,5 +30,7 @@ if [ -d save_serial ]; then
             echo "警告: result/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc

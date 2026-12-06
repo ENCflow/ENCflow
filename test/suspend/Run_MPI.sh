@@ -25,6 +25,8 @@ if [ -d save_serial ]; then
         echo "MISMATCH: save/state.dat != save_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成 3・4: 等流の水路の平衡と適応
@@ -43,6 +45,8 @@ for tag in eq eq_ik; do
             echo "MISMATCH: save_$tag/state.dat != save_${tag}_serial/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: save_${tag}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

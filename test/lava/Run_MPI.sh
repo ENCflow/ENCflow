@@ -40,6 +40,8 @@ if [ -d save_serial ]; then
             echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
         fi
     done
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成2: Bingham 停止・固化
@@ -56,6 +58,8 @@ if [ -d save_ty_serial ]; then
             echo "警告: save_ty/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_ty_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成4: 塑性ドームの静止形(等方性)
@@ -72,6 +76,8 @@ if [ -d save_dome_serial ]; then
             echo "警告: save_dome/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_dome_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成4': 構成4 と同じ入力を流動の 4 近傍(lv_diagratio = 0)で計算する対照(既定は 8 近傍の 9 点。§99)
@@ -88,6 +94,8 @@ if [ -d save_dome4_serial ]; then
             echo "警告: save_dome4/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_dome4_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成5: 壁の前の溶岩だまりの固化
@@ -104,6 +112,8 @@ if [ -d save_wall_serial ]; then
             echo "警告: save_wall/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_wall_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成6: 固化した溶岩の下の土層の埋没
@@ -120,6 +130,8 @@ if [ -d save_bury_serial ]; then
             echo "警告: save_bury/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_bury_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成7: 静止した層の冷却(温度モード)
@@ -136,6 +148,8 @@ if [ -d save_cool_serial ]; then
             echo "警告: save_cool/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_cool_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成8: 熱の移流(温度モード・冷却なし)と等温の計算 8'
@@ -163,6 +177,8 @@ if [ -d save_adv_serial ]; then
             echo "警告: save_adv/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_adv_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成9: 冷えて止まる流れ(温度モード Q・4Q と等温の対照 Q・4Q。同じ体積)
@@ -183,6 +199,8 @@ if [ -d save_run_serial ]; then
             fi
         done
     done
+else
+    echo "WARNING: save_run_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成9n: 構成9 の温度モードの 2 本を ±1 mm の乱れのある斜面で(§97 の訂正)
@@ -203,6 +221,8 @@ if [ -d save_runnz_serial ]; then
             fi
         done
     done
+else
+    echo "WARNING: save_runnz_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成10: 熱の横断の数値拡散(0°・45° のシート流、1 次風上と MUSCL。§97)
@@ -223,6 +243,8 @@ if [ -d save_x0_serial ]; then
             fi
         done
     done
+else
+    echo "WARNING: save_x0_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成10d: 構成10 を流動の 8 近傍の 9 点(d = 1/3)で(§99)
@@ -243,6 +265,8 @@ if [ -d save_x0d_serial ]; then
             fi
         done
     done
+else
+    echo "WARNING: save_x0d_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成11: 谷の通水能の向きによる差(8 近傍の 9 点と塞がれた配分の振り替え。§99)
@@ -263,5 +287,7 @@ if [ -d save_ch0w1_serial ]; then
             fi
         done
     done
+else
+    echo "WARNING: save_ch0w1_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc
