@@ -236,8 +236,9 @@ make
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference との比較はしません。合否は `Check_berode.py` が判定します。項目 7・8 は `Screen.log` の台帳の行を読むので、
-同じディレクトリで `Run_MPI.sh` を 2 本同時に回すと実行の区切りが混ざり、誤判定になります(developer.md §84.17)。
+reference との比較はしません。合否は `Check_berode.py` が判定します。項目 7・8 は `Screen.log` の台帳の行を読みます。
+台帳の行はランクごとの値なので、MPI では同じ実行の行を合算します。同じディレクトリで `Run_MPI.sh` を 2 本同時に回すと
+実行の区切りが混ざり、誤判定になります(developer.md §84.17)。
 `Run.sh` は終了時の状態を `save_<構成>_serial/` に複製し、`Run_MPI.sh` は MPI の `state.dat`・`geomorph_rockfall.dat`
 がそれとバイト一致するかも比べます。
 

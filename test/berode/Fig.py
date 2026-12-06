@@ -60,7 +60,8 @@ def dz_of(tag):
 
 
 def ledgers():
-    """Screen.log の台帳(bank erosion moved・rockfall moved)を構成ごとに読む(Check_berode.py と同じ)。"""
+    """Screen.log の台帳(bank erosion moved・rockfall moved)を構成ごとに読む(Check_berode.py と同じ)。
+    台帳の行はランク局所の値なので、同じ実行の行をすべて合算する(逐次は 1 行)。"""
     lb, lr, cur = {}, {}, None
     for line in open(os.path.join(HERE, 'Screen.log'), encoding='utf-8', errors='replace'):
         m = re.search(r'reading list_sysparam in param_(\w+)\.txt', line)
@@ -73,10 +74,7 @@ def ledgers():
         m = re.search(r'rockfall moved\s+([0-9.Ee+-]+)\s*m3', line)
         if m and cur:
             lr.setdefault(cur, []).append(float(m.group(1)))
-
-    def total(v):
-        return v[0] if len(set(v)) == 1 else sum(v)
-    return {k: total(v) for k, v in lb.items()}, {k: total(v) for k, v in lr.items()}
+    return {k: sum(v) for k, v in lb.items()}, {k: sum(v) for k, v in lr.items()}
 
 
 def setup():

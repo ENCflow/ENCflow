@@ -5585,11 +5585,11 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "aba4790d2a1399e2aeba49e77d842ff5cc1b0832aece0c8ab6d2d6891fbce36e",
-      "target_sha256": "c486d65f20b58aa1d733b2de2919ba8f1f4bccd43a1e9513492345204ff95fdb",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "21ba768a4e030465416683be62577a0130c30f437704d54f66425fc9c0202d9a",
+      "target_sha256": "c21c8cec5087c56af0e7ab2231000593d725de4cc5554a84d1f47e01dc494650",
+      "reviewer": "Claude (Claude Code session; changed sentence on summing the MPI ledger lines compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "test/berode/figs/result.png",
