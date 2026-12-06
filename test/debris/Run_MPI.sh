@@ -23,6 +23,8 @@ if [ -d save_serial ]; then
         echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
         echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成2: 江頭則
@@ -37,6 +39,8 @@ if [ -d save_eg_serial ]; then
     else
         echo "警告: save_eg/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_eg_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成3: 高橋・中川則
@@ -51,6 +55,8 @@ if [ -d save_tk_serial ]; then
     else
         echo "警告: save_tk/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_tk_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成4: 構成3 + 間隙水連行(f_dbwet=1)
@@ -65,6 +71,8 @@ if [ -d save_tkwet_serial ]; then
     else
         echo "警告: save_tkwet/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_tkwet_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成5: 構成1 + 掃流砂(土石流 E-D の後のハロ交換の回帰検定。developer.md §28.13)。
@@ -99,6 +107,8 @@ if [ -d save_fluv_serial ]; then
     else
         echo "警告: save_fluv/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_fluv_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成6: 構成1 + 地下水計算と併用する間隙水(f_dbwet=2)
@@ -113,6 +123,8 @@ if [ -d save_gw_serial ]; then
     else
         echo "警告: save_gw/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_gw_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成8: 構成6 の間隙水を f_dbwet=3(保持水の授受)にし、初期地下水 gw_sat0 を置く(developer.md §28.17)
@@ -128,6 +140,8 @@ if [ -d save_gw3_serial ]; then
     else
         echo "警告: save_gw3/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_gw3_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成7: 斜面等流の平衡濃度(水路は 300 行。developer.md §28.15)
@@ -143,6 +157,8 @@ if [ -d save_eq_serial ]; then
     else
         echo "警告: save_eq/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_eq_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成 9・10: 高橋・中川則(f_dbed = 3)への追加(developer.md §28.18)。設定は make_tk.py が書く
@@ -157,6 +173,8 @@ for c in $(python3 "$sdir/make_tk.py" list); do
         else
             echo "警告: save_$c/state.dat が逐次ビルドと不一致(同上)" >&2
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 python3 "$sdir/Check_debris_tk.py" rate save_tk_un_a save_tk_un_b || rc=1

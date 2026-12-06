@@ -51,6 +51,8 @@ for d in result result_sink result_rain result_lat result_lata result_surf resul
         else
             rc=1
         fi
+    else
+        echo "WARNING: ${d}_serial not found (copy the serial ${d}/ to ${d}_serial/ to compare the bil fields)" >&2
     fi
 done
 

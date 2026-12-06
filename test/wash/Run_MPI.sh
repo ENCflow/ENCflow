@@ -23,5 +23,7 @@ if [ -d save_serial ]; then
         echo "MISMATCH: save/state.dat != save_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc

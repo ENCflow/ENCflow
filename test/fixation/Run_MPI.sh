@@ -47,6 +47,8 @@ for c in off on weak decay rough susp_off susp_on susp_on2; do
                 rc=1
             fi
         done
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

@@ -33,6 +33,8 @@ for c in kb1 kb2 fix0 fix1 slump slump0; do
                 rc=1
             fi
         done
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

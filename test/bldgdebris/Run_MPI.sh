@@ -23,6 +23,8 @@ compare_serial() {
                 echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
             fi
         done
+    else
+        echo "WARNING: ${sdir_saved}_serial not found (run ./Run.sh first)" >&2
     fi
 }
 

@@ -28,6 +28,8 @@ if [ -d result_serial ]; then
     else
         rc=1
     fi
+else
+    echo "WARNING: result_serial not found (run ./Run.sh first)" >&2
 fi
 
 exit $rc

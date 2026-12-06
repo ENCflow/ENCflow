@@ -71,6 +71,8 @@ for d in save_cover save_cover_dtg save_cover_mf save_pluck save_pluck_mf5 save_
                 rc=1
             fi
         done
+    else
+        echo "WARNING: ${d}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 for d in result_steep_s020_od3 result_sheet_d45_od3; do
@@ -83,6 +85,8 @@ for d in result_steep_s020_od3 result_sheet_d45_od3; do
                 rc=1
             fi
         done
+    else
+        echo "WARNING: ${d}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 

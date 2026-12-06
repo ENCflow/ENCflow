@@ -23,6 +23,8 @@ if [ -d save_serial ]; then
         echo "MISMATCH: save/state.dat != save_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # クリープ併用(帯界面のハロ。developer.md §19.9)
@@ -38,6 +40,8 @@ if [ -d save_creep_serial ]; then
         echo "MISMATCH: save_creep/state.dat != save_creep_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_creep_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 深さ依存クリープ併用(供給側の近傍の sd も読む。developer.md §89.8)
@@ -53,5 +57,7 @@ if [ -d save_creep_hs_serial ]; then
         echo "MISMATCH: save_creep_hs/state.dat != save_creep_hs_serial/state.dat" >&2
         rc=1
     fi
+else
+    echo "WARNING: save_creep_hs_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc
