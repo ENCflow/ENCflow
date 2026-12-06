@@ -260,8 +260,9 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ```
 
 There is no comparison with a reference. `Check_berode.py` judges pass or fail. Criteria 7 and 8 read the ledger lines
-of `Screen.log`, so running two `Run_MPI.sh` at the same time in the same directory mixes the run blocks and gives a
-wrong judgement (developer.md §84.17). `Run.sh` copies the final states to `save_<configuration>_serial/`, and
+of `Screen.log`. Each rank prints its own ledger lines, so under MPI the lines of one run are summed. Running two
+`Run_MPI.sh` at the same time in the same directory mixes the run blocks and gives a wrong judgement (developer.md
+§84.17). `Run.sh` copies the final states to `save_<configuration>_serial/`, and
 `Run_MPI.sh` also checks that the MPI `state.dat` and `geomorph_rockfall.dat` are byte-identical to them.
 
 | File | Contents |
