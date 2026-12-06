@@ -112,7 +112,7 @@
 - [00bg](handoff/00bg.md) 非静水圧の Jacobi(nh_solver = 1)に底面勾配項(f_nh_slope = 1)を重ねると最初のステップで止まる
 - [00bh](handoff/00bh.md) ユーザーガイドの日付の付いた注記を、各章の「結果が変わった変更」の表にそろえる(2026-12-05 提案。方針は未合意で保留)
 - [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
-- [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定にするかの議論、クーラン数の警告、段波、確かめていない組み合わせ
+- [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
 - [00bl](handoff/00bl.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 旧互換 STG の同じ型の漏れ・機械検査・v3.0.0 のリリースノート
 - [00bm](handoff/00bm.md) 弱く砕ける波状段波: 非静水圧のまま波の山の砕波を渦粘性で減衰させる案(砕波スイッチの置き換え。developer.md §165 の案 C)

@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "de0436a1bcd869151b3da2ae8ba8a144b26e8b67fd2fa1285606b444079e2512",
-      "target_sha256": "13ced3aaa0405b9ef2e1cb1ec2b4672357a6e52479b06c90d26f115b8a6acdaa",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
+      "source_sha256": "ef0b51e2ad729ccc33eeb383b945d431ee84257c5a30ea15abffdf33a593496e",
+      "target_sha256": "8e53c038af2bf395a84e9fd9e436cf553076f9494fa5133625f16ec470307ded",
+      "reviewer": "Claude (Claude Code session; §6 warning item, test/timecenter in the checked-range item, §7, the parameter row and one row of the §11 table compared line by line; the rest unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-06"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "58b9f02bab366559ca26157372ca04bc15243c6b80528c9ffddb6eda297fd7d2",
-      "target_sha256": "faad364b32007a0efa3fdd3e999ee360558c9f5798ba201e7950138b6f58c724",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
+      "source_sha256": "4b05b950ec7f831e43c4e882772217307a854984f2f0bbe9479812e3aca23123",
+      "target_sha256": "afcb76c81b0624132139dabecec99601ec975eb9aefb4235d044d1ec9c0a4098",
+      "reviewer": "Claude (Claude Code session; the sentence on the Courant-number warning and the f_time_center row compared; the rest unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-06"
     },
@@ -716,11 +716,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "900289194271ed6c3568d1500c3f98193537e7e365be843e970e5c18e0c7016c",
-      "target_sha256": "3227a4cb77ae64e6f228c8d5135cca787f113b916db43308dc3d58c1d8b72e67",
-      "reviewer": "Claude (Claude Code session; commented-out entry f_time_center added: value, identifier and commented-out state identical, comment translated and compared with the Japanese master)",
+      "source_sha256": "586bd5a5a721c1a15c67a240e98628c3ab380292e47ec97060dbab58a94cc6ff",
+      "target_sha256": "e1e9e513670d423785f1268419e68cb3169e2857c49abffc4452a4c72a14cf46",
+      "reviewer": "Claude (Claude Code session; comment of f_time_center only; values, identifiers and commented-out state unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-06"
     },
     {
       "source": "examples/List_samples/list_evap.txt",

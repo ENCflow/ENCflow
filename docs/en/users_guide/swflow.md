@@ -108,14 +108,15 @@ The default time integration takes the advective terms and the edge depths of th
 the step, so the height of a wave travelling on a current, or of a large-amplitude wave (a solitary wave, the leading
 wave of an undular bore), changes in proportion to the time step. `f_time_center = 1` takes these two at the half step
 and removes that error. Keep the Courant number at 0.5 or below (above it, a computation of supercritical flow with weak
-friction can diverge and stop; aim at 0.4 or below in supercritical flow). The position and height of a bore (hydraulic
+friction can diverge and stop; aim at 0.4 or below in supercritical flow. If any step exceeds 0.5, a warning is written
+to the standard error output). The position and height of a bore (hydraulic
 jump) do not improve ([§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme)).
 
 | Parameter | Default | Meaning (details in the § of [the explanation](encgrid.md)) |
 |---|---|---|
 | f_adaptive_runge | 1 | adaptive Runge-Kutta: only edges whose flux leaves the band are recomputed with four RK stages (the advection term stays at time level n) (§6) |
 | p_adprunge_thresh | 1.5 | threshold thr of the recomputation (1.1 or more; smaller values recompute more edges. Accuracy is better gained by reducing dt) (§6) |
-| f_time_center | 0 | time centering. 1: take the advective terms and the edge depths of the continuity equation at the half step, by extrapolation from the values of the previous step (the height of waves on a current and of large-amplitude waves no longer changes in proportion to the time step). Needs f_advection_scheme = 2 or 3 and f_govequation = 0. Keep the Courant number at 0.5 or below (§6) |
+| f_time_center | 0 | time centering. 1: take the advective terms and the edge depths of the continuity equation at the half step, by extrapolation from the values of the previous step (the height of waves on a current and of large-amplitude waves no longer changes in proportion to the time step). Needs f_advection_scheme = 2 or 3 and f_govequation = 0. Keep the Courant number at 0.5 or below (a warning is given above it; §6) |
 
 **Flux and stabilization**
 
