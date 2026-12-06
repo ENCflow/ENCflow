@@ -104,8 +104,9 @@ ok = ok and g5
 # (6)〜(8) 崩落土塊(f_rockfall の河岸モード)
 import re
 # 台帳は Screen.log の各実行(「reading list_sysparam in param_<tag>.txt」で区切る)から
-# 取る。MPI ではランク局所の値をランクごとに印字するので、同じ実行の行を合算する
-# (全ランクが同じ値なら 1 つ = 全域値か単一ランク)
+# 取る。台帳の行はランク局所の値で、MPI では各ランクが「WARNING (rank N):」を付けて 1 行ずつ
+# 印字する(逐次は 1 行)ので、同じ実行の行を合算する。値が同じ行も別のランクの分なので足す
+# (対称な 2 つの帯の np = 2 では、両ランクが同じ値を印字する)
 lb, lr, cur = {}, {}, None
 for line in open("Screen.log", encoding="utf-8", errors="replace"):
     m = re.search(r"reading list_sysparam in param_(\w+)\.txt", line)
@@ -114,9 +115,8 @@ for line in open("Screen.log", encoding="utf-8", errors="replace"):
     if m and cur: lb.setdefault(cur, []).append(float(m.group(1)))
     m = re.search(r"rockfall moved\s+([0-9.Ee+-]+)\s*m3", line)
     if m and cur: lr.setdefault(cur, []).append(float(m.group(1)))
-def total(v): return v[0] if len(set(v)) == 1 else sum(v)
-vbank = {k: total(v) for k, v in lb.items()}
-vrock = {k: total(v) for k, v in lr.items()}
+vbank = {k: sum(v) for k, v in lb.items()}
+vrock = {k: sum(v) for k, v in lr.items()}
 for tag in ("slump", "slump0"):
     dz, ident = load(tag)
     sum_dz = sum(sum(r) for r in dz)
