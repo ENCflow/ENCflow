@@ -6,9 +6,10 @@
 
 配置図は param.txt、地形の式(Fission.py の z_of = src/user_geoinfo.f90 の shelf_slope)、孤立波の式
 (src/user_initial.f90 の solitary_profile: x0 = 50 m)から描く。fission.png は ./Run.sh の結果(result/。
-非静水圧、底面勾配項あり)の水深分布の中央行とプローブを読み、比較の構成の結果 result_v1/(./encflow
-param_v1.txt。勾配項なし)、result_h/(./encflow param_h.txt。静水圧)、result_hc0/(param.txt の
-f_hcap_upwind を 0 にした計算。作り方は README の「実行」の節)があれば重ねる(なければその系列を描かない)。
+非静水圧、底面勾配項あり、エッジ水深は両側平均)の水深分布の中央行とプローブを読み、比較の構成の結果
+result_v1/(./encflow param_v1.txt。勾配項なし)、result_h/(./encflow param_h.txt。静水圧)、result_hc1/・
+result_hc2/(param.txt の f_hcap_upwind を 1・2 にした計算。作り方は README の「実行」の節)があれば重ねる
+(なければその系列を描かない)。
 理論は KdV のソリトン分裂(棚の上の波の数と高さ)と Green の法則。result_log.png は result/Log.txt を
 reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差)。
 計算本体の外。numpy・matplotlib。
@@ -33,7 +34,10 @@ XS1, XS2 = 120.0, 130.0                  # 斜面の区間(shelf_slope と対)
 RUNS = [('result', 0, '-', T('非静水圧、勾配項あり(param.txt)', 'NH with slope terms (param.txt)')),
         ('result_h', 1, '-', T('静水圧(param_h.txt)', 'hydrostatic (param_h.txt)')),
         ('result_v1', 2, (0, (4, 2)), T('非静水圧、勾配項なし(param_v1.txt)', 'NH without slope terms (param_v1.txt)')),
-        ('result_hc0', 3, '-', T('非静水圧、エッジ水深が両側平均(f_hcap_upwind = 0)', 'NH, edge depth = two-sided mean (f_hcap_upwind = 0)'))]
+        ('result_hc1', 3, '-', T('非静水圧、エッジ水深を上流側水深で頭打ち(f_hcap_upwind = 1)',
+                                 'NH, edge depth capped by the upwind depth (f_hcap_upwind = 1)')),
+        ('result_hc2', 4, (0, (1, 1.5)), T('非静水圧、エッジ水深が上流側水深(f_hcap_upwind = 2)',
+                                          'NH, edge depth = upwind depth (f_hcap_upwind = 2)'))]
 
 
 def param(path):
@@ -216,7 +220,7 @@ def fission():
         off = -1.25 * n
         a.axhline(off, color=F.GRID, lw=0.6, zorder=0)
         a.plot(x, eta / A0 + off, color=F.SERIES[0], lw=1.0)
-        F.note(a, 398, off + 0.2, 't = %.0f s' % t, ha='right', va='bottom', color=F.TEXT)
+        F.note(a, 2, off + 0.2, 't = %.0f s' % t, ha='left', va='bottom', color=F.TEXT)
     F.note(a, (XS1 + XS2) / 2, 1.35, T('斜面', 'slope'), ha='center', va='bottom', color=F.TEXT)
     a.set_xlim(0, 400)
     a.set_ylim(-1.25 * (len(shown) - 1) - 0.5, 1.75)

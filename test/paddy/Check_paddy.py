@@ -658,7 +658,7 @@ def check_b_over(res):
     check_ledger(rows)
 
 
-def check_b_even(res, efile, e0_out, levee_in_expected):
+def check_b_even(res, e0_out, levee_in_expected):
     """閉じた領域で区画の外(水位 e0_out)から区画へ水が入り、水位がそろう(水位 = 体積の保存から決まる値)"""
     nx, ny = 20, 20
     rows = read_csv(os.path.join(res, "paddy.csv"))
@@ -853,8 +853,8 @@ def check_wq_tw(res):
     """双方向の逆流: 地表の水だけが水田に入るので、タンクの濃度 = 地表の初めの濃度(初めの地表の質量 / 地表の水の
     量。畦畔より下の水は水田でない面積だけにあるので (1 − 0.6) × 0.15 × 8000 m3)。閉じた箱の質量は一定。
     初めの地表の質量は m_wq が wq_c0 × h(矩形の換算)で置くので、初めの濃度は wq_c0 × h / vh = 12.5 mg/L に
-    なる(水質の初期濃度の既知の簡略化。ユーザーガイドの田んぼダムの章「水質との併用」)。検定はこの換算に
-    よらないよう、初めの質量から濃度を求める"""
+    なる(水質の初期濃度の既知の簡略化。ユーザーガイドの水田貯留と田んぼダムの章の「適用範囲と併用の制限」の
+    「水質との併用の限界」)。検定はこの換算によらないよう、初めの質量から濃度を求める"""
     w = read_csv(os.path.join(res, "wq.csv"))
     m0 = w[0]["mass_surface_g"]
     c0 = m0 / ((1.0 - 0.6) * 0.15 * 8000.0)
@@ -920,6 +920,7 @@ def check_wq_b(res):
     w = wq_closure(res, 10.0 * 0.28 * 2500.0)
     if not w[-1]["out_paddy_perc_g"] > 0.0:
         fail("no substance left with the percolation")
+    ok("substance leaves with the percolation (%.4f g)" % w[-1]["out_paddy_perc_g"])
 
 
 
@@ -1282,9 +1283,9 @@ def main():
     elif cmd == "b_over":
         check_b_over(sys.argv[2])
     elif cmd == "b_back":
-        check_b_even(sys.argv[2], "b_back_e.txt", 0.20, False)
+        check_b_even(sys.argv[2], 0.20, False)
     elif cmd == "b_ext":
-        check_b_even(sys.argv[2], "b_ext_e.txt", 0.40, True)
+        check_b_even(sys.argv[2], 0.40, True)
     elif cmd == "b_bank":
         check_b_bank(sys.argv[2])
     elif cmd == "b_chain":

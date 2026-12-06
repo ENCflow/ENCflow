@@ -510,8 +510,8 @@ a_e = a^{*}_e + \frac{\phi_n - \phi_c}{L_k} + (\phi_c + \phi_n)\,\sigma_e,
 (which reduces to $`\beta D a`$ on a flat bed). The operator becomes
 non-symmetric, so CG solves the flat part and iterates the slope terms by
 Picard, about doubling the iteration count. On a 1:20 slope and shelf
-([test/nhshelf](../../../test/nhshelf/en/README.md)) the difference from Version 1 is about 1% (1.1% on the
-leading crest), so the default is 0; it is a research option for abrupt
+([test/nhshelf](../../../test/nhshelf/en/README.md)) the difference from Version 1 is about 6% on the leading
+crest (2% on the second crest), so the default is 0; it is a research option for abrupt
 bathymetry (shelf edges, submarine landslides).
 
 **Moving-bottom acceleration term.** When the bottom moves (landslide
@@ -666,6 +666,10 @@ Points to note and limitations:
   and of waves of large amplitude (solitary waves, the leading wave of an undular bore with a Froude number above
   1.2) (§7; when wave heights are read, compare with a run with half the time step, or use the time centering
   `f_time_center = 1` as well).
+- **Edge depth**: for dispersive waves without breaking or bores (soliton fission on shelves and slopes, for example),
+  use the two-sided mean, `f_hcap_upwind = 0`. The default 1 (the mean capped by the upwind depth) and 2 (the upwind
+  depth) trim narrow waves by numerical diffusion (in [test/nhshelf](../../../test/nhshelf/en/README.md) the leading crest
+  grows past the KdV prediction with 0 and decays on the shelf with 1 and 2). With breaking or bores, 2 is required (§6).
 - **Bores (dam break, sudden gate opening, the front of a tsunami running up a river)**: the breaking switch replaces
   the place where it acts with a hydrostatic bore. The front of a hydrostatic bore keeps meeting the surface-slope
   criterion, so once the switch acts it does not release. Starting from a step in the initial water level, it acts at
@@ -737,7 +741,7 @@ defaults is given here.
 | nh_break_alpha / nh_break_beta | 0.6 / 0.3 | thresholds of detector 1 (surface rise rate) | **literature value** SWASH defaults[^smit13] |
 | nh_break_fr | 0.6 | threshold of detector 2 (Froude number) | **empirical** |
 | nh_break_visc | 0 (reference 1.44) | breaking eddy-viscosity coefficient $`\delta_b^2`$ | **literature value** $`\delta_b = 1.2`$ → 1.44[^kennedy00]; $`R/H`$ = 0.46 in a recorded calculation of [test/nhbreak](../../../test/nhbreak/en/README.md) (experimental law 0.42; §6) |
-| f_nh_slope | 0 | bottom-slope terms (Version 2) | **verification case** about 1% difference from Version 1 in [test/nhshelf](../../../test/nhshelf/en/README.md); off by default because the iterations double (§7) |
+| f_nh_slope | 0 | bottom-slope terms (Version 2) | **verification case** about 6% difference from Version 1 on the leading crest in [test/nhshelf](../../../test/nhshelf/en/README.md); off by default because the iterations double (§7) |
 | f_nh_bottom | 0 | moving-bottom acceleration term | **verification case** leading wave height 4.8% above the exact solution in [test/nhbottom](../../../test/nhbottom/en/README.md) (+17% without); off by default since it acts only when the bottom moves (§7) |
 | f_nh_advection | 0 | advective terms of the vertical acceleration | **verification case** in [test/nhcurrent](../../../test/nhcurrent/en/README.md) the measured wavenumbers agree with the relation of the frame moving with the current to −0.06% with the current and −1.1% against it (+1.2% and −5.9% without); the solitary wave $`a/H = 0.28`$ of [test/nhsolitary](../../../test/nhsolitary/en/README.md) is only 0.15–0.42% slower than $`\sqrt{g(H+a)}`$ (0.9–1.2% without); off by default because the growth of waves of large amplitude caused by the time step becomes 1.2–1.5 times as large and the wavenumber of a wave travelling with the current moves away from the exact dispersion relation (§7) |
 | nh_adv_gmax | 0.5 | limit on the vertical acceleration produced by the advective terms (multiple of the gravitational acceleration) | **numerical** five times the value inside a solitary wave (0.10 for $`a/h_0 = 0.75`$), so it does not act on waves, and it suppresses the grid-scale spikes at a step in the initial water level and at wall corners; in the straight flume of [examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md) the first wave differs by no more than 0.06 among 0.25, 0.5, 1 and no limit (§7) |
@@ -750,7 +754,7 @@ in the READMEs):
 | [nhwave](../../../test/nhwave/en/README.md) / [nhwave_nh](../../../test/nhwave_nh/en/README.md) | standing waves in a closed basin | hydrostatic numerical dispersion < 1%; non-hydrostatic periods within 0.12% of theory (middle row; $`kH`$ = 0.25–2) |
 | [nhsolitary](../../../test/nhsolitary/en/README.md) | propagation of a solitary wave | after 60 s the shape RMS is 3.3%; the speed is +0.08% from the solitary-wave formula of the one-layer model (§2) (−0.12% for $`a/H`$ = 0.28, which is 1.2% slower than $`\sqrt{g(H+a)}`$; with `f_nh_advection = 1` it is only 0.42% slower, and the growth of the crest caused by the time step is 1.2–1.5 times as large; with `f_time_center = 1` the growth caused by the time step is gone); hydrostatic turns into a bore |
 | [nhbore](../../../test/nhbore/en/README.md) | undular bore splitting from a step | the leading wave grows monotonically and exceeds the KdV asymptote $`2a`$[^gurevich74] ($`2.01a`$ in the fully nonlinear theory[^el06]) ($`2.03a`$ at 90 s for $`a/H`$ = 0.1, $`2.57a`$ for 0.2); the continuing growth is caused by the time step: $`2.28a`$ and $`2.17a`$ with half and a quarter of the time step for 0.2, and $`2.09a`$ extrapolated to a zero time step ($`2.68a`$, $`2.15a`$ and $`2.00a`$, and $`1.91a`$ extrapolated, with `f_nh_advection = 1`); with `f_time_center = 1` it does not keep growing and peaks at $`2.04a`$ ($`2.06a`$ with half the time step; $`1.87a`$ with `f_nh_advection = 1` as well); the speed is 1.2% below the asymptote |
-| [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the regression setting (`f_hcap_upwind = 2`) the leading crest decays and does not reach the KdV 0.172 m; hydrostatic gives a bore with 1 crest |
+| [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the two-sided mean edge depth (`f_hcap_upwind = 0`) the leading crest grows to 0.204 m (KdV: 0.172 m); it decays with 1 and 2; hydrostatic gives a bore with 1 crest |
 | [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1%; in the configurations with `f_time_center = 1` the factor of the amplitude over 40 m stays within 0.1% when the time step is halved |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
 | [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (0.9% above the model's linear theory); the acceleration term matters in the near field of the landslide |

@@ -7,8 +7,8 @@
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
 export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列。
-                       # wq.csv の第4列 in_map_g はこのケースでは恒等 0)
+export SKIPCOLS=6      # 検査対象外とする列番号(空白で区切った 6 番目のトークン。Log では
+                       # Runge 列、wq.csv では in_gwc_g の列で、このケースでは恒等 0)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_gwseep.py closure result/wq.csv || exit 1

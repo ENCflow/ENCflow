@@ -5,7 +5,7 @@
            ./Dispersion.py --quick    h0=8 だけ
   出力:    scan/<case>/ に各ケースの結果、Dispersion_result.md に表
 
-  計測: プローブ 1(南西隅 = 腹)の h(t) − H のゼロ交差時刻を線形回帰して周期 T を求める。
+  計測: プローブ 1(北西隅 = 腹)の h(t) − H のゼロ交差時刻を線形回帰して周期 T を求める。
   比較: T_cont(連続・静水圧 √(gH)k)、T_ENC(8 近傍 ENC の半離散固有値 Λ。壁つき格子の
         Rayleigh 商)、T_ENC+FB(前進後退 Euler の時間離散化込み)、T_NH(1 層 NH の目標
         ω² = gHΛ/(1+βΛ))、T_exact(ω² = gk tanh kH)。

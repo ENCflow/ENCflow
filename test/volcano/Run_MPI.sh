@@ -26,6 +26,8 @@ if [ -d save_serial ]; then
         echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
         echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成2: τ_y 一定停止応力
@@ -40,5 +42,7 @@ if [ -d save_ty_serial ]; then
     else
         echo "警告: save_ty/state.dat が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_ty_serial not found (run ./Run.sh first)" >&2
 fi
 exit $rc

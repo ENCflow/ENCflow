@@ -2,7 +2,7 @@
 # slide: MPI 実行(N ランク)+ 検定 + 逐次 save とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # 構成1(release)・構成2(f_slide)・構成3(f_slide=2 診断)・構成4(保持水の授受と初期地下水。
-# 飽和・乾燥の 2 つ)・構成5〜8(斜面安定判定の選択子。make_fs.py の 24 ケース)を実行・比較する
+# 飽和・乾燥の 2 つ)・構成5〜8(斜面安定判定の選択子。make_fs.py の 22 ケース)を実行・比較する
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -25,6 +25,8 @@ if [ -d save_serial ]; then
         echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
         echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 set -o pipefail
@@ -47,6 +49,8 @@ if [ -d save_fs_serial ]; then
             echo "警告: result/$f が逐次ビルドと不一致(同上)" >&2
         fi
     done
+else
+    echo "WARNING: save_fs_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成3(param_fs2.txt): f_slide=2 判定のみ(Fs 危険度マップ)
@@ -66,6 +70,8 @@ if [ -d save_fs2_serial ]; then
     else
         echo "警告: result_fs2/Fs9999.txt が逐次ビルドと不一致(同上)" >&2
     fi
+else
+    echo "WARNING: save_fs2_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成4(param_wet.txt): 飽和した土層の瞬時流動化と保持水の授受(developer.md §28.17)と、
@@ -86,6 +92,8 @@ for c in wet wetdry; do
         else
             echo "警告: save_$c/state.dat が逐次ビルドと不一致(同上)" >&2
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 
@@ -106,6 +114,8 @@ for c in $(python3 "$sdir/make_fs.py" list); do
             ndiff=$((ndiff + 1))
             echo "警告: $c の state.dat か Fs0001.bil が逐次ビルドと不一致(同上)" >&2
         fi
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 echo ""

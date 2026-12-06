@@ -914,6 +914,13 @@ module m_geomorph
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
     end subroutine
+    ! 細粒分の利用可能率 f = min(1, sf / min(L_a, sd))(浮遊砂の浸食・掃流砂への同伴・
+    ! 斜面浸食が共用。実装は m_geomorph_fines。§84.10・§84.20)
+    module pure function fines_avail(fin, sf, sd) result(f)
+      type(t_fines), intent(in) :: fin
+      real, intent(in) :: sf, sd
+      real :: f
+    end function
     ! 混合粒径(m_geomorph_bedmix。§84.19、docs/mixed_sediment_plan.md)。無効時は呼ばない
     module subroutine init_bedmix(gm, p, g, s, b, list)
       type(t_geomorph), intent(inout) :: gm

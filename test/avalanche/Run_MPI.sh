@@ -22,6 +22,8 @@ if [ -d save_serial ]; then
         echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
         echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
     fi
+else
+    echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
 fi
 
 # 構成 2〜5(一様な斜面)とリスタートの往復
@@ -52,6 +54,8 @@ for k in sh0 shm shh sht; do
         else
             echo "警告: save_$k が逐次ビルドと不一致($nd ファイル。-Ofast の fast-math ビルド間差の可能性 — §28.3)" >&2
         fi
+    else
+        echo "WARNING: save_${k}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

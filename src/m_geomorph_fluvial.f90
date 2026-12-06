@@ -352,8 +352,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
                 ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
                 ! (§84.3。t̂ = (ū, v̄)/vve、n̂ = (−v̄, ū)/vve = 左法線、
-                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z は両セルの
-                ! 中央差分勾配の平均)。水の法線流速がゼロのエッジでも横断
+                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z のリンク方向
+                ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
                 ! 流砂が通るため、入口条件は補正後の dirp で判定する
                 if (gm%flv%f_dir) then
                   ubar = (s%u(i,j) + s%u(in,jn)) / 2
@@ -667,8 +667,8 @@ subroutine calc_fluvial_te(gm, p, g, s, dts)
                 ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
                 ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
                 ! (§84.3。t̂ = (ū, v̄)/vve、n̂ = (−v̄, ū)/vve = 左法線、
-                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z は両セルの
-                ! 中央差分勾配の平均)。水の法線流速がゼロのエッジでも横断
+                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z のリンク方向
+                ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
                 ! 流砂が通るため、入口条件は補正後の dirp で判定する
                 if (gm%flv%f_dir) then
                   ubar = (s%u(i,j) + s%u(in,jn)) / 2
@@ -1003,8 +1003,8 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
                 ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
                 ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
                 ! (§84.3。t̂ = (ū, v̄)/vve、n̂ = (−v̄, ū)/vve = 左法線、
-                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z は両セルの
-                ! 中央差分勾配の平均)。水の法線流速がゼロのエッジでも横断
+                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z のリンク方向
+                ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
                 ! 流砂が通るため、入口条件は補正後の dirp で判定する
                 if (gm%flv%f_dir) then
                   ubar = (s%u(i,j) + s%u(in,jn)) / 2
@@ -1388,8 +1388,8 @@ subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
                 ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
                 ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
                 ! (§84.3。t̂ = (ū, v̄)/vve、n̂ = (−v̄, ū)/vve = 左法線、
-                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z は両セルの
-                ! 中央差分勾配の平均)。水の法線流速がゼロのエッジでも横断
+                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z のリンク方向
+                ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
                 ! 流砂が通るため、入口条件は補正後の dirp で判定する
                 if (gm%flv%f_dir) then
                   ubar = (usc + usn) / 2
@@ -1830,13 +1830,13 @@ module subroutine apply_edge_flux(gm, g, s, dts)
           nlim = nlim + 1
         end if
         ! 河床の細粒分の帳簿(§84.10): このセルの流出に占める細粒分の割合 ff。
-        ! 交換層の組成 min(1, sf/L_a) から始め、細粒分の流出 <= sf、粗粒分の
+        ! 交換層の組成 min(1, sf/min(L_a, sd)) から始め、細粒分の流出 <= sf、粗粒分の
         ! 流出 <= sd − sf を満たす範囲に入れる(流出の総厚 tout <= sd は供給量
         ! 制限が保証するので両立する区間は空でない)
         if (have_sf) then
           ff = 0.0
           if (s%sf(i,j) > 0.0) then
-            ff = min(1.0, s%sf(i,j) * gm%fin%lainv)
+            ff = fines_avail(gm%fin, s%sf(i,j), s%sd(i,j))
             tout = vout * gm%flv%fdon(i,j) * dts * gm%wrk%ainv * winv * gm%poroi
             if (tout > 0.0) then
               ff = min(ff, s%sf(i,j) / tout)

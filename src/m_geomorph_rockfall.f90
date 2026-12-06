@@ -9,9 +9,9 @@
 !         (rf_hc)を超えた分 excess について、1 更新に relax·excess/2/8 の
 !         高さを高い側から低い側へ移す(安息角崩落 calc_repose と同じ数値形。
 !         8 方向同時でも合計は relax·excess_max/2 以下 = 行き過ぎなし)。
-!         窓の半径 r_c(rf_rc)> 0 なら、自由面の高さは「nint(r_c/Δx) セルの
-!         正方形窓内の最低点との落差 H_w」で測り(3×3 の min フィルタをハロ交換
-!         しながら反復 = MPI 安全。Δx に依らない限界高さ)、崖錐の安息角より急な
+!         窓の半径 r_c(rf_rc)> 0 なら、自由面の高さは「半幅 n = nint(r_c/Δx) セル
+!         ((2n + 1) × (2n + 1) セル)の正方形窓内の最低点との落差 H_w」で測り(3×3 の min フィルタを
+!         ハロ交換しながら n 回反復 = MPI 安全。Δx に依らない限界高さ)、崖錐の安息角より急な
 !         エッジで H_w > H_c の超過分(そのエッジの安息角超過を上限)を移す。
 !         崖が何セルにもまたがる細かい格子でも、面全体が崩落の対象になる。
 !     (2) 崖錐: 低い側に移った体積は崖錐の厚さ ht(s%ht。出力 Ht)として積む。
@@ -112,8 +112,9 @@ module subroutine init_rockfall(gm, p, g, s, list)
     gm%rf%npass = max(1, nint(list%rf_rc / min(g%dx, g%dy)))
     allocate(gm%rf%zmin(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(gm%rf%zt(dcp%ish:dcp%ieh, dcp%js:dcp%je), source = 0.0)
-    call par_info("geomorph: rockfall free-face height over a window of " // itoa(gm%rf%npass) &
-                  // " cells (rf_rc = " // rtoa(list%rf_rc) // " m)")
+    call par_info("geomorph: rockfall free-face height over a window of " // itoa(2*gm%rf%npass + 1) &
+                  // " x " // itoa(2*gm%rf%npass + 1) // " cells (half-width " // itoa(gm%rf%npass) &
+                  // ", rf_rc = " // rtoa(list%rf_rc) // " m)")
   end if
   ! 崖錐に支えられた面(rf_fface >= 0。窓版が前提)
   gm%rf%face = (list%rf_fface >= 0.0)

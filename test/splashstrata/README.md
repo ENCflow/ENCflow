@@ -87,7 +87,7 @@ $`f \times (0.6 + 1.2)`$ mm、遷緩点の列は 0.6 + 0.6 = 1.2 mm、平坦部�
 
 ## 判定
 
-1. **解析解**(`Check_analytic.py`。./Run.sh は呼ばないので手で回す): 各列の侵食深の 12 行の平均
+1. **解析解**(`Check_analytic.py`。./Run.sh・./Run_MPI.sh が回帰の後に回す): 各列の侵食深の 12 行の平均
    $`\overline{\Delta z}_i = \overline{s_d^{0} - s_d^{end}}`$ が、全 50 列で
 
    $`\max_i \lvert \overline{\Delta z}_i - f_i\,P\,(k_r + k_t S_i)\,T_{geo} \rvert \le 10^{-6}`$ m
@@ -129,8 +129,8 @@ $`f \times (0.6 + 1.2)`$ mm、遷緩点の列は 0.6 + 0.6 = 1.2 mm、平坦部�
 
 ## 限界
 
-- 判定は印字の桁で行うので、±0.05 mm より小さいずれは捉えません。回帰は水の台帳だけを比べ、侵食を比べません。
-  侵食の確かめは `Check_analytic.py` を手で回したときだけです。
+- 判定は印字の桁で行うので、±0.05 mm より小さいずれは捉えません。回帰は水の台帳だけを比べ、侵食は判定 1 の
+  `Check_analytic.py` だけが確かめます。
 - 侵食深が層の境までの余裕より小さい構成なので、侵食で地表が層の境を越えて下の層が現れる過程(段の形成)は
   確かめません。これは例題 [examples/badland_round](../../examples/badland_round/README.md)(硬軟互層の縞)と
   [examples/mesa](../../examples/mesa/README.md)(キャップロックと崖の後退)で見ます。
@@ -142,19 +142,20 @@ $`f \times (0.6 + 1.2)`$ mm、遷緩点の列は 0.6 + 0.6 = 1.2 mm、平坦部�
 
 ```bash
 make
-./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較
-python3 Check_analytic.py  # 列クラスごとの解析解との照合(PASS/FAIL)
-./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較
+./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較し、解析解と照合
+./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較し、解析解と照合
+python3 Check_analytic.py  # 解析解との照合だけを回し直す
 python3 Fig.py             # figs/setup.png・result.png(引数 en で en/figs/ に英語版)
 ```
 
-./Run.sh の合否は Log.txt の回帰だけで決まります。侵食の解析解との照合は `Check_analytic.py` が列クラスごとの表と
-PASS/FAIL を表示します。
+./Run.sh・./Run_MPI.sh は、Log.txt の回帰が PASS したあとに `Check_analytic.py` を回し、列クラスごとの表と
+PASS/FAIL を表示します。どちらかが FAIL なら終了コードが 0 以外になります(回帰が FAIL・SKIP なら解析解との照合は
+回しません)。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | 計算条件(地形はユーザールーチン `slope_break`、層理は `spl_strata`) |
-| `Run.sh` / `Run_MPI.sh` | 実行と回帰(ULP = 0、6 列目を除く) |
+| `Run.sh` / `Run_MPI.sh` | 実行、回帰(ULP = 0、6 列目を除く)、解析解との照合 |
 | `Check_analytic.py` | 列ごとの侵食深を解析解と照合 |
 | `Fig.py` | 図 1・図 2 を描く |
 | `result/Sd0000.txt`・`Sd9998.txt` | 初期と終了時の土層厚(差が侵食深) |

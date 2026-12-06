@@ -9,12 +9,14 @@ recording (`fn_record`) between a run that gives the locations by cell indices a
 coordinates of the same cell centres, and holds them against the formula for the real coordinates of a cell centre. On
 two grids, one in local coordinates without a georeference (origin at the south-west corner) and one in absolute
 coordinates of a projected coordinate system (bil + hdr), it confirms that all header coordinates of the 4 runs match
-the cell-centre formula, and that the depth of the first record shows that the given cell (with rows counted from the
-north) is the one recorded. The meaning of the header lines is in the chapter [Recording](../../../docs/en/users_guide/record.md),
+the cell-centre formula, that the transect lengths in the header match their defining formula, and that the depth of the
+first record shows that the given cell (with rows counted from the north) is the one recorded. The meaning of the header lines is in the chapter [Recording](../../../docs/en/users_guide/record.md),
 and the coordinate conventions in the chapter [Coordinate systems](../../../docs/en/users_guide/coordinates.md).
 
 In all 4 runs the difference between the header coordinates and the cell centres is 0.000 m (tolerance 0.0015 m; the
-header has 3 decimals), and both the cell indices and the depth of the first record belong to the given cell.
+header has 3 decimals), and both the cell indices and the depth of the first record belong to the given cell. The
+transect lengths also equal their defined values to 0.000 m (720.351 m for the oblique transect 3 on this grid with
+Δx ≠ Δy).
 
 ## Setup
 
@@ -84,6 +86,22 @@ i = \left\lfloor \frac{x_i}{\Delta x} \right\rfloor + 1, \qquad j = \left\lfloor
 
 Given a cell centre, $`x_i/\Delta x = i - 1/2`$, so the point resolves back to the same cell (i, j).
 
+**Transect length.** The `length of transect` in the header is a length for reporting (it is not used in the
+measurement). The real-coordinate specification writes the length of the given segment (centre to centre),
+$`\sqrt{l_x^2 + l_y^2}`$ ($`l_x = \lvert i_L - i_R\rvert\,\Delta x`$, $`l_y = \lvert j_L - j_R\rvert\,\Delta y`$). The
+cell-index specification writes the length of the straight line through the centres of the end cells, extended along
+the long direction to the outer edges of the end cells. The long direction is the one with the larger difference in
+cell counts (x when they are equal).
+
+```math
+L = (n_l + 1)\,\Delta l\,\sqrt{1 + \left(\frac{n_s\,\Delta s}{n_l\,\Delta l}\right)^2}
+```
+
+For the oblique transect 3 (cell (2, 3) → (7, 11)), y is the long direction ($`n_l`$ = 8, $`n_s`$ = 5), and
+$`L = 9 \times 50 \times \sqrt{1 + (500/400)^2}`$ = 720.351 m. Taking the slope from the ratio of cell counts
+$`n_s/n_l`$ would give 530.661 m on this grid with Δx ≠ Δy, which differs from the length of the straight line extended to
+the outer edges.
+
 **What the check tells apart.** Writing $`(j - 1/2)\Delta y`$ as y without flipping the row index north–south gives a
 position mirrored north–south (◇ in Figure 2). For cell (3, 2) that is y = 75 m, 450 m away from the correct 525 m. The
 tolerance of item 2, 0.0015 m, is the rounding width of the header format (3 decimals), far smaller than this
@@ -105,6 +123,10 @@ against 1.11 m for cell (1, 1)).
 | $`n_x`$, $`n_y`$ | numbers of columns and rows (8, 12) | — |
 | $`\Delta x`$, $`\Delta y`$ | cell sizes (100, 50) | m |
 | $`x_{ul}`$, $`y_{ul}`$ | outer north-west corner of the georeference (500000, 4000600) | m |
+| $`L`$ | transect length (`length of transect` in the header) | m |
+| $`l_x`$, $`l_y`$ | x and y lengths between the centres of the end cells of a transect | m |
+| $`n_l`$, $`n_s`$ | differences in cell counts between the end cells along the long and short directions | — |
+| $`\Delta l`$, $`\Delta s`$ | cell sizes along the long and short directions | m |
 | $`x_c`$, $`y_c`$ | real coordinates of the cell centre | m |
 | $`x_h`$, $`y_h`$ | coordinates written in the header | m |
 | $`x_i`$, $`y_i`$ | distances east and south of the outer north-west corner | m |
@@ -113,7 +135,7 @@ against 1.11 m for cell (1, 1)).
 ## Pass criteria
 
 After the 4 runs, `Run.sh` compares, for each grid, the cell-index run with the real-coordinate run using
-`Check_recordxy.py`. If any item fails it stops (exit code 1). There are 40 items per grid (4 probes × 7, 3 transects × 4).
+`Check_recordxy.py`. If any item fails it stops (exit code 1). There are 46 items per grid (4 probes × 7, 3 transects × 6).
 
 **1. Header cell indices as specified.** In both specifications, the (ix, iy) of the probe headers and the
 (ixR, iyR, ixL, iyL) of the transect headers match the given cell indices (for real coordinates, the cell found from the
@@ -136,6 +158,13 @@ satisfies the following.
 **4. The records of the two specifications match.** For each probe, the record lines of the two CSVs (the 5 lines not
 starting with `#`) match line by line as strings.
 
+**5. Transect length as defined.** In both specifications, the header length $`L_h`$ satisfies the following against the
+value $`L`$ defined in the Theory section ($`\sqrt{l_x^2 + l_y^2}`$ for real coordinates).
+
+```math
+\left\lvert L_h - L \right\rvert \le 0.0015\ \mathrm{m}
+```
+
 `Run_MPI.sh N` runs the same 4 configurations on N ranks (2 by default), makes the same judgements, and compares the
 probe and transect CSVs byte by byte with a 1-rank run of the same executable (rank 0 writes the headers, and the records
 are gathered across the bands). The grid has 12 rows, so N ≤ 6.
@@ -150,18 +179,20 @@ flipping the row index north–south. (c) Differences between the header coordin
 is the tolerance of item 2. (d) Depth of the first probe record. The bars are the initial depths of the given cells,
 ◇ the initial depths of the north–south mirrored cells.
 
-| Grid | Specification | 1 Cell indices | 2 Largest coordinate difference | 3 Depth difference | 4 Records match |
-|---|---|---|---|---|---|
-| local coordinates | cell indices | as specified | 0.000 m | 0 (5 printed digits) | 4 probes × 5 lines match |
-| local coordinates | real coordinates | as specified | 0.000 m | 0 (5 printed digits) | (same) |
-| georeferenced | cell indices | as specified | 0.000 m | 0 (5 printed digits) | 4 probes × 5 lines match |
-| georeferenced | real coordinates | as specified | 0.000 m | 0 (5 printed digits) | (same) |
+| Grid | Specification | 1 Cell indices | 2 Largest coordinate difference | 3 Depth difference | 4 Records match | 5 Transect lengths (difference) |
+|---|---|---|---|---|---|---|
+| local coordinates | cell indices | as specified | 0.000 m | 0 (5 printed digits) | 4 probes × 5 lines match | 600, 800, 720.351 m (0.000 m) |
+| local coordinates | real coordinates | as specified | 0.000 m | 0 (5 printed digits) | (same) | 550, 700, 640.312 m (0.000 m) |
+| georeferenced | cell indices | as specified | 0.000 m | 0 (5 printed digits) | 4 probes × 5 lines match | 600, 800, 720.351 m (0.000 m) |
+| georeferenced | real coordinates | as specified | 0.000 m | 0 (5 printed digits) | (same) | 550, 700, 640.312 m (0.000 m) |
 
-- All 80 items of the two grids pass. At every point the header coordinates equal the cell centre to 3 decimals (for
+- All 92 items of the two grids pass. At every point the header coordinates equal the cell centre to 3 decimals (for
   example, the probe of cell (3, 2) has (250.000, 525.000) in local coordinates and (500250.000, 4000525.000) on the
   georeferenced grid).
 - The depth of the first record is the initial depth of the given cell at all 4 probes (1.11, 2.28, 1.23, 1.96 m). The
   depths of the mirrored cells (2.21, 1.18, 2.13, 1.46 m) differ by 0.5–1.1 m, so item 3 would catch a mix-up.
+- The transect lengths of the cell-index specification are one cell longer along the long direction (the north–south
+  transect 1 is 12 rows × 50 m = 600 m; the real-coordinate specification gives 11 × 50 = 550 m between the centres).
 - The transect records (discharges) differ between the two specifications (not judged). At t = 1 s, when the water has
   started to move along the gradient of the initial depth, the discharges are 0.9845 and 0.8998 m³/s for the north–south
   transect 1, −24.9478 and −21.1474 m³/s for the east–west transect 2, and −16.2857 and −16.3721 m³/s for the diagonal
@@ -177,12 +208,6 @@ is the tolerance of item 2. (d) Depth of the first probe record. The bars are th
 - **Transect discharges**: the discharge values of transects are checked in [test/fluxline](../../fluxline/en/README.md).
   This check does not compare the transect records of the two specifications (as above, they differ by definition and
   do not match).
-- **The transect length in the header** (`length of transect`) is not judged. The real-coordinate specification writes
-  the length of the given segment (550, 700, 640.312 m for transects 1–3). The cell-index specification writes the
-  width along the long direction to the outer edges of the end cells times the slant factor
-  $`\sqrt{1 + (n_{\mathrm{short}}/n_{\mathrm{long}})^2}`$ (the ratio of the cell counts across and along) (600, 800, 530.661 m).
-  Because the factor uses cell counts, on this grid with Δx ≠ Δy the oblique transect 3 differs from the straight
-  length extended to the outer edges, 720.351 m (a computation not in Run.sh).
 - Real coordinates are given only at cell centres. Coordinates exactly on a cell boundary can resolve to either cell by
   rounding ([Coordinate systems](../../../docs/en/users_guide/coordinates.md)) and are not checked.
 - The correctness of the recorded values (whether depth and velocity are physically right) is not examined; only which
@@ -205,7 +230,7 @@ There is no comparison with a reference. `Check_recordxy.py` judges pass or fail
 | `make_input.py` | writes the initial depth (text and bil) and the georeferenced ground elevation (bil + hdr) into `data_recordxy/`; called at the start of `Run.sh` and `Run_MPI.sh` |
 | `param_local_cell.txt` and 3 others | parameters of each configuration |
 | `Run.sh`, `Run_MPI.sh` | input generation, the 4 runs, judgement |
-| `Check_recordxy.py` | items 1–4 |
+| `Check_recordxy.py` | items 1–5 |
 | `Fig.py` | Figures 1 and 2 |
 | `result_<configuration>/` | results (CSVs in `probes/` and `fluxes/`, depth maps) |
 

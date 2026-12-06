@@ -29,7 +29,8 @@
 &list_enc
   f_gravity_correction = 0
   f_exflux_reduction = 0
-  f_hcap_upwind = 2                ! 上流側水深(段波化する静水圧比較のため)
+  f_hcap_upwind = 0                ! 両側平均(砕波・段波のない分散性の波。上流側水深 1・2 は
+                                   !   先頭のソリトンを減衰させる。developer.md §69.11)
   f_friction_fastmath = 0
   f_adaptive_runge = 1
   p_adprunge_thresh = 1.2

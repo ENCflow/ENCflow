@@ -291,7 +291,7 @@ W.
 - Talus dissolution is checked with rockfall frozen. Without freezing, the remaining relaxation of stage 0 (0.045 m³)
   mixes in at 4–5e-4 m (a record in developer.md §86.7; a run not in Run.sh). Soil that is not talus (residue, soil) does
   not dissolve.
-- Without the serial copies (`*_serial/`), ./Run_MPI.sh skips the comparison without saying so and only runs the checks.
+- Without the serial copies (`*_serial/`), ./Run_MPI.sh skips the comparison with a WARNING and only runs the checks.
   Run it after ./Run.sh.
 
 ## How to run

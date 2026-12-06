@@ -15,9 +15,9 @@ compares the eroded amount of an unsaturated bed with the formula. The formulas 
 The solid ledger closes within 1.1e-12 m·cell and the water ledger within 4.1e-12 m·cell (tolerance 1e-9). The
 concentration of configuration 7 agrees with the equilibrium concentration within 1.8e-11, that of configuration 10
 within 3.7e-10, and the eroded amount of configuration 9 agrees with the formula within a relative 1.2e-8 (0.04 of
-the limit). Configurations 1–6 and 8 have no analytic solution. The activity check counts the slope cell just above the
-slope break (column 30) as downstream; measured on the flat alone, configurations 1, 2, 4 and 6 do not reach the
-thresholds.
+the limit). Configurations 1–6 and 8 have no analytic solution. The activity check looks at deposition or arrival from
+column 30, where the slope eases (the slope cell just above the slope break); measured on the flat alone,
+configurations 1, 2, 4 and 6 do not reach the thresholds.
 
 ## Setup
 
@@ -406,9 +406,9 @@ nearly constant downstream of 100 m. (b) Difference between the erosion and the 
   or the run-out with literature or experiments. The δe = 0.005 of configurations 3 and 4 is a calibration value that
   secures activity in the thin flow of this test, 50 times the value applied to Horadani, 0.0001 (the description in
   `param_tk.txt`).
-- Activity check (3) counts column 30 (the slope cell just above the slope break) as downstream. On the flat alone,
-  which the screen labels "arrival on the flat" and "deposit below the slope break" refer to, configurations 1, 2, 4
-  and 6 do not reach the thresholds. Only configuration 5 judges the flat alone.
+- Activity check (3) looks at deposition or arrival from column 30, where the slope eases (the slope cell just above the
+  slope break), and does not judge that sediment reaches the flat. On the flat alone (column 31 on), configurations 1,
+  2, 4 and 6 do not reach the thresholds. Only configuration 5 judges the flat alone.
 - The flow is a sheet flow 1–5 mm deep, comparable with the threshold depth of movement dd = 1 mm. Cells with h ≤ dd put all their
   sediment on the bed, so in a sheet flow on a slope the cells can alternate between flowing and stopping
   (developer.md §28.14). The sensitivity to dd has not been checked.

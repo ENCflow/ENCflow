@@ -2,7 +2,7 @@
 """nhshelf: 棚に乗り上げた孤立波の分裂を解析する(docs/nonhydrostatic_plan.md §11 Phase 5/7)
 
   使い方: ./Fission.py [result_dir ...]   既定は result(V2), result_v1(V1), result_h(静水圧)
-  最終時刻の水深分布の中央行で、棚(x > 130 m)上の水面 η = h + z − H2 の極大
+  最終時刻の水深分布の中央行で、棚(x > 135 m)上の水面 η = h + z − H1 の極大
   (η > 0.1 a0、隣より高い)を数えて位置と高さを出す。先頭ソリトンの高さを、
   棚の静水深 H2 と比べる。斜面式は user_geoinfo shelf_slope と対で保守。
 """

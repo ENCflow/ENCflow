@@ -8,8 +8,9 @@
 Check_bedslide.py の定数(ファイルを実行せずに読む)から描く。結果図は ./Run.sh の結果を読む:
 - bench.png   : 構成 1・2 の t = 1 s の底層速度 Vb(result_bench・result_rot)と、Check_bedslide.py bench と
                 同じ内部のセル・同じ断面通過量(save_bench・save_rot の倍精度の z)
-- tsunami.png : 構成 3 の 60 s の地形変化と水面(result/)
-- plunge.png  : 構成 3・4 と対照の 60 s の堆積(result*/)と、流れの中に残る混合体 hs(save_plunge・save_mix)
+- tsunami.png : 構成 3 の最後の出力(60 s)の地形変化と水面、全部の出力(5 s ごと)の時刻にわたる水面の最大
+                (Check_bedslide.py tsunami (4) と同じ量。result/)
+- plunge.png  : 構成 3・4 と対照の最後の出力(60 s)の堆積(result*/)と、流れの中に残る混合体 hs(save_plunge・save_mix)
 """
 import ast
 import math
@@ -68,6 +69,23 @@ def nml(pfile, key):
 
 def mat(path):
     return np.loadtxt(os.path.join(HERE, path))
+
+
+def frames(rdir):
+    """FILENUMBER.csv の出力の番号と時刻(9998・9999 の最後の保存は除く。Check_bedslide.py と同じ)。"""
+    out = []
+    for line in open(os.path.join(HERE, rdir, 'FILENUMBER.csv')):
+        if line.startswith('#'):
+            continue
+        c = line.split(',')
+        if int(c[0]) < 9000:
+            out.append((int(c[0]), float(c[2])))
+    return out
+
+
+def last(rdir, name):
+    """最後の出力の分布。"""
+    return mat('%s/%s%04d.txt' % (rdir, name, frames(rdir)[-1][0]))
 
 
 def read_rec(f):
@@ -362,12 +380,13 @@ def tsunami():
     nx3, ny3, dx3 = int(CK['NX3']), int(CK['NY3']), CK['DX3']
     lx3, ly3 = nx3 * dx3, ny3 * dx3
     x3 = (np.arange(nx3) + 0.5) * dx3
-    z0, z1 = mat('result/Z0000.txt'), mat('result/Z0001.txt')
-    h0, h1 = mat('result/H0000.txt'), mat('result/H0001.txt')
-    e0, e1 = mat('result/E0000.txt'), mat('result/E0001.txt')
-    hb1 = mat('result/Hb0001.txt')
+    z0, z1 = mat('result/Z0000.txt'), last('result', 'Z')
+    h0, h1 = mat('result/H0000.txt'), last('result', 'H')
+    e0, e1 = mat('result/E0000.txt'), last('result', 'E')
+    hb1 = last('result', 'Hb')
     db = mat('db.txt')
-    t1 = nml('param.txt', 'tt')
+    fr = frames('result')
+    t1 = fr[-1][1]
     jc = ny3 // 2
     wet = h1 > 0.01
     flat = x3 >= CK['XFLAT']
@@ -417,32 +436,46 @@ def tsunami():
     b.set_title(T('(b) %g s の地形変化(青: 発生域、赤: 堆積)' % t1, '(b) Terrain change at %g s (blue: source; red: deposit)'
                   % t1), fontsize=T(10, 9))
 
-    # (c) 水面(60 s)
-    eta = np.where(wet, e1, np.nan)
+    # (c) 水面: 全部の出力の時刻にわたる最大(判定 (4) の量)と、最後の時刻
+    env = np.full(nx3, -np.inf)      # 各 x の、行と出力の時刻にわたる最大(水のあるセル)
+    chk = (-np.inf, 0, 0.0)          # 判定 (4): 平坦湖底の最大(e, i, t)
+    rup = (-np.inf, 0, 0.0, 0.0)     # 乾いていた斜面に上がった水の水面の最大(e, i, t, 深さ)
+    for k, t in fr:
+        hk = mat('result/H%04d.txt' % k)
+        ew = np.where(hk > 0.01, mat('result/E%04d.txt' % k), -np.inf)
+        env = np.maximum(env, ew.max(axis=0))
+        ef = np.where(flat[None, :], ew, -np.inf)
+        if ef.max() > chk[0]:
+            j, i = np.unravel_index(np.argmax(ef), ef.shape)
+            chk = (ef[j, i], i, t)
+        ed = np.where(h0 <= 0.01, ew, -np.inf)
+        if ed.max() > rup[0]:
+            j, i = np.unravel_index(np.argmax(ed), ed.shape)
+            rup = (ed[j, i], i, t, hk[j, i])
+    env[~np.isfinite(env)] = np.nan
+    eta = np.where(wet, e1, -np.inf).max(axis=0)
+    eta[~np.isfinite(eta)] = np.nan
+    dtf = fr[1][1] - fr[0][1]
     c.axvspan(CK['XFLAT'], lx3, color=F.WINDOW, lw=0, zorder=0)
-    c.plot(x3, np.nanmax(eta, axis=0), color=F.SERIES[0], lw=1.3, label=T('行の最大', 'maximum over the rows'))
-    c.plot(x3, eta[jc], color=F.SERIES[1], lw=1.1, label=T('中央の行', 'centre row'))
+    c.plot(x3, env, color=F.SERIES[0], lw=1.3,
+           label=T('%d 枚の出力(%g s ごと)の最大' % (len(fr), dtf), 'maximum over the %d outputs (every %g s)' % (len(fr), dtf)))
+    c.plot(x3, eta, color=F.SERIES[1], lw=1.1, label=T('%g s' % t1, 'at %g s' % t1))
     c.axhline(CK['MIN_ETA'], color=F.TEXT2, lw=0.9, ls=(0, (4, 2)),
               label=T('判定 (4) のしきい値 %g m' % CK['MIN_ETA'], 'check (4) threshold %g m' % CK['MIN_ETA']))
-    sel = wet & flat[None, :]
-    k = np.argmax(np.where(sel, e1, -9))
-    j, i = np.unravel_index(k, e1.shape)
-    F.probe(c, x3[i], e1[j, i])
-    F.label(c, x3[i] - 4, e1[j, i] + 0.12, T('判定の値 %.3f m' % e1[j, i], 'checked value %.3f m' % e1[j, i]),
-            ha='right', va='bottom')
+    F.probe(c, x3[chk[1]], chk[0])
+    F.label(c, x3[chk[1]] - 4, chk[0] + 0.12, T('判定の値 %.3f m(%g s)' % (chk[0], chk[2]),
+                                                'checked value %.3f m (%g s)' % (chk[0], chk[2])), ha='right', va='bottom')
     c.axhline(0, color=F.GRID, lw=0.8)
-    i0 = np.nanargmax(np.nanmax(np.where(wet & (h0 <= 0.01), e1, np.nan), axis=0))
-    jr = np.nanargmax(np.where(wet[:, i0] & (h0[:, i0] <= 0.01), e1[:, i0], np.nan))
-    F.note(c, x3[i0] + 6, e1[jr, i0], T('乾いていた斜面に上がった水\n%.2f m(深さ %.2f m)' % (e1[jr, i0], h1[jr, i0]),
-                                        'water run up onto the dry slope\n%.2f m (depth %.2f m)' % (e1[jr, i0], h1[jr, i0])),
+    F.note(c, x3[rup[1]] + 12, rup[0], T('乾いていた斜面に上がった水\n%.2f m(%g s、深さ %.2f m)' % (rup[0], rup[2], rup[3]),
+                                        'water run up onto the dry slope\n%.2f m (%g s, depth %.2f m)' % (rup[0], rup[2], rup[3])),
            ha='left', va='top')
     c.set_xlim(MI['XSHORE'] - 20, lx3)
-    c.set_ylim(-1.2, 3.5)
+    c.set_ylim(-1.2, 5.6)
     c.set_xlabel('x (m)')
     c.set_ylabel(T('水面 e (m)(初期 0 m)', 'water level e (m) (initially 0 m)'))
-    c.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86))
+    c.legend(loc='upper right')
     F.grid(c)
-    c.set_title(T('(c) %g s の水面(水のあるセル)' % t1, '(c) Water level at %g s (wet cells)' % t1))
+    c.set_title(T('(c) 各 x の行の最大の水面(水のあるセル)', '(c) Water level, maximum over the rows (wet cells)'))
 
     # (d) 水面の分布
     im = d.imshow(np.where(wet & (h0 > 0.01), e1 - e0, np.nan), origin='upper', extent=[0, lx3, 0, ly3],
@@ -472,7 +505,7 @@ def plunge():
             ('result_mix', 'save_mix', T('対照(混合体のみ)', 'Control (mixture only)')))
     dz, bulk = [], []
     for rdir, sdir, _ in runs:
-        d0 = mat(rdir + '/Z0001.txt') - mat(rdir + '/Z0000.txt')
+        d0 = last(rdir, 'Z') - mat(rdir + '/Z0000.txt')
         hs = load_save(sdir, nx3, ny3)['hs']
         dz.append(d0)
         bulk.append(d0 + hs / (1.0 - poro))   # 流れの中の固体 hs をかさに直して足す(固体の台帳と同じ数え方)

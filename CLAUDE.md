@@ -137,9 +137,8 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
   emphasis が CI で検査する(§35.11)。
 - 検証ケースの README(日英)は、配置図 `figs/setup*.png` と結果の図を載せ、節を「構成・理論・判定・結果・限界・実行・
   関連文書」にそろえる。図はケースの Fig.py が test/Scripts/figlib.py で描き、`python3 Fig.py en` で英語の図を en/figs/ に
-  同じ名前で描く。判定の式は Check_*.py と同じ不等式で書き、都合の悪い結果も載せる。まだ書き直していないケースは
-  tools/consistency/testfigs_pending.txt にあり、書き直したら行を消す。tools/consistency/check.py の testfigs が CI で
-  検査する(§35.19)。
+  同じ名前で描く。判定の式は Check_*.py と同じ不等式で書き、都合の悪い結果も載せる。新しいケースも最初からこの形で書く。
+  tools/consistency/check.py の testfigs が全ケースを CI で検査する(調べないケースの一覧は置かない。§35.19・§35.20)。
 - 数式は ```` ```math ```` のフェンスと $`…`$ で書き、`$$`・素の `$`・箇条の中の ```` ```math ````・`\operatorname`・
   表の行の数式の中の `|` を使わない(GitHub で描画されない・表が崩れる)。tools/consistency/check.py の math が CI で
   検査する(§34.2)。

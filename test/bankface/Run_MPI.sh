@@ -28,6 +28,8 @@ for c in save save_thin; do
             echo "MISMATCH: $c/state.dat != ${c}_serial/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: ${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

@@ -25,6 +25,8 @@ for tag in stair xy; do
             cmp -s "$f" "$g" || { echo "MISMATCH: $g differs from the serial run" >&2; same=0; rc=1; }
         done
         [ $same -eq 1 ] && echo "=== result_$tag (flux CSVs, H9998, V9998) is bit-identical to the serial run ==="
+    else
+        echo "WARNING: result_${tag}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 

@@ -53,7 +53,7 @@
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
 - 現行: [ENC 格子と時間積分の解説](users_guide/encgrid.md)・[クーラン数と時間刻みの決め方](users_guide/courant.md)・[時間刻みの設計方針](users_guide/timestep_policy.md)・[高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md)。エッジ水深の頭打ちの既定 f_dry_head_cap = 4 は [§114](developer/114.md)(値の定義は [§113](developer/113.md))、上流側の決め方 f_hcap_upwind は [§95](developer/095.md)、CFL による停止 f_check_cfl = 1 は [§37](developer/037.md)、時間中心 f_time_center(既定は無効)は [§166](developer/166.md)
-- 記録: [§7](developer/007.md)・[§20](developer/020.md)(拡散項)・[§37](developer/037.md)・[§52](developer/052.md)(通過幅ゼロのエッジ)・[§68.7](developer/068.md)・[§68.16](developer/068.md)(頭打ちの導入)・[§68.31](developer/068.md)・[§94](developer/094.md)(負の水深を防ぐ流出の抑制)・[§95](developer/095.md)・[§108](developer/108.md)(f_dry_head_cap = 2)・[§110.24](developer/110.md)(= 3)・[§113](developer/113.md)・[§114](developer/114.md)・[§165.5](developer/165.md)(時間 1 次精度: 流れの上の波の振幅が時間刻みに比例して変わる)・[§166](developer/166.md)(時間中心のフラグ f_time_center。候補の比較、線形の次数と安定の範囲、段波には効かないこと)
+- 記録: [§7](developer/007.md)・[§20](developer/020.md)(拡散項)・[§37](developer/037.md)・[§52](developer/052.md)(通過幅ゼロのエッジ)・[§68.7](developer/068.md)・[§68.16](developer/068.md)(頭打ちの導入)・[§68.31](developer/068.md)・[§94](developer/094.md)(負の水深を防ぐ流出の抑制)・[§95](developer/095.md)・[§108](developer/108.md)(f_dry_head_cap = 2)・[§110.24](developer/110.md)(= 3)・[§113](developer/113.md)・[§114](developer/114.md)・[§35.21](developer/035.md)(ENC 格子の解説の日付の付いた注記を外し、結果が変わった変更を表に)・[§165.5](developer/165.md)(時間 1 次精度: 流れの上の波の振幅が時間刻みに比例して変わる)・[§166](developer/166.md)(時間中心のフラグ f_time_center。候補の比較、線形の次数と安定の範囲、段波には効かないこと)
 
 ### 通過幅(開口補正)と斜めの配分
 
@@ -78,7 +78,7 @@
 ### 非静水圧
 
 - 現行: [非静水圧補正の解説](users_guide/nonhydrostatic.md)。設計の正本は docs/nonhydrostatic_plan.md、決定の記録は [§69](developer/069.md)
-- 記録: [§69](developer/069.md)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)・[§164](developer/164.md)(補正段の並列ループの private 漏れ。底面勾配項の複数スレッドの計算)・[§165](developer/165.md)(省いている鉛直加速度の移流の分。流れの上の波の分散関係、孤立波の速さ、波状段波の先頭の波)・[§166.6](developer/166.md)(時間中心を入れた孤立波・波状段波・流れの上の波)
+- 記録: [§69](developer/069.md)・[§69.11](developer/069.md)(test/nhshelf の非静水圧の構成のエッジ水深を両側平均に)・[§75](developer/075.md)(ネスティングでの φ の帯)・[§124](developer/124.md)(段波の水理実験との比較。砕波スイッチと壁ぎわのセルの挙動)・[§164](developer/164.md)(補正段の並列ループの private 漏れ。底面勾配項の複数スレッドの計算)・[§165](developer/165.md)(省いている鉛直加速度の移流の分。流れの上の波の分散関係、孤立波の速さ、波状段波の先頭の波)・[§166.6](developer/166.md)(時間中心を入れた孤立波・波状段波・流れの上の波)
 
 ### 河道
 
@@ -88,7 +88,7 @@
 ### 内部水理構造物・堤防・家屋
 
 - 現行: [内部水理構造物](users_guide/structure.md)・[構造物と境界の水理則の解説](users_guide/hydraulics.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md)・[家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md)
-- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§148.8](developer/148.md)(淡塩2層の地表の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)・[§156](developer/156.md)(地下空間の浸水 = 階を並べた格子と階段の堰。ポンプ・カルバート・分水の流量の台帳。カルバートの堰の係数 culv_cw = §156.3。天井で閉じる開度ルールと、階段を斜面で表す試作 = §156.6。開度ルールの基準セル culv_gate_cell = §156.7)・[§161](developer/161.md)(川の立体交差 = 交差点の手前と先をカルバートでつなぐ。管の中の遅れと貯留は表さない。検定 test/crossing = §161.3)・[§162](developer/162.md)(堤防の越流の係数 bank_cw = §162.1。例題 retention_basin・detention_infiltration の越流堤・排水門・調整池のバケツ)
+- 記録: [§17](developer/017.md)(堤防)・[§22](developer/022.md)(構造物族)・[§63](developer/063.md)(家屋破壊・瓦礫)・[§63.10](developer/063.md)(test/bldgdebris の判定 (3) を、列の境を越えた瓦礫の正味の運搬に)・[§63.11](developer/063.md)(同じく判定 (2) の堆積を体積 Σwbd·gv に)・[§63.12](developer/063.md)(同じく Run_MPI.sh を 1 ランクとのバイト比較で不合格にできる形にし、夜間の CI に足す)・[§63.13](developer/063.md)(m_state_set_gv の今の契約と test/gvchange)・[§68.25](developer/068.md)(堤防天端の下限)・[§103](developer/103.md)(fn_reservoir の廃止)・[§107](developer/107.md)(家屋の抗力項の次元の修正)・[§107.2](developer/107.md)(test/bldgdrag の判定 5 を、抗力を入れない等流水深との比較に)・[§148](developer/148.md)(家屋の空隙率の連続式の修正)・[§148.1](developer/148.md)(家屋の抗力の kk の既定を 1 に)・[§148.4](developer/148.md)(地形変化の土砂のやり取りを家屋の空隙率に合わせる。河床はセル平均)・[§148.5](developer/148.md)(付加質量の cm を C_a と定義し、既定 2.0 を残す)・[§148.6](developer/148.md)(辺ごとの空隙率は入れない)・[§148.7](developer/148.md)(地下の貯留の面積の基底をセルの面積にそろえる)・[§148.8](developer/148.md)(淡塩2層の地表の重力流を家屋の空隙率に合わせる)・[§148.9](developer/148.md)(同じく、サブグリッド河道幅に合わせる)・[§132](developer/132.md)(ダムの運転則の拡張: 実績の時系列・制限水位・洪水調節開始流量)・[§133](developer/133.md)(ダムの外部運転 = BMI の目標放流量)・[§134](developer/134.md)(堤防の仮想壁面の向こうのセルを移流項が数えない。海岸堤防も同じ = §134.9)・[§156](developer/156.md)(地下空間の浸水 = 階を並べた格子と階段の堰。ポンプ・カルバート・分水の流量の台帳。カルバートの堰の係数 culv_cw = §156.3。天井で閉じる開度ルールと、階段を斜面で表す試作 = §156.6。開度ルールの基準セル culv_gate_cell = §156.7)・[§161](developer/161.md)(川の立体交差 = 交差点の手前と先をカルバートでつなぐ。管の中の遅れと貯留は表さない。検定 test/crossing = §161.3)・[§162](developer/162.md)(堤防の越流の係数 bank_cw = §162.1。例題 retention_basin・detention_infiltration の越流堤・排水門・調整池のバケツ)
 
 ### 降雨・気象・蒸発散・雪氷
 
@@ -121,12 +121,12 @@
 ### 土砂・地形変化
 
 - 現行: [土砂・地形変化](users_guide/geomorph.md)・[土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md)・[土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md)・[土砂・地形変化の適用例](users_guide/geomorph_applications.md)。既定値は [§62](developer/062.md)。混合粒径(f_bedmix。2026-11-22 合意、段 1 の掃流砂は 2026-11-23、段 2a の浮遊砂の結合・プローブの Dm・組成からの D84 と段 2b の崩落・クリープ・沿岸漂砂の組成は 2026-11-24、段 2c-1 の土石流との併用は 2026-11-27、段 2c-4 の土石流の式の侵食を動ける粒径階に限る選択子は 2026-11-28 に実装)の設計の正本は [docs/mixed_sediment_plan.md](mixed_sediment_plan.md)、採る範囲は policy.md 方針 6 の例外と [§84.19](developer/084.md)、実装の記録は [§119](developer/119.md)・[§122](developer/122.md)・[§123](developer/123.md)・[§139](developer/139.md)・[§143](developer/143.md)
-- 記録: [§19](developer/019.md)・[§28](developer/028.md)(土石流・地滑り)・[§32](developer/032.md)(長期地形変動)・[§48](developer/048.md)(乾式斜面侵食)・[§61](developer/061.md)(動く底層)・[§62](developer/062.md)・[§84](developer/084.md)(蛇行・河岸侵食)・[§84.19](developer/084.md)(混合粒径を範囲を限って採る)・[§119](developer/119.md)(混合粒径の段 1 の実装)・[§120](developer/120.md)(例題 joganji_flume)・[§121](developer/121.md)(芦田・道上の有効掃流力 f_taupart = 2)・[§122](developer/122.md)(混合粒径の段 2a: 浮遊砂の結合・組成からの D84)・[§123](developer/123.md)(混合粒径の段 2b: 崩落・クリープ・沿岸漂砂)・[§126](developer/126.md)(雪崩の例題と設定の型の見直し: キャリアの授受・限界水深・連行の与え方)・[§129](developer/129.md)(Hungr の連行則 f_dbed = 5・連行する流動深の下限・取り込んだ質量の運動量 f_dbmom)・[§130](developer/130.md)(沢の向きへの依存の原因と修正、横断方向の応力の試作)・[§136](developer/136.md)(f_slide_noflow の既定を 1 に、1 の判定をそれまでの 2 に)・[§139](developer/139.md)(混合粒径の段 2c-1: 土石流との併用)・[§140](developer/140.md)(例題 debris_fan_flume。土石流扇状地の水路実験との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§142](developer/142.md)(高橋・中川則の堆積の式が非正規化数の濃度でオーバーフローする不具合の修正)・[§142.6](developer/142.md)(板倉・岸の浮遊砂の式の同じ型の不具合の修正)・[§143](developer/143.md)(混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel)・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam の f_dbsel のケース)・[§148.4](developer/148.md)(家屋の空隙率のセルの掃流砂の通過率と交換の換算。検定 test/gvsed)・[§150](developer/150.md)(例題 debris_dam を形成と決壊の続けた計算に組み直す)・[§152](developer/152.md)(掃流砂の 3 件: 安息角崩落の台帳・上り段差の掃流力の上限・辺の水の流量に沿う配分 fluv_route)・[§153](developer/153.md)(例題 reservoir_sediment。貯水池の堆砂と排砂)・[§85](developer/085.md)(河口デルタ)・[§86](developer/086.md)(石灰岩の溶食)・[§89](developer/089.md)(山地渓流)・[§92](developer/092.md)・[§96](developer/096.md)・[§101](developer/101.md)
+- 記録: [§19](developer/019.md)・[§19.14](developer/019.md)(test/suspend の平衡の判定の τ* に斜面に沿うせん断の倍率を入れる)・[§28](developer/028.md)(土石流・地滑り)・[§28.25](developer/028.md)(test/debris の判定 (3) の言い方を、勾配が緩む列 30 以降の堆積・到達に)・[§28.26](developer/028.md)(test/curvature の項目 3・4 で、ODE を計算と同じセル中心で取る)・[§28.27](developer/028.md)(test/volcano の構成 1 を既定の 8 方向で回す)・[§32](developer/032.md)(長期地形変動)・[§48](developer/048.md)(乾式斜面侵食)・[§48.9](developer/048.md)(同じ更新で斜面崩壊が流動化させたセルの岩盤を f_splash が削る不具合の修正)・[§48.10](developer/048.md)(test/splashslide の判定 (1)(2) を初めの崖面帯の列で取る)・[§48.11](developer/048.md)(test/splashsat・splashstrata の Run.sh で解析検証を回す)・[§48.12](developer/048.md)(test/splash の Run.sh で侵食深を判定する)・[§61](developer/061.md)(動く底層)・[§61.11](developer/061.md)(test/bedslide の判定 tsunami (4) を 5 s ごとの出力で見る)・[§62](developer/062.md)・[§84](developer/084.md)(蛇行・河岸侵食)・[§84.19](developer/084.md)(混合粒径を範囲を限って採る)・[§84.20](developer/084.md)(細粒分の帳簿の利用可能率を、薄い土層では組成 sf/sd に)・[§119](developer/119.md)(混合粒径の段 1 の実装)・[§120](developer/120.md)(例題 joganji_flume)・[§121](developer/121.md)(芦田・道上の有効掃流力 f_taupart = 2)・[§122](developer/122.md)(混合粒径の段 2a: 浮遊砂の結合・組成からの D84)・[§123](developer/123.md)(混合粒径の段 2b: 崩落・クリープ・沿岸漂砂)・[§126](developer/126.md)(雪崩の例題と設定の型の見直し: キャリアの授受・限界水深・連行の与え方)・[§129](developer/129.md)(Hungr の連行則 f_dbed = 5・連行する流動深の下限・取り込んだ質量の運動量 f_dbmom)・[§130](developer/130.md)(沢の向きへの依存の原因と修正、横断方向の応力の試作)・[§136](developer/136.md)(f_slide_noflow の既定を 1 に、1 の判定をそれまでの 2 に)・[§139](developer/139.md)(混合粒径の段 2c-1: 土石流との併用)・[§140](developer/140.md)(例題 debris_fan_flume。土石流扇状地の水路実験との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§142](developer/142.md)(高橋・中川則の堆積の式が非正規化数の濃度でオーバーフローする不具合の修正)・[§142.6](developer/142.md)(板倉・岸の浮遊砂の式の同じ型の不具合の修正)・[§143](developer/143.md)(混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel)・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam の f_dbsel のケース)・[§148.4](developer/148.md)(家屋の空隙率のセルの掃流砂の通過率と交換の換算。検定 test/gvsed)・[§150](developer/150.md)(例題 debris_dam を形成と決壊の続けた計算に組み直す)・[§152](developer/152.md)(掃流砂の 3 件: 安息角崩落の台帳・上り段差の掃流力の上限・辺の水の流量に沿う配分 fluv_route)・[§153](developer/153.md)(例題 reservoir_sediment。貯水池の堆砂と排砂)・[§85](developer/085.md)(河口デルタ)・[§86](developer/086.md)(石灰岩の溶食)・[§89](developer/089.md)(山地渓流)・[§92](developer/092.md)・[§96](developer/096.md)・[§101](developer/101.md)
 
 ### 流木
 
 - 現行: [流木](users_guide/driftwood.md)・[流木モデルの解説](users_guide/driftwood_models.md)
-- 記録: [§50](developer/050.md)
+- 記録: [§50](developer/050.md)・[§50.12](developer/050.md)(test/driftwood の判定 (3) を遷緩点を越えた正味の運搬に。土石流で生じた流木の運搬は未検定)
 
 ### 溶岩流
 
@@ -151,7 +151,7 @@
 ### 計測・出力・可視化
 
 - 現行: [計測](users_guide/record.md)・[入出力の形式](users_guide/io.md)
-- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§160](developer/160.md)(時刻の欄を 1000 時間以上も幅 12 文字で。長い計算の桁あふれ)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)・[§156.2](developer/156.md)(構造物の流量の台帳 result/structures/)・[§163](developer/163.md)(プローブ・測線の CSV の見出しの座標を、セル番号指定でも実座標にそろえる。検定 test/recordxy)
+- 記録: [§24](developer/024.md)(フラックス測線の DDA 階段面)・[§25](developer/025.md)・[§33](developer/033.md)(画面・Log の表示列)・[§160](developer/160.md)(時刻の欄を 1000 時間以上も幅 12 文字で。長い計算の桁あふれ)・[§36](developer/036.md)(実座標指定)・[§39](developer/039.md)(貯水量の台帳 S)・[§43](developer/043.md)・[§44](developer/044.md)(out2vtk と X0000)・[§68.33](developer/068.md)・[§122](developer/122.md)(プローブの Dm の列)・[§156.2](developer/156.md)(構造物の流量の台帳 result/structures/)・[§163](developer/163.md)(プローブ・測線の CSV の見出しの座標を、セル番号指定でも実座標にそろえる。検定 test/recordxy)・[§163.6](developer/163.md)(測線の見出しの長さを Δx ≠ Δy の格子でも定義どおりに)
 
 ### 入力と前処理
 
@@ -166,12 +166,12 @@
 ### BMI(外部連携)
 
 - 現行: bmi/README.md。設計の文書は docs/bmi_plan.md
-- 記録: [§53](developer/053.md)〜[§60](developer/060.md)・[§73](developer/073.md)・[§76](developer/076.md)・[§77](developer/077.md)・[§133](developer/133.md)(ダムの量の公開と外部運転)
+- 記録: [§53](developer/053.md)〜[§60](developer/060.md)・[§73](developer/073.md)・[§76](developer/076.md)・[§76.1](developer/076.md)(test/bmi_vars の判定 E に違う値の set を足す)・[§77](developer/077.md)・[§133](developer/133.md)(ダムの量の公開と外部運転)・[§133.8](developer/133.md)(test/bmi_dam の工程ごとに結果のフォルダを分け、判定 A を rtol = 0 に)
 
 ### 公開・文書・言語
 
 - 現行: docs/multilingual.md(多言語化の規約)・[§34](developer/034.md)(公開体制と言語方針)・[§35](developer/035.md)(利用者向け文書の構成)・本書の「引用と記録のしかた」と [§116](developer/116.md)(開発記録と引き継ぎメモの分割と書き方)
-- 記録: [§34](developer/034.md)・[§35](developer/035.md)・[§105](developer/105.md)(浅水方程式の入門ページ)・[§116](developer/116.md)・[§35.19](developer/035.md)(検証ケースの README の様式と、図・数式の検査 testfigs・math)
+- 記録: [§34](developer/034.md)・[§35](developer/035.md)・[§105](developer/105.md)(浅水方程式の入門ページ)・[§116](developer/116.md)・[§35.19](developer/035.md)(検証ケースの README の様式と、図・数式の検査 testfigs・math)・[§35.20](developer/035.md)(図の保留の一覧を外した。移行のための保留の一覧は空になったら外す)・[§35.22](developer/035.md)(検証ケースの注釈・docstring の誤りと古い記述を直した。値は README と記録からだけ取る)・[§35.23](developer/035.md)(検証ケースの表示と片付けを直した)・[§35.24](developer/035.md)(Run_MPI.sh が逐次の複製との比較を飛ばすときは WARNING を出す。creep の Run.sh が result_serial/ を作る)
 
 ### 例題・教材・データ
 

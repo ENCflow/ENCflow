@@ -56,8 +56,9 @@ write("gv_exingv.txt", [[0.8] * 8 for _ in range(8)], "%.2f")
 write("hss_lock.txt", [[0.5 if i < 8 else 0.0 for i in range(16)] for _ in range(8)])
 write("gv_lock.txt", [[(0.4, 0.7, 1.0)[(i + 2 * j) % 3] for i in range(16)] for j in range(8)], "%.2f")
 # --- lockwf: 8 × 16 セル。列 4 が y 方向の 1 本の河道(河床 0 m、水深 1 m の静水)で、サブグリッド河道幅を
-#     行ごとに 10・5・2 m と並べる(河道の平面積率 1・0.5・0.2)。ほかは高さ 2 m の乾いた堤内地。南半分(行 9〜16)の
-#     河道の底に 0.5 m の塩水層。塩水の重力流が MPI の帯の境と幅の違う河道のセルのあいだを流れる(developer.md §148.9)---
+#     行ごとに 10・5・2 m と並べる(河道の平面積率 1・0.5・0.2。両端の行は河道長がセルの半分なので、幅 10 m でも
+#     0.5)。ほかは高さ 2 m の乾いた堤内地。南半分(行 9〜16)の河道の底に 0.5 m の塩水層。塩水の重力流が MPI の帯の
+#     境と幅の違う河道のセルのあいだを流れる(developer.md §148.9)---
 nx, ny = 8, 16
 write("z_lockwf.txt", [[0.0 if i == 3 else 2.0 for i in range(nx)] for _ in range(ny)])
 write("rw_lockwf.txt", [[1 if i == 3 else 0 for i in range(nx)] for _ in range(ny)], "%d")

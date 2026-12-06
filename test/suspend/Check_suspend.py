@@ -16,7 +16,9 @@
 #     (0) 定常・等流: 20〜350 m で h/h_n と V/V_n が 1 ± 1e-5、2400 s と 3600 s の hs の差が
 #         相対 1e-5 以下(下流端の低下背水は 400 m より下流)
 #     (1) 平衡: 250〜350 m で C = hs/h と C_eq(τ*)/β の比が 1 ± 1e-5
-#         (τ* = n² V² / (s d h^{1/3})。C_eq と Rubey の w_f は users guide の式を独立に組む)
+#         (τ* = n² |V_s|² / (s d (h cosθ)^{1/3})。斜面に沿う速さ |V_s|² = V² (1 + S²) と地盤に直角な
+#         水深 h cosθ = h / √(1 + S²) で評価する(f_gravity_correction = 2 の既定。水路の勾配 S は流れの
+#         向き)。τ* は users guide sediment.md §1、C_eq・Rubey の w_f は §4 の式を独立に組む)
 #     (2) 適応: 10〜60 m で平衡からの不足 hs_eq − hs の流下方向の減衰率 −ln ρ が、MUSCL と
 #         時間の分割を含む離散の予測 ρ = (1 − k)/(1 + k)、k = b / (2c (1 − b))
 #         (b = w_f β Δt/h、c = q Δt/(h Δy))に比 1 ± 1e-3 で一致
@@ -33,7 +35,7 @@ MIN_HS, MIN_DZ = 1.0e-7, 1.0e-6
 
 # 構成 3・4 の水路(make_eq.py・param_eq*.txt と対)
 EQ_NX, EQ_NY = 3, 1000
-EQ_Q, EQ_HN, EQ_N, EQ_DT, EQ_DY = 0.469545, 0.5, 0.03, 0.2, 1.0
+EQ_Q, EQ_HN, EQ_N, EQ_DT, EQ_DY, EQ_S = 0.469545, 0.5, 0.03, 0.2, 1.0, 0.002
 SGRAV, GG, D50, NU = 1.65, 9.8, 0.0002, 1.0e-6
 EQ_CASES = {
     "eq": dict(form=1, wf=0.02, beta=1.5, esa=1.0e-4, tausc=0.05, save="save_eq", res="result_eq"),
@@ -100,6 +102,14 @@ def check_conservation(savedir):
 
 
 # --- 構成 3・4: 平衡濃度式と沈降速度(users guide sediment.md §4 の式を独立に組む) ---
+def taus_of(v, h):
+    """無次元掃流力。斜面に沿う速さ |V_s|² = V² (1 + (V̂·∇z)²) と地盤に直角な水深 h cosθ、
+    cosθ = 1/√(1 + |∇z|²) で評価する(users guide sediment.md §1。水路では V̂·∇z = |∇z| = EQ_S)"""
+    vs2 = v * v * (1.0 + EQ_S ** 2)
+    hn = h / math.sqrt(1.0 + EQ_S ** 2)
+    return EQ_N ** 2 * vs2 / (SGRAV * D50 * hn ** (1.0 / 3.0))
+
+
 def rubey_wf(d):
     bb = 36.0 * NU ** 2 / (SGRAV * GG * d ** 3)
     return (math.sqrt(2.0 / 3.0 + bb) - math.sqrt(bb)) * math.sqrt(SGRAV * GG * d)
@@ -158,7 +168,7 @@ def check_equilibrium(case, savedir=None, resdir=None):
     worst, ceq_mid, taus_mid = 0.0, 0.0, 0.0
     for j in rng(EQ_PLATEAU):
         hh = col(h, j)
-        taus = EQ_N ** 2 * col(vv, j) ** 2 / (SGRAV * D50 * hh ** (1.0 / 3.0))
+        taus = taus_of(col(vv, j), hh)
         ceq = ceq_of(cs, taus, wf)
         worst = max(worst, abs((col(hs, j) / hh) / (ceq / beta) - 1.0))
         if j == (EQ_PLATEAU[0] + EQ_PLATEAU[1]) // 2:

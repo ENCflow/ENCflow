@@ -52,6 +52,8 @@ for d in save_wthr_none save_wthr_map save_c2_w3 save_c2_w6; do
             echo "MISMATCH: $d/state.dat != ${d}_serial/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: ${d}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 

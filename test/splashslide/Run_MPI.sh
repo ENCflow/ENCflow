@@ -26,6 +26,8 @@ for s in save_c save_l; do
             echo "MISMATCH: $s/state.dat != ${s}_serial/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: ${s}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 exit $rc

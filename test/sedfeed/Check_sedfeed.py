@@ -21,8 +21,8 @@
 #         北の 2 行へ曲げる): 掃流砂が流入区間の面から出ていかない(developer.md §19.12)。
 #         台帳 (1 − λ) Σ(z − z0) A = ∫Qb dt × morfac が TOL_LEDGER で閉じ、画面出力に開境界の
 #         正味の流出(「net bed load out through open boundaries」)が出ない(東辺は壁なので、
-#         開いた面は流入区間の面だけ。2026-11-03 の修正前は給砂の 6.9 % が流入セルの北西の
-#         斜め面から出ていた)
+#         開いた面は流入区間の面だけ。この面から出す誤りでは給砂の 6.9 % が流入セルの北西の
+#         斜め面から出る)
 import sys, os, struct, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, DX, J1, J2, X1, X2, S, N

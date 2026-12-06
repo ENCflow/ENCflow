@@ -145,6 +145,9 @@ def main():
         if abs(m1 / expect - 1.0) > 2 * TOL_MEAN:
             print(f"FAIL (3) {case}: g1 の式に対する比 {m1:.4f} が cos^-1.3θ = {expect:.4f} と合わない")
             ok = False
+        else:
+            print(f"ok   (3) {case}: g1 の式に対する比 {m1:.4f}(cos^-1.3θ = {expect:.4f}、"
+                  f"許容 ±{2 * TOL_MEAN * 100:g} %)")
     if show or not ok:
         print("case              phi  nb gc  cells  mean    min     max")
         for case, phi, nb, gc, nc, mean, lo, hi in rows:

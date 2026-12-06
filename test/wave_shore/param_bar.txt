@@ -1,4 +1,4 @@
-! wave_shore 検定 bar: 直線汀線の沖の水没砂州(天端 0.2 m、長さ 100 m)。部分遮蔽 f_wave_shadow = 1 で陰の浜にサリエントができる(段 3 (b))
+! wave_shore 検定 bar: 直線汀線の沖の水没砂州(天端 0.2 m、長さ 100 m)。部分遮蔽 f_wave_shadow = 1 で陰の浜の中央が休み、砂は陰の風上側(東)の縁に溜まり、風下側が侵食される(段 3 (b)。回折がないので陰の中央に舌状砂州はできない)
 &list_sysparam
   f_gridsystem = 0
   f_govequation = 0
@@ -22,7 +22,7 @@
 &list_enc
 /
 &list_initial
-  f_htype = 2               ! 水位 0 で初期化(全域が湿潤。汀線は等深線で測る)
+  f_htype = 2               ! 水位 0 で初期化(汀線より北の 2560 セルは乾く。汀線は等深線で測る)
   e0 = 0.0
 /
 &list_geoinfo
@@ -52,7 +52,7 @@
 &list_wave
   f_wave_longshore = 1
   f_wave_shadow = 1         ! 水没砂州の部分遮蔽
-  wave_h0 = 0.5             ! 沖波 0.5 m、周期 5 s → 砕波水深 h_b/γ = 0.86 m(北端から 33 m の帯)
+  wave_h0 = 0.5             ! 沖波 0.5 m、周期 5 s → 砕波水深 h_b/γ = 0.86 m(汀線から 43 m、北端から 20〜63 m の帯)
   wave_t = 5.0
   wave_dir = 110.0          ! 進行方向 (deg。北 = 90°)。岸向き法線は北なので α = dir − 90
   wave_clock = 1

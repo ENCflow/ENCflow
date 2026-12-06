@@ -5,22 +5,37 @@
 #   1. bmi/ をビルド(libencflow_bmi.so と検証ドライバ test_encflow_bmi)
 #   2. python3 ../../bmi/python/test_dam.py — 変数表とダムの点の格子・外部運転の
 #      等価性(ダム 2 = ダム 1)・見本の制御器(ダム 3)・外部運転でないダムへの
-#      set の無視・get と CSV の一致・体積保存・再 initialize を検査(developer.md §133)
+#      set の無視・get と CSV の一致・体積保存・再 initialize を検査(developer.md §133)。
+#      結果は result/、画面は Screen_test.log
 #   3. 見本 dam_control.py をコマンドとして実行し、外部運転のダム 2・3 の最終水位が
-#      初期水位 104 m の ±10 cm に収まること
+#      初期水位 104 m の ±10 cm に収まること(結果は result_control/)
 #   4. 静的ドライバ test_encflow_bmi で完走(ダムの格子の情報・ダムの量の get・
-#      目標放流量の set を毎歩)
+#      目標放流量の set を毎歩。結果は result_driver/)
 #   5. 外部運転と合わない設定(モード 6 の dam_tadashigaki、負の dam_q0)が encflow の
 #      起動時に止まること
 #   6. bmi-tester(インストール済みのとき)
+#   工程 3・4 は param.txt の dir_result だけを変えた wrk_param_control.txt・wrk_param_driver.txt で
+#   回し、test_dam.py の result/ を上書きしない。
 #   逐次のみ(Python 用の共有ライブラリは逐次ビルド)。MPI は test_encflow_bmi_mpi で
-#   静的ドライバを走らせ、ダムの CSV が逐次と一致することを確認する(README.md)。
+#   静的ドライバを走らせ、ダムの CSV が逐次(result_driver/)と一致することを確認する(README.md)。
 cd "$(dirname "$0")" || exit 1
 ../Scripts/Check_mode.sh serial || exit 1
 make -s -C ../../bmi || exit 1
 rm -rf result result_* wrk_* Screen_*.log
-python3 ../../bmi/python/test_dam.py || { echo "=== bmi_dam FAIL (test_dam.py) ==="; exit 1; }
-python3 ../../bmi/python/dam_control.py param.txt --csv wrk_dam_control.csv > Screen_control.log 2>&1 \
+wrk_param() {   # wrk_param <dir_result> <書き出す設定>: param.txt の dir_result だけを変える
+    python3 - "$1" "$2" <<'EOF' || exit 1
+import sys
+s = open("param.txt").read()
+old = "dir_result = 'result'"
+assert s.count(old) == 1, old
+open(sys.argv[2], "w").write(s.replace(old, "dir_result = '%s'" % sys.argv[1]))
+EOF
+}
+set -o pipefail
+python3 -u ../../bmi/python/test_dam.py 2>&1 | tee Screen_test.log || { echo "=== bmi_dam FAIL (test_dam.py) ==="; exit 1; }
+set +o pipefail
+wrk_param result_control wrk_param_control.txt
+python3 ../../bmi/python/dam_control.py wrk_param_control.txt --csv wrk_dam_control.csv > Screen_control.log 2>&1 \
     || { echo "=== bmi_dam FAIL (dam_control.py) ==="; tail -5 Screen_control.log; exit 1; }
 if awk '/^dam [23]: final level/ { n++; d = $5 - 104.0; if (d < 0) d = -d; if (d > 0.10) bad = 1 }
         END { exit !(n == 2 && !bad) }' Screen_control.log; then
@@ -29,7 +44,8 @@ else
     echo "=== bmi_dam FAIL: dam_control.py did not keep dams 2 and 3 at 104 m +- 10 cm ==="
     cat Screen_control.log; exit 1
 fi
-../../bmi/test_encflow_bmi param.txt > Screen_driver.log 2>&1 \
+wrk_param result_driver wrk_param_driver.txt
+../../bmi/test_encflow_bmi wrk_param_driver.txt > Screen_driver.log 2>&1 \
     || { echo "=== bmi_dam FAIL (static driver) ==="; tail -5 Screen_driver.log; exit 1; }
 echo "bmi_dam: static driver: $(grep 'all checks passed' Screen_driver.log)"
 # 外部運転と合わない設定は起動時に止まる(BMI を使わない encflow で)

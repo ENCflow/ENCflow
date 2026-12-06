@@ -23,6 +23,8 @@ cmp_save() {   # $1 = save dir(逐次は $1_serial)
             echo "警告: $1 が逐次ビルドと不一致(-Ofast の fast-math ビルド間差の可能性。" >&2
             echo "      ビット検証は -O2 厳密数学で — §28.5)" >&2
         fi
+    else
+        echo "WARNING: $1_serial not found (run ./Run.sh first)" >&2
     fi
 }
 

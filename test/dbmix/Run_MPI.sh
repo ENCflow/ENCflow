@@ -42,6 +42,8 @@ for c in $CASES rt alt2 alt3; do
                 rc=1
             fi
         done
+    else
+        echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 [ $nser -eq 0 ] && echo "(no save_*_serial: run ./Run.sh first to compare with the serial results)"

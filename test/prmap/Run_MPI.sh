@@ -28,5 +28,7 @@ if [ -d result_serial ]; then
             || { echo "ERROR: result_$tag/Log.txt differs from the serial run" >&2; exit 1; }
     done
     echo "  ok   Log.txt of all configurations identical to the serial run (np=$NP)"
+else
+    echo "WARNING: result_serial not found (run ./Run.sh first)" >&2
 fi
 echo "=== prmap verification PASS (np=$NP) ==="

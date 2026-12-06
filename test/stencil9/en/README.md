@@ -165,7 +165,7 @@ after 100 s (open circles: computed; black line: exact discrete solution; dashed
 - The tolerance of 5e-3 m for the well-resolved hill leaves a margin of about 7 times the actual largest difference,
   7.544e-4 m.
 - MPI (./Run_MPI.sh) runs the 9 configurations on N ranks after Run.sh and applies the same check and a byte comparison
-  with the serial `save_*_serial/state.dat`. For a configuration without a serial save, the comparison is skipped silently.
+  with the serial `save_*_serial/state.dat`. For a configuration without a serial save, the comparison is skipped with a WARNING.
 
 ## How to run
 

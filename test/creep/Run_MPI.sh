@@ -2,7 +2,7 @@
 # creep: MPI 実行(N ランク)+ 解析解比較 + 逐次結果とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # プローブ CSV は点集約方式によりランク数不変(ULP=0)なので、
-# 逐次実行の result/ が存在すればバイト比較も行う。深さ依存クリープ(creep_hstar)の
+# Run.sh が残す result_serial/ ともバイト比較する。深さ依存クリープ(creep_hstar)の
 # 4 構成は Check_hstar.py の検定と、Run.sh が残す save_hstar_*_serial との state.dat の
 # バイト比較を行う
 
@@ -32,6 +32,8 @@ for c in thick thin lim bare; do
             echo "MISMATCH: save_hstar_$c/state.dat" >&2
             rc=1
         fi
+    else
+        echo "WARNING: save_hstar_${c}_serial not found (run ./Run.sh first)" >&2
     fi
 done
 
@@ -45,6 +47,8 @@ if [ -d result_serial ]; then
     else
         rc=1
     fi
+else
+    echo "WARNING: result_serial not found (run ./Run.sh first)" >&2
 fi
 
 exit $rc

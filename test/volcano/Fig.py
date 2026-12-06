@@ -124,7 +124,7 @@ def setup():
     F.arrow(b, (-16, C.NY1 / 2), (-1, C.NY1 / 2), color=F.FLOW)
     F.label(b, 30, C.NY1 / 2, T('%d × %d セル、Δx = %.0f m' % (C.NX1, C.NY1, C.DX1),
                                 '%d × %d cells, Δx = %.0f m' % (C.NX1, C.NY1, C.DX1)), ha='center', va='center')
-    F.label(b, 125, C.NY1 / 2, T('p_diagratio = 0\n(4 近傍)', 'p_diagratio = 0\n(4 neighbours)'), ha='center', va='center')
+    F.label(b, 125, C.NY1 / 2, T('8 方向\n(既定の p_diagratio)', '8 directions\n(default p_diagratio)'), ha='center', va='center')
     F.note(b, 2, C.NY1 + 1.0, T('西端の 8 セルに区間流入。北・南・東の辺は壁', 'segment inflow on the 8 west cells; walls N, S and E'),
            ha='left', va='bottom')
     b.set_xlim(-18, L1 + 6)

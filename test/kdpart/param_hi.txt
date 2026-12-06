@@ -1,5 +1,5 @@
 !======================================================================
-! kdpart: Kd 1000 倍(2e5 L/kg = 粒子態支配)の単調性検定用バリアント
+! kdpart: Kd 1000 倍(2e5 L/kg。粒子態が増える)の単調性検定用バリアント
 !   param.txt との差: wq_kd=2.0e5、dir_result=result_hi。
 !   Check_kdpart.py monotonic が settle 増・to_gw 減を検定する
 !   (reference 比較はしない)
@@ -88,6 +88,7 @@
 &list_wq
   wq_pt_cell(:,1,1) = 51, 51
   wq_pt_load(1) = 50.0      ! 一定負荷 (g/s) -> 8 s で 400 g
-  wq_kd = 2.0e5             ! Kd 1000 倍(粒子態支配 = settle 増・to_gw 減の検定)
+  wq_kd = 2.0e5             ! Kd 1000 倍(粒子態が増える = settle 増・to_gw 減の検定。地表の質量で
+                            ! 重みを付けた fd は 0.71 で、溶存態がまだ多い)
   f_wq_settle = 1           ! 沈降は表面蓄積プールへ
 /

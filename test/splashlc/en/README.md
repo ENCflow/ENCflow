@@ -179,7 +179,7 @@ components are 0.0005 m or less. (f) The growth ratios used in the check and the
 - The growth ratios of configuration g are affected by the `spl_dzmax` cap. Values without the cap or with another cap are
   not examined.
 - MPI (./Run_MPI.sh) runs both configurations on N ranks and applies the same check and a byte comparison with the serial
-  `save_*_serial/state.dat`. When the serial save is missing, the comparison is skipped silently. developer.md §48.3 and
+  `save_*_serial/state.dat`. When the serial save is missing, the comparison is skipped with a WARNING. developer.md §48.3 and
   §48.4 record that with the configuration of that time (5-point curvature) the state.dat of np = 2 and 4 was
   byte-identical to the serial run (the values in this section do not depend on that record).
 

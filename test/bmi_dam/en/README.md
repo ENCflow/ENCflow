@@ -25,9 +25,8 @@ system is 1.6e-13 m.
 **Figure 1** (a) Plan. Four isolated capture cells (the reservoirs of the dams) sit in column i = 2 and receive the same
 inflow from internal sources. The releases go, as the dashed arrows show, to the outlet cells in the pond. The pond is a closed
 area with walls on all four sides. (b) The HV table shared by the four dams (a polyline of level and volume) and the initial
-levels. (c) The order of the steps of Run.sh and what each run sets for the dams. The later steps overwrite the result files of
-the test_dam.py run (checks A–F) in the same result/. (d) Inflow (the same for all four dams) and the rule releases (the release
-series of dam 1 and the constant release of dam 4).
+levels. (c) The order of the steps of Run.sh, what each run sets for the dams, and where the results go. (d) Inflow (the same
+for all four dams) and the rule releases (the release series of dam 1 and the constant release of dam 4).
 
 | Item | Value |
 |---|---|
@@ -38,7 +37,7 @@ series of dam 1 and the constant release of dam 4).
 | HV | For all four dams the polyline (100 m, 0), (105 m, 2.0e4 m³), (112 m, 6.0e4 m³). Minimum level 100 m, surcharge 112 m |
 | Initial state | The pond is dry. Levels of 104 m for dams 1–3 (V = 16000 m³) and 103 m for dam 4 (V = 12000 m³) |
 | Duration | Δt = 1 s, 7200 s (2 hours) |
-| Output | Dam CSV (result/dams/dam000k.csv) every 60 s, Log.txt every 600 s (f_disp_debug = 1 prints S with all digits) |
+| Output | Dam CSV (dams/dam000k.csv in the result folder) every 60 s, Log.txt every 600 s (f_disp_debug = 1 prints S with all digits). Each step has its own result folder (table below) |
 
 | Dam | Operation | Checks |
 |---|---|---|
@@ -49,11 +48,14 @@ series of dam 1 and the constant release of dam 4).
 
 | Step | Set for the dams | What remains |
 |---|---|---|
-| 1. `test_dam.py` | Dam 2: the same stepped release as dam 1; dam 3: the target of the sample controller (τ = 1800 s, cap 2 m³/s, change limit 4e-4 m³/s/s); dams 1, 4: 999 | The checks on screen. Steps 2 and 3 overwrite its result files. `wrk_param_rule.txt` and `result_rule/` of F |
-| 2. `dam_control.py param.txt --csv wrk_dam_control.csv` | For all dams, the target of the sample controller (τ = 1800 s, cap 2 m³/s, change limit 1e-3 m³/s/s; it acts on dams 2, 3) | `wrk_dam_control.csv` (every 1 s), `Screen_control.log` |
-| 3. Static driver `test_encflow_bmi param.txt` | At every step, for all dams, max(0, Qin + (V − V0)/1800 s) (it acts on dams 2, 3) | `result/` (the final results), `Screen_driver.log` |
+| 1. `test_dam.py` | Dam 2: the same stepped release as dam 1; dam 3: the target of the sample controller (τ = 1800 s, cap 2 m³/s, change limit 4e-4 m³/s/s); dams 1, 4: 999 | `result/` (the run of checks A–E), `Screen_test.log` (the checks on screen). `wrk_param_rule.txt` and `result_rule/` of F |
+| 2. `dam_control.py wrk_param_control.txt --csv wrk_dam_control.csv` | For all dams, the target of the sample controller (τ = 1800 s, cap 2 m³/s, change limit 1e-3 m³/s/s; it acts on dams 2, 3) | `result_control/`, `wrk_dam_control.csv` (every 1 s), `Screen_control.log` |
+| 3. Static driver `test_encflow_bmi wrk_param_driver.txt` | At every step, for all dams, max(0, Qin + (V − V0)/1800 s) (it acts on dams 2, 3) | `result_driver/`, `Screen_driver.log` |
 | 4. `encflow` (without BMI) | — | `Screen_bad.log`, `wrk_param_bad.txt` (the second setting) |
 | 5. bmi-tester (if installed) | — | — |
+
+`wrk_param_control.txt` and `wrk_param_driver.txt` of steps 2 and 3 are param.txt with only `dir_result` changed to
+`result_control` and `result_driver`; Run.sh writes them. No step overwrites the `result/` of test_dam.py.
 
 ## Theory
 
@@ -118,10 +120,10 @@ Run.sh checks with `../Scripts/Check_mode.sh serial` that the build is serial (t
 shared library and the static driver with `make -s -C ../../bmi`, and then runs the following in order. If any of them fails,
 it stops with FAIL. There is no comparison with a reference (Compare_ref.sh).
 
-1. `python3 ../../bmi/python/test_dam.py` satisfies all of A–F below.
-2. `dam_control.py param.txt --csv wrk_dam_control.csv` finishes, and the levels (4 decimals) on the two screen lines
-   "dam 2: final level" and "dam 3: final level" satisfy $`\lvert H - 104\rvert \le 0.10`$ m.
-3. The static driver `../../bmi/test_encflow_bmi param.txt` ends with exit code 0 (see "Static driver" below).
+1. `python3 ../../bmi/python/test_dam.py` satisfies all of A–F below (its screen output is kept in Screen_test.log).
+2. `dam_control.py wrk_param_control.txt --csv wrk_dam_control.csv` finishes, and the levels (4 decimals) on the two screen
+   lines "dam 2: final level" and "dam 3: final level" satisfy $`\lvert H - 104\rvert \le 0.10`$ m.
+3. The static driver `../../bmi/test_encflow_bmi wrk_param_driver.txt` ends with exit code 0 (see "Static driver" below).
 4. `encflow` stops at start-up with a nonzero exit code both with the setting that adds `dam_tadashigaki(2) = 110.0` to dam 2
    and with the setting `dam_q0(3) = -0.1`, and the screen shows "dam_tadashigaki of dam 2 does not apply to f_dam_mode=6" and
    "dam_q0 of dam 3 (mode 6: the release until a target is set from outside) must be >= 0", respectively.
@@ -133,10 +135,9 @@ target release, and the input list has only the target release (none of the five
 "unstructured", the number of dams = 4, and the five quantities are on this grid. The node coordinates match the centers of
 the capture cells (15, 85), (15, 65), (15, 45), (15, 25) m, the initial levels match [104, 104, 104, 103] m, the targets match
 [0, 0.3, 0.2, 0] m³/s (the rule release 0 for dams not in external operation), and all inflows are exactly 0. A match is judged
-with numpy's allclose as $`\lvert a - b\rvert \le a_{\mathrm{tol}} + 10^{-5}\lvert b\rvert`$ ($`a_{\mathrm{tol}}`$ = 1e-9 for
-the coordinates and 1e-12 for the levels and targets; the relative 1e-5 is the allclose default). A set of the negative target
-[0, −0.1, 0.2, 0] raises BmiError, a set of an array of length 2 raises BmiError or ValueError, and the targets are unchanged
-after the rejections (the same allclose).
+with numpy's allclose (rtol = 0) as $`\lvert a - b\rvert \le a_{\mathrm{tol}}`$ ($`a_{\mathrm{tol}}`$ = 1e-9 for the
+coordinates and 1e-12 for the levels and targets). A set of the negative target [0, −0.1, 0.2, 0] raises BmiError, a set of an
+array of length 2 raises BmiError or ValueError, and the targets are unchanged after the rejections (the same allclose).
 
 **B (equivalence of external operation).** Before each update [999, $`Q_1(t + \Delta t)`$, $`q_3`$, 999] is set over 2 hours
 ($`Q_1`$ is the stepped release of dam 1 and $`q_3`$ the target of the controller of C), and dam0001.csv and dam0002.csv are
@@ -184,19 +185,21 @@ are ignored), runs to the end, and finally checks $`\max\lvert u_x\rvert \le (1 
 
 ## Results
 
-![Results: inflow and releases of the command run, reservoir levels, and the levels of dams 2 and 3 relative to 104 m](figs/result.png)
+![Results: inflow, releases and levels of the test_dam.py run, inflow and releases of the command run, and the levels of dams 2 and 3 relative to 104 m](figs/result.png)
 
-**Figure 2** (a) Inflow and releases of the dam_control.py command run (step 2; every 1 s). The dotted lines are the targets
-sent to dams 1 and 4, which are ignored. The releases of dams 2 and 3 follow their targets and lie almost on the inflow.
-(b) Reservoir levels of the same run. The grey band is the tolerance of the final levels of dams 2 and 3, 104 m ± 0.10 m.
-(c) Levels of dams 2 and 3 relative to 104 m (mm). The lines are the command run and the × marks the static driver run (step 3;
-dams 2 and 3 have the same values; converted from the storage in the CSV with the 100–105 m segment of the HV table). The
-test_dam.py run (checks A–E) leaves no result files and cannot be drawn; its values are copied into the table below from the
-screen output of Run.sh.
+**Figure 2** (a) Inflow and releases of the test_dam.py run (step 1; the CSVs in result/dams/, every 60 s). Dam 2 (dashed) has
+the same values as dam 1 (check B), and dam 3 releases the targets of the sample controller, lagging the inflow because of the
+change limit (check C). Dams 1 and 4, which are set to 999, release by their rules (check D). (b) Reservoir levels of the same
+run. The grey band is the tolerance of check C, 104 m ± 0.10 m (dam 3), and the dot is the largest deviation of dam 3.
+(c) Inflow and releases of the dam_control.py command run (step 2; every 1 s). The dotted lines are the targets sent to dams 1
+and 4, which are ignored. The releases of dams 2 and 3 follow their targets and lie almost on the inflow. (d) Levels of dams 2
+and 3 relative to 104 m (mm). The lines are the command run and the × marks the static driver run (step 3; result_driver/dams/;
+dams 2 and 3 have the same values; converted from the storage in the CSV with the 100–105 m segment of the HV table). The values
+of step 1 in the table below are copied from Screen_test.log.
 
 | Check | Quantity | This run | Tolerance |
 |---|---|---|---|
-| A | Variable lists, dam point grid, initial values, rejections | Pass (the grid is unstructured with 4 nodes) | — |
+| A | Variable lists, dam point grid, initial values, rejections | Pass (the grid is unstructured with 4 nodes; the coordinates and initial values differ by 0) | coordinates 1e-9, levels and targets 1e-12 |
 | B | dam0001.csv and dam0002.csv | All 121 rows identical | Every row identical |
 | C | Steps in which the change of the target hit the limit | 7199 / 7200 | At least 3600 |
 | C | Largest departure of the level of dam 3 from 104 m | 0.0508 m | 0.10 m |
@@ -221,23 +224,23 @@ screen output of Run.sh.
   the check of this step does not discriminate controller errors finely (values counted from wrk_dam_control.csv; a computation
   not included in Run.sh).
 - In the static driver run the CSVs of dams 2 and 3 are identical on every row (the same target is set from the first step, so
-  `dam_q0` has no effect). The level departure converted from the storage is −0.14 to +0.17 mm (from the CSVs in result/dams/; a computation not
-  included in Run.sh).
+  `dam_q0` has no effect). The level departure converted from the storage is −0.14 to +0.17 mm (from the CSVs in result_driver/dams/; a computation
+  not included in Run.sh).
 - Dams 1 and 4 ignore the targets sent to them. In the command run the targets for dams 1 and 4 rise to the cap of 2 m³/s, but
   the releases stay at 0.3–0.6 m³/s for dam 1 and 0–0.5 m³/s for dam 4. The level of dam 1 first drops to 103.9969 m and then
-  rises to at most 104.9119 m (final 104.8999 m), and dam 4 rises from 103 m to at most 103.864 m (final 103.837 m). The levels of
-  dams 1 and 4 agree between the command run and the static driver run within 5e-5 m (the rounding of the 4 decimals of the CSV;
-  values read from wrk_dam_control.csv and result/dams/; a computation not included in Run.sh).
-- In the Log.txt of the static driver run, too, the volume error of the closed system is 1.3e-13 m (computed with the same
-  formula as E; a computation not included in Run.sh). S rises from 2.94117647058824 m to 4.28235294117660 m.
-- The tolerance of A is set by the default relative 1e-5 of allclose: about 1.0e-3 m for the level of 104 m and 8.5e-4 m for the
-  coordinate 85 m (not the atol of 1e-12 or 1e-9). B compares at the printed digits of the CSV (4 decimals for levels and flows,
-  8 significant digits for the storage). The level and "release = target" of C are examined only at the 120 times every 60 s.
+  rises to at most 104.9119 m (final 104.8999 m), and dam 4 rises from 103 m to at most 103.864 m (final 103.837 m). The CSVs of
+  dams 1 and 4 are identical on every row in the three runs and agree with the levels every 1 s of the command run within
+  5e-5 m (the rounding of the 4 decimals of the CSV; values read from result*/dams/ and wrk_dam_control.csv; a computation not
+  included in Run.sh).
+- In the Log.txt of the static driver run (result_driver/), too, the volume error of the closed system is 1.3e-13 m (computed
+  with the same formula as E; a computation not included in Run.sh). S rises from 2.94117647058824 m to 4.28235294117660 m.
+- The coordinates, initial levels and targets of A match the expected values with a difference of 0 (max |d| in
+  Screen_test.log). B compares at the printed digits of the CSV (4 decimals for levels and flows, 8 significant digits for the
+  storage). The level and "release = target" of C are examined only at the 120 times every 60 s.
   The get–CSV difference of 5.0e-5 in E is the rounding width of the 4 decimals of the CSV.
-- The levels of the command and static driver runs stay within 103–104.92 m (in the test_dam.py run, too, dam 2 equals dam 1
-  and dam 3 stays within 104 m ± 0.0508 m) and reach neither the surcharge (112 m) nor the dead storage (100 m or below). Cases
-  where the release falls short of the target or a forced spill occurs are not exercised (the spill in the CSV of the static
-  driver run is 0; values read from the files; a computation not included in Run.sh).
+- The levels of the three runs stay within 103–104.92 m and reach neither the surcharge (112 m) nor the dead storage (100 m or
+  below). Cases where the release falls short of the target or a forced spill occurs are not exercised (the spill in the CSVs of
+  all three runs is 0; values read from the files; a computation not included in Run.sh).
 - bmi-tester is not installed in this environment, and the conformance test was skipped.
 
 ## Limitations
@@ -270,9 +273,14 @@ a reference; the verdict comes from the checks of test_dam.py, the level check i
 driver and the stop checks. The per-push CI (ci.yml) does not run this case; the nightly CI (the bmi job of nightly.yml)
 installs bmi-tester and then runs `./Run.sh`. The input data in data_bmi_dam/ can be regenerated with `python3 make_data.py`.
 
-There is no Run_MPI.sh. MPI is checked by hand: after `cd bmi && make clean && make MODE=mpi`, run
-`mpirun -np N ../../bmi/test_encflow_bmi_mpi param.txt` in this directory and see that result/dams/*.csv and result/Log.txt
-match the results of the serial static driver (`../../bmi/test_encflow_bmi param.txt`).
+There is no Run_MPI.sh. MPI is checked by hand: after `./Run.sh`, build with `cd bmi && make clean && make MODE=mpi`, run in
+this directory with a setting that changes only the result folder, and see that result_mpi/dams/*.csv and result_mpi/Log.txt
+match the results of the serial static driver of Run.sh (result_driver/).
+
+```
+sed "s/dir_result = 'result'/dir_result = 'result_mpi'/" param.txt > wrk_param_mpi.txt
+mpirun -np N ../../bmi/test_encflow_bmi_mpi wrk_param_mpi.txt
+```
 
 | File | Contents |
 |---|---|
@@ -280,9 +288,10 @@ match the results of the serial static driver (`../../bmi/test_encflow_bmi param
 | `param.txt` | Setting of the four dams |
 | `make_data.py`, `data_bmi_dam/` | Script that makes the mask and the topography, and its output |
 | `Fig.py` | Figures 1 and 2 |
-| `result/` | Results of the static driver run (overwriting those of test_dam.py and of the command run). The dam CSVs are in `result/dams/` |
+| `result/`, `Screen_test.log` | Results and screen output (the check lines) of the test_dam.py run (checks A–E). The dam CSVs are in `result/dams/` |
+| `wrk_param_control.txt`, `result_control/` | Setting of the command run (param.txt with only `dir_result` changed) and its results |
 | `wrk_dam_control.csv`, `Screen_control.log` | Level, inflow, release and target every 1 s in the command run, and the printed final levels |
-| `Screen_driver.log` | Screen output of the static driver (variable lists, grid information, checks) |
+| `wrk_param_driver.txt`, `result_driver/`, `Screen_driver.log` | Setting, results and screen output (variable lists, grid information, checks) of the static driver run |
 | `wrk_param_rule.txt`, `result_rule/` | Setting of F (dams 2 and 3 in mode 1) and the output of its initialize |
 | `wrk_param_bad.txt`, `Screen_bad.log` | Setting of the stop check (the second one) and its screen output |
 | `../../bmi/python/test_dam.py` | The checks themselves (A–F) |

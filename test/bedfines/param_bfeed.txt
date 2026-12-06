@@ -65,7 +65,8 @@
   susp_tausc = 100.0        ! 巻き上げなし(掃流砂の同伴だけを見る)
   susp_esa = 1.0e-4
   f_bedfines = 1
-  fines_la = 10.0           ! 交換層厚を大きくして ff = sf/L_a = 0.5(組成の分配を非自明にする)
+  fines_la = 20.0           ! 交換層厚を土層厚(最大 10 m)より厚くし、全セルで ff = sf/sd(組成)= 0.5
+                            !   にする(組成の分配を非自明にする。developer.md §84.20)
   fines_frac0 = 0.5
 /
 &list_bound_edge

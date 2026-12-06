@@ -2,7 +2,7 @@
 ! nhcurrent: 一様流 U0 上の線形波の分散関係(1 層非静水圧補正。
 !   docs/nonhydrostatic_plan.md §11 Phase 5 Test 2)
 !   水路 200 m × 8 m(Δx = 0.25 m = H/4、32 行)、H = 1 m。河床勾配
-!   S = 2.5e-5(user_geoinfo channel_slope)と Manning n = 0.01 の等流
+!   S = 2.25e-4(user_geoinfo channel_slope)と Manning n = 0.03 の等流
 !   U0 = 0.5 m/s(h_n = 1 m)を、両端の水位規定セル群(等流の水位)で保つ
 !   (区間流入は使わない: 摩擦のない一様流で流入境界が発振する。§69.8)。
 !   周期 T = 2.24 s(静水で kH ≈ 1)の微小波(a = 1 cm)を西端(順流)または
@@ -10,7 +10,7 @@
 !   プローブ 41 点(順流は x = 60〜100 m、逆流・静水は x = 100〜140 m)の位相から
 !   波数を測って、スキームの分散関係 (ω − U0 k)(ω(1 + βΛ) − U0 k) = gHΛ と比べる
 !   (Current.py。README の理論の節)。
-!   param_0.txt: 静水(平坦床、東端の水位振動、U0 = 0)
+!   param_0.txt: 静水(平坦床・n = 0.01、東端の水位振動、U0 = 0)
 !======================================================================
 &list_sysparam
   f_gridsystem = 0
@@ -48,7 +48,7 @@
 &list_initial
   f_htype = 0
   f_uvtype = 0
-  h0 = 1.0                ! 等流水深 (m)
+  h0 = 1.0                ! 静水の水深 (m)
   u0 = 0.0                ! 一様流 U0 (m/s)
   v0 = 0
   f_user_routine = ""
@@ -62,8 +62,8 @@
   f_ztype = 0
   f_rntype = 0
   z0 = 0.0
-  rn0 = 0.01              ! Manning n(等流: U0 = h^(2/3) S^(1/2) / n)
-  f_user_routine = ""   ! 河床勾配 S = 2.5e-5(西が高い)
+  rn0 = 0.01              ! Manning n(平坦床の静水。波の流速にだけ掛かる)
+  f_user_routine = ""   ! 平坦床(河床勾配なし)
 /
 
 &list_bound_edge

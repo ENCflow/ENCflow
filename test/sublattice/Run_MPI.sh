@@ -17,5 +17,7 @@ if [ -f result_serial/Log.txt ]; then
   else
     echo "MISMATCH: result_mixed/Log.txt differs from result_serial/Log.txt" >&2; rc=1
   fi
+else
+  echo "WARNING: result_serial/Log.txt not found (run ./Run.sh first)" >&2
 fi
 exit $rc

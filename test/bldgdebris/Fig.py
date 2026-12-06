@@ -4,10 +4,11 @@
   python3 Fig.py        → figs/setup.png(配置)・figs/result.png(縦断と判定の値)・figs/bldgdebris.png(平面分布)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
-- setup.png      : (a) 縦断(slope_break 地形・壁・降雨・構成 5 の初期水面・判定 (3) の範囲)、
+- setup.png      : (a) 縦断(slope_break 地形・壁・降雨・構成 5 の初期水面)、
                    (b) 平面(四周壁・空隙率 gv = 0.6 の範囲)、(c) 破壊の倍率 a(X) のランプ
 - result.png     : 構成 1・2・4 の判定量 X の期間最大(H9999・Fd9999 の行の平均)と閾値、破壊・流動・堆積の
-                   縦断分布(行の平均。流動・堆積は gv を掛けて幾何面積当たりに直す)、判定 (1)(2) の値(構成 1・2・4・5)
+                   縦断分布(行の平均。流動・堆積は gv を掛けて幾何面積当たりに直す)、判定 (1)〜(3) の値と、
+                   列の境を越えた瓦礫の正味の材積 N_e(判定 (3) の量)の縦断(構成 1・2・4・5)
 - bldgdebris.png : 構成 1・2・4・5 の最終状態の平面分布(破壊された家屋 wbs₀ − wbs、流動瓦礫 hbd、堆積瓦礫 wbd。
                    出力のままの面積基底)
 
@@ -52,7 +53,7 @@ def nml(name):
 
 
 def check_consts():
-    """Check_bldgdebris.py の定数(NX, NY, TOL, MIN_DES, MIN_DEP, IREACH)。"""
+    """Check_bldgdebris.py の定数(NX, NY, TOL, MIN_DES, MIN_DEP, MIN_TRANSPORT)。"""
     src = open(os.path.join(HERE, 'Check_bldgdebris.py'), encoding='utf-8').read()
     c = {}
     m = re.search(r'^NX, NY = (\d+), (\d+)', src, re.M)
@@ -60,7 +61,7 @@ def check_consts():
     c['TOL'] = float(re.search(r'^TOL = ([\d.eE+-]+)', src, re.M).group(1))
     m = re.search(r'^MIN_DES, MIN_DEP = ([\d.eE+-]+), ([\d.eE+-]+)', src, re.M)
     c['MIN_DES'], c['MIN_DEP'] = float(m.group(1)), float(m.group(2))
-    c['IREACH'] = int(re.search(r'^IREACH = (\d+)', src, re.M).group(1))
+    c['MIN_TRANSPORT'] = float(re.search(r'^MIN_TRANSPORT = ([\d.eE+-]+)', src, re.M).group(1))
     return c
 
 
@@ -104,14 +105,21 @@ def load_bd(save):
 
 
 def judge(bd):
-    """Check_bldgdebris.py と同じ式・同じ順の和で、判定 (1)(2)(3) の値を返す。"""
+    """Check_bldgdebris.py と同じ式・同じ順の和で、判定 (1)(2)(3) の値を返す。
+
+    net[e - 1] = N_e は列 e と e+1 の境(x = e Δx)より東の瓦礫の量から、そこで壊れた量を引いたもの
+    (閉領域で材積が保存されるので、境を越えて東へ移った正味の材積)。判定 (3) はその絶対値の最大。
+    """
     hbd, wbd, wbs, wbs0, gv = (bd[k].tolist() for k in ('hbd', 'wbd', 'wbs', 'wbs0', 'gv'))
-    n = len(hbd)
+    n, nx = len(hbd), C['NX']
     total0 = sum(wbs0)
     total = sum((hbd[i] + wbd[i]) * gv[i] for i in range(n)) + sum(wbs)
-    return dict(resid=total - total0, des=total0 - sum(wbs), dep=sum(wbd),
-                reach=max(hbd[i] + wbd[i] for i in range(n) if (i % C['NX'] + 1) >= C['IREACH']),
-                stock=total0)
+    col = [sum((hbd[k] + wbd[k]) * gv[k] - (wbs0[k] - wbs[k]) for k in range(i - 1, n, nx))
+           for i in range(1, nx + 1)]
+    net = [sum(col[e:]) for e in range(1, nx)]
+    emax = max(range(1, nx), key=lambda e: abs(net[e - 1]))
+    return dict(resid=total - total0, des=total0 - sum(wbs), dep=sum(wbd[i] * gv[i] for i in range(n)),
+                net=np.array(net), emax=emax, move=net[emax - 1], stock=total0)
 
 
 def e1(v):
@@ -132,7 +140,6 @@ def setup():
     gv = np.loadtxt(os.path.join(HERE, 'gv.txt'))
     x_gv = int(np.argmax(gv[0] < 1.0)) * DX             # gv < 1 の範囲の西の端
     xb = XC[int(np.argmax(zr <= 0.0))] - 0.5 * DX       # 平坦部の西の端(遷緩点)
-    x3 = (C['IREACH'] - 1) * DX                         # 判定 (3) の範囲の西の端
     st = (zr[0] - zr[1]) / DX                           # 斜面の勾配
     h0 = float(p5['h0'])
     stock = float(P1['bd_stock0'])
@@ -167,12 +174,6 @@ def setup():
     F.label(a, xb + 0.4, 6.3, T('遷緩点 x = %g m' % xb, 'slope break x = %g m' % xb), ha='left', va='bottom')
     F.label(a, 6.0, float(np.interp(6.0, XC, zr)) - 2.4, T('斜面 tanθ = %.1f' % st, 'slope tanθ = %.1f' % st),
             rotation=-np.degrees(np.arctan(st)), rotation_mode='anchor', ha='left', va='center')
-    F.rect(a, x3, zmin, LX - x3, 0.95, F.WINDOW, zorder=3.6)
-    F.note(a, x3 + 0.5, zmin + 0.47, T('判定 (3) の範囲 i ≥ %d(x ≥ %g m。i = %d は斜面の最後のセル)'
-                                       % (C['IREACH'], x3, C['IREACH']),
-                                       'range of check (3): i ≥ %d (x ≥ %g m; i = %d is the last slope cell)'
-                                       % (C['IREACH'], x3, C['IREACH'])),
-           ha='left', va='center', color=F.TEXT, zorder=7)
     F.note(a, 28.5, 12.8, T('家屋ストック wbs₀: 構成 1〜4 は全セルに %g m³/m²、\n'
                             '構成 5・5′ は gv < 1 のセル(i ≥ %d)に %g m³/m²(既定)' % (stock, x_gv + 1, stock5),
                             'building stock wbs₀: %g m³/m² in all cells (configs 1–4);\n'
@@ -233,9 +234,10 @@ def setup():
 
 
 def result():
-    stats = {}
-    fig = F.plt.figure(figsize=(11.0, 6.7))
-    gs = fig.add_gridspec(2, 4, width_ratios=[1.0, 1.0, 1.0, 1.05], hspace=0.55, wspace=0.48)
+    stats = {num: judge(load_bd(save)) for num, save, res, prm in CFG}
+    fig = F.plt.figure(figsize=(11.0, 9.6))
+    gs = fig.add_gridspec(3, 4, width_ratios=[1.0, 1.0, 1.0, 1.05], height_ratios=[1.0, 1.0, 0.95],
+                          hspace=0.62, wspace=0.48)
     xb = 30.0
     for col, (num, save, res, prm) in enumerate(CFG[:3]):
         p = nml(prm)
@@ -293,18 +295,24 @@ def result():
         if num == '1':
             bot.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
 
-    # (g) 判定 (1)(2) の値
-    g = fig.add_subplot(gs[:, 3])
-    for num, save, res, prm in CFG:
-        stats[num] = judge(load_bd(save))
+    # (g) 判定 (1)〜(3) の値
+    g = fig.add_subplot(gs[:2, 3])
     xs = np.arange(len(CFG))
     F.band(g, 1e-17, C['TOL'], label=T('(1) の許容 |Δ| < %s' % e1(C['TOL']), '(1) tolerance |Δ| < %s' % e1(C['TOL'])))
-    g.axhline(C['MIN_DES'], color=F.TEXT2, lw=0.8, ls=(0, (3, 2)))
-    F.note(g, -0.4, C['MIN_DES'] * 1.6, T('(2) の下限 %s' % e1(C['MIN_DES']), '(2) lower limit %s' % e1(C['MIN_DES'])))
+    lims = {}                                           # 下限の値 → 判定の番号(同じ値なら 1 本の線にまとめる)
+    for key, num in (('MIN_DES', '(2)'), ('MIN_DEP', '(2)'), ('MIN_TRANSPORT', '(3)')):
+        if num not in lims.setdefault(C[key], []):
+            lims[C[key]].append(num)
+    for v, nums in lims.items():
+        g.axhline(v, color=F.TEXT2, lw=0.8, ls=(0, (3, 2)))
+        F.note(g, len(CFG) - 0.3, v / 1.6, T('%s の下限 %s' % (''.join(nums), e1(v)),
+                                            '%s lower limit %s' % (', '.join(nums), e1(v))), ha='right', va='top')
     g.plot(xs, [stats[n]['des'] for n, *_ in CFG], ls='none', marker='o', ms=6, color=F.SERIES[0],
            label=T('(2) 破壊 Σ(wbs₀ − wbs)', '(2) destroyed Σ(wbs₀ − wbs)'))
     g.plot(xs, [stats[n]['dep'] for n, *_ in CFG], ls='none', marker='s', ms=6, color=F.SERIES[2],
-           label=T('(2) 堆積 Σwbd', '(2) deposited Σwbd'))
+           label=T('(2) 堆積 Σwbd·gv', '(2) deposited Σwbd·gv'))
+    g.plot(xs, [abs(stats[n]['move']) for n, *_ in CFG], ls='none', marker='D', ms=5.5, color=F.SERIES[1],
+           label=T('(3) 境を越えた量の最大 max|Nₑ|', '(3) largest net volume max|Nₑ|'))
     g.plot(xs, [abs(stats[n]['resid']) for n, *_ in CFG], ls='none', marker='^', ms=7, color=F.SERIES[3],
            label=T('(1) 材積の残差 |Δ|', '(1) volume residual |Δ|'))
     for i, (n, *_) in enumerate(CFG):
@@ -317,8 +325,45 @@ def result():
     g.set_xlabel(T('構成', 'configuration'))
     g.set_ylabel(T('m·cell(= m³)', 'm·cell (= m³)'))
     F.grid(g, axis='y')
-    g.legend(loc='center left', bbox_to_anchor=(0.0, 0.62))
-    g.set_title(T('(g) 判定 (1)(2) の値', '(g) Checks (1), (2)'))
+    g.legend(loc='center left', bbox_to_anchor=(0.0, 0.53))
+    g.set_title(T('(g) 判定 (1)〜(3) の値', '(g) Checks (1)–(3)'))
+
+    # (h)〜(k) 判定 (3) の量: 列 e と e+1 の境を越えて東へ移った正味の材積 N_e
+    xe = np.arange(1, NX) * DX                         # 境の位置
+    for col, (num, save, res, prm) in enumerate(CFG):
+        st = stats[num]
+        ax = fig.add_subplot(gs[2, col])
+        sc, unit, fmt = (1.0, 'm³', '%.2f m³') if num == '5' else (1e3, '10⁻³ m³', '%.1f × 10⁻³ m³')
+        lim = C['MIN_TRANSPORT'] * sc
+        ax.axhspan(-lim, lim, color=F.WINDOW, lw=0, zorder=0,
+                   label=T('(3) で不合格の範囲\n|Nₑ| ≤ %s m³' % e1(C['MIN_TRANSPORT']),
+                           '(3) fails inside\n|Nₑ| ≤ %s m³' % e1(C['MIN_TRANSPORT'])))
+        ax.axhline(0.0, color=F.TEXT2, lw=0.6)
+        ax.plot(xe, st['net'] * sc, color=F.SERIES[1], lw=1.3, marker='o', ms=2.2,
+                label=T('Nₑ(東向きが正)', 'Nₑ (positive: eastward)'))
+        xm, vm = st['emax'] * DX, st['move'] * sc
+        ax.plot([xm], [vm], ls='none', marker='D', ms=8, mfc='none', mec=F.TEXT, mew=1.2,
+                label=T('|Nₑ| の最大', 'largest |Nₑ|'))
+        lo, hi = min(st['net'].min() * sc, -lim), max(st['net'].max() * sc, lim)
+        rng = hi - lo
+        top = hi + (1.5 if num == '1' else 0.4 if vm > 0 else 0.15) * rng   # 構成 1 は凡例の場所を空ける
+        ax.set_ylim(lo - (0.15 if vm > 0 else 0.4) * rng, top)
+        txt = T(fmt % vm + '\n(x = %g m の境)' % xm, fmt % vm + '\n(edge at x = %g m)' % xm)
+        if num in ('1', '4'):                          # 尖った山: 右に
+            F.note(ax, xm + 2.8, vm, txt, ha='left', va='center')
+        elif vm > 0:                                   # 右上に
+            F.note(ax, xm + 3.5, vm + 0.06 * rng, txt, ha='left', va='bottom')
+        else:                                          # 右下に
+            F.note(ax, xm + 2.0, vm - 0.06 * rng, txt, ha='left', va='top')
+        ax.axvline(xb, color=F.TEXT2, lw=0.6, ls=':')
+        F.grid(ax)
+        ax.set_xlim(0, LX)
+        ax.set_xlabel(T('境の位置 x (m)', 'edge position x (m)'))
+        ax.set_ylabel('Nₑ (%s)' % unit)
+        ax.set_title(T('(%s) 構成 %s: 境を越えた量 Nₑ' % ('hijk'[col], num),
+                       '(%s) Config %s: net volume Nₑ' % ('hijk'[col], num)))
+        if num == '1':
+            ax.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
     F.save(fig, 'result.png')
     return stats
 
@@ -356,8 +401,9 @@ def main():
     stats = result()
     maps()
     for n, s in stats.items():
-        print('config %s: resid %+.3e  destroyed %.3e  deposited %.3e  reach %.3e m  (stock %.4g)'
-              % (n, s['resid'], s['des'], s['dep'], s['reach'], s['stock']))
+        print('config %s: resid %+.3e  destroyed %.3e  deposited %.3e  max|N_e| %.3e m*cell at columns %d|%d (%s)'
+              '  (stock %.4g)' % (n, s['resid'], s['des'], s['dep'], abs(s['move']), s['emax'], s['emax'] + 1,
+                                  'east' if s['move'] > 0 else 'west', s['stock']))
 
 
 if __name__ == '__main__':

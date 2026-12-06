@@ -155,7 +155,7 @@ module list_geomorph
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。
                                      ! 掃流砂(側岸侵食・崩落を含む)が動かす河床の細粒分は掃流砂と
                                      ! 一緒に運ばれる(等移動度。浮遊砂との交換は巻き上げ・沈降だけ)
-    real :: fines_la = 0.0           ! 交換層厚 L_a (m)。利用可能率 f = min(1, sf/L_a)。f_bedfines=1 で必須
+    real :: fines_la = 0.0           ! 交換層厚 L_a (m)。利用可能率 f = min(1, sf/min(L_a, sd))。f_bedfines=1 で必須
     real :: fines_frac0 = 0.0        ! 初期の細粒分割合(sf = fines_frac0 × sd。0 = 粗粒のみ、1 = 細粒のみ)
 
     integer :: f_bedmix = 0          ! 混合粒径(掃流砂の粒径階 × 交換層 1 枚・下層 1 枚。0:無効, 1:有効。

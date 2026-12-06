@@ -584,7 +584,7 @@ load (the design document is docs/mixed_sediment_plan.md).
   transition of the split between them is not treated). The exchange with the bed is the equation of
   [§4](#4-suspended-sediment-f_suspend) with the equilibrium concentration multiplied by the exchange-layer
   fraction, $`\Delta h_s = w_f (F_1 C_{eq} - \beta C)\,\Delta t_w`$, where $`F_1`$ is the availability of
-  pickup (the same idea as the $`\min(1, s_f/L_a)`$ of the fines ledger f_bedfines; ENCflow's choice). The
+  pickup (the same idea as the $`\min(1, s_f/\min(L_a, s_d))`$ of the fines ledger f_bedfines; ENCflow's choice). The
   equilibrium-concentration feed of an inflow reach (`inflow_cs_eq`) is also multiplied by the $`F_1`$ of the
   exchange layer of the inflow cell (so that the inflow is in balance with the bed). One
   pickup takes at most the class-1 content of the exchange layer, $`(1-\lambda) L_e F_1/\mathrm{morfac}`$, and
@@ -971,8 +971,9 @@ The defaults $`k_r`$ = 0.0005 and $`k_t`$ = 0.05 are the medians of the tests
 (**empirical**); verification is
 [test/splash](../../../test/splash/en/README.md) (the erosion depth agrees with the
 analytical form $`\Delta z = P(k_r + k_t S)T`$ without amplification to the printed digit (0.1 mm), and the
-exported volume agrees to 5 digits with the prediction that re-evaluates the slope at each update; both are
-seen in figures, and `Run.sh` judges the agreement of the water ledger with the reference) and
+exported volume agrees to 5 digits with the prediction that re-evaluates the slope at each update; `Run.sh`
+checks the erosion depth of every cell against that prediction within the rounding of the print, and does not
+check the exported volume) and
 [test/splashslide](../../../test/splashslide/en/README.md) (contrast of a
 cohesive and a loose cliff). The full reasoning and trials are in
 docs/splash_plan.md.
@@ -1400,15 +1401,15 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/creep](../../../test/creep/en/README.md) | diffusion of a Gaussian hill | maximum error 2.0e-4 m, morfac equivalence. Depth-dependent creep: bedrock surface unchanged, soil conserved, no change on bare rock |
 | [test/stencil9](../../../test/stencil9/en/README.md) | isotropy of the 9-point creep and curvature, and the reassignment at walls | the grid-direction difference on a hill with σ = 2Δ goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the curvature (+3.3 % to +0.13 % with ℓ = 2 m). The decay in strips agrees with the exact discrete solution to 1e-14 |
 | [test/fluvial](../../../test/fluvial/en/README.md) | dam break and bed change in a closed domain | total solid and co-moving update to machine precision |
-| [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved exactly (difference 0); equilibrium concentration within 4.5e-6 and 3.3e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved exactly (difference 0); equilibrium concentration within 1.7e-6 and 1.4e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | ledger closure ~1e-16 |
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit to 5e-15 m, lowering by static armouring and decay rate of the fines (0.3 %), outflow by eqs. (31) and (32) (0.025 %), balance of each class (1e-15 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit to 2e-15 m, balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment within 1.3e-14 of the formula and the given data, totals conserved in alternating runs |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solids 5e-13 and total water 1.5e-13 (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
 | [test/wash](../../../test/wash/en/README.md) | rain + dam break hillslope erosion | total solid conserved exactly (difference 0); co-update 2.2e-14 m |
-| [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm); exported volume agrees with the prediction to 5 digits (seen in figures; the judgment is the agreement of the water ledger with the reference) |
-| [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index ×1.24 / ×0.77 (for the loose cliff, the value comes from the columns of the cliff-face band switching; with the columns fixed, ×0.93) |
+| [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm; checked in every cell); exported volume agrees with the prediction to 5 digits (not checked) |
+| [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
 | [examples/badland](../../../examples/badland/) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
 | [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution 4.1e-8, quasi-steady cover 4e-4, hump of abrasion 1.3e-4, conservation in a closed box (9 digits with the ledger), the steady slope under a supply at the head within 1.5 % of the quasi-analytic solution with the sediment budget to 4.5e-10 |
 | [examples/bedrock_cover](../../../examples/bedrock_cover/en/README.md) | cover effect in bedrock channels | steady incision rates of the 3 models within 2.3 % of the theory, constant versus pulsed supply with the same total, initial cover, retreat of a step |

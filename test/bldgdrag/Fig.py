@@ -19,10 +19,10 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from make_init import NX, NY, DX, S, N, G, W, X1, X2, BANK, CONFIGS, rows, uniform_depth, manning_depth, drag_coef  # noqa: E402
+from make_init import NX, NY, DX, S, N, G, W, X1, X2, BANK, CONFIGS, rows, uniform_depth, manning_depth, nodrag_depth, drag_coef  # noqa: E402
 
 CFG = list(CONFIGS)                     # shallow, deep, dense
-LIM5 = {'shallow': 1.05, 'deep': 1.5, 'dense': 1.5}   # Check_bldgdrag.py の項目 5 の下限
+FRAC5 = 0.5                             # Check_bldgdrag.py の項目 5 の下限 FRAC_DRAG
 TOL_U = 0.005                           # Check_bldgdrag.py の項目 4 の許容
 
 
@@ -43,7 +43,7 @@ def wrong_depths(c):
     fr = lambda h: c['gv'] * G * N * N * h ** (-4.0 / 3.0)  # noqa: E731
     hx = bisect(lambda h: (fr(h) + drag_coef(c) * h) * (c['q'] / (c['gv'] * h)) ** 2 - c['gv'] * G * S)
     hq = bisect(lambda h: (fr(h) + drag_coef(c)) * (c['q'] / h) ** 2 - c['gv'] * G * S)
-    hn = bisect(lambda h: fr(h) * (c['q'] / (c['gv'] * h)) ** 2 - c['gv'] * G * S)      # 抗力なし(空隙率だけ)
+    hn = nodrag_depth(c)                                                                  # 抗力なし(空隙率だけ)
     return hx, hq, hn
 
 
@@ -200,7 +200,7 @@ def result():
         hmean = h[j1 - 1:j2, i1:i2].mean() / hu
         hm = manning_depth(c['q']) / hu
         hx, hq, hn = (d / hu for d in wrong_depths(c))
-        cax.plot([k - 0.36, k + 0.36], [LIM5[cfg] * hm] * 2, color=F.TEXT2, lw=1.0, ls=(0, (3, 2)),
+        cax.plot([k - 0.36, k + 0.36], [hn + FRAC5 * (1.0 - hn)] * 2, color=F.TEXT2, lw=1.0, ls=(0, (3, 2)),
                  label=T('項目 5 の下限', 'item 5 lower limit') if k == 0 else None)
         cax.plot(k, hmean, 'o', ms=6, color=F.SERIES[0], mec='white', mew=0.6, ls='none',
                  label=T('計算(計測区間の平均)', 'computed (window mean)') if k == 0 else None)
