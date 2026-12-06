@@ -494,7 +494,7 @@ Note the following when using the time centering.
     0.5 (fast supercritical flow with `f_hcap_upwind = 0`) the run can become unstable without the warning. With
     `f_check_cfl = 2` the Cn column excludes the wave speed, so the limit can be exceeded without the warning (a note
     is printed at start-up). In nested runs the steps are counted and reported grid by grid (the lines do not carry
-    the number of the grid).
+    the number of the grid). The count is per run: a restarted run counts the steps after the restart.
   - In a run of a layer accelerating down a frictionless 30° slope (the bump configuration of
     [test/steepwave](../../../test/steepwave/en/README.md) extended to 12 s with 1.5 times the time step; Froude numbers
     of 9–12) the velocity diverges and the run stops 2.4–2.7 s (330–360 steps) after the Courant number

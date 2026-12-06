@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "ef0b51e2ad729ccc33eeb383b945d431ee84257c5a30ea15abffdf33a593496e",
-      "target_sha256": "8e53c038af2bf395a84e9fd9e436cf553076f9494fa5133625f16ec470307ded",
-      "reviewer": "Claude (Claude Code session; §6 warning item, test/timecenter in the checked-range item, §7, the parameter row and one row of the §11 table compared line by line; the rest unchanged)",
+      "source_sha256": "f2b70590e93e0a4bc8478c488008f5e42ce15c4d200ce8a042aba3a2c9533bfc",
+      "target_sha256": "14586ebfd712df95353a0232e203e6e7c8c173eb956e0dc2df76909475019aef",
+      "reviewer": "Claude (Claude Code session; one sentence on the per-run count of the Courant-number warning added in both; the rest as recorded before)",
       "method": "assistant",
       "reviewed_on": "2026-12-06"
     },
