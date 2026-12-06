@@ -7,7 +7,7 @@ module m_swflow_enc
   use m_ffactor, only : m_ffactor_init, m_ffactor_calc, m_ffactor_dispose
   use list_enc, only : t_list_enc, list_enc_read
   use list_channel, only : t_list_channel, list_channel_read
-  use m_parallel, only : par_info, par_stop, dcp, is_root, &
+  use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
                        par_halo_cell, par_halo_edge, par_edge_merge, &
                        par_gather_edge_to, par_scatter_edge, par_allreduce_sumi, &
                        par_allreduce_maxi, par_gather_to, par_scatter_cell
@@ -520,9 +520,16 @@ module m_swflow_enc
                                      ! 移流項を計算しなかった辺は 0(計算した値が 0 の辺との区別は time_center)
     logical :: tc_hist = .false.     ! hp・taep が 1 つ前のステップの値を持っているか(最初のステップと、履歴のない
                                      ! 保存状態から始めた直後は偽 = そのステップは外挿しない)
+    integer :: tc_ncn = 0            ! ステップの頭の領域最大クーラン数が tc_cn_warn を超えたステップの数(この実行の
+                                     ! 中の数。保存しない。警告用。§166.8)
+    real :: tc_cnmax = 0.0           ! そのステップの頭の領域最大クーラン数の最大(同上)
     logical :: initialized = .false.
   end type
   type(t_enc_status), allocatable :: sx_mod   ! エッジ状態(同上: init が確保、dispose が解放)
+
+  ! 時間中心(f_time_center = 1)のクーラン数の警告の閾値(§166.8)。線形解析の安定の上限(常流 0.6、フルード数 8
+  ! 以上の射流 0.50〜0.52。§166.3)から決めた、利用者向けの目安(ユーザーガイドの ENC 格子の解説 §6)と同じ値
+  real, parameter :: tc_cn_warn = 0.5
 
   ! ---- submodule の私有状態(型と実体を親に置く。構築・使用は各 submodule。
   !      developer.md §13「状態は親、構築は submodule」の様式。allocatable
@@ -1076,6 +1083,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
       end if
       call par_info("swflow_enc: f_time_center = 1 (advective terms and edge depths of the " // &
                     "continuity equation at the half step)")
+      ! クーラン数の警告(time_center)は、画面の Cn_max と同じ値で判定する。f_check_cfl = 2 の Cn_max は
+      ! 波速を含まないので、警告が出にくくなることを知らせる(§166.8)
+      if (p%f_check_cfl >= 2) then
+        call par_info("swflow_enc: f_time_center = 1: with f_check_cfl = 2 Cn_max excludes the wave speed, " // &
+                      "so the Courant number warning (above " // tc_ftoa(tc_cn_warn) // ") can miss steps beyond " // &
+                      "the stability limit")
+      end if
     case default
       call par_stop("list_enc: f_time_center must be 0(none) or 1(time-centered advective terms " // &
                     "and edge depths)")
@@ -1852,6 +1866,14 @@ end subroutine
 subroutine m_swflow_enc_dispose(p)
   type(t_sysparam), intent(in) :: p
   if (p%f_state_save > 0) call save_state(p, sx_mod)
+  ! 時間中心のクーラン数の警告のまとめ(§166.8。数は全ランクで同じなので、ランク 0 が 1 度だけ書く)
+  if (allocated(sx_mod)) then
+    if (sx_mod%tc_ncn > 0 .and. is_root) then
+      call par_warn("swflow_enc: f_time_center = 1: Courant number exceeded " // tc_ftoa(tc_cn_warn) // " in " &
+                    // itoa(sx_mod%tc_ncn) // " steps (max " // tc_ftoa(sx_mod%tc_cnmax) &
+                    // "); the time centering is unstable above about 0.5 (reduce dt)")
+    end if
+  end if
   call bc_dispose
   call del_enc_status(sx_mod)
   call breach_dispose
@@ -2237,6 +2259,21 @@ subroutine time_center(p, g, s, sx, tx)
   integer :: i, j, k, jj, i1, i2
   real :: h, t, tp
 
+  ! クーラン数の警告(§166.8): 時間中心が安定なクーラン数の上限は、線形解析で常流 0.6、フルード数 8 以上の射流
+  ! 0.50〜0.52(§166.3)で、超えると従来の形よりずっと速く不安定になる。ステップの頭の領域最大クーラン数
+  ! (m_state_calcstat が 1 つ前のステップの終わりに全ランクで集約した s%cnmax。画面の Cn_max と同じ値で、最初の
+  ! ステップは初期状態の値)が tc_cn_warn を超えたステップを数え、最初に超えたときに 1 度、終了時
+  ! (m_swflow_enc_dispose)に数と最大を知らせる。計算は変えない。s%cnmax は全ランクで同じ値なので、数も同じになる
+  if (s%cnmax > tc_cn_warn) then
+    if (sx%tc_ncn == 0 .and. is_root) then
+      call par_warn("swflow_enc: f_time_center = 1: Courant number " // tc_ftoa(s%cnmax) // " exceeds " &
+                    // tc_ftoa(tc_cn_warn) // " at t = " // tc_ftoa(s%t) // " s; the time centering is unstable " &
+                    // "above about 0.5 (reduce dt)")
+    end if
+    sx%tc_ncn = sx%tc_ncn + 1
+    sx%tc_cnmax = max(sx%tc_cnmax, s%cnmax)
+  end if
+
   ! 移流項(格納位置の行 j = js-1..je。行 j の格納位置を持つのは、セルの行 j(k = 4 と、k = 5..8 の境界面)と
   ! 行 j + 1(k = 1..3)なので、列はその 2 行の計算対象範囲 g%wx を合わせた範囲に限る)。
   ! 1 つ前の値がない(最初のステップ、履歴のない保存状態から始めた直後)ときは、控えるだけで外挿しない
@@ -2334,6 +2371,19 @@ contains
     r = (min(ic, in) >= 1 .and. max(ic, in) <= dcp%nx_g .and. min(jc, jn) >= 1 .and. max(jc, jn) <= dcp%ny_g)
   end function
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 時間中心の警告(time_center・m_swflow_enc_dispose。§166.8)の文に入れる実数: 小数 3 桁で、1 より小さい値にも
+! 先頭の 0 を書く(m_util の rtoa は書かない)
+!----------------------------------------------------------------------
+pure function tc_ftoa(x) result(str)
+  real, intent(in) :: x
+  character(:), allocatable :: str
+  character(len=32) :: buf
+  write(buf, '(f20.3)') x
+  str = trim(adjustl(buf))
+end function
 
 
 !----------------------------------------------------------------------
