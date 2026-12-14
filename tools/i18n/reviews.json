@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "6b14e30c2dec1b7d5bfc98fcdee09e0ffa056643a9b9503067e4006dcfeafb61",
-      "target_sha256": "f1748fdbc57a1e17751a3e4bd88fd95e6309f83017b323eb5efe98e81859d160",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "ff4b18b12321174f816e3e487bf2ee16c9d0f47ae391400507adc986433e5f3a",
+      "target_sha256": "c651c2aafac12f5db3795d5aef544f19a670e0b74d3052d2ca72a60720df844f",
+      "reviewer": "Claude (Claude Code session; the note on the top-level make skipping directories that are not checked out compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },
