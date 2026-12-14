@@ -4,7 +4,8 @@
 !   波による流れ(wf_flow = 2、ローラーあり)と、波浪場による掃流砂・浮遊砂(細砂 0.2 mm)の
 !   攪拌と Euler 平均流速 u^E での輸送(f_wfsed = 1)を 1 時間。南北の辺は側方 Neumann
 !   (波・流れ・浮遊砂は勾配 0、掃流砂は容量給砂 fluv_bcfeed = 1)。
-!   reference 比較(Log.txt・wavefield.csv・Z9998.txt・Hs9998.txt)と再開の通し計算を兼ねる。
+!   reference 比較(Log.txt・Z9998.txt・Hs9998.txt。wavefield.csv は CPU の違いで最終桁が変わるので
+!   既定では比べない。Run.sh の注釈)と再開の通し計算を兼ねる。
 !   確認事項(Check_wfsed.py beach): 沿岸漂砂の向き(北 = 沿岸流と同じ)、岸沖分布の最大が
 !   砕波帯の中、岸沿いの一様性、総量が CERC(Komar & Inman 1970)と同じ桁、砕波帯の浮遊砂の
 !   岸沖の輸送が沖向き(戻り流れ)

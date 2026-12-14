@@ -1,8 +1,8 @@
-date      : 2026-11-21 05:48:05
+date      : 2026-12-14 08:40:33
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/dambreak
 exe       : /home/user/ENCflow/bin/encflow
-mode      : serial__double
+mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f7bc7200000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007fb585200000)

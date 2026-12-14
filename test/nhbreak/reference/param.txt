@@ -1,12 +1,13 @@
 !======================================================================
 ! nhbreak: 海浜斜面を遡上する砕波性の孤立波(docs/nonhydrostatic_plan.md
-!   §11 Phase 6: 砕波スイッチなしの非静水圧 + 乾湿退化の検証)
+!   §11 Phase 6: 非静水圧の砕波(砕波スイッチ)と乾湿退化の検証)
 !   Synolakis (1987) の構成: 水深 H = 1 m、a/H = 0.28、斜面 1:19.85
 !   (脚 x = 150 m。user_geoinfo beach_slope)。孤立波は x0 = 50 m
 !   (user_initial wave_solitary28)。h < nh_hmin(0.05 m)は静水圧、
 !   水面勾配 > 0.2 のセルと周り 8 セルは砕波スイッチで静水圧(段波)。
 !   段波先端のスパイクを避けるため f_hcap_upwind = 2(§68.7)。
 !   遡上高の解析は Runup.py(param_h.txt = 静水圧との比較)
+!   param.txt: 非静水圧 + 砕波スイッチ(回帰テスト)
 !======================================================================
 &list_sysparam
   f_gridsystem = 0
@@ -33,7 +34,7 @@
   f_gravity_correction = 0
   f_exflux_reduction = 1           ! 乾湿前縁の保護(既定)
   f_hcap_upwind = 2                ! 上流側水深(段波先端のスパイク防止。§68.7)
-  f_dry_head_cap = 1               ! 2026-11-13 までの既定(今の既定は 4)。README の値はこの設定
+  f_dry_head_cap = 1               ! 受け手が乾いた辺だけ頭打ち(§108 より前の既定。既定の 4 でなく 1 を明示。README の値はこの設定)
   f_friction_fastmath = 0
   f_adaptive_runge = 1
   p_adprunge_thresh = 1.2

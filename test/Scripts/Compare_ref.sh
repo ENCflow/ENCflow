@@ -12,6 +12,15 @@
 #   カレントディレクトリの param.txt が reference と不一致の場合は
 #   比較不能として報告する。
 #
+#   reference は、既定のビルド(make.inc の OPT = strict。浮動小数点の値を変える
+#   最適化を使わない)の逐次の結果で作ってある(developer.md §169)。
+#   直近のビルドが OPT = fast(-Ofast)のときは、結果の最終桁がコードの形・
+#   コンパイラの版・CPU で変わるので、reference と照合せず(SKIP を表示して
+#   戻り値 0)、reference の作成・更新もしない(更新 -u は戻り値 2 で断る)。
+#   直近のビルドの OPT は src のスタンプ .mode_<MODE>_<MPIID>_<PREC>_<OPT> の末尾から
+#   読む(スタンプは直近のビルドのものが 1 つだけある。スタンプがないときは
+#   分からないので、照合・作成・更新をこれまでどおり行う)。
+#
 #   環境変数:
 #     RESDIR : 計算結果ディレクトリ (既定 result。param の dir_result に合わせる)
 #     許容誤差 = ATOL + RTOL*max(|a|,|b|) + ULP*量子
@@ -31,7 +40,7 @@
 #            事象カウント系など閾値に敏感な列を外し、他の列の
 #            チェック精度(ULP=0等)を保つために使う
 #
-#   戻り値: 0=PASS または reference 作成/更新, 1=FAIL, 2=比較不能
+#   戻り値: 0=PASS・reference 作成/更新・fast のビルドの SKIP, 1=FAIL, 2=比較不能
 # =====================================================================
 refdir=reference
 resdir=${RESDIR:-result}
@@ -55,6 +64,14 @@ for f in "$@"; do
         exit 2
     fi
 done
+
+# --- 直近のビルドの最適化(make.inc の OPT)。src のスタンプの末尾から読む ---
+#   (fast・strict 以外 = スタンプがない・OPT を持たない古い形式のときは空)
+build_opt=
+stamp=$(ls ../../src/.mode_* 2>/dev/null | head -n 1)
+case ${stamp##*_} in
+    fast|strict) build_opt=${stamp##*_} ;;
+esac
 
 # --- reference の作成(作成・更新の共通処理) ---
 make_reference() {
@@ -90,6 +107,18 @@ make_reference() {
             | sed 's/^/lib       : /'
     } > "$envdir/BUILDINFO.txt"
 }
+
+# --- fast のビルド: reference と照合しない・作らない・更新しない ---
+if [ "$build_opt" = fast ]; then
+    if [ $update -eq 1 ]; then
+        echo "ERROR: the latest build is OPT=fast; the reference is not updated from its results" >&2
+        echo "  (references are made with the default build: cd ../../src && make OPT=strict install)" >&2
+        exit 2
+    fi
+    echo "=== SKIP: the latest build is OPT=fast; its results are not compared with the reference ==="
+    echo "    (references are made with the default build, OPT=strict; no reference is created either)"
+    exit 0
+fi
 
 # --- 更新モード ---
 if [ $update -eq 1 ]; then

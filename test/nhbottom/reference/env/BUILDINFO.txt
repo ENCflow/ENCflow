@@ -1,8 +1,8 @@
-date      : 2026-11-21 06:51:46
+date      : 2026-12-14 08:49:01
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/nhbottom
 exe       : /home/user/ENCflow/test/nhbottom/uplift
-mode      : serial__double
+mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f4871600000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f9ca8800000)

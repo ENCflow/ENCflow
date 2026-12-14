@@ -37,24 +37,26 @@ PREC	= double
 
 # ---------------------------------------------------------------
 # 最適化の切り替え
-#   fast   : 速さを優先する最適化(gfortran では -Ofast)。演算の再結合・
-#            積和の FMA への縮約・ベクトル版の数学関数を使うので、結果の
-#            最終桁はコードの形・コンパイラの版・CPU で変わる。既定で、
+#   strict : 浮動小数点の値を変える最適化を使わない(演算の再結合なし・
+#            積和の FMA への縮約なし・ベクトル版の数学関数なし)。結果が
+#            コードの形・最適化の段階・コンパイラの版によらない。既定で、
 #            回帰テストの reference はこのビルドで作ってある
-#   strict : 浮動小数点の値を変える最適化を使わない(再結合なし・FMA の
-#            縮約なし・ベクトル版の数学関数なし)。結果がコードの形に
-#            よらないので、等価な書き換えを前後のバイト一致で確かめる
-#            ときに使う。reference とは最終桁が合わないケースがある
 #            (developer.md §167.6・§169)
+#   fast   : 速さを優先する最適化(gfortran では -Ofast)。演算の再結合・
+#            FMA への縮約・ベクトル版の数学関数を使うので、結果の最終桁は
+#            コードの形・コンパイラの版・CPU で変わる。このビルドの結果は
+#            reference と照合しない(test/Scripts/Compare_ref.sh が照合・
+#            作成・更新を飛ばす。Check_*.py の検定は回る)。速さの差は
+#            計算によって数 %
 #   各コンパイラブロックの O_FAST・O_STRICT に「そのコンパイラの最適化
 #   フラグ」を定義し、FFLAGS には -O 系を直接書かず $(OFLAG) を使うこと。
 #   gfortran 以外の O_STRICT は実機で確かめていない(各ブロックに
 #   「未検証」と書いてある)。
-#   コマンドラインから make OPT=strict でも上書きできる。切替後の全
+#   コマンドラインから make OPT=fast でも上書きできる。切替後の全
 #   再ビルドはスタンプ(src/Makefile)により自動。
 # ---------------------------------------------------------------
-OPT	= fast
-#OPT	= strict
+OPT	= strict
+#OPT	= fast
 
 # ---------------------------------------------------------------
 # コンパイラ本体(FC)と MPI ラッパー(FC_MPI)
@@ -84,13 +86,18 @@ OPT	= fast
 #     -ffast-math なしでも、ベクトル化したループの exp・pow・cos・atan2 を
 #     libmvec のベクトル版(スカラー版と最終桁が違う)に置き換えるため。
 #     gfortran 13.3 と 14.2 で結果が一致することを確かめてある(§167.1)
+#   -ffpe-trap=zero,overflow(ゼロ除算とオーバーフローで止める)は O_STRICT に
+#     入れ、fast には付けない。-Ofast は -fno-trapping-math を含み、例外を
+#     起こしうる演算をコンパイラが分岐の前に実行してよいことになるので、
+#     ゼロ除算を分岐で避けている式でも止まることがある(gfortran 14 以降で
+#     実際に止まる。§167.1)
 FC	= gfortran
 FC_MPI	= mpifort
 R8	= -fdefault-real-8 -fdefault-double-8
 O_FAST	= -Ofast -march=native -flto=auto
-O_STRICT	= -O3 -march=native -flto=auto -ffp-contract=off -fno-tree-vectorize
-FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffpe-trap=zero,overflow -ffree-line-length-none $(RFLAG)
-#FFLAGS	= -g -fopenmp -Ofast -Wall -ffpe-trap=zero,overflow -ffree-line-length-none $(RFLAG) -fcheck=all -fbacktrace
+O_STRICT	= -O3 -march=native -flto=auto -ffp-contract=off -fno-tree-vectorize -ffpe-trap=zero,overflow
+FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG)
+#FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG) -fcheck=all -fbacktrace
 #FFLAGS	= -g -Og -fcheck=all -fbacktrace -Wall -ffpe-trap=invalid,zero,overflow -ffree-line-length-none $(RFLAG) -Wno-conversion -finit-real=snan -finit-integer=-88888888
 #LDFLAGS =
 

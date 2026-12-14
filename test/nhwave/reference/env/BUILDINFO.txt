@@ -1,8 +1,8 @@
-date      : 2026-11-21 06:48:07
+date      : 2026-12-14 08:31:14
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/nhwave
 exe       : /home/user/ENCflow/bin/encflow
-mode      : serial__double
+mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f43d4200000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f73e8a00000)
