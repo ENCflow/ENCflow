@@ -123,7 +123,7 @@ Cn_max, h_max, V_max, Q_max) and the byte difference of all files are 0.
   that.
 - The two cases exercise surface flow, rain and recording. A leak of the state of other modules (groundwater, morphology,
   non-hydrostatic pressure, structures, ...) would not be found here. Whether the group-B variables are in the frame swap is
-  checked statically by `test/Scripts/Check_modstate.py --check` (developer.md §71; not run in CI).
+  checked statically by `test/Scripts/Check_modstate.py --check` (developer.md §71; run by the CI workflow i18n.yml).
 - Multiple instances are for the ENC grid only (STG stops at initialization). The test uses two instances and one OpenMP
   thread.
 - `twin` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with other

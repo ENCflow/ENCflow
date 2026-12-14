@@ -7502,11 +7502,11 @@
     {
       "source": "test/nest_twin/README.md",
       "target": "test/nest_twin/en/README.md",
-      "source_sha256": "d33a9955237831b1297edd7459c6a7cfcedf1f2b3c89bfa5fb293ebd6e193aad",
-      "target_sha256": "73d0698341db6eb7cd2e58daad9d45c92f274997f083d8411948b2f819ffa91a",
-      "reviewer": "Claude (Claude Code session; changed table row and removed note compared side by side with the Japanese source)",
+      "source_sha256": "ae8d2bec638bf098a879e77278885e7d54dc86ab5eca03fb169fe6738f76e098",
+      "target_sha256": "b88c6f98d61989ff5559e96b0c5a610576a31389e1a7a9e538cdb016b2040de0",
+      "reviewer": "Claude (Claude Code session; the changed sentence on the CI run of Check_modstate.py compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/nest_twin/figs/result.png",

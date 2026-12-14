@@ -2,6 +2,7 @@
 #   合格条件は「検査ツールの単体テスト」「namelist と索引・設定例・検証ケース一覧の一致」と
 #   「CI・夜間で回すケースが実行する Python が標準ライブラリだけを読む」と
 #   「src/Makefile の依存行が src/*.f90 の use 文と過不足なく一致する」と
+#   「src のモジュール変数が台帳(test/Scripts/Check_modstate.py の許可表)と一致し、暗黙 SAVE がない」と
 #   「開発記録・作業引き継ぎメモの目次とファイル・引用の一致と Markdown の大きさの上限」と
 #   「確認記録済みの組に更新漏れ・リンク切れがない」ことだけ。未翻訳・未確認の既存文書は失敗条件にしない。
 #   Python 標準ライブラリのみ(計算本体への依存追加なし)。
@@ -80,6 +81,8 @@ jobs:
         run: python3 tools/params_index/check.py
       - name: Settings examples and the test case list must match the code and the directories, the CI test scripts must import only the Python standard library, and the dependency lines of src/Makefile must match the use statements
         run: python3 tools/consistency/check.py
+      - name: Module-scope state in src must match the ledger (no unregistered module variable, every group-B variable in a ctx swap, no implicit SAVE)
+        run: python3 test/Scripts/Check_modstate.py --check
       - name: Developer records and handoff notes (index, files, citations) and Markdown sizes must be consistent
         run: python3 tools/devdocs/check.py
       - name: Recorded pairs must be current and their links valid

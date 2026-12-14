@@ -116,7 +116,7 @@ ex_flux・Cn_max・h_max・V_max・Q_max)の差も、全部のファイルのバ
   ません(wave と chichibu の精度は [test/wave](../wave/README.md)・[test/chichibu](../chichibu/README.md) で見ます)。
 - 2 つのケースが通るのは、地表流・降雨・記録の経路です。地下水・地形変化・非静水圧・構造物などのモジュールの
   状態が枠から漏れても、この検定では見つかりません。B 群の変数が枠の付け替えに入っているかは
-  `test/Scripts/Check_modstate.py --check` が静的に調べます(developer.md §71。CI では回しません)。
+  `test/Scripts/Check_modstate.py --check` が静的に調べます(developer.md §71。CI の i18n.yml が毎回回します)。
 - 複数インスタンスは ENC 格子だけです(STG では初期化で止まります)。インスタンスは 2 つで、OpenMP のスレッドは 1 です。
 - `twin` は `libencflow.a` を test 側の Makefile で、`make.inc` の FFLAGS のままリンクします。src だけを別のフラグ
   (たとえば -O0)で組み直すと、`twin` と `encflow` の浮動小数点の環境(-ffast-math の FTZ/DAZ)が食い違い、
