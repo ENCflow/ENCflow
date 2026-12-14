@@ -109,16 +109,16 @@ are 0. Log.txt lists this water ledger.
 
 After the run, `Run.sh` (`../Scripts/Run_case.sh`) compares `result/Log.txt` with `reference/Log.txt` using
 `Compare_ref.sh`. Every number in every row is compared in units of the quantum $`q`$, the last printed digit, and the
-case passes when the difference is 0 quanta (ULP = 0). Column 6 (the Runge column, the share of recomputed edges) is
-left out of the comparison (`SKIPCOLS=6`), and if `param.txt` differs from `reference/param.txt` the comparison stops as
+case passes when the difference is 0 quanta (ULP = 0). All columns are compared, including column 6 (the Runge column,
+the share of recomputed edges), and if `param.txt` differs from `reference/param.txt` the comparison stops as
 impossible.
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - a_{\mathrm{ref}} \rvert}{q}\right) \le \mathrm{ULP} = 0
 ```
 
-Log.txt holds only the water ledger (`S_surf`, `S_grnd`, `S_total`, `ex_flux`, `Cn_max`, `h_max`, `V_max`). This
-regression test confirms the premise that no surface water appears and that the run completes.
+Log.txt holds only the water ledger (`S_surf`, `S_grnd`, `S_total`, `ex_flux`, `Cn_max`, `h_max`, `V_max`) and the
+Runge column. This regression test confirms the premise that no surface water appears and that the run completes.
 
 When the regression test passes, `Run.sh` goes on to run `Check_splash.py` (if the regression test fails, it stops with
 that exit code). `Check_splash.py` compares the erosion depth $`\Delta z`$ = Sd0000 − Sd9998 and the lowering of the ground

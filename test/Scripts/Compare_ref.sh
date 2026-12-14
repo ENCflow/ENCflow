@@ -13,7 +13,16 @@
 #   比較不能として報告する。
 #
 #   reference は、既定のビルド(make.inc の OPT = strict。浮動小数点の値を変える
-#   最適化を使わない)の逐次の結果で作ってある(developer.md §169)。
+#   最適化を使わない)の逐次の結果で作ってある(gfortran 13.3、glibc 2.39、FMA を
+#   持つ x86-64 の Linux)。strict の結果は、式を変えないコードの書き換え・
+#   最適化の段階(-Og と -O3)・-march の指定・gfortran の版(13.3・14.2・15.2)・
+#   スレッド数によらず同じ値になることを確かめてあるので、既定の照合は完全一致
+#   (許容 0・全列)である。MPI の結果も、同じ逐次の reference と完全一致で照合する
+#   (確かめた範囲は developer.md §169)。
+#   数学ライブラリ(libm)の実装には依る。glibc 2.43 は erf・erfc・gamma 関数の
+#   最終ビットが glibc 2.39 と違い(vzcol・vzzone の Log.txt が 1 量子違う)、FMA を
+#   持たない CPU では glibc が数学関数の別の実装を選ぶ。別のコンパイラ(flang など)
+#   でも最終桁が変わり得る(そのときは下の環境変数の許容で見比べる)。
 #   直近のビルドが OPT = fast(-Ofast)のときは、結果の最終桁がコードの形・
 #   コンパイラの版・CPU で変わるので、reference と照合せず(SKIP を表示して
 #   戻り値 0)、reference の作成・更新もしない(更新 -u は戻り値 2 で断る)。
@@ -31,14 +40,14 @@
 #            (例: 12.1298 → 1e-4, 0.0050462962963 → 1e-13, 98.6 → 0.1)
 #            差を量子の整数個に丸めて比較し、「ULP 個以内(ちょうど
 #            ULP 個を含む)は一致、超えたら不一致」と判定する。
-#            並列数・コンパイラ・マシン間の比較では ULP=1 を推奨
 #            (判定式: d <= ATOL + RTOL*max(|a|,|b|) または 量子数 <= ULP)
 #            数値トークンは末尾の % と CSV の区切りカンマを除いて判定する
 #            (wq.csv のような "値," の並びも数値として許容誤差が効く)
 #     SKIPCOLS : 比較から除外する列番号(空白区切りトークンの番号)。
-#            カンマ区切りで複数指定可 (例: SKIPCOLS=4 → Runge列を除外)。
-#            事象カウント系など閾値に敏感な列を外し、他の列の
-#            チェック精度(ULP=0等)を保つために使う
+#            カンマ区切りで複数指定可 (例: SKIPCOLS=4 → Log の Runge 列を除外)
+#     許容と列の除外は、各ケースの Run スクリプトでは設定しない。別のコンパイラ
+#     (数学関数の実装が違う)の結果を見比べるときなどに、実行時に環境変数で
+#     与える(例: ULP=1 SKIPCOLS=4 ./Run.sh)
 #
 #   戻り値: 0=PASS・reference 作成/更新・fast のビルドの SKIP, 1=FAIL, 2=比較不能
 # =====================================================================
@@ -275,5 +284,7 @@ if [ $status -eq 0 ]; then
     echo "=== regression test PASS ==="
 else
     echo "=== regression test FAIL: if the change is intended, update the reference with ./Run.sh -u ==="
+    echo "    (the reference holds the results of the default build, OPT=strict, with gfortran on x86-64 Linux;"
+    echo "     another compiler, math library or CPU type can change the last digits: see docs/install.md)"
 fi
 exit $status

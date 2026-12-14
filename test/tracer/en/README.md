@@ -140,9 +140,8 @@ coefficient $`0.15\,h u_*`$[^fischer79] is 0.014 m²/s; the numerical diffusion 
 
 **1. Agreement with the reference** (`param.txt` only; `../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of
 `result/Log.txt` and `result/wq.csv` is compared with the number at the same position in `reference/`, and every printed digit
-must agree (ULP = 0). $`a`$ is the run value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The
-fourth whitespace-separated number (the Runge column of Log.txt and the `in_map_g` column of wq.csv) is not compared
-(`SKIPCOLS = 4`).
+must agree (ULP = 0). $`a`$ is the run value, $`b`$ the reference value and $`q`$ the last printed digit of that number. All
+columns are compared, including the Runge column of Log.txt.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -265,7 +264,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 ```
 
 `Run_MPI.sh N` runs only `param.txt` with N ranks and compares `Log.txt` and `wq.csv` with the same serial reference under the
-same condition (ULP = 0, `SKIPCOLS = 4`). It does not call `Check_tracer.py`. This case is in neither the per-push CI
+same condition (ULP = 0, all columns). It does not call `Check_tracer.py`. This case is in neither the per-push CI
 (`ci.yml`) nor the nightly CI (`nightly.yml`). The reference is recreated with `./Run.sh -u` only after a person has checked the
 results (absolute rule 1 of CLAUDE.md).
 

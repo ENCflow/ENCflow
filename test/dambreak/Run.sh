@@ -7,8 +7,6 @@
 # 解析解との比較(python3 Check_stoker.py)は回帰テストの後に表示だけ行う
 # (合否には含めない。段波速度・中間状態・L1 誤差の診断用)
 
-export SKIPCOLS=4      # 検査対象外とする列番号(Runge 列)
-
 ../Scripts/Run_case.sh serial "$@"
 rc=$?
 echo ""

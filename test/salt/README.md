@@ -8,7 +8,7 @@
 C1〜C4(`Check_exch.py`)、底層重力流と仮想壁 D1・D2(`Check_wall.py`)。海水浸入の平衡 B は手で回す実験です
 (`Run_sea.sh`)。
 
-C1 と D1・D2 の終状態は解析値に倍精度の丸め(相対 5.6e-16 以下)で一致し、C2・C3 で窪地に湧いた水は 99.98 % 以上が
+C1 と D1・D2 の終状態は解析値に倍精度の丸め(相対 8.3e-16 以下)で一致し、C2・C3 で窪地に湧いた水は 99.98 % 以上が
 塩水です。閉じた領域の塩水体積は C4 で相対 3.2e-14 以内に保たれ、C2・C3 では 2.7e-6・2.3e-5 だけ減ります(地表の整合
 クランプ)。A の塩水層は 600 s で解析値 10/21 m に一様になりますが、回帰が比べる Log.txt に塩水の列はなく、塩水層の
 終状態は自動では判定しません。
@@ -154,8 +154,8 @@ H_g = H_{gs} = s_y\,(\eta_{sea} - z_b) = 0.2 \times 2.5 = 0.5\ \mathrm{m}
 ## 判定
 
 **1. A の回帰。** `Run.sh`・`Run_MPI.sh` の後段の `Compare_ref.sh` が、`result/Log.txt` を `reference/Log.txt` と
-比べます。Runge の列(4 列目。`SKIPCOLS = 4`)を除くすべての数値が、印字の最終桁まで一致すること(`ULP = 0`・
-`RTOL = 0`)。`param.txt` も reference と同じであること。Log.txt の列は平均水深 S(淡塩の合計)・ex_flux・Cn_max・
+比べます。Runge の列(4 列目)を含むすべての数値が、印字の最終桁まで一致すること(`ULP = 0`・
+`RTOL = 0`)。`param.txt` も reference と同じであること。Log.txt の列は平均水深 S(淡塩の合計)・Runge・ex_flux・Cn_max・
 h_max・V_max で、塩水の列はありません。この項目が見るのは浅水流の合計が動かないことで、塩水層の終状態は判定しません。
 
 **2. C1 の解析終状態**(`Check_exch.py`。全 64 セル)。
@@ -220,9 +220,9 @@ C・D の値は、倍精度の保存状態(`save_*/state.dat`・`saltwater.dat`)
 
 | 構成 | 判定の量 | 計算 | 許容 | 判定 |
 |---|---|---|---|---|
-| A | Log.txt と reference | Runge の列のほかは全時刻で一致(S = 1.00000000000000、h_max 1.0000、V_max 0.0000) | ULP = 0 | 合格 |
+| A | Log.txt と reference | 全列が全時刻で一致(S = 1.00000000000000、h_max 1.0000、V_max 0.0000) | ULP = 0 | 合格 |
 | A | 600 s の Hss(判定しない) | 全セル 0.4762 m(解析値 0.476190) | — | — |
-| C1 | H・Hss・Hg・Hgs・Hss + Hgs の相対誤差 | 0・5.6e-16・1.9e-16・1.9e-16・0 | < 1e-12 | 合格 |
+| C1 | H・Hss・Hg・Hgs・Hss + Hgs の相対誤差 | 0・8.3e-16・1.9e-16・1.9e-16・1.4e-16 | < 1e-12 | 合格 |
 | C2 | 窪地の Hss/H | 0.99998(H 0.2549 m) | ≥ 0.99 | 合格 |
 | C2 | 塩水体積の比 − 1 | −2.7e-6(34.56 → 34.559906 m) | 絶対値 < 1e-3 | 合格 |
 | C3 | 窪地の Hss/H | 0.99987(H 0.2550 m) | ≥ 0.99 | 合格 |
@@ -292,7 +292,7 @@ np = 1, 2, 4(A の回帰)、`-fcheck=all` のデバッグビルド(逐次と np 
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh`・`Run_MPI.sh` | A の計算と回帰(`ULP = 0`・`SKIPCOLS = 4`)。`Run.sh` は続けて `Run_exch.sh`・`Run_wall.sh` を回す |
+| `Run.sh`・`Run_MPI.sh` | A の計算と回帰(`ULP = 0`・全列)。`Run.sh` は続けて `Run_exch.sh`・`Run_wall.sh` を回す |
 | `Run_exch.sh`・`Check_exch.py` | C1〜C4 の 5 本の計算と判定 2〜5 |
 | `Run_wall.sh`・`Check_wall.py` | D1・D2 の計算と判定 6 |
 | `Run_sea.sh` | B の計算と判定 7 |

@@ -108,8 +108,8 @@ The coefficients are chosen so that the analytical values are integer multiples 
    values are integer multiples of that digit, so the check confirms that "the printed value equals the analytical value"
    and does not distinguish deviations smaller than ±0.05 mm.
 2. **Regression** (./Run.sh): `Compare_ref.sh` compares `result/Log.txt` (water ledger: surface and subsurface storage and
-   so on) with `reference/Log.txt`, and passes if every printed value except column 6 (Runge) is identical (ULP = 0). If
-   `result/param.txt` differs from the reference (ignoring comments and spaces) it does not compare and reports SKIP.
+   so on) with `reference/Log.txt`, and passes if every printed value, including column 6 (Runge), is identical (ULP = 0).
+   If `result/param.txt` differs from the reference (ignoring comments and spaces) it does not compare and reports SKIP.
    Log.txt does not contain erosion, so erosion is outside this comparison. ./Run_MPI.sh compares with the same serial
    reference at ULP = 0.
 
@@ -169,13 +169,13 @@ python3 Fig.py             # figs/setup.png, result.png (argument en: English ve
 ```
 
 ./Run.sh and ./Run_MPI.sh run `Check_analytic.py` after the Log.txt regression passes, and it prints a table by
-column class and PASS/FAIL. If either fails, the exit code is nonzero (when the regression fails or is skipped, the
-comparison with the analytical solution is not run).
+column class and PASS/FAIL. If either fails, the exit code is nonzero (when the regression fails, or cannot be made
+because param.txt differs from the reference, the comparison with the analytical solution is not run).
 
 | File | Contents |
 |---|---|
 | `param.txt` | run settings (terrain from the user routine `slope_break`, strata in `spl_strata`) |
-| `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, column 6 excluded), comparison with the analytical solution |
+| `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, all columns), comparison with the analytical solution |
 | `Check_analytic.py` | compares the erosion depth of each column with the analytical solution |
 | `Fig.py` | draws Figures 1 and 2 |
 | `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil thickness (the difference is the erosion depth) |

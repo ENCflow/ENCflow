@@ -6,8 +6,6 @@
 # C(param_rain.txt。降雨源)・D(param_lat.txt。側方溶食)・E(param_lata.txt。自動配分)・F(param_surf.txt。表面流源)・G(param_clip.txt。安全弁)・H(param_map2.txt。可溶率の倍率)・I(param_rech.txt。岩への涵養)を Check_analytic.py で解析値と比較し、
 # A のリスタート分割 rt1 → rt2 が通し計算と state.dat・Z9998 でバイト
 # 一致することを確かめる。A の Log.txt は reference とも比較する。
-export ULP=${ULP:-1}      # 印字の最終桁を単位とした許容誤差(A の Log.txt)
-export SKIPCOLS=6         # 検査対象外とする列番号(Runge 列)
 
 sdir=$(dirname "$(readlink -f "$0")")
 update=

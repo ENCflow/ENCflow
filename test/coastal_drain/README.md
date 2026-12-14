@@ -141,9 +141,9 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 `Run.sh` の判定は 1 つです。
 
 **1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。6 列目(Runge)は比べません(`SKIPCOLS=6`)。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその
-数値の印字の最終桁(S_surf・S_grnd・S_total は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たし
-(`ULP=0`。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁(S_surf・S_grnd・S_total は
+$`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たし(`ULP=0`。印字のすべての桁が一致する)、時刻などの
+数値でない項目と行・列の数が一致すれば合格です。
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0

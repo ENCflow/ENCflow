@@ -176,14 +176,13 @@ The flow is subcritical, so this is within the limit 0.6 of the linear analysis.
 
 **Regression (agreement with the reference).** `../Scripts/Run_case.sh` and `Compare_ref.sh` compare the numbers in
 `Log.txt` and `probes/probe0001.csv`–`probe0006.csv` of `result/` of dam with the numbers at the same positions in
-`reference/`. Column 4 (Runge in `Log.txt`, the depth h at the probes) is not compared (`SKIPCOLS=4`; at the probes the
-velocities u and v, and the discharge per unit width q that contains the depth, are compared). $`a`$ is the computed
-value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The case passes when every number
-satisfies the following (`ULP=1`) and the non-numeric items and the numbers of rows and columns agree. If `param.txt`
-differs from `reference/param.txt`, the comparison stops as not comparable.
+`reference/`. All columns are compared, including column 4 (Runge in `Log.txt`, the depth h at the probes). $`a`$ is the
+computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The case passes when every
+number satisfies the following (`ULP=0`: agreement in every printed digit) and the non-numeric items and the numbers of
+rows and columns agree. If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 **(1) Conservation and wetting and drying in dam** (`Check_timecenter.py dam`; independent of the reference). In every
@@ -300,7 +299,7 @@ at which the Courant number is 0.5.
 
 | Criterion | Value | Tolerance |
 |---|---|---|
-| Regression | `Log.txt` and the 6 probe files agree in all digits | 1 unit of the last printed digit (`ULP=1`) |
+| Regression | `Log.txt` and the 6 probe files agree in all digits | agreement in every printed digit (`ULP=0`) |
 | (1) Maximum Courant number | 0.3760 (at 1.5 s) | below 0.5 |
 | (1) Conservation of the volume | $`\max\lvert S - S_0\rvert`$ = 0 in 41 rows ($`S_0`$ = 1.50233333333333 m) | $`10^{-12}`$ relative |
 | (1) Cells wetted, dried and never wetted | 1196, 42 and 353 (of 2400 cells) | at least 1000, 20 and 100 |
@@ -388,17 +387,14 @@ What this run shows:
   described in ENC grid and time integration §6 and in [test/dambreak](../../dambreak/en/README.md).
 - The only places that dry in dam are where the thin water film on the hill runs off. The basin is closed, so there is
   no place where the water from the reservoir recedes and dries.
-- The reference holds the values of a build that uses fused multiply-add (FMA) instructions. Builds with
-  `-march=native` are bit-identical on CPUs with FMA (checked for x86-64-v3, znver3 and the CPU on which this reference
-  was made). In builds without FMA (`-march=x86-64`, and `-Og -fcheck=all` of the nightly check), `Log.txt` (without
-  the Runge column) and probes 1–4 agree in all digits, but 9 values of probes 5 and 6 on the hill differ by 2–21 units
-  of the last printed digit (up to 1.8 × 10⁻⁴ relative) and the regression does not match. The flow of a thin film
-  whose depth is near the threshold depth lets rounding differences grow (the nightly `-fcheck=all` check regenerates
-  the values to compare with from the serial run of that build and compares the MPI run with them, so this difference
-  does not affect it).
-- The depth at the probes (column 4) is not compared with the reference (`SKIPCOLS=4` removes the column with the same
-  number as the Runge column of `Log.txt`). The change of the depth at the probes is covered by the comparison of the
-  velocities and the discharge per unit width, and by the byte comparison of criterion (2).
+- The values of probes 5 and 6 on the hill are sensitive to rounding. The hill is symmetric about its east–west and
+  north–south axes and its diagonals, both in the ground elevation and in the water layer placed on it, and while the
+  layer runs off, rounding in the last digit decides how this symmetry breaks. The reference holds the values of the
+  default build (`OPT = strict` in `make.inc`; no contraction into fused multiply-add, FMA) and agrees in every digit
+  with the debug build (`-Og -fcheck=all`). In a build that uses FMA (`make OPT=fast`), the volume column of `Log.txt`
+  and probes 1–4 keep the same values, while the velocities and unit-width discharges of probes 5 and 6 change by up to
+  21 units of the last printed digit (1.8 × 10⁻⁴ relative); fast builds are not compared with the reference
+  (developer.md §169.2).
 - wave covers only one-dimensional, frictionless, subcritical flow (Froude number 0.48) with waves of small amplitude.
   The stability limit in supercritical flow (Courant number 0.5) and the divergence of runs beyond the limit are not
   checked here (ENC grid and time integration §6, developer.md §166.6). Waves of large amplitude and non-hydrostatic
@@ -425,9 +421,8 @@ python3 Fig.py      # draws Figures 1-2 in figs/ (python3 Fig.py en draws the En
 ```
 
 The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of
-CLAUDE.md). On the same machine `ULP=0 ./Run.sh` gives a bit comparison. The per-push CI runs `./Run.sh` and
-`./Run_MPI.sh 2`, and the nightly CI runs it serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build. The
-screen output is kept in `Screen.log` (dam) and `Screen_<case>.log`.
+CLAUDE.md). The per-push CI runs `./Run.sh` and `./Run_MPI.sh 2`, and the nightly CI runs it serially, with MPI
+(np = 1, 2, 4) and with a `-fcheck=all` build. The screen output is kept in `Screen.log` (dam) and `Screen_<case>.log`.
 
 | File | Contents |
 |---|---|

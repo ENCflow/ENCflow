@@ -143,13 +143,12 @@ also catches maxima between outputs.
 
 `Run.sh` compares each number of `result/Log.txt` with the number at the same position in `reference/Log.txt`. $`y`$ is the
 run, $`y_{\mathrm{ref}}`$ the reference value, and $`q`$ the last printed digit of that number (the finer of the two prints;
-$`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The test passes when every number except column 4, Runge (the share
-of edges recomputed by the adaptive Runge–Kutta; excluded because it is sensitive to its threshold), satisfies the condition
-below, and the non-numeric items such as the time and the numbers of rows and columns match. No relative tolerance is used
-(RTOL = 0).
+$`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The test passes when every number satisfies the condition below
+(ULP = 0: all printed digits agree), and the non-numeric items such as the time and the numbers of rows and columns match. No
+relative tolerance is used (RTOL = 0).
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) = 0
 ```
 
 If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable. `Run_MPI.sh N` compares a run with
@@ -195,14 +194,15 @@ cells, estimated by applying the switch's rule to the output surface.
 ![Results: the judged Log.txt values compared with the reference](figs/result_log.png)
 
 **Figure 3** The judged values of `Log.txt`. (a) Largest depth in the domain, h_max. (b) Largest velocity in the domain,
-V_max. (c) Largest difference from the reference per column (in last printed digits). The grey band is the tolerance.
+V_max. (c) Largest difference from the reference per column, Runge included (in last printed digits). The grey band is
+the tolerance (a difference of 0 only).
 
 | Item | Value |
 |---|---|
 | Rows compared | 61 rows (0–60 s, every 1 s). Numbers of rows and columns match the reference |
-| Difference from the reference | 0 in all 6 judged columns (S, ex_flux, Cn_max, h_max, V_max, Q_max; every digit matches) |
+| Difference from the reference | 0 in all 7 columns (S, Runge, ex_flux, Cn_max, h_max, V_max, Q_max; every digit matches). `Run.sh` prints `PASS: result/Log.txt (identical)` and passes |
 | S (mean depth of the domain) | 0.61979526267751 m at all times (the water volume is kept to every printed digit) |
-| h_max, V_max | h_max falls to about 1.02 m at 30–31 s, when the crest moves onto the slope. V_max is 2.53 m/s at 36 s in the run-up and 3.63 m/s at 51 s in the backwash (a thin layer running down the slope) |
+| h_max, V_max | h_max falls to about 1.02 m at 30–32 s, when the crest moves onto the slope. V_max is 2.53 m/s at 36 s in the run-up and 3.63 m/s at 51 s in the backwash (a thin layer running down the slope) |
 
 ### Runs not in Run.sh (record)
 
@@ -327,7 +327,7 @@ Drawn by `python3 Diag.py --figvisc` (the values of tables B and C).
 
 ```
 make
-./Run.sh                        # serial (about 4 min of CPU with one thread). Compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run.sh                        # serial (about 4 min of CPU with one thread). Compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2                  # MPI (2 ranks; 4 ranks with ./Run_MPI.sh 4)
 ./encflow param_h.txt           # hydrostatic (writes result_h/; about 2 min of CPU; not judged)
 python3 Diag.py --run base_ns   # switch off (writes result_x_base_ns/; about 4 min of CPU; not judged)

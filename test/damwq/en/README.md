@@ -13,7 +13,7 @@ dam mass = concentration × storage). The treatment is in "Reservoirs and retent
 The ledger closes in every recorded row, and the cumulative release and the pond mass agree with the analytical values in
 every printed digit (2700.0000 g, 120.00000 g). `Check_damwq.py` judges the closure of the last row and the uniformity of the
 concentration at the last output. The agreement with the analytical values is kept by the comparison with the reference
-`wq.csv` (ULP = 1).
+`wq.csv` (ULP = 0).
 
 ## Setup
 
@@ -141,13 +141,11 @@ C = 0 \quad (h \le d_d)
 value and $`q`$ the last printed digit of that number.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-The fourth whitespace-separated number (the Runge column of Log.txt and the `in_map_g` column of wq.csv, neither used for
-judging) is not compared (`SKIPCOLS = 4`). The tolerance is one last digit (ULP = 1) because the storage height S in Log.txt
-sits on a rounding boundary of the printout, and its last digit changes by one on machines with a different CPU
-(developer.md §10). If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+Every number must satisfy this (ULP = 0, RTOL = 0: all printed digits agree). If `param.txt` differs from
+`reference/param.txt`, the comparison stops as impossible.
 
 **2. The ledger closes** (`Check_damwq.py closure`). In the last row of `wq.csv` (t = 5400 s), the following two hold, and
 $`F_d`$, $`F_o`$, $`F_r`$ and $`M_r`$ are all positive. The relative tolerance $`10^{-6}`$ is looser than the printout of the
@@ -192,7 +190,7 @@ where the concentration is written as 0.
 | Pond absorption and mass | 120.00000 g (both) | 100 × 1.2 = 120 g | every printed digit agrees (kept by item 1) |
 | Dam mass and concentration × storage | 1838.3737 g and 100 × 18.383737 m³ | — | every printed digit agrees in all 10 rows (not judged) |
 | Final concentration (80 cells with positive values) | 100.0000–100.0000 mg/L | 99.9–100.1 mg/L | pass (item 3) |
-| Comparison with the reference | `Log.txt` and `wq.csv` both identical | up to one last digit | pass (item 1) |
+| Comparison with the reference | `Log.txt` and `wq.csv` both identical | all printed digits agree | pass (item 1) |
 
 - The two identities of the ledger hold to the printed digits in all 10 recorded rows (Figure 2 (c)). The sum in the 600 s
   row is 3999.99996 g, within the rounding of the last printed digit (0.0001 g).
@@ -226,15 +224,15 @@ where the concentration is written as 0.
 
 ```
 make
-./Run.sh            # serial (about 20 s of CPU on 1 thread). Compares with the reference (ULP = 1) and judges items 2 and 3
+./Run.sh            # serial (about 20 s of CPU on 1 thread). Compares with the reference (ULP = 0) and judges items 2 and 3
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 Fig.py en, in en/figs/)
 ```
 
 `Run_MPI.sh N` compares the `Log.txt` and `wq.csv` of an N-rank run with the same serial reference under the same condition
-(ULP = 1, `SKIPCOLS = 4`) and judges item 2 (not item 3). For a bitwise check on the same machine, use `ULP=0 ./Run.sh`. The
-nightly CI (`.github/workflows/nightly.yml`) runs `./Run.sh` and `./Run_MPI.sh` with 1, 2 and 4 ranks. The reference is
-recreated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md).
+(ULP = 0) and judges item 2 (not item 3). The nightly CI (`.github/workflows/nightly.yml`) runs `./Run.sh` and `./Run_MPI.sh`
+with 1, 2 and 4 ranks. The reference is recreated with `./Run.sh -u` only after a person has checked the results (absolute
+rule 1 of CLAUDE.md).
 
 | File | Contents |
 |---|---|
@@ -252,7 +250,7 @@ recreated with `./Run.sh -u` only after a person has checked the results (absolu
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §6 — the completely mixed pool and the pond pool
 - [Structures](../../../docs/en/users_guide/structure.md) — capture and operating rules of dams and lakes; the formulas are in §4 of [hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md)
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md) — ponds (`fn_rscap`)
-- developer.md §30.7 (implementation and verification of the completely mixed pool and the pond entrainment), §10 (why the reference comparison uses ULP = 1)
+- developer.md §30.7 (implementation and verification of the completely mixed pool and the pond entrainment)
 - [test/damops](../../damops/en/README.md), [test/wqstruct](../../wqstruct/en/README.md)
 
 ## References

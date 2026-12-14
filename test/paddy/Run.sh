@@ -41,11 +41,9 @@
 #   区画のセル・同じ区画や区画でないセルの落水口・区画の中で違う種類・整数でない区画番号・天端より高い先・
 #   向かい合う落水口)と A だけの入力(集水面積率を含む)との併用、B と非静水圧、保存時と表現が違う再開、
 #   B と掃流砂の写しの手続き(混合粒径 f_bedmix・有効掃流力 f_taupart = 2)、双方向・浮遊砂と混合粒径
-# reference 比較は Log.txt(ULP=0)。paddy.csv は 16 桁で書くため CPU(-march=native のベクトル化)が
-# 違うと最終桁が変わりうる(test/vzcol・sfzone と同じ理由)。CSV の内容は Check_paddy.py で確かめる。
+# reference 比較は Log.txt(ULP=0)。paddy.csv(16 桁)は reference に入れておらず、内容は Check_paddy.py で
+# 確かめる(照合に入れる件は docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列。S(m) の 1 列形式)
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

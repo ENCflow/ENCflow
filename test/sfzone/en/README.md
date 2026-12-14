@@ -15,7 +15,7 @@ described in the chapter [Storage function runoff of zones](../../../docs/en/use
 
 The storage of the tanks agrees with the exact linear-reservoir solution to a relative 3.2e-7, with the reference solution of
 the non-linear tanks to 4.4e-8 (1.1e-7 for the runoff rate) and with the analytic recession to within 3.6e-7. The balance
-residual of the zones is 4.4e-14 of the input, the S_total ledger is off by 6.7e-15 m, and save and restart at a
+residual of the zones is 4.4e-14 of the input, the S_total ledger is off by 6.8e-15 m, and save and restart at a
 synchronisation time agree with the continuous run in all digits. The cumulative baseflow and the effective rainfall agree with
 the exact integral and the closed form to a relative 2.9e-13 and 1.3e-14.
 
@@ -237,7 +237,7 @@ $`V_{\mathrm{ext,VZ}}`$, and a deviation within the budget of the non-linear res
 otherwise, a relative difference is the maximum over all records and all zones.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared
-with the number at the same position in `reference/Log.txt`. Column 6 (Runge) is not compared (`SKIPCOLS=6`). With $`a`$ the
+with the number at the same position in `reference/Log.txt`. All columns are compared, including column 6 (Runge). With $`a`$ the
 computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of the number, `ULP=0` and `RTOL=0` require every
 number to agree in all digits. When `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
 
@@ -245,10 +245,7 @@ number to agree in all digits. When `param.txt` differs from `reference/param.tx
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`sfm_zone.csv` is not compared. It is written with 16 digits, so on a different CPU the last digits change through differences in
-the vectorisation of `-march=native` (developer.md §87.3; the same treatment as test/vzcol and test/vzzone). Its contents are
-checked by items 2–12. With a reference made on the same host, `FILES="Log.txt sfm_zone.csv" ./Run.sh` compares the CSV
-bit by bit as well.
+`sfm_zone.csv` is not compared (the same treatment as test/vzcol and test/vzzone). Its contents are checked by items 2–12.
 
 **2. Analytical properties of the base run** (`Check_sfzone.py base`). (0) The zone input agrees with the area × the accumulated
 ground rainfall (made in Python by the rule that updates the rain table every 60 s). (1) The storage of zone 2 agrees with the
@@ -398,30 +395,30 @@ probes in 12) and items that check a stop are not shown.
 | 2(1) Zone 2 − exact linear-reservoir solution | Relative 3.15e-7 | 1e-6 |
 | 2(2) Zones 1, 3 − RK4 (storage, runoff rate) | 4.28e-8, 7.13e-8; 4.35e-8, 1.09e-7 | 1e-5, 2e-5 |
 | 2(3) Recession − analytic (zones 1, 2, 3; 53 records) | 5.08e-8, 3.55e-7, 4.89e-8 | 1e-5 |
-| 2(4) q column, 2(5) balance residual | Relative 1.0e-15, 4.4e-14 | 1e-12 |
+| 2(4) q column, 2(5) balance residual | Relative 8.8e-16, 4.4e-14 | 1e-12 |
 | 2(a) Depths of the receiving cells O_a, O_b, O_c | Differences 4.3e-6, 6.6e-7, 4.7e-6 m (1.94251, 0.64668, 0.10102 m) | 1.5e-5 m |
-| 2(b) Total surface water, 2(c) S_total ledger | Relative 5.4e-14 (269.020 m³), 6.74e-15 m | 1e-12, 2e-12 m |
-| 3. avg input (zones 1, 2, 3), S_total | Relative 1.5e-15, 1.8e-14, 1.7e-15; 1.98e-15 m | 1e-12, 2e-12 m |
+| 2(b) Total surface water, 2(c) S_total ledger | Relative 5.7e-14 (269.020 m³), 6.75e-15 m | 1e-12, 2e-12 m |
+| 3. avg input (zones 1, 2, 3), S_total | Relative 1.5e-15, 1.8e-14, 1.7e-15; 3.05e-15 m | 1e-12, 2e-12 m |
 | 3. strictfail | Stops with the reason | Stop |
 | 4. Save and restart (base, bflow, lag, et, ic) | 108 rows of `sfm_zone.csv` and 12 rows of `Log.txt` agree | Identical |
 | 5(e) Cumulative baseflow, 5(f) 10 tank-side columns | Relative 2.9e-13 (216 rows), identical | 1e-12, identical |
-| 5(g) Outlet = runoff + baseflow, 5(h) S_total | Relative 7.3e-14, 7.20e-15 m | 1e-13, 2e-12 m |
+| 5(g) Outlet = runoff + baseflow, 5(h) S_total | Relative 4.5e-14, 7.37e-15 m | 1e-13, 2e-12 m |
 | 6. dflt, nok, pbig | 8 default lines shown and 4 files identical; both stop with the reason | Identical, stop |
-| 7. sync storage, input, residual, S_total | 1.48e-5, 1.8e-14, 3.4e-15, 6.66e-15 m (216 records) | 1e-4, 1e-12, 1e-12, 2e-12 m |
-| 7. psync storage, input, residual | 5.95e-9, 0, 2.8e-15 (108 rows) | 1e-4, 1e-12, 1e-12 |
+| 7. sync storage, input, residual, S_total | 1.48e-5, 1.8e-14, 3.1e-15, 6.34e-15 m (216 records) | 1e-4, 1e-12, 1e-12, 2e-12 m |
+| 7. psync storage, input, residual | 5.95e-9, 0, 2.5e-15 (108 rows) | 1e-4, 1e-12, 1e-12 |
 | 8. lag storage (zones 1, 2, 3), runoff rate | 4.28e-8, 2.75e-7, 4.35e-8; 7.13e-8, 2.75e-7, 1.09e-7 | 1e-6, 2e-6 |
-| 8. lag input, vlag, residual, S_total | 0, 3.9e-16, 3.7e-14, 5.05e-15 m | 1e-12, 1e-12, 1e-12, 2e-12 m |
+| 8. lag input, vlag, residual, S_total | 0, 4.4e-16, 3.7e-14, 5.40e-15 m | 1e-12, 1e-12, 1e-12, 2e-12 m |
 | 8. lag_sync storage, runoff rate | 2.02e-6, 1.29e-5, 2.04e-6; 3.37e-6, 1.29e-5, 5.10e-6 | 1e-4, 2e-4 |
-| 8. lag_sync input, vlag, residual, S_total | 1.8e-14, 3.9e-16, 3.2e-15, 6.99e-15 m | 1e-12, 1e-12, 1e-12, 2e-12 m |
-| 8. lag_prestart storage, input, residual | 5.95e-9, 0, 3.0e-15 | 1e-4, 1e-12, 1e-12 |
+| 8. lag_sync input, vlag, residual, S_total | 1.8e-14, 4.4e-16, 3.0e-15, 6.77e-15 m | 1e-12, 1e-12, 1e-12, 2e-12 m |
+| 8. lag_prestart storage, input, residual | 5.95e-9, 0, 2.7e-15 | 1e-4, 1e-12, 1e-12 |
 | 9. et storage, cumulative evapotranspiration (zones 1, 2, 3) | 9.37e-8, 3.50e-7, 3.76e-8; 2.4e-13, 2.80e-8, 1.63e-8 | 2e-6 |
-| 9. et residual, S_total | 5.1e-14, 9.11e-12 m | 1e-12, 1e-10 m |
+| 9. et residual, S_total | 5.0e-14, 9.11e-12 m | 1e-12, 1e-10 m |
 | 9. et_steady q (zones 1, 2, 3) | 7.999468, 7.999305, 9.034891 mm/h (relative 6.7e-5, 8.7e-5, 3.5e-5) | 2e-4 |
 | 10. ic, ic2 input, difference from the closed form | 2.0e-14, 2.9e-14; 1.3e-14, 1.3e-14 (81.015278, 63.710694 mm) | 1e-12 |
 | 10. ic, ic2 storage (zones 1, 2, 3) | 3.51e-8, 3.11e-7, 3.16e-8; 2.73e-8, 3.13e-7, 1.90e-8 | 1e-6 |
-| 10. ic, ic2 S_total, icmap, icbad | 4.87e-15, 5.23e-15 m; byte-identical to ic; stops with the reason | 2e-12 m, identical, stop |
+| 10. ic, ic2 S_total, icmap, icbad | 5.10e-15, 5.25e-15 m; byte-identical to ic; stops with the reason | 2e-12 m, identical, stop |
 | 11. steady q, S (zones 1, 2, 3) | 4.4e-9, 3.4e-11, 3.1e-10; 2.7e-9, 3.4e-11, 1.2e-10 | 1e-6 |
-| 12. mosaic, overlap, outvz | 144 rows of zones 1, 2 and the 3 receiving cells identical, S_total 1.52e-13 m; both stop with the reason | Identical, 4.3e-7 m, stop |
+| 12. mosaic, overlap, outvz | 144 rows of zones 1, 2 and the 3 receiving cells identical, S_total 1.50e-13 m; both stop with the reason | Identical, 4.3e-7 m, stop |
 
 - The runoff up to 12 h is 90.9 mm for zone 1, 102.3 mm for zone 2 and 77.9 mm for zone 3 (the rain is 101.0 mm). Zone 2 exceeds
   the rain because its initial storage of 2 mm also drains. The peaks of the storage and the runoff rate all fall on the record
@@ -431,7 +428,7 @@ probes in 12) and items that check a stop are not shown.
   at 12 h (31 % of the tolerance 1e-6). With `dt_sfm = 60` s, it grows to 2.0e-6 for zones 1 and 3 and to 1.48e-5 for zone 2 at
   12 h, which is 15 % of the tolerance 1e-4.
 - Because the initial state is steady, the run of lag is the base run shifted by the lag time. The storage of zones 1 and 2 agrees
-  with the base values shifted by 3 and 6 records to a relative 1.8e-13 and 1.6e-13. The 0.2501 h of zone 3 is rounded to 0.25 h
+  with the base values shifted by 3 and 6 records to a relative 0 and 1.6e-13. The 0.2501 h of zone 3 is rounded to 0.25 h
   (180 steps), and the check passes with those 180 steps.
 - The evapotranspiration accumulated up to 12 h is 24.0 mm for zone 1 with supply limitation only (exactly the potential 2 mm/h ×
   12 h), 14.8 mm for zone 2 with $`S_{\mathrm{lim}}`$ = 5 mm and 20.7 mm for zone 3 with 20 mm (Figure 2 (f)). The storage of zone 2
@@ -441,7 +438,7 @@ probes in 12) and items that check a stop are not shown.
   item 9) follows the same order and does not contain this difference. The margin to the tolerance 2e-4 is a factor of 2.3.
 - The intercepted amount is 20.0 mm for ic (up to the maximum storage) and 37.3 mm for ic2 (the initial loss of 10 mm + 0.3 of the
   remaining rain).
-- A check with a small margin: the outlet volume of 5(g) is 7.3e-14, 73 % of the tolerance 1e-13.
+- A check with a small margin: the outlet volume of 5(g) is 4.5e-14, 45 % of the tolerance 1e-13.
 - In the rainfall map of item 3, every zone mean is 24 mm/day (multiplier 1), so the zone input has the same value as with uniform
   rain. Using, for example, the value of one cell instead of the area average may not be distinguished by this check. The stop in
   strict mode only confirms that different rain within a zone is detected.
@@ -494,7 +491,7 @@ outputs (a check not included in `Run.sh`; developer.md §106.4).
 | `data_sfzone/` | Domain (`mask.txt`), zone numbers (`zone.txt`, `zone_mosaic.txt`), rainfall map (`prmap.txt`), baseflow of zone 3 (`base3.txt`), maps of the interception ratios (`icfill.txt`, `icfull.txt`), VZ zones (`vzzone_mosaic.txt`, `vzzone_overlap.txt`) |
 | `Run.sh`, `Run_MPI.sh` | Runs, comparison with the reference (item 1) and items 2–12 |
 | `Check_sfzone.py` | Items 2–5, dflt in 6, 7–12 (standard library only) |
-| `reference/` | `Log.txt` and `param.txt` to compare with, the `sfm_zone.csv` of the time it was made, and the build record (`env/`) |
+| `reference/` | `Log.txt` and `param.txt` to compare with, the build record (`env/`), and `sfm_zone.csv`, which is not compared (values of an `-Ofast` build, `make OPT=fast`) |
 | `Fig.py` | Figures 1–3 (the reference solutions are computed with the functions of `Check_sfzone.py`, and Figure 3 runs the check functions to collect the values) |
 | `result/`, `result_<configuration>/` | Results (`Log.txt`, `sfm_zone.csv` and the probes of the receiving cells `probes/`; also `evap.csv` for et and `vz_zone.csv` for mosaic) |
 | `Screen_<configuration>.log` | Screen output per configuration (read by the checks of stops and displays in items 3, 6, 7, 10 and 12) |

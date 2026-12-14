@@ -22,12 +22,9 @@
 #                         一様指定のビット一致、範囲外の値の停止も確かめる
 #   param_mosaic.txt      VZ との併用(貯留関数の区画と受水セルが param.txt と一致、全体の収支)。
 #                         sed で区画の重なり・出口が VZ のセルにある構成・P > 1 の停止も確かめる
-# reference 比較は Log.txt(ULP=0)。sfm_zone.csv は 16 桁で書くため CPU(-march=native の
-# ベクトル化)が違うと最終桁が変わりうる(test/vzcol と同じ理由)。CSV の内容は
-# Check_sfzone.py の解析検定で確かめる。
+# reference 比較は Log.txt(ULP=0)。sfm_zone.csv(16 桁)は照合に入れておらず、内容は
+# Check_sfzone.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

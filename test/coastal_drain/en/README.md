@@ -156,11 +156,10 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 `Run.sh` has one criterion.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` is
-compared with the number at the same position in `reference/Log.txt`. Column 6 (Runge) is not compared
-(`SKIPCOLS=6`). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number
-($`10^{-14}`$ m for S_surf, S_grnd and S_total, $`10^{-4}`$ m for h_max, and so on). The case passes when every number
-satisfies the following (`ULP=0`: all printed digits agree) and the non-numeric items such as the time and the numbers
-of rows and columns agree.
+compared with the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference
+value and $`q`$ the last printed digit of that number ($`10^{-14}`$ m for S_surf, S_grnd and S_total, $`10^{-4}`$ m for
+h_max, and so on). The case passes when every number satisfies the following (`ULP=0`: all printed digits agree) and
+the non-numeric items such as the time and the numbers of rows and columns agree.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0

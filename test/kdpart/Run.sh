@@ -6,9 +6,6 @@
 #   Kd 1000 倍(param_hi.txt → result_hi)での単調性(settle 増・to_gw 減)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(空白で区切った 6 番目のトークン。Log では
-                       # Runge 列、wq.csv では in_gwc_g の列で、このケースでは恒等 0)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 echo "Check_kdpart closure: result/wq.csv"

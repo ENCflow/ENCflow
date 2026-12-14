@@ -125,10 +125,10 @@ h_1(0) = 3\ \mathrm{m}
 `Run.sh` makes one judgement.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared with
-the number at the same position in `reference/Log.txt`. Column 4 (Runge) is not compared (`SKIPCOLS=4`). $`a`$ is the computed
-value, $`b`$ the reference value and $`q`$ the last printed digit of that number (S $`10^{-14}`$ m; Cn_max, h_max and V_max
-$`10^{-4}`$, and so on). The case passes when every number satisfies the following (`ULP=0`: all printed digits agree) and the
-non-numeric items such as times and the numbers of rows and columns agree.
+the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last
+printed digit of that number (S $`10^{-14}`$ m; Cn_max, h_max and V_max $`10^{-4}`$, and so on). The case passes when every number
+satisfies the following (`ULP=0`: all printed digits agree) and the non-numeric items such as times and the numbers of rows and
+columns agree.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -150,7 +150,7 @@ differences: representative cell − tank mean (instantaneous values of the ledg
 
 | Criterion | Quantity compared | Result |
 |---|---|---|
-| 1. Agreement with the reference | 121 rows of `Log.txt` (without column 4) | All digits agree (`PASS: result/Log.txt (identical)`) |
+| 1. Agreement with the reference | 121 rows of `Log.txt` | All digits agree (`PASS: result/Log.txt (identical)`) |
 
 | Tank-mean depth $`\bar h_1`$ (m) | Range | Discharge recovered from S (m³/s) | Discharge law (m³/s) | Relative difference |
 |---|---|---|---|---|

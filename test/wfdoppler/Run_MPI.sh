@@ -8,9 +8,7 @@
 # バイト比較し、再開の往復(rt1 → rt2)は同じ並列数の通し計算とバイト比較する。水路は
 # 8 行なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 export FILES=${FILES:-"Log.txt wavefield.csv Wh9998.txt u9998.txt"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

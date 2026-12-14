@@ -7,8 +7,6 @@
 # 解析検定のみ(reference 非依存)。構成 4・5(param_leak.txt・param_leakvert.txt:
 # 漏水係数形 f_gwbed = 2 の側方の直列抵抗と鉛直)も解析検定のみ
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_gwbed.py gain result || exit 1

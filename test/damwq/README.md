@@ -8,7 +8,7 @@
 
 台帳は記録の全行で閉じ、放流の累積とため池の質量は解析値に印字の全桁で一致します(2700.0000 g・120.00000 g)。
 `Check_damwq.py` が判定するのは最後の行の閉合と、最後の出力の濃度の一様さです。解析値との一致は、reference の
-`wq.csv` との比較(ULP = 1)で保たれます。
+`wq.csv` との比較(ULP = 0)で保たれます。
 
 ## 構成
 
@@ -125,13 +125,11 @@ C = 0 \quad (h \le d_d)
 `reference/` の同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁です。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-空白で区切った 4 番目の数値(Log.txt の Runge の列、wq.csv の `in_map_g` の列。どちらも判定に使わない)は比べません
-(`SKIPCOLS = 4`)。許容を最終桁 1 つ(ULP = 1)にしているのは、Log.txt の貯留高 S が印字の丸めの境目に乗り、CPU の違う
-マシンでは最終桁が 1 つ変わるためです(developer.md §10)。`param.txt` が `reference/param.txt` と違うときは、比較できない
-として止めます。
+すべての数値がこれを満たすこと(ULP = 0・RTOL = 0。印字のすべての桁が一致する)を見ます。`param.txt` が
+`reference/param.txt` と違うときは、比較できないとして止めます。
 
 **2. 台帳が閉じる**(`Check_damwq.py closure`)。`wq.csv` の最後の行(t = 5400 s)で、次の 2 つを満たし、$`F_d`$・$`F_o`$・
 $`F_r`$・$`M_r`$ がすべて正であることを見ます。許容の相対 $`10^{-6}`$ は、台帳の印字(有効 8 桁)より緩い値です。
@@ -171,7 +169,7 @@ t = 5400 s)の、値が正のセルすべてで次を見ます。水深が $`d_d
 | ため池の吸収と質量 | 120.00000 g(両方) | 100 × 1.2 = 120 g | 印字の全桁で一致(判定 1 で保つ) |
 | ダムの質量と濃度 × 貯水量 | 1838.3737 g と 100 × 18.383737 m³ | — | 10 行すべてで印字の全桁で一致(判定していない) |
 | 最後の濃度(値が正の 80 セル) | 100.0000〜100.0000 mg/L | 99.9〜100.1 mg/L | 合格(判定 3) |
-| reference との比較 | `Log.txt`・`wq.csv` とも identical | 最終桁 1 つまで | 合格(判定 1) |
+| reference との比較 | `Log.txt`・`wq.csv` とも identical | 印字の全桁が一致 | 合格(判定 1) |
 
 - 台帳の 2 つの恒等式は、記録の 10 行すべてで印字の桁まで成り立ちます(図 2 (c))。600 s の行の和は 3999.99996 g で、
   印字の最終桁(0.0001 g)の丸めの範囲です。
@@ -203,15 +201,14 @@ t = 5400 s)の、値が正のセルすべてで次を見ます。水深が $`d_d
 
 ```
 make
-./Run.sh            # 逐次(1 スレッドで CPU 約 20 秒)。reference と比べ(ULP = 1)、判定 2・3 を行う
+./Run.sh            # 逐次(1 スレッドで CPU 約 20 秒)。reference と比べ(ULP = 0)、判定 2・3 を行う
 ./Run_MPI.sh 2      # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-`Run_MPI.sh N` は、N ランクの計算の `Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 1、`SKIPCOLS = 4`)で比べ、
-判定 2 を行います(判定 3 は行いません)。同じマシンでビットの一致を見るときは `ULP=0 ./Run.sh` とします。夜間の CI
-(`.github/workflows/nightly.yml`)は、`./Run.sh` と `./Run_MPI.sh` の 1・2・4 ランクを回します。reference は、人間が結果を
-確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+`Run_MPI.sh N` は、N ランクの計算の `Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0)で比べ、
+判定 2 を行います(判定 3 は行いません)。夜間の CI(`.github/workflows/nightly.yml`)は、`./Run.sh` と `./Run_MPI.sh` の
+1・2・4 ランクを回します。reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
 
 | ファイル | 内容 |
 |---|---|
@@ -229,7 +226,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 - [水質のモデルの解説](../../docs/users_guide/wq_models.md) §6 — 完全混合のプールと、ため池のプール
 - [構造物](../../docs/users_guide/structure.md) — ダム・湖沼の捕捉と運転則。式は[構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md) §4
 - [地理情報](../../docs/users_guide/geoinfo.md) — ため池(`fn_rscap`)
-- developer.md §30.7(完全混合のプールと、ため池への同伴の実装と検証)・§10(reference の比較を ULP = 1 にする理由)
+- developer.md §30.7(完全混合のプールと、ため池への同伴の実装と検証)
 - [test/damops](../damops/README.md)・[test/wqstruct](../wqstruct/README.md)
 
 ## 参考文献

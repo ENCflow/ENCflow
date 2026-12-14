@@ -121,8 +121,7 @@ last row of `wq.csv` (5400 s for the base, 1800 s for immobilization). The relat
 
 **1. Agreement with the reference** (`param.txt`; `../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt`
 and `result/wq.csv` is compared with the number at the same position in `reference/`, and every printed digit must agree
-(ULP = 0). $`a`$ is the run value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The sixth
-whitespace-separated number (the Runge column of Log.txt and the `in_gwc_g` column of wq.csv) is not compared (`SKIPCOLS = 6`).
+(ULP = 0). $`a`$ is the run value, $`b`$ the reference value and $`q`$ the last printed digit of that number.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -220,7 +219,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 ```
 
 `Run_MPI.sh N` compares the `Log.txt` and `wq.csv` of an N-rank run with the same serial reference under the same condition
-(ULP = 0, `SKIPCOLS = 6`) and judges item 2 (it does not run `param_rg.txt` and does not judge item 3). The nightly CI
+(ULP = 0) and judges item 2 (it does not run `param_rg.txt` and does not judge item 3). The nightly CI
 (`.github/workflows/nightly.yml`) runs `./Run.sh` and `./Run_MPI.sh` with 1, 2 and 4 ranks. The reference is recreated with
 `./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md).
 

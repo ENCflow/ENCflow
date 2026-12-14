@@ -133,7 +133,7 @@ C_k = \min(c_{nd,c},\,c_{nd,n})\,L_k
 ## 判定
 
 **Run.sh が判定するもの(A)。** `Run.sh` は A を回し、`Compare_ref.sh` で `result/Log.txt` を `reference/Log.txt` と
-比べます(ULP = 0、RTOL = 0、ATOL = 0、空白区切りで 6 番目のトークン(Runge の列)は除外)。数値のトークンごとに、差 $`d`$ が
+比べます(ULP = 0、RTOL = 0、ATOL = 0)。数値のトークンごとに、差 $`d`$ が
 $`d \le \mathrm{ATOL} + \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)`$ か、印字の最終桁を単位とした量子の数が ULP 以下なら
 一致で、ここでは全トークンが印字のとおり一致することを求めます。行数・列数も一致を要し、`param.txt` が reference と
 違えば比較不能として止まります。続いて `Check_conduit.py A result` が次の項目を判定します。$`S_{surf}`$・$`S_{grnd}`$・
@@ -260,7 +260,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 A は reference と比べ(回帰)、合否は `Compare_ref.sh` と `Check_conduit.py A` が判定します。`Run_MPI.sh N` は A を
-N ランク(既定 2)で回し、`result/Log.txt` を逐次の reference と同じ条件(ULP = 0、6 番目のトークンを除く)で比べてから
+N ランク(既定 2)で回し、`result/Log.txt` を逐次の reference と同じ条件(ULP = 0)で比べてから
 `Check_conduit.py A` を判定します。B・C は reference を持たず、`Check_conduit.py B` と `Run_lat.sh` の安定条件の行の比較が
 判定します。`Run_lat_MPI.sh N` は B・C を N ランクで回して同じ判定をします。逐次との比較は自動ではなく、スクリプトの
 注釈の手順(逐次の `result_lat/Log.txt` を写しておき、MPI の後に diff で比べる)で行います。`Run.sh` は B・C を回さないので、

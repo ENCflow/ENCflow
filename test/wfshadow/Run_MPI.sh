@@ -4,9 +4,7 @@
 # 逐次 reference との比較は Log.txt・wavefield.csv・Wh0001.txt を ULP=0(CLAUDE.md
 # 検証規律。防波堤の陰・菱形の壁・側方 Neumann の辺がランク境界をまたぐ)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 export FILES=${FILES:-"Log.txt wavefield.csv Wh0001.txt"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

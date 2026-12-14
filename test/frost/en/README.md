@@ -94,7 +94,7 @@ water ([groundwater chapter](../../../docs/en/users_guide/gwflow.md#infiltration
 ## Pass criteria
 
 **Regression.** Compare `result/Log.txt` with `reference/` by Compare_ref.sh; every number must match with ULP = 0
-(identical to the last printed digit). Column 6 (Runge) is not compared.
+(identical to the last printed digit).
 
 The criteria of `Check_frost.py` are as follows. It also checks that Log.txt reaches 3600 s.
 $`S^{\mathrm{ex}}_{\mathrm{grnd}}`$ is the discrete sum above.
@@ -181,7 +181,7 @@ and np = 1, 2, 4 and a `-fcheck=all` build (bit identity between serial and np =
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression (Log.txt, ULP = 0, SKIPCOLS = 6) and `Check_frost.py` |
+| `Run.sh` | Regression (Log.txt, ULP = 0) and `Check_frost.py` |
 | `Run_MPI.sh` | Runs with MPI and compares with the serial reference (ULP = 0), then `Check_frost.py` |
 | `Check_frost.py` | Criteria 1–4 (reads Log.txt, `Ff0000–0002.txt` and `Hg0002.txt`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the analytical and criterion values with the same formulas as `Check_frost.py`) |

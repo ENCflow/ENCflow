@@ -9,8 +9,6 @@
 #                 out_intake_g(井戸)・in_gwc_g(管路から汲んだ水)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 AREA=28900             # 有効セルの総面積 (m2) = 17 × 17 セル × 100 m2

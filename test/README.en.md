@@ -21,6 +21,19 @@ python3 Check_*.py   # analytical or conservation check (where provided)
 Run.sh and Run_MPI.sh call the common engine
 [Scripts/Run_case.sh](Scripts/Run_case.sh), which compares Log.txt and
 the record CSV files with the reference (Compare_ref.sh). The reference
+holds the serial results of the default build (`OPT = strict` in
+make.inc), and the comparison is exact for serial and MPI runs alike
+(every printed digit, every column). With a build made with `OPT = fast`
+(-Ofast) the last digits of the results change from build to build, so
+they are not compared with the reference (SKIP is printed) and only the
+Check_*.py checks run. The numbers that the README of each case quotes
+from the runs of Run.sh are those of the default build. With
+`OPT = fast`, besides the last digits,
+quantities that cross a threshold (counts of limiter events such as the
+supply limiter, iteration counts, the Runge column of Log.txt), the size
+of residuals near zero and of differences between two runs, and the
+results of computations that are sensitive to rounding (the Limitations
+section of the README of those cases) change. The reference
 is updated (`-u`) only after a person has checked that the results are
 right; a mismatch is diagnosed and reported (the absolute rule in
 CLAUDE.md).

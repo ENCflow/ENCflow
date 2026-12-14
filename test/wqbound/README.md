@@ -132,8 +132,7 @@ $`C_b`$ を持つので、規定セルの隣のセルは、入った水で満た
 
 **回帰**(param.txt)。`result/Log.txt` と `result/wq.csv` を reference と比べます(`Compare_ref.sh`、ULP = 0)。
 ファイルがバイト一致なら合格です。違えば数値を 1 つずつ比べ、印字の最終桁で 1 つの差も許しません。Log.txt の 4 列目
-(Runge の割合)は比べません(`SKIPCOLS = 4`。この指定は wq.csv の 4 番目の数値 `in_map_g` にも効きますが、
-この構成では常に 0 です)。param.txt が reference/param.txt と違うときは、比較できないと報告します。
+(Runge の割合)を含む全列を比べます。param.txt が reference/param.txt と違うときは、比較できないと報告します。
 
 **1. 台帳が閉じる**(両構成、wq.csv の全行)。和は入力の 8 列(`in_point_g`・`in_area_g`・`in_map_g`・`in_rain_g`・
 `in_gwc_g`・`in_bldup_g`・`in_edge_g`・`in_stage_g`)、流出・除去の 5 列(`decay_g`・`to_gwc_g`・`out_sea_g`・
@@ -180,7 +179,7 @@ I_{\mathrm{stage}} > 0,\quad O_{\mathrm{stage}} > 0
 | 項目 | 構成 | 計算値 | 期待・許容 | 判定 |
 |---|---|---|---|---|
 | 回帰(Log.txt・wq.csv) | param.txt | identical | ULP = 0 | 合格 |
-| 1. 閉合の相対残差(13 行の最大) | param.txt | 2.1e-8 | ≤ 1e-6 | 合格 |
+| 1. 閉合の相対残差(13 行の最大) | param.txt | 2.0e-8 | ≤ 1e-6 | 合格 |
 | 2. 入力 in_point_g・in_edge_g | param.txt | 360.0・3599.5 g | > 0(期待 360・3599.5 g) | 合格 |
 | 2. 流出 out_sea_g・out_edge_g・out_stage_g | param.txt | 764.9・364.8・621.6 g | > 0 | 合格 |
 | 1. 閉合の相対残差(25 行の最大) | param_rev.txt | 2.5e-8 | ≤ 1e-6 | 合格 |

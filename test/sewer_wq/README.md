@@ -141,18 +141,13 @@ N_{sub} = \left\lceil \frac{\Delta t}{\Delta t_{\lim}} \right\rceil = \left\lcei
 \quad\text{または}\quad
 \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le \mathrm{ULP},
 \qquad
-\mathrm{RTOL} = 10^{-5},\quad \mathrm{ULP} = 0
+\mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
 ```
 
-数値でないトークン(時刻の文字列など)は文字列として一致を求め、行数とトークン数も一致を要します。空白で
-区切った 6 番目のトークンは比べません(`SKIPCOLS=6`)。`Log.txt` では Runge の列、`wq.csv` では `in_gwc_g`
-(噴出の累積)の列です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
-
-RTOL は環境変数で上書きできます(`Run.sh` の既定が 1e-5)。release のビルド(`-Ofast -march=native -flto`)では、
-ビルドの違いによる演算の並びの差が Runge のサブステップの回数のしきい値で増幅され、S_surf と `wq.csv` に相対
-5×10⁻⁶ ほどの差が出るので、同じバイナリの間でなければ ULP = 0 の一致は成り立ちません(developer.md §10)。
-そのため release では相対 1e-5 で判定し、ビット一致は夜間の CI の debug の層(`-Og -fcheck=all`)が RTOL = 0・
-ULP = 0 で逐次と MPI np = 2 を比べて確かめます。
+RTOL = 0・ULP = 0 なので、数値は印字の全桁が一致することを求めます。数値でないトークン(時刻の文字列など)は
+文字列として一致を求め、行数とトークン数も一致を要します。`Log.txt` の Runge の列と `wq.csv` の `in_gwc_g`
+(噴出の累積)の列を含む全列を比べます。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
+reference は既定のビルド(`make.inc` の `OPT = strict`)の値です(`-Ofast` のビルドで値が変わることは限界の節)。
 
 **手で回す確認(Run.sh に入れていない計算)。** 結果のファイルから次の 3 つを計算します。合否には入れません。値は結果の
 節の表にあり、(b) の残差は図 2 (c) に描きます(`Fig.py` が値も表示します)。
@@ -179,10 +174,10 @@ reference です。管路の貯留 S_grnd は 10〜15 分の間に平均の容�
 
 | 項目 | 計算 | 基準 | 判定 |
 |---|---|---|---|
-| 回帰: `Log.txt` | reference とバイト一致 | RTOL 1e-5(6 番目のトークンを除く) | 合格(判定 1) |
-| 回帰: `wq.csv` | reference とバイト一致 | RTOL 1e-5(6 番目のトークンを除く) | 合格(判定 1) |
+| 回帰: `Log.txt` | reference とバイト一致 | ULP = 0・RTOL = 0(全列) | 合格(判定 1) |
+| 回帰: `wq.csv` | reference とバイト一致 | ULP = 0・RTOL = 0(全列) | 合格(判定 1) |
 | 水の総量 S_total(全 13 行) | 35〜60 分の行は 0.05166388888889 m | 保持された雨の積算(31 分以降 51.66389 mm) | 手で回す確認 (a)。20 分の行だけ最終桁が 1 違い、ほかの行は全桁で一致 |
-| 台帳の閉合 I − R − D − M | 60 分で −0.49 単位、最大の大きさ 0.88 単位(51 分) | 4 列の印字の丸めの和(最大 1.05 単位) | 手で回す確認 (b)。全時刻で丸めの内側 |
+| 台帳の閉合 I − R − D − M | 60 分で +0.51 単位、最大の大きさ 0.87 単位(51 分) | 4 列の印字の丸めの和(最大 1.05 単位) | 手で回す確認 (b)。全時刻で丸めの内側 |
 | 死滅 D(60 分)と ∫kM dt(1 分ごとの M の台形則) | 比 1.000014 | 1 | 手で回す確認 (c) |
 | 噴出の累積 I(30・40・60 分) | 1.6930e7・1.9975e7・2.0008e7 単位 | — | — |
 | 60 分の内訳(I に対して) | 地表 94.17 %、死滅 5.59 %、管路へ戻る 0.244 % | 和が 100 % | — |
@@ -205,16 +200,14 @@ reference です。管路の貯留 S_grnd は 10〜15 分の間に平均の容�
   2.5 % の原因は切り分けていません(判定しない)。
 - 台帳の閉合の残差は 25 分の行から ±0.9 単位ほどに増えます。噴出の累積と地表の質量は 24 分の行で 10⁷ を超えて、
   印字 8 桁の最終桁が 1 単位になり、丸めの和の帯も同じく広がります。残差は全時刻でこの帯の内側(帯に対して最大
-  0.87)にあり、印字から読める範囲では保存の誤差は見えません(図 2 (c))。
+  0.86)にあり、印字から読める範囲では保存の誤差は見えません(図 2 (c))。
 
 ## 限界
 
 - 解析解はなく、判定は reference との一致だけです。水の総量と台帳の閉合は、手で回す確認で印字の最終桁・丸めの範囲で
   成り立ちますが、自動では判定しません。
-- `wq.csv` の比較は 6 番目のトークンの `in_gwc_g`(噴出の累積)を除きます。噴出の量の変化は、地表の質量・死滅・
-  管路へ戻る量の列を通して間接に捉えるだけです。
-- release の判定は相対 1e-5 の許容を持ちます。それより小さい変化は、夜間の CI の debug の層(逐次と np = 2 の
-  ビット一致)でしか捉えません。
+- 下水が噴き出し始める時刻の前後の計算は丸めの入り方に敏感で、`-Ofast` のビルド(`make.inc` の `OPT = fast`)では、
+  ビルドごとに水量と台帳が相対 5×10⁻⁶ ほど変わります(developer.md §10・§169.2)。
 - 供給側固定濃度近似は、管の中の輸送・希釈(上流の枡で飲まれた汚水が下流の吐口から出ること)を表しません。
   雨による管の中の希釈も解かないので、合流式では雨天時の越流水の濃度を `wq_gwc_conc` に直接与えます。減衰の
   係数は一定で、日射・水温による変化を表しません([水質の章](../../docs/users_guide/wq.md#この近似でできないこと))。
@@ -228,21 +221,21 @@ reference です。管路の貯留 S_grnd は 10〜15 分の間に平均の容�
 
 ```
 make
-./Run.sh            # 逐次(1 スレッドで CPU 約 25 秒)。Log.txt・wq.csv を reference と比べる(RTOL = 1e-5)
+./Run.sh            # 逐次(1 スレッドで CPU 約 25 秒)。Log.txt・wq.csv を reference と比べる(ULP = 0・RTOL = 0)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2)。同じ逐次の reference と同じ条件で比べる
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 合否は `Compare_ref.sh` が判定します(判定 1)。`Run_MPI.sh N` は、N ランク(既定 2)の計算の `Log.txt`・`wq.csv` を、
-逐次の reference と同じ条件(ULP = 0、RTOL = 1e-5、`SKIPCOLS=6`)で比べます。reference は、人間が結果を確かめてから
-`./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。夜間の CI が逐次、MPI np = 1・2・4(release。RTOL = 1e-5)と、
+逐次の reference と同じ条件(ULP = 0、RTOL = 0、全列)で比べます。reference は、人間が結果を確かめてから
+`./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。夜間の CI が逐次、MPI np = 1・2・4(release)と、
 debug の逐次と np = 2 のビット一致を回します。毎 push の CI では回しません。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | パラメータ(管路層・水質・計測点) |
 | `data_sewer/` | 地盤高 `z.txt` と、管路層のセル別のマップ(`cap_T`・`cnd_T`・`bot_T`・`sy_T`・`slot_T`・`inlet`) |
-| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較(`FILES="Log.txt wq.csv"`、ULP = 0、RTOL = 1e-5、`SKIPCOLS=6`) |
+| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較(`FILES="Log.txt wq.csv"`、ULP = 0、RTOL = 0、全列) |
 | `Fig.py` | 図 1・2 |
 | `reference/` | 比べる相手の `Log.txt`・`wq.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `result/` | 計算結果(`Log.txt`、`wq.csv`、30 分ごとの H・Hgc・C ほかの分布、`probes/`) |
@@ -252,7 +245,7 @@ debug の逐次と np = 2 のビット一致を回します。毎 push の CI �
 - [水質の章](../../docs/users_guide/wq.md#下水噴出の衛生リスク評価管路連続体層との連携) — 下水噴出の衛生リスク評価の手順、単位の読み替え、代表値、できないこと
 - [水質のモデルの解説](../../docs/users_guide/wq_models.md) §2・§6 — 一次減衰、供給側固定濃度近似
 - [地下水の章](../../docs/users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit)・[地下水のモデルの解説](../../docs/users_guide/gwflow_models.md) §6 — 管路連続体層のパラメータと式
-- developer.md §10(回帰の運用。このケースの RTOL と SKIPCOLS)・§30(水質の供給側固定濃度)・§46.5(管路層のサブサイクルとセル別の貯留係数)
+- developer.md §10・§169.2(回帰の運用。このケースのビルドによる差)・§30(水質の供給側固定濃度)・§46.5(管路層のサブサイクルとセル別の貯留係数)
 - [examples/sewer_hybrid](../../examples/sewer_hybrid/README.md)・[test/conduit](../conduit/README.md)・[test/coastal_drain](../coastal_drain/README.md)
 
 ## 参考文献

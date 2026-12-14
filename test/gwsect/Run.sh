@@ -11,8 +11,6 @@
 #                     蒸発散 = PET × 面積 × 時間・総水量 + 蒸発散 = 雨・水質の台帳
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 AREA=9600              # 有効セルの総面積 (m2) = 12 × 8 セル × 100 m2

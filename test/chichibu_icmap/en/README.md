@@ -109,10 +109,10 @@ The interception ratio is a gradient rather than a uniform value so that a shift
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` is
 compared with the number at the same position in `reference/Log.txt`. $`a`$ is the run value, $`b`$ the reference
 value, and $`q`$ the last printed digit of that number ($`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on).
-Every number must satisfy the following.
+Every number must satisfy the following (ULP = 0, RTOL = 0: all printed digits agree).
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
@@ -152,7 +152,7 @@ at the difference between the dots and the line. (c) Largest depth. (d) Largest 
   ($`10^{-14}`$ m).
   - At 1 hour it equals the effective rain of 56.80 mm.
 - If the map were shifted by the window origin, S at 1 hour would grow by 19 % according to the water balance (dashed
-  line in Figure 2 (a)). developer.md §82 records that S grew by 20 % in the shifted run. Both item 1 (ULP = 1) and
+  line in Figure 2 (a)). developer.md §82 records that S grew by 20 % in the shifted run. Both item 1 (ULP = 0) and
   item 2 (a difference of $`1.07 \times 10^{-2}`$ m at 1 hour) clearly tell this difference apart.
 
 ## Limitations
@@ -173,7 +173,7 @@ at the difference between the dots and the line. (c) Largest depth. (d) Largest 
 
 ```
 make
-./Run.sh            # serial (about 1 minute). Compares Log.txt with the reference (ULP = 1) and judges the water balance
+./Run.sh            # serial (about 1 minute). Compares Log.txt with the reference (ULP = 0) and judges the water balance
 ./Run_MPI.sh 2      # MPI (2 ranks; 4 ranks with ./Run_MPI.sh 4)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```

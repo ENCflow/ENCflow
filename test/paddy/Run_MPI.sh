@@ -16,9 +16,7 @@
 # 保存 → 再開(np=1 とバイト比較)、rank0 が見つける停止と帯で見つける停止(全ランク同時の par_stop)も
 # MPI で確かめる。行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

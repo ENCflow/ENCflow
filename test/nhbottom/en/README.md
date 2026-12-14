@@ -191,18 +191,19 @@ E = \frac{\eta^{(1)}_{\max}}{\eta^{(0)}_{\max}},
 **Regression (`./Run.sh`, `./Run_MPI.sh`, `./Run_bm.sh`).** The numbers in `Log.txt` are compared with the numbers at the same
 positions in `reference/Log.txt`. $`y`$ is the run, $`y_{\mathrm{ref}}`$ the reference value and $`q`$ the last printed digit
 of that number (the finer of the two printings; $`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max and so on). The run passes when
-every number except column 4, Runge (the fraction of edges recomputed by the adaptive Runge–Kutta), satisfies the following,
-and the non-numeric items such as the time and the numbers of rows and columns match. No relative tolerance is used
-(RTOL = 0).
+every compared number satisfies the following, and the non-numeric items such as the time and the numbers of rows and columns
+match. No relative tolerance is used (RTOL = 0).
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le \mathrm{ULP}
 ```
 
 `./Run.sh` compares `result/Log.txt` of `./uplift param.txt`, and `./Run_MPI.sh N` an N-rank run (2 by default), with the same
-serial reference. `./Run_bm.sh` compares `result_bm/Log.txt` of `./encflow param_bm.txt` with the same reference, made with the
-driver. In every case the comparison stops as impossible when `param.txt` in the case directory differs from
-`reference/param.txt`.
+serial reference. Both use ULP = 0 and require the numbers of every column to agree in all printed digits. `./Run_bm.sh`
+compares `result_bm/Log.txt` of `./encflow param_bm.txt` with the same reference, made with the driver. Because it is a
+different computation, in which the uplift is given in another way, it uses ULP = 1 and does not compare column 4, Runge (the
+fraction of edges recomputed by the adaptive Runge–Kutta). In every case the comparison stops as impossible when `param.txt`
+in the case directory differs from `reference/param.txt`.
 
 ## Results
 
@@ -246,15 +247,18 @@ difference Δt, and the effect ratio E/Θ (◆); the grey bands are the toleranc
 
 **Figure 4** `result/Log.txt` of `./Run.sh` and `result_bm/Log.txt` of `./Run_bm.sh` compared with `reference/Log.txt`.
 Time series of (a) the largest depth h_max and (b) the largest unit discharge Q_max. (c) The largest difference from the
-reference in each column (in last printed digits); the grey band is the tolerance (ULP = 1).
+reference in each column (in last printed digits). The grey bands are the tolerance of each run: a difference of 0 only
+for `./Run.sh` (ULP = 0), and up to one last digit for `./Run_bm.sh` (ULP = 1). The Runge column, which `./Run_bm.sh`
+does not compare, is drawn for that run as an open marker without a band.
 
 | Run | Rows | Difference from the reference | Result |
 |---|---:|---|---|
-| `./Run.sh` (`result/Log.txt`) | 41 | One last digit ($`10^{-14}`$ m) in S (domain-mean storage height) at 4 places (8, 14, 15, 17 s). All other numbers agree | PASS (`4 small differences within tolerance`) |
-| `./Run_bm.sh` (`result_bm/Log.txt`) | 41 | One last digit in S at 6 places (2, 5, 16, 17, 20, 25 s). All other numbers agree | PASS (`6 small differences within tolerance`) |
+| `./Run.sh` (`result/Log.txt`) | 41 | None. The numbers of the 7 columns (S, Runge, ex_flux, Cn_max, h_max, V_max, Q_max) agree in every printed digit | `PASS: result/Log.txt (identical)` |
+| `./Run_bm.sh` (`result_bm/Log.txt`) | 41 | One last digit ($`10^{-14}`$ m) in S (domain-mean storage height) at 10 places (3, 4, 5, 10, 14, 16, 19, 20, 25, 33 s). Runge, the column that is not compared, differs by one last digit (0.1 %) at 7 places (2, 8, 11, 20, 36, 38, 39 s). The other 5 columns agree | `PASS: result_bm/Log.txt (within tolerance)` (`10 small differences within tolerance`) |
 
-- The uplift given through `fn_bedmotion` agrees with the driver run except for the last digit of S. Summing displacement
-  increments and setting absolute values round differently, so the runs are not bit-identical (developer.md §70).
+- The uplift given through `fn_bedmotion` agrees with the driver run except for the last digits of S and Runge. Summing
+  displacement increments and setting absolute values round differently, so the runs are not bit-identical
+  (developer.md §70).
 - A restart (save at 0.5 s → restore) agrees with the uninterrupted run in all columns of the 40 rows from 1 to 40 s in the
   hydrostatic case. With NH + term only the Runge column differs, by one last digit in 6 rows (1.8 % against 1.7 % at 1 s,
   for example), and the other columns, S included, agree. The $`z`$ and $`\dot z`$ of the previous step kept by the

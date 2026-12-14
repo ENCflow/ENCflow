@@ -10,7 +10,7 @@
 
   profile.png: ./Run.sh の結果(result/。スキーム 3)と Stoker の解析解。README の「実行」の比較の構成
                (result_scheme1/・result_dyn_s1/・result_dyn_s3/)があれば重ねる。(d) は reference/Log.txt との差
-               (Compare_ref.sh と同じ規則。逐次は ULP = 0、第 4 列は除く)
+               (Compare_ref.sh と同じ規則。全列を比べ、差 0 だけが合格)
   incised.png: Make_incised.py の 1 セル幅・2 セル幅の水路の結果(result_{m,ch}*_s?_d?)があるときだけ描く
 """
 import os
@@ -34,8 +34,8 @@ DX = LX / NX
 X0 = LX / 2
 HM, UM, S = stoker_state(HL, HR)
 CL, CM = np.sqrt(G * HL), np.sqrt(G * HM)
-ULP, SKIPCOLS = 0, (4,)        # Run.sh(逐次): ULP は既定の 0、SKIPCOLS = 4
-COLS = {2: 'progress', 3: 'S', 5: 'ex_flux', 6: 'Cn_max', 7: 'h_max', 8: 'V_max', 9: 'Q_max'}
+ULP, SKIPCOLS = 0, ()          # Compare_ref.sh の既定(Run.sh は変えない): 差 0 だけが合格、除く列なし
+COLS = {2: 'progress', 3: 'S', 4: 'Runge', 5: 'ex_flux', 6: 'Cn_max', 7: 'h_max', 8: 'V_max', 9: 'Q_max'}
 
 
 def last_output(res):

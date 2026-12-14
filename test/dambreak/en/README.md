@@ -137,10 +137,10 @@ width the whole side. This rule is ENCflow's own
 the line) and white space. Otherwise the comparison is skipped as not comparable (SKIP, exit code 2).
 
 **2. Log.txt matches.** A byte-identical file passes (identical). Otherwise the number of lines and the number of
-tokens on each line must agree, and every token except column 4 (Runge, the fraction of steps using the adaptive
-Runge–Kutta) must satisfy the following. For a numeric token (a trailing % removed), the difference $`n_q`$, counted
-in units $`q`$ of one last printed digit (the finer of the two values), must be 0 (the serial default `ULP=0`). A
-text token (a time such as `0:00:01.00`) must be the same string.
+tokens on each line must agree, and every token must satisfy the following. For a numeric token (a trailing %
+removed), the difference $`n_q`$, counted in units $`q`$ of one last printed digit (the finer of the two values),
+must be 0 (`ULP=0`, `RTOL=0`: all printed digits agree). A text token (a time such as `0:00:01.00`) must be the same
+string.
 
 ```math
 n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor \le 0
@@ -148,8 +148,7 @@ n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor \le 0
 
 $`a`$ and $`b`$ are the reference and the present values.
 
-**MPI.** `./Run_MPI.sh N` runs on N ranks and compares with the same reference under a rule that allows a difference
-of up to one last digit (`ULP=1`, column 4 excluded).
+**MPI.** `./Run_MPI.sh N` runs on N ranks and compares with the same reference under the same rule.
 
 **Comparison with the analytical solution (display only).** After the check, `Run.sh` runs `Check_stoker.py`, which
 compares the middle row (row 101 from the north) at t = 30 s with the analytical solution and prints the result; it
@@ -166,7 +165,7 @@ script judges the configurations other than `param.txt`.
 
 **Figure 2** (a) Depth along the middle row at t = 30 s. Black is Stoker's analytical solution. (b) Velocity.
 (c) Close-up of the bore. The dashed lines (reassignment 2) coincide with the solid lines of the same scheme.
-(d) The differences of check 2 (largest per column). The grey band is the tolerance.
+(d) The differences of check 2 (largest per column, Runge included). The grey band is the tolerance (no difference).
 
 | Configuration | Bore position | $`h_m`$ | $`u_m`$ | Overshoot | L1(h) | L1(u) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -297,7 +296,7 @@ configurations have no results are left out.
 | `param_scheme1.txt`, `param_scheme3.txt`, `param_dyn_s1.txt`, `param_dyn_s3.txt` | configurations with other schemes and reassignment |
 | `Make_incised.py` | makes the terrain `z_*.txt`, masks `mask_*.txt` and 48 parameter files of the channels one and two cells wide |
 | `Check_stoker.py` | compares the middle row with the analytical solution, prints the result and writes `result/stoker.csv` (x, numerical and analytical h and u). `RESDIR` and `PARAM` select the results and the parameter file |
-| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference (`SKIPCOLS=4`), followed by `Check_stoker.py` |
+| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference, followed by `Check_stoker.py` |
 | `reference/` | the reference `Log.txt` and `param.txt` (`env/` records the environment that made them) |
 | `Plot_dambreak.py`, `Plot_dambreak.plt` | quick plots of depth and velocity over the analytical solution from `stoker.csv` (matplotlib, gnuplot) |
 | `Fig.py` | Figures 1–3 |

@@ -11,7 +11,8 @@ uplift.png は ./Run.sh の結果(result/。NH + 加速度項)と、./Run_theory
 (NH、加速度項なし)を、各モデルの線形理論(Theory.py)と比べ、Check_nhbottom.py と同じ量(プローブ 3 の先頭波の
 最大水位とその時刻、加速度項の効果の比)を許容の幅とともに描く(result_h・result_n がなければその系列を描かない)。
 landslide.png は Landslide.py が描く(result_ls_* があるとき)。result_log.png は result/Log.txt と、あれば
-result_bm/Log.txt(./Run_bm.sh)を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差)。
+result_bm/Log.txt(./Run_bm.sh)を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。
+許容は計算ごとで、./Run.sh は全列を比べて差 0 だけが合格、./Run_bm.sh は ULP = 1 で Runge の列を比べない)。
 計算本体の外。numpy・matplotlib。
 """
 import os
@@ -298,6 +299,9 @@ def uplift():
 
 # ---------------------------------------------------------------- 結果: 判定する Log.txt の値
 COLS = ['S', 'Runge', 'ex_flux', 'Cn_max', 'h_max', 'V_max', 'Q_max']   # Log.txt のトークン 3〜9
+# reference との比べ方(計算ごとの ULP と、比べない列の番号)。./Run.sh は Compare_ref.sh の既定(差 0 だけが合格、除く列なし)。
+# ./Run_bm.sh だけは ULP=1 SKIPCOLS=4(隆起の与え方が違う別の計算を、ドライバの reference と比べるため)
+RULES = {'result': (0, ()), 'result_bm': (1, (4,))}
 
 
 def read_log(path):
@@ -327,7 +331,8 @@ def nquanta(a, b):
     return int(abs(float(x) - float(y)) / min(quantum(x), quantum(y)) + 0.5)
 
 
-def result_log(ulp=1, skip=(4,)):
+def result_log():
+    from matplotlib.patches import Patch
     tr, ref = read_log(os.path.join(HERE, 'reference', 'Log.txt'))
     runs = [('result', 0, T('計算(./Run.sh)', 'run (./Run.sh)'))]
     if os.path.isfile(os.path.join(HERE, 'result_bm', 'Log.txt')):
@@ -351,39 +356,40 @@ def result_log(ulp=1, skip=(4,)):
         ax.legend(loc='upper right', fontsize=7)
         F.grid(ax)
 
+    # (c) 列ごとの reference との差の最大(最終桁の数)。灰色の帯は計算ごとの許容(0 から RULES の ULP まで)で、
+    #     その計算が比べない列には帯を付けず、点を白抜きで描く。凡例は行の下の空きに置く(ylim の下端を広げてある)
     yy = np.arange(len(COLS))[::-1]
-    F.band(c, -0.5, ulp + 0.5, axis='x')
     out = {}
     for n, (r, k, lab) in enumerate(runs):
+        ulp, skip = RULES[r]
         t, toks = logs[r]
-        worst = []
-        for kk, name in enumerate(COLS):
-            i = kk + 2
-            if (i + 1) in skip:
-                worst.append(np.nan)
-                continue
-            worst.append(max(nquanta(x[i], y[i]) for x, y in zip(toks, ref)))
-        ok = np.isfinite(worst)
-        c.scatter(np.array(worst)[ok], yy[ok] + (0.15 if n == 0 else -0.15) * (len(runs) > 1), s=26,
-                  color=F.SERIES[k], zorder=4, label=lab)
-        out[r] = dict(zip(COLS, worst))
-    F.note(c, 0.0, yy[1], T('判定しない', 'not judged'), ha='left', va='center')
+        ys = yy + (0.15 if n == 0 else -0.15) * (len(runs) > 1)
+        worst = np.array([max(nquanta(x[i], y[i]) for x, y in zip(toks, ref)) for i in range(2, 2 + len(COLS))])
+        ok = np.array([(i + 1) not in skip for i in range(2, 2 + len(COLS))])
+        for y in ys[ok]:
+            F.rect(c, -0.5, y - 0.15, ulp + 1.0, 0.3, F.BAND, zorder=0)
+        c.scatter(worst[ok], ys[ok], s=26, color=F.SERIES[k], zorder=4, label=lab)
+        c.scatter(worst[~ok], ys[~ok], s=26, facecolors='white', edgecolors=F.SERIES[k], zorder=4)
+        for w, y in zip(worst[~ok], ys[~ok]):
+            F.note(c, w + 0.2, y, T('比べない', 'not compared'), ha='left', va='center')
+        F.note(c, ulp + 0.6, ys[0], 'ULP = %d' % ulp, ha='left', va='center')
+        out[r] = (dict(zip(COLS, worst)), ulp, [COLS[i - 3] for i in skip])
     c.set_yticks(yy)
     c.set_yticklabels(COLS)
     c.set_xlim(-0.5, 3.5)
     c.set_xticks([0, 1, 2, 3])
-    c.set_ylim(-0.7, len(COLS) - 0.3)
+    c.set_ylim(-1.9, len(COLS) - 0.3)
     c.set_xlabel(T('最大の差(最終桁の数)', 'largest difference (last digits)'))
     c.set_title(T('(c) reference との差', '(c) Difference from reference'))
-    F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(ULP = %d)' % ulp, 'grey band =\ntolerance (ULP = %d)' % ulp), ha='left', va='center')
-    c.legend(loc='lower right', fontsize=6.5)
+    hs, labs = c.get_legend_handles_labels()
+    c.legend(hs + [Patch(fc=F.BAND, ec='none')], labs + [T('許容', 'tolerance')], loc='lower right', fontsize=6.5)
     F.grid(c, axis='x')
     F.save(fig, 'result_log.png')
-    for r, w in out.items():
+    for r, (w, ulp, skipped) in out.items():
         t, toks = logs[r]
-        nd = sum(1 for x, y in zip(toks, ref) for i in range(2, 9) if i != 3 and x[i] != y[i])
-        print('%s: rows %d (reference %d); worst quanta %s; tokens that differ (Runge excluded) %d'
-              % (r, len(toks), len(ref), w, nd))
+        nd = {name: sum(1 for x, y in zip(toks, ref) if nquanta(x[i], y[i]) > 0) for i, name in enumerate(COLS, 2)}
+        print('%s: rows %d (reference %d); ULP = %d, columns not compared %s; worst quanta %s; rows whose value differs %s'
+              % (r, len(toks), len(ref), ulp, skipped or '-', {q: int(v) for q, v in w.items()}, {q: v for q, v in nd.items() if v} or '-'))
 
 
 if __name__ == '__main__':

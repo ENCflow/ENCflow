@@ -112,8 +112,7 @@ wq_models.md §3.
 
 **1. Agreement with the reference** (`param.txt`; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `result/Log.txt`
 and `result/wq.csv` are compared with the numbers at the same positions in `reference/`, and all printed digits must agree
-(ULP = 0). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of the number. The 6th
-whitespace-separated number (the Runge column of Log.txt and the `in_gwc_g` column of wq.csv) is not compared (`SKIPCOLS = 6`).
+(ULP = 0). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of the number.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -202,7 +201,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 ```
 
 `Run_MPI.sh N` compares the `Log.txt` and `wq.csv` of an N-rank run with the same serial reference under the same condition
-(ULP = 0, `SKIPCOLS = 6`) and judges item 2 for `param.txt` (it does not run `param_hi.txt` and does not judge item 3). The
+(ULP = 0) and judges item 2 for `param.txt` (it does not run `param_hi.txt` and does not judge item 3). The
 nightly CI (`.github/workflows/nightly.yml`) runs `./Run.sh` and `./Run_MPI.sh` with 1, 2 and 4 ranks. The reference is
 recreated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md).
 

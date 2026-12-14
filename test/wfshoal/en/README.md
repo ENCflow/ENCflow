@@ -180,9 +180,9 @@ the northern row j = 1 of the bil files and on the ledger `wavefield.csv` (unifo
 superscript d denotes the discrete steady solution and th theory.
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `wavefield.csv` and
-`Wh0001.txt` of `result/` are compared with the numbers at the same positions in `reference/` (column 4 of `Log.txt`, Runge, is skipped).
-$`a`$ is the model, $`b`$ the reference and $`q`$ the last printed digit; `Run.sh` sets ULP = 0, so every printed digit must agree. If
-`param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+`Wh0001.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns, including column 4 of
+`Log.txt`, Runge). $`a`$ is the model, $`b`$ the reference and $`q`$ the last printed digit; every printed digit must agree (ULP = 0).
+If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0
@@ -282,17 +282,17 @@ height and period).
 | 2 | base | Iterations per update (0, 600, 1200, 1800 s) and last residual | 151, 141, 127, 1; max 9.99e-5 | < 1e-4 |
 | 2 | base | Relative difference of Wu from the formula | 8.0e-8 | < 1e-5 |
 | 3 | shoal | Difference from the discrete solution, from linear theory and γh | 5.72e-8, 5.72e-8 | < 2e-6 |
-| 3 | shoal | Saturated cells / ledger residual | 13 (i = 97–109) / 1.56e-16 | ≥ 10 / < 1e-9 |
+| 3 | shoal | Saturated cells / ledger residual | 13 (i = 97–109) / 4.67e-16 | ≥ 10 / < 1e-9 |
 | 4 | refr | Maximum direction difference (40, 80 bins) | 1.520°, 0.630° (i = 100, h = 1.31 m) | < 2° (40) |
 | 4 | refr | Maximum relative height difference (40, 80 bins) | 0.0050, 0.0029 | < 0.01 (40) |
 | 4 | refr | Ratio of 80 to 40 (direction, height) / ledger residual | 0.415, 0.574 / 2.35e-9 | < 0.65 / < 1e-6 |
 | 5 | brk | Relative differences of $`H_{m0}`$, Wb, Wu | 5.06e-8, 4.54e-8, 5.72e-8 | < 1e-5 |
 | 5 | brk | Difference from the energy balance / ledger residual | 0.0093 (i = 106, h = 0.56 m) / 1.63e-9 | < 0.02 / < 1e-8 |
 | 5 | brkjb | Relative differences of $`H_{m0}`$, Wb, Wu | 4.52e-8, 7.48e-8, 5.78e-8 | < 1e-5 |
-| 5 | brkjb | Difference from the energy balance / ledger residual | 0.0097 (i = 107, h = 0.44 m) / 7.04e-10 | < 0.02 / < 1e-8 |
+| 5 | brkjb | Difference from the energy balance / ledger residual | 0.0097 (i = 107, h = 0.44 m) / 7.05e-10 | < 0.02 / < 1e-8 |
 | 5 | brk, brkjb | Cells at the limit | 3 (i = 107–109), 2 (i = 108, 109) | not checked |
 | 6 | unst | Front at 60 s and group-velocity travel distance | 434.2 m and 435.0 m (difference 0.8 m) | < 20 m |
-| 6 | unst | Difference from the quasi-steady solution at 900 s / cumulative ledger residual | 0 / 2.09e-14 | < 1e-5 / < 1e-9 |
+| 6 | unst | Difference from the quasi-steady solution at 900 s / cumulative ledger residual | 0 / 3.95e-14 | < 1e-5 / < 1e-9 |
 | 7 | rt2 | Difference of the 14 ledger rows (120–900 s) / 3 files | 0 / byte-identical | < 1e-12 / identical |
 | 8 | nowf | `Log.txt` | byte-identical | identical |
 | 9 | bad | Stop with the reason | stops | — |

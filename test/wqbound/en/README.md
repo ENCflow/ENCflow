@@ -145,9 +145,8 @@ the cell next to the water-level cell reaches $`C_b`$ = 0.5 mg/L once it is fill
 
 **Regression** (param.txt). `result/Log.txt` and `result/wq.csv` are compared with the reference (`Compare_ref.sh`,
 ULP = 0). A byte-identical file passes. Otherwise the numbers are compared one by one, and not even one unit in the last
-printed digit is allowed. Column 4 of Log.txt (the Runge percentage) is not compared (`SKIPCOLS = 4`; the setting also
-applies to the fourth number of wq.csv, `in_map_g`, which is always 0 in this configuration). If param.txt differs from
-reference/param.txt, the comparison is reported as impossible.
+printed digit is allowed. All columns are compared, including column 4 of Log.txt (the Runge percentage). If param.txt
+differs from reference/param.txt, the comparison is reported as impossible.
 
 **1. The ledger closes** (both configurations, every row of wq.csv). The sums run over the 8 input columns (`in_point_g`,
 `in_area_g`, `in_map_g`, `in_rain_g`, `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g`), the 5 outflow and removal
@@ -199,7 +198,7 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 | Item | Configuration | Computed | Expected / tolerance | Verdict |
 |---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | param.txt | identical | ULP = 0 | pass |
-| 1. Relative closure residual (max of 13 rows) | param.txt | 2.1e-8 | ≤ 1e-6 | pass |
+| 1. Relative closure residual (max of 13 rows) | param.txt | 2.0e-8 | ≤ 1e-6 | pass |
 | 2. Inputs in_point_g, in_edge_g | param.txt | 360.0, 3599.5 g | > 0 (expected 360, 3599.5 g) | pass |
 | 2. Outflows out_sea_g, out_edge_g, out_stage_g | param.txt | 764.9, 364.8, 621.6 g | > 0 | pass |
 | 1. Relative closure residual (max of 25 rows) | param_rev.txt | 2.5e-8 | ≤ 1e-6 | pass |

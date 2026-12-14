@@ -164,8 +164,7 @@ chapter). With the pond full and absorption balancing pumping:
 
 **Regression** (param.txt). `result/Log.txt` and `result/wq.csv` are compared with the reference (`Compare_ref.sh`, ULP = 0). A
 byte-identical file passes. Otherwise the numbers are compared one by one, and not even one unit in the last printed digit is
-allowed. Column 4 of Log.txt (the Runge percentage) is not compared (`SKIPCOLS = 4`; the setting also applies to the fourth
-number of wq.csv, `in_map_g`, which is always 0 in this configuration).
+allowed. All columns are compared, including column 4 of Log.txt (the Runge percentage).
 
 **1. The surface concentration stays at 1** (both configurations, at 1 h and 2 h). All cells deeper than 1 mm are checked.
 

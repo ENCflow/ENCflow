@@ -10,14 +10,9 @@
 #   param_bflow.txt       区画の基底流(解析積分、VZ 側の不変、出口・Log の収支)。
 #                         tt・dir_result・f_state_save・f_state_restore を sed で書き換えて
 #                         保存 → 再開と、時刻が減る時系列での停止も確かめる
-# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv は 16 桁で書くため
-# CPU(-march=native のベクトル化)が違うと最終桁が変わり(Zen3 向けビルドで確認)、
-# 他ホストの CI では ULP=0 が成立しない。CSV の内容は Check_*.py の解析検定で
-# 確かめる。同じホストで作った reference と CSV もビット比較したいときは
-#   FILES="Log.txt vz_zone.csv vz_column.csv" ./Run.sh
+# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv(16 桁)は照合に入れておらず、
+# 内容は Check_*.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

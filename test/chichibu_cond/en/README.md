@@ -7,7 +7,7 @@
 A regression test with the same catchment, rain and computational settings as [test/chichibu](../../chichibu/en/README.md),
 in which only two inputs (the elevation and the roughness of the channel cells) are replaced with the kind of inputs
 used from Step 2 of the tutorial [tutorials/chichibu](../../../tutorials/chichibu/en/README.md) on. `Log.txt` is compared
-with the reference (to one unit of the last printed digit), and the water balance of the closed catchment is checked.
+with the reference (in every printed digit), and the water balance of the closed catchment is checked.
 How the bed is conditioned is described in the [data README](../../chichibu/en/data_chichibu/README.md), and the channel
 roughness in the chapter [Channels](../../../docs/en/users_guide/channel.md).
 
@@ -121,11 +121,11 @@ Which effect wins is found by the computation (Results).
 
 `Run.sh` compares each number in `result/Log.txt` with the number at the same position in `reference/Log.txt`. $`a`$ is
 the computed value, $`b`$ the reference value, and $`q`$ the last printed digit of the number ($`10^{-14}`$ m for S, $`10^{-4}`$ m for
-h_max, 0.1 % for Runge, and so on). The test passes if every number satisfies the inequality below and the non-numeric
-items (such as the time) and the numbers of rows and columns agree.
+h_max, 0.1 % for Runge, and so on). The test passes if every number satisfies the condition below (ULP = 0, RTOL = 0:
+all printed digits agree) and the non-numeric items (such as the time) and the numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 If `param.txt` differs from `reference/param.txt`, the comparison is refused as impossible. `Run_MPI.sh N` compares an
@@ -140,7 +140,7 @@ records at the transects and probes are not judged.
 Domain-average storage S and rain P. (b) Difference between S and P; the line is the prediction from the intensity held
 for each minute. (c)–(g) Maxima within the 10 minutes before each row (depth, velocity, unit discharge, Courant number,
 and the share of recomputed edges). (h) Largest difference from the reference for each column (in units of the last printed digit).
-The grey band is the tolerance.
+The grey band is the tolerance (no difference).
 
 ![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu_cond.png)
 
@@ -152,7 +152,7 @@ lines the levels at 2, 4 and 6 hours.
 **Judgement.** `Run.sh` prints `PASS: result/Log.txt (identical)` and the test passes. The numbers in the 7 columns
 (S, Runge, ex_flux, Cn_max, h_max, V_max, Q_max) of the 37 rows agree with the reference in all digits (Figure 2 (h);
 the difference is 0 digits). S is constant at 0.10000000000000 m (100 mm) from 1 hour on, and up to 1 hour the
-difference between S − P and the prediction from the intensity held for each minute is at most 5.2 × 10⁻¹² mm (the
+difference between S − P and the prediction from the intensity held for each minute is at most 4.8 × 10⁻¹² mm (the
 last printed digit of S is 10⁻¹¹ mm). ex_flux is 0 in all rows.
 
 | Item | This case | test/chichibu |
@@ -217,7 +217,7 @@ into stage cells held at a level below the bed, that is, a free drain).
 
 ```
 make
-./Run.sh          # serial (about 25 min of CPU on one thread); compares Log.txt with the reference (ULP = 1)
+./Run.sh          # serial (about 25 min of CPU on one thread); compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2    # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 python3 Fig.py    # draw Figures 1-3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```

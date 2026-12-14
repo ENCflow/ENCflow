@@ -1,7 +1,9 @@
 #!/bin/bash
 # nhbottom 構成 3: fn_bedmotion で構成 1 と同じ隆起を与え、ドライバの reference と比較する
 #   ./Run_bm.sh        (入力 bm/ がなければ Bedmotion_inputs.py で生成)
-#   S 列(全有効桁)は増分適用の丸めで最終桁が異なり得るので ULP=1
+#   reference はドライバ(構成 1)の結果で、隆起の与え方が違う別の計算と比べるので、許容と列の除外を
+#   このスクリプトだけは持つ: S 列(全有効桁)は増分適用の丸めで最終桁が異なり得るので ULP=1、
+#   Runge 列(4 列目)は計算し直したエッジの数の割合で、最終桁の違いで動くので比べない
 sdir=$(dirname "$(readlink -f "$0")")
 cd "$sdir" || exit 1
 ../Scripts/Check_mode.sh serial || exit 1

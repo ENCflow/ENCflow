@@ -4,7 +4,7 @@
 
 荒川上流の秩父流域(714.9 km²。100 m 格子 560 × 300)に総雨量 100 mm の一様な雨を降らせて 6 時間の洪水を計算し、
 `Log.txt` を reference と比べる回帰の検定です。実地形の洪水には比べる解析解がないので、確かめるのは、結果が reference
-から変わらないこと(印字の最終桁 1 つまで)と、出口を閉じた流域の水収支です。斜面から河道への集水、河道の洪水波、
+から変わらないこと(印字の全桁)と、出口を閉じた流域の水収支です。斜面から河道への集水、河道の洪水波、
 閉じた出口にできる池まで、ENC 格子の実地形での挙動をまとめて固定します。入力の作り方は[地理情報](../../docs/users_guide/geoinfo.md)、
 計算の設定は[浅水流計算](../../docs/users_guide/swflow.md)にあります。
 
@@ -95,10 +95,10 @@ S(t_k) - P(t_k) = -\left(\frac{\Delta t_p}{2} - \Delta t\right)\left|\frac{dI}{d
 
 `Run.sh` が、`result/Log.txt` の数値を `reference/Log.txt` の同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の
 値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m、Runge は 0.1 % など)です。すべての数値が
-次を満たし、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+次を満たし(ULP = 0・RTOL = 0。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が一致すれば合格です。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。`Run_MPI.sh N` は、N ランク(既定 2)の
@@ -112,7 +112,7 @@ S(t_k) - P(t_k) = -\left(\frac{\Delta t_p}{2} - \Delta t\right)\left|\frac{dI}{d
 **図 2** 判定する `Log.txt` の値。白抜きは reference、点と線は計算です。(a) 領域平均の貯留高 S と降った雨 P。
 (b) S と P の差。線は、1 分ごとに保つ強度からの予測です。(c)〜(g) 各行の直前の 10 分の中の最大(水深・流速・
 単位幅流量・クーラン数と、適応的ルンゲクッタで再計算したエッジの割合)。(h) 列ごとの、reference との差の最大(印字の最終桁の数)。
-灰色の帯が許容(1 桁)です。
+灰色の帯が許容(差 0 だけ)です。
 
 ![結果: 6 時間の最大水深の分布、測線の流量、プローブの水深、本流の水面の縦断](figs/chichibu.png)
 
@@ -124,7 +124,7 @@ h_max・V_max・Q_max)の数値が、reference と全桁で一致します(図 2
 
 | 項目 | 値 |
 |---|---|
-| reference との差 | 37 行・7 列のすべてで 0 桁(許容は 1 桁) |
+| reference との差 | 37 行・7 列のすべてで 0 桁(許容は 0 桁) |
 | S(1 時間から後) | 0.10000000000000 m(100 mm)で一定 |
 | S − P と、1 分ごとに保つ強度からの予測の差 | 最大 4.8 × 10⁻¹² mm(S の印字の最終桁は 10⁻¹¹ mm) |
 | Cn_max の最大 | 0.764(1 時間 40 分) |
@@ -179,7 +179,7 @@ h_max・V_max・Q_max)の数値が、reference と全桁で一致します(図 2
 
 ```
 make
-./Run.sh                      # 逐次(1 スレッドで CPU 約 25 分)。Log.txt を reference と比べる(ULP = 1)
+./Run.sh                      # 逐次(1 スレッドで CPU 約 25 分)。Log.txt を reference と比べる(ULP = 0)
 ./Run_MPI.sh 2                # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 python3 Fig.py                # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ./encflow param_dyn_s3.txt    # 派生実験の例(result_dyn_s3/ に書く。判定なし)

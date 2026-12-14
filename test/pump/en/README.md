@@ -88,7 +88,7 @@ the actual withdrawal is 36 m³ for well 1 and 0.072 m³ for well 2.
 ## Pass criteria
 
 **Regression.** Compare `result/Log.txt` with `reference/` by Compare_ref.sh; every number must match with ULP = 0
-(identical to the last printed digit). Column 6 (Runge) is not compared.
+(identical to the last printed digit). All columns are compared, including column 6 (Runge).
 
 The criteria of `Check_pump.py` are as follows. It also checks that Log.txt reaches 3600 s.
 
@@ -189,7 +189,7 @@ and np = 1, 2, 4 and a `-fcheck=all` build (bit identity between serial and np =
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression (Log.txt, ULP = 0, SKIPCOLS = 6) and `Check_pump.py` |
+| `Run.sh` | Regression (Log.txt, ULP = 0, all columns) and `Check_pump.py` |
 | `Run_MPI.sh` | Runs with MPI and compares with the serial reference (ULP = 0), then `Check_pump.py` |
 | `Check_pump.py` | Criteria 1–6 (reads Log.txt, `Hg0002.txt` and the screen output `Screen.log`) |
 | `Fig.py` | Figures 1–3 (reads the result files and computes the analytical and criterion values with the same formulas as `Check_pump.py`; the per-well values come from `Screen.log`) |

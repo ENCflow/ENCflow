@@ -174,16 +174,18 @@ E = \frac{\eta^{(1)}_{\max}}{\eta^{(0)}_{\max}},
 
 **回帰(`./Run.sh`・`./Run_MPI.sh`・`./Run_bm.sh`)。** `Log.txt` の数値を `reference/Log.txt` の同じ位置の数値と比べます。
 $`y`$ は計算、$`y_{\mathrm{ref}}`$ は reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の細かい方。S は
-$`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。4 列目の Runge(適応ルンゲクッタで再計算したエッジの割合)を除くすべての
-数値が次を満たし、時刻などの数値でない項目と行・列の数が一致すれば合格です。相対の許容は使いません(RTOL = 0)。
+$`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。比べる数値のすべてが次を満たし、時刻などの数値でない項目と行・列の数が
+一致すれば合格です。相対の許容は使いません(RTOL = 0)。
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le \mathrm{ULP}
 ```
 
 `./Run.sh` は `./uplift param.txt` の `result/Log.txt` を、`./Run_MPI.sh N` は N ランク(既定 2)の計算を同じ逐次の reference
-と比べます。`./Run_bm.sh` は `./encflow param_bm.txt` の `result_bm/Log.txt` を、ドライバで作った同じ reference と比べます。
-どれもケース直下の `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
+と比べます。どちらも ULP = 0 で、すべての列の数値が印字のすべての桁で一致することを求めます。`./Run_bm.sh` は
+`./encflow param_bm.txt` の `result_bm/Log.txt` を、ドライバで作った同じ reference と比べます。隆起の与え方が違う別の計算
+なので ULP = 1 とし、4 列目の Runge(適応ルンゲクッタで再計算したエッジの割合)は比べません。どれもケース直下の
+`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
 
 ## 結果
 
@@ -222,16 +224,17 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。4 列目の Runge(適�
 ![結果: Log.txt と reference の比較](figs/result_log.png)
 
 **図 4** `./Run.sh` の `result/Log.txt` と `./Run_bm.sh` の `result_bm/Log.txt` を `reference/Log.txt` と比べたもの。(a) 最大
-水深 h_max と (b) 最大単位幅流量 Q_max の時系列。(c) 列ごとの reference との最大の差(印字の最終桁の数)で、灰色の帯が
-許容(ULP = 1)です。
+水深 h_max と (b) 最大単位幅流量 Q_max の時系列。(c) 列ごとの reference との最大の差(印字の最終桁の数)。灰色の帯は
+計算ごとの許容で、`./Run.sh` は差 0 だけ(ULP = 0)、`./Run_bm.sh` は最終桁 1 つまで(ULP = 1)です。`./Run_bm.sh` が
+比べない Runge の列は、帯を付けずに白抜きの点で示します。
 
 | 計算 | 行 | reference との差 | 判定 |
 |---|---:|---|---|
-| `./Run.sh`(`result/Log.txt`) | 41 | S(領域平均の貯留高)の 4 か所(8・14・15・17 s)で最終桁 1 つ($`10^{-14}`$ m)。ほかの数値は一致 | PASS(`4 small differences within tolerance`) |
-| `./Run_bm.sh`(`result_bm/Log.txt`) | 41 | S の 6 か所(2・5・16・17・20・25 s)で最終桁 1 つ。ほかの数値は一致 | PASS(`6 small differences within tolerance`) |
+| `./Run.sh`(`result/Log.txt`) | 41 | なし。7 列(S・Runge・ex_flux・Cn_max・h_max・V_max・Q_max)の数値が印字の全桁で一致 | `PASS: result/Log.txt (identical)` |
+| `./Run_bm.sh`(`result_bm/Log.txt`) | 41 | S(領域平均の貯留高)の 10 か所(3・4・5・10・14・16・19・20・25・33 s)で最終桁 1 つ($`10^{-14}`$ m)。比べない列の Runge は 7 か所(2・8・11・20・36・38・39 s)で最終桁 1 つ(0.1 %)。ほかの 5 列は一致 | `PASS: result_bm/Log.txt (within tolerance)`(`10 small differences within tolerance`) |
 
-- `fn_bedmotion` で与えた隆起は、ドライバの結果と S の最終桁を除いて一致します。変位の増分の和と絶対値では丸めが違うので、
-  ビット一致にはなりません(developer.md §70)。
+- `fn_bedmotion` で与えた隆起は、ドライバの結果と S・Runge の最終桁を除いて一致します。変位の増分の和と絶対値では丸めが
+  違うので、ビット一致にはなりません(developer.md §70)。
 - 再開(0.5 s で save → restore)は、静水圧では 1〜40 s の 40 行の全列が中断なしの計算と一致します。NH + 加速度項では
   Runge の列だけが 6 行で最終桁 1 つ違い(1 s で 1.8 % と 1.7 % など)、S を含むほかの列は一致します。非静水圧のモジュールが
   持つ前のステップの $`z`$・$`\dot z`$ は save しないので、再開の直後の 1 ステップで隆起中の $`\ddot z_b`$ が 0 になるためです。

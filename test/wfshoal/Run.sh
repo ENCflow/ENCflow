@@ -10,8 +10,6 @@
 # param_nowf(波浪場なし)の Log.txt が基本とバイト一致すること(段 W1 は流れに
 # 作用しない)、param_bad(wf_ntheta が 8 の倍数でない)が停止することを確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-"Log.txt wavefield.csv Wh0001.txt"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

@@ -156,13 +156,12 @@ viscosity is a combination specific to ENCflow.
 wave cells deeper than 0.1 m in the central row (j = 4) of the final output (uniformity over all rows).
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`,
-`E9998.txt` and `v9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (the Runge
-column, the fourth of `Log.txt`, is excluded). $`a`$ is the run, $`b`$ the reference and $`q`$ the last printed digit. If
-`param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
+`E9998.txt` and `v9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns,
+including the Runge column, the fourth of `Log.txt`). $`a`$ is the run, $`b`$ the reference and $`q`$ the last printed
+digit. If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
 
 ```math
-\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
-\quad\text{or}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0
 ```
 
 **2. Set-up** (setup). Water-level difference between rows at most 1e-4 m. On the faces between two cells deeper than 0.1 m
@@ -243,10 +242,10 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | base | Maximum v / difference from the closed form / integral ratio | 0.2289 m/s / 2.78 % (i = 90) / 1.0003 | — / 5 % / ±2 % |
 | base | Shift of the force peak and centroid / residual of the roller budget | +1 cell, +7.0 m / 0.00 % | > 0, 3 m / 1 % |
 | cur | Difference from the closed form / integral ratio / roller budget | 2.76 % / 1.0003 / 0.01 % | 5 % / ±2 % / 1 % |
-| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.71e-3 / 2.6e-7 | 1e-4 to 0.05 / 1e-6 |
+| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.71e-3 / 2.2e-7 | 1e-4 to 0.05 / 1e-6 |
 | diff | Integral ratio / peak reduction / spread | 0.9986 / 3.6 % / +5.5 % | ±2 % / 1 to 20 % / 2 % |
-| mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 5.7e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
-| rot, rotdiff | Water-level difference / v difference | 4.34e-6, 2.27e-5 m / 6.42e-5, 1.48e-4 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
+| mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 3.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
+| rot, rotdiff | Water-level difference / v difference | 4.52e-6, 2.37e-5 m / 7.29e-5, 1.22e-4 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
 
 - The three regression files agree with the reference in every digit, the six restart files are identical byte for byte,
   and `wf_flow = 3` stops.
@@ -265,8 +264,9 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   is weak in this configuration.
 - The diffusion term (diff) and the breaking mixing (mix) lower the peak current by 3.6 % and 3.2 % and widen the profile
   by 5.5 % and 3.7 %. The maximum ν_w of mix is 0.54 m²/s in the surf zone (i = 94, $`D_b`$ 75 % of its maximum).
-- The row differences on the beach are 0.06 % (long), 0.11 % (base) and 0.10 % (cur) of the maximum v (tolerance 1 %). The
-  smallest margin is the v difference of rotdiff, at 0.67 of its tolerance.
+- The row differences on the beach are 0.06 % (long), 0.11 % (base) and 0.10 % (cur) of the maximum v (tolerance 1 %).
+  Among the row differences and the rotated-grid differences, the smallest margin is the v difference of rotdiff, at 0.55 of
+  its tolerance.
 
 ## Limitations
 
@@ -286,9 +286,8 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   (developer.md §90.5) and should depend on the grid, but this test uses only Δx = 10 m and does not isolate it by changing the grid.
 - The form of the eddy viscosity of wave breaking follows the XBeach implementation and has not been checked against the
   original paper of Battjes (1975). Only M = 1 is used.
-- On a machine whose CPU differs from the one that made the reference, the vectorization of `-march=native` shifts the last
-  digits and S in `Log.txt` changes by about 1e-7 relative. This is the reason for the tolerance (one last printed digit or
-  1e-6 relative) and for not comparing `wavefield.csv` (developer.md §90.18).
+- `wavefield.csv` is not compared with the reference. Its contents are checked by items 5 and 6 (the roller budget and the
+  residual of the wave ledger).
 - Only a weak action of the current on the waves is covered. Opposing and following currents and blocking are checked in
   [test/wfdoppler](../../wfdoppler/en/README.md).
 
@@ -302,12 +301,11 @@ python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 F
 ```
 
 Pass or fail is decided by the comparison with the reference (item 1), by `Check_wfcurrent.py` (items 2 to 9) and by the
-comparisons inside `Run.sh` (items 10 and 11). On the same machine,
-`ULP=0 RTOL=0 FILES="Log.txt wavefield.csv E9998.txt v9998.txt" ./Run.sh` compares bit for bit. `Run_MPI.sh` runs long,
-rot, cur, diff, rotdiff, mix and the restart on N ranks with the same criteria, and compares the distributions and
-`wavefield.csv` of rot, cur, diff, rotdiff and mix byte for byte with a 1-rank run of the same binary. The reference is
-rebuilt with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md). The CI runs the case
-on every push serially and with MPI (np = 2), and nightly serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+comparisons inside `Run.sh` (items 10 and 11). `Run_MPI.sh` runs long, rot, cur, diff, rotdiff, mix and the restart on N
+ranks with the same criteria, and compares the distributions and `wavefield.csv` of rot, cur, diff, rotdiff and mix byte
+for byte with a 1-rank run of the same binary. The reference is rebuilt with `./Run.sh -u` only after a human has checked
+the results (absolute rule 1 of CLAUDE.md). The CI runs the case on every push serially and with MPI (np = 2), and nightly
+serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 
 | File | Contents |
 |---|---|
@@ -325,8 +323,8 @@ on every push serially and with MPI (np = 2), and nightly serially, with MPI (np
 - [Notes on the coastal wave field](../../../docs/en/users_guide/wavefield_models.md) §6 — formulas of the radiation stress, roller, GLM, horizontal mixing and lateral Neumann boundary
 - [Advection term schemes](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the advection defaults
 - developer.md §90.4 and §90.5 (implementation and verification of stage W2), §90.12 (diffusion term at lateral Neumann
-  sides), §90.13 (horizontal mixing by wave breaking), §90.18 (last digits on different CPUs), §90.19 (advection term on
-  lateral Neumann boundary faces), §68.41 (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
+  sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §68.41
+  (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
 - [test/wfshoal](../../wfshoal/en/README.md) (wave transformation), [test/wfdoppler](../../wfdoppler/en/README.md) (action of the current on the waves), [test/wfsed](../../wfsed/en/README.md) (longshore sediment transport)
 
 ## References

@@ -264,7 +264,7 @@ $`\bar H_2 = 0.01 + 1.149274\,P`$.
 record of the ledger (every 600 s) and $`t_e`$ the last record. When all pass, it prints `=== paddy verification PASS ===`.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `result/Log.txt` are
-compared with the numbers at the same positions in `reference/Log.txt`. Column 4 (Runge) is not compared (`SKIPCOLS=4`).
+compared with the numbers at the same positions in `reference/Log.txt`. All columns are compared, including column 4 (Runge).
 $`a`$ is the computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0`
 and `RTOL=0`, every number must agree in all digits.
 
@@ -272,8 +272,7 @@ and `RTOL=0`, every number must agree in all digits.
 \mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
 ```
 
-`paddy.csv` is not compared, because it is written with 16 digits and the last digit can change on a different CPU. Its
-contents are checked by items 2–12.
+`paddy.csv` is not compared. Its contents are checked by items 2–12.
 
 **2. Drainage of a single plot agrees with the exact and reference solutions** (`Check_paddy.py weir`, `open`, `sep`). The
 mean ponding depth of class c is compared, over the records where the solution $`H_s(t_k)`$ exceeds $`H_{\min}`$, by the

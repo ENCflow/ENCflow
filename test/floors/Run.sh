@@ -6,12 +6,8 @@
 #   不正な設定      : 堰の係数 culv_cw の範囲外 (0, 1] が起動時に止まる
 #   構成 2          : 開度ルールの基準セル culv_gate_ref = 2(param_gate.txt。Check_floors.py --gate)と、
 #                     その不正な設定が起動時に止まること
-# SKIPCOLS は Log の Runge 列(4 列目)。台帳の 4 列目(累積体積 V)も比べないが、V の差である
-# 平均流量 Q(3 列目)は比べ、V は Check_floors.py の (3)(4)(5) が確かめる
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt structures/culvert0001.csv structures/culvert0002.csv"
-export ULP=0
-export SKIPCOLS=4
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 echo "Check_floors: result"

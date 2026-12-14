@@ -97,7 +97,7 @@ $`f \times (0.6 + 1.2)`$ mm、遷緩点の列は 0.6 + 0.6 = 1.2 mm、平坦部�
    0(x ≥ 30 m)です。土層厚は小数 4 桁で印字され、解析解はその桁の整数倍なので、この判定は「印字値が解析解に
    等しい」ことを確かめ、±0.05 mm より小さいずれは区別しません。
 2. **回帰**(./Run.sh): `result/Log.txt`(水の台帳: 地表・地下の貯留など)を `reference/Log.txt` と
-   `Compare_ref.sh` で比べ、6 列目(Runge)を除くすべての印字の値が一致すれば PASS です(ULP = 0)。`result/param.txt`
+   `Compare_ref.sh` で比べ、6 列目(Runge)を含むすべての印字の値が一致すれば PASS です(ULP = 0)。`result/param.txt`
    が reference と(コメントと空白を除いて)違えば比べずに SKIP します。Log.txt は侵食を含まないので、侵食はこの比較の
    対象外です。./Run_MPI.sh も同じ逐次の reference と ULP = 0 で比べます。
 
@@ -149,13 +149,13 @@ python3 Fig.py             # figs/setup.png・result.png(引数 en で en/figs/ 
 ```
 
 ./Run.sh・./Run_MPI.sh は、Log.txt の回帰が PASS したあとに `Check_analytic.py` を回し、列クラスごとの表と
-PASS/FAIL を表示します。どちらかが FAIL なら終了コードが 0 以外になります(回帰が FAIL・SKIP なら解析解との照合は
-回しません)。
+PASS/FAIL を表示します。どちらかが FAIL なら終了コードが 0 以外になります(回帰が FAIL のときと、param.txt が reference と
+違って比べられないときは、解析解との照合は回しません)。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | 計算条件(地形はユーザールーチン `slope_break`、層理は `spl_strata`) |
-| `Run.sh` / `Run_MPI.sh` | 実行、回帰(ULP = 0、6 列目を除く)、解析解との照合 |
+| `Run.sh` / `Run_MPI.sh` | 実行、回帰(ULP = 0、全列)、解析解との照合 |
 | `Check_analytic.py` | 列ごとの侵食深を解析解と照合 |
 | `Fig.py` | 図 1・図 2 を描く |
 | `result/Sd0000.txt`・`Sd9998.txt` | 初期と終了時の土層厚(差が侵食深) |

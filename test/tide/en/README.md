@@ -151,13 +151,14 @@ reaches the sea. These relations explain how to read the results and are not use
 `Run.sh` applies four criteria; when all hold it prints `=== tide verification PASS ===` and the case passes.
 
 **1. Configuration 1 agrees with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of
-`result/Log.txt` is compared with the number at the same position in `reference/Log.txt`. Column 4 (Runge) is not
-compared (`SKIPCOLS=4`). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that
-number ($`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The case passes when every number satisfies the
-following and the non-numeric items such as the time and the numbers of rows and columns agree (`ULP=1`).
+`result/Log.txt` is compared with the number at the same position in `reference/Log.txt`. All columns are compared,
+including column 4 (Runge). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of
+that number ($`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The case passes when every number satisfies the
+following (agreement in every printed digit) and the non-numeric items such as the time and the numbers of rows and
+columns agree (`ULP=0`).
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 When `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
@@ -196,7 +197,7 @@ band is the minimum to maximum over y, and ◆ is the water level of the sea cel
 
 | Criterion | Compared | Result | Tolerance | Verdict |
 |---|---|---|---|---|
-| 1 | `Log.txt` of configuration 1 and the reference | all numbers agree (difference 0) | one last printed digit | pass |
+| 1 | `Log.txt` of configuration 1 and the reference | all numbers agree (difference 0) | agreement in every printed digit | pass |
 | 2 | `result_min` and `result_minx` | all files identical byte for byte, the default is shown | identical | pass |
 | 3 | `result_mapc`, `result_maps` and `result_map` | all files identical byte for byte, the interval shown three times | identical | pass |
 | 4 | S of configurations 3 and 1 | difference 0 in all 25 rows | relative $`10^{-9}`$ | pass |

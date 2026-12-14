@@ -156,8 +156,7 @@ E(t) - E(t_0) = PET\,A_{\mathrm{dom}}\,(t - t_0)
 ## Pass criteria
 
 **Regression** (configuration 1). Compare `result/Log.txt` and `result/wq.csv` with `reference/` by Compare_ref.sh;
-every number must match with ULP = 0 (identical to the last printed digit). Column 6 of Log.txt (Runge) is not
-compared.
+every number must match with ULP = 0 (identical to the last printed digit).
 
 The criteria of `Check_gwsect.py` (relative deviations) are as follows.
 
@@ -221,7 +220,7 @@ value 0 sit at the left edge).
 | Criterion | Configuration 1 | Configuration 2 | Configuration 3 | Configuration 4 | Configuration 5 | Configuration 6 | Tolerance |
 |---|---|---|---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | Identical | — | — | — | — | — | ULP = 0 |
-| 1 Conservation of the total water | 3.93e-13 | 3.94e-13 | 0 | 1.50e-12 | — | — | 1e-10 |
+| 1 Conservation of the total water | 7.87e-13 | 1.18e-12 | 0 | 1.50e-12 | — | — | 1e-10 |
 | 2 Final total = rain total | 6.83e-9 | 6.83e-9 | 1.71e-8 | — | — | — | 1e-6 |
 | 3 Concentration (mg/L) | 0.999850–0.999916 (24 cells) | 0.999867 (8 cells) | 1.000440–1.000488 (8 cells) | — | — | — | 1 ± 1e-3 |
 | 4 Ledger closure | 2.05e-8 | 2.05e-8 | 4.03e-8 | — | 1.44e-8 | 1.03e-8 | 1e-6 |
@@ -284,7 +283,7 @@ criteria 1–6 with `Check_gwsect.py`. It stops at the first failure.
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression of configuration 1 (FILES = Log.txt, wq.csv, ULP = 0, SKIPCOLS = 6) and criteria 1–4; runs and judges configurations 2–6 |
+| `Run.sh` | Regression of configuration 1 (FILES = Log.txt, wq.csv, ULP = 0) and criteria 1–4; runs and judges configurations 2–6 |
 | `Run_MPI.sh` | Runs configuration 1 with MPI and compares it with the serial reference (ULP = 0). Criteria 1–4 |
 | `Check_gwsect.py` | Criteria (`conserve`, `rain`, `conc`, `ledger`, `evap`, `evbal`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the criterion values with the same formulas as `Check_gwsect.py`) |

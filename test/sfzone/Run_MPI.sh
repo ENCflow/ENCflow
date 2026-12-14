@@ -8,9 +8,7 @@
 # 降雨遮断の 2 段の遮断率(param_ic.txt)も MPI で確かめる。
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=6
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

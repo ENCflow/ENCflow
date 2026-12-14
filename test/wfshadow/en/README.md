@@ -159,9 +159,9 @@ through walls that touch only at corners (the rule of closed diagonals is not ap
 `Wh0001.bil` (all 100 rows). It also stops when the aligned run fails.
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `wavefield.csv` and
-`Wh0001.txt` of `result/` are compared with the numbers at the same positions in `reference/` (column 4 of `Log.txt`, Runge, is skipped).
-$`a`$ is the model, $`b`$ the reference and $`q`$ the last printed digit; `Run.sh` sets ULP = 0, so every printed digit must agree. If
-`param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+`Wh0001.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns, including column 4 of
+`Log.txt`, Runge). $`a`$ is the model, $`b`$ the reference and $`q`$ the last printed digit; every printed digit must agree (ULP = 0).
+If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0

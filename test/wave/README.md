@@ -115,18 +115,18 @@ $`\sqrt{19.6} \times 0.05 / 0.2597 = 0.852`$ です。
 除いて一致すること。違えば、比べられないとして SKIP します(終了コード 2)。
 
 **2. Log.txt が一致すること。** バイト一致なら合格(identical)です。そうでなければ、行の数と各行の語の数が
-同じで、第 4 列(Runge。適応的ルンゲ・クッタの適用率で、スレッドの数で変わりうる)を除くすべての語が次を満たす
-こと。数値の語(末尾の % を除く)は、印字の最終桁 1 つ分 $`q`$(2 つの値の細かい方)を単位にした差 $`n_q`$ が
-1 以下(`ULP=1`)。文字の語(時刻 `0:00:00.50` など)は同じ文字列。
+同じで、第 4 列(Runge。適応的ルンゲ・クッタの適用率)を含むすべての語が次を満たすこと。数値の語(末尾の % を
+除く)は、印字の最終桁 1 つ分 $`q`$(2 つの値の細かい方)を単位にした差 $`n_q`$ が 0(`ULP=0`。印字の全桁が
+一致)。文字の語(時刻 `0:00:00.50` など)は同じ文字列。
 
 ```math
-n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor \le 1
+n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor = 0
 ```
 
 $`a`$, $`b`$ は reference と今回の値です。たとえば S は小数 14 桁で印字するので $`q = 10^{-14}`$、
 Cn_max は 4 桁なので $`q = 10^{-4}`$ です。
 
-**MPI。** `./Run_MPI.sh N` は N ランクで回し、同じ reference と同じ規則(`ULP=1`、第 4 列を除く)で比べます。
+**MPI。** `./Run_MPI.sh N` は N ランクで回し、同じ reference と同じ規則(`ULP=0`、全列)で比べます。
 `param_cap.txt` を判定するスクリプトはありません。手で回した `result_cap/Log.txt` があれば、`Fig.py` が同じ
 規則で reference との差を数えて図 4 (f) に重ねます。
 
@@ -144,8 +144,8 @@ Cn_max は 4 桁なので $`q = 10^{-4}`$ です。
 
 ![結果: 波面の半径・画面の出力・reference との差](figs/log.png)
 
-**図 4** (a) 波面の半径 $`r_f`$ と $`r_f(0) + c_0 t`$。(b)〜(e) 画面の出力の時系列と reference。(e) の Runge は
-比べない列です。(f) 判定 2 の差(列ごとの最大)。灰色の帯が許容です。
+**図 4** (a) 波面の半径 $`r_f`$ と $`r_f(0) + c_0 t`$。(b)〜(e) 画面の出力の時系列と reference。(f) 判定 2 の差
+(Runge を含む列ごとの最大)。灰色の帯が許容(差 0 だけ)です。
 
 | 量 | 値 |
 |---|---|
@@ -199,14 +199,14 @@ make
 python3 Fig.py            # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference と比べます。合否は `Compare_ref.sh` が判定します(`ULP=1`、第 4 列を除く)。
+reference と比べます。合否は `Compare_ref.sh` が判定します(`ULP=0`、全列)。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | 基準の構成(reference あり) |
 | `param_cap.txt` | `f_dry_head_cap = 1` の構成(結果は `result_cap/`) |
 | `en/param.txt` | `param.txt` のコメントの英訳(値は同じ)。回帰テストは正本の `param.txt` を使う |
-| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較(`ULP=1`、`SKIPCOLS=4`) |
+| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較(`ULP=0`、全列) |
 | `reference/` | 比べる基準の `Log.txt` と `param.txt`(`env/` は作った環境の記録) |
 | `Plot_wave.plt` | gnuplot で水位・最大水深・流速の分布を順に表示する(対話用) |
 | `Fig.py` | 図 1〜4 |

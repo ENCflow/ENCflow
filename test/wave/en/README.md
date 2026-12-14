@@ -126,20 +126,20 @@ against an analytical solution.
 the line) and white space. Otherwise the comparison is skipped as not comparable (SKIP, exit code 2).
 
 **2. Log.txt matches.** A byte-identical file passes (identical). Otherwise the number of lines and the number of
-tokens on each line must agree, and every token except column 4 (Runge, the fraction of steps using the adaptive
-Runge–Kutta, which can change with the number of threads) must satisfy the following. For a numeric token (a trailing
-% removed), the difference $`n_q`$, counted in units $`q`$ of one last printed digit (the finer of the two values),
-must be 1 or less (`ULP=1`). A text token (a time such as `0:00:00.50`) must be the same string.
+tokens on each line must agree, and every token, including column 4 (Runge, the fraction of steps using the adaptive
+Runge–Kutta), must satisfy the following. For a numeric token (a trailing % removed), the difference $`n_q`$, counted
+in units $`q`$ of one last printed digit (the finer of the two values), must be 0 (`ULP=0`: agreement in every printed
+digit). A text token (a time such as `0:00:00.50`) must be the same string.
 
 ```math
-n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor \le 1
+n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor = 0
 ```
 
 $`a`$ and $`b`$ are the reference and the present values. For example, S is printed with 14 decimals, so
 $`q = 10^{-14}`$; Cn_max has 4 decimals, so $`q = 10^{-4}`$.
 
-**MPI.** `./Run_MPI.sh N` runs on N ranks and compares with the same reference by the same rule (`ULP=1`, column 4
-excluded). No script judges `param_cap.txt`. If a hand-run `result_cap/Log.txt` exists, `Fig.py` counts its
+**MPI.** `./Run_MPI.sh N` runs on N ranks and compares with the same reference by the same rule (`ULP=0`, all
+columns). No script judges `param_cap.txt`. If a hand-run `result_cap/Log.txt` exists, `Fig.py` counts its
 differences from the reference by the same rule and overlays them in Figure 4 (f).
 
 ## Results
@@ -158,8 +158,8 @@ initial front at the long-wave speed of the still water.
 ![Results: radius of the wave front, screen output, difference from the reference](figs/log.png)
 
 **Figure 4** (a) Radius of the wave front $`r_f`$ and $`r_f(0) + c_0 t`$. (b)–(e) Time series of the screen output and
-the reference. Runge in (e) is a column that is not compared. (f) The differences of check 2 (largest per column).
-The grey band is the tolerance.
+the reference. (f) The differences of check 2 (largest per column, Runge included). The grey band is the tolerance
+(no difference).
 
 | Quantity | Value |
 |---|---|
@@ -220,14 +220,14 @@ make
 python3 Fig.py            # draws Figures 1-4 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```
 
-It is compared with the reference. `Compare_ref.sh` decides pass or fail (`ULP=1`, column 4 excluded).
+It is compared with the reference. `Compare_ref.sh` decides pass or fail (`ULP=0`, all columns).
 
 | File | Contents |
 |---|---|
 | `param.txt` | baseline configuration (has a reference) |
 | `param_cap.txt` | configuration with `f_dry_head_cap = 1` (results in `result_cap/`) |
 | `en/param.txt` | English translation of the comments of `param.txt` (same values). The regression test uses the master `param.txt` |
-| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference (`ULP=1`, `SKIPCOLS=4`) |
+| `Run.sh`, `Run_MPI.sh` | run and comparison with the reference (`ULP=0`, all columns) |
 | `reference/` | the reference `Log.txt` and `param.txt` (`env/` records the environment that made them) |
 | `Plot_wave.plt` | shows the water level, largest depth and velocity in turn with gnuplot (interactive) |
 | `Fig.py` | Figures 1–4 |

@@ -6,9 +6,6 @@
 #   wq_rg=1e12 の完全不動化(param_rg.txt → result_rg)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(空白で区切った 6 番目のトークン。Log では
-                       # Runge 列、wq.csv では in_gwc_g の列で、このケースでは恒等 0)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_gwseep.py closure result/wq.csv || exit 1

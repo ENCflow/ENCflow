@@ -7,15 +7,8 @@
 #   リスタート            : 165 分で保存して再開した継続が、通し計算とダム CSV・S で一致する
 #   不正な設定            : モードと合わないパラメータなど 9 通りが起動時に止まる
 # 派生の設定(wrk_param_*.txt)と保存(wrk_save_rt)は param.txt の文字列置換で毎回作る。
-# reference 比較は ULP=1(印字の最終桁 1 つ分まで)。reference を作ったマシン(AVX-512 の
-# Xeon)と CPU の違うマシンでは、-march=native の生成コードの差で Log.txt の S の最終桁が
-# 変わり得る(test/damwq と同じ扱い。developer.md §10)。同じマシンでは環境変数で上書きして
-# ビット比較できる:
-#   ULP=0 ./Run.sh
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt dams/dam0001.csv dams/dam0002.csv dams/dam0003.csv dams/dam0004.csv dams/dam0005.csv dams/dam0006.csv dams/dam0007.csv"
-export ULP=${ULP:-1}   # 印字の最終桁 1 つ分まで(上の注)
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 echo "Check_damops rules: result"

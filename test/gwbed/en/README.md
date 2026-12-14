@@ -250,8 +250,7 @@ Theory in Python every 0.5 s.
 ```
 
 **Regression** (configuration 1). `Compare_ref.sh` compares result/Log.txt with reference/Log.txt and requires every
-whitespace-separated token except column 6 (the Runge column) to match (Run.sh sets `ULP=0` and `SKIPCOLS=6`;
-RTOL = ATOL = 0).
+whitespace-separated token to match (ULP = 0; RTOL = ATOL = 0).
 
 ## Results
 
@@ -278,7 +277,7 @@ judged divided by its tolerance (the grey band is the passing range). Open trian
 | 4 | Ratio of $`\mathrm{cap} - S_{\mathrm{grnd}}`$ | largest relative deviation 2.1e-10 | $`q^{400}`$ | 0.021 | pass |
 | 4 | Probe head difference | largest deviation 8.3e-6 m | $`\Delta_n (1 - 2c\Delta t)`$ | 0.083 | pass |
 | 5 | $`S_{\mathrm{grnd}}`$ | largest relative deviation 3.6e-13 | recursion | 0.0036 | pass |
-| 1 | Regression (Log.txt) | all digits equal except the Runge column | reference | — | pass |
+| 1 | Regression (Log.txt) | all digits equal | reference | — | pass |
 
 - From 200 s on, the mean groundwater storage of configuration 1 matches the analytical value in all 14 digits of the Log.
   It is the value in which each of the 12 floodplain cells lacks the loss of one step, $`\lambda' \Delta t`$ = 1.33629e-4 m,

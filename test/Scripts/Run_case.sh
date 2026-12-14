@@ -20,10 +20,11 @@
 #              uplift)が上書きする
 #              画面出力の保存先は Screen.log(比較には使わない)
 #     NP     : MPI ランク数の既定値 (既定 2)
-#     RTOL   : 相対許容誤差 (既定 0。逐次・MPI とも。ケースの Run スクリプトが上書きする。例 test/sewer_wq の 1e-5)
 #     MPIRUN_OPTS : mpirun 追加オプション (--oversubscribe 等)
-#     SKIPCOLS : 比較から除外する列番号 (例: SKIPCOLS=4 でRunge列を除外。
-#              カンマ区切りで複数指定可。詳細は Compare_ref.sh 参照)
+#     ULP, RTOL, SKIPCOLS : reference との照合の許容と、比較から除外する列番号
+#              (既定は許容 0・全列。逐次・MPI とも。ケースの Run スクリプトでは
+#              設定せず、別のコンパイラの結果を見比べるときなどに実行時に与える。
+#              詳細は Compare_ref.sh 参照)
 # =====================================================================
 
 # エンジン自身の場所(シンボリックリンク経由でも実体の場所を得る)
@@ -87,14 +88,11 @@ fi
 echo ""
 
 # --- 回帰テスト ---
-# MPI は逐次と丸め順序が異なるため、既定で「最終表示桁1つ分」の差を
-# 許容する(ULP=1。それ以上の差は FAIL)。逐次は完全一致を要求。
-if [ "$mode" = mpi ]; then
-    export ULP=${ULP:-1}
-    export RTOL=${RTOL:-0}
-else
-    export ULP=${ULP:-0}
-    export RTOL=${RTOL:-0}
-fi
+# 逐次も MPI も、既定は完全一致(許容 0・全列)。reference は既定のビルド
+# (OPT = strict)の逐次の結果で、MPI の結果も同じ reference と比べる(確かめた
+# 範囲は developer.md §169)。直近のビルドが OPT = fast のときは Compare_ref.sh が
+# 照合を飛ばす。
+export ULP=${ULP:-0}
+export RTOL=${RTOL:-0}
 
 "$sdir/Compare_ref.sh" $update $FILES

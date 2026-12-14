@@ -138,10 +138,8 @@ computed value, $`b`$ the reference value and $`q`$ the last printed digit of th
 \mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
 ```
 
-Non-numeric tokens must match as strings, and the numbers of rows and tokens must also match. The 6th whitespace-separated
-token is not compared (`SKIPCOLS=6`): the Runge column in `Log.txt` and the ev_total_m3 column in `evap.csv` (the first two
-columns of evap.csv join without a space into one token). In this case ev_total_m3 has the same value as ev_gw_m3, which is
-compared. If `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+Non-numeric tokens must match as strings, and the numbers of rows and tokens must also match. If `param.txt` differs from
+`reference/param.txt`, the comparison stops as impossible.
 
 **2. Agreement with the analytical solution** (configurations a, b, c; `Check_evapdry.py decay`). Starting from the 1.5-h row of
 Log.txt, the 57 rows from 2 to 30 hours are compared. The surface storage at the start must be 0.
@@ -229,8 +227,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py 
 
 Log.txt and evap.csv of configuration a are compared with the reference. `Run.sh` judges pass or fail by items 1–4.
 `Run_MPI.sh N` runs only configuration a with N ranks (default 2), compares Log.txt and evap.csv with the serial reference
-under the same conditions (ULP = 0, the 6th token excluded) and judges items 2–4. Fig.py reads the results of `Run.sh`
-and computes the analytical solution and the deviation with the functions of `Check_evapdry.py`.
+under the same conditions (ULP = 0) and judges items 2–4. Fig.py reads the results of `Run.sh` and computes the analytical
+solution and the deviation with the functions of `Check_evapdry.py`.
 
 | File | Contents |
 |---|---|

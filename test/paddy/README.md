@@ -233,14 +233,14 @@ H_n = h_0 + P\left(1 + \sum_{m \in N(n),\ c_m > 0} \frac{c_m}{A_m}\right),\quad 
 時刻(600 s ごと)、$`t_e`$ は最後の記録です。全てを満たすと `=== paddy verification PASS ===` を表示します。
 
 **1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。4 列目(Runge)は比べません(`SKIPCOLS=4`)。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
+同じ位置の数値と比べます。4 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
 その数値の印字の最終桁で、`ULP=0`・`RTOL=0` なので全数値が全桁で一致することを見ます。
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
 ```
 
-`paddy.csv` は比べません。16 桁で書くので、CPU が違うと最終桁が変わりうるためです。内容は項目 2〜12 で確かめます。
+`paddy.csv` は比べません。内容は項目 2〜12 で確かめます。
 
 **2. 1 区画の落水が厳密解・参照解に合う**(`Check_paddy.py weir`・`open`・`sep`)。種類 c の平均湛水深を、解
 $`H_s(t_k)`$ が $`H_{\min}`$ を超える記録で、底 b から測った相対差で比べます(記録が 1 つもなければ不合格)。

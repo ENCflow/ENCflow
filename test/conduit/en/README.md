@@ -146,7 +146,7 @@ in C as in B confirms that the conduit widths are not dragged along by the soil-
 ## Pass criteria
 
 **What Run.sh judges (A).** `Run.sh` runs A and compares `result/Log.txt` with `reference/Log.txt` through
-`Compare_ref.sh` (ULP = 0, RTOL = 0, ATOL = 0, the 6th whitespace-separated token (the Runge column) excluded). For each numeric token the difference
+`Compare_ref.sh` (ULP = 0, RTOL = 0, ATOL = 0). For each numeric token the difference
 $`d`$ passes if $`d \le \mathrm{ATOL} + \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)`$ or if the number of quanta of the last
 printed digit is at most ULP; here every token must agree as printed. The numbers of rows and columns must also
 agree, and if `param.txt` differs from the reference the comparison stops as impossible. Then `Check_conduit.py A
@@ -282,7 +282,7 @@ python3 Fig.py      # draw Figures 1–3 into figs/ (python3 Fig.py en draws the
 
 A is compared with the reference (regression), and `Compare_ref.sh` and `Check_conduit.py A` decide pass or fail.
 `Run_MPI.sh N` runs A with N ranks (2 by default), compares `result/Log.txt` with the serial reference under the same
-condition (ULP = 0, the 6th token excluded) and then judges `Check_conduit.py A`. B and C have no reference;
+condition (ULP = 0) and then judges `Check_conduit.py A`. B and C have no reference;
 `Check_conduit.py B` and the comparison of the stability lines in `Run_lat.sh` decide. `Run_lat_MPI.sh N` runs B and C
 with N ranks and makes the same judgement. The comparison with the serial run is not automatic; it follows the procedure
 in the script's comments (keep a copy of the serial `result_lat/Log.txt` and compare it with diff after the MPI run).

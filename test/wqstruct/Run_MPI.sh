@@ -7,9 +7,7 @@
 # 逐次の result_gw と直接比べて確かめる(README)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 AREA=28900

@@ -19,6 +19,13 @@ python3 Check_*.py   # 解析解・保存則の検定(用意されているケ�
 
 Run.sh と Run_MPI.sh は共通エンジン [Scripts/Run_case.sh](Scripts/Run_case.sh)
 を呼び、Log.txt と記録 CSV を reference と比較します(Compare_ref.sh)。
+reference は既定のビルド(make.inc の `OPT = strict`)の逐次の結果で、比較は逐次も MPI も
+完全一致です(印字の全桁・全列)。`OPT = fast`(-Ofast)でビルドしたときは、結果の最終桁が
+ビルドごとに変わるので reference とは比較せず(SKIP と表示)、Check_*.py の検定だけが回ります。
+各ケースの README が Run.sh の計算から引く数値は、既定のビルドの値です。`OPT = fast` では、
+最終桁のほかに、しきい値をまたぐ量(供給量制限などの発動回数、反復の回数、Log.txt の Runge 列)、
+0 に近い残差や 2 つの計算の差の大きさ、丸めに敏感な計算の結果(該当するケースの README の
+「限界」)が変わります。
 reference の更新(`-u`)は結果の妥当性を人間が確認してから行い、
 不一致は原因を特定して報告します(CLAUDE.md の絶対規律)。
 

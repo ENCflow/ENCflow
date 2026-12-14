@@ -119,13 +119,12 @@ not become a train of solitary waves.
 
 `Run.sh` compares each number of `result/Log.txt` with the number at the same position of `reference/Log.txt`. $`y`$ is the
 computed value, $`y_{\mathrm{ref}}`$ the reference value, and $`q`$ the last printed digit of that number (the finer of the
-two prints; $`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The check passes when every number except column 4,
-Runge (the share of edges recomputed by the adaptive Runge–Kutta; excluded because it is sensitive to its threshold),
-satisfies the inequality below, and the non-numeric items such as the time and the numbers of rows and columns agree. No
-relative tolerance is used (RTOL = 0).
+two prints; $`10^{-14}`$ m for S, $`10^{-4}`$ m for h_max, and so on). The check passes when every number satisfies the
+condition below (ULP = 0: all printed digits agree), and the non-numeric items such as the time and the numbers of rows and
+columns agree. No relative tolerance is used (RTOL = 0).
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) = 0
 ```
 
 When `param.txt` differs from `reference/param.txt`, the script stops as "cannot compare". `Run_MPI.sh N` compares an
@@ -178,12 +177,13 @@ within 2 m are merged into the higher one (as in `Fission.py`). The reflection a
 
 **Figure 3** The judged values of `Log.txt`. (a) Largest depth in the domain, h_max. After 25 s it is the depth on the 1 m
 side; the wave on the shelf does not show up in h_max. (b) Largest velocity in the domain, V_max. (c) Largest difference
-from the reference for each column (in units of the last printed digit). The grey band is the tolerance.
+from the reference for each column, Runge included (in units of the last printed digit). The grey band is the tolerance
+(a difference of 0 only).
 
 | Judged item | Value |
 |---|---|
 | Rows compared | 121 rows (every 1 s over 0–120 s); numbers of rows and columns agree with the reference |
-| Difference from the reference | 0 in all six judged columns (S, ex_flux, Cn_max, h_max, V_max, Q_max): every digit agrees |
+| Difference from the reference | 0 in all seven columns (S, Runge, ex_flux, Cn_max, h_max, V_max, Q_max): every digit agrees. `Run.sh` prints `PASS: result/Log.txt (identical)` and passes |
 | S (domain-mean depth) | 0.65807574185835 m at all times (the amount of water is kept to every printed digit) |
 
 ## Limitations
@@ -208,7 +208,7 @@ from the reference for each column (in units of the last printed digit). The gre
 
 ```
 make
-./Run.sh                  # serial (about 17 min of CPU on one thread); compares Log.txt with the reference (ULP = 1, without the Runge column)
+./Run.sh                  # serial (about 17 min of CPU on one thread); compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2            # MPI (2 ranks; 4 ranks with ./Run_MPI.sh 4)
 ./encflow param_v1.txt    # no slope terms (writes result_v1/; about 14 min of CPU; not judged)
 ./encflow param_h.txt     # hydrostatic (writes result_h/; about 8 min of CPU; not judged)

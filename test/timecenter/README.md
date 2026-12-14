@@ -153,12 +153,12 @@ C_n = \frac{\lvert\mathbf{V}\rvert + \sqrt{g h}}{\min(\Delta x, \Delta y)}\,\Del
 
 **回帰(reference と一致する)。** `../Scripts/Run_case.sh`・`Compare_ref.sh` が、dam の `result/` の `Log.txt` と
 `probes/probe0001.csv`〜`probe0006.csv` の数値を、`reference/` の同じ位置の数値と比べます。4 列目(`Log.txt` の Runge、
-プローブの水深 h)は比べません(`SKIPCOLS=4`。プローブは、流速 u・v と、水深を掛けた単位幅流量 q を比べる)。$`a`$ は
-計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁です。すべての数値が次を満たし(`ULP=1`)、数値でない項目と
-行・列の数が一致すれば合格です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
+プローブの水深 h)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁です。
+すべての数値が次を満たし(`ULP=0`。印字の全桁が一致)、数値でない項目と行・列の数が一致すれば合格です。`param.txt` が
+`reference/param.txt` と違うときは、比較できないとして止めます。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 **(1) dam の保存と乾湿**(`Check_timecenter.py dam`。reference に依らない)。`Log.txt` の全行で、クーラン数の最大が 0.5 未満で、
@@ -262,7 +262,7 @@ bil・プローブ 3 と 5、wave の `tc` の終了時の H が、同じ実行�
 
 | 判定 | 値 | 許容 |
 |---|---|---|
-| 回帰 | `Log.txt`・プローブ 6 本が全桁一致 | 印字の最終桁 1 つ(`ULP=1`) |
+| 回帰 | `Log.txt`・プローブ 6 本が全桁一致 | 印字の全桁が一致(`ULP=0`) |
 | (1) クーラン数の最大 | 0.3760(1.5 s) | 0.5 未満 |
 | (1) 水量の保存 | 41 行で $`\max\lvert S - S_0\rvert`$ = 0($`S_0`$ = 1.50233333333333 m) | 相対 $`10^{-12}`$ |
 | (1) 濡れたセル・乾いたセル・濡れなかったセル | 1196・42・353(全 2400 セル) | 1000・20・100 以上 |
@@ -341,14 +341,12 @@ MPI の 2 ランクと 4 ランクでも、すべての判定が合格です。`
   [test/dambreak](../dambreak/README.md) にあります。
 - dam で乾いていく所は、丘に置いた薄い水の層が流れ落ちる所だけです。閉じた水槽なので、貯水池から出た水が引いて乾く所は
   ありません。
-- reference は、積和演算(FMA)の命令を使うビルドの値です。`-march=native` のビルドは、FMA のある CPU(x86-64-v3・
-  znver3・この reference を作った CPU の 3 つで確かめた)でビット一致します。FMA を使わないビルド(`-march=x86-64` と、
-  夜間の検査の `-Og -fcheck=all`)では、`Log.txt`(Runge の列を除く)とプローブ 1〜4 は全桁一致しますが、丘の上の
-  プローブ 5・6 の 9 個の値が、印字の最終桁の 2〜21 個分(相対 1.8 × 10⁻⁴ まで)ずれて、回帰が不一致になります。水深が
-  限界水深に近い薄い層の流れは、丸めの差が広がりやすいためです(夜間の `-fcheck=all` の検査は、そのビルドの逐次の
-  結果を比べる相手に作り直して MPI と比べるので、この差の影響を受けません)。
-- プローブの水深(4 列目)は reference と比べません(`SKIPCOLS=4` が `Log.txt` の Runge の列と同じ番号の列を外す)。
-  プローブの水深の変化は、流速と単位幅流量の比較と、判定 (2) のバイト比較が見ています。
+- 丘の上のプローブ 5・6 の値は、丸めの入り方に敏感です。丘は、地盤高も、初めに置く水の層も、東西・南北の軸と
+  対角線について対称で、水の層が流れ落ちる間に、最終桁の丸めがこの対称の崩れ方を決めます。reference は既定のビルド
+  (`make.inc` の `OPT = strict`。積和演算 FMA への縮約をしない)の値で、デバッグ用のビルド(`-Og -fcheck=all`)の
+  結果とも全桁一致します。FMA を使うビルド(`make OPT=fast`)では、`Log.txt` の水量の列とプローブ 1〜4 は同じ値の
+  まま、プローブ 5・6 の流速と単位幅流量が、印字の最終桁の 21 個分(相対 1.8 × 10⁻⁴)まで変わります(fast の
+  ビルドは reference と照合しません。developer.md §169.2)。
 - wave は、1 次元・摩擦なし・常流(フルード数 0.48)・小さな振幅の波だけです。射流での安定の上限(クーラン数 0.5)と、
   上限を超えた計算の発散は、この検定では確かめていません(ENC 格子の解説 §6、developer.md §166.6)。振幅の大きい波と
   非静水圧の波は、[test/nhsolitary](../nhsolitary/README.md)・[test/nhbore](../nhbore/README.md)・
@@ -372,9 +370,9 @@ make
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。同じ計算機では、
-`ULP=0 ./Run.sh` でビット比較ができます。毎 push の CI が `./Run.sh` と `./Run_MPI.sh 2` を回し、夜間の CI が逐次・MPI
-(np = 1・2・4)・`-fcheck=all` のビルドで回します。画面出力は `Screen.log`(dam)と `Screen_<ケース>.log` に残ります。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。毎 push の CI が
+`./Run.sh` と `./Run_MPI.sh 2` を回し、夜間の CI が逐次・MPI(np = 1・2・4)・`-fcheck=all` のビルドで回します。
+画面出力は `Screen.log`(dam)と `Screen_<ケース>.log` に残ります。
 
 | ファイル | 内容 |
 |---|---|
