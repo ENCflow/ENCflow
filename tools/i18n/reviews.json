@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "fef6e8d33234d7b2d52f5422d9edcb9849dbc0dc87d81d811561618c075e1c0c",
-      "target_sha256": "266e90b32bd8914d73f5b42fc489cda55dcd926265e22db4b022847f12f1dd68",
-      "reviewer": "Claude (Claude Code session; the four get.sh uses of 1.1 in separate code blocks with their comments, and the lead sentence, compared side by side with the Japanese source)",
+      "source_sha256": "5bfd8be0e006a81890bb60e06aa07b9eb4ecb8c93516839137a42cda23064ad2",
+      "target_sha256": "0218b8fe02c51485c065030a57444f62c7a877b60f8d2e49e72b9983145c0185",
+      "reviewer": "Claude (Claude Code session; the new chapter 8 on checking for and installing updates, the index line and the 1.1 note compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },
