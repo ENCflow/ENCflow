@@ -224,7 +224,8 @@ FFLAGS_UTIL	= -g -O2 -Wall -ffpe-trap=invalid,zero,overflow -ffree-line-length-n
 #   システムの ar ではシンボル索引を作れない。対応表:
 #     ifx (+-ipo)        → oneAPI 同梱の llvm-ar (bin/compiler/ 下)
 #     gfortran + -flto   → gcc-ar (LTO プラグインを自動ロードする
-#                          ラッパー。llvm-ar は不可)
+#                          ラッパー。llvm-ar は不可)。FC が gfortran-14 の
+#                          ような版番号付きの名前なら、同じ版の gcc-ar-14
 #     flang 系 + -flto   → llvm-ar (AOCC なら module load で PATH に入る)
 #     それ以外           → ar
 #   mpiifx/mpifort 等のラッパー使用時も判定は FC 側で行う。
@@ -234,8 +235,8 @@ ifneq (,$(findstring ifx,$(FC)))
 IFXBIN	:= $(dir $(shell which ifx))
 AR	= $(IFXBIN)compiler/llvm-ar
 else ifneq (,$(findstring -flto,$(FFLAGS)))
-  ifeq ($(FC),gfortran)
-AR	= gcc-ar
+  ifneq (,$(findstring gfortran,$(FC)))
+AR	= $(subst gfortran,gcc-ar,$(FC))
   else
 AR	= llvm-ar
   endif
