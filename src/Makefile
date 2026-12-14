@@ -72,13 +72,19 @@ $(LIB): $(LIBOBJS)
 	$(AR) $(ARFLAGS) $@ $(LIBOBJS)
 
 # ---------------------------------------------------------------
-# MODE / MPI 実装 / 実数精度(PREC)切り替え時の安全装置
-#   前回ビルドと MODE・MPI 実装(module 環境)・PREC のいずれかが
+# MODE / MPI 実装 / 実数精度(PREC)/ 最適化(OPT)切り替え時の安全装置
+#   前回ビルドと MODE・MPI 実装(module 環境)・PREC・OPT のいずれかが
 #   変わっていたら全オブジェクトを作り直す。
 #   (serial/mpi の .o、m_parallel.mod、異なる MPI の mpi.mod、
 #    異なる実数サイズの .o/.mod の混在リンクを防ぐ。libencflow.a も消す:
 #    ar rcs は既存のメンバーを残すので、前のモードの m_parallel_mpi.o 等が
 #    書庫に残り utils のリンクが壊れる。developer.md §3)
+#   OPT(fast / strict)は .o の互換性は壊さないが、実行ファイルがどちらの
+#   最適化で作られたかをスタンプの名前に残すために入れる(make OPT=strict の
+#   ようにコマンドラインで切り替えると make.inc は変わらないので、スタンプが
+#   なければ作り直されない。test/Scripts/Check_mode.sh がスタンプの名前から
+#   直近のビルドの OPT を読み、Compare_ref.sh が reference の環境記録
+#   BUILDINFO.txt にスタンプの名前を残す。developer.md §169)
 #   MPIID: MPI ラッパーの -show 出力(実装ごとに異なる)のハッシュ。
 #          MPI モードでのみ計算する。serial ではスタンプにハッシュを
 #          付けない — 非ラッパーの -show は「失敗して空」とは限らず、
@@ -91,7 +97,7 @@ MPIID	:= _$(shell $(FRT) -show 2>/dev/null | md5sum | cut -c1-8)
 else
 MPIID	:=
 endif
-MODESTAMP	= .mode_$(MODE)_$(MPIID)_$(PREC)
+MODESTAMP	= .mode_$(MODE)_$(MPIID)_$(PREC)_$(OPT)
 
 $(OBJS): $(MODESTAMP) ../make.inc
 

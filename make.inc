@@ -36,6 +36,27 @@ PREC	= double
 #PREC	= single
 
 # ---------------------------------------------------------------
+# 最適化の切り替え
+#   fast   : 速さを優先する最適化(gfortran では -Ofast)。演算の再結合・
+#            積和の FMA への縮約・ベクトル版の数学関数を使うので、結果の
+#            最終桁はコードの形・コンパイラの版・CPU で変わる。既定で、
+#            回帰テストの reference はこのビルドで作ってある
+#   strict : 浮動小数点の値を変える最適化を使わない(再結合なし・FMA の
+#            縮約なし・ベクトル版の数学関数なし)。結果がコードの形に
+#            よらないので、等価な書き換えを前後のバイト一致で確かめる
+#            ときに使う。reference とは最終桁が合わないケースがある
+#            (developer.md §167.6・§169)
+#   各コンパイラブロックの O_FAST・O_STRICT に「そのコンパイラの最適化
+#   フラグ」を定義し、FFLAGS には -O 系を直接書かず $(OFLAG) を使うこと。
+#   gfortran 以外の O_STRICT は実機で確かめていない(各ブロックに
+#   「未検証」と書いてある)。
+#   コマンドラインから make OPT=strict でも上書きできる。切替後の全
+#   再ビルドはスタンプ(src/Makefile)により自動。
+# ---------------------------------------------------------------
+OPT	= fast
+#OPT	= strict
+
+# ---------------------------------------------------------------
 # コンパイラ本体(FC)と MPI ラッパー(FC_MPI)
 #   使う組をコメント切り替え。FRT は MODE に応じて自動決定される。
 # ---------------------------------------------------------------
@@ -43,7 +64,11 @@ PREC	= double
 #FC	= ifx
 #FC_MPI	= mpiifx
 #R8	= -r8
-#FFLAGS	= -g -fopenmp -warn all -fpe0 -Ofast -xHost -ipo $(RFLAG)
+#O_FAST	= -Ofast -xHost -ipo
+#O_STRICT	= -O3 -xHost -ipo -fp-model=precise -no-fma
+#   (O_STRICT は未検証。-fp-model=precise は再結合とベクトル版の数学関数を
+#    止めるが FMA の縮約は残すので -no-fma を足す)
+#FFLAGS	= -g -fopenmp -warn all -fpe0 $(OFLAG) $(RFLAG)
 #FFLAGS	= -g -O0 -traceback -check all -warn all -fpe0 $(RFLAG)
 #LDFLAGS =
 
@@ -54,10 +79,17 @@ PREC	= double
 #     日本語コメントを含む行が誤って弾かれるのを防ぐ(生成コードに影響なし)。
 #     ただし行長の検査役もなくなるので、他コンパイラ(nfort 等)のために
 #     1 行 132 バイト以内を目安に保つこと
+#   O_STRICT: -ffast-math なし(-O3)・FMA の縮約なし(-ffp-contract=off)・
+#     ベクトル化なし(-fno-tree-vectorize)。最後のものが要るのは、gfortran が
+#     -ffast-math なしでも、ベクトル化したループの exp・pow・cos・atan2 を
+#     libmvec のベクトル版(スカラー版と最終桁が違う)に置き換えるため。
+#     gfortran 13.3 と 14.2 で結果が一致することを確かめてある(§167.1)
 FC	= gfortran
 FC_MPI	= mpifort
 R8	= -fdefault-real-8 -fdefault-double-8
-FFLAGS	= -g -fopenmp -Ofast -march=native -flto=auto -Wall -ffpe-trap=zero,overflow -ffree-line-length-none $(RFLAG)
+O_FAST	= -Ofast -march=native -flto=auto
+O_STRICT	= -O3 -march=native -flto=auto -ffp-contract=off -fno-tree-vectorize
+FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffpe-trap=zero,overflow -ffree-line-length-none $(RFLAG)
 #FFLAGS	= -g -fopenmp -Ofast -Wall -ffpe-trap=zero,overflow -ffree-line-length-none $(RFLAG) -fcheck=all -fbacktrace
 #FFLAGS	= -g -Og -fcheck=all -fbacktrace -Wall -ffpe-trap=invalid,zero,overflow -ffree-line-length-none $(RFLAG) -Wno-conversion -finit-real=snan -finit-integer=-88888888
 #LDFLAGS =
@@ -69,8 +101,12 @@ FFLAGS	= -g -fopenmp -Ofast -march=native -flto=auto -Wall -ffpe-trap=zero,overf
 #FC	= nvfortran
 #FC_MPI	= mpif90
 #R8	= -Mr8
-#FFLAGS	= -gopt -mp=multicore -Ofast -Minform=inform -Ktrap=divz,ovf $(RFLAG)
-#FFLAGS	= -gopt -mp=multicore -Ofast -Minform=inform -Ktrap=divz,ovf $(RFLAG) -Mbounds -Mchkptr -Mchkstk
+#O_FAST	= -Ofast
+#O_STRICT	= -O2 -Kieee -Mnofma
+#   (O_STRICT は未検証。-Kieee が IEEE 754 に厳密な演算と数学関数を選び、
+#    -Mnofma が FMA の縮約を止める)
+#FFLAGS	= -gopt -mp=multicore $(OFLAG) -Minform=inform -Ktrap=divz,ovf $(RFLAG)
+#FFLAGS	= -gopt -mp=multicore $(OFLAG) -Minform=inform -Ktrap=divz,ovf $(RFLAG) -Mbounds -Mchkptr -Mchkstk
 #LDFLAGS =
 
 # AMD AOCC (with Open MPI build by AOCC)
@@ -78,14 +114,21 @@ FFLAGS	= -g -fopenmp -Ofast -march=native -flto=auto -Wall -ffpe-trap=zero,overf
 #FC	= flang
 #FC_MPI	= mpifort
 #R8	= -r8
-#FFLAGS	= -g -fopenmp -Ofast -march=native -flto -Wall $(RFLAG) -ffast-math -Mcache_align
+#O_FAST	= -Ofast -march=native -flto -ffast-math
+#O_STRICT	= -O3 -march=native -flto -ffp-contract=off
+#   (O_STRICT は未検証)
+#FFLAGS	= -g -fopenmp $(OFLAG) -Wall $(RFLAG) -Mcache_align
 #LDFLAGS =
 
 # LLVM flang-22 + libomp-22-dev
 #FC	= flang-22
 #FC_MPI	= mpifort
 #R8	= -fdefault-real-8
-#FFLAGS	= -g -O3 -fopenmp -ffast-math $(RFLAG)
+#O_FAST	= -O3 -ffast-math
+#O_STRICT	= -O3 -ffp-contract=off
+#   (O_STRICT は未検証。LLVM flang は -ffast-math なしでも FMA に縮約するので
+#    -ffp-contract=off を足す)
+#FFLAGS	= -g $(OFLAG) -fopenmp $(RFLAG)
 #LDFLAGS =
 
 # NEC SDK (SX-Aurora TSUBASA, Vector Engine 向けクロスコンパイル)
@@ -104,8 +147,12 @@ FFLAGS	= -g -fopenmp -Ofast -march=native -flto=auto -Wall -ffpe-trap=zero,overf
 #FC	= nfort
 #FC_MPI	= mpinfort
 #R8	= -fdefault-real=8
-#FFLAGS	= -g -fopenmp -O3 -finline-functions -Wall -traceback $(RFLAG)
-#FFLAGS	= -g -fopenmp -O3 -finline-functions -Wall -traceback -report-all $(RFLAG)
+#O_FAST	= -O3 -finline-functions
+#O_STRICT	= -O3 -finline-functions -fno-fast-math -fno-associative-math -mno-vector-fma
+#   (O_STRICT は未検証。ベクトル化は残すので、ベクトル版の数学関数は
+#    スカラー版と最終桁が違いうる)
+#FFLAGS	= -g -fopenmp $(OFLAG) -Wall -traceback $(RFLAG)
+#FFLAGS	= -g -fopenmp $(OFLAG) -Wall -traceback -report-all $(RFLAG)
 #FFLAGS	= -g -O0 -fopenmp -fcheck=all -traceback=verbose -Wall $(RFLAG)
 #LDFLAGS =
 
@@ -125,6 +172,15 @@ else ifeq ($(PREC),single)
 RFLAG	=
 else
 $(error PREC は double か single を指定してください (現在: '$(PREC)'))
+endif
+
+# OPT に応じて最適化フラグを決定(O_FAST・O_STRICT は各コンパイラブロックで定義)
+ifeq ($(OPT),fast)
+OFLAG	= $(O_FAST)
+else ifeq ($(OPT),strict)
+OFLAG	= $(O_STRICT)
+else
+$(error OPT は fast か strict を指定してください (現在: '$(OPT)'))
 endif
 
 # ---------------------------------------------------------------
