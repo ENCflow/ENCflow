@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "42af9258d9407d0904bb6cbd1cde73a78d4a9c5515d6ea1be786ad16383298d9",
-      "target_sha256": "54e087ac9c574ccce0afffb83d3ffe59a98633c32c24bc7f87d95079c02374be",
-      "reviewer": "Claude (Claude Code session; chichibu tutorial step numbers updated after removing the old Step 4 (Step 7 -> 6, Step 6 -> 5, param_step5 -> param_step4) in both versions; unchanged text as in the previous record)",
+      "source_sha256": "3ab4878af63499a90dfd601cfc1352dd4ce29225cb1655dac73da263f5cad5db",
+      "target_sha256": "f5b496effa5ed152b70415fc420dc49571d92b7bdcde3669cebc946507196566",
+      "reviewer": "Claude (Claude Code session; default build (OPT=strict), exact comparison and troubleshooting of last-digit FAILs: the changed hunks of the Japanese and English files read side by side by the assistant, sentence by sentence; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "docs/multilingual.md",
@@ -446,11 +446,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "69c5b7a2ab05268931e190f22b7f6becbe339c59a9b57c4809cfcf90f6e48471",
-      "target_sha256": "873d1fbb1abe914207e1bddc2a82b66a00d70cfd04b546c76e3e740994cb206f",
-      "reviewer": "Claude (Claude Code session; statements on OpenMP threads corrected after the private-clause fix of 2026-12-04; changed passages of the Japanese and English versions compared side by side)",
+      "source_sha256": "c7123a61f31e1570a4b5292203e48b67ba9ef2311f1129ace88558b91aeb9221",
+      "target_sha256": "8ffb730547cef37e61f34a17e200b326201e107548daf33c956d3da1ad593263",
+      "reviewer": "Claude (Claude Code session; default build (OPT=strict), exact comparison and troubleshooting of last-digit FAILs: the changed hunks of the Japanese and English files read side by side by the assistant, sentence by sentence; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "docs/users_guide/params_index.md",

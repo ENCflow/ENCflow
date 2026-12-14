@@ -59,8 +59,12 @@ cd ../test/wave    # 最初の例題のディレクトリへ移動
 ```
 
 最後に `=== regression test PASS ===` と表示されれば、あなたの環境の
-ENCflow は開発環境と同じ答えを出しています。これでインストールは
-完了です。次は[チュートリアル](../tutorials/wave/README.md)へ
+ENCflow は開発環境と同じ答えを、印字の全桁で出しています。これで
+インストールは完了です。開発環境(Linux・x86-64・gfortran)と違う
+コンパイラ・OS・CPU では、数学関数の実装などの違いで最終桁が変わり、
+`FAIL` と表示されることがあります。そのときは
+[7章](#7-トラブルシューティング)の「回帰テストが PASS しない」を
+見てください。次は[チュートリアル](../tutorials/wave/README.md)へ
 (チュートリアルは結果の図化に gnuplot を使うので、先に
 [2章](#2-可視化ツールの準備gnuplotparaview)で入れておくとスムーズです)。
 
@@ -250,7 +254,8 @@ mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 ## 5. コンパイラの切り替え
 
 `make.inc` のコンパイラブロックのコメントを切り替えるだけです。
-以下で動作確認しています:
+以下で動作確認しています(gfortran 以外は `OPT = fast` のフラグで。
+既定の `OPT = strict` については表の下):
 
 | コンパイラ | make.inc の FC | 備考 |
 |---|---|---|
@@ -262,6 +267,13 @@ mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 | NEC SDK | `nfort` | SX-Aurora TSUBASA(ベクトル機)向け |
 
 各ブロックには推奨最適化フラグとデバッグ用フラグが用意済みです。
+既定の `OPT = strict`(浮動小数点の値を変えない最適化。
+[6章](#6-設定リファレンスmakeinc))のフラグの組は、gfortran 以外では
+実機で確かめていません(`make.inc` の各ブロックに「未検証」と書いて
+あります)。コンパイルが通らないときは `OPT = fast` に切り替えてください。
+回帰テストの reference は gfortran の結果なので、ほかのコンパイラでは
+最終桁の差で FAIL になることがあります
+([7章](#7-トラブルシューティング))。
 **serial モードのままコンパイラ本体を切り替えたときだけ**、切り替え後に
 `src/` で `make clean` を実行してください(それ以外の切り替え —
 最適化フラグ・MODE・精度 — は自動検出されます)。
@@ -272,6 +284,7 @@ mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 |---|---|---|
 | `MODE` | `serial` | `serial`(OpenMP 版 encflow)/ `mpi`(ハイブリッド版 encflow_mpi)。コマンドラインの `make MODE=mpi` でも上書き可 |
 | `PREC` | `double` | 実数精度。`single` にするとメモリ半減(結果は double と一致しません) |
+| `OPT` | `strict` | 最適化の切り替え。`strict` は浮動小数点の値を変える最適化を使わず、結果がコンパイラの版や最適化の段階によりません(回帰テストの reference はこのビルドの結果)。`fast`(gfortran では `-Ofast`)は速さを優先し、結果の最終桁がコンパイラの版や CPU で変わります(reference とは比較されません)。コマンドラインの `make OPT=fast` でも上書き可 |
 | `FC` / `FC_MPI` | gfortran / mpifort | コンパイラ本体と MPI ラッパー |
 | `FFLAGS` | 最適化あり | コメント切替でデバッグビルド(実行時検査つき)に変更可 |
 
@@ -339,11 +352,33 @@ serial モードでのコンパイラ本体切替だけは自動検出されま�
 `src/` で `make clean` してから `make install` してください。
 
 **回帰テストが PASS しない**
-コンパイラやマシンが違っても、各テスト既定の許容誤差(表示最終桁
-1つ分)内で PASS するはずです。FAIL する場合はビルド設定(特に
-`PREC=single` になっていないか、`make.inc` の変更)を確認して
-ください。解決しない場合は環境情報(OS・コンパイラとバージョン・
-`make.inc` の変更点)を添えて Issue でお知らせください。
+回帰テストは、計算結果を reference(検証済みの結果)と印字の全桁で
+比べます。reference は、既定のビルド(`make.inc` の `OPT = strict`)を
+Linux・x86-64・gfortran で回した結果です。この条件なら、スレッド数や
+MPI のランク数によらず PASS します。
+
+コンパイラ(gfortran 以外)・OS(数学関数のライブラリ)・CPU の種類が
+違うと、最終桁が変わって FAIL になることがあります。FAIL の前に表示
+される差が `diff 1 quanta`(印字の最終桁 1 つ分)のように小さければ、
+この種の差です。たとえば Ubuntu 26.04(glibc 2.43)では、数学関数
+`erfc` の最終ビットが reference を作った環境(Ubuntu 24.04、
+glibc 2.39)と違うので、test/vzcol と test/vzzone が `diff 1 quanta` で
+FAIL になります(test/wave は PASS します)。[1章](#1-5分で動かす)の
+test/wave で、次のように許容を付けて確かめてください(最終桁 1 つまでの
+差を許し、最終桁の違いで数が動く Runge の列を除きます):
+
+```bash
+ULP=1 SKIPCOLS=4 ./Run.sh
+```
+
+これが PASS なら、インストールは正常です。それでも FAIL する場合は
+ビルド設定(特に `PREC=single` になっていないか、`make.inc` の変更)を
+確認してください。解決しない場合は環境情報(OS・コンパイラと
+バージョン・`make.inc` の変更点)を添えて Issue でお知らせください。
+
+`make.inc` を `OPT = fast` にしたビルドでは、結果の最終桁がコンパイラの
+版や CPU で変わるので、reference との比較は行われません(`SKIP` と
+表示されます。Check_*.py の検定は行われます)。
 
 ## アンインストール
 
