@@ -538,7 +538,7 @@ python3 step6_rain.py               # with B--D (venv / conda / OS packages)
 run A: rain from param.txt
    set(VAR_PRECIP) refused as expected: BMI set_value(atmosphere_water__precipitation_leq-volume_flux) failed (status=1)
 run B: rain supplied from Python (uniform)
-   max |h_B - h_A| = 1.776e-15 m
+   max |h_B - h_A| = 0.000e+00 m
 run C: rain only on the western half
    max h: A = 2.89 m,  C = 2.67 m
 ```
@@ -559,13 +559,17 @@ so the next one is `initialize`d after `finalize`):
   straight lines (a triangle 0 -> 200 mm/h -> 0, 100 mm in total) once a
   minute (the default `dt_prupdate`) at the end time of that step, so the
   Python side sets the same value at the same times. The difference in the
-  depth at the end is **1 x 10^-15 m, the rounding level of double
-  precision**, so run B effectively matches run A -- a check that the
-  computation is the same whichever way the rain is given (the last-digit
-  difference comes from the different order of floating-point operations in
-  Python and Fortran; if the times or values were evaluated differently, the
-  difference would be of the order of centimetres to metres. That setting
-  back a field obtained by `get` reproduces the run bit for bit is verified
+  depth at the end is **0**, so run B matches run A in every digit -- a
+  check that the computation is the same whichever way the rain is given
+  (`rain_rate` computes the intensity with the same expression as ENCflow,
+  and the default build (`OPT = strict` in `make.inc`) evaluates an
+  expression in the order it is written, so the values are the same. With
+  the speed-oriented `OPT = fast` build, or with another compiler, the order
+  of evaluation can change, and the difference can become of the order of
+  10^-15 m, the rounding level of double precision. If the times or values
+  were evaluated differently, the difference would be of the order of
+  centimetres to metres. That setting back a field obtained by `get`
+  reproduces the run bit for bit is verified
   by [bmi/python/test_set_value.py](../../../bmi/python/test_set_value.py)).
 - **Run C** is an example only the BMI makes easy: rain falling only on the
   western half of the catchment. Since `pattern` is an `(ny, nx)` array, a

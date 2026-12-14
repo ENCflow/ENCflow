@@ -9770,11 +9770,11 @@
     {
       "source": "tutorials/bmi/README.md",
       "target": "tutorials/bmi/en/README.md",
-      "source_sha256": "fe78e8527555512d401719fceaab9421e08aff5171396eb5f44f47343a3a38e7",
-      "target_sha256": "ea93ec129e058c442d7961c46dc9b2951e5a8ffec4f32cd8d418e56d6d0ca4e8",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the tutorial runs)",
+      "source_sha256": "cee6d27bdc881e38a4044a8248cfb4a634a256665873b0d522a4d5af42732f28",
+      "target_sha256": "61e2a3d5ae71604aa30a4a04d13245857ea254f257cff0b0433e6a55c244c1d5",
+      "reviewer": "Claude (Claude Code session; step 6 output and its explanation rewritten for the default build (OPT=strict): the changed hunks of the Japanese and English files compared side by side; the quoted output checked against a run of the tutorial with the default build)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "tutorials/bmi/param.txt",
@@ -10022,11 +10022,11 @@
     {
       "source": "tutorials/wave/README.md",
       "target": "tutorials/wave/en/README.md",
-      "source_sha256": "c9f6612201119df00985bc272b040a13bf3b4310fee8f9756ecf6715f2e0a68a",
-      "target_sha256": "cf5c0171121ea24fda8cab4c59cbd86b18c01a932aa18f6c66e340e22ebf7b3f",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "aff670a1f395ab354382dd7b1422e759ea1b0099d3fd3eb4479a80f7bb849fbd",
+      "target_sha256": "311389413a9bb71be957427d72230c6772844795ad2552dd38d58581eb4de9a1",
+      "reviewer": "Claude (Claude Code session; screen tables and three quoted values replaced with the results of the default build (OPT=strict) and one sentence added about builds: the changed hunks of the Japanese and English files compared side by side; the 35 table rows are identical in both files and all were checked against runs of the tutorial with the default build)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "tutorials/wave/param_step1.txt",
