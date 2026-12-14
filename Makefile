@@ -9,6 +9,9 @@
 #     make cleanref   回帰テスト用結果を削除
 #     make src        特定ディレクトリだけビルドすることも可能
 #     make utils/rerecord
+#
+#   install・clean・cleanref は、部分取得(get.sh。docs/install.md 1.1)で取り出していない
+#   ディレクトリを「skip ...」と 1 行知らせて飛ばす。
 # =====================================================================
 
 # ビルド対象ディレクトリ
@@ -45,9 +48,17 @@ BINDIR	= bin
 SMPLDIRS	= \
 		  examples/badland \
 		  examples/timberyard \
-		  examples/benchmark/h-plane \
 		  examples/benchmark/v-shaped \
 		  examples/benchmark/v-valley
+
+# 繰り返しの中で、シェルの変数 d のディレクトリが作業ツリーに無ければ、リポジトリにある
+# (部分取得で取り出していない)なら知らせて次へ進み、リポジトリにも無い(一覧の誤り)なら止める
+SKIP_IF_ABSENT = if [ ! -d $$d ]; then \
+		  if git cat-file -e HEAD:$$d 2>/dev/null; then \
+		    echo "skip $$d: not checked out (./get.sh add $$d)"; continue; \
+		  fi; \
+		  echo "Makefile: $$d: no such directory in the repository" >&2; exit 1; \
+		fi
 
 all: $(SUBDIRS)
 
@@ -64,23 +75,28 @@ utils/lu2mask utils/out2vtk utils/rerecord utils/river_flowline utils/rmdepress_
 install: all
 	mkdir -p $(BINDIR)
 	@for d in $(INSTALLDIRS); do \
+		$(SKIP_IF_ABSENT); \
 		$(MAKE) -C $$d install || exit 1; \
 	done
 
 clean:
 	@for d in $(SUBDIRS); do \
+		$(SKIP_IF_ABSENT); \
 		$(MAKE) -C $$d clean || exit 1; \
 	done
 	rm -rf $(BINDIR)
 	@for d in $(TESTDIRS); do \
+		$(SKIP_IF_ABSENT); \
 		$(MAKE) -C $$d clean || exit 1; \
 	done
 	@for d in $(SMPLDIRS); do \
+		$(SKIP_IF_ABSENT); \
 		$(MAKE) -C $$d clean || exit 1; \
 	done
 
 cleanref:
 	@for d in $(TESTDIRS); do \
+		$(SKIP_IF_ABSENT); \
 		$(MAKE) -C $$d cleanref || exit 1; \
 	done
 

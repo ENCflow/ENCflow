@@ -101,9 +101,8 @@ first test case. Add the others from the top of the repository with `get.sh`:
 - The checked-out set can only grow; there is no command to shrink it (by the way git works, the results in a
   directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
 - `git pull` updates to a new version and keeps the checked-out set as it is.
-- With only the program checked out (`./get.sh core`), `make install` at the top of the repository stops at
-  `test/chichibu`, which is not here. The work for `src` and `utils` is done before that. To run it through,
-  check out more with `./get.sh text` or `./get.sh all`.
+- `make install` and `make clean` at the top of the repository skip the directories that are not checked out
+  (each is reported on one line, such as "skip test/chichibu: not checked out"; this is not an error).
 - To take everything at once, use `git clone https://github.com/ENCflow/ENCflow.git` (larger still, since it also
   holds the figures of past versions). With `--filter=blob:none`, the contents of past versions are fetched only
   when they are used, so only the current version is downloaded (several hundred MB). A ZIP download also has
@@ -188,8 +187,7 @@ or when you need MPI or a different compiler (feel free to skip them).
   form `./encflow parameterfile`.
 - Running `make install` at the repository root builds, in addition
   to the main program, the pre/post-processing utilities in `utils/`
-  (you do not need them at first; with only the program checked out
-  it stops partway, see [1.1](#11-adding-examples-and-test-cases-later)).
+  (you do not need them at first).
 
 ### 3.2 Build configuration in a single make.inc
 
