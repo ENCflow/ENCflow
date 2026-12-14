@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "ff4b18b12321174f816e3e487bf2ee16c9d0f47ae391400507adc986433e5f3a",
-      "target_sha256": "c651c2aafac12f5db3795d5aef544f19a670e0b74d3052d2ca72a60720df844f",
-      "reviewer": "Claude (Claude Code session; the note on the top-level make skipping directories that are not checked out compared side by side with the Japanese source)",
+      "source_sha256": "52c81fbd635052d8ebb38f5d840b15ef061539e42bef7549b0fa00789b3a523f",
+      "target_sha256": "17332f0f178b4496ddee6a56aa02ace0713913ce9bdf7bce81ba218266ad0be3",
+      "reviewer": "Claude (Claude Code session; the four get.sh uses of 1.1 split into separate code blocks, each lead sentence compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },
