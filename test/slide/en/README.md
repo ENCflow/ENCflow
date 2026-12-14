@@ -239,10 +239,10 @@ depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over t
 
 | Config. | Solid ledger (m³) | Co-moving update (m) | Water | Activity |
 |---|---|---|---|---|
-| 1 | 1.1e-13 | 3.6e-14 | Σh + Σhg = 52.800000 (residual 0) | failure area min dz −0.977 m, outside max dz 0.305 m |
-| 2 | 2.7e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
+| 1 | 7.1e-14 | 3.1e-14 | Σh + Σhg = 52.800000 (residual −7.1e-15 m³) | failure area min dz −0.977 m, outside max dz 0.305 m |
+| 2 | 2.8e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
 | 3 | dz, sd − sd₀ and hs all 0 | — | — | 600 cells evaluated, min Fs9999 0.943, 600 sentinel cells |
-| 4 saturated | −9.9e-14 | 3.7e-14 | residual −2.7e-12 m³ (initial subsurface storage 1200 m³, S = 0) | −0.973 m, 0.288 m, w_r Σdz −17.1 m³ |
+| 4 saturated | 5.7e-14 | 3.4e-14 | residual 9.1e-13 m³ (initial subsurface storage 1200 m³, S = 0) | −0.974 m, 0.315 m, w_r Σdz −16.9 m³ |
 | 4 dry | 1.3e-12 | 1.1e-13 | residual 2.7e-12 m³ (S = 0.0855 m³) | −0.825 m, 0.544 m, w_r Σdz −18.3 m³ |
 
 - The water ledger of configuration 4 closes with the retained-water term $`w_r\sum(z - z_0)`$ (17–18 m³ in magnitude,
@@ -343,6 +343,9 @@ cells of configurations 6–8 (minimum to maximum) and the accepted ranges.
   the slope direction (0°, 22.5°, 45°) is checked by [test/dbonset](../../dbonset/en/README.md).
 - The retained water $`w_r`$ is our own simplification without a state variable; what cannot be taken on deposition is
   only counted as the shortfall $`S`$.
+- The runout of the collapsed mass in configuration 4 (saturated) is sensitive to rounding. With an `-Ofast` build
+  (`OPT = fast` in `make.inc`), the largest deposit outside the failure area is 0.288 m (0.315 m with the default
+  build) and w_r Σdz is −17.1 m³ (−16.9 m³). The criteria pass with both builds.
 
 ## How to run
 

@@ -204,15 +204,15 @@ the channel).
 
 | Configuration | Σ(z − z₀) (m³) | Bank loss V (m³) | Δz of the banks next to the channel (mm) | Co-moving difference (m) | Result |
 |---|---:|---:|---|---:|---|
-| kb1 | −9.4e-14 | 0.36568 | −5.96 to −0.07 | 0 | pass (1, 2, 4) |
-| kb2 | −1.3e-13 | 0.72985 | −11.88 to −0.14 | 1.8e-15 | pass (1, 2, 4); ratio 1.9959 (3) |
-| fix0 | −9.4e-14 | 0.36568 | same as kb1 (z difference 0) | — | pass (5) |
-| fix1 | −6.6e-13 | 0.00005 | −0.01 to 0 | — | pass (5; 1.3e-4 times kb1) |
+| kb1 | −1.0e-13 | 0.36568 | −5.96 to −0.07 | 0 | pass (1, 2, 4) |
+| kb2 | −1.2e-13 | 0.72985 | −11.88 to −0.14 | 1.8e-15 | pass (1, 2, 4); ratio 1.9959 (3) |
+| fix0 | −1.0e-13 | 0.36568 | same as kb1 (z difference 0) | — | pass (5) |
+| fix1 | −6.7e-13 | 0.00005 | −0.01 to 0 | — | pass (5; 1.3e-4 times kb1) |
 
 | Configuration | Σ(z − z₀) (m³) | Co-moving difference (m) | Rockfall ledger R (m³) | Bank-erosion ledger B (m³) | Final talus Σht (m³) | Result |
 |---|---:|---:|---:|---:|---:|---|
 | slump | −3.6e-13 | 1.8e-15 | 30.447 | 0.00149 | 20.717 | pass (6, 7, 8) |
-| slump0 | +5.5e-13 | 1.8e-15 | 30.301 | 0.26594 | 20.570 | pass (6; control of 7) |
+| slump0 | +2.9e-13 | 1.8e-15 | 30.301 | 0.26594 | 20.570 | pass (6; control of 7) |
 
 - All 120 bank cells next to the channel are eroded and the banks away from it do not move at all. The lowering is
   largest near the initial step in the water surface (x = 31.5 m; −5.96 mm for kb1) and smallest at the ends of the

@@ -229,7 +229,7 @@ def result_bore():
                 d.plot([lo * 1.6], [yy], marker='<', ms=6, color=F.SERIES[k], ls='none')
                 F.note(d, lo * 3.0, yy, T('= 0(厳密)', '= 0 (exact)'), va='center', color=F.TEXT)
             else:
-                d.plot([v], [yy], marker=mk, ms=6, color=F.SERIES[k], mec='white', mew=0.6, ls='none',
+                d.plot([abs(v)], [yy], marker=mk, ms=6, color=F.SERIES[k], mec='white', mew=0.6, ls='none',
                        label=cfg[k][1] if r == 2 else None)
     d.set_xscale('log')
     d.set_xlim(lo, hi)

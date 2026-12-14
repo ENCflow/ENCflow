@@ -173,7 +173,7 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
 |---|---|---|---|
 | 1 | uni0, uni1 | largest difference 3.0e-4 m (columns 21–55), mean size of the bed change 0.0011, 0.0011 m | pass |
 | 2 | cross0, cross1 | rms 0.0422 m (0), 0.0018 m (1) | pass |
-| 3 | box1 | $`\sum (z - z_0)`$ = −5.0e-13 m (relative 4.2e-13 to the sum of absolute values, 1.180 m), largest change 0.0042 m | pass |
+| 3 | box1 | $`\sum (z - z_0)`$ = −4.9e-13 m (relative 4.2e-13 to the sum of absolute values, 1.180 m), largest change 0.0042 m | pass |
 
 - Outside the check-1 window of uni, the difference between the two splits is larger: up to 2.3e-2 m near the inlet
   (columns 2–5) and 7.9e-3 m at the downstream end (column 60) (Figure 3 (b)). Near the inlet there is the transient of the

@@ -15,8 +15,8 @@ with the solution of an ordinary differential equation in time. The reading of t
 settings are in [snow avalanches (dense flow)](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow)
 of the users guide, and the entrainment laws in [mixture flows](../../../docs/en/users_guide/massflow.md) §3.
 
-In run 1 the entrained solids are 1.97 times the released solids (the avalanche grows to 2.97 times the release), all
-of it stops by 60 s and deposits around the slope break, and the solid ledger closes to 8.9 × 10⁻¹⁴ m³. In runs 2–5
+In run 1 the entrained solids are 1.96 times the released solids (the avalanche grows to 2.96 times the release), all
+of it stops by 60 s and deposits around the slope break, and the solid ledger closes to 3.1 × 10⁻¹⁴ m³. In runs 2–5
 the velocity and flow depth after 8 seconds agree with the solution within 0.42 %.
 
 ## Setup
@@ -202,23 +202,23 @@ change of the snow surface and of the entrainable layer coincide, which is the c
 
 | Check | Value | Threshold |
 |---|---|---|
-| (1) Solid ledger | 8.9 × 10⁻¹⁴ m³ | < 10⁻⁹ |
-| (2) Co-update | 1.8 × 10⁻¹⁴ m | < 10⁻¹⁰ m |
+| (1) Solid ledger | 3.1 × 10⁻¹⁴ m³ | < 10⁻⁹ |
+| (2) Co-update | 2.1 × 10⁻¹⁴ m | < 10⁻¹⁰ m |
 | (3) min(sd − sd₀) on the path | −0.438 m (88 % of the layer thickness 0.5 m) | < −0.05 m |
-| (4) Entrained / released | 42.6 / 21.6 = 1.97 | > 0.2 |
+| (4) Entrained / released | 42.4 / 21.6 = 1.96 | > 0.2 |
 | (5) Fraction of hs remaining | 0.000 | < 0.3 |
 
-- **Growth and stopping.** The avalanche grows to 2.97 times the release, and no snow is flowing at 60 s. In the long
-  profile averaged over all rows the deposit exceeds 5 mm over x = 25–43 m, and the largest deposit is 0.557 m
+- **Growth and stopping.** The avalanche grows to 2.96 times the release, and no snow is flowing at 60 s. In the long
+  profile averaged over all rows the deposit exceeds 5 mm over x = 25–43 m, and the largest deposit is 0.556 m
   (x = 36.5 m). Thin deposits also remain along the sides of the path (deposits over 10 cm from x = 5 m).
-- **Scouring.** The largest scoured depth of each column is 0.43, 0.37, 0.26 and 0.15 m at x = 14.5, 19.5, 24.5 and
+- **Scouring.** The largest scoured depth of each column is 0.43, 0.39, 0.28 and 0.15 m at x = 14.5, 19.5, 24.5 and
   28.5 m, shallower further down the slope. The rows scoured by more than 1 cm number 10 at x = 14.5 and 19.5 m,
   wider than the release area (6 rows).
 - **The amount of growth changes with numerical options.** Running run 1 with one advection or opening option at a
-  time changed from the default (not in Run.sh), the ratio entrained / released is 2.80 with `f_dry_head_cap = 2`,
-  2.29 with `f_advection_bend = 1`, 2.10 with `f_opening_dynamic = 0` or 1, 1.96 with `f_advection_donor = 3` or
-  `f_advection_lateral = 1`, and 1.97 with `f_dry_head_cap = 3`. The threshold 0.2 of check (4) is far below this
-  range, and the amount of growth itself is not checked.
+  time changed from the default (not in Run.sh), the ratio entrained / released is 2.83 with `f_dry_head_cap = 2`,
+  2.30 with `f_advection_bend = 1`, 2.10 with `f_opening_dynamic = 0` or 1, and 1.96 with `f_advection_donor = 3`,
+  `f_advection_lateral = 1` or `f_dry_head_cap = 3`. The threshold 0.2 of check (4) is far below this range, and the
+  amount of growth itself is not checked.
 
 ![Results: runs 2–5 velocity and flow depth at the centre in time (solution of the ordinary differential equation and the computation at 8 seconds), deviation from the solution with the tolerance, velocity along the centre row](figs/sheet.png)
 
@@ -229,10 +229,10 @@ by the solution.
 
 | Run | u (m/s) computed / solution | Difference | h_t (m) computed / solution | Difference | Solid ledger / initial snow |
 |---|---|---|---|---|---|
-| 2 velocity-proportional, momentum not counted | 14.260 / 14.301 | −0.28 % | 1.752 / 1.759 | −0.38 % | 9.0 × 10⁻¹⁵ |
-| 3 velocity-proportional, momentum counted | 9.309 / 9.328 | −0.21 % | 1.433 / 1.438 | −0.29 % | 1.4 × 10⁻¹⁶ |
+| 2 velocity-proportional, momentum not counted | 14.260 / 14.301 | −0.28 % | 1.752 / 1.759 | −0.38 % | 9.1 × 10⁻¹⁵ |
+| 3 velocity-proportional, momentum counted | 9.309 / 9.328 | −0.21 % | 1.433 / 1.438 | −0.29 % | 0 |
 | 4 Hungr's law, momentum counted | 8.819 / 8.828 | −0.10 % | 1.293 / 1.299 | −0.42 % | 1.5 × 10⁻¹⁴ |
-| 5 minimum flow depth (no entrainment) | 10.989 / 11.001 | −0.11 % | 0.500 / 0.500 | 0.00 % | 0 |
+| 5 minimum flow depth (no entrainment) | 10.989 / 11.001 | −0.11 % | 0.500 / 0.500 | 0.00 % | 2.4 × 10⁻¹⁷ |
 
 - **Momentum.** Counting the acceleration of the entrained snow (run 3) lowers the velocity at 8 seconds from
   14.26 m/s to 9.31 m/s, matching the momentum-conserving solution. The default without it (run 2) matches the
@@ -249,8 +249,11 @@ by the solution.
 ## Limitations
 
 - The amount of growth and the place of stopping in run 1 are not compared with an analytical solution, and they
-  change by 1.96–2.80 times with numerical options (see the results). There is no comparison with the runout of real
+  change by 1.96–2.83 times with numerical options (see the results). There is no comparison with the runout of real
   avalanches.
+- The growth and the scouring of run 1 are sensitive to rounding. With an `-Ofast` build (`OPT = fast` in `make.inc`),
+  the ratio entrained / released is 1.97 (1.96 with the default build) and the largest scoured depths at x = 19.5 and
+  24.5 m are 0.37 and 0.26 m (0.39 and 0.28 m). The checks pass with both builds.
 - Powder avalanches are not covered. The release is a scenario with a given fracture depth, and impact pressure is
   converted with the snow density ([snow avalanches](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow)).
   There is no coupling with the snowpack computation (SWE); converting SWE to sd is preprocessing.

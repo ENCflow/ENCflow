@@ -118,10 +118,10 @@ ex_flux・Cn_max・h_max・V_max・Q_max)の差も、全部のファイルのバ
   状態が枠から漏れても、この検定では見つかりません。B 群の変数が枠の付け替えに入っているかは
   `test/Scripts/Check_modstate.py --check` が静的に調べます(developer.md §71。CI の i18n.yml が毎回回します)。
 - 複数インスタンスは ENC 格子だけです(STG では初期化で止まります)。インスタンスは 2 つで、OpenMP のスレッドは 1 です。
-- `twin` は `libencflow.a` を test 側の Makefile で、`make.inc` の FFLAGS のままリンクします。src だけを別のフラグ
-  (たとえば -O0)で組み直すと、`twin` と `encflow` の浮動小数点の環境(-ffast-math の FTZ/DAZ)が食い違い、
-  ULP の差で不一致になります。そのときは `make.inc` の FFLAGS を変えて両方を組み直します(developer.md §72 の
-  落とし穴)。
+- `twin` は `libencflow.a` を test 側の Makefile で、`make.inc` の設定のままリンクします。src だけをコマンドラインの
+  指定で組み直すと(たとえば `make OPT=fast`)、`twin` と `encflow` の浮動小数点の扱い(`-Ofast` の `-ffast-math` が
+  設定する FTZ/DAZ など)が食い違い、最終桁の差で不一致になることがあります。そのときは `make.inc` を変えて両方を
+  組み直します(developer.md §72 の落とし穴)。
 - ネストの親子の整合(帯・置換)は [test/nest_identity](../nest_identity/README.md)、BMI から複数の格子を扱う
   経路は [test/bmi_nest](../bmi_nest/README.md) で確かめます。
 

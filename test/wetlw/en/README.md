@@ -153,7 +153,7 @@ roughness ratio of the erosion depth with the kernel applied afterwards.
 
 | Quantity | Configuration 0 (no `wet_lw`) | Configuration l ($`\ell_w`$ = 3 m) | Ratio l / 0 | Check |
 |---|---:|---:|---:|---|
-| (1) total solids | 0.0 | 0.0 | | pass |
+| (1) total solids | 0.0 | −8.9e-16 m·cell | | pass |
 | (2) co-moving update | 2.2e-14 m | 1.5e-14 m | | pass |
 | (3) max $`h_s`$ | 2.42 mm | 2.42 mm | | pass |
 | grid-scale roughness $`R`$ | 4.20e-5 m² | 7.46e-6 m² | 0.178 | pass (< 0.5) |
@@ -169,7 +169,7 @@ roughness ratio of the erosion depth with the kernel applied afterwards.
   - The agreement is not exact because the flow changes slightly with the different erosion (the water depth differs by
     up to 4 mm), and because settling is not distributed by the kernel.
   - The total erosion is 0.16 % larger also because of the different flow; the distribution itself does not change the
-    total (the residual of the total solids is 0 in both configurations).
+    total (the residual of the total solids is 0 and −8.9e-16 m·cell, within rounding).
 - The volume discarded as bedrock exposure is 0 m³ (the erodible layer is 10 m thick; the `wet_lw spreading` line of the
   log).
 - The ratio 0.178 in (1) is well below the limit 0.5, but the limit itself is a loose bound and does not check that the

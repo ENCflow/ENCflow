@@ -126,10 +126,10 @@ Cn_max, h_max, V_max, Q_max) and the byte difference of all files are 0.
   checked statically by `test/Scripts/Check_modstate.py --check` (developer.md §71; run by the CI workflow i18n.yml).
 - Multiple instances are for the ENC grid only (STG stops at initialization). The test uses two instances and one OpenMP
   thread.
-- `twin` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with other
-  flags (for example -O0) gives `twin` and `encflow` different floating-point environments (FTZ/DAZ from -ffast-math) and
-  a mismatch by ULP differences. In that case change the FFLAGS in `make.inc` and rebuild both (the pitfall in
-  developer.md §72).
+- `twin` links `libencflow.a` through the test-side Makefile with the settings of `make.inc`. Rebuilding only src with
+  a command-line setting (for example `make OPT=fast`) can give `twin` and `encflow` different floating-point handling
+  (such as the FTZ/DAZ set by the `-ffast-math` of `-Ofast`) and a mismatch in the last digits. In that case change
+  `make.inc` and rebuild both (the pitfall in developer.md §72).
 - The consistency of nested parents and children (band and replacement) is checked in
   [test/nest_identity](../../nest_identity/en/README.md), and handling several grids from BMI in
   [test/bmi_nest](../../bmi_nest/en/README.md).

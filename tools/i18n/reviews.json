@@ -5261,20 +5261,20 @@
     {
       "source": "test/avalanche/README.md",
       "target": "test/avalanche/en/README.md",
-      "source_sha256": "749ad921b1a31827a3c6791cfd0a404349edbb5f83e9d35c33ffac2896e01198",
-      "target_sha256": "d037e38bafe94913862e1f6f24284eae95ef6ad888bc7d928adff5eefbce7de2",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "e150607bbe52369b3681b34d4bf24e18adf026de5c5b48ac750a89dea5716eee",
+      "target_sha256": "c617d0184a1545b91a7ed55b3c07a1e411d5aafc947b8ee3497ace4f40cd8e25",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/avalanche/figs/avalanche.png",
       "target": "test/avalanche/en/figs/avalanche.png",
-      "source_sha256": "d886ed44ed95f105c776af0b6a54d937191d2f23b08adaea963e1b71587c3c4f",
-      "target_sha256": "4e612bce4fccb47ff3046de9f50f65b740cd4889ea614fa6febfe3a44aa389a7",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "838ee90dd644c69401cbefcf2c295831ce5e8f4a6833183d0d74bfea9acdad70",
+      "target_sha256": "58a54e96c73490d5edf1ee64a6bd3a2753b2f7e26c9dccc5b14b8cccbf0b0705",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/avalanche/figs/setup.png",
@@ -5333,20 +5333,20 @@
     {
       "source": "test/bankface/README.md",
       "target": "test/bankface/en/README.md",
-      "source_sha256": "10dc231888495ba703bb635430a5a417a9101654bc40d2fbc872a72982090f5a",
-      "target_sha256": "a6e92478d6e03e9cb7a30bdd443b262a00d929b2bd561259756b5324cbeba298",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "8258617300d719e222877ab62f46911ae6e8ab822a0c05ce34c6f53028abbed9",
+      "target_sha256": "feb6fd596fe3ad75bc9a159c78c5a2dc9cc3e7b7fa6c847de3432c17c921f702",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bankface/figs/result.png",
       "target": "test/bankface/en/figs/result.png",
-      "source_sha256": "675b7929e2c5b9315899350a061921584e45a0548316dae90c8b0d0f88c4fc64",
-      "target_sha256": "b6e9415b345d8770c8091b49ffad6de6d9e934a96198ba0571ce3bac24430ab4",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "0944de8128e1ce75d670ca5eb85ea8a599c7d0f2cb6c4f099444a8495016b4f0",
+      "target_sha256": "bcc50ac9c1340dfd862a065e7a4887ccbfde34579d64d377503cf6d82486edd5",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bankface/figs/setup.png",
@@ -5450,29 +5450,29 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "90dd820a74e903b0aa8952671733af1aa8d2fece59be498e3a0c8fa175cff411",
-      "target_sha256": "664eea016c71b09367b3120aaf207357248ccd17b18d350ccd323ecd2ffc70fd",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "fcc4759691e603aca4c4dc34825ddf5877a2d9a7c259e79c837717c6f1d16bef",
+      "target_sha256": "8ee59642d30a5f9001778c8958286b6f6ff077f0bb5d145dab73d1fc6774851c",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bedmix/figs/result_checks.png",
       "target": "test/bedmix/en/figs/result_checks.png",
-      "source_sha256": "3d7ccfbc57c696c3d6c651ec90d65de712b0dd0c57798718945ae46fced7e3a8",
-      "target_sha256": "76da1057928cf1a3cea637077ce9f17d75c1f1ba0957ff2eb8be07a58b2bc87c",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "21817e01a8613024003a11bfd21e2f74ebf8417ec965ca989f97c3ee1f10c3a7",
+      "target_sha256": "1a31c56e3a2122d9ff7fbc9d928951fec4aa7ae30de38224d078a968bdca47f8",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bedmix/figs/result_theory.png",
       "target": "test/bedmix/en/figs/result_theory.png",
-      "source_sha256": "83905da055f0d6e56a021cc46a5f9877b85fd136f4edeb7b65e4c1ef8d55a3ed",
-      "target_sha256": "40979ab2d68e49820191b911b96760bb8a1167ba2b9b333c643e58a61804f624",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "cd73a597dd6ddce8cba8dd3acbcd5df9adffa71d9946fc14939fa543fdb46aa1",
+      "target_sha256": "d183aca9c937205d01e5d25b35cc9732e0f700774c36112083346fcb019b814e",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bedmix/figs/setup.png",
@@ -5486,11 +5486,11 @@
     {
       "source": "test/bedslide/README.md",
       "target": "test/bedslide/en/README.md",
-      "source_sha256": "f937e617842d0cefafd7a4cbcdcf83e07df0846d9b98e7c54d0398007a1dafe4",
-      "target_sha256": "6f170364fe3bf8b1706799aea83baa82efb8e321e0e29d471fb62bdf96690c72",
-      "reviewer": "Claude (AI assistant): ja/en compared section by section after the 5 s output change",
+      "source_sha256": "7bac627c18d9574b71b250e592d4aee06279abbb0462aa0b18f60d43de4da297",
+      "target_sha256": "54a596413c512c11884d76db57f849646dbf9f8e511ecacdc165c94114d435fc",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bedslide/figs/bench.png",
@@ -5567,11 +5567,11 @@
     {
       "source": "test/bendsed/README.md",
       "target": "test/bendsed/en/README.md",
-      "source_sha256": "9ec6879662ab04ac829f14a6182683abb6f0acbee44f755e1ea21d14bcd8eef7",
-      "target_sha256": "0da4c4a293482ae8867470bd869fb9ffa64b7ea0feec97feb6aec2337da144b6",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "21a85f8472474a0dfec96a206f79d3ecf7682a240a384d6f260df171b075538e",
+      "target_sha256": "f493f334273195d49a91794b552aee274009a8f982961e828713d3c1581212ed",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/bendsed/figs/result.png",
@@ -5594,11 +5594,11 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "21ba768a4e030465416683be62577a0130c30f437704d54f66425fc9c0202d9a",
-      "target_sha256": "c21c8cec5087c56af0e7ab2231000593d725de4cc5554a84d1f47e01dc494650",
-      "reviewer": "Claude (Claude Code session; changed sentence on summing the MPI ledger lines compared side by side with the Japanese source)",
+      "source_sha256": "ba8311a916ca883918b92ec09fa35c2dee0720dbb9ca9a248728f6f336cf5c23",
+      "target_sha256": "0dc1e9650534394635d077d52f0c9e9467bd5010b58afa73988318cec42a57bd",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/berode/figs/result.png",
@@ -5819,11 +5819,11 @@
     {
       "source": "test/cascade/figs/result.png",
       "target": "test/cascade/en/figs/result.png",
-      "source_sha256": "8a5b828986042e6b3aa9589d7269acbc758ee7c06d5a138befbc4278f616c859",
-      "target_sha256": "47ea128631b75b3ecc98adca66ee2f4d9db83f0d6c8ae68c6e9d18d9d5f37668",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "source_sha256": "a1344168394a95b6f0984aee4f0e62b73fce9fb52342b8d27c6796361f0cfd62",
+      "target_sha256": "f8095f53fa5424afaf5be76fb84f6cd6fd2d98171a73dcc19440ca087ebf78c1",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/cascade/figs/setup.png",
@@ -6053,11 +6053,11 @@
     {
       "source": "test/creep/README.md",
       "target": "test/creep/en/README.md",
-      "source_sha256": "d2cd120a7460bbb3de9012ca2aec57609beeef132f3ae541ef6d8d18d94346a1",
-      "target_sha256": "9faded3df062211ef9f622e75ee8d41020bdb83a049f916d216c84a4298ecddb",
-      "reviewer": "Claude (Claude Code session; changed sentences on the serial copies compared side by side with the Japanese source)",
+      "source_sha256": "290d616f365477ec0f8d188b18e7a9449fc88289b5fbb83fb5e7783e6c697619",
+      "target_sha256": "c5f2cf8fa5931ede37302364d88347e106dcb6d8387d67fde993d534b193a4b2",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/creep/figs/profile.png",
@@ -6071,11 +6071,11 @@
     {
       "source": "test/creep/figs/result_hstar.png",
       "target": "test/creep/en/figs/result_hstar.png",
-      "source_sha256": "797170cb67907db49f966f0d1f643c1c0147cd31942457c23738ed930491014c",
-      "target_sha256": "fcb333e8b3967c99b36625854bfe4c20886fec04b1577c1a2046f9921061c254",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "134cb73e1aa607f7ce6adbdd362772f24946e3d04115c88fe31af914152c5b6f",
+      "target_sha256": "a83722c99f5c0b838daee55871a56638f8cd49e2e04d07eaa39534b43f08cb03",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/creep/figs/setup.png",
@@ -6269,29 +6269,29 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "efcc0e8c420a058ff561c9b70f8d33c9a1ef4376cda63b03e11c1eaca0b4a465",
-      "target_sha256": "0923a54ad5697d673c26af1b99ee785df67e2f6be824f0220eab32cbf6f65a78",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "18e54c61899f6eed058b2f97ed271621eb6c80f52b821f7ee3918315f87054e8",
+      "target_sha256": "bc6fcd834f70783235783d6a615e81b00f7062b8104d6ac57e412962e0fee2c1",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/dbmix/figs/result_checks.png",
       "target": "test/dbmix/en/figs/result_checks.png",
-      "source_sha256": "6015fc0d18ac7d51c0841593e9932a11c6d54f754344def3ea4a2acec89f8f50",
-      "target_sha256": "e115eb1f9e63b8a1d97025021257ccac0e2ffe5caa859f0ef2526187fb37a206",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "2cf44716e6822d1bcadc6148c18ad9b4962fea64eeb1971f4dd23e59c36e3a5d",
+      "target_sha256": "fdd40fa1b7ff30051226072614a90038b1311f98a72be4612f4e00a5e2b7a378",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/dbmix/figs/result_maps.png",
       "target": "test/dbmix/en/figs/result_maps.png",
-      "source_sha256": "0fa036a1b38232712cd86392cfb7bb876db108c08f6213b155882068a5fab285",
-      "target_sha256": "e8bc8ecf01e6040f6444f23c6aa401a9c38e2ccc273824f2bf393a83ae2fdacf",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "0b332242e2068629cc20fd519ba97d63ee77fbdd647c90005925af0855b35259",
+      "target_sha256": "9bc7ff5a790a847678e021d588412120ddbb781296e93f9ab5c899b4c71175dc",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/dbmix/figs/result_select.png",
@@ -6341,20 +6341,20 @@
     {
       "source": "test/dbrock/README.md",
       "target": "test/dbrock/en/README.md",
-      "source_sha256": "5cbb2c67dc869c4cec8d5b2a3c6fee96d1fd49748322bffcc3360835b3072569",
-      "target_sha256": "84337c6b809a3271be7da4799a6ded01e72aff4d0c2ec0931dabfa2607f75582",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "a35ecc50632425cba321141d9233e40c03dcdb222dd939a79c2576de72b86c85",
+      "target_sha256": "388574255ab76e834d378bc8914a6868a9a5c4f26a275c6f480f3939d1cc2f39",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/dbrock/figs/result.png",
       "target": "test/dbrock/en/figs/result.png",
-      "source_sha256": "f4a3c4922b61ce5383c1c9e5e4317c23ef2010efea7c3bbeb746031a4214e7cd",
-      "target_sha256": "154a7259bbedc7e39d60135fe5ab225e58129ada01e3cb74c48ff56efdf8cadb",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "cefcfe282bbd8b3fc53e4e302d4cb6f029e84fb384b3add16e8f31292b1319b5",
+      "target_sha256": "33c566bac3ea557f55880d87ff09394e0d7b06f308fb588ded69296ba8718aa6",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/dbrock/figs/setup.png",
@@ -6395,29 +6395,29 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "b4368a78cd24d67b461ad4eb2e294cbf658c504450bd40cd3a7af4ec0bb2ae72",
-      "target_sha256": "9b920e78f1d16711a39a25b5349f6fd05538d9d22831772c839ebeac2d811933",
-      "reviewer": "Updated by the main session to reword check (3) of test/debris (deposition or arrival from column 30, where the slope eases); ja/en compared",
+      "source_sha256": "c03c4084bc18217ed96fc21c95c638c90733f7c9a0f0340bd84c59c565a7dc38",
+      "target_sha256": "47585d0b0f90731fd6f4659d6b0274165b3a1c3364e1e5dbc471dd335ecd8cf6",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/debris/figs/eq.png",
       "target": "test/debris/en/figs/eq.png",
-      "source_sha256": "1bd13600f45033f4fed2915de3bdd3e01f0a7a75dd1b6f2be9be44536b76392f",
-      "target_sha256": "c12ad28fd52706a304ca5eeaa22b7719202154d243a2b297dd7792a80c366c01",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "e9d22ed005484257e621d0df7f0018d12b957ac0a751016c56d790e4840a7923",
+      "target_sha256": "c7a4b7e0d045f023253d805c7761fc6be276aca4c72a922856815dcf4708a75b",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/debris/figs/ledger.png",
       "target": "test/debris/en/figs/ledger.png",
-      "source_sha256": "d2dd85f0a44e024a6e4ccba015bca6e218a3fa3bdfa4a5784dff7172a6cde404",
-      "target_sha256": "76764ef3a7fe23aa3021740082dc43dbc58ac1b7eafce594d830a221fee35732",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "f66940c019069890171f1060105e79f6596cf9088a1cb1970bf2667b6f5ee75d",
+      "target_sha256": "38c39d4a1a7eb520f264f99834f3ccdd0437bf4317baa7a9db19b83b4278ca38",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/debris/figs/map.png",
@@ -6440,11 +6440,11 @@
     {
       "source": "test/debris/figs/rate.png",
       "target": "test/debris/en/figs/rate.png",
-      "source_sha256": "aab1544eac09ce74dc729fa491c7e3f1637fa466f065b167693cf55764a76d99",
-      "target_sha256": "5c48a0a41c99dfe0444afe09252d246f36845220be65d32ed431cf5da37c623a",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "50140fa3b0b08b31bf13710a9f5dfee0c6a9acaf04e1b7ff575078173aa7587f",
+      "target_sha256": "fa088f3e5ae489f67a861c3d0b47eff7e3059114dde73f5d596c8352b1bf9116",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/debris/figs/setup.png",
@@ -6512,11 +6512,11 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "61d56df94a4a250d04e046a61563b26b4b1861743d7bdd0947248ca97888d9f9",
-      "target_sha256": "3bab9e969761bdab04c16ba0b795bd350ba9d915e3894ffc3a54cd3ea89665d7",
-      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
+      "source_sha256": "bec23728978eb50ba39e3208a223a45c6c7620919f892649f78e903bc7273be0",
+      "target_sha256": "7260f9888cb6b572471d61bfbdd550b2821b146bcb35bc2c8bae2c44e4ae8f9f",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/driftwood/figs/driftwood.png",
@@ -6656,20 +6656,20 @@
     {
       "source": "test/fluvial/README.md",
       "target": "test/fluvial/en/README.md",
-      "source_sha256": "d0bee6dd7049e91bfa28f9fca3f74b0e5fae6ae0486d1909e011d0f33e80d1b6",
-      "target_sha256": "5460e9c591c48e8d0567a038b9bc946674986fd797d658db664525b664255862",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "ec9bf58691b015b996e0192a87463f61929671444c3e37aa0205b4764d6946d2",
+      "target_sha256": "b5531908b08e401e3aa599eb4213060117c78094bbbd900e654a45234fac7573",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/fluvial/figs/fluvial.png",
       "target": "test/fluvial/en/figs/fluvial.png",
-      "source_sha256": "941f3739191bdf69600db7cb2ad8c368be339ea60c82d792204e2f9808e606e0",
-      "target_sha256": "0848514b3d8279b0d9ffe1c7a0d7a67c53c5c0781e1f099074976ed23cb58e5f",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "9a1e6f892b3dc220d61bb2adf735fd149f46c8c6600d55988d02174912279139",
+      "target_sha256": "c5a67a1a2b49efb75c7923aa52c76843cb202ac12df95466b559147eef338c91",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/fluvial/figs/setup.png",
@@ -6683,11 +6683,11 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "f8b2b7be95f40b689618f9d499f666c9349898780e76207038d2d8732d463642",
-      "target_sha256": "6789bc9035f2f5912359565cdcd9ae05ff4d3aea42afacd42683f18bb5e7482a",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "d9ab0e8087b5d80cbeb1c0e6d9b41d59c903a568609acb8781b8c4a84bcf970e",
+      "target_sha256": "2de0efcc2e97c8140a29df31dcd4801ef20e98f981cbecb72c4711aec147debf",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/fluvroute/figs/result_cross.png",
@@ -6701,11 +6701,11 @@
     {
       "source": "test/fluvroute/figs/result_uni_box.png",
       "target": "test/fluvroute/en/figs/result_uni_box.png",
-      "source_sha256": "a1ca503ba0314bc22600ae4bcd3ad10708fc660873f9f826c77ad78de02a113d",
-      "target_sha256": "24a54978bbb55f9cfeaadc9a5928fac0dda1e48bca52b031e17de390ba815b82",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "204dc627fdfd185852eeef051f9c52e77dfb0aee96e365e6cde7239394326606",
+      "target_sha256": "21ad46305aa4c6be293230b8fba1cd89e98372d6f7b77cf071845e5d50f278e2",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/fluvroute/figs/setup.png",
@@ -6755,20 +6755,20 @@
     {
       "source": "test/freshlens/figs/freshlens.png",
       "target": "test/freshlens/en/figs/freshlens.png",
-      "source_sha256": "1e394311d932e7df83377bcc304f91243148a81aa3637f10f3f97c56e3900a4d",
-      "target_sha256": "afb602b9cc270d3672b9718c1538a7e7c0bb96c96a6026b18fbf2048ccfb93c8",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "41ddf51b3b046df26068e79d770e5136a8e0e5ad3e10dc89b560f59526b824de",
+      "target_sha256": "63dc5fb9aae56255793543822c975e4d82022ce1fd4ea4073d02164123df5610",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/freshlens/figs/freshlens_detail.png",
       "target": "test/freshlens/en/figs/freshlens_detail.png",
-      "source_sha256": "cc62cea1be8578e76d82bcd4ca149f332425d29d93d66e8eeef9eae73224546c",
-      "target_sha256": "94bd44a64fbe567622a26f481571837490accf3622967c5d6ba7418efbab58e1",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "3faae6c38134d01a454ab7e8868c7aee23c9087d64f3c4bba2cc6dc50efef084",
+      "target_sha256": "009c51d341c2a919cdb7d75447cae72d80a66a0e4b7c221078966b8d30903bf5",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/freshlens/figs/setup.png",
@@ -6809,11 +6809,11 @@
     {
       "source": "test/glacier/README.md",
       "target": "test/glacier/en/README.md",
-      "source_sha256": "8766d4d84922fb52ce365f65123104e1fbb1d4d61aefeb79017064d8ae6289c3",
-      "target_sha256": "175e0872bf833afe550f5eabe8d38eefae4718e058cfa8cafe4fa7befedf2380",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "40c7de65a615362a000a1467e1893da9abd69267215e389f052fe4f12437de4b",
+      "target_sha256": "b98050e65f708b707387960cccd1336a77d8fb13988f70167a8442fac7ef8cc7",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/glacier/figs/avalanche.png",
@@ -6845,11 +6845,11 @@
     {
       "source": "test/glacier/figs/halfar.png",
       "target": "test/glacier/en/figs/halfar.png",
-      "source_sha256": "9f5e7563aafaa466c83334605c4d64c9df5a3eec6dbec365334b91423279f31a",
-      "target_sha256": "65a0399290592e1a9cba47e2d8a841555bf5184eab5132d2a1e92d2298441a18",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "b5a8914c4906274eb41428e2bf775af30fa71aca83c348a03656c629a67cba35",
+      "target_sha256": "3de5badbf3cbc3bea19e232bcb6f523d431074abeec9dec7345b038cd15ba60d",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/glacier/figs/lc.png",
@@ -6926,20 +6926,20 @@
     {
       "source": "test/gvsed/README.md",
       "target": "test/gvsed/en/README.md",
-      "source_sha256": "77f8ccddd03d218e41fb1e52b3262dc01425d312185d5ab7b255c42cbc8ddbdc",
-      "target_sha256": "c80b3d9595c8516baa4469d1726f634cf95a76121f5d3efd479275fa9d30a6b8",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "dab191c17da47708c533064316fdbb45e93dd8a9d98afb95f5694b152437666b",
+      "target_sha256": "68cf1ea84bb1066336207f6c693fc62d081c1f1bdddcc62f0e87b653cfb4233d",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/gvsed/figs/result_budget.png",
       "target": "test/gvsed/en/figs/result_budget.png",
-      "source_sha256": "12f037ee3456e0c7d59fec35b4cc47e1260993a4047efb044fc9d3d53f0c9c68",
-      "target_sha256": "b6d767b19d603c0cb267bb5d2144ea8af27e92f2f7110e13b62c9fbf1ab01754",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "98313ae2b5bdef4274f55d0563af4791afd40f8644a2d90f129201568979bed1",
+      "target_sha256": "8a813dc13fe414821ba6f02fb6aa42d2061bea78264696178480290f7b74fe07",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/gvsed/figs/result_maps.png",
@@ -7160,11 +7160,11 @@
     {
       "source": "test/gwsill/figs/gwsill.png",
       "target": "test/gwsill/en/figs/gwsill.png",
-      "source_sha256": "2a6e8a9629319ce3c26d4a94b16ec478363c910d0588f1fa3dcba513c8f2240c",
-      "target_sha256": "084ab099bea258b084d6a8cf1656dd5118e27b61d6e9485a47d1ae5f28e2d9fa",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "7fc242158b3cbc67cae6e5b833dbf7508ba29cf3f152cbc1c4ac0ab1d823ed34",
+      "target_sha256": "d31cdce4ea23b9be49ff770e15ba69174ccc4aeb3fb7d716f4776157f830aa1a",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/gwsill/figs/setup.png",
@@ -7304,11 +7304,11 @@
     {
       "source": "test/hillsoil/README.md",
       "target": "test/hillsoil/en/README.md",
-      "source_sha256": "be207aba9581b27b65d1218cdac0c474885448a6d8e21c86c3a474bfff796300",
-      "target_sha256": "6548f7a01a1cabc57b453b7ea4762f73db4a7f49aeed49af35b91d1a55968edf",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "a93891ade76998253583e09061b80f59e0b243563024ebbc44a7f5164d05c364",
+      "target_sha256": "791d7555a7862f9a03a4c7f5f86452faca9e2e8f6ca756a741eedd270b5e4931",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/hillsoil/figs/result_c2.png",
@@ -7322,11 +7322,11 @@
     {
       "source": "test/hillsoil/figs/result_w1.png",
       "target": "test/hillsoil/en/figs/result_w1.png",
-      "source_sha256": "85dd62b460ca927252276cb26d5c28cc10272458530b4d37b9e7609264fa5c43",
-      "target_sha256": "612d48e5be3e88b140992470cfedbe44e9c0c208e11679ba96def8cb2a3047f1",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "2b4e5e3c300225d1a1c7b5c99bc1139c113d7a30c8d0252ec70074fea74d48f7",
+      "target_sha256": "2962422cc2c473122449f2d86dac598f0b4856fab85bd4031f69e400ed5a2bdc",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/hillsoil/figs/setup.png",
@@ -7367,20 +7367,20 @@
     {
       "source": "test/inflowadv/README.md",
       "target": "test/inflowadv/en/README.md",
-      "source_sha256": "40bf62227cf6e07c4fb8130150d076e4c0033e33867e03f99877c861a9debc6f",
-      "target_sha256": "f6cf7b196248db2308730536b7ea723f1bb210a4b8a53b650f1f3fc0caa07c3f",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, and the figures compared side by side)",
+      "source_sha256": "45459c0278c94e2dd48f06ced1c07e08dd8f9a7b37bfbb1fcf68b97e0107ef00",
+      "target_sha256": "bac38ad0bf899f1ded22ff3f90d07f1ffe3a0b829a98344ffd3b71b7caf39077",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/inflowadv/figs/result.png",
       "target": "test/inflowadv/en/figs/result.png",
-      "source_sha256": "a075d32b3cd98a2c830b2598c46590a5d124558abe490e797573ce6a703581be",
-      "target_sha256": "123db0a61a20c96e64f7841325f95c28f1997b3e4f5a6fa752289045c5a5c675",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "source_sha256": "e244e39b63245ac56abdcac262273f7a3027d1fa887bca3b180a77d0f12d8029",
+      "target_sha256": "d6092a635e9d4fb46c09bf1d777f3fade06a34a968885b5a4294a0094c5c955e",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/inflowadv/figs/setup.png",
@@ -7421,29 +7421,29 @@
     {
       "source": "test/lava/README.md",
       "target": "test/lava/en/README.md",
-      "source_sha256": "5f7f925b9dbb25dcd535f57b35ac402a1d31d1f97bf73cd4242c7f0db113b7d0",
-      "target_sha256": "b9368d0e9a05937b330c2ae2774fe00dadbaa849918aa28a5eac8a5549597f7c",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "af7c6c354b4bd5bf342c6a05710a873fa23d1ed1e43a24216080e5c67ea10f96",
+      "target_sha256": "d206d56e3dc8eecad2ff8f57d6dbf1516d26bdeb7e50bf8e49c2ff9b66ceaa82",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/lava/figs/chan.png",
       "target": "test/lava/en/figs/chan.png",
-      "source_sha256": "40d21caabe8caf249df3f306262c4d2294e10d031776d94fa05bdc3d70bd3a14",
-      "target_sha256": "73879da97bd244d682e73ed60baf8d450ace51950a40c095dedcbef9300e6bca",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "1a3128825729e83489742db7de887b714224b1d0b801c58c17fc43ec2129688b",
+      "target_sha256": "fd6271f6e95f03494c563018614a7563e95b0996cd8ff42614cc53a3af9feb60",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/lava/figs/lava.png",
       "target": "test/lava/en/figs/lava.png",
-      "source_sha256": "567033bd98d66b11f5c8493d026e72e2407610abb1b601321bf15bbb188e1ae3",
-      "target_sha256": "215fcbfb5d65893ebc2f04351ac9acbf1c1c5f54b6e7b9aeaa55f251f43c943d",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "13bca90d435564b8bbec7e27e6ad6b1742fd6779c40d9ac0919551d47f728409",
+      "target_sha256": "23d9dbd9ac3afd360b36fbad00beb3e6227d2974383ca2622b435183082f7dce",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/lava/figs/setup.png",
@@ -7466,29 +7466,29 @@
     {
       "source": "test/lava/figs/temp.png",
       "target": "test/lava/en/figs/temp.png",
-      "source_sha256": "9fceabccef1b4dc2cb1cbbcea40b299f7180cb76e4bb8cc9a50e99043139b9f6",
-      "target_sha256": "37a122425f0ffaedd6b9ab26963053ac968f5ec0f5905e0b842d5f7f49eb7dd3",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "fef644eff42e21d001d3460e0a379c4bf73c8c51cc6f39db4fcf135f4e244303",
+      "target_sha256": "d247ae47e36a892cdb40cbafdcef83a22e2a05a1dbfb6e4a8b11158a91690b9b",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "b05ebde3b4c753f374bf789fff1c98817218d759ad24d65caecbc0265299677a",
-      "target_sha256": "aa99f2032e227fa1c8bef4e83a43be1459524d429f031a2302f36c05eb97bf2a",
-      "reviewer": "Claude (Claude Code session; passages on the two time-centered configurations wave_tc and nhtc (summary, configuration table, theory paragraph, items and count of the checks, result rows, notes, limits, run time, related documents) and the refreshed values of the nh row compared sentence by sentence with the Japanese master; numbers cross-checked)",
+      "source_sha256": "66a979183d1cbc40b4cccdab5514d7958b8d49e815e5c4110b14c9ba8076e83f",
+      "target_sha256": "05164659a607949f78318b44ee50fc300a5b9197693202f80eacf691984fbdc8",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/nest_identity/figs/result.png",
       "target": "test/nest_identity/en/figs/result.png",
-      "source_sha256": "fc92a37b7ed9771845798ef997fbcc2e988261f0d07b6a9450f6847756bff669",
-      "target_sha256": "a712f553ca048a9f63cc5536a291b90697c75109e6670d65c529aeecd2275ae7",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results with the nhtc curve added to panel (d); viewed the two images: same data and layout, labels translated)",
+      "source_sha256": "0282a328a89aa5bc5ac7d5c8847fde213d7e9f453042ecbff3eb6a3d3722b387",
+      "target_sha256": "1e727d862a9a1fcba38fa8bc3d12082de82187f4f3b3369a04396f7d35e402fb",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/nest_identity/figs/setup.png",
@@ -7502,9 +7502,9 @@
     {
       "source": "test/nest_twin/README.md",
       "target": "test/nest_twin/en/README.md",
-      "source_sha256": "ae8d2bec638bf098a879e77278885e7d54dc86ab5eca03fb169fe6738f76e098",
-      "target_sha256": "b88c6f98d61989ff5559e96b0c5a610576a31389e1a7a9e538cdb016b2040de0",
-      "reviewer": "Claude (Claude Code session; the changed sentence on the CI run of Check_modstate.py compared side by side with the Japanese source)",
+      "source_sha256": "645c015840660679c5ba689f50deefa6508c1580288cb14873e81f606a1e1877",
+      "target_sha256": "10b55023f1f8305a7d08018a6043dd18ac50b845993a4c712087f4204dd2362f",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },
@@ -7988,20 +7988,20 @@
     {
       "source": "test/repose/README.md",
       "target": "test/repose/en/README.md",
-      "source_sha256": "5c3935aca57e5f1a476bb43482bf9e247f8e59bb25d7ba292ac21ad693545798",
-      "target_sha256": "65f7f60b793d10ecddc1dba0c8e57454437917265ccaaafa3e9464f22c41a1a6",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "c6ced29e9af381214f391174a3db700e57aba96b1af33fe5f1499f4f64031b67",
+      "target_sha256": "8bbbaafa35a0713f4e41e5cde66692291148811f337f173b145d52fffd06c074",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/repose/figs/result.png",
       "target": "test/repose/en/figs/result.png",
-      "source_sha256": "c4e52eb67c00a39b01d272251f5e045c0c084187eaba32deddda12d0c7b81c31",
-      "target_sha256": "df9aee9cd455e33ffe692824e6dabc731c6d7ca8dbe3acf26b2dcddd69584b96",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "e3e33bf5309db8439e79c0a198909ee128009bc3990dd52d44e1d4df142922db",
+      "target_sha256": "4afc89c72f564bba84724c3b8a88aeee008d8142d30c414a3ef50f83dcfe312b",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/repose/figs/setup.png",
@@ -8042,11 +8042,11 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "d1779da7f4e8da7a0305ad65183c0dcaf1dde4c674e2a81225ea3c1cf77a1ffe",
-      "target_sha256": "0d3f82edd62334a47305b02e3d54820fed9a98f807f1dd3f2737b6bfa87c80cd",
-      "reviewer": "Claude (Claude Code session; changed sentence on the skipped serial comparison compared side by side with the Japanese source)",
+      "source_sha256": "e43e7caef8817a61bd0d61352b7c287380aa8e02bae4873bbeff277945f1eb8d",
+      "target_sha256": "a2fd268229236c15d0686a38828356019b8aac9b8eb1df065f3a1cfc3d7986ae",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/rockfall/figs/rockfall.png",
@@ -8141,29 +8141,29 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "341bb3961089ab3e04310d38f2d868099a2dab0690fcf701cacf8765ac309be5",
-      "target_sha256": "5996829e18cddf6a50867f7cf9ff7d41cc890c37ce645ee151eaf3aa95ec2ad4",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "c086917b892368a92b677177b57943273b7bb010e9947c92ff464a2da8d8f489",
+      "target_sha256": "9953bbc71fa8106937590dd60ba16e558b04814027796253427b8cfc71f4bb9a",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/saltledger/figs/result.png",
       "target": "test/saltledger/en/figs/result.png",
-      "source_sha256": "5c2f61823c63820a29137f8441951d2e09ba46bc8891033f11df9e7283b60e97",
-      "target_sha256": "9da59900cfbb2ea3c6857c762c9e86d40caadca57698b91d4fac66bfdbec7a28",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "c010a4abff47d0343e306364b6b3a5169d8cafdf67994648890ec8d9bc08a9a9",
+      "target_sha256": "51240eea15cc579bb8811f30ab3aade8be3b11db6297901b1dfc6168f2c59e65",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/saltledger/figs/result_exch.png",
       "target": "test/saltledger/en/figs/result_exch.png",
-      "source_sha256": "4ee2b61dcc944baf29ab18c80aa3ab8d9c3389446b26f9a6ccb323e511a2307e",
-      "target_sha256": "cf01afc166de015adf824a3b108effb5824c2d023b34dfca9c889aa2802199c4",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "aaed7fbbbee379a24162c85b7858f79a1326c32e7df5244f34b89fb42839b1f6",
+      "target_sha256": "ca87f9baffa036f2b5b15d4d9a929b61f102c35b0828894b88a4d9db81de7fc7",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/saltledger/figs/setup.png",
@@ -8213,20 +8213,20 @@
     {
       "source": "test/sedinflow/README.md",
       "target": "test/sedinflow/en/README.md",
-      "source_sha256": "b8be01501988ddbfa003470003c4161bafd029814fcfa664dafb7e36cc1934cd",
-      "target_sha256": "27d0c8ead2e4a1597f26b50933138fb2a2de599ed0667d1077d07649cf35b2c1",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "c1b6652fad3e6723f660600b0404bc0b6132025437cab3002751db99ad435478",
+      "target_sha256": "a8cf7e8b14008ce117c79a458e839f3c9cdaf749b849c3c355afa03313206e7c",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/sedinflow/figs/sedinflow.png",
       "target": "test/sedinflow/en/figs/sedinflow.png",
-      "source_sha256": "33e19110724a450cd066c38e87416f74ff1d83088dc6f5fde2134dedbd813b21",
-      "target_sha256": "52db8b653232c44f1459e57f32f06872942187b21e92256cb1306555e965e371",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "5185bb0332c646cfa73019943558c963fbb56e0671335a86a461eb3f68e2a694",
+      "target_sha256": "78aa9a002bfc07173bac42253874ebd123b486d5b98798ff14d2ab2c0b6f03df",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/sedinflow/figs/setup.png",
@@ -8303,11 +8303,11 @@
     {
       "source": "test/slide/README.md",
       "target": "test/slide/en/README.md",
-      "source_sha256": "d2d345874ff21a60ede0bff83a9d8d63e537bd8c54a350b4a74d94e001582377",
-      "target_sha256": "f42985a1dfa0f577dc9fb3a551f77c49aec9831811937d3e3b9277eb7298d971",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "229352bf725002f53eebf1238986005987db29af1da47761e19b3d8e8f785eed",
+      "target_sha256": "2a2a64d3c4f0c89f530709d4435142d844dcea6add127fe6dd9806f6caf215e5",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/slide/figs/fslide.png",
@@ -8321,11 +8321,11 @@
     {
       "source": "test/slide/figs/release.png",
       "target": "test/slide/en/figs/release.png",
-      "source_sha256": "cce38d56e7a76f71fb3bcb7b3c04e61908ebef43eecde76db2e35602d208be3c",
-      "target_sha256": "7e9b8c32e82f27802ae983bb1cae25c0cbd8708f8cffbae118d7373e75770a98",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "4bcff72af1a05e87df189c2f4de27abb4dee78498179d26bcb9b475d7bbad782",
+      "target_sha256": "f28392e4803c6e930972dc40616e34ca4ae2aef87f1d1211851e9c2c047f194c",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/slide/figs/selectors.png",
@@ -8483,11 +8483,11 @@
     {
       "source": "test/splashslide/README.md",
       "target": "test/splashslide/en/README.md",
-      "source_sha256": "e1c33e2f07163e6753b7811045c0365cca48bd00d3c1e6dbaa028f2856c6cee4",
-      "target_sha256": "f6111eb81ec27be8e7fd3478cdd5cda91e2a7c9330d206c4b27d27e2c3c191e2",
-      "reviewer": "Updated by the main session for checks (1)(2) on the initial cliff-face columns, (2) <= 1.05 (developer.md 48.10); numbers traced to Fig.py and Check output, ja/en compared line by line",
+      "source_sha256": "5325f77f53a27a0854abd2ee0274e7a6d8d9b4816fe1bf2725cb4f7e1129a349",
+      "target_sha256": "adadcce3168924f026b69032c989547da167ff7eed2b6d1863d7e3376f56d05f",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/splashslide/figs/setup.png",
@@ -8501,11 +8501,11 @@
     {
       "source": "test/splashslide/figs/splashslide.png",
       "target": "test/splashslide/en/figs/splashslide.png",
-      "source_sha256": "3b2c08f484e32599dbf85531ca0011841e9c433606e95c0a1a23cb10aacac00b",
-      "target_sha256": "c3219561c3590a25e3bc98903ee4f718b28408eb928a93d4a33fb3bd50746269",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "60acc5d0a7a5afb2ae716cd78adbcfc20cea840445a0094b0c4a95669dd4c92b",
+      "target_sha256": "30db5755172f4df1caa630e78c8e4df128f839752d48c4f1a4d0a4c1411294aa",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/splashstrata/README.md",
@@ -8537,20 +8537,20 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "2184da3790d932f933df765024a47fcd1d43970d6f73eb2f43b94d48c7163e7c",
-      "target_sha256": "912b83867d40fad858ad993003f215e3c634691210847437f283ec3358b1a96d",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, and the figures compared side by side)",
+      "source_sha256": "5a759dd1c5c9265ee52dd0a10a34c37aa9be7ce91e91c71c1264421dcbce351c",
+      "target_sha256": "f344fd1c580403d51ed489445b4eb2f2b934c412391ef7edbd66f6459b5fc42b",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/stageside/figs/result.png",
       "target": "test/stageside/en/figs/result.png",
-      "source_sha256": "cc69e506f94694d22d6577fc567580048c925432af2069d421466f0a9c819565",
-      "target_sha256": "010bcf4dfc4ba873adee105f9dc855cfb6837fc4ba5d6708c5bba5d7690ce87d",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "source_sha256": "ff7eb19e2f773e111526732c7536b6342daf36a32fbcea3fb82d52e1a09e35a7",
+      "target_sha256": "a5af064338afffee1fdf409494c4b175dfc45b0d2a04f679bd05d12a420cfda4",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/stageside/figs/setup.png",
@@ -8582,11 +8582,11 @@
     {
       "source": "test/stairbank/figs/result_series.png",
       "target": "test/stairbank/en/figs/result_series.png",
-      "source_sha256": "49d78366515e6a6fc89180d3dd26bb21148366da871918e782ecb33b5e18b2f0",
-      "target_sha256": "aa4a1dc4073e8b254e3d646b880693b879eecf277be2c31043b67dbf297f6683",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "source_sha256": "a5905b1af96171d4a584daf6c5a6afa8a2b821f9e015e46b4d4ab2491898f9fe",
+      "target_sha256": "507dd939f680f4bd7a682f46904292324f2bb0d7756254820db5e7dc8ee2111e",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/stairbank/figs/setup.png",
@@ -8636,11 +8636,11 @@
     {
       "source": "test/stencil9/README.md",
       "target": "test/stencil9/en/README.md",
-      "source_sha256": "ad9f6aedaea4ea8aa5bbb8ea074f1913181bdf6bb5054f713a932dd702ca77b1",
-      "target_sha256": "57e37292d5082880b816c8529345b3689e904e70e45640c3f0d9975952bda0b8",
-      "reviewer": "Claude (Claude Code session; changed sentence on the skipped serial comparison compared side by side with the Japanese source)",
+      "source_sha256": "7ccc058ec5d7f156e256bee5cd0990a82800525a99a5382815cd9b3b62f6f0ed",
+      "target_sha256": "c299fd07a8aff3ed5e9995c87d869b0010b46d09b88f7a4517caeeff551dab56",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/stencil9/figs/setup.png",
@@ -8654,11 +8654,11 @@
     {
       "source": "test/stencil9/figs/stencil9.png",
       "target": "test/stencil9/en/figs/stencil9.png",
-      "source_sha256": "0caff7d1623aef4d0c7bdc60f37bd86743e8d96d2c7bc9bcce0d5208622b2c43",
-      "target_sha256": "9f392d349ebfcf838c9a41c5e57373add1ae2f4a9f3e92726e22890079104860",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "4021ae3a83d93e516c1e5811130fbcd8a4adb6e7a4cb61d07bb883fc2af53bac",
+      "target_sha256": "693f191e1103435d3e9158e33217d38c51074047ca49a1ab0123c05890654ad2",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/stg/README.md",
@@ -8717,20 +8717,20 @@
     {
       "source": "test/suspend/README.md",
       "target": "test/suspend/en/README.md",
-      "source_sha256": "fbfa62c0e87fb01a03835626bd8ab2a09b9e0cf133d4f72baa4ceff470aad895",
-      "target_sha256": "aadd7a00690771a4d1f675c6b850dd2137db9c2526bdd443838ace20ace1608b",
-      "reviewer": "Updated by the main session: the equilibrium check of test/suspend now includes the slope-shear factor in tau* (developer.md 19.14); ja/en compared",
+      "source_sha256": "957e9f476ea1f3a8c747dc99fcd26277386a31665a11cdc48b0b91bcab2478bb",
+      "target_sha256": "7d636c3c656ab2c82b16f3b6fd26be5cfda1d09a2eb0ceb8f27b9b4e38130878",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/suspend/figs/result_eq.png",
       "target": "test/suspend/en/figs/result_eq.png",
-      "source_sha256": "3939a2b4c2356770740febbada17f60e1febed0f1f2b1e317eb5f5f9930917ac",
-      "target_sha256": "9929934d6cdd8be03ab0c4d7b9e94a23ebefc269b4ea70add2362317027458d8",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "b534c97535b0eb078406a8d09682007103a019eece525b76e17b99b91a24437d",
+      "target_sha256": "eca351dc3aa420d0a670442f8a09581cc1e82cc843a96e5381959931e46de942",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/suspend/figs/setup.png",
@@ -8744,11 +8744,11 @@
     {
       "source": "test/suspend/figs/suspend.png",
       "target": "test/suspend/en/figs/suspend.png",
-      "source_sha256": "ffbff9a5cd78d000bf6bd80483b7564101d1e73b3c3e33bde2a7756ffb0b6420",
-      "target_sha256": "0e3f9382b77551e04e7f0f0f1bfa6ecdc893ee60d5aa8991fc1fd646bcb5b391",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "1ad9d323411d6d4ce306aaa9e26068602c737078432c7800447728cd6f7122de",
+      "target_sha256": "c4bf27ad87a5ce62162153d41b2b8e4cff4fd2dc735aac98b65b8c77fa07e24c",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/swi/README.md",
@@ -8933,11 +8933,11 @@
     {
       "source": "test/uniflow/figs/result.png",
       "target": "test/uniflow/en/figs/result.png",
-      "source_sha256": "0d0d38ad00cb1ec610f704aef9ed211b6218b179cc0b923dcb75d3641075c3c4",
-      "target_sha256": "e23901a228aef54121fe3273e37a2aa3dafbe431957a730033b4974f1b1a11ca",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "89eda392e0ac666db110102ee1fd2b492f1b705095bdb9c5a7c59a7107038365",
+      "target_sha256": "063bf97a9ba4fcae2e4f9d9a96d3e135501c20aae59fd7d9c4613e68514047d1",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/uniflow/figs/setup.png",
@@ -8978,20 +8978,20 @@
     {
       "source": "test/vchannel/figs/vchannel.png",
       "target": "test/vchannel/en/figs/vchannel.png",
-      "source_sha256": "91087fda811000a7189a776c9b786d37e211a9ac96a07df07261e8a9cad032b5",
-      "target_sha256": "7661f6a18d8056dd6684a76d1ae75f0799f895bf7bea06c0728fcb18b4a9633b",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated)",
+      "source_sha256": "2f455e20cfa9c80920822d3220aaceafd814da16685b11c3a9d87833915164a8",
+      "target_sha256": "8f925d76cce6532d7b390b76f57b037c8fad8cc0924d2eaae9395aa38ad6b904",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/volcano/README.md",
       "target": "test/volcano/en/README.md",
-      "source_sha256": "1b9543013dbf25536a64c7ad9ec0886ba35ec17f2ae51c2f616b173a7bb36de6",
-      "target_sha256": "eca769664d3b28ff6a9a4c5b63cc4913112e05d77b866b713bbd7446bfbe1003",
-      "reviewer": "Claude (Claude Code session; configuration 1 now runs with the default 8 directions: summary, setup table and figure caption, item values, bullets and the 4-neighbour limitation updated; both files compared)",
+      "source_sha256": "61ff0426afcc61e4a99187a9769c8a3d3a563d4c3428452bd885a9b9b1915afd",
+      "target_sha256": "da8c2a03317f8adce8bfe99e6df858f4e8f8ea644b815fe1fb2e36199deb43a3",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/volcano/figs/setup.png",
@@ -9005,20 +9005,20 @@
     {
       "source": "test/volcano/figs/tauy.png",
       "target": "test/volcano/en/figs/tauy.png",
-      "source_sha256": "f9f711a64a7a1aee18cbd61d8c51ab3a30a9e4b098b647ca09b283b6613df855",
-      "target_sha256": "d91381a9753b09cce9990a069a993b036782f7995745e0df3d71b9d5b5923d9b",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "9b2d61207924edd092fd2392ef391aeb4cb882932b8f0caf80e97b69a4755e26",
+      "target_sha256": "8c1cf0ddc90cc2d773c0193f95c4ee29abb387092282c3b8fc26cb8a3e2dad85",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/volcano/figs/voellmy.png",
       "target": "test/volcano/en/figs/voellmy.png",
-      "source_sha256": "a05e89df074d125038514327d61318860208d1d0d0fad34a8075c542d39ef1ec",
-      "target_sha256": "66127bf580953aa5e97cea17e04a7a5a52c34b978221e56b1bdad478206bfbac",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "b1a8e79820bc8bf2bb16d70ac705a639480ea298633d52bbc9557135fcee0b1b",
+      "target_sha256": "f0a36078b54af13e084a33f5b42a755e6e310731677d4133fa9753aed9a2cbd3",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/vshaped/README.md",
@@ -9374,11 +9374,11 @@
     {
       "source": "test/wetlw/README.md",
       "target": "test/wetlw/en/README.md",
-      "source_sha256": "b337fbb64938f6a3415098afcccccbe752b2e931a0ccab0583a74cd0a9503ae2",
-      "target_sha256": "bd921c5756ea3281cdc2aa8b5689c937f9fc331b89d72939ff83f132d226117a",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "38c7bab3f4729528f79dfc2ce243d24851912b53d439fb88ec2f89816afa3074",
+      "target_sha256": "0b8cc94950c0209b2cb2ffea106a5991f79239fae316a93e0dd3181368694f6d",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/wetlw/figs/setup.png",
@@ -9392,11 +9392,11 @@
     {
       "source": "test/wetlw/figs/wetlw.png",
       "target": "test/wetlw/en/figs/wetlw.png",
-      "source_sha256": "ebb710eba76a53e34a9790d3678bc9ab7fba2f4547ef79a71097308874226b76",
-      "target_sha256": "78c3e2db78644ea1cfdd2ff87af513f91e65d1d7cd9474bea6fb64fcaafcfba3",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "source_sha256": "e44fbdfd83f169e6611c4f62221b10bc0f27b68adbde021f095b936641704ebb",
+      "target_sha256": "5267f9a6acf95a3d37973e5a8eb0a7fb20af43556b13645c2c980eb4b32a5e1a",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/wfcurrent/README.md",
@@ -9608,11 +9608,11 @@
     {
       "source": "test/wfswash/README.md",
       "target": "test/wfswash/en/README.md",
-      "source_sha256": "5374f2a991ca7fa952d7840c25ef42633d4bfc3fd5f4cae0629d88f59670c5cb",
-      "target_sha256": "f6bea7cfd987e923a5b82324e5a45f5e8e5fa12567530ddc108abe476265a8d4",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "24e1a538141bd9dc7f6a044e3fb6361f45d5cc560f52dc7ceabed13b8f60a86b",
+      "target_sha256": "cee529bf32ad6c4c88543dd633b2cae5b0e38a886801bf37953eb3793463da54",
+      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/wfswash/figs/result_longshore.png",
@@ -9626,11 +9626,11 @@
     {
       "source": "test/wfswash/figs/result_profile.png",
       "target": "test/wfswash/en/figs/result_profile.png",
-      "source_sha256": "3cdc4889be12312b6e2d6f05d4709353ddd2be61d6ca93916b8e5d36f97974f1",
+      "source_sha256": "68f706c1ea44836d69e9d20a57821feabe044e1c85552f12ebe3a4d235578920",
       "target_sha256": "68e360893f926e22395846016bcbe64fd325de1c746af6438b1678623eb556e1",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
+      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/wfswash/figs/result_rate.png",

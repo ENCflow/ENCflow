@@ -8,7 +8,7 @@ When a segment inflow (`&list_bound_inflow`) is given a time series of sediment 
 discharge `inflow_qs`, sediment enters together with the water. This case pours a constant discharge and concentration
 for 8 seconds from the west edge into a dry, closed domain and checks that the total solids in the domain (suspended
 sediment plus bed change) equal the total inflowing sediment, "discharge × concentration × time", to machine precision
-(difference 3.5e-17 m³). The configuration given as sediment discharge is converted to the equivalent concentration and
+(difference −2.1e-17 m³). The configuration given as sediment discharge is converted to the equivalent concentration and
 gives the same result. Its use is described in the user's guide,
 [boundary conditions: segment inflow](../../../docs/en/users_guide/boundary.md#segment-inflow-list_bound_inflow).
 
@@ -95,8 +95,8 @@ the tolerance (grey, < 1e-9 m³). The water ledger is a reference value and is n
 
 | Quantity | Configuration 1 (concentration) | Configuration 2 (sediment discharge) | Expected |
 |---|---:|---:|---:|
-| Total solids $`\sum h_s + (1-\lambda)\sum(z - z_0)`$ | 0.04000000000000004 m³ | 0.04000000000000004 m³ | 0.04 m³ |
-| Difference (`Check_sedinflow.py`) | 3.469e-17 m³ (PASS) | 3.469e-17 m³ (PASS) | < 1e-9 m³ |
+| Total solids $`\sum h_s + (1-\lambda)\sum(z - z_0)`$ | 0.03999999999999998 m³ | 0.03999999999999998 m³ | 0.04 m³ |
+| Difference (`Check_sedinflow.py`) | −2.082e-17 m³ (PASS) | −2.082e-17 m³ (PASS) | < 1e-9 m³ |
 | Suspended $`\sum h_s`$ | 0.4476 m³ | 0.4476 m³ | − |
 | Bed $`(1-\lambda)\sum(z - z_0)`$ | −0.4076 m³ | −0.4076 m³ | − |
 | Water $`\sum h`$ (reference) | 40.0000 m³ | 40.0000 m³ | 40 m³ |
@@ -109,9 +109,9 @@ the tolerance (grey, < 1e-9 m³). The water ledger is a reference value and is n
   sediment picked up from the bed. The flow just after entering is fast (V_max on screen is 2.61 m/s at 3 s), and the bed
   near the inflow segment loses a net 0.408 m³ (solid volume). The ledger closes with this included.
 - The deepest scour is in the cells just inside both ends of the inflow segment, (2, 45) and (2, 55), at 13.3 mm; the
-  inflow cells themselves scour by 4.8–11.2 mm. The largest deposition is 0.35 mm at (2, 40), outside the segment. The
-  maximum suspended sediment, 2.68 mm, is near the front of the flow at (14, 50), where the concentration $`h_s/h`$ is
-  0.024, 24 times the inflow concentration.
+  inflow cells themselves scour by 4.8–11.2 mm. The largest deposition is 0.35 mm at (2, 40) and (2, 60), outside the
+  segment. The maximum suspended sediment, 2.68 mm, is near the front of the flow at (14, 50), where the concentration
+  $`h_s/h`$ is 0.024, 24 times the inflow concentration.
 - At 8 s, 413 cells are wet (x ≤ 17 m, y = 36–64 m), and the maximum depth is 0.243 m at the centre of the inflow segment.
 - Ground elevation and soil thickness move by the same amount; the maximum of $`s_d - (s_{d0} + z - z_0)`$ is 1.2e-14 m
   (computed from state.dat; the Check does not judge it).

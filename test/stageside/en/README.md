@@ -12,7 +12,7 @@ advection rules (the old values 3, 1, 1, 3 and the four values 4, 2, 2, 4)
 ([Boundary conditions](../../../docs/en/users_guide/boundary.md),
 [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4).
 
-All four configurations are steady (difference in velocity between 40 and 60 minutes at most 9.5 × 10⁻⁷ m/s), the
+All four configurations are steady (difference in velocity between 40 and 60 minutes at most 8.3 × 10⁻⁷ m/s), the
 differences between rows are at most 2.4 × 10⁻⁷, and the differences between the two combinations are also at most
 2.4 × 10⁻⁷ (all at the digits of the single-precision output). The energy head of the water that has flowed out of the
 column of stage-prescribed cells is 0.0207 m higher than the prescribed level (velocity head 0.0210 m). For water flowing out
@@ -164,18 +164,18 @@ at the bottom). The yellow columns 1–5 in (d) are outside the checks.
 | Configuration | Item 2: largest velocity change 40 → 60 min (m/s) | Item 3: row spread u (m/s), h (m), largest v (m/s) | Item 4: difference from the old-value configuration h (m), u (m/s) | Velocity (m/s; columns 1, 60, 119, 120) | Records |
 |---|---|---|---|---|---|
 | `s3` | 8.3 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 6.1 × 10⁻⁸ | — | −0.345, −0.449, −0.642, −0.322 | energy head of column 119 0.2207 m ($`\Delta H`$ = +0.0207 m) |
-| `s4` | 9.5 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 6.1 × 10⁻⁸ | 0, 6.0 × 10⁻⁸ | −0.345, −0.449, −0.642, −0.322 | same |
-| `q3` | 8.9 × 10⁻⁸ | 1.2 × 10⁻⁷, 2.4 × 10⁻⁷, 7.9 × 10⁻⁸ | — | −0.375, −0.487, −0.694, −0.348 | level of column 120 +0.2179 m, column 119 +0.2176 m |
-| `q4` | 1.5 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 9.4 × 10⁻⁸ | 2.4 × 10⁻⁷, 1.5 × 10⁻⁷ | −0.375, −0.487, −0.694, −0.348 | same |
+| `s4` | 8.3 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 6.1 × 10⁻⁸ | 0, 6.0 × 10⁻⁸ | −0.345, −0.449, −0.642, −0.322 | same |
+| `q3` | 6.0 × 10⁻⁸ | 1.2 × 10⁻⁷, 2.4 × 10⁻⁷, 7.0 × 10⁻⁸ | — | −0.375, −0.487, −0.694, −0.348 | level of column 120 +0.2179 m, column 119 +0.2176 m |
+| `q4` | 1.2 × 10⁻⁷ | 1.2 × 10⁻⁷, 2.4 × 10⁻⁷, 6.8 × 10⁻⁸ | 2.4 × 10⁻⁷, 6.0 × 10⁻⁸ | −0.375, −0.487, −0.694, −0.348 | same |
 
-The judged values are at least an order of magnitude below the tolerances (10⁻⁵ for items 2 and 4, 10⁻⁶ for item 3) and
-are at the digits of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
+The judged values are at least an order of magnitude below the tolerance for items 2 and 4 (10⁻⁵) and at most a quarter
+of it for item 3 (10⁻⁶), and are at the digits of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
 
 - **All four configurations are computed to the end, become steady and are uniform along the banks** (items 1–3). The
   velocity at 20 minutes is also within 6.5 × 10⁻⁶ m/s of that at 60 minutes, so the flow is steady by 20 minutes.
   Columns 1–5 are outside the checks and have row spreads of about 10⁻⁵ (Figure 2 (d)).
 - **The configurations with the four values agree with those with the old values to the digits of the single-precision
-  output** (item 4). The differences are 0 (`s4`) and 2.4 × 10⁻⁷ m (`q4`) in depth and at most 1.5 × 10⁻⁷ m/s in
+  output** (item 4). The differences are 0 (`s4`) and 2.4 × 10⁻⁷ m (`q4`) in depth and at most 6.0 × 10⁻⁸ m/s in
   velocity.
 - In the stage-prescribed configurations, the energy head of column 119 is 0.0207 m higher than the prescribed level
   (velocity head 0.0210 m). For water flowing out of a still pond, the level of the column just inside should drop by the

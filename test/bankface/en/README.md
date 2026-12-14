@@ -9,7 +9,7 @@ does not leave a dry cell and is not carried onto ground higher than the water l
 is the supply limiter: in a cell where the bed load leaving through several edges at once exceeds the soil layer, the bed load of all
 edges leaving that cell is scaled down by the same ratio. With a dam-break flow in a straight channel between dry banks, the case
 checks that the bank ground does not move at all ($`z - z_0 = 0`$) and that the sum of the sediment volume in the closed domain stays
-at rounding level (1.7e-13 m·cell and 8.3e-14 m·cell; tolerance 1e-9), in a configuration with a thick soil layer and in one with
+at rounding level (1.9e-13 m·cell and 8.2e-14 m·cell; tolerance 1e-9), in a configuration with a thick soil layer and in one with
 only 0.5 mm of soil, where the supply limiter acts. The model is described in the chapter
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial) and in §3 of the
 [notes on sediment transport](../../../docs/en/users_guide/sediment.md#3-bedload-f_fluvial).
@@ -189,13 +189,12 @@ in (b) are cells with bare bedrock ($`s_d \le 10^{-12}`$ m). (c) Bed change alon
 the bedrock surface of the thin soil, $`z - z_0 = -s_{d0}`$; by the co-moving identity, criterion 5 is the same as the bed not going
 below this line. (d) Row maximum of $`\lvert z - z_0\rvert`$. The grey rows of the dry banks are exactly 0 (criterion 2). (e) Water
 level along the central row of the channel and the bank ground (thick soil). The dashed line is the initial ground elevation plus the
-maximum depth of the run. (f) Values of criteria 1, 3 and 4. Grey is the pass range, the dashed line the threshold, and ▼ marks a value
-that is exactly 0.
+maximum depth of the run. (f) Values of criteria 1, 3 and 4. Grey is the pass range and the dashed line the threshold.
 
 | Configuration | (1) volume sum (m·cell) | (2) bank maximum (m) | (3) co-update difference (m) | (4) channel maximum (m) | (5) soil minimum (m) |
 |---|---|---|---|---|---|
-| Thick soil (10 m) | 1.688e-13 | 0 | 0 | 1.135e-2 | 9.989 |
-| Thin soil (0.5 mm) | 8.349e-14 | 0 | 4.025e-14 | 6.042e-3 | 0 |
+| Thick soil (10 m) | 1.901e-13 | 0 | 1.776e-15 | 1.135e-2 | 9.989 |
+| Thin soil (0.5 mm) | 8.171e-14 | 0 | 4.025e-14 | 6.042e-3 | 0 |
 | Threshold | < 1e-9 | = 0 | < 1e-10 | > 1e-4 | ≥ 0 |
 
 - Banks: the maximum depth of the run is 1.035 m in the channel (just before the east wall; `H9999.txt`). In every column the bank
@@ -206,17 +205,18 @@ that is exactly 0.
   34 m (i = 9 to 34) is scoured; the deepest scour, 11.35 mm (the value of criterion 4), is in the cell at the initial depth step
   (i = 30) of the row next to the bank. x = 34 to 60 m is deposition of up to 7.99 mm (i = 52), and x = 0 to 8 m at the west wall
   also gains up to 3.75 mm. Scour and deposition are 1.493 m³ each (sum of the change of z; the solid volume is 1 − λ times this), and
-  the volume sum (criterion 1) is of order 1e-13 of that, about 95 spacings of a double-precision z (1.8e-15 m). Neither the supply
+  the volume sum (criterion 1) is of order 1e-13 of that, about 107 spacings of a double-precision z (1.8e-15 m). Neither the supply
   limiter nor the `fluv_dzmax` cap acts (no warnings at the end).
 - Thin soil: at x = 2 to 51 m (i = 3 to 51) the soil is nearly used up (4.1 μm or less remains), and in 380 of these cells at x = 13
-  to 51 m ($`s_d \le 10^{-12}`$ m; 370 cells exactly 0) the bedrock is bare. The bed goes down to the bedrock surface
+  to 51 m ($`s_d \le 10^{-12}`$ m; 377 cells exactly 0) the bedrock is bare. The bed goes down to the bedrock surface
   ($`z - z_0 = -0.5`$ mm) and stops, and the transported sediment settles at the east wall at x = 55 to 60 m (up to 6.04 mm; the value
   of criterion 4) and at the west wall at x = 0 to 2 m. Scour and deposition are 0.248 m³ each, 83 % of all the soil in the channel
-  (600 cells × 0.5 mm = 0.300 m³). The supply limiter acts 327,318 times (cell × update; 45 % of the 600 channel cells × 1200
+  (600 cells × 0.5 mm = 0.300 m³). The supply limiter acts 325,714 times (cell × update; 45 % of the 600 channel cells × 1200
   updates), and the warning about the cut at the bedrock surface (printed when the discarded volume exceeds 1e-9 m³) does not appear.
-- Co-moving update (criterion 3): with thick soil the difference is exactly 0. Both z (9.88 to 12.00 m) and $`s_d`$ (9.989 to
-  10.008 m) lie between 8 and 16, where the spacing of doubles is the same, so adding the same Δz rounds the same way. With thin soil
-  the spacing of $`s_d`$ is finer, and the rounding of z accumulates over 1200 updates to 4.0e-14 m (about 23 spacings of z).
+- Co-moving update (criterion 3): with thick soil the difference is 1.8e-15 m (1 spacing of z) in 1 cell and exactly 0 in the other
+  cells. Both z (9.88 to 12.00 m) and $`s_d`$ (9.989 to 10.008 m) lie between 8 and 16, where the spacing of doubles is the same, so
+  adding the same Δz almost always rounds the same way. With thin soil the spacing of $`s_d`$ is finer, and the rounding of z
+  accumulates over 1200 updates to 4.0e-14 m (about 23 spacings of z).
 - The bed change is nearly symmetric about the centre line of the channel; rows j and 21 − j differ by 5.3e-9 m or less (not judged;
   the cause of the deviation from symmetry has not been isolated).
 - Computations not in Run.sh (values from running the same 2 configurations with code that has neither R1, R2 nor the supply limiter;

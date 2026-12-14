@@ -404,8 +404,8 @@ tolerance around the solutions.
 
 | Config. | (1) volume residual (m³) | (2) ledger (m³) | (3) depth difference (m) | (4) h_dn / h_up / h_ana (m), ratio of the rise | Result |
 |---|---:|---|---:|---|---|
-| 5 | 4.725e-13 | 20.000000 | 3.00e-4 | 1.9931 / 3.0013 / 2.9966, 1.0047 | pass |
-| 5a | 5.222e-13 | 20.000000 | 1.00e-4 | 1.9927 / 2.4882 / 2.4950, 0.9864 | pass |
+| 5 | 4.796e-13 | 20.000000 | 3.00e-4 | 1.9931 / 3.0013 / 2.9966, 1.0047 | pass |
+| 5a | 5.258e-13 | 20.000000 | 1.00e-4 | 1.9927 / 2.4882 / 2.4950, 0.9864 | pass |
 
 | Config. | Judged values | Result |
 |---|---|---|

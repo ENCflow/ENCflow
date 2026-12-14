@@ -283,18 +283,18 @@ condition would move 7.23 m³.
 | 2. diag | $`\max\lvert\Delta z\rvert`$ of the other cells | 2.4e-11 m | < 1e-9 m |
 | 2. diag | Relative difference of the amount per unit length in the window | 5.57e-9 | < 1e-6 |
 | 3. eq | $`\max\lvert\Delta z\rvert`$ | 0 | < 1e-12 m |
-| 4. mild | Moved volume, conservation | 48.2393 m³, −4.2e-15 m³ | > 1 m³, < 4.8e-8 m³ |
+| 4. mild | Moved volume, conservation | 48.2393 m³, 1.6e-14 m³ | > 1 m³, < 4.8e-8 m³ |
 | 4. mild | Outside the shoreline, row difference | 4.4e-10 m, 1.8e-9 m | < 1e-8 m |
 | 4. mild | Face slope $`s_0 \to s_1`$ | 0.0250 → 0.0491 | at most 0.1 |
 | 4. mild | Top, runup limit, next dry cell | 0.3037 m, 0.4022 m, 0.1875 m | top at most the limit and above the next cell |
-| 5. steep | Moved volume, conservation | 51.9240 m³, 4.3e-14 m³ | > 1 m³, < 5.2e-8 m³ |
+| 5. steep | Moved volume, conservation | 51.9240 m³, 6.8e-14 m³ | > 1 m³, < 5.2e-8 m³ |
 | 5. steep | Outside the shoreline, row difference | 1.4e-11 m, 2.0e-10 m | < 1e-8 m |
 | 5. steep | Face slope $`s_0 \to s_1`$ | 0.1500 → 0.1240 | at least 0.1 |
 | 6. obl | North half, $`-Q_l T`$ (relative difference) | 2.207459 m³, 2.207462 m³ (1.6e-6) | < 1e-4 |
-| 6. obl | North + south, middle rows | 2.1e-14 m³, 1.5e-6 m | < 1e-9 m³, < 1e-5 m |
+| 6. obl | North + south, middle rows | 2.4e-14 m³, 1.5e-6 m | < 1e-9 m³, < 1e-5 m |
 | 7. cliff | Height of the cliff top, R | 2.0000 m, 1.18594 m | height > R |
 | 7. cliff | $`\lvert Q_l\rvert T`$, $`\max\lvert\Delta z\rvert`$ | 7.23 m³, 0 | > 1 m³, < 1e-12 m |
-| 8. flow | Conservation residual ($`\sum\lvert\Delta z\rvert`$ = 11.3045 m) | 6.8e-14 | < 1.1e-9 |
+| 8. flow | Conservation residual ($`\sum\lvert\Delta z\rvert`$ = 11.3045 m) | 6.6e-14 | < 1.1e-9 |
 | 8. flow | Deposits on dry cells, largest difference from the limit | 8 cells, −0.1819 m | at least one, at most 0 |
 | 9. Restart | 5 files | byte-identical | identical |
 | 10. Invalid settings | 4 kinds | all 4 stop | stop |
@@ -319,7 +319,7 @@ condition would move 7.23 m³.
   advection term, not to round-off growth. steep gives 2.0e-10 m.
 - **Longshore (Figure 4).** In obl the wave direction at the shoreline is 9.677° from the normal (northward), E = 1, R = 0.53925 m and
   $`Q_l`$ = −3.679104e-3 m³/s. The north end row gains +1.736 m³ (Δz up to 0.047 m), the south end row loses the same, and the change
-  spreads slowly inward from the ends (the middle rows 6-9 move by 1.5e-6 m). North + south = 2.1e-14 m³, so no sediment leaves through
+  spreads slowly inward from the ends (the middle rows 6-9 move by 1.5e-6 m). North + south = 2.4e-14 m³, so no sediment leaves through
   the north and south sides.
 - **Cliff (Figure 4 (c)).** The runup height of cliff is 1.18594 m (slope 0.275 at the shoreline cell), which does not reach the cliff
   top at 2.0 m, so there is no swash zone and the bed does not change at all. The same waves and formula alone would give
@@ -327,7 +327,7 @@ condition would move 7.23 m³.
 - **Coupled (Figure 3 (c)).** In flow the setup raises the water level at the shoreline to 0.13 m (row 3); the original dry cell (column
   45) is submerged and eroded by 0.15-0.24 m, and the 8 cells of column 46 build up by 0.18-0.21 m (all at least 0.18 m below the limit).
   Offshore (up to column 44) the bed load and suspension move the bed by −0.12 to +0.05 m, and at the end $`\sum h_s`$ = 0.652 m (sum over
-  the cells) is in the water column. The conservation residual is 6.8e-14. The limit uses the largest $`H_{inc}`$ = 1.2 m of the time
+  the cells) is in the water column. The conservation residual is 6.6e-14. The limit uses the largest $`H_{inc}`$ = 1.2 m of the time
   series and E = 1, so the criterion is looser than the limit at each time.
 - **Restart, invalid settings.** The 5 files of the restart round trip are byte-identical, and the 4 invalid settings stop, each for its
   own reason.

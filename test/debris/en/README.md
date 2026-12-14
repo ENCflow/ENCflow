@@ -292,15 +292,15 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
 
 | Configuration | (1) total solids (m·cell) | (2) co-moving update (m) | (3) min dz on the slope (m) | (3) downstream value (m) | value on the flat alone (m; not judged) | (4)–(6) |
 |---|---|---|---|---|---|---|
-| 1 | 8.271e-14 | 4.441e-14 | −2.808e-3 | max dz 1.972e-3 (column 30) | max dz 6.213e-4 | — |
-| 2 | −4.249e-13 | 3.997e-14 | −1.890e-3 | max hs 2.596e-4 (column 30) | max hs 1.291e-10 | — |
-| 3 | −8.691e-13 | 1.235e-13 | −1.414e-2 | max hs 1.162e-2 (column 30) | max hs 9.754e-4 | — |
-| 4 | 2.101e-13 | 7.727e-14 | −1.575e-2 | max hs 5.262e-4 (column 30) | max hs 5.703e-6 | (4) 8.837e-14 |
-| 5 | −1.039e-12 | 9.304e-14 | −2.000e-3 | max dz 6.443e-4 (row 41) | same (rows 41–60 are the flat) | — |
-| 6 | 1.664e-13 | 3.730e-14 | −2.747e-3 | max dz 2.123e-3 (column 30) | max dz 5.739e-4 | (4) −5.773e-14, (5) 1.355e-20 m, Σhg 1.669e-3 |
-| 8 | −8.082e-14 | 3.642e-14 | −5.106e-3 | max dz 5.386e-3 (column 30) | max dz 1.277e-3 | (4) −4.036e-12, (5) 5.421e-20 m, Σhg 4.167e-3, (6) 0.5351 |
+| 1 | 8.837e-14 | 4.441e-14 | −2.808e-3 | max dz 1.972e-3 (column 30) | max dz 6.213e-4 | — |
+| 2 | −4.220e-13 | 3.997e-14 | −1.890e-3 | max hs 2.596e-4 (column 30) | max hs 1.291e-10 | — |
+| 3 | −8.797e-13 | 1.235e-13 | −1.414e-2 | max hs 1.162e-2 (column 30) | max hs 9.754e-4 | — |
+| 4 | 2.069e-13 | 7.727e-14 | −1.575e-2 | max hs 5.262e-4 (column 30) | max hs 5.703e-6 | (4) 8.615e-14 |
+| 5 | −1.041e-12 | 9.304e-14 | −2.000e-3 | max dz 6.443e-4 (row 41) | same (rows 41–60 are the flat) | — |
+| 6 | 1.648e-13 | 3.730e-14 | −2.747e-3 | max dz 2.123e-3 (column 30) | max dz 5.739e-4 | (4) −5.773e-14, (5) 1.355e-20 m, Σhg 1.669e-3 |
+| 8 | −8.571e-14 | 3.642e-14 | −5.106e-3 | max dz 5.386e-3 (column 30) | max dz 1.277e-3 | (4) −4.036e-12, (5) 2.711e-20 m, Σhg 4.167e-3, (6) 0.5351 |
 
-- The ledgers close within round-off in all seven configurations (solids at most 1.04e-12 m·cell, the co-moving update
+- The ledgers close within round-off in all seven configurations (solids at most 1.05e-12 m·cell, the co-moving update
   at most 1.24e-13 m, water at most 4.04e-12 m·cell). The water ledger of configuration 8 closes only with the
   retained-water term w_r Σdz = −0.535 m·cell (the initial groundwater storage is 300 m·cell and the shortfall of
   retained water is 0).
@@ -326,7 +326,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   much. The only difference between the two is `f_dbwet = 1`.
 - The min dz −2.000e-3 m of configuration 5 is exactly the thickness of the mobile layer, which is used up in 740 of the
   800 slope cells (derived value). The screen output warns that the bed-load supply limiter (mobile-layer thickness)
-  fired in 9 cell updates.
+  fired in 11 cell updates.
 - On the flat of configuration 6, hg = sy0 sd holds to 1.4e-20 m. With `f_dbwet = 0` (a computation not in Run.sh) it
   becomes 1.24e-4 m and check (5) fails, while the other checks still pass.
 - The surface water of configuration 8, Σh = 3.070 m·cell, is larger than the 1.984 m·cell of configuration 6, and the
@@ -338,7 +338,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
 
 **Figure 5** Equilibrium concentration. (a) The three C∞ formulas (solid: `f_dbed = 1`; dashed and dotted: `f_dbed = 3`
 with `f_dbimm = 0` and 1) and the mean concentration over 100–220 m. tanθ = 0.02 of configuration 7 has C∞ = 0, and its
-concentration is at most 2e-165 (triangle at the bottom). (b) |C/C∞ − 1| along channels 1–5 of configuration 7. From
+concentration is at most 8e-174 (triangle at the bottom). (b) |C/C∞ − 1| along channels 1–5 of configuration 7. From
 the inflow at 0.90–0.97 C∞ it falls below 1e-9 within 20–73 m and grows again from 10–42 m before the outlet. Grey is
 the accepted range. (c) Checked values (maximum over 100–220 m).
 
@@ -349,16 +349,16 @@ the accepted range. (c) Checked values (maximum over 100–220 m).
 | 3 | 0.15 | stony | 0.165227 | 4.4e-13 | 1.5e-5 | −5.0e-5 | −0.016494 |
 | 4 | 0.10 | immature | 0.068313 | 9.2e-13 | 5.9e-5 | −4.9e-5 | −0.006110 |
 | 5 | 0.05 | immature | 0.014553 | 1.0e-12 | 1.8e-4 | −2.4e-5 | −0.001231 |
-| 6 | 0.02 | C∞ = 0 | 0 | C = 2.4e-165 | C = 2.4e-225 | 0 | 0 |
+| 6 | 0.02 | C∞ = 0 | 0 | C = 7.7e-174 | C = 1.8e-233 | 0 | 0 |
 
 | Channel of configuration 10 | tanθ | C∞ with `f_dbimm = 0` (regime) | $`\lvert C/C_\infty - 1 \rvert`$ | C∞ with `f_dbimm = 1` (regime) | $`\lvert C/C_\infty - 1 \rvert`$ |
 |---|---|---|---|---|---|
-| 1 | 0.60 | 0.540000 (cap) | 2.9e-15 | 0.540000 (cap) | 2.9e-15 |
+| 1 | 0.60 | 0.540000 (cap) | 2.4e-15 | 0.540000 (cap) | 2.4e-15 |
 | 2 | 0.25 | 0.336545 (stony) | 3.7e-10 | 0.336545 (stony) | 3.7e-10 |
-| 3 | 0.15 | 0.165227 (stony) | 2.1e-13 | 0.165227 (stony) | 7.7e-14 |
-| 4 | 0.10 | 0.100975 (stony) | 2.9e-13 | 0.068313 (bedload-like collective flow) | 2.4e-13 |
-| 5 | 0.05 | 0.046605 (stony) | 5.3e-13 | 0.014553 (bedload-like collective flow) | 1.3e-12 |
-| 6 | 0.02 | 0.017820 (stony) | 5.4e-13 | 0.002128 (bedload-like collective flow) | 7.8e-13 |
+| 3 | 0.15 | 0.165227 (stony) | 2.1e-13 | 0.165227 (stony) | 7.9e-14 |
+| 4 | 0.10 | 0.100975 (stony) | 2.9e-13 | 0.068313 (bedload-like collective flow) | 2.3e-13 |
+| 5 | 0.05 | 0.046605 (stony) | 5.3e-13 | 0.014553 (bedload-like collective flow) | 1.0e-12 |
+| 6 | 0.02 | 0.017820 (stony) | 5.5e-13 | 0.002128 (bedload-like collective flow) | 7.9e-13 |
 
 - The concentration of configuration 7 over 100–220 m agrees with the equilibrium-concentration formula built by the
   check script within 1.8e-11. The largest value, in channel 2, is the remainder of the relaxation from the inflow at

@@ -16,7 +16,7 @@ In 10 runs on a wave in wet water (wave) and a basin wetted by rain (chichibu 50
 conservative correction and groundwater, and in the wave with the time centering (`f_time_center = 1`) in parent and
 child (wave_tc), the difference between the child interior and the parent is 0 at every step.
 Non-hydrostatic pressure (nh) is not bit-identical because the CG iteration sequence depends on the domain; the largest
-difference is 1.441e-13 m (tolerance 1e-10), and 2.389e-13 m with the time centering added (nhtc). The contrast with a hydrostatic band (nh0) differs by 1.372e-2 m. For Flather
+difference is 1.452e-13 m (tolerance 1e-10), and 2.374e-13 m with the time centering added (nhtc). The contrast with a hydrostatic band (nh0) differs by 1.372e-2 m. For Flather
 radiation with a still parent, the Log.txt of the child is byte-identical to a stand-alone run with the radiation boundary
 only.
 
@@ -205,11 +205,11 @@ the values in memory).
 | chichibu_fb3 | 288 | 0 | 0 | 0 | Same |
 | chichibu_gw | 288 | 0 | 0 | 0 | Both root save files identical to the stand-alone run; volume change 0 m³ |
 | flather | 160 | — | — | — | Log.txt of the child identical to the stand-alone run (804 Flather cells) |
-| nh | 160 | 0 (τ = 1e-10) | 1.441e-13 | 1.342e-13 | — |
+| nh | 160 | 0 (τ = 1e-10) | 1.452e-13 | 1.345e-13 | — |
 | nh0 (contrast) | 160 | 160 | 1.372e-2 | 4.360e-2 | Not judged |
 | nha | 160 | 92 | 3.006e-4 | 7.883e-4 | Not judged |
 | wave_tc | 160 | 0 | 0 | 0 | — |
-| nhtc | 160 | 0 (τ = 1e-10) | 2.389e-13 | 1.957e-13 | — |
+| nhtc | 160 | 0 (τ = 1e-10) | 2.374e-13 | 1.954e-13 | — |
 
 - All eight items pass, and Run.sh prints `nest_identity (serial): verification PASS`.
 - Waves reach the band from the first output. The edge of the mound (15 m from the centre) lies just inside the edge of the
@@ -224,10 +224,10 @@ the values in memory).
   and 7.8952e5 m³ (1.9778e6 m³) for chichibu_gw. Because the band values after the child step differ from the parent (the
   item above), it is not 0 even with ratio 1:1. On land the rain falling on the band is also overwritten by the parent
   values, so the water budget of the child is reconciled by adding this volume (nesting models §6).
-- The nh difference stays between 3.553e-15 and 1.441e-13 m over all steps; the largest (step 126) is about 1/700 of the
+- The nh difference stays between 3.553e-15 and 1.452e-13 m over all steps; the largest (step 126) is about 1/700 of the
   tolerance 1e-10.
-- The nhtc difference stays between 3.553e-15 and 2.389e-13 m over all steps (the largest at step 142), the same order
-  as for nh (the largest is 1.7 times that of nh): the extrapolation of the time centering does not turn the rounding
+- The nhtc difference stays between 3.553e-15 and 2.374e-13 m over all steps (the largest at step 142), the same order
+  as for nh (the largest is 1.6 times that of nh): the extrapolation of the time centering does not turn the rounding
   differences of CG into a finite difference. wave_tc is 0 at every step, like wave without the time centering.
 - nha stays at or below 1e-10 up to step 68; from step 69 (t = 3.45 s) the truncation error of the active set appears, at
   most 3.006e-4 m (step 75). The value 3.4e-4 m without the seeds from the band (cells adjacent to the band added to the
@@ -254,10 +254,11 @@ the values in memory).
   centering on chichibu, which wets and dries, or with two-way nesting or a restart.
 - There is one child; multiple levels, several children and operation from BMI are not checked. The same identity through
   BMI is checked by [test/bmi_nest](../../bmi_nest/en/README.md).
-- `nestcheck` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with
-  `make FFLAGS=...` (for example -O0 -fcheck=all) leaves `nestcheck` at -Ofast, and the FTZ/DAZ (flushing denormals to
-  zero) set by `-ffast-math` differs from the library, so the results no longer agree. To check with other optimization,
-  change the FFLAGS in `make.inc` and rebuild both (the pitfall in developer.md §72).
+- `nestcheck` links `libencflow.a` through the test-side Makefile with the settings of `make.inc`. Rebuilding only src
+  with a command-line setting (for example `make OPT=fast`) leaves `nestcheck` at the settings of `make.inc`, and the
+  floating-point handling (such as the FTZ/DAZ = flushing denormals to zero that the `-ffast-math` of `-Ofast` sets) can
+  differ from the main program, so the results may no longer agree. To check with other optimization, change `make.inc`
+  and rebuild both (the pitfall in developer.md §72).
 
 ## How to run
 

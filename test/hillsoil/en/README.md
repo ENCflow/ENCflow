@@ -235,7 +235,7 @@ judged rows and the dashed line the tolerance.
 | (d) $`\sum (z - z_0)\,\Delta x^2`$ | 146.2036 m³ | 115.8793 m³ | — |
 | (d) outflow $`V_{\mathrm{out}}`$ (solid) | 1352.2778 m³ | 1370.4724 m³ | — |
 | (d) budget difference / uplift 2400 m³ | 6.7e-11 | 2.8e-10 | 1e-8 |
-| (e) change of the stream bedrock surface | 8.3e-13 m | 6.7e-13 m | 1e-9 m |
+| (e) change of the stream bedrock surface | 6.1e-13 m | 6.6e-13 m | 1e-9 m |
 | heights in row 12 (k = 1–5) | 0.4987, 0.8983, 1.1979, 1.3976, 1.4974 m | 0.4412, 0.7948, 1.0600, 1.2368, 1.3252 m | — |
 | analytical values at the same cells | 0.5000, 0.9000, 1.2000, 1.4000, 1.5000 m | 0.4422, 0.7959, 1.0613, 1.2381, 1.3266 m | — |
 
@@ -253,15 +253,15 @@ judged rows and the dashed line the tolerance.
   end, which is not judged, it is 5.72e-2 (3U) and 6.48e-2 (6U), beyond the tolerance 0.05 (row 24 at the south end: 4.12e-2 and
   4.64e-2). `Check_hillsoil.py` judges only the middle half to avoid this boundary layer (Figure 3 (d)).
 - The east and west hillslopes are symmetric to rounding (largest difference of z between corresponding east and west cells
-  1.8e-15 m).
+  3.6e-15 m).
 - The soil in the stream thickens downstream from 7.8e-4 m at the north end to 1.9e-2 m at the south end, and the ground height of
-  the stream rises by that amount, but the bedrock surface moves by only 8.3e-13 m (3U) (fixed bed).
-- At the end the warning `fluvial supply limiter (soil depth) fired in 993411 cell-updates` (3U; 993524 for 6U) is printed. It
+  the stream rises by that amount, but the bedrock surface moves by only 6.1e-13 m (3U) (fixed bed).
+- At the end the warning `fluvial supply limiter (soil depth) fired in 1014962 cell-updates` (3U; 1014394 for 6U) is printed. It
   counts the supply limiter, which lets no cell release more than its soil thickness in one update, and the count is 3 % of all
   cell updates (264 cells × 125000 updates). The bed-load capacity of the stream is 1.83e-3 m²/s from a uniform-flow estimate
   ($`\tau_*`$ = 0.18, Ashida–Michiue formula[^ashida72]), 6 times the supply from the hillslopes (2.88e-4 m³/s of solids even at the
   outlet), so the stream is supply-limited with thin soil, and most of the counts are likely in the stream cells (no per-cell count
-  is output, so this has not been isolated). The count 78978 of c2s equals 40134 + 38844 of the first and second halves of the restart.
+  is output, so this has not been isolated). The count 81034 of c2s equals 41137 + 39897 of the first and second halves of the restart.
 - Runs not included in Run.sh (records in developer.md §89.13 and §89.15): with a landform time step $`\Delta t_s`$ = 100 s
   (morfac 1000), the `fluv_dzmax` limit of the bed load in the stream acts 540,000 times, a thin cover accumulates and the foot of
   the hillslopes collapses (at 40 s the limit does not act). The path without `fn_wthr` gives a state.dat byte-identical to an

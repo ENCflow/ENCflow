@@ -195,15 +195,15 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 | Item | Configuration | Value | Tolerance | Result |
 |---|---|---|---|---|
 | 1 | osc5 | residual standard deviation 0.000 %, maximum 0.000 %, mean discharge 700.0 m³/s (inflow 700) | 0.2 %, 0.5 %, ±0.1 % | pass |
-| 1 | osc3 | residual standard deviation 0.003 %, maximum 0.009 %, mean discharge 420.0 m³/s (inflow 420) | 0.2 %, 0.5 %, ±0.1 % | pass |
+| 1 | osc3 | residual standard deviation 0.004 %, maximum 0.008 %, mean discharge 420.0 m³/s (inflow 420) | 0.2 %, 0.5 %, ±0.1 % | pass |
 | 2 | side | $`E_{1,9} - E_{1,6}`$ = 10.358 − 10.424 = −0.065 m (velocity of the first cell of the ditch 3.11 m/s) | 0.05 m | pass |
 | 3 | osc5 | maximum of rows 2–10, 2.613 m − inflow row 2.581 m = +0.032 m (maximum velocity in rows 1–10, 4.77 m/s) | 0.1 m | pass |
-| 3 | osc3 | 2.348 m − 3.535 m = −1.187 m (maximum velocity 5.96 m/s) | 0.1 m | pass |
-| 3 | jet3 | 3.941 m − 5.898 m = −1.957 m (maximum velocity 7.74 m/s) | 0.1 m | pass |
+| 3 | osc3 | 2.372 m − 3.540 m = −1.168 m (maximum velocity 5.96 m/s) | 0.1 m | pass |
+| 3 | jet3 | 3.949 m − 5.873 m = −1.924 m (maximum velocity 7.70 m/s) | 0.1 m | pass |
 | 4 | steep | minimum Froude number in columns 1–10, 1.567; mean depth of the inflow column 0.3077 m (1.0269 times the normal depth 0.2996 m); ratio of the mean depth of columns 31–50, 1.0016 | 1, ±4.5 %, ±2 % | pass |
 
 - Item 1: the discharge across row 30 of osc5 stays at 700.0 m³/s to the printed digit (0.1 m³/s) from 60 minutes on.
-  The fluctuation of osc3 is 0.003 % in residual standard deviation and 0.009 % at most, below 1/50 of the limits. In the
+  The fluctuation of osc3 is 0.004 % in residual standard deviation and 0.008 % at most, below 1/40 of the limits. In the
   first 11 minutes, while the flow develops from the initial state at rest, the discharge swings beyond the ±0.7 % axis
   (Figure 2(a); outside the checked period).
 - Item 2: the first cell of the ditch, (1,9), is supercritical at 3.11 m/s and Froude number 1.64, but its energy head is
@@ -213,7 +213,7 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 - Item 3: the smallest margin is in osc5, where the velocity of the row after the inflow row rises to 4.77 m/s (maximum
   of the inflow row 4.66 m/s) and the energy head becomes 0.032 m higher than that of the inflow row (30 % of the
   tolerance). In osc3 and jet3 the velocity head of the inflow concentrated in the middle column is large at the inflow
-  row (5.96 and 7.74 m/s), and the energy head drops by 1.2–2.0 m in the rows just downstream.
+  row (5.96 and 7.70 m/s), and the energy head drops by 1.2–1.9 m in the rows just downstream.
 - Item 4: the inflow column is 2.7 % deeper than the normal depth (60 % of the 4.5 % tolerance), and from about x = 25 m
   downstream the depth is about 1.002 times the normal depth. The minimum Froude number in the 10 inflow-side columns,
   1.567, is in a cell of the inflow column, and the maximum over the rows rises to 2.77 in column 3 (acceleration just
@@ -239,6 +239,10 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
   covered.
 - The items are thresholds on symptoms (fluctuation, increase of the energy head, depth); there is no analytic solution
   for the oscillation or the supercritical jet.
+- The values just below the inflow of osc3 and jet3, where the inflow gathers in the single central column, are
+  sensitive to rounding. With an `-Ofast` build (`OPT = fast` in `make.inc`), the energy-head difference of item 3
+  is −1.187 m for osc3 (−1.168 m with the default build) and −1.957 m for jet3 (−1.924 m), and the maximum velocity of
+  jet3 is 7.74 m/s (7.70 m/s). All items pass with both builds.
 
 ## How to run
 

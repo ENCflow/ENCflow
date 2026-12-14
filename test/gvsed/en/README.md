@@ -11,8 +11,8 @@ total solids and water of a closed domain. The conversion rules are in "Cells wi
 [the sediment transport supplement](../../../docs/en/users_guide/sediment.md) and in "Combination with a building
 porosity (fn_gv)" in [Groundwater](../../../docs/en/users_guide/gwflow.md).
 
-The residual of the total solids is 9.6e-15 to 5.3e-13 m·cell in the 5 of the 6 configurations whose terrain moves
-(tolerance 1e-9), and the residual of the total water is 1.5e-13 in db and 1.3e-12 m·cell in dbgw (tolerance 1e-9) and
+The residual of the total solids is 1.9e-14 to 5.3e-13 m·cell in the 5 of the 6 configurations whose terrain moves
+(tolerance 1e-9), and the residual of the total water is 2.3e-14 in db and 1.3e-12 m·cell in dbgw (tolerance 1e-9) and
 3.9e-7 m·cell in gw (tolerance 1e-5). The sums without the building-porosity weight are off by 0.0001 to 1.9 m·cell, so
 the checks detect a missing porosity conversion.
 
@@ -192,12 +192,12 @@ differs between configurations (mm for su and msu).
 
 | Configuration | Check 1 residual (m·cell) | Check 2 (m) | Check 3 largest change in house cells | Residual of the total water (m·cell) | Checks 5 and 6 | Result |
 |---|---|---|---|---|---|---|
-| su | −9.6e-15 | 2.0e-13 | 1.94 mm | — | — | pass |
-| db | −1.4e-13 | 6.4e-14 | 0.504 m | −1.5e-13 | — | pass |
-| mix | −5.3e-13 | 5.5e-14 | 0.443 m | — | residuals 9.6e-14 m³; exchanges 4.086, 2.523 and 1.677 m³ agree to all digits | pass |
-| msu | −4.5e-13 | 7.2e-14 | 0.74 mm | — | residuals 1.9e-14 m³; exchange 8.739e-4 m³ agrees to all digits | pass |
+| su | −1.9e-14 | 2.0e-13 | 1.94 mm | — | — | pass |
+| db | 1.2e-13 | 5.8e-14 | 0.504 m | 2.3e-14 | — | pass |
+| mix | −5.3e-13 | 5.9e-14 | 0.443 m | — | residuals 4.2e-13 m³; exchanges 4.086, 2.523 and 1.677 m³ agree to all digits | pass |
+| msu | −4.5e-13 | 7.2e-14 | 0.74 mm | — | residuals 4.1e-13 m³; exchange 8.739e-4 m³ agrees to all digits | pass |
 | gw | — | — | — | 3.9e-7 (tolerance 1e-5); change of the subsurface storage in house cells 20.6 mm, evapotranspiration from groundwater 45.27 m³ | — | pass |
-| dbgw | −1.2e-13 | 5.8e-14 | 0.594 m | −1.3e-12 | — | pass |
+| dbgw | 1.5e-13 | 5.1e-14 | 0.594 m | −1.3e-12 | — | pass |
 
 - The sums without the building-porosity weight (orange in Figure 2) are 2.8e-3 (su), 1.6 (db), 1.5 (mix), 1.1e-4 (msu)
   and 1.3 (dbgw) m·cell for the solids, and 1.9 (db), 1.3 (dbgw) and 0.25 (gw) m·cell for the total water with the
@@ -215,9 +215,9 @@ differs between configurations (mm for su and msu).
 - The largest change of the terrain in su and msu is the deposition just above the slope break (y = 39.5 m), 1.9 and
   0.9 mm. In db, mix and dbgw the whole 0.3 m soil of the collapse zone flows away and deposits of up to 0.68, 0.53 and
   0.68 m form downstream of the slope break (y = 40–43 m).
-- Warnings on the screen: in db and dbgw the bed-load supply limiter (soil thickness) acts in 79,623 and 40,768
+- Warnings on the screen: in db and dbgw the bed-load supply limiter (soil thickness) acts in 79,572 and 40,783
   cell-updates; in mix the exchange-layer thickness of 4 mm is thinner than the largest grain size of 8 mm, and the
-  exchange-layer supply limiter acts in 430,505 cell-class updates. The limiters reduce the amounts moved, but all the
+  exchange-layer supply limiter acts in 424,850 cell-class updates. The limiters reduce the amounts moved, but all the
   budget checks pass.
 
 ## Limitations
