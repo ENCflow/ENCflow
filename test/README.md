@@ -17,6 +17,10 @@ make              # bin/ の実行ファイルへのリンク(必要なら入力
 python3 Check_*.py   # 解析解・保存則の検定(用意されているケース)
 ```
 
+ケースのディレクトリが手元に無いときは、リポジトリの一部だけを取り出した状態です。リポジトリの直下で
+`./get.sh add test/<name>` を実行すると取り出せます
+([インストール 1.1](../docs/install.md#11-例題検証ケースを後から足す))。
+
 Run.sh と Run_MPI.sh は共通エンジン [Scripts/Run_case.sh](Scripts/Run_case.sh)
 を呼び、Log.txt と記録 CSV を reference と比較します(Compare_ref.sh)。
 reference の更新(`-u`)は結果の妥当性を人間が確認してから行い、

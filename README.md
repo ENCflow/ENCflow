@@ -65,10 +65,17 @@ across nodes.
 ## Your first simulation in five minutes
 
 ```bash
-git clone https://github.com/ENCflow/ENCflow.git
-cd ENCflow/src && make install
+git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
+cd ENCflow && ./get.sh core
+cd src && make install
 cd ../test/wave && ./Run.sh
 ```
+
+This checks out only the program and the documents at first (a
+download of a dozen MB or so). Add examples and test cases later with
+`./get.sh add examples/<name>`. With an AI agent, `./get.sh text`,
+which checks out everything but the figures, is recommended
+([Installation Guide](docs/en/install.md#11-adding-examples-and-test-cases-later)).
 
 You can also try it without installing anything: a
 [Colab notebook](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/en/colab_quickstart.ipynb)

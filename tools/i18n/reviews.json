@@ -4,20 +4,20 @@
     {
       "source": "CONTRIBUTING.md",
       "target": "CONTRIBUTING.en.md",
-      "source_sha256": "f48371f637300c70fb0c85a066c2996b619ca77aa2e8df035e3fe35052bdcbd3",
-      "target_sha256": "15c6516fd97c7c3080188fcdb3cd63468004598d69d17e21b0f148823ac2276d",
-      "reviewer": "Claude (Claude Code session; the policy link changed to docs/policy.md / docs/en/policy.md and developer.md described as the index; both files compared)",
+      "source_sha256": "4515467866da6cf2b9c432635309b9d83e6d621d5317724be32a2ef48807d0f8",
+      "target_sha256": "130b029b967c79096526ac39d790649443a164f09077e6eaddc8f53716b1543e",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "60004fe0d3b7be7888f3cff05b7d411e3dbf10fb67d42366ea3503f246a08711",
-      "target_sha256": "fa5c4f6082362b77ae6628665842149b688b0ddb81b2037dcfc23df197d39df7",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "433246587e99b514a27a83f4176e64ccd29a11d3d7228681f98cc5fa115e312d",
+      "target_sha256": "73e9d8f14d5061fbf14921199eefe4d62db0533fc9648463f27548c4e794203f",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "TRADEMARKS.md",
@@ -40,20 +40,20 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "6d5f784a2b587cae191d20b1ff7a8c19800d2a48d1b8110502350cbe20d87cee",
-      "target_sha256": "7e83f0906d139b846cc02daae23f0922e557932e2bb43e2e347ea353d330bde4",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "97f40e2143959894152b203173b30cb9b8d7734bff2e75038dee377886af48fa",
+      "target_sha256": "03db421f8236be0106bfca261fb30fb78f8d8fadf5d5f95491d8a7846be18eab",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "docs/colab_quickstart.ipynb",
       "target": "docs/en/colab_quickstart.ipynb",
-      "source_sha256": "d76bdf352a05ffd246002846835ecffc1e03ad73750e15ef9a1305143471f141",
-      "target_sha256": "c786e0491b11f5148b2b18ecb06a9473788ac413e6580a106d448ee61d34f80c",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "a22edc658972729e7688df52a35dae62a8cc558da172b617c52fc4560e4f1759",
+      "target_sha256": "7226c8d72788a1f7a00a9f582841431dd948b6f5a3262ec45f1b097f9ddae599",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "docs/comparison.md",
@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "42af9258d9407d0904bb6cbd1cde73a78d4a9c5515d6ea1be786ad16383298d9",
-      "target_sha256": "54e087ac9c574ccce0afffb83d3ffe59a98633c32c24bc7f87d95079c02374be",
-      "reviewer": "Claude (Claude Code session; chichibu tutorial step numbers updated after removing the old Step 4 (Step 7 -> 6, Step 6 -> 5, param_step5 -> param_step4) in both versions; unchanged text as in the previous record)",
+      "source_sha256": "6b14e30c2dec1b7d5bfc98fcdee09e0ffa056643a9b9503067e4006dcfeafb61",
+      "target_sha256": "f1748fdbc57a1e17751a3e4bd88fd95e6309f83017b323eb5efe98e81859d160",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "docs/multilingual.md",
@@ -662,11 +662,11 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "6f64d79f359361fce1d85bd04996f78f17d45038927564afc5ef4a9173e640fe",
-      "target_sha256": "c30d522e4a043108057c0ef1399e68176749bbd1870bc85cb781ee73752eeef1",
-      "reviewer": "Claude (Claude Code session; markup only in the Japanese file: 1 bold pair(s) rewritten from ** to <strong> because CommonMark does not render them (flanking rule); the text is unchanged, verified by restoring ** against the previous version; the English mirror is unchanged)",
+      "source_sha256": "edb277da8e42eebfda87fbbddff65fa4a18d82f06d09bb227b7973b62511a62b",
+      "target_sha256": "58334b6a386990348bd96d0d52a4324183f0138184a41d8281b4b0d09230cb5b",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "examples/List_samples/list_bedmotion.txt",
@@ -941,11 +941,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "c49d72cc9f8660eff0164d4364005a016151a4abe2fbcda7743c92082da72f7e",
-      "target_sha256": "b20be24ac2cd999da841ec753a6a771380b9a46d251d597e1c957acb745d5c3e",
-      "reviewer": "Claude (Claude Code session; main-features cell of the tsunami_meander row, with f_nh_advection added, compared with the Japanese master)",
+      "source_sha256": "5b2d8ddd6e45e21584ef29558a88f8dadd96223ab61f1dde4daf977cf01672a1",
+      "target_sha256": "69346f416b929e208bfb9dea302d90e186ecafe3ee228da58ec53921a96c790c",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -5252,11 +5252,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "53f6f7cc8ce49f88eda72b50aa19d6de72edf27a293e99efe780cba9b288b8a2",
-      "target_sha256": "49c465958e80515c6f7eb5517416e5c0a993af080bb01dcde13cea9e18e496d8",
-      "reviewer": "Claude (Claude Code session; one row added for test/timecenter in both tables; the rest unchanged)",
+      "source_sha256": "cc3ff4e158861c2ef7d1e0826892b04403d37373231a4c33aef2d2572445247f",
+      "target_sha256": "dc69e224a33b399e6869d77d06dce6c32e72a48b998aa11a1e0fbdace8e13e66",
+      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-14"
     },
     {
       "source": "test/avalanche/README.md",

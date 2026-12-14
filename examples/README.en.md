@@ -17,6 +17,10 @@ make            # link the executables from bin/ and build the inputs
 python3 plot_results.py   # plotting (where provided)
 ```
 
+If the directory of an example is missing, only part of the repository is checked out. Run
+`./get.sh add examples/<name>` at the top of the repository to check it out
+([Installation 1.1](../docs/en/install.md#11-adding-examples-and-test-cases-later)).
+
 "Contents" summarises what each example shows; the setup, results and limits are in the README
 of each example.
 

@@ -10,6 +10,7 @@ gone, deleting the whole directory restores your system exactly.
 
 - On Windows / new to Unix -> [Using ENCflow on Windows](windows.md)
 - Just want it running -> [1. Up and running in 5 minutes](#1-up-and-running-in-5-minutes)
+- Adding examples and test cases, or working with an AI agent -> [1.1 Adding examples and test cases later](#11-adding-examples-and-test-cases-later)
 - Plotting in the tutorials -> [2. Installing the visualization tools](#2-installing-the-visualization-tools-gnuplot-paraview)
 - Faster on multiple cores -> it is parallel with no action needed ([3.3](#33-openmp-parallelism-is-on-from-the-start))
 - On a cluster or supercomputer -> [4. Building the MPI hybrid version](#4-building-the-mpi-hybrid-version)
@@ -45,13 +46,23 @@ about it. On BSD-family systems such as FreeBSD, install GNU make
 
 Then, on any platform. `git clone` copies (clones) a repository
 published on GitHub — the whole project, with source code, examples,
-and documentation — onto your own PC:
+and documentation — onto your own PC. The whole project is several
+hundred MB, mostly the result figures of the examples and test cases,
+so check out only the program and the documents first (a download of
+a dozen MB or so) and add examples and test cases when you need them
+([1.1](#11-adding-examples-and-test-cases-later)):
 
 ```bash
-git clone https://github.com/ENCflow/ENCflow.git   # copy the whole repository here
-cd ENCflow/src                                     # move into the source directory
-make install                                       # build -> ../bin/encflow is created
+git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
+cd ENCflow         # move into the cloned directory
+./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
+cd src             # move into the source directory
+make install       # build -> ../bin/encflow is created
 ```
+
+`--filter=blob:none --depth 1 --sparse` means "fetch the contents of a
+file only when it is checked out, take only the latest version, and
+start with just the files at the top".
 
 Verify the installation (this runs the first example and
 automatically compares it against the verified results):
@@ -67,6 +78,37 @@ Installation is complete. Next stop: the
 [tutorial](../../tutorials/wave/en/README.md) (the tutorials use
 gnuplot to plot the results, so it is smoothest to install it first —
 [Sec. 2](#2-installing-the-visualization-tools-gnuplot-paraview)).
+
+### 1.1 Adding examples and test cases later
+
+`./get.sh core` checks out the program and the documents; from `examples/` (the examples) and `test/` (the
+verification cases) it takes only `examples/List_samples`, the annotated parameter samples, and `test/wave`, the
+first test case. Add the others from the top of the repository with `get.sh`:
+
+```bash
+./get.sh list                    # the tutorials, examples and test cases, and whether each is here
+./get.sh add examples/meander    # add one example with its figures (list as many as you like)
+./get.sh text                    # everything but the figures (the text, parameters and data of every example and test case; a few tens of MB)
+./get.sh all                     # everything (with the figures; several hundred MB)
+```
+
+- With an AI agent, `./get.sh text` is recommended. The agent builds a case on the READMEs and parameter files of
+  the examples and test cases, so it can find and read them when they are here
+  ([Using ENCflow with AI agents](ai_guide.md)). The figures are not here, but you can see them on the GitHub
+  pages, and `./get.sh add <directory>` adds the figures of a case.
+- Files that are not checked out can still be listed with `git ls-tree -r --name-only HEAD` and read with
+  `git show HEAD:<path>` (which fetches only that file).
+- The checked-out set can only grow; there is no command to shrink it (by the way git works, the results in a
+  directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
+- `git pull` updates to a new version and keeps the checked-out set as it is.
+- With only the program checked out (`./get.sh core`), `make install` at the top of the repository stops at
+  `test/chichibu`, which is not here. The work for `src` and `utils` is done before that. To run it through,
+  check out more with `./get.sh text` or `./get.sh all`.
+- To take everything at once, use `git clone https://github.com/ENCflow/ENCflow.git` (larger still, since it also
+  holds the figures of past versions). With `--filter=blob:none`, the contents of past versions are fetched only
+  when they are used, so only the current version is downloaded (several hundred MB). A ZIP download also has
+  everything (it is not a git clone, so `get.sh` does not work there).
+- A partial checkout needs Git 2.26 or later (check with `git --version`). With an older Git, take everything.
 
 ## 2. Installing the visualization tools (gnuplot, ParaView)
 
@@ -146,7 +188,8 @@ or when you need MPI or a different compiler (feel free to skip them).
   form `./encflow parameterfile`.
 - Running `make install` at the repository root builds, in addition
   to the main program, the pre/post-processing utilities in `utils/`
-  (you do not need them at first).
+  (you do not need them at first; with only the program checked out
+  it stops partway, see [1.1](#11-adding-examples-and-test-cases-later)).
 
 ### 3.2 Build configuration in a single make.inc
 
