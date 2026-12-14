@@ -43,12 +43,12 @@
 ### 規約・基盤(コードを変える前に読む)
 
 - 現行: [§1](developer/001.md)〜[§14](developer/014.md)(実数精度・単一ソース MPI・ビルド・エラー処理・is_root・文字列・状態変数の時刻と save/restore・OpenMP の決定性・コンパイラ間の差・回帰テスト・MPI 化の原則・モジュール設計・Fortran の落とし穴・性能)。要点は CLAUDE.md の「頻出の規約」にある
-- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)・[§167](developer/167.md)(リファクタリングの順序の決定と段 0: Makefile の依存行とモジュール変数の台帳の検査を CI へ、平衡濃度式の係数を t_boundary へ。段 1 の基準ビルドの移行は設計案)
+- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)・[§167](developer/167.md)(リファクタリングの順序の決定と段 0: Makefile の依存行とモジュール変数の台帳の検査を CI へ、平衡濃度式の係数を t_boundary へ。段 1 の基準ビルドの移行は設計案)・[§168](developer/168.md)(段 2: parallel 構文の default(none) と shared の明示、検査 omp。規約は §8.2)
 
 ### 並列化と配列の確保範囲(帯分割・窓)
 
 - 現行: [§11](developer/011.md)(分割実装の基準)と [§79](developer/079.md)〜[§83](developer/083.md)(行窓・列の確保範囲・全域配列の窓化・入力の窓読み・save/restore)。利用者向けは [並列実行](users_guide/parallel.md)
-- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)
+- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)・[§168](developer/168.md)(parallel 構文の default(none)。gfortran と flang で要求する変数の違い、旧互換 STG の既知の漏れ)
 
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
@@ -346,3 +346,4 @@
 - [§165](developer/165.md) 1 層非静水圧補正が省いている鉛直加速度の移流の分: 流れの上の波の分散関係・振幅の大きい波の速さ・波状段波の先頭の波への現れ方と、時間刻みに比例する振幅の変化、移流の分を入れるフラグ `f_nh_advection`(2026-12-04。利用者の質問「段波の問題と砕波スイッチの問題を解決できないか。1 層非静水圧補正では無理か」「位相が大きく遅れるのは何故でしょうね」と選択「全て推奨で進めてください」。§165.0〜165.6 は文書と検定の訂正で、計算は変わらない。§165.7〜165.9 は新しいフラグで、無効時はビット一致)
 - [§166](developer/166.md) 時間中心のフラグ `f_time_center`: 移流項と連続式のエッジ水深を半ステップ先の値にして、時間刻みに比例する振幅の変化をなくす(2026-12-05。利用者の指示「時間 1 次精度を直す案を進めてください」「全て進めてください」。新しいフラグで、無効時はビット一致)
 - [§167](developer/167.md) リファクタリングの進め方の調査と決定、段 0(検査の抜けの修理): Makefile の依存行とモジュール変数の台帳の検査を CI に入れ、浮遊砂の平衡濃度式の係数を t_boundary へ移す(2026-12-14。利用者の指示「推奨で進めてください」。単一格子の結果は変わらない)
+- [§168](developer/168.md) リファクタリングの段 2: OpenMP の parallel 構文 297 か所に default(none) を書いて共有する変数を shared に明示し、検査 omp を CI に入れる(2026-12-14。利用者の指示「推奨で進めてください」。等価な変更で、計算結果は変わらない)

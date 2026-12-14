@@ -1087,5 +1087,156 @@ class DepsTest(unittest.TestCase):
         self.assertEqual(check.check_deps(root)[0], ["src/Makefile or src/*.f90 not found"])
 
 
+OMP_SOURCE = """\
+module m_a
+contains
+  subroutine s(a, n, m)
+    real, intent(inout) :: a(:,:)
+    integer, intent(in) :: n, m
+    integer :: i, j, nth, cnt
+    real :: t, tot
+    tot = 0.0
+    !$omp parallel do schedule(static) private(i, j, t) reduction(+: tot) &   ! 指示行のコメント
+    !$omp   default(none) shared(a, n, &
+    !$omp                        m)
+    do j = 1, m
+      do i = 1, n
+        t = a(i,j)                       ! private への代入
+        a(i,j) = 2.0 * t; tot = tot + t  ! 要素への代入と reduction
+        if (t == 0.0) t = 1.0
+        call sub(a = a, &
+                 n = n)                  ! 継続行のキーワード引数は代入として読まない
+      end do
+    end do
+    !$omp end parallel do
+    nth = 0
+    cnt = 0
+    !$omp parallel default(none) shared(nth, cnt, n)
+    !$omp critical
+    nth = nth + 1
+    !$omp end critical
+    !$omp atomic
+    cnt = cnt + n
+    !$omp end parallel
+    n_outside = 1                        ! 構文の外の代入は読まない
+  end subroutine
+end module
+"""
+
+
+def omp_repo(sources=None):
+    root = Path(tempfile.mkdtemp())
+    for name, body in {"src/m_a.f90": OMP_SOURCE, **(sources or {})}.items():
+        write(root, name, body)
+    return root
+
+
+class OmpTest(unittest.TestCase):
+    def errors(self, source, **kw):
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, kw.get("pending", {}), clear=True):
+            return check.check_omp(omp_repo({"src/m_a.f90": source}))[0]
+
+    def test_clean(self):
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {}, clear=True):
+            errors, notes = check.check_omp(omp_repo())
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 2 parallel construct(s) in 1 file(s)"])
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_omp(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_directives(self):
+        lines = OMP_SOURCE.split("\n")
+        self.assertEqual(check.omp_directives(lines),
+                         [(9, 11, "parallel do schedule(static) private(i, j, t) reduction(+: tot) "
+                                  "default(none) shared(a, n, m)"),
+                          (21, 21, "end parallel do"), (24, 24, "parallel default(none) shared(nth, cnt, n)"),
+                          (25, 25, "critical"), (27, 27, "end critical"), (28, 28, "atomic"), (30, 30, "end parallel")])
+        # 行頭の & と、指示行でない !$ の行
+        self.assertEqual(check.omp_directives(["!$OMP PARALLEL  DO &", "  !$omp& private(i)", "!$ x = 1", "!$ompx"]),
+                         [(1, 2, "parallel do private(i)")])
+        self.assertEqual(check.omp_written("  x = 1"), ("x", "assigned"))
+        self.assertEqual(check.omp_written("p => q"), ("p", "assigned"))
+        self.assertEqual(check.omp_written("if (a(i) > f(1, 2)) X = 1"), ("x", "assigned"))
+        self.assertEqual(check.omp_written("10 do 20 k = 1, n"), ("k", "a DO variable"))
+        self.assertEqual(check.omp_written("outer: do k = 1, n"), ("k", "a DO variable"))
+        for stmt in ("x(i) = 1", "x%c = 1", "if (x == 1) then", "call f(x = 1)", "do while (x == 1)", "x == y", ""):
+            self.assertIsNone(check.omp_written(stmt), stmt)
+
+    def test_missing_default_none(self):
+        errors = self.errors(OMP_SOURCE.replace("    !$omp   default(none) shared(a, n, &\n", "    !$omp   shared(a, n, &\n"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:9: `!$omp parallel do` without default(none)", errors[0])
+        errors = self.errors(OMP_SOURCE.replace("parallel default(none) shared(nth, cnt, n)", "parallel"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:24: `!$omp parallel` without default(none)", errors[0])
+        # default(shared) は default(none) でない
+        errors = self.errors(OMP_SOURCE.replace("parallel default(none) shared(nth, cnt, n)", "parallel default(shared)"))
+        self.assertEqual(len(errors), 1)
+
+    def test_unclosed_and_nested(self):
+        errors = self.errors(OMP_SOURCE.replace("    !$omp end parallel do\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:9: the parallel construct is not closed", errors[0])
+        errors = self.errors(OMP_SOURCE.replace("    !$omp end parallel\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:24: the parallel construct is not closed", errors[0])
+        errors = self.errors(OMP_SOURCE + "!$omp end parallel\n")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:34: `!$omp end parallel` has no `!$omp parallel` before it", errors[0])
+
+    def test_write_to_shared(self):
+        # private から外して shared に載せた作業変数
+        bad = OMP_SOURCE.replace("private(i, j, t)", "private(i, j)").replace("shared(a, n, &", "shared(a, t, n, &")
+        errors = self.errors(bad)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("src/m_a.f90:14: `t` is listed in shared(...) of the parallel construct at line 9 and is "
+                      "assigned here", errors[0])
+        self.assertIn("src/m_a.f90:16: `t` is listed in shared(...)", errors[1])       # if (…) t = …
+        # `;` の後の文、DO 変数
+        bad = OMP_SOURCE.replace("reduction(+: tot) &", "&").replace("shared(a, n, &", "shared(a, tot, i, n, &") \
+                        .replace("private(i, j, t)", "private(j, t)")
+        errors = self.errors(bad)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("src/m_a.f90:13: `i` is listed in shared(...) of the parallel construct at line 9 and is "
+                      "a DO variable here", errors[0])
+        self.assertIn("src/m_a.f90:15: `tot` is listed in shared(...)", errors[1])
+        # critical の外、atomic のない代入
+        errors = self.errors(OMP_SOURCE.replace("    !$omp critical\n", "").replace("    !$omp end critical\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:25: `nth` is listed in shared(...) of the parallel construct at line 24", errors[0])
+        errors = self.errors(OMP_SOURCE.replace("    !$omp atomic\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:28: `cnt` is listed in shared(...)", errors[0])
+        # 条件付きコンパイルの行 `!$ 文` もコードとして読む
+        errors = self.errors(OMP_SOURCE.replace("    !$omp atomic\n    cnt = cnt + n\n", "    !$ cnt = cnt + n\n"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:28: `cnt` is listed in shared(...)", errors[0])
+
+    def test_pending_list_only_shrinks(self):
+        bad = OMP_SOURCE.replace("    !$omp atomic\n", "")
+        self.assertEqual(self.errors(bad, pending={"src/m_a.f90": {"cnt"}}), [])
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {"src/m_a.f90": {"cnt"}}, clear=True):
+            notes = check.check_omp(omp_repo({"src/m_a.f90": bad}))[1]
+        self.assertTrue(any("1 known write(s) to a shared variable not reported" in n and "src/m_a.f90: cnt" in n
+                            for n in notes))
+        # 直した後も一覧に残っていたら報告する
+        errors = self.errors(OMP_SOURCE, pending={"src/m_a.f90": {"cnt"}})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("`cnt` is in OMP_SHARED_WRITE_PENDING but the construct no longer writes it", errors[0])
+        errors = self.errors(OMP_SOURCE, pending={"src/m_gone.f90": {"x"}})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_gone.f90 is in OMP_SHARED_WRITE_PENDING but has no OpenMP directive", errors[0])
+
+    def test_other_directories_and_missing_src(self):
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {}, clear=True):
+            errors = check.check_omp(omp_repo({"utils/x/tool.f90": "!$omp parallel do\ndo i = 1, 2\nend do\n"
+                                                                    "!$omp end parallel do\n"}))[0]
+            self.assertEqual(len(errors), 1)
+            self.assertIn("utils/x/tool.f90:1: `!$omp parallel do` without default(none)", errors[0])
+            self.assertEqual(check.check_omp(Path(tempfile.mkdtemp()))[0], ["src/ not found"])
+
+
 if __name__ == "__main__":
     unittest.main()

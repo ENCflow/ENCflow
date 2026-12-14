@@ -94,6 +94,9 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - rank0 バッファは全域形 `(1:,1:)` と窓形 `(dcp%ish:, dcp%jwh1:)` の 2 系統。
   配布は par_scatter_cell(全域形)/ par_scatter_win(窓形)を取り違えない(§12)。
 - 総和のリダクションは par_sum_rows(決定的)。max/整数和は allreduce 可(§11)。
+- `!$omp parallel`・`parallel do` には `default(none)` を書き、共有する変数を `shared(...)` に明示する。ループの中で
+  値を受けるスカラー(手続きの出力引数に渡すものを含む)は private。コンパイラに「指定がない」と言われた変数を、
+  確かめずに shared に足さない(§8.1・§8.2。tools/consistency/check.py の omp が CI で検査)。
 
 ## 作業の流儀
 

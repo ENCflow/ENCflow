@@ -22,6 +22,9 @@ module m_gwflow_bucket
   !      有無のみ確認し、無ければ par_stop(版・格子・精度の検証は m_state が
   !      済ませている。developer.md §7)。本モデルは内部状態を持たないため
   !      save/restore 不要(s%hg 自体は m_state の save_state が面倒を見る)
+  !  (6) 並列ループの `!$omp parallel do` には default(none) を書き、共有する
+  !      変数を shared に明示する。ループの中で値を受けるスカラー(手続きの
+  !      出力引数に渡すものを含む)は private に載せる(developer.md §8.1・§8.2)
   ! ==============================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo

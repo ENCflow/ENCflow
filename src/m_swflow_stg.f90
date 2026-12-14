@@ -263,6 +263,9 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
   s%n_runge = s%n_valcells * 4
   ierror = ierror + 0
 
+        ! shared の Mm・Nm・QF は連続式のループの作業変数で、本来は private に載せるもの(既知の漏れ。
+        ! 凍結中のため直していない)。ITER は領域の中の代入を全スレッドが実行する。default(none) の
+        ! 変換では、いまの共有をそのまま shared に書いた(developer.md §164.3・§168.2、handoff 00bl)
         !$omp parallel &
         !$omp   default(none) shared(s, ITER, j1, j2, I1, I2, M, M0, N, N0, X, M1, D, DD, GV, CM, DV, &
         !$omp                        f_advection_upwind, DX, DY, f_advection_term, f_pressure_term, H, GG, DN, BB, KK, &
