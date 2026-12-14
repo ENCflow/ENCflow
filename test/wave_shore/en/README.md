@@ -13,8 +13,8 @@ rest, and that the computation does not change when the process is disabled. The
 [wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave).
 
 Over 5 morphological hours, the amplitude of the low-angle perturbation falls 6.00 → 3.10 → 1.51 m, and the measured
-decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.24 → 13.28 m, but the growth rate is
-0.77 times the theory, and over the second 2.5 h alone it slows to 0.50 times (derived). The bed change in the centre of
+decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.25 → 13.38 m, but the growth rate is
+0.77 times the theory, and over the second 2.5 h alone it slows to 0.52 times (derived). The bed change in the centre of
 the breakwater's lee is 0.21 times that without shadowing.
 
 ## Setup
@@ -283,11 +283,11 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
 |---|---|---|---|---|
 | 1 low | Amplitude a (0, 2.5, 5 h) | 6.00, 3.10, 1.51 m | Theory 6.00, 3.07, 1.57 m (derived) | Decreasing |
 | 1 low | Decay rate r | 7.670e-5 /s | $`Dk^2`$ = 7.456e-5 /s | Ratio 1.03 (0.65–1.35), pass |
-| 2 high | Amplitude a | 6.00, 10.24, 13.28 m | Theory 6.00, 10.07, 16.90 m (derived) | Increasing |
-| 2 high | Growth rate −r | 4.412e-5 /s | $`\lvert D\rvert k^2`$ = 5.752e-5 /s | Ratio 0.77 (0.5–1.5), pass |
-| 2 high | $`P_{<10}`$ | 5 % | Below 15 % | Pass |
+| 2 high | Amplitude a | 6.00, 10.25, 13.38 m | Theory 6.00, 10.07, 16.90 m (derived) | Increasing |
+| 2 high | Growth rate −r | 4.457e-5 /s | $`\lvert D\rvert k^2`$ = 5.752e-5 /s | Ratio 0.77 (0.5–1.5), pass |
+| 2 high | $`P_{<10}`$ | 4 % | Below 15 % | Pass |
 | 2b high0 | $`P_{<10}`$ | 27 % | 20 % or more | Pass |
-| 3 low, high | Volume sum | −0.02, 0.01 m³ | Absolute value below 9.6 m³ | Pass |
+| 3 low, high | Volume sum | −0.02, −0.01 m³ | Absolute value below 9.6 m³ | Pass |
 | 4 off | state.dat | Byte-identical to nowave | `cmp` | Pass |
 | 5 lee centre | $`V_c`$ | bar 16, bar0 76 m³ | Ratio below 0.5 | Ratio 0.21, pass |
 | 5 updrift edge | $`V_u`$ | bar 228, bar0 101 m³ | Positive, ratio above 1.5 | Ratio 2.2, pass |
@@ -299,10 +299,10 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   westward longshore transport piles sand against the west wall (the 0.5 m contour at x < 50 m moves 13.2 m offshore
   on average) and erodes along the east wall (12.2 m shoreward on average at x > 750 m). Inside the measurement section
   the displacement stays within −1.4 to +1.8 m (Figure 2 (a); derived).
-- High-angle growth slows in the second half. The rate is 1.03 times the theory over the first 2.5 h and 0.50 times over
-  the second, and the amplitude at morphological 5 h, 13.28 m, is 0.79 times the theoretical 16.90 m (derived).
+- High-angle growth slows in the second half. The rate is 1.03 times the theory over the first 2.5 h and 0.52 times over
+  the second, and the amplitude at morphological 5 h, 13.38 m, is 0.79 times the theoretical 16.90 m (derived).
   - At morphological 5 h, the 0.5 m contour in the measurement section has a standard deviation of 15.4 m and a
-    displacement range of −29.5 to +34.8 m. Of its power, the L = 200 m component holds 37 %, the 33 m component 29 %,
+    displacement range of −29.6 to +34.7 m. Of its power, the L = 200 m component holds 38 %, the 33 m component 28 %,
     and wavelengths of 10–50 m together 47 % (Figure 2 (b), (d); derived).
   - The linear theory describes a small perturbation of a single wavelength, and the growth of this roughness departs
     from it. The cause of the slowdown in the second half and of the 33 m component has not been isolated (this
@@ -332,13 +332,17 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   not following the grid. Applying `f_wave_shadow` = 1 to the low and high configurations gives 0.99 times the theory
   at low angle and 0.64 times at high angle (at high angle the growth slows after 2.5 h and a 33 m component appears).
   The same section also has a table with σ and β varied. The recorded values do not match the present Run.sh results
-  (the row for the same σ = 5 m and β = 5 reads 1.05, 0.86 and 6 %; Run.sh gives 1.03, 0.77 and 5 %).
+  (the row for the same σ = 5 m and β = 5 reads 1.05, 0.86 and 6 %; Run.sh gives 1.03, 0.77 and 4 %).
 
 ## Limitations
 
 - The linear theory is for a small perturbation ($`a_0/L`$ = 0.03) of a single wavelength. The rate is fitted to 3
   outputs, and the time history between them is not judged. The tolerances are wide (±35 % at low angle, 0.5–1.5 times
   at high angle), and the slowdown of high-angle growth in the second half is not caught.
+- The high-angle configuration, in which the undulations grow, is sensitive to how rounding enters. With an `-Ofast` build
+  (`OPT = fast` in `make.inc`), the amplitude at morphological 5 h is 13.28 m (13.38 m with the default build), the growth
+  rate 4.412e-5 /s (4.457e-5 /s) and $`P_{<10}`$ 5 % (4 %). The criteria pass with both builds, and the values of the
+  low-angle and breakwater rows do not change.
 - The domain is closed, and the walls at both ends trap and erode sand. The measurement section leaves out one
   wavelength at each end, but the wall effects (residual from the sine above 0.5 m) reach x ≈ 100 m and 700 m by
   morphological 5 h, and the residual inside the measurement section is at most 0.40 m (Figure 2 (a); derived).

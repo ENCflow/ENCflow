@@ -252,9 +252,10 @@ python3 Fig.py      # draw Figures 1 and 2 in figs/ (python3 Fig.py en draws the
 ```
 
 There is no comparison with a reference. `Check_slopefric.py` decides pass or fail against the analytic solutions. For
-the byte comparison of `Run_MPI.sh`, `Run.sh` copies `save_<case>/` to `save_<case>_serial/`. This byte comparison is
-meaningful when both the serial and the MPI executables are built with -O2 (strict math); with the default -Ofast build,
-build differences can make the last digit of some cases (the bedload cases of 2) differ (developer.md §28.3 and §93).
+the byte comparison of `Run_MPI.sh`, `Run.sh` copies `save_<case>/` to `save_<case>_serial/`. This byte comparison agrees
+in all 21 cases when both the serial and the MPI executables are built with the default build (np = 2); with an `-Ofast`
+build (`make OPT=fast`), build differences can make the last digit of some cases (the bedload cases of 2) differ
+(developer.md §28.3 and §93).
 
 | File | Content |
 |---|---|
