@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "c181faa2aec3d97258d4b09d72f1b64e5f4cf37e56295d67915a800836ac992d",
-      "target_sha256": "d3b74dff91bc4bd5cea820f41f3a0819d600a367257f6f6de4f51aa87970e903",
-      "reviewer": "Claude (Claude Code session; chapter 8 and the 1.1 note switched to ./get.sh update, compared side by side with the Japanese source)",
+      "source_sha256": "a7799c0081ad456a327f09f7ce9a69c92c83fa0948da3f181b8c0e9d2a55de78",
+      "target_sha256": "f1cf2b694fe884782b6fed9cd382c81c8c50d23b953803aff8a754181e2b208c",
+      "reviewer": "Claude (Claude Code session; the new 8.3 on keeping the current version, the renumbered 8.4 and 8.5, and the 3.4 pointer compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },

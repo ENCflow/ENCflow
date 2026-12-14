@@ -243,7 +243,9 @@ ln -s ~/ENCflow/bin/encflow .     # create a link (recommended)
   executable is used automatically.
 - **Copy**: a copy is better when you want to freeze the executable
   used for a computation at a specific version (freezing
-  reproducibility in long-term projects).
+  reproducibility in long-term projects). To keep the whole version,
+  with its source and documents, use the way in
+  [8.3](#83-keeping-the-current-version-and-cloning-the-new-one).
 - For large grids, remove the shell's stack limit first
   (`ulimit -s unlimited`; with the default limit the run may die with
   a silent Segmentation fault —
@@ -473,18 +475,54 @@ git log --oneline -20 HEAD..origin/main      # the titles of the new changes (ne
 ### 8.2 Before you update
 
 - **Results may change**. Changed defaults and bug fixes can change the results of the same parameter file (the
-  release notes list such changes under "Incompatible changes" and "Fixes that change numerical results"). Finish an
-  analysis in progress before you update, or fix its version by copying the executable it uses
-  ([3.4](#34-run-your-computations-anywhere)).
+  release notes list such changes under "Incompatible changes" and "Fixes that change numerical results"). If you
+  want to reproduce your current results later, or to continue an analysis in progress with the current version,
+  keep the current version as it is before you update
+  ([8.3](#83-keeping-the-current-version-and-cloning-the-new-one)).
 - **A saved state for restarts may become unreadable**. A version that changes the format of the saved state does
   not read a state saved by an earlier version; it stops and reports that the format versions differ
   ([Suspend and Restart](users_guide/restart.md)). Finish a computation that continues from a saved state before you
-  update.
+  update, or keep the current version and continue it there
+  ([8.3](#83-keeping-the-current-version-and-cloning-the-new-one)).
 - **Parameter names may change**. If a parameter file still has a name that the new version does not know, the run
   stops while reading it and shows the name, as in `Cannot match namelist object name f_xxx`. The release notes of
   that version list renamed and removed parameters under "Incompatible changes".
 
-### 8.3 Updating
+### 8.3 Keeping the current version and cloning the new one
+
+If you want to reproduce your current results later, keep the current version before you update: rename its whole
+directory, and get the new version again with the procedure in chapter 1. The kept directory holds the source,
+executables and documents of that version, and the results you computed inside it, as they are. You can compute with
+the old version again without learning the git operations that go back to an old version.
+
+At the top of the repository, the following moves up one directory and renames the current version with its date and
+commit ID:
+
+```bash
+cd ..                                                                       # move up one directory (where ENCflow/ is)
+mv ENCflow ENCflow-$(git -C ENCflow log -1 --format=%cd-%h --date=short)    # rename it with its date and commit ID
+ls                                                                          # ENCflow-2026-12-14-ab930b0, for example, is there now
+```
+
+Then, in the same place, follow [chapter 1](#1-up-and-running-in-5-minutes) (from `git clone` to the check), which
+creates the new version in `ENCflow/`.
+
+The `encflow` links in the examples and test cases of the kept directory still point to the executable inside it,
+so running there computes with the old version. A case outside the repository whose `encflow` is a link to
+`~/ENCflow/bin/encflow` ([3.4](#34-run-your-computations-anywhere)), on the other hand, now points to the executable
+of the new version. For a case that should keep computing with the old version, link it again, in its directory, to
+the executable of the kept directory:
+
+```bash
+ln -sf ~/ENCflow-2026-12-14-ab930b0/bin/encflow .    # link to the executable of the old version again (use the name you kept)
+```
+
+- Do not run `./get.sh update` in the kept directory (it would move to the new version). When you no longer need it,
+  just delete the directory.
+- The date and commit ID in the name of the kept directory identify its version (the version to record when you use
+  it for research; [8.1](#81-checking-your-version-and-whether-a-newer-one-exists)).
+
+### 8.4 Updating
 
 First, move to the new version:
 
@@ -498,7 +536,7 @@ updated (`You already have the latest version.` means that you already had it). 
 has only the program and the documents (`./get.sh core`), it also checks out the directories of the program and the
 documents that the new version added (it only adds: what you added with `./get.sh add` stays). If it stops with
 `get.sh: the update stopped`, nothing has changed: you have edited files yourself, so go to
-[8.4](#84-when-you-have-edited-files).
+[8.5](#85-when-you-have-edited-files).
 
 From an old version without `./get.sh update` (there is no `get.sh`, or it prints its list of uses, `usage:`), run
 `git pull --ff-only` once, then `./get.sh update`.
@@ -523,7 +561,7 @@ cd test/wave           # move to the directory of the first example
   [3.4](#34-run-your-computations-anywhere)), the rebuilt executable is used from then on. A copied executable stays
   at the old version.
 
-### 8.4 When you have edited files
+### 8.5 When you have edited files
 
 If you have edited files that you checked out (`make.inc`, the parameter files of the tutorials and so on) and the
 new version changes the same files, `./get.sh update` prints the following (and then `get.sh: the update
@@ -543,7 +581,7 @@ git stash              # put your edits aside
 git stash pop          # bring your edits back
 ```
 
-If `git stash pop` does not print `CONFLICT`, you are updated. Go on to the rebuild in [8.3](#83-updating).
+If `git stash pop` does not print `CONFLICT`, you are updated. Go on to the rebuild in [8.4](#84-updating).
 
 If it prints something like `CONFLICT (content): Merge conflict in make.inc`, the same lines changed on both sides.
 That part of the file now holds both, between markers:
@@ -557,7 +595,7 @@ That part of the file now holds both, between markers:
 ```
 
 Open the file, edit it to what you want to keep and delete the marker lines (`<<<<<<<`, `=======`, `>>>>>>>`), then
-run the following. After that, go on to the rebuild in 8.3 as above:
+run the following. After that, go on to the rebuild in 8.4 as above:
 
 ```bash
 git reset              # clear the conflict state (the contents of the files stay as they are)
