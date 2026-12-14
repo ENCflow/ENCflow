@@ -86,7 +86,8 @@ module subroutine calc_wash(gm, p, g, s, dtw)
   ! あたり)、hs は空隙の柱。河床 z はセル平均なので、河床の変化は fx·gv をセル全体に均した
   ! 厚さにする(calc_suspend と同じ)
   gva = g%gv_active
-  !$omp parallel do schedule(static) private(i, j, hh, taus, er, fx, dzb, cap, fxg)
+  !$omp parallel do schedule(static) private(i, j, hh, taus, er, fx, dzb, cap, fxg) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, pdx, ssh, gva, dtw, spread)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -209,7 +210,8 @@ module subroutine spread_wet(gm, g, s)
   area = g%dx * g%dy
   call par_halo_cell(gm%wlw%e)
   do n = 1, gm%wlw%nsm
-    !$omp parallel do schedule(static) private(i, j, ec, ee, ew, en, es)
+    !$omp parallel do schedule(static) private(i, j, ec, ee, ew, en, es) &
+    !$omp   default(none) shared(dcp, gm, g, w0, wx, wy)
     do j = dcp%js, dcp%je
       gm%wlw%et(:, j) = gm%wlw%e(:, j)
       do i = g%wx(1,j), g%wx(2,j)
@@ -234,7 +236,8 @@ module subroutine spread_wet(gm, g, s)
   end do
 
   vl = 0.0
-  !$omp parallel do schedule(static) private(i, j, ez, cap, fxg) reduction(+:vl)
+  !$omp parallel do schedule(static) private(i, j, ez, cap, fxg) reduction(+:vl) &
+  !$omp   default(none) shared(dcp, g, gm, s, area)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

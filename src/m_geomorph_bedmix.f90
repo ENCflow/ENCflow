@@ -560,7 +560,8 @@ subroutine bmix_hsk_stock(gm, g, s, v)
 
   nc = gm%bmx%nc
   allocate(rows(dcp%js:dcp%je, 1:nc), source = 0.0_real64)
-  !$omp parallel do schedule(static) private(i, j, kc, w)
+  !$omp parallel do schedule(static) private(i, j, kc, w) &
+  !$omp   default(none) shared(dcp, g, gm, nc, rows, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -594,7 +595,8 @@ subroutine bmix_hs_stock(gm, g, s, v)
   real :: w
 
   allocate(rows(dcp%js:dcp%je), source = 0.0_real64)
-  !$omp parallel do schedule(static) private(i, j, w)
+  !$omp parallel do schedule(static) private(i, j, w) &
+  !$omp   default(none) shared(dcp, g, gm, rows, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -624,7 +626,8 @@ subroutine bmix_stock(gm, g, s, v)
 
   nc = gm%bmx%nc
   allocate(rows(dcp%js:dcp%je, 1:nc), source = 0.0_real64)
-  !$omp parallel do schedule(static) private(i, j, kc, le, ls, w)
+  !$omp parallel do schedule(static) private(i, j, kc, le, ls, w) &
+  !$omp   default(none) shared(dcp, g, gm, s, nc, rows)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -839,7 +842,8 @@ subroutine bmix_update_dm(gm, s)
   integer :: i, j, kc
   real :: dm
 
-  !$omp parallel do schedule(static) private(i, j, kc, dm)
+  !$omp parallel do schedule(static) private(i, j, kc, dm) &
+  !$omp   default(none) shared(dcp, gm, s)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       dm = 0.0
@@ -893,7 +897,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
-  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk)
+  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk) &
+  !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1133,7 +1138,8 @@ module subroutine calc_fluvial_bmix_te(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
-  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, gqk, dze, capk)
+  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, gqk, dze, capk) &
+  !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1380,7 +1386,8 @@ module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
   call bmix_update_dm(gm, s)
   ! セルごとの D84(帯±ハロ。組成のハロは交換済みなので通信は要らない。§122)
   allocate(d84c(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh))
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, d84c, nc, gm, s)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       d84c(i,j) = bmix_dpct(nc, gm%bmx%d, s%bmf(i,j,1:nc), 0.84)
@@ -1392,7 +1399,8 @@ module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
-  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, d84e, gqk, dze, capk)
+  !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, d84e, gqk, dze, capk) &
+  !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, d84c, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1641,7 +1649,8 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   ! セルごとの D84(組成からの抵抗分割 f_taupart = 1 の d84map。calc_fluvial_bmix_tp と同じ。§122)
   if (gm%flv%d84map) then
     allocate(d84c(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh))
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, d84c, nc, gm, s)
     do j = dcp%jsh, dcp%jeh
       do i = dcp%ish, dcp%ieh
         d84c(i,j) = bmix_dpct(nc, gm%bmx%d, s%bmf(i,j,1:nc), 0.84)
@@ -1656,7 +1665,8 @@ module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
   !$omp   private(qwk, qwf, cbw, okout) &
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
   !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk, &
-  !$omp           fte, d84e, hs)
+  !$omp           fte, d84e, hs) &
+  !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, d84c, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1934,7 +1944,8 @@ subroutine neumann_bed_pass_bmix(gm, g)
   logical :: nmn
 
   nc = gm%bmx%nc
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn) &
+  !$omp   default(none) shared(dcp, g, gm, nc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1986,7 +1997,8 @@ subroutine feed_pass_bmix(gm, p, g, s)
 
   nc = gm%bmx%nc
   !$omp parallel do schedule(static) private(i, j, k, in, jn, nin, m, kin, dvk, qv, fl, ue, qe, qw, ff, kc, &
-  !$omp   ifw, jfw, ibw, jbw, im, jm, nmn)
+  !$omp   ifw, jfw, ibw, jbw, im, jm, nmn) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, nc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2093,7 +2105,8 @@ module subroutine apply_edge_flux_bmix(gm, g, s, dts, with_classes, p)
 
   ! --- ループ 1.4: 等移動度の流束を粒径階ごとの流束に直す(所有成分 k = 1..4。帯界面の je+1 行は冗長計算) ---
   jt = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, qe)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, qe) &
+  !$omp   default(none) shared(dcp, jt, g, gm, with_classes, nc, s)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2128,7 +2141,8 @@ module subroutine apply_edge_flux_bmix(gm, g, s, dts, with_classes, p)
   !$omp end parallel do
 
   ! --- ループ 1.5: 粒径階ごとの供給量制限 ---
-  !$omp parallel do schedule(static) reduction(+: nlim) private(i, j, k, kc, qq, winv, cvt, le, cap, outk)
+  !$omp parallel do schedule(static) reduction(+: nlim) private(i, j, k, kc, qq, winv, cvt, le, cap, outk) &
+  !$omp   default(none) shared(dcp, g, gm, nc, chn, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%bmx%fdk(i,j,1:nc) = 1.0
@@ -2168,7 +2182,8 @@ module subroutine apply_edge_flux_bmix(gm, g, s, dts, with_classes, p)
 
   ! --- ループ 2: 発散 → z・sd と交換層・下層の更新 ---
   !$omp parallel do schedule(static) reduction(+: vclip) &
-  !$omp   private(i, j, k, in, jn, kc, qq, winv, cvt, le, sd0, dz, cap, fx, vc, dm, outk, ink, a, fa, fb)
+  !$omp   private(i, j, k, in, jn, kc, qq, winv, cvt, le, sd0, dz, cap, fx, vc, dm, outk, ink, a, fa, fb) &
+  !$omp   default(none) shared(dcp, g, nc, gm, chn, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2239,7 +2254,8 @@ module subroutine apply_edge_flux_bmix(gm, g, s, dts, with_classes, p)
 
   ! --- 台帳: 開境界を通った粒径階ごとの正味の固体体積(流出 − 流入。容量給砂は負の流出) ---
   if (with_classes .and. bcs%have_open_bc) then
-    !$omp parallel do schedule(static) private(i, j, k, in, jn, kc, istep, qq)
+    !$omp parallel do schedule(static) private(i, j, k, in, jn, kc, istep, qq) &
+    !$omp   default(none) shared(dcp, g, nc, gm, dts)
     do j = dcp%js, dcp%je
       istep = 1
       if (j /= 1 .and. j /= dcp%ny_g) istep = max(1, dcp%nx_g - 1)
@@ -2300,7 +2316,8 @@ module subroutine apply_rockfall_bmix(gm, g, s, dts)
   allocate(cmp(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh, 1:nc), source = 0.0)
 
   ! --- ループ 1: 供給側の流出の厚さ・頭打ち・取り去る柱の組成(帯) ---
-  !$omp parallel do schedule(static) private(i, j, k, qk, dvo, winv, cvt, hout, sd0, le, t1, t2, t3)
+  !$omp parallel do schedule(static) private(i, j, k, qk, dvo, winv, cvt, hout, sd0, le, t1, t2, t3) &
+  !$omp   default(none) shared(dcp, g, gm, chn, dts, s, fdr, cmp, nc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2337,7 +2354,8 @@ module subroutine apply_rockfall_bmix(gm, g, s, dts)
   ! --- ループ 2: 流出(柱の上から取り去る)→ 流入(積む)。z・sd・ht・組成・u・地下水と台帳 ---
   !$omp parallel do schedule(static) reduction(+: vclip) &
   !$omp   private(i, j, k, in, jn, kc, qk, dvo, dvi, winv, cvt, hout, hin, sd0, sdr, le, t3, w, vc, cap, fx, dm, &
-  !$omp           ink, a, fa, fb)
+  !$omp           ink, a, fa, fb) &
+  !$omp   default(none) shared(dcp, g, nc, gm, fdr, cmp, dts, chn, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2456,7 +2474,8 @@ module subroutine apply_bedfeed_bmix(gm, g, s, b, dts)
   nc = gm%bmx%nc
   vclip = 0.0
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
-  !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, kc, winvd, cvt, sd0, dz, le, vc, dm, a, fa, fb, dzk)
+  !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, kc, winvd, cvt, sd0, dz, le, vc, dm, a, fa, fb, dzk) &
+  !$omp   default(none) shared(dcp, g, b, nc, chn, dts, gm, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2528,7 +2547,8 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
   acell8 = real(g%dx, real64) * real(g%dy, real64)
   vclip = 0.0
   !$omp parallel do schedule(static) reduction(+: vclip) &
-  !$omp   private(i, j, kc, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, le, sd0, vc, w, wfh, dm, a, fa, fb)
+  !$omp   private(i, j, kc, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, le, sd0, vc, w, wfh, dm, a, fa, fb) &
+  !$omp   default(none) shared(dcp, g, s, gm, p, ssh, sct, dtw, gva, nc, chn, acell8)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2768,7 +2788,8 @@ subroutine eval_secflow_bmix(gm, p, g, s)
   integer :: i, j
   real :: ux, uy, vx, vy, kap, r
 
-  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r)
+  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r) &
+  !$omp   default(none) shared(dcp, g, s, p, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       r = 0.0
@@ -2859,7 +2880,8 @@ module subroutine debris_exchange_bmix(gm, g, s)
   vclip = 0.0
   nneg = 0
   !$omp parallel do schedule(static) reduction(+: vclip, nneg) &
-  !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh, cv)
+  !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh, cv) &
+  !$omp   default(none) shared(dcp, g, gm, cvt, gva, s, nc, chn, acell8)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       fx = gm%dbr%fx(i,j)
@@ -2997,7 +3019,8 @@ module subroutine debris_exchange_bmix_sel(gm, p, g, s)
   nlim = 0
   !$omp parallel do schedule(static) reduction(+: vclip, nneg, nsel, nlim) &
   !$omp   private(i, j, kc, fx, e, dz, sd0, le, t1, t2, hsum, vc, w, wfh, dm, a, fa, fb, dk, dh, &
-  !$omp           hm, hh, base, dme, kmov, kfac, allmv, mv, cv)
+  !$omp           hm, hh, base, dme, kmov, kfac, allmv, mv, cv) &
+  !$omp   default(none) shared(dcp, g, gm, cvt, gva, s, nc, p, d84m, ssh, kprint, chn, acell8)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       fx = gm%dbr%fx(i,j)
@@ -3154,7 +3177,8 @@ module subroutine debris_slide_bmix(gm, g, s)
   if (gm%f_slide == 1) then
     acell8 = real(g%dx, real64) * real(g%dy, real64)
     vclip = 0.0
-    !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, dd)
+    !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, dd) &
+    !$omp   default(none) shared(dcp, g, gm, s, acell8)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (.not. gm%dbr%sld(i,j)) cycle
@@ -3188,7 +3212,8 @@ module subroutine debris_release_bmix(gm, g, s)
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
   acell8 = real(g%dx, real64) * real(g%dy, real64)
   vclip = 0.0
-  !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, dd)
+  !$omp parallel do schedule(static) reduction(+: vclip) private(i, j, dd) &
+  !$omp   default(none) shared(dcp, g, gm, s, acell8)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

@@ -285,7 +285,8 @@ subroutine intercept_initloss_step(ici, p, g, s, it)
     return
   end if
 
-  !$omp parallel do schedule(static) private(i, j, pr, cap, d, f)
+  !$omp parallel do schedule(static) private(i, j, pr, cap, d, f) &
+  !$omp   default(none) shared(dcp, g, ici, use_map, p, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -333,7 +334,8 @@ subroutine step_two_phase(ici, p, g, s, use_map)
   integer :: i, j
   real :: pr, rr, cap, a1, a2, rf, d, ls, f
 
-  !$omp parallel do schedule(static) private(i, j, pr, rr, cap, a1, a2, rf, d, ls, f)
+  !$omp parallel do schedule(static) private(i, j, pr, rr, cap, a1, a2, rf, d, ls, f) &
+  !$omp   default(none) shared(dcp, g, ici, s, use_map, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle

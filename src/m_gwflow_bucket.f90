@@ -101,7 +101,8 @@ subroutine gwflow_bucket_calc(gwb, p, g, s, it, dts)
   if (it < 0) continue  ! 引数未使用の警告を抑制(独自周期を持つモデル用に供給)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
-  !$omp parallel do schedule(static) private(i, j, rt, fx, hb)
+  !$omp parallel do schedule(static) private(i, j, rt, fx, hb) &
+  !$omp   default(none) shared(dcp, g, gwb, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

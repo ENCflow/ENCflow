@@ -566,7 +566,8 @@ subroutine gwflow_conduit_calc(gwc, lat, p, g, s, it, dts)
   !     fwh で割って渡す(1 次式の両辺を fwh で割るのと同じ。fwh = 1 なら
   !     引数は厳密に従来と同じ)
   if (gwc%surf) then
-    !$omp parallel do schedule(static) private(i, j, capc, hcnd, hs, q1, fx, syic, syis, fwh)
+    !$omp parallel do schedule(static) private(i, j, capc, hcnd, hs, q1, fx, syic, syis, fwh) &
+    !$omp   default(none) shared(dcp, g, gwc, s, p, dts)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -635,7 +636,8 @@ subroutine gwflow_conduit_calc(gwc, lat, p, g, s, it, dts)
   ! (3) 層間交換(浸入水・漏水/涵養・漏出。水頭比較で向きを決める
   !     定数交換能・容量制限の単純形。反対称適用。s%h に触れない)
   if (gwc%leak_layer > 0) then
-    !$omp parallel do schedule(static) private(i, j, capc, capo, hcnd, hother, fx, syic, syis)
+    !$omp parallel do schedule(static) private(i, j, capc, capo, hcnd, hother, fx, syic, syis) &
+    !$omp   default(none) shared(dcp, g, gwc, s, dts)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -691,7 +693,8 @@ subroutine gwflow_conduit_calc(gwc, lat, p, g, s, it, dts)
   if (gwc%outf) then
     call par_halo_cell(s%e)
     !$omp parallel do schedule(static) &
-    !$omp   private(i, j, di2, dj2, capc, ca, hcnd, esea, hs, hgt, q1, fx, hassea, syic, syis, fwh)
+    !$omp   private(i, j, di2, dj2, capc, ca, hcnd, esea, hs, hgt, q1, fx, hassea, syic, syis, fwh) &
+    !$omp   default(none) shared(dcp, g, gwc, s, p, dts)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle

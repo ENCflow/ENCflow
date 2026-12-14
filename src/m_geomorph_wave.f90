@@ -222,7 +222,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
     ! 勾配の大きさが海浜勾配のままで、向きは湿潤側の等深線に従う(§84.15 段 3 (a))。
     ! 場は帯で作り各パスの後にハロ交換(パス数は namelist 由来で全ランク同一 =
     ! collective 安全)。全域の端は自セル値で鏡像
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, gm, g, s, p)
     do j = dcp%js, dcp%je
       gm%wav%hs(:, j) = 0.0
       gm%wav%hm(:, j) = 0.0
@@ -241,7 +242,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
     wsy = gm%wav%wsy
     w0 = 1.0 - 2.0 * (wsx + wsy)
     do n = 1, gm%wav%nsm
-      !$omp parallel do schedule(static) private(i, j, hc, he, hw, hn, hsv)
+      !$omp parallel do schedule(static) private(i, j, hc, he, hw, hn, hsv) &
+      !$omp   default(none) shared(dcp, gm, g, w0, wsx, wsy)
       do j = dcp%js, dcp%je
         gm%wav%hs2(:, j) = gm%wav%hs(:, j)
         gm%wav%hm2(:, j) = gm%wav%hm(:, j)
@@ -271,7 +273,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
     end do
     ! 正規化(マスクの平滑化値が小さい孤立した水たまりは 0 = 平坦扱いで対象外)。
     ! 勾配は隣接セルを読むのでハロ行まで含めて割る
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, gm)
     do j = dcp%jsh, dcp%jeh
       do i = dcp%ish, dcp%ieh
         if (gm%wav%hm(i,j) > 1.0e-3) then
@@ -291,7 +294,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
       wsum = wsum + exp(-(a * a + b * b) / (2.0 * sig2))
     end do
   end do
-  !$omp parallel do schedule(static) private(i, j, a, b, w, hh)
+  !$omp parallel do schedule(static) private(i, j, a, b, w, hh) &
+  !$omp   default(none) shared(dcp, g, gm, r, s, p, sig2, wsum)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%wav%hs(i,j) = 0.0
@@ -318,7 +322,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
   ! --- 露出度(Jacobi。風上 = 進行方向の逆を 8 方向に量子化)---
   ui = nint(-dxv / max(abs(dxv), abs(dyv)))
   uj = nint(-dyv / max(abs(dxv), abs(dyv)))
-  !$omp parallel do schedule(static) private(i, j, fsh, is, js)
+  !$omp parallel do schedule(static) private(i, j, fsh, is, js) &
+  !$omp   default(none) shared(dcp, g, gm, s, p, usev, vmax, hbd, ui, uj, useshd)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%wav%ex2(i,j) = 0.0
@@ -351,7 +356,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
     end do
   end do
   !$omp end parallel do
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%wav%ex(i,j) = gm%wav%ex2(i,j)
@@ -363,7 +369,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
   ! --- 砕波帯セルの流束ベクトル ---
   nact = 0
   !$omp parallel do schedule(static) reduction(+: nact) &
-  !$omp   private(i, j, im, ip, jm, jp, gx, gy, sl, nx, ny, tx, ty, cosa, sina, qs, wb, q, ax, ay)
+  !$omp   private(i, j, im, ip, jm, jp, gx, gy, sl, nx, ny, tx, ty, cosa, sina, qs, wb, q, ax, ay) &
+  !$omp   default(none) shared(dcp, g, gm, s, p, hbd, useshd, usev, vmax, dx, dy, dxv, dyv, useb, bslp)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%wav%qx(i,j) = 0.0
@@ -416,7 +423,8 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
   vlong = 0.0
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: vlong) &
-  !$omp   private(i, j, k, in, jn, okc, okbank, qe, gq)
+  !$omp   private(i, j, k, in, jn, okc, okbank, qe, gq) &
+  !$omp   default(none) shared(dcp, jt, g, gm, s, p, chn, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

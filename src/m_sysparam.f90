@@ -350,7 +350,8 @@ end subroutine
 function get_numthreads() result(nth)
   integer :: nth
   nth = 0
-  !$omp parallel
+  !$omp parallel &
+  !$omp   default(none) shared(nth)
   !$omp critical
   nth = nth + 1
   !$omp end critical

@@ -300,7 +300,8 @@ subroutine m_bedmotion_calc(bm, p, g, s, it)
   call interp(bm, t, d)
 
   ! 適用は窓の和集合(全域なら帯全体)に限定する
-  !$omp parallel do private(i, j, dd)
+  !$omp parallel do private(i, j, dd) &
+  !$omp   default(none) shared(dcp, bm, g, d, s)
   do j = max(dcp%js, bm%jw1), min(dcp%je, bm%jw2)
     do i = max(g%wx(1,j), bm%iw1), min(g%wx(2,j), bm%iw2)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -311,7 +312,8 @@ subroutine m_bedmotion_calc(bm, p, g, s, it)
   end do
   !$omp end parallel do
   ! e の整合回復(extz・geomorph と同じ範囲 = x > 0 のセル。窓の外は z が変わらない)
-  !$omp parallel do private(i, j)
+  !$omp parallel do private(i, j) &
+  !$omp   default(none) shared(dcp, bm, g, s)
   do j = max(dcp%js, bm%jw1), min(dcp%je, bm%jw2)
     do i = max(g%wx(1,j), bm%iw1), min(g%wx(2,j), bm%iw2)
       if (g%x(i,j) <= 0) cycle

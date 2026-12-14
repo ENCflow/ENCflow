@@ -276,7 +276,8 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
 
   !$omp parallel do schedule(dynamic) &
   !$omp private(i, j, k, in, jn, ie, je, hc, hn, hb, lme, ue, um, umm, up, upp, &
-  !$omp         qc, qn, qtp, qtm, ubc, ubn, ubtp, ubtm, ta, wsh)
+  !$omp         qc, qn, qtp, qtm, ubc, ubn, ubtp, ubtm, ta, wsh) &
+  !$omp   default(none) shared(dcp, g, tx, wsv, geo, bcs, opt, s, p, sx, tab)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -518,7 +519,8 @@ contains
   subroutine fill_links()
     integer :: fi, fj, fl, i1, i2, jj
     integer :: wa(dcp%jsh:dcp%jeh), wb(dcp%jsh:dcp%jeh)     ! 行ごとの、濡れたセルの列の範囲(なければ wa > wb)
-    !$omp parallel private(fi, fj, fl, i1, i2, jj)
+    !$omp parallel private(fi, fj, fl, i1, i2, jj) &
+    !$omp   default(none) shared(dcp, g, s, p, wa, wb, tx)
     !$omp do schedule(static)
     do fj = dcp%jsh, dcp%jeh
       i1 = dcp%ieh + 1
@@ -1985,7 +1987,8 @@ subroutine adv_bend_mc(p, g, s, sx, tx, boundary)
   wsv = allocated(tx%wst)
   if (.not. boundary) then
     ! 内部の面(adv_prepare_mc と同じ走査。書き込み先 tae(k, c + de) は (c, k) ごとに一意で競合なし)
-    !$omp parallel do schedule(dynamic) private(i, j, k)
+    !$omp parallel do schedule(dynamic) private(i, j, k) &
+    !$omp   default(none) shared(dcp, g)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -2685,7 +2688,8 @@ subroutine adv_prepare_v1(p, g, s, sx, tx)
 
   if (opt%f_advection_term == 0) return
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, p, tx)
   ! ハロ行の ulm/vlm も構築する(taxy のハロ再計算=案Aに必要。幅2)
   do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
     do i = g%wx(1,j), g%wx(2,j)
@@ -2698,7 +2702,8 @@ subroutine adv_prepare_v1(p, g, s, sx, tx)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, k, ww, wwx, wwy, dux, duy, dvx, dvy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, ww, wwx, wwy, dux, duy, dvx, dvy) &
+  !$omp   default(none) shared(dcp, g, tx, s, p, geo, chn)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
   ! taxy はハロ行 js-1/je+1 でも再計算する(案A: u,v の交換で賄う)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)

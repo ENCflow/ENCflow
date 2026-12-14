@@ -111,7 +111,8 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   ! する
   gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, &
-  !$omp                                      uec, vec)
+  !$omp                                      uec, vec) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, ssh, wsed, stk, rs, sct, dtw, gva, spread)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -242,7 +243,8 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
 
   ! 波浪場の攪拌と輸送の浮遊砂の輸送量 hs·u_s(u_s = u^E + u_a ê_θ。出力 Qsx・Qsy。§90)
   if (wsed) then
-    !$omp parallel do schedule(static) private(i, j, uec, vec)
+    !$omp parallel do schedule(static) private(i, j, uec, vec) &
+    !$omp   default(none) shared(dcp, g, s, p, stk, rs)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         s%sqsx(i,j) = 0.0
@@ -287,7 +289,8 @@ subroutine deposit_paddy(gm, g, s)
   real :: dzb
   logical :: gva
   gva = g%gv_active
-  !$omp parallel do schedule(static) private(i, j, dzb)
+  !$omp parallel do schedule(static) private(i, j, dzb) &
+  !$omp   default(none) shared(dcp, g, s, gm, gva)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (s%pdsd(i,j) == 0.0) cycle

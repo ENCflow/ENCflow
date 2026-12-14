@@ -174,7 +174,8 @@ module subroutine boundary_h(p, g, b, s, sx, vxfer)
   ! 塩水層厚 hss1 と台帳の記録場 hssx が確保済み)。0(既定)は運ばない = 取水側に残る
   ssc = s%salt_struct >= 1 .and. allocated(sx%hss1) .and. allocated(s%hssx)
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, sx, chn, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle

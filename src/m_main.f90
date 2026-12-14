@@ -840,7 +840,8 @@ subroutine m_main_get_value(name, dest, ierr)
       integer :: i, j
       allocate(wk(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
       if (trim(name) == 'ux') then
-        !$omp parallel do
+        !$omp parallel do &
+        !$omp   default(none) shared(dcp, enc, wk)
         do j = dcp%js, dcp%je
           do i = 1, enc%g%nx
             wk(i,j) = enc%s%vv(i,j) * cos(enc%s%qdir(i,j))
@@ -848,7 +849,8 @@ subroutine m_main_get_value(name, dest, ierr)
         end do
         !$omp end parallel do
       else
-        !$omp parallel do
+        !$omp parallel do &
+        !$omp   default(none) shared(dcp, enc, wk)
         do j = dcp%js, dcp%je
           do i = 1, enc%g%nx
             wk(i,j) = enc%s%vv(i,j) * sin(enc%s%qdir(i,j))
@@ -1233,7 +1235,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   ! 交換が運ぶ)。運動量(u,v,m,n)は触らない(§57 の契約)
   if (extz_fresh .or. exth_fresh) then
     if (extz_fresh) then
-      !$omp parallel do
+      !$omp parallel do &
+      !$omp   default(none) shared(dcp, g, s, extz)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -1243,7 +1246,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
       !$omp end parallel do
     end if
     if (exth_fresh) then
-      !$omp parallel do
+      !$omp parallel do &
+      !$omp   default(none) shared(dcp, g, s, exth)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -1254,7 +1258,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
     end if
     ! e の整合回復(m_geomorph と同じ範囲 = x > 0 の全セル。海セルは
     ! z = η−hsea0, h = hsea0 のため e = η となり正しい)
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1273,7 +1278,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   ! 契約3 と同じ)。swe はセル局所量なので不要。受理条件(存在・所有モデル
   ! の整合・非負)は m_main_set_value が判定済み
   if (exthg_fresh) then
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, s, exthg)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -1285,7 +1291,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
     exthg_fresh = .false.
   end if
   if (extswe_fresh) then
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, s, extswe)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -1303,7 +1310,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   ! 各過程・wq・拡散項も同じ g%rn を読むので自動的に追随する)。
   ! swflow の前であればよく、他の外部状態の適用と同じ位置に置く
   if (extrn_fresh) then
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, extrn)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1327,7 +1335,8 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
     ! 適用マスクと prh 換算は makepre(prtype=1)と同一。runoff_rate 等の
     ! precip モジュール機能は通らない = 素の降水強度 (m/s) を与える契約
     if (extpre_fresh) then
-      !$omp parallel do
+      !$omp parallel do &
+      !$omp   default(none) shared(dcp, g, s, extpre)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle

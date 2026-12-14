@@ -452,7 +452,8 @@ subroutine zr_recover_rain(zr, p, g, s, acc)
   lmx(:) = -huge(1.0)
   lmn(:) = -huge(1.0)
   if (zr%rainmode == 1) zr%rsnow(:,:) = 0.0_real64
-  !$omp parallel do schedule(static) private(i, j, z, c, pr, dh) reduction(max: lmx, lmn)
+  !$omp parallel do schedule(static) private(i, j, z, c, pr, dh) reduction(max: lmx, lmn) &
+  !$omp   default(none) shared(dcp, g, zr, s, p, acc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       z = zr%zid(i,j)

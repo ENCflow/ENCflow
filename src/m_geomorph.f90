@@ -1847,7 +1847,8 @@ subroutine calc_wthr(gm, g, s, dts)
 
   if (allocated(gm%wmap)) then
     ! 生成速度の分布(fn_wthr。§89.13): W0 × 倍率。倍率 0 のセルは不変(ln 1 = 0)
-    !$omp parallel do schedule(static) private(i, j, w)
+    !$omp parallel do schedule(static) private(i, j, w) &
+    !$omp   default(none) shared(dcp, g, gm, dts, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1860,7 +1861,8 @@ subroutine calc_wthr(gm, g, s, dts)
     !$omp end parallel do
     return
   end if
-  !$omp parallel do schedule(static) private(i, j, w)
+  !$omp parallel do schedule(static) private(i, j, w) &
+  !$omp   default(none) shared(dcp, g, gm, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1888,7 +1890,8 @@ subroutine calc_uplift(gm, g, s, dts)
 
   if (allocated(gm%upmap)) then
     ! 分布隆起(fn_uplift。§89): 速度 = uplift0 × 倍率
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, gm, dts)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1899,7 +1902,8 @@ subroutine calc_uplift(gm, g, s, dts)
     !$omp end parallel do
     return
   end if
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, gm, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2053,7 +2057,8 @@ subroutine m_geomorph_calc(gm, p, g, s, b, it)
   if (gm%f_release > 0) call release_debris(gm, p, g, s)
 
   ! --- s%e の整合を回復する(本モジュールは水深 h を保存する契約) ---
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

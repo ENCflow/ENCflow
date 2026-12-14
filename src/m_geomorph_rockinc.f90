@@ -187,7 +187,8 @@ module subroutine calc_rockinc(gm, p, g, s, dts)
   bmax = 0.0
   lmax = 0.0
   !$omp parallel do schedule(static) reduction(max: bmax, lmax) &
-  !$omp   private(i, j, hh, vv2, rn2, taub, taus, qc, h0, pr, fr, ep0, ea0, x, bp, ba, vp, va)
+  !$omp   private(i, j, hh, vv2, rn2, taub, taus, qc, h0, pr, fr, ep0, ea0, x, bp, ba, vp, va) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, ssh, lcoef, dts, abr, area)
   do j = dcp%js, dcp%je
     vp = 0.0_real64
     va = 0.0_real64

@@ -332,7 +332,8 @@ subroutine m_paddy_calc(pd, p, g, s)
   end if
   dt = p%dt
   if (pd%catch) call catch_spread(pd, p, g, s)    ! 集水面積の雨を近傍の水田へ配る(collective。§127.15)
-  !$omp parallel do schedule(dynamic) private(i, j, a, rain, hd, dsur, f, dv, sp, pc, st, rr, hb, msur, ac, rk)
+  !$omp parallel do schedule(dynamic) private(i, j, a, rain, hd, dsur, f, dv, sp, pc, st, rr, hb, msur, ac, rk) &
+  !$omp   default(none) shared(dcp, g, pd, s, dt)
   do j = dcp%js, dcp%je
     rr(:) = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)
@@ -583,7 +584,8 @@ subroutine calc_twoway(pd, p, g, s)
   if (pd%catch) call catch_spread(pd, p, g, s)    ! 集水面積の雨を近傍の水田へ配る(collective。§127.15)
   !$omp parallel do schedule(dynamic) private(i, j, c, a, rain, gv, vh, vh0, hd, r, q, sp, pc, fill, wv, &
   !$omp                                        dtot, phi, vcrest, f, tk, qd, rr, cqv, pl, w, hsv, dep, ac, rk, &
-  !$omp                                        fpp, spd)
+  !$omp                                        fpp, spd) &
+  !$omp   default(none) shared(dcp, g, pd, s, dt)
   do j = dcp%js, dcp%je
     rr(:) = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)
@@ -828,7 +830,8 @@ subroutine catch_spread(pd, p, g, s)
   integer :: i, j, ii, jj
   real :: q
 
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, pd, s, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (pd%cw(i,j) > 0.0) pd%wc(i,j) = s%pre(i,j) * p%dt * pd%cw(i,j)
@@ -836,7 +839,8 @@ subroutine catch_spread(pd, p, g, s)
   end do
   !$omp end parallel do
   call par_halo_cell(pd%wc)
-  !$omp parallel do schedule(static) private(i, j, ii, jj, q)
+  !$omp parallel do schedule(static) private(i, j, ii, jj, q) &
+  !$omp   default(none) shared(dcp, g, pd, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (pd%fr1(i,j) + pd%fr2(i,j) <= 0.0) cycle
@@ -1410,7 +1414,8 @@ subroutine calc_plots(pd, p, g, s)
   real(real64) :: rr(1:nrow)
 
   dt = p%dt
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ipl, q, pc, w, vh, rr)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ipl, q, pc, w, vh, rr) &
+  !$omp   default(none) shared(dcp, g, chn, dt, s, pd, p)
   do j = dcp%js, dcp%je
     rr(:) = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)

@@ -751,7 +751,8 @@ subroutine sync_interval(vz, p, s)
   ! --- 全柱を進める(柱ごとに独立 = OpenMP) ---
   h = real(p%dt, real64)
   vz%fsum(:,:) = 0.0_real64
-  !$omp parallel do schedule(dynamic)
+  !$omp parallel do schedule(dynamic) &
+  !$omp   default(none) shared(vz)
   do c = 1, vz%ncol
     call vzcol_advance(vz%cols(c), vz%ctl, vz%zr%nseg(c), vz%zr%segl(:,c), vz%zr%segr(:,c), &
                        vz%fsum(0:vz%cols(c)%geo%nz, c), vz%stat(c))

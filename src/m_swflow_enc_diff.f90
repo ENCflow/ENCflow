@@ -79,7 +79,8 @@ module subroutine diff_prepare(p, g, s)
   !   (rn は帯+ハロ2、h/vv は交換幅2で手元にある=追加のハロ交換なし)
   if (opt%f_diffusion_term == 2) then
     any_clamp = .false.
-    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp)
+    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp) &
+    !$omp   default(none) shared(dcp, g, td_mod, s, p, opt)
     do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
       do i = g%wx(1,j), g%wx(2,j)
         ! 乾湿遷移で前ステップの値が残らないよう毎回クリアする
@@ -104,7 +105,8 @@ module subroutine diff_prepare(p, g, s)
   ! 毎ステップ基底値から作り直す。範囲は td の近傍 ±1 が読むハロ 2 まで)
   if (nhp%nh_break_visc > 0.0) then
     if (opt%f_diffusion_term /= 2) any_clamp = .false.
-    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp)
+    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp) &
+    !$omp   default(none) shared(dcp, g, opt, td_mod, nhp)
     do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
       do i = g%wx(1,j), g%wx(2,j)
         if (opt%f_diffusion_term == 1) td_mod%nu(i,j) = opt%p_diffusion_nu
@@ -130,7 +132,8 @@ module subroutine diff_prepare(p, g, s)
     end if
   end if
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
   ! td はハロ行 js-1/je+1 でも再計算する(taxy と同じ案A。ステンシル
   ! 幅1なので u,v の交換幅2の内側に収まり、追加のハロ交換は不要)
@@ -169,7 +172,8 @@ module subroutine diff_neumann(p, g, s)
   integer :: i, j, k, in, jn, im, jm
   logical :: ok, edge
   real :: wnu, tdx, tdy
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   do j = max(dcp%js - 1, dcp%jw1), min(dcp%je + 1, dcp%jw2)
     do i = g%wx(1,j), g%wx(2,j)
       if (i > 1 .and. i < dcp%nx_g .and. j > 1 .and. j < dcp%ny_g) cycle   ! 格子の辺に接しない
@@ -225,7 +229,8 @@ module subroutine diff_wave_visc(p, g, s)
 
   rebase = (nhp%nh_break_visc <= 0.0)
   wclamp = .false.
-  !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:wclamp)
+  !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:wclamp) &
+  !$omp   default(none) shared(dcp, g, rebase, opt, td_mod, s)
   do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
     do i = g%wx(1,j), g%wx(2,j)
       if (rebase) then
@@ -250,7 +255,8 @@ module subroutine diff_wave_visc(p, g, s)
   end if
 
   ! セルの拡散を求め直す(diff_prepare の主ループと同じ範囲・同じ式)
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)
     do i = g%wx(1,j)+1, g%wx(2,j)-1
       td_mod%td(1:2,i,j) = 0

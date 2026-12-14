@@ -176,7 +176,8 @@ subroutine m_swi_calc(si, p, g, s)
 
   if (.not. si%enabled) return
 
-  !$omp parallel do schedule(static) private(i, j, s1, s2, s3, q1, q2, q3, b1, b2, b3)
+  !$omp parallel do schedule(static) private(i, j, s1, s2, s3, q1, q2, q3, b1, b2, b3) &
+  !$omp   default(none) shared(dcp, g, si, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

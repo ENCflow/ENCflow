@@ -104,7 +104,8 @@ subroutine set_rough(gm, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: i, j
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -135,7 +136,8 @@ module subroutine update_fixation(gm, p, g, s, dts)
   ed = 1.0
   if (decay) ed = exp(-dts / gm%fix%tdec)
   nreset = 0
-  !$omp parallel do schedule(static) private(i, j) reduction(+: nreset)
+  !$omp parallel do schedule(static) private(i, j) reduction(+: nreset) &
+  !$omp   default(none) shared(dcp, g, s, p, ef, gm, decay, ed)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

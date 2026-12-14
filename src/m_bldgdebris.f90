@@ -480,7 +480,8 @@ subroutine m_bldgdebris_calc(bd, p, g, s, it)
   if (it < 0) continue  ! 引数未使用の警告を抑制
   if (.not. bd%enabled) return
 
-  !$omp parallel do schedule(dynamic) private(i, j, hh, xl, x, c1, c2, fac, w, ws, wf, cf, ramp)
+  !$omp parallel do schedule(dynamic) private(i, j, hh, xl, x, c1, c2, fac, w, ws, wf, cf, ramp) &
+  !$omp   default(none) shared(dcp, g, s, bd, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -585,7 +586,8 @@ subroutine m_bldgdebris_calc(bd, p, g, s, it)
   ! (5) 期間最大到達量 Bd9999 = max(hbd+wbd)(f_out_wbd 指定時のみ確保。
   !     save 対象外 = hmax 系と同じ意図的仕様。§7)
   if (allocated(s%wbdmax)) then
-    !$omp parallel do schedule(static) private(i, j, w)
+    !$omp parallel do schedule(static) private(i, j, w) &
+    !$omp   default(none) shared(dcp, g, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle

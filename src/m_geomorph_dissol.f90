@@ -246,7 +246,8 @@ module subroutine accum_dissol_rain(gm, p, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   if (gm%dis%src == 3 .or. gm%dis%src == 5) then
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, gm, s, p)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -255,7 +256,8 @@ module subroutine accum_dissol_rain(gm, p, g, s)
     end do
     !$omp end parallel do
   else
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, p)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -315,7 +317,8 @@ module subroutine calc_dissol(gm, p, g, s)
 
   nclip = 0
   talus = allocated(s%ht)                                ! 崖錐(f_rockfall)があれば先に溶かす
-  !$omp parallel do schedule(static) reduction(+: nclip) private(i, j, fw, w, rsum, tsum)
+  !$omp parallel do schedule(static) reduction(+: nclip) private(i, j, fw, w, rsum, tsum) &
+  !$omp   default(none) shared(dcp, g, gm, s, talus)
   do j = dcp%js, dcp%je
     rsum = 0.0_real64
     tsum = 0.0_real64
@@ -408,7 +411,8 @@ subroutine calc_dissol_lat(gm, p, g, s)
   gm%dis%qw(:,:) = 0.0
 
   ! (1) 湛水セルの溶解能を壁向け / 床向けに分ける(自帯のみ書く)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, fw, wcap, ew, wall, sumw, pw)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, fw, wcap, ew, wall, sumw, pw) &
+  !$omp   default(none) shared(dcp, g, gm, s, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%dis%wfl(i,j) = 0.0
@@ -452,7 +456,8 @@ subroutine calc_dissol_lat(gm, p, g, s)
 
   ! (2) 壁セル n が 8 近傍の湛水セル w から分け前を集める(近傍の z・h は読むだけ)
   call par_halo_cell(gm%dis%qw)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, m, im, jm, ew, sumw)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, m, im, jm, ew, sumw) &
+  !$omp   default(none) shared(dcp, g, gm, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -484,7 +489,8 @@ subroutine calc_dissol_lat(gm, p, g, s)
   ! (3) 床と壁の量をまとめて適用し、台帳に積む
   nclip = 0
   talus = allocated(s%ht)
-  !$omp parallel do schedule(static) reduction(+: nclip) private(i, j, fs, rsum, tsum)
+  !$omp parallel do schedule(static) reduction(+: nclip) private(i, j, fs, rsum, tsum) &
+  !$omp   default(none) shared(dcp, g, gm, s, talus)
   do j = dcp%js, dcp%je
     rsum = 0.0_real64
     tsum = 0.0_real64

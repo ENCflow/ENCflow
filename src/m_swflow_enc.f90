@@ -2077,7 +2077,8 @@ subroutine init_enc_status(p, g, s, sx)
   !   するエッジ(通過幅ゼロ・両側乾燥)は mn1 = 0。uv 自体は従来どおり
   !   (初期出力の u, v と移流項の読み値は不変)。規則を変えるときは
   !   calc_kth_flux と同時に変えること
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve, hc, hn, he)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve, hc, hn, he) &
+  !$omp   default(none) shared(dcp, g, s, geo, sx, p, opt, sct, chn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2147,7 +2148,8 @@ subroutine init_enc_status(p, g, s, sx)
   ! 水深の初期条件を設定する(σ 有効時は continuous の seeding と同じく
   ! 矩形換算水深 vh。init 中の h1 の読み手は boundary_h のため池節
   ! (sdep=0 = 恒等単位)と complete(initial)のみ。§26)
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, sct, sx, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2277,7 +2279,8 @@ subroutine time_center(p, g, s, sx, tx)
   ! 移流項(格納位置の行 j = js-1..je。行 j の格納位置を持つのは、セルの行 j(k = 4 と、k = 5..8 の境界面)と
   ! 行 j + 1(k = 1..3)なので、列はその 2 行の計算対象範囲 g%wx を合わせた範囲に限る)。
   ! 1 つ前の値がない(最初のステップ、履歴のない保存状態から始めた直後)ときは、控えるだけで外挿しない
-  !$omp parallel do schedule(static) private(i, j, k, jj, i1, i2, t, tp)
+  !$omp parallel do schedule(static) private(i, j, k, jj, i1, i2, t, tp) &
+  !$omp   default(none) shared(dcp, g, sx, tx, s)
   do j = dcp%js - 1, dcp%je
     i1 = dcp%ieh + 1
     i2 = dcp%ish - 2
@@ -2313,7 +2316,8 @@ subroutine time_center(p, g, s, sx, tx)
 
   ! セルの水深
   if (sx%tc_hist) then
-    !$omp parallel do schedule(static) private(i, j, h)
+    !$omp parallel do schedule(static) private(i, j, h) &
+    !$omp   default(none) shared(dcp, s, sx)
     do j = dcp%jsh, dcp%jeh
       do i = dcp%ish, dcp%ieh
         h = s%h(i,j)
@@ -2411,7 +2415,8 @@ subroutine momentum(p, g, s, sx, ierror)
   n_runge = 0
   n_error = 0
   !$omp parallel do schedule(dynamic) private(i, j, k, have_exflux, have_runge, have_error) &
-  !$omp reduction(+:n_exfluxes), reduction(+:n_runge), reduction(+:n_error)
+  !$omp reduction(+:n_exfluxes), reduction(+:n_runge), reduction(+:n_error) &
+  !$omp   default(none) shared(dcp, g, p, s, sx)
   ! This loop should be an independ "omp parallel do"
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -2464,7 +2469,8 @@ subroutine yield_prepare(p, g, s)
   rdy = 1.0 / g%dy
   j1 = max(dcp%js - 1, 1)
   j2 = min(dcp%je + 1, g%ny)
-  !$omp parallel do schedule(dynamic) private(i, j, okw, oke, oks, okn)
+  !$omp parallel do schedule(dynamic) private(i, j, okw, oke, oks, okn) &
+  !$omp   default(none) shared(j1, j2, g, dbr, rdx, rdy)
   do j = j1, j2
     do i = g%wx(1,j), g%wx(2,j)
       dbr%gsx(i,j) = 0.0
@@ -2535,7 +2541,8 @@ subroutine gravity_prepare(g, s, sx)
 
   j1 = max(dcp%js - 1, 1)
   j2 = min(dcp%je + 1, g%ny)
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(j1, j2, g, sx, s)
   do j = j1, j2
     do i = g%wx(1,j), g%wx(2,j)
       sx%gzx(i,j) = 0.0
@@ -2550,7 +2557,8 @@ subroutine gravity_prepare(g, s, sx)
   ! 水面の勾配の項の g′ のセルの流動深の勾配(f_gravity_correction = 3 のみ。§100)。h(と hs)は
   ! ステップの頭でハロ交換済みなので、js−1..je+1 行の minmod が帯の外の 1 行まで読める
   if (allocated(sx%ghx)) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(j1, j2, g, sx, s)
     do j = j1, j2
       do i = g%wx(1,j), g%wx(2,j)
         sx%ghx(i,j) = 0.0
@@ -2786,7 +2794,8 @@ subroutine curv_prepare(g, s)
   rdy = 1.0 / g%dy
   j1 = max(dcp%js - 1, 1)
   j2 = min(dcp%je + 1, g%ny)
-  !$omp parallel do schedule(dynamic) private(i, j, zc, zxx, zyy, zxy, zx, zy, okw, oke, oks, okn)
+  !$omp parallel do schedule(dynamic) private(i, j, zc, zxx, zyy, zxy, zx, zy, okw, oke, oks, okn) &
+  !$omp   default(none) shared(j1, j2, g, dbr, s, rdx, rdy)
   do j = j1, j2
     do i = g%wx(1,j), g%wx(2,j)   ! 窓外は valid が偽: acv は確保時の 0 のまま(§79)
       dbr%acv(i,j) = 0.0
@@ -4093,7 +4102,8 @@ subroutine scale_cell_outflow(g, sx, own_any, scaled)
   if (.not. scaled .and. dcp%js - 1 >= dcp%jsh) scaled = any(sx%rout(:, dcp%js-1) < 1.0)
   if (.not. scaled .and. dcp%je + 1 <= dcp%jeh) scaled = any(sx%rout(:, dcp%je+1) < 1.0)
   if (.not. scaled) return
-  !$omp parallel do schedule(dynamic) private(i, k, ie, je, i1, i2, jc, in, jn, mne, r)
+  !$omp parallel do schedule(dynamic) private(i, k, ie, je, i1, i2, jc, in, jn, mne, r) &
+  !$omp   default(none) shared(dcp, g, sx)
   do je = dcp%js - 1, dcp%je
     call edge_row_span(g, je, i1, i2)
     do ie = i1, i2
@@ -4157,7 +4167,8 @@ subroutine continuous(p, g, s, sx, nlim)
   have_rout = allocated(sx%rout)
   nlim = 0
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, uve, mne, dh, fw, winv, mnmax, outf, hv) &
-  !$omp reduction(+:nlim)
+  !$omp reduction(+:nlim) &
+  !$omp   default(none) shared(dcp, g, have_rout, sx, s, sct, chn, p, bcs, geo)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (have_rout) sx%rout(i,j) = 1.0
@@ -4317,14 +4328,16 @@ subroutine complete(p, g, s, sx, initial)
   !   和集合を西へ 1 列広げたもの)に限る。窓外のエッジは mn も mn1 も
   !   確保時の 0 のまま(書き手がいない)なので複写不要(§79)。
   !   行ごとの連続メモリ転送なので schedule(static) でよい
-  !$omp parallel do schedule(static) private(j, i1, i2)
+  !$omp parallel do schedule(static) private(j, i1, i2) &
+  !$omp   default(none) shared(dcp, g, sx)
   do j = dcp%js - 1, dcp%je
     call edge_row_span(g, j, i1, i2)
     if (i1 <= i2) sx%mn(:, i1:i2, j) = sx%mn1(:, i1:i2, j)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, sct, linit, s, sx)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -4355,7 +4368,8 @@ subroutine complete(p, g, s, sx, initial)
   ! 浮遊砂柱状量のコミット(セルの h1→h と同じ意味論。範囲・スキップは
   ! advect_scalar の書き込み集合と一致させる — 海セルは移流対象外)
   if (s%sed_active) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, sx)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -4370,7 +4384,8 @@ subroutine complete(p, g, s, sx, initial)
 
   ! 輸送物質柱状量のコミット(hs と同じ意味論。§30)
   if (s%wq_active) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, sx)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -4383,7 +4398,8 @@ subroutine complete(p, g, s, sx, initial)
 
   ! 地表塩水層厚のコミット(hs と同じ意味論。§47)
   if (s%salt_active) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, sx)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -4396,7 +4412,8 @@ subroutine complete(p, g, s, sx, initial)
 
   ! 流動流木柱状量のコミット(hs と同じ意味論。§50)
   if (s%dw_active) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, sx)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -4409,7 +4426,8 @@ subroutine complete(p, g, s, sx, initial)
 
   ! 流動瓦礫柱状量のコミット(同上。§63)
   if (s%bd_active) then
-    !$omp parallel do schedule(dynamic) private(i, j)
+    !$omp parallel do schedule(dynamic) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, sx)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -4567,7 +4585,9 @@ subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin)
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin) &
+  !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_eul, cse, has_cbin, cbin, muscl, &
+  !$omp                        has_x, sh, acell8, xrow, nxc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -4877,7 +4897,8 @@ subroutine advect_solid_classes(p, g, s, b, sx)
     end if
   end do
   ! hs1 = 粒径階の和(advect_scalar の書き込み集合と同じセル。和の順は粒径階の番号順で固定)
-  !$omp parallel do schedule(static) private(i, j, kc, sm)
+  !$omp parallel do schedule(static) private(i, j, kc, sm) &
+  !$omp   default(none) shared(dcp, g, nc, sx)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -4899,7 +4920,8 @@ subroutine commit_solid_classes(g, s, sx)
   type(t_enc_status), intent(in) :: sx
   integer :: i, j, kc
 
-  !$omp parallel do schedule(static) private(i, j, kc)
+  !$omp parallel do schedule(static) private(i, j, kc) &
+  !$omp   default(none) shared(dcp, s, g, sx)
   do j = dcp%js, dcp%je
     do kc = 1, size(s%hsk, 3)
       do i = g%wx(1,j), g%wx(2,j)
@@ -4976,7 +4998,8 @@ subroutine build_fwd(p, g, s)
   ! スロットは書き手がなく確保時の 1.0 のままなので、毎ステップの全域
   ! 初期化は不要: 走査する各スロットを計算の直前に 1.0 へ戻す(書き手は
   ! 行 j のループだけなので OpenMP の競合もない。§79)
-  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n) firstprivate(ka, kb)
+  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n) firstprivate(ka, kb) &
+  !$omp   default(none) shared(jlo, jhi, g, chn, dcp, plane, s, geo, s1d)
   do j = jlo, jhi
     do i = g%wx(1,j), g%wx(2,j)
       chn%fwd(:, i, j) = 1.0
@@ -5255,7 +5278,8 @@ subroutine restore_uvmn(p, g, s, sx)
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, uve, mne, fw, cxv, cyv)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, uve, mne, fw, cxv, cyv) &
+  !$omp   default(none) shared(dcp, g, s, bcs, sx, chn, geo, sct)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle   ! 海セルは continuous 同様に除外(u,v,m,n,vv,qq は 0 のまま)
@@ -5496,7 +5520,8 @@ subroutine m_swflow_enc_post(p, g, s)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   if (.not. sct%have_sect) return
   if (.not. chn%have_width) return
-  !$omp parallel do schedule(dynamic) private(i, j, cxv, cyv)
+  !$omp parallel do schedule(dynamic) private(i, j, cxv, cyv) &
+  !$omp   default(none) shared(dcp, g, chn, sct, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -5791,7 +5816,8 @@ subroutine m_swflow_enc_sdep_update(p, g, s)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   if (.not. sct%have_sect) return
   changed = .false.
-  !$omp parallel do schedule(dynamic) private(i, j, dnew, vh) reduction(.or.:changed)
+  !$omp parallel do schedule(dynamic) private(i, j, dnew, vh) reduction(.or.:changed) &
+  !$omp   default(none) shared(dcp, g, sct, s)
   do j = dcp%jsh, dcp%jeh
     do i = g%wx(1,j), g%wx(2,j)   ! screst は有効セルにしかない(§79)
       if (sct%screst(i,j) <= screst_none) cycle
@@ -5871,7 +5897,8 @@ subroutine update_af(g, s)
   integer :: i, j
   real :: base
 
-  !$omp parallel do schedule(dynamic) private(i, j, base)
+  !$omp parallel do schedule(dynamic) private(i, j, base) &
+  !$omp   default(none) shared(dcp, g, s, chn, sct)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

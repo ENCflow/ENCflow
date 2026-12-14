@@ -1224,7 +1224,8 @@ module subroutine build_cwd(g, s)
   real :: numx, denx, numy, deny
   real :: cap8(1:8)
 
-  !$omp parallel do schedule(dynamic) private(ic, jc, k, in, jn, f0, q, wgt, sx_, sy_, numx, denx, numy, deny, cap8)
+  !$omp parallel do schedule(dynamic) private(ic, jc, k, in, jn, f0, q, wgt, sx_, sy_, numx, denx, numy, deny, cap8) &
+  !$omp   default(none) shared(dcp, g, bcs, sct, s, geo, chn)
   do jc = dcp%js, dcp%je
     do ic = g%wx(1,jc), g%wx(2,jc)   ! 河道セルは x 窓の中にしかない(§79)
       if (.not. is_channel(g, ic, jc)) cycle

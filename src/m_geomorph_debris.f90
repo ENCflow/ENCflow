@@ -600,7 +600,8 @@ module subroutine calc_debris(gm, p, g, s, dtw)
   gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, tanth, cinf, cc, hm, fx, hseq, &
   !$omp                                      tanthc, sinthc, vcr, fac, tanf, ge, taud, fr, gzx, gzy, &
-  !$omp                                      cstn, sinth, fxcap)
+  !$omp                                      cstn, sinth, fxcap) &
+  !$omp   default(none) shared(dcp, g, gm, rkd, gva, s, p, dtw, hent, immd, gcorr)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%dbr%fx(i,j) = 0.0
@@ -810,7 +811,8 @@ module subroutine calc_debris(gm, p, g, s, dtw)
       ! 侵食を動ける粒径階に限る(§143): 型の区分に使う流動面の勾配を、侵食するセルだけ作業面に入れてから
       ! (パス 1 の高橋・中川の式と同じ slope_flow_surf。近傍の h・hs・z は時刻 n のまま)、写しの手続きを呼ぶ。
       ! 侵食量 fx はそこで書き換わり、パス 2 はその値を適用する
-      !$omp parallel do schedule(static) private(i, j)
+      !$omp parallel do schedule(static) private(i, j) &
+      !$omp   default(none) shared(dcp, g, gm, s)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           gm%dbr%tsel(i,j) = 0.0
@@ -830,7 +832,8 @@ module subroutine calc_debris(gm, p, g, s, dtw)
   wret = (gm%f_dbwet == 3 .and. s%gw_active)   ! 保持水の授受(§28.17)
   mom = (gm%f_dbmom == 1)                      ! 加わる質量の運動量(§129)
   !$omp parallel do schedule(static) private(i, j, fx, dzb, dzc, cap, fxg, dhw, fwh, bd, vd, wd, wdf, m0) &
-  !$omp   reduction(max: bdm)
+  !$omp   reduction(max: bdm) &
+  !$omp   default(none) shared(dcp, g, gm, mom, s, gva, wret, p, dtw, rkd, area)
   do j = dcp%js, dcp%je
     vd = 0.0_real64
     wd = 0.0_real64
@@ -1010,7 +1013,8 @@ subroutine slide_pass1(gm, p, g, s)
   ngeo = 0
   nflow = 0
   !$omp parallel do schedule(static) private(i, j, tanth, cos2, w, hw, u, fs, dj, fs0) &
-  !$omp reduction(min: fsmin_loc) reduction(+: ngeo, nflow)
+  !$omp reduction(min: fsmin_loc) reduction(+: ngeo, nflow) &
+  !$omp   default(none) shared(dcp, g, gm, dofs, s, p, seep)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%dbr%sld(i,j) = .false.
@@ -1098,7 +1102,8 @@ subroutine slide_head(gm, g, s)
   integer :: i, j
   real :: hw, cap, conn
 
-  !$omp parallel do schedule(static) private(i, j, hw, cap, conn)
+  !$omp parallel do schedule(static) private(i, j, hw, cap, conn) &
+  !$omp   default(none) shared(dcp, s, g, gm)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       hw = 0.0

@@ -311,7 +311,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
-  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce)
+  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce) &
+  !$omp   default(none) shared(dcp, jt, g, pwon, s, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -628,7 +629,8 @@ subroutine calc_fluvial_te(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
-  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce)
+  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce) &
+  !$omp   default(none) shared(dcp, jt, g, s, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -959,7 +961,8 @@ subroutine calc_fluvial_ext(gm, p, g, s, dts)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(gqx, qwf, okout) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
-  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce)
+  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce) &
+  !$omp   default(none) shared(dcp, jt, g, pwon, s, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1313,7 +1316,8 @@ subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
   !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce, &
-  !$omp           uec, vec, uen, ven, fadv, tmax, cphi, usc, vsc, usn, vsn, vvc, tauc)
+  !$omp           uec, vec, uen, ven, fadv, tmax, cphi, usc, vsc, usn, vsn, vvc, tauc) &
+  !$omp   default(none) shared(dcp, jt, g, pwon, s, stk, rs, asym, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1644,7 +1648,8 @@ subroutine neumann_bed_pass(gm, g)
   type(t_geoinfo), intent(in) :: g
   integer :: i, j, k, in, jn, im, jm, it, jt
   logical :: nmn
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn) &
+  !$omp   default(none) shared(dcp, g, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1694,7 +1699,8 @@ subroutine feed_pass(gm, p, g, s, dts)
   logical :: nmn
   vcfeed = 0.0
   !$omp parallel do schedule(static) reduction(+: vcfeed) &
-  !$omp   private(i, j, k, in, jn, nin, m, kin, dv, ue, feed, im, jm, nmn)
+  !$omp   private(i, j, k, in, jn, nin, m, kin, dv, ue, feed, im, jm, nmn) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1747,7 +1753,8 @@ module subroutine apply_bedfeed(gm, g, s, b, dts)
   integer :: i, j
   real :: dz, winvd, vfeed
   vfeed = 0.0
-  !$omp parallel do schedule(static) private(i, j, dz, winvd) reduction(+: vfeed)
+  !$omp parallel do schedule(static) private(i, j, dz, winvd) reduction(+: vfeed) &
+  !$omp   default(none) shared(dcp, g, b, chn, dts, gm, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1807,7 +1814,8 @@ module subroutine apply_edge_flux(gm, g, s, dts)
   ! 隣接ランクの帯界面セルの値を受け取り、ループ2の両側が同じ fdon を
   ! 読む = 反対称性(土砂体積保存)は保たれる。制限が発動しないセルは
   ! fdon = 1.0 の乗算で結果は厳密に不変(発動なしの既存ケースはビット一致)
-  !$omp parallel do schedule(static) reduction(+: nlim) private(i, j, k, qk, vout, vcap, winv, ff, tout)
+  !$omp parallel do schedule(static) reduction(+: nlim) private(i, j, k, qk, vout, vcap, winv, ff, tout) &
+  !$omp   default(none) shared(dcp, g, gm, have_sf, chn, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%flv%fdon(i,j) = 1.0
@@ -1861,7 +1869,8 @@ module subroutine apply_edge_flux(gm, g, s, dts)
   !   ビット一致が保たれる — 縮小率を加算後に掛ける形に書き換えると
   !   縮約の形が変わり最終桁が動く(実検出))
   !$omp parallel do schedule(static) reduction(+: vleak, vfree) &
-  !$omp   private(i, j, k, in, jn, dv8, dz, cap, fx, winv, qk, fd, vfo, vfi, dsf, vo8)
+  !$omp   private(i, j, k, in, jn, dv8, dz, cap, fx, winv, qk, fd, vfo, vfi, dsf, vo8) &
+  !$omp   default(none) shared(dcp, g, gm, have_ht, have_sf, chn, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1959,7 +1968,8 @@ module subroutine apply_edge_flux(gm, g, s, dts)
   !   0 にしている(§19.10)ので、枠外に向く面の和が開境界の正味の出入りになる。行ごとの
   !   部分和(par_sum_rows で決定的に集計)。掃流砂が無効なら確保されない
   if (bcs%have_open_bc .and. allocated(gm%flv%voutrow)) then
-    !$omp parallel do schedule(static) private(i, j, k, in, jn, istep, qk, vout)
+    !$omp parallel do schedule(static) private(i, j, k, in, jn, istep, qk, vout) &
+    !$omp   default(none) shared(dcp, g, gm, dts)
     do j = dcp%js, dcp%je
       istep = 1
       if (j /= 1 .and. j /= dcp%ny_g) istep = max(1, dcp%nx_g - 1)
@@ -2006,7 +2016,8 @@ subroutine wfsed_bed_diag(gm, p, g, s)
   stk = allocated(s%wvus)
   asym = allocated(s%wvua)
   ssh = slope_shear_on()
-  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb)
+  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb) &
+  !$omp   default(none) shared(dcp, g, s, p, stk, asym, gm, ssh)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%sqbx(i,j) = 0.0
@@ -2079,7 +2090,8 @@ subroutine eval_secflow(gm, p, g, s)
   integer :: i, j
   real :: ux, uy, vx, vy, kap, r
 
-  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r)
+  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r) &
+  !$omp   default(none) shared(dcp, g, s, p, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       r = 0.0

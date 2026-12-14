@@ -159,7 +159,8 @@ subroutine intercept_fixed_calc(icf, p, g, s, it)
 
   use_map = allocated(icf%passmap)
 
-  !$omp parallel do schedule(static) private(i, j, f)
+  !$omp parallel do schedule(static) private(i, j, f) &
+  !$omp   default(none) shared(dcp, g, use_map, icf, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle

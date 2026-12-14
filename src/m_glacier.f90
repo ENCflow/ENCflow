@@ -461,7 +461,8 @@ subroutine m_glacier_calc(gl, p, g, s, mt, it)
   ! (6) 氷河侵食(z・sd の更新と e 回復・ハロ交換)
   if (gl%f_ero > 0) then
     call tick_erosion(gl, g, s, dts)
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -534,7 +535,8 @@ subroutine calc_melt(gl, p, g, s, mt)
   integer :: i, j
   real :: tc, wm, wf
 
-  !$omp parallel do schedule(static) private(i, j, tc, wm, wf)
+  !$omp parallel do schedule(static) private(i, j, tc, wm, wf) &
+  !$omp   default(none) shared(dcp, g, s, mt, gl, p, chn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -576,7 +578,8 @@ subroutine tick_firn(gl, g, s, dtw)
   real :: fr, w
 
   fr = 1.0 - exp(-dtw / gl%tfirn)
-  !$omp parallel do schedule(static) private(i, j, w)
+  !$omp parallel do schedule(static) private(i, j, w) &
+  !$omp   default(none) shared(dcp, g, s, fr, gl)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -638,7 +641,8 @@ subroutine tick_flow(gl, g, s, dts)
     else
       dmax = 0.0
       !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, sc, sn_, ds, gs2, gt, he, &
-      !$omp                                      dd) reduction(max: dmax)
+      !$omp                                      dd) reduction(max: dmax) &
+      !$omp   default(none) shared(dcp, jt, g, s, gl)
       do j = dcp%js, jt
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -692,7 +696,8 @@ subroutine tick_flow(gl, g, s, dts)
       call flow8_flux(gl, g, s, jt, dtsub)
     else
       !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, sc, sn_, ds, gs2, gt, he, &
-      !$omp                                      dd, gq, qcap)
+      !$omp                                      dd, gq, qcap) &
+      !$omp   default(none) shared(dcp, jt, g, gl, s, dtsub)
       do j = dcp%js, jt
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -734,7 +739,8 @@ subroutine tick_flow(gl, g, s, dts)
     end if
 
     ! --- パスC: 発散を取り hi を更新 ---
-    !$omp parallel do schedule(static) private(i, j, k, dv)
+    !$omp parallel do schedule(static) private(i, j, k, dv) &
+    !$omp   default(none) shared(dcp, g, gl, s, dtsub)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -781,7 +787,8 @@ subroutine flow8_coef(gl, g, s, jt, smax)
   real :: w1(1)
   logical :: okc
 
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, ds, gt, gs2, he, dd, gg, sb)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, ds, gt, gs2, he, dd, gg, sb) &
+  !$omp   default(none) shared(dcp, jt, g, s, gl)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -817,7 +824,8 @@ subroutine flow8_coef(gl, g, s, jt, smax)
 
   ! セルごとの伝導度の和(8 方向。パスC と同じ集計)の最大
   smax = 0.0
-  !$omp parallel do schedule(static) private(i, j, k, sm) reduction(max: smax)
+  !$omp parallel do schedule(static) private(i, j, k, sm) reduction(max: smax) &
+  !$omp   default(none) shared(dcp, g, gl)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -850,7 +858,8 @@ subroutine flow8_flux(gl, g, s, jt, dtsub)
   integer :: i, j, k, in, jn
   real :: ds, gg, gq, qcap
 
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, ds, gg, gq, qcap)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, ds, gg, gq, qcap) &
+  !$omp   default(none) shared(dcp, jt, g, gl, s, dtsub)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -999,7 +1008,8 @@ subroutine tick_erosion(gl, g, s, dts)
   if (gl%glw%nsm > 0) call smooth_tau(gl, g, s)
 
   ! --- パス1: 侵食深の評価(時刻 n の z+hi から。書き込みは edz のみ) ---
-  !$omp parallel do schedule(static) private(i, j, gx, gy, cnt, se, sw2, tb, us, dz)
+  !$omp parallel do schedule(static) private(i, j, gx, gy, cnt, se, sw2, tb, us, dz) &
+  !$omp   default(none) shared(dcp, g, gl, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gl%glw%edz(i,j) = 0.0
@@ -1065,7 +1075,8 @@ subroutine tick_erosion(gl, g, s, dts)
 
   ! --- パス2: 適用(自帯のみ。edz はパス1で全対象セルに 0 込みで設定済み) ---
   vsum = 0.0
-  !$omp parallel do schedule(static) private(i, j, dz) reduction(+: vsum)
+  !$omp parallel do schedule(static) private(i, j, dz) reduction(+: vsum) &
+  !$omp   default(none) shared(dcp, g, gl, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1106,7 +1117,8 @@ subroutine smooth_tau(gl, g, s)
   real :: cx, cy, cm, ex, ey, em, wwx, wwy, wwm, nx_, ny_, nm, sx, sy, sm
 
   ! --- 局所の駆動応力 × 氷マスク(自帯の全セルを 0 込みで上書き) ---
-  !$omp parallel do schedule(static) private(i, j, gx, gy)
+  !$omp parallel do schedule(static) private(i, j, gx, gy) &
+  !$omp   default(none) shared(dcp, gl, g, s)
   do j = dcp%js, dcp%je
     gl%glw%tx(:,j) = 0.0
     gl%glw%ty(:,j) = 0.0
@@ -1131,7 +1143,8 @@ subroutine smooth_tau(gl, g, s)
   w0 = 1.0 - 2.0 * (wx + wy)
   do n = 1, gl%glw%nsm
     !$omp parallel do schedule(static) private(i, j, cx, cy, cm, ex, ey, em, wwx, wwy, wwm, &
-    !$omp                                      nx_, ny_, nm, sx, sy, sm)
+    !$omp                                      nx_, ny_, nm, sx, sy, sm) &
+    !$omp   default(none) shared(dcp, g, gl, w0, wx, wy)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1164,7 +1177,8 @@ subroutine smooth_tau(gl, g, s)
       end do
     end do
     !$omp end parallel do
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, gl)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1208,7 +1222,8 @@ subroutine tick_avalanche(gl, g, s)
   !   ない=窓が空、という領域境界の規約で保護される。calc_creep と同じ)
   jt0 = max(dcp%js - 1, dcp%jsh)
   jt1 = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) private(i, j, k1, k2, tanb, af, fr, am, a1, a2)
+  !$omp parallel do schedule(static) private(i, j, k1, k2, tanb, af, fr, am, a1, a2) &
+  !$omp   default(none) shared(jt0, jt1, g, gl, s)
   do j = jt0, jt1
     do i = g%wx(1,j), g%wx(2,j)
       gl%glw%am(i,j) = 0.0
@@ -1243,7 +1258,8 @@ subroutine tick_avalanche(gl, g, s)
   ! --- パス2: 送り出しと受け取りの集計(自帯のみ) ---
   !   受け取り = 近傍 n の送り先が自セルを指す(反対向き 9−k)場合
   !   (am + am2 は送り量そのもの = 丸めなし)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, w)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, w) &
+  !$omp   default(none) shared(dcp, g, s, gl, jt0, jt1)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

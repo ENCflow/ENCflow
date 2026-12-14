@@ -76,7 +76,8 @@ module subroutine calc_creep(gm, g, s, dts)
   !   帯界面のエッジ成分 k=1..3(行 je)はハロ行 je+1 の書き手が担う
   !   (冗長計算。全域端では行が存在せず対象外)
   jt = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, gq)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, gq) &
+  !$omp   default(none) shared(dcp, jt, g, gm, use_tab, s)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -115,7 +116,8 @@ module subroutine calc_creep(gm, g, s, dts)
   ! --- ループ2: 発散を取り z を更新 ---
   !   マスク・斜め成分のエッジは 0 が入っているため無条件に8近傍を
   !   集計できる(流出の総和が正)
-  !$omp parallel do schedule(static) private(i, j, k, dv)
+  !$omp parallel do schedule(static) private(i, j, k, dv) &
+  !$omp   default(none) shared(dcp, g, gm, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -156,7 +158,8 @@ subroutine calc_creep_soil(gm, g, s, dts)
   use_tab = allocated(gm%crp%cwo)
   ! --- エッジ流量(固体体積。各成分の書き手は一意。帯界面のエッジは行 je+1 の書き手が担う) ---
   jt = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, gq)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, gq) &
+  !$omp   default(none) shared(dcp, jt, g, gm, use_tab, s)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
