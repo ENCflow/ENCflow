@@ -47,7 +47,8 @@ module m_geomorph
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, m_geoinfo_require_sd
   use m_state, only : t_state, gw_to_h, sect_cell, sect_vh, sect_add_vh
-  use m_boundary, only : t_boundary        ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用)
+  use m_boundary, only : t_boundary        ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
+                                           !   平衡濃度式の係数の登録 m_boundary_set_ceq だけ。§167)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
@@ -652,9 +653,10 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
-    module subroutine init_suspend(gm, p, list)
+    module subroutine init_suspend(gm, p, b, list)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
+      type(t_boundary), intent(inout) :: b
       type(t_list_geomorph), intent(in) :: list
     end subroutine
     module subroutine calc_suspend(gm, p, g, s, dtw)
@@ -1279,7 +1281,8 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(inout) :: g
   type(t_state), intent(inout) :: s
-  type(t_boundary), intent(in) :: b         ! 区間流入の給砂の粒径階の組成の照合(混合粒径。§84.19)だけに使う
+  type(t_boundary), intent(inout) :: b      ! 区間流入の給砂の粒径階の組成の照合(混合粒径。§84.19)と、平衡濃度
+                                            !   給砂が使う平衡濃度式の係数の登録(init_suspend。§84.9・§167)に使う
   type(t_list_geomorph) :: list
   real :: wp0                          ! wthr_p0 の有効値(既定適用後。§62)
   integer :: i, j
@@ -1527,7 +1530,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   end if
   ! 流水による岩盤下刻(fluvial の後 = 流砂量の次元化係数・通過幅を共有する。§89)
   if (gm%f_rockinc > 0) call init_rockinc(gm, p, g, s, list)
-  if (gm%f_suspend > 0) call init_suspend(gm, p, list)
+  if (gm%f_suspend > 0) call init_suspend(gm, p, b, list)
   if (gm%f_wash > 0) call init_wash(gm, list)
   if (list%wet_lw > 0.0) call init_wetlw(gm, g, list)
   if (gm%f_splash > 0) call init_splash(gm, g, list)

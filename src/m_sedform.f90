@@ -1,18 +1,18 @@
 !======================================================================
 ! m_sedform: 浮遊砂の平衡濃度式と沈降速度式(葉モジュール。依存なし)
 !   m_geomorph_suspend(E-D)と m_boundary(区間流入の平衡濃度給砂 inflow_cs_eq。
-!   §84.9)が同じ式を使うために切り出した。係数の組 ceqpar は geomorph の
-!   init_suspend が sedform_set_ceq で登録する(単一インスタンス前提の
-!   モジュール変数。m_boundary → m_geomorph の依存を作ると
-!   m_geomorph → m_swflow_enc → m_boundary と循環するため、両者が参照する
-!   葉モジュールに置く)。
+!   §84.9)が同じ式を使うために切り出した(m_boundary → m_geomorph の依存を
+!   作ると m_geomorph → m_swflow_enc → m_boundary と循環するため、両者が
+!   参照する葉モジュールに置く)。このモジュールは式と係数の型 t_ceqpar だけを
+!   持ち、状態を持たない。係数の値は、geomorph の init_suspend が
+!   m_boundary_set_ceq でそのインスタンスの t_boundary に登録する(§167)。
 !   板倉・岸の浮上量式の定数は原式の値(実践河川水理学(iRIC)第4章 式(3)-(5)。
 !   原典: 板倉忠興, 土木試験所報告 第83号, 1984)で namelist にしない。
 !======================================================================
 module m_sedform
   implicit none
   private
-  public :: t_ceqpar, ceqpar, have_ceq, sedform_set_ceq, sed_ceq, sed_ceq_itakura, sed_rubey_wf
+  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_rubey_wf
 
   type t_ceqpar
     integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸)
@@ -24,22 +24,12 @@ module m_sedform
     real :: gg = 9.8                 ! 重力加速度
   end type
 
-  type(t_ceqpar), protected :: ceqpar
-  logical, protected :: have_ceq = .false.   ! geomorph の浮遊砂が係数を登録したか
-
   real, parameter :: ik_k = 0.008        ! K
   real, parameter :: ik_alpha = 0.14     ! α*
   real, parameter :: ik_bstar = 0.143    ! B*
   real, parameter :: ik_eta0 = 0.5       ! η0
 
 contains
-
-subroutine sedform_set_ceq(par)
-  type(t_ceqpar), intent(in) :: par
-  ceqpar = par
-  have_ceq = .true.
-end subroutine
-
 
 ! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)
 pure function sed_ceq(par, taus) result(ceq)
