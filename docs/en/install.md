@@ -111,8 +111,8 @@ separate uses; run only those you need.
   `git show HEAD:<path>` (which fetches only that file).
 - The checked-out set can only grow; there is no command to shrink it (by the way git works, the results in a
   directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
-- Updating to a new version is described in [chapter 8](#8-checking-for-and-installing-updates). An update keeps
-  the checked-out set as it is.
+- To update to a new version, run `./get.sh update` ([chapter 8](#8-checking-for-and-installing-updates)). An
+  update keeps the checked-out set as it is.
 - `make install` and `make clean` at the top of the repository skip the directories that are not checked out
   (each is reported on one line, such as "skip test/chichibu: not checked out"; this is not an error).
 - To take everything at once, use `git clone https://github.com/ENCflow/ENCflow.git` (larger still, since it also
@@ -489,20 +489,19 @@ git log --oneline -20 HEAD..origin/main      # the titles of the new changes (ne
 First, move to the new version:
 
 ```bash
-git pull --ff-only     # move to the new version (the checked-out set stays as it is)
+./get.sh update        # move to the new version (with the program and documents only, also add the directories the new version added)
 ```
 
-If it prints `Fast-forward` and a list of the changed files, you are updated (`Already up to date.` means that you
-already had the latest version). `--ff-only` means only moving your version forward to the new one. If it stops with
-`error:`, nothing has changed: you have edited files yourself, so go to [8.4](#84-when-you-have-edited-files).
+If it prints something like `updated: ab930b0 (2026-12-14) -> 5c1d2e3 (2026-12-20) (12 new changes)`, you are
+updated (`You already have the latest version.` means that you already had it). `./get.sh update` runs
+`git pull --ff-only` (an update that only moves your version forward to the new one), and if your partial checkout
+has only the program and the documents (`./get.sh core`), it also checks out the directories of the program and the
+documents that the new version added (it only adds: what you added with `./get.sh add` stays). If it stops with
+`get.sh: the update stopped`, nothing has changed: you have edited files yourself, so go to
+[8.4](#84-when-you-have-edited-files).
 
-If your partial checkout has only the program and the documents (`./get.sh core`), run the same command again next.
-It checks out the directories of the program and the documents that the new version added (it only adds: what you
-added with `./get.sh add` stays). You do not need it if you have switched to `./get.sh text` or `./get.sh all`.
-
-```bash
-./get.sh core          # check out the directories of the program and the documents that the new version added
-```
+From an old version without `./get.sh update` (there is no `get.sh`, or it prints its list of uses, `usage:`), run
+`git pull --ff-only` once, then `./get.sh update`.
 
 Finally, rebuild and check that it works:
 
@@ -527,7 +526,8 @@ cd test/wave           # move to the directory of the first example
 ### 8.4 When you have edited files
 
 If you have edited files that you checked out (`make.inc`, the parameter files of the tutorials and so on) and the
-new version changes the same files, `git pull` prints the following and stops without changing anything:
+new version changes the same files, `./get.sh update` prints the following (and then `get.sh: the update
+stopped`) and stops without changing anything:
 
 ```text
 error: Your local changes to the following files would be overwritten by merge:
@@ -539,12 +539,11 @@ back:
 
 ```bash
 git stash              # put your edits aside
-git pull --ff-only     # move to the new version
+./get.sh update        # move to the new version
 git stash pop          # bring your edits back
 ```
 
-If `git stash pop` does not print `CONFLICT`, you are updated. Go on to `./get.sh core` (for the program and the
-documents only) and the rebuild in [8.3](#83-updating).
+If `git stash pop` does not print `CONFLICT`, you are updated. Go on to the rebuild in [8.3](#83-updating).
 
 If it prints something like `CONFLICT (content): Merge conflict in make.inc`, the same lines changed on both sides.
 That part of the file now holds both, between markers:
