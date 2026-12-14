@@ -52,8 +52,8 @@ T = {
   'output':'分布出力も担当行を rank 0 に集約して保存。\nハロの写しは重複して数えない。',
   'condition':'再現性の前提',
   'repro1':'同じ実行ファイル・精度・入力・計算環境: スレッド数・MPIランク数によらず数値結果はビット一致。',
-  'repro2':'別ビルド間: -Ofast では逐次版 ↔ MPI版で最終桁の差が出る場合がある。',
-  'repro3':'厳密比較は -O2 の厳密数学条件で、コンパイラ・精度などを揃える。詳細と再開条件は本文参照。',
+  'repro2':'別ビルド間: 既定のビルド（OPT = strict）は逐次版 ↔ MPI版も一致。OPT = fast（-Ofast）では最終桁の差が出る場合がある。',
+  'repro3':'厳密比較は既定のビルドで、コンパイラ・精度・計算環境を揃える。詳細と再開条件は本文参照。',
  },
  'en': {
   'title':'Parallel execution  |  Owned bands, halos and threads',
@@ -81,8 +81,8 @@ T = {
   'output':'Field output also gathers owned rows to rank 0 for writing.\nHalo copies are not counted again.',
   'condition':'Conditions for reproducibility',
   'repro1':'Same executable, precision, input and computing environment: numerical results are bitwise independent of thread / rank count.',
-  'repro2':'Across builds: -Ofast can cause last-bit differences between serial and MPI executables.',
-  'repro3':'For bitwise comparisons use strict -O2 mathematics and matching compiler / precision. See text for details and restart conditions.',
+  'repro2':'Across builds: the default build (OPT = strict) also agrees between serial and MPI executables; OPT = fast (-Ofast) can differ in the last digits.',
+  'repro3':'For bitwise comparisons use the default build with matching compiler, precision and environment. See text for details and restart conditions.',
  },
 }
 

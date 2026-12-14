@@ -1,19 +1,23 @@
 # ENCflow Nightly: フル回帰+MPI np=1,2,4+debug(-fcheck=all)+BMI 適合性+毎 push から移した実行時間の長い検定
+#                  +別の版の gfortran+OPT = fast のビルド
 #   毎 push の CI(ci.yml: 41 ケース×逐次、うち 40 ケース×np=2)を補う夜間の全数検査。
-#   6 種類のジョブ(full-mpi は np ごと、debug-fcheck はケースの組ごとに分かれ、全部で 10 ジョブ):
-#     full-serial : release 逐次で reference 全 27 ケース(chichibu・chichibu_cond・paddy 含む)
+#   reference との照合は、どのジョブも完全一致(許容なし・全列)。reference は既定のビルド(make.inc の OPT = strict)の
+#   逐次の結果で、MPI・debug・別の版の gfortran の結果も、同じ reference と比べる(developer.md §9・§169)。
+#   8 種類のジョブ(full-mpi は np ごと、debug-fcheck はケースの組ごとに分かれ、全部で 12 ジョブ):
+#     full-serial : 既定のビルドの逐次で reference 全 27 ケース(chichibu・chichibu_cond・paddy 含む)
 #                   +トップレベル make(utils の追随漏れ検出。developer.md §10)
-#     full-mpi    : release MPI np=1,2,4 で逐次 reference と照合
-#                   (sewer_wq は Run スクリプト側で RTOL=1e-5、damwq は ULP=1。developer.md §10。
-#                    wfcurrent・wfsed は ULP=1・RTOL=1e-6。developer.md §90.18。timecenter は ULP=1。§166.8。
-#                    どれも、ランナーの CPU が reference を作ったマシンと違うときの最終桁の差)
-#     debug-fcheck: -Og -fcheck=all ビルドで全ケースを実行し、
-#                   debug 逐次 reference と MPI np=2 のビット一致を検査
-#                   (確保範囲・FPE の実行時検査。developer.md §10)。ケースを chichibu・chichibu_cond・
-#                   その他の 3 つの組に分け、別々のジョブで回す(2026-11-28。1 つのジョブでは遅いランナーで
-#                   GitHub の 1 ジョブの上限 360 分に迫るため。developer.md §10)
+#     full-mpi    : 既定のビルドの MPI np=1,2,4 を、逐次の reference と照合
+#     debug-fcheck: -Og -fcheck=all ビルドの逐次と MPI np=2 で全ケースを実行し、コミット済みの reference と照合
+#                   (確保範囲・FPE の実行時検査と、結果が最適化の段階によらないことの検査。developer.md §10・§169)。
+#                   ケースを chichibu・chichibu_cond・その他の 3 つの組に分け、別々のジョブで回す(2026-11-28。
+#                   1 つのジョブでは遅いランナーで GitHub の 1 ジョブの上限 360 分に迫るため。developer.md §10)
 #     bmi         : CSDMS bmi-tester 適合性+BMI 経由実行の逐次 reference 一致
 #                   +多格子(bmi_nest)・機能依存変数(bmi_vars)・ダム(bmi_dam)の受け入れ試験
+#     gfortran-14 : gfortran 14 の既定のビルドの逐次で reference 全 27 ケースを照合(結果が gfortran の版に
+#                   よらないことの検査。developer.md §169)
+#     fast        : OPT = fast(-Ofast)のビルドの逐次で、ci.yml の MPI のジョブと同じ 40 ケース(FAST_CASES)を回す。
+#                   reference との照合は Compare_ref.sh が飛ばすので、判定は Check_*.py の検定と、同じ実行ファイルの
+#                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
 #                   freshlens(2026-11-30)・fluvroute(2026-12-01)・bldgdebris(2026-12-05)を足した 8 ケース
 #                   (VERIFY_CASES)を release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。ci.yml の
@@ -43,8 +47,8 @@
 #     bldgdrag は、家屋の抗力項を含む等流の理論値との比較で、逐次だけで回す(辺ごとの局所の式で、MPI は同じ式を
 #     通るだけなので足さない)
 #     driftwood は、流木の材積保存・集積の抵抗による堰上げの解析解・カルバートの流量則と流入口の捕捉の検定で、
-#     逐次だけで回す(Run_MPI.sh の逐次の保存状態とのバイト比較は、-Ofast のビルド間の差で警告扱いになるので、
-#     MPI には足さない)
+#     逐次だけで回す(Run_MPI.sh の逐次の保存状態とのバイト比較は、不一致でも警告だけで合否に入らないので、
+#     MPI には足さない。既定のビルドでは一致する。警告の扱いは handoff 00bn)
 #     freshlens は、円・楕円の島の定常の淡水レンズ(淡塩2層の地下の塩水 zone と海側境界)を Dupuit–Ghyben–Herzberg の
 #     厳密解と比べ、Strack のポテンシャルの傾き・一次の収束・再開の往復を判定する検定(逐次 1 スレッドで 5 分ほど。
 #     developer.md §149.3)。逐次と MPI の両方で回す(np = 2 では島が帯の境をまたぐ。Run_MPI.sh は楕円の島と再開の
@@ -78,14 +82,20 @@ env:
   # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris)
   VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris
   VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris
+  # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 40 ケース。reference との照合は飛ばされ、
+  # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
+  # ここにも足す)
+  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy
 
 jobs:
   full-serial:
     name: full regression (serial, release)
     # fork では夜間スケジュールを回さない
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     # reference の 25 ケースは普通のランナーで約 47 分(Nightly #77。chichibu・chichibu_cond の 2 つで 28 分)。
     # 制限は 90 分(2026-11-28 に 60 分から延ばした。developer.md §10)
@@ -107,8 +117,10 @@ jobs:
   full-mpi:
     name: full regression (MPI np=${{ matrix.np }}, release)
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     # np=1 は回帰テストだけで 66〜74 分かかる(1 プロセス・1 スレッド。Nightly #75・#76)。遅いランナーでは全ケースが
     # 約 1.5 倍で、#77 は 90 分で打ち切られた(約 100 分要る)。np=2・4 は 38〜60 分。制限は 150 分(2026-11-28 に
@@ -130,10 +142,7 @@ jobs:
           export OMP_NUM_THREADS=1
           # ランナーのコア数が np を下回っても起動できるよう保険
           export OMPI_MCA_rmaps_base_oversubscribe=1
-          # sewer_wq は release のビルド差(逐次/MPI、ホスト CPU)が Runge
-          # サブステップの閾値敏感性で増幅され ULP=0 を満たさないため、
-          # Run_MPI.sh 側で RTOL=1e-5 を明示している(developer.md §10。
-          # 逐次=MPI のビット一致は debug-fcheck ジョブで検査)
+          # 照合は逐次の reference と完全一致(Run_MPI.sh は許容を持たない。developer.md §169)
           for c in $REF_CASES; do
             echo "===== test/$c (np=${{ matrix.np }}) ====="
             (cd "test/$c" && ./Run_MPI.sh ${{ matrix.np }})
@@ -142,8 +151,10 @@ jobs:
   verify-serial:
     name: verification cases moved from CI (serial, release)
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     # 5 ケースは普通のランナーで約 17 分、速いランナーで約 12 分(developer.md §10)
     timeout-minutes: 60
@@ -164,8 +175,10 @@ jobs:
   verify-mpi:
     name: verification cases moved from CI (MPI np=2, release)
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     # 3 ケースは遅いランナーで約 11 分(developer.md §10)
     timeout-minutes: 30
@@ -185,10 +198,12 @@ jobs:
           done
 
   debug-fcheck:
-    name: debug -fcheck=all (${{ matrix.part }}; serial vs np=2 bit-identical)
+    name: debug -fcheck=all (${{ matrix.part }}; serial and np=2 vs references)
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     # REF_CASES の全部を 1 つのジョブで回すと、普通のランナーで 3.6〜4 時間、遅いランナーで約 5.2 時間かかり(Nightly
     # #75〜#77)、制限の 300 分と GitHub の 1 ジョブの上限 360 分に迫る。全体の 6 割を占める chichibu・chichibu_cond を
@@ -227,19 +242,15 @@ jobs:
           -ffpe-trap=invalid,zero,overflow -ffree-line-length-none
           -fdefault-real-8 -fdefault-double-8 -Wno-conversion
           -finit-real=snan -finit-integer=-88888888"
-      # release(-Ofast)で作られたコミット済み reference は -Og の結果と
-      # 一致しないため、ランナー内で debug 逐次の reference を作り直し、
-      # それに対して MPI np=2 のビット一致(ULP=0)を検査する。
-      # (-Og では fast-math/LTO の並べ替えが無く、決定的リダクション
-      #  par_sum_rows により逐次=MPI がビット一致するはず)
-      # リポジトリの reference は更新しない(絶対規律)— ここで消すのは
-      # 使い捨てのランナー作業領域のみ。
-      - name: Regenerate references with debug serial run
+      # コミット済みの reference は既定のビルド(-O3。浮動小数点の値を変える最適化なし)の逐次の結果で、
+      # -Og の結果と一致するので、reference を作り直さずに、そのまま完全一致で照合する
+      # (2026-12-14 まで reference は -Ofast のビルドの結果で -Og と一致せず、ランナーの中で debug 逐次の
+      #  reference を作り直して MPI np=2 と比べていた。developer.md §10・§169)
+      - name: Serial under -fcheck=all, compare vs committed references
         run: |
           set -e
           for c in $DEBUG_CASES; do
-            rm -rf "test/$c/reference"
-            echo "===== test/$c (debug serial; creates reference) ====="
+            echo "===== test/$c (debug serial) ====="
             (cd "test/$c" && ./Run.sh)
           done
       - name: Build (MPI, debug)
@@ -249,28 +260,73 @@ jobs:
           -ffpe-trap=invalid,zero,overflow -ffree-line-length-none
           -fdefault-real-8 -fdefault-double-8 -Wno-conversion
           -finit-real=snan -finit-integer=-88888888"
-      # 逐次と MPI は同一フラグ・同一ソースなので一致するはず(実測では
-      # 全ケース identical)。RTOL=0 と ULP=0 を明示して、release 用に許容を持つ
-      # ケース(sewer_wq の RTOL、damwq・wfcurrent・wfsed の ULP=${ULP:-1})でも
-      # ここではビット一致を要求する(ULP を無条件に 1 にするケース = wave・tide・
-      # chichibu・chichibu_cond は、Run スクリプトが上書きするので従来どおり)
-      - name: MPI np=2 under -fcheck=all, compare vs debug serial
+      # MPI np=2 の結果も、同じコミット済みの reference と完全一致で照合する
+      # (決定的リダクション par_sum_rows により、逐次と MPI はビット一致する)
+      - name: MPI np=2 under -fcheck=all, compare vs committed references
         run: |
           set -e
           export OMP_NUM_THREADS=1
           export OMPI_MCA_rmaps_base_oversubscribe=1
-          export RTOL=0
-          export ULP=0
           for c in $DEBUG_CASES; do
             echo "===== test/$c (debug np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done
 
+  gfortran-14:
+    name: full regression (serial, gfortran 14)
+    if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
+    # reference は gfortran 13 の既定のビルドの結果。gfortran 14 の既定のビルドが同じ値を出すことを、reference の
+    # 全ケースで確かめる(結果がコンパイラの版によらないことの検査。developer.md §169)。数学ライブラリは
+    # ほかのジョブと同じ glibc 2.39(ランナーの固定の理由は full-serial の注)
+    runs-on: ubuntu-24.04
+    # ケースと計算の量は full-serial と同じ
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gfortran-14 make
+      # make.inc は書き換えず、コンパイラだけをコマンドラインで替える(書庫のコマンドは make.inc が
+      # FC の名前から gcc-ar-14 を選ぶ)
+      - name: Build (gfortran 14)
+        run: make -C src FC=gfortran-14 install
+      - name: Regression tests (serial, all reference cases)
+        run: |
+          set -e
+          for c in $REF_CASES; do
+            echo "===== test/$c (gfortran 14) ====="
+            (cd "test/$c" && ./Run.sh)
+          done
+
+  fast:
+    name: verification under OPT=fast (serial; references are not compared)
+    if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
+    # ほかのジョブと同じ環境で回す(このジョブは reference と照合しないので、固定の理由は当たらない)
+    runs-on: ubuntu-24.04
+    # ci.yml の逐次のジョブと同じ規模(普通のランナーで回帰が約 13 分。developer.md §10)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gfortran make
+      - name: Build (OPT=fast)
+        run: make -C src OPT=fast install
+      # 直近のビルドが OPT = fast なので、Compare_ref.sh は reference との照合を飛ばす(SKIP を表示して戻り値 0)。
+      # Run.sh の終了コードは、Check_*.py の検定と、同じ実行ファイルの計算どうしの比較で決まる
+      - name: Verification tests (serial, OPT=fast)
+        run: |
+          set -e
+          for c in $FAST_CASES; do
+            echo "===== test/$c (OPT=fast) ====="
+            (cd "test/$c" && ./Run.sh)
+          done
+
   bmi:
     name: BMI conformance (bmi-tester) + equivalence
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -286,17 +342,15 @@ jobs:
           pip install numpy bmipy bmi-tester 'pytest<8' 'gimli.units==0.3.*'
       # BMI 経由の実行(initialize→update×nt→finalize、同値 set 込み)が
       # CLI 実行とビット一致すること(bmi/test_bmi.f90 ヘッダの検証手順)。
-      # 機械間差を排すため CLI の結果をランナー内 reference にして ULP=0 で
-      # 比較する。リポジトリの reference は更新しない(絶対規律)— 消すのは
-      # 使い捨てのランナー作業領域のみ。
+      # CLI の結果(./Run.sh)と BMI 経由の結果を、どちらもコミット済みの reference と
+      # 完全一致(全列)で照合する。
       - name: BMI equivalence vs CLI run (wave, bit-identical)
         run: |
           set -e
           cd test/wave
-          rm -rf reference
           ./Run.sh
           ../../bmi/test_encflow_bmi param.txt set
-          ULP=0 SKIPCOLS=4 ../Scripts/Compare_ref.sh Log.txt
+          ../Scripts/Compare_ref.sh Log.txt
       - name: BMI conformance (bmi-tester, wave)
         run: |
           set -e

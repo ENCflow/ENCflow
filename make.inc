@@ -142,8 +142,8 @@ FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG)
 #   MPI ラッパーは NEC MPI の mpinfort。-flto/-ipo 相当なし(AR は素の ar)。
 #   注意(他コンパイラとの流儀の違い):
 #   - -ffast-math と -fassociative-math は nfort では既定で有効。
-#     他コンパイラの -Ofast 相当が最初から入っている(§9 のコンパイラ間
-#     ULP=1 の枠内。無効化して確認したいときは -fno-associative-math)
+#     他コンパイラの -Ofast 相当が最初から入っている(developer.md §9 の
+#     fast-math の差の範囲。無効化して確認したいときは -fno-associative-math)
 #   - FPE トラップはコンパイルオプションでなく実行時環境変数:
 #       export VE_FPE_ENABLE=DIV,FOF,INV   (ゼロ除算, オーバーフロー, 無効演算)
 #       export VE_TRACEBACK=VERBOSE        (-traceback でビルドした場合)

@@ -27,7 +27,7 @@ guide: docs/tutorial.md(英語版 docs/en/tutorial.md)の「分野(章ページ)
   1. 目次の詳説ページが表に 1 回ずつあり、表の詳説ページが目次にある
   2. 表の行の左の列に、その詳説ページの目次での親の章がある
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
-  VERIFY_MPI_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
+  VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
   `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
   1. 読むモジュールは Python の標準ライブラリ(sys.stdlib_module_names)か、同じディレクトリのモジュールに限る
      (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない
@@ -134,7 +134,7 @@ TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
-NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES")
+NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES")
 RUN_SCRIPTS = ("Run.sh", "Run_MPI.sh")
 CASE_LOOP = re.compile(r"for c in ([^;$\n]+); do")
 ENV_LIST = re.compile(r"^[ \t]+(" + "|".join(NIGHTLY_LISTS) + r"):[ \t]*(.*?)[ \t]*$", re.M)
