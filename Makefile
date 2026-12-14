@@ -45,7 +45,6 @@ BINDIR	= bin
 SMPLDIRS	= \
 		  examples/badland \
 		  examples/timberyard \
-		  examples/benchmark/h-plane \
 		  examples/benchmark/v-shaped \
 		  examples/benchmark/v-valley
 
