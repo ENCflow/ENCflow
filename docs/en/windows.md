@@ -43,10 +43,15 @@ follow the [installation guide](install.md):
 
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # install the compiler etc. and the plotting tool
-git clone https://github.com/ENCflow/ENCflow.git                   # fetch all of ENCflow
-cd ENCflow/src && make install                                     # move there and build
+git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git   # fetch ENCflow
+cd ENCflow && ./get.sh core                                        # check out the program and the documents
+cd src && make install                                             # move there and build
 cd ../test/wave && ./Run.sh                                        # run an example to verify
 ```
+
+Lines 2 and 3 check out only the program and the documents. Add the other examples and test cases when you
+need them with `./get.sh add examples/<name>`
+([section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)).
 
 The first line also installs **gnuplot**, used for plotting in the
 tutorials. For the other visualization tool, **ParaView** (3D views;
@@ -199,7 +204,7 @@ Minimal explanations of the words used in this and later documents.
 | Home directory | The directory you are in right after logging in / opening WSL. Abbreviated `~` (its real path is `/home/username`) |
 | Path | The address of a file or directory. Unix separates it with `/` (Windows with `\`) |
 | GitHub | The de-facto standard web service for publishing and sharing source code. ENCflow is developed and published at [github.com/ENCflow/ENCflow](https://github.com/ENCflow/ENCflow) (no account is needed just to browse or download) |
-| Repository | The container of a whole project (source code, examples, documentation). `git clone` copies it from GitHub onto your PC |
+| Repository | The container of a whole project (source code, examples, documentation). `git clone` copies it from GitHub onto your PC (the steps in this guide check out only the parts you need) |
 | Build (compile) | Turning source code into an executable. `make install` does it for you |
 | Editor | Software for editing text. Notepad and VS Code are editors |
 
@@ -209,7 +214,7 @@ Minimal explanations of the words used in this and later documents.
 |---|---|
 | apt | The mechanism (package manager) that installs and updates software on Ubuntu. `sudo apt install name` installs a program |
 | gfortran | A Fortran compiler. It turns the ENCflow source code into the executable |
-| git | A version-control tool for source code. In this guide it is used only for `git clone` (fetching the repository) |
+| git | A version-control tool for source code. In this guide it is used only for `git clone` (fetching the repository) and for the checkout operations that `get.sh` runs |
 | gnuplot | Graph-plotting software, used by the tutorials' plot scripts (`Plot_*.plt`) |
 | less | A viewer that shows a text file one screen at a time. Quit with `q` |
 | make | A tool that runs build steps automatically — it is what `make install` actually is |

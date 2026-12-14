@@ -14,11 +14,18 @@ execution, and analysis to an AI **as a user** — not as a developer.
 
 With a CLI-type agent (e.g. Claude Code; the idea is the same for
 other CLI or IDE-integrated agents), just start it in the cloned
-repository directory and the agent recognizes the whole repository —
-code, documentation, and examples:
+repository directory and the agent reads and uses what is checked out
+there — code, documentation, and examples. Checking out everything but
+the figures is recommended (a few tens of MB;
+[section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)).
+The agent builds a case on the READMEs and parameter files of the
+examples and test cases, so it can find and read them when they are
+here. If you started with the program only (`./get.sh core`), the
+agent checks out the examples it needs with `./get.sh add`:
 
 ```bash
 cd ENCflow
+./get.sh text # check out everything but the figures (once)
 claude        # or the launch command of your agent
 ```
 
@@ -149,7 +156,8 @@ If the agent's changes leave the repository in a strange state, it is
 your own products (the contents of work/, etc.) somewhere else, delete
 the repository folder entirely, and start again from a fresh clone.
 ```bash
-git clone https://github.com/ENCflow/ENCflow.git
+git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
+cd ENCflow && ./get.sh text
 ```
 Think of a cloned
 repository as a disposable box you can recreate any number of times —
@@ -166,6 +174,10 @@ as long as your own cases are backed up, nothing is lost.
   to ..." raises the accuracy noticeably.
 - You can also delegate environment setup itself: "run make install in
   src and confirm that Run.sh in test/wave reaches PASS".
+- If the agent says that the directory of an example or a test case is
+  missing, only part of the repository is checked out. Ask it to "look
+  at the list with ./get.sh list and check out what is needed with
+  ./get.sh add".
 - If it still does not resolve, ask a human —
   [Discussions](https://github.com/ENCflow/ENCflow/discussions) is the
   place (attaching what you tried and the tail of the screen output
