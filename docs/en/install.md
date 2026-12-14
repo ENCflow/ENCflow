@@ -84,32 +84,22 @@ gnuplot to plot the results, so it is smoothest to install it first —
 `./get.sh core` checks out the program and the documents; from `examples/` (the examples) and `test/` (the
 verification cases) it takes only `examples/List_samples`, the annotated parameter samples, and `test/wave`, the
 first test case. Add the others from the top of the repository with `get.sh`. The four commands below are
-separate uses; run only the one you need.
-
-To see the tutorials, examples and test cases, and whether each is here:
+separate uses; run only those you need.
 
 ```bash
-./get.sh list
+./get.sh list                    # the tutorials, examples and test cases, and whether each is here
 ```
 
-To add one example or test case with its figures (replace `examples/meander` with the directory you want; to
-add several, list them separated by spaces):
-
 ```bash
-./get.sh add examples/meander
+./get.sh add examples/meander    # add one example with its figures (list as many as you like)
 ```
 
-To check out everything but the figures (the text, parameters and data of every example and test case; a
-download of a few tens of MB):
-
 ```bash
-./get.sh text
+./get.sh text                    # everything but the figures (the text, parameters and data of every example and test case; a few tens of MB)
 ```
 
-To check out everything, with the figures (several hundred MB):
-
 ```bash
-./get.sh all
+./get.sh all                     # everything (with the figures; several hundred MB)
 ```
 
 - With an AI agent, `./get.sh text` is recommended. The agent builds a case on the READMEs and parameter files of

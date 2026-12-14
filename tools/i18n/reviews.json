@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "52c81fbd635052d8ebb38f5d840b15ef061539e42bef7549b0fa00789b3a523f",
-      "target_sha256": "17332f0f178b4496ddee6a56aa02ace0713913ce9bdf7bce81ba218266ad0be3",
-      "reviewer": "Claude (Claude Code session; the four get.sh uses of 1.1 split into separate code blocks, each lead sentence compared side by side with the Japanese source)",
+      "source_sha256": "fef6e8d33234d7b2d52f5422d9edcb9849dbc0dc87d81d811561618c075e1c0c",
+      "target_sha256": "266e90b32bd8914d73f5b42fc489cda55dcd926265e22db4b022847f12f1dd68",
+      "reviewer": "Claude (Claude Code session; the four get.sh uses of 1.1 in separate code blocks with their comments, and the lead sentence, compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },
