@@ -56,6 +56,13 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - 回帰テスト: 各ケース(`test/wave`, `test/chichibu` 等)で
   `./Run.sh`(逐次)/ `./Run_MPI.sh N`(N ランク)。
   reference との比較は自動(Compare_ref.sh)。
+- 部分取得: 手元のリポジトリが一部だけを取り出していることがある
+  (`./get.sh` で状態を表示。docs/install.md 1.1、developer.md §34.6)。
+  無いディレクトリは `./get.sh list` で見て `./get.sh add <dir>` で取る。
+  **開発作業(回帰テスト・図の描き直し・コミット)は全部を取り出して
+  (`./get.sh all`)行う**。図を外した状態では描き直した図の
+  `git add` が拒否され、本体だけ(`./get.sh core`)の状態では
+  トップレベルの `make install` が途中で止まる。
 
 ## 絶対規律(違反禁止)
 
