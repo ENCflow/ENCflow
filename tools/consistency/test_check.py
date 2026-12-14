@@ -931,5 +931,161 @@ class UsecasesTest(unittest.TestCase):
         self.assertEqual(check.visible("[章](a.md)+<strong>**b**</strong> `c`"), "章+b c")
 
 
+DEPS_MAKEFILE = """\
+include ../make.inc
+PAR_OBJ\t= m_parallel_$(MODE).o
+LIBOBJS\t= m_a.o m_a_sub.o m_b.o \\
+\t  m_c.o $(PAR_OBJ)
+OBJS\t= main.o $(LIBOBJS)
+MPIID\t:= _$(shell $(FRT) -show)
+$(TARGET): $(OBJS)
+\t$(FRT) -o $@ $(OBJS)
+$(OBJS): $(MODESTAMP) ../make.inc
+# コメントの行は読まない m_b.o: m_a.o
+main.o: m_a.o
+m_a.o: m_b.o \\
+\tm_c.o $(PAR_OBJ)   # 行末のコメント
+m_b.o:
+m_a_sub.o: m_a.o m_c.o
+$(PAR_OBJ):
+.SUFFIXES: .o .f90
+.f90.o:
+\t$(FRT) -c $(FFLAGS) $<
+"""
+
+DEPS_SOURCES = {
+    "main.f90": "program main\n  use m_a\n  call s()\nend program\n",
+    "m_a.f90": """\
+module m_a
+  use, intrinsic :: iso_fortran_env, only : real64
+  use M_B, only : x          ! 大文字と only
+  use :: m_c
+  use m_parallel
+  use omp_lib                ! src にないモジュールは数えない
+  implicit none
+  logical :: use_x = .false.
+  interface
+    module subroutine s()
+    end subroutine
+  end interface
+contains
+  subroutine t()
+    ! use m_comment は読まない
+    print *, "stop; use m_string", &
+        use_x; use_x = .true.
+  end subroutine
+end module m_a
+""",
+    "m_a_sub.f90": "submodule (m_a) m_a_sub\n  use m_c\ncontains\n  module procedure s\n  end procedure\nend submodule\n",
+    "m_b.f90": "module m_b\n  integer :: x\nend module\n",
+    "m_c.f90": "module m_c\nend module\n",
+    "m_parallel_serial.f90": "module m_parallel\n  use omp_lib\nend module\n",
+    "m_parallel_mpi.f90": "module m_parallel\n  use mpi_f08\nend module\n",
+}
+
+
+def deps_repo(makefile=DEPS_MAKEFILE, sources=None):
+    root = Path(tempfile.mkdtemp())
+    write(root, "src/Makefile", makefile)
+    for name, body in {**DEPS_SOURCES, **(sources or {})}.items():
+        if body is not None:
+            write(root, f"src/{name}", body)
+    return root
+
+
+class DepsTest(unittest.TestCase):
+    def errors(self, **kw):
+        return check.check_deps(deps_repo(**kw))[0]
+
+    def test_clean(self):
+        errors, notes = check.check_deps(deps_repo())
+        self.assertEqual(errors, [])
+        # main → m_a、m_a → m_b・m_c・並列層、m_a_sub → m_a(親)・m_c
+        self.assertTrue(any("7 source file(s), 5 dependency line target(s), 6 dependency(ies)" in n for n in notes))
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_deps(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_parsers(self):
+        defined, parents, used = check.fortran_modules(DEPS_SOURCES["m_a.f90"])
+        self.assertEqual((defined, parents), (["m_a"], []))
+        self.assertEqual(used, {"m_b": 3, "m_c": 4, "m_parallel": 5, "omp_lib": 6})
+        self.assertEqual(check.fortran_modules("submodule (m_a : m_a_sub) m_deep\nend submodule\n")[:2],
+                         (["m_deep"], [("m_a_sub", 1)]))
+        self.assertEqual(check.fortran_modules("use, non_intrinsic :: m_x; use m_y, only : z\n")[2], {"m_x": 1, "m_y": 1})
+        self.assertEqual(check.fortran_code("a = 'it''s ! here' // \"x!\"  ! コメント"), "a =  //   ")
+        self.assertEqual(check.makefile_rules(DEPS_MAKEFILE),
+                         [("main.o", ["m_a.o"], 11), ("m_a.o", ["m_b.o", "m_c.o", "$(PAR_OBJ)"], 12), ("m_b.o", [], 14),
+                          ("m_a_sub.o", ["m_a.o", "m_c.o"], 15), ("$(PAR_OBJ)", [], 16)])
+
+    def test_missing_dependency(self):
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("\tm_c.o $(PAR_OBJ)", "\t$(PAR_OBJ)"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("m_a.o must depend on m_c.o (src/m_a.f90:4 uses m_c;", errors[0])
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("\tm_c.o $(PAR_OBJ)", "\tm_c.o"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("m_a.o must depend on $(PAR_OBJ) (src/m_a.f90:5 uses m_parallel;", errors[0])
+        # 依存行そのものがない
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("main.o: m_a.o\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("main.o must depend on m_a.o (src/main.f90:2 uses m_a;", errors[0])
+
+    def test_submodule_depends_on_its_parent(self):
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("m_a_sub.o: m_a.o m_c.o", "m_a_sub.o: m_c.o"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("m_a_sub.o must depend on m_a.o (src/m_a_sub.f90:1 is a submodule of m_a;", errors[0])
+
+    def test_extra_dependency(self):
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("m_a_sub.o: m_a.o m_c.o", "m_a_sub.o: m_a.o m_c.o m_b.o"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/Makefile:15: m_a_sub.o lists m_b.o, an object whose modules src/m_a_sub.f90 does not use",
+                      errors[0])
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("m_b.o:\n", "m_b.o: m_b.o $(PAR_OBJ)\n"))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(any("m_b.o lists m_b.o, itself" in e for e in errors))
+        self.assertTrue(any("m_b.o lists $(PAR_OBJ), an object whose modules src/m_b.f90 does not use" in e
+                            for e in errors))
+
+    def test_objects_without_source_and_other_tokens(self):
+        errors = self.errors(makefile=DEPS_MAKEFILE + "m_gone.o: m_a.o\n")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("m_gone.o has a dependency line but src/m_gone.f90 does not exist", errors[0])
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("m_b.o:\n", "m_b.o: m_gone.o m_c.f90\n"))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(any("m_b.o lists m_gone.o but src/m_gone.f90 does not exist" in e for e in errors))
+        self.assertTrue(any("m_b.o lists m_c.f90, which is not an object of src/*.f90" in e for e in errors))
+
+    def test_parallel_layer(self):
+        # 実装のどちらかが自前モジュールを use したら $(PAR_OBJ) の行に要る
+        sources = {"m_parallel_mpi.f90": "module m_parallel\n  use mpi_f08\n  use m_c\nend module\n"}
+        errors = self.errors(sources=sources)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("$(PAR_OBJ) must depend on m_c.o (src/m_parallel_mpi.f90:3 uses m_c;", errors[0])
+        self.assertEqual(self.errors(sources=sources, makefile=DEPS_MAKEFILE.replace("$(PAR_OBJ):\n", "$(PAR_OBJ): m_c.o\n")),
+                         [])
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("$(PAR_OBJ):\n", "$(PAR_OBJ): m_c.o\n"))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("$(PAR_OBJ) lists m_c.o, an object whose modules src/m_parallel_*.f90 do not use", errors[0])
+        # 並列層のオブジェクトを名前で書かない
+        errors = self.errors(makefile=DEPS_MAKEFILE.replace("\tm_c.o $(PAR_OBJ)", "\tm_c.o m_parallel_serial.o"))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(any("m_a.o lists m_parallel_serial.o; the parallel layer is written as $(PAR_OBJ)" in e
+                            for e in errors))
+        self.assertTrue(any("m_a.o must depend on $(PAR_OBJ)" in e for e in errors))
+        errors = self.errors(makefile=DEPS_MAKEFILE + "m_parallel_mpi.o:\n")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("m_parallel_mpi.o has a dependency line; the parallel layer is written as $(PAR_OBJ)", errors[0])
+
+    def test_module_defined_twice(self):
+        errors = self.errors(sources={"m_d.f90": "module m_c\nend module\n"})
+        self.assertTrue(any("module m_c is defined in 2 files (src/m_c.f90, src/m_d.f90)" in e for e in errors))
+
+    def test_missing_makefile(self):
+        root = deps_repo()
+        (root / "src" / "Makefile").unlink()
+        self.assertEqual(check.check_deps(root)[0], ["src/Makefile or src/*.f90 not found"])
+
+
 if __name__ == "__main__":
     unittest.main()

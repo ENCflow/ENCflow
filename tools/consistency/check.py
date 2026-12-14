@@ -3,7 +3,7 @@
 Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                     [testfigs] [math]                                   (省略時はすべて)
+                                     [testfigs] [math] [deps]                            (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -77,6 +77,16 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
      調べない(一覧は減る向きにだけ変わり、空になったら一覧と処理を外す。developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
+deps: src/Makefile の依存行を src/*.f90 の use 文と照合する(依存行には、そのファイルが use する自前モジュールを
+  すべて列挙する規約。漏れは逐次の make では表に出ず、make -j で .mod が見つからないエラーになる。developer.md §3)。
+  自前モジュールは src/*.f90 のどれかが定義するモジュール。並列層 m_parallel は MODE で実装のファイルが替わるので、
+  依存行には $(PAR_OBJ) と書く。サブモジュールは親のモジュールを定義するファイルに依存する。
+  1. 各ファイルが use する自前モジュール(とサブモジュールの親)のオブジェクトが、そのファイルの依存行にある
+  2. 依存行に、そのファイルが use しないオブジェクトがない(use を外したら依存行からも外す。間接の依存は、依存先の
+     依存行が運ぶので書かない)
+  3. 依存行のターゲットと依存先に対応する .f90 が src/ にあり、自前モジュールを定義するファイルは 1 つだけ
+  use 文は行の先頭(または `;` の後)の `use 名前`・`use :: 名前`・`use, non_intrinsic :: 名前` を読み、
+  `use, intrinsic ::` と、src/ にないモジュール(omp_lib・mpi_f08 など)は数えない。文字列定数とコメントの中は読まない。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -1191,19 +1201,163 @@ def check_math(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+SRC_DIR = "src"
+SRC_MAKEFILE = "src/Makefile"
+PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
+F_MODULE = re.compile(r"^\s*module\s+(\w+)\s*$", re.I)
+F_SUBMODULE = re.compile(r"^\s*submodule\s*\(\s*(\w+)\s*(?::\s*(\w+)\s*)?\)\s*(\w+)", re.I)
+F_USE = re.compile(r"^\s*use(?:\s*,\s*(non_intrinsic|intrinsic)\s*::\s*|\s*::\s*|\s+)(\w+)\s*(?:,|$)", re.I)
+MAKE_RULE = re.compile(r"^(\S+)\s*:(?!=)\s*(.*)$")
+MAKE_OBJECT = re.compile(r"^(\w+)\.o$")
+
+
+def fortran_code(line: str) -> str:
+    """1 行から、文字列定数の中身とコメントを除いた部分(継続行にまたがる文字列定数は扱わない)"""
+    out, quote = [], ""
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = ""
+            continue
+        if ch in "'\"":
+            quote = ch
+            continue
+        if ch == "!":
+            break
+        out.append(ch)
+    return "".join(out)
+
+
+def fortran_modules(source: str):
+    """(定義するモジュール・サブモジュールの名前, サブモジュールの親の名前, use するモジュール → 最初の行番号)。名前は小文字"""
+    defined: list[str] = []
+    parents: list[tuple[str, int]] = []
+    used: dict[str, int] = {}
+    for no, raw in enumerate(source.split("\n"), 1):
+        for part in fortran_code(raw).split(";"):
+            m = F_MODULE.match(part)
+            if m:
+                defined.append(m.group(1).lower())
+                continue
+            m = F_SUBMODULE.match(part)
+            if m:
+                defined.append(m.group(3).lower())
+                parents.append(((m.group(2) or m.group(1)).lower(), no))
+                continue
+            m = F_USE.match(part)
+            if m and (m.group(1) or "").lower() != "intrinsic":
+                used.setdefault(m.group(2).lower(), no)
+    return defined, parents, used
+
+
+def makefile_rules(source: str):
+    """Makefile の「ターゲット: 依存先」の行を (ターゲット, 依存先の並び, 行番号) で返す。\\ の継続を連結し、
+    コメントとレシピ(タブで始まる行)を除く。ターゲットが `名前.o` か PAR_TOKEN の行だけを返す"""
+    rules = []
+    lines = source.split("\n")
+    i = 0
+    while i < len(lines):
+        first, logical = i + 1, lines[i]
+        while logical.endswith("\\") and i + 1 < len(lines):
+            i += 1
+            logical = logical[:-1] + " " + lines[i]
+        i += 1
+        if logical.startswith("\t"):
+            continue
+        m = MAKE_RULE.match(logical.split("#", 1)[0].rstrip())
+        if m and (MAKE_OBJECT.match(m.group(1)) or m.group(1) == PAR_TOKEN):
+            rules.append((m.group(1), m.group(2).split(), first))
+    return rules
+
+
+def check_deps(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    makefile = root / SRC_MAKEFILE
+    sources = sorted((root / SRC_DIR).glob("*.f90"))
+    if not makefile.is_file() or not sources:
+        return [f"{SRC_MAKEFILE} or {SRC_DIR}/*.f90 not found"], notes
+    par_prefix = PAR_MODULE + "_"
+
+    def token(stem: str) -> str:
+        return PAR_TOKEN if stem.startswith(par_prefix) else stem + ".o"
+
+    # モジュール → 定義するファイル。並列層は実装のファイルが複数あってよい(どれも PAR_TOKEN)
+    info = {path.stem: fortran_modules(text(path)) for path in sources}
+    owner: dict[str, set[str]] = {}
+    for stem, (defined, _parents, _used) in info.items():
+        for name in defined:
+            owner.setdefault(name, set()).add(stem)
+    for name, stems in sorted(owner.items()):
+        if len({token(s) for s in stems}) > 1 or (len(stems) > 1 and token(min(stems)) != PAR_TOKEN):
+            errors.append(f"module {name} is defined in {len(stems)} files "
+                          f"({', '.join(f'{SRC_DIR}/{s}.f90' for s in sorted(stems))})")
+
+    # ファイルごとの「依存行に要るオブジェクト → (理由, 行番号)」。並列層の実装は PAR_TOKEN の 1 つにまとめる
+    need: dict[str, dict[str, tuple[str, str, int]]] = {}
+    for stem, (_defined, parents, used) in info.items():
+        mine = need.setdefault(token(stem), {})
+        for name, no, why in [(n, no, "is a submodule of") for n, no in parents] + \
+                             [(n, no, "uses") for n, no in used.items()]:
+            for other in sorted(owner.get(name, ())):
+                if token(other) != token(stem):
+                    mine.setdefault(token(other), (f"{SRC_DIR}/{stem}.f90", f"{why} {name}", no))
+
+    have: dict[str, set[str]] = {}
+    known = set(need)
+    for target, deps, no in makefile_rules(text(makefile)):
+        where = f"{SRC_MAKEFILE}:{no}"
+        by_name = f"the parallel layer is written as {PAR_TOKEN} (its implementation file depends on MODE)"
+        if target not in known:
+            if target[:-2] in info:
+                errors.append(f"{where}: {target} has a dependency line; {by_name}")
+            else:
+                errors.append(f"{where}: {target} has a dependency line but {SRC_DIR}/{target[:-2]}.f90 does not exist")
+            continue
+        listed = have.setdefault(target, set())
+        for dep in deps:
+            if dep in known:
+                listed.add(dep)
+            elif MAKE_OBJECT.match(dep) and dep[:-2] in info:
+                errors.append(f"{where}: {target} lists {dep}; {by_name}")
+            elif MAKE_OBJECT.match(dep):
+                errors.append(f"{where}: {target} lists {dep} but {SRC_DIR}/{dep[:-2]}.f90 does not exist")
+            else:
+                errors.append(f"{where}: {target} lists {dep}, which is not an object of {SRC_DIR}/*.f90 "
+                              f"(write objects as name.o and the parallel layer as {PAR_TOKEN})")
+        for dep in sorted(listed - set(need[target])):
+            if dep in deps:
+                why = "itself" if dep == target else f"an object whose modules {SRC_DIR}/{target[:-2]}.f90 does not use"
+                if target == PAR_TOKEN and dep != target:
+                    why = f"an object whose modules {SRC_DIR}/{par_prefix}*.f90 do not use"
+                errors.append(f"{where}: {target} lists {dep}, {why} (remove it; indirect dependencies are "
+                              f"carried by the lines of the objects it does use. developer.md §3)")
+    count = 0
+    for target in sorted(need):
+        for dep, (path, why, no) in sorted(need[target].items()):
+            count += 1
+            if dep not in have.get(target, ()):
+                errors.append(f"{SRC_MAKEFILE}: {target} must depend on {dep} ({path}:{no} {why}; "
+                              f"a missing dependency breaks make -j. developer.md §3)")
+    notes.append(f"info: {len(sources)} source file(s), {len(have)} dependency line target(s), "
+                 f"{count} dependency(ies) on own modules")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                             "math"],
+                             "math", "deps"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math"]
+    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math",
+                         "deps"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
-                     ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math)):
+                     ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
+                     ("deps", check_deps)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
