@@ -81,7 +81,8 @@
 #   逐次のジョブは、ビルドの前に直下の Makefile の一覧(SUBDIRS・TESTDIRS・SMPLDIRS)を make -n clean で確かめる(リポジトリに
 #   無いディレクトリがあると止まる。-n なので何も消さない。developer.md §10・§34.7)
 #   flang-syntax は、2 つ目のコンパイラ(LLVM flang 20)で src の全ファイルの構文と意味を検査する(コードは作らない。
-#   ランナーで 1 分ほど)。gfortran が通す OpenMP の指定の書き漏れを見つける(developer.md §8.2・§168.1・§172.4)
+#   ランナーで 2 分ほど。うち flang の導入が 1 分)。gfortran が通す OpenMP の指定の書き漏れを見つける
+#   (developer.md §8.2・§168.1・§172.4)
 name: CI
 
 on:
