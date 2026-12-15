@@ -61,8 +61,6 @@ ALLOWED = {
     # B 群(m_swflow_enc 本体は変数が多いので未記載は B。submodule の私有状態
     # tx_mod, td_mod, nh_mod, f_bc_side.. は Phase 0c で親モジュールへ移した)
     "m_swflow_enc.f90": {"*": "B", "enc_ctx": "X"},
-    "m_ffactor.f90": {"powf": "B", "ff_nn": "B", "ff_h": "B", "ff_f": "B", "ff_a0": "B", "ff_a1": "B",
-                      "p_ffactor": "B", "ff_ctx": "X"},
     # STG(凍結。ネスト非対応で par_stop)
     "m_swflow_stg.f90": "X",
 }

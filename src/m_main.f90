@@ -38,7 +38,6 @@ module m_main
   use m_swflow, only : t_swflow, m_swflow_init, m_swflow_dispose, m_swflow_calc, m_swflow_post, &
                        m_swflow_sdep_update
   use m_swflow_enc, only : m_swflow_enc_ctx_alloc, m_swflow_enc_ctx_swap, m_swflow_enc_ctx_dispose
-  use m_ffactor, only : m_ffactor_ctx_alloc, m_ffactor_ctx_swap, m_ffactor_ctx_dispose
   use m_nest, only : t_nest, nest_read_list, nest_setup_child, nest_record_band, nest_capture, nest_prolong, &
                      nest_restrict, nest_reflux_parent, nest_reflux_child, nest_summary, nest_dispose
   use m_output, only : t_output, output_init, output_dispose, output_chk_geoinfo, output_state, output_summary
@@ -135,8 +134,8 @@ module m_main
 
   ! インスタンスの格納と選択(developer.md §71)
   !   enc は常に encs(kcur) を指す。A 群(型の成分)はこのポインタの
-  !   付け替えだけで切り替わり、B 群(m_swflow_enc 系・m_ffactor・
-  !   m_parallel の dcp)は各 *_ctx_swap で退避・復帰する。
+  !   付け替えだけで切り替わり、B 群(m_swflow_enc 系・m_parallel の dcp)は
+  !   各 *_ctx_swap で退避・復帰する。
   !   ninst == 1(従来の単一実行・BMI)では ctx の確保も swap も行わない
   type(t_encflow), allocatable, target, save :: encs(:)
   type(t_encflow), pointer, save :: enc => null()
@@ -477,7 +476,6 @@ subroutine grow_instances(n)
   ninst = n
   enc => encs(kcur)
   call par_decomp_ctx_alloc(n)
-  call m_ffactor_ctx_alloc(n)
   call m_swflow_enc_ctx_alloc(n)
 end subroutine
 
@@ -486,7 +484,7 @@ end subroutine
 ! 複数インスタンス: 確保と選択(developer.md §71。nesting_plan Phase 0c)
 !   instances_alloc(n): インスタンス枠を n 個確保する。initialize より前に
 !     1 回だけ呼ぶ(呼ばなければ initialize が 1 個確保する = 従来動作)。
-!     n > 1 のときだけ B 群の文脈枠(dcp, ffactor, swflow_enc)も確保する。
+!     n > 1 のときだけ B 群の文脈枠(dcp, swflow_enc)も確保する。
 !   select(k): 「現在のインスタンス」を k にする。以後の initialize /
 !     update / finalize / get・set_value は k に対して働く。
 !     B 群のモジュール変数は kcur の枠へ退避し k の枠から復帰する。
@@ -500,7 +498,6 @@ subroutine m_main_instances_alloc(n)
   ninst = n
   if (n > 1) then
     call par_decomp_ctx_alloc(n)
-    call m_ffactor_ctx_alloc(n)
     call m_swflow_enc_ctx_alloc(n)
   end if
   kcur = 1
@@ -513,7 +510,6 @@ subroutine m_main_select(k)
   if (k < 1 .or. k > ninst) call par_stop("m_main_select: k out of range "//itoa(k))
   if (k == kcur) return
   call par_decomp_ctx_swap(kcur, k)
-  call m_ffactor_ctx_swap(kcur, k)
   call m_swflow_enc_ctx_swap(kcur, k)
   kcur = k
   enc => encs(k)
@@ -551,7 +547,6 @@ subroutine shrink_instances()
   if (ninst <= 1) return
   if (any(encs(:)%initialized)) call par_stop("shrink_instances: an instance is still initialized")
   call m_swflow_enc_ctx_dispose()
-  call m_ffactor_ctx_dispose()
   call par_decomp_ctx_dispose()
   deallocate(encs)
   allocate(encs(1))

@@ -4,7 +4,7 @@ module m_swflow_enc
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_boundary, only : t_boundary, e_struct_dam, e_bc_wall
   use m_state, only : t_state
-  use m_ffactor, only : m_ffactor_init, m_ffactor_calc, m_ffactor_dispose
+  use m_ffactor, only : t_ffactor, m_ffactor_init, m_ffactor_calc
   use list_enc, only : t_list_enc, list_enc_read
   use list_channel, only : t_list_channel, list_channel_read
   use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
@@ -96,6 +96,7 @@ module m_swflow_enc
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
+    type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
                                             !   2: 運動量保存形・1次風上, 3: 同+MUSCL。§68)
     integer :: f_rivermouth_drop              ! 河口から海へ段落ち強制
@@ -1593,7 +1594,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call nh_init(p, g, b, s)
 
   ! 高速摩擦計算ルーチンを初期化する
-  call m_ffactor_init(opt%f_friction_fastmath, p%dd, 30.0, 'UV')
+  call m_ffactor_init(opt%ff, opt%f_friction_fastmath, p%dd, 30.0, 'UV')
 
   ! 水深の境界条件をセットする
   !   init 時点で実効なのはため池の初期吸収だけ: 降雨は s%pre=0
@@ -1946,7 +1947,6 @@ subroutine m_swflow_enc_dispose(p)
   call bc_dispose
   call del_enc_status(sx_mod)
   call breach_dispose
-  call m_ffactor_dispose
   call adv_dispose
   call diff_dispose
   call nh_dispose
@@ -3785,7 +3785,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     if (fbe > 0.0) then
       tfe = -fbe * vve / (rme * max(hte, p%dv)) * gve
     else
-      tfe = -ge * rne**2 * vve * m_ffactor_calc(hhe) * gve
+      tfe = -ge * rne**2 * vve * m_ffactor_calc(opt%ff, hhe) * gve
     end if
     ! 斜面に沿う摩擦(f_gravity_correction = 2。§93): マニングの摩擦だけを、斜面に沿う速さと
     ! 地盤に直角な水深で、g で評価した値に置き換える(既定の文は変えずに上書きする。§90 の注)。
@@ -3817,7 +3817,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
 
     ! 波・流れの摩擦(wv_flow = 2): マニング則の摩擦の速さを vve から vvw へ差し替える
     ! (家屋の抗力・降伏の項は流れの速さ vve のまま)
-    if (s%wv_flow >= 2 .and. fbe <= 0.0) tfe = tfe - ge * rne**2 * (vvw - vve) * m_ffactor_calc(hhe) * gve
+    if (s%wv_flow >= 2 .and. fbe <= 0.0) tfe = tfe - ge * rne**2 * (vvw - vve) * m_ffactor_calc(opt%ff, hhe) * gve
 
     ! セル境界での流速(符合は中心セルから近傍セルに向かい正)を更新
     !   摩擦項を半陰解法で計算する
