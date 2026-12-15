@@ -111,7 +111,7 @@ by the whole discharge of the main flow. Although almost no water enters from
 B, the main flow is braked strongly. It is a brake that exists only in the
 computation, with no exchange of water.
 
-![Momentum budget of a narrow channel](../../figs/advection_donor_cells_en.png)
+![Momentum budget of a narrow channel](../../figs/advection_donor_cells_en.svg)
 
 **Figure 1:** (a) A film on the bank becomes the donor on line k (artificial
 braking). (b) B at the same position holds deep valley-floor water that
@@ -202,7 +202,7 @@ With 0 the test switches from 1 to 0 the moment the film drops below dd and
 the flow jumps; with 3 the link drops out gradually as the film thins. At
 depths of dd or more the value is the same as with 0.
 
-![The tests of 3](../../figs/advection_donor_rule_en.png)
+![The tests of 3](../../figs/advection_donor_rule_en.svg)
 
 **Figure 2:** (a) Weight w of the flow-direction face. The closer to white,
 the more the value moves toward neutral; outside the blue line (either ratio
@@ -228,7 +228,7 @@ shows clearly; the other switches of the advection term are the defaults at
 the time of the runs, `f_advection_bend = 1`, `f_advection_lateral = 1` and
 `f_dry_head_cap = 3`).
 
-![Difference between 0 and 3 in Chichibu](../../figs/advection_donor_chichibu_en.png)
+![Difference between 0 and 3 in Chichibu](../../figs/advection_donor_chichibu_en.svg)
 
 **Figure 3:** (a) Hydrograph at transect 4 (main river near the catchment
 outlet). (b) Water level of the main river around the entrance of the flat
@@ -313,7 +313,7 @@ braking of a type known to be artificial from the checks with known answers
   dd almost vanishes (§5). After the default was changed to 3, the examples
   whose READMEs show values (meander and four others) were rerun.
 
-![Results of test/wetbank](../../figs/advection_donor_wetbank_en.png)
+![Results of test/wetbank](../../figs/advection_donor_wetbank_en.svg)
 
 **Figure 4:** Extra depth E in test/wetbank. The five groups on the left vary
 the direction of the one-cell-wide channel; the four groups on the right vary

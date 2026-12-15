@@ -19,7 +19,7 @@ satellite images exported from QGIS over the terrain.
    `result/vtk/flood.pvd`, then click **Apply**.
 3. Color the water surface by **H** (depth), then press **Play**.
 
-![From simulation output to a ParaView view](../../docs/figs/visualization_workflow_en.png)
+![From simulation output to a ParaView view](../../docs/figs/visualization_workflow_en.svg)
 
 *View the water surface over the terrain. `flood.pvd` groups the water-surface
 files by time, so you do not need to open them one by one. The figure uses

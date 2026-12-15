@@ -130,7 +130,7 @@ For the breach of §5 a window of the few breach cells is enough.
  30.0      bm/disp_0010.txt   90  40  80  70
 ```
 
-![Time history, input patterns and windows of the prescribed bed motion](../../figs/bedmotion_patterns_en.png)
+![Time history, input patterns and windows of the prescribed bed motion](../../figs/bedmotion_patterns_en.svg)
 
 Figure: (a) An example of cumulative displacement at one cell and the
 interpolation modes. See §7 for exact step-switch behavior at snapshot times.

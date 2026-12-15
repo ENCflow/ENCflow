@@ -70,7 +70,7 @@ An off-by-one-cell
 mistake is hard to notice with specifications that only take effect
 on exactly that cell, such as channel cells or levee cells.
 
-![Cell numbering and coordinate interpretation](../../figs/coordinates_cells_en.png)
+![Cell numbering and coordinate interpretation](../../figs/coordinates_cells_en.svg)
 
 **(a) Cell indices and cell centres.** i increases west to east and j north
 to south. The blue point is a cell centre, where depth h, ground elevation z

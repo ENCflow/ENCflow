@@ -19,7 +19,7 @@ the accumulation source). Like landform change, the processes are
 | Glacial erosion | f_glero | Bed erosion proportional to sliding speed (requires f_glslide) |
 | Avalanche redistribution | f_glava | Gravitational transport of snow off steep slopes |
 
-![Glacier long profile and processes](../../figs/glacier_profile_en.png)
+![Glacier long profile and processes](../../figs/glacier_profile_en.svg)
 
 Along the long profile, perennial snow in the accumulation zone turns into ice
 with the time constant gl_tfirn_yr, while in the ablation zone the snow-free ice

@@ -59,7 +59,7 @@ python3 ../../bmi/python/live_view.py param.txt --save frames   # PNG 連番(画
 
 ### Python が計算と描画を交互に進める
 
-![BMI による Python と ENCflow の制御フロー](../docs/figs/bmi_control.png)
+![BMI による Python と ENCflow の制御フロー](../docs/figs/bmi_control.svg)
 
 **図1 — 計算とライブ表示の制御フロー。** Python が初期化・初期描画を行い、
 `update_until(target)` が戻ってから水深を取り出して画面を更新します。
@@ -145,7 +145,7 @@ ENCflow はこれらの実行設定を初期化時に読み込みます。計算
 
 ### 外部入力が反映される時点
 
-![BMI の外部入力の適用時点と持続性](../docs/figs/bmi_exchange.png)
+![BMI の外部入力の適用時点と持続性](../docs/figs/bmi_exchange.svg)
 
 **図2 — 外部で準備した値の適用時点。** `get` と `set` はモデル時刻を進めません。
 `set` は値を保留し、その格子の次の計算ステップで、物理過程の計算に先立って
@@ -341,7 +341,7 @@ georef がなければ親の原点と整列位置から導かれるので、全�
   (get_grid_x・辺・面など)は非対応です(BMI 仕様が認める BMI_FAILURE /
   NotImplementedError を返します)。
 
-![ENCflow のセル番地と BMI の配列順・地図表示](../docs/figs/bmi_arrays.png)
+![ENCflow のセル番地と BMI の配列順・地図表示](../docs/figs/bmi_arrays.svg)
 
 **図3 — 同じセルを内部番地・配列・地図でたどる。** 4 列 × 3 行の例で、数字は
 セルの識別番号です。内部の `j=1` は北、BMI 配列の行 0 は南です。BMI アダプタが

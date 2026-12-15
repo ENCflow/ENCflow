@@ -550,9 +550,21 @@ class TestfigsTest(unittest.TestCase):
             "a": fig_case("a", **{"README.md": only_result, "en/README.md": only_result}),
             "b": fig_case("b", **{"README.md": only_setup, "en/README.md": only_setup})}))
         self.assertEqual(errors, [
-            "test/a/README.md embeds no setup figure (figs/setup*.png: the geometry and the conditions) "
+            "test/a/README.md embeds no setup figure (figs/setup*: the geometry and the conditions) "
             "(developer.md §35.19)",
-            "test/b/README.md embeds no result figure (figs/*.png other than setup*) (developer.md §35.19)"])
+            "test/b/README.md embeds no result figure (figs/* other than setup*) (developer.md §35.19)"])
+
+    def test_svg_and_webp_figures(self):
+        # 図の形式は拡張子で選ぶ(developer.md §34.10)。.svg・.webp も旧来の .png と同じに数える。ほかの形式は figs/ の外と同じ扱い
+        readme = FIG_README.replace("figs/setup.png", "figs/setup.svg").replace("figs/result.png", "figs/result.webp")
+        files = {"README.md": readme, "en/README.md": readme, "figs/setup.svg": "svg", "figs/result.webp": "webp",
+                 "en/figs/setup.svg": "svg", "en/figs/result.webp": "webp",
+                 "Fig.py": "F.save(fig, 'setup.svg')\nF.save(fig, 'result.webp')\n"}
+        errors, _ = check.check_testfigs(testfigs_repo({"a": files}))
+        self.assertEqual(errors, [])
+        jpg = readme.replace("figs/result.webp", "figs/result.jpg")
+        errors, _ = check.check_testfigs(testfigs_repo({"a": dict(files, **{"README.md": jpg, "en/README.md": jpg})}))
+        self.assertIn("test/a/README.md:9: the image figs/result.jpg is not in figs/ of the case", errors[0])
 
     def test_images_outside_figs_and_missing_files(self):
         readme = FIG_README + "\n![旧図](fig_old.png)\n"

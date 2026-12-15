@@ -14,7 +14,7 @@ sharp interface (the sharp-interface approximation; the same idea as the SWI2 pa
 basic equations, the devices for representing them in plane 2D, and their limits are in the
 [explanation](salt_models.md).
 
-![Section of the fresh and salt water layers and the connection to the sea](../../figs/salt_layers_en.png)
+![Section of the fresh and salt water layers and the connection to the sea](../../figs/salt_layers_en.svg)
 
 A coastal section. The salt layer hss sits at the bottom of the surface water h, and the salt zone hgs at the bottom of
 the subsurface storage hg of the soil layer. Sea cells are a boundary that is entirely salt with water level = tide
@@ -61,7 +61,7 @@ conductivity and the specific yield are shared).
 
 ## Settings by use
 
-![Uses and combinations of settings](../../figs/salt_uses_en.png)
+![Uses and combinations of settings](../../figs/salt_uses_en.svg)
 
 The defaults are a middle ground that lets the two layers of seawater and fresh water move. When the target is known,
 start from the following (these quantities change with calibration).
@@ -200,7 +200,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 **Ledger salt.csv** (balance of the salt-water volume)
 
-![The salt-water ledger salt.csv](../../figs/salt_ledger_en.png)
+![The salt-water ledger salt.csv](../../figs/salt_ledger_en.svg)
 
 Salt water is water, so the S columns of Log.txt (S_surf / S_grnd / S_total) are the fresh + salt totals. The volume
 of salt water is written to `result/salt.csv` every recording interval `dt_recrd` (in m³; sea cells excluded): 2

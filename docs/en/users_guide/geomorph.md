@@ -31,7 +31,7 @@ flows, lahars, snow avalanches, sabo facilities, natural dams) are on the [appli
 | Limestone dissolution | f_dissol | Lowers z in proportion to the recharge (no sediment is produced); a sink-inflow term for dolines |
 | Rockfall and talus | f_rockfall | Collapse of free faces (cliffs) that exceed a critical height, and the talus (thickness ht) of the fallen debris. The talus spreads at its repose angle and suppresses dry-slope erosion |
 
-![Geomorphic processes, sediment pathways and state updates](../../figs/geomorph_processes_en.png)
+![Geomorphic processes, sediment pathways and state updates](../../figs/geomorph_processes_en.svg)
 
 The figure places the processes on a conceptual hillslope-to-channel-to-water
 cross-section: 1 dry-slope erosion, 2 wet-slope erosion, 3 creep, 4 bedload,
@@ -70,7 +70,7 @@ How to read the results (fields, ledgers, measurement columns, restart) is summa
 | dt_geomorph | 0 | Requested landform-update interval (s). A positive value is rounded to `n = NINT(dt_geomorph / dt)` steps; the actual interval is `dtw = n × dt`. 0: every step (`n = 1`) |
 | morfac | 1.0 | Positive morphological acceleration factor. Landform processes use the effective time step `dts = dtw × morfac`. Hydraulic and forcing clocks are unchanged. See below for process-specific use and coupling restrictions |
 
-![Landform update timing, where acceleration applies, and elapsed-time conversion](../../figs/geomorph_morfac_en.png)
+![Landform update timing, where acceleration applies, and elapsed-time conversion](../../figs/geomorph_morfac_en.svg)
 
 Panel (a) illustrates a fresh run. With `dt = 10 s` and `dt_geomorph = 26 s`,
 `n = NINT(2.6) = 3`, so landform updates occur every 30 seconds. `NINT` rounds
@@ -172,7 +172,7 @@ under uplift U, the soil depth is H_ss = sd* ln(W0/U) and the cross-slope
 curvature of the hillslope is −U/D_eff (D_eff = D (1 − e^{−H_ss/H_c})); C2 of
 [test/hillsoil](../../../test/hillsoil/en/README.md) checks this.
 
-![Equations of hillslope creep and soil production: depth-dependent factor, steady soil depth, explicit stability](../../figs/geomorph_creep_en.png)
+![Equations of hillslope creep and soil production: depth-dependent factor, steady soil depth, explicit stability](../../figs/geomorph_creep_en.svg)
 
 Panel (a) is the factor of depth-dependent creep: with soil three times H_c deep it is almost the linear diffusion, thinner soil moves more slowly, and nothing moves from bare rock. Panel (b) balances soil production against uplift; the crossing is the steady soil depth H_ss = H* ln(W0/U) (no steady soil depth exists when the uplift is at least the bare-rock production W0). Panel (c) is the upper limit of dts from the explicit stability condition; halving the cell size gives a quarter of the limit. The curves are the equations for illustrative values, not computed results.
 
@@ -232,7 +232,7 @@ Combined with the subgrid channel width (fn_width), bedload
 concentrates in the channel width and changes the riverbed there
 ([the channel chapter](channel.md)).
 
-![Bank and bend mechanisms of bedload: cross-section, bank erosion, repose collapse, slump blocks](../../figs/geomorph_bank_en.png)
+![Bank and bend mechanisms of bedload: cross-section, bank erosion, repose collapse, slump blocks](../../figs/geomorph_bank_en.svg)
 
 Panel (a) shows a bend looking downstream: the near-bed secondary flow drags the sediment toward the inner bank while the bed-slope term moves it down the transverse slope, and their balance gives a deep outer side and a shallow inner side. Panels (b)–(d) draw grid cells as columns: (b) bank erosion lowers the bank cell and places the same volume on the toe cell, (c) repose collapse moves the part above the repose slope from the high to the low cell, and (d) slump blocks (the bank mode of rockfall and talus) turn the part of a bank above the critical height into talus at the toe that shields the bank face. Shapes and values are illustrative, not computed results.
 
@@ -272,7 +272,7 @@ remain, and the bed just upstream of the outlet falls in steps of two cells). It
 (`f_wfsed = 1`). The default stays at 0; whether to make 1 the default will be decided together with re-running the
 examples that use bed load.
 
-![Behaviour of the bedload equations: transverse slope in bends, resistance partition on steep gravel beds](../../figs/geomorph_fluvial_en.png)
+![Behaviour of the bedload equations: transverse slope in bends, resistance partition on steep gravel beds](../../figs/geomorph_fluvial_en.svg)
 
 Panel (a) plots the transverse slope r/γ at which the cross-channel bedload of the direction correction above (direction t̂ + r n̂ − γ∇z) vanishes in a uniform bend, against the ratio of depth to radius of curvature: the higher the Shields number (the smaller γ), the steeper the balancing slope (default μs, μk and N*; capped by sec_rmax). Transverse slopes beyond the dashed repose angle collapse if f_repose is used. Panel (b) is the factor φ of f_taupart in the table and (c) the resulting bedload capacity ratio: in flows as shallow as the gravel the capacity drops strongly. The curves are the equations for illustrative values; the actual bed shape results from the interaction with the flow.
 
@@ -303,7 +303,7 @@ the figure above; guides for the critical height H_c and the block size h_cover 
 slump0 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
-![Fixation of inner-bank bars: evolution of the fixation degree a and where it acts](../../figs/geomorph_fixation_en.png)
+![Fixation of inner-bank bars: evolution of the fixation degree a and where it acts](../../figs/geomorph_fixation_en.svg)
 
 Panel (a) is an illustration for one bar cell drawn with the update rules: while dry, a approaches 1 with T_fix; while submerged it decays with fix_tdec; and it returns to 0 when the fixed surface is eroded by more than fix_dzreset (the water depth and bed history are prescribed). Panel (b) lists where a changes how hard the bed is to erode. Values are illustrative, not recommendations.
 
@@ -462,7 +462,7 @@ The minimal input to "just carry some turbidity" is `f_suspend = 1` and
 `sd0` (grain size defaults to fine sand 0.2 mm; the settling velocity is
 derived automatically by the Rubey formula).
 
-![Behaviour of the suspended-sediment equations: settling velocity (Rubey) and equilibrium concentration (f_esform)](../../figs/geomorph_suspend_en.png)
+![Behaviour of the suspended-sediment equations: settling velocity (Rubey) and equilibrium concentration (f_esform)](../../figs/geomorph_suspend_en.svg)
 
 Panel (a) is the settling velocity of the Rubey formula, about 2.5 cm/s for the default fine sand of 0.2 mm. At clay sizes the Rubey value is one to two orders of magnitude below the effective settling of mud flocs (10⁻⁴–10⁻³ m/s), so give susp_wf directly for mud ("Mud (cohesive)" below). Panel (b) compares the two equilibrium-concentration formulas: Itakura–Kishi (f_esform = 2) is 0 until the upward flux exceeds settling and rises at a larger τ* for coarser grains. The curves are the formulas of the source code for illustrative values, not computed results.
 
@@ -528,7 +528,7 @@ river-mouth terrace, [tsunami deposits](geomorph_applications.md#1-tsunami-depos
 as ordinary cells + an initial water level, and if you use a sea mask,
 place it offshore of the area of interest.
 
-![Representing the sea and where sediment goes: ordinary cells + initial level versus the sea mask](../../figs/geomorph_sea_en.png)
+![Representing the sea and where sediment goes: ordinary cells + initial level versus the sea mask](../../figs/geomorph_sea_en.svg)
 
 Panel (a) represents the sea as ordinary cells with an initial water level, where every process also acts in submerged cells. Panel (b) summarizes, path by path, what happens to sediment on reaching sea-mask cells. The sections are illustrative.
 
@@ -577,7 +577,7 @@ solid volume is conserved; the suspended sediment `hs` enters the source cell), 
 is insufficient, the shortfall is discarded as bedrock exposure and reported at the end as
 "wet_lw spreading: solid volume lost to bedrock floor" (0 means strict conservation).
 
-![Hillslope erosion: where it acts, detachment rate, lateral spreading of the detachment depth](../../figs/geomorph_wash_en.png)
+![Hillslope erosion: where it acts, detachment rate, lateral spreading of the detachment depth](../../figs/geomorph_wash_en.svg)
 
 Panel (a) shows how the work is divided: dry cells belong to dry-slope erosion (f_splash; the detached sediment
 leaves the system), wet cells outside channels to f_wash (the detached sediment goes to hs), and channel cells to
@@ -618,7 +618,7 @@ depends on cliff cohesion (slopes that cannot stand steeper than the
 angle of repose do not preserve hollows) — combine with f_slide to
 represent this.
 
-![Dry-slope erosion: where each term acts, valley feedback, valley-spacing length, strata](../../figs/geomorph_splash_en.png)
+![Dry-slope erosion: where each term acts, valley feedback, valley-spacing length, strata](../../figs/geomorph_splash_en.svg)
 
 Panel (a) shows where the two terms of the erosion rate act (only the splash term on a plateau, the rill term added on steep slopes, amplification in concavities) and the valley feedback. Panel (b) is the linear-stage growth rate: with spl_lc = 0 the shortest grid wavelength grows fastest, with spl_lc = ℓ a spacing of about 4.4ℓ is selected (curves of the expressions in the spl_lc entry of the table below). Panel (c) shows horizontal strata spl_strata, panel (d) the saturation spl_ksat, and panel (e) the erosion rate against slope for the default coefficients: the splash term dominates on slopes gentler than 0.01 and the rill term on steeper ones, and the concavity amplification multiplies the rill term by (1 + spl_cb κ). The sections are illustrative, not computed results.
 
@@ -743,7 +743,7 @@ picks up fine DEM roughness. There is no effect on straight slopes
   the judged layer; 0 judges every cell) and `slide_dmax` (upper limit of the judged and mobilized
   depth, m; 0 = the whole layer).
 
-![Behaviour of the debris-flow and slope-failure equations: Voellmy steady speed, infinite-slope safety factor](../../figs/geomorph_debris_en.png)
+![Behaviour of the debris-flow and slope-failure equations: Voellmy steady speed, infinite-slope safety factor](../../figs/geomorph_debris_en.svg)
 
 Panel (a) draws the steady speed of the Voellmy law on a slope for the μ and ξ of the recommended values at the end of the chapter: μ sets the slope at which the flow stops (tan θ = μ) and ξ the speed on steep slopes (the speed grows with the square root of the flow depth). Panel (b) is the safety factor of the slope stability test f_slide: as the water table rises and the saturated thickness hw approaches the soil depth sd, the smallest failing slope for the default strength (c' = 0, φ = 30°) drops from 30° to 15°. The curves are the equations for illustrative values, not computed results.
 
@@ -794,7 +794,7 @@ overhang, so the following rules approximate the process (the rules in detail:
    column has been cut back by u_c since its last burial (H_c need not be tuned to
    the face height).
 
-![Rules of rockfall and talus: free-face height, collapse, talus, protection, supported faces, undercutting](../../figs/geomorph_rockfall_en.png)
+![Rules of rockfall and talus: free-face height, collapse, talus, protection, supported faces, undercutting](../../figs/geomorph_rockfall_en.svg)
 
 The figure draws the rules above with grid columns. Panel (a) shows how the free-face height is measured (the step between adjacent cells, or the drop to the lowest point in a window), (b) rules 1–3, (c) the order in which a vertical face retreats one column at a time under rule 4 (supported faces), (d) rule 5 (undercutting) and (e) which parameter belongs to which rule. Heights and thicknesses are illustrative, not computed results.
 
@@ -876,7 +876,7 @@ Represent the water body as a "solved sea" (no sea mask: real bathymetry
 plus an initial water level f_htype=2, long-wave radiation f_bc_*=2 on
 the edges).
 
-![Moving bed layer: bookkeeping, driving head and speed, collapse-depth geometry, hand-over from the mixture](../../figs/geomorph_bedslide_en.png)
+![Moving bed layer: bookkeeping, driving head and speed, collapse-depth geometry, hand-over from the mixture](../../figs/geomorph_bedslide_en.svg)
 
 Panel (a) shows two cells before and after moving Δ of the layer: h is kept, so the water surface also moves by Δ. Panel (b) gives the driving head Φ = z + r h (Φ = z on land; under a flat water surface its gradient is (1 − r) times that of z) and the speed, (c) the shape of the collapse depth fn_bsinit ("How to give the failure surface" below), (d) the hand-over from the mixture and (e) the speed against the ground slope on land and under a flat water surface: the layer starts to move at the same slope μ in both and moves √(1 − r) times as fast under water. The sections are illustrative, not computed results.
 
@@ -1009,7 +1009,7 @@ phi0) in `fn_wave` (&list_wave) and every landform update does the following.
    (supply limiter, dzmax and conservation are shared; nothing is carried onto
    dry cells, so the retreat of a dry beach is the task of `f_repose`).
 
-![Wave-driven longshore transport: the four steps of one landform update](../../figs/geomorph_wave_en.png)
+![Wave-driven longshore transport: the four steps of one landform update](../../figs/geomorph_wave_en.svg)
 
 Panel (a) is an illustrative delta shoreline showing the surf zone, the angle α between the wave direction and the shoreward normal (opposite to the offshore normal n̂), the shadow behind dry land upwind (exposure 0), the river-mouth rule wave_vmax and the direction of the alongshore flux (shadow and flux evaluated for the drawn shoreline with the steps above). Panel (b) is the angle dependence of the deep-water CERC formula: waves at angles below that of the maximum flux (about 42°) smooth shoreline bumps, waves at higher angles make bumps grow. Panel (d) relates the breaking depth H_b/γ to the offshore wave height and period (place any sea mask well offshore of it) and (e) gives the flux factor behind a submerged bar.
 
@@ -1171,7 +1171,7 @@ state variable is introduced.
   by this factor even in cells where the bedrock is not eroded
   (τ_b ≤ τ_c, or `fn_rock` is 0).
 
-![Bedrock incision by flowing water: plucking, abrasion, cover, thin-layer transport, and rock erosion by debris flows](../../figs/geomorph_rockinc_en.png)
+![Bedrock incision by flowing water: plucking, abrasion, cover, thin-layer transport, and rock erosion by debris flows](../../figs/geomorph_rockinc_en.svg)
 
 Panel (a) shows the four actions in one channel cell, (b) the exposure and availability, (c) the steady abrasion rate forming a hump against supply / capacity (tools and cover), and (d) the equation of the rock erosion by debris flows in the subsection below and the conditions for the cells where it acts. The curves in (b) and (c) are the expressions of the text; the section is illustrative.
 
@@ -1358,7 +1358,7 @@ exchange law alone. The sink distribution is given by `fn_gwc_inlet`; a
 small uniform density over the whole limestone area means "a doline may
 form anywhere".
 
-![Limestone dissolution: amount of dissolving water, update of z and sd, lateral dissolution](../../figs/geomorph_dissol_en.png)
+![Limestone dissolution: amount of dissolving water, update of z and sd, lateral dissolution](../../figs/geomorph_dissol_en.svg)
 
 Panel (a) shows the choice of dissolving water dissol_src and the sink term, (b) the dissolved thickness w and the update of z and sd (residue fraction; talus dissolves first), (c) the split of lateral dissolution dissol_lat explained after the table below, with the different hollows it produces, (d) the dissolution rate against the amount of water and the solubility (40 mm/kyr for the default 100 mg/L and 1 m/yr of recharge; literature range 20–100 mm/kyr), and (e) the share p to the walls with dissol_lat = −1. The sections are illustrative, not computed results.
 

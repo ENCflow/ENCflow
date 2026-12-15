@@ -27,7 +27,7 @@ design and of its verification is in developer.md §47, §146, §149 and §151 (
 
 ## 1. Basic equations: the sharp interface and the Ghyben–Herzberg relation
 
-![The Ghyben–Herzberg relation and the freshwater lens of an island](../../figs/salt_gh_en.png)
+![The Ghyben–Herzberg relation and the freshwater lens of an island](../../figs/salt_gh_en.svg)
 
 **Sharp-interface approximation.** Fresh water and seawater are taken not to mix but to meet at a sharp
 interface[^bear79]. Real aquifers have a transition zone of finite width (a few metres to tens of metres) created by
@@ -80,7 +80,7 @@ equations have an exact solution (the discharge potential of Strack[^strack76]),
 
 ## 2. Inside a cell: the totals and the salt layers within them
 
-![Inside a cell](../../figs/salt_column_en.png)
+![Inside a cell](../../figs/salt_column_en.svg)
 
 The ENCflow grid is plane 2D, and each cell holds the depth of the surface water $`h`$ and the subsurface storage of
 the soil layer $`h_g`$. The fresh and salt water layers keep these unchanged as the **totals of fresh and salt
@@ -112,7 +112,7 @@ represented; [§10](#10-accuracy-and-limits)). To follow the salinity itself, us
 
 ## 3. Surface salt layer: carried by the flow and creeping along the bottom
 
-![The three rules of the surface salt layer](../../figs/salt_surface_en.png)
+![The three rules of the surface salt layer](../../figs/salt_surface_en.svg)
 
 The momentum equations of the shallow-water flow are not changed. The salt layer $`h_{ss}`$ moves in the following
 two ways.
@@ -146,7 +146,7 @@ model to a real river needs calibration against observations.
 
 ## 4. Subsurface salt zone: the total flow and the buoyancy term
 
-![The subsurface salt zone](../../figs/salt_gwflow_en.png)
+![The subsurface salt zone](../../figs/salt_gwflow_en.svg)
 
 Summing the equations of the two zones gives
 
@@ -204,7 +204,7 @@ Japanese).
 
 ## 5. Subsurface sea boundary
 
-![The subsurface sea boundary](../../figs/salt_seabc_en.png)
+![The subsurface sea boundary](../../figs/salt_seabc_en.svg)
 
 The cells of the sea mask ([Tide and sea surface](tide.md)) are a prescribed head with water level = tide level and
 entirely salt. The salt-water head of the sea is $`\Phi_s = (1+\varepsilon)\,\eta_{sea}`$
@@ -248,7 +248,7 @@ come out higher than the Ghyben–Herzberg relation.
 
 ## 6. Exchange between the surface and the subsurface (f_salt_exch)
 
-![Exchange between the surface and the subsurface](../../figs/salt_exch_en.png)
+![Exchange between the surface and the subsurface](../../figs/salt_exch_en.svg)
 
 For the water exchanged between the surface (river channels, ponded water) and the soil layer — vertical infiltration
 ([Green-Ampt](gwflow.md) and bucket, including the replacement by the river-bed exchange capacity) and the seepage of
@@ -275,7 +275,7 @@ and are treated as fresh water.
 
 ## 7. The weight of the salt layer of ponded water
 
-![The weight of the salt layer of ponded water](../../figs/salt_load_en.png)
+![The weight of the salt layer of ponded water](../../figs/salt_load_en.svg)
 
 In a cell whose soil is full and ponded, the pressure at the bottom of the ponded water pushes on the groundwater. If
 there is a salt layer $`h_{ss}`$ at the bottom of the ponded water, that pressure is
@@ -305,7 +305,7 @@ zone and the sea boundary all use the same value.
 
 ## 8. Transfer by structures (f_salt_struct)
 
-![Transfer by structures](../../figs/salt_struct_en.png)
+![Transfer by structures](../../figs/salt_struct_en.svg)
 
 This chooses how much of the water carried by the pumps, culverts and diversions of [structures](structure.md) and by
 the sinks of internal sources in [boundary conditions](boundary.md) is treated as salt water (own simplification).
@@ -344,7 +344,7 @@ appears as the volume by which the salt layer shrank. To follow the salinity and
 
 ## 10. Accuracy and limits
 
-![Real phenomena and how the model differs](../../figs/salt_limits_en.png)
+![Real phenomena and how the model differs](../../figs/salt_limits_en.svg)
 
 | Limit | What happens | How to read the results |
 |---|---|---|

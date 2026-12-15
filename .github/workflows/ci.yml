@@ -78,6 +78,8 @@
 #   よらないこと・クーラン数 0.5 超の警告を判定する。developer.md §166.8)。逐次と MPI の両方で回す(1 スレッドで各 1 分
 #   以下。MPI のジョブは、帯の境が貯水池・堤体の開口・丘を横切る 2 ランクと 1 ランクで Log・分布・プローブをバイト比較する)
 #   フル回帰・MPI np=1,2,4・-fcheck=all・BMI 適合性と、上の実行時間の長い検定型の 5 ケースは、夜間の nightly.yml で回す
+#   逐次のジョブは、ビルドの前に直下の Makefile の一覧(SUBDIRS・TESTDIRS・SMPLDIRS)を make -n clean で確かめる(リポジトリに
+#   無いディレクトリがあると止まる。-n なので何も消さない。developer.md §10・§34.7)
 name: CI
 
 on:
@@ -99,6 +101,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install toolchain
         run: sudo apt-get update && sudo apt-get install -y gfortran make
+      - name: Top-level Makefile lists only directories in the repository
+        run: make -n clean > /dev/null && echo "the directory lists of the top-level Makefile are all in the repository"
       - name: Build
         run: make -C src install
       - name: Regression tests

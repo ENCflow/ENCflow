@@ -66,7 +66,7 @@ The numerator $`a\Delta t`$ is the distance a change travels during one
 step. Dividing a distance by the cell width leaves the Courant number
 without units.
 
-![Distance a wave marker travels in one step and the Courant number](../../figs/courant_distance_en.png)
+![Distance a wave marker travels in one step and the Courant number](../../figs/courant_distance_en.svg)
 
 For the same flow, **halving the time step halves the Courant number**.
 Conversely, halving only the cell width doubles it.
@@ -117,7 +117,7 @@ water, a downstream wave travels at about $`2 + 3.13 = 5.13`$ m/s as seen
 from the ground. An upstream wave travels upstream at about
 $`3.13 - 2 = 1.13`$ m/s.
 
-![Velocity, wave speed relative to the water, and wave speed seen from the ground](../../figs/courant_wave_en.png)
+![Velocity, wave speed relative to the water, and wave speed seen from the ground](../../figs/courant_wave_en.svg)
 
 When choosing the time step, look at **the velocity plus the wave speed**.
 The default monitoring in ENCflow (`f_check_cfl = 1`) uses the following
@@ -143,7 +143,7 @@ velocities known now. An **implicit** method also uses the water levels and
 velocities at the next time. Those values are still unknown, so a system of
 equations is solved so that the related cells are mutually consistent.[^sundials]
 
-![Explicit methods update from the known state; implicit methods couple the unknowns at the next time](../../figs/courant_methods_en.png)
+![Explicit methods update from the known state; implicit methods couple the unknowns at the next time](../../figs/courant_methods_en.svg)
 
 | | explicit | implicit |
 |---|---|---|
@@ -173,7 +173,7 @@ Depth and velocity vary from place to place, so the Courant number differs
 from cell to cell. Even when the average is small, a single large value can
 cause trouble.
 
-![Courant numbers differing from cell to cell, and their maximum](../../figs/courant_max_en.png)
+![Courant numbers differing from cell to cell, and their maximum](../../figs/courant_max_en.svg)
 
 **`Cn_max` in the log is the maximum of the Courant number over the cells,
 further maximized over the display interval** (cells of the sea mask are
@@ -202,7 +202,7 @@ needed (the columns are explained in
 
 **Estimate from the cell width and the speed, then try and verify.**
 
-![Choose the time step from the grid and the speed, then check the result and adjust](../../figs/courant_steps_en.png)
+![Choose the time step from the grid and the speed, then check the result and adjust](../../figs/courant_steps_en.svg)
 
 ### Step 1: check the shorter grid spacing
 
@@ -375,7 +375,7 @@ Instead, advance the surface flow 1 s at a time and, inside that step,
 advance only the process that needs it five times at 0.2 s. This is
 **sub-cycling**.
 
-![Surface flow at 1 s; a process that needs a finer step advances five times at 0.2 s](../../figs/courant_subcycle_en.png)
+![Surface flow at 1 s; a process that needs a finer step advances five times at 0.2 s](../../figs/courant_subcycle_en.svg)
 
 In ENCflow, for example, the lateral conveyance of the conduit continuum
 layer sub-cycles automatically. Not every module is subdivided

@@ -70,7 +70,7 @@ one-layer model (12% at $`kH = 1`$).
 
 ## 2. Equations of the one-layer non-hydrostatic model
 
-![Vertical structure, time step and mask of the one-layer model](../../figs/nonhydro_scheme_en.png)
+![Vertical structure, time step and mask of the one-layer model](../../figs/nonhydro_scheme_en.svg)
 
 **Figure: vertical structure, time step and active set of the one-layer model.** (a) Vertical-velocity arrows start at the water surface and bed. The triangle on a separate axis shows the non-hydrostatic component q at the dashed vertical section: linear from zero at the surface to q_b at the bed. (b) The flat-bed baseline proceeds from the hydrostatic predictor through projection to continuity. See §7 for extensions with bed slope and bed acceleration. (c) A single-grid example: select seeds among the candidate cells, then expand the margin around them. On a nested child boundary strip, φ supplied by the parent is treated as known.
 
@@ -155,7 +155,7 @@ $`\partial\eta/\partial t = -H\,\partial u/\partial x`$ give
 \omega^2 = \frac{gHk^2}{1 + (kH)^2/4}
 ```
 
-![Dispersion relation and bottom-motion filter](../../figs/nonhydro_dispersion_en.png)
+![Dispersion relation and bottom-motion filter](../../figs/nonhydro_dispersion_en.svg)
 
 **Figure: linear-wave dispersion and the bottom-displacement filter.** (a) Dimensionless phase speed over a flat bed; (b) transfer from bed displacement to the water surface. kH is wavenumber times depth. Legends identify each model and its curve formula. The pale-blue band in (a) marks kH ≤ 2. The green dashed curve in (b) is the comparison using an unsmoothed bottom-acceleration source; it changes sign at kH > 2.
 

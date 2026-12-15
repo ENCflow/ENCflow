@@ -58,6 +58,10 @@ project policy. The verification discipline for changes (regression
 baselines, bit reproducibility) is summarized in
 [CLAUDE.md](CLAUDE.md). Local verification runs through each
 `test/<case>/Run.sh` (automatic comparison against the baselines).
+If you checked out only part of the repository
+([section 1.1 of the installation guide](docs/en/install.md#11-adding-examples-and-test-cases-later)),
+check out everything with `./get.sh all` before verifying or changing anything (the test cases, the
+figures and the checks of the documents use the files on disk).
 
 ## Documentation and translations
 

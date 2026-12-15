@@ -60,6 +60,24 @@ Screen_*.log
 !examples/benchmark/*/en/figs/*.png
 !test/*/figs/*.png
 !test/*/en/figs/*.png
+# 図の .svg・.webp も .png と同じ場所だけを管理する(計算結果のディレクトリに描いた図は入れない。developer.md §34.10)
+*.svg
+*.webp
+!docs/icon/*.svg
+!docs/figs/*.svg
+!docs/figs/*.webp
+!examples/*/figs/*.svg
+!examples/*/figs/*.webp
+!examples/*/en/figs/*.svg
+!examples/*/en/figs/*.webp
+!examples/benchmark/*/figs/*.svg
+!examples/benchmark/*/figs/*.webp
+!examples/benchmark/*/en/figs/*.svg
+!examples/benchmark/*/en/figs/*.webp
+!test/*/figs/*.svg
+!test/*/figs/*.webp
+!test/*/en/figs/*.svg
+!test/*/en/figs/*.webp
 
 # --- OS / editor ---
 .DS_Store

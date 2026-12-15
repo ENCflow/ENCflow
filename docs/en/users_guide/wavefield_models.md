@@ -125,7 +125,7 @@ flow direction between two of the 8 neighbours by angle: an **original** discret
 written so that receivers gather from their senders, so the computation does not depend on the order
 in which cells are processed.
 
-![Directional bins and spectrum, the two-link decomposition, the virtual senders outside the sides, and the width of shadow edges](../../figs/wavefield_scheme_en.png)
+![Directional bins and spectrum, the two-link decomposition, the virtual senders outside the sides, and the width of shadow edges](../../figs/wavefield_scheme_en.svg)
 
 (a) shows the directional bins and the offshore directional distribution (§2.4); the number of bins is
 a multiple of 8, so the axis and diagonal directions are bin centres. Refraction (§4.1) moves energy
@@ -448,7 +448,7 @@ steady current, so fixing ω and solving the wavenumber of each directional bin 
 (**original**). The change of ω by a current that varies in time is not included (**our own
 simplification**).
 
-![Dispersion relation on a current solved graphically, wavenumber and height along the current, the blocking current speed, and a river-mouth jet](../../figs/wavefield_current_en.png)
+![Dispersion relation on a current solved graphically, wavenumber and height along the current, the blocking current speed, and a river-mouth jet](../../figs/wavefield_current_en.svg)
 
 (a) solves the dispersion relation on a current graphically (depth 3 m, period 2.5 s). The wavenumber
 is where the straight line ω − kU meets the curve σ₀(k) of the dispersion relation without current. On

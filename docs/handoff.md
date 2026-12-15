@@ -160,6 +160,7 @@
 ## 公開準備(方針の正本は developer.md §34)
 
 - [公開準備](handoff/publication.md)
+- [00bo](handoff/00bo.md) リポジトリの取り方の残り(部分取得 get.sh。2026-12-14。developer.md §34.6・§34.7): 図の縮小・CI の取得・リリースの zip
 
 ## 中期の道標(着手順は実測次第)
 

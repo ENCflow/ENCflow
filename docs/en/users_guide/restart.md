@@ -31,7 +31,7 @@ from the restored state. Arrays use zero-suppressing lossless compression.
 Not every working array or history is saved; statistics and exceptions for
 specific features are described below.
 
-![State save and the two restore modes](../../figs/restart_modes_en.png)
+![State save and the two restore modes](../../figs/restart_modes_en.svg)
 
 Figure: (a) The saving run writes its state to `dir_save` during finalization.
 The saved files feed either (b) mode 1, continuing the time axis, or (c) mode 2,

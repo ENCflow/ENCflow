@@ -45,7 +45,7 @@ changes, which $`d`$ is best for each criterion, and which value each process us
 
 ## 2. What d changes -- the best value for each criterion
 
-![The diagonal share d and four properties](../../figs/diagratio_tradeoff_en.png)
+![The diagonal share d and four properties](../../figs/diagratio_tradeoff_en.svg)
 
 *The diagonal share d and four properties (computed from closed forms). The dotted lines are 1/3 (isotropic), 0.414 (uniform crosswind numerical diffusion), 0.5 (proportional to the natural widths) and 0.586 (equal sides; the default of the shallow water flow). (a) The ratio of the decay rates at 45° and 0° for the same wavenumber, minus 1 (diffusion; for gravity waves the ratio of the squared phase speeds), (b) the time-step limit of explicit schemes (four-neighbour grid = 1), (c) the conveyance of a one-cell-wide line feature without reassignment, diagonal over axis (solid: the flow for the same gradient, dashed: the ratio to the natural widths), (d) the largest and smallest crosswind numerical diffusion coefficient of first-order upwind over the flow directions.*
 

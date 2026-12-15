@@ -41,7 +41,7 @@ slopes, two assumptions of the classical (mild-slope) equations break down.
 2. **Grid spacing**: the grid is equally spaced horizontally, and the length along
    the ground is $`\Delta x/\cos\theta`$.
 
-![Meaning in one dimension](../../figs/steepslope_concept_en.png)
+![Meaning in one dimension](../../figs/steepslope_concept_en.svg)
 
 The bed pressure acts normal to the ground, so its horizontal component per unit
 horizontal area is $`p_b\tan\theta = \rho g h\cos^2\theta\,\tan\theta`$. This is the
@@ -329,7 +329,7 @@ bias in which the same slope had a different effective gravity depending on the
 orientation of the grid** (+7.4 % on an edge at 45° and +16 % on an edge across the
 slope at a gradient of 0.4).
 
-![Effective gravity of the edges on a uniform slope](../../figs/steepslope_bias_en.png)
+![Effective gravity of the edges on a uniform slope](../../figs/steepslope_bias_en.svg)
 
 ### 2.6 Variable gravity of the water-surface gradient term (3; experimental)
 
@@ -431,7 +431,7 @@ g_e = \frac{g}{1 + s_n^2 + s_t^2}
   no difference in its tangential direction, so it is supplied from the cell
   gradients.
 
-![Which cells' ground is used for which edge](../../figs/steepslope_stencil_en.png)
+![Which cells' ground is used for which edge](../../figs/steepslope_stencil_en.svg)
 
 **Which cells each edge uses** (figures b and c; $`c = (i, j)`$):
 

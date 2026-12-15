@@ -59,6 +59,12 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
   reference との比較は自動(Compare_ref.sh)。reference は既定のビルド
   (OPT=strict)の逐次の結果で、照合は完全一致(許容なし・全列)。OPT=fast の
   ビルドの結果は照合されない(developer.md §9)。
+- 部分取得: 手元のリポジトリが一部だけを取り出していることがある
+  (`./get.sh` で状態を表示。docs/install.md 1.1、developer.md §34.6)。
+  無いディレクトリは `./get.sh list` で見て `./get.sh add <dir>` で取る。
+  **開発作業(回帰テスト・図の描き直し・コミット)は全部を取り出して
+  (`./get.sh all`)行う**。図を外した状態では描き直した図の
+  `git add` が拒否される。
 
 ## 絶対規律(違反禁止)
 
@@ -141,10 +147,14 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - 太字の `**…**` は、内側の端が括弧・かぎ括弧・句読点で外側に文字が続くと太字にならない(CommonMark の規則。
   日本語の文で起きやすい。例 `**▶(再生)**を押す`)。その組は `<strong>…</strong>` で書く。tools/consistency/check.py の
   emphasis が CI で検査する(§35.11)。
-- 検証ケースの README(日英)は、配置図 `figs/setup*.png` と結果の図を載せ、節を「構成・理論・判定・結果・限界・実行・
+- 検証ケースの README(日英)は、配置図 `figs/setup*` と結果の図を載せ、節を「構成・理論・判定・結果・限界・実行・
   関連文書」にそろえる。図はケースの Fig.py が test/Scripts/figlib.py で描き、`python3 Fig.py en` で英語の図を en/figs/ に
   同じ名前で描く。判定の式は Check_*.py と同じ不等式で書き、都合の悪い結果も載せる。新しいケースも最初からこの形で書く。
   tools/consistency/check.py の testfigs が全ケースを CI で検査する(調べないケースの一覧は置かない。§35.19・§35.20)。
+- 図の形式はファイル名の拡張子で選び、test/Scripts/figsave.py の save(figlib.save も呼ぶ)で保存する。線・点・文字だけの
+  図(模式図・計算結果のグラフ)は `.svg`(文字は文字のまま)、地図・場など面を塗る図と点や線の極端に多い図は `.webp`(可逆)。
+  迷ったら `.svg` で保存し、save が止めたら `.webp` にする。新しい図を `.png` で足さない(tutorials とアイコンを除く)。
+  savefig に `.webp` の名前を直接渡さない(非可逆になる)。tools/figs/check.py が CI で検査する(§34.10)。
 - 数式は ```` ```math ```` のフェンスと $`…`$ で書き、`$$`・素の `$`・箇条の中の ```` ```math ````・`\operatorname`・
   表の行の数式の中の `|` を使わない(GitHub で描画されない・表が崩れる)。tools/consistency/check.py の math が CI で
   検査する(§34.2)。

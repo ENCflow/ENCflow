@@ -10,10 +10,13 @@
     fig, ax = F.figure(1, 2, width=11.0, height=4.0)
     ax[0].set_title(F.T('(a) 平面', '(a) Plan'))
     ...
-    F.save(fig, 'setup.png')     # 引数なし: figs/setup.png、引数 en: en/figs/setup.png
+    F.save(fig, 'setup.svg')     # 引数なし: figs/setup.svg、引数 en: en/figs/setup.svg
 
-規約(developer.md §35.19):
-- 配置図は figs/setup.png(2 枚以上なら setup_*.png)、結果図はそれ以外の名前にする。
+規約(developer.md §35.19・§34.10):
+- 配置図は figs/setup.*(2 枚以上なら setup_*.*)、結果図はそれ以外の名前にする。
+- 形式は名前の拡張子で選ぶ: 線・点・文字だけの図は .svg、地図・場など面を塗る図(imshow・pcolormesh・
+  contourf・陰影図)と点や線の極端に多い図は .webp(可逆)。迷ったら .svg で保存し、save が止めたら .webp に
+  する(書き方は figsave.py)。.png は旧来の図のため(新しい図には使わない)。
 - 日本語版は `python3 Fig.py`、英語版は `python3 Fig.py en`。描画処理とデータは共通で、
   切り替わるのはラベル(T)と出力先(save)だけ(docs/multilingual.md)。
 - 色は dataviz の既定。分類色は SERIES の順に使う(順を飛ばさない)。理論・解析解は THEORY、
@@ -27,6 +30,9 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import figsave  # noqa: E402
 
 EN = 'en' in sys.argv[1:]
 DPI = 120
@@ -86,12 +92,12 @@ def figdir():
 
 
 def save(fig, name, dpi=DPI):
-    """図を figdir()/name に書いて閉じ、書いたパスを返す。"""
-    out = figdir()
-    os.makedirs(out, exist_ok=True)
-    path = os.path.join(out, name)
-    fig.savefig(path, dpi=dpi, bbox_inches='tight', pad_inches=0.1)
-    plt.close(fig)
+    """図を figdir()/name に書いて閉じ、書いたパスを返す(形式は拡張子で選ぶ。figsave.save)。"""
+    path = os.path.join(figdir(), name)
+    try:
+        figsave.save(fig, path, dpi=dpi, bbox_inches='tight', pad_inches=0.1)
+    finally:
+        plt.close(fig)
     print(path)
     return path
 
