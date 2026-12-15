@@ -122,18 +122,18 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "9f25359a4de1fa2d4609a7ca645df51238477a0adade156c174eec62c8d010d6",
-      "target_sha256": "18724e0fadc491081e5b480998e920c6179706659c9dee8ecabf0600554ea7c4",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "4807d69cfa14e7eafa07dc1ee2b1d970c7cf81ceaad80a7c3a73969bdf26747c",
+      "target_sha256": "3891829b989cc0aad2d1f391eb159032aa1a7f4e63d3e3571f63bf491d8dbf82",
+      "reviewer": "Claude (Claude Code session; English mirror rewritten from the rewritten Japanese chapter and compared section by section: same headings, formulas, tables, figures (_en) and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
       "target": "docs/en/users_guide/advection_donor.md",
-      "source_sha256": "b11de47716e536fcc0454b26959c21fc88f1bc137ff0c83b568ac707faab7485",
-      "target_sha256": "beb325155a667697a9cb7c19adf0f755269efd814d2c30cb52c752f33dac9ea1",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "afa0c76ba2e1627d32aea3be54945ecaa8dac72b362d1a5113c48e07dce1bfdc",
+      "target_sha256": "6f63b65b34c0f6cf92d2812e434e5b69af462ed9143be6063a5b172a2a0fd1a0",
+      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -275,11 +275,11 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "de0808c0efee37b5eec1a6f5bb0b8c1b904da57d23e0bc85f3052307cb101211",
-      "target_sha256": "fa0dfc8af693f4eb806dcff86ebb8240779b74107405b20ce2d5316e9e7c7009",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "7eafeb2524bde9204b6c76530f3e12bb5fa5b42736843003b55788ec4cc13f56",
+      "target_sha256": "ac5c5128f11fe453c7e56931fca7a8d39b81686f95c457658741c08e05a06809",
+      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/encgrid.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "02c60d5104a395e0f501a22902e4d4d2ce33b0157d0c72d5a67290afdb2b3730",
-      "target_sha256": "9d858877d0e686226241833559d7a6d22a67c8f217095daaf4dcb3a3ff8efce1",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "d39ef069a8b302eb6a47978d3baf2d5ae0e4232a8b8a936d64c807d591f2468d",
+      "target_sha256": "b980ef4abe59e2b5c45b2d15483e296c62e02dcc12db8abb7ce41279ff24a0b5",
+      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },

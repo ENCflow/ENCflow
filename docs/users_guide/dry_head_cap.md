@@ -192,14 +192,14 @@ $`(n_x, n_y)`$ は、辺の向きの単位ベクトル(送り手から受け手�
 ## 6. 以前の結果を再現するには
 
 移流項の 3 つのスイッチ(`f_advection_donor`・`f_advection_bend`・`f_advection_lateral`)も、その日の既定に戻します
-(1 つだけ戻すと、組み合わせて使わない形になる。[移流項のスキーム](advection.md) §4.4・§5)。
+(1 つだけ戻すと、組み合わせて使わない形になる。[移流項のスキーム](advection.md) §8.2・§9)。
 
 | 再現したい計算 | 指定 | 補足 |
 |---|---|---|
-| 2026-11-21 までの版で計算・校正したケース | `f_dry_head_cap = 3`(`f_advection_donor = 3`・`f_advection_bend = 1`・`f_advection_lateral = 1` と組で) | 移流項の 3 つの値は[移流項のスキーム](advection.md) §4.4 |
-| 2026-11-16 までの版で計算・校正したケース | `f_dry_head_cap = 2`(`f_advection_donor = 3`・`f_advection_bend = 1`・`f_advection_lateral = 0` と組で) | 側方面の扱いは[移流項のスキーム](advection.md) §4.4 |
+| 2026-11-21 までの版で計算・校正したケース | `f_dry_head_cap = 3`(`f_advection_donor = 3`・`f_advection_bend = 1`・`f_advection_lateral = 1` と組で) | 移流項の 3 つの値の意味は[移流項のスキーム](advection.md) §8.2 |
+| 2026-11-16 までの版で計算・校正したケース | `f_dry_head_cap = 2`(`f_advection_donor = 3`・`f_advection_bend = 1`・`f_advection_lateral = 0` と組で) | 側方面の扱いは[移流項のスキーム](advection.md) §4.4.4・§8.2 |
 | 2026-11-13 までの版で計算・校正したケース | `f_dry_head_cap = 1`(`f_advection_donor = 3`・`f_advection_bend = 0`・`f_advection_lateral = 0` と組で) | 雨で濡れた急な谷(実 DEM の降雨流出)や遡上の先端では、1 と 2 で結果が変わります(秩父流域の回帰ケースでの差は [test/chichibu](../../test/chichibu/README.md)) |
-| 2026-10-03 以前の版で校正したケース | `f_dry_head_cap = 0`(`f_advection_scheme = 1`、`f_opening_dynamic = 0` と組で) | [移流項のスキーム](advection.md) §5 の使い分け |
+| 2026-10-03 以前の版で校正したケース | `f_dry_head_cap = 0`(`f_advection_scheme = 1`、`f_opening_dynamic = 0` と組で) | [移流項のスキーム](advection.md) §9 の表 |
 
 ## 7. 検証ケース
 

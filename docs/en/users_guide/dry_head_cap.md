@@ -286,15 +286,15 @@ restriction), but why it does so has not been identified
 
 Also return the three switches of the advection term (`f_advection_donor`,
 `f_advection_bend`, `f_advection_lateral`) to the defaults of that date
-(returning only one gives a combination that is not meant to be used; §4.4
-and §5 of [Advection schemes](advection.md)).
+(returning only one gives a combination that is not meant to be used; §8.2
+and §9 of [Advection schemes](advection.md)).
 
 | What to reproduce | Setting | Note |
 |---|---|---|
-| Cases computed or calibrated with versions until 2026-11-21 | `f_dry_head_cap = 3` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 1`) | the three values of the advection term are in §4.4 of [Advection schemes](advection.md) |
-| Cases computed or calibrated with versions until 2026-11-16 | `f_dry_head_cap = 2` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 0`) | the treatment of side faces is in §4.4 of [Advection schemes](advection.md) |
+| Cases computed or calibrated with versions until 2026-11-21 | `f_dry_head_cap = 3` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 1`) | the meaning of the three values of the advection term is in §8.2 of [Advection schemes](advection.md) |
+| Cases computed or calibrated with versions until 2026-11-16 | `f_dry_head_cap = 2` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 0`) | the treatment of side faces is in §4.4.4 and §8.2 of [Advection schemes](advection.md) |
 | Cases computed or calibrated with versions until 2026-11-13 | `f_dry_head_cap = 1` (together with `f_advection_donor = 3`, `f_advection_bend = 0` and `f_advection_lateral = 0`) | in rain-wetted steep valleys (rainfall runoff on a real DEM) and at run-up fronts the results differ between 1 and 2 (the differences in the Chichibu regression case are in [test/chichibu](../../../test/chichibu/en/README.md)) |
-| Cases calibrated with versions before 2026-10-03 | `f_dry_head_cap = 0` (together with `f_advection_scheme = 1` and `f_opening_dynamic = 0`) | the choice of schemes in §5 of [Advection schemes](advection.md) |
+| Cases calibrated with versions before 2026-10-03 | `f_dry_head_cap = 0` (together with `f_advection_scheme = 1` and `f_opening_dynamic = 0`) | the table in §9 of [Advection schemes](advection.md) |
 
 ## 7. Verification cases
 

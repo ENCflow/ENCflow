@@ -341,7 +341,7 @@ The Chichibu numbers in this section were measured in the same setting as §5
   be used). For results computed with the default before 2026-11-09 (0)
   (including cases whose roughness was calibrated with 0), also set
   `f_advection_donor = 0` and restore the defaults of the other switches
-  changed since then ([Advection schemes](advection.md) §5).
+  changed since then (the table in §9 of [Advection schemes](advection.md)).
 - **Faster flow.** Compared with 0, flood waves become faster and larger, and
   the Courant number rises. A time step that ran to the end with 0 may need
   to be reduced (Chichibu on the 200 m grid with a 50 m wide subgrid channel:
@@ -426,8 +426,7 @@ The Chichibu numbers in this section were measured in the same setting as §5
   `f_dry_head_cap = 3`)
   the dips before the peak do not appear, but a wobble appears in the recession
   when the flow at the pond outlet switches from a deep, slow state to a
-  shallow, fast one (the limit of 1 in [the advection page](advection.md) §4.4;
-  for examples of the same kind with the conditioned bed, see the computations of
+  shallow, fast one (for examples of the same kind with the conditioned bed, see the computations of
   the former supplement of the Chichibu tutorial recorded in developer.md §114.7).
 - **Films thinner than dd are also counted according to their thickness.**
   Therefore, in bent channels whose banks are wetted by rain, the water level
