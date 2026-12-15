@@ -646,10 +646,11 @@ contains
   !   実流量(行 j − 3 のエッジまで。mn・fwd・frw をエッジ幅 2 で交換しておく = opt%adv_wide。line_flow と同じ)。
   !   8 本のリンクの和は、格子の対称操作(鏡映・90° 回転)で入れ替わる対ごとに取る(path_value と同じ)
   !   - この関数は、面のセルの実流量を、連結の実流量の表 tx%ql から読まず、その場で qlk で計算する(adv_bend_mc の
-  !     写しも同じ)。表から読む形と、w = 1 が決まる面を先に抜ける近道を足した形は、どちらも、-Ofast が下の 8 本の和の
-  !     結合の順を変えて、結果の最終桁が動いた(印字の結果は同じで、保存した状態の最終桁が違う。§113.7)。斜めの
-  !     流入元の向き src_fwd は、表から読む(同じ値)。代わりに、呼び出し側が、ここで計算した重みを面ごとに tx%wst に
-  !     控え、adv_bend_mc は、同じ面の重みを計算し直さずに読む(2 つの写しは、同じ面に同じ値を返す。§113.7)
+  !     写しも同じ)。reference が -Ofast のビルドの値だったときは、表から読む形と、w = 1 が決まる面を先に抜ける近道を
+  !     足した形は、どちらも、-Ofast が下の 8 本の和の結合の順を変えて、結果の最終桁が動いた(印字の結果は同じで、
+  !     保存した状態の最終桁が違う。§113.7)。既定のビルドの reference(§169)では、この理由はもう当たらない(§171.4)。
+  !     斜めの流入元の向き src_fwd は、表から読む(同じ値)。代わりに、呼び出し側が、ここで計算した重みを面ごとに
+  !     tx%wst に控え、adv_bend_mc は、同じ面の重みを計算し直さずに読む(2 つの写しは、同じ面に同じ値を返す。§113.7)
   pure function stream_share(ci, cj, kk, qf, w3) result(w)
     integer, intent(in) :: ci, cj     ! 面のセル
     integer, intent(in) :: kk         ! 面のセルから見た、線 k の供給元の 8 近傍番号
@@ -1544,8 +1545,10 @@ end subroutine
 !     界面補完(par_edge_merge)は要らない。
 !   - 式と補助関数は adv_prepare_mc の写しを 8 方向に広げたもの(k = 5..8 は 9 − k の
 !     逆向きのエッジ: 符号 sgn8・成分 ke8。側方の近傍 kkp/kkm とオフセット dti/dtj は
-!     9 − k のものの ± を入れ替える)。adv_prepare_mc を変えずに別の手続きにする
-!     (-Ofast で側方 Neumann のない reference が最終桁でずれないように。§90)
+!     9 − k のものの ± を入れ替える)。adv_prepare_mc を変えずに別の手続きにしてある
+!     (reference が -Ofast のビルドの値だったときに、側方 Neumann のない reference が最終桁で
+!     ずれないように選んだ形。§90。既定のビルドの reference(§169)では、
+!     この理由はもう当たらず、adv_prepare_mc とまとめてよい。§171.4)
 !----------------------------------------------------------------------
 module subroutine adv_neumann(p, g, s, sx)
   type(t_sysparam), intent(in) :: p
@@ -1956,9 +1959,10 @@ end subroutine
 !   移流項 tae への差分は、流向面 c・n の流入面の分を
 !     Δtae = −(q_n Δū_n − q_c Δū_c) / w8dr / max(h̄, dd/2) · lm
 !   で足す(q_c・q_n・h̄・lm は adv_prepare_mc と同じ量)。側方面は変えない。
-!   - adv_prepare_mc・adv_neumann_mc の中へ分岐を足さず、別の手続きにしている: 足すと -Ofast が既存の式の
-!     計算の順序を変え、f_advection_bend = 0(当時の既定)の結果が最終桁で動く(coastal_drain が 14 桁目で 1、
-!     dambreak・gwsect も reference と不一致。§110)。
+!   - adv_prepare_mc・adv_neumann_mc の中へ分岐を足さず、別の手続きにしている(reference が -Ofast のビルドの値
+!     だったときに選んだ形: 足すと -Ofast が既存の式の計算の順序を変え、f_advection_bend = 0(当時の既定)の結果が
+!     最終桁で動いた。coastal_drain が 14 桁目で 1、dambreak・gwsect も reference と不一致。§110。既定のビルドの
+!     reference(§169)では、この理由はもう当たらず、分岐にまとめてよい。§171.4)。
 !   - 面と除外の条件は adv_prepare_mc(無効な近傍・通過幅ゼロ・海セル・区間流入・両側乾燥)と
 !     adv_neumann_mc(put_neumann_faces の面、鏡像セル)に合わせる。境界面には、従来どおり薄い供給元の
 !     重み w を掛けない(供給元が壁・乾床の面だけ)。岸沿いに一様な場では、境界面の差分は一つ内側の面と

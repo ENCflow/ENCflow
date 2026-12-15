@@ -162,8 +162,9 @@ end subroutine
 !   一様性が崩れ、流入側の辺から発散した(段 W2 の側方 Neumann と拡散項の併用。§90.12)。
 !   側方 Neumann の辺に接しない枠のセル(他の境界型の辺)は従来どおり 0。主ループとは
 !   扱うセルが重ならない。主ループと同じく帯±1 行を冗長に計算する(鏡像は帯±2 行の中)。
-!   diff_prepare の中で呼ぶと、側方 Neumann のない拡散項の計算(test/diffusion)が -Ofast で
-!   最終桁でずれたので、diff_prepare は変えずに別の手続きにする
+!   diff_prepare は変えずに別の手続きにしてある(reference が -Ofast のビルドの値だったときに、
+!   diff_prepare の中で呼ぶと、側方 Neumann のない拡散項の計算(test/diffusion)が最終桁で
+!   ずれたため。既定のビルドの reference(§169)では、この理由はもう当たらない。§171.4)
 !----------------------------------------------------------------------
 module subroutine diff_neumann(p, g, s)
   type(t_sysparam), intent(in) :: p
@@ -215,8 +216,9 @@ end subroutine
 !   diff_prepare の主ループと同じ範囲・同じ式でセルの拡散を求め直す。定数・なしのモデルの ν は
 !   毎ステップ基底値から作り直してから足す(nh_break_visc の塊が作り直したときはその上に足す)。
 !   範囲は td の近傍 ±1 が読むハロ 2 まで。diff_prepare を変えず、式も get_diffusion を呼ばずに
-!   書く(拡散の手続きの命令列や展開の判断が変わると、波を使わない拡散項の計算が -Ofast で
-!   最終桁でずれる。§90.12)
+!   書く(reference が -Ofast のビルドの値だったときに選んだ形。拡散の手続きの命令列や展開の判断が
+!   変わると、波を使わない拡散項の計算が最終桁でずれた。§90.12。既定のビルドの reference(§169)
+!   では、この理由はもう当たらず、diff_prepare とまとめてよい。§171.4)
 !----------------------------------------------------------------------
 module subroutine diff_wave_visc(p, g, s)
   type(t_sysparam), intent(in) :: p

@@ -897,10 +897,11 @@ module subroutine apply_edge_flux(gm, g, s, dts)
   ! --- ループ2: 発散 → z と sd の共動更新 + 地下水容量の整合 ---
   !   各エッジ流量に風上セルの fdon を乗じて集計する(風上が域外 = 開境界
   !   からの流入は縮小なし。近傍の fdon 読みは x 番兵ガードの内側で — §12)
-  !   (集計式は従来の dv8 + sign_e(k)*(…) の形を保つ: fdon = 1 のとき
-  !   q*1.0 = q が厳密なので、-Ofast の積和縮約も従来と同じになり
-  !   ビット一致が保たれる — 縮小率を加算後に掛ける形に書き換えると
-  !   縮約の形が変わり最終桁が動く(実検出))
+  !   (集計式は従来の dv8 + sign_e(k)*(…) の形のまま。fdon = 1 のとき q*1.0 = q が
+  !   厳密なので、縮小のない計算は縮小を入れる前と同じ値になる。この形は、reference が
+  !   -Ofast のビルドの値だったときに、積和の縮約の形を変えないために選んだ(縮小率を
+  !   加算後に掛ける形に書き換えると、縮約の形が変わり最終桁が動いた)。既定のビルドの
+  !   reference(§169)では、この理由はもう当たらない。§171.4)
   !$omp parallel do schedule(static) reduction(+: vleak, vfree) &
   !$omp   private(i, j, k, in, jn, dv8, dz, cap, fx, winv, qk, fd, vfo, vfi, dsf, vo8) &
   !$omp   default(none) shared(dcp, g, gm, have_ht, have_sf, chn, dts, s)

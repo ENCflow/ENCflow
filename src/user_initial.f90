@@ -427,8 +427,10 @@ end subroutine
 
 
 ! 同上で波頂位置 x0 (m) を引数にとる(砕波遡上の原因切り分け用。既存の
-! solitary_profile を触らないのは、-Ofast のコード生成が変わって reference との
-! ビット一致が崩れるのを避けるため。developer.md §69.6)
+! solitary_profile を触らなかったのは、reference が -Ofast のビルドの値だったときに、
+! コード生成が変わって reference とのビット一致が崩れるのを避けるため。developer.md §69.6。
+! 既定のビルドの reference(§169)では、この理由はもう当たらず、solitary_profile と
+! まとめてよい。§171.4)
 subroutine solitary_profile_x0(p, g, s, arel, x0)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g

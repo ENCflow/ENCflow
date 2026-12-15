@@ -273,8 +273,9 @@ subroutine m_sfm_record(sf, s)
   if (.not. is_root) return
   do z = 1, sf%zr%nzone
     associate (tk => sf%tanks(z), zc => sf%zr%zones(z))
-      ! 遅れなしの区画は従来と同じ式(-Ofast の並べ替えで丸めが変わらないよう、移動中の水は
-      ! 遅れのある区画だけ別に足す)
+      ! 移動中の水は、遅れのある区画だけ別に足す(遅れなしの区画の式を従来のまま保つ形。reference が
+      ! -Ofast のビルドの値だったときに、並べ替えで丸めが変わらないように選んだ。既定のビルドの
+      ! reference(§169)では、この理由はもう当たらない。§171.4)
       res = tk%vstore - tk%vstore0 - tk%vin + tk%vdrain
       if (tk%nlag > 0) res = res + tk%vlag
       if (sf%et) res = res + tk%vevap
