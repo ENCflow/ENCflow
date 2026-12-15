@@ -1,8 +1,8 @@
 #!/bin/bash
 # wfsed: MPI 実行 + 回帰テスト + 検定(沿岸の波浪場による土砂の攪拌と輸送 = 段 W4・W5。developer.md §90)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は Log.txt・Z9998.txt・Hs9998.txt を ULP=0(wavefield.csv は reference に入れていない。
-# Run.sh の注)。並列数によらないビット一致は、この比較と、同じバイナリの np = 1 とのバイト比較(下)で確かめる
+# 逐次 reference との比較は Log.txt・Z9998.txt・Hs9998.txt・wavefield.csv を ULP=0。
+# 並列数によらないビット一致は、この比較と、同じバイナリの np = 1 とのバイト比較(下)で確かめる
 # (CLAUDE.md 検証規律。攪拌はセル・エッジの局所計算、波の書き出しと流れはハロ交換、側方
 # Neumann の掃流砂の境界面は同じランクが計算した内側のエッジを写すので並列数によらず
 # ビット一致する)。攪拌・掃流砂・閉じた海盆・高波浪・低波浪・砕波の乱れの検定も同じ並列数で回し、
@@ -10,7 +10,7 @@
 # 通し計算とバイト比較する。行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export MPIRUN_OPTS="--bind-to none"
-export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt"}
+export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 np=2

@@ -1,7 +1,7 @@
 #!/bin/bash
 # paddy: 逐次実行 + 回帰テスト + 解析検定(田んぼダムのサブグリッドの水田タンク fn_paddy。developer.md §127)
 #   ./Run.sh [-u]
-# param.txt は reference 比較(Log.txt、ULP=0)と Check_paddy.py weir。
+# param.txt は reference 比較(Log.txt・paddy.csv、ULP=0)と Check_paddy.py weir。
 # ほかは Check_paddy.py の検定と停止の確認のみ(reference 非依存):
 #   param_open.txt    三角の切欠き(厳密解)と円の穴(参照解)の落水
 #   param_sep.txt     長方形の穴と機能分離型(min の切り替えと流出量調整板の越流)
@@ -42,10 +42,10 @@
 #   区画のセル・同じ区画や区画でないセルの落水口・区画の中で違う種類・整数でない区画番号・天端より高い先・
 #   向かい合う落水口)と A だけの入力(集水面積率を含む)との併用、B と非静水圧、保存時と表現が違う再開、
 #   双方向・浮遊砂と混合粒径
-# reference 比較は Log.txt(ULP=0)。paddy.csv(16 桁)は reference に入れておらず、内容は Check_paddy.py で
-# 確かめる(照合に入れる件は docs/handoff/00bn.md)
+# reference 比較は Log.txt・paddy.csv(16 桁)の全列(ULP=0)。paddy.csv の内容は Check_paddy.py でも
+# 確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt paddy.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_paddy.py weir result || exit 1

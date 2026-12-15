@@ -148,8 +148,9 @@ The Kosugi model (Figure 1 (b)) follows Kosugi[^kosugi1996]; it is checked toget
 `Run.sh` performs the following 8 items in order, and the test passes when all are met. $`t_k`$ are the record times of the CSV
 files (every 600 s) and $`t_{\mathrm{end}}`$ = 43200 s is the last record.
 
-**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared
-with the number at the same position in `reference/Log.txt`. All columns are compared, including column 6 (Runge). $`a`$ is the
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `Log.txt`, `vz_zone.csv` and
+`vz_column.csv` of `result/` is compared with the number at the same position in the same file of `reference/`. All columns are
+compared, including column 6 of `Log.txt` (Runge) and the budget residual `residual` of `vz_zone.csv`. $`a`$ is the
 computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0` and `RTOL=0`, every
 number must agree in all digits. If `param.txt` differs from `reference/param.txt`, the comparison is reported as impossible and
 stops.
@@ -158,7 +159,7 @@ stops.
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`vz_zone.csv` and `vz_column.csv` are not compared. Their contents are checked by items 2–7.
+The contents of `vz_zone.csv` and `vz_column.csv` are also checked by items 2–7.
 
 **2. Analytical properties of the base run** (`Check_vzzone.py base`; the same check is applied to the result of bflow). (a) At
 the last record, the outflow out of the system of zones 1 and 2 and the transfer to the surface of zone 3 are exactly 0, and the
@@ -226,10 +227,10 @@ zones 1 and 2, vexternal for zone 3) agrees with the drainage plus the baseflow,
 **8. Baseflow with decreasing times stops** (reversed bflow). `encflow` stops with a non-zero exit code, and the screen shows
 `baseflow times of zone 1 must not decrease`.
 
-`Run_MPI.sh N` compares `Log.txt` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with the serial reference
-under the same conditions (ULP = 0), evaluates item 2, compares the two CSV files byte for byte with a 1-rank run of the same
-binary, and runs avg, strictfail (all ranks must stop together), save and restart, and bflow with MPI to evaluate items 2 and 4–8
-(dup is not run with MPI).
+`Run_MPI.sh N` compares `Log.txt` and the two CSV files of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows)
+with the serial reference under the same conditions (ULP = 0), evaluates item 2, also compares the two CSV files byte for byte
+with a 1-rank run of the same binary, and runs avg, strictfail (all ranks must stop together), save and restart, and bflow with
+MPI to evaluate items 2 and 4–8 (dup is not run with MPI).
 
 ## Results
 
@@ -249,7 +250,7 @@ the stop items (5, 8) are not shown.
 
 | Item | Check value | Tolerance |
 |---|---|---|
-| 1. reference (Log.txt) | all numbers agree (identical) | ULP = 0 |
+| 1. reference (Log.txt, 2 CSV files) | all numbers agree (identical) | ULP = 0 |
 | 2(a) receiving-cell depths O_a, O_b, O_c | differences 1.9e-6, 3.2e-6, 4.7e-6 m (0.88957, 0.49113, 0.10102 m) | 1.5e-5 m |
 | 2(b) total surface water | relative 3.8e-14 (148.171 m³) | 1e-12 |
 | 2(c) S_total ledger | 2.19e-11 m | 4.3e-7 m |
@@ -294,11 +295,14 @@ the stop items (5, 8) are not shown.
   from uniform rain. It also does not compare the mean of the cell responses with the response to the mean rain (the size of the
   area-average approximation).
 - Save and restart is checked only once, at a synchronisation time (6 h).
-- The regression compares only `Log.txt`. The CSV files are checked by the analytical items (2–7) and by the byte comparison with
-  1 rank in `Run_MPI.sh`. The reference holds values computed with glibc 2.39 (Ubuntu 24.04). With glibc 2.43 (Ubuntu 26.04),
-  where the last bit of the `erfc` of the columns differs, 4 values of `Log.txt` differ by 1 quantum (relative 3.5e-13 or less)
-  and the comparison of `Run.sh` FAILs. With `ULP=1 ./Run.sh`, which allows 1 quantum, the comparison and all checks pass
-  (limitations of [test/vzcol](../../vzcol/en/README.md)).
+- The regression compares `Log.txt`, `vz_zone.csv` and `vz_column.csv`. The contents of the CSV files are also checked by the
+  analytical items (2–7) and by the byte comparison with 1 rank in `Run_MPI.sh`. The reference holds values computed with
+  glibc 2.39 (Ubuntu 24.04). With glibc 2.43 (Ubuntu 26.04), where the last bit of the `erfc` of the columns differs, 4 values
+  of `Log.txt` differ by 1 quantum (relative 3.6e-13 or less) and the values of the CSV files by relative 7.5e-14 or less (the
+  budget residual `residual`, which is close to 0, by 2.1e-12 m³ or less in absolute terms, changing sign at 4 places), and
+  the comparison of `Run.sh` FAILs. With `FILES=Log.txt ULP=1 ./Run.sh`, which limits the comparison to `Log.txt` and allows
+  1 quantum, the comparison and all checks pass (the CSV files do not pass even with tolerances; limitations of
+  [test/vzcol](../../vzcol/en/README.md)).
 - The check tolerances assume double precision. In a single-precision build, the rounding of input values and the printed digits
   of the Log make the checks fail (this is not a defect of the model; developer.md §87.3).
 
@@ -306,7 +310,7 @@ the stop items (5, 8) are not shown.
 
 ```
 make
-./Run.sh            # serial (10 runs and the checks in under 10 s). Compares Log.txt with the reference (ULP = 0) and evaluates items 2–8
+./Run.sh            # serial (10 runs and the checks in under 10 s). Compares Log.txt and the 2 CSV files with the reference (ULP = 0) and evaluates items 2–8
 ./Run_MPI.sh 2      # MPI (N ranks; N ≤ 4 because there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
@@ -322,7 +326,7 @@ every push (`ci.yml`) runs it serially and with MPI on 2 ranks, and the nightly 
 | `data_vzzone/` | domain (`mask.txt`), zone numbers (`zone.txt`), soil depth (`sd.txt`), rainfall map (`prmap.txt`) and the baseflow of zone 3 (`base3.txt`) |
 | `Run.sh`, `Run_MPI.sh` | running, comparison with the reference (item 1) and items 2–8 |
 | `Check_vzzone.py` | items 2, 3, 4, 6 and 7 (standard library only) |
-| `reference/` | `Log.txt` and `param.txt` to compare with, the build record (`env/`), and `vz_zone.csv` and `vz_column.csv`, which are not compared (values of an `-Ofast` build, `make OPT=fast`) |
+| `reference/` | `Log.txt`, `vz_zone.csv`, `vz_column.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1–3 (Figure 3 runs the functions of `Check_vzzone.py` to collect the values) |
 | `result/`, `result_<configuration>/` | results (`Log.txt`, `vz_zone.csv`, `vz_column.csv` and the receiving-cell probes `probes/`) |
 | `Screen_<configuration>.log` | screen output of each configuration (read by items 5 and 8) |
@@ -330,7 +334,7 @@ every push (`ci.yml`) runs it serially and with MPI on 2 ranks, and the nightly 
 ## Related documents
 
 - [Vertical unsaturated flow (VZ) runoff](../../../docs/en/users_guide/vz.md) — zones, outlets, rainfall handling, baseflow, the ledger and the output
-- developer.md §87.2 (implementation), §87.3 (verification and the comparison range of the reference), §87.9 (zone baseflow)
+- developer.md §87.2 (implementation), §87.3 (verification), §87.9 (zone baseflow), §172.8 (the comparison range of the reference)
 - [test/vzcol](../../vzcol/en/README.md) — gravity drainage, conservation, the Kosugi model and steady solutions in one column
 - [examples/vz_tani2023](../../../examples/vz_tani2023/en/README.md) — reproduction of the cases of Tani (2023) (uses shared columns and baseflow)
 

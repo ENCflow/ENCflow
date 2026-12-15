@@ -154,8 +154,9 @@ Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{
 (倍精度の `state.dat`)で判定します。y の成分(v・Qby・Qsy)は南向きが正なので、北向きの輸送は負です。セルの番号 i は
 1 始まりで書きます(`Check_wfsed.py` の表示の i は beach・asym・shore が 0 始まりで 1 小さく、turb は 1 始まり)。
 
-**1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`Z9998.txt`・`Hs9998.txt` の
-数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge を含む全列)。$`a`$ は計算、$`b`$ は reference、
+**1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`Z9998.txt`・`Hs9998.txt`・
+`wavefield.csv` の数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge と、`wavefield.csv` の反復の回数 iter・
+収支の残差 imbalance_W を含む全列)。$`a`$ は計算、$`b`$ は reference、
 $`q`$ は印字の最終桁です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
 
 ```math
@@ -242,7 +243,7 @@ CERC、乱れありとの比(灰色の帯は許容)。(c) 岸沖の輸送(岸向
 
 | 構成 | 量 | 値 | 許容 |
 |---|---|---|---|
-| 基本 | reference との比較(3 ファイル) | 全桁が一致 | 差 0(ULP = 0・RTOL = 0) |
+| 基本 | reference との比較(4 ファイル) | 全桁が一致 | 差 0(ULP = 0・RTOL = 0) |
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / 計算の C(中央のセル) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
 | stir | 濃度の相対差の最大 / 総量の保存 | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
 | bed | U / h / 平均波向 / $`q_b`$(中央のセル) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
@@ -261,7 +262,7 @@ CERC、乱れありとの比(灰色の帯は許容)。(c) 岸沖の輸送(岸向
 | turb | $`k_b`$ の最大 / その位置 / $`D_b`$ の最大 | 1.9156e-2 m²/s² / i = 109(h = 0.30 m)/ i = 98 | 岸側 |
 | turb | 沿岸漂砂 / 基本との比 / 行の差 | −4.3936e-2 m³/s / 1.019 / 6.6e-6 | 1〜1.5 / 1e-4 |
 
-- 回帰の 3 ファイルは reference と全桁が一致し、再開の 7 ファイルはバイト単位で一致し、不正な設定 6 本は止まります。
+- 回帰の 4 ファイルは reference と全桁が一致し、再開の 7 ファイルはバイト単位で一致し、不正な設定 7 本は止まります。
 - 組み立てた式との差は、単精度の出力の丸めの規模です(図 2 の下)。stir は流れがないので波のせん断だけを、bed は $`u_a = 0`$ なので
   波と流れの合成だけを確かめます。bed の無次元流砂量 $`q_b/\sqrt{sgd^3}`$ は 0.924 で、Soulsby(1997)の波・流れの掃流砂の式は 0.978、
   流れだけの MPM は 0.410 です(判定しない。解説 §8.4 の比較)。
@@ -298,7 +299,8 @@ CERC、乱れありとの比(灰色の帯は許容)。(c) 岸沖の輸送(岸向
   少なくなります(developer.md §68.41。偏りの原因と対策は未解決)。この検定は既定のまま回します。
 - 側方 Neumann の境界面では移流項の既定の値の組み合わせが効かないので、岸沿いに一様なはずの量にごく小さな行の差が出ます
   (沿岸漂砂の行の総量で 8.0e-6、地形の変化で 3.5e-6 m。[移流項のスキーム](../../docs/users_guide/advection.md) §4.4)。
-- `wavefield.csv` は reference と比べません。この検定の判定も `wavefield.csv` を使わないので、その内容(波の台帳)は確かめません。
+- この検定の判定は `wavefield.csv` を使わないので、その内容(波の台帳)の正しさは確かめません
+  (reference との比較は、値が変わらないことだけを見ます)。
 
 ## 実行
 
@@ -321,7 +323,7 @@ stir・bed・closed・turb の分布(Z・H・u・Hs の `*9998.bil`)を同じバ
 | `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(16 本) |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜10) |
 | `Check_wfsed.py` | 判定(項目 2〜8。標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`・`Z9998.txt`・`Hs9998.txt`・`param.txt` と、ビルドの記録(`env/`) |
+| `reference/` | 比べる相手の `Log.txt`・`Z9998.txt`・`Hs9998.txt`・`wavefield.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1〜4(`Check_wfsed.py` の読み込みと式の関数を使う) |
 | `result*/`・`save_*/` | 計算結果と保存。判定は最終出力(`*9998.bil`)と `state.dat` を使う |
 

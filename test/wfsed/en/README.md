@@ -170,9 +170,10 @@ output (single-precision bil) and the save (double-precision `state.dat`). The y
 so northward transport is negative. Cell numbers i are written from 1 (the i printed by `Check_wfsed.py` is 0-based, one less, for
 beach, asym and shore, and 1-based for turb).
 
-**1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `Z9998.txt` and
-`Hs9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns, including the 4th column
-of `Log.txt`, Runge). $`a`$ is the model, $`b`$ the reference, $`q`$ the last printed digit. If `param.txt` differs from
+**1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `Z9998.txt`,
+`Hs9998.txt` and `wavefield.csv` of `result/` are compared with the numbers at the same positions in `reference/` (all columns,
+including the 4th column of `Log.txt`, Runge, and the iteration count `iter` and the budget residual `imbalance_W` of
+`wavefield.csv`). $`a`$ is the model, $`b`$ the reference, $`q`$ the last printed digit. If `param.txt` differs from
 `reference/param.txt`, the comparison stops as impossible.
 
 ```math
@@ -269,7 +270,7 @@ in 30 min (not checked).
 
 | Configuration | Quantity | Value | Tolerance |
 |---|---|---|---|
-| base | comparison with the reference (3 files) | all digits identical | zero difference (ULP = 0, RTOL = 0) |
+| base | comparison with the reference (4 files) | all digits identical | zero difference (ULP = 0, RTOL = 0) |
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / model C (middle cell) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
 | stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
 | bed | U / h / mean wave direction / $`q_b`$ (middle cell) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
@@ -288,7 +289,7 @@ in 30 min (not checked).
 | turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9156e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
 | turb | longshore transport / ratio to the base / row difference | −4.3936e-2 m³/s / 1.019 / 6.6e-6 | 1–1.5 / 1e-4 |
 
-- The 3 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 6 invalid settings
+- The 4 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 7 invalid settings
   stop.
 - The differences from the assembled formulas are at the rounding level of the single-precision output (bottom of Figure 2). stir
   checks only the wave shear stress (no current), and bed only the wave–current combination ($`u_a = 0`$). The dimensionless bed load
@@ -339,8 +340,8 @@ in 30 min (not checked).
 - On lateral Neumann boundary faces the default combination of values of the advection term does not apply, so quantities that
   should be uniform alongshore show tiny row differences (8.0e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
   change; [advection scheme](../../../docs/en/users_guide/advection.md) §4.4).
-- `wavefield.csv` is not compared with the reference. The checks of this test do not use `wavefield.csv` either, so its contents
-  (the wave ledger) are not checked.
+- The checks of this test do not use `wavefield.csv`, so the correctness of its contents (the wave ledger) is not checked (the
+  comparison with the reference only checks that the values do not change).
 
 ## How to run
 
@@ -364,7 +365,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 | `param.txt` and `param_*.txt` | parameters of each configuration (16 files) |
 | `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–10) |
 | `Check_wfsed.py` | checks (items 2–8; standard library only) |
-| `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt` and `param.txt` compared against, and the build record (`env/`) |
+| `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt`, `wavefield.csv` and `param.txt` compared against, and the build record (`env/`) |
 | `Fig.py` | Figures 1–4 (uses the readers and formula functions of `Check_wfsed.py`) |
 | `result*/`, `save_*/` | results and saves. The checks use the final output (`*9998.bil`) and `state.dat` |
 

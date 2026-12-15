@@ -156,8 +156,9 @@ viscosity is a combination specific to ENCflow.
 wave cells deeper than 0.1 m in the central row (j = 4) of the final output (uniformity over all rows).
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`,
-`E9998.txt` and `v9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns,
-including the Runge column, the fourth of `Log.txt`). $`a`$ is the run, $`b`$ the reference and $`q`$ the last printed
+`E9998.txt`, `v9998.txt` and `wavefield.csv` of `result/` are compared with the numbers at the same positions in `reference/`
+(all columns, including the Runge column, the fourth of `Log.txt`, and the iteration count `iter` and the budget residual
+`imbalance_W` of `wavefield.csv`). $`a`$ is the run, $`b`$ the reference and $`q`$ the last printed
 digit. If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
 
 ```math
@@ -247,7 +248,7 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 3.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
 | rot, rotdiff | Water-level difference / v difference | 4.52e-6, 2.37e-5 m / 7.29e-5, 1.22e-4 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
 
-- The three regression files agree with the reference in every digit, the six restart files are identical byte for byte,
+- The four regression files agree with the reference in every digit, the six restart files are identical byte for byte,
   and `wf_flow = 3` stops.
 - The slope ratio K is 0.1766 at the offshore end (x = 985 m, h = 1.44 m) and 0.1834 at the shoreward end (x = 1095 m,
   h = 0.32 m); the shallower, the closer to the shallow-water limit 0.1858 of Bowen et al. (Figure 2 (d)).
@@ -286,8 +287,6 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   (developer.md §90.5) and should depend on the grid, but this test uses only Δx = 10 m and does not isolate it by changing the grid.
 - The form of the eddy viscosity of wave breaking follows the XBeach implementation and has not been checked against the
   original paper of Battjes (1975). Only M = 1 is used.
-- `wavefield.csv` is not compared with the reference. Its contents are checked by items 5 and 6 (the roller budget and the
-  residual of the wave ledger).
 - Only a weak action of the current on the waves is covered. Opposing and following currents and blocking are checked in
   [test/wfdoppler](../../wfdoppler/en/README.md).
 
@@ -313,7 +312,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 | `param.txt` and `param_*.txt` | Parameters of each configuration (12 files) |
 | `Run.sh`, `Run_MPI.sh` | Runs and criteria (items 1 to 11) |
 | `Check_wfcurrent.py` | Criteria (items 2 to 9; standard library only) |
-| `reference/` | `Log.txt`, `E9998.txt`, `v9998.txt` and `param.txt` to compare with, and the build record (`env/`) |
+| `reference/` | `Log.txt`, `E9998.txt`, `v9998.txt`, `wavefield.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1 to 3 (uses the reading and dispersion functions of `Check_wfcurrent.py`) |
 | `result*/` | Results. The criteria use the final output (`*9998.bil`) |
 

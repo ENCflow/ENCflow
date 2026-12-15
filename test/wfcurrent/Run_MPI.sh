@@ -1,8 +1,8 @@
 #!/bin/bash
 # wfcurrent: MPI 実行 + 回帰テスト + 検定(沿岸の波浪場の流れへの作用 = 段 W2。developer.md §90)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は Log.txt・E9998.txt・v9998.txt を ULP=0(wavefield.csv は reference に入れていない。
-# Run.sh の注)。並列数によらないビット一致は、この比較と、同じバイナリの np = 1 とのバイト比較(下)で確かめる
+# 逐次 reference との比較は Log.txt・E9998.txt・v9998.txt・wavefield.csv を ULP=0。
+# 並列数によらないビット一致は、この比較と、同じバイナリの np = 1 とのバイト比較(下)で確かめる
 # (CLAUDE.md 検証規律。波→流れの外力は行ごとの局所計算とハロ交換、側方 Neumann の
 # 境界面は同じ入力からの冗長計算なので並列数によらずビット一致する)。ローラーの検定
 # (param_long の結果と比べる)も同じ並列数で回す。90° 回した格子(param_rot。W・E の
@@ -14,7 +14,7 @@
 # 制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export MPIRUN_OPTS="--bind-to none"
-export FILES=${FILES:-"Log.txt E9998.txt v9998.txt"}
+export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 np=2

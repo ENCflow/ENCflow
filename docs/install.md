@@ -412,8 +412,9 @@ MPI のランク数によらず PASS します。
 される差が `diff 1 quanta`(印字の最終桁 1 つ分)のように小さければ、
 この種の差です。たとえば Ubuntu 26.04(glibc 2.43)では、数学関数
 `erfc` の最終ビットが reference を作った環境(Ubuntu 24.04、
-glibc 2.39)と違うので、test/vzcol と test/vzzone が `diff 1 quanta` で
-FAIL になります(test/wave は PASS します)。[1章](#1-5分で動かす)の
+glibc 2.39)と違うので、test/vzcol と test/vzzone が FAIL になります
+(`Log.txt` は `diff 1 quanta`。16 桁で書く CSV は、相対 1e-13 以下の差でも
+量子の数が大きくなります。test/wave は PASS します)。[1章](#1-5分で動かす)の
 test/wave で、次のように許容を付けて確かめてください(最終桁 1 つまでの
 差を許し、最終桁の違いで数が動く Runge の列を除きます):
 

@@ -1,17 +1,17 @@
 #!/bin/bash
 # vzcol: 逐次実行 + 回帰テスト + 解析検定(VZ 共有参照柱。developer.md §87)
 #   ./Run.sh [-u]
-# param.txt は reference 比較(Log.txt、ULP=0)と
+# param.txt は reference 比較(Log.txt・vz_zone.csv・vz_column.csv、ULP=0)と
 # Check_vzcol.py base。param_fixed.txt(固定圧下端の定常解)・
 # param_tight.txt(時間収束)・param_avg.txt(面積平均モード)・
 # param_sd0.txt(土層厚 0 のセルを含む区画)・param_hydro.txt(静水圧の初期条件)・
 # param_dflt.txt と param_tyx.txt(試算用の既定と、同じ値の明示)は
 # Check_vzcol.py の検定のみ(reference 非依存)。param_partial.txt(小杉
 # パラメータの一部だけの指定)は停止することを確かめる
-# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv(16 桁)は照合に入れておらず、
-# 内容は Check_*.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
+# reference 比較は Log.txt・vz_zone.csv・vz_column.csv(16 桁)の全列(ULP=0)。CSV の内容は
+# Check_*.py の解析検定でも確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt vz_zone.csv vz_column.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_vzcol.py base result || exit 1

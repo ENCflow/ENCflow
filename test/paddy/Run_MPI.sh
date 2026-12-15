@@ -1,7 +1,7 @@
 #!/bin/bash
 # paddy: MPI 実行 + 回帰テスト + 解析検定(田んぼダムのサブグリッドの水田タンク fn_paddy。developer.md §127)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は Log.txt を ULP=0。paddy.csv は同じバイナリの np=1 とバイト比較(セル単位の
+# 逐次 reference との比較は Log.txt・paddy.csv を ULP=0。paddy.csv は同じバイナリの np=1 ともバイト比較(セル単位の
 # 計算と行部分和の決定的総和なので、ランク数によらない)。閉じた領域の水の保存(param_mix.txt)、
 # 雨滴侵食から水田の部分を外す検定(param_wash.txt・param_splash.txt。地盤高も np=1 とバイト比較)、
 # 双方向(二室化)の検定(param_tw_back・tw_flood・tw_drain。np=1 とバイト比較)、
@@ -18,7 +18,7 @@
 # MPI で確かめる。行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export MPIRUN_OPTS="--bind-to none"
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt paddy.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_paddy.py weir result || exit 1

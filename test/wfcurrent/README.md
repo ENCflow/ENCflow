@@ -139,8 +139,9 @@ nuhfac と同じで[^xbeach]、背景の粘性との和にするのは ENCflow �
 `Run.sh` が次の 11 項目を判定し、すべて満たせば合格です。2〜9 は `Check_wfcurrent.py` が、最終出力の中央の行(j = 4)の
 水深 0.1 m 以上の波浪セルで判定します(一様性は全行)。
 
-**1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`E9998.txt`・`v9998.txt` の
-数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge を含む全列)。$`a`$ は計算、$`b`$ は reference、
+**1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`E9998.txt`・`v9998.txt`・
+`wavefield.csv` の数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge と、`wavefield.csv` の反復の回数 iter・
+収支の残差 imbalance_W を含む全列)。$`a`$ は計算、$`b`$ は reference、
 $`q`$ は印字の最終桁です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
 
 ```math
@@ -219,7 +220,7 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 | mix | Wnu の差 ÷ ν_w の最大 / 積分の比 / 最大の低下 / 広がり | 3.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1〜30 % / 2 % |
 | rot・rotdiff | 水位の差 / v の差 | 4.52e-6・2.37e-5 m / 7.29e-5・1.22e-4 m/s | 1e-4 m / 2.29e-4・2.21e-4 m/s |
 
-- 回帰の 3 ファイルは reference と全桁が一致し、再開の 6 ファイルはバイト単位で一致し、`wf_flow = 3` は止まります。
+- 回帰の 4 ファイルは reference と全桁が一致し、再開の 6 ファイルはバイト単位で一致し、`wf_flow = 3` は止まります。
 - set-up の勾配の比 K は、沖側の端(x = 985 m、h = 1.44 m)で 0.1766、汀線側の端(x = 1095 m、h = 0.32 m)で 0.1834 と、
   浅いほど Bowen らの浅水の極限 0.1858 に近づきます(図 2 (d))。
 - flat の戻り流れの摩擦は、セットアップの勾配の 23〜24 % を担います。GLM の流速 $`u^L`$ は 1e-5 m/s で、閉じた海盆の岸沖の
@@ -250,7 +251,6 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 - 閉じた形との差の 3 % は ENC の斜めの面の移流による横の混合とされ(developer.md §90.5)、格子に依るはずですが、この検定は
   Δx = 10 m だけで、格子を変えた切り分けはしていません。
 - 砕波の渦動粘性の式の形は XBeach の実装により、Battjes (1975) の原論文とは照合していません。係数 M は 1 だけです。
-- `wavefield.csv` は reference と比べません。内容は項目 5・6(ローラーの収支と波の台帳の残差)で確かめます。
 - 流れの波への作用は弱い構成だけです。逆流・順流・阻止は [test/wfdoppler](../wfdoppler/README.md) で確かめます。
 
 ## 実行
@@ -274,7 +274,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 | `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(12 本) |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜11) |
 | `Check_wfcurrent.py` | 判定(項目 2〜9。標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`・`E9998.txt`・`v9998.txt`・`param.txt` と、ビルドの記録(`env/`) |
+| `reference/` | 比べる相手の `Log.txt`・`E9998.txt`・`v9998.txt`・`wavefield.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1〜3(`Check_wfcurrent.py` の読み込みと分散関係の関数を使う) |
 | `result*/` | 計算結果。判定は最終出力(`*9998.bil`)を使う |
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # sfzone: 逐次実行 + 回帰テスト + 解析検定(貯留関数法の区画・タンク・出口。developer.md §106)
 #   ./Run.sh [-u]
-# param.txt は reference 比較(Log.txt、ULP=0)と Check_sfzone.py base。
+# param.txt は reference 比較(Log.txt・sfm_zone.csv、ULP=0)と Check_sfzone.py base。
 # ほかは Check_sfzone.py の検定と停止の確認のみ(reference 非依存):
 #   param_avg.txt         雨の分布 + 区画内面積平均(入力 = 面積 × 区画内平均雨量、収支)
 #   param_strictfail.txt  同じ雨で厳密モード → 区画内の雨量の不一致で停止すること
@@ -22,10 +22,10 @@
 #                         一様指定のビット一致、範囲外の値の停止も確かめる
 #   param_mosaic.txt      VZ との併用(貯留関数の区画と受水セルが param.txt と一致、全体の収支)。
 #                         sed で区画の重なり・出口が VZ のセルにある構成・P > 1 の停止も確かめる
-# reference 比較は Log.txt(ULP=0)。sfm_zone.csv(16 桁)は照合に入れておらず、内容は
-# Check_sfzone.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
+# reference 比較は Log.txt・sfm_zone.csv(16 桁)の全列(ULP=0)。CSV の内容は Check_sfzone.py の
+# 解析検定でも確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt sfm_zone.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_sfzone.py base result || exit 1

@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "1da3a2d6bdfce4a2e067772233d0cce8b5e760ddaaa14ca42ce91ffe00d0f0d5",
-      "target_sha256": "530102df7e315728c3bd2faa34371063cce871623dac5a414a3d93a649bfd4a7",
-      "reviewer": "Claude (Claude Code session; merge of main into this branch: each file is this branch's reviewed version plus exactly the hunks of main's reviewed version, the same changed lines in the Japanese and the English file (checked by script); the places where the two sides' changes meet were read in both languages; unchanged text not re-read)",
+      "source_sha256": "c6b8244f13c86dd5e9b340c304d11b6ee365ca0f7df539b73c203b4fd7b6e4d7",
+      "target_sha256": "81a09e2c5a0926b892ddd01ffecfa59343f026046cfed1434539340ca0a70cb6",
+      "reviewer": "Claude (Claude Code session; the changed sentence of the troubleshooting passage (on glibc 2.43, test/vzcol and test/vzzone FAIL with diff 1 quanta in Log.txt, and differences of relative 1e-13 or less amount to many quanta in the 16-digit CSV files; test/wave passes) compared in Japanese and English by the assistant; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -7853,9 +7853,9 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "934c8c1e8c3ae7f0055f7c5fa7237dec076771f58147db9346936a073fbfef05",
-      "target_sha256": "e379ed5563723f5b18515cef2f15f8e9860c1dad11ac3c5805d968b489702621",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "97784c9e716622c6943672e634e3efb62839fe488e0c20ff1de32c16167eb6fe",
+      "target_sha256": "9e670a60efa4c122b26d66ff8d3f6f41293a63c26c0bd0ff5f530ecce4c71496",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -8267,11 +8267,11 @@
     {
       "source": "test/sfzone/README.md",
       "target": "test/sfzone/en/README.md",
-      "source_sha256": "04712409ab0887b829c5644b516de3e66ca106cc68c5e3eb893990d31369a457",
-      "target_sha256": "4feddebafb146ccda70cd9ebf9a1c511cf36b359e9a4a49ff04173b6191556a3",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "dc0f3d60f2f87dce1cc753d69ae0876ed1c5d0bb79c927103dd1e91fdb50f577",
+      "target_sha256": "acb71c4c03ddebb7815620f693e868d06e68b7dc7769a3240486070d1e6029e9",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/sfzone/figs/result.png",
@@ -9050,11 +9050,11 @@
     {
       "source": "test/vzcol/README.md",
       "target": "test/vzcol/en/README.md",
-      "source_sha256": "e254b6ce8547f63a3e3f591fa06a87b7698e6e982a5a99407bdfa07a04252e32",
-      "target_sha256": "01d4dd9c87d3b6b00a121a897364a499ffd85f20d45d170f2823b3fafd98b8f4",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "0af2316d5ea8e9a8f50f1d95cf0a8ac25dc82082ab6cf01a00047f237b4dc558",
+      "target_sha256": "139e49c52a338a2b1624b22dbcfe271b0dc0f295624c283d61a7190f8a54bcaa",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/vzcol/figs/result.png",
@@ -9086,11 +9086,11 @@
     {
       "source": "test/vzzone/README.md",
       "target": "test/vzzone/en/README.md",
-      "source_sha256": "0fc97e3c2319e3811409918e1084eae5fa6b17bc30a9df0d4d2c0b3fcc1cb321",
-      "target_sha256": "5631b68f279d2b5d702a40a5a73ecf2dfe7b9e1baf7b536279afa63ea8098892",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "3b828911e6f4fef1b5e3e56eca332c0b7765fc05236bcc4dcf02c06ea0483be4",
+      "target_sha256": "ac70dd934afee1e12ee3dae9264a400cc165621e5e3cae4ede5b537e4a555080",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/vzzone/figs/result.png",
@@ -9401,11 +9401,11 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "0c75c68468ca41e7cd8ed28df988ede6c94d491342415d6fb3fa333abc1d28ce",
-      "target_sha256": "e85255132a3a231cfb755bf65dfdbcbdb87d0bca2d536a76f5f3b46a5a5c4e0a",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "d737a934780f642476d8a2f61302fd9797fbbfc88e6dbe421de30cba6f64322d",
+      "target_sha256": "f9ac80da53c57ef7e13c0398225409ebdb2675893c505ec1812e648337bbd0bc",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/wfcurrent/figs/result_current.png",
@@ -9482,9 +9482,9 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "c73b02ecd1ee3e7fbbc0e578304eab71f8132b959dce2e164875d92c24b97b9d",
-      "target_sha256": "0ce19c104bacdfcd32c3802adfc8b0ac15339f0a06ce58ac2a862f5d95c8dcc9",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "0040ac8b280ad8d0a9fe35b5ee7f19c4a4b428ef075027af595879dae58dca84",
+      "target_sha256": "90493ae823ff443b833ad8f22ca38a9a3d781e5fa0b281a947ec6d3218e0e23d",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers wavefield.csv (item 1, the results table, the reference/ row, the limitation on the wave ledger) and the count of invalid settings is corrected from 6 to 7, with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },

@@ -1,8 +1,8 @@
-date      : 2026-12-14 08:28:29
+date      : 2026-12-15 21:07:46
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/vzzone
 exe       : /home/user/ENCflow/bin/encflow
 mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007fda86a00000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f7d17a00000)

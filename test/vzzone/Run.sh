@@ -1,7 +1,7 @@
 #!/bin/bash
 # vzzone: 逐次実行 + 回帰テスト + 解析検定(VZ 区画・共有柱・出口。developer.md §87)
 #   ./Run.sh [-u]
-# param.txt は reference 比較(Log.txt、ULP=0)と
+# param.txt は reference 比較(Log.txt・vz_zone.csv・vz_column.csv、ULP=0)と
 # Check_vzzone.py base。ほかは Check_vzzone.py の検定のみ(reference 非依存):
 #   param_dup.txt         柱を共有 vs 複製(区画の応答がビット一致)
 #   param_avg.txt         雨の分布 + 柱内面積平均(入力 = 面積 × 柱内平均雨量、収支)
@@ -10,10 +10,10 @@
 #   param_bflow.txt       区画の基底流(解析積分、VZ 側の不変、出口・Log の収支)。
 #                         tt・dir_result・f_state_save・f_state_restore を sed で書き換えて
 #                         保存 → 再開と、時刻が減る時系列での停止も確かめる
-# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv(16 桁)は照合に入れておらず、
-# 内容は Check_*.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
+# reference 比較は Log.txt・vz_zone.csv・vz_column.csv(16 桁)の全列(ULP=0)。CSV の内容は
+# Check_*.py の解析検定でも確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt vz_zone.csv vz_column.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_vzzone.py base result || exit 1

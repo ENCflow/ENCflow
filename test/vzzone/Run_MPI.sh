@@ -1,13 +1,13 @@
 #!/bin/bash
 # vzzone: MPI 実行 + 回帰テスト + 解析検定(VZ 区画・共有柱・出口。developer.md §87)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は Log.txt を ULP=0、CSV は np=1 とバイト比較(柱は全ランクで
+# 逐次 reference との比較は Log.txt・vz_zone.csv・vz_column.csv を ULP=0、CSV は np=1 ともバイト比較(柱は全ランクで
 # 冗長に解く。出口は所有ランクだけが加える)。面積平均モード(行部分和の決定的総和)、厳密モードの停止
 # (全ランク同時の par_stop)、保存 → 再開、区画の基底流(param_bflow.txt)も MPI で確かめる。
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export MPIRUN_OPTS="--bind-to none"
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt vz_zone.csv vz_column.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_vzzone.py base result || exit 1
@@ -17,7 +17,7 @@ for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
 
 # vz_zone.csv・vz_column.csv の並列数不変性: 同じバイナリの np=1 とバイト比較する
 # (同一ホスト・同一バイナリなので CPU 差の影響を受けない厳密な検査。
-# reference との比較は Log.txt だけ = Run.sh の注記)
+# 逐次 reference とも FILES で比べる)
 if [ "$np" != 1 ]; then
     tmp=$(mktemp)
     sed "s/dir_result = 'result'/dir_result = 'result_np1'/" param.txt > "$tmp"

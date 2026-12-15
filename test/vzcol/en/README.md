@@ -173,8 +173,9 @@ are the Tatsunokuchi-yama (TY) set of Table 2 of Tani[^tani2023] ($`K_s`$ = 180 
 `Run.sh` performs the following 9 items in order, and the test passes when all are met. $`t_k`$ are the record times of the
 CSV files (every 600 s in the base run) and $`t_1`$ is the first record (600 s).
 
-**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared
-with the number at the same position in `reference/Log.txt`. All columns are compared, including column 6 (Runge). $`a`$ is the
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `Log.txt`, `vz_zone.csv` and
+`vz_column.csv` of `result/` is compared with the number at the same position in the same file of `reference/`. All columns are
+compared, including column 6 of `Log.txt` (Runge) and the budget residual `residual` of `vz_zone.csv`. $`a`$ is the
 computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0` and `RTOL=0`, every
 number must agree in all digits. If `param.txt` differs from `reference/param.txt`, the comparison is reported as impossible
 and stops.
@@ -183,7 +184,7 @@ and stops.
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`vz_zone.csv` and `vz_column.csv` are not compared. Their contents are checked by items 2–8.
+The contents of `vz_zone.csv` and `vz_column.csv` are also checked by items 2–8.
 
 **2. Analytical properties of the base run** (`Check_vzcol.py base`). (a) For the records of the steady phase
 ($`t_k \le 3600`$ s), X is $`F_0`$, the cumulative flux at the bottom and $`D_d`$ at the 6 depths; $`S_d`$ is the storage at the
@@ -263,9 +264,9 @@ those of tyx.
 **9. A partial set stops** (partial). `encflow` stops with a non-zero exit code, and the screen shows
 `give all five Kosugi parameters`.
 
-`Run_MPI.sh N` compares `Log.txt` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with the serial
-reference under the same condition (ULP = 0), evaluates item 2, compares the 2 CSV files byte for byte with a 1-rank run of the
-same binary, and runs avg with MPI to evaluate item 5.
+`Run_MPI.sh N` compares `Log.txt` and the 2 CSV files of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows)
+with the serial reference under the same condition (ULP = 0), evaluates item 2, also compares the 2 CSV files byte for byte with
+a 1-rank run of the same binary, and runs avg with MPI to evaluate item 5.
 
 ## Results
 
@@ -285,7 +286,7 @@ range, and open circles are items whose value is 0. The budget-ratio items (2(b)
 
 | Item | Check value | Tolerance |
 |---|---|---|
-| 1. reference (Log.txt) | all numbers agree (identical) | ULP = 0 |
+| 1. reference (Log.txt, 2 CSV files) | all numbers agree (identical) | ULP = 0 |
 | 2(a) cumulative fluxes and storage change of the steady phase | relative 9.76e-16, 0 m | 1e-9, 1e-12 m |
 | 2(b) depth-wise conservation | budget ratio 2.38e-4 | 1 |
 | 2(c) θ, K and eq. (21) of the Kosugi model | relative 4.44e-16, 1.44e-15, 3.15e-15 | 1e-12, 1e-10, 1e-8 |
@@ -328,15 +329,19 @@ range, and open circles are items whose value is 0. The budget-ratio items (2(b)
   integration error is not compared with an exact solution.
 - For the column with free drainage at the bottom, only the exact solution of the steady phase (rain = $`q_0`$) is compared.
   Free drainage after the front reaches the bottom is not part of the 12 h computation.
-- The regression covers `Log.txt` only. The reference holds the values of the default build (`OPT = strict` in `make.inc`)
-  run with gfortran 13.3 and glibc 2.39 (Ubuntu 24.04); the results of gfortran 14.2 in the same environment agree with it in
-  every digit. The `erfc` used for the effective saturation is a function of the math library (libm), and the rounding of its
-  last bit changes with the glibc version (between 2.39 and 2.43, the values differ by 1 to 3 units of the last bit for about
-  20 % of the arguments from −6 to 6).
+- The regression covers `Log.txt`, `vz_zone.csv` and `vz_column.csv`. The reference holds the values of the default build
+  (`OPT = strict` in `make.inc`) run with gfortran 13.3 and glibc 2.39 (Ubuntu 24.04); the results of gfortran 14.2 in the
+  same environment agree with it in every digit. The `erfc` used for the effective saturation is a function of the math
+  library (libm), and the rounding of its last bit changes with the glibc version (between 2.39 and 2.43, the values differ by
+  1 to 3 units of the last bit for about 20 % of the arguments from −6 to 6).
   With glibc 2.43 (Ubuntu 26.04; the same whether built with gfortran 15.2 or running the gfortran 13.3 executable), 4 values
-  of `Log.txt` differ by 1 quantum (relative 2e-14) and the comparison of `Run.sh` FAILs. With `ULP=1 ./Run.sh`, which allows
-  1 quantum, the comparison and all checks of `Check_vzcol.py` pass. `-Ofast` builds (`make OPT=fast`) are not compared with
-  the reference (developer.md §169).
+  of `Log.txt` differ by 1 quantum (relative 2e-14) and the values of the CSV files by relative 8.3e-14 or less (the budget
+  residual `residual`, which is close to 0, by 3.0e-12 m³ or less in absolute terms), and the comparison of `Run.sh` FAILs.
+  Allowing 1 quantum with `ULP=1` does not make the CSV files pass: written with 16 digits, they differ by up to hundreds of
+  quanta (by many orders of magnitude more for the residual `residual` close to 0), and the tolerance does not apply at the
+  end of each row of `vz_column.csv`, where a value and the integer columns follow each other without spaces. With
+  `FILES=Log.txt ULP=1 ./Run.sh`, which limits the comparison to `Log.txt`, the comparison and all checks of `Check_vzcol.py`
+  pass. `-Ofast` builds (`make OPT=fast`) are not compared with the reference (developer.md §169).
 - The tolerances assume double precision. In a single-precision build, the rounding of input values and the printed digits
   of the Log make `Check_vzcol.py` fail (not a defect of the model; developer.md §87.3).
 
@@ -344,7 +349,7 @@ range, and open circles are items whose value is 0. The budget-ratio items (2(b)
 
 ```
 make
-./Run.sh            # serial (9 runs and the checks in under 1 min). Compares Log.txt with the reference (ULP = 0) and evaluates items 2–9
+./Run.sh            # serial (9 runs and the checks in under 1 min). Compares Log.txt and the 2 CSV files with the reference (ULP = 0) and evaluates items 2–9
 ./Run_MPI.sh 2      # MPI (N ranks; N ≤ 4 because there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
@@ -360,7 +365,7 @@ with MPI on 1, 2 and 4 ranks and in a `-fcheck=all` build.
 | `data_vzcol/` | soil depths (`sd.txt`, `sd_zero.txt`) and zone numbers (`zone.txt`; all cells 1) |
 | `Run.sh`, `Run_MPI.sh` | runs, comparison with the reference (item 1) and items 2–9 |
 | `Check_vzcol.py` | items 2–8 (standard library only) |
-| `reference/` | `Log.txt` and `param.txt` to compare with, the build record (`env/`), and `vz_zone.csv` and `vz_column.csv`, which are not compared (values of an `-Ofast` build, `make OPT=fast`) |
+| `reference/` | `Log.txt`, `vz_zone.csv`, `vz_column.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1–3 (Figure 3 collects the values by running the functions of `Check_vzcol.py`) |
 | `result/`, `result_<configuration>/` | results (`Log.txt`, `vz_column.csv`, `vz_zone.csv`, profiles `vzprof_1_*.csv`) |
 | `Screen_<configuration>.log` | screen output of each configuration (read by items 8 and 9) |
@@ -369,7 +374,8 @@ with MPI on 1, 2 and 4 ranks and in a `-fcheck=all` build.
 
 - [Vertical unsaturated flow (VZ) runoff](../../../docs/en/users_guide/vz.md) — how it works, read-out of zones, output, parameters and the basis of their defaults
 - developer.md §87.2 (implementation), §87.3 (verification), §87.6 (check against the original Kosugi paper), §87.7 (trial defaults),
-  §10 (the last digit of `-Ofast` builds and the compiler version), §169 (the default build and the reference)
+  §10 (the last digit of `-Ofast` builds and the compiler version), §169 (the default build and the reference), §172.8 (the
+  comparison range of the reference)
 - [test/vzzone](../../vzzone/en/README.md) — zones, shared columns, outlets, save and restart
 - [examples/vz_tani2023](../../../examples/vz_tani2023/en/README.md) — reproduction of the cases of Tani (2023)
 
