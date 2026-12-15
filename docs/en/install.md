@@ -16,6 +16,7 @@ gone, deleting the whole directory restores your system exactly.
 - On a cluster or supercomputer -> [4. Building the MPI hybrid version](#4-building-the-mpi-hybrid-version)
 - With a compiler other than gfortran -> [5. Switching compilers](#5-switching-compilers)
 - Got an error -> [7. Troubleshooting](#7-troubleshooting)
+- Checking for a newer version, or updating -> [8. Checking for and installing updates](#8-checking-for-and-installing-updates)
 
 ## 1. Up and running in 5 minutes
 
@@ -83,12 +84,22 @@ gnuplot to plot the results, so it is smoothest to install it first —
 
 `./get.sh core` checks out the program and the documents; from `examples/` (the examples) and `test/` (the
 verification cases) it takes only `examples/List_samples`, the annotated parameter samples, and `test/wave`, the
-first test case. Add the others from the top of the repository with `get.sh`:
+first test case. Add the others from the top of the repository with `get.sh`. The four commands below are
+separate uses; run only those you need.
 
 ```bash
 ./get.sh list                    # the tutorials, examples and test cases, and whether each is here
+```
+
+```bash
 ./get.sh add examples/meander    # add one example with its figures (list as many as you like)
+```
+
+```bash
 ./get.sh text                    # everything but the figures (the text, parameters and data of every example and test case; a few tens of MB)
+```
+
+```bash
 ./get.sh all                     # everything (with the figures; several hundred MB)
 ```
 
@@ -100,7 +111,8 @@ first test case. Add the others from the top of the repository with `get.sh`:
   `git show HEAD:<path>` (which fetches only that file).
 - The checked-out set can only grow; there is no command to shrink it (by the way git works, the results in a
   directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
-- `git pull` updates to a new version and keeps the checked-out set as it is.
+- To update to a new version, run `./get.sh update` ([chapter 8](#8-checking-for-and-installing-updates)). An
+  update keeps the checked-out set as it is.
 - `make install` and `make clean` at the top of the repository skip the directories that are not checked out
   (each is reported on one line, such as "skip test/chichibu: not checked out"; this is not an error).
 - To take everything at once, use `git clone https://github.com/ENCflow/ENCflow.git` (larger still, since it also
@@ -231,7 +243,9 @@ ln -s ~/ENCflow/bin/encflow .     # create a link (recommended)
   executable is used automatically.
 - **Copy**: a copy is better when you want to freeze the executable
   used for a computation at a specific version (freezing
-  reproducibility in long-term projects).
+  reproducibility in long-term projects). To keep the whole version,
+  with its source and documents, use the way in
+  [8.3](#83-keeping-the-current-version-and-cloning-the-new-one).
 - For large grids, remove the shell's stack limit first
   (`ulimit -s unlimited`; with the default limit the run may die with
   a silent Segmentation fault —
@@ -405,6 +419,192 @@ If it FAILs, check the build configuration (in particular whether
 `PREC=single` is set, and any changes to `make.inc`). If that does
 not resolve it, please file an Issue with your environment details
 (OS, compiler and version, changes to `make.inc`).
+
+## 8. Checking for and installing updates
+
+ENCflow is updated continually on the main branch on GitHub, and at milestones it gets a release with a version
+number (such as v3.0.0). The procedure in [chapter 1](#1-up-and-running-in-5-minutes) gives you the version of main
+at the time you cloned. Run every command of this chapter at the top of the repository (the `ENCflow/` directory
+that the clone created; `pwd` shows where you are).
+
+A ZIP download cannot be updated with git: download the new version and move your own files over (or clone again as
+in chapter 1; from then on you can update as in this chapter). The
+[Colab notebook](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/en/colab_quickstart.ipynb)
+checks out the latest version each time it is opened.
+
+### 8.1 Checking your version and whether a newer one exists
+
+To show the version you have:
+
+```bash
+git log -1 --format='%h %cd' --date=short    # your version (the commit ID and its date, such as ab930b0 2026-12-14)
+```
+
+To check whether there is a newer version (your files do not change):
+
+```bash
+git fetch                                    # fetch the information on the latest version from GitHub (your files stay as they are)
+git status                                   # show how your version differs from the latest one
+```
+
+If it says `Your branch is up to date with 'origin/main'.`, you have the latest version. If it says the following,
+there are 3 new changes:
+
+```text
+Your branch is behind 'origin/main' by 3 commits, and can be fast-forwarded.
+```
+
+To see the titles of the new changes:
+
+```bash
+git log --oneline -20 HEAD..origin/main      # the titles of the new changes (newest first, up to 20)
+```
+
+- The changes of each version are on the [Releases](https://github.com/ENCflow/ENCflow/releases) page on GitHub. The
+  release notes keep the changes that alter results (changed defaults and bug fixes) apart from compatibility (the
+  names of the parameters and the format of the saved state for restarts). The changes between releases are in the
+  list above or in the [list of commits](https://github.com/ENCflow/ENCflow/commits/main) on GitHub (their titles are
+  in Japanese).
+- To be told about new releases, choose Watch → Custom → Releases on the repository page on GitHub (you need a
+  GitHub account).
+- When you use ENCflow for research, record the version you computed with (the commit ID and date above). The
+  procedure in chapter 1 gives you a version of main, which has no release number. The source of a specific release
+  can be downloaded from the Releases page or from [Zenodo](https://doi.org/10.5281/zenodo.22042847) (for how to cite
+  it, see the [License section of the README](../../README.md#license) and [CITATION.cff](../../CITATION.cff)).
+
+### 8.2 Before you update
+
+- **Results may change**. Changed defaults and bug fixes can change the results of the same parameter file (the
+  release notes list such changes under "Incompatible changes" and "Fixes that change numerical results"). If you
+  want to reproduce your current results later, or to continue an analysis in progress with the current version,
+  keep the current version as it is before you update
+  ([8.3](#83-keeping-the-current-version-and-cloning-the-new-one)).
+- **A saved state for restarts may become unreadable**. A version that changes the format of the saved state does
+  not read a state saved by an earlier version; it stops and reports that the format versions differ
+  ([Suspend and Restart](users_guide/restart.md)). Finish a computation that continues from a saved state before you
+  update, or keep the current version and continue it there
+  ([8.3](#83-keeping-the-current-version-and-cloning-the-new-one)).
+- **Parameter names may change**. If a parameter file still has a name that the new version does not know, the run
+  stops while reading it and shows the name, as in `Cannot match namelist object name f_xxx`. The release notes of
+  that version list renamed and removed parameters under "Incompatible changes".
+
+### 8.3 Keeping the current version and cloning the new one
+
+If you want to reproduce your current results later, keep the current version before you update: rename its whole
+directory, and get the new version again with the procedure in chapter 1. The kept directory holds the source,
+executables and documents of that version, and the results you computed inside it, as they are. You can compute with
+the old version again without learning the git operations that go back to an old version.
+
+At the top of the repository, the following moves up one directory and renames the current version with its date and
+commit ID:
+
+```bash
+cd ..                                                                       # move up one directory (where ENCflow/ is)
+mv ENCflow ENCflow-$(git -C ENCflow log -1 --format=%cd-%h --date=short)    # rename it with its date and commit ID
+ls                                                                          # ENCflow-2026-12-14-ab930b0, for example, is there now
+```
+
+Then, in the same place, follow [chapter 1](#1-up-and-running-in-5-minutes) (from `git clone` to the check), which
+creates the new version in `ENCflow/`.
+
+The `encflow` links in the examples and test cases of the kept directory still point to the executable inside it,
+so running there computes with the old version. A case outside the repository whose `encflow` is a link to
+`~/ENCflow/bin/encflow` ([3.4](#34-run-your-computations-anywhere)), on the other hand, now points to the executable
+of the new version. For a case that should keep computing with the old version, link it again, in its directory, to
+the executable of the kept directory:
+
+```bash
+ln -sf ~/ENCflow-2026-12-14-ab930b0/bin/encflow .    # link to the executable of the old version again (use the name you kept)
+```
+
+- Do not run `./get.sh update` in the kept directory (it would move to the new version). When you no longer need it,
+  just delete the directory.
+- The date and commit ID in the name of the kept directory identify its version (the version to record when you use
+  it for research; [8.1](#81-checking-your-version-and-whether-a-newer-one-exists)).
+
+### 8.4 Updating
+
+First, move to the new version:
+
+```bash
+./get.sh update        # move to the new version (with the program and documents only, also add the directories the new version added)
+```
+
+If it prints something like `updated: ab930b0 (2026-12-14) -> 5c1d2e3 (2026-12-20) (12 new changes)`, you are
+updated (`You already have the latest version.` means that you already had it). `./get.sh update` runs
+`git pull --ff-only` (an update that only moves your version forward to the new one), and if your partial checkout
+has only the program and the documents (`./get.sh core`), it also checks out the directories of the program and the
+documents that the new version added (it only adds: what you added with `./get.sh add` stays). If it stops with
+`get.sh: the update stopped`, nothing has changed: you have edited files yourself, so go to
+[8.5](#85-when-you-have-edited-files).
+
+From an old version without `./get.sh update` (there is no `get.sh`, or it prints its list of uses, `usage:`), run
+`git pull --ff-only` once, then `./get.sh update`.
+
+Finally, rebuild and check that it works:
+
+```bash
+make -C src clean      # delete the intermediate files of the old version in src/ (bin/ and your results are not touched)
+make -C src install    # rebuild from the new version -> bin/encflow
+cd test/wave           # move to the directory of the first example
+./Run.sh               # run it and compare with the verified results (done when it prints === regression test PASS ===)
+```
+
+- The intermediate files are deleted first so that everything is built from the new version (the dependencies
+  between the files are written into the Makefile by hand, so this keeps parts of the old version out even if one is
+  missing there).
+- If you also use the MPI version, run `make -C src MODE=mpi install` at the top of the repository too (check it with
+  `./Run_MPI.sh 2` in `test/wave`; [chapter 4](#4-building-the-mpi-hybrid-version)).
+- If you also use the utilities in `utils/`, run `make install` at the top of the repository
+  ([3.1](#31-what-gets-created-where)).
+- If the `encflow` in the directory where you compute is a link (as recommended in
+  [3.4](#34-run-your-computations-anywhere)), the rebuilt executable is used from then on. A copied executable stays
+  at the old version.
+
+### 8.5 When you have edited files
+
+If you have edited files that you checked out (`make.inc`, the parameter files of the tutorials and so on) and the
+new version changes the same files, `./get.sh update` prints the following (and then `get.sh: the update
+stopped`) and stops without changing anything:
+
+```text
+error: Your local changes to the following files would be overwritten by merge:
+        make.inc
+```
+
+The `modified:` lines of `git status` show the files you have edited. Put your edits aside, update, and bring them
+back:
+
+```bash
+git stash              # put your edits aside
+./get.sh update        # move to the new version
+git stash pop          # bring your edits back
+```
+
+If `git stash pop` does not print `CONFLICT`, you are updated. Go on to the rebuild in [8.4](#84-updating).
+
+If it prints something like `CONFLICT (content): Merge conflict in make.inc`, the same lines changed on both sides.
+That part of the file now holds both, between markers:
+
+```text
+<<<<<<< Updated upstream
+(the lines of the new version)
+=======
+(the lines you had edited)
+>>>>>>> Stashed changes
+```
+
+Open the file, edit it to what you want to keep and delete the marker lines (`<<<<<<<`, `=======`, `>>>>>>>`), then
+run the following. After that, go on to the rebuild in 8.4 as above:
+
+```bash
+git reset              # clear the conflict state (the contents of the files stay as they are)
+git stash drop         # delete what you put aside (your edits are back in the files, so it is not needed)
+```
+
+Your own cases do not get in the way of updates when you make them outside the repository or in `work/` (a
+directory that git does not track; [3.4](#34-run-your-computations-anywhere)). Git does not track the results in
+`result/` either, so they normally do not get in the way.
 
 ## Uninstalling
 

@@ -10,6 +10,8 @@
 #     ./get.sh text          図(figs/)以外のすべて。AI でケースを作るとき
 #     ./get.sh add DIR...    ディレクトリを図ごと足す(例: ./get.sh add examples/meander)
 #     ./get.sh all           全部(部分取得をやめる。図の分の取得が大きい)
+#     ./get.sh update        新しい版に進める(git pull --ff-only。本体だけなら、新しい版で増えた
+#                            本体・文書のディレクトリも足す。docs/install.md 8 章)
 #     ./get.sh list [DIR...] tutorials・examples・test のケースの一覧と、手元にあるか
 #     ./get.sh               いまの状態と使い方
 #
@@ -32,13 +34,15 @@ die() { echo "get.sh: $*" >&2; exit 1; }
 
 usage() {
     cat <<'EOF'
-usage: ./get.sh [core | text | add DIR... | all | list [DIR...]]
+usage: ./get.sh [core | text | add DIR... | all | update | list [DIR...]]
   core        the program and the documents: everything but examples/, test/ and docs/figs/,
               plus examples/List_samples, test/wave and test/Scripts
   text        everything but the figures (the figs/ directories): every example and test
               as text, for working with an AI agent
   add DIR...  a directory with its figures, e.g. ./get.sh add examples/meander
   all         everything (stops the partial checkout; the figures are most of the download)
+  update      move to the latest version (git pull --ff-only); with the program and the
+              documents only (core), also check out the directories the new version added
   list        the cases in tutorials/, examples/ and test/
               (full = here, text = here without figures, - = not here)
 Files not checked out can still be listed (git ls-tree -r --name-only HEAD)
@@ -172,6 +176,54 @@ to_all() {
     git sparse-checkout disable
 }
 
+# 本体だけ(cone モードで src を取り出している)のとき、core の一覧のうち、まだ取り出していない
+# ディレクトリ(新しい版で増えたもの)を 1 行ずつ出す。それ以外の状態では何も出さない
+missing_core_dirs() {
+    local listed
+    [ "$(state)" = cone ] || return 0
+    listed=$(git sparse-checkout list)
+    printf '%s\n' "$listed" | grep -q -x -F src || return 0
+    core_dirs | grep -v -x -F -e "$listed"
+}
+
+# 新しい版に進める(docs/install.md 8 章)。git pull --ff-only は、手元の版を新しい版へ進めるだけで、
+# 書き換えたファイルを新しい版も変えるとき・手元で commit したときは、何も変えずに止まる。core は
+# 実行した時点の木からディレクトリの一覧を作るので、新しい版で増えた本体・文書のディレクトリは
+# pull だけでは取り出されない。本体だけのときはそれを足す(pull が無くても足すので、手で git pull
+# した後に呼んでもよい)。pull で get.sh 自身が書き換わっても、この関数と呼び出しの case は読み込み
+# 済みで、case の中で exit するので、書き換わったファイルの続きは読まない
+do_update() {
+    local old new n add d
+    local -a dirs
+    old=$(git rev-parse HEAD)
+    echo "your version: $(git log -1 --format='%h (%cd)' --date=short)"
+    if ! git pull --ff-only --quiet; then
+        die "the update stopped (see the message from git above); your files have not changed.
+If git says that your local changes would be overwritten, see chapter 8 of docs/install.md
+(git status lists the files you have edited)."
+    fi
+    new=$(git rev-parse HEAD)
+    add=$(missing_core_dirs)
+    if [ -n "$add" ]; then
+        while IFS= read -r d; do dirs+=("$d"); done <<< "$add"
+        widen "${dirs[@]}" || exit 1
+        echo "checked out the directories that the new version added:"
+        printf '  %s\n' "${dirs[@]}"
+    fi
+    if [ "$old" = "$new" ]; then
+        echo "You already have the latest version."
+        return 0
+    fi
+    n=$(git rev-list --count "$old..$new")
+    [ "$n" = 1 ] && n="1 new change" || n="$n new changes"
+    echo "updated: $(git log -1 --format='%h (%cd)' --date=short "$old") -> $(git log -1 --format='%h (%cd)' --date=short) ($n)"
+    echo "the changes: git log --oneline $(git rev-parse --short "$old")..HEAD, and https://github.com/ENCflow/ENCflow/releases"
+    [ -d src ] || return 0
+    echo "next: rebuild and check (chapter 8 of docs/install.md):"
+    echo "  make -C src clean && make -C src install"
+    echo "  cd test/wave && ./Run.sh"
+}
+
 do_list() {
     local p d f mark figdirs
     figdirs=$(git ls-tree -r -d --name-only HEAD | grep '/figs$')
@@ -242,6 +294,9 @@ case $cmd in
         show_state ;;
     all)
         to_all ;;
+    update)
+        do_update
+        exit $? ;;
     list)
         do_list "$@" ;;
     '')

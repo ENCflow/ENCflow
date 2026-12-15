@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "ff4b18b12321174f816e3e487bf2ee16c9d0f47ae391400507adc986433e5f3a",
-      "target_sha256": "c651c2aafac12f5db3795d5aef544f19a670e0b74d3052d2ca72a60720df844f",
-      "reviewer": "Claude (Claude Code session; the note on the top-level make skipping directories that are not checked out compared side by side with the Japanese source)",
+      "source_sha256": "a7799c0081ad456a327f09f7ce9a69c92c83fa0948da3f181b8c0e9d2a55de78",
+      "target_sha256": "f1cf2b694fe884782b6fed9cd382c81c8c50d23b953803aff8a754181e2b208c",
+      "reviewer": "Claude (Claude Code session; the new 8.3 on keeping the current version, the renumbered 8.4 and 8.5, and the 3.4 pointer compared side by side with the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
     },

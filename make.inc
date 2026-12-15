@@ -8,8 +8,13 @@
 #   FRT_UTIL, FFLAGS_UTIL : src のモジュールを使わない独立ユーティリティ用
 #                 (calc_catchmentarea, modify_* など。常に既定精度)
 #
-#   注意: コンパイラやフラグ(特に -ipo/-flto の有無)を変更したら
-#         必ず make clean すること。
+#   このファイルを書き換えると、次の make で src は自動で全部作り直される
+#   (-ipo/-flto の付け外しを含む。src のライブラリを使う utils も追随する)。
+#   手動の make clean が要るのは次の 2 つだけ(developer.md §3、docs/install.md 5章):
+#     - serial モードでコンパイラ本体(FC。gfortran ⇄ ifx など)を切り替えたとき
+#       → src で make clean
+#     - FRT_UTIL・FFLAGS_UTIL を変えたとき → 独立ユーティリティ
+#       (calc_catchmentarea・modify_*・prep_flux_transect)で make clean
 # =====================================================================
 
 # ---------------------------------------------------------------
