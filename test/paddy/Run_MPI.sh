@@ -9,7 +9,8 @@
 # セルを向く落水口 b_rw・b_rwc(§127.23)は河道の列が全ての帯をまたぐ。np=1 とバイト比較)、
 # 水質と併用するタンクのプールと区画の解像の減水深の持ち出し、タンクの沈降(param_wq_a・wq_tw・wq_b・wq_vs。
 # np=1 とバイト比較)と
-# その保存 → 再開、土砂(param_sed_tw・b_sed。np=1 とバイト比較)、水質の二相分配(param_wq_kd・wq_bkd。np=1 と
+# その保存 → 再開、土砂(param_sed_tw・b_sed と、b_sed に有効掃流力・混合粒径を足した計算。np=1 とバイト比較)、
+# 水質の二相分配(param_wq_kd・wq_bkd。np=1 と
 # バイト比較)、
 # 集水面積率(param_catch の片方向・双方向と
 # 水質、param_catch_sp の近傍へ配る雨が帯の境をまたぐ片方向・双方向。np=1 とバイト比較)、
@@ -138,6 +139,19 @@ for t in sed_tw b_sed; do
         same_as_np1 "result_$t" "result_${t}_np1" paddy.csv Log.txt Z0001.bil
     fi
 done
+# 区画の解像と、有効掃流力(f_taupart = 2)・混合粒径(f_bedmix)の掃流砂(§170.5): b_sed と同じ判定と np=1 とのバイト一致
+bsed_variant() {   # bsed_variant <タグ> <sed 式>
+    variant param_b_sed.txt "result_$1" "$2" > "$tmp"
+    run "$np" "$1" "$tmp"
+    python3 Check_paddy.py b_sed "result_$1" || exit 1
+    if [ "$np" != 1 ]; then
+        variant param_b_sed.txt "result_${1}_np1" "$2" > "$tmp"
+        run 1 "${1}_np1" "$tmp"
+        same_as_np1 "result_$1" "result_${1}_np1" paddy.csv Log.txt Z0001.bil
+    fi
+}
+bsed_variant b_taueff "s|^  fluv_dzmax = 0.05|&\n  f_taupart = 2|"
+bsed_variant b_bmix "s|^  fluv_dzmax = 0.05|&\n  f_bedmix = 1\n  bmix_d = 0.0005, 0.002\n  bmix_frac0 = 0.5, 0.5|"
 
 # 水質の二相分配(§127.19): 双方向のタンクへ入る水の物質の粒子態を田面へ落とす。wq_kd を外した計算と比べ、np=1 と
 # バイト比較

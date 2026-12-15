@@ -24,7 +24,8 @@
 #                     §127.18)。wq_a は sed で 6 h で保存 → 再開
 #   param_sed_tw.txt  土砂(§127.11): 双方向のタンクへ入る水の浮遊砂を田面に積む(固相の保存)。地形変化の刻み 7 s
 #                     で 1 h で保存 → 再開
-#   param_b_sed.txt   土砂: 区画の解像で掃流砂が畦畔を越えない(区画ごとの河床の変化の合計 0)
+#   param_b_sed.txt   土砂: 区画の解像で掃流砂が畦畔を越えない(区画ごとの河床の変化の合計 0)。sed で有効掃流力
+#                     (f_taupart = 2)・混合粒径(f_bedmix)を足した計算も同じ判定(§170.5)
 #   param_wq_kd.txt   水質の二相分配(wq_kd。§127.19): 双方向のタンクへ入る水の物質の粒子態を浮遊砂と一緒に田面へ
 #                     落とす(田面に落とした物質と積んだ浮遊砂の比、タンクの濃度の比)。sed で wq_kd を外した計算と比べる
 #   param_wq_bkd.txt  水質の二相分配と B(§127.20): 区画の減水深は溶存態だけを運ぶ(wq_kd を外した計算との比)
@@ -40,7 +41,7 @@
 #   > 空隙率・雨滴侵食との併用、B の入力の誤り(外周の
 #   区画のセル・同じ区画や区画でないセルの落水口・区画の中で違う種類・整数でない区画番号・天端より高い先・
 #   向かい合う落水口)と A だけの入力(集水面積率を含む)との併用、B と非静水圧、保存時と表現が違う再開、
-#   B と掃流砂の写しの手続き(混合粒径 f_bedmix・有効掃流力 f_taupart = 2)、双方向・浮遊砂と混合粒径
+#   双方向・浮遊砂と混合粒径
 # reference 比較は Log.txt(ULP=0)。paddy.csv(16 桁)は reference に入れておらず、内容は Check_paddy.py で
 # 確かめる(照合に入れる件は docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
@@ -149,6 +150,13 @@ for t in sed_tw b_sed; do
     run $t param_$t.txt
     python3 Check_paddy.py $t result_$t || exit 1
 done
+# 区画の解像と、有効掃流力(f_taupart = 2)・混合粒径(f_bedmix)の掃流砂: b_sed と同じ判定(畦畔を越えない。§170.5)
+variant param_b_sed.txt result_b_taueff "s|^  fluv_dzmax = 0.05|&\n  f_taupart = 2|" > "$tmp"
+run b_taueff "$tmp"
+python3 Check_paddy.py b_sed result_b_taueff || exit 1
+variant param_b_sed.txt result_b_bmix "s|^  fluv_dzmax = 0.05|&\n  f_bedmix = 1\n  bmix_d = 0.0005, 0.002\n  bmix_frac0 = 0.5, 0.5|" > "$tmp"
+run b_bmix "$tmp"
+python3 Check_paddy.py b_sed result_b_bmix || exit 1
 # 堆積の記録の保存 → 再開: 地形変化の刻みを 7 s にして(保存の時刻 1 h は刻みの途中)、連続計算とビット一致。
 # 浮遊砂を外した再開は停止
 rm -rf save_sed
@@ -258,11 +266,7 @@ bstop b_face "s/'b_back_plot.txt'/'b_bad_face_plot.txt'/;s/'b_back_out.txt'/'b_b
 bstop b_frac "s|^  pd_hlev = 0.30|&\n  pd_frac = 1.0|" "fn_pd_frac and pd_frac are for the subgrid paddy tanks"
 bstop b_exch "s|^  pd_hlev = 0.30|&\n  f_pd_exchange = 1|" "f_pd_exchange (the resolved plots exchange water"
 bstop b_catch "s|^  pd_hlev = 0.30|&\n  fn_pd_catch = 'catch_zero.txt'|" "fn_pd_catch (the farm roads and levees draining"
-# 掃流砂の写しの手続き(混合粒径・芦田・道上の有効掃流力)と B、混合粒径と双方向・浮遊砂の併用の停止(§127.17)
-variant param_b_sed.txt result_b_bmix "s|^  fluv_dzmax = 0.05|&\n  f_bedmix = 1\n  bmix_d = 0.001, 0.020\n  bmix_frac0 = 0.5, 0.5|" > "$tmp"
-expect_stop b_bmix "$tmp" "fn_pd_plot cannot be combined with the bed load of mixed grain sizes"
-variant param_b_sed.txt result_b_taueff "s|^  fluv_dzmax = 0.05|&\n  f_taupart = 2|" > "$tmp"
-expect_stop b_taueff "$tmp" "fn_pd_plot cannot be combined with the bed load of mixed grain sizes"
+# 混合粒径と双方向・浮遊砂の併用の停止(§127.17)
 variant param_sed_tw.txt result_tw_bmix "s|^  f_suspend = 1|&\n  f_fluvial = 1\n  f_qbform = 1\n  fluv_d50 = 0.001\n  fluv_tausc = 0.05\n  fluv_sgrav = 1.65\n  f_bedmix = 1\n  bmix_d = 0.0002, 0.020\n  bmix_frac0 = 0.5, 0.5|" > "$tmp"
 expect_stop tw_bmix "$tmp" "f_pd_exchange=1 with suspended sediment (f_suspend) cannot be combined with mixed grain sizes"
 variant param_b_back.txt result_b_nh "s|^  fn_paddy = '-'|&\n  fn_enc = '-'|" > "$tmp"

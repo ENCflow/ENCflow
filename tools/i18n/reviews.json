@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "929530d8dbd1641d6aecee2efc09f828caeecbe07adb17f80950e35a841ae040",
-      "target_sha256": "1b5c903f5992b8920f2bfd9099aef65fc6c0e96e4b0cde534c29166cea028ad4",
-      "reviewer": "Claude (Claude Code session; terminology 水田貯留 / paddy-field storage vs 田んぼダム / paddy-field dams, re-recorded after merging main: our changed lines and main's changes in the same files (parameter count and culv_gate_cell row, floors row, underground key point) compared pairwise; links and anchors checked)",
+      "source_sha256": "49e6515dadef6b73507a2c899d79c0b53b9afc9f914a4f526c9cef8f590e3a37",
+      "target_sha256": "488e5d689c4cd66dc1cfb11904dca46e7fd886d7114f7d9ea680a915f82f43c3",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/parallel.md",
@@ -7853,11 +7853,11 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "90533e5c2ca7ef837820934e4c5da4d45205616f3fc16b2aaccc27f9ca95f1bd",
-      "target_sha256": "0aa60f1e485cccffed454134874ddc98bc6bc65f6572219f85a9a9bbaae92137",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "934c8c1e8c3ae7f0055f7c5fa7237dec076771f58147db9346936a073fbfef05",
+      "target_sha256": "e379ed5563723f5b18515cef2f15f8e9860c1dad11ac3c5805d968b489702621",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/paddy/figs/result.png",

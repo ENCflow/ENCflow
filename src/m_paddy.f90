@@ -83,9 +83,8 @@ module m_paddy
   !   (wq_kd)を併用すると、タンクへ入る水の物質の粒子態を浮遊砂と一緒に田面へ落として s%fspd に記録し(m_wq が台帳の
   !   沈降に積む)、溶存態だけをプールへ入れる(§127.19)。B と二相分配を併用すると、区画の減水深は溶存態だけを
   !   系外へ運ぶ(m_wq の浸透と同じ。§127.20)。集水面積率は B と、
-  !   地形変化の雨滴侵食(s%rainero_active)と併用できない(init で停止。§127.13)。B は混合粒径(f_bedmix)・
-  !   芦田・道上の有効掃流力(f_taupart = 2)と、双方向と浮遊砂の併用は混合粒径と併用できない(写しの手続きが
-  !   畦畔と田面の堆積を扱わない。s%fluvcopy_active・s%bmf。init で停止。§127.17)。
+  !   地形変化の雨滴侵食(s%rainero_active)と併用できない(init で停止。§127.13)。双方向と浮遊砂の併用は、
+  !   混合粒径(f_bedmix)と併用できない(田面に積む土砂の組成を扱わない。s%bmf。init で停止。§127.17)。
   ! ==========================================================================
   use, intrinsic :: iso_fortran_env, only : real64
   use m_sysparam, only : t_sysparam
@@ -971,9 +970,6 @@ subroutine init_plots(pd, p, g, b, s, list, vzr, sfr)
   integer, allocatable :: pid(:,:), pod(:,:), pcl(:,:)
   integer :: i, j, c
 
-  if (s%fluvcopy_active) call par_stop("list_paddy: fn_pd_plot cannot be combined with the bed load of mixed " &
-      //"grain sizes (f_bedmix) or the effective shear of Ashida and Michiue (f_taupart=2) yet: their procedures do " &
-      //"not keep the bed load inside the levees of the plots")
   if (s%debris_active) call par_stop("list_paddy: fn_pd_plot cannot be combined with debris flows " &
       //"(f_debris of fn_geomorph): the levee walls are not checked with the mixture flow")
   call no_combo(p%fn_evap, "fn_evap", "pd_perc_mmd is the daily decrease of the ponding depth and already " &

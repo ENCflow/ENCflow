@@ -41,6 +41,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : sct, sect_v, sect_sigma          ! 浮遊砂の σ 断面の濃度解釈(§26。段 2 の結合)
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
+  use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_sedform, only : sed_ceq_itakura                      ! 浮遊砂の平衡濃度(板倉・岸。§84.9)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -888,11 +889,13 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   real :: gqk(1:nbmixmax)
   integer :: nclip, nfix
   logical :: okc, okbank, ssh
+  logical :: pwon                    ! 水田の区画の畦畔がある(表現 B。掃流砂は畦畔を越えない。§127.11)
 
   nc = gm%bmx%nc
   nclip = 0
   nfix = 0
   ssh = slope_shear_on()
+  pwon = m_swflow_enc_plot_walls_on()
   if (.not. gm%bmx%stock0) call bmix_first_step(gm, g, s)
 
   ! --- ステップ頭のハロ交換(calc_fluvial と同じ理由) ---
@@ -926,7 +929,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, tfc, taus, tsc, tsce, &
   !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk, &
   !$omp           fte, d84e, hs) &
-  !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, d84c, ssh, chn, dts, bcs)
+  !$omp   default(none) shared(dcp, jt, g, nc, pwon, s, p, gm, d84c, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -941,6 +944,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
             end if
+            ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(calc_fluvial と同じ。§127.11)
+            if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
             vve = (s%vv(i,j) + s%vv(in,jn)) / 2
             hhe = (s%h(i,j) + s%h(in,jn)) / 2
             if (okbank .and. vve > 0.0 .and. hhe > p%dd) then
