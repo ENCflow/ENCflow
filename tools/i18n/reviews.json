@@ -6269,11 +6269,11 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "18e54c61899f6eed058b2f97ed271621eb6c80f52b821f7ee3918315f87054e8",
-      "target_sha256": "bc6fcd834f70783235783d6a615e81b00f7062b8104d6ac57e412962e0fee2c1",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "4604ae5b537c864bd8bef25aba81c6ddb6553d7a701680e2615de338360dd29c",
+      "target_sha256": "39eaa011519b522e4b5890585058438df0f1d222aa34f2d1fed0a199343e9345",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/dbmix/figs/result_checks.png",

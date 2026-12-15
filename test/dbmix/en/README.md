@@ -271,10 +271,10 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   the conservation of each class (developer.md §139.9).
 - **The comparison of r3 with r1 is loose**: the difference is 1.0e-3 m (row 40, column 7, where r1 deposits 0.66 m; Figure 3d)
   against a tolerance of 1e-2 m. The flow crosses the stopping tests (yield, low-speed stopping), which widens round-off
-  differences: r1 differs by 1.8e-2 m between the `-Ofast` build (`OPT = fast` in `make.inc`) and the default build, and in
-  the `-Ofast` build r3 differs from r1 by 3.0e-5 m (developer.md §139.9). With the cap on uphill steps fluv_stepcap = 1
-  (default 0) the deposit changes by up to 2.6 cm and check 5 fails at 1.5 cm (§152.2). Both are computations not in Run.sh.
-  Agreement within round-off is checked by checks 1 and 2.
+  differences: r1 and r3 differ by 1.7e-2 and 1.8e-2 m between the `-Ofast` build (`OPT = fast` in `make.inc`) and the
+  default build. In the `-Ofast` build r3 differs from r1 by 1.6e-2 m, and Run.sh fails at check 5 (developer.md §139.9,
+  §170.7). With the cap on uphill steps fluv_stepcap = 1 (default 0) the deposit changes by up to 2.6 cm and check 5 fails
+  at 1.5 cm (§152.2; a computation not in Run.sh). Agreement within round-off is checked by checks 1 and 2.
 - **sel3 does not cover the surface in 30 s**: in sel3, whose bulk erosion is proportional to $`K_3^2`$, the largest $`F_3`$ is
   0.966 (500 of the 800 cells at erosion depths of 13.2 to 13.35 mm), while in sel3b, proportional to $`K_3`$, 760 cells have
   $`F_3`$ > 0.99 (720 cells at erosion depths of 13.99 mm or more; values computed from the results). This is why the "covered"
@@ -282,8 +282,8 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
 - **Whether selb1 is bit-identical depends on the build**: in the default build the erosion is reduced 0 times and the save of
   selb1 has the same values as that of selb0. In the `-Ofast` build (`OPT = fast` in `make.inc`), in cells at the front of the
   starting flow where the speed is below 1e-15 m/s, the Shields number (proportional to the square of the speed) falls below
-  1e-30 and the classes become immobile. The size-blind law still erodes a tiny amount there, so the criterion acts 1855 times
-  and the ground elevation differs by 9.2e-121 m (record of developer.md §143.8; a computation not in Run.sh).
+  1e-30 and the classes become immobile. The size-blind law still erodes a tiny amount there, so the criterion acts 1854 times
+  and the ground elevation differs by 9.2e-121 m (check 15 passes as agreement within round-off; developer.md §143.8, §170.7).
 - **Supply-limiter messages**: at the end of r3, s3, b3 and bt3, "class supply limiter" is reported 904,227, 61,995, 23,631 and
   22,750 times in total (cells × classes), and the mobile-layer limiter of the single-size r1 301,055 times. The checks pass,
   but the cause has not been examined. On the graded and boulder beds the exchange layer of 4 mm is thinner than the largest
