@@ -43,7 +43,7 @@ on just the outputs that concern that feature.
 /
 ```
 
-![Substance budget of water quality (surface water, groundwater pool, buildup pool, reservoirs)](../../figs/wq_budget_en.png)
+![Substance budget of water quality (surface water, groundwater pool, buildup pool, reservoirs)](../../figs/wq_budget_en.svg)
 
 (a) Main pathways by which a single substance enters surface water and moves
 to the buildup pool, groundwater, storage-type dams/lakes and retention ponds.

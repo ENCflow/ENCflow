@@ -77,7 +77,7 @@ divergence at $`F \to 0`$ is regularised by $`F_{\text{eff}}`$. `gw_psif` = 0
 $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
 impervious (pavement).
 
-![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.png)
+![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.svg)
 
 **Basis of the defaults.** $`K_{sv}`$ = 10 mm/h rounds the sandy-loam value
 (10.9 mm/h) of the Green-Ampt parameters by soil texture of Rawls et

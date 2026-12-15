@@ -65,7 +65,8 @@ emphasis: リポジトリの Markdown(git の管理下の *.md。git がなけ�
 testfigs: 検証ケース(test/ の各ディレクトリ。Scripts を除く)の README の図を調べる(何をどんな配置で確かめ、結果がどうだったかを
   人が図で読めるようにする規約。developer.md §35.19)。全ケースを調べ、調べないケースの一覧は置かない(developer.md §35.20)。
   1. README.md と英語版 en/README.md がある
-  2. README.md が埋め込む画像は、どれもケースの figs/ にあり、配置図 figs/setup*.png と、それ以外の図(結果)を 1 枚以上含む
+  2. README.md が埋め込む画像は、どれもケースの figs/ にあり、配置図 figs/setup*(.svg・.webp。旧来の .png)と、それ以外の
+     図(結果)を 1 枚以上含む(図の形式は developer.md §34.10。tools/figs/check.py が調べる)
   3. en/README.md は、同じ名前の図を en/figs/ から埋め込む(文字を英語にした図)
   4. 図のファイル名が、ケースの *.py(図を描くスクリプト)のどれかに書いてある
 math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/handoff/・docs/*_plan.md・docs/*_design.md を除く)の
@@ -160,7 +161,7 @@ STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの�
 STAR_RUN = re.compile(r"\*{2,}")
 ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
-FIG_PATH = re.compile(r"^figs/([\w.-]+\.(?:png|svg))$")
+FIG_PATH = re.compile(r"^figs/([\w.-]+\.(?:svg|webp|png))$")
 MATH_INTERNAL = re.compile(r"^docs/(?:developer/|handoff/|[\w-]+_(?:plan|design)\.md$)")   # 内部の作業記録
 # 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わり、空になったら
 # 一覧と処理を外す。developer.md §35.20)
@@ -1054,9 +1055,9 @@ def testfig_issues(case: Path) -> list[str]:
         names[lang] = found
     ja_names = names["ja"]
     if not any(n.startswith("setup") for n in ja_names):
-        issues.append("README.md embeds no setup figure (figs/setup*.png: the geometry and the conditions)")
+        issues.append("README.md embeds no setup figure (figs/setup*: the geometry and the conditions)")
     if not any(not n.startswith("setup") for n in ja_names):
-        issues.append("README.md embeds no result figure (figs/*.png other than setup*)")
+        issues.append("README.md embeds no result figure (figs/* other than setup*)")
     if sorted(set(names["en"])) != sorted(set(ja_names)):
         issues.append(f"en/README.md embeds {sorted(set(names['en']))} from en/figs/, but README.md embeds "
                       f"{sorted(set(ja_names))} from figs/ (the English figures have the same names)")

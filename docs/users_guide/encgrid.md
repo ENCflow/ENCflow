@@ -39,7 +39,7 @@ $`s`$ はエッジに沿う座標、$`n`$ は Manning の粗度係数、$`|\math
 
 ## 2. ENC 格子の幾何
 
-![ENC 格子の通過幅とセル流速の再構成](../figs/encgrid_geometry.png)
+![ENC 格子の通過幅とセル流速の再構成](../figs/encgrid_geometry.svg)
 
 セル $`(i, j)`$ は軸方向 4 つと対角方向 4 つの近傍 $`k = 1\ldots 8`$ と
 エッジで結ばれます。エッジ $`k`$ の長さ $`\Delta s_k`$ は軸方向で

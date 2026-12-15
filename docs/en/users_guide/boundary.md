@@ -39,7 +39,7 @@ Cell indices `(i, j)` are **1-based**, with `i` increasing west→east and
 `j` north→south (add +1 to 0-based GIS row/column indices;
 [coordinates chapter](coordinates.md)).
 
-![Four boundary families applied to outer faces and cell sets](../../figs/boundary_families_en.png)
+![Four boundary families applied to outer faces and cell sets](../../figs/boundary_families_en.svg)
 
 (a) Illustrative 16-column × 11-row layout. North and west default to walls;
 south uses free outflow and east long-wave radiation. D overrides only the

@@ -104,7 +104,7 @@ When you want fine output only during a specific event period in a
 long run, combining the st/et windows with split execution via
 [the restart feature](restart.md) is practical.
 
-![Simulation time, output intervals and time windows](../../figs/time_axis_en.png)
+![Simulation time, output intervals and time windows](../../figs/time_axis_en.svg)
 
 (a) t0 and tt are coordinates on one time axis; the requested duration is
 tt−t0. The calendar origin specified by `date0_c` is also at t=0.

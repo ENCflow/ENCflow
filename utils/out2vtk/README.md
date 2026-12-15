@@ -17,7 +17,7 @@ QGIS で書き出した地図・衛星画像のドレープ(地形への貼り�
    `result/vtk/flood.pvd` を開き、**Apply**。
 3. 水面の色分けを **H**（水深）にして、**▶ 再生**。
 
-![計算結果からParaViewでの表示まで](../../docs/figs/visualization_workflow.png)
+![計算結果からParaViewでの表示まで](../../docs/figs/visualization_workflow.svg)
 
 *地形と水面を重ねて表示する流れ。`flood.pvd` が各時刻の水面ファイルをまとめるので、
 水面ファイルを1枚ずつ開く必要はない。図は既定の出力先・接尾辞なしの場合。*

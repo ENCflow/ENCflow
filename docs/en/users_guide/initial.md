@@ -87,7 +87,7 @@ whose bed is already lower in the input terrain; `h0_rw` itself does not
 excavate the bed. This order describes normal parameter initialization;
 a subsequent saved-state restore or user routine can supersede the field.
 
-![Cross-sections of f_htype and f_fill_depres](../../figs/initial_htype_en.png)
+![Cross-sections of f_htype and f_fill_depres](../../figs/initial_htype_en.svg)
 
 (a) Example of uniform depth with `f_htype=0` and `h0_rw` added in an
 incised channel. The bed is low enough that the final channel water level

@@ -118,7 +118,7 @@ are the compilations of Sheppard & Thibault[^sheppard90], IAEA
 TRS-472[^iaea10] and US EPA[^epa99]; back-calculating from the measured
 particulate/dissolved ratio of the catchment is the reliable way.
 
-![Dissolved fraction of the Kd partitioning and surface buildup/washoff](../../figs/wq_models_en.png)
+![Dissolved fraction of the Kd partitioning and surface buildup/washoff](../../figs/wq_models_en.svg)
 
 ## 4. Infiltration and transport through groundwater
 

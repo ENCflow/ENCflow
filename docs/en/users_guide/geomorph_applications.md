@@ -93,7 +93,7 @@ tide level every step (`dt_tiupdate` at or below the time step; the default upda
 excite a natural oscillation; "Water bodies with short natural periods" in
 [tide level](tide.md#parameters-and-the-basis-of-their-defaults)).
 
-![Setup pattern of a river-mouth delta: sea, boundaries, supply from the river, mechanisms to switch on](../../figs/geomorph_app_delta_en.png)
+![Setup pattern of a river-mouth delta: sea, boundaries, supply from the river, mechanisms to switch on](../../figs/geomorph_app_delta_en.svg)
 
 Panels (a) and (b) are the plan and profile of the minimal configuration above: the sea is ordinary cells with
 an initial level, the offshore edge radiates long waves, and the channel is cut between dry non-erodible land.
@@ -172,7 +172,7 @@ pays off).
   hydrograph. Dilute systems (pyroclastic surges) are out of scope
   (debris_plan.md §5).
 
-![Setting up volcanic mass flows and lahars: equivalent fluid vs concentration-varying mixture, how to start](../../figs/geomorph_app_volcanic_en.png)
+![Setting up volcanic mass flows and lahars: equivalent fluid vs concentration-varying mixture, how to start](../../figs/geomorph_app_volcanic_en.svg)
 
 Panel (a) is the equivalent fluid of §3: a flow that exchanges nothing with the bed (its concentration does not
 change) stops and is fixed into the terrain. Panel (b) is a lahar: erosion and pore water along the path raise
@@ -208,7 +208,7 @@ avalanches and sediment density flows are the same "granular
 shallow-water flow", so the reuse rests on an identity of
 formulation, not on appearances.
 
-![Reading a dense snow avalanche through the sediment model: sediment containers in the language of snow](../../figs/geomorph_app_avalanche_en.png)
+![Reading a dense snow avalanche through the sediment model: sediment containers in the language of snow](../../figs/geomorph_app_avalanche_en.svg)
 
 Panel (a) places the reinterpretation of the table above on a slope section: z is the elevation including the
 snow surface, sd the entrainable snow on the path, z − sd the ground, and the fracture depth of the release zone
@@ -324,7 +324,7 @@ regardless of rank or thread count, so the difference between the two
 cases is exactly the facility's effect, cleanly separated from
 numerical noise.
 
-![Representing sabo facilities: place them with terrain and soil depth, compare runs with and without](../../figs/geomorph_app_sabo_en.png)
+![Representing sabo facilities: place them with terrain and soil depth, compare runs with and without](../../figs/geomorph_app_sabo_en.svg)
 
 Panel (a) is a sediment-retarding basin (an excavation in the terrain), (b) an impermeable check dam (dam body
 added to the terrain with sd = 0; filling → full → overtopping), and (c) the approximation of a permeable dam

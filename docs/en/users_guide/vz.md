@@ -31,7 +31,7 @@ the same soil, so they share column 1 (`vz_zone_col`) and differ only in the out
 read the same column 1 at their soil depths of 0.3, 0.8 and 1.5 m, so the
 differences in soil depth become differences in response.
 
-![Relation of the zone number raster, shared reference columns, soil depth and outlets in VZ](../../figs/vz_layout_en.png)
+![Relation of the zone number raster, shared reference columns, soil depth and outlets in VZ](../../figs/vz_layout_en.svg)
 
 This direct drainage is an approximation that **omits** the delay and the change
 of waveform by lateral subsurface flow. It does not mean that rainwater particles

@@ -63,7 +63,7 @@ $`\Delta\theta = s_y`$ とし、累積浸透深 $`F`$ は**現在の貯留** $`h
 $`K_{sv}`$・$`\psi_f`$ は土地利用に応じたマップで与えられ、$`K_{sv} = 0`$ の
 セルは不浸透(舗装)です。
 
-![Green-Ampt の浸透能と管路層の水頭](../figs/gwflow_models.png)
+![Green-Ampt の浸透能と管路層の水頭](../figs/gwflow_models.svg)
 
 **既定値の根拠。** $`K_{sv}`$ = 10 mm/h は Rawls らの土性別 Green-Ampt
 パラメータ[^rawls83]の砂壌土(10.9 mm/h)を丸めた値で、日本の森林土壌の

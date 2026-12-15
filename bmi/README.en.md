@@ -63,7 +63,7 @@ the end time.
 
 ### Python alternates computation and visualization
 
-![Control flow between Python and ENCflow through BMI](../docs/figs/bmi_control_en.png)
+![Control flow between Python and ENCflow through BMI](../docs/figs/bmi_control_en.svg)
 
 **Figure 1 — Control flow for computation and live visualization.** Python
 initializes the model and draws the initial state, then retrieves depth
@@ -161,7 +161,7 @@ returns an error (BMI_FAILURE). In Python:
 
 ### When external inputs take effect
 
-![Application timing and persistence of external BMI inputs](../docs/figs/bmi_exchange_en.png)
+![Application timing and persistence of external BMI inputs](../docs/figs/bmi_exchange_en.svg)
 
 **Figure 2 — When externally prepared values are applied.** Neither `get`
 nor `set` advances model time. `set` stages values, which are applied on
@@ -396,7 +396,7 @@ places a child on its parent).
   (they return BMI_FAILURE / NotImplementedError, as the BMI specification
   permits).
 
-![ENCflow cell addresses, BMI array ordering and map orientation](../docs/figs/bmi_arrays_en.png)
+![ENCflow cell addresses, BMI array ordering and map orientation](../docs/figs/bmi_arrays_en.svg)
 
 **Figure 3 — Following the same cell through internal addresses, arrays
 and a map.** The example has 4 columns and 3 rows; the numbers identify

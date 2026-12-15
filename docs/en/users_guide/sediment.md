@@ -223,7 +223,7 @@ regime of ripples and dunes (the lower regime) it overestimates the
 transport. The original form is `f_taupart = 2` ("Effective shear stress"
 below); `fluv_taufac` is a simple substitute with a fixed ratio.
 
-![Bedload formulas and equilibrium concentration](../../figs/sediment_laws_en.png)
+![Bedload formulas and equilibrium concentration](../../figs/sediment_laws_en.svg)
 
 Panel (a) shows the two formulas ($`\tau_{*c}`$ = 0.05); panel (b) is the
 equilibrium concentration of [the debris-flow page](massflow.md) §3.
@@ -850,7 +850,7 @@ With mixed grain sizes (f_bedmix), `susp_d50` is the size of class 1 and
 pickup is multiplied by the class-1 fraction of the exchange layer
 ([mixed grain sizes in §3](#mixed-grain-sizes-f_bedmix)).
 
-![Adaptation length of suspended sediment: distance to approach the equilibrium, L = q/(β w_f)](../../figs/sediment_adapt_en.png)
+![Adaptation length of suspended sediment: distance to approach the equilibrium, L = q/(β w_f)](../../figs/sediment_adapt_en.svg)
 
 Solving the exchange above in steady uniform flow, the concentration approaches the equilibrium $`C_{eq}/\beta`$
 over the distance $`L = q/(\beta w_f)`$ ($`q = hV`$) (panel (a); configurations 3

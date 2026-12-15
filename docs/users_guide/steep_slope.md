@@ -28,7 +28,7 @@ ENCflow は**水平座標** $`(x, y)`$ の等間隔ラスタで、**鉛直に測
    $`p_b = \rho g \cos\theta \cdot h\cos\theta = \rho g h\cos^2\theta`$($`\theta`$ は地盤の傾斜角)。
 2. **格子の間隔**: 格子は水平に等間隔で、地盤に沿う長さは $`\Delta x/\cos\theta`$。
 
-![1 次元の意味](../figs/steepslope_concept.png)
+![1 次元の意味](../figs/steepslope_concept.svg)
 
 底面の圧力は地盤に直角に働くので、水平面積あたりの水平成分は $`p_b\tan\theta = \rho g h\cos^2\theta\,\tan\theta`$
 です。これは斜面に沿う式の駆動力 $`\rho g\,(h\cos\theta)\sin\theta`$(地盤に沿う面積あたりの重力の
@@ -250,7 +250,7 @@ $`g/(1 + (\Delta z/\Delta s_k)^2)`$ を求めていました。勾配 $`G`$ の�
 ($`\alpha = 90°`$)では補正がかかりません(図 d)。辺の向きは格子の向きで決まるので、**同じ斜面でも
 格子の向きで有効重力が変わる偏り**でした(勾配 0.4 で 45° の辺 +7.4 %、横切る辺 +16 %)。
 
-![一様な斜面での辺の有効重力](../figs/steepslope_bias.png)
+![一様な斜面での辺の有効重力](../figs/steepslope_bias.svg)
 
 ### 2.6 水面の勾配の項の可変の重力(3。試作)
 
@@ -330,7 +330,7 @@ g_e = \frac{g}{1 + s_n^2 + s_t^2}
 - **接線成分 $`s_t`$** は、辺の両セルの勾配(§3.2 の minmod)の平均を辺の接線へ射影したもの。辺は接線
   方向の差分を持たないので、セルの勾配から補います。
 
-![どの辺にどのセルの地盤を使うか](../figs/steepslope_stencil.png)
+![どの辺にどのセルの地盤を使うか](../figs/steepslope_stencil.svg)
 
 **どの辺にどのセルを使うか**(図 b・c。$`c = (i, j)`$):
 

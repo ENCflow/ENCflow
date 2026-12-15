@@ -59,7 +59,7 @@ An idealised experiment without georeferencing: one reverse fault on a
 Read the inputs in three steps: **place the upper-edge centre → orient the
 plane with strike and dip → specify slip within the plane**.
 
-![fault2disp fault geometry: plan, cross-section and rake](../../docs/figs/fault_geometry_en.png)
+![fault2disp fault geometry: plan, cross-section and rake](../../docs/figs/fault_geometry_en.svg)
 
 **(a)** Blue point P is `x_top, y_top`. Half of `flength` extends in each strike
 direction; the plane dips to the right of the directed strike. **(b)** `dip`

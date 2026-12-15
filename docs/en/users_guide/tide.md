@@ -67,7 +67,7 @@ below dd is an error). Typically start around 1 m, and if the
 sensitivity of the flooding discharge to hsea0 is a concern, vary the
 value and check.
 
-![Tide time series and sea-cell section](../../figs/tide_section_en.png)
+![Tide time series and sea-cell section](../../figs/tide_section_en.svg)
 
 (a) shows the tival input example above, with linear interpolation and
 end values held outside the supplied range. (b) illustrates flooding at

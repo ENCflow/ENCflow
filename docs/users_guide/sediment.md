@@ -172,7 +172,7 @@ $`\tau_{*e} = \tau_*`$ とした形で、原典が平坦河床・反砂堆の領
 流砂量を大きめに見積もります。原典の形は `f_taupart = 2`(下の「有効掃流力」)で、
 `fluv_taufac` は比を一定とする簡略な代替です。
 
-![流砂量式と平衡濃度](../figs/sediment_laws.png)
+![流砂量式と平衡濃度](../figs/sediment_laws.svg)
 
 図 (a) が 2 つの流砂量式($`\tau_{*c}`$ = 0.05)、図 (b) は
 [土石流の解説](massflow.md) §3 の平衡濃度です。
@@ -632,7 +632,7 @@ w_f = \left[\sqrt{\frac{2}{3} + \frac{36\nu^2}{s g d^3}} - \sqrt{\frac{36\nu^2}{
 混合粒径(f_bedmix)では `susp_d50` は粒径階 1 の粒径で、巻き上げに交換層の粒径階 1 の割合を掛けます
 ([§3 の混合粒径](#混合粒径f_bedmix))。
 
-![浮遊砂の適応距離: 平衡濃度に近づく距離 L = q/(β w_f)](../figs/sediment_adapt.png)
+![浮遊砂の適応距離: 平衡濃度に近づく距離 L = q/(β w_f)](../figs/sediment_adapt.svg)
 
 上の交換式を定常・一様な流れで解くと、濃度は平衡濃度 $`C_{eq}/\beta`$ に向かって距離 $`L = q/(\beta w_f)`$
 ($`q = hV`$)で近づきます(図の (a)。[test/suspend](../../test/suspend/README.md) の構成 3・4 は、この減衰を離散化した予測と比べます)。

@@ -49,7 +49,7 @@ primer
 
 ## 2. Geometry of the ENC grid
 
-![Passage widths of the ENC grid and the cell-velocity reconstruction](../../figs/encgrid_geometry_en.png)
+![Passage widths of the ENC grid and the cell-velocity reconstruction](../../figs/encgrid_geometry_en.svg)
 
 Cell $`(i, j)`$ is joined by edges to its four axis neighbours and four
 diagonal neighbours $`k = 1\ldots 8`$. The edge length $`\Delta s_k`$ is

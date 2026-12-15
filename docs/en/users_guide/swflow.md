@@ -20,7 +20,7 @@ differences between the dynamic wave, local inertia, the diffusion wave
 and the kinematic wave are summarized in the primer
 [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md).
 
-![ENC grid and adaptive Runge-Kutta](../../figs/swflow_enc_en.png)
+![ENC grid and adaptive Runge-Kutta](../../figs/swflow_enc_en.svg)
 
 **(a) ENC grid.** Depth h and ground elevation z are at cell centres.
 Edges to the eight surrounding cells (four axis and four diagonal directions)

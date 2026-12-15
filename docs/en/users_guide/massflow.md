@@ -49,7 +49,7 @@ Kanako[^nakatani08] and Morpho2DH[^morpho2dh]: shallow water equations
 plus a granular resistance law plus an erosion/deposition law, without a
 separate sediment layer (within the scope of the [project policy](../policy.md)).
 
-![Single-layer mixture and its exchange with the bed: state of one cell, bookkeeping of the exchange, speed toward the equilibrium](../../figs/massflow_mixture_en.png)
+![Single-layer mixture and its exchange with the bed: state of one cell, bookkeeping of the exchange, speed toward the equilibrium](../../figs/massflow_mixture_en.svg)
 
 Panel (a) shows the state of one cell: the water $`h`$ and the solid column $`h_s`$ (solid volume as a
 thickness) move with one velocity, the friction depth is $`h_t`$ and the surface is $`z + h + h_s`$. Panel (b)
@@ -191,7 +191,7 @@ when comparing with μ–ξ values calibrated in RAMMS. Verification:
 steady one-dimensional ODE; the thickening on the arc, on minus off, is
 1.02 times the ODE value).
 
-![Behaviour of the mixture resistance laws: stopping slope vs concentration, speed vs grain size, curvature term](../../figs/massflow_resist_en.png)
+![Behaviour of the mixture resistance laws: stopping slope vs concentration, speed vs grain size, curvature term](../../figs/massflow_resist_en.svg)
 
 Panel (a) plots the slope at which the flow stops (and a resting mixture does not start),
 $`\tan\theta_y = a_y/g_e`$ from the yield decelerations of the table, against the concentration. Laws 1–3 rise
@@ -212,7 +212,7 @@ everything to the bed. This exchange does not erode the rock exposed after the
 mobile layer is stripped; rock erosion is handled by the debris-flow term of
 `f_rockinc` (`rock_kdb`; [landform change chapter](geomorph.md#rock-erosion-by-debris-flows-rock_kdb)).
 
-![Equilibrium concentration and bedload formulas](../../figs/sediment_laws_en.png)
+![Equilibrium concentration and bedload formulas](../../figs/sediment_laws_en.svg)
 
 Panel (b) is the equilibrium concentration $`C_\infty(\tan\theta)`$ of this
 section (φ = 35°, s = 1.65, C* = 0.6); panel (a) belongs to

@@ -93,7 +93,7 @@ developers; if you compute with the defaults, §1 and §6 are enough.
 
 ## 2. Mechanism -- diagonal links hand the flow to the side
 
-![Mechanism of the numerical diffusion by diagonal-edge fluxes](../../figs/diagdiff_mech_en.png)
+![Mechanism of the numerical diffusion by diagonal-edge fluxes](../../figs/diagdiff_mech_en.svg)
 
 *(a) Scalar, first-order upwind: even in a flow along $`x`$, the receiver (centre) takes 0.414 from straight upstream and 0.293 from each of the two diagonal upstream cells. This is an average of three points across the stream, and the profile is smoothed. (b) Link-wise MUSCL: diagonal links are also reconstructed along the diagonal, which puts the face value at the link midpoint (◇). For a crosswind-linear profile the weighted sum of the received values equals the central value, and the leading smoothing term vanishes. (c) Momentum control volumes (orange): for the axis edge (left) the flow-face upstream edge is on the same row, and the fluxes of the two diagonal links (dotted) crossing a lateral face cancel, so there is no crosswind exchange. For the diagonal edge (right) the flow-face upstream edge is one row to the side, and the upwind value of the inflow lateral face (the mean of two opposite-parity parallel links) is on the same row and the row on the other side, so crosswind differences are taken in.*
 
@@ -160,7 +160,7 @@ ratios to the theory are 0.93 to 1.05).
 
 ### 2.3 Dependence on the direction (comparison with the 4-neighbour grid and the two-link decomposition)
 
-![Dependence of the crosswind numerical diffusion coefficient on the direction](../../figs/diagdiff_angle_en.png)
+![Dependence of the crosswind numerical diffusion coefficient on the direction](../../figs/diagdiff_angle_en.svg)
 
 *(a) Crosswind numerical diffusion coefficient of first-order upwind with a uniform velocity (in units of $`u\Delta`$). φ is the angle from the nearest axis. The three scalar methods are the numerical values of Gaussian-blob advection in [wavefield_plan.md](../../wavefield_plan.md) §6.1 (in Japanese); the momentum points are the jet measurements of this page (developer.md §68.45, converted to the $`c`$ of $`D = c\,|u|\Delta`$). (b) Cross-stream profile after 50 s of a jet along an axis (initial centre velocity 1 m/s, width σ = 10 m, Δ = 1 m, frictionless).*
 
@@ -548,7 +548,7 @@ channels), check how the result depends on the grid.
 
 ### 4.4 Too little diffusion -- the diagonal sub-lattice (checkerboard) mode (found 2026-10-13, fixed 10-17)
 
-![Parity sub-lattices](../../figs/advscheme_parity_en.png)
+![Parity sub-lattices](../../figs/advscheme_parity_en.svg)
 
 *Parity sub-lattices (the figure of [advection_design.md](../../advection_design.md) §6, in Japanese). (a) Diagonal links (thin lines) connect only cells with the same parity of $`i + j`$ (same colour); axis links (thick grey) connect the two. (b) Diagonal circulations running in opposite directions on even cells (blue) and odd cells (orange). The axis-edge velocities average to zero on both sides, and the divergence is zero.*
 
