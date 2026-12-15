@@ -80,6 +80,8 @@
 #   フル回帰・MPI np=1,2,4・-fcheck=all・BMI 適合性と、上の実行時間の長い検定型の 5 ケースは、夜間の nightly.yml で回す
 #   逐次のジョブは、ビルドの前に直下の Makefile の一覧(SUBDIRS・TESTDIRS・SMPLDIRS)を make -n clean で確かめる(リポジトリに
 #   無いディレクトリがあると止まる。-n なので何も消さない。developer.md §10・§34.7)
+#   flang-syntax は、2 つ目のコンパイラ(LLVM flang 20)で src の全ファイルの構文と意味を検査する(コードは作らない。
+#   ランナーで 1 分ほど)。gfortran が通す OpenMP の指定の書き漏れを見つける(developer.md §8.2・§168.1・§172.4)
 name: CI
 
 on:
@@ -135,3 +137,69 @@ jobs:
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done
+
+  flang-syntax:
+    name: syntax and semantic check (LLVM flang)
+    # 2 つ目のコンパイラで src の全ファイルを読み、gfortran が通す書き漏れを見つける。gfortran は、schedule(dynamic) か
+    # schedule 句のない parallel do の DO ループの上下限だけに現れる変数を、default(none) の構文で shared に載せなくても
+    # 通すが、規格と flang はエラーにする(developer.md §8.2・§168.1)。構文と意味の検査だけで、コードは作らない。
+    # 実数の種別は既定のビルド(PREC = double)の gfortran と同じ(-fdefault-real-8 -fdefault-double-8)。
+    # m_parallel_mpi.f90 は、flang が Open MPI のモジュールを読めないので外す(同じ公開インターフェースの
+    # m_parallel_serial.f90 を読む。developer.md §2)。use 文と submodule の親から依存の順を作り、その順に読む
+    # (.mod を先に書かせるため。developer.md §172.4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install flang
+        run: sudo apt-get update && sudo apt-get install -y flang-20
+      - name: flang -fsyntax-only (src, PREC = double)
+        run: |
+          set -e
+          w="$RUNNER_TEMP/fsyntax"
+          mkdir -p "$w" && cp src/*.f90 "$w/" && rm "$w/m_parallel_mpi.f90" && cd "$w"
+          python3 - > order.txt <<'PY'
+          import glob, re, sys
+          defs, deps = {}, {}
+          for f in sorted(glob.glob("*.f90")):
+              d = deps.setdefault(f, set())
+              for line in open(f, encoding="utf-8", errors="replace"):
+                  s = line.split("!")[0].strip().lower()
+                  m = re.match(r"module\s+(\w+)$", s)
+                  if m and m.group(1) != "procedure":
+                      defs[m.group(1)] = f
+                  m = re.match(r"submodule\s*\(\s*(\w+)\s*(?::\s*(\w+))?\s*\)\s*(\w+)", s)
+                  if m:
+                      d.add(m.group(1))
+                      if m.group(2):
+                          d.add(m.group(1) + ":" + m.group(2))
+                      defs[m.group(1) + ":" + m.group(3)] = f
+                  m = re.match(r"use\s*(?:,\s*(?:non_)?intrinsic\s*::\s*|::\s*|\s)(\w+)", s)
+                  if m:
+                      d.add(m.group(1))
+          order, done = [], set()
+          def visit(f, path):
+              if f in done:
+                  return
+              if f in path:
+                  sys.exit("cycle: " + " -> ".join(path + (f,)))
+              for m in sorted(deps[f]):
+                  g = defs.get(m)
+                  if g and g != f:
+                      visit(g, path + (f,))
+              done.add(f)
+              order.append(f)
+          for f in sorted(deps):
+              visit(f, ())
+          print("\n".join(order))
+          PY
+          n=0
+          for f in $(cat order.txt); do
+            if ! flang-20 -fopenmp -fdefault-real-8 -fdefault-double-8 -fsyntax-only -w "$f" > flang.log 2>&1; then
+              grep -v 'OpenMP support in flang is still experimental' flang.log || true
+              echo "flang: errors in src/$f"
+              exit 1
+            fi
+            n=$((n + 1))
+          done
+          echo "flang: $n files passed the syntax and semantic check"

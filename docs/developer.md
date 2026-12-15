@@ -48,7 +48,7 @@
 ### 並列化と配列の確保範囲(帯分割・窓)
 
 - 現行: [§11](developer/011.md)(分割実装の基準)と [§79](developer/079.md)〜[§83](developer/083.md)(行窓・列の確保範囲・全域配列の窓化・入力の窓読み・save/restore)。利用者向けは [並列実行](users_guide/parallel.md)
-- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)・[§168](developer/168.md)(parallel 構文の default(none)。gfortran と flang で要求する変数の違い、旧互換 STG の既知の漏れ)・[§172.2](developer/172.md)(reference を持たない検定型の Run_MPI.sh で、逐次の結果との不一致を既定のビルドでは不合格に。test/Scripts/serial_cmp.sh)
+- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)・[§168](developer/168.md)(parallel 構文の default(none)。gfortran と flang で要求する変数の違い、旧互換 STG の既知の漏れ)・[§172.2](developer/172.md)(reference を持たない検定型の Run_MPI.sh で、逐次の結果との不一致を既定のビルドでは不合格に。test/Scripts/serial_cmp.sh)・[§172.4](developer/172.md)(CI に LLVM flang の構文と意味の検査 flang-syntax を足す。gfortran が通す shared の書き漏れを見つける)
 
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
