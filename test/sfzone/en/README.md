@@ -236,8 +236,9 @@ $`V_{\mathrm{ext,VZ}}`$, and a deviation within the budget of the non-linear res
 `sfm_zone.csv` (every 600 s; every 3600 s for steady and et_steady), and $`t_{\mathrm{end}}`$ is the last record. Unless stated
 otherwise, a relative difference is the maximum over all records and all zones.
 
-**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared
-with the number at the same position in `reference/Log.txt`. All columns are compared, including column 6 (Runge). With $`a`$ the
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `Log.txt` and `sfm_zone.csv` of
+`result/` is compared with the number at the same position in the same file of `reference/`. All columns are compared, including
+column 6 of `Log.txt` (Runge) and the budget residual `residual` of `sfm_zone.csv`. With $`a`$ the
 computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of the number, `ULP=0` and `RTOL=0` require every
 number to agree in all digits. When `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable.
 
@@ -245,7 +246,7 @@ number to agree in all digits. When `param.txt` differs from `reference/param.tx
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`sfm_zone.csv` is not compared (the same treatment as test/vzcol and test/vzzone). Its contents are checked by items 2–12.
+The contents of `sfm_zone.csv` are also checked by items 2–12.
 
 **2. Analytical properties of the base run** (`Check_sfzone.py base`). (0) The zone input agrees with the area × the accumulated
 ground rainfall (made in Python by the rule that updates the rain table every 60 s). (1) The storage of zone 2 agrees with the
@@ -360,12 +361,12 @@ outvz with `list_sfm_zone: an outlet cell is a VZ cell`.
 \max_k \left| S_{\mathrm{total}} - S_{\mathrm{total}}(0) - R + \frac{V_{\mathrm{ext,VZ}}}{N A} \right| < 2\times10^{-12} + 10^{-11} \times 43200\ \mathrm{s}
 ```
 
-`Run_MPI.sh N` compares `Log.txt` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with the serial
-reference under the same condition (ULP = 0), applies item 2, and compares `sfm_zone.csv` byte for byte with a 1-rank run of the
-same binary. It runs avg, strictfail (all ranks must stop together), save and restart, lag, et, ic, icmap, mosaic, overlap and outvz
-with MPI and applies their checks, and also compares the outputs of lag, et and ic, and `sfm.dat` saved in the middle of a
-synchronisation interval (psync and lag with 60 s), byte for byte with a 1-rank run. bflow, dflt, nok, the check of sync, steady,
-et_steady, ic2, icbad and pbig are not run with MPI.
+`Run_MPI.sh N` compares `Log.txt` and `sfm_zone.csv` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with
+the serial reference under the same condition (ULP = 0), applies item 2, and also compares `sfm_zone.csv` byte for byte with a
+1-rank run of the same binary. It runs avg, strictfail (all ranks must stop together), save and restart, lag, et, ic, icmap,
+mosaic, overlap and outvz with MPI and applies their checks, and also compares the outputs of lag, et and ic, and `sfm.dat` saved
+in the middle of a synchronisation interval (psync and lag with 60 s), byte for byte with a 1-rank run. bflow, dflt, nok, the
+check of sync, steady, et_steady, ic2, icbad and pbig are not run with MPI.
 
 ## Results
 
@@ -390,7 +391,7 @@ probes in 12) and items that check a stop are not shown.
 
 | Item | Checked value | Tolerance |
 |---|---|---|
-| 1. Reference (Log.txt) | All numbers agree (identical) | ULP = 0 |
+| 1. Reference (Log.txt, sfm_zone.csv) | All numbers agree (identical) | ULP = 0 |
 | 2(0) Zone input | Relative 1.9e-14 | 1e-12 |
 | 2(1) Zone 2 − exact linear-reservoir solution | Relative 3.15e-7 | 1e-6 |
 | 2(2) Zones 1, 3 − RK4 (storage, runoff rate) | 4.28e-8, 7.13e-8; 4.35e-8, 1.09e-7 | 1e-5, 2e-5 |
@@ -465,14 +466,14 @@ probes in 12) and items that check a stop are not shown.
   recovery of the interception storage (by evapotranspiration) is not checked here (ic does not use evapotranspiration).
 - The combination with VZ checks only that the storage function side does not change and the overall ledger. The VZ columns
   themselves are checked by [test/vzcol](../../vzcol/en/README.md) and [test/vzzone](../../vzzone/en/README.md).
-- The regression compares only `Log.txt`. The CSV is checked by the analytical items 2–12 and by the byte comparison with a 1-rank
-  run in `Run_MPI.sh`.
+- The regression compares `Log.txt` and `sfm_zone.csv`. The contents of the CSV are also checked by the analytical items 2–12 and
+  by the byte comparison with a 1-rank run in `Run_MPI.sh`.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (34 runs and the checks take under 10 s); compares Log.txt with the reference (ULP = 0) and applies items 2–12
+./Run.sh            # serial (34 runs and the checks take under 10 s); compares Log.txt and sfm_zone.csv with the reference (ULP = 0) and applies items 2–12
 ./Run_MPI.sh 2      # MPI (N ranks; N ≤ 4 because there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
@@ -491,7 +492,7 @@ outputs (a check not included in `Run.sh`; developer.md §106.4).
 | `data_sfzone/` | Domain (`mask.txt`), zone numbers (`zone.txt`, `zone_mosaic.txt`), rainfall map (`prmap.txt`), baseflow of zone 3 (`base3.txt`), maps of the interception ratios (`icfill.txt`, `icfull.txt`), VZ zones (`vzzone_mosaic.txt`, `vzzone_overlap.txt`) |
 | `Run.sh`, `Run_MPI.sh` | Runs, comparison with the reference (item 1) and items 2–12 |
 | `Check_sfzone.py` | Items 2–5, dflt in 6, 7–12 (standard library only) |
-| `reference/` | `Log.txt` and `param.txt` to compare with, the build record (`env/`), and `sfm_zone.csv`, which is not compared (values of an `-Ofast` build, `make OPT=fast`) |
+| `reference/` | `Log.txt`, `sfm_zone.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1–3 (the reference solutions are computed with the functions of `Check_sfzone.py`, and Figure 3 runs the check functions to collect the values) |
 | `result/`, `result_<configuration>/` | Results (`Log.txt`, `sfm_zone.csv` and the probes of the receiving cells `probes/`; also `evap.csv` for et and `vz_zone.csv` for mosaic) |
 | `Screen_<configuration>.log` | Screen output per configuration (read by the checks of stops and displays in items 3, 6, 7, 10 and 12) |
@@ -499,7 +500,7 @@ outputs (a check not included in `Run.sh`; developer.md §106.4).
 ## Related documents
 
 - [Storage function runoff of zones](../../../docs/en/users_guide/sfm.md) — tank, lag time, evapotranspiration, separation of effective rainfall, rainfall handling, outlets, baseflow, synchronisation, output
-- developer.md §106.3 (implementation), §106.4 (verification), §106.6 (lag time), §106.7 (evapotranspiration), §106.8 (separation of effective rainfall), §87.3 (scope of the reference comparison)
+- developer.md §106.3 (implementation), §106.4 (verification), §106.6 (lag time), §106.7 (evapotranspiration), §106.8 (separation of effective rainfall), §172.8 (scope of the reference comparison)
 - [test/vzzone](../../vzzone/en/README.md) — on the same grid and rain, checks the zones, outlets, rainfall handling and baseflow of VZ runoff
 - [examples/source_area](../../../examples/source_area/en/README.md) — an example on a real mountain catchment that compares tanks with a lateral-flow computation and VZ runoff
 

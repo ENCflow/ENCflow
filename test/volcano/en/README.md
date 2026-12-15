@@ -273,7 +273,8 @@ python3 Fig.py      # Figures 1–3 into figs/ (python3 Fig.py en writes the Eng
 
 There is no comparison with a reference. `Check_volcano.py` decides pass or fail. `Run.sh` copies the final states to
 `save_serial/` and `save_ty_serial/`, and `Run_MPI.sh` compares the MPI `save/state.dat` and `save_ty/state.dat` byte
-for byte with these serial results (a mismatch only prints a warning; `Check_volcano.py` decides pass or fail).
+for byte with these serial results (in the default build a mismatch fails the run; in a `make OPT=fast` build it only
+warns; developer.md §172.2).
 
 | File | Contents |
 |---|---|

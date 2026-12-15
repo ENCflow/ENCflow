@@ -37,7 +37,12 @@ quantities that cross a threshold (counts of limiter events such as the
 supply limiter, iteration counts, the Runge column of Log.txt), the size
 of residuals near zero and of differences between two runs, and the
 results of computations that are sensitive to rounding (the Limitations
-section of the README of those cases) change. The reference
+section of the README of those cases) change. For many of the
+check-type cases without a reference, `Run_MPI.sh` also compares byte by
+byte with the serial results that a previous `Run.sh` leaves
+(`*_serial/`), and in the default build a difference fails the run
+(build the serial and the MPI executables with the same OPT;
+developer.md §172.2). The reference
 is updated (`-u`) only after a person has checked that the results are
 right; a mismatch is diagnosed and reported (the absolute rule in
 CLAUDE.md).

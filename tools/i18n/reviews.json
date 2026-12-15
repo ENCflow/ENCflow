@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "1da3a2d6bdfce4a2e067772233d0cce8b5e760ddaaa14ca42ce91ffe00d0f0d5",
-      "target_sha256": "530102df7e315728c3bd2faa34371063cce871623dac5a414a3d93a649bfd4a7",
-      "reviewer": "Claude (Claude Code session; merge of main into this branch: each file is this branch's reviewed version plus exactly the hunks of main's reviewed version, the same changed lines in the Japanese and the English file (checked by script); the places where the two sides' changes meet were read in both languages; unchanged text not re-read)",
+      "source_sha256": "c6b8244f13c86dd5e9b340c304d11b6ee365ca0f7df539b73c203b4fd7b6e4d7",
+      "target_sha256": "81a09e2c5a0926b892ddd01ffecfa59343f026046cfed1434539340ca0a70cb6",
+      "reviewer": "Claude (Claude Code session; the changed sentence of the troubleshooting passage (on glibc 2.43, test/vzcol and test/vzzone FAIL with diff 1 quanta in Log.txt, and differences of relative 1e-13 or less amount to many quanta in the 16-digit CSV files; test/wave passes) compared in Japanese and English by the assistant; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -446,11 +446,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "c7123a61f31e1570a4b5292203e48b67ba9ef2311f1129ace88558b91aeb9221",
-      "target_sha256": "8ffb730547cef37e61f34a17e200b326201e107548daf33c956d3da1ad593263",
-      "reviewer": "Claude (Claude Code session; default build (OPT=strict), exact comparison and troubleshooting of last-digit FAILs: the changed hunks of the Japanese and English files read side by side by the assistant, sentence by sentence; unchanged text not re-read)",
+      "source_sha256": "3879c94e6888b2954bf3364d44a4ce0d339c6b18790873a42b1f6fe45798e28d",
+      "target_sha256": "2810d7c6a8435be037f8deaee35ebb3070768d6360a01230fa0bd814b760bc75",
+      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg, in both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/params_index.md",
@@ -5252,20 +5252,20 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "0d8aa7659679188348efaac6784ed5835c094ca0221c7820c4987eb5742ef71d",
-      "target_sha256": "ad2dae66b2d3a33edfcc7a220c0467adda93d8370eb31c3f8288ed44163e908b",
-      "reviewer": "Claude (Claude Code session; merge of main into this branch: each file is this branch's reviewed version plus exactly the hunks of main's reviewed version, the same changed lines in the Japanese and the English file (checked by script); the places where the two sides' changes meet were read in both languages; unchanged text not re-read)",
+      "source_sha256": "2713b270a999a795150109d10bcdb5a5b0d069bc39f09e9a15c3e4194d945bbe",
+      "target_sha256": "dd38d1e9dbc1220b5e799b3947ff5837f2ca480637ad828ac9378fc8d3e52130",
+      "reviewer": "Claude (Claude Code session; one sentence added to both files (Run_MPI.sh also compares with the serial results and fails on a difference in the default build): the added Japanese and English sentences compared side by side; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/avalanche/README.md",
       "target": "test/avalanche/en/README.md",
-      "source_sha256": "e150607bbe52369b3681b34d4bf24e18adf026de5c5b48ac750a89dea5716eee",
-      "target_sha256": "c617d0184a1545b91a7ed55b3c07a1e411d5aafc947b8ee3497ace4f40cd8e25",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "49770e9f2a3c1f5a9c1f8d58c971a3c8f007030e2009d59faa30afdaaaf6427d",
+      "target_sha256": "be6a24c6df70c0ef0a018c0b7ab57756573e13d4db5af0bc3a9abb6edbb715a7",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/avalanche/figs/avalanche.png",
@@ -5486,11 +5486,11 @@
     {
       "source": "test/bedslide/README.md",
       "target": "test/bedslide/en/README.md",
-      "source_sha256": "7bac627c18d9574b71b250e592d4aee06279abbb0462aa0b18f60d43de4da297",
-      "target_sha256": "54a596413c512c11884d76db57f849646dbf9f8e511ecacdc165c94114d435fc",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "7675d7517e894fc21c08e7a3be898d3999b4c3fe2a02235e955056ac1cb4228e",
+      "target_sha256": "87446b87fafb7c396672cc095637bf2f22b229be9bd96e0c2623676d61d1ba51",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/bedslide/figs/bench.png",
@@ -5621,11 +5621,11 @@
     {
       "source": "test/bldgdebris/README.md",
       "target": "test/bldgdebris/en/README.md",
-      "source_sha256": "d1ec9ee7e0626bda9e3a934495486791bdcdd2cc996f939193bf1b06683eab34",
-      "target_sha256": "b5797f828926b36b01693bb003986d5ffb231a762e60ac8ac464ac1393412551",
-      "reviewer": "Claude (Claude Code session; added check (6), the byte comparison of 1 rank and N ranks in Run_MPI.sh, with the summary, results, limitations and how-to-run text including the nightly CI; both versions compared)",
+      "source_sha256": "dcdd40f334e8fa910dab75e8ba121ece37b8eca5094f564793751c84ddc2f39f",
+      "target_sha256": "6608c0883e565afdece29ae10698cc98d6643b3b4c5446004d239c9ff072fa60",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/bldgdebris/figs/bldgdebris.png",
@@ -6152,11 +6152,11 @@
     {
       "source": "test/curvature/README.md",
       "target": "test/curvature/en/README.md",
-      "source_sha256": "ef33f4f8c613df60fe19685519deebef4b5752a3f021d46edca80b0d68603238",
-      "target_sha256": "b602f23241a37d15fad29cd3e6eb993eb1f0afe9dbfc9fcfec25f1749031f07c",
-      "reviewer": "Claude (Claude Code session; neighbour row of the setup table and the limitation on 8 directions updated, on top of the items 3/4 change; both files compared)",
+      "source_sha256": "7f051309df497db1403540ff80299b792d9d42c1a5e71f9c119a22b9876ebd3d",
+      "target_sha256": "5b717ebf2af1089244b806b25021e44275771977d4d37f914599381cc12767cd",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/curvature/figs/profile.png",
@@ -6269,9 +6269,9 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "4604ae5b537c864bd8bef25aba81c6ddb6553d7a701680e2615de338360dd29c",
-      "target_sha256": "39eaa011519b522e4b5890585058438df0f1d222aa34f2d1fed0a199343e9345",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "372e4c3c2a0a75fff725d5b3afadbb3fc96f7b32c5d46375dba58709580c56e2",
+      "target_sha256": "f397a2689c8e5297da78f05f7cacb18b3d538f05feb46a7ae021038a9dd9757b",
+      "reviewer": "Claude (Claude Code session; the changed lines of the Japanese and English files compared: the same statement (the r3-r1 bed difference of check 5 is not judged in the fast build), numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -6314,11 +6314,11 @@
     {
       "source": "test/dbonset/README.md",
       "target": "test/dbonset/en/README.md",
-      "source_sha256": "0973db817e0300c365b957634f97902e72f7150d49f68dc341ed54dc5ab0d91c",
-      "target_sha256": "642e5b4d635d8b937390b9453104f53ebe092a4720ef5fa9e2383391d409a2fd",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "b494b3140d0377974fa4c4e9cf2e9cd5916f9f86ff073b44bcec2f1126c8b082",
+      "target_sha256": "b935fc5c9cb531e4ee74d6dc03c58282827cfbf12de148b84da53991e261e99d",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/dbonset/figs/result.png",
@@ -6368,11 +6368,11 @@
     {
       "source": "test/dbslope/README.md",
       "target": "test/dbslope/en/README.md",
-      "source_sha256": "afc2fbe52e15f8db51e72ba9b660e3da722a1f16817e8f631fef08fa34fe73d7",
-      "target_sha256": "097cf7b9f0fcd4cab2c715c5af2c26f03331040c8b00177b383b73d5da74f1e2",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the pass criteria compared with the check scripts, the numbers in the results traced to the run log or to the subagent's scripts for derived values, and the figures compared side by side)",
+      "source_sha256": "ea3f5148c317b0405f35a73b4cd80c3daa5e57443700889e8b5a6e3b18b49b56",
+      "target_sha256": "1224aa61438d409a70fa7821f29732cf89ee89c9b122b65c6084ce9c93c1ba69",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/dbslope/figs/result.png",
@@ -6395,11 +6395,11 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "c03c4084bc18217ed96fc21c95c638c90733f7c9a0f0340bd84c59c565a7dc38",
-      "target_sha256": "47585d0b0f90731fd6f4659d6b0274165b3a1c3364e1e5dbc471dd335ecd8cf6",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "9de8b36a17d4245e0285998a1eba1124acdf59926b390c9f1059e32b0568a7e7",
+      "target_sha256": "a62900de063ce4aa0f520884c8c1384cbe1e3cf7eb74eccff61960e561e5f8b2",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/debris/figs/eq.png",
@@ -6512,11 +6512,11 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "bec23728978eb50ba39e3208a223a45c6c7620919f892649f78e903bc7273be0",
-      "target_sha256": "7260f9888cb6b572471d61bfbdd550b2821b146bcb35bc2c8bae2c44e4ae8f9f",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "44ff33c1b754113fb05cd4708b313d179232d98878ea2a8cc898f44f792acf03",
+      "target_sha256": "a70a76a3bc3e8defb8f061f798cb8c74a329c03154c8102d1fd6caaa7abe8e60",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/driftwood/figs/driftwood.png",
@@ -7016,11 +7016,11 @@
     {
       "source": "test/gwdefault/README.md",
       "target": "test/gwdefault/en/README.md",
-      "source_sha256": "c47f29fce8519f8c03ce415232378a0e94306e38fc07faeef6a388862ef519a8",
-      "target_sha256": "065f98acea55d76169021d5c2f62524a8abf53daec5353165c5db8340b534743",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "eb9b147046cdd289428b06a1605d9238eb978069fdc5f6d46a4f32d2d98d731e",
+      "target_sha256": "317b6b6577807ea5d0cc867c4bc7a34a67f36308b63d42ca4aac22b095e5f28a",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/gwdefault/figs/result.png",
@@ -7340,11 +7340,11 @@
     {
       "source": "test/icevap/README.md",
       "target": "test/icevap/en/README.md",
-      "source_sha256": "99e7da8381c12cdf14056b961b0bf8219883dfb3ef6a2e188279dc8177eeb9ab",
-      "target_sha256": "7c91f887876cb041ed176fc4bc4fd543f246e3d59067993c698ef380256f3059",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "1d9a7d47cce197a52b773db335b945f765798ea3c48dfa5a1bd774a19d1a7a0c",
+      "target_sha256": "c4e74acfa00eee0b55fc9a2d69f5aac2a01eca191c5ad56d2107954312f00a9c",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/icevap/figs/result.png",
@@ -7421,11 +7421,11 @@
     {
       "source": "test/lava/README.md",
       "target": "test/lava/en/README.md",
-      "source_sha256": "af7c6c354b4bd5bf342c6a05710a873fa23d1ed1e43a24216080e5c67ea10f96",
-      "target_sha256": "d206d56e3dc8eecad2ff8f57d6dbf1516d26bdeb7e50bf8e49c2ff9b66ceaa82",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "2e50a91681cceddddcc25087cd0a81254270dfe834bfd0ab0751aa79a29c19df",
+      "target_sha256": "ea4dcf30676d7d3ce1e73cc7dd4ff03dcef23c9a1a58037c201133230ff637df",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/lava/figs/chan.png",
@@ -7853,9 +7853,9 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "934c8c1e8c3ae7f0055f7c5fa7237dec076771f58147db9346936a073fbfef05",
-      "target_sha256": "e379ed5563723f5b18515cef2f15f8e9860c1dad11ac3c5805d968b489702621",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "97784c9e716622c6943672e634e3efb62839fe488e0c20ff1de32c16167eb6fe",
+      "target_sha256": "9e670a60efa4c122b26d66ff8d3f6f41293a63c26c0bd0ff5f530ecce4c71496",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -8267,11 +8267,11 @@
     {
       "source": "test/sfzone/README.md",
       "target": "test/sfzone/en/README.md",
-      "source_sha256": "04712409ab0887b829c5644b516de3e66ca106cc68c5e3eb893990d31369a457",
-      "target_sha256": "4feddebafb146ccda70cd9ebf9a1c511cf36b359e9a4a49ff04173b6191556a3",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "dc0f3d60f2f87dce1cc753d69ae0876ed1c5d0bb79c927103dd1e91fdb50f577",
+      "target_sha256": "acb71c4c03ddebb7815620f693e868d06e68b7dc7769a3240486070d1e6029e9",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/sfzone/figs/result.png",
@@ -8303,11 +8303,11 @@
     {
       "source": "test/slide/README.md",
       "target": "test/slide/en/README.md",
-      "source_sha256": "229352bf725002f53eebf1238986005987db29af1da47761e19b3d8e8f785eed",
-      "target_sha256": "2a2a64d3c4f0c89f530709d4435142d844dcea6add127fe6dd9806f6caf215e5",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "a84c2d1fbfa3a4a8ef02c1656b10117fd4794c88552c55e18c21238cc921be63",
+      "target_sha256": "01153a8df2b72bcd7c35395f4da253e29da47eeeba03ab3a5f29520c4e9c90a6",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/slide/figs/fslide.png",
@@ -8375,11 +8375,11 @@
     {
       "source": "test/slopefric/README.md",
       "target": "test/slopefric/en/README.md",
-      "source_sha256": "2595a21dfffdbc45f2a0461f642598d1be72a964475ef2573c32449753e407f0",
-      "target_sha256": "960e23a2228d3c1e8354d7361ef765c111487eea7ee2371194da7687cb87b673",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "6824baa5bfed0ee718f41dfa1c3a8ddea77d8f3392d6dc8c147a8de42a240783",
+      "target_sha256": "1871f16c47f58768184e34da2e7e9356bba4b8197c5c1019f60e107a53b78b9f",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/slopefric/figs/result.png",
@@ -8609,11 +8609,11 @@
     {
       "source": "test/steepwave/README.md",
       "target": "test/steepwave/en/README.md",
-      "source_sha256": "f29253fb9f5160c384ab88dee358b9be95d01de53f59ea17d0e250f308faa3e2",
-      "target_sha256": "4c4f733e838c080d820075e1fe25999563479bf4cece4fa0787321be2404e0eb",
-      "reviewer": "Claude (Claude Code session; the new result item on the dependence of the hump heights of bump on the time step and the grid spacing, the new item of the limits on check 3 with the time centering, and the related documents compared sentence by sentence with the Japanese master; numbers cross-checked)",
+      "source_sha256": "191987cf28773d9d9886e8bf2f0a90d8713945b386074443e8b9fa0d4b496649",
+      "target_sha256": "4ec434c55a8409c96655f9776dd6095505a68e845c6829d96132ebf7e4752bd5",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/steepwave/figs/result.png",
@@ -8753,11 +8753,11 @@
     {
       "source": "test/swi/README.md",
       "target": "test/swi/en/README.md",
-      "source_sha256": "002df54eb616eab14eca4900dbe37b8bb28c1edd9b003f6983a94763b491a32d",
-      "target_sha256": "3d73d700d7d0aa8c2dcd6d3a20e40d5d41bd7bcb5799162d30211fac25b79cbe",
-      "reviewer": "README written by a Claude subagent; numbers traced to logs and re-run scripts, figures and both languages compared by the main session",
+      "source_sha256": "f4de21c97eefad93a1f8c78d4c18c25b5552a8451d6ddc366e236f09201ddb8d",
+      "target_sha256": "90c4428cfcf45b54c521c8fbf2fe7a2f0e3741481facd2977f4e1767c29219fe",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/swi/figs/setup.png",
@@ -8951,11 +8951,11 @@
     {
       "source": "test/vchannel/README.md",
       "target": "test/vchannel/en/README.md",
-      "source_sha256": "35983302c2ea2647cc5cf9e09d85dad2ca149809c156f54292c03386137a8f4b",
-      "target_sha256": "0d7eec3adbb6d7c162556eb8d90b5fa668b17fbce1c6d65a4ac66ddd4953dc2c",
-      "reviewer": "Claude (Claude Code session; README rewritten by a Claude subagent in the layout of developer.md §35.19 and reviewed by the main session: heading, formula, table, figure, footnote and number parity of the English mirror checked by script, the numbers in the pass criteria and results traced to the check script and the run log with the derived values spot-checked, and the run-time lines corrected to the measured CPU time)",
+      "source_sha256": "560e1be21d5e2dfd7cfd0ce6f931dba0a00df355e61cb177784da1876cce17da",
+      "target_sha256": "ab3eb8d4a93abf6223246ca410697873f9378f9511f0c06f12dcd22e44abd215",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/vchannel/figs/result.png",
@@ -8987,11 +8987,11 @@
     {
       "source": "test/volcano/README.md",
       "target": "test/volcano/en/README.md",
-      "source_sha256": "61ff0426afcc61e4a99187a9769c8a3d3a563d4c3428452bd885a9b9b1915afd",
-      "target_sha256": "da8c2a03317f8adce8bfe99e6df858f4e8f8ea644b815fe1fb2e36199deb43a3",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "93c447d86b1d2adad68861f9f31de5b822d2806b6932be2b09dfc1fdfd1e003d",
+      "target_sha256": "00d0badff1de7c0dc186641958ca0ae43e5b3734fd305b2aaa9e98f1b1df9c31",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the same statement (in the default build a mismatch with the serial result fails Run_MPI.sh, in a make OPT=fast build it only warns), identifiers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/volcano/figs/setup.png",
@@ -9050,11 +9050,11 @@
     {
       "source": "test/vzcol/README.md",
       "target": "test/vzcol/en/README.md",
-      "source_sha256": "e254b6ce8547f63a3e3f591fa06a87b7698e6e982a5a99407bdfa07a04252e32",
-      "target_sha256": "01d4dd9c87d3b6b00a121a897364a499ffd85f20d45d170f2823b3fafd98b8f4",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "0af2316d5ea8e9a8f50f1d95cf0a8ac25dc82082ab6cf01a00047f237b4dc558",
+      "target_sha256": "139e49c52a338a2b1624b22dbcfe271b0dc0f295624c283d61a7190f8a54bcaa",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/vzcol/figs/result.png",
@@ -9086,11 +9086,11 @@
     {
       "source": "test/vzzone/README.md",
       "target": "test/vzzone/en/README.md",
-      "source_sha256": "0fc97e3c2319e3811409918e1084eae5fa6b17bc30a9df0d4d2c0b3fcc1cb321",
-      "target_sha256": "5631b68f279d2b5d702a40a5a73ecf2dfe7b9e1baf7b536279afa63ea8098892",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "3b828911e6f4fef1b5e3e56eca332c0b7765fc05236bcc4dcf02c06ea0483be4",
+      "target_sha256": "ac70dd934afee1e12ee3dae9264a400cc165621e5e3cae4ede5b537e4a555080",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/vzzone/figs/result.png",
@@ -9401,11 +9401,11 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "0c75c68468ca41e7cd8ed28df988ede6c94d491342415d6fb3fa333abc1d28ce",
-      "target_sha256": "e85255132a3a231cfb755bf65dfdbcbdb87d0bca2d536a76f5f3b46a5a5c4e0a",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "d737a934780f642476d8a2f61302fd9797fbbfc88e6dbe421de30cba6f64322d",
+      "target_sha256": "f9ac80da53c57ef7e13c0398225409ebdb2675893c505ec1812e648337bbd0bc",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers the CSV files (item 1, the Run_MPI.sh paragraph, the results table, the run comments, the reference/ row, the limitations and the related documents), with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/wfcurrent/figs/result_current.png",
@@ -9482,9 +9482,9 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "c73b02ecd1ee3e7fbbc0e578304eab71f8132b959dce2e164875d92c24b97b9d",
-      "target_sha256": "0ce19c104bacdfcd32c3802adfc8b0ac15339f0a06ce58ac2a862f5d95c8dcc9",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "0040ac8b280ad8d0a9fe35b5ee7f19c4a4b428ef075027af595879dae58dca84",
+      "target_sha256": "90493ae823ff443b833ad8f22ca38a9a3d781e5fa0b281a947ec6d3218e0e23d",
+      "reviewer": "Claude (Claude Code session; the changed sentences of the Japanese and English files, joined across the re-wrapped lines, compared sentence by sentence by the assistant: the reference comparison now also covers wavefield.csv (item 1, the results table, the reference/ row, the limitation on the wave ledger) and the count of invalid settings is corrected from 6 to 7, with the same file names, column names, numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },

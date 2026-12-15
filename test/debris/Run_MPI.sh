@@ -6,6 +6,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
@@ -20,8 +21,7 @@ if [ -d save_serial ]; then
     if cmp -s save/state.dat save_serial/state.dat; then
         echo "=== state.dat is bit-identical to the serial result (save_serial) ==="
     else
-        echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
-        echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
+        serial_mismatch "save/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
@@ -37,7 +37,7 @@ if [ -d save_eg_serial ]; then
     if cmp -s save_eg/state.dat save_eg_serial/state.dat; then
         echo "=== 江頭則: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_eg/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_eg/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_eg_serial not found (run ./Run.sh first)" >&2
@@ -53,7 +53,7 @@ if [ -d save_tk_serial ]; then
     if cmp -s save_tk/state.dat save_tk_serial/state.dat; then
         echo "=== 高橋・中川則: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_tk/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_tk/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_tk_serial not found (run ./Run.sh first)" >&2
@@ -69,7 +69,7 @@ if [ -d save_tkwet_serial ]; then
     if cmp -s save_tkwet/state.dat save_tkwet_serial/state.dat; then
         echo "=== 間隙水連行: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_tkwet/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_tkwet/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_tkwet_serial not found (run ./Run.sh first)" >&2
@@ -77,7 +77,7 @@ fi
 
 # 構成5: 構成1 + 掃流砂(土石流 E-D の後のハロ交換の回帰検定。developer.md §28.13)。
 # 同じ MPI ビルドの np = 1 とのバイト一致を合否にする(ビルド内のランク数不変。
-# 逐次ビルドとの比較は他の構成と同じく警告)
+# 逐次の結果との比較は他の構成と同じ。既定のビルドでは不一致を不合格にする。serial_cmp.sh)
 python3 "$sdir/make_fluv.py" > z_fluv.txt || exit 1
 set -o pipefail
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_fluv.txt | tee -a Screen.log || exit 1
@@ -105,7 +105,7 @@ if [ -d save_fluv_serial ]; then
     if cmp -s save_fluv/state.dat save_fluv_serial/state.dat; then
         echo "=== 掃流砂の併用: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_fluv/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_fluv/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_fluv_serial not found (run ./Run.sh first)" >&2
@@ -121,7 +121,7 @@ if [ -d save_gw_serial ]; then
     if cmp -s save_gw/state.dat save_gw_serial/state.dat; then
         echo "=== 地下水計算と併用する間隙水: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_gw/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_gw/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_gw_serial not found (run ./Run.sh first)" >&2
@@ -138,7 +138,7 @@ if [ -d save_gw3_serial ]; then
     if cmp -s save_gw3/state.dat save_gw3_serial/state.dat; then
         echo "=== 保持水の授受と初期地下水: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_gw3/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_gw3/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_gw3_serial not found (run ./Run.sh first)" >&2
@@ -155,7 +155,7 @@ if [ -d save_eq_serial ]; then
     if cmp -s save_eq/state.dat save_eq_serial/state.dat; then
         echo "=== 斜面等流の平衡濃度: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save_eq/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_eq/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_eq_serial not found (run ./Run.sh first)" >&2
@@ -171,7 +171,7 @@ for c in $(python3 "$sdir/make_tk.py" list); do
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
             echo "=== $c: state.dat は逐次結果とビット一致 ==="
         else
-            echo "警告: save_$c/state.dat が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_$c/state.dat" || rc=1
         fi
     else
         echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2

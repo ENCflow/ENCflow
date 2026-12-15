@@ -314,8 +314,8 @@ python3 Fig.py    # figures in figs/ (python3 Fig.py en writes the English versi
 
 Pass or fail is decided by the three checks of `Check_bedslide.py`; there is no comparison with a reference. `Run.sh`
 copies the saves (configurations 1–4) to `save_*_serial`. `Run_MPI.sh` compares `state.dat` and `geomorph_bedslide.dat` of
-configurations 1–4 with `save_*_serial` using `cmp` and prints a warning if they differ (not part of pass or fail, because
--Ofast builds can differ by fast-math; developer.md §28.5).
+configurations 1–4 with `save_*_serial` using `cmp`. In the default build a difference fails the run; in a
+`make OPT=fast` build it only warns, because -Ofast builds can differ by fast-math (developer.md §28.5, §172.2).
 
 | File | Contents |
 |---|---|

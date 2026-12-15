@@ -157,8 +157,9 @@ q = K(\psi)\left(1 - \frac{d\psi}{d\zeta}\right) \quad\Longrightarrow\quad \frac
 `Run.sh` が次の 9 項目を順に行い、すべてを満たせば合格です。$`t_k`$ は CSV の記録の時刻(基本は 600 s ごと)、$`t_1`$ は
 最初の記録(600 s)です。
 
-**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。6 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
+**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`vz_zone.csv`・
+`vz_column.csv` の数値を `reference/` の同じファイルの同じ位置の数値と比べます(`Log.txt` の 6 列目の Runge と、`vz_zone.csv` の
+収支の残差 residual を含む全列)。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
 その数値の印字の最終桁で、`ULP=0`・`RTOL=0` なので、全数値が全桁で一致することを見ます。`param.txt` が
 `reference/param.txt` と違うときは、比較できないとして止めます。
 
@@ -166,7 +167,7 @@ q = K(\psi)\left(1 - \frac{d\psi}{d\zeta}\right) \quad\Longrightarrow\quad \frac
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`vz_zone.csv`・`vz_column.csv` は比べません。内容は項目 2〜8 で確かめます。
+`vz_zone.csv`・`vz_column.csv` の内容は、項目 2〜8 でも確かめます。
 
 **2. 基本の解析的な性質**(`Check_vzcol.py base`)。(a) 定常期の記録($`t_k \le 3600`$ s)で、X は $`F_0`$・下端の累積流束・
 6 つの深さの $`D_d`$、$`S_d`$ は 6 つの深さの貯留です。
@@ -236,8 +237,8 @@ $`10^{-6} < S_e < 1 - 10^{-6}`$ の層で見ます($`Q^{-1}`$ は `statistics.No
 **9. 一部だけの指定は止まる**(partial)。`encflow` が 0 でない終了コードで止まり、画面に
 `give all five Kosugi parameters` が出ます。
 
-`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt` を逐次の reference と同じ条件
-(ULP = 0)で比べ、項目 2 を判定し、2 つの CSV を同じバイナリの 1 ランクの計算とバイト比較し、avg を MPI で回して
+`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt`・2 つの CSV を逐次の reference と
+同じ条件(ULP = 0)で比べ、項目 2 を判定し、2 つの CSV を同じバイナリの 1 ランクの計算ともバイト比較し、avg を MPI で回して
 項目 5 を判定します。
 
 ## 結果
@@ -255,7 +256,7 @@ $`10^{-6} < S_e < 1 - 10^{-6}`$ の層で見ます($`Q^{-1}`$ は `statistics.No
 
 | 項目 | 判定の値 | 許容 |
 |---|---|---|
-| 1. reference(Log.txt) | 全数値が一致(identical) | ULP = 0 |
+| 1. reference(Log.txt・2 つの CSV) | 全数値が一致(identical) | ULP = 0 |
 | 2(a) 定常期の累積流束・貯留の変化 | 相対 9.76e-16・0 m | 1e-9・1e-12 m |
 | 2(b) 深さ別の保存則 | 予算比 2.38e-4 | 1 |
 | 2(c) 小杉式の θ・K・式 (21) | 相対 4.44e-16・1.44e-15・3.15e-15 | 1e-12・1e-10・1e-8 |
@@ -293,13 +294,16 @@ $`10^{-6} < S_e < 1 - 10^{-6}`$ の層で見ます($`Q^{-1}`$ は `statistics.No
   再計算との差でだけ確かめます。時間積分の誤差を厳密解と比べてはいません。
 - 下端が自由排水の柱では、定常期(雨 = $`q_0`$)の厳密解だけを比べます。前線が下端に届いた後の自由排水の扱いは、
   12 h の計算に含まれません。
-- 回帰は `Log.txt` だけです。reference は既定のビルド(`make.inc` の `OPT = strict`)を gfortran 13.3・glibc 2.39
-  (Ubuntu 24.04)で動かした値で、同じ環境の gfortran 14.2 の結果はこれと全桁で一致します。有効飽和度に使う `erfc` は
-  数学ライブラリ(libm)の関数で、最終ビットの丸めが glibc の版で変わります(2.39 と 2.43 では、引数 −6〜6 の約 2 割で
-  値が最終ビットの 1〜3 つ分違う)。glibc 2.43(Ubuntu 26.04。gfortran 15.2 でビルドしても、gfortran 13.3 の実行ファイルを動かしても同じ)
-  では `Log.txt` の 4 つの値が 1 量子(相対 2e-14)違い、`Run.sh` の照合は FAIL になります。`ULP=1 ./Run.sh` で 1 量子を
-  許すと、照合と `Check_vzcol.py` の判定はすべて合格します。`-Ofast` のビルド(`make OPT=fast`)は reference と照合
-  しません(developer.md §169)。
+- 回帰は `Log.txt`・`vz_zone.csv`・`vz_column.csv` です。reference は既定のビルド(`make.inc` の `OPT = strict`)を
+  gfortran 13.3・glibc 2.39(Ubuntu 24.04)で動かした値で、同じ環境の gfortran 14.2 の結果はこれと全桁で一致します。
+  有効飽和度に使う `erfc` は数学ライブラリ(libm)の関数で、最終ビットの丸めが glibc の版で変わります(2.39 と 2.43 では、
+  引数 −6〜6 の約 2 割で値が最終ビットの 1〜3 つ分違う)。glibc 2.43(Ubuntu 26.04。gfortran 15.2 でビルドしても、
+  gfortran 13.3 の実行ファイルを動かしても同じ)では、`Log.txt` の 4 つの値が 1 量子(相対 2e-14)、CSV の値が相対 8.3e-14
+  以下(0 に近い収支の残差 residual は絶対 3.0e-12 m³ 以下)違い、`Run.sh` の照合は FAIL になります。`ULP=1` で 1 量子を
+  許しても、CSV は合格しません(16 桁で書くので差は最大で数百量子(0 に近い residual ではさらに桁違いに大きい)になり、
+  `vz_column.csv` の行末は値と整数の列が空白なしで続くので許容が効きません)。`FILES=Log.txt ULP=1 ./Run.sh` で照合を
+  `Log.txt` に絞ると、照合と `Check_vzcol.py` の判定はすべて合格します。`-Ofast` のビルド(`make OPT=fast`)は reference と
+  照合しません(developer.md §169)。
 - 判定の許容は倍精度を前提にしています。単精度のビルドでは、入力値の丸めと Log の表示桁の差で `Check_vzcol.py` の判定に
   落ちます(モデルの不具合ではありません。developer.md §87.3)。
 
@@ -307,7 +311,7 @@ $`10^{-6} < S_e < 1 - 10^{-6}`$ の層で見ます($`Q^{-1}`$ は `statistics.No
 
 ```
 make
-./Run.sh            # 逐次(9 本の計算と判定で 1 分以下)。Log.txt を reference と比べ(ULP = 0)、項目 2〜9 を判定する
+./Run.sh            # 逐次(9 本の計算と判定で 1 分以下)。Log.txt と 2 つの CSV を reference と比べ(ULP = 0)、項目 2〜9 を判定する
 ./Run_MPI.sh 2      # MPI(N ランク。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
@@ -322,7 +326,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 | `data_vzcol/` | 土層厚(`sd.txt`・`sd_zero.txt`)と区画番号(`zone.txt`。全セル 1) |
 | `Run.sh`・`Run_MPI.sh` | 実行と、reference との比較(判定 1)・判定 2〜9 |
 | `Check_vzcol.py` | 判定 2〜8(標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`・`param.txt`、ビルドの記録(`env/`)と、照合しない `vz_zone.csv`・`vz_column.csv`(`-Ofast` のビルド `make OPT=fast` の値) |
+| `reference/` | 比べる相手の `Log.txt`・`vz_zone.csv`・`vz_column.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1〜3(図 3 は `Check_vzcol.py` の関数を回して値を集める) |
 | `result/`・`result_<構成>/` | 計算結果(`Log.txt`、`vz_column.csv`・`vz_zone.csv`、鉛直分布 `vzprof_1_*.csv`) |
 | `Screen_<構成>.log` | 構成ごとの画面出力(判定 8・9 が読む) |
@@ -331,7 +335,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 
 - [鉛直不飽和浸透(VZ)流出](../../docs/users_guide/vz.md) — 計算のしくみ、区画の読み出し、出力、パラメータと既定値の根拠
 - developer.md §87.2(実装)・§87.3(検証)・§87.6(小杉式の原論文との照合)・§87.7(試算用の既定)・
-  §10(`-Ofast` のビルドの最終桁とコンパイラの版)・§169(既定のビルドと reference)
+  §10(`-Ofast` のビルドの最終桁とコンパイラの版)・§169(既定のビルドと reference)・§172.8(reference の比較範囲)
 - [test/vzzone](../vzzone/README.md) — 区画・共有柱・出口・保存 → 再開
 - [examples/vz_tani2023](../../examples/vz_tani2023/README.md) — 谷(2023)の事例の再現
 

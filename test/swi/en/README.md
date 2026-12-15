@@ -172,8 +172,8 @@ from the reference and its breakdown. The grey band is the tolerance ±1 % of cr
 - Bit-for-bit agreement of the SWI and `swi.dat` through save → restart (the run split at 3 hours) is recorded in
   developer.md §49.2 (a computation not included in Run.sh). The statistics of the maximum (Swi9999, Swit9999) are not
   saved and are counted afresh in the interval after a restart.
-- The byte comparison of `Run_MPI.sh` with the serial run only prints a warning on a mismatch and does not count toward
-  pass or fail.
+- In a `make OPT=fast` build, the byte comparison of `Run_MPI.sh` with the serial run only prints a warning on a
+  mismatch and does not count toward pass or fail (in the default build it fails the run; developer.md §172.2).
 - The combination with constant-ratio interception (`f_icmodel = 1`) is not checked in this case.
 
 ## How to run
@@ -181,15 +181,15 @@ from the reference and its breakdown. The grey band is the tolerance ±1 % of cr
 ```
 make
 ./Run.sh            # serial (under 1 s of elapsed time) → Check_swi.py
-./Run_MPI.sh 2      # MPI (N ranks, default 2; the bands can be split up to 4 ranks) → Check_swi.py and the byte comparison with serial (warning only)
+./Run_MPI.sh 2      # MPI (N ranks, default 2; the bands can be split up to 4 ranks) → Check_swi.py and the byte comparison with serial
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (python3 Fig.py en draws the English versions into en/figs/)
 ```
 
 `Check_swi.py` decides pass or fail (criteria (1)–(4)). There is no reference. It is not run in CI. For the comparison
 with MPI, `Run.sh` copies `save/` and the three Swi outputs (`Swi9998`, `Swi9999`, `Swit9999`) to `save_serial/`.
 `Run_MPI.sh N` makes the same judgement (1)–(4) with N ranks (2 by default) and compares `save/state.dat`, `save/swi.dat`
-and the three Swi outputs byte for byte with the serial copies in `save_serial/`. A mismatch only prints a warning and
-does not count toward pass or fail.
+and the three Swi outputs byte for byte with the serial copies in `save_serial/`. In the default build a mismatch fails
+the run; in a `make OPT=fast` build it only prints a warning (developer.md §172.2).
 
 | File | Contents |
 |---|---|

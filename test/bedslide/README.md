@@ -271,7 +271,8 @@ python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
 
 合否は `Check_bedslide.py` の 3 つの判定で決まり、reference との比較はありません。`Run.sh` は save(構成 1〜4)を
 `save_*_serial` に写します。`Run_MPI.sh` は、構成 1〜4 の `state.dat` と `geomorph_bedslide.dat` を `save_*_serial` と
-`cmp` で比べ、違えば警告を出します(合否には入れない。-Ofast のビルドの間では fast-math の差が出るため。developer.md §28.5)。
+`cmp` で比べます。既定のビルドでは違えば不合格で、`make OPT=fast` のビルドでは警告だけです(-Ofast のビルドの間では
+fast-math の差が出るため。developer.md §28.5・§172.2)。
 
 | ファイル | 内容 |
 |---|---|

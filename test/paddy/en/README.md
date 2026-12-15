@@ -264,8 +264,9 @@ $`\bar H_2 = 0.01 + 1.149274\,P`$.
 `Run.sh` performs the following 13 items in order and stops with a non-zero exit if any one fails. $`t_k`$ is the time of a
 record of the ledger (every 600 s) and $`t_e`$ the last record. When all pass, it prints `=== paddy verification PASS ===`.
 
-**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `result/Log.txt` are
-compared with the numbers at the same positions in `reference/Log.txt`. All columns are compared, including column 4 (Runge).
+**1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt` and `paddy.csv` of
+`result/` are compared with the numbers at the same positions in the same files of `reference/`. All columns are compared,
+including column 4 of `Log.txt` (Runge) and the budget residual `residual` of `paddy.csv`.
 $`a`$ is the computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0`
 and `RTOL=0`, every number must agree in all digits.
 
@@ -273,7 +274,7 @@ and `RTOL=0`, every number must agree in all digits.
 \mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
 ```
 
-`paddy.csv` is not compared. Its contents are checked by items 2–12.
+The contents of `paddy.csv` are also checked by items 2–12.
 
 **2. Drainage of a single plot agrees with the exact and reference solutions** (`Check_paddy.py weir`, `open`, `sep`). The
 mean ponding depth of class c is compared, over the records where the solution $`H_s(t_k)`$ exceeds $`H_{\min}`$, by the
@@ -481,7 +482,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 
 | Item | Check value | Tolerance |
 |---|---|---|
-| 1. reference (Log.txt) | all numbers agree (identical) | ULP = 0 |
+| 1. reference (Log.txt, paddy.csv) | all numbers agree (identical) | ULP = 0 |
 | 2. water-level board vs exact / reference | 9.17e-5 / 9.87e-16 | 2e-3 / 1e-9 |
 | 2. V-notch vs exact / reference | 1.25e-4 / 6.97e-16 | 2e-3 / 1e-7 |
 | 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.86e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
@@ -589,7 +590,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 
 ```
 make
-./Run.sh            # serial (89 runs, of which 33 check stops, plus the checks in about 9 minutes or less). Compares Log.txt with the reference (ULP = 0) and checks items 2–13
+./Run.sh            # serial (89 runs, of which 33 check stops, plus the checks in about 9 minutes or less). Compares Log.txt and paddy.csv with the reference (ULP = 0) and checks items 2–13
 ./Run_MPI.sh 2      # MPI (N ranks; there are 8 rows, so N ≤ 4)
 python3 Fig.py      # draws Figures 1–3 in figs/ (the English version with python3 Fig.py en, in en/figs/)
 ```
@@ -599,9 +600,9 @@ The per-push CI (`ci.yml`) does not run this case because of its run time; the n
 (`Run.sh`), with MPI on 1, 2 and 4 ranks (`Run_MPI.sh`), and with a `-fcheck=all` build (bit identity between the debug
 serial run and MPI on 2 ranks) (developer.md §127.16).
 
-`Run_MPI.sh N` compares `Log.txt` with the serial reference at ULP = 0, and compares the following outputs byte by byte
-with a 1-rank run of the same binary: `paddy.csv` of base; `paddy.csv`, `Log.txt` and ponding depths of mix; ground
-elevation, `paddy.csv` and `Log.txt` of wash and splash; `paddy.csv`, `Log.txt` and depths of the two-way runs (tw_back,
+`Run_MPI.sh N` compares `Log.txt` and `paddy.csv` with the serial reference at ULP = 0, and compares the following outputs
+byte by byte with a 1-rank run of the same binary: `paddy.csv` of base; `paddy.csv`, `Log.txt` and ponding depths of mix;
+ground elevation, `paddy.csv` and `Log.txt` of wash and splash; `paddy.csv`, `Log.txt` and depths of the two-way runs (tw_back,
 tw_flood, tw_drain), the 9 configurations of B and the 5 configurations of the catchment fraction (plus ponding depths for
 the two-way runs, and ponding depths and `wq.csv` for catch_sp and catch_sp_tw); `paddy.csv`, `Log.txt` and `wq.csv` of
 water quality (wq_a, wq_tw, wq_b, wq_vs) and two-phase partitioning; `paddy.csv`, `Log.txt` and ground elevation of
@@ -616,7 +617,7 @@ two-way mode, B and sediment, and 6 stops (rw, overgv, catch_nopd, catch_gv, b_r
 | `Run.sh`, `Run_MPI.sh` | runs, comparison with the reference (item 1) and items 2–13 |
 | `Check_paddy.py` | items 2–12 (Python standard library only) |
 | `make_plots.py` | makes the inputs of representation B (Python standard library only) |
-| `reference/` | `Log.txt` to compare with, the `param.txt` of that run, and the record of the build environment `env/` (not compared) |
+| `reference/` | `Log.txt` and `paddy.csv` to compare with, the `param.txt` of that run, and the record of the build environment `env/` (not compared) |
 | `Fig.py` | Figures 1–3 (Figure 3 collects the values by running the functions of `Check_paddy.py`) |
 | `result/`, `result_<configuration>/` | results (`Log.txt`, the ledger `paddy.csv`, `wq.csv` of water quality, depths, ponding depths and ground elevation) |
 | `Screen_<configuration>.log` | screen output of each configuration (read by items 4 and 13) |

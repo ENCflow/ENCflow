@@ -133,8 +133,10 @@ R_{lo} \le R_Q \le R_{hi},
 The tolerances are the values of the 5 m grid computation plus a margin of 2–3 % (the note in `Check_vchannel.py`).
 The lower side of (1) allows for the one-step lag (0.975). (1) also guards that the blockage ratio of the dynamic
 reassignment of blocked openings is measured with the flow depth (the sum of the water depth and the sediment column)
-in mass-flow computations (measured with the water depth alone, it becomes 1.12 at 0°; developer.md §130). `Run_MPI.sh N` applies the same criteria and also reports
-whether the field outputs are byte-identical to the serial result (`result_*_serial/`). There is no reference.
+in mass-flow computations (measured with the water depth alone, it becomes 1.12 at 0°; developer.md §130).
+`Run_MPI.sh N` applies the same criteria and also checks whether the field outputs are byte-identical to the serial
+result (`result_*_serial/`; in the default build a difference fails the run, in a `make OPT=fast` build it only warns;
+developer.md §172.2). There is no reference.
 
 ## Results
 

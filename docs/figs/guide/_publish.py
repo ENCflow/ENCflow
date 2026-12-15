@@ -5,7 +5,7 @@ SVG で、PNG は大きさの基準に使ってから消す。
   - SVG のある図: SVG の幅と高さを PNG の画素数(px)にして(PNG と同じ大きさに表示される)、PNG を消す
   - SVG の無い図: PNG を可逆 WebP(画素は同じ)にして、PNG を消す
   - KEEP の図は PNG を残す: スクリプトが読む入力(*_preserved)、GitHub のプレビュー用(social_preview。PNG で
-    登録する)、ページが PNG を載せている図(parallel_bands。handoff 00bo)
+    登録する)
 中身が同じなら書き換えない(test/Scripts/figsave.py)。
 """
 import os
@@ -16,7 +16,7 @@ FIGS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))      # docs/f
 sys.path.insert(0, os.path.join(FIGS, os.pardir, os.pardir, 'test', 'Scripts'))
 import figsave  # noqa: E402
 
-KEEP = re.compile(r'_preserved(_en)?$|^parallel_bands(_en)?$|^social_preview$')
+KEEP = re.compile(r'_preserved(_en)?$|^social_preview$')
 
 
 def publish(figs=FIGS):

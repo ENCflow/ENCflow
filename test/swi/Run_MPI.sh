@@ -6,6 +6,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 export ENCFLOW_EXPECT_NP="$NP"
 rc=0
@@ -19,15 +20,14 @@ if [ -d save_serial ]; then
         if cmp -s save/$f save_serial/$f; then
             echo "=== swi: save/$f は逐次結果とビット一致 ==="
         else
-            echo "警告: save/$f が逐次ビルドと不一致(-Ofast の fast-math" >&2
-            echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
+            serial_mismatch "save/$f" || rc=1
         fi
     done
     for f in Swi9998.txt Swi9999.txt Swit9999.txt; do
         if cmp -s result/$f save_serial/$f; then
             echo "=== swi: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: result/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "result/$f" || rc=1
         fi
     done
 else

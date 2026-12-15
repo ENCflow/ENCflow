@@ -263,6 +263,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 
 reference との比較はしません。合否は `Check_steepwave.py` が判定 1〜3 で決めます(引数 `table` で値の表も出す。`Run.sh` は
 表つきで呼ぶ)。`Run.sh` は、`Run_MPI.sh` のバイト比較のために `save_<ケース>/` を `save_<ケース>_serial/` に写します。
+このバイト比較は、既定のビルドでは違えば不合格で、`make OPT=fast` のビルドでは警告だけです(developer.md §172.2)。
 画面出力は `Screen.log` にまとめます。
 
 | ファイル | 内容 |

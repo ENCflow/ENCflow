@@ -511,9 +511,10 @@ python3 Fig.py      # draws Figures 1–5 in figs/ (English version: python3 Fig
 There is no comparison with a reference. Pass or fail is judged by `Check_driftwood.py`, `Check_woodjam.py` and the byte
 comparisons and the stop check in `Run.sh`. `Run_MPI.sh` runs configurations 1, 2, 5, 6a and 6h on N ranks, applies the same
 checks, and compares `state.dat` and `driftwood.dat` with the `save*_serial/` left by `Run.sh` (copies of `save`, `save_flood`,
-`save_jam`, `save_jamculv3` and `save_jamculvshare`) using `cmp` (a difference only prints a warning and does not fail the run). In
-CI, the nightly verification (verify-serial in `nightly.yml`) runs this case serially with a release build and judges it by the
-exit code of `Run.sh`. It is not run with MPI.
+`save_jam`, `save_jamculv3` and `save_jamculvshare`) using `cmp` (in the default build a difference fails the run; in a
+`make OPT=fast` build it only warns; developer.md §172.2). In CI, the nightly verification (verify-serial in
+`nightly.yml`) runs this case serially with a release build and judges it by the exit code of `Run.sh`. It is not run
+with MPI.
 
 | File | Content |
 |---|---|

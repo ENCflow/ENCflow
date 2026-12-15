@@ -247,7 +247,8 @@ python3 Fig.py      # Figures 1 and 2 into figs/ (python3 Fig.py en writes the E
 
 There is no comparison with a reference. `Check_curvature.py` decides pass or fail. `Run.sh` copies the final states
 to `save_off_serial/` and `save_on_serial/`, and `Run_MPI.sh` compares the MPI `save_*/state.dat` byte for byte with
-these serial results (a mismatch only prints a warning; `Check_curvature.py` decides pass or fail).
+these serial results (in the default build a mismatch fails the run; in a `make OPT=fast` build it only warns;
+developer.md §172.2).
 
 | File | Contents |
 |---|---|

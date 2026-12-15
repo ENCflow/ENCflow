@@ -377,9 +377,9 @@ python3 Fig.py      # 図 1〜6 を figs/ に描く(英語版は python3 Fig.py 
 
 reference との比較はしません。合否は `Check_debris.py`・`Check_debris_eq.py`・`Check_debris_tk.py` が判定します。`Run.sh` は
 最終状態を `save*_serial/` に写し、`Run_MPI.sh` は同じ 16 本を N ランクで回して同じ判定をし、`state.dat` をこの逐次の結果と
-バイトで比べます。違っても警告だけで、警告の文言は -Ofast のビルド間の差の可能性を挙げ、ビットの検証を -O2 の厳密な
-数学のビルドで行うよう求めます(developer.md §28.3)。構成 5 だけは、同じ MPI のビルドの np = N と np = 1 の `state.dat` を比べ、違えば不合格です(帯の界面の
-z・sd のハロの回帰。developer.md §28.13)。
+バイトで比べます。既定のビルドでは違えば不合格で、`make OPT=fast` のビルドでは警告だけです(fast-math
+の差で最終桁が動きうるため。developer.md §28.3・§172.2)。構成 5 だけは、同じ MPI のビルドの np = N と np = 1 の
+`state.dat` を比べ、違えば不合格です(帯の界面の z・sd のハロの回帰。developer.md §28.13)。
 
 | ファイル | 内容 |
 |---|---|

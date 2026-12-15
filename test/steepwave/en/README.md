@@ -299,7 +299,8 @@ python3 Fig.py      # draw Figures 1 and 2 in figs/ (python3 Fig.py en draws the
 
 There is no comparison with a reference. `Check_steepwave.py` decides pass or fail with items 1–3 (the argument
 `table` also prints the values; `Run.sh` calls it with the table). For the byte comparison of `Run_MPI.sh`, `Run.sh` copies
-`save_<case>/` to `save_<case>_serial/`. The screen output is collected in `Screen.log`.
+`save_<case>/` to `save_<case>_serial/`. In the default build a difference in this comparison fails the run; in a
+`make OPT=fast` build it only warns (developer.md §172.2). The screen output is collected in `Screen.log`.
 
 | File | Content |
 |---|---|

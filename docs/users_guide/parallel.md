@@ -38,7 +38,7 @@ mpirun -np 4 ./encflow_mpi param.txt
 - `encflow` と `encflow_mpi` は共存できます(bin/ に両方置かれ、
   ケースの Makefile は両方へのリンクを張ります)。
 
-![MPIの担当帯とハロ、OpenMPの分担、行部分和の集約](../figs/parallel_bands.png)
+![MPIの担当帯とハロ、OpenMPの分担、行部分和の集約](../figs/parallel_bands.svg)
 
 **(a) MPIの所有範囲とハロ。** 10列×12行を3ランクで分担する説明例です。
 各行の有効セル数が同じなので、rank 0は1–4行、rank 1は5–8行、rank 2は

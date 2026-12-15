@@ -215,8 +215,9 @@ P_e = f_1\min(R,\ R_{sa}) + \max(R - R_{sa},\ 0)\ \ (\text{Kimura})
 steady と et_steady は 3600 s ごと)、$`t_{\mathrm{end}}`$ は最後の記録です。相対の差は、特に書かないかぎり全記録・全区画の
 最大です。
 
-**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。6 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
+**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`sfm_zone.csv` の数値を
+`reference/` の同じファイルの同じ位置の数値と比べます(`Log.txt` の 6 列目の Runge と、`sfm_zone.csv` の収支の残差 residual を
+含む全列)。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
 その数値の印字の最終桁で、`ULP=0`・`RTOL=0` なので、全数値が全桁で一致することを見ます。`param.txt` が
 `reference/param.txt` と違うときは、比較できないとして止めます。
 
@@ -224,7 +225,7 @@ steady と et_steady は 3600 s ごと)、$`t_{\mathrm{end}}`$ は最後の記�
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`sfm_zone.csv` は比べません(test/vzcol・test/vzzone と同じ扱い)。内容は項目 2〜12 で確かめます。
+`sfm_zone.csv` の内容は、項目 2〜12 でも確かめます。
 
 **2. 基本の解析的な性質**(`Check_sfzone.py base`)。(0) 区画の入力が、面積 × 地上雨量の積算(雨の表を 60 s ごとに
 更新する規則で Python が作る)に合います。(1) 区画 2 の貯留が線形貯留の厳密解 $`S^{\mathrm{ex}}`$ に、(2) 区画 1・3 の
@@ -327,11 +328,11 @@ $`P_e(R)`$ と相対 1e-12 未満、貯留が有効雨量に対する参照解�
 \max_k \left| S_{\mathrm{total}} - S_{\mathrm{total}}(0) - R + \frac{V_{\mathrm{ext,VZ}}}{N A} \right| < 2\times10^{-12} + 10^{-11} \times 43200\ \mathrm{s}
 ```
 
-`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt` を逐次の reference と同じ条件
-(ULP = 0)で比べて項目 2 を判定し、`sfm_zone.csv` を同じバイナリの 1 ランクの計算とバイト比較します。avg・strictfail
-(全ランクが同時に止まること)・保存 → 再開・lag・et・ic・icmap・mosaic・overlap・outvz を MPI で回して、それぞれの
-判定を行い、lag・et・ic の出力と、同期区間の途中で保存した `sfm.dat`(psync と lag の 60 s)も 1 ランクの計算とバイト比較
-します。bflow・dflt・nok・sync の判定・steady・et_steady・ic2・icbad・pbig は MPI で回しません。
+`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt`・`sfm_zone.csv` を逐次の reference と
+同じ条件(ULP = 0)で比べて項目 2 を判定し、`sfm_zone.csv` を同じバイナリの 1 ランクの計算ともバイト比較します。
+avg・strictfail(全ランクが同時に止まること)・保存 → 再開・lag・et・ic・icmap・mosaic・overlap・outvz を MPI で回して、
+それぞれの判定を行い、lag・et・ic の出力と、同期区間の途中で保存した `sfm.dat`(psync と lag の 60 s)も 1 ランクの計算と
+バイト比較します。bflow・dflt・nok・sync の判定・steady・et_steady・ic2・icbad・pbig は MPI で回しません。
 
 ## 結果
 
@@ -353,7 +354,7 @@ sync(`dt_sfm = 60` s)で、横の破線は判定の許容です。(d) 一定の�
 
 | 項目 | 判定の値 | 許容 |
 |---|---|---|
-| 1. reference(Log.txt) | 全数値が一致(identical) | ULP = 0 |
+| 1. reference(Log.txt・sfm_zone.csv) | 全数値が一致(identical) | ULP = 0 |
 | 2(0) 区画の入力 | 相対 1.9e-14 | 1e-12 |
 | 2(1) 区画 2 − 線形貯留の厳密解 | 相対 3.15e-7 | 1e-6 |
 | 2(2) 区画 1・3 − RK4(貯留・流出強度) | 4.28e-8・7.13e-8、4.35e-8・1.09e-7 | 1e-5・2e-5 |
@@ -420,13 +421,14 @@ sync(`dt_sfm = 60` s)で、横の破線は判定の許容です。(d) 一定の�
   ここでは確かめません(ic は蒸発散を使いません)。
 - VZ との併用は、貯留関数の側が変わらないことと全体の台帳だけを見ます。VZ の柱そのものは [test/vzcol](../vzcol/README.md)・
   [test/vzzone](../vzzone/README.md) で確かめます。
-- 回帰は `Log.txt` だけです。CSV は解析的な判定(項目 2〜12)と、`Run_MPI.sh` の 1 ランクとのバイト比較で確かめます。
+- 回帰は `Log.txt`・`sfm_zone.csv` です。CSV の内容は解析的な判定(項目 2〜12)と、`Run_MPI.sh` の 1 ランクとのバイト比較でも
+  確かめます。
 
 ## 実行
 
 ```
 make
-./Run.sh            # 逐次(34 本の計算と判定で 10 秒以下)。Log.txt を reference と比べ(ULP = 0)、項目 2〜12 を判定する
+./Run.sh            # 逐次(34 本の計算と判定で 10 秒以下)。Log.txt・sfm_zone.csv を reference と比べ(ULP = 0)、項目 2〜12 を判定する
 ./Run_MPI.sh 2      # MPI(N ランク。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
@@ -444,7 +446,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 | `data_sfzone/` | 領域(`mask.txt`)・区画番号(`zone.txt`・`zone_mosaic.txt`)・雨の分布(`prmap.txt`)・区画 3 の基底流(`base3.txt`)・遮断率の分布(`icfill.txt`・`icfull.txt`)・VZ の区画(`vzzone_mosaic.txt`・`vzzone_overlap.txt`) |
 | `Run.sh`・`Run_MPI.sh` | 実行と、reference との比較(判定 1)・判定 2〜12 |
 | `Check_sfzone.py` | 判定 2〜5・6 の dflt・7〜12(標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`・`param.txt`、ビルドの記録(`env/`)と、照合しない `sfm_zone.csv`(`-Ofast` のビルド `make OPT=fast` の値) |
+| `reference/` | 比べる相手の `Log.txt`・`sfm_zone.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1〜3(参照解は `Check_sfzone.py` の関数で計算し、図 3 は検定の関数を回して値を集める) |
 | `result/`・`result_<構成>/` | 計算結果(`Log.txt`、`sfm_zone.csv`、受水セルのプローブ `probes/`。et は `evap.csv`、mosaic は `vz_zone.csv` も) |
 | `Screen_<構成>.log` | 構成ごとの画面出力(判定 3・6・7・10・12 の停止と表示の確認が読む) |
@@ -452,7 +454,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 ## 関連文書
 
 - [貯留関数法の区画流出](../../docs/users_guide/sfm.md) — タンク・遅れ時間・蒸発散・有効雨量の分離・雨の扱い・出口・基底流・同期・出力
-- developer.md §106.3(実装)・§106.4(検証)・§106.6(遅れ時間)・§106.7(蒸発散)・§106.8(有効雨量の分離)・§87.3(reference の比較範囲)
+- developer.md §106.3(実装)・§106.4(検証)・§106.6(遅れ時間)・§106.7(蒸発散)・§106.8(有効雨量の分離)・§172.8(reference の比較範囲)
 - [test/vzzone](../vzzone/README.md) — 同じ格子と雨で、VZ 流出の区画・出口・雨の扱い・基底流を確かめる
 - [examples/source_area](../../examples/source_area/README.md) — 実地形の山地流域で、タンクを側方流の計算・VZ 流出と比べる例題
 

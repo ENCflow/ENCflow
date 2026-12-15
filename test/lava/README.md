@@ -355,7 +355,8 @@ python3 Fig.py    # figs/ の 5 枚(python3 Fig.py en で英語版を en/figs/ �
 
 `./Run.sh` は 1 スレッドで約 2 分以下です。`./Run_MPI.sh N` は構成 3・7m・9r を除く構成を `mpirun -np N` で回して同じ
 `Check_lava.py` の判定をし、Run.sh が残した `save*_serial` があれば state.dat・lavaflow.dat(温度モードは lavaflow_temp.dat も)
-を `cmp` で比べます。この比較の不一致は警告で、合否に数えません(構成 8' の一致は合否に数えます)。
+を `cmp` で比べます。この比較の不一致は、既定のビルドでは不合格に数え、`make OPT=fast` のビルドでは警告だけです
+(developer.md §172.2。構成 8' の一致はどちらのビルドでも合否に数えます)。
 
 | ファイル | 内容 |
 |---|---|

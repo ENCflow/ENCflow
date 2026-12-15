@@ -132,8 +132,9 @@ V_{\mathrm{sf},z} = V_{D,z} + V_{b,z}\ \ (z = 1, 2), \qquad V_{\mathrm{ext},3} =
 `Run.sh` が次の 8 項目を順に行い、すべてを満たせば合格です。$`t_k`$ は CSV の記録の時刻(600 s ごと)、
 $`t_{\mathrm{end}}`$ = 43200 s は最後の記録です。
 
-**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。6 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
+**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`vz_zone.csv`・
+`vz_column.csv` の数値を `reference/` の同じファイルの同じ位置の数値と比べます(`Log.txt` の 6 列目の Runge と、`vz_zone.csv` の
+収支の残差 residual を含む全列)。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
 その数値の印字の最終桁で、`ULP=0`・`RTOL=0` なので、全数値が全桁で一致することを見ます。`param.txt` が
 `reference/param.txt` と違うときは、比較できないとして止めます。
 
@@ -141,7 +142,7 @@ $`t_{\mathrm{end}}`$ = 43200 s は最後の記録です。
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`vz_zone.csv`・`vz_column.csv` は比べません。内容は項目 2〜7 で確かめます。
+`vz_zone.csv`・`vz_column.csv` の内容は、項目 2〜7 でも確かめます。
 
 **2. 基本の解析的な性質**(`Check_vzzone.py base`。bflow の結果にも同じ判定を行う)。(a) 最後の記録で、区画 1・2 の
 系外流出と区画 3 の地表への移送がちょうど 0、区画 3 の系外流出が正です。受水セルの水深(プローブ。5 桁の表示)は、
@@ -204,9 +205,10 @@ $`V_{b,z}^{\mathrm{exact}}`$ に合います(期待値が 0 の行は、$`\lvert
 **8. 時刻が減る基底流は止まる**(bflow の逆行)。`encflow` が 0 でない終了コードで止まり、画面に
 `baseflow times of zone 1 must not decrease` が出ます。
 
-`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt` を逐次の reference と同じ条件
-(ULP = 0)で比べ、項目 2 を判定し、2 つの CSV を同じバイナリの 1 ランクの計算とバイト比較し、avg・strictfail
-(全ランクが同時に止まること)・保存 → 再開・bflow を MPI で回して項目 2・4〜8 を判定します(dup は MPI で回しません)。
+`Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt`・2 つの CSV を逐次の reference と
+同じ条件(ULP = 0)で比べ、項目 2 を判定し、2 つの CSV を同じバイナリの 1 ランクの計算ともバイト比較し、
+avg・strictfail(全ランクが同時に止まること)・保存 → 再開・bflow を MPI で回して項目 2・4〜8 を判定します(dup は MPI で
+回しません)。
 
 ## 結果
 
@@ -225,7 +227,7 @@ $`V_{b,z}^{\mathrm{exact}}`$ に合います(期待値が 0 の行は、$`\lvert
 
 | 項目 | 判定の値 | 許容 |
 |---|---|---|
-| 1. reference(Log.txt) | 全数値が一致(identical) | ULP = 0 |
+| 1. reference(Log.txt・2 つの CSV) | 全数値が一致(identical) | ULP = 0 |
 | 2(a) 受水セルの水深 O_a・O_b・O_c | 差 1.9e-6・3.2e-6・4.7e-6 m(0.88957・0.49113・0.10102 m) | 1.5e-5 m |
 | 2(b) 地表水の総量 | 相対 3.8e-14(148.171 m³) | 1e-12 |
 | 2(c) S_total の台帳 | 2.19e-11 m | 4.3e-7 m |
@@ -267,10 +269,12 @@ $`V_{b,z}^{\mathrm{exact}}`$ に合います(期待値が 0 の行は、$`\lvert
 - 面積平均モードの判定は、上の結果の最後の項目のとおり、柱の平均と区画の平均・一様な雨を区別しません。各セルの応答の
   平均と平均雨量に対する応答の違い(面積平均の近似の大きさ)も比べません。
 - 保存 → 再開は、同期時刻(6 h)の 1 回だけです。
-- 回帰は `Log.txt` だけです。CSV は解析的な判定(項目 2〜7)と、`Run_MPI.sh` の 1 ランクとのバイト比較で確かめます。
-  reference は glibc 2.39(Ubuntu 24.04)で動かした値です。柱の `erfc` の最終ビットが違う glibc 2.43(Ubuntu 26.04)では
-  `Log.txt` の 4 つの値が 1 量子(相対 3.5e-13 以下)違い、`Run.sh` の照合は FAIL になります。`ULP=1 ./Run.sh` で 1 量子を
-  許すと、照合と判定はすべて合格します([test/vzcol](../vzcol/README.md) の限界)。
+- 回帰は `Log.txt`・`vz_zone.csv`・`vz_column.csv` です。CSV の内容は解析的な判定(項目 2〜7)と、`Run_MPI.sh` の 1 ランクとの
+  バイト比較でも確かめます。reference は glibc 2.39(Ubuntu 24.04)で動かした値です。柱の `erfc` の最終ビットが違う
+  glibc 2.43(Ubuntu 26.04)では、`Log.txt` の 4 つの値が 1 量子(相対 3.6e-13 以下)、CSV の値が相対 7.5e-14 以下(0 に近い
+  収支の残差 residual は絶対 2.1e-12 m³ 以下で、4 か所で符号が変わる)違い、`Run.sh` の照合は FAIL になります。
+  `FILES=Log.txt ULP=1 ./Run.sh` で照合を `Log.txt` に絞って 1 量子を許すと、照合と判定はすべて合格します(CSV は許容を
+  付けても合格しません。[test/vzcol](../vzcol/README.md) の限界)。
 - 判定の許容は倍精度を前提にしています。単精度のビルドでは、入力値の丸めと Log の表示桁の差で判定に落ちます
   (モデルの不具合ではありません。developer.md §87.3)。
 
@@ -278,7 +282,7 @@ $`V_{b,z}^{\mathrm{exact}}`$ に合います(期待値が 0 の行は、$`\lvert
 
 ```
 make
-./Run.sh            # 逐次(10 本の計算と判定で 10 秒以下)。Log.txt を reference と比べ(ULP = 0)、項目 2〜8 を判定する
+./Run.sh            # 逐次(10 本の計算と判定で 10 秒以下)。Log.txt と 2 つの CSV を reference と比べ(ULP = 0)、項目 2〜8 を判定する
 ./Run_MPI.sh 2      # MPI(N ランク。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
@@ -293,7 +297,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 | `data_vzzone/` | 領域(`mask.txt`)・区画番号(`zone.txt`)・土層厚(`sd.txt`)・雨の分布(`prmap.txt`)・区画 3 の基底流(`base3.txt`) |
 | `Run.sh`・`Run_MPI.sh` | 実行と、reference との比較(判定 1)・判定 2〜8 |
 | `Check_vzzone.py` | 判定 2・3・4・6・7(標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`・`param.txt`、ビルドの記録(`env/`)と、照合しない `vz_zone.csv`・`vz_column.csv`(`-Ofast` のビルド `make OPT=fast` の値) |
+| `reference/` | 比べる相手の `Log.txt`・`vz_zone.csv`・`vz_column.csv`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1〜3(図 3 は `Check_vzzone.py` の関数を回して値を集める) |
 | `result/`・`result_<構成>/` | 計算結果(`Log.txt`、`vz_zone.csv`・`vz_column.csv`、受水セルのプローブ `probes/`) |
 | `Screen_<構成>.log` | 構成ごとの画面出力(判定 5・8 が読む) |
@@ -301,7 +305,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 ## 関連文書
 
 - [鉛直不飽和浸透(VZ)流出](../../docs/users_guide/vz.md) — 区画・出口・雨の扱い・基底流・台帳・出力
-- developer.md §87.2(実装)・§87.3(検証と、reference の比較範囲)・§87.9(区画の基底流)
+- developer.md §87.2(実装)・§87.3(検証)・§87.9(区画の基底流)・§172.8(reference の比較範囲)
 - [test/vzcol](../vzcol/README.md) — 柱 1 本の重力排水・保存則・小杉式・定常解
 - [examples/vz_tani2023](../../examples/vz_tani2023/README.md) — 谷(2023)の事例の再現(柱の共有・基底流を使う)
 

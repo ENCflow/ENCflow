@@ -248,7 +248,8 @@ python3 Fig.py    # 図(figs/setup.png・figs/avalanche.png・figs/sheet.png。�
 
 合否は `Check_avalanche.py`・`Check_sheet.py` とリスタートの `cmp` が決めます。`./Run.sh` は実行後の `save/` と
 `save_sh0`・`save_shm`・`save_shh`・`save_sht` を `*_serial/` に複製し、`./Run_MPI.sh` は MPI の保存をそれとバイト
-比較します(不一致は警告で、終了コードは判定とリスタートの比較で決まる)。
+比較します(不一致は、既定のビルドでは判定・リスタートの比較と同じく不合格に数え、`make OPT=fast` のビルドでは警告だけ。
+developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|

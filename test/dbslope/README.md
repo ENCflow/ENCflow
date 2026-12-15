@@ -210,7 +210,8 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 reference との比較はしません。合否は `Check_dbslope.py` が解析解で判定します。`Run.sh` は、`Run_MPI.sh` のバイト比較の
-ために `save_<ケース>/` を `save_<ケース>_serial/` に写します。
+ために `save_<ケース>/` を `save_<ケース>_serial/` に写します。このバイト比較は、既定のビルドでは違えば不合格で、
+`make OPT=fast` のビルドでは警告だけです(developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|

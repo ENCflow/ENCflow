@@ -233,15 +233,16 @@ H_n = h_0 + P\left(1 + \sum_{m \in N(n),\ c_m > 0} \frac{c_m}{A_m}\right),\quad 
 `Run.sh` が次の 13 項目を順に行い、どれか 1 つでも満たさなければ止まって 0 以外で終わります。$`t_k`$ は台帳の記録の
 時刻(600 s ごと)、$`t_e`$ は最後の記録です。全てを満たすと `=== paddy verification PASS ===` を表示します。
 
-**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。4 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
+**1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`paddy.csv` の数値を
+`reference/` の同じファイルの同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge と、`paddy.csv` の収支の残差 residual を含む
+全列)。$`a`$ は計算、$`b`$ は reference の値、$`\delta`$ は
 その数値の印字の最終桁で、`ULP=0`・`RTOL=0` なので全数値が全桁で一致することを見ます。
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
 ```
 
-`paddy.csv` は比べません。内容は項目 2〜12 で確かめます。
+`paddy.csv` の内容は、項目 2〜12 でも確かめます。
 
 **2. 1 区画の落水が厳密解・参照解に合う**(`Check_paddy.py weir`・`open`・`sep`)。種類 c の平均湛水深を、解
 $`H_s(t_k)`$ が $`H_{\min}`$ を超える記録で、底 b から測った相対差で比べます(記録が 1 つもなければ不合格)。
@@ -424,7 +425,7 @@ RK4 との差。破線は許容です。円の穴・機能分離型の線のく�
 
 | 項目 | 判定の値 | 許容 |
 |---|---|---|
-| 1. reference(Log.txt) | 全数値が一致(identical) | ULP = 0 |
+| 1. reference(Log.txt・paddy.csv) | 全数値が一致(identical) | ULP = 0 |
 | 2. 水位調整板 vs 厳密解 / 参照解 | 9.17e-5 / 9.87e-16 | 2e-3 / 1e-9 |
 | 2. 三角の切欠き vs 厳密解 / 参照解 | 1.25e-4 / 6.97e-16 | 2e-3 / 1e-7 |
 | 2. 円の穴・長方形の穴・機能分離型 vs 参照解 | 1.12e-8・1.86e-15・3.19e-8 | 1e-6・1e-7・1e-6 |
@@ -514,7 +515,7 @@ RK4 との差。破線は許容です。円の穴・機能分離型の線のく�
 
 ```
 make
-./Run.sh            # 逐次(89 本の計算(うち 33 本は停止の確認)と判定で約 9 分以下)。Log.txt を reference と比べ(ULP = 0)、項目 2〜13 を判定する
+./Run.sh            # 逐次(89 本の計算(うち 33 本は停止の確認)と判定で約 9 分以下)。Log.txt・paddy.csv を reference と比べ(ULP = 0)、項目 2〜13 を判定する
 ./Run_MPI.sh 2      # MPI(N ランク。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
@@ -523,7 +524,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 実行時間の都合でこのケースを回さず、夜間の CI(`nightly.yml`)が逐次(`Run.sh`)・MPI 1・2・4 ランク(`Run_MPI.sh`)・
 `-fcheck=all` のビルド(debug の逐次と MPI 2 ランクのビット一致)で回します(developer.md §127.16)。
 
-`Run_MPI.sh N` は `Log.txt` を逐次 reference と ULP = 0 で比べ、次の出力を同じバイナリの 1 ランクの計算とバイトで
+`Run_MPI.sh N` は `Log.txt`・`paddy.csv` を逐次 reference と ULP = 0 で比べ、次の出力を同じバイナリの 1 ランクの計算とバイトで
 比べます: base の `paddy.csv`、mix の `paddy.csv`・`Log.txt`・湛水深、wash・splash の地盤高・`paddy.csv`・`Log.txt`、
 双方向(tw_back・tw_flood・tw_drain)・B の 9 構成・集水面積率の 5 構成の `paddy.csv`・`Log.txt`・水深(双方向は湛水深も、
 catch_sp・catch_sp_tw は湛水深と `wq.csv` も)、水質(wq_a・wq_tw・wq_b・wq_vs)・二相分配の `paddy.csv`・`Log.txt`・
@@ -539,7 +540,7 @@ catch_sp・catch_sp_tw は湛水深と `wq.csv` も)、水質(wq_a・wq_tw・wq_
 | `Run.sh`・`Run_MPI.sh` | 実行と、reference との比較(項目 1)・項目 2〜13 |
 | `Check_paddy.py` | 項目 2〜12(Python 標準ライブラリだけ) |
 | `make_plots.py` | 表現 B の入力を作る(Python 標準ライブラリだけ) |
-| `reference/` | 比べる相手の `Log.txt`、その計算の `param.txt`、作った環境の記録 `env/`(比べない) |
+| `reference/` | 比べる相手の `Log.txt`・`paddy.csv`、その計算の `param.txt`、作った環境の記録 `env/`(比べない) |
 | `Fig.py` | 図 1〜3(図 3 は `Check_paddy.py` の関数を回して値を集める) |
 | `result/`・`result_<構成>/` | 計算結果(`Log.txt`、台帳 `paddy.csv`、水質の `wq.csv`、水深・湛水深・地盤高) |
 | `Screen_<構成>.log` | 構成ごとの画面出力(項目 4・13 が読む) |

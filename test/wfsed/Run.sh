@@ -2,16 +2,15 @@
 # wfsed: 逐次実行 + 回帰テスト + 検定(沿岸の波浪場による土砂の攪拌と輸送 = 段 W4・W5。developer.md §90)
 #   ./Run.sh [-u]
 # param.txt(海浜の沿岸漂砂。test/wfcurrent の基本 + 掃流砂・浮遊砂 + f_wfsed)は reference
-# 比較(Log.txt・Z9998.txt・Hs9998.txt)と Check_wfsed.py beach・asym。
+# 比較(Log.txt・Z9998.txt・Hs9998.txt・wavefield.csv、ULP=0)と Check_wfsed.py beach・asym。
 # param_stir(攪拌と平衡濃度)・param_bed(一様な流れの掃流砂)・param_closed(閉じた海盆の
 # 土砂の保存)・param_storm と param_calm(高波浪の侵食と低波浪の回復)・param_turb(砕波の乱れに
 # よる攪拌)は Check_wfsed.py の検定のみ(reference 非依存)。param_rt1 → param_rt2 の
 # 再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
 # バイト一致すること、param_bad1〜7(不正な設定)が停止することを確かめる
-# wavefield.csv(収支の残差・反復回数の列)は reference に入れておらず、照合しない(照合に入れる件は
-# docs/handoff/00bn.md)
+# wavefield.csv は収支の残差・反復回数の列を含む全列を照合する
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt"}
+export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 for tag in stir bed closed storm calm turb; do

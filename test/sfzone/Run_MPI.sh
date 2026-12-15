@@ -1,7 +1,7 @@
 #!/bin/bash
 # sfzone: MPI 実行 + 回帰テスト + 解析検定(貯留関数法の区画・タンク・出口。developer.md §106)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は Log.txt を ULP=0、sfm_zone.csv は np=1 とバイト比較(タンクは全ランクで
+# 逐次 reference との比較は Log.txt・sfm_zone.csv を ULP=0、sfm_zone.csv は np=1 ともバイト比較(タンクは全ランクで
 # 冗長に解く。出口は所有ランクだけが加える)。面積平均モード(行部分和の決定的総和)、厳密モードの停止
 # (全ランク同時の par_stop)、保存 → 再開、同期区間の途中での保存 → 再開(np=1 とバイト比較)、
 # VZ との併用と区画の重なりの停止(全ランク同時)、遅れ時間(param_lag.txt)、蒸発散(param_et.txt)、
@@ -9,7 +9,7 @@
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export MPIRUN_OPTS="--bind-to none"
-export FILES=${FILES:-Log.txt}
+export FILES=${FILES:-"Log.txt sfm_zone.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_sfzone.py base result || exit 1
@@ -44,7 +44,7 @@ tmp=$(mktemp -p .)
 trap 'rm -f "$tmp"' EXIT
 
 # sfm_zone.csv の並列数不変性: 同じバイナリの np=1 とバイト比較する(同一ホスト・同一バイナリ
-# なので CPU 差の影響を受けない厳密な検査。reference との比較は Log.txt だけ = Run.sh の注記)
+# なので CPU 差の影響を受けない厳密な検査。逐次 reference とも FILES で比べる)
 if [ "$np" != 1 ]; then
     variant param.txt result_np1 "" > "$tmp"
     run 1 np1 "$tmp"

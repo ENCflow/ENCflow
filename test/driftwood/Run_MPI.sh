@@ -7,6 +7,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 rc=0
 compare_serial() {
@@ -16,8 +17,7 @@ compare_serial() {
             if cmp -s $sdir_saved/$f ${sdir_saved}_serial/$f; then
                 echo "=== $label: $f は逐次結果とビット一致 ==="
             else
-                echo "警告: $sdir_saved/$f が逐次ビルドと不一致(-Ofast の fast-math" >&2
-                echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
+                serial_mismatch "$sdir_saved/$f" || rc=1
             fi
         done
     else

@@ -2,7 +2,7 @@
 # wfcurrent: 逐次実行 + 回帰テスト + 検定(沿岸の波浪場の流れへの作用 = 段 W2。developer.md §90)
 #   ./Run.sh [-u]
 # param.txt(海浜の沿岸流。不規則波・斜め入射・ローラーあり)は reference 比較(Log.txt・
-# E9998.txt・v9998.txt)と Check_wfcurrent.py roller。
+# E9998.txt・v9998.txt・wavefield.csv、ULP=0)と Check_wfcurrent.py roller。
 # param_setup(セットアップ)・param_flat(一様水深の沿岸流と岸沖の釣り合い)・param_long
 # (ローラーなし)・param_rot(90° 回した格子)・param_cur(流れの波への作用 = 段 W3 を加えた
 # 双方向の連成)・param_diff(拡散項。側方 Neumann の辺の拡散 = §90.12)・param_rotdiff(その 90° 回した
@@ -10,10 +10,9 @@
 # (reference 非依存)。param_rt1 → param_rt2
 # の再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
 # バイト一致すること、param_bad(wf_flow = 3)が停止することを確かめる
-# wavefield.csv(収支の残差・反復回数の列)は reference に入れておらず、照合しない(照合に入れる件は
-# docs/handoff/00bn.md)
+# wavefield.csv は収支の残差・反復回数の列を含む全列を照合する
 sdir=$(dirname "$(readlink -f "$0")")
-export FILES=${FILES:-"Log.txt E9998.txt v9998.txt"}
+export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 for tag in setup flat long rot cur diff rotdiff mix; do

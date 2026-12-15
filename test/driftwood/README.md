@@ -446,9 +446,10 @@ python3 Fig.py      # 図 1〜5 を figs/ に描く(英語版は python3 Fig.py 
 
 reference とは比べません。合否は `Check_driftwood.py`・`Check_woodjam.py` と、`Run.sh` のバイト比較・停止の確認が判定します。
 `Run_MPI.sh` は構成 1・2・5・6a・6h を N ランクで回して同じ Check を当て、`Run.sh` が残した `save*_serial/`(`save`・`save_flood`・
-`save_jam`・`save_jamculv3`・`save_jamculvshare` の写し)と `state.dat`・`driftwood.dat` を `cmp` で比べます(違っても警告だけで、
-不合格にはしません)。CI では、夜間の検証(`nightly.yml` の verify-serial)で release ビルドの逐次で回し、`Run.sh` の終了コードで
-判定します。MPI では回していません。
+`save_jam`・`save_jamculv3`・`save_jamculvshare` の写し)と `state.dat`・`driftwood.dat` を `cmp`
+で比べます(既定のビルドでは違えば不合格。`make OPT=fast` のビルドでは警告だけ。developer.md §172.2)。CI では、
+夜間の検証(`nightly.yml` の verify-serial)で release ビルドの逐次で回し、`Run.sh` の終了コードで判定します。MPI
+では回していません。
 
 | ファイル | 内容 |
 |---|---|

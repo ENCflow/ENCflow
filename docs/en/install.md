@@ -442,11 +442,12 @@ FAIL. If the difference printed before the FAIL is small, such as
 difference of this kind. For example, on Ubuntu 26.04 (glibc 2.43)
 the last bit of the math function `erfc` differs from the environment
 in which the reference was made (Ubuntu 24.04, glibc 2.39), so
-test/vzcol and test/vzzone FAIL with `diff 1 quanta` (test/wave
-PASSes). Check with a tolerance in test/wave of
-[Sec. 1](#1-up-and-running-in-5-minutes), as follows (this allows a
-difference of up to one last digit and leaves out the Runge column,
-whose counts move with last-digit differences):
+test/vzcol and test/vzzone FAIL (`diff 1 quanta` in `Log.txt`; in the
+CSV files written with 16 digits, differences of relative 1e-13 or less
+amount to many quanta; test/wave PASSes). Check with a tolerance in
+test/wave of [Sec. 1](#1-up-and-running-in-5-minutes), as follows
+(this allows a difference of up to one last digit and leaves out the
+Runge column, whose counts move with last-digit differences):
 
 ```bash
 ULP=1 SKIPCOLS=4 ./Run.sh

@@ -5,6 +5,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 python3 "$sdir/make_init.py" || exit 1
 
@@ -33,8 +34,7 @@ if [ $nc -gt 0 ]; then
     if [ $nd -eq 0 ]; then
         echo "=== vchannel: 分布出力 $nc 個は逐次結果とビット一致 ==="
     else
-        echo "警告: 分布出力 $nd / $nc 個が逐次ビルドと不一致(-Ofast の fast-math" >&2
-        echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
+        serial_mismatch "分布出力 $nd / $nc 個" || rc=1
     fi
 fi
 
