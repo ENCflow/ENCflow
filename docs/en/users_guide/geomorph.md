@@ -1094,7 +1094,9 @@ coastal wave field chapter; the formulas and the basis of the coefficients are i
 
 It cannot be used together with the longshore transport of fn_wave
 (`f_wave_longshore = 1`; the run stops at the start so that the same transport is
-not counted twice), nor with debris flow (`f_debris`).
+not counted twice), nor with debris flow (`f_debris`) or bedrock incision (`f_rockinc`;
+whether the availability of a thin alluvial layer applies to the wave-stirred bed load is not
+decided yet).
 
 The phase-averaged wave field stops before the shoreline, so the swash-zone transport
 that piles up the sand of the shallows above the shoreline (to the height the swash
@@ -1210,7 +1212,8 @@ exceeds 0.5, lower `dt_geomorph` or `morfac` (a guideline for the cover
 dynamics not to depend on the update interval).
 
 **Combinations (initial version)**: it cannot be combined with `f_bedslide`,
-the subgrid channel width `fn_width`, nesting, or wave-driven longshore transport
+the subgrid channel width `fn_width`, nesting, wave-driven longshore transport
+(`f_wave_longshore`), or the stirring and transport by the coastal wave field (`f_wfsed`)
 (the run stops). In `f_debris` runs only the debris-flow term below is used. When combined with `f_suspend`,
 `f_bedfines = 1` is recommended (it prevents the plucked coarse material
 from being entrained as suspended load). Small long-term increments are

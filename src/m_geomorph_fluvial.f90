@@ -243,8 +243,7 @@ end subroutine
 !       (内部の辺と開境界の面)。
 !     - 沿岸の波浪場による攪拌と輸送(f_wfsed = 1。段 W4・W5。§90): 掃流力を波・流れの最大のせん断 τ*_max
 !       (Soulsby 1997)に、輸送の速度を u_s = u^E + u_a ê_θ にする(内部の辺と開境界の面。セルの速度は
-!       wfsed_cell_vel)。上の 3 つとの併用は初期化が止める。岩盤下刻(f_rockinc。§89)の利用可能率は、
-!       この分岐では掛けない
+!       wfsed_cell_vel)。上の 3 つとの併用と、岩盤下刻(f_rockinc。§89)との併用は、初期化が止める
 !   同じ形のループ 1 を、混合粒径(f_bedmix = 1。§84.19)の calc_fluvial_bmix(m_geomorph_bedmix)が別に持つ。
 !   ループ 1 を変えるときは、そちらも同じく変える
 !----------------------------------------------------------------------
@@ -472,8 +471,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   end if
                   ! 岩盤下刻(§89)の薄層の利用可能率: 供給(風上)側セルの可動層 sd から
                   ! 1 − exp(−sd/H*) を掛ける(露出率と同じ H*。厚い沖積層では 1 に近づく)。
-                  ! 無効時は分岐に入らず演算は不変。波浪場の攪拌と輸送(f_wfsed)では掛けない
-                  if (gm%f_rockinc > 0 .and. gq /= 0.0 .and. .not. wfon) then
+                  ! 無効時は分岐に入らず演算は不変
+                  if (gm%f_rockinc > 0 .and. gq /= 0.0) then
                     if (gq > 0.0) then
                       gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
                     else
@@ -616,8 +615,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
-                ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側(波浪場の攪拌と輸送では掛けない)
-                if (gm%f_rockinc > 0 .and. gq > 0.0 .and. .not. wfon) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
+                ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
+                if (gm%f_rockinc > 0 .and. gq > 0.0) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
                 ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
                 if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)
                 winvd = 1.0

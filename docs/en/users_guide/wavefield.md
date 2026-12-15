@@ -438,7 +438,8 @@ asymmetry of low waves) are computed in the same time evolution as the morpholog
 (`wf_flow = 2`; the longshore current and the undertow carry the sand. With `wf_flow = 0` the
 waves drive no flow, and only the stirring and the onshore velocity act). It cannot be used
 together with [the longshore transport of fn_wave](geomorph.md) (CERC type; the run stops at
-the start so that the same transport is not counted twice), nor with debris flow (`f_debris`).
+the start so that the same transport is not counted twice), nor with debris flow (`f_debris`)
+or bedrock incision (`f_rockinc`).
 
 - **Stirring**: the orbital velocity of the waves at the bed raises the dimensionless shear
   stress of the bed load formula and of the equilibrium concentration of suspended load to the

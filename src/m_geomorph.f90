@@ -1578,6 +1578,9 @@ subroutine m_geomorph_init(gm, p, g, s, b)
                     // "(f_wave_longshore=1): the same transport would be counted twice")
     end if
     if (gm%f_debris > 0) call par_stop("list_geomorph: f_wfsed cannot be combined with f_debris")
+    ! 岩盤下刻(§89)の利用可能率を波浪場の掃流砂に掛けるかの規約が未定(沿岸漂砂 §84.15・遡上域 §90.21 と
+    ! 同じ)のため、併用しない。岩盤下刻は掃流砂(f_fluvial)を要求するので、f_rockinc の有無だけで決まる
+    if (gm%f_rockinc > 0) call par_stop("list_geomorph: f_wfsed cannot be combined with f_rockinc yet")
     ! 粒子粗度と τ*_w の係数、漂砂の推定(出力。有効な過程の分だけ)
     if (gm%f_fluvial > 0) then
       gm%wfs%z0b = gm%d50 / 12.0

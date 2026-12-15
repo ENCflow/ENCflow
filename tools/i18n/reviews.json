@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "3687ba17331a3e383e072827c0b1ab0bcebfb66457682fafc2a6966c889c49e2",
-      "target_sha256": "d1495da874c436f322b02a443c794e9d3c2e7ca2529972b4032ebe674aff4f36",
-      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
+      "source_sha256": "5621fa909c079bab07125ea910c2fc39d1372e6302c8fe218ea2e69f9f42c44c",
+      "target_sha256": "9d28548c33f3eed5fd6b5f1e94c93ab1b50063fee6945e8dac176b94401fd764",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -626,11 +626,11 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "d9c599a9ee261ff9adee7325b686d5f86125d96f75e05154eabb9df3e8b330d9",
-      "target_sha256": "23cc04dbe33fb36066523af3a90ddfd5cfda6afe2930c473e3203a4dfb3c4300",
-      "reviewer": "Updated by the main session to match the rewritten test READMEs and the re-run results; ja/en compared",
+      "source_sha256": "258b780e878932c0e10e12f384a95dfd6ff9f4764088fb0dca2b53058c5c47a1",
+      "target_sha256": "e51ba0d6e8fe48c9eb489388d4349111d0d7a65aa87aa36237aa4571a152d675",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
@@ -9482,11 +9482,11 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "00a8eeb6deaf993223d4dcb5c92a660f2df1d59c4cea7bf85fc6200e8b0de26d",
-      "target_sha256": "a6fddffeea11936f9301500dde8013a389449c8324b7907081a90b7a693785b6",
-      "reviewer": "Claude (Claude Code session; comparison rule (exact match, no tolerance or skipped columns) and numbers updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared hunk by hunk by an independent assistant review of both diffs, with its findings fixed, and by a script matching the numbers of the changed lines; unchanged text searched only for statements of the old comparison rule, not re-read)",
+      "source_sha256": "c73b02ecd1ee3e7fbbc0e578304eab71f8132b959dce2e164875d92c24b97b9d",
+      "target_sha256": "0ce19c104bacdfcd32c3802adfc8b0ac15339f0a06ce58ac2a862f5d95c8dcc9",
+      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/wfsed/figs/result_beach.png",

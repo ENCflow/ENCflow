@@ -37,7 +37,7 @@
 | 初期 | 静水(水位 0)、浮遊砂 0 |
 | 計算時間 | 3600 s。判定は最終出力(`*9998.bil`)と保存(`state.dat`)を使う |
 
-構成(パラメータのファイル)は 15 本です(判定の項目の番号は判定の節のもの)。
+構成(パラメータのファイル)は 16 本です(判定の項目の番号は判定の節のもの)。
 
 | 構成 | 基本との違い | 判定の項目 |
 |---|---|---|
@@ -49,7 +49,7 @@
 | calm | $`H_{m0}`$ = 0.6 m・T = 12 s・0°。1800 s | 7 |
 | turb | 砕波の乱れによる攪拌 `f_wfsed_turb = 1` | 8 |
 | rt1 → rt2 | 基本を 1530 s(波浪場の 60 s ごとの更新の途中)で保存し、復元して 3600 s まで | 9 |
-| bad1〜bad6 | 不正な設定(判定の節) | 10 |
+| bad1〜bad7 | 不正な設定(判定の節) | 10 |
 
 ## 理論
 
@@ -219,9 +219,9 @@ i(\max k_b) > i(\max D_b),\quad
 **9. 再開**(`Run.sh`)。rt1 → rt2 の `save_rt/` の `state.dat`・`swflow_enc.dat`・`wavefield.dat`(土砂への書き出しを含む)と、
 `result_rt2/` の `Z9998.bil`・`Hs9998.bil`・`Qby9998.bil`・`Qsy9998.bil` が、通し計算(`save_all/`・`result/`)とバイト単位で一致する。
 
-**10. 不正な設定**(`Run.sh`)。次の 6 本が、それぞれの表示で止まる: `fn_wavefield` なし(bad1)、fn_wave の沿岸漂砂と同時(bad2)、
+**10. 不正な設定**(`Run.sh`)。次の 7 本が、それぞれの表示で止まる: `fn_wavefield` なし(bad1)、fn_wave の沿岸漂砂と同時(bad2)、
 `f_wfsed = 2`(bad3)、`f_wavefield = 0`(bad4)、`f_wfsed = 0` で `f_wfsed_turb = 1`(bad5)、`wf_flow = 2` と fn_wave の沿岸漂砂を
-同時(bad6)。
+同時(bad6)、岩盤下刻 `f_rockinc = 1` と同時(bad7)。
 
 ## 結果
 
@@ -318,7 +318,7 @@ stir・bed・closed・turb の分布(Z・H・u・Hs の `*9998.bil`)を同じバ
 | ファイル | 内容 |
 |---|---|
 | `make_z.py` | 地形 `z.txt` の生成(test/wfcurrent の写しで `z_rot.txt` も書くが、このケースは使わない。入力はコミット済み) |
-| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(15 本) |
+| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(16 本) |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜10) |
 | `Check_wfsed.py` | 判定(項目 2〜8。標準ライブラリだけ) |
 | `reference/` | 比べる相手の `Log.txt`・`Z9998.txt`・`Hs9998.txt`・`param.txt` と、ビルドの記録(`env/`) |

@@ -43,7 +43,7 @@ the bed load.
 | Initial state | still water (level 0), no suspended load |
 | Simulated time | 3600 s. The checks use the final output (`*9998.bil`) and the save (`state.dat`) |
 
-There are 15 configurations (parameter files) (the item numbers are those of the pass criteria).
+There are 16 configurations (parameter files) (the item numbers are those of the pass criteria).
 
 | Configuration | Difference from the base | Items |
 |---|---|---|
@@ -55,7 +55,7 @@ There are 15 configurations (parameter files) (the item numbers are those of the
 | calm | $`H_{m0}`$ = 0.6 m, T = 12 s, 0°. 1800 s | 7 |
 | turb | stirring by breaking turbulence `f_wfsed_turb = 1` | 8 |
 | rt1 → rt2 | the base saved at 1530 s (in the middle of the 60 s update interval of the wave field), restored and run to 3600 s | 9 |
-| bad1–bad6 | invalid settings (pass criteria) | 10 |
+| bad1–bad7 | invalid settings (pass criteria) | 10 |
 
 ## Theory
 
@@ -243,9 +243,9 @@ i(\max k_b) > i(\max D_b),\quad
 rt1 → rt2 and `Z9998.bil`, `Hs9998.bil`, `Qby9998.bil`, `Qsy9998.bil` in `result_rt2/` are byte-identical with the straight run
 (`save_all/`, `result/`).
 
-**10. Invalid settings** (`Run.sh`). The following 6 stop with their messages: no `fn_wavefield` (bad1), together with the longshore
-transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5), and
-`wf_flow = 2` together with the longshore transport of fn_wave (bad6).
+**10. Invalid settings** (`Run.sh`). The following 7 stop with their messages: no `fn_wavefield` (bad1), together with the longshore
+transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5),
+`wf_flow = 2` together with the longshore transport of fn_wave (bad6), and together with the bedrock incision `f_rockinc = 1` (bad7).
 
 ## Results
 
@@ -361,7 +361,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 | File | Content |
 |---|---|
 | `make_z.py` | generates the topography `z.txt` (a copy of test/wfcurrent's; it also writes `z_rot.txt`, which this case does not use; the input is committed) |
-| `param.txt` and `param_*.txt` | parameters of each configuration (15 files) |
+| `param.txt` and `param_*.txt` | parameters of each configuration (16 files) |
 | `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–10) |
 | `Check_wfsed.py` | checks (items 2–8; standard library only) |
 | `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt` and `param.txt` compared against, and the build record (`env/`) |

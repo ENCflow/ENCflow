@@ -7,7 +7,7 @@
 # 土砂の保存)・param_storm と param_calm(高波浪の侵食と低波浪の回復)・param_turb(砕波の乱れに
 # よる攪拌)は Check_wfsed.py の検定のみ(reference 非依存)。param_rt1 → param_rt2 の
 # 再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
-# バイト一致すること、param_bad1〜6(不正な設定)が停止することを確かめる
+# バイト一致すること、param_bad1〜7(不正な設定)が停止することを確かめる
 # wavefield.csv(収支の残差・反復回数の列)は reference に入れておらず、照合しない(照合に入れる件は
 # docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
@@ -55,5 +55,6 @@ stop_check param_bad3.txt "f_wfsed must be 0 or 1"
 stop_check param_bad4.txt "f_wfsed of fn_geomorph requires f_wavefield=1"
 stop_check param_bad5.txt "f_wfsed_turb requires f_wfsed=1"
 stop_check param_bad6.txt "wf_flow >= 1 cannot be combined with the longshore transport of fn_wave"
+stop_check param_bad7.txt "f_wfsed cannot be combined with f_rockinc"
 
 echo "=== wfsed verification PASS ==="
