@@ -9,11 +9,8 @@ module m_swflow_enc
   use list_channel, only : t_list_channel, list_channel_read
   use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
                        par_halo_cell, par_halo_edge, par_edge_merge, &
-                       par_gather_edge_to, par_scatter_edge, par_allreduce_sumi, &
+                       par_gather_edge_to, par_scatter_edge, &
                        par_allreduce_maxi, par_gather_to, par_scatter_cell
-  use m_sysdep_util, only : sysdep_mkdir
-  use m_restart, only : restart_write_cell, restart_read_cell, restart_write_edge, &
-                        restart_read_edge, restart_skip
   use m_util, only : itoa, rtoa
   use m_paddy_law, only : t_pddev, t_gtab   ! 水田の落水口の装置(区画の解像 B の状態。§127.8)
   implicit none
@@ -982,6 +979,78 @@ module m_swflow_enc
       real, intent(in) :: t
     end subroutine
     module subroutine breach_dispose()
+    end subroutine
+  end interface
+
+  ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
+  ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送。m_swflow_enc_calc と complete が呼ぶ
+  interface
+    module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
+      type(t_geoinfo), intent(in) :: g
+      type(t_boundary), intent(in) :: b
+      real, intent(in) :: gv(dcp%ish:, dcp%jsh:)
+      real, intent(inout) :: c(dcp%ish:, dcp%jsh:)
+      real, intent(in) :: hh(dcp%ish:, dcp%jsh:)
+      logical, intent(in) :: h_is_vh, use_cq
+      integer, intent(in) :: jlo, jhi
+      real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
+    end subroutine
+    module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(in) :: sx
+      real, intent(in) :: c(dcp%ish:, dcp%jsh:)
+      real, intent(inout) :: c1(dcp%ish:, dcp%jsh:)
+      real, intent(in), optional :: cbin(dcp%ish:, dcp%jsh:)
+      real, intent(in), optional :: share
+      logical, intent(in), optional :: eul
+      real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
+      real, intent(in), optional :: dcoef
+      real, intent(in), optional :: csea
+    end subroutine
+    module subroutine halo_solid_classes(s)
+      type(t_state), intent(inout) :: s
+    end subroutine
+    module subroutine advect_solid_classes(p, g, s, b, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(inout) :: s
+      type(t_boundary), intent(in) :: b
+      type(t_enc_status), intent(inout) :: sx
+    end subroutine
+    module subroutine commit_solid_classes(g, s, sx)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(inout) :: s
+      type(t_enc_status), intent(in) :: sx
+    end subroutine
+    module subroutine stage_solid_classes(g, b, s, ck, hh, h_is_vh, jlo, jhi)
+      type(t_geoinfo), intent(in) :: g
+      type(t_boundary), intent(in) :: b
+      type(t_state), intent(inout) :: s
+      real, intent(inout) :: ck(dcp%ish:, dcp%jsh:, 1:)
+      real, intent(in) :: hh(dcp%ish:, dcp%jsh:)
+      logical, intent(in) :: h_is_vh
+      integer, intent(in) :: jlo, jhi
+    end subroutine
+  end interface
+
+  ! 保存と復元(submodule m_swflow_enc_restart): 私有ファイル swflow_enc.dat の読み書きと、復元した辺の量から
+  ! セルの量を作り直す restore_uvmn。init_enc_status と m_swflow_enc_dispose が呼ぶ
+  interface
+    module subroutine restore_uvmn(p, g, s, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(inout) :: s
+      type(t_enc_status), intent(inout) :: sx
+    end subroutine
+    module subroutine save_state(p, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_enc_status), intent(inout) :: sx
+    end subroutine
+    module subroutine restore_state(p, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_enc_status), intent(inout) :: sx
     end subroutine
   end interface
 
@@ -4446,521 +4515,6 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水位規定セルの輸送物質を「系外の水」の値に戻す(§30.9。2026-11-03)
-!   水位規定セルは水深だけを規定水位で上書きするセルで、輸送物質の受け手のまま
-!   にすると、流れ込んだ質量が溜まり続け(見かけの濃度が上がる)、逆流のときに
-!   その質量が領域へ戻る(実バグ)。海セルと同じく系外の水とみなし、柱状量を
-!   境界濃度 × 矩形換算水深に置き直す。境界濃度は use_cq なら群ごとの
-!   b%stage(n)%cq(水質。m_wq が書く。既定 0)、そうでなければ 0(清水)。
-!   置き直しで出入りした質量(c − c_new)× gv·wfrac·A は、xrow があれば
-!   正を列 4(流出)、負を列 5(流入)へ自帯の行だけ積む(台帳。§30.9)。
-!   hh は use 側の水深: h_is_vh = 真なら矩形換算水深(h1)、偽なら正準水深
-!   (s%h。σ 適用セルは sect_v で換算 = advect_scalar の供給元濃度と同じ定義)。
-!   行 jlo..jhi の規定セルだけを置き直す(ハロ行の冗長計算は呼び出し側が選ぶ)
-!----------------------------------------------------------------------
-subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
-  type(t_geoinfo), intent(in) :: g
-  type(t_boundary), intent(in) :: b
-  real, intent(in) :: gv(dcp%ish:, dcp%jsh:)
-  real, intent(inout) :: c(dcp%ish:, dcp%jsh:)
-  real, intent(in) :: hh(dcp%ish:, dcp%jsh:)
-  logical, intent(in) :: h_is_vh, use_cq
-  integer, intent(in) :: jlo, jhi
-  real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
-  integer :: n, k, i, j
-  real :: v, cb, cnew, wf
-  real(real64) :: dm
-
-  do n = 1, b%nstage
-    cb = 0.0
-    if (use_cq) cb = b%stage(n)%cq
-    do k = 1, b%stage(n)%ncell
-      i = b%stage(n)%cell(1,k)
-      j = b%stage(n)%cell(2,k)
-      if (j < jlo .or. j > jhi) cycle
-      v = max(hh(i,j), 0.0)
-      if (.not. h_is_vh .and. sct%have_sect) v = sect_v(v, sct%sdep(i,j), sct%sfl(i,j))
-      cnew = cb * v
-      if (present(xrow)) then
-        if (j >= dcp%js .and. j <= dcp%je) then
-          wf = 1.0
-          if (chn%have_width) wf = chn%wfrac(i,j)
-          dm = real(c(i,j) - cnew, real64) * real(gv(i,j), real64) * real(wf, real64) &
-               * real(g%dx, real64) * real(g%dy, real64)
-          if (dm > 0.0_real64) then
-            xrow(j,4) = xrow(j,4) + dm
-          else
-            xrow(j,5) = xrow(j,5) - dm
-          end if
-        end if
-      end if
-      c(i,j) = cnew
-    end do
-  end do
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 柱状量スカラーの保存輸送(汎用カーネル。利用者第1号は浮遊砂 s%hs)
-!   連続式(continuous)と同一のエッジ流量 mn1・通過幅係数 fw・
-!   平面積率逆数 winv・空隙率 gv で風上輸送する。係数が完全に一致する
-!   ため「一様濃度 c/h は一様のまま」が式の形で保証される。
-!   契約(geomorph_plan.md §2.6):
-!     - c は柱状量(セル平面積あたりの量。貯留の意味論は h と同一)。
-!       単位は所有者が決める(線形輸送のため単位不問)。濃度 = c/h は導出量
-!     - 読み: 時刻 n の s%h と c(ハロ行含む。ステップ頭交換が前提)、
-!       sx%mn1(par_edge_merge・boundary_uvmn 適用後 = continuous と同一)
-!     - 書き: c1 の自帯 js..je(海・域外セルは書かない。コミットは所有者)
-!     - 源泉・消滅・乾燥時の処遇は所有モジュールの責務(ここは純移流)
-!     - 風上セルが領域外(開境界からの流入)の濃度は 0(清水流入)。ただし
-!       側方 Neumann の辺は鏡像セルの濃度(勾配 0。§90)、cbin があればその値
-!     - 乾燥エッジ条件(h<dd 両セル)は continuous と同一。水の流出は
-!       f_exflux_reduction=1 でセルの水量を超えない(辺ごとの抑制とセルの合計の
-!       抑制。§94)が、c1 の非負は保証しない(MUSCL の面の濃度は供給元のセルの
-!       平均を超えうる。eul も水と違う流束)。強い乾燥化では c1 が僅かに負になり得る
-!     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
-!       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
-!     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
-!       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
-!       列 7 に積む。0・省略の呼び出しはビット不変
-!     - dcoef(任意。水質の水平の混合係数 D。§145)が正なら、両方とも水のある陸のセルの間の
-!       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間は移流だけ)。
-!       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
-!     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
-!       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
-!       3 = 開いた辺から内への流入。数えるのは c1 の更新と同じ流束 × 供給元
-!       濃度(× セル幾何面積)なので台帳が厳密に閉じる。c1 の更新は変えない
-!       (渡さない呼び出しはビット不変)。行 j の書き手は 1 スレッド = 競合なし。
-!       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
-!       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
-!----------------------------------------------------------------------
-subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  type(t_enc_status), intent(in) :: sx
-  real, intent(in) :: c(dcp%ish:, dcp%jsh:)
-  real, intent(inout) :: c1(dcp%ish:, dcp%jsh:)
-  real, intent(in), optional :: cbin(dcp%ish:, dcp%jsh:)   ! 境界流入濃度(セル別)
-  real, intent(in), optional :: share                ! 移流分担率(省略時 1.0。
-                                                     !   底層スカラーの流速分担。§47)
-  logical, intent(in), optional :: eul               ! 真なら Euler 平均流速 u^E = u^L − u^S と
-                                                     !   岸向きの速度 u_a で運ぶ(波浪場の浮遊砂。
-                                                     !   省略時は偽。§90)
-  real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)  ! 系外との出入りの行部分和
-                                                     !   (g。上の契約。§30.9)
-  real, intent(in), optional :: dcoef                ! 水平の混合係数 D (m2/s。水質だけ。省略時 0 =
-                                                     !   混合なし。上の契約。§145)
-  real, intent(in), optional :: csea                 ! 海域マスクの海セルから入る水の濃度(水質だけ。
-                                                     !   省略時 0 = 海セルの c/h。上の契約。§145)
-  integer :: i, j, k
-  integer :: in, jn, ie, je
-  integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
-  integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
-  real :: mne, fw, winv, cdon, sh, cdn, cuu, rs, qsx, qsy, qdx, qdy
-  real :: dco, vhc, vhn, amin, cse
-  integer :: nxc                        ! xrow の列数(7 列以上なら海から入った量を列 7 に分ける)
-  real(real64) :: acell8, dmx
-  logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
-  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
-  real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
-
-  has_cbin = present(cbin)
-  has_x = present(xrow)
-  nxc = 0
-  if (has_x) nxc = size(xrow, 2)
-  dco = 0.0
-  if (present(dcoef)) dco = dcoef
-  cse = 0.0
-  if (present(csea)) cse = csea
-  acell8 = real(g%dx, real64) * real(g%dy, real64)
-  sh = 1.0
-  if (present(share)) sh = share
-  muscl = opt%f_scalar_scheme == 3
-  use_eul = .false.
-  if (present(eul)) use_eul = eul
-  rs = s%wv_ramp
-  stk = allocated(s%wvus)
-  asym = allocated(s%wvua)
-
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
-  !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin) &
-  !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_eul, cse, has_cbin, cbin, muscl, &
-  !$omp                        has_x, sh, acell8, xrow, nxc)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
-      if (g%sw(i,j) > 0) cycle
-      if (g%x(i,j) <= 0) cycle
-      c1(i,j) = c(i,j)
-      ! 河道幅有効時のセル平面積率の逆数(無効時は 1.0 の乗算で厳密に不変)
-      winv = 1.0
-      if (chn%have_width) winv = 1.0 / chn%wfrac(i,j)
-      do k = 1, 8
-        in = i + din(k)
-        jn = j + djn(k)
-        if (g%x(in,jn) > 0) then
-          ! 乾燥エッジ判定は時刻 n の h(continuous と同一の条件)
-          if (s%h(i,j) < p%dd .and. s%h(in,jn) < p%dd) cycle
-        else
-          ! 開いた辺の境界面は取り込む(continuous と同一)
-          if (.not. bcs%have_open_bc) cycle
-          if (.not. bc_open_face(in, jn)) cycle
-        end if
-        ie = i + die(k)
-        je = j + dje(k)
-        ! 水平の混合(dcoef > 0 の呼び出しだけ。§145): 両方とも水のある陸のセルの間のリンクに、
-        ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
-        ! (矩形換算水深)、通過幅係数は移流と同じ(壁・閉じた開口は通さない)。家屋の空隙率と
-        ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
-        ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま
-        if (dco > 0.0) then
-          if (g%x(in,jn) > 0) then
-            if (g%sw(in,jn) == 0 .and. s%h(i,j) >= p%dd .and. s%h(in,jn) >= p%dd) then
-              if (sct%have_sect) then
-                vhc = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
-                vhn = sect_v(s%h(in,jn), sct%sdep(in,jn), sct%sfl(in,jn))
-              else
-                vhc = s%h(i,j)
-                vhn = s%h(in,jn)
-              end if
-              fw = 1.0
-              if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
-              if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
-              amin = min(s%gv(i,j), s%gv(in,jn))
-              if (chn%have_width) amin = amin * min(chn%wfrac(i,j), chn%wfrac(in,jn))
-              c1(i,j) = c1(i,j) - dco * min(vhc, vhn) * (c(i,j) / vhc - c(in,jn) / vhn) / geo%w8dr(k) &
-                                  * geo%mn2dh(k) * fw * amin * winv / s%gv(i,j)
-            end if
-          end if
-        end if
-        mne = sign_e(k) * sx%mn1(ke(k),ie,je)
-        if (mne == 0.0) cycle
-        if (use_eul) then
-          ! 水の流束(GLM の質量輸送 h u^L)から h (r u^S − u_a ê_θ)(両セルの平均。境界面は
-          ! 自セル)を引いた h (u^E + u_a ê_θ) で運ぶ。Stokes 輸送は谷より上に集中し、浮遊砂は
-          ! 底近くに多いので浮遊砂は Euler 平均流速で動き(Reniers ら 2004、XBeach と同じ)、
-          ! 波の歪度・非対称の岸向きの速度 u_a が加わる(段 W5。§90)。
-          ! 水が通らない面(流量 0 = 壁・閉じた開口・堤防)は土砂も通さない(上の cycle)
-          call sed_drift(i, j, qsx, qsy)
-          if (g%x(in,jn) > 0) then
-            call sed_drift(in, jn, qdx, qdy)
-            qsx = (qsx + qdx) / 2
-            qsy = (qsy + qdy) / 2
-          else
-            ! 側方 Neumann の面は内側へ平行移動した内部の面と同じく、自セルと鏡像セルの平均
-            ! (斜めの面では鏡像が岸沖に隣のセル。自セルだけだと辺の行の岸沖の輸送が変わる)
-            call bc_neumann_cell(in, jn, nmn, im, jm)
-            if (nmn .and. g%x(im,jm) > 0 .and. g%sw(im,jm) <= 0) then
-              call sed_drift(im, jm, qdx, qdy)
-              qsx = (qsx + qdx) / 2
-              qsy = (qsy + qdy) / 2
-            end if
-          end if
-          mne = mne - (qsx * geo%n8x(k) + qsy * geo%n8y(k))
-          if (mne == 0.0) cycle
-          ! 土砂の流束の風上が移動限界未満のセルなら土砂を出さない(Stokes 輸送を引いた流束は、
-          ! 水の流出のないほぼ乾いたセルからも出うる。その濃度 c/h が桁あふれした)
-          if (mne > 0.0) then
-            if (s%h(i,j) < p%dd) cycle
-          else if (g%x(in,jn) > 0) then
-            if (s%h(in,jn) < p%dd) cycle
-          end if
-        end if
-        ! 風上(donor)セルの濃度。境界面からの流入は cbin(区間流入の
-        ! 濃度時系列等)があればセル値、なければ清水 = 0
-        ! 濃度は水の体積あたり = 柱状量 / 矩形換算水深 vh(σ 非適用セルは
-        ! vh = h で従来と同値。面流束が u·vh なので、供給元濃度を c/vh に
-        ! すると流束が u·c = 「スカラーは水と同じ速度で動く」になる。§26)
-        cdon = 0.0
-        if (mne > 0.0) then
-          if (s%h(i,j) > 0.0) then
-            if (sct%have_sect) then
-              cdon = c(i,j) / sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
-            else
-              cdon = c(i,j) / s%h(i,j)
-            end if
-          end if
-        else
-          if (g%x(in,jn) > 0) then
-            if (cse > 0.0 .and. g%sw(in,jn) > 0) then
-              ! 海セルから入る水は、与えた海の濃度を持つ(csea > 0 の呼び出しだけ。§145)
-              cdon = cse
-            else if (s%h(in,jn) > 0.0) then
-              if (sct%have_sect) then
-                cdon = c(in,jn) / sect_v(s%h(in,jn), sct%sdep(in,jn), sct%sfl(in,jn))
-              else
-                cdon = c(in,jn) / s%h(in,jn)
-              end if
-            end if
-          else
-            ! 側方 Neumann の辺(外に同じ海岸が続く。§90)は鏡像セルの濃度(勾配 0)。
-            ! 鏡像が計算対象外・海セルなら自セル
-            call bc_neumann_cell(in, jn, nmn, im, jm)
-            if (nmn) then
-              if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then
-                im = i
-                jm = j
-              end if
-              if (s%h(im,jm) > 0.0) cdon = conc(im, jm)
-            else if (has_cbin) then
-              cdon = cbin(i,j)
-            end if
-          end if
-        end if
-        if (cdon == 0.0) cycle
-        ! リンクごとの MUSCL 面値再構成(f_scalar_scheme = 3。§78): 風上セル
-        ! c_up・風下セル c_dn・リンク方向にさらに風上のセル c_uu の 3 点から
-        !   c_face = c_up + ψ(r)/2·(c_dn − c_up)、r = (c_up − c_uu)/(c_dn − c_up)、
-        !   ψ = van Leer (r + |r|)/(1 + |r|)
-        ! 斜めリンクではリンク方向(斜め)に沿って再構成するため、横断に線形な
-        ! 濃度場では面値がリンク中点の値になり、両斜めの供給元の平均が生む
-        ! 横断の数値拡散(1 次では Dy = 0.293·u·Δy。test/tracer)も主要項が消える。
-        ! 境界面からの流入(cbin)、風下が領域外・海セル・乾燥、さらに風上の
-        ! セルが確保範囲外・無効・海・乾燥のときは 1 次風上のまま(壁・乾床・
-        ! 規定境界は濃度勾配を供給しない。流れの移流項の far_ok と同じ理由)
-        ! 境界面(近傍が領域外。流入は cbin、流出は風下セルがない)は 1 次のまま。
-        ! 近傍が領域内のときだけ風上・風下を決め、風下が海・乾燥なら 1 次
-        ! (領域外のセルを添字にしないこと: -fcheck=all の np=2 で検出した
-        ! 実バグ。sw・h は全域+帯の範囲しか確保されていない)
-        ! 側方 Neumann の辺(§90)の外のセルは鏡像セルで置き換える(幽霊セル = 勾配 0)。
-        ! 境界面も内部と同じ再構成になる(辺の行だけ 1 次風上だと、岸沿いに一様な海浜でも
-        ! 辺の行の輸送が変わった = W4 の海浜の検定で実検出)。ステンシルの位置は幾何の
-        ! (in,jn) で決め、値だけ鏡像から読む
-        if (muscl) then
-          okn = (g%x(in,jn) > 0)
-          ing = in
-          jng = jn
-          if (.not. okn) then
-            call bc_neumann_cell(in, jn, okn, ing, jng)
-            if (okn) okn = (g%x(ing,jng) > 0)
-          end if
-          ! 海セルから入る水(csea > 0)は、与えた濃度のまま 1 次風上(規定の濃度は勾配を供給しない)
-          if (okn .and. cse > 0.0 .and. mne < 0.0) then
-            if (g%sw(ing,jng) > 0) okn = .false.
-          end if
-          if (okn) then
-            if (mne > 0.0) then
-              iu = i;   ju = j;   id = ing; jd = jng
-              iuu = 2 * i - in
-              juu = 2 * j - jn
-            else
-              iu = ing; ju = jng; id = i;   jd = j
-              iuu = 2 * in - i
-              juu = 2 * jn - j
-            end if
-            if (g%sw(id,jd) == 0 .and. s%h(id,jd) >= p%dd) then
-              okuu = (iuu >= 1 .and. iuu <= g%nx .and. juu >= dcp%jsh .and. juu <= dcp%jeh)
-              if (iuu < 1 .or. iuu > g%nx .or. juu < 1 .or. juu > g%ny) then
-                call bc_neumann_cell(iuu, juu, nmn, im, jm)
-                if (nmn) then
-                  iuu = im
-                  juu = jm
-                  okuu = (juu >= dcp%jsh .and. juu <= dcp%jeh)
-                end if
-              end if
-              if (okuu) then
-                if (g%x(iuu,juu) > 0 .and. g%sw(iuu,juu) == 0 .and. s%h(iuu,juu) >= p%dd) then
-                  cdn = conc(id, jd)
-                  cuu = conc(iuu, juu)
-                  cdon = muscl_face(cdon, cdn, cuu)
-                end if
-              end if
-            end if
-          end if
-        end if
-        ! 通過幅係数(continuous と同一)
-        fw = 1.0
-        if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
-        if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
-        ! 系外との出入りの記録(xrow を渡した呼び出しだけ。§30.9): この面を
-        ! 通る質量 = 下の c1 の変化 × セル内質量の基底 gv·wfrac·A(winv と gv が
-        ! 約分されて mne·cdon·sh·mn2dh·fw·A)。海セルは受け手にならないので
-        ! 海への流出はそのまま系外へ出る(海からの流入は清水 = cdon = 0 で
-        ! ここに来ない)。開いた辺は流出・流入を分けて数える。近傍が領域外
-        ! (x <= 0)なら sw を読まない(sw・h は全域+帯の範囲しか確保されない)
-        if (has_x) then
-          dmx = real(mne * cdon * sh * geo%mn2dh(k) * fw, real64) * acell8
-          if (g%x(in,jn) <= 0) then
-            if (dmx > 0.0_real64) then
-              xrow(j,2) = xrow(j,2) + dmx
-            else
-              xrow(j,3) = xrow(j,3) - dmx
-            end if
-          else if (g%sw(in,jn) > 0) then
-            ! 海への流出は列 1。海から入った量は、記録場が 7 列以上あれば列 7(水質は
-            ! csea > 0 の呼び出しだけに生じる。海セルが量を持つ塩水層は常に生じる。§146)。
-            ! 7 列未満の記録場(浮遊砂)は従来どおり列 1 に符号つきで積む
-            if (nxc >= 7 .and. dmx < 0.0_real64) then
-              xrow(j,7) = xrow(j,7) - dmx
-            else
-              xrow(j,1) = xrow(j,1) + dmx
-            end if
-          end if
-        end if
-        c1(i,j) = c1(i,j) - mne * cdon * sh * geo%mn2dh(k) * fw * winv / s%gv(i,j)
-      end do
-    end do
-  end do
-  !$omp end parallel do
-
-contains
-
-  ! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ)(eul = 真。§90)
-  pure subroutine sed_drift(ci, cj, qx, qy)
-    integer, intent(in) :: ci, cj
-    real, intent(out) :: qx, qy
-    qx = 0.0
-    qy = 0.0
-    if (stk) then
-      qx = rs * s%wvus(ci,cj)
-      qy = rs * s%wvvs(ci,cj)
-    end if
-    if (asym) then
-      qx = qx - s%wvua(ci,cj) * s%wvex(ci,cj)
-      qy = qy - s%wvua(ci,cj) * s%wvey(ci,cj)
-    end if
-    qx = s%h(ci,cj) * qx
-    qy = s%h(ci,cj) * qy
-  end subroutine
-
-  ! セルの体積濃度 c/vh(σ 非適用セルは vh = h。供給元と同じ定義)
-  pure function conc(ci, cj) result(cv)
-    integer, intent(in) :: ci, cj
-    real :: cv
-    if (sct%have_sect) then
-      cv = c(ci,cj) / sect_v(s%h(ci,cj), sct%sdep(ci,cj), sct%sfl(ci,cj))
-    else
-      cv = c(ci,cj) / s%h(ci,cj)
-    end if
-  end function
-
-  ! MUSCL + van Leer の面値(流れの移流項 face_value と同じ限定器。§68.6・§78)
-  !   ψ(r) = (r + |r|)/(1 + |r|)、r = a/d(a = c_up − c_uu、d = c_dn − c_up)を
-  !   比 r を作らずに書く: a·d > 0 なら ψ/2·d = a·d/(a + d)、そうでなければ 0。
-  !   d が極小のとき r が オーバーフローして SIGFPE になるのを避ける
-  !   (濃度は 1e-300 級の値を取りうる)。a·d > 0 なら |a + d| >= max(|a|, |d|) で
-  !   割り算は安全。c_dn = c_up なら面値 = c_up(一様濃度は一様のまま)
-  pure function muscl_face(cup, cdn, cuu) result(f)
-    real, intent(in) :: cup, cdn, cuu
-    real :: f, a, d
-    a = cup - cuu
-    d = cdn - cup
-    if (a * d > 0.0) then
-      f = cup + a * d / (a + d)
-    else
-      f = cup
-    end if
-  end function
-
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 混合粒径と土石流の併用(geomorph の f_bedmix と f_debris。developer.md §139)の、粒径階ごとの土砂柱 s%hsk の
-! 輸送。流れの土砂 hs を粒径階ごとの柱に分けて持ち、柱を 1 本ずつ既存のカーネル advect_scalar で運んで、
-! hs をその和に置き換える(カーネルは変えない)。カーネルは柱状量について 1 次の同次式(1 次風上は線形、
-! MUSCL の面値も c を定数倍すれば定数倍になる)なので、組成が空間に一様なら粒径階の和は hs を 1 本で運んだ
-! 結果に丸めの範囲で一致する。組成が場所で変わる所では、制限関数が粒径階ごとに働く分だけ違う
-! (粒径階ごとの保存は厳密)。s%hsk が確保されているときだけ呼ばれる(無効時は呼ばない)。
-!   halo_solid_classes  : ステップ頭のハロ交換(collective。確保の判定は全ランク同一)
-!   advect_solid_classes: 粒径階ごとの移流(系外との出入りは台帳 s%hskx へ。境界流入の濃度は
-!                         b%csink = 流入濃度 × 粒径階の割合)と、hs1 = 粒径階の和
-!   commit_solid_classes: hsk1 → hsk(complete から。範囲・スキップは hs と同じ)
-!   stage_solid_classes : 水位規定セルの置き直し(粒径階ごと。台帳の列 4・5)
-!----------------------------------------------------------------------
-subroutine halo_solid_classes(s)
-  type(t_state), intent(inout) :: s
-  integer :: kc
-  do kc = 1, size(s%hsk, 3)
-    call par_halo_cell(s%hsk(:,:,kc))
-  end do
-end subroutine
-
-
-subroutine advect_solid_classes(p, g, s, b, sx)
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(inout) :: s
-  type(t_boundary), intent(in) :: b
-  type(t_enc_status), intent(inout) :: sx
-  integer :: i, j, kc, nc
-  real :: sm
-
-  nc = size(s%hsk, 3)
-  do kc = 1, nc
-    if (allocated(b%csink)) then
-      call advect_scalar(p, g, s, sx, s%hsk(:,:,kc), sx%hsk1(:,:,kc), cbin=b%csink(:,:,kc), &
-                         xrow=s%hskx(:,:,kc))
-    else
-      call advect_scalar(p, g, s, sx, s%hsk(:,:,kc), sx%hsk1(:,:,kc), xrow=s%hskx(:,:,kc))
-    end if
-  end do
-  ! hs1 = 粒径階の和(advect_scalar の書き込み集合と同じセル。和の順は粒径階の番号順で固定)
-  !$omp parallel do schedule(static) private(i, j, kc, sm) &
-  !$omp   default(none) shared(dcp, g, nc, sx)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
-      if (g%sw(i,j) > 0) cycle
-      if (g%x(i,j) <= 0) cycle
-      sm = 0.0
-      do kc = 1, nc
-        sm = sm + sx%hsk1(i,j,kc)
-      end do
-      sx%hs1(i,j) = sm
-    end do
-  end do
-  !$omp end parallel do
-end subroutine
-
-
-subroutine commit_solid_classes(g, s, sx)
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(inout) :: s
-  type(t_enc_status), intent(in) :: sx
-  integer :: i, j, kc
-
-  !$omp parallel do schedule(static) private(i, j, kc) &
-  !$omp   default(none) shared(dcp, s, g, sx)
-  do j = dcp%js, dcp%je
-    do kc = 1, size(s%hsk, 3)
-      do i = g%wx(1,j), g%wx(2,j)
-        if (g%x(i,j) <= 0) cycle
-        if (g%sw(i,j) > 0) cycle
-        s%hsk(i,j,kc) = sx%hsk1(i,j,kc)
-      end do
-    end do
-  end do
-  !$omp end parallel do
-end subroutine
-
-
-subroutine stage_solid_classes(g, b, s, ck, hh, h_is_vh, jlo, jhi)
-  type(t_geoinfo), intent(in) :: g
-  type(t_boundary), intent(in) :: b
-  type(t_state), intent(inout) :: s
-  real, intent(inout) :: ck(dcp%ish:, dcp%jsh:, 1:)   ! s%hsk(ステップ頭)か書き込み先 hsk1(boundary_h の後)
-  real, intent(in) :: hh(dcp%ish:, dcp%jsh:)
-  logical, intent(in) :: h_is_vh
-  integer, intent(in) :: jlo, jhi
-  integer :: kc
-
-  do kc = 1, size(ck, 3)
-    call stage_scalar_reset(g, b, s%gv, ck(:,:,kc), hh, h_is_vh, jlo, jhi, .false., s%hskx(:,:,kc))
-  end do
-end subroutine
-
-
-!----------------------------------------------------------------------
-! restoreしたsx%uv,sx%mnからs%u,s%v,s%m,s%n,s%vv,s%qq,s%eを復元する
-!   (vv は摩擦項が complete より前に読む、qq は t=0 の出力・計測が読む)
-!   セルループの範囲・スキップ・重み・総和順は continuous と完全に
-!   一致させること(復元値が保存時の値とビット一致する条件)。
-!   continuous にある乾燥エッジ条件(h<dd 両セル)の複製は不要:
-!   momentum が同条件のエッジの uv/mn1 を 0 に零化しているため、
-!   無条件に総和しても寄与が 0 でスキップと同値になる
-!----------------------------------------------------------------------
-!----------------------------------------------------------------------
 ! 塞がれた開口の動的振り替え表 fwd の構築(developer.md §68.14)
 !   静的 build_channel_frw(堤防壁)と同じ振り替え規則を、塞がり率
 !   s = clamp((z_n − z_c)/h_c, 0, 1) の実数版で毎ステップ適用する。
@@ -5262,231 +4816,6 @@ pure function is_wall(zb, zc, zl) result(res)
   logical :: res
   res = zb > zbank_min .and. zb > max(zc, zl)
 end function
-
-
-subroutine restore_uvmn(p, g, s, sx)
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(inout) :: s
-  type(t_enc_status), intent(inout) :: sx
-  integer :: i, j, k
-  integer :: in, jn, ie, je
-  real :: uve, mne
-  real :: fw
-  real :: cxv, cyv
-  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
-  real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
-  if (p%initialized) continue  ! 引数未使用の警告を抑制
-
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, uve, mne, fw, cxv, cyv) &
-  !$omp   default(none) shared(dcp, g, s, bcs, sx, chn, geo, sct)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
-      if (g%sw(i,j) > 0) cycle   ! 海セルは continuous 同様に除外(u,v,m,n,vv,qq は 0 のまま)
-      if (g%x(i,j) <= 0) cycle
-      s%u(i,j) = 0.0
-      s%v(i,j) = 0.0
-      s%m(i,j) = 0.0
-      s%n(i,j) = 0.0
-      do k = 1, 8
-        ! 中心セルi,jから見たk近傍セルのインデックス
-        in = i + din(k)
-        jn = j + djn(k)
-        if (g%x(in,jn) <= 0) then
-          ! 開いた辺の境界面は continuous と同様に取り込む
-          ! (取り込み条件は continuous と常に同時に更新すること)
-          if (.not. bcs%have_open_bc) cycle
-          if (.not. bc_open_face(in, jn)) cycle
-        end if
-        ! 中心セルi,jから見たk近傍の境界フラックスのインデックス
-        ie = i + die(k)
-        je = j + dje(k)
-        ! 境界での流速と流量を求める(中心から近傍に向かい正)
-        !   近傍5~8は隣接するセルから見た(9-k)近傍に相当する(向きは逆)
-        uve = sign_e(k) * sx%uv(ke(k),ie,je)
-        mne = sign_e(k) * sx%mn1(ke(k),ie,je)
-        ! 通過幅係数は continuous と完全に一致させる(復元ビット一致の条件)
-        fw = 1.0
-        if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
-        if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
-        ! セル中心の平均流速・流量への寄与分を加算
-        s%u(i,j) = s%u(i,j) + uve * (geo%w8mx(k) * fw)
-        s%v(i,j) = s%v(i,j) + uve * (geo%w8my(k) * fw)
-        s%m(i,j) = s%m(i,j) + mne * (geo%w8mx(k) * fw)
-        s%n(i,j) = s%n(i,j) + mne * (geo%w8my(k) * fw)
-      end do
-      ! u,v の正規化は正規化の実施箇所と完全に一致させる(復元ビット一致の
-      ! 条件): σ 無効時は continuous(静的 cw)、σ 有効時は complete が
-      ! 確定水深 h(n+1) の σ で行う。保存された s%h は最終ステップの
-      ! h(n+1) なので、ここでの σ(s%h) 再評価は保存時の正規化と厳密に
-      ! 同一の式・同一の引数になる(§26)
-      if (chn%have_width .and. chn%have_cwd) then
-        s%u(i,j) = s%u(i,j) / chn%cwxd(i,j)
-        s%v(i,j) = s%v(i,j) / chn%cwyd(i,j)
-      else if (chn%have_width) then
-        if (sct%have_sect) then
-          if (sct%sdep(i,j) > 0.0 .and. sct%sfl(i,j) <= 0.0) then   ! 冪の形の σ(河道)のセル(§26.3)
-            ! 2026-10-04(§68.28): 面流束を断面積ベース u·vh にしたため、
-            ! エッジ流速 = 河道内流速で、正規化の通水率は静的 cw と同じ
-            ! (cw_cell は sig を無視して静的 cwx/cwy と同値を返す)
-            call cw_cell(g, i, j, sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j)), cxv, cyv)
-          else
-            cxv = chn%cwx(i,j)
-            cyv = chn%cwy(i,j)
-          end if
-          s%u(i,j) = s%u(i,j) / cxv
-          s%v(i,j) = s%v(i,j) / cyv
-        else
-          s%u(i,j) = s%u(i,j) / chn%cwx(i,j)
-          s%v(i,j) = s%v(i,j) / chn%cwy(i,j)
-        end if
-      end if
-      s%e(i,j) = s%h(i,j) + s%z(i,j)
-      s%vv(i,j) = sqrt(s%u(i,j)**2 + s%v(i,j)**2)
-      s%qq(i,j) = sqrt(s%m(i,j)**2 + s%n(i,j)**2)
-    end do
-  end do
-  !$omp end parallel do
-
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 
-!----------------------------------------------------------------------
-subroutine save_state(p, sx)
-  type(t_sysparam), intent(in) :: p
-  type(t_enc_status), intent(inout) :: sx     ! 時間中心の履歴 taep の界面の行を補完する(下)
-  integer :: un, ifwd, icw, itc
-  ! 帯配列を窓形に集約しながら rank0 がゼロ抑制 RLE で書く(乾燥エッジ・
-  ! 海域エッジのゼロを圧縮。§7。全域一時なし。§83)。窓外の値は旧実装の
-  ! 全域バッファの初期値(uv/mn は 0、fwd・cwxd/cwyd は 1.0)と同じにして
-  ! 旧形式とバイト互換。有効判定は namelist 由来で全ランク同一 = collective 安全
-  ifwd = 0
-  if (chn%have_fwd) ifwd = 1
-  icw = 0
-  if (chn%have_cwd) icw = 1
-  if (is_root) then
-    ! swflow の dispose は m_state より先に走るため、save ディレクトリは
-    ! ここでも作る(sysdep_mkdir は冪等・rank0 限定)
-    call sysdep_mkdir(p%dir_save)
-    open(newunit=un, file=trim(p%dir_save)//'/swflow_enc.dat', form='unformatted', status='replace')
-  end if
-  call restart_write_edge(un, sx%uv)
-  call restart_write_edge(un, sx%mn)
-  ! 動的振り替えの表 fwd(最終ステップの連続式が使ったステップ頭 h^n の表)の
-  ! 有無(0/1)と表(2026-10-04 の形式。§7)。復元時の u,v,m,n 再導出を
-  ! ビット一致にするために保存する(§68.14)
-  if (is_root) write(un) ifwd
-  if (ifwd == 1) call restart_write_edge(un, chn%fwd, fill = 1.0)
-  ! 動的通水率 cwxd/cwyd の有無(0/1)と表(§68.32。2026-10-04b の形式)
-  if (is_root) write(un) icw
-  if (icw == 1) then
-    call restart_write_cell(un, chn%cwxd, fill = 1.0)
-    call restart_write_cell(un, chn%cwyd, fill = 1.0)
-  end if
-  ! 時間中心の履歴(f_time_center = 1 のときだけ、末尾に印 1 と、1 つ前のステップの移流項 taep・ステップの頭の
-  ! 水深 hp を書く。§166)。無効時のファイルは従来とバイト同一で、save_version は変えない(無効で保存した状態を
-  ! 有効で読むと印がなく、有効で保存した状態を無効で読むと末尾の余りを読まない)。taep の界面の行(行 js-1 の
-  ! 成分 4、行 je の成分 1〜3)は隣のランクが持つ値なので、書く前に補完する(集約は行 js..je を自ランクの値で
-  ! 送る。uv・mn は毎ステップ par_edge_merge で補完済み)。有効判定は namelist 由来で全ランク同一
-  if (opt%f_time_center > 0) then
-    call par_edge_merge(sx%taep, esync_s, esync_n)
-    itc = 1
-    if (is_root) write(un) itc
-    call restart_write_edge(un, sx%taep)
-    call restart_write_cell(un, sx%hp)
-  end if
-  if (is_root) close(un)
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 
-!----------------------------------------------------------------------
-subroutine restore_state(p, sx)
-  type(t_sysparam), intent(in) :: p
-  type(t_enc_status), intent(inout) :: sx
-  integer :: un, ios
-  integer :: nfl(1), ncw(1), ntc(1)
-  character(:), allocatable :: fname
-  logical :: found
-
-  ! 版・格子・精度の検証は m_state(check_save_info)が済ませている。
-  ! ここでは自ファイルの有無のみ確認する(developer.md §7)。
-  ! 無い場合は黙ってスキップせず停止(保存時の格子系が ENC でない疑い)
-  fname = trim(p%dir_save)//'/swflow_enc.dat'
-  inquire(file=fname, exist=found)
-  if (.not. found) then
-    call par_stop("swflow: state file not found " &
-                  //"(was the state saved with the ENC grid system): "//fname)
-  end if
-
-  ! rank0 が全域の RLE ストリームから窓形に復号し、par_scatter_edge で
-  ! 各ランクのエッジ確保範囲(jsh-1:jeh)へ配布する(m_restart。全域一時なし。
-  ! developer.md §7・§83)
-  nfl(1) = 0
-  if (is_root) open(newunit=un, file=fname, form='unformatted', status='old')
-  call restart_read_edge(un, sx%uv)
-  call restart_read_edge(un, sx%mn)
-  if (is_root) then
-    ! 動的振り替えの表の有無フラグ(2026-10-04 の形式。版検査済みのため
-    ! 欠如はないはずだが、読めなければ「なし」として復元した h から作る)
-    read(un, iostat=ios) nfl(1)
-    if (ios /= 0) nfl(1) = 0
-  end if
-  sx%mn1(:,:,:) = sx%mn(:,:,:)   ! 書き込みバッファも正準状態で初期化する
-  ! フラグを全ランクで共有する(rank0 以外は 0 を持ち寄るので和 = フラグ)。
-  ! 表は復元側で動的振り替えが有効なときだけ読んで配布する(無効なら
-  ! 読まずに捨てる = ファイル末尾の余りは無害)
-  call par_allreduce_sumi(nfl)
-  chn%fwd_restored = .false.
-  if (chn%have_fwd .and. nfl(1) == 1) then
-    call restart_read_edge(un, chn%fwd)
-    chn%fwd_restored = .true.
-  end if
-  ! 動的通水率(§68.32)。fwd と同じ手順(rank0 が読み、フラグを和で共有、
-  ! 有効時だけ配布)。fwd の表がファイルにあって復元側で無効なら読み飛ばす
-  ! ために、フラグの前に表を読まずに済むよう順序は fwd → cw
-  ncw(1) = 0
-  if (is_root) then
-    if (nfl(1) == 1 .and. .not. chn%have_fwd) call restart_skip(un)   ! 読み飛ばし
-    read(un, iostat=ios) ncw(1)
-    if (ios /= 0) ncw(1) = 0
-  end if
-  call par_allreduce_sumi(ncw)
-  chn%cwd_restored = .false.
-  if (chn%have_cwd .and. ncw(1) == 1) then
-    call restart_read_cell(un, chn%cwxd)
-    call restart_read_cell(un, chn%cwyd)
-    chn%cwd_restored = .true.
-  end if
-  ! 時間中心の履歴(§166)。有効で保存した状態にだけ、末尾に印 1 と 2 つの表がある。再開(f_state_restore = 1)では
-  ! 読んで、中断なしの計算と同じ外挿で続ける。印がない状態(無効で保存)と、初期条件としての利用
-  ! (f_state_restore = 2。時間軸も時間刻みも新しい)では読まず、最初のステップは外挿しない。
-  ! 手順は fwd・cw と同じ(rank0 が読み、印を和で共有し、有効時だけ配布)
-  if (opt%f_time_center > 0) then
-    ntc(1) = 0
-    if (is_root) then
-      if (ncw(1) == 1 .and. .not. chn%have_cwd) then   ! 使わない動的通水率の表を読み飛ばす
-        call restart_skip(un)
-        call restart_skip(un)
-      end if
-      read(un, iostat=ios) ntc(1)
-      if (ios /= 0) ntc(1) = 0
-    end if
-    call par_allreduce_sumi(ntc)
-    if (ntc(1) == 1 .and. p%f_state_restore == 1) then
-      call restart_read_edge(un, sx%taep)
-      call restart_read_cell(un, sx%hp)
-      sx%tc_hist = .true.
-    else
-      call par_info("swflow_enc: f_time_center = 1 starts without the values of the previous step " &
-                    //"(the first step is not time-centered)")
-    end if
-  end if
-  if (is_root) close(un)
-end subroutine
 
 
 
