@@ -44,7 +44,7 @@ mpirun -np 4 ./encflow_mpi param.txt
 - `encflow` and `encflow_mpi` can coexist (both are placed in bin/,
   and each case's Makefile links to both).
 
-![MPI ownership and halos, OpenMP work sharing, and row-sum aggregation](../../figs/parallel_bands_en.png)
+![MPI ownership and halos, OpenMP work sharing, and row-sum aggregation](../../figs/parallel_bands_en.svg)
 
 **(a) MPI ownership and halos.** The example splits 10 columns × 12 rows across
 three ranks. With the same active-cell count in each row, rank 0 owns rows 1–4,

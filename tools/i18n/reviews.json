@@ -446,11 +446,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "c7123a61f31e1570a4b5292203e48b67ba9ef2311f1129ace88558b91aeb9221",
-      "target_sha256": "8ffb730547cef37e61f34a17e200b326201e107548daf33c956d3da1ad593263",
-      "reviewer": "Claude (Claude Code session; default build (OPT=strict), exact comparison and troubleshooting of last-digit FAILs: the changed hunks of the Japanese and English files read side by side by the assistant, sentence by sentence; unchanged text not re-read)",
+      "source_sha256": "3879c94e6888b2954bf3364d44a4ce0d339c6b18790873a42b1f6fe45798e28d",
+      "target_sha256": "2810d7c6a8435be037f8deaee35ebb3070768d6360a01230fa0bd814b760bc75",
+      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg, in both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "docs/users_guide/params_index.md",
