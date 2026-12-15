@@ -508,7 +508,7 @@ subroutine friction_speed(g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   ! 砕波の乱れによる攪拌(f_wfsed_turb)では s%wvub が攪拌の速さなので、純粋な u_rms(s%wvub0)を
-  ! 読む写しの手続きで(本手続きの命令列を変えない。calc_fluvial_wfsed と同じ様式。§90)
+  ! 読む写しの手続きで(本手続きの命令列を変えない。§90)
   if (allocated(s%wvub0)) then
     call friction_speed_turb(g, s)
     return

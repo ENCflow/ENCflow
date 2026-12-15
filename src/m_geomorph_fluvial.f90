@@ -241,9 +241,12 @@ end subroutine
 !     - 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2): 内部の辺の τ* を step_cap_tau で頭打ちにする。
 !     - 辺の水の流量に沿う配分(fluv_route = 1。§152.3): 辺の流量を、浅水流の辺の水の流量に沿って作る
 !       (内部の辺と開境界の面)。
-!   同じ形のループ 1 を、沿岸の波浪場による攪拌と輸送(f_wfsed = 1。§90)の calc_fluvial_wfsed と、混合粒径
-!   (f_bedmix = 1。§84.19)の calc_fluvial_bmix(m_geomorph_bedmix)が別に持つ。ループ 1 を変えるときは、
-!   その 2 つも同じく変える
+!     - 沿岸の波浪場による攪拌と輸送(f_wfsed = 1。段 W4・W5。§90): 掃流力を波・流れの最大のせん断 τ*_max
+!       (Soulsby 1997)に、輸送の速度を u_s = u^E + u_a ê_θ にする(内部の辺と開境界の面。セルの速度は
+!       wfsed_cell_vel)。上の 3 つとの併用は初期化が止める。岩盤下刻(f_rockinc。§89)の利用可能率は、
+!       この分岐では掛けない
+!   同じ形のループ 1 を、混合粒径(f_bedmix = 1。§84.19)の calc_fluvial_bmix(m_geomorph_bedmix)が別に持つ。
+!   ループ 1 を変えるときは、そちらも同じく変える
 !----------------------------------------------------------------------
 module subroutine calc_fluvial(gm, p, g, s, dts)
   type(t_geomorph), intent(inout) :: gm
@@ -257,16 +260,15 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   logical :: okout
   real :: dirp, ubar, vbar, dxv, dyv, re, gam
   real :: afx, tsce
+  ! 波浪場の攪拌と輸送(f_wfsed。§90): 両セルの Euler 平均流速 u^E と土砂を運ぶ速度 u_s = u^E + u_a ê_θ、
+  ! u^E の速さと掃流力 τ*_c、流れと平均波向の |cos φ|、波・流れの最大のせん断 τ*_max、輸送の倍率 √(τ*_s/τ*_max)
+  real :: uec, vec, uen, ven, usc, vsc, usn, vsn, vvc, tauc, cphi, tmax, fadv
   integer :: nclip, nfix
   logical :: okc, okbank
+  logical :: wfon, stk, asym      ! 波浪場の攪拌と輸送が有効・Stokes ドリフトを引く(GLM)・歪度と非対称の速度を足す
   logical :: pwon                 ! 水田の区画の畦畔がある(表現 B。掃流砂は畦畔を越えない。§127.11)
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
 
-  ! 沿岸の波浪場による攪拌と輸送(f_wfsed = 1。§90)は、波の部分を足した写しの手続きで(calc_fluvial_wfsed の注)
-  if (gm%f_wfsed > 0) then
-    call calc_fluvial_wfsed(gm, p, g, s, dts)
-    return
-  end if
   ! 混合粒径(f_bedmix。§84.19)は、粒径階ごとの流束を作る手続きで(docs/mixed_sediment_plan.md §4)
   if (gm%f_bedmix > 0) then
     call calc_fluvial_bmix(gm, p, g, s, dts)
@@ -277,6 +279,12 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   nfix = 0
   ssh = slope_shear_on()
   pwon = m_swflow_enc_plot_walls_on()
+  ! 沿岸の波浪場による攪拌と輸送(f_wfsed = 1。§90): 攪拌の流れは Euler 平均流速 u^E = u − r u^S(GLM のときだけ
+  ! Stokes を引く。r は立ち上げの係数)、τ* は波・流れの最大のせん断(wfsed_taumax)。土砂を運ぶ速度は u^E に
+  ! 波の歪度・非対称の岸向きの速度 u_a ê_θ を加えた u_s
+  wfon = (gm%f_wfsed > 0)
+  stk = wfon .and. allocated(s%wvus)
+  asym = wfon .and. allocated(s%wvua)
 
   ! --- ステップ頭のハロ交換(m_gwflow_lateral と同じ「冒頭に置く」理由) ---
   ! 界面エッジの冗長計算(ハロ行 je+1 の書き手)が読む u, v, vv, h は
@@ -290,6 +298,9 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   call par_halo_cell(s%v)
   call par_halo_cell(s%vv)
 
+  ! --- 波浪場の攪拌と輸送の掃流砂の推定(出力 Qbx・Qby。自帯のセル。§90) ---
+  if (wfon) call wfsed_bed_diag(gm, p, g, s)
+
   ! --- 平衡二次流の横断流速比 r = N* h κ(自帯で評価 → ハロ交換。§84.3) ---
   if (gm%flv%f_sec) then
     call eval_secflow(gm, p, g, s)
@@ -301,8 +312,9 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(gqx, qwf, okout) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
-  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce) &
-  !$omp   default(none) shared(dcp, jt, g, pwon, s, p, gm, ssh, chn, dts, bcs)
+  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce, &
+  !$omp           uec, vec, uen, ven, usc, vsc, usn, vsn, vvc, tauc, cphi, tmax, fadv) &
+  !$omp   default(none) shared(dcp, jt, g, pwon, s, wfon, stk, asym, p, gm, ssh, chn, dts, bcs)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -327,12 +339,30 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
             end if
             ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(§127.11。越流で運ばれるのは浮遊砂)
             if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
-            ! エッジ水理量(両セル平均)と法線流速
-            vve = (s%vv(i,j) + s%vv(in,jn)) / 2
+            ! エッジ水理量(両セル平均)と法線流速。土砂を運ぶ速度 (ubar, vbar) は両セルの流速の平均、速さ vve は
+            ! セルの流速の大きさ s%vv の平均。波浪場(§90)では、運ぶ速度が u_s = u^E + u_a ê_θ の平均、vve が
+            ! その大きさの平均で、攪拌の流れの速さ vvc を Euler 平均流速 u^E から別に持つ。波浪場を使わない
+            ! 計算では、下の判定の前に読むのは速さ s%vv だけにする(流速は判定を通った辺でだけ読む)。水深 hhe は
+            ! 波の分岐の後で読む(分岐の中の手続きの呼び出しをまたぐ値にしない。またぐと、波浪場を使わない計算でも
+            ! 値の退避が入る。§170.3)
+            if (wfon) then
+              call wfsed_cell_vel(s, stk, asym, i, j, uec, vec, usc, vsc)
+              call wfsed_cell_vel(s, stk, asym, in, jn, uen, ven, usn, vsn)
+              vvc = (sqrt(uec * uec + vec * vec) + sqrt(uen * uen + ven * ven)) / 2
+              vve = (sqrt(usc * usc + vsc * vsc) + sqrt(usn * usn + vsn * vsn)) / 2
+            else
+              vve = (s%vv(i,j) + s%vv(in,jn)) / 2
+            end if
             hhe = (s%h(i,j) + s%h(in,jn)) / 2
             if (okbank .and. vve > 0.0 .and. hhe > p%dd) then
-              ue = (s%u(i,j) + s%u(in,jn)) / 2 * gm%flv%ex(k) &
-                 + (s%v(i,j) + s%v(in,jn)) / 2 * gm%flv%ey(k)
+              if (wfon) then
+                ubar = (usc + usn) / 2
+                vbar = (vsc + vsn) / 2
+              else
+                ubar = (s%u(i,j) + s%u(in,jn)) / 2
+                vbar = (s%v(i,j) + s%v(in,jn)) / 2
+              end if
+              ue = ubar * gm%flv%ex(k) + vbar * gm%flv%ey(k)
               hhe = max(hhe, p%dv)           ! 極浅水深での τ* 発散を防ぐ
               rne = (g%rn(i,j) + g%rn(in,jn)) / 2
               ! 無次元掃流力(マニング閉じ。g は分子分母で相殺)。taufac は
@@ -342,6 +372,21 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               if (gm%flv%stepcap) taus = min(taus, step_cap_tau(gm%flv, s%z(i,j), s%z(in,jn), s%h(i,j), s%h(in,jn), &
                                             s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, gm%d50, p%dv))
               if (ssh) taus = taus * slope_shear_factor_e(g, s, i, j, in, jn)   ! 斜面に沿うせん断(§93)
+              if (wfon) then
+                ! 攪拌(§90): 閾値と流砂量は波・流れ(u^E)の最大のせん断 τ*_max、輸送は u_s。
+                ! 流砂量に √(τ*_s/τ*_max) を掛ける(τ*_max の流れが運ぶ掃流の量を u_s の速さで
+                ! 運ぶ。τ*_s は上の taus = u_s の速さの Manning のせん断。波がなければ
+                ! τ*_max = τ*_s = τ*_c で既存の式に一致)
+                tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
+                if (ssh) tauc = tauc * slope_shear_factor_e(g, s, i, j, in, jn)
+                cphi = wfsed_cphi((uec + uen) / 2, (vec + ven) / 2, (s%wvex(i,j) + s%wvex(in,jn)) / 2, &
+                                  (s%wvey(i,j) + s%wvey(in,jn)) / 2)
+                tmax = wfsed_taumax(tauc, sqrt(2.0) * (s%wvub(i,j) + s%wvub(in,jn)) / 2, &
+                                    (s%wvae(i,j) + s%wvae(in,jn)) / 2, cphi, gm%wfs%z0b, gm%wfs%twb)
+                fadv = 0.0
+                if (tmax > 0.0) fadv = sqrt(taus / tmax)
+                taus = tmax
+              end if
               if (taus > gm%tausc) then
                 ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
                 ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
@@ -350,8 +395,6 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
                 ! 流砂が通るため、入口条件は補正後の dirp で判定する
                 if (gm%flv%f_dir) then
-                  ubar = (s%u(i,j) + s%u(in,jn)) / 2
-                  vbar = (s%v(i,j) + s%v(in,jn)) / 2
                   dxv = ubar / vve
                   dyv = vbar / vve
                   if (gm%flv%f_sec) then
@@ -380,6 +423,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                     qbs = 8.0 * (taus - gm%tausc)**1.5
                   end if
                   qb = qbs * gm%flv%qbcoef            ! 固体体積の単位幅流砂量 (m2/s)
+                  if (wfon) qb = qb * fadv            ! 波浪場の攪拌の輸送(上の注)
                   ! 方向射影 × 通過幅でエッジ流量に
                   if (gm%flv%route) then
                     ! 辺の水の流量に沿う配分(§152.3): 移流の成分は q_b/q_w × 辺の水の流量 Q_k(浅水流の辺の流量。
@@ -428,8 +472,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   end if
                   ! 岩盤下刻(§89)の薄層の利用可能率: 供給(風上)側セルの可動層 sd から
                   ! 1 − exp(−sd/H*) を掛ける(露出率と同じ H*。厚い沖積層では 1 に近づく)。
-                  ! 無効時は分岐に入らず演算は不変
-                  if (gm%f_rockinc > 0 .and. gq /= 0.0) then
+                  ! 無効時は分岐に入らず演算は不変。波浪場の攪拌と輸送(f_wfsed)では掛けない
+                  if (gm%f_rockinc > 0 .and. gq /= 0.0 .and. .not. wfon) then
                     if (gq > 0.0) then
                       gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
                     else
@@ -509,10 +553,20 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
           if (.not. bc_open_face(in, jn)) cycle
           ! 開面は毎ステップ必ず代入する(乾湿・流向は動的)
           gq = 0.0
-          vve = s%vv(i,j)
+          if (wfon) then                   ! 波浪場(§90。内部の辺と同じ。自セルの値で)
+            call wfsed_cell_vel(s, stk, asym, i, j, uec, vec, usc, vsc)
+            vvc = sqrt(uec * uec + vec * vec)
+            vve = sqrt(usc * usc + vsc * vsc)
+          else
+            vve = s%vv(i,j)
+          end if
           hhe = s%h(i,j)
           if (vve > 0.0 .and. hhe > p%dd) then
-            ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)   ! 正 = 域外へ
+            if (wfon) then
+              ue = usc * gm%flv%ex(k) + vsc * gm%flv%ey(k)   ! 正 = 域外へ
+            else
+              ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)
+            end if
             ! 辺の水の流量に沿う配分(§152.3)では、面の水の流量が外向きのときだけ流出させる
             okout = (ue > 0.0)
             if (gm%flv%route) then
@@ -524,6 +578,16 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               rne = g%rn(i,j)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
               if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
+              if (wfon) then                 ! 攪拌(§90。内部の辺と同じ)
+                tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
+                if (ssh) tauc = tauc * slope_shear_factor(g, s, i, j)
+                cphi = wfsed_cphi(uec, vec, s%wvex(i,j), s%wvey(i,j))
+                tmax = wfsed_taumax(tauc, sqrt(2.0) * s%wvub(i,j), s%wvae(i,j), cphi, &
+                                    gm%wfs%z0b, gm%wfs%twb)
+                fadv = 0.0
+                if (tmax > 0.0) fadv = sqrt(taus / tmax)
+                taus = tmax
+              end if
               if (taus > gm%tausc) then
                 if (gm%f_qbform == 1) then       ! 芦田・道上
                   qbs = 17.0 * taus**1.5 * (1.0 - gm%tausc / taus) &
@@ -532,6 +596,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   qbs = 8.0 * (taus - gm%tausc)**1.5
                 end if
                 qb = qbs * gm%flv%qbcoef
+                if (wfon) qb = qb * fadv
                 if (gm%flv%route) then
                   gq = qb / max(hhe * vve, tiny(1.0)) * qwf   ! 面の水の流量は家屋の空隙率を含む
                 else
@@ -551,387 +616,10 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                     nfix = nfix + 1
                   end if
                 end if
-                ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
-                if (gm%f_rockinc > 0 .and. gq > 0.0) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
+                ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側(波浪場の攪拌と輸送では掛けない)
+                if (gm%f_rockinc > 0 .and. gq > 0.0 .and. .not. wfon) gq = gq * rock_avail(s%sd(i,j), gm%rk%hsinv)
                 ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
                 if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)
-                winvd = 1.0
-                if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
-                dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
-                if (gq > 0.0) then
-                  ! 流出: 供給側 = 自セルの可動層クランプ
-                  if (dze > s%sd(i,j)) then
-                    gq = gq * (s%sd(i,j) / dze)
-                    dze = s%sd(i,j)
-                  end if
-                end if
-                ! 変動上限ガード(流出・流入とも)
-                if (dze > gm%dzmax) then
-                  gq = gq * (gm%dzmax / dze)
-                  nclip = nclip + 1
-                end if
-              end if
-            end if
-          end if
-          ! 格納は所有者正準の向き(sign_e を乗じて格納すると、ループ2の
-          ! sign_e(k) 倍の読み出しで gq = 域外向き正 が復元される)
-          gm%wrk%q(ke(k), i+die(k), j+dje(k)) = sign_e(k) * gq
-        end do
-      end if
-    end do
-  end do
-  !$omp end parallel do
-
-  ! --- 側方 Neumann の辺(§90): 境界面に内側へ平行移動した内部のエッジの流束を写す ---
-  if (bcs%have_open_bc) call neumann_bed_pass(gm, g)
-
-  ! --- 容量給砂(§84.9): 流入面の供給 = 倍率 × 流入セルの内部エッジへの正味流出 ---
-  if (bcs%have_open_bc .and. gm%f_bcfeed > 0) call feed_pass(gm, p, g, s, dts)
-
-  ! --- 側岸侵食(§84.4): 河岸面エッジに河岸→脚部の流砂を加算する ---
-  if (gm%f_berode > 0) call bank_edge_pass(gm, p, g, s, dts)
-
-  ! --- 供給量制限 → 発散 → z と sd の共動更新(共有の適用経路) ---
-  call apply_edge_flux(gm, g, s, dts)
-
-  ! ガード発動の累計(dispose で報告。nlim・vleak は apply_edge_flux が加算)
-  gm%flv%nclip = gm%flv%nclip + nclip
-  gm%fix%nfix = gm%fix%nfix + nfix
-
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 掃流砂の 1 ステップ(沿岸の波浪場による攪拌と輸送 f_wfsed = 1。段 W4・W5。§90)
-!   calc_fluvial の写しで、ループ 1 の掃流力を波・流れの最大のせん断 τ*_max(Soulsby 1997)に、
-!   輸送の速度を u_s = u^E + u_a ê_θ にしたもの。ループ 1 の後の経路(側方 Neumann・容量給砂・
-!   側岸侵食・発散と共動更新)は calc_fluvial と同じ手続きを呼ぶ。calc_fluvial のループ 1 を変えるときは
-!   こちらも同じく変えること
-!----------------------------------------------------------------------
-subroutine calc_fluvial_wfsed(gm, p, g, s, dts)
-  type(t_geomorph), intent(inout) :: gm
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(inout) :: s
-  real, intent(in) :: dts
-  integer :: i, j, k, in, jn, jt
-  real :: gq, ue, vve, hhe, rne, taus, qbs, qb, sdup, dze, winvd
-  real :: dirp, ubar, vbar, dxv, dyv, re, gam
-  real :: afx, tsce
-  real :: uec, vec, uen, ven, fadv, rs, tmax, cphi   ! 波浪場の攪拌と輸送(f_wfsed。§90)
-  real :: usc, vsc, usn, vsn, vvc, tauc
-  integer :: nclip, nfix
-  logical :: okc, okbank, stk, asym
-  logical :: pwon                 ! 水田の区画の畦畔がある(表現 B。§127.11)
-  logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
-
-  nclip = 0
-  nfix = 0
-  ssh = slope_shear_on()
-  pwon = m_swflow_enc_plot_walls_on()
-  ! 攪拌の流れは Euler 平均流速 u^E = u − r u^S(GLM のときだけ Stokes を引く。r は立ち上げの
-  ! 係数)、τ* は波・流れの最大のせん断(wfsed_taumax)。土砂を運ぶ速度は u^E に波の歪度・
-  ! 非対称の岸向きの速度 u_a ê_θ を加えた u_s
-  stk = allocated(s%wvus)
-  asym = allocated(s%wvua)
-  rs = s%wv_ramp
-
-  ! --- ステップ頭のハロ交換(m_gwflow_lateral と同じ「冒頭に置く」理由) ---
-  ! 界面エッジの冗長計算(ハロ行 je+1 の書き手)が読む u, v, vv, h は
-  ! swflow・gwflow が帯のみを更新するため、ステップ頭交換のままでは
-  ! 前ステップの値に古びている。ここで交換しないと隣接ランクと異なる
-  ! 入力から同一エッジを計算し、反対称性(=土砂体積保存)が壊れる
-  ! (np=2 の保存則検定で実検出したバグ)。z, sd のハロは本モジュール
-  ! calc 末尾の交換で維持されているため不要
-  call par_halo_cell(s%h)
-  call par_halo_cell(s%u)
-  call par_halo_cell(s%v)
-  call par_halo_cell(s%vv)
-
-  ! --- 波浪場の攪拌と輸送の掃流砂の推定(出力 Qbx・Qby。自帯のセル。§90) ---
-  call wfsed_bed_diag(gm, p, g, s)
-
-  ! --- 平衡二次流の横断流速比 r = N* h κ(自帯で評価 → ハロ交換。§84.3) ---
-  if (gm%flv%f_sec) then
-    call eval_secflow(gm, p, g, s)
-    call par_halo_cell(gm%flv%rsec)
-  end if
-
-  ! --- ループ1: エッジの掃流砂フラックス(各成分の書き手は一意) ---
-  jt = min(dcp%je + 1, dcp%jeh)
-  !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
-  !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
-  !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce, &
-  !$omp           uec, vec, uen, ven, fadv, tmax, cphi, usc, vsc, usn, vsn, vvc, tauc) &
-  !$omp   default(none) shared(dcp, jt, g, pwon, s, stk, rs, asym, p, gm, ssh, chn, dts, bcs)
-  do j = dcp%js, jt
-    do i = g%wx(1,j), g%wx(2,j)
-      if (g%x(i,j) <= 0) cycle
-      okc = (g%sw(i,j) <= 0)
-      do k = 1, 4
-        in = i + din(k)
-        jn = j + djn(k)
-        ! 乾湿・流向は動的なので、条件を満たさない場合も必ず 0 を代入する
-        gq = 0.0
-        ! 堤防(仮想壁面)エッジ = 河道—非河道の境界では掃流砂を運ばない
-        ! (掃流砂は河道内に閉じる。越流時の土砂輸送は浮遊砂(移流が
-        ! 壁を含む実フラックス mn1 を使う)が担う。§17 の壁は水理側で
-        ! 動的(越流)だが、河床材料の掃流は堤防を越えないとする)
-        if (okc .and. g%x(in,jn) > 0) then
-          if (g%sw(in,jn) <= 0) then
-            ! 堤防エッジ判定は近傍が有効セルと確定してから行う
-            ! (rw の確保範囲は x と違い番兵なし。x 番兵ガードより先に
-            ! rw(in,jn) を読むと i=0/nx+1 で範囲外 — -fcheck np=2 で実検出)
-            okbank = .true.
-            if (g%bank_active) then
-              okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
-            end if
-            ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(§127.11。越流で運ばれるのは浮遊砂)
-            if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
-            ! エッジの水深(両セル平均)。攪拌の流れの速さ vvc は Euler 平均流速 u^E、
-            ! 輸送の速さ vve と向きは u_s = u^E + u_a ê_θ(両セルの平均)
-            hhe = (s%h(i,j) + s%h(in,jn)) / 2
-            uec = s%u(i,j)
-            vec = s%v(i,j)
-            uen = s%u(in,jn)
-            ven = s%v(in,jn)
-            if (stk) then
-              uec = uec - rs * s%wvus(i,j)
-              vec = vec - rs * s%wvvs(i,j)
-              uen = uen - rs * s%wvus(in,jn)
-              ven = ven - rs * s%wvvs(in,jn)
-            end if
-            vvc = (sqrt(uec * uec + vec * vec) + sqrt(uen * uen + ven * ven)) / 2
-            usc = uec
-            vsc = vec
-            usn = uen
-            vsn = ven
-            if (asym) then
-              usc = usc + s%wvua(i,j) * s%wvex(i,j)
-              vsc = vsc + s%wvua(i,j) * s%wvey(i,j)
-              usn = usn + s%wvua(in,jn) * s%wvex(in,jn)
-              vsn = vsn + s%wvua(in,jn) * s%wvey(in,jn)
-            end if
-            vve = (sqrt(usc * usc + vsc * vsc) + sqrt(usn * usn + vsn * vsn)) / 2
-            if (okbank .and. vve > 0.0 .and. hhe > p%dd) then
-              ue = (usc + usn) / 2 * gm%flv%ex(k) + (vsc + vsn) / 2 * gm%flv%ey(k)
-              hhe = max(hhe, p%dv)           ! 極浅水深での τ* 発散を防ぐ
-              rne = (g%rn(i,j) + g%rn(in,jn)) / 2
-              ! 無次元掃流力(マニング閉じ。g は分子分母で相殺)。taufac は
-              ! 有効掃流力の比(1 = 分離なし。1.0 の乗算は厳密に不変)
-              taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
-              ! 攪拌(§90): 閾値と流砂量は波・流れ(u^E)の最大のせん断 τ*_max、輸送は u_s。
-              ! 流砂量に √(τ*_s/τ*_max) を掛ける(τ*_max の流れが運ぶ掃流の量を u_s の速さで
-              ! 運ぶ。τ*_s は上の taus = u_s の速さの Manning のせん断。波がなければ
-              ! τ*_max = τ*_s = τ*_c で既存の式に一致)
-              tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
-              if (ssh) taus = taus * slope_shear_factor_e(g, s, i, j, in, jn)   ! 斜面に沿うせん断(§93)
-              if (ssh) tauc = tauc * slope_shear_factor_e(g, s, i, j, in, jn)
-              cphi = wfsed_cphi((uec + uen) / 2, (vec + ven) / 2, (s%wvex(i,j) + s%wvex(in,jn)) / 2, &
-                                (s%wvey(i,j) + s%wvey(in,jn)) / 2)
-              tmax = wfsed_taumax(tauc, sqrt(2.0) * (s%wvub(i,j) + s%wvub(in,jn)) / 2, &
-                                  (s%wvae(i,j) + s%wvae(in,jn)) / 2, cphi, gm%wfs%z0b, gm%wfs%twb)
-              fadv = 0.0
-              if (tmax > 0.0) fadv = sqrt(taus / tmax)
-              taus = tmax
-              if (taus > gm%tausc) then
-                ! 流砂方向の射影 dirp = (q⃗_b/q_b)·ê_k。補正なしは水深平均流向
-                ! ue/vve(|dirp| <= 1)。補正ありは q⃗_b/q_b = t̂ + r n̂ − γ∇z
-                ! (§84.3。t̂ = (ū, v̄)/vve、n̂ = (−v̄, ū)/vve = 左法線、
-                ! r = 両セル平均の rsec、γ = √(τ*c/(μs μk τ*))、∇z のリンク方向
-                ! 成分はエッジをまたぐ直接差分。下の注釈)。水の法線流速がゼロのエッジでも横断
-                ! 流砂が通るため、入口条件は補正後の dirp で判定する
-                if (gm%flv%f_dir) then
-                  ubar = (usc + usn) / 2
-                  vbar = (vsc + vsn) / 2
-                  dxv = ubar / vve
-                  dyv = vbar / vve
-                  if (gm%flv%f_sec) then
-                    re = (gm%flv%rsec(i,j) + gm%flv%rsec(in,jn)) / 2
-                    dxv = dxv - re * vbar / vve
-                    dyv = dyv + re * ubar / vve
-                  end if
-                  dirp = dxv * gm%flv%ex(k) + dyv * gm%flv%ey(k)
-                  if (gm%flv%f_slope) then
-                    ! 射影に効くのは ∇z のリンク方向成分だけなので、エッジをまたぐ
-                    ! 直接差分 (z_n − z_c)/d_k で評価する(§84.3 の改訂: 中央差分は
-                    ! 2 セル周期の市松モードを見ない = 減衰せず、長時間計算で河床に
-                    ! 市松が育った実検出。直接差分は市松を拡散で抑える)
-                    gam = gm%flv%gcoef * sqrt(gm%tausc / taus)
-                    dirp = dirp - gam * (s%z(in,jn) - s%z(i,j)) * gm%flv%rdist(k)
-                  end if
-                else
-                  dirp = ue / vve
-                end if
-                if (dirp /= 0.0) then
-                  ! 平衡流砂量(無次元)
-                  if (gm%f_qbform == 1) then       ! 芦田・道上
-                    qbs = 17.0 * taus**1.5 * (1.0 - gm%tausc / taus) &
-                                           * (1.0 - sqrt(gm%tausc / taus))
-                  else                             ! MPM
-                    qbs = 8.0 * (taus - gm%tausc)**1.5
-                  end if
-                  qb = qbs * gm%flv%qbcoef            ! 固体体積の単位幅流砂量 (m2/s)
-                  qb = qb * fadv                      ! 波浪場の攪拌の輸送(上の注)
-                  ! 方向射影 × 通過幅でエッジ流量に
-                  gq = qb * dirp * gm%flv%wl(k)
-                  ! 河岸面の遮断(§84.2): 掃流砂は河床面を転がる。
-                  !   (R1) 風上(供給)セルは湿潤でなければ供給しない(乾いた
-                  !        セルの τ* は両セル平均の見かけで、実体がない)
-                  !   (R2) 受け手の地盤が供給セルの水面以上なら運ばない(土砂は
-                  !        水面より上へ登れない = そのエッジは河岸面であり、
-                  !        河岸面の交換は側岸侵食 f_berode の担当)
-                  if (gq > 0.0) then
-                    if (s%h(i,j) <= p%dd .or. s%z(in,jn) >= s%z(i,j) + s%h(i,j)) gq = 0.0
-                  else
-                    if (s%h(in,jn) <= p%dd .or. s%z(i,j) >= s%z(in,jn) + s%h(in,jn)) gq = 0.0
-                  end if
-                  ! 定着(§84.6): 供給(風上)側セルの定着度 a で限界掃流力を
-                  ! τ*c (1 + c_τ a) に上げ、閾値判定と流砂量式の両方に効かせる
-                  ! (受け手側の a は見ない = 定着面への堆積は妨げない。a = 0 の
-                  ! セルは分岐に入らず厳密に不変)
-                  if (gm%f_fixation > 0 .and. gq /= 0.0) then
-                    if (gq > 0.0) then
-                      afx = s%fx(i,j)
-                    else
-                      afx = s%fx(in,jn)
-                    end if
-                    if (afx > 0.0) then
-                      tsce = gm%tausc * (1.0 + gm%fix%ctau * afx)
-                      if (taus <= tsce) then
-                        gq = 0.0
-                      else
-                        gq = gq * (qbs_form(gm%f_qbform, taus, tsce) / qbs)
-                      end if
-                      nfix = nfix + 1
-                    end if
-                  end if
-                  ! 通過幅係数(水と同じ開口・幅キャップ。無効時は乗算なし)。
-                  ! 動的振り替えの表 fwd(§68.14)も水と同じく乗じる: geomorph は
-                  ! swflow の後に走り、fwd はこのステップの頭で作られて連続式が
-                  ! 使った表のまま(次ステップ頭で作り直される)
-                  if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
-                  if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
-                  ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
-                  if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
-                  ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
-                  ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
-                  ! 流出による僅かな超過はループ2の床クリップが受ける)。
-                  ! 河道幅有効時は供給側の河道底面積あたりに換算(winvd)
-                  if (gq > 0.0) then
-                    sdup = s%sd(i,j)
-                  else
-                    sdup = s%sd(in,jn)
-                  end if
-                  winvd = 1.0
-                  if (chn%have_width) then
-                    if (gq > 0.0) then
-                      winvd = 1.0 / chn%wfrac(i,j)
-                    else
-                      winvd = 1.0 / chn%wfrac(in,jn)
-                    end if
-                  end if
-                  dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
-                  if (sdup <= 0.0) then
-                    gq = 0.0                       ! 岩盤露出(sd <= 0。丸めの負値も)= 供給なし
-                    dze = 0.0
-                  else if (dze > sdup) then
-                    gq = gq * (sdup / dze)
-                    dze = sdup
-                  end if
-                  ! 変動上限ガード(地形波の CFL 相当。morfac を上げた
-                  ! ときの暴走防止。クリップは流量段階=保存則は保たれる)
-                  if (dze > gm%dzmax) then
-                    gq = gq * (gm%dzmax / dze)
-                    nclip = nclip + 1
-                  end if
-                end if
-              end if
-            end if
-          end if
-        end if
-        gm%wrk%q(k, i+die(k), j+dje(k)) = gq
-      end do
-
-      ! --- 開境界面の掃流フラックス(境界土砂供給・流出の第1段) ---
-      ! 面に接する唯一の有効セルが全8方位を検査して書く(k>=5 の面
-      ! スロットの所有者は域外に居ないため、内側セルが代わりに書く。
-      ! 単一書き手は保たれる)。水理量は内側セルの一方側値、流向は
-      ! セル流速の面法線射影。ue > 0(流出)は常に容量輸送(河床低下波が
-      ! 域外へ抜ける)。ue < 0(流入)はここでは 0 を書き、f_bcfeed=1 の
-      ! 供給はループ 1 の後の feed_pass が「流入セルの正味流出 × 倍率」で
-      ! 書く(§84.9。2026-10-18 までの「流入セル自身の τ* による容量供給」は
-      ! 河床上昇 → 流速増 → 供給増の正帰還で発散した実検出)。境界面の
-      ! 通過幅補正 frw は未適用(§18 制約(5) の辺開口と同じ扱い)。
-      ! 家屋の空隙率は自セルの値を掛ける(水の自由流出・放射の面と同じ。§148.4)。
-      ! 区間流入が作った面(bc_inflow_nooutflow: 流入区間の法線面と、壁の辺で
-      ! 流入区間のために開いた斜め面)からは流出させない。水はそこから出ていけない
-      ! (法線面は規定流量で入るだけ、壁の辺の斜め面は流束 0)のに、流入セルで流れが
-      ! 横に振れるとセル流速の射影が正になり、掃流砂だけが領域の外へ出ていた
-      ! (固定給砂の入口で給砂の 2 割が消えた実バグ。§19.12)
-      if (bcs%have_open_bc .and. okc) then
-        do k = 1, 8
-          in = i + din(k)
-          jn = j + djn(k)
-          if (g%x(in,jn) > 0) cycle
-          if (.not. bc_open_face(in, jn)) cycle
-          ! 開面は毎ステップ必ず代入する(乾湿・流向は動的)
-          gq = 0.0
-          hhe = s%h(i,j)
-          uec = s%u(i,j)
-          vec = s%v(i,j)
-          if (stk) then
-            uec = uec - rs * s%wvus(i,j)
-            vec = vec - rs * s%wvvs(i,j)
-          end if
-          vvc = sqrt(uec * uec + vec * vec)
-          usc = uec
-          vsc = vec
-          if (asym) then
-            usc = usc + s%wvua(i,j) * s%wvex(i,j)
-            vsc = vsc + s%wvua(i,j) * s%wvey(i,j)
-          end if
-          vve = sqrt(usc * usc + vsc * vsc)
-          if (vve > 0.0 .and. hhe > p%dd) then
-            ue = usc * gm%flv%ex(k) + vsc * gm%flv%ey(k)   ! 正 = 域外へ
-            if (ue > 0.0 .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
-              hhe = max(hhe, p%dv)
-              rne = g%rn(i,j)
-              taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
-              tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
-              if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
-              if (ssh) tauc = tauc * slope_shear_factor(g, s, i, j)
-              cphi = wfsed_cphi(uec, vec, s%wvex(i,j), s%wvey(i,j))
-              tmax = wfsed_taumax(tauc, sqrt(2.0) * s%wvub(i,j), s%wvae(i,j), cphi, &
-                                  gm%wfs%z0b, gm%wfs%twb)
-              fadv = 0.0
-              if (tmax > 0.0) fadv = sqrt(taus / tmax)
-              taus = tmax
-              if (taus > gm%tausc) then
-                if (gm%f_qbform == 1) then       ! 芦田・道上
-                  qbs = 17.0 * taus**1.5 * (1.0 - gm%tausc / taus) &
-                                         * (1.0 - sqrt(gm%tausc / taus))
-                else                             ! MPM
-                  qbs = 8.0 * (taus - gm%tausc)**1.5
-                end if
-                qb = qbs * gm%flv%qbcoef
-                qb = qb * fadv
-                gq = qb * (ue / vve) * gm%flv%wl(k)
-                ! 定着(§84.6): 域外への流出は自セルが供給側(流入の給砂は不変)
-                if (gm%f_fixation > 0 .and. gq > 0.0) then
-                  afx = s%fx(i,j)
-                  if (afx > 0.0) then
-                    tsce = gm%tausc * (1.0 + gm%fix%ctau * afx)
-                    if (taus <= tsce) then
-                      gq = 0.0
-                    else
-                      gq = gq * (qbs_form(gm%f_qbform, taus, tsce) / qbs)
-                    end if
-                    nfix = nfix + 1
-                  end if
-                end if
-                ! 家屋の空隙率(§148.4): 枠の面の通過率は自セルの空隙率(水の自由流出の面と同じ)
-                if (chn%have_gvw) gq = gq * s%gv(i,j)
                 winvd = 1.0
                 if (chn%have_width) winvd = 1.0 / chn%wfrac(i,j)
                 dze = abs(gq) * dts * gm%wrk%ainv * winvd * gm%poroi
@@ -1370,18 +1058,7 @@ subroutine wfsed_bed_diag(gm, p, g, s)
       s%sqby(i,j) = 0.0
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
       if (s%h(i,j) <= p%dd) cycle
-      uec = s%u(i,j)
-      vec = s%v(i,j)
-      if (stk) then
-        uec = uec - s%wv_ramp * s%wvus(i,j)
-        vec = vec - s%wv_ramp * s%wvvs(i,j)
-      end if
-      usc = uec
-      vsc = vec
-      if (asym) then
-        usc = usc + s%wvua(i,j) * s%wvex(i,j)
-        vsc = vsc + s%wvua(i,j) * s%wvey(i,j)
-      end if
+      call wfsed_cell_vel(s, stk, asym, i, j, uec, vec, usc, vsc)
       vv = sqrt(uec * uec + vec * vec)
       vs = sqrt(usc * usc + vsc * vsc)
       if (vs <= 0.0) cycle
@@ -1399,6 +1076,33 @@ subroutine wfsed_bed_diag(gm, p, g, s)
     end do
   end do
   !$omp end parallel do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 波浪場の攪拌と輸送(f_wfsed。§90)の、セルの 2 つの速度
+!   (ue, ve): 攪拌の流れ = Euler 平均流速 u^E = u − r u^S(stk: GLM のときだけ Stokes ドリフトを引く。
+!             r = s%wv_ramp は立ち上げの係数)
+!   (us, vs): 土砂を運ぶ速度 u_s = u^E + u_a ê_θ(asym: 波の歪度・非対称の岸向きの速度 u_a を波向きに足す)
+!   calc_fluvial のループ 1(内部の辺の両セルと開境界の面の自セル)と wfsed_bed_diag が呼ぶ
+!----------------------------------------------------------------------
+pure subroutine wfsed_cell_vel(s, stk, asym, i, j, ue, ve, us, vs)
+  type(t_state), intent(in) :: s
+  logical, intent(in) :: stk, asym
+  integer, intent(in) :: i, j
+  real, intent(out) :: ue, ve, us, vs
+  ue = s%u(i,j)
+  ve = s%v(i,j)
+  if (stk) then
+    ue = ue - s%wv_ramp * s%wvus(i,j)
+    ve = ve - s%wv_ramp * s%wvvs(i,j)
+  end if
+  us = ue
+  vs = ve
+  if (asym) then
+    us = us + s%wvua(i,j) * s%wvex(i,j)
+    vs = vs + s%wvua(i,j) * s%wvey(i,j)
+  end if
 end subroutine
 
 
@@ -1427,7 +1131,7 @@ end function
 !   横断流砂の発散で穴が育つ(実検出: 直線水路の自由流出列で 4.8 m)。
 !   評価は湿潤(h > dd)かつ |V| > vmin のセルのみ、|r| <= rmax で打ち切る。
 !   書き: 自帯 js..je の rsec(全セル。不活性は 0)。ハロ交換は呼び出し側
-!   呼ぶのは本ファイルの calc_fluvial・calc_fluvial_wfsed と、混合粒径の calc_fluvial_bmix(m_geomorph_bedmix。
+!   呼ぶのは本ファイルの calc_fluvial と、混合粒径の calc_fluvial_bmix(m_geomorph_bedmix。
 !   別の submodule から呼ぶので、インターフェースは親 m_geomorph に置く)
 !----------------------------------------------------------------------
 module subroutine eval_secflow(gm, p, g, s)
