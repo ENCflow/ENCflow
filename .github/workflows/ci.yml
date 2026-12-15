@@ -123,7 +123,9 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 普通のランナーで約 21 分、遅いランナー(約 1.5 倍)で約 31 分かかる。30 分では打ち切られたことがあるので 45 分
+    # (developer.md §10・§172.6)
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
