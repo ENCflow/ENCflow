@@ -883,6 +883,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   real :: qwk, qwf, cbw              ! 辺・面の水の流量と 1 / q_w(fluv_route = 1。§152.3)
   logical :: okout
   real :: dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, fte, d84e, hs
+  real :: tfc                        ! 掃流力の係数(taufac_h か、組成からの D84 の taupart_phi)
   real, allocatable :: d84c(:,:)        ! セルごとの D84(帯±ハロ。d84map のときだけ。§122)
   real :: gqk(1:nbmixmax)
   integer :: nclip, nfix
@@ -922,7 +923,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(qwk, qwf, cbw, okout) &
-  !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, taus, tsc, tsce, &
+  !$omp   private(i, j, k, in, jn, kc, iu, ju, okc, okbank, ue, vve, hhe, rne, base, tfc, taus, tsc, tsce, &
   !$omp           qbs, gq, sdze, winvd, afx, dxv, dyv, dirp0, dirp, ubar, vbar, re, gam, dme, gqk, dze, capk, &
   !$omp           fte, d84e, hs) &
   !$omp   default(none) shared(dcp, jt, g, nc, s, p, gm, d84c, ssh, chn, dts, bcs)
@@ -957,10 +958,13 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 else
                   d84e = 0.5 * (d84c(i,j) + d84c(in,jn))
                 end if
-                base = taupart_phi(gm%flv, hhe, d84e) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+                tfc = taupart_phi(gm%flv, hhe, d84e)
               else
-                base = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+                tfc = taufac_h(gm%flv, hhe)
               end if
+              ! 係数を先に選び、式は 1 か所に書く(水深の 1/3 乗が有効掃流力の taueff_fac の同じ値と 1 回の計算に
+              ! まとまる。分岐の両方に式を書くと、べき乗を 1 辺で 2 回呼ぶ命令になった。§170.1)
+              base = tfc * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
               ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。粒径によらない部分。段でなければ不変)。
               ! 組成からの D84 の抵抗分割では、係数は辺の D84 のまま、水深・流速だけを供給側の値にする
               if (gm%flv%stepcap) then
@@ -1118,10 +1122,11 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
               hhe = max(hhe, p%dv)
               rne = g%rn(i,j)
               if (gm%flv%d84map) then
-                base = taupart_phi(gm%flv, hhe, d84c(i,j)) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))   ! §122
+                tfc = taupart_phi(gm%flv, hhe, d84c(i,j))   ! §122
               else
-                base = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))
+                tfc = taufac_h(gm%flv, hhe)
               end if
+              base = tfc * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))   ! 内部の辺と同じ形(係数を先に選ぶ)
               if (ssh) base = base * slope_shear_factor(g, s, i, j)
               dme = s%bmdm(i,j)
               if (gm%flv%taueff) then
