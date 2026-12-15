@@ -276,8 +276,8 @@ python3 Fig.py    # figures (figs/setup.png, figs/avalanche.png, figs/sheet.png;
 
 Pass or fail is decided by `Check_avalanche.py`, `Check_sheet.py` and the `cmp` of the restart. `./Run.sh` copies
 `save/` and `save_sh0`, `save_shm`, `save_shh`, `save_sht` to `*_serial/` after the run, and `./Run_MPI.sh` compares the
-MPI saves with them byte by byte (a mismatch is a warning; the exit code is set by the checks and the restart
-comparison).
+MPI saves with them byte by byte (in the default build a mismatch fails the run like the checks and the restart
+comparison; in a `make OPT=fast` build it is only a warning; developer.md §172.2).
 
 | File | Contents |
 |---|---|

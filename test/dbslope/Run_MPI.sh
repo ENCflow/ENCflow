@@ -5,6 +5,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 python3 "$sdir/make_init.py" || exit 1
 cases=$(python3 "$sdir/make_init.py" list)
@@ -28,7 +29,7 @@ for c in $cases; do
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
             nsame=$((nsame + 1))
         else
-            echo "警告: save_$c/state.dat が逐次の結果と不一致" >&2
+            serial_mismatch "save_$c/state.dat" || rc=1
             ndiff=$((ndiff + 1))
         fi
     else
@@ -37,8 +38,5 @@ for c in $cases; do
 done
 if [ $((nsame + ndiff)) -gt 0 ]; then
     echo "=== state.dat: 逐次の結果とビット一致 $nsame ケース、不一致 $ndiff ケース ==="
-    if [ $ndiff -gt 0 ]; then
-        echo "      (-Ofast の fast-math のビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
-    fi
 fi
 exit $rc

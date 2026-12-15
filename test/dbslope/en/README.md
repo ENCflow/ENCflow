@@ -239,7 +239,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ```
 
 There is no comparison with a reference. `Check_dbslope.py` judges pass or fail against the analytic solution.
-`Run.sh` copies `save_<case>/` to `save_<case>_serial/` for the byte comparison of `Run_MPI.sh`.
+`Run.sh` copies `save_<case>/` to `save_<case>_serial/` for the byte comparison of `Run_MPI.sh`. In the default build a
+difference in this comparison fails the run; in a `make OPT=fast` build it only warns (developer.md §172.2).
 
 | File | Contents |
 |---|---|

@@ -438,10 +438,11 @@ python3 Fig.py      # Figures 1–6 into figs/ (English version into en/figs/ wi
 
 There is no comparison with a reference. `Check_debris.py`, `Check_debris_eq.py` and `Check_debris_tk.py` decide
 pass or fail. `Run.sh` copies the final states to `save*_serial/`, and `Run_MPI.sh` runs the same 16 cases on N ranks,
-applies the same checks and compares each `state.dat` byte by byte with this serial result. A difference only warns; the
-warning names a possible difference between -Ofast builds and asks for bit verification with a -O2 strict-math build
-(developer.md §28.3). For configuration 5 alone, the `state.dat` of np = N and np = 1 of the same MPI build are compared,
-and a difference fails (the regression of the z and sd halos at band interfaces; developer.md §28.13).
+applies the same checks and compares each `state.dat` byte by byte with this serial result. In the default build a
+difference fails the run; in a `make OPT=fast` build it only warns, because fast-math can move the last
+digits (developer.md §28.3, §172.2). For configuration 5 alone, the `state.dat` of np = N and np = 1 of the same MPI
+build are compared, and a difference fails (the regression of the z and sd halos at band interfaces; developer.md
+§28.13).
 
 | File | Content |
 |---|---|

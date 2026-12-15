@@ -217,7 +217,8 @@ python3 Fig.py    # 図(figs/setup.png・figs/result.png。英語版は python3 
 
 合否は `Check_dbonset.py` が決め、reference は持ちません。`./Run.sh` は実行後の `save_<case>/` を
 `save_<case>_serial/` に複製し、`./Run_MPI.sh` は MPI の `save_<case>/state.dat` をそれとバイト比較します
-(不一致は警告で、終了コードは `Check_dbonset.py` の判定)。
+(既定のビルドでは不一致は不合格。`make OPT=fast` のビルドでは警告だけで、終了コードは `Check_dbonset.py`
+の判定。developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|

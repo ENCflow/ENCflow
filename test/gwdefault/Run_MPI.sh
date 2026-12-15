@@ -4,11 +4,12 @@
 # 構成 a〜d の最小入力(param_X.txt)と既定値の明示(param_Xx.txt)を
 # N ランクで実行し、save の全ファイルと Log.txt がバイト一致することを
 # 検定する(既定値の採用が全ランクで同一であること)。Run.sh が残した
-# save_X_serial/ があれば逐次結果とも比較するが、-Ofast の fast-math
-# ビルド間差(§28.3)があり得るため不一致は警告に留める
+# save_X_serial/ があれば逐次結果とも比較する(既定のビルドでは不一致を不合格にし、fast のビルド
+# では警告だけにする。serial_cmp.sh。developer.md §172.2)
 
 NP=${1:-2}
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 export MPIRUN_OPTS="${MPIRUN_OPTS:---bind-to none}"
 export ENCFLOW_EXPECT_NP="$NP"
 rc=0
@@ -29,8 +30,7 @@ for tag in a b c d; do
         if diff -r -I '^! ENCflow restart save' save_${tag} save_${tag}_serial > /dev/null; then
             echo "=== config $tag: save/ is bit-identical to the serial run ==="
         else
-            echo "警告: config $tag の save/ が逐次ビルドと不一致(-Ofast の fast-math ビルド間差の" >&2
-            echo "      可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
+            serial_mismatch "config $tag の save/" || rc=1
         fi
     else
         echo "WARNING: save_${tag}_serial not found (run ./Run.sh first)" >&2

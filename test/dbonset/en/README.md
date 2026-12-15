@@ -245,7 +245,8 @@ python3 Fig.py    # figures (figs/setup.png, figs/result.png; English version wi
 
 `Check_dbonset.py` decides pass or fail; there is no reference. `./Run.sh` copies each `save_<case>/` to
 `save_<case>_serial/` after the run, and `./Run_MPI.sh` compares the MPI `save_<case>/state.dat` with it byte by byte
-(a mismatch is a warning; the exit code is the verdict of `Check_dbonset.py`).
+(in the default build a mismatch fails the run; in a `make OPT=fast` build it is only a warning and the exit code is the
+verdict of `Check_dbonset.py`; developer.md §172.2).
 
 | File | Contents |
 |---|---|

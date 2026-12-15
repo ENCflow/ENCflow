@@ -7,6 +7,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 python3 "$sdir/make_dbinit.py" > dbinit.txt || exit 1
 
@@ -22,8 +23,7 @@ if [ -d save_serial ]; then
     if cmp -s save/state.dat save_serial/state.dat; then
         echo "=== release: state.dat is bit-identical to the serial result ==="
     else
-        echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
-        echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
+        serial_mismatch "save/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
@@ -38,7 +38,7 @@ if [ -d save_fs_serial ]; then
     if cmp -s save_fs/state.dat save_fs_serial/state.dat; then
         echo "=== fslide: state.dat is bit-identical to the serial result ==="
     else
-        echo "警告: save_fs/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_fs/state.dat" || rc=1
     fi
     # 危険度出力(§28.9)は state.dat に入らない(save 対象外の統計)ため
     # 出力ファイル自体のランク数不変を確認する
@@ -46,7 +46,7 @@ if [ -d save_fs_serial ]; then
         if cmp -s result/$f save_fs_serial/$f; then
             echo "=== fslide: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: result/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "result/$f" || rc=1
         fi
     done
 else
@@ -63,12 +63,12 @@ if [ -d save_fs2_serial ]; then
     if cmp -s save_fs2/state.dat save_fs2_serial/state.dat; then
         echo "=== fsdiag: state.dat is bit-identical to the serial result ==="
     else
-        echo "警告: save_fs2/state.dat が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "save_fs2/state.dat" || rc=1
     fi
     if cmp -s result_fs2/Fs9999.txt save_fs2_serial/Fs9999.txt; then
         echo "=== fsdiag: Fs9999.txt は逐次結果とビット一致 ==="
     else
-        echo "警告: result_fs2/Fs9999.txt が逐次ビルドと不一致(同上)" >&2
+        serial_mismatch "result_fs2/Fs9999.txt" || rc=1
     fi
 else
     echo "WARNING: save_fs2_serial not found (run ./Run.sh first)" >&2
@@ -90,7 +90,7 @@ for c in wet wetdry; do
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
             echo "=== $c: state.dat is bit-identical to the serial result ==="
         else
-            echo "警告: save_$c/state.dat が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_$c/state.dat" || rc=1
         fi
     else
         echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
@@ -112,7 +112,7 @@ for c in $(python3 "$sdir/make_fs.py" list); do
             nsame=$((nsame + 1))
         else
             ndiff=$((ndiff + 1))
-            echo "警告: $c の state.dat か Fs0001.bil が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "$c の state.dat か Fs0001.bil" || rc=1
         fi
     else
         echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2

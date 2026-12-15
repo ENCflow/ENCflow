@@ -199,9 +199,9 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 reference との比較はしません。合否は `Run.sh` が項目 1・2 で判定します。`Run_MPI.sh` は同じ 3 対を N ランクで回して
-同じ判定をし、`Run.sh` が残した逐次の save(`save_<構成>_serial/`)とも比べます(違いは警告だけ。最適化のビルドの
-違いで起こり得るため)。`Run_MPI.sh` は `save_<構成>/`・`result_<構成>/` を上書きします。Fig.py は `Run.sh` の
-`Screen.log` と結果を読みます。
+同じ判定をし、`Run.sh` が残した逐次の save(`save_<構成>_serial/`)とも比べます(既定のビルドでは違えば不合
+格。`make OPT=fast` のビルドでは、最適化の差で起こり得るので警告だけ。developer.md §172.2)。`Run_MPI.sh` は
+`save_<構成>/`・`result_<構成>/` を上書きします。Fig.py は `Run.sh` の `Screen.log` と結果を読みます。
 
 | ファイル | 内容 |
 |---|---|

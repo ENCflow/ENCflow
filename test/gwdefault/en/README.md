@@ -264,9 +264,9 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 
 There is no comparison with a reference. `Run.sh` judges pass or fail with items 1 and 2. `Run_MPI.sh` runs the same
 4 pairs on N ranks with the same criteria, and also compares with the serial save that `Run.sh` leaves
-(`save_<tag>_serial/`; a difference only gives a warning, because it can come from differences between optimised
-builds). `Run_MPI.sh` overwrites `save_<tag>/` and `result_<tag>/`. Fig.py reads the `Screen.log` of `Run.sh` and the
-results.
+(`save_<tag>_serial/`; in the default build a difference fails the run; in a `make OPT=fast` build it only warns,
+because optimisation can cause it; developer.md §172.2). `Run_MPI.sh` overwrites `save_<tag>/` and `result_<tag>/`.
+Fig.py reads the `Screen.log` of `Run.sh` and the results.
 
 | File | Contents |
 |---|---|

@@ -231,7 +231,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py 
 
 There is no comparison with a reference. `Run.sh` judges pass or fail by items 1 and 2. `Run_MPI.sh` runs the same 3 pairs
 with N ranks, applies the same judgement and also compares with the serial save left by `Run.sh` (`save_<config>_serial/`;
-a difference only gives a warning, since it can arise from differences between optimized builds). `Run_MPI.sh` overwrites
+in the default build a difference fails the run; in a `make OPT=fast` build it only warns, since optimization can cause
+it; developer.md §172.2). `Run_MPI.sh` overwrites
 `save_<config>/` and `result_<config>/`. Fig.py reads `Screen.log` and the results of `Run.sh`.
 
 | File | Contents |

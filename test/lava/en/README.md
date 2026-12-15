@@ -410,8 +410,9 @@ python3 Fig.py    # the five figures in figs/ (python3 Fig.py en for the English
 
 `./Run.sh` takes about 2 minutes or less with 1 thread. `./Run_MPI.sh N` runs the configurations other than 3, 7m and 9r with
 `mpirun -np N`, makes the same `Check_lava.py` checks and, if the `save*_serial` left by Run.sh exist, compares state.dat and
-lavaflow.dat (and lavaflow_temp.dat in the temperature mode) with `cmp`. A mismatch in this comparison is a warning and does not
-count toward pass or fail (the agreement of configuration 8' does count).
+lavaflow.dat (and lavaflow_temp.dat in the temperature mode) with `cmp`. In the default build a mismatch in this
+comparison fails the run; in a `make OPT=fast` build it is only a warning (developer.md §172.2; the agreement of
+configuration 8' counts in both builds).
 
 | File | Contents |
 |---|---|

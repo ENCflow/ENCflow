@@ -2,11 +2,12 @@
 # bedslide: MPI 実行(N ランク)+ 検定 + 逐次 save とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # state.dat / geomorph_bedslide.dat は gather → rank0 書きのため
-# ランク数不変(バイト一致)のはず(-O2 厳密数学ビルドで。§28.5)
+# ランク数不変(バイト一致)のはず(既定のビルドで。§28.5)
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 for k in zbench dbbench zrot dbrot z db; do
     python3 "$sdir/make_init.py" $k > $k.txt || exit 1
@@ -20,8 +21,7 @@ cmp_save() {   # $1 = save dir(逐次は $1_serial)
            && cmp -s "$1/geomorph_bedslide.dat" "$1_serial/geomorph_bedslide.dat"; then
             echo "=== $1: state.dat / geomorph_bedslide.dat は逐次結果とビット一致 ==="
         else
-            echo "警告: $1 が逐次ビルドと不一致(-Ofast の fast-math ビルド間差の可能性。" >&2
-            echo "      ビット検証は -O2 厳密数学で — §28.5)" >&2
+            serial_mismatch "$1" || rc=1
         fi
     else
         echo "WARNING: $1_serial not found (run ./Run.sh first)" >&2

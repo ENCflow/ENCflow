@@ -219,8 +219,8 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 reference との比較はしません。合否は `Check_curvature.py` が判定します。`Run.sh` は最終状態を `save_off_serial/`・
-`save_on_serial/` に写し、`Run_MPI.sh` は MPI の `save_*/state.dat` をこの逐次の結果とバイトで比べます(違っても
-警告だけで、合否は `Check_curvature.py` が決めます)。
+`save_on_serial/` に写し、`Run_MPI.sh` は MPI の `save_*/state.dat` をこの逐次の結果とバイトで比べます(既定のビルドでは
+違えば不合格。`make OPT=fast` のビルドでは警告だけ。developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|

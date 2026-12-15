@@ -360,7 +360,8 @@ There is no comparison with a reference. `Check_slide.py` and `Check_slide_fs.py
 the final state of each configuration to `save*_serial/` (together with Fs9999, D9999 and F9999 of configuration 2,
 Fs9999 of configuration 3 and `Fs0001.bil` of configurations 5–8), and `Run_MPI.sh` compares the MPI `state.dat` and these
 outputs byte by byte with the serial results. The hazard outputs are not in `state.dat`, so the output files themselves
-are compared (developer.md §28.9). A difference only gives a warning; the Check scripts decide pass or fail.
+are compared (developer.md §28.9). In the default build a difference fails the run; in a `make OPT=fast` build it only
+warns (developer.md §172.2).
 
 | File | Contents |
 |---|---|

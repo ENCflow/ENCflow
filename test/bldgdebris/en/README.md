@@ -222,9 +222,8 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
 - In configurations 2 and 5, negative hbd of magnitude 1.4e-75 or less remains in the cells at the front of the floating
   debris (too small to affect the ledger sums or the figures).
 - With `Run_MPI.sh` at N = 2 and 4, `state.dat` and `bldgdebris.dat` of configurations 1, 2 and 4 are byte-identical to
-  1 rank (check (6)), and checks (1)–(3) also pass. In the environment that produced the values in this README (a release
-  build of gfortran 13.3), they are also byte-identical to the results of the serial `Run.sh` (a comparison outside the
-  checks).
+  1 rank (check (6)), and checks (1)–(3) also pass. In the default build they are also byte-identical to the results of
+  the serial `Run.sh` (in a `make OPT=fast` build this comparison is outside the checks).
 - The amounts change with the choices of the flow computation (computations not in Run.sh: the param files copied, only
   values in `&list_enc` changed, run serially). The destroyed / deposited volumes of configuration 2 are 0.0859 / 0.0415 m³
   with the steep-slope gravity correction set to 1 (0.0507 / 0.0186 with the 2 of this test; developer.md §93), and
@@ -257,8 +256,8 @@ gathering near the east wall.
 - Check (3) looks only at whether debris is carried (the net volume across some edge); it does not judge how far the debris
   reaches or whether it is carried from the slope to the flat part.
 - That the result does not depend on the number of ranks (check (6)) is checked with configurations 1, 2 and 4; the restart
-  (configuration 3) and the defaults (configuration 5) run only serially. Agreement with the serial build is not part of the
-  checks, because the last digits can change between builds.
+  (configuration 3) and the defaults (configuration 5) run only serially. Agreement with the serial build is judged only
+  in the default build (in a `make OPT=fast` build the last digits can change between builds, so it only warns).
 - The void-ratio feedback is checked through conservation of the water volume (S(t)) and of the debris volume (check (1)).
   The unit test of the procedure that changes the void ratio is [test/gvchange](../../gvchange/en/README.md).
 
@@ -275,7 +274,8 @@ There is no comparison with a reference. Pass or fail is judged by `Check_bldgde
 S(t) comparison in `Run.sh`. `Run_MPI.sh` runs configurations 1, 2 and 4 on 1 rank and on N ranks with the same
 executable (the 1-rank results are moved to `save*_np1/` and `result*_np1/`), applies `Check_bldgdebris.py` to the N-rank
 results, and requires byte identity with 1 rank (check (6)). It also compares with the `save*_serial/` left by `Run.sh` using
-`cmp`, but the last digits can change between the serial and MPI builds, so a difference there only prints a warning. The
+`cmp`; in the default build a difference fails the run (in a `make OPT=fast` build the last digits can change between
+the serial and MPI builds, so it only warns; developer.md §172.2). The
 nightly CI (`.github/workflows/nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Contents |

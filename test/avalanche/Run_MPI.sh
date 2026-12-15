@@ -5,6 +5,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 python3 "$sdir/make_init.py" > dbinit.txt || exit 1
 
@@ -19,8 +20,7 @@ if [ -d save_serial ]; then
     if cmp -s save/state.dat save_serial/state.dat; then
         echo "=== avalanche: state.dat は逐次結果とビット一致 ==="
     else
-        echo "警告: save/state.dat が逐次ビルドと不一致(-Ofast の fast-math" >&2
-        echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
+        serial_mismatch "save/state.dat" || rc=1
     fi
 else
     echo "WARNING: save_serial not found (run ./Run.sh first)" >&2
@@ -52,7 +52,7 @@ for k in sh0 shm shh sht; do
         if [ $nd -eq 0 ]; then
             echo "=== avalanche $k: save は逐次結果とビット一致 ==="
         else
-            echo "警告: save_$k が逐次ビルドと不一致($nd ファイル。-Ofast の fast-math ビルド間差の可能性 — §28.3)" >&2
+            serial_mismatch "save_$k($nd ファイル)" || rc=1
         fi
     else
         echo "WARNING: save_${k}_serial not found (run ./Run.sh first)" >&2

@@ -7,6 +7,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 
 python3 "$sdir/make_init.py" > zinit.txt
 python3 "$sdir/make_init.py" wall > zwall.txt
@@ -36,8 +37,7 @@ if [ -d save_serial ]; then
         if cmp -s save/$f save_serial/$f; then
             echo "=== Huppert: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save/$f が逐次ビルドと不一致(-Ofast の fast-math" >&2
-            echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で — §28.3)" >&2
+            serial_mismatch "save/$f" || rc=1
         fi
     done
 else
@@ -55,7 +55,7 @@ if [ -d save_ty_serial ]; then
         if cmp -s save_ty/$f save_ty_serial/$f; then
             echo "=== Bingham: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_ty/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_ty/$f" || rc=1
         fi
     done
 else
@@ -73,7 +73,7 @@ if [ -d save_dome_serial ]; then
         if cmp -s save_dome/$f save_dome_serial/$f; then
             echo "=== ドーム: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_dome/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_dome/$f" || rc=1
         fi
     done
 else
@@ -91,7 +91,7 @@ if [ -d save_dome4_serial ]; then
         if cmp -s save_dome4/$f save_dome4_serial/$f; then
             echo "=== ドーム(4 近傍の対照): $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_dome4/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_dome4/$f" || rc=1
         fi
     done
 else
@@ -109,7 +109,7 @@ if [ -d save_wall_serial ]; then
         if cmp -s save_wall/$f save_wall_serial/$f; then
             echo "=== 壁: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_wall/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_wall/$f" || rc=1
         fi
     done
 else
@@ -127,7 +127,7 @@ if [ -d save_bury_serial ]; then
         if cmp -s save_bury/$f save_bury_serial/$f; then
             echo "=== 埋没: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_bury/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_bury/$f" || rc=1
         fi
     done
 else
@@ -145,7 +145,7 @@ if [ -d save_cool_serial ]; then
         if cmp -s save_cool/$f save_cool_serial/$f; then
             echo "=== 冷却: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_cool/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_cool/$f" || rc=1
         fi
     done
 else
@@ -174,7 +174,7 @@ if [ -d save_adv_serial ]; then
         if cmp -s save_adv/$f save_adv_serial/$f; then
             echo "=== 移流: $f は逐次結果とビット一致 ==="
         else
-            echo "警告: save_adv/$f が逐次ビルドと不一致(同上)" >&2
+            serial_mismatch "save_adv/$f" || rc=1
         fi
     done
 else
@@ -195,7 +195,7 @@ if [ -d save_run_serial ]; then
             if cmp -s save_$c/$f save_${c}_serial/$f; then
                 echo "=== 冷えて止まる流れ($c): $f は逐次結果とビット一致 ==="
             else
-                echo "警告: save_$c/$f が逐次ビルドと不一致(同上)" >&2
+                serial_mismatch "save_$c/$f" || rc=1
             fi
         done
     done
@@ -217,7 +217,7 @@ if [ -d save_runnz_serial ]; then
             if cmp -s save_$c/$f save_${c}_serial/$f; then
                 echo "=== 乱れのある冷えて止まる流れ($c): $f は逐次結果とビット一致 ==="
             else
-                echo "警告: save_$c/$f が逐次ビルドと不一致(同上)" >&2
+                serial_mismatch "save_$c/$f" || rc=1
             fi
         done
     done
@@ -239,7 +239,7 @@ if [ -d save_x0_serial ]; then
             if cmp -s save_$c/$f save_${c}_serial/$f; then
                 echo "=== 熱の横断の数値拡散($c): $f は逐次結果とビット一致 ==="
             else
-                echo "警告: save_$c/$f が逐次ビルドと不一致(同上)" >&2
+                serial_mismatch "save_$c/$f" || rc=1
             fi
         done
     done
@@ -261,7 +261,7 @@ if [ -d save_x0d_serial ]; then
             if cmp -s save_$c/$f save_${c}_serial/$f; then
                 echo "=== 熱の横断の数値拡散 8 近傍($c): $f は逐次結果とビット一致 ==="
             else
-                echo "警告: save_$c/$f が逐次ビルドと不一致(同上)" >&2
+                serial_mismatch "save_$c/$f" || rc=1
             fi
         done
     done
@@ -283,7 +283,7 @@ if [ -d save_ch0w1_serial ]; then
             if cmp -s save_$c/$f save_${c}_serial/$f; then
                 echo "=== 谷の通水能($c): $f は逐次結果とビット一致 ==="
             else
-                echo "警告: save_$c/$f が逐次ビルドと不一致(同上)" >&2
+                serial_mismatch "save_$c/$f" || rc=1
             fi
         done
     done

@@ -4,11 +4,13 @@
 # 構成1・2・4 を 1 ランクと N ランク(同じ実行ファイル)で実行し、N ランクの結果に Check_bldgdebris.py の
 # 検定を当てて、1 ランクと N ランクの state.dat・bldgdebris.dat がバイト一致することを求める(違えば
 # 不合格。ランク数で結果が変わらないことの検定。developer.md §63.12)。Run.sh が残した save*_serial/ との
-# バイト比較は、逐次と MPI のビルドの間で最終桁が動きうるので警告だけにする(§28.3)。
+# バイト比較は、既定のビルドでは不一致を不合格にし、fast のビルドでは警告だけにする(serial_cmp.sh。
+# developer.md §172.2)。
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/serial_cmp.sh
 export MPIRUN_OPTS="${MPIRUN_OPTS:---bind-to none}"
 rc=0
 
@@ -19,8 +21,7 @@ compare_serial() {
             if cmp -s $sdir_saved/$f ${sdir_saved}_serial/$f; then
                 echo "=== $label: $f は逐次結果とビット一致 ==="
             else
-                echo "警告: $sdir_saved/$f が逐次ビルドと不一致(-Ofast の fast-math" >&2
-                echo "      ビルド間差の可能性。ビット検証は -O2 厳密数学で行うこと — §28.3)" >&2
+                serial_mismatch "$sdir_saved/$f" || rc=1
             fi
         done
     else

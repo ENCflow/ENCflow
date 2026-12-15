@@ -245,7 +245,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 
 reference との比較はしません。合否は `Check_volcano.py` が判定します。`Run.sh` は最終状態を `save_serial/`・
 `save_ty_serial/` に写し、`Run_MPI.sh` は MPI の `save/state.dat`・`save_ty/state.dat` をこの逐次の結果とバイトで
-比べます(違っても警告だけで、合否は `Check_volcano.py` が決めます)。
+比べます(既定のビルドでは違えば不合格。`make OPT=fast` のビルドでは警告だけ。developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|

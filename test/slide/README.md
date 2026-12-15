@@ -317,7 +317,8 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 reference との比較はしません。合否は `Check_slide.py` と `Check_slide_fs.py` が判定します。`Run.sh` は各構成の最終
 状態を `save*_serial/` に写し(構成 2 の Fs9999・D9999・F9999、構成 3 の Fs9999、構成 5〜8 の `Fs0001.bil` も)、
 `Run_MPI.sh` は MPI の `state.dat` とこれらの出力を逐次の結果とバイトで比べます。危険度出力は `state.dat` に入らない
-ので、出力ファイルそのものを比べます(developer.md §28.9)。違っても警告だけで、合否は Check が決めます。
+ので、出力ファイルそのものを比べます(developer.md §28.9)。既定のビルドでは違えば不合格で、`make OPT=fast`
+のビルドでは警告だけです(developer.md §172.2)。
 
 | ファイル | 内容 |
 |---|---|
