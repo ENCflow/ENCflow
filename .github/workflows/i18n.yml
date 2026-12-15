@@ -2,6 +2,7 @@
 #   合格条件は「検査ツールの単体テスト」「namelist と索引・設定例・検証ケース一覧の一致」と
 #   「CI・夜間で回すケースが実行する Python が標準ライブラリだけを読む」と
 #   「開発記録・作業引き継ぎメモの目次とファイル・引用の一致と Markdown の大きさの上限」と
+#   「図のファイルが形式の規則に合う(WebP は可逆、test・examples の SVG は figsave の形、PNG の図を増やさない)」と
 #   「確認記録済みの組に更新漏れ・リンク切れがない」ことだけ。未翻訳・未確認の既存文書は失敗条件にしない。
 #   Python 標準ライブラリのみ(計算本体への依存追加なし)。
 name: i18n
@@ -16,9 +17,14 @@ on:
       - 'test/**/*.txt'
       - 'test/**/*.py'
       - 'test/**/*.png'
+      - 'test/**/*.svg'
+      - 'test/**/*.webp'
       - 'test/**/Run*.sh'
       - 'examples/**/*.md'
       - 'examples/**/*.txt'
+      - 'examples/**/*.png'
+      - 'examples/**/*.svg'
+      - 'examples/**/*.webp'
       - 'bmi/**/*.md'
       - 'utils/**/*.md'
       - 'README*.md'
@@ -26,6 +32,7 @@ on:
       - 'TRADEMARKS*.md'
       - 'LICENSE'
       - 'tools/i18n/**'
+      - 'tools/figs/**'
       - 'tools/params_index/**'
       - 'tools/consistency/**'
       - 'tools/devdocs/**'
@@ -41,9 +48,14 @@ on:
       - 'test/**/*.txt'
       - 'test/**/*.py'
       - 'test/**/*.png'
+      - 'test/**/*.svg'
+      - 'test/**/*.webp'
       - 'test/**/Run*.sh'
       - 'examples/**/*.md'
       - 'examples/**/*.txt'
+      - 'examples/**/*.png'
+      - 'examples/**/*.svg'
+      - 'examples/**/*.webp'
       - 'bmi/**/*.md'
       - 'utils/**/*.md'
       - 'README*.md'
@@ -51,6 +63,7 @@ on:
       - 'TRADEMARKS*.md'
       - 'LICENSE'
       - 'tools/i18n/**'
+      - 'tools/figs/**'
       - 'tools/params_index/**'
       - 'tools/consistency/**'
       - 'tools/devdocs/**'
@@ -81,5 +94,9 @@ jobs:
         run: python3 tools/devdocs/check.py
       - name: Recorded pairs must be current and their links valid
         run: python3 tools/i18n/check.py audit --recorded-only --strict-recorded --links
+      - name: Figure files must follow the format rules (lossless WebP, SVG as figsave writes it, no new PNG figures)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/figs -p 'test_*.py'
+          python3 tools/figs/check.py
       - name: Inventory (informational; does not fail the job)
         run: python3 tools/i18n/check.py audit --links || true
