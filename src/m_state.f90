@@ -519,10 +519,6 @@ module m_state
     logical :: rainero_active = .false. ! 雨滴侵食(f_wash の雨滴の項 wash_kr > 0・
                                     ! f_splash)の有効化(m_geomorph_init が設定。
                                     ! 水田貯留の集水面積率との併用の停止に使う。§127.13)
-    logical :: fluvcopy_active = .false. ! 掃流砂を写しの手続き(混合粒径 f_bedmix・芦田・道上の
-                                    ! 有効掃流力 f_taupart = 2)で計算する(m_geomorph_init が設定。
-                                    ! 写しは水田貯留の区画の解像(表現 B)の畦畔を掃流砂の輸送から
-                                    ! 外していないので、m_paddy が B との併用を止める。§127.17)
     real :: hmean
     real :: cnmax
     integer :: it0 = 0       ! 時間ループの開始ステップ(フレッシュランは 0。
@@ -833,7 +829,8 @@ subroutine m_state_calcstat(s, p, g)
   dtpdx = p%dt / min(g%dx, g%dy)
 
   !$omp parallel do schedule(dynamic) private(i, j, cosdir, cc, ht), & 
-  !$omp reduction(max: hmax, vvmax, qqmax, cnmax)
+  !$omp reduction(max: hmax, vvmax, qqmax, cnmax) &
+  !$omp   default(none) shared(dcp, g, s, hsum_j, swesum_j, hisum_j, hgsum_j, p, dtpdx, qcumf)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) == 0) cycle

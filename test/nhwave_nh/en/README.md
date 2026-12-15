@@ -10,7 +10,7 @@ regression test. The period of the oscillation is also compared with the period 
 relation discretized on the ENC grid. The model equations and the algorithm are in
 [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2 and §3.
 
-The serial run matches the reference in 41 rows to every digit, apart from the Runge column, which is not compared.
+The serial run matches the reference in all 41 rows and all columns, to every digit.
 The period at probe P2 in the middle row is 6.3227 s: −0.01 % from the discretized one-layer theory (6.3235 s), 11.8 %
 longer than the hydrostatic 5.6533 s, and 2.4 % shorter than the period of the exact dispersion relation of surface
 waves (6.4784 s). P1 in the row next to the wall has 6.3304 s (+0.11 %); its amplitude drops to 0.91 times by 40 s,
@@ -111,15 +111,15 @@ and the period with it is 6.3384 s.
 
 `Run.sh` compares the numbers in `result/Log.txt` with the numbers at the same positions in `reference/Log.txt`.
 $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The test passes
-when every compared number satisfies the inequality below, and the non-numeric items such as the times and the
+when every compared number satisfies the condition below, and the non-numeric items such as the times and the
 numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge, is not compared
-(`SKIPCOLS=4`). If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
+The numbers must agree in every printed digit (`ULP = 0`), and all columns are compared, including column 4, Runge.
+If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
 as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same
 conditions. The CG inner products are summed in a fixed order, so with the same executable the result does not depend
 on the number of threads or ranks ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3).
@@ -133,12 +133,12 @@ The comparison of the period and amplitude with the theory is not part of the ju
 and orange P1 of the same tank run hydrostatically ([test/nhwave](../../nhwave/en/README.md)).
 (b) The y profile of the water level at 40 s (antinode column x = 0.5 m) divided by the value in the middle row. Grey
 marks the wall rows. (c) Difference between the water levels at P1 and P2. (d) Periods and the one-layer theory
-(diamonds). (e) The judged values: the largest difference from the reference in each column of `Log.txt` (in last
-printed digits). The grey band is the tolerance; open circles are columns not compared.
+(diamonds). (e) The judged values: the largest difference from the reference in each column of `Log.txt`, Runge
+included (in last printed digits). The grey band is the tolerance (a difference of 0 only).
 
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
-| Difference of `Log.txt` from the reference | 0 digits (41 rows; the Runge column, not compared, differs by 1 digit in 10 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
+| Difference of `Log.txt` from the reference | 0 digits (41 rows, all columns) | tolerance 0 digits | pass (`PASS: result/Log.txt (identical)`) |
 | Period at P2 (middle row) | 6.3227 s | one layer, ENC $`\Lambda`$ 6.3235 s | −0.01 % |
 | Period at P1 (wall row) | 6.3304 s | (same) | +0.11 % |
 | Period at P1 | 6.3304 s | one layer, walled 6.3384 s | −0.13 % |
@@ -162,8 +162,8 @@ printed digits). The grey band is the tolerance; open circles are columns not co
   (see Theory; this has not been confirmed by changing the code). The property that non-hydrostatic waves are lower in
   the rows along a wall is being investigated in [open item 00af](../../../docs/handoff/00af.md).
 - The amplitude at P1 drops to 0.91 times by 40 s, and that at P2 rises to 1.03 times. Neither is a growing
-  oscillation; energy moves back and forth between modes (the volume S is 8.00000000000000 m to every digit in all
-  41 rows).
+  oscillation; energy moves back and forth between modes (the volume S is 8.00000000000000 m in 39 of the 41 rows; the
+  2 rows at 11 s and 22 s differ by 1 unit of the last printed digit, $`10^{-14}`$ m).
 - The CPU time is 46 s, 1.33 times that of the same hydrostatic run (test/nhwave, 35 s).
 
 **Periods for other depths and modes (not judged).** These are the periods of runs with the depth `h0`, the mode of the
@@ -194,9 +194,9 @@ quantities of `result/Log.txt` were compared with the reference.
 
 | Configuration | Line changed | Difference of `Log.txt` from the reference | Periods at P2 and P1 | Iterations (mean, max) | CPU |
 |---|---|---|---|---|---|
-| default (`Run.sh`) | — | 0 digits (Runge excluded) | 6.3227 s, 6.3304 s | 48, 51 | 46 s |
-| active set | `f_nh_adaptive = 1` | 0 digits (Runge excluded) | the same | 48, 51 | 45 s |
-| Jacobi | `nh_solver = 1` | V_max and Q_max differ by 1 digit (Runge excluded) | the same | 416, 500 (9 steps reach the limit) | 2 min 30 s |
+| default (`Run.sh`) | — | 0 digits (all columns) | 6.3227 s, 6.3304 s | 48, 51 | 46 s |
+| active set | `f_nh_adaptive = 1` | 0 digits (all columns) | the same | 48, 51 | 45 s |
+| Jacobi | `nh_solver = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 16 lines | the same | 416, 500 (9 steps reach the limit) | 2 min 30 s |
 
 - With the active set, the wave fills the whole tank, so all cells (10000) are active and the computation is the same
   as the default. The effect of the margin width cannot be checked in this tank.
@@ -227,7 +227,7 @@ quantities of `result/Log.txt` were compared with the reference.
 
 ```
 make
-./Run.sh            # serial (CPU about 46 s with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run.sh            # serial (CPU about 46 s with 1 thread); compares Log.txt with the reference (ULP = 0, all columns)
 ./Run_MPI.sh 2      # MPI (2 ranks)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```

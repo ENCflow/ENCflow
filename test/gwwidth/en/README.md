@@ -145,8 +145,7 @@ closes as above.
 ## Pass criteria
 
 **Regression** (configuration 1). `result/Log.txt` and `result/wq.csv` are compared with `reference/` by
-Compare_ref.sh, and every number must match with ULP = 0 (identical to the last printed digit). Column 6 of Log.txt
-(Runge) is not compared.
+Compare_ref.sh, and every number must match with ULP = 0 (identical to the last printed digit).
 
 `Check_gwwidth.py` judges the following (relative deviations).
 
@@ -277,7 +276,7 @@ criteria 1–7 with `Check_gwwidth.py`. It stops at the first failure.
 
 | File | Content |
 |---|---|
-| `Run.sh` | Regression of configuration 1 (FILES = Log.txt, wq.csv; ULP = 0; SKIPCOLS = 6) and criteria 1, 2, 4, 5; runs and judges configurations 2–4 |
+| `Run.sh` | Regression of configuration 1 (FILES = Log.txt, wq.csv; ULP = 0) and criteria 1, 2, 4, 5; runs and judges configurations 2–4 |
 | `Run_MPI.sh` | Runs configuration 1 with MPI and compares it with the serial reference (ULP = 0). Criteria 1, 2, 4, 5 |
 | `Check_gwwidth.py` | The criteria (`conserve`, `rain`, `match`, `conc`, `ledger`, `evap`, `evbal`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the judged values with the same formulas as `Check_gwwidth.py`) |

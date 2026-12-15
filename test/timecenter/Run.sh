@@ -8,17 +8,9 @@
 #   Check_timecenter.py wave    : 一様流の上の小さな山(構成 wave の 7 ケース)。時間中心は山の高さが時間刻みに
 #                                 よらず、既定の形は線形の解析どおりに変わる。クーラン数 0.5 超の警告
 #   不正な設定                  : 時間中心と併用できない設定が起動時に止まる
-# reference 比較は ULP=1(印字の最終桁 1 つ分まで)。reference を作ったマシンと CPU の違うマシンでは、
-# -march=native の生成コードの差で最終桁が変わり得る(test/damops と同じ扱い。developer.md §10)。同じマシンでは
-# 環境変数で上書きしてビット比較できる:
-#   ULP=0 ./Run.sh
-# SKIPCOLS は Log の Runge 列(4 列目)。プローブの CSV の 4 列目(水深 h)も比べないが、h を掛けた単位幅流量 q
-# (8 列目)は比べる。
 sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_init.py" || exit 1
 export FILES="Log.txt probes/probe0001.csv probes/probe0002.csv probes/probe0003.csv probes/probe0004.csv probes/probe0005.csv probes/probe0006.csv"
-export ULP=${ULP:-1}   # 印字の最終桁 1 つ分まで(上の注)
-export SKIPCOLS=4
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 echo "Check_timecenter: dam"

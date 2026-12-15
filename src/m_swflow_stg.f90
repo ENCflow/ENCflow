@@ -181,7 +181,8 @@ subroutine m_swflow_stg_init(p, g, b, s)
       ! 全計算ループは J1/J2 を参照するため、分割の注入点はここだけ
       J1=max(dcp%js, 2)
       J2=min(dcp%je, JG-1)
-      !$omp parallel
+      !$omp parallel &
+      !$omp   default(none) shared(j1, j2, IG, X, I1, I2)
       !$omp do
       DO J=J1,J2
         !DO I=2,IG-1    ! 領域端での移流項の計算でI=0へのアクセスが生じる
@@ -262,7 +263,13 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
   s%n_runge = s%n_valcells * 4
   ierror = ierror + 0
 
-        !$omp parallel
+        ! shared の Mm・Nm・QF は連続式のループの作業変数で、本来は private に載せるもの(既知の漏れ。
+        ! 凍結中のため直していない)。ITER は領域の中の代入を全スレッドが実行する。default(none) の
+        ! 変換では、いまの共有をそのまま shared に書いた(developer.md §164.3・§168.2、handoff 00bl)
+        !$omp parallel &
+        !$omp   default(none) shared(s, ITER, j1, j2, I1, I2, M, M0, N, N0, X, M1, D, DD, GV, CM, DV, &
+        !$omp                        f_advection_upwind, DX, DY, f_advection_term, f_pressure_term, H, GG, DN, BB, KK, &
+        !$omp                        CD, DT, A, R, N1, OUTD_, Mm, Nm, QF)
 !===== 流量の計算(運動方程式) ==========================================
 !      時間計算->4段階Runge-Kutta(Jameson-Baker)
 !      時間項->前進差分

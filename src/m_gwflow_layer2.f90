@@ -170,7 +170,8 @@ subroutine gwflow_layer2_calc(gl2, lat, p, g, s, it, dts)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
   ! (1) 鉛直浸透(層1→2。反対称適用。s%h に触れないため s%e の回復は不要)
-  !$omp parallel do schedule(static) private(i, j, fx)
+  !$omp parallel do schedule(static) private(i, j, fx) &
+  !$omp   default(none) shared(dcp, g, gl2, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

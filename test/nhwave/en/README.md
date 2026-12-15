@@ -138,15 +138,15 @@ dispersion.
 
 `Run.sh` compares the numbers in `result/Log.txt` with the numbers at the same positions in `reference/Log.txt`.
 $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number ($`10^{-14}`$ m for S,
-$`10^{-4}`$ m for h_max, and so on). The test passes when every compared number satisfies the inequality below, and the
+$`10^{-4}`$ m for h_max, and so on). The test passes when every compared number satisfies the condition below, and the
 non-numeric items such as the times and the numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge (the share of edges
-recomputed by the adaptive Runge–Kutta), is not compared (`SKIPCOLS=4`). If `param.txt` differs from
+The numbers must agree in every printed digit (`ULP = 0`), and all columns are compared, including column 4, Runge
+(the share of edges recomputed by the adaptive Runge–Kutta). If `param.txt` differs from
 `reference/param.txt` (apart from comments and blanks), the comparison stops as not comparable. `Run_MPI.sh N` compares
 a run with N ranks (default 2) with the same serial reference under the same conditions. The comparison of the
 period and amplitude with the theory, and the `Dispersion.py` scan, are not part of the judgement.
@@ -159,18 +159,18 @@ period and amplitude with the theory, and the `Dispersion.py` scan, are not part
 the non-hydrostatic correction (the result of [test/nhwave_nh](../../nhwave_nh/en/README.md)). (b) Periods and
 theory (dashed). The theoretical periods are computed with the ENC $`\Lambda`$. (c) Close-up of the hydrostatic
 periods. Diamonds are theory, circles this run. (d) The judged values: the largest difference from the reference in
-each column of `Log.txt` (in last printed digits). The grey band is the tolerance; open circles are columns not
-compared.
+each column of `Log.txt`, Runge included (in last printed digits). The grey band is the tolerance (a difference of 0
+only).
 
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
-| Difference of `Log.txt` from the reference | 0 digits (41 rows, all columns) | tolerance 1 digit | pass (`PASS: result/Log.txt (identical)`) |
+| Difference of `Log.txt` from the reference | 0 digits (41 rows, all columns) | tolerance 0 digits | pass (`PASS: result/Log.txt (identical)`) |
 | Period at P1 | 5.6533 s | ENC theory 5.6506 s | +0.05 % |
 | (same) | | continuous theory 5.6469 s | +0.11 % |
 | (same) | | walled grid without reassignment 5.6673 s | −0.25 % |
 | (same) | | exact dispersion relation 6.4784 s | −12.7 % |
 | Amplitude (last period ÷ first period) | 0.9988 | 1 | −0.1 % |
-| Domain-mean depth S | 8.00000000000000 m | initial value | the same to every digit in all 41 rows |
+| Domain-mean depth S | 8.00000000000000 m in 39 rows, 7.99999999999999 m at 34 s, 8.00000000000001 m at 36 s | initial value 8.00000000000000 m | within 1 unit of the last printed digit ($`10^{-14}`$ m) |
 
 - The period matches the theory of the ENC discretization within 0.05 %. The 0.11 % difference from the continuous
   theory is the sum of the numerical dispersion of this grid (50 cells per wavelength) and the difference due to the
@@ -180,8 +180,8 @@ compared.
   reassignment the wall row oscillates like the inner rows, and the water levels at P1 (wall row) and P2 (middle row)
   agree at all times within the printed digit ($`10^{-5}`$ m). In the depth distribution at 40 s, too, all 100 rows have the
   same values in every column.
-- The amplitude decreases by only 0.1 % over 7 periods, and the volume of the closed tank (S) is conserved to every
-  digit.
+- The amplitude decreases by only 0.1 % over 7 periods, and the volume of the closed tank (S) is conserved within
+  1 unit of the last printed digit ($`10^{-14}`$ m; 39 of the 41 rows equal the initial value in every digit).
 - With the non-hydrostatic correction the period lengthens to 6.330 s (+12.0 %;
   [test/nhwave_nh](../../nhwave_nh/en/README.md)).
 
@@ -246,7 +246,7 @@ $`\Lambda`$ (infinite grid; the equation in Theory). The periods and the exact v
 
 ```
 make
-./Run.sh            # serial (CPU about 35 s with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run.sh            # serial (CPU about 35 s with 1 thread); compares Log.txt with the reference (ULP = 0, all columns)
 ./Run_MPI.sh 2      # MPI (2 ranks)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ./Dispersion.py     # dispersion scan (23 runs, CPU about 20 min with 1 thread; writes scan/ and Dispersion_result.md; not judged)

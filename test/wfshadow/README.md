@@ -141,9 +141,9 @@ H_{i,j}^{\mathrm{go}} = 4\sqrt{\frac{1}{\rho g}\sum_{m \in V_{ij}} E_m^0\,\Delta
 判定します。aligned の計算が失敗したときも止めます。
 
 **1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`wavefield.csv`・`Wh0001.txt` の
-数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge は外す)。$`a`$ は計算、$`b`$ は reference、$`q`$ は印字の
-最終桁で、`Run.sh` が ULP = 0 を指定するので、印字のすべての桁の一致を求めます。`param.txt` が `reference/param.txt` と違うときは、
-比較できないとして止めます。
+数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge を含む全列)。$`a`$ は計算、$`b`$ は reference、$`q`$ は
+印字の最終桁で、印字のすべての桁の一致を求めます(ULP = 0)。`param.txt` が `reference/param.txt` と違うときは、比較できないとして
+止めます。
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0

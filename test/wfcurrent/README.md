@@ -140,12 +140,11 @@ nuhfac と同じで[^xbeach]、背景の粘性との和にするのは ENCflow �
 水深 0.1 m 以上の波浪セルで判定します(一様性は全行)。
 
 **1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`E9998.txt`・`v9998.txt` の
-数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge は外す)。$`a`$ は計算、$`b`$ は reference、
+数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge を含む全列)。$`a`$ は計算、$`b`$ は reference、
 $`q`$ は印字の最終桁です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
 
 ```math
-\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
-\quad\text{または}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0
 ```
 
 **2. セットアップ**(setup)。全行の水位の差が 1e-4 m 以下。水深 0.1 m 以上の両セルの面(111 面)で、面の釣り合いの
@@ -215,10 +214,10 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 | 基本 | v の最大 / 閉じた形との差 / 積分の比 | 0.2289 m/s / 2.78 %(i = 90)/ 1.0003 | — / 5 % / ±2 % |
 | 基本 | 外力の最大・重心のずれ / ローラーの収支の残差 | +1 セル・+7.0 m / 0.00 % | > 0・3 m / 1 % |
 | cur | 閉じた形との差 / 積分の比 / ローラーの収支 | 2.76 % / 1.0003 / 0.01 % | 5 % / ±2 % / 1 % |
-| cur | 波高の相対変化の最大 / 台帳の残差 ÷ 流入 | 1.71e-3 / 2.6e-7 | 1e-4〜0.05 / 1e-6 |
+| cur | 波高の相対変化の最大 / 台帳の残差 ÷ 流入 | 1.71e-3 / 2.2e-7 | 1e-4〜0.05 / 1e-6 |
 | diff | 積分の比 / 最大の低下 / 広がり | 0.9986 / 3.6 % / +5.5 % | ±2 % / 1〜20 % / 2 % |
-| mix | Wnu の差 ÷ ν_w の最大 / 積分の比 / 最大の低下 / 広がり | 5.7e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1〜30 % / 2 % |
-| rot・rotdiff | 水位の差 / v の差 | 4.34e-6・2.27e-5 m / 6.42e-5・1.48e-4 m/s | 1e-4 m / 2.29e-4・2.21e-4 m/s |
+| mix | Wnu の差 ÷ ν_w の最大 / 積分の比 / 最大の低下 / 広がり | 3.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1〜30 % / 2 % |
+| rot・rotdiff | 水位の差 / v の差 | 4.52e-6・2.37e-5 m / 7.29e-5・1.22e-4 m/s | 1e-4 m / 2.29e-4・2.21e-4 m/s |
 
 - 回帰の 3 ファイルは reference と全桁が一致し、再開の 6 ファイルはバイト単位で一致し、`wf_flow = 3` は止まります。
 - set-up の勾配の比 K は、沖側の端(x = 985 m、h = 1.44 m)で 0.1766、汀線側の端(x = 1095 m、h = 0.32 m)で 0.1834 と、
@@ -234,8 +233,8 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
   群速度より十分遅いので、作用は弱い構成です。
 - 拡散項(diff)と砕波の混合(mix)は、沿岸流の最大を 3.6 %・3.2 % 下げ、分布を 5.5 %・3.7 % 広げます。mix の ν_w の最大は
   砕波帯の中の 0.54 m²/s(i = 94、$`D_b`$ が最大の 75 %)です。
-- 海浜の構成の行の差は、v の最大に対して long 0.06 %・基本 0.11 %・cur 0.10 % です(許容 1 %)。余裕が最も小さいのは rotdiff の
-  v の差で、許容の 0.67 倍です。
+- 海浜の構成の行の差は、v の最大に対して long 0.06 %・基本 0.11 %・cur 0.10 % です(許容 1 %)。行の差と回した格子の差のうち、
+  余裕が最も小さいのは rotdiff の v の差で、許容の 0.55 倍です。
 
 ## 限界
 
@@ -251,8 +250,7 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 - 閉じた形との差の 3 % は ENC の斜めの面の移流による横の混合とされ(developer.md §90.5)、格子に依るはずですが、この検定は
   Δx = 10 m だけで、格子を変えた切り分けはしていません。
 - 砕波の渦動粘性の式の形は XBeach の実装により、Battjes (1975) の原論文とは照合していません。係数 M は 1 だけです。
-- reference を作ったマシンと CPU が違うと、`-march=native` のベクトル化の差で最終桁がずれ、`Log.txt` の S が相対 1e-7 程度
-  変わります。比較の許容(印字の最終桁 1 つか相対 1e-6)と `wavefield.csv` を比べない理由はこのためです(developer.md §90.18)。
+- `wavefield.csv` は reference と比べません。内容は項目 5・6(ローラーの収支と波の台帳の残差)で確かめます。
 - 流れの波への作用は弱い構成だけです。逆流・順流・阻止は [test/wfdoppler](../wfdoppler/README.md) で確かめます。
 
 ## 実行
@@ -265,7 +263,6 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 合否は、reference との比較(項目 1)と `Check_wfcurrent.py`(項目 2〜9)、`Run.sh` の中の比較(項目 10・11)で決めます。
-同じマシンでは `ULP=0 RTOL=0 FILES="Log.txt wavefield.csv E9998.txt v9998.txt" ./Run.sh` でビット単位で比べられます。
 `Run_MPI.sh` は、long・rot・cur・diff・rotdiff・mix と再開を N ランクで回して同じ判定を行い、rot・cur・diff・rotdiff・mix の分布と
 `wavefield.csv` を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、人間が結果を確かめてから `./Run.sh -u` で
 作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に逐次・MPI(np = 1・2・4)・
@@ -287,7 +284,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 - [沿岸の波浪場の解説](../../docs/users_guide/wavefield_models.md) §6 — 放射応力・ローラー・GLM・水平混合・側方 Neumann の式
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方 Neumann の境界面と移流項の既定
 - developer.md §90.4・§90.5(段 W2 の実装と検証)・§90.12(側方 Neumann の辺の拡散項)・§90.13(砕波による水平混合)・
-  §90.18(CPU の違いによる最終桁)・§90.19(側方 Neumann の境界面の移流項)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
+  §90.19(側方 Neumann の境界面の移流項)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
 - [test/wfshoal](../wfshoal/README.md)(波の変形)・[test/wfdoppler](../wfdoppler/README.md)(流れの波への作用)・[test/wfsed](../wfsed/README.md)(沿岸漂砂)
 
 ## 参考文献

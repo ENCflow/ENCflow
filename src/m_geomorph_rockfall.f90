@@ -187,7 +187,8 @@ subroutine window_min(gm, g, s)
 
   gm%rf%zmin(:, dcp%jsh:dcp%jeh) = s%z(:, dcp%jsh:dcp%jeh)
   do n = 1, gm%rf%npass
-    !$omp parallel do schedule(static) private(i, j, k, in, jn, zm)
+    !$omp parallel do schedule(static) private(i, j, k, in, jn, zm) &
+    !$omp   default(none) shared(dcp, gm, g)
     do j = dcp%js, dcp%je
       gm%rf%zt(:, j) = gm%rf%zmin(:, j)
       do i = g%wx(1,j), g%wx(2,j)
@@ -224,7 +225,8 @@ subroutine face_support(gm, g, s)
   logical :: und
 
   und = (gm%rf%uc > 0.0)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, dz, lim)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, dz, lim) &
+  !$omp   default(none) shared(dcp, gm, und, g, s)
   do j = dcp%js, dcp%je
     gm%rf%sup(:, j) = 0.0
     if (und) gm%rf%ftf(:, j) = 0.0
@@ -274,7 +276,8 @@ subroutine face_start(gm, g, s)
   if (und) call par_halo_cell(gm%rf%u)        ! apply_splash が帯で更新した u を近傍参照する
   nund = 0
   !$omp parallel do schedule(static) reduction(+: nund) &
-  !$omp   private(i, j, k, in, jn, dz, lim, umax, fc, steep, top, foot)
+  !$omp   private(i, j, k, in, jn, dz, lim, umax, fc, steep, top, foot) &
+  !$omp   default(none) shared(dcp, gm, g, s, und)
   do j = dcp%js, dcp%je
     gm%rf%colt(:, j) = 0.0
     do i = g%wx(1,j), g%wx(2,j)
@@ -370,7 +373,8 @@ module subroutine calc_rockfall(gm, g, s, dts)
   hfac = gm%rf%relax * 0.5 / 8.0                 ! excess → 1 エッジの移動高さ
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nrock, ntal, nclip, vmove, vsea) &
-  !$omp   private(i, j, k, in, jn, id, jd, ir, jr, okc, okn, tosea, ok, gq, dzc, drop, lim, exc, exct, dzm, hw, hc)
+  !$omp   private(i, j, k, in, jn, id, jd, ir, jr, okc, okn, tosea, ok, gq, dzc, drop, lim, exc, exct, dzm, hw, hc) &
+  !$omp   default(none) shared(dcp, jt, g, s, gm, hfac, window, qfac)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -496,7 +500,8 @@ module subroutine calc_rockfall(gm, g, s, dts)
   !     分けて集計し、流出は ht から(0 でクランプ)、流入は ht へ積む
   !     (基岩の崩落では apply_bedrock、混合粒径では apply_rockfall_bmix が済ませている)---
   if (.not. gm%rf%bedrock .and. gm%f_bedmix <= 0) then
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, qk, fd, dvi, dvo, winv)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, qk, fd, dvi, dvo, winv) &
+  !$omp   default(none) shared(dcp, g, gm, chn, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -558,7 +563,8 @@ subroutine apply_bedrock(gm, g, s, dts)
   integer :: i, j, k
   real :: qk, dv8, dvi, dvo, winv, dz, hout, hin, cap, fx
 
-  !$omp parallel do schedule(static) private(i, j, k, qk, dv8, dvi, dvo, winv, dz, hout, hin, cap, fx)
+  !$omp parallel do schedule(static) private(i, j, k, qk, dv8, dvi, dvo, winv, dz, hout, hin, cap, fx) &
+  !$omp   default(none) shared(dcp, g, gm, chn, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

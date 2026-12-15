@@ -276,7 +276,8 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
 
   !$omp parallel do schedule(dynamic) &
   !$omp private(i, j, k, in, jn, ie, je, hc, hn, hb, lme, ue, um, umm, up, upp, &
-  !$omp         qc, qn, qtp, qtm, ubc, ubn, ubtp, ubtm, ta, wsh)
+  !$omp         qc, qn, qtp, qtm, ubc, ubn, ubtp, ubtm, ta, wsh) &
+  !$omp   default(none) shared(dcp, g, tx, wsv, geo, bcs, opt, s, p, sx, tab)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -518,7 +519,8 @@ contains
   subroutine fill_links()
     integer :: fi, fj, fl, i1, i2, jj
     integer :: wa(dcp%jsh:dcp%jeh), wb(dcp%jsh:dcp%jeh)     ! 行ごとの、濡れたセルの列の範囲(なければ wa > wb)
-    !$omp parallel private(fi, fj, fl, i1, i2, jj)
+    !$omp parallel private(fi, fj, fl, i1, i2, jj) &
+    !$omp   default(none) shared(dcp, g, s, p, wa, wb, tx)
     !$omp do schedule(static)
     do fj = dcp%jsh, dcp%jeh
       i1 = dcp%ieh + 1
@@ -644,10 +646,11 @@ contains
   !   実流量(行 j − 3 のエッジまで。mn・fwd・frw をエッジ幅 2 で交換しておく = opt%adv_wide。line_flow と同じ)。
   !   8 本のリンクの和は、格子の対称操作(鏡映・90° 回転)で入れ替わる対ごとに取る(path_value と同じ)
   !   - この関数は、面のセルの実流量を、連結の実流量の表 tx%ql から読まず、その場で qlk で計算する(adv_bend_mc の
-  !     写しも同じ)。表から読む形と、w = 1 が決まる面を先に抜ける近道を足した形は、どちらも、-Ofast が下の 8 本の和の
-  !     結合の順を変えて、結果の最終桁が動いた(印字の結果は同じで、保存した状態の最終桁が違う。§113.7)。斜めの
-  !     流入元の向き src_fwd は、表から読む(同じ値)。代わりに、呼び出し側が、ここで計算した重みを面ごとに tx%wst に
-  !     控え、adv_bend_mc は、同じ面の重みを計算し直さずに読む(2 つの写しは、同じ面に同じ値を返す。§113.7)
+  !     写しも同じ)。reference が -Ofast のビルドの値だったときは、表から読む形と、w = 1 が決まる面を先に抜ける近道を
+  !     足した形は、どちらも、-Ofast が下の 8 本の和の結合の順を変えて、結果の最終桁が動いた(印字の結果は同じで、
+  !     保存した状態の最終桁が違う。§113.7)。既定のビルドの reference(§169)では、この理由はもう当たらない(§171.4)。
+  !     斜めの流入元の向き src_fwd は、表から読む(同じ値)。代わりに、呼び出し側が、ここで計算した重みを面ごとに
+  !     tx%wst に控え、adv_bend_mc は、同じ面の重みを計算し直さずに読む(2 つの写しは、同じ面に同じ値を返す。§113.7)
   pure function stream_share(ci, cj, kk, qf, w3) result(w)
     integer, intent(in) :: ci, cj     ! 面のセル
     integer, intent(in) :: kk         ! 面のセルから見た、線 k の供給元の 8 近傍番号
@@ -1542,8 +1545,10 @@ end subroutine
 !     界面補完(par_edge_merge)は要らない。
 !   - 式と補助関数は adv_prepare_mc の写しを 8 方向に広げたもの(k = 5..8 は 9 − k の
 !     逆向きのエッジ: 符号 sgn8・成分 ke8。側方の近傍 kkp/kkm とオフセット dti/dtj は
-!     9 − k のものの ± を入れ替える)。adv_prepare_mc を変えずに別の手続きにする
-!     (-Ofast で側方 Neumann のない reference が最終桁でずれないように。§90)
+!     9 − k のものの ± を入れ替える)。adv_prepare_mc を変えずに別の手続きにしてある
+!     (reference が -Ofast のビルドの値だったときに、側方 Neumann のない reference が最終桁で
+!     ずれないように選んだ形。§90。既定のビルドの reference(§169)では、
+!     この理由はもう当たらず、adv_prepare_mc とまとめてよい。§171.4)
 !----------------------------------------------------------------------
 module subroutine adv_neumann(p, g, s, sx)
   type(t_sysparam), intent(in) :: p
@@ -1954,9 +1959,10 @@ end subroutine
 !   移流項 tae への差分は、流向面 c・n の流入面の分を
 !     Δtae = −(q_n Δū_n − q_c Δū_c) / w8dr / max(h̄, dd/2) · lm
 !   で足す(q_c・q_n・h̄・lm は adv_prepare_mc と同じ量)。側方面は変えない。
-!   - adv_prepare_mc・adv_neumann_mc の中へ分岐を足さず、別の手続きにしている: 足すと -Ofast が既存の式の
-!     計算の順序を変え、f_advection_bend = 0(当時の既定)の結果が最終桁で動く(coastal_drain が 14 桁目で 1、
-!     dambreak・gwsect も reference と不一致。§110)。
+!   - adv_prepare_mc・adv_neumann_mc の中へ分岐を足さず、別の手続きにしている(reference が -Ofast のビルドの値
+!     だったときに選んだ形: 足すと -Ofast が既存の式の計算の順序を変え、f_advection_bend = 0(当時の既定)の結果が
+!     最終桁で動いた。coastal_drain が 14 桁目で 1、dambreak・gwsect も reference と不一致。§110。既定のビルドの
+!     reference(§169)では、この理由はもう当たらず、分岐にまとめてよい。§171.4)。
 !   - 面と除外の条件は adv_prepare_mc(無効な近傍・通過幅ゼロ・海セル・区間流入・両側乾燥)と
 !     adv_neumann_mc(put_neumann_faces の面、鏡像セル)に合わせる。境界面には、従来どおり薄い供給元の
 !     重み w を掛けない(供給元が壁・乾床の面だけ)。岸沿いに一様な場では、境界面の差分は一つ内側の面と
@@ -1985,7 +1991,8 @@ subroutine adv_bend_mc(p, g, s, sx, tx, boundary)
   wsv = allocated(tx%wst)
   if (.not. boundary) then
     ! 内部の面(adv_prepare_mc と同じ走査。書き込み先 tae(k, c + de) は (c, k) ごとに一意で競合なし)
-    !$omp parallel do schedule(dynamic) private(i, j, k)
+    !$omp parallel do schedule(dynamic) private(i, j, k) &
+    !$omp   default(none) shared(dcp, g)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -2685,7 +2692,8 @@ subroutine adv_prepare_v1(p, g, s, sx, tx)
 
   if (opt%f_advection_term == 0) return
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, p, tx)
   ! ハロ行の ulm/vlm も構築する(taxy のハロ再計算=案Aに必要。幅2)
   do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
     do i = g%wx(1,j), g%wx(2,j)
@@ -2698,7 +2706,8 @@ subroutine adv_prepare_v1(p, g, s, sx, tx)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, k, ww, wwx, wwy, dux, duy, dvx, dvy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, ww, wwx, wwy, dux, duy, dvx, dvy) &
+  !$omp   default(none) shared(dcp, g, tx, s, p, geo, chn)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
   ! taxy はハロ行 js-1/je+1 でも再計算する(案A: u,v の交換で賄う)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)

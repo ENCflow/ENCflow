@@ -297,29 +297,29 @@ lava thickness of the valley cells along the valley, (c) conveyance ratio $`k`$ 
 
 | Check | Computed | Result |
 |---|---|---|
-| Configuration 1 (1) ledger | −5.7e-14 m³ (V_in = 300 m³) | PASS |
+| Configuration 1 (1) ledger | −1.1e-13 m³ (V_in = 300 m³) | PASS |
 | Configuration 1 (2) radius | r_A = 12.58 m (r_N = 12.13 m, +3.7 %; tolerance 10 %) | PASS |
 | Configuration 1 (3) growth law | r(600 s)/r(300 s) = 1.413 (0.1 % from √2; tolerance 5 %) | PASS |
 | Configuration 2 (1)–(3) | ledger 1.2e-11 m³ (V_in = 149.75 m³), hl + dz = 0.4202 m (h∞ = 0.3925 m, +7.1 %; tolerance 20 %), CV 0.001, solidified fraction 1.000, max dz 0.430 m | PASS |
 | Configuration 3 | the save and Log.txt agree, two "(default)" lines | PASS |
-| Configuration 4 (1) ledger | 4.5e-13 m³ (V_in = 1798 m³) | PASS |
+| Configuration 4 (1) ledger | 0 m³ (V_in = 1798 m³) | PASS |
 | Configuration 4 (2) sector ratio | diagonal 17.04 m / grid axis 16.74 m = 1.018 (tolerance 1 ± 0.05) | PASS |
 | Configuration 4 (3) plastic dome | centre thickness 3.714 m (+1.3 %), r_A = 16.90 m (−1.3 %), RMS 0.076 m (2.1 % of H) | PASS |
-| Configuration 4' (4 neighbours) | ledger −2.3e-13 m³, 16.96 m / 16.74 m = 1.014, centre thickness 3.710 m (+1.2 %), r_A = 16.86 m (−1.5 %), RMS 0.076 m | PASS |
-| Configuration 5 | ledger −1.9e-13 m³ (V_in = 59.9 m³), solidified fraction 1.0000, hl = 0 in column i = 30, min dz = 0.966 m (max dz 1.084 m) | PASS |
+| Configuration 4' (4 neighbours) | ledger 0 m³, 16.96 m / 16.74 m = 1.014, centre thickness 3.710 m (+1.2 %), r_A = 16.86 m (−1.5 %), RMS 0.076 m | PASS |
+| Configuration 5 | ledger −2.1e-13 m³ (V_in = 59.9 m³), solidified fraction 1.0000, hl = 0 in column i = 30, min dz = 0.966 m (max dz 1.084 m) | PASS |
 | Configuration 6 | ledger −2.0e-13 m³ (V_in = 60 m³), sd = 0 and hg = 0 in the 80 cells under the lava, sd = 1.000 m elsewhere, difference of the 16 m³ of water −4.1e-13 m³ | PASS |
 | Configuration 7 (1)(2) | largest difference between the output and the recurrence 4.2e-5 °C, largest relative difference of the temperature drop from the exact solution 9.4e-4 (tolerance 0.01) | PASS |
 | Configuration 7 (3)(4) | all cells solidify at update 499 (4990 s, 799.60 °C), dz = 1.0000 m. Heat residual −2.9e-16; erupted 1.0525e11 J = radiation 1.8562e10 + convection 1.0180e10 + solidification 7.6505e10 J | PASS |
 | Configuration 7m | the three save files agree with configuration 7 | PASS |
-| Configuration 8 | ledger −1.1e-13 m³ (V_in = 599.5 m³), relative heat difference −1.8e-16, residual −1.2e-15, Tl = 1050.000000–1150.000000 °C in 861 cells, 53 mixed cells | PASS |
+| Configuration 8 | ledger −1.1e-13 m³ (V_in = 599.5 m³), relative heat difference −3.5e-16, residual −8.7e-16, Tl = 1050.000000–1150.000000 °C in 861 cells, 53 mixed cells | PASS |
 | Configuration 8' | lavaflow.dat and state.dat agree with configuration 8 | PASS |
-| Configuration 9 (1)(2) | ledger differences within 9.5e-10 m³ in all four runs (V_in = 4798 and 4792 m³), the whole volume solidified, heat residuals −2.4e-16 and 4.7e-16 | PASS |
+| Configuration 9 (1)(2) | ledger differences within 9.5e-10 m³ in all four runs (V_in = 4798 and 4792 m³), the whole volume solidified, heat residuals −2.4e-16 and 0 | PASS |
 | Configuration 9 (3)(4) | temperature mode L = 75 m → 155 m (ratio 2.07; tolerance > 1.5), isothermal 120 m → 120 m (ratio 1.00; tolerance 1 ± 0.1) | PASS |
-| Configuration 9r | the three save files agree with configuration 9, heat residual −6.32e-16 | PASS |
-| Configuration 9n | ledger differences within 3.6e-12 m³, the whole volume solidified, heat residuals −1.2e-16 and 1.2e-16, L = 75 m → 155 m (ratio 2.07) | PASS |
-| Configuration 10 (1)(2) | ledger differences within 5.1e-11 m³ in all four runs (V_in = 30000 and 59400 m³), relative heat differences within 1.4e-15, residuals within 3.7e-13. Differences from the eruption temperatures in the 60 cells at 0° within 4.5e-13 °C | PASS |
+| Configuration 9r | the three save files agree with configuration 9, heat residual −1.26e-16 | PASS |
+| Configuration 9n | ledger differences within 6.4e-12 m³, the whole volume solidified, heat residuals 0 and 3.6e-16, L = 75 m → 155 m (ratio 2.07) | PASS |
+| Configuration 10 (1)(2) | ledger differences within 8.0e-11 m³ in all four runs (V_in = 30000 and 59400 m³), relative heat differences within 9.1e-16, residuals within 3.8e-13. Differences from the eruption temperatures in the 60 cells at 0° within 6.8e-13 °C | PASS |
 | Configuration 10 (3)(4) | first-order upwind at 45° D⊥/(uΔx) = 0.357 (theory 0.354, +1.0 %; tolerance 15 %), MUSCL 0.034 (0.09 times first order) | PASS |
-| Configuration 10d | ledger differences within 5.1e-11 m³, relative heat differences within 1.0e-15, residuals within 3.8e-13. First-order upwind 0° 0.1667 (theory 0.1667) and 45° 0.2376 (theory 0.2357, +0.8 %), MUSCL 0° 0.0252 (0.15 times) and 45° 0.0282 (0.12 times) | PASS |
+| Configuration 10d | ledger differences within 8.0e-11 m³, relative heat differences within 1.0e-15, residuals within 3.8e-13. First-order upwind 0° 0.1667 (theory 0.1667) and 45° 0.2376 (theory 0.2357, +0.8 %), MUSCL 0° 0.0252 (0.15 times) and 45° 0.0282 (0.12 times) | PASS |
 | Configuration 11 | ledger differences within 2.7e-12 m³. k = 1.0000 (0°, 1 cell), 1.0000 (0°, 3 cells), 1.0000 (45°, 1 cell), 1.0650 (45°, 3 cells), control 0.6667 | PASS |
 
 - The radius of configuration 1, counted with thickness ≥ 1 cm, is +8.8 % at 150 s, close to the tolerance of 10 %, and

@@ -61,9 +61,8 @@ on the following current and −0.62 % on the opposing current from the scheme's
 while they travel (by 12 % on the following current and 33 % on the opposing current over 40 m), which we attribute to
 friction (6 % and 11 % by the estimate) and to the damping by the spatial discretization of the advection term.
 
-The serial regression
-matches the reference in the 111 rows of `Log.txt` within 1 unit of the last digit, apart from the Runge column, which
-is not compared (only one row of the S column differs).
+The serial regression matches the reference in all 111 rows and all columns of `Log.txt` (the Runge column included), to
+every digit.
 
 ## Setup
 
@@ -325,7 +324,7 @@ end only at 78 s, so the window starts at 92 s and the computation runs to 120 s
 
 | Configuration | Group velocity | Arrival at 100 m | Time the reflected wave returns to the measuring reach | Analysis window |
 |---|---:|---:|---:|---:|
-| following current, non-hydrostatic | 2.85 m/s | 35 s | 135 s | 45–94.3 s (22 periods) |
+| following current, non-hydrostatic | 2.84 m/s | 35 s | 135 s | 45–94.3 s (22 periods) |
 | still water, non-hydrostatic | 2.22 m/s | 45 s | 135 s | 65–98.6 s (15 periods) |
 | opposing current, non-hydrostatic | 1.54 m/s | 65 s | reaches the other end at 130 s | 75–108.6 s (15 periods) |
 | following current, hydrostatic | 3.62 m/s | 28 s | 94 s | 45–87.6 s (19 periods) |
@@ -359,18 +358,17 @@ end only at 78 s, so the window starts at 92 s and the computation runs to 120 s
 
 **Regression (`Run.sh`).** The numbers in `result/Log.txt` are compared with the numbers at the same positions in
 `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number.
-The test passes when every compared number satisfies the inequality below, and the non-numeric items such as the times
-and the numbers of rows and columns agree.
+The test passes when every number satisfies the condition below (ULP = 0, RTOL = 0: all printed digits agree), and the
+non-numeric items such as the times and the numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge, is not compared
-(`SKIPCOLS=4`). If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
-as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same
-conditions. The CG inner products are summed in a fixed order, so with the same executable the result does not depend
-on the number of threads or ranks ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3).
+If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops as not comparable.
+`Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same conditions. The CG
+inner products are summed in a fixed order, so with the same executable the result does not depend on the number of
+threads or ranks ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3).
 
 **Check against the theory (`Check_nhcurrent.py`).** Called by `Run_theory.sh` after it has run the 15 configurations.
 $`k_{\mathrm{th}}`$ is the wavenumber of the relation of the configuration (the scheme's relation for the non-hydrostatic
@@ -427,8 +425,8 @@ tolerances as without the time centering. The change of the amplitude itself is 
 (41 points) and the theoretical waves drawn from the amplitude and phase at x = 60.1 m. The solid line uses the
 wavenumber of the scheme's relation, the dashed line that of the one-layer relation in the moving frame, and the
 dash-dotted line that of the hydrostatic relation. (b) The judged values: the largest difference from the reference in
-each column of `Log.txt` (in last printed digits). The grey band is the tolerance; open symbols are columns not
-compared. (c) Departure of the phase from the scheme's relation. The lines are the phases travelling at the wavenumber
+each column of `Log.txt`, Runge included (in last printed digits). The grey band is the tolerance (a difference of 0
+only). (c) Departure of the phase from the scheme's relation. The lines are the phases travelling at the wavenumber
 of each relation. (d) Water levels at the probes at both ends of the measuring reach, and the analysis window. The
 dashed lines are the arrivals of the wave train estimated with the group velocity.
 
@@ -452,7 +450,7 @@ the changes over 40 m in the direction of travel.
 
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
-| Difference of `Log.txt` from the reference (following current, non-hydrostatic) | 1 digit in one row of the S column, 0 digits elsewhere (111 rows; the Runge column, not compared, differs by 1 digit in 51 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
+| Difference of `Log.txt` from the reference (following current, non-hydrostatic) | 0 digits (111 rows, all columns) | tolerance 0 digits | pass (`PASS: result/Log.txt (identical)`) |
 | Check against the theory | all 23 items pass | | `nhcurrent theory check: PASS` |
 | CG iterations (the 12 non-hydrostatic configurations) | mean 27, max 30 per step | limit 500 | 0 steps not converged |
 | Cell-steps in which the cap of the advective terms (`nh_adv_gmax`) acted (the 3 configurations with the terms) | 0 | | the cap does not act |
@@ -665,7 +663,7 @@ $`2gn^2U_0/H^{4/3}`$ (0.0044 /s). "Rest" is the measured factor divided by the t
 
 ```
 make
-./Run.sh            # serial (CPU about 5 min with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run.sh            # serial (CPU about 5 min with 1 thread); compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2      # MPI (2 ranks)
 ./Run_theory.sh     # runs the 15 configurations (about 110 min with 1 thread) and compares the wavenumbers and the change of the amplitude with the time step with the theory
 python3 Current.py  # table of the wavenumbers and amplitude changes of the 15 configurations

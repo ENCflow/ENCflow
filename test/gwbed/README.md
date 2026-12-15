@@ -226,8 +226,8 @@ q = 1 - 3c\,\Delta t
 \left\lvert S_{\mathrm{grnd}}(t_n) - h_g^{\mathrm{rec}}(t_n) \right\rvert \le 10^{-10}\,\max\left(h_g^{\mathrm{rec}}(t_n),\ 10^{-3}\right)
 ```
 
-**回帰**(構成 1)。`Compare_ref.sh` が result/Log.txt を reference/Log.txt と比べ、6 列目(Runge 列)を除く空白区切りの
-全トークンが一致することを求めます(Run.sh が `ULP=0`・`SKIPCOLS=6` を与え、RTOL = ATOL = 0)。
+**回帰**(構成 1)。`Compare_ref.sh` が result/Log.txt を reference/Log.txt と比べ、空白区切りの全トークンが一致することを
+求めます(ULP = 0、RTOL = ATOL = 0)。
 
 ## 結果
 
@@ -252,7 +252,7 @@ q = 1 - 3c\,\Delta t
 | 4 | $`\mathrm{cap} - S_{\mathrm{grnd}}`$ の比 | 最大の相対のずれ 2.1e-10 | $`q^{400}`$ | 0.021 | 合格 |
 | 4 | プローブの水頭差 | 最大のずれ 8.3e-6 m | $`\Delta_n (1 - 2c\Delta t)`$ | 0.083 | 合格 |
 | 5 | $`S_{\mathrm{grnd}}`$ | 最大の相対のずれ 3.6e-13 | 漸化式 | 0.0036 | 合格 |
-| 1 | 回帰(Log.txt) | Runge 列を除き全桁一致 | reference | — | 合格 |
+| 1 | 回帰(Log.txt) | 全桁一致 | reference | — | 合格 |
 
 - 構成 1 の地下貯留の領域平均は 200 s 以降、Log の全 14 桁が解析値です。堤内地の 12 セルがそれぞれ 1 ステップの損失
   $`\lambda' \Delta t`$ = 1.33629e-4 m だけ欠けた値で、側方の流量がちょうど上限に等しいことを示します。プローブの増分の

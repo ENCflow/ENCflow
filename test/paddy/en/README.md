@@ -10,7 +10,7 @@ differential equation of the water balance of a single plot and with reference s
 after rewriting the device laws independently. For both the tanks on the area fraction of a cell (representation A; one-way
 and two-way) and representation B, which resolves the plots on a 5 m grid (`fn_pd_plot`), the case checks drainage,
 backflow, overflow and water conservation, and it checks the combination with water quality (`fn_wq`), sediment
-(`fn_geomorph`) and the catchment fraction (`fn_pd_catch`), save → restart, and 35 stops.
+(`fn_geomorph`) and the catchment fraction (`fn_pd_catch`), save → restart, and 33 stops.
 
 The water-level board and the V-notch agree with the exact solutions to relative 9.2×10⁻⁵ and 1.3×10⁻⁴ (the error of the
 explicit scheme with dt = 2 s) and with the reference solutions of the same explicit scheme to the order of 10⁻¹⁵; the
@@ -78,6 +78,7 @@ a variant that `Run.sh` makes with sed ("variant" in the table below).
 | wq_vs | a closed box where the ponding depth stays at 0.10 m (class 1) and 0.20 m (class 2), settling velocity `wq_vs` = 0.05 m/d only, 24 h | 8 |
 | sed_tw, sed_cont, sed_save, sed_restart | tw_flood with suspended sediment at a volume concentration of 0.002 in the flood water (no entrainment, practically no settling). Save at 1 h → restart with a landform step of 7 s | 9, 12 |
 | b_sed | b_ext with bed load (d50 1 mm, soil depth 1 m) | 9 |
+| b_taueff, b_bmix | b_sed with the effective shear `f_taupart = 2` added, and with mixed grain sizes `f_bedmix = 1` (0.5 mm and 2 mm, half each) | 9 |
 | wq_kd, wq_kd_off | sed_tw with a substance of 2 mg/L in the flood water, `wq_kd` = 200 L/kg, the tanks start empty. _off is a variant without `wq_kd` | 10 |
 | wq_bkd, wq_bkd_off | flood water of 1.0 m³/s (substance 2 mg/L, suspended sediment 0.002) from the west edge into the terrain of b_back for 2 h, `wq_kd` = 200 L/kg, decrease in depth 100 mm/d, the plot starts empty | 10 |
 | catch, catch_tw | closed box, area fraction a = 0.5, catchment fraction c = 0.3, rain of 20 mm/h for 2 h (no outlet flow, no decrease in depth). _tw is the two-way variant | 11 |
@@ -85,7 +86,7 @@ a variant that `Run.sh` makes with sed ("variant" in the table below).
 | catch_sp, catch_sp_tw | closed box with the area fraction, adoption ratio and catchment fraction varying from place to place (across the band boundaries), rain of 20 mm/h for 2 h, ponding before the run 0.01 m, rain concentration 2 mg/L | 11 |
 | rs_cont, rs_save, rs_restart | continuous run of steady for 12 h, and save at 6 h → restart | 12 |
 
-There are 35 checks of stops (item 13). Inputs and restart of A: paddy fields on a channel cell (rw), area fraction > void
+There are 33 checks of stops (item 13). Inputs and restart of A: paddy fields on a channel cell (rw), area fraction > void
 ratio (overgv), adoption ratio out of range (adoptbad), an outflow control plate for type 0 (plate0), the area fraction
 given twice (twofrac), ponding depth before the run > levee height (h0big), restart with the paddy fields disabled while
 the saved file remains (orphan). Two-way: restart with a different exchange mode from the saved state (tw_mode), non-paddy
@@ -95,8 +96,8 @@ sediment with mixed grain sizes (tw_bmix). Catchment fraction: out of range (cat
 a plot cell on the outer rows and columns (b_ring), an outlet pointing to its own plot (b_self), an outlet on a cell that
 is not a plot cell (b_noplot), different classes within a plot (b_class), a non-integer plot number (b_id), an outlet
 pointing to a cell whose ground is not below the crest (b_up), outlets facing each other (b_face). B with inputs of A only:
-b_frac, b_exch, b_catch, b_aonly. Combinations with B: the non-hydrostatic correction (b_nh), debris flows (b_db), mixed
-grain sizes (b_bmix), the effective shear `f_taupart = 2` (b_taueff), restart with a different representation (b_mode).
+b_frac, b_exch, b_catch, b_aonly. Combinations with B: the non-hydrostatic correction (b_nh), debris flows (b_db),
+restart with a different representation (b_mode).
 Restart with water quality or suspended sediment enabled differently from the saved state (wq_mode, sed_mode).
 
 ## Theory
@@ -264,7 +265,7 @@ $`\bar H_2 = 0.01 + 1.149274\,P`$.
 record of the ledger (every 600 s) and $`t_e`$ the last record. When all pass, it prints `=== paddy verification PASS ===`.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `result/Log.txt` are
-compared with the numbers at the same positions in `reference/Log.txt`. Column 4 (Runge) is not compared (`SKIPCOLS=4`).
+compared with the numbers at the same positions in `reference/Log.txt`. All columns are compared, including column 4 (Runge).
 $`a`$ is the computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0`
 and `RTOL=0`, every number must agree in all digits.
 
@@ -272,8 +273,7 @@ and `RTOL=0`, every number must agree in all digits.
 \mathrm{round}\!\left(\frac{\lvert a - b \rvert}{\delta}\right) \le 0
 ```
 
-`paddy.csv` is not compared, because it is written with 16 digits and the last digit can change on a different CPU. Its
-contents are checked by items 2–12.
+`paddy.csv` is not compared. Its contents are checked by items 2–12.
 
 **2. Drainage of a single plot agrees with the exact and reference solutions** (`Check_paddy.py weir`, `open`, `sep`). The
 mean ponding depth of class c is compared, over the records where the solution $`H_s(t_k)`$ exceeds $`H_{\min}`$, by the
@@ -406,12 +406,14 @@ For wq_rain and catch_wq: the concentrations of both classes do not fall (falls 
 through the outlets > 0 and $`\lvert c_1 - c_0 \rvert \le 10^{-6} c_0`$ ($`c_0`$ is the theoretical initial surface
 concentration). For wq_b: 2 − 10⁻⁹ ≤ $`c_1`$ ≤ 10 + 10⁻⁹ mg/L on all records.
 
-**9. Sediment** (`sed_tw`, `b_sed`). For sed_tw, conservation of solids is checked from the single-precision `Z` and `Hs`;
+**9. Sediment** (`sed_tw`, `b_sed`, `b_taueff`, `b_bmix`). For sed_tw, conservation of solids is checked from the single-precision `Z` and `Hs`;
 the rise on cells without paddy fields is at most $`10^{-5}`$ m (settling only), every paddy cell rises by more than
 $`10^{-4}`$ m, and the deposit on the paddy cells is at least $`1 - 10^{-6}`$ times sed in `paddy.csv` and at most sed plus
 an upper bound for settling (twice the largest rise on cells without paddy fields × area of the paddy cells × (1 − λ), plus
 $`10^{-6}`$ sed). For b_sed: bed load acts inside the plot ($`\sum \lvert \Delta z \rvert > 10^{-3}`$ m) and the total bed
-change of the plot is 0.
+change of the plot is 0 ($`\lvert \sum \Delta z \rvert \le 10^{-6} \sum \lvert \Delta z \rvert + 10^{-9}`$ m). The same check
+applies to b_taueff and b_bmix (the bed load with the effective shear and of mixed grain sizes does not cross the levees
+either).
 
 ```math
 \frac{\left\lvert \sum_n h_{s,n} A_c + (1 - \lambda) \sum_n \Delta z_n A_c - 14.4\ \mathrm{m^3} \right\rvert}{14.4\ \mathrm{m^3}} \le 10^{-6}, \qquad
@@ -455,7 +457,7 @@ restarted is compared with the continuous run: the last outputs (`H9998.txt`; fo
 for water quality `C9998.txt`; for sediment also `Z9998.bil` and `Hs9998.bil`) are byte-identical and the last line of
 `Log.txt` agrees. The five pairs are tw_drain, rs (steady), b_back, wq_a (also the tank concentrations at the end) and sed.
 
-**13. Stops** (expect_stop in `Run.sh`). For 35 wrong inputs and combinations, `encflow` ends with a non-zero exit and the
+**13. Stops** (expect_stop in `Run.sh`). For 33 wrong inputs and combinations, `encflow` ends with a non-zero exit and the
 screen output contains the fixed message (written in `Run.sh`).
 
 ## Results
@@ -508,6 +510,8 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
 | 9. conservation of solids in sed_tw | 1.7e-9* (14.399999975 m³) | 1e-6 |
 | 9. total bed change of the plot in b_sed | 9.1e-12 m (movement inside the plot 3.18e-2 m) | 3.3e-8 m |
+| 9. total bed change of the plot in b_taueff | 4.5e-12 m (movement inside the plot 2.66e-3 m) | 3.7e-9 m |
+| 9. total bed change of the plot in b_bmix | 8.4e-11 m (movement inside the plot 2.49e-2 m) | 2.6e-8 m |
 | 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.0e-5 / 3.1e-4 | 1e-4 / 1e-3 |
 | 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 4.2e-5, 2.7e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
@@ -515,7 +519,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 11. mean / depth of each cell in catch_sp, catch_sp_tw | 8.8e-14 / 5.4e-8 | 1e-9 / 2e-7 |
 | 11. catch_zero (2 pairs) | 4 files and paddy.csv (except the catch column) byte-identical | identical |
 | 12. save → restart (5 pairs) | all files and the last line of Log identical | identical |
-| 13. stops (35 runs) | all stop with the fixed message | stop |
+| 13. stops (33 runs) | all stop with the fixed message | stop |
 
 - The difference from the exact solutions is the error of the time step of the explicit scheme (dt = 2 s). The model
   agrees with the reference solutions of the same explicit scheme to the order of 10⁻¹⁵, so the whole difference comes from
@@ -585,7 +589,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 
 ```
 make
-./Run.sh            # serial (89 runs, of which 35 check stops, plus the checks in about 9 minutes or less). Compares Log.txt with the reference (ULP = 0) and checks items 2–13
+./Run.sh            # serial (89 runs, of which 33 check stops, plus the checks in about 9 minutes or less). Compares Log.txt with the reference (ULP = 0) and checks items 2–13
 ./Run_MPI.sh 2      # MPI (N ranks; there are 8 rows, so N ≤ 4)
 python3 Fig.py      # draws Figures 1–3 in figs/ (the English version with python3 Fig.py en, in en/figs/)
 ```
@@ -624,7 +628,7 @@ two-way mode, B and sediment, and 6 stops (rw, overgv, catch_nopd, catch_gv, b_r
 - [Water quality](../../../docs/en/users_guide/wq.md), [sediment and landform change](../../../docs/en/users_guide/geomorph.md), [hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md)
 - developer.md §127.3 (verification), §127.5 (raindrop erosion), §127.6 (two-way), §127.8 (resolved plots), §127.10 (water
   quality), §127.11 (sediment), §127.13 and §127.15 (catchment fraction), §127.16 and §127.22 (nightly regression), §127.17
-  (stops with mixed grain sizes), §127.18–§127.20 (settling and two-phase partitioning), §127.23 (outlets pointing to
+  (stops with mixed grain sizes), §170.5 (resolved plots with the effective shear and the bed load of mixed grain sizes), §127.18–§127.20 (settling and two-phase partitioning), §127.23 (outlets pointing to
   channel cells with a width)
 - [examples/paddy_dam](../../../examples/paddy_dam/en/README.md), [examples/paddy_basin](../../../examples/paddy_basin/en/README.md) — examples
 

@@ -74,8 +74,13 @@ cd ../test/wave    # move into the first example's directory
 ```
 
 If the last line reads `=== regression test PASS ===`, your build of
-ENCflow produces the same answers as the development environment.
-Installation is complete. Next stop: the
+ENCflow produces the same answers as the development environment, in
+every printed digit. Installation is complete. With a compiler, OS or
+CPU different from the development environment (Linux, x86-64,
+gfortran), differences such as the implementation of the math
+functions can change the last digits, and the test may print `FAIL`.
+In that case see "The regression test does not PASS" in
+[Sec. 7](#7-troubleshooting). Next stop: the
 [tutorial](../../tutorials/wave/en/README.md) (the tutorials use
 gnuplot to plot the results, so it is smoothest to install it first —
 [Sec. 2](#2-installing-the-visualization-tools-gnuplot-paraview)).
@@ -319,7 +324,9 @@ Notes:
 ## 5. Switching compilers
 
 Just switch the comments in the compiler block of `make.inc`. The
-following have been verified:
+following have been verified (compilers other than gfortran with the
+`OPT = fast` flags only; for the default `OPT = strict`, see below the
+table):
 
 | Compiler | FC in make.inc | Notes |
 |---|---|---|
@@ -331,6 +338,14 @@ following have been verified:
 | NEC SDK | `nfort` | For SX-Aurora TSUBASA (vector machine) |
 
 Each block comes with recommended optimization flags and debug flags.
+The flag sets of the default `OPT = strict` (optimization that does not
+change floating-point values;
+[Sec. 6](#6-configuration-reference-makeinc)) have not been checked on
+real machines for compilers other than gfortran (each block of
+`make.inc` says "未検証", not verified). If the compilation fails,
+switch to `OPT = fast`. The references of the regression tests hold
+gfortran results, so with other compilers the tests can FAIL on
+last-digit differences ([Sec. 7](#7-troubleshooting)).
 **Only when you switch the compiler itself while staying in serial
 mode**, run `make clean` in `src/` after the switch (all other
 switches -- optimization flags, MODE, precision -- are detected
@@ -342,6 +357,7 @@ automatically).
 |---|---|---|
 | `MODE` | `serial` | `serial` (OpenMP version encflow) / `mpi` (hybrid version encflow_mpi). Can also be overridden on the command line as `make MODE=mpi` |
 | `PREC` | `double` | Real precision. `single` halves the memory (results will not match double) |
+| `OPT` | `strict` | Optimization switch. `strict` uses no optimization that changes floating-point values, so the results do not depend on the compiler version or the optimization level (the references of the regression tests hold the results of this build). `fast` (`-Ofast` with gfortran) favours speed, and the last digits of the results change with the compiler version and the CPU (they are not compared with the reference). Can also be overridden on the command line as `make OPT=fast` |
 | `FC` / `FC_MPI` | gfortran / mpifort | Compiler proper and MPI wrapper |
 | `FFLAGS` | optimized | Switch comments for a debug build (with runtime checks) |
 
@@ -413,12 +429,39 @@ is not detected automatically. Run `make clean` in `src/`, then
 `make install`.
 
 **The regression test does not PASS**
-Even with a different compiler or machine, each test should PASS
-within its default tolerance (one unit in the last displayed digit).
-If it FAILs, check the build configuration (in particular whether
-`PREC=single` is set, and any changes to `make.inc`). If that does
-not resolve it, please file an Issue with your environment details
-(OS, compiler and version, changes to `make.inc`).
+The regression test compares the results with the reference (the
+verified results) in every printed digit. The reference holds the
+results of the default build (`OPT = strict` in `make.inc`) run with
+gfortran on x86-64 Linux. Under these conditions the test PASSes
+whatever the number of threads or MPI ranks.
+
+With a different compiler (other than gfortran), OS (the math
+library) or type of CPU, the last digits can change and the test can
+FAIL. If the difference printed before the FAIL is small, such as
+`diff 1 quanta` (one unit in the last printed digit), it is a
+difference of this kind. For example, on Ubuntu 26.04 (glibc 2.43)
+the last bit of the math function `erfc` differs from the environment
+in which the reference was made (Ubuntu 24.04, glibc 2.39), so
+test/vzcol and test/vzzone FAIL with `diff 1 quanta` (test/wave
+PASSes). Check with a tolerance in test/wave of
+[Sec. 1](#1-up-and-running-in-5-minutes), as follows (this allows a
+difference of up to one last digit and leaves out the Runge column,
+whose counts move with last-digit differences):
+
+```bash
+ULP=1 SKIPCOLS=4 ./Run.sh
+```
+
+If this PASSes, the installation is fine. If it still FAILs, check
+the build configuration (in particular whether `PREC=single` is set,
+and any changes to `make.inc`). If that does not resolve it, please
+file an Issue with your environment details (OS, compiler and
+version, changes to `make.inc`).
+
+In a build with `OPT = fast` in `make.inc`, the last digits of the
+results change with the compiler version and the CPU, so the results
+are not compared with the reference (the test prints `SKIP`; the
+Check_*.py verifications still run).
 
 ## 8. Checking for and installing updates
 

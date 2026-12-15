@@ -108,8 +108,7 @@ M_g(t) \to F_{in}(t)
 
 **1. reference との一致**(`param.txt`。`../Scripts/Run_case.sh`、`Compare_ref.sh`)。`result/Log.txt` と `result/wq.csv` の
 数を `reference/` の同じ位置の数と比べ、印字の全桁が一致すること(ULP = 0)。$`a`$ は計算、$`b`$ は reference の値、$`q`$ は
-その数の印字の最後の桁です。空白で区切った 6 番目の数(Log.txt の Runge の列と、wq.csv の `in_gwc_g` の列)は比べません
-(`SKIPCOLS = 6`)。
+その数の印字の最後の桁です。
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -196,7 +195,7 @@ make
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-`Run_MPI.sh N` は、N ランクの計算の `Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0、`SKIPCOLS = 6`)で比べ、
+`Run_MPI.sh N` は、N ランクの計算の `Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0)で比べ、
 判定 2 を行います(`param_rg.txt` は回さず、判定 3 は行いません)。夜間の CI(`.github/workflows/nightly.yml`)は、`./Run.sh`
 と `./Run_MPI.sh` の 1・2・4 ランクを回します。reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します
 (CLAUDE.md の絶対規律 1)。

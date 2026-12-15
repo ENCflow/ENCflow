@@ -16,8 +16,8 @@ The final ice thickness of the Halfar dome agrees with the similarity solution t
 along the grid axes and along the diagonals differs from the analytical ratio by +0.41 % (+0.59 % for the 4-neighbour control), the
 coefficient of variation of the avalanche redistribution around circles is 0.017–0.042 (tolerance 0.08), and ice in a valley turned
 by 45° advances 1.001 times (one cell wide) and 1.019 times (three cells wide) as far as at 0°. The grid difference of the shape of
-erosion across the valley is 0.0017 (relative) with gl_lc = 400 m and 0.194 with gl_lc = 0. The water equivalent of ice and snow does
-not change in any printed digit in the eight judged runs (configurations 1, 4, 6, 7).
+erosion across the valley is 0.0017 (relative) with gl_lc = 400 m and 0.194 with gl_lc = 0. The first and last values of the water
+equivalent of ice and snow differ by a relative 1.81e-15 or less in the eight judged runs (configurations 1, 4, 6, 7).
 
 ## Setup
 
@@ -295,9 +295,9 @@ checks (2) and (3) and the tolerance ranges.
 |---|---|---|---|
 | 1 | (1) mean / maximum error | 0.337 m / 12.21 m | < 4 m / < 45 m |
 | 1 | (2) centre error | 0.138 m (similarity solution 177.057 m, computed 177.195 m) | < 6 m |
-| 1 | (3) relative difference of S_total | 0.00e+00 | < 1e-7 |
+| 1 | (3) relative difference of S_total | 1.81e-15 | < 1e-7 |
 | 1 | (4) difference of the sector ratio | +0.41 % (1.0014; similarity solution 0.9973) | ±2 % |
-| 6 | (1)–(4) | 0.316 m / 12.47 m, 0.128 m, 0.00e+00, +0.59 % (1.0032) | as for configuration 1 |
+| 6 | (1)–(4) | 0.316 m / 12.47 m, 0.128 m, 1.81e-15, +0.59 % (1.0032) | as for configuration 1 |
 | 2 | (1) max Hi | 92.691 m | > 1 m |
 | 2 | (2)(3) min, max Δz | −0.0121 m, 0 | < −0.01 m, ≤ 1e-9 m |
 | 2 | (4) NaN | 0 cells | 0 |
@@ -309,7 +309,7 @@ checks (2) and (3) and the tolerance ranges.
 | 5 | (2) width W / flatness φ | 1200 m vs 400 m / 0.824 vs 0.516 | at least twice / at least 0.15 larger |
 | 5 | (3) decreasing from the axis to the margin | holds for `lc` and `lc2` (does not hold for gl_lc = 0 with Δx = 200 m) | holds |
 | 5 | (5)(6) erosion of ice-free cells, uplift, NaN | 0 cells in all four runs, max Δz = 0, 0 cells | none |
-| 7 | (1) relative difference of S_total | 0.0e+00 in all five runs | < 1e-12 |
+| 7 | (1) relative difference of S_total | 1.3e-15 in `ch0w3`, 0.0e+00 in the other four runs | < 1e-12 |
 | 7 | (2) R₁ | 1.001 (0° 142.34 m, 45° 142.45 m) | 1 ± 0.03 |
 | 7 | (3) R₃ / R_q | 1.019 (145.00 m) / 0.871 (124.00 m) | 1 ± 0.05 / < 0.92 |
 | 3 | byte comparison | save and Log.txt agree, 5 "(default)" lines | agree, 5 lines |

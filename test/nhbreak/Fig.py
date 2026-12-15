@@ -12,7 +12,7 @@ result_x_base_ns/(python3 Diag.py --run base_ns。スイッチなし)、result_n
 param_nb は 1 mm)の地盤高 − H で、2 s ごとの出力と、全ステップの最大水深(H9999.txt)の 2 通りで測る。
 砕波セルは出力の水面に砕波スイッチの規則(8 近傍への |Δη|/距離の最大 > 0.2、縁 8 セル)を当てた目安。
 result_log.png は result/Log.txt を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を
-単位にした差)。計算本体の外。numpy・matplotlib。
+単位にした差。全列を比べ、差 0 だけが合格)。計算本体の外。numpy・matplotlib。
 """
 import glob
 import os
@@ -339,7 +339,8 @@ def nquanta(a, b):
     return int(abs(float(x) - float(y)) / min(quantum(x), quantum(y)) + 0.5)
 
 
-def result_log(ulp=1, skip=(4,)):
+def result_log(ulp=0, skip=()):
+    """ulp・skip は Compare_ref.sh の既定(Run.sh は変えない): 差 0 だけが合格、除く列なし。"""
     t, run = read_log(os.path.join(HERE, 'result', 'Log.txt'))
     tr, ref = read_log(os.path.join(HERE, 'reference', 'Log.txt'))
     fig, (a, b, c) = F.figure(1, 3, width=11.0, height=3.6, gridspec_kw=dict(width_ratios=[1.0, 1.0, 0.8], wspace=0.38))
@@ -367,7 +368,7 @@ def result_log(ulp=1, skip=(4,)):
             continue
         worst.append(max(nquanta(x[i], y[i]) for x, y in zip(run, ref)))
     yy = np.arange(len(COLS))[::-1]
-    F.band(c, -0.5, ulp + 0.5, axis='x', label=T('許容(ULP = %d)' % ulp, 'tolerance (ULP = %d)' % ulp))
+    F.band(c, -0.5, ulp + 0.5, axis='x', label=T('許容(差 0 だけ。ULP = %d)' % ulp, 'tolerance (no difference; ULP = %d)' % ulp))
     ok = np.isfinite(worst)
     c.scatter(np.array(worst)[ok], yy[ok], s=28, color=F.SERIES[0], zorder=4, label=T('計算', 'run'))
     for w, y in zip(worst, yy):
@@ -380,7 +381,8 @@ def result_log(ulp=1, skip=(4,)):
     c.set_ylim(-0.7, len(COLS) - 0.3)
     c.set_xlabel(T('最大の差(最終桁の数)', 'largest difference (last digits)'))
     c.set_title(T('(c) reference との差', '(c) Difference from reference'))
-    F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(ULP = %d)' % ulp, 'grey band =\ntolerance (ULP = %d)' % ulp), ha='left', va='center')
+    F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(差 0 だけ。ULP = %d)' % ulp, 'grey band = tolerance\n(no difference; ULP = %d)' % ulp),
+           ha='left', va='center')
     F.grid(c, axis='x')
     F.save(fig, 'result_log.png')
     s = col(run, 2)

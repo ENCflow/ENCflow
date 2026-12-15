@@ -92,16 +92,19 @@ results changed from run to run with several OpenMP threads (work variables
 missing from the private list of a parallel loop; `developer.md` §164).
 Computations of that kind made with those versions should be run again.
 
-`encflow` and `encflow_mpi` are separate builds. Fast-math optimization under
-`-Ofast` can cause last-bit (ULP-level) differences between them. For strict
-bitwise comparisons across builds, match the compiler, real precision and
-computing environment, and build with strict `-O2` mathematics (without
-fast-math). Distinguish rank-count invariance within one `-Ofast` build from
-these differences across builds. See `developer.md` §11 and §28.5 for the
-rationale and validation history.
+`encflow` and `encflow_mpi` are separate builds. With the default build
+(`OPT = strict` in `make.inc`, which uses no optimization that changes
+floating-point values), their results also agree when the compiler, real
+precision and computing environment are the same (the regression tests compare
+the MPI results with the serial reference in every printed digit). In a build
+with `OPT = fast` (`-Ofast` with gfortran), fast-math optimization can cause
+last-bit (ULP-level) differences between them. Distinguish rank-count
+invariance within one `OPT = fast` build from these differences across builds.
+See `developer.md` §11, §28.5 and §169 for the rationale and validation history.
 
-The build stamp does not detect `FFLAGS` changes. Run `make clean` when changing
-optimization flags for a comparison. Bitwise agreement is not unconditional
+The build stamp detects a change of `OPT`, `MODE` or `PREC` and rebuilds
+everything, but it does not detect `FFLAGS` given on the command line. Run
+`make clean` when changing `FFLAGS` for a comparison. Bitwise agreement is not unconditional
 across compilers, precisions or optimization settings. Agreement after a
 [restart](restart.md) also requires the supported save / restore conditions.
 

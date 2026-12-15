@@ -12,7 +12,7 @@ the fresh/salt split of the surface–subsurface hand-over C1–C4 (`Check_exch.
 virtual walls D1 and D2 (`Check_wall.py`). The equilibrium of seawater intrusion B is an experiment run by hand
 (`Run_sea.sh`).
 
-The final states of C1, D1 and D2 agree with the analytical values to double-precision rounding (relative 5.6e-16 or
+The final states of C1, D1 and D2 agree with the analytical values to double-precision rounding (relative 8.3e-16 or
 less), and in C2 and C3 at least 99.98 % of the water that seeps into the hollow is salt water. The salt-water volume of the
 closed domain is kept to within relative 3.2e-14 in C4 and decreases by only 2.7e-6 and 2.3e-5 in C2 and C3 (the surface
 consistency clamp). The salt layer of A becomes uniform at the analytical value 10/21 m in 600 s, but Log.txt, which the
@@ -171,10 +171,10 @@ H_g = H_{gs} = s_y\,(\eta_{sea} - z_b) = 0.2 \times 2.5 = 0.5\ \mathrm{m}
 ## Pass criteria
 
 **1. Regression of A.** `Compare_ref.sh`, called at the end of `Run.sh` and `Run_MPI.sh`, compares `result/Log.txt` with
-`reference/Log.txt`. Every number except the Runge column (column 4; `SKIPCOLS = 4`) must agree to the last printed digit
+`reference/Log.txt`. Every number, including the Runge column (column 4), must agree to the last printed digit
 (`ULP = 0`, `RTOL = 0`). `param.txt` must also be the same as the reference. The columns of Log.txt are the mean depth S
-(total of fresh and salt), ex_flux, Cn_max, h_max and V_max; there is no salt-water column. This item checks that the total
-of the shallow-water flow does not move; it does not judge the final state of the salt layer.
+(total of fresh and salt), Runge, ex_flux, Cn_max, h_max and V_max; there is no salt-water column. This item checks that
+the total of the shallow-water flow does not move; it does not judge the final state of the salt layer.
 
 **2. Analytical final state of C1** (`Check_exch.py`; all 64 cells).
 
@@ -243,9 +243,9 @@ surface salt layer (salt.csv).
 
 | Configuration | Checked quantity | Computed | Tolerance | Result |
 |---|---|---|---|---|
-| A | Log.txt against the reference | Identical at all times except the Runge column (S = 1.00000000000000, h_max 1.0000, V_max 0.0000) | ULP = 0 | pass |
+| A | Log.txt against the reference | All columns identical at all times (S = 1.00000000000000, h_max 1.0000, V_max 0.0000) | ULP = 0 | pass |
 | A | Hss at 600 s (not judged) | 0.4762 m in every cell (analytical 0.476190) | — | — |
-| C1 | Relative errors of H, Hss, Hg, Hgs, Hss + Hgs | 0, 5.6e-16, 1.9e-16, 1.9e-16, 0 | < 1e-12 | pass |
+| C1 | Relative errors of H, Hss, Hg, Hgs, Hss + Hgs | 0, 8.3e-16, 1.9e-16, 1.9e-16, 1.4e-16 | < 1e-12 | pass |
 | C2 | Hss/H of the hollow | 0.99998 (H 0.2549 m) | ≥ 0.99 | pass |
 | C2 | Salt-volume ratio − 1 | −2.7e-6 (34.56 → 34.559906 m) | absolute value < 1e-3 | pass |
 | C3 | Hss/H of the hollow | 0.99987 (H 0.2550 m) | ≥ 0.99 | pass |
@@ -328,7 +328,7 @@ in the `-fcheck=all` debug build (bit-identity of serial and np = 2). `Fig.py` r
 
 | File | Contents |
 |---|---|
-| `Run.sh`, `Run_MPI.sh` | Run and regression of A (`ULP = 0`, `SKIPCOLS = 4`). `Run.sh` then runs `Run_exch.sh` and `Run_wall.sh` |
+| `Run.sh`, `Run_MPI.sh` | Run and regression of A (`ULP = 0`, all columns). `Run.sh` then runs `Run_exch.sh` and `Run_wall.sh` |
 | `Run_exch.sh`, `Check_exch.py` | The 5 runs of C1–C4 and criteria 2–5 |
 | `Run_wall.sh`, `Check_wall.py` | The runs of D1 and D2 and criterion 6 |
 | `Run_sea.sh` | The run of B and criterion 7 |

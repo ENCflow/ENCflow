@@ -439,7 +439,7 @@ def result_log(case_dir=HERE, label_case=None):
     for c in cols:
         worst.append(max(quanta([a[c] for a in rtok], [b[c] for b in ftok]) or [0]))
     yy = np.arange(len(names))[::-1]
-    F.band(hx, -0.5, 1.0, axis='x', label=T('許容(1 桁)', 'tolerance'))
+    F.band(hx, -0.5, 0.5, axis='x', label=T('許容(差 0 だけ)', 'tolerance\n(no difference)'))
     hx.scatter(worst, yy, s=30, color=F.SERIES[0], zorder=4, label=T('計算', 'run'))
     hx.set_yticks(yy)
     hx.set_yticklabels(names, fontsize=8)

@@ -162,9 +162,9 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 `result_surf/Z9998.bil` と、`cmp` でバイト一致することです。
 
 **3. 回帰(A の Log.txt)。** `Compare_ref.sh` が `result/Log.txt` を `reference/Log.txt` と比べます。`param.txt` が reference の
-`param.txt` と(注釈と空白を除いて)同じことを確かめてから、ファイルが同一なら合格、違えば数値の語ごとに、差が印字の最終桁の
-1 単位以内なら一致とします(`Run.sh` は ULP = 1、RTOL = ATOL = 0。6 列目の Runge の割合は比べません)。`Log.txt` は水の貯留
-(地表 S_surf・地下 S_grnd)の 10 s ごとの記録で、地盤高を含みません。
+`param.txt` と(注釈と空白を除いて)同じことを確かめてから、ファイルが同一なら合格、違えば数値の語ごとに、印字のすべての桁が
+同じなら一致とします(ULP = 0、RTOL = ATOL = 0)。`Log.txt` は水の貯留(地表 S_surf・地下 S_grnd)の 10 s ごとの記録で、
+地盤高を含みません。
 
 ## 結果
 

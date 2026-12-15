@@ -156,20 +156,14 @@ separator comma removed) must satisfy one of the following.
 \quad\text{or}\quad
 \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le \mathrm{ULP},
 \qquad
-\mathrm{RTOL} = 10^{-5},\quad \mathrm{ULP} = 0
+\mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
 ```
 
-Non-numeric tokens (such as time strings) must agree as strings, and the numbers of rows and tokens must also agree.
-The 6th whitespace-separated token is not compared (`SKIPCOLS=6`): in `Log.txt` it is the Runge column, and in `wq.csv`
-it is the `in_gwc_g` column (the cumulative spouted mass). If `param.txt` differs from `reference/param.txt`, the
-comparison stops as impossible.
-
-RTOL can be overridden by an environment variable (the default in `Run.sh` is 1e-5). In release builds
-(`-Ofast -march=native -flto`), differences in the order of operations between builds are amplified by the threshold
-on the number of Runge substeps, giving relative differences of about 5×10⁻⁶ in S_surf and `wq.csv`, so agreement at
-ULP = 0 holds only between runs of the same binary (developer.md §10). Release runs are therefore judged at a relative
-1e-5, and bit-for-bit agreement is checked by the debug layer of the nightly CI (`-Og -fcheck=all`), which compares the
-serial run and MPI np = 2 at RTOL = 0 and ULP = 0.
+With RTOL = 0 and ULP = 0, the numbers must agree in every printed digit. Non-numeric tokens (such as time strings)
+must agree as strings, and the numbers of rows and tokens must also agree. All columns are compared, including the Runge
+column of `Log.txt` and the `in_gwc_g` column (the cumulative spouted mass) of `wq.csv`. If `param.txt` differs from
+`reference/param.txt`, the comparison stops as impossible. The reference holds the values of the default build
+(`OPT = strict` in `make.inc`); how the values change with `-Ofast` builds is in the Limitations section.
 
 **Manual checks (computations not included in Run.sh).** The following 3 quantities are computed from the result
 files. They do not count toward pass or fail. The values are in the table of the results, and the residual of (b) is
@@ -201,10 +195,10 @@ concentration of spouted water.
 
 | Item | Run | Reference value | Judgement |
 |---|---|---|---|
-| Regression: `Log.txt` | Byte-identical to the reference | RTOL 1e-5 (6th token excluded) | Pass (criterion 1) |
-| Regression: `wq.csv` | Byte-identical to the reference | RTOL 1e-5 (6th token excluded) | Pass (criterion 1) |
+| Regression: `Log.txt` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
+| Regression: `wq.csv` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
 | Total water S_total (all 13 rows) | 0.05166388888889 m in the rows at 35–60 minutes | Held cumulative rain (51.66389 mm from 31 minutes) | Manual check (a): only the 20-minute row differs by 1 in the last digit; the other rows agree to all digits |
-| Ledger closure I − R − D − M | −0.49 units at 60 minutes, largest magnitude 0.88 units (51 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Manual check (b): inside the rounding at all times |
+| Ledger closure I − R − D − M | +0.51 units at 60 minutes, largest magnitude 0.87 units (51 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Manual check (b): inside the rounding at all times |
 | Die-off D (60 minutes) and ∫kM dt (trapezoidal rule on M every minute) | Ratio 1.000014 | 1 | Manual check (c) |
 | Cumulative spouted mass I (30, 40, 60 minutes) | 1.6930e7, 1.9975e7, 2.0008e7 units | — | — |
 | Breakdown at 60 minutes (relative to I) | Surface 94.17 %, die-off 5.59 %, back into the pipes 0.244 % | Sums to 100 % | — |
@@ -231,7 +225,7 @@ concentration of spouted water.
   cause of the remaining fall of 2.5 % after removing die-off has not been isolated (not judged).
 - The residual of the ledger closure grows to about ±0.9 units from the 25-minute row. The cumulative spouted mass and
   the surface mass exceed 10⁷ in the 24-minute row, so the last of the 8 printed digits becomes 1 unit, and the band of
-  the summed rounding widens in the same way. The residual stays inside this band at all times (at most 0.87 of the
+  the summed rounding widens in the same way. The residual stays inside this band at all times (at most 0.86 of the
   band), so no conservation error is visible within what the print can show (Figure 2 (c)).
 
 ## Limitations
@@ -239,10 +233,9 @@ concentration of spouted water.
 - There is no analytical solution; the only judgement is the agreement with the reference. The total water and the
   ledger closure hold within the last printed digit and within the rounding in the manual checks, but are not judged
   automatically.
-- The comparison of `wq.csv` excludes the 6th token, `in_gwc_g` (the cumulative spouted mass). A change in the spouted
-  amount is caught only indirectly, through the columns of the surface mass, die-off and mass back into the pipes.
-- The release judgement has a relative tolerance of 1e-5. Smaller changes are caught only by the debug layer of the
-  nightly CI (bit-for-bit agreement of serial and np = 2).
+- The computation is sensitive to rounding around the time the sewer starts to spout, so with `-Ofast` builds
+  (`OPT = fast` in `make.inc`) the water volume and the ledger change by a relative 5×10⁻⁶ or so from build to build
+  (developer.md §10 and §169.2).
 - The fixed supply-side concentration approximation does not represent transport and dilution inside the pipes (sewage
   swallowed by an upstream inlet coming out of a downstream outfall). It does not solve dilution by rain inside the
   pipes either, so for combined sewers the concentration of the overflow in wet weather is given directly as
@@ -261,22 +254,22 @@ concentration of spouted water.
 
 ```
 make
-./Run.sh            # serial (about 25 s of CPU on one thread). Compares Log.txt and wq.csv with the reference (RTOL = 1e-5)
+./Run.sh            # serial (about 25 s of CPU on one thread). Compares Log.txt and wq.csv with the reference (ULP = 0, RTOL = 0)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2). Compared with the same serial reference under the same condition
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (python3 Fig.py en draws the English versions into en/figs/)
 ```
 
 `Compare_ref.sh` decides pass or fail (criterion 1). `Run_MPI.sh N` compares `Log.txt` and `wq.csv` of an N-rank run
-(2 by default) with the serial reference under the same condition (ULP = 0, RTOL = 1e-5, `SKIPCOLS=6`). The reference is
+(2 by default) with the serial reference under the same condition (ULP = 0, RTOL = 0, all columns). The reference is
 regenerated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md). The nightly
-CI runs the serial case, MPI np = 1, 2 and 4 (release, RTOL = 1e-5), and the bit-for-bit comparison of debug serial and
+CI runs the serial case, MPI np = 1, 2 and 4 (release), and the bit-for-bit comparison of debug serial and
 np = 2. The CI on every push does not run it.
 
 | File | Contents |
 |---|---|
 | `param.txt` | Parameters (conduit layer, water quality, probes) |
 | `data_sewer/` | Ground elevation `z.txt` and the per-cell maps of the conduit layer (`cap_T`, `cnd_T`, `bot_T`, `sy_T`, `slot_T`, `inlet`) |
-| `Run.sh`, `Run_MPI.sh` | Run and comparison with the reference (`FILES="Log.txt wq.csv"`, ULP = 0, RTOL = 1e-5, `SKIPCOLS=6`) |
+| `Run.sh`, `Run_MPI.sh` | Run and comparison with the reference (`FILES="Log.txt wq.csv"`, ULP = 0, RTOL = 0, all columns) |
 | `Fig.py` | Figures 1 and 2 |
 | `reference/` | `Log.txt`, `wq.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `result/` | Results (`Log.txt`, `wq.csv`, maps of H, Hgc, C and others every 30 minutes, `probes/`) |
@@ -286,7 +279,7 @@ np = 2. The CI on every push does not run it.
 - [Water quality chapter](../../../docs/en/users_guide/wq.md#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer) — procedure for the sanitary risk of sewer surcharge, reading the units, representative values, what it cannot do
 - [Water quality models](../../../docs/en/users_guide/wq_models.md) §2 and §6 — first-order decay, fixed supply-side concentration approximation
 - [Groundwater chapter](../../../docs/en/users_guide/gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit), [groundwater models](../../../docs/en/users_guide/gwflow_models.md) §6 — parameters and formulas of the conduit continuum layer
-- developer.md §10 (operation of the regression tests; the RTOL and SKIPCOLS of this case), §30 (fixed supply-side concentration in water quality), §46.5 (substeps and per-cell storage coefficients of the conduit layer)
+- developer.md §10 and §169.2 (operation of the regression tests; the differences of this case between builds), §30 (fixed supply-side concentration in water quality), §46.5 (substeps and per-cell storage coefficients of the conduit layer)
 - [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md), [test/conduit](../../conduit/en/README.md), [test/coastal_drain](../../coastal_drain/en/README.md)
 
 ## References

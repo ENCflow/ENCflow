@@ -11,7 +11,7 @@ result_v1/(./encflow param_v1.txt。勾配項なし)、result_h/(./encflow param
 result_hc2/(param.txt の f_hcap_upwind を 1・2 にした計算。作り方は README の「実行」の節)があれば重ねる
 (なければその系列を描かない)。
 理論は KdV のソリトン分裂(棚の上の波の数と高さ)と Green の法則。result_log.png は result/Log.txt を
-reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差)。
+reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)。
 計算本体の外。numpy・matplotlib。
 """
 import glob
@@ -325,7 +325,8 @@ def nquanta(a, b):
     return int(abs(float(x) - float(y)) / min(quantum(x), quantum(y)) + 0.5)
 
 
-def result_log(ulp=1, skip=(4,)):
+def result_log(ulp=0, skip=()):
+    """ulp・skip は Compare_ref.sh の既定(Run.sh は変えない): 差 0 だけが合格、除く列なし。"""
     t, run = read_log(os.path.join(HERE, 'result', 'Log.txt'))
     tr, ref = read_log(os.path.join(HERE, 'reference', 'Log.txt'))
     fig, (a, b, c) = F.figure(1, 3, width=11.0, height=3.6, gridspec_kw=dict(width_ratios=[1.0, 1.0, 0.8], wspace=0.38))
@@ -357,7 +358,7 @@ def result_log(ulp=1, skip=(4,)):
             continue
         worst.append(max(nquanta(x[i], y[i]) for x, y in zip(run, ref)))
     yy = np.arange(len(COLS))[::-1]
-    F.band(c, -0.5, ulp + 0.5, axis='x', label=T('許容(ULP = %d)' % ulp, 'tolerance (ULP = %d)' % ulp))
+    F.band(c, -0.5, ulp + 0.5, axis='x', label=T('許容(差 0 だけ。ULP = %d)' % ulp, 'tolerance (no difference; ULP = %d)' % ulp))
     ok = np.isfinite(worst)
     c.scatter(np.array(worst)[ok], yy[ok], s=28, color=F.SERIES[0], zorder=4, label=T('計算', 'run'))
     for w, y in zip(worst, yy):
@@ -370,7 +371,8 @@ def result_log(ulp=1, skip=(4,)):
     c.set_ylim(-0.7, len(COLS) - 0.3)
     c.set_xlabel(T('最大の差(最終桁の数)', 'largest difference (last digits)'))
     c.set_title(T('(c) reference との差', '(c) Difference from reference'))
-    F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(ULP = %d)' % ulp, 'grey band =\ntolerance (ULP = %d)' % ulp), ha='left', va='center')
+    F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(差 0 だけ。ULP = %d)' % ulp, 'grey band = tolerance\n(no difference; ULP = %d)' % ulp),
+           ha='left', va='center')
     F.grid(c, axis='x')
     F.save(fig, 'result_log.png')
     s = col(run, 2)

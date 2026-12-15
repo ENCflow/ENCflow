@@ -125,10 +125,8 @@ M_{\mathrm{rain}}(t) = \sum M(t)
 \mathrm{RTOL} = 0,\quad \mathrm{ULP} = 0
 ```
 
-数値でないトークンは文字列として一致を求め、行数とトークン数も一致を要します。空白で区切った 6 番目のトークンは比べ
-ません(`SKIPCOLS=6`)。`Log.txt` では Runge の列、`evap.csv` では ev_total_m3 の列です(evap.csv の先頭の 2 列は空白なしで
-つながって 1 つのトークンになる)。このケースでは ev_total_m3 は ev_gw_m3 と同じ値で、ev_gw_m3 は比べます。`param.txt` が
-`reference/param.txt` と違うときは、比較できないとして止めます。
+数値でないトークンは文字列として一致を求め、行数とトークン数も一致を要します。`param.txt` が `reference/param.txt` と
+違うときは、比較できないとして止めます。
 
 **2. 解析解に一致する**(構成 a・b・c。`Check_evapdry.py decay`)。Log.txt の 1.5 時間の行を起点に、2〜30 時間の 57 行で
 比べます。起点の地表の貯留は 0 でなければなりません。
@@ -204,8 +202,8 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 reference と比べるのは構成 a の Log.txt・evap.csv です。合否は `Run.sh` が項目 1〜4 で判定します。`Run_MPI.sh N` は
-構成 a だけを N ランク(既定 2)で回し、Log.txt・evap.csv を逐次の reference と同じ条件(ULP = 0、6 番目のトークンを除く)で
-比べて、項目 2〜4 を判定します。Fig.py は `Run.sh` の結果を読み、解析解とずれは `Check_evapdry.py` の関数で計算します。
+構成 a だけを N ランク(既定 2)で回し、Log.txt・evap.csv を逐次の reference と同じ条件(ULP = 0)で比べて、項目 2〜4 を
+判定します。Fig.py は `Run.sh` の結果を読み、解析解とずれは `Check_evapdry.py` の関数で計算します。
 
 | ファイル | 内容 |
 |---|---|

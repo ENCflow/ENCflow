@@ -12,7 +12,7 @@ restart, and zone baseflow are compared with their analytical values or with con
 chapter [Vertical unsaturated flow (VZ) runoff](../../../docs/en/users_guide/vz.md).
 
 The depths of the receiving cells follow the distribution ratios within the rounding of the printed probe digits (1e-5 m), the
-total surface water agrees to a relative 3.3e-14 and the S_total ledger to 2.2e-11 m. The shared and duplicated columns, and the
+total surface water agrees to a relative 3.8e-14 and the S_total ledger to 2.2e-11 m. The shared and duplicated columns, and the
 restarted and continuous runs, agree in all digits, and the cumulative baseflow agrees with the exact integral of the piecewise
 linear series to a relative 2.0e-14.
 
@@ -149,7 +149,7 @@ The Kosugi model (Figure 1 (b)) follows Kosugi[^kosugi1996]; it is checked toget
 files (every 600 s) and $`t_{\mathrm{end}}`$ = 43200 s is the last record.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared
-with the number at the same position in `reference/Log.txt`. Column 6 (Runge) is not compared (`SKIPCOLS=6`). $`a`$ is the
+with the number at the same position in `reference/Log.txt`. All columns are compared, including column 6 (Runge). $`a`$ is the
 computed value, $`b`$ the reference value and $`\delta`$ the last printed digit of that number; with `ULP=0` and `RTOL=0`, every
 number must agree in all digits. If `param.txt` differs from `reference/param.txt`, the comparison is reported as impossible and
 stops.
@@ -158,9 +158,7 @@ stops.
 \mathrm{round}\!\left(\frac{|a - b|}{\delta}\right) \le 0
 ```
 
-`vz_zone.csv` and `vz_column.csv` are not compared. They are written with 16 digits, so on a different CPU the last digit changes
-with the vectorisation of `-march=native` (developer.md §87.3). Their contents are checked by items 2–7. Against a reference made
-on the same host, `FILES="Log.txt vz_zone.csv vz_column.csv" ./Run.sh` compares the CSV files bit for bit as well.
+`vz_zone.csv` and `vz_column.csv` are not compared. Their contents are checked by items 2–7.
 
 **2. Analytical properties of the base run** (`Check_vzzone.py base`; the same check is applied to the result of bflow). (a) At
 the last record, the outflow out of the system of zones 1 and 2 and the transfer to the surface of zone 3 are exactly 0, and the
@@ -253,7 +251,7 @@ the stop items (5, 8) are not shown.
 |---|---|---|
 | 1. reference (Log.txt) | all numbers agree (identical) | ULP = 0 |
 | 2(a) receiving-cell depths O_a, O_b, O_c | differences 1.9e-6, 3.2e-6, 4.7e-6 m (0.88957, 0.49113, 0.10102 m) | 1.5e-5 m |
-| 2(b) total surface water | relative 3.3e-14 (148.171 m³) | 1e-12 |
+| 2(b) total surface water | relative 3.8e-14 (148.171 m³) | 1e-12 |
 | 2(c) S_total ledger | 2.19e-11 m | 4.3e-7 m |
 | 2(d) zone balance residual | budget ratio 3.12e-4 | 1 |
 | 3. dup | zone responses and `Log.txt` agree | identical |
@@ -262,8 +260,8 @@ the stop items (5, 8) are not shown.
 | 6. save and restart (base, bflow) | 108 rows of `vz_zone.csv`, 72 rows of `vz_column.csv` and 12 rows of `Log.txt` agree | identical |
 | 7(e) cumulative baseflow | relative 2.0e-14 (216 rows) | 1e-12 |
 | 7(f) 9 VZ-side columns, `vz_column.csv` | identical | identical |
-| 7(g) outlet = drainage + baseflow | relative 1.5e-14 | 1e-13 |
-| 2(a)–(d) of bflow | differences 6.6e-7, 4.3e-6, 4.7e-6 m (1.04030, 0.59161, 0.10102 m); relative 8.0e-14 (173.293 m³); 2.19e-11 m; budget ratio 3.12e-4 | as in 2 |
+| 7(g) outlet = drainage + baseflow | relative 4.1e-15 | 1e-13 |
+| 2(a)–(d) of bflow | differences 6.6e-7, 4.3e-6, 4.7e-6 m (1.04030, 0.59161, 0.10102 m); relative 8.5e-14 (173.293 m³); 2.19e-11 m; budget ratio 3.12e-4 | as in 2 |
 | 8. baseflow with decreasing times | stops with the reason | stop |
 
 - By 12 h, zone 1 has drained 65.0 mm and zone 3 49.2 mm (the rain is 101.0 mm). Zone 3 drains less although it reads the same
@@ -297,7 +295,10 @@ the stop items (5, 8) are not shown.
   area-average approximation).
 - Save and restart is checked only once, at a synchronisation time (6 h).
 - The regression compares only `Log.txt`. The CSV files are checked by the analytical items (2–7) and by the byte comparison with
-  1 rank in `Run_MPI.sh`.
+  1 rank in `Run_MPI.sh`. The reference holds values computed with glibc 2.39 (Ubuntu 24.04). With glibc 2.43 (Ubuntu 26.04),
+  where the last bit of the `erfc` of the columns differs, 4 values of `Log.txt` differ by 1 quantum (relative 3.5e-13 or less)
+  and the comparison of `Run.sh` FAILs. With `ULP=1 ./Run.sh`, which allows 1 quantum, the comparison and all checks pass
+  (limitations of [test/vzcol](../../vzcol/en/README.md)).
 - The check tolerances assume double precision. In a single-precision build, the rounding of input values and the printed digits
   of the Log make the checks fail (this is not a defect of the model; developer.md §87.3).
 
@@ -321,7 +322,7 @@ every push (`ci.yml`) runs it serially and with MPI on 2 ranks, and the nightly 
 | `data_vzzone/` | domain (`mask.txt`), zone numbers (`zone.txt`), soil depth (`sd.txt`), rainfall map (`prmap.txt`) and the baseflow of zone 3 (`base3.txt`) |
 | `Run.sh`, `Run_MPI.sh` | running, comparison with the reference (item 1) and items 2–8 |
 | `Check_vzzone.py` | items 2, 3, 4, 6 and 7 (standard library only) |
-| `reference/` | `Log.txt` and `param.txt` to compare with, the CSV files at creation, and the build record (`env/`) |
+| `reference/` | `Log.txt` and `param.txt` to compare with, the build record (`env/`), and `vz_zone.csv` and `vz_column.csv`, which are not compared (values of an `-Ofast` build, `make OPT=fast`) |
 | `Fig.py` | Figures 1–3 (Figure 3 runs the functions of `Check_vzzone.py` to collect the values) |
 | `result/`, `result_<configuration>/` | results (`Log.txt`, `vz_zone.csv`, `vz_column.csv` and the receiving-cell probes `probes/`) |
 | `Screen_<configuration>.log` | screen output of each configuration (read by items 5 and 8) |

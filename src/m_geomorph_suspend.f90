@@ -8,15 +8,17 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_parallel, only : par_info, par_stop, dcp
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_sedform, only : t_ceqpar, sedform_set_ceq, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
+  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
+  use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   implicit none
 
 contains
 
 !----------------------------------------------------------------------
-module subroutine init_suspend(gm, p, list)
+module subroutine init_suspend(gm, p, b, list)
   type(t_geomorph), intent(inout) :: gm
   type(t_sysparam), intent(in) :: p
+  type(t_boundary), intent(inout) :: b
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
@@ -62,13 +64,14 @@ module subroutine init_suspend(gm, p, list)
                               gm%wf, " m/s"
     call par_info(trim(msg))
   end if
-  ! 平衡濃度式の係数を葉モジュールに登録する(区間流入の平衡濃度給砂
-  ! inflow_cs_eq が m_boundary から同じ式で評価するため。§84.9)
+  ! 平衡濃度式の係数を、このインスタンスの境界条件に登録する(区間流入の平衡濃度給砂
+  ! inflow_cs_eq が m_boundary から同じ式で評価するため。§84.9。モジュール変数ではなく
+  ! t_boundary に持たせるのは、格子ごとに係数が違う複数インスタンスのため。§167)
   block
     type(t_ceqpar) :: par
     par%form = gm%f_esform; par%esa = gm%esa; par%stausc = gm%stausc
     par%sgrav = gm%sgrav; par%d50 = gm%sd50; par%wf = gm%wf; par%gg = p%gg
-    call sedform_set_ceq(par)
+    call m_boundary_set_ceq(b, par)
   end block
 end subroutine
 
@@ -108,7 +111,8 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   ! する
   gva = g%gv_active
   !$omp parallel do schedule(static) private(i, j, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, &
-  !$omp                                      uec, vec)
+  !$omp                                      uec, vec) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, ssh, wsed, stk, rs, sct, dtw, gva, spread)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -239,7 +243,8 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
 
   ! 波浪場の攪拌と輸送の浮遊砂の輸送量 hs·u_s(u_s = u^E + u_a ê_θ。出力 Qsx・Qsy。§90)
   if (wsed) then
-    !$omp parallel do schedule(static) private(i, j, uec, vec)
+    !$omp parallel do schedule(static) private(i, j, uec, vec) &
+    !$omp   default(none) shared(dcp, g, s, p, stk, rs)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         s%sqsx(i,j) = 0.0
@@ -284,7 +289,8 @@ subroutine deposit_paddy(gm, g, s)
   real :: dzb
   logical :: gva
   gva = g%gv_active
-  !$omp parallel do schedule(static) private(i, j, dzb)
+  !$omp parallel do schedule(static) private(i, j, dzb) &
+  !$omp   default(none) shared(dcp, g, s, gm, gva)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (s%pdsd(i,j) == 0.0) cycle

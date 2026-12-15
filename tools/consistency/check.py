@@ -3,7 +3,7 @@
 Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                     [testfigs] [math]                                   (省略時はすべて)
+                                     [testfigs] [math] [deps] [omp]                      (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -27,7 +27,7 @@ guide: docs/tutorial.md(英語版 docs/en/tutorial.md)の「分野(章ページ)
   1. 目次の詳説ページが表に 1 回ずつあり、表の詳説ページが目次にある
   2. 表の行の左の列に、その詳説ページの目次での親の章がある
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
-  VERIFY_MPI_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
+  VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
   `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
   1. 読むモジュールは Python の標準ライブラリ(sys.stdlib_module_names)か、同じディレクトリのモジュールに限る
      (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない
@@ -78,6 +78,26 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
      調べない(一覧は減る向きにだけ変わり、空になったら一覧と処理を外す。developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
+deps: src/Makefile の依存行を src/*.f90 の use 文と照合する(依存行には、そのファイルが use する自前モジュールを
+  すべて列挙する規約。漏れは逐次の make では表に出ず、make -j で .mod が見つからないエラーになる。developer.md §3)。
+  自前モジュールは src/*.f90 のどれかが定義するモジュール。並列層 m_parallel は MODE で実装のファイルが替わるので、
+  依存行には $(PAR_OBJ) と書く。サブモジュールは親のモジュールを定義するファイルに依存する。
+  1. 各ファイルが use する自前モジュール(とサブモジュールの親)のオブジェクトが、そのファイルの依存行にある
+  2. 依存行に、そのファイルが use しないオブジェクトがない(use を外したら依存行からも外す。間接の依存は、依存先の
+     依存行が運ぶので書かない)
+  3. 依存行のターゲットと依存先に対応する .f90 が src/ にあり、自前モジュールを定義するファイルは 1 つだけ
+  use 文は行の先頭(または `;` の後)の `use 名前`・`use :: 名前`・`use, non_intrinsic :: 名前` を読み、
+  `use, intrinsic ::` と、src/ にないモジュール(omp_lib・mpi_f08 など)は数えない。文字列定数とコメントの中は読まない。
+omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parallel`・`!$omp parallel do`)のデータ共有属性の
+  書き方を調べる(共有・私有をすべての変数に明示し、private の書き漏れをコンパイルエラーにする規約。developer.md §8.2)。
+  1. 構文の指示行に default(none) がある
+  2. 構文を `!$omp end parallel`・`!$omp end parallel do` で閉じ、入れ子にしない(検査は構文の範囲を end の指示行から読む)
+  3. shared(...) に載せた名前を、構文の中で `名前 = …`(添字・成分のない代入。ポインタ代入を含む)の左辺と DO 変数に
+     しない(すべてのスレッドが同じ変数に書く競合になる。private か reduction に載せる)。`if (…) 名前 = …` の形も読む。
+     critical・single・master・masked のブロックの中と、atomic の直後の文は数えない。直していない既知の箇所
+     OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
+     いたら報告する)
+  手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -115,7 +135,7 @@ TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
-NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES")
+NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES")
 RUN_SCRIPTS = ("Run.sh", "Run_MPI.sh")
 CASE_LOOP = re.compile(r"for c in ([^;$\n]+); do")
 ENV_LIST = re.compile(r"^[ \t]+(" + "|".join(NIGHTLY_LISTS) + r"):[ \t]*(.*?)[ \t]*$", re.M)
@@ -1192,19 +1212,323 @@ def check_math(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+SRC_DIR = "src"
+SRC_MAKEFILE = "src/Makefile"
+PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
+F_MODULE = re.compile(r"^\s*module\s+(\w+)\s*$", re.I)
+F_SUBMODULE = re.compile(r"^\s*submodule\s*\(\s*(\w+)\s*(?::\s*(\w+)\s*)?\)\s*(\w+)", re.I)
+F_USE = re.compile(r"^\s*use(?:\s*,\s*(non_intrinsic|intrinsic)\s*::\s*|\s*::\s*|\s+)(\w+)\s*(?:,|$)", re.I)
+MAKE_RULE = re.compile(r"^(\S+)\s*:(?!=)\s*(.*)$")
+MAKE_OBJECT = re.compile(r"^(\w+)\.o$")
+
+
+def fortran_code(line: str) -> str:
+    """1 行から、文字列定数の中身とコメントを除いた部分(継続行にまたがる文字列定数は扱わない)"""
+    out, quote = [], ""
+    for ch in line:
+        if quote:
+            if ch == quote:
+                quote = ""
+            continue
+        if ch in "'\"":
+            quote = ch
+            continue
+        if ch == "!":
+            break
+        out.append(ch)
+    return "".join(out)
+
+
+def fortran_modules(source: str):
+    """(定義するモジュール・サブモジュールの名前, サブモジュールの親の名前, use するモジュール → 最初の行番号)。名前は小文字"""
+    defined: list[str] = []
+    parents: list[tuple[str, int]] = []
+    used: dict[str, int] = {}
+    for no, raw in enumerate(source.split("\n"), 1):
+        for part in fortran_code(raw).split(";"):
+            m = F_MODULE.match(part)
+            if m:
+                defined.append(m.group(1).lower())
+                continue
+            m = F_SUBMODULE.match(part)
+            if m:
+                defined.append(m.group(3).lower())
+                parents.append(((m.group(2) or m.group(1)).lower(), no))
+                continue
+            m = F_USE.match(part)
+            if m and (m.group(1) or "").lower() != "intrinsic":
+                used.setdefault(m.group(2).lower(), no)
+    return defined, parents, used
+
+
+def makefile_rules(source: str):
+    """Makefile の「ターゲット: 依存先」の行を (ターゲット, 依存先の並び, 行番号) で返す。\\ の継続を連結し、
+    コメントとレシピ(タブで始まる行)を除く。ターゲットが `名前.o` か PAR_TOKEN の行だけを返す"""
+    rules = []
+    lines = source.split("\n")
+    i = 0
+    while i < len(lines):
+        first, logical = i + 1, lines[i]
+        while logical.endswith("\\") and i + 1 < len(lines):
+            i += 1
+            logical = logical[:-1] + " " + lines[i]
+        i += 1
+        if logical.startswith("\t"):
+            continue
+        m = MAKE_RULE.match(logical.split("#", 1)[0].rstrip())
+        if m and (MAKE_OBJECT.match(m.group(1)) or m.group(1) == PAR_TOKEN):
+            rules.append((m.group(1), m.group(2).split(), first))
+    return rules
+
+
+def check_deps(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    makefile = root / SRC_MAKEFILE
+    sources = sorted((root / SRC_DIR).glob("*.f90"))
+    if not makefile.is_file() or not sources:
+        return [f"{SRC_MAKEFILE} or {SRC_DIR}/*.f90 not found"], notes
+    par_prefix = PAR_MODULE + "_"
+
+    def token(stem: str) -> str:
+        return PAR_TOKEN if stem.startswith(par_prefix) else stem + ".o"
+
+    # モジュール → 定義するファイル。並列層は実装のファイルが複数あってよい(どれも PAR_TOKEN)
+    info = {path.stem: fortran_modules(text(path)) for path in sources}
+    owner: dict[str, set[str]] = {}
+    for stem, (defined, _parents, _used) in info.items():
+        for name in defined:
+            owner.setdefault(name, set()).add(stem)
+    for name, stems in sorted(owner.items()):
+        if len({token(s) for s in stems}) > 1 or (len(stems) > 1 and token(min(stems)) != PAR_TOKEN):
+            errors.append(f"module {name} is defined in {len(stems)} files "
+                          f"({', '.join(f'{SRC_DIR}/{s}.f90' for s in sorted(stems))})")
+
+    # ファイルごとの「依存行に要るオブジェクト → (理由, 行番号)」。並列層の実装は PAR_TOKEN の 1 つにまとめる
+    need: dict[str, dict[str, tuple[str, str, int]]] = {}
+    for stem, (_defined, parents, used) in info.items():
+        mine = need.setdefault(token(stem), {})
+        for name, no, why in [(n, no, "is a submodule of") for n, no in parents] + \
+                             [(n, no, "uses") for n, no in used.items()]:
+            for other in sorted(owner.get(name, ())):
+                if token(other) != token(stem):
+                    mine.setdefault(token(other), (f"{SRC_DIR}/{stem}.f90", f"{why} {name}", no))
+
+    have: dict[str, set[str]] = {}
+    known = set(need)
+    for target, deps, no in makefile_rules(text(makefile)):
+        where = f"{SRC_MAKEFILE}:{no}"
+        by_name = f"the parallel layer is written as {PAR_TOKEN} (its implementation file depends on MODE)"
+        if target not in known:
+            if target[:-2] in info:
+                errors.append(f"{where}: {target} has a dependency line; {by_name}")
+            else:
+                errors.append(f"{where}: {target} has a dependency line but {SRC_DIR}/{target[:-2]}.f90 does not exist")
+            continue
+        listed = have.setdefault(target, set())
+        for dep in deps:
+            if dep in known:
+                listed.add(dep)
+            elif MAKE_OBJECT.match(dep) and dep[:-2] in info:
+                errors.append(f"{where}: {target} lists {dep}; {by_name}")
+            elif MAKE_OBJECT.match(dep):
+                errors.append(f"{where}: {target} lists {dep} but {SRC_DIR}/{dep[:-2]}.f90 does not exist")
+            else:
+                errors.append(f"{where}: {target} lists {dep}, which is not an object of {SRC_DIR}/*.f90 "
+                              f"(write objects as name.o and the parallel layer as {PAR_TOKEN})")
+        for dep in sorted(listed - set(need[target])):
+            if dep in deps:
+                why = "itself" if dep == target else f"an object whose modules {SRC_DIR}/{target[:-2]}.f90 does not use"
+                if target == PAR_TOKEN and dep != target:
+                    why = f"an object whose modules {SRC_DIR}/{par_prefix}*.f90 do not use"
+                errors.append(f"{where}: {target} lists {dep}, {why} (remove it; indirect dependencies are "
+                              f"carried by the lines of the objects it does use. developer.md §3)")
+    count = 0
+    for target in sorted(need):
+        for dep, (path, why, no) in sorted(need[target].items()):
+            count += 1
+            if dep not in have.get(target, ()):
+                errors.append(f"{SRC_MAKEFILE}: {target} must depend on {dep} ({path}:{no} {why}; "
+                              f"a missing dependency breaks make -j. developer.md §3)")
+    notes.append(f"info: {len(sources)} source file(s), {len(have)} dependency line target(s), "
+                 f"{count} dependency(ies) on own modules")
+    return errors, notes
+
+
+# ---- omp: OpenMP の parallel 構文のデータ共有属性(developer.md §8.2)
+OMP_DIRS = ("src", "utils", "bmi")
+OMP_SENTINEL = re.compile(r"^\s*!\$omp(?=[\s&]|$)(.*)$", re.I)
+OMP_CONDITIONAL = re.compile(r"^(\s*)!\$(\s.*)$")           # 条件付きコンパイルの行 `!$ 文`(OpenMP のビルドではコード)
+OMP_DEFAULT_NONE = re.compile(r"\bdefault\s*\(\s*none\s*\)")
+OMP_SHARED = re.compile(r"\bshared\s*\(([^)]*)\)")
+OMP_GUARD = re.compile(r"(end )?(critical|single|master|masked)\b")   # 同時には 1 スレッドしか実行しないブロック
+OMP_DO_VAR = re.compile(r"(?:\d+\s+)?(?:\w+\s*:\s*)?do\s+(?:\d+\s*,?\s*)?(\w+)\s*=(?!=)", re.I)
+OMP_IF = re.compile(r"(?:\d+\s+)?if\s*\(", re.I)
+OMP_ASSIGN = re.compile(r"(\w+)\s*=(?!=)")
+# shared に載せた名前に構文の中で書いている既知の箇所(ファイル → 名前。小文字)。直すまで報告しない。
+# 一覧は減る向きにだけ変える。旧互換 STG(凍結中): 連続式のループの作業変数 Mm・Nm・QF の private 漏れ
+# (developer.md §164.3)と、全スレッドが同じ定数を書く ITER(§168)。直すかどうかは handoff 00bl
+OMP_SHARED_WRITE_PENDING = {
+    "src/m_swflow_stg.f90": {"iter", "mm", "nm", "qf"},
+}
+
+
+def omp_directives(lines: list[str]) -> list[tuple[int, int, str]]:
+    """自由形式の OpenMP の指示行を、継続行をつないで (最初の行番号, 最後の行番号, 本文) で返す。
+    本文は小文字で、空白を 1 つに詰め、指示行の中のコメントを除く"""
+    out = []
+    i = 0
+    while i < len(lines):
+        m = OMP_SENTINEL.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        first, parts = i, []
+        while True:
+            body = m.group(1).split("!")[0].strip()
+            if body.startswith("&"):
+                body = body[1:].strip()
+            more = body.endswith("&")
+            parts.append(body[:-1].strip() if more else body)
+            m = OMP_SENTINEL.match(lines[i + 1]) if more and i + 1 < len(lines) else None
+            if not m:               # 継続しない(継続先が指示行でない場合はコンパイラが誤りにする)
+                break
+            i += 1
+        out.append((first + 1, i + 1, " ".join(" ".join(parts).lower().split())))
+        i += 1
+    return out
+
+
+def omp_written(part: str):
+    """文が `名前 = …`(添字・成分なし)なら (名前, "assigned")、`do 名前 = …` なら (名前, "a DO variable")。
+    `if (…) 文` は中の文を読む。名前は小文字。どちらでもなければ None"""
+    stmt = part.strip()
+    m = OMP_DO_VAR.match(stmt)
+    if m:
+        return m.group(1).lower(), "a DO variable"
+    m = OMP_IF.match(stmt)
+    if m:
+        depth, i = 1, m.end()
+        while i < len(stmt) and depth:
+            depth += {"(": 1, ")": -1}.get(stmt[i], 0)
+            i += 1
+        stmt = stmt[i:].strip()
+    m = OMP_ASSIGN.match(stmt)
+    return (m.group(1).lower(), "assigned") if m else None
+
+
+def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int, set[str]]:
+    """(問題, parallel 構文の数, 見つかった保留中の名前)"""
+    lines = source.split("\n")
+    directives = omp_directives(lines)
+    errors: list[str] = []
+    found: set[str] = set()
+    count = 0
+    k = 0
+    while k < len(directives):
+        first, last, body = directives[k]
+        if not re.match(r"parallel\b", body):
+            if re.match(r"end parallel\b", body):
+                errors.append(f"{rel}:{first}: `!$omp {body}` has no `!$omp parallel` before it")
+            k += 1
+            continue
+        count += 1
+        if not OMP_DEFAULT_NONE.search(body):
+            name = re.match(r"parallel(?: (?:do|sections|workshare)\b)?", body).group(0)
+            errors.append(f"{rel}:{first}: `!$omp {name}` without default(none) (write default(none) and list every "
+                          f"variable of the construct in shared, private or reduction, so that a forgotten private "
+                          f"is a compile error. developer.md §8.2)")
+        end = k + 1
+        while end < len(directives) and not re.match(r"(end )?parallel\b", directives[end][2]):
+            end += 1
+        if end == len(directives) or not directives[end][2].startswith("end "):
+            errors.append(f"{rel}:{first}: the parallel construct is not closed by `!$omp end parallel` or "
+                          f"`!$omp end parallel do` before the next parallel construct or the end of the file "
+                          f"(close every construct and do not nest them; the check reads the extent from the end "
+                          f"directive. developer.md §8.2)")
+            k = end
+            continue
+        shared = {name.strip() for clause in OMP_SHARED.findall(body) for name in clause.split(",")} - {""}
+        inner = {d[0]: d for d in directives[k + 1:end]}
+        guard, atomic, continued = 0, False, False
+        no = last + 1
+        while no < directives[end][0]:
+            if no in inner:
+                m = OMP_GUARD.match(inner[no][2])
+                if m:
+                    guard += -1 if m.group(1) else 1
+                elif re.match(r"atomic\b", inner[no][2]):
+                    atomic = True
+                no = inner[no][1] + 1
+                continue
+            raw = lines[no - 1]
+            m = OMP_CONDITIONAL.match(raw)
+            code = fortran_code(m.group(1) + "  " + m.group(2) if m else raw)
+            if code.strip():
+                parts = code.split(";")
+                for part in (parts[1:] if continued else parts):
+                    hit = omp_written(part)
+                    if hit and hit[0] in shared and guard == 0 and not atomic:
+                        if hit[0] in pending:
+                            found.add(hit[0])
+                        else:
+                            errors.append(f"{rel}:{no}: `{hit[0]}` is listed in shared(...) of the parallel construct "
+                                          f"at line {first} and is {hit[1]} here, so every thread writes the same "
+                                          f"variable (a data race). List it in private or reduction, or put the "
+                                          f"statement in a critical construct (developer.md §8.2)")
+                    if part.strip():
+                        atomic = False
+                continued = code.rstrip().endswith("&")
+            no += 1
+        k = end + 1
+    return errors, count, found
+
+
+def check_omp(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    if not (root / SRC_DIR).is_dir():
+        return [f"{SRC_DIR}/ not found"], notes
+    files = constructs = 0
+    kept: list[str] = []
+    seen: set[str] = set()
+    for path in sorted(p for d in OMP_DIRS for p in (root / d).rglob("*.f90")):
+        rel = path.relative_to(root).as_posix()
+        source = text(path)
+        if "!$" not in source:
+            continue
+        pending = OMP_SHARED_WRITE_PENDING.get(rel, set())
+        issues, count, found = omp_issues(rel, source, pending)
+        seen.add(rel)
+        files += 1 if count else 0
+        constructs += count
+        errors += issues
+        kept += [f"{rel}: {name}" for name in sorted(found)]
+        for name in sorted(pending - found):
+            errors.append(f"{rel}: `{name}` is in OMP_SHARED_WRITE_PENDING but the construct no longer writes it as a "
+                          f"shared variable; remove it from the list (the list only shrinks. developer.md §8.2)")
+    for rel in sorted(set(OMP_SHARED_WRITE_PENDING) - seen):
+        errors.append(f"{rel} is in OMP_SHARED_WRITE_PENDING but has no OpenMP directive; remove it from the list")
+    notes.append(f"info: {constructs} parallel construct(s) in {files} file(s)")
+    if kept:
+        notes.append(f"info: {len(kept)} known write(s) to a shared variable not reported "
+                     f"(OMP_SHARED_WRITE_PENDING): {', '.join(kept)}")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                             "math"],
+                             "math", "deps", "omp"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math"]
+    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math",
+                         "deps", "omp"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
-                     ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math)):
+                     ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
+                     ("deps", check_deps), ("omp", check_omp)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

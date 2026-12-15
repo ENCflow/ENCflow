@@ -781,7 +781,8 @@ subroutine tick_flow(lv, g, s, dtw)
       dmax = 0.0
       !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, sc, sn_, ds, ss, gt, h0, hf, &
       !$omp                                      he, dd, cf, ty) &
-      !$omp reduction(max: dmax)
+      !$omp reduction(max: dmax) &
+      !$omp   default(none) shared(dcp, jt, g, s, lv)
       do j = dcp%js, jt
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -845,7 +846,8 @@ subroutine tick_flow(lv, g, s, dtw)
       call flow8_flux(lv, g, s, jt, dtsub)
     else
       !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, sc, sn_, ds, ss, gt, h0, hf, &
-      !$omp                                      he, dd, gq, qcap, cf, ty, gqt, tf)
+      !$omp                                      he, dd, gq, qcap, cf, ty, gqt, tf) &
+      !$omp   default(none) shared(dcp, jt, g, lv, s, dtsub)
       do j = dcp%js, jt
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -924,7 +926,8 @@ subroutine tick_flow(lv, g, s, dtw)
     ! 近傍(さらに風上のセル)の温度を正の重みで含むので、溶岩のあるその近傍も
     ! 範囲に加える(凸結合になる十分条件は流れ出しの合計 ≤ 自セルの溶岩の 1/2。§97)
     if (lv%thermal) then
-      !$omp parallel do schedule(static) private(i, j, k, dv, dvt, ho, hn, tlo, thi, tn, io, jo)
+      !$omp parallel do schedule(static) private(i, j, k, dv, dvt, ho, hn, tlo, thi, tn, io, jo) &
+      !$omp   default(none) shared(dcp, g, s, lv, dtsub)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -970,7 +973,8 @@ subroutine tick_flow(lv, g, s, dtw)
       !$omp end parallel do
     end if
 
-    !$omp parallel do schedule(static) private(i, j, k, dv)
+    !$omp parallel do schedule(static) private(i, j, k, dv) &
+    !$omp   default(none) shared(dcp, g, lv, s, dtsub)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -985,7 +989,8 @@ subroutine tick_flow(lv, g, s, dtw)
     !$omp end parallel do
 
     if (lv%thermal) then
-      !$omp parallel do schedule(static) private(i, j)
+      !$omp parallel do schedule(static) private(i, j) &
+      !$omp   default(none) shared(dcp, g, s, lv)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -1031,7 +1036,8 @@ subroutine flow8_coef(lv, g, s, jt, smax)
   logical :: okc
 
   !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, sc, sn_, ds, ss, gt, gs2, h0, &
-  !$omp                                      hf, he, dd, cf, ty, gg, sb)
+  !$omp                                      hf, he, dd, cf, ty, gg, sb) &
+  !$omp   default(none) shared(dcp, jt, g, s, lv)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1082,7 +1088,8 @@ subroutine flow8_coef(lv, g, s, jt, smax)
 
   ! セルごとの伝導度の和(8 方向。パスC と同じ集計)の最大
   smax = 0.0
-  !$omp parallel do schedule(static) private(i, j, k, sm) reduction(max: smax)
+  !$omp parallel do schedule(static) private(i, j, k, sm) reduction(max: smax) &
+  !$omp   default(none) shared(dcp, g, lv)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1116,7 +1123,8 @@ subroutine flow8_flux(lv, g, s, jt, dtsub)
   integer :: i, j, k, in, jn
   real :: ds, gg, gq, qcap, gqt, tf
 
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, ds, gg, gq, qcap, gqt, tf)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, ds, gg, gq, qcap, gqt, tf) &
+  !$omp   default(none) shared(dcp, jt, g, lv, s, dtsub)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1185,7 +1193,8 @@ subroutine tick_cool(lv, p, g, s, mt, dtw)
   srad = 0.0
   scnv = 0.0
   !$omp parallel do schedule(static) private(i, j, ta, t0, t1, dl, fr, fc, wr) &
-  !$omp reduction(+: srad, scnv)
+  !$omp reduction(+: srad, scnv) &
+  !$omp   default(none) shared(dcp, g, s, lv, mt, dtw)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1298,7 +1307,8 @@ subroutine tick_solidify(lv, g, s, dtw)
 
   ! --- パス1: 停止判定と固化深の評価(書き込みは sdz のみ) ---
   !$omp parallel do schedule(static) private(i, j, k, in, jn, vmax, sc, sn_, ds, ss, gt, sm, &
-  !$omp                                      h0, hf, he, dd, ue)
+  !$omp                                      h0, hf, he, dd, ue) &
+  !$omp   default(none) shared(dcp, g, lv, s, wcap)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       lv%lvw%sdz(i,j) = 0.0
@@ -1365,7 +1375,8 @@ subroutine tick_solidify(lv, g, s, dtw)
   bsum = 0.0
   gsum = 0.0
   esum = 0.0
-  !$omp parallel do schedule(static) private(i, j, w, cap, xg) reduction(+: vsum, bsum, gsum, esum)
+  !$omp parallel do schedule(static) private(i, j, w, cap, xg) reduction(+: vsum, bsum, gsum, esum) &
+  !$omp   default(none) shared(dcp, g, lv, s, soil)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

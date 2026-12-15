@@ -301,7 +301,8 @@ subroutine apply(ti, p, g, s, t)
       call locate_maps(ti, p, g, t, frac)
   end select
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, ti, s, fac, frac, eta0)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

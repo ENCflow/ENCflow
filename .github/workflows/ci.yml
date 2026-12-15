@@ -1,4 +1,5 @@
-# ENCflow CI: ビルド+回帰テスト(基準 Log とのビット/ULP 照合)
+# ENCflow CI: ビルド+回帰テスト(既定のビルド OPT = strict の結果を、コミット済みの reference と完全一致で照合。
+#   許容なし・全列。逐次も MPI np=2 も同じ逐次の reference と比べる。developer.md §9・§169)
 #   毎 push で、reference を持つ 17 ケースと、実行時間の短い検定型の 24 ケースを回す(逐次 41 ケース、うち 40 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
@@ -90,8 +91,10 @@ on:
 jobs:
   serial:
     name: build + regression (serial)
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -112,8 +115,10 @@ jobs:
 
   mpi:
     name: build + regression (MPI np=2)
-    # reference の生成環境(開発 VM の gfortran 13)に合わせて固定。ubuntu-latest は 2026-11-05 に
-    # ubuntu-26.04(gfortran 15)へ切り替わり、vzcol が 1 量子で不一致になった(developer.md §10)
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

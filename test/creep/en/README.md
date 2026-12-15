@@ -210,10 +210,10 @@ The grey band is the hilltop part of criterion 4. (b) Judged values (log scale).
 
 | Configuration | Criterion 2: bedrock, total, minimum | Configuration-specific values | Verdict |
 |---|---|---|---|
-| thick soil | 4.09e-14 m, 0, 9.500 m | largest difference from linear diffusion 2.22e-16 m | pass |
-| thin soil | 2.22e-15 m, 0, 9.743e-7 m | top $`s_d`$ = 9.743e-7 m, largest 0.0361 m, top lowering 0.0200 m | pass |
+| thick soil | 4.09e-14 m, 0, 9.500 m | largest difference from linear diffusion 5.55e-17 m | pass |
+| thin soil | 2.11e-15 m, 0, 9.743e-7 m | top $`s_d`$ = 9.743e-7 m, largest 0.0361 m, top lowering 0.0200 m | pass |
 | supply limiter | 3.33e-16 m, 0, 0 | top $`s_d`$ = 0, largest 0.0043 m, top lowering 0.0020 m | pass |
-| bare rock | 2.22e-16 m, 0, 0 | largest $`z - z_0`$ 2.22e-16 m, largest $`s_d`$ 0 | pass |
+| bare rock | 0, 0, 0 | largest $`z - z_0`$ 0, largest $`s_d`$ 0 | pass |
 
 - The error agrees with the modified-equation estimate. The peak error at the hill centre is +2.000e-4 m with morfac = 1
   (at τ = 30 s; the estimate is +1.975e-4 m at τ = 25 s) and −1.009e-4 m with morfac = 2 (estimate −0.988e-4 m). The
@@ -224,13 +224,13 @@ The grey band is the hilltop part of criterion 4. (b) Judged values (log scale).
   centre, r = 50 m): 7.54e-4 m. Almost all of it is the contribution of the mirror-image hills (7.50e-4 m); the
   modified-equation estimate of the discretisation error there is 2.6e-6 m. The criteria look at the probes only.
 - The sediment volume is conserved to rounding by the antisymmetric flux sums (at the end $`\sum (z - z_0)\,\Delta x^2`$ =
-  −3.2e-14 m³, including the rounding of rebuilding the initial terrain in Python; not judged).
-- With depth-dependent thick soil, z agrees with linear diffusion to 2.22e-16 m and the soil at the top goes from 10 m to
+  −6.0e-14 m³, including the rounding of rebuilding the initial terrain in Python; not judged).
+- With depth-dependent thick soil, z agrees with linear diffusion to 5.55e-17 m and the soil at the top goes from 10 m to
   9.500 m (the same 0.50 m lowering as linear diffusion).
 - With thin soil, the soil at the top is stripped to 9.743e-7 m ($`s_d < 0.1\,s_{d0}`$ out to r ≈ 19 m) and collects up to
   0.0361 m ($`1.8\,s_{d0}`$) at r ≈ 26 m. The top lowers by 0.0200 m and stops where the bedrock is exposed.
 - In the supply-limiter configuration the run ends with the warning
-  `fluvial supply limiter (soil depth) fired in 234432 cell-updates`.
+  `fluvial supply limiter (soil depth) fired in 236043 cell-updates`.
   All soil is carried away out to r ≈ 24 m ($`s_d < 0.1\,s_{d0}`$ out to r ≈ 32 m), it collects up to 0.0043 m
   ($`2.1\,s_{d0}`$) at r ≈ 38 m, and even at the walls on the centre row it is $`1.4\,s_{d0}`$. Criterion 2 holds with the limiter active.
 - Small margin: in the supply-limiter configuration the soil at the top becomes exactly 0, so the top lowering equals

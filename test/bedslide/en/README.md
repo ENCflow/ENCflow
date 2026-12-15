@@ -16,7 +16,7 @@ settings in "Moving bed layer / landslide tsunami" of [sediment and landform cha
 The speed of the interior cells matches the analytic 7.746 m/s to the printed digits on the grid-aligned slope and within
 −0.14 % at 45°. The speed from the volume past a section is −2.9 % on the grid-aligned slope (the same as the −2.93 %
 expected from the deficit of the wall rows) and −7.4 % at 45° (tolerance 10 %). From the slope into the lake, the layer
-deposits 5.19 m on the flat lake bed, and the ledger sums close to 1.1e−11 m·cell or less. With the hand-over, 90.7 % of the
+deposits 5.19 m on the flat lake bed, and the ledger sums close to 8.9e−12 m·cell or less. With the hand-over, 90.7 % of the
 19,110 m³ released becomes the bed layer and deposits 5.07 m on the lake bed; without it (mixture only), the mass stays
 within 30 m of the shoreline at 60 s.
 
@@ -213,7 +213,7 @@ the wall-row deficit).
 
 | Check (`bench`) | Configuration 1 (grid-aligned) | Configuration 2 (45°) | Tolerance |
 |---|---|---|---|
-| (1) Σ(z − z0), Σ(sd − sd0), max Δ(z − sd) | −1.56e−12, 2.22e−12, 3.27e−13 | −4.46e−14, 7.05e−13, 3.16e−13 | 1e−9 |
+| (1) Σ(z − z0), Σ(sd − sd0), max Δ(z − sd) | −1.69e−12, 2.15e−12, 3.27e−13 | −1.63e−13, 1.16e−12, 3.20e−13 | 1e−9 |
 | (2) Interior Vb | 7.7460 to 7.7460 m/s (100 cells, 0.00 %) | 7.7355 to 7.7458 m/s (79 cells, −0.14 %) | 0.5 % |
 | (3) Section passage speed | 150.38 m³ / 20 m → 7.519 m/s (−2.93 %) | 571.85 m³ / 79.7 m → 7.175 m/s (−7.38 %) | 10 % |
 
@@ -235,7 +235,7 @@ wet from the start.
 
 | Check (`tsunami`) | Value | Tolerance |
 |---|---|---|
-| (1) Σ(z − z0), Σ(sd − sd0), max Δ(z − sd) | −1.07e−11, −6.59e−12, 1.17e−12 | 1e−9 |
+| (1) Σ(z − z0), Σ(sd − sd0), max Δ(z − sd) | −8.81e−12, −7.10e−12, 8.31e−13 | 1e−9 |
 | (2) Σh − Σh0 | 2.70e−3 m·cell (2.4e−8 of Σh0 = 112,000) | relative 1e−6 |
 | (3) max(z − z0) on the flat lake bed | 5.189 m (x = 302.5 m) | > 0.05 m |
 | (4) Maximum water level on the flat lake bed | 1.934 m (30 s, far wall x = 597.5 m) | > 0.2 m |
@@ -268,7 +268,7 @@ Distributions for configuration 4 and the control.
 
 | Check (`plunge`) | Configuration 4 | Control | Tolerance |
 |---|---|---|---|
-| (1) Solid ledger, max Δ(z − sd) | −4.25e−12, 8.88e−13 | −4.55e−13, 5.76e−13 | 1e−9 |
+| (1) Solid ledger, max Δ(z − sd) | −3.38e−12, 1.08e−12 | −5.12e−13, 5.76e−13 | 1e−9 |
 | (2) Water ledger | 1.85e−12 m·cell | 1.85e−12 m·cell | 1e−6 |
 | (3) Hand-over volume | 17,333 m³ (90.7 % of the released bulk 19,110 m³) | — | > 0, ≤ 1.001 V_D |
 | (3) and (4) max(z − z0) on the flat lake bed | 5.065 m | 0.000 m | > 0.05 m / < 0.05 m |

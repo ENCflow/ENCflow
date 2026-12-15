@@ -11,11 +11,11 @@ compares grain-independent limits with single-size runs, checks static armouring
 and a one-cell formula, recomputes the outflow of each class with Ashida and Michiue's[^ashida72] eqs. (31) and (32), and
 checks that the balance of each class closes. It runs 43 configurations on a straight channel, a mesa and a beach.
 
-A mixture with all classes at 3 mm agrees with the single-size bed to 5.3e-15 m. The upstream lowering by static armouring
+A mixture with all classes at 3 mm agrees with the single-size bed to 8.9e-15 m. The upstream lowering by static armouring
 without feed agrees with the theoretical value $`L_a F_0/(1 - f_{\rm sub})`$ = 0.021971 m, the decay rate of the fine
 fraction is 0.24 % below the rate of the one-cell formula, and the outflow of each class is 1.0002 times the formula. The
-residuals of the class balances are about 1e-15 of the stock: at most 1.3e-13 m³ on the channel and at most 2.2e-11 m³ on the
-mesa and the beach, whose stocks are larger.
+residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.3e-12 m³ on the channel and at most 4.4e-11 m³ on
+the mesa and the beach, whose stocks are larger.
 
 ## Setup
 
@@ -209,24 +209,24 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 
 | Check | Value | Tolerance |
 |---|---|---|
-| 1a, 1d, 1f | 5.3e-15, 3.6e-15, 8.9e-15 m (change 0.027, 0.0039, 0.027 m) | 1e-10 m |
-| 1b | 1.6e-14 | 1e-12 |
+| 1a, 1d, 1f | 8.9e-15, 1.8e-15, 1.4e-14 m (change 0.027, 0.0039, 0.027 m) | 1e-10 m |
+| 1b | 4.2e-14 | 1e-12 |
 | 1c, 1e, 1g | 1.049197570, 0.2006906998, 1.046852114 m³, the same as the partner in the 10 printed digits; 0.191 times without effective shear, 0.998 times without partition | relative 1e-8 |
 | 1h, 1i | 0 (change in one step 4.7e-6 m), D84 = 3.8193664156 mm; at 100 s 4.5e-5 m, outflow 0.5799281 < 0.5799705 m³ | 1e-10 m, 1e-6 m |
-| 7a, 7b, 7c | 1.1e-14 m (change 0.116 m), 3.2e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
-| 8a–8d | 7.4e-14 m³ (0.5126 m³ to the suspended load), −1.1e-14 m³ (outflow 0.4434 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
+| 7a, 7b, 7c | 2.7e-14 m (change 0.116 m), 7.4e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
+| 8a–8d | 5.3e-14 m³ (0.5126 m³ to the suspended load), −1.1e-14 m³ (outflow 0.4434 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
 | 8e | 1.9e-6 mm (change of Dm 0.762 mm) | 1e-5 mm |
-| 8f | 4.7e-14, 3.8e-15 m³, the exchange 0.4796095138 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
-| 8g | $`\Delta F_1`$ 0.0074, $`\Delta z`$ 1.1e-4 m, suspended inflow 0.4265 m³, residuals 9.6e-14, −1.2e-15 m³ | 0.02, 1e-3 m |
-| 9a, 9c, 9e | 7.5e-14, 1.3e-14, 1.6e-14 m (change 4.59, 4.59, 6.00 m) | 1e-10 m |
-| 9b, 9d, 9f | residuals 7.3e-12, 1.4e-13, 1.6e-13 m³; 8 mm fraction of the talus 0.598, generation 147.311176 m³ = bedrock lowering (ratio error 2.2e-11), into the sea cells 9.001, 21.822, 72.139 m³ | 1e-10 m³ |
-| 10, 11 | 3.6e-15, 7.1e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 2.2e-11 m³, limiter does not act | 1e-10 m |
-| 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 3.1e-13 | 1e-6 m, 1e-6 |
+| 8f | 5.7e-14, 3.5e-15 m³, the exchange 0.4796095138 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
+| 8g | $`\Delta F_1`$ 0.0074, $`\Delta z`$ 1.1e-4 m, suspended inflow 0.4265 m³, residuals 5.0e-13, −5.8e-16 m³ | 0.02, 1e-3 m |
+| 9a, 9c, 9e | 7.8e-14, 8.4e-15, 7.8e-15 m (change 4.59, 4.59, 6.00 m) | 1e-10 m |
+| 9b, 9d, 9f | residuals 5.5e-12, 8.2e-14, 4.0e-13 m³; 8 mm fraction of the talus 0.598, generation 147.311176 m³ = bedrock lowering (ratio error 2.2e-11), into the sea cells 9.001, 21.822, 72.139 m³ | 1e-10 m³ |
+| 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
+| 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 3.2e-13 | 1e-6 m, 1e-6 |
 | 2c, 2d | 0.5000 → 0.4573 → 0.4137 → … (monotonic); rates 0.04934 and 0.04946 1/s (−0.24 %) | 3 % |
 | 3 | ledger/formula = 1.0002, 1.0002, 1.0002 (0.0796, 0.1048, 0.0591 m³) | 0.5 % |
-| 4, 4b | at the inflow cells $`\Delta z`$ 0, 0 m and $`\Delta F`$ 5.6e-17, 6.1e-16 (downstream change 0.0167, 0.0183 m), residual of 4b 5.2e-14 m³ | 1e-12 |
-| 5a–5d | 1.3e-13 m³ (stock 299.2 m³), feed 1.2e-16, 2.2e-16, change of the banks 0.3025 m | 1e-10 m³ |
-| 6 | relative feed errors 9.3e-5, 3.7e-4, 8.3e-4, residual 6.5e-14 m³ | 2e-3 |
+| 4, 4b | at the inflow cells $`\Delta z`$ 0, 0 m and $`\Delta F`$ 2.8e-16, 2.2e-16 (downstream change 0.0167, 0.0183 m), residual of 4b 5.7e-14 m³ | 1e-12 |
+| 5a–5d | 1.3e-12 m³ (stock 299.2 m³), feed 1.2e-16, 2.2e-16, change of the banks 0.3025 m | 1e-10 m³ |
+| 6 | relative feed errors 9.3e-5, 3.7e-4, 8.3e-4, residual 3.6e-14 m³ | 2e-3 |
 
 All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit-identical.
 
@@ -243,12 +243,12 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   tpfix differ by only 7e-5 (relative). Whether the path that takes D84 from the composition follows the formula is not
   checked in shallow flow, where the factor departs from 1 (the partition itself in shallow flow is checked in
   [test/taupart](../../taupart/en/README.md)).
-- **The residuals are about 1e-15 of the stock**: the residuals of rfs3, cr3 and ls3 (7.3e-12 to 2.2e-11 m³) are 2 orders
-  larger than on the channel (about 1e-13 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
-  the channel (66 to 121 m³); relative to the stock they are 4.5e-16 to 1.5e-15 in every configuration (values from the
+- **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (5.5e-12 to 4.4e-11 m³) are larger
+  than on the channel (3.6e-14 to 1.3e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
+  the channel (66 to 121 m³); relative to the stock they are 4.5e-16 to 1.1e-14 in every configuration (values from the
   results).
 - **The class supply limiter acts often**: the mixed-size configurations on the types with 4 soil-free columns at the
-  downstream end (std, deep, bank) print "class supply limiter" 20,827 to 356,934 times at the end (excluding the restart
+  downstream end (std, deep, bank) print "class supply limiter" 20,826 to 356,934 times at the end (excluding the restart
   halves); the configurations of type free do not. The 356,934 times of equal are exactly 3 times the 118,978 times of the
   mobile-layer limiter of single (3 classes), and both appear to be the times the outflow of the 4 soil-free columns (20
   cells × 6000 steps = 120,000 at most) was held at 0. This is not an error, but when a user's run prints the same message

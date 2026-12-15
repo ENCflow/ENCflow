@@ -174,7 +174,8 @@ module subroutine boundary_h(p, g, b, s, sx, vxfer)
   ! 塩水層厚 hss1 と台帳の記録場 hssx が確保済み)。0(既定)は運ばない = 取水側に残る
   ssc = s%salt_struct >= 1 .and. allocated(sx%hss1) .and. allocated(s%hssx)
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, sx, chn, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -1183,9 +1184,11 @@ end subroutine
 !   欠けて発散した。§90.12)。旧スキーム 1 の移流は枠の端のセルで 0 になる既存の規約のまま
 !   持たない。
 !   従来の型(put_bc_faces)とは別の手続きにして、振り分けも put_bc_faces の外
-!   (boundary_uvmn)で行い、従来の経路の命令列を変えない(put_bc_faces の面の
-!   ループの中で振り分けると、-Ofast で波を使わない既存の reference が最終桁で
-!   ずれた。§90)。
+!   (boundary_uvmn)で行い、従来の経路の命令列を変えない(reference が -Ofast の
+!   ビルドの値だったときに選んだ形。put_bc_faces の面のループの中で振り分けると、
+!   -Ofast で波を使わない既存の reference が最終桁でずれた。§90。既定のビルドの
+!   reference(§169)では、この理由はもう当たらず、put_bc_faces のループの中で
+!   振り分けてよい。§171.4)。
 !   境界面の流速・流量そのものを一つ内側の面から写す方式は、境界の行の水位と境界の
 !   流量の正帰還で発散した(W2 の検証。§90)
 !----------------------------------------------------------------------
@@ -1218,9 +1221,11 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
       end if
     end if
     if (opt%have_diff) then
-      ! 拡散項: 自セルと鏡像セルの平均の法線投影(diff_edge と同じ式。diff_edge の呼び出しを
-      ! ここに増やすと、内部の面の拡散(calc_kth_momentum)の命令列が -Ofast・LTO で変わり、
-      ! 側方 Neumann のない拡散項の計算(test/diffusion)が最終桁でずれた。§90.12)
+      ! 拡散項: 自セルと鏡像セルの平均の法線投影(diff_edge と同じ式を書く。reference が -Ofast の
+      ! ビルドの値だったときは、diff_edge の呼び出しをここに増やすと、内部の面の拡散
+      ! (calc_kth_momentum)の命令列が -Ofast・LTO で変わり、側方 Neumann のない拡散項の計算
+      ! (test/diffusion)が最終桁でずれた。§90.12。既定のビルドの reference(§169)では、
+      ! この理由はもう当たらない。§171.4)
       tae0 = tae0 + (td_mod%td(1,i,j) + td_mod%td(1,im,jm)) / 2 * geo%n8x(k) &
                   + (td_mod%td(2,i,j) + td_mod%td(2,im,jm)) / 2 * geo%n8y(k)
     end if

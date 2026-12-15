@@ -48,14 +48,17 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 ## ビルドと検証
 
 - ビルド: `src/` で `make`。コンパイラ・モード(release/debug)・MPI・
-  実数精度(PREC=double|single)は `make.inc` で設定(詳細は developer.md
-  §1, §3)。モード・精度切替の整合はスタンプ機構が検出する。
+  実数精度(PREC=double|single)・最適化(OPT=strict|fast)は `make.inc` で設定
+  (詳細は developer.md §1, §3)。モード・精度・最適化の切替の整合はスタンプ機構が
+  検出する。
   **公開インターフェース(モジュールの引数等)を変えたらトップレベルで
   `make` を実行し utils/ の追随漏れを検出すること**(§10。utils は
   libencflow.a をリンクするため src だけのビルドでは漏れる)。
 - 回帰テスト: 各ケース(`test/wave`, `test/chichibu` 等)で
   `./Run.sh`(逐次)/ `./Run_MPI.sh N`(N ランク)。
-  reference との比較は自動(Compare_ref.sh)。
+  reference との比較は自動(Compare_ref.sh)。reference は既定のビルド
+  (OPT=strict)の逐次の結果で、照合は完全一致(許容なし・全列)。OPT=fast の
+  ビルドの結果は照合されない(developer.md §9)。
 - 部分取得: 手元のリポジトリが一部だけを取り出していることがある
   (`./get.sh` で状態を表示。docs/install.md 1.1、developer.md §34.6)。
   無いディレクトリは `./get.sh list` で見て `./get.sh add <dir>` で取る。
@@ -67,7 +70,7 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 
 1. **reference を更新(-u)しない**。回帰テストの不一致は、原因を特定して
    報告し、停止する。基準の更新は人間が結果の妥当性を目視確認してから行う。
-2. **検証の合否判定**:
+2. **検証の合否判定**(既定のビルド OPT=strict で):
    - 等価リファクタ → 逐次ビット一致(ULP=0)
    - 機能追加 → 機能無効時に既存 reference とビット一致
    - MPI に触れる変更 → np=1, 2, 4 が逐次 reference に ULP=0
@@ -100,6 +103,9 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - rank0 バッファは全域形 `(1:,1:)` と窓形 `(dcp%ish:, dcp%jwh1:)` の 2 系統。
   配布は par_scatter_cell(全域形)/ par_scatter_win(窓形)を取り違えない(§12)。
 - 総和のリダクションは par_sum_rows(決定的)。max/整数和は allreduce 可(§11)。
+- `!$omp parallel`・`parallel do` には `default(none)` を書き、共有する変数を `shared(...)` に明示する。ループの中で
+  値を受けるスカラー(手続きの出力引数に渡すものを含む)は private。コンパイラに「指定がない」と言われた変数を、
+  確かめずに shared に足さない(§8.1・§8.2。tools/consistency/check.py の omp が CI で検査)。
 
 ## 作業の流儀
 

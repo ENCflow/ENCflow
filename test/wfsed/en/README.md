@@ -15,7 +15,7 @@ The relative differences from the assembled formulas are 4.9e-7 for the equilibr
 4.8e-7 for the onshore velocity and 1.1e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
 single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 m³/s (northward; 96 % is suspended load), 1.56 times
 CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
-surf zone, and the total sediment in a closed basin is conserved to 8.5e-14 of the total.
+surf zone, and the total sediment in a closed basin is conserved to 8.3e-14 of the total.
 
 ## Setup
 
@@ -43,7 +43,7 @@ the bed load.
 | Initial state | still water (level 0), no suspended load |
 | Simulated time | 3600 s. The checks use the final output (`*9998.bil`) and the save (`state.dat`) |
 
-There are 15 configurations (parameter files) (the item numbers are those of the pass criteria).
+There are 16 configurations (parameter files) (the item numbers are those of the pass criteria).
 
 | Configuration | Difference from the base | Items |
 |---|---|---|
@@ -55,7 +55,7 @@ There are 15 configurations (parameter files) (the item numbers are those of the
 | calm | $`H_{m0}`$ = 0.6 m, T = 12 s, 0°. 1800 s | 7 |
 | turb | stirring by breaking turbulence `f_wfsed_turb = 1` | 8 |
 | rt1 → rt2 | the base saved at 1530 s (in the middle of the 60 s update interval of the wave field), restored and run to 3600 s | 9 |
-| bad1–bad6 | invalid settings (pass criteria) | 10 |
+| bad1–bad7 | invalid settings (pass criteria) | 10 |
 
 ## Theory
 
@@ -171,13 +171,12 @@ so northward transport is negative. Cell numbers i are written from 1 (the i pri
 beach, asym and shore, and 1-based for turb).
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`, `Z9998.txt` and
-`Hs9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (the 4th column of `Log.txt`, Runge, is
-skipped). $`a`$ is the model, $`b`$ the reference, $`q`$ the last printed digit. If `param.txt` differs from `reference/param.txt`, the
-comparison stops as impossible.
+`Hs9998.txt` of `result/` are compared with the numbers at the same positions in `reference/` (all columns, including the 4th column
+of `Log.txt`, Runge). $`a`$ is the model, $`b`$ the reference, $`q`$ the last printed digit. If `param.txt` differs from
+`reference/param.txt`, the comparison stops as impossible.
 
 ```math
-\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
-\quad\text{or}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0
 ```
 
 **2. Stirring** (stir). In all cells (960), the relative difference between the model concentration and $`c_n`$ assembled from the
@@ -244,9 +243,9 @@ i(\max k_b) > i(\max D_b),\quad
 rt1 → rt2 and `Z9998.bil`, `Hs9998.bil`, `Qby9998.bil`, `Qsy9998.bil` in `result_rt2/` are byte-identical with the straight run
 (`save_all/`, `result/`).
 
-**10. Invalid settings** (`Run.sh`). The following 6 stop with their messages: no `fn_wavefield` (bad1), together with the longshore
-transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5), and
-`wf_flow = 2` together with the longshore transport of fn_wave (bad6).
+**10. Invalid settings** (`Run.sh`). The following 7 stop with their messages: no `fn_wavefield` (bad1), together with the longshore
+transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5),
+`wf_flow = 2` together with the longshore transport of fn_wave (bad6), and together with the bedrock incision `f_rockinc = 1` (bad7).
 
 ## Results
 
@@ -270,18 +269,18 @@ in 30 min (not checked).
 
 | Configuration | Quantity | Value | Tolerance |
 |---|---|---|---|
-| base | comparison with the reference (3 files) | all digits identical | one last digit, relative 1e-6 |
+| base | comparison with the reference (3 files) | all digits identical | zero difference (ULP = 0, RTOL = 0) |
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / model C (middle cell) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
-| stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.2e-12 | 1e-5 / 1e-10 |
+| stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
 | bed | U / h / mean wave direction / $`q_b`$ (middle cell) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
-| bed | relative difference of the rate / direction difference / increase by the waves | 1.5e-7 / 4.5e-15 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
+| bed | relative difference of the rate / direction difference / increase by the waves | 1.5e-7 / 2.5e-15 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
 | base | total longshore transport (bed load + suspended) | −1.5563e-3 + −4.1558e-2 = −4.3114e-2 m³/s | all rows < 0 |
 | base | surf zone / maximum of $`D_b`$ / peak | i = 87–110 / i = 98 / i = 96 | peak in the surf zone |
 | base | maximum offshore (i < 82) ÷ peak | 2.66e-6 ÷ 3.75e-4 m²/s (0.71 %) | 5 % |
 | base | difference of the row totals / row difference of the bed change | 8.0e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
 | base | $`H_{rms}`$ / h / $`\alpha_b`$ at the breaker i = 90 → $`Q_{CERC}`$ / ratio | 0.835 m / 2.549 m / 8.56° → 2.7614e-2 m³/s / 1.56 | 0.2–5 |
 | base | sum of the cross-shore transport in the surf zone / max deposition and erosion | −1.26e-3 m²/s / +0.0015 m (i = 92), −0.0058 m (i = 103) | < 0 / deposition offshore |
-| closed | max bed change / conservation of the total | 0.0060 m / 8.5e-14 | > 1e-3 m / 1e-10 |
+| closed | max bed change / conservation of the total | 0.0060 m / 8.3e-14 | > 1e-3 m / 1e-10 |
 | asym | max relative difference (872 cells) / max $`u_a`$ | 4.8e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
 | storm | max $`q_x`$ in i = 21–111 | −4.12e-6 m²/s | < 0 |
 | calm | min $`q_x`$ in i = 47–90 (44 cells) (surf zone from i = 95) | 8.38e-8 m²/s | > 0 |
@@ -340,9 +339,8 @@ in 30 min (not checked).
 - On lateral Neumann boundary faces the default combination of values of the advection term does not apply, so quantities that
   should be uniform alongshore show tiny row differences (8.0e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
   change; [advection scheme](../../../docs/en/users_guide/advection.md) §4.4).
-- On a machine with a different CPU from the one that made the reference, the vectorization of `-march=native` changes the last
-  digits, and through the two-way coupling of waves and flow the S of `Log.txt` changes by a relative 1e-7 or so. This is why the
-  comparison allows one last printed digit or a relative 1e-6 and why `wavefield.csv` is not compared (developer.md §90.18).
+- `wavefield.csv` is not compared with the reference. The checks of this test do not use `wavefield.csv` either, so its contents
+  (the wave ledger) are not checked.
 
 ## How to run
 
@@ -354,9 +352,8 @@ python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws th
 ```
 
 Pass or fail is decided by the comparison with the reference (item 1), `Check_wfsed.py` (items 2–8) and the comparisons inside
-`Run.sh` (items 9 and 10). On the same machine, `ULP=0 RTOL=0 FILES="Log.txt wavefield.csv Z9998.txt Hs9998.txt" ./Run.sh` compares bit
-for bit. `Run_MPI.sh` compares the base with the serial reference under the same tolerance, runs stir, bed, closed, storm, calm, turb
-and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed and turb (Z, H, u, Hs
+`Run.sh` (items 9 and 10). `Run_MPI.sh` compares the base with the serial reference under the same rule, runs stir, bed, closed, storm,
+calm, turb and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed and turb (Z, H, u, Hs
 `*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
 has checked the results (absolute rule 1 of CLAUDE.md). CI runs it on every push serially and with MPI (np = 2), and nightly
 serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
@@ -364,7 +361,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 | File | Content |
 |---|---|
 | `make_z.py` | generates the topography `z.txt` (a copy of test/wfcurrent's; it also writes `z_rot.txt`, which this case does not use; the input is committed) |
-| `param.txt` and `param_*.txt` | parameters of each configuration (15 files) |
+| `param.txt` and `param_*.txt` | parameters of each configuration (16 files) |
 | `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–10) |
 | `Check_wfsed.py` | checks (items 2–8; standard library only) |
 | `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt` and `param.txt` compared against, and the build record (`env/`) |
@@ -378,8 +375,8 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 - [Explanation of sediment](../../../docs/en/users_guide/sediment.md#4-suspended-sediment-f_suspend) §4 — exchange and equilibrium concentration of suspended load, settling velocity
 - [Advection scheme](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the defaults of the advection term
 - developer.md §90.9 (sediment at lateral Neumann sides), §90.10 and §90.11 (implementation and verification of stages W4 and W5), §90.14
-  (stirring by breaking turbulence), §90.18 (last digits on different CPUs), §90.23 (check against Ruessink et al. 2012), §68.41
-  (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
+  (stirring by breaking turbulence), §90.23 (check against Ruessink et al. 2012), §68.41 (`f_opening_dynamic = 3` and the longshore
+  current on a beach) (Japanese)
 - [test/wfcurrent](../../wfcurrent/en/README.md) (longshore current on the same beach), [test/wfswash](../../wfswash/en/README.md) (swash
   transport), [test/suspend](../../suspend/en/README.md) (equilibrium concentration and conservation of suspended load)
 

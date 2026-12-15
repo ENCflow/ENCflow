@@ -11,7 +11,7 @@ stopping of a mass with a constant yield stress $`\tau_y`$ against conservation 
 formulas are in [Mixture flows](../../../docs/en/users_guide/massflow.md) §2.
 
 In configuration 1 (with the default 8 directions) the mean over the measurement window matches the analytic solution
-to a relative 3.7e-5, and the water and solid ledgers close within 1.1e-11 m·cell. In configuration 2 the solid ledger
+to a relative 3.7e-5, and the water and solid ledgers close within 1.2e-11 m·cell. In configuration 2 the solid ledger
 closes within 2e-11 m·cell and 99.4 % of the released solids are fixed to the bed by 90 s. The mass stops mostly on the
 slope; the deposit placed on the flat beyond the slope break is 3.8 % of the total. Configuration 2 has no analytic
 solution.
@@ -212,14 +212,14 @@ $`0.01/\max (z-z_0)`$; both pass below 1.
 | Configuration, item | Computed | Tolerance | Verdict |
 |---|---|---|---|
 | 1, item 1 water ledger | −1.1e-11 m·cell | 1e-9 | pass |
-| 1, item 2 solid ledger | −7.8e-12 m·cell | 1e-9 | pass |
+| 1, item 2 solid ledger | −8.1e-12 m·cell | 1e-9 | pass |
 | 1, item 3 window mean | 0.352499 m (analytic 0.352512 m, relative 3.7e-5) | 1 % | pass |
 | 1, item 3 coefficient of variation | 9.8e-5 (row means 0.352492–0.352511 m) | 0.05 | pass |
 | 1, item 3 concentration | 0.444 (deviation 2e-15) | 0.02 | pass |
 | 2, item 1 solid ledger | 1.5e-11 m·cell | 1e-9 | pass |
 | 2, item 2 largest lowering of the release | −1.587 m | < −1 m | pass |
-| 2, item 2 largest deposit on the flat | 0.438 m (x = 30.5 m) | > 0.01 m | pass |
-| 2, item 3 fraction of solids left | 0.0055 (the log prints 0.006) | 0.3 | pass |
+| 2, item 2 largest deposit on the flat | 0.442 m (x = 30.5 m) | > 0.01 m | pass |
+| 2, item 3 fraction of solids left | 0.0056 (the log prints 0.006) | 0.3 | pass |
 
 - In configuration 1 the depth oscillates about the analytic value right after the inflow (+1.1 % at x = 1.5 m, and
   the minimum 0.3459 m, −1.9 %, at x = 3.5 m), and stays within 0.1 % of it from x = 11.5 m to 116.5 m. The window
@@ -232,13 +232,13 @@ $`0.01/\max (z-z_0)`$; both pass below 1.
   The step that returns the sediment of dry cells (h ≤ `dd` = 1 mm) to the bed also acts with `f_dbed = 0`, and the
   largest thickness it can place, 0.8 × 1 mm / 0.6 = 1.33 mm, is larger than the observed maximum. When it was placed
   has not been checked.
-- In configuration 2 the release is lowered by 1.01 m on average and 1.587 m at most. The largest deposit is 0.712 m
+- In configuration 2 the release is lowered by 1.01 m on average and 1.587 m at most. The largest deposit is 0.710 m
   just below the release (x = 15.5 m), and most of the deposit lies on the slope (Figure 3 (c)).
-  - Of the deposit volume (the sum of the ground rise), 65.6 m³, the flat holds 2.48 m³ (3.8 %). The deposit on the
-    flat is 0.438 m in its first column (x = 30.5 m) and 0.084 m in the next, and a few mm beyond.
+  - Of the deposit volume (the sum of the ground rise), 65.6 m³, the flat holds 2.52 m³ (3.8 %). The deposit on the
+    flat is 0.442 m in its first column (x = 30.5 m) and 0.088 m in the next, and a few mm beyond.
 - At 90 s, 99.4 % of the sediment is fixed to the bed. The sediment left in the flow is a thin layer of at most
-  5.2 mm, with 405 cells above 0.1 mm (x = 13.5–52.5 m) (Figure 3 (b)). All of the released water, 52.8 m·cell,
-  remains and still flows (largest velocity 0.89 m/s at 90 s, from the log).
+  4.0 mm, with 408 cells above 0.1 mm (x = 13.5–51.5 m) (Figure 3 (b)). All of the released water, 52.8 m·cell,
+  remains and still flows (largest velocity 0.85 m/s at 90 s, from the log).
 - The limits of items 2 and 3 of configuration 2 are loose (a deposit of 1 cm for arrival, 3 tenths for stopping), and
   neither the run-out distance nor the shape of the deposit is judged.
 
@@ -257,6 +257,10 @@ $`0.01/\max (z-z_0)`$; both pass below 1.
 - The water of configuration 2 is not judged (the released water still flows at 90 s). Entrainment along the path
   (`f_dbed = 4`) is tested in [test/avalanche](../../avalanche/en/README.md).
 - The MPI band decomposition needs at least 2 rows per rank, so configuration 1 is 8 rows wide (developer.md §28.8).
+- The runout and deposition of configuration 2 are sensitive to rounding. With an `-Ofast` build (`OPT = fast` in
+  `make.inc`), the largest deposit on the flat is 0.438 m (0.442 m with the default build), the thickest sediment left in
+  the flow at 90 s 5.2 mm (4.0 mm) and the largest velocity at 90 s 0.89 m/s (0.85 m/s). The criteria pass with both
+  builds.
 
 ## How to run
 

@@ -290,7 +290,8 @@ subroutine eval_cells(gm, g, s, vmax, dmax)
   vmax = 0.0
   dmax = 0.0
   !$omp parallel do schedule(static) reduction(max: vmax, dmax) &
-  !$omp   private(i, j, k, in, jn, kmax, phic, phin, dphi, sl, smax, ws, hb, hw, bb, sy, vv, dvds)
+  !$omp   private(i, j, k, in, jn, kmax, phic, phin, dphi, sl, smax, ws, hb, hw, bb, sy, vv, dvds) &
+  !$omp   default(none) shared(j1, j2, g, gm, s)
   do j = j1, j2
     do i = g%wx(1,j), g%wx(2,j)
       gm%bsl%vc(i,j) = 0.0
@@ -420,7 +421,8 @@ module subroutine calc_bedslide(gm, g, s, dtw)
     end if
 
     ! --- パスB: エッジ流量(書き手一意。帯界面は je+1 行が冗長計算) ---
-    !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, phic, phin, dphi, gq, fdon)
+    !$omp parallel do schedule(static) private(i, j, k, in, jn, okc, phic, phin, dphi, gq, fdon) &
+    !$omp   default(none) shared(dcp, jt, g, s, gm, dtsub)
     do j = dcp%js, jt
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -464,7 +466,8 @@ module subroutine calc_bedslide(gm, g, s, dtw)
     !$omp end parallel do
 
     ! --- パスC: 発散を取り hb・z・sd を共動更新(自帯のみ) ---
-    !$omp parallel do schedule(static) private(i, j, k, dv, dd)
+    !$omp parallel do schedule(static) private(i, j, k, dv, dd) &
+    !$omp   default(none) shared(dcp, g, gm, dtsub, ainv, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -496,7 +499,8 @@ module subroutine calc_bedslide(gm, g, s, dtw)
   !         診断の速度場 s%vb(自帯)もここで更新する(停止セルは 0) ---
   call eval_cells(gm, g, s, vmax, dmax)
   vsum = 0.0
-  !$omp parallel do schedule(static) private(i, j) reduction(+: vsum)
+  !$omp parallel do schedule(static) private(i, j) reduction(+: vsum) &
+  !$omp   default(none) shared(dcp, g, s, gm)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%vb(i,j) = 0.0
@@ -551,7 +555,8 @@ subroutine plunge_cells(gm, g, s)
   gva = g%gv_active
   !$omp parallel do schedule(static) reduction(+: vsum, psum1, psum2) &
   !$omp   private(i, j, k, in, jn, dd, ddc, dhw, hbq, hw, phic, phin, dphi, sl, smax, bb, sy, vb, cap, fwh, &
-  !$omp           wdf, wds)
+  !$omp           wdf, wds) &
+  !$omp   default(none) shared(dcp, g, s, gm, gva)
   do j = dcp%js, dcp%je
     wds = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)

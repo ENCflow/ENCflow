@@ -7,8 +7,8 @@
 配置図は param.txt の値(領域・格子・初期水深・時間刻み)と、user_initial.f90 の initial_wave_hump の
 式(高さ HUMP_A、半径 HUMP_R のコサイン形)から描く。結果の図は ./Run.sh の結果(result/ の水位 E・
 水深 H のテキストと Log.txt)と reference/Log.txt を読む。log.png の (f) は Compare_ref.sh と同じ
-規則(印字の最終桁を単位にした差、第 4 列は除く)で reference との差を数える。result_cap/(手で回す
-./encflow param_cap.txt の結果)があれば、profile.png と log.png に重ねる。
+規則(印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)で reference との差を数える。
+result_cap/(手で回す ./encflow param_cap.txt の結果)があれば、profile.png と log.png に重ねる。
 """
 import os
 import re
@@ -24,8 +24,8 @@ from figlib import T  # noqa: E402
 G = 9.8                  # 重力加速度(ENCflow の値)
 HUMP_A, HUMP_R = 1.0, 15.0   # initial_wave_hump: η = hh (1 + cos(2π r / ll))、hh = 0.5、ll = 30
 FRONT = 0.01             # 波面の判定: 水位が静水 + 1 cm を超える最外点
-ULP, SKIPCOLS = 1, (4,)  # Run.sh の ULP と SKIPCOLS(Compare_ref.sh の許容)
-COLS = {2: 'progress', 3: 'S', 5: 'ex_flux', 6: 'Cn_max', 7: 'h_max', 8: 'V_max', 9: 'Q_max'}
+ULP, SKIPCOLS = 0, ()    # Compare_ref.sh の既定(Run.sh は変えない): 差 0 だけが合格、除く列なし
+COLS = {2: 'progress', 3: 'S', 4: 'Runge', 5: 'ex_flux', 6: 'Cn_max', 7: 'h_max', 8: 'V_max', 9: 'Q_max'}
 
 
 def param(name, path=os.path.join(HERE, 'param.txt')):
@@ -293,7 +293,7 @@ def logs(cap):
     ax[2].set_title(T('(c) 最大流速 V_max', '(c) Largest velocity V_max'))
     ax[3].set_title(T('(d) 最大クーラン数 Cn_max', '(d) Largest Courant number Cn_max'))
     ax[3].set_ylim(0.7, 1.0)
-    ax[4].set_title(T('(e) 適応 RK の適用率(比べない列)', '(e) Adaptive RK rate (not compared)'))
+    ax[4].set_title(T('(e) 適応 RK の適用率', '(e) Adaptive RK rate'))
 
     # (f) 判定: reference との差(列ごとの最大。印字の最終桁の個数)
     a = ax[5]
@@ -302,7 +302,7 @@ def logs(cap):
     runs = [('result', T('計算(param.txt)', 'run (param.txt)'), F.SERIES[0], 'o')]
     if cap:
         runs.append(('result_cap', 'param_cap.txt', F.SERIES[1], 'D'))
-    F.band(a, -0.5, ULP, label=T('許容(ULP = %d)' % ULP, 'tolerance (ULP = %d)' % ULP))
+    F.band(a, -0.5, ULP + 0.5, label=T('許容(差 0 だけ。ULP = %d)' % ULP, 'tolerance (no difference; ULP = %d)' % ULP))
     out = {}
     for k, (d, lab, col, mk) in enumerate(runs):
         worst, same = compare(os.path.join(HERE, d, 'Log.txt'), os.path.join(HERE, 'reference', 'Log.txt'))

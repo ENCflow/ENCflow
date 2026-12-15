@@ -80,13 +80,13 @@ main: number of valid cells: 122500
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    1.0210   0.0%      0    0.1549    1.9996    0.0000
   0:00:01.00  12.5%    1.0210   7.8%      0    0.1618    1.9995    0.8670
-  0:00:02.00  25.0%    1.0210   2.2%      0    0.1626    1.6616    1.0830
-  0:00:03.00  37.5%    1.0210   2.5%      0    0.1585    1.2631    1.0555
-  0:00:04.00  50.0%    1.0210   2.8%      0    0.1505    1.2377    0.8281
-  0:00:05.00  62.5%    1.0210   3.5%      0    0.1460    1.2187    0.7196
-  0:00:06.00  75.0%    1.0210   3.5%      0    0.1429    1.2039    0.6509
-  0:00:07.00  87.5%    1.0210   3.8%      0    0.1406    1.1921    0.6017
-  0:00:08.00 100.0%    1.0210   4.1%      0    0.1400    1.1963    0.5766
+  0:00:02.00  25.0%    1.0210   2.2%      0    0.1626    1.6616    1.0829
+  0:00:03.00  37.5%    1.0210   2.4%      0    0.1584    1.2631    1.0554
+  0:00:04.00  50.0%    1.0210   2.7%      0    0.1504    1.2377    0.8278
+  0:00:05.00  62.5%    1.0210   3.4%      0    0.1460    1.2188    0.7195
+  0:00:06.00  75.0%    1.0210   3.4%      0    0.1429    1.2040    0.6509
+  0:00:07.00  87.5%    1.0210   3.7%      0    0.1406    1.1921    0.6018
+  0:00:08.00 100.0%    1.0210   4.0%      0    0.1400    1.1963    0.5766
 main: program terminated normally
 ```
 
@@ -105,7 +105,12 @@ The columns of the table mean the following.
 
 ENCflow results are reproduced bit for bit no matter how you change the
 number of threads or MPI ranks. Even if your `number of threads` value
-differs, the numbers in the table should match the above exactly.
+differs, the numbers in the table should match the above exactly. The table
+shows the values of the default build (gfortran, `OPT = strict` in `make.inc`).
+With another compiler, or with the speed-oriented `OPT = fast` build, the last
+digit of some columns such as Runge can change (for example, with `OPT = fast`
+of gfortran 13.3, Runge in the 2-second row of this table becomes 2.1%; see the
+[installation guide](../../../docs/en/install.md)).
 
 ### Results
 
@@ -244,13 +249,13 @@ comment `!` marks.
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    1.0210   0.0%      0    0.7747    1.9996    0.0000
   0:00:01.00  12.5%    1.0210   7.8%      0    0.8074    1.9976    0.8604
-  0:00:02.00  25.0%    1.0210   7.3%      0    0.8122    1.6356    1.0812
+  0:00:02.00  25.0%    1.0210   7.3%      0    0.8121    1.6356    1.0811
   0:00:03.00  37.5%    1.0210   9.0%      0    0.7901    1.2627    1.0466
-  0:00:04.00  50.0%    1.0210  10.3%      0    0.7519    1.2385    0.8260
-  0:00:05.00  62.5%    1.0210  12.6%      0    0.7305    1.2203    0.7205
-  0:00:06.00  75.0%    1.0210  12.6%      0    0.7159    1.2063    0.6548
-  0:00:07.00  87.5%    1.0210  13.1%      0    0.7082    1.2100    0.6100
-  0:00:08.00 100.0%    1.0210  15.3%      0    0.7192    1.2266    0.6501
+  0:00:04.00  50.0%    1.0210  10.3%      0    0.7519    1.2385    0.8258
+  0:00:05.00  62.5%    1.0210  12.6%      0    0.7305    1.2204    0.7206
+  0:00:06.00  75.0%    1.0210  12.6%      0    0.7159    1.2064    0.6548
+  0:00:07.00  87.5%    1.0210  13.1%      0    0.7082    1.2100    0.6101
+  0:00:08.00 100.0%    1.0210  15.2%      0    0.7193    1.2267    0.6504
 ```
 
 Because the time step is now 5 times longer, the Courant numbers in the
@@ -266,7 +271,7 @@ glance.
 With `dt = 0.01` the crest of the wave is a smooth ring; with
 `dt = 0.05` the crest is jagged and the whole wave is higher. The last
 line of the screen display shows the same thing: h_max has grown from
-1.1963 m to 1.2266 m, an **overestimate of 2.5%**. Zooming in on the wave
+1.1963 m to 1.2267 m, an **overestimate of 2.5%**. Zooming in on the wave
 front and comparing the water level profiles along the 0-degree
 direction (along the x axis) and the 45-degree direction (along the
 diagonal) makes the breakdown even clearer.
@@ -346,18 +351,18 @@ A parameter file with these changes applied is provided as
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    1.0210   0.0%      0    0.7747    1.9996    0.0000
   0:00:01.00  12.5%    1.0210  10.4%      0    0.8051    1.9976    0.8379
-  0:00:02.00  25.0%    1.0210  12.9%      0    0.8106    1.6487    1.0737
-  0:00:03.00  37.5%    1.0210  17.4%      0    0.7905    1.2621    1.0461
+  0:00:02.00  25.0%    1.0210  12.9%      0    0.8106    1.6487    1.0739
+  0:00:03.00  37.5%    1.0210  17.4%      0    0.7904    1.2621    1.0463
   0:00:04.00  50.0%    1.0210  21.6%      0    0.7515    1.2386    0.8245
-  0:00:05.00  62.5%    1.0210  28.9%      0    0.7298    1.2207    0.7174
-  0:00:06.00  75.0%    1.0210  32.5%      0    0.7156    1.2079    0.6510
-  0:00:07.00  87.5%    1.0210  36.6%      0    0.7058    1.2012    0.6072
-  0:00:08.00 100.0%    1.0210  40.7%      0    0.7018    1.1979    0.5860
+  0:00:05.00  62.5%    1.0210  28.8%      0    0.7298    1.2208    0.7174
+  0:00:06.00  75.0%    1.0210  32.4%      0    0.7156    1.2079    0.6510
+  0:00:07.00  87.5%    1.0210  36.6%      0    0.7058    1.2013    0.6076
+  0:00:08.00 100.0%    1.0210  40.7%      0    0.7018    1.1981    0.5863
 ```
 
 The Courant number is almost unchanged, but the Runge-Kutta application
 ratio in the Runge column has grown sharply from 13-15% up to 40.7%,
-and the final h_max (1.1979 m) and V_max (0.5860 m/s) are close to the
+and the final h_max (1.1981 m) and V_max (0.5863 m/s) are close to the
 `dt = 0.01` values (1.1963 m, 0.5766 m/s). Putting the three 3D views
 side by side makes the effect obvious.
 
@@ -407,10 +412,10 @@ the behavior after the wave reaches the edges of the domain.
 
 ```
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
-  0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1772    0.5206
-  0:00:12.00  85.7%    1.0210  32.0%      0    0.6782    1.3170    0.4936
-  0:00:13.00  92.9%    1.0210  26.2%      0    0.6796    1.3089    0.4701
-  0:00:14.00 100.0%    1.0210  22.9%      0    0.6913    1.2993    0.4495
+  0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1774    0.5209
+  0:00:12.00  85.7%    1.0210  32.0%      0    0.6782    1.3170    0.4941
+  0:00:13.00  92.9%    1.0210  26.1%      0    0.6795    1.3090    0.4709
+  0:00:14.00 100.0%    1.0210  22.9%      0    0.6912    1.2995    0.4497
 ```
 
 From t = 12 s on, h_max -- which should have kept decreasing -- jumps
@@ -474,10 +479,10 @@ A parameter file with these changes applied is provided as
 
 ```
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
-  0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1772    0.5206
-  0:00:12.00  85.7%    1.0189  32.0%      0    0.6782    1.1681    0.4936
-  0:00:13.00  92.9%    1.0121  25.0%      0    0.6718    1.1599    0.4753
-  0:00:14.00 100.0%    1.0043  20.2%      0    0.6667    1.1526    0.4597
+  0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1774    0.5209
+  0:00:12.00  85.7%    1.0189  32.0%      0    0.6782    1.1684    0.4941
+  0:00:13.00  92.9%    1.0121  24.9%      0    0.6718    1.1600    0.4751
+  0:00:14.00 100.0%    1.0042  20.2%      0    0.6668    1.1530    0.4601
 ```
 
 This time h_max does not jump after t = 12 s; instead, the total amount

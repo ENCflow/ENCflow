@@ -113,9 +113,9 @@ h_1(0) = 3\ \mathrm{m}
 `Run.sh` の判定は 1 つです。
 
 **1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
-同じ位置の数値と比べます。4 列目(Runge)は比べません(`SKIPCOLS=4`)。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその
-数値の印字の最終桁(S は $`10^{-14}`$ m、Cn_max・h_max・V_max は $`10^{-4}`$ など)です。すべての数値が次を満たし
-(`ULP=0`。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$ m、
+Cn_max・h_max・V_max は $`10^{-4}`$ など)です。すべての数値が次を満たし(`ULP=0`。印字のすべての桁が一致する)、時刻などの
+数値でない項目と行・列の数が一致すれば合格です。
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -136,7 +136,7 @@ h_1(0) = 3\ \mathrm{m}
 
 | 判定 | 比べた量 | 結果 |
 |---|---|---|
-| 1. reference と一致 | `Log.txt` の 121 行(4 列目を除く) | 全桁一致(`PASS: result/Log.txt (identical)`) |
+| 1. reference と一致 | `Log.txt` の 121 行 | 全桁一致(`PASS: result/Log.txt (identical)`) |
 
 | 槽の平均水深 $`\bar h_1`$ (m) | 区間 | S から復元した流量 (m³/s) | 流量則 (m³/s) | 相対差 |
 |---|---|---|---|---|

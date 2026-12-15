@@ -2,6 +2,10 @@
 !
 ! 摩擦項の計算に必要な 1/h^(4/3) または 1/h^(7/3) を計算する
 !
+!   状態(べき指数と、表近似の表)は型 t_ffactor が持つ。実体は使う側が持つ(m_swflow_enc は変数群 opt の成分
+!   opt%ff。複数インスタンスの文脈の付け替えは、変数群と一緒に動く)。本モジュールはモジュール変数を持たない
+!   (§171)
+!
 !**********************************************************************
 module m_ffactor
   use m_parallel, only : par_stop
@@ -12,66 +16,47 @@ module m_ffactor
   !--------------------------------------------------------------------
   ! パブリックルーチンの宣言
   !--------------------------------------------------------------------
+  public :: t_ffactor
   public :: m_ffactor_init
   public :: m_ffactor_calc
-  public :: m_ffactor_dispose
-  public :: m_ffactor_ctx_alloc, m_ffactor_ctx_swap, m_ffactor_ctx_dispose
 
 
   !--------------------------------------------------------------------
-  ! モジュール内の共有変数
+  ! 摩擦項の係数の状態
+  !   既定値(table = .false.、powf = 0)は「init していない」状態。m_ffactor_init が全成分を設定する
   !--------------------------------------------------------------------
-  ! 摩擦項中の水深のべき乗 (4/3 または 7/3)
-  real :: powf
-
-  ! 高速摩擦項計算のためのテーブルの宣言と定義
-  integer :: ff_nn                           ! テーブルのサイズ
-  real, allocatable :: ff_h(:)               ! 水深
-  real, allocatable :: ff_f(:)               ! 1/h^(4/3) または 1/h^(7/3)
-  real, allocatable :: ff_a0(:)              ! h(i)からh(i+1/2)までの近似直線の傾き
-  real, allocatable :: ff_a1(:)              ! h(i+1/2)からh(i+1)までの近似直線の傾き
-
-  ! 高速摩擦項計算ルーチンの切り替えためのインターフェース宣言とポインタの定義
-  interface
-    function procedure_ffactor(h) result(f)
-      real, intent(in) :: h
-      real :: f
-    end function
-  end interface
-  procedure(procedure_ffactor), pointer :: p_ffactor => ffactor_uninitialized
-
-  ! 文脈の付け替え(複数インスタンス。developer.md §71)
-  !   モジュール変数の全てをインスタンスごとに保持する枠。成分は上の
-  !   モジュール変数と 1 対 1(増やしたら必ずここと ctx_swap にも足す。
-  !   test/Scripts/Check_modstate.py --check が漏れを検出する)。
-  !   p_ffactor の既定は null にしておき、swap 時に未初期化へ写す
-  !   (手続きポインタ成分の既定初期化に手続き名を書けない処理系対策)
-  type t_ffactor_ctx
+  type t_ffactor
+    ! 表近似を使うか(.false. = 厳密な 1/h^powf。f_friction_fastmath = 0)
+    logical :: table = .false.
+    ! 摩擦項中の水深のべき乗 (4/3 または 7/3)
     real :: powf = 0.0
-    integer :: ff_nn = 0
-    real, allocatable :: ff_h(:), ff_f(:), ff_a0(:), ff_a1(:)
-    procedure(procedure_ffactor), pointer, nopass :: p_ffactor => null()
+    ! 高速摩擦項計算のためのテーブル
+    integer :: nn = 0                       ! テーブルのサイズ
+    real, allocatable :: h(:)               ! 水深
+    real, allocatable :: f(:)               ! 1/h^(4/3) または 1/h^(7/3)
+    real, allocatable :: a0(:)              ! h(i)からh(i+1/2)までの近似直線の傾き
+    real, allocatable :: a1(:)              ! h(i+1/2)からh(i+1)までの近似直線の傾き
   end type
-  type(t_ffactor_ctx), allocatable :: ff_ctx(:)
 
 
 contains
- 
+
 !======================================================================
 !========================== PUBLIC ROUTINES ===========================
 !======================================================================
 
 !----------------------------------------------------------------------
 !----------------------------------------------------------------------
-subroutine m_ffactor_init(level, hmin, hmax, mode)
+subroutine m_ffactor_init(ff, level, hmin, hmax, mode)
+  type(t_ffactor), intent(out) :: ff
   integer, intent(in) :: level
   real, intent(in) :: hmin, hmax
   character(len=2), intent(in) :: mode
 
   if (mode == 'uv' .or. mode == 'UV') then
-    powf = 4. / 3.
+    ff%powf = 4. / 3.
   else if (mode == 'mn' .or. mode == 'MN') then
-    powf = 7. / 3.
+    ff%powf = 7. / 3.
   else
     call par_stop("ffactor_init: unknown mode "//mode)
   end if
@@ -88,71 +73,27 @@ subroutine m_ffactor_init(level, hmin, hmax, mode)
   end if
 
   if (level > 0) then
-    p_ffactor => ffactor_fast
-    call init_ffactor_fast(level, hmin, hmax)
+    ff%table = .true.
+    call init_ffactor_fast(ff, level, hmin, hmax)
   else
-    p_ffactor => ffactor_strict
+    ff%table = .false.
   end if
 end subroutine
 
 
 !----------------------------------------------------------------------
-! 
+! 摩擦項の係数 1/h^powf(最内のループから呼ぶ。厳密な式は、呼び出し側に展開される)
 !----------------------------------------------------------------------
-function m_ffactor_calc(h) result(f)
+function m_ffactor_calc(ff, h) result(f)
+  type(t_ffactor), intent(in) :: ff
   real, intent(in) :: h
   real :: f
-  f = p_ffactor(h)
+  if (ff%table) then
+    f = ffactor_fast(ff, h)
+  else
+    f = 1 / h**(ff%powf)
+  end if
 end function
-
-
-!----------------------------------------------------------------------
-! 
-!----------------------------------------------------------------------
-subroutine m_ffactor_dispose
-  if (allocated(ff_h)) deallocate(ff_h)
-  if (allocated(ff_f)) deallocate(ff_f)
-  if (allocated(ff_a0)) deallocate(ff_a0)
-  if (allocated(ff_a1)) deallocate(ff_a1)
-end subroutine
-
-
-!----------------------------------------------------------------------
-! 文脈の付け替え(複数インスタンス。§71)
-!   alloc は m_main_instances_alloc が n > 1 のときだけ呼ぶ。swap は
-!   現在のモジュール変数を枠 kout に退避し、枠 kin の中身を現在にする
-!----------------------------------------------------------------------
-subroutine m_ffactor_ctx_alloc(n)
-  integer, intent(in) :: n
-  if (allocated(ff_ctx)) call par_stop("m_ffactor_ctx_alloc: already allocated")
-  if (n < 1) call par_stop("m_ffactor_ctx_alloc: n must be >= 1")
-  allocate(ff_ctx(n))
-end subroutine
-
-subroutine m_ffactor_ctx_swap(kout, kin)
-  integer, intent(in) :: kout, kin
-  if (.not. allocated(ff_ctx)) call par_stop("m_ffactor_ctx_swap: not allocated")
-  if (kout == kin) return
-  associate (c => ff_ctx(kout), d => ff_ctx(kin))
-    c%powf = powf;    powf = d%powf
-    c%ff_nn = ff_nn;  ff_nn = d%ff_nn
-    call move_alloc(ff_h, c%ff_h);    call move_alloc(d%ff_h, ff_h)
-    call move_alloc(ff_f, c%ff_f);    call move_alloc(d%ff_f, ff_f)
-    call move_alloc(ff_a0, c%ff_a0);  call move_alloc(d%ff_a0, ff_a0)
-    call move_alloc(ff_a1, c%ff_a1);  call move_alloc(d%ff_a1, ff_a1)
-    c%p_ffactor => p_ffactor
-    if (associated(d%p_ffactor)) then
-      p_ffactor => d%p_ffactor
-    else
-      p_ffactor => ffactor_uninitialized   ! 未使用の枠 = 起動直後と同じ
-    end if
-  end associate
-end subroutine
-
-subroutine m_ffactor_ctx_dispose()
-  ! 枠を解放する(全インスタンスの finalize 後に m_main が呼ぶ)
-  if (allocated(ff_ctx)) deallocate(ff_ctx)
-end subroutine
 
 
 !======================================================================
@@ -162,7 +103,8 @@ end subroutine
 !----------------------------------------------------------------------
 ! 摩擦項の高速計算用ルーチンの初期化
 !----------------------------------------------------------------------
-subroutine init_ffactor_fast(level, hmin, hmax)
+subroutine init_ffactor_fast(ff, level, hmin, hmax)
+  type(t_ffactor), intent(inout) :: ff
   integer, intent(in) :: level
   real, intent(in) :: hmin, hmax
   integer :: fflevel
@@ -172,45 +114,46 @@ subroutine init_ffactor_fast(level, hmin, hmax)
   integer :: i
 
   fflevel = max(4, min(8, (9 - level)))     ! 4 <= fflevel <= 8
-  ff_nn = 2**fflevel                         ! 16 <= ff_nn <= 256
-  allocate(ff_h(1:ff_nn))
-  allocate(ff_f(1:ff_nn))
-  allocate(ff_a0(1:ff_nn))
-  allocate(ff_a1(1:ff_nn))
+  ff%nn = 2**fflevel                         ! 16 <= ff%nn <= 256
+  allocate(ff%h(1:ff%nn))
+  allocate(ff%f(1:ff%nn))
+  allocate(ff%a0(1:ff%nn))
+  allocate(ff%a1(1:ff%nn))
 
   ! テーブルはlog(h)が等間隔になる様に作成
   c0 = log(hmin)
   c1 = log(hmax)
-  dc = (c1 - c0) / (ff_nn - 1)
+  dc = (c1 - c0) / (ff%nn - 1)
   ! hとfを計算
-  do i = 1, ff_nn
+  do i = 1, ff%nn
     c = c0 + dc * (i - 1)
     h = exp(c)
-    f = ffactor_strict(h)
-    ff_h(i) = h
-    ff_f(i) = f
+    f = 1 / h**(ff%powf)
+    ff%h(i) = h
+    ff%f(i) = f
   end do
   ! 各区間の中点を挟んだ前後をそれぞれ直線で近似
-  do i = 1, ff_nn - 1
-    h0 = ff_h(i)
-    f0 = ff_f(i)
-    h1 = ff_h(i+1)
-    f1 = ff_f(i+1)
+  do i = 1, ff%nn - 1
+    h0 = ff%h(i)
+    f0 = ff%f(i)
+    h1 = ff%h(i+1)
+    f1 = ff%f(i+1)
     hc = (h0 + h1) / 2
-    fc = ffactor_strict(hc)
+    fc = 1 / hc**(ff%powf)
     ! 区間前半の近似直線の傾きa0と後半の傾きa1を保存
-    ff_a0(i) = (fc - f0) / (hc - h0)
-    ff_a1(i) = (f1 - fc) / (h1 - hc)
+    ff%a0(i) = (fc - f0) / (hc - h0)
+    ff%a1(i) = (f1 - fc) / (h1 - hc)
   end do
-  ff_a0(ff_nn) = ff_a0(ff_nn-1)
-  ff_a1(ff_nn) = ff_a1(ff_nn-1)
+  ff%a0(ff%nn) = ff%a0(ff%nn-1)
+  ff%a1(ff%nn) = ff%a1(ff%nn-1)
 end subroutine
 
 
 !----------------------------------------------------------------------
 ! 摩擦項の高速計算用ルーチン
 !----------------------------------------------------------------------
-function ffactor_fast(h) result(f)
+function ffactor_fast(ff, h) result(f)
+  type(t_ffactor), intent(in) :: ff
   real, intent(in) :: h
   real :: f, f0, f1
   integer :: i, j
@@ -219,46 +162,24 @@ function ffactor_fast(h) result(f)
   ! 判定回数を減らすためにテーブル下端からひとつ飛ばしで水深を検索する
   ! テーブルの範囲外h<h(1)の場合はi=2に、h>h(nn)の場合はi=nnとする
   ! その場合fは線形に補外した値となる
-  do i = 3, ff_nn, 2
-    if (h <= ff_h(i)) exit
+  do i = 3, ff%nn, 2
+    if (h <= ff%h(i)) exit
   end do
-  if (i > ff_nn) then
-    i = ff_nn
+  if (i > ff%nn) then
+    i = ff%nn
   else
     ! ひとつ下のテーブルと比較して位置を確定
     j = i - 1
-    if (h <= ff_h(j)) i = j
+    if (h <= ff%h(j)) i = j
   end if
   ! この時点でhはh(i-1)とh(i)の間に存在する
   ! 区間前半の近似直線による近似値と後半の直線による近似値を計算
-  f1 = ff_f(i)   + ff_a1(i)   * (h - ff_h(i))
-  f0 = ff_f(i-1) + ff_a0(i-1) * (h - ff_h(i-1))
+  f1 = ff%f(i)   + ff%a1(i)   * (h - ff%h(i))
+  f0 = ff%f(i-1) + ff%a0(i-1) * (h - ff%h(i-1))
   ! 厳密解の曲線が下に凸なのでf0とf1のうち大きな方を採用
   ! 水深がテーブル上端よりも極端に大きい場合に線形補外でfが負値にならないよう
   ! max(f,0.0)が必要
   f = max(max(f0, f1), 0.)
-end function
-
-
-!----------------------------------------------------------------------
-! 摩擦項の厳密計算用ルーチン
-!----------------------------------------------------------------------
-function ffactor_strict(h) result(f)
-  real, intent(in) :: h
-  real :: f
-  f = 1 / h**(powf)
-end function
-
-
-!----------------------------------------------------------------------
-! 未初期化時に呼ばれるルーチン
-!----------------------------------------------------------------------
-function ffactor_uninitialized(h) result(f)
-  real, intent(in) :: h
-  real :: f
-  f = 1 / h**(powf)
-  call par_stop("ffactor: uninitialized")
-  stop
 end function
 
 

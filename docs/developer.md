@@ -42,13 +42,13 @@
 
 ### 規約・基盤(コードを変える前に読む)
 
-- 現行: [§1](developer/001.md)〜[§14](developer/014.md)(実数精度・単一ソース MPI・ビルド・エラー処理・is_root・文字列・状態変数の時刻と save/restore・OpenMP の決定性・コンパイラ間の差・回帰テスト・MPI 化の原則・モジュール設計・Fortran の落とし穴・性能)。要点は CLAUDE.md の「頻出の規約」にある
-- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)
+- 現行: [§1](developer/001.md)〜[§14](developer/014.md)(実数精度・単一ソース MPI・ビルド・エラー処理・is_root・文字列・状態変数の時刻と save/restore・OpenMP の決定性・コンパイラ間の差・回帰テスト・MPI 化の原則・モジュール設計・Fortran の落とし穴・性能)。要点は CLAUDE.md の「頻出の規約」にある。既定のビルド(`OPT = strict`)は §3、reference と照合の規則(完全一致)・結果が何に依るかは §9、CI のジョブは §10 に書いてあり、決めた経緯と確かめた範囲は [§169](developer/169.md)
+- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)・[§167](developer/167.md)(リファクタリングの順序の決定と段 0: Makefile の依存行とモジュール変数の台帳の検査を CI へ、平衡濃度式の係数を t_boundary へ。段 1 の基準ビルドの移行は設計案)・[§168](developer/168.md)(段 2: parallel 構文の default(none) と shared の明示、検査 omp。規約は §8.2)・[§169](developer/169.md)(段 1: 最適化の切り替え `OPT = fast | strict` とスタンプ、厳密なビルドと reference の差の一覧、既定を strict にして reference を作り直し照合を完全一致にする、CI と規約の文書、チュートリアルの回し直し)・[§170](developer/170.md)(段 3: 掃流砂の calc_fluvial の写しを分岐に戻す。最内のループに手続きの呼び出しを含む分岐を入れるときの覚えは §170.3、同じ式を分岐の両方に書かない覚えは §170.1)・[§171](developer/171.md)(段 4: m_swflow_enc.f90 のスカラー輸送と保存・復元を submodule へ、m_ffactor の状態を型 t_ffactor へ移して B 群から外す、-Ofast を理由にした注 17 件の書き換え。写しのまとめ直しの候補は §171.4)
 
 ### 並列化と配列の確保範囲(帯分割・窓)
 
 - 現行: [§11](developer/011.md)(分割実装の基準)と [§79](developer/079.md)〜[§83](developer/083.md)(行窓・列の確保範囲・全域配列の窓化・入力の窓読み・save/restore)。利用者向けは [並列実行](users_guide/parallel.md)
-- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)
+- 記録: [§2](developer/002.md)・[§8](developer/008.md)・[§11](developer/011.md)・[§42](developer/042.md)・[§79](developer/079.md)・[§80](developer/080.md)・[§81](developer/081.md)・[§82](developer/082.md)・[§83](developer/083.md)・[§128](developer/128.md)(実効平面積率 af のハロ)・[§164](developer/164.md)(非静水圧補正の並列ループの private 漏れ)・[§168](developer/168.md)(parallel 構文の default(none)。gfortran と flang で要求する変数の違い、旧互換 STG の既知の漏れ)
 
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
@@ -116,12 +116,13 @@
   二相分配の溶存態だけを運ぶ形、§127.21 は例題 paddy_dam で雨の前の湛水に溶けた物質の行方を表現 A と B で比べた結果、§127.22 は test/paddy の夜間の
   回帰の初回の確認、§127.23 は小排水路を実際の幅の河道のセルにした表現 B の比べと、落水口が堤防のない幅の河道の
   セルを向く検定、§127.24 は例題 paddy_dam の結果の目視確認、§127.25 は傾斜地の流域で田んぼダムの効果を手引きの
-  概算式と比べる例題 paddy_basin、§127.26 は paddy_basin の結果の目視確認)
+  概算式と比べる例題 paddy_basin、§127.26 は paddy_basin の結果の目視確認)・[§170.5](developer/170.md)(区画の解像と、
+  有効掃流力・混合粒径の掃流砂の併用の停止を外す)
 
 ### 土砂・地形変化
 
 - 現行: [土砂・地形変化](users_guide/geomorph.md)・[土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md)・[土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md)・[土砂・地形変化の適用例](users_guide/geomorph_applications.md)。既定値は [§62](developer/062.md)。混合粒径(f_bedmix。2026-11-22 合意、段 1 の掃流砂は 2026-11-23、段 2a の浮遊砂の結合・プローブの Dm・組成からの D84 と段 2b の崩落・クリープ・沿岸漂砂の組成は 2026-11-24、段 2c-1 の土石流との併用は 2026-11-27、段 2c-4 の土石流の式の侵食を動ける粒径階に限る選択子は 2026-11-28 に実装)の設計の正本は [docs/mixed_sediment_plan.md](mixed_sediment_plan.md)、採る範囲は policy.md 方針 6 の例外と [§84.19](developer/084.md)、実装の記録は [§119](developer/119.md)・[§122](developer/122.md)・[§123](developer/123.md)・[§139](developer/139.md)・[§143](developer/143.md)
-- 記録: [§19](developer/019.md)・[§19.14](developer/019.md)(test/suspend の平衡の判定の τ* に斜面に沿うせん断の倍率を入れる)・[§28](developer/028.md)(土石流・地滑り)・[§28.25](developer/028.md)(test/debris の判定 (3) の言い方を、勾配が緩む列 30 以降の堆積・到達に)・[§28.26](developer/028.md)(test/curvature の項目 3・4 で、ODE を計算と同じセル中心で取る)・[§28.27](developer/028.md)(test/volcano の構成 1 を既定の 8 方向で回す)・[§32](developer/032.md)(長期地形変動)・[§48](developer/048.md)(乾式斜面侵食)・[§48.9](developer/048.md)(同じ更新で斜面崩壊が流動化させたセルの岩盤を f_splash が削る不具合の修正)・[§48.10](developer/048.md)(test/splashslide の判定 (1)(2) を初めの崖面帯の列で取る)・[§48.11](developer/048.md)(test/splashsat・splashstrata の Run.sh で解析検証を回す)・[§48.12](developer/048.md)(test/splash の Run.sh で侵食深を判定する)・[§61](developer/061.md)(動く底層)・[§61.11](developer/061.md)(test/bedslide の判定 tsunami (4) を 5 s ごとの出力で見る)・[§62](developer/062.md)・[§84](developer/084.md)(蛇行・河岸侵食)・[§84.19](developer/084.md)(混合粒径を範囲を限って採る)・[§84.20](developer/084.md)(細粒分の帳簿の利用可能率を、薄い土層では組成 sf/sd に)・[§84.21](developer/084.md)(test/berode の台帳を同じ実行の行の合算で読む。np = 2 の判定 (8) の誤り)・[§119](developer/119.md)(混合粒径の段 1 の実装)・[§120](developer/120.md)(例題 joganji_flume)・[§121](developer/121.md)(芦田・道上の有効掃流力 f_taupart = 2)・[§122](developer/122.md)(混合粒径の段 2a: 浮遊砂の結合・組成からの D84)・[§123](developer/123.md)(混合粒径の段 2b: 崩落・クリープ・沿岸漂砂)・[§126](developer/126.md)(雪崩の例題と設定の型の見直し: キャリアの授受・限界水深・連行の与え方)・[§129](developer/129.md)(Hungr の連行則 f_dbed = 5・連行する流動深の下限・取り込んだ質量の運動量 f_dbmom)・[§130](developer/130.md)(沢の向きへの依存の原因と修正、横断方向の応力の試作)・[§136](developer/136.md)(f_slide_noflow の既定を 1 に、1 の判定をそれまでの 2 に)・[§139](developer/139.md)(混合粒径の段 2c-1: 土石流との併用)・[§140](developer/140.md)(例題 debris_fan_flume。土石流扇状地の水路実験との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§142](developer/142.md)(高橋・中川則の堆積の式が非正規化数の濃度でオーバーフローする不具合の修正)・[§142.6](developer/142.md)(板倉・岸の浮遊砂の式の同じ型の不具合の修正)・[§143](developer/143.md)(混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel)・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam の f_dbsel のケース)・[§148.4](developer/148.md)(家屋の空隙率のセルの掃流砂の通過率と交換の換算。検定 test/gvsed)・[§150](developer/150.md)(例題 debris_dam を形成と決壊の続けた計算に組み直す)・[§152](developer/152.md)(掃流砂の 3 件: 安息角崩落の台帳・上り段差の掃流力の上限・辺の水の流量に沿う配分 fluv_route)・[§153](developer/153.md)(例題 reservoir_sediment。貯水池の堆砂と排砂)・[§85](developer/085.md)(河口デルタ)・[§86](developer/086.md)(石灰岩の溶食)・[§89](developer/089.md)(山地渓流)・[§92](developer/092.md)・[§96](developer/096.md)・[§101](developer/101.md)
+- 記録: [§19](developer/019.md)・[§19.14](developer/019.md)(test/suspend の平衡の判定の τ* に斜面に沿うせん断の倍率を入れる)・[§28](developer/028.md)(土石流・地滑り)・[§28.25](developer/028.md)(test/debris の判定 (3) の言い方を、勾配が緩む列 30 以降の堆積・到達に)・[§28.26](developer/028.md)(test/curvature の項目 3・4 で、ODE を計算と同じセル中心で取る)・[§28.27](developer/028.md)(test/volcano の構成 1 を既定の 8 方向で回す)・[§32](developer/032.md)(長期地形変動)・[§48](developer/048.md)(乾式斜面侵食)・[§48.9](developer/048.md)(同じ更新で斜面崩壊が流動化させたセルの岩盤を f_splash が削る不具合の修正)・[§48.10](developer/048.md)(test/splashslide の判定 (1)(2) を初めの崖面帯の列で取る)・[§48.11](developer/048.md)(test/splashsat・splashstrata の Run.sh で解析検証を回す)・[§48.12](developer/048.md)(test/splash の Run.sh で侵食深を判定する)・[§61](developer/061.md)(動く底層)・[§61.11](developer/061.md)(test/bedslide の判定 tsunami (4) を 5 s ごとの出力で見る)・[§62](developer/062.md)・[§84](developer/084.md)(蛇行・河岸侵食)・[§84.19](developer/084.md)(混合粒径を範囲を限って採る)・[§84.20](developer/084.md)(細粒分の帳簿の利用可能率を、薄い土層では組成 sf/sd に)・[§84.21](developer/084.md)(test/berode の台帳を同じ実行の行の合算で読む。np = 2 の判定 (8) の誤り)・[§119](developer/119.md)(混合粒径の段 1 の実装)・[§120](developer/120.md)(例題 joganji_flume)・[§121](developer/121.md)(芦田・道上の有効掃流力 f_taupart = 2)・[§122](developer/122.md)(混合粒径の段 2a: 浮遊砂の結合・組成からの D84)・[§123](developer/123.md)(混合粒径の段 2b: 崩落・クリープ・沿岸漂砂)・[§126](developer/126.md)(雪崩の例題と設定の型の見直し: キャリアの授受・限界水深・連行の与え方)・[§129](developer/129.md)(Hungr の連行則 f_dbed = 5・連行する流動深の下限・取り込んだ質量の運動量 f_dbmom)・[§130](developer/130.md)(沢の向きへの依存の原因と修正、横断方向の応力の試作)・[§136](developer/136.md)(f_slide_noflow の既定を 1 に、1 の判定をそれまでの 2 に)・[§139](developer/139.md)(混合粒径の段 2c-1: 土石流との併用)・[§140](developer/140.md)(例題 debris_fan_flume。土石流扇状地の水路実験との比較・[§141](developer/141.md)(例題 debris_dam の粒度の幅を持つ堤体))・[§142](developer/142.md)(高橋・中川則の堆積の式が非正規化数の濃度でオーバーフローする不具合の修正)・[§142.6](developer/142.md)(板倉・岸の浮遊砂の式の同じ型の不具合の修正)・[§143](developer/143.md)(混合粒径の段 2c-4: 土石流の式の侵食を動ける粒径階に限る選択子 f_dbsel)・[§144](developer/144.md)(例題 debris_fan_flume・debris_dam の f_dbsel のケース)・[§148.4](developer/148.md)(家屋の空隙率のセルの掃流砂の通過率と交換の換算。検定 test/gvsed)・[§150](developer/150.md)(例題 debris_dam を形成と決壊の続けた計算に組み直す)・[§152](developer/152.md)(掃流砂の 3 件: 安息角崩落の台帳・上り段差の掃流力の上限・辺の水の流量に沿う配分 fluv_route)・[§153](developer/153.md)(例題 reservoir_sediment。貯水池の堆砂と排砂)・[§85](developer/085.md)(河口デルタ)・[§86](developer/086.md)(石灰岩の溶食)・[§89](developer/089.md)(山地渓流)・[§92](developer/092.md)・[§96](developer/096.md)・[§101](developer/101.md)・[§167.3](developer/167.md)(平衡濃度給砂の係数をインスタンスごとの t_boundary へ)・[§170](developer/170.md)(掃流砂のループ 1 の写し 6 本を分岐に戻す。ループ 1 を持つ手続きは単一粒径の calc_fluvial と混合粒径の calc_fluvial_bmix の 2 本)
 
 ### 流木
 
@@ -136,7 +137,7 @@
 ### 沿岸の波浪場
 
 - 現行: [沿岸の波浪場](users_guide/wavefield.md)・[沿岸の波浪場の解説](users_guide/wavefield_models.md)。設計の正本は docs/wavefield_plan.md
-- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)
+- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)・[§170.3](developer/170.md)(波浪場の掃流砂の写しを本体の分岐へ)・[§170.4](developer/170.md)(波浪場の掃流砂と岩盤下刻の併用を初期化で止める)
 
 ### 規定底面運動
 
@@ -161,7 +162,7 @@
 ### ネスティング
 
 - 現行: [ネスティング(多段格子)](users_guide/nest.md)・[ネスティングの解説](users_guide/nest_models.md)。設計の正本は docs/nesting_plan.md
-- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)
+- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)・[§167.3](developer/167.md)(複数インスタンスで平衡濃度給砂の係数が最後に初期化した格子の値になる誤りの修正)・[§167.4](developer/167.md)(モジュール変数の台帳の検査を CI へ)・[§171.3](developer/171.md)(m_ffactor の状態を opt%ff へ移し、B 群から外す)
 
 ### BMI(外部連携)
 
@@ -345,3 +346,8 @@
 - [§164](developer/164.md) 非静水圧補正の補正段の並列ループの private 漏れ: 底面勾配項(f_nh_slope = 1)の複数スレッドの計算が実行ごとに変わっていた原因と、「ソルバの reduction の順序」としていた説明の訂正(2026-12-04。利用者の選択「全て推奨で進めてください」。バグ修正。1 スレッドの結果は変わらない)
 - [§165](developer/165.md) 1 層非静水圧補正が省いている鉛直加速度の移流の分: 流れの上の波の分散関係・振幅の大きい波の速さ・波状段波の先頭の波への現れ方と、時間刻みに比例する振幅の変化、移流の分を入れるフラグ `f_nh_advection`(2026-12-04。利用者の質問「段波の問題と砕波スイッチの問題を解決できないか。1 層非静水圧補正では無理か」「位相が大きく遅れるのは何故でしょうね」と選択「全て推奨で進めてください」。§165.0〜165.6 は文書と検定の訂正で、計算は変わらない。§165.7〜165.9 は新しいフラグで、無効時はビット一致)
 - [§166](developer/166.md) 時間中心のフラグ `f_time_center`: 移流項と連続式のエッジ水深を半ステップ先の値にして、時間刻みに比例する振幅の変化をなくす(2026-12-05。利用者の指示「時間 1 次精度を直す案を進めてください」「全て進めてください」。新しいフラグで、無効時はビット一致)
+- [§167](developer/167.md) リファクタリングの進め方の調査と決定、段 0(検査の抜けの修理): Makefile の依存行とモジュール変数の台帳の検査を CI に入れ、浮遊砂の平衡濃度式の係数を t_boundary へ移す(2026-12-14。利用者の指示「推奨で進めてください」。単一格子の結果は変わらない)
+- [§168](developer/168.md) リファクタリングの段 2: OpenMP の parallel 構文 297 か所に default(none) を書いて共有する変数を shared に明示し、検査 omp を CI に入れる(2026-12-14。利用者の指示「推奨で進めてください」。等価な変更で、計算結果は変わらない)
+- [§169](developer/169.md) リファクタリングの段 1(案 A): 基準ビルドを厳密な浮動小数点のビルドへ移す。手順 (1) 最適化の切り替え OPT とスタンプ、手順 (2) reference の差の一覧、手順 (3) 既定の切り替え・reference の作り直し・照合の許容の削除、手順 (4) CI と規約の文書、手順 (5) チュートリアルの回し直し(例題は回し直していない)(2026-12-14。利用者の指示「段1を案Aで進めてください」「手順(3)に進めてください」。既定のビルドは strict、reference は strict の逐次の結果、照合は完全一致)
+- [§170](developer/170.md) リファクタリングの段 3: 掃流砂の calc_fluvial の写し 6 本を分岐に戻し(等価変換 4 手)、波浪場の掃流砂と岩盤下刻の併用を初期化で止め、水田の区画と有効掃流力・混合粒径の掃流砂の併用の停止を外す(挙動変更 2 件)(2026-12-15。利用者の指示「段3を案Bで実装」)
+- [§171](developer/171.md) リファクタリングの段 4: m_swflow_enc.f90 のスカラー輸送と保存・復元を submodule へ移し、m_ffactor の状態を型 t_ffactor にし(等価変換 2 手)、-Ofast を理由にした注 17 件の文を直す(2026-12-15。利用者の指示「段 4 を案 A で実装」)

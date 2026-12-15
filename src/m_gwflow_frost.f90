@@ -138,7 +138,8 @@ subroutine gwflow_frost_calc(fro, p, g, s, mt, dts)
   ! 評価時刻の気温をセット(collective。全ランク同一判定で呼ぶ)
   call meteo_temp_set(mt, p, g, s%t)
 
-  !$omp parallel do schedule(static) private(i, j, tc, df, fi)
+  !$omp parallel do schedule(static) private(i, j, tc, df, fi) &
+  !$omp   default(none) shared(dcp, g, mt, s, fro, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

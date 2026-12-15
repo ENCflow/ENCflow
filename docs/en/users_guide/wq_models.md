@@ -11,7 +11,7 @@ infiltration and transport through groundwater, surface buildup and
 washoff, reservoirs, sewer surcharge, horizontal mixing, and concentration
 by evaporation with precipitation and dissolution. The implementation is in
 `src/m_wq.f90` (sources, vertical exchange, ledger), with the transport in
-`src/m_swflow_enc.f90` (`advect_scalar`) and `src/m_gwflow_lateral.f90`
+`src/m_swflow_enc_scalar.f90` (`advect_scalar`) and `src/m_gwflow_lateral.f90`
 (accompanying transport underground); the design history is in
 developer.md §30, §145 and docs/wq_metal_plan.md.
 

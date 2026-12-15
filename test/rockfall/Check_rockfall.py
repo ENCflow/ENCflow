@@ -8,8 +8,9 @@
 #   使い方: Check_rockfall.py <savedir> [<resdir>] [rc=<窓の半径 m>] [sea=<Screen ログ>] [face=1]
 #                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>]
 #     bed=<savedir>(基岩版 rf_bedrock = 1。sd0 = 0)は (4) を (4') max|sd − ht| < TOL_HT(落下物
-#     だけが sd = 崖錐)に置き換え、(8) z が基準(sd0 = 20 m の param.txt の save)と一致(厳密数学
-#     -O2 では 0、-Ofast では式形の違いによる縮約で最終桁 2e-15 が出るので TOL_Z = 1e-12 を許す)、を加える
+#     だけが sd = 崖錐)に置き換え、(8) z が基準(sd0 = 20 m の param.txt の save)と一致(既定の
+#     ビルド OPT = strict では 0、-Ofast のビルド OPT = fast では式形の違いによる縮約で最終桁 2e-15 が
+#     出るので TOL_Z = 1e-12 を許す)、を加える
 #     sea を与えると海セル版: (1) は「陸の体積減少 = 台帳 vsea(海へ排出)」、
 #     (5) 海セルの z は不変、を検定する(zinit_sea.txt / sw_sea.txt を使う)
 #     rc を与えると (2) は「安息角より急なエッジを持つセルの、窓(半幅 nint(rc) セルの正方形)内の

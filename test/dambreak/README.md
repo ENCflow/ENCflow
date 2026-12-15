@@ -125,8 +125,8 @@ MUSCL で再構成して van Leer の限定器[^vanleer79]をかけます。式�
 除いて一致すること。違えば、比べられないとして SKIP します(終了コード 2)。
 
 **2. Log.txt が一致すること。** バイト一致なら合格(identical)です。そうでなければ、行の数と各行の語の数が
-同じで、第 4 列(Runge。適応的ルンゲ・クッタの適用率)を除くすべての語が次を満たすこと。数値の語(末尾の %
-を除く)は、印字の最終桁 1 つ分 $`q`$(2 つの値の細かい方)を単位にした差 $`n_q`$ が 0(逐次の既定 `ULP=0`)。
+同じで、すべての語が次を満たすこと。数値の語(末尾の % を除く)は、印字の最終桁 1 つ分 $`q`$(2 つの値の
+細かい方)を単位にした差 $`n_q`$ が 0(`ULP=0`・`RTOL=0`。印字のすべての桁が一致する)。
 文字の語(時刻 `0:00:01.00` など)は同じ文字列。
 
 ```math
@@ -135,8 +135,7 @@ n_q = \left\lfloor \frac{\lvert a - b \rvert}{q} + 0.5 \right\rfloor \le 0
 
 $`a`$, $`b`$ は reference と今回の値です。
 
-**MPI。** `./Run_MPI.sh N` は N ランクで回し、同じ reference と、最終桁 1 つ分までの差を許す規則(`ULP=1`、
-第 4 列を除く)で比べます。
+**MPI。** `./Run_MPI.sh N` は N ランクで回し、同じ reference と同じ規則で比べます。
 
 **解析解との比較(表示だけ)。** 判定のあと、`Run.sh` は `Check_stoker.py` で t = 30 s の中央の行(北から 101 行目)を
 解析解と比べて表示します。合否には入れません。段波の位置は、数値解の水深が $`(h_m + h_r)/2`$ を下流側から
@@ -150,7 +149,8 @@ $`a`$, $`b`$ は reference と今回の値です。
 ![結果: t = 30 s の中央の行の水深と流速](figs/profile.png)
 
 **図 2** (a) t = 30 s の中央の行の水深。黒が Stoker の解析解です。(b) 流速。(c) 段波の付近の拡大。破線
-(振り替え 2)は、同じスキームの実線と重なります。(d) 判定 2 の差(列ごとの最大)。灰色の帯が許容です。
+(振り替え 2)は、同じスキームの実線と重なります。(d) 判定 2 の差(Runge を含む列ごとの最大)。灰色の帯が許容
+(差 0 だけ)です。
 
 | 構成 | 段波の位置 | $`h_m`$ | $`u_m`$ | 越え高さ | L1(h) | L1(u) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -271,7 +271,7 @@ python3 Fig.py            # 図 1〜3 を figs/ に描く(英語版は python3 F
 | `param_scheme1.txt`・`param_scheme3.txt`・`param_dyn_s1.txt`・`param_dyn_s3.txt` | スキームと振り替えを変えた構成 |
 | `Make_incised.py` | 1 セル幅・2 セル幅の水路の地形 `z_*.txt`・マスク `mask_*.txt`・パラメータ 48 個を作る |
 | `Check_stoker.py` | 中央の行を解析解と比べて表示し、`result/stoker.csv`(x、数値解と解析解の h・u)を書く。`RESDIR`・`PARAM` で結果とパラメータを選ぶ |
-| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較(`SKIPCOLS=4`)、続けて `Check_stoker.py` |
+| `Run.sh`・`Run_MPI.sh` | 実行と reference との比較、続けて `Check_stoker.py` |
 | `reference/` | 比べる基準の `Log.txt` と `param.txt`(`env/` は作った環境の記録) |
 | `Plot_dambreak.py`・`Plot_dambreak.plt` | `stoker.csv` から水深・流速を解析解と重ねる簡易の図(matplotlib・gnuplot) |
 | `Fig.py` | 図 1〜3 |

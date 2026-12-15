@@ -11,7 +11,7 @@ compared with the speed of a solitary wave of the one-layer model (see Theory) a
 $`c = \sqrt{g(H+a)}`$, and the profile after 60 s with the initial profile. The model equations are in
 [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md).
 
-The serial run matches the reference in 61 rows to every digit, apart from the Runge column, which is not compared.
+The serial run matches the reference in all 61 rows and all columns (the Runge column included), to every digit.
 The speed of the crest is 3.2878 m/s, +0.08 % from the speed of a solitary wave of the one-layer model, 3.2852 m/s,
 and +0.14 % from $`\sqrt{g(H+a_0)}`$ = 3.2831 m/s for the initial height. The difference between the profile after 60 s
 and the initial profile is 3.3 % of the amplitude in RMS. The crest grows to 1.076 times and leaves behind it waves of
@@ -180,18 +180,17 @@ initial maximum in row 17 (0.0999 m; 0.1 % lower than a because the crest x₀ =
 
 `Run.sh` compares the numbers in `result/Log.txt` with the numbers at the same positions in `reference/Log.txt`.
 $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number. The test passes
-when every compared number satisfies the inequality below, and the non-numeric items such as the times and the
-numbers of rows and columns agree.
+when every number satisfies the condition below (ULP = 0, RTOL = 0: all printed digits agree), and the non-numeric items
+such as the times and the numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-The tolerance of 1 digit (`ULP=1`) is set by `Run.sh` even for the serial run. Column 4, Runge, is not compared
-(`SKIPCOLS=4`). If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops
-as not comparable. `Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same
-conditions. The comparison of the speed, height and profile with the theory is not part of the judgement (it is seen
-with `Solitary.py` and `Fig.py`).
+If `param.txt` differs from `reference/param.txt` (apart from comments and blanks), the comparison stops as not comparable.
+`Run_MPI.sh N` compares a run with N ranks (default 2) with the same serial reference under the same conditions. The
+comparison of the speed, height and profile with the theory is not part of the judgement (it is seen with `Solitary.py`
+and `Fig.py`).
 
 ## Results
 
@@ -203,12 +202,12 @@ the crest displacement, and the dotted line is a solitary wave of the one-layer 
 ($`k^2 = a/H^3`$). The yellow band is the interval of the RMS difference of the profile, the grey band the interval of
 the trailing wave. (c) Crest height. The line is `h_max` of `Log.txt` (every 1 s), circles are row 17 and squares a
 row next to the wall (every 5 s). (d) Departure of the crest position from the position travelling at the theoretical
-speed. (e) The judged values: the largest difference from the reference in each column of `Log.txt` (in last printed
-digits). The grey band is the tolerance; open circles are columns not compared.
+speed. (e) The judged values: the largest difference from the reference in each column of `Log.txt`, Runge included
+(in last printed digits). The grey band is the tolerance (a difference of 0 only).
 
 | Quantity | This run | Compared with | Difference |
 |---|---:|---:|---:|
-| Difference of `Log.txt` from the reference | 0 digits (61 rows; the Runge column, not compared, differs by 1 digit in 7 rows) | tolerance 1 digit | pass (`PASS: result/Log.txt (within tolerance)`) |
+| Difference of `Log.txt` from the reference | 0 digits (61 rows, all columns) | tolerance 0 digits | pass (`PASS: result/Log.txt (identical)`) |
 | Crest speed $`c_{\rm fit}`$ | 3.2878 m/s | solitary wave of the one-layer model, $`c_{1L}`$ ($`\bar a`$ = 1.051 $`a_0`$) = 3.2852 m/s | +0.08 % |
 | same | 3.2878 m/s | $`\sqrt{g(H + a_0)}`$ = 3.2831 m/s | +0.14 % |
 | Crest height at 60 s $`a/a_0`$ | 1.076 (1.057 with half the time step) | leading solitary wave of the one-layer KdV 1.094 | −1.6 % (−3.4 %) |
@@ -375,7 +374,7 @@ the formula with the advective terms).
 
 ```
 make
-./Run.sh            # serial (CPU about 4 min with 1 thread); compares Log.txt with the reference (ULP = 1, Runge column excluded)
+./Run.sh            # serial (CPU about 4 min with 1 thread); compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2      # MPI (2 ranks)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ./encflow param_h.txt && ./encflow param_a.txt   # configurations outside Run.sh (not judged; CPU about 3 and 4 min)

@@ -1,17 +1,14 @@
 #!/bin/bash
 # timecenter: MPI 実行 + 回帰テスト + 検定(時間中心 f_time_center = 1。developer.md §166)
 #   ./Run_MPI.sh [ランク数] [-u]
-# 逐次 reference との比較は、Run.sh と同じファイルを ULP=1(印字の最終桁 1 つ分まで。Run.sh の注)で行う。
-# reference を作ったマシンでは ULP=0 ./Run_MPI.sh でビット比較できる(CLAUDE.md 検証規律)。検定は Run.sh と
+# 逐次 reference との比較は、Run.sh と同じファイルを ULP=0 で行う(CLAUDE.md 検証規律)。検定は Run.sh と
 # 同じものを同じランク数で回し(不正な設定の停止は逐次だけ)、構成 dam と構成 wave の tc は N ランクと
 # 1 ランク(同じ実行ファイル)をバイト比較する。構成 wave は 8 行なので、2 行/ランクの制約から np <= 4。
 # np = 2・4 では、帯の境が貯水池・堤体の開口・丘を横切る
 sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_init.py" || exit 1
 export FILES="Log.txt probes/probe0001.csv probes/probe0002.csv probes/probe0003.csv probes/probe0004.csv probes/probe0005.csv probes/probe0006.csv"
-export ULP=${ULP:-1}   # 印字の最終桁 1 つ分まで(上の注)
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_timecenter: dam"

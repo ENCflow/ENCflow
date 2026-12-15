@@ -6,8 +6,6 @@
 # 掃引解との一致、斜めの壁の遮断)。param_aligned.txt(格子の軸に揃った単一方向)は
 # Check_wfshadow.py aligned(陰の縁が厳密に鋭い)の検定のみ(reference 非依存)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-"Log.txt wavefield.csv Wh0001.txt"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

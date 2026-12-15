@@ -6,9 +6,7 @@
 # 1 ランクをバイト比較する
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt structures/culvert0001.csv structures/culvert0002.csv"
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_floors: result"

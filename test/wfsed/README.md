@@ -11,7 +11,7 @@
 組み立てた式との相対差は、平衡濃度 4.9e-7、掃流砂 1.5e-7、岸向きの速度 4.8e-7、底面の乱れ 1.1e-5(最大との比)で、どれも
 単精度の出力の丸めの規模です。勾配 1/80 の海浜の沿岸漂砂は 4.31e-2 m³/s(北向き。96 % が浮遊砂)で、CERC
 (Komar & Inman 1970)の 1.56 倍です。高波浪では岸沖の輸送が沖向きに、低波浪では砕波帯より沖で岸向きになり、閉じた海盆の
-土砂の総量は総量の 8.5e-14 まで保存されます。
+土砂の総量は総量の 8.3e-14 まで保存されます。
 
 ## 構成
 
@@ -37,7 +37,7 @@
 | 初期 | 静水(水位 0)、浮遊砂 0 |
 | 計算時間 | 3600 s。判定は最終出力(`*9998.bil`)と保存(`state.dat`)を使う |
 
-構成(パラメータのファイル)は 15 本です(判定の項目の番号は判定の節のもの)。
+構成(パラメータのファイル)は 16 本です(判定の項目の番号は判定の節のもの)。
 
 | 構成 | 基本との違い | 判定の項目 |
 |---|---|---|
@@ -49,7 +49,7 @@
 | calm | $`H_{m0}`$ = 0.6 m・T = 12 s・0°。1800 s | 7 |
 | turb | 砕波の乱れによる攪拌 `f_wfsed_turb = 1` | 8 |
 | rt1 → rt2 | 基本を 1530 s(波浪場の 60 s ごとの更新の途中)で保存し、復元して 3600 s まで | 9 |
-| bad1〜bad6 | 不正な設定(判定の節) | 10 |
+| bad1〜bad7 | 不正な設定(判定の節) | 10 |
 
 ## 理論
 
@@ -155,12 +155,11 @@ Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{
 1 始まりで書きます(`Check_wfsed.py` の表示の i は beach・asym・shore が 0 始まりで 1 小さく、turb は 1 始まり)。
 
 **1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`Z9998.txt`・`Hs9998.txt` の
-数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge は外す)。$`a`$ は計算、$`b`$ は reference、
+数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge を含む全列)。$`a`$ は計算、$`b`$ は reference、
 $`q`$ は印字の最終桁です。`param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
 
 ```math
-\lvert a - b\rvert \le 10^{-6}\max(\lvert a\rvert, \lvert b\rvert)
-\quad\text{または}\quad \mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{\lvert a - b\rvert}{q}\right) = 0
 ```
 
 **2. 攪拌**(stir)。全セル(960)で、モデルの Wu から組み立てた $`c_n`$(流れなしなので $`\tau_{*c} = 0`$、$`\tau_{*max} = \tau_{*w}`$、
@@ -220,9 +219,9 @@ i(\max k_b) > i(\max D_b),\quad
 **9. 再開**(`Run.sh`)。rt1 → rt2 の `save_rt/` の `state.dat`・`swflow_enc.dat`・`wavefield.dat`(土砂への書き出しを含む)と、
 `result_rt2/` の `Z9998.bil`・`Hs9998.bil`・`Qby9998.bil`・`Qsy9998.bil` が、通し計算(`save_all/`・`result/`)とバイト単位で一致する。
 
-**10. 不正な設定**(`Run.sh`)。次の 6 本が、それぞれの表示で止まる: `fn_wavefield` なし(bad1)、fn_wave の沿岸漂砂と同時(bad2)、
+**10. 不正な設定**(`Run.sh`)。次の 7 本が、それぞれの表示で止まる: `fn_wavefield` なし(bad1)、fn_wave の沿岸漂砂と同時(bad2)、
 `f_wfsed = 2`(bad3)、`f_wavefield = 0`(bad4)、`f_wfsed = 0` で `f_wfsed_turb = 1`(bad5)、`wf_flow = 2` と fn_wave の沿岸漂砂を
-同時(bad6)。
+同時(bad6)、岩盤下刻 `f_rockinc = 1` と同時(bad7)。
 
 ## 結果
 
@@ -243,18 +242,18 @@ CERC、乱れありとの比(灰色の帯は許容)。(c) 岸沖の輸送(岸向
 
 | 構成 | 量 | 値 | 許容 |
 |---|---|---|---|
-| 基本 | reference との比較(3 ファイル) | 全桁が一致 | 最終桁 1 つ・相対 1e-6 |
+| 基本 | reference との比較(3 ファイル) | 全桁が一致 | 差 0(ULP = 0・RTOL = 0) |
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / 計算の C(中央のセル) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
-| stir | 濃度の相対差の最大 / 総量の保存 | 4.9e-7 / 3.2e-12 | 1e-5 / 1e-10 |
+| stir | 濃度の相対差の最大 / 総量の保存 | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
 | bed | U / h / 平均波向 / $`q_b`$(中央のセル) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
-| bed | 流砂量の相対差 / 向きの差 / 波による増加 | 1.5e-7 / 4.5e-15 rad / 2.24 倍以上 | 1e-5 / 1e-5 rad / > 1.5 倍 |
+| bed | 流砂量の相対差 / 向きの差 / 波による増加 | 1.5e-7 / 2.5e-15 rad / 2.24 倍以上 | 1e-5 / 1e-5 rad / > 1.5 倍 |
 | 基本 | 沿岸漂砂の総量(掃流砂 + 浮遊砂) | −1.5563e-3 + −4.1558e-2 = −4.3114e-2 m³/s | 全行 < 0 |
 | 基本 | 砕波帯 / $`D_b`$ の最大 / ピーク | i = 87〜110 / i = 98 / i = 96 | ピークが砕波帯 |
 | 基本 | 沖(i < 82)の最大 ÷ ピーク | 2.66e-6 ÷ 3.75e-4 m²/s(0.71 %) | 5 % |
 | 基本 | 行の総量の差 / 地形の変化の行の差 | 8.0e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
 | 基本 | 砕波点 i = 90 の $`H_{rms}`$ / h / $`\alpha_b`$ → $`Q_{CERC}`$ / 比 | 0.835 m / 2.549 m / 8.56° → 2.7614e-2 m³/s / 1.56 | 0.2〜5 |
 | 基本 | 砕波帯の岸沖の輸送の和 / 最大の堆積・侵食 | −1.26e-3 m²/s / +0.0015 m(i = 92)・−0.0058 m(i = 103) | < 0 / 堆積が沖 |
-| closed | 地形の変化の最大 / 総量の保存 | 0.0060 m / 8.5e-14 | > 1e-3 m / 1e-10 |
+| closed | 地形の変化の最大 / 総量の保存 | 0.0060 m / 8.3e-14 | > 1e-3 m / 1e-10 |
 | asym | 相対差の最大(872 セル)/ $`u_a`$ の最大 | 4.8e-7 / 0.0609 m/s(i = 97、h = 1.690 m) | 2e-4 / — |
 | storm | i = 21〜111 の $`q_x`$ の最大 | −4.12e-6 m²/s | < 0 |
 | calm | i = 47〜90(44 セル)の $`q_x`$ の最小(砕波帯は i ≥ 95) | 8.38e-8 m²/s | > 0 |
@@ -299,9 +298,7 @@ CERC、乱れありとの比(灰色の帯は許容)。(c) 岸沖の輸送(岸向
   少なくなります(developer.md §68.41。偏りの原因と対策は未解決)。この検定は既定のまま回します。
 - 側方 Neumann の境界面では移流項の既定の値の組み合わせが効かないので、岸沿いに一様なはずの量にごく小さな行の差が出ます
   (沿岸漂砂の行の総量で 8.0e-6、地形の変化で 3.5e-6 m。[移流項のスキーム](../../docs/users_guide/advection.md) §4.4)。
-- reference を作ったマシンと CPU が違うと、`-march=native` のベクトル化の差で最終桁がずれ、波と流れの双方向の連成で `Log.txt` の S が
-  相対 1e-7 程度変わります。比較の許容(印字の最終桁 1 つか相対 1e-6)と `wavefield.csv` を比べない理由はこのためです
-  (developer.md §90.18)。
+- `wavefield.csv` は reference と比べません。この検定の判定も `wavefield.csv` を使わないので、その内容(波の台帳)は確かめません。
 
 ## 実行
 
@@ -312,17 +309,16 @@ make
 python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-合否は、reference との比較(項目 1)と `Check_wfsed.py`(項目 2〜8)、`Run.sh` の中の比較(項目 9・10)で決めます。同じマシンでは
-`ULP=0 RTOL=0 FILES="Log.txt wavefield.csv Z9998.txt Hs9998.txt" ./Run.sh` でビット単位で比べられます。`Run_MPI.sh` は、基本を逐次の
-reference と同じ許容で比べ、stir・bed・closed・storm・calm・turb と再開を N ランクで回して同じ判定を行い、stir・bed・closed・turb の
-分布(Z・H・u・Hs の `*9998.bil`)を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、人間が結果を確かめてから
-`./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に逐次・MPI(np = 1・2・4)・
-`-fcheck=all` のビルドで回します。
+合否は、reference との比較(項目 1)と `Check_wfsed.py`(項目 2〜8)、`Run.sh` の中の比較(項目 9・10)で決めます。`Run_MPI.sh` は、
+基本を逐次の reference と同じ規則で比べ、stir・bed・closed・storm・calm・turb と再開を N ランクで回して同じ判定を行い、
+stir・bed・closed・turb の分布(Z・H・u・Hs の `*9998.bil`)を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、
+人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に
+逐次・MPI(np = 1・2・4)・`-fcheck=all` のビルドで回します。
 
 | ファイル | 内容 |
 |---|---|
 | `make_z.py` | 地形 `z.txt` の生成(test/wfcurrent の写しで `z_rot.txt` も書くが、このケースは使わない。入力はコミット済み) |
-| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(15 本) |
+| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(16 本) |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜10) |
 | `Check_wfsed.py` | 判定(項目 2〜8。標準ライブラリだけ) |
 | `reference/` | 比べる相手の `Log.txt`・`Z9998.txt`・`Hs9998.txt`・`param.txt` と、ビルドの記録(`env/`) |
@@ -336,7 +332,7 @@ reference と同じ許容で比べ、stir・bed・closed・storm・calm・turb �
 - [土砂の解説](../../docs/users_guide/sediment.md#4-浮遊砂f_suspend) §4 — 浮遊砂の交換と平衡濃度・沈降速度
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方 Neumann の境界面と移流項の既定
 - developer.md §90.9(側方 Neumann の辺の土砂)・§90.10・§90.11(段 W4・W5 の実装と検証)・§90.14(砕波の乱れによる攪拌)・
-  §90.18(CPU の違いによる最終桁)・§90.23(Ruessink ら 2012 の照合)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
+  §90.23(Ruessink ら 2012 の照合)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
 - [test/wfcurrent](../wfcurrent/README.md)(同じ海浜の沿岸流)・[test/wfswash](../wfswash/README.md)(遡上域の輸送)・
   [test/suspend](../suspend/README.md)(浮遊砂の平衡濃度と保存)
 

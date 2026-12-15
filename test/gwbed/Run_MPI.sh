@@ -7,9 +7,7 @@
 # 行い、同じバイナリの np = 1 と Log.txt(Runge 列を除く)をバイト比較する
 # (np = 4 では帯の境が河道と堤内地の間のエッジを横切る)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=6
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_gwbed.py gain result || exit 1

@@ -1,8 +1,8 @@
-date      : 2026-11-21 05:13:51
+date      : 2026-12-14 09:40:53
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/chichibu_cond
 exe       : /home/user/ENCflow/bin/encflow
-mode      : serial__double
+mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f72e3a00000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007efcefe00000)

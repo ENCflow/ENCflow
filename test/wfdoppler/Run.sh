@@ -10,8 +10,6 @@
 # wavefield.dat・最終分布でバイト一致すること、param_bad(f_wf_current = 2)が停止することを
 # 確かめる
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-"Log.txt wavefield.csv Wh9998.txt u9998.txt"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

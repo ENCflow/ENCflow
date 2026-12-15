@@ -43,12 +43,14 @@ ALLOWED = {
     "m_main.f90": {"encs": "X", "enc": "X", "ninst": "X", "kcur": "X", "nest": "X"},
     # list_* の namelist 作業配列(読み込み時の一時領域。読んだ直後に型へ写す)
     "list_boundary.f90": {"src_cell": "X", "src_val": "X", "stage_cell": "X", "stage_val": "X",
-                          "inflow_cell": "X", "inflow_val": "X", "inflow_cs": "X", "inflow_qs": "X"},
+                          "inflow_cell": "X", "inflow_val": "X", "inflow_cs": "X", "inflow_qs": "X",
+                          "inflow_qb": "X", "inflow_cs_eq": "X", "inflow_cs_fac": "X"},
     "list_lavaflow.f90": {"lv_cell": "X", "lv_val": "X"},
     "list_structure.f90": {"pump_in_cell": "X", "pump_out_cell": "X", "pump_rule": "X",
                            "culv_in_cell": "X", "culv_out_cell": "X", "culv_gate_rule": "X",
                            "div_in_cell": "X", "div_out_cell": "X", "div_rule": "X",
-                           "dam_in_cell": "X", "dam_out_cell": "X", "dam_hv": "X", "dam_hq_rule": "X"},
+                           "dam_in_cell": "X", "dam_out_cell": "X", "dam_hv": "X", "dam_hq_rule": "X",
+                           "dam_qout_val": "X", "dam_h_val": "X"},
     # gwflow 族の私有状態(gwb, ga, glt, lay1, gl2, gwc, gp, fro)は Phase 0b で
     # t_gwflow の成分へ。残るのは namelist 読み込みの静的作業配列(X)のみ
     "m_gwflow_pump.f90": {"gwp_cell": "X", "gwp_val": "X"},
@@ -59,8 +61,6 @@ ALLOWED = {
     # B 群(m_swflow_enc 本体は変数が多いので未記載は B。submodule の私有状態
     # tx_mod, td_mod, nh_mod, f_bc_side.. は Phase 0c で親モジュールへ移した)
     "m_swflow_enc.f90": {"*": "B", "enc_ctx": "X"},
-    "m_ffactor.f90": {"powf": "B", "ff_nn": "B", "ff_h": "B", "ff_f": "B", "ff_a0": "B", "ff_a1": "B",
-                      "p_ffactor": "B", "ff_ctx": "X"},
     # STG(凍結。ネスト非対応で par_stop)
     "m_swflow_stg.f90": "X",
 }

@@ -11,7 +11,7 @@ roughness slows the flow, suspended sediment settles) are judged by comparison w
 by inequalities. The equations are in "Fixation" of the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
-The degree of fixation of the dry bar and banks at 10 minutes matches the analytic value 0.811124 within 3.8e-14 in the
+The degree of fixation of the dry bar and banks at 10 minutes matches the analytic value 0.811124 within 4.0e-14 in the
 saved values, and the decay of the submerged bar matches the analytic solution within a relative 6.4e-13. During the
 20 minutes of the flood, the bar without fixation loses 6.5 mm on average, and the bar fixed with c_τ = 100 is not eroded
 in a single cell.
@@ -221,7 +221,7 @@ reach, and the grey band marks the rows of the bar.
 
 | Criterion | Quantity | Value | Bound | Result |
 |---|---|---|---|---|
-| 1 | error of $`a`$ at 10 minutes (saved / text) | 3.83e-14 / 2.44e-5 | 1e-9 / 1e-4 | pass |
+| 1 | error of $`a`$ at 10 minutes (saved / text) | 4.04e-14 / 2.44e-5 | 1e-9 / 1e-4 | pass |
 | 2 | largest $`a`$ in the channel | 0 | 0 | pass |
 | 3 | smallest Δz of the bar in on / cells below −5 mm in off | 0 / 41 cells (mean −6.5 mm) | at least 0 / at least 10 | pass |
 | 4 | cells with a = 0 in weak / largest z_ref − z | 24 / 1.977 mm | at least 1 / at most 2 mm | pass |
@@ -229,7 +229,7 @@ reach, and the grey band marks the rows of the bar.
 | 6 | Fx output and saved file of off | none | none | pass |
 | 7 | ratio of the bar speeds / section discharge | 0.237/0.480 = 0.494 / on 1.758, rough 1.716 m³/s | below 0.7 / 1.7 ± 5 % | pass |
 | 8 | smallest and mean Δz of the bar (susp_on / susp_on2) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
-| 9 | relative deviation of decay / differences in banks and channel | 6.41e-13 / 0, 0 | below 1e-3 / 0 | pass |
+| 9 | relative deviation of decay / differences in banks and channel | 6.43e-13 / 0, 0 | below 1e-3 / 0 | pass |
 | restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
 
 | Configuration | a of the bar (means at 10, 20, 30 minutes) | mean Δz of the bar (mm) | range of Δz of the bar (mm) | Δz of row 12 (mm) | Δz of row 13 (mm) |
@@ -243,7 +243,7 @@ reach, and the grey band marks the rows of the bar.
 | susp_on | 0.811, 0.838, 0.838 | +49.5 | +0.4 to +150.9 | −200.5 | +142.5 |
 | susp_on2 | 0.811, 0.838, 0.838 | +58.2 | +0.4 to +175.1 | −294.1 | +165.6 |
 
-- At 10 minutes $`a`$ matches the analytic solution within 3.8e-14 in the saved values in every cell of the bar and the
+- At 10 minutes $`a`$ matches the analytic solution within 4.0e-14 in the saved values in every cell of the bar and the
   banks; the error of 2.4e-5 in the text output is the rounding of the 4-decimal print. The banks that stay dry follow the
   analytic solution at 20 and 30 minutes too (0.964326, 0.993262). $`a`$ of the bar in on stops at 0.830–0.846, and the
   times of submersion obtained back from it are 638–673 s (while the inflow rises and just after).
@@ -295,9 +295,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 
 There is no comparison with a reference. `Check_fixation.py` and the restart comparison of `Run.sh` judge pass or fail.
 `Run.sh` copies the final states to `save_<configuration>_serial/`, and `Run_MPI.sh` also checks that the MPI
-`state.dat` and `geomorph_fixation.dat` are byte-identical to them. A computation not included in Run.sh: the saves of
-serial and MPI (np = 2, 4) runs built with strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md
-§84.6, §84.8), and np = 2, 4 are recorded as byte-identical to the serial run with the default flags too (§84.13).
+`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 8
+configurations agree). A computation not included in Run.sh: the saves of serial and MPI (np = 2, 4) runs built with
+strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md §84.6, §84.8), and np = 2, 4 are recorded as
+byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 
 | File | Contents |
 |---|---|

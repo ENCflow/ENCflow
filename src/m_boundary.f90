@@ -36,7 +36,7 @@ module m_boundary
   use m_parallel, only : par_stop, par_warn, is_root, dcp, &
                        par_allreduce_sumr, par_allreduce_maxi
   use m_util, only : itoa
-  use m_sedform, only : ceqpar, have_ceq, sed_ceq   ! 区間流入の平衡濃度給砂(§84.9)
+  use m_sedform, only : t_ceqpar, sed_ceq    ! 区間流入の平衡濃度給砂(§84.9)
   use list_boundary, only : t_list_boundary, list_boundary_read, &
                             nbsrcmax, nsrccmax, nsrcvmax
   use list_geomorph, only : nbmixmax         ! 混合粒径の粒径階の上限(区間流入の給砂の粒径階。§84.19)
@@ -47,6 +47,7 @@ module m_boundary
   public :: t_boundary
   public :: m_boundary_init
   public :: m_boundary_set_etaref
+  public :: m_boundary_set_ceq
   public :: m_boundary_ext_setup
   public :: m_boundary_dispose
   public :: m_boundary_makebdc
@@ -301,6 +302,9 @@ module m_boundary
                                            !   makebdc が毎ステップ現時刻値を書く。
                                            !   swflow_enc の advect_scalar が境界面からの
                                            !   流入の風上濃度として読む(未確保=全て清水)
+    type(t_ceqpar) :: ceqpar               ! 平衡濃度給砂(inflow_cs_eq = 1)が使う平衡濃度式の係数。geomorph の
+    logical :: have_ceq = .false.          !   浮遊砂の初期化が m_boundary_set_ceq で登録する(have_ceq = 登録済み。
+                                           !   インスタンスごとに持つ。§84.9・§167)
     integer :: nstruct = 0                 ! 内部水理構造物の数
     type(t_structure), allocatable :: struct(:)  ! 内部水理構造物(§22)
     logical :: pump_src_checked = .false.  ! 管路取水ポンプ(f_pump_src=1)の遅延検査済み
@@ -553,11 +557,11 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
     end if
     ! 浮遊砂の平衡濃度給砂(§84.9): 流入セルごとに、そのセルの無次元掃流力
     ! (geomorph の浮遊砂と同じマニング閉じ)から平衡濃度を評価し倍率を乗じる。
-    ! 乾いたセルは 0。係数は geomorph の init_suspend が m_sedform に登録済み。
+    ! 乾いたセルは 0。係数は geomorph の init_suspend が m_boundary_set_ceq で b に登録済み。
     ! 混合粒径(s%bmf がある)では、流入セルの交換層の粒径階 1 の割合も掛ける(河床からの巻き上げと
     ! 同じ = 流入が流入セルの河床と釣り合う。掛けないと割合が 1 未満のとき入口に粒径階 1 が溜まる。§123.7)
     if (b%inflow(ifl)%cs_eq > 0) then
-      if (.not. have_ceq) then
+      if (.not. b%have_ceq) then
         call par_stop("list_bound_inflow: inflow_cs_eq=1 requires suspended sediment (f_suspend=1)")
       end if
       block
@@ -572,8 +576,8 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
           b%csin(i2,j2) = 0.0
           if (s%h(i2,j2) <= p%dd) cycle
           hh = max(s%h(i2,j2), p%dv)
-          taus = g%rn(i2,j2)**2 * s%vv(i2,j2)**2 / (ceqpar%sgrav * ceqpar%d50 * hh**(1.0/3.0))
-          b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_ceq(ceqpar, taus)
+          taus = g%rn(i2,j2)**2 * s%vv(i2,j2)**2 / (b%ceqpar%sgrav * b%ceqpar%d50 * hh**(1.0/3.0))
+          b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_ceq(b%ceqpar, taus)
           if (bmx) b%csin(i2,j2) = b%csin(i2,j2) * s%bmf(i2,j2,1)
         end do
       end block
@@ -803,7 +807,23 @@ subroutine m_boundary_dispose(b)
   b%nstruct = 0
   b%pump_src_checked = .false.
   b%st_trec = -1.0_real64
+  b%ceqpar = t_ceqpar()
+  b%have_ceq = .false.
   b%initialized = .false.
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 区間流入の平衡濃度給砂(inflow_cs_eq = 1。§84.9)が使う平衡濃度式の係数を登録する。
+!   geomorph の浮遊砂の初期化(init_suspend)が、そのインスタンスの値で呼ぶ。
+!   係数はインスタンスごとに t_boundary が持つ(モジュール変数に置くと、
+!   ネスティングなどの複数インスタンスで最後に初期化した格子の値になる。§167)
+!----------------------------------------------------------------------
+subroutine m_boundary_set_ceq(b, par)
+  type(t_boundary), intent(inout) :: b
+  type(t_ceqpar), intent(in) :: par
+  b%ceqpar = par
+  b%have_ceq = .true.
 end subroutine
 
 

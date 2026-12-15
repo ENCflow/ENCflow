@@ -199,7 +199,8 @@ subroutine smooth_z(gm, g, s)
   if (gm%spl%diag > 0.0) then
     ! 9 点の核(§96): zs += τ ∇²zs(無効な近傍は自セル値で鏡像 = 寄与 0。5 点と同じ規約)
     do n = 1, gm%spl%nsm
-      !$omp parallel do schedule(static) private(i, j)
+      !$omp parallel do schedule(static) private(i, j) &
+      !$omp   default(none) shared(dcp, gm, g)
       do j = dcp%js, dcp%je
         gm%spl%zt(:, j) = gm%spl%zs(:, j)
         do i = g%wx(1,j), g%wx(2,j)
@@ -214,7 +215,8 @@ subroutine smooth_z(gm, g, s)
     return
   end if
   do n = 1, gm%spl%nsm
-    !$omp parallel do schedule(static) private(i, j, zc, ze, zw, zn, zsn)
+    !$omp parallel do schedule(static) private(i, j, zc, ze, zw, zn, zsn) &
+    !$omp   default(none) shared(dcp, gm, g, w0, wx, wy)
     do j = dcp%js, dcp%je
       gm%spl%zt(:, j) = gm%spl%zs(:, j)
       do i = g%wx(1,j), g%wx(2,j)
@@ -273,7 +275,8 @@ module subroutine eval_splash(gm, p, g, s, dts)
   pdx = allocated(s%pdfr)
 
   !$omp parallel do schedule(static) reduction(+:nclip) &
-  !$omp   private(i, j, zc, ze, zw, zn, zs, kap, sx, sy, ss, er, er0, fx, fs, kc, ke, kw, kn, ks, k, in, jn, zn8)
+  !$omp   private(i, j, zc, ze, zw, zn, zs, kap, sx, sy, ss, er, er0, fx, fs, kc, ke, kw, kn, ks, k, in, jn, zn8) &
+  !$omp   default(none) shared(dcp, gm, g, s, p, smooth, dx2i, dy2i, dd8, dxi, dyi, pdx, dts)
   do j = dcp%js, dcp%je
     gm%spl%fx(:,j) = 0.0
     do i = g%wx(1,j), g%wx(2,j)
@@ -397,7 +400,8 @@ module subroutine apply_splash(gm, g, s)
   real :: fx, cap, fxg, fht
   real :: rsum(dcp%js:dcp%je)
 
-  !$omp parallel do schedule(static) private(i, j, fx, cap, fxg, fht)
+  !$omp parallel do schedule(static) private(i, j, fx, cap, fxg, fht) &
+  !$omp   default(none) shared(dcp, rsum, g, gm, s)
   do j = dcp%js, dcp%je
     rsum(j) = 0.0
     do i = g%wx(1,j), g%wx(2,j)

@@ -127,7 +127,7 @@ after 100 s (open circles: computed; black line: exact discrete solution; dashed
 | δ of curvature ℓ = 2 m (r² = 25) | +3.269 % | +0.128 % | 5-point and 9-point PASS |
 | δ of curvature ℓ = 2 m (r² = 50) | −0.173 % (printed only) | −0.031 % | 9-point PASS |
 | symmetry difference of the 9-point stencil | − | 0.0 (all 6) | PASS |
-| relative difference of the strip amplitude ratio from the exact discrete solution (width 1 / width 3) | − | 6.0e-15 / 1.1e-14 | PASS |
+| relative difference of the strip amplitude ratio from the exact discrete solution (width 1 / width 3) | − | 6.2e-15 / 2.5e-14 | PASS |
 | largest difference of the well-resolved hill from the analytic solution | − | 7.544e-4 m | PASS |
 
 - The 9-point stencil nearly removes the grid-direction bias. For curvature (ℓ = 0, r² = 25) −8.42 % becomes −0.27 %, and

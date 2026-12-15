@@ -1,8 +1,8 @@
-date      : 2026-11-21 06:48:35
+date      : 2026-12-14 08:43:52
 host      : vm
 user      : 
 pwd       : /home/user/ENCflow/test/wfshoal
 exe       : /home/user/ENCflow/bin/encflow
-mode      : serial__double
+mode      : serial__double_strict
 modules   : (no modules)
-lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f70b3600000)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007fd0e0a00000)

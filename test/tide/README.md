@@ -138,12 +138,12 @@ u_1 = (h_2 - h_1)\sqrt{\frac{g\,(h_1 + h_2)}{2\,h_1 h_2}}
 `Run.sh` が 4 つの判定を行い、すべてを満たせば `=== tide verification PASS ===` を出して合格です。
 
 **1. 構成 1 が reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を
-`reference/Log.txt` の同じ位置の数値と比べます。4 列目(Runge)は比べません(`SKIPCOLS=4`)。$`a`$ は計算、$`b`$ は
+`reference/Log.txt` の同じ位置の数値と比べます。4 列目(Runge)を含む全列を比べます。$`a`$ は計算、$`b`$ は
 reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が
-次を満たし、時刻などの数値でない項目と行・列の数が一致すれば合格です(`ULP=1`)。
+次を満たし(印字の全桁が一致)、時刻などの数値でない項目と行・列の数が一致すれば合格です(`ULP=0`)。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
@@ -178,7 +178,7 @@ reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$
 
 | 判定 | 比べたもの | 結果 | 許容 | 合否 |
 |---|---|---|---|---|
-| 1 | 構成 1 の `Log.txt` と reference | 全数値が一致(差 0) | 印字の最終桁 1 つ分 | 合格 |
+| 1 | 構成 1 の `Log.txt` と reference | 全数値が一致(差 0) | 印字の全桁が一致 | 合格 |
 | 2 | `result_min` と `result_minx` | 全ファイルがバイト一致、既定の表示あり | 一致 | 合格 |
 | 3 | `result_mapc`・`result_maps` と `result_map` | 全ファイルがバイト一致、間隔の表示が 3 つ | 一致 | 合格 |
 | 4 | 構成 3 と構成 1 の S | 全 25 行で差 0 | 相対 $`10^{-9}`$ | 合格 |

@@ -80,7 +80,7 @@ h_g(t) = h_0 - \frac{Q_1\,t}{A} - \frac{Q_2\,t}{\Delta x^2}\ \ (\text{中央})
 ## 判定
 
 **回帰。** `result/Log.txt` を `reference/` と Compare_ref.sh で比べ、全ての数値が ULP = 0(表示の最終桁まで同じ)で
-一致すること。6 列目(Runge)は比べません。
+一致すること。6 列目(Runge)を含む全列を比べます。
 
 `Check_pump.py` の判定は次のとおりです。Log.txt が 3600 s まで出ていることも確かめます。
 
@@ -175,7 +175,7 @@ python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` | 回帰(Log.txt、ULP = 0、SKIPCOLS = 6)と `Check_pump.py` |
+| `Run.sh` | 回帰(Log.txt、ULP = 0、全列)と `Check_pump.py` |
 | `Run_MPI.sh` | MPI で回し、逐次の reference と比べる(ULP = 0)。続けて `Check_pump.py` |
 | `Check_pump.py` | 判定 1〜6(Log.txt・`Hg0002.txt`・画面出力 `Screen.log` を読む) |
 | `Fig.py` | 図 1〜3(結果のファイルを読み、解析値と判定の値を `Check_pump.py` と同じ式で計算する。井戸ごとの値は `Screen.log` から) |

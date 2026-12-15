@@ -106,11 +106,11 @@ n = 1, \dots, \lceil s \rceil
 
 `Run.sh` が、`result/Log.txt` の数値を `reference/Log.txt` の同じ位置の数値と比べます。$`y`$ は計算、$`y_{\mathrm{ref}}`$ は
 reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の細かい方。S は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。
-4 列目の Runge(適応ルンゲクッタで再計算したエッジの割合。しきい値に敏感なので外す)を除くすべての数値が次を満たし、
-時刻などの数値でない項目と行・列の数が一致すれば合格です。相対の許容は使いません(RTOL = 0)。
+すべての数値が次を満たし(ULP = 0。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+相対の許容は使いません(RTOL = 0)。
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。`Run_MPI.sh N` は、N ランク(既定 2)の
@@ -156,12 +156,13 @@ reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の�
 ![結果: 判定する Log.txt の値と reference の比較](figs/result_log.png)
 
 **図 3** 判定する `Log.txt` の値。(a) 領域の最大水深 h_max。25 s 以降は水深 1 m の側の水深で、棚の上の波は h_max に
-出ません。(b) 領域の最大流速 V_max。(c) 列ごとの、reference との差の最大(印字の最終桁の数)。灰色の帯が許容です。
+出ません。(b) 領域の最大流速 V_max。(c) 列ごと(Runge を含む)の、reference との差の最大(印字の最終桁の数)。灰色の帯が
+許容(差 0 だけ)です。
 
 | 判定の項目 | 値 |
 |---|---|
 | 比べた行 | 121 行(0〜120 s の 1 s ごと)。行・列の数は reference と一致 |
-| reference との差 | 判定する 6 列(S・ex_flux・Cn_max・h_max・V_max・Q_max)すべてで 0(全桁一致) |
+| reference との差 | 7 列(S・Runge・ex_flux・Cn_max・h_max・V_max・Q_max)すべてで 0(全桁一致)。`Run.sh` は `PASS: result/Log.txt (identical)` を出して合格 |
 | S(領域の平均水深) | 全時刻で 0.65807574185835 m(水の量は印字の全桁で保たれる) |
 
 ## 限界
@@ -181,7 +182,7 @@ reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の�
 
 ```
 make
-./Run.sh                  # 逐次(1 スレッドで CPU 約 17 分)。Log.txt を reference と比べる(ULP = 1、Runge の列を除く)
+./Run.sh                  # 逐次(1 スレッドで CPU 約 17 分)。Log.txt を reference と比べる(ULP = 0)
 ./Run_MPI.sh 2            # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 ./encflow param_v1.txt    # 勾配項なし(result_v1/ に書く。CPU 約 14 分。判定なし)
 ./encflow param_h.txt     # 静水圧(result_h/ に書く。CPU 約 8 分。判定なし)

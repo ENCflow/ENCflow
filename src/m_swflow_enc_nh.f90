@@ -318,7 +318,8 @@ end subroutine
 module subroutine nh_prepare(sx)
   type(t_enc_status), intent(in) :: sx
   integer :: j
-  !$omp parallel do schedule(static) private(j)
+  !$omp parallel do schedule(static) private(j) &
+  !$omp   default(none) shared(dcp, nh_mod, sx)
   do j = dcp%jsh-1, dcp%jeh
     nh_mod%uv0(:,:,j) = sx%uv(:,:,j)
   end do
@@ -344,7 +345,8 @@ module subroutine nh_project(p, g, s, sx)
   dtinv = 1.0 / p%dt
 
   ! --- 1. NH 候補セルのマスクと β(確保範囲 jsh..jeh で局所に決まる) ---
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, nh_mod, g, s, nhp, chn, sct)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       nh_mod%cmask(i,j) = 0
@@ -382,7 +384,8 @@ module subroutine nh_project(p, g, s, sx)
   !   (底面速度の時間緩和は試して捨てた: plan §16.6) ---
   bedmax = 0.0
   if (nhp%f_nh_bottom == 1) then
-    !$omp parallel do schedule(static) private(i, j, wbn) reduction(max:bedmax)
+    !$omp parallel do schedule(static) private(i, j, wbn) reduction(max:bedmax) &
+    !$omp   default(none) shared(dcp, s, nh_mod, dtinv)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         wbn = (s%z(i,j) - nh_mod%zprev(i,j)) * dtinv
@@ -413,7 +416,8 @@ module subroutine nh_project(p, g, s, sx)
   ! --- 2. 静水圧加速度の発散 D a*(担当帯。エッジ行 js-1..je は merge 済み) ---
   !   全 8 エッジの寄与(非 NH エッジも含む。momentum が触らなかったエッジは
   !   uv = uv0 で寄与 0)
-  !$omp parallel do schedule(static) private(i, j, kk, da)
+  !$omp parallel do schedule(static) private(i, j, kk, da) &
+  !$omp   default(none) shared(dcp, nh_mod, sx, dtinv)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) cycle
@@ -434,7 +438,8 @@ module subroutine nh_project(p, g, s, sx)
   if (nhp%f_nh_adaptive == 1) call active_set(p, g, s, sx)
 
   ! --- 3. NH エッジ(基準セル jsh..jeh の k=1..4。両セルが NH、壁でない) ---
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je) &
+  !$omp   default(none) shared(dcp, nh_mod, geo, g, chn, s)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       do k = 1, 4
@@ -470,7 +475,8 @@ module subroutine nh_project(p, g, s, sx)
   !   Jacobi の右辺、diag = 1 + Σ_NH c_k (1/d_k − σ_k)。CG は平坦部分の
   !   diag のまま、勾配項を Picard で右辺に回す(4. を参照)
   nact = 0
-  !$omp parallel do schedule(static) private(i, j, kk, wsum, r0, ck, sig, ae) reduction(+:nact)
+  !$omp parallel do schedule(static) private(i, j, kk, wsum, r0, ck, sig, ae) reduction(+:nact) &
+  !$omp   default(none) shared(dcp, nh_mod, nhp, g, s, sx, dtinv, geo)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) cycle
@@ -522,7 +528,8 @@ module subroutine nh_project(p, g, s, sx)
   !   源項 −(h/4)(z̈ + z̈_s) を右辺に加える。主系の右辺は rhsb に退避 ---
   iters = 0
   if (nhp%f_nh_bottom == 1 .and. bedmax > 0.0) then
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, nh_mod, nhp)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         nh_mod%rhsb(i,j) = nh_mod%rhs(i,j)
@@ -543,7 +550,8 @@ module subroutine nh_project(p, g, s, sx)
     end if
     iters = it2
     if (.not. ok2) call par_warn("swflow_enc_nh: bottom-acceleration smoothing did not converge")
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, nh_mod, s, nhp)
     do j = dcp%jsh, dcp%jeh
       do i = dcp%ish, dcp%ieh
         nh_mod%zsrc(i,j) = -0.25 * s%h(i,j) * (nh_mod%zdd(i,j) + nh_mod%phi(i,j))
@@ -591,7 +599,8 @@ module subroutine nh_project(p, g, s, sx)
       call par_halo_cell(nh_mod%phi)
       dphimax = 0.0
       phimax = 0.0
-      !$omp parallel do schedule(static) private(i, j, kk, rr, ck, sig, phic, phin) reduction(max:phimax)
+      !$omp parallel do schedule(static) private(i, j, kk, rr, ck, sig, phic, phin) reduction(max:phimax) &
+      !$omp   default(none) shared(dcp, nh_mod, g, s, geo)
       do j = dcp%js, dcp%je
         do i = dcp%ish, dcp%ieh
           if (nh_mod%cmask(i,j) == 0) cycle
@@ -612,7 +621,8 @@ module subroutine nh_project(p, g, s, sx)
       !$omp end parallel do
       call solve_cg(g, it2, ok2, m > 1 .or. nh_mod%have_dir)
       iters = iters + it2
-      !$omp parallel do schedule(static) private(i, j) reduction(max:dphimax)
+      !$omp parallel do schedule(static) private(i, j) reduction(max:dphimax) &
+      !$omp   default(none) shared(dcp, nh_mod)
       do j = dcp%js, dcp%je
         do i = dcp%ish, dcp%ieh
           if (nh_mod%cmask(i,j) == 0) cycle
@@ -638,7 +648,8 @@ module subroutine nh_project(p, g, s, sx)
 
   ! --- 5. エッジ流速・流量の補正(基準セル js..je の k=1..4。界面行は merge) ---
   call par_halo_cell(nh_mod%phi)
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je, phic, phin, ck, sig)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je, phic, phin, ck, sig) &
+  !$omp   default(none) shared(dcp, nh_mod, nhp, sx, p, geo, g, s, chn)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) then
@@ -673,7 +684,8 @@ contains
   ! 方向ベクトルとしての φ1 は solve_cg の warm start が改めて 0 にする)
   subroutine apply_dirichlet()
     integer :: i2, j2
-    !$omp parallel do schedule(static) private(i2, j2)
+    !$omp parallel do schedule(static) private(i2, j2) &
+    !$omp   default(none) shared(dcp, g, nh_mod)
     do j2 = dcp%jsh, dcp%jeh
       do i2 = 1, g%nx
         if (nh_mod%dmask(i2,j2) == 0) cycle
@@ -708,7 +720,8 @@ subroutine breaking_switch(p, g, s, sx)
   !   前ステップに砕波だったセルは、水面が上昇している間(波頂が通過する
   !   まで)砕波を維持する(SWASH の規則。brk はステップ間で保持する状態。
   !   リスタート時は 0 から始まるため、復元直後の 1 ステップだけ履歴がない)
-  !$omp parallel do schedule(static) private(i, j, kk, dhdt, bb)
+  !$omp parallel do schedule(static) private(i, j, kk, dhdt, bb) &
+  !$omp   default(none) shared(dcp, nh_mod, nhp, s, p, g, geo, sx)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) then
@@ -761,7 +774,8 @@ subroutine breaking_switch(p, g, s, sx)
 
   ! 前線の伝播: 候補セル(0.5)が砕波セルに 8 近傍で接していれば砕波(1 回)
   call par_halo_cell(nh_mod%brk)
-  !$omp parallel do schedule(static) private(i, j, kk)
+  !$omp parallel do schedule(static) private(i, j, kk) &
+  !$omp   default(none) shared(dcp, nh_mod, g)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       nh_mod%phi1(i,j) = nh_mod%brk(i,j)
@@ -778,7 +792,8 @@ subroutine breaking_switch(p, g, s, sx)
     end do
   end do
   !$omp end parallel do
-  !$omp parallel do schedule(static) private(j)
+  !$omp parallel do schedule(static) private(j) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%js, dcp%je
     nh_mod%brk(:,j) = nh_mod%phi1(:,j)
     nh_mod%phi1(:,j) = 0.0
@@ -793,7 +808,8 @@ subroutine breaking_switch(p, g, s, sx)
     margin = nhp%nh_break_margin
   else
     hmax = 0.0
-    !$omp parallel do schedule(static) private(i, j) reduction(max:hmax)
+    !$omp parallel do schedule(static) private(i, j) reduction(max:hmax) &
+    !$omp   default(none) shared(dcp, nh_mod, s)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 1) hmax = max(hmax, s%h(i,j))
@@ -806,7 +822,8 @@ subroutine breaking_switch(p, g, s, sx)
   end if
   do m = 1, margin
     call par_halo_cell(nh_mod%brk)
-    !$omp parallel do schedule(static) private(i, j, kk)
+    !$omp parallel do schedule(static) private(i, j, kk) &
+    !$omp   default(none) shared(dcp, nh_mod, g)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         nh_mod%phi1(i,j) = nh_mod%brk(i,j)
@@ -822,7 +839,8 @@ subroutine breaking_switch(p, g, s, sx)
       end do
     end do
     !$omp end parallel do
-    !$omp parallel do schedule(static) private(j)
+    !$omp parallel do schedule(static) private(j) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%js, dcp%je
       nh_mod%brk(:,j) = nh_mod%phi1(:,j)
       nh_mod%phi1(:,j) = 0.0
@@ -832,7 +850,8 @@ subroutine breaking_switch(p, g, s, sx)
   call par_halo_cell(nh_mod%brk)
 
   ! 砕波セルを NH マスクから外す(ハロ行も交換済みの値で同じ判定)
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       if (nh_mod%brk(i,j) == 1.0) then
@@ -843,7 +862,8 @@ subroutine breaking_switch(p, g, s, sx)
   end do
   !$omp end parallel do
   nbrk = 0
-  !$omp parallel do schedule(static) private(i, j) reduction(+:nbrk)
+  !$omp parallel do schedule(static) private(i, j) reduction(+:nbrk) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%brk(i,j) == 1.0) nbrk = nbrk + 1
@@ -860,7 +880,8 @@ subroutine breaking_switch(p, g, s, sx)
   ! 持たない)。次ステップの diff_prepare が ν に加える(1 ステップ遅れ)。
   ! td は近傍 ±1 の ν を読むので、ハロ 2 まで交換する
   if (nhp%nh_break_visc > 0.0) then
-    !$omp parallel do schedule(static) private(i, j, bb)
+    !$omp parallel do schedule(static) private(i, j, bb) &
+    !$omp   default(none) shared(dcp, nhp, nh_mod, s, p, g)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         nhp%nh_nub(i,j) = 0.0
@@ -880,8 +901,10 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 水面勾配 |∇η|(8 近傍への |Δη|/距離の最大。乾いた近傍・無効セルは除く)。
-!   判定 3 と同じ式(判定 3 のループは -Ofast のコード生成を変えないため
-!   そのまま残し、ここでは渦粘性用に別関数とする)
+!   判定 3 と同じ式(判定 3 のループはそのまま残し、ここでは渦粘性用に別関数とする。
+!   reference が -Ofast のビルドの値だったときに、判定 3 のコード生成を変えないために
+!   選んだ形。既定のビルドの reference(§169)では、この理由はもう当たらず、判定 3 と
+!   まとめてよい。§171.4)
 !----------------------------------------------------------------------
 function surface_slope(p, g, s, i, j) result(bb)
   type(t_sysparam), intent(in) :: p
@@ -936,7 +959,8 @@ subroutine advective_terms(p, g, s)
   real :: du, ugd, eex, elim, en
 
   ! D u^n(担当帯。NH 候補セル以外は 0)
-  !$omp parallel do schedule(static) private(i, j, kk, du)
+  !$omp parallel do schedule(static) private(i, j, kk, du) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       nh_mod%dun(i,j) = 0.0
@@ -952,7 +976,8 @@ subroutine advective_terms(p, g, s)
   call par_halo_cell(nh_mod%dun)
 
   nlim = 0
-  !$omp parallel do schedule(static) private(i, j, kk, in, jn, ugd, eex, elim, en) reduction(+:nlim)
+  !$omp parallel do schedule(static) private(i, j, kk, in, jn, ugd, eex, elim, en) reduction(+:nlim) &
+  !$omp   default(none) shared(dcp, nh_mod, g, nhp, p, s)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) then
@@ -1017,7 +1042,8 @@ subroutine active_set(p, g, s, sx)
   !   レベルの短波)まで拾ってしまう。補正量が無視できるセルを種から外す)
   hmax = 0.0
   bmax = 0.0
-  !$omp parallel do schedule(static) private(i, j) reduction(max:hmax, bmax)
+  !$omp parallel do schedule(static) private(i, j) reduction(max:hmax, bmax) &
+  !$omp   default(none) shared(dcp, nh_mod, s, nhp)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 0) cycle
@@ -1037,7 +1063,8 @@ subroutine active_set(p, g, s, sx)
   floor = max(nhp%nh_amin, nhp%nh_arel * vmax(2))
 
   ! 種: 検出量 > nh_chi_on(担当帯。候補セルのみ)
-  !$omp parallel do schedule(static) private(i, j, kk, bda, a2, chi)
+  !$omp parallel do schedule(static) private(i, j, kk, bda, a2, chi) &
+  !$omp   default(none) shared(dcp, nh_mod, nhp, floor, sx, dtinv, p)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       nh_mod%work(i,j) = 0.0
@@ -1070,7 +1097,8 @@ subroutine active_set(p, g, s, sx)
   ! 読むのは確保範囲の既知セル(全ランク同じ窓から書かれる)だけ = 通信なし・決定的。
   ! パラメータは増やさない(利用者は子でも f_nh_adaptive をそのまま使える)
   if (nh_mod%have_dir) then
-    !$omp parallel do schedule(static) private(i, j, kk)
+    !$omp parallel do schedule(static) private(i, j, kk) &
+    !$omp   default(none) shared(dcp, nh_mod, g, floor)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 0) cycle
@@ -1099,7 +1127,8 @@ subroutine active_set(p, g, s, sx)
   ! 膨張(各掃引: halo 交換 → 8 近傍の論理和。候補セルの中だけに広がる)
   do m = 1, margin
     call par_halo_cell(nh_mod%work)
-    !$omp parallel do schedule(static) private(i, j, kk)
+    !$omp parallel do schedule(static) private(i, j, kk) &
+    !$omp   default(none) shared(dcp, nh_mod, g)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         nh_mod%phi1(i,j) = 0.0
@@ -1119,7 +1148,8 @@ subroutine active_set(p, g, s, sx)
       end do
     end do
     !$omp end parallel do
-    !$omp parallel do schedule(static) private(j)
+    !$omp parallel do schedule(static) private(j) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%js, dcp%je
       nh_mod%work(:,j) = nh_mod%phi1(:,j)
       nh_mod%phi1(:,j) = 0.0
@@ -1129,7 +1159,8 @@ subroutine active_set(p, g, s, sx)
   call par_halo_cell(nh_mod%work)
 
   ! 候補セル ∧ 活性 → NH セル(ハロ行も交換済みの値で同じ判定)
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       if (nh_mod%cmask(i,j) == 1 .and. nh_mod%work(i,j) < 0.5) then
@@ -1200,7 +1231,8 @@ subroutine solve_jacobi(g, s, iters, ok)
   real :: vmax(1)
 
   rhsmax = 0.0
-  !$omp parallel do schedule(static) private(i, j) reduction(max:rhsmax)
+  !$omp parallel do schedule(static) private(i, j) reduction(max:rhsmax) &
+  !$omp   default(none) shared(dcp, nh_mod)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       rhsmax = max(rhsmax, abs(nh_mod%rhs(i,j)))
@@ -1217,7 +1249,8 @@ subroutine solve_jacobi(g, s, iters, ok)
   do it = 1, nhp%nh_itmax
     call par_halo_cell(nh_mod%phi)
     resmax = 0.0
-    !$omp parallel do schedule(static) private(i, j, kk, rsum, pnew, ck, sig) reduction(max:resmax)
+    !$omp parallel do schedule(static) private(i, j, kk, rsum, pnew, ck, sig) reduction(max:resmax) &
+    !$omp   default(none) shared(dcp, nh_mod, nhp, g, s, geo)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 0) cycle
@@ -1244,7 +1277,8 @@ subroutine solve_jacobi(g, s, iters, ok)
     end do
     !$omp end parallel do
     ! 担当帯の値を φ へ(非 NH セルは 0 のまま。ハロ行は次の交換で更新)
-    !$omp parallel do schedule(static) private(j)
+    !$omp parallel do schedule(static) private(j) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%js, dcp%je
       nh_mod%phi(:,j) = nh_mod%phi1(:,j)
     end do
@@ -1276,7 +1310,8 @@ subroutine solve_cg(g, iters, ok, warm)
   if (warm) then
     ! x = φ(現在値), r = b − M φ, p = r
     call par_halo_cell(nh_mod%phi)
-    !$omp parallel do schedule(static) private(i, j, kk, lsum)
+    !$omp parallel do schedule(static) private(i, j, kk, lsum) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%jsh, dcp%jeh
       nh_mod%rr(:,j) = 0.0
       nh_mod%phi1(:,j) = 0.0
@@ -1298,7 +1333,8 @@ subroutine solve_cg(g, iters, ok, warm)
     bb = dot(nh_mod%rhs, nh_mod%rhs)
   else
     ! x = φ = 0, r = b, p = r
-    !$omp parallel do schedule(static) private(j)
+    !$omp parallel do schedule(static) private(j) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%jsh, dcp%jeh
       nh_mod%rr(:,j) = nh_mod%rhs(:,j)
       nh_mod%phi1(:,j) = nh_mod%rhs(:,j)
@@ -1315,7 +1351,8 @@ subroutine solve_cg(g, iters, ok, warm)
 
   do it = 1, nhp%nh_itmax
     call par_halo_cell(nh_mod%phi1)
-    !$omp parallel do schedule(static) private(i, j, kk, lsum)
+    !$omp parallel do schedule(static) private(i, j, kk, lsum) &
+    !$omp   default(none) shared(dcp, nh_mod)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 0) cycle
@@ -1332,7 +1369,8 @@ subroutine solve_cg(g, iters, ok, warm)
     pap = dot(nh_mod%phi1, nh_mod%ap)
     if (pap <= 0.0_real64) exit
     alpha = rr0 / pap
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, nh_mod, alpha)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 0) cycle
@@ -1346,7 +1384,8 @@ subroutine solve_cg(g, iters, ok, warm)
     if (sqrt(rr1) <= nhp%nh_tol * sqrt(bb)) return
     bet = rr1 / rr0
     rr0 = rr1
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, nh_mod, bet)
     do j = dcp%js, dcp%je
       do i = dcp%ish, dcp%ieh
         if (nh_mod%cmask(i,j) == 0) cycle
@@ -1365,7 +1404,8 @@ contains
     real(real64) :: tot
     real(real64) :: rowsum(dcp%js:dcp%je)
     integer :: i, j
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, rowsum, a, b)
     do j = dcp%js, dcp%je
       rowsum(j) = 0.0_real64
       do i = dcp%ish, dcp%ieh

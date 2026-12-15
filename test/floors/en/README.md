@@ -14,7 +14,8 @@ Configuration 2 (`param_gate.txt`) checks the gate rule that closes a culvert en
 on the floor of the lower storey (`culv_gate_ref = 2`).
 
 The volume on G matches the analytic solution within 0.40 % (tolerance 1 %), and the volume on B2 matches the ODE within 0.55 %
-(tolerance 2 %). In configuration 2 the level at the reference cell stops 0.1 mm below the closing height −4.70 m.
+(tolerance 2 %). In configuration 2 the level at the reference cell reaches at most 0.2 mm above the closing height −4.70 m
+(tolerance 1.05 mm).
 
 ## Setup
 
@@ -123,11 +124,10 @@ a linear multiplier of the discharge is a simplification original to ENCflow (de
 
 **Regression (agreement with the reference).** `../Scripts/Run_case.sh` and `Compare_ref.sh` compare the numbers in `Log.txt`,
 `structures/culvert0001.csv` and `structures/culvert0002.csv` of `result/` with the numbers at the same positions in `reference/`.
-Column 4 (Runge in `Log.txt`, the cumulative volume V in the ledgers) is not compared (`SKIPCOLS=4`; the mean discharge Q, the
-difference of V, is compared, and V is checked by (3)–(5)). $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last
-printed digit of that number (S $`10^{-14}`$ m, the last of 8 significant digits in the ledgers, and so on). The case passes when every
-number satisfies the following (`ULP=0`) and the non-numeric items and the numbers of rows and columns agree. If `param.txt` differs
-from `reference/param.txt`, the comparison stops as not comparable.
+$`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last printed digit of that number (S $`10^{-14}`$ m, the last
+of 8 significant digits in the ledgers, and so on). The case passes when every number satisfies the following (`ULP=0`) and the
+non-numeric items and the numbers of rows and columns agree. If `param.txt` differs from `reference/param.txt`, the comparison
+stops as not comparable.
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -197,11 +197,11 @@ opening changes from 1 to 0. (b) Culvert discharge (Q of the ledger, logarithmic
 | (3) Ledger closure | At most 0.032 m³ (13 fields) | 0.05 m³ |
 | (4) Draining of G | At most 0.40 % (1 minute) | 1 % |
 | (5) Volume on B2 | At most 0.55 % (49 minutes; 72 rows) | 2 % |
-| (g1) Level at the reference cell | At most −4.7001 m | −4.70 m + 1.05 mm |
-| (g2) Level at the end | −4.7001 m | Above −4.75 m |
-| (g3) Discharge at the end | 9.24 × 10⁻⁴ m³/s (0.49 % of the maximum 0.190 m³/s) | Below 1 % of the maximum |
+| (g1) Level at the reference cell | At most −4.6998 m | −4.70 m + 1.05 mm |
+| (g2) Level at the end | −4.6998 m | Above −4.75 m |
+| (g3) Discharge at the end | 9.55 × 10⁻⁴ m³/s (0.50 % of the maximum 0.190 m³/s) | Below 1 % of the maximum |
 | (g4) Volume conservation | Change of S 0 (121 lines) | $`10^{-12}`$ m |
-| (g5) Volume on B1 | 263.850 m³; 0.001 m³ from the ledger | 0.05 m³ |
+| (g5) Volume on B1 | 263.852 m³; 0.001 m³ from the ledger | 0.05 m³ |
 | (g6) Configuration 2' | Cumulative volume 0 | 0 |
 
 - All criteria pass, and the 6 invalid settings (2 in configuration 1, 4 in configuration 2) all stop at start-up.
@@ -219,10 +219,12 @@ opening changes from 1 to 0. (b) Culvert discharge (Q of the ledger, logarithmic
 - The volume on B1 peaks at 250.1 m³ at 73 minutes, and the discharge of stair 2 peaks at 0.0185 m³/s at 74 minutes. After 2 hours
   the volumes are G 131.14 m³ (level 0.146 m), B1 237.27 m³ (−4.736 m) and B2 81.59 m³ (−9.909 m), adding up to the initial 450 m³.
 - In configuration 2 the mean level of B1 passes −4.75 m, the start of closing, at 38 minutes, and the decrease of the discharge changes
-  (Figure 3 (b)). The discharge falls below 10 % of the maximum at 50 minutes and below 1 % at 100 minutes, and 0.49 % of the maximum
+  (Figure 3 (b)). The discharge falls below 10 % of the maximum at 50 minutes and below 1 % at 100 minutes, and 0.50 % of the maximum
   still flows after 2 hours (the closing is asymptotic). After 100 minutes the discharge wobbles with the sloshing of the water surface
-  on B1. The reference cell lies in the south-east, away from the ramp (north-west) where the water enters, and at 30 minutes its level
-  is 1.6 cm below the mean level of B1.
+  on B1. After 2 hours this sloshing puts the level of the reference cell, −4.6998 m, 1.7 mm above the mean level of B1, −4.7015 m,
+  and 0.2 mm above the closing height (the target discharge at that time is 0; Q of the ledger is the mean over the
+  preceding minute). The reference cell lies in the south-east, away from the ramp (north-west) where the water enters,
+  and at 30 minutes its level is 1.6 cm below the mean level of B1.
 - In configuration 2' the level −1 m at the top of the ramp is above the closing height, so the gate stays closed from the start (Q = 0
   at all times).
 
@@ -238,9 +240,14 @@ opening changes from 1 to 0. (b) Culvert discharge (Q of the ledger, logarithmic
   depends on the grid size.
 - Submerged overflow, with the level of the lower storey above the inlet crest, and reverse flow are not exercised.
 - The opening of configuration 2 is a linear multiplier of the discharge; the nonlinear relation between gate opening and discharge and
-  the speed of opening and closing are not represented. The closing is asymptotic, and 0.49 % of the maximum still flows after
+  the speed of opening and closing are not represented. The closing is asymptotic, and 0.50 % of the maximum still flows after
   2 hours. Because the gate closes on the level of one reference cell, levels elsewhere can exceed the closing height while the water
   surface is not flat.
+- The final level of the reference cell in configuration 2 rides on the sloshing of the water surface on B1 (millimetres) and is
+  sensitive to rounding. With an `-Ofast` build (`OPT = fast` in `make.inc`), the maximum level of the reference cell is −4.7001 m
+  (−4.6998 m with the default build), which stays 0.1 mm below the closing height, and the discharge at the end is
+  9.24 × 10⁻⁴ m³/s (9.55 × 10⁻⁴ m³/s). The criteria of `Check_floors.py` pass with both builds (an `-Ofast` build is not
+  compared with the reference).
 
 ## How to run
 

@@ -47,7 +47,8 @@ module m_geomorph
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, m_geoinfo_require_sd
   use m_state, only : t_state, gw_to_h, sect_cell, sect_vh, sect_add_vh
-  use m_boundary, only : t_boundary        ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用)
+  use m_boundary, only : t_boundary        ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
+                                           !   平衡濃度式の係数の登録 m_boundary_set_ceq だけ。§167)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
@@ -66,7 +67,7 @@ module m_geomorph
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
   public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
-  public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の写しから呼ぶ。§122)
+  public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の掃流砂から呼ぶ。§122)
   public :: retain_exchange         ! 保持水の授受(debris・bedslide の submodule から呼ぶため public。§28.17)
   ! wfsed_taumax・wfsed_cphi も submodule(fluvial・suspend)が呼ぶので public(gm_param と同じ理由)
   public :: wfsed_taumax, wfsed_cphi
@@ -652,9 +653,18 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
-    module subroutine init_suspend(gm, p, list)
+    ! 平衡二次流の河床近傍の横断流速比 gm%flv%rsec(f_secflow > 0。§84.3)。実装は m_geomorph_fluvial で、
+    ! 単一粒径の掃流砂と混合粒径の掃流砂(m_geomorph_bedmix の calc_fluvial_bmix)が共用する
+    module subroutine eval_secflow(gm, p, g, s)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+    end subroutine
+    module subroutine init_suspend(gm, p, b, list)
+      type(t_geomorph), intent(inout) :: gm
+      type(t_sysparam), intent(in) :: p
+      type(t_boundary), intent(inout) :: b
       type(t_list_geomorph), intent(in) :: list
     end subroutine
     module subroutine calc_suspend(gm, p, g, s, dtw)
@@ -936,7 +946,8 @@ module m_geomorph
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
     end subroutine
-    ! 掃流砂の 1 ステップの混合粒径版(calc_fluvial の先頭から分ける。calc_fluvial の写し)
+    ! 掃流砂の 1 ステップの混合粒径版(calc_fluvial の先頭から分ける。有効掃流力・組成からの D84 の抵抗分割・
+    ! 上り段差の掃流力の上限・辺の水の流量に沿う配分を分岐で含む。§121・§122・§152)
     module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
@@ -975,30 +986,6 @@ module m_geomorph
       type(t_geomorph), intent(inout) :: gm
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(inout) :: s
-    end subroutine
-    ! calc_fluvial_bmix の有効掃流力版(f_taupart = 2。§121。calc_fluvial_bmix の写し)
-    module subroutine calc_fluvial_bmix_te(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
-    end subroutine
-    ! calc_fluvial_bmix の抵抗分割版(f_taupart = 1 で D84 を交換層の組成から求める。§122。calc_fluvial_bmix の写し)
-    module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
-    end subroutine
-    ! calc_fluvial_bmix の拡張版(上り段差の掃流力の上限 fluv_stepcap。§152.2。有効掃流力・組成からの D84 を分岐で含む写し)
-    module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
     end subroutine
     ! 崩落と崖錐の適用の混合粒径版(柱の上から交換層 → 下層 → 基岩の順に取り去った組成で運ぶ。段 2b。§123)
     module subroutine apply_rockfall_bmix(gm, g, s, dts)
@@ -1156,7 +1143,7 @@ end function
 
 !----------------------------------------------------------------------
 ! 抵抗分割の係数 φ(h) を、セルごとの D84 で求める(taufac_h の抵抗分割の式。混合粒径の組成からの D84 の
-!   写し calc_fluvial_bmix_tp が呼ぶ。§122)
+!   分岐で calc_fluvial_bmix が呼ぶ。§122)
 !----------------------------------------------------------------------
 pure function taupart_phi(flv, hh, d84) result(f)
   type(t_fluvial), intent(in) :: flv
@@ -1279,7 +1266,8 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(inout) :: g
   type(t_state), intent(inout) :: s
-  type(t_boundary), intent(in) :: b         ! 区間流入の給砂の粒径階の組成の照合(混合粒径。§84.19)だけに使う
+  type(t_boundary), intent(inout) :: b      ! 区間流入の給砂の粒径階の組成の照合(混合粒径。§84.19)と、平衡濃度
+                                            !   給砂が使う平衡濃度式の係数の登録(init_suspend。§84.9・§167)に使う
   type(t_list_geomorph) :: list
   real :: wp0                          ! wthr_p0 の有効値(既定適用後。§62)
   integer :: i, j
@@ -1527,7 +1515,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   end if
   ! 流水による岩盤下刻(fluvial の後 = 流砂量の次元化係数・通過幅を共有する。§89)
   if (gm%f_rockinc > 0) call init_rockinc(gm, p, g, s, list)
-  if (gm%f_suspend > 0) call init_suspend(gm, p, list)
+  if (gm%f_suspend > 0) call init_suspend(gm, p, b, list)
   if (gm%f_wash > 0) call init_wash(gm, list)
   if (list%wet_lw > 0.0) call init_wetlw(gm, g, list)
   if (gm%f_splash > 0) call init_splash(gm, g, list)
@@ -1590,6 +1578,9 @@ subroutine m_geomorph_init(gm, p, g, s, b)
                     // "(f_wave_longshore=1): the same transport would be counted twice")
     end if
     if (gm%f_debris > 0) call par_stop("list_geomorph: f_wfsed cannot be combined with f_debris")
+    ! 岩盤下刻(§89)の利用可能率を波浪場の掃流砂に掛けるかの規約が未定(沿岸漂砂 §84.15・遡上域 §90.21 と
+    ! 同じ)のため、併用しない。岩盤下刻は掃流砂(f_fluvial)を要求するので、f_rockinc の有無だけで決まる
+    if (gm%f_rockinc > 0) call par_stop("list_geomorph: f_wfsed cannot be combined with f_rockinc yet")
     ! 粒子粗度と τ*_w の係数、漂砂の推定(出力。有効な過程の分だけ)
     if (gm%f_fluvial > 0) then
       gm%wfs%z0b = gm%d50 / 12.0
@@ -1714,7 +1705,6 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   ! 切り替える。抵抗則のパラメータは init_debris が set_debris で渡し済み)
   s%debris_active = (gm%f_debris > 0)
   s%rainero_active = ((gm%f_wash > 0 .and. gm%wkr > 0.0) .or. gm%f_splash > 0)   ! 雨滴侵食(§127.13)
-  s%fluvcopy_active = (gm%f_fluvial > 0 .and. (gm%f_bedmix > 0 .or. gm%flv%taueff))   ! 掃流砂の写しの手続き(§127.17)
 
   ! (将来のプロセスの検証をここに追加する)
 
@@ -1844,7 +1834,8 @@ subroutine calc_wthr(gm, g, s, dts)
 
   if (allocated(gm%wmap)) then
     ! 生成速度の分布(fn_wthr。§89.13): W0 × 倍率。倍率 0 のセルは不変(ln 1 = 0)
-    !$omp parallel do schedule(static) private(i, j, w)
+    !$omp parallel do schedule(static) private(i, j, w) &
+    !$omp   default(none) shared(dcp, g, gm, dts, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1857,7 +1848,8 @@ subroutine calc_wthr(gm, g, s, dts)
     !$omp end parallel do
     return
   end if
-  !$omp parallel do schedule(static) private(i, j, w)
+  !$omp parallel do schedule(static) private(i, j, w) &
+  !$omp   default(none) shared(dcp, g, gm, dts, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1885,7 +1877,8 @@ subroutine calc_uplift(gm, g, s, dts)
 
   if (allocated(gm%upmap)) then
     ! 分布隆起(fn_uplift。§89): 速度 = uplift0 × 倍率
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, gm, dts)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1896,7 +1889,8 @@ subroutine calc_uplift(gm, g, s, dts)
     !$omp end parallel do
     return
   end if
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, gm, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -2050,7 +2044,8 @@ subroutine m_geomorph_calc(gm, p, g, s, b, it)
   if (gm%f_release > 0) call release_debris(gm, p, g, s)
 
   ! --- s%e の整合を回復する(本モジュールは水深 h を保存する契約) ---
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

@@ -22,6 +22,9 @@ module m_gwflow_bucket
   !      有無のみ確認し、無ければ par_stop(版・格子・精度の検証は m_state が
   !      済ませている。developer.md §7)。本モデルは内部状態を持たないため
   !      save/restore 不要(s%hg 自体は m_state の save_state が面倒を見る)
+  !  (6) 並列ループの `!$omp parallel do` には default(none) を書き、共有する
+  !      変数を shared に明示する。ループの中で値を受けるスカラー(手続きの
+  !      出力引数に渡すものを含む)は private に載せる(developer.md §8.1・§8.2)
   ! ==============================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
@@ -101,7 +104,8 @@ subroutine gwflow_bucket_calc(gwb, p, g, s, it, dts)
   if (it < 0) continue  ! 引数未使用の警告を抑制(独自周期を持つモデル用に供給)
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
-  !$omp parallel do schedule(static) private(i, j, rt, fx, hb)
+  !$omp parallel do schedule(static) private(i, j, rt, fx, hb) &
+  !$omp   default(none) shared(dcp, g, gwb, s, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

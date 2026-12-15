@@ -96,14 +96,14 @@ $`d_k`$ は近傍までの距離($`\Delta`$ または $`\sqrt{2}\,\Delta`$)で�
 
 `Run.sh`(`../Scripts/Run_case.sh`)は、計算の後に `Compare_ref.sh` で `result/Log.txt` を `reference/Log.txt` と
 比べます。各行の数値をすべて、印字の最終桁を単位 $`q`$ とする量子の数で比べ、差が 0 個(ULP = 0)なら合格です。
-6 列目(Runge 列。再計算したエッジの割合)は比較から外し(`SKIPCOLS=6`)、`param.txt` が `reference/param.txt` と違うときは
+6 列目(Runge 列。再計算したエッジの割合)を含む全列を比べ、`param.txt` が `reference/param.txt` と違うときは
 比較できないとして止まります。
 
 ```math
 \mathrm{round}\!\left(\frac{\lvert a - a_{\mathrm{ref}} \rvert}{q}\right) \le \mathrm{ULP} = 0
 ```
 
-Log.txt にあるのは水の台帳(`S_surf`・`S_grnd`・`S_total`・`ex_flux`・`Cn_max`・`h_max`・`V_max`)だけです。この
+Log.txt にあるのは水の台帳(`S_surf`・`S_grnd`・`S_total`・`ex_flux`・`Cn_max`・`h_max`・`V_max`)と Runge 列だけです。この
 回帰テストが確かめるのは、地表に水が出ないという前提と、計算が最後まで進むことです。
 
 回帰テストが合格すると、`Run.sh` は続けて `Check_splash.py` を回します(回帰テストが FAIL なら、その終了コードで

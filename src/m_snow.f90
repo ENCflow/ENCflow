@@ -225,7 +225,8 @@ subroutine m_snow_calc(sn, p, g, s, mt, pr_fresh)
     sn%have0 = .true.
   end if
 
-  !$omp parallel do schedule(static) private(i, j, tc, fsnow, w, wf, zc)
+  !$omp parallel do schedule(static) private(i, j, tc, fsnow, w, wf, zc) &
+  !$omp   default(none) shared(dcp, g, s, mt, sn, p, chn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

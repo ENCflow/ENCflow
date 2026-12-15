@@ -9,8 +9,6 @@
 #   param_c.txt  evap_hglim なし: 速さ PET で線形に 0 まで(従来のあるだけ引く)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt evap.csv"
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 AREA=10000             # 有効セルの総面積 (m2) = 10 × 10 セル × 100 m2

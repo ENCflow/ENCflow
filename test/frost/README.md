@@ -83,7 +83,7 @@ $`K_s\,t\,(1 - t/2T)`$($`T`$ = 3600 s)の 0.018 m より $`K_s\,\Delta t/2`$ = 2
 ## 判定
 
 **回帰。** `result/Log.txt` を `reference/` と Compare_ref.sh で比べ、全ての数値が ULP = 0(表示の最終桁まで同じ)で
-一致すること。6 列目(Runge)は比べません。
+一致すること。
 
 `Check_frost.py` の判定は次のとおりです。Log.txt が 3600 s まで出ていることも確かめます。$`S^{\mathrm{ex}}_{\mathrm{grnd}}`$ は
 上の離散の和です。
@@ -165,7 +165,7 @@ python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` | 回帰(Log.txt、ULP = 0、SKIPCOLS = 6)と `Check_frost.py` |
+| `Run.sh` | 回帰(Log.txt、ULP = 0)と `Check_frost.py` |
 | `Run_MPI.sh` | MPI で回し、逐次の reference と比べる(ULP = 0)。続けて `Check_frost.py` |
 | `Check_frost.py` | 判定 1〜4(Log.txt・`Ff0000〜0002.txt`・`Hg0002.txt` を読む) |
 | `Fig.py` | 図 1・図 2(結果のファイルを読み、解析解と判定の値を `Check_frost.py` と同じ式で計算する) |

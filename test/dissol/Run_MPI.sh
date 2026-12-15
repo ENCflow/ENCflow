@@ -5,8 +5,6 @@
 # 溶食は局所更新のためランク数に依らずビット一致する(逐次の result*/ の
 # bil と cmp で確かめるには、逐次実行後に result* を result*_serial へ
 # 複製しておく)
-export ULP=${ULP:-0}
-export SKIPCOLS=6
 export MPIRUN_OPTS=${MPIRUN_OPTS:---bind-to none}
 
 NP=${1:-2}

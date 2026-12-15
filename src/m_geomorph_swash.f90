@@ -147,7 +147,8 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   nact = 0
   !$omp parallel do schedule(static) reduction(+: nact) &
   !$omp   private(i, j, k, a, b, ii, jj, in, jn, shore, reach, etaw, e, hm, hsat, wxs, wys, wn, gx, gy, tb, tf, &
-  !$omp           fac, h0, rr, nx, ny, tx, ty, cosa, sina, us, vs, ws, aint, wb, ql)
+  !$omp           fac, h0, rr, nx, ny, tx, ty, cosa, sina, us, vs, ws, aint, wb, ql) &
+  !$omp   default(none) shared(dcp, g, gm, s, p, hinc, hsr, tfm, l0, kl, cmin, tphi, dl)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       gm%sws%r(i,j) = 0.0
@@ -257,7 +258,8 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: von, voff, vlong, nclip) &
   !$omp   private(i, j, k, m, in, jn, iw, jw, id, jd, im, jm, nd, okc, okbank, okl, wetc, wetn, qe, gl, gc, gwd, &
-  !$omp           sgn, rr, etaw, zr, gx, gy, gx2, gy2, tb, tf, fac, pr, qc, ls, dze, hr, winv)
+  !$omp           sgn, rr, etaw, zr, gx, gy, gx2, gy2, tb, tf, fac, pr, qc, ls, dze, hr, winv) &
+  !$omp   default(none) shared(dcp, jt, g, s, p, gm, tfm, tphi, kc, c2g, tbe, chn, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

@@ -179,9 +179,8 @@ run of A are byte-identical under `cmp` to the same files in `save_all/` of the 
 
 **3. Regression (Log.txt of A).** `Compare_ref.sh` compares `result/Log.txt` with `reference/Log.txt`. After confirming that
 `param.txt` is the same as the `param.txt` of the reference (ignoring comments and white space), it passes identical files; otherwise
-each numeric token agrees when the difference is within one unit of the last printed digit (`Run.sh` sets ULP = 1 and
-RTOL = ATOL = 0; column 6, the Runge share, is not compared). `Log.txt` records the water storage (surface S_surf, subsurface
-S_grnd) every 10 s and does not contain the ground elevation.
+each numeric token agrees when all its printed digits are the same (ULP = 0, RTOL = ATOL = 0). `Log.txt` records the water
+storage (surface S_surf, subsurface S_grnd) every 10 s and does not contain the ground elevation.
 
 ## Results
 

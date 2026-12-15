@@ -79,7 +79,8 @@ module subroutine diff_prepare(p, g, s)
   !   (rn は帯+ハロ2、h/vv は交換幅2で手元にある=追加のハロ交換なし)
   if (opt%f_diffusion_term == 2) then
     any_clamp = .false.
-    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp)
+    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp) &
+    !$omp   default(none) shared(dcp, g, td_mod, s, p, opt)
     do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
       do i = g%wx(1,j), g%wx(2,j)
         ! 乾湿遷移で前ステップの値が残らないよう毎回クリアする
@@ -104,7 +105,8 @@ module subroutine diff_prepare(p, g, s)
   ! 毎ステップ基底値から作り直す。範囲は td の近傍 ±1 が読むハロ 2 まで)
   if (nhp%nh_break_visc > 0.0) then
     if (opt%f_diffusion_term /= 2) any_clamp = .false.
-    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp)
+    !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:any_clamp) &
+    !$omp   default(none) shared(dcp, g, opt, td_mod, nhp)
     do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
       do i = g%wx(1,j), g%wx(2,j)
         if (opt%f_diffusion_term == 1) td_mod%nu(i,j) = opt%p_diffusion_nu
@@ -130,7 +132,8 @@ module subroutine diff_prepare(p, g, s)
     end if
   end if
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
   ! td はハロ行 js-1/je+1 でも再計算する(taxy と同じ案A。ステンシル
   ! 幅1なので u,v の交換幅2の内側に収まり、追加のハロ交換は不要)
@@ -159,8 +162,9 @@ end subroutine
 !   一様性が崩れ、流入側の辺から発散した(段 W2 の側方 Neumann と拡散項の併用。§90.12)。
 !   側方 Neumann の辺に接しない枠のセル(他の境界型の辺)は従来どおり 0。主ループとは
 !   扱うセルが重ならない。主ループと同じく帯±1 行を冗長に計算する(鏡像は帯±2 行の中)。
-!   diff_prepare の中で呼ぶと、側方 Neumann のない拡散項の計算(test/diffusion)が -Ofast で
-!   最終桁でずれたので、diff_prepare は変えずに別の手続きにする
+!   diff_prepare は変えずに別の手続きにしてある(reference が -Ofast のビルドの値だったときに、
+!   diff_prepare の中で呼ぶと、側方 Neumann のない拡散項の計算(test/diffusion)が最終桁で
+!   ずれたため。既定のビルドの reference(§169)では、この理由はもう当たらない。§171.4)
 !----------------------------------------------------------------------
 module subroutine diff_neumann(p, g, s)
   type(t_sysparam), intent(in) :: p
@@ -169,7 +173,8 @@ module subroutine diff_neumann(p, g, s)
   integer :: i, j, k, in, jn, im, jm
   logical :: ok, edge
   real :: wnu, tdx, tdy
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   do j = max(dcp%js - 1, dcp%jw1), min(dcp%je + 1, dcp%jw2)
     do i = g%wx(1,j), g%wx(2,j)
       if (i > 1 .and. i < dcp%nx_g .and. j > 1 .and. j < dcp%ny_g) cycle   ! 格子の辺に接しない
@@ -211,8 +216,9 @@ end subroutine
 !   diff_prepare の主ループと同じ範囲・同じ式でセルの拡散を求め直す。定数・なしのモデルの ν は
 !   毎ステップ基底値から作り直してから足す(nh_break_visc の塊が作り直したときはその上に足す)。
 !   範囲は td の近傍 ±1 が読むハロ 2 まで。diff_prepare を変えず、式も get_diffusion を呼ばずに
-!   書く(拡散の手続きの命令列や展開の判断が変わると、波を使わない拡散項の計算が -Ofast で
-!   最終桁でずれる。§90.12)
+!   書く(reference が -Ofast のビルドの値だったときに選んだ形。拡散の手続きの命令列や展開の判断が
+!   変わると、波を使わない拡散項の計算が最終桁でずれた。§90.12。既定のビルドの reference(§169)
+!   では、この理由はもう当たらず、diff_prepare とまとめてよい。§171.4)
 !----------------------------------------------------------------------
 module subroutine diff_wave_visc(p, g, s)
   type(t_sysparam), intent(in) :: p
@@ -225,7 +231,8 @@ module subroutine diff_wave_visc(p, g, s)
 
   rebase = (nhp%nh_break_visc <= 0.0)
   wclamp = .false.
-  !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:wclamp)
+  !$omp parallel do schedule(dynamic) private(i, j) reduction(.or.:wclamp) &
+  !$omp   default(none) shared(dcp, g, rebase, opt, td_mod, s)
   do j = max(dcp%jw1, dcp%js - 2), min(dcp%jw2, dcp%je + 2)
     do i = g%wx(1,j), g%wx(2,j)
       if (rebase) then
@@ -250,7 +257,8 @@ module subroutine diff_wave_visc(p, g, s)
   end if
 
   ! セルの拡散を求め直す(diff_prepare の主ループと同じ範囲・同じ式)
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy) &
+  !$omp   default(none) shared(dcp, g, td_mod, s, p)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)
     do i = g%wx(1,j)+1, g%wx(2,j)-1
       td_mod%td(1:2,i,j) = 0

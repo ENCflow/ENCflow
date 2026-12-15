@@ -215,16 +215,16 @@ A configuration with $`q_{\mathrm{f}} = 0`$ ($`\varphi\tau_{*,\mathrm{out}} \le 
 (exactly 0). In addition, te must have $`0.2 < f_e < 0.6`$, and te_cap must have $`f_e = 1`$ (capped).
 
 **3. The configuration without partitioning is bit-identical to the reference** (off). `Compare_ref.sh` compares
-`result/Log.txt` with `reference/Log.txt`. Identical bytes pass. Otherwise the numbers are compared one by one, and a
-serial run must show zero difference (ULP = 0, RTOL = 0). If `param.txt` differs from `reference/param.txt` (ignoring comments
+`result/Log.txt` with `reference/Log.txt`. Identical bytes pass. Otherwise the numbers are compared one by one and
+must show zero difference (ULP = 0, RTOL = 0). If `param.txt` differs from `reference/param.txt` (ignoring comments
 and blanks), the comparison stops without comparing.
 
 **4. Combinations stop at initialisation** (excl, te_excl, te_mpm). A configuration passes when the executable ends with a
 non-zero exit code and the screen output contains the stop message (`requires fluv_taufac = 1` for excl,
 `f_taupart = 2 requires fluv_taufac = 1` for te_excl, `requires f_qbform = 1` for te_mpm).
 
-`Run_MPI.sh N` checks the regression of param.txt (MPI default ULP = 1, RTOL = 0), and that the `Log.txt` of d19 and te
-is byte-identical to the serial `Log_d19_serial.txt` and `Log_te_serial.txt` left by `Run.sh`.
+`Run_MPI.sh N` checks the regression of param.txt (ULP = 0, RTOL = 0, as in the serial run), and that the `Log.txt` of
+d19 and te is byte-identical to the serial `Log_d19_serial.txt` and `Log_te_serial.txt` left by `Run.sh`.
 
 ## Results
 

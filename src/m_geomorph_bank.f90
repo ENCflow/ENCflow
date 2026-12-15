@@ -120,7 +120,8 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
   vbank = 0.0
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nbank, nbclip, vbank) &
-  !$omp   private(i, j, k, in, jn, iw, jw, ib, jb, okc, okbank, sgn, hw, hhe, taus, tscb, eb, qs, dzb)
+  !$omp   private(i, j, k, in, jn, iw, jw, ib, jb, okc, okbank, sgn, hw, hhe, taus, tscb, eb, qs, dzb) &
+  !$omp   default(none) shared(dcp, jt, g, s, p, gm, ssh, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -206,7 +207,8 @@ module subroutine calc_repose(gm, g, s, dts)
   qfac = gm%bnk%relax * 0.5 / 8.0 * gm%bnk%area / (dts * gm%poroi)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
-  !$omp   private(i, j, k, in, jn, okc, oks, gq, dzc, lim, excess, dzm)
+  !$omp   private(i, j, k, in, jn, okc, oks, gq, dzc, lim, excess, dzm) &
+  !$omp   default(none) shared(dcp, jt, g, s, gm, qfac, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -266,7 +268,8 @@ module subroutine calc_repose(gm, g, s, dts)
   vrep = 0.0
   gqc = gm%dzmax / (dts * gm%wrk%ainv * gm%poroi)     ! dzmax で頭打ちにした辺の流量 (m3/s)
   !$omp parallel do schedule(static) reduction(+: nrep, nrclip, vrep) &
-  !$omp   private(i, j, k, in, jn, id, jd, kc, gq, fd, limd)
+  !$omp   private(i, j, k, in, jn, id, jd, kc, gq, fd, limd) &
+  !$omp   default(none) shared(dcp, g, gm, s, dts, gqc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

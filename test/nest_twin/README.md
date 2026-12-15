@@ -55,7 +55,7 @@ S_k^{\,n+1} = \Phi_k\left(S_k^{\,n}\right), \qquad n = 0, 1, \dots, N_k - 1, \qq
 3. 両方の実行が、同じ浮動小数点の環境で組まれた同じコード(`libencflow.a`)を使う。
 
 **状態の持ち方。** ENCflow の 1 つのインスタンスの状態は、型の成分として持つもの(A 群。`t_encflow` とその成分の型)
-と、モジュール変数のまま持つもの(B 群。m_swflow_enc とその submodule、m_ffactor、m_parallel の領域分割 `dcp`)に
+と、モジュール変数のまま持つもの(B 群。m_swflow_enc とその submodule、m_parallel の領域分割 `dcp`)に
 分かれます。`m_main_select(k)` は、A 群ではポインタを k 番目の `t_encflow` に付け替え、B 群ではモジュール変数を
 インスタンスごとの枠(ctx)へ退避し、k 番目の枠から戻します(developer.md §71)。B 群の変数を枠に入れ忘れると、
 wave のステップが chichibu の値を読み、条件 2 が破れて結果が変わります。
@@ -116,12 +116,12 @@ ex_flux・Cn_max・h_max・V_max・Q_max)の差も、全部のファイルのバ
   ません(wave と chichibu の精度は [test/wave](../wave/README.md)・[test/chichibu](../chichibu/README.md) で見ます)。
 - 2 つのケースが通るのは、地表流・降雨・記録の経路です。地下水・地形変化・非静水圧・構造物などのモジュールの
   状態が枠から漏れても、この検定では見つかりません。B 群の変数が枠の付け替えに入っているかは
-  `test/Scripts/Check_modstate.py --check` が静的に調べます(developer.md §71。CI では回しません)。
+  `test/Scripts/Check_modstate.py --check` が静的に調べます(developer.md §71。CI の i18n.yml が毎回回します)。
 - 複数インスタンスは ENC 格子だけです(STG では初期化で止まります)。インスタンスは 2 つで、OpenMP のスレッドは 1 です。
-- `twin` は `libencflow.a` を test 側の Makefile で、`make.inc` の FFLAGS のままリンクします。src だけを別のフラグ
-  (たとえば -O0)で組み直すと、`twin` と `encflow` の浮動小数点の環境(-ffast-math の FTZ/DAZ)が食い違い、
-  ULP の差で不一致になります。そのときは `make.inc` の FFLAGS を変えて両方を組み直します(developer.md §72 の
-  落とし穴)。
+- `twin` は `libencflow.a` を test 側の Makefile で、`make.inc` の設定のままリンクします。src だけをコマンドラインの
+  指定で組み直すと(たとえば `make OPT=fast`)、`twin` と `encflow` の浮動小数点の扱い(`-Ofast` の `-ffast-math` が
+  設定する FTZ/DAZ など)が食い違い、最終桁の差で不一致になることがあります。そのときは `make.inc` を変えて両方を
+  組み直します(developer.md §72 の落とし穴)。
 - ネストの親子の整合(帯・置換)は [test/nest_identity](../nest_identity/README.md)、BMI から複数の格子を扱う
   経路は [test/bmi_nest](../bmi_nest/README.md) で確かめます。
 

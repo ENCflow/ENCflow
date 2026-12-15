@@ -127,8 +127,7 @@ $`5.93\,h u_*`$[^elder59] は 0.56 m²/s、横断の混合係数 $`0.15\,h u_*`$
 
 **1. reference と一致する**(`param.txt` だけ。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` と `result/wq.csv` の
 数値を `reference/` の同じ位置の数値と比べ、印字の全桁で一致することを見ます(ULP = 0)。$`a`$ は計算、$`b`$ は reference の値、
-$`q`$ はその数値の印字の最終桁です。空白で区切った 4 番目の数値(Log.txt の Runge の列、wq.csv の `in_map_g` の列)は
-比べません(`SKIPCOLS = 4`)。
+$`q`$ はその数値の印字の最終桁です。Log.txt の Runge の列を含む全列を比べます。
 
 ```math
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
@@ -243,7 +242,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 `Run_MPI.sh N` は、`param.txt` だけを N ランクで回し、`Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0、
-`SKIPCOLS = 4`)で比べます。`Check_tracer.py` は呼びません。このケースは毎 push の CI(`ci.yml`)にも夜間の CI(`nightly.yml`)にも
+全列)で比べます。`Check_tracer.py` は呼びません。このケースは毎 push の CI(`ci.yml`)にも夜間の CI(`nightly.yml`)にも
 入っていません。reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
 
 | ファイル | 内容 |

@@ -8,14 +8,9 @@
 # param_dflt.txt と param_tyx.txt(試算用の既定と、同じ値の明示)は
 # Check_vzcol.py の検定のみ(reference 非依存)。param_partial.txt(小杉
 # パラメータの一部だけの指定)は停止することを確かめる
-# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv は 16 桁で書くため
-# CPU(-march=native のベクトル化)が違うと最終桁が変わり(Zen3 向けビルドで確認)、
-# 他ホストの CI では ULP=0 が成立しない。CSV の内容は Check_*.py の解析検定で
-# 確かめる。同じホストで作った reference と CSV もビット比較したいときは
-#   FILES="Log.txt vz_zone.csv vz_column.csv" ./Run.sh
+# reference 比較は Log.txt(ULP=0)。vz_zone.csv・vz_column.csv(16 桁)は照合に入れておらず、
+# 内容は Check_*.py の解析検定で確かめる(照合に入れる件は docs/handoff/00bn.md)
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
-export SKIPCOLS=6      # 検査対象外とする列番号(Log の Runge 列)
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 

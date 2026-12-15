@@ -7,9 +7,7 @@
 # 同じバイナリの np = 1 とバイト比較し、再開の往復(rt1 → rt2)は同じ並列数の
 # 通し計算とバイト比較する。行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=4
 export FILES=${FILES:-"Log.txt wavefield.csv Wh0001.txt"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

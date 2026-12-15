@@ -535,7 +535,8 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
 
   ! (1) 整合クランプ(乾燥・蒸発等が h を hss より下げた場合の解消)。消えた体積は台帳の
   !     lost_surf に数える(§146)
-  !$omp parallel do schedule(static) private(i, j)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s, sl, acell)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -572,7 +573,8 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
   ! (5) 海域セルの hss 維持(次ステップの移流フックの風上濃度用。
   !     潮位更新に対して 1 ステップ遅れ = ヘッダ参照)
   if (sl%sw%surf) then
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -671,7 +673,8 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jhi = min(dcp%je + 2, dcp%jeh)
     !$omp parallel do schedule(static) &
     !$omp   private(i, j, k, in, jn, pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, &
-    !$omp           zsill, zbup, gup, grc)
+    !$omp           zsill, zbup, gup, grc) &
+    !$omp   default(none) shared(jlo, jhi, g, s, sl, have_bank, have_swall, gva, dtsub)
     do j = jlo, jhi
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -789,7 +792,8 @@ subroutine surf_gravity_current(sl, g, s, dts)
     jr1 = max(dcp%js - 1, dcp%jsh)
     jr2 = min(dcp%je + 1, dcp%jeh)
     scaled = .false.
-    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv, dhin) reduction(.or.:scaled)
+    !$omp parallel do schedule(static) private(i, j, k, qin, cap_rcv, dhin) reduction(.or.:scaled) &
+    !$omp   default(none) shared(jr1, jr2, g, sl, s, gva, dtsub)
     do j = jr1, jr2
       do i = g%wx(1,j), g%wx(2,j)
         sl%sw%frc(i,j) = 1.0
@@ -816,7 +820,8 @@ subroutine surf_gravity_current(sl, g, s, dts)
     !$omp end parallel do
     if (scaled) then
       ! エッジの受け側(流れの向きの先)の倍率を掛ける。連続式が読む行 js..je+1 のエッジだけ
-      !$omp parallel do schedule(static) private(i, j, k, in, jn, gq)
+      !$omp parallel do schedule(static) private(i, j, k, in, jn, gq) &
+      !$omp   default(none) shared(dcp, jt, g, sl)
       do j = dcp%js, jt
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -836,7 +841,8 @@ subroutine surf_gravity_current(sl, g, s, dts)
     end if
 
     ! --- ループ2: 連続式(発散)。h は不変(交換流) ---
-    !$omp parallel do schedule(static) private(i, j, k, dhg)
+    !$omp parallel do schedule(static) private(i, j, k, dhg) &
+    !$omp   default(none) shared(dcp, g, sl, gva, s, dtsub)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -896,7 +902,8 @@ subroutine infiltration_partition(sl, g, s)
   real(real64) :: acell, vs, vg
 
   acell = real(g%dx, real64) * real(g%dy, real64)
-  !$omp parallel do schedule(static) private(i, j, fs, vs, vg)
+  !$omp parallel do schedule(static) private(i, j, fs, vs, vg) &
+  !$omp   default(none) shared(dcp, g, s, acell, sl)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -976,7 +983,8 @@ subroutine gw_salt_zone(sl, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
-  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped, lkb)
+  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped, lkb) &
+  !$omp   default(none) shared(dcp, jt, g, s, sl, do_load, do_sill, do_open, do_bed, do_leak, rdn, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1116,7 +1124,8 @@ subroutine gw_salt_zone(sl, g, s, dts)
 
   ! --- ループ2: 発散+容量超過の湧出(層1の規則)+整合クランプ ---
   acell = real(g%dx, real64) * real(g%dy, real64)
-  !$omp parallel do schedule(static) private(i, j, k, dhs, dhb, capc, fx, fs, vs, ex, mv)
+  !$omp parallel do schedule(static) private(i, j, k, dhs, dhb, capc, fx, fs, vs, ex, mv) &
+  !$omp   default(none) shared(dcp, g, sl, s, dts, acell)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1218,7 +1227,8 @@ subroutine gw_sea_exchange(sl, g, s, dts)
   do_load = allocated(s%hload)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, base, bc, bsea, bse, zetac, etac, etasea, &
-  !$omp           psc, pssea, capc, fx, bf)
+  !$omp           psc, pssea, capc, fx, bf) &
+  !$omp   default(none) shared(dcp, g, s, sl, do_load, dts, acell)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

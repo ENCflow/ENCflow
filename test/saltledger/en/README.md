@@ -14,9 +14,9 @@ a building porosity or a subgrid channel width (developer.md §146, §148.7–§
 
 The residual of the ledger balance is at most 5.2e-8 of the largest term over all cases and all recorded rows (within the
 8 digits of the CSV). Evaporation, pumps, the transfer inside the domain and the split of infiltration match the analytical
-values to the digits of the CSV, and the salt water from the sea that disappears in the consistency clamp is at most
-7.4e-16 of the inflow. The spreading of the gravity current and the volume pumped by the well are judged by a lower bound
-and a range, and seepage (exout) and the subsurface sea boundary (gwsea) only by the amounts being positive.
+values to the digits of the CSV, and the salt water from the sea that disappears in the consistency clamp is 0. The
+spreading of the gravity current and the volume pumped by the well are judged by a lower bound and a range, and seepage
+(exout) and the subsurface sea boundary (gwsea) only by the amounts being positive.
 
 ## Setup
 
@@ -295,9 +295,9 @@ spreads to, with its lower bound and the share at rest.
 | Case | Quantity judged | Computed | Tolerance | Verdict |
 |---|---|---|---|---|
 | 13 cases | Closure residual ÷ S (surface, subsurface) | Largest 3.1e-8 (surface of sea), 5.2e-8 (subsurface of gwsea); both 0 in 6 cases | ≤ 2e-6 | Pass |
-| sea | Inflow, outflow; removed ÷ inflow | 28858.35, 23140.81 m³; 2.1e-16 | > 0; ≤ 1e-6 | Pass |
+| sea | Inflow, outflow; removed ÷ inflow | 28858.35, 23140.81 m³; 0 | > 0; ≤ 1e-6 | Pass |
 | sea | Distribution 1: largest land difference; volume | 0 (largest depth 0.978 m); 15883.81 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
-| sea2d | Inflow, outflow; removed ÷ inflow | 55383.55, 44249.60 m³; 7.4e-16 | > 0; ≤ 1e-6 | Pass |
+| sea2d | Inflow, outflow; removed ÷ inflow | 55383.55, 44249.60 m³; 0 | > 0; ≤ 1e-6 | Pass |
 | sea2d | Distributions 1, 3: largest land difference; volume | 0, 0 (largest depth 1.156, 0.500 m); 32497.06, 11133.95 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
 | evap | $`L_s`$, $`V_s`$ | 1997.2222 m³, 3002.7778 m³ (8 digits equal to the analytical values) | Relative 2e-6 | Pass |
 | pump0 | $`V_s`$, $`O_{st}`$, $`L_s`$ | 640, 0, 320 m³ | 1.92e-3 m³ | Pass |
@@ -305,11 +305,11 @@ spreads to, with its lower bound and the share at rest.
 | pump2 | Same | 192, 768, 0 m³ | Same | Pass |
 | xfer | Largest difference of $`V_s`$; $`O_{st}`$, $`L_s`$; Hss west, east | 0; 0, 0; 0, 1.19e-8 m | 1.92e-3 m³; 0, 1.92e-3 m³; 1e-6 m | Pass |
 | exin | $`F_{in}`$, $`V_s`$, $`V_g`$, $`G_{adj}`$ | 1920, 640, 1920, 0 m³ | Relative 2e-6 | Pass |
-| exingv | Same | 1920, 128, 1920 m³; −3.3e-13 m³ | Relative 2e-6 | Pass |
+| exingv | Same | 1920, 128, 1920, 0 m³ | Relative 2e-6 | Pass |
 | lockgv | Largest volume difference, $`L_s`$; volume of the distribution; share in the east | 0, 0; 2225.0 m³ = ledger; 0.299 | 2e-6; 1e-5; ≥ 0.2 | Pass |
 | lockwf | Same (share in the north) | 0, 0; 205.0 m³ = ledger; 0.185 | 2e-6; 1e-5; ≥ 0.1 | Pass |
 | exout | $`F_{seep}`$, $`F_{in}`$ | 16.77 m³, 0.888 m³ | > 0 | Pass |
-| gwsea | $`I_{sea,g}`$; $`O_{pump}`$ ÷ demand; $`L_g`$ | 175.27 m³; 0.960; 3.3e-12 m³ | > 0; 0.9–1; ≤ 1e-6 × inflow | Pass |
+| gwsea | $`I_{sea,g}`$; $`O_{pump}`$ ÷ demand; $`L_g`$ | 175.27 m³; 0.960; 3.2e-12 m³ | > 0; 0.9–1; ≤ 1e-6 × inflow | Pass |
 
 - The size of the closure residual is set by the 8 significant digits of the CSV, and pump1, pump2, xfer, exin, lockgv
   and lockwf are 0 for both the surface and the subsurface.

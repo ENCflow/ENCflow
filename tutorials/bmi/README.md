@@ -522,7 +522,7 @@ python3 step6_rain.py               # B〜D(venv / conda / OS パッケージ)�
 run A: rain from param.txt
    set(VAR_PRECIP) refused as expected: BMI set_value(atmosphere_water__precipitation_leq-volume_flux) failed (status=1)
 run B: rain supplied from Python (uniform)
-   max |h_B - h_A| = 1.776e-15 m
+   max |h_B - h_A| = 0.000e+00 m
 run C: rain only on the western half
    max h: A = 2.89 m,  C = 2.67 m
 ```
@@ -541,11 +541,14 @@ run C: rain only on the western half
   直線でつないだ雨量強度(0 → 200 mm/h → 0 の三角形。総雨量 100 mm)を
   1 分ごと(`dt_prupdate` の既定)に、そのステップの終端時刻で評価する
   ので、Python 側も同じ時刻に同じ値を `set` しています。終了時の水深の
-  差は **1 × 10⁻¹⁵ m = 倍精度の丸めの桁**で、ラン A と実質的に一致
-  します — 雨の与え方を変えても同じ計算になることの確認です(最終桁の
-  差は Python と Fortran の浮動小数点演算の順序の違いによるもの。
-  時刻や値の評価がずれると、差は cm〜m の桁になります。`get` で得た場を
-  そのまま `set` し直すとビット単位で一致することは
+  差は **0** で、ラン A と全ての桁が一致します — 雨の与え方を変えても
+  同じ計算になることの確認です(`rain_rate` は ENCflow と同じ式で雨量
+  強度を計算していて、既定のビルド(`make.inc` の `OPT = strict`)は式を
+  書かれた順に計算するので、同じ値になります。速さを優先する
+  `OPT = fast` のビルドや別のコンパイラでは、式の計算の順序が変わって、
+  差が 10⁻¹⁵ m(倍精度の丸めの桁)になることがあります。時刻や値の
+  評価がずれると、差は cm〜m の桁になります。`get` で得た場をそのまま
+  `set` し直すとビット単位で一致することは
   [bmi/python/test_set_value.py](../../bmi/python/test_set_value.py) が
   検証しています)。
 - **ラン C** は BMI ならではの例で、流域の西半分だけに降る雨を

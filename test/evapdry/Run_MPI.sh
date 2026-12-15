@@ -4,9 +4,7 @@
 # 逐次 reference との比較は ULP=0(CLAUDE.md 検証規律)。解析解の検定も行う
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt evap.csv"
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=6
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 AREA=10000

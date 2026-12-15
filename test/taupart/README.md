@@ -195,14 +195,14 @@ $`q_{\mathrm{f}} = 0`$($`\varphi\tau_{*,\mathrm{out}} \le \tau_{*c}`$)の構成�
 さらに te では $`0.2 < f_e < 0.6`$、te_cap では $`f_e = 1`$(頭打ち)を求めます。
 
 **3. 分割なしは reference とビット一致する**(off)。`Compare_ref.sh` が `result/Log.txt` を `reference/Log.txt` と
-比べます。バイト一致なら合格です。そうでなければ数値を 1 つずつ比べ、逐次では差 0(ULP = 0、RTOL = 0)を求めます。
+比べます。バイト一致なら合格です。そうでなければ数値を 1 つずつ比べ、差 0(ULP = 0、RTOL = 0)を求めます。
 `param.txt` が `reference/param.txt` と(コメントと空白を除いて)違えば、比べずに止めます。
 
 **4. 併用は初期化で停止する**(excl・te_excl・te_mpm)。実行ファイルが 0 でない終了コードで終わり、画面出力に停止の
 文言(excl は `requires fluv_taufac = 1`、te_excl は `f_taupart = 2 requires fluv_taufac = 1`、te_mpm は
 `requires f_qbform = 1`)があれば合格です。
 
-`Run_MPI.sh N` は、param.txt の回帰(MPI の既定 ULP = 1、RTOL = 0)と、d19・te の `Log.txt` が `Run.sh` の残す逐次の
+`Run_MPI.sh N` は、param.txt の回帰(逐次と同じ ULP = 0、RTOL = 0)と、d19・te の `Log.txt` が `Run.sh` の残す逐次の
 `Log_d19_serial.txt`・`Log_te_serial.txt` とバイト一致することを確かめます。
 
 ## 結果

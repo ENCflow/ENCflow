@@ -664,7 +664,8 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
     end do
   end do
 
-  !$omp parallel do schedule(dynamic) private(i, j, hh, w, ee)
+  !$omp parallel do schedule(dynamic) private(i, j, hh, w, ee) &
+  !$omp   default(none) shared(dcp, g, s, dw, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -769,7 +770,8 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
   ! (6) 期間最大到達量 Wd9999 = max(hd+wd)(f_out_wd 指定時のみ確保。
   !     save 対象外 = hmax 系と同じ意図的仕様。§7)
   if (allocated(s%wdmax)) then
-    !$omp parallel do schedule(static) private(i, j, w)
+    !$omp parallel do schedule(static) private(i, j, w) &
+    !$omp   default(none) shared(dcp, g, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle

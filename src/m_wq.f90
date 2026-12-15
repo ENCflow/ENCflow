@@ -1124,7 +1124,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   ! (2) 浸透同伴(fxg = このステップの浸透量。柱状量の同率移動なので
   !     面積基底によらず質量保存が厳密。消費後ゼロ戻し)
   if (wq%f_infil == 1 .and. allocated(s%fxg)) then
-    !$omp parallel do schedule(static) private(i, j, fx, w, vb, wd)
+    !$omp parallel do schedule(static) private(i, j, fx, w, vb, wd) &
+    !$omp   default(none) shared(dcp, g, s, wq, p, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1181,7 +1182,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      還元する(cq 基底へ換算)。fxg と同型の「lateral が記録し
   !      本モジュールが消費してゼロ戻し」の契約。側方無効時は恒久 0
   if (allocated(s%fxs)) then
-    !$omp parallel do schedule(static) private(i, j, fx)
+    !$omp parallel do schedule(static) private(i, j, fx) &
+    !$omp   default(none) shared(dcp, g, s, wq, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1201,7 +1203,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      蓄積・減衰のみのシンク。蒸発は hrs から純水だけが抜けるため
   !      質量残留 = 連携不要。fxg と同型の契約
   if (allocated(s%fxr)) then
-    !$omp parallel do schedule(static) private(i, j, fx, w)
+    !$omp parallel do schedule(static) private(i, j, fx, w) &
+    !$omp   default(none) shared(dcp, g, s, wq)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1221,7 +1224,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   ! (2p) 水田の減水深の持ち出し(§127.10): m_paddy が減水深に同伴させて系外へ出した物質 fmpd
   !      (セル面積基底)を台帳に積んでゼロに戻す(fxr と同じ契約)
   if (allocated(s%fmpd)) then
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, wq, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (s%fmpd(i,j) == 0.0) cycle
@@ -1236,7 +1240,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      基底)を台帳の沈降 settle に積んでゼロに戻す(田面の土に残る。タンクの沈降 wq_vs と同じく表面蓄積プールには
   !      入れない)
   if (allocated(s%fspd)) then
-    !$omp parallel do schedule(static) private(i, j)
+    !$omp parallel do schedule(static) private(i, j) &
+    !$omp   default(none) shared(dcp, g, s, wq, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (s%fspd(i,j) == 0.0) cycle
@@ -1260,7 +1265,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end if
     ! 噴出・陸側吐口 = 下水固定濃度の源(fxco は h と同基底の柱状水量)
     if (allocated(s%fxco)) then
-      !$omp parallel do schedule(static) private(i, j, fx, w)
+      !$omp parallel do schedule(static) private(i, j, fx, w) &
+      !$omp   default(none) shared(dcp, g, s, wq)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -1276,7 +1282,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end if
     ! 枡流入 = 濃度同伴で管路台帳へ(浸透同伴と同じ同率移動)
     if (wq%f_gwc_in == 1 .and. allocated(s%fxci)) then
-      !$omp parallel do schedule(static) private(i, j, fx, w)
+      !$omp parallel do schedule(static) private(i, j, fx, w) &
+      !$omp   default(none) shared(dcp, g, s, wq)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle
@@ -1334,7 +1341,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   ! (3b) 分布面源の投入(全有効セル。一定率の前計算配列。
   !      f_wq_map=1 のときは直接投入せず蓄積プールのレートとして使う)
   if (allocated(wq%rmap) .and. .not. wq%map_to_pool) then
-    !$omp parallel do schedule(static) private(i, j, w)
+    !$omp parallel do schedule(static) private(i, j, w) &
+    !$omp   default(none) shared(dcp, g, wq, acell, p, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1358,7 +1366,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
       rate = wq%rain%q0
     end if
     if (rate > 0.0) then
-      !$omp parallel do schedule(static) private(i, j, w, a1, a2)
+      !$omp parallel do schedule(static) private(i, j, w, a1, a2) &
+      !$omp   default(none) shared(dcp, g, s, rate, p, acell, wq)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%sw(i,j) > 0) cycle
@@ -1404,7 +1413,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      指数厳密更新(無条件安定)。B が既に Bmax 以上のセルは蓄積しない
   !      (沈降還流などで上限超過したプールを蓄積式が削らない条件)
   if (wq%have_bd) then
-    !$omp parallel do schedule(static) private(i, j, w, rate)
+    !$omp parallel do schedule(static) private(i, j, w, rate) &
+    !$omp   default(none) shared(dcp, g, wq, s, p, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%sw(i,j) > 0) cycle
@@ -1433,7 +1443,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      m_geomorph_wash の面状侵食と同型)。湿潤セルのみ。
   !      移送 ΔB = B·(1 − e^(−λΔt))(指数厳密・質量保存厳密)
   if (wq%have_wash) then
-    !$omp parallel do schedule(static) private(i, j, w, fx, rate)
+    !$omp parallel do schedule(static) private(i, j, w, fx, rate) &
+    !$omp   default(none) shared(dcp, g, s, p, wq, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%sw(i,j) > 0) cycle
@@ -1532,7 +1543,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !     c·(1 - vs·Δt/vh)、下限 0)か wq_kd(粒子態 fp = 1 − fd のみが
   !     浮遊砂の沈降速度 wf で沈む。§30.6)の排他
   if (wq%fdec < 1.0 .or. wq%vs > 0.0 .or. wq%kdsi > 0.0) then
-    !$omp parallel do schedule(static) private(i, j, w, fx, fp)
+    !$omp parallel do schedule(static) private(i, j, w, fx, fp) &
+    !$omp   default(none) shared(dcp, g, wq, s, acell, p)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1651,7 +1663,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !     蒸発散はこの後(evap_calc)に働くので、出力の濃度は溶解度を 1 ステップの蒸発の分だけ
   !     超えうる。台帳は析出 = 23 列、溶解 = 24 列(wq.csv の precip_g・dissol_g)
   if (wq%have_sat) then
-    !$omp parallel do schedule(static) private(i, j, w, vb, cap, a1)
+    !$omp parallel do schedule(static) private(i, j, w, vb, cap, a1) &
+    !$omp   default(none) shared(dcp, g, s, p, wq)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -1702,7 +1715,8 @@ subroutine m_wq_derive(wq, p, g, s)
   integer :: i, j
   real :: vh
   if (.not. wq%enabled) return
-  !$omp parallel do schedule(static) private(i, j, vh)
+  !$omp parallel do schedule(static) private(i, j, vh) &
+  !$omp   default(none) shared(dcp, g, s, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

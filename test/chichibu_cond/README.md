@@ -4,7 +4,7 @@
 
 [test/chichibu](../chichibu/README.md) と同じ流域・雨・計算の設定で、入力の 2 点(河道のセルの標高と粗度)だけを、
 教材 [tutorials/chichibu](../../tutorials/chichibu/README.md) の Step 2 以降と同じ種類の入力に替えた回帰の検定です。
-`Log.txt` を reference と比べ(印字の最終桁 1 つまで)、閉じた流域の水収支を確かめます。河床の整え方は
+`Log.txt` を reference と比べ(印字の全桁)、閉じた流域の水収支を確かめます。河床の整え方は
 [データの README](../chichibu/data_chichibu/README.md)、河道の粗度は[河道](../../docs/users_guide/channel.md)の章にあります。
 
 逐次の計算は、reference と 37 行・全列が全桁で一致します。河床を整えると、河道の粗度を 2 倍にしても洪水波は速く
@@ -108,10 +108,11 @@ Q = \frac{1}{n} B\, h^{5/3} S_0^{1/2}
 
 `Run.sh` が、`result/Log.txt` の数値を `reference/Log.txt` の同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は
 reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m、Runge は 0.1 % など)です。
-すべての数値が次を満たし、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+すべての数値が次を満たし(ULP = 0・RTOL = 0。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が
+一致すれば合格です。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。`Run_MPI.sh N` は、N ランク(既定 2)の
@@ -123,7 +124,8 @@ reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$
 
 **図 2** 判定する `Log.txt` の値。白抜きは reference、点と線は計算です。(a) 領域平均の貯留高 S と降った雨 P。
 (b) S と P の差。線は、1 分ごとに保つ強度からの予測です。(c)〜(g) 各行の直前の 10 分の中の最大(水深・流速・
-単位幅流量・クーラン数と、再計算したエッジの割合)。(h) 列ごとの、reference との差の最大(印字の最終桁の数)。灰色の帯が許容です。
+単位幅流量・クーラン数と、再計算したエッジの割合)。(h) 列ごとの、reference との差の最大(印字の最終桁の数)。
+灰色の帯が許容(差 0 だけ)です。
 
 ![結果: 6 時間の最大水深の分布、測線の流量、プローブの水深、本流の水面の縦断](figs/chichibu_cond.png)
 
@@ -133,7 +135,7 @@ reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$
 
 **判定。** `Run.sh` は `PASS: result/Log.txt (identical)` を出して合格です。37 行の 7 列(S・Runge・ex_flux・Cn_max・
 h_max・V_max・Q_max)の数値が、reference と全桁で一致します(図 2 (h)。差は 0 桁)。S は 1 時間から後 0.10000000000000 m
-(100 mm)で一定で、1 時間までの S − P と 1 分ごとに保つ強度からの予測の差は最大 5.2 × 10⁻¹² mm(S の印字の最終桁は
+(100 mm)で一定で、1 時間までの S − P と 1 分ごとに保つ強度からの予測の差は最大 4.8 × 10⁻¹² mm(S の印字の最終桁は
 10⁻¹¹ mm)です。ex_flux はすべての行で 0 です。
 
 | 項目 | このケース | test/chichibu |
@@ -191,7 +193,7 @@ h_max・V_max・Q_max)の数値が、reference と全桁で一致します(図 2
 
 ```
 make
-./Run.sh          # 逐次(1 スレッドで CPU 約 25 分)。Log.txt を reference と比べる(ULP = 1)
+./Run.sh          # 逐次(1 スレッドで CPU 約 25 分)。Log.txt を reference と比べる(ULP = 0)
 ./Run_MPI.sh 2    # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 python3 Fig.py    # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```

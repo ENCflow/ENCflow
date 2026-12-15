@@ -184,8 +184,8 @@ inner and outer means used by the criteria.
 
 | Configuration | Outer mean Δz (m) | Inner mean Δz (m) | Difference C (m) | Mirror difference (m) | Largest on dry banks (m) | Result |
 |---|---:|---:|---:|---:|---:|---|
-| left_on, right_on | −0.0524 | +0.0234 | −0.0758 | 8.9e-15 | 0 | pass (criteria 1, 3, 4) |
-| left_off, right_off | −0.0132 | −0.0188 | +0.0056 | 1.4e-14 | 0 | pass (criteria 2, 3, 4) |
+| left_on, right_on | −0.0524 | +0.0234 | −0.0758 | 5.3e-15 | 0 | pass (criteria 1, 3, 4) |
+| left_off, right_off | −0.0132 | −0.0188 | +0.0056 | 1.1e-14 | 0 | pass (criteria 2, 3, 4) |
 
 - With the correction, the bin next to the inner bank ($`n`$ = 4–5 m) rises by +0.096 m and the bin next to the outer
   bank ($`n`$ = −5 to −4 m) falls by −0.077 m. The transverse profile crosses zero near $`n \approx 2`$ m
@@ -202,9 +202,8 @@ inner and outer means used by the criteria.
 - The cells next to the stair-stepped banks of the arc scatter from cell to cell, with or without the correction
   (Figure 2 (a), (b); the minimum and maximum over the arc section are −0.34 and +0.27 m with the correction and −0.36
   and +0.22 m without). The criteria average over the section and do not look at this scatter cell by cell.
-- The mirror difference is about 1e-14 m with the default optimised build. A computation not included in Run.sh: with
-  an -O2 build with strict math it is 2.2e-5 m with the correction and 2.3e-11 m without. The positive feedback of the
-  bed change amplifies the round-off difference; it stays within the tolerance of 1e-4 m (developer.md §84.3).
+- The mirror difference is about 1e-14 m (the same order with a `make OPT=fast` build). The positive feedback of the
+  bed change can amplify round-off differences, so the tolerance is set to 1e-4 m (developer.md §84.3).
 
 ## Limitations
 

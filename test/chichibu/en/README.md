@@ -6,8 +6,8 @@
 
 A regression test that computes a 6-hour flood from uniform rain totalling 100 mm on the Chichibu catchment of the
 upper Arakawa (714.9 km²; 100 m grid, 560 × 300) and compares `Log.txt` with the reference. There is no analytical
-solution for a flood on real terrain, so what is checked is that the result does not change from the reference (to one
-unit of the last printed digit) and the water balance of the catchment with its outlet closed. The test pins down the
+solution for a flood on real terrain, so what is checked is that the result does not change from the reference (in
+every printed digit) and the water balance of the catchment with its outlet closed. The test pins down the
 behaviour of the ENC grid on real terrain as a whole, from the collection of hillslope water into the channels and
 the flood wave in the channels to the pond at the closed outlet. How the inputs are made is described in
 [Geographic information](../../../docs/en/users_guide/geoinfo.md), and the computational settings in
@@ -108,11 +108,11 @@ is closed, so the water that reaches it accumulates as a pond, and the pond leve
 
 `Run.sh` compares each number in `result/Log.txt` with the number at the same position in `reference/Log.txt`. $`a`$ is
 the computed value, $`b`$ the reference value, and $`q`$ the last printed digit of the number ($`10^{-14}`$ m for S, $`10^{-4}`$ m for
-h_max, 0.1 % for Runge, and so on). The test passes if every number satisfies the inequality below and the non-numeric
-items (such as the time) and the numbers of rows and columns agree.
+h_max, 0.1 % for Runge, and so on). The test passes if every number satisfies the condition below (ULP = 0, RTOL = 0:
+all printed digits agree) and the non-numeric items (such as the time) and the numbers of rows and columns agree.
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 If `param.txt` differs from `reference/param.txt`, the comparison is refused as impossible. `Run_MPI.sh N` compares an
@@ -128,7 +128,7 @@ judged.
 Domain-average storage S and rain P. (b) Difference between S and P; the line is the prediction from the intensity held
 for each minute. (c)–(g) Maxima within the 10 minutes before each row (depth, velocity, unit discharge, Courant number,
 and the share of edges recomputed by the adaptive Runge–Kutta scheme). (h) Largest difference from the reference for each column (in units of the
-last printed digit). The grey band is the tolerance (one digit).
+last printed digit). The grey band is the tolerance (no difference).
 
 ![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu.png)
 
@@ -142,7 +142,7 @@ the difference is 0 digits).
 
 | Item | Value |
 |---|---|
-| Difference from the reference | 0 digits in all 7 columns of the 37 rows (tolerance one digit) |
+| Difference from the reference | 0 digits in all 7 columns of the 37 rows (tolerance 0 digits) |
 | S (from 1 hour on) | Constant at 0.10000000000000 m (100 mm) |
 | Difference between S − P and the prediction from the intensity held for each minute | At most 4.8 × 10⁻¹² mm (the last printed digit of S is 10⁻¹¹ mm) |
 | Largest Cn_max | 0.764 (1 h 40 min) |
@@ -205,7 +205,7 @@ reaches of the depression-filled elevation dam the flood wave and hold deep wate
 
 ```
 make
-./Run.sh                      # serial (about 25 min of CPU on one thread); compares Log.txt with the reference (ULP = 1)
+./Run.sh                      # serial (about 25 min of CPU on one thread); compares Log.txt with the reference (ULP = 0)
 ./Run_MPI.sh 2                # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 python3 Fig.py                # draw Figures 1-3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ./encflow param_dyn_s3.txt    # example of a derived experiment (writes result_dyn_s3/; not judged)

@@ -6,9 +6,7 @@
 # 行部分和の決定的総和(par_sum_rows)を通るので、MPI でも厳密モードと一致する
 # ことを確かめる。行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export ULP=0
 export MPIRUN_OPTS="--bind-to none"
-export SKIPCOLS=6
 export FILES=${FILES:-Log.txt}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 

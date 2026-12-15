@@ -142,7 +142,7 @@ the changes of the ground).
 
 | Criterion | Quantity | Value | Bound | Result |
 |---|---|---|---|---|
-| 1 | sum of the changes of the ground Σ(z − z₀) | 1.8e-14 m | absolute value below 1e-9 | pass |
+| 1 | sum of the changes of the ground Σ(z − z₀) | 2.6e-14 m | absolute value below 1e-9 | pass |
 | 2 | largest slope | 0.57735029 (tan30° = 0.57735027) | at most tan30° + 1e-4 | pass |
 | 3 | apex | 3.00 → 2.083 m (down by 0.917 m) | down by more than 0.5 m | pass |
 | 4 | co-update difference | 2.1e-14 m | below 1e-10 | pass |
@@ -157,7 +157,7 @@ the changes of the ground).
 | avalanching ledger (`Screen.log`) | 7.86721 m³ (bulk volume), 15,308 edge-updates |
 | net volume moved | 4.278 m³ (the sum of the lowering of the cells that end up below their initial level) |
 
-- The sum of the changes of the ground (1.8e-14 m; 1.8e-14 m³ as a volume) and the co-update difference (2.1e-14 m)
+- The sum of the changes of the ground (2.6e-14 m; 2.6e-14 m³ as a volume) and the co-update difference (2.1e-14 m)
   are of the size of rounding errors.
 - The largest slope is 0.57735029, on an east–west or north–south edge; it exceeds tan30° by only 1.7e-8 (about
   1/6000 of the allowance of 1e-4). The largest slope of the diagonal edges equals tan30° within rounding. The dzmax

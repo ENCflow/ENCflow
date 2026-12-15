@@ -270,7 +270,8 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
   ! 体積診断の面積基底: 樹冠 = セル面積(pre と同基底)、h = af(σ・幅・
   ! 空隙を含む実効面積)、hrs = gv 面積、hg = セル面積(§148.7。家屋の空隙率
   ! fn_gv がなければ gv = 1 なので、従来の gv 面積の式のまま)
-  !$omp parallel do schedule(static) private(i, j, dem, w, hb, dv)
+  !$omp parallel do schedule(static) private(i, j, dem, w, hb, dv) &
+  !$omp   default(none) shared(dcp, g, ev, p, canopy, ic, acell, s, to_tank)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -418,7 +419,8 @@ subroutine update_pet(ev, p, g, s, day, mt)
     case (3, 4)
       ! 気温は m_meteo が提供する(評価時刻のセットは collective。§29)
       call meteo_temp_set(mt, p, g, tday)
-      !$omp parallel do schedule(static) private(i, j)
+      !$omp parallel do schedule(static) private(i, j) &
+      !$omp   default(none) shared(dcp, g, ev, mt, s, doy)
       do j = dcp%js, dcp%je
         do i = g%wx(1,j), g%wx(2,j)
           if (g%x(i,j) <= 0) cycle

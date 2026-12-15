@@ -14,7 +14,7 @@ talus dissolution. The formulas and their use are in the user's guide,
 [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) and
 [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall).
 
-The volume is conserved to rounding (at most 1.2e-12 m³), and talus dissolution matches the analytical solution to the
+The volume is conserved to rounding (at most 8.9e-13 m³), and talus dissolution matches the analytical solution to the
 printed digits of the output (7e-5 m). The height difference at the end slightly exceeds H_c because the relaxation has
 not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the criteria allow margins of 1e-3, 1e-2 and
 5e-2 m respectively.
@@ -194,7 +194,8 @@ over all cells (1 cell = 1 m²).
   $`\sum h_t > 0`$.
 - **(4) Co-update.** $`\max \lvert (s_d - 20) - (z - z_0) \rvert < 10^{-10}`$ m. The bedrock version replaces it with (4') $`\max \lvert s_d - h_t \rvert < 2\times10^{-4}`$ m
   and adds (8): the difference from z in the standard `save/state.dat` satisfies $`\max \lvert z - z_{\rm std} \rvert \le 10^{-12}`$ m
-  (0 in exact arithmetic; with -Ofast optimisation the different form of the expressions shows in the last digit).
+  (0 with the default build; with an `-Ofast` build (`make OPT=fast`) the different form of the expressions shows in
+  the last digit).
 - **(5) Sea cells unchanged** (sea version). $`\max \lvert z - z_0 \rvert = 0`$ over the sea cells (exactly 0).
 - **(6) Bedrock face** (support and undercut versions). The largest slope to the 8 neighbours from a cell without talus
   ($`h_t = 0`$) satisfies $`\max (z_i - z_k)/L > \tan 35^\circ = 0.700`$ (a face steeper than the angle of repose remains).
@@ -224,12 +225,12 @@ W.
 
 | Configuration | (1) volume (m³) | (2) height difference (m) | (3) min (m) / Σht / Σ(z − z0)⁺ (m³) | (4) co-update (m) | other criteria |
 |---|---|---:|---|---|---|
-| standard | 7.516e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | 7.816e-14 | − |
-| bedrock | 7.738e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | (4') 4.857e-05 | (8) 1.776e-15 |
-| window | 1.219e-12 | 4.005373 | −4.93e-05 / 850.14 / 849.47 | 7.638e-14 | − |
-| support | 1.701e-13 | 3.914648 | −4.83e-05 / 1154.53 / 1098.31 | 1.221e-13 | (6) 1.400 |
+| standard | 8.871e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | 7.461e-14 | − |
+| bedrock | 8.871e-13 | 4.000210 | −4.86e-05 / 331.73 / 331.72 | (4') 4.857e-05 | (8) 0 |
+| window | 8.937e-13 | 4.005373 | −4.93e-05 / 850.14 / 849.47 | 6.217e-14 | − |
+| support | 5.507e-13 | 3.914648 | −4.83e-05 / 1154.53 / 1098.31 | 1.223e-13 | (6) 1.400 |
 | undercut | −3261.41843 = −3261.41843 | 11.006932 | 0.00e+00 / 7.33 / 0.00 | 2.029e-12 | (6) 5.597, (7) 80 columns, 441 → 289 cells |
-| sea | 171.60391 = 171.60391 | 4.025679 | −4.86e-05 / 241.14 / 241.14 | 7.816e-14 | (5) 0 |
+| sea | 171.60391 = 171.60391 | 4.025679 | −4.86e-05 / 241.14 / 241.14 | 7.461e-14 | (5) 0 |
 
 | Talus dissolution | Computed | Criterion |
 |---|---:|---|
@@ -238,7 +239,7 @@ W.
 | T3 soil balance | 6.66e-05 m | < 3e-4 m |
 | T4 cells where talus runs out / remains | 96 / 180 | both > 0 |
 
-- The volume of the four land-only configurations is conserved to rounding (at most 1.2e-12 m³), and the co-update of z
+- The volume of the four land-only configurations is conserved to rounding (at most 8.9e-13 m³), and the co-update of z
   and sd holds to at most 2.0e-12 m (undercut version). The volume moved according to the ledger "rockfall moved" (bulk
   volume summed over all moves, including talus moving again) is 546.47 m³ (standard), 2698.69 m³ (window), 4047.48 m³
   (support), 864.03 m³ (undercut) and 622.67 m³ (sea), and the `fluv_dzmax` cap acts 0 times in every configuration.
@@ -248,7 +249,7 @@ W.
 - In the standard version the middle row runs plateau 10 m → edge rock 6.02 m → top of the talus 2.02 m (difference
   4.00 m = $`H_c`$) → 1.32 → 0.62 m, with talus slope 0.70 (= tan 35°). The plateau top (z ≥ 9.5 m) shrinks from 441
   to 357 cells, and the largest talus thickness is 2.02 m (derived values from Z and Ht9998). The z of the bedrock version
-  equals the standard one to the last digit ((8): 1.8e-15 m).
+  equals the standard one to the last digit ((8): 0 m).
 - In the window version the edge is cut into 4 steps at 9.82, 7.45, 6.75 and 5.83 m, the talus reaches 3.47 m and the
   plateau top keeps 193 cells. $`\max H_w`$ exceeds $`H_c`$ by 5.4e-3 m and uses half of the tolerance 1e-2 m (relaxation
   capped by the excess over the angle of repose converges slowly).
@@ -283,7 +284,7 @@ W.
 - (2) allows for the remaining relaxation (1e-3, 1e-2, 5e-2 m). The window and sea versions exceed $`H_c`$ by 5.4e-3 m and
   2.6e-2 m, and the sea version checks a quasi-steady state that never comes to rest.
 - (3), (4') and talus dissolution are judged on output with 4 decimals, so they do not distinguish differences below
-  1e-4 m. (8) allows the last-digit difference under -Ofast (1.8e-15 m) with 1e-12 m.
+  1e-4 m. (8) allows the last-digit difference of an `-Ofast` build (1.8e-15 m) with 1e-12 m.
 - The grid is only Δx = 1 m, so this case does not check that the critical height of the window version is independent
   of Δx (a comparison of Δx = 1 and 4 m in examples/mesa is recorded in developer.md §48.7). Sea cells with a tide
   (`fn_tide`), the bank mode `rf_bank` and mixed grain sizes `rf_frac` are not covered (rockfall with mixed grain sizes:

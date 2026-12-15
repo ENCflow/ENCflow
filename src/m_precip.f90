@@ -250,7 +250,8 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
     updated = .true.
     call get_prval(teval_cyc(), prval)   ! 現在時間ステップでの降水強度を計算
     f = 1. / 1000. / 3600. * pr%runoff_rate   ! 単位を(mm/h)から(m/s)に換算し、流出率を掛ける
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, s, prval, f)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -265,7 +266,8 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
     call get_prval(teval_cyc(), prval)   ! 現在時間ステップでの倍率を計算
     !f = 1. / 1000. / 3600. / 24.   ! 単位を(mm/day)から(m/s)に換算
     f = 1. / 1000. / pr%dt_mapunit * pr%runoff_rate   ! 単位を(m/s)に換算し、流出率を掛ける
-    !$omp parallel do
+    !$omp parallel do &
+    !$omp   default(none) shared(dcp, g, s, pr, prval, f)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
@@ -304,7 +306,8 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
   !   標高は氷河有効時は氷面 z+hi(涵養は氷面の標高で決まる)。
   !   書き手は自帯 js..je のみ(pre のハロは全経路で従来から未使用)
   if (updated .and. mt%plapse) then
-    !$omp parallel do private(i, j, f)
+    !$omp parallel do private(i, j, f) &
+    !$omp   default(none) shared(dcp, g, s, mt)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle

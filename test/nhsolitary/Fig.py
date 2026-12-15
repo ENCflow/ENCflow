@@ -30,7 +30,7 @@ from Solitary import load, analyze, G  # noqa: E402
 AREL = 0.1                                # a / H(user_initial.f90 の wave_solitary)
 X0 = 50.0                                 # 初期の波頂の位置 (m)(solitary_profile の x0)
 LOG_COLS = ['S', 'Runge', 'ex_flux', 'Cn_max', 'h_max', 'V_max', 'Q_max']
-SKIP = {'Runge'}                          # Run.sh の SKIPCOLS = 4(Runge の列は比べない)
+ULP = 0                                   # Run.sh の比べ方(Compare_ref.sh の既定): 許容 0、全部の列を比べる
 RES = os.path.join(HERE, 'result')
 
 
@@ -104,16 +104,13 @@ def log_worst(case_dir):
 
 
 def log_panel(ax, worst, title):
-    """判定の値: 列ごとの、reference との差の最大と、許容(1 桁)。比べない列は白抜き。"""
+    """判定の値: 列ごとの、reference との差の最大と、許容(差 0 だけ。ULP = 0)。全部の列を比べる。"""
     yy = np.arange(len(LOG_COLS))[::-1]
-    F.band(ax, -0.5, 1.0, axis='x', label=T('許容(1 桁)', 'tolerance (1 digit)'))
-    for y, name, w in zip(yy, LOG_COLS, worst):
-        if name in SKIP:
-            ax.plot([w], [y], 'o', ms=5.5, mfc='white', mec=F.TEXT2, mew=0.9, zorder=4)
-        else:
-            ax.plot([w], [y], 'o', ms=5.5, color=F.SERIES[0], mec='white', mew=0.6, zorder=4)
-    ax.plot([], [], 'o', ms=5.5, color=F.SERIES[0], label=T('比べる列', 'compared'))
-    ax.plot([], [], 'o', ms=5.5, mfc='white', mec=F.TEXT2, label=T('比べない列', 'not compared'))
+    F.band(ax, -0.5, ULP + 0.5, axis='x',
+           label=T('許容(差 0 だけ。\nULP = %d)' % ULP, 'tolerance (ULP = %d;\nno difference)' % ULP))
+    for y, w in zip(yy, worst):
+        ax.plot([w], [y], 'o', ms=5.5, color=F.SERIES[0], mec='white', mew=0.6, zorder=4)
+    ax.plot([], [], 'o', ms=5.5, color=F.SERIES[0], label=T('この計算', 'this run'))
     ax.set_yticks(yy)
     ax.set_yticklabels(LOG_COLS)
     ax.set_xlim(-0.5, 3.5)

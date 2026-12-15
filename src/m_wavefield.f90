@@ -508,12 +508,13 @@ subroutine friction_speed(g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   ! 砕波の乱れによる攪拌(f_wfsed_turb)では s%wvub が攪拌の速さなので、純粋な u_rms(s%wvub0)を
-  ! 読む写しの手続きで(本手続きの命令列を変えない。calc_fluvial_wfsed と同じ様式。§90)
+  ! 読む写しの手続きで(本手続きの命令列を変えない。§90)
   if (allocated(s%wvub0)) then
     call friction_speed_turb(g, s)
     return
   end if
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s)
   do j = dcp%js, dcp%je
     do i = max(dcp%ish, 1), min(dcp%ieh, g%nx)
       s%wvsp(i,j) = sqrt((s%u(i,j) - s%wv_ramp * s%wvus(i,j))**2 + (s%v(i,j) - s%wv_ramp * s%wvvs(i,j))**2 &
@@ -532,7 +533,8 @@ subroutine friction_speed_turb(g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: i, j
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, s)
   do j = dcp%js, dcp%je
     do i = max(dcp%ish, 1), min(dcp%ieh, g%nx)
       s%wvsp(i,j) = sqrt((s%u(i,j) - s%wv_ramp * s%wvus(i,j))**2 + (s%v(i,j) - s%wv_ramp * s%wvvs(i,j))**2 &
@@ -1048,7 +1050,8 @@ subroutine update_props(wf, p, g, s)
   real :: kh, n
 
   call par_halo_cell(s%h)
-  !$omp parallel do schedule(dynamic) private(i, j, kh, n)
+  !$omp parallel do schedule(dynamic) private(i, j, kh, n) &
+  !$omp   default(none) shared(dcp, g, wf, s, p)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%wcell(i,j) = 0
@@ -1188,7 +1191,8 @@ subroutine iterate(wf, p, g, s, dtg, href, res)
   real :: resj
 
   ! 時間刻み
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, wf, dtg)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       wf%dtl(i,j) = 0.0
@@ -1211,7 +1215,8 @@ subroutine iterate(wf, p, g, s, dtg, href, res)
 
   ! (2) セル内の陰的な解き(屈折・源項・上限)
   res = 0.0
-  !$omp parallel do schedule(dynamic) private(j, resj) reduction(max:res)
+  !$omp parallel do schedule(dynamic) private(j, resj) reduction(max:res) &
+  !$omp   default(none) shared(dcp, wf, p, g, s, href)
   do j = dcp%js, dcp%je
     call cell_row(wf, p, g, s, j, href, resj)
     res = max(res, resj)
@@ -1219,7 +1224,8 @@ subroutine iterate(wf, p, g, s, dtg, href, res)
   !$omp end parallel do
 
   ! (3) 確定とハロ交換
-  !$omp parallel do schedule(dynamic) private(i, j, m)
+  !$omp parallel do schedule(dynamic) private(i, j, m) &
+  !$omp   default(none) shared(dcp, wf)
   do j = dcp%js, dcp%je
     do m = 1, wf%nth
       do i = dcp%ish, dcp%ieh
@@ -1252,7 +1258,8 @@ subroutine transport_bin(wf, g, m)
   lb = wf%lb(m)
   qa = wf%qa(m)
   qb = wf%qb(m)
-  !$omp parallel do schedule(dynamic) private(i, j, fin, fbc, rout, ea, rin_bc, rout_bc, rout_abs)
+  !$omp parallel do schedule(dynamic) private(i, j, fin, fbc, rout, ea, rin_bc, rout_bc, rout_abs) &
+  !$omp   default(none) shared(dcp, g, wf, m, qa, la, qb, lb)
   do j = dcp%js, dcp%je
     rin_bc = 0.0_real64
     rout_bc = 0.0_real64
@@ -1756,7 +1763,8 @@ subroutine visc_export(wf, p, g, s)
   type(t_state), intent(inout) :: s
   integer :: i, j
   real :: d
-  !$omp parallel do schedule(static) private(i, j, d)
+  !$omp parallel do schedule(static) private(i, j, d) &
+  !$omp   default(none) shared(dcp, g, s, wf, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvnub(i,j) = 0.0
@@ -1795,7 +1803,8 @@ subroutine turb_export(wf, p, g, s)
   integer :: i, j
   real :: d, ks, lmix, x, tr
   tr = 2.0 * pi / wf%om
-  !$omp parallel do schedule(static) private(i, j, d, ks, lmix, x)
+  !$omp parallel do schedule(static) private(i, j, d, ks, lmix, x) &
+  !$omp   default(none) shared(dcp, g, s, wf, p, tr)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvub0(i,j) = s%wvub(i,j)
@@ -1869,7 +1878,8 @@ subroutine diagnose(wf, p, g, s)
 
   rhog = rho * p%gg
   sedx = allocated(s%wvex)
-  !$omp parallel do schedule(dynamic) private(i, j, m, e, ex, ey, hrms, kh, hb, qb, fr, rr, en)
+  !$omp parallel do schedule(dynamic) private(i, j, m, e, ex, ey, hrms, kh, hb, qb, fr, rr, en) &
+  !$omp   default(none) shared(dcp, g, s, sedx, wf, rhog)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvh(i,j) = 0.0
@@ -1970,7 +1980,8 @@ subroutine mean_dir_speed(wf, g)
   integer :: i, j, m
   real :: ex, ey
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, ex, ey)
+  !$omp parallel do schedule(dynamic) private(i, j, m, ex, ey) &
+  !$omp   default(none) shared(dcp, g, wf)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%thm(i,j) = 0.0
@@ -2001,7 +2012,8 @@ subroutine roller_prepare(wf, g)
   real :: c, sn, qx, qy, ax, ay
 
   call mean_dir_speed(wf, g)
-  !$omp parallel do schedule(dynamic) private(i, j, c, sn, qx, qy, ax, ay)
+  !$omp parallel do schedule(dynamic) private(i, j, c, sn, qx, qy, ax, ay) &
+  !$omp   default(none) shared(dcp, g, wf)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%lar(i,j) = 0
@@ -2053,7 +2065,8 @@ subroutine roller_iterate(wf, p, g, dtg, eref, res)
   real :: fin, rout, dt, eo, en
 
   res = 0.0
-  !$omp parallel do schedule(dynamic) private(i, j, l, id, jd, ic, jc, fin, rout, dt, eo, en) reduction(max:res)
+  !$omp parallel do schedule(dynamic) private(i, j, l, id, jd, ic, jc, fin, rout, dt, eo, en) reduction(max:res) &
+  !$omp   default(none) shared(dcp, g, wf, dtg, p, eref)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       wf%er1(i,j) = 0.0
@@ -2092,7 +2105,8 @@ subroutine roller_iterate(wf, p, g, dtg, eref, res)
     end do
   end do
   !$omp end parallel do
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, wf)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       wf%er(i,j) = wf%er1(i,j)
@@ -2186,7 +2200,8 @@ subroutine flow_coupling(wf, p, g, s)
   j1 = max(1, dcp%js - 1)
   j2 = min(g%ny, dcp%je + 1)
   allocate(sxx(dcp%ish:dcp%ieh, j1:j2), sxy(dcp%ish:dcp%ieh, j1:j2), syy(dcp%ish:dcp%ieh, j1:j2))
-  !$omp parallel do schedule(dynamic) private(i, j, m, n, e, exx, exy, eyy, ct, st, er_)
+  !$omp parallel do schedule(dynamic) private(i, j, m, n, e, exx, exy, eyy, ct, st, er_) &
+  !$omp   default(none) shared(j1, j2, dcp, sxx, sxy, syy, g, wf)
   do j = j1, j2
     do i = dcp%ish, dcp%ieh
       sxx(i,j) = 0.0
@@ -2224,7 +2239,8 @@ subroutine flow_coupling(wf, p, g, s)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, fyn, mx, my, er_, h)
+  !$omp parallel do schedule(dynamic) private(i, j, m, fyn, mx, my, er_, h) &
+  !$omp   default(none) shared(dcp, g, s, wf, sxx, sxy, syy)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvfx(i,j) = 0.0
@@ -2318,7 +2334,9 @@ end subroutine
 !   中の断熱不変量なので、流れが変わっても状態はそのまま(エネルギー E_m = σ_m N_m が
 !   変わる)で、非定常の台帳(作用量 × ω)も閉じる。エネルギーが要る量(砕波・摩擦・上限・
 !   診断量・放射応力)は σ_m N_m から求める。流れなしの経路の命令列を変えないよう、流れ
-!   ありの手続きは別に置き、呼び出し元で振り分ける(段 W2 の -Ofast の教訓。§90.4)
+!   ありの手続きは別に置き、呼び出し元で振り分ける(reference が -Ofast のビルドの値だった
+!   ときの段 W2 の教訓。§90.4。既定のビルドの reference(§169)では、この理由はもう当たらず、
+!   流れなしの手続きとまとめてよい。§171.4)
 !======================================================================
 
 !----------------------------------------------------------------------
@@ -2346,7 +2364,8 @@ subroutine update_current(wf, p, g, s)
   ! 浅水流の流速のハロ(この時点のハロ行は 1 ステップ前の値。§90.4 の摩擦の速さの教訓)
   call par_halo_cell(s%u)
   call par_halo_cell(s%v)
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, wf, s)
   do j = dcp%jsh, dcp%jeh
     do i = max(dcp%ish, 1), min(dcp%ieh, g%nx)
       wf%ux(i,j) = s%u(i,j)
@@ -2355,7 +2374,8 @@ subroutine update_current(wf, p, g, s)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, h, um, k, sig, kh, n, cgm, px, py, ax, ay, rsum, ok)
+  !$omp parallel do schedule(dynamic) private(i, j, m, h, um, k, sig, kh, n, cgm, px, py, ax, ay, rsum, ok) &
+  !$omp   default(none) shared(dcp, g, wf, s, p)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%rmax(i,j) = 0.0
@@ -2406,7 +2426,8 @@ subroutine update_current(wf, p, g, s)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, h, kh, hx, hy, uxx, uxy, uyx, uyy, cfac, cl)
+  !$omp parallel do schedule(dynamic) private(i, j, m, h, kh, hx, hy, uxx, uxy, uyx, uyy, cfac, cl) &
+  !$omp   default(none) shared(dcp, g, wf, s)
   do j = dcp%js, dcp%je
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       do m = 1, wf%nth
@@ -2540,7 +2561,8 @@ subroutine iterate_cur(wf, p, g, s, dtg, href, res)
   integer :: i, j, m
   real :: resj
 
-  !$omp parallel do schedule(dynamic) private(i, j)
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(dcp, g, wf, dtg)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       wf%dtl(i,j) = 0.0
@@ -2562,14 +2584,16 @@ subroutine iterate_cur(wf, p, g, s, dtg, href, res)
   end do
 
   res = 0.0
-  !$omp parallel do schedule(dynamic) private(j, resj) reduction(max:res)
+  !$omp parallel do schedule(dynamic) private(j, resj) reduction(max:res) &
+  !$omp   default(none) shared(dcp, wf, p, g, s, href)
   do j = dcp%js, dcp%je
     call cell_row_cur(wf, p, g, s, j, href, resj)
     res = max(res, resj)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, m)
+  !$omp parallel do schedule(dynamic) private(i, j, m) &
+  !$omp   default(none) shared(dcp, wf)
   do j = dcp%js, dcp%je
     do m = 1, wf%nth
       do i = dcp%ish, dcp%ieh
@@ -2601,7 +2625,8 @@ subroutine transport_bin_cur(wf, g, m)
   real(real64) :: rin_bc, rout_bc, rout_abs, rb
 
   fac = g%dx * g%dy * wf%dth * wf%om
-  !$omp parallel do schedule(dynamic) private(i, j, l, fin, fbc, rout, na, sg, rin_bc, rout_bc, rout_abs, rb)
+  !$omp parallel do schedule(dynamic) private(i, j, l, fin, fbc, rout, na, sg, rin_bc, rout_bc, rout_abs, rb) &
+  !$omp   default(none) shared(dcp, g, wf, m, fac)
   do j = dcp%js, dcp%je
     rin_bc = 0.0_real64
     rout_bc = 0.0_real64
@@ -2972,7 +2997,8 @@ subroutine diagnose_cur(wf, p, g, s)
 
   rhog = rho * p%gg
   sedx = allocated(s%wvex)
-  !$omp parallel do schedule(dynamic) private(i, j, m, e, ex, ey, hrms, kh, hb, qb, fr, rr, kbar, sbar, em, en)
+  !$omp parallel do schedule(dynamic) private(i, j, m, e, ex, ey, hrms, kh, hb, qb, fr, rr, kbar, sbar, em, en) &
+  !$omp   default(none) shared(dcp, g, s, sedx, wf, rhog)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvh(i,j) = 0.0
@@ -3059,7 +3085,8 @@ subroutine mean_dir_speed_cur(wf, g)
   integer :: i, j, m
   real :: ex, ey, kbar, sbar, ew, em
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, ex, ey, kbar, sbar, ew, em)
+  !$omp parallel do schedule(dynamic) private(i, j, m, ex, ey, kbar, sbar, ew, em) &
+  !$omp   default(none) shared(dcp, g, wf)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%thm(i,j) = 0.0
@@ -3103,7 +3130,8 @@ subroutine roller_prepare_cur(wf, g)
   real :: c, qx, qy, ax, ay
 
   call mean_dir_speed_cur(wf, g)
-  !$omp parallel do schedule(dynamic) private(i, j, c, qx, qy, ax, ay)
+  !$omp parallel do schedule(dynamic) private(i, j, c, qx, qy, ax, ay) &
+  !$omp   default(none) shared(dcp, g, wf)
   do j = max(1, dcp%js - 1), min(g%ny, dcp%je + 1)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       wf%lar(i,j) = 0
@@ -3153,7 +3181,8 @@ subroutine flow_coupling_cur(wf, p, g, s)
   j1 = max(1, dcp%js - 1)
   j2 = min(g%ny, dcp%je + 1)
   allocate(sxx(dcp%ish:dcp%ieh, j1:j2), sxy(dcp%ish:dcp%ieh, j1:j2), syy(dcp%ish:dcp%ieh, j1:j2))
-  !$omp parallel do schedule(dynamic) private(i, j, m, n, e, exx, exy, eyy, eh, ct, st, er_, kh, em)
+  !$omp parallel do schedule(dynamic) private(i, j, m, n, e, exx, exy, eyy, eh, ct, st, er_, kh, em) &
+  !$omp   default(none) shared(j1, j2, dcp, sxx, sxy, syy, g, wf, s)
   do j = j1, j2
     do i = dcp%ish, dcp%ieh
       sxx(i,j) = 0.0
@@ -3196,7 +3225,8 @@ subroutine flow_coupling_cur(wf, p, g, s)
   end do
   !$omp end parallel do
 
-  !$omp parallel do schedule(dynamic) private(i, j, m, fyn, mx, my, er_, h)
+  !$omp parallel do schedule(dynamic) private(i, j, m, fyn, mx, my, er_, h) &
+  !$omp   default(none) shared(dcp, g, s, wf, sxx, sxy, syy)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       s%wvfx(i,j) = 0.0

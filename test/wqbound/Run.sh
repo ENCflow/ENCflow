@@ -6,8 +6,6 @@
 #   境界濃度・台帳の閉合(param_rev.txt → result_rev)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export ULP=0
-export SKIPCOLS=4      # 検査対象外とする列番号(Log の Runge 列)
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_wqbound.py closure result || exit 1

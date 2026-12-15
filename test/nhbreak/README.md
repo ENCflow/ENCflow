@@ -135,11 +135,11 @@ z(x) = \frac{x - 150}{19.85}\quad(x \ge 150\ \mathrm{m})
 
 `Run.sh` が、`result/Log.txt` の数値を `reference/Log.txt` の同じ位置の数値と比べます。$`y`$ は計算、$`y_{\mathrm{ref}}`$ は
 reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の細かい方。S は $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。
-4 列目の Runge(適応ルンゲクッタで再計算したエッジの割合。しきい値に敏感なので外す)を除くすべての数値が次を満たし、
-時刻などの数値でない項目と行・列の数が一致すれば合格です。相対の許容は使いません(RTOL = 0)。
+すべての数値が次を満たし(ULP = 0。印字のすべての桁が一致する)、時刻などの数値でない項目と行・列の数が一致すれば合格です。
+相対の許容は使いません(RTOL = 0)。
 
 ```math
-\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|y - y_{\mathrm{ref}}|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。`Run_MPI.sh N` は、N ランク(既定 2)の
@@ -179,15 +179,15 @@ reference の値、$`q`$ はその数値の印字の最終桁(2 つの印字の�
 
 ![結果: 判定する Log.txt の値と reference の比較](figs/result_log.png)
 
-**図 3** 判定する `Log.txt` の値。(a) 領域の最大水深 h_max。(b) 領域の最大流速 V_max。(c) 列ごとの、reference との差の
-最大(印字の最終桁の数)。灰色の帯が許容です。
+**図 3** 判定する `Log.txt` の値。(a) 領域の最大水深 h_max。(b) 領域の最大流速 V_max。(c) 列ごと(Runge を含む)の、
+reference との差の最大(印字の最終桁の数)。灰色の帯が許容(差 0 だけ)です。
 
 | 判定の項目 | 値 |
 |---|---|
 | 比べた行 | 61 行(0〜60 s の 1 s ごと)。行・列の数は reference と一致 |
-| reference との差 | 判定する 6 列(S・ex_flux・Cn_max・h_max・V_max・Q_max)すべてで 0(全桁一致) |
+| reference との差 | 7 列(S・Runge・ex_flux・Cn_max・h_max・V_max・Q_max)すべてで 0(全桁一致)。`Run.sh` は `PASS: result/Log.txt (identical)` を出して合格 |
 | S(領域の平均水深) | 全時刻で 0.61979526267751 m(水の量は印字の全桁で保たれる) |
-| h_max・V_max | h_max は波頂が斜面に乗る 30〜31 s に約 1.02 m へ下がる。V_max は遡上の 36 s に 2.53 m/s、引き波の 51 s に 3.63 m/s(斜面を下る薄い水の層) |
+| h_max・V_max | h_max は波頂が斜面に乗る 30〜32 s に約 1.02 m へ下がる。V_max は遡上の 36 s に 2.53 m/s、引き波の 51 s に 3.63 m/s(斜面を下る薄い水の層) |
 
 ### Run.sh に入れていない計算(記録)
 
@@ -298,7 +298,7 @@ $`E = \sum[\tfrac{1}{2}g((z + h - H)^2 - \max(z - H, 0)^2) + \tfrac{1}{2}h\lvert
 
 ```
 make
-./Run.sh                        # 逐次(1 スレッドで CPU 約 4 分)。Log.txt を reference と比べる(ULP = 1、Runge の列を除く)
+./Run.sh                        # 逐次(1 スレッドで CPU 約 4 分)。Log.txt を reference と比べる(ULP = 0)
 ./Run_MPI.sh 2                  # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 ./encflow param_h.txt           # 静水圧(result_h/ に書く。CPU 約 2 分。判定なし)
 python3 Diag.py --run base_ns   # スイッチなし(result_x_base_ns/ に書く。CPU 約 4 分。判定なし)

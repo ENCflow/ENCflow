@@ -59,8 +59,8 @@ run are byte-identical to the stand-alone run.
 3. Both runs use the same code (`libencflow.a`) built in the same floating-point environment.
 
 **Where the state lives.** The state of one ENCflow instance is held either as components of types (group A: `t_encflow`
-and the types of its components) or as module variables (group B: m_swflow_enc and its submodules, m_ffactor, and the
-domain decomposition `dcp` of m_parallel). `m_main_select(k)` re-points to the k-th `t_encflow` for group A, and for group B
+and the types of its components) or as module variables (group B: m_swflow_enc and its submodules, and the domain
+decomposition `dcp` of m_parallel). `m_main_select(k)` re-points to the k-th `t_encflow` for group A, and for group B
 saves the module variables into a per-instance frame (ctx) and restores them from the k-th frame (developer.md §71). If a
 group-B variable were missing from the frame, a step of wave would read a value of chichibu, condition 2 would break, and
 the results would change.
@@ -123,13 +123,13 @@ Cn_max, h_max, V_max, Q_max) and the byte difference of all files are 0.
   that.
 - The two cases exercise surface flow, rain and recording. A leak of the state of other modules (groundwater, morphology,
   non-hydrostatic pressure, structures, ...) would not be found here. Whether the group-B variables are in the frame swap is
-  checked statically by `test/Scripts/Check_modstate.py --check` (developer.md §71; not run in CI).
+  checked statically by `test/Scripts/Check_modstate.py --check` (developer.md §71; run by the CI workflow i18n.yml).
 - Multiple instances are for the ENC grid only (STG stops at initialization). The test uses two instances and one OpenMP
   thread.
-- `twin` links `libencflow.a` through the test-side Makefile with the FFLAGS of `make.inc`. Rebuilding only src with other
-  flags (for example -O0) gives `twin` and `encflow` different floating-point environments (FTZ/DAZ from -ffast-math) and
-  a mismatch by ULP differences. In that case change the FFLAGS in `make.inc` and rebuild both (the pitfall in
-  developer.md §72).
+- `twin` links `libencflow.a` through the test-side Makefile with the settings of `make.inc`. Rebuilding only src with
+  a command-line setting (for example `make OPT=fast`) can give `twin` and `encflow` different floating-point handling
+  (such as the FTZ/DAZ set by the `-ffast-math` of `-Ofast`) and a mismatch in the last digits. In that case change
+  `make.inc` and rebuild both (the pitfall in developer.md §72).
 - The consistency of nested parents and children (band and replacement) is checked in
   [test/nest_identity](../../nest_identity/en/README.md), and handling several grids from BMI in
   [test/bmi_nest](../../bmi_nest/en/README.md).

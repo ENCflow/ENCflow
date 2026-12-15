@@ -11,10 +11,10 @@ concentration matches the value of the equilibrium-concentration formula and tha
 decreases downstream by the ratio of the discrete prediction (configurations 3 and 4). The formulas are in
 [Sediment transport](../../../docs/en/users_guide/sediment.md) §4.
 
-The residual of the total solids is 0 for both equilibrium formulas (exact in floating point). In the channel, the
-equilibrium concentration matches the formula built independently by the check script within 1.7e-6 and 1.4e-6
-(limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and 0.999997
-(1.2 % and 1.0 % faster than the continuous solution).
+The residual of the total solids is −1.1e-16 m·cell and 0 for the two equilibrium formulas (within rounding). In the
+channel, the equilibrium concentration matches the formula built independently by the check script within 1.4e-6 and
+1.5e-6 (limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and
+0.999997 (1.2 % and 1.0 % faster than the continuous solution).
 
 ## Setup
 
@@ -216,12 +216,12 @@ $`h_{s,eq}`$ is the mean of $`h_s`$ over 250–350 m, $`r_j = \ln[(h_{s,eq} - h_
 
 **Figure 2** Configurations 1 and 2 after 8 s. (a) Erosion depth of configuration 1. (b) Suspended sediment
 $`h_s`$ of configuration 1. The dotted circle is the edge of the initial mound. (c) Erosion depth (solid) and
-$`h_s`$ (dashed) along the central row. (d) Judged values. Grey is the pass region; the residual of the total solids
-is 0 and is placed at the left edge.
+$`h_s`$ (dashed) along the central row. (d) Judged values. Grey is the pass region; a residual of the total solids
+that is 0 is placed at the left edge.
 
 | Configuration | (1) total solids | (2) co-update | (3) max $`h_s`$ | (3) max $`\lvert z - z_0 \rvert`$ | Verdict |
 |---|---:|---:|---:|---:|---|
-| 1 linear | 0.0 | 1.6e-14 m | 0.49 mm | 1.13 mm | pass |
+| 1 linear | −1.1e-16 m·cell | 1.6e-14 m | 0.49 mm | 1.13 mm | pass |
 | 2 Itakura–Kishi | 0.0 | 1.0e-14 m | 1.12 mm | 2.53 mm | pass |
 
 - The flow of the collapsing mound (largest velocity 1.32 m/s) scours the bed. Erosion reaches a radius of about
@@ -248,8 +248,8 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
 
 | Configuration | (0) uniform h, V | (0) steady | (1) equilibrium | $`C_{eq}`$ | (2) decay rate / discrete prediction | decay rate / continuous solution | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 3 linear | 2.8e-6, 2.8e-6 | 2.3e-7 | 1.7e-6 | 5.9606e-3 | 0.999985 | 1.0125 | pass |
-| 4 Itakura–Kishi | 2.8e-6, 2.8e-6 | 1.9e-7 | 1.4e-6 | 1.4673e-2 | 0.999997 | 1.0105 | pass |
+| 3 linear | 2.8e-6, 2.8e-6 | 2.3e-7 | 1.4e-6 | 5.9606e-3 | 0.999985 | 1.0125 | pass |
+| 4 Itakura–Kishi | 2.8e-6, 2.8e-6 | 1.9e-7 | 1.5e-6 | 1.4673e-2 | 0.999997 | 1.0105 | pass |
 
 - The decay rates are 0.0646893 and 0.0544050 per cell and match the discrete predictions 0.0646902 and 0.0544051
   within 1.5e-5 and 3e-6. The spread of the rates of the cells is 4.5e-5 and 6.7e-6 of the mean.
@@ -257,9 +257,9 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
   first-order upwind (0.62 of the prediction at the first face). The judgement measures from 10 m.
 - Further downstream the deficit becomes small (1.6e-3 of equilibrium at 100 m in configuration 3), and the slight
   difference between the mean over 250–350 m used as the equilibrium value and the local equilibrium affects the
-  rate. The rate of configuration 3 falls 0.07 % below the prediction at 100 m and 0.24 % at 120 m (Figure 3 (b)),
+  rate. The rate of configuration 3 falls 0.07 % below the prediction at 100 m and 0.23 % at 120 m (Figure 3 (b)),
   outside the judged reach (10–60 m).
-- The equilibrium deviation (1.7e-6, 1.4e-6) is about one sixth of the limit 1e-5. The $`\tau_*`$ of the check includes
+- The equilibrium deviation (1.4e-6, 1.5e-6) is about one seventh of the limit 1e-5. The $`\tau_*`$ of the check includes
   the factor of shear along the slope $`(1 + S^2)^{7/6}`$; without it the deviation would be 4.5e-6 and 3.3e-6.
   - The remaining deviation is negative in every cell over 250–350 m, with means of −6e-7 and −8e-7. It is not
     explained by the rounding of the output velocity (float32; relative 1.2e-7 in $`\tau_*`$) or by unsteadiness (the
@@ -267,8 +267,8 @@ rate of each cell divided by the discrete prediction. The grey band is the limit
   - The smallest margin among the items is the uniformity of the decay of the deficit in configuration 3 (4.5e-5;
     0.45 of the limit 1e-4) (Figure 3 (d)).
 - The water surface drops toward the free outflow at the downstream end, and below 450 m the depth deviation exceeds
-  1e-5. In the last cell the depth is −15 % from uniform flow and the concentration −11 % from equilibrium. The
-  judgement stops at 350 m.
+  1e-5. In the last cell the depth is −15 % and −16 % from uniform flow and the concentration −12 % and −7 % from
+  equilibrium. The judgement stops at 350 m.
 
 ## Limitations
 

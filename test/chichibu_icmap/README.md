@@ -99,10 +99,10 @@ S(t_k) - (1 - \bar\alpha)\,P(t_k) = -(1 - \bar\alpha)\left(\frac{\Delta t_p}{2} 
 
 **1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
 同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁(S は $`10^{-14}`$ m、
-h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たすことを見ます。
+h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たすこと(ULP = 0・RTOL = 0。印字のすべての桁が一致する)を見ます。
 
 ```math
-\mathrm{round}\!\left(\frac{|a - b|}{q}\right) \le 1
+\mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
 `param.txt` が `reference/param.txt` と違うときは、比較できないとして止めます。
@@ -138,7 +138,7 @@ h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たすこ�
   S の印字の最終桁($`10^{-14}`$ m)より小さい差です。
   - 1 時間では、有効雨量の 56.80 mm にそのまま一致します。
 - 分布が窓の原点ぶんずれると、1 時間の S は水収支で 19 % 増えます(図 2 (a) の破線)。developer.md §82 は、ずれた
-  計算で S が 20 % 増えたことを記録しています。判定 1(ULP = 1)も判定 2(1 時間で $`1.07 \times 10^{-2}`$ m の差)も、
+  計算で S が 20 % 増えたことを記録しています。判定 1(ULP = 0)も判定 2(1 時間で $`1.07 \times 10^{-2}`$ m の差)も、
   この差を確実に見分けます。
 
 ## 限界
@@ -156,7 +156,7 @@ h_max は $`10^{-4}`$ m など)です。すべての数値が次を満たすこ�
 
 ```
 make
-./Run.sh            # 逐次(約 1 分)。Log.txt を reference と比べ(ULP = 1)、水収支を判定する
+./Run.sh            # 逐次(約 1 分)。Log.txt を reference と比べ(ULP = 0)、水収支を判定する
 ./Run_MPI.sh 2      # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```

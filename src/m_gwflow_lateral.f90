@@ -701,7 +701,9 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   !   (冗長計算。全域端では行が存在せず対象外)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
-  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle, lkb)
+  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle, lkb) &
+  !$omp   default(none) shared(dcp, jt, g, hg, lay, s, do_load, glt, do_open, do_bed, do_leak, rdn, dts, do_cg, csg, &
+  !$omp                        cg, rgi)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -819,7 +821,8 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! --- ループ2: 連続式+飽和超過分の引き渡し ---
   !   マスク・乾燥エッジは 0 が入っているため無条件に8近傍を集計できる。
   !   引き渡しは反対称適用と水位の回復(契約(1)(2)相当)
-  !$omp parallel do schedule(static) private(i, j, k, dhg, capc, fx, dcm, wm)
+  !$omp parallel do schedule(static) private(i, j, k, dhg, capc, fx, dcm, wm) &
+  !$omp   default(none) shared(dcp, g, glt, hg, dts, do_cg, cg, lay, s, csg, rgi)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -937,7 +940,8 @@ subroutine conduit_core(glt, g, hgc, cl, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, capc, capn, hc0, hn0, fillc, filln, &
-  !$omp           fill_e, fill_up, hg_up, cndk, dh, gq, dh_up)
+  !$omp           fill_e, fill_up, hg_up, cndk, dh, gq, dh_up) &
+  !$omp   default(none) shared(dcp, jt, g, cl, hgc, glt, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1010,7 +1014,8 @@ subroutine conduit_core(glt, g, hgc, cl, dts)
   ! --- ループ2: 連続式(発散)---
   !   容量超過はクランプ・排出せず層内に保持する(水頭関数の被圧枝が
   !   立ち上がる = Preissmann スロット連続体版。飽和超過の引き渡しなし)
-  !$omp parallel do schedule(static) private(i, j, k, dhg)
+  !$omp parallel do schedule(static) private(i, j, k, dhg) &
+  !$omp   default(none) shared(dcp, g, cl, glt, hgc, dts)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle

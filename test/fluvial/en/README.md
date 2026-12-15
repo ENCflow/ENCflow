@@ -7,7 +7,7 @@
 This case checks that the bed moves under bed load in the landform-change module (`f_fluvial = 1` in `&list_geomorph`; transport
 formula of Ashida and Michiue) and that the sediment volume is conserved to rounding in a closed domain. Under the ring wave
 spreading from a collapsing water mound placed on still water, the bed moves by up to 1.9 mm, the volume sum $`\sum(z - z_0)`$ is
-4.6e-17 m·cell (tolerance 1e-9) and the difference in the co-moving update of bed and soil is 1.1e-14 m (tolerance 1e-10). The
+−4.0e-18 m·cell (tolerance 1e-9) and the difference in the co-moving update of bed and soil is 1.1e-14 m (tolerance 1e-10). The
 same conservation is checked with hillslope creep and depth-dependent creep added. The model is described in the chapter
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial) and in §1 and §3 of the
 [notes on sediment transport](../../../docs/en/users_guide/sediment.md).
@@ -140,12 +140,12 @@ dashed line is 0.39 times the difference with linear creep.
 
 | Configuration | (1) volume sum (m·cell) | (2) co-update difference (m) | (3) largest change (m) |
 |---|---|---|---|
-| Bed load only | 4.632e-17 | 1.084e-14 | 1.865e-3 |
-| + creep | 4.479e-17 | n/a | 1.846e-3 |
-| + depth-dependent creep | 5.055e-17 | 1.616e-14 | 1.858e-3 |
+| Bed load only | −3.987e-18 | 1.084e-14 | 1.865e-3 |
+| + creep | 7.582e-18 | n/a | 1.846e-3 |
+| + depth-dependent creep | 1.101e-17 | 1.616e-14 | 1.858e-3 |
 | Threshold | < 1e-9 | < 1e-10 | > 1e-4 |
 
-- The volume sum is at the level of 1e-16 of the moved volume (0.408 m³ each of scour and deposition); only rounding remains.
+- The volume sum is at the level of 1e-17 of the moved volume (0.408 m³ each of scour and deposition); only rounding remains.
 - The centre cell and its 4 axial neighbours do not move. Cells at r = 1.4 to 10.8 m are scoured; the deepest is 1.865 mm in the
   diagonal cell at r = 7.07 m (the value of criterion 3), and 1.805 mm in the cell at r = 7 m on the central row (Figure 2 (b)).
   Outside, at r = 11 to 33 m, sediment is deposited, at most 0.40 mm at r = 12.7 m. There is also a small deposition hump of

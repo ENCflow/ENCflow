@@ -130,7 +130,7 @@ E_{\mathrm{rest}} = PET\,\Delta t - \frac{\Delta V_h}{g_v A}
 ## 判定
 
 **回帰**(構成 1)。`result/Log.txt` と `result/wq.csv` を `reference/` と Compare_ref.sh で比べ、全ての数値が
-ULP = 0(表示の最終桁まで同じ)で一致すること。Log.txt の 6 列目(Runge)は比べません。
+ULP = 0(表示の最終桁まで同じ)で一致すること。
 
 `Check_gwwidth.py` の判定(相対のずれ)は次のとおりです。
 
@@ -248,7 +248,7 @@ python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` | 構成 1 の回帰(FILES = Log.txt・wq.csv、ULP = 0、SKIPCOLS = 6)と項目 1・2・4・5、構成 2〜4 の実行と判定 |
+| `Run.sh` | 構成 1 の回帰(FILES = Log.txt・wq.csv、ULP = 0)と項目 1・2・4・5、構成 2〜4 の実行と判定 |
 | `Run_MPI.sh` | 構成 1 を MPI で回し、逐次の reference と比べる(ULP = 0)。項目 1・2・4・5 |
 | `Check_gwwidth.py` | 判定(`conserve`・`rain`・`match`・`conc`・`ledger`・`evap`・`evbal`) |
 | `Fig.py` | 図 1・図 2(結果のファイルを読み、判定の値を `Check_gwwidth.py` と同じ式で計算する) |
