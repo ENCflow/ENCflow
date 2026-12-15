@@ -201,7 +201,7 @@ soil thicker than the exchange layer; flow: cells with $`h_s > 10^{-9}`$ m).
 | 2 | u3, u1 | $`\delta`$ < 1e-12 m, largest share of the smaller of the two labels in the flow > 0.05 (cells with $`h_s > 10^{-6}`$ m), final inventory of class 3 (bed + flow) < 1e-12 m³ |
 | 3 | m3, e1 | $`\delta z < 0.02\,\max\lvert z_{\rm e1} - z_0\rvert`$, $`R`$ of m3 < 1e-9 m³ |
 | 4 | w3, tk3, s3 | $`R`$ < 1e-9 m³, difference between the exchange counted on the bed side and on the flow side < 1e-9 m³, $`G`$ < 1e-9 m³, $`\lvert\sum_k h_{s,k} - h_s\rvert < 10^{-12}`$ m, $`\lvert\sum_k F_k - 1\rvert < 10^{-11}`$ and $`F_k \ge 0`$, sum of the absolute exchange of the classes > 1e-2 m³. For s3 also largest rise of the ground > 1e-3 m and fluidised cells > 0 |
-| 5 | r3, r1 | $`\epsilon_F`$ from $`\phi`$ < 1e-11, totals minus $`C_* D \phi_k`$ × 144 cells < 1e-9 m³, $`\delta z`$ < 1e-2 m |
+| 5 | r3, r1 | $`\epsilon_F`$ from $`\phi`$ < 1e-11, totals minus $`C_* D \phi_k`$ × 144 cells < 1e-9 m³, $`\delta z`$ < 1e-2 m (not judged in the fast build) |
 | 6 | rp3 | in the release area $`\lvert h_{s,k} - C_*\{L_a A_k + (D - L_a)B_k\}\rvert < 10^{-12}`$ m, exchange-layer and substrate compositions minus $`B`$ < 1e-11, $`s_d`$ and $`z`$ drop by the release depth (difference < 1e-12 m), columns outside the release area 0 |
 | 7 | b3 | $`\lvert V_{\rm in} - Q c_s T\rvert < 10^{-9}`$ m³ ($`V_{\rm in}`$ = initial inventory of the flow + inflow; the inflow of the one step before the first update is in the initial inventory), class shares minus $`p_k`$ < 1e-11, outflow > 1e-3 m³ with $`\lvert V_{{\rm out},k} - p_k V_{\rm out}\rvert < 10^{-9}`$ m³, $`\epsilon_F`$ of the deposit and the flow < 1e-11 (cells with deposit > 0), $`R`$ < 1e-9 m³ |
 | 8 | bt3 | for each class $`\lvert V_{{\rm in},k} - Q c_s \sum p_k(t_n)\Delta t\rvert < 10^{-6}`$ m³, $`R`$ < 1e-9 m³ |
@@ -272,9 +272,10 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
 - **The comparison of r3 with r1 is loose**: the difference is 1.0e-3 m (row 40, column 7, where r1 deposits 0.66 m; Figure 3d)
   against a tolerance of 1e-2 m. The flow crosses the stopping tests (yield, low-speed stopping), which widens round-off
   differences: r1 and r3 differ by 1.7e-2 and 1.8e-2 m between the `-Ofast` build (`OPT = fast` in `make.inc`) and the
-  default build. In the `-Ofast` build r3 differs from r1 by 1.6e-2 m, and Run.sh fails at check 5 (developer.md §139.9,
-  §170.7). With the cap on uphill steps fluv_stepcap = 1 (default 0) the deposit changes by up to 2.6 cm and check 5 fails
-  at 1.5 cm (§152.2; a computation not in Run.sh). Agreement within round-off is checked by checks 1 and 2.
+  default build. In the `-Ofast` build r3 differs from r1 by 1.6e-2 m, beyond the tolerance, so that build does not judge
+  this difference and shows SKIP (developer.md §139.9, §170.7, §172). With the cap on uphill steps fluv_stepcap = 1
+  (default 0) the deposit changes by up to 2.6 cm and check 5 fails at 1.5 cm (§152.2; a computation not in Run.sh).
+  Agreement within round-off is checked by checks 1 and 2.
 - **sel3 does not cover the surface in 30 s**: in sel3, whose bulk erosion is proportional to $`K_3^2`$, the largest $`F_3`$ is
   0.966 (500 of the 800 cells at erosion depths of 13.2 to 13.35 mm), while in sel3b, proportional to $`K_3`$, 760 cells have
   $`F_3`$ > 0.99 (720 cells at erosion depths of 13.99 mm or more; values computed from the results). This is why the "covered"

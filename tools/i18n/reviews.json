@@ -6269,9 +6269,9 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "4604ae5b537c864bd8bef25aba81c6ddb6553d7a701680e2615de338360dd29c",
-      "target_sha256": "39eaa011519b522e4b5890585058438df0f1d222aa34f2d1fed0a199343e9345",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "372e4c3c2a0a75fff725d5b3afadbb3fc96f7b32c5d46375dba58709580c56e2",
+      "target_sha256": "f397a2689c8e5297da78f05f7cacb18b3d538f05feb46a7ae021038a9dd9757b",
+      "reviewer": "Claude (Claude Code session; the changed lines of the Japanese and English files compared: the same statement (the r3-r1 bed difference of check 5 is not judged in the fast build), numbers and section references; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
