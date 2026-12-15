@@ -13,6 +13,10 @@ developer.md の新節へ、利用者向けは users_guide の新章へ移す。
 > 海セルを子の帯・置換対象の親セルに含める構成は init で停止させる
 > (developer.md §23.1、2026-10-22)。潮位は格子ごとに独立で親子を揃える
 > 仕組みがなく、潮位境界を使う高潮のネストは未対応(handoff 1g)。
+> m_ffactor は状態を型 t_ffactor にして m_swflow_enc の変数群 opt の成分へ移し、
+> B 群から外した(2026-12-15。developer.md §171.3)。B 群はいま m_swflow_enc
+> (と submodule)と m_parallel の dcp で、本書の B 群の m_ffactor と
+> t_ffactor_ctx の記述は設計時の形である。
 
 ## 0. 結論(要約)
 

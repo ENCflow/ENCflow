@@ -59,8 +59,8 @@ run are byte-identical to the stand-alone run.
 3. Both runs use the same code (`libencflow.a`) built in the same floating-point environment.
 
 **Where the state lives.** The state of one ENCflow instance is held either as components of types (group A: `t_encflow`
-and the types of its components) or as module variables (group B: m_swflow_enc and its submodules, m_ffactor, and the
-domain decomposition `dcp` of m_parallel). `m_main_select(k)` re-points to the k-th `t_encflow` for group A, and for group B
+and the types of its components) or as module variables (group B: m_swflow_enc and its submodules, and the domain
+decomposition `dcp` of m_parallel). `m_main_select(k)` re-points to the k-th `t_encflow` for group A, and for group B
 saves the module variables into a per-instance frame (ctx) and restores them from the k-th frame (developer.md §71). If a
 group-B variable were missing from the frame, a step of wave would read a value of chichibu, condition 2 would break, and
 the results would change.

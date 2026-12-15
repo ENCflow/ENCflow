@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "68174384c0b94c62008cf5598924747dd27edee3e576b8d2606648df1b546743",
-      "target_sha256": "187796d6d4d08c6e1229b59c80ff4f614683c89a138208bd1ec18cc286f74e94",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "65951bd0b8fe9df775774bc542bd13c279b99f07ed19842229d3d56899a2f880",
+      "target_sha256": "c43fd2d19cb1488f9a5c00dde7549ef7aa74ae5091413f2fed463a090c840882",
+      "reviewer": "Claude (Claude Code session; the changed lines of the Japanese and English files compared: the same statement (the source file of advect_scalar; the members of group B), identifiers and paths; unchanged text not re-read)",
       "method": "assistant",
       "reviewed_on": "2026-12-15"
     },
@@ -7502,11 +7502,11 @@
     {
       "source": "test/nest_twin/README.md",
       "target": "test/nest_twin/en/README.md",
-      "source_sha256": "645c015840660679c5ba689f50deefa6508c1580288cb14873e81f606a1e1877",
-      "target_sha256": "10b55023f1f8305a7d08018a6043dd18ac50b845993a4c712087f4204dd2362f",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "ebceb998cab7bb08e855f5c83c711a8de33b81c85c0a8689cead3d2e2cea9c44",
+      "target_sha256": "a1a9d19ddf56371fa4c966545dfaee8d7582fb56a9674b7b1b26fc220af9d487",
+      "reviewer": "Claude (Claude Code session; the changed lines of the Japanese and English files compared: the same statement (the source file of advect_scalar; the members of group B), identifiers and paths; unchanged text not re-read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-15"
     },
     {
       "source": "test/nest_twin/figs/result.png",

@@ -43,7 +43,7 @@
 ### 規約・基盤(コードを変える前に読む)
 
 - 現行: [§1](developer/001.md)〜[§14](developer/014.md)(実数精度・単一ソース MPI・ビルド・エラー処理・is_root・文字列・状態変数の時刻と save/restore・OpenMP の決定性・コンパイラ間の差・回帰テスト・MPI 化の原則・モジュール設計・Fortran の落とし穴・性能)。要点は CLAUDE.md の「頻出の規約」にある。既定のビルド(`OPT = strict`)は §3、reference と照合の規則(完全一致)・結果が何に依るかは §9、CI のジョブは §10 に書いてあり、決めた経緯と確かめた範囲は [§169](developer/169.md)
-- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)・[§167](developer/167.md)(リファクタリングの順序の決定と段 0: Makefile の依存行とモジュール変数の台帳の検査を CI へ、平衡濃度式の係数を t_boundary へ。段 1 の基準ビルドの移行は設計案)・[§168](developer/168.md)(段 2: parallel 構文の default(none) と shared の明示、検査 omp。規約は §8.2)・[§169](developer/169.md)(段 1: 最適化の切り替え `OPT = fast | strict` とスタンプ、厳密なビルドと reference の差の一覧、既定を strict にして reference を作り直し照合を完全一致にする、CI と規約の文書、チュートリアルの回し直し)・[§170](developer/170.md)(段 3: 掃流砂の calc_fluvial の写しを分岐に戻す。最内のループに手続きの呼び出しを含む分岐を入れるときの覚えは §170.3、同じ式を分岐の両方に書かない覚えは §170.1)
+- 記録: [§42](developer/042.md)(全域スケール自動配列のヒープ化)・[§71](developer/071.md)(私有状態の所有の明示)・[§83](developer/083.md)(save/restore のストリーミング)・[§164](developer/164.md)(並列ループの private 漏れ。手続きの出力引数が受ける作業変数)・[§167](developer/167.md)(リファクタリングの順序の決定と段 0: Makefile の依存行とモジュール変数の台帳の検査を CI へ、平衡濃度式の係数を t_boundary へ。段 1 の基準ビルドの移行は設計案)・[§168](developer/168.md)(段 2: parallel 構文の default(none) と shared の明示、検査 omp。規約は §8.2)・[§169](developer/169.md)(段 1: 最適化の切り替え `OPT = fast | strict` とスタンプ、厳密なビルドと reference の差の一覧、既定を strict にして reference を作り直し照合を完全一致にする、CI と規約の文書、チュートリアルの回し直し)・[§170](developer/170.md)(段 3: 掃流砂の calc_fluvial の写しを分岐に戻す。最内のループに手続きの呼び出しを含む分岐を入れるときの覚えは §170.3、同じ式を分岐の両方に書かない覚えは §170.1)・[§171](developer/171.md)(段 4: m_swflow_enc.f90 のスカラー輸送と保存・復元を submodule へ、m_ffactor の状態を型 t_ffactor へ移して B 群から外す、-Ofast を理由にした注 17 件の書き換え。写しのまとめ直しの候補は §171.4)
 
 ### 並列化と配列の確保範囲(帯分割・窓)
 
@@ -162,7 +162,7 @@
 ### ネスティング
 
 - 現行: [ネスティング(多段格子)](users_guide/nest.md)・[ネスティングの解説](users_guide/nest_models.md)。設計の正本は docs/nesting_plan.md
-- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)・[§167.3](developer/167.md)(複数インスタンスで平衡濃度給砂の係数が最後に初期化した格子の値になる誤りの修正)・[§167.4](developer/167.md)(モジュール変数の台帳の検査を CI へ)
+- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)・[§167.3](developer/167.md)(複数インスタンスで平衡濃度給砂の係数が最後に初期化した格子の値になる誤りの修正)・[§167.4](developer/167.md)(モジュール変数の台帳の検査を CI へ)・[§171.3](developer/171.md)(m_ffactor の状態を opt%ff へ移し、B 群から外す)
 
 ### BMI(外部連携)
 
@@ -350,3 +350,4 @@
 - [§168](developer/168.md) リファクタリングの段 2: OpenMP の parallel 構文 297 か所に default(none) を書いて共有する変数を shared に明示し、検査 omp を CI に入れる(2026-12-14。利用者の指示「推奨で進めてください」。等価な変更で、計算結果は変わらない)
 - [§169](developer/169.md) リファクタリングの段 1(案 A): 基準ビルドを厳密な浮動小数点のビルドへ移す。手順 (1) 最適化の切り替え OPT とスタンプ、手順 (2) reference の差の一覧、手順 (3) 既定の切り替え・reference の作り直し・照合の許容の削除、手順 (4) CI と規約の文書、手順 (5) チュートリアルの回し直し(例題は回し直していない)(2026-12-14。利用者の指示「段1を案Aで進めてください」「手順(3)に進めてください」。既定のビルドは strict、reference は strict の逐次の結果、照合は完全一致)
 - [§170](developer/170.md) リファクタリングの段 3: 掃流砂の calc_fluvial の写し 6 本を分岐に戻し(等価変換 4 手)、波浪場の掃流砂と岩盤下刻の併用を初期化で止め、水田の区画と有効掃流力・混合粒径の掃流砂の併用の停止を外す(挙動変更 2 件)(2026-12-15。利用者の指示「段3を案Bで実装」)
+- [§171](developer/171.md) リファクタリングの段 4: m_swflow_enc.f90 のスカラー輸送と保存・復元を submodule へ移し、m_ffactor の状態を型 t_ffactor にし(等価変換 2 手)、-Ofast を理由にした注 17 件の文を直す(2026-12-15。利用者の指示「段 4 を案 A で実装」)

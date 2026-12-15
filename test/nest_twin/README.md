@@ -55,7 +55,7 @@ S_k^{\,n+1} = \Phi_k\left(S_k^{\,n}\right), \qquad n = 0, 1, \dots, N_k - 1, \qq
 3. 両方の実行が、同じ浮動小数点の環境で組まれた同じコード(`libencflow.a`)を使う。
 
 **状態の持ち方。** ENCflow の 1 つのインスタンスの状態は、型の成分として持つもの(A 群。`t_encflow` とその成分の型)
-と、モジュール変数のまま持つもの(B 群。m_swflow_enc とその submodule、m_ffactor、m_parallel の領域分割 `dcp`)に
+と、モジュール変数のまま持つもの(B 群。m_swflow_enc とその submodule、m_parallel の領域分割 `dcp`)に
 分かれます。`m_main_select(k)` は、A 群ではポインタを k 番目の `t_encflow` に付け替え、B 群ではモジュール変数を
 インスタンスごとの枠(ctx)へ退避し、k 番目の枠から戻します(developer.md §71)。B 群の変数を枠に入れ忘れると、
 wave のステップが chichibu の値を読み、条件 2 が破れて結果が変わります。
