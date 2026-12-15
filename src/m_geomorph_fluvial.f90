@@ -1427,8 +1427,10 @@ end function
 !   横断流砂の発散で穴が育つ(実検出: 直線水路の自由流出列で 4.8 m)。
 !   評価は湿潤(h > dd)かつ |V| > vmin のセルのみ、|r| <= rmax で打ち切る。
 !   書き: 自帯 js..je の rsec(全セル。不活性は 0)。ハロ交換は呼び出し側
+!   呼ぶのは本ファイルの calc_fluvial・calc_fluvial_wfsed と、混合粒径の calc_fluvial_bmix(m_geomorph_bedmix。
+!   別の submodule から呼ぶので、インターフェースは親 m_geomorph に置く)
 !----------------------------------------------------------------------
-subroutine eval_secflow(gm, p, g, s)
+module subroutine eval_secflow(gm, p, g, s)
   type(t_geomorph), intent(inout) :: gm
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g

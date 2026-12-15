@@ -653,6 +653,14 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
+    ! 平衡二次流の河床近傍の横断流速比 gm%flv%rsec(f_secflow > 0。§84.3)。実装は m_geomorph_fluvial で、
+    ! 単一粒径の掃流砂と混合粒径の掃流砂(m_geomorph_bedmix の calc_fluvial_bmix)が共用する
+    module subroutine eval_secflow(gm, p, g, s)
+      type(t_geomorph), intent(inout) :: gm
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+    end subroutine
     module subroutine init_suspend(gm, p, b, list)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p

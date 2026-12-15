@@ -900,7 +900,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   call par_halo_cell(s%v)
   call par_halo_cell(s%vv)
   if (gm%flv%f_sec) then
-    call eval_secflow_bmix(gm, p, g, s)
+    call eval_secflow(gm, p, g, s)
     call par_halo_cell(gm%flv%rsec)
   end if
   ! 交換層の平均粒径(帯±ハロ。組成のハロは前回の適用・給砂の末尾で交換済み)
@@ -2031,72 +2031,6 @@ pure function bmix_dpct(nc, d, f, pct) result(dp)
         dp = exp(log(d(kc-1)) + w * (log(d(kc)) - log(d(kc-1))))
       end if
       return
-    end if
-  end do
-end function
-
-
-!----------------------------------------------------------------------
-! 平衡二次流の河床近傍横断流速比 r = N* h κ(eval_secflow の写し。§84.3)
-!----------------------------------------------------------------------
-subroutine eval_secflow_bmix(gm, p, g, s)
-  type(t_geomorph), intent(inout) :: gm
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  integer :: i, j
-  real :: ux, uy, vx, vy, kap, r
-
-  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r) &
-  !$omp   default(none) shared(dcp, g, s, p, gm)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
-      r = 0.0
-      if (g%x(i,j) > 0) then
-        if (g%sw(i,j) <= 0 .and. s%h(i,j) > p%dd .and. s%vv(i,j) > gm%flv%vmin) then
-          if (wet4_bmix(p, g, s, i, j)) then
-            ux = (s%u(i+1,j) - s%u(i-1,j)) / (2 * g%dx)
-            vx = (s%v(i+1,j) - s%v(i-1,j)) / (2 * g%dx)
-            uy = (s%u(i,j+1) - s%u(i,j-1)) / (2 * g%dy)
-            vy = (s%v(i,j+1) - s%v(i,j-1)) / (2 * g%dy)
-            kap = (s%u(i,j)**2 * vx - s%v(i,j)**2 * uy &
-                   + s%u(i,j) * s%v(i,j) * (vy - ux)) / s%vv(i,j)**3
-            r = gm%flv%nstar * s%h(i,j) * kap
-            r = max(-gm%flv%rmax, min(gm%flv%rmax, r))
-          end if
-        end if
-      end if
-      gm%flv%rsec(i,j) = r
-    end do
-  end do
-  !$omp end parallel do
-end subroutine
-
-
-pure function wet4_bmix(p, g, s, i, j) result(ok)
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  integer, intent(in) :: i, j
-  logical :: ok
-  integer :: k, in, jn
-  ok = .true.
-  do k = 2, 7, 5               ! k = 2 (j-1), 7 (j+1)
-    in = i + din(k); jn = j + djn(k)
-    if (g%x(in,jn) <= 0) then
-      ok = .false.; return
-    end if
-    if (g%sw(in,jn) > 0 .or. s%h(in,jn) <= p%dd) then
-      ok = .false.; return
-    end if
-  end do
-  do k = 4, 5                  ! k = 4 (i-1), 5 (i+1)
-    in = i + din(k); jn = j + djn(k)
-    if (g%x(in,jn) <= 0) then
-      ok = .false.; return
-    end if
-    if (g%sw(in,jn) > 0 .or. s%h(in,jn) <= p%dd) then
-      ok = .false.; return
     end if
   end do
 end function
