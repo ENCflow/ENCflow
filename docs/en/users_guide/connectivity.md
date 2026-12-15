@@ -20,7 +20,7 @@ If you are in a hurry, sections [1](#terms) and [4](#enc) are enough.
 
 ## 1. Terms: 4- and 8-neighbourhood, 4- and 8-connected
 
-![The 4- and 8-neighbourhood, and 4- and 8-connected cells](../../figs/connectivity_terms_en.png)
+![The 4- and 8-neighbourhood, and 4- and 8-connected cells](../../figs/connectivity_terms_en.webp)
 
 On a grid of rectangular cells, a cell has 4 cells that share a side with it (above, below, left and right) and 4
 cells that touch it only at a corner (the diagonals).
@@ -55,7 +55,7 @@ These documents use the terms as follows.
 
 ## 2. What a 4-neighbour computation does: spurious depressions
 
-![A spurious depression made by a 4-neighbour computation](../../figs/connectivity_pit_en.png)
+![A spurious depression made by a 4-neighbour computation](../../figs/connectivity_pit_en.webp)
 
 Many two-dimensional models exchange water only with the 4 neighbours that share a side. They solve the
 momentum equation separately in the two directions of the grid (x and y) and compute the water balance between
@@ -131,7 +131,7 @@ The ENCflow examples show the same.
 
 ## 3. The root cause: water is exchanged only with cells that share a side
 
-![The shape of the cells and the neighbours that exchange water](../../figs/connectivity_meshes_en.png)
+![The shape of the cells and the neighbours that exchange water](../../figs/connectivity_meshes_en.webp)
 
 Many two-dimensional models exchange water through the side shared by two neighbouring cells: finite volume
 methods, and finite difference methods on staggered grids that place the discharge on the sides. Cells that
@@ -169,7 +169,7 @@ Other models have dealt with it in ways such as the following[^tada26][^tada25].
 These remedies often come at a price: a heavier computation, laborious pre- and post-processing, or a more
 complex and less general model[^tada26].
 
-![A valley with a spurious depression; filling or carving it moves the valley line](../../figs/connectivity_valley_en.png)
+![A valley with a spurious depression; filling or carving it moves the valley line](../../figs/connectivity_valley_en.webp)
 
 The figure draws the valley of section 2, with the same elevations, in 3D. The light blue cells are, in (a), the
 low cells of the valley floor (E, B and A of the 4-neighbour depression, and I beyond it) and, in (b) and (c), the

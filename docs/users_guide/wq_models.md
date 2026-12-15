@@ -92,7 +92,7 @@ Cs 10³〜10⁴)は Sheppard & Thibault[^sheppard90]、IAEA TRS-472[^iaea10]、
 US EPA[^epa99]の編集値で、対象流域の懸濁態/溶存態比から逆算するのが
 確実です。
 
-![Kd 分配の溶存率と表面蓄積・洗い出し](../figs/wq_models.png)
+![Kd 分配の溶存率と表面蓄積・洗い出し](../figs/wq_models.svg)
 
 ## 4. 浸透同伴と地下水経由の輸送
 

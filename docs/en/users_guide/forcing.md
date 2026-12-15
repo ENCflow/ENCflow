@@ -13,7 +13,7 @@ calendar and other dependencies when combining them.
 corrections**. Rain alone does not require `fn_meteo` unless elevation
 corrections or temperature-dependent processes are enabled.
 
-![Precipitation pathways, meteorological controls and ET withdrawal order](../../figs/forcing_chain_en.png)
+![Precipitation pathways, meteorological controls and ET withdrawal order](../../figs/forcing_chain_en.svg)
 
 (a) Precipitation passes through canopy interception and is partitioned
 into rain and snow. Rain reaches the surface as rainfall; snow is stored

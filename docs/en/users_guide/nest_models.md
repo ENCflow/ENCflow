@@ -14,7 +14,7 @@ the design history is in docs/nesting_plan.md and developer.md (in Japanese).
 
 ## 1. Time stepping and the time interpolation of boundary values
 
-![Nested time stepping and boundary-value interpolation](../../figs/nest_time_en.png)
+![Nested time stepping and boundary-value interpolation](../../figs/nest_time_en.svg)
 
 (a) One parent step Δt contains three child steps with `r_t=3`; each child
 step contains two grandchild steps with `r_t=2`, giving six in total.
@@ -62,7 +62,7 @@ time series.
 
 ## 2. Boundary-band methods (nest_bc)
 
-![Nested-grid boundary methods and the non-hydrostatic option](../../figs/nest_bc_en.png)
+![Nested-grid boundary methods and the non-hydrostatic option](../../figs/nest_bc_en.svg)
 
 The figure shows a west-edge row excerpt of the child; the interior continues
 to the right. Panels (a)–(c) compare boundary methods selected by `nest_bc`.

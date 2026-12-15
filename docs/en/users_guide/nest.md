@@ -29,7 +29,7 @@ parameter file. The formulation
 of each method, the time interpolation and the basis of the defaults are in
 [Nesting explained](nest_models.md).
 
-![Grid layout and exchange](../../figs/nest_layout_en.png)
+![Grid layout and exchange](../../figs/nest_layout_en.svg)
 
 (a) Align the north-west corner of child cell (1,1) with that of parent
 cell `(i0, j0)` specified in the grid list. i increases eastward and j

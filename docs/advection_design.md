@@ -52,7 +52,7 @@ $`i+j`$ の偶奇が同じセル同士だけを結ぶこと(§6 で効く)、(ii
 
 旧既定のスキーム 1 は、各セルで 3×3 の重み付き差分(風上側を重く)から
 $`T = -(\mathbf u\cdot\nabla)\mathbf u`$ を求め、両側セルの $`T`$ を平均して
-法線方向に投影します(図: [advection_cv.png](figs/advection_cv.png) (a))。
+法線方向に投影します(図: [advection_cv.svg](figs/advection_cv.svg) (a))。
 構造的な問題は 2 つです(developer.md §68.1)。
 
 - セル流速がエッジ流速の平均なので、「中心 → 勾配 → エッジ平均」の連鎖は
@@ -83,7 +83,7 @@ A_e = -\,\frac{\ell_m}{\bar h_e}\left[
 流速との差で緩和)。連続式と組み合わせると離散運動量収支が保存され、
 段波速度の誤差が消えます。$`\ell_m`$ はスキーム 1 と同じ有効慣性係数です。
 
-### 4.1 検査体積と面(図 [advection_cv.png](figs/advection_cv.png) (b)(c))
+### 4.1 検査体積と面(図 [advection_cv.svg](figs/advection_cv.svg) (b)(c))
 
 | エッジ | 長さ $`L_k`$ | 横断幅 $`W_k`$ | 面積 |
 |---|---|---|---|
@@ -99,7 +99,7 @@ A_e = -\,\frac{\ell_m}{\bar h_e}\left[
   なり、薄い検査体積で $`1/\bar h_e`$ 倍に増幅された移流項が発散したため、
   実流量に改めた(§68.21)。
 
-### 4.2 面の流速(図 [advection_muscl.png](figs/advection_muscl.png))
+### 4.2 面の流速(図 [advection_muscl.svg](figs/advection_muscl.svg))
 
 流向面の風上化流速は線 $`k`$ 上の 5 本のエッジ流速 $`u_{mm}, u_m, u_e, u_p, u_{pp}`$
 から取ります。スキーム 2 は 1 次風上($`\bar u = `$ 風上側のエッジ値)、
@@ -176,7 +176,7 @@ $`\bar h^{n+1}`$ で割る案は段波速度を却って悪化させた)。MPI �
 | 実地形 chichibu の格子収束 500 → 50 m | 発散(非収束) | 3 と同じ | 収束 |
 | コスト(壁時計。f_advection_bend = 0 での計測。f_advection_bend = 1 では、3 がさらに 2〜3 割増 = developer.md §110.13。既定の 4 つの値では、さらにその 1.3〜1.6 倍(計算とスレッド数で変わる)= §113.7・§114.9。2 も同じ扱いが加わる) | 1.00 | 1.19 | 1.27 |
 
-図 [advscheme_results.png](figs/advscheme_results.png) (a) は Stoker 解との比較
+図 [advscheme_results.svg](figs/advscheme_results.svg) (a) は Stoker 解との比較
 (t = 30 s。段波位置 +1.25 %、台地水深 −1.2 %、背後の行き過ぎ 0.014 m)。
 既定を 3 に昇格させた経緯と、連続式側のフラグ(エッジ水深の風上化、塞がれた
 開口の動的振り替え、乾燥セルへのエネルギー頭の頭打ち)との組合せの評価は
@@ -184,7 +184,7 @@ developer.md §68.19 にあります。
 
 ## 6. 斜め副格子モードと側方面の改定(2026-10-13 発見、10-17 修正)
 
-![偶奇の副格子](figs/advscheme_parity.png)
+![偶奇の副格子](figs/advscheme_parity.svg)
 
 対角リンクは $`i+j`$ の偶奇が同じセル同士だけを結びます(図 (a))。したがって
 偶数セルだけの斜め循環と奇数セルだけの逆向きの斜め循環を重ねた場
@@ -205,7 +205,7 @@ $`c-d, c, n, n+d`$(同じ偶奇)、側方面の流量は他方の対角リンク
 
 ### 6.1 改定の幾何
 
-![側方面の改定](figs/advscheme_lateral.png)
+![側方面の改定](figs/advscheme_lateral.svg)
 
 対角エッジに平行な斜めリンクは、横断方向に $`\Delta x\Delta y/\Delta r`$
 (正方で $`\Delta/\sqrt2`$)間隔で、偶奇が交互に並びます。距離 $`\Delta/\sqrt2`$ の
@@ -240,7 +240,7 @@ $`\psi = A\sin(\pi x/L)\sin(\pi y/L)`$(V0 = 0.2 m/s)を置き、
 (−1)^(i+j) を乗じた副格子モードだけ(alternating)、分けない渦(smooth)、
 滑らかな渦に副格子モード 0.5 を重ねた構成(mixed。背景流下の線形減衰率
 = 実例題の状況)で、u・v の出力を初期パターンに射影して振幅の時間変化を
-測ります(図 [advscheme_results.png](figs/advscheme_results.png) (b))。
+測ります(図 [advscheme_results.svg](figs/advscheme_results.svg) (b))。
 
 | mixed 構成 | スキーム 3(修正前) | スキーム 3(現行) | スキーム 1 |
 |---|---|---|---|

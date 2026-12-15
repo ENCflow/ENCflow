@@ -85,7 +85,7 @@ developers; if you compute with the defaults, §1 and §8 are enough.
 
 ## 2. Virtual passage widths in eight directions
 
-![Split of the passage widths, reassignment, and how blockage is measured](../../figs/passage_width_en.png)
+![Split of the passage widths, reassignment, and how blockage is measured](../../figs/passage_width_en.svg)
 
 *(a) How a side is split: the middle goes to the normal edge, the ends to the diagonal edges. (b) A one-cell-wide valley running diagonally: on a 4-neighbour grid the cells touch only at a corner and the flow is cut; on the ENC grid the diagonal edges connect them. (c) A one-cell-wide channel: with high banks the diagonal edges carry nothing and only the $`0.414\Delta`$ of the axis edge remains. The reassignment restores the whole side (natural width $`\Delta`$). (d) Measuring blockage: 2 counts how much the blocking cell is higher than the cell itself, so the upslope side of a uniform slope also counts as a wall. 3 measures the rise above the local plane: 0 on a slope, the same as 2 at a bank.*
 

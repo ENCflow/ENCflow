@@ -1,8 +1,9 @@
 """ユーザーガイドの説明図の共通様式(docs/figs/guide/fig_*.py から使う)。
 
   各モジュールは draw(lang) を持ち、lang = "ja" | "en" で docs/figs/<name>.png(ja)と
-  docs/figs/<name>_en.png(en)を書く。データ不要の模式図。matplotlib のみ(方針 10:
-  計算本体の外)。文字は T[lang][key] の辞書で日英を切り替える。
+  docs/figs/<name>_en.png(en)を書く(make_guide_figs.py の最後に _publish.py が仕上げる。SVG を書かない図は
+  可逆 WebP になる)。データ不要の模式図。matplotlib のみ(方針 10: 計算本体の外)。文字は T[lang][key] の
+  辞書で日英を切り替える。
 """
 import os
 import matplotlib

@@ -58,7 +58,7 @@ advection scheme and the wet/dry protections.
 
 ## 2. Eddy-viscosity models (`f_diffusion_term`)
 
-![Eddy viscosity and stability bound](../../figs/diffusion_nu_en.png)
+![Eddy viscosity and stability bound](../../figs/diffusion_nu_en.svg)
 
 **Figure: eddy viscosity and explicit stability bound.** (a) Zero-equation model examples with background viscosity ν₀ = 0 and gravity g = 9.81 m/s². (b) The bound for square cells and the default p_diagratio, using the approximate coefficient 2.83, on logarithmic axes. The pale-blue band marks 0.01–10 m²/s. Model 1 warns when the bound is exceeded; model 2 clamps. See §5 for the treatment when breaking viscosity is added.
 
@@ -122,7 +122,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 ## 3. Discretisation: a nine-point Laplacian in edge-flux divergence form
 
-![Stencil of the diffusion term and the no-flux closure](../../figs/diffusion_stencil_en.png)
+![Stencil of the diffusion term and the no-flux closure](../../figs/diffusion_stencil_en.svg)
 
 **Figure: eight-neighbour diffusion stencil and no-flux closure.** Square-cell examples: blue arrows indicate difference directions and orange segments passage widths. Grey dotted segments in (b) contribute zero for dry or invalid neighbours; the remaining weights are not renormalised. Edge viscosity is the arithmetic mean of the two cell values. Subscript 0 in this figure denotes the central cell. Non-negative spatial weights and the stability condition for a time update (§4) are separate requirements.
 

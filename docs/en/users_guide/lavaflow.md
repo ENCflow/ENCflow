@@ -71,7 +71,7 @@ $`\tau_y > 0`$ with a lava surface parallel to a uniform slope of
 gradient $`\tan\theta`$, the stopping thickness is
 $`h_\infty = \tau_y/(\rho g \tan\theta)`$.
 
-![Lava flow, stopping, solidification and the water flow afterwards](../../figs/lavaflow_profile_en.png)
+![Lava flow, stopping, solidification and the water flow afterwards](../../figs/lavaflow_profile_en.svg)
 
 (a) Supply to vent cells, flow down the lava-surface gradient, and stopping
 with finite thickness. The h∞ formula is a uniform-slope reference, not a

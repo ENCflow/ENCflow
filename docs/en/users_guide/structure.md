@@ -49,7 +49,7 @@ into the `out_intake_g` column of the water-quality ledger `wq.csv` (since
 the intake side). Releases from dams and lakes carry the completely mixed
 concentration of the lake pool (the dam section of [water quality](wq.md)).
 
-![The four structure types (pump, culvert, diversion, dam/lake)](../../figs/structure_types_en.png)
+![The four structure types (pump, culvert, diversion, dam/lake)](../../figs/structure_types_en.svg)
 
 Schematic of the four types. (a) A drainage pump forces water from the intake cells to the outlet cells (or out of the domain) by its operation rule Q; (b) a culvert is a B x D box through an embankment, passing flow in either direction by the head difference; (c) a diversion withdraws one-way and passively from the intake cells to outside (or to receiving cells); (d) a dam/lake captures all water arriving at its lake cells, stores it as V(H), and releases to the outlet cells by the operation mode (the extra outlet dam_lake and the groundwater-head forcing dam_gw are also shown).
 

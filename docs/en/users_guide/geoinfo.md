@@ -22,7 +22,7 @@ takes this form).
 For real-terrain computations, topography files, roughness, and masks
 are added on top of this.
 
-![Geographic input layers compared at matching grid positions](../../figs/geoinfo_layers_en.png)
+![Geographic input layers compared at matching grid positions](../../figs/geoinfo_layers_en.svg)
 
 The figure compares attributes on the same illustrative 10 × 8 grid. Box P
 marks column 7, row 5 from the top left in every panel. Panels (a)(b) show

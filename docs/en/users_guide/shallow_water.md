@@ -52,7 +52,7 @@ place, and a three-dimensional flow can be solved as a problem in the
 horizontal plane. The equations obtained with these simplifications are
 the **shallow water equations**.[^vreug]
 
-![Sketch of a shallow flow and the forces on a column of water](../../figs/shallow_water_sketch_en.png)
+![Sketch of a shallow flow and the forces on a column of water](../../figs/shallow_water_sketch_en.svg)
 
 | Symbol | Meaning | Unit | ENCflow output |
 |---|---|---|---|
@@ -119,7 +119,7 @@ the one-dimensional form.
 
 ## 3. Names and meaning of the terms
 
-![The five terms of the momentum equation and which ones each approximation keeps](../../figs/shallow_water_terms_en.png)
+![The five terms of the momentum equation and which ones each approximation keeps](../../figs/shallow_water_terms_en.svg)
 
 Each of the five terms of the momentum equation has a name. The names
 differ between fields and textbooks, so the other names are listed
@@ -225,7 +225,7 @@ The five terms are not always of the same size. Depending on the
 phenomenon, some of them hardly matter. We estimate and compare their
 sizes in four typical situations.
 
-![Different terms matter in different phenomena](../../figs/shallow_water_magnitude_en.png)
+![Different terms matter in different phenomena](../../figs/shallow_water_magnitude_en.svg)
 
 The figure shows the size of each term relative to the largest term of
 that situation. The table gives the underlying values (each term divided

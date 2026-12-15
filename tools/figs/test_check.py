@@ -22,13 +22,14 @@ def riff(*chunks) -> bytes:
 
 
 LOSSLESS = riff((b"VP8L", b"\x2f" + bytes(20)))
+VERSION = ("<dc:creator><cc:Agent><dc:title>Matplotlib v3.10.7, https://matplotlib.org/</dc:title></cc:Agent>"
+           "</dc:creator><dc:type/>")
 LOSSY = riff((b"VP8 ", bytes(31)))
 SVG = """\
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1242px" height="856px" viewBox="0 0 745.3 513.5" \
 xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata><rdf:RDF><cc:Work><dc:type/><dc:creator><cc:Agent><dc:title>Matplotlib</dc:title></cc:Agent>\
-</dc:creator></cc:Work></rdf:RDF></metadata>
+ <metadata><rdf:RDF><cc:Work><dc:type/><dc:format>image/svg+xml</dc:format></cc:Work></rdf:RDF></metadata>
  <defs><path id="m0164002408" d="M 0 0 L 0 3.5"/></defs>
  <g id="text_1"><text style="font-family: IPAGothic, sans-serif">水深 h (m)</text></g>
 </svg>
@@ -81,6 +82,7 @@ class SvgTest(unittest.TestCase):
         cases = {
             SVG.replace('width="1242px" height="856px"', 'width="745.3pt" height="513.5pt"'): "not in px",
             SVG.replace("<dc:type/>", "<dc:date>2026-12-15T10:00:00</dc:date><dc:type/>"): "carries a date",
+            SVG.replace("<dc:type/>", VERSION): "carries the matplotlib version",
             SVG.replace('<path id="m0164002408"', '<path id="DejaVuSans-Bold-30"'): "drawn as paths",
             SVG.replace("</defs>", '</defs><image width="10" height="10" xlink:href="data:image/png;base64,"/>'):
                 "embeds a raster image",
@@ -91,6 +93,16 @@ class SvgTest(unittest.TestCase):
             self.assertIn(words, issues[0])
         self.assertEqual(check.svg_issues(b"<html></html>"), ["no <svg> element"])
 
+    def test_guide_figures(self):
+        """ユーザーガイドの模式図は、字形の図形・画像の埋め込み・版を許し、px と日付だけを調べる"""
+        guide = SVG.replace('<path id="m0164002408"', '<path id="IPAGothic-28"').replace("<dc:type/>", VERSION)
+        guide = guide.replace("</defs>", '</defs><image width="10" height="10" xlink:href="data:image/png;base64,"/>')
+        self.assertEqual(check.svg_issues(guide.encode(), docs=True), [])
+        self.assertEqual(len(check.svg_issues(guide.encode())), 3)
+        pt = guide.replace('width="1242px" height="856px"', 'width="745.3pt" height="513.5pt"')
+        self.assertEqual(len(check.svg_issues(pt.encode(), docs=True)), 1)
+        self.assertIn("not in px", check.svg_issues(pt.encode(), docs=True)[0])
+
 
 class CheckTest(unittest.TestCase):
     def test_clean(self):
@@ -99,18 +111,21 @@ class CheckTest(unittest.TestCase):
                              "docs/figs/x.png": "png", "tutorials/c/figs/y.png": "png", "docs/icon/z.png": "png"},
                             limit=2)
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 1 WebP and 2 SVG in test/, examples/ checked; 2 PNG figures in "
-                                 "test/, examples/, docs/figs/ (PNG_LIMIT 2)"])
+        self.assertEqual(notes, ["info: 1 WebP, 2 SVG in test/, examples/ and 0 SVG in docs/figs/ checked; 2 PNG "
+                                 "figures in test/, examples/, docs/figs/ (PNG_LIMIT 2)"])
 
     def test_scope(self):
-        """WebP はどこでも調べ、SVG は test/・examples/ だけを調べる(docs の図は画像を埋め込んでよい)"""
+        """WebP はどこでも調べる。SVG は test/・examples/ と、docs/figs/ の直下で同じ名前の PNG を残していないもの"""
         pt = SVG.replace('width="1242px" height="856px"', 'width="745.3pt" height="513.5pt"')
-        errors, _ = run({"docs/figs/a.webp": LOSSY, "docs/figs/b.svg": pt, "examples/c/figs/d.svg": pt}, limit=0)
+        errors, _ = run({"docs/figs/a.webp": LOSSY, "docs/figs/b.svg": pt, "docs/figs/kept.svg": pt,
+                         "docs/figs/kept.png": "png", "docs/figs/guide/c.svg": pt, "docs/icon/d.svg": pt,
+                         "examples/c/figs/d.svg": pt}, limit=1)
+        px = ("the width and height of <svg> are not in px (figsave.save writes the pixel size of the PNG of the same "
+              "dpi, so that the figure shows at the same size)")
         self.assertEqual(errors, [
             "docs/figs/a.webp: not a lossless still WebP (VP8L): save it with test/Scripts/figsave.py "
             "(the pixels equal the PNG)",
-            "examples/c/figs/d.svg: the width and height of <svg> are not in px (figsave.save writes the pixel size "
-            "of the PNG of the same dpi, so that the figure shows at the same size)"])
+            f"examples/c/figs/d.svg: {px}", f"docs/figs/b.svg: {px}"])
 
     def test_same_figure_in_two_formats(self):
         errors, _ = run({"test/a/figs/setup.png": "png", "test/a/figs/setup.svg": SVG,
@@ -132,12 +147,18 @@ class CheckTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("git"), "git is not installed")
     def test_git_lists_tracked_and_new_files_but_not_ignored_ones(self):
         root = repo({".gitignore": "*.png\n!test/*/figs/*.png\n", "test/a/figs/setup.png": "png",
-                     "test/a/figs/new.png": "png", "test/a/result/frame.png": "png", "test/a/figs/b.webp": LOSSY})
+                     "test/a/figs/old.png": "png", "test/a/figs/new.png": "png", "test/a/result/frame.png": "png",
+                     "test/a/figs/b.webp": LOSSY})
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-        subprocess.run(["git", "add", "test/a/figs/setup.png"], cwd=root, check=True)
+        subprocess.run(["git", "add", "test/a/figs/setup.png", "test/a/figs/old.png"], cwd=root, check=True)
+        self.assertEqual(check.figure_files(root), ["test/a/figs/b.webp", "test/a/figs/new.png",
+                                                    "test/a/figs/old.png", "test/a/figs/setup.png"])
+        # 部分取得で取り出していない(skip-worktree): 数えるが中身は読まない。作業ツリーで消した: 数えない
+        subprocess.run(["git", "update-index", "--skip-worktree", "test/a/figs/setup.png"], cwd=root, check=True)
+        (root / "test/a/figs/setup.png").unlink()
+        (root / "test/a/figs/old.png").unlink()
         self.assertEqual(check.figure_files(root), ["test/a/figs/b.webp", "test/a/figs/new.png",
                                                     "test/a/figs/setup.png"])
-        (root / "test/a/figs/setup.png").unlink()      # 部分取得などで手元に無い: 数えるが中身は読まない
         with mock.patch.object(check, "PNG_LIMIT", 2):
             errors, _ = check.check(root)
         self.assertEqual(errors, ["test/a/figs/b.webp: not a lossless still WebP (VP8L): save it with "

@@ -154,7 +154,7 @@ such as rainfall, add its `fn_XXX` entry to `&list_sysparam`.
 - Settings in the **same file**: `fn_XXX="-"`
 - Settings in a **separate file**: `fn_XXX="filename"`
 
-![Start small and add features as needed](../figs/config_structure_en.png)
+![Start small and add features as needed](../figs/config_structure_en.svg)
 
 *Left: a minimal setup with flat terrain. Right: adding rainfall. Leave out the settings for features you do not use.*
 

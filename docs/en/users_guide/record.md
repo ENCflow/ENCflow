@@ -157,7 +157,7 @@ of summary.csv with it (the velocity of sea cells is 0, so Vmax is not
 affected). These filenames assume the
 default result directory and no filename suffix.
 
-![Probes, ENC cell-index transects, and real-coordinate transects](../../figs/record_transect_en.png)
+![Probes, ENC cell-index transects, and real-coordinate transects](../../figs/record_transect_en.svg)
 
 (a) An illustrative 10-column, 8-row grid. P=(3,2) records that cell's time
 series. The dashed orange line from R=(3,6) to L=(8,5) selects the six pale

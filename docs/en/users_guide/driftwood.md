@@ -48,7 +48,7 @@ works only when the map of the capture ratio `fn_dwtrap` is given (or when a
 ([Capture and jamming at structures](#capture-and-jamming-at-structures-fn_dwtrap)). Without
 either, driftwood does not act on the flow.
 
-![Three driftwood ledgers, transfer conditions, draft and volume accounting](../../figs/driftwood_ledgers_en.png)
+![Three driftwood ledgers, transfer conditions, draft and volume accounting](../../figs/driftwood_ledgers_en.svg)
 
 (a) Immobile standing and deposited ledgers and the moving ledger carried
 by the flow. The dashed bank is the reference bed; the solid line is the

@@ -17,7 +17,7 @@ constants does not by itself reproduce the official JMA product. Also
 check rainfall processing, initial states and time integration when
 comparing with official values.
 
-![The serial three-tank model of the Soil Water Index](../../figs/swi_tanks_en.png)
+![The serial three-tank model of the Soil Water Index](../../figs/swi_tanks_en.svg)
 
 (a) Discharge through each side outlet is `α × max(S − L, 0)`.
 The snapshot `(S1,S2,S3)=(40,30,10)` mm is an illustration, not solver

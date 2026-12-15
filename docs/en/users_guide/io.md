@@ -141,7 +141,7 @@ the form **prefix + 4-digit number + outfn_suffix + extension**.
 The suffix is empty by default. For example, `H0001.txt` is a regular
 depth output; with `outfn_suffix="_A"`, it becomes `H0001_A.txt`.
 
-![Raster order, storage formats and output file names](../../figs/io_files_en.png)
+![Raster order, storage formats and output file names](../../figs/io_files_en.svg)
 
 (a) A 4-row by 5-column example is shown as matrix text and as
 a grid in the same orientation. Example values are abbreviated to one

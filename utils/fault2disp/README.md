@@ -54,7 +54,7 @@ make check                  # Okada (1985) Table 2 と横メルカトル投影�
 まずは、**上端の中心を置く → 走向と傾斜で面を向ける → 面に沿うすべりを決める**、
 の順に読むと整理できます。
 
-![fault2dispの断層形状：平面・断面・すべり角](../../docs/figs/fault_geometry.png)
+![fault2dispの断層形状：平面・断面・すべり角](../../docs/figs/fault_geometry.svg)
 
 **(a)** 青点 P が `x_top, y_top`。長さ `flength` の半分ずつを走向の両側へ伸ばし、
 面は走向の右手側へ傾きます。**(b)** `dip` は水平からの傾斜、`fwidth` は面に沿う幅です。

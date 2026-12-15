@@ -59,7 +59,7 @@ maximum update (equations and the correspondence with fragility functions
 in [Building destruction and debris models explained](bldgdebris_models.md)
 §1–§2).
 
-![Destruction criterion, three debris ledgers and porosity feedback](../../figs/bldgdebris_chain_en.png)
+![Destruction criterion, three debris ledgers and porosity feedback](../../figs/bldgdebris_chain_en.svg)
 
 (a) Evaluate criterion X from the flow, then compute destroyed amount w
 from ramp multiplier a and rate bd_wdes. The original ramp's axes,

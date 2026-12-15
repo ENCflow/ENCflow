@@ -117,7 +117,7 @@ T_p is known, T_m−1,0 ≈ T_p/1.1 is a guide for a single-peaked spectrum (Eur
    direction), and check that the imbalance (residual of the budget) in the ledger
    `result/wavefield.csv` is small ([output and checks](#output-and-checks)).
 
-![The wave field in plan view: types of sides, lateral Neumann against absorbing, the direction convention, and the cells waves pass through](../../figs/wavefield_plan_en.png)
+![The wave field in plan view: types of sides, lateral Neumann against absorbing, the direction convention, and the cells waves pass through](../../figs/wavefield_plan_en.svg)
 
 (a) shows, in plan view, what the wave field computes on a straight coast of the same form as the
 input example above (offshore to the west, land to the east). The white lines are wave crests (for
@@ -287,7 +287,7 @@ velocity (the mass transport of water), and the flow at the bed (the Eulerian ve
 [output and checks](#output-and-checks)). The formulas are in the
 [explanation](wavefield_models.md#6-action-on-the-flow-wf_flow).
 
-![Wave height, dissipation, mean water level and longshore current in a cross-shore section, the vertical structure in the surf zone and the velocity carrying sand](../../figs/wavefield_profile_en.png)
+![Wave height, dissipation, mean water level and longshore current in a cross-shore section, the vertical structure in the surf zone and the velocity carrying sand](../../figs/wavefield_profile_en.svg)
 
 (a) is a schematic cross-shore section (vertically exaggerated). The solid line is the water surface
 at one instant and the dashed lines are the envelope of the wave height H_m0 solved by the model: the

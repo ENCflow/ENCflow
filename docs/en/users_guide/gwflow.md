@@ -21,7 +21,7 @@ represents subgrid conduit networks - sewer networks, fractured
 bedrock, and the like - as an equivalent continuum, and **well pumping
 / groundwater abstraction sinks** (f_gwpump).
 
-![Groundwater storage and exchanges: shallow section and conduit continuum](../../figs/gwflow_layers_en.png)
+![Groundwater storage and exchanges: shallow section and conduit continuum](../../figs/gwflow_layers_en.svg)
 
 **(a) Example shallow-groundwater section.** This configuration combines
 Green-Ampt infiltration, lateral flow and the optional weathered bedrock layer.

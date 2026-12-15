@@ -48,7 +48,7 @@ of floods this is close to Honma's 0.35, so the default is unchanged; the uncert
 shape of the crest and the treatment of submergence, is checked with runs that change `bank_cw` (example
 [retention_basin](../../../examples/retention_basin/en/README.md)).
 
-![Weir formula and the three culvert regimes](../../figs/hydraulics_laws_en.png)
+![Weir formula and the three culvert regimes](../../figs/hydraulics_laws_en.svg)
 
 ## 2. Culverts (sluices)
 

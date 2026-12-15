@@ -15,7 +15,7 @@ incision `depth_rw`, channel roughness `rn0_rw`) are settings of the
 **conveyance structure** between cells (levees = virtual walls, channel
 width, hydraulic modes). Specifying levees requires fn_rw.
 
-![Subgrid channel width, section shape, levee and breach](../../figs/channel_subgrid_en.png)
+![Subgrid channel width, section shape, levee and breach](../../figs/channel_subgrid_en.svg)
 
 (a) The state of a channel cell represents only the channel part of
 width W (fn_width) inside the cell; the levee is a virtual wall on the

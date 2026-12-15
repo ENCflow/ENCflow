@@ -38,7 +38,7 @@ $`F`$ = 0.3・0.4・0.5 で 0.38・0.36・0.33 になります。洪水の常流
 変えず、天端の形・潜りの扱いを含めた係数の不確かさを、`bank_cw` を変えた計算で確かめます(例題
 [retention_basin](../../examples/retention_basin/README.md))。
 
-![堰の式とカルバートの 3 レジーム](../figs/hydraulics_laws.png)
+![堰の式とカルバートの 3 レジーム](../figs/hydraulics_laws.svg)
 
 ## 2. カルバート(樋管・樋門)
 
