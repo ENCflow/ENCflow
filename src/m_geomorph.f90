@@ -67,7 +67,7 @@ module m_geomorph
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
   public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
-  public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の写しから呼ぶ。§122)
+  public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の掃流砂から呼ぶ。§122)
   public :: retain_exchange         ! 保持水の授受(debris・bedslide の submodule から呼ぶため public。§28.17)
   ! wfsed_taumax・wfsed_cphi も submodule(fluvial・suspend)が呼ぶので public(gm_param と同じ理由)
   public :: wfsed_taumax, wfsed_cphi
@@ -938,7 +938,8 @@ module m_geomorph
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
     end subroutine
-    ! 掃流砂の 1 ステップの混合粒径版(calc_fluvial の先頭から分ける。calc_fluvial の写し)
+    ! 掃流砂の 1 ステップの混合粒径版(calc_fluvial の先頭から分ける。有効掃流力・組成からの D84 の抵抗分割・
+    ! 上り段差の掃流力の上限・辺の水の流量に沿う配分を分岐で含む。§121・§122・§152)
     module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
@@ -977,30 +978,6 @@ module m_geomorph
       type(t_geomorph), intent(inout) :: gm
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(inout) :: s
-    end subroutine
-    ! calc_fluvial_bmix の有効掃流力版(f_taupart = 2。§121。calc_fluvial_bmix の写し)
-    module subroutine calc_fluvial_bmix_te(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
-    end subroutine
-    ! calc_fluvial_bmix の抵抗分割版(f_taupart = 1 で D84 を交換層の組成から求める。§122。calc_fluvial_bmix の写し)
-    module subroutine calc_fluvial_bmix_tp(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
-    end subroutine
-    ! calc_fluvial_bmix の拡張版(上り段差の掃流力の上限 fluv_stepcap。§152.2。有効掃流力・組成からの D84 を分岐で含む写し)
-    module subroutine calc_fluvial_bmix_ext(gm, p, g, s, dts)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(inout) :: s
-      real, intent(in) :: dts
     end subroutine
     ! 崩落と崖錐の適用の混合粒径版(柱の上から交換層 → 下層 → 基岩の順に取り去った組成で運ぶ。段 2b。§123)
     module subroutine apply_rockfall_bmix(gm, g, s, dts)
@@ -1158,7 +1135,7 @@ end function
 
 !----------------------------------------------------------------------
 ! 抵抗分割の係数 φ(h) を、セルごとの D84 で求める(taufac_h の抵抗分割の式。混合粒径の組成からの D84 の
-!   写し calc_fluvial_bmix_tp が呼ぶ。§122)
+!   分岐で calc_fluvial_bmix が呼ぶ。§122)
 !----------------------------------------------------------------------
 pure function taupart_phi(flv, hh, d84) result(f)
   type(t_fluvial), intent(in) :: flv
