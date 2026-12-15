@@ -186,7 +186,6 @@ MATH_INTERNAL = re.compile(r"^docs/(?:developer/|handoff/|[\w-]+_(?:plan|design)
 # 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わり、空になったら
 # 一覧と処理を外す。developer.md §35.20)
 MATH_LIST_PENDING = {
-    "docs/users_guide/advection.md", "docs/en/users_guide/advection.md",
     "docs/users_guide/driftwood.md", "docs/en/users_guide/driftwood.md",
     "docs/users_guide/driftwood_models.md", "docs/en/users_guide/driftwood_models.md",
     "docs/users_guide/lavaflow.md", "docs/en/users_guide/lavaflow.md",

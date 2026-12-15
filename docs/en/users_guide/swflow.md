@@ -347,7 +347,7 @@ flat-bed one-layer model).
 A row for reproducing an earlier default is combined with the rows of the defaults changed after that date
 (for the four switches of the advection term, `f_advection_donor`, `f_advection_bend`, `f_advection_lateral` and
 `f_dry_head_cap`, the rows from 2026-11-13 to 21 list all four values of that date; restoring only one gives a
-combination that is not meant to be used; [Advection schemes](advection.md) §4.4 and §5).
+combination that is not meant to be used; [Advection schemes](advection.md) §8.2 and §9).
 
 ## Output and monitoring
 
