@@ -286,7 +286,7 @@ With `f_opening_dynamic = 2` (the default before the opening reassignment) the N
 0.017, 0.027 and 0.028 at 20, 10 and 5 m (0.019, 0.020 and 0.017 with the default 3). With 2 the hillslope
 flow is too fast, the rise comes 1 to 2 min earlier than the theory (t50 37 to 38 min; 40 min with 3) and
 the NRMSE of the hillslope-foot discharge is 0.034 to 0.045 (0.021 to 0.024 with 3). On the coarsest grid,
-20 m, the outlet error of 2 is smaller; refining the grid increases the error of 2 and decreases that of 3.
+20 m, the outlet error of 2 is smaller; refining the grid increases the error of 2 and leaves that of 3 about the same.
 These values appear in the table of [Passage-width adjustment](../../../../docs/en/users_guide/passage_width.md).
 
 ## Addendum: the sub-grid channel width on a grid coarser than the channel (40 m)

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from matplotlib import pyplot as plt
 from matplotlib.patches import Rectangle, Polygon, FancyArrowPatch
-from _schematic import drawing_style, text, block, line, arrow, INK, MUTED, RULE
+from _schematic import drawing_style, text, block, line, arrow, mwrap, mparagraph, INK, MUTED, RULE
 
 BLUE, ORANGE, GREEN = '#2a78d6', '#eb6834', '#527d37'
 WATER, SOIL, BED = '#cfe0f6', '#e4d9c8', '#8c7b63'

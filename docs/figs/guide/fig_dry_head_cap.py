@@ -14,9 +14,6 @@ developer.md §112.11 のもの(2,000 m³/s・Δx 50 m・水深 6.6 m: 河道の
 入る対角の連結と出る軸の連結が同じ流量 Q を運ぶとき (Q/Δ, Q/2Δ)(m_swflow_enc の w8mx・w8my の合成。
 振り替えの係数は打ち消し合う)なので、平均流速は (U, U/2)。データ不要。
 """
-import re
-import matplotlib as mpl
-from matplotlib.font_manager import FontProperties
 from _terms import *
 
 LAND, CHAN, WALL = '#e4d9c8', '#b7d1f1', '#c9bfae'
@@ -29,45 +26,6 @@ def rows(ax, x, y, items, size=9.6, step=29):
         text(ax, x, y, s, size, color=col)
         y += step
     return y
-
-
-OPEN, CLOSE = '(「『[“', '。、,.)」』]):;”'
-
-
-def mwrap(ax, s, width, size=9.6):
-    """折り返し(_schematic.wrap と同じ考え方)。$…$ の数式は切らず、閉じ括弧・句読点で行を始めず、開き括弧で行を
-    終えない。明示した改行は保つ。"""
-    renderer = ax.figure.canvas.get_renderer()
-    px = abs(ax.transData.transform((width, 0))[0] - ax.transData.transform((0, 0))[0])
-    fp = FontProperties(family=mpl.rcParams['font.family'], size=size)
-
-    def wide(t):
-        n = t.count('$')
-        return renderer.get_text_width_height_descent(t, fp, n >= 2 and n % 2 == 0)[0] > px
-    out = []
-    for para in s.split('\n'):
-        tokens = re.findall(r"\$[^$]*\$|[0-9]+(?:[.,][0-9]+)*(?:\u00a0[A-Za-z³²/]+)?|[A-Za-z_][A-Za-z0-9_']*|[ \t]+|.",
-                            para)
-        line = ''
-        for tok in tokens:
-            if line.strip() and tok not in CLOSE and wide(line + tok):
-                carry = ''
-                if line[-1] in OPEN:
-                    carry, line = line[-1], line[:-1]
-                out.append(line.rstrip())
-                line = carry + tok.lstrip()
-            else:
-                line += tok
-        out.append(line.rstrip())
-    return '\n'.join(out)
-
-
-def mparagraph(ax, x, y, s, width, size=9.6, color=INK, gap=0.12):
-    """mwrap で折り返した段落を置き、その下端の y を返す(_schematic.paragraph と同じ返り値)。"""
-    a = text(ax, x, y, mwrap(ax, s, width, size), size, color=color)
-    ax.figure.canvas.draw()
-    bb = a.get_window_extent(ax.figure.canvas.get_renderer())
-    return ax.transData.inverted().transform((bb.x0, bb.y0))[1] - gap
 
 
 def legend_lines(ax, x, y, items, size=9.4, step=30):

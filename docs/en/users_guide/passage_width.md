@@ -90,7 +90,7 @@ developers; if you compute with the defaults, §1 and §8 are enough.
 
 ![Split of the passage widths, reassignment, and how blockage is measured](../../figs/passage_width_en.svg)
 
-*(a) How a side is split: the middle goes to the normal edge, the ends to the diagonal edges. (b) A one-cell-wide valley running diagonally: on a 4-neighbour grid the cells touch only at a corner and the flow is cut; on the ENC grid the diagonal edges connect them. (c) A one-cell-wide channel: with high banks the diagonal edges carry nothing and only the $`0.414\Delta`$ of the axis edge remains. The reassignment restores the whole side (natural width $`\Delta`$). (d) Measuring blockage: 2 counts how much the blocking cell is higher than the cell itself, so the upslope side of a uniform slope also counts as a wall. 3 measures the rise above the local plane: 0 on a slope, the same as 2 at a bank.*
+**Figure 1:** (a) How a side is split: the middle goes to the normal edge, the ends to the diagonal edges. (b) A one-cell-wide valley running diagonally: on a 4-neighbour grid the cells touch only at a corner and the flow is cut; on the ENC grid the diagonal edges connect them. (c) A one-cell-wide channel: with high banks the diagonal edges carry nothing and only the $`0.414\Delta`$ of the axis edge remains. The reassignment restores the whole side (natural width $`\Delta`$). (d) Measuring blockage: 2 counts how much the blocking cell is higher than the cell itself, so the upslope side of a uniform slope also counts as a wall. 3 measures the rise above the local plane: 0 on a slope, the same as 2 at a bank.
 
 ### 2.1 Splitting a side into three
 
@@ -98,7 +98,7 @@ A raster cell touches its neighbours only through its four sides; it touches
 a diagonal neighbour at a single corner point. The ENC grid splits each side
 into three parts and assigns the middle $`(1 - p_d)`$ to the normal edge of
 that side and the two ends, $`p_d/2`$ each, to the diagonal edges that go
-around those corners (figure (a))[^tada26].
+around those corners (Figure 1(a))[^tada26].
 
 ```math
 L_{\text{axis}} = (1 - p_d)\,\Delta,
@@ -158,7 +158,7 @@ part becomes a shortfall of conveyance.
 Take a one-cell-wide channel running along an axis, with high dry ground on
 both banks. The diagonal neighbours are bank cells, so the diagonal edges
 carry no flow and only the middle $`0.414\Delta`$ of the side can be used
-(left of figure (c)). The same discharge passes through 0.414 times the
+(left of Figure 1(c)). The same discharge passes through 0.414 times the
 width, so the edge velocity becomes $`1/0.414 = 2.4`$ times the cell velocity
 and the friction becomes excessive.
 
@@ -192,7 +192,7 @@ If that neighbour is blocked the side is closed; if it is open the whole
 side carries flow. Nothing is lent or borrowed, so this kind of adjustment
 problem does not arise. In exchange, cells that touch only at a corner are
 not connected: a one-cell-wide valley running diagonally is cut at the cell
-corners (figure (b)). Connecting it requires redrawing the valley as a
+corners (Figure 1(b)). Connecting it requires redrawing the valley as a
 4-connected staircase (a 90° turn at every cell, and a path $`\sqrt2`$ times
 longer) or a finer grid.
 
@@ -208,7 +208,11 @@ other side of being connected in eight directions.**
 ### 4.1 Rule
 
 A blocked share is handed back, up to the natural width, to the open edges
-that share the same side (right of figure (c)).
+that share the same side (right of Figure 1(c); Figure 2).
+
+![Amount of the reassignment and the blockage ratio](../../figs/passage_width_reassign_en.svg)
+
+**Figure 2:** Amount of the reassignment and the blockage ratio (values for the default $`p_d = 0.586`$). (a) Axis edge: according to $`n_b`$, the blocked fraction of the diagonal links through the corners at the two ends of the side, the end shares of $`0.293\Delta`$ each go back to the axis edge: $`0.707\Delta`$ in a row along a wall and the whole side $`\Delta`$ in a one-cell-wide channel. (b) Diagonal edge: according to $`m_b`$, the blocked fraction of the side cells p and q, $`0.146\Delta`$ goes back per cell; with both sides blocked the width is the diagonal natural width $`0.707\Delta`$. (c) Blockage ratio $`s`$: the fraction of the cell's water column below the ground of d. It is 1 until the water surface reaches the ground of d and then falls continuously as $`dz/h_c`$.
 
 - **Axis edges**: with $`n_b`$ (0 to 2; the average seen from the two end
   cells of the edge) the blocked fraction of the diagonal shares at the two
@@ -247,7 +251,8 @@ level.
 Let $`d`$ be the cell that may block (for an axis edge, the diagonal
 neighbours at the two ends of the side; for a diagonal edge, the side cells)
 and $`c`$ the cell itself. The blockage ratio is the fraction of the cell's
-water column that lies below the ground of $`d`$ (the definition of value 2).
+water column that lies below the ground of $`d`$ (the definition of value 2;
+Figure 2(c)).
 
 ```math
 s = \mathrm{clamp}\!\left(\frac{z_d - z_c}{h_c},\ 0,\ 1\right)
@@ -335,7 +340,7 @@ of 2 does not decrease with grid refinement (the V-shaped catchment of §5.4).
 ### 5.3 How 3 measures
 
 3 measures how much the blocking cell's ground rises above the local plane
-(figure (d)). With $`o`$ the cell at the other end of the face, the minimum
+(Figure 1(d), Figure 3). With $`o`$ the cell at the other end of the face, the minimum
 of three quantities is taken as the blocking height.
 
 ```math
@@ -354,6 +359,10 @@ s = \mathrm{clamp}\!\left(\frac{dz}{h_c},\ 0,\ 1\right)
   It is 0 on a plane, so on planes tilted across the flow or oriented
   diagonally the blockage is also 0.
 
+![The cells 3 uses for the blocking height](../../figs/passage_width_plane_en.svg)
+
+**Figure 3:** The cells 3 uses for the blocking height, and how the three quantities compare. (a) The part of an axis edge seen from c: d is the diagonal neighbour of c and the cell beside o; $`\kappa`$ is the second difference across o (the numbers at the lower right of the cells are its coefficients). The part seen from o has the same shape with c and o swapped. (b) Diagonal edge: d is the side cell p or q, and $`\kappa = z_p + z_q - z_c - z_o`$. (c) The three quantities in sections. On a uniform slope and on a plane tilted across the flow the minimum is 0, and the apparent blockage counted by 2 disappears. In a channel between banks the minimum is $`H`$, and the value of 2 remains.
+
 | Terrain | Blocking height in 2 | Blocking height in 3 |
 |---|---|---|
 | Flat | 0 | 0 |
@@ -364,7 +373,11 @@ s = \mathrm{clamp}\!\left(\frac{dz}{h_c},\ 0,\ 1\right)
 | Outside the domain, invalid cells | blockage ratio 1 | blockage ratio 1 |
 
 When a cell used for $`\kappa`$ is outside the domain, invalid or sea,
-$`\kappa`$ is not used and the decision falls back to that of 2. There is
+$`\kappa`$ is not used and the height is the smaller of $`z_d - z_c`$ and
+$`z_d - z_o`$. The decision does not fall back to that of 2, so a uniform
+longitudinal slope is not counted as blockage even at the edge of the domain
+or next to invalid cells. On a plane tilted across the flow, the blockage that
+$`\kappa`$ would remove remains. There is
 no additional state, communication or parameter. This rule is also
 ENCflow's own (developer.md §68.41, [docs/opening_plan.md](../../opening_plan.md) §3,
 both in Japanese).
@@ -381,16 +394,21 @@ both in Japanese).
 
 T9 and T10 are configurations of [test/rockinc](../../../test/rockinc/en/README.md).
 The error of the V-shaped catchment is the root-mean-square error divided by
-the peak discharge.
+the peak discharge. Figure 4 plots the T9, T10 and V-shaped values of the table.
+
+![Comparison of 2 and 3](../../figs/passage_width_compare_en.svg)
+
+**Figure 4:** Comparison of 2 and 3 (values of the table above). (a) Steep uniform flow (T9): with 2, $`\tau_b/\rho g h S`$ departs from 1 as the slope steepens (1.283 at the channel centre at slope 0.2); with 3 it is 1.0000 to 1.0001. (b) Local balance of sheet flow (T10): the bars span the values at the points at flow lengths 10 to 50 m; 2 gives 1.29 to 1.38, 3 gives 0.95 to 0.99. (c) V-shaped catchment: the error of 2 grows with refinement (0.017, 0.027, 0.028); 3 gives 0.019, 0.020, 0.017. On the coarsest grid, 20 m, 2 has the smaller error.
 
 - 3 matches uniform flow and the local balance regardless of the slope and
   the grid orientation.
-- In the V-shaped catchment the error of 3 decreases as the grid is refined
-  (0.019 to 0.017), and the rise comes at 40 min against the theoretical
-  39 min (with 2 the hillslope flow is too fast, the rise comes 1 to 2 minutes
-  early at 37 to 38 min, and the error grows with refinement). On the coarsest
-  grid, 20 m, 2 has the smaller error: 3 is not "always closer" but "gets closer with
-  refinement".
+- In the V-shaped catchment the error of 3 is about the same on every grid
+  (0.019, 0.020 and 0.017 at 20, 10 and 5 m), and the rise comes at 40 min
+  against the theoretical 39 min. With 2 the hillslope flow is too fast, the
+  rise comes 1 to 2 minutes early at 37 to 38 min, and the error grows with
+  refinement (0.017, 0.027, 0.028). On the coarsest grid, 20 m, 2 has the
+  smaller error: 3 is not closer than 2 on every grid; the difference is that
+  its error does not grow with refinement.
 - In channels between high banks, 3 is nearly the same as 2.
 
 ### 5.5 What changed with the switch
@@ -644,7 +662,7 @@ The master tables of defaults and their basis are on the linked pages.
 | [test/hillslope](../../../test/hillslope/en/README.md) | rainfall-runoff of a planar slope, a stepped slope and a V-shaped catchment | compares the arrival time on the planar slope with the kinematic wave |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | longshore current on a beach of uniform slope | the first-order friction bias of 3 (the beach configurations specify 2) |
 | [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of the flow in a uniform V-channel (flow 8 cells wide) against the exact solution (flow directions 0°, 22.5° and 45°; water and the Voellmy law) | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution for the Voellmy law with 3, 0.89 to 0.93 times with 0, and 0.84 to 0.86 times for water |
-| v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 decreases with grid refinement |
+| v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 stays about the same on every grid; that of 2 grows with refinement |
 | [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 3 to 5 cells wide match the discharge of a resolved levee |
 | [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md) | ENC and 4-neighbour grids, 200, 100 and 50 m | the 4-neighbour channel network stays cut even on a four times finer grid |
 
