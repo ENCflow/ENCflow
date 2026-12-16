@@ -122,20 +122,20 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "4807d69cfa14e7eafa07dc1ee2b1d970c7cf81ceaad80a7c3a73969bdf26747c",
-      "target_sha256": "3891829b989cc0aad2d1f391eb159032aa1a7f4e63d3e3571f63bf491d8dbf82",
-      "reviewer": "Claude (Claude Code session; English mirror rewritten from the rewritten Japanese chapter and compared section by section: same headings, formulas, tables, figures (_en) and links, text translated)",
+      "source_sha256": "b4bba10c5fcf267389f3a5dfaddb8a6c28e8509d3f2ce5154bd72e8847c7c06d",
+      "target_sha256": "9153ce3e73a34232176ca86d92e3ca8c0259d92ab3bb2f74f96e56c021acc296",
+      "reviewer": "Claude (Claude Code session; only the bracket of the side Neumann item in 4.4.5 changed in both files; the changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
       "target": "docs/en/users_guide/advection_donor.md",
-      "source_sha256": "afa0c76ba2e1627d32aea3be54945ecaa8dac72b362d1a5113c48e07dce1bfdc",
-      "target_sha256": "6f63b65b34c0f6cf92d2812e434e5b69af462ed9143be6063a5b172a2a0fd1a0",
-      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
+      "source_sha256": "d5d55b52e903b976497c4f85bcefdb8287dc9e4064625cde9db7a41c32770f30",
+      "target_sha256": "4a69278d6afab3f1c664d74c322830ffb5ed5ddf8f04e52db6f01d1d68794b5a",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese page and its English mirror section by section: every number, link, heading, table row and figure reference matched)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/bedmotion.md",
@@ -8537,11 +8537,11 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "5a759dd1c5c9265ee52dd0a10a34c37aa9be7ce91e91c71c1264421dcbce351c",
-      "target_sha256": "f344fd1c580403d51ed489445b4eb2f2b934c412391ef7edbd66f6459b5fc42b",
-      "reviewer": "Claude (Claude Code session; numbers and limits updated to the default build (OPT=strict): the changed hunks of the Japanese and English files compared by an assistant review of both diffs and by a script matching the numbers of the changed lines; unchanged text not re-read)",
+      "source_sha256": "6435b625ce7aee374023c1c293a7a83d5d7d6f5331225656827c1f3f625c44be",
+      "target_sha256": "a7ee1e943804599171e7bccbbf8f45d46b93ef96ab484ad389534922077db537",
+      "reviewer": "Claude (Claude Code session; only the bracket of the side Neumann limit changed in both files; the changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "test/stageside/figs/result.png",

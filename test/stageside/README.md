@@ -163,7 +163,7 @@ $`h\,u = -Q/B = -1.2`$ m²/s に決まります。どの行も同じ式なので
 
 ## 限界
 
-- 側方 Neumann の境界面では、`f_advection_donor = 4` と `f_advection_lateral = 2` は効きません(3・1 と同じ扱い)。
+- 側方 Neumann の境界面では、`f_advection_donor = 4` と `f_advection_lateral = 2` は効きません(どちらも 0 と同じ扱い)。
   この水路では内部の面でも働かないので差が出ませんが、流れが急に変わる所(汀線など)が側方 Neumann の辺に接すると、
   ごく小さな岸沿いの差が辺から広がります([移流項のスキーム](../../docs/users_guide/advection.md) §4.4。
   [test/wfswash](../wfswash/README.md))。
