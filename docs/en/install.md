@@ -49,7 +49,7 @@ Then, on any platform. `git clone` copies (clones) a repository
 published on GitHub — the whole project, with source code, examples,
 and documentation — onto your own PC. The steps below take the whole
 project at once, with the examples, the test cases and their result
-figures (a download of about 360 MB, taking about 850 MB of disk right
+figures (a download of about 300 MB, taking about 710 MB of disk right
 after the clone; on a slow connection or to save disk space, you can
 instead take only the program and the documents, as in
 [1.1](#11-adding-examples-and-test-cases-later)):
@@ -63,7 +63,7 @@ make install       # build -> ../bin/encflow is created
 
 `--filter=blob:none` means "fetch the contents of the files of past
 versions only when they are used" (without it, the figures of past
-versions are downloaded too, about 0.9 GB). If your Git is old and
+versions are downloaded too, about 1 GB). If your Git is old and
 reports `unknown option`, use `--depth 1` (take only the latest
 version) instead.
 

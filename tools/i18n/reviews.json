@@ -13,9 +13,9 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "1cc3cf19ada58e2d12af318b42aaf5f58ce9b0638727323060606c86f441e457",
-      "target_sha256": "4f3e1de1cb33ddf773f41eea1dfc7adf836203ddadad2ce5a2cd9af907f6ca21",
-      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
+      "source_sha256": "47e304a31196955c7bc5ca0f39e45ee345760a24c58f5288a99ab585408571a6",
+      "target_sha256": "30f8e8334f57aff3d9167b8f3935c0840c1ea41c7dc94a4c1b96888ea94c40e6",
+      "reviewer": "Claude (Claude Code session; only the download size changed, to about 300 MB measured on a clone from GitHub, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "dffdf676d33586d32e0a9466341e02c1d552d9695c6fdc2992d892927cf0d3c9",
-      "target_sha256": "ee0070173300af9b17906e091e498b0cd651e639fee094e1b40b5b8885e3ddea",
-      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
+      "source_sha256": "f3fd35622682ad5f5bf7ef5725fbb141d1d8562a2dd32c2db4b3dc5452bcb85d",
+      "target_sha256": "47be00b17ca28c34122dc0cc0226b9d96a789ba7100a761a0963a66feaa03796",
+      "reviewer": "Claude (Claude Code session; only the download and disk sizes changed, to about 300 MB, 710 MB and 1 GB without the filter as measured on clones from GitHub, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -662,9 +662,9 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "1d4bd906532e8f83ed0eaa42c1151f29adad6769ddb6b480e7b3d950a517ccd3",
-      "target_sha256": "2fecaea570f3a6a4d76c7a5081f5a04e78263adc898eb227ef1ec3a62965411f",
-      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
+      "source_sha256": "6735c198b6c208b0923ff7400c76d39108407c4a4e6230673d0c6f3bf6b6eb37",
+      "target_sha256": "ac9aed38028ef713eeb4da49b675e769e97265092664a11c5e0b12bc471b10ac",
+      "reviewer": "Claude (Claude Code session; only the download size changed, to about 300 MB measured on a clone from GitHub, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
