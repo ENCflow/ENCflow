@@ -104,20 +104,20 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "12e96d9caf655c5ad7f53c3c6109c91571e19268b11ac07aa64a1637a0ad6746",
-      "target_sha256": "d577bb592fbe2b21c649359e73973f72f56d2c06411324ebd4cc43b61dd8b1dc",
-      "reviewer": "Claude (AI assistant) — added the row for the fresh and salt water chapter and its explanation page to the chapter/explanation table in both versions and compared them",
+      "source_sha256": "e614d296781dc14a444954db3a6451c441c96eb99e4541de8bed984b35c9dc68",
+      "target_sha256": "626eaa13f7e8a86286569cbf2d17fd1933032dab7d1e7de2cfe46d69f0436eea",
+      "reviewer": "Claude (Claude Code session; only the order changed: one entry moved to the same place in both files; each changed line checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "6435fcee64a3b037f2c7914b2ea801a8781f22ba80e7b1f94cff1dc38d154519",
-      "target_sha256": "9e39c1d1f26f131a02b230d7f0b8fab2d7b391e9bde71dbead51210d1ed761a8",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "24ecdadea0e9f0ad1afa37631059a1baacf4691d55ef9017825a46e37c8ba67f",
+      "target_sha256": "a38eb25cd4dd16c12f27f6f11a48aeb33aa079e919f8fbfcc30ab6f89c4ae046",
+      "reviewer": "Claude (Claude Code session; only the order changed: one entry moved to the same place in both files; each changed line checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -239,11 +239,11 @@
     {
       "source": "docs/users_guide/diagratio.md",
       "target": "docs/en/users_guide/diagratio.md",
-      "source_sha256": "2d1a624fa0d836e802882d9234bcb28c1c092485148ae6a4ed006219d34e0193",
-      "target_sha256": "672dfcaab668b7cbb9c763bda6796dd241d74ff80a28f1edad58ffcc20065a41",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "28430627ae0c3976462fbad8b432ca8cab90d6aa5f8ebf33d1633d28e0347705",
+      "target_sha256": "fab58fa94354601c842fea12a6de3635d77fe34e93318e4068a43c9127a94754",
+      "reviewer": "Claude (Claude Code session; the new figure caption and the changed sentence of §2.1 read against the Japanese master: same content and links; the Japanese and English figures drawn by the same script and viewed side by side: same shapes and values, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/diffusion.md",
@@ -284,11 +284,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "966996ee13000d0d766bb9ac7d3607a7380c17a5e3ebfca48badb169730f3762",
-      "target_sha256": "22ef585051742b9bc28b0fcab029f8f7d45730e141aa1fa139ff21bde21b5e69",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "252c3e3610c084cb595261a221a9736614cd8459394ee76df42f0ba45c2b3989",
+      "target_sha256": "c76b25e88ce8db57b1500079bd972197de7fafc718ba74257a7e64bdcd29e07f",
+      "reviewer": "Claude (Claude Code session; the new and changed paragraphs read against the Japanese master sentence by sentence: same content, links and anchors; the rest of the file unchanged since the previous review)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -464,11 +464,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "0b2ac4aecfcef899c26529963f6054a884691569095c35494c943818ddb4f554",
-      "target_sha256": "e19e73ac0a22748991e6b98972c4818e3bb92eedc45db23927eeb22384494503",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "383b359284fcf114c4dc91bc2b00ffda4a96ae58f6ea920dfba702f860930692",
+      "target_sha256": "b29f7ada9c3db1d4a408d72fe67776354f96f5e88fb352c08ad0a09a29eede54",
+      "reviewer": "Claude (Claude Code session; the new and changed paragraphs read against the Japanese master sentence by sentence: same content, links and anchors; the rest of the file unchanged since the previous review)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/record.md",

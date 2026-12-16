@@ -13,7 +13,13 @@ All curves are computed here from closed forms (developer.md sec. 96 and 98,
 users_guide/diagonal_diffusion.md sec. 2.3); the crosswind coefficient is the
 share-weighted sum (1 - d) F(phi) + d sqrt(2) F(phi - 45 deg) of the
 4-neighbour coefficient F, which reproduces the measured ENC table at
-d = 2/(2+sqrt(2)).  Regenerate only this page with make_guide_figs.py diagratio.
+d = 2/(2+sqrt(2)).
+
+A second figure (diagratio_octagon) shows the virtual octagon of the original paper
+(the cell with its corners cut off; its side lengths are the passage widths) for the
+values of d named on the page: 0 (square, 4-neighbour grid), 1/3, sqrt(2) - 1, 0.5,
+2/(2+sqrt(2)) (regular octagon) and 1 (square turned by 45 deg, diagonals only).
+Regenerate only this page with make_guide_figs.py diagratio.
 """
 from _terms import *
 
@@ -133,6 +139,97 @@ def build(lang):
     return fig
 
 
+OCT = {'ja': {
+ 'legend': [['axis', 'diag', 'cell']],
+ 'axis': '軸の辺 = 軸のエッジの通過幅 (1 − d)Δ',
+ 'diag': '斜めの辺(切り落とした角)= 斜めのエッジの通過幅 (d/2)√2Δ',
+ 'cell': 'セル(正方形。面積は d によらない)',
+ 'crit': ['4 近傍格子', '誤差の主要項が等方', '横断の数値拡散が最も均一', '通水能が自然幅に比例',
+          '8 本が等長(正八角形)', '斜めだけの格子'],
+ 'values': '軸 {a}・斜め {g}', 'equal': '8 本とも {a}',
+ 'default': {1: '斜面クリープ・地下水\nなどの既定', 4: '浅水流などの既定'},
+}, 'en': {
+ 'legend': [['axis', 'diag'], ['cell']],
+ 'axis': 'axis side = passage width of the axis edge, (1 − d)Δ',
+ 'diag': 'diagonal side (cut corner) = passage width of the diagonal edge, (d/2)√2Δ',
+ 'cell': 'cell (square; its area does not depend on d)',
+ 'crit': ['four-neighbour grid', 'isotropic leading error', 'most uniform crosswind\ndiffusion',
+          'conveyance proportional\nto the natural width', 'eight equal sides\n(regular octagon)',
+          'diagonals only'],
+ 'values': 'axis {a}, diagonal {g}', 'equal': 'all eight {a}',
+ 'default': {1: 'default of hillslope creep,\ngroundwater and others', 4: 'default of the shallow\nwater flow and others'},
+}}
+
+OCT_CASES = [(0.0, '0'), (1.0 / 3.0, '1/3'), (np.sqrt(2.0) - 1.0, '√2 − 1 ≈ 0.414'), (0.5, '0.5'),
+             (2.0 / (2.0 + np.sqrt(2.0)), '2/(2+√2) ≈ 0.586'), (1.0, '1')]
+OCT_KEYS = {'axis': (BLUE, '-'), 'diag': (ORANGE, '-'), 'cell': (MUTED, '--')}
+OCT_FILL, TAG_FILL = '#eef3fb', '#efede8'
+
+
+def width_label(v):
+    """A passage width in units of Δ for the panel labels (0 and Δ written plainly)."""
+    if v < 1e-9:
+        return '0'
+    if abs(v - 1.0) < 1e-9:
+        return 'Δ'
+    return f'{v:.2f}Δ'
+
+
+def octagon(ax, x0, y0, s, d):
+    """The cell [x0, x0 + s] x [y0, y0 + s] with its corners cut at (d/2) s along each side."""
+    c = d / 2.0 * s
+    v = [(x0 + c, y0), (x0 + s - c, y0), (x0 + s, y0 + c), (x0 + s, y0 + s - c),
+         (x0 + s - c, y0 + s), (x0 + c, y0 + s), (x0, y0 + s - c), (x0, y0 + c)]
+    line(ax, [(x0, y0), (x0 + s, y0), (x0 + s, y0 + s), (x0, y0 + s), (x0, y0)], MUTED, 1.0, ls='--', z=3)
+    ax.add_patch(Polygon(v, closed=True, fc=OCT_FILL, ec='none', zorder=2))
+    for k in range(8):
+        a, b = v[k], v[(k + 1) % 8]
+        if np.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6:
+            line(ax, [a, b], BLUE if k % 2 == 0 else ORANGE, 4.2, z=8)
+
+
+def build_octagon(lang):
+    t = OCT[lang]
+    n_crit = max(c.count('\n') + 1 for c in t['crit'])
+    n_tag = max(v.count('\n') + 1 for v in t['default'].values())
+    w, s = 300, 170
+    top = 62 + 34 * len(t['legend'])
+    y_d = top + s + 20
+    y_crit = y_d + 30
+    y_val = y_crit + 31 * n_crit
+    y_tag = y_val + 36
+    fig, ax = canvas(int(y_tag + 29 * n_tag + 34))
+    renderer = fig.canvas.get_renderer()
+    for row, keys in enumerate(t['legend']):
+        x, y = 40, 32 + 34 * row
+        for key in keys:
+            color, style = OCT_KEYS[key]
+            line(ax, [(x, y), (x + 44, y)], color, 4.2 if style == '-' else 1.0, ls=style)
+            label = text(ax, x + 56, y, t[key], 10.5, va='center')
+            x = label.get_window_extent(renderer).x1 + 54
+    for i, (d, name) in enumerate(OCT_CASES):
+        cx = i * w + w / 2
+        octagon(ax, cx - s / 2, top, s, d)
+        axis, diag = 1.0 - d, d / np.sqrt(2.0)
+        if abs(axis - diag) < 1e-9:
+            values = t['equal'].format(a=width_label(axis))
+        else:
+            values = t['values'].format(a=width_label(axis), g=width_label(diag))
+        text(ax, cx, y_d, f'd = {name}', 12, ha='center', weight='bold')
+        text(ax, cx, y_crit, t['crit'][i], 10, ha='center')
+        text(ax, cx, y_val, values, 10, ha='center', color=MUTED)
+        if i in t['default']:
+            text(ax, cx, y_tag, t['default'][i], 9.5, ha='center',
+                 bbox=dict(boxstyle='round,pad=0.4', fc=TAG_FILL, ec='none'))
+    return fig
+
+
+def draw_octagon(lang):
+    with drawing_style():
+        return export(build_octagon(lang), 'diagratio_octagon', lang)
+
+
 def draw(lang):
+    draw_octagon(lang)
     with drawing_style():
         return export(build(lang), 'diagratio_tradeoff', lang)
