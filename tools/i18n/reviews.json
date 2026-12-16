@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "763efd5c539a4a6b6949072a7b9d2dc17eddabcd6e8aa72fc7d7bdda2f09081e",
-      "target_sha256": "46ba9f6e7dd41d7414babc27125e5ba67d7d9158468bb741a06a6e3eb378e82a",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "3fb2a8461beb3b4cf23a3ce1ac8db6ea672a16559d38077863aa5df4072edf8a",
+      "target_sha256": "3c6e7d06c6f95384badda98ff283d150867e834f5a3d436d7fb03c1f8d85f9e8",
+      "reviewer": "Claude (Claude Code session; compared the five inserted figures, the numbered captions (figures 1-6), the figure references in the text and the links to the structures chapter in the Japanese page and the English mirror pairwise: positions, panel letters, symbols, parameter names, values, links and anchors matched; the English terms follow the English page, e.g. emergency ramp)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/initial.md",
