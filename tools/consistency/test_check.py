@@ -687,6 +687,89 @@ class MathTest(unittest.TestCase):
             self.assertTrue((root / rel).is_file(), rel)
 
 
+DATES_JA = """\
+# 章
+
+今の挙動を現在形で書く。コードの `2026-11-05` と<!-- 2026-11-05 -->コメントは数えない。行をまたぐコードスパン `a
+2026-11-05` も数えない。
+
+```
+save_version = 2026-11-05
+```
+
+| 名前 | 既定 | 説明 |
+|---|---|---|
+| a | 1/3 | 0 = 4 近傍(以前の既定) |
+
+## 9. 結果が変わった変更(以前の版と比べるとき)
+
+| 日付 | 変わったこと |
+|---|---|
+| 2026-11-05 | 既定を 1/3 に |
+
+### 9.1 小節も表の節に含む
+
+2026-11-04 の行の補足。
+
+## 参考文献
+
+[^1]: Doe, J. (2020): Title, published 2020-01-31.
+"""
+
+DATES_EN = """\
+# Chapter
+
+The current behaviour in the present tense; `2026-11-05` in code is not counted.
+
+## Changes that altered results (for comparing with earlier versions)
+
+| Date | What changed |
+|---|---|
+| 2026-11-05 | default to 1/3 |
+
+## References
+
+[^1]: Doe, J. (2020-01-31): Title.
+"""
+
+
+class DatesTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_dates(emphasis_repo({
+            "docs/users_guide/a.md": DATES_JA, "docs/en/users_guide/a.md": DATES_EN, "docs/users_guide.md": "# 目次\n",
+            "docs/developer/001.md": "2026-11-05 の記録\n",          # ユーザーガイドの外は調べない
+            "docs/users_guide/x/b.md": "2026-11-05\n",               # 章・解説のページの下のフォルダも調べない
+            "README.md": "2026-11-05\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 3 users-guide page(s) checked"])
+
+    def test_dates_in_the_body_are_reported(self):
+        src = ("# 章\n\n2026-11-05 から既定。\n\n| a | 1/3 | 0 = 4 近傍(2026-11-05 より前の既定) |\n\n"
+               "## 9. 結果が変わった変更(以前の版と比べるとき)\n\n| 2026-11-05 | x |\n\n"
+               "## 参考文献\n\n2026-11-03 の変更より前は\n")
+        errors, _ = check.check_dates(emphasis_repo({"docs/en/users_guide.md": src}))
+        self.assertEqual([e.split(": a date")[0] for e in errors],
+                         ["docs/en/users_guide.md:3", "docs/en/users_guide.md:5", "docs/en/users_guide.md:13"])
+        self.assertTrue(errors[0].endswith("(developer.md §35.36)"))
+
+    def test_the_table_section_ends_at_the_same_or_a_shallower_heading(self):
+        src = ("## 結果が変わった変更\n\n### 小節\n\n2026-11-05\n\n# 次の章\n\n2026-11-05\n\n"
+               "### Changes that altered results (for comparing with earlier versions)\n\n2026-11-05\n\n"
+               "#### 深い小節\n\n2026-11-05\n\n### 次\n\n2026-11-05\n")
+        self.assertEqual(check.guide_date_lines(src), [9, 21])
+
+    def test_headings_footnotes_and_fences(self):
+        # 表の節の外の見出しの行の日付は報告する。脚注の定義の行は除くが、脚注を参照する本文の行は調べる。
+        # 字下げしたフェンス(箇条の中)と ~~~ のフェンスの中は除く
+        src = ("## 2026-11-05 の変更\n\n本文[^1] 2026-11-05\n\n[^1]: Doe (2020-01-31)\n\n"
+               "- 項目\n\n  ```text\n  2026-11-05\n  ```\n\n~~~\n2026-11-05\n~~~\n")
+        self.assertEqual(check.guide_date_lines(src), [1, 3])
+
+    def test_only_whole_dates_count(self):
+        self.assertEqual(check.guide_date_lines("id x2026-11-05、2026-11-0512、1826-11-05、2026-11\n"), [])
+        self.assertEqual(check.guide_date_lines("(2026-11-05)と 1999-01-01。\n"), [1])
+
+
 UC_JA = """\
 # 用途集
 

@@ -113,9 +113,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "24ecdadea0e9f0ad1afa37631059a1baacf4691d55ef9017825a46e37c8ba67f",
-      "target_sha256": "a38eb25cd4dd16c12f27f6f11a48aeb33aa079e919f8fbfcc30ab6f89c4ae046",
-      "reviewer": "Claude (Claude Code session; only the order changed: one entry moved to the same place in both files; each changed line checked against the previously reviewed version)",
+      "source_sha256": "986e5f9cac58b4c92346a35637b520f98f73bf94222778dbb827cea9494083a9",
+      "target_sha256": "c95fd09419ba09f99a8abd29c05b7f10cac62bf70aa17400b89e17db651117c0",
+      "reviewer": "Claude (Claude Code session; added the paragraph on the results-change tables near the basis of the defaults (handoff 00bh); the new paragraph in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },

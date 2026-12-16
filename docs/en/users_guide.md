@@ -253,6 +253,17 @@ Hints on where to look when revising a default (tables from soil texture
 to conductivity, from land use to roughness, and so on) follow each table
 as "Where to look when revising the defaults".
 
+To compare with results run with an earlier version, see the table
+"**Changes that altered results (for comparing with earlier versions)**" at
+the end (before the references) of the explanation page of each chapter, or
+of the chapter page where there is no explanation page. It lists the bug
+fixes, default changes and formula changes that altered results, newest
+first, with the date, the effect on the results and the section of the
+development record, and gives the settings that reproduce earlier results
+for default changes (chapters without such changes have no table). The body
+of each page describes only the behaviour of the current version, in the
+present tense.
+
 ## Running a computation
 
 ```bash
