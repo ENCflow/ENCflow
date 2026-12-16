@@ -239,9 +239,9 @@
     {
       "source": "docs/users_guide/diagratio.md",
       "target": "docs/en/users_guide/diagratio.md",
-      "source_sha256": "37da654507f249c429db542da50b6e4cc52c63e968742e8fbf5ded418a5e10ec",
-      "target_sha256": "68b3804cd40f5f76cc00eadbf277906a430a311c605da1dde7e1aa792c3811f7",
-      "reviewer": "Claude (Claude Code session; the new and changed paragraphs read against the Japanese master sentence by sentence: same content, links and anchors; the rest of the file unchanged since the previous review)",
+      "source_sha256": "28430627ae0c3976462fbad8b432ca8cab90d6aa5f8ebf33d1633d28e0347705",
+      "target_sha256": "fab58fa94354601c842fea12a6de3635d77fe34e93318e4068a43c9127a94754",
+      "reviewer": "Claude (Claude Code session; the new figure caption and the changed sentence of §2.1 read against the Japanese master: same content and links; the Japanese and English figures drawn by the same script and viewed side by side: same shapes and values, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },

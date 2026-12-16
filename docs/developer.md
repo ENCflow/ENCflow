@@ -58,7 +58,7 @@
 ### 通過幅(開口補正)と斜めの配分
 
 - 現行: [通過幅の調整](users_guide/passage_width.md)・[斜めの配分比 d の決め方](users_guide/diagratio.md)・[斜めエッジの流束による数値拡散](users_guide/diagonal_diffusion.md)。塞がれた開口の動的振り替えの既定 f_opening_dynamic = 3 は [§68.41](developer/068.md)。塞がり率の水柱は、土砂流動の計算では流動深 h + hs([§130](developer/130.md))。振り替えなし(0)を使うのは V 字の沢を進む流れに限り、平らな谷底の谷では既定のまま([§130.11](developer/130.md))
-- 記録: [§18](developer/018.md)(開口補正の導入)・[§52](developer/052.md)・[§68.10](developer/068.md)・[§68.11](developer/068.md)・[§68.13](developer/068.md)〜[§68.15](developer/068.md)・[§68.38](developer/068.md)(既定 2)・[§68.41](developer/068.md)・[§68.43](developer/068.md)〜[§68.45](developer/068.md)・[§96](developer/096.md)(拡散型プロセスの 9 点化)・[§98](developer/098.md)(地下水の層の通過幅)・[§99](developer/099.md)(氷河・溶岩流の 8 近傍化)・[§130](developer/130.md)(土砂流動の計算では塞がり率を流動深で測る。一様な V 字水路の厳密解との比較と検定 test/vchannel)・[§137](developer/137.md)(幅の極端に狭いサブグリッド河道のセルを、振り替えと通水率で計算の外と同じに数える。検定 test/sliver)・[§35.26](developer/035.md)(目次で斜めの配分比の解説を ENC 格子の解説と通過幅の調整の間に置き、配分比と振り替えの関係を ENC 格子の解説 §2 に書いた)
+- 記録: [§18](developer/018.md)(開口補正の導入)・[§52](developer/052.md)・[§68.10](developer/068.md)・[§68.11](developer/068.md)・[§68.13](developer/068.md)〜[§68.15](developer/068.md)・[§68.38](developer/068.md)(既定 2)・[§68.41](developer/068.md)・[§68.43](developer/068.md)〜[§68.45](developer/068.md)・[§96](developer/096.md)(拡散型プロセスの 9 点化)・[§98](developer/098.md)(地下水の層の通過幅)・[§99](developer/099.md)(氷河・溶岩流の 8 近傍化)・[§130](developer/130.md)(土砂流動の計算では塞がり率を流動深で測る。一様な V 字水路の厳密解との比較と検定 test/vchannel)・[§137](developer/137.md)(幅の極端に狭いサブグリッド河道のセルを、振り替えと通水率で計算の外と同じに数える。検定 test/sliver)・[§35.26](developer/035.md)(目次で斜めの配分比の解説を ENC 格子の解説と通過幅の調整の間に置き、配分比と振り替えの関係を ENC 格子の解説 §2 に書いた。斜めの配分比の解説の冒頭に、d による仮想の八角形の変化の図を足した)
 
 ### 移流項
 

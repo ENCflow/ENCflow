@@ -12,6 +12,10 @@ but also as separate parameters of several processes. This page summarises what 
 changes, which $`d`$ is best for each criterion, and which value each process uses
 (and the recommended values).
 
+![The diagonal share d and the virtual octagon](../../figs/diagratio_octagon_en.svg)
+
+*The diagonal share d and the virtual octagon. The ENC grid regards the cell (dashed square) as a virtual octagon with its corners cut off and takes the lengths of its sides as the passage widths[^tada26]. An axis side (blue) is the middle $`(1 - d)\Delta`$ of a cell side; a diagonal side (orange) is a cut corner of length $`(d/2)\sqrt2\,\Delta`$, whose projections on the x and y axes are the end parts $`(d/2)\Delta`$ of the cell sides. The larger d is, the deeper the corners are cut: from the square of $`d = 0`$ (four-neighbour grid), through the regular octagon of $`d = 2/(2+\sqrt2)`$ (eight equal sides), to the square turned by 45° of $`d = 1`$ (diagonals only). The octagon is a virtual shape that sets the passage widths; the area of the cell (the storage) does not depend on d. The criteria for which each value is best are in the table of §1, and the value of each process in §3.*
+
 $`d`$ is the basic split, the same in every cell. In the processes with reassignment
 (the shallow water flow, the groundwater lateral flow and others), where some directions
 are blocked, the part given to the blocked directions is handed back to the open
@@ -61,8 +65,8 @@ directions to correct the passage widths (for the shallow water flow,
 ### 2.1 Distribution of the passage widths
 
 On square cells (cell size Δ) the passage width of an axis edge is $`(1 - d)\Delta`$ and that
-of a diagonal edge is $`(d/2)\sqrt2\,\Delta`$ ([ENC grid](encgrid.md) §2,
-[passage-width adjustment](passage_width.md) §2). The weights of a diffusive flux
+of a diagonal edge is $`(d/2)\sqrt2\,\Delta`$, the side lengths of the octagon in the figure at the top
+([ENC grid](encgrid.md) §2, [passage-width adjustment](passage_width.md) §2). The weights of a diffusive flux
 (passage width / distance between centres) are $`(1 - d)`$ on the axes and $`d/2`$ on the
 diagonals. For any $`d`$ the sum of the weights gives the coefficient 1 of the Laplacian,
 so the behaviour at wavelengths well above the cell size does not depend on $`d`$.
