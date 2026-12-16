@@ -23,6 +23,8 @@ bedrock, and the like - as an equivalent continuum, and **well pumping
 
 ![Groundwater storage and exchanges: shallow section and conduit continuum](../../figs/gwflow_layers_en.svg)
 
+**Figure 1:** Groundwater storage and exchanges.
+
 **(a) Example shallow-groundwater section.** This configuration combines
 Green-Ampt infiltration, lateral flow and the optional weathered bedrock layer.
 The arrows show infiltration into soil, head-driven lateral flow in each layer,
@@ -43,8 +45,9 @@ The storage variables hg, hg2 and hgc represent **water volume divided by
 cell area** (equivalent water depth). The blue groundwater bands depict **saturated
 thickness**, hg / sy0 in soil and hg2 / gw2_sy in layer 2, rather than storage
 depth itself. The respective capacities are sd × sy0 and gw2_depth × gw2_sy.
+Figure 2(a) draws the relation for one cell column.
 The bucket model is a separate configuration, incompatible with the lateral
-flow and second layer shown in panel (a).
+flow and second layer shown in Figure 1(a).
 
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page. Each feature section also ends with a short note on just the outputs that concern it.
 
@@ -200,6 +203,10 @@ thickness (surface-water depth adds to the head when soil is saturated).
 Storage above saturation capacity exfiltrates to the surface
 (return flow = generation of saturation-excess overland flow).
 
+![Head of the lateral flow and how to read Hg](../../figs/gwflow_lateral_en.svg)
+
+**Figure 2:** Head of the lateral flow and how to read Hg (schematic; sizes and values are examples). (a) For one cell column, the relation between the output Hg (the column-equivalent depth $`h_g`$) and the saturated thickness $`h_g/s_y`$, the water table $`z - s_d + h_g/s_y`$ and the capacity $`s_d s_y`$ (example with $`s_d`$ = 1 m and $`s_y`$ = sy0 = 0.2: a saturated thickness of 0.5 m is Hg = 0.1 m). (b) A long section of a slope. Water flows down the difference in the cell head $`H = (z - s_d) + h_g/s_y`$ (▽), $`q = K_{sh} h_e (H_c - H_n) L/\Delta s`$ on each edge in eight directions. $`H`$ includes the elevation of the soil bottom, so on a slope water flows downhill even where Hg is the same. The interface thickness $`h_e`$ is the mean saturated thickness of the two cells, capped by the upstream one. A saturated cell adds its surface water depth $`h`$ to the head ($`H = z + h`$), and water above the capacity exfiltrates to the surface.
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | gw_ksh_mmh | 360 | Lateral saturated hydraulic conductivity (mm/h). 1e-4 m/s = 10 x the matrix value (effective value with macropore / pipe flow) |
@@ -308,6 +315,10 @@ Applications are expressed by parameter combinations:
 | gwc_eps | 1e-3 | Regularization amount for the dry test (m) |
 | gwc_eps_h | 1e-2 | Linearization width of the sqrt law (head difference, m) |
 | gwc_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning of the conduit layer itself (normally no need to change). Independent of `gw_diagratio` of the soil lateral flow. The default is the value that makes the eight passage widths equal, so a conduit one cell wide has the same conveyance (flow for the same gradient) along an axis and along a diagonal (before 2026-11-05, with soil lateral flow enabled, the passage widths of `gw_diagratio` were silently used; developer.md §98, in Japanese) |
+
+![Surface exchange and outfalls of the conduit continuum layer](../../figs/gwflow_conduit_en.svg)
+
+**Figure 3:** Surface exchange and outfalls of the conduit continuum layer (schematic; the capacity of the conduit storage is drawn as a pipe section). (a) Exchange in cells with a positive density $`N`$ of inlets, manholes and sinkholes. ① Inflow while not pipe-full uses the weir formula $`q = N c_w h^{3/2}`$, and ② inflow when pipe-full uses the orifice formula. ③ Water erupts when the conduit is pressurized ($`h_{gc} > c`$) and the conduit head $`H_c`$ exceeds the surface level $`H_s = z + h`$. Both inflow and eruption stop once the heads are equal. (b) An outfall is an orifice with a flap (no backflow) and discharges whether the conduit is full or not. ① Next to the sea, the receiving head is the lowest level (tide) of the adjacent sea cells, and the discharge leaves the domain. ② On land, the receiving head is the surface water level of the cell itself, and the discharge becomes surface flow.
 
 - Surface exchange switches automatically with the head difference: if
   the surface water level is higher, water flows in (weir type while
@@ -474,6 +485,10 @@ reduction factor is applied to the vertical infiltration capacity
   and thawing are attenuated by exp(-swe/fro_swe0) (under snow the
   ground cools - and thaws - more slowly).
 
+![Freezing index and reduction factor](../../figs/gwflow_frost_en.svg)
+
+**Figure 4:** Freezing index and reduction factor, accumulated day by day with the frozen-ground equations from a daily mean air temperature synthesized for illustration (neither observed nor computed). (a) Air temperature, (b) freezing index FI and (c) reduction factor fac (output Ff0001), compared without a cap (default) and with fro_fimax = 40 (twice fro_fifull). Without a cap, the FI built up in a long winter needs many warm spring days to melt; in this example infiltration comes back about a month later. (d) Snow insulation factor $`e^{-w/w_0}`$ ($`w`$: snow water equivalent, $`w_0`$ = fro_swe0).
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | fro_fifull | 20 | Freezing index at which the reduction factor reaches its minimum (degC.day). The practical calibration point. The default corresponds to freezing of the top 20-30 cm |
@@ -523,6 +538,10 @@ between channel and bank. In a channel three cells wide or more, the bed resista
 can throttle the water entering the ground through the whole bed. Its losing side, however, depends on the grid and is
 asymmetric between entering and returning (see "Entering and returning on the losing side" below). Neither form has a
 resistance that acts in both directions over the whole bed of a wide channel.
+
+![The two forms of streambed exchange](../../figs/gwflow_bed_en.svg)
+
+**Figure 5:** The two forms of streambed exchange (cross-section of a channel three cells wide; schematic). (a) Limit form: in every channel cell the vertical infiltration capacity is replaced by $`k_{bed}`$ (one way), and the discharge of the edges between channel and bank is capped at $`\lvert q \rvert \le k_{bed} L h_e`$ in both directions. (b) Leakance form with a connected river (water table within $`M = K_b/\lambda`$ of the bed): the vertical is not limited and surface water fills the column, and the bank edges carry the series resistance of the aquifer and the bank layer $`1/\lambda`$. The inner cell has no bank edge, so no bed resistance acts below it. (c) Leakance form with a disconnected river (water table deeper than $`M`$): the vertical infiltrates at $`K_b + \lambda h`$. Edges between two channel cells are not limited in any form.
 
 **The limit form (f_gwbed = 1)** acts in two places.
 
@@ -723,7 +742,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 **How to read and check**
 
-- Hg is a column-equivalent depth, not a water table. Saturated thickness
+- Hg is a column-equivalent depth, not a water table (Figure 2(a)). Saturated thickness
   = Hg / sy0; water table ≈ ground − soil thickness + Hg / sy0 (lateral
   flow and Green-Ampt configurations; read the bucket model as the
   capacity ratio Hg / gw_capacity). The saturation Hg / (sy0 × Sd) is a

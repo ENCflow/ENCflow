@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "1ce21e7aecc78e01f7136aa326624d8955df5a027517e3dc7c57489182ef04d1",
-      "target_sha256": "9d7c86f0634be75a74e28fdc9afea01f7bafd3a56a812394b2059ce2f58f877e",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "bef9b5d98e300672b5c3d07c2dd9585afcf129e2fe748282877a6f8bfb198569",
+      "target_sha256": "13029d168858c3416dbd9247121ffdafd2743a2be4f819291946ee7ba2fb85cb",
+      "reviewer": "Claude (Claude Code session; the added figure links, the five figure captions and the figure references were checked line by line against the Japanese source and against the code; the rest of both files is unchanged since the previous review)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
