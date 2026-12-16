@@ -4,17 +4,17 @@
     python3 Fig.py        # figs/ に日本語版
     python3 Fig.py en     # en/figs/ に英語版
 
-- figs/setup.png      : 配置図(等温の構成)。(a) 平坦床の中央の噴火口(構成 1・4。相似解の半径・ドームの半径・
+- figs/setup.webp      : 配置図(等温の構成)。(a) 平坦床の中央の噴火口(構成 1・4。相似解の半径・ドームの半径・
                         構成 4 の扇形)、(b) 斜面の列噴火口と検定窓(構成 2・3)、(c) 段(壁)の前の噴火口(構成 5・6)、
                         (d)(e) 0° と 45° の谷(構成 11)、(f) 45° の 1 セル幅の谷のセルの 8 方向のエッジ
-- figs/setup_temp.png : 配置図(温度モードの構成)。(a) 静止した層の冷却(構成 7)、(b) 噴出温度の違う 2 つの火口
+- figs/setup_temp.webp : 配置図(温度モードの構成)。(a) 静止した層の冷却(構成 7)、(b) 噴出温度の違う 2 つの火口
                         (構成 8)、(c)(f) 一様な斜面と噴出率(構成 9・9n・9r)、(d)(e) 0° と 45° のシート流と検定の線
                         (構成 10・10d)
-- figs/lava.png       : 等温の構成の結果。Huppert の溶岩厚と広がりの半径(構成 1)、斜面の停止厚(構成 2)、
+- figs/lava.webp       : 等温の構成の結果。Huppert の溶岩厚と広がりの半径(構成 1)、斜面の停止厚(構成 2)、
                         塑性ドームの断面と平面(構成 4・4')、壁の前の固化(構成 5)
-- figs/temp.png       : 温度モードの結果。静止した層の温度(構成 7)、冷えて止まった堆積(構成 9・9n)、
+- figs/temp.webp       : 温度モードの結果。静止した層の温度(構成 7)、冷えて止まった堆積(構成 9・9n)、
                         熱の境目の幅の増え方と横断の拡散係数(構成 10・10d)
-- figs/chan.png       : 谷の通水能(構成 11)。45° の 3 セル幅の谷の溶岩厚、谷に沿う溶岩厚、通水能の比 k
+- figs/chan.webp       : 谷の通水能(構成 11)。45° の 3 セル幅の谷の溶岩厚、谷に沿う溶岩厚、通水能の比 k
 
 数値は save*/・result*/・param*.txt と、Check_lava.py・make_init.py の定数(Check_lava.py は import すると
 動くので、ast で最上位の代入を読む)から取る。
@@ -483,7 +483,7 @@ def setup():
     ax.set_aspect('equal')
     ax.axis('off')
     ax.set_title(T('(f) 45° の 1 セル幅の谷のセルのエッジ', '(f) Edges of a cell in a 1-cell valley at 45°'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def setup_temp():
@@ -616,7 +616,7 @@ def setup_temp():
     ax.set_ylabel(T('総噴出率 (m³/s)', 'total effusion rate (m³/s)'))
     ax.legend(loc='upper right', fontsize=7.5)
     ax.set_title(T('(f) 構成 9 の噴出率', '(f) Effusion rates of config. 9'))
-    F.save(fig, 'setup_temp.png')
+    F.save(fig, 'setup_temp.webp')
 
 
 # =====================================================================================================
@@ -776,7 +776,7 @@ def lava_fig():
     ax.set_ylabel(T('標高 (m)', 'elevation (m)'))
     ax.legend(loc='upper left', fontsize=7)
     ax.set_title(T('(f) 構成 5: 壁の前の固化(壁は 10 m)', '(f) Config. 5: solidified at a 10 m wall'))
-    F.save(fig, 'lava.png')
+    F.save(fig, 'lava.webp')
 
 
 def temp_fig():
@@ -920,7 +920,7 @@ def temp_fig():
     ax.set_ylabel(T('横断の拡散係数 D⊥/(u Δx)', 'crosswind diffusivity D⊥/(u Δx)'))
     ax.legend(loc='upper left', fontsize=7, ncol=2)
     ax.set_title(T('(d) 構成 10・10d: 熱の横断の数値拡散', '(d) Config. 10, 10d: crosswind numerical diffusion'))
-    F.save(fig, 'temp.png')
+    F.save(fig, 'temp.webp')
 
 
 def chan_fig():
@@ -995,7 +995,7 @@ def chan_fig():
     ax.set_ylabel(T('通水能の比 k', 'conveyance ratio k'))
     ax.legend(loc='lower left', fontsize=7)
     ax.set_title(T('(c) 通水能の比 k', '(c) Conveyance ratio k'))
-    F.save(fig, 'chan.png')
+    F.save(fig, 'chan.webp')
 
 
 if __name__ == '__main__':

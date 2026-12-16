@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/curvature の図: 凹円弧を流れる Voellmy 流の曲率項(f_dbcurv)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py・Check_curvature.py)から描く。結果図は ./Run.sh の
@@ -200,7 +200,7 @@ def setup():
     b.set_xlabel('x (m)')
     b.set_ylabel('z (m)')
     b.set_title(T('(b) 凹円弧(縦横同じ縮尺)', '(b) Concave arc (equal scales)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -329,7 +329,7 @@ def result():
     d.set_title(T('(d) 判定の値と許容', '(d) Judged values and tolerances'))
     d.legend(loc='upper left', bbox_to_anchor=(0.80, 1.0))
     F.grid(d, axis='x')
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ the velocity and flow depth after 8 seconds agree with the solution within 0.42 
 
 ## Setup
 
-![Setup: plan and long section of run 1 (release area, snow cover, slope break), plan and section of runs 2–5 (released snow and entrainable snow)](figs/setup.png)
+![Setup: plan and long section of run 1 (release area, snow cover, slope break), plan and section of runs 2–5 (released snow and entrainable snow)](figs/setup.webp)
 
 **Figure 1** (a), (b) Run 1. A slope of 0.4 joins a flat at the slope break x = 30 m, with snow cover 0.5 m thick
 everywhere. The snow of the release area (dark blue) is fluidized at t = 1 s. (c), (d) Runs 2–5. On the whole of a
@@ -193,7 +193,7 @@ reference.
 
 ## Results
 
-![Results: run 1 entrained snow thickness, change of the snow surface, long profile, solid ledger and checks](figs/avalanche.png)
+![Results: run 1 entrained snow thickness, change of the snow surface, long profile, solid ledger and checks](figs/avalanche.webp)
 
 **Figure 2** Run 1 at 60 s. (a) Entrained snow thickness (outside the release area; hatched: release area). (b) Change
 of the snow surface (blue: scoured, red: deposit). (c) Long profile averaged over all rows. The two lines of the
@@ -220,7 +220,7 @@ change of the snow surface and of the entrainable layer coincide, which is the c
   `f_advection_lateral = 1` or `f_dry_head_cap = 3`. The threshold 0.2 of check (4) is far below this range, and the
   amount of growth itself is not checked.
 
-![Results: runs 2–5 velocity and flow depth at the centre in time (solution of the ordinary differential equation and the computation at 8 seconds), deviation from the solution with the tolerance, velocity along the centre row](figs/sheet.png)
+![Results: runs 2–5 velocity and flow depth at the centre in time (solution of the ordinary differential equation and the computation at 8 seconds), deviation from the solution with the tolerance, velocity along the centre row](figs/sheet.webp)
 
 **Figure 3** Runs 2–5. (a), (b) Velocity and flow depth at the centre cell. The lines are the solutions of the
 ordinary differential equation (the dash pattern tells the run), the dots the computation at 8 seconds. (c) Deviation
@@ -271,7 +271,7 @@ by the solution.
 make
 ./Run.sh          # generate inputs → run runs 1–5 and the restart pair → checks. About 3 min or less with 1 thread
 ./Run_MPI.sh 2    # MPI (N ranks, default 2): the same runs and checks → compare the saves with the serial runs
-python3 Fig.py    # figures (figs/setup.png, figs/avalanche.png, figs/sheet.png; English version with python3 Fig.py en)
+python3 Fig.py    # figures (figs/setup.webp, figs/avalanche.webp, figs/sheet.webp; English version with python3 Fig.py en)
 ```
 
 Pass or fail is decided by `Check_avalanche.py`, `Check_sheet.py` and the `cmp` of the restart. `./Run.sh` copies

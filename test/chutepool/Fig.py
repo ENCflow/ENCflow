@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/chutepool の図: 落差を落ちた射流が、折れて深い池へ落ち込む所と、池の中の測線の流量。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は ./Run.sh が切り出した入力(cp_z.txt・cp_rw.txt)と make_chutepool.py の定数から描く。結果図は ./Run.sh の
@@ -165,7 +165,7 @@ def setup():
     d.set_xlabel(T('本川の道筋に沿う距離 (m)', 'distance along the main path (m)'))
     d.set_ylabel(T('地盤高 (m)', 'ground (m)'))
     d.set_title(T('(d) 本川の道筋に沿う地盤高(図 (a) の河道マスクの線)', '(d) Ground along the main path (channel-mask line in (a))'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def heads(name):
@@ -254,7 +254,7 @@ def result():
     d.legend(loc='upper right', fontsize=8)
     F.grid(d)
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -18,7 +18,7 @@ comparing with RK4 for rectangular rain without the ramp; not judged).
 
 ## Setup
 
-![Setup: serial three tanks, rain, plan](figs/setup.png)
+![Setup: serial three tanks, rain, plan](figs/setup.webp)
 
 **Figure 1** Setup. (a) Serial three tanks. Lateral outflow from the side orifices leaves the tanks, and bottom
 seepage moves to the next tank (out of the tanks from tank 3). The orifice heights and coefficients are the nationally
@@ -133,7 +133,7 @@ cells are equal.
 
 ## Results
 
-![Results: reference tanks and SWI, around the maximum, breakdown of the difference from the reference](figs/swi.png)
+![Results: reference tanks and SWI, around the maximum, breakdown of the difference from the reference](figs/swi.webp)
 
 **Figure 2** Results. (a) Reference SWI (black) and tank storages (coloured lines), and ENCflow's period maximum (○),
 final value (□) and final tank storages (◆). The pale band is the 3 hours of rain. (b) Around the maximum. The grey box

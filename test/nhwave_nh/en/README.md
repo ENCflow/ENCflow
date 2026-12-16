@@ -18,7 +18,7 @@ and its water level departs from the middle row by up to 14 % (in the hydrostati
 
 ## Setup
 
-![Setup: initial water level in plan, vertical structure of the one-layer model, edges of a cell next to the wall, longitudinal section](figs/setup.png)
+![Setup: initial water level in plan, vertical structure of the one-layer model, edges of a cell next to the wall, longitudinal section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The initial water level $`\eta/a`$ is the cosine of mode (4, 0) along x and uniform in
 y. P1 (the north-west corner cell) and P2 (the centre cell) are probes. (b) Vertical structure of the one-layer model.
@@ -127,7 +127,7 @@ The comparison of the period and amplitude with the theory is not part of the ju
 
 ## Results
 
-![Results: probe water levels, final y profile, difference between the wall row and the middle row, periods, difference from the reference](figs/result.png)
+![Results: probe water levels, final y profile, difference between the wall row and the middle row, periods, difference from the reference](figs/result.webp)
 
 **Figure 2** (a) Probe water levels divided by the initial amplitude. Blue is P2 (middle row), green P1 (wall row),
 and orange P1 of the same tank run hydrostatically ([test/nhwave](../../nhwave/en/README.md)).

@@ -20,7 +20,7 @@ and the fact that the bed moved.
 
 ## Setup
 
-![Setup: plan, cross-section, longitudinal section, list of configurations](figs/setup.png)
+![Setup: plan, cross-section, longitudinal section, list of configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A straight channel 10 m wide (rows 6 to 15) runs between dry banks 2 m higher than the bed. Walls on all
 four sides. The water in the channel is 1.0 m deep upstream and 0.2 m deep downstream of x = 30 m and starts to move at t = 0
@@ -182,7 +182,7 @@ cells (cells with initial depth 0; rows 1 to 5 and 16 to 20) are obtained from t
 
 ## Results
 
-![Results: maps of bed change of the 2 configurations, profile along the row next to the bank, row maxima, water level and bank height, judged values](figs/result.png)
+![Results: maps of bed change of the 2 configurations, profile along the row next to the bank, row maxima, water level and bank height, judged values](figs/result.webp)
 
 **Figure 2** Results (t = 60 s). (a)(b) Maps of the bed change $`z - z_0`$ (common colour scale). Hatching marks the dry banks; the dots
 in (b) are cells with bare bedrock ($`s_d \le 10^{-12}`$ m). (c) Bed change along the row next to the bank (row 6). The dashed line is

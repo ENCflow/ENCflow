@@ -21,7 +21,7 @@ including the thin soil at the downstream end.
 
 ## Setup
 
-![Setup: plan and section of the closed box, schematic of the ledger of one cell, plan of the straight channel and the longitudinal soil thickness](figs/setup.png)
+![Setup: plan and section of the closed box, schematic of the ledger of one cell, plan of the straight channel and the longitudinal soil thickness](figs/setup.webp)
 
 **Figure 1** (a) Plan of the closed box. A circular cosine water hump sits on still water (contours: initial depth).
 (b) Section through the centre of the box. (c) Schematic of the ledger of one cell. Of the soil thickness $`s_d`$, the
@@ -194,7 +194,7 @@ the straight mix run by `cmp` and requires them to be byte-identical. There is n
 
 ## Results
 
-![Results: changes of the bed and the stock along the box centre row, budget of solids and fines in the box, stock and deposit in feed, changes of the bed and the stock in bfeed](figs/result.png)
+![Results: changes of the bed and the stock along the box centre row, budget of solids and fines in the box, stock and deposit in feed, changes of the bed and the stock in bfeed](figs/result.webp)
 
 **Figure 2** (a) $`\Delta z`$ at 8 s along the centre row of the box (j = 51), and $`\Delta s_f`$ of mix. The dashed line
 of all lies on off, and the circles of mix lie on the line of mix. (b) Totals in the box. The bars are

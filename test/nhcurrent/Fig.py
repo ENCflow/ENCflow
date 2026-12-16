@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """test/nhcurrent の図: 一様流の上を進む線形の波の分散関係(1 層の非静水圧補正)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/nhcurrent.png(回帰の構成の結果)・figs/dispersion.png(7 構成と理論)・
-                          figs/timecenter.png(時間中心の 4 構成と、時間中心なしの同じ構成の振幅)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/nhcurrent.webp(回帰の構成の結果)・figs/dispersion.webp(7 構成と理論)・
+                          figs/timecenter.webp(時間中心の 4 構成と、時間中心なしの同じ構成の振幅)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(水路・水位規定セル・プローブ)、地形の user routine の定数(src/user_geoinfo.f90 の
-channel_slope: z = S (lx − x)、S = 2.25e-4)、西端の水位の時系列 stage_w.txt から描く。nhcurrent.png は ./Run.sh の結果
-(順流の非静水圧。result/probes の 41 点・result/Log.txt と reference/Log.txt)だけを読む。dispersion.png は
+channel_slope: z = S (lx − x)、S = 2.25e-4)、西端の水位の時系列 stage_w.txt から描く。nhcurrent.webp は ./Run.sh の結果
+(順流の非静水圧。result/probes の 41 点・result/Log.txt と reference/Log.txt)だけを読む。dispersion.webp は
 ./Run_theory.sh が回す構成のうち Δt = 0.02 s の 7 構成(result・result_0・result_c・result_h・result_hc と、鉛直加速度の
-移流項つきの result_adv・result_c_adv)を読み、1 つでも無ければ描かない。timecenter.png は時間中心
+移流項つきの result_adv・result_c_adv)を読み、1 つでも無ければ描かない。timecenter.webp は時間中心
 (f_time_center = 1)の result_tc・result_tc_dt・result_c_tc・result_c_tc_dt と、時間中心なしの result・result_dt・
 result_c・result_c_dt を読み、1 つでも無ければ描かない。
 波数の測り方と理論の波数は Current.py(CASES・analyze・solve_k・omega_k・enc_lambda)と同じにする。
@@ -276,7 +276,7 @@ def setup():
     d.set_aspect('equal')
     d.axis('off')
     d.set_title(T('(d) 西端の北の隅(1 セル = %g m)' % DX, '(d) North-west corner (one cell = %g m)' % DX))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -361,7 +361,7 @@ def result():
                ha='center', va='center', transform=e.transAxes)
     else:
         log_panel(e, worst, T('(b) Log.txt と reference の差(%d 行)' % nrun, '(b) Log.txt vs reference (%d rows)' % nrun))
-    F.save(fig, 'nhcurrent.png')
+    F.save(fig, 'nhcurrent.webp')
     print('k_meas %.4f  ' % k_meas + '  '.join('k_%s %.4f (%+.2f%%)' % (m, kth[m], (k_meas / kth[m] - 1) * 100) for m in cur.MODELS)
           + '  |A| %.4f-%.4f m  cg %.3f m/s  phase at the last probe: %+.3f rad from the scheme relation'
           % (np.abs(A).min(), np.abs(A).max(), cg, res[-1]))
@@ -384,7 +384,7 @@ def dispersion():
     """Δt = 0.02 s の 7 構成(Run_theory.sh)の波数と理論、振幅の変化。"""
     missing = [n for n, _, _, _ in CONFIGS if not os.path.isdir(os.path.join(HERE, n, 'probes'))]
     if missing:
-        print('dispersion.png: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
+        print('dispersion.webp: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
         return
     rows = []
     for name, lab, col, kind in CONFIGS:
@@ -479,7 +479,7 @@ def dispersion():
     c.set_title(T('(c) 振幅(括弧は 40 m での変化)', '(c) Amplitude (change over 40 m in brackets)'))
     c.legend(loc='upper left', fontsize=6.5, handlelength=2.4)
     F.grid(c)
-    F.save(fig, 'dispersion.png')
+    F.save(fig, 'dispersion.webp')
     for r in rows:
         print('%-10s k_meas %.4f  ' % (r['name'], r['km'])
               + '  '.join('%s %.4f (%+.2f%%)' % (m, r['kth'][m], (r['km'] / r['kth'][m] - 1) * 100) for m in cur.ALL_MODELS)
@@ -497,7 +497,7 @@ def timecenter():
     """時間中心(f_time_center = 1)の 4 構成と、時間中心なしの同じ構成(非静水圧の順流と逆流)の振幅。"""
     missing = [n for s in TC_SETS for n in s[2:] if not os.path.isdir(os.path.join(HERE, n, 'probes'))]
     if missing:
-        print('timecenter.png: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
+        print('timecenter.webp: skipped (%s not found; run ./Run_theory.sh)' % ', '.join(missing))
         return
     fig = F.plt.figure(figsize=(11.0, 4.7))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.95], wspace=0.36)
@@ -571,7 +571,7 @@ def timecenter():
     c.set_title(T('(c) 倍率と時間刻み', '(c) Ratio against the time step'))
     c.legend(loc='upper left', fontsize=6.5, handlelength=2.6)
     F.grid(c)
-    F.save(fig, 'timecenter.png')
+    F.save(fig, 'timecenter.webp')
 
 
 if __name__ == '__main__':

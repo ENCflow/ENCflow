@@ -13,7 +13,7 @@ set-down は Longuet-Higgins & Stewart の式に 0.081 mm(砕波点の set-down 
 
 ## 構成
 
-![配置図: 平面・岸沖の断面・90° 回した格子](figs/setup.png)
+![配置図: 平面・岸沖の断面・90° 回した格子](figs/setup.webp)
 
 **図 1** 配置。(a) 基本の平面(縦を 3 倍に誇張)。西から不規則波が東から北へ 20° の向きに入り、北向きの沿岸流を
 起こします。南北の辺は波・流れとも側方 Neumann で、岸沿いに無限に続く海岸を表します。判定は中央の行 j = 4 で
@@ -194,12 +194,12 @@ Wh・Wr・Wfx・Wfy・Wsx・Wsy はそれぞれの場の最大の $`10^{-3}`$ �
 
 ## 結果
 
-![結果: 波高、set-up、set-down、砕波帯の勾配](figs/result_setup.png)
+![結果: 波高、set-up、set-down、砕波帯の勾配](figs/result_setup.webp)
 
 **図 2** setup の中央の行。(a) 規則波の波高と飽和砕波 γh。(b) 砕波帯の set-up と Bowen らの勾配(破線)。(c) 砕波帯より沖の
 set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K。灰色の帯は判定の許容(±0.97 mm、−8 %〜+4 %)です。
 
-![結果: 沿岸流と閉じた形、セルごとの差、水平混合](figs/result_current.png)
+![結果: 沿岸流と閉じた形、セルごとの差、水平混合](figs/result_current.webp)
 
 **図 3** 北向きの沿岸流 −v(中央の行)。(a) flat と閉じた形。(b) 海浜の基本(ローラーあり)と long(ローラーなし)と、それぞれの
 閉じた形。(c) 閉じた形との差 ÷ 流速の最大(帯は海浜の許容 ±5 %、破線は flat の ±2 %)。(d) 基本・diff・mix の沿岸流。

@@ -12,7 +12,7 @@
 
 ## 構成
 
-![配置: σ = 2Δ の丘と比べるセル、9 点の重み、帯の壁際の振り替え](figs/setup.png)
+![配置: σ = 2Δ の丘と比べるセル、9 点の重み、帯の壁際の振り替え](figs/setup.webp)
 
 **図 1** 配置。(a) 解像しきれない丘(σ = 2Δ)の中央部。r² = 25 では (5, 0) と (4, 3)、r² = 50 では (7, 1) と
 (5, 5) を比べます(中心 (41, 41) からのセル数)。緑の点線は、格子軸寄りのセルを 90° 回したセル(対称の確認)。
@@ -102,7 +102,7 @@ reference との比較(Compare_ref.sh)はありません。
 
 ## 結果
 
-![結果: 格子の向きの差(5 点・9 点)、帯の減衰、よく解像した丘の誤差](figs/stencil9.png)
+![結果: 格子の向きの差(5 点・9 点)、帯の減衰、よく解像した丘の誤差](figs/stencil9.webp)
 
 **図 2** (a) 5 点(対照)の格子の向きの差 δ。破線は検出器の下限、斜線は判定しない値。(b) 9 点の δ と許容(灰)。
 (c) 帯の cos モードの 100 s 後(白丸が計算、黒線が厳密な離散解、破線と点線が振り替えなしの場合)。(d) よく
@@ -155,7 +155,7 @@ reference との比較(Compare_ref.sh)はありません。
 make              # 実行ファイルへのリンクと z_*.txt(make_terrain.py)
 ./Run.sh          # 9 構成 → Check_stencil9.py(経過時間 約 2 秒)
 ./Run_MPI.sh 2    # Run.sh の後に。MPI の検定と、逐次の state.dat とのバイト比較
-python3 Fig.py    # figs/setup.png・stencil9.png(引数 en で英語版を en/figs/ に)
+python3 Fig.py    # figs/setup.webp・stencil9.webp(引数 en で英語版を en/figs/ に)
 ```
 
 `Check_stencil9.py` が合否を決め、./Run.sh はすべて PASS なら 0 で終わります。引数 `gauss`・`hill`・`strip`・`splash`

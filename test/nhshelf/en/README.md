@@ -20,7 +20,7 @@ hydrostatic run becomes a bore.
 
 ## Setup
 
-![Setup: plan, longitudinal section, the grid and the wave width](figs/setup.png)
+![Setup: plan, longitudinal section, the grid and the wave width](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (y stretched 10 times). A closed channel with walls on all four sides; the slope at
 x = 120–130 m climbs from a depth of 1 m onto a shelf of 0.5 m. P1–P3 are the record points. (b) Longitudinal section, with
@@ -133,7 +133,7 @@ heights of the waves on the shelf) and the comparison runs are not part of the j
 
 ## Results
 
-![Results: surface profiles, surface on the shelf, height of the leading crest, surface at P1](figs/fission.png)
+![Results: surface profiles, surface on the shelf, height of the leading crest, surface at P1](figs/fission.webp)
 
 **Figure 2** (a) Surface $`\eta/a`$ along the centre row for `param.txt`, shifted down by 1.25 every 20 s. The yellow band
 is the slope. (b) Surface on the shelf at t = 120 s. The dashed lines are the heights of the KdV solitary waves.
@@ -173,7 +173,7 @@ within 2 m are merged into the higher one (as in `Fission.py`). The reflection a
   "largest $`\lvert\eta\rvert`$ at 135–150 m" printed by `Fission.py` (0.9 mm) is what remains on the shelf just east of the
   slope at 120 s, not the reflection.
 
-![Results: the judged values of Log.txt compared with the reference](figs/result_log.png)
+![Results: the judged values of Log.txt compared with the reference](figs/result_log.webp)
 
 **Figure 3** The judged values of `Log.txt`. (a) Largest depth in the domain, h_max. After 25 s it is the depth on the 1 m
 side; the wave on the shelf does not show up in h_max. (b) Largest velocity in the domain, V_max. (c) Largest difference

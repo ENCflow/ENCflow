@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwtide の図: 沿岸帯水層の潮汐応答(振幅の減衰・位相の遅れ・閉じた端の反射・平均水位の上昇)と解析解。
 
-  python3 Fig.py        → figs/setup.png(4 構成の縦断・海岸の近くのセル・潮位)・figs/gwtide.png(結果と判定の値)
+  python3 Fig.py        → figs/setup.webp(4 構成の縦断・海岸の近くのセル・潮位)・figs/gwtide.webp(結果と判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_input.py の定数(帯水層の底・地表・振幅・陸の行数・周期数・止水壁)と Check_gwtide.py の
@@ -173,7 +173,7 @@ def setup():
     F.note(f, 0.1, -1.3, T('nonlin は A = %.1f m で %d 周期(最後の 2 周期を解析)' % (nl[2], nl[4]),
                           'nonlin: A = %.1f m, %d cycles (last 2 analysed)' % (nl[2], nl[4])), ha='left', va='bottom')
     f.set_title(T('(f) 潮位(1 周期 %d 点の折れ線)' % M.NPC, '(f) Tide (polyline of %d points per cycle)' % M.NPC))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -293,7 +293,7 @@ def result():
     f.legend(loc='center right', bbox_to_anchor=(1.0, 0.36), fontsize=7.2)
     F.grid(f)
     f.set_title(T('(f) nonlin: 平均水位の上昇', '(f) nonlin: rise of the mean water table'))
-    F.save(fig, 'gwtide.png')
+    F.save(fig, 'gwtide.webp')
 
 
 if __name__ == '__main__':

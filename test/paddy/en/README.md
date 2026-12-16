@@ -21,7 +21,7 @@ check with the smallest margin of all.
 
 ## Setup
 
-![Setup: schematic of the tanks, cross-section of the two-way mode, outlet devices and the plots of representation B](figs/setup.png)
+![Setup: schematic of the tanks, cross-section of the two-way mode, outlet devices and the plots of representation B](figs/setup.webp)
 
 **Figure 1** Setup. (a) The tanks of representation A. The paddy fields of a cell are divided into class 1 with normal
 outlets and class 2 with paddy-field dams; the outlets are pipes under the levee that discharge to the surface (the shallow
@@ -463,7 +463,7 @@ screen output contains the fixed message (written in `Run.sh`).
 
 ## Results
 
-![Results: drainage of a single plot, relative differences, equilibrium and overflow, two-way, levels of representation B, water quality](figs/result.png)
+![Results: drainage of a single plot, relative differences, equilibrium and overflow, two-way, levels of representation B, water quality](figs/result.webp)
 
 **Figure 2** (a) Drainage of a single plot. Dots are the model, solid lines the exact solutions and dashed lines the
 reference solutions. (b) The relative differences of (a) (the formula of item 2) and the difference of the circular hole of
@@ -474,7 +474,7 @@ and the equilibrium 0.06 m (solid), and the two classes of tw_drain. (e) Levels 
 levels set by volume conservation. (f) Tank concentrations. Solid lines are the exact solutions (the discrete formula for
 wq_vs) and the dashed line is the rain concentration.
 
-![Check values: ratio of each value to its tolerance](figs/result_checks.png)
+![Check values: ratio of each value to its tolerance](figs/result_checks.webp)
 
 **Figure 3** The check values of `Check_paddy.py` divided by their tolerances (log scale). The grey band is the passing
 range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks values that the check does not print;

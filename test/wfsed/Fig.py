@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wfsed の図: 沿岸の波浪場による土砂の攪拌と輸送(fn_geomorph の f_wfsed)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_beach.png・figs/result_formula.png・
-                          figs/result_shore.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_beach.webp・figs/result_formula.webp・
+                          figs/result_shore.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果(result*/ の
@@ -158,7 +158,7 @@ def setup():
     d.set_ylim(-14, Wb + 12)
     d.set_title(T('(d) bed: 水深 2 m の平坦な水路(%d × %d セル、Δx = %.0f m)' % (NX, NY, DXB),
                   '(d) bed: flat channel at 2 m depth (%d × %d cells, Δx = %.0f m)' % (NX, NY, DXB)))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 海浜の沿岸漂砂
@@ -308,7 +308,7 @@ def result_beach():
     ax[3].legend(loc='upper left', fontsize=7.5)
     F.grid(ax[3])
     ax[3].set_title(T('(d) 1 時間の地形の変化(基本)', '(d) Bed change in 1 h (base)'))
-    F.save(fig, 'result_beach.png')
+    F.save(fig, 'result_beach.webp')
 
 
 # ---------------------------------------------------------------- 独立に組み立てた式との差
@@ -511,7 +511,7 @@ def result_formula():
     F.note(b, 30, FLOOR * 2.2, T('0 は下端に描く', '0 drawn at the bottom'), ha='left', va='bottom')
     b.legend(loc='upper left', fontsize=7)
     b.set_title(T('(h) turb: 差 / 最大', '(h) turb: difference / max'))
-    F.save(fig, 'result_formula.png')
+    F.save(fig, 'result_formula.webp')
 
 
 # ---------------------------------------------------------------- 高波浪と低波浪
@@ -575,7 +575,7 @@ def result_shore():
     a.legend(loc='center left', fontsize=7.5)
     F.grid(a)
     a.set_title(T('(c) 30 分の地形の変化(判定しない)', '(c) Bed change in 30 min (not checked)'))
-    F.save(fig, 'result_shore.png')
+    F.save(fig, 'result_shore.webp')
 
 
 def main():

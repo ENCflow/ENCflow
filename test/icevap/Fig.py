@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/icevap の図: 降雨遮断・蒸発散の既定値の同値検定(最小入力と既定値の明示)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_<tag>.txt・param_<tag>x.txt・data_icevap/z.txt)から描く。最小入力で省く既定値は、
@@ -240,7 +240,7 @@ def setup():
              'no groundwater and no outflow boundary in any configuration: water stays in the domain '
              '(only intercepted rain and evaporated water leave)'),
            ha='left', va='top')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -383,7 +383,7 @@ def result():
     d.legend(loc='upper right', fontsize=7.5)
     F.grid(d, axis='x')
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """test/wave の図: 静水に立てた水の山の拡がり(回帰テストの基準ケース)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png・figs/map.png・figs/log.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp・figs/map.webp・figs/log.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値(領域・格子・初期水深・時間刻み)と、user_initial.f90 の initial_wave_hump の
 式(高さ HUMP_A、半径 HUMP_R のコサイン形)から描く。結果の図は ./Run.sh の結果(result/ の水位 E・
-水深 H のテキストと Log.txt)と reference/Log.txt を読む。log.png の (f) は Compare_ref.sh と同じ
+水深 H のテキストと Log.txt)と reference/Log.txt を読む。log.webp の (f) は Compare_ref.sh と同じ
 規則(印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)で reference との差を数える。
-result_cap/(手で回す ./encflow param_cap.txt の結果)があれば、profile.png と log.png に重ねる。
+result_cap/(手で回す ./encflow param_cap.txt の結果)があれば、profile.webp と log.webp に重ねる。
 """
 import os
 import re
@@ -179,7 +179,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 1 つのセルの 8 方向', '(c) The 8 directions of a cell'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def profile(cap):
@@ -224,7 +224,7 @@ def profile(cap):
     b.legend(loc='lower left')
     F.grid(b)
     fig.tight_layout()
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
     k = np.argmax(e0deg)
     kd = np.argmax(e45)
     dd = np.interp(r0, rd, e45) - e0deg
@@ -258,7 +258,7 @@ def maps():
         a.set_xticks([0, 50, 100])
         a.set_yticks([0, 50, 100])
     fig.tight_layout()
-    F.save(fig, 'map.png')
+    F.save(fig, 'map.webp')
     jc = NX // 2
     print('H9999 max %.4f, corner %.4f, middle row at x = 25 m %.4f' % (h9.max(), h9[0, 0], h9[jc, int(25 / DX)]))
 
@@ -319,7 +319,7 @@ def logs(cap):
     a.legend(loc='upper right')
     F.grid(a, axis='y')
     fig.tight_layout()
-    F.save(fig, 'log.png')
+    F.save(fig, 'log.webp')
 
     print('front radius r_f (m) at t = 0..%d s:' % TT, ' '.join('%.2f' % r for r in rf))
     print('mean front speed (1-%d s) %.3f m/s; sqrt(g h0) = %.3f m/s' % (TT, (rf[-1] - rf[1]) / (tf[-1] - tf[1]), C0))

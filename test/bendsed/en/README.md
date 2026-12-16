@@ -18,7 +18,7 @@ round-off of order 1e-14 m, and the dry banks do not move at all.
 
 ## Setup
 
-![Setup: plan, cross-section and bed-load direction](figs/setup.png)
+![Setup: plan, cross-section and bed-load direction](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (the left configuration). The discharge enters at the west end, turns north along the arc
 and leaves freely through the north edge. The yellow cells are the arc section that the criteria average over; cells
@@ -175,7 +175,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: plan view of the bed change with and without the correction, and the transverse profile over the arc](figs/result.png)
+![Results: plan view of the bed change with and without the correction, and the transverse profile over the arc](figs/result.webp)
 
 **Figure 2** Bed change after 600 s. Plan view (a) with and (b) without the correction (left; right is the mirror and
 differs by about 1e-14 m). The solid lines are the ends of the averaging section. (c) Transverse profile: the cells of

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """test/bedslide の図: 動く底層(f_bedslide)の Voellmy 速度、斜面 → 湖の突入、混合体からの引き渡し。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/bench.png・figs/tsunami.png・figs/plunge.png
+  python3 Fig.py        → figs/setup.webp(配置)・figs/bench.webp・figs/tsunami.webp・figs/plunge.webp
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(./Run.sh が make_init.py で作る zbench.txt・zrot.txt・z.txt・db.txt)と、make_init.py・
 Check_bedslide.py の定数(ファイルを実行せずに読む)から描く。結果図は ./Run.sh の結果を読む:
-- bench.png   : 構成 1・2 の t = 1 s の底層速度 Vb(result_bench・result_rot)と、Check_bedslide.py bench と
+- bench.webp   : 構成 1・2 の t = 1 s の底層速度 Vb(result_bench・result_rot)と、Check_bedslide.py bench と
                 同じ内部のセル・同じ断面通過量(save_bench・save_rot の倍精度の z)
-- tsunami.png : 構成 3 の最後の出力(60 s)の地形変化と水面、全部の出力(5 s ごと)の時刻にわたる水面の最大
+- tsunami.webp : 構成 3 の最後の出力(60 s)の地形変化と水面、全部の出力(5 s ごと)の時刻にわたる水面の最大
                 (Check_bedslide.py tsunami (4) と同じ量。result/)
-- plunge.png  : 構成 3・4 と対照の最後の出力(60 s)の堆積(result*/)と、流れの中に残る混合体 hs(save_plunge・save_mix)
+- plunge.webp  : 構成 3・4 と対照の最後の出力(60 s)の堆積(result*/)と、流れの中に残る混合体 hs(save_plunge・save_mix)
 """
 import ast
 import math
@@ -286,7 +286,7 @@ def setup():
     cb = fig.colorbar(im, ax=d, fraction=0.025, pad=0.02)
     cb.set_label('D (m)')
     d.set_title(T('(d) 構成 3・4: 平面(四辺は壁)', '(d) Configs. 3 and 4: plan (walls on all sides)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 構成 1・2
@@ -372,7 +372,7 @@ def bench():
     d.legend(loc='upper right')
     F.grid(d, 'y')
     d.set_title(T('(d) 判定 (3): 断面の通過量から出す速度', '(d) Check (3): speed from the volume past the section'))
-    F.save(fig, 'bench.png')
+    F.save(fig, 'bench.webp')
 
 
 # ---------------------------------------------------------------- 構成 3
@@ -489,7 +489,7 @@ def tsunami():
     cb.set_label('e − e₀ (m)')
     d.set_title(T('(d) %g s の水面の変位(初めから水のあるセル)' % t1, '(d) Water-level change at %g s (initially wet cells)'
                   % t1))
-    F.save(fig, 'tsunami.png')
+    F.save(fig, 'tsunami.webp')
 
 
 # ---------------------------------------------------------------- 構成 4
@@ -569,7 +569,7 @@ def plunge():
             cb = fig.colorbar(im, ax=[c, d], fraction=0.02, pad=0.02)
             cb.set_label(T('(m)((c)・(d) 共通)', '(m) (shared by (c) and (d))'))
         ax.set_title(ttl)
-    F.save(fig, 'plunge.png')
+    F.save(fig, 'plunge.webp')
 
 
 if __name__ == '__main__':

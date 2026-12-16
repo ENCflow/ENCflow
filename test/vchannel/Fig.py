@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/vchannel の図: 一様な V 字水路の流れ(流れの向き 0°・22.5°・45°)と、横断方向の流速分布の厳密解。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/vchannel.png(20 秒後の流速の横断分布)・
-                          figs/result.png(判定の値と許容の幅)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/vchannel.webp(20 秒後の流速の横断分布)・
+                          figs/result.webp(判定の値と許容の幅)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は make_init.py の定数と式(zc・depth0・CONFIGS。ファイルは書かない)から描く。結果図は ./Run.sh の結果
@@ -132,7 +132,7 @@ def setup():
     dx.set_title(T('(d) 厳密解: 谷底(h = %.2f m)の流速' % h0, '(d) Exact solution: velocity at the thalweg (h = %.2f m)' % h0))
     dx.legend(loc='lower right', fontsize=7.5)
     F.grid(dx)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def lateral(cfg, name, theta, dn=5.0):
@@ -184,7 +184,7 @@ def profiles(res):
         F.grid(ax)
     axes[0].set_ylabel(T("沢筋方向の流速 (m/s。流動深で重み付けた 5 m 幅の平均)",
                          "along-thalweg velocity (m/s; depth-weighted 5 m bins)"))
-    F.save(fig, 'vchannel.png')
+    F.save(fig, 'vchannel.webp')
 
 
 def judged(res):
@@ -236,7 +236,7 @@ def judged(res):
     a.set_ylim(0, 0.12)
     a.set_title(T('(3)〜(5) 向きによる幅\n(最大 − 最小)/平均', '(3)–(5) spread over\norientations (max − min)/mean'), fontsize=9)
     F.grid(a, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     for (v, sp), cfg in zip(spreads, ('vo', 'vo0', 'w')):
         print('%s: ratios %s, spread %.4f (tol %.2f)' % (cfg, ' '.join('%.4f' % res[(cfg, n)][0] for n in oris), v, sp))
     print('fr: %s' % ' '.join('%.4f' % res[('fr', n)][1] for n in oris))

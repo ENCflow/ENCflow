@@ -20,7 +20,7 @@ $`K_3^2`$ and $`K_3`$ times the size-blind erosion to 4.1e-17 m. The residuals o
 
 ## Setup
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The north edge (y = 0) is the upstream end; the flow runs in the j direction (southward) and
 crosses the interfaces of the MPI bands. The hatched area is the release area of template r (12 × 12 cells). Only template b
@@ -220,20 +220,20 @@ geomorph_bedmix.dat, swflow_enc.dat) are bit-identical to w3. There is no refere
 
 ## Results
 
-![Comparison of f_dbsel with the formulas](figs/result_select.png)
+![Comparison of f_dbsel with the formulas](figs/result_select.webp)
 
 **Figure 2** Comparison of `f_dbsel` with the formulas. (a) Erosion depth and class-3 fraction of the exchange layer in the cells
 of sel3 and sel3b that only erode, at 30 s. Solid line: formula; dashed line: the bound $`\Delta_{\max}`$; the upper left enlarges
 12.9 to 14.1 mm. (b) One-step erosion depth of selp1 and selp2 against the size-blind selp0 in the 800 cells of the slope. In
 both panels many cells fall on the same values.
 
-![Maps](figs/result_maps.png)
+![Maps](figs/result_maps.webp)
 
 **Figure 3** Bed change and the difference from the single-size runs. (a) Bed change of e1 at 30 s. (b) m3 − e1 (the circle
 marks the cell with the largest absolute difference). (c) Bed change of r1 at 20 s (the square is the release area). (d) r3 − r1.
 The dashed lines mark the break in gradient.
 
-![Values of the checks](figs/result_checks.png)
+![Values of the checks](figs/result_checks.webp)
 
 **Figure 4** Values of the checks (only the pairs Check judges). (a) Largest difference between two configurations; (12) is the
 change of the amount of the immobile class and (13) the difference between the bulk erosion and the formula. Differences of 0
@@ -331,7 +331,7 @@ python3 Fig.py      # figures (English figures: python3 Fig.py en)
 | make_init.py | writes the inputs (z_slope.txt, z_out.txt, sd_*.txt, dbinit*.txt, csfrac.txt) and the configuration files p_<config>.txt (called by Run.sh; the files it writes are not tracked) |
 | param_e.txt, param_r.txt, param_s.txt, param_b.txt | the 4 templates |
 | Check_dbmix.py | checks |
-| Fig.py | Figures 1 to 4 (figs/setup.png, result_select.png, result_maps.png, result_checks.png) |
+| Fig.py | Figures 1 to 4 (figs/setup.webp, result_select.webp, result_maps.webp, result_checks.webp) |
 | result_*/, save_*/, screen_*.log | results of the runs (save_*_serial are the serial copies whose state.dat and geomorph_bedmix.dat Run_MPI.sh compares for all configurations) |
 
 ## Related documents

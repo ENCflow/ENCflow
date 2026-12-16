@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/paddy の図: 水田貯留のタンク(表現 A)・区画の解像(表現 B)・落水口の装置の配置と、厳密解・参照解・保存則との比較。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)・figs/result_checks.png(判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/result_checks.webp(判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図の数値は param*.txt の値で、表現 B の区画の分布は make_plots.py の関数で一時ディレクトリに作り直して読む
@@ -418,7 +418,7 @@ def setup():
     d3.set_xlim(-12, W + 3)
     d3.set_ylim(-22, Hh + 3)
     d3.set_xlabel('x (m)', fontsize=7.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果の図
@@ -596,7 +596,7 @@ def result():
     f.set_title(T('(f) 水質: タンクのプールの濃度', '(f) Water quality: tank pool concentration'))
     f.legend(loc='upper right', fontsize=6.4)
     F.grid(f)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 判定の値の図
@@ -788,7 +788,7 @@ def checks():
                    '一致の判定と停止の確認は図にない)' % head,
                    'Check values of Check_paddy.py (%s; items over several configurations show the '
                    'maximum; identity and stop checks are not shown)' % head), fontsize=9.5, y=0.995)
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

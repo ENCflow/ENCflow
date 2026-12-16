@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/evapdry の図: 土の乾き具合で抑える地下水の段の蒸発散(evap_hglim)と解析解。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt・param_b.txt・param_c.txt から描く。結果図は ./Run.sh の結果(result/・result_b/・
@@ -156,7 +156,7 @@ def setup():
     k.legend(loc='lower right', fontsize=7.5)
     F.grid(k)
     fig.tight_layout()
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -267,7 +267,7 @@ def result():
     d.set_title(T('(c) 項目 3・4: 水の収支と台帳', '(c) Items 3 and 4: water balance and ledger'))
     d.legend(loc='lower right', fontsize=7.5)
     F.grid(d, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

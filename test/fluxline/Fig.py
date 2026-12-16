@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/fluxline の図: 一様な流れを横切る流量測線の角度掃引。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は測線の入力(make_init.py が書く record_stair.txt・record_xy.txt)から描く。水路の定数は
@@ -310,7 +310,7 @@ def setup():
                       label=T('数えないエッジ', 'edges not counted')),
                Line2D([], [], color=F.TEXT2, lw=0.9, ls=(0, (4, 2)), label=T('両端のセル中心を結ぶ線', 'line between the end-cell centres'))]
     fig.legend(handles=handles, loc='lower center', ncol=3, bbox_to_anchor=(0.5, 0.03), fontsize=8)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
     print('setup: #13 counted edges carry %.4f rows of flux in uniform flow (n - d = %.4f)' % (tot, len(tr13) - DIAG))
 
 
@@ -473,7 +473,7 @@ def result():
         k.set_xlim(-3, 88) if k is not d else None
     for k in ax.flat:
         F.grid(k)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
     ps = sel(st, 'parallel')[0]['Q'], sel(xy, 'parallel')[0]['Q']
     print('wall xy Q %.4f-%.4f; stair y-long Q %.4f-%.4f; x-long Q %.4f-%.4f r %.4f-%.4f qend %.4f-%.4f'
@@ -490,7 +490,7 @@ def main():
     if all(os.path.isdir(os.path.join(HERE, 'result_' + m, 'fluxes')) for m in ('stair', 'xy')):
         result()
     else:
-        print('result_stair/ or result_xy/ is missing: run ./Run.sh first (only setup.png is drawn)')
+        print('result_stair/ or result_xy/ is missing: run ./Run.sh first (only setup.webp is drawn)')
 
 
 if __name__ == '__main__':

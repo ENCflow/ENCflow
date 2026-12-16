@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/avalanche の図: 流れ型雪崩(等価流体 Voellmy + 速度比例連行)の連行・停止と、一様な斜面の一斉発生。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/avalanche.png(構成 1)・figs/sheet.png(構成 2〜5)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/avalanche.webp(構成 1)・figs/sheet.webp(構成 2〜5)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 ./Run.sh の後に回す。構成 1 は save/state.dat と dbinit.txt、構成 2〜5 は result_sh*/u0001.bil と
@@ -197,7 +197,7 @@ def setup():
     d.set_aspect('equal')
     d.axis('off')
     d.set_title(T('(d) 構成 2〜5 の断面(中央付近)', '(d) Section of runs 2–5 (near the centre)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def avalanche():
@@ -294,7 +294,7 @@ def avalanche():
     d.set_xlabel(T('固体の体積 (m³。セル面積 1 m² × 厚さ)', 'solid volume (m³; 1 m² cells × thickness)'))
     d.set_title(T('(d) 固体の台帳と判定(t = 60 s)', '(d) Solid ledger and checks (t = 60 s)'))
     F.grid(d, 'x')
-    F.save(fig, 'avalanche.png')
+    F.save(fig, 'avalanche.webp')
 
 
 def sheet():
@@ -360,7 +360,7 @@ def sheet():
     d.set_title(T('(d) 8 s の流速の縦断(灰色: ±1 %)', '(d) Velocity along the centre row at 8 s (grey: ±1 %)'))
     d.legend(loc='lower right', fontsize=7.5)
     F.grid(d)
-    F.save(fig, 'sheet.png')
+    F.save(fig, 'sheet.webp')
 
 
 if __name__ == '__main__':

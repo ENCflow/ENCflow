@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/brink の図: 池の出口の段落ちと、屈曲直後の辺の風上値(f_advection_bend)。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_wide.png(配置)・figs/result.png・figs/result_wide.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_wide.webp(配置)・figs/result.webp・figs/result_wide.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_brink.py の定数と関数から描き、理論の水面形も make_brink.py の数値積分(段落ちの限界流、
@@ -174,7 +174,7 @@ def setup():
     F.note(pl[0], 17.5, -9.9, T('水色: 水路のセル、灰色: 岸(河床 + 200 m)、橙の矢印: 斜めの連結',
                                 'blue: channel cells, grey: banks (bed + 200 m), orange arrow: diagonal link'),
            ha='left', va='top', color=F.TEXT, fontsize=8)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def junction_plan(ax, kind, title):
@@ -291,7 +291,7 @@ def setup_wide():
     F.note(c, 0.6, -M.NY_JP - 0.6, T('濃い水色: 池(河床 100 m)、淡い水色: 水路と、池より 9 m(S)・6 m(N)高い棚、灰色: 岸(+300 m)',
                                      'dark blue: pond (bed 100 m), light blue: channels and shelves 9 m (S) and 6 m (N) above the pond, grey: banks (+300 m)'),
            ha='left', va='top', color=F.TEXT, fontsize=7.5)
-    F.save(fig, 'setup_wide.png')
+    F.save(fig, 'setup_wide.webp')
 
 
 def result():
@@ -441,7 +441,7 @@ def result():
     f.set_title(T('(f) 跳水の位置(灰色: 判定 12 の許容。理論の −150〜+25 m)', '(f) Jump position (grey: item 12, theory −150 to +25 m)'))
     f.legend(loc='center right', fontsize=7, bbox_to_anchor=(1.0, 0.68))
     F.grid(f, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def result_wide():
@@ -535,7 +535,7 @@ def result_wide():
     d.set_xlabel(T('○: jp、■: jt。出力の桁(10⁻⁵ m)未満は下端に描く', '○: jp, ■: jt; values below the output resolution (10⁻⁵ m) are drawn at the bottom'),
                  fontsize=8)
     F.grid(d, axis='y')
-    F.save(fig, 'result_wide.png')
+    F.save(fig, 'result_wide.webp')
 
 
 if __name__ == '__main__':

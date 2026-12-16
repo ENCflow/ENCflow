@@ -18,7 +18,7 @@ and the cumulative fluxes differ from the rerun with a quarter of the time-error
 
 ## Setup
 
-![Setup: soil depths in plan, computational columns, the Kosugi model and rainfall](figs/setup.png)
+![Setup: soil depths in plan, computational columns, the Kosugi model and rainfall](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. All cells of the 3 × 8 grid are zone 1, which uses one column and drains out of the system
 (`vz_out_kind = 2`; no surface flow occurs). The numbers are soil depths, mixing values on layer faces (0.5 m, 1.0 m, ...) and
@@ -270,7 +270,7 @@ a 1-rank run of the same binary, and runs avg with MPI to evaluate item 5.
 
 ## Results
 
-![Results: drainage rates at the output depths, profiles, steady and static solutions of the fixed-pressure columns](figs/result.png)
+![Results: drainage rates at the output depths, profiles, steady and static solutions of the fixed-pressure columns](figs/result.webp)
 
 **Figure 2** (a) Drainage rates at the output depths (10-min differences of the cumulative drainage) and rain. The dashed line
 is the theoretical value $`q_0`$ of the steady phase. (b) Pressure-head profiles of the base run. The dashed line is the
@@ -278,7 +278,7 @@ uniform initial $`\psi_0`$. (c) Columns with a fixed-pressure bottom: fixed comp
 hydro computed (squares) and the static solution ψ = ζ − 0.5 (dashed line). (d) Differences between the computations and the
 solutions in (c). The grey band is the tolerance of item 3.
 
-![Check values: value divided by the tolerance](figs/result_checks.png)
+![Check values: value divided by the tolerance](figs/result_checks.webp)
 
 **Figure 3** Check values printed by `Check_vzcol.py`, divided by their tolerances (log scale). The grey band is the pass
 range, and open circles are items whose value is 0. The budget-ratio items (2(b), the residual of 2(d) and the residual of

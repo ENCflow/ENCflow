@@ -10,7 +10,7 @@
 
 ## 構成
 
-![配置図: 閉じた平坦な領域、西辺の流入区間、固体の台帳](figs/setup.png)
+![配置図: 閉じた平坦な領域、西辺の流入区間、固体の台帳](figs/setup.webp)
 
 **図 1** 配置。(a) 平面。101 m 四方の平坦で乾いた床を壁が囲み、西辺の 11 セルの区間から流量 Q = 5 m³/s が入ります。
 (b) 流入区間の拡大。流入は区間の外縁の面に均等に配ります(単位幅流量 0.455 m²/s)。(c) 固体の台帳。流入の土砂は
@@ -79,7 +79,7 @@ reference との比較(Compare_ref.sh)はありません。
 
 ## 結果
 
-![結果: 水深・浮遊砂・河床変動の地図と固体の台帳](figs/sedinflow.png)
+![結果: 水深・浮遊砂・河床変動の地図と固体の台帳](figs/sedinflow.webp)
 
 **図 2** t = 8 s。(a)〜(c) 構成 1 の水深、浮遊砂、河床変動(西辺の青い線が流入区間。構成 2 も同じ)。(d) 固体の
 台帳の内訳。(e) 台帳の差の絶対値と判定の許容(灰色、< 1e-9 m³)。水の台帳は判定しない参考の値です。
@@ -122,7 +122,7 @@ reference との比較(Compare_ref.sh)はありません。
 make
 ./Run.sh          # 1 スレッドで経過時間 約 1 秒。構成 1 → 判定 → 構成 2 → 判定
 ./Run_MPI.sh 2    # 構成 1 を 2 ランクで回し、判定と逐次の state.dat とのバイト比較
-python3 Fig.py    # figs/setup.png・sedinflow.png(引数 en で en/figs/ に英語版)
+python3 Fig.py    # figs/setup.webp・sedinflow.webp(引数 en で en/figs/ に英語版)
 ```
 
 合否は `Check_sedinflow.py` が判定し、./Run.sh は 2 つの構成がともに PASS のとき 0 で終わります。Fig.py は

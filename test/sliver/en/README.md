@@ -19,7 +19,7 @@ neighbour and does not depend on the width of the slivers. The depth of the conf
 
 ## Setup
 
-![Setup: plan, close-ups and the reassignment of openings](figs/setup.png)
+![Setup: plan, close-ups and the reassignment of openings](figs/setup.webp)
 
 **Figure 1** Setup. (a) The whole of `dg` (`tiny`). A 45° straight channel is represented by resolved cells, one per column
 (8-connected; light blue), and the corner cells of the diagonal steps (orange) are made channel cells 0.01 m wide. In
@@ -155,7 +155,7 @@ channel cells are at the same positions in `tiny` and `none`. There is no compar
 
 ## Results
 
-![Results: level differences with and without slivers, normal depth and steadiness](figs/result.png)
+![Results: level differences with and without slivers, normal depth and steadiness](figs/result.webp)
 
 **Figure 2** (a) Level difference at 3 hours in the channel cells of `dg` (`dg_tiny` − `dg_none`). (b) Level difference
 in the two channel rows of `ax` (`ax_tiny` − `ax_none`; blue is the north row next to the slivers, orange the south

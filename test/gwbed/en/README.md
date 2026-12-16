@@ -18,7 +18,7 @@ storage during a flood with analytical solutions is [test/gwbank](../../gwbank/e
 
 ## Setup
 
-![Set-up: plan, section of configurations 1, 2, 4, columns of configurations 3, 5, edges of the P2 cell](figs/setup.png)
+![Set-up: plan, section of configurations 1, 2, 4, columns of configurations 3, 5, edges of the P2 cell](figs/setup.webp)
 
 **Figure 1** Set-up. (a) Plan. Three rows [floodplain, channel, floodplain] are repeated three times, separated by rows
 outside the domain (4 and 8). Thick lines are levees (the boundary between channel and floodplain); P1 and P2 are probes.
@@ -254,7 +254,7 @@ whitespace-separated token to match (ULP = 0; RTOL = ATOL = 0).
 
 ## Results
 
-![Results: probe depths, groundwater storage, decay of the head difference, connection in configuration 5, margins](figs/gwbed.png)
+![Results: probe depths, groundwater storage, decay of the head difference, connection in configuration 5, margins](figs/gwbed.webp)
 
 **Figure 2** (a) Probe depths in configurations 1 and 2. The lines are the analytical slopes $`+2\lambda'`$ and
 $`-\lambda'`$ from 300 s. In configuration 2 ($`k_{bed} = 0`$) the channel depth stays at 1.2 m. (b) Mean groundwater

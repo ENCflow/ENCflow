@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wfshadow の図: 防波堤の陰と斜めの壁の囲いでの沿岸の波浪場(2 次元)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_map.png・figs/result_profile.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_map.webp・figs/result_profile.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果(result/ と result_aligned/ の
@@ -278,7 +278,7 @@ def setup():
     F.label(e, yw0, 3.6, T('南の壁', 'south wall'), ha='center', va='bottom', fontsize=7.5)
     F.label(e, yw1, 3.6, T('北の壁', 'north wall'), ha='center', va='bottom', fontsize=7.5)
     F.label(e, (yw0 + yw1) / 2, -5, T('囲われた水域', 'enclosed water'), ha='center', va='center', fontsize=7.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -341,7 +341,7 @@ def result_map(hm0, wh, ref):
             a.set_ylabel('y (m)')
         else:
             a.set_yticklabels([])
-    F.save(fig, 'result_map.png')
+    F.save(fig, 'result_map.webp')
     return wa, hx, dif, (im + 1, jm + 1)
 
 
@@ -420,7 +420,7 @@ def result_profile(hm0, eb, dth, wh, ref, wa, hx, dif, arg):
     F.grid(c, axis='y')
     c.set_title(T('(c) 掃引解との差の分布', '(c) Distribution of the difference'))
     fig.tight_layout()
-    F.save(fig, 'result_profile.png')
+    F.save(fig, 'result_profile.webp')
 
 
 if __name__ == '__main__':

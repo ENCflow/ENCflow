@@ -20,7 +20,7 @@ returning from the banks seeps out in the river cell. There is no reference; pas
 
 ## Setup
 
-![Set-up: plan and long section of the one-column strip, close-up near the river, flood wave](figs/setup.png)
+![Set-up: plan and long section of the one-column strip, close-up near the river, flood wave](figs/setup.webp)
 
 **Figure 1** Set-up. (a) Plan. A strip of one column normal to the river: the northernmost cell is the river (a
 prescribed-stage cell) and the 200 cells south of it (1000 m) are the bank aquifer. Dots are the 5 points of the
@@ -174,7 +174,7 @@ its time, and the fraction left at the end (5τ) are printed (not judged). There
 
 ## Results
 
-![Results: bank storage, storage error, water-table error, profiles of the water-table rise](figs/gwbank.png)
+![Results: bank storage, storage error, water-table error, profiles of the water-table rise](figs/gwbank.webp)
 
 **Figure 2** (a) Bank storage in time (dots = computed, lines = solution). The dotted lines mark the peak stage (12 h) and
 the end of the flood (24 h). (b) Storage error of criterion 1 (solid lines) and the tolerance (grey band). The dotted

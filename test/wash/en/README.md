@@ -16,7 +16,7 @@ settling to machine precision (a comparison that is not part of the judgement).
 
 ## Setup
 
-![Setup: plan, central-row section and the sediment exchange in a cell](figs/setup.png)
+![Setup: plan, central-row section and the sediment exchange in a cell](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed basin with walls on all sides; a water mound sits in the middle of still water
 and uniform rain falls everywhere. (b) Section along the central row. A cosine mound 1 m high with a radius of 15 m sits
@@ -125,7 +125,7 @@ sediment with the analytical solution and the recursion is only drawn by `Fig.py
 
 ## Results
 
-![Results: erosion depth, suspended sediment, means by distance from the centre, judged values](figs/wash.png)
+![Results: erosion depth, suspended sediment, means by distance from the centre, judged values](figs/wash.webp)
 
 **Figure 2** After 8 s. (a) Erosion depth. (b) Suspended sediment $`h_s`$. The dotted circle is the edge of the
 initial mound. (c) Means by distance $`r`$ from the centre (log scale). The dotted lines are the raindrop-only

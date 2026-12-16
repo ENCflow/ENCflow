@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/splashsat の図: 放物線の谷での凹地形増幅の飽和(spl_ksat)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は ./Run.sh が書く初期の地盤高 result/Z0000.txt と param.txt の値から描く。結果図は
@@ -128,7 +128,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 端の列のセルの 9 点の近傍', '(c) 9-point neighbours of an edge-column cell'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -205,7 +205,7 @@ def result():
     c.legend(loc='lower center', fontsize=7.5)
     F.grid(c)
     c.set_title(T('(c) 縦断の拡大(端の列)', '(c) Along x, enlarged'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

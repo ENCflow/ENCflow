@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wfcurrent の図: 勾配 1/80 の海浜で、波浪場が流れに及ぼす作用(セットアップ・沿岸流)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_setup.png・figs/result_current.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_setup.webp・figs/result_current.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt・z_rot.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果
@@ -126,7 +126,7 @@ def setup():
     c.set_xlabel('x (m)')
     c.set_ylabel('y (m)')
     c.set_title(T('(c) rot・rotdiff\n(%d × %d セル)' % (nx_r, ny_r), '(c) rot, rotdiff\n(%d × %d cells)' % (nx_r, ny_r)))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- セットアップ
@@ -216,7 +216,7 @@ def result_setup():
     ax[3].legend(loc='lower left')
     F.grid(ax[3])
     ax[3].set_title(T('(d) set-up の勾配(0.3 m ≤ h ≤ 1.5 m)', '(d) Set-up slope (0.3 m ≤ h ≤ 1.5 m)'))
-    F.save(fig, 'result_setup.png')
+    F.save(fig, 'result_setup.webp')
 
 
 # ---------------------------------------------------------------- 沿岸流
@@ -315,7 +315,7 @@ def result_current():
     ax[3].legend(loc='upper left')
     F.grid(ax[3])
     ax[3].set_title(T('(d) 水平の拡散で最大が下がり分布が広がる', '(d) Horizontal mixing lowers and widens the current'))
-    F.save(fig, 'result_current.png')
+    F.save(fig, 'result_current.webp')
 
 
 def main():

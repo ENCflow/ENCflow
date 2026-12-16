@@ -17,7 +17,7 @@ the oblique channels 10 to 51 % deeper.
 
 ## Setup
 
-![Setup: plan, sketch of a step, cross-section](figs/setup.png)
+![Setup: plan, sketch of a step, cross-section](figs/setup.webp)
 
 **Figure 1** Setup (the 22.5°, Δx = 50 m, one-cell geometry). (a) Plan. Water enters by segment inflow at the western
 channel cell, and the east end is a free outflow. Yellow marks the banks of the measured reach. (b) Sketch of one step
@@ -40,7 +40,7 @@ toward the channel.
 | Duration, output | 3 hours; depth every 30 minutes (steadiness is checked with the last two outputs) |
 | Measured reach | Channel cells in the central half of the oblique reach (s = l_in + L/4 to l_in + 3L/4) |
 
-![Setup: close-ups of the nine geometries](figs/setup_shapes.png)
+![Setup: close-ups of the nine geometries](figs/setup_shapes.webp)
 
 **Figure 2** Close-ups of the middle of the oblique reach for the nine geometries (each 900 m × 520 m). In a one-cell
 staircase, a smaller Δx gives more steps per kilometre. Resolving the 100 m wide channel with 2 or 4 cells gives a band
@@ -211,7 +211,7 @@ theoretical value is 0). There is no comparison with a reference.
 
 ## Results
 
-![Results: extra depth E and dry-bank depth](figs/result.png)
+![Results: extra depth E and dry-bank depth](figs/result.webp)
 
 **Figure 3** Extra depth E per geometry for (a) the old group and (b) the new group. The grey band is the tolerance of
 item 7 (|E| ≤ 5 %), and the darker band on the 0° row that of item 4 (|E| ≤ 1 %). (c) Ratio of the dry-bank depth to the
@@ -255,7 +255,7 @@ h is the reach mean of o0 and o0n with dry banks. All seven items pass.
   and Δx 25 m), and at most 0.2 mm cell by cell. The largest bank depth is 0.016 m, and the rain film on the measured
   reach is 6 mm on average and 11 mm at most.
 
-![Results: depth along the channel](figs/result_profile.png)
+![Results: depth along the channel](figs/result_profile.webp)
 
 **Figure 4** Depth of the channel cells in the 22.5°, Δx = 50 m, one-cell geometry (running mean over four step periods
 along the centreline distance s). (a) o0 and o3 of the old group; (b) o0n and o4 of the new group. Dashed lines are dry

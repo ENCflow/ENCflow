@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/chichibu_cond の図: test/chichibu と同じ流域・設定で、入力を河床を整えた標高と河道の粗度 0.04 に替えた回帰ケース。
 
-  python3 Fig.py        → figs/setup.png(2 つの回帰ケースの入力の違い)・figs/result_log.png(判定する Log.txt の値)・
-                          figs/chichibu_cond.png(洪水の広がりと流量。test/chichibu の結果があれば破線で重ねる)
+  python3 Fig.py        → figs/setup.webp(2 つの回帰ケースの入力の違い)・figs/result_log.webp(判定する Log.txt の値)・
+                          figs/chichibu_cond.webp(洪水の広がりと流量。test/chichibu の結果があれば破線で重ねる)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は、データ(../chichibu/data_chichibu)の 2 つの標高(このケースの Chichibu_100m_cond.txt と、test/chichibu の
@@ -157,7 +157,7 @@ def setup():
         cx.set_title(T('(c%d) 測線 %d の谷: %.1f m 下げた', '(c%d) Valley at T%d: lowered %.1f m')
                      % (k + 1, k + 1, zf[jc - 1, i1 - 1] - lo), fontsize=9)
         F.grid(cx)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
     print('channel cells %d: lowered %d (median %.2f m, max %.2f m), raised %d (max %.2f m), kept flat as lakes %d'
           % (n_rw, n_low, med, big, n_up, rise, int(lake.sum())))
     print('main stem: %d cells, %.2f km; flat links %d here, %d in test/chichibu' % (len(s), s[-1] / 1000, nc, nf))
@@ -169,7 +169,7 @@ def main():
         C.result_log(case_dir=HERE)
         zf = np.loadtxt(os.path.join(DATA, C.read_param(os.path.join(SIB, 'param.txt'))['fn_z']))
         C.flood(case_dir=HERE, data_dir=DATA, other=(os.path.join(SIB, 'result'), 'test/chichibu'),
-                fname='chichibu_cond.png', zpath=zf, this=T('このケース', 'this case'))
+                fname='chichibu_cond.webp', zpath=zf, this=T('このケース', 'this case'))
     else:
         print('result/Log.txt がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
 

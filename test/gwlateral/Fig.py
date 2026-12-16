@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwlateral の図: 地下水の側方流(非線形 Boussinesq)を線形化した拡散の解と比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と、make_init.py が書く data_gwlateral/ の初期水深)から描く。結果図は ./Run.sh の結果
@@ -191,7 +191,7 @@ def setup():
     e.set_aspect('equal')
     e.axis('off')
     e.set_title(T('(e) 8 方向のエッジ(点線と ×: 壁で塞がれる)', '(e) The 8 edges (dotted with ×: blocked by a wall)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -331,7 +331,7 @@ def result():
     d.legend(loc='upper right')
     F.grid(d, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

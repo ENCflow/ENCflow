@@ -19,7 +19,7 @@ current exceeds the deep-water blocking speed g/(4ω) = 0.585 m/s.
 
 ## Setup
 
-![Layout: plan of the channel with an opposing and a following current, longitudinal section, river-mouth jet](figs/setup.png)
+![Layout: plan of the channel with an opposing and a following current, longitudinal section, river-mouth jet](figs/setup.webp)
 
 **Figure 1** Layout. (a) Plan of the configuration with the opposing current (vertical scale exaggerated). The current flows west
 from sources in the east column (dots), and waves entering at the west side travel east. (b) Configuration with the following
@@ -208,7 +208,7 @@ at least $`0.2\,H_{m0}`$ in river_nocur and at most $`0.02\,H_{m0}`$ in river ($
 
 ## Results
 
-![Results: wave height of regular waves and theory, relative difference from the action flux, velocity, σ/ω, unsteady mode](figs/result_flux.png)
+![Results: wave height of regular waves and theory, relative difference from the action flux, velocity, σ/ω, unsteady mode](figs/result_flux.webp)
 
 **Figure 2** Regular waves on the opposing (opp) and following (fol) current (second row from the north). (a) Wave height, with the
 theory from the conservation of the action flux (solid) and shoaling without the effect of the current (dashed). (b) Relative
@@ -216,14 +216,14 @@ difference from the theory (the grey band is the tolerance of fol and fol72, the
 model. (d) σ/ω from the independently solved dispersion relation. (e) Relative difference between the unsteady solution after
 40 minutes and the quasi-steady solution. (f) Imbalance of the cumulative ledger of the unsteady run.
 
-![Results: blocked random waves, group velocity and opposing current, relative difference, ledger](figs/result_block.png)
+![Results: blocked random waves, group velocity and opposing current, relative difference, ledger](figs/result_block.webp)
 
 **Figure 3** Base (random waves, T = 1.5 s). (a) Wave height, with the theory without dissipation and the run without the effect of
 the current (nocur). (b) Intrinsic group velocity and speed of the opposing current; they meet at the blocking point. (c) Relative
 difference from the theory with the offshore waves as the reference. Yellow is the checked range (upstream of breaking), grey the
 tolerance. (d) Ledger of the last update (action × ω).
 
-![Results: wave height around the river-mouth jet, wave height along the channel, jet speed and blocking speed](figs/result_river.png)
+![Results: wave height around the river-mouth jet, wave height along the channel, jet speed and blocking speed](figs/result_river.webp)
 
 **Figure 4** River-mouth jet. (a)(b) Wave height with and without the effect of the current. The white boxes are the checked
 ranges. (c) Wave height averaged over the 4 channel rows (the grey band is the tolerance with the effect, the dashed line the

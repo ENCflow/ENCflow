@@ -21,7 +21,7 @@ mobile layer and the ledger is 2.0e-9 (the rounding of the nine digits printed f
 
 ## Setup
 
-![Setup: channel plan, initial cover and erodibility multiplier by row, db8 bumps, db2 box, db5 chain](figs/setup.png)
+![Setup: channel plan, initial cover and erodibility multiplier by row, db8 bumps, db2 box, db5 chain](figs/setup.webp)
 
 **Figure 1** Setup. (a) Channel plan (north at the left). Clear water and sediment enter a channel one cell wide
 (column 2) between dry ground 2 m above the bed at the north cell (2, 1); the south edge is a free outflow. Yellow marks
@@ -224,7 +224,7 @@ message (`grep -F`).
 
 ## Results
 
-![Results: comparison with the analytical self-cover solution, incision over the bumps, incision of the alternating runs, incision in the box, judged values and tolerances](figs/result.png)
+![Results: comparison with the analytical self-cover solution, incision over the bumps, incision of the alternating runs, incision in the box, judged values and tolerances](figs/result.webp)
 
 **Figure 2** Results. (a) Cover of db1 after 600 s. Grey bars are the initial cover, horizontal ticks the analytical
 solution and dots the run; "0" marks rows with multiplier 0. (b) Cumulative incision over the db8 bumps. Crest rows (even)

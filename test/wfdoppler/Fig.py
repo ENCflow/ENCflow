@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wfdoppler の図: 流れの上の波(ドップラー効果・作用量の流束の保存・阻止・河口の噴流)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_flux.png・figs/result_block.png・
-                          figs/result_river.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_flux.webp・figs/result_block.webp・
+                          figs/result_river.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt・z_river.txt)と param*.txt の値から描く(水路の断面の水位だけは、
@@ -248,7 +248,7 @@ def setup():
     d.set_yticks([0, 100, 200])
     d.set_xlabel('x (m)')
     d.set_title(T('(d) 河口の噴流(river・river_nocur)', '(d) river-mouth jet (river, river_nocur)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -351,7 +351,7 @@ def result_flux():
     for x in ax:
         F.grid(x)
     fig.tight_layout()
-    F.save(fig, 'result_flux.png')
+    F.save(fig, 'result_flux.webp')
 
 
 def result_block():
@@ -444,7 +444,7 @@ def result_block():
         F.grid(x)
     F.grid(ax[3], axis='x')
     fig.tight_layout()
-    F.save(fig, 'result_block.png')
+    F.save(fig, 'result_block.webp')
 
 
 def result_river():
@@ -523,7 +523,7 @@ def result_river():
     d.legend(loc='lower left', fontsize=7.5)
     for x in (c, d):
         F.grid(x)
-    F.save(fig, 'result_river.png')
+    F.save(fig, 'result_river.webp')
 
 
 def main():

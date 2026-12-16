@@ -27,7 +27,7 @@ from pathlib import Path
 
 FIG_EXT = (".png", ".svg", ".webp")
 PNG_SCOPE = ("test/", "examples/", "docs/figs/")
-PNG_LIMIT = 1615
+PNG_LIMIT = 897
 SVG_SCOPE = ("test/", "examples/")
 DOCS = "docs/figs/"
 SVG_ROOT = re.compile(rb"<svg\b[^>]*>")

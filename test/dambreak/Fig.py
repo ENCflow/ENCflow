@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """test/dambreak の図: 湿潤床のダム破壊と Stoker の解析解。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png・figs/incised.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp・figs/incised.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値(領域・格子)と、Check_stoker.py の定数(hl・hr。user_initial.f90 の dambreak_step と
 同じ)と解析解から描く。結果の図は計算結果(result*/ の最後の出力の H・u と Log.txt)を読み、Check_stoker.py と
 同じ量(中央の行の段波の位置、中間状態の水深と流速、段波の背後の越え高さ)を計算して描く。
 
-  profile.png: ./Run.sh の結果(result/。スキーム 3)と Stoker の解析解。README の「実行」の比較の構成
+  profile.webp: ./Run.sh の結果(result/。スキーム 3)と Stoker の解析解。README の「実行」の比較の構成
                (result_scheme1/・result_dyn_s1/・result_dyn_s3/)があれば重ねる。(d) は reference/Log.txt との差
                (Compare_ref.sh と同じ規則。全列を比べ、差 0 だけが合格)
-  incised.png: Make_incised.py の 1 セル幅・2 セル幅の水路の結果(result_{m,ch}*_s?_d?)があるときだけ描く
+  incised.webp: Make_incised.py の 1 セル幅・2 セル幅の水路の結果(result_{m,ch}*_s?_d?)があるときだけ描く
 """
 import os
 import re
@@ -202,7 +202,7 @@ def setup():
     F.note(c1, 0.3, 21.8, T('堤内地 z = 20 m', 'land z = 20 m'), ha='left', va='top', color=F.TEXT)
     c1.text(0.0, 1.13, T('(c) 水路の横断', '(c) Channel cross-sections'), transform=c1.transAxes, fontsize=10,
             ha='left', va='bottom', color=F.TEXT)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def profile():
@@ -253,7 +253,7 @@ def profile():
     d.set_title(T('(d) Log.txt の reference との差(判定)', '(d) Log.txt against the reference (check)'))
     d.legend(loc='upper right')
     F.grid(d, axis='y')
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
     print('analytic: hm %.4f m, um %.4f m/s, s %.4f m/s, bore %.2f m, rarefaction head %.1f m' %
           (HM, UM, S, X0 + S * base['t'], X0 - CL * base['t']))
     for dd, lab, col, ls, res in found:
@@ -281,7 +281,7 @@ def incised():
                 dc = diagnose('result_%s_c1' % tag, 'param_%s_c1.txt' % tag)
                 same_cap &= (round(dc['bore'], 2), round(dc['over'], 4)) == (round(dd['bore'], 2), round(dd['over'], 4))
     if not vals:
-        print('result_m1_s1_d0/ などがありません(incised.png は描きません。README の「実行」の Make_incised.py)')
+        print('result_m1_s1_d0/ などがありません(incised.webp は描きません。README の「実行」の Make_incised.py)')
         return
     wide = {}
     for res, par, s in (('result', 'param.txt', 3), ('result_scheme1', 'param_scheme1.txt', 1)):
@@ -311,7 +311,7 @@ def incised():
     axes[1].set_title(T('(b) 段波の背後の越え高さ', '(b) Overshoot behind the bore'))
     axes[0].legend(loc='lower right', fontsize=7.5)
     fig.tight_layout()
-    F.save(fig, 'incised.png')
+    F.save(fig, 'incised.webp')
     print('incised (bore %%, overshoot m); f_dry_head_cap = 1 identical to the default: %s' % same_cap)
     for g, _ in geoms:
         print('  %-7s' % g, '  '.join('s%d d%d %+7.2f%% %6.3f' % (s, dyn, *vals.get((g, s, dyn), (np.nan, np.nan)))

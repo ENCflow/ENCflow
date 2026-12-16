@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """test/bldgdebris の図(事前に ./Run.sh を実行しておく)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(縦断と判定の値)・figs/bldgdebris.png(平面分布)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(縦断と判定の値)・figs/bldgdebris.webp(平面分布)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
-- setup.png      : (a) 縦断(slope_break 地形・壁・降雨・構成 5 の初期水面)、
+- setup.webp      : (a) 縦断(slope_break 地形・壁・降雨・構成 5 の初期水面)、
                    (b) 平面(四周壁・空隙率 gv = 0.6 の範囲)、(c) 破壊の倍率 a(X) のランプ
-- result.png     : 構成 1・2・4 の判定量 X の期間最大(H9999・Fd9999 の行の平均)と閾値、破壊・流動・堆積の
+- result.webp     : 構成 1・2・4 の判定量 X の期間最大(H9999・Fd9999 の行の平均)と閾値、破壊・流動・堆積の
                    縦断分布(行の平均。流動・堆積は gv を掛けて幾何面積当たりに直す)、判定 (1)〜(3) の値と、
                    列の境を越えた瓦礫の正味の材積 N_e(判定 (3) の量)の縦断(構成 1・2・4・5)
-- bldgdebris.png : 構成 1・2・4・5 の最終状態の平面分布(破壊された家屋 wbs₀ − wbs、流動瓦礫 hbd、堆積瓦礫 wbd。
+- bldgdebris.webp : 構成 1・2・4・5 の最終状態の平面分布(破壊された家屋 wbs₀ − wbs、流動瓦礫 hbd、堆積瓦礫 wbd。
                    出力のままの面積基底)
 
 値は save*/bldgdebris.dat(最終状態)、result*/H9999.txt・Fd9999.txt・Z0000.txt、gv.txt、bdstock_min.txt、
@@ -230,7 +230,7 @@ def setup():
     c.set_xlabel(T('X / c₁(判定量 ÷ 第 1 閾値)', 'X / c₁ (criterion ÷ first threshold)'))
     c.set_ylabel(T('倍率 a', 'factor a'))
     c.set_title(T('(c) 破壊の倍率 a(X)', '(c) Destruction factor a(X)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -364,7 +364,7 @@ def result():
                        '(%s) Config %s: net volume Nₑ' % ('hijk'[col], num)))
         if num == '1':
             ax.legend(loc='upper left', frameon=True, facecolor='white', edgecolor='none', framealpha=0.9)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     return stats
 
 
@@ -393,7 +393,7 @@ def maps():
             else:
                 ax.set_xticklabels([])
     fig.subplots_adjust(hspace=0.18, wspace=0.42)
-    F.save(fig, 'bldgdebris.png')
+    F.save(fig, 'bldgdebris.webp')
 
 
 def main():

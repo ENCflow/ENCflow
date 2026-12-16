@@ -20,7 +20,7 @@ regression compares, has no salt-water column, so the final state of the salt la
 
 ## Setup
 
-![Setup: plans and sections of the nine configurations](figs/setup.png)
+![Setup: plans and sections of the nine configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a)(b) A: the 10 western columns of a flat closed pool (depth 1 m) are made entirely salt and the
 partition is removed. The dashed line is the analytical interface of the final state. (c) C1: a uniform pool (the bottom
@@ -225,7 +225,7 @@ of B are not judged.
 
 ## Results
 
-![Results: salt-layer thickness of A, the column of C1, and all checked values](figs/salt.png)
+![Results: salt-layer thickness of A, the column of C1, and all checked values](figs/salt.webp)
 
 **Figure 2** (a) West–east profile of the salt-layer thickness of A (row mean). (b) Its departure from the analytical value
 10/21 m. At 300 s the profile is still tilted, +0.5 mm at the western end and −0.6 mm at the eastern end, and at 600 s every
@@ -233,7 +233,7 @@ cell is 0.4762 m (the analytical value to the 4 digits of the output). (c) Mean 
 upwards and the subsurface downwards as column depth. All 0.3 m that infiltrated is salt water. (d) Checked values of C1–C4,
 D1 and D2 (dots) and the tolerances (grey bands; the vertical line is the limit). Zero is shown with an open dot.
 
-![Results: sections of C2–C4 at 7200 s and the salt water in the hollow](figs/salt_exch.png)
+![Results: sections of C2–C4 at 7200 s and the salt water in the hollow](figs/salt_exch.webp)
 
 **Figure 3** (a) Section of C2 at 7200 s. The aquifer stays entirely salt, and the 0.2549 m of water collected in the hollow
 is almost entirely salt as well. C3 is the same within 0.1 mm. (b) Sections of C4a and C4b. The water surface rises to

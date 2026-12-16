@@ -17,7 +17,7 @@ law, the co-update identity and the fact that the bed moved.
 
 ## Setup
 
-![Setup: water mound in a closed box, section along the central row, list of configurations](figs/setup.png)
+![Setup: water mound in a closed box, section along the central row, list of configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The colour is the initial water level; the dashed circle is the water mound (radius 15 m) and the dashed
 horizontal line the central row of (b). (b) Section along the central row. A cosine-shaped water mound 1 m high is placed in the
@@ -130,7 +130,7 @@ prints `=== fluvial verification PASS ===` when all pass. $`z_0`$ = 0 and $`s_{d
 
 ## Results
 
-![Results: map of bed change, bed, soil and water level along the central row, judged values, effect of creep](figs/fluvial.png)
+![Results: map of bed change, bed, soil and water level along the central row, judged values, effect of creep](figs/fluvial.webp)
 
 **Figure 2** Results (t = 8 s). (a) Map of the bed change $`z - z_0`$. The dashed circle is the extent of the initial water mound.
 (b) Bed and soil change along the central row. The two lines coincide, which is the co-moving update. (c) Water level along the

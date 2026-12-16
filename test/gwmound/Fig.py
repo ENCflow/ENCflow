@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwmound の図: 長方形の浸透域の下の地下水の盛り上がりの計算を Hantush (1967) の解と比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/gwmound.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/gwmound.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(make_input.py の定数と param_mound.txt)と、検定(Check_gwmound.py)の浸透域・判定の点から描く。
@@ -194,7 +194,7 @@ def setup():
     d.set_xlabel(T('浸透域の中心からの x (m)', 'x from the centre of the recharge area (m)'))
     d.set_ylabel(T('標高 (m)', 'elevation (m)'))
     d.set_title(T('(d) 浸透域の中心を通る x 方向の断面(縦を誇張)', '(d) Section in x through the centre of the recharge area (vertical exaggerated)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------------------------------------------- 結果図
@@ -313,7 +313,7 @@ def result():
            F.plt.Line2D([], [], ls='none', marker='^', ms=4.2, color=F.TEXT2, label='(55, 45)')]
     f.legend(handles=hs, loc='lower right', fontsize=7, ncol=3, columnspacing=1.0, handlelength=2.2)
     print('tol %.5f m; worst %+.3f %% at day %d (%d, %d)' % (tol, worst[4], worst[0], worst[1], worst[2]))
-    F.save(fig, 'gwmound.png')
+    F.save(fig, 'gwmound.webp')
 
 
 if __name__ == '__main__':

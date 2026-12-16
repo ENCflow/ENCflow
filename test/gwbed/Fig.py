@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwbed の図: 河床交換能(f_gwbed)の 5 構成を、離散の式から決まる解析値と比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/gwbed.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/gwbed.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と data_gwbed/ の z・mask・rw)から描く。結果図は ./Run.sh の結果(result/・
@@ -338,7 +338,7 @@ def setup():
     e.set_aspect('equal')
     e.axis('off')
     e.set_title(T('(d) P2 のセルのエッジ(点線と ×: 領域外)', '(d) Edges of the P2 cell (dotted with ×: outside)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -468,7 +468,7 @@ def result():
     f.legend(loc='lower right', fontsize=7)
     F.grid(f, axis='x')
     fig.tight_layout()
-    F.save(fig, 'gwbed.png')
+    F.save(fig, 'gwbed.webp')
 
 
 if __name__ == '__main__':

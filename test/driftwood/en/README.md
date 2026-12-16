@@ -27,7 +27,7 @@ is 0.9983 times the share of the water drawn (tolerance ±1 %).
 
 ### Configurations 1–4: slope with a slope break
 
-![Setup: longitudinal section of the slope, ledgers and paths of driftwood](figs/setup.png)
+![Setup: longitudinal section of the slope, ledgers and paths of driftwood](figs/setup.webp)
 
 **Figure 1** (a) Longitudinal section (uniform in y). x < 30 m is a slope with tanθ = 0.4 and x ≥ 30 m is flat; walls close
 all four sides. Configurations 1–3 rain uniformly on dry ground, and configuration 4 places a body of water 1.5 m deep (dashed).
@@ -59,7 +59,7 @@ short run; they are not recommended field values.
 
 ### Configurations 5–6h: straight channel and culverts
 
-![Setup: straight channel and culvert drainage test](figs/setup_jam.png)
+![Setup: straight channel and culvert drainage test](figs/setup_jam.webp)
 
 **Figure 2** (a) Plan of the straight channel of configurations 5–5g and 6h (y stretched). The normal-flow discharge enters at
 the west end of a channel 20 m wide between dry high ground, and the east edge is a free outflow. The stock of columns 21–30
@@ -351,7 +351,7 @@ byte identity.
 
 ### Configurations 1–4
 
-![Results: driftwood distributions on the slope and the quantity of check (3)](figs/driftwood.png)
+![Results: driftwood distributions on the slope and the quantity of check (3)](figs/driftwood.webp)
 
 **Figure 3** Driftwood at the end (30 s for configuration 1, 60 s for configurations 2 and 4). The top 3 rows are maps (columns:
 floating hd, deposited wd and recruited stock₀ − wst; mm = 10⁻³ m³/m²); the dotted line is the slope break (the boundary between
@@ -394,7 +394,7 @@ the slope break (circles) is the value of check (3), and yellow is the flat part
 
 ### Configurations 5–5g
 
-![Results: backwater of the jam and the solution of the gradually-varied-flow equation; jammed shares and solutions](figs/result.png)
+![Results: backwater of the jam and the solution of the gradually-varied-flow equation; jammed shares and solutions](figs/result.webp)
 
 **Figure 4** (a) Depth profiles at 40 minutes for configurations 5, 5a and 5d (means over the 4 channel cells) and the solution of
 the gradually-varied-flow equation integrated upstream from h_dn (dashed; after the 2Δx of the jam it continues without a jam).
@@ -433,7 +433,7 @@ tolerance around the solutions.
 
 ### Configurations 6–6h
 
-![Results: culvert discharge and discharge law, build-up of the jam, share of the water drawn](figs/result_culvert.png)
+![Results: culvert discharge and discharge law, build-up of the jam, share of the water drawn](figs/result_culvert.webp)
 
 **Figure 5** (a) Discharge per output interval −A ΔS/Δt (points) and the discharge law of the completed jam (lines) for
 configurations 6 and 6a. The dotted line is the discharge law without a jam. (b) Differences of check (2) (grey is the ±0.5 %

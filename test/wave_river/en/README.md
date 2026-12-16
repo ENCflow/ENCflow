@@ -19,7 +19,7 @@ lower limit of 10 m³.
 
 ## Setup
 
-![Setup: plan, channel long section and beach profile](figs/setup.png)
+![Setup: plan, channel long section and beach profile](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (north up). A channel 10 m wide crosses the land in the west and enters the sea in the east.
 Yellow is the riffle, the dotted box is the reach judged in (1) and (2), the dashed line is where the beach depth equals
@@ -167,7 +167,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: maps of the bed difference, channel long profile, channel difference and velocity](figs/result.png)
+![Results: maps of the bed difference, channel long profile, channel difference and velocity](figs/result.webp)
 
 **Figure 2** Last output (morphological 5 h). (a)–(c) Maps of the bed difference (x < 200 m, y ≤ 150 m; changes outside
 are below 2 mm; the colours are linear within ±0.01 m and logarithmic outside). (a) Without the rule minus no waves,

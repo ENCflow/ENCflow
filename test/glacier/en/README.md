@@ -21,7 +21,7 @@ equivalent of ice and snow differ by a relative 1.81e-15 or less in the eight ju
 
 ## Setup
 
-![Setup: section and sectors of the Halfar dome, the cone and the judged circles, cross-section and plan of the V-shaped valley, valleys at 0° and 45°](figs/setup.png)
+![Setup: section and sectors of the Halfar dome, the cone and the judged circles, cross-section and plan of the V-shaped valley, valleys at 0° and 45°](figs/setup.webp)
 
 **Figure 1** Setup. (a)(b) Configurations 1 and 6: an ice cap given by the similarity solution at t = t₀ (200 m at the centre, margin
 at 600 m) is placed on a flat bed (z = 0) and flows until t₀ + 80 days. Check (4) compares the ice volume in the sectors within ±22.5°
@@ -255,7 +255,7 @@ equality, and `Screen_min.log` has five "(default)" lines. When everything passe
 
 ## Results
 
-![Results: ice thickness of the Halfar dome and the similarity solution, distribution of the error and radius, sector volume ratio](figs/halfar.png)
+![Results: ice thickness of the Halfar dome and the similarity solution, distribution of the error and radius, sector volume ratio](figs/halfar.webp)
 
 **Figure 2** Halfar dome (configurations 1 and 6). (a) The ice thickness of the cells along the grid axis (middle row) and along the
 diagonal both lie on the similarity solution at t_fin. (b) Error of configuration 1 (colours clipped at ±2 m). Inside two cells from
@@ -263,7 +263,7 @@ the ice margin it is −0.66 to +0.57 m, and the large errors gather in the one-
 against the distance from the centre. (d) The difference of the sector volume ratio of check (4) from the ratio of the similarity
 solution, and the tolerance ±2 %.
 
-![Results: ice thickness and topographic change of the cirque-formation smoke test](figs/cirque.png)
+![Results: ice thickness and topographic change of the cirque-formation smoke test](figs/cirque.webp)
 
 **Figure 3** Cirque formation (configuration 2). (a)(b) Ice thickness and topographic change after one day (1.4 years of
 topographic time). Ice covers the whole cone, and the topography only goes down. (c)(d) Relation to the distance from the summit.
@@ -271,20 +271,20 @@ The cells of the axis sectors (blue) and of the diagonal sectors (orange) overla
 directions. At the edge of the domain (beyond 2 km from the summit), ice and avalanche snow pile up against the closed boundary, so
 the ice is thicker and the erosion shallower.
 
-![Results: SWE after one day of avalanche redistribution, SWE around circles, coefficient of variation](figs/avalanche.png)
+![Results: SWE after one day of avalanche redistribution, SWE around circles, coefficient of variation](figs/avalanche.webp)
 
 **Figure 4** Avalanche redistribution (configuration 4). (a) SWE after one day (colours clipped at 2000 mm). Snow moves down the
 slopes, decreases near the summit and accumulates where the cone is cut by the edge of the domain. The flat ground at z = 0 in the
 four corners keeps the initial 1000 mm. (b) SWE around circles at the same distance from the summit. (c) The coefficient of
 variation of check (1) and the tolerance 0.08.
 
-![Results: cross-section of the V-shaped valley, shape of erosion across the valley, difference between grids](figs/lc.png)
+![Results: cross-section of the V-shaped valley, shape of erosion across the valley, difference between grids](figs/lc.webp)
 
 **Figure 5** Erosion coupling length (configuration 5). (b) With gl_lc = 400 m (blue) erosion spreads over the width of the ice,
 and Δx = 200 m (dashed) and 100 m (solid) nearly coincide. With the local τb (gl_lc = 0; orange) erosion concentrates at the valley
 axis, and the axis gets deeper as the grid is refined. (c) The relative L1 of checks (1) and (4).
 
-![Results: final ice thickness in the 45° valleys, ice thickness along the valley, ratio of the centre-of-mass displacements](figs/chan.png)
+![Results: final ice thickness in the 45° valleys, ice thickness along the valley, ratio of the centre-of-mass displacements](figs/chan.webp)
 
 **Figure 6** Ice flow in valleys (configuration 7). (a) Ice thickness in the three-cell-wide valley at 45° after two years. (b) Mean
 ice thickness of the valley cells (the vertical dashed lines are the centres of mass of the volume, the dotted line is the initial
@@ -402,7 +402,7 @@ notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, 
 | `Make_input.py` | builds the inputs in `data/` (initial ice thickness of the similarity solution, cone, V-shaped valley and ice, valleys and ice mounds) |
 | `Check_halfar.py`, `Check_cirque.py`, `Check_ava.py`, `Check_lc.py`, `Check_chan.py` | checks |
 | `Run.sh`, `Run_MPI.sh` | execution (serial, MPI) |
-| `Fig.py` | figures (setup.png, halfar.png, cirque.png, avalanche.png, lc.png, chan.png) |
+| `Fig.py` | figures (setup.webp, halfar.webp, cirque.webp, avalanche.webp, lc.webp, chan.webp) |
 | `result*/` | gridded output (Hi, Sw, Z and others) and Log.txt |
 | `save_lc*/`, `save_min*/` | saves of configurations 5 and 3 (`glacier.dat` and others) |
 | `Screen*.log` | screen output (the checks read the S_total column) |

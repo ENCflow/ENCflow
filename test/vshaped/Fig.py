@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/vshaped の図: V 字流域の降雨流出(格子 20 m、向き 0° と 45°)と運動学的波の理論解。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(流量と判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(流量と判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は make_init.py の幾何(build・records。ファイルは書かない)から描く。結果図は ./Run.sh の結果
@@ -189,7 +189,7 @@ def setup():
     ex.legend(loc='upper center', ncol=2)
     F.grid(ex)
     fig.subplots_adjust(top=0.92)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -260,7 +260,7 @@ def result():
     small[0].legend(loc='upper left', fontsize=7)
     fig.text(0.07, 0.425, T('(c) 判定の値(Check_vshaped.py)。灰色の帯が許容の幅', '(c) Judged values (Check_vshaped.py); grey band = tolerance'),
              fontsize=10, ha='left', va='bottom')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     for name, theta in CASES:
         r = res[name]
         print('%g deg: area %.4f km2, NRMSE outlet %.4f, hillslope %.4f, peak %.3f, grid ratio %.4f, t50 %.0f (theory %.0f), '

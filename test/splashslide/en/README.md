@@ -21,7 +21,7 @@ the initial one).
 
 ## Setup
 
-![Setup: plan and section of the initial ground and the perturbation of the cliff edge](figs/setup.png)
+![Setup: plan and section of the initial ground and the perturbation of the cliff edge](figs/setup.webp)
 
 **Figure 1** Setup. (a) Initial ground. The pale yellow band is the initial cliff-face zone of checks (1)(2)
 (columns 11–13); left of the dashed line is the plateau interior of check (3) (columns 1–6). (b) Section with the
@@ -143,7 +143,7 @@ not grow" as 1 plus a margin of 5 %. There is no comparison with a reference.
 
 ## Results
 
-![Results: map of the terrain change, position of the cliff edge, standard deviation per column and relief ratios](figs/splashslide.png)
+![Results: map of the terrain change, position of the cliff edge, standard deviation per column and relief ratios](figs/splashslide.webp)
 
 **Figure 2** After 20 min. (a)(b) Terrain change z − z₀ (enlarged to x = 12–36 m). The dotted line is the initial
 elevation 4.5 m; the solid line in (b) is the line of sediment in the flow $`h_s`$ = 0.5 m. (c) Position of the cliff

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwbank の図: 洪水による河岸貯留の計算を、Cooper & Rorabaugh と Hall & Moench の解析解と比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/gwbank.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/gwbank.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(make_input.py の定数、param_open.txt・param_leak.txt、data_gwbank/stage.txt)から描く。
@@ -223,7 +223,7 @@ def setup():
     d.set_title(T('(d) 洪水波(5 日間を計算)', '(d) Flood wave (5 days computed)'))
     d.legend(loc='upper left')
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -315,7 +315,7 @@ def result():
         ax.set_title('%s %s' % (tag, name(case)))
         ax.legend(loc='upper right', fontsize=7, ncol=2)
         F.grid(ax)
-    F.save(fig, 'gwbank.png')
+    F.save(fig, 'gwbank.webp')
 
 
 if __name__ == '__main__':

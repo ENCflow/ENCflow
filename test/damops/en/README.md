@@ -21,7 +21,7 @@ $`3.3 \times 10^{-13}`$ m in mean depth (tolerance $`10^{-9}`$ m).
 
 ## Setup
 
-![Setup: plan (capture zones, pond, release cells), common HV, inflow and given time series](figs/setup.png)
+![Setup: plan (capture zones, pond, release cells), common HV, inflow and given time series](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The isolated single cells in column i = 2 (j = 2, 4, 6, 8, 10) are the capture zones (lakes) of five
 dams; ↓ marks the inflow by internal sources. Solid arrows are dam releases, dashed arrows are the releases of release works 5 and 7
@@ -192,7 +192,7 @@ with the expected message.
 
 ## Results
 
-![Results: discharge, level and judged differences of the seven dams and release works, and the volume of the closed system](figs/damops.png)
+![Results: discharge, level and judged differences of the seven dams and release works, and the volume of the closed system](figs/damops.webp)
 
 **Figure 2** (a)–(e) Discharge (top; dashed lines are the formulas and the given series), level (middle) and the judged differences
 (bottom; the light grey band is the tolerance $`1.5 \times 10^{-4}`$, and zero differences are drawn at $`10^{-8}`$) for each dam and

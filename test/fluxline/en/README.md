@@ -19,7 +19,7 @@ neither matters when the ends are on dry cells.
 
 ## Setup
 
-![Setup: plan of the channel and transects, the staircase and counted edges of a cell-index transect, a real-coordinate segment](figs/setup.png)
+![Setup: plan of the channel and transects, the staircase and counted edges of a cell-index transect, a real-coordinate segment](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (y stretched). The top shows the 25 cell-index transects, the bottom the 23 real-coordinate
 transects. Every transect has its south end at x = 99.5 m, and the angle φ varies. (b) An interior cell-index transect
@@ -212,7 +212,7 @@ lines of the CSVs (2100 s and 2400 s) is checked.
 
 ## Results
 
-![Results: wall-to-wall discharge, judged quantities and tolerances, discharge in time](figs/result.png)
+![Results: wall-to-wall discharge, judged quantities and tolerances, discharge in time](figs/result.webp)
 
 **Figure 2** (a) Discharge of the wall-to-wall transects. The solid line is the inflow, the dashed line the inflow minus
 the discharge of the north-end tread cell. (b)–(e) The judged quantities. The grey bands are the tolerances. In (d),

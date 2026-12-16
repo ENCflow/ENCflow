@@ -4,15 +4,16 @@
   使い方: ./Diag.py --run [case ...]   param.txt / param_h.txt から派生ケースを作って走らせる
                                          (result_x_<case>/。u, v も出力。引数なしで全ケース)
           ./Diag.py [case ...]          既存の result_x_<case>/ を解析して表を出す
-          ./Diag.py --fig               figs/runup_diag.png を描く(dt 収束・エネルギー履歴)
-          ./Diag.py --figvisc           figs/runup_visc.png を描く(渦粘性の効果・振幅系列)
+          ./Diag.py --fig               figs/runup_diag.webp を描く(dt 収束・エネルギー履歴)
+          ./Diag.py --figvisc           figs/runup_visc.webp を描く(渦粘性の効果・振幅系列)
           引数 en を加えると図のラベルを英語にして en/figs/ に書く
   各ケースについて、最大遡上高 R_max/H と、水面上のエネルギー E = Σ[½g((z+h−H)² − max(z−H,0)²)
   + ½h(u²+v²)]Δx/ny(単位幅、ρ = 1)の履歴を出す(前縁が汀線に達した時刻、遡上最大の時刻)。
-  計算本体の外(方針 10)。numpy(+ matplotlib)。
+  計算本体の外(方針 10)。numpy(+ matplotlib・Pillow。図は test/Scripts/figsave.py で保存する)。
 """
 import sys, os, re, glob, subprocess
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Scripts"))   # figsave
 from Runup import z_of, H, HTHR
 G = 9.8
 EN = "en" in sys.argv[1:]
@@ -136,6 +137,7 @@ def fig():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import figsave
     plt.rcParams.update({"font.family": ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"], "font.size": 10,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.grid": True, "grid.color": "#e3e2dd", "grid.linewidth": 0.6, "lines.linewidth": 1.5})
@@ -172,14 +174,15 @@ def fig():
     ax2.set_xlabel("t (s)"); ax2.set_ylabel(T("E / E₀(水面上の全エネルギー)", "E / E₀ (energy above still surface)"))
     ax2.set_title(T("エネルギー履歴", "Energy history"), fontsize=10, loc="left")
     ax2.legend(loc="lower left", frameon=False, fontsize=7)
-    fig.tight_layout(); fig.savefig(f"{FIGDIR}/runup_diag.png", dpi=150)
-    print(f"written: {FIGDIR}/runup_diag.png")
+    fig.tight_layout(); figsave.save(fig, f"{FIGDIR}/runup_diag.webp", dpi=150)
+    print(f"written: {FIGDIR}/runup_diag.webp")
 
 def fig_visc():
-    """figs/runup_visc.png: 渦粘性の効果(Δx/2・Cr 0.07・n = 0.01)の R(t) と E(t)、振幅系列"""
+    """figs/runup_visc.webp: 渦粘性の効果(Δx/2・Cr 0.07・n = 0.01)の R(t) と E(t)、振幅系列"""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import figsave
     plt.rcParams.update({"font.family": ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"], "font.size": 10,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.grid": True, "grid.color": "#e3e2dd", "grid.linewidth": 0.6, "lines.linewidth": 1.5})
@@ -212,8 +215,8 @@ def fig_visc():
     ax3.set_xlim(0.05, 0.45); ax3.set_ylim(0.1, 0.8); ax3.set_xlabel("a / H"); ax3.set_ylabel("R_max / H")
     ax3.set_title(T("振幅系列(Δx = H/4、dt 0.005、n = 0.01)", "Amplitude series (H/4, dt 0.005, n 0.01)"), fontsize=10, loc="left")
     ax3.legend(loc="upper left", frameon=False, fontsize=7)
-    fig.tight_layout(); fig.savefig(f"{FIGDIR}/runup_visc.png", dpi=150)
-    print(f"written: {FIGDIR}/runup_visc.png")
+    fig.tight_layout(); figsave.save(fig, f"{FIGDIR}/runup_visc.webp", dpi=150)
+    print(f"written: {FIGDIR}/runup_visc.webp")
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--") and a != "en"]

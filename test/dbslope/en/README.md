@@ -19,7 +19,7 @@ larger than the tolerance of the check (0.5 %), so the check fails if the two fo
 
 ## Setup
 
-![Setup: plan, long section and the quantities of the layer on the slope](figs/setup.png)
+![Setup: plan, long section and the quantities of the layer on the slope](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The mixture flows into the 8 cells of the west side of a 150 m × 8 m strip, and the
 depth is judged in the window x = 60–100 m. Walls surround the strip, and the flow piles up at the east end. (b) Long
@@ -176,7 +176,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: long profiles, margins of item 1, and the ratio of 2 to 1](figs/result.png)
+![Results: long profiles, margins of item 1, and the ratio of 2 to 1](figs/result.webp)
 
 **Figure 2** (a) Long profile of the vertical mixture depth at 90 s (mean of the 8 rows). Solid lines are setting 2,
 dashed lines setting 1, and the short black lines are the analytic solutions in the window. (b) The three values of

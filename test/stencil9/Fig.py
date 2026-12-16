@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/stencil9 の図: 9 点のクリープ・曲率の等方性と壁際の振り替え。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/stencil9.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/stencil9.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 事前に make(z_*.txt を作る)と ./Run.sh を実行しておく。結果図は save_<構成>/state.dat(倍精度)の z を
@@ -167,7 +167,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 帯の壁際の振り替え', '(c) Reassignment at the walls of a strip'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -267,7 +267,7 @@ def result():
     d.legend(loc='lower right', fontsize=7.5, frameon=True, facecolor='white', edgecolor='none', framealpha=1.0)
     F.grid(d)
     d.set_title(T('(d) よく解像した丘(σ = 10Δ)の 50 s 後', '(d) Well-resolved hill (σ = 10Δ) after 50 s'))
-    F.save(fig, 'stencil9.png')
+    F.save(fig, 'stencil9.webp')
     for key, _ in groups:
         print(key, ' '.join('%d-point r2=%d: %+.3f %%' % (st, r2, v[(key, st, r2)]) for st in (5, 9) for r2 in (25, 50)))
     print('strip rel. diff: %.2e (width 1), %.2e (width 3); exact %.9f' % (errs[0], errs[1], gex))

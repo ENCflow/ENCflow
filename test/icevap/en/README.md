@@ -22,7 +22,7 @@ value with every cell wet.
 
 ## Setup
 
-![Setup: plan, long section, mechanism and values of the 3 configurations](figs/setup.png)
+![Setup: plan, long section, mechanism and values of the 3 configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed uniform slope; configurations e and f rain uniformly on every cell, and
 configuration g puts water with an initial depth of 5 cm in every cell. (b) Long section. Every row is the same, and the
@@ -162,7 +162,7 @@ explicit values (Figure 2 (d)).
 
 ## Results
 
-![Results: storage of the interception configurations against the theory, cumulative evaporation of the evapotranspiration configuration, depth at 900 s, number of displayed defaults](figs/result.png)
+![Results: storage of the interception configurations against the theory, cumulative evaporation of the evapotranspiration configuration, depth at 900 s, number of displayed defaults](figs/result.webp)
 
 **Figure 2** (a) Domain-mean storage S of configurations e and f (Log.txt, every 300 s). Filled markers are the minimal
 input and open markers the explicit run; they coincide. The dashed and dash-dotted lines are the theory computed from the

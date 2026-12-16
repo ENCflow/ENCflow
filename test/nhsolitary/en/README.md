@@ -33,7 +33,7 @@ the speed agrees with $`\sqrt{g(H + \bar a)}`$ to −0.08 % (see Results).
 
 ## Setup
 
-![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.png)
+![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (drawn stretched across the width). The initial water level $`\eta/a`$ is uniform in y;
 the dashed lines are the positions of the crest at 20, 40 and 60 s when it moves at the theoretical speed. P1–P3 are
@@ -194,7 +194,7 @@ and `Fig.py`).
 
 ## Results
 
-![Results: evolution of the surface, profile at 60 s, crest height, crest position, difference from the reference](figs/profiles.png)
+![Results: evolution of the surface, profile at 60 s, crest height, crest position, difference from the reference](figs/profiles.webp)
 
 **Figure 2** (a) The surface in row 17 divided by the initial height (0, 20, 40, 60 s), and the initial profile moved at
 the theoretical speed (dashed). (b) Close-up of the profile at 60 s. The dashed line is the initial profile shifted by

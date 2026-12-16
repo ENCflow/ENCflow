@@ -16,7 +16,7 @@ the results.
 
 ## Setup
 
-![Setup: plan, long section and where STG stores its variables](figs/setup.png)
+![Setup: plan, long section and where STG stores its variables](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A slope of 40 × 24 cells falls to the east at a gradient of 0.02. The outer ring of
 cells (black) is a wall 20 m high, which STG does not compute. The 38 × 22 cells inside the dashed line are the
@@ -145,7 +145,7 @@ Without a serial result, this item is skipped.
 
 ## Results
 
-![Results: depth along x, water at the east wall, relative error of the volume](figs/result.png)
+![Results: depth along x, water at the east wall, relative error of the volume](figs/result.webp)
 
 **Figure 2** Results at the end (t = 1800 s). (a) Mean depth of each column of computed cells (log scale). The water
 flows east and collects in the east column. (b) Section in front of the east wall (middle row). (c) Relative error of

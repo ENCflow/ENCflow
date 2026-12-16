@@ -19,7 +19,7 @@ level of 1.47371 m set by the water volume.
 
 ## Setup
 
-![Setup: plan and cross-section](figs/setup.png)
+![Setup: plan and cross-section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The channel in column 10 runs north–south, and levees (virtual walls) stand between the
 channel cells and the cells of both banks. The outer boundary of the box is a wall as well. The solid blue line is the
@@ -175,7 +175,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: levels on both banks, items 2 and 3, water volume](figs/result.png)
+![Results: levels on both banks, items 2 and 3, water volume](figs/result.webp)
 
 **Figure 2** Results of the two serial configurations. (a) Level of each column (mean over the 16 rows). The dotted line
 is the initial state and the dashed line is the common level set by the volume. (b) Items 2 and 3. The grey bands are the

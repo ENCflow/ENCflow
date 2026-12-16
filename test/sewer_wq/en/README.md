@@ -23,7 +23,7 @@ the last printed digit of the Log, and the ledger closes within the print roundi
 
 ## Setup
 
-![Setup: plan, rainfall, profile along the trunk row](figs/setup.png)
+![Setup: plan, rainfall, profile along the trunk row](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed domain (walls on all sides) on a uniform slope down to the east. Every cell has
 branch pipes and one inlet, and the trunk main runs along row iy = 11 (y = 105 m). The cell at the east end of the
@@ -181,7 +181,7 @@ trapezoidal rule from $`M`$ every minute.
 
 ## Results
 
-![Results: water balance, mass ledger, ledger closure, conduit head along x, concentration at 60 minutes, concentration at the probes](figs/sewer_wq.png)
+![Results: water balance, mass ledger, ledger closure, conduit head along x, concentration at 60 minutes, concentration at the probes](figs/sewer_wq.webp)
 
 **Figure 2** Results. (a) Water balance (`Log.txt`). The black line is the held cumulative rain and the dotted line is
 the mean pipe capacity. The large open markers are the reference. The pipe storage S_grnd exceeds the mean capacity

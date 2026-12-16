@@ -21,7 +21,7 @@ not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the 
 
 ## Setup
 
-![Setup: plan of the plateau, initial section along the middle row, layers and rain of the undercut version](figs/setup.png)
+![Setup: plan of the plateau, initial section along the middle row, layers and rain of the undercut version](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four sides of the 41 × 41 cells are walls; in the middle stands a plateau 10 m high
 (21 × 21 cells, x, y = 10–31 m), surrounded by a plain (z = 0). The hatching marks the sea cells (x < 10 m) used only in
@@ -211,7 +211,7 @@ There is no comparison with a reference (no regression). ./Run.sh exits with 0 w
 
 ## Results
 
-![Results: final sections along the middle row for each configuration, and talus thickness before and after dissolution](figs/rockfall.png)
+![Results: final sections along the middle row for each configuration, and talus thickness before and after dissolution](figs/rockfall.webp)
 
 **Figure 2** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
 the dashed line the initial terrain, and the numbers are values of the output Z9998 (m). (a) Standard: the edge cell drops
@@ -301,7 +301,7 @@ W.
 make
 ./Run.sh          # runs the 8 configurations in turn and checks them with Check_rockfall.py (6 times) and Check_talus.py (about 8 s elapsed)
 ./Run_MPI.sh 2    # MPI (N ranks): the same checks and a byte comparison with the serial copies
-python3 Fig.py    # figs/setup.png, rockfall.png (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, rockfall.webp (argument en: English version in en/figs/)
 ```
 
 `Check_rockfall.py` and `Check_talus.py` decide pass/fail. After the checks, Run.sh copies `save/`, `save_bed/`,

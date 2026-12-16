@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bmi_vars の図: 3 つの構成の貯留と BMI の変数表、判定に使う量と解析値。
 
-  python3 Fig.py        → figs/setup.png(構成と変数表)・figs/result.png(解析値との比較)
+  python3 Fig.py        → figs/setup.webp(構成と変数表)・figs/result.webp(解析値との比較)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param_none.txt・param_full.txt・param_ga.txt から描く(降雨強度・初期水深・浸透能・初期積雪・気温・土層厚と、
@@ -150,7 +150,7 @@ def setup():
     F.note(bx, 0.0, 0.25, T('再 initialize(none → full → none)で出力の数が 12 → 14 → 12 に作り直される',
                             're-initialize (none → full → none) rebuilds the output count 12 → 14 → 12'),
            ha='left', va='center', color=F.TEXT2, fontsize=7.2)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_log(path):
@@ -253,7 +253,7 @@ def result():
     cx.set_ylabel(T('ファイル − 解析値 の最大 (ファイルの単位)', 'max of file − analytical (file units)'))
     cx.legend(loc='upper right', fontsize=7, frameon=False)
     cx.set_title(T('(c) 分布出力(小数 4 桁)', '(c) Output files (4 decimals)'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

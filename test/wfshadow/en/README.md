@@ -20,7 +20,7 @@ north of the breakwater.
 
 ## Setup
 
-![Setup: plan, close-up of the diamond enclosure, offshore energy per directional bin, south-north sections](figs/setup.png)
+![Setup: plan, close-up of the diamond enclosure, offshore energy per directional bin, south-north sections](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Waves travelling north (90°) enter through the south side; the east and west sides are lateral Neumann and the
 north side is absorbing. The hatching is the geometric shadow of the waves aligned with a lattice axis (aligned), where the check requires
@@ -195,14 +195,14 @@ only printed, not checked.
 
 ## Results
 
-![Results: wave height of base and aligned, and the difference from the sweep solution](figs/result_map.png)
+![Results: wave height of base and aligned, and the difference from the sweep solution](figs/result_map.webp)
 
 **Figure 2** Wave height. (a) Base (directional spreading 20°). The energy of the bins in between enters the shadow of the breakwater
 obliquely. (b) aligned. The dashed lines are the geometric shadows; inside them H is 0 and outside 1 m. (c) Difference of base from the sweep
 solution (logarithmic colours; the top of the colour scale is the tolerance 2e-4 m). The difference grows deeper in the shadow of the
 breakwater, and the circle marks the largest cell.
 
-![Results: wave height on 2 rows, and the distribution of the difference from the sweep solution](figs/result_profile.png)
+![Results: wave height on 2 rows, and the distribution of the difference from the sweep solution](figs/result_profile.webp)
 
 **Figure 3** Sections and the distribution of the difference. (a) Row j = 40, 20 cells north of the breakwater. The base model (line) and the
 sweep solution (circles) coincide, and they depart from the geometric-optics solution (dashed) at the shadow edge. aligned coincides with the

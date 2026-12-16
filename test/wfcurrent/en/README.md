@@ -18,7 +18,7 @@ within 2.8 to 2.9 % on the beach, and the ratio of the integral momentum balance
 
 ## Setup
 
-![Setup: plan, cross-shore section and the grid rotated by 90°](figs/setup.png)
+![Setup: plan, cross-shore section and the grid rotated by 90°](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of the base case (vertical scale ×3). Random waves enter from the west travelling 20° north
 of east and drive a northward longshore current. The north and south sides are lateral Neumann for both waves and flow and
@@ -220,13 +220,13 @@ lateral Neumann sides (mirror cells; specific to ENCflow) gives the same solutio
 
 ## Results
 
-![Results: wave height, set-up, set-down, slope in the surf zone](figs/result_setup.png)
+![Results: wave height, set-up, set-down, slope in the surf zone](figs/result_setup.webp)
 
 **Figure 2** Central row of setup. (a) Height of the regular waves and saturated breaking γh. (b) Set-up in the surf zone
 and the slope of Bowen et al. (dashed). (c) Set-down offshore of breaking and the formula of Longuet-Higgins & Stewart.
 (d) Slope ratio K in the surf zone. The grey bands are the tolerances (±0.97 mm, −8 % to +4 %).
 
-![Results: longshore current and closed form, per-cell difference, horizontal mixing](figs/result_current.png)
+![Results: longshore current and closed form, per-cell difference, horizontal mixing](figs/result_current.webp)
 
 **Figure 3** Northward longshore current −v (central row). (a) flat and the closed form. (b) The base (roller) and long
 (no roller) on the beach with their closed forms. (c) Difference from the closed form divided by the maximum velocity (band:

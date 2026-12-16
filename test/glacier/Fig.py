@@ -4,14 +4,14 @@
     python3 Fig.py        # figs/ に日本語版
     python3 Fig.py en     # en/figs/ に英語版
 
-- figs/setup.png     : 配置図。(a)(b) Halfar ドームの断面と平面(扇形の分け方)、(c) 円錐山体(構成 2・3・4。
+- figs/setup.webp     : 配置図。(a)(b) Halfar ドームの断面と平面(扇形の分け方)、(c) 円錐山体(構成 2・3・4。
                        判定の円周)、(d)(e) V 字谷の横断面と平面(構成 5。平均する列の範囲)、(f) 0° と 45° の谷(構成 7)
-- figs/halfar.png    : Halfar ドーム(構成 1 と 4 近傍の構成 6)。半径方向の氷厚と相似解、誤差の分布、誤差と半径、
+- figs/halfar.webp    : Halfar ドーム(構成 1 と 4 近傍の構成 6)。半径方向の氷厚と相似解、誤差の分布、誤差と半径、
                        扇形の氷の体積比の解析解との差(許容 ±2 %)
-- figs/cirque.png    : カール形成スモークテスト(構成 2)。最終の氷厚と地形変化の分布と、山頂からの距離との関係
-- figs/avalanche.png : 雪崩再配分の等方性(構成 4)。1 日後の SWE、円周上の SWE、円周ごとの変動係数(許容 0.08)
-- figs/lc.png        : 侵食の結合長 gl_lc(構成 5)。谷の横断面、谷を横切る侵食の形、格子の差(相対 L1)
-- figs/chan.png      : 谷の氷の流れの向きによる差(構成 7)。45° の 3 本の谷の最終の氷厚、谷に沿う氷厚の分布、
+- figs/cirque.webp    : カール形成スモークテスト(構成 2)。最終の氷厚と地形変化の分布と、山頂からの距離との関係
+- figs/avalanche.webp : 雪崩再配分の等方性(構成 4)。1 日後の SWE、円周上の SWE、円周ごとの変動係数(許容 0.08)
+- figs/lc.webp        : 侵食の結合長 gl_lc(構成 5)。谷の横断面、谷を横切る侵食の形、格子の差(相対 L1)
+- figs/chan.webp      : 谷の氷の流れの向きによる差(構成 7)。45° の 3 本の谷の最終の氷厚、谷に沿う氷厚の分布、
                        重心の移動の比 R(許容の幅つき)
 
 数値は入力のデータ(data/)・結果(result*/)・param*.txt と、Check_*.py・Make_input.py の定数(ast で読む。
@@ -378,7 +378,7 @@ def setup():
         if k == 1:
             ax.set_xlabel('x (km)')
             ax.set_ylabel('y (km)')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def matplotlib_cmap(color):
@@ -502,7 +502,7 @@ def halfar_fig():
                               'relative change of S$_{total}$: config 1 %.1e, config 6 %.1e (tol. < %.0e)'
                               % (res['result']['vol'], res['result_d4']['vol'], CH['TOL_VOL'])),
            va='top', fontsize=7.5)
-    F.save(fig, 'halfar.png')
+    F.save(fig, 'halfar.webp')
 
 
 # =====================================================================
@@ -575,7 +575,7 @@ def cirque_fig():
     ax.set_title(T('(d) 地形変化と山頂からの距離', '(d) Terrain change vs distance from the summit'))
     ax.legend(loc='lower right', fontsize=7.5, markerscale=3)
     F.grid(ax)
-    F.save(fig, 'cirque.png')
+    F.save(fig, 'cirque.webp')
 
 
 # =====================================================================
@@ -623,7 +623,7 @@ def avalanche_fig():
     F.note(ax, 0.63, 0.004, T('判定 (2): r = 400 m の平均\n%.1f mm < %.0f mm' % (m400, CA['TOL_MOVED'] * CA['SWE0']),
                               'check (2): mean at r = 400 m\n%.1f mm < %.0f mm' % (m400, CA['TOL_MOVED'] * CA['SWE0'])),
            va='bottom', fontsize=7.5)
-    F.save(fig, 'avalanche.png')
+    F.save(fig, 'avalanche.webp')
 
 
 # =====================================================================
@@ -694,7 +694,7 @@ def lc_fig():
     ax.set_title(T('(c) 格子による差', '(c) Grid dependence'))
     ax.legend(loc='upper left', fontsize=7)
     F.grid(ax, axis='y')
-    F.save(fig, 'lc.png')
+    F.save(fig, 'lc.webp')
 
 
 # =====================================================================
@@ -766,7 +766,7 @@ def chan_fig():
     ax.set_title(T('(c) 重心の移動の比(判定 (2)(3))', '(c) Ratio of centroid shifts (checks (2), (3))'))
     ax.legend(loc='upper right', fontsize=7.5)
     F.grid(ax, axis='y')
-    F.save(fig, 'chan.png')
+    F.save(fig, 'chan.webp')
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bldgdrag の図: 家屋のある水路の等流(家屋の抗力項と辺の通過率の検定)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(result_shallow・result_deep・
@@ -139,7 +139,7 @@ def setup():
     c.set_xlabel(T('等流での抵抗の内訳 (%)', 'share of the resistance in uniform flow (%)'))
     c.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2)
     c.set_title(T('(c) 構成(make_init.py の理論値)', '(c) Configurations (theory from make_init.py)'), pad=22)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -225,7 +225,7 @@ def result():
     cax.set_ylabel(T('等流水深 / h_u', 'uniform depth / h_u'))
     cax.legend(loc='upper left', fontsize=7, ncol=1)
     cax.set_title(T('(c) 項目 4・5 が見分けるもの', '(c) What items 4 and 5 separate'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

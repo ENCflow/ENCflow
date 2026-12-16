@@ -21,7 +21,7 @@ inland mean water table (+0.87 % of the solution).
 
 ## Setup
 
-![Setup: sections of the four configurations, cells near the coast, tide](figs/setup.png)
+![Setup: sections of the four configurations, cells near the coast, tide](figs/setup.webp)
 
 **Figure 1** Setup. (a)–(d) Longitudinal sections of the four configurations (middle column; vertical exaggeration). In
 each, the northern 2 rows are sea and the aquifer is saline up to sea level throughout from the start. The southern end
@@ -207,7 +207,7 @@ reruns the four configurations with the same binary at np = 1 and confirms that 
 
 ## Results
 
-![Results: amplitude decay, phase lag, errors, reflection at the closed end, rise of the mean water table](figs/gwtide.png)
+![Results: amplitude decay, phase lag, errors, reflection at the closed end, rise of the mean water table](figs/gwtide.webp)
 
 **Figure 2** (a)(b) Amplitude and phase lag of semi. The yellow band is the fitting range of criterion 1. (c)(d) Errors
 of criteria 2 and 3. The grey bands are the tolerances. (e) Amplitude of wall and dam and the solution with reflection at

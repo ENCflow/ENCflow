@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wfswash の図: 遡上域の輸送(f_wfswash)の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_rate.png・figs/result_profile.png・
-                          figs/result_longshore.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_rate.webp・figs/result_profile.webp・
+                          figs/result_longshore.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は make_z.py が書く地形(z_*.txt。./Run.sh が最初に作る)と param_*.txt の値から描く。結果図は
@@ -263,7 +263,7 @@ def setup():
     axd.axis('off')
     axd.set_title(T('(d) diag: 45° の汀線(勾配 1/40 を回した海浜)', '(d) diag: 45° shoreline (the 1/40 beach rotated)'),
                   fontsize=9.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果: 1 回の更新(rate・diag)
@@ -371,7 +371,7 @@ def result_rate():
     ax.legend(loc='upper left')
     F.grid(ax, 'y')
     ax.set_title(T('(c) 計算と式の差', '(c) Model minus formula'))
-    F.save(fig, 'result_rate.png')
+    F.save(fig, 'result_rate.webp')
 
 
 # ---------------------------------------------------------------- 結果: 前浜の断面(mild・steep・flow)
@@ -509,7 +509,7 @@ def result_profile():
     ax.legend(loc='upper right', fontsize=7.2)
     F.grid(ax, 'y')
     ax.set_title(T('(d) mild・steep: 汀線のセル以外は動かない', '(d) mild, steep: only the shoreline cells move'))
-    F.save(fig, 'result_profile.png')
+    F.save(fig, 'result_profile.webp')
 
 
 # ---------------------------------------------------------------- 結果: 沿岸(obl・cliff)
@@ -595,7 +595,7 @@ def result_longshore():
     F.grid(ax, 'y')
     ax.set_title(T('(c) 沿岸の総量(%d 分、θ = %.2f°)' % (tt / 60, abs(theta)),
                    '(c) Longshore total (%d min, θ = %.2f°)' % (tt / 60, abs(theta))))
-    F.save(fig, 'result_longshore.png')
+    F.save(fig, 'result_longshore.webp')
 
 
 if __name__ == '__main__':

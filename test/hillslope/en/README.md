@@ -23,7 +23,7 @@ in the area upstream of the transect is removed.
 
 ## Setup
 
-![Setup: plan and profile of the plane and stepped slopes, plan and cross-section of the V-shaped catchment](figs/setup.png)
+![Setup: plan and profile of the plane and stepped slopes, plan and cross-section of the V-shaped catchment](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of the plane and stepped slopes (20 × 20 cells; white lines are the cell boundaries). The
 thick black line is the transect (the east face of column 19, x = 1900 m); the north, west and south edges are walls and
@@ -186,20 +186,20 @@ and (3) contain both the kinematic-wave approximation and the discretisation.
 
 ## Results
 
-![Results: outlet discharge of the plane slopes and its difference from the analytical kinematic-wave solution](figs/plane.png)
+![Results: outlet discharge of the plane slopes and its difference from the analytical kinematic-wave solution](figs/plane.webp)
 
 **Figure 2** Plane slopes. (a)(b) Discharge through the transect. The black line is the analytical kinematic-wave
 solution, and the solid blue and dashed orange lines are schemes 1 and 3 (they overlap). The dot is the computed $`t_{90}`$
 and the vertical dashed line the analytical $`t_e`$. (c)(d) Difference from the analytical solution divided by the
 equilibrium discharge.
 
-![Results: outlet discharge of the stepped slope and its difference from scheme 1](figs/stair.png)
+![Results: outlet discharge of the stepped slope and its difference from scheme 1](figs/stair.webp)
 
 **Figure 3** Stepped slope. (a) Discharge through the transect. The three lines for no advection term and schemes 1 and 3
 overlap; the grey line is the plane slope (gradient 0.05, scheme 3) for reference. (b) Difference from scheme 1 divided
 by the equilibrium discharge.
 
-![Results: outlet discharge of the V-shaped catchment (100 m and 10 m grids, schemes 1 and 3)](figs/vcat.png)
+![Results: outlet discharge of the V-shaped catchment (100 m and 10 m grids, schemes 1 and 3)](figs/vcat.webp)
 
 **Figure 4** V-shaped catchment. (a) Discharge through the transect. Blue is the 100 m grid and orange the 10 m grid;
 solid and dashed lines are schemes 1 and 3 (they nearly overlap). The dotted lines are $`P A_{up}`$ of each grid, and the

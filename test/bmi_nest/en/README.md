@@ -20,7 +20,7 @@ files. bmi-tester (the CSDMS conformance test) is skipped where it is not instal
 
 ## Setup
 
-![Setup: the two grids seen through BMI and the steps of Run.sh](figs/setup.png)
+![Setup: the two grids seen through BMI and the steps of Run.sh](figs/setup.webp)
 
 **Figure 1** Grids and steps. (a) The two grids in BMI coordinates (origin = south-west corner, row 0 of `get2d` = south
 edge) and the depth at t = 0. Grid 0 is a closed tank of 100 m square (walls on all four sides) with a cosine-shaped mound of
@@ -157,7 +157,7 @@ Here $`\equiv`$ means bit identity of all elements, and the index ranges are Pyt
 
 ## Results
 
-![Results: h_max in Log.txt, distribution of the difference between child and root, and the largest difference per output](figs/result.png)
+![Results: h_max in Log.txt, distribution of the difference between child and root, and the largest difference per output](figs/result.webp)
 
 **Figure 2** What was compared (from the result files of the static-driver runs). (a) h_max in Log.txt (the maximum over each
 0.5 s interval). The line is the stand-alone run, the circles the nested root and the squares the nested child. The root

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gvsed の図: 家屋の空隙率(fn_gv)のセルでの土砂と水の保存。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_budget.png・figs/result_maps.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_budget.webp・figs/result_maps.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(save_<構成>/state.dat、result_gw/evap.csv、
@@ -172,7 +172,7 @@ def setup():
     pa = a.get_position()
     pb = b.get_position()
     b.set_position([pa.x0, pb.y0, pa.width, pb.height])
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_budget(B):
@@ -241,7 +241,7 @@ def result_budget(B):
     c.legend(loc='upper right', fontsize=7)
     F.grid(c, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result_budget.png')
+    F.save(fig, 'result_budget.webp')
 
 
 def result_maps(B):
@@ -282,7 +282,7 @@ def result_maps(B):
             a.set_xlabel(T('北端からの距離 y (m)\n点・枠は家屋のセル、破線は遷緩点',
                            'distance from the north edge y (m)\ndots and frame: house cells; dashed line: slope break'))
     fig.tight_layout()
-    F.save(fig, 'result_maps.png')
+    F.save(fig, 'result_maps.webp')
 
 
 if __name__ == '__main__':

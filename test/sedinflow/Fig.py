@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sedinflow の図: 区間流入の土砂(inflow_cs / inflow_qs)と固体の台帳。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/sedinflow.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/sedinflow.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 事前に ./Run.sh を実行しておく。Run.sh は構成 1(param.txt、濃度指定)の状態を save_serial/ に複製し、
@@ -160,7 +160,7 @@ def setup():
            color=F.TEXT)
     c.set_anchor('N')
     c.set_title(T('(c) 固体の台帳(セル面積 1 m²)', '(c) Solid ledger (cell area 1 m²)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -241,7 +241,7 @@ def result():
     e.legend(loc='upper left')
     F.grid(e, axis='y')
     e.set_title(T('(e) 台帳の閉合(水は判定しない)', '(e) Ledger closure (water not judged)'))
-    F.save(fig, 'sedinflow.png')
+    F.save(fig, 'sedinflow.webp')
     print('sum h %.6f (Q tt = %g)  solids %.15f / %.15f (C Q tt = %g)  max |state 1 - state 2| = %g'
           % (s1['h'].sum(), Q0 * TT, rows[0][3], rows[1][3], exp,
              max(np.abs(s1[k] - s2[k]).max() for k in s1)))

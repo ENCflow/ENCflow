@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/hillslope の図と数表: 斜面流の出口流量を、運動学的波の解析解・移流項の扱い・格子の違いで比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)、figs/plane.png・stair.png・vcat.png(結果)と数表
+  python3 Fig.py        → figs/setup.webp(配置)、figs/plane.webp・stair.webp・vcat.webp(結果)と数表
   python3 Fig.py en     → en/figs/ に英語ラベル版(数表は同じ)
 
 先に README の「実行」の手順で Make_hillslope.py plane・stairplane・vcat を回して入力を作り、11 本の param_*.txt を
@@ -188,7 +188,7 @@ def setup():
     z05, z20, zs = raster(pp['fz']), raster(param('p20_s1')['fz']), raster(ps['fz'])
     zc, zf, rf = raster(pc['fz']), raster(pf['fz']), raster('rn_f10.txt')
     if any(v is None for v in (z05, z20, zs, zc, zf, rf)):
-        print('setup.png: 入力がない(先に Make_hillslope.py plane・stairplane・vcat を回す)')
+        print('setup.webp: 入力がない(先に Make_hillslope.py plane・stairplane・vcat を回す)')
         return
     fig = F.plt.figure(figsize=(11.0, 8.4))
     gs = fig.add_gridspec(2, 3, width_ratios=[0.62, 0.56, 1.40], height_ratios=[1.0, 1.0], wspace=0.22, hspace=0.36)
@@ -328,7 +328,7 @@ def setup():
     e.set_ylabel(T('標高 z (m)', 'elevation z (m)'))
     F.grid(e)
     e.set_title(T('(d) V 字集水域の横断', '(d) Cross-section of the V-shaped catchment'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 図 2: 平面斜面
@@ -382,7 +382,7 @@ def plane():
     ax[1, 0].set_ylabel(r'$(Q - Q^{kw})/Q_e$ (%)')
     ax[0, 0].set_xlim(0, 150)
     fig.tight_layout()
-    F.save(fig, 'plane.png')
+    F.save(fig, 'plane.webp')
 
 
 # ---------------------------------------------------------------- 図 3: 階段斜面
@@ -429,7 +429,7 @@ def stair():
     F.grid(b)
     b.set_title(T('(b) スキーム 1 との差', '(b) Difference from scheme 1'))
     fig.tight_layout()
-    F.save(fig, 'stair.png')
+    F.save(fig, 'stair.webp')
 
 
 # ---------------------------------------------------------------- 図 4: V 字集水域
@@ -476,7 +476,7 @@ def vcat():
     b.set_title(T('(b) $PA_{up}$ で割った流量', '(b) Discharge divided by $PA_{up}$'))
     c.set_title(T('(c) スキーム 3 − 1', '(c) Scheme 3 − scheme 1'))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
-    F.save(fig, 'vcat.png')
+    F.save(fig, 'vcat.webp')
 
 
 if __name__ == '__main__':

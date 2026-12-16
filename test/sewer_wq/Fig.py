@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sewer_wq の図: 下水の噴出と大腸菌の広がり(水質 × 管路連続体層)の回帰。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/sewer_wq.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/sewer_wq.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・data_sewer/*.txt)から描く。結果図は ./Run.sh の結果(result/ の Log.txt・
@@ -206,7 +206,7 @@ def setup():
     F.grid(b)
     b.set_title(T('(c) 幹線の行(y = %g m)の縦断。容量・貯留係数・管底はセル別のマップ' % yt,
                   '(c) Profile along the trunk row (y = %g m). Capacity, storage coefficients and bottom are cell maps' % yt))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -332,7 +332,7 @@ def result():
     f.legend(loc='center right', fontsize=7)
     F.grid(f)
     f.set_title(T('(f) 計測点の濃度', '(f) Concentration at the probes'))
-    F.save(fig, 'sewer_wq.png')
+    F.save(fig, 'sewer_wq.webp')
     i0 = int(np.argmax(wq['in_gwc_g'] > 0))
     print('first spout row t = %g s; end: in_gwc %.4e to_gwc %.4e decay %.4e surface %.4e residual %.3f (max |res| %.3f, '
           'bound %.3f); rain %.5f mm, S_total %.5f mm; max|Log-ref| %.1e, max|wq-ref| %.1e' % (

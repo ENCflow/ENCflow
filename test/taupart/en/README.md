@@ -19,7 +19,7 @@ configuration without partitioning is bit-identical to the reference.
 
 ## Setup
 
-![Setup: plan, cross-section, long profile and measuring procedure](figs/setup.png)
+![Setup: plan, cross-section, long profile and measuring procedure](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (vertical scale stretched). Flow enters a channel one cell wide (row 4) between dry ground
 2 m above the bed from the west-end cell (1, 4); the east edge is a free outflow. Yellow is the window where uniform flow
@@ -228,7 +228,7 @@ d19 and te is byte-identical to the serial `Log_d19_serial.txt` and `Log_te_seri
 
 ## Results
 
-![Results: value of item 2, factor curves, effective-shear factor and bed change](figs/result.png)
+![Results: value of item 2, factor curves, effective-shear factor and bed change](figs/result.webp)
 
 **Figure 2** (a) Value judged by item 2 (steady rate / capacity of the formula from the outlet h, V). The grey band is the
 ±0.5 % tolerance. (b) The partitioning factor $`\varphi`$ (dashed) and how much it changes the transport (solid: Ashida–Michiue,

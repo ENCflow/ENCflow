@@ -20,7 +20,7 @@ along the axes and 0.81–0.84 for the rotated junction (0.08–0.28 m shallower
 
 ## Setup
 
-![Setup: plans of the T-junctions of the two shapes](figs/setup.png)
+![Setup: plans of the T-junctions of the two shapes](figs/setup.webp)
 
 **Figure 1** Setup. (a) Junction along the grid axes (80 × 25 cells). The main channel flows east along row 13, and the
 tributary flows south along column 40 and enters the main channel at the junction cell J = (40, 13). The blue frames are
@@ -29,7 +29,7 @@ junction, and the orange hatching the 5 bank cells where films are placed in the
 rotated 45° (100 × 100 cells). The main channel flows southeast along the diagonal, and the tributary flows along a
 diagonal from the northeast to the junction cell J = (35, 35).
 
-![Setup: edges around the junction and the control volume of the theory](figs/setup_junction.png)
+![Setup: edges around the junction and the control volume of the theory](figs/setup_junction.webp)
 
 **Figure 2** Around the junction. (a), (b) Channel cells and the edges between them (lines joining cell centres). Orange
 marks the edges from the last tributary cell to the main channel: one orthogonal and two diagonal for the junction along
@@ -227,7 +227,7 @@ digits down to $`10^{-5}`$ m, so this tolerance requires the recorded values to 
 
 ## Results
 
-![Results: position between the theories and the effect of the bank films](figs/result.png)
+![Results: position between the theories and the effect of the bank films](figs/result.webp)
 
 **Figure 3** (a), (b) Position p between the theories. For each group the three discharge ratios (main channel and
 tributary, m³/s) are placed side by side, with dry and wet banks. The grey band is the range of check 6 (not judged in the
@@ -271,7 +271,7 @@ groups with `f_advection_lateral = 0` and by 0.0011 m or less in the other group
 | `rc4_` | 500, 500 | 6.642 / 7.358 | 7.239, 0.83 | 7.244, 0.84 |
 | `rc4_` | 200, 800 | 6.812 / 7.638 | 7.504, 0.84 | 7.509, 0.84 |
 
-![Results: depth along the main channel and the theories](figs/result_profile.png)
+![Results: depth along the main channel and the theories](figs/result_profile.webp)
 
 **Figure 4** Depth along the main channel (mean over 110–120 minutes) for equal discharges of the main channel and the
 tributary (500 and 500 m³/s). The vertical segment at J−1 runs from the no-loss theory $`h_E`$ to the momentum theory

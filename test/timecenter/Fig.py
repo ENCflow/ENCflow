@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/timecenter の図: 時間中心 f_time_center = 1 の回帰(構成 dam)と検定(構成 wave)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数と関数(make_init.py)から描く。結果図は ./Run.sh の結果(result/ の H の bil と、
@@ -132,7 +132,7 @@ def fig_setup():
     dam_plan(ax[0])
     wave_section(ax[1])
     ax[1].set_anchor('N')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------- 結果図 ----------------
@@ -244,7 +244,7 @@ def fig_result():
            va='top', fontsize=7.5, transform=ax[0, 0].transAxes)
     wave_profiles(ax[1, 0])
     wave_heights(ax[1, 1])
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

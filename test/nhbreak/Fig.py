@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """test/nhbreak の図: 砕波性孤立波の海浜遡上(非静水圧補正の砕波スイッチ)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/runup.png(遡上)・figs/result_log.png(判定する Log.txt)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/runup.webp(遡上)・figs/result_log.webp(判定する Log.txt)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt、斜面の式(Runup.py の z_of = src/user_geoinfo.f90 の beach_slope)、孤立波の式
-(src/user_initial.f90 の solitary_profile: x0 = 50 m)から描く。runup.png は ./Run.sh の結果(result/。
+(src/user_initial.f90 の solitary_profile: x0 = 50 m)から描く。runup.webp は ./Run.sh の結果(result/。
 非静水圧 + 砕波スイッチ)の水深分布を読み、比較の構成の結果 result_h/(./encflow param_h.txt。静水圧)、
 result_x_base_ns/(python3 Diag.py --run base_ns。スイッチなし)、result_nb/(./encflow param_nb.txt。
 非砕波の小さな波)があれば重ねる(なければその系列を描かない)。遡上高は湿潤前縁(中央行で h > 1 cm、
 param_nb は 1 mm)の地盤高 − H で、2 s ごとの出力と、全ステップの最大水深(H9999.txt)の 2 通りで測る。
 砕波セルは出力の水面に砕波スイッチの規則(8 近傍への |Δη|/距離の最大 > 0.2、縁 8 セル)を当てた目安。
-result_log.png は result/Log.txt を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を
+result_log.webp は result/Log.txt を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を
 単位にした差。全列を比べ、差 0 だけが合格)。計算本体の外。numpy・matplotlib。
 """
 import glob
@@ -199,7 +199,7 @@ def setup():
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(c) 汀線付近', '(c) Near the shoreline'))
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果: 遡上
@@ -289,7 +289,7 @@ def runup():
     F.note(cs[1], 141, 1.82, T('黄の帯: 静水圧にしたセル(砕波と縁)\n| : 砕波と判定したセル(param.txt、目安)',
                                'yellow band: cells set hydrostatic\n(breaking + margin)\n| : cells judged breaking\n(param.txt, estimate)'),
            ha='left', va='top', color=F.TEXT)
-    F.save(fig, 'runup.png')
+    F.save(fig, 'runup.webp')
 
     print('run-up laws: breaking %.4f, non-breaking (a/H = 0.0185) %.4f' % (LAW_B, LAW_NB))
     for dname, k, lab, rsnap, tsnap, rall, rlo, rhi in summary:
@@ -384,7 +384,7 @@ def result_log(ulp=0, skip=()):
     F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(差 0 だけ。ULP = %d)' % ulp, 'grey band = tolerance\n(no difference; ULP = %d)' % ulp),
            ha='left', va='center')
     F.grid(c, axis='x')
-    F.save(fig, 'result_log.png')
+    F.save(fig, 'result_log.webp')
     s = col(run, 2)
     print('Log rows: run %d, reference %d; worst quanta %s; S min/max %.14f / %.14f'
           % (len(run), len(ref), dict(zip(COLS, worst)), s.min(), s.max()))

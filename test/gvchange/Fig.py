@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gvchange の図: 空隙率を変える手続き m_state_set_gv の単体検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 検定プログラム test_setgv.f90 は判定の差を印字しない(PASS・FAIL の行だけ)。そこで、どちらの図も
@@ -183,7 +183,7 @@ def setup(st0, st, changed, cm):
     b.set_anchor('N')
     b.set_title(T('(b) セル (%d, %d) の横断の模式(体積 = 柱状量 × gv × セルの面積)' % (i, j),
                   '(b) Section of cell (%d, %d) (volume = column × gv × cell area)' % (i, j)))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def bars(ax, st0, st, i, j, title):
@@ -242,7 +242,7 @@ def result(st0, st, changed, rel, tol, vol):
     c.legend(loc='upper left', ncol=2, fontsize=7.5)
     c.set_title(T('(c) 判定の量(Fig.py が倍精度で同じ計算をした値)', '(c) Checked quantities (same steps in double precision by Fig.py)'),
                 fontsize=9)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

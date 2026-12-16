@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/hillsoil の図: 風化による土層生成(W1)と、隆起・風化・深さ依存クリープの定常斜面(C2)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_w1.png(W1 の土層生成)・
-                          figs/result_c2.png(C2 の定常斜面)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_w1.webp(W1 の土層生成)・
+                          figs/result_c2.webp(C2 の定常斜面)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py と検定 Check_hillsoil.py の定数から描く。結果図は ./Run.sh の結果を
@@ -159,7 +159,7 @@ def setup():
                   'morfac %g, τ = %.0e s' % (C2_BANK, C.C2_D, C.C2_HC, C.C2_SDS, C.C2_MORF, TG)))
     d.legend(loc='upper center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5)
     F.grid(d, axis='y')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_c2():
@@ -261,7 +261,7 @@ def result_c2():
     F.note(d, 1.4, 0.075, T('北の端の行は許容を超える\n(判定の外)', 'the north edge row exceeds\nthe tolerance (not judged)'),
            ha='left', va='bottom', fontsize=7)
     fig.tight_layout()
-    F.save(fig, 'result_c2.png')
+    F.save(fig, 'result_c2.webp')
 
 
 def result_w1():
@@ -324,7 +324,7 @@ def result_w1():
     b.set_title(T('(b) 判定の値(セルごと)', '(b) Judged values (per cell)'))
     F.grid(b, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result_w1.png')
+    F.save(fig, 'result_w1.webp')
 
 
 if __name__ == '__main__':

@@ -19,7 +19,7 @@ concentration as a mean of the 5 rows (0.983 to 1.017 times row by row).
 
 ## Setup
 
-![Setup: plan, inlet close-up, long profile and cross-section](figs/setup.png)
+![Setup: plan, inlet close-up, long profile and cross-section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A 5 m wide channel between high dry ground on both banks receives its discharge through
 the 5 cells at the west end. The black column is the inlet cells (the inflow cells) that checks 1 to 3 and 5 look at; the
@@ -212,14 +212,14 @@ the 5 rows.
 
 ## Results
 
-![Results: long profiles of the bed change, the inlet cells and the open-boundary ledger](figs/result_bed.png)
+![Results: long profiles of the bed change, the inlet cells and the open-boundary ledger](figs/result_bed.webp)
 
 **Figure 2** Configurations with open boundaries. (a) Long profile of the bed change at the end (mean of the 5 channel
 rows). The yellow band is the window of check 2 and the grey band its tolerance. (b) Bed change of the inlet cells. The ×
 marks are nofeed_creep, on top of nofeed. (c) Open-boundary ledger. The solids lost from the bed and the net outflow at the
 open boundaries agree. Green is the total supply of the capacity feed.
 
-![Results: bed change of the bed-load source and suspended-sediment concentration in the inflow column](figs/result_ledger.png)
+![Results: bed change of the bed-load source and suspended-sediment concentration in the inflow column](figs/result_ledger.webp)
 
 **Figure 3** (a)(b) Bed change of qb and qbturn at the end (first 40 m from the inlet). (c) Concentration in the inflow
 column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium concentration.

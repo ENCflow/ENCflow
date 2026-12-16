@@ -17,7 +17,7 @@ digit of the probes (1e-5 m/s).
 
 ## Setup
 
-![Setup: plan, velocity along the middle column, weights of the diffusion term](figs/setup.png)
+![Setup: plan, velocity along the middle column, weights of the diffusion term](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four sides of the 200 m × 101 m channel are impermeable walls. The shade is the
 initial velocity, flowing in x around y = 50.5 m. The dashed line is the middle column and the coloured dots are the
@@ -137,7 +137,7 @@ rule. If `result_serial/` exists, the probe CSV files must also be byte-identica
 
 ## Results
 
-![Results: velocity at the probes, section along the middle column, errors](figs/profile.png)
+![Results: velocity at the probes, section along the middle column, errors](figs/profile.webp)
 
 **Figure 2** (a) Velocity at the probes. The lines are the analytical solution, ○ is Δx = 1 m and × is Δx = 0.5 m.
 (b) Section along the middle column (Δx = 1 m). (c) Error in time. Solid lines are Δx = 1 m, dashed lines 0.5 m,

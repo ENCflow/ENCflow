@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwseep の図: 水質の地下経路(浸透 → 側方流動 → 湧出)の台帳。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/gwseep.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/gwseep.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・param_rg.txt・data_gwseep/z.txt)から描く。結果図は ./Run.sh の結果
@@ -146,7 +146,7 @@ def setup():
     b.set_title(T('(b) 縦断(どの行も同じ。四周は壁で、水も物質も外へ出ない)',
                   '(b) Long section (the same on every row; walls all round, so neither water nor mass leaves)'))
     F.grid(b, axis='y')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -258,7 +258,7 @@ def result():
                                  '%d wet cells:\n%.4f–%.4f' % (wet.sum(), cc[wet].min(), cc[wet].max())),
                ha='left', va='top', fontsize=7.5, transform=ax.transAxes)
     d.set_ylabel('y (m)')
-    F.save(fig, 'gwseep.png')
+    F.save(fig, 'gwseep.webp')
 
 
 if __name__ == '__main__':

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """test/nhwave の図: 閉じた正方水槽の定在波(静水圧 ENC の数値分散)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/standing_wave.png(結果)・figs/dispersion.png(走査)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/standing_wave.webp(結果)・figs/dispersion.webp(走査)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(水槽・水深・プローブ)と、初期水位を作る user routine の定数(src/user_initial.f90 の
 wave_standing_x・wave_standing_xy: モード 4、振幅 1e-3 × 水深)から描く。結果図は ./Run.sh の結果
 (result/probes/probe0001.csv・result/Log.txt と reference/Log.txt)を読み、周期を Dispersion.py の
 measure_period で測る。test/nhwave_nh の結果(../nhwave_nh/result)があれば、非静水圧の水位と周期も重ねる。
-dispersion.png は ./Dispersion.py の走査(scan/)の結果から描き、scan/ がなければ描かない(既存の図を残す)。
+dispersion.webp は ./Dispersion.py の走査(scan/)の結果から描き、scan/ がなければ描かない(既存の図を残す)。
 非静水圧の点は scan/nh_<モード>_h<水深>_s2/(README の実行の節)の中央のセル P2(probe0002)の周期で描く
 (非静水圧では壁の行の P1 が中央の行からずれる。test/nhwave_nh)。静水圧の点は Dispersion.py と同じ P1。
 """
@@ -219,7 +219,7 @@ def setup():
     c.set_xlabel('x (m)')
     c.set_ylabel('z (m)')
     c.set_title(T('(c) 縦断(どの y でも同じ)', '(c) Longitudinal section (the same at every y)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def standing():
@@ -297,7 +297,7 @@ def standing():
                ha='center', va='center', transform=d.transAxes)
     else:
         log_panel(d, worst, T('(d) Log.txt と reference の差(%d 行)' % nrun, '(d) Log.txt vs reference (%d rows)' % nrun))
-    F.save(fig, 'standing_wave.png')
+    F.save(fig, 'standing_wave.webp')
     print('P1 period %.4f s; theory: %s' % (T1, ', '.join('%s %.4f' % kv for kv in TH.items())))
     print('Log worst quanta per column:', dict(zip(LOG_COLS, worst)) if worst else (nrun, nref))
 
@@ -322,11 +322,11 @@ def dispersion():
         if np.isfinite(Tm):
             pts['nh' if nh else 'hydro'].append((mode, k * h0, 2 * math.pi / (math.sqrt(G * h0) * k) / Tm))
     if not pts['hydro'] and not pts['nh']:
-        print('dispersion.png: no scan/ results; the existing figure is kept')
+        print('dispersion.webp: no scan/ results; the existing figure is kept')
         return
     kH = np.linspace(0.02, 3.0, 300)
     fig, ax = F.figure(1, 1, width=11.0, height=4.2)
-    # 色はユーザーガイドの図の説明(docs/users_guide/shallow_water.md の dispersion.png)に合わせる:
+    # 色はユーザーガイドの図の説明(docs/users_guide/shallow_water.md の dispersion.webp)に合わせる:
     # 静水圧 = 橙、非静水圧 = 青、厳密な分散関係 = 灰色の実線。test/nhwave・nhwave_nh の他の図も同じ割り当て。
     ax.plot(kH, np.sqrt(np.tanh(kH) / kH), color=F.TEXT2, lw=1.3, label=T('厳密 ω² = gk tanh kH', 'exact ω² = gk tanh kH'))
     ax.plot(kH, 1.0 / np.sqrt(1.0 + kH ** 2 / 4.0), color=F.THEORY, lw=1.0, ls=(0, (4, 2)),
@@ -349,7 +349,7 @@ def dispersion():
                    'Dispersion relation (Δx = 1 m, kΔx = 0.13–0.18; kH varied through the depth h₀)'))
     ax.legend(loc='lower left', ncol=2)
     F.grid(ax)
-    F.save(fig, 'dispersion.png')
+    F.save(fig, 'dispersion.webp')
 
 
 if __name__ == '__main__':

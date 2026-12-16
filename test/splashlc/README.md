@@ -11,7 +11,7 @@
 
 ## 構成
 
-![配置: 台地と崖と海、崖縁の 2 波長の擾乱](figs/setup.png)
+![配置: 台地と崖と海、崖縁の 2 波長の擾乱](figs/setup.webp)
 
 **図 1** 配置。(a) 平面(初期の z)。標高 15 m の台地が傾き 1.5(56°)の崖で海に落ちます。z ≤ 0 のセルは海域
 マスク(sw = 1)です。淡い黄色は判定 3 の台地の内部(x ≤ 12 m)、青い破線の間は初期の崖面帯(Check_select.py が
@@ -118,7 +118,7 @@ reference との比較(Compare_ref.sh)はありません。
 
 ## 結果
 
-![結果: 最終地形、成長率の理論、崖面帯のスペクトルと成長比](figs/splashlc.png)
+![結果: 最終地形、成長率の理論、崖面帯のスペクトルと成長比](figs/splashlc.webp)
 
 **図 2** (a)(b) 最終の地形(x = 10〜40 m。水色は海域マスク)。(c) 線形段階の成長率 $`\sigma/D_a`$(理論。y 方向の
 モード)。(d)(e) 崖面帯のスペクトル。白丸は初期の 2 成分で、ほかの初期の成分は 0.0005 m 以下です。(f) 判定に
@@ -176,7 +176,7 @@ reference との比較(Compare_ref.sh)はありません。
 make
 ./Run.sh          # 地形の生成 → 構成 g → 構成 l → Check_select.py(経過時間 約 2 秒)
 ./Run_MPI.sh 2    # MPI(N ランク): 同じ検定と、逐次の state.dat とのバイト比較
-python3 Fig.py    # figs/setup.png・splashlc.png(引数 en で英語版を en/figs/ に)
+python3 Fig.py    # figs/setup.webp・splashlc.webp(引数 en で英語版を en/figs/ に)
 ```
 
 `Check_select.py` が合否を決め、./Run.sh は 4 項目がすべて PASS なら 0 で終わります。Run.sh は最後に `save_g/`・

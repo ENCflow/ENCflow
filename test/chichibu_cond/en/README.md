@@ -17,7 +17,7 @@ the flood wave becomes faster and larger even though the channel roughness is do
 
 ## Setup
 
-![Setup: plan of the bed lowering, long profile of the main stem, valley cross-sections at the transects](figs/setup.png)
+![Setup: plan of the bed lowering, long profile of the main stem, valley cross-sections at the transects](figs/setup.webp)
 
 **Figure 1** Input differences from test/chichibu. (a) How much the elevation of the channel cells is lowered
 (depression-filled elevation − conditioned elevation). The clusters of grey squares are the cells kept flat where the surface
@@ -134,7 +134,7 @@ records at the transects and probes are not judged.
 
 ## Results
 
-![Results: the judged values of Log.txt with the reference, the residual of the water balance, the difference from the reference](figs/result_log.png)
+![Results: the judged values of Log.txt with the reference, the residual of the water balance, the difference from the reference](figs/result_log.webp)
 
 **Figure 2** The judged values of `Log.txt`. Open markers are the reference, dots and lines the computation. (a)
 Domain-average storage S and rain P. (b) Difference between S and P; the line is the prediction from the intensity held
@@ -142,7 +142,7 @@ for each minute. (c)–(g) Maxima within the 10 minutes before each row (depth, 
 and the share of recomputed edges). (h) Largest difference from the reference for each column (in units of the last printed digit).
 The grey band is the tolerance (no difference).
 
-![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu_cond.png)
+![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu_cond.webp)
 
 **Figure 3** Extent of the flood and discharges (records not judged). (a) Maximum depth over 6 hours. (b) Discharges
 at transects 1–4. (c) Depths at the probes. In (b) and (c), solid lines are this case and dashed lines test/chichibu. (d) Water

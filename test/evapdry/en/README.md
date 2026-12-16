@@ -18,7 +18,7 @@ water-quality ledger, however, the substance of one rain step stays on the dry s
 
 ## Setup
 
-![Setup: plan, where the water goes in one cell, water stress coefficient](figs/setup.png)
+![Setup: plan, where the water goes in one cell, water stress coefficient](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A flat closed domain in which every cell is in the same state (there is neither surface nor
 subsurface flow). (b) Where the water goes in one cell. All rain soaks into the subsurface storage $`h_g`$ through the bucket
@@ -166,7 +166,7 @@ of wq.csv with $`M_{\mathrm{rain}} > 0`$.
 
 ## Results
 
-![Results: subsurface storage and the analytical solution, deviation from the analytical solution, relative residuals of the water balance and the ledger](figs/result.png)
+![Results: subsurface storage and the analytical solution, deviation from the analytical solution, relative residuals of the water balance and the ledger](figs/result.webp)
 
 **Figure 2** (a) Subsurface storage S_grnd (Log.txt, every 30 min). Dots are the computation, dashed lines the analytical
 solution started from the 1.5-h value $`H_1`$, the blue dotted line $`h_{lim}`$ of configuration a (the 100 mm of configuration b

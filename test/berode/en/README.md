@@ -17,7 +17,7 @@ erosion is 0.006 times that without shielding.
 
 ## Setup
 
-![Setup: plan, long section and cross-section of the bank](figs/setup.png)
+![Setup: plan, long section and cross-section of the bank](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Dry banks 2 m above the bed flank a channel 10 m wide, with walls on all sides. The
 initial depth is 1.0 m and 0.2 m on either side of x = 30 m, and the step in the water surface is released at t = 0.
@@ -194,7 +194,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: profile of bank lowering, values of the criteria, cross-section after collapse, talus at the toe](figs/result.png)
+![Results: profile of bank lowering, values of the criteria, cross-section after collapse, talus at the toe](figs/result.webp)
 
 **Figure 2** After 60 s. (a) Ground change of the north bank row next to the channel (the south row is the same). The
 dashed kb2 divided by 2 lies on kb1. (b) Values of criteria 3, 5, 7 and 8 (dots) and their limits (bars). Criterion 3

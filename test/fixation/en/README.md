@@ -18,7 +18,7 @@ in a single cell.
 
 ## Setup
 
-![Setup: plan, cross-section, inflow hydrograph, profile of soil thickness](figs/setup.png)
+![Setup: plan, cross-section, inflow hydrograph, profile of soil thickness](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The southern 3 rows (rows 13–15) of a channel 10 m wide (rows 6–15) form a bar 0.1 m above
 the bed, and dry banks 2 m above the bed lie on both sides. Discharge is given to rows 6–12 of the western column, and the
@@ -210,7 +210,7 @@ byte-identical to the straight run rough. There is no comparison with a referenc
 
 ## Results
 
-![Results: time course of fixation, change of the bar, speed at 30 minutes, change of the ground by row](figs/result.png)
+![Results: time course of fixation, change of the bar, speed at 30 minutes, change of the ground by row](figs/result.webp)
 
 **Figure 2** (a) Degree of fixation in the judged reach. The points are the means of the outputs, and the vertical bars
 the range over the cells. The dashed line is the analytic solution while dry, and the thin lines are the analytic

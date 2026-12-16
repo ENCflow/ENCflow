@@ -19,7 +19,7 @@ steep bed, and the humps of 0 (no correction) and 2 separate 35 % and 16 % faste
 
 ## Setup
 
-![Setup: plan of the lake at rest, section of the long wave, section of the layer on the slope and the hump](figs/setup.png)
+![Setup: plan of the lake at rest, section of the long wave, section of the layer on the slope and the hump](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of lake. A planar bed of gradient 1 (45°) is tilted so that the downslope direction is 30°
 from the x axis of the grid, and includes a lake at level 0 (blue) and a dry shore. (b) Section of wave. The bed
@@ -179,7 +179,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: water level at the probes, ratio of arrival times, humps at 6 s, speed at which the humps separate](figs/result.png)
+![Results: water level at the probes, ratio of arrival times, humps at 6 s, speed at which the humps separate](figs/result.webp)
 
 **Figure 2** (a) Water level at probes 1, 4 and 6 of wave (colour is `f_gravity_correction`; 3 is dashed and overlaps 0).
 The dotted lines are the peak time of 0 at probe 1 plus the long-wave travel time. The peaks at 32 s at probe 1 and at 37 s

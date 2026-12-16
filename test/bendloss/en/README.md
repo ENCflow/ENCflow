@@ -18,7 +18,7 @@ theory at 1, 2 and 3 km.
 
 ## Setup
 
-![Setup: straight channel, zigzag channel and the edges of the ENC grid](figs/setup.png)
+![Setup: straight channel, zigzag channel and the edges of the ENC grid](figs/setup.webp)
 
 **Figure 1** Setup of the bend experiment. (a) Straight channel. Of the 5 rows only the middle one is the channel; the
 others are inactive cells (walls). Yellow marks the cells averaged per reach. (b) Zigzag channel. Five straight reaches of
@@ -36,7 +36,7 @@ the diagonal edges toward inactive cells (dotted with ×) carry no flow.
 | Time | Δt = 0.5 s, 2 hours (the flow becomes steady). Maps of depth and discharge every hour |
 | `&list_enc` | `f_advection_scheme = 1`, `f_hcap_upwind = 1`. Everything else at the defaults (the reassignment of blocked openings `f_opening_dynamic = 3` and others) |
 
-![Setup: channel with lateral inflow](figs/setup_lateral.png)
+![Setup: channel with lateral inflow](figs/setup_lateral.webp)
 
 **Figure 2** Setup of the lateral-inflow experiment. (a) Plan of the one-sided lateral inflow (lat1r). A side slope lies
 south of the channel in row 3; rain runs down the slope and enters the channel from the side. Rows 1 and 2 are inactive
@@ -166,7 +166,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: depth along the bends, depth with lateral inflow, judged depth ratio](figs/bendloss.png)
+![Results: depth along the bends, depth with lateral inflow, judged depth ratio](figs/bendloss.webp)
 
 **Figure 3** (a) Steady depth along the channel in the bend experiment (scheme 1). Yellow marks the averaging ranges and
 dotted lines the bends. (b) Channel depth in the lateral-inflow experiment with the theory ($`c = 2`$; solid black) and

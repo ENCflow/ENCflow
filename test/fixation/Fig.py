@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/fixation の図: 内岸砂州の定着(f_fixation)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と param の値から描き、出水時の水面の例だけ off の結果(H・Z)を使う。
@@ -180,7 +180,7 @@ def setup():
     d.set_ylabel(T('土層厚 (m)', 'soil thickness (m)'))
     d.set_title(T('(d) 土層厚(全行で同じ)', '(d) Soil thickness (same in all rows)'))
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -296,7 +296,7 @@ def result():
     d.set_title(T('(d) 行ごとの地盤の変化(判定区間の平均)', '(d) Change of the ground by row (mean over the reach)'))
     d.legend(loc='lower left', fontsize=7.5)
     F.grid(d)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ lateral flow enabled is byte-identical. There is no reference; `Check_gwtani.py`
 
 ## Setup
 
-![Setup: long section of the slope, true scale and the edges of one cell](figs/setup.png)
+![Setup: long section of the slope, true scale and the edges of one cell](figs/setup.webp)
 
 **Figure 1** Setup. (a) Long section. The bedrock plane (gradient 0.5) is drawn level and the soil depth is stretched. The
 three lines are the ground surfaces (soil depth $`s_d`$) of the configurations. The north end is the divide, and a stream cell
@@ -257,7 +257,7 @@ R0 byte by byte with np = 1 of the same binary.
 
 ## Results
 
-![Results: time of saturation, its deviation, steady saturated thickness, its deviation](figs/gwtani.png)
+![Results: time of saturation, its deviation, steady saturated thickness, its deviation](figs/gwtani.webp)
 
 **Figure 2** (a) Time of saturation of each cell (markers) and the vertical arrival time $`T_v`$ (lines). Filled markers are
 the cells judged by item 2; open markers are cells not judged. (b) The judged value $`t_{\mathrm{sat}}/T_v - 1`$. The grey

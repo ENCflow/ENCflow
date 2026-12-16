@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wetlw の図: 湿潤侵食の剥離深の横方向拡散 wet_lw(構成 0: なし、構成 l: ℓ_w = 3 m)。
 
-  python3 Fig.py        → figs/setup.png(配置と核)・figs/wetlw.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置と核)・figs/wetlw.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param_*.txt の値(水の山の形は src/user_initial.f90 の initial_wave_hump)と、m_geomorph_wash の init_wetlw と
@@ -132,7 +132,7 @@ def setup():
     c.set_title(T('(c) 構成 l の核(ℓ_w = %g m)' % LW, '(c) Kernel of configuration l (ℓ_w = %g m)' % LW))
     c.legend(loc='upper right', fontsize=7)
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
     return k
 
 
@@ -211,7 +211,7 @@ def result():
     d.set_xlabel(T('構成 l / 構成 0', 'configuration l / configuration 0'))
     d.set_title(T('(d) Check_spread.py の判定。灰色が合格の範囲', '(d) Checks of Check_spread.py; grey = pass region'))
     F.grid(d, 'x')
-    F.save(fig, 'wetlw.png')
+    F.save(fig, 'wetlw.webp')
     print('roughness %.4e / %.4e (ratio %.4f, kernel prediction %.4f); max %.4e / %.4e (ratio %.4f); total ratio %.4f'
           % (r0, rl, rl / r0, pr, dz0.max(), dzl.max(), dzl.max() / dz0.max(), dzl.sum() / dz0.sum()))
     print('conservation', cons)

@@ -14,7 +14,7 @@ $`L_a F_0/(1 - f_{\rm sub})`$ = 0.021971 m に一致し、細粒の割合の減�
 
 ## 構成
 
-![配置](figs/setup.png)
+![配置](figs/setup.webp)
 
 **図 1** 配置。(a) 直線水路(60 × 9 セル、Δx = 1 m)。西端は区間流入(等流水深の単位幅流量 × 幅)、東辺は自由流出です。
 破線は suw で河道幅を 0.6 m にする行、黒丸は susp のプローブです。(b) 水路の横断(濃い色が土層)。(c) 台地の東西断面(水なし)。rfs・cr は土層厚 20 m、rfb・rfsea は台地の上 1 m だけが土層で下は基岩、
@@ -170,7 +170,7 @@ cmp で見ます。reference は持ちません。
 
 ## 結果
 
-![理論・式との比較](figs/result_theory.png)
+![理論・式との比較](figs/result_theory.webp)
 
 **図 2** 理論・式との比較。(a) armor の上流端(列 1・行 5)の交換層の細粒の割合。出力は小数 4 桁で、1e-3 より下では
 丸めの段が見え、220 s 以降は 0.0000 です(判定 2d は $`F > 10^{-3}`$ の点だけを使います)。
@@ -178,7 +178,7 @@ cmp で見ます。reference は持ちません。
 出力の割合 $`F`$ から求めた $`L_a(F_0 - F)/(1-f_{\rm sub})`$(参考)です。(c) hide2 の 100〜160 s の粒径階ごとの流出の台帳と
 式 (31)・(32)。(d) 600 s の河床の変化の縦断(水路の 5 行の平均)。線が単一粒径、丸が 3 粒径階すべて 3 mm の混合です。
 
-![極限の一致と収支](figs/result_checks.png)
+![極限の一致と収支](figs/result_checks.webp)
 
 **図 3** (a) 粒径によらない極限での混合粒径の構成と相手の差の最大(青。差 0 は下端に描く)と、参考の地形の変化の最大(橙)。
 (b) 粒径階ごとの河床の台帳と浮遊砂の台帳の残差の最大。破線が許容です。
@@ -259,7 +259,7 @@ Run_MPI.sh は Run.sh を先に回して save_*_serial を作っておくと、�
 | param_*.txt | 43 の構成 |
 | record_susp.txt | susp・surt のプローブ 2 点 |
 | Check_bedmix.py | 判定 |
-| Fig.py | 図 1〜3(figs/setup.png・result_theory.png・result_checks.png) |
+| Fig.py | 図 1〜3(figs/setup.webp・result_theory.webp・result_checks.webp) |
 | result_*/、save_*/、screen_*.log | 計算の結果(save_*_serial は MPI の比較用の複製) |
 
 ## 関連文書

@@ -19,7 +19,7 @@ reduction-factor map is 1, 0.5 and 0 in every cell at 0, 1800 and 3600 s. Log.tx
 
 ## Setup
 
-![Setup: plan, cross-section and computation chain of the flat closed domain](figs/setup.png)
+![Setup: plan, cross-section and computation chain of the flat closed domain](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A flat closed domain of 21 × 21 cells; every cell has the same conditions.
 (b) Cross-section. At first there is 0.05 m of water on the surface and the subsurface is empty. The water enters the
@@ -128,7 +128,7 @@ the 4 printed decimals (half a quantum, 5e-5) plus a margin of 1e-9.
 
 ## Results
 
-![Results: storage time series and analytical solution, reduction factor and criterion values](figs/frost.png)
+![Results: storage time series and analytical solution, reduction factor and criterion values](figs/frost.webp)
 
 **Figure 2** Results. (a) Surface water, subsurface storage and total water of Log.txt (dots) and the discrete
 analytical solution (lines). (b) Reduction factor. The line is $`1 - FI/FI_{\mathrm{full}}`$, and the dots are the Ff

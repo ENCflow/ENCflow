@@ -19,7 +19,7 @@ change.
 
 ## Setup
 
-![Setup: plan, long section, and the layers and values of the 4 configurations](figs/setup.png)
+![Setup: plan, long section, and the layers and values of the 4 configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Every cell of a closed uniform slope starts with 5 cm of water. (b) Long section. Every row
 is the same; configurations b, c and d have a soil layer of thickness sd0 below the ground. (c) The layers and values of
@@ -193,7 +193,7 @@ N_{\texttt{(default)}} = 18
 
 ## Results
 
-![Results: number of default lines, and the long profile of groundwater storage at 900 s](figs/result.png)
+![Results: number of default lines, and the long profile of groundwater storage at 900 s](figs/result.webp)
 
 **Figure 2** (a) Number of "(default)" lines in `Screen.log`. Blue is the minimal-input run, orange the run with explicit
 defaults (0 lines), and the black vertical lines are the number of non-zero values written in `param_<tag>x.txt`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/splash の図: 地表流の出ない斜面の乾式斜面侵食(f_splash。凹地形増幅なし)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/splash.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/splash.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値と、地形のユーザールーチン slope_break(src/user_geoinfo.f90 の geoinfo_slope_break:
@@ -181,7 +181,7 @@ def setup():
     c.set_xlabel('x (m)')
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(c) 遷緩点のまわり。矢印は最急降下の向き', '(c) Around the slope break; arrows = steepest descent'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -271,7 +271,7 @@ def result():
     c.legend(loc='upper left')
     F.grid(c)
     c.set_title(T('(c) Log.txt の水の台帳(reference と照合)', '(c) Water ledger in Log.txt (compared with reference)'))
-    F.save(fig, 'splash.png')
+    F.save(fig, 'splash.webp')
     print('row-mean dz (mm): interior %.4f, break %.4f, flat %.4f; theory %.4f / %.4f / %.4f; row spread %.1e m'
           % (dzm[14] * 1e3, dzm[29] * 1e3, dzm[40] * 1e3, th[14] * 1e3, th[29] * 1e3, th[40] * 1e3, spread))
     print('exported solids predicted: initial slope %.6f m3, slope updated %.6f m3; sum of printed dz %.6f m3'

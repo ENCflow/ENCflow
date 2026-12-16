@@ -21,7 +21,7 @@ the depth of X changes by up to 0.14 m (touch) and up to 0.88 m (nowall).
 
 ## Setup
 
-![Setup: an east–west river X and a north–south river Y in a closed box of 41 × 41 cells. Y is split before and after the crossing and joined by a culvert. Longitudinal sections of the separation in the 4 configurations](figs/setup.png)
+![Setup: an east–west river X and a north–south river Y in a closed box of 41 × 41 cells. Y is split before and after the crossing and joined by a culvert. Longitudinal sections of the separation in the 4 configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of the whole domain (bank). The shade is the initial depth, the thick lines are the virtual levee
 walls (between channel cells and non-channel cells), and the dashed arrow is the culvert. (b) Close-up around the crossing:
@@ -191,7 +191,7 @@ N = 2 and 4 the inlet at j = 18 and the outlet at j = 24 fall in the bands of di
 
 ## Results
 
-![Results: levels on both sides of river Y, ledger target discharge and the law, residual of criterion 2, closure of the ledger](figs/result.png)
+![Results: levels on both sides of river Y, ledger target discharge and the law, residual of criterion 2, closure of the ledger](figs/result.webp)
 
 **Figure 2** Results of dem (bank is identical). (a) Levels at the representative cells (lines) and the mean levels of the
 two sides of Y from the fields H (markers). The black lines are the two-tank ODE, the dotted line the equilibrium 1.75 m.
@@ -228,7 +228,7 @@ lines. (c) Residual of criterion 2 (difference from the law ÷ target discharge)
   20 minutes (largest 0.33 at 54.0 minutes), and the residual reaches 0.98 times the tolerance at 47.0 minutes. On the later
   lines the criterion checks only as far as the printed digits allow.
 
-![Results: largest change of the depth of river X in the 4 configurations, and maps of the change of depth at 60 minutes](figs/result_leak.png)
+![Results: largest change of the depth of river X in the 4 configurations, and maps of the change of depth at 60 minutes](figs/result_leak.webp)
 
 **Figure 3** Change of the depth of river X. (a) Largest change of the depth of X, $`\max \lvert h - 2 \rvert`$, in each field H.
 The grey area is the pass region of criterion 1' (above 0.1 m). (b)–(d) Change of depth from the start at 60 minutes (blue =

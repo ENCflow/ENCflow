@@ -18,7 +18,7 @@ and the concentration does not leave the range 0–100 mg/L.
 
 ## Setup
 
-![Setup: channels of configurations A and B, how the front spreading is measured, shares entering a receiver](figs/setup.png)
+![Setup: channels of configurations A and B, how the front spreading is measured, shares entering a receiver](figs/setup.webp)
 
 **Figure 1** Setup. (a) Configuration A. Clean water flows from the north end into a north–south channel filled with water of
 100 mg/L, and the spreading of the clean-water front as it moves downstream is measured. (b) Configuration B. In a 610 m wide
@@ -203,7 +203,7 @@ from 10 to 90 minutes satisfies:
 
 ## Results
 
-![Results: fronts, ratios to the theory, transverse variance, MUSCL ratios](figs/tracer.png)
+![Results: fronts, ratios to the theory, transverse variance, MUSCL ratios](figs/tracer.webp)
 
 **Figure 2** (a) Fronts of configuration A (Δ 10 m, dt 1 s) at 30, 60 and 90 minutes. The dashed lines are the erfc shape drawn
 with the measured velocity and the theoretical $`D`$. (b) Ratio of the first-order diffusion coefficient to the theory. The grey

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """test/debris の図: 土石流の侵食・堆積の保存則と活性、斜面等流の平衡濃度、不飽和床の侵食速度。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png(構成 1〜4・8 の縦断)・
-                          figs/map.png(構成 1 の分布)・figs/ledger.png(構成 1〜6・8 の判定の値)・
-                          figs/eq.png(構成 7・10 の平衡濃度)・figs/rate.png(構成 9 の侵食速度)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(構成 1〜4・8 の縦断)・
+                          figs/map.webp(構成 1 の分布)・figs/ledger.webp(構成 1〜6・8 の判定の値)・
+                          figs/eq.webp(構成 7・10 の平衡濃度)・figs/rate.webp(構成 9 の侵食速度)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(Check_debris.py・make_fluv.py・make_eq.py・make_tk.py・sd_gw.txt・param*.txt)から描く。
@@ -279,7 +279,7 @@ def setup():
            T('灰色の列は両隣の水路より %.0f m 高い乾いた地盤(縦横の縮尺は異なる)' % me.BANK,
              'grey columns: dry ground %.0f m above the neighbouring channels (axes not to scale)' % me.BANK),
            transform=d.transAxes, ha='left', va='top', fontsize=7.2)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 構成 1〜4・8 の縦断
@@ -330,7 +330,7 @@ def profile(res):
     ax[1].set_xlim(0, xmax)
     ax[1].set_title(T('(b) 流動中の土砂(20 行の平均。1e-7 cm 未満は下端に描く)',
                       '(b) Sediment in the flow (mean of the 20 rows; below 1e-7 cm drawn at the bottom)'))
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
 
 
 def mapfig(res):
@@ -349,7 +349,7 @@ def mapfig(res):
         a.set_xlabel('x (m)')
         a.set_ylabel(T('y(北の辺から)(m)', 'y from the north edge (m)'))
         a.set_title(ttl)
-    F.save(fig, 'map.png')
+    F.save(fig, 'map.webp')
 
 
 # ---------------------------------------------------------------- 構成 1〜6・8 の判定の値
@@ -409,7 +409,7 @@ def ledger(res):
     b.legend(loc='upper left', fontsize=7.0, frameon=True, facecolor='white', edgecolor='none', framealpha=0.85)
     b.set_title(T('(b) 活性(判定 (3)(5)(6))', '(b) Activity (checks (3), (5), (6))'))
     F.grid(b, axis='y')
-    F.save(fig, 'ledger.png')
+    F.save(fig, 'ledger.webp')
 
 
 # ---------------------------------------------------------------- 構成 7・10
@@ -542,7 +542,7 @@ def eqfig():
     b.set_title(T('(b) 構成 7: 流下方向の濃度のずれ(灰色 = 許容の範囲)',
                   '(b) Config 7: deviation along the channel (grey = accepted range)'))
     F.grid(b, axis='y')
-    F.save(fig, 'eq.png')
+    F.save(fig, 'eq.webp')
 
 
 # ---------------------------------------------------------------- 構成 9
@@ -613,7 +613,7 @@ def ratefig():
     b.legend(loc='upper left', fontsize=6.8, ncol=2)
     b.set_title(T('(b) 判定: 差と許容(灰色)', '(b) Check: difference and limit (grey)'))
     F.grid(b)
-    F.save(fig, 'rate.png')
+    F.save(fig, 'rate.webp')
 
 
 def main():

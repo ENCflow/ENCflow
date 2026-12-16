@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bedmix の図: 混合粒径(f_bedmix)の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_theory.png・figs/result_checks.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_theory.webp・figs/result_checks.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(save_*/state.dat・geomorph_*.dat、result_*/ の
@@ -264,7 +264,7 @@ def setup():
     d.set_xlabel(T('x (m)  ― 80 × 40 セル、Δx = 2.5 m', 'x (m)  ― 80 × 40 cells, Δx = 2.5 m'))
     d.set_ylabel(T('北端から (m)', 'from north (m)'))
     d.set_title(T('(d) 海浜(沿岸漂砂。土層厚 10 m)', '(d) Beach (longshore transport; soil 10 m)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_theory(V):
@@ -356,7 +356,7 @@ def result_theory(V):
     d.legend(loc='lower left', fontsize=7, ncol=1)
     F.grid(d)
     fig.tight_layout()
-    F.save(fig, 'result_theory.png')
+    F.save(fig, 'result_theory.webp')
 
 
 def result_checks(V):
@@ -394,7 +394,7 @@ def result_checks(V):
     b.legend(loc='upper left', fontsize=7)
     F.grid(b, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

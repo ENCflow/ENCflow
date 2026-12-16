@@ -13,7 +13,7 @@
 
 ## 構成
 
-![配置図: 遷緩点のある斜面の縦断と水平層理、平面の列クラス](figs/setup.png)
+![配置図: 遷緩点のある斜面の縦断と水平層理、平面の列クラス](figs/setup.webp)
 
 **図 1** 配置。(a) 縦断(y 方向に一様)。地形はユーザールーチン `slope_break`(勾配 0.4 の斜面が x = 30 m で平坦に
 つながる)で、地盤の色は地表標高で決まる層です。一様降雨は Green-Ampt の浸透能(72 mm/h)より弱いので全量が浸透し、
@@ -103,7 +103,7 @@ $`f \times (0.6 + 1.2)`$ mm、遷緩点の列は 0.6 + 0.6 = 1.2 mm、平坦部�
 
 ## 結果
 
-![結果: 侵食深の縦断と解析解の内訳](figs/result.png)
+![結果: 侵食深の縦断と解析解の内訳](figs/result.webp)
 
 **図 2** (a) 侵食深の縦断(12 行の平均の印字値)と解析解。背景の色は図 1 (b) の列クラスです。判定の許容(±1e-6 m)は
 点の大きさよりずっと小さいので描いていません。(b) 解析解の雨滴項とリル項の内訳と、列クラスごとの計算の平均。
@@ -145,7 +145,7 @@ make
 ./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較し、解析解と照合
 ./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較し、解析解と照合
 python3 Check_analytic.py  # 解析解との照合だけを回し直す
-python3 Fig.py             # figs/setup.png・result.png(引数 en で en/figs/ に英語版)
+python3 Fig.py             # figs/setup.webp・result.webp(引数 en で en/figs/ に英語版)
 ```
 
 ./Run.sh・./Run_MPI.sh は、Log.txt の回帰が PASS したあとに `Check_analytic.py` を回し、列クラスごとの表と

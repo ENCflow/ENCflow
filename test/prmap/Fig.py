@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/prmap の図: 降雨分布の時間の単位・流出率・出力 Pr・保存と再開・時刻の欄の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(水深・出力 Pr・再開)・
-                          figs/result_time.png(時刻の欄)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(水深・出力 Pr・再開)・
+                          figs/result_time.webp(時刻の欄)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_<構成>.txt・data_prmap/)から描く。結果図は ./Run.sh の結果(result_<構成>/ の
@@ -254,7 +254,7 @@ def setup():
     d.set_yticks([])
     d.spines['left'].set_visible(False)
     d.set_xlabel(T('時刻 (s)', 'time (s)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -397,7 +397,7 @@ def result():
     d.set_ylabel('S (mm)')
     F.grid(d)
     d.legend(loc='upper left', fontsize=7)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def result_time():
@@ -478,7 +478,7 @@ def result_time():
     F.note(tb, 0.02, -0.55, T('\u2423 は空白。どの行も 12 文字(Check_prmap.py の ctime と一致)',
                                '\u2423 is a blank; every row is 12 characters (matches ctime in Check_prmap.py)'),
            va='top', fontsize=7)
-    F.save(fig, 'result_time.png')
+    F.save(fig, 'result_time.webp')
 
 
 if __name__ == '__main__':

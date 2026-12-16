@@ -13,7 +13,7 @@ digit, and S matches the water balance to the printed digits. Interception is de
 
 ## Setup
 
-![Setup: grid and interception map, interception ratio along the columns, rain](figs/setup.png)
+![Setup: grid and interception map, interception ratio along the columns, rain](figs/setup.webp)
 
 **Figure 1** Setup. (a) The whole grid and the map of the interception ratio α (lighter outside the basin). The dashed
 box is the allocated extent of the band arrays; its origin is (76, 14). (b) Interception ratio along the columns: α of
@@ -134,7 +134,7 @@ the same water-balance judgement.
 
 ## Results
 
-![Results: storage and effective rain, residual of the water balance, largest depth, largest unit discharge](figs/result.png)
+![Results: storage and effective rain, residual of the water balance, largest depth, largest unit discharge](figs/result.webp)
 
 **Figure 2** (a) Domain-mean storage S. Open circles are the reference, dots the run. The solid line is the water
 balance with the correct α, the dashed line the water balance with a shifted map. (b) The difference between S and the

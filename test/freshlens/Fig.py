@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """test/freshlens の図: 島の定常の淡水レンズと Dupuit–Ghyben–Herzberg の厳密解。
 
-  python3 Fig.py        → figs/setup.png(島の平面・初めの状態の断面・レンズの模式)、
-                          figs/freshlens.png(放流ポテンシャルの当てはめと断面)、
-                          figs/freshlens_detail.png(地下水位・淡水が底まで届く範囲・収束の次数・塩水の体積)
+  python3 Fig.py        → figs/setup.webp(島の平面・初めの状態の断面・レンズの模式)、
+                          figs/freshlens.webp(放流ポテンシャルの当てはめと断面)、
+                          figs/freshlens_detail.webp(地下水位・淡水が底まで届く範囲・収束の次数・塩水の体積)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(make_input.py が書く data_freshlens/ の海域マスク。なければ make_input.py を走らせる)と param_*.txt の
@@ -297,7 +297,7 @@ def setup():
                Patch(fc=OUTSIDE, ec=F.GRID, label=T('領域の外(沖の海)', 'outside the domain (open sea)')),
                Line2D([], [], color=F.THEORY, lw=1.2, label=T('島の輪郭(実線)', 'island outline (solid)'))]
     fig.legend(handles=handles, loc='lower center', ncol=3, bbox_to_anchor=(0.5, -0.01), fontsize=8)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def section(ax, d, title, Cc):
@@ -394,7 +394,7 @@ def lens(R):
             bbox=dict(fc=FRESH, ec='none', pad=0.5))
     F.label(d, 1.62, 0.27, T('塩水のくさび', 'salt wedge'), ha='center', va='center', fontsize=7.5)
     d.annotate('', xy=(2.07, 0.12), xytext=(1.85, 0.24), arrowprops=dict(arrowstyle='-', color=F.TEXT2, lw=0.8))
-    F.save(fig, 'freshlens.png')
+    F.save(fig, 'freshlens.webp')
 
 
 def detail(R):
@@ -496,7 +496,7 @@ def detail(R):
     h.set_title(T('(d) 地下の塩水の体積が落ち着くまで', '(d) Settling of the subsurface salt volume'))
     h.legend(loc='upper right', fontsize=7.5)
     F.grid(h)
-    F.save(fig, 'freshlens_detail.png')
+    F.save(fig, 'freshlens_detail.webp')
 
 
 if __name__ == '__main__':

@@ -13,7 +13,7 @@ $`\tilde\kappa = \kappa/(1 + \kappa/\kappa_s)`$ に置き換える**飽和形** 
 
 ## 構成
 
-![配置図: 放物線の谷の横断と平面、端の列のセルの 9 点の近傍](figs/setup.png)
+![配置図: 放物線の谷の横断と平面、端の列のセルの 9 点の近傍](figs/setup.webp)
 
 **図 1** 配置。(a) 横断(x 方向に一様)。地形はユーザールーチン `parabolic_trough` の $`z = a\,y'^2`$ で、一様降雨は
 Green-Ampt の浸透能(72 mm/h)より弱いので全量が浸透し、地表は常に乾いています(h = 0)。橙の 2 行は境界行です。
@@ -127,7 +127,7 @@ $`\Phi_A = 1 + c_a\kappa = 2.0`$ で 1.2 mm です。どちらも出力の印字
 
 ## 結果
 
-![結果: 侵食深の横断、増幅と曲率、縦断の拡大](figs/result.png)
+![結果: 侵食深の横断、増幅と曲率、縦断の拡大](figs/result.webp)
 
 **図 2** (a) 中央の列(i = 10)の侵食深の横断。内部行は解析解 0.9 mm、境界行は増幅のない 0.6 mm で、飽和がなければ
 1.2 mm(破線)です。(b) 増幅 $`\Phi_A`$ と曲率。計算の点は侵食深を $`P k_r T_{geo}`$ で割った値で、飽和の曲線に
@@ -173,7 +173,7 @@ make
 ./Run.sh                   # 1 スレッドで CPU 約 1 秒。Log.txt を reference と比較し、解析解と照合
 ./Run_MPI.sh 2             # MPI。逐次の reference と ULP = 0 で比較し、解析解と照合
 python3 Check_analytic.py  # 解析解との照合だけを回し直す
-python3 Fig.py             # figs/setup.png・result.png(引数 en で en/figs/ に英語版)
+python3 Fig.py             # figs/setup.webp・result.webp(引数 en で en/figs/ に英語版)
 ```
 
 ./Run.sh・./Run_MPI.sh は、Log.txt の回帰が PASS したあとに `Check_analytic.py` を回し、PASS/FAIL を表示します。

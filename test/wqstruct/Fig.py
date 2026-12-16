@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wqstruct の図: 16 の閉じた区画を結ぶ構造物・取水と、水と一緒に運ばれる水質の物質。
 
-  python3 Fig.py        → figs/setup.png(param.txt の配置)・figs/setup_gw.png(param_gw.txt の配置)・
-                          figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(param.txt の配置)・figs/setup_gw.webp(param_gw.txt の配置)・
+                          figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・param_gw.txt の構造物と取水、data_wqstruct/ の地盤高・初期水深・空隙率・
@@ -278,7 +278,7 @@ def setup():
     c.set_xlabel(T('j(南へ。i = %d の列)' % ic, 'j (southward; column i = %d)' % ic))
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(b) 縦断(i = %d)' % ic, '(b) Section (i = %d)' % ic))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def setup_gw():
@@ -351,7 +351,7 @@ def setup_gw():
     d.set_xlabel(T('i(j = %d の行)' % jr, 'i (row j = %d)' % jr))
     d.set_ylabel(T('標高 (m)', 'elevation (m)'))
     d.set_title(T('(b) 横断(j = %d。地下は模式)' % jr, '(b) Section (j = %d; subsurface schematic)' % jr))
-    F.save(fig, 'setup_gw.png')
+    F.save(fig, 'setup_gw.webp')
 
 
 # ---------------------------------------------------------------- 結果
@@ -549,7 +549,7 @@ def result():
              labels=[T('許容(行ごと)', 'tolerance (per row)'), 'param.txt', 'param_gw.txt'],
              loc='upper left', bbox_to_anchor=(0.0, -0.2), ncol=3)
     F.grid(d, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -18,7 +18,7 @@ the Voellmy law with the defaults (7.7 %) and smallest for water (2.0 %).
 
 ## Setup
 
-![Setup: plan of the three orientations, cross-section, long section, exact solution at the thalweg](figs/setup.png)
+![Setup: plan of the three orientations, cross-section, long section, exact solution at the thalweg](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The thalweg is rotated by 0°, 22.5° and 45° from the x axis of the grid (the coloured
 bands are the flow at t = 0). The hatched frames are the windows where the discharge is taken (at 20 s), and the
@@ -140,14 +140,14 @@ developer.md §172.2). There is no reference.
 
 ## Results
 
-![Results: cross-channel velocity profile at 20 s and the exact solution](figs/vchannel.png)
+![Results: cross-channel velocity profile at 20 s and the exact solution](figs/vchannel.webp)
 
 **Figure 2** Cross-channel profile of the along-thalweg velocity at 20 s (5 m wide averages weighted by flow depth).
 Lines are the exact solution, markers the computation (three orientations; the legend gives the discharge ratio
 $`R_Q`$ in brackets). (a) Voellmy law, default. (b) Voellmy
 law, `f_opening_dynamic = 0`. (c) Water, default.
 
-![Results: values of the criteria and their tolerances](figs/result.png)
+![Results: values of the criteria and their tolerances](figs/result.webp)
 
 **Figure 3** Values of the criteria. Grey bands are the tolerances. (1) Frictionless velocity ratio. (2) Discharge
 ratio with 4 neighbours at 0°. (3)–(5) Discharge ratios. The rightmost panel is the spread over orientations

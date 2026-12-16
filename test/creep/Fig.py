@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/creep の図: ガウス丘の斜面クリープ(線形拡散)と深さ依存クリープ(creep_hstar)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png(線形拡散の結果)・
-                          figs/result_hstar.png(深さ依存クリープの結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(線形拡散の結果)・
+                          figs/result_hstar.webp(深さ依存クリープの結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param*.txt の値と、検定(Check_analytic.py・Check_hstar.py)の定数から描く。結果図は
@@ -276,7 +276,7 @@ def setup():
            transform=d.transAxes, ha='left', va='bottom')
     d.axis('off')
     d.set_title(T('(d) 6 つの構成(初期地形は同じ)', '(d) The six configurations (same initial hill)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def profile():
@@ -397,7 +397,7 @@ def profile():
     d.legend(loc='center left', bbox_to_anchor=(0.0, 0.64))
     F.grid(d, axis='y')
     fig.tight_layout()
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
 
 
 def result_hstar():
@@ -477,7 +477,7 @@ def result_hstar():
     b.legend(loc='upper center', bbox_to_anchor=(0.5, 0.98), fontsize=7)
     F.grid(b, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result_hstar.png')
+    F.save(fig, 'result_hstar.webp')
 
 
 if __name__ == '__main__':

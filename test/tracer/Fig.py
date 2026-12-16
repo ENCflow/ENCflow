@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/tracer の図: スカラー輸送(1 次風上と MUSCL)の数値拡散。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/tracer.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/tracer.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と make_init.py の勾配)から描く。結果図は ./Run.sh の結果(result*)を読み、
@@ -224,7 +224,7 @@ def setup():
     d.set_aspect('equal')
     d.axis('off')
     d.set_title(T('(d) 1 次風上で受け手(●)へ入る割合', '(d) Shares entering the receiver (●), 1st-order upwind'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -341,7 +341,7 @@ def result():
     d.set_title(T('(d) MUSCL の数値拡散(1 次風上との比)', '(d) Numerical diffusion of MUSCL (ratio to 1st order)'))
     d.legend(loc='upper right', fontsize=7.5)
     F.grid(d, axis='y')
-    F.save(fig, 'tracer.png')
+    F.save(fig, 'tracer.webp')
 
 
 if __name__ == '__main__':

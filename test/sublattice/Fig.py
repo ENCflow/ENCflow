@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sublattice の図: 無摩擦の閉じた水槽の 1 セル渦と、斜め副格子(市松)モードの減衰。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値(領域・格子・水深)と Check_sublattice.py の V0(user_initial.f90 の gyre_* と同じ)から
@@ -202,7 +202,7 @@ def setup():
     c.legend(loc='upper center', bbox_to_anchor=(0.54, 1.0), ncol=3, columnspacing=0.6, handlelength=1.3,
              fontsize=7.5)
     c.set_title(T('(c) 中央の列の初期流速(係数 a_sm, a_alt)', '(c) Initial u on the middle column (a_sm, a_alt)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -287,7 +287,7 @@ def result(data):
     if len(present) < 3:
         F.note(a, 59, 0.45, T('スキーム 1・2 は ./Run.sh -s の結果があるとき', 'schemes 1 and 2: with ./Run.sh -s'),
                ha='right', va='top')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def report(data):

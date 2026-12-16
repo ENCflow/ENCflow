@@ -21,7 +21,7 @@ independent of the rule.
 
 ## Setup
 
-![Setup: plan, longitudinal section, sketch of the edge into the wall](figs/setup.png)
+![Setup: plan, longitudinal section, sketch of the edge into the wall](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A strip of 3 columns × 18 rows elongated north–south; the northern 2 rows are sea. The
 checks use the middle column, and the marked cell is the cell next to the wall. (b) Longitudinal section (middle column)
@@ -188,7 +188,7 @@ Runge) are byte-identical.
 
 ## Results
 
-![Results: sections after 1.5 years, salt surface next to the wall, spread of Φs, remaining salt](figs/gwsill.png)
+![Results: sections after 1.5 years, salt surface next to the wall, spread of Φs, remaining salt](figs/gwsill.webp)
 
 **Figure 2** (a)(b) Longitudinal sections after 1.5 years (elevation −6 to +1 m). (c) Time series of the salt surface
 minus the crest in the cell next to the wall. The grey band is the tolerance of criteria 1 and 2, and the dashed line is

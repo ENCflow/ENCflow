@@ -19,7 +19,7 @@ surf zone, and the total sediment in a closed basin is conserved to 8.3e-14 of t
 
 ## Setup
 
-![Layout: plan and section of the beach, plans of the stirring and bed load configurations](figs/setup.png)
+![Layout: plan and section of the beach, plans of the stirring and bed load configurations](figs/setup.webp)
 
 **Figure 1** Layout. (a) Plan of the beach (vertical scale ×3). On the same beach as the base of test/wfcurrent, random waves
 enter from the west heading 20° north of east and drive a northward longshore current that carries the sand north. The north and
@@ -250,20 +250,20 @@ transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_
 
 ## Results
 
-![Results: stirred concentration, bed load, onshore velocity, near-bed turbulence and their differences from the assembled formulas](figs/result_formula.png)
+![Results: stirred concentration, bed load, onshore velocity, near-bed turbulence and their differences from the assembled formulas](figs/result_formula.webp)
 
 **Figure 2** Comparison with the assembled formulas (top) and the differences (bottom; log axis, grey band = tolerance). (a)(e)
 Concentration of stir in time and the relative difference of the final concentration. (b)(f) Bed load of bed (dashed: MPM for the
 current alone) and its relative difference. (c)(g) Onshore velocity of the base and its relative difference. (d)(h) Near-bed
 turbulence of turb and the differences of Wkb and Wu (relative to the maximum; 0 drawn at the bottom).
 
-![Results: cross-shore distribution of longshore transport, total against CERC, cross-shore transport, bed change](figs/result_beach.png)
+![Results: cross-shore distribution of longshore transport, total against CERC, cross-shore transport, bed change](figs/result_beach.webp)
 
 **Figure 3** Central row of the beach (base). (a) Cross-shore distribution of the northward longshore transport (pale yellow:
 surf zone; grey band: offshore tolerance ±5 %). (b) Total longshore transport against CERC and the ratio with turbulence (grey
 bands: tolerances). (c) Cross-shore transport (onshore positive). (d) Bed change in 1 h.
 
-![Results: cross-shore transport and bed change under high and low waves](figs/result_shore.png)
+![Results: cross-shore transport and bed change under high and low waves](figs/result_shore.webp)
 
 **Figure 4** Cross-shore transport of (a) storm and (b) calm (pale yellow: checked range; the vertical units differ). (c) Bed change
 in 30 min (not checked).

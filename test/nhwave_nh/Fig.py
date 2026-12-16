@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/nhwave_nh の図: 閉じた正方水槽の定在波に 1 層の非静水圧補正を掛ける。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 水槽・初期水位・プローブ・周期の測り方・理論の周期は test/nhwave と共通なので、../nhwave/Fig.py(と
@@ -137,7 +137,7 @@ def setup():
     for ax in (b, d1, d2):
         box = ax.get_position()
         ax.set_title(ax.get_title(loc='left'), y=(ya - box.y0) / box.height, fontsize=ax.title.get_fontsize())
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -229,7 +229,7 @@ def result():
                ha='center', va='center', transform=e.transAxes)
     else:
         W.log_panel(e, worst, T('(e) Log.txt と reference の差(%d 行)' % nrun, '(e) Log.txt vs reference (%d rows)' % nrun))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     last = t1 > float(P['tt']) - T1
     print('P1 T = %.4f s, P2 T = %.4f s; theory nh_plane %.4f nh_wall %.4f nh_cont %.4f exact %.4f'
           % (T1, T2, TH['nh_plane'], TH['nh_wall'], TH['nh_cont'], TH['exact']))

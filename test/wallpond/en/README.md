@@ -18,7 +18,7 @@ with a dry landside is within 0.1 % of the Manning normal depth.
 
 ## Setup
 
-![Setup: plan of the channel along the grid and cross-sections of the ways to represent the landside](figs/setup.png)
+![Setup: plan of the channel along the grid and cross-sections of the ways to represent the landside](figs/setup.webp)
 
 **Figure 1** Setup (straight channel along the grid). (a) Plan of `ax2`. A landside 300 m wide lies on both sides of the
 two channel rows, and the edges between them are virtual wall faces (thick lines). The discharge is given by the inflow
@@ -26,7 +26,7 @@ section at the west end, and the level of the normal depth is prescribed at the 
 mid-reach (heights from the bed). Landside not computed (b), dry (c), a pond 1.5 m deep (d), a resolved one-cell levee
 instead of the virtual wall face (e), a one-cell subgrid channel (f), seawalls (g).
 
-![Setup: plans of the oblique channels and close-ups of the steps](figs/setup_shapes.png)
+![Setup: plans of the oblique channels and close-ups of the steps](figs/setup_shapes.webp)
 
 **Figure 2** Oblique channels. (a) `dg1`: a 45° straight line represented by a four-connected one-cell staircase. (b)
 `ob2`: a 26.6° straight line 200 m wide represented by a band thickened so that adjacent columns share two rows at each
@@ -171,7 +171,7 @@ reach (40–60 % of the columns).
 
 ## Results
 
-![Results: differences of the channel level, pond levels, steadiness and normal depth](figs/result.png)
+![Results: differences of the channel level, pond levels, steadiness and normal depth](figs/result.webp)
 
 **Figure 3** (a) Largest difference in level over the channel cells, items 1 and 2. (b) Item 3: largest difference of
 the level of the pond cells from the initial level (circles) and largest change from 2 to 3 hours (squares). (c) Item 4:

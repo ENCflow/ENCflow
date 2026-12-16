@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wetbank の図: 雨で濡れた河岸と、格子に斜めのラスタ河道の水深。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_shapes.png(配置)・figs/result.png・figs/result_profile.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_shapes.webp(配置)・figs/result.webp・figs/result_profile.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は ./Run.sh(make_init.py)が作る地形 d_<形>/(z・mask・rw・s・info)と make_init.py の定数から描く。結果図は
@@ -97,7 +97,7 @@ def setup():
 
     # (c) 横断の模式
     draw_xsec(c, info)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def M_inflow(geo):
@@ -207,7 +207,7 @@ def setup_shapes():
     F.note(axs[2, 0], 0.0, -0.08, T('水色: 河道のセル、灰: 河岸、破線: 中心線。どの図も 900 m × 520 m(同じ縮尺)',
                                     'blue: channel cells, grey: banks, dashed: centreline; every panel is 900 m × 520 m (same scale)'),
            transform=axs[2, 0].transAxes, ha='left', va='top', color=F.TEXT)
-    F.save(fig, 'setup_shapes.png')
+    F.save(fig, 'setup_shapes.webp')
 
 
 # ---------------------------------------------------------------- 結果
@@ -264,7 +264,7 @@ def result(res):
     ax.legend(loc='lower right', fontsize=7)
     axs[0].set_yticks(y)
     axs[0].set_yticklabels([geo_label(*r['g']) for r in res], fontsize=8)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def result_profile():
@@ -313,7 +313,7 @@ def result_profile():
     F.note(axs[0], 0.55, 0.45, T('移動平均の窓: 段の周期 Δx/sin θ の 4 倍(%.0f m)' % win,
                                  'running-mean window: 4 × the step\nperiod Δx/sin θ (%.0f m)' % win),
            transform=axs[0].transAxes, ha='center', va='center', color=F.TEXT)
-    F.save(fig, 'result_profile.png')
+    F.save(fig, 'result_profile.webp')
 
 
 if __name__ == '__main__':

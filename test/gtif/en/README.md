@@ -19,7 +19,7 @@ georeference tags as written (a check not in Run.sh).
 
 ## Setup
 
-![Setup: strips and tiles of the read assets, pixel types and compressions of the files read, what is compared with what](figs/setup.png)
+![Setup: strips and tiles of the read assets, pixel types and compressions of the files read, what is compared with what](figs/setup.webp)
 
 **Figure 1** Setup. (a)(b) The image of the read assets in data_gtif/ (a 60 × 48 cutout of the test/chichibu
 100 m elevation) and how it is split into strips and tiles. Strips hold 34 rows for f32 (17 rows for f64; one
@@ -178,7 +178,7 @@ from the calls in `test_gtif_reader.f90`. None of these enter the pass or fail o
 
 ## Results
 
-![Results: the 6 written files read back in Python and drawn in the coordinates of their georeference](figs/result.png)
+![Results: the 6 written files read back in Python and drawn in the coordinates of their georeference](figs/result.webp)
 
 **Figure 2** Results (a check not in Run.sh). The 6 written files read with the reader of `Fig.py` and drawn in
 the coordinates of their georeference tags. (a)(b) `wrk_d2451_real.tif` (EPSG:2451; km) and `wrk_d4326_real.tif`

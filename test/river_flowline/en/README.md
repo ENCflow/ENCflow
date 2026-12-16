@@ -18,7 +18,7 @@ as the stored one; it does not compare the flow lines with other data on where t
 
 ## Setup
 
-![Setup: elevation and original channel mask of the Chichibu 100 m grid, zoom on the flow lines and the re-mapping classes, what is compared with what](figs/setup.png)
+![Setup: elevation and original channel mask of the Chichibu 100 m grid, zoom on the flow lines and the re-mapping classes, what is compared with what](figs/setup.webp)
 
 **Figure 1** Setup. (a) Elevation in the basin of the Chichibu 100 m grid (560 × 300 cells) and the original
 channel mask (9,582 cells). The black dot is the end point of the flow lines (the outlet); the box is the area of
@@ -148,7 +148,7 @@ fail of `Run.sh`.
 
 ## Results
 
-![Results: breakdown per grid, map of the 100 m re-mapping classes, distribution of the height of removed cells, the 200 m second pass](figs/result.png)
+![Results: breakdown per grid, map of the 100 m re-mapping classes, distribution of the height of removed cells, the 200 m second pass](figs/result.webp)
 
 **Figure 2** Results. (a) Breakdown per grid. The number of cells of the original channel mask is 100 %; the
 left bar is the original mask (cells on the flow lines + removed cells), the right bar the re-mapped mask (cells

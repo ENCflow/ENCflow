@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/stageside の図: 境界として与えたセルの列(水位規定セル・湧き出し)から流れ出す水と、側方 Neumann の辺。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は設定(param_s3.txt・param_q3.txt)と検定(Check_stageside.py)の定数・河床の式から描く(make_stageside.py は
@@ -148,7 +148,7 @@ def setup():
     c.set_title(T('(c) 北東の角の拡大: 境界面も内部の面と同じ式で、\n辺の外の位置は鏡像のセルを読む(与えたセルの印も)',
                   '(c) North-east corner: boundary faces use the same\nequations as interior faces, reading the mirror cell\n'
                   'outside the edge (including the given-cell flag)'), fontsize=9)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def load(c):
@@ -261,7 +261,7 @@ def result():
     for ax in cs:
         F.note(ax, 0.99, 0.02, T('0 は下端に描く', 'zeros drawn at the bottom'), transform=ax.transAxes, ha='right',
                va='bottom')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

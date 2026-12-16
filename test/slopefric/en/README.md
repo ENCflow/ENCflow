@@ -21,7 +21,7 @@ in that order.
 
 ## Setup
 
-![Setup: plans of the three directions, a section and the quantities of a layer on a slope](figs/setup.png)
+![Setup: plans of the three directions, a section and the quantities of a layer on a slope](figs/setup.webp)
 
 **Figure 1** Setup. (a)–(c) Plans (thin lines are contours, arrows the downslope direction). The upslope sides (west and
 south) are walls, the downslope sides (east, and north when φ > 0°) free outflow. The pale yellow area holds the cells of
@@ -166,7 +166,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: ratio to the uniform-flow depth, depth and discharge, telling the two formulas apart, onset of erosion](figs/result.png)
+![Results: ratio to the uniform-flow depth, depth and discharge, telling the two formulas apart, onset of erosion](figs/result.webp)
 
 **Figure 2** (a) $`h/h_{\mathrm{ana}}`$ of the 15 flow cases (dots are the means, lines the minimum to maximum). The grey band
 is the tolerance of the mean and the dashed lines the tolerance of each cell. (b) Depth and discharge of the evaluated cells

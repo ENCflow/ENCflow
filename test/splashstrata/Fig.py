@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/splashstrata の図: 水平層理(spl_strata)の侵食性倍率を掛けた乾式斜面侵食。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は ./Run.sh が書く初期の地盤高 result/Z0000.txt と param.txt の層理の表から描く。結果図は
@@ -134,7 +134,7 @@ def setup():
     b.axis('off')
     b.set_title(T('(b) 平面: 判定の列クラス(各列は 12 行の平均で判定。y を 2 倍に描く)',
                   '(b) Plan: column classes of the check (each column judged by its 12-row mean; y drawn 2×)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -182,7 +182,7 @@ def result():
     b.legend(loc='lower right', fontsize=7.5)
     F.grid(b, axis='x')
     b.set_title(T('(b) 解析解の内訳', '(b) Parts of the analytical value'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

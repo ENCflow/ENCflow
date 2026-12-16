@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/inflowadv の図: 区間流入の外縁セルに接するエッジの規則(f_inflow_edge = 2)の 4 つの判定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(result_<構成>/)を読み、検定
@@ -277,7 +277,7 @@ def setup():
     osc_panel(fig.add_subplot(gs[0, 1]))
     side_panel(fig.add_subplot(gs[0, 2]))
     steep_panel(fig.add_subplot(gs[1, :]))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -436,7 +436,7 @@ def result():
     e.set_title(T('(e) 判定 4: steep のフルード数', '(e) Item 4: Froude number in steep'), loc='left')
     e.legend(loc='upper right', fontsize=7)
     F.grid(e)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

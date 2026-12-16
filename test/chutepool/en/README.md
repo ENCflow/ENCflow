@@ -19,7 +19,7 @@ of critical flow minus the depth.
 
 ## Setup
 
-![Setup: plan, around the drop, inflow, profile of the main channel](figs/setup.png)
+![Setup: plan, around the drop, inflow, profile of the main channel](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of the area cut out from the terrain of test/chichibu. Blue outlines are cells of the
 channel mask, dots are probes, and the thick line is the transect in the pool. (b) Ground of the cells around the drop.
@@ -138,7 +138,7 @@ All three configurations pass (`=== chutepool verification PASS ===`).
 | c3 | 4,992.4 m³/s (−0.15 %) | 4 m³/s (80.7 min) | 0 | 0.00 m |
 | c4 | 4,993.6 m³/s (−0.13 %) | 1 m³/s (182.3 min) | 0 | 0.00 m |
 
-![Results: transect discharge, deviation, heads below the drop, profile of the water level](figs/result.png)
+![Results: transect discharge, deviation, heads below the drop, profile of the water level](figs/result.webp)
 
 **Figure 2** (a) Discharge at the transect in the pool and the discharge given at the upstream end. (b) Deviation of
 item 2; the grey band is the allowed range. (c) In the cell below the drop: the velocity head, the height counted by 3

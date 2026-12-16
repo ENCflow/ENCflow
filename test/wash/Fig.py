@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wash の図: 一様な雨と閉領域の段波の下の斜面浸食(雨滴侵食 + 面状侵食)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/wash.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/wash.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値(水の山の形は src/user_initial.f90 の initial_wave_hump)から描く。結果図は ./Run.sh の
@@ -122,7 +122,7 @@ def setup():
     c.set_ylim(-2.0, 6.2)
     c.axis('off')
     c.set_title(T('(c) セルの土砂のやり取り', '(c) Sediment exchange in a cell'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果
@@ -223,7 +223,7 @@ def result():
     d.set_xlabel(T('値(m・セル、m)', 'value (m·cell, m)'))
     d.set_title(T('(d) 判定の値。灰色が合格の範囲', '(d) Judged values; grey = pass region'))
     F.grid(d, 'x')
-    F.save(fig, 'wash.png')
+    F.save(fig, 'wash.webp')
     print('solids %.3e  co-update %.3e  max hs %.3e m  max|dz| %.3e m' % (vals['solids'], vals['ident'], vals['hs'],
                                                                          vals['dz']))
     print('far field hs %.7e  recursion %.7e (ratio-1 %.1e)  continuous %.7e (ratio-1 %.2e)'

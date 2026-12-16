@@ -19,7 +19,7 @@ infiltration). The concentration is not judged. The wet surface cells are at 99.
 
 ## Setup
 
-![Setup: slope with walls on all sides, soil layer, paths of the mass](figs/setup.png)
+![Setup: slope with walls on all sides, soil layer, paths of the mass](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Water 0.05 m deep at 100 mg/L is placed on every cell of a 40 × 20 cell slope (gradient 0.1 down to
 the east). (b) Long section. A soil layer 0.2 m thick lies below the ground surface. The surface water enters the soil layer at a
@@ -152,7 +152,7 @@ number of Log.txt in item 1.
 
 ## Results
 
-![Results: stored mass, cumulative transfers, quantities judged, concentration of the ponded water](figs/gwseep.png)
+![Results: stored mass, cumulative transfers, quantities judged, concentration of the ponded water](figs/gwseep.webp)
 
 **Figure 2** (a) Stored mass in the base configuration. ◇ is cumulative infiltration − cumulative seepage, □ the sum of surface
 and groundwater. (b) Cumulative infiltration and seepage (R = 1e12 up to 30 min; × is its groundwater mass). (c) The quantities

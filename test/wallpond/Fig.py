@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wallpond の図: 河道の堤防・海岸堤防の仮想壁面の向こうの湛水と、壁の手前の河道の水位。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_shapes.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_shapes.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作るスクリプト(make_wallpond.py)の形の関数と定数から描く(ファイルは書かない)。結果図は ./Run.sh の
@@ -195,7 +195,7 @@ def setup():
             F.label(ax, 400, 5.2, T('海側マスクの帯\n(fn_seaside)', 'sea-side strip\n(fn_seaside)'), ha='center',
                     va='center')
             F.note(ax, 150, pond + 0.3, T('sdry は乾く', 'dry in sdry'), ha='center', va='bottom', color=F.TEXT)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def step_zoom(ax, kind, dx, i0, j0, n, title, face, donor, arrows):
@@ -295,7 +295,7 @@ def setup_shapes():
     F.note(d, nz / 2, -0.25, T('淡い水色: wet の構成の池(水深 1.5 m)。濃い水色: 河道',
                                'pale blue: the pond in the wet runs (1.5 m deep); blue: channel'),
            ha='center', va='top', color=F.TEXT)
-    F.save(fig, 'setup_shapes.png')
+    F.save(fig, 'setup_shapes.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -420,7 +420,7 @@ def result():
                   'over the yellow 40–60 %)'), fontsize=9)
     F.grid(d)
     d.legend(loc='lower left', fontsize=7, ncol=2)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

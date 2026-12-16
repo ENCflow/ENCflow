@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/berode の図: 側岸侵食(f_berode)と、定着・崩落土塊との結合。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と param の値から描く。結果図は ./Run.sh の結果
@@ -155,7 +155,7 @@ def setup():
     c.spines['bottom'].set_visible(False)
     c.set_ylabel(T('水路の河床からの高さ (m)', 'height above the channel bed (m)'))
     c.set_title(T('(c) 横断(x = 15.5 m の北の河岸寄り)と河岸面', '(c) Cross-section near the north bank (x = 15.5 m)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -258,7 +258,7 @@ def result():
     d.set_title(T('(d) 脚部の崖錐(60 s 後。水路の北端の行)', '(d) Talus at the toe (after 60 s, north channel row)'))
     d.legend(loc='upper center', fontsize=7.5)
     F.grid(d)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

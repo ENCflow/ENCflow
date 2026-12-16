@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bankface の図: 乾いた河岸をもつ水路のダム破壊流で、河岸面の掃流遮断と供給量制限を確かめる検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は make_init.py の定数(地形・初期水深)と param*.txt の値から描く。結果図は ./Run.sh の結果を読む:
@@ -278,7 +278,7 @@ def setup():
              'Dry-cell depth threshold dd = %g m (default).'
              % (D50 * 1e3, TAUC, POR, SG, RN, DZMAX, DT, TT, DD)),
            ha='left', va='top', fontsize=8, linespacing=1.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -432,7 +432,7 @@ def result():
     f.set_title(T('(f) 判定の値(灰色が合格の範囲)', '(f) Judged values (grey: pass range)'))
     f.legend(loc='upper left', fontsize=7)
     F.grid(f, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@ encflow の計算は回しません。画素型・圧縮・予測子・strip と
 
 ## 構成
 
-![配置図: 読みの資産の strip と tile の分け方、読むファイルの画素型と圧縮の組み合わせ、何を何と比べるか](figs/setup.png)
+![配置図: 読みの資産の strip と tile の分け方、読むファイルの画素型と圧縮の組み合わせ、何を何と比べるか](figs/setup.webp)
 
 **図 1** 配置。(a)(b) 読みの資産 data_gtif/ の画像(test/chichibu の 100 m の標高の 60 × 48 の切り出し)と、strip・tile の
 分け方。strip は f32 で 34 行ごと(f64 は 17 行、i16・u8 は 48 行で 1 本)、tile は 32 × 32 で、端のタイルは画像の外まで
@@ -158,7 +158,7 @@ a_{i,j} = e_{i,j} \qquad \left(1 \le i \le N_x,\ 1 \le j \le N_y\right)
 
 ## 結果
 
-![結果: 書いた 6 ファイルを Python で読み直し、それぞれの位置情報の座標で描いた図](figs/result.png)
+![結果: 書いた 6 ファイルを Python で読み直し、それぞれの位置情報の座標で描いた図](figs/result.webp)
 
 **図 2** 結果(Run.sh に入れていない確認)。書いた 6 ファイルを `Fig.py` の読み手で読み、そのタグの位置情報の座標で
 描いたもの。(a)(b) data_user/ の 2 ファイルを読んで書き戻した `wrk_d2451_real.tif`(EPSG:2451。km)と

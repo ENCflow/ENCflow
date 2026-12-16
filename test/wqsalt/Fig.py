@@ -2,8 +2,8 @@
 """test/wqsalt の図: 塩分まわりの水質の追加(水平の混合・析出と溶解・海から入る水の濃度・初期濃度の分布)と、
 可能蒸発散の時系列入力を確かめる 12 の構成。
 
-  python3 Fig.py        → figs/setup.png(混合と初期濃度の 6 構成の配置)・figs/setup_salt.png(析出・溶解・海・
-                          蒸発散の構成の配置と外力)・figs/result.png(理論・式との比較)・figs/result_check.png
+  python3 Fig.py        → figs/setup.webp(混合と初期濃度の 6 構成の配置)・figs/setup_salt.webp(析出・溶解・海・
+                          蒸発散の構成の配置と外力)・figs/result.webp(理論・式との比較)・figs/result_check.webp
                           (全判定の値と許容)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
@@ -326,7 +326,7 @@ def setup():
     s_mixgv(ax[1, 0])
     s_mixwd(ax[1, 1])
     s_c0map(ax[1, 2])
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 配置図 2: 析出・溶解・海・蒸発散
@@ -554,7 +554,7 @@ def setup_salt():
     s_sea(fig.add_subplot(gs[1, 0:4]))
     s_tide(fig.add_subplot(gs[1, 4:8]))
     s_evts(fig.add_subplot(gs[1, 8:12]))
-    F.save(fig, 'setup_salt.png')
+    F.save(fig, 'setup_salt.webp')
 
 
 # ---------------------------------------------------------------- 判定の量(Check_wqsalt.py と同じ式)
@@ -918,7 +918,7 @@ def result(v):
     r_inf(ax[1, 0], v['inf'])
     r_sea(ax[1, 1], v['sea'])
     r_evts(ax[1, 2], v['evts'])
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 結果図 2: 全判定の値と許容
@@ -997,7 +997,7 @@ def result_check(v):
                           Line2D([], [], ls='none', marker='o', color=F.SERIES[0])],
                  labels=[T('許容(行ごと)', 'tolerance (per row)'), T('判定の値', 'judged value')],
                  loc='upper left', bbox_to_anchor=(-0.9, -0.1), ncol=2)
-    F.save(fig, 'result_check.png')
+    F.save(fig, 'result_check.webp')
 
 
 if __name__ == '__main__':
