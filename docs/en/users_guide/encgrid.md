@@ -694,6 +694,8 @@ development record (developer.md) is in Japanese.
 | 2026-11-04 | the slope in the effective gravity $`g_e`$ from the difference normal to the edge alone to the field gradient including the tangential component (§5) | steep slopes with `f_gravity_correction` of 1 or more. $`g_e`$ came out large on edges oblique to the slope (up to +16 % at a slope of 0.4) | §91 |
 | 2026-10-12 | the initialisation builds the flux of the previous step $`q = u_n h_e`$ together with the edge velocity (§6) | the first step of runs that start with a velocity. The adaptive Runge-Kutta scheme recomputed nearly all edges with a velocity, and a one-time deceleration entered | §7 |
 
+The § numbers of the development record are sections of docs/developer.md.
+
 ## References
 
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (the original paper of the ENC grid: the eight-neighborhood connected collocated grid and the passage-width allocation)

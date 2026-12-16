@@ -172,12 +172,12 @@ shallow water flow is small.
 | Shallow water flow | `p_diagratio` | 0.586 | 0.586 (no need to change) | In the range of the largest gravity-wave time step. The reassignment rules and the verification of all tests and examples use this value. The advantage of 1/3 (isotropy of short waves) is smaller than the phase error itself. For the comparison with 0.5, see §3.1 |
 | Distribution of bedload | `fluv_diagratio` | 0.586 | same as `p_diagratio` | Uses the reassignment table of the water as it is (a different value gives 2.41 times the bedload capacity in a one-cell-wide channel; [passage-width adjustment](passage_width.md) §7) |
 | Bed sliding | `bs_diagratio` | 0.5858 | same as `p_diagratio` | The same "projected velocity × passage width" distribution as the ENC core. 0 is for comparison with analytical solutions |
-| Hillslope creep | `creep_diagratio` | 1/3 | 1/3 | A pure diffusion process, so isotropy is the criterion. With reassignment next to walls. Changed from 0 (four-neighbour 5-point) on 2026-11-05 |
-| Curvature of dry hillslope erosion | `spl_diagratio` | 1/3 | 1/3 | The curvature is the local value of a Laplacian, so isotropy is the criterion. Changed from 0 (5-point) on 2026-11-05 |
-| Groundwater lateral flow (soil layer, layer 2) | `gw_diagratio` | 1/3 | 1/3 | A pure diffusion process (the measurements of §2.3). In exchange the time-step limit of the explicit scheme drops by 15 %, and the cap of the river-bed exchange (`f_gwbed`) drops by 8 % for a one-cell-wide channel. Changed from 0.586 on 2026-11-05 |
+| Hillslope creep | `creep_diagratio` | 1/3 | 1/3 | A pure diffusion process, so isotropy is the criterion. With reassignment next to walls. The earlier default is 0 (four-neighbour 5-point) |
+| Curvature of dry hillslope erosion | `spl_diagratio` | 1/3 | 1/3 | The curvature is the local value of a Laplacian, so isotropy is the criterion. The earlier default is 0 (5-point) |
+| Groundwater lateral flow (soil layer, layer 2) | `gw_diagratio` | 1/3 | 1/3 | A pure diffusion process (the measurements of §2.3). In exchange the time-step limit of the explicit scheme drops by 15 %, and the cap of the river-bed exchange (`f_gwbed`) drops by 8 % for a one-cell-wide channel. The earlier default is 0.586 |
 | Saltwater zone of the two-layer fresh/salt model | `salt_diagratio` | 1/3 | same as `gw_diagratio` | It shares the passage widths with the soil lateral flow (a different value stops the run) |
 | Conduit layer | `gwc_diagratio` | 0.586 | 0.586 | The capacity of a conduit following the raster one cell wide does not depend on its direction (§2.2). The conduit layer has no reassignment. Independent of the d of the lateral flow |
-| Flow of glaciers and lava | `gl_diagratio`, `lv_diagratio` | 1/3 | 1/3 | Processes flowing in valleys, where both the conveyance and the isotropy matter. The blocked diagonal shares are reassigned according to the thickness of the flow, so d can be chosen for isotropy while the conveyance of valleys along a grid axis is kept (with 1/3 a diagonal valley one cell wide has the same conveyance too; [Lava flows](lavaflow.md), developer.md §99, in Japanese). Changed from 0 (four neighbours) on 2026-11-05 |
+| Flow of glaciers and lava | `gl_diagratio`, `lv_diagratio` | 1/3 | 1/3 | Processes flowing in valleys, where both the conveyance and the isotropy matter. The blocked diagonal shares are reassigned according to the thickness of the flow, so d can be chosen for isotropy while the conveyance of valleys along a grid axis is kept (with 1/3 a diagonal valley one cell wide has the same conveyance too; [Lava flows](lavaflow.md), developer.md §99, in Japanese). The earlier default is 0 (four neighbours) |
 
 <a id="default"></a>
 
@@ -253,10 +253,10 @@ are in developer.md §98.1 (in Japanese).
 - For hillslope creep and the curvature of dry hillslope erosion, the defaults
   `creep_diagratio` and `spl_diagratio` = 1/3 nearly remove the bias with the grid direction
   ([sediment transport and landform change](sediment.md) §2 and §6). To reproduce the
-  5-point results from before 2026-11-05, set them to 0.
+  5-point results of the earlier default, set them to 0.
 - For the groundwater lateral flow, the default `gw_diagratio` = 1/3 makes shapes at the scale
-  of the grid such as the drawdown cone of a well or a recharge mound isotropic too (from
-  2026-11-05). To reproduce results with the earlier default 2/(2+√2), set 0.5857864, and in
+  of the grid such as the drawdown cone of a well or a recharge mound isotropic too. To
+  reproduce results with the earlier default 2/(2+√2), set 0.5857864, and in
   runs that use `salt_diagratio` give it the same value. The time-step limit of the explicit
   scheme is 15 % below that of 2/(2+√2) (the line `gwflow_lateral: dt limit` printed at
   initialisation).
@@ -264,7 +264,7 @@ are in developer.md §98.1 (in Japanese).
   down narrow valleys oblique to the grid independent of the valley orientation (with 0 on
   four neighbours, a diagonal valley one cell wide does not flow, and a band of three
   diagonal lines has 2/3 of the conveyance; the computation takes a little over 10 % longer
-  than on four neighbours). To reproduce the four-neighbour results from before 2026-11-05,
+  than on four neighbours). To reproduce the four-neighbour results of the earlier default,
   set them to 0.
 - Some values go in pairs: `fluv_diagratio` and `bs_diagratio` take the same value as
   `p_diagratio`, and `salt_diagratio` the same value as `gw_diagratio`. `gwc_diagratio` of

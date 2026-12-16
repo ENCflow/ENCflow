@@ -551,6 +551,8 @@ $`\lambda_m`$ を使う点は ENC と同じです)。STG は旧互換のため�
 | 2026-11-04 | 有効重力 $`g_e`$ の勾配を、エッジの法線方向の差分だけから、接線成分を含む場の勾配に(§5) | `f_gravity_correction` が 1 以上の急な斜面。斜面に斜めのエッジで $`g_e`$ が大きく出ていた(勾配 0.4 で最大 +16 %) | §91 |
 | 2026-10-12 | 初期化で、前ステップの流量 $`q = u_n h_e`$ をエッジ流速と同時に作る(§6) | 初期流速を与える計算の初回ステップ。適応的ルンゲクッタが流速をもつエッジのほぼ全部を再計算し、1 回限りの減速が入っていた | §7 |
 
+開発記録の § は docs/developer.md の節です。
+
 ## 参考文献
 
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052.(ENC 格子の原論文: 八近傍連結コロケート格子と通過幅の配分)

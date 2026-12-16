@@ -17,7 +17,7 @@ verification records are in developer.md §91 and §93.
 | `f_gravity_correction` | Content |
 |---|---|
 | 0 | no correction (classical horizontally projected shallow water equations) |
-| 1 | the effective gravity $`g_e = g\cos^2\theta`$ multiplies the slope, pressure and friction terms (the default until 2026-11-05) |
+| 1 | the effective gravity $`g_e = g\cos^2\theta`$ multiplies the slope, pressure and friction terms (an earlier default) |
 | 2 (default) | 1 plus friction and the shear of sediment transport and erosion evaluated with the slope-parallel speed and the bed-normal depth |
 
 ---
@@ -273,8 +273,7 @@ test/dbslope). The literature values of $`\mu`$ and $`\xi`$ (RAMMS) and the spee
 thickness in the formulas of Egashira and Takahashi are slope-parallel quantities, so
 they can be used as they are with 2. The Manning term of the laws combined with
 Manning (`f_dbres` = 1, 5) and edges that fall back to Manning on the dilute side get
-the same friction factor of 2 as water flow (until 2026-11-05, 2 made only the Manning
-terms slope-parallel).
+the same friction factor of 2 as water flow.
 
 ### 2.4 Shear of sediment transport and erosion
 
@@ -318,14 +317,15 @@ term, so **$`g_e`$ does not depend on the direction of the edge**.
 g_e = g\cos^2\theta = \frac{g}{1 + |\nabla z|^2}
 ```
 
-**For comparison: the per-edge gradient (the definition until 2026-11-04)**.
-ENCflow previously computed $`g/(1 + (\Delta z/\Delta s_k)^2)`$ from the gradient in
-the normal direction of the edge alone. On a uniform slope of gradient $`G`$, an
-edge at an angle $`\alpha`$ to the downslope direction then gets
+**For comparison: the per-edge gradient**. If
+$`g/(1 + (\Delta z/\Delta s_k)^2)`$ is computed from the gradient in the normal
+direction of the edge alone (the definition of earlier versions; §8), then on a
+uniform slope of gradient $`G`$, an edge at an angle $`\alpha`$ to the downslope
+direction gets
 $`g/(1 + G^2\cos^2\alpha)`$: the more oblique the edge, the weaker the correction,
 and an edge across the slope ($`\alpha = 90°`$) is not corrected at all (figure d).
-The direction of the edges is set by the orientation of the grid, so this was **a
-bias in which the same slope had a different effective gravity depending on the
+The direction of the edges is set by the orientation of the grid, so this is **a
+bias in which the same slope has a different effective gravity depending on the
 orientation of the grid** (+7.4 % on an edge at 45° and +16 % on an edge across the
 slope at a gradient of 0.4).
 
@@ -425,7 +425,7 @@ g_e = \frac{g}{1 + s_n^2 + s_t^2}
 - **The normal component $`s_n`$** is the difference along the edge itself (the axial
   neighbour for an axial edge, the diagonal neighbour for a diagonal edge). It is the
   same difference as in the slope term of the momentum equation and the same term as
-  in the definition before 2026-11-04.
+  in the per-edge gradient (the comparison in §2.5).
 - **The tangential component $`s_t`$** is the mean of the gradients of the two cells
   of the edge (the minmod of §3.2) projected onto the tangent of the edge. An edge has
   no difference in its tangential direction, so it is supplied from the cell
@@ -495,8 +495,8 @@ gradient is used for these reasons:
 - **The normal component stays the difference along the edge**: it is the same
   difference as the slope term of the momentum equation and is local. On a
   one-dimensional slope inclined along an axis, $`s_t`$ of the axial edges is 0 and
-  the value is the same as before 2026-11-04 (on the diagonal edges it changes from
-  $`G^2/2`$ of the old definition to $`G^2`$).
+  the value is the same as with the per-edge gradient (on the diagonal edges it is
+  $`G^2`$ instead of $`G^2/2`$ of the per-edge gradient).
 - **The tangential component uses the minmod**: exact on a plane, and at breaks such
   as between a valley floor and its walls or at the shoulder of an embankment it
   takes the gentler side, so the gradient of the valley walls does not enter the
@@ -552,9 +552,9 @@ gradient is used for these reasons:
   neighbours, with the gravity correction): against the analytic solution
   $`V(T) = g_e(G - \mu)T`$ with $`g_e = g/(1 + G^2)`$ the ratios are 1.0016–1.0017 at
   1.1 $`\mu`$ and 0.9976–0.9977 at 1.3 $`\mu`$, independent of the direction and the
-  neighbourhood. With the old definition of §2.5, 10 of the 12 cases FAILed (only 0°
-  with four neighbours passed; the old definition is right only for the axial edges of
-  a slope along an axis).
+  neighbourhood. With the per-edge gradient of §2.5, 10 of the 12 cases FAIL (only 0°
+  with four neighbours passes; the per-edge gradient is right only for the axial edges
+  of a slope along an axis).
 - **test/slopefric** (a uniform 30° slope with 300 mm/h of rain, steady thin flow;
   slope directions 0°, 22.5° and 45°, eight and four neighbours): the mean of
   $`h/h_{analytic}`$ from the depth and the discharge is 1.0022–1.0033 against the
@@ -610,13 +610,13 @@ gradient is used for these reasons:
   downpour is 0.26 to 0.35 with 1 and 0.57 to 0.72 with 2), dry-slope erosion stops for
   longer and the valleys on the cliff hardly grow (the mean lowering of the cliff face
   over two cycles with 2 is 0.7 times that with 1).
-- **Impact of the field-gradient $`g_e`$ (2026-11-04)**: in test/chichibu the maximum
-  unit discharge $`Q_{max}`$ rises by 0.72 % in the rising limb of the flood. In
-  examples/debris_fan, the arrival at the fan apex with four neighbours, which had been
-  39 s and earlier than with eight neighbours whatever the grid, became 41–42 s, in line
-  with eight neighbours (43–44 s), and the difference between maps with the orientation
-  of the valley on the 5 m grid with eight neighbours went from 10 to 9 %
-  (developer.md §91).
+- **Difference from the per-edge gradient (§2.5)**: in test/chichibu the maximum
+  unit discharge $`Q_{max}`$ is 0.72 % higher in the rising limb of the flood. In
+  examples/debris_fan, the arrival at the fan apex with four neighbours is 41–42 s, in
+  line with eight neighbours (43–44 s) (with the per-edge gradient it is 39 s whatever
+  the grid, earlier than with eight neighbours), and the difference between maps with
+  the orientation of the valley on the 5 m grid with eight neighbours is 9 % (10 % with
+  the per-edge gradient; developer.md §91).
 
 ## 5. Treatment in published models
 
@@ -716,10 +716,10 @@ Key points of each paper (equation and page numbers of the originals):
    vector), **a field quantity**. Formulations with direction-dependent factors also
    exist (Chaudhry 1993, Nakagawa & Takahashi 1997), and Maranzoni & Tomirotti
    criticize them on the grounds that "the factor is set by the inclination of the
-   ground and should be symmetric under exchanging x and y". The old definition of
-   ENCflow (§2.5; the gradient in the normal direction of the edge only) amounts to
-   such a directional correction applied per edge and draws the same criticism (the
-   effective gravity changes with the orientation of the grid). The current definition
+   ground and should be symmetric under exchanging x and y". The per-edge gradient
+   (§2.5; the gradient in the normal direction of the edge only) amounts to such a
+   directional correction applied per edge and draws the same criticism (the effective
+   gravity changes with the orientation of the grid). The definition of ENCflow
    builds $`|\nabla z|`$ per edge, so the factor does not depend on the direction of the
    edge.
 2. **Discretization**: the papers that present numerical schemes all use cell-centred
@@ -848,9 +848,9 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
 | Value | When to use |
 |---|---|
 | 2 (default) | flow and erosion on steep slopes; computations that use a literature value of Manning's $`n`$ (measured in mild-slope channels; a value for slope-parallel quantities) or literature values for mixture flows (such as the $`\mu`$ and $`\xi`$ of RAMMS) as they are |
-| 1 | computations with a Manning's $`n`$ or parameters of the resistance laws of mixture flows calibrated in a horizontally projected model, and reproducing computations made before 2026-11-05 (before 2026-11-06 for mixture flows); a notice is printed at start-up |
+| 1 | computations with a Manning's $`n`$ or parameters of the resistance laws of mixture flows calibrated in a horizontally projected model, and reproducing results computed with the earlier default (§8); a notice is printed at start-up |
 | 0 | computations dominated by deep water over a steep bed (lakes, reservoirs, tsunamis on steep coasts; §6.2), and comparisons with the classical shallow water equations |
-| 3 (experimental) | computations with both flow on steep slopes and waves in deep water over steep lake shores or coasts (a landslide entering a lake, etc.; §2.6). It is not made the default (2026-11-10: on gentle slopes the difference from 2 is very small, and there is no check for the situations where it matters; developer.md §100, in Japanese) |
+| 3 (experimental) | computations with both flow on steep slopes and waves in deep water over steep lake shores or coasts (a landslide entering a lake, etc.; §2.6). It is not made the default (on gentle slopes the difference from 2 is very small, and there is no check for the situations where it matters; developer.md §100, in Japanese) |
 
 On gentle slopes the differences between 0, 1 and 2 are very small (at a gradient of
 0.1 = 1:10, $`g_e/g = 0.990`$ and the friction factor of 2 for flow in the direction of
@@ -862,6 +862,21 @@ are accepted. An example setting is in
 The figures are produced by `python3 docs/figs/make_guide_figs.py steepslope`
 (`docs/figs/guide/fig_steepslope.py`) (schematic figures and closed-form expressions;
 no result files needed).
+
+## 8. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the correction covered by this supplement are listed (newest first). "Settings
+that reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be
+undone by settings. The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-06 | with 2, the resistance laws of mixture flows (yield, the turbulent term of Voellmy, Egashira's laminar law, the laws of Takahashi and Nakagawa) are also evaluated with the slope-parallel speed and the bed-normal depth (§2.3); before, 2 made only the Manning terms slope-parallel | flows of mixtures (`f_debris`) on steep slopes. In Voellmy uniform flow, the slope-parallel speed at the same depth becomes $`\cos^2\theta`$ times (0.75 times at 30°; test/dbslope) | | §101 |
+| 2026-11-05 | the default of `f_gravity_correction` 1 → 2 (friction and the shear of sediment transport and erosion are evaluated with the slope-parallel speed and the bed-normal depth; §2.3, §2.4) | flows and erosion on steep slopes. In steep mountain catchments the peak of the maximum unit discharge falls by a few % (test/chichibu −2.1 %, test/chichibu_icmap −4.4 %), and the strong wet erosion of a 56° cliff falls by 45 % (examples/badland_storm). Budgets of runs on gentle slopes differ by about 1 % or less (§4) | `f_gravity_correction = 1` | §93 |
+| 2026-11-04 | the effective gravity $`g_e`$ of an edge is computed from the magnitude of the ground gradient (normal and tangential components) instead of the gradient in the normal direction of the edge (§3.3) | the effective gravity of edges oblique to or across a slope no longer depends on the orientation of the grid (the bias of +7.4 % on an edge at 45° and +16 % on an edge across the slope at a gradient of 0.4 disappears; §2.5). In test/chichibu the maximum unit discharge rises by 0.72 % in the rising limb of the flood; in examples/debris_fan the arrival at the fan apex with four neighbours goes from 39 s to 41–42 s (§4) | | §91 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

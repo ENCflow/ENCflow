@@ -67,7 +67,7 @@ are as follows.
 The parameters are in `param_<configuration>.txt`. Every configuration states all four switches of the advection rules
 explicitly (none relies on a default). c2, c3 and c3j change only `f_dry_head_cap` and `f_advection_lateral` on top of
 the old rules (`f_advection_donor = 3`, `f_advection_bend = 1`); c2 and c3j are each a former default set (how to
-reproduce them: [guide](../../../docs/en/users_guide/dry_head_cap.md) §6). c4 is the current default set of four
+reproduce them: [guide](../../../docs/en/users_guide/dry_head_cap.md) §7). c4 is the current default set of four
 values.
 
 ## Theory
@@ -306,7 +306,7 @@ decides pass or fail. `Run_MPI.sh N` applies the same criteria.
 ## Related documents
 
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) — the formula of 3
-  (§3), 4 (§4.1), 2 (§5.2) and its limitation (§5.3), reproducing earlier results (§6)
+  (§3), 4 (§4.1), 2 (§5.2) and its limitation (§5.3), reproducing earlier results (§7)
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the treatment of the lateral faces
   `f_advection_lateral` and the set of four values
 - developer.md §110.29 (comparison of ways to count running up), §110.30 (the rule that counts entering supercritical

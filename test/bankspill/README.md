@@ -47,7 +47,7 @@
 
 パラメータは `param_<構成>.txt`、地盤 `bs_z.txt` は `make_bankspill.py` が作ります。どの構成も、移流項の規則の
 4 つのスイッチを全部明示しています(既定によりません)。`c4_` の 4 つの値は既定の組み合わせです。2 も 3 と同じ
-3・1・1 で計算します(2 が既定だった頃の組は 3・1・0。[ガイド](../../docs/users_guide/dry_head_cap.md) §6)。
+3・1・1 で計算します(2 が既定だった頃の組は 3・1・0。[ガイド](../../docs/users_guide/dry_head_cap.md) §7)。
 
 ## 理論
 
@@ -276,7 +276,7 @@ reference との比較はしません。合否は `Check_bankspill.py` で判定
 ## 関連文書
 
 - [高い地盤へ登るエッジ水深の頭打ち](../../docs/users_guide/dry_head_cap.md) — 規則(§3・§4.1)、2 のつなぎと段(§5.2)、
-  以前の結果の再現(§6)
+  以前の結果の再現(§7)
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 組み合わせて使う移流項の 3 つのスイッチ
 - [浅水流計算](../../docs/users_guide/swflow.md) — `&list_enc` のパラメータ一覧
 - [計測](../../docs/users_guide/record.md) — プローブと測線

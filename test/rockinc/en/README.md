@@ -325,7 +325,7 @@ python3 Fig.py                        # draw the figures into figs/ (python3 Fig
 
 - [Sediment and landform change: bedrock incision by flowing water](../../../docs/en/users_guide/geomorph.md#bedrock-incision-by-flowing-water-f_rockinc)
 - [Sediment transport, hillslope and long-term processes: bedrock incision by flowing water](../../../docs/en/users_guide/sediment.md#bedrock-incision-by-flowing-water-f_rockinc)
-- [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) (§5.4 compares 2 and 3 in T9 and T10)
+- [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) (§5.3 compares 2 and 3 in T9 and T10)
 - [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) (slope-parallel shear and uniform flow)
 - developer.md §89.2, §89.4, §89.5, §89.6, §89.7, §89.10, §89.12, §89.14, §89.25 (implementation and checks of bedrock
   incision), §68.41 (`f_opening_dynamic = 3`), §93 (`f_gravity_correction = 2`) (in Japanese)

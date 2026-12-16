@@ -21,7 +21,7 @@ numerical experiments (for developers) are in docs/developer.md §68.16 (1),
   surface, but where the advection term wins, water can leak over at bore
   fronts and in incised channels. Capping the edge depth toward high ground by
   the energy head prevents it.
-- 3 (the default until 2026-11-21) caps climbing edges (edges where the bed
+- 3 (an earlier default) caps climbing edges (edges where the bed
   of the receiver is above the bed of the sender), whether the receiver is dry
   or wet. The velocity head also counts the flow entering the sending cell.
   The time and amount at which channel water starts to spill onto a bank do
@@ -30,14 +30,14 @@ numerical experiments (for developers) are in docs/developer.md §68.16 (1),
   from above by the mean velocity of the sending cell. In a one-cell-wide
   channel oblique to the grid, it keeps water from getting too early onto a
   bank that lies ahead of a diagonal link (§4.1; use it together with the
-  three values of the advection term; the default since 2026-11-21).
-- 1 (the default until 2026-11-13) caps only while the receiver is dry, and 2
-  (the default until 2026-11-16) also caps a wet receiver as long as its bed
+  three values of the advection term).
+- Of the earlier defaults, 1 caps only while the receiver is dry, and 2 also
+  caps a wet receiver as long as its bed
   is above the water level of the sender. Both take the velocity head from the
   velocity of the edge itself, so the onset of spilling depends on the time
   step.
-- To reproduce cases computed or calibrated while each was the default, set
-  that value explicitly (§6).
+- To reproduce cases computed or calibrated with an earlier version, set the
+  defaults of that version explicitly (§7).
 
 ## 1. What the rule prevents
 
@@ -55,15 +55,16 @@ are ENCflow's own.
 
 ## 2. Options
 
-| Value | Edges that are capped | Where the velocity head comes from | Default until |
-|---|---|---|---|
-| 0 | none | — | 2026-10-03 |
-| 1 | edges whose receiving cell is dry | the velocity of the edge itself, $`u_n^2/2g`$ | 2026-11-13 |
-| 2 | as 1, and also edges whose receiver is wet but has its bed above the water level of the sender (with a transition at the threshold) | the same | 2026-11-16 |
-| 3 | climbing edges (the bed of the receiver above the bed of the sender), whether the receiver is dry or wet | the larger of the velocity of the edge itself and the flow entering the sending cell (for a supercritical flow, up to the specific energy of the critical flow of the same discharge) | 2026-11-21 |
-| 4 | the same as 3 | the same as 3, except that the speed of the entering flow is limited from above by the mean velocity of the sending cell projected on the edge (§4.1) | current default (since 2026-11-21) |
+| Value | Edges that are capped | Where the velocity head comes from |
+|---|---|---|
+| 0 | none | — |
+| 1 | edges whose receiving cell is dry | the velocity of the edge itself, $`u_n^2/2g`$ |
+| 2 | as 1, and also edges whose receiver is wet but has its bed above the water level of the sender (with a transition at the threshold) | the same |
+| 3 | climbing edges (the bed of the receiver above the bed of the sender), whether the receiver is dry or wet | the larger of the velocity of the edge itself and the flow entering the sending cell (for a supercritical flow, up to the specific energy of the critical flow of the same discharge) |
+| 4 (default) | the same as 3 | the same as 3, except that the speed of the entering flow is limited from above by the mean velocity of the sending cell projected on the edge (§4.1) |
 
-1 prevents the leaks and the blow-up at bore fronts and in incised channels.
+0 to 3 are the defaults of earlier versions, for reproducing the results of
+those versions (§7). 1 prevents the leaks and the blow-up at bore fronts and in incised channels.
 It does not act at ordinary wet/dry fronts, where it is the same as 0.
 
 ## 3. Formula and idea of 3 (the basis of the default 4)
@@ -154,7 +155,7 @@ as with 2, water does not climb onto a bank above the water level
   [test/sedfeed](../../../test/sedfeed/en/README.md)).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
-  of spilling had added (how to reproduce earlier results is in §6).
+  of spilling had added (how to reproduce earlier results is in §7).
 
 ### 4.1 4 (default): the speed of the entering flow limited by the mean velocity of the cell
 
@@ -251,8 +252,7 @@ change like a step within one or two minutes when it starts or stops. Examples
 (both computed on the 200 m grid of the catchment of the
 [chichibu tutorial](../../../tutorials/chichibu/en/README.md), with the
 depression-filled elevation (`Chichibu_200m_filled`) and a channel roughness
-of 0.02, with 2 combined with `f_advection_lateral = 0`, the defaults until
-2026-11-16):
+of 0.02, with the earlier defaults 2 and `f_advection_lateral = 0`):
 
 1. The inflow onto the high cell on the outer side of a channel bend starts
    with the channel level 0.2 m below the bed of the receiver and continues
@@ -291,21 +291,7 @@ run-up onto banks is counted by the edge's own velocity alone (a strong
 restriction), but why it does so has not been identified
 (developer.md §110.29).
 
-## 6. Reproducing earlier results
-
-Also return the three switches of the advection term (`f_advection_donor`,
-`f_advection_bend`, `f_advection_lateral`) to the defaults of that date
-(returning only one gives a combination that is not meant to be used; §8.2
-and §9 of [Advection schemes](advection.md)).
-
-| What to reproduce | Setting | Note |
-|---|---|---|
-| Cases computed or calibrated with versions until 2026-11-21 | `f_dry_head_cap = 3` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 1`) | the meaning of the three values of the advection term is in §8.2 of [Advection schemes](advection.md) |
-| Cases computed or calibrated with versions until 2026-11-16 | `f_dry_head_cap = 2` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 0`) | the treatment of side faces is in §4.4.4 and §8.2 of [Advection schemes](advection.md) |
-| Cases computed or calibrated with versions until 2026-11-13 | `f_dry_head_cap = 1` (together with `f_advection_donor = 3`, `f_advection_bend = 0` and `f_advection_lateral = 0`) | in rain-wetted steep valleys (rainfall runoff on a real DEM) and at run-up fronts the results differ between 1 and 2 (the differences in the Chichibu regression case are in [test/chichibu](../../../test/chichibu/en/README.md)) |
-| Cases calibrated with versions before 2026-10-03 | `f_dry_head_cap = 0` (together with `f_advection_scheme = 1` and `f_opening_dynamic = 0`) | the table in §9 of [Advection schemes](advection.md) |
-
-## 7. Verification cases
+## 6. Verification cases
 
 - **[test/bankcap](../../../test/bankcap/en/README.md)** -- a flowing incised
   channel and a thinly wet bank. Channel water below the bank does not climb
@@ -330,6 +316,24 @@ and §9 of [Advection schemes](advection.md)).
   movable bed reaches a free-outflow boundary (§4).
 - **[test/chichibu](../../../test/chichibu/en/README.md)** -- the regression
   case on real terrain. The difference between 1 and the later options.
+
+## 7. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the changes to the default of `f_dry_head_cap` are listed (newest first). "Settings that reproduce
+earlier results" state the defaults before that date explicitly. Also return the three switches of the advection term
+(`f_advection_donor`, `f_advection_bend`, `f_advection_lateral`) to the defaults before that date (returning only one
+gives a combination that is not meant to be used; §8.2 and §9 of [Advection schemes](advection.md)). The development
+record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-21 | the default 3 → 4 (together with the change of the three defaults of the advection term) | in a one-cell-wide channel oblique to the grid, water no longer gets too early onto a bank ahead of a diagonal link (§4.1; [test/stairbank](../../../test/stairbank/en/README.md)) | `f_dry_head_cap = 3` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 1`) | §112.11, §113, §114 |
+| 2026-11-16 | the default 2 → 3 (together with `f_advection_lateral` 0 → 1) | the time and amount at which channel water starts to spill onto a bank no longer depend on the time step, and the downstream peak falls by the amount that the step at the onset of spilling had added (§5.2). In steep stepped channels, the head of the flow no longer far exceeds the upstream water level (§5.3) | `f_dry_head_cap = 2` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 0`) | §110.24, §110.30, §110.32 |
+| 2026-11-13 | the default 1 → 2 | channel water below a thinly wet bank no longer climbs onto it (§5.1). In rain-wetted steep valleys (rainfall runoff on a real DEM) and at run-up fronts the results change (the differences in the Chichibu regression case are in [test/chichibu](../../../test/chichibu/en/README.md)) | `f_dry_head_cap = 1` (together with `f_advection_donor = 3`, `f_advection_bend = 0` and `f_advection_lateral = 0`) | §108 |
+| 2026-10-03 | the default 0 → 1 (together with `f_advection_scheme` 1 → 3 and `f_opening_dynamic` 0 → 1) | the leaks and the blow-up at bore fronts and in incised channels disappear; ordinary wet/dry fronts do not change (§2) | `f_dry_head_cap = 0` (together with `f_advection_scheme = 1` and `f_opening_dynamic = 0`) | §68.16, §68.19 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## Related pages
 
