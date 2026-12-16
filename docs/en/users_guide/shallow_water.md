@@ -666,7 +666,7 @@ or a "long wave". Changes of the water surface in floods and inundation,
 the tide and tsunamis in the open ocean are well within this range. Wind
 waves and swell are not, except very close to the shore.
 
-![Dispersion relation: phase-speed ratio versus kH](../../../test/nhwave/en/figs/dispersion.png)
+![Dispersion relation: phase-speed ratio versus kH](../../../test/nhwave/en/figs/dispersion.webp)
 
 *Wave speed measured from standing waves in a closed tank (figure of
 [test/nhwave](../../../test/nhwave/en/README.md)). kH on the horizontal
@@ -685,7 +685,7 @@ dispersion begins to act, and instead of a bore a train of waves (an
 undular bore, soliton fission) may form. It is seen in tsunamis running
 up rivers.
 
-![Undular bore splitting from a step](../../../test/nhbore/en/figs/bore.png)
+![Undular bore splitting from a step](../../../test/nhbore/en/figs/bore.webp)
 
 *A step of the water level travelling (figure of
 [test/nhbore](../../../test/nhbore/en/README.md)). With hydrostatic

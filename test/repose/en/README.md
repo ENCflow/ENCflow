@@ -16,7 +16,7 @@ is 2.080 m.
 
 ## Setup
 
-![Setup: domain, initial ground level near the apex, section through the apex and the avalanching rule](figs/setup.png)
+![Setup: domain, initial ground level near the apex, section through the apex and the avalanching rule](figs/setup.webp)
 
 **Figure 1** Setup. (a) Domain. The sand pile sits in the middle of a closed domain 41 m square. (b) Initial ground
 level of the 9 × 9 cells near the apex. It samples the height of a 45° cone at the cell centres: the apex cell is 3 m,
@@ -132,7 +132,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: west–east and diagonal sections through the apex, ground level after 60 s](figs/result.png)
+![Results: west–east and diagonal sections through the apex, ground level after 60 s](figs/result.webp)
 
 **Figure 2** After 60 s (600 updates). (a) West–east section through the apex, (b) diagonal section. The dotted line is
 the initial state, the dashed line is the continuous 30° cone with the same volume (apex 2.080 m), and the fill is the

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/cascade の図: 落差と平らな区間が交互に続く急な河道で、流れの水頭が上流端の水位を超えないこと。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は ./Run.sh が切り出した入力(cs_z.txt・cs_rw.txt)と make_cascade.py の定数から描く。結果図は ./Run.sh の
@@ -141,7 +141,7 @@ def setup():
     c.set_ylabel('Q (m³/s)')
     c.set_title(T('(c) 流量を与えるセルの湧き出し(流速 0 で入る)', '(c) Source at the inflow cell (enters at zero velocity)'))
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def excess(name, z):
@@ -266,7 +266,7 @@ def result():
     e.set_title(T('(e) 本川の道筋に沿う期間最大流速', '(e) Largest speed along the main path'))
     e.legend(loc='upper left', fontsize=7)
     F.grid(e)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

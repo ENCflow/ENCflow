@@ -19,7 +19,7 @@ bit; `Check_pump.py` judges the comparison with the analytical values.
 
 ## Setup
 
-![Setup: plan, cross-section and water path of the flat closed domain](figs/setup.png)
+![Setup: plan, cross-section and water path of the flat closed domain](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A flat closed domain of 21 × 21 cells; well 1 shares its rate equally among all 441 cells
 (dots), and well 2 pumps from the centre cell (11, 11) (square). (b) Cross-section (row 11). At first there is 0.05 m of
@@ -128,14 +128,14 @@ demand $`D_n`$ and the actual withdrawal $`P_n`$ are compared.
 
 ## Results
 
-![Results: storage time series, analytical values and criterion values](figs/storage.png)
+![Results: storage time series, analytical values and criterion values](figs/storage.webp)
 
 **Figure 2** Results. (a) Surface water, subsurface storage and total water of Log.txt (dots) and the analytical values
 (lines). The surface dries at 500 s, after which the subsurface storage equals the total water. The total water
 decreases with the slope $`-Q/A`$ from the start. (b) Criterion values and tolerances (log axis; items with the value 0
 sit at the left edge).
 
-![Results: subsurface storage at 3600 s and along row 11](figs/map.png)
+![Results: subsurface storage at 3600 s and along row 11](figs/map.webp)
 
 **Figure 3** Subsurface storage Hg. (a) Map at 3600 s. (b) Hg along row 11 at 1800 s and 3600 s (solid) and the
 analytical values (dashed). Only the centre cell is lower, by 0.018 m for well 2.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/diffusion の図: 運動方程式の拡散項のガウス形ジェット・ベンチマーク。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profile.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt・param_fine.txt の値(領域・格子・時間刻み・ν・プローブ)と、Check_analytic.py の定数
@@ -183,7 +183,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 拡散項の 8 方向の重み', '(c) Weights of the diffusion term'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def profile():
@@ -289,7 +289,7 @@ def profile():
     F.grid(d, axis='y')
     d.set_title(T('(d) 判定(Check_analytic.py)', '(d) Check (Check_analytic.py)'))
     fig.tight_layout()
-    F.save(fig, 'profile.png')
+    F.save(fig, 'profile.webp')
     for name, grid_, dy in (('dx=%g' % DX, coarse, DX), ('dx=%g' % DX2, fine, DX2)):
         for r, t, u in grid_:
             e = u - uana(r, t)

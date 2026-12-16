@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """test/nhbottom の図: 動く底面の加速度項(f_nh_bottom)。
 
-  python3 Fig.py        → figs/setup.png(構成 1・3 の配置)・figs/setup_landslide.png(構成 2 の配置)・
-                          figs/uplift.png(区間隆起と線形理論)・figs/landslide.png(海底地滑り。Landslide.py)・
-                          figs/result_log.png(判定する Log.txt)と数表
+  python3 Fig.py        → figs/setup.webp(構成 1・3 の配置)・figs/setup_landslide.webp(構成 2 の配置)・
+                          figs/uplift.webp(区間隆起と線形理論)・figs/landslide.webp(海底地滑り。Landslide.py)・
+                          figs/result_log.webp(判定する Log.txt)と数表
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は uplift.txt・param.txt・Theory.py の定数と、構成 2 の入力(z.txt・submarine.txt・param_ls_b.txt)から描く。
-uplift.png は ./Run.sh の結果(result/。NH + 加速度項)と、./Run_theory.sh が作る result_h/(静水圧)・result_n/
+uplift.webp は ./Run.sh の結果(result/。NH + 加速度項)と、./Run_theory.sh が作る result_h/(静水圧)・result_n/
 (NH、加速度項なし)を、各モデルの線形理論(Theory.py)と比べ、Check_nhbottom.py と同じ量(プローブ 3 の先頭波の
 最大水位とその時刻、加速度項の効果の比)を許容の幅とともに描く(result_h・result_n がなければその系列を描かない)。
-landslide.png は Landslide.py が描く(result_ls_* があるとき)。result_log.png は result/Log.txt と、あれば
+landslide.webp は Landslide.py が描く(result_ls_* があるとき)。result_log.webp は result/Log.txt と、あれば
 result_bm/Log.txt(./Run_bm.sh)を reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。
 許容は計算ごとで、./Run.sh は全列を比べて差 0 だけが合格、./Run_bm.sh は ULP = 1 で Runge の列を比べない)。
 計算本体の外。numpy・matplotlib。
@@ -135,7 +135,7 @@ def setup():
     d.set_title(T('(d) 底面の動きを水面へ写すフィルタ', '(d) Filter from the bottom motion to the surface'))
     d.legend(loc='upper right', fontsize=6.5)
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 配置図(構成 2: 海底地滑り)
@@ -195,7 +195,7 @@ def setup_landslide():
     b.set_title(T('(b) 中央の行の縦断(Δx = 5 m)', '(b) Section along the centre row (Δx = 5 m)'))
     b.legend(loc='upper right')
     F.grid(b)
-    F.save(fig, 'setup_landslide.png')
+    F.save(fig, 'setup_landslide.webp')
 
 
 # ---------------------------------------------------------------- 結果: 区間隆起と線形理論
@@ -279,7 +279,7 @@ def uplift():
     e.set_xlabel(T('理論に対する差 (%)(灰: 許容)', 'difference from the theory (%) (grey: tolerance)'))
     e.set_title(T('(e) 判定の値(Check_nhbottom.py)', '(e) Judged values (Check_nhbottom.py)'))
     F.grid(e, axis='x')
-    F.save(fig, 'uplift.png')
+    F.save(fig, 'uplift.webp')
 
     je = int(np.argmax(ex))
     print(T('| ケース | η_max ENCflow (m) | t (s) | η_max 理論 (m) | t (s) | ENC/理論 | 理論/厳密 |',
@@ -384,7 +384,7 @@ def result_log():
     hs, labs = c.get_legend_handles_labels()
     c.legend(hs + [Patch(fc=F.BAND, ec='none')], labs + [T('許容', 'tolerance')], loc='lower right', fontsize=6.5)
     F.grid(c, axis='x')
-    F.save(fig, 'result_log.png')
+    F.save(fig, 'result_log.webp')
     for r, (w, ulp, skipped) in out.items():
         t, toks = logs[r]
         nd = {name: sum(1 for x, y in zip(toks, ref) if nquanta(x[i], y[i]) > 0) for i, name in enumerate(COLS, 2)}
@@ -404,4 +404,4 @@ if __name__ == '__main__':
         import Landslide
         Landslide.main()
     else:
-        print('result_ls_h・result_ls_n・result_ls_b がないので、landslide.png を描いていません(README の「実行」の節)')
+        print('result_ls_h・result_ls_n・result_ls_b がないので、landslide.webp を描いていません(README の「実行」の節)')

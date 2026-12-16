@@ -16,7 +16,7 @@ velocity of the inner rows. The mechanism is explained in the chapter
 
 ## Setup
 
-![Setup: plan, cross-section and the 8 edges of a cell](figs/setup.png)
+![Setup: plan, cross-section and the 8 edges of a cell](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A channel 1000 m long runs between dry ground 2 m above its bed. The
 discharge enters at the west end and leaves freely at the east end. (b) Cross-section. The water depth is the
@@ -186,7 +186,7 @@ inequalities are those of item 3.
 
 ## Results
 
-![Results: long profile, cross-section and deviation from Manning](figs/result.png)
+![Results: long profile, cross-section and deviation from Manning](figs/result.webp)
 
 **Figure 2** The last output. (a) Long profile of the depth in the 1-cell channel, divided by the
 Manning depth. (b) Velocity of each row of the 5-cell channel divided by the Manning velocity (mean over the

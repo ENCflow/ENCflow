@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/pump の図: 井戸揚水シンク(f_gwpump)の貯留の減少と地下の貯留の分布。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/storage.png(貯留の時系列と判定の値)・
-                           figs/map.png(地下の貯留の分布と行 11 の断面)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/storage.webp(貯留の時系列と判定の値)・
+                           figs/map.webp(地下の貯留の分布と行 11 の断面)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt と data_pump/wells.txt の値から描く。結果図は ./Run.sh の結果(result/ の Log.txt・
@@ -193,7 +193,7 @@ def setup():
                            'The wells pump from the subsurface from the start\n(infiltrated water is stored at once)'
                            % C.AREA), fontsize=8.5, va='top')
     c.set_title(T('(c) 水の経路', '(c) Water path'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図 1: 貯留の時系列と判定の値
@@ -270,7 +270,7 @@ def storage():
     F.grid(b, 'x')
     b.legend(loc='upper right')
     b.set_title(T('(b) 判定の値と許容', '(b) Criterion values and tolerances'))
-    F.save(fig, 'storage.png')
+    F.save(fig, 'storage.webp')
     print('S_total(end) = %.15f, analytical %.15f' % (lg[-1, 3], s_total(C.T_END)))
     for name, v, tol in items:
         print('  %-50s %.3e (tol %.0e)' % (name, v, tol))
@@ -317,7 +317,7 @@ def hgmap():
     order = [0, 2, 1]
     b.legend([hs[i] for i in order], [ls[i] for i in order], loc='lower left', ncol=1)
     b.set_title(T('(b) 行 %d の Hg と解析値(表示は 4 桁)' % CJ, '(b) Hg along row %d and analytical values (4 decimals shown)' % CJ))
-    F.save(fig, 'map.png')
+    F.save(fig, 'map.webp')
 
 
 if __name__ == '__main__':

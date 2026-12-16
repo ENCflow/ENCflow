@@ -19,7 +19,7 @@ directions from the centre differ by up to 2.7 cm, at the fine oscillation behin
 
 ## Setup
 
-![Setup: plan, section along the middle row, the eight directions of a cell](figs/setup.png)
+![Setup: plan, section along the middle row, the eight directions of a cell](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four sides of the 100 m square tank are impermeable walls. A mound of water of
 radius 15 m stands in the middle. The dashed line is the middle row where Figure 2 takes its section. (b) Section
@@ -144,18 +144,18 @@ differences from the reference by the same rule and overlays them in Figure 4 (f
 
 ## Results
 
-![Results: water level along the middle row, and the difference between directions](figs/profile.png)
+![Results: water level along the middle row, and the difference between directions](figs/profile.webp)
 
 **Figure 2** (a) Water level along the middle row (y = 50 m). The mound collapses into an outgoing ring wave; the
 centre drops 0.28 m below the still water at t = 4 s and recovers to 0.94 m by t = 8 s. (b) Water level at t = 8 s
 from the centre towards the east (0°) and the north-east (45°). The dotted line is the position reached from the
 initial front at the long-wave speed of the still water.
 
-![Results: distribution of the water level and the largest depth over the period](figs/map.png)
+![Results: distribution of the water level and the largest depth over the period](figs/map.webp)
 
 **Figure 3** (a)(b) Distribution of the water level (t = 2 and 8 s). (c) Largest depth over the period (H9999).
 
-![Results: radius of the wave front, screen output, difference from the reference](figs/log.png)
+![Results: radius of the wave front, screen output, difference from the reference](figs/log.webp)
 
 **Figure 4** (a) Radius of the wave front $`r_f`$ and $`r_f(0) + c_0 t`$. (b)–(e) Time series of the screen output and
 the reference. (f) The differences of check 2 (largest per column, Runge included). The grey band is the tolerance

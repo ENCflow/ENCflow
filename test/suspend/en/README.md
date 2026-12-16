@@ -18,7 +18,7 @@ channel, the equilibrium concentration matches the formula built independently b
 
 ## Setup
 
-![Setup: plan and section of the closed basin, long profile and cross-section of the channel](figs/setup.png)
+![Setup: plan and section of the closed basin, long profile and cross-section of the channel](figs/setup.webp)
 
 **Figure 1** Setup. (a) The closed basin of configurations 1 and 2. Walls surround it, and a water mound sits in the
 middle of still water. (b) Section along the central row. A cosine mound 1 m high with a radius of 15 m sits on still
@@ -212,7 +212,7 @@ $`h_{s,eq}`$ is the mean of $`h_s`$ over 250–350 m, $`r_j = \ln[(h_{s,eq} - h_
 
 ## Results
 
-![Results: erosion depth and suspended sediment of configurations 1 and 2, judged values](figs/suspend.png)
+![Results: erosion depth and suspended sediment of configurations 1 and 2, judged values](figs/suspend.webp)
 
 **Figure 2** Configurations 1 and 2 after 8 s. (a) Erosion depth of configuration 1. (b) Suspended sediment
 $`h_s`$ of configuration 1. The dotted circle is the edge of the initial mound. (c) Erosion depth (solid) and
@@ -238,7 +238,7 @@ that is 0 is placed at the left edge.
 - The minimum of $`h_s`$ is a tiny negative value, −8.0e-56 m and −2.0e-53 m (rounding in advection; a known
   behaviour in developer.md §19.3).
 
-![Results: adaptation and equilibrium of configurations 3 and 4](figs/result_eq.png)
+![Results: adaptation and equilibrium of configurations 3 and 4](figs/result_eq.webp)
 
 **Figure 3** Configurations 3 and 4 at 3600 s. (a) Deficit from equilibrium $`1 - h_s/h_{s,eq}`$. The dashed lines are
 the discrete prediction and the dotted lines the continuous solution, both drawn from the value at 10 m. (b) Decay

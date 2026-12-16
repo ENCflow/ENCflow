@@ -4,11 +4,11 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png  : 配置図。(a) 平面(孤立した 1 セルの捕捉帯 5 つ、放流を受ける閉じた池、放流先のセル、湖から引く
+- figs/setup.webp  : 配置図。(a) 平面(孤立した 1 セルの捕捉帯 5 つ、放流を受ける閉じた池、放流先のセル、湖から引く
                     放流工)。(b) 共通の HV と水位の目安(サーチャージ・但し書きの開始・初期水位・制限水位)。
                     (c) 捕捉帯へ入れる流入。(d) 与えた放流量の時系列(ダム 3・放流工 5)。(e) 与えた貯水位の時系列
                     (ダム 4)。param.txt と data_damops/ から描く
-- figs/damops.png : 結果。(a)〜(e) ダム・放流工ごとに、流量(上段)・貯水位(中段)・判定の差(下段。許容 1.5e-4 の幅)。
+- figs/damops.webp : 結果。(a)〜(e) ダム・放流工ごとに、流量(上段)・貯水位(中段)・判定の差(下段。許容 1.5e-4 の幅)。
                     (f) 閉じた系の体積(Log.txt の S × 有効面積と、初期貯水量 + ソースの累計体積)と、その差(許容 1e-9 m)
 
 結果の図は ./Run.sh の後に描く(result/ を読む)。判定の量は Check_damops.py rules と同じ定義で計算する。
@@ -262,7 +262,7 @@ def fig_setup():
         ax.set_xlim(0, TT / 60.0)
         ax.set_xlabel(T('時刻 (分)', 'time (min)'))
         F.grid(ax)
-    return F.save(fig, 'setup.png')
+    return F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 図 2 結果
@@ -474,7 +474,7 @@ def fig_result():
                             'dark grey in (d) = level; (f) = |S − expected|).\nLight grey band = tolerance (1.5e-4 for H '
                             'and Q, 1e-9 m for S). Zero differences are drawn at ≤ 10⁻⁸.'),
              fontsize=8, color=F.TEXT2, va='top')
-    return F.save(fig, 'damops.png')
+    return F.save(fig, 'damops.webp')
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wfshoal の図: 勾配 1/80 の海浜断面での沿岸の波浪場(浅水変形・屈折・砕波・非定常・沖の時系列)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_shoal.png・figs/result_brk.png・
-                          figs/result_time.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_shoal.webp・figs/result_brk.webp・
+                          figs/result_time.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果(result*/ の bil と
@@ -186,7 +186,7 @@ def setup():
     d.axis('off')
     d.legend(loc='lower center', bbox_to_anchor=(0.5, -0.02), handlelength=1.6)
     d.set_title(T('(d) 進行方向(東から反時計回り)', '(d) Direction of travel\n(counterclockwise from east)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 浅水変形と屈折
@@ -342,7 +342,7 @@ def result_shoal():
     ax[5].legend(loc='upper left')
     F.grid(ax[5])
     ax[5].set_title(T('(f) refr: 波高の差', '(f) refr: wave-height error'))
-    F.save(fig, 'result_shoal.png')
+    F.save(fig, 'result_shoal.webp')
 
 
 # ---------------------------------------------------------------- 砕波
@@ -480,7 +480,7 @@ def result_brk():
     ax[5].legend(loc='lower left')
     F.grid(ax[5])
     ax[5].set_title(T('(f) 細かい刻みのエネルギー式との差', '(f) Difference from the fine-step balance'))
-    F.save(fig, 'result_brk.png')
+    F.save(fig, 'result_brk.webp')
 
 
 # ---------------------------------------------------------------- 非定常・台帳・沖の時系列
@@ -613,7 +613,7 @@ def result_time():
     ax[3].legend(loc='upper left')
     F.grid(ax[3])
     ax[3].set_title(T('(d) 基本: 沖の波の時系列(600 s ごとに更新)', '(d) base: offshore series (updated every 600 s)'))
-    F.save(fig, 'result_time.png')
+    F.save(fig, 'result_time.webp')
 
 
 def main():

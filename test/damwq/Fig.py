@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/damwq の図: ダム(完全混合)とため池の水質の台帳。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/damwq.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/damwq.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・data_damwq/z.txt・rscap.txt)から描く。結果図は ./Run.sh の結果
@@ -171,7 +171,7 @@ def setup():
     b.set_ylabel(T('高さ (m)', 'elevation (m)'))
     b.set_title(T('(b) 縦断(行 j = %d)' % JREL, '(b) Long section (row j = %d)' % JREL))
     F.grid(b, axis='y')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -284,7 +284,7 @@ def result():
     e.set_xlabel('x (m)')
     e.set_ylabel('y (m)')
     e.set_title(T('(d) 最後の出力(%.0f 分)の濃度(白: h = 0)' % (P['TT'] / 60), '(d) C at the last output (%.0f min; white: h = 0)' % (P['TT'] / 60)))
-    F.save(fig, 'damwq.png')
+    F.save(fig, 'damwq.webp')
 
 
 if __name__ == '__main__':

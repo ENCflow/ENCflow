@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wave_river の図: 河口の規則 wave_vmax(波浪の沿岸漂砂と河川流の切り分け)の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(河床の差と判定の量)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(河床の差と判定の量)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の定数と関数から描く。結果図は ./Run.sh が残す result_*/ の
@@ -138,7 +138,7 @@ def setup():
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(c) 河道の外の浜の横断(y = 50 m)', '(c) Beach profile away from the channel (y = 50 m)'))
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -259,7 +259,7 @@ def result():
     f.set_title(T('(f) 河道の流速(5 h 後)', '(f) Channel velocity (after 5 h)'), fontsize=9.5)
     f.legend(loc='lower right', fontsize=7, ncol=2)
     F.grid(f)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

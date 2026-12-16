@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bankspill の図: 1 セル幅の河道の脇と屈曲の正面にある河岸のくぼみへの、あふれ始め。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png・figs/result_items.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp・figs/result_items.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_bankspill.py)から描く。結果図は ./Run.sh の結果(result_*/probes・fluxes の
@@ -169,7 +169,7 @@ def setup():
     d.set_title(T('(d) 流量の上げ下げ', '(d) Rising and falling discharge'))
     d.legend(loc='lower center', fontsize=7.5)
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def results():
@@ -221,7 +221,7 @@ def result(res):
     hs, ls = axs[0].get_legend_handles_labels()
     fig.legend(hs, ls, loc='lower center', ncol=3, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.1, 1, 1))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def result_items(res):
@@ -320,7 +320,7 @@ def result_items(res):
                     T('乾いたくぼみ', 'dry hollow'), T('白抜き: 記録(判定しない)', 'open marker: recorded, not judged')],
                loc='lower center', ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.05, 1, 1))
-    F.save(fig, 'result_items.png')
+    F.save(fig, 'result_items.webp')
 
 
 if __name__ == '__main__':

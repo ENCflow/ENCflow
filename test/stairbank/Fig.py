@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/stairbank の図: 格子に斜めの 1 セル幅の河道と、脇の高いセル(段・角のセル)。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_step.png(配置)、figs/result.png・figs/result_series.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_step.webp(配置)、figs/result.webp・figs/result_series.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作るスクリプト(make_stairbank.py)の形・流量の段・プローブ・測線から描く(ファイルは書かない)。
@@ -163,7 +163,7 @@ def setup():
                   ' ↑ rising, ↓ falling'), fontsize=9)
     F.grid(d)
     d.legend(loc='upper right')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def setup_step():
@@ -234,7 +234,7 @@ def setup_step():
     b.set_title(T('(b) zs の測線の列で切った横断(南北)', '(b) North–south section of zs along the transect column'),
                 fontsize=9)
     F.grid(b, axis='y')
-    F.save(fig, 'setup_step.png')
+    F.save(fig, 'setup_step.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -343,7 +343,7 @@ def result():
         ax.set_xlim(-0.5, len(opens) - 0.5)
         F.grid(ax, axis='y')
     bots[0].legend(loc='upper left', fontsize=7)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def series(c, kind):
@@ -389,7 +389,7 @@ def result_series():
     for k in range(2):
         ax[1, k].set_xlim(0, mb.T_END)
         ax[1, k].set_xticks(np.arange(0, mb.T_END + 1, 60))
-    F.save(fig, 'result_series.png')
+    F.save(fig, 'result_series.webp')
 
 if __name__ == '__main__':
     setup()

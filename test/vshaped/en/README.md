@@ -20,7 +20,7 @@ and leads at the other.
 
 ## Setup
 
-![Setup: plans at 0° and 45°, cross-section, the outlet at 45°, long profile](figs/setup.png)
+![Setup: plans at 0° and 45°, cross-section, the outlet at 45°, long profile](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan at 0°. (b) Plan at 45°. The solid black line is the outlet measuring face (the line of
 cells at the downstream end of the catchment, from ridge to ridge), the dashed black line the measuring line at the
@@ -150,7 +150,7 @@ files are byte-identical to the serial result (`result_serial/`). There is no re
 
 ## Results
 
-![Results: discharges at the outlet and the hillslope foot with the theoretical solution, and the five values of the criteria](figs/result.png)
+![Results: discharges at the outlet and the hillslope foot with the theoretical solution, and the five values of the criteria](figs/result.webp)
 
 **Figure 2** (a) Outlet discharge. The grey line is the theoretical solution and the coloured lines the computation.
 The vertical band is the tolerance of $`t_{50}`$ (theory ±3 minutes). (b) Discharge at the hillslope foot. (c) The five

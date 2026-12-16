@@ -4,12 +4,12 @@
   python3 Fig.py        → figs/ に日本語版
   python3 Fig.py en     → en/figs/ に英語版
 
-- figs/setup.png          : 構成 1〜4 の配置(遷緩点のある斜面の縦断、判定 (3) で数える平坦部)と、台帳と経路
-- figs/setup_jam.png      : 構成 5・6h の直線水路(平面・捕捉セルのまわり・横断)と、構成 6 の排水試験(平面・縦断)
-- figs/driftwood.png      : 構成 1・2・4 の終了時の流木の分布(流動 hd・堆積 wd・流木化した量 stock₀ − wst)と、
+- figs/setup.webp          : 構成 1〜4 の配置(遷緩点のある斜面の縦断、判定 (3) で数える平坦部)と、台帳と経路
+- figs/setup_jam.webp      : 構成 5・6h の直線水路(平面・捕捉セルのまわり・横断)と、構成 6 の排水試験(平面・縦断)
+- figs/driftwood.webp      : 構成 1・2・4 の終了時の流木の分布(流動 hd・堆積 wd・流木化した量 stock₀ − wst)と、
                             判定 (3) の量(辺を越えて下流へ移った正味の流木。遷緩点の辺の値が判定の値)
-- figs/result.png         : 構成 5・5a の水深の縦断と漸変流の式の解、構成 5d・5f・5g の集積した割合と解
-- figs/result_culvert.png : 構成 6・6a のカルバートの流量と流量則、集積の出来上がり、構成 6h の引いた水の割合
+- figs/result.webp         : 構成 5・5a の水深の縦断と漸変流の式の解、構成 5d・5f・5g の集積した割合と解
+- figs/result_culvert.webp : 構成 6・6a のカルバートの流量と流量則、集積の出来上がり、構成 6h の引いた水の割合
 
 配置図の数値は入力(param*.txt、make_jam.py の定数、result/Z0000.txt の地形)から取る。結果の図は Run.sh が残す
 ファイル(save*/driftwood.dat、result_*/ の H・Wj・driftwood.csv・Log.txt・fluxes)を読み、判定と同じ量を
@@ -172,7 +172,7 @@ def setup():
     b.text(0.3, 0.62, T('閉領域では\n$\\Sigma(w_{st} + h_d + w_d + w_j)$\nが保存される',
                         'in a closed domain\n$\\Sigma(w_{st} + h_d + w_d + w_j)$\nis conserved'),
            ha='left', va='center', fontsize=8, color=F.TEXT2)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def setup_jam():
@@ -321,7 +321,7 @@ def setup_jam():
     e.set_xlabel('x (m)')
     e.set_ylabel('z (m)')
     e.set_title(T('(e) 構成 6: 行 6 の縦断(下流の列は常に乾く)', '(e) Config. 6: profile along row 6 (the drain column stays dry)'))
-    F.save(fig, 'setup_jam.png')
+    F.save(fig, 'setup_jam.webp')
 
 
 # ---------------------------------------------------------------- 構成 1・2・4 の分布
@@ -404,7 +404,7 @@ def driftwood_maps():
                    'Driftwood at the end (config. 1: 30 s; configs. 2 and 4: 60 s); dotted line: slope break '
                    '(between columns %d and %d, x = %g m)' % (IBREAK, IBREAK + 1, IBREAK * SDX)),
                  fontsize=10, x=0.06, ha='left', y=0.985)
-    F.save(fig, 'driftwood.png')
+    F.save(fig, 'driftwood.webp')
 
 
 # ---------------------------------------------------------------- 構成 5
@@ -523,7 +523,7 @@ def result_jam():
     c.set_ylabel(T('集積した割合 w_j / A', 'jammed share w_j / A'))
     c.set_title(T('(c) 構成 5d・5f・5g: 集積した割合', '(c) Configs. 5d, 5f and 5g: jammed share'))
     c.legend(loc='upper left', bbox_to_anchor=(-0.02, -0.15), ncol=2, fontsize=7.2)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 構成 6
@@ -638,7 +638,7 @@ def result_culvert():
     d.set_ylabel(T('割合', 'share'))
     d.set_title(T('(d) 構成 6h: 本流の一部を引くカルバートの流入口', '(d) Config. 6h: inlet of a culvert drawing part of the flow'))
     d.legend(loc='lower right', fontsize=7.2)
-    F.save(fig, 'result_culvert.png')
+    F.save(fig, 'result_culvert.webp')
 
 
 if __name__ == '__main__':

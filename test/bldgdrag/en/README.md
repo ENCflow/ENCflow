@@ -18,7 +18,7 @@ shallower than the theoretical value and fails both items 4 and 5.
 
 ## Setup
 
-![Setup: plan, cross-section and the share of resistance in each configuration](figs/setup.png)
+![Setup: plan, cross-section and the share of resistance in each configuration](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Dry ground 12 m above the bed lines a 2000 m long channel. Buildings are placed uniformly
 over the whole channel (the void ratio gv and the mean size B are given per cell), the discharge enters at the west
@@ -170,7 +170,7 @@ exit code 0.
 
 ## Results
 
-![Results: longitudinal profile, row deviations in the window and comparison with wrong formulas](figs/result.png)
+![Results: longitudinal profile, row deviations in the window and comparison with wrong formulas](figs/result.webp)
 
 **Figure 2** Last output. (a) Longitudinal profile of the depth averaged over the 4 channel rows, divided by the
 theoretical uniform depth. The grey band is the tolerance of item 4 and the yellow area the measurement window.

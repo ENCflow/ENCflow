@@ -21,7 +21,7 @@ an analytical solution.
 
 ## Setup
 
-![Setup: water mound and point source, section, paths of the mass](figs/setup.png)
+![Setup: water mound and point source, section, paths of the mass](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Water 0.5 m deep is placed on a flat floor with walls on all four sides, with a water mound at the
 centre. The point source is the central cell. (b) Section through the centre. The water mound collapses and spreads in all
@@ -143,7 +143,7 @@ of suspended sediment `Hs`).
 
 ## Results
 
-![Results: stored masses, closure of the ledger, maps of the concentration and the surface buildup pool](figs/kdpart.png)
+![Results: stored masses, closure of the ledger, maps of the concentration and the surface buildup pool](figs/kdpart.webp)
 
 **Figure 2** (a) Stored masses (logarithmic axis). Solid lines are Kd = 200 L/kg, dashed lines Kd = 2e5 L/kg, and + is the
 cumulative input. The groundwater and pool masses equal the cumulative infiltration and settling. (b) The closure residual of

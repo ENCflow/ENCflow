@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/chichibu_icmap の図: 窓つきの領域マスクと、遮断率の分布ファイル。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(../chichibu/data_chichibu の流域マスク・河道・遮断率の分布)から描く。結果図は ./Run.sh の結果
@@ -173,7 +173,7 @@ def setup(mask):
     cx.set_title(T('(c) 流域一様の降雨', '(c) Rain, uniform over the basin'))
     cx.legend(loc='upper right')
     F.grid(cx)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result(mask):
@@ -230,7 +230,7 @@ def result(mask):
         axx.set_title(ttl)
         axx.legend(loc='upper left')
         F.grid(axx)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
     print('alpha basin mean %.6f, shifted %.6f, ratio of (1 - alpha) %.4f' % (abar, abar_s, (1 - abar_s) / (1 - abar)))
     print('max |S - held-rain prediction| = %.3e mm' % np.max(np.abs(dev - (1 - abar) * (rain_held(run[:, 0]) - rain_exact(run[:, 0])))))

@@ -23,7 +23,7 @@ comes out 28 % too large at slope 0.2 when 2 is set explicitly.
 
 ## Setup
 
-![Setup: plan of the channel one cell wide, layers and processes of a cell, cross-section of the steep channel, planes of the sheet flow, erodibility of the closed box](figs/setup.png)
+![Setup: plan of the channel one cell wide, layers and processes of a cell, cross-section of the steep channel, planes of the sheet flow, erodibility of the closed box](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of the channel one cell wide (north at the left; vertical scale stretched). Column 2, between dry
 ground 2 m above the bed, is the channel; water enters by a section inflow at cell (2, 1) at the north end, and the south edge
@@ -217,7 +217,7 @@ The configurations 2 and 0 are recorded. **T10** is a record only and passes whe
 
 ## Results
 
-![Results: quasi-steady cover, hump of abrasion, steady slopes under uplift and their relative difference, cumulative incision in the closed box, judged values and tolerances](figs/result.png)
+![Results: quasi-steady cover, hump of abrasion, steady slopes under uplift and their relative difference, cumulative incision in the closed box, judged values and tolerances](figs/result.webp)
 
 **Figure 2** Results. (a) Cover fraction of T3. The line is q_j/q_c of the recurrence and the dots are F_s(H + B_p) of the run.
 (b) Hump of abrasion. The horizontal axis is the supply ratio averaged over rows 21–50, the vertical axis the incision rate
@@ -226,7 +226,7 @@ quasi-analytical solutions (dashed). (d) Their relative difference (grey: tolera
 box of T4 after 8 s (north at the top). The dashed lines are the borders of the erodibility multiplier. (f) Ratio of the judged
 value to the tolerance (logarithmic; above 1 fails). T11 shows the largest of the four configurations.
 
-![Results: ratio of the bed shear stress of steep uniform flow, and ratios of the bed shear stress and the unit discharge of sheet flow](figs/result_steep.png)
+![Results: ratio of the bed shear stress of steep uniform flow, and ratios of the bed shear stress and the unit discharge of sheet flow](figs/result_steep.webp)
 
 **Figure 3** Steep uniform flow and sheet flow. (a) Ratio of τ_b to the uniform-flow balance in T9 (grey: tolerance 1 ± 0.005
 for od3). (b) Ratio of τ_b to the local balance ρ g h S in T10. (c) Ratio of the unit discharge hV from depth and velocity to
@@ -319,7 +319,7 @@ python3 Fig.py                        # draw the figures into figs/ (python3 Fig
 | `zinit.txt`, `hinit.txt`, `sdzero.txt`, `upmap.txt`, `rockmap_up.txt`, `rockmap_box.txt`, `zsteep_s*.txt`, `hsteep.txt`, `z_sheet_d*.txt` | Inputs (output of `make_init.py`; bundled) |
 | `Check_rockinc.py` | Judging (`cover`, `pluck`, `hump`, `uplift`, `t11`, `box LOG`, `steep`, `sheet`) |
 | `Run.sh`, `Run_MPI.sh` | Run and judge all configurations. Run_MPI.sh compares byte by byte with the serial saves and the outputs of two od3 configurations |
-| `Fig.py` | Figures 1–3 (`figs/setup.png`, `figs/result.png`, `figs/result_steep.png`) |
+| `Fig.py` | Figures 1–3 (`figs/setup.webp`, `figs/result.webp`, `figs/result_steep.webp`) |
 
 ## Related documents
 

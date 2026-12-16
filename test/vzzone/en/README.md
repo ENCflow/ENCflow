@@ -18,7 +18,7 @@ linear series to a relative 2.0e-14.
 
 ## Setup
 
-![Setup: zones, receiving cells and outlets, the Kosugi model of the 2 columns, rainfall, rainfall map, baseflow](figs/setup.png)
+![Setup: zones, receiving cells and outlets, the Kosugi model of the 2 columns, rainfall, rainfall map, baseflow](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The VZ cells of columns 1–5 are split into 3 zones (colours), and rows 1, 3 and 5 of column 7 are
 the receiving cells O_a, O_b and O_c. The receiving cells are surrounded by outside cells (grey), so their surface water does not
@@ -234,14 +234,14 @@ MPI to evaluate items 2 and 4–8 (dup is not run with MPI).
 
 ## Results
 
-![Results: receiving-cell depths, zone drainage, cumulative baseflow, receiving-cell depth minus expected](figs/result.png)
+![Results: receiving-cell depths, zone drainage, cumulative baseflow, receiving-cell depth minus expected](figs/result.webp)
 
 **Figure 2** (a) Depths of the receiving cells (base run). The white dots are the rain plus the transfers by the distribution
 ratios (every 30 min). (b) Zone drainage rates (10-min differences of the cumulative drainage). The rain is 50 mm/h, off the axis.
 (c) Cumulative baseflow of bflow divided by the zone area, and the exact integral. (d) Receiving-cell depth minus the expected
 value (all records every 10 min; base and bflow). The grey band is the tolerance of item 2(a), which checks only the last record.
 
-![Check values: values divided by the tolerances](figs/result_checks.png)
+![Check values: values divided by the tolerances](figs/result_checks.webp)
 
 **Figure 3** The values checked by `Check_vzzone.py` divided by their tolerances (log scale). The grey band is the pass range.
 For the budget-ratio item (2(d)) the value itself is a ratio. The depth differences of the receiving cells (2(a)) are computed from

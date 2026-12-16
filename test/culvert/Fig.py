@@ -4,9 +4,9 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png : 配置図。(a) 平面(上流の槽・盛土・下流の列・カルバート)、(b) カルバートの付近の縦断
+- figs/setup.webp : 配置図。(a) 平面(上流の槽・盛土・下流の列・カルバート)、(b) カルバートの付近の縦断
                    (j = 6。流量則の水位の記号)。param.txt と data_culvert/ から描く
-- figs/law.png   : 結果。(a) 流量 Q と上流水深 h₁ を、Log.txt の S の差分から復元した値と、構造物の台帳の目標流量・
+- figs/law.webp   : 結果。(a) 流量 Q と上流水深 h₁ を、Log.txt の S の差分から復元した値と、構造物の台帳の目標流量・
                    代表セルの水位で描き、流量則(堰・管路・min)と重ねる。(b) 流量則からの相対差。(c) h₁ の時系列と、
                    槽を水平とみなして流量則で解いた排水の曲線。(d) 代表セルと槽の平均の水深の差(槽の揺れ)と、
                    槽の平均と排水の曲線の差
@@ -151,7 +151,7 @@ def fig_setup():
     b.set_ylim(-0.6, 4.8)
     b.set_xlabel('x (m)')
     b.set_ylabel(T('標高 (m)', 'elevation (m)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 図 2 結果
@@ -269,7 +269,7 @@ def fig_law():
     d.set_ylabel(T('差 (mm)', 'difference (mm)'))
     F.grid(d)
     d.legend(loc='upper right', fontsize=7)
-    F.save(fig, 'law.png')
+    F.save(fig, 'law.webp')
 
 
 def main():

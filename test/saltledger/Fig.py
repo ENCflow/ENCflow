@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/saltledger の図: 淡塩2層の塩水の台帳 salt.csv と、構造物による塩水層の転送(13 ケース)。
 
-  python3 Fig.py        → figs/setup.png(13 ケースの配置)・figs/result.png(台帳の閉合と、海・蒸発・構造物の経路)・
-                          figs/result_exch.png(地表と地下の受け渡し・井戸・家屋の空隙率と河道幅のセルの重力流)
+  python3 Fig.py        → figs/setup.webp(13 ケースの配置)・figs/result.webp(台帳の閉合と、海・蒸発・構造物の経路)・
+                          figs/result_exch.webp(地表と地下の受け渡し・井戸・家屋の空隙率と河道幅のセルの重力流)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param_<ケース>.txt の値と data_saltledger/ の入力から描く。結果図は ./Run.sh の結果 result_<ケース>/ の
@@ -457,7 +457,7 @@ def setup():
                         Line2D([], [], color=F.THEORY, ls='--', lw=1.1, label=T('終状態の水面・平衡', 'final surface, rest')),
                         Line2D([], [], color=F.TEXT, ls=(0, (3, 2)), lw=1.0, label=T('判定の境', 'boundary of a check'))],
                loc='lower center', bbox_to_anchor=(0.5, 0.045), ncol=8, fontsize=7.5)
-    return F.save(fig, 'setup.png')
+    return F.save(fig, 'setup.webp')
 
 
 def result():
@@ -625,7 +625,7 @@ def result():
     F.grid(e, axis='y')
     e.legend(loc='center', fontsize=7.5, bbox_to_anchor=(0.5, 0.52))
     e.set_title(T('(e) xfer: 域内の転送', '(e) xfer: transfer'))
-    return F.save(fig, 'result.png')
+    return F.save(fig, 'result.webp')
 
 
 def result_exch():
@@ -799,7 +799,7 @@ def result_exch():
                       Patch(color=F.BAND, label=T('合格の範囲', 'pass range'))],
              loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7)
     f.set_title(T('(f) 重力流の広がり', '(f) spread of the gravity current'))
-    return F.save(fig, 'result_exch.png')
+    return F.save(fig, 'result_exch.webp')
 
 
 if __name__ == '__main__':

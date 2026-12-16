@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/splashlc の図: 曲率の相関長 spl_lc による谷の波長選択。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/splashlc.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/splashlc.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 事前に ./Run.sh を実行しておく。配置図は make_terrain.py が書く z.txt・sw.txt と、その定数(波長・振幅)から描く。
@@ -127,7 +127,7 @@ def setup():
     c.legend(loc='upper center', bbox_to_anchor=(0.5, -0.16), fontsize=7.5)
     F.grid(c)
     c.set_title(T('(c) 崖縁の 2 波長の擾乱', '(c) Two-wavelength edge perturbation'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def logaxis(ax):
@@ -233,7 +233,7 @@ def result():
     ax.legend(loc='upper right', fontsize=7.5)
     F.grid(ax, axis='y')
     ax.set_title(T('(f) 成長比(判定の値)', '(f) Growth ratios (judged values)'))
-    F.save(fig, 'splashlc.png')
+    F.save(fig, 'splashlc.webp')
     print('growth g: x%.3f (4 m), x%.3f (20 m); l: x%.3f (4 m), x%.3f (20 m); spl_dzmax = %g m'
           % (res['g'][2], res['g'][3], res['l'][2], res['l'][3], dzmax_note()))
 

@@ -18,7 +18,7 @@ that the decay rate of strips 3 columns and 1 column wide returns to the interio
 
 ## Setup
 
-![Setup: plan and section of configuration 1, plan and initial undulation of the strips, the 8 edges](figs/setup.png)
+![Setup: plan and section of configuration 1, plan and initial undulation of the strips, the 8 edges](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of configuration 1. A mound of groundwater storage (σ = 4 m) sits in the middle of a
 121 m square with no-flux walls on all four sides. The dashed circle is the spread of the mound at 1800 s
@@ -207,7 +207,7 @@ There is no regression comparison with a reference.
 
 ## Results
 
-![Results: growth of the second moment, profiles, decay along the strips, ratios judged](figs/result.png)
+![Results: growth of the second moment, profiles, decay along the strips, ratios judged](figs/result.webp)
 
 **Figure 2** (a) Second moment of configuration 1. The dashed line is the theory growing at $`4D`$ from the input
 $`\langle r^2\rangle`$ = 32 m², and the grey wedge is the slope tolerance ±0.5 %. (b) Undulation of every cell of

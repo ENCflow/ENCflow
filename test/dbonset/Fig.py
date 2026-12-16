@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/dbonset の図: 一様な斜面の層の降伏による静止と動き出し、斜面安定判定の安全率。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と判定の範囲(Check_dbonset.py)から描く。結果図は ./Run.sh の
@@ -152,7 +152,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 下り向きの断面(勾配 G = 1.1 μ)', '(c) Section along the slope (G = 1.1 μ)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -254,7 +254,7 @@ def result():
     d.set_title(T('(d) 斜面安定判定の安全率(判定 5、φs = 30°)', '(d) Safety factor of the stability test (item 5, φs = 30°)'))
     d.legend(loc='upper left', ncol=2)
     F.grid(d, 'y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

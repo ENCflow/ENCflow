@@ -20,7 +20,7 @@ system is 1.6e-13 m.
 
 ## Setup
 
-![Setup: four capture cells and the pond, the shared HV table, the order of Run.sh, inflow and rule releases](figs/setup.png)
+![Setup: four capture cells and the pond, the shared HV table, the order of Run.sh, inflow and rule releases](figs/setup.webp)
 
 **Figure 1** (a) Plan. Four isolated capture cells (the reservoirs of the dams) sit in column i = 2 and receive the same
 inflow from internal sources. The releases go, as the dashed arrows show, to the outlet cells in the pond. The pond is a closed
@@ -185,7 +185,7 @@ are ignored), runs to the end, and finally checks $`\max\lvert u_x\rvert \le (1 
 
 ## Results
 
-![Results: inflow, releases and levels of the test_dam.py run, inflow and releases of the command run, and the levels of dams 2 and 3 relative to 104 m](figs/result.png)
+![Results: inflow, releases and levels of the test_dam.py run, inflow and releases of the command run, and the levels of dams 2 and 3 relative to 104 m](figs/result.webp)
 
 **Figure 2** (a) Inflow and releases of the test_dam.py run (step 1; the CSVs in result/dams/, every 60 s). Dam 2 (dashed) has
 the same values as dam 1 (check B), and dam 3 releases the targets of the sample controller, lagging the inflow because of the

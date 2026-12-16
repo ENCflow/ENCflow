@@ -19,7 +19,7 @@ time steps and grid, with friction and a breaking eddy viscosity, bring the run-
 
 ## Setup
 
-![Setup: plan, longitudinal section and the shoreline](figs/setup.png)
+![Setup: plan, longitudinal section and the shoreline](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (y stretched 10 times). Walls on all four sides; the slope starts at x = 150 m. P1–P3 are the
 probes. (b) Longitudinal section (t = 0), with the formulas of the solitary wave's surface and velocity and the height of the
@@ -157,7 +157,7 @@ and the runs of `param_h.txt`, `param_nb.txt` and the switch-off configuration a
 
 ## Results
 
-![Results: run-up history, maximum run-up against the laws, surface near the slope](figs/runup.png)
+![Results: run-up history, maximum run-up against the laws, surface near the slope](figs/runup.webp)
 
 **Figure 2** (a) Run-up $`R(t)/H`$ (outputs every 2 s, centre row). The dashed line is the breaking run-up law. (b) Maximum
 run-up. Open symbols are from the outputs every 2 s, filled ones from the maximum depth over all steps on the centre row, the
@@ -191,7 +191,7 @@ cells, estimated by applying the switch's rule to the output surface.
 - The non-hydrostatic solver takes 104 CG iterations on average (141 at most) over 3000 steps, with no unconverged step.
   On average 57 cells are breaking (screen output of `./Run.sh`).
 
-![Results: the judged Log.txt values compared with the reference](figs/result_log.png)
+![Results: the judged Log.txt values compared with the reference](figs/result_log.webp)
 
 **Figure 3** The judged values of `Log.txt`. (a) Largest depth in the domain, h_max. (b) Largest velocity in the domain,
 V_max. (c) Largest difference from the reference per column, Runge included (in last printed digits). The grey band is
@@ -212,7 +212,7 @@ $`E = \sum[\tfrac{1}{2}g((z + h - H)^2 - \max(z - H, 0)^2) + \tfrac{1}{2}h\lvert
 (per unit width, $`\rho = 1`$, $`E_0`$ = 2.29 J/m). The values in this subsection are that record and have not been rerun with
 the current code. The reading in detail is in developer.md §69.4–§69.7 (whose tables hold values of a slightly different code).
 
-![Record: maximum run-up against the time step, and the energy history](figs/runup_diag.png)
+![Record: maximum run-up against the time step, and the energy history](figs/runup_diag.webp)
 
 **Figure 4** Record runs. (Left) maximum run-up against the time step (solid: Δx = 0.25 m; open: 0.125 m). (Right) history of
 the total energy above the still surface. Drawn by `python3 Diag.py --fig` (the values of table A).
@@ -238,7 +238,7 @@ The columns of table A are Courant numbers: dt 0.02, 0.01 and 0.005 for Δx = H/
 With the current code, the Cr ≈ 0.28 values of `param.txt`, the switch-off run and the hydrostatic run (`param_h.txt`) in
 table A are 0.555, 0.707 and 0.392 (Figure 2). The other values have not been rerun.
 
-![Record: effect of the eddy viscosity and the amplitude series](figs/runup_visc.png)
+![Record: effect of the eddy viscosity and the amplitude series](figs/runup_visc.webp)
 
 **Figure 5** Record runs. (Left) run-up history at Δx = H/8 and Courant 0.07, (middle) energy history, (right) amplitude series.
 Drawn by `python3 Diag.py --figvisc` (the values of tables B and C).

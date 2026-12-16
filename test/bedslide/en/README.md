@@ -22,7 +22,7 @@ within 30 m of the shoreline at 60 s.
 
 ## Setup
 
-![Setup: the grid-aligned slope and section of configuration 1, the slope rotated by 45° of configuration 2, and the profile and plan of the slope → lake of configurations 3 and 4](figs/setup.png)
+![Setup: the grid-aligned slope and section of configuration 1, the slope rotated by 45° of configuration 2, and the profile and plan of the slope → lake of configurations 3 and 4](figs/setup.webp)
 
 **Figure 1** Setup. (a) Configuration 1: a layer of thickness D = 1 m is placed over the whole of a uniform slope with
 tanθ = 0.4 (100 m × 20 m) and set moving at t = 0. bench (2) looks at the speed of the 100 cells in the box, and bench (3) at
@@ -203,7 +203,7 @@ the control.
 
 ## Results
 
-![Results: speed of the bed layer in configurations 1 and 2, and the interior speed and section volume against the analytic value](figs/bench.png)
+![Results: speed of the bed layer in configurations 1 and 2, and the interior speed and section volume against the analytic value](figs/bench.webp)
 
 **Figure 2** Configurations 1 and 2. (a)(b) Speed at t = 1 s. At the upstream end the layer thins and slows; in front of
 the downstream wall it piles up and stops. At 45° the same happens at the corners, and a band of changed speed spreads
@@ -225,7 +225,7 @@ the wall-row deficit).
   case. The sharper check is the interior speed (−0.14 %). The 4.6 % difference of the passage speeds between 45° and
   grid-aligned is printed for reference only and not checked.
 
-![Results: profile, terrain change and water level of configuration 3](figs/tsunami.png)
+![Results: profile, terrain change and water level of configuration 3](figs/tsunami.webp)
 
 **Figure 3** Configuration 3 (at 60 s except the blue line in (c)). (a) Profile of the centre row. The slide mass enters
 the lake, runs down the underwater slope and deposits at the entrance of the flat lake bed. Even at 60 s a layer a few cm
@@ -259,7 +259,7 @@ in Run.sh), the maximum over the period of the quantity of check (4) is 2.8–4.
 | Flat lake bed, 60 s | 0.561 m | 0.404 m | 0.311 m |
 | First wave in the two centre rows, x = 250–350 m | 1.56 m (10 s) | 1.20 m (20 s) | 1.14 m (20 s) |
 
-![Results: comparison of the deposits of configurations 3 and 4 and the control](figs/plunge.png)
+![Results: comparison of the deposits of configurations 3 and 4 and the control](figs/plunge.webp)
 
 **Figure 4** Deposits at 60 s. (a) Maximum rise of the ground over the rows at each x (the quantity of tsunami (3) and
 plunge (3)(4); dotted: threshold 0.05 m). (b) Change of the bulk solid summed across the domain (the solid $`h_s`$ of the
@@ -325,7 +325,7 @@ configurations 1–4 with `save_*_serial` using `cmp`. In the default build a di
 | `make_init.py` | Makes the terrain and release-depth inputs (`zbench`, `dbbench`, `zrot`, `dbrot`, `z`, `db`; constants paired with the check) |
 | `Check_bedslide.py` | Checks (`bench`, `tsunami`, `plunge`) |
 | `Run.sh`, `Run_MPI.sh` | Running (serial, MPI) |
-| `Fig.py` | Figures (setup.png, bench.png, tsunami.png, plunge.png) |
+| `Fig.py` | Figures (setup.webp, bench.webp, tsunami.webp, plunge.webp) |
 | `result_bench/`, `result_rot/`, `result/`, `result_plunge/`, `result_mix/` | Distribution outputs (Vb, Hb, Z, Sd, H, E) |
 | `save*/` | State (`state.dat`) and the private file of the bed layer (`geomorph_bedslide.dat`) |
 | `Screen*.log` | Screen output (the checks read the release and hand-over ledger lines) |

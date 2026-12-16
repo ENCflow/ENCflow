@@ -19,7 +19,7 @@ mixed) of the smooth gyre remain. The sub-lattice mode without a background flow
 
 ## Setup
 
-![Setup: tank and gyre, sub-lattice mode, initial velocity on the middle column](figs/setup.png)
+![Setup: tank and gyre, sub-lattice mode, initial velocity on the middle column](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four sides of the 1 km square tank are walls, and the lines are contours of the
 stream function ψ of the initial gyre (clockwise). (b) The sub-lattice mode (alternating) in 4 × 4 cells next to the
@@ -142,7 +142,7 @@ part of the check. The results of schemes 1 and 2 by `./Run.sh -s` are also show
 
 ## Results
 
-![Results: amplitude of the sub-lattice mode, amplitude of the smooth gyre, kinetic energy](figs/result.png)
+![Results: amplitude of the sub-lattice mode, amplitude of the smooth gyre, kinetic energy](figs/result.webp)
 
 **Figure 2** (a) Amplitude of the sub-lattice mode of alternating (relative to the initial value, logarithmic). The
 dotted line is the share of the diagonal edges in the amplitude written out, $`p_d`$. (b) Sub-lattice mode of mixed.

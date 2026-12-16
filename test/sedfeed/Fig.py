@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sedfeed の図: 直線水路の区間流入への給砂(容量給砂・掃流砂の源泉・浮遊砂の平衡濃度)と土砂の台帳。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_bed.png・figs/result_ledger.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_bed.webp・figs/result_ledger.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果を読み、検定(Check_sedfeed.py)と同じ量を
@@ -226,7 +226,7 @@ def setup():
     d.set_xlabel(T('北端からの距離 (m)', 'distance from the north edge (m)'))
     d.set_ylabel(T('水路の河床からの高さ (m)', 'height above the channel bed (m)'))
     d.set_title(T('(d) 横断(北が左)', '(d) Cross-section (north on the left)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_bed():
@@ -310,7 +310,7 @@ def result_bed():
     c.legend(loc='upper left', fontsize=7)
     F.grid(c, axis='y')
     fig.tight_layout()
-    F.save(fig, 'result_bed.png')
+    F.save(fig, 'result_bed.webp')
 
 
 def result_ledger():
@@ -381,7 +381,7 @@ def result_ledger():
     c.set_title(T('(c) cseq: 流入列の濃度(600 s。判定 5)', '(c) cseq: inflow column, 600 s (check 5)'))
     c.legend(loc='upper left', fontsize=7)
     F.grid(c)
-    F.save(fig, 'result_ledger.png')
+    F.save(fig, 'result_ledger.webp')
 
 
 if __name__ == '__main__':

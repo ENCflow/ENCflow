@@ -20,7 +20,7 @@ spreading of the gravity current and the volume pumped by the well are judged by
 
 ## Setup
 
-![Setup: sections and plans of the 13 cases](figs/setup.png)
+![Setup: sections and plans of the 13 cases](figs/setup.webp)
 
 **Figure 1** Setup (values in the table below). (a)–(c) sea, sea2d: the sea in the westernmost column floods the dry land
 and recedes (the vertical dashed lines in (b) are the times of the distributions that are judged). (d) evap: evaporation of
@@ -276,7 +276,7 @@ band boundaries).
 
 ## Results
 
-![Results: closure of the ledger, and the sea, evaporation and structure paths](figs/result.png)
+![Results: closure of the ledger, and the sea, evaporation and structure paths](figs/result.webp)
 
 **Figure 2** (a) Residual of the ledger closure of the 13 cases (divided by the largest term $`S`$; grey is the tolerance,
 and the dotted line marks the 8 significant digits of the CSV). Open markers are residuals of 0. (b) Inflow, outflow and
@@ -284,7 +284,7 @@ surface volume of sea (dotted) and sea2d (solid), and the volume of water on lan
 (circles). (c) Surface volume and removed volume of evap; the dashed lines are the analytical values. (d) Surface salt-water
 volume of pump0–2 and the analytical values. (e) Salt-water volume of each pond of xfer (from the Hss distribution).
 
-![Results: hand-over between the surface and the subsurface, the well, and the spreading of the gravity current](figs/result_exch.png)
+![Results: hand-over between the surface and the subsurface, the well, and the spreading of the gravity current](figs/result_exch.webp)
 
 **Figure 3** (a) Surface and subsurface salt-water volumes of exin and exingv (0 s and 600 s). The dashed lines are the
 analytical values. (b) Seepage, re-infiltration and surface volume of exout. (c) Salt water pumped by the well of gwsea and

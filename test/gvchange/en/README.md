@@ -17,7 +17,7 @@ bit-for-bit unchanged.
 
 ## Setup
 
-![Setup: void ratio of the 3 × 3 cells and a section of cell (2,2)](figs/setup.png)
+![Setup: void ratio of the 3 × 3 cells and a section of cell (2,2)](figs/setup.webp)
 
 **Figure 1** Setup. (a) Initial void ratio gv of the 3 × 3 cells. The gv of the two shaded cells is raised (① to ③
 give the order of the calls). (b) Section of cell (2,2). Buildings occupy 1 − gv of the cell area, and water fills the
@@ -116,7 +116,7 @@ fails).
 
 ## Results
 
-![Results: values of the changed cells before and after, and the checked quantities](figs/result.png)
+![Results: values of the changed cells before and after, and the checked quantities](figs/result.webp)
 
 **Figure 2** (a)(b) Values of the two cells whose gv is raised, before and after. The depth h, the water level e and
 the effective inertia coefficient lm fall, af rises, and h·gv (the water volume per unit cell area) does not change.

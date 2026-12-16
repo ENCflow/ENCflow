@@ -16,7 +16,7 @@
 
 ## 構成
 
-![配置図: 台地の平面、中央の行の初期の断面、張り出し版の層と降雨](figs/setup.png)
+![配置図: 台地の平面、中央の行の初期の断面、張り出し版の層と降雨](figs/setup.webp)
 
 **図 1** 配置。(a) 平面。41 × 41 セルの四周は壁で、中央に高さ 10 m の台地(21 × 21 セル、x, y = 10〜31 m)があり、
 周りは平地(z = 0)です。斜線は海セル版だけで使う海セル(x < 10 m)、破線は図 2 の断面を取る中央の行(y = 20.5 m)
@@ -185,7 +185,7 @@ reference との比較(回帰)はありません。./Run.sh は 7 回の検定�
 
 ## 結果
 
-![結果: 構成ごとの中央の行の終端の断面と、崖錐の溶食の前後の厚さ](figs/rockfall.png)
+![結果: 構成ごとの中央の行の終端の断面と、崖錐の溶食の前後の厚さ](figs/rockfall.webp)
 
 **図 2** (a)〜(e) 中央の行(y = 20.5 m)の終端の断面。灰色が地盤(z − ht)、黄が崖錐 ht、破線が初期の地形で、数字は
 出力 Z9998 の値(m)です。(a) 標準: 縁の 1 セルが 6.02 m の段に下がり、崖錐が勾配 0.70 で裾に広がる。(b) 窓版: 縁が
@@ -260,7 +260,7 @@ reference との比較(回帰)はありません。./Run.sh は 7 回の検定�
 make
 ./Run.sh          # 8 構成を順に実行し、Check_rockfall.py(6 回)と Check_talus.py で検定(経過時間 約 8 秒)
 ./Run_MPI.sh 2    # MPI(N ランク): 同じ検定と、逐次の複製とのバイト比較
-python3 Fig.py    # figs/setup.png・rockfall.png(引数 en で英語版を en/figs/ に)
+python3 Fig.py    # figs/setup.webp・rockfall.webp(引数 en で英語版を en/figs/ に)
 ```
 
 `Check_rockfall.py` と `Check_talus.py` が合否を決めます。Run.sh は検定のあと、`save/`・`save_bed/`・`save_rc/`・

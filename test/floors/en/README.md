@@ -19,7 +19,7 @@ The volume on G matches the analytic solution within 0.40 % (tolerance 1 %), and
 
 ## Setup
 
-![Setup: three floors side by side on one grid and sections of configurations 1 and 2](figs/setup.png)
+![Setup: three floors side by side on one grid and sections of configurations 1 and 2](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. On one grid with Δx = 2 m, 30 m × 30 m blocks for the ground G (floor 0 m), the first basement B1
 (floor −5 m) and the second basement B2 (floor −10 m) are placed side by side, and the two columns between them are outside the region
@@ -175,7 +175,7 @@ of `result_gate/` are compared byte by byte before (g1)–(g5) are checked.
 
 ## Results
 
-![Results: one grid and the depth at 60 min, volume on each floor, stair discharge against the weir formula, relative difference from the analytic solution and the ODE](figs/floors.png)
+![Results: one grid and the depth at 60 min, volume on each floor, stair discharge against the weir formula, relative difference from the analytic solution and the ODE](figs/floors.webp)
 
 **Figure 2** Results of configuration 1. (a) One grid and the depth at t = 60 min. (b) Volume on each floor. Dots are the discharge
 ledgers (thinned to every 3 minutes) and lines the analytic solution (G) and the ODE (B1, B2). The dotted line is the volume at the
@@ -183,7 +183,7 @@ stop-board height, 180 m³. (c) Target discharge of the stairs divided by the di
 overflow depth (criterion (1)). (d) Relative difference from the analytic solution and the ODE with the tolerances (criteria (4) and
 (5)).
 
-![Results: level at the reference cell and culvert discharge of configuration 2](figs/gate.png)
+![Results: level at the reference cell and culvert discharge of configuration 2](figs/gate.webp)
 
 **Figure 3** Results of configuration 2. (a) Level at the gate reference cell (depth fields H every 10 minutes) and the mean level on
 the flat floor of B1 (884 m² without the 4 ramp cells; from V of the ledger). The shaded band is the range of levels over which the

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/vzzone の図: VZ の区画・共有柱・出口・雨の分布・基底流。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)・figs/result_checks.png(判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/result_checks.webp(判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と data_vzzone/)から描く。結果図は ./Run.sh の結果(result・result_bflow)を読み、
@@ -295,7 +295,7 @@ def setup():
     F.grid(e)
     e.legend(loc='center right', bbox_to_anchor=(1.0, 0.68), fontsize=7.5)
     e.set_title(T('(e) bflow の区画の基底流', '(e) Zone baseflow of bflow'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -396,7 +396,7 @@ def result():
                               'probes are printed with 5 decimals (1e-5 m): ±5e-6 m rounding'),
            ha='left', va='center')
     d.set_title(T('(d) 受水セルの水深 − 期待値(10 分ごと)', '(d) Receiving-cell depth − expected (every 10 min)'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 判定の値
@@ -497,7 +497,7 @@ def checks():
                    % ('' if not fails else '。不合格あり'),
                    'Check values of Check_vzzone.py (all within the tolerance%s; dup, save/restart and (f) are identity checks, not shown)'
                    % ('' if not fails else '; FAILURES')))
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

@@ -19,7 +19,7 @@ conservation laws decide.
 
 ## Setup
 
-![Setup: plan, section through the centre row, depth-dependent creep, configurations](figs/setup.png)
+![Setup: plan, section through the centre row, depth-dependent creep, configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A Gaussian hill sits in the middle of a 101 m square domain with walls (zero flux) on all
 four sides. P1–P4 are the probes; the dashed circle is σ = 10 m. (b) Section through the centre row. Grey is the initial
@@ -188,7 +188,7 @@ z(51,51) \ge z_0(51,51) - s_{d0}
 
 ## Results
 
-![Results: probe elevations, centre error, error along the centre row, judged values](figs/profile.png)
+![Results: probe elevations, centre error, error along the centre row, judged values](figs/profile.webp)
 
 **Figure 2** Linear diffusion. (a) Probe elevations and the analytical solution (lines). ○ is morfac = 1 (odd seconds
 only), × is morfac = 2 (plotted against the geomorphic time, twice the hydraulic time). (b) Error at the hill centre (P1)
@@ -197,7 +197,7 @@ that step. (c) Error along the centre row at τ = 50 s (save/state.dat; not judg
 (d) Judged values (largest absolute error per probe; log scale). The grey area is the tolerance; the open circle is the
 largest error over all cells (not judged).
 
-![Results: soil thickness and judged values of depth-dependent creep](figs/result_hstar.png)
+![Results: soil thickness and judged values of depth-dependent creep](figs/result_hstar.webp)
 
 **Figure 3** Depth-dependent creep at τ = 50 s. (a) Soil thickness along the centre row divided by the initial thickness.
 The grey band is the hilltop part of criterion 4. (b) Judged values (log scale). Zero values are drawn on the bottom line.

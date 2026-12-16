@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/fluvroute の図: 掃流砂を浅水流の辺の水の流量に沿って配る fluv_route の 3 つの構成。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_cross.png・figs/result_uni_box.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_cross.webp・figs/result_uni_box.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果を読み、検定(Check_fluvroute.py)と同じ量を
@@ -201,7 +201,7 @@ def setup():
     d.set_xlabel('x (m)')
     d.set_ylabel(T('高さ (m)', 'elevation (m)'))
     d.set_title(T('(d) box1: 閉じた箱の水深の段(縦断)', '(d) box1: depth step in a closed box (long section)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_cross():
@@ -277,7 +277,7 @@ def result_cross():
     d.set_title(T('(d) 判定 2 の区間の rms の時間変化', '(d) Window rms in time (check 2)'))
     d.legend(loc='upper left', bbox_to_anchor=(0.0, 0.88), fontsize=7.5)
     F.grid(d)
-    F.save(fig, 'result_cross.png')
+    F.save(fig, 'result_cross.webp')
 
 
 def result_uni_box():
@@ -340,7 +340,7 @@ def result_uni_box():
     c.set_ylabel('y (m)')
     c.set_title(T('(c) box1: 5 分後の河床の変化(判定 3)', '(c) box1: bed change after 5 min (check 3)'))
     fig.tight_layout()
-    F.save(fig, 'result_uni_box.png')
+    F.save(fig, 'result_uni_box.webp')
 
 
 if __name__ == '__main__':

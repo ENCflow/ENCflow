@@ -23,7 +23,7 @@ while the inflow is being raised (with the default set it rises along with the g
 
 ## Setup
 
-![Setup: plan, bed along the main path, inflow](figs/setup.png)
+![Setup: plan, bed along the main path, inflow](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Ground elevation of the area cut out of the 50 m grid data of test/chichibu; blue
 outlines are the channel-mask cells, the line is the main path (from the inflow cell ★ to the east edge, following the
@@ -189,7 +189,7 @@ Recorded items (not part of the pass/fail):
 
 ## Results
 
-![Results: discharge at the transect, item 1, item 2, head and speed along the path](figs/result.png)
+![Results: discharge at the transect, item 1, item 2, head and speed along the path](figs/result.webp)
 
 **Figure 2** Results. (a) Discharge at the downstream transect (every record) and the given inflow (dashed). Yellow is
 the averaging window of item 1. (b) Close-up of 140 to 170 min. Grey is 8,000 m³/s ±1 %, and the legend gives the

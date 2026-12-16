@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/rockfall の図: 崩落と崖錐(f_rockfall)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/rockfall.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/rockfall.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 事前に ./Run.sh を実行しておく。配置図は make_init.py の定数と zinit.txt から、結果図は各構成の
@@ -155,7 +155,7 @@ def setup():
     c.set_xlabel('x (m)')
     c.set_ylabel('z (m)')
     c.set_title(T('(c) 張り出し版の層と降雨', '(c) Layers and rain of the undercut version'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -233,7 +233,7 @@ def result():
     f.legend(loc='lower right', fontsize=7.5)
     F.grid(f)
     f.set_title(T('(f) 崖錐の溶食(600 更新)', '(f) Dissolution of the talus (600 updates)'))
-    F.save(fig, 'rockfall.png')
+    F.save(fig, 'rockfall.webp')
     print('uc: plain %.4f m, top %.4f m; talus dissolution max diff %.2e m, surface diff %.2e m' % (zu[0], zu[20], e1, dz))
 
 

@@ -66,7 +66,7 @@ every digit.
 
 ## Setup
 
-![Setup: plan, longitudinal section, prescribed level at the west end, corner cells at the west end](figs/setup.png)
+![Setup: plan, longitudinal section, prescribed level at the west end, corner cells at the west end](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (stretched across the width). The column at each end is a stage cell group, and the
 hatching is the margin solved hydrostatically. The black dots are the 41 probes of the following-current configurations
@@ -419,7 +419,7 @@ tolerances as without the time centering. The change of the amplitude itself is 
 
 ## Results
 
-![Results: water level at 70 s, difference from the reference, phase departure, water levels at both ends of the measuring reach](figs/nhcurrent.png)
+![Results: water level at 70 s, difference from the reference, phase departure, water levels at both ends of the measuring reach](figs/nhcurrent.webp)
 
 **Figure 2** Following current, non-hydrostatic (the run of `Run.sh`). (a) The x profile of the water level at 70 s
 (41 points) and the theoretical waves drawn from the amplitude and phase at x = 60.1 m. The solid line uses the
@@ -430,7 +430,7 @@ only). (c) Departure of the phase from the scheme's relation. The lines are the 
 of each relation. (d) Water levels at the probes at both ends of the measuring reach, and the analysis window. The
 dashed lines are the arrivals of the wave train estimated with the group velocity.
 
-![Wavenumbers of the 7 configurations and the theory: dispersion relations and the Doppler lines, differences of the wavenumber, amplitudes](figs/dispersion.png)
+![Wavenumbers of the 7 configurations and the theory: dispersion relations and the Doppler lines, differences of the wavenumber, amplitudes](figs/dispersion.webp)
 
 **Figure 3** The 7 configurations with Δt = 0.02 s (the runs of `Run_theory.sh`) and the theory. (a) The angular
 frequency in the moving frame, $`\omega - U_0 k`$, against the wavenumber. The curves are the dispersion relations: solid
@@ -485,7 +485,7 @@ wavenumber changes" the ratio of the fourth check (the change of the measured wa
 Bold is the value of the third check. Halving the time step does not change the wavenumber (the differences from the
 relation of each configuration are −0.09 %, −0.66 %, −0.19 % and −0.98 %).
 
-![Amplitude with the time centering: amplitude against distance on the following and opposing currents, and the factor over 40 m against the time step](figs/timecenter.png)
+![Amplitude with the time centering: amplitude against distance on the following and opposing currents, and the factor over 40 m against the time step](figs/timecenter.webp)
 
 **Figure 4** The 4 time-centered configurations (`f_time_center = 1`) and the same configurations without the time
 centering (runs of `Run_theory.sh`). The amplitude $`\lvert A\rvert`$ against the distance from the emitting end on (a) the

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/frost の図: 凍土による浸透抑制(f_gwfrost)の線形低減と解析解。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/frost.png(貯留・低減係数・判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/frost.webp(貯留・低減係数・判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt の値から描く。結果図は ./Run.sh の結果(result/ の Log.txt・Ff0000〜0002.txt・
@@ -146,7 +146,7 @@ def setup():
                            'infiltrate, %.7f m, is less than the initial water %g m,\nso surface water remains to the end'
                            % (C.DT, FIFULL, C.T_END, C.N, C.sgrnd(C.T_END), C.H0)), fontsize=8, va='top')
     c.set_title(T('(c) 計算の鎖(ステップごと)', '(c) Chain of the computation (every step)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -229,7 +229,7 @@ def result():
     F.grid(c, 'x')
     c.legend(loc='center', bbox_to_anchor=(0.5, 0.42))
     c.set_title(T('(c) 判定の値と許容', '(c) Criterion values'))
-    F.save(fig, 'frost.png')
+    F.save(fig, 'frost.webp')
     print('S_grnd(end) = %.14f, analytical %.14f' % (lg[-1, 2], C.sgrnd(C.T_END)))
     for name, v, tol in items:
         print('  %-36s %.3e (tol %.0e)' % (name, v, tol))

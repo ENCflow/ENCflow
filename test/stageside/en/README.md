@@ -20,7 +20,7 @@ of a still pond the difference would be almost 0; this is the limit of using sta
 
 ## Setup
 
-![Setup: plan, longitudinal profile and close-up of the northeast corner](figs/setup.png)
+![Setup: plan, longitudinal profile and close-up of the northeast corner](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The single column at the east end (yellow) is stage-prescribed cells (s3, s4) or a
 source (q3, q4). The east side is a wall, the west side a long-wave radiation boundary, and the north and south sides
@@ -153,7 +153,7 @@ the difference in level between the source column (column 120) and the neighbour
 
 ## Results
 
-![Results: profiles of the water level and energy head, and the judged values](figs/result.png)
+![Results: profiles of the water level and energy head, and the judged values](figs/result.webp)
 
 **Figure 2** Results at 60 minutes. (a) Profile of the water level (row 4). The configurations with the four values
 (dashed) lie on those with the old values (thick). (b) Water level (solid) and energy head (dashed with dots; `s3` and

@@ -17,7 +17,7 @@ comparison with an analytical solution.
 
 ## Setup
 
-![Setup: plan, longitudinal section, the imposed tide](figs/setup.png)
+![Setup: plan, longitudinal section, the imposed tide](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The west column (the 21 cells of the sea mask `sw.txt`) of a flat land 210 m square is
 the sea, and walls surround all four sides. (b) Longitudinal section. A sea cell is an apparent water column (of
@@ -184,13 +184,13 @@ under the same conditions as criterion 1.
 
 ## Results
 
-![Results: time series of the mean land surface and the tide, difference between configurations 3 and 1](figs/storage.png)
+![Results: time series of the mean land surface and the tide, difference between configurations 3 and 1](figs/storage.webp)
 
 **Figure 2** (a) Mean land surface z + S (S plus 1 m, since z = 1 m) and the tide level. The points of configuration 3
 lie on the line of configuration 1. Configuration 2 (fixed level 0 m) only drains. (b) Relative difference of S
 between configurations 3 and 1. The grey band is the tolerance of criterion 4.
 
-![Results: maps of the water level and the profile averaged over y](figs/map.png)
+![Results: maps of the water level and the profile averaged over y](figs/map.webp)
 
 **Figure 3** Water level e = z + h of configuration 1. (a)–(d) Maps every 60 s. (e) Profile averaged over y. The light
 band is the minimum to maximum over y, and ◆ is the water level of the sea cell (the imposed tide).

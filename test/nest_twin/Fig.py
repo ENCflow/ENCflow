@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/nest_twin の図: 2 つのケースを 1 つのプロセスで交互に進めた結果と、単独で回した結果の比較。
 
-  python3 Fig.py        → figs/setup.png(配置と比べ方)・figs/result.png(比べた量)
+  python3 Fig.py        → figs/setup.webp(配置と比べ方)・figs/result.webp(比べた量)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_wave.txt・param_chichibu.txt と ../chichibu/data_chichibu_500m の流域マスク・河道・地盤高)から
@@ -185,7 +185,7 @@ def setup():
     cx.set_xlabel(T('ステップ数(twin では周の数)', 'step count (rounds in twin)'))
     cx.set_title(T('(c) 回す順序と比べ方(上 2 本 = 単独実行、下 2 本 = twin の交互実行)',
                    '(c) What is run and compared (top two = stand-alone runs, bottom two = alternating run in twin)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_log(path):
@@ -288,7 +288,7 @@ def result():
                    '(c) Byte-by-byte comparison of single_<c>/ and result_<c>/ (the files diff -rq compares in Run.sh)  ')
                  + '\n' + txt, fontsize=9.5)
     F.grid(dx, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     for c, n, d, odd in info:
         print('%s: %d files compared, %d differing bytes, files only on one side: %s' % (c, n, d, odd or 'none'))
 

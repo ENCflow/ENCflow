@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/dissol の図: 石灰岩の溶食(f_dissol)の 9 構成と解析値の比較。
 
-  python3 Fig.py        → figs/setup.png(配置と構成の表)・figs/result.png(判定の値と溶けた厚さの分布)
+  python3 Fig.py        → figs/setup.webp(配置と構成の表)・figs/result.webp(判定の値と溶けた厚さの分布)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図の数値は param*.txt と data_dissol/(sol.txt・zpit.txt)から取る。結果図は ./Run.sh の結果
@@ -263,7 +263,7 @@ def setup():
            transform=d.transAxes, ha='left', va='bottom')
     d.axis('off')
     d.set_title(T('(d) 構成(水量の源と解析値)', '(d) Configurations (water source and analytical value)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def items():
@@ -374,7 +374,7 @@ def result():
     d.set_title(T('(d) B: 中央の行の Δz', '(d) B: Δz along the central row'))
     d.legend(loc='upper center', fontsize=7.5)
     F.grid(d, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -557,7 +557,7 @@ c = \sqrt{\frac{g\lambda}{2\pi}\tanh\!\left(\frac{2\pi h}{\lambda}\right)}
 津波は、この範囲に十分入ります。風でできる波やうねりは、岸のごく近くを
 除いて、この範囲に入りません。
 
-![分散関係: 位相速度比と kH](../../test/nhwave/figs/dispersion.png)
+![分散関係: 位相速度比と kH](../../test/nhwave/figs/dispersion.webp)
 
 *閉じた水槽の定在波で測った波の速さ([test/nhwave](../../test/nhwave/README.md)
 の図)。横軸の kH は $`2\pi \times`$ 水深 ÷ 波長で、右へ行くほど短い波です。
@@ -572,7 +572,7 @@ c = \sqrt{\frac{g\lambda}{2\pi}\tanh\!\left(\frac{2\pi h}{\lambda}\right)}
 段波の代わりに波の列(波状段波、ソリトン分裂)ができることがあります。
 河川を遡上する津波で見られる現象です。
 
-![段差から分裂する波状段波](../../test/nhbore/figs/bore.png)
+![段差から分裂する波状段波](../../test/nhbore/figs/bore.webp)
 
 *水位の段差が進む様子([test/nhbore](../../test/nhbore/README.md) の図)。
 静水圧(橙)では段波のまま進み、非静水圧補正を入れた計算(青)では、

@@ -22,7 +22,7 @@ for bit; `Check_gwsect.py` decides the rest.
 
 ## Setup
 
-![Setup: plan, cross-section, σ sections and rectangle-equivalent depth of the closed valley](figs/setup.png)
+![Setup: plan, cross-section, σ sections and rectangle-equivalent depth of the closed valley](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed valley of 12 × 8 cells; column 10 is the σ channel (the light-blue strip is the
 2 m channel width; in the 2 configurations without the width, the whole width of column 10 is the channel). The square
@@ -208,7 +208,7 @@ still empty and some steps cannot meet the demand.
 
 ## Results
 
-![Results: total water, valley-floor water surface, evapotranspiration and criterion values](figs/result.png)
+![Results: total water, valley-floor water surface, evapotranspiration and criterion values](figs/result.webp)
 
 **Figure 2** Results. (a) Total water $`S_{\mathrm{total}}`$ and the rain totals (dashed). The lines of σ + channel width
 and σ only overlap. The total water of the snowmelt run stays at 20 mm from the start, and its surface water (dotted)

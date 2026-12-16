@@ -20,7 +20,7 @@ larger than the integral by half a step (evts).
 
 ## Setup
 
-![Setup 1: the six configurations of horizontal mixing and the initial-concentration map](figs/setup.png)
+![Setup 1: the six configurations of horizontal mixing and the initial-concentration map](figs/setup.webp)
 
 **Figure 1** Configurations of horizontal mixing and the initial-concentration map. (a) mix: a substance is injected for
 10 s at the centre of still water of 81 × 81 cells. The dashed circle is 3σ at 600 s (theory); the cloud does not reach the
@@ -30,7 +30,7 @@ column 13 is a 2 m wide channel (the blue strip in the grey column); the plan-ar
 the value in A0000 written by the model. (f) c0map: different initial concentrations west and east of the ridge. ★ marks
 point sources; the thin white vertical lines in the sections are cell boundaries.
 
-![Setup 2: configurations and forcing of precipitation, dissolution, the sea and evapotranspiration](figs/setup_salt.png)
+![Setup 2: configurations and forcing of precipitation, dissolution, the sea and evapotranspiration](figs/setup_salt.webp)
 
 **Figure 2** Configurations of precipitation, dissolution, water entering from the sea and evapotranspiration. (a) sat: the
 depth in time. Precipitation starts below the dashed depth, and the water dries up at 5 h. (b) dis and disk: precipitate at
@@ -374,7 +374,7 @@ run $`T_{\mathrm{end}}`$ = 1 day, and the last storage height $`S_{\mathrm{end}}
 
 ## Results
 
-![Results 1: growth of the variance, precipitation, dissolution, removal by wells, the sea ledger, cumulative evaporation minus the integral](figs/result.png)
+![Results 1: growth of the variance, precipitation, dissolution, removal by wells, the sea ledger, cumulative evaporation minus the integral](figs/result.webp)
 
 **Figure 3** Comparison with theory and formulas. (a) Variance of the distribution of mix and the theoretical line of slope
 2D. (b) Substance in the water column and precipitate of sat (per m²) with the formulas. (c) Probe concentrations of disk with
@@ -383,7 +383,7 @@ the formula. The dashed line is the formula without the concentration cap, for r
 west well. (e) Ledger of sea. (f) Cumulative evaporation of evts minus the integral. It returns to 0 at the end of each cycle
 (the judged times).
 
-![Results 2: values of all criteria and their tolerances](figs/result_check.png)
+![Results 2: values of all criteria and their tolerances](figs/result_check.webp)
 
 **Figure 4** Values of all criteria (dots) and tolerances (grey bars, per row). Open circles are 0, drawn at the left end.
 The row "mixwall: concentration east" (east of the ridge) must be exactly 0.

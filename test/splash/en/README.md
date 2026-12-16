@@ -19,7 +19,7 @@ prediction of the same recomputation, 0.641684 m³ (the exported volume is not c
 
 ## Setup
 
-![Setup: section, plan, slope around the slope break](figs/setup.png)
+![Setup: section, plan, slope around the slope break](figs/setup.webp)
 
 **Figure 1** Setup. (a) Section along one row (all 12 rows are the same). A slope with gradient 0.4 meets the flat part
 at x = 30 m. The lines at the top show how the columns are grouped by the slope S, and the dashed line is the base of the
@@ -140,7 +140,7 @@ run goes to standard error only).
 
 ## Results
 
-![Results: erosion depth along x, its distribution, water ledger](figs/splash.png)
+![Results: erosion depth along x, its distribution, water ledger](figs/splash.webp)
 
 **Figure 2** After 1 h. (a) Erosion depth along x (row mean of the difference of the printed Sd). The dashed line is the
 analytical form (slope from the initial ground), the grey band is the judged range (the 1-D recomputation ±0.05 mm, the

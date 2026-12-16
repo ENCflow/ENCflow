@@ -71,7 +71,7 @@ cd ../test/wave && ./Run.sh
 ```
 
 This takes the whole project at once, with the examples, the test
-cases and their result figures (a download of about 360 MB). On a slow
+cases and their result figures (a download of about 300 MB). On a slow
 connection you can instead check out only the program and the
 documents (a download of a dozen MB or so) and add examples and test
 cases later

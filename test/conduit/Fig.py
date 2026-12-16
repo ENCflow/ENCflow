@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """test/conduit の図: 管路連続体層(f_gwconduit)の解析平衡と全結合の対称性。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/equilibrium.png(模式実験 A)・
-                          figs/lateral.png(模式実験 B・C)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/equilibrium.webp(模式実験 A)・
+                          figs/lateral.webp(模式実験 B・C)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・param_lat.txt・param_latgw.txt・data_conduit/inlet.txt)から描く。
-equilibrium.png は ./Run.sh の結果(result/Log.txt)を読み、検定(Check_conduit.py)と同じ平衡値・
-許容と比べる。lateral.png は ./Run_lat.sh の結果(result_lat/・result_latgw/)を読む。Run.sh は
-B・C を回さないので、result_lat/ がなければ lateral.png は描かずに知らせる。
+equilibrium.webp は ./Run.sh の結果(result/Log.txt)を読み、検定(Check_conduit.py)と同じ平衡値・
+許容と比べる。lateral.webp は ./Run_lat.sh の結果(result_lat/・result_latgw/)を読む。Run.sh は
+B・C を回さないので、result_lat/ がなければ lateral.webp は描かずに知らせる。
 """
 import os
 import re
@@ -184,7 +184,7 @@ def setup():
     d.legend(loc='upper left', fontsize=7.2)
     F.grid(d)
     d.set_title(T('(d) 水頭の折れ線と平衡', '(d) Piecewise head and equilibrium'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def equilibrium():
@@ -240,7 +240,7 @@ def equilibrium():
            ha='right', va='top')
     F.grid(c)
     c.set_title(T('(c) 不圧の間の堰の式の解析解との差', '(c) Against the weir-law solution'))
-    F.save(fig, 'equilibrium.png')
+    F.save(fig, 'equilibrium.webp')
     print('A: end S_surf %.14f (h_eq %.14f), S_grnd %.14f (hgc_eq %.14f), max|S_total-h0| %.1e, '
           'weir-phase rel diff min %.2e, t_full %.2f s' % (ss[-1], H_EQ, sg[-1], HGC_EQ, np.abs(st - H0).max(),
                                                        rel.min(), T_FULL))
@@ -249,7 +249,7 @@ def equilibrium():
 def lateral():
     rb, rc = os.path.join(HERE, 'result_lat'), os.path.join(HERE, 'result_latgw')
     if not (os.path.isdir(rb) and os.path.isdir(rc)):
-        print('lateral.png: result_lat/ または result_latgw/ がない(先に ./Run_lat.sh を実行する)')
+        print('lateral.webp: result_lat/ または result_latgw/ がない(先に ./Run_lat.sh を実行する)')
         return
     k = 2                                        # Check_conduit.py B と同じ最終の出力(120 s)
     gb = np.loadtxt(os.path.join(rb, 'Hgc%04d.txt' % k))
@@ -302,7 +302,7 @@ def lateral():
     ax.legend(loc='upper right', fontsize=7, bbox_to_anchor=(1.0, 1.0))
     F.grid(ax)
     ax.set_title(T('(c) 中心からの Hgc の断面(B と C)', '(c) Hgc from the centre (B and C)'))
-    F.save(fig, 'lateral.png')
+    F.save(fig, 'lateral.webp')
     print('B: centre Hgc %.4f, C: centre Hgc %.4f, symmetry deviations %s, max|Hgc_C - Hgc_B| %.1e, '
           'max|H_C - H_B| %.1e' % (gb[jc, jc], gc[jc, jc], sym, np.abs(gc - gb).max(), np.abs(hc - hb).max()))
 

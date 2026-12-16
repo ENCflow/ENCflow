@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/repose の図: 乾いた 45° の砂山が安息角 30° まで崩れる(f_repose)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(save/state.dat と zinit.txt)を読み、
@@ -129,7 +129,7 @@ def setup():
     c.set_xlabel(T('頂上からの距離(東西, m)', 'distance from the apex (west–east, m)'))
     c.set_ylabel(T('地盤高 (m)', 'ground level (m)'))
     c.set_title(T('(c) 頂上を通る断面(初期)と規則', '(c) Section through the apex (initial) and the rule'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -175,7 +175,7 @@ def result():
                           'largest slope: axis %.7f, diagonal %.7f\ntan30° = %.7f (criterion 2 allows + 1e-4)\n'
                           'Σ(z − z₀) = %.1e m' % (sax, sdg, TANP, dsum)),
            ha='right', va='top', color=F.TEXT)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

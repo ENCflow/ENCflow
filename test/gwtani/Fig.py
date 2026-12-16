@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwtani の図: 谷(Tani)型のシナリオ(急勾配・薄い土層の斜面の地下水)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/gwtani.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/gwtani.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(data_gwtani/ の z_*.txt・sd_*.txt・h_init.txt。make_data.py が書く)と
@@ -174,7 +174,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 平面: 1 つのセルの 8 方向のエッジ(上が北)', '(c) Plan: the 8 edges of one cell (north up)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def tsat_all(case, geom):
@@ -321,7 +321,7 @@ def result():
     d.legend(loc='upper left', ncol=2, fontsize=7)
     F.grid(d)
     fig.tight_layout()
-    F.save(fig, 'gwtani.png')
+    F.save(fig, 'gwtani.webp')
 
 
 if __name__ == '__main__':

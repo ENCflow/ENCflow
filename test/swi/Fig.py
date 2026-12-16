@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/swi の図: 土壌雨量指数(気象庁の直列 3 段タンク)と、RK4 の参照解の比較。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/swi.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/swi.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 参照解(RK4、dt = 0.5 s)は Check_swi.py の定数と関数(deriv・rain)をそのまま使う。結果の図は ./Run.sh の結果
@@ -214,7 +214,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 平面(四周は壁)', '(c) Plan (walls on all sides)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -291,7 +291,7 @@ def result():
     c.legend(loc='upper center', fontsize=6.5)
     F.grid(c, axis='y')
     c.set_title(T('(c) 参照解との差の内訳', '(c) Breakdown of the difference'))
-    F.save(fig, 'swi.png')
+    F.save(fig, 'swi.webp')
     print('ref final %.4f peak %.4f @ %.2f min; rect final %.4f peak %.4f @ %.2f min; scheme final %.6f max %.6f @ %.1f; '
           'ENCflow final %.4f max %.4f @ %.1f; tanks %s (scheme %s); rel %%: tot %s ramp %s disc %s' % (
               sref[-1], sref[ipk], ref[ipk, 0], srect[-1], srect[jpk], rect[jpk, 0], senc[-1], senc.max(),

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """test/nhbore の図: 水位の段差から分裂する波状段波(undular bore)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/bore.png(分裂と先頭波)・figs/result_log.png(判定する Log.txt)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/bore.webp(分裂と先頭波)・figs/result_log.webp(判定する Log.txt)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt と初期水面の式(src/user_initial.f90 の bore_profile: x0 = 100 m、遷移幅 4 m)から描く。
-bore.png は ./Run.sh の結果(result/。非静水圧、a/H = 0.1)の水深分布の中央行を Bore.py の load・analyze で
+bore.webp は ./Run.sh の結果(result/。非静水圧、a/H = 0.1)の水深分布の中央行を Bore.py の load・analyze で
 読み、比較の構成の結果 result_h/(./encflow param_h.txt。静水圧)と result_20/(./encflow param20.txt。
 a/H = 0.2)があれば重ねる(なければその系列を描かない)。先頭波の速さの後半(t ≥ t_end/2)の当てはめは、前面が
-x = 440 m(東の壁の 10 m 手前)を越えた出力を除く(Bore.py の表の当てはめは含む)。result_log.png は result/Log.txt を
+x = 440 m(東の壁の 10 m 手前)を越えた出力を除く(Bore.py の表の当てはめは含む)。result_log.webp は result/Log.txt を
 reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)。
 計算本体の外。numpy・matplotlib。
 """
@@ -128,7 +128,7 @@ def setup():
     c.set_title(T('(c) 段差の拡大', '(c) Close-up of the step'))
     c.legend(loc='upper right')
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果: 分裂と先頭波
@@ -218,7 +218,7 @@ def bore():
     c.set_title(T('(c) 先頭波の速さ(5 s ごとの位置の差)', '(c) Leading-wave speed (from positions 5 s apart)'))
     c.legend(loc='lower right', fontsize=7)
     F.grid(c)
-    F.save(fig, 'bore.png')
+    F.save(fig, 'bore.webp')
 
     for d, (a0, r) in out.items():
         i50 = np.argmin(np.abs(r[:, 0] - 50.0))
@@ -311,7 +311,7 @@ def result_log(ulp=0, skip=()):
     F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(差 0 だけ。ULP = %d)' % ulp, 'grey band = tolerance\n(no difference; ULP = %d)' % ulp),
            ha='left', va='center')
     F.grid(c, axis='x')
-    F.save(fig, 'result_log.png')
+    F.save(fig, 'result_log.webp')
     s = col(run, 2)
     print('Log rows: run %d, reference %d; worst quanta %s; S min/max %.14f / %.14f'
           % (len(run), len(ref), dict(zip(COLS, worst)), s.min(), s.max()))

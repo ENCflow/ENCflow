@@ -21,7 +21,7 @@ the limits of 2, not judged).
 
 ## Setup
 
-![Setup: plan, close-up of the bend, cross-section, discharge](figs/setup.png)
+![Setup: plan, close-up of the bend, cross-section, discharge](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (the vertical scale is stretched 2×). A one-cell-wide channel flows east, shifts one row to
 the south-east at column 31, and flows east again. Only two cells of the terrace are hollows S and H at bed + 7.2 m.
@@ -196,7 +196,7 @@ All 12 configurations run to the end, and every judged item passes (`=== bankspi
 | 7. Largest rise of the depth in H in one minute | 0.90 m (recorded) | 0.08 m | 0.08 m | < 0.15 m |
 | 8. Largest level in the hollow minus the energy head | +0.19 m (recorded) | −0.55 m | −0.55 m | < 0.02 m |
 
-![Results: level in hollow H and the upstream energy head](figs/result.png)
+![Results: level in hollow H and the upstream energy head](figs/result.webp)
 
 **Figure 2** Level in hollow H (from its ground) and the level and energy head of the channel cell before the bend
 (wet hollow). Dots are the onset records, and yellow marks the period of held discharge. (a) With 2, water does not enter
@@ -205,7 +205,7 @@ step of 6 s and at 121 minutes with 1.5 s. (b) 3 and (c) 4 start to fill shallow
 the two time steps overlap. The dotted line is the energy head counted with only the eastward velocity component (for
 reference).
 
-![Results: the judged quantities](figs/result_items.png)
+![Results: the judged quantities](figs/result_items.webp)
 
 **Figure 3** The judged quantities (12 configurations). Grey bands are the allowed ranges and open markers are recorded
 values (not judged). (a) Item 2. (b) Level of item 6 (the numbers are the larger of the differences between 6 s and

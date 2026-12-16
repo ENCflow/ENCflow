@@ -17,7 +17,7 @@ On slope A, near the inflow, the depths of the rows differ by up to 69 %.
 
 ## Setup
 
-![Setup: long section, shape of the arc, plan and the curvature factor](figs/setup.png)
+![Setup: long section, shape of the arc, plan and the curvature factor](figs/setup.webp)
 
 **Figure 1** Setup. (a) Long section. A straight slope A, a concave arc of radius 80 m and a straight slope B follow
 one another, and the arc is tangent to both slopes. Windows A, C and B are the measurement windows used by the
@@ -178,7 +178,7 @@ between the rows.
 
 ## Results
 
-![Results: full long profile, around the arc, thickening and judged values](figs/profile.png)
+![Results: full long profile, around the arc, thickening and judged values](figs/profile.webp)
 
 **Figure 2** Final state (80 s). (a) Mixture depth along the whole strip. Coloured lines: mean of all rows; light
 blue band: minimum to maximum over the rows in off; black lines: steady ODE. The grey bands are the tolerances of

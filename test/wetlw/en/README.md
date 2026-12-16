@@ -18,7 +18,7 @@ comparison that is not part of the checks).
 
 ## Setup
 
-![Setup: plan, section along the central row, kernel of configuration l](figs/setup.png)
+![Setup: plan, section along the central row, kernel of configuration l](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed domain with walls on all sides; a water mound sits at the centre of still water,
 and uniform rain falls over the whole domain (the same as test/wash). (b) Section along the central row. A cosine-shaped
@@ -144,7 +144,7 @@ erosion, so the check uses a range instead of an equality.
 
 ## Results
 
-![Results: erosion depth of the two configurations, central-row section, checked values](figs/wetlw.png)
+![Results: erosion depth of the two configurations, central-row section, checked values](figs/wetlw.webp)
 
 **Figure 2** After 8 s. (a) Erosion depth of configuration 0. (b) Erosion depth of configuration l (same colour scale).
 (c) Erosion depth along the central row; the dashed line is the erosion depth of configuration 0 with the kernel of

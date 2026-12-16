@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwsect の図: 断面形 σ のセルでの地表と地下・水源の水の受け渡し。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(data_gwsect/ の z.txt・rw.txt・width.txt・outfall.txt)と param*.txt の値から描く。
@@ -279,7 +279,7 @@ def setup():
     d.set_title(T('(d) 矩形換算水深と、地表へ水を足す受け渡し', '(d) Rectangular-equivalent depth and adding water'))
     d.legend(loc='lower right')
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def judged():
@@ -449,7 +449,7 @@ def result():
     d.legend(loc='lower right')
     F.grid(d, axis='x')
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

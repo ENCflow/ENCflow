@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/slide の図: 瞬時流動化と斜面安定判定の保存則、安全率の式との一致。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/release.png(構成 1・4)・figs/fslide.png(構成 2・3)・
-                          figs/selectors.png(構成 5〜8)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/release.webp(構成 1・4)・figs/fslide.webp(構成 2・3)・
+                          figs/selectors.webp(構成 5〜8)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(Check_slide.py・make_fs.py・dbinit.txt・param*.txt)から描く。結果図は ./Run.sh の
@@ -250,7 +250,7 @@ def setup():
     d.set_xlabel('x (m)')
     d.set_ylabel('z (m)')
     d.set_title(T('(d) 構成 5 の湖のケース: 縦断(行 j = %d)' % jr, '(d) Lake cases of configuration 5: section (row j = %d)' % jr))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 構成 1・4
@@ -336,7 +336,7 @@ def release():
                   (T('%s: 水の台帳' % r[3], '%s: water ledger' % r[3]), wat / C.TOL_W, fmt(wat))]
         print(r[0], 'solids %.3e ident %.3e water %.3e shortfall %.4e' % (sol, ident, wat, sf))
     judge_panel(d, items, T('(d) 判定の値(構成 1・4)', '(d) Judged values (configurations 1 and 4)'), xmin=1e-7)
-    F.save(fig, 'release.png')
+    F.save(fig, 'release.webp')
 
 
 # ---------------------------------------------------------------- 構成 2・3
@@ -413,7 +413,7 @@ def fslide():
     print('fslide: Fs9999 min %.4f, n<1 %d, bare %d, D9999 max %.4f, cfg3 median %.5f, formula(400) %.5f, t1 %.1f, Dt %.1f'
           % (fs[fs >= 0].min(), ((fs >= 0) & (fs < 1)).sum(), (s2['sd'][:, :int(C.XB)] <= 1e-12).sum(), d9.max(), f3,
              float(fs_rain(TT_FS)), t1, t2))
-    F.save(fig, 'fslide.png')
+    F.save(fig, 'fslide.webp')
 
 
 # ---------------------------------------------------------------- 構成 5〜8
@@ -577,7 +577,7 @@ def selectors():
     F.grid(d, axis='x')
     for nm, v in items:
         print('selectors: %-12s %.2e' % (nm, v))
-    F.save(fig, 'selectors.png')
+    F.save(fig, 'selectors.webp')
 
 
 if __name__ == '__main__':

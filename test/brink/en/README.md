@@ -21,7 +21,7 @@ range of 0.45 to 1.47 m under a constant inflow (1 and 2 are steady).
 
 ## Setup
 
-![Setup: profiles of the brink channel and of the channel with a pond below the drop, plans of the diagonal shifts](figs/setup.png)
+![Setup: profiles of the brink channel and of the channel with a pond below the drop, plans of the diagonal shifts](figs/setup.webp)
 
 **Figure 1** Setup of the one-cell-wide channels. (a) Profile of the brink channel (straight, st). Blue is the theoretical
 surface at stage 2 (unit discharge of the sources 80 m²/s), the dots are the positions where items 2 and 7 compare the pond
@@ -30,7 +30,7 @@ the drop (straight, ps) and the theoretical jump position at stage 2. (c)–(f) 
 one row diagonally (north up). The orange arrow is the diagonal link; dg and pb shift just before the drop, pf just after the
 foot cell of the drop.
 
-![Setup: plans of the uniform-flow channels and the junction ponds](figs/setup_wide.png)
+![Setup: plans of the uniform-flow channels and the junction ponds](figs/setup_wide.webp)
 
 **Figure 2** Setup of the uniform-flow channels and the junction ponds. (a) One-cell-wide channel of alternating east and
 north-east links (sr). The black outline is the reach of items 10 and 11. (b) West end of the straight channel two cells
@@ -218,7 +218,7 @@ width of the numerical jump.
 
 The 34 runs of `Run.sh` pass all 23 items in both groups ("PASS" for both the old and the new group).
 
-![Results: water level and energy head in the brink channel, ratios to theory, lower-pond depth, jump position](figs/result.png)
+![Results: water level and energy head in the brink channel, ratios to theory, lower-pond depth, jump position](figs/result.webp)
 
 **Figure 3** Results of the one-cell-wide channels. (a) Water level in the brink channel at the end of stage 2 (80 min) and
 the 1-D theory. (b) Energy head from the pond to the apron (difference from the cell 475 m upstream of the brink). Grey is
@@ -227,7 +227,7 @@ the allowance of item 6, the dashed line the lower limit of item 9. (c) st0 dept
 pond at the end of stage 2 and the 1-D theory including the jump. (f) Jump position (grey: allowance of item 12; open markers:
 pf2 and pb2 of the new group; pb0, with no jump in the lower pond, is drawn at 1,000 m).
 
-![Results: depth in the uniform-flow channels, depth time series and ranges in the junction ponds](figs/result_wide.png)
+![Results: depth in the uniform-flow channels, depth time series and ranges in the junction ponds](figs/result_wide.webp)
 
 **Figure 4** Results of the uniform-flow channels and the junction ponds. (a) Depth at 75 min (80 cells along the path; wd
 is the mean of its two cells). Grey is the reach of items 10, 11 and 19, the dashed line the normal depth of wd. (b)(c) Depth

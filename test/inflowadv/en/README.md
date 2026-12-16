@@ -18,7 +18,7 @@ segment, the energy head of the rows just downstream of the inflow exceeds that 
 
 ## Setup
 
-![Setup: the edge rule, the channel-only domain, the side spill and the supercritical segment inflow](figs/setup.png)
+![Setup: the edge rule, the channel-only domain, the side spill and the supercritical segment inflow](figs/setup.webp)
 
 **Figure 1** Setup. (a) The edge rule (schematic). The edges touching the three inflow cells of a segment inflow on the
 west side are divided into inward edges (blue; advection term 0 plus the speed cap), edges along the inflow face (orange;
@@ -182,7 +182,7 @@ There is no comparison with a reference.
 
 ## Results
 
-![Results: the quantities of items 1–4](figs/result.png)
+![Results: the quantities of items 1–4](figs/result.webp)
 
 **Figure 2** (a) Difference between the discharge across row 30 and the inflow (osc5, osc3). The grey band is the
 tolerance of the mean discharge, and the pale yellow the period that is checked. (b) Bed, water level and energy head of

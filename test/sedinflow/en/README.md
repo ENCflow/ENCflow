@@ -14,7 +14,7 @@ gives the same result. Its use is described in the user's guide,
 
 ## Setup
 
-![Setup: closed flat domain, inflow segment on the west edge, and the solid ledger](figs/setup.png)
+![Setup: closed flat domain, inflow segment on the west edge, and the solid ledger](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Walls surround a flat, dry bed 101 m square, and a discharge Q = 5 m³/s enters through a
 segment of 11 cells on the west edge. (b) The inflow segment, enlarged. The inflow is spread evenly over the outer faces
@@ -87,7 +87,7 @@ There is no comparison with a reference (Compare_ref.sh).
 
 ## Results
 
-![Results: maps of depth, suspended sediment and bed change, and the solid ledger](figs/sedinflow.png)
+![Results: maps of depth, suspended sediment and bed change, and the solid ledger](figs/sedinflow.webp)
 
 **Figure 2** t = 8 s. (a)–(c) Depth, suspended sediment and bed change of configuration 1 (the blue line on the west edge is
 the inflow segment; configuration 2 is the same). (d) The parts of the solid ledger. (e) Absolute ledger difference and
@@ -135,7 +135,7 @@ the tolerance (grey, < 1e-9 m³). The water ledger is a reference value and is n
 make
 ./Run.sh          # about 1 s of elapsed time on one thread; configuration 1 → check → configuration 2 → check
 ./Run_MPI.sh 2    # configuration 1 on 2 ranks: check and byte comparison with the serial state.dat
-python3 Fig.py    # figs/setup.png, sedinflow.png (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, sedinflow.webp (argument en: English version in en/figs/)
 ```
 
 `Check_sedinflow.py` decides pass/fail, and ./Run.sh exits with 0 when both configurations pass. Fig.py reads the state.dat

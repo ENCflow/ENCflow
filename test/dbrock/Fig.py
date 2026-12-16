@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/dbrock の図: 土石流による岩盤侵食(f_rockinc の rock_kdb)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の関数と定数から描く(水路・行ごとの初期の被覆と侵食性倍率・
@@ -163,7 +163,7 @@ def setup():
     F.note(f, 5.0, 1.3, T('20 s の save が db2 とバイト一致(DB5-0)', '20-s save byte-identical to db2 (DB5-0)'),
            ha='center', va='top', fontsize=7)
     f.set_title(T('(f) db5: 交互計算の連鎖と再開', '(f) db5: alternating chain and restart'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def db1_rows(save, sd0, frf):
@@ -341,7 +341,7 @@ def result():
     e.set_xlabel(T('判定の値 / 許容(灰色が合格の範囲)', 'judged value / tolerance (grey: pass)'))
     e.set_title(T('(e) 判定の値と許容', '(e) Judged values and tolerances'))
     F.grid(e, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

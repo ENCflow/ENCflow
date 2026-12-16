@@ -19,7 +19,7 @@ below the surface (param_gw.txt), the groundwater concentration of the well cell
 
 ## Setup
 
-![Setup (param.txt): plan of the compartments, structures and withdrawals, and the section at i = 11](figs/setup.png)
+![Setup (param.txt): plan of the compartments, structures and withdrawals, and the section at i = 11](figs/setup.webp)
 
 **Figure 1** Setup of param.txt. (a) Plan. Walls 10 m high divide 17 × 17 cells into 16 closed compartments (3 × 3 interior
 cells each), and structures and withdrawals join the compartments. Open squares are intake cells, filled squares receiving
@@ -28,7 +28,7 @@ it pumps within the domain (A → B). Hatching marks cells with porosity gv < 1,
 frame at the centre of J the pond. N is a control without structures, and O is dry at the start. (b) Section at i = 11.
 Culvert K1 flows from D to E, and diversion V2 enters M.
 
-![Setup (param_gw.txt): plan of the well and the pump drawing from the conduit, and the section at j = 3](figs/setup_gw.png)
+![Setup (param_gw.txt): plan of the well and the pump drawing from the conduit, and the section at j = 3](figs/setup_gw.webp)
 
 **Figure 2** Setup of param_gw.txt. (a) Plan. The compartments and initial depths are the same as in param.txt, and no porosity
 is used. Well W1 in two cells of A pumps water from the soil layer out of the domain, and pump P1 sends water from the conduit
@@ -223,7 +223,7 @@ the sum of the difference of the conduit storage Hgc between outputs 0 and 2, ti
 
 ## Results
 
-![Results: surface concentration map, depth change of the compartments, values of the concentration and ledger checks](figs/result.png)
+![Results: surface concentration map, depth change of the compartments, values of the concentration and ledger checks](figs/result.webp)
 
 **Figure 3** (a) Deviation from 1 of the surface concentration of param.txt at 2 h (colours ±1e-4; grey: walls). Only K, which
 receives the water drawn from the pond, is slightly lower. (b) Change of the mean depth of the compartments (criterion 5). The

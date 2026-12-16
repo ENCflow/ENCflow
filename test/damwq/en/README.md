@@ -17,7 +17,7 @@ concentration at the last output. The agreement with the analytical values is ke
 
 ## Setup
 
-![Setup: plan, paths of the mass and long section](figs/setup.png)
+![Setup: plan, paths of the mass and long section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. Water 0.05 m deep with concentration 100 mg/L is placed on every cell of a slope that falls to
 the east. Walls close all four sides. The column i = 36 is the capture column of the dam, which moves all water reaching it
@@ -173,7 +173,7 @@ that agreement.
 
 ## Results
 
-![Results: mass in the stores, cumulative transfers, residuals of the identities, final concentration](figs/damwq.png)
+![Results: mass in the stores, cumulative transfers, residuals of the identities, final concentration](figs/damwq.webp)
 
 **Figure 2** (a) Mass in the three stores and their sum. The crosses are $`C_0 V`$ from the storage in the dam ledger.
 (b) Cumulative capture, release and pond absorption, and the analytical values (dashed, dotted). The vertical dotted line is

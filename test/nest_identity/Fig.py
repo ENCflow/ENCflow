@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/nest_identity の図: 比 1:1 の自己ネストの構成と、子と親の比較。
 
-  python3 Fig.py        → figs/setup.png(配置と比べ方)・figs/result.png(比べた量)
+  python3 Fig.py        → figs/setup.webp(配置と比べ方)・figs/result.webp(比べた量)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_*.txt・nest_*.txt と ../chichibu/data_chichibu_500m の流域マスク・地盤高)から描く。wave の
@@ -251,7 +251,7 @@ def setup():
                'restart: Log rows of the run saved and restarted at t = 4 s = uninterrupted run'))
     for k, s in enumerate(items):
         F.note(ex, 0.75, 0.82 - 0.36 * k, '• ' + s, color=F.TEXT, fontsize=7.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_log(path):
@@ -401,7 +401,7 @@ def result():
     fx.set_title(T('(f) flather: 子の S', '(f) flather: S of the child'))
     fx.legend(loc='center left', fontsize=7)
     F.grid(fx)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

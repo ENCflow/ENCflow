@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sliver の図: 幅が 0 に近いサブグリッド河道のセル(占有率の細片)を添えた河道と、添えない河道。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作るスクリプト(make_sliver.py)の形の関数と定数から描く(ファイルは書かない)。結果図は ./Run.sh の
@@ -131,7 +131,7 @@ def setup():
     d.axis('off')
     d.set_title(T('(d) dg の斜めの辺の開口の振り替え(水色: 河道、橙: 細片、白: 領域の外)',
                   '(d) Reassignment of openings for a diagonal edge of dg (blue: channel, orange: sliver, white: outside)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -245,7 +245,7 @@ def result():
                   '(d) Item 3: change in channel level from 2 to 3 hours\ngrey band: tolerance %.0f mm'
                   % (TOL_STEADY * 1000)), fontsize=9)
     F.grid(d, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@
 
 ## 構成
 
-![配置図: 平面の初期水位・対角モード・壁に接するセルのエッジ・縦断](figs/setup.png)
+![配置図: 平面の初期水位・対角モード・壁に接するセルのエッジ・縦断](figs/setup.webp)
 
 **図 1** 配置。(a) 平面。初期水位 $`\eta/a`$ は x 方向のモード (4, 0) の余弦で、y には一様です。破線は節、P1・P2 は
 プローブです。(b) `Dispersion.py` の走査だけが使う対角モード (4, 4)。(c) 縦断。水深 8 m の上に振幅 8 mm の水面の
@@ -137,7 +137,7 @@ $`\Lambda_{\mathrm{wall}}/\Lambda`$ は x モードで 0.9941、対角モード�
 
 ## 結果
 
-![結果: P1 の水位・周期と理論・reference との差](figs/standing_wave.png)
+![結果: P1 の水位・周期と理論・reference との差](figs/standing_wave.webp)
 
 **図 2** (a) P1 の水位を初期の振幅で割ったもの。橙がこの計算、青は非静水圧補正を掛けた同じ水槽
 ([test/nhwave_nh](../nhwave_nh/README.md) の結果)です。(b) 周期と理論(破線)。理論の周期は ENC の $`\Lambda`$ で計算します。(c) 静水圧の周期の拡大。菱形が
@@ -166,7 +166,7 @@ $`\Lambda_{\mathrm{wall}}/\Lambda`$ は x モードで 0.9941、対角モード�
 **Dispersion.py の走査(判定しない)。** 水深とモードを振って測った周期から、位相速度の比 $`c/\sqrt{gH} = T_{\mathrm{cont}}/T`$
 を描きます。表は `Dispersion_result.md` にあります。
 
-![結果: 分散関係(位相速度比と kH)](figs/dispersion.png)
+![結果: 分散関係(位相速度比と kH)](figs/dispersion.webp)
 
 **図 3** 位相速度の比と kH。橙が静水圧の ENC(`Dispersion.py` の走査の P1)、青が非静水圧補正を掛けた計算(中央のセル
 P2。実行の節)、灰色の実線が厳密な分散関係、黒の破線が 1 層の非静水圧の理論、黒の点線が静水圧(分散なし)です。丸は

@@ -20,7 +20,7 @@ column per second (a run with output added every second; a computation not in Ru
 
 ## Setup
 
-![Setup: section and plan of configurations 1–4, plan of configurations 5–8 and a section of the lake cases](figs/setup.png)
+![Setup: section and plan of configurations 1–4, plan of configurations 5–8 and a section of the lake cases](figs/setup.webp)
 
 **Figure 1** Setup. (a) Section of configurations 1–4 (y = 10 m). A slope of gradient tanθ = 0.4 turns flat at the
 slope break x = 30 m (`f_user_routine = "slope_break"`). The dashed line is the base of the mobile layer of
@@ -230,7 +230,7 @@ When all items pass, Run.sh ends with `=== slide verification PASS ===`.
 
 ## Results
 
-![Results: terrain change and ledgers of configurations 1 and 4](figs/release.png)
+![Results: terrain change and ledgers of configurations 1 and 4](figs/release.webp)
 
 **Figure 2** Configurations 1 and 4. (a) Terrain change $`z - z_0`$ of configuration 1 at 10 s. The failure area (dotted)
 is lowered by up to 0.977 m, and the deposit outside it reaches 0.305 m at x = 30.5 m below the slope break. (b) Flow
@@ -251,7 +251,7 @@ depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over t
   less (0.763 m on average), does not reach the slope break within 10 s, and deposits just below the failure area at
   x = 15.5 m.
 
-![Results: safety factor and soil thickness of configurations 2 and 3](figs/fslide.png)
+![Results: safety factor and soil thickness of configurations 2 and 3](figs/fslide.webp)
 
 **Figure 3** Configurations 2 and 3. (a) Minimum safety factor over the run, Fs9999, of configuration 2 (grey: flat
 cells never evaluated). The red columns at x = 2.5–24.5 m (mostly 0.46–0.47) and x = 25.5 m (0.85–1.00) failed in the
@@ -291,7 +291,7 @@ below are read from those frames.
   after that the thin layers returned to the bed repeatedly saturate (Fs 0.5645) and fluidise with a period of about 2 s,
   giving 25630 cell-fluidisations in total and 474 cells with sd = 0 at 400 s.
 
-![Results: safety factor and soil thickness of configurations 5–8](figs/selectors.png)
+![Results: safety factor and soil thickness of configurations 5–8](figs/selectors.webp)
 
 **Figure 4** Configurations 5–8. (a) Safety factor of the land cases of configuration 5 (row j = 15) and the formula.
 `u0` and `u1` are equal. (b) Lake cases. Under the lake, `l1` gives tanφs/tanθ = 1.1941, `l0` 0.48 times that, `lq1`

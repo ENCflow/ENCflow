@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bankcap の図: 薄く濡れた河岸と、水位の低い掘込河道。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_bank.png・figs/result_cross.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_bank.webp・figs/result_cross.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_bankcap.py)から描く。結果図は ./Run.sh の結果(result_*)を読み、
@@ -137,7 +137,7 @@ def setup():
     c.set_title(T('(c) 西端の流入', '(c) Inflow at the west end'))
     c.legend(loc='lower right')
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result_bank():
@@ -195,7 +195,7 @@ def result_bank():
     c.legend(loc='lower left')
     F.grid(c)
     fig.tight_layout()
-    F.save(fig, 'result_bank.png')
+    F.save(fig, 'result_bank.webp')
 
 
 def result_cross():
@@ -274,7 +274,7 @@ def result_cross():
     d.set_ylabel(T('|Δ²Q|(5 秒ごとの最大) (m³/s)', '|Δ²Q| (max over 5 s) (m³/s)'))
     d.set_title(T('(d) 毎ステップの流量の 2 階差分', '(d) Step-to-step second difference of the flux'))
     fig.tight_layout()
-    F.save(fig, 'result_cross.png')
+    F.save(fig, 'result_cross.webp')
 
 
 if __name__ == '__main__':

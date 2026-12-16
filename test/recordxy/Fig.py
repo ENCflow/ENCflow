@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/recordxy の図: 計測の CSV の見出しの座標(セル番号指定と実座標指定)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_input.py の格子・地理参照・初期水深と、Check_recordxy.py のプローブ・測線)から描く。
@@ -122,7 +122,7 @@ def setup():
              '(xul, yul): outer NW corner'),
            ha='left', va='top', color=F.TEXT, fontsize=8)
     b.set_title(T('(b) 行番号 j と、セル中心の y (m)', '(b) Row j and the y (m) of the cell centre'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def items(mode, rdir):
@@ -229,7 +229,7 @@ def result():
     d.set_title(T('(d) 記録したセル(判定 3。点・× の色は (c) と同じ)', '(d) The recorded cell (item 3; colours as in (c))'))
     d.legend(loc='lower right', fontsize=7, markerscale=0.6)
     F.grid(d, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
     for (mode, spec), r in res.items():
         print('%-5s %-4s max |header - centre| = %.4f m, cells ok = %s, max |h - h0| = %.1e m'

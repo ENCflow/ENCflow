@@ -19,7 +19,7 @@ analytical solutions, conservation, byte identity and the messages of the stops.
 
 ## Setup
 
-![Setup: W1 multipliers and initial soil, C2 plan and cross-section](figs/setup.png)
+![Setup: W1 multipliers and initial soil, C2 plan and cross-section](figs/setup.webp)
 
 **Figure 1** Setup. (a) The multiplier m of the production rate in W1 (`wmap.txt`). The □ marks the cell that wthr_bad sets to
 −0.5. (b) The initial soil thickness $`s_{d0}`$ of W1 (`sdinit.txt`). (c) Plan of C2. The middle column is the stream and the
@@ -205,14 +205,14 @@ rounding of the 10 printed digits of the ledger, so the difference is divided by
 
 ## Results
 
-![Results: final soil thickness of W1 and the judged values](figs/result_w1.png)
+![Results: final soil thickness of W1 and the judged values](figs/result_w1.webp)
 
 **Figure 2** Results of W1 (τ = 1e12 s). (a) Final soil thickness against the multiplier m. The lines are the analytical solutions
 for each initial soil thickness 0–0.3 m, and the □ marks the configuration without `fn_wthr` (multiplier 1). (b) The judged
 values (relative error per cell, log scale). The grey range is the tolerance; cells with an error of exactly 0 are drawn on the
 dotted line at the bottom.
 
-![Results: C2 cross-section, approach to steady state, deviations of soil thickness and curvature per row](figs/result_c2.png)
+![Results: C2 cross-section, approach to steady state, deviations of soil thickness and curvature per row](figs/result_c2.webp)
 
 **Figure 3** Results of C2 (τ = 5e6 s). (a) Heights above the stream in row 12 and the analytical solution (dashed). (b) The largest
 change of z between outputs divided by U Δτ (only the last interval is judged). (c)(d) The largest relative difference of the

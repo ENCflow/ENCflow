@@ -20,7 +20,7 @@ matches the theory within 1 %, and the conveyance ratio of valleys is 1.0000 for
 
 ## Setup
 
-![Layout (isothermal configurations)](figs/setup.png)
+![Layout (isothermal configurations)](figs/setup.webp)
 
 **Figure 1** Layout (isothermal configurations). (a) Flat bed of configurations 1, 4 and 4' with the vent at the centre (blue:
 radius of the similarity solution of configuration 1; orange dashed: radius of the dome of configuration 4; yellow: the
@@ -41,7 +41,7 @@ orange: vent), (f) the edges in eight directions of the cells of the one-cell-wi
 | 11 (0°) | `param_ch0w1.txt`, `param_ch0w3.txt` | 100 × 11, Δx = 5 m, gradient 0.1; outside the valley of row j = 6 / 5–7 raised by 20 m | 4.246667 / 12.74 m³/s on the valley cells of column i = 3 | η = 1e3 Pa s, τ_y = 0 | dt 1 s, 500 s |
 | 11 (45°) | `param_ch45w1.txt`, `param_ch45w3.txt`, `param_ch45w3q.txt` | 72 × 72, Δx = 5 m, gradient 0.1 in the (1, 1) direction; outside the band \|i − j\| ≤ 0 / 1 raised by 20 m | 3.002847 / 9.008540 m³/s on the band cells of i + j = 8, 9 | same; `ch45w3q` is the 4-neighbour control | same |
 
-![Layout (temperature-mode configurations)](figs/setup_temp.png)
+![Layout (temperature-mode configurations)](figs/setup_temp.webp)
 
 **Figure 2** Layout (temperature-mode configurations). (a) Layer at rest of configuration 7, (b) two vents with different
 eruption temperatures of configuration 8, (c) uniform slope of configuration 9, (d)(e) sheet flows at 0° and 45° of
@@ -274,7 +274,7 @@ i = 40–60 at 0°, the band cells of i + j = 64–80 at 45°).
 
 ## Results
 
-![Results of the isothermal configurations](figs/lava.png)
+![Results of the isothermal configurations](figs/lava.webp)
 
 **Figure 3** Results of the isothermal configurations. (a) Lava thickness of configuration 1 at 600 s with the radius of the
 similarity solution (dashed) and the computed area-equivalent radius (blue), (b) time series of the spreading radius (grey: the
@@ -283,14 +283,14 @@ tolerance of the check; ◇: the radius counted with thickness ≥ 1e-6 m), (c) 
 of configurations 4 and 4', (e) shape at rest of configuration 4 (dotted: the sector boundaries of check (2)), (f) row mean of
 the solidified lava of configuration 5.
 
-![Results of the temperature mode](figs/temp.png)
+![Results of the temperature mode](figs/temp.webp)
 
 **Figure 4** Results of the temperature mode. (a) Temperature of the layer of configuration 7 with the recurrence and the exact
 solution, (b) final deposit thickness (row mean) of configurations 9 and 9n, (c) square of the width of the temperature front
 of configurations 10 and 10d (dotted: slope from the modified equation), (d) crosswind diffusion coefficient (grey: tolerance
 ±15 %; dashed: the upper limit for MUSCL).
 
-![Conveyance of valleys](figs/chan.png)
+![Conveyance of valleys](figs/chan.webp)
 
 **Figure 5** Conveyance of valleys in configuration 11. (a) Lava thickness at 500 s in the three-cell-wide valley at 45°, (b) mean
 lava thickness of the valley cells along the valley, (c) conveyance ratio $`k`$ and the tolerance.
@@ -419,7 +419,7 @@ configuration 8' counts in both builds).
 | `param*.txt` | inputs of each configuration (the tables above) |
 | `make_init.py` | makes the terrain and vent files (`zinit.txt`, `zwall.txt`, `cool_cells.txt`, `zrun.txt`, `wrk_*.txt`; Run.sh and Run_MPI.sh run it) |
 | `Check_lava.py` | checks (`huppert`, `bingham`, `dome`, `wall`, `bury`, `cool`, `adv`, `run`, `runnz`, `heat`, `xdiff`, `xdiff8`, `chan`) |
-| `Fig.py` | Figures 1–5 (`figs/setup.png`, `setup_temp.png`, `lava.png`, `temp.png`, `chan.png`) |
+| `Fig.py` | Figures 1–5 (`figs/setup.webp`, `setup_temp.webp`, `lava.webp`, `temp.webp`, `chan.webp`) |
 | `save*/`, `result*/` | save and distribution output of each configuration |
 | `Screen*.log` | screen output (`Check_lava.py` reads the heat ledger from it) |
 

@@ -18,7 +18,7 @@ and the cell next to the water-level cell reaches the boundary concentration of 
 
 ## Setup
 
-![Setup: plan and long profile of param.txt, section and forcing of param_rev.txt](figs/setup.png)
+![Setup: plan and long profile of param.txt, section and forcing of param_rev.txt](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of param.txt (colour and contours: ground level). An inflow enters through two cells of the
 west edge (rows 4 and 5), and a point source sits at (10, 5). The mass leaves through three paths: the sea cells in the
@@ -185,7 +185,7 @@ I_{\mathrm{stage}} > 0,\quad O_{\mathrm{stage}} > 0
 
 ## Results
 
-![Results: ledger time series and closure residual, concentration in the reverse flow](figs/wqbound.png)
+![Results: ledger time series and closure residual, concentration in the reverse flow](figs/wqbound.webp)
 
 **Figure 2** (a) Ledger of param.txt: cumulative inputs, cumulative outflows through the three paths, and the surface
 mass. The dashed line is "initial mass + inputs − outflows" and lies on the surface mass. (b) Relative closure residual

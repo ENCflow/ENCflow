@@ -4,12 +4,12 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png   : 配置図。(a) 平面(海域マスクの列・陸・四周の壁)、(b) 縦断(海セルの z = η − hsea0、
+- figs/setup.webp   : 配置図。(a) 平面(海域マスクの列・陸・四周の壁)、(b) 縦断(海セルの z = η − hsea0、
                      h = hsea0 と陸の初期水面)、(c) 与える潮位(構成 1 の折れ線と 6 s ごとの階段、構成 3 の
                      分布のフレーム、構成 2 の固定 0 m)。param.txt・param_map.txt・sw.txt から描く
-- figs/storage.png : 陸の平均水面 z + S と潮位の時系列(構成 1・2・3)と、構成 3 と構成 1 の S の相対差
+- figs/storage.webp : 陸の平均水面 z + S と潮位の時系列(構成 1・2・3)と、構成 3 と構成 1 の S の相対差
                      (判定 4 の許容の幅)
-- figs/map.png     : 水位 e = z + h の分布(t = 60・120・180・240 s)と、y 方向に平均した縦断(y 方向の
+- figs/map.webp     : 水位 e = z + h の分布(t = 60・120・180・240 s)と、y 方向に平均した縦断(y 方向の
                      最小〜最大の幅つき)
 
 結果の図は ./Run.sh の後に描く(result/・result_min/・result_map/ を読む)。
@@ -162,7 +162,7 @@ def fig_setup():
     ax.set_ylabel(T('潮位 η (m)', 'tide level η (m)'))
     F.grid(ax)
     ax.legend(loc='lower right', bbox_to_anchor=(1.0, 0.08), fontsize=7.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 図 2 平均水面の時系列
@@ -211,7 +211,7 @@ def fig_storage():
     b.set_ylabel('(S₃ − S₁) / S₃  (×10⁻⁹)')
     F.grid(b)
     b.legend(loc='upper right', fontsize=7.5)
-    F.save(fig, 'storage.png')
+    F.save(fig, 'storage.webp')
 
 
 # ---------------------------------------------------------------- 図 3 水位の分布と縦断
@@ -267,7 +267,7 @@ def fig_map():
     a.set_ylabel(T('水位 e (m)', 'water level e (m)'))
     F.grid(a)
     a.legend(loc='lower right', ncol=5, fontsize=7.5)
-    F.save(fig, 'map.png')
+    F.save(fig, 'map.webp')
 
 
 def main():

@@ -22,7 +22,7 @@ regression of `Log.txt` against the reference; the comparison with the linear th
 
 ## Setup
 
-![Layout: the uplift channel, the uplift time function and the bottom filter](figs/setup.png)
+![Layout: the uplift channel, the uplift time function and the bottom filter](figs/setup.webp)
 
 **Figure 1** Layout of configurations 1 and 3. (a) Plan (y stretched 5×). All four sides are walls; grey is the uplifted
 section. P1–P4 are the recording points, and P3 is used for the judgement. (b) Section across the uplift (after the uplift).
@@ -42,7 +42,7 @@ up to its first zero $`kH = \pi H/(2b) = 1.57`$, the band where the term and the
 | Recording points | x = 499.4, 599.4, 699.4, 799.4 m on row j = 16 (y = 20.6 m) (P1–P4: the centre of the uplift and +100, +200, +300 m), every 0.05 s |
 | Output | `Log.txt` every 1 s (the S column with all significant digits; `f_disp_debug = 1`), surface maps every 1 s |
 
-![Layout: plan and section of the lake with the submarine slide](figs/setup_landslide.png)
+![Layout: plan and section of the lake with the submarine slide](figs/setup_landslide.webp)
 
 **Figure 2** Layout of configuration 2 (the same bed and slide mass as C of
 [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)). (a) Plan. Contours are the bed elevation
@@ -209,7 +209,7 @@ in the case directory differs from `reference/param.txt`.
 
 ### Configuration 1: uplift of a section
 
-![Results: surface of the uplift runs and the linear theory](figs/uplift.png)
+![Results: surface of the uplift runs and the linear theory](figs/uplift.webp)
 
 **Figure 3** The three uplift runs. (a)–(c) Surface along the row of the recording points (t = 1, 5, 20 s). Solid lines are
 ENCflow, dashed lines the linear theory of each model (`Theory.py`), the dotted line the exact solution. (d) Surface time
@@ -243,7 +243,7 @@ difference Δt, and the effect ratio E/Θ (◆); the grey bands are the toleranc
 
 ### Regression and configuration 3 (prescribed bed motion, restart, coexistence with the landslide)
 
-![Results: Log.txt compared with the reference](figs/result_log.png)
+![Results: Log.txt compared with the reference](figs/result_log.webp)
 
 **Figure 4** `result/Log.txt` of `./Run.sh` and `result_bm/Log.txt` of `./Run_bm.sh` compared with `reference/Log.txt`.
 Time series of (a) the largest depth h_max and (b) the largest unit discharge Q_max. (c) The largest difference from the
@@ -272,7 +272,7 @@ does not compare, is drawn for that run as an open marker without a band.
 
 ### Configuration 2: submarine landslide
 
-![Results: surface at the recording points and along the centre row of the landslide runs](figs/landslide.png)
+![Results: surface at the recording points and along the centre row of the landslide runs](figs/landslide.webp)
 
 **Figure 5** The three landslide runs. (a)–(d) Surface time series at P2–P5. (e) Surface along the centre row (t = 20 s) and
 the bottom (z/10) of the run with the term. (f) P3 from 60 to 120 s. Adding momentum diffusion to the run with the term
@@ -387,8 +387,8 @@ python3 Theory.py                 # table of the linear theory (5 models includi
 ```
 
 `Compare_ref.sh` gives the verdict of `./Run.sh` and `./Run_bm.sh` (`=== regression test PASS ===`), and `Check_nhbottom.py`
-(which uses numpy) that of `./Run_theory.sh`. `uplift.png` of `Fig.py` draws all three runs when `result_h` and `result_n`
-(from `./Run_theory.sh`) exist, and `landslide.png` is drawn only when `result_ls_h`, `_n` and `_b` exist.
+(which uses numpy) that of `./Run_theory.sh`. `uplift.webp` of `Fig.py` draws all three runs when `result_h` and `result_n`
+(from `./Run_theory.sh`) exist, and `landslide.webp` is drawn only when `result_ls_h`, `_n` and `_b` exist.
 
 | File | Contents |
 |---|---|

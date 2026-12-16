@@ -4,14 +4,14 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png       : 配置図。(a) 領域全体の平面(bank の河道・堤防の仮想壁面・初期水深・カルバート)。
+- figs/setup.webp       : 配置図。(a) 領域全体の平面(bank の河道・堤防の仮想壁面・初期水深・カルバート)。
                          (b) 交差点のまわりの拡大(セルの番号・呑口と吐口のセル群・代表セル)。(c)〜(f) 川 Y の中心の
                          列 i = 21 の縦断(4 ケースの仕切りの違い)。make_crossing.py の定数と data_crossing/・
                          p_<case>.txt から描く
-- figs/result.png      : dem の結果(bank も同じ)。(a) 代表セルの水位と Y の両側の平均水位、2 槽の常微分方程式。
+- figs/result.webp      : dem の結果(bank も同じ)。(a) 代表セルの水位と Y の両側の平均水位、2 槽の常微分方程式。
                          (b) 台帳の目標流量と、同じ行の代表セルの水位から求めた本間公式・均衡上限(判定 2)。
                          (c) 判定 2 の残差と許容の幅。(d) 台帳の閉合(判定 4)と終わりの釣り合い(判定 5)
-- figs/result_leak.png : 川 X の水深の変化(判定 1・1')。(a) 分布 H ごとの X の水深の最大の変化(4 ケース)。
+- figs/result_leak.webp : 川 X の水深の変化(判定 1・1')。(a) 分布 H ごとの X の水深の最大の変化(4 ケース)。
                          (b)〜(d) 60 分の水深の初期からの変化(dem・bank、touch、nowall)
 
 結果の図は ./Run.sh の後に描く(result_<case>/ と、Run.sh が make_crossing.py で書く data_crossing/・p_<case>.txt を読む)。
@@ -279,7 +279,7 @@ def fig_setup():
             ax.set_ylabel(T('標高 (m)', 'elevation (m)'))
         else:
             ax.tick_params(labelleft=False)
-    return F.save(fig, 'setup.png')
+    return F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果の読み込み
@@ -466,7 +466,7 @@ def fig_result():
     d.legend(loc='upper right')
     F.grid(d)
     d.set_title(T('(d) 台帳の閉合(判定 4)', '(d) Closure of the ledger (criterion 4)'))
-    return F.save(fig, 'result.png')
+    return F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 図 3 川 X の水深の変化
@@ -532,7 +532,7 @@ def fig_leak():
     cb = fig.colorbar(im, cax=cax)
     cb.set_label(T('水深の初期からの変化 (m)', 'change of depth from the start (m)'))
     cb.outline.set_visible(False)
-    return F.save(fig, 'result_leak.png')
+    return F.save(fig, 'result_leak.webp')
 
 
 if __name__ == '__main__':

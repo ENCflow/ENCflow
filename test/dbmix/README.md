@@ -13,7 +13,7 @@
 
 ## 構成
 
-![配置](figs/setup.png)
+![配置](figs/setup.webp)
 
 **図 1** 配置。(a) 平面。北の辺(y = 0)が上流端で、流れは j 方向(南向き)に進み、MPI の帯の界面を横切ります。斜線は雛形 r の崩壊域
 (12 × 12 セル)です。雛形 b だけが北の辺の 6 セルから流入して南の辺から自由流出し、ほかは閉領域です。(b) 縦断。(c) 雛形ごとの土層厚(崩壊域を
@@ -191,18 +191,18 @@ rt2 の最終の保存(state.dat・geomorph_bedmix.dat・swflow_enc.dat)が w3 �
 
 ## 結果
 
-![f_dbsel の式との比較](figs/result_select.png)
+![f_dbsel の式との比較](figs/result_select.webp)
 
 **図 2** `f_dbsel` の式との比較。(a) sel3・sel3b の 30 s の、侵食だけを受けたセルの侵食深と交換層の粒径階 3 の割合。実線が式、
 破線が上限 $`\Delta_{\max}`$、左上は 12.9〜14.1 mm の拡大です。(b) 斜面の 800 セルの selp1・selp2 と、粒径を選ばない selp0 の
 1 ステップの侵食深。どちらも多くのセルが同じ値に重なります。
 
-![地図](figs/result_maps.png)
+![地図](figs/result_maps.webp)
 
 **図 3** 地形の変化と、単一粒径の計算との差。(a) e1 の 30 s の地形の変化。(b) m3 − e1(丸は差の絶対値の最大のセル)。(c) r1 の
 20 s の地形の変化(四角は崩壊域)。(d) r3 − r1。破線は遷緩点です。
 
-![判定の値](figs/result_checks.png)
+![判定の値](figs/result_checks.webp)
 
 **図 4** 判定の値(Check が判定する組だけ)。(a) 2 つの構成の差の最大。(12) は動けない粒径階の量の変化、(13) はかさの侵食と
 式の差です。差 0 と 1e-22 より小さい値は下端に描いて値を書きます。黒の横線はそれぞれの許容で、(3) は地形の変化の 2 % です。(b) 組成の目標
@@ -282,7 +282,7 @@ python3 Fig.py      # 図(英語の図は python3 Fig.py en)
 | make_init.py | 入力(z_slope.txt・z_out.txt・sd_*.txt・dbinit*.txt・csfrac.txt)と構成の設定 p_<構成>.txt の生成(Run.sh が呼ぶ。生成したファイルは追跡外) |
 | param_e.txt・param_r.txt・param_s.txt・param_b.txt | 4 つの雛形 |
 | Check_dbmix.py | 判定 |
-| Fig.py | 図 1〜4(figs/setup.png・result_select.png・result_maps.png・result_checks.png) |
+| Fig.py | 図 1〜4(figs/setup.webp・result_select.webp・result_maps.webp・result_checks.webp) |
 | result_*/、save_*/、screen_*.log | 計算の結果(save_*_serial は、Run_MPI.sh が全構成の state.dat・geomorph_bedmix.dat を比べる逐次の複製) |
 
 ## 関連文書

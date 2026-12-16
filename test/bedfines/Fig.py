@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bedfines の図: 河床の細粒分の帳簿(f_bedfines)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と param の値から描く。箱の初期の水塊は src/user_initial.f90 の wave_hump と
@@ -241,7 +241,7 @@ def setup():
     e.set_title(T('(e) 土層厚 s_d0 と在庫 s_f0(全行で同じ)', '(e) Soil s_d0 and stock s_f0\n(same in all rows)'))
     e.legend(loc='upper left', fontsize=7)
     F.grid(e)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -377,7 +377,7 @@ def result():
     d.set_title(T('(d) bfeed: 掃流砂に同伴する細粒分', '(d) bfeed: fines carried with the bed load'))
     d.legend(loc='upper center', ncol=3, fontsize=7)
     F.grid(d)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

@@ -18,7 +18,7 @@ domain the 9-point curvature is 5/6 of the interior value and the erosion depth 
 
 ## Setup
 
-![Setup: cross-section and plan of the parabolic trough, and the 9-point neighbours of an edge-column cell](figs/setup.png)
+![Setup: cross-section and plan of the parabolic trough, and the 9-point neighbours of an edge-column cell](figs/setup.webp)
 
 **Figure 1** Setup. (a) Cross-section (uniform in x). The terrain is $`z = a\,y'^2`$ from the user routine
 `parabolic_trough`; the uniform rain is weaker than the Green-Ampt infiltration capacity (72 mm/h), so all of it
@@ -139,7 +139,7 @@ The 9-point creep reassigns the diagonal shares blocked by a wall to the axis ed
 
 ## Results
 
-![Results: erosion depth across the trough, amplification vs curvature, and along x enlarged](figs/result.png)
+![Results: erosion depth across the trough, amplification vs curvature, and along x enlarged](figs/result.webp)
 
 **Figure 2** (a) Erosion depth across the trough in the middle column (i = 10). The interior rows are at the analytical
 0.9 mm and the boundary rows at 0.6 mm without amplification; without saturation the depth would be 1.2 mm (dashed).
@@ -192,7 +192,7 @@ make
 ./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference, then with the analytical solution
 ./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0, then with the analytical solution
 python3 Check_analytic.py  # reruns only the comparison with the analytical solution
-python3 Fig.py             # figs/setup.png, result.png (argument en: English version in en/figs/)
+python3 Fig.py             # figs/setup.webp, result.webp (argument en: English version in en/figs/)
 ```
 
 ./Run.sh and ./Run_MPI.sh run `Check_analytic.py` after the Log.txt regression passes, and it prints PASS/FAIL. If

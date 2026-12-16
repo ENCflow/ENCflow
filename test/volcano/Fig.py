@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/volcano の図: 等価流体モードの Voellmy 等流と、一定停止応力 τ_y のランアウト。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/voellmy.png(構成 1)・figs/tauy.png(構成 2)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/voellmy.webp(構成 1)・figs/tauy.webp(構成 2)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(Check_volcano.py・make_init.py と対の値)から描く。結果図は ./Run.sh の
@@ -183,7 +183,7 @@ def setup():
     d.set_xlabel('x (m)')
     d.set_ylabel('z (m)')
     d.set_title(T('(d) 構成 2: 縦断(放出域の中央の行)。90 s', '(d) Configuration 2: long section (middle row of the release). 90 s'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def voellmy():
@@ -261,7 +261,7 @@ def voellmy():
              (T('3 変動係数', '3 variation (CV)'), cv / C.TOL_CV, '%.1e' % cv),
              (T('3 濃度', '3 concentration'), abs(cmix - CANA) / TOL_C, '|C − %.3f| = %.0e' % (CANA, abs(cmix - CANA)))]
     judge_panel(d, items, T('(d) 判定の値と許容', '(d) Judged values and limits'))
-    F.save(fig, 'voellmy.png')
+    F.save(fig, 'voellmy.webp')
 
 
 def tauy():
@@ -343,7 +343,7 @@ def tauy():
     judge_panel(d, items, T('(d) 判定の値と許容', '(d) Judged values and limits'))
     F.note(d, 1.2e-6, -0.62, T('項目 2 は 1/|min dz|・0.01/max dz', 'item 2 plotted as 1/|min dz| and 0.01/max dz'),
            ha='left', va='bottom', fontsize=7)
-    F.save(fig, 'tauy.png')
+    F.save(fig, 'tauy.webp')
 
 
 if __name__ == '__main__':

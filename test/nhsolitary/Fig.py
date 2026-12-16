@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/nhsolitary の図: 平坦な水路を進む孤立波(1 層の非静水圧補正の非線形の検証)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/profiles.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profiles.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(水路・格子・水深・プローブ)と、初期の波を作る user routine の定数(src/user_initial.f90 の
@@ -227,7 +227,7 @@ def setup():
     d.set_ylim(-1.3, LY + 1.3)
     d.axis('off')
     d.set_title(T('(d) 横断(1 行 = Δy = %g m)' % DX, '(d) Cross-section (one row = Δy = %g m)' % DX))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def crest_rows():
@@ -365,7 +365,7 @@ def profiles():
                ha='center', va='center', transform=e.transAxes)
     else:
         log_panel(e, worst, T('(e) Log.txt と reference の差(%d 行)' % nrun, '(e) Log.txt vs reference (%d rows)' % nrun))
-    F.save(fig, 'profiles.png')
+    F.save(fig, 'profiles.webp')
     print('a0 %.4f  c_fit %.4f  c_th %.4f  ratio %.4f  aN/a0 %.4f  RMS %.4f  trail %.4f  lead(KdV, 1/8) %.4f'
           % (a0, r['c_fit'], r['c_th'], r['c_fit'] / r['c_th'], aN / a0, r['rms'], r['trail'], lead))
     print('crest rows (t, mid, N wall, S wall):', ' '.join('(%.0f %.4f %.4f %.4f)' % tuple(v) for v in cr[::4]))

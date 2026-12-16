@@ -17,7 +17,7 @@ in `Log.txt`. The recovered discharge decreases monotonically over the whole ran
 
 ## Setup
 
-![Setup: plan and section near the culvert](figs/setup.png)
+![Setup: plan and section near the culvert](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. In the 120 m × 110 m domain, the 10 western columns are the upstream tank (depth 3 m), column i = 11
 is a 10 m high embankment, column i = 12 is the downstream column with a prescribed stage (▼), and the four sides are walls. The
@@ -140,7 +140,7 @@ the ledger `culvert0001.csv` are not part of the judgement.
 
 ## Results
 
-![Results: discharge and upstream depth, relative difference from the law, upstream depth over time, depth differences](figs/law.png)
+![Results: discharge and upstream depth, relative difference from the law, upstream depth over time, depth differences](figs/law.webp)
 
 **Figure 2** Results. (a) Discharge and upstream depth. Circles are the discharge recovered every 2 minutes from S in `Log.txt`
 (horizontal axis: tank-mean depth), dots are the target discharge of the ledger (horizontal axis: depth of the representative

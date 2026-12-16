@@ -16,7 +16,7 @@
 
 ## 構成
 
-![配置図: 幅 1 セルの水路の平面、1 セルの層と過程、急勾配の水路の横断、面状流の平面、閉じた箱の侵食性倍率](figs/setup.png)
+![配置図: 幅 1 セルの水路の平面、1 セルの層と過程、急勾配の水路の横断、面状流の平面、閉じた箱の侵食性倍率](figs/setup.webp)
 
 **図 1** 配置。(a) 幅 1 セルの水路の平面(北が左。縦は引き伸ばしてある)。河床より 2 m 高い乾いた地盤に挟まれた列 2 が
 水路で、北端のセル (2, 1) から区間流入で水を入れ、南辺は自由流出です。矢印の範囲は T8・T11(行 15〜58)と研磨の山形
@@ -192,14 +192,14 @@ $`\lvert \tau_b/(\rho_w g h\cos\theta\sin\theta) - 1\rvert < 0.005`$。2 と 0 �
 
 ## 結果
 
-![結果: 被覆の準定常、研磨の山形、隆起の下の定常勾配とその相対差、閉じた箱の累積下刻、判定の値と許容](figs/result.png)
+![結果: 被覆の準定常、研磨の山形、隆起の下の定常勾配とその相対差、閉じた箱の累積下刻、判定の値と許容](figs/result.webp)
 
 **図 2** 結果。(a) T3 の被覆率。線が漸化式の q_j/q_c、点が計算の F_s(H + B_p) です。(b) 研磨の山形。横軸は行 21〜50 の平均の
 給砂比、縦軸は下刻速度を β q_c で割った値で、線が理論 f(1 − f) です。(c) T8・T11 の行 15〜58 の定常勾配(実線)と準解析解
 (破線)。(d) その相対差(灰色が許容 ±5 %)。(e) T4 の閉じた箱の 8 s 後の累積下刻(北が上)。破線は侵食性倍率の境です。
 (f) 判定の値と許容の比(対数。1 を超えると不合格)。T11 は 4 構成の最大です。
 
-![結果: 急勾配の等流の底面せん断応力の比と、面状流の底面せん断応力と単位幅流量の比](figs/result_steep.png)
+![結果: 急勾配の等流の底面せん断応力の比と、面状流の底面せん断応力と単位幅流量の比](figs/result_steep.webp)
 
 **図 3** 急勾配の等流と面状流。(a) T9 の τ_b と等流の釣り合いの比(灰色が od3 の許容 1 ± 0.005)。(b) T10 の τ_b と局所の
 釣り合い ρ g h S の比。(c) T10 の水深と流速から求めた単位幅流量 hV と、降雨から求めた r L の比(判定の表示にない派生量)。
@@ -285,7 +285,7 @@ python3 Fig.py                        # 図を figs/ に描く(python3 Fig.py en
 | `zinit.txt`・`hinit.txt`・`sdzero.txt`・`upmap.txt`・`rockmap_up.txt`・`rockmap_box.txt`・`zsteep_s*.txt`・`hsteep.txt`・`z_sheet_d*.txt` | 入力(`make_init.py` の出力。同梱) |
 | `Check_rockinc.py` | 判定(`cover`・`pluck`・`hump`・`uplift`・`t11`・`box LOG`・`steep`・`sheet`) |
 | `Run.sh`・`Run_MPI.sh` | 全構成の実行と判定。Run_MPI.sh は逐次の save と od3 の 2 構成の出力にバイト比較 |
-| `Fig.py` | 図 1〜3(`figs/setup.png`・`figs/result.png`・`figs/result_steep.png`) |
+| `Fig.py` | 図 1〜3(`figs/setup.webp`・`figs/result.webp`・`figs/result_steep.webp`) |
 
 ## 関連文書
 

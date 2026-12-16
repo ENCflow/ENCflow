@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/nhbottom 構成 2(海底地滑り)の図と数表: 静水圧 / NH(加速度項なし)/ NH + 加速度項。
 
-  python3 Landslide.py      → figs/landslide.png と数表(python3 Fig.py からも呼ばれる)
-  python3 Landslide.py en   → en/figs/landslide.png(英語ラベル)
+  python3 Landslide.py      → figs/landslide.webp と数表(python3 Fig.py からも呼ばれる)
+  python3 Landslide.py en   → en/figs/landslide.webp(英語ラベル)
 
 result_ls_h・result_ls_n・result_ls_b(./encflow param_ls_h.txt など)のプローブ波形と中央の行の水面を比べる。
 result_ls_b025・result_ls_n025(dt = 0.025 s)があれば dt 半減との差(一段遅れの影響)を、result_ls_bd(運動量の
@@ -106,7 +106,7 @@ def main():
     f6.set_ylabel(T('水面 (m)', 'surface (m)'))
     f6.set_title(T('(f) P3 の後半(斜面下端に残る振動)', '(f) P3, second half (oscillation left at the foot)'))
     F.grid(f6)
-    F.save(fig, 'landslide.png')
+    F.save(fig, 'landslide.webp')
 
     print(T('| プローブ | 量 | ', '| Probe | Quantity | ') + ' | '.join(c[3] for c in CASES) + ' |')
     for n, lab in PROBES:

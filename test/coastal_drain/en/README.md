@@ -17,7 +17,7 @@ conduit cells agrees with the analytical equilibrium of 0.126 m to the four prin
 
 ## Setup
 
-![Setup: plan, section along the conduit row, conduit head and storage, pump rule](figs/setup.png)
+![Setup: plan, section along the conduit row, conduit head and storage, pump rule](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four east columns of a 300 m × 150 m polder are the sea, and walls surround all four
 sides. A trunk conduit runs along row j = 8 and discharges into the sea through the outfall at its east end. The pump
@@ -172,7 +172,7 @@ the stiff variant and judges nothing.
 
 ## Results
 
-![Results: time series of the water level and the seiche, conduit storage, pump discharge](figs/coastal_drain.png)
+![Results: time series of the water level and the seiche, conduit storage, pump discharge](figs/coastal_drain.webp)
 
 **Figure 2** (a) Water level at the three probes (every 1 min) and the mean land water level of `Log.txt` (ground
 0.2 m + S_surf, every 5 min). (b) Close-up of (a) over 20–120 min. (c) Storage hgc of the 25 cells of the trunk conduit

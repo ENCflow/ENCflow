@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/fluvial の図: 閉じた箱で水の山を崩し、掃流砂と Exner 式で河床を動かす検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/fluvial.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/fluvial.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param*.txt の値と、初期の水の山(src/user_initial.f90 の initial_wave_hump の定数)と、
@@ -214,7 +214,7 @@ def setup():
              'Common: Ashida–Michiue formula (d50 = %g mm, τ*c = %g, λ = %g, s = %g), n = %g, fluv_dzmax = %g m.\n'
              'Δt = %g s for %g s (landform update every step, morfac 1).' % (D50 * 1e3, TAUC, POR, SG, RN, DZMAX, DT, TT)),
            ha='left', va='top', fontsize=8)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -321,7 +321,7 @@ def result():
     e.set_ylim(-20, 34)
     e.legend(loc='upper left', fontsize=7.5, ncol=2)
     F.grid(e, axis='y')
-    F.save(fig, 'fluvial.png')
+    F.save(fig, 'fluvial.webp')
 
 
 if __name__ == '__main__':

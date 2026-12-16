@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bendsed の図: 90° 湾曲水路の流砂方向補正(河床勾配項と平衡二次流項)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数と地形(make_init.py)から描く。結果図は ./Run.sh の結果(save_*/state.dat と
@@ -181,7 +181,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 流砂の向き(補正あり。外岸が深くなった後)', '(c) Bed-load direction (with the correction)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def transverse(dz, s, n, edges):
@@ -260,7 +260,7 @@ def result():
     c.set_title(T('(c) 円弧区間の横断分布(1 m ごとの平均)', '(c) Across the arc (1 m bins)'))
     c.legend(loc='upper right')
     F.grid(c)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

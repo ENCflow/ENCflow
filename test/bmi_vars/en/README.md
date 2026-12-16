@@ -21,7 +21,7 @@ are byte-identical to those of full.
 
 ## Setup
 
-![Setup: stores and fluxes of the three configurations, and the BMI variable lists per configuration](figs/setup.png)
+![Setup: stores and fluxes of the three configurations, and the BMI variable lists per configuration](figs/setup.webp)
 
 **Figure 1** (a) Stores and fluxes per configuration, seen in the column of one cell. The bed is flat with walls on all four
 sides and the precipitation and initial depth are uniform, so every cell holds the same value and no horizontal flow occurs. In
@@ -213,7 +213,7 @@ this run makes no set.
 
 ## Results
 
-![Results: storage in Log.txt and analytical values, relative deviation from the analytical values, difference between output files and analytical values](figs/result.png)
+![Results: storage in Log.txt and analytical values, relative deviation from the analytical values, difference between output files and analytical values](figs/result.webp)
 
 **Figure 2** (a) Change from t = 0 of the storage in Log.txt of full (○) and ga (×), and the analytical values (dashed). The
 snow is S_total − S_surf − S_grnd. (b) Relative deviation of the Log.txt lines from the analytical values. $`h_g`$ is divided by

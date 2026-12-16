@@ -16,7 +16,7 @@ are all byte-identical.
 
 ## Setup
 
-![Setup: the domains of the two cases, and what is run and compared](figs/setup.png)
+![Setup: the domains of the two cases, and what is run and compared](figs/setup.webp)
 
 **Figure 1** Setup and comparison. (a) wave: a closed tank of 100 m square (walls on all four sides) with still water 1 m
 deep and a cosine-shaped mound of radius 15 m and height 1 m at the centre. (b) chichibu: a 500 m grid of the Chichibu
@@ -97,7 +97,7 @@ parameter file, plus summary.csv, `fluxes/` and `probes/` for chichibu. On a pas
 
 ## Results
 
-![Results: overlaid time series of Log.txt and the byte comparison per group of files](figs/result.png)
+![Results: overlaid time series of Log.txt and the byte comparison per group of files](figs/result.webp)
 
 **Figure 2** What was compared. (a) The largest depth h_max of wave (rows of Log.txt every 0.5 s). The line is the
 stand-alone run and the open circles the alternating run. (b) The domain-mean storage S of chichibu (every 10 min). (c) The

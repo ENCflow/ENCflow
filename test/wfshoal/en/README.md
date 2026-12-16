@@ -18,7 +18,7 @@ wave height. The unsteady front is at 434.2 m against a group-velocity travel di
 
 ## Setup
 
-![Setup: plan, cross-shore section, cells near the shoreline, direction per configuration](figs/setup.png)
+![Setup: plan, cross-shore section, cells near the shoreline, direction per configuration](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (vertical scale ×3). Waves enter through the west side; the north and south sides are lateral Neumann, so the
 solution must be uniform alongshore (the 8 rows bit-identical). The checks use the northern row j = 1. (b) Cross-shore section. The slope is a
@@ -253,21 +253,21 @@ is below 1e-12. `wavefield.dat` and `state.dat` in `save_rt/` and `result_rt2/Wh
 
 ## Results
 
-![Results: shoaling and saturation of regular waves, direction and height under refraction](figs/result_shoal.png)
+![Results: shoaling and saturation of regular waves, direction and height under refraction](figs/result_shoal.webp)
 
 **Figure 2** Shoaling and refraction. (a) Wave height of shoal. It follows linear shoaling (dashed) and is capped at the saturation γh
 (dotted) in the 13 cells shoreward of x = 960 m (yellow range). (d) Its relative differences (log scale; a difference of 0 is drawn at the
 bottom). (b)(c) Direction and wave height of refr. The grey range (depth below 1 m) is not compared. (e)(f) Differences from theory. The
 grey bands are the tolerances for 40 bins.
 
-![Results: wave height under breaking, breaking dissipation, differences from the discrete solution and the energy balance](figs/result_brk.png)
+![Results: wave height under breaking, breaking dissipation, differences from the discrete solution and the energy balance](figs/result_brk.webp)
 
 **Figure 3** Breaking of random waves. (a)(b) Significant wave height with the energy balance with a fine step (dashed) and the limit
 $`\sqrt2\,\gamma_{max}h`$ (dotted). Open circles are the cells at the limit. (c) Breaking dissipation (dots are the formula evaluated with the
 E of the discrete solution). (d)(e) Relative differences from the discrete solution and the formulas (tolerance 1e-5). (f) Difference from the
 energy balance (% of the offshore wave height; tolerance ±2 %).
 
-![Results: unsteady front, reaching the quasi-steady solution, cumulative ledger, offshore wave series](figs/result_time.png)
+![Results: unsteady front, reaching the quasi-steady solution, cumulative ledger, offshore wave series](figs/result_time.webp)
 
 **Figure 4** Time handling. (a) $`E/E_{steady}`$ of unst at t = 60 s and 120 s with the distances travelled at the group velocity (dashed).
 The grey band is the tolerance of the check at 60 s, and the black dots are the model fronts. (b) Maximum difference from the quasi-steady

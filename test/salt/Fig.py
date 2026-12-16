@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/salt の図: 淡塩2層の模式実験(ロック交換 A、地表と地下の交換 C1〜C4、重力流と壁 D1・D2、海水浸入 B)。
 
-  python3 Fig.py        → figs/setup.png(9 つの構成の配置)・figs/salt.png(A・C1 の結果と全判定の値)・
-                          figs/salt_exch.png(C2〜C4 の終状態と窪地の塩水)
+  python3 Fig.py        → figs/setup.webp(9 つの構成の配置)・figs/salt.webp(A・C1 の結果と全判定の値)・
+                          figs/salt_exch.webp(C2〜C4 の終状態と窪地の塩水)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param*.txt の値と data_salt/ の入力(初期の塩水・地形・土層厚・マスク)から描く。結果図は ./Run.sh の結果を
@@ -366,7 +366,7 @@ def setup():
                Line2D([], [], color=F.WALL, lw=2.4, label=T('壁(閉じた境界・堤防)', 'wall (closed boundary, levee)')),
                Line2D([], [], color=F.THEORY, ls='--', lw=1.2, label=T('解析的な終状態', 'analytical final state'))]
     leg.legend(handles=handles, loc='center left', fontsize=8.5, handlelength=2.2, borderaxespad=0)
-    return F.save(fig, 'setup.png')
+    return F.save(fig, 'setup.webp')
 
 
 def result_a():
@@ -481,7 +481,7 @@ def result_a():
                       Line2D([], [], color=F.SERIES[0], marker='o', ls='none', ms=5, label=T('計算', 'computed'))],
              loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5)
     d.set_title(T('(d) C1〜C4・D1・D2 の判定の値', '(d) checked values of C1–C4, D1, D2'), pad=22)
-    return F.save(fig, 'salt.png')
+    return F.save(fig, 'salt.webp')
 
 
 def result_exch():
@@ -615,7 +615,7 @@ def result_exch():
     d.legend(loc='upper left')
     F.grid(d)
     d.set_title(T('(d) 窪地へ湧いた塩水(地表の塩水層の体積)', '(d) salt seeped into the pond (surface salt-layer volume)'))
-    return F.save(fig, 'salt_exch.png')
+    return F.save(fig, 'salt_exch.webp')
 
 
 if __name__ == '__main__':

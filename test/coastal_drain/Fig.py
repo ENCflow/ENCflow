@@ -4,10 +4,10 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png         : 配置図。(a) 平面(ポルダー・海・幹線の管路・吐口・機場・プローブ)、(b) 管路の行の
+- figs/setup.webp         : 配置図。(a) 平面(ポルダー・海・幹線の管路・吐口・機場・プローブ)、(b) 管路の行の
                            縦断(地盤・海セル・管路の管底と管頂・潮位)、(c) 管路の水頭と貯留の関係、(d) 機場の
                            運転の折れ線。param.txt と data_cd/ から描く
-- figs/coastal_drain.png : 結果。(a) プローブ 3 点の水位と陸の平均水位(Log.txt)、(b) その拡大(静振)、(c) 幹線の
+- figs/coastal_drain.webp : 結果。(a) プローブ 3 点の水位と陸の平均水位(Log.txt)、(b) その拡大(静振)、(c) 幹線の
                            管路セルの貯留 hgc と解析の平衡、(d) 機場の流量(台帳)
 
 結果の図は ./Run.sh の後に描く(result/ を読む)。
@@ -186,7 +186,7 @@ def fig_setup():
     ax.set_xlabel(T('貯留 hgc (m)', 'storage hgc (m)'))
     ax.set_ylabel(T('流量 Q (m³/s)', 'discharge Q (m³/s)'))
     F.grid(ax)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 図 2 結果
@@ -281,7 +281,7 @@ def fig_result():
     d.set_ylabel(T('流量 (m³/s)', 'discharge (m³/s)'))
     F.grid(d)
     d.legend(loc='lower right', fontsize=7.5)
-    F.save(fig, 'coastal_drain.png')
+    F.save(fig, 'coastal_drain.webp')
 
 
 def main():

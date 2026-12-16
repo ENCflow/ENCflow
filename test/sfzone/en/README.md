@@ -21,7 +21,7 @@ the exact integral and the closed form to a relative 2.9e-13 and 1.3e-14.
 
 ## Setup
 
-![Setup: zones, receiving cells and outlets, storage functions of the 3 tanks, rainfall, rainfall map, baseflow](figs/setup.png)
+![Setup: zones, receiving cells and outlets, storage functions of the 3 tanks, rainfall, rainfall map, baseflow](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The zone cells of columns 1–5 are split into 3 zones (colours), and rows 1, 3 and 5 of column 7 are
 the receiving cells O_a, O_b and O_c. The receiving cells are surrounded by outside cells (grey), so their surface water does not
@@ -370,7 +370,7 @@ check of sync, steady, et_steady, ic2, icbad and pbig are not run with MPI.
 
 ## Results
 
-![Results: zone storage, runoff rate, relative error of the storage, steady state under constant rain, effective rainfall, evapotranspiration drawn from the tanks](figs/result.png)
+![Results: zone storage, runoff rate, relative error of the storage, steady state under constant rain, effective rainfall, evapotranspiration drawn from the tanks](figs/result.webp)
 
 **Figure 2** (a) Zone storage (base run). The white dots are the reference solution (exact linear-reservoir solution for zone 2,
 RK4 for zones 1 and 3), drawn every 30 min. From the dotted line at $`t_1`$ = 11400 s (3.17 h) on, the storage is also compared
@@ -381,7 +381,7 @@ checks. (d) A constant rain of 10 mm/h for 48 h (solid steady, dashed et_steady)
 (e) Cumulative effective rainfall of zone 1 (input / area, every 30 min) and the closed form. The dotted line is the accumulated
 rain. (f) Cumulative evapotranspiration drawn from the tanks in et (dots, every 30 min) and the step-by-step replica (black lines).
 
-![Check values: each value divided by its tolerance](figs/result_checks.png)
+![Check values: each value divided by its tolerance](figs/result_checks.webp)
 
 **Figure 3** The values checked by `Check_sfzone.py` divided by their tolerances (log scale). The grey band is the pass range, and
 items over several zones or configurations show the maximum. The difference of the depths of the receiving cells (2(a)) and the

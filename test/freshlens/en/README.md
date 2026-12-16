@@ -20,7 +20,7 @@ the exact solution, and the difference grows towards the coast.
 
 ## Setup
 
-![Setup: plans of the circular and elliptical islands, section at the start, sketch of the steady lens](figs/setup.png)
+![Setup: plans of the circular and elliptical islands, section at the start, sketch of the steady lens](figs/setup.webp)
 
 **Figure 1** Setup. (a)(b) Plans of the islands. Outside the islands is a sea mask, and only the sea 1 cell wide next to
 land (8-neighbour) is computed. The land cells next to the sea (grey) are left out of the fit, and the remaining cells
@@ -193,7 +193,7 @@ long and are not compared with np = 1).
 
 ## Results
 
-![Results: fit of the discharge potential and east-west sections](figs/freshlens.png)
+![Results: fit of the discharge potential and east-west sections](figs/freshlens.webp)
 
 **Figure 2** (a) Discharge potential Φ of each cell (divided by the exact central value C) against ρ². The black line is
 the exact solution (common to both islands). (b) Difference of the fitted cells from the exact solution, and the fitted
@@ -201,7 +201,7 @@ lines (dashed). The difference of the slope of a line is the quantity of criteri
 the quantity of criterion 2. (c)(d) East-west sections. The cell colours are the computed salt water (dark blue) and fresh
 water (light blue); the black lines are the exact water table η and interface ζ.
 
-![Results: water table, extent of fresh water down to the base, order of convergence, salt volume](figs/freshlens_detail.png)
+![Results: water table, extent of fresh water down to the base, order of convergence, salt volume](figs/freshlens_detail.webp)
 
 **Figure 3** (a) Rise of the water table η − H along the east-west section relative to the exact solution (not judged).
 (b) Cells of case 2 with fresh water down to the base (light blue) and the edge of the exact extent (dashed). The black

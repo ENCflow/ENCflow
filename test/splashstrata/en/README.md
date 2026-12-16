@@ -17,7 +17,7 @@ slope changes slightly as erosion proceeds, the unrounded values deviate from th
 
 ## Setup
 
-![Setup: longitudinal section of the slope with a slope break and the horizontal strata, and the column classes in plan](figs/setup.png)
+![Setup: longitudinal section of the slope with a slope break and the horizontal strata, and the column classes in plan](figs/setup.webp)
 
 **Figure 1** Setup. (a) Longitudinal section (uniform in y). The terrain is the user routine `slope_break` (a slope of 0.4
 that joins a flat at x = 30 m), and the colour of the ground is the layer set by the surface elevation. The uniform rain is
@@ -115,7 +115,7 @@ The coefficients are chosen so that the analytical values are integer multiples 
 
 ## Results
 
-![Results: erosion depth along x and the parts of the analytical value](figs/result.png)
+![Results: erosion depth along x and the parts of the analytical value](figs/result.webp)
 
 **Figure 2** (a) Erosion depth along x (printed 12-row means) and the analytical solution. The background colours are the
 column classes of Figure 1 (b). The tolerance (±1e-6 m) is far smaller than the markers and is not drawn. (b) The
@@ -165,7 +165,7 @@ make
 ./Run.sh                   # about 1 s of CPU on one thread; compares Log.txt with the reference, then with the analytical solution
 ./Run_MPI.sh 2             # MPI; compares with the serial reference at ULP = 0, then with the analytical solution
 python3 Check_analytic.py  # reruns only the comparison with the analytical solution
-python3 Fig.py             # figs/setup.png, result.png (argument en: English version in en/figs/)
+python3 Fig.py             # figs/setup.webp, result.webp (argument en: English version in en/figs/)
 ```
 
 ./Run.sh and ./Run_MPI.sh run `Check_analytic.py` after the Log.txt regression passes, and it prints a table by

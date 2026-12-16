@@ -19,7 +19,7 @@ transect 4 (10.8 km upstream of the outlet along the main stem) is 5,826 m³/s (
 
 ## Setup
 
-![Setup: plan of the catchment, long profile of the main stem, close-up of the profile, rain](figs/setup.png)
+![Setup: plan of the catchment, long profile of the main stem, close-up of the profile, rain](figs/setup.webp)
 
 **Figure 1** Setup. (a) Depression-filled elevation (shaded), channel cells (`fn_rw`), main stem (flow line),
 transects 1–4 (coloured lines) and probes P1, P2 (dots). Outside the catchment are walls, and the channel cell at the
@@ -122,7 +122,7 @@ judged.
 
 ## Results
 
-![Results: the judged values of Log.txt with the reference, the residual of the water balance, the difference from the reference](figs/result_log.png)
+![Results: the judged values of Log.txt with the reference, the residual of the water balance, the difference from the reference](figs/result_log.webp)
 
 **Figure 2** The judged values of `Log.txt`. Open markers are the reference, dots and lines the computation. (a)
 Domain-average storage S and rain P. (b) Difference between S and P; the line is the prediction from the intensity held
@@ -130,7 +130,7 @@ for each minute. (c)–(g) Maxima within the 10 minutes before each row (depth, 
 and the share of edges recomputed by the adaptive Runge–Kutta scheme). (h) Largest difference from the reference for each column (in units of the
 last printed digit). The grey band is the tolerance (no difference).
 
-![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu.png)
+![Results: maximum depth over 6 hours, discharges at the transects, depths at the probes, water surface along the main stem](figs/chichibu.webp)
 
 **Figure 3** Extent of the flood and discharges (records not judged). (a) Maximum depth over 6 hours (H9999). (b)
 Discharges at transects 1–4. (c) Depths at the probes. (d) Water surface along the main stem from 30 km downstream to

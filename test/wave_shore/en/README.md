@@ -19,7 +19,7 @@ the breakwater's lee is 0.21 times that without shadowing.
 
 ## Setup
 
-![Setup: plan of the perturbed beach, plan of the breakwater, cross-shore section](figs/setup.png)
+![Setup: plan of the perturbed beach, plan of the breakwater, cross-shore section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of low, high, high0, off and nowave (north up; the blue shade is the depth). The shoreline
 of the dry beach in the north is a sine of amplitude 6 m and wavelength 200 m about y = 20 m; the solid line is the
@@ -262,7 +262,7 @@ reference.
 
 ## Results
 
-![Results: contour displacement, decay and growth of the amplitude, high-angle roughness](figs/result.png)
+![Results: contour displacement, decay and growth of the amplitude, high-angle roughness](figs/result.webp)
 
 **Figure 2** Linear-theory checks. (a) Offshore displacement of the 0.5 m contour of low (from its unperturbed position
 y = 45 m). Dashed is the initial state, blue morphological 2.5 h, orange 5 h; yellow is the measurement section.
@@ -272,7 +272,7 @@ are the accepted rate ranges drawn from the initial value, and the ratios in the
 (d) The 0.8 m contours of high and high0 at morphological 5 h (high0 drawn 45 m lower). The legend gives the power
 fraction at wavelengths below 10 m and the threshold.
 
-![Results: bed change around the breakwater, alongshore distribution, the 3 judged areas](figs/result_bar.png)
+![Results: bed change around the breakwater, alongshore distribution, the 3 judged areas](figs/result_bar.webp)
 
 **Figure 3** Submerged-breakwater check (morphological 5 h). (a) bar0 and (b) bar bed change $`\Delta Z`$ (colours
 saturate beyond ±0.6 m). The dotted boxes are the 3 judged areas and the solid box the breakwater. (c) Alongshore

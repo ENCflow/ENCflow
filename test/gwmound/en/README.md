@@ -23,7 +23,7 @@ working in ground with a shallow water table.
 
 ## Setup
 
-![Set-up: plan of the domain, recharge area and the 9 check points, recharge in time, section in x](figs/setup.png)
+![Set-up: plan of the domain, recharge area and the 9 check points, recharge in time, section in x](figs/setup.webp)
 
 **Figure 1** Set-up. (a) Plan. The recharge area (blue) is in the middle of a flat domain 1200 m square, and all four
 edges are no-flux. The dashed circle is the diffusion length at day 15. (b) Near the recharge area. The recharge area is
@@ -141,7 +141,7 @@ reference (regression).
 
 ## Results
 
-![Results: sections in x and y, time series at the centre, the differences of criterion 1](figs/gwmound.png)
+![Results: sections in x and y, time series at the centre, the differences of criterion 1](figs/gwmound.webp)
 
 **Figure 2** (a)(b) Sections in x and y through the centre of the recharge area (dots = computed, lines = solution;
 colours are the 6 check times). The pale yellow band is the recharge area. The mound grows to 0.34 m at the centre in

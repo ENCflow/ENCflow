@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """test/nhshelf の図: 棚に乗り上げる孤立波のソリトン分裂。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/fission.png(分裂)・figs/result_log.png(判定する Log.txt)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/fission.webp(分裂)・figs/result_log.webp(判定する Log.txt)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt、地形の式(Fission.py の z_of = src/user_geoinfo.f90 の shelf_slope)、孤立波の式
-(src/user_initial.f90 の solitary_profile: x0 = 50 m)から描く。fission.png は ./Run.sh の結果(result/。
+(src/user_initial.f90 の solitary_profile: x0 = 50 m)から描く。fission.webp は ./Run.sh の結果(result/。
 非静水圧、底面勾配項あり、エッジ水深は両側平均)の水深分布の中央行とプローブを読み、比較の構成の結果
 result_v1/(./encflow param_v1.txt。勾配項なし)、result_h/(./encflow param_h.txt。静水圧)、result_hc1/・
 result_hc2/(param.txt の f_hcap_upwind を 1・2 にした計算。作り方は README の「実行」の節)があれば重ねる
 (なければその系列を描かない)。
-理論は KdV のソリトン分裂(棚の上の波の数と高さ)と Green の法則。result_log.png は result/Log.txt を
+理論は KdV のソリトン分裂(棚の上の波の数と高さ)と Green の法則。result_log.webp は result/Log.txt を
 reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)。
 計算本体の外。numpy・matplotlib。
 """
@@ -198,7 +198,7 @@ def setup():
     c.set_title(T('(c) 格子と波の幅', '(c) The grid and the wave width'))
     c.legend(loc='upper left', fontsize=7)
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果: 分裂
@@ -275,7 +275,7 @@ def fission():
     F.note(d, 26, 7.0, T('斜面からの反射', 'reflection\nfrom the slope'), ha='left', va='bottom')
     F.note(d, 92, 7.0, T('西の壁で\n返った反射', 'the reflection\nback from the\nwest wall'), ha='center', va='bottom')
     F.grid(d)
-    F.save(fig, 'fission.png')
+    F.save(fig, 'fission.webp')
 
     print('KdV fission: s = %.4f, N = %d, a_n = %s m; Green a2 = %.4f m' % (s, len(amp), np.round(amp, 4), GREEN))
     for dname, k, ls, lab in have:
@@ -374,7 +374,7 @@ def result_log(ulp=0, skip=()):
     F.note(c, ulp + 0.6, yy[0], T('灰色の帯 = 許容\n(差 0 だけ。ULP = %d)' % ulp, 'grey band = tolerance\n(no difference; ULP = %d)' % ulp),
            ha='left', va='center')
     F.grid(c, axis='x')
-    F.save(fig, 'result_log.png')
+    F.save(fig, 'result_log.webp')
     s = col(run, 2)
     print('Log rows: run %d, reference %d; worst quanta %s; S min/max %.14f / %.14f'
           % (len(run), len(ref), dict(zip(COLS, worst)), s.min(), s.max()))

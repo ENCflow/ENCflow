@@ -703,7 +703,7 @@ structures (side-by-side layout; developer record §156). The idea is the same a
 analyses that solve the ground and each underground floor in plane 2D and join them at the
 stairs (Takahashi et al. 1990 and others; [explanation](hydraulics.md#2-culverts-sluices)).
 
-![Floors placed side by side on one grid and the stair weirs](../../../test/floors/en/figs/floors.png)
+![Floors placed side by side on one grid and the stair weirs](../../../test/floors/en/figs/floors.webp)
 
 **Figure 6:** The figure is from the verification case [test/floors](../../../test/floors/en/README.md).
 (a) is one grid holding the ground, the first basement and the second basement side by side;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/vzcol の図: VZ の共有参照柱 1 本(Richards 式・小杉式・区画の読み出し)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)・figs/result_checks.png(判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/result_checks.webp(判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と data_vzcol/ の土層厚)から描く。結果図は ./Run.sh の結果(result・result_fixed・
@@ -247,7 +247,7 @@ def setup():
     F.grid(d, 'y')
     d.set_title(T('(d) 降雨(基本。表を線形補間して 1 分ごとに更新)',
                   '(d) Rainfall (base; table interpolated, updated every minute)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -336,7 +336,7 @@ def result():
     F.grid(d)
     d.legend(loc='lower right', fontsize=7.5)
     d.set_title(T('(d) 定常解・静止解との差(層厚 1 cm と 2.5 cm)', '(d) Difference from the steady and static solutions'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 判定の値
@@ -444,7 +444,7 @@ def checks():
     F.grid(ax, 'x')
     ax.set_title(T('Check_vzcol.py の判定の値(すべて許容の内%s)' % ('' if not fails else '。不合格あり'),
                    'Check values of Check_vzcol.py (all within the tolerance%s)' % ('' if not fails else '; FAILURES')))
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

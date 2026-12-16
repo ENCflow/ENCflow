@@ -21,7 +21,7 @@ volume to a relative 4.2e-13.
 
 ## Setup
 
-![Setup: channel with uniform flow, steep valley, valley cross-section and closed box](figs/setup.png)
+![Setup: channel with uniform flow, steep valley, valley cross-section and closed box](figs/setup.webp)
 
 **Figure 1** Setup. (a) uni0 and uni1. A channel of slope 0.01 whose floor spans the full width. The north and south
 edges are lateral Neumann (the same channel continues outside), so the flow is uniform across. The dashed frame marks the
@@ -156,14 +156,14 @@ r^{(0)} > 0.02\ \mathrm{m}
 
 ## Results
 
-![Results: bed change in the steep valley and rms of the 2nd difference](figs/result_cross.png)
+![Results: bed change in the steep valley and rms of the 2nd difference](figs/result_cross.webp)
 
 **Figure 2** Steep valley (cross). (a)(b) Bed change after 2 hours. The check-2 rms window lies between the dashed lines.
 With the former split (a), a checkerboard pattern grows downstream of the inlet and just upstream of the downstream end.
 (c) rms of the 2nd difference per column (7 floor rows; log scale). The yellow band is the check-2 window; the two ends
 outside it are drawn too. (d) Window rms in time. The check uses the 2-hour value.
 
-![Results: bed change in uniform flow, difference between the two splits, and bed change in the closed box](figs/result_uni_box.png)
+![Results: bed change in uniform flow, difference between the two splits, and bed change in the closed box](figs/result_uni_box.webp)
 
 **Figure 3** (a) 60-minute bed change of uni (mean of the 9 rows). The yellow band is the check-1 window. (b) Difference
 between the two splits (largest of the 9 rows per column; log scale). The grey band is the check-1 tolerance. Differences

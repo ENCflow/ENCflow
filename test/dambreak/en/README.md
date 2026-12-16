@@ -23,7 +23,7 @@ Results).
 
 ## Setup
 
-![Setup: plan, long section along the middle row, channel cross-sections](figs/setup.png)
+![Setup: plan, long section along the middle row, channel cross-sections](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The four sides of the 1000 m × 400 m tank are impermeable walls; left of the dam at
 x = 500 m the water is 10 m deep, right of it 1 m. The dotted lines mark the head of the rarefaction (203 m) and the
@@ -161,7 +161,7 @@ script judges the configurations other than `param.txt`.
 
 ## Results
 
-![Results: depth and velocity along the middle row at t = 30 s](figs/profile.png)
+![Results: depth and velocity along the middle row at t = 30 s](figs/profile.webp)
 
 **Figure 2** (a) Depth along the middle row at t = 30 s. Black is Stoker's analytical solution. (b) Velocity.
 (c) Close-up of the bore. The dashed lines (reassignment 2) coincide with the solid lines of the same scheme.
@@ -219,7 +219,7 @@ computed depth of the middle state. Cn_max is the value at t = 30 s of the runs 
 - The spike in the leading cell of the bore becomes lower with the time centering (from 0.86 m to 0.31 m at the time
   step of the regression). With finer time steps both come to 0.5–0.7 m.
 
-![Results: the bore in channels one and two cells wide](figs/incised.png)
+![Results: the bore in channels one and two cells wide](figs/incised.webp)
 
 **Figure 3** The bore at t = 30 s in channels one and two cells wide. (a) Error of the bore position. (b) Overshoot
 behind the bore. The dashed and dotted lines are the values of scheme 3 and scheme 1 in the wide tank (Figure 2).

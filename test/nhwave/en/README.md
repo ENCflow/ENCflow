@@ -19,7 +19,7 @@ waves (6.4784 s).
 
 ## Setup
 
-![Setup: initial water level in plan, diagonal mode, edges of a cell next to the wall, longitudinal section](figs/setup.png)
+![Setup: initial water level in plan, diagonal mode, edges of a cell next to the wall, longitudinal section](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The initial water level $`\eta/a`$ is the cosine of mode (4, 0) along x and uniform in
 y. Dashed lines are nodes; P1 and P2 are probes. (b) The diagonal mode (4, 4), used only by the `Dispersion.py` scan.
@@ -153,7 +153,7 @@ period and amplitude with the theory, and the `Dispersion.py` scan, are not part
 
 ## Results
 
-![Results: water level at P1, periods and theory, difference from the reference](figs/standing_wave.png)
+![Results: water level at P1, periods and theory, difference from the reference](figs/standing_wave.webp)
 
 **Figure 2** (a) Water level at P1 divided by the initial amplitude. Orange is this run; blue is the same tank with
 the non-hydrostatic correction (the result of [test/nhwave_nh](../../nhwave_nh/en/README.md)). (b) Periods and
@@ -188,7 +188,7 @@ only).
 **The Dispersion.py scan (not judged).** The phase-speed ratio $`c/\sqrt{gH} = T_{\mathrm{cont}}/T`$ is drawn from the
 periods measured while varying the depth and the mode. The table is in `Dispersion_result.md`.
 
-![Results: dispersion relation (phase-speed ratio versus kH)](figs/dispersion.png)
+![Results: dispersion relation (phase-speed ratio versus kH)](figs/dispersion.webp)
 
 **Figure 3** Phase-speed ratio versus kH. Orange is the hydrostatic ENC (P1 of the `Dispersion.py` scan), blue the
 runs with the non-hydrostatic correction (the centre cell P2; see How to run), the grey solid line the exact dispersion

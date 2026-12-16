@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/kdpart の図: 溶存態と粒子態の平衡分配(Kd)と粒子態の沈降の台帳。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/kdpart.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/kdpart.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・param_hi.txt)と、初期の水の山の式(src/user_initial.f90 の wave_hump: 半径 15 m の
@@ -156,7 +156,7 @@ def setup():
     b.set_ylabel(T('高さ (m)', 'elevation (m)'))
     b.set_title(T('(b) 中心を通る断面(行 j = %d。初期)' % JS, '(b) Section through the centre (row j = %d; initial)' % JS))
     F.grid(b, axis='y')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -252,7 +252,7 @@ def result():
             k += 1
         cb = fig.colorbar(im, cax=cax[0 if sym == 'C' else 1])
         cb.set_label('%s (%s)' % (sym, unit))
-    F.save(fig, 'kdpart.png')
+    F.save(fig, 'kdpart.webp')
 
 
 if __name__ == '__main__':

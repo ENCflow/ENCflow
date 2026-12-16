@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/rockinc の図: 流水による岩盤下刻(f_rockinc)の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(下刻の判定)・figs/result_steep.png(T9・T10)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(下刻の判定)・figs/result_steep.webp(T9・T10)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の定数と関数から描く(幅 1 セルの水路、1 セルの層と過程、幅 5 セルの急勾配の
@@ -189,7 +189,7 @@ def setup():
     f.set_xlabel(T('x (m)  ― 101 × 101、四周は壁', 'x (m)  ― 101 × 101, walls all round'))
     f.set_ylabel(T('北端からの距離 y (m)', 'distance from the north y (m)'))
     f.set_title(T('(f) T4: 閉じた箱の侵食性倍率', '(f) T4: erodibility in the closed box'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def _zsheet(case, i, j):
@@ -488,7 +488,7 @@ def result():
     g.set_xlabel(T('判定の値 / 許容(灰色が合格の範囲)', 'judged value / tolerance (grey: pass)'))
     g.set_title(T('(f) 判定の値と許容', '(f) Judged values and tolerances'))
     F.grid(g, axis='x')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def steep_values():
@@ -578,7 +578,7 @@ def result_steep():
     c.set_ylabel(T('単位幅流量 hV / (r L)', 'unit discharge hV / (r L)'))
     b.set_title(T('(b) T10: 局所の釣り合いとの比(記録)', '(b) T10: ratio to the local balance (record)'))
     c.set_title(T('(c) T10: 降雨から求めた流量との比(記録)', '(c) T10: ratio to the discharge from rain (record)'))
-    F.save(fig, 'result_steep.png')
+    F.save(fig, 'result_steep.webp')
 
 
 if __name__ == '__main__':

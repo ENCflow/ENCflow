@@ -20,7 +20,7 @@ transect lengths also equal their defined values to 0.000 m (720.351 m for the o
 
 ## Setup
 
-![Setup: grid, initial depth, probes, transects, and the directions of the row index and y](figs/setup.png)
+![Setup: grid, initial depth, probes, transects, and the directions of the row index and y](figs/setup.webp)
 
 **Figure 1** Setup. (a) The grid of 8 columns × 12 rows (local coordinates). The colour is the initial depth, which
 differs from cell to cell, so the depth in the first line of a record tells which cell was recorded. P marks a probe
@@ -171,7 +171,7 @@ are gathered across the bands). The grid has 12 rows, so N ≤ 6.
 
 ## Results
 
-![Results: header coordinates and cell centres, coordinate differences, depth of the first record](figs/result.png)
+![Results: header coordinates and cell centres, coordinate differences, depth of the first record](figs/result.webp)
 
 **Figure 2** Header coordinates (dots for cell indices, × for real coordinates) and cell centres (white circles) on
 (a) the grid in local coordinates and (b) the georeferenced grid. ◇ marks the position y = (j − 0.5) Δy obtained without

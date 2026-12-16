@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bmi_nest の図: BMI から見たネスト系の 2 つの格子と試験の手順、比べた量。
 
-  python3 Fig.py        → figs/setup.png(格子と手順)・figs/result.png(比べた量)
+  python3 Fig.py        → figs/setup.webp(格子と手順)・figs/result.webp(比べた量)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_root.txt・param_child.txt・nest.txt)から描く。ルートの初期水位は src/user_initial.f90 の
@@ -144,7 +144,7 @@ def setup():
             F.arrow(bx, (1.55, y - bh / 2), (1.55, rows[k + 1][0] + bh / 2), color=F.TEXT2, lw=1.0)
     F.note(bx, 0.1, 10.25, T('python3 test_nest.py(1 プロセスで A → B → C)', 'python3 test_nest.py (A → B → C in one process)'),
            ha='left', va='center', color=F.TEXT2, fontsize=7.5)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_log(path):
@@ -263,7 +263,7 @@ def result():
     F.note(cx, 2.2, 0.03, T('H は小数 4 桁(分解能 1e-4 m)', 'H has 4 decimals (resolution 1e-4 m)'),
            ha='left', va='bottom', fontsize=7)
     cx.set_title(T('(c) 出力ごとの差の最大(H)', '(c) Largest difference per output (H)'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
     same, ncmp = same_files()
     print(T('ルートと単独の同名ファイル: %d 個中 %d 個がバイト一致' % (ncmp, same),
             'root vs stand-alone, files of the same name: %d of %d byte-identical' % (same, ncmp)))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wave_shore の図: 波浪による沿岸漂砂(fn_wave)の直線汀線の線形理論と水没離岸堤の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(線形理論)・figs/result_bar.png(水没離岸堤)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(線形理論)・figs/result_bar.webp(水没離岸堤)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の定数と関数から描く。結果図は ./Run.sh が残す result_*/Z000k.txt
@@ -186,7 +186,7 @@ def setup():
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(c) 岸沖の断面(x = 400 m。水位 0)', '(c) Cross-shore section (x = 400 m; level 0)'))
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図(線形理論)
@@ -261,7 +261,7 @@ def result():
     d.set_title(T('(d) 5 h 後の凹凸(判定 2・2b。high0 は 45 m 下げて描く)', '(d) Roughness at 5 h (criteria 2, 2b; high0 shifted by −45 m)'), fontsize=9.5)
     d.legend(loc='upper left', fontsize=7)
     F.grid(d)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 結果図(水没離岸堤)
@@ -347,7 +347,7 @@ def result_bar():
     d.set_title(T('(d) 判定の 3 区画(判定 5。比 = bar/bar0)', '(d) Judged areas (criterion 5; ratio = bar/bar0)'), fontsize=9.5)
     d.legend(loc='lower right', fontsize=7)
     F.grid(d)
-    F.save(fig, 'result_bar.png')
+    F.save(fig, 'result_bar.webp')
 
 
 if __name__ == '__main__':

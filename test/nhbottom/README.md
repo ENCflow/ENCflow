@@ -16,7 +16,7 @@
 
 ## 構成
 
-![配置図: 区間隆起の水路・隆起の時間関数・底面のフィルタ](figs/setup.png)
+![配置図: 区間隆起の水路・隆起の時間関数・底面のフィルタ](figs/setup.webp)
 
 **図 1** 構成 1・3 の配置。(a) 平面(y は 5 倍に拡大)。四辺とも壁で、灰色が隆起区間です。P1〜P4 は記録点で、判定には
 P3 を使います。(b) 隆起区間の縦断(隆起の後)。(c) 隆起の時間関数 $`r(t)`$。(d) 底面の動きを水面へ写すフィルタ
@@ -35,7 +35,7 @@ $`kH = \pi H/(2b) = 1.57`$ まで成分を持ち、加速度項の有無と厳�
 | 記録点 | 行 j = 16(y = 20.6 m)の x = 499.4・599.4・699.4・799.4 m(P1〜P4。隆起の中心と +100・+200・+300 m)、0.05 s ごと |
 | 出力 | `Log.txt` を 1 s ごと(S 列を全有効桁で。`f_disp_debug = 1`)、水面の分布を 1 s ごと |
 
-![配置図: 海底地滑りの湖の平面と縦断](figs/setup_landslide.png)
+![配置図: 海底地滑りの湖の平面と縦断](figs/setup_landslide.webp)
 
 **図 2** 構成 2 の配置([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md) の C と同じ地形と土塊)。
 (a) 平面。等高線は地盤高(m)、灰色は t = 1 s に動き出す土塊、P1〜P6 は記録点です(P1 は陸で、乾いたまま)。
@@ -191,7 +191,7 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。比べる数値のす�
 
 ### 構成 1: 区間隆起
 
-![結果: 区間隆起の水面と線形理論](figs/uplift.png)
+![結果: 区間隆起の水面と線形理論](figs/uplift.webp)
 
 **図 3** 区間隆起の 3 つの計算。(a)〜(c) 記録点の行の水面(t = 1・5・20 s)。実線が ENCflow、破線が各モデルの線形理論
 (`Theory.py`)、点線が厳密解です。(d) P3 の水面の時系列。(e) 判定の値。先頭波の最大水位の理論に対する差(%)と時刻の差
@@ -221,7 +221,7 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。比べる数値のす�
 
 ### 回帰と構成 3(規定底面運動・再開・地滑りとの同居)
 
-![結果: Log.txt と reference の比較](figs/result_log.png)
+![結果: Log.txt と reference の比較](figs/result_log.webp)
 
 **図 4** `./Run.sh` の `result/Log.txt` と `./Run_bm.sh` の `result_bm/Log.txt` を `reference/Log.txt` と比べたもの。(a) 最大
 水深 h_max と (b) 最大単位幅流量 Q_max の時系列。(c) 列ごとの reference との最大の差(印字の最終桁の数)。灰色の帯は
@@ -245,7 +245,7 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。比べる数値のす�
 
 ### 構成 2: 海底地滑り
 
-![結果: 海底地滑りの記録点の水面と中央の行の水面](figs/landslide.png)
+![結果: 海底地滑りの記録点の水面と中央の行の水面](figs/landslide.webp)
 
 **図 5** 海底地滑りの 3 つの計算。(a)〜(d) P2〜P5 の水面の時系列。(e) 中央の行の水面(t = 20 s)と、加速度項ありの計算の
 底面(z/10)。(f) P3 の 60〜120 s。加速度項ありの計算に運動量の拡散を足しても(破線)振動は減りません。
@@ -345,8 +345,8 @@ python3 Theory.py                 # 線形理論の数表(素朴な源項を含�
 ```
 
 `./Run.sh` と `./Run_bm.sh` の合否は `Compare_ref.sh`(`=== regression test PASS ===`)、`./Run_theory.sh` の合否は
-`Check_nhbottom.py`(numpy を使う)が出します。`Fig.py` の `uplift.png` は `result_h`・`result_n`(`./Run_theory.sh`)が
-あるときに 3 つの計算を描き、`landslide.png` は `result_ls_h`・`_n`・`_b` があるときだけ描きます。
+`Check_nhbottom.py`(numpy を使う)が出します。`Fig.py` の `uplift.webp` は `result_h`・`result_n`(`./Run_theory.sh`)が
+あるときに 3 つの計算を描き、`landslide.webp` は `result_ls_h`・`_n`・`_b` があるときだけ描きます。
 
 | ファイル | 内容 |
 |---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bankhalo の図: 堤防付きの河道が南北に通る閉じた箱と、深く潜った堤防を越えてそろう両岸の水位。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_bankhalo.py・param.txt)から描く。結果図は ./Run.sh の結果(result・result_sect)を
@@ -96,7 +96,7 @@ def setup():
     b.set_ylabel(T('高さ (m)', 'elevation (m)'))
     b.set_title(T('(b) 横断(初期。堤防は深く潜っている。閉じた箱で 10 分)',
                   '(b) Cross-section at the start (levees deeply submerged; closed box, 10 min)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -179,7 +179,7 @@ def result():
     c.legend(loc='center right', fontsize=7.5)
     F.grid(c)
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

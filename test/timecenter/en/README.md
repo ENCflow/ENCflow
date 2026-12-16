@@ -25,7 +25,7 @@ even with the time centering.
 
 ## Setup
 
-![Setup: plan of configuration dam and section of configuration wave](figs/setup.png)
+![Setup: plan of configuration dam and section of configuration wave](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of dam. The water of the reservoir in the west (blue) leaves through the breach of the dam
 (dark grey) onto the dry floor, goes around the hill and climbs the slope in the east. A thin water film (blue circle)
@@ -284,7 +284,7 @@ dam, and H at the end of `tc` of wave, are byte-identical between N ranks and 1 
 
 ## Results
 
-![Results: depth of dam at 15 s and 60 s, level of wave after 8 s, crest height against the time step](figs/result.png)
+![Results: depth of dam at 15 s and 60 s, level of wave after 8 s, crest height against the time step](figs/result.webp)
 
 **Figure 2** (a)(b) Depth of dam (at 15 s and 60 s). The ground colour marks depths below 1 mm, and the orange marks
 in (b) are cells that were wetted and then dried below 1 mm. (c) Rise of the level of wave after 8 s divided by

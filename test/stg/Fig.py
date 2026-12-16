@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/stg の図: STG 格子(旧互換)の閉じた斜面の雨。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(result_stg/ の float32 の bil と Log.txt)を
@@ -135,7 +135,7 @@ def setup():
     b.set_ylabel(T('標高 (m)', 'elevation (m)'))
     b.set_title(T('(b) 縦断(どの行も同じ。粗度 n = 0.03、初めは乾いている)',
                   '(b) Long section (every row is the same; roughness n = 0.03; dry at the start)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_bil(name):
@@ -229,7 +229,7 @@ def result():
     c.set_title(T('(c) 水量の保存(判定 2)', '(c) Conservation of the volume (item 2)'))
     F.grid(c, axis='x')
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
     print('V = %.6f m3, V_rain = %.6f m3, rel = %.3e, east %.4f west %.4f, row spread %.3e, pond level %.4f m'
           % (vol, V_RAIN, rel, east, west, spread, lev))

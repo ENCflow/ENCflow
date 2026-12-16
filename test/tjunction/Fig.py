@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/tjunction の図: 1 セル幅の T 字の合流の、合流のすぐ上流の本川の水深と 1 次元の理論。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_junction.png(配置)・figs/result.png・figs/result_profile.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_junction.webp(配置)・figs/result.webp・figs/result_profile.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作るスクリプト(make_tjunction.py)の形の関数と定数から描く(ファイルは書かない)。結果図は ./Run.sh の
@@ -149,7 +149,7 @@ def setup():
     F.note(b, nx - 1, 3.0, T('自由流出', 'free outflow'), ha='right', va='bottom', color=F.TEXT)
     b.set_xlim(0, nx + 6.5)
     b.set_title(T('(b) 45° 回した合流(100 × 100 セル)', '(b) Junction rotated by 45° (100 × 100 cells)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def link(ax, geom, c0, c1, color=F.FLOW, lw=1.6, ls='-'):
@@ -234,7 +234,7 @@ def setup_junction():
         c.spines[s].set_visible(False)
     c.set_title(T('(c) 理論の区間: 合流の 2 セル下流 J+2 の計算の水深 $h_3$ から、J−1 の水深 $h_1$ を解く(本川に沿う縦断の模式)',
                   '(c) Control volume of the theory: solve the depth $h_1$ at J−1 from the computed depth $h_3$ at J+2 (sketch along the main channel)'))
-    F.save(fig, 'setup_junction.png')
+    F.save(fig, 'setup_junction.webp')
 
 
 # ---------------------------------------------------------------- 結果
@@ -312,7 +312,7 @@ def result(res):
     ax.set_title(T('(c) 岸の水膜による違い', '(c) Effect of the bank film'))
     F.grid(ax, axis='y')
     ax.legend(loc='upper left', fontsize=6.5)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def result_profile(res):
@@ -351,7 +351,7 @@ def result_profile(res):
                 ax.set_xlabel(T('合流のセル J からのセルの数(本川。負が上流)', 'cells from the junction J (main channel; negative upstream)'))
     h, lab = axs[0, 0].get_legend_handles_labels()       # 凡例は図の上に 1 つ(どのパネルでも線が右上まで来るため)
     fig.legend(h, lab, loc='lower center', bbox_to_anchor=(0.5, 0.93), ncol=5, fontsize=8, frameon=False)
-    F.save(fig, 'result_profile.png')
+    F.save(fig, 'result_profile.webp')
 
 
 if __name__ == '__main__':

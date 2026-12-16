@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/suspend の図: 閉領域の段波の浮遊砂(構成 1・2)と、等流の水路の巻き上げと沈降の釣り合い(構成 3・4)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/suspend.png(構成 1・2)・figs/result_eq.png(構成 3・4)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/suspend.webp(構成 1・2)・figs/result_eq.webp(構成 3・4)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(param*.txt・make_eq.py・Check_suspend.py。水の山の形は src/user_initial.f90 の
@@ -148,7 +148,7 @@ def setup():
     d.set_xlabel('x (m)')
     d.set_ylabel(T('河床からの高さ (m)', 'height above the bed (m)'))
     d.set_title(T('(d) 水路の横断', '(d) Channel cross-section'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 構成 1・2
@@ -240,7 +240,7 @@ def result_bore():
     d.set_title(T('(d) 判定の値。灰色が合格の範囲', '(d) Judged values; grey = pass region'))
     d.legend(loc='lower left', bbox_to_anchor=(0.0, 0.17))
     F.grid(d, 'x')
-    F.save(fig, 'suspend.png')
+    F.save(fig, 'suspend.webp')
     for (dd, _), v in zip(cfg, vals):
         print('%-12s solids %.3e  co-update %.3e  max hs %.3e m  max|dz| %.3e m' % (dd, v['solids'], v['ident'],
                                                                                 v['hs'], v['dz']))
@@ -375,7 +375,7 @@ def result_eq():
     d.set_title(T('(d) 判定の余裕', '(d) Margins of the checks'))
     d.legend(loc='lower left', fontsize=8)
     F.grid(d, 'x')
-    F.save(fig, 'result_eq.png')
+    F.save(fig, 'result_eq.webp')
     for (cs, _, _), v in zip(cases, ev):
         print('%-6s eh %.1e ev %.1e es %.1e eq %.1e rate %.7f pred %.7f ratio %.6f cont %.7f (ratio %.5f) spread %.1e '
               'C_eq %.6e' % (cs, v['eh'], v['ev'], v['es'], v['eq'], v['lam'], v['lam_d'], v['lam'] / v['lam_d'],

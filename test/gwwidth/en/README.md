@@ -20,7 +20,7 @@ wq.csv of param.txt must match the reference bit for bit; `Check_gwwidth.py` dec
 
 ## Setup
 
-![Setup: plan, cross-section and volume conversion of the closed valley](figs/setup.png)
+![Setup: plan, cross-section and volume conversion of the closed valley](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed valley of 12 × 8 cells; the shade shows the ground elevation. Column 10 is a
 channel 2 m wide, and the light-blue strip is drawn to the width's scale. The channel ends at the centres of the north
@@ -203,7 +203,7 @@ of the rain the subsurface of the channel cells may still be empty and unable to
 
 ## Results
 
-![Results: total water, valley-floor water surface, evapotranspiration and judged values](figs/result.png)
+![Results: total water, valley-floor water surface, evapotranspiration and judged values](figs/result.webp)
 
 **Figure 2** Results. (a) Total water $`S_{\mathrm{total}}`$ and the rain totals (dashed). The lines with and without the
 width overlap. Configuration 4 decreases by the evapotranspiration, and total + evapotranspiration (pink dashed) stays at

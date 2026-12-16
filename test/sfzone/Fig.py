@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/sfzone の図: 貯留関数法の区画のタンク・出口・雨・基底流と、解析解・参照解との比較。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)・figs/result_checks.png(判定の値)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/result_checks.webp(判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param*.txt と data_sfzone/)から描く。結果図は ./Run.sh の結果(result・result_<構成>)を読み、
@@ -282,7 +282,7 @@ def setup():
     F.grid(e)
     e.legend(loc='center right', bbox_to_anchor=(1.0, 0.68), fontsize=7.5)
     e.set_title(T('(e) bflow の区画の基底流', '(e) Zone baseflow of bflow'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -447,7 +447,7 @@ def result():
     F.grid(f)
     f.legend(loc='upper left', fontsize=6.8)
     f.set_title(T('(f) タンクから引いた蒸発散(et)', '(f) ET drawn from the tanks (et)'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 # ---------------------------------------------------------------- 判定の値
@@ -623,7 +623,7 @@ def checks():
                    'Check values of Check_sfzone.py (all within the tolerance%s; items over several zones or '
                    'configurations show the maximum; identity and stop checks are not shown)'
                    % ('' if not fails else '; FAILURES')), fontsize=9.5, y=0.995)
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

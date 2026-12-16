@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/dbslope の図: 30° の斜面の帯の、混合体流動の等流(5 つの抵抗則 × f_gravity_correction 1・2)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と解析解(Check_dbslope.py の analytic)から描く。結果図は ./Run.sh の結果
@@ -159,7 +159,7 @@ def setup():
     c.set_aspect('equal')
     c.axis('off')
     c.set_title(T('(c) 斜面の上の層(模式。厚さは誇張)', '(c) The layer on the slope (schematic; thickness exaggerated)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -245,7 +245,7 @@ def result():
     c.legend(loc='lower right', fontsize=7.5)
     F.grid(c, axis='x')
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

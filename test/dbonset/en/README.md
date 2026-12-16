@@ -23,7 +23,7 @@ $`\tan\phi_s/G`$ to the output precision.
 
 ## Setup
 
-![Setup: plan of a uniform slope 60 m square enclosed by walls with the checked interiors, the edges of the 8- and 4-neighbour stencils, and a section along the slope with the layer, drive and yield](figs/setup.png)
+![Setup: plan of a uniform slope 60 m square enclosed by walls with the checked interiors, the edges of the 8- and 4-neighbour stencils, and a section along the slope with the layer, drive and yield](figs/setup.webp)
 
 **Figure 1** (a) Plan. A uniform slope enclosed by walls on all four sides; the contours are the elevation of the
 run with slope 1.1 $`\mu`$ and downslope direction 22.5°. The arrows are the three downslope directions, the pale
@@ -166,7 +166,7 @@ script prints `=== dbonset PASS ===` and exits with code 0.
 
 ## Results
 
-![Results: interior speed after 2 s against the analytical solution, deviation from it with the tolerance, the speed field with the checked interior, and the deviation of the safety factor with the tolerance](figs/result.png)
+![Results: interior speed after 2 s against the analytical solution, deviation from it with the tolerance, the speed field with the checked interior, and the deviation of the safety factor with the tolerance](figs/result.webp)
 
 **Figure 2** (a) Mean interior speed after 2 s and the analytical solution of a rigid sliding block. Each point holds
 6 runs (3 directions × 2 stencils) on top of each other. (b) Deviation from the analytical solution (check (2)) and
@@ -240,7 +240,7 @@ from $`\tan\phi_s/G`$ (check (5)) and the tolerance ±0.1 %.
 make
 ./Run.sh          # generate inputs → run the 45 runs → Check_dbonset.py (table of values and PASS/FAIL). About 13 min or less with 1 thread
 ./Run_MPI.sh 2    # MPI (N ranks, default 2): run the 45 runs → Check_dbonset.py → compare state.dat with the serial runs
-python3 Fig.py    # figures (figs/setup.png, figs/result.png; English version with python3 Fig.py en)
+python3 Fig.py    # figures (figs/setup.webp, figs/result.webp; English version with python3 Fig.py en)
 ```
 
 `Check_dbonset.py` decides pass or fail; there is no reference. `./Run.sh` copies each `save_<case>/` to

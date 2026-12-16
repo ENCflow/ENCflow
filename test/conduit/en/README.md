@@ -22,7 +22,7 @@ layer is pressurized beyond its capacity of 0.05 m, up to 0.0610 m.
 
 ## Setup
 
-![Setup: plans of A and of B and C, schematic vertical section, piecewise head](figs/setup.png)
+![Setup: plans of A and of B and C, schematic vertical section, piecewise head](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of schematic experiment A. Every cell of the closed 42 m square domain has inlets at a
 uniform density (black dots). (b) Plan of schematic experiments B and C. Inlets are only in the central 3 × 3 cells;
@@ -208,7 +208,7 @@ identical as a string between B (`Screen_lat.log`) and C (`Screen_latgw.log`) (j
 
 ## Results
 
-![Results: storage time series of experiment A, distance to the equilibrium, difference from the weir-law solution](figs/equilibrium.png)
+![Results: storage time series of experiment A, distance to the equilibrium, difference from the weir-law solution](figs/equilibrium.webp)
 
 **Figure 2** Schematic experiment A. (a) Storage in the Log. The surface falls along the weir-law solution (black
 solid line) and reaches the analytical equilibrium (dashed) within a few steps after filling. (b) Distance to the
@@ -216,7 +216,7 @@ equilibrium and to the initial value (log scale). The grey band is the tolerance
 1×10⁻¹⁵ from 100 s on is the rounding of the Log, and the difference of the total is 0 in every row. (c) Relative
 difference of the surface depth from the weir-law solution while unconfined (not judged).
 
-![Results: distributions of experiments B and C at 120 s, and profiles from the centre](figs/lateral.png)
+![Results: distributions of experiments B and C at 120 s, and profiles from the centre](figs/lateral.webp)
 
 **Figure 3** Schematic experiments B and C at 120 s (results of running `./Run_lat.sh` by hand; computations not
 included in Run.sh). (a) Conduit storage of B. The black line is the contour of the
@@ -286,7 +286,7 @@ condition (ULP = 0) and then judges `Check_conduit.py A`. B and C have no refere
 `Check_conduit.py B` and the comparison of the stability lines in `Run_lat.sh` decide. `Run_lat_MPI.sh N` runs B and C
 with N ranks and makes the same judgement. The comparison with the serial run is not automatic; it follows the procedure
 in the script's comments (keep a copy of the serial `result_lat/Log.txt` and compare it with diff after the MPI run).
-`Run.sh` does not run B and C, so Figure 3 (`lateral.png`) can be drawn after `./Run_lat.sh` (without those results `Fig.py`
+`Run.sh` does not run B and C, so Figure 3 (`lateral.webp`) can be drawn after `./Run_lat.sh` (without those results `Fig.py`
 says so and skips it). The CI on every push runs A serially and with MPI np = 2; the nightly CI runs A serially and
 with MPI np = 1, 2 and 4. B and C are not run in CI.
 

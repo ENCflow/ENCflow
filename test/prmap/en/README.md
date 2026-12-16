@@ -19,7 +19,7 @@ inverse; a relative difference of 0.96 or more). All 58 items of the check pass.
 
 ## Setup
 
-![Setup: rainfall intensity per configuration, plan, time axis, steps at a frame boundary](figs/setup.png)
+![Setup: rainfall intensity per configuration, plan, time axis, steps at a frame boundary](figs/setup.webp)
 
 **Figure 1** Setup. (a) Rainfall intensity reaching the ground in each configuration (after the runoff rate; mm/h). The band
 height is proportional to the intensity and the numbers are the intensity; on the right are the rain in 1.5 h (theory) and
@@ -235,7 +235,7 @@ the step in the fourth column). The third column `t(s)` (f15.3) of long_y overfl
 
 ## Results
 
-![Results: depth and theory, relative differences and tolerance, output Pr, save and restart](figs/result.png)
+![Results: depth and theory, relative differences and tolerance, output Pr, save and restart](figs/result.webp)
 
 **Figure 2** (a) Domain-mean depth S (Log.txt, every 600 s; log axis) and theory (summed intensity of each step). The 7
 configurations with different interpretations are drawn; the configurations with another form have the same values as
@@ -246,7 +246,7 @@ difference a mix-up of units would give. (c) Output Pr of the configurations wit
 all 32 cells) and the intensity of each step × 3.6e6 (lines; item 3). (d) S of p3_prupdate (continuous), p3_save and
 p3_restart with the theory (item 6). The list on the right is the pairs of item 5.
 
-![Results: formats of the time column and the rows around each change](figs/result_time.png)
+![Results: formats of the time column and the rows around each change](figs/result_time.webp)
 
 **Figure 3** Time column (item 7). (a) Times of the rows of Log.txt and FILENUMBER.csv in long_h and long_y (log axis; the
 left end is t = 0) and the ranges of the formats. The hatching marks where the `t(s)` column of FILENUMBER.csv of long_y

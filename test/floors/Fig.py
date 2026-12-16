@@ -4,14 +4,14 @@
   python3 Fig.py       # figs/ に日本語版を描く
   python3 Fig.py en    # en/figs/ に英語版を描く
 
-- figs/setup.png  : 配置図。(a) 1 枚の格子に並べた 3 つの階(地上 G・地下 1 階 B1・地下 2 階 B2)と階段 2 本、
+- figs/setup.webp  : 配置図。(a) 1 枚の格子に並べた 3 つの階(地上 G・地下 1 階 B1・地下 2 階 B2)と階段 2 本、
                     構成 2 のカルバート・斜路・開度ルールの基準セル。(b) 構成 1 の j = 8 の縦断(床・入口の天端・
                     階段)。(c) 構成 2 の j = 3 の縦断(斜路・開度ルールの水位)。param.txt・param_gate.txt と
                     data_floors/ から描く
-- figs/floors.png : 構成 1 の結果(ユーザーガイドの「複数の階をつなぐ」も載せる)。(a) 1 枚の格子と t = 60 分の
+- figs/floors.webp : 構成 1 の結果(ユーザーガイドの「複数の階をつなぐ」も載せる)。(a) 1 枚の格子と t = 60 分の
                     水深。(b) 階ごとの水量(流量の台帳)と、解析解・常微分方程式。(c) 階段の目標流量 ÷ 同じ越流水深の
                     本間公式(C = 0.35)の流量(判定 1)。(d) 解析解・常微分方程式との相対差と許容の幅(判定 4・5)
-- figs/gate.png   : 構成 2 の結果。(a) 開度ルールの基準セルの水位と B1 の平均水位(判定 g1・g2)。(b) カルバートの
+- figs/gate.webp   : 構成 2 の結果。(a) 開度ルールの基準セルの水位と B1 の平均水位(判定 g1・g2)。(b) カルバートの
                     流量(判定 g3)
 
 結果の図は ./Run.sh の後に描く(result/・result_gate/・result_gate_ref1/ を読む)。
@@ -215,7 +215,7 @@ def fig_setup():
                                  f'gate rule: fully open\nwhile the level at the\nreference cell {GREF}\n(row j = {GREF[1]}) is up to\n{GOPEN:.2f} m, closed at {GCLOSE:.2f} m'),
            ha='right', va='top', fontsize=7)
     c.set_ylim(-6.0, 2.2)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果の読み込み
@@ -381,7 +381,7 @@ def fig_floors():
     d.set_ylabel(T('相対差 (%)', 'relative difference (%)'))
     F.grid(d)
     d.legend(loc='upper right', fontsize=6.5)
-    F.save(fig, 'floors.png')
+    F.save(fig, 'floors.webp')
 
 
 # ---------------------------------------------------------------- 図 3 構成 2 の結果
@@ -439,7 +439,7 @@ def fig_gate():
     b.set_ylabel('Q (m³/s)')
     F.grid(b)
     b.legend(loc='lower left', bbox_to_anchor=(0.0, 0.17), fontsize=7)
-    F.save(fig, 'gate.png')
+    F.save(fig, 'gate.webp')
 
 
 def main():

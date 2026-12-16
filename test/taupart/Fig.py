@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/taupart の図: 急勾配礫床の抵抗分割(f_taupart)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と param*.txt の値から描く。結果図は ./Run.sh の結果
@@ -144,7 +144,7 @@ def setup():
     c.set_ylabel(T('標高 (m)', 'elevation (m)'))
     c.set_title(T('(c) 縦断(斜線は可動層 2 m)と計測の手順', '(c) Long profile (hatched: 2 m mobile layer) and procedure'))
     F.grid(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -260,7 +260,7 @@ def result():
     d.set_title(T('(d) 河床の変化の縦断(計測区間は黄色)', '(d) Bed change along the channel (window in yellow)'))
     d.legend(loc='lower left', bbox_to_anchor=(0.34, 0.01), fontsize=7.2)
     F.grid(d)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

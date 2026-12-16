@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/splashslide の図: 同じ崖・雨・乾式斜面侵食の係数で、固結の崖(構成 c)と未固結の崖(構成 l)を比べる。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/splashslide.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/splashslide.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は make_terrain.py と同じ式(台地 9 m、崖の勾配 1.5、崖の縁に 2 つの正弦の擾乱)と param_c.txt・param_l.txt の
@@ -175,7 +175,7 @@ def setup():
     c.set_xlabel(T('崖の縁の x (m)', 'x of the cliff edge (m)'))
     c.set_ylabel('y (m)')
     c.set_title(T('(c) 崖の縁の擾乱', '(c) Perturbation of the cliff edge'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -281,7 +281,7 @@ def result():
     F.grid(c, axis='x')
     c.set_title(T('(f) 起伏の比。灰色が合格の範囲、\n白抜きは判定に入らない見方', '(f) Relief ratios; grey = pass range,\n'
                   'open = views not in the checks'))
-    F.save(fig, 'splashslide.png')
+    F.save(fig, 'splashslide.webp')
 
     print('relief index on the initial zone columns (checks 1, 2): c x%.3f, l x%.3f, cols %s'
           % (gc, gl, [i + 1 for i in zone(zc0)]))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/steepwave の図: 水面の勾配の項の可変の重力 g′(f_gravity_correction = 3)の 3 つの構成。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数と関数(make_init.py)から描く。結果図は ./Run.sh の結果(result_wave_g*/probes/ の
@@ -186,7 +186,7 @@ def setup():
     wave_section(fig.add_subplot(gs[0, 1:]))
     bump_slope(fig.add_subplot(gs[1, 0]))
     bump_profile(fig.add_subplot(gs[1, 1:]))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------- 結果図 ----------------
@@ -318,7 +318,7 @@ def result():
     d.set_title(T('(d) bump: 2 つの山の間隔の広がる速さ', '(d) bump: speed at which the humps separate'))
     d.legend(loc='upper right', fontsize=7.5)
     F.grid(d, axis='y')
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

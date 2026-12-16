@@ -22,7 +22,7 @@ only.
 
 ## Setup
 
-![Setup: parent and child layout, cells at the child corner, the Flather setup, and the order within one step](figs/setup.png)
+![Setup: parent and child layout, cells at the child corner, the Flather setup, and the order within one step](figs/setup.webp)
 
 **Figure 1** Setup and comparison. (a) wave: a mound of water at the centre of a closed tank of 100 m square; the central
 121 × 121 cells are the child (orange frame). (b) The north-west corner of the child. With ratio 1:1 each child cell lies on
@@ -180,7 +180,7 @@ runs and 0 otherwise.
 
 ## Results
 
-![Results: differences in the band and the interior, per-step difference of the non-hydrostatic runs, Logs of restart and Flather](figs/result.png)
+![Results: differences in the band and the interior, per-step difference of the non-hydrostatic runs, Logs of restart and Flather](figs/result.webp)
 
 **Figure 2** What was compared. (a) The depth along the centre row of the child at t = 5 s for wave. The line is the parent
 footprint cells and the open circles the child. The child departs from the parent only in the band (yellow). (b)

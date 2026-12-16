@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bendloss の図: 1 セル幅水路の 90° 屈曲と、横流入のある水路の空間変化流。
 
-  python3 Fig.py        → figs/setup.png・figs/setup_lateral.png(配置)・figs/bendloss.png(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_lateral.webp(配置)・figs/bendloss.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 ./Run.sh(引数なし)の後に回す。配置図は Run.sh が作る入力(path_*.csv・z_lat*.txt・mask_lat1.txt)
@@ -181,7 +181,7 @@ def setup():
     c.axis('off')
     c.set_title(T('(c) ENC 格子の 8 方向のエッジ(水色: 水路、灰色: 無効セル)',
                   '(c) The 8 ENC edges (blue: channel, grey: inactive)'))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def setup_lateral():
@@ -267,7 +267,7 @@ def setup_lateral():
     b.set_ylabel(T('河道の河床からの高さ (m)', 'height above the channel bed (m)'))
     b.set_title(T('(b) 横断(矢印: 雨。河道セルにも降る。河道の水は上流端の等流水深 0.91 m で描いた)',
                   '(b) Cross-sections (arrows: rain, also on the channel cell; channel water drawn at the upstream normal depth 0.91 m)'))
-    F.save(fig, 'setup_lateral.png')
+    F.save(fig, 'setup_lateral.webp')
 
 
 def result():
@@ -333,7 +333,7 @@ def result():
     c.legend(loc='lower left')
     F.grid(c)
     fig.tight_layout()
-    F.save(fig, 'bendloss.png')
+    F.save(fig, 'bendloss.webp')
 
 
 if __name__ == '__main__':

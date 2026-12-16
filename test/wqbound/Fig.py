@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wqbound の図: 水質の台帳の系外との出入りと、水位規定セル。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/wqbound.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/wqbound.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param.txt・param_rev.txt と data_wqbound/ の地盤高・海域マスク)から描く。
@@ -241,7 +241,7 @@ def setup():
     d.set_ylabel(T('規定水位 (m)', 'stage level (m)'))
     d.set_title(T('(d) param_rev.txt の外力', '(d) param_rev.txt, forcing'))
     F.grid(d)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -350,7 +350,7 @@ def result():
     e.set_title(T('(e) param_rev.txt の台帳', '(e) param_rev.txt, ledger'))
     e.legend(loc='upper right', frameon=True, framealpha=1.0, facecolor='white', edgecolor='none')
     F.grid(e)
-    F.save(fig, 'wqbound.png')
+    F.save(fig, 'wqbound.webp')
 
 
 if __name__ == '__main__':

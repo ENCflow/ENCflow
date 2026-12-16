@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/chichibu の図: 秩父流域 100 m 格子の実地形の回帰ケース(param.txt)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_log.png(判定する Log.txt の値)・
-                          figs/chichibu.png(洪水の広がりと流量)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_log.webp(判定する Log.txt の値)・
+                          figs/chichibu.webp(洪水の広がりと流量)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(data_chichibu の標高・流域マスク・河道マスク)と param.txt の測線・プローブ・降雨から描く。
@@ -209,7 +209,7 @@ def plan(ax, z, mask, rw, path=None, shade=True):
         zf = np.where(mask, z, np.nanmin(zz))
         rgb = ls.shade(zf, cmap=TERRAIN, vert_exag=0.05, dx=100.0, dy=100.0, blend_mode='soft',
                        vmin=np.nanmin(zz), vmax=np.nanmax(zz))
-        rgb = np.round(rgb * 24.0) / 24.0          # 色の段を減らして PNG を小さくする
+        rgb = np.round(rgb * 24.0) / 24.0          # 色の段を減らして図(可逆 WebP)を小さくする
         rgb[~mask] = (1.0, 1.0, 1.0, 1.0)
         ax.imshow(rgb, extent=ext, interpolation='nearest', aspect='equal')
     ax.contour(np.arange(1, nx + 1), np.arange(1, ny + 1), mask.astype(float), levels=[0.5], colors=[F.WALL],
@@ -366,7 +366,7 @@ def setup():
     dx.set_title(T('(d) 降雨(計算は 6 時間)', '(d) Rain (the run lasts 6 hours)'))
     dx.legend(loc='upper right')
     F.grid(dx)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
     print('main stem: %d cells, %.2f km, outlet %s, flat links %d (conditioned %d)' % (len(s), s[-1] / 1000, out, nflat, nflat_c))
     for k, line in enumerate(p['flxy']):
         print('transect %d at s = %.2f km' % (k + 1, crossing(path, line) / 1000))
@@ -452,7 +452,7 @@ def result_log(case_dir=HERE, label_case=None):
     F.grid(hx, axis='x')
     if label_case:
         fig.suptitle(label_case, x=0.01, ha='left', fontsize=10)
-    F.save(fig, 'result_log.png')
+    F.save(fig, 'result_log.webp')
     same = len(rtok) == len(ftok) and all(a == b for a, b in zip(rtok, ftok))
     print('Log rows: run %d, reference %d; all tokens identical: %s; worst quanta per column %s'
           % (len(rtok), len(ftok), same, dict(zip(names, worst))))
@@ -472,7 +472,7 @@ def file_times(rdir):
     return out
 
 
-def flood(case_dir=HERE, data_dir=DATA, other=None, fname='chichibu.png', zpath=None, this=None):
+def flood(case_dir=HERE, data_dir=DATA, other=None, fname='chichibu.webp', zpath=None, this=None):
     """最大水深の分布・測線の流量・プローブの水深・本流の水面の縦断。other = (結果の場所, 名前) を破線で重ねる
     (this はこのケースの実線の名前)。本流は zpath(既定はこのケースの標高)の落水線。"""
     p, z, mask, rw = load_inputs(os.path.join(case_dir, 'param.txt'), data_dir)

@@ -19,7 +19,7 @@ the mesa and the beach, whose stocks are larger.
 
 ## Setup
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.webp)
 
 **Figure 1** Setup. (a) Straight channel (60 × 9 cells, Δx = 1 m) with section inflow at the west end (unit discharge of the
 uniform depth times the width) and free outflow at the east side. The dashed row is the one whose channel width suw sets to
@@ -191,7 +191,7 @@ and geomorph_bedmix.dat, plus geomorph_rockfall.dat for rfrt) are bit-identical 
 
 ## Results
 
-![Comparison with theory and formulas](figs/result_theory.png)
+![Comparison with theory and formulas](figs/result_theory.webp)
 
 **Figure 2** Comparison with theory and formulas. (a) Fine fraction of the exchange layer at the upstream end (column 1, row
 5) of armor. The output has 4 decimals, so rounding steps show below 1e-3, and it is 0.0000 from 220 s (check 2d uses only
@@ -201,7 +201,7 @@ $`L_a(F_0 - F)/(1-f_{\rm sub})`$ from the output fraction $`F`$ (reference). (c)
 in hide2 and eqs. (31) and (32). (d) Profile of the bed change at 600 s (mean of the 5 channel rows); lines are single size,
 circles the mixture of 3 classes all at 3 mm.
 
-![Limits and balances](figs/result_checks.png)
+![Limits and balances](figs/result_checks.webp)
 
 **Figure 3** (a) Largest difference between a mixed-size configuration and its partner in the grain-independent limits (blue;
 a difference of 0 is drawn at the bottom), and the largest change of the terrain for reference (orange). (b) Largest
@@ -296,7 +296,7 @@ Run_MPI.sh also compares all configurations byte by byte when Run.sh has run fir
 | param_*.txt | the 43 configurations |
 | record_susp.txt | two probes of susp and surt |
 | Check_bedmix.py | checks |
-| Fig.py | Figures 1–3 (figs/setup.png, result_theory.png, result_checks.png) |
+| Fig.py | Figures 1–3 (figs/setup.webp, result_theory.webp, result_checks.webp) |
 | result_*/, save_*/, screen_*.log | results (save_*_serial are copies for the MPI comparison) |
 
 ## Related documents

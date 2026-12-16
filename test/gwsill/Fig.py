@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwsill の図: 止水壁(帯水層の底を天端まで上げたセル)の内陸側に残った塩水と、帯水層の底の段の敷居。
 
-  python3 Fig.py        → figs/setup.png(配置と辺の規則の模式)・figs/gwsill.png(結果と判定の値)
+  python3 Fig.py        → figs/setup.webp(配置と辺の規則の模式)・figs/gwsill.webp(結果と判定の値)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(make_input.py が書く data_gwsill/ の地盤高・土層厚・海域マスク・初期の塩水)と param_sill.txt の
@@ -235,7 +235,7 @@ def setup():
                Patch(facecolor=SALT, edgecolor='white', hatch='////',
                      label=T('壁を越えられる塩水(f_salt_sill = 1)', 'salt that may cross the wall (f_salt_sill = 1)'))]
     fig.legend(handles=handles, loc='lower center', ncol=3, bbox_to_anchor=(0.5, 0.0), fontsize=8)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def section(ax, case, title):
@@ -352,7 +352,7 @@ def result():
     e.legend(loc='lower left', fontsize=7.2)
     F.grid(e)
     e.set_title(T('(e) 内陸に残った塩水', '(e) Salt left inland'))
-    F.save(fig, 'gwsill.png')
+    F.save(fig, 'gwsill.webp')
 
 
 if __name__ == '__main__':

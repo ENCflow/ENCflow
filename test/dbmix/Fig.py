@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/dbmix の図: 土石流(f_debris)と混合粒径(f_bedmix)の併用の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result_select.png・figs/result_maps.png・
-                          figs/result_checks.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_select.webp・figs/result_maps.webp・
+                          figs/result_checks.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
   python3 Fig.py -v     → 図に描く判定の値を表示する(Check_dbmix.py の表示と照らす)
 
@@ -329,7 +329,7 @@ def setup():
     d.set_yticks([])
     for s in ('left', 'bottom'):
         d.spines[s].set_visible(False)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果: f_dbsel
@@ -389,7 +389,7 @@ def result_select(V):
     b.set_ylabel(T('選ぶ構成の侵食深 (mm)', 'erosion with the selection (mm)'))
     b.legend(loc='upper left')
     F.grid(b)
-    F.save(fig, 'result_select.png')
+    F.save(fig, 'result_select.webp')
 
 
 # ---------------------------------------------------------------- 結果: 地図
@@ -438,7 +438,7 @@ def result_maps(V):
         cb = fig.colorbar(im, ax=a, orientation='horizontal', fraction=0.035, pad=0.09, aspect=14)
         cb.set_label(unit, fontsize=8)
         cb.ax.tick_params(labelsize=7)
-    F.save(fig, 'result_maps.png')
+    F.save(fig, 'result_maps.webp')
 
 
 # ---------------------------------------------------------------- 結果: 判定の値
@@ -494,7 +494,7 @@ def result_checks(V):
     c.set_ylabel('m³')
     c.legend(handles=[h1, h2, h3], loc='upper left', fontsize=7.2)
     F.grid(c, axis='y')
-    F.save(fig, 'result_checks.png')
+    F.save(fig, 'result_checks.webp')
 
 
 if __name__ == '__main__':

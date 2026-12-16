@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/river_flowline の図: 河道マスクを標高の落水線に載せ直す前処理(utils/river_flowline)の検定。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 入力は test/chichibu の 4 つの格子(標高・流域マスク・元の河道マスク)、結果は ./Run.sh が書く載せ直した
@@ -309,7 +309,7 @@ def setup(data):
            ha='left', va='top')
 
     diagram(c)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result(data):
@@ -396,7 +396,7 @@ def result(data):
     dd.legend(handles=[Patch(fc=C_ON, label=T('2 回目にも残るセル', 'kept in the second pass')),
                        Patch(fc=C_RM, label=T('2 回目で外れるセル', 'removed in the second pass'))],
               loc='upper center', bbox_to_anchor=(0.5, 0.02), ncol=2, fontsize=7.5)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
     print('200m second pass: removed cells == uppermost cells of the first mask: %s' % heads)
     for (g, *_r), v in zip(GRIDS, vals):

@@ -18,7 +18,7 @@ the checks detect a missing porosity conversion.
 
 ## Setup
 
-![Setup: plan of the building porosity and long section of the slope with a slope break](figs/setup.png)
+![Setup: plan of the building porosity and long section of the slope with a slope break](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The horizontal axis is the distance from the north edge, and the flow runs down to the
 right (south). There are scattered house cells (porosity 0.5) and a contiguous house block on the flat part (0.3); the
@@ -178,13 +178,13 @@ shortfall, and
 
 ## Results
 
-![Results: residuals of the total solids and water, and the exchange per class](figs/result_budget.png)
+![Results: residuals of the total solids and water, and the exchange per class](figs/result_budget.webp)
 
 **Figure 2** (a) Residual of the total solids (check 1). (b) Residual of the total water (checks 4, 7 and 8; the dashed
 segments are the tolerance of each configuration). Both use a log scale; orange is the reference sum (without the
 building-porosity weight). (c) Exchange per class counted on the bed side and on the flow side (check 6).
 
-![Results: bed change of each configuration and change of the subsurface storage](figs/result_maps.png)
+![Results: bed change of each configuration and change of the subsurface storage](figs/result_maps.webp)
 
 **Figure 3** Bed change at the end of the run (a–e) and change of the subsurface storage in gw (f). Dots are the
 scattered house cells, the solid frame is the house block, and the dashed frame is the collapse zone. The colour scale

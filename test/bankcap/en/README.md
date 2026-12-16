@@ -18,7 +18,7 @@ with 3 and 4 (tolerance 2.0 m³/s).
 
 ## Setup
 
-![Setup: plan, cross-section and inflow](figs/setup.png)
+![Setup: plan, cross-section and inflow](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. An incised channel between a floodplain to the north and a plateau to the south receives
 its discharge at the west end. The thick line is the bank line whose crossing discharge is recorded every step; the dots
@@ -253,7 +253,7 @@ at which the depth in the bank cell exceeds the initial film with 3 (0.29 m belo
 
 ## Results
 
-![Results: wet and dry banks](figs/result_bank.png)
+![Results: wet and dry banks](figs/result_bank.webp)
 
 **Figure 2** Wet- and dry-bank configurations. (a) Largest depth in the bank row over the run. (b) Water on the
 floodplain; 2, 3 and 4 overlap. (c) Channel depth at the end (mean of the 4 channel rows) divided by the uniform depth.
@@ -275,7 +275,7 @@ The grey band is the tolerance of item 6 and the yellow band the averaging windo
   0.4 cm at the end.
 - The dry-bank configurations match the uniform depth along the whole channel.
 
-![Results: water level crossing the bank](figs/result_cross.png)
+![Results: water level crossing the bank](figs/result_cross.webp)
 
 **Figure 3** Configurations in which the water level crosses the bank. (a) Water level of the channel cell next to the
 bank minus the bank level. The grey band is the margin of item 10. (b) Depth in the bank cell. The dots mark when the

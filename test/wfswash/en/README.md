@@ -22,7 +22,7 @@ under oblique waves agrees with the formula $`Q_l T`$ to a relative 1.6e-6.
 
 ## Setup
 
-![Setup: section of the four foreshores and close-up of the shoreline, plan of obl and cliff, plan of diag, wave-height time series of flow](figs/setup.png)
+![Setup: section of the four foreshores and close-up of the shoreline, plan of obl and cliff, plan of diag, wave-height time series of flow](figs/setup.webp)
 
 **Figure 1** Setup. (a) Section (row 0; uniform alongshore; land clipped). Four foreshores; the waves enter from the west side and the
 shoreline is the face between column 44 (wet cell) and column 45 (dry cell). Rows and columns are numbered from 0 as in
@@ -251,7 +251,7 @@ and `result_*/Z9998.bil` of the 8 configurations are byte-identical with np = 1 
 
 ## Results
 
-![Results: one update of rate, the 45° shoreline of diag, relative error per cell](figs/result_rate.png)
+![Results: one update of rate, the 45° shoreline of diag, relative error per cell](figs/result_rate.webp)
 
 **Figure 2** One bed update (items 1, 2). (a) Row 3 of rate. The gain of the dry cell (column 45) and the loss of the wet cell (column
 44) coincide with the formula (circles), and the other cells are 0. (b) Cells along the shoreline of diag. A dry cell receives over two
@@ -259,7 +259,7 @@ faces, and so does a wet cell; the wet cells at the two ends have one face. (c) 
 formula. Gray is the tolerance (< 1e-6); all but 6 cells near the corners are below 1e-14, and the maximum is in the corner cells of
 the domain.
 
-![Results: sections of mild, steep and flow, and the change outside the shoreline cells](figs/result_profile.png)
+![Results: sections of mild, steep and flow, and the change outside the shoreline cells](figs/result_profile.webp)
 
 **Figure 3** Foreshore sections (items 4, 5, 8). (a) mild. A berm one cell wide forms on the dry cell (column 45), its top below the
 runup limit (dashed). (b) steep. The dry cell (column 45) is cut down below the still water level, and the next dry cell (column 46)
@@ -268,7 +268,7 @@ and column 46 gains (the dashed line is the limit for $`H_{inc}`$ = 1.2 m). (d) 
 (triangles) of mild and steep. Outside the two shoreline columns and for the row difference the values are within the gray tolerance
 (< 1e-8 m).
 
-![Results: change per row and largest change of obl, longshore total of obl and cliff](figs/result_longshore.png)
+![Results: change per row and largest change of obl, longshore total of obl and cliff](figs/result_longshore.webp)
 
 **Figure 4** Longshore transport (items 6, 7). (a) Volume change per row of obl. Sand accumulates in the north end row and the south
 end row is eroded. (b) Largest |Δz| per row (log). The end changes spread inward, and the middle rows 6-9 are within the tolerance

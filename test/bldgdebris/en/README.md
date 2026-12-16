@@ -18,7 +18,7 @@ byte-identical on 1 rank and on 2 and 4 ranks.
 
 ## Setup
 
-![Setup: longitudinal section, plan and destruction factor](figs/setup.png)
+![Setup: longitudinal section, plan and destruction factor](figs/setup.webp)
 
 **Figure 1** Setup. (a) Longitudinal section. x < 30 m is a slope with tanθ = 0.4 and x ≥ 30 m is flat; walls close all four
 sides. Configurations 1–4 rain on dry ground, and configuration 5 places a body of water 1.5 m deep. The cell of column i
@@ -179,7 +179,7 @@ The check of each configuration prints a summary line ending in `(<save>): PASS 
 
 ## Results
 
-![Results: criterion and thresholds, longitudinal profiles of debris, values of the checks](figs/result.png)
+![Results: criterion and thresholds, longitudinal profiles of debris, values of the checks](figs/result.webp)
 
 **Figure 2** Final state (60 s). (a)–(c) Period maximum of the criterion X (mean of the 4 rows of H9999 and Fd9999). Yellow
 is the ramp between the thresholds c₁ and c₂, and the dotted line is the depth of rain alone P t / gv (gv at its final
@@ -234,7 +234,7 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
   `f_advection_bend = 1`, `f_advection_lateral = 1` and `f_dry_head_cap = 3` (0.0612 m with the defaults; developer.md
   §114). All of them pass checks (1)–(3), with values of check (3) of 4.61e-3 to 1.24 m³.
 
-![Results: plan distribution of debris](figs/bldgdebris.png)
+![Results: plan distribution of debris](figs/bldgdebris.webp)
 
 **Figure 3** Plan distribution of the final state (rows are configurations; columns are the destroyed stock wbs₀ − wbs,
 floating debris hbd and deposited debris wbd; hbd and wbd per void area as written, mm = 10⁻³ m³/m²). The dotted line is the

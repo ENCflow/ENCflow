@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/slopefric の図: 30° の一様な斜面の雨の薄層流の等流と、掃流砂の侵食の始まり。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と検定の定数(Check_slopefric.py)から描く。結果図は ./Run.sh の結果
@@ -195,7 +195,7 @@ def setup():
     axs[1].legend(loc='upper center', bbox_to_anchor=(0.5, -0.16), fontsize=7.5, frameon=False, ncol=2)
     section(fig.add_subplot(gs[1, 0:2]))
     layer(fig.add_subplot(gs[1, 2]))
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果図
@@ -341,7 +341,7 @@ def result():
                      loc='left')
         F.grid(ax)
     d.legend(loc='upper left', fontsize=7)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

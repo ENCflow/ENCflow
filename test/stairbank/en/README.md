@@ -27,7 +27,7 @@ wall cells 60 m above the bed. The backwater caused by corner cells remains with
 
 ## Setup
 
-![Setup: plans of the three shapes and the imposed discharge](figs/setup.png)
+![Setup: plans of the three shapes and the imposed discharge](figs/setup.webp)
 
 **Figure 1** Setup. (a) Staircase channel (`zs`; `zw` is the shape without shelves), (b) diagonal channel (`ds`;
 `dw` is the shape without shelves), (c) channel with a single stair (`sab`; `sw` has no corner cells and `sa` only A).
@@ -37,7 +37,7 @@ east side is a free outflow. The depth is taken in the ● cell, and the dischar
 boundary of that column). (d) Imposed discharge. Depth and discharge are averaged over the yellow windows (the last
 10 minutes of each stage).
 
-![Setup: close-up of the stair and a cross-section](figs/setup_step.png)
+![Setup: close-up of the stair and a cross-section](figs/setup_step.webp)
 
 **Figure 2** (a) Close-up of the channel with a single stair. The channel cell before the stair is called P and the
 cell just after it Q. Corner cell A is north of P (= west of Q), and B is east of P (= south of Q). A is "the
@@ -241,7 +241,7 @@ no comparison with a reference.
 
 ## Results
 
-![Results: rising and falling depths and the judged values](figs/result.png)
+![Results: rising and falling depths and the judged values](figs/result.webp)
 
 **Figure 3** (a)–(d) Depth at the cell where depth is examined, over the last 10 minutes of each stage. (a) Staircase
 channel, (b) diagonal channel, (c) single-stair channel with only corner cell A open, (d) with A and B open. Blue is
@@ -306,7 +306,7 @@ With the combination of the four values (judged):
   +2.6 m). `zs4` is 2.2 m deeper at 4,000 m³/s and, at 10,000 m³/s, 1.7 m shallower because water also flows over the
   shelves (`ds4` is +0.7 to +1.0 m at 4,000 m³/s and −3.4 m at 10,000 m³/s).
 
-![Results: time series of depth and discharge](figs/result_series.png)
+![Results: time series of depth and discharge](figs/result_series.webp)
 
 **Figure 4** Time series in the single-stair channel. (a), (b) Depth at cell Q just below the stair; (c), (d)
 transect discharge (the black dashed line is the imposed discharge). Left is the combination of the old values and

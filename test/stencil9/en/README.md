@@ -15,7 +15,7 @@ are in the user's guide, [hillslope creep](../../../docs/en/users_guide/geomorph
 
 ## Setup
 
-![Setup: the σ = 2Δ hill and the compared cells, the 9-point weights, and the reassignment at the walls of a strip](figs/setup.png)
+![Setup: the σ = 2Δ hill and the compared cells, the 9-point weights, and the reassignment at the walls of a strip](figs/setup.webp)
 
 **Figure 1** Setup. (a) The central part of the hill the grid cannot resolve (σ = 2Δ). For r² = 25 the cells (5, 0) and
 (4, 3) are compared, for r² = 50 the cells (7, 1) and (5, 5) (cell offsets from the centre (41, 41)). Green dotted squares
@@ -110,7 +110,7 @@ There is no comparison with a reference (Compare_ref.sh).
 
 ## Results
 
-![Results: grid-direction differences (5-point and 9-point), decay of the strips, error of the well-resolved hill](figs/stencil9.png)
+![Results: grid-direction differences (5-point and 9-point), decay of the strips, error of the well-resolved hill](figs/stencil9.webp)
 
 **Figure 2** (a) Grid-direction difference δ of the 5-point control. Dashed lines are the lower bounds of the detector;
 hatched bars are values not judged. (b) δ of the 9-point stencil and the tolerance (grey). (c) The cosine mode of the strips
@@ -173,7 +173,7 @@ after 100 s (open circles: computed; black line: exact discrete solution; dashed
 make              # links to the executables and z_*.txt (make_terrain.py)
 ./Run.sh          # 9 configurations → Check_stencil9.py (about 2 s elapsed)
 ./Run_MPI.sh 2    # after Run.sh: the check on MPI and a byte comparison with the serial state.dat
-python3 Fig.py    # figs/setup.png, stencil9.png (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, stencil9.webp (argument en: English version in en/figs/)
 ```
 
 `Check_stencil9.py` decides pass/fail, and ./Run.sh exits with 0 when everything passes. The arguments `gauss`, `hill`,

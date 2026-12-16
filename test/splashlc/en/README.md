@@ -15,7 +15,7 @@ The formulas and their use are in the user's guide,
 
 ## Setup
 
-![Setup: plateau, cliff and sea, and the two-wavelength perturbation of the cliff edge](figs/setup.png)
+![Setup: plateau, cliff and sea, and the two-wavelength perturbation of the cliff edge](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (initial z). A plateau 15 m high drops to the sea along a cliff of gradient 1.5 (56°). Cells
 with z ≤ 0 are the sea mask (sw = 1). Pale yellow is the plateau interior of criterion 3 (x ≤ 12 m); between the blue
@@ -127,7 +127,7 @@ There is no comparison with a reference (Compare_ref.sh).
 
 ## Results
 
-![Results: final terrain, theoretical growth rate, cliff-band spectra and growth ratios](figs/splashlc.png)
+![Results: final terrain, theoretical growth rate, cliff-band spectra and growth ratios](figs/splashlc.webp)
 
 **Figure 2** (a)(b) Final terrain (x = 10–40 m; light blue is the sea mask). (c) Linear growth rate $`\sigma/D_a`$ (theory,
 modes in y). (d)(e) Spectra of the cliff-face band. Open circles are the two initial components; all other initial
@@ -189,7 +189,7 @@ components are 0.0005 m or less. (f) The growth ratios used in the check and the
 make
 ./Run.sh          # terrain generation → configuration g → configuration l → Check_select.py (about 2 s elapsed)
 ./Run_MPI.sh 2    # MPI (N ranks): the same check and a byte comparison with the serial state.dat
-python3 Fig.py    # figs/setup.png, splashlc.png (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, splashlc.webp (argument en: English version in en/figs/)
 ```
 
 `Check_select.py` decides pass/fail, and ./Run.sh exits with 0 when all four items pass. At the end, Run.sh copies

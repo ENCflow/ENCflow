@@ -18,7 +18,7 @@ solution.
 
 ## Setup
 
-![Setup: long section and plan of configuration 1, plan and long section of configuration 2](figs/setup.png)
+![Setup: long section and plan of configuration 1, plan and long section of configuration 2](figs/setup.webp)
 
 **Figure 1** Setup. (a) Long section of configuration 1. The mixture enters at the west end of a uniform slope. The
 east edge is a wall, so the flow ponds at the east end. (b) Plan of configuration 1: a strip 8 m wide with the
@@ -194,7 +194,7 @@ $`(1-\lambda)D\,N = 79.2`$ m·cell ($`N = 66`$).
 
 ## Results
 
-![Results of configuration 1: long profile of the depth, close-up, concentration and judged values](figs/voellmy.png)
+![Results of configuration 1: long profile of the depth, close-up, concentration and judged values](figs/voellmy.webp)
 
 **Figure 2** State of configuration 1 at 120 s. (a) Mixture depth along the whole slope (mean of all rows). The pond at
 the east end does not reach the window. (b) Close-up. The grey band is the tolerance of item 3 (analytic ±1 %); the
@@ -202,7 +202,7 @@ dashed line is the uniform-flow depth of the horizontal form of `f_gravity_corre
 (d) Judged values divided by their limits (log scale; below 1 passes). The concentration deviation is smaller than the
 left end of the axis and is shown at the left end.
 
-![Results of configuration 2: terrain change, remaining sediment, long section and judged values](figs/tauy.png)
+![Results of configuration 2: terrain change, remaining sediment, long section and judged values](figs/tauy.webp)
 
 **Figure 3** State of configuration 2 at 90 s. (a) Terrain change (red: deposit, blue: lowering; dotted box: release;
 dashed line: slope break). (b) Sediment still in the flow, $`h_s`$. (c) Long section along the 2 middle rows of the

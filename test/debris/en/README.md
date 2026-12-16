@@ -21,7 +21,7 @@ configurations 1, 2, 4 and 6 do not reach the thresholds.
 
 ## Setup
 
-![Setup: long section of configurations 1–4, 6, 8 and the slope break, plan of configuration 5, channels of configurations 7, 9, 10](figs/setup.png)
+![Setup: long section of configurations 1–4, 6, 8 and the slope break, plan of configuration 5, channels of configurations 7, 9, 10](figs/setup.webp)
 
 **Figure 1** Setup. (a) Long section of configurations 1–4, 6 and 8. A slope of tanθ = 0.4 joins a flat at x = 30 m,
 and rain falls on the whole domain. All four edges are walls, so the domain is closed. The dashed line is the base of
@@ -267,7 +267,7 @@ regimes must be cap and stony with `f_dbimm = 0`, and with 1 channels 4–6 must
 
 ## Results
 
-![Results: long sections of bed change and sediment in the flow for configurations 1–4, 8](figs/profile.png)
+![Results: long sections of bed change and sediment in the flow for configurations 1–4, 8](figs/profile.webp)
 
 **Figure 2** Long sections of the final states of configurations 1–4 and 8 (mean of the 20 rows; configurations 5 and
 6 are in the results table). (a) Bed change. The slope is eroded uniformly and thinly (mean over columns 1–25:
@@ -277,13 +277,13 @@ configuration 1 −2.5 mm, 2 −1.8 mm, 3 −12.2 mm, 4 −11.2 mm, 8 −4.8 mm)
 flow. It is carried in a nearly constant amount on the slope and drops sharply past the slope break. Grey is below
 0.1 mm, the arrival threshold of configurations 2–4.
 
-![Results: maps of bed change and mixture depth for configuration 1](figs/map.png)
+![Results: maps of bed change and mixture depth for configuration 1](figs/map.webp)
 
 **Figure 3** Configuration 1 at 30 s. (a) Bed change (red is deposition, blue is erosion). It is nearly uniform across
 the slope (the difference between rows in the same column is at most 0.19 mm), and deposition is confined to columns 30
 and 31. (b) Mixture depth h + hs. The water depth on the flat is at most 4.1 mm.
 
-![Results: checked values of configurations 1–6, 8 relative to tolerances and thresholds](figs/ledger.png)
+![Results: checked values of configurations 1–6, 8 relative to tolerances and thresholds](figs/ledger.webp)
 
 **Figure 4** Checked values of configurations 1–6 and 8. (a) Conservation ledgers divided by the tolerance (below 1 in
 grey passes). All are at most 4e-3. (b) Activity values divided by the threshold (above 1 in grey passes). The hollow
@@ -334,7 +334,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   ledger, the decrease of the groundwater storage 0.535 and the retained water 0.535 add to the rain 2.0 (eroding the
   half-saturated soil releases pore water to the surface).
 
-![Results: equilibrium concentration and concentration deviation for configurations 7, 10](figs/eq.png)
+![Results: equilibrium concentration and concentration deviation for configurations 7, 10](figs/eq.webp)
 
 **Figure 5** Equilibrium concentration. (a) The three C∞ formulas (solid: `f_dbed = 1`; dashed and dotted: `f_dbed = 3`
 with `f_dbimm = 0` and 1) and the mean concentration over 100–220 m. tanθ = 0.02 of configuration 7 has C∞ = 0, and its
@@ -377,7 +377,7 @@ the accepted range. (c) Checked values (maximum over 100–220 m).
   (0.0021), and deposition brings it down to equilibrium. The largest deviation is 3.7e-10 in channel 2, a margin of
   2.7 times to the limit. The discharge of configuration 10 is 1/6 of that of configuration 7.
 
-![Results: erosion of configuration 9 and the unsaturated-bed erosion formula](figs/rate.png)
+![Results: erosion of configuration 9 and the unsaturated-bed erosion formula](figs/rate.webp)
 
 **Figure 6** Configuration 9 (no groundwater computation, the update from 30 s to 31 s). (a) Erosion in one update
 (dots) and the formula value (line) along the channel. It is large near the north end where clear water enters and

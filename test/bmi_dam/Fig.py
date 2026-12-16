@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bmi_dam の図: 4 基のダムの配置・HV・流入と、Run.sh の順(配置図)、工程 1〜3 のランの流量と水位(結果図)。
 
-  python3 Fig.py        → figs/setup.png(配置と Run.sh の順)・figs/result.png(工程 1〜3 のラン)
+  python3 Fig.py        → figs/setup.webp(配置と Run.sh の順)・figs/result.webp(工程 1〜3 のラン)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt(ダムの捕捉セル・放流セル・運転モード・HV・初期水位・内部ソース・ダム 1 の放流量の時系列)と
@@ -244,7 +244,7 @@ def setup():
     for (title, body), h in zip(items, hs):
         box(dxa, 0.003, y - h, 0.99, h, title, body, fc='white')
         y -= h + 0.035
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def read_cli():
@@ -351,7 +351,7 @@ def result():
                          'tolerance ±%g mm (final level; off the plot)\nfinal: %s mm (dams 2, 3)' % (H_TOL * 1000, fin)),
            ha='left', va='top', fontsize=7, linespacing=1.35)
     cx.set_title(T('(d) ダム 2・3 の水位の 104 m からのずれ(工程 2・3)', '(d) Levels of dams 2, 3 relative to 104 m (steps 2, 3)'))
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

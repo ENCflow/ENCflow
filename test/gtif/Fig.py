@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gtif の図: GeoTIFF の読み書き(src/m_geotiff)の単体テスト。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は、読みの資産(data_gtif/ の 60 × 48 の切り出し。値は expected/f32.txt)の strip と tile の分け方(タグから
@@ -314,7 +314,7 @@ def setup(data):
     c.set_title(T('(c) 読む %d ファイル(GDAL + data_user)' % cov.sum(), '(c) The %d files read (GDAL + data_user)' % cov.sum()))
 
     diagram(d, data)
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 # ---------------------------------------------------------------- 結果の図
@@ -385,7 +385,7 @@ def result(data):
     cb = fig.colorbar(im, ax=lows, fraction=0.025, pad=0.02)
     cb.set_label(T('標高 (m)', 'elevation (m)'))
     cb.outline.set_visible(False)
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 def main():

@@ -18,7 +18,7 @@ straight run (A and F), and that the screen record `Log.txt` of configuration A 
 
 ## Setup
 
-![Setup: soluble fraction and sinks of B, pit and rock walls of D and E, list of configurations](figs/setup.png)
+![Setup: soluble fraction and sinks of B, pit and rock walls of D and E, list of configurations](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan of configuration B. Every cell has sinks (inlets) of the conduit continuum layer (dots), and only the
 central 5 × 5 cells are soluble (`sol.txt`). (b) Around the pit of configurations D and E. The central 3 × 3 cells form a pit
@@ -184,7 +184,7 @@ storage (surface S_surf, subsurface S_grnd) every 10 s and does not contain the 
 
 ## Results
 
-![Results: judged values and tolerances, dissolved thickness in D and E, central row of B](figs/result.png)
+![Results: judged values and tolerances, dissolved thickness in D and E, central row of B](figs/result.webp)
 
 **Figure 2** Results. (a) Judged values. The dots are the largest relative errors against the analytical values,
 $`\max \lvert z - z^{\rm ana}\rvert / \lvert z^{\rm ana}\rvert`$ (for the totals of D and E, the relative error of the total); the

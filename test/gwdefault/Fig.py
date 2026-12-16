@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/gwdefault の図: 地下水モジュールの既定値の同値検定(最小入力と既定値の明示)。
 
-  python3 Fig.py        → figs/setup.png(配置)・figs/result.png(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_<tag>.txt・param_<tag>x.txt・data_gwdefault/z.txt)から描く。既定値の一覧は、
@@ -209,7 +209,7 @@ def setup():
              'arrows: vertical infiltration (a–d), lateral flow in layer 1 (b), layer 1 → layer 2 (b), inlets into the '
              'conduits (d, dashed), exchange between conduits and soil (d)'),
            ha='left', va='top')
-    F.save(fig, 'setup.png')
+    F.save(fig, 'setup.webp')
 
 
 def result():
@@ -296,7 +296,7 @@ def result():
     b.legend(loc='upper left', bbox_to_anchor=(0.0, 0.93), fontsize=7.5)
     F.grid(b)
     fig.tight_layout()
-    F.save(fig, 'result.png')
+    F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':

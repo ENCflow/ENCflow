@@ -30,7 +30,7 @@ below the $`2.01a`$ of the fully nonlinear theory (section Results).
 
 ## Setup
 
-![Setup: plan, longitudinal section and close-up of the step](figs/setup.png)
+![Setup: plan, longitudinal section and close-up of the step](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan (y stretched 10 times). A closed channel with walls on all four sides; at the start the water
 is raised by $`a`$ for $`x < 100`$ m. P1–P3 are the record points. (b) Longitudinal section, with the formulas of the initial
@@ -177,7 +177,7 @@ speed of the leading wave) and the runs of `param20.txt` and `param_h.txt` are n
 
 ## Results
 
-![Results: surface profiles, height and speed of the leading wave](figs/bore.png)
+![Results: surface profiles, height and speed of the leading wave](figs/bore.webp)
 
 **Figure 2** (a) Surface $`\eta/a`$ along the centre row, shifted down by 2.6 every 20 s. With the non-hydrostatic
 correction (blue) the front of the step splits into a train from its head; the hydrostatic run (orange) stays a bore.
@@ -338,7 +338,7 @@ terms of the vertical acceleration.
 - The non-hydrostatic solver takes on average 31 and at most 33 CG iterations over the 5000 steps, and no step fails to
   converge (screen output of `./Run.sh`).
 
-![Results: the judged values of Log.txt compared with the reference](figs/result_log.png)
+![Results: the judged values of Log.txt compared with the reference](figs/result_log.webp)
 
 **Figure 3** The judged values of `Log.txt`. (a) Largest depth in the domain, h_max. The dashed line is $`H + 2a`$.
 (b) Largest velocity in the domain, V_max. (c) Largest difference from the reference for each column, Runge included (in
