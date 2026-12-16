@@ -1,10 +1,11 @@
 """1 セル幅の河道と移流項の風上供給元(docs/users_guide/advection_donor.md)の図。
 
 Regenerate only this page with make_guide_figs.py advection_donor.
-模式図(図 1・2)はデータ不要。図 3 の数値は tutorials/chichibu の 200 m 格子(Step 3 の設定)を
-f_advection_donor = 0・0 で dd = dv = 0.0001・3(2026-11-21 までの既定)で回した結果(測線 4 の 1 分値と、30 分ごとの
-分布出力の本川の水位)、図 4 の数値は test/wetbank の Check_wetbank.py の表を写したもので、
-結果ファイルなしで描ける。計算やその検定が変わったら写し直す。
+模式図(図 1・2)はデータ不要。図 3 の数値は tutorials/chichibu の 200 m 格子(Step 3 の設定の地盤高を窪地除去済みに、
+河道の粗度を 0.02 に替えたもの)を、移流項のほかのスイッチを f_advection_bend = 1・f_advection_lateral = 1・
+f_dry_head_cap = 3 にそろえて、f_advection_donor = 0・0 で dd = dv = 0.0001・3 で回した結果(測線 4 の 1 分値と、30 分ごとの
+分布出力の本川の水位。developer.md §110.33)、図 4 の数値は test/wetbank の README の表の新しい組(o0n・o4l0・o4)を
+写したもので、結果ファイルなしで描ける。計算やその検定が変わったら写し直す。
 """
 from _terms import *
 from _schematic import paragraph
@@ -85,30 +86,32 @@ T = {'ja': {
  'notes_a': ['面 c の質量流束 q_c:セル c に入る水の全量(大部分は斜めのリンクから入る本流)',
              '面 c の風上の流速:線 k 上の上流のリンク B → c の流速 u_m(水膜なのでほぼ 0)',
              '0:q_c (u_m − u_e) が本流に大きな減速を掛ける(水のやり取りのない、計算のうえだけのブレーキ)',
-             '3:B は水をほとんど運ばず薄いので中立に扱う(風上値を u_e に寄せる。減速しない)'],
+             '3・4:B は水をほとんど運ばず薄いので中立に扱う(風上値を中立の値に寄せる。減速しない)'],
  'notes_b': ['B は深く、実際に c へ水を運ぶ(浸水した谷底・高水敷。合流する支川も同じ)',
-             '0 も 3 も:遅い水が混ざって本流が減速する(運動量の保存による現実の減速)',
-             '3 の判定は「河道か」ではなく「水を運ぶか・深いか」なので、河道マスクは使わない'],
+             '0 も 3・4 も:遅い水が混ざって本流が減速する(運動量の保存による現実の減速)',
+             '3・4 の判定は「河道か」ではなく「水を運ぶか・深いか」なので、河道マスクは使わない'],
  'legend_c': ['河道のセル', '水膜の乗った河岸のセル', '谷底の水', '乾いた陸', 'エッジ e の検査体積(セル c の中心から n の中心まで)'],
  # 図 2
- 'r_a': '(a) 流向面:線 k の供給元を使う重み w',
+ 'r_a': '(a) 流向面:線 k の供給元を使う重み w₃',
  'r_b': '(b) 側方面:横から入る水の流速に平行なリンクを使う重み',
  'r_x': '$Q_k/Q_{max}$(線 k の供給元が面のセルへ運ぶ流量 / 面のセルへ入る最大のリンクの流量)',
  'r_y': '$h_d/h_c$(供給元の水深 / 面のセルの水深)',
- 'r_use': 'そのまま使う(w ≥ 1。0 と同じ)', 'r_neu': '中立へ寄せる\n(w < 1)',
+ 'r_use': 'そのまま使う(w₃ = 1。0 と同じ)', 'r_neu': '中立へ寄せる\n(w₃ < 1)',
  'r_film': '河岸の水膜\n(秩父の池の入口)',
  'r_valley': '実際に流れ込む谷底・\n合流する支川', 'r_pool': '深い淀み(流入は小さい。\n窪地除去でできた平坦部など)',
- 'r_note_a': 'w = max(Q_k/Q_max, h_d/h_c) / ε(ε = p_adv_donor_eps、既定 0.1)。w ≥ 1 なら線 k の風上値 ū_k をそのまま使い、'
-             'w < 1 なら ū = u_e + w (ū_k − u_e) と検査体積の流速 u_e へ寄せる。w は連続なので、切り替わりの瞬間の跳ねが出ない。'
+ 'r_note_a': 'w₃ = min(1, max(Q_k/Q_max, h_d/h_c) / ε)(ε = p_adv_donor_eps、既定 0.1)。w₃ = 1 なら線 k の風上値 ū_k をそのまま使い、'
+             'w₃ < 1 なら ū = u_e + w₃ (ū_k − u_e) と中立の値 u_e へ寄せる(既定では経路の値。移流項 §4.4.3)。w₃ は連続なので、切り替わりの瞬間の跳ねが出ない。'
              '秩父の池の入口の河岸の水膜は、流量の比が 10⁻⁶、水深の比が 2×10⁻⁴ で、原点のすぐそばにある。',
  'r_bx': '平行なリンクの両端のセルの水深 h / dd', 'r_by': '重み',
- 'r_b0': '0:dd を割った瞬間に 1 → 0', 'r_b3': '3:w = min(1, h/dd)',
- 'r_note_b': 'dd(限界水深。既定 1 mm)以上では 0 と同じ値。dd 以上の水膜が平行なリンクに入るときの側方面の減速は、3 は変えない(f_advection_lateral が扱う。§7)。',
+ 'r_b0': '0:dd を割った瞬間に 1 → 0', 'r_b3': '3・4:min(1, h/dd)',
+ 'r_note_b': 'dd(限界水深。既定 1 mm)以上では 0 と同じ値。dd 以上の水膜が平行なリンクに入るときの側方面の減速は、この重みでは変わらない(f_advection_lateral が扱う。§7)。',
  # 図 3
  'h_a': '(a) 測線 4 のハイドログラフ(秩父 200 m 格子)',
  'h_b': '(b) 池の入口付近の本川の水位(縦断)',
  'h_x': '時間 (min)', 'h_y': '流量 (m³/s)',
- 'h_o0': '0(2026-11-09 までの既定)', 'h_o0dd': '0 で dd = dv = 0.0001(1/10)', 'h_o3': '3(2026-11-21 までの既定)',
+ 'h_o0': '0', 'h_o0dd': '0 で dd = dv = 0.0001(1/10)', 'h_o3': '3',
+ 'h_note': ['どの線も、移流項のほかのスイッチを以前の版の既定の組にそろえた計算:\nf_advection_bend = 1・f_advection_lateral = 1・f_dry_head_cap = 3。',
+            '既定の 4 つの値(4・2・2・4)では、ピークは 6,908 m³/s(140 分)。'],
  'h_jump': '跳ね', 'h_pk3': '6,960 m³/s(142 分)', 'h_pk0': '5,437 m³/s(178 分)',
  'p_x': '本川に沿う距離 (km)', 'p_y': '標高・水位 (m)',
  'p_o0_180': '0、180 分', 'p_o3_180': '3、180 分', 'p_o0_300': '0、300 分', 'p_bed': '河床',
@@ -118,11 +121,11 @@ T = {'ja': {
  'p_note': '窪地除去でできた平坦区間(池)の入口の辺の風上値は、線 k の上流の河岸のセル(池より 27 m 高く、雨の後に 1〜4 mm の水膜が残る)から取られる。',
  # 図 4
  'w_title': 'test/wetbank:雨で濡れた河岸による余分な水深 E(理論値 0)',
- 'w_y': 'E (%)', 'w_o0': '0', 'w_o3l0': '3 と f_advection_lateral = 0', 'w_o3': '3 と f_advection_lateral = 1(2026-11-21 までの既定)', 'w_cells': 'セル', 'w_cell1': 'セル',
- 'w_note': ['格子に斜めの直線水路(ラスタでは階段)の河岸を雨で濡らし、雨の流入による増分を差し引いた余分な水深を測る。',
-            '格子に沿う水路(0°)はどれも 0.2 %。斜めの水路では、0 が 10〜40 %、3 に f_advection_lateral = 0 を組み合わせると 4〜17 %、'
-            '2026-11-21 までの既定の組み合わせ(3 と f_advection_lateral = 1)は −0.4〜3.7 %。',
-            '1 セル幅のまま格子を細かくすると 0 は増える(段が増えるため)。3 だけで残る分の主な原因は側方面で、f_advection_lateral = 1 が外す(§7)。'],
+ 'w_y': 'E (%)', 'w_o0': '0', 'w_o4l0': '4 と f_advection_lateral = 0', 'w_o4': '既定(4・2・2・4)', 'w_cells': 'セル', 'w_cell1': 'セル',
+ 'w_note': ['格子に斜めの直線水路(ラスタでは階段)の河岸を雨で濡らし、雨の流入の分を差し引いた余分な水深を測る。',
+            'どの棒も、f_advection_bend と f_dry_head_cap は既定(2・4)。',
+            '格子に沿う水路(0°)はどれも 0.2 %。斜めの水路では、0 が 10〜51 %、4 と f_advection_lateral = 0 が 2〜13 %、既定が 0.5〜2.0 %。',
+            '1 セル幅のまま格子を細かくすると 0 は増える(段が増えるため)。流向面の規則だけで残る分の主な原因は側方面で、f_advection_lateral が外す(§7)。'],
 }, 'en': {
  'c_a': '(a) A thin film on the bank becomes the donor (artificial braking)',
  'c_b': '(b) Deep valley-floor water actually flows in (physical braking)',
@@ -132,28 +135,30 @@ T = {'ja': {
  'notes_a': ['Mass flux q_c through face c: all the water entering cell c (mostly the main flow through the diagonal link)',
              'Upwind velocity at face c: velocity u_m of the upstream link B → c on line k (a film, so nearly 0)',
              '0: q_c (u_m − u_e) puts a large brake on the main flow (a brake that exists only in the computation; no water is exchanged)',
-             '3: B carries almost no water and is thin, so it is treated as neutral (the upwind value moves to u_e; no braking)'],
+             '3 and 4: B carries almost no water and is thin, so it is treated as neutral (the upwind value moves to the neutral value; no braking)'],
  'notes_b': ['B is deep and really carries water into c (an inundated valley floor or floodplain; a joining tributary is the same)',
-             '0 and 3 alike: slow water mixes in and slows the main flow (physical braking from momentum conservation)',
-             'Option 3 asks "does it carry water / is it deep", not "is it a channel", so no channel mask is used'],
+             '0, 3 and 4 alike: slow water mixes in and slows the main flow (physical braking from momentum conservation)',
+             'Options 3 and 4 ask "does it carry water / is it deep", not "is it a channel", so no channel mask is used'],
  'legend_c': ['channel cell', 'bank cell with a film', 'valley water', 'dry land', 'control volume of edge e (from the centre of c to that of n)'],
- 'r_a': '(a) Flow-direction face: weight w of the line-k donor',
+ 'r_a': '(a) Flow-direction face: weight w₃ of the line-k donor',
  'r_b': '(b) Lateral face: weight of the parallel link',
  'r_x': '$Q_k/Q_{max}$ (flow the donor on line k carries into the face cell / largest link inflow)',
  'r_y': '$h_d/h_c$ (donor depth / face-cell depth)',
- 'r_use': 'use as is (w ≥ 1; same as 0)', 'r_neu': 'move to neutral\n(w < 1)',
+ 'r_use': 'use as is (w₃ = 1; same as 0)', 'r_neu': 'move to neutral\n(w₃ < 1)',
  'r_film': 'film on a bank\n(Chichibu pond)',
  'r_valley': 'valley floor\nflowing in;\njoining tributary', 'r_pool': 'deep still water (small inflow;\ne.g. flats left by pit filling)',
- 'r_note_a': 'w = max(Q_k/Q_max, h_d/h_c) / ε (ε = p_adv_donor_eps, default 0.1). For w ≥ 1 the upwind value ū_k on line k is used as is; '
-             'for w < 1 it moves towards the control-volume velocity u_e: ū = u_e + w (ū_k − u_e). w is continuous, so no jump appears at the switch. '
+ 'r_note_a': 'w₃ = min(1, max(Q_k/Q_max, h_d/h_c) / ε) (ε = p_adv_donor_eps, default 0.1). For w₃ = 1 the upwind value ū_k on line k is used as is; '
+             'for w₃ < 1 it moves towards the neutral value u_e: ū = u_e + w₃ (ū_k − u_e) (by default the path value; advection §4.4.3). w₃ is continuous, so no jump appears at the switch. '
              'The film on the bank at the Chichibu pond entrance has a flow ratio of 10⁻⁶ and a depth ratio of 2×10⁻⁴, right next to the origin.',
  'r_bx': 'depth h of the cells at both ends of the parallel link / dd', 'r_by': 'weight',
- 'r_b0': '0: 1 → 0 when h drops below dd', 'r_b3': '3: w = min(1, h/dd)',
- 'r_note_b': 'At or above dd (threshold depth, default 1 mm) the value is the same as 0. The lateral-face braking by films of dd or more on the parallel link is not changed by 3 (f_advection_lateral handles it; §7).',
+ 'r_b0': '0: 1 → 0 when h drops below dd', 'r_b3': '3 and 4: min(1, h/dd)',
+ 'r_note_b': 'At or above dd (threshold depth, default 1 mm) the value is the same as 0. The lateral-face braking by films of dd or more on the parallel link is not changed by this weight (f_advection_lateral handles it; §7).',
  'h_a': '(a) Hydrograph at transect 4 (Chichibu, 200 m grid)',
  'h_b': '(b) Water level along the main river near the pond entrance',
  'h_x': 'time (min)', 'h_y': 'discharge (m³/s)',
- 'h_o0': '0 (default until 2026-11-09)', 'h_o0dd': '0 with dd = dv = 0.0001 (1/10)', 'h_o3': '3 (default until 2026-11-21)',
+ 'h_o0': '0', 'h_o0dd': '0 with dd = dv = 0.0001 (1/10)', 'h_o3': '3',
+ 'h_note': ['All lines use f_advection_bend = 1, f_advection_lateral = 1 and f_dry_head_cap = 3 for the other switches of the advection term (the default set of earlier versions).',
+            'With the four values of the default (4, 2, 2, 4) the peak is 6,908 m³/s (140 min).'],
  'h_jump': 'jump', 'h_pk3': '6,960 m³/s (142 min)', 'h_pk0': '5,437 m³/s (178 min)',
  'p_x': 'distance along the main river (km)', 'p_y': 'elevation, water level (m)',
  'p_o0_180': '0, 180 min', 'p_o3_180': '3, 180 min', 'p_o0_300': '0, 300 min', 'p_bed': 'bed',
@@ -162,11 +167,11 @@ T = {'ja': {
  'p_pond': 'flat reach (pond)', 'p_edge': 'pond-entrance edge', 'p_t4': 'transect 4',
  'p_note': 'The upwind value at the entrance edge of the flat reach (pond) left by pit filling is taken from the upstream bank cell on line k (27 m above the pond, keeping a 1-4 mm film after the rain).',
  'w_title': 'test/wetbank: extra depth E caused by rain-wetted banks (theory: 0)',
- 'w_y': 'E (%)', 'w_o0': '0', 'w_o3l0': '3 with f_advection_lateral = 0', 'w_o3': '3 with f_advection_lateral = 1 (default until 2026-11-21)', 'w_cells': 'cells', 'w_cell1': 'cell',
+ 'w_y': 'E (%)', 'w_o0': '0', 'w_o4l0': '4 with f_advection_lateral = 0', 'w_o4': 'default (4, 2, 2, 4)', 'w_cells': 'cells', 'w_cell1': 'cell',
  'w_note': ['A straight channel oblique to the grid (a staircase on the raster) with banks wetted by rain; the extra depth after removing the rise due to the rain inflow.',
-            'Grid-aligned channel (0°): 0.2 % for all three. Oblique channels: 10-40 % with 0, 4-17 % with 3 combined with f_advection_lateral = 0, '
-            'and -0.4 to 3.7 % with the default combination until 2026-11-21 (3 with f_advection_lateral = 1).',
-            'Refining the grid with the channel kept one cell wide increases E for 0 (more steps). What remains with 3 alone comes mainly from the lateral faces, which f_advection_lateral = 1 removes (§7).'],
+            'All bars use f_advection_bend = 2 and f_dry_head_cap = 4 (the defaults).',
+            'Grid-aligned channel (0°): 0.2 % for all three. Oblique channels: 10-51 % with 0, 2-13 % with 4 combined with f_advection_lateral = 0, and 0.5-2.0 % with the default.',
+            'Refining the grid with the channel kept one cell wide increases E for 0 (more steps). What remains with the flow-direction rule alone comes mainly from the lateral faces, which f_advection_lateral removes (§7).'],
 }}
 
 
@@ -276,7 +281,7 @@ def build_rule(lang):
     ax.imshow(W, origin='lower', extent=(0, top, 0, top), cmap=cmap, vmin=0, vmax=1, aspect='auto', zorder=0)
     ax.contour(X, Y, W, levels=[.25, .5, .75], colors=[MUTED], linewidths=.6, linestyles=':')
     for lv in (.25, .5, .75):
-        ax.text(.0015, lv * eps + .0012, f'w = {lv:g}', fontsize=7.3, color=MUTED, va='bottom')
+        ax.text(.0015, lv * eps + .0012, f'w₃ = {lv:g}', fontsize=7.3, color=MUTED, va='bottom')
     ax.plot([0, eps, eps], [eps, eps, 0], color=BLUE, lw=1.8)
     ax.text(.15, .15, t['r_use'], fontsize=10, color=BLUE, ha='center', va='center')
     ax.text(.062, .089, t['r_neu'], fontsize=9.5, color=INK, ha='center', va='center')
@@ -350,18 +355,21 @@ def build_chichibu(lang):
     ax.set(xlim=(xs[0] - .05, xs[-1] + .05), ylim=(138, 156))
     ax.set_xlabel(t['p_x'], fontsize=9); ax.set_ylabel(t['p_y'], fontsize=9)
     ax.legend(loc='upper right', fontsize=8.6, frameon=False)
+    ya = 646
+    for s in t['h_note']:
+        ya = paragraph(base, 110, ya, s, 760, 9.2, MUTED) + 12
     y = 646
     for s, col in [(t['p_step'], ORANGE), (t['p_gone'], ORANGE), (t['p_note'], MUTED)]:
         y = paragraph(base, 960, y, s, 792, 9.2, col) + 12
-    fit_height(fig, base, max(y, 640) + 24)
+    fit_height(fig, base, max(y, ya, 640) + 24)
     return fig
 
 
 # ------------------------------------------------------------------ 図 4: test/wetbank
-# 列: 向き、格子幅、河道のセル数、E(0)、E(3 と f_advection_lateral = 0)、E(3 と f_advection_lateral = 1 = 2026-11-21 までの既定)
-WB = [('0°', '50 m', 1, .2, .2, .2), ('10°', '50 m', 1, 12.5, 7.4, -.2), ('22.5°', '50 m', 1, 32.7, 10.2, 1.4),
-      ('30°', '50 m', 1, 38.9, 17.2, 3.7), ('45°', '50 m', 1, 9.6, 8.6, 2.4), ('22.5°', '100 m', 1, 23.9, 10.3, 2.3),
-      ('22.5°', '25 m', 1, 39.6, 4.3, -.4), ('22.5°', '50 m', 2, 18.9, 8.4, 1.4), ('22.5°', '25 m', 4, 12.3, 6.6, .8)]
+# 列: 向き、格子幅、河道のセル数、E(o0n = 0・2・0・4)、E(o4l0 = 4・2・0・4)、E(o4 = 4・2・2・4 = 既定)。test/wetbank の README の表
+WB = [('0°', '50 m', 1, .2, .2, .2), ('10°', '50 m', 1, 11.1, 2.0, .7), ('22.5°', '50 m', 1, 31.8, 9.1, .5),
+      ('30°', '50 m', 1, 29.5, 10.9, .6), ('45°', '50 m', 1, 9.6, 8.6, 2.0), ('22.5°', '100 m', 1, 19.9, 6.2, .7),
+      ('22.5°', '25 m', 1, 50.9, 13.3, .7), ('22.5°', '50 m', 2, 17.3, 8.6, 1.0), ('22.5°', '25 m', 4, 11.3, 6.9, .6)]
 
 
 def build_wetbank(lang):
@@ -369,7 +377,7 @@ def build_wetbank(lang):
     text(base, 48, 32, t['w_title'], 12.5, weight='bold')
     ax = plot_axes(fig, 110, 96, 1080, 440)
     xs = np.arange(len(WB))
-    for k, (dx, col, key) in enumerate(((-.27, ORANGE, 'w_o0'), (0, BLUE, 'w_o3l0'), (.27, GREEN, 'w_o3'))):
+    for k, (dx, col, key) in enumerate(((-.27, ORANGE, 'w_o0'), (0, BLUE, 'w_o4l0'), (.27, GREEN, 'w_o4'))):
         ax.bar(xs + dx, [r[3 + k] for r in WB], .25, color=col, label=t[key])
         for x, r in zip(xs, WB):
             ax.text(x + dx, max(r[3 + k], 0) + .8, f'{r[3 + k]:g}'.replace('-', '−'), fontsize=7.4, ha='center', color=INK)
@@ -377,7 +385,7 @@ def build_wetbank(lang):
     ax.set_xticks(xs)
     ax.set_xticklabels([f'{a}\n{b}\n{n} {t["w_cell1" if n == 1 else "w_cells"]}' for a, b, n, _, _, _ in WB], fontsize=8.6)
     ax.axvline(4.5, color=RULE, lw=1)
-    ax.set(ylim=(-3, 45)); ax.set_ylabel(t['w_y'], fontsize=9)
+    ax.set(ylim=(-3, 56)); ax.set_ylabel(t['w_y'], fontsize=9)
     ax.legend(loc='lower left', bbox_to_anchor=(0.0, 1.0), ncol=3, fontsize=9, frameon=False, borderaxespad=.3, columnspacing=1.8)
     y = 120
     for s in t['w_note']:

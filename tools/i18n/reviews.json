@@ -131,11 +131,11 @@
     {
       "source": "docs/users_guide/advection_donor.md",
       "target": "docs/en/users_guide/advection_donor.md",
-      "source_sha256": "afa0c76ba2e1627d32aea3be54945ecaa8dac72b362d1a5113c48e07dce1bfdc",
-      "target_sha256": "6f63b65b34c0f6cf92d2812e434e5b69af462ed9143be6063a5b172a2a0fd1a0",
-      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
+      "source_sha256": "d5d55b52e903b976497c4f85bcefdb8287dc9e4064625cde9db7a41c32770f30",
+      "target_sha256": "4a69278d6afab3f1c664d74c322830ffb5ed5ddf8f04e52db6f01d1d68794b5a",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese page and its English mirror section by section: every number, link, heading, table row and figure reference matched)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/bedmotion.md",
