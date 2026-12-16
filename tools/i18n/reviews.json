@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "e6eef0f43101132e1b90b3f1f184988eb7c2894c7651534d4af16ff33f2f14db",
-      "target_sha256": "8bc561cf7d7a6b0de0b0e22c5d9906ddd3e1b80c05d8fcde30bb709e8e8cf891",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "54d095a6da437998e8428d8fd7423382e5e4586778627da6c0669614f0696fc2",
+      "target_sha256": "aa3e2958e9109cf9d86442ec3c3150dd1a124a58d65c6d14236ad0a1ce1a2db5",
+      "reviewer": "Claude (Claude Code session; compared the six inserted figures and their numbered captions (figures 1-7) in the Japanese page and the English mirror pairwise: positions, panel letters, parameter names, values, links and anchors matched; the English figure terms follow the English page, e.g. emergency release)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/swflow.md",
