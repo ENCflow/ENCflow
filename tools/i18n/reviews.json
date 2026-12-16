@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "c81c8a0e56c76a8f2be28190091b077f16c828cd81135fd8890afa91caf0b74b",
-      "target_sha256": "40ed36e675fd214b8f6530ef77adba51c8cdc20d9a86a509dcd35beb6d0fcfa4",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "876021d8f1fe2e156b36ebd88450832e5f65f656ed6112fd675d492637d7d128",
+      "target_sha256": "c0b7a2535e095697603a50e2953abc31e5663c4f0b8b3582bb47d71784af1754",
+      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -365,9 +365,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "865afce1ab1e8e870f9d39bb4dcb1dcb9d1ed478a37d6e86766ab5e2ebf8b5bc",
-      "target_sha256": "03b6982d5ff0c2838ea2eb22552149566e06166c7964a94bd328ef733f510683",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "c8611495d6e548a003f6c50e2d4560814bc586d8d6b7127f6aed4a33dfe6c424",
+      "target_sha256": "09419509b902302bd04775539811fb70abab0e91be36fd77bd2591c9cc331a96",
+      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "1d4a24bc9e73e91a70846008368f0157a1cc3e8ec3ee73d3c9b0a66c8996d616",
-      "target_sha256": "ed525b50a118c3836855950fb40f0375dfacaeda6eec10c819c3c5b99d8f30dd",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "96a42a69b3add4ce635a087cfc32e30cb51bd74a98a5393e8fce51bfd32a94ea",
+      "target_sha256": "cae99092ec090dfd5ececbae3a08ec96c8bfae4c71a418823bd6691f425b65ca",
+      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/wq.md",

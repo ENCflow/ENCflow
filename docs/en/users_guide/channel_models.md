@@ -125,9 +125,11 @@ summed up in [Channels](channel.md#subgrid-channel-width).
   handled by the width model; a double correction blows up
   (developer.md §68.38). Do not combine natural banks with f_opening_dynamic = 0,
   which makes the velocity of channels narrower than the cell too small.
-  The former automatic zero-height levee was dropped: on natural banks
-  whose hillslope is above the crest its weir overflow became a drop flow
-  and diverged.
+  A width without a specified levee gets no automatic zero-height levee
+  (a wall whose crest is the ground of the floodplain): on natural banks
+  whose hillslope is above the crest, its weir overflow becomes a drop flow
+  and diverges (for the difference from earlier versions and the settings
+  that place a zero-height levee, see §7).
 - **Cells of extremely small width.** Giving the width from the covered
   fraction of a channel polygon or a high-resolution mask produces cells that
   the channel edge only grazes at a corner (slivers a few metres wide). The
@@ -344,16 +346,19 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 ## 7. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
-results run earlier, the main changes in the channel chapter are listed (newest first). Changes to the advection term
+results run earlier, the main changes in the channel chapter are listed (newest first). "Settings that reproduce earlier
+results" state the defaults before that date explicitly; changes with an empty cell cannot be undone by settings.
+Changes to the advection term
 that concern channels (`f_advection_lateral` and others) are in the table of §9 of the
 [advection term](advection.md), and changes to the transfer of blocked openings (`f_opening_dynamic`) in the table of
 §11 of the [passage-width adjustment](passage_width.md). The development record (developer.md) is in Japanese.
 
-| Date | What changed | Effect on the results | Development record |
-|---|---|---|---|
-| 2026-11-04 | In cells with a section shape σ, the water exchanged with processes outside the shallow-water flow (infiltration and seepage of groundwater, the conduit layer, pore water of landform change, melt water of snow and glaciers, etc.) is handled as volume (§3) | Runs that combine a section shape with groundwater, the conduit layer, landform change, snowmelt and the like. Before, seepage and melt raised the surface volume by only $`\sigma(h)`$ times the water and the rest was lost, and infiltration handed the ground $`1/(m+1)`$ of the volume removed | §26.2 |
-| 2026-11-03 | In channel-width cells, water moved from the subsurface to the surface is converted to depth on the plane of the channel (1/wfrac times; [subgrid channel width in the chapter](channel.md#subgrid-channel-width)) | Runs that combine a channel width with groundwater, the fresh/salt two-layer model, landform change or the conduit layer. Before, the volume released to the surface shrank to wfrac times and the rest was lost, and the concentration of spring water looked 1/wfrac times higher (in the closed valley of test/gwwidth, the total water after the rain went from 50.8 mm to 22.1 mm in 6 hours) | §26.1 |
-| 2026-10-04 | The face flux of a section shape σ is based on the cross-sectional area ($`u\,v_h`$), and the conveyance width is no longer multiplied by σ(h) (§2, §3) | Runs with a section shape. Before, the conveyance was overestimated by a factor of (m + 1) relative to the storage (1.5 for m = 0.5), and runs could diverge at drops and free outflow | §68.28 |
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-04 | In cells with a section shape σ, the water exchanged with processes outside the shallow-water flow (infiltration and seepage of groundwater, the conduit layer, pore water of landform change, melt water of snow and glaciers, etc.) is handled as volume (§3) | Runs that combine a section shape with groundwater, the conduit layer, landform change, snowmelt and the like. Before, seepage and melt raised the surface volume by only $`\sigma(h)`$ times the water and the rest was lost, and infiltration handed the ground $`1/(m+1)`$ of the volume removed | | §26.2 |
+| 2026-11-03 | In channel-width cells, water moved from the subsurface to the surface is converted to depth on the plane of the channel (1/wfrac times; [subgrid channel width in the chapter](channel.md#subgrid-channel-width)) | Runs that combine a channel width with groundwater, the fresh/salt two-layer model, landform change or the conduit layer. Before, the volume released to the surface shrank to wfrac times and the rest was lost, and the concentration of spring water looked 1/wfrac times higher (in the closed valley of test/gwwidth, the total water after the rain went from 50.8 mm to 22.1 mm in 6 hours) | | §26.1 |
+| 2026-10-04 | The face flux of a section shape σ is based on the cross-sectional area ($`u\,v_h`$), and the conveyance width is no longer multiplied by σ(h) (§2, §3) | Runs with a section shape. Before, the conveyance was overestimated by a factor of (m + 1) relative to the storage (1.5 for m = 0.5), and runs could diverge at drops and free outflow | | §68.28 |
+| 2026-10-03 | A subgrid channel width (`fn_width`) without a specified levee (`fn_bank`, `bank0`) has no wall (natural banks; §2) | Runs that use a channel width without a levee. Before, a zero-height levee (a wall whose crest is the ground of the floodplain) was placed automatically, so on natural banks whose hillslope is above the crest its weir overflow became a drop flow and could diverge (within 1–2 hours in trial runs of Chichibu) | `bank0 = 0`, `f_bank_datum = 1` | §68.24 |
 
 The § numbers of the development record are sections of docs/developer.md.
 
