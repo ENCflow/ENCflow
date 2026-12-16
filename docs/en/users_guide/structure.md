@@ -51,7 +51,7 @@ concentration of the lake pool (the dam section of [water quality](wq.md)).
 
 ![The four structure types (pump, culvert, diversion, dam/lake)](../../figs/structure_types_en.svg)
 
-Schematic of the four types. (a) A drainage pump forces water from the intake cells to the outlet cells (or out of the domain) by its operation rule Q; (b) a culvert is a B x D box through an embankment, passing flow in either direction by the head difference; (c) a diversion withdraws one-way and passively from the intake cells to outside (or to receiving cells); (d) a dam/lake captures all water arriving at its lake cells, stores it as V(H), and releases to the outlet cells by the operation mode (the extra outlet dam_lake and the groundwater-head forcing dam_gw are also shown).
+**Figure 1:** Schematic of the four types. (a) A drainage pump forces water from the intake cells to the outlet cells (or out of the domain) by its operation rule Q; (b) a culvert is a B x D box through an embankment, passing flow in either direction by the head difference; (c) a diversion withdraws one-way and passively from the intake cells to outside (or to receiving cells); (d) a dam/lake captures all water arriving at its lake cells, stores it as V(H), and releases to the outlet cells by the operation mode (the extra outlet dam_lake and the groundwater-head forcing dam_gw are also shown).
 
 **Common format rules**: structures are identified by a number n per
 type, and parameters are given as `name(n)` (one value per structure)
@@ -134,6 +134,18 @@ discharging to the sea.
   drainage out of the domain work as usual. Drainage from a head below the
   tide level cannot be discharged by a gravity outfall (fn_gwc_outfall in
   gwflow.md), so combine it with this feature.
+
+![How the rule polylines are read: the pump_rule example of a pump, threshold and two-stage operation, and the gate-opening rule culv_gate_rule of a culvert](../../figs/structure_rules_en.svg)
+
+**Figure 2:** How the operating-rule polylines are read (schematic). (a) `pump_rule` of pump 1 in the example above.
+Between the points the value is interpolated linearly, and below the first point and above the last point the end
+values are kept. Unless the discharge of the first point is 0, the pump keeps pumping at low levels. (b) Threshold
+and two-stage operation are written as steep ramps between two close points. (c) An example of `culv_gate_rule` for
+the [sluice pipes and sluice gates](#culverts-list_struct_culvert) of the next section (the gate closes as the
+river-side level rises). `div_rule` of diversions and `dam_hq_rule` of dams are read the same way, and the reference
+values in the first column must increase (two points with the same value stop the run at initialisation with an
+error). A rule depends only on the current reference value, so operation with separate start and stop levels
+(hysteresis) cannot be represented.
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -313,6 +325,16 @@ through a diagonal link whose both ends are outside the set. Specify
 capture lines **4-neighbor connected** (no diagonal-only corners); the
 program does not check this -- it is the user's responsibility.
 
+![Specifying the lake surface (capture set): a 4-connected capture line, a line connected only diagonally, and the lake-number raster fn_dam_map](../../figs/structure_capture_en.svg)
+
+**Figure 3:** Specifying the lake surface (capture set) (schematic). (a) With a capture line forming a 4-connected
+staircase, every diagonal link runs into a capture cell. (b) With a line connected only diagonally, water passes
+uncaptured through the diagonal links that join the cells on the two sides of the line (the same as the
+one-cell-thick diagonal wall in [Eight and four neighbours](connectivity.md#5-the-flip-side-of-the-8-neighbourhood-and-its-limits)).
+(c) In `fn_dam_map`, the cells of value n are the surface of structure n; painting the same number on separate water
+bodies makes a lake group that shares one level. Water arriving in a capture cell goes entirely into the lake storage
+every step, and the flow on the lake surface is not solved.
+
 ```
 &list_struct_dam
   fn_dam_map = "lake_map.txt"       ! lake-number raster (used by lake 2)
@@ -362,6 +384,15 @@ constant shift that places "the floor below which release cannot draw"
 -- so for a lake of unknown depth, **any value safely below the normal
 level (e.g. normal level - 5 m) suffices** (the result is insensitive
 to it as long as the floor is not hit).
+
+![Level bands of a dam or lake (surcharge level, emergency-release start, restricted level, minimum level, dead storage) and the ramp of the emergency release](../../figs/structure_levels_en.svg)
+
+**Figure 4:** Level bands and the emergency release. (a) Schematic long section of a lake. How the release is set
+changes from band to band. The restricted level `dam_hlim` is the floor of the
+[operating rules from practice](#operating-rules-from-practice-modes-1-and-2). (b) Release against storage for an
+inflow of 1000 m³/s (formula values). In modes 1 and 2, the release approaches the inflow linearly from the rule value
+while the storage goes from the emergency-release start to the surcharge level. It is proportional to the storage,
+so with a curved HV relation it is not linear in the level. Modes 3 to 6 have no emergency release.
 
 - **Emergency release** (modes 1, 2): when the storage level exceeds
   `dam_tadashigaki` (default = minimum + 0.9 x (surcharge - minimum)),
@@ -424,6 +455,16 @@ are represented in a form that keeps no past state (no history).
   dam_hlim(1) = 345.0
   dam_h_init(1) = 345.0
 ```
+
+![Inflow against release for the constant-release method and the constant-rate constant-release method, and the release and storage when the formula is applied to a triangular inflow](../../figs/structure_release_en.svg)
+
+**Figure 5:** Release under the operating rules from practice. (a)(b) Inflow against release (formula values; mode 2
+uses the settings of the example above). The solid line is the release above the floor and the dashed line the
+release on the floor. While the inflow exceeds the rule value, the difference is stored; when the inflow falls below
+it, the release above the floor stays at that value and brings the reservoir back to the floor. (c) The formula of
+(b) applied to a triangular inflow (peak 900 m³/s); this is not an ENCflow result. After the peak the release keeps
+following the formula and decreases, so more water than under the real rule, which releases a constant after the
+peak, is stored by the shaded amount (the first item of "What it cannot do" below).
 
 **What it cannot do (limits)**
 
@@ -665,7 +706,7 @@ stairs (Takahashi et al. 1990 and others; [explanation](hydraulics.md#2-culverts
 
 ![Floors placed side by side on one grid and the stair weirs](../../../test/floors/en/figs/floors.png)
 
-The figure is from the verification case [test/floors](../../../test/floors/en/README.md).
+**Figure 6:** The figure is from the verification case [test/floors](../../../test/floors/en/README.md).
 (a) is one grid holding the ground, the first basement and the second basement side by side;
 water passes only through the stairs (arrows). (b) is the volume on each floor, (c) the ratio of
 the discharge through the stairs to Honma's formula, and (d) the relative difference of the floor
@@ -782,12 +823,15 @@ one water surface, so the crossing cells are given to one river (the river on th
 river through the culvert) moves its water from the cell A just before the crossing to the cell B just after it,
 without passing the cells in between (developer.md §161).
 
-```
-        river passing under (upstream)          river passing under (downstream)
-  ■ ■ ■ ■ [A] □ ║ river on the grid ║ □ [B] ■ ■ ■ ■
-             │   (flows on the grid)    ↑
-             └────── culvert A→B ───────┘      □ = non-channel cells (embankment, levee)
-```
+![Layouts of rivers crossing at different levels: the correct layout, a wrong layout with direct contact, and a wrong layout with corner contact](../../figs/structure_crossing_en.svg)
+
+**Figure 7:** Layouts of rivers crossing at different levels (schematic). (a) Correct layout: A and B are placed at the
+two ends of the gap in river Y, which passes under, and separator cells that are not channel cells lie between them
+and river X, which holds the crossing. The culvert moves water from A to B without passing the cells in between.
+(b) When A and B touch X directly, the two rivers are connected, because no wall stands on an edge between two
+channel cells (the wrong layout touch of [test/crossing](../../../test/crossing/en/README.md)). (c) Where the rivers
+cross obliquely, a separator of one cell per column still lets A and B touch X at a corner, and the diagonal links mix
+the water. Layouts that touch only at corners are not covered by the test.
 
 **Which river goes on the grid**: the crossing cells belong to the river whose flow you want the grid to solve
 (usually the larger river, or the river whose flooding you want to see). The other river goes through the culvert.
@@ -829,7 +873,7 @@ that fills half the level difference between A and B, which prevents back-and-fo
 - **Keep the two rivers apart on the grid**: the virtual levee walls of [Channels](channel.md) stand only between
   channel cells and non-channel cells, never on the edges between two channel cells. Put at least one non-channel
   cell between A or B and the cells of the crossing river. The ENC grid exchanges water with diagonal neighbors too,
-  so **they must not touch diagonally either**. Make the ground elevation or the levee height (`fn_bank`, `bank0`) of
+  so **they must not touch diagonally either** (Figure 7 (c)). Make the ground elevation or the levee height (`fn_bank`, `bank0`) of
   the cells in between well above the expected water levels. The same applies when the rivers are represented by the
   terrain (DEM) without the channel model: the ground elevation of the cells in between separates the two rivers.
 - **Put A and B at the two ends of the gap in the river passing under**: A is the dead-end cell on the upstream side,
