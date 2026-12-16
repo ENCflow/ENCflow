@@ -205,6 +205,18 @@ complete in-run measurement CSV. For a time series, measure each
 distribution separately and associate the results with the original output
 times.
 
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the measurements are listed (newest first). The development record
+(developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-10-04 | The discharge of a transect given by cell indices (`flxytype = 0`) on the ENC grid is the signed sum of the flows on the eight-direction edges that cross the boundary on the positive short-axis side of the selected cells ([Cell indices](#cell-indices-flxytype0)) | Transect outputs (discharge and load flux) of ENC runs with transects given by cell indices (the flow itself does not change). Before, they were integrated on a face through the cell centres, as STG still does, and a transect crossing a one-cell-wide diagonal channel as an oblique staircase read twice the discharge (in the diagonal channel of test/bendloss with a discharge of 28.28, the perpendicular staircase transect read 56.56; now 28.280). On the transects of test/chichibu, the peaks differ by −0.06 to +0.15 % and the instantaneous values on the rise by up to 1.3 %. Transects with real coordinates (`flxytype = 1`), STG, and the maximum depth and velocity of the transects do not change | §24.2 |
+
+The § numbers of the development record are sections of docs/developer.md.
+
 ## References
 
 Probes record the cell values as they are, and a flux line on the ENC grid sums the edge flows

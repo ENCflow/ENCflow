@@ -381,6 +381,9 @@ with results run earlier (newest first). The development record (developer.md) i
 | 2026-11-05 | the default of salt_diagratio changed from 2/(2+√2) to 1/3 (the same as gw_diagratio) | the diagonal partitioning | §98 |
 | 2026-10-30 | the reallocation of diagonal passage widths blocked at the edge of the domain (f_gw_opening = 1) became the default | the conductance of aquifers along walls (the salt zone uses the same table) | §16.6 |
 | 2026-10-29 | the salt zone is evaluated on the same state and with the same composition as the total; the cap of the river-bed exchange capacity; the sill of the gravity current | salt water was disappearing at seepage faces (16 % in 2 hours in a schematic experiment); salt water crossed levees | §47.6–§47.8 |
+| 2026-10-22 | the tide is set before the surface salt water at initialization (the initial salt layer of sea cells is the depth of the tide) | the first step of runs combining a sea with surface salt water (`f_salt_surf = 1`). Before, the salt layer of sea cells kept the depth of the initial condition, and the water entering from the sea in the first step had too small a fraction of salt water (in test/tide with salt water added, the sea cells of the initial output Hss0000 were 0.5; now 1.0, the same as the depth of the tide) | §47.4 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
