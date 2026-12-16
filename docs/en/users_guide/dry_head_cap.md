@@ -44,7 +44,7 @@ numerical experiments (for developers) are in docs/developer.md §68.16 (1),
 The pressure term stops water from climbing onto ground above the water
 surface, but where the advection term wins, water can leak over at bore
 fronts and in incised channels. `f_dry_head_cap` caps the edge depth toward
-high ground by the energy head and prevents it.
+high ground by the energy head and prevents it (Figure 1(a) in §3).
 
 1, 2 and 3 are all ENCflow's own rules built on the Bernoulli relation "water
 does not climb onto ground above its energy head". $`\sigma`$ of 3 (§3) is the
@@ -91,6 +91,10 @@ with the following symbols.
 - $`h_\mathrm{harm}`$: the harmonic mean of the depths on both sides.
 - $`w = \min(\max(\sigma/h_r, 0), 1)`$ ($`h_r`$ is the depth of the receiver).
 
+![The cap on the edge depth of a climbing edge](../../figs/dry_head_cap_rule_en.svg)
+
+**Figure 1:** The cap on the edge depth of a climbing edge (values 3 and 4). (a) Section across an edge from the sender s to the receiver r on higher ground. Without the cap, the edge depth is the mean of the depths on both sides (grey hatching), and when the edge velocity points toward r it carries water even though the water level $`\eta_s`$ is below the ground of r. The cap limits the edge depth to the part of the sender's energy head $`\eta_s + v_h`$ above the receiver's ground $`z_r`$, that is, to $`\sigma + v_h`$ (orange). (b) Besides the velocity $`u_n`$ of this edge, the velocity head $`v_h`$ counts the part $`v_a`$ of the flow entering the sender along the same line. Its speed $`u_a`$ is the unit-width discharge $`q_a`$ of the edge one step upstream divided by the depth $`h_s`$ of the sender. (c) The upper limit against the sender's water level when the receiver is dry (schematic). With 3 and 4 it rises continuously from the moment the energy head reaches the ground ($`\sigma = -v_a`$). With 1 and 2 the velocity of a closed edge returns to 0 every step, so where the edge opens is set by the velocity the edge gains in one step and depends on the time step (band); once open, the velocity grows and water enters at once (for the actual computation, see the result figure of [test/bankspill](../../../test/bankspill/en/README.md)). (d) Specific energy against depth at the same discharge. The velocity head is the horizontal distance from the line of zero velocity head to the curve. For a subcritical sender $`v_a = u_a^2/2g`$; for a supercritical sender, only the part of the actual velocity head up to the specific energy of the critical flow, $`\tfrac{3}{2}h_c`$, is counted (§4).
+
 **Why the velocity head of the entering flow.** 1 and 2 take the velocity head
 from the velocity of the edge itself, but the velocity of an edge closed by
 the cap is reset to 0 every step, so whether the edge opens depends on the
@@ -98,7 +102,7 @@ time step, and water enters all at once at the moment it opens (the steps of
 examples 1 and 2 in §5.2). 3 uses the velocity head of the entering flow, which has
 a value even while the edge is closed, so water starts to enter thinly when
 the energy head of the sender reaches the bed of the receiver and increases
-continuously with the water level. There is no transition (§5.2). For a bank
+continuously with the water level (Figure 1(c)). There is no transition (§5.2). For a bank
 pocket directly ahead of the flow, the difference in the water level at the
 onset of spilling between time steps of 6 s and 1.5 s is 0.001 m against
 0.14 m with 2, and the rise of the depth in the minute of opening is 0.08 m
@@ -124,7 +128,7 @@ as with 2, water does not climb onto a bank above the water level
   supercritical flow (a Froude number above 1) meets a high cell head-on, for
   example at a bend just below a drop, the entering flow is counted not by its
   velocity head itself but by the specific energy of the critical flow of the
-  same discharge (which is determined by the discharge alone and is smaller
+  same discharge (Figure 1(d); it is determined by the discharge alone and is smaller
   than the actual specific energy; the height to which a supercritical flow
   runs up a bank directly ahead is counted on the low side). The velocity head
   is not counted as it is because the "speed of the entering flow" is taken as
@@ -160,7 +164,7 @@ discharge of an edge is per passage width of that link, so on a diagonal link
 of a one-cell-wide channel oblique to the grid (passage width 0.707 times the
 grid spacing; [ENC grid and time integration](encgrid.md)) it is 1.41 times
 the velocity of the channel. 3 counts this as it is in the velocity head, so
-in a staircase channel (east and northeast links alternating) the run-up
+in a staircase channel (east and northeast links alternating; Figure 2) the run-up
 height onto a bank cell lying ahead of a diagonal link (on the extension of
 its line) is counted twice. When 2,000 m³/s flows through a staircase channel
 whose banks are 10 m above the bed, a flow with a depth of 6.6 m and a
@@ -185,8 +189,13 @@ two are the same value and nothing changes from 3. In a cell of a staircase
 (entered through a diagonal link and left through an axis link) the mean
 velocity of the cell points in the actual direction of the channel (26.6°),
 and its component along the diagonal is 1.06 times the velocity of the
-channel. The 2,000 m³/s of `zs` above becomes 6.60 m (the same as with walls
+channel (the velocity head is 1.125 times, 2.1 m, and does not reach the
+bank). The 2,000 m³/s of `zs` above becomes 6.60 m (the same as with walls
 only). The treatment is original to ENCflow (developer.md §112.11 and §113).
+
+![How value 4 caps the speed of the entering flow in a staircase channel](../../figs/dry_head_cap_stair_en.svg)
+
+**Figure 2:** How value 4 caps the speed of the entering flow in a one-cell-wide staircase channel oblique to the grid (configuration `zs` of [test/stairbank](../../../test/stairbank/en/README.md), 2,000 m³/s). (a) A channel whose links alternate between east (axis) and northeast (diagonal), with bank cells (bed + 10 m) among its eight neighbours. The sender s is a cell entered through a diagonal link and left through an axis link; the receiver r is the bank cell on the extension of the incoming diagonal link (further along its line). (b) Speeds at s. The passage width of the diagonal link is 0.707 times the grid spacing, so its unit-width discharge divided by the depth is 1.41 times the channel velocity U (the velocity of the axis link): the $`u_a`$ of 3. The mean velocity of the cell is $`(M, N)/h_s = (U,\ U/2)`$, pointing in the actual direction of the channel (26.6°), and its diagonal component is 1.06U: the value at which 4 caps $`u_a`$. (c) Section along the line. The flow 6.6 m deep has a velocity head of 1.9 m, but 3 counts 3.7 m, so the energy head is above the bank and water gets onto the bank before the water level reaches it. Value 4 counts 2.1 m and the edge stays closed.
 
 Use 4 together with `f_advection_donor = 4`, `f_advection_bend = 2` and
 `f_advection_lateral = 2` of the advection term
