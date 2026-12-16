@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "d99c5d79768a1d14e91724122523f4c1bad531d04cbf1bbcd9a13e0d7ccfc08f",
-      "target_sha256": "9a56239ab3f6b995bc098262f15f53ed61cacee4f82cad325d228067667cbb94",
-      "reviewer": "Claude (Claude Code session; merge of main into this branch: each file is this branch's reviewed version plus exactly the hunks of main's reviewed version, the same changed lines in the Japanese and the English file (checked by script); the places where the two sides' changes meet were read in both languages; unchanged text not re-read)",
+      "source_sha256": "e221a8c090ecd8e2eece203cb02ee3a7278c13d4d3f7cf18e33752d5b8bd6d27",
+      "target_sha256": "57c2f45fe11ddc355f38d427e73dbb2082fd11a528eee4146485502bc135cfa7",
+      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "bcd990b46720e6c8d7d55fea12282a66ffd790d31f7c11ed3f7056be08e0535c",
-      "target_sha256": "d8c38f4c894a363a0bb6f07d110c2904727f70014cfa7090bc312dcf4eaa12a8",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "fc4c1959a0f4aea68ccc7793581c26aa1d542f48804f5640315d7649ba3ce66d",
+      "target_sha256": "4609f51855ae93d7663ba060e55d80e9a154a0be38f4471b37ee6b3587594ca8",
+      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "54cd8bd9f16bc73ba4e2ac5870d7f789dced367ce91a29b743ef64cb739f3245",
-      "target_sha256": "48cf7521cc07c17d334d6754b991e399e6c7e61a6ab5ae9b38f7af547774c5f2",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "c0562237673e2e1b407b8eadca234059324bc9dc0bb3be3881e0e6aaed5c3616",
+      "target_sha256": "b87af10f19edf29743fb2d747b917e7a8258ba5133d8ba08effc9050f295c1a5",
+      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/sfm.md",

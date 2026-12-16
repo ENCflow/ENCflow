@@ -45,9 +45,9 @@ undermined, and the resulting damage, are not represented. Creep, dry slope eros
 bedrock incision and weathering do not see the buildings. The pore-water exchange of debris flow coupled with
 the groundwater model (`f_dbwet = 2`, `3`) exchanges with the subsurface storage (per unit cell area) through the
 cell-mean change of the bed, and the surface side uses the same volume-matching conversion as the exchange
-between the groundwater model and the surface ([groundwater](gwflow.md)). Until 2026-11-29 the bed load was not
-multiplied by the passage ratio and the bed side of an exchange was not multiplied by $`g_v`$, so the total solids
-were not conserved in house cells (developer.md §148.4).
+between the groundwater model and the surface ([groundwater](gwflow.md)). Unless the bed load is multiplied by the
+passage ratio and the bed side of an exchange by $`g_v`$, the total solids are not conserved in house cells
+(developer.md §148.4; differences from earlier versions in §10).
 
 **Acceleration of morphological time (MORFAC).** The landform is updated
 every $`n = \mathrm{NINT}(\texttt{dt\_geomorph}/\Delta t)`$ steps and the
@@ -86,8 +86,8 @@ $`|\mathbf V_s| = |\mathbf V|\sqrt{1 + (\hat{\mathbf V}\cdot\nabla z)^2}`$ and t
 depth $`h\cos\theta`$, $`\tau_* = n^2 |\mathbf V_s|^2/(s\, d\, (h\cos\theta)^{1/3})`$ (bedload,
 suspended load, hillslope erosion, bedrock incision and bank erosion; the same
 bed shear stress as the friction of the momentum equation, and
-$`\tau = \rho g\, h\cos\theta\,\sin\theta`$ in uniform flow on a slope). 1 (the default
-until 2026-11-05) keeps the horizontal velocity and the vertical depth, which over-estimates the
+$`\tau = \rho g\, h\cos\theta\,\sin\theta`$ in uniform flow on a slope). 1 (the earlier default;
+[steep-slope gravity correction](steep_slope.md) §8) keeps the horizontal velocity and the vertical depth, which over-estimates the
 shear stress of uniform flow on a 30° slope by a factor of 1.11 for the same
 discharge (the difference for which Van Emelen et al. 2014 found the bed-normal
 depth necessary above 10°; developer.md §93).
@@ -123,7 +123,7 @@ morphological time, to be read together with `morfac`. Verification:
 2.0e-4 m against the analytical solution, `morfac` = 2 equivalence 1.0e-4 m).
 
 **8-neighbour 9-point stencil (`creep_diagratio`, default 1/3)**: the 5-point Laplacian
-(`creep_diagratio = 0`, the default before 2026-11-05) is
+(`creep_diagratio = 0`, the earlier default) is
 biased by the grid direction at short wavelengths close to the cell size Δ (the
 difference between the decay rates at 45° and 0° for the same wavenumber is
 +2.6 % at a wavelength of 8Δ and +11 % at 4Δ). With `creep_diagratio = d` the
@@ -147,8 +147,8 @@ with the 5-point stencil). Verification: [test/stencil9](../../../test/stencil9/
 (on a hill with σ = 2Δ, the difference between the axis-side and diagonal cells at the
 same distance goes from −1.92 % to −0.03 %; the decay in strips one and three cells
 wide agrees with the exact discrete solution to 1e-14; 7.5e-4 m against the
-analytical solution for a well-resolved hill). The default is 1/3, changed from 0 on
-2026-11-05 (developer.md §96).
+analytical solution for a well-resolved hill). The default is 1/3
+(developer.md §96; differences from earlier versions in §10).
 
 **Depth-dependent creep (`creep_hstar` > 0)**:
 
@@ -477,7 +477,7 @@ came to 1.0 times the measurement in the median over all streams (88 % of
 the events within a factor of 3), and they recommend it as a practical method
 when no detailed roughness information is available. `f_taupart = 1`
 multiplies the $`\tau_*`$ passed to the transport formula by this factor
-(implemented on 2026-11-02; developer.md §89.30, docs/mountain_stream_plan.md §14).
+(developer.md §89.30, docs/mountain_stream_plan.md §14).
 
 - **Form**: the factor is
   $`\varphi(h) = (f_0/f_{\rm tot})^{e/2} = \{1 + (a_1/a_2)^2 (h/D_{84})^{-5/3}\}^{-e/2}`$; it depends only on the
@@ -959,14 +959,14 @@ $`E`$ by the factor of the layer in which the cell's surface elevation lies
 (banded hard/soft beds, benches, cap rock; a layer with factor 0 does not
 erode; verification: [test/splashstrata](../../../test/splashstrata/en/README.md)).
 With the 5-point Laplacian of the curvature $`\kappa`$ (and of the smoothing kernel of
-`spl_lc`; `spl_diagratio = 0`, the default before 2026-11-05), the $`\kappa`$ of grid-scale
+`spl_lc`; `spl_diagratio = 0`, the earlier default), the $`\kappa`$ of grid-scale
 valleys is biased by the grid direction. The default `spl_diagratio = 1/3` is the
 isotropic 9-point stencil (the
 same partition rule as `creep_diagratio` of the creep; invalid neighbours are mirrored
 by the cell's own value, the same convention as the 5-point stencil), and on a hill with
 σ = 2Δ the difference in $`\kappa`$ between the axis-side and diagonal cells at the same
 distance goes from −8.4 % to −0.27 % (with ℓ = 2 m, from +3.3 % to +0.13 %;
-[test/stencil9](../../../test/stencil9/en/README.md); the default was changed from 0 on 2026-11-05; developer.md §96).
+[test/stencil9](../../../test/stencil9/en/README.md); developer.md §96).
 The defaults $`k_r`$ = 0.0005 and $`k_t`$ = 0.05 are the medians of the tests
 (**empirical**); verification is
 [test/splash](../../../test/splash/en/README.md) (the erosion depth agrees with the
@@ -1252,16 +1252,15 @@ outflow from a thin layer is explicit, with the time scale
 $`H_*(1-\lambda)\Delta x / q_c`$.
 
 **Bias of τ_b on steep slopes.** In the uniform-flow test (T9 of
-[test/rockinc](../../../test/rockinc/en/README.md)), τ_b computed from the
-cell velocity exceeded the uniform-flow balance ρ g h tanθ by 1 % at slope
-0.01, 14 % at 0.1 and 28 % at 0.2 (5 cells wide, Δx = 1 m, depth 0.3 m).
-The dynamic reassignment of blocked openings (`f_opening_dynamic = 2`, the
-default from 2026-10-18 to 31) counts the upslope ground of a uniform slope
-as a partial wall and speeds up the flow; the effect grows with grid spacing
-× slope relative to the depth. With `f_opening_dynamic = 3` (blockage
-measured above the local plane; the default since 2026-10-31) this bias
-disappears, and τ_b agrees with the uniform-flow balance within 1 ± 0.5 % at
-slopes 0.01 to 0.2 (T9; nearly the same as 2 in channels with high banks).
+[test/rockinc](../../../test/rockinc/en/README.md); 5 cells wide, Δx = 1 m,
+depth 0.3 m), τ_b computed from the cell velocity agrees with the uniform-flow
+balance ρ g h tanθ within 1 ± 0.5 % at slopes 0.01 to 0.2 with the default
+`f_opening_dynamic = 3` (blockage measured above the local plane).
+`f_opening_dynamic = 2` (the earlier default; [passage-width
+adjustment](passage_width.md) §11) counts the upslope ground of a uniform slope
+as a partial wall and speeds up the flow, so τ_b comes out 1 % larger at slope
+0.01, 14 % at 0.1 and 28 % at 0.2 (the effect grows with grid spacing × slope
+relative to the depth; in channels with high banks 2 and 3 are nearly the same).
 If you set 2 explicitly, calibrate
 `rock_kp` and `rock_tauc` (and the transport rate) including this bias.
 
@@ -1285,9 +1284,9 @@ and $`g_e`$ the effective gravity of the momentum equation
 ($`g\cos^2\theta = g/(1 + |\nabla z|^2)`$, where $`\theta`$ is the inclination
 of the ground and $`|\nabla z|`$ the magnitude of the ground slope of the cell,
 the minmod of the differences to the two neighbours along each axis; $`g`$ with
-`f_gravity_correction = 0`; until 2026-11-04 it was $`g\cos^2\theta_f`$ from the
-slope in the flow direction, which overestimated it in cells where the flow
-crosses the slope obliquely; developer.md §91, in Japanese). In steady uniform
+`f_gravity_correction = 0`; $`g\cos^2\theta_f`$ from the slope in the flow
+direction would overestimate it in cells where the flow crosses the slope
+obliquely; developer.md §91, in Japanese). In steady uniform
 flow $`\tau_d`$ equals
 the basal shear of the resistance law, whichever resistance law is chosen. Only
 cells with a dense mixture ($`C \ge c_{\min}`$ = `db_cmin`) that is moving
@@ -1333,7 +1332,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | dt_geomorph / morfac | 0 / 1 | update interval (s) / acceleration of morphological time (§1) | **method** MORFAC method[^roelvink06]; 1 for event runs |
 | creep_d | 0.005 m²/yr | creep diffusivity $`D`$ (§2) | **literature value** middle of the published range 0.001–0.05 m²/yr[^fernandes97] |
 | creep_hstar | 0 (conventional linear diffusion) | decay depth $`H_c`$ of depth-dependent creep (m) (§2) | **calibration value** no standard value. Does not affect the result under a thick soil |
-| creep_diagratio | 1/3 (8-neighbour 9-point) | diagonal share $`d`$ (§2) | **method** 1/3 gives the 9-point stencil whose leading discretisation error is isotropic[^patra06] ([test/stencil9](../../../test/stencil9/en/README.md)). Changed from 0 (4-neighbour 5-point) on 2026-11-05 (developer.md §96) |
+| creep_diagratio | 1/3 (8-neighbour 9-point) | diagonal share $`d`$ (§2) | **method** 1/3 gives the 9-point stencil whose leading discretisation error is isotropic[^patra06] ([test/stencil9](../../../test/stencil9/en/README.md)). The earlier default is 0 (4-neighbour 5-point; developer.md §96) |
 | f_qbform | 1 | bedload formula (§3) | **method** 1: Ashida–Michiue[^ashida72], 2: MPM[^mpm48] |
 | fluv_d50 | 0.01 m | representative grain size of bedload | **empirical** near the geometric mean of sand and gravel beds |
 | fluv_tausc / susp_tausc / wash_tausc | 0.05 | critical dimensionless shear stress (§1) | **literature value** representative value of the Shields curve for coarse sand to gravel[^shields36]; Ashida–Michiue[^ashida72] also use 0.05 for the mean grain size of a mixed bed (eq. (31)) |
@@ -1358,7 +1357,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | spl_lc | 0 m | correlation length $`\ell`$ of the curvature | **given** 0 = curvature on the grid (grid-dependent spacing); about one fifth of the valley spacing (examples/badland) |
 | spl_zbase | none | erosion base level | **given** the sea level when the cliff foot is the sea |
 | spl_ksat | 0 | saturation curvature $`\kappa_s`$ of the amplification | **given** 0 = no saturation; 0.05-0.2 1/m keeps benches at the foot of cliffs (examples/mesa) |
-| spl_diagratio | 1/3 (9-point) | diagonal share $`d`$ of the curvature and the smoothing kernel | **method** 1/3 gives the isotropic 9-point stencil ([test/stencil9](../../../test/stencil9/en/README.md)). Changed from 0 (5-point) on 2026-11-05 (developer.md §96) |
+| spl_diagratio | 1/3 (9-point) | diagonal share $`d`$ of the curvature and the smoothing kernel | **method** 1/3 gives the isotropic 9-point stencil ([test/stencil9](../../../test/stencil9/en/README.md)). The earlier default is 0 (5-point; developer.md §96) |
 | spl_strata | none | table of horizontal strata (bottom elevation, erodibility factor) | **given** hard/soft contrast of the stratigraphy; factor 0 = cap rock |
 | wthr_p0 / wthr_sdstar | 50 mm/kyr / 0.5 m | soil production rate / decay depth (§7) | **literature value** middle of the published range of the Heimsath function[^heimsath97] |
 | fn_wthr | none (1 everywhere) | distribution of the multiplier of the soil production rate | **given** differences in lithology, cells without weathering (0; the bedrock of mountain streams, for example) |
@@ -1415,6 +1414,25 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [examples/bedrock_cover](../../../examples/bedrock_cover/en/README.md) | cover effect in bedrock channels | steady incision rates of the 3 models within 2.3 % of the theory, constant versus pulsed supply with the same total, initial cover, retreat of a step |
 | [examples/mountain_valley](../../../examples/mountain_valley/en/README.md) | coupled hillslopes and stream of a V-shaped valley | steady hillslopes within 0.14 % of the prediction for the hillslopes alone, stream slope within 1.1 % of the stream-only equation with the hillslope supply added; response to a base-level fall; with pulses of the same mean supply an abrasion-only stream is 1.40 times as steep |
 | [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | 1.6e-15 to the analytical solutions with a uniform and a distributed (fn_wthr) rate, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
+
+## 10. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the processes explained here are listed (newest first). "Settings that
+reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
+by settings. Changes on the shallow-water side (`f_gravity_correction`, which evaluates the shear of sediment
+transport along the slope, `f_opening_dynamic`, which sets how blockage is measured, and others) are in the tables of
+[steep-slope gravity correction](steep_slope.md) §8 and [passage-width adjustment](passage_width.md) §11. The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-29 | In cells with a building porosity (`fn_gv`), the edge flux of bed load is multiplied by the passage ratio of the edge, and the exchange between the flow and the bed by $`g_v`$ (§1) | Landform change in runs with a building porosity. Before, the total solids were not conserved in house cells | | §148.4 |
+| 2026-11-05 | The default diagonal share of hillslope creep and of the curvature of dry-slope erosion goes from 0 to 1/3 (4-neighbour 5-point → 8-neighbour 9-point; §2, §6) | The grid-direction bias at short wavelengths close to the cell size disappears (on a hill with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the κ of dry-slope erosion) | `creep_diagratio = 0`, `spl_diagratio = 0` | §96 |
+| 2026-11-04 | The effective gravity $`g_e`$ in the driving stress of bedrock erosion by debris flows (`rock_kdb`) is taken from the magnitude of the ground slope instead of the slope in the flow direction (§7) | Bedrock erosion by debris flows that cross a slope obliquely. Before, $`g_e`$ was overestimated (+7 % at slope 0.4 with the flow 45° off the downhill direction). Runs with `f_gravity_correction = 0`, and uniform slopes with the flow along the steepest slope, are unchanged | | §91 |
+| 2026-10-19 | The slope $`S`$ of dry-slope erosion is taken as the maximum downhill gradient to the 8 neighbours (steepest descent) instead of the central difference (default 1 of `spl_sgrad`; table in [dry-slope erosion in the chapter](geomorph.md#dry-slope-erosion-f_splash)) | Runs with dry-slope erosion. With the central difference the two sides cancel at the crest of a ridge, and 1-cell-wide ridges were left uneroded (in the main case of the badland example, the share of the ridge lines that are 1 cell wide went from 56 % to 0 %). Self-formation of valleys and their spacing are unchanged | `spl_sgrad = 0` | §48.4 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
