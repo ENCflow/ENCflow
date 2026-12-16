@@ -44,9 +44,9 @@ from a pond carries the substance of the pond, and a
 pump drawing from the conduit layer (`f_pump_src=1`) carries the fixed
 concentration `wq_gwc_conc` of the conduit water. The substance taken out of
 the system by pumps without an outlet and by out-of-domain diversions goes
-into the `out_intake_g` column of the water-quality ledger `wq.csv` (since
-2026-11-04; before that only the water was moved and the substance stayed on
-the intake side). Releases from dams and lakes carry the completely mixed
+into the `out_intake_g` column of the water-quality ledger `wq.csv` (moving
+only the water would leave the substance on the intake side; differences from
+earlier versions in §11 of the [water-quality supplement](wq_models.md)). Releases from dams and lakes carry the completely mixed
 concentration of the lake pool (the dam section of [water quality](wq.md)).
 
 ![The four structure types (pump, culvert, diversion, dam/lake)](../../figs/structure_types_en.svg)
@@ -687,10 +687,9 @@ mandatory.
 | dam_h_init(n) | minimum level (empty). In mode 5 the value of the series at the start time | Initial water level (m). Between the minimum level and the surcharge. For a level-held lake, the fixed level (mandatory) |
 | fn_dam_in_cell(n) / fn_dam_out_cell(n) | "" | File specification of the cell sets (from dir_data; each line "i j") |
 
-The former `dam_area` (direct specification of the impounded area) was
-removed on 2026-08-20 (evaporation is unified to the cell-area
-evaluation; specifying it stops with a namelist read error -- delete
-it).
+`dam_area` (direct specification of the impounded area) is a retired name;
+specifying it stops the run with a namelist read error (evaporation is
+evaluated on the cell area; delete it).
 
 **Outputs for this section**: the per-structure `result/dams/dam000n.csv` (H, V, Qin, Qout, Qspill, Qgw) and the capture-zone storage `Hrs0001...` (`f_out_hrs=1`). Check the budget as ΔV = (Qin − Qout − Qspill − Qgw) × Δt − evaporation ([Output and monitoring](#output-and-monitoring)).
 

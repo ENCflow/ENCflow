@@ -124,7 +124,7 @@ following (calibration quantities):
 | lv_vsol | 5e-4 | stop-detection velocity threshold (m/s); typically 10⁻⁴–10⁻³; read only when lv_wsol>0 |
 | lv_cfl | 0.4 | safety factor of the explicit subcycling (0–1) |
 | lv_nsubmax | 10000 | cap on subcycles per update (runaway guard) |
-| lv_diagratio | 1/3 | diagonal share d of the flow. The default 1/3 is the 8-neighbour 9-point stencil, which reassigns blocked diagonal shares according to the lava thickness; 0 = 4-neighbour (the default before 2026-11-05); see "Valley orientation" below |
+| lv_diagratio | 1/3 | diagonal share d of the flow. The default 1/3 is the 8-neighbour 9-point stencil, which reassigns blocked diagonal shares according to the lava thickness; 0 = 4-neighbour (the earlier default); see "Valley orientation" below |
 | lv_cell(1:2,k,n) | — | cell k (i, j) of vent n; vent numbers n are consecutive from 1 |
 | lv_q0(n) | — | constant effusion rate of vent n (m³/s) |
 | lv_val(1:2,k,n) | — | effusion time series (time (min), m³/s); overrides lv_q0 |
@@ -228,7 +228,7 @@ explicitly. A missing one stops the run)
 | Parameter | Default | Meaning |
 |---|---|---|
 | f_lvtemp | 0 | 1: compute the temperature (0 = isothermal) |
-| f_lvtemp_scheme | 3 | face temperature of the heat advection. 3: MUSCL + van Leer (see "Numerical diffusion of the heat advection" below), 1: the temperature of the donor (first-order upwind; the default before 2026-11-05). Used only in the thermal mode (`f_lvtemp = 1`); not read in the isothermal mode |
+| f_lvtemp_scheme | 3 | face temperature of the heat advection. 3: MUSCL + van Leer (see "Numerical diffusion of the heat advection" below), 1: the temperature of the donor (first-order upwind; the earlier default). Used only in the thermal mode (`f_lvtemp = 1`); not read in the isothermal mode |
 | lv_temp0(n) | none (required) | eruption temperature of vent n (°C); must be above `lv_tsol` |
 | lv_tref | none (required) | reference temperature $`T_r`$ of the rheology (°C); `lv_visc` and `lv_tauy` are the values at this temperature |
 | lv_bvisc | none (required) | temperature sensitivity of the viscosity $`\beta_\eta`$ (1/K); 0 or more |
@@ -335,9 +335,8 @@ explicitly. A missing one stops the run)
   new extremes). At a front where the receiver has no lava, and on edges where
   the cell further upwind is outside the domain, a wall, sea or without lava,
   the face temperature stays first-order upwind.
-- The default is 3 (from 2026-11-05; the default before that was 1).
-  `f_lvtemp_scheme = 1` together with `lv_diagratio = 0` for the flow (whose
-  default became 1/3 on the same day) reproduces results from before 2026-11-05. For the flow
+- The default is 3 (the earlier default was 1; for the differences from earlier versions and the
+  settings that reproduce earlier results, see the [table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)). For the flow
   of configuration 9 uniform across, the length and the shape of the deposit
   differ between 1 and 3 (4 neighbours, 5 m cells: length 55 → 50 m, largest
   deposit thickness 3.34 → 3.54 m), but with a perturbation the difference
@@ -435,10 +434,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   τ_y/(ρg tanθ).
 - molten (lava left unsolidified) is lava still moving at the end of the
   run, or lava slowing down that has not yet reached the stop criterion
-  (`lv_vsol`). Where it remains can be seen in Hl9998. Before the change of
-  2026-11-03, cells touching dry ground higher than the lava (a valley wall,
-  the edge of earlier solidified lava) did not solidify even when at rest
-  (developer.md Sec. 51.5).
+  (`lv_vsol`). Where it remains can be seen in Hl9998. The stop test does not
+  count edges that carry no flux (to a neighbour without lava whose ground is
+  higher than the lava surface), so cells touching such dry ground (a valley
+  wall, the edge of earlier solidified lava) also solidify once at rest
+  (developer.md Sec. 51.5; for the difference from earlier versions, see the [table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 ## Parameters and the basis of their defaults
 
@@ -452,10 +452,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | lv_tauy | 0 | yield stress $`\tau_y`$ | **compatibility** 0 = Newtonian (the form verifiable against the similarity solution[^huppert82]); real lavas take the values of the type table above |
 | lv_wsol / lv_vsol | 0 / 5e-4 m/s | solidification rate / stop-detection velocity | **given** 0 = no solidification / **empirical** stop criterion 10⁻⁴–10⁻³ m/s (advance below 10–100 m per day) |
 | lv_cfl / lv_nsubmax | 0.4 / 10000 | sub-cycle safety factor and cap | **numerical** |
-| lv_diagratio | 1/3 | diagonal share d of the flow | **method** 1/3 = the 8-neighbour 9-point stencil with reassignment of blocked shares (the default from 2026-11-05). Flows down narrow valleys oblique to the grid do not depend on the valley orientation (configuration 11), and the leading error term is isotropic ([Choosing the diagonal ratio d](diagratio.md)). The computation takes a little over 10 % longer. 0 = 4-neighbour (the default before 2026-11-05; for reproducing results from before then) |
+| lv_diagratio | 1/3 | diagonal share d of the flow | **method** 1/3 = the 8-neighbour 9-point stencil with reassignment of blocked shares. Flows down narrow valleys oblique to the grid do not depend on the valley orientation (configuration 11), and the leading error term is isotropic ([Choosing the diagonal ratio d](diagratio.md)). The computation takes a little over 10 % longer. 0 = 4-neighbour (the earlier default; for reproducing earlier results) |
 | lv_cell / lv_q0 / lv_val | — | vent cells and effusion rate | **given** eruption scenario (from total volume and duration) |
 | f_lvtemp | 0 | whether to compute the temperature | **method** 0 = isothermal (as before); 1 for flows that stop by cooling |
-| f_lvtemp_scheme | 3 | face temperature of the heat advection | **method** 3 = MUSCL + van Leer. Cuts the crosswind numerical diffusion of a flow oblique to the grid to about 1/10 of first-order upwind (configuration 10). For a flow that stops as it cools and is uniform across, it also makes the result depend less on the cell size, but with irregularities first-order upwind depends little on the cell size as well (configurations 9 and 9n; correction in developer.md Sec. 97). 1 = first-order upwind (the default before 2026-11-05; to reproduce results from before then, also set lv_diagratio = 0) |
+| f_lvtemp_scheme | 3 | face temperature of the heat advection | **method** 3 = MUSCL + van Leer. Cuts the crosswind numerical diffusion of a flow oblique to the grid to about 1/10 of first-order upwind (configuration 10). For a flow that stops as it cools and is uniform across, it also makes the result depend less on the cell size, but with irregularities first-order upwind depends little on the cell size as well (configurations 9 and 9n; correction in developer.md Sec. 97). 1 = first-order upwind (the earlier default; to reproduce earlier results, also set lv_diagratio = 0) |
 | lv_temp0 / lv_tref / lv_tsol | none | eruption, reference and solidification temperatures | **given** set by the lava type and observations (no default) |
 | lv_bvisc / lv_btau | none | temperature sensitivities of the viscosity and yield stress | **given** differ widely between lava types; $`\ln k/\Delta T`$ if cooling by $`\Delta T`$ makes it $`k`$ times larger |
 | lv_emis | none | effective emissivity | **calibrated** an effective value that includes crust insulation; calibrate on the flow length (a default will be set after checking the original sources) |
@@ -569,9 +569,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   by 1.3% from the analytic solution; 1.4% and 1.2% on 4 neighbours,
   `lv_diagratio = 0`, in configuration 4'). Where neither neighbour along an edge carries lava,
   as at the margin of a narrow flow, only the gradient across the edge is
-  used. Before the change of 2026-11-03 only the gradient across the edge
-  was used, and lava fields became diamonds elongated along the grid axes
-  (developer.md Sec. 51.4).
+  used. Judging everywhere on the gradient across the edge alone makes lava
+  fields diamonds elongated along the grid axes (developer.md Sec. 51.4; for
+  the difference from earlier versions, see the [table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)).
 - **Valley orientation (lv_diagratio)**: on the 4-neighbour grid, lava flows
   less easily down a narrow valley oblique to the grid. A diagonal valley one
   cell wide, whose cells touch only at corners, does not flow at all (the lava
@@ -590,7 +590,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   the 4-neighbour grid). The shape at rest of a dome on a flat bed differs from
   the analytic solution about as much as on the 4-neighbour grid (configurations
   4 and 4'). The computation takes a little over 10 % longer than on 4
-  neighbours. The default is 1/3 (from 2026-11-05; the earlier default 0 =
+  neighbours. The default is 1/3 (the earlier default 0 =
   4 neighbours is reproduced with `lv_diagratio = 0`). At the edges of a diagonal band the
   reassignment rule gives slightly too much conveyance (+6.5 % for a band of
   three lines, +4.0 % for five; it decreases as the band widens). In a
@@ -608,6 +608,22 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   by subcycling. Very fluid basalt (η ≤ 10² Pa s) makes the subcycle
   count — and cost — large (if the run stops on lv_nsubmax, shorten
   dt_lavaflow_c or reconsider η; lava_plan.md Sec. 6).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to lava flows are listed (newest first). "Settings that reproduce earlier
+results" state the defaults before that date explicitly; changes with an empty cell cannot be undone by settings. The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-05 | Default of the diagonal share of the flow `lv_diagratio` from 0 to 1/3 (4 neighbours → the 8-neighbour 9-point stencil with reassignment of blocked shares; valley orientation in [Constraints and interactions](#constraints-and-interactions)) | Flows down narrow valleys oblique to the grid. Before, a diagonal valley one cell wide whose cells touch only at corners did not flow, and a band of three diagonal lines carried −33 % compared with a valley along a grid axis (now +6.5 %). The computation takes a little over 10 % longer | `lv_diagratio = 0` | §99 |
+| 2026-11-05 | Default of the face temperature of the heat advection `f_lvtemp_scheme` from 1 (first-order upwind) to 3 (MUSCL + van Leer; numerical diffusion of the heat advection in [Temperature mode](#temperature-mode-f_lvtemp--1)) | Runs in the thermal mode (`f_lvtemp = 1`). The crosswind numerical diffusion of a flow oblique to the grid drops to about 1/10. For a flow uniform across, the length and the shape of the deposit change (test/lava configuration 9, 4 neighbours, 5 m cells: length 55 → 50 m, largest deposit thickness 3.34 → 3.54 m), but with irregularities the difference is small | `f_lvtemp_scheme = 1` (to undo also the `lv_diagratio` change of the same day, `lv_diagratio = 0` as well) | §97 |
+| 2026-11-03 | The stop test for solidification does not count edges that carry no flux (to a neighbour without lava whose ground is higher than the lava surface; [Output and monitoring](#output-and-monitoring)) | Lava touching a valley wall or the edge of earlier solidified lava. Before, it did not solidify even at rest (in front of the step of test/lava configuration 5, the column against the wall stayed molten and the solidified fraction was 0.869) | | §51.5 |
+| 2026-11-03 | Yield and stopping are judged on the gradient magnitude from the gradients across and along the edge (grid orientation in [Constraints and interactions](#constraints-and-interactions)) | The shape of lava spreading until it stops at yield. Before, lava fields became diamonds elongated along the grid axes (for a dome on a flat bed, the distance to the front along the diagonals was 0.74 times that along the grid axes, and the centre thickness was +9.5 % from the analytic solution) | | §51.4 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

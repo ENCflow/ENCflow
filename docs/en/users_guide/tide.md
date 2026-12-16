@@ -153,8 +153,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Ledgers and log**
 
 - The storage column S and the h_max column of Log.txt exclude sea cells
-  (before 2026-10-22, S included the constant water column of the sea
-  cells). Water entering the land from the sea appears as an increase of
+  (differences from earlier versions in
+  [the table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)). Water entering the land from the sea appears as an increase of
   S, water drained to the sea as a decrease.
 
 **Measurements** (probe and transect columns)
@@ -261,6 +261,19 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - The tide passed into the groundwater of an aquifer (requires the sea boundary of the fresh/salt two-layer model): [test/gwtide](../../../test/gwtide/en/README.md) (comparison with the solution of Jacob and Ferris), [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the tidal method and the tidal response across the cutoff wall of a subsurface dam).
 - A town that floods because the outfall is closed and stormwater cannot leave, although the surge does not overtop the seawall: [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md).
 - Storm-surge timber transport and deposition setup: [examples/timberyard](../../../examples/timberyard/en/README.md).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the tide and the sea are listed (newest first). The change that stops using
+sea cells as the donor of the advection term is in the table of §9 of the [advection term](advection.md). The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-10-22 | Sea cells are excluded from the storage total S and the h_max column of Log.txt and from the per-cell maximum statistics | The S and h_max columns of Log.txt and the period statistics (H9999 and others) of runs with a sea mask. Before, S included the constant water column of the sea cells (`hsea0`; in test/tide the initial S was 0.55, and 0.5 without the sea cells). The flow computation is unchanged | §23.1 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

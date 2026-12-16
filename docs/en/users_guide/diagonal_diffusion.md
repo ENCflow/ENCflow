@@ -26,7 +26,7 @@ a limitation. For momentum, the diffusion is not only "too much": because of
 the way the diagonal links are arranged there are places where it is "too
 little" (the diagonal sub-lattice mode), and places where it becomes
 "negative" when the flux through a lateral face disagrees with the mass
-(anti-damping). Both have been fixed as problems of the lateral faces of the
+(anti-damping). Both are prevented by the treatment of the lateral faces of the
 diagonal-edge control volumes (§4.4 and §4.5).
 
 The equations are in [ENC grid and time integration](encgrid.md) §2 and §4
@@ -57,7 +57,7 @@ developers; if you compute with the defaults, §1 and §6 are enough.
   this crosswind diffusion and the longitudinal $`u\Delta(1 - Cr)/2`$ exceed
   the physical dispersion by one to two orders of magnitude and are
   proportional to the cell size. The default **link-wise MUSCL
-  (`f_scalar_scheme = 3`; since 2026-10-13)** reconstructs diagonal links
+  (`f_scalar_scheme = 3`)** reconstructs diagonal links
   along the diagonal too, so the leading crosswind term vanishes; in
   [test/tracer](../../../test/tracer/en/README.md) the crosswind diffusion
   drops to 1/14. Integral quantities such as totals and deposited volumes
@@ -74,14 +74,15 @@ developers; if you compute with the defaults, §1 and §6 are enough.
   the cross-stream profiles of jets, shear layers and longshore currents
   depends on the grid (§4.1 and §4.2).
 - **Too little and negative diffusion**: diagonal links connect only cells
-  with the same parity of $`i + j`$, so until 2026-10-17 the advection term
-  did not smooth a diagonal circulation running in opposite directions on
-  the two parity sub-lattices (a checkerboard pattern; §4.4). When the flux
-  through a lateral face is larger than the flow of the continuity equation,
-  the exchange of momentum produces kinetic energy and blew up in finite time,
-  for example at the edge of deep ponded water (§4.5). Both have been fixed
-  in the formulation of the lateral faces without changing the leading term
-  for smooth fields or the bore benchmarks.
+  with the same parity of $`i + j`$, so if the control volume is built from
+  cells of one parity only, the advection term does not smooth a diagonal
+  circulation running in opposite directions on the two parity sub-lattices
+  (a checkerboard pattern; §4.4). When the flux through a lateral face is
+  larger than the flow of the continuity equation, the exchange of momentum
+  produces kinetic energy and blows up in finite time, for example at the edge
+  of deep ponded water (§4.5). Both are prevented by the formulation of the
+  lateral faces, which does not change the leading term for smooth fields or
+  the bore benchmarks.
 - The **coastal wave field** carries wave energy with the **two-link
   decomposition**, which splits it between the two grid directions that
   bracket the propagation direction, so propagation along the axes and
@@ -327,7 +328,7 @@ stays uniform.
 
 ### 3.3 Countermeasure: link-wise MUSCL (default)
 
-`f_scalar_scheme = 3` (default; changed from 1 on 2026-10-13) reconstructs
+`f_scalar_scheme = 3` (default) reconstructs
 the face value along the direction of each link from three points -- upwind
 $`c_{up}`$, downwind $`c_{dn}`$ and further upwind $`c_{uu}`$ -- with the
 van Leer limiter[^vanleer79].
@@ -374,8 +375,8 @@ remains.
 **Transports that stay first-order upwind (outside `f_scalar_scheme`).**
 
 - **Advective transport with groundwater, $`c_g`$** (the subsurface mass of
-  water quality) is deliberately kept first-order upwind (decision of
-  2026-10-22; [docs/handoff.md](../../handoff.md) 1l, in Japanese). The pore
+  water quality) is deliberately kept first-order upwind
+  ([docs/handoff.md](../../handoff.md) 1l, in Japanese). The pore
   velocity underground is slow, and the ratio $`\Delta x/(2\alpha_L)`$ of the
   first-order numerical diffusion $`D \approx u\Delta x/2`$ to the physical
   longitudinal dispersion $`D_L = \alpha_L u`$ stays within the same order of
@@ -392,7 +393,7 @@ remains.
   [lava_plan.md](../../lava_plan.md) §1 and §3, in Japanese), so it has no
   crosswind diffusion from diagonal edges. First-order upwind, which takes the
   temperature of the donor as the face temperature (`f_lvtemp_scheme = 1`,
-  the default before 2026-11-05), has the properties of 4-neighbour
+  the earlier default), has the properties of 4-neighbour
   first-order upwind (zero along the axes, largest at 45°; §2.3). The
   combination of first-order upwind and the
   donor-limited flux makes the new temperature a convex combination of the
@@ -416,9 +417,9 @@ remains.
   the same van Leer link-wise MUSCL as the surface scalars, and the crosswind
   diffusivity at 45° becomes $`0.034\,u\Delta`$ (0.09 times first order). The
   new temperature is kept within the range of the neighbouring temperatures,
-  so the property of creating no new extremes is kept (the default from
-  2026-11-05; "Numerical diffusion of the heat advection" in
-  [Lava flow](lavaflow.md), developer.md §97, in Japanese).
+  so the property of creating no new extremes is kept ("Numerical diffusion
+  of the heat advection" in [Lava flow](lavaflow.md), developer.md §97, in
+  Japanese).
 
 <a id="scalar-limits"></a>
 
@@ -523,7 +524,7 @@ channels), check how the result depends on the grid.
 
 ### 4.3 Countermeasures and their reach
 
-- **Scheme 3 (default; since 2026-10-03)**: the flow-direction faces are
+- **Scheme 3 (default)**: the flow-direction faces are
   reconstructed with MUSCL, so the crosswind numerical diffusion is about half
   of scheme 2 (§2.4). Being conservative, it also gives the correct speed of
   bores and hydraulic jumps ([Advection schemes](advection.md) §5).
@@ -546,7 +547,7 @@ channels), check how the result depends on the grid.
 
 <a id="sublattice"></a>
 
-### 4.4 Too little diffusion -- the diagonal sub-lattice (checkerboard) mode (found 2026-10-13, fixed 10-17)
+### 4.4 Too little diffusion -- the diagonal sub-lattice (checkerboard) mode
 
 ![Parity sub-lattices](../../figs/advscheme_parity_en.svg)
 
@@ -557,35 +558,36 @@ field that superimposes a diagonal circulation on the even cells and an
 opposite circulation on the odd cells has zero axis-edge velocity (the mean
 of the two sides) and zero divergence, and does not change the water level,
 so the pressure term does not act on it and bed friction is its only damping.
-Until 2026-10-17, the flow-direction and lateral faces of the control volume
-of a diagonal edge were all built from cells and links of the same parity, so
-the advection term did not act on this mode either. In deep, slow stagnant
-zones (such as offshore after the backwash of a tsunami) a checkerboard
-pattern of velocity (relative amplitude 0.4 to 0.6) remained and was copied
-into the deposits of debris and driftwood, which use a threshold to decide
-deposition, and into the maximum fluid force (examples/tsunami_town and
-timberyard; developer.md §68.36).
+If the flow-direction and lateral faces of the control volume of a diagonal
+edge are all built from cells and links of the same parity, the advection term
+does not act on this mode either. In deep, slow stagnant zones (such as
+offshore after the backwash of a tsunami) a checkerboard pattern of velocity
+(relative amplitude 0.4 to 0.6) remains and is copied into the deposits of
+debris and driftwood, which use a threshold to decide deposition, and into the
+maximum fluid force (examples/tsunami_town and timberyard; developer.md §68.36).
 
-**Countermeasure**: the width of the lateral faces of a diagonal edge was set
+**Countermeasure**: the width of the lateral faces of a diagonal edge is set
 to the actual spacing of the parallel diagonal links,
 $`\Delta x\Delta y/\Delta r`$ ($`\Delta/\sqrt2`$ on square cells), and the
-upwind value of the inflow face was made the mean of the two
-**opposite-parity** parallel links before and after the face (figure in
+upwind value of the inflow face is the mean of the two **opposite-parity**
+parallel links before and after the face (figure in
 [advection_design.md](../../advection_design.md) §6.1, in Japanese). In smooth
 fields, the position of the upwind value is halved at the same time as the
-width, so the leading term $`(\bar u_t - u_e)/W`$ is the same as before. The
-crosswind numerical diffusion of §2.4 ($`u\Delta/2`$ and $`u\Delta/4`$) is
-also unchanged by this fix. What changed is the sub-lattice mode only: the
+width, so the leading term $`(\bar u_t - u_e)/W`$ is the same as with
+same-parity faces. The crosswind numerical diffusion of §2.4 ($`u\Delta/2`$ and
+$`u\Delta/4`$) is also the same. What differs is the sub-lattice mode only: the
 opposite-parity links have values of opposite sign, so a damping of
 $`|q_t|\cdot 2u_e/W`$ acts.
 
 - [test/sublattice](../../../test/sublattice/en/README.md) (sub-lattice mode
-  superimposed on a background gyre): e-folding time of the damping
-  1,094 s → 87 s. The checkerboard in the offshore velocity of tsunami_town
-  0.43 → 0.01, in its debris deposits 0.47 → 0.08, and in the driftwood
-  deposits behind the wall of timberyard 0.22 → 0.04.
-- The benchmark values of the Stoker bore, uniform flow and bend loss are
-  unchanged (because the leading term for smooth fields is the same).
+  superimposed on a background gyre): compared with same-parity faces, the
+  e-folding time of the damping is 1,094 s → 87 s. The checkerboard in the
+  offshore velocity of tsunami_town is 0.43 → 0.01, in its debris deposits
+  0.47 → 0.08, and in the driftwood deposits behind the wall of timberyard
+  0.22 → 0.04.
+- The benchmark values of the Stoker bore, uniform flow and bend loss are the
+  same as with same-parity faces (because the leading term for smooth fields
+  is the same).
 - Options not adopted: a constant viscosity of the diffusion term,
   ν = 0.2 m²/s, also removes the checkerboard, but adds a calibration quantity
   and does not reach stagnant zones where the flow has stopped. Replacing only
@@ -593,9 +595,9 @@ $`|q_t|\cdot 2u_e/W`$ acts.
   halved the leading term and broke the bore benchmark (bore position
   −2.95 %).
 
-This is the opposite of the "smoothing too much" problem: **a fix that adds
-lateral coupling only where it is needed and does not increase the diffusion
-of smooth fields**.
+This is the opposite of the "smoothing too much" problem: **a treatment that
+adds lateral coupling only where it is needed and does not increase the
+diffusion of smooth fields**.
 
 <a id="anti-diffusion"></a>
 
@@ -619,15 +621,14 @@ changes by
 $`-\tfrac12 Q(\Delta u)^2 \le 0`$, but with $`f = 2.4`$ kinetic energy **is
 created** for every pair with $`s < 3.8`$. Where diagonal links are blocked
 by walls, dry ground or the edge of a pond, the lateral-face flux and the
-actual flow easily disagree, and this has been fixed in the following order.
+actual flow easily disagree, so they are treated as follows.
 
-| When | Where and symptom | Countermeasure (current) |
-|---|---|---|
-| 2026-10-03 (§68.21) | The lateral-face flux was given by the projection of the cell flux at the face centre, so it was non-zero even on faces blocked by the terrain where no water passes, and was amplified by $`1/\bar h`$ in thin control volumes until the run diverged | Use the actual flow of the ENC links crossing the face |
-| 2026-10-17 (§68.37) | On faces where only one of the opposite-parity parallel links was valid, the velocity of a shallow bank link rode on a deep crosswise flow and was injected, blowing up in finite time at the edge of deep ponded water | Treat one-sided faces like a wall ($`\bar u_t = u_e`$) |
-| 2026-10-18 (§68.39) | With that treatment, the wall rows of a channel between dry banks lost their exchange with the inside and accelerated to 6 m/s in 15 minutes | Use the value of the single link only when its depth is 1/2 to 2 times the depth of the face (a two-sided depth window) |
-| 2026-10-31 (§68.42) | On the lateral faces of axis edges, when the diagonal links were blocked, unit-width flux times face length was up to 2.4 times the actual flow, turning the oscillation at the mouth of a side valley opening onto ponded water into anti-damping until it diverged | Divide the sum of the actual flows of the links crossing the face by the face length (exactly equal to the old formula in uniform flow) |
-| 2026-11-01 (§68.43) | On the lateral faces of diagonal edges, the same overestimate (up to 2.4 times) remained when the crossing axis links were blocked | Multiply by the opening ratio of the crossing axis links, $`\varphi = 1 - 0.293 \times`$ (number blocked) |
+| Where | What happens without the treatment | Current treatment | Development record |
+|---|---|---|---|
+| All lateral faces | If the flux is given by the projection of the cell flux at the face centre, it is non-zero even on faces blocked by the terrain where no water passes, and is amplified by $`1/\bar h`$ in thin control volumes until the run diverges | Use the actual flow of the ENC links crossing the face | §68.21 |
+| Faces where only one of the opposite-parity parallel links is valid | The velocity of a shallow bank link rides on a deep crosswise flow and is injected, blowing up in finite time at the edge of deep ponded water. Treating every one-sided face like a wall instead makes the wall rows of a channel between dry banks lose their exchange with the inside and accelerate to 6 m/s in 15 minutes | Use the value of the single link only when its depth is 1/2 to 2 times the depth of the face, and otherwise treat the face like a wall ($`\bar u_t = u_e`$) | §68.37, §68.39 |
+| Lateral faces of axis edges whose diagonal links are blocked | Unit-width flux times face length is up to 2.4 times the actual flow, turning the oscillation at the mouth of a side valley opening onto ponded water into anti-damping until it diverges | Divide the sum of the actual flows of the links crossing the face by the face length (exactly equal to unit-width flux times face length in uniform flow) | §68.42 |
+| Lateral faces of diagonal edges whose crossing axis links are blocked | The same overestimate (up to 2.4 times) remains | Multiply by the opening ratio of the crossing axis links, $`\varphi = 1 - 0.293 \times`$ (number blocked) | §68.43 |
 
 Replacing the lateral faces of diagonal edges with "the actual flow of the
 crossing links", as for axis edges, delayed the Stoker bore by 1.5 to 5 % in
@@ -637,8 +638,8 @@ position of the axis links, and the velocities of the families separate;
 developer.md §68.43). The current formula samples with the flow of the same
 family and keeps the speed of the bore, but faces where the sign of the flow
 disagrees with reality and the underestimate (dissipative side) on faces where
-the diagonals are blocked and the axis open remain. Since §68.42 there has
-been no case that diverged through this path.
+the diagonals are blocked and the axis open remain. No case that diverged
+through this path is on record under this treatment.
 
 <a id="momentum-limits"></a>
 
@@ -714,7 +715,7 @@ with a limiter.
 | Fronts, plumes and peaks of water quality, suspended sediment, the salt-water layer, driftwood and debris | First-order upwind diffuses by $`0.293\,u\Delta`$ crosswind and $`u\Delta/2`$ longitudinally; peaks drop and the answer changes with the grid | Link-wise MUSCL (`f_scalar_scheme = 3`; §3.3) | First order at extrema, boundaries, wet/dry fronts and coasts. Check thin structures by refining the grid |
 | Reproducing existing calculations calibrated with first-order upwind | -- | The previous results with `f_scalar_scheme = 1` | Concentration-dependent processes change in the direction of lower peaks |
 | Advective transport with groundwater, $`c_g`$ | First-order upwind diffusion | Deliberately kept first order (stands in for physical dispersion; §3.4) | Explicit dispersivity and MUSCL in the same future work |
-| Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the cell size (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`, the default from 2026-11-05; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results from before 2026-11-05. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
+| Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the cell size (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results of the earlier default. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
 | Cross-stream profiles of jets, shear layers and longshore currents (momentum) | The oblique family is smoothed across the stream; $`\approx 0.15\,u\Delta`$ in the cell velocity (scheme 3) | MUSCL on the flow-direction faces (scheme 3; about half of scheme 2; §4.3) | Lateral faces are first order. Physical viscosity acts only when it exceeds the numerical diffusion. Compare by refining the grid |
 | Checkerboard pattern in deep, slow stagnant zones | Circulations running oppositely on the parity sub-lattices are not damped | Build the lateral faces from opposite-parity parallel links (§4.4; always on) | -- |
 | Lateral faces at walls, pond edges, shelves and diagonally blocked openings | Fluxes that disagree with the mass create kinetic energy and blow up in finite time | Actual-flow flux (axis), opening ratio (diagonal), depth window for one-sided links (§4.5; always on) | Disagreeing signs of the flow; the lag of the bore in wall rows |
@@ -748,19 +749,20 @@ with a limiter.
   judgement (developer.md §28.16), the diffusivity of the glacier SIA
   (§45.1), the destination of avalanche redistribution (§45.2), the yield and
   stop of lava (§51.4), the gravity correction on steep slopes (§91) and the
-  steepest slope of hillslopes (§92) were biases from judging and evaluating
-  with per-edge quantities in eight directions, not numerical diffusion. All
-  have been rewritten to evaluate with the gradient magnitude or D∞.
+  steepest slope of hillslopes (§92) would be biased if judged and evaluated
+  with per-edge quantities in eight directions; this is not numerical
+  diffusion. All are evaluated with the gradient magnitude or D∞.
 - **4-neighbour 5-point stencils of diffusion-type processes**: the 5-point
-  Laplacian of creep and of the curvature of dry hillslope erosion (the default
-  before 2026-11-05) is biased by the grid direction at short wavelengths close to
+  Laplacian of creep and of the curvature of dry hillslope erosion
+  (`creep_diagratio` and `spl_diagratio` = 0, the earlier default) is biased by
+  the grid direction at short wavelengths close to
   the cell size (not numerical diffusion, but a bias in the direction of the
   discretisation error). The default is the isotropic 9-point stencil with
   `creep_diagratio` and `spl_diagratio` = 1/3
   ([Sediment transport and hillslope processes](sediment.md) §2 and §6, developer.md §96). The flow
   of the glacier SIA and of lava is also on the 8-neighbour 9-point stencil by default
   (`gl_diagratio` and `lv_diagratio` = 1/3, which reassigns blocked diagonal shares
-  according to the thickness of the flow; changed from 0 = 4 neighbours on 2026-11-05;
+  according to the thickness of the flow;
   [Lava flows](lavaflow.md), [Glaciers](glacier.md), developer.md §99). How the diagonal share d is chosen for each
   process is summarised in [choosing the diagonal share d](diagratio.md).
 - **The difference in spreading between 8 and 4 neighbours**: the lateral
@@ -772,7 +774,7 @@ with a limiter.
   widths blocked by walls or dry banks back to the open directions are a
   matter of conveyance, described in
   [Passage-width adjustment](passage_width.md). The lateral-face fluxes (§4.5),
-  however, are problems that arose from the same geometry of "blocked
+  however, are problems that arise from the same geometry of "blocked
   diagonal links".
 - **The smoothing of the cell-velocity reconstruction** (§4.6) is a smoothing
   in the output that does not accumulate in time.
@@ -784,8 +786,8 @@ with a limiter.
 | Case or record | Content | Key points |
 |---|---|---|
 | [test/tracer](../../../test/tracer/en/README.md) | Clean-water front and point-source plume in a straight channel with uniform flow | First-order upwind longitudinal $`u\Delta(1 - Cr)/2`$ and crosswind $`0.293\,u\Delta`$ agree with the theory (ratios 0.93 to 1.05). Crosswind 1/14 with MUSCL |
-| [test/sublattice](../../../test/sublattice/en/README.md) | One-cell gyre and sub-lattice mode in a frictionless closed tank | e-folding time of the sub-lattice mode 1,094 s → 87 s |
-| [test/dambreak](../../../test/dambreak/en/README.md) | Stoker wet-bed dam break | The revisions of the lateral faces (§4.4 and §4.5) left the bore benchmark unchanged |
+| [test/sublattice](../../../test/sublattice/en/README.md) | One-cell gyre and sub-lattice mode in a frictionless closed tank | e-folding time of the sub-lattice mode 87 s (1,094 s with same-parity faces) |
+| [test/dambreak](../../../test/dambreak/en/README.md) | Stoker wet-bed dam break | The treatment of the lateral faces (§4.4 and §4.5) does not change the bore benchmark |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Analytical solution of the diffusion term for a Gaussian jet | Size of the reconstruction smoothing (§4.6) |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | Longshore current on a beach of uniform slope | Without breaking-wave mixing, the profile is smoothed by numerical lateral mixing (§4.2) |
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | Shadow of a breakwater | The two-link decomposition gives sharp shadows along the grid directions (§5) |

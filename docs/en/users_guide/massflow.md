@@ -163,12 +163,12 @@ yield slope, the speed after 2 seconds is 0.80 times the analytical value
 with dt = 0.01 s and 0.97 times with 0.002 s). The lower bound `vv` of the
 friction velocity, on the other hand, makes the flow faster, so with finer
 steps the speed exceeds the analytical value (1.005 times with 0.00025 s;
-with the 0.0005 s of the test the two cancel to 0.9996 times). Before 2026-11-04 only the
-drive in the normal direction was compared, so edges oblique to the slope
-were held at rest, the onset was delayed or did not happen (in some
-combinations the flow did not move even on a slope 1.3 times the yield
-slope), and how much depended on the slope direction and the number of
-neighbours (developer.md §28.16).
+with the 0.0005 s of the test the two cancel to 0.9996 times). Comparing only
+the drive in the normal direction would hold edges oblique to the slope at
+rest, so the onset would be delayed or would not happen (in some combinations
+the flow does not move even on a slope 1.3 times the yield slope), by an
+amount that depends on the slope direction and the number of neighbours
+(developer.md §28.16; differences from earlier versions in §8).
 
 **Curvature term (f_dbcurv).** The centrifugal acceleration due to the
 terrain curvature is added to the normal stress and scales the yield
@@ -259,11 +259,11 @@ direction and is defined even at zero speed. For each of the eight
 triangular facets formed by the cell, one axial neighbour and the adjacent
 diagonal neighbour, the maximum downhill slope within the facet is computed,
 and the largest of them is taken (D∞[^tarboton97]). On a plane this is exact
-whatever the direction of the steepest slope (fixed on 2026-11-04; the
-maximum of the slopes in the eight directions used before came out smaller
-by up to cos 22.5° = 0.92 when the steepest direction lay between two of the
-eight directions, so the safety factor came out 8 % too large and
-$`C_\infty`$ at $`\tan\theta`$ = 0.3 13 % too small; developer.md §92;
+whatever the direction of the steepest slope (the maximum of the slopes in
+the eight directions comes out smaller by up to cos 22.5° = 0.92 when the
+steepest direction lies between two of the eight directions, so the safety
+factor comes out 8 % too large and $`C_\infty`$ at $`\tan\theta`$ = 0.3
+13 % too small; developer.md §92;
 [test/dbonset](../../../test/dbonset/en/README.md) checks the safety factor on
 slopes at 0°, 22.5° and 45°). On curved slopes and at breaks such as the edge
 between a valley floor and its walls, the value is a facet-wise planar
@@ -271,9 +271,9 @@ approximation and does not resolve topography finer than the grid. The
 elevation of a neighbour outside an open edge (free outflow, long-wave
 radiation, section inflow, etc.) is supplied by linear extrapolation from the
 two inner cells along the normal of the edge, so the edge row gets the same
-slope as the interior (fixed on 2026-10-30; before that the neighbours
-outside were left out, the slope in the edge row became 0 and an artificial
-deposit formed as if $`C_\infty = 0`$; developer.md §28.15). Neighbours
+slope as the interior (leaving the neighbours outside out would make the
+slope in the edge row 0 and form an artificial deposit as if
+$`C_\infty = 0`$; developer.md §28.15). Neighbours
 across a closed edge, outside the domain or in the sea are left out (when
 only one neighbour of a facet is left out, the slope towards the remaining
 one is used).
@@ -787,11 +787,11 @@ formula above; developer.md §28.19).
     at 298 s with either setting; with 0 the thin layer returned to the bed saturates and is fluidised
     again and again, leaving 474 cells without soil at 400 s, against 40 with 1). In computations that
     count the area of failures by the cells without soil, this option governs the result.
-  - On 2026-11-26 the former test of 2 replaced 1 and became the default when the stability test is
-    used (the default had been 0). The former 1 skipped cells by the concentration alone, so a film a
-    few centimetres thick kept the unstable layer under it from being judged (on the failure slope of
-    the [natural-dam example](../../../examples/debris_dam/en/README.md), 13,000 m³ of the 150,000 m³
-    of colluvium stayed under the film). 2 is not accepted (use 1).
+  - 1 judges by the thickness of the sediment on the cell, not by the concentration alone, because with
+    the concentration alone a film only a few centimetres thick keeps the unstable layer under it from
+    being judged (on the failure slope of the [natural-dam example](../../../examples/debris_dam/en/README.md),
+    with the concentration alone 13,000 m³ of the 150,000 m³ of colluvium stays under the film). 2 is a
+    retired value; specifying it stops the run (use 1; differences from earlier versions in §8).
 - **Upper limit of the judged and fluidised depth (`slide_dmax`).** With a value above 0, only the
   top $`d = \min(s_d, d_{\max})`$ is judged and fluidised. The saturated thickness within it is
   $`\max(0,\ h_w - (s_d - d))`$ (the saturated zone is read as building up from the bottom of the
@@ -989,6 +989,25 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) | a flume experiment (Takahashi, Nakagawa and Yamashiki 1991) in which a debris flow of mixed-size sediment builds a fan that clear water then erodes; debris flow combined with mixed grain sizes, restore into a configuration without debris flow | discharge and concentration at the flume outlet and the length of the fan within the range of the experiment, width and apex thickness too large; the erosion is too deep with the debris-flow laws left on and weak with bed load alone (the surface coarsens with mixed sizes). With f_dbsel, which limits the erosion to the movable classes, the channel is no longer cut down to the base, but the erosion of the thick part is weaker than in the experiment |
 | [examples/debris_fan](../../../examples/debris_fan/en/README.md) | slope failure → valley → residential area on the fan (Takahashi–Nakagawa stony type); grid spacings 40-2.5 m, the valley at 0°, 22.5° and 45°, four-neighbour control | grid dependence: with eight neighbours the valley orientation changes the results by a few % at 5 m, and the sediment reaches the fan even at 40 m (coarser than the valley floor); with four neighbours sediment stays in oblique valleys at 20 m and above |
 | [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md) | a dense snow avalanche down a gully (Voellmy + velocity-proportional entrainment + momentum of the entrained snow); track snow of 0, 1 and 2 m, a deflecting dam, friction coefficients, grid spacing, gully direction and time step, with and without the dynamic reassignment of openings, threshold depth, snow everywhere (minimum flow depth db_hent, the Hungr law), comparison with runs that do not count the momentum | the avalanche setting pattern (exchange of the carrier f_dbwet=1, threshold depth 0.1 mm, f_dbmom=1; f_opening_dynamic=0 because the gully is resolved by the grid). With the entrainable snow given as a band, the amount taken up is set by the amount placed and does not depend on the time step; placed everywhere, it is set by the threshold depth (2.5 to 14.6 times the release), but with a minimum flow depth of 0.3 m (2.5 times) or the Hungr law (2.3 to 2.4 times) it does not depend on the threshold depth. The tip of the deposit stays within ±5 m for the gully direction and the time step and within −18 to +14 m for the grid spacing; the flow depth in the gully and the area and width of the deposit change by about 10 % with the gully direction |
+
+## 8. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the processes explained here are listed (newest first). "Settings that
+reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
+by settings. Changes shared with the shallow-water flow (`f_gravity_correction`, which evaluates the resistance laws
+with the speed along the slope and the depth normal to the ground, the effective gravity $`g_e`$ of the edges, and
+others) are in the table of [steep-slope gravity correction](steep_slope.md) §8. The development record
+(developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-26 | The test of 1 in `f_slide_noflow` is replaced by the test on the thickness of the sediment on the cell converted to deposit (the former 2), and the default when the stability test is used goes from 0 to 1 (§4) | Runs with the slope-stability test (`f_slide`). Runs that do not set `f_slide_noflow` no longer judge cells under a thick dense mixture, and the repeated saturation and fluidisation of thin layers returned to the bed stop (in configuration 2 of test/slide, cells without soil at 400 s: 474 → 40). Runs that set 1 also judge the layer under a thin film. Runs that set 2 stop (1 gives the same test) | `f_slide_noflow = 0` (for runs that did not set it; the former 1, which skipped cells by the concentration alone, cannot be restored) | §136 |
+| 2026-11-04 | The test of rest by yield compares the magnitude of the drive, combining the drive normal to the edge with the tangential component of the gradient of the flow surface (§2) | Onset of motion on slopes oblique to the grid with resistance laws that have a yield stress. Before, oblique edges were held at rest and the onset was delayed or did not happen (in some combinations the flow did not move even on a slope 1.3 times the yield slope) | | §28.16 |
+| 2026-11-04 | The steepest slope of the ground is computed by D∞ (§3) | The safety factor of the slope-stability test, $`C_\infty`$ of f_dbed = 1, and the stopping test of f_dbed = 2 and 3. On slopes whose steepest direction lies between two of the eight directions, the slope came out smaller, by up to 0.92 times (safety factor +8 %, $`C_\infty`$ at $`\tan\theta`$ = 0.3 −13 %) | | §92 |
+| 2026-10-30 | The elevation of a neighbour outside an open edge is supplied by linear extrapolation from the two inner cells (§3) | The steepest slope in the rows along open edges such as free outflow. Before, the slope in the edge row became 0 and an artificial deposit formed as if $`C_\infty = 0`$ | | §28.15 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

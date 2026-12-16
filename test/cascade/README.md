@@ -59,7 +59,7 @@
 パラメータは `param_<構成>.txt` です。どの構成も、移流項の規則の 4 つのスイッチを全部明示しています(既定に
 よりません)。c2・c3・c3j は古い値の規則(`f_advection_donor = 3`・`f_advection_bend = 1`)の上で
 `f_dry_head_cap` と `f_advection_lateral` だけを替えた形で、c2 と c3j は、それぞれ以前の既定の組です(再現のしかたは
-[ガイド](../../docs/users_guide/dry_head_cap.md) §6)。c4 は、今の既定の 4 つの値の組み合わせです。
+[ガイド](../../docs/users_guide/dry_head_cap.md) §7)。c4 は、今の既定の 4 つの値の組み合わせです。
 
 ## 理論
 
@@ -279,7 +279,7 @@ python3 Fig.py    # 図(figs/)。python3 Fig.py en は英語の図(en/figs/)
 ## 関連文書
 
 - [高い地盤へ登るエッジ水深の頭打ち](../../docs/users_guide/dry_head_cap.md) — 3 の式(§3)、4(§4.1)、2(§5.2)と
-  その限界(§5.3)、以前の結果の再現(§6)
+  その限界(§5.3)、以前の結果の再現(§7)
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方面の扱い `f_advection_lateral` と、4 つの値の
   組み合わせ
 - developer.md §110.29(乗り上げの数え方の比較)・§110.30(射流で入ってくる流れを限界流の比エネルギーで数える規則と、

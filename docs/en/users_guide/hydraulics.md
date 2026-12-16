@@ -102,10 +102,10 @@ reference returns to the crown, and right after the inlet submerges
 (h₁ = D) $`Q_p \approx Q_w`$, so the three regimes join smoothly through
 $`\min`$ (Figure 1 (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
 discharge recovered from the depth decreases monotonically with no dip just above $`h_1 = D`$, as the
-case's figure shows; the case judges only agreement with its reference). Before 2026-10-12 the crown was used
-as the reference regardless of inlet submergence, so $`Q_p \to 0`$ right
-after the upstream level passed the crown and the discharge dipped
-temporarily (developer.md §22, Japanese). The gate opening (`culv_gate_rule`) is a linear multiplier of
+case's figure shows; the case judges only agreement with its reference). Using the crown as the reference
+regardless of inlet submergence would make $`Q_p \to 0`$ right after the
+upstream level passes the crown, and the discharge would dip temporarily
+(developer.md §22, Japanese; differences from earlier versions in §8). The gate opening (`culv_gate_rule`) is a linear multiplier of
 the discharge and the flap (`culv_flap`) blocks reverse flow; the order of
 evaluation is three regimes → opening → flap. In addition the transfer per
 step is capped at the volume that fills half of the representative level
@@ -404,12 +404,12 @@ inflow cell to its inner neighbour, and $`q_c`$ is the discharge per cell
 width ($`q_m`$ is per passage width of the face; for the normal face of a
 square cell $`q_c = 0.41\,q_m`$). On gentle slopes the floor is $`h_c`$, on
 steeper slopes the uniform-flow depth, so the floor never exceeds the depth
-of the flow (Figure 6 (c)). With $`S \le 0`$ it is $`h_c`$. The floor $`h_c`$ alone exceeded
-the depth of the flow when the Froude number of the uniform inflow was above
-the passage ratio (0.41 for square cells); the inflow cell then flowed slower
-than the uniform flow, floods left it uneroded, and it seeded steps
-(developer.md §89.23 and §89.25, in Japanese; the form of this floor is our
-own simplification).
+of the flow (Figure 6 (c)). With $`S \le 0`$ it is $`h_c`$. The floor $`h_c`$ alone exceeds
+the depth of the flow when the Froude number of the uniform inflow is above
+the passage ratio (0.41 for square cells); the inflow cell then flows slower
+than the uniform flow, floods leave it uneroded, and it seeds steps
+(developer.md §89.23 and §89.25, in Japanese; for the difference from earlier
+versions, see §8; the form of this floor is our own simplification).
 
 ![Distribution of the segment inflow over a cross-section, the blending factor α, and the floor of the inflow edge depth](../../figs/hydraulics_inflow_en.svg)
 
@@ -469,6 +469,22 @@ are the Honma values of §1 and are not user parameters.
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |
 | [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3 | radiation boundary | transmission and reflection of waves |
+
+## 8. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to structures and boundary conditions are listed (newest first). The change to
+the water-quality mass carried by structures and withdrawals is in the table of §11 of the
+[water-quality supplement](wq_models.md). The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-11-03 | Prescribed water level cells become water outside the system for transported quantities (water quality, suspended sediment, saltwater layer, driftwood, debris): every step the column quantity of a prescribed cell is reset to the boundary concentration times the depth ([prescribed water level cells in the boundary chapter](boundary.md#prescribed-water-level-cells-list_bound_stage)) | Runs that combine prescribed water level cells with transported quantities. Before, a quantity that flowed into a prescribed cell kept accumulating there: at an outlet drain it stayed in the ledger as surface mass, and at backwater or tidal boundaries the apparent concentration rose and the mass came back into the domain when the flow reversed | §30.9 |
+| 2026-10-28 | The advection term of the boundary face of the lateral Neumann edge (type 3 of the edge boundaries) is computed from a control volume that reads mirror cells outside the grid (§5) | Runs in which flow enters through a lateral Neumann edge. Before, the value of the face one cell inward was copied, so when the flow was non-uniform along the side the inflow could keep strengthening and diverge | §90.16, §90.19 |
+| 2026-10-28 | The floor of the edge depth on the inflow face of a section inflow is the smaller of the critical depth $`h_c`$ and the Manning uniform-flow depth $`h_n`$ for the bed slope from the inflow cell inward (before, $`h_c`$; §5) | Section inflows whose uniform-flow Froude number exceeds the passage ratio (0.41 for square cells). Before, the floor exceeded the depth of the flow and held back the velocity of the inflow cell (0.71 times the uniform-flow velocity in a channel one cell wide with slope 0.05 and Froude number 1.8 in test/uniflow), and floods left the inflow cell uneroded, seeding steps | §89.25 |
+| 2026-10-12 | The downstream side of the level difference for the pipe flow of a culvert is the outlet invert + $`(d_c + D)/2`$ when the outlet is not submerged (§2) | The discharge of culverts right after the inlet submerges. Before, the crown of the outlet was used as the reference, so the discharge dipped temporarily right after the upstream level passed the crown (with B = D = 1 m, 0.51 m³/s at an upstream depth of 1.02D, against 1.60 m³/s now) | §22 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

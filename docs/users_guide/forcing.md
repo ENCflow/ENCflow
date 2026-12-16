@@ -104,8 +104,7 @@
 浸透・地下水・遮断などのモデルと併用すると損失を二重に数えます。図のような外力の
 連携では既定の `1.0` とします。1 以外の値は画面に
 `precip: runoff_rate = .50000 (applied to the rainfall and Pr)` のように表示されます。
-2026-10-29 より前は、prtype = 1・2 では出力 Pr だけに、prtype = 3 では水収支だけに
-掛かっていました(developer.md §88.5)。
+以前の版との違いは[解説](forcing_models.md) §7 の表にあります(developer.md §88.5)。
 
 ```
 &list_precip                ! 例: 10分から24時間、15 mm/h の一様雨

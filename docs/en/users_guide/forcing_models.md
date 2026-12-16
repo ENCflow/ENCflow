@@ -296,6 +296,18 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 - [test/chichibu](../../../test/chichibu/en/README.md): regression case of uniform rainfall on a real-terrain catchment.
 
+## 7. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes in the meteorological forcing chapter are listed (newest first). The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-10-29 | The runoff rate `runoff_rate` scales both the precipitation intensity passed to the water budget and the output Pr, whatever the `prtype` ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with `runoff_rate` other than 1. Before, with `prtype` = 1, 2 it scaled only the output Pr and did not affect the water budget, and with `prtype` = 3 it scaled only the water budget and the output Pr stayed at the values of the file | §88.5 |
+
+The § numbers of the development record are sections of docs/developer.md.
+
 ## References
 
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.

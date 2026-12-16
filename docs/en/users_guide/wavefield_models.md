@@ -413,11 +413,11 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
 
 For the longshore current on the beach of test/wfcurrent, all rows including the boundary rows agree
 to 0.06–0.11% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
-boundary face from the face one cell inward diverged through a positive feedback between the water
+boundary face from the face one cell inward diverges through a positive feedback between the water
 level and the flux of the boundary rows. Copying the advection term of a boundary face from the face
-one cell inward (the first version) could let the inflow keep strengthening at the inflow side of a
-flow that is non-uniform alongshore, so it was replaced by the control volume above (developer.md
-§90.16 and §90.19).
+one cell inward can let the inflow keep strengthening at the inflow side of a flow that is non-uniform
+alongshore (developer.md §90.16 and §90.19; for the difference from earlier versions, see §8 of
+[Hydraulics of structures and boundaries](hydraulics.md)).
 
 ## 7. Change of waves by currents (f_wf_current)
 

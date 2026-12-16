@@ -291,7 +291,7 @@ python3 Fig.py                        # 図を figs/ に描く(python3 Fig.py en
 
 - [土砂・地形変化の章: 流水による岩盤下刻](../../docs/users_guide/geomorph.md#流水による岩盤下刻f_rockinc)
 - [土砂輸送と斜面・長期地形過程の解説: 流水による岩盤下刻](../../docs/users_guide/sediment.md#流水による岩盤下刻f_rockinc)
-- [通過幅の調整](../../docs/users_guide/passage_width.md)(§5.4 に T9・T10 の 2 と 3 の比較)
+- [通過幅の調整](../../docs/users_guide/passage_width.md)(§5.3 に T9・T10 の 2 と 3 の比較)
 - [急勾配の重力補正の解説](../../docs/users_guide/steep_slope.md)(斜面に沿うせん断と等流)
 - developer.md §89.2・§89.4・§89.5・§89.6・§89.7・§89.10・§89.12・§89.14・§89.25(岩盤下刻の実装と検定の記録)、§68.41
   (`f_opening_dynamic = 3`)、§93(`f_gravity_correction = 2`)

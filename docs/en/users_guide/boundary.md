@@ -126,8 +126,9 @@ to south).
   outside the grid, advection does not accelerate the flow entering through a side even when
   the flow near a side where the flow enters is non-uniform along the side (near a river
   mouth, a delta or a structure, with the change of waves by currents, or with bed changes).
-  Until 2026-10-28 the boundary face copied the value of the face one cell inward, and the
-  inflow could then keep strengthening and diverge (developer.md §90.16 and §90.19).
+  Copying the value of the face one cell inward could make the inflow keep strengthening and
+  diverge (developer.md §90.16 and §90.19; differences from earlier versions in §8 of the
+  [supplement](hydraulics.md)).
 - Edge boundaries take effect only on **edges where valid non-sea cells touch
   the grid frame**. They have no effect on catchment terrain surrounded
   by a rim of nodata (outside the mask) -- use prescribed water level
@@ -159,7 +160,8 @@ third subscript is the source number (consecutive from 1).
   use the segment inflow.
 - With [water quality](wq.md) enabled, a sink takes the same fraction of the
   substance as of the water out of the system, at the concentration of the
-  intake cell (ledger column `out_intake_g` of `wq.csv`; since 2026-11-04).
+  intake cell (ledger column `out_intake_g` of `wq.csv`; differences from earlier versions in
+  §11 of the [water-quality supplement](wq_models.md)).
   A positive source is clean water (give loads with the water-quality point
   sources `wq_pt_*`).
 
@@ -210,9 +212,10 @@ inflow volume is not preserved in that cell's budget.
   quality](wq.md); the exchange is recorded in the `out_stage_g` and
   `in_stage_g` columns of `wq.csv`). This is done by resetting the column
   quantity of each prescribed cell to the boundary concentration times the
-  water depth every step (since 2026-11-03; before that, a quantity that
-  flowed into a prescribed cell kept accumulating there and came back into
-  the domain when the flow reversed). To bring saltwater in from the sea,
+  water depth every step (without the reset, a quantity that flows into a
+  prescribed cell keeps accumulating there and comes back into the domain
+  when the flow reverses; differences from earlier versions in §8 of the
+  [supplement](hydraulics.md)). To bring saltwater in from the sea,
   use the sea mask and the [tide](tide.md) instead of prescribed cells.
 
 **Outputs for this section**: a probe on a prescribed cell shows `h` and `z + h` equal to the given level; the water leaving the cells spreads in the surrounding `H0001...` ([Output and monitoring](#output-and-monitoring)).

@@ -204,9 +204,9 @@ the channel is in [the next section](#making-the-channel-mask-and-width-coarse-g
   subsurface side on the plane of the whole cell and the surface side on
   the plane of the channel. For example, with 250 m cells and an 8 m wide
   river, water seeping out of the ground raises the channel depth by about
-  31 times its thickness (fixed on 2026-11-03: seepage and similar
-  hand-overs used to release only the channel-width fraction of the water
-  to the surface and lose the rest; developer.md §26.1).
+  31 times its thickness (releasing only the channel-width fraction of the
+  water to the surface would lose the rest; developer.md §26.1; differences
+  from earlier versions in §7 of the [supplement](channel_models.md)).
 
 **Outputs for this section**: `H0001...` on width cells is the depth within the width. Check how the width acts by whether the transect column `B` (= Q / Hmax / Vmax) is close to the given width ([Output and monitoring](#output-and-monitoring)).
 
@@ -351,9 +351,10 @@ D on a moving bed and the interpretation of inaccurate widths are in
 Combined with infiltration and seepage of [groundwater](gwflow.md), the
 conduit layer, pore water released or taken up by landform change, and melt
 water of snow and glaciers, cells with a section shape conserve the volume of
-the water exchanged (since 2026-11-04; before that seeping water stayed on the
-surface only in the proportion of the water-surface width, infiltration
-handed the ground less than was taken from the surface, and water was lost).
+the water exchanged (moving the depth as it is would keep seeping water on the
+surface only in the proportion of the water-surface width and hand the ground
+less infiltration than was taken from the surface, so water would be lost;
+differences from earlier versions in §7 of the [supplement](channel_models.md)).
 The amount of infiltration itself is set by the drop of the water level
 (infiltration over the wetted width). Only the equalization limit of the
 exchange with the conduit layer is an approximation linearized with the

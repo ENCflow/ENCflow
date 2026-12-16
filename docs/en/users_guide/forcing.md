@@ -117,9 +117,9 @@ losses before the water reaches the ground all at once, so combined with
 models of infiltration, groundwater, interception and the like it counts the
 losses twice. For the coupled chain shown here, keep the default `1.0`. A value
 other than 1 is shown on the screen, for example
-`precip: runoff_rate = .50000 (applied to the rainfall and Pr)`. Before
-2026-10-29 it scaled only the output Pr with prtype = 1, 2 and only the water
-budget with prtype = 3 (developer.md §88.5).
+`precip: runoff_rate = .50000 (applied to the rainfall and Pr)`. Differences
+from earlier versions are in the table of §7 of the [supplement](forcing_models.md)
+(developer.md §88.5).
 
 ```
 &list_precip                ! example: uniform 15 mm/h from minute 10 for 24 hours

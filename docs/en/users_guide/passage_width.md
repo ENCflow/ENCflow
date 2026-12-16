@@ -11,8 +11,8 @@ where some directions are blocked -- walls, high dry banks, the edge of the
 computational domain, one-cell-wide channels -- the share of the blocked
 directions has to be handed back to the open directions. This is the
 **reassignment**. The rule that measures where, and how much, a direction is
-blocked was revised several times before the default of `f_opening_dynamic`
-settled on 3. How to choose the split itself (the share $`p_d`$ by which a side is
+blocked has the options 0 to 3 of `f_opening_dynamic` (the default is 3; §5).
+How to choose the split itself (the share $`p_d`$ by which a side is
 divided between the normal edge and the diagonal edges) is in
 [Choosing the diagonal share d](diagratio.md) (for how the two relate, see
 [ENC grid and time integration](encgrid.md) §2).
@@ -71,7 +71,7 @@ developers; if you compute with the defaults, §1 and §8 are enough.
   that share the same side is the reassignment (§4). Levees are handled
   statically (`f_bank_opening`), terrain and water level dynamically at
   every step (`f_opening_dynamic`).
-- The hard part was how to measure "blocked". A channel with high banks on
+- The hard part is how to measure "blocked". A channel with high banks on
   both sides must be told apart from the upslope side of a uniform slope
   (part of a plane, blocking nothing). The default 3 measures the **rise of
   the blocking cell's ground above the local plane** (§5).
@@ -181,9 +181,9 @@ and the friction becomes excessive.
 Even in a channel several cells wide, the rows next to the banks lose the
 diagonal edges on one side. In a channel five cells wide, the velocity in
 the bank rows was 0.80 of the interior rows and the depth 1.04 times the
-uniform-flow depth (test/uniflow). In the meandering-channel examples the
-flow at the bank toe came out weak and the outer bank eroded only slowly
-(developer.md §84.7).
+uniform-flow depth (test/uniflow). In the meandering-channel examples,
+without reassignment the flow at the bank toe comes out weak and the outer
+bank erodes only slowly (developer.md §84.7).
 
 ### 3.3 Difference from a 4-neighbour grid
 
@@ -292,37 +292,24 @@ computations, and the flow depth h + hs when the sediment-flow model is active
 (`f_debris` of [sediment and landform change](geomorph.md)), because the flow
 surface is then z + h + hs.
 
-<a id="history"></a>
+<a id="blockage"></a>
 
-## 5. How to measure "blocked" -- the road to the default 3
+## 5. How to measure "blocked" -- 2 and 3
 
-### 5.1 History
+The options 0 to 3 of the dynamic reassignment successively widen "the situations where the virtual passage widths
+match the actual shape of the flow". 0 does no dynamic reassignment and only hands back, statically, the openings
+blocked by levee walls (`f_bank_opening`). 1 hands back at the banks of the channel mask, 2 at all banks and along
+walls, and 3 (the default) also tells banks from slopes. 2 and 3 differ in how they measure "blocked".
 
-| Period | Default | What was built or learned | Record |
-|---|---|---|---|
-| 2026-08 | (static only) | Opening correction that hands the diagonal openings blocked by a levee wall back to the axis edge; the remedy for the passage width of one-cell channels shrinking to $`0.414\Delta`$ | developer.md §18 |
-| 2026-10-02 | 0 | A rule that also hands back symmetrically for channels running diagonally. One cause of the excessive attenuation of real-terrain flood waves with scheme 3 was found to be the 2.4-fold edge velocity of one-cell channels, and the dynamic reassignment was introduced for channels without levees (1: channel-mask edges only, 2: all edges) | §68.8 to §68.14 |
-| 2026-10-03 | 1 | Together with making advection scheme 3 the default, the edges of the channel mask are reassigned by default | §68.19 |
-| 2026-10-18 | 2 | 1 turned out to have no effect in incised channels without a channel mask and along walls (conveyance 64 % with one cell, 0.80 in the bank rows with five cells). With 2, channels 1 to 10 cells wide match Manning to 1e-3 | §84.7, §68.38 |
-| 2026-10-27 | 2 | A test of steep uniform flow showed that 2 counts the upslope ground of a uniform slope as a partial wall (bed shear stress 29 % too large at slope 0.2, grid 1 m, depth 0.3 m) | §89.4, §89.10 |
-| 2026-10-29 | 2 | 3, which measures the rise above the local plane, was added | §68.41, opening_plan.md |
-| 2026-10-31 | **3** | After comparing all 86 tests and the examples, the default was switched to 3 | §68.41, opening_plan.md §8 |
-| 2026-10-31 to 11-01 | 3 | Found after the switch: specify 2 for longshore currents along a uniform beach (§7). A run that stopped in a deep impoundment of a tutorial was caused not by the reassignment but by an inconsistent lateral-face flux of the advection term, which was fixed | §68.41 to §68.43 |
-| 2026-11-25 | 3 | In computations with the sediment-flow model, the water column of the blockage ratio is now measured with the flow depth h + hs. Until then it was measured with the water depth h alone, so that even diagonal neighbours submerged by a flow with a thin carrier (one tenth of the flow depth in the avalanche settings) counted as blocking, and the diagonal edges that kept flowing and the axis edges that received the reassignment counted the same passage width twice (discharge 21 % too large in a uniform V-channel; [test/vchannel](../../../test/vchannel/en/README.md)) | §130 |
-
-In retrospect, each step widened "the situations where the virtual passage
-widths match the actual shape of the flow": levee walls → banks of the
-channel mask → all banks and rows along walls → telling banks from slopes.
-
-### 5.2 Why 2 stumbled on slopes
+### 5.1 Why 2 does not fit slopes
 
 The blockage ratio of 2 counts how much higher the blocking cell's ground is
 than the cell itself, $`z_d - z_c`$. On a uniform slope of gradient $`S`$ the
 upslope diagonal neighbour is higher by $`S\Delta`$, so although nothing
 blocks, it counts $`s = S\Delta/h`$ and hands the diagonal share to the axis.
 The conveyance becomes too large, and the velocity and bed shear stress come
-out too large. The rule of 2 had been designed with channels between high
-banks in mind; its behaviour on slopes had not been considered.
+out too large. The rule of 2 is a measure meant for channels between high
+banks, and it does not tell this apparent blockage on slopes apart.
 
 Since $`s \approx S\Delta/h`$, the bias is stronger for steep slopes, shallow
 flows and coarse grids ([docs/opening_plan.md](../../opening_plan.md) §1.3,
@@ -335,9 +322,9 @@ in Japanese).
 | Sheet flow on a hillslope during rain | $`h`$ of a few mm | saturates at 1 |
 
 In sheet flow, $`s`$ stays saturated at 1 even on a finer grid, so the bias
-of 2 does not decrease with grid refinement (the V-shaped catchment of §5.4).
+of 2 does not decrease with grid refinement (the V-shaped catchment of §5.3).
 
-### 5.3 How 3 measures
+### 5.2 How 3 measures
 
 3 measures how much the blocking cell's ground rises above the local plane
 (Figure 1(d), Figure 3). With $`o`$ the cell at the other end of the face, the minimum
@@ -382,7 +369,7 @@ no additional state, communication or parameter. This rule is also
 ENCflow's own (developer.md §68.41, [docs/opening_plan.md](../../opening_plan.md) §3,
 both in Japanese).
 
-### 5.4 Comparison of 2 and 3
+### 5.3 Comparison of 2 and 3
 
 | Test | Quantity | 2 | 3 |
 |---|---|---|---|
@@ -410,19 +397,6 @@ the peak discharge. Figure 4 plots the T9, T10 and V-shaped values of the table.
   smaller error: 3 is not closer than 2 on every grid; the difference is that
   its error does not grow with refinement.
 - In channels between high banks, 3 is nearly the same as 2.
-
-### 5.5 What changed with the switch
-
-Of all 86 tests, 40 gave exactly the same output (flat terrain, deep flows,
-tests that set the value explicitly). What changed were computations in
-which shallow water flowing on slopes matters. Sediment running down steep
-slopes now travels less far (maximum deposition outside the failure zone in
-the landslide test test/slide 0.61 → 0.24 m, deposition below the slope
-break in the debris-flow test test/debris 5.5 → 2.5 mm, and so on;
-[docs/opening_plan.md](../../opening_plan.md) §8, in Japanese). Computation
-takes 8 to 12 % longer. Roughness and sediment coefficients tuned with 2 need
-to be revisited; runs calibrated with the default of 2026-10-18 to 31 are
-reproduced by specifying 2.
 
 <a id="effective-resolution"></a>
 
@@ -462,15 +436,15 @@ The following computations support this view.
 3. **Rows along walls carry their share.** In a channel five cells wide, the
    velocity of the bank rows goes from 0.80 to 1.00 of the interior rows
    (test/uniflow). In the meandering-channel examples, the velocity at the
-   toe of the outer bank went from 0.56 to 0.82 of the channel centre, and
-   the outer bank retreated several times faster (developer.md §84.7). On a
+   toe of the outer bank goes from 0.56 to 0.82 of the channel centre, and
+   the outer bank retreats several times faster (developer.md §84.7). On a
    grid where the channel is only a few cells wide, the processes at the
    bank toe appear.
 4. **Undulations smaller than a cell are told apart.** With 3, the bed shear
    stress of flows a few mm to a few tens of cm deep on steep slopes matches
    uniform flow and the local balance within 5 %, even with a grid spacing
    hundreds of times the depth, and does not depend on the grid orientation
-   (0°, 45°) (T9 and T10 in §5.4). With 2 it came out around 30 % too large
+   (0°, 45°) (T9 and T10 in §5.3). With 2 it comes out around 30 % too large
    in the same configurations.
 5. **Levees, breaches and channel widths given finer than the grid.** With
    the diagonal linkage of breaches (`f_br_diag = 1`), the discharge through
@@ -507,7 +481,7 @@ conveyance.
 - **Flow along a uniform slope**: on a uniform slope, 3 opens all diagonal
   openings. In flow along the slope (the longshore current on a beach), the
   open diagonal openings carry a friction bias of first order in
-  $`\Delta z/h`$, which the upslope blockage of 2 happened to cancel. On a
+  $`\Delta z/h`$, which the upslope blockage of 2 happens to cancel. On a
   beach of slope 1/80, the momentum-balance ratio of the longshore current
   is 0.899, 0.953, 0.976 with 3 (grid 20, 10, 5 m; approaching 1 at first
   order in the grid spacing) and 0.993, 1.000, 0.999 with 2
@@ -533,7 +507,7 @@ conveyance.
   of the [channel models page](channel_models.md);
   [docs/channel_model.md](../../channel_model.md) §1 and §3, in Japanese).
 - **Sheet flow on coarse grids**: on the 20 m grid of the V-shaped catchment,
-  the error of 3 (0.019) is larger than that of 2 (0.017) (§5.4). Also, in
+  the error of 3 (0.019) is larger than that of 2 (0.017) (§5.3). Also, in
   sheet flow running diagonally on a slope, the unit discharge obtained from
   depth and velocity remains 0.91 to 0.93 of the value from the rainfall,
   with both 2 and 3 (T10 of test/rockinc; not yet investigated).
@@ -592,7 +566,7 @@ conveyance.
 - **Carrying over calibrated values**: changing the reassignment setting
   changes velocities, bed shear stress and sediment run-out. Roughness and
   sediment coefficients calibrated with another setting cannot be used as
-  they are (§5.5).
+  they are (the table in §11).
 - **Comparison with observations**: the rules were checked against Manning
   uniform flow, the Stoker analytical solution, the theoretical values of the
   V-shaped catchment and the like; they have not yet been compared with
@@ -606,11 +580,10 @@ conveyance.
 
 | Situation | Setting | Reason |
 |---|---|---|
-| Most computations | the defaults (`f_opening_dynamic = 3`; `p_diagratio` and `f_bank_opening` also at their defaults) | §5.4 |
+| Most computations | the defaults (`f_opening_dynamic = 3`; `p_diagratio` and `f_bank_opening` also at their defaults) | §5.3 |
 | Longshore current along a beach of uniform slope (driven by waves or wind) | `f_opening_dynamic = 2` | first item of §7 |
-| Reproducing runs calibrated with the default of 2026-10-18 to 31 | `f_opening_dynamic = 2` | the rule of the default in that period |
-| Reassigning only where there is a channel mask | `f_opening_dynamic = 1` | the default until 2026-10-18; has no effect without a channel mask (`fn_rw`) |
-| Reproducing versions before 2026-10-03 | `f_opening_dynamic = 0` (together with `f_advection_scheme = 1` and `f_dry_head_cap = 0`) | the defaults of that time |
+| Reassigning only where there is a channel mask | `f_opening_dynamic = 1` | an earlier default; has no effect without a channel mask (`fn_rw`) |
+| Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |
 | A flow (snow avalanche, debris avalanche and the like) advancing in a V-shaped gully resolved with a flow 8 cells wide or more, when the dependence of the head shape on the direction of the valley is to be reduced | `f_opening_dynamic = 0` | "thin flows advancing in a V-shaped valley resolved by the grid" in §7. Keep the default in valleys with a flat floor and in valleys where the flow is a few cells wide or less ("do not use 0 in a valley with a flat floor and steep walls" in §7) |
 | Comparison with a 4-neighbour grid | `p_diagratio = 0` | closes the diagonal exchange (example chichibu_flood) |
 | Breaches 3 cells wide or more | `f_br_diag = 1` | 0.98 to 1.03 times the discharge of a resolved levee ([channel models page](channel_models.md) §4) |
@@ -646,7 +619,7 @@ The master tables of defaults and their basis are on the linked pages.
 | f_bank_opening | 1 | static reassignment of openings blocked by levee walls | [channel models page](channel_models.md) §1 |
 | f_br_diag | 0 | linkage of the diagonal openings at both ends of a breach | [channel models page](channel_models.md) §4 |
 | fn_width | -- | subgrid channel width (conveyance cap and storage area fraction) | [channel models page](channel_models.md) §2 |
-| f_dry_head_cap | 4 | caps the depth on edges towards high ground by the energy head (treats a bank above the water level like a wall). 1 caps toward a dry bank only (the default until 2026-11-13); 2 applies the same cap to a thinly wet bank as well, as long as its bed is above the water level of the sender (the default until 2026-11-16); 3 caps climbing edges, whether the receiver is dry or wet, counting also the velocity head of the entering flow (the default until 2026-11-21); 4 limits the speed of that entering flow from above by the mean velocity of the sending cell | [cap on the edge depth](dry_head_cap.md) |
+| f_dry_head_cap | 4 | caps the depth on edges towards high ground by the energy head (treats a bank above the water level like a wall). 1 caps toward a dry bank only; 2 applies the same cap to a thinly wet bank as well, as long as its bed is above the water level of the sender; 3 caps climbing edges, whether the receiver is dry or wet, counting also the velocity head of the entering flow; 4 limits the speed of that entering flow from above by the mean velocity of the sending cell (1 to 3 are earlier defaults) | [cap on the edge depth](dry_head_cap.md) |
 | fluv_diagratio | 2/(2+√2) | diagonal split of bedload (keep it equal to `p_diagratio`) | [sediment and geomorphology](geomorph.md) |
 
 <a id="verification"></a>
@@ -657,7 +630,7 @@ The master tables of defaults and their basis are on the linked pages.
 |---|---|---|
 | [test/uniflow](../../../test/uniflow/en/README.md) | uniform flow in channels one and five cells wide between dry ground | without reassignment, conveyance 64 % and bank rows 0.80; with 2 and 3, Manning within 1 ± 0.5 % |
 | [test/bendloss](../../../test/bendloss/en/README.md) | one-cell-wide straight, bent and diagonal channels, opening correction, channel width | axis and diagonal both match Manning, with no bend loss. With the default reassignment the diagonal channel's uniform-flow depth is 0.9999 times Manning (1.17 times without reassignment) |
-| [test/dambreak](../../../test/dambreak/en/README.md) | dam break in channels one and two cells wide (`Make_incised.py`) | in the one-cell channel the bore error goes from −36 % to +1.1 % |
+| [test/dambreak](../../../test/dambreak/en/README.md) | dam break in channels one and two cells wide (`Make_incised.py`) | in the one-cell channel the bore error is +1.1 % (−36 % without reassignment) |
 | [test/rockinc](../../../test/rockinc/en/README.md) | steep uniform flow (T9) and orientation of sheet flow (T10) | with 3 the bed shear stress matches uniform flow and the local balance |
 | [test/hillslope](../../../test/hillslope/en/README.md) | rainfall-runoff of a planar slope, a stepped slope and a V-shaped catchment | compares the arrival time on the planar slope with the kinematic wave |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | longshore current on a beach of uniform slope | the first-order friction bias of 3 (the beach configurations specify 2) |
@@ -665,6 +638,24 @@ The master tables of defaults and their basis are on the linked pages.
 | v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 stays about the same on every grid; that of 2 grows with refinement |
 | [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 3 to 5 cells wide match the discharge of a resolved levee |
 | [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md) | ENC and 4-neighbour grids, 200, 100 and 50 m | the 4-neighbour channel network stays cut even on a four times finer grid |
+
+<a id="changes"></a>
+
+## 11. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the passage-width adjustment are listed (newest first). "Settings that
+reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
+by settings. The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-25 | in computations with the sediment-flow model (`f_debris`), the water column of the blockage ratio is the flow depth h + hs instead of the water depth h (§4.3) | flows with a thin carrier (one tenth of the flow depth in the avalanche settings). Diagonals that were submerged were counted as blocked, and the diagonal edges that kept flowing and the axis edges that received the reassignment counted the same passage width twice (discharge 21 % too large in a uniform V-shaped channel; [test/vchannel](../../../test/vchannel/en/README.md)) | | §130 |
+| 2026-10-31 | the default of `f_opening_dynamic` 2 → 3 (§5) | computations in which shallow water flowing on slopes matters (40 of all 86 tests at that time gave exactly the same output). Sediment running down steep slopes travels less far (maximum deposition outside the failure zone in test/slide 0.61 → 0.24 m, deposition below the slope break in test/debris 5.5 → 2.5 mm, and so on; [docs/opening_plan.md](../../opening_plan.md) §8, in Japanese). Computation takes 8 to 12 % longer. Roughness and sediment coefficients tuned with 2 need to be revisited | `f_opening_dynamic = 2` | §68.41 |
+| 2026-10-18 | the default of `f_opening_dynamic` 1 → 2 | incised channels without a channel mask and rows along walls. With 1 the reassignment did not act: the conveyance of a channel one cell wide was 64 % of Manning, and the velocity of the bank rows of a channel five cells wide 0.80 times the interior (with 2, widths of 1 to 10 cells match Manning to 1e-3) | `f_opening_dynamic = 1` | §84.7, §68.38 |
+| 2026-10-03 | the default of `f_opening_dynamic` 0 → 1 (together with `f_advection_scheme` 1 → 3 and `f_dry_head_cap` 0 → 1) | runs with a channel mask (`fn_rw`). In one-cell-wide channels without levees, blocked diagonal passage widths are handed back to the axis (otherwise the edge velocity becomes 2.4 times and flood waves are attenuated too much) | `f_opening_dynamic = 0` (together with `f_advection_scheme = 1` and `f_dry_head_cap = 0`) | §68.8 to §68.14, §68.19 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

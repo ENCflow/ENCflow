@@ -309,7 +309,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 reference との比較はしません。合否は `Check_bankcap.py` と、`Run.sh` のバイト比較(判定 7)で判定します。
-以前の既定(1・2・3)の頃に計算したケースを再現するときの指定は、[ガイド](../../docs/users_guide/dry_head_cap.md) §6 にあります。
+以前の既定(1・2・3)の頃に計算したケースを再現するときの指定は、[ガイド](../../docs/users_guide/dry_head_cap.md) §7 にあります。
 
 | ファイル | 内容 |
 |---|---|

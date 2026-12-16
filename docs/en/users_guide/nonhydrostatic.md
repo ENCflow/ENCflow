@@ -13,7 +13,7 @@ ideas behind the parameters (`nh_*`, `f_nh_*`) listed under
 settings mean. The design history, the alternatives considered and the
 numerical experiments (for developers) are in docs/nonhydrostatic_plan.md
 and docs/developer.md §69 (in Japanese). The models and papers the
-implementation drew on are listed in §9.
+implementation drew on are listed in §10.
 
 ## 1. Why non-hydrostatic: frequency dispersion
 
@@ -342,12 +342,9 @@ Jacobi converges slowly for $`\Delta x \ll H`$ (416 sweeps on average
 at $`\Delta x = H/8`$, with some steps stopping at the cap of 500) and is kept for comparison. Inner products are
 deterministic sums of row partial sums in a fixed order, so **with the same
 executable the results are bitwise identical for any number of threads and
-MPI ranks** ([Parallel execution](parallel.md)). In versions before
-2026-12-04, a run that used the bottom-slope terms (`f_nh_slope = 1`) with
-several OpenMP threads could mix the coefficients of another cell into the
-velocity correction, and its results changed from run to run (runs with one
-thread and runs with `f_nh_slope = 0` are not affected; `developer.md` §164).
-Computations of that kind made with those versions should be run again.
+MPI ranks** ([Parallel execution](parallel.md)). Earlier versions in which this
+did not hold for runs with the bottom-slope terms (`f_nh_slope = 1`) are listed
+in the table of §9.
 Communication inside the iteration is one halo exchange per matrix-vector
 product plus the reduction of the inner products.
 
@@ -439,7 +436,7 @@ schemes](advection.md)).
 
 | Type | Criterion | Notes |
 |---|---|---|
-| 1 | surface rise rate $`\partial\eta/\partial t > \alpha\sqrt{gh}`$ ($`\alpha`$ = 0.6; neighbouring cells $`\beta`$ = 0.3; kept until the crest passes) | SWASH type[^smit13]. In the 2026-10-05 verification it did not fire in time for the onset of breaking on this grid ($`\Delta x = H/4`$); the current code does fire (note in test/nhbreak) |
+| 1 | surface rise rate $`\partial\eta/\partial t > \alpha\sqrt{gh}`$ ($`\alpha`$ = 0.6; neighbouring cells $`\beta`$ = 0.3; kept until the crest passes) | SWASH type[^smit13]. Has state. It also fires on the grid of [test/nhbreak](../../../test/nhbreak/en/README.md) ($`\Delta x = H/4`$; run-up in table D of that README) |
 | 2 | Froude number $`\lvert V\rvert/\sqrt{gh} >`$ `nh_break_fr` (0.6) | local, stateless |
 | 3 | surface slope $`\lvert\nabla\eta\rvert >`$ `nh_break_slope` (0.3; maximum over the 8 neighbours) | **default**; local, Galilean invariant, stateless |
 
@@ -781,7 +778,19 @@ in the READMEs):
   a hydrostatic bore. `make adv` runs the configurations with `f_nh_advection = 1`; the first wave at 8 m in the
   straight flume goes from 2.42 to 1.95 times the step (1.31 times in the measurement).
 
-## 9. Models and literature the implementation drew on
+## 9. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the changes that altered the results of the non-hydrostatic correction are listed (newest
+first). The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-04 | Fixed a bug by which a run with the bottom-slope terms (`f_nh_slope = 1`) on several OpenMP threads could mix the coefficients of another cell and direction into the velocity correction (work variables were missing from the private list of a parallel loop) | Such runs on two or more threads gave results that changed from run to run (in the non-hydrostatic configurations of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md), most output files changed and the stopped and moving volumes of the submerged bottom layer moved by 5 %). Run them again. Runs on one thread and runs with `f_nh_slope = 0` (the default) do not change | §164 |
+
+The § numbers of the development record are sections of docs/developer.md.
+
+## 10. Models and literature the implementation drew on
 
 No conceptual novelty is claimed for this feature. The design follows the
 practical line of existing one-layer non-hydrostatic models and of the prior

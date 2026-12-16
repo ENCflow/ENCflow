@@ -351,7 +351,7 @@ python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 F
 ```
 
 There is no comparison with a reference. Pass or fail is decided by `Check_bankcap.py` and by the byte comparison in
-`Run.sh` (item 7). How to reproduce cases computed with the earlier defaults (1, 2 and 3) is in §6 of the
+`Run.sh` (item 7). How to reproduce cases computed with the earlier defaults (1, 2 and 3) is in §7 of the
 [guide](../../../docs/en/users_guide/dry_head_cap.md).
 
 | File | Contents |

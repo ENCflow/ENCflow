@@ -245,6 +245,17 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 - [test/frost](../../test/frost/): 一定気温による凍結指数の増加と浸透抑制を解析値と比較。
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨の回帰ケース。
 
+## 7. 結果が変わった変更(以前の版と比べるとき)
+
+同じ入力でも、次の日付より前の版では結果が違います。以前に回した結果と比べるときの手がかりに、気象外力の章の
+主な変更を挙げます(新しい順)。
+
+| 日付 | 変わったこと | 結果への影響 | 開発記録 |
+|---|---|---|---|
+| 2026-10-29 | 流出率 `runoff_rate` を、どの `prtype` でも水収支へ渡す降水強度と出力 Pr の両方に掛ける([章の降水](forcing.md#降水list_precip)) | `runoff_rate` に 1 以外を与えた計算。それまでは `prtype` = 1・2 では出力 Pr だけに掛かって水収支には効かず、`prtype` = 3 では水収支だけに掛かって出力 Pr はファイルの値のままだった | §88.5 |
+
+開発記録の § は docs/developer.md の節です。
+
 ## 参考文献
 
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.

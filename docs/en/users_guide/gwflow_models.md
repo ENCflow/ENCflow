@@ -151,8 +151,8 @@ layer 2 (also without lateral flow in the soil layer) and the flux of the
 subsurface saltwater zone of the sharp-interface two-layer model use the
 same widths. Without the transfer, in a valley aquifer cut to one or two
 cells wide by an outside mask along the ridges, the groundwater flow down
-the valley comes out smaller (the default was changed from 0 to 1 on
-2026-10-30; developer.md §16.6).
+the valley comes out smaller (developer.md §16.6; differences from earlier
+versions in §12).
 
 **Basis of the default.** $`K_{sh}`$ = 360 mm/h (1e-4 m/s) is ten times the
 matrix $`K_s`$ (sandy loam 1e-5 m/s), after the observations that the
@@ -461,9 +461,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | sd0 / sy0 (geographic information) | 1 m / 0.2 | soil thickness / specific yield | **literature value** thin soil of forested slopes[^tani97]; $`s_y`$ = effective porosity − initial water content |
 | gw_ksh_mmh | 360 mm/h | lateral saturated conductivity $`K_{sh}`$ (§4) | **literature value** ten times the matrix = macropores and pipe flow[^beven82][^mosley79] |
 | gw_eps | 1e-3 m | regularisation thickness of the dry test | **numerical** like dd of the shallow water solver |
-| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term (the default from 2026-11-05; before that the same 2/(2+√2) as the ENC core; [Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese) |
+| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term (the earlier default is the same 2/(2+√2) as the ENC core; [Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese) |
 | gwc_diagratio | 2/(2+√2) | eight-direction share | **derived** same as the ENC core ([ENC grid](encgrid.md) §2); the capacity of a conduit one cell wide does not depend on its direction |
-| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (the default before 2026-10-30) |
+| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (the earlier default) |
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | thickness, specific yield and infiltration capacity of the bedrock layer (§5) | **literature value** upper end of the granitic weathered-zone observations[^kosugi06][^katsura08] |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | lateral $`K`$ / initial saturation of layer 2 | **given** 0 = capacity only / **calibration** spin-up for long runs |
 | f_gwc_fluxlaw | 2 | flux law of the conduit layer (§6) | **method** 2: square-root law of turbulent pipe flow (continuum of CFP Mode 2[^shoemaker08]) |
@@ -507,6 +507,23 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
+
+## 12. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes in the groundwater chapter are listed (newest first). "Settings that reproduce
+earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone by
+settings. The change to the water-quality mass carried by well pumping is in the table of §11 of the
+[water-quality supplement](wq_models.md), and the changes to the fresh/salt two-layer model in the table of §11 of the
+[fresh/salt two-layer supplement](salt_models.md). The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-29 | In cells with a building porosity (`fn_gv`), the exchange between the surface and the subsurface is converted so that the volumes match (the subsurface storage per cell area, the surface water as the column of the voids between the houses; [overall configuration in the chapter](gwflow.md#overall-configuration-list_gwflow)) | Runs that combine a building porosity with the groundwater model. Before, the total water was not conserved when groundwater flowed laterally through house cells | | §148.7 |
+| 2026-11-05 | The default diagonal share `gw_diagratio` of the soil lateral flow goes from 2/(2+√2) to 1/3 (§4). The conduit layer builds its passage widths from its own `gwc_diagratio` (§6) | The grid-direction bias of the lateral flow disappears (on a groundwater mound with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from +1.42 % to +0.01 % at r² = 50). The upper limit of the streambed exchange (the sum of the passage widths) goes down by 8 % (maximum channel depth of test/gwbed −3.1 %), and the upper limit of the stable time step of the explicit scheme by 15 %. The conduit layer changes only in runs that combine it with the lateral flow and set `gw_diagratio` to a value other than 2/(2+√2) (before, it used the passage widths of `gw_diagratio`). Settings in which `salt_diagratio` differs from `gw_diagratio` stop (before, the value read later was silently ignored) | `gw_diagratio = 0.5857864` (with the fresh/salt two-layer model, `salt_diagratio` with the same value). For the conduit layer, `gwc_diagratio` with the same value as `gw_diagratio` | §98 |
+| 2026-10-30 | The passage width of diagonals blocked by outside or sea cells is transferred to the axis edges (default 1 of `f_gw_opening`; §4) | Valley aquifers cut to one or two cells wide by an outside mask along the ridges, and groundwater flow along the edges of the domain. Before, the conductance along walls was smaller than in the interior (with the diagonal share that was the default then, 0.71 times in cells touching a wall and 0.41 times in a strip one cell wide) | `f_gw_opening = 0` | §16.6 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

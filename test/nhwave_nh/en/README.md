@@ -55,7 +55,7 @@ the velocity computed hydrostatically and $`\mathbf{a}`$ the corrected accelerat
 
 At the end of each step ENCflow applies this correction to the edge velocities produced by the hydrostatic predictor
 (a projection; [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3; the models consulted
-and what is specific to ENCflow are in §9). The discrete equation for each cell $`i`$ is as follows, where $`l_k`$ is
+and what is specific to ENCflow are in §10). The discrete equation for each cell $`i`$ is as follows, where $`l_k`$ is
 the passage width of edge $`k`$, $`L_k`$ the distance between cell centres and $`A = \Delta x\Delta y`$. Multiplied by
 $`A/\beta_i`$ it becomes symmetric positive definite, so it is solved by the conjugate gradient method (CG).
 

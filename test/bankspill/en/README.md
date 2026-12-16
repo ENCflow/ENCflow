@@ -54,7 +54,7 @@ Cells are written as (column, row), with rows counted from the north.
 
 The parameters are in `param_<configuration>.txt`, and `make_bankspill.py` writes the ground `bs_z.txt`. Every
 configuration sets all four switches of the advection rules explicitly (none relies on the defaults). The four values of
-`c4_` are the default set. 2 is run with the same 3, 1, 1 as 3 (the set used while 2 was the default was 3, 1, 0; §6 of
+`c4_` are the default set. 2 is run with the same 3, 1, 1 as 3 (the set used while 2 was the default was 3, 1, 0; §7 of
 the [guide](../../../docs/en/users_guide/dry_head_cap.md)).
 
 ## Theory
@@ -310,7 +310,7 @@ to the channel after the bend cross it.
 ## Related documents
 
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) — the rules (§3 and
-  §4.1), the transition and steps of 2 (§5.2), reproducing earlier results (§6)
+  §4.1), the transition and steps of 2 (§5.2), reproducing earlier results (§7)
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the three switches of the advection term used
   together with the cap
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — parameters of `&list_enc`

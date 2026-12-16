@@ -3,7 +3,7 @@
 Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                     [testfigs] [math] [deps] [omp]                      (省略時はすべて)
+                                     [testfigs] [math] [dates] [deps] [omp]              (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -78,6 +78,11 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
      調べない(一覧は減る向きにだけ変わり、空になったら一覧と処理を外す。developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
+dates: ユーザーガイド(目次 docs/users_guide.md と docs/users_guide/*.md。英語版も)の本文に日付(YYYY-MM-DD)を書かない
+  (本文は今の版の挙動を現在形で書き、結果を変えた変更は日付とともに、章ごとの「結果が変わった変更(以前の版と比べるとき)」
+  の表に置く規約。developer.md §35.36)。調べないのは、見出しに「結果が変わった変更」・"Changes that altered results" を
+  含む節(より深い見出しの小節を含み、同じか浅い次の見出しまで)、脚注の定義の行(文献の日付)、コードブロック・
+  コードスパン・HTML のコメントの中。
 deps: src/Makefile の依存行を src/*.f90 の use 文と照合する(依存行には、そのファイルが use する自前モジュールを
   すべて列挙する規約。漏れは逐次の make では表に出ず、make -j で .mod が見つからないエラーになる。developer.md §3)。
   自前モジュールは src/*.f90 のどれかが定義するモジュール。並列層 m_parallel は MODE で実装のファイルが替わるので、
@@ -193,6 +198,12 @@ MATH_LIST_PENDING = {
     "docs/users_guide/wavefield_models.md", "docs/en/users_guide/wavefield_models.md",
 }
 ANY_FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
+# ユーザーガイドの本文の日付(developer.md §35.36): 調べるページ(目次と、章・解説のページ。日英)と、日付を置く節の見出し
+GUIDE_PAGES = re.compile(r"^docs/(?:en/)?users_guide(?:\.md|/[^/]+\.md)$")
+GUIDE_DATE = re.compile(r"\b(?:19|20)\d\d-\d\d-\d\d\b")
+GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered results")
+ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
+FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
 
 
 def text(path: Path) -> str:
@@ -1211,6 +1222,57 @@ def check_math(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def guide_date_lines(source: str) -> list[int]:
+    """ユーザーガイドの本文で日付(YYYY-MM-DD)を含む行の番号。見出しに GUIDE_DATE_TABLE を含む節(より深い見出しの
+    小節を含み、同じか浅い次の見出しまで)、脚注の定義の行、コードブロック・コードスパン・HTML のコメントの中は除く"""
+    lines = source.split("\n")
+    body = [False] * len(lines)
+    fence, table = None, 0          # fence: 開いているコードブロックの区切り。table: 日付を置く節の見出しの深さ(0 は節の外)
+    for i, line in enumerate(lines):
+        m = ANY_FENCE.match(line)
+        if fence:
+            if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= len(fence) and not m.group(3).strip():
+                fence = None
+            continue
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            fence = m.group(2)
+            continue
+        h = ATX_HEADING.match(line)
+        if h:
+            if table and len(h.group(1)) <= table:
+                table = 0
+            if not table and GUIDE_DATE_TABLE.search(line):
+                table = len(h.group(1))
+        body[i] = not table and not FOOTNOTE_DEF.match(line)
+    out, i = [], 0
+    while i < len(lines):           # コードスパンとコメントは、本文の続いた行(段落)ごとに伏せる(行をまたぐ形も)
+        if not (body[i] and lines[i].strip()):
+            i += 1
+            continue
+        j = i
+        while j < len(lines) and body[j] and lines[j].strip():
+            j += 1
+        masked = mask_inline("\n".join(lines[i:j])).split("\n")
+        out += [i + 1 + k for k, row in enumerate(masked) if GUIDE_DATE.search(row)]
+        i = j
+    return out
+
+
+def check_dates(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = [f for f in md_files(root) if GUIDE_PAGES.match(f)]
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        for no in guide_date_lines(text(path)):
+            errors.append(f"{rel}:{no}: a date (YYYY-MM-DD) in the body of the users guide. Describe the current "
+                          f"behaviour in the present tense, and list a change that altered results in the table of "
+                          f"the section headed 結果が変わった変更 / Changes that altered results (developer.md §35.36)")
+    notes.append(f"info: {len(files)} users-guide page(s) checked")
+    return errors, notes
+
+
 SRC_DIR = "src"
 SRC_MAKEFILE = "src/Makefile"
 PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
@@ -1518,16 +1580,16 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                             "math", "deps", "omp"],
+                             "math", "dates", "deps", "omp"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math",
-                         "deps", "omp"]
+                         "dates", "deps", "omp"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
-                     ("deps", check_deps), ("omp", check_omp)):
+                     ("dates", check_dates), ("deps", check_deps), ("omp", check_omp)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
