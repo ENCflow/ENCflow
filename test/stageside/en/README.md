@@ -190,8 +190,8 @@ of it for item 3 (10⁻⁶), and are at the digits of the single-precision outpu
 
 ## Limitations
 
-- At the boundary faces of lateral Neumann sides, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act (they
-  are treated as 3 and 1). In this channel they do not act at the interior faces either, so no difference appears, but
+- At the boundary faces of lateral Neumann sides, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act (both
+  are treated as 0). In this channel they do not act at the interior faces either, so no difference appears, but
   where the flow changes abruptly (a shoreline and the like) next to a lateral Neumann side, a very small alongshore
   difference spreads from the side ([Advection schemes](../../../docs/en/users_guide/advection.md) §4.4;
   [test/wfswash](../../wfswash/en/README.md)).
