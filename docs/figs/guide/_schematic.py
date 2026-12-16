@@ -76,6 +76,45 @@ def paragraph(ax, x, y, s, width, size=8.3, color=INK, gap=0.12):
     return ax.transData.inverted().transform((bb.x0, bb.y0))[1] - gap
 
 
+OPEN, CLOSE = '(「『[“', '。、,.)」』]):;”'
+
+
+def mwrap(ax, s, width, size=9.6):
+    """折り返し(wrap と同じ考え方)。$…$ の数式は切らず、閉じ括弧・句読点で行を始めず、開き括弧で行を
+    終えない。明示した改行は保つ。"""
+    renderer = ax.figure.canvas.get_renderer()
+    px = abs(ax.transData.transform((width, 0))[0] - ax.transData.transform((0, 0))[0])
+    fp = FontProperties(family=mpl.rcParams['font.family'], size=size)
+
+    def wide(t):
+        n = t.count('$')
+        return renderer.get_text_width_height_descent(t, fp, n >= 2 and n % 2 == 0)[0] > px
+    out = []
+    for para in s.split('\n'):
+        tokens = re.findall(r"\$[^$]*\$|[0-9]+(?:[.,][0-9]+)*(?:\u00a0[A-Za-z³²/]+)?|[A-Za-z_][A-Za-z0-9_']*|[ \t]+|.",
+                            para)
+        line = ''
+        for tok in tokens:
+            if line.strip() and tok not in CLOSE and wide(line + tok):
+                carry = ''
+                if line[-1] in OPEN:
+                    carry, line = line[-1], line[:-1]
+                out.append(line.rstrip())
+                line = carry + tok.lstrip()
+            else:
+                line += tok
+        out.append(line.rstrip())
+    return '\n'.join(out)
+
+
+def mparagraph(ax, x, y, s, width, size=9.6, color=INK, gap=0.12):
+    """mwrap で折り返した段落を置き、その下端の y を返す(paragraph と同じ返り値)。"""
+    a = text(ax, x, y, mwrap(ax, s, width, size), size, color=color)
+    ax.figure.canvas.draw()
+    bb = a.get_window_extent(ax.figure.canvas.get_renderer())
+    return ax.transData.inverted().transform((bb.x0, bb.y0))[1] - gap
+
+
 def line(ax, xy, color=INK, lw=1.15, ls='-', z=6, **kw):
     p = np.asarray(xy)
     return ax.plot(p[:, 0], p[:, 1], color=color, lw=lw, ls=ls,
