@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "876021d8f1fe2e156b36ebd88450832e5f65f656ed6112fd675d492637d7d128",
-      "target_sha256": "c0b7a2535e095697603a50e2953abc31e5663c4f0b8b3582bb47d71784af1754",
-      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "a9c8cc834bf70e7b6e3edeb5146b00fca1918bd0aa6c48b071c706ec9a608e09",
+      "target_sha256": "c6bb51b1f92190b058c1d2063607cd576109844d616e29633b7fa4ce97e8dab4",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "c977706f2dbbe8413d56547669bc0c34d22e4555a9d611d8b7087d74c909e1c3",
-      "target_sha256": "997d279447a55f061578a8fc609990e292076ce609a23d2f305482207183166e",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "a50923ac7f4de3e77a4f409a2c9e8200488fe1992b85a5d4f7a32a697f34f13d",
+      "target_sha256": "e885984bb1b6d77c166f70e3b41796fe86a7d00d3365cf1d3e5286b315fd5bb5",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -365,9 +365,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "c8611495d6e548a003f6c50e2d4560814bc586d8d6b7127f6aed4a33dfe6c424",
-      "target_sha256": "09419509b902302bd04775539811fb70abab0e91be36fd77bd2591c9cc331a96",
-      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "7cad6ec1a3043ab017ec1a5a78d13fcf0ee130e5a8f76990f9e8c040fa270056",
+      "target_sha256": "ec3ad5b8c423925c7ed7e61d943347ba6dbff1e2f78bed0a6469b004e6bef958",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
