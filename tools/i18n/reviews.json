@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "d39ef069a8b302eb6a47978d3baf2d5ae0e4232a8b8a936d64c807d591f2468d",
-      "target_sha256": "b980ef4abe59e2b5c45b2d15483e296c62e02dcc12db8abb7ce41279ff24a0b5",
-      "reviewer": "Claude (Claude Code session; only the references to sections of the advection chapter changed in both files (to §8.2 and §9; one reference to a removed passage dropped); each changed line checked against the previously reviewed version)",
+      "source_sha256": "6418f1bc18264cd5b5835684dc07f86fccfe706791ffb82bc6855e35617ec8ba",
+      "target_sha256": "2701c0fa391e0d64349ee83252b20b27c75c06d272deff24d4d1e0949a736b4d",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese chapter and its English mirror section by section: tables, links, bullets)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/swi.md",
