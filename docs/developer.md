@@ -93,7 +93,7 @@
 ### 降雨・気象・蒸発散・雪氷
 
 - 現行: [降雨・気象](users_guide/forcing.md)・[降雨・気象のモデルの解説](users_guide/forcing_models.md)・[氷河](users_guide/glacier.md)。既定値は [§65](developer/065.md)・[§66](developer/066.md)
-- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§159](developer/159.md)(例題 snowmelt_frost。積雪の断熱と凍土で春の出水が変わる。凍土・積雪のモデルの限界)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)・[§35.36](developer/035.md)(気象外力の章の日付の付いた注記を外し、結果が変わった変更を解説 §7 の表に)
+- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§159](developer/159.md)(例題 snowmelt_frost。積雪の断熱と凍土で春の出水が変わる。凍土・積雪のモデルの限界)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)・[§35.36](developer/035.md)(気象外力の章と氷河の章の日付の付いた注記を外し、結果が変わった変更を気象外力の解説 §7 と氷河の章の末尾の表に)
 
 ### 地下水・淡塩
 
@@ -133,7 +133,7 @@
 ### 溶岩流
 
 - 現行: [溶岩流](users_guide/lavaflow.md)。既定値は [§66](developer/066.md)
-- 記録: [§51](developer/051.md)・[§66](developer/066.md)・[§97](developer/097.md)(温度の移流の MUSCL)・[§99](developer/099.md)(流動の 8 近傍化)
+- 記録: [§51](developer/051.md)・[§66](developer/066.md)・[§97](developer/097.md)(温度の移流の MUSCL)・[§99](developer/099.md)(流動の 8 近傍化)・[§35.36](developer/035.md)(溶岩流の章の日付の付いた注記を外し、結果が変わった変更を章の末尾の表に)
 
 ### 沿岸の波浪場
 

@@ -133,7 +133,7 @@ default $`A`$ = 1e-16 Pa⁻³ yr⁻¹ is the recommended value for temperate ice
 | gl_afl | 1.0e-16 | Glen flow-law coefficient A (Pa⁻³ yr⁻¹); ~1e-16 for temperate ice |
 | gl_cfl | 0.4 | Numerical stability safety factor (normally leave unchanged) |
 | gl_nsubmax | 10000 | Upper bound on internal iterations per update (guards against runaway parameters) |
-| gl_diagratio | 1/3 | Diagonal share d of the SIA flow. The default 1/3 is the 8-neighbour 9-point stencil, which reassigns blocked diagonal shares according to the ice thickness; 0 = 4-neighbour (the default before 2026-11-05); see below |
+| gl_diagratio | 1/3 | Diagonal share d of the SIA flow. The default 1/3 is the 8-neighbour 9-point stencil, which reassigns blocked diagonal shares according to the ice thickness; 0 = 4-neighbour (the earlier default); see below |
 
 You do not need to worry about the time step: the model checks the
 stability condition from the current ice thickness and slope at every
@@ -148,10 +148,10 @@ Halfar dome of test/glacier, the ratio of the ice volumes in the sectors along
 the grid axes and the diagonals agrees with the analytic ratio to 0.4%; 0.6% on
 4 neighbours, `gl_diagratio = 0`). Only cells with ice are
 used for the gradient along the boundary (so that the slope of valley walls
-does not enter the diffusivity). Before the change of 2026-11-03 only the
-gradient across the boundary was used, so ice flowed less readily along the
-diagonals and was biased toward the grid axes (−5.5% in the same check;
-developer.md Sec. 45.1).
+does not enter the diffusivity). With the gradient across the boundary
+alone, ice flows less readily along the diagonals and is biased toward the
+grid axes (−5.5% in the same check; developer.md Sec. 45.1; for the difference
+from earlier versions, see the [table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 On the 4-neighbour grid, ice flows less easily down a narrow valley oblique to
 the grid. A diagonal valley one cell wide, whose cells touch only at corners,
@@ -168,8 +168,8 @@ f_opening_dynamic = 3; shared with `lv_diagratio` of lava flows; developer.md
 Sec. 99). With d = 1/3 the ice in a diagonal valley advances 1.00 times as far
 as along a grid axis for one line and 1.02 times for three lines, and the sector
 ratio of the Halfar dome moves closer to the analytic one (+0.6 % on 4
-neighbours becomes +0.4 %; configurations 1 and 6). The default is 1/3 (from
-2026-11-05; the earlier default 0 = 4 neighbours is reproduced with
+neighbours becomes +0.4 %; configurations 1 and 6). The default is 1/3 (the
+earlier default 0 = 4 neighbours is reproduced with
 `gl_diagratio = 0`). As for
 lava flows, the reassignment rule gives slightly too much conveyance at the
 edges of a diagonal band (+6.5 % for uniform flow in a band of three lines of
@@ -309,8 +309,8 @@ only for erosion, not for the flow (the SIA diffusivity).
   erosion at the valley axis about 20% larger (erosion is proportional to the
   cube of the stress and amplifies small differences; the difference does not
   grow with time).
-- **Caution for gl_lc = 0**: it uses the local τb (the default behaviour before
-  the default was changed on 2026-11-04). Erosion experiments longer than a
+- **Caution for gl_lc = 0**: it uses the local τb (the earlier default
+  behaviour). Erosion experiments longer than a
   millennium grow grid-scale slots and pits. Also, the gradient of a margin
   cell includes the bed elevation of the ice-free neighbour (an ice cliff), so
   the margin cell is eroded more deeply than the next cell inside, forming a
@@ -335,11 +335,11 @@ The direction and the slope are found from the triangles formed by the cell
 and two of its neighbours, so on a plane they do not depend on the grid
 orientation. In configuration 4 of test/glacier (snow placed uniformly on a
 cone and moved by avalanches only for one day), the coefficient of variation
-of the snow amount on a circle around the summit is 0.02–0.04. Before the
-change of 2026-11-03 the snow went to the single steepest of the 8
-neighbours, so it gathered into streaks along the 8 directions of the grid
-axes and diagonals (0.23–0.35 in the same check), and radial streaks
-appeared in the ice thickness and the erosion (developer.md Sec. 45.2). One
+of the snow amount on a circle around the summit is 0.02–0.04. Sending the
+snow to the single steepest of the 8 neighbours gathers it into streaks
+along the 8 directions of the grid axes and diagonals (0.23–0.35 in the same
+check), and radial streaks appear in the ice thickness and the erosion
+(developer.md Sec. 45.2; for the difference from earlier versions, see the [table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)). One
 redistribution moves snow only to the neighbouring cells; the run-out
 distance and speed of avalanches are not represented.
 
@@ -472,7 +472,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gl_tmelt | 0 °C | temperature threshold of ice melt | **customary value** standard of the degree-day method |
 | gl_afl | 1e-16 Pa⁻³ yr⁻¹ | Glen flow-law coefficient $`A`$ | **literature value** recommended value for temperate ice (0 °C)[^cuffey10]; Glen's $`n`$ = 3 fixed[^glen55] |
 | gl_cfl / gl_nsubmax | 0.4 / 10000 | sub-cycle safety factor and cap | **numerical** |
-| gl_diagratio | 1/3 | diagonal share d of the SIA flow | **method** 1/3 = the 8-neighbour 9-point stencil with reassignment of blocked shares (the default from 2026-11-05). Ice flowing down narrow valleys oblique to the grid does not depend on the valley orientation (configuration 7), and the leading error term is isotropic ([Choosing the diagonal ratio d](diagratio.md)). 0 = 4-neighbour (the default before 2026-11-05; for reproducing results from before then) |
+| gl_diagratio | 1/3 | diagonal share d of the SIA flow | **method** 1/3 = the 8-neighbour 9-point stencil with reassignment of blocked shares. Ice flowing down narrow valleys oblique to the grid does not depend on the valley orientation (configuration 7), and the leading error term is isotropic ([Choosing the diagonal ratio d](diagratio.md)). 0 = 4-neighbour (the earlier default; for reproducing earlier results) |
 | gl_as | 1e-13 m yr⁻¹ Pa⁻³ | Weertman sliding coefficient $`A_s`$ ($`m`$ = 3 fixed[^weertman57]) | **derived** 100 m/yr at a basal shear stress of 100 kPa (typical 50–150 kPa[^cuffey10]) = the fast side of mountain glaciers |
 | gl_kg / gl_lexp | 1e-4 / 1 | erosion coefficient $`K_g`$ and exponent $`l`$ | **literature value** Variegated Glacier measurement, erosion rate ≈ 1e-4 × sliding speed[^humphrey94]; 1e-7–1e-6 for $`l`$ = 2[^herman15] |
 | gl_lc | max(500 m, 2Δx) | erosion coupling length | **literature value** between the measured coupling lengths of valley glaciers, 450–625 m (Blue and Variegated Glaciers)[^kamb86]; Variegated Glacier is also the source of gl_kg. 2Δx when twice the grid spacing is longer (**numerical setting**: the floor that stops the grid-scale concentration). 0 is the local τb |
@@ -500,6 +500,22 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/glacier/](../../../test/glacier/en/README.md): benchmark against the SIA analytical solution (including a check that the result does not depend on the grid orientation, also with the 8-neighbour 9-point stencil), the cirque-formation test, a check of the isotropy of the avalanche redistribution, a check of the erosion coupling length, and a check of ice flow in valleys at 0° and 45° (independent of the orientation with the 8-neighbour 9-point stencil and reassignment) (idealised verification experiments).
 - [examples/glacier_valley/](../../../examples/glacier_valley/en/README.md): an example that grows a glacier in a fluvial V-shaped valley and looks at where 6000 years of erosion concentrate and how fast they proceed. A supplement with ten times the erosion coefficient (60,000 years of erosion) and a lake stage shows closed basins with lakes, the step of a hanging valley and the shortening of the glacier by erosion, and the limit that no U-shaped cross-section forms.
 - Worked example of the format: [examples/List_samples/en/list_glacier.txt](../../../examples/List_samples/en/list_glacier.txt).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to glaciers are listed (newest first). "Settings that reproduce earlier results"
+state the defaults before that date explicitly; changes with an empty cell cannot be undone by settings. The
+development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-11-05 | Default of the diagonal share of the SIA flow `gl_diagratio` from 0 to 1/3 (4 neighbours → the 8-neighbour 9-point stencil with reassignment of blocked shares; [Ice flow](#ice-flow-f_glflow)) | Ice flowing down narrow valleys oblique to the grid. Before, a diagonal valley one cell wide whose cells touch only at corners did not flow, and the ice in a band of three diagonal lines advanced 0.87 times as far as along a grid axis (now 1.02 times). The difference of the sector ratio of the Halfar dome from the analytic one goes from +0.6 % to +0.4 % | `gl_diagratio = 0` | §99 |
+| 2026-11-04 | The driving stress for glacial erosion is averaged with a Gaussian kernel of the coupling length `gl_lc` (default max(500 m, 2Δx); [Erosion coupling length](#erosion-coupling-length-gl_lc)) | Runs with glacial erosion (`f_glero = 1`). Before, the local τb was used, so erosion over more than a millennium grew grid-scale slots and pits and could stop the run (at 1500–4000 years in the trial runs), and margin cells formed a step. The total erosion also becomes smaller (in a trial run of a V-shaped valley with 200 m cells, the totals with gl_lc = 400 and 600 m were 0.68 and 0.56 times that with 0) | `gl_lc = 0` | §45.3, §45.4 |
+| 2026-11-03 | The gradient magnitude in the SIA diffusivity is found from both the gradients across and along the boundary ([Ice flow](#ice-flow-f_glflow)) | The shape of the spreading ice. Before, ice was biased toward the grid axes (the ratio of the ice volumes in the sectors of the Halfar dome on a flat bed differed from the analytic ratio by −5.5 %; on a cone the ice along the grid axes was 19 % thicker than along the diagonals, and the erosion 42 % deeper) | | §45.1 |
+| 2026-11-03 | Avalanche redistribution sends snow in the direction of the triangular facets formed by the cell and two neighbours (D∞; [Avalanche redistribution](#avalanche-redistribution-f_glava)) | Runs with avalanche redistribution (`f_glava`). Before, the snow gathered into streaks along the 8 directions of the grid axes and diagonals, and radial streaks appeared in the ice thickness and the erosion (the coefficient of variation of the snow placed on a cone, on a circle at a fixed distance from the summit, was 0.23–0.35; now 0.02–0.04) | | §45.2 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 

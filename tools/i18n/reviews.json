@@ -338,11 +338,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "0b9d7271b751caf49406c376dcfce91ee76567464767ee866d84dff7524551da",
-      "target_sha256": "a0c4e8085d7b06681e0055f85fdb7e5499814f0675a71c771c1627ef063a7906",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "b72d968316d1dcb12298395d5ac904ccdd563e5e56af580d61f892a4e800235b",
+      "target_sha256": "c739c3f76c5225a27f575e25c41f9211d02fd7992ede2a43671a620bcd845ca6",
+      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/gwflow.md",
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "b3e99694896bb09c4faa90bcd61f26d8e57dc67c8c5fbd496dea93112c8dec6a",
-      "target_sha256": "7e83b83c1d2bf724d4d7693e786709e1c9c8d7e13b046268f5cdda90b4d1d0ef",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "1f2e464a722798f040f60b46f04621816eee887c7e2946d2a4a2cafb22c1335c",
+      "target_sha256": "b941d131fa58ff302cdb3e2c373e6b9355f8acf246f7b7a805d49550a5494243",
+      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/massflow.md",
