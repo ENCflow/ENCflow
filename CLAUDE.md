@@ -60,7 +60,7 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
   (OPT=strict)の逐次の結果で、照合は完全一致(許容なし・全列)。OPT=fast の
   ビルドの結果は照合されない(developer.md §9)。
 - 部分取得: 手元のリポジトリが一部だけを取り出していることがある
-  (`./get.sh` で状態を表示。docs/install.md 1.1、developer.md §34.6)。
+  (`./get.sh` で状態を表示。docs/partial_checkout.md、developer.md §34.6)。
   無いディレクトリは `./get.sh list` で見て `./get.sh add <dir>` で取る。
   **開発作業(回帰テスト・図の描き直し・コミット)は全部を取り出して
   (`./get.sh all`)行う**。図を外した状態では描き直した図の

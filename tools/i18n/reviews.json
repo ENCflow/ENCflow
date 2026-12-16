@@ -4,18 +4,18 @@
     {
       "source": "CONTRIBUTING.md",
       "target": "CONTRIBUTING.en.md",
-      "source_sha256": "4515467866da6cf2b9c432635309b9d83e6d621d5317724be32a2ef48807d0f8",
-      "target_sha256": "130b029b967c79096526ac39d790649443a164f09077e6eaddc8f53716b1543e",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "6c218327937ba03fc16fc0680fd6c08b7b7bf8f05b95e628b23c6a74b9c81ccf",
+      "target_sha256": "fce884d01d16149bb268a5671b8aeb526228c5679af6ab8f28370d709da2d503",
+      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "47e304a31196955c7bc5ca0f39e45ee345760a24c58f5288a99ab585408571a6",
-      "target_sha256": "30f8e8334f57aff3d9167b8f3935c0840c1ea41c7dc94a4c1b96888ea94c40e6",
-      "reviewer": "Claude (Claude Code session; only the download size changed, to about 300 MB measured on a clone from GitHub, in both files; the changed lines compared)",
+      "source_sha256": "eb2eb89476de2fd9f1a006b949e729f9e6c59280e77e740cda6b8b1e2714c76a",
+      "target_sha256": "4f14355019a15e2186099c7703d7ce7a25fc8c1c6b1c39fc24cdcc29fb1e36cd",
+      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -40,20 +40,20 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "09874bd34a70b30db62cd4a014704dde682589a0f728390c950548060ddc3e14",
-      "target_sha256": "e18ad59ab097c2c0a772aa9788260feb29bade066a7827c86b94c36f8f5bcf3d",
-      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
+      "source_sha256": "662037ffd2e4fd273cdaf1aa7527df28688c46878657872f17375c6c7f396346",
+      "target_sha256": "e63cb4e9b42035438695d8fc4d0a351765269b09b0f60bc07ae7ae9c2479e741",
+      "reviewer": "Claude (Claude Code session; the get.sh text line moved out of the code block into a sentence for partial checkouts, and links to docs/partial_checkout.md added, in both files; the changed passages compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/colab_quickstart.ipynb",
       "target": "docs/en/colab_quickstart.ipynb",
-      "source_sha256": "a22edc658972729e7688df52a35dae62a8cc558da172b617c52fc4560e4f1759",
-      "target_sha256": "7226c8d72788a1f7a00a9f582841431dd948b6f5a3262ec45f1b097f9ddae599",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "21d80d1ce9efa7c7132843405689e3766375e2bf0ee275cc5349a8a3baf8dcb2",
+      "target_sha256": "4f9ce3161d6aeca05706fe17333abed2d63dde59bd80383f52cbb05dbc46888f",
+      "reviewer": "Claude (Claude Code session; only the comment pointing to section 1.1 of the installation guide changed to the new page on partial checkouts, in both notebooks; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/comparison.md",
@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "f3fd35622682ad5f5bf7ef5725fbb141d1d8562a2dd32c2db4b3dc5452bcb85d",
-      "target_sha256": "47be00b17ca28c34122dc0cc0226b9d96a789ba7100a761a0963a66feaa03796",
-      "reviewer": "Claude (Claude Code session; only the download and disk sizes changed, to about 300 MB, 710 MB and 1 GB without the filter as measured on clones from GitHub, in both files; the changed lines compared)",
+      "source_sha256": "2e434a45548dcf63130691a86af80dde9d0beb1a5c09b843fc498aebc52e492d",
+      "target_sha256": "aee867580ea84d09831f8395eadcb421588cc49a60930316bd49916ec8cbe7ec",
+      "reviewer": "Claude (Claude Code session; section 1.1 shortened to a pointer to the new page docs/partial_checkout.md, the index line and the chapter 1 sentence pointed to it, and the partial-checkout sentence of 8.4 replaced by a link, in both files; the changed passages compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -91,6 +91,15 @@
       "reviewer": "Claude (Claude Code session; the examples bullet now says that figures with language labels are drawn into en/figs with the en argument (developer.md §34.5) instead of all figures being shared; both files compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-22"
+    },
+    {
+      "source": "docs/partial_checkout.md",
+      "target": "docs/en/partial_checkout.md",
+      "source_sha256": "e4151a05fdec5bce765f42374d57dace2763c256cad2b7a9f63eb5ef0b370db0",
+      "target_sha256": "ef2fe9c97dc4ef50fbd342d9247bf782ecbf13a32d9bd400785c469cefdfe3be",
+      "reviewer": "Claude (Claude Code session; wrote the Japanese page and its English mirror together and compared them section by section: the same headings, table rows, bullets, commands and link targets; the messages of get.sh copied from a partial clone of main)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/policy.md",
@@ -662,9 +671,9 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "6735c198b6c208b0923ff7400c76d39108407c4a4e6230673d0c6f3bf6b6eb37",
-      "target_sha256": "ac9aed38028ef713eeb4da49b675e769e97265092664a11c5e0b12bc471b10ac",
-      "reviewer": "Claude (Claude Code session; only the download size changed, to about 300 MB measured on a clone from GitHub, in both files; the changed lines compared)",
+      "source_sha256": "69f26a57fff604cf2ea58560120cb92c8e39f5784544f1e0afa7eb6779379aa8",
+      "target_sha256": "2fdb102655700cb894924d956d440b1950753e9bd1bc9643c0ed44c862b28227",
+      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -941,11 +950,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "5b2d8ddd6e45e21584ef29558a88f8dadd96223ab61f1dde4daf977cf01672a1",
-      "target_sha256": "69346f416b929e208bfb9dea302d90e186ecafe3ee228da58ec53921a96c790c",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "b61cc9aa4fca996ed98f34d17daa53b576fd3d5708031b8d7e45a4dc21e715d6",
+      "target_sha256": "2b51e12bab0a018859740dbda7d9b3aaf3d454cc6dcd389b8a07bbe74435d2c2",
+      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -5252,11 +5261,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "2713b270a999a795150109d10bcdb5a5b0d069bc39f09e9a15c3e4194d945bbe",
-      "target_sha256": "dd38d1e9dbc1220b5e799b3947ff5837f2ca480637ad828ac9378fc8d3e52130",
-      "reviewer": "Claude (Claude Code session; one sentence added to both files (Run_MPI.sh also compares with the serial results and fails on a difference in the default build): the added Japanese and English sentences compared side by side; unchanged text not re-read)",
+      "source_sha256": "48d3dc956d775bac75d686ed1b3fec4255ac22f98479f00be78ae1014795fd6b",
+      "target_sha256": "7cffaf8b9afb113b7bbaa9434631e1a24a7057d11a73047712b4568a69df202e",
+      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "test/avalanche/README.md",

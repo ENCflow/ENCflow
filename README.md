@@ -75,7 +75,7 @@ cases and their result figures (a download of about 300 MB). On a slow
 connection you can instead check out only the program and the
 documents (a download of a dozen MB or so) and add examples and test
 cases later
-([Installation Guide, 1.1](docs/en/install.md#11-adding-examples-and-test-cases-later)).
+([Partial checkout (get.sh)](docs/en/partial_checkout.md)).
 
 You can also try it without installing anything: a
 [Colab notebook](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/en/colab_quickstart.ipynb)

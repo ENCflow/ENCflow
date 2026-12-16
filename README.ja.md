@@ -61,7 +61,7 @@ cd ../test/wave && ./Run.sh
 
 例題・検証ケースとその結果の図まで、一式をまとめて取ります(取得は約 300 MB)。回線が遅いときは、
 本体と文書だけを取り出して(取得は十数 MB)例題・検証ケースを後から足すこともできます
-([インストールガイドの 1.1](docs/install.md#11-例題検証ケースを後から足す))。
+([部分取得(get.sh)](docs/partial_checkout.md))。
 
 インストールなしで試すこともできます。ブラウザだけで動く
 [Colab ノートブック](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/colab_quickstart.ipynb)

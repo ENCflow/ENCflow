@@ -19,7 +19,7 @@ python3 Check_*.py   # 解析解・保存則の検定(用意されているケ�
 
 ケースのディレクトリが手元に無いときは、リポジトリの一部だけを取り出した状態です。リポジトリの直下で
 `./get.sh add test/<name>` を実行すると取り出せます
-([インストール 1.1](../docs/install.md#11-例題検証ケースを後から足す))。
+([部分取得(get.sh)](../docs/partial_checkout.md))。
 
 Run.sh と Run_MPI.sh は共通エンジン [Scripts/Run_case.sh](Scripts/Run_case.sh)
 を呼び、Log.txt と記録 CSV を reference と比較します(Compare_ref.sh)。
