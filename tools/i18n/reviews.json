@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "49e6515dadef6b73507a2c899d79c0b53b9afc9f914a4f526c9cef8f590e3a37",
-      "target_sha256": "488e5d689c4cd66dc1cfb11904dca46e7fd886d7114f7d9ea680a915f82f43c3",
-      "reviewer": "Claude (Claude Code session; the changed hunks of the Japanese and English files compared hunk by hunk: same statements, numbers, identifiers and links; unchanged text not re-read)",
+      "source_sha256": "6efcddc00f63174330930fbe687d4025b21a54a2752d6185c6577511fa156efa",
+      "target_sha256": "7c22adf70539b0bb5e3363f43c7a2ed5ed87b609e3582f2b87a8a8a561f98a3a",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese page and its English mirror section by section: headings, bullets, table rows, figure references, links, footnotes and numbers matched, the only number differences being counters and 割 written as words and percentages in English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/parallel.md",
