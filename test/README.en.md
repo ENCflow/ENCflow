@@ -20,7 +20,7 @@ python3 Check_*.py   # analytical or conservation check (where provided)
 
 If the directory of a case is missing, only part of the repository is checked out. Run
 `./get.sh add test/<name>` at the top of the repository to check it out
-([Installation 1.1](../docs/en/install.md#11-adding-examples-and-test-cases-later)).
+([Partial checkout (get.sh)](../docs/en/partial_checkout.md)).
 
 Run.sh and Run_MPI.sh call the common engine
 [Scripts/Run_case.sh](Scripts/Run_case.sh), which compares Log.txt and

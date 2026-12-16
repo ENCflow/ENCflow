@@ -19,17 +19,18 @@ there — code, documentation, and examples. The agent builds a case on
 the READMEs and parameter files of the examples and test cases, so it
 can find and read them when they are here. If you cloned the whole
 project as in the [installation guide](install.md#1-up-and-running-in-5-minutes),
-everything is here. If you took only the program and the documents
-([section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)),
-checking out everything but the figures is recommended (a few tens of
-MB; even without it, the agent checks out the examples it needs with
-`./get.sh add`):
+everything is here:
 
 ```bash
 cd ENCflow
-./get.sh text # check out everything but the figures (after taking only the program and the documents; does nothing if you have everything)
 claude        # or the launch command of your agent
 ```
+
+If you took only the program and the documents
+([partial checkout](partial_checkout.md)), checking out everything but
+the figures (a few tens of MB) with `./get.sh text` before starting the
+agent is recommended (even without it, the agent checks out the
+examples it needs with `./get.sh add`).
 
 With Claude Code, the slash command **`/make-case`** bundled in this
 repository becomes available automatically. It encodes the standard
@@ -176,9 +177,9 @@ as long as your own cases are backed up, nothing is lost.
 - You can also delegate environment setup itself: "run make install in
   src and confirm that Run.sh in test/wave reaches PASS".
 - If the agent says that the directory of an example or a test case is
-  missing, only part of the repository is checked out. Ask it to "look
-  at the list with ./get.sh list and check out what is needed with
-  ./get.sh add".
+  missing, only part of the repository is checked out
+  ([partial checkout](partial_checkout.md)). Ask it to "look at the list
+  with ./get.sh list and check out what is needed with ./get.sh add".
 - If it still does not resolve, ask a human —
   [Discussions](https://github.com/ENCflow/ENCflow/discussions) is the
   place (attaching what you tried and the tail of the screen output

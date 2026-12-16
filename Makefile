@@ -10,7 +10,7 @@
 #     make src        特定ディレクトリだけビルドすることも可能
 #     make utils/rerecord
 #
-#   install・clean・cleanref は、部分取得(get.sh。docs/install.md 1.1)で取り出していない
+#   install・clean・cleanref は、部分取得(get.sh。docs/partial_checkout.md)で取り出していない
 #   ディレクトリを「skip ...」と 1 行知らせて飛ばす。
 # =====================================================================
 

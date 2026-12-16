@@ -50,7 +50,7 @@ cd ../test/wave && ./Run.sh                                        # run an exam
 
 Line 2 takes the whole project, with the examples, the test cases and their result figures (a download of about
 300 MB). On a slow connection you can instead check out only the program and the documents and add examples and
-test cases later ([section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)).
+test cases later ([Partial checkout (get.sh)](partial_checkout.md)).
 
 The first line also installs **gnuplot**, used for plotting in the
 tutorials. For the other visualization tool, **ParaView** (3D views;

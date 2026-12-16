@@ -10,7 +10,7 @@ gone, deleting the whole directory restores your system exactly.
 
 - On Windows / new to Unix -> [Using ENCflow on Windows](windows.md)
 - Just want it running -> [1. Up and running in 5 minutes](#1-up-and-running-in-5-minutes)
-- Adding examples and test cases, or working with an AI agent -> [1.1 Adding examples and test cases later](#11-adding-examples-and-test-cases-later)
+- On a slow connection or to save disk space (the program and the documents only) -> [Partial checkout (get.sh)](partial_checkout.md)
 - Plotting in the tutorials -> [2. Installing the visualization tools](#2-installing-the-visualization-tools-gnuplot-paraview)
 - Faster on multiple cores -> it is parallel with no action needed ([3.3](#33-openmp-parallelism-is-on-from-the-start))
 - On a cluster or supercomputer -> [4. Building the MPI hybrid version](#4-building-the-mpi-hybrid-version)
@@ -51,8 +51,8 @@ and documentation — onto your own PC. The steps below take the whole
 project at once, with the examples, the test cases and their result
 figures (a download of about 300 MB, taking about 710 MB of disk right
 after the clone; on a slow connection or to save disk space, you can
-instead take only the program and the documents, as in
-[1.1](#11-adding-examples-and-test-cases-later)):
+instead take only the program and the documents with a
+[partial checkout](partial_checkout.md)):
 
 ```bash
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
@@ -89,59 +89,10 @@ gnuplot to plot the results, so it is smoothest to install it first —
 
 ### 1.1 Adding examples and test cases later
 
-On a slow connection or to save disk space, clone as below instead of the `git clone` of chapter 1. This checks
-out only the program and the documents at first (a download of a dozen MB or so), and you add examples and test
-cases when you need them. If you cloned everything as in chapter 1, everything is already here and you do not
-need this section.
-
-```bash
-git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
-cd ENCflow         # move into the cloned directory
-./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
-cd src             # move into the source directory
-make install       # build -> ../bin/encflow is created
-```
-
-`--filter=blob:none --depth 1 --sparse` means "fetch the contents of a file only when it is checked out, take only
-the latest version, and start with just the files at the top". Then verify the installation as in chapter 1
-(`cd ../test/wave` and `./Run.sh`).
-
-`./get.sh core` checks out the program and the documents; from `examples/` (the examples) and `test/` (the
-verification cases) it takes only `examples/List_samples`, the annotated parameter samples, and `test/wave`, the
-first test case. Add the others from the top of the repository with `get.sh`. The four commands below are
-separate uses; run only those you need.
-
-```bash
-./get.sh list                    # the tutorials, examples and test cases, and whether each is here
-```
-
-```bash
-./get.sh add examples/meander    # add one example with its figures (list as many as you like)
-```
-
-```bash
-./get.sh text                    # everything but the figures (the text, parameters and data of every example and test case; a few tens of MB)
-```
-
-```bash
-./get.sh all                     # everything (with the figures; the same as cloning everything as in chapter 1)
-```
-
-- With a partial checkout and an AI agent, `./get.sh text` is recommended. The agent builds a case on the READMEs
-  and parameter files of the examples and test cases, so it can find and read them when they are here
-  ([Using ENCflow with AI agents](ai_guide.md)). The figures are not here, but you can see them on the GitHub
-  pages, and `./get.sh add <directory>` adds the figures of a case.
-- Files that are not checked out can still be listed with `git ls-tree -r --name-only HEAD` and read with
-  `git show HEAD:<path>` (which fetches only that file).
-- The checked-out set can only grow; there is no command to shrink it (by the way git works, the results in a
-  directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
-- To update to a new version, run `./get.sh update` ([chapter 8](#8-checking-for-and-installing-updates)). An
-  update keeps the checked-out set as it is.
-- `make install` and `make clean` at the top of the repository skip the directories that are not checked out
-  (each is reported on one line, such as "skip test/chichibu: not checked out"; this is not an error).
-- A ZIP download has everything (it is not a git clone, so `get.sh` does not work there).
-- A partial checkout needs Git 2.26 or later (check with `git --version`). With an older Git, clone everything as
-  in chapter 1.
+You can also take only the program and the documents first (a download of a dozen MB or so) and add examples and
+test cases when you need them. This is for a slow connection or to save disk space; the steps and the use of
+`get.sh` are on the page [Partial checkout (get.sh)](partial_checkout.md). If you cloned everything as in chapter 1,
+everything is already here and you do not need it.
 
 ## 2. Installing the visualization tools (gnuplot, ParaView)
 
@@ -588,14 +539,13 @@ ln -sf ~/ENCflow-2026-12-14-ab930b0/bin/encflow .    # link to the executable of
 First, move to the new version:
 
 ```bash
-./get.sh update        # move to the new version (with the program and documents only, also add the directories the new version added)
+./get.sh update        # move to the new version
 ```
 
 If it prints something like `updated: ab930b0 (2026-12-14) -> 5c1d2e3 (2026-12-20) (12 new changes)`, you are
 updated (`You already have the latest version.` means that you already had it). `./get.sh update` runs
-`git pull --ff-only` (an update that only moves your version forward to the new one), and if your partial checkout
-has only the program and the documents (`./get.sh core`), it also checks out the directories of the program and the
-documents that the new version added (it only adds: what you added with `./get.sh add` stays). If it stops with
+`git pull --ff-only` (an update that only moves your version forward to the new one; a partial checkout keeps what
+is checked out, see [Partial checkout (get.sh)](partial_checkout.md#5-good-to-know)). If it stops with
 `get.sh: the update stopped`, nothing has changed: you have edited files yourself, so go to
 [8.5](#85-when-you-have-edited-files).
 

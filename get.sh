@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-# get.sh — 手元に取り出す範囲を広げる(部分取得。developer.md §34.6・§34.13、docs/install.md 1.1)
+# get.sh — 手元に取り出す範囲を広げる(部分取得。developer.md §34.6・§34.13、docs/partial_checkout.md)
 #
 #   既定の取り方は一式をまとめて取る git clone --filter=blob:none(docs/install.md 1 章)で、
 #   そのクローンでは全部が取り出されている(状態は all。core・text・add・all は何もせず、
@@ -50,6 +50,7 @@ usage: ./get.sh [core | text | add DIR... | all | update | list [DIR...]]
               (full = here, text = here without figures, - = not here)
 Files not checked out can still be listed (git ls-tree -r --name-only HEAD)
 and read one at a time (git show HEAD:<path>).
+Details: docs/en/partial_checkout.md (in Japanese: docs/partial_checkout.md)
 EOF
 }
 
