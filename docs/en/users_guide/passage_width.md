@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/passage_width.md. The Japanese file is the master copy.
 
-[Back to the shallow water chapter](swflow.md) | [Back to the user's guide index](../users_guide.md) | [ENC grid and time integration](encgrid.md)
+[Back to the shallow water chapter](swflow.md) | [Back to the user's guide index](../users_guide.md) | [ENC grid and time integration](encgrid.md) | [Choosing the diagonal share d](diagratio.md)
 
 The ENC grid sets virtual **passage widths** for four axis edges and four
 diagonal edges on top of a rectangular raster. Where everything
@@ -12,7 +12,10 @@ computational domain, one-cell-wide channels -- the share of the blocked
 directions has to be handed back to the open directions. This is the
 **reassignment**. The rule that measures where, and how much, a direction is
 blocked was revised several times before the default of `f_opening_dynamic`
-settled on 3.
+settled on 3. How to choose the split itself (the share $`p_d`$ by which a side is
+divided between the normal edge and the diagonal edges) is in
+[Choosing the diagonal share d](diagratio.md) (for how the two relate, see
+[ENC grid and time integration](encgrid.md) §2).
 
 This matters particularly in ENCflow because the channels are not solved
 separately with a one-dimensional channel model but are represented on the

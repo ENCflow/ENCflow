@@ -12,6 +12,13 @@ but also as separate parameters of several processes. This page summarises what 
 changes, which $`d`$ is best for each criterion, and which value each process uses
 (and the recommended values).
 
+$`d`$ is the basic split, the same in every cell. In the processes with reassignment
+(the shallow water flow, the groundwater lateral flow and others), where some directions
+are blocked, the part given to the blocked directions is handed back to the open
+directions to correct the passage widths (for the shallow water flow,
+[Passage-width adjustment](passage_width.md); for how $`d`$ and the reassignment relate,
+[ENC grid and time integration](encgrid.md) §2).
+
 <a id="summary"></a>
 
 ## 1. Summary

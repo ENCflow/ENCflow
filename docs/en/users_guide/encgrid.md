@@ -77,11 +77,24 @@ $`4\Delta`$, but the reconstruction of §4 returns the velocity exactly for
 an isotropic flow (its weights sum to 1), so the conveyance is neither
 short nor in excess. $`p_d = 0`$ gives a [four-neighbour grid](connectivity.md) (the diagonal
 edges have zero width and are left out of the momentum equation) and
-$`p_d = 1`$ a grid with diagonals only (for this value and its trade-offs
-with other criteria such as the isotropy of the error and the time-step
-limit, see [choosing the diagonal share d](diagratio.md)). For $`\Delta x \ne \Delta y`$ the
+$`p_d = 1`$ a grid with diagonals only. For $`\Delta x \ne \Delta y`$ the
 share $`p_d`$ is applied on the shorter side and scaled by
 $`(\Delta_{\min}/\Delta_{\max})^2`$ on the longer side (`init_weights`).
+
+**The share and the reassignment.** The share $`p_d`$ sets, in every cell, how each
+side is divided between the normal edge and the two diagonal edges. Where all eight
+directions around a cell are open, these are the passage widths as they stand. Where
+some directions are blocked -- by walls, high dry banks, the edge of the computational
+domain and the like -- the part given to the blocked directions is handed back to the
+open edges that share the same side, up to the natural width (the side length
+$`\Delta`$ on the axes, $`0.707\Delta`$ on the diagonals) (reassignment;
+`f_opening_dynamic`, `f_bank_opening`). The conveyance of a one-cell-wide channel
+blocked on both banks is therefore set by the natural width, whatever $`p_d`$ is. The
+value of $`p_d`$ makes a difference mainly in the properties of places open all around
+(the direction bias of the error, the time-step limit, crosswind numerical diffusion)
+and in the conveyance of partly blocked places. How to choose $`p_d`$ is in
+[choosing the diagonal share d](diagratio.md); the rules of the reassignment and how
+blockage is measured are in [Passage-width adjustment](passage_width.md).
 
 **Terminology.** This guide calls $`L_k`$ the **passage width** (通過幅 in the
 Japanese version). The original paper[^tada26] regards the cell as a virtual
@@ -100,10 +113,7 @@ it enters the storage in the continuity equation (§3) and the coefficients
 of the momentum equation (§5). The weights $`L_k/\Delta s_k`$ of
 the nine-point Laplacian of the diffusion term come from the same widths,
 and [Diffusion term](diffusion.md) §3 shows that they give a consistent
-Laplacian for any $`p_d`$. The rules and history of the reassignment that
-hands the passage width of directions blocked by walls, high dry banks and
-the like back to the open directions (`f_opening_dynamic`, `f_bank_opening`)
-are in [Passage-width adjustment](passage_width.md).
+Laplacian for any $`p_d`$.
 
 ## 3. Continuity equation
 
