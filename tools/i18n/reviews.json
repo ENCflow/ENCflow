@@ -392,18 +392,18 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "1f2e464a722798f040f60b46f04621816eee887c7e2946d2a4a2cafb22c1335c",
-      "target_sha256": "b941d131fa58ff302cdb3e2c373e6b9355f8acf246f7b7a805d49550a5494243",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "0f6570c44c78ea4897bb67f6d7cd2433b8e89dfcc7ba55befa47f45c70a52338",
+      "target_sha256": "36a07c5f66ac15459486b430911d650b1051e4e23a8bc4db316bfd9daa665dc9",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "fc4c1959a0f4aea68ccc7793581c26aa1d542f48804f5640315d7649ba3ce66d",
-      "target_sha256": "4609f51855ae93d7663ba060e55d80e9a154a0be38f4471b37ee6b3587594ca8",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "448deca0e494819976938eca1c67fd7e214887ca9a0a31acaa195facbec37794",
+      "target_sha256": "c74c42753eea9e2ac3977c3ea3452124ddfba9502d39ef460f8289a24dcfc81d",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -446,9 +446,9 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "871cd75fbda0ff6197721bdd5ded8b83d1e349b83dc8c13f06000ae944afd9fb",
-      "target_sha256": "f70df5f56ad28263d59a9000cb8032cc77df87b30d6b2928d0dd44c44f5d4f40",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "447e932284d2e7995640a0fb8282085d8d3e5e2874cd8755e256a3e2cef846d9",
+      "target_sha256": "edad3d4cd1ea817ad4a132390b47a08003120de40454cbae470dc06f084fe9af",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "c0562237673e2e1b407b8eadca234059324bc9dc0bb3be3881e0e6aaed5c3616",
-      "target_sha256": "b87af10f19edf29743fb2d747b917e7a8258ba5133d8ba08effc9050f295c1a5",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "0a7a681e7b957a0651ccec48cb4dfae22b8c2d1cd57902a2710e3d6b019b2981",
+      "target_sha256": "abd75c357c5f62b2d253ea1c0cc066af167f274618ed976327fb9202413c819f",
+      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },

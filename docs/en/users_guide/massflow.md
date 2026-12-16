@@ -301,7 +301,8 @@ $`\delta_d\left(1 - \dfrac{|\mathbf{V}|}{p\,v_c}\right)^4\dfrac{C_\infty - C}{C_
 of the paper)[^tn91]. While the speed exceeds $`p\,v_c`$ the flow does not
 deposit and runs on by inertia, then deposits as a fan at the slope break.
 `db_d50` ($`d_L`$) is required. $`\theta`$ is the slope of the flow surface in the direction of the
-velocity vector, and the equilibrium concentration $`C_\infty`$ uses the stony-type formula at all
+velocity vector (a one-sided difference to the downstream neighbour in the flow direction, as for $`\theta`$ of
+f_dbed = 2; developer.md §89.28, in Japanese), and the equilibrium concentration $`C_\infty`$ uses the stony-type formula at all
 slopes (f_dbimm = 1 below changes this).
 
 **Erosion of an unsaturated bed (f_dbunsat = 1).** The erosion formula above is for a deposit layer
@@ -997,8 +998,9 @@ results run earlier, the main changes to the processes explained here are listed
 reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
 by settings. Changes shared with the shallow-water flow (`f_gravity_correction`, which evaluates the resistance laws
 with the speed along the slope and the depth normal to the ground, the effective gravity $`g_e`$ of the edges, and
-others) are in the table of [steep-slope gravity correction](steep_slope.md) §8. The development record
-(developer.md) is in Japanese.
+others) are in the table of [steep-slope gravity correction](steep_slope.md) §8. The MPI fix for runs that
+combine debris flows with bed load is in the table of §10 of [sediment transport](sediment.md). The development
+record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
@@ -1006,6 +1008,9 @@ others) are in the table of [steep-slope gravity correction](steep_slope.md) §8
 | 2026-11-04 | The test of rest by yield compares the magnitude of the drive, combining the drive normal to the edge with the tangential component of the gradient of the flow surface (§2) | Onset of motion on slopes oblique to the grid with resistance laws that have a yield stress. Before, oblique edges were held at rest and the onset was delayed or did not happen (in some combinations the flow did not move even on a slope 1.3 times the yield slope) | | §28.16 |
 | 2026-11-04 | The steepest slope of the ground is computed by D∞ (§3) | The safety factor of the slope-stability test, $`C_\infty`$ of f_dbed = 1, and the stopping test of f_dbed = 2 and 3. On slopes whose steepest direction lies between two of the eight directions, the slope came out smaller, by up to 0.92 times (safety factor +8 %, $`C_\infty`$ at $`\tan\theta`$ = 0.3 −13 %) | | §92 |
 | 2026-10-30 | The elevation of a neighbour outside an open edge is supplied by linear extrapolation from the two inner cells (§3) | The steepest slope in the rows along open edges such as free outflow. Before, the slope in the edge row became 0 and an artificial deposit formed as if $`C_\infty = 0`$ | | §28.15 |
+| 2026-10-29 | The slope of the flow surface that the erosion and deposition of Takahashi–Nakagawa (`f_dbed = 3`) use for the equilibrium concentration is a one-sided difference to the downstream neighbour in the flow direction instead of a central difference (§3) | Runs with `f_dbed = 3`. A central difference cannot see a two-cell undulation, so in the erosion region the undulation grew to 1.096 times its amplitude in one debris flow (now it decays to 0.470 times). Just above a change of slope the deposit moves one cell upstream (before the change of slope at 360 m in example debris_bedrock, deposits of 7–11 cm become 15–21 cm) | | §89.28 |
+| 2026-10-28 | The bed slope in the flow direction that the erosion and deposition of Egashira–Ashida (`f_dbed = 2`) use is a one-sided difference to the downstream neighbour in the flow direction instead of a central difference (§3) | Runs with `f_dbed = 2`. On uniform slopes only rounding differs; with two-cell undulations the results differ (a central difference does not see their slope). In configuration 2 of test/debris, the ground elevation and soil depth differ by up to 0.73 mm, and the largest sediment thickness reaching the flat goes from 0.09 to 0.05 cm | | §89.24 |
+| 2026-09-30 | The low-speed condition of the test of rest by yield uses the mean speed of the cells on both sides instead of the velocity normal to the edge (§2) | Runs with a resistance law with yield (`f_dbres` of 1 or more). Before, in fast one-directional flows the velocity on edges across the flow was set to 0 every step, and the exchange between rows stopped (in the Voellmy uniform flow of test/curvature, the spread of the flow depth between rows was 16.0 %; now 0.0 %). In case B of example landslide_tsunami, the deposit on the lake bed goes from 17,866 to 18,077 m³ | | §28.11 |
 
 The § numbers of the development record are sections of docs/developer.md.
 
