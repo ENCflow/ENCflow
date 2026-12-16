@@ -54,15 +54,14 @@ OpenMP×MPI のハイブリッド並列でノードをまたいでスケール�
 ## 5分で最初の計算
 
 ```bash
-git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
-cd ENCflow && ./get.sh core
-cd src && make install
+git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
+cd ENCflow/src && make install
 cd ../test/wave && ./Run.sh
 ```
 
-最初は本体と文書だけを取り出します(取得は十数 MB)。例題・検証ケースは
-`./get.sh add examples/<名前>` で後から足せます。AI エージェントと使うなら、図以外のすべてを
-取り出す `./get.sh text` を勧めます([インストールガイド](docs/install.md#11-例題検証ケースを後から足す))。
+例題・検証ケースとその結果の図まで、一式をまとめて取ります(取得は約 360 MB)。回線が遅いときは、
+本体と文書だけを取り出して(取得は十数 MB)例題・検証ケースを後から足すこともできます
+([インストールガイドの 1.1](docs/install.md#11-例題検証ケースを後から足す))。
 
 インストールなしで試すこともできます。ブラウザだけで動く
 [Colab ノートブック](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/colab_quickstart.ipynb)
