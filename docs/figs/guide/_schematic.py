@@ -80,8 +80,8 @@ OPEN, CLOSE = '(「『[“', '。、,.)」』]):;”'
 
 
 def mwrap(ax, s, width, size=9.6):
-    """折り返し(wrap と同じ考え方)。$…$ の数式は切らず、閉じ括弧・句読点で行を始めず、開き括弧で行を
-    終えない。明示した改行は保つ。"""
+    """折り返し(wrap と同じ考え方)。$…$ の数式と §7 のような節番号は切らず、閉じ括弧・句読点で行を始めず、
+    開き括弧で行を終えない。明示した改行は保つ。"""
     renderer = ax.figure.canvas.get_renderer()
     px = abs(ax.transData.transform((width, 0))[0] - ax.transData.transform((0, 0))[0])
     fp = FontProperties(family=mpl.rcParams['font.family'], size=size)
@@ -91,7 +91,7 @@ def mwrap(ax, s, width, size=9.6):
         return renderer.get_text_width_height_descent(t, fp, n >= 2 and n % 2 == 0)[0] > px
     out = []
     for para in s.split('\n'):
-        tokens = re.findall(r"\$[^$]*\$|[0-9]+(?:[.,][0-9]+)*(?:\u00a0[A-Za-z³²/]+)?|[A-Za-z_][A-Za-z0-9_']*|[ \t]+|.",
+        tokens = re.findall(r"\$[^$]*\$|§?[0-9]+(?:[.,][0-9]+)*(?:\u00a0[A-Za-z³²/]+)?|[A-Za-z_][A-Za-z0-9_']*|[ \t]+|.",
                             para)
         line = ''
         for tok in tokens:
