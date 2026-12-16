@@ -43,12 +43,18 @@ discharge is bit-identical to before). Where water overflows sideways along the 
 speed of the river flow changes the discharge. According to Subramanya & Awasthy (1972), the De Marchi coefficient of
 a sharp-crested side weir in subcritical flow is $`C_d = 0.864\sqrt{(1 - F^2)/(2 + F^2)}`$ ($`F`$ is the Froude
 number of the river flow; the discharge is $`q = (2/3)\,C_d\sqrt{2g}\,h^{3/2}`$)[^subramanya72], and the coefficient
-in the Honma form, $`C = (2/3)\,C_d`$, is 0.38, 0.36 and 0.33 for $`F`$ = 0.3, 0.4 and 0.5. In the subcritical range
+in the Honma form, $`C = (2/3)\,C_d`$, is 0.38, 0.36 and 0.33 for $`F`$ = 0.3, 0.4 and 0.5 (Figure 3 (a)). In the subcritical range
 of floods this is close to Honma's 0.35, so the default is unchanged; the uncertainty of the coefficient, including the
 shape of the crest and the treatment of submergence, is checked with runs that change `bank_cw` (example
 [retention_basin](../../../examples/retention_basin/en/README.md)).
 
 ![Weir formula and the three culvert regimes](../../figs/hydraulics_laws_en.svg)
+
+**Figure 1:** Weir formula and culvert discharge (formula values). (a) Unit discharge of Honma's formula against the
+tailwater ratio ($`h_1`$ = 1 m). Free and submerged overflow join continuously at $`h_2/h_1 = 2/3`$. (b) The three
+states of a culvert ($`B = D`$ = 1 m, $`c_e`$ = 0.5, $`L`$ = 0, dry tailwater). The flow is weir-controlled until the
+inlet is submerged ($`h_1 < D`$), after which the full-pipe discharge caps it; the discharge does not dip just after
+$`h_1 = D`$ (§2).
 
 ## 2. Culverts (sluices)
 
@@ -74,6 +80,13 @@ Q_w & (h_1 < D:\ \text{inlet not submerged, weir-controlled})\\
 \end{cases}
 ```
 
+![Long section and symbols of a culvert, its three states, the order of the discharge evaluation and the cap per step](../../figs/hydraulics_culvert_en.svg)
+
+**Figure 2:** Symbols of a culvert and how its discharge is set (schematic). (a) The higher side is upstream, and
+$`h_1`$ and $`h_2`$ are measured from the inlet invert $`z_{in}`$. $`\eta_u`$ and $`\eta_d`$ are the levels of the
+representative (first) cell of each cell group. (b) The three states. (c) The order of the evaluation. (d) The volume
+moved in one step is capped at half the volume $`A_h\,|\eta_u - \eta_d|`$ that brings both sides to the same level.
+
 $`h_1 = \eta_u - z_{in}`$ and $`h_2 = \max(\eta_d - z_{in}, 0)`$. The pipe
 formula is the energy equation combining an orifice (entrance loss
 $`c_e`$) with Manning pipe friction $`f_L`$, the same construction as the
@@ -87,7 +100,7 @@ $`d_c = \min\!\left(D, (Q_w^2/gB^2)^{1/3}\right)`$, obtained explicitly
 without iteration. As the barrel approaches capacity $`d_c \to D`$ and the
 reference returns to the crown, and right after the inlet submerges
 (h₁ = D) $`Q_p \approx Q_w`$, so the three regimes join smoothly through
-$`\min`$ (panel (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
+$`\min`$ (Figure 1 (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
 discharge recovered from the depth decreases monotonically with no dip just above $`h_1 = D`$, as the
 case's figure shows; the case judges only agreement with its reference). Before 2026-10-12 the crown was used
 as the reference regardless of inlet submergence, so $`Q_p \to 0`$ right
@@ -162,6 +175,12 @@ The example [underground_mall](../../../examples/underground_mall/en/README.md) 
 entering the underground floors change when the coefficient of the stairs is fitted to the step-drop
 formula (0.385) and to the NILIM formula (0.29).
 
+![The De Marchi coefficient of side weirs against the Froude number, and the stair inflow formulas relative to Honma's formula](../../figs/hydraulics_coef_en.svg)
+
+**Figure 3:** The default coefficient 0.35 and other formulas (formula values). (a) The De Marchi coefficient of side
+weirs in Honma's form against the Froude number. (b) The stair inflow formulas relative to Honma's formula (the same
+formulas as in the table above). The full-scale stair experiment is dotted outside the measured depths.
+
 ## 3. Pumps and diversions
 
 Pumps and diversions have no hydraulic law: they are given as a
@@ -209,9 +228,17 @@ operation of Japanese dam rules (emergency operation during exceptional
 floods) as a linear ramp in storage. The default $`H_{tad}`$ =
 minimum + 0.9 × (surcharge − minimum) is a placeholder when no rule value
 is known. The flood response of a storage lake appears as the storage
-attenuation $`A\,dH/dt = Q_{in} - Q(H)`$, so the pass-through setting
-(r = 1) is inappropriate for large lakes. The completely mixed water
+attenuation $`A\,dH/dt = Q_{in} - Q(H)`$ (Figure 4 (b)), so the pass-through setting
+(r = 1) is inappropriate for large lakes. The level zones and the emergency ramp are shown in
+Figure 4 of the [structures chapter](structure.md#dams-and-lakes-list_struct_dam). The completely mixed water
 quality is in [Water-quality models](wq_models.md) §6.
+
+![Three ways of giving the level–release relation of mode 3, and lake area and storage attenuation](../../figs/hydraulics_rating_en.svg)
+
+**Figure 4:** Level and release in mode 3 (natural regulation). (a) Examples of the three ways (formula values). A
+polyline keeps its end value above the last point. When a surcharge level is given, storage above it spills in every
+way. (b) Storage attenuation of a triangular inflow with the square-root law of (a) (linear HV; not ENCflow output).
+The larger the lake, the lower and later the release peak; with pass-through (r = 1) the inflow leaves unchanged.
 
 **Restricted level and regulation start flow** (modes 1 and 2). With the
 restricted level $`H_{lim}`$ (`dam_hlim`), rule releases never lower the
@@ -242,7 +269,8 @@ keeps following the formula and decreases, storing more than the real rule).
 The form of the formula (the rate applied to the excess over the start flow,
 continuous at $`Q_{on}`$), bringing the reservoir back to the floor at
 $`Q_{on}`$ after a flood, and the cap $`Q_{\max}`$ are choices of this project
-(original). The source defines the methods in words.
+(original). The source defines the methods in words. The relation between inflow and release is shown in
+Figure 5 of the [structures chapter](structure.md#operating-rules-from-practice-modes-1-and-2).
 
 **Replaying records** (modes 4 and 5). The recorded release $`Q_{rec}(t)`$ or
 reservoir level $`H_{rec}(t)`$ is given as it is. $`t`$ is the end time of the
@@ -292,7 +320,7 @@ q = u_n h
 $`u_c h = (2/3)^{3/2}\sqrt{g}\,h^{3/2}`$ is the unit discharge of broad
 critical flow (free overfall)[^chow59]; the drop velocity is projected as a
 vector along the flow direction $`\hat{\mathbf{d}}`$ onto the three open
-faces (the ENC shares $`\sum L_k \mathbf{n}_k = \Delta x`$ make the total
+faces (Figure 5 (a); the ENC shares $`\sum L_k \mathbf{n}_k = \Delta x`$ make the total
 equal to the natural width). The $`\max`$ excludes inflow.
 
 **Long-wave radiation (type 2).** Only the deviation from the reference
@@ -308,11 +336,11 @@ The first is a Sommerfeld-type radiation condition passing the outgoing
 characteristic $`\eta \pm u\sqrt{h/g}`$ of long waves; the second is the
 Flather condition[^flather76] with external level and velocity, used by
 `nest_bc = 3` of [nesting](nest.md). Still water gives zero flux and the
-inflow of a drawdown is allowed.
+inflow of a drawdown is allowed (Figure 5 (b)).
 
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
-grid along the normal of the edge, and the momentum equation of the boundary face is
+grid along the normal of the edge (Figure 5 (c)), and the momentum equation of the boundary face is
 solved with the same formula as an interior face (the normal gradients of water level
 and ground are zero; the gradient along the boundary remains). The advection term of the
 boundary face is computed from its own control volume with the same formula as an interior
@@ -328,6 +356,13 @@ Copying the velocity and flux of a boundary face directly from the face one cell
 is not used, because it diverges through a positive feedback between the water level of
 the boundary row and the boundary flux.
 
+![Projection of the critical velocity of free outflow onto the three open faces, radiation, and the mirror cells of the side Neumann condition](../../figs/hydraulics_edge_en.svg)
+
+**Figure 5:** The three types of edge boundary (schematic; square cells, regular octagon of the default diagonal
+ratio). (a) Projection of the critical velocity of free outflow onto the three open faces. The arrow length is
+$`\max(\hat{\mathbf{d}}\cdot\mathbf{n}_k, 0)`$, and for still water the total is the cell width Δ. (b) Radiation:
+outflow above the reference level, inflow below it. (c) Mirror cells of the side Neumann condition (an east edge).
+
 **Segment inflow (type D).** The total discharge $`Q`$ of the segment is
 distributed over the open faces:
 
@@ -341,9 +376,9 @@ w = 1,\ h,\ h^{5/3}\ (\texttt{inflow\_dist} = 0, 1, 2),
 
 The weight $`h^{5/3}`$ is the conveyance distribution of a uniform-slope
 cross-section under the Manning law[^chow59], a river-like distribution in
-which deeper cells also flow faster. $`Fr_{\max}`$ is the Froude number of
+which deeper cells also flow faster (Figure 6 (a)). $`Fr_{\max}`$ is the Froude number of
 the deepest cell under the weighted distribution: weighted for
-$`Fr \le 0.5`$, uniform for $`Fr \ge 1`$, continuous in between (since
+$`Fr \le 0.5`$, uniform for $`Fr \ge 1`$, continuous in between (Figure 6 (b); since
 $`\alpha Fr \le 1/2`$ the deepest cell never receives more than half the
 critical discharge, which stabilises dry cross-sections). Being a
 continuous function of $`h`$, the distribution has no switching
@@ -369,12 +404,19 @@ inflow cell to its inner neighbour, and $`q_c`$ is the discharge per cell
 width ($`q_m`$ is per passage width of the face; for the normal face of a
 square cell $`q_c = 0.41\,q_m`$). On gentle slopes the floor is $`h_c`$, on
 steeper slopes the uniform-flow depth, so the floor never exceeds the depth
-of the flow. With $`S \le 0`$ it is $`h_c`$. The floor $`h_c`$ alone exceeded
+of the flow (Figure 6 (c)). With $`S \le 0`$ it is $`h_c`$. The floor $`h_c`$ alone exceeded
 the depth of the flow when the Froude number of the uniform inflow was above
 the passage ratio (0.41 for square cells); the inflow cell then flowed slower
 than the uniform flow, floods left it uneroded, and it seeded steps
 (developer.md §89.23 and §89.25, in Japanese; the form of this floor is our
 own simplification).
+
+![Distribution of the segment inflow over a cross-section, the blending factor α, and the floor of the inflow edge depth](../../figs/hydraulics_inflow_en.svg)
+
+**Figure 6:** Segment inflow (formula values). (a) Share given to each face of a section of 11 cells ($`\alpha`$ = 1).
+`inflow_dist` = 0 also gives dry cells an equal share; 1 and 2 give shares to the wet cells only. (b) The blending
+factor $`\alpha`$ and $`\alpha\,Fr_{\max}`$. (c) Floor of the inflow edge depth ($`q_m`$ = 2 m²/s, $`n`$ = 0.035).
+The floor is the smaller of $`h_c`$ and the uniform-flow depth $`h_n`$.
 
 ## 6. Parameters and the basis of their defaults
 
