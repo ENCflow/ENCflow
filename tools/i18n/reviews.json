@@ -347,9 +347,9 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "bef9b5d98e300672b5c3d07c2dd9585afcf129e2fe748282877a6f8bfb198569",
-      "target_sha256": "13029d168858c3416dbd9247121ffdafd2743a2be4f819291946ee7ba2fb85cb",
-      "reviewer": "Claude (Claude Code session; the added figure links, the five figure captions and the figure references were checked line by line against the Japanese source and against the code; the rest of both files is unchanged since the previous review)",
+      "source_sha256": "3dd6619bdc8279a985e5fe9f779edaaea4cdb482273a645fc9ca0439b843410a",
+      "target_sha256": "e92afccd3a67076238b4448d1a0ade34b2a78f75f3982d3c5199807554d64f4d",
+      "reviewer": "Claude (Claude Code session; the corrected output note of the lateral-flow section and the test/gwbank sentence were checked line by line against the Japanese source and the test README; the rest of both files is unchanged since the previous review)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "394300269a8d2b8c05ab6606485b403f391667d86b8a349d528013da548f466b",
-      "target_sha256": "765b9e2a68eab9e7b7c993c960a789d1211e2d18e7d2f4468c6254c597ca7e44",
-      "reviewer": "Claude (Claude Code session; the numbered caption of Figure 1, the captions of the new Figures 2-4, the figure references in §2.1, §3.1, §3.3, §4.1, §4.3, §5.3 and the lead-in to Figure 4 in §5.4 were compared sentence by sentence with the Japanese source)",
+      "source_sha256": "e0a389e9c294cd3b048b82844728cf566c22897e3cf77a4949d6c0fe51b0d5e9",
+      "target_sha256": "78ed5631643881c5f44f4a80bd07d43ba4904eb59f85446d7479cab868c2a5c1",
+      "reviewer": "Claude (Claude Code session; the corrected kappa-fallback paragraph of 5.3, the V-shaped item of 5.4 and the V-shaped row of the verification table were checked line by line against the Japanese source and the code; the rest of both files is unchanged since the previous review)",
       "method": "assistant",
       "reviewed_on": "2026-12-16"
     },
@@ -1427,11 +1427,11 @@
     {
       "source": "examples/benchmark/v-shaped/README.md",
       "target": "examples/benchmark/v-shaped/en/README.md",
-      "source_sha256": "f3893e137d772e7f4a76555eb35dce3ad4a145f9a84d8c735cd95482e44ea81a",
-      "target_sha256": "95933f4216cb25efdfd7ae276fefa4dd042ffc09e4aee87e26726d9e00f1a26e",
-      "reviewer": "Claude (Claude Code session; added the pointer to the connectivity primer for the meaning of eight and four neighbours in the introduction in both versions)",
+      "source_sha256": "a2713d60682b9acd9bf6803dc06549caad658c22ee82c4d265f5fb474f2b2b9c",
+      "target_sha256": "3556ad5b7816472cd9a5f3433c9c4a4622f985b3ecef8aff20c04a17d6261c63",
+      "reviewer": "Claude (Claude Code session; the one corrected sentence on the error of 3 was checked against the Japanese source and the results table; the rest of both files is unchanged since the previous review)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "examples/benchmark/v-shaped/figs/depths.png",

@@ -373,7 +373,11 @@ s = \mathrm{clamp}\!\left(\frac{dz}{h_c},\ 0,\ 1\right)
 | Outside the domain, invalid cells | blockage ratio 1 | blockage ratio 1 |
 
 When a cell used for $`\kappa`$ is outside the domain, invalid or sea,
-$`\kappa`$ is not used and the decision falls back to that of 2. There is
+$`\kappa`$ is not used and the height is the smaller of $`z_d - z_c`$ and
+$`z_d - z_o`$. The decision does not fall back to that of 2, so a uniform
+longitudinal slope is not counted as blockage even at the edge of the domain
+or next to invalid cells. On a plane tilted across the flow, the blockage that
+$`\kappa`$ would remove remains. There is
 no additional state, communication or parameter. This rule is also
 ENCflow's own (developer.md §68.41, [docs/opening_plan.md](../../opening_plan.md) §3,
 both in Japanese).
@@ -398,12 +402,13 @@ the peak discharge. Figure 4 plots the T9, T10 and V-shaped values of the table.
 
 - 3 matches uniform flow and the local balance regardless of the slope and
   the grid orientation.
-- In the V-shaped catchment the error of 3 decreases as the grid is refined
-  (0.019 to 0.017), and the rise comes at 40 min against the theoretical
-  39 min (with 2 the hillslope flow is too fast, the rise comes 1 to 2 minutes
-  early at 37 to 38 min, and the error grows with refinement). On the coarsest
-  grid, 20 m, 2 has the smaller error: 3 is not "always closer" but "gets closer with
-  refinement".
+- In the V-shaped catchment the error of 3 is about the same on every grid
+  (0.019, 0.020 and 0.017 at 20, 10 and 5 m), and the rise comes at 40 min
+  against the theoretical 39 min. With 2 the hillslope flow is too fast, the
+  rise comes 1 to 2 minutes early at 37 to 38 min, and the error grows with
+  refinement (0.017, 0.027, 0.028). On the coarsest grid, 20 m, 2 has the
+  smaller error: 3 is not closer than 2 on every grid; the difference is that
+  its error does not grow with refinement.
 - In channels between high banks, 3 is nearly the same as 2.
 
 ### 5.5 What changed with the switch
@@ -657,7 +662,7 @@ The master tables of defaults and their basis are on the linked pages.
 | [test/hillslope](../../../test/hillslope/en/README.md) | rainfall-runoff of a planar slope, a stepped slope and a V-shaped catchment | compares the arrival time on the planar slope with the kinematic wave |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | longshore current on a beach of uniform slope | the first-order friction bias of 3 (the beach configurations specify 2) |
 | [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of the flow in a uniform V-channel (flow 8 cells wide) against the exact solution (flow directions 0°, 22.5° and 45°; water and the Voellmy law) | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution for the Voellmy law with 3, 0.89 to 0.93 times with 0, and 0.84 to 0.86 times for water |
-| v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 decreases with grid refinement |
+| v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 stays about the same on every grid; that of 2 grows with refinement |
 | [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 3 to 5 cells wide match the discharge of a resolved levee |
 | [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md) | ENC and 4-neighbour grids, 200, 100 and 50 m | the 4-neighbour channel network stays cut even on a four times finer grid |
 

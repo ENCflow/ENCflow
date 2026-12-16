@@ -244,7 +244,7 @@ layer 2, infiltration water into the conduits) carries no mass (see the
 sections below and "Transport through groundwater" in
 [Water quality](wq.md)).
 
-**Outputs for this section**: the shape of the water table from the gradient of `Hg0001...`; seepage (return flow) from wet cells of `H0001...` during rainless periods. There is no seepage column; read it as the decrease of `S_grnd` matched by the increase of `S_surf` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the water table from `Hg0001...` as ground − soil thickness + Hg / sy0 (the gradient of Hg alone does not show the shape of the water table; Figure 2); seepage (return flow) from wet cells of `H0001...` during rainless periods. There is no seepage column; read it as the decrease of `S_grnd` matched by the increase of `S_surf` ([Output and monitoring](#output-and-monitoring)).
 
 ## Weathered bedrock layer (f_gwlayer2=1, &list_gwflow_layer2)
 
@@ -610,8 +610,9 @@ cell is capped at K_sv x the plan area of the cell, so for bank storage make K_s
   head differences and exchange between river and groundwater is the reliable way.
 - Discrete accuracy of the leakance form: the channel cell and the first bank cell are connected by a single series
   resistance, so the error grows as the grid Δ becomes coarse compared with the resistance length of the bank
-  a = K_sh/λ (in the verification of bank storage during a flood, [test/gwbank](../../../test/gwbank/en/README.md), the
-  largest error of the storage is 0.6 % at Δ = a/4 and 1.2 % at Δ = a/2).
+  a = K_sh/λ (in the leakance-form configuration of the verification of bank storage during a flood,
+  [test/gwbank](../../../test/gwbank/en/README.md), the largest error of the storage is 0.6 % at Δ = a/4 and 1.2 % at
+  Δ = a/2; a/2 is a trial run not included in the verification).
 - Limits of the leakance form: in a wide channel (several cells wide) the resistance applies only to the edges at the
   margin of the channel, and the exchange through the whole bed inside the channel is not represented (edges between
   channel cells are not throttled). For rectangular cells (Δx ≠ Δy), d⊥ of the diagonal links is approximated as the
