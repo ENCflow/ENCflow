@@ -85,9 +85,9 @@ depth 1/gv times the subsurface depth (1/(gv × wfrac) on channel-width cells). 
 evapotranspiration evaporates from the ground between the buildings: the demand per unit void area is
 multiplied by gv and drawn from the subsurface storage. The total of surface and subsurface water, Σ h × gv +
 Σ hg, is conserved apart from rain, evapotranspiration and the exchange through the boundaries (gw and dbgw of
-[test/gvsed](../../../test/gvsed/en/README.md)). Until 2026-11-29 the conversion of the exchange did not include
-the porosity, so the total water was not conserved when groundwater flowed laterally through house cells
-(developer.md §148.7).
+[test/gvsed](../../../test/gvsed/en/README.md)). Without the porosity in the conversion of the exchange, the total
+water is not conserved when groundwater flows laterally through house cells (developer.md §148.7; differences from
+earlier versions in §12 of the [supplement](gwflow_models.md)).
 
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
@@ -211,8 +211,8 @@ Storage above saturation capacity exfiltrates to the surface
 |---|---|---|
 | gw_ksh_mmh | 360 | Lateral saturated hydraulic conductivity (mm/h). 1e-4 m/s = 10 x the matrix value (effective value with macropore / pipe flow) |
 | gw_eps | 1e-3 | Regularization thickness for the dry test and suppression of excessive outflow (m) |
-| gw_diagratio | 1/3 | Diagonal partitioning (the default 1/3 makes the leading error term isotropic; the default before 2026-11-05 was 2/(2+sqrt(2)); 0 is equivalent to 4 neighbors; [Choosing the diagonal ratio d](diagratio.md)). The lateral flow in layer 2 and the saltwater zone of the two-layer fresh/salt model use the same passage widths |
-| f_gw_opening | 1 | Transfer of blocked diagonal shares (1: the passage width of diagonals blocked by outside or sea cells goes to the axis edges, so the conductance along walls equals the interior value; 0: none = the default before 2026-10-30; [supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1)) |
+| gw_diagratio | 1/3 | Diagonal partitioning (the default 1/3 makes the leading error term isotropic; the earlier default was 2/(2+sqrt(2)); 0 is equivalent to 4 neighbors; [Choosing the diagonal ratio d](diagratio.md)). The lateral flow in layer 2 and the saltwater zone of the two-layer fresh/salt model use the same passage widths |
+| f_gw_opening | 1 | Transfer of blocked diagonal shares (1: the passage width of diagonals blocked by outside or sea cells goes to the axis edges, so the conductance along walls equals the interior value; 0: none = the earlier default; [supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1)) |
 
 The stability condition of the explicit scheme is checked at
 initialization; if dt exceeds the limit, the limit value is printed
@@ -226,8 +226,7 @@ it exists (gw_ksh_mmh is not used), and the defaults apply otherwise (the
 transfer is on by default). The fluxes of the saltwater zone of the two-layer
 fresh/salt model ([fresh/salt two layers](salt.md)) use the same passage widths,
 so give `salt_diagratio` the same value as `gw_diagratio` (a different value
-stops the run; before 2026-11-05 the value read later was silently ignored;
-developer.md §98, in Japanese). The conduit layer (`gwc_diagratio`) has its own
+stops the run; developer.md §98, in Japanese). The conduit layer (`gwc_diagratio`) has its own
 passage widths and is independent. For how to choose the diagonal share (1/3 is
 isotropic for the lateral flow, 0.586 suits the conduit layer), see
 [choosing the diagonal share d](diagratio.md).
@@ -314,7 +313,7 @@ Applications are expressed by parameter combinations:
 | gwc_nsubmax | 100 | Cap on the number of lateral-conveyance subcycles (runaway guard of the automatic subdivision) |
 | gwc_eps | 1e-3 | Regularization amount for the dry test (m) |
 | gwc_eps_h | 1e-2 | Linearization width of the sqrt law (head difference, m) |
-| gwc_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning of the conduit layer itself (normally no need to change). Independent of `gw_diagratio` of the soil lateral flow. The default is the value that makes the eight passage widths equal, so a conduit one cell wide has the same conveyance (flow for the same gradient) along an axis and along a diagonal (before 2026-11-05, with soil lateral flow enabled, the passage widths of `gw_diagratio` were silently used; developer.md §98, in Japanese) |
+| gwc_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning of the conduit layer itself (normally no need to change). Independent of `gw_diagratio` of the soil lateral flow. The default is the value that makes the eight passage widths equal, so a conduit one cell wide has the same conveyance (flow for the same gradient) along an axis and along a diagonal (developer.md §98, in Japanese; differences from earlier versions in §12 of the [supplement](gwflow_models.md)) |
 
 ![Surface exchange and outfalls of the conduit continuum layer](../../figs/gwflow_conduit_en.svg)
 
@@ -456,8 +455,9 @@ consecutively from 1.
   mass as of the water pumped from layer 1 is taken out of the system at the
   concentration of the well cell (with the retardation factor wq_rg only the
   mobile dissolved part 1/R, as for seepage; ledger column `out_intake_g` of
-  `wq.csv`; since 2026-11-04 - before that only the water left, the mass
-  stayed in layer 1 and Cg/Hg was pushed apparently higher). Layer 2 (the
+  `wq.csv`; pumping only the water would leave the mass in layer 1 and push
+  Cg/Hg apparently higher; differences from earlier versions in §11 of the
+  [water-quality supplement](wq_models.md)). Layer 2 (the
   weathered bedrock layer) holds no mass, so pumping from layer 2 moves
   water only.
 

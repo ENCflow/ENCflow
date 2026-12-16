@@ -400,7 +400,7 @@ that judgement through R.
 - Only the lateral flow and the saturation-excess seepage of layer 1
   (the soil layer) and pumping (f_gwpump; it takes the same fraction of the
   dissolved part 1/R as of the water out of the system and records it in the
-  ledger column `out_intake_g`; since 2026-11-04) carry mass. The other
+  ledger column `out_intake_g`) carry mass. The other
   pathways by which water leaves layer 1 move water only, and the mass stays
   in layer 1: percolation into the weathered-bedrock layer (f_gwlayer2) and
   infiltration water into the conduit layer (gwc_leak_layer=1).
@@ -478,8 +478,10 @@ No setting is needed. Pumps, culverts and diversions of
 [structures](structure.md), sinks (negative rates) of internal sources in
 [boundary conditions](boundary.md) and well pumping (f_gwpump) of
 [groundwater](gwflow.md) carry the same fraction of the substance as of the
-water they take, at the concentration of the intake cell (since 2026-11-04;
-before that only the water moved and the substance stayed on the intake side).
+water they take, at the concentration of the intake cell (moving only the water
+would leave the substance on the intake side, making the intake cell more
+concentrated and sending clean water to the destination; differences from earlier
+versions in §11 of the [supplement](wq_models.md)).
 
 - **Transfers with a destination** (pumps with an outlet, culverts in forward
   and reverse flow, diversions with a delivery side) add the carried mass to
@@ -701,8 +703,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   path by which subsurface mass leaves directly to the sea.
 - The mass taken out of the system by withdrawals (pumps without an outlet,
   out-of-domain diversions, sinks of internal sources and well pumping)
-  accumulates in the last column `out_intake_g` (appended at the end on
-  2026-11-04; [transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)).
+  accumulates in the last column `out_intake_g` (a column appended at the end;
+  [transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)).
 - Only in runs with [paddy-field storage](paddy.md) (`fn_paddy`), the 2 columns
   `mass_paddy_g` and `out_paddy_perc_g` follow `out_intake_g`
   ([combination with paddy-field storage](#combination-with-paddy-field-storage)). The
@@ -727,8 +729,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | decay_g | total cumulative decay in surface water, groundwater, buildup, dams and ponds |
 | settle_g | cumulative surface settling; loss for f_wq_settle=0, internal transfer to the buildup pool for 1 |
 | mass_surface_g, mass_gw_g, mass_pool_g, mass_dam_g, mass_rs_g | current mass in surface water, groundwater, buildup, storage-type dams/lakes and retention ponds |
-| out_sea_g, out_edge_g, in_edge_g, out_stage_g, in_stage_g | cumulative exchange with the outside: outflow to sea cells, outflow through open edges, inflow through open edges, outflow to water-level cells, inflow from water-level cells (appended at the end on 2026-11-03; the positions of the existing columns are unchanged) |
-| out_intake_g | cumulative mass taken out of the system by withdrawals: pumps without an outlet, out-of-domain diversions, sinks of internal sources and well pumping (appended at the end on 2026-11-04; the positions of the existing columns are unchanged) |
+| out_sea_g, out_edge_g, in_edge_g, out_stage_g, in_stage_g | cumulative exchange with the outside: outflow to sea cells, outflow through open edges, inflow through open edges, outflow to water-level cells, inflow from water-level cells (columns appended at the end; the positions of the columns before them are unchanged) |
+| out_intake_g | cumulative mass taken out of the system by withdrawals: pumps without an outlet, out-of-domain diversions, sinks of internal sources and well pumping (a column appended at the end; the positions of the columns before it are unchanged) |
 | mass_paddy_g, out_paddy_perc_g | only in runs with paddy-field storage (`fn_paddy`): current mass of the pools of the paddy tanks (representation A), cumulative mass that left the system with the decrease in depth |
 | precip_g, dissol_g | only in runs that specify the solubility (`wq_csat`): cumulative precipitation into the surface buildup pool, cumulative dissolution of the precipitate (the part dissolved into the water column and the part that infiltrating water dissolved and carried underground; the latter is also counted in `to_gw_g`) |
 | in_sea_g | only in runs that specify the concentration of water entering from the sea (`wq_sea_conc`): cumulative inflow from sea cells onto land |

@@ -389,6 +389,21 @@ representative values.
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
 
+## 11. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes in the water-quality chapter are listed (newest first). The change that takes
+substances out of the system at prescribed water level cells is in the table of §8 of the
+[hydraulics of structures and boundaries](hydraulics.md), and the change of the transport scheme
+(`f_scalar_scheme`) in the table of §9 of the [advection term](advection.md). The development record (developer.md)
+is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake cell (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
+
+The § numbers of the development record are sections of docs/developer.md.
+
 ## References
 
 [^streeter25]: Streeter, H. W. and Phelps, E. B. (1925): A study of the pollution and natural purification of the Ohio River. *Public Health Bulletin*, 146, U.S. Public Health Service.
