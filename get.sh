@@ -1,8 +1,11 @@
 #!/bin/bash
 # =====================================================================
-# get.sh — 手元に取り出す範囲を広げる(部分取得。developer.md §34.6、docs/install.md)
+# get.sh — 手元に取り出す範囲を広げる(部分取得。developer.md §34.6・§34.13、docs/install.md 1.1)
 #
-#   リポジトリは 1 つのまま、取り出す範囲を使い方で選ぶ。最初に
+#   既定の取り方は一式をまとめて取る git clone --filter=blob:none(docs/install.md 1 章)で、
+#   そのクローンでは全部が取り出されている(状態は all。core・text・add・all は何もせず、
+#   update・list はそのまま使える)。回線が遅いときなどは、リポジトリは 1 つのまま、取り出す
+#   範囲を使い方で選ぶ。最初に
 #     git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
 #   で直下のファイルだけを取り、ENCflow 直下で次のどれかを実行する:
 #     ./get.sh core          本体と文書の本文: examples・test・docs/figs 以外のすべてと、

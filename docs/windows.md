@@ -40,14 +40,13 @@ wsl --install    # WSL と Ubuntu を導入する
 
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # コンパイラ等と作図ツールを導入
-git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git   # ENCflow を取得
-cd ENCflow && ./get.sh core                                        # 本体と文書を取り出す
-cd src && make install                                             # 移動してビルド
+git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git   # ENCflow を取得
+cd ENCflow/src && make install                                     # 移動してビルド
 cd ../test/wave && ./Run.sh                                        # 例題を実行して動作確認
 ```
 
-2・3 行目で取り出すのは本体と文書だけです。ほかの例題・検証ケースは必要になったときに
-`./get.sh add examples/<名前>` で足します([インストールガイドの 1.1](install.md#11-例題検証ケースを後から足す))。
+2 行目で、例題・検証ケースとその結果の図まで一式を取ります(取得は約 360 MB)。回線が遅いときは、本体と文書
+だけを取り出して例題・検証ケースを後から足すこともできます([インストールガイドの 1.1](install.md#11-例題検証ケースを後から足す))。
 
 1 行目でチュートリアルの作図に使う **gnuplot** も一緒に入れています。
 もう1つの可視化ツール **ParaView**(3D 表示。チュートリアル chichibu の
@@ -198,7 +197,7 @@ WSL の中のファイルは、**エクスプローラー**から**ふつうの�
 | ホームディレクトリ | ログイン/WSL を起動した直後にいるディレクトリ。`~` と略記されます(実体は `/home/ユーザー名`) |
 | パス | ファイルやディレクトリの場所を表す住所。Unix では `/` 区切りです(Windows は `\`) |
 | GitHub | ソースコードを公開・共有する世界標準のウェブサービス。ENCflow は [github.com/ENCflow/ENCflow](https://github.com/ENCflow/ENCflow) で開発・公開されています(閲覧・取得だけならアカウントは不要です) |
-| リポジトリ | プロジェクト一式(ソースコード・例題・文書)の入れ物。`git clone` で GitHub から手元にコピーします(本書の手順では、必要な部分だけを取り出します) |
+| リポジトリ | プロジェクト一式(ソースコード・例題・文書)の入れ物。`git clone` で GitHub から手元にコピーします |
 | ビルド(コンパイル) | ソースコードから実行ファイルを作ること。`make install` が自動で行います |
 | エディタ | テキストを編集するソフト。メモ帳や VS Code もエディタです |
 
@@ -208,7 +207,7 @@ WSL の中のファイルは、**エクスプローラー**から**ふつうの�
 |---|---|
 | apt | Ubuntu にソフトを導入・更新する仕組み(パッケージマネージャ)。`sudo apt install 名前` で入れます |
 | gfortran | Fortran コンパイラ。ENCflow のソースコードから実行ファイルを作ります |
-| git | ソースコードの版管理ツール。本書では `git clone`(リポジトリの取得)と、`get.sh` が中で使う取り出しの操作にだけ使います |
+| git | ソースコードの版管理ツール。本書では `git clone`(リポジトリの取得)にだけ使います |
 | gnuplot | グラフ描画ソフト。チュートリアルの作図スクリプト(`Plot_*.plt`)が使います |
 | less | テキストを 1 画面ずつ見るビューア。`q` で終了します |
 | make | ビルドの手順を自動で実行するツール。`make install` の実体です |

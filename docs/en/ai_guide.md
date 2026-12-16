@@ -15,17 +15,19 @@ execution, and analysis to an AI **as a user** — not as a developer.
 With a CLI-type agent (e.g. Claude Code; the idea is the same for
 other CLI or IDE-integrated agents), just start it in the cloned
 repository directory and the agent reads and uses what is checked out
-there — code, documentation, and examples. Checking out everything but
-the figures is recommended (a few tens of MB;
-[section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)).
-The agent builds a case on the READMEs and parameter files of the
-examples and test cases, so it can find and read them when they are
-here. If you started with the program only (`./get.sh core`), the
-agent checks out the examples it needs with `./get.sh add`:
+there — code, documentation, and examples. The agent builds a case on
+the READMEs and parameter files of the examples and test cases, so it
+can find and read them when they are here. If you cloned the whole
+project as in the [installation guide](install.md#1-up-and-running-in-5-minutes),
+everything is here. If you took only the program and the documents
+([section 1.1 of the installation guide](install.md#11-adding-examples-and-test-cases-later)),
+checking out everything but the figures is recommended (a few tens of
+MB; even without it, the agent checks out the examples it needs with
+`./get.sh add`):
 
 ```bash
 cd ENCflow
-./get.sh text # check out everything but the figures (once)
+./get.sh text # check out everything but the figures (after taking only the program and the documents; does nothing if you have everything)
 claude        # or the launch command of your agent
 ```
 
@@ -156,8 +158,7 @@ If the agent's changes leave the repository in a strange state, it is
 your own products (the contents of work/, etc.) somewhere else, delete
 the repository folder entirely, and start again from a fresh clone.
 ```bash
-git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
-cd ENCflow && ./get.sh text
+git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
 ```
 Think of a cloned
 repository as a disposable box you can recreate any number of times —

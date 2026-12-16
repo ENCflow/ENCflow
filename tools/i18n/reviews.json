@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "433246587e99b514a27a83f4176e64ccd29a11d3d7228681f98cc5fa115e312d",
-      "target_sha256": "73e9d8f14d5061fbf14921199eefe4d62db0533fc9648463f27548c4e794203f",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "1cc3cf19ada58e2d12af318b42aaf5f58ce9b0638727323060606c86f441e457",
+      "target_sha256": "4f3e1de1cb33ddf773f41eea1dfc7adf836203ddadad2ce5a2cd9af907f6ca21",
+      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "TRADEMARKS.md",
@@ -40,11 +40,11 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "97f40e2143959894152b203173b30cb9b8d7734bff2e75038dee377886af48fa",
-      "target_sha256": "03db421f8236be0106bfca261fb30fb78f8d8fadf5d5f95491d8a7846be18eab",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "09874bd34a70b30db62cd4a014704dde682589a0f728390c950548060ddc3e14",
+      "target_sha256": "e18ad59ab097c2c0a772aa9788260feb29bade066a7827c86b94c36f8f5bcf3d",
+      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/colab_quickstart.ipynb",
@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "c6b8244f13c86dd5e9b340c304d11b6ee365ca0f7df539b73c203b4fd7b6e4d7",
-      "target_sha256": "81a09e2c5a0926b892ddd01ffecfa59343f026046cfed1434539340ca0a70cb6",
-      "reviewer": "Claude (Claude Code session; the changed sentence of the troubleshooting passage (on glibc 2.43, test/vzcol and test/vzzone FAIL with diff 1 quanta in Log.txt, and differences of relative 1e-13 or less amount to many quanta in the 16-digit CSV files; test/wave passes) compared in Japanese and English by the assistant; unchanged text not re-read)",
+      "source_sha256": "dffdf676d33586d32e0a9466341e02c1d552d9695c6fdc2992d892927cf0d3c9",
+      "target_sha256": "ee0070173300af9b17906e091e498b0cd651e639fee094e1b40b5b8885e3ddea",
+      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "docs/multilingual.md",
@@ -662,11 +662,11 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "edb277da8e42eebfda87fbbddff65fa4a18d82f06d09bb227b7973b62511a62b",
-      "target_sha256": "58334b6a386990348bd96d0d52a4324183f0138184a41d8281b4b0d09230cb5b",
-      "reviewer": "Claude (Claude Code session; the partial-checkout instructions (get.sh) compared side by side with the Japanese source)",
+      "source_sha256": "1d4bd906532e8f83ed0eaa42c1151f29adad6769ddb6b480e7b3d950a517ccd3",
+      "target_sha256": "2fecaea570f3a6a4d76c7a5081f5a04e78263adc898eb227ef1ec3a62965411f",
+      "reviewer": "Claude (Claude Code session; the clone instructions were rewritten in both files for the switch of the first step to git clone --filter=blob:none (developer.md §34.13); each changed passage was compared between the Japanese and the English version, and the unchanged parts are as previously reviewed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-16"
     },
     {
       "source": "examples/List_samples/list_bedmotion.txt",

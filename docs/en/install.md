@@ -47,23 +47,25 @@ about it. On BSD-family systems such as FreeBSD, install GNU make
 
 Then, on any platform. `git clone` copies (clones) a repository
 published on GitHub — the whole project, with source code, examples,
-and documentation — onto your own PC. The whole project is several
-hundred MB, mostly the result figures of the examples and test cases,
-so check out only the program and the documents first (a download of
-a dozen MB or so) and add examples and test cases when you need them
-([1.1](#11-adding-examples-and-test-cases-later)):
+and documentation — onto your own PC. The steps below take the whole
+project at once, with the examples, the test cases and their result
+figures (a download of about 360 MB, taking about 850 MB of disk right
+after the clone; on a slow connection or to save disk space, you can
+instead take only the program and the documents, as in
+[1.1](#11-adding-examples-and-test-cases-later)):
 
 ```bash
-git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
+git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
 cd ENCflow         # move into the cloned directory
-./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
 cd src             # move into the source directory
 make install       # build -> ../bin/encflow is created
 ```
 
-`--filter=blob:none --depth 1 --sparse` means "fetch the contents of a
-file only when it is checked out, take only the latest version, and
-start with just the files at the top".
+`--filter=blob:none` means "fetch the contents of the files of past
+versions only when they are used" (without it, the figures of past
+versions are downloaded too, about 0.9 GB). If your Git is old and
+reports `unknown option`, use `--depth 1` (take only the latest
+version) instead.
 
 Verify the installation (this runs the first example and
 automatically compares it against the verified results):
@@ -87,6 +89,23 @@ gnuplot to plot the results, so it is smoothest to install it first —
 
 ### 1.1 Adding examples and test cases later
 
+On a slow connection or to save disk space, clone as below instead of the `git clone` of chapter 1. This checks
+out only the program and the documents at first (a download of a dozen MB or so), and you add examples and test
+cases when you need them. If you cloned everything as in chapter 1, everything is already here and you do not
+need this section.
+
+```bash
+git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
+cd ENCflow         # move into the cloned directory
+./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
+cd src             # move into the source directory
+make install       # build -> ../bin/encflow is created
+```
+
+`--filter=blob:none --depth 1 --sparse` means "fetch the contents of a file only when it is checked out, take only
+the latest version, and start with just the files at the top". Then verify the installation as in chapter 1
+(`cd ../test/wave` and `./Run.sh`).
+
 `./get.sh core` checks out the program and the documents; from `examples/` (the examples) and `test/` (the
 verification cases) it takes only `examples/List_samples`, the annotated parameter samples, and `test/wave`, the
 first test case. Add the others from the top of the repository with `get.sh`. The four commands below are
@@ -105,11 +124,11 @@ separate uses; run only those you need.
 ```
 
 ```bash
-./get.sh all                     # everything (with the figures; several hundred MB)
+./get.sh all                     # everything (with the figures; the same as cloning everything as in chapter 1)
 ```
 
-- With an AI agent, `./get.sh text` is recommended. The agent builds a case on the READMEs and parameter files of
-  the examples and test cases, so it can find and read them when they are here
+- With a partial checkout and an AI agent, `./get.sh text` is recommended. The agent builds a case on the READMEs
+  and parameter files of the examples and test cases, so it can find and read them when they are here
   ([Using ENCflow with AI agents](ai_guide.md)). The figures are not here, but you can see them on the GitHub
   pages, and `./get.sh add <directory>` adds the figures of a case.
 - Files that are not checked out can still be listed with `git ls-tree -r --name-only HEAD` and read with
@@ -120,11 +139,9 @@ separate uses; run only those you need.
   update keeps the checked-out set as it is.
 - `make install` and `make clean` at the top of the repository skip the directories that are not checked out
   (each is reported on one line, such as "skip test/chichibu: not checked out"; this is not an error).
-- To take everything at once, use `git clone https://github.com/ENCflow/ENCflow.git` (larger still, since it also
-  holds the figures of past versions). With `--filter=blob:none`, the contents of past versions are fetched only
-  when they are used, so only the current version is downloaded (several hundred MB). A ZIP download also has
-  everything (it is not a git clone, so `get.sh` does not work there).
-- A partial checkout needs Git 2.26 or later (check with `git --version`). With an older Git, take everything.
+- A ZIP download has everything (it is not a git clone, so `get.sh` does not work there).
+- A partial checkout needs Git 2.26 or later (check with `git --version`). With an older Git, clone everything as
+  in chapter 1.
 
 ## 2. Installing the visualization tools (gnuplot, ParaView)
 
