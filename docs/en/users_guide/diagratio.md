@@ -46,6 +46,9 @@ directions to correct the passage widths (for the shallow water flow,
 
 - Values by process (§3): the shallow water flow keeps 0.586 (it is in the range of the
   largest time step, and the reassignment rules and the verification use this value).
+  The value was studied in detail only after many features had been built on it, and a
+  comparison with 0.5 found that the benefits of changing the default do not justify the
+  cost (§3.1).
   For processes that are pure diffusion (hillslope creep, the curvature of dry hillslope
   erosion, groundwater lateral flow) 1/3 is isotropic and recommended. The conduit layer,
   whose conduits follow the raster one cell wide, uses 0.586.
@@ -117,6 +120,7 @@ difference of the phase speed of gravity waves is about half of it.
 |---|---:|---:|---:|
 | 0 (four-neighbour 5-point) | +0.65 % | +2.62 % | +11.2 % |
 | 1/3 | +0.00 % | +0.05 % | +0.89 % |
+| 0.5 | −0.32 % | −1.23 % | −4.26 % |
 | 0.586 | −0.48 % | −1.89 % | −6.91 % |
 
 The bias with the grid direction has also been measured. On a hill with σ = 2Δ, the
@@ -165,7 +169,7 @@ shallow water flow is small.
 
 | Process | Parameter | Default | Recommended | Reason |
 |---|---|---|---|---|
-| Shallow water flow | `p_diagratio` | 0.586 | 0.586 (no need to change) | In the range of the largest gravity-wave time step. The reassignment rules and the verification of all tests and examples use this value. The advantage of 1/3 (isotropy of short waves) is smaller than the phase error itself |
+| Shallow water flow | `p_diagratio` | 0.586 | 0.586 (no need to change) | In the range of the largest gravity-wave time step. The reassignment rules and the verification of all tests and examples use this value. The advantage of 1/3 (isotropy of short waves) is smaller than the phase error itself. For the comparison with 0.5, see §3.1 |
 | Distribution of bedload | `fluv_diagratio` | 0.586 | same as `p_diagratio` | Uses the reassignment table of the water as it is (a different value gives 2.41 times the bedload capacity in a one-cell-wide channel; [passage-width adjustment](passage_width.md) §7) |
 | Bed sliding | `bs_diagratio` | 0.5858 | same as `p_diagratio` | The same "projected velocity × passage width" distribution as the ENC core. 0 is for comparison with analytical solutions |
 | Hillslope creep | `creep_diagratio` | 1/3 | 1/3 | A pure diffusion process, so isotropy is the criterion. With reassignment next to walls. Changed from 0 (four-neighbour 5-point) on 2026-11-05 |
@@ -174,6 +178,71 @@ shallow water flow is small.
 | Saltwater zone of the two-layer fresh/salt model | `salt_diagratio` | 1/3 | same as `gw_diagratio` | It shares the passage widths with the soil lateral flow (a different value stops the run) |
 | Conduit layer | `gwc_diagratio` | 0.586 | 0.586 | The capacity of a conduit following the raster one cell wide does not depend on its direction (§2.2). The conduit layer has no reassignment. Independent of the d of the lateral flow |
 | Flow of glaciers and lava | `gl_diagratio`, `lv_diagratio` | 1/3 | 1/3 | Processes flowing in valleys, where both the conveyance and the isotropy matter. The blocked diagonal shares are reassigned according to the thickness of the flow, so d can be chosen for isotropy while the conveyance of valleys along a grid axis is kept (with 1/3 a diagonal valley one cell wide has the same conveyance too; [Lava flows](lavaflow.md), developer.md §99, in Japanese). Changed from 0 (four neighbours) on 2026-11-05 |
+
+<a id="default"></a>
+
+### 3.1 Why the shallow water flow keeps the default 0.586 -- the history and a comparison with 0.5
+
+**History.** The shallow-water default 0.586 is the value that makes the sides of the virtual
+octagon equal in the original ENC paper[^tada26]. ENCflow implemented and tuned many features
+on this value before it studied in detail the comparison by criterion in §2 (which $`d`$ is
+best for which property). The reassignment rules for blocked openings
+([passage-width adjustment](passage_width.md)), the bed-load and bed-slide distributions that
+must use the same value (`fluv_diagratio`, `bs_diagratio`), the diagonal weight of the lateral
+transfer in dissolution (fixed at 0.586 in the code), the weighting coefficient of the
+advection term, the criteria and references of all tests, and the results of the examples were
+all built and checked with 0.586.
+
+If the value were chosen again by the criteria of §2 alone, 0.5 would have advantages too. Its
+gravity-wave time-step limit is the same as that of 0.586, its direction bias for short waves
+is about two thirds (the table in §2.3), the spread over directions of the crosswind numerical
+diffusion of first-order upwind shrinks from 2.1 to 1.6 times (§2.5), and the conveyance
+without reassignment is proportional to the natural width (§2.2). It loses the
+direction-independent conveyance of one-cell-wide line features without reassignment, and part
+of the diffusion time-step limit (from 1.41 to 1.33 times that of the four-neighbour grid).
+
+**Comparison runs with 0.5.** The configurations of nine verification cases (a little over 100)
+and a spreading water hump that shows the direction bias directly (the layout of
+[test/wave](../../../test/wave/en/README.md) with the default settings) were run with the
+default 0.586 and with 0.5. The 0.5 runs also set the paired `fluv_diagratio` and
+`bs_diagratio` to 0.5; the other coefficients were left unchanged.
+
+| What was checked | Quantity | 0.586 | 0.5 |
+|---|---|---|---|
+| Spreading water hump | Largest difference of the water level between 0° and 45° (after 8 s) | 4.5 cm | 3.9 cm |
+| Same | RMS difference from a finely resolved axisymmetric solution (0°, 45°) | 0.70, 0.87 cm | 0.71, 0.87 cm |
+| Water in a V-shaped channel ([test/vchannel](../../../test/vchannel/en/README.md)) | Spread over directions of discharge / exact solution | 0.020 | 0.014 |
+| Mass flow in the V-shaped channel (Voellmy law) | Same | 0.077 | 0.080 |
+| Same, without reassignment | Same (tolerance of the check 0.05) | 0.035 | 0.064 (fails) |
+| One-cell-wide channel between dry banks, without reassignment ([test/uniflow](../../../test/uniflow/en/README.md)) | Depth / Manning normal depth | 1.30 | 1.23 |
+| Same, with reassignment | Deviation from Manning normal flow | 0.0001 | 0.0001 |
+| Diagonal sub-lattice mode ([test/sublattice](../../../test/sublattice/en/README.md)) | Decay time constant | 1116 s | 953 s |
+| Longshore current of the wave field ([test/wfcurrent](../../../test/wfcurrent/en/README.md)) | Alongshore momentum balance (tolerance ±2 %) | 1.0020 | 1.0056 |
+| [V-shaped catchment](../../../test/vshaped/en/README.md), [thin sheet flow on steep slopes](../../../test/slopefric/en/README.md), [dam break](../../../test/dambreak/en/README.md), [90° bends](../../../test/bendloss/en/README.md), [bedrock incision](../../../test/rockinc/en/README.md) | Quantities of each check | Pass | Pass, with small differences |
+
+- With the default configuration (with reassignment), most quantities differ by less than
+  1 %, and some improve while others get worse.
+- The advantage of 0.5 appeared, but small, in the measures of direction bias. For the water
+  hump the difference between 0° and 45° shrank, but the difference from the correct solution
+  did not change (with the own settings of test/wave, the largest difference is 2.7 cm for
+  both).
+- The advantage of 0.586 (all eight passage widths equal) appeared in the runs without
+  reassignment. With 0.5 the axis passage width is wider than the diagonal one, so the
+  conveyance shortfall of a channel along a grid axis shrinks, but the spread over directions
+  nearly doubles.
+- At the same time step, $`d = 0`$ (four neighbours) became unstable (the difference of the
+  time-step limits in §2.4).
+
+**Decision.** Changing the default to 0.5 would mean rebuilding what has been built and checked
+with 0.586: updating most of the test references (which a person checks by looking at the
+results), checking again the tolerances of the self-checks and the coefficients, the numbers
+of the examples and tutorials, the paired defaults and the value fixed in the code, the
+numbers in this guide, and the reproducibility of users' existing runs. The advantages found
+in the comparison are not large enough to justify this cost, and runs without reassignment get
+worse. The shallow-water default therefore stays at 0.586. Had the detailed study come first,
+0.5 might have been chosen; for ENCflow as it is now, the cost of changing the default
+outweighs its benefits. The limits of the comparison are in §5, and the numbers for all cases
+are in developer.md §98.1 (in Japanese).
 
 <a id="usage"></a>
 
@@ -226,6 +295,11 @@ shallow water flow is small.
 - Reassignment returns the conveyance to the natural width where both sides are blocked,
   but the conveyance at partly blocked places depends on $`d`$ and on how the blockage is
   measured ([passage-width adjustment](passage_width.md) §5).
+- The comparison with 0.5 in §3.1 covers idealized verification cases and the water hump only;
+  floods on real terrain were not compared. It changes only $`d`$ and keeps the coefficients
+  checked with 0.586 (such as the weighting of the advection term), so it cannot tell the
+  difference after retuning them for 0.5. The reference for the water hump is a finely
+  resolved axisymmetric solution computed for this comparison.
 
 <a id="records"></a>
 
@@ -238,6 +312,7 @@ shallow water flow is small.
 | [test/salt](../../../test/salt/en/README.md) `Run_sea.sh` | A mismatch between `salt_diagratio` and `gw_diagratio` stops the run (run by hand, outside `Run.sh` and CI) |
 | developer.md §96 (in Japanese) | Analysis of the isotropy of the 5-point and 9-point stencils (the derivation of d = 1/3), the implementation for hillslope creep and curvature |
 | developer.md §98 (in Japanese) | Measurement of the isotropy of groundwater lateral flow, the passage widths shared by layers, why the conduit layer uses 0.586, the effect of d = 1/3 |
+| developer.md §98.1 (in Japanese) | The comparison runs with a shallow-water default of 0.5 (the numbers for all cases, and how the reference for the water hump was computed), and the decision to keep 0.586 |
 | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md) | Direction dependence of the crosswind numerical diffusion (measured at d = 0.586) |
 | [Passage-width adjustment](passage_width.md) | The reassignment rules and how the default of `f_opening_dynamic` came to be 3 |
 
