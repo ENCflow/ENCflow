@@ -700,9 +700,8 @@ load (the design document is docs/mixed_sediment_plan.md).
   fraction is within 0.3 % of the one-cell formula; the outflow of each class is within 0.025 % of eqs. (31)
   and (32); the residual of each class balance is about 1e-15 of the stock (at most 1.3e-13 m³ on the channel
   and at most 2.2e-11 m³ on the mesa and the beach, whose stocks are larger), and a restart is bit-identical.
-  For MPI, Run_MPI.sh compares np = 2 byte by byte with the serial run (the record in developer.md §123.7 has
-  np = 1, 2, 4 byte-identical; with the current source the computation does not advance with np = 3 or 4,
-  docs/handoff/00aw.md). With the suspended load linked, setting all classes to the same size
+  For MPI, Run_MPI.sh compares np = 2 byte by byte with the serial run (the records in developer.md §123.7 and
+  §152.5 have np = 1 to 4 byte-identical). With the suspended load linked, setting all classes to the same size
   with the composition 1, 0, 0 gives a bed and a suspended load that agree with single-size bed load plus
   suspended load to 1e-14 m and 3e-17 m; the class-1 balance (including what went to the suspended load)
   closes to 7e-14 m³ and the suspended balance to 1e-14 m³, and the exchange counted on the bed side and on

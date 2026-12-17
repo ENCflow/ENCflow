@@ -253,7 +253,7 @@ rt2 の最終の保存(state.dat・geomorph_bedmix.dat・swflow_enc.dat)が w3 �
 - **b3 の流出は流入の 0.3 %**: 27 m³ のうち 0.0865 m³ が南の辺から出て、残りは遷緩点の下流(行 40〜60 の全幅)と、流入口から
   広がる流れの両脇の 18 セル(1.2 mm 以下。結果から求めた値)に積もります。流出の比は体積の差で見ます(Check の注記では先端の丸めのため)。
 - **MPI**: Run_MPI.sh はここでは回していません。developer.md §143.7 の記録では np = 1・2・4 で 91 判定が合格し、保存 53 ファイルが逐次と
-  バイト一致します(Run.sh に入れていない計算)。np = 3・4 で止まる構成がほかのケースにあり(handoff 00aw)、この記録はそれより前のものです。
+  バイト一致します(Run.sh に入れていない計算)。
 
 ## 限界
 
@@ -291,7 +291,7 @@ python3 Fig.py      # 図(英語の図は python3 Fig.py en)
   解説の「混合粒径」](../../docs/users_guide/sediment.md#混合粒径f_bedmix)(交換の式)、[境界条件](../../docs/users_guide/boundary.md)(inflow_csfrac)、[再開](../../docs/users_guide/restart.md)
 - developer.md §139(併用の実装と検定。§139.7 は極薄の堆積で割合がすべて 0 になる不具合で、film3 がその再発防止)、§142(TK の
   堆積の式が非正規化数の濃度でオーバーフローする不具合で、tkb3 がその再発防止)、§143(`f_dbsel`)
-- docs/mixed_sediment_plan.md §12・§13(設計)、docs/handoff/00ae.md(残り)、docs/handoff/00aw.md(MPI の 3 ランク以上で止まる)
+- docs/mixed_sediment_plan.md §12・§13(設計)、docs/handoff/00ae.md(残り)
 - [test/bedmix](../bedmix/README.md)(混合粒径の極限・理論値・収支)
 
 ## 参考文献

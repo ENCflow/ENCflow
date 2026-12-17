@@ -250,6 +250,8 @@ cd ../test/wave
 To run manually, use `mpirun -np <ranks> ./encflow_mpi param.txt`.
 This is **hybrid parallelism** -- OpenMP threads within a node, MPI
 across nodes -- so the basic rule is ranks x threads = total cores.
+Exceeding it slows the computation down, and with a small domain the
+run looks stopped ([Sec. 7](#7-troubleshooting)).
 
 **Open MPI pitfall -- threads squeezed onto one core**:
 Open MPI's mpirun pins (binds) each rank to specific cores by
@@ -264,7 +266,8 @@ export OMP_NUM_THREADS=6
 mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 ```
 
-The test script (Run_MPI.sh) already has this configured. When tuning
+Some test scripts (Run_MPI.sh) already have this configured, and
+others do not. When tuning
 for performance, an explicit placement such as
 `--map-by l3cache:pe=$OMP_NUM_THREADS --bind-to core` is also
 effective instead of unbinding (advantageous on NUMA systems).
@@ -381,6 +384,29 @@ echo 'ulimit -s unlimited' >> ~/.bashrc
 stays pinned around 100% per rank)**
 Open MPI's default binding is squeezing all threads onto one core.
 Add `mpirun --bind-to none`
+([Sec. 4](#4-building-the-mpi-hybrid-version)).
+
+**The MPI version does not advance after the first display line (CPU
+usage stays high)**
+The number of ranks x OpenMP threads exceeds the number of cores of
+the machine. OpenMP threads keep using the CPU for a while when they
+wait for synchronization (the default wait policy), so when ranks
+compete for cores the computation slows down. The smaller the domain
+and the less work each parallel region has, the larger the slowdown,
+until the run looks stopped (on a 4-core machine, 3 ranks x 4 threads
+took about 380 times as long as 1 thread per rank for a 9 x 60 cell
+domain, and about 2.3 times as long for a 385 x 385 cell domain).
+Without `OMP_NUM_THREADS`, each rank starts as many threads as the
+cores it may use. By default Open MPI 4 binds each rank to one core with 2
+ranks or fewer, which gives 1 thread, but with 3 ranks or more it
+binds to a socket (the same as no binding on a machine with one
+socket), so each rank starts threads for all the cores. With
+`--bind-to none` the same happens from 2 ranks. Set
+`OMP_NUM_THREADS` so that ranks x `OMP_NUM_THREADS` does not exceed
+the number of cores (`export OMP_NUM_THREADS=1` for 4 ranks on 4
+cores). When exceeding it cannot be avoided,
+`export OMP_WAIT_POLICY=passive` reduces the slowdown (to about 5
+times in the 9 x 60 cell example above)
 ([Sec. 4](#4-building-the-mpi-hybrid-version)).
 
 **An MPI run stops immediately with a rank-count mismatch**

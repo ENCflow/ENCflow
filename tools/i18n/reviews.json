@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "2e434a45548dcf63130691a86af80dde9d0beb1a5c09b843fc498aebc52e492d",
-      "target_sha256": "aee867580ea84d09831f8395eadcb421588cc49a60930316bd49916ec8cbe7ec",
-      "reviewer": "Claude (Claude Code session; section 1.1 shortened to a pointer to the new page docs/partial_checkout.md, the index line and the chapter 1 sentence pointed to it, and the partial-checkout sentence of 8.4 replaced by a link, in both files; the changed passages compared)",
+      "source_sha256": "ed1e3b846a53048993c349af0f38133a57fa71868e147e4374b11014c53e5ca5",
+      "target_sha256": "da420a38d2a580ad20f856c6d2188537806397487b64adb21fb493dd8ad830e1",
+      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/multilingual.md",
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b3a50f661f7cc6325415c1f8cace1de6f7046285dc56a8ce465e83839313257f",
-      "target_sha256": "85defe876cbc56648a87e26fdc41b0f68cd2cbc0093fded6af1c948e7c42ef3a",
-      "reviewer": "Claude (Claude Code session; the f_bedfines row of the parameter table now links to the chapter section instead of §4; the changed cell was checked in both files, no model execution)",
+      "source_sha256": "27cb4dbbd6017224eedbe15c6bdbc29fc3a2446a9541a52f582871ae452bf5ee",
+      "target_sha256": "45be0252bab49029bbf45f91217b78a8a7901cee9890509819fc7697a6d84445",
+      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5459,11 +5459,11 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "7cbec76bf6f799eca8d081a7d9e02feb313bf8779e06e2d176183dcf6033fb15",
-      "target_sha256": "b0d384d7a28b5ad8f87cce4e5086f782c6ebc39fc5836daad690b8a117fbf77a",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "b3bddfff24dfbba2d37ef2eb3e1bcb8b22707b6321f77fed50abe8d1c219b986",
+      "target_sha256": "7ac3c0039931f245fee23e46a11044f20e449668df9e8298aed3f6ba26512765",
+      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/bedmix/figs/result_checks.webp",
@@ -6278,11 +6278,11 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "9504453bc3e230e59bf29b5e977601c9db1afa21e0c0138d7c9f66c25947c6c0",
-      "target_sha256": "659aefd03557707e113de39cb49f46eeaa27c07aeb84f3a25b6b222ab1f03ef3",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "9bd9e68959d393ff7e122cdffa74d0a4cead7dc53939b627515659af4ffa1e1b",
+      "target_sha256": "ec3649652ec3ba437e58c55f0a3d3c43eb58397d83579396f51dedfa9e101325",
+      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/dbmix/figs/result_checks.webp",
@@ -6692,11 +6692,11 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "1e31cf08c9f148080954d813b59bdc6220e7322adc417a9676cc7ca6a741e50e",
-      "target_sha256": "839a0313d3d8a8c634e9ef226bec7eb3dd778c8938c085d9b5a8eb698ce11df5",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "14933ed5cae8531b4f369bcd478eabf53a1d3412839794cb9f84ad1c839d9909",
+      "target_sha256": "f3a21e2c42f7132b33725630e2dc07a9c81f721dc18eb9197dfcef23e1ad5ddc",
+      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/fluvroute/figs/result_cross.webp",

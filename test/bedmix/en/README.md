@@ -254,9 +254,10 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   cells × 6000 steps = 120,000 at most) was held at 0. This is not an error, but when a user's run prints the same message
   often, it is a hint to review dt_geomorph or $`L_a`$ (item (3) of the supplement's "Limits of accuracy").
 - **MPI**: Run_MPI.sh 2 compares the saves of all configurations byte by byte with the serial saves (not run here). The
-  record in developer.md §123.7 has the 66 save files of all configurations byte-identical to the serial run with np = 1, 2,
-  4 (a computation not in Run.sh). With the current source, armor does not advance past the t = 0 display with np = 3 or 4
-  (handoff 00aw; the cause has not been examined).
+  records in developer.md §123.7 and §152.5 have the 66 save files of all configurations byte-identical to the serial run
+  with np = 1 to 4 (a computation not in Run.sh). When ranks × threads exceed the number of cores of the
+  machine, the computation slows down until it looks stopped
+  ([troubleshooting in the installation guide](../../../docs/en/install.md#7-troubleshooting)).
 
 ## Limitations
 
@@ -276,8 +277,8 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
 - On the mesa and the beach, where the composition goes is checked only by the coarse fraction of the talus (9b) and the
   debris ratios (9d).
 
-- For MPI only np = 2 is provided in Run_MPI.sh, and armor stops with np = 3 and 4 (see "MPI" above). The case is not run in
-  CI.
+- For MPI only np = 2 is provided in Run_MPI.sh (np = 1, 3 and 4 are computations not in Run.sh; see "MPI" above). The
+  case is not run in CI.
 
 ## How to run
 
@@ -308,7 +309,7 @@ Run_MPI.sh also compares all configurations byte by byte when Run.sh has run fir
 - developer.md §84.19 (agreement on the scope), §119 (stage 1), §121 (effective shear), §122 (suspended load, probes, D84 of
   the resistance partition), §123 (rockfall, creep, longshore transport; §123.7 fixes the capacity feed and the
   equilibrium-concentration feed)
-- docs/mixed_sediment_plan.md §6 (plan of the checks), docs/handoff/00aw.md (stops with 3 or more MPI ranks)
+- docs/mixed_sediment_plan.md §6 (plan of the checks)
 - [test/dbmix](../../dbmix/en/README.md) (with debris flow), [test/taupart](../../taupart/en/README.md) (effective shear,
   resistance partition), [test/rockfall](../../rockfall/en/README.md) (rockfall and talus),
   [test/wave_shore](../../wave_shore/en/README.md) (longshore transport)

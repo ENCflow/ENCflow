@@ -294,8 +294,7 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   (1.2 mm or less; values computed from the results). The outflow shares are compared as volume differences (because of
   round-off at the front, according to a comment in Check).
 - **MPI**: the results here do not include Run_MPI.sh. In the record of developer.md §143.7, np = 1, 2 and 4 pass all 91 checks
-  and the 53 saved files are byte-identical to the serial run (a computation not in Run.sh). Configurations that stop with
-  np = 3 and 4 exist in another case (handoff 00aw), and this record predates them.
+  and the 53 saved files are byte-identical to the serial run (a computation not in Run.sh).
 
 ## Limitations
 
@@ -343,8 +342,7 @@ python3 Fig.py      # figures (English figures: python3 Fig.py en)
 - developer.md §139 (implementation and tests of the coupling; §139.7 is the bug in which all fractions became 0 under an
   extremely thin deposit, and film3 guards against its return), §142 (the bug in which the TK deposition law overflowed at a
   subnormal concentration, and tkb3 guards against its return), §143 (`f_dbsel`)
-- docs/mixed_sediment_plan.md §12 and §13 (design), docs/handoff/00ae.md (remaining work), docs/handoff/00aw.md (MPI stops
-  with 3 or more ranks)
+- docs/mixed_sediment_plan.md §12 and §13 (design), docs/handoff/00ae.md (remaining work)
 - [test/bedmix](../../bedmix/en/README.md) (limits, theoretical values and balances of mixed grain sizes)
 
 ## References
