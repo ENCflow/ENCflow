@@ -43,7 +43,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [ネスティング(多段格子)](users_guide/nest.md)(fn_nest、&list_nest)— 親格子の中の子格子を同時に解く(多段・双方向・Flather 放射・非静水圧の帯) <details><summary>解説(1 件)</summary>
   - [ネスティングの解説](users_guide/nest_models.md) — 時間補間・境界帯の方式・Flather 条件・スポンジ・子→親の置換と保存修正の定式と既定値の根拠(ネスティングの補足)
   </details>
-- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性
+- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性 <details><summary>解説(1 件)</summary>
+  - [ランク数・スレッド数とコアの割り当て](users_guide/parallel_run.md) — mpirun やジョブスクリプトで実行するときの、ランク数 × スレッド数とコア数の規則・OMP_NUM_THREADS を設定しないときのスレッド数とコアへの固定(Open MPI・MPICH の既定)・スレッドが多すぎると止まったように遅くなるわけ・症状から原因を見分ける手順・設定の例(並列実行の補足)
+  </details>
 - [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態を取り出し、降水・粗度などを外から与える(CSDMS BMI 2.0。bmi/ で別にビルドするオプション機能)
 
 **第III部 機能別リファレンス**

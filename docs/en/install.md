@@ -272,8 +272,12 @@ for performance, an explicit placement such as
 `--map-by l3cache:pe=$OMP_NUM_THREADS --bind-to core` is also
 effective instead of unbinding (advantageous on NUMA systems).
 Note that MPICH's mpiexec does not bind by default, so this problem
-does not occur there. For job scripts, follow the documentation of
-your system.
+does not occur there, but without `OMP_NUM_THREADS` there are too
+many threads from 2 ranks ([Sec. 7](#7-troubleshooting)). How to
+choose the numbers of ranks and threads, steps for telling the causes
+apart from the symptoms, and a job script example are in
+[Ranks, threads and core binding](users_guide/parallel_run.md).
+For job scripts, follow the documentation of your system.
 
 Notes:
 
@@ -401,13 +405,16 @@ cores it may use. By default Open MPI 4 binds each rank to one core with 2
 ranks or fewer, which gives 1 thread, but with 3 ranks or more it
 binds to a socket (the same as no binding on a machine with one
 socket), so each rank starts threads for all the cores. With
-`--bind-to none` the same happens from 2 ranks. Set
+`--bind-to none`, and with MPICH's mpiexec, which does not bind by
+default, the same happens from 2 ranks. Set
 `OMP_NUM_THREADS` so that ranks x `OMP_NUM_THREADS` does not exceed
 the number of cores (`export OMP_NUM_THREADS=1` for 4 ranks on 4
 cores). When exceeding it cannot be avoided,
 `export OMP_WAIT_POLICY=passive` reduces the slowdown (to about 5
-times in the 9 x 60 cell example above)
-([Sec. 4](#4-building-the-mpi-hybrid-version)).
+times in the 9 x 60 cell example above; with enough cores it makes
+the run slower) ([Sec. 4](#4-building-the-mpi-hybrid-version)).
+Steps for telling the causes apart from the symptoms are in
+[Ranks, threads and core binding](users_guide/parallel_run.md#5-telling-the-causes-apart-from-the-symptoms).
 
 **An MPI run stops immediately with a rank-count mismatch**
 The combination of mpirun and the MPI library is inconsistent, and

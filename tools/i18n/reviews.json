@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "ed1e3b846a53048993c349af0f38133a57fa71868e147e4374b11014c53e5ca5",
-      "target_sha256": "da420a38d2a580ad20f856c6d2188537806397487b64adb21fb493dd8ad830e1",
-      "reviewer": "Claude (Claude Code session; handoff 00aw closed: the apparent MPI hang with 3 or more ranks was oversubscription of ranks x OpenMP threads, so the statements that the run stops were replaced by the byte-identity records of developer.md §152.5 and a link to the new troubleshooting entry; each changed line was compared with its counterpart)",
+      "source_sha256": "d2cd02eb734e4200f1052a2d0dde1c5dbd5d50d1c319df93191c21ab5fc0b014",
+      "target_sha256": "91358f311628781f7dc3cde2521114d3acee7c7d90202dc2de0578602bfe4f4c",
+      "reviewer": "Claude (Claude Code session; Sec. 4: MPICH has too many threads from 2 ranks without OMP_NUM_THREADS, with a link to the new page parallel_run.md; Sec. 7 entry: MPICH also from 2 ranks, passive is slower with enough cores, link to §5 of the new page; each changed line compared with its counterpart)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -113,20 +113,20 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "e614d296781dc14a444954db3a6451c441c96eb99e4541de8bed984b35c9dc68",
-      "target_sha256": "626eaa13f7e8a86286569cbf2d17fd1933032dab7d1e7de2cfe46d69f0436eea",
-      "reviewer": "Claude (Claude Code session; only the order changed: one entry moved to the same place in both files; each changed line checked against the previously reviewed version)",
+      "source_sha256": "1582374acf53289ce9df56be466732bd9cc9eadcbff10ece1d9d342b76cfb3ed",
+      "target_sha256": "cc3328146d49b6261dd22feb28ca2bd9321b766b49b3a75835f86d4e289054a3",
+      "reviewer": "Claude (Claude Code session; a row for Parallel execution and its explanation page parallel_run.md added to the explanation-page table in both files; the added row compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "986e5f9cac58b4c92346a35637b520f98f73bf94222778dbb827cea9494083a9",
-      "target_sha256": "c95fd09419ba09f99a8abd29c05b7f10cac62bf70aa17400b89e17db651117c0",
-      "reviewer": "Claude (Claude Code session; added the paragraph on the results-change tables near the basis of the defaults (handoff 00bh); the new paragraph in both files was checked against the other language, no model execution)",
+      "source_sha256": "fe7ba9683e2455b564756a7a8ae6a09d79fdcc43686b86085429f96a5b5839f3",
+      "target_sha256": "e9d0bede868950f9faeee11bc94a662877a85abf4261d82fa50510ef8726bda3",
+      "reviewer": "Claude (Claude Code session; the explanation entry for the new page parallel_run.md added under Parallel execution in both files; the added lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -455,11 +455,20 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "447e932284d2e7995640a0fb8282085d8d3e5e2874cd8755e256a3e2cef846d9",
-      "target_sha256": "edad3d4cd1ea817ad4a132390b47a08003120de40454cbae470dc06f084fe9af",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "52156c40da4af8222f788f2b83e3cdf17e72b081d5dd11a096ecbdd5bb8eb79a",
+      "target_sha256": "b275136fb56ee87d74a22977148014228a8db8d761ccfbba850e7829c927c199",
+      "reviewer": "Claude (Claude Code session; the MPI bullet now states the per-node rule for ranks x threads and links to the new page parallel_run.md in both files; the changed bullet compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/parallel_run.md",
+      "target": "docs/en/users_guide/parallel_run.md",
+      "source_sha256": "e7e1e88b0be3a8be8d99962e099fcfb02f3b9780bfb098e4df111ad5daef5c4f",
+      "target_sha256": "289b8da4e77f5fe47cab7a3b7c01547bd8923a4028d20e48e999b6af77e1aadd",
+      "reviewer": "Claude (Claude Code session; new explanation page written in Japanese and English in the same session and read in full side by side; headings, tables, lists, links and code blocks matched by script, commands identical apart from translated comments, measured values checked against developer.md §152.5 and §35.38)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/params_index.md",
@@ -5261,11 +5270,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "48d3dc956d775bac75d686ed1b3fec4255ac22f98479f00be78ae1014795fd6b",
-      "target_sha256": "7cffaf8b9afb113b7bbaa9434631e1a24a7057d11a73047712b4568a69df202e",
-      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
+      "source_sha256": "b16e5c3d992fc3cbec4f6ce8cc19449f53033889f71de56f82917311bc4070dc",
+      "target_sha256": "65aabb386dbabbda9b21a74d76f2d8bfc82bf697e3d682c250f9c76538706bce",
+      "reviewer": "Claude (Claude Code session; a paragraph after the run commands: Run_MPI.sh does not set the OpenMP thread count, so set it first, with a link to the new page parallel_run.md; the added paragraph compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/avalanche/README.md",

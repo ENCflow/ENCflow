@@ -17,6 +17,10 @@ make              # bin/ の実行ファイルへのリンク(必要なら入力
 python3 Check_*.py   # 解析解・保存則の検定(用意されているケース)
 ```
 
+`Run_MPI.sh` は OpenMP のスレッド数を設定しません。ランク数 × `OMP_NUM_THREADS` が計算機のコア数を超えると
+計算が大きく遅れるので、先に設定してから回します(例: 4 コアで 4 ランクなら `export OMP_NUM_THREADS=1`。
+[ランク数・スレッド数とコアの割り当て](../docs/users_guide/parallel_run.md))。
+
 ケースのディレクトリが手元に無いときは、リポジトリの一部だけを取り出した状態です。リポジトリの直下で
 `./get.sh add test/<name>` を実行すると取り出せます
 ([部分取得(get.sh)](../docs/partial_checkout.md))。

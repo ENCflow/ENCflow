@@ -18,6 +18,10 @@ make              # link the executables from bin/ (and build inputs where neede
 python3 Check_*.py   # analytical or conservation check (where provided)
 ```
 
+`Run_MPI.sh` does not set the number of OpenMP threads. When ranks × `OMP_NUM_THREADS` exceeds the number of
+cores of the machine, the run slows down badly, so set it first (for example `export OMP_NUM_THREADS=1` for 4
+ranks on 4 cores; see [Ranks, threads and core binding](../docs/en/users_guide/parallel_run.md)).
+
 If the directory of a case is missing, only part of the repository is checked out. Run
 `./get.sh add test/<name>` at the top of the repository to check it out
 ([Partial checkout (get.sh)](../docs/en/partial_checkout.md)).

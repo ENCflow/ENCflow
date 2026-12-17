@@ -38,9 +38,12 @@ mpirun -np 4 ./encflow_mpi param.txt
   automatic.
 - The basic layout is threads within a node and MPI across nodes (the
   assignment of ranks x threads follows the job scheduler and mpirun
-  settings. For environment-specific notes, including the pitfall of
-  Open MPI's default binding, see the
-  [installation guide](../install.md)).
+  settings). Keep ranks x threads on a node at or below its number of
+  cores. For how to choose them, mpirun's default binding, and the
+  symptoms of exceeding the cores and how to tell them apart, see
+  [Ranks, threads and core binding](parallel_run.md); for
+  environment-specific build notes, see the
+  [installation guide](../install.md).
 - `encflow` and `encflow_mpi` can coexist (both are placed in bin/,
   and each case's Makefile links to both).
 
