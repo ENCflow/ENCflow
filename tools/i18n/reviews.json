@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "0a7a681e7b957a0651ccec48cb4dfae22b8c2d1cd57902a2710e3d6b019b2981",
-      "target_sha256": "abd75c357c5f62b2d253ea1c0cc066af167f274618ed976327fb9202413c819f",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "b3a50f661f7cc6325415c1f8cace1de6f7046285dc56a8ce465e83839313257f",
+      "target_sha256": "85defe876cbc56648a87e26fdc41b0f68cd2cbc0093fded6af1c948e7c42ef3a",
+      "reviewer": "Claude (Claude Code session; the f_bedfines row of the parameter table now links to the chapter section instead of §4; the changed cell was checked in both files, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/sfm.md",

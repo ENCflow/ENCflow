@@ -1012,7 +1012,7 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | susp_d50 / susp_wf | 0.2 mm / 0 | 浮遊砂の粒径 / 沈降速度 | **慣用値** 細砂の代表 / **導出** 0 なら Rubey 式[^rubey33] |
 | susp_beta | 1.0 | 底面濃度係数 $`\beta`$ | **方式** 1 = 鉛直一様の近似 |
 | susp_esa | 1e-4 | 簡易式の係数 | **経験値** 文献値がない([test/suspend](../../test/suspend/README.md) もこの値で回す。校正はしていない) |
-| f_bedfines / fines_la / fines_frac0 | 0 / 必須 / 0 | 河床の細粒分の帳簿(§4) | **方式** 2 成分の在庫。L_a は数値的な混合厚(数 cm〜0.1 m)、割合は与件 |
+| f_bedfines / fines_la / fines_frac0 | 0 / 必須 / 0 | 河床の細粒分の帳簿([章](geomorph.md#河床の細粒分の帳簿f_bedfines)) | **方式** 2 成分の在庫。L_a は数値的な混合厚(数 cm〜0.1 m)、割合は与件 |
 | f_bedmix / bmix_d / bmix_frac0 | 0 / 必須 / 必須 | 混合粒径の粒径階と交換層の初期の割合(§3) | **与件** 河床材料の粒度(河床材料調査など) |
 | bmix_la | 初期の組成の D90 の 2 倍 | 交換層厚 $`L_a`$(§3) | **文献値** 表層の $`D_{90}`$ の 1〜2 倍の目安[^parker04]の上端。数値的な性質も持つ(悪設定への強さ) |
 | bmix_hiding | 1 | 遮蔽係数(§3) | **文献値** 修正 Egiazaroff[^egiazaroff65](芦田・道上[^ashida72] 式 (31)) |
