@@ -31,6 +31,11 @@
 #   t(hour) が f11.5・t(min) が f14.5 で書いた文字列で、幅に収まらない時刻では同じ小数の桁数の最小幅であること
 #   (* が並ばず全桁が残る)。
 #   summary.csv の時刻は、プローブの q・測線の Q が最大の記録の行(表示の桁で同じ値の行のどれか)の時刻。
+#   long_rec は dt = 1 s で tt / dt = 7.2e9 が既定の整数の上限 2^31 - 1 を超える。出力の窓の終わりの既定 tt の
+#   ステップ数への換算は上限で頭打ちになるので(developer.md §160.6)、定時の分布出力(FILENUMBER.csv の番号 1)と
+#   記録の全行が計算の終わりまで出ること(以前は換算があふれて窓が 1 ステップ目で閉じ、どちらも出なかった)。
+#   long_steps は総ステップ数 (tt - t0) / dt = 2.2e9 が上限を超えるので、開始時に止まること(画面の記録の
+#   メッセージ。終了コードが 0 でないことは Run.sh・Run_MPI.sh が確かめる。以前は 1 ステップも回さずに正常終了した)。
 import os
 import sys
 
@@ -51,13 +56,17 @@ RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
 # 時刻の欄の構成: tag: (t0, dt, dt_disp, tt) (s) と、Log.txt に現れる時刻の書式(KINDS の番号)
 LONG = {"long_h": ((0.0, 3600.0, 180000.0, 3960000.0), [3, 4]),
         "long_y": ((0.0, 3.6e9, 3.6e9, 4.32e12), [1, 2, 4]),
-        "long_rec": ((7.2e9, 5.0, 60.0, 7.2000006e9), [2])}
+        "long_rec": ((7.2e9, 1.0, 60.0, 7.2000006e9), [2])}
 KINDS = {1: "hours", 2: "h:mm", 3: "h:mm:ss", 4: "h:mm:ss.ss"}
 # 記録の時刻の列を確かめる構成: tag: dt_recrd (s)。記録: (ファイル, 種類, 幅, 小数の桁数, summary.csv の
 # 最大を比べる流量の列。None は summary.csv に載らない記録)
 REC = {"long_rec": 10.0}
 REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv", "flux", 13, 4, 2),
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
+# 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
+WINDOW = {"long_rec": 600.0}
+# 開始時に止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6)
+STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number"}
 
 
 def csv_rows(path):
@@ -241,6 +250,20 @@ def main(tags):
                   + ("" if not bad_s else ": " + "; ".join(bad_s[:3])))
             if tag in REC:
                 check_records(tag, t0, tt, REC[tag], check)
+            if tag in WINDOW:
+                # 窓の終わりの既定 tt の換算が上限で頭打ちになり、定時の分布出力が計算の終わりまで出る(§160.6)
+                nos = [int(c[0]) for c in rows if int(c[0]) < 9000]
+                want = list(range(int(round((tt - t0) / WINDOW[tag])) + 1))
+                check(tt / dt > 2 ** 31 - 1 and nos == want,
+                      f"FILENUMBER.csv: with tt / dt = {tt / dt:.3g} > 2^31 - 1, the raster outputs before the "
+                      f"summary are No. {', '.join(map(str, nos))} (expected {', '.join(map(str, want))}; "
+                      f"the end of the output window is capped at the largest step number)")
+            continue
+        if tag in STOPS:
+            print(f"== prmap {tag} (stops at start-up)")
+            fn = f"Screen_{tag}.log"
+            text = open(fn).read() if os.path.exists(fn) else ""
+            check(STOPS[tag] in text, f"{fn}: the run stops at start-up with '{STOPS[tag]}'")
             continue
         if tag == "restart":
             print("== prmap restart: result_p3_restart vs result_p3_prupdate")
@@ -303,7 +326,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + ["restart"] + list(LONG)
+    known = list(CASES) + ["restart"] + list(LONG) + list(STOPS)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

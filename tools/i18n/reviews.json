@@ -599,11 +599,11 @@
     {
       "source": "docs/users_guide/time.md",
       "target": "docs/en/users_guide/time.md",
-      "source_sha256": "3c2f3dbe929d6b3076a8fc67165c4f2dbdb802ad03833cb2fd1e2fd58dc9f794",
-      "target_sha256": "87a947a752e888bad3d04edcded1d419ee77d88a111a1c25fb25b659d08860de",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "e2e97f5cf04864775ef409323cab87421b0e6dd5aa94a24dea7ee79690ef506d",
+      "target_sha256": "9cf1893350deacc32d72b57e911cb4d41bbc5a1bca4e9d36e996b7a093123356",
+      "reviewer": "Claude (Claude Code session; checked the Japanese and English text side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/timestep_policy.md",
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "bf665dbd8703e353052a920150a9fa1062a266cb0a5edbc851e5a541c2826523",
-      "target_sha256": "40f056979c0e2543d99fbdbdb1d9ded16543f078761115a822258619ce5ba315",
-      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
+      "source_sha256": "8394f94d1e8f080efe5203ee151e96490bf3985391797fdb1c2cd81a755bc0dc",
+      "target_sha256": "d7cd3e46e09630643aaa53a9202b0075e628f11fad66fd75c97899fbd1ab8f6b",
+      "reviewer": "Claude (Claude Code session; checked the Japanese and English text side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7907,9 +7907,9 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "070b1a19b2a71b81b98f842cab93e1fcfcc2e4c804b303ec42705f04b62c8dfd",
-      "target_sha256": "dcece3fc68c742348523d6b7e54d3fdc74fbf8b3691c7eaf6cb17af1385ec2a4",
-      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
+      "source_sha256": "f0dd24bd9be4a8d196768af4420f8cff90e7299defd9f86d54e1d16b3630fbc1",
+      "target_sha256": "855e8c4feb3eea287176ab8c5b1c6f36d44885d2798ff7077ba8bfed06e0c834",
+      "reviewer": "Claude (Claude Code session; checked the Japanese and English text side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
