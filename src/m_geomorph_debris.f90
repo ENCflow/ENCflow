@@ -244,8 +244,8 @@ module subroutine init_debris(gm, p, g, list)
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
       end if
     case (4)      ! Voellmy 等価流体(降伏 μ + 乱流項 gV²/(ξh)。RAMMS/Titan2D 系)
-      ! 既定 μ=0.2, ξ=1000(RAMMS の中庸。雪崩 0.15〜0.3/1000〜3000、岩屑なだれは
-      ! μ 0.1・ξ 200〜500 と小さめ。慣性なし底層 bs_mu/bs_xi とは別校正。§62)
+      ! 既定 μ=0.2, ξ=1000(RAMMS の雪崩の慣用域 0.15〜0.3/1000〜3000 の、μ は中ほど・ξ は下端。
+      ! 岩屑なだれは μ 0.1・ξ 200〜500 と小さめ。慣性なし底層の bs_mu/bs_xi とは別の値。§62)
       mu = gm_param("db_mu", list%db_mu, 0.2, "")
       xi = gm_param("db_xi", list%db_xi, 1000.0, " m/s2")
       if (mu <= 0.0) then
@@ -381,7 +381,7 @@ module subroutine init_debris(gm, p, g, list)
   end select
   gm%f_dbsel = list%f_dbsel
 
-  ! 間隙水の連行(f_dbwet。高橋・中川1991 式(5)の源泉 i{c*+(1−c*)s_b} 形)
+  ! 間隙水の連行(f_dbwet。高橋・中川・山敷1991(京大防災研年報 34 B-2)式(5)の源泉 i{c*+(1−c*)s_b} 形)
   select case (list%f_dbwet)
     case (0)
       continue
@@ -851,12 +851,12 @@ module subroutine calc_debris(gm, p, g, s, dtw)
         if (gva) dzc = dzb * s%gv(i,j)
         s%z(i,j) = s%z(i,j) + dzc
         s%sd(i,j) = s%sd(i,j) + dzc
-        ! 間隙水の連行(f_dbwet=1。高橋・中川1991 式(5)の源泉
-        ! i{c*+(1−c*)s_b} の水側。
+        ! 間隙水の連行(f_dbwet=1。高橋・中川・山敷1991 式(5)の源泉 i{c*+(1−c*)s_b} の水側。原式は
+        ! s_b を侵食だけに使い堆積を飽和(1)とするが、河床の飽和度をいつも s_b とみなして堆積にも掛ける(独自)。
         ! gwflow 併用は init で排除済み。地表水 h と同じ空隙の柱の dzb で数える = 家屋の空隙率の
         ! セルでも、出入りする水の体積は河床の変化 dzc の間隙の水と同じ。§148.4):
         !   侵食(Δz<0): λ・s_b・|Δz| の間隙水を地表水 h へ放出(飽和床)
-        !   堆積(Δz>0): 同量を埋没(地表水の範囲で。不足分は不飽和堆積)
+        !   堆積(Δz>0): 同量を埋没(地表水の範囲で。不足分は不飽和堆積。堆積と侵食の往復で水が消えない)
         if (gm%f_dbwet == 1) then
           dhw = -gm%db_lamsb * dzb
           if (sect_cell(s, i, j)) then
