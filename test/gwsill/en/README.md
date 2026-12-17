@@ -19,6 +19,16 @@ more than a tenth of the inland salt (11.7 % and 14.7 %) crosses the wall: the s
 salt that the fresh-water flow pushes above the crest by tilting the interface. This is a physical result,
 independent of the rule.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section, sketch of the edge into the wall](figs/setup.webp)

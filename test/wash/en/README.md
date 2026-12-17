@@ -14,6 +14,16 @@ The residual of the total solids is 0 (exact in floating point) and the co-updat
 suspended sediment in the far field, where there is no flow, matches the explicit recursion of raindrop erosion and
 settling to machine precision (a comparison that is not part of the judgement).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, central-row section and the sediment exchange in a cell](figs/setup.webp)

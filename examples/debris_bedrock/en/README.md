@@ -17,6 +17,19 @@ steady slope of a uniformly uplifting stream changes with the debris-flow freque
 sediment size. The values are illustrative, chosen to make the phenomena easy to see, not a
 reproduction of any particular stream.
 
+**Contents**
+
+- [What happens in a real steep valley](#what-happens-in-a-real-steep-valley)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: steady slope of a stream with debris flows (long-term chain)](#supplement-steady-slope-of-a-stream-with-debris-flows-long-term-chain)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Choosing the settings (channel shape and resistance law)](#choosing-the-settings-channel-shape-and-resistance-law)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens in a real steep valley
 
 - **Steep valleys are eroded by debris flows**: in valleys steeper than about 0.03–0.1, the

@@ -19,6 +19,16 @@ For all seven, the differences between the recorded releases and levels and the 
 (tolerance $`1.5 \times 10^{-4}`$; the CSV prints 4 decimals), and the volume of the closed system is conserved to
 $`3.3 \times 10^{-13}`$ m in mean depth (tolerance $`10^{-9}`$ m).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan (capture zones, pond, release cells), common HV, inflow and given time series](figs/setup.webp)

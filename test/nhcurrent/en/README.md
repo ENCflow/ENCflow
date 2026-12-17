@@ -64,6 +64,16 @@ friction (6 % and 11 % by the estimate) and to the damping by the spatial discre
 The serial regression matches the reference in all 111 rows and all columns of `Log.txt` (the Runge column included), to
 every digit.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section, prescribed level at the west end, corner cells at the west end](figs/setup.webp)

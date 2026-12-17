@@ -23,6 +23,16 @@ looks at the following.
 The shapes and heights of the blocks, the mall, the station and the garage (including the steps at the entrances
 and the hump at the ramp entrance) are schematic values and do not reproduce any particular place.
 
+**Contents**
+
+- [What happens in underground flooding](#what-happens-in-underground-flooding)
+- [Mechanisms needed and how this example represents them](#mechanisms-needed-and-how-this-example-represents-them)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ![Floors stacked over the same place](figs/stack.png)
 
 Water depth of the base case at 30 and 90 minutes. From the top: the ground, parking level P1, the mall,

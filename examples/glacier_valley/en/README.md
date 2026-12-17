@@ -16,6 +16,17 @@ times the erosion coefficient (equivalent to 60,000 years of erosion) shows that
 step at the tributary junction form, while erosion makes the glacier shorter. The values are schematic,
 chosen to make the processes easy to see; they do not reproduce a particular valley.
 
+**Contents**
+
+- [What happens in real glacial valleys](#what-happens-in-real-glacial-valleys)
+- [Mechanisms needed](#mechanisms-needed)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real glaciers)](#what-this-model-cannot-represent-differences-from-real-glaciers)
+- [Notes](#notes)
+- [Where to start sensitivity experiments](#where-to-start-sensitivity-experiments)
+
 ## What happens in real glacial valleys
 
 - **How a glacier works**: above the equilibrium line (the height where a year's accumulation and

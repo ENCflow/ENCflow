@@ -18,6 +18,16 @@ The amount of bed change is compared neither with an analytical solution nor wit
 follow from the two rules (dry banks unchanged, volume conservation, bed and soil moving together, lower bound of the soil layer)
 and the fact that the bed moved.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section, longitudinal section, list of configurations](figs/setup.webp)

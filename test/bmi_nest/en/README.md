@@ -18,6 +18,16 @@ the stand-alone run (a check of the identity of the computation; in the Python n
 midway and the static-driver run). The band at the edge of the child differs from the root, by at most 0.2076 m in the output
 files. bmi-tester (the CSDMS conformance test) is skipped where it is not installed.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: the two grids seen through BMI and the steps of Run.sh](figs/setup.webp)

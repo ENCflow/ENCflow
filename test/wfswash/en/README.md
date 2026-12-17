@@ -20,6 +20,16 @@ formula value of an axis-aligned shoreline to a relative 5.57e-9. A foreshore mi
 0.0491 and a steeper one (0.15) flattens to 0.1240, both towards the equilibrium slope 0.1 without passing it, and the northward total
 under oblique waves agrees with the formula $`Q_l T`$ to a relative 1.6e-6.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: section of the four foreshores and close-up of the shoreline, plan of obl and cliff, plan of diag, wave-height time series of flow](figs/setup.webp)

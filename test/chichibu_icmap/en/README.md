@@ -11,6 +11,16 @@ shifted by the window origin when they are distributed to the bands. The serial 
 digit, and S matches the water balance to the printed digits. Interception is described under "Rainfall interception" in
 [Rainfall and Meteorology](../../../docs/en/users_guide/forcing.md).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: grid and interception map, interception ratio along the columns, rain](figs/setup.webp)

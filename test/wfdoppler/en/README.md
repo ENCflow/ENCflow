@@ -17,6 +17,16 @@ following current to 1.05e-4 (3.23e-5 with 72 directional bins); the effect of t
 times the value from shoaling alone. Random waves with a period of 1.5 s are blocked at cell 94 (x = 467.5 m), where the
 current exceeds the deep-water blocking speed g/(4ω) = 0.585 m/s.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Layout: plan of the channel with an opposing and a following current, longitudinal section, river-mouth jet](figs/setup.webp)

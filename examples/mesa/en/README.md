@@ -20,6 +20,20 @@ The erosion law of dry-slope erosion is an **original formulation** by the ENCfl
 has not been published as a paper (see "Mechanisms needed for the reproduction" in
 [badland](../../badland/en/README.md)).
 
+**Contents**
+
+- [What happens in real mesas and buttes](#what-happens-in-real-mesas-and-buttes)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement 1: does a bench appear with a thicker, harder intermediate bed?](#supplement-1-does-a-bench-appear-with-a-thicker-harder-intermediate-bed)
+- [Supplement 2: do vertical cliffs and a bench coexist with saturated amplification (spl_ksat)?](#supplement-2-do-vertical-cliffs-and-a-bench-coexist-with-saturated-amplification-spl_ksat)
+- [Supplement 3: adding rockfall and talus (f_rockfall)](#supplement-3-adding-rockfall-and-talus-f_rockfall)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens in real mesas and buttes
 
 - **The cap rock protects a flat top**: on a plateau where a hard bed among horizontal strata

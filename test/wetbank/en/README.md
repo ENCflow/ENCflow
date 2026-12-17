@@ -15,6 +15,16 @@ The extra depth E beyond the rain inflow (theoretical value 0) is −0.4 to 3.7 
 all nine geometries. The configurations with `f_advection_donor = 0`, which has no measure for the upwind donor, make
 the oblique channels 10 to 51 % deeper.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, sketch of a step, cross-section](figs/setup.webp)

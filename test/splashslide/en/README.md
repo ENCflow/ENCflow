@@ -19,6 +19,16 @@ configuration l the 1.3 m soil layer of the cliff fails and exposes the bedrock,
 initial perturbation, so the relief hardly changes (the spread of the position of the cliff edge is also 1.00 times
 the initial one).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and section of the initial ground and the perturbation of the cliff edge](figs/setup.webp)

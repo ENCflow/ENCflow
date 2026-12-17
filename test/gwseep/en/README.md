@@ -17,6 +17,16 @@ The ledger closes within the printed digits of `wq.csv` (8 significant digits; r
 infiltration). The concentration is not judged. The wet surface cells are at 99.9922–99.9999 mg/L and the groundwater mean is
 100.0135 mg/L, which deviate from the initial 100 mg/L in the order of 1e-4.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: slope with walls on all sides, soil layer, paths of the mass](figs/setup.webp)

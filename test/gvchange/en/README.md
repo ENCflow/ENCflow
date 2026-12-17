@@ -15,6 +15,16 @@ within a relative 1e-14 in all 9 cells, and the effective inertia coefficient lm
 plan-area ratio af are updated by their formulas. A call that sets gv to its current value leaves the cell state
 bit-for-bit unchanged.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: void ratio of the 3 × 3 cells and a section of cell (2,2)](figs/setup.webp)

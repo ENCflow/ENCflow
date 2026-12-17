@@ -17,6 +17,18 @@ cools. The example chains lava flows
 computation per stage. The values are schematic, chosen to make the phenomena easy to see; this is
 not a reproduction of a particular volcano.
 
+**Contents**
+
+- [What happens at real stratovolcanoes](#what-happens-at-real-stratovolcanoes)
+- [Mechanisms needed for reproduction](#mechanisms-needed-for-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Final stage: one lava flow with temperature (run_flow.py)](#final-stage-one-lava-flow-with-temperature-run_flowpy)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens at real stratovolcanoes
 
 - **Stratovolcanoes**: volcanoes built of alternating lava flows and pyroclastic material (fall

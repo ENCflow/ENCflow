@@ -15,6 +15,16 @@ every printed digit (2700.0000 g, 120.00000 g). `Check_damwq.py` judges the clos
 concentration at the last output. The agreement with the analytical values is kept by the comparison with the reference
 `wq.csv` (ULP = 0).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, paths of the mass and long section](figs/setup.webp)

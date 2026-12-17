@@ -19,6 +19,16 @@ depths of 2 are 1.2086–1.2104 times as deep (theory 1.2056), so the two formul
 25.50 and 26.16 m with 1 (analytic 25.37 m) and at 31.50 and 30.41 m with 2 and 3 (analytic 30.00 m), for φ = 0° and 45°
 in that order.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans of the three directions, a section and the quantities of a layer on a slope](figs/setup.webp)

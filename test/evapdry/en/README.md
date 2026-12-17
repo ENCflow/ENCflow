@@ -16,6 +16,16 @@ In all 3 configurations the subsurface storage after the rain (from 1.5 h on) ma
 the water balance is at most 1.6e−8 and that of the water-quality ledger 1.8e−8, within the tolerance 1e−6. In the
 water-quality ledger, however, the substance of one rain step stays on the dry surface until the end (the check passes).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, where the water goes in one cell, water stress coefficient](figs/setup.webp)

@@ -15,6 +15,13 @@ uplifted area and the flooding of the subsided plain** are computed in the same
 run as the tsunami from the offshore fault. This example compares three cases
 on an idealised coast with a bay. No code changes (settings only).
 
+**Contents**
+
+- [Setup](#setup)
+- [How it works](#how-it-works)
+- [Results](#results)
+- [Notes](#notes)
+
 ## Setup
 
 - Domain 120 km × 80 km, Δx = Δy = 500 m. Land to the west (coastline at

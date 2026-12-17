@@ -16,6 +16,16 @@ In both configurations the ledger closes on every row within 3e-8 of the inputs 
 digits printed in the ledger). In the reverse-flow configuration the concentration never exceeds the initial 1 mg/L,
 and the cell next to the water-level cell reaches the boundary concentration of 0.5 mg/L after the reverse flow.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and long profile of param.txt, section and forcing of param_rev.txt](figs/setup.webp)

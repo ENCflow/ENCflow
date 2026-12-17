@@ -19,6 +19,16 @@ all 7 fields H, the target discharge on the 120 lines of the ledger agrees with 
 and the volume moved to the downstream reach of Y is 6749.97 m³ at 60 minutes (equilibrium: 6750 m³). In the bad examples
 the depth of X changes by up to 0.14 m (touch) and up to 0.88 m (nowall).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: an east–west river X and a north–south river Y in a closed box of 41 × 41 cells. Y is split before and after the crossing and joined by a culvert. Longitudinal sections of the separation in the 4 configurations](figs/setup.webp)

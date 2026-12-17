@@ -16,6 +16,16 @@ closes within 2e-11 m·cell and 99.4 % of the released solids are fixed to the b
 slope; the deposit placed on the flat beyond the slope break is 3.8 % of the total. Configuration 2 has no analytic
 solution.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: long section and plan of configuration 1, plan and long section of configuration 2](figs/setup.webp)

@@ -18,6 +18,16 @@ mean capped by the upwind depth (the default 1) or to the upwind depth itself (2
 0.156 and 0.138 m at 40 s to 0.117 and 0.086 m at 120 s. The bottom-slope terms change the leading crest by −5.8 %. The
 hydrostatic run becomes a bore.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section, the grid and the wave width](figs/setup.webp)

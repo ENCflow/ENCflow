@@ -19,6 +19,16 @@ printed digits of the output (7e-5 m). The height difference at the end slightly
 not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the criteria allow margins of 1e-3, 1e-2 and
 5e-2 m respectively.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the plateau, initial section along the middle row, layers and rain of the undercut version](figs/setup.webp)

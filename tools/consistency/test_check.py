@@ -1516,11 +1516,26 @@ class PagetocTest(unittest.TestCase):
     def test_clean(self):
         errors, notes = pagetoc_errors({
             "docs/users_guide/a.md": PAGE_JA, "docs/en/users_guide/a.md": PAGE_EN,
+            "examples/x/README.md": PAGE_JA, "examples/x/en/README.md": PAGE_EN, "examples/x/sub.md": PAGE_JA,
+            "test/x/README.md": PAGE_JA, "tutorials/x/en/README.md": PAGE_EN,
             "docs/users_guide/short.md": "# 短い\n\n## 1. だけ\n\n## 参考文献\n",   # 載せる見出しが 1 つなら目次は要らない
             "docs/users_guide.md": "# 目次\n\n## 第I部\n\n## 第II部\n",          # ユーザーガイドの目次は調べない
+            "examples/README.md": "# 例題\n\n## 浅水流\n\n## 土砂\n",            # 一覧のページは調べない
+            "test/README.en.md": "# Tests\n\n## A\n\n## B\n",
+            "tutorials/en/README.md": "# Tutorials\n\n## A\n\n## B\n",
             "docs/other.md": "# x\n\n## a\n\n## b\n"})
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 2 users-guide page(s) with a table of contents checked"])
+        self.assertEqual(notes, ["info: 7 page(s) with a table of contents checked (users guide, examples, tests, "
+                                 "tutorials)"])
+
+    def test_case_pages(self):
+        errors, _ = pagetoc_errors({"examples/x/en/README.md": PAGE_JA,            # 英語版の目次は **Contents**
+                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n"})
+        self.assertEqual(len(errors), 2)
+        self.assertIn("examples/x/en/README.md: no table of contents", errors[0])
+        self.assertIn("write **Contents**, a blank line", errors[0])
+        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[1])
+        self.assertIn("starting with '- [構成](#構成)'", errors[1])
 
     def test_slug_and_lines(self):
         self.assertEqual(check.github_slug("1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係"),

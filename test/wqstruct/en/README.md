@@ -17,6 +17,16 @@ and 2 h, and `out_intake_g` matches the 504 m³ of water that left to a relative
 below the surface (param_gw.txt), the groundwater concentration of the well cells deviates by up to 3.1e-4, and the
 `out_intake_g` of the well is a relative 1.4e-4 below the pumped water (inside the tolerance of 1e-3).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup (param.txt): plan of the compartments, structures and withdrawals, and the section at i = 11](figs/setup.webp)

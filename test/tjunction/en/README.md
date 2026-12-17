@@ -18,6 +18,16 @@ along the axes and 0.81–0.84 for the rotated junction (0.08–0.28 m shallower
 `f_advection_lateral = 0` counts little loss with dry banks (p is 0.01–0.45 for the junction along the axes and
 −0.01–0.00 for the rotated junction), and the difference from wet banks is 0.14–1.09 m.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans of the T-junctions of the two shapes](figs/setup.webp)

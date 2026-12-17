@@ -17,6 +17,16 @@ that step along columns (φ ≥ 45°) read one wall row (4.8 %) less from wall t
 their ends in the flow read about 0.586 rows less. Both come from the conventions for the ends of a transect, and
 neither matters when the ends are on dry cells.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the channel and transects, the staircase and counted edges of a cell-index transect, a real-coordinate segment](figs/setup.webp)

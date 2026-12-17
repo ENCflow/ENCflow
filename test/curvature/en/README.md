@@ -15,6 +15,16 @@ configurations. On the arc, the window mean matches the ODE within 0.6 %, and th
 (window mean 0.0103 m) is 1.02 times the ODE difference (0.0101 m). The criteria look only at the mean of all rows.
 On slope A, near the inflow, the depths of the rows differ by up to 69 %.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: long section, shape of the arc, plan and the curvature factor](figs/setup.webp)

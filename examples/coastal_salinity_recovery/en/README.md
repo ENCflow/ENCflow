@@ -14,6 +14,15 @@ water in the aquifer afterwards changes with continuing or stopping well pumping
 end of the surface flooding and the recovery of the groundwater proceed on separate time scales. The
 values are schematic, chosen to show the phenomenon clearly, and do not reproduce a particular area.
 
+**Contents**
+
+- [What happens on a real coast](#what-happens-on-a-real-coast)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [How to read the results, and limits](#how-to-read-the-results-and-limits)
+
 ## What happens on a real coast
 
 - **Tsunami seawater enters wells and aquifers**: in the Indian Ocean tsunami of 2004, more than

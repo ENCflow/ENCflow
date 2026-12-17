@@ -19,6 +19,17 @@ model does not create it. What the model decides is how the clefts deepen, how t
 collapse and fill the clefts, the dissolution of the talus, the upper limit of the pillar height
 and the angle of the walls.
 
+**Contents**
+
+- [What happens in a real stone forest](#what-happens-in-a-real-stone-forest)
+- [Mechanisms needed and how they are represented](#mechanisms-needed-and-how-they-are-represented)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+- [Related](#related)
+
 ## What happens in a real stone forest
 
 - A limestone plateau has an orthogonal network of joints. Under a soil cover, recharge that

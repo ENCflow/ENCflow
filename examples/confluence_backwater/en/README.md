@@ -24,6 +24,20 @@ downstream of the confluence. The example looks at the following.
 The values are schematic, chosen to make the phenomena easy to see; the example does not reproduce any particular
 confluence.
 
+**Contents**
+
+- [What happens at real confluences](#what-happens-at-real-confluences)
+- [Mechanisms needed](#mechanisms-needed)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Effects and side effects of the measures](#effects-and-side-effects-of-the-measures)
+- [Supplement 1: making the channel mask on a coarse grid (Δx = 100 m), and its errors](#supplement-1-making-the-channel-mask-on-a-coarse-grid-δx--100-m-and-its-errors)
+- [Supplement 2: how far up the tributary the backwater reaches (steady backwater profile)](#supplement-2-how-far-up-the-tributary-the-backwater-reaches-steady-backwater-profile)
+- [Supplement 3: junction shape and stages (steady flow with weak backwater)](#supplement-3-junction-shape-and-stages-steady-flow-with-weak-backwater)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens at real confluences
 
 - **The main-river stage backs up the tributary**: in the July 2018 heavy rain, in Mabi, Kurashiki City, Okayama, the

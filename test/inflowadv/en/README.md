@@ -16,6 +16,16 @@ mean discharge, the energy head of the first cell of the ditch is 0.065 m lower 
 segment, the energy head of the rows just downstream of the inflow exceeds that of the inflow row by at most 0.032 m
 (tolerance 0.1 m), and the depth of the supercritical inflow column is 1.027 times the normal depth.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: the edge rule, the channel-only domain, the side spill and the supercritical segment inflow](figs/setup.webp)

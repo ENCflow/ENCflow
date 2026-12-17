@@ -22,6 +22,18 @@ needed; everything is assembled from input files alone. The following
 explains, in order, the meaning of the parameters, the configuration of
 each run, and how to read the results.
 
+**Contents**
+
+1. [The five parameters of the conduit continuum layer](#1-the-five-parameters-of-the-conduit-continuum-layer)
+2. [Setup](#2-setup)
+3. [Running](#3-running)
+4. [Reading the figures (runs A–D)](#4-reading-the-figures-runs-ad)
+5. [Effect of the river and the outfall (runs E, F)](#5-effect-of-the-river-and-the-outfall-runs-e-f)
+6. [Findings (numbers)](#6-findings-numbers)
+7. [What this experiment shows](#7-what-this-experiment-shows)
+8. [Limitations and extensions](#8-limitations-and-extensions)
+- [Related documents](#related-documents)
+
 ![Setup](figs/setup.png)
 
 (a) Plan (north up). Every cell has branch pipes (D 0.4 m, 10 m per cell)

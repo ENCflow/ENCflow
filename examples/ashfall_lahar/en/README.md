@@ -13,6 +13,19 @@ back. No source (failure depth or inflow hydrograph) is given; the lahar arises 
 thickness, the infiltration capacity and the rain alone. The values are schematic, chosen to
 make the phenomena visible, and do not reproduce a particular volcano.
 
+**Contents**
+
+- [What happens on a real volcano](#what-happens-on-a-real-volcano)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: valley orientation and the grid (the eight neighbours of the ENC grid)](#supplement-valley-orientation-and-the-grid-the-eight-neighbours-of-the-enc-grid)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Choosing the settings (resistance and erosion laws)](#choosing-the-settings-resistance-and-erosion-laws)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens on a real volcano
 
 - **Ashfall stops the ground from taking in rain**: in an explosive eruption fine ash

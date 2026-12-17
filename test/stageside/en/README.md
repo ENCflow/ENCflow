@@ -18,6 +18,16 @@ differences between rows are at most 2.4 × 10⁻⁷, and the differences betwee
 column of stage-prescribed cells is 0.0207 m higher than the prescribed level (velocity head 0.0210 m). For water flowing out
 of a still pond the difference would be almost 0; this is the limit of using stage-prescribed cells in place of a pond.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal profile and close-up of the northeast corner](figs/setup.webp)

@@ -19,6 +19,16 @@ the given value. The amplitude in each cell is 0.25–0.58 % smaller than the so
 the doubling of the amplitude at a closed end, the inland side of a cutoff wall staying still, and the rise of the
 inland mean water table (+0.87 % of the solution).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: sections of the four configurations, cells near the coast, tide](figs/setup.webp)

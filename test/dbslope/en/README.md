@@ -17,6 +17,16 @@ In all 10 cases the mean depth in the window matches the analytic solution withi
 the uniform flow of setting 2 is 11–21 % deeper than that of setting 1 at the same discharge. This difference is far
 larger than the tolerance of the check (0.5 %), so the check fails if the two forms are mixed up.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section and the quantities of the layer on the slope](figs/setup.webp)

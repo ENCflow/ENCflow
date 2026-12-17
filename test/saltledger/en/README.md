@@ -18,6 +18,16 @@ values to the digits of the CSV, and the salt water from the sea that disappears
 spreading of the gravity current and the volume pumped by the well are judged by a lower bound and a range, and seepage
 (exout) and the subsurface sea boundary (gwsea) only by the amounts being positive.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: sections and plans of the 13 cases](figs/setup.webp)

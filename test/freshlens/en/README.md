@@ -18,6 +18,16 @@ slope differs by +0.37 %, and the cells with fresh water down to the base are 4.
 (tolerance 5 %). The rise of the central water table, which is not judged, is 1.1 % (circle) and 2.6 % (ellipse) above
 the exact solution, and the difference grows towards the coast.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans of the circular and elliptical islands, section at the start, sketch of the steady lens](figs/setup.webp)

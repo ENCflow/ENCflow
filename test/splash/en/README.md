@@ -17,6 +17,16 @@ in the flat part (recomputation 0.450 mm; exactly on a rounding boundary, so the
 tolerance). The exported volume printed on the terminal at the end, 0.64168 m³, agrees to the 5 printed digits with the
 prediction of the same recomputation, 0.641684 m³ (the exported volume is not checked).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: section, plan, slope around the slope break](figs/setup.webp)

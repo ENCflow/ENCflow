@@ -16,6 +16,16 @@ largest erosion depth 0.825 times, and the total erosion 1.002 times. Applying t
 depth of configuration 0 reproduces the erosion depth of configuration l to within 1.8 % of its largest value (a
 comparison that is not part of the checks).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, section along the central row, kernel of configuration l](figs/setup.webp)

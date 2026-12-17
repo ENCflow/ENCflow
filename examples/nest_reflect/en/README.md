@@ -15,6 +15,17 @@ two-way nests (ratio 3: child 201×201; ratio 5: child 335×335). Since r_t = 1,
 dt is set by the child's CFL (ratio 3: 1/60 s; ratio 5: 1/100 s; the stand-alone
 coarse grid also 1/60 s).
 
+**Contents**
+
+- [Setup](#setup)
+- [Running](#running)
+- [How it works](#how-it-works)
+- [Results (gfortran, serial with 4 threads)](#results-gfortran-serial-with-4-threads)
+- [Time ratio r_t > 1, water-level-only band and 2-level nest](#time-ratio-r_t--1-water-level-only-band-and-2-level-nest)
+- [Conservation correction (nest_fb = 3) and sponge (nest_bc = 4)](#conservation-correction-nest_fb--3-and-sponge-nest_bc--4)
+- [φ of the non-hydrostatic band (nest_nh)](#φ-of-the-non-hydrostatic-band-nest_nh)
+- [One-way: Dirichlet band (nest_bc = 2) and Flather radiation (nest_bc = 3)](#one-way-dirichlet-band-nest_bc--2-and-flather-radiation-nest_bc--3)
+
 ## Setup
 
 ![Setup](figs/setup.png)

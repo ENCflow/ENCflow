@@ -17,6 +17,16 @@ the computation without correction and within 0.2–1.0 % of the long-wave trave
 1.0074 times the speed of the thin-layer equations. The default 2 takes up to 1.10 times the long-wave travel time over the
 steep bed, and the humps of 0 (no correction) and 2 separate 35 % and 16 % faster than the thin-layer equations predict.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the lake at rest, section of the long wave, section of the layer on the slope and the hump](figs/setup.webp)

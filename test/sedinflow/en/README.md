@@ -12,6 +12,16 @@ sediment plus bed change) equal the total inflowing sediment, "discharge × conc
 gives the same result. Its use is described in the user's guide,
 [boundary conditions: segment inflow](../../../docs/en/users_guide/boundary.md#segment-inflow-list_bound_inflow).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: closed flat domain, inflow segment on the west edge, and the solid ledger](figs/setup.webp)

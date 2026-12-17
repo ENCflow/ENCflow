@@ -15,6 +15,16 @@ same conservation is checked with hillslope creep and depth-dependent creep adde
 The amount of bed change is not compared with an analytical solution. Nor is there a reference; the checks are the conservation
 law, the co-update identity and the fact that the bed moved.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: water mound in a closed box, section along the central row, list of configurations](figs/setup.webp)

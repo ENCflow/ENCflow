@@ -15,6 +15,16 @@ The mean land depth S falls from 0.500 m to 0.376 m at 90 s in the 10-second out
 the land surface is up to 0.54 m above the 2 m tide (a bore reflected at the east wall; see Results). There is no
 comparison with an analytical solution.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section, the imposed tide](figs/setup.webp)

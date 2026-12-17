@@ -16,6 +16,16 @@ and 0.63° (80), and the wave height by 0.50 % and 0.29 %. Breaking of random wa
 agrees with the discrete solution to 5e-8, and the difference from the energy balance with a fine step is 0.93 % and 0.97 % of the offshore
 wave height. The unsteady front is at 434.2 m against a group-velocity travel distance of 435.0 m.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-shore section, cells near the shoreline, direction per configuration](figs/setup.webp)

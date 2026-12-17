@@ -18,6 +18,16 @@ single precision). On the slope of configuration 2, infiltration of the rain mak
 just after the formula's 297.7 s; the failed mass stays in place, and from 377 s the failure moves upslope by one
 column per second (a run with output added every second; a computation not in Run.sh).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: section and plan of configurations 1–4, plan of configurations 5–8 and a section of the lake cases](figs/setup.webp)

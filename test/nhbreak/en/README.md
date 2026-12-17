@@ -17,6 +17,16 @@ $`0.424H`$. With the switch off it is $`0.707H`$, and the hydrostatic run gives 
 75 % of the non-breaking run-up law. The record of the runs not in Run.sh (end of the Results section) shows that finer
 time steps and grid, with friction and a breaking eddy viscosity, bring the run-up to +9 % of the law.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section and the shoreline](figs/setup.webp)

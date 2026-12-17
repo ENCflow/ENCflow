@@ -17,6 +17,16 @@ decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.
 0.77 times the theory, and over the second 2.5 h alone it slows to 0.52 times (derived). The bed change in the centre of
 the breakwater's lee is 0.21 times that without shadowing.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the perturbed beach, plan of the breakwater, cross-shore section](figs/setup.webp)

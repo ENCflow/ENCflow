@@ -17,6 +17,16 @@ depth 1.02101897412350 m) stays the same in all 15 printed digits at every time,
 1.02 times the long-wave speed of the still water, 3.13 m/s (3.19 m/s). The water levels in the 0° and 45°
 directions from the centre differ by up to 2.7 cm, at the fine oscillation behind the front.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, section along the middle row, the eight directions of a cell](figs/setup.webp)

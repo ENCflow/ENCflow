@@ -36,6 +36,18 @@ island example.
   state with 1/10 of the rain 0.19 m above the bottom (the paper states 0.15 m). The model (Δx = 0.1 m, 600 hours)
   gives 0.198 m.
 
+**Contents**
+
+- [What happens in the tank](#what-happens-in-the-tank)
+- [How a freshwater lens forms, and how ENCflow represents it](#how-a-freshwater-lens-forms-and-how-encflow-represents-it)
+- [Geometry and setup](#geometry-and-setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens in the tank
 
 - **Rain collects on top of the salt water**: the artificial aquifer of Toyoura sand is connected on both sides to

@@ -18,6 +18,16 @@ header has 3 decimals), and both the cell indices and the depth of the first rec
 transect lengths also equal their defined values to 0.000 m (720.351 m for the oblique transect 3 on this grid with
 Δx ≠ Δy).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: grid, initial depth, probes, transects, and the directions of the row index and y](figs/setup.webp)

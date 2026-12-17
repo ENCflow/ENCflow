@@ -49,6 +49,15 @@ what it cannot.
 - The erosion of the experiment (channels form, the base is not exposed, the fan extends about 30 cm
   downstream) lies between these runs.
 
+**Contents**
+
+- [The experiment](#the-experiment)
+- [Settings of the computation](#settings-of-the-computation)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent, and limits of accuracy](#what-this-model-cannot-represent-and-limits-of-accuracy)
+- [Related documents](#related-documents)
+
 ## The experiment
 
 The experiment is that of §3 of Takahashi, Nakagawa and Yamashiki (1991)[^tny91]. The flume and the material

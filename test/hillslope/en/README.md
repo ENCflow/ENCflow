@@ -21,6 +21,16 @@ reached 5–6 minutes later, and at the corner where equilibrium is reached the 
 The peak of the V-shaped catchment on the 10 m grid is 1.18 times that on the 100 m grid, and 1.07 times once the difference
 in the area upstream of the transect is removed.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and profile of the plane and stepped slopes, plan and cross-section of the V-shaped catchment](figs/setup.webp)

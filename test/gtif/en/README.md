@@ -17,6 +17,16 @@ reference implementation (tifffile) reads, and the arrays returned by the ENCflo
 in every pixel. Reading the 6 written files back with the small reader in `Fig.py` also gives the pixels and
 georeference tags as written (a check not in Run.sh).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: strips and tiles of the read assets, pixel types and compressions of the files read, what is compared with what](figs/setup.webp)

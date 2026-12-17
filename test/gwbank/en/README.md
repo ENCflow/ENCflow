@@ -18,6 +18,16 @@ flow (in a saturated river cell the surface water depth is part of the total hea
 returning from the banks seeps out in the river cell. There is no reference; pass or fail is decided by the check
 `Check_gwbank.py`.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Set-up: plan and long section of the one-column strip, close-up near the river, flood wave](figs/setup.webp)

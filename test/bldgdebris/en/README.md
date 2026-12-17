@@ -16,6 +16,16 @@ The volume residual is 1.1e-11 m³ or less in all 4 configurations (tolerance 1e
 total-storage time series with and without the feedback all agree. With MPI, the results of configurations 1, 2 and 4 are
 byte-identical on 1 rank and on 2 and 4 ranks.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: longitudinal section, plan and destruction factor](figs/setup.webp)

@@ -21,6 +21,16 @@ solution everywhere, with the largest difference from 2.2 % (no head supply) dow
 The τ_b of steep uniform flow matches the uniform-flow balance to 1.0000–1.0001 with the default `f_opening_dynamic = 3`, and
 comes out 28 % too large at slope 0.2 when 2 is set explicitly.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the channel one cell wide, layers and processes of a cell, cross-section of the steep channel, planes of the sheet flow, erodibility of the closed box](figs/setup.webp)

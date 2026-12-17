@@ -19,6 +19,16 @@ equals the thickness of the deposit to within 2.9e-13 m, and with capacity feed 
 inlet do not move at all. In a channel with 50 % fines, the fraction of fines stays within 8.9e-16 of 0.5 in every cell,
 including the thin soil at the downstream end.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and section of the closed box, schematic of the ledger of one cell, plan of the straight channel and the longitudinal soil thickness](figs/setup.webp)

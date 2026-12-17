@@ -18,6 +18,16 @@ release through BMI, matches dam 1 on all 121 rows. The level of dam 3, operated
 change of the target 4e-4 m³/s/s), departs from 104 m by at most 0.0508 m (tolerance 0.10 m). The volume error of the closed
 system is 1.6e-13 m.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: four capture cells and the pond, the shared HV table, the order of Run.sh, inflow and rule releases](figs/setup.webp)

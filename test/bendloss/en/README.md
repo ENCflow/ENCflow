@@ -16,6 +16,16 @@ straight channel within 0.0001 m, and the head loss per bend is 0.000 m. The ben
 to 1.946 m (normal depth 1.373 m). The depth of the channels with lateral inflow (scheme 3) is 0.998–1.000 times the
 theory at 1, 2 and 3 km.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: straight channel, zigzag channel and the edges of the ENC grid](figs/setup.webp)

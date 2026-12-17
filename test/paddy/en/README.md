@@ -19,6 +19,16 @@ relative 3.2×10⁻⁸. Water is conserved in the closed domain to 6.7×10⁻¹�
 representation B agrees with the exact solution of the weir to relative 8.65×10⁻⁴ (43 % of the tolerance 2×10⁻³), the
 check with the smallest margin of all.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: schematic of the tanks, cross-section of the two-way mode, outlet devices and the plots of representation B](figs/setup.webp)
