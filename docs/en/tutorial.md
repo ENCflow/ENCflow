@@ -11,6 +11,13 @@ computation needs is a single Fortran compiler; visualization of the
 results uses gnuplot, and the 3D visualization in chichibu uses
 ParaView -- see section 2 of the same guide for installing them).
 
+**Contents**
+
+- [Tutorial list](#tutorial-list)
+- [Learning path](#learning-path)
+- [Roles of the directories](#roles-of-the-directories)
+- [What to read next](#what-to-read-next)
+
 ## Tutorial list
 
 | # | Case | What you learn |
