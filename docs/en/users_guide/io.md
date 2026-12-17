@@ -106,6 +106,22 @@ float32 in bil / GeoTIFF. Values in different formats, or the internal
 real values, therefore need not agree bit for bit. Integer fields are
 written as integers.
 
+Real-valued text rasters put each value in a field of 12 characters with
+no separating space. A value of 1×10⁶ or more (−1×10⁵ or less if
+negative) uses up the field and runs into its neighbour, so the values
+cannot be read apart. A value of 1×10⁷ or more (−1×10⁶ or less) does not
+fit the field and is filled with `*`. For example, the time-of-maximum
+maps (Ht9999, Qt9999, Dt9999, Swit9999) are minutes from the time origin
+t = 0, so they reach this size once the time including `t0` exceeds about
+1.9 years (1×10⁶ minutes). The cumulative discharge (Qc) also grows large
+in long runs and where much water flows. For runs that write such values,
+output bil (`f_output_mode` = 2) or GeoTIFF (4) (to write text as well,
+use 3 or 5 and take the values from bil or GeoTIFF). GeoTIFF cannot be
+written without a georeference (the run stops at start-up), so use bil for
+runs without a georeference. bil and GeoTIFF are float32, so they do not
+overflow, but they keep about 7 significant decimal digits (for example,
+a time of 1×10⁸ minutes (about 190 years) is in steps of about 8 minutes).
+
 With an active georeference, bil gets a `.hdr` describing location,
 resolution and pixel type. GeoTIFF output requires an active georeference
 and embeds location and the configured CRS information. Text contains no georeference
@@ -371,7 +387,7 @@ come from `FILENUMBER.csv`.
 | Quantity | How | File (flag) | Computation / notes |
 |---|---|---|---|
 | Inundation depth | flag (default on) | H (f_out_h) | depth on the pore-area basis (m); on channel-width and building cells the in-channel / outside-building value (cell average = H × A0000) |
-| Maximum depth and its time | flag (H9999 default on) | H9999 (f_out_hmax), Ht9999 (f_out_hmaxt) | Ht9999 in minutes from the start |
+| Maximum depth and its time | flag (H9999 default on) | H9999 (f_out_hmax), Ht9999 (f_out_hmaxt) | Ht9999 in minutes from the time origin t = 0 (including `t0`; from the start when `t0` = 0) |
 | Water level (elevation) | flag or computed | E (f_out_e) | E = Z + H, with Z from Z0000 (or the Z of the same time under morphodynamics) |
 | Flow speed | flag or computed | V (f_out_vv), components u / v (f_out_u / v) | V = √(u² + v²) |
 | Unit-width discharge | flag or computed | Q (f_out_qq), components m / n (f_out_m / n) | Q = √(m² + n²); Q ≈ H × V |
