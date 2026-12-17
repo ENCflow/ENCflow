@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/dissol の図: 石灰岩の溶食(f_dissol)の 9 構成と解析値の比較。
+"""test/dissol の図: 石灰岩の溶食(f_dissol)の 10 構成と解析値の比較。
 
   python3 Fig.py        → figs/setup.webp(配置と構成の表)・figs/result.webp(判定の値と溶けた厚さの分布)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -65,6 +65,12 @@ def water(fn):
         return i + num(fn, 'dissol_fsurf') * fb * (p - i)
     if src == 4:
         return num(fn, 'gwc_leak_mmh') / 3.6e6 * tt
+    if src == 5:
+        p = num(fn, 'prval(1:2,1)') / 3.6e6 * tt
+        i = min(num(fn, 'gw_ksv_mmh'), num(fn, 'prval(1:2,1)')) / 3.6e6 * tt   # Green-Ampt(gw_psif = 0)の浸透
+        r = num(fn, 'gwc_leak_mmh') / 3.6e6 * tt
+        fb = 1.0 - num(fn, 'sd0') / num(fn, 'dissol_sdsurf')
+        return r + num(fn, 'dissol_fsurf') * fb * (p - i)
     raise ValueError(fn)
 
 
@@ -239,6 +245,10 @@ def setup():
     rows.append(('I', 'param_rech.txt', T('岩への涵養(土層 → 管路 %g mm/h)%s m(4)' % (num('param_rech.txt', 'gwc_leak_mmh'), fmt_e(water('param_rech.txt'))),
                                           'recharge to the rock (soil → conduit %g mm/h) %s m (4)' % (num('param_rech.txt', 'gwc_leak_mmh'), fmt_e(water('param_rech.txt')))),
                  fmt_e(num('param_rech.txt', 'morfac')), upd('param_rech.txt'), 'Δz = −%s m' % fmt_e(wcap('param_rech.txt'))))
+    fj = 'param_rechsurf.txt'
+    rows.append(('J', fj, T('岩への涵養 + 裸岩の流出 f_surf f_b (P − I) = %s m(5)' % fmt_e(water(fj)),
+                            'recharge + bare-rock runoff = %s m (5)' % fmt_e(water(fj))),
+                 fmt_e(num(fj, 'morfac')), upd(fj), 'Δz = −%s m' % fmt_e(wcap(fj))))
     rows.append((T('A 往復', 'A rt'), 'param_rt*.txt', T('A を %g s(更新の間隔の途中)で保存して継続' % num('param_rt1.txt', 'tt'),
                                                            'A saved at %g s (inside an update interval) and continued' % num('param_rt1.txt', 'tt')),
                  '', '', T('通し計算とバイト一致', 'byte-identical to straight run')))
@@ -247,11 +257,11 @@ def setup():
                  '', '', T('通し計算とバイト一致', 'byte-identical to straight run')))
     cols = [0.0, 0.06, 0.215, 0.655, 0.725, 0.815]
     for k, row in enumerate(rows):
-        y = 0.95 - k * 0.073
+        y = 0.95 - k * 0.066
         for m, (cx, txt) in enumerate(zip(cols, row)):
             d.text(cx, y, txt, transform=d.transAxes, fontsize=8, color=F.TEXT if k else F.TEXT2, ha='left', va='center')
-        if k in (0, 9):
-            d.plot([0, 1.0], [y - 0.0365, y - 0.0365], color=F.GRID if k else F.TEXT2, lw=0.8, transform=d.transAxes, clip_on=False)
+        if k in (0, 10):
+            d.plot([0, 1.0], [y - 0.033, y - 0.033], color=F.GRID if k else F.TEXT2, lw=0.8, transform=d.transAxes, clip_on=False)
     F.note(d, 0.0, 0.0, T('平坦な %d × %d セル(Δx = %g m)の閉領域。溶ける厚さは w = k_d f_sol F morfac(k_d = c_eq/ρ_r = %g)。'
                           '残渣率は A だけ %g(他は 0)。\n水量 F の括弧の数字は dissol_src。D・E は窪み(b・c)、B は可溶率の分布(a)を使い、'
                           'ほかは全セルが同じ値になる。'
@@ -293,7 +303,8 @@ def items():
     for case, rdir, fn, val, rtol in (('F', 'result_surf', 'param_surf.txt', None, 1e-6),
                                       ('G', 'result_clip', 'param_clip.txt', None, 1e-6),
                                       ('H', 'result_map2', 'param_map2.txt', None, 1e-6),
-                                      ('I', 'result_rech', 'param_rech.txt', None, 1e-3)):
+                                      ('I', 'result_rech', 'param_rech.txt', None, 1e-3),
+                                      ('J', 'result_rechsurf', 'param_rechsurf.txt', None, 1e-3)):
         if case == 'G':
             val = round(num(fn, 'tt') / num(fn, 'dt_geomorph')) * num(fn, 'dissol_dzmax')
         elif case == 'H':
