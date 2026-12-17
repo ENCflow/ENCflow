@@ -290,8 +290,9 @@ other side. The boundary faces are treated as follows (panel (c)).
   equals the net outflow of the inflow cell times `fluv_bcfeed_fac`; factor 1 fixes the bed of the inlet).
 - **Faces of an inflow segment** (the normal faces of the inflow cells and, on a wall edge, the diagonal faces opened
   for the segment): they let no water out, so no bed load flows out through them either (developer.md §19.12).
-  Inflow segments also take a bed-load discharge series `inflow_qb` (a source to the bed of the inflow cells) and the
-  equilibrium-concentration feed `inflow_cs_eq` of the suspended sediment ([boundary conditions](boundary.md)).
+  Besides the capacity feed above, an inflow segment can be fed with a bed-load discharge series `inflow_qb` (a source
+  to the bed of the inflow cells) and the equilibrium-concentration feed `inflow_cs_eq` of the suspended sediment
+  ([boundary conditions](boundary.md)).
 - **Side-Neumann edges**: the bed load also has a zero gradient; the face takes the flux of the edge one cell inward
   along the edge normal (no feed; [boundary conditions](boundary.md#edge-boundaries-list_bound_edge)).
 - **Walls, river levees (virtual walls) and sea cells**: no bed load passes. The same holds for the edges of the
@@ -307,6 +308,11 @@ climbing onto the edge of a deposit, so the default is 0; developer.md §152.2).
 
 Verification: [test/fluvial](../../../test/fluvial/en/README.md) (under a wave spreading from a collapsing water mound
 in a closed domain, the sediment volume and the co-moving update of $`z`$ and $`s_d`$ are kept to round-off),
+[test/bankface](../../../test/bankface/en/README.md) (in a dam-break flow in a straight channel with dry banks, the bank
+ground does not move, and the sediment volume is kept to round-off even with only 0.5 mm of soil, where the supply
+limiter acts), [test/sedfeed](../../../test/sedfeed/en/README.md) (the inlet cell is lowered by 0.452 m without feed, by 0
+with the capacity feed at factor 1 and by 0.400 m at 0.5; the ledgers of the feed and of the outflow through the open
+boundary close to round-off, and no bed load leaves through the faces of the inflow segment),
 [test/sedinflow](../../../test/sedinflow/en/README.md) (the total sediment put in through the concentration or the
 sediment discharge of an inflow segment agrees with the total solid of the domain to round-off).
 
@@ -423,7 +429,7 @@ Use it with an inflow series that alternates floods and low flows (param_fix.txt
 [examples/meander](../../../examples/meander/en/README.md); with suspended sediment param_fixsusp.txt). Restart in
 `geomorph_fixation.dat` (the dynamic roughness is rebuilt from $`a`$ and not saved).
 Verification: [test/fixation](../../../test/fixation/en/README.md) (the growth of the fixation degree and its decay
-while submerged agree with the analytical solution within 4.0e-14 and a relative 6.4e-13; in the 20 minutes of a
+while submerged agree with the analytical solution to round-off; in the 20 minutes of a
 flood the bar without fixation loses 6.5 mm on average, while not a single cell of the fixed bar is eroded).
 
 ### Effective shear stress (f_taupart = 2)
@@ -766,7 +772,7 @@ formula shape $`\cos^{1.2}\alpha\,\sin\alpha`$ peaks) the shoreline roughness gr
 the growing wavelength is the smoothing cut-off, so the cell-radius kernel lines
 up bars at the grid spacing. With σ given as a length of 2Δx or more the cut-off
 no longer depends on the grid and the straight-shoreline linear theory is
-roughly reproduced (test/wave_shore: with σ = 2Δx the low-angle decay rate is 1.03 and
+roughly reproduced ([test/wave_shore](../../../test/wave_shore/en/README.md): with σ = 2Δx the low-angle decay rate is 1.03 and
 the high-angle growth rate 0.77 of theory, the latter slowing to 0.52 in the second
 2.5 h; grid-scale power 27 % → 4 %). Use
 2Δx up to about a quarter of the surf-zone width W_b. Irregularities shorter than
@@ -793,7 +799,9 @@ enter the channel. Put the value between the river's flow speed and the speed
 on the shoreline band (check the V output; e.g. 0.5 for 0.8 m/s in the channel
 and 0.3 m/s on the delta front). During a flood the speed rises in front of
 the mouth too, so waves pause there and resume at low flow. Verification:
-[test/wave_river](../../../test/wave_river/en/README.md).
+[test/wave_river](../../../test/wave_river/en/README.md) (after 5 hours of bed change, the bed of the channel with the
+rule differs from the run without waves by at most 0.0142 m, 0.012 of the 1.18 m difference without the rule; waves
+still act on the sea side).
 
 ## 4. Suspended sediment (f_suspend)
 
@@ -899,7 +907,7 @@ Combined with [paddy-field storage](paddy.md) (`fn_paddy`), the rain on paddy fi
 water on the fields), so the raindrop term $`k_r P`$ is multiplied by "1 − paddy area fraction" (the sheet erosion term
 stays over the whole cell).
 Verification: [test/wash](../../../test/wash/en/README.md) (a water mound collapses in a closed domain under rain: the
-residual of the total solid is 0 and the difference of the co-moving update is 2.2e-14 m).
+residual of the total solid is 0 and the co-moving update of $`z`$ and $`s_d`$ agrees to round-off).
 
 **Width scale (`wet_lw`).** Sheet erosion and entrainment are both
 proportional to $`\tau_*`$, and the positive feedback that erodes only the
@@ -948,7 +956,11 @@ terrain ($`\kappa > 0`$; `spl_ca`, `spl_cb`) grows valleys. The detached
 sediment cannot be carried without flow, so it is **exported out of the
 system** (the total is reported at the end) and $`z`$, $`s_d`$ are reduced
 co-movingly. Combined with [paddy-field storage](paddy.md) (`fn_paddy`), the rain on paddy fields falls into the paddy
-tanks, so $`E`$ is multiplied by "1 − paddy area fraction". A concavity feedback without smoothing grows fastest at the
+tanks, so $`E`$ is multiplied by "1 − paddy area fraction". Figures of where the terms act, the positive feedback of
+valleys, the length of the valley spacing and the strata are in
+[dry-slope erosion in the chapter](geomorph.md#dry-slope-erosion-f_splash).
+
+**Valley spacing (`spl_lc`).** A concavity feedback without smoothing grows fastest at the
 shortest wavelength (the infinite-wavenumber problem of Smith &
 Bretherton[^smith72]): with the curvature taken on the grid (`spl_lc` = 0)
 the valley spacing sticks to 2-3 grid cells (adding a diffusion term only
@@ -970,36 +982,46 @@ by $`\ell`$ alone (where Perron et al.'s $`\lambda \propto \sqrt{K_s/K}`$
 here the smoothing scale itself sets it). The curvature at a V-shaped valley floor is also bounded by
 $`\sim 2S/\ell`$ (the speed of the deep-valley stage, where the walls
 steepen to one-cell steps, still depends on the grid through $`S`$;
-examples/badland).
-`spl_zbase` is the erosion base level (the sea level when the cliff foot is
-the sea) and `spl_dzmax` a safety valve. With `spl_ksat` the $`\kappa`$ in the
+[examples/badland](../../../examples/badland/en/README.md)). Verification is
+[test/splashlc](../../../test/splashlc/en/README.md) (of perturbations with wavelengths 4 m and 20 m on a cliff edge, the
+4 m one grows ×6.91, faster than the 20 m one (×1.97), with the curvature on the grid; with ℓ = 2 m the 20 m one grows
+×2.59 and the 4 m one shrinks to ×0.67).
+
+**Base level, safety valve, saturation and strata.** `spl_zbase` is the erosion base level (the sea level when the
+cliff foot is the sea) and `spl_dzmax` a safety valve. With `spl_ksat` the $`\kappa`$ in the
 amplification is replaced by the effective curvature
 $`\tilde\kappa = \kappa/(1 + \kappa/\kappa_s)`$, which saturates the amplification
 at strong hollows (the foot of a cliff) at $`1 + c\,\kappa_s`$ (the spacing selection
 of the linear stage is unchanged; verification:
-[test/splashsat](../../../test/splashsat/en/README.md)). A table of horizontal strata
-`spl_strata` (bottom elevation and erodibility factor per layer) multiplies
+[test/splashsat](../../../test/splashsat/en/README.md), where in a parabolic valley of constant curvature the erosion
+depth agrees with the analytical 0.9 mm to the printed digit, against 1.2 mm without saturation). A table of horizontal
+strata `spl_strata` (bottom elevation and erodibility factor per layer) multiplies
 $`E`$ by the factor of the layer in which the cell's surface elevation lies
 (banded hard/soft beds, benches, cap rock; a layer with factor 0 does not
-erode; verification: [test/splashstrata](../../../test/splashstrata/en/README.md)).
-With the 5-point Laplacian of the curvature $`\kappa`$ (and of the smoothing kernel of
-`spl_lc`; `spl_diagratio = 0`, the earlier default), the $`\kappa`$ of grid-scale
+erode; verification: [test/splashstrata](../../../test/splashstrata/en/README.md), where the erosion depth of 3 layers
+and 5 column classes agrees with the analytical solution to the printed digit).
+
+**9-point curvature (`spl_diagratio`).** With the 5-point Laplacian of the curvature $`\kappa`$ (and of the smoothing
+kernel of `spl_lc`; `spl_diagratio = 0`), the $`\kappa`$ of grid-scale
 valleys is biased by the grid direction. The default `spl_diagratio = 1/3` is the
 isotropic 9-point stencil (the
 same partition rule as `creep_diagratio` of the creep; invalid neighbours are mirrored
 by the cell's own value, the same convention as the 5-point stencil), and on a hill with
 σ = 2Δ the difference in $`\kappa`$ between the axis-side and diagonal cells at the same
 distance goes from −8.4 % to −0.27 % (with ℓ = 2 m, from +3.3 % to +0.13 %;
-[test/stencil9](../../../test/stencil9/en/README.md); developer.md §96).
-The defaults $`k_r`$ = 0.0005 and $`k_t`$ = 0.05 (when neither is given; giving only one sets the other to 0) are the
-medians of the tests (**empirical**); verification is
+[test/stencil9](../../../test/stencil9/en/README.md); developer.md §96; for the change of the default see the table in
+[§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)).
+
+**Defaults and verification.** The defaults $`k_r`$ = 0.0005 and $`k_t`$ = 0.05 (when neither is given; giving only one
+sets the other to 0) are the medians of the tests (**empirical**). Verification is
 [test/splash](../../../test/splash/en/README.md) (the erosion depth agrees with the
 analytical form $`\Delta z = P(k_r + k_t S)T/(1-\lambda)`$ without amplification to the printed digit (0.1 mm), and the
 exported volume agrees to 5 digits with the prediction that re-evaluates the slope at each update; `Run.sh`
 checks the erosion depth of every cell against that prediction within the rounding of the print, and does not
 check the exported volume) and
-[test/splashslide](../../../test/splashslide/en/README.md) (contrast of a
-cohesive and a loose cliff). The full reasoning and trials are in
+[test/splashslide](../../../test/splashslide/en/README.md) (contrast of a cohesive and a loose cliff: the relief index
+taken on the columns of the initial cliff-face band grows ×1.24 on the cohesive cliff, while on the loose cliff the soil
+layer fails and it stays at ×0.98). The full reasoning and trials are in
 docs/splash_plan.md.
 
 ### Rockfall and talus (f_rockfall)
@@ -1065,6 +1087,14 @@ retreat rate (talus-limited retreat).
    column falls, so the cycle is talus-limited without tuning H_c to the face height.
    u is also part of the private file.
 
+Verification is [test/rockfall](../../../test/rockfall/en/README.md) (a plateau without flowing water, in 8
+configurations: the rule variants (standard, window, supported face, undercut, sea cells, bedrock) and the dissolution of
+talus. The collapsed volume is conserved (to round-off in the land-only configurations; what leaves to the sea or out of
+the system agrees with the ledgers), the final free-face height is at most the critical height (the excess left by the
+unfinished relaxation is 0.2 mm in the standard, 5.4 mm in the window and 26 mm in the sea-cell variant), and the
+dissolution of talus agrees with the analytical value to the printed digit); the example is
+[examples/mesa](../../../examples/mesa/en/README.md) (cliff retreat of mesas and buttes with a cap rock).
+
 ## 7. Bedrock weathering and uplift (f_wthr / f_uplift)
 
 **Soil production.** Weathering keeps $`z`$ and thickens $`s_d`$ (the
@@ -1099,6 +1129,12 @@ Long-term landscape evolution is meant to be run as "representative
 hydrology repeated × MORFAC × restart chains", the CAESAR-Lisflood style
 [^coulthard13] (developer.md §32).
 
+The figure of the balance of soil production and uplift (whose crossing gives the steady soil depth) is in
+[hillslope creep in the chapter](geomorph.md#hillslope-creep-f_creep). Verification is
+[test/hillsoil](../../../test/hillsoil/en/README.md) (soil production with a uniform and a distributed (`fn_wthr`) rate
+agrees with the analytical solutions to round-off, and cells with multiplier 0 do not change; the steady hillslope of
+uplift, weathering and depth-dependent creep is in §2).
+
 ### Limestone dissolution (f_dissol)
 
 **Chemical denudation.** Limestone dissolving in water is the counterpart
@@ -1125,7 +1161,9 @@ fraction $`f_{\rm res}`$ (`dissol_fres`) in the soil:
 $`z \leftarrow z - (1 - f_{\rm res}) w`$,
 $`s_d \leftarrow s_d + f_{\rm res} w`$. In a cell with talus (talus thickness $`h_t`$ > 0 of `f_rockfall`) the talus is
 dissolved first by $`\min(h_t, w)`$, lowering $`z`$ and $`s_d`$ by $`(1 - f_{\rm res})\min(h_t, w)`$, and the rest of
-$`w`$ follows the rule above. Local and linear, hence unconditionally stable.
+$`w`$ follows the rule above. Local and linear, hence unconditionally stable. Figures of the water amount, the update
+of $`z`$ and $`s_d`$ and the lateral dissolution are in
+[limestone dissolution in the chapter](geomorph.md#limestone-dissolution-f_dissol).
 
 **Choosing the water amount (dissol_src).** The water amount is one of five sources. `dissol_src = 1` (default) is the
 **infiltration** of the groundwater module (vertical exchange of the bucket
@@ -1185,6 +1223,12 @@ published range of karst denudation rates of 20 to 100 mm/kyr
 saturation along the flow path is not represented. Conduit (cave) growth
 is a separate, not yet implemented stage (docs/karst_plan.md §5).
 
+Verification is [test/dissol](../../../test/dissol/en/README.md) (9 configurations covering the water sources 1 to 4,
+sinks, lateral dissolution, residue, the cap and the soluble fraction: the ground elevation agrees with the analytical
+values to the rounding of the single-precision output, except a relative 1.2e-6 in configuration E, where the ponding
+depth changes during the run and shifts the share of the walls; a restart saved in the middle of an update interval
+continues byte-identically to the uninterrupted run).
+
 ### Bedrock incision by flowing water (f_rockinc)
 
 **Plucking, abrasion and cover.** The bedrock surface $`R = z - s_d`$ is
@@ -1224,7 +1268,9 @@ Parker (2009)[^chatanantavet09], $`E = \beta|\mathbf{q}_b|(1 - P_c)`$, used in t
 bedrock–alluvial channel model of Inoue et al.[^inoue16]; the difference is the
 form of the cover fraction (linear in the alluvial thickness,
 $`P_c = \eta_a/L_a`$, in that model; exponential in ENCflow). The abraded material
-leaves the system as fines ($`z`$ is lowered) and is not added to the cover.
+leaves the system as fines ($`z`$ is lowered) and is not added to the cover. Figures of plucking, abrasion, cover,
+thin-layer transport and rock erosion by debris flows are in
+[bedrock incision in the chapter](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc).
 
 **Thin-layer transport.** The edge flux of bedload is multiplied by the
 availability $`F_s = 1 - e^{-H/H_*}`$ of the supplying cell. In a steady
@@ -1258,7 +1304,7 @@ exposure and the availability; this combination and the dimensional form are
 **our own** (docs/mountain_stream_plan.md §4.3). The steady state in which
 the plucked rock joins the transport downstream follows from solving
 $`q_i = q_{i-1} + (1-\lambda)\Delta x\,E_{p0}(1 - q_i/q_c)`$ cell by cell
-(T3 of test/rockinc).
+(T3 of [test/rockinc](../../../test/rockinc/en/README.md)).
 
 **Time integration.** The hydraulics are frozen at the start of an update
 and the exposure is integrated exactly:
@@ -1276,15 +1322,22 @@ or `morfac` gives the same result, and it is unconditionally stable. The
 outflow from a thin layer is explicit, with the time scale
 $`H_*(1-\lambda)\Delta x / q_c`$.
 
+Verification is [test/rockinc](../../../test/rockinc/en/README.md) (the analytic self-cover solution, the quasi-steady
+cover, the hump of abrasion, conservation in a closed box and the steady long profile under uplift; numbers in
+[§9](#9-verification-cases)) and the examples [examples/bedrock_cover](../../../examples/bedrock_cover/en/README.md)
+(three models of the cover effect) and [examples/mountain_valley](../../../examples/mountain_valley/en/README.md)
+(coupled hillslopes and stream of a V-shaped valley).
+
 **Bias of τ_b on steep slopes.** In the uniform-flow test (T9 of
 [test/rockinc](../../../test/rockinc/en/README.md); 5 cells wide, Δx = 1 m,
-depth 0.3 m), τ_b computed from the cell velocity agrees with the uniform-flow
-balance $`\rho g h\cos\theta\sin\theta`$ (the uniform flow on a slope of §1) within 1 ± 0.5 % at slopes 0.01 to 0.2 with the default
+depth 0.3 m), the ratio of τ_b computed from the cell velocity to the uniform-flow
+balance $`\rho g h\cos\theta\sin\theta`$ (the uniform flow on a slope of §1) is 1.0000 to 1.0001 at the channel centre
+and 0.9999 at the wall column at slopes 0.01 to 0.2 with the default
 `f_opening_dynamic = 3` (blockage measured above the local plane).
-`f_opening_dynamic = 2` (the earlier default; [passage-width
-adjustment](passage_width.md) §11) counts the upslope ground of a uniform slope
-as a partial wall and speeds up the flow, so τ_b comes out 1 % larger at slope
-0.01, 14 % at 0.1 and 28 % at 0.2 (the effect grows with grid spacing × slope
+`f_opening_dynamic = 2` (an option of the [passage-width adjustment](passage_width.md); the change of the default is in
+the table of its [§11](passage_width.md#11-changes-that-altered-results-for-comparing-with-earlier-versions)) counts the
+upslope ground of a uniform slope as a partial wall and speeds up the flow, so τ_b at the channel centre comes out 1.4 %
+larger at slope 0.01, 7 % at 0.05, 14 % at 0.1 and 28 % at 0.2 (the effect grows with grid spacing × slope
 relative to the depth; in channels with high banks 2 and 3 are nearly the same).
 If you set 2 explicitly, calibrate
 `rock_kp` and `rock_tauc` (and the transport rate) including this bias.
@@ -1349,6 +1402,13 @@ combination of coefficients are **our own**. In the same comparison, a threshold
 observation that a deposit about 5 cm thick shields the bed from impacts[^mccoy13]
 is a guide for $`H_*`$.
 
+Verification is [test/dbrock](../../../test/dbrock/en/README.md) (in a steep channel with a steady mixture, the cover
+thickness agrees with the analytic self-cover solution to round-off; in a closed box, the total solid of a debris flow is
+kept to round-off and agrees with the ledger to the printed digits; through alternating runs of flood → debris flow →
+flood and a restart from an intermediate save, the cumulative incision continues), and the example is
+[examples/debris_bedrock](../../../examples/debris_bedrock/en/README.md) (erosion by one debris flow, and the steady
+slope of a stream by frequency).
+
 ## 8. Parameters and the basis of their defaults
 
 The labels in the Basis column are explained in [How to read the basis of a default](../users_guide.md#how-to-read-the-basis-of-a-default).
@@ -1357,8 +1417,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---:|---|---|
 | dt_geomorph / morfac | 0 / 1 | update interval (s) / acceleration of morphological time (§1) | **method** MORFAC method[^roelvink06]; 1 for event runs |
 | creep_d | 1.6e-10 m²/s (= 0.005 m²/yr) | creep diffusivity $`D`$ (input in m²/s; §2) | **literature value** middle of the published range 0.001–0.05 m²/yr[^fernandes97] |
-| creep_hstar | 0 (conventional linear diffusion) | decay depth $`H_c`$ of depth-dependent creep (m) (§2) | **calibration value** no standard value. Does not affect the result under a thick soil |
-| creep_diagratio | 1/3 (8-neighbour 9-point) | diagonal share $`d`$ (§2) | **method** 1/3 gives the 9-point stencil whose leading discretisation error is isotropic[^patra06] ([test/stencil9](../../../test/stencil9/en/README.md)). The earlier default is 0 (4-neighbour 5-point; developer.md §96) |
+| creep_hstar | 0 (linear diffusion) | decay depth $`H_c`$ of depth-dependent creep (m) (§2) | **calibration value** no standard value. Does not affect the result under a thick soil |
+| creep_diagratio | 1/3 (8-neighbour 9-point) | diagonal share $`d`$ (§2) | **method** 1/3 gives the 9-point stencil whose leading discretisation error is isotropic[^patra06] ([test/stencil9](../../../test/stencil9/en/README.md)). 0 is the 4-neighbour 5-point stencil (developer.md §96; for the change of the default see [§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)) |
 | f_qbform | 1 | bedload formula (§3) | **method** 1: Ashida–Michiue[^ashida72], 2: MPM[^mpm48] |
 | fluv_d50 | 0.01 m | representative grain size of bedload (§3) | **empirical** a medium gravel between sand beds (0.5 mm) and mountain gravel beds (5 cm). Guides for sand and gravel beds are in [recommended values by pattern in the chapter](geomorph.md#recommended-values-by-pattern) |
 | fluv_tausc / susp_tausc / wash_tausc | 0.05 | critical dimensionless shear stress (§1) | **literature value** representative value of the Shields curve for coarse sand to gravel[^shields36]; Ashida–Michiue[^ashida72] also use 0.05 for the mean grain size of a mixed bed (eq. (31)) |
@@ -1380,10 +1440,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | spl_kr / spl_kt / spl_h | 5e-4 / 0.05 / 1 | dry-erosion coefficients and slope exponent (§6; the kr and kt defaults apply when neither is given) | **empirical** medians of the tests |
 | spl_ca / spl_cb | 0 / 0 m | concavity amplification lengths | **given** 0 = no amplification; a few to tens of metres to grow valleys |
 | spl_dzmax | 0 | erosion limit per update | **numerical** 0 = off; safety valve against runaway |
-| spl_lc | 0 m | correlation length $`\ell`$ of the curvature | **given** 0 = curvature on the grid (grid-dependent spacing); about one fifth of the valley spacing (examples/badland) |
+| spl_lc | 0 m | correlation length $`\ell`$ of the curvature | **given** 0 = curvature on the grid (grid-dependent spacing); about one fifth of the valley spacing ([examples/badland](../../../examples/badland/en/README.md)) |
 | spl_zbase | none | erosion base level | **given** the sea level when the cliff foot is the sea |
-| spl_ksat | 0 | saturation curvature $`\kappa_s`$ of the amplification | **given** 0 = no saturation; 0.05-0.2 1/m keeps benches at the foot of cliffs (examples/mesa) |
-| spl_diagratio | 1/3 (9-point) | diagonal share $`d`$ of the curvature and the smoothing kernel | **method** 1/3 gives the isotropic 9-point stencil ([test/stencil9](../../../test/stencil9/en/README.md)). The earlier default is 0 (5-point; developer.md §96) |
+| spl_ksat | 0 | saturation curvature $`\kappa_s`$ of the amplification | **given** 0 = no saturation; 0.05-0.2 1/m keeps benches at the foot of cliffs ([examples/mesa](../../../examples/mesa/en/README.md)) |
+| spl_diagratio | 1/3 (9-point) | diagonal share $`d`$ of the curvature and the smoothing kernel | **method** 1/3 gives the isotropic 9-point stencil ([test/stencil9](../../../test/stencil9/en/README.md)). 0 is the 5-point stencil (developer.md §96; for the change of the default see [§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)) |
 | spl_strata | none | table of horizontal strata (bottom elevation, erodibility factor) | **given** hard/soft contrast of the stratigraphy; factor 0 = cap rock |
 | wthr_p0 / wthr_sdstar | 50 mm/kyr / 0.5 m | soil production rate / decay depth (§7) | **literature value** middle of the published range of the Heimsath function[^heimsath97] |
 | fn_wthr | none (1 everywhere) | distribution of the multiplier of the soil production rate | **given** differences in lithology, cells without weathering (0; the bedrock of mountain streams, for example) |
@@ -1425,21 +1485,38 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---|---|
 | [test/creep](../../../test/creep/en/README.md) | diffusion of a Gaussian hill | maximum error 2.0e-4 m, morfac equivalence. Depth-dependent creep: bedrock surface unchanged, soil conserved, no change on bare rock |
 | [test/stencil9](../../../test/stencil9/en/README.md) | isotropy of the 9-point creep and curvature, and the reassignment at walls | the grid-direction difference on a hill with σ = 2Δ goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the curvature (+3.3 % to +0.13 % with ℓ = 2 m). The decay in strips agrees with the exact discrete solution to round-off |
-| [test/fluvial](../../../test/fluvial/en/README.md) | dam break and bed change in a closed domain | total solid and co-moving update to round-off |
-| [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/fluvial](../../../test/fluvial/en/README.md) | bed change under a collapsing water mound in a closed domain | sediment volume and co-moving update of z and s_d kept to round-off |
+| [test/bankface](../../../test/bankface/en/README.md) | dam-break flow in a straight channel with dry banks (bed-load cut-off at bank faces and the supply limiter) | the bank ground does not move (z − z0 = 0); sediment volume kept to round-off (also with 0.5 mm of soil, where the supply limiter acts) |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | the inflow total and the total solid in the domain agree to round-off |
+| [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.452 m without feed, 0 with the capacity feed at factor 1 and 0.400 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 0.9971 of the equilibrium concentration |
+| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.3 mm (mean bed change 1.1 mm); the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0018 m with 1; volume kept to round-off in a closed box |
+| [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.076 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
+| [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.006 times |
+| [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |
+| [test/fixation](../../../test/fixation/en/README.md) | growth and decay of the fixation degree and erosion of a bar (f_fixation) | fixation degree agrees with the analytical solution to round-off; in 20 minutes of a flood the bar without fixation loses 6.5 mm on average, while not a single cell of the fixed bar is eroded |
+| [test/taupart](../../../test/taupart/en/README.md) | effective shear stress and resistance partition in uniform flow in a steep channel (f_taupart) | the steady transport through the open boundary within ±0.5 % of the capacity by the formula (h/D84 = 8.6, 4.3, 1.0; Ashida-Michiue and MPM), 0 below the threshold (h/D84 = 0.25) |
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.24 %), outflow by eqs. (31) and (32) (0.02 %), balance of each class (1e-15 to 1e-14 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit (to round-off), balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment agrees with the formula and the given data to round-off, totals conserved in alternating runs |
-| [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
-| [test/wash](../../../test/wash/en/README.md) | rain + dam break hillslope erosion | total solid conserved exactly (difference 0); co-moving update to round-off |
+| [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
+| [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
+| [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
+| [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
+| [test/wetlw](../../../test/wetlw/en/README.md) | lateral spreading of the detached depth (wet_lw) | grid-scale roughness of the erosion depth 0.178 times that without wet_lw, total erosion 1.002 times, total solid conserved |
 | [test/splash](../../../test/splash/en/README.md) | dry erosion on a slope with a break | erosion depth agrees with the analytical form to the printed digit (0.1 mm; checked in every cell); exported volume agrees with the prediction to 5 digits (not checked) |
+| [test/splashlc](../../../test/splashlc/en/README.md) | growth of perturbations with wavelengths 4 m and 20 m on a cliff edge (spl_lc) | with the curvature on the grid the 4 m one grows ×6.91, faster than the 20 m one (×1.97); with ℓ = 2 m the 20 m one grows ×2.59 and the 4 m one shrinks to ×0.67 |
+| [test/splashsat](../../../test/splashsat/en/README.md) | saturated form in a parabolic valley of constant curvature (spl_ksat) | erosion depth agrees with the analytical 0.9 mm to the printed digit (1.2 mm without saturation) |
+| [test/splashstrata](../../../test/splashstrata/en/README.md) | erodibility factors of horizontal strata (spl_strata) | the erosion depth of 3 layers and 5 column classes agrees with the analytical solution to the printed digit; a layer with factor 0 does not erode |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
-| [examples/badland](../../../examples/badland/) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
-| [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution to round-off, quasi-steady cover 4e-4, hump of abrasion 1.3e-4, conservation in a closed box (9 digits with the ledger), the steady slope under a supply at the head within 1.5 % of the quasi-analytic solution with the sediment budget to 4.5e-10 |
+| [examples/badland](../../../examples/badland/en/README.md) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
+| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, and dissolution of talus (f_rockfall) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 26 mm); dissolution of talus agrees with the analytical value to the printed digit |
+| [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | agrees with the analytical solutions with a uniform and a distributed (fn_wthr) rate to round-off, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
+| [test/dissol](../../../test/dissol/en/README.md) | limestone dissolution (water sources 1 to 4, sinks, lateral dissolution, residue, cap, soluble fraction) | ground elevation of 9 configurations agrees with the analytical values to the rounding of the single-precision output (relative 1.2e-6 in configuration E, where the ponding depth changes); a restart continues byte-identically |
+| [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution to the rounding of the single-precision output, quasi-steady cover 4.0e-4, hump of abrasion 1.3e-4, solid, mobile layer and cumulative incision in a closed box agree with the ledgers to the printed digits, steady slope under uplift within 2.2 % of the quasi-analytic solution (within 1.5 % with a supply at the valley head) with the sediment budget closing to the printed digits, τ_b of steep uniform flow 1.0000 to 1.0001 times the balance |
+| [test/dbrock](../../../test/dbrock/en/README.md) | rock erosion by debris flows (rock_kdb) | analytic self-cover solution to round-off; total solid in a closed box kept to round-off and agreeing with the ledger to the printed digits; cumulative incision continues through alternating runs and a restart |
 | [examples/bedrock_cover](../../../examples/bedrock_cover/en/README.md) | cover effect in bedrock channels | steady incision rates of the 3 models within 2.2 % of the theory, constant versus pulsed supply with the same total, initial cover, retreat of a step |
 | [examples/mountain_valley](../../../examples/mountain_valley/en/README.md) | coupled hillslopes and stream of a V-shaped valley | steady hillslopes within 0.15 % of the prediction for the hillslopes alone, stream slope within 0.4 % of the stream-only equation with the hillslope supply added; response to a base-level fall; with pulses of the same mean supply an abrasion-only stream is 1.40 times as steep |
-| [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | agrees with the analytical solutions with a uniform and a distributed (fn_wthr) rate to round-off, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
 
 ## 10. Changes that altered results (for comparing with earlier versions)
 

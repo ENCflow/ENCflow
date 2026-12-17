@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "a436eb38db3b2f8e89a2d345202f63532c697e3917c64319acaef41311a40eb5",
-      "target_sha256": "87589e44a3a56e41d2fdad72e8b0e2d8680c97c7b9509a78a6748fde576eee3d",
-      "reviewer": "Claude (Claude Code session; §1–§5 restructured: seven §3 subsections, the four Exner stages and the boundary faces as lists, the merged fixation text, the shortened debris-flow coupling bullet with its four citations, the three new figures, chapter-figure links, verification values from the READMEs and the 0.09 D<=0 fix, compared paragraph by paragraph against the Japanese master)",
+      "source_sha256": "ab88a5c26e700875e9f81f4182b137c5c64f65316d2395782173cbb11398da7a",
+      "target_sha256": "8cda48b629e1705cc9ebabf2d13c0094b258a128b3fdb75df1916078614ab45a",
+      "reviewer": "Claude (Claude Code session; compared the rewritten §3 links, §6–§9 and the verification table with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
