@@ -632,13 +632,15 @@ arrangement[^iwasa80]. It is kept for comparison with the ENC grid and does
 not support restart, sub-grid channels, internal structures, the
 non-hydrostatic correction or the newer advection schemes.
 Nor does it support the domain mask (when `f_masktype > 0` leaves cells
-outside the domain) or two or more MPI processes; these stop the run at
-initialization. STG decides where to compute from the land cells of the sea
-mask (`fn_sw`) and never reads the domain mask, and it does not exchange
-halos between bands (without the stop it would compute outside the mask or
-lose water at the band boundaries). Operation without a mask on one process
-is checked through the conservation of the continuity equation by
-[test/stg](../../../test/stg/en/README.md).
+outside the domain), seawalls, ponds or two or more MPI processes; these stop
+the run at initialization. STG decides where to compute from the land cells of
+the sea mask (`fn_sw`) and never reads the domain mask, has neither the crest
+of a seawall nor the storage of a pond, and does not exchange halos between
+bands (without the stop it would compute outside the mask, compute as if there
+were no seawall or pond, or lose water at the band boundaries).
+[test/stg](../../../test/stg/en/README.md) checks the operation without a mask
+on one process (the conservation of the continuity equation) and that these
+settings stop the run.
 
 The drag of buildings (§5) has the coefficient $`k\,C_D`$ in STG, twice the
 $`k\,C_D/2`$ of ENC. With the same `cd`, `kk` and `fn_bb`, the building drag is

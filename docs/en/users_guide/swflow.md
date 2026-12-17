@@ -36,7 +36,8 @@ that touch at a corner is explained in [Eight and four neighbours](connectivity.
 elevation are at cell centres (internal arrays D and H). The x-direction flux per unit width M is on east/west faces
 (squares), and the y-direction flux per unit width N is on north/south faces (diamonds). Output cell velocities u, v
 are the mean flux on the two opposing faces divided by cell depth (zero below the threshold depth). Restart, subgrid
-channels and levees, and internal hydraulic structures cannot be used in STG.
+channels and levees, internal hydraulic structures, seawalls, ponds and other features cannot be used in STG
+([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
 
 Panels (a)/(b) are square-cell schematics highlighting the connections and quantity locations associated with the
 central cell. **(c) Adaptive Runge-Kutta decision band.** The explicit candidate flux per unit width is compared with

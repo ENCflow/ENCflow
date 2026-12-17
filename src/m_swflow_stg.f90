@@ -97,6 +97,18 @@ subroutine m_swflow_stg_init(p, g, b, s)
                   //"(no halo exchange between bands); use np = 1 or ENC (f_gridsystem=0)")
   end if
 
+  ! 海岸堤防とため池は STG 非対応(凍結方針 §7・§7.2)。STG の運動量は仮想壁(g%zswall)を見ず、
+  ! ため池の吸収(g%rscap → s%hrs)は ENC の boundary_h にしかないので、止めないと堤防やため池が
+  ! ないのと同じに計算する(黙った劣化)。swall_active は全ランク同値。rscap は帯配布済みだが、
+  ! ここに来るのは nproc = 1 のときだけなので、1 つのランクが窓の全体を持つ
+  if (g%swall_active) then
+    call par_stop("list_geoinfo: seawalls (fn_seawall / seawall0) are not supported " &
+                  //"with STG (f_gridsystem=1)")
+  end if
+  if (any(g%rscap > 0.0)) then
+    call par_stop("list_geoinfo: ponds (fn_rscap) are not supported with STG (f_gridsystem=1)")
+  end if
+
   if (b%ninflow > 0) then
     call par_stop("list_bound_inflow: segment inflow is not supported with STG (f_gridsystem=1)")
   end if
