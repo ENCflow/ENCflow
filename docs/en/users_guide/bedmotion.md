@@ -23,6 +23,20 @@ The time interpolation of the displacement, the fault displacement field,
 the relation to the non-hydrostatic correction and the behaviour contract
 are in [Prescribed bed motion explained](bedmotion_models.md).
 
+**Contents**
+
+1. [Just try it (minimal input)](#1-just-try-it-minimal-input)
+2. [Input conventions (snapshot table and displacement files)](#2-input-conventions-snapshot-table-and-displacement-files)
+3. [Application A: tsunami from a fault (utils/fault2disp)](#3-application-a-tsunami-from-a-fault-utilsfault2disp)
+4. [Application B: coastal uplift and subsidence, and displacement fields of your own](#4-application-b-coastal-uplift-and-subsidence-and-displacement-fields-of-your-own)
+5. [Application C: breaching a resolved levee](#5-application-c-breaching-a-resolved-levee)
+6. [Water body and boundaries (tsunami runs)](#6-water-body-and-boundaries-tsunami-runs)
+7. [Time handling, hydrostatic and non-hydrostatic](#7-time-handling-hydrostatic-and-non-hydrostatic)
+8. [Parameters](#8-parameters)
+9. [Output and monitoring](#9-output-and-monitoring)
+10. [Behaviour contract and interplay with other features](#10-behaviour-contract-and-interplay-with-other-features)
+11. [Tests and examples](#11-tests-and-examples)
+
 ## 1. Just try it (minimal input)
 
 An example that only lifts part of the terrain by 0.5 m in 10 seconds.

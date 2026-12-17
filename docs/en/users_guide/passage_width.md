@@ -35,8 +35,10 @@ the separation of channels running close together), which a one-dimensional
 channel model can specify explicitly, cannot be represented exactly (the
 limits of accuracy in §2 of the [channel models page](channel_models.md)).
 And carrying channels correctly on the raster needs situation-specific
-corrections such as the reassignment of passage widths; as the history in
-§5 shows, their rules have been revised each time a problem was found.
+corrections such as the reassignment of passage widths. The way of measuring
+what counts as blocked is fitted to assumed situations such as banks, walls
+and slopes, so the conveyance is biased in terrain and flows that do not fit
+them (§5 compares the ways of measuring; §7 lists the known biases).
 
 This page summarizes the discussion around the passage-width adjustment for
 users -- why the adjustment is
@@ -55,6 +57,20 @@ The master records of the design and verification are developer.md (§18,
 §68.8 to §68.44, §84.7, §89.4) and [docs/opening_plan.md](../../opening_plan.md)
 (both in Japanese). The page is for intermediate to advanced users and
 developers; if you compute with the defaults, §1 and §8 are enough.
+
+**Contents**
+
+1. [Key points](#1-key-points)
+2. [Virtual passage widths in eight directions](#2-virtual-passage-widths-in-eight-directions)
+3. [When a direction is blocked -- why the adjustment is needed](#3-when-a-direction-is-blocked----why-the-adjustment-is-needed)
+4. [Reassignment -- handing blocked shares back to open directions](#4-reassignment----handing-blocked-shares-back-to-open-directions)
+5. [How to measure "blocked" -- 2 and 3](#5-how-to-measure-blocked----2-and-3)
+6. [What the adjustment means -- the view of effective resolution](#6-what-the-adjustment-means----the-view-of-effective-resolution)
+7. [Limits and known biases of the adjustment](#7-limits-and-known-biases-of-the-adjustment)
+8. [Choosing and checking](#8-choosing-and-checking)
+9. [Related parameters](#9-related-parameters)
+10. [Verification cases](#10-verification-cases)
+11. [Changes that altered results (for comparing with earlier versions)](#11-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 <a id="summary"></a>
 

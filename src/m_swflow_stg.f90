@@ -70,6 +70,14 @@ subroutine m_swflow_stg_init(p, g, b, s)
                   //"with STG (f_gridsystem=1)")
   end if
 
+  ! ENC の設定(fn_enc の &list_enc)は STG 非対応(凍結方針 §7・§7.3)。&list_enc は ENC の init だけが
+  ! 読むので、STG では非静水圧補正(f_nonhydrostatic)などを書いても黙って効かない(黙った劣化)。
+  ! 指定があれば止める(fn_enc は namelist から決まり、全ランク同値)
+  if (len_trim(p%fn_enc) > 0) then
+    call par_stop("list_sysparam: ENC settings (fn_enc / &list_enc) are not supported " &
+                  //"with STG (f_gridsystem=1); remove fn_enc to run STG")
+  end if
+
   ! 辺境界条件は STG 非対応(凍結方針 §7)。既定(全辺不透過)以外は停止
   if (any(b%edge%btype /= e_bc_wall)) then
     call par_stop("list_bound_edge: edge boundary conditions are not supported " &
@@ -95,6 +103,18 @@ subroutine m_swflow_stg_init(p, g, b, s)
   if (nproc > 1) then
     call par_stop("main: STG (f_gridsystem=1) runs with one MPI process only " &
                   //"(no halo exchange between bands); use np = 1 or ENC (f_gridsystem=0)")
+  end if
+
+  ! 海岸堤防とため池は STG 非対応(凍結方針 §7・§7.2)。STG の運動量は仮想壁(g%zswall)を見ず、
+  ! ため池の吸収(g%rscap → s%hrs)は ENC の boundary_h にしかないので、止めないと堤防やため池が
+  ! ないのと同じに計算する(黙った劣化)。swall_active は全ランク同値。rscap は帯配布済みだが、
+  ! ここに来るのは nproc = 1 のときだけなので、1 つのランクが窓の全体を持つ
+  if (g%swall_active) then
+    call par_stop("list_geoinfo: seawalls (fn_seawall / seawall0) are not supported " &
+                  //"with STG (f_gridsystem=1)")
+  end if
+  if (any(g%rscap > 0.0)) then
+    call par_stop("list_geoinfo: ponds (fn_rscap) are not supported with STG (f_gridsystem=1)")
   end if
 
   if (b%ninflow > 0) then

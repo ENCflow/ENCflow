@@ -19,6 +19,16 @@ below a drop forms 50 to 112 m (1 to 2 cells) upstream of theory even in the str
 the main stream enters straight, 0 combined with `f_advection_lateral = 0` on the lateral faces keeps oscillating with a
 range of 0.45 to 1.47 m under a constant inflow (1 and 2 are steady).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: profiles of the brink channel and of the channel with a pond below the drop, plans of the diagonal shifts](figs/setup.webp)

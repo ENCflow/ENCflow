@@ -20,6 +20,17 @@ model, the meaning of each column on the screen, and how parameter files are wri
 the case directory `tutorials/chichibu`; run the English parameter files from there as
 `./encflow en/param_step1.txt` and so on.
 
+**Contents**
+
+- [A look at the data](#a-look-at-the-data)
+- [Step 1: Minimal configuration with real terrain data](#step-1-minimal-configuration-with-real-terrain-data)
+- [Step 2: GeoTIFF input/output and representing the channel](#step-2-geotiff-inputoutput-and-representing-the-channel)
+- [Step 3: Measurement and distributed output](#step-3-measurement-and-distributed-output)
+- [Step 4: Rainfall interception and subsurface infiltration](#step-4-rainfall-interception-and-subsurface-infiltration)
+- [Step 5: Boundary condition at the catchment outlet](#step-5-boundary-condition-at-the-catchment-outlet)
+- [Step 6: 3D visualization with ParaView](#step-6-3d-visualization-with-paraview)
+- [Closing remarks](#closing-remarks)
+
 ## A look at the data
 
 `data_chichibu/` (relative to the case directory) contains the following data. Each divides the map into small

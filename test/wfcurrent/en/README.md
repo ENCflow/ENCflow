@@ -16,6 +16,16 @@ the breaker line), and the slope of the set-up in the surf zone is 0.95 to 0.99 
 longshore current agrees with the per-cell closed form within 0.87 % of the maximum velocity on the uniform depth and
 within 2.8 to 2.9 % on the beach, and the ratio of the integral momentum balance is 0.9863 to 1.0055.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-shore section and the grid rotated by 90°](figs/setup.webp)

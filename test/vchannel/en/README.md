@@ -16,6 +16,16 @@ All 14 runs satisfy the criteria. The 4-neighbour and frictionless runs agree wi
 8-neighbour (default) runs give 0.84–0.97 times the exact discharge, and the spread over orientations is largest for
 the Voellmy law with the defaults (7.7 %) and smallest for water (2.0 %).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the three orientations, cross-section, long section, exact solution at the thalweg](figs/setup.webp)

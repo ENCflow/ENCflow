@@ -20,6 +20,19 @@ with theoretical values derived from the model's own equations.
 
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of any particular dam.
 
+**Contents**
+
+- [What happens in real reservoirs](#what-happens-in-real-reservoirs)
+- [Mechanisms needed](#mechanisms-needed)
+- [Geometry and settings](#geometry-and-settings)
+- [How 20 years of deposits build up (base case)](#how-20-years-of-deposits-build-up-base-case)
+- [Loss of capacity, and the effect of the operating level and of fines](#loss-of-capacity-and-the-effect-of-the-operating-level-and-of-fines)
+- [Trap efficiency of the turbidity and settling theory](#trap-efficiency-of-the-turbidity-and-settling-theory)
+- [Check of the grid spacing](#check-of-the-grid-spacing)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
+- [Cases](#cases)
+- [How to run](#how-to-run)
+
 ## What happens in real reservoirs
 
 - **How the sediment sorts**: of the sediment carried by floods, coarse material such as gravel deposits in the upstream

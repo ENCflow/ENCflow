@@ -16,6 +16,16 @@ The residual of the total solids is 1.9e-14 to 5.3e-13 m·cell in the 5 of the 6
 3.9e-7 m·cell in gw (tolerance 1e-5). The sums without the building-porosity weight are off by 0.0001 to 1.9 m·cell, so
 the checks detect a missing porosity conversion.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the building porosity and long section of the slope with a slope break](figs/setup.webp)

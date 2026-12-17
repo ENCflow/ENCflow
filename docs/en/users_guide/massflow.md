@@ -20,6 +20,17 @@ docs/landslide_tsunami_plan.md. The graphs of the Voellmy steady speed and the i
 factor and the figure of the moving bed layer are in the sections of the chapter; this page has the figures of
 the single-layer mixture and its exchange and of the behaviour of the resistance laws.
 
+**Contents**
+
+1. [Single-layer mixture model](#1-single-layer-mixture-model)
+2. [Resistance laws (f_dbres)](#2-resistance-laws-f_dbres)
+3. [Erosion and deposition laws (f_dbed)](#3-erosion-and-deposition-laws-f_dbed)
+4. [Triggering](#4-triggering)
+5. [Moving bed layer (f_bedslide)](#5-moving-bed-layer-f_bedslide)
+6. [Parameters and the basis of their defaults](#6-parameters-and-the-basis-of-their-defaults)
+7. [Verification cases](#7-verification-cases)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Single-layer mixture model
 
 A debris flow is a **single-layer mixture** of the surface water $`h`$ and

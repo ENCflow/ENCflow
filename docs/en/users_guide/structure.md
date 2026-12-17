@@ -10,6 +10,19 @@ namelist group per type (absence of a group = no structures of that
 type). The discharge formulas and the basis of the coefficients are in
 [the hydraulics of structures and boundaries](hydraulics.md).
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Drainage pumps (&list_struct_pump)](#drainage-pumps-list_struct_pump)
+- [Culverts (&list_struct_culvert)](#culverts-list_struct_culvert)
+- [Diversions (&list_struct_diversion)](#diversions-list_struct_diversion)
+- [Dams and lakes (&list_struct_dam)](#dams-and-lakes-list_struct_dam)
+- [Joining several floors (underground malls and parking garages)](#joining-several-floors-underground-malls-and-parking-garages)
+- [Rivers crossing at different levels (inverted siphons, aqueducts)](#rivers-crossing-at-different-levels-inverted-siphons-aqueducts)
+- [Output and monitoring](#output-and-monitoring)
+- [Format samples](#format-samples)
+- [Tests and examples](#tests-and-examples)
+
 The four types share a common skeleton: **two cell sets (intake side ->
 outlet side or out of the domain) + a hydraulic rule Q (a function of a
 reference value) + mass-conservative transfer**. Every step the

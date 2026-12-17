@@ -14,6 +14,16 @@ After 60 s (600 updates) the apex comes down from 3.00 m to 2.083 m, and the lar
 stays within 1.7e-8 above tan30° (the criterion allows 1e-4). The apex of the continuous 30° cone with the same volume
 is 2.080 m.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: domain, initial ground level near the apex, section through the apex and the avalanching rule](figs/setup.webp)

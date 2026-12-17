@@ -19,6 +19,16 @@ valley floor after 2 hours, in the stretch without the inlet and the downstream 
 and 0.03 m on the downstream side even with the split along the edge water fluxes. The closed box conserves the sediment
 volume to a relative 4.2e-13.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: channel with uniform flow, steep valley, valley cross-section and closed box](figs/setup.webp)

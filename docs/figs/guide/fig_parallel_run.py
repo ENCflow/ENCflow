@@ -3,7 +3,7 @@
 Rebuild from the repository root:
     python3 docs/figs/make_guide_figs.py parallel_run
 
-Sources of the cases and numbers (developer.md §152.5 and §35.38):
+Sources of the cases and numbers (developer.md §152.5 and §35.42):
   Open MPI 4.1.6 with --report-bindings: np <= 2 binds each rank to one core; np = 3 and 4 are
   reported as not bound (socket binding on a one-socket machine). MPICH 4.2 (Hydra): no binding by
   default (taskset). Timings on a 4-core machine: test/fluvroute uni0 (9 x 60 cells) and test/wave

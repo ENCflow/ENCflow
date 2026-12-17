@@ -17,6 +17,16 @@ single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 mÂ
 CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
 surf zone, and the total sediment in a closed basin is conserved to 8.3e-14 of the total.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Layout: plan and section of the beach, plans of the stirring and bed load configurations](figs/setup.webp)

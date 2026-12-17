@@ -17,6 +17,16 @@ depth-dependent creep (`creep_hstar`), where only the soil moves, the bedrock su
 conserved and the soil thickness never goes negative. Nothing is compared with a reference; the analytical solution and
 conservation laws decide.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, section through the centre row, depth-dependent creep, configurations](figs/setup.webp)

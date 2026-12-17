@@ -13,6 +13,19 @@ near the breach. It compares this with the levee holding, with the breach coming
 later, and with a secondary levee on the landside. The values are schematic, chosen to make
 the phenomena easy to see; the example does not reproduce any particular breach.
 
+**Contents**
+
+- [What happens in a real levee breach](#what-happens-in-a-real-levee-breach)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+- [Using make_breach.py (for your own case)](#using-make_breachpy-for-your-own-case)
+- [Supplement: comparison with a breach on a virtual wall](#supplement-comparison-with-a-breach-on-a-virtual-wall)
+
 ## What happens in a real levee breach
 
 - **Most failures start from overtopping**: in Typhoon Hagibis (2019), levees failed at 142

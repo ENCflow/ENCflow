@@ -18,6 +18,16 @@ closed domain is kept to within relative 3.2e-14 in C4 and decreases by only 2.7
 consistency clamp). The salt layer of A becomes uniform at the analytical value 10/21 m in 600 s, but Log.txt, which the
 regression compares, has no salt-water column, so the final state of the salt layer is not judged automatically.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans and sections of the nine configurations](figs/setup.webp)

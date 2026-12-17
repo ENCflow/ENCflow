@@ -16,6 +16,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   「とりあえず動かしてみる」には最小限の入力があります。
 - **詳説ページ**: 理論や式、既定値の根拠、細かい設定を説明します。
   目次で各章の「▸解説」を開くと、「…の解説」などのページが並んでいます。
+  初めての人向けの入門のページには「(入門)」を、中級〜上級の利用者向けのページには「(中級〜上級)」を添えています。
 
 検証の内容と実行の手順は [test の一覧](../test/README.md) に、現象ごとの設定例は
 [examples の一覧](../examples/README.md) にあります。各章からも、関係する検証ケースや例題へリンクしています。
@@ -32,87 +33,87 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [やりたいことから引く](#やりたいことから引く)
 
 **第II部 横断機能**
-- [時刻の管理](users_guide/time.md) — 時間軸・時間刻み・出力間隔・暦 <details><summary>解説(2 件)</summary>
-  - [クーラン数と時間刻みの決め方](users_guide/courant.md) — 数値計算が初めての人向けの入門: 格子と刻み・クーラン数・流速と波速・陽解法と陰解法・Cn_max の読み方・dt を見積もる手順(時刻の管理の入門)
-  - [時間刻みの設計方針](users_guide/timestep_policy.md) — 陽解法主体と固定刻みの理由・可変刻みとサブサイクルとの関係・方程式の精度と現象の再現の区別(時刻の管理の補足。中級〜上級)
+- [時刻の管理](users_guide/time.md) — 時間軸・時間刻み・出力間隔・暦・周期強制・時間の圧縮 <details><summary>解説(2 件)</summary>
+  - [クーラン数と時間刻みの決め方](users_guide/courant.md) — 格子と刻み・クーラン数・流速と波速・陽解法と陰解法・Cn_max の読み方・dt を決める手順(入門)
+  - [時間刻みの設計方針](users_guide/timestep_policy.md) — 陽解法主体と固定刻みの理由・可変刻みとサブサイクルとの関係・方程式の精度と現象の再現の区別(中級〜上級)
   </details>
 - [座標系の管理](users_guide/coordinates.md) — 絶対座標とローカル座標・EPSG・経緯度格子
-- [入出力の形式](users_guide/io.md) — 出力先とファイル名・テキスト/bil/GeoTIFF・出力ファイル体系
+- [入出力の形式](users_guide/io.md) — 出力先とファイル名・テキスト/bil/GeoTIFF・出力ファイル体系・画面とログの表示列
 - [ユーザールーチンの作り方](users_guide/user_routines.md) — 地形・初期条件をコードで与える(手順・添字の契約・落とし穴)
 - [中断と再開](users_guide/restart.md) — 状態保存・時刻継続・初期条件としての利用
 - [ネスティング(多段格子)](users_guide/nest.md)(fn_nest、&list_nest)— 親格子の中の子格子を同時に解く(多段・双方向・Flather 放射・非静水圧の帯) <details><summary>解説(1 件)</summary>
-  - [ネスティングの解説](users_guide/nest_models.md) — 時間補間・境界帯の方式・Flather 条件・スポンジ・子→親の置換と保存修正の定式と既定値の根拠(ネスティングの補足)
+  - [ネスティングの解説](users_guide/nest_models.md) — 時間補間・境界帯の方式・非静水圧の子格子・Flather 放射・スポンジ・子→親の置換と保存修正
   </details>
-- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性 <details><summary>解説(1 件)</summary>
-  - [ランク数・スレッド数とコアの割り当て](users_guide/parallel_run.md) — mpirun やジョブスクリプトで実行するときの、ランク数 × スレッド数とコア数の規則・OMP_NUM_THREADS を設定しないときのスレッド数とコアへの固定(Open MPI・MPICH の既定)・スレッドが多すぎると止まったように遅くなるわけ・症状から原因を見分ける手順・設定の例(並列実行の補足)
+- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性・実数精度 <details><summary>解説(1 件)</summary>
+  - [ランク数・スレッド数とコアの割り当て](users_guide/parallel_run.md) — ランク数 × スレッド数とコア数の規則・既定のスレッド数とコアへの固定・多すぎるときの遅れ・症状からの見分け方・設定の例
   </details>
-- [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態を取り出し、降水・粗度などを外から与える(CSDMS BMI 2.0。bmi/ で別にビルドするオプション機能)
+- [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態と入力をやり取りする(BMI 2.0。別ビルド)
 
 **第III部 機能別リファレンス**
-- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 方式選択・適応的ルンゲクッタ・数値定数 <details><summary>解説(12 件)</summary>
-  - [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md) — 流れの計算が初めての人向けの入門: 連続式と運動方程式・各項(局所項・移流項・圧力項・重力項・摩擦項)の名前と意味・常流と射流・力学波/局所慣性/拡散波/運動波の違いと使われる現象・ENCflow が力学波を既定にする理由・静水圧近似の限界・サンブナン式や不定流の式との対応(浅水流計算の入門)
-  - [8 近傍と 4 近傍](users_guide/connectivity.md) — すべての人向けの入門: 4 近傍・8 近傍と 4 連結・8 連結の意味・4 近傍の計算で格子に斜めの谷にできる疑似窪地(4 近傍窪地)とその大きさ・辺で接するセルとしか水をやり取りしないという根本の原因(三角形・六角形の格子との比較)とほかのモデルの対処・ENC 格子が角で接するセルとも水をやり取りすること・その裏返しと限界(浅水流計算の入門)
-  - [ENC 格子と時間積分の解説](users_guide/encgrid.md) — 8 方向格子の通過幅・連続式・セル流速の再構成・圧力/摩擦/抗力項・適応的ルンゲクッタ・クーラン数・パラメータと既定値の根拠(浅水流計算の補足)
-  - [斜めの配分比 d の決め方](users_guide/diagratio.md) — 8 方向の通過幅の配り方 d が変えるもの(1 セル幅の河道・管路の通水能・誤差の向きの偏り・時間刻みの上限・横断の数値拡散)と基準ごとの最適値・過程ごとの値と推奨(浅水流・掃流砂・斜面クリープ・曲率・地下水・管路層・氷河と溶岩流)(補足。中級〜上級)
-  - [通過幅の調整](users_guide/passage_width.md) — 8 方向の通過幅が塞がれた所での振り替え・塞がりの測り方と f_opening_dynamic の既定が 3 になるまでの経緯・調整の自由度を実質的な解像度として捉える見方と限界(浅水流計算の補足。中級〜上級)
-  - [急勾配の重力補正の解説](users_guide/steep_slope.md) — 有効重力 g cos²θ と、斜面に沿う摩擦・流砂のせん断(f_gravity_correction。既定 2)の定式化・どの辺でどの勾配を使うか・検証・既往の文献とモデルとの比較・できないことと精度の限界(浅水流計算の補足。中級〜上級)
-  - [移流項のスキーム](users_guide/advection.md) — 方程式・運動量保存形の検査体積・ステンシル・限定器(浅水流計算の補足)
-  - [1 セル幅の河道と移流項の風上供給元](users_guide/advection_donor.md) — f_advection_donor(既定 4。その土台の 3)が切り分ける現実の減速と人工的な減速・屈曲部のセルの配置・秩父の流域での 0 と 3 の違い・検証の方法・限界(移流項のスキームの補足)
-  - [高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md) — f_dry_head_cap(既定 4)が防ぐもの・選択肢 1・2・3・4 の違い・3 の式(入ってくる流れの速度水頭)と既定の 4 の上限(セルの平均流速)・限界・以前の結果の再現(移流項のスキームの補足)
-  - [斜めエッジの流束による数値拡散](users_guide/diagonal_diffusion.md) — 8 方向のリンクが横断方向にならすしくみと大きさ・スカラー輸送(リンクごとの MUSCL)と運動量(側方面の 1 次風上・斜め副格子・側方面の流束の整合)での影響と対策・2 リンク分解・場合別の使い分け(浅水流計算の補足。中級〜上級)
-  - [非静水圧補正の解説](users_guide/nonhydrostatic.md) — 1 層モデルの方程式・射影アルゴリズム・活性集合・砕波・動く底面・参考にした他モデル(浅水流計算の補足)
-  - [拡散項の解説](users_guide/diffusion.md) — 渦動粘性モデル(定数・ゼロ方程式)・9 点ラプラシアン・安定条件(浅水流計算の補足)
+- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 格子と基礎式の選択・数値定数・適応的ルンゲクッタ・フラックスと安定化・移流項と拡散項・非静水圧補正 <details><summary>解説(12 件)</summary>
+  - [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md) — 浅水方程式の各項・常流と射流・力学波/拡散波/運動波の使い分け・力学波を既定にする理由・静水圧近似の限界(入門)
+  - [8 近傍と 4 近傍](users_guide/connectivity.md) — 4 近傍と 8 近傍・4 近傍の計算が斜めの谷に作る疑似窪地とその原因・角で接するセルとのやり取りと限界(入門)
+  - [ENC 格子と時間積分の解説](users_guide/encgrid.md) — 8 方向格子の通過幅・連続式・セル流速の再構成・圧力/摩擦/抗力項・適応的ルンゲクッタ・時間中心・クーラン数
+  - [斜めの配分比 d の決め方](users_guide/diagratio.md) — d が変える通水能・誤差の向き・時間刻みの上限・横断の数値拡散・基準ごとの最適値・過程ごとの推奨値(中級〜上級)
+  - [通過幅の調整](users_guide/passage_width.md) — 塞がれた方向の通過幅の振り替え・塞がりの測り方・実質的な解像度という見方・既知の偏り(中級〜上級)
+  - [急勾配の重力補正の解説](users_guide/steep_slope.md) — 有効重力 g cos²θ・斜面に沿う摩擦と流砂のせん断・辺ごとの勾配の使い方・既往研究との比較(中級〜上級)
+  - [移流項のスキーム](users_guide/advection.md) — 既定の計算の要点・運動量保存形の検査体積・ステンシルと限定器・スキームの使い分け・スカラー輸送
+  - [1 セル幅の河道と移流項の風上供給元](users_guide/advection_donor.md) — 現実の減速と人工的な減速・乾湿の切り替わりの跳ね・薄い供給元を中立に扱う規則・秩父の流域での違い
+  - [高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md) — 高い地盤へ向かうエッジ水深をエネルギー頭で抑える理由・選択肢の違い・入ってくる流れの速度水頭とその上限・限界
+  - [斜めエッジの流束による数値拡散](users_guide/diagonal_diffusion.md) — 斜めのリンクによる横断方向の数値拡散の大きさ・スカラー輸送と運動量での影響と対策・場合別の使い分け(中級〜上級)
+  - [非静水圧補正の解説](users_guide/nonhydrostatic.md) — 周波数分散・1 層モデルの方程式・射影アルゴリズム・活性集合・砕波・動く底面・参考にした他モデル
+  - [拡散項の解説](users_guide/diffusion.md) — 渦動粘性モデル(定数・ゼロ方程式)・9 点ラプラシアン・安定条件・砕波域の渦粘性との共用
   </details>
-- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・海岸堤防
-- [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填
+- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・家屋群の抵抗・ため池・土層・海岸堤防
+- [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
 - [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界・ソース・水位規定・区間流入
-- [潮位・海面](users_guide/tide.md)(&list_tide)— 高潮・上げ潮浸水・排水
-- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・防波堤の陰、波によるセットアップ・沿岸流、流れによる波の変化、波による漂砂と遡上域の輸送(位相平均・代表周期・方向ビン) <details><summary>解説(1 件)</summary>
-  - [沿岸の波浪場の解説](users_guide/wavefield_models.md) — 作用量平衡と 2 リンク分解の風上法・砕波と摩擦・放射応力とローラー・GLM・ドップラー効果と阻止・攪拌と輸送速度・遡上域の経験式の式と既定値の根拠、参考にした他モデルと ENCflow 独自の部分(沿岸の波浪場の補足)
+- [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
+- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(1 件)</summary>
+  - [沿岸の波浪場の解説](users_guide/wavefield_models.md) — 作用量平衡と 2 リンク分解の風上法・屈折・砕波と摩擦・放射応力とローラー・流れによる波の変化・漂砂と遡上域・独自の部分
   </details>
-- [内部水理構造物](users_guide/structure.md)(&list_struct_pump/culvert/diversion/dam)— ポンプ・カルバート・分水・ダム・湖沼 <details><summary>解説(1 件)</summary>
-  - [構造物と境界の水理則の解説](users_guide/hydraulics.md) — 本間公式・カルバートの 3 レジーム・ダム運転則・自由流出と放射境界・区間流入の配分の式と係数の根拠(構造物・境界条件・河道の補足)
+- [内部水理構造物](users_guide/structure.md)(&list_struct_pump/culvert/diversion/dam)— ポンプ・カルバート・分水・ダム・湖沼・地下街などの複数の階・川の立体交差 <details><summary>解説(1 件)</summary>
+  - [構造物と境界の水理則の解説](users_guide/hydraulics.md) — 本間の堰公式・カルバートの 3 レジーム・ポンプと分水・ダムの運転則・辺境界(自由流出・放射・区間流入)
   </details>
-- [河道](users_guide/channel.md)(&list_channel)— 堤防・河道幅・断面形・破堤 <details><summary>解説(1 件)</summary>
-  - [河道の解説](users_guide/channel_models.md) — 仮想壁面の天端と開口補正・サブグリッド幅の平面積率・断面形 σ の矩形換算水深・破堤の天端と既定値の根拠(河道の補足)
+- [河道](users_guide/channel.md)(&list_channel)— 堤防・河道幅・河道マスクの作り方・断面形・破堤 <details><summary>解説(1 件)</summary>
+  - [河道の解説](users_guide/channel_models.md) — 仮想壁面の天端と開口補正・サブグリッド幅の平面積率・断面形 σ の矩形換算水深・破堤の天端
   </details>
 - [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
-  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・標高補正・Hamon/Thornthwaite の PET・度日法の式と既定値の根拠(降雨・気象の補足)
+  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・度日法の積雪融雪
   </details>
-- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網) <details><summary>解説(1 件)</summary>
-  - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土の式と既定値の根拠(地下水の補足)
+- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換 <details><summary>解説(1 件)</summary>
+  - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能
   </details>
-- [淡塩2層](users_guide/salt.md)(&list_salt)— 塩水くさび・海水浸入・淡水レンズ(鋭利界面近似) <details><summary>解説(1 件)</summary>
-  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面と Ghyben–Herzberg の関係・合計と内数の塩水層・地表の移流と底層重力流・地下の塩水 zone と浮力の項・海側境界・地表と地下のやり取り・湛水の塩水層の重さ・構造物の転送・精度と限界・結果が変わった変更(淡塩2層の補足)
+- [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・止水壁 <details><summary>解説(1 件)</summary>
+  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
   </details>
-- [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— 掃流砂・浮遊砂・斜面浸食・土石流・長期地形発達・蛇行河道の発達(側岸侵食・定着・頸部短絡) <details><summary>解説(3 件)</summary>
-  - [土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md) — クリープ・流砂量式・Exner・浮遊砂の E-D・斜面浸食・乾式侵食・崩落と崖錐の規則・沿岸漂砂・風化隆起・MORFAC の式と既定値の根拠(土砂・地形変化の補足)
-  - [土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md) — 単層混合体・5 つの抵抗則・侵食堆積則・曲率項・安全率・動く底層の式と参考にした他モデル(土砂・地形変化の補足)
+- [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— クリープ・掃流砂と蛇行・浮遊砂・斜面浸食・土石流・崩落・動く底層・沿岸漂砂・風化隆起・岩盤下刻・溶食 <details><summary>解説(3 件)</summary>
+  - [土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md) — クリープ・掃流砂と混合粒径・沿岸漂砂・浮遊砂・斜面浸食・乾式侵食・崩落と崖錐・風化と隆起・溶食・岩盤下刻・MORFAC
+  - [土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md) — 単層混合体・抵抗則・侵食堆積則・発生条件と安全率・動く底層・曲率項・参考にした他モデル
   - [土砂・地形変化の適用例](users_guide/geomorph_applications.md) — 津波堆積物・河口デルタ・火山流動・ラハール・雪崩・砂防施設・天然ダムの組み方
   </details>
 - [流木](users_guide/driftwood.md)(&list_driftwood)— 流木化(水理的流失・侵食連行)・輸送・堆積、構造物での捕捉と集積による堰上げ(ラスタ場の概算) <details><summary>解説(1 件)</summary>
-  - [流木モデルの解説](users_guide/driftwood_models.md) — 3 台帳の移送則・喫水・面積基準と材積収支・実務値の出典・既定値の根拠、構造物での捕捉の規則と集積の抵抗(流木の補足)
+  - [流木モデルの解説](users_guide/driftwood_models.md) — 3 台帳の移送則・喫水・面積基準と材積収支・実務値の出典・構造物での捕捉と集積の抵抗
   </details>
 - [家屋破壊・瓦礫](users_guide/bldgdebris.md)(&list_bldgdebris)— 氾濫流・流木による木造家屋の破壊・瓦礫の輸送・堆積・空隙率への帰還(ラスタ場の概算) <details><summary>解説(1 件)</summary>
-  - [家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md) — 破壊判定量とランプ・破壊レート・空隙率への帰還・材積収支・閾値の文献対応と既定値の根拠(家屋破壊・瓦礫の補足)
+  - [家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md) — 破壊判定量とランプ・破壊レート・空隙率への帰還・材積収支・閾値の文献対応
   </details>
-- [氷河](users_guide/glacier.md)(&list_glacier)— 涵養・融解・氷体流動・氷河侵食・雪崩再配分
-- [溶岩流](users_guide/lavaflow.md)(&list_lavaflow)— 噴火口からの湧き出し・Bingham 粘性流動・停止・固化(溶岩原の地形化)・温度(冷えて止まる流れ)
+- [氷河](users_guide/glacier.md)(&list_glacier)— 涵養・融解・氷体流動・底面滑動と氷河侵食・雪崩再配分
+- [溶岩流](users_guide/lavaflow.md)(&list_lavaflow)— 噴火口からの湧き出し・Bingham 粘性流動・停止と固化(地形化)・冷えて止まる流れ(温度)
 - [規定底面運動](users_guide/bedmotion.md)(&list_bedmotion)— 地盤変位の時刻歴で z を強制(断層津波の発生・沿岸の隆起沈降・解像堤防の破堤) <details><summary>解説(1 件)</summary>
-  - [規定底面運動の解説](users_guide/bedmotion_models.md) — 変位の時間補間・断層変位場と初期水面・非静水圧との関係・再開と MPI の契約(規定底面運動の補足)
+  - [規定底面運動の解説](users_guide/bedmotion_models.md) — 変位の時間補間・断層変位場と初期水面・非静水圧との関係・再開と MPI の契約
   </details>
-- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・輸送・減衰・洗い出し・Kd 二相分配・地下水経由・貯水池 <details><summary>解説(1 件)</summary>
-  - [水質モデルの解説](users_guide/wq_models.md) — 減衰・沈降・Kd 分配・浸透同伴と地下輸送・蓄積洗い出し・貯水池・下水噴出の式と代表値の出典(水質の補足)
+- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・減衰・沈降・水平混合・蒸発濃縮・Kd 二相分配・地下水経由・貯水池・洗い出し・下水噴出 <details><summary>解説(1 件)</summary>
+  - [水質モデルの解説](users_guide/wq_models.md) — 一次減衰・沈降と Kd 二相分配・浸透同伴と地下輸送・蓄積と洗い出し・貯水池と下水噴出・水平の混合・蒸発濃縮と析出溶解
   </details>
 - [土壌雨量指数](users_guide/swi.md)(&list_swi)— 土砂災害警戒の実務指標(気象庁3段タンク。専用ラン)
-- [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出応答を共有参照柱の 1 次元 Richards 式から求める(谷 2023 の VZ モデル。区画の直接排水を出口セルへ)
-- [貯留関数法の区画流出](users_guide/sfm.md)(&list_sfm / &list_sfm_zone)— 区画ごとのタンク S = K·q^P(木村 1961)で降雨流出を求める(出口・基底流は VZ と同じ。VZ と区画を分けて併用可)
-- [水田貯留と田んぼダム](users_guide/paddy.md)(&list_paddy)— 水田の貯留と落水口の装置則(水位調整板・機能分離型・機能一体型)をセルの水田面積率のタンク、または 5〜10 m の格子で解像した区画(畦畔の仮想壁面と落水口)で表し、取組率による流出の違いを見る
-- [計測](users_guide/record.md)(&list_record)— プローブ・フラックス測線
-- [用途集](users_guide/usecases.md)— 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
+- [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出を共有参照柱の 1 次元 Richards 式で求める(谷 2023)
+- [貯留関数法の区画流出](users_guide/sfm.md)(&list_sfm / &list_sfm_zone)— 区画ごとのタンク S = K·q^P で降雨流出を求める(木村 1961。VZ と併用可)
+- [水田貯留と田んぼダム](users_guide/paddy.md)(&list_paddy)— 水田の貯留と落水口の装置則・面積率のタンクと区画の解像・取組率による流出の違い
+- [計測](users_guide/record.md)(&list_record)— プローブ・フラックス測線・集計サマリ・分布データからの事後計測
+- [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 893 パラメータの名前→章の逆引き
+- [全パラメータ索引](users_guide/params_index.md) — 全 893 パラメータの名前から章を引く
 
 ---
 

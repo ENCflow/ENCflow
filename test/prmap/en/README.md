@@ -21,6 +21,16 @@ The largest relative difference of S over the 12 configurations is 2.0e−11 or 
 shown in Log.txt. That is 10 orders of magnitude away from the difference a mix-up of units would give (×24, ×60 or the
 inverse; a relative difference of 0.96 or more). All 73 items of the check pass.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: rainfall intensity per configuration, plan, time axis, steps at a frame boundary](figs/setup.webp)

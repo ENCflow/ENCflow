@@ -2,8 +2,9 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                     [testfigs] [math] [dates] [deps] [omp]              (省略時はすべて)
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
+                                     [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
+                                     (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -26,6 +27,16 @@ guide: docs/tutorial.md(英語版 docs/en/tutorial.md)の「分野(章ページ)
   docs/users_guide.md(英語版)の目次(最初の水平線まで)で章の下に字下げして並ぶ詳説ページと照合する。
   1. 目次の詳説ページが表に 1 回ずつあり、表の詳説ページが目次にある
   2. 表の行の左の列に、その詳説ページの目次での親の章がある
+toc: ユーザーガイド(docs/users_guide.md と英語版)の目次(見出し「## 目次」・"## Table of contents" から最初の水平線まで)の
+  各行の説明を調べる(章の行は章で設定できる機能・扱う現象を、解説の行はページの主な話題を短く並べ、古くなる値や経緯を
+  書かない規約。developer.md §35.38)。第I部の節へのリンク(#…)の行は調べない。
+  1. リンクの後(namelist などの括弧があればその後)に、区切りの — と説明がある(英語版も -- や - を使わない)
+  2. 説明の見える字数(リンクは表示の文字だけ)が上限 TOC_LIMITS 以下(章の行と、字下げした解説の行で別。英語版は約 3.5 倍)
+  3. 入門と中級〜上級の印は、解説の行の末尾の「(入門)」「(中級〜上級)」(英語版 "(primer)"・"(intermediate to
+     advanced)")だけ。親の章名を添えた「(…の補足)」や、章の行の印は誤り(TOC_MARK_WORDS の語を印の外に書かない)
+  4. 既定値・件数・経緯・「結果が変わった変更」・「既定値の根拠」を書かない(TOC_BANNED の形。値は各ページ、変遷は
+     各章の表、根拠はどの解説ページにもある)。件数は、全パラメータ索引の行の「全 N パラメータ」だけを書く
+     (TOC_CHECKED_COUNT。tools/params_index/check.py が索引の行数と照合するので古くならない。§35.1)
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
   VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
   `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
@@ -103,6 +114,23 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
      OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
      いたら報告する)
   手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
+pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
+  (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
+  検証ケース・チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の
+  英語版。一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md
+  §174)。
+  目次に載せるのは ## の見出しのうち PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上ある
+  ページを調べる。
+  1. 最初の ## の見出しより前に、PAGETOC_LABEL の行(「**目次**」、英語版は「**Contents**」)が 1 つだけある
+  2. その次の行が空行で、続く空行までの行が、ページの ## の見出しを順に 1 行ずつ並べたもの: 番号付きの見出し
+     「## N. 文」は「N. [文](#id)」、番号のない見出しは「- [文](#id)」(id は GitHub が見出しに付ける形)
+  違うときは、最初に違う行に、あるべき行を示す。目次の位置(導入の段落の後、例・図・表より前)は調べない。
+anchors: 利用者向けの Markdown(math と同じ範囲。内部の作業記録を除く)の、見出しを指すリンク(リンク先に #… がある
+  もの)を調べる(見出しの書き換えでリンクが黙って切れないようにする。developer.md §174)。コードブロック・コード
+  スパン・HTML のコメントの中は読まず、http: などの外部のリンクは調べない。
+  1. リンク先のファイルがある(リポジトリの中)
+  2. リンク先が Markdown なら、#… がそのファイルの見出しの id(GitHub と同じ形。同じ id の 2 つ目からは -1・-2 …)か
+     `<a id="…">`・`<a name="…">` の名前(%xx は戻して比べる)。見出しは # で始める形(ATX)だけを読む
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -110,12 +138,14 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter
+import difflib
 from pathlib import Path
 import posixpath
 import re
 import subprocess
 import sys
 import unicodedata
+from urllib.parse import unquote
 
 SAMPLES = "examples/List_samples"
 TEST_DIR = "test"
@@ -136,6 +166,20 @@ MENTION = re.compile(r"^\s*!*\s*([A-Za-z]\w*)\s*(?:\([^)]*\))?\s*=(?!=)")
 ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|.*\|\s*([^|]*?)\s*\|\s*$")
 REF = re.compile(r"\bref\b")
 TOC_CHAPTER = re.compile(r"^- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
+# 目次の行の説明(developer.md §35.38)。見える字数の上限は章の行と字下げした解説の行で別。英語版は約 3.5 倍
+TOC_HEADING = {"ja": "## 目次", "en": "## Table of contents"}
+TOC_LIMITS = {"ja": {"chapter": 50, "explanation": 60}, "en": {"chapter": 175, "explanation": 210}}
+TOC_ENTRY = re.compile(r"^( *)- \[[^\]]*\]\(([^)\s]+)\)(.*)$")
+TOC_REST = re.compile(r"^(?:\s*[((][^—]*?[))])?\s*—\s+(.+?)(?:\s*<details>.*)?$")
+TOC_MARKS = {"ja": ("(入門)", "(中級〜上級)"), "en": ("(primer)", "(intermediate to advanced)")}
+TOC_MARK_WORDS = {"ja": re.compile(r"入門|中級|上級|補足"),
+                  "en": re.compile(r"\b(?:primer|intermediate|advanced|supplement)\b", re.I)}
+TOC_BANNED = {"ja": re.compile(r"既定\s*[0-9]|既定が|経緯(?!度)|以前の|結果が変わった|既定値の根拠|全\s*[0-9]"),
+              "en": re.compile(r"\bdefault\s*[0-9]|\bdefault (?:of|is|was|became)\b|came to be|\bearlier\b|"
+                               r"changes that altered|basis of the defaults|\ball\s+[0-9]", re.I)}
+# 書いてよい件数: リンク先ごとの形。全パラメータ索引の行の数は tools/params_index/check.py が索引の行数と照合する(§35.1)
+TOC_CHECKED_COUNT = {"users_guide/params_index.md": {"ja": re.compile(r"全\s*\d+\s*パラメータ"),
+                                                     "en": re.compile(r"\ball\s+\d+\s+parameter", re.I)}}
 TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
@@ -204,6 +248,22 @@ GUIDE_DATE = re.compile(r"\b(?:19|20)\d\d-\d\d-\d\d\b")
 GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered results")
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
+# ページ内の目次と見出しへのリンク(developer.md §174)
+# 目次を置くページ: ユーザーガイドの章・解説と docs 直下の文書(PAGETOC_NOT と MATH_INTERNAL を除く)と、例題・検証ケース・
+# チュートリアルのケースの中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
+PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
+# docs 直下で目次を置かない文書: 目次のページ(ユーザーガイド・開発記録・引き継ぎの目次)と、内部の作業記録
+# (handoff_gwflow_tani・csdms_registration。計画 *_plan と設計 *_design は MATH_INTERNAL で除く)
+PAGETOC_NOT = re.compile(r"^docs/(?:en/)?(?:users_guide|developer|handoff|handoff_gwflow_tani|csdms_registration)\.md$")
+PAGETOC_LABEL = {"ja": "**目次**", "en": "**Contents**"}
+PAGETOC_SKIP = {"参考文献", "References"}        # 目次に載せない ## の見出し
+PAGETOC_MIN = 2                                  # 目次を置くページ: 目次に載せる ## の見出しがこの数以上
+HEADING_NUMBER = re.compile(r"^(\d+)\.\s+(.*)$")
+ATX_TEXT = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+HTML_ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+CODE_SPAN = re.compile(r"(`+)(.+?)\1")
+URL_SCHEME = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 
 
 def text(path: Path) -> str:
@@ -429,6 +489,62 @@ def check_guide(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{TUTORIAL[lang]}: {page} is listed {n} times")
         for page in sorted(set(toc) - set(seen)):
             errors.append(f"{TUTORIAL[lang]}: {page} (under {toc[page]} in {GUIDE[lang]}) is missing from the table")
+    return errors, notes
+
+
+def check_toc(root: Path) -> tuple[list[str], list[str]]:
+    """ユーザーガイドの目次の行の説明(区切り・字数・入門と中級〜上級の印・書かないもの。developer.md §35.38)"""
+    errors, notes = [], []
+    for lang, rel in GUIDE.items():
+        path = root / rel
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        lines = text(path).split("\n")
+        if TOC_HEADING[lang] not in lines:
+            errors.append(f"{rel}: the heading {TOC_HEADING[lang]!r} was not found")
+            continue
+        counts = Counter()
+        for no in range(lines.index(TOC_HEADING[lang]) + 1, len(lines)):
+            line = lines[no]
+            if line.strip() == "---":
+                break
+            m = TOC_ENTRY.match(line)
+            if not m or m.group(2).startswith("#"):
+                continue
+            kind = "explanation" if len(m.group(1)) >= 2 else "chapter"
+            counts[kind] += 1
+            where = f"{rel}:{no + 1}: {m.group(2)}"
+            r = TOC_REST.match(m.group(3))
+            if not r:
+                errors.append(f"{where}: write the description after the link (and its parenthesis, if any) "
+                              f"following ' — ' (an em dash, not -- or -) (developer.md §35.38)")
+                continue
+            desc = visible(r.group(1))
+            limit = TOC_LIMITS[lang][kind]
+            if len(desc) > limit:
+                errors.append(f"{where}: the description of this {kind} line has {len(desc)} visible characters, "
+                              f"over the limit of {limit}. List the main topics only (developer.md §35.38)")
+            body = desc
+            if kind == "explanation":
+                for mark in TOC_MARKS[lang]:
+                    if body.endswith(mark):
+                        body = body[:-len(mark)]
+                        break
+            if TOC_MARK_WORDS[lang].search(body):
+                allowed = " or ".join(TOC_MARKS[lang])
+                errors.append(f"{where}: mark a primer or a page for intermediate to advanced users only with a "
+                              f"trailing {allowed} on an explanation line; the parent chapter is shown by the "
+                              f"nesting (developer.md §35.38)")
+            counted = TOC_CHECKED_COUNT.get(m.group(2))
+            b = TOC_BANNED[lang].search(counted[lang].sub("", desc) if counted else desc)
+            if b:
+                errors.append(f"{where}: {b.group(0)!r}: do not write default values, counts, history, the changes "
+                              f"that altered results or the basis of the defaults in the table of contents; they "
+                              f"belong to the pages (developer.md §35.38)")
+        if not counts:
+            errors.append(f"{rel}: no entries found in the table of contents")
+        notes.append(f"info: {rel}: {counts['chapter']} chapter line(s), {counts['explanation']} explanation line(s)")
     return errors, notes
 
 
@@ -1273,6 +1389,169 @@ def check_dates(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def github_slug(heading: str) -> str:
+    """GitHub が見出しに付ける id(リンクの #…)。コードスパン・リンク・HTML のタグは表示の文字にし、小文字にして、
+    GitHub の語の文字(\\p{Word})にあたる文字(Unicode の L)・結合文字(M)・10 進の数字(Nd)・文字の数字(Nl)・連結の
+    句読点(Pc。_ など)と、空白・- だけを残し、空白を - にする。①・²・½ などのその他の数字(No)は消える(GitHub と同じ)"""
+    s = re.sub(r"`([^`]*)`", r"\1", heading)
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"<[^>]+>", "", s).replace("\\", "")
+    keep = ("Nd", "Nl", "Pc")
+    return "".join(c for c in s.lower()
+                   if c in " -" or unicodedata.category(c)[0] in "LM" or unicodedata.category(c) in keep).replace(" ", "-")
+
+
+def md_headings(source: str) -> list[tuple[int, int, str, str]]:
+    """コードブロックの外の ATX 見出し → [(行番号, 深さ, 見出しの文, id)]。同じ id の 2 つ目からは -1・-2 … を付ける
+    (GitHub と同じ。深さによらず数える)"""
+    out, seen, fence = [], Counter(), None
+    for no, line in enumerate(source.split("\n"), 1):
+        m = FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            continue
+        if m:
+            fence = m.group(1)
+            continue
+        h = ATX_TEXT.match(line)
+        if h:
+            slug = github_slug(h.group(2))
+            n = seen[slug]
+            seen[slug] += 1
+            out.append((no, len(h.group(1)), h.group(2), slug if n == 0 else f"{slug}-{n}"))
+    return out
+
+
+def pagetoc_lines(source: str) -> list[str]:
+    """ページの ## の見出し(PAGETOC_SKIP を除く)から作る目次の行。番号付きの見出し「N. 文」は「N. [文](#id)」、
+    番号のない見出しは「- [文](#id)」"""
+    out = []
+    for _, level, title, slug in md_headings(source):
+        if level != 2 or title.strip() in PAGETOC_SKIP:
+            continue
+        m = HEADING_NUMBER.match(title)
+        out.append(f"{m.group(1)}. [{m.group(2)}](#{slug})" if m else f"- [{title}](#{slug})")
+    return out
+
+
+def check_pagetoc(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    checked = 0
+    for rel in (f for f in md_files(root)
+                if PAGETOC_PAGE.match(f) and not PAGETOC_NOT.match(f) and not MATH_INTERNAL.match(f)):
+        path = root / rel
+        if not path.is_file():
+            continue
+        source = text(path)
+        lines = source.split("\n")
+        label = PAGETOC_LABEL["en" if "/en/" in f"/{rel}" else "ja"]
+        want = pagetoc_lines(source)
+        if len(want) < PAGETOC_MIN:
+            continue
+        checked += 1
+        first = next(no for no, level, _, _ in md_headings(source) if level == 2)
+        at = [no for no, line in enumerate(lines, 1) if line.strip() == label]
+        if not at:
+            errors.append(f"{rel}: no table of contents. Before the first ## heading (line {first}), after the opening "
+                          f"paragraphs, write {label}, a blank line and one line per ## heading, starting with "
+                          f"{want[0]!r} (developer.md §174)")
+            continue
+        for no in at[1:]:
+            errors.append(f"{rel}:{no}: a second {label}; a page has one table of contents (developer.md §174)")
+        start = at[0]
+        if start > first:
+            errors.append(f"{rel}:{start}: the table of contents comes after the first ## heading (line {first}); "
+                          f"put it before (developer.md §174)")
+        if start >= len(lines) or lines[start].strip():
+            errors.append(f"{rel}:{start}: write a blank line after {label} (developer.md §174)")
+            continue
+        got, i = [], start + 1
+        while i < len(lines) and lines[i].strip():
+            got.append((i + 1, lines[i]))
+            i += 1
+        for k in range(max(len(got), len(want))):
+            if k >= len(got):
+                errors.append(f"{rel}:{start}: the table of contents lacks {want[k]!r}"
+                              + (f" and {len(want) - k - 1} more line(s)" if len(want) - k > 1 else "")
+                              + " (one line per ## heading of the page, in order. developer.md §174)")
+                break
+            no, line = got[k]
+            if k >= len(want):
+                errors.append(f"{rel}:{no}: {line!r} is not a ## heading of the page; the table of contents has "
+                              f"{len(want)} line(s) (developer.md §174)")
+                break
+            if line != want[k]:
+                errors.append(f"{rel}:{no}: the table of contents should read {want[k]!r} here (one line per ## "
+                              f"heading of the page, in order; found {line!r}. developer.md §174)")
+                break
+    notes.append(f"info: {checked} page(s) with a table of contents checked "
+                 "(users guide, docs, examples, tests, tutorials)")
+    return errors, notes
+
+
+def md_link_targets(source: str):
+    """コードブロック・コードスパン・HTML のコメントの外の Markdown のリンク先 → [(行番号, リンク先)]"""
+    lines, fence = source.split("\n"), None
+    for i, line in enumerate(lines):
+        m = FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            lines[i] = ""
+        elif m:
+            fence = m.group(1)
+            lines[i] = ""
+    body = HTML_COMMENT.sub(lambda c: "\n" * c.group(0).count("\n"), "\n".join(lines))
+    for no, line in enumerate(body.split("\n"), 1):
+        for link in MD_LINK.finditer(CODE_SPAN.sub(lambda c: " " * len(c.group(0)), line)):
+            yield no, link.group(2)
+
+
+def md_anchors(source: str) -> set[str]:
+    """ページの中でリンクの #… が指せる名前: 見出しの id と <a id="…">・<a name="…">(コードブロックの外)"""
+    names = {slug for _, _, _, slug in md_headings(source)}
+    for _, block in md_blocks(source):
+        names.update(HTML_ANCHOR.findall(block))
+    return names
+
+
+def check_anchors(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = [f for f in md_files(root) if not MATH_INTERNAL.match(f)]
+    cache: dict[str, set[str]] = {}
+    links = 0
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        for no, target in md_link_targets(text(path)):
+            if URL_SCHEME.match(target) or "#" not in target:
+                continue
+            part, frag = target.split("#", 1)
+            frag = unquote(frag)
+            if not frag:
+                continue
+            dest = posixpath.normpath(posixpath.join(posixpath.dirname(rel), unquote(part))) if part else rel
+            if dest.startswith("../") or not (root / dest).is_file():
+                errors.append(f"{rel}:{no}: the link {target} points to a file that does not exist")
+                continue
+            if not dest.endswith(".md"):
+                continue
+            links += 1
+            if dest not in cache:
+                cache[dest] = md_anchors(text(root / dest))
+            if frag not in cache[dest]:
+                near = difflib.get_close_matches(frag, sorted(cache[dest]), n=1)
+                errors.append(f"{rel}:{no}: #{frag} names no heading or <a id> in {dest}"
+                              + (f" (closest: #{near[0]})" if near else "")
+                              + ". Change the link when a heading is renamed (developer.md §174)")
+    notes.append(f"info: {links} link(s) to a heading or <a id> checked in {len(files)} Markdown file(s) "
+                 f"(internal records under docs/developer/, docs/handoff/ and docs/*_plan.md, docs/*_design.md are "
+                 f"skipped)")
+    return errors, notes
+
+
 SRC_DIR = "src"
 SRC_MAKEFILE = "src/Makefile"
 PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
@@ -1576,17 +1855,18 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
-                    choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                             "math", "dates", "deps", "omp"],
+                    choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
+                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math",
-                         "dates", "deps", "omp"]
+    what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
+                         "math", "dates", "deps", "omp", "pagetoc", "anchors"]
     errors_all = []
-    for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
+    for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
-                     ("dates", check_dates), ("deps", check_deps), ("omp", check_omp)):
+                     ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
+                     ("anchors", check_anchors)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

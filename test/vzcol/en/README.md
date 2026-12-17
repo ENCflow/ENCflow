@@ -16,6 +16,16 @@ Python's erfc to within a relative 2e-15, and the zone quantities agree with the
 or less. The steady solution with a fixed-pressure bottom differs from the quadrature by at most 0.11 mm (tolerance 0.5 mm),
 and the cumulative fluxes differ from the rerun with a quarter of the time-error tolerances by 0.026 % (tolerance 0.2 %).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: soil depths in plan, computational columns, the Kosugi model and rainfall](figs/setup.webp)

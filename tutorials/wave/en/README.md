@@ -26,6 +26,15 @@ parameter files are passed as `en/param_step1.txt` etc.
 > a regression test for development (automatic comparison against
 > reference values). Tutorials are done here under `tutorials/`.
 
+**Contents**
+
+- [Step 1: first steps](#step-1-first-steps)
+- [Step 2: setting ENC parameters](#step-2-setting-enc-parameters)
+- [Step 3: setting boundary conditions](#step-3-setting-boundary-conditions)
+- [Step 4: observing the characteristics of the ENC grid](#step-4-observing-the-characteristics-of-the-enc-grid)
+- [Closing](#closing)
+- [Supplement: what the front oscillation is -- grid refinement and physical dispersion](#supplement-what-the-front-oscillation-is----grid-refinement-and-physical-dispersion)
+
 ## Step 1: first steps
 
 ### Preparation

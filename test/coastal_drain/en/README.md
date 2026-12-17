@@ -15,6 +15,16 @@ conduit head also settles to the tide. This final state is determined analytical
 conduit cells agrees with the analytical equilibrium of 0.126 m to the four printed digits. A seiche with a period of
 10 minutes remains in the land water level after 2 hours (it is not used in the criteria).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, section along the conduit row, conduit head and storage, pump rule](figs/setup.webp)

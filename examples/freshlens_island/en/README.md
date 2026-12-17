@@ -45,6 +45,19 @@ by side on the same scale.
   sea it falls to 67 % and 26 % while the area falls to 80 % and 43 %. What decides the difference is whether the
   coastline retreats and whether the water table can rise with the sea (a mock experiment that cannot be validated).
 
+**Contents**
+
+- [What happens on the real island](#what-happens-on-the-real-island)
+- [What the island scale adds (mechanisms needed to reproduce it)](#what-the-island-scale-adds-mechanisms-needed-to-reproduce-it)
+- [Geometry and setup](#geometry-and-setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Why Tsuken Island was not compared](#why-tsuken-island-was-not-compared)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens on the real island
 
 - **The water source of the island**: Tarama Island (Okinawa Prefecture; area 19.75 km²) consists of terraces 10–15 m

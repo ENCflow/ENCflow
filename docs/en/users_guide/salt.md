@@ -8,6 +8,21 @@ Puts a **salt-water layer** into the surface water and the shallow groundwater (
 seawater intrusion, freshwater lenses, salt wedges in estuaries and where run-up seawater goes. Enable it with
 `fn_salt`.
 
+**Contents**
+
+- [What it can and cannot do](#what-it-can-and-cannot-do)
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Settings by use](#settings-by-use)
+- [Overall configuration (&list_salt)](#overall-configuration-list_salt)
+- [Connection to the sea](#connection-to-the-sea)
+- [Exchange of salt water between the surface and the subsurface (f_salt_exch)](#exchange-of-salt-water-between-the-surface-and-the-subsurface-f_salt_exch)
+- [Transfer of salt water by structures (f_salt_struct)](#transfer-of-salt-water-by-structures-f_salt_struct)
+- [Cutoff walls and steps in the aquifer base (f_salt_sill)](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)
+- [Output and monitoring](#output-and-monitoring)
+- [Notes on use](#notes-on-use)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+
 The water depth and the subsurface storage (H, Hg) stay as the totals of fresh and salt water, and the thickness of
 the salt water at their bottom (Hss, Hgs) is tracked. Fresh water and salt water are taken not to mix but to meet at a
 sharp interface (the sharp-interface approximation; the same idea as the SWI2 package of MODFLOW[^bakker13]). The

@@ -8,6 +8,12 @@ and the [user's guide](users_guide.md)).
 Licenses and distribution forms can change, so re-check each official
 site before citing.
 
+**Contents**
+
+1. [Comparison of distribution forms](#1-comparison-of-distribution-forms)
+2. [Comparison of process coverage (against ENCflow's current state)](#2-comparison-of-process-coverage-against-encflows-current-state)
+3. [Positioning observations](#3-positioning-observations)
+
 ## 1. Comparison of distribution forms
 
 | Model | Developer | Cost | Code | Notes |

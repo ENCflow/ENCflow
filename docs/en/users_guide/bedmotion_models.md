@@ -13,6 +13,15 @@ verification cases. The implementation is in `src/m_bedmotion.f90` and
 `utils/fault2disp`; the design history is in docs/bedmotion_plan.md and
 developer.md §70 (in Japanese).
 
+**Contents**
+
+1. [Time interpolation of the displacement and update of the bed](#1-time-interpolation-of-the-displacement-and-update-of-the-bed)
+2. [Fault displacement field and initial sea surface](#2-fault-displacement-field-and-initial-sea-surface)
+3. [Hydrostatic and non-hydrostatic](#3-hydrostatic-and-non-hydrostatic)
+4. [Behaviour contract (restart, MPI, API)](#4-behaviour-contract-restart-mpi-api)
+5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
+6. [Verification cases](#6-verification-cases)
+
 ## 1. Time interpolation of the displacement and update of the bed
 
 ```math

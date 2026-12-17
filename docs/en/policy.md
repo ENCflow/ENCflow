@@ -12,6 +12,14 @@ application and development practice for each policy are in
 [Exceptions to the policies](#exceptions-to-the-policies), and how this document is cited and its
 revision record in [About this document](#about-this-document).
 
+**Contents**
+
+- [Purpose of development](#purpose-of-development)
+- [Policies](#policies)
+- [Notes on the policies](#notes-on-the-policies)
+- [Exceptions to the policies](#exceptions-to-the-policies)
+- [About this document](#about-this-document)
+
 ## Purpose of development
 
 ENCflow does not compete on accuracy with the specialised models of each field. It aims at the

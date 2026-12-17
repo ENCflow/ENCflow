@@ -18,6 +18,7 @@ This guide has three kinds of pages.
   you need, and you can run it. "Just try it" gives the minimal input.
 - **Explanation pages**: theory, equations, the basis of the defaults and detailed settings.
   Open "▸ Explanations" under a chapter in the table of contents to see pages such as "... explained".
+  Primers for newcomers are marked "(primer)", and pages for intermediate to advanced users "(intermediate to advanced)".
 
 The checks and how to run them are in the [test catalogue](../../test/README.en.md), and setups by
 phenomenon are in the [examples catalogue](../../examples/README.en.md). Each chapter also links to the
@@ -35,87 +36,87 @@ related checks and examples.
 - [Finding features by task](#finding-features-by-task)
 
 **Part II: Cross-cutting facilities**
-- [Time management](users_guide/time.md) -- time axis, time step, output interval, calendar <details><summary>Explanations (2)</summary>
-  - [Courant number and how to choose the time step](users_guide/courant.md) -- primer for newcomers to numerical computation: grid and step, Courant number, velocity and wave speed, explicit vs implicit, reading Cn_max, procedure for estimating dt (primer for time management)
-  - [Time-step design policy](users_guide/timestep_policy.md) -- why mainly explicit with a fixed step, relation to variable steps and sub-cycling, solving the equations accurately vs reproducing the phenomenon (supplement to time management; intermediate to advanced)
+- [Time management](users_guide/time.md) — time axis, time step, output intervals, calendar, cyclic forcing, time compression <details><summary>Explanations (2)</summary>
+  - [Courant number and how to choose the time step](users_guide/courant.md) — grid and step, Courant number, velocity and wave speed, explicit and implicit methods, reading Cn_max, procedure for choosing dt (primer)
+  - [Time-step design policy](users_guide/timestep_policy.md) — why mainly explicit with a fixed step, relation to variable steps and sub-cycling, solving the equations accurately vs reproducing the phenomenon (intermediate to advanced)
   </details>
-- [Coordinate systems](users_guide/coordinates.md) -- absolute vs. local coordinates, EPSG, geographic (lat-lon) grids
-- [Input and output formats](users_guide/io.md) -- output locations and file names, text / bil / GeoTIFF, output file organization
+- [Coordinate systems](users_guide/coordinates.md) — absolute vs. local coordinates, EPSG, geographic (lat-lon) grids
+- [Input and output formats](users_guide/io.md) — output locations and file names, text / bil / GeoTIFF, output file organization, screen and log display columns
 - [Writing user routines](users_guide/user_routines.md) — giving topography and initial conditions in code (procedure, index contract, pitfalls)
-- [Suspend and restart](users_guide/restart.md) -- state files, time continuation, use as initial conditions
-- [Nesting (multi-level grids)](users_guide/nest.md) (fn_nest, &list_nest) -- child grids solved inside a parent grid in the same run (multi-level, two-way, Flather radiation, non-hydrostatic band) <details><summary>Explanations (1)</summary>
-  - [Nesting explained](users_guide/nest_models.md) -- time interpolation, boundary-band methods, the Flather condition, the sponge, child-to-parent replacement and the conservation correction, with the basis of the defaults (supplement to nesting)
+- [Suspend and restart](users_guide/restart.md) — state files, time continuation, use as initial conditions
+- [Nesting (multi-level grids)](users_guide/nest.md) (fn_nest, &list_nest) — child grids solved inside a parent grid in the same run (multi-level, two-way, Flather radiation, non-hydrostatic band) <details><summary>Explanations (1)</summary>
+  - [Nesting explained](users_guide/nest_models.md) — time interpolation, boundary-band methods, non-hydrostatic child grids, Flather radiation, the sponge, child-to-parent replacement and the conservation correction
   </details>
-- [Parallel execution](users_guide/parallel.md) -- OpenMP, MPI, reproducibility of results <details><summary>Explanations (1)</summary>
-  - [Ranks, threads and core binding](users_guide/parallel_run.md) -- running with mpirun or a job script: the rule for ranks x threads and cores, the thread count and core binding without OMP_NUM_THREADS (Open MPI and MPICH defaults), why too many threads look like a hang, steps for telling the causes apart from the symptoms, example settings (supplement to parallel execution)
+- [Parallel execution](users_guide/parallel.md) — OpenMP, MPI, reproducibility of results, real-number precision <details><summary>Explanations (1)</summary>
+  - [Ranks, threads and core binding](users_guide/parallel_run.md) — the rule for ranks × threads and cores, the default thread count and core binding, the slowdown from too many threads, telling the causes apart from the symptoms, example settings
   </details>
-- [Interoperability (BMI)](../../bmi/README.en.md) -- driving the run from Python or other models: advancing it, retrieving its state and giving it inputs such as precipitation and roughness (CSDMS BMI 2.0; an optional feature built separately in bmi/)
+- [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) -- scheme selection, adaptive Runge-Kutta, numerical constants <details><summary>Explanations (12)</summary>
-  - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) -- primer for newcomers to flow computation: continuity and momentum equations, names and meaning of the terms (local, advection, pressure, gravity, friction), subcritical and supercritical flow, how the dynamic wave, local inertia, the diffusion wave and the kinematic wave differ and where each is used, why ENCflow uses the dynamic wave by default, limits of the hydrostatic approximation, correspondence with the Saint-Venant and unsteady-flow equations (primer for the shallow water chapter)
-  - [Eight and four neighbours](users_guide/connectivity.md) -- primer for everyone: what the 4- and 8-neighbourhood and 4- and 8-connected mean, the spurious depressions (4-neighbour depressions) that a 4-neighbour computation makes in valleys oblique to the grid and how large they are, the root cause of exchanging water only with cells that share a side (compared with triangular and hexagonal grids) and what other models do, how the ENC grid exchanges water with cells that touch at a corner as well, the flip side and limits (primer for the shallow water chapter)
-  - [ENC grid and time integration](users_guide/encgrid.md) -- passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, Courant number, parameters and the basis of their defaults (supplement to the shallow water chapter)
-  - [Choosing the diagonal share d](users_guide/diagratio.md) -- what the distribution d of the eight-direction passage widths changes (conveyance of one-cell-wide channels and conduits, direction bias of the error, time-step limit, crosswind numerical diffusion), the best value for each criterion, and the value and recommendation for each process (shallow water, bedload, hillslope creep, curvature, groundwater, conduit layer, glaciers and lava) (supplement; intermediate to advanced)
-  - [Passage-width adjustment](users_guide/passage_width.md) -- reassignment where the eight-direction passage widths are blocked, how blockage is measured and how the default of f_opening_dynamic came to be 3, the view of the adjustment as effective resolution, and its limits (supplement to the shallow water chapter; intermediate to advanced)
-  - [Steep-slope gravity correction](users_guide/steep_slope.md) -- the effective gravity g cos²θ and the slope-parallel friction and sediment shear (f_gravity_correction; default 2): formulation, which gradient each edge uses, verification, comparison with published papers and models, what it cannot do and its accuracy limits (supplement to the shallow water chapter; intermediate to advanced)
-  - [Advection schemes](users_guide/advection.md) -- equations, the momentum control volume of the conservative form, stencils, the limiter (supplement to the shallow water chapter)
-  - [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md) -- the physical and the artificial braking that f_advection_donor (default 4; 3, on which it is built) separates, the cell arrangement at bends, the difference between 0 and 3 in the Chichibu catchment, how it is verified, limits (supplement to the advection chapter)
-  - [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md) -- what f_dry_head_cap (default 4) prevents, how options 1, 2, 3 and 4 differ, the formula of 3 (the velocity head of the entering flow) and the limit of the default 4 (the mean velocity of the cell), limits, reproducing earlier results (supplement to the advection chapter)
-  - [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md) -- how the eight-direction links smooth across the stream and by how much, effects and countermeasures for scalar transport (link-wise MUSCL) and for momentum (first-order lateral faces, the diagonal sub-lattice, consistency of the lateral-face fluxes), the two-link decomposition, choices by case (supplement to the shallow water chapter; intermediate to advanced)
-  - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) -- equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on (supplement to the shallow water chapter)
-  - [Diffusion term](users_guide/diffusion.md) -- eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition (supplement to the shallow water chapter)
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (12)</summary>
+  - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
+  - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
+  - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, Courant number
+  - [Choosing the diagonal share d](users_guide/diagratio.md) — conveyance, direction of the error, time-step limit and crosswind numerical diffusion as d changes, the best value for each criterion, the recommended value for each process (intermediate to advanced)
+  - [Passage-width adjustment](users_guide/passage_width.md) — reassignment of the passage widths of blocked directions, how blockage is measured, the view of effective resolution, known biases (intermediate to advanced)
+  - [Steep-slope gravity correction](users_guide/steep_slope.md) — the effective gravity g cos²θ, slope-parallel friction and sediment shear, which gradient each edge uses, comparison with published studies (intermediate to advanced)
+  - [Advection schemes](users_guide/advection.md) — the default computation in brief, the momentum control volume of the conservative form, stencils and the limiter, choosing a scheme, scalar transport
+  - [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md) — physical and artificial braking, jumps at the wet/dry switch, the rule that treats thin donors as neutral, the difference in the Chichibu catchment
+  - [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md) — why the edge depth toward higher ground is capped by the energy head, how the options differ, the velocity head of the entering flow and its upper limit, limits
+  - [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md) — how much crosswind numerical diffusion the diagonal links cause, effects and countermeasures for scalar transport and momentum, choices by case (intermediate to advanced)
+  - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) — frequency dispersion, equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on
+  - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition, shared use with the breaking eddy viscosity
   </details>
-- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) -- grid, terrain, roughness, masks, seawalls
-- [Initial conditions](users_guide/initial.md) (&list_initial) -- depth, water level, depression filling
-- [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) -- edge boundaries, sources, prescribed stages, reach inflow
-- [Tide and sea surface](users_guide/tide.md) (&list_tide) -- storm surge, rising-tide inundation, drainage
-- [Coastal wave field](users_guide/wavefield.md) (&list_wavefield) -- shoaling, refraction, breaking and breakwater shadows of offshore waves, wave setup and longshore currents, change of waves by currents, sediment transport by waves and swash-zone transport (phase-averaged, one representative period, directional bins) <details><summary>Explanations (1)</summary>
-  - [Coastal wave field explained](users_guide/wavefield_models.md) -- wave action balance and two-link upwind decomposition, breaking and friction, radiation stress and roller, GLM, Doppler shift and blocking, stirring and transport velocity, empirical swash formulas, with equations and the basis of the defaults; the models it drew on and the parts original to ENCflow (supplement to the coastal wave field chapter)
+- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of building clusters, ponds, soil layer, seawalls
+- [Initial conditions](users_guide/initial.md) (&list_initial) — depth, water level, depression filling, using a warmed-up field
+- [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries, sources, prescribed stages, reach inflow
+- [Tide and sea surface](users_guide/tide.md) (&list_tide) — how the tide level is given, inundation by storm surge and rising tide, drainage at low tide
+- [Coastal wave field](users_guide/wavefield.md) (&list_wavefield) — shoaling, refraction, breaking and sheltering of offshore waves (phase-averaged), wave-driven flow and sediment transport, swash-zone transport, change of waves by currents <details><summary>Explanations (1)</summary>
+  - [Coastal wave field explained](users_guide/wavefield_models.md) — wave action balance and the two-link upwind decomposition, refraction, breaking and friction, radiation stress and roller, change of waves by currents, sediment and the swash zone, the parts original to ENCflow
   </details>
-- [Internal hydraulic structures](users_guide/structure.md) (&list_struct_pump/culvert/diversion/dam) -- pumps, culverts, diversions, dams and lakes <details><summary>Explanations (1)</summary>
-  - [Hydraulics of structures and boundaries](users_guide/hydraulics.md) -- Honma weir formula, the three culvert regimes, dam operation rules, free-outflow and radiation boundaries, inflow distribution, with equations and the basis of the coefficients (supplement)
+- [Internal hydraulic structures](users_guide/structure.md) (&list_struct_pump/culvert/diversion/dam) — pumps, culverts, diversions, dams and lakes, several floors such as underground malls, rivers crossing at different levels <details><summary>Explanations (1)</summary>
+  - [Hydraulics of structures and boundaries](users_guide/hydraulics.md) — the Honma weir formula, the three culvert regimes, pumps and diversions, dam operation rules, edge boundaries (free outflow, radiation, reach inflow)
   </details>
-- [Channels](users_guide/channel.md) (&list_channel) -- levees, channel width, cross-section shape, breach <details><summary>Explanations (1)</summary>
-  - [Channels explained](users_guide/channel_models.md) -- crest and opening correction of the virtual walls, plan-area fraction of the subgrid width, equivalent depth of the section shape σ, breach crest and the basis of the defaults (supplement to channels)
+- [Channels](users_guide/channel.md) (&list_channel) — levees, channel width, making the channel mask, cross-section shape, breach <details><summary>Explanations (1)</summary>
+  - [Channels explained](users_guide/channel_models.md) — crest and opening correction of the virtual walls, plan-area fraction of the subgrid width, equivalent depth of the section shape σ, breach crest
   </details>
-- [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) -- precipitation, interception, air temperature, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
-  - [Rainfall and meteorology models explained](users_guide/forcing_models.md) -- interception models, elevation corrections, Hamon/Thornthwaite PET and the degree-day method, with the basis of the defaults (supplement to rainfall and weather)
+- [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
+  - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, degree-day snowpack and snowmelt
   </details>
-- [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) -- infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock) <details><summary>Explanations (1)</summary>
-  - [Groundwater models](users_guide/gwflow_models.md) -- bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping and frozen ground, with equations and the basis of the defaults (supplement)
+- [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange <details><summary>Explanations (1)</summary>
+  - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange
   </details>
-- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) -- salt wedges, seawater intrusion, freshwater lenses (sharp-interface approximation) <details><summary>Explanations (1)</summary>
-  - [Fresh and salt water models](users_guide/salt_models.md) -- sharp interface and the Ghyben–Herzberg relation, totals and the salt layers inside them, surface advection and bottom gravity current, the subsurface salt zone and its buoyancy term, the sea boundary, surface–subsurface exchange, the weight of the salt layer of ponded water, transfer by structures, accuracy and limits, and changes that altered results (supplement)
+- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
+  - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
-- [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) -- bedload, suspended sediment, hillslope erosion, debris flow, long-term landscape evolution, development of meandering channels (bank erosion, fixation, neck cutoff) <details><summary>Explanations (3)</summary>
-  - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) -- creep, bedload formulas, Exner, suspended-load exchange, hillslope erosion, dry-slope erosion, rules of rockfall and talus, longshore transport, weathering/uplift, MORFAC, with equations and the basis of the defaults (supplement)
-  - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) -- single-layer mixture, five resistance laws, erosion/deposition laws, curvature term, safety factor, moving bed layer, with equations and the models referred to (supplement)
-  - [Applications of sediment and landform change](users_guide/geomorph_applications.md) -- setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
+- [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) — creep, bedload and meandering, suspended load, hillslope erosion, debris flow, rockfall, moving bed layer, longshore drift, weathering, uplift, bedrock incision, dissolution <details><summary>Explanations (3)</summary>
+  - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
+  - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) — single-layer mixture, resistance laws, erosion and deposition laws, triggering and the safety factor, moving bed layer, curvature term, the models referred to
+  - [Applications of sediment and landform change](users_guide/geomorph_applications.md) — setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
   </details>
-- [Driftwood](users_guide/driftwood.md) (&list_driftwood) -- wood recruitment (hydraulic washout / erosion entrainment), transport and deposition, and backwater from capture and jamming at structures (raster-field estimate) <details><summary>Explanations (1)</summary>
-  - [Driftwood models explained](users_guide/driftwood_models.md) -- transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values and basis of the defaults, the capture rule at structures and the drag of the jam (supplement to driftwood)
+- [Driftwood](users_guide/driftwood.md) (&list_driftwood) — wood recruitment (hydraulic washout / erosion entrainment), transport and deposition, and backwater from capture and jamming at structures (raster-field estimate) <details><summary>Explanations (1)</summary>
+  - [Driftwood models explained](users_guide/driftwood_models.md) — transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values, capture at structures and the drag of the jam
   </details>
-- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) -- destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (1)</summary>
-  - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) -- destruction criterion and ramp, destruction rate, void-ratio feedback, volume budget, thresholds versus the literature and the basis of the defaults (supplement to building destruction and debris)
+- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (1)</summary>
+  - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) — destruction criterion and ramp, destruction rate, void-ratio feedback, volume budget, thresholds versus the literature
   </details>
-- [Glaciers](users_guide/glacier.md) (&list_glacier) -- accumulation, melt, ice flow, glacial erosion, avalanche redistribution
-- [Lava flows](users_guide/lavaflow.md) (&list_lavaflow) -- vent effusion, Bingham viscous spreading, stopping and solidification (lava fields as topography), and temperature (flows that stop as they cool)
-- [Prescribed bed motion](users_guide/bedmotion.md) (&list_bedmotion) -- forcing z with a time history of ground displacement (tsunami generation from faults, coastal uplift/subsidence, breaching a resolved levee) <details><summary>Explanations (1)</summary>
-  - [Prescribed bed motion explained](users_guide/bedmotion_models.md) -- time interpolation of the displacement, fault displacement field and initial sea surface, relation to the non-hydrostatic correction, restart and MPI contract (supplement to prescribed bed motion)
+- [Glaciers](users_guide/glacier.md) (&list_glacier) — accumulation, melt, ice flow, basal sliding and glacial erosion, avalanche redistribution
+- [Lava flows](users_guide/lavaflow.md) (&list_lavaflow) — vent effusion, Bingham viscous spreading, stopping and solidification (as topography), flows that stop as they cool (temperature)
+- [Prescribed bed motion](users_guide/bedmotion.md) (&list_bedmotion) — forcing z with a time history of ground displacement (tsunami generation from faults, coastal uplift/subsidence, breaching a resolved levee) <details><summary>Explanations (1)</summary>
+  - [Prescribed bed motion explained](users_guide/bedmotion_models.md) — time interpolation of the displacement, fault displacement field and initial sea surface, relation to the non-hydrostatic correction, restart and MPI contract
   </details>
-- [Water quality](users_guide/wq.md) (&list_wq) -- load input, transport, decay, washoff, Kd two-phase partitioning, groundwater pathway, reservoirs <details><summary>Explanations (1)</summary>
-  - [Water-quality models](users_guide/wq_models.md) -- decay, settling, Kd partitioning, infiltration and groundwater transport, buildup/washoff, reservoirs and sewer surcharge, with equations and the sources of the representative values (supplement)
+- [Water quality](users_guide/wq.md) (&list_wq) — load input, decay, settling, horizontal mixing, concentration by evaporation, Kd two-phase partitioning, groundwater pathway, reservoirs, washoff, sewer surcharge <details><summary>Explanations (1)</summary>
+  - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, horizontal mixing, evaporative concentration, precipitation and dissolution
   </details>
-- [Soil Water Index](users_guide/swi.md) (&list_swi) - the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
-- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) - the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (the VZ model of Tani 2023; direct drainage of zones to outlet cells)
-- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) - rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; outlets and baseflow as in VZ; can be combined with VZ in separate zones)
-- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) - the storage of paddy fields and the discharge laws of their outlets (water-level board, separated type, integrated type) as tanks on the paddy area fraction of each cell, or as plots resolved on a grid of 5-10 m (virtual walls of levees and outlets), to see how the runoff changes with the adoption ratio
-- [Measurement](users_guide/record.md) (&list_record) -- probes, flux transects
-- [Use cases](users_guide/usecases.md) -- lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
+- [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
+- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
+- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) — rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; can be combined with VZ)
+- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) — storage of paddy fields and the discharge laws of their outlets, tanks on the area fraction and resolved plots, how runoff changes with the adoption ratio
+- [Measurement](users_guide/record.md) (&list_record) — probes, flux transects, summary output, post-hoc measurement from distributed output
+- [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) -- reverse lookup from all 893 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 893 parameter names to their chapters
 
 ---
 

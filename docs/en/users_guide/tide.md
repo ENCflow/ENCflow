@@ -8,6 +8,19 @@ Gives a time series of tide level (sea surface elevation) to sea
 cells, to compute coastal flooding by storm surge or rising tide, and
 drainage toward low tide. Enable it with `fn_tide`.
 
+**Contents**
+
+- [How the tide level is given (titype)](#how-the-tide-level-is-given-titype)
+- [hsea0 - apparent water column thickness of sea cells](#hsea0---apparent-water-column-thickness-of-sea-cells)
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Usage patterns](#usage-patterns)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Constraints and notes](#constraints-and-notes)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
+
 **Prerequisite**: the sea area must be specified by the sea mask
 `fn_sw` of the geographic information
 ([the geographic information chapter](geoinfo.md)). The tide level is

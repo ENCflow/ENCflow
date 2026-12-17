@@ -20,11 +20,19 @@ A lookup from "the phenomenon you want to compute" to the combination of chapter
 A short table of only the common combinations is in [Finding features by task](../users_guide.md#finding-features-by-task)
 in Part I of the user's guide.
 
-[Runoff and groundwater](#runoff-and-groundwater) · [Floods and inundation](#floods-and-inundation) · [Urban](#urban) ·
-[Water quality](#water-quality) · [Salt water](#salt-water-fresh-and-salt-water-layers) ·
-[Sediment and slopes](#sediment-and-slopes) · [Driftwood and debris](#driftwood-and-debris) ·
-[Tsunamis, storm surges and waves](#tsunamis-storm-surges-and-waves) · [Landform change](#landform-change) ·
-[Volcanoes](#volcanoes) · [Snow and ice](#snow-and-ice)
+**Contents**
+
+- [Runoff and groundwater](#runoff-and-groundwater)
+- [Floods and inundation](#floods-and-inundation)
+- [Urban](#urban)
+- [Water quality](#water-quality)
+- [Salt water (fresh and salt water layers)](#salt-water-fresh-and-salt-water-layers)
+- [Sediment and slopes](#sediment-and-slopes)
+- [Driftwood and debris](#driftwood-and-debris)
+- [Tsunamis, storm surges and waves](#tsunamis-storm-surges-and-waves)
+- [Landform change](#landform-change)
+- [Volcanoes](#volcanoes)
+- [Snow and ice](#snow-and-ice)
 
 ## Runoff and groundwater
 

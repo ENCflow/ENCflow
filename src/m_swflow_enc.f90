@@ -2010,7 +2010,7 @@ subroutine init_weights(p, g)
   ! フラックスの通過幅の割合
   !   lpy, ldyはy軸に投影したLの長さのΔyに対する割合(x方向フラックスが通過)
   !   lpx, ldxはx軸に投影したLの長さのΔxに対する割合(y方向フラックスが通過)
-  !   lpy, lpxは斜め方向、ldy, ldxは軸方向
+  !   lpy, lpxは軸方向(法線エッジ)、ldy, ldxは斜め方向
   !   ここで lpx + (ldx * 2) = 1, lpy + (ldy * 2) = 1 である
   if (g%dy > g%dx) then
     geo%lpy = 1 - (g%dx / g%dy)**2 * opt%p_diagratio

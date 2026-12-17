@@ -21,6 +21,16 @@ decided by the check `Check_gwmound.py`. It underlies the process in the example
 [detention_infiltration](../../../examples/detention_infiltration/en/README.md) by which infiltration facilities stop
 working in ground with a shallow water table.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Set-up: plan of the domain, recharge area and the 9 check points, recharge in time, section in x](figs/setup.webp)

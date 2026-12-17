@@ -16,6 +16,19 @@ compare the steady slope of the stream with the resistance partitioning on steep
 and under the same mean supply given constantly or in pulses. The values are illustrative,
 chosen to make the phenomena easy to see, not a reproduction of any particular catchment.
 
+**Contents**
+
+- [What happens in a real mountain valley](#what-happens-in-a-real-mountain-valley)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: with the resistance partitioning on steep gravel beds (V_a_tp)](#supplement-with-the-resistance-partitioning-on-steep-gravel-beds-v_a_tp)
+- [Supplement: timing of supply (constant supply versus pulses with the same mean)](#supplement-timing-of-supply-constant-supply-versus-pulses-with-the-same-mean)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens in a real mountain valley
 
 - **Soil production**: the bedrock of the hillslopes weathers into soil. Soil is produced more

@@ -53,6 +53,21 @@ building porosity and size**.
   layout with twice the drag.
 
 
+**Contents**
+
+- [The experiment and the data](#the-experiment-and-the-data)
+- [How the input is made](#how-the-input-is-made)
+- [Settings of the computation](#settings-of-the-computation)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Grid size](#grid-size)
+- [Grid orientation](#grid-orientation)
+- [Diffusion term](#diffusion-term)
+- [Coarse grids with the buildings as porosity](#coarse-grids-with-the-buildings-as-porosity)
+- [What this model cannot represent, and limits of accuracy](#what-this-model-cannot-represent-and-limits-of-accuracy)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+- [Source of the data and terms of use](#source-of-the-data-and-terms-of-use)
+
 ![Layout of the experiment and inflow hydrographs](figs/setup.png)
 
 ## The experiment and the data

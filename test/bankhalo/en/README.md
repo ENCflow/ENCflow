@@ -17,6 +17,16 @@ Log.txt. The difference between the mean levels of the two banks shrinks in 10 m
 (0.015 mm in the configuration with channel width + section shape σ), and the east bank rises by 23.70 mm to the common
 level of 1.47371 m set by the water volume.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and cross-section](figs/setup.webp)

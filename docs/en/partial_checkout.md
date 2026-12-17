@@ -19,6 +19,15 @@ A partial checkout is for cases such as these:
 A partial checkout needs Git 2.26 or later (check with `git --version`). With an older Git, clone everything as in
 chapter 1 of the installation guide.
 
+**Contents**
+
+1. [Cloning](#1-cloning)
+2. [The commands of get.sh](#2-the-commands-of-getsh)
+3. [The state shown](#3-the-state-shown)
+4. [Common uses](#4-common-uses)
+5. [Good to know](#5-good-to-know)
+6. [Error messages](#6-error-messages)
+
 ## 1. Cloning
 
 ```bash

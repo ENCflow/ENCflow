@@ -11,6 +11,19 @@ individual-log tracking model (discrete element type); the purpose is a
 map-scale potential assessment of "which standing trees become
 driftwood, and where and how much of it arrives and deposits".
 
+**Contents**
+
+- [Enabling and configuration](#enabling-and-configuration)
+- [Parameters](#parameters)
+- [Capture and jamming at structures (fn_dwtrap)](#capture-and-jamming-at-structures-fn_dwtrap)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Combinations and restrictions](#combinations-and-restrictions)
+- [Verification cases](#verification-cases)
+- [Worked example: backwater and bypass flooding from driftwood jammed at a bridge](#worked-example-backwater-and-bypass-flooding-from-driftwood-jammed-at-a-bridge)
+- [Worked example: timber influx from a coastal log yard by storm surge](#worked-example-timber-influx-from-a-coastal-log-yard-by-storm-surge)
+- [What is not modeled](#what-is-not-modeled)
+
 Wood is represented by three ledgers: **standing stock `wst`, moving wood
 `hd`, and deposited wood `wd`**. Only `hd` is advected conservatively with
 water (or the water–sediment mixture in debris flow); `wst` and `wd` are

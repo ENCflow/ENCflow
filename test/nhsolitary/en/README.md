@@ -31,6 +31,16 @@ the crest is, for Δt = 0.02 and 0.01 s, 1.039 and 1.038 times for a/H = 0.1 (1.
 vertical acceleration as well it is 0.950 and 0.954 times (1.182 and 1.053 times with the advective terms alone), and
 the speed agrees with $`\sqrt{g(H + \bar a)}`$ to −0.08 % (see Results).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: initial water level in plan, longitudinal section, close-up of the initial wave, cross-section](figs/setup.webp)

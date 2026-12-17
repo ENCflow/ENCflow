@@ -21,6 +21,16 @@ The error of the bore changes with the time step (+3.4 to −0.3 % for Δt = 0.1
 (`f_time_center = 1`) does not reduce it; the sign is reversed (−1.85 % at the time step of the regression; see
 Results).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section along the middle row, channel cross-sections](figs/setup.webp)

@@ -16,6 +16,16 @@ error is 1.2e-6 (tolerance 1e-4). The model is described in the chapter
 The case also checks that a restart saved part way through a landform-update interval continues byte-identically to the
 straight run (A and F), and that the screen record `Log.txt` of configuration A agrees with the reference.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: soluble fraction and sinks of B, pit and rock walls of D and E, list of configurations](figs/setup.webp)

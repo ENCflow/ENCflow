@@ -22,6 +22,17 @@ The equations and the basis of the defaults are on these explanation pages.
   inertia, the diffusion wave and the kinematic wave: the primer
   [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md)
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Choice of scheme (&list_sysparam)](#choice-of-scheme-list_sysparam)
+- [Numerical constants (&list_sysparam)](#numerical-constants-list_sysparam)
+- [Tuning the ENC computation (&list_enc)](#tuning-the-enc-computation-list_enc)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Format examples](#format-examples)
+- [Relation to verification](#relation-to-verification)
+
 ![ENC grid and adaptive Runge-Kutta](../../figs/swflow_enc_en.svg)
 
 **(a) ENC grid.** Depth h and ground elevation z are at cell centres. Edges to the eight surrounding cells (four axis
@@ -36,7 +47,8 @@ that touch at a corner is explained in [Eight and four neighbours](connectivity.
 elevation are at cell centres (internal arrays D and H). The x-direction flux per unit width M is on east/west faces
 (squares), and the y-direction flux per unit width N is on north/south faces (diamonds). Output cell velocities u, v
 are the mean flux on the two opposing faces divided by cell depth (zero below the threshold depth). Restart, subgrid
-channels and levees, and internal hydraulic structures cannot be used in STG.
+channels and levees, internal hydraulic structures, seawalls, ponds and other features cannot be used in STG
+([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
 
 Panels (a)/(b) are square-cell schematics highlighting the connections and quantity locations associated with the
 central cell. **(c) Adaptive Runge-Kutta decision band.** The explicit candidate flux per unit width is compared with
@@ -80,7 +92,9 @@ safe combination for tsunamis, inundation and flood runoff alike.
 ## Tuning the ENC computation (&list_enc)
 
 Enabled via `fn_enc` (even without it, the core runs with the
-defaults).
+defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
+(`f_gridsystem = 1`), writing `fn_enc` stops the run at start-up
+([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
 
 ```
 &list_enc
@@ -115,7 +129,7 @@ defaults).
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| f_gravity_correction | 2 | steep-slope correction. 2: effective gravity g cos²θ (Ni et al. 2019[^ni19]) and friction and sediment shear measured from the slope-parallel speed and the bed-normal depth (default), 1: effective gravity only, 0: none. → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
+| f_gravity_correction | 2 | steep-slope correction. 2: effective gravity g cos²θ (Ni et al. 2019[^ni19]) and friction and sediment shear measured from the slope-parallel speed and the bed-normal depth (default), 1: effective gravity only, 0: none, 3: 2 plus a variable gravity g′ in the water-surface gradient term (experimental; [steep-slope page §2.6](steep_slope.md#26-variable-gravity-of-the-water-surface-gradient-term-3-experimental)). → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
 | f_exflux_reduction | 1 | suppression of excessive outflow. Prevents negative depths at fronts advancing over dry ground (keep 1 in computations with dry beds). → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
 | f_hcap_upwind | 1 | edge depth. 1: the mean of both cells capped by the upwind depth (default), 0: the mean of both cells (non-hydrostatic waves without breaking or bores), 2: the upwind depth (required in non-hydrostatic runs with breaking or bores). → [ENC grid §3](encgrid.md#3-continuity-equation), [non-hydrostatic §8](nonhydrostatic.md#8-range-of-validity-and-practical-points) |
 | f_friction_fastmath | 0 | table approximation of h^(-4/3) in the friction term. 0: exact (default), 1-5: coarser and faster (relative error 2e-4 to 6 %). → [ENC grid §8](encgrid.md#8-parameters-and-the-basis-of-their-defaults) |

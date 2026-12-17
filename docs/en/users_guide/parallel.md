@@ -7,6 +7,14 @@
 ENCflow is designed to run from a laptop to a supercomputer from a
 single source. Parallelization comes in two layers.
 
+**Contents**
+
+- [OpenMP (threads within a rank)](#openmp-threads-within-a-rank)
+- [MPI (multiple nodes, large-scale computation)](#mpi-multiple-nodes-large-scale-computation)
+- [Reproducibility and build conditions](#reproducibility-and-build-conditions)
+- [Real-number precision](#real-number-precision)
+- [Tests and examples](#tests-and-examples)
+
 ## OpenMP (threads within a rank)
 
 Both the normally built `encflow` and the MPI executable `encflow_mpi`

@@ -38,6 +38,18 @@ conductivity of the wall from the tidal response itself cannot be done (see "Wha
 - The wall in the model passes no water at all, so obtaining the hydraulic conductivity of the wall from the amplitude
   ratio (Shirahata et al. 2024) cannot be reproduced.
 
+**Contents**
+
+- [What happens in real coastal aquifers and subsurface dams](#what-happens-in-real-coastal-aquifers-and-subsurface-dams)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and setup](#geometry-and-setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens in real coastal aquifers and subsurface dams
 
 - **Well levels rising and falling with the tide**: in an aquifer facing the sea, the tide of the sea passes into the

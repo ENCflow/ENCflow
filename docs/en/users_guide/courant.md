@@ -18,7 +18,17 @@ reduces the number of steps. Advance too far, however, and the result
 becomes unnatural or the computation stops. The **Courant number** is the
 quantity that helps you judge this.
 
-[What the Courant number means](#courant-number) · [Procedure for setting the time step](#choose-dt) · [Rough table of velocities and wave speeds](#speed-table) · [Reading Cn_max](#cn-max)
+**Contents**
+
+1. [Space is divided into a grid, time into steps](#1-space-is-divided-into-a-grid-time-into-steps)
+2. [The Courant number is "how many cells per step"](#2-the-courant-number-is-how-many-cells-per-step)
+3. [Not only the water velocity, but also the wave speed](#3-not-only-the-water-velocity-but-also-the-wave-speed)
+4. [Explicit and implicit methods: how the "next state" is obtained](#4-explicit-and-implicit-methods-how-the-next-state-is-obtained)
+5. [Cn_max is one of the "health checks" of the computation](#5-cn_max-is-one-of-the-health-checks-of-the-computation)
+6. [Procedure for choosing the time step](#6-procedure-for-choosing-the-time-step)
+7. [The base time step of ENCflow is fixed](#7-the-base-time-step-of-encflow-is-fixed)
+8. [Other constraints, and sub-cycling](#8-other-constraints-and-sub-cycling)
+9. [How fine is fine enough](#9-how-fine-is-fine-enough)
 
 <a id="grid-and-time"></a>
 

@@ -16,6 +16,16 @@ and of a continuity equation that does not multiply the edge flux by the void ra
 by 9.7 % or more, so this test separates them. The uniform depth without drag (void ratio only) is 15 % or more
 shallower than the theoretical value and fails both items 4 and 5.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and the share of resistance in each configuration](figs/setup.webp)

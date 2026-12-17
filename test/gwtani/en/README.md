@@ -19,6 +19,16 @@ The judged cells saturate within 2.3 % of the vertical arrival time, the steady 
 prediction holds within 0.1 % (the transfer of blocked diagonal shares also applies to layer 2), and a restart round trip with
 lateral flow enabled is byte-identical. There is no reference; `Check_gwtani.py` decides pass or fail.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: long section of the slope, true scale and the edges of one cell](figs/setup.webp)

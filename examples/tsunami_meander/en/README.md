@@ -54,6 +54,19 @@ the six sections of the straight flume falls from +0.80 to +0.43), but they cont
 below the measurements at some points of the section nearest the gate (1.64 against 1.67 in the straight flume), so the
 conclusion does not change.
 
+**Contents**
+
+- [Experiments and data](#experiments-and-data)
+- [How the input is made](#how-the-input-is-made)
+- [Settings of the computation](#settings-of-the-computation)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Runs with the advective terms of the vertical acceleration](#runs-with-the-advective-terms-of-the-vertical-acceleration)
+- [Sensitivity](#sensitivity)
+- [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
+- [Source of the data and conditions of use](#source-of-the-data-and-conditions-of-use)
+- [Related documents](#related-documents)
+
 ![Plan of the three flumes, measurement sections and the staircase wall](figs/setup.png)
 
 ## Experiments and data

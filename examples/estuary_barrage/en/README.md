@@ -14,6 +14,16 @@ estuary barrage. It combines the
 clogged river bed is included. The values are schematic, chosen to make the
 phenomena visible, and are not representative of a real river.
 
+**Contents**
+
+- [What happens in a real estuary](#what-happens-in-a-real-estuary)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+
 ## What happens in a real estuary
 
 - **Salt wedge**: seawater is about 2.5 % denser than river water. When the

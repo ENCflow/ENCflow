@@ -17,6 +17,16 @@ $`\varphi`$ = 0.880, 0.707 and 0.216 at $`h/D_{84}`$ = 8.65, 4.33 and 1.00, and 
 configuration in which $`\varphi\tau_*`$ falls below the critical value ($`h/D_{84}`$ = 0.25) carries no bed load. The
 configuration without partitioning is bit-identical to the reference.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section, long profile and measuring procedure](figs/setup.webp)

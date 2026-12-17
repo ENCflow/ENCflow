@@ -21,6 +21,16 @@ interior speed is 0.9965–1.0017 times the analytical solution, and the differe
 are within the output precision (0.0001 m/s). In all 9 safety-factor runs every interior cell equals
 $`\tan\phi_s/G`$ to the output precision.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of a uniform slope 60 m square enclosed by walls with the checked interiors, the edges of the 8- and 4-neighbour stencils, and a section along the slope with the layer, drive and yield](figs/setup.webp)

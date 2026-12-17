@@ -19,6 +19,16 @@ In run 1 the entrained solids are 1.96 times the released solids (the avalanche 
 of it stops by 60 s and deposits around the slope break, and the solid ledger closes to 3.1 × 10⁻¹⁴ m³. In runs 2–5
 the velocity and flow depth after 8 seconds agree with the solution within 0.42 %.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and long section of run 1 (release area, snow cover, slope break), plan and section of runs 2–5 (released snow and entrainable snow)](figs/setup.webp)

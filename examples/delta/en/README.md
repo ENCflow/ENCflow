@@ -17,6 +17,17 @@ reproduce needs. The values are schematic, chosen to make the phenomena visible,
 reproduce any particular delta. The schematic, the set-up figure and the figures of wfsed have
 English labels; the other result figures have Japanese labels (shared with the Japanese version).
 
+**Contents**
+
+- [What happens in real deltas](#what-happens-in-real-deltas)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+
 ## What happens in real deltas
 
 - **Mouth bar and bifurcation**: on entering the sea, the river flow spreads sideways as a jet and

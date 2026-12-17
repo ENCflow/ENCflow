@@ -19,6 +19,18 @@ thickening at the steps) are compared as well and used to explain why the result
 **If you only want the recommended method**, go to [Choosing how to make the mask](#choosing-how-to-make-the-mask).
 There, a table gives the rule for each situation and the error measured in this example.
 
+**Contents**
+
+- [Summary](#summary)
+- [How it is measured](#how-it-is-measured)
+- [How the channel mask is made](#how-the-channel-mask-is-made)
+- [Results](#results)
+- [Choosing how to make the mask](#choosing-how-to-make-the-mask)
+- [Tables](#tables)
+- [How to run](#how-to-run)
+- [Files](#files)
+- [What this example does not check](#what-this-example-does-not-check)
+
 ## Summary
 
 | Question | Answer | Figure |

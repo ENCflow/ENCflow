@@ -19,6 +19,23 @@ catchment, the rain and the measurement locations are the same as in the tutoria
 [tutorials/chichibu](../../../tutorials/chichibu/en/README.md). The tutorial follows the computation step by step;
 the regression case for the same catchment is [test/chichibu](../../../test/chichibu/en/README.md).
 
+**Contents**
+
+- [The catchment and the inputs](#the-catchment-and-the-inputs)
+- [Base case](#base-case)
+- [Running](#running)
+- [The basic shape of the flood wave](#the-basic-shape-of-the-flood-wave)
+- [Terrain preprocessing](#terrain-preprocessing)
+- [Rainfall interception and subsurface infiltration](#rainfall-interception-and-subsurface-infiltration)
+- [Boundary at the catchment outlet](#boundary-at-the-catchment-outlet)
+- [Grid resolution](#grid-resolution)
+- [Eight-direction exchange and 4 neighbours](#eight-direction-exchange-and-4-neighbours)
+- [Treatment of the advection term](#treatment-of-the-advection-term)
+- [Summary: as properties of the ENC grid](#summary-as-properties-of-the-enc-grid)
+- [Accuracy limits and what this example cannot do](#accuracy-limits-and-what-this-example-cannot-do)
+- [Files](#files)
+- [Related documents](#related-documents)
+
 ## The catchment and the inputs
 
 The catchment covers about 715 km², almost all of it steep mountains. Peaks of the 2,500 m class line the main

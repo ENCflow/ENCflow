@@ -8,6 +8,18 @@ This chapter covers five features that drive the hydrologic computation.
 Enable the needed features with `fn_*` and satisfy their temperature,
 calendar and other dependencies when combining them.
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Precipitation (&list_precip)](#precipitation-list_precip)
+- [Rainfall interception (&list_intercept)](#rainfall-interception-list_intercept)
+- [Meteorological forcing field (&list_meteo)](#meteorological-forcing-field-list_meteo)
+- [Evapotranspiration (&list_evap)](#evapotranspiration-list_evap)
+- [Snowpack and snowmelt (&list_snow)](#snowpack-and-snowmelt-list_snow)
+- [Output and monitoring](#output-and-monitoring)
+- [Summary of combination requirements](#summary-of-combination-requirements)
+- [Tests and examples](#tests-and-examples)
+
 **Precipitation (`fn_precip`) supplies mass to the water budget**;
 **meteorological forcing (`fn_meteo`) supplies temperature and elevation
 corrections**. Rain alone does not require `fn_meteo` unless elevation

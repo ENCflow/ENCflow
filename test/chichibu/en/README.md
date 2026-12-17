@@ -17,6 +17,16 @@ The serial run agrees with the reference in all 37 rows and all columns to the l
 transect 4 (10.8 km upstream of the outlet along the main stem) is 5,826 m³/s (183 min). The other `param_*.txt`
 (44 files) are the settings of the derived experiments of developer.md §68; they have no reference and are not judged.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the catchment, long profile of the main stem, close-up of the profile, rain](figs/setup.webp)

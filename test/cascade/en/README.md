@@ -21,6 +21,16 @@ the downstream transect matches the given 8,000 m³/s within 0.26 % in the mean 
 configurations with the old rules, however, make the discharge at the transect swing between 1,000 and 13,000 m³/s
 while the inflow is being raised (with the default set it rises along with the given inflow).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, bed along the main path, inflow](figs/setup.webp)

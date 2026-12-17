@@ -34,6 +34,17 @@ schematic values chosen to make the phenomena visible, and do not reproduce the 
   the fan (0.73-0.94 times the reference at 10 m, 0.87-0.99 times at 5 m); on the 2.5 m grid the sediment
   reaching the fan, the deposit area and the lateral spreading agree with eight neighbours within 3 %.
 
+**Contents**
+
+- [What happens in a real debris-flow disaster](#what-happens-in-a-real-debris-flow-disaster)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens in a real debris-flow disaster
 
 - **The Harihara River debris flow (10 July 1997)**: on the Harihara River in Sakai-machi,

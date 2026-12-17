@@ -17,6 +17,16 @@ The volume on G matches the analytic solution within 0.40 % (tolerance 1 %), and
 (tolerance 2 %). In configuration 2 the level at the reference cell reaches at most 0.2 mm above the closing height −4.70 m
 (tolerance 1.05 mm).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: three floors side by side on one grid and sections of configurations 1 and 2](figs/setup.webp)

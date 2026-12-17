@@ -11,17 +11,28 @@ Combine the following **four groups** as needed in the file specified by
 
 | Family | Group | Where it acts and what it prescribes |
 |---|---|---|
-| A Edge boundaries | &list_bound_edge | Base type for each outer grid edge (0 wall / 1 free outflow / 2 long-wave radiation / 3 lateral Neumann) |
+| A Edge boundaries | &list_bound_edge | Type of each outer grid edge (0 wall / 1 free outflow / 2 long-wave radiation / 3 lateral Neumann) |
 | B Internal sources | &list_bound_source | Total Q(t) for a valid cell set; positive for injection, negative for extraction |
 | C Prescribed water level | &list_bound_stage | Set depths in a valid cell set from the prescribed level η |
 | D Segment inflow | &list_bound_inflow | Non-negative total Q(t) through the outer normal faces of edge cells |
+
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Edge boundaries (&list_bound_edge)](#edge-boundaries-list_bound_edge)
+- [Differences among the three cell conditions](#differences-among-the-three-cell-conditions)
+- [Internal sources (&list_bound_source)](#internal-sources-list_bound_source)
+- [Prescribed water level cells (&list_bound_stage)](#prescribed-water-level-cells-list_bound_stage)
+- [Segment inflow (&list_bound_inflow)](#segment-inflow-list_bound_inflow)
+- [Output and monitoring](#output-and-monitoring)
+- [Tests and examples](#tests-and-examples)
 
 Omitting source, stage or inflow adds no such condition. Omitting edge
 settings **keeps the default walls**. Segment inflow overrides the
 specified outer normal faces, so part of the west edge can admit flow even
 with `f_bc_w = 0`. Internal works such as pumps and culverts belong to the
 separate `fn_structure` file ([structures](structure.md)). The equations
-of free outflow, long-wave radiation and the segment-inflow distribution
+of free outflow, long-wave radiation, lateral Neumann and the segment-inflow distribution
 are in [Hydraulics of structures and boundaries](hydraulics.md) §5.
 
 Cell sets and time series for B, C and D can be written directly in the
@@ -35,20 +46,20 @@ are in minutes, discharge in m³/s, and water levels in m with the same
 elevation datum as `z`. Series are linearly interpolated, holding the end
 values outside their range. Family A uses `f_bc_*` and, if needed, `bc_eta_*`.
 
+Group numbers run consecutively from 1 in each of B, C and D, up to 50 groups each. Cell lists and series written
+directly in the namelist hold up to 999 entries per group; give more through files (a file has no limit on the number
+of lines).
+
 Cell indices `(i, j)` are **1-based**, with `i` increasing west→east and
 `j` north→south (add +1 to 0-based GIS row/column indices;
 [coordinates chapter](coordinates.md)).
 
-![Four boundary families applied to outer faces and cell sets](../../figs/boundary_families_en.svg)
+![Types of the four outer edges and an example layout of the three cell conditions](../../figs/boundary_families_en.svg)
 
-(a) Illustrative 16-column × 11-row layout. North and west default to walls;
-south uses free outflow and east long-wave radiation. D overrides only the
-west normal faces at `(1, 6)` through `(1, 8)`; no wall is drawn over them.
-B is the source set `(5, 4), (5, 5)`; C is the prescribed-level set
-`(12, 9), (13, 9), (13, 10)`. (b) The quantities and main conditions for each
-group. Arrows show permitted directions, not discharge magnitudes, computed
-results or the ENC flux stencil. These indices illustrate the drawing;
-the input examples below are separate.
+**Figure 1:** Example layout (schematic; 16 columns × 11 rows). The north edge is type 3, the east edge type 2, the south
+edge type 1 and the west edge type 0; D (segment inflow) overrides only the outer faces of three cells on the west edge.
+B is an internal source and C a prescribed-level cell set. Arrows show permitted directions of flow, not discharges or
+computed results. The indices illustrate the drawing; the input examples below are separate.
 
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page. Each feature section also ends with a short note on just the outputs that concern it.
 
@@ -68,7 +79,7 @@ are added)
 
 | Type | Edges | Inflow | Outflow | Guides / notes |
 |---|---|---|---|---|
-| Catchment rainfall runoff | 0 (default) | rainfall | stage_eta = -999 at the outlet cell (complete drain) | Edge boundaries do not act on catchment terrain surrounded by nodata |
+| Catchment rainfall runoff | 0 (default) | rainfall | stage_eta = -999 at the outlet cell (complete drain) | Edge boundaries do not act on catchment terrain surrounded by nodata (Figure 2) |
 | River flood inundation | 0 (the downstream edge may be 1) | segment inflow Q(t), inflow_dist=2 | prescribed level (time series) or free outflow at the downstream end | Specific discharge guide: annual maximum 1-5, design flood 5-20 m³/s/km² (catchments of 10-100 km²) |
 | Tsunami | 2 (long-wave radiation) on the seaward edges | initial level e0 + prescribed level stage_val on the seaward edge (incident waveform) | 2 | Inland edges 0 or 1 |
 | Storm surge | - | the sea is fn_tide ([tide](tide.md)) | same | Edge boundaries do not act on sea-mask cells (nothing happens even when a sea cell touches the grid frame; the sea level is forced by the tide) |
@@ -77,7 +88,7 @@ are added)
 
 ## Edge boundaries (&list_bound_edge)
 
-Free outflow (critical-depth drop) and long-wave radiation (Sommerfeld, Flather): [supplement](hydraulics.md#5-edge-boundaries).
+Free outflow (critical-depth drop), long-wave radiation (Sommerfeld, Flather) and lateral Neumann (mirror cells): [supplement](hydraulics.md#5-edge-boundaries).
 
 Assigns a boundary condition type to each of the four outer edges
 (west = i=1, east = i=nx, north = j=1, south = j=ny; row order is north
@@ -92,12 +103,31 @@ to south).
 /
 ```
 
-| Type | Meaning | Suited for |
+The type of an edge acts only on the outer faces of valid, non-sea cells that touch the grid frame (Figure 2). It does
+not act on catchment terrain surrounded by nodata (outside the mask), so open the outlet of such a catchment with a
+prescribed water level cell (η = −999). It does not act on the sea cells of the sea mask either; the [tide](tide.md)
+gives the sea level.
+
+![Where edge boundaries act: valid cells touching the frame, a catchment surrounded by nodata, and a sea mask touching the frame](../../figs/boundary_where_en.svg)
+
+**Figure 2:** Where edge boundaries act (schematic). (a) On an edge where valid cells touch the frame, the type of the
+edge acts on the outer faces of those cells. (b) In a catchment surrounded by nodata, only nodata touches the frame, so
+the type does not act; the faces between valid cells and nodata are walls. (c) The type does not act on the sea cells of
+the sea mask, whose level the tide gives; it acts on an edge where land cells touch the frame.
+
+| Type | Behavior | Suited for |
 |---|---|---|
-| 0 (default) | impermeable (wall) | tanks, closed catchments |
-| 1 | free outflow. Advancing flow passes through as is, and standing water drains by free overfall along the flow direction (outward normal for still water), with total flux based on the natural width. At a subgrid channel outlet, upstream channel velocity and channel direction set the exit flux. No inflow | outflow of flood flows advancing over dry ground |
-| 2 | long-wave radiation, projected along the outward normal with a natural-width total. No outflow at the reference still-water level; only the water level deviation of waves reaching the boundary is transmitted (inflow of receding waves is also allowed) | propagation of tsunamis, storm surges, and waves |
-| 3 | lateral Neumann. The same topography and flow are treated as continuing beyond the boundary (zero normal gradient). The momentum equation of a boundary face is solved with the same formula as an interior face, taking the partner outside as the cell moved into the grid along the normal of the edge (a mirror). Both inflow and outflow are allowed. Scalars such as suspended load and water quality flow in with the concentration of the mirror, and bed load takes the flux of the face one cell inward along the normal of the edge (all zero gradient) | the left and right sides that cross a coast (wave-driven longshore currents pass through; [coastal wave field](wavefield.md)) |
+| 0 (default) | passes no water (wall) | tanks, closed catchments |
+| 1 free outflow | outflow only. Advancing flow leaves at its own speed, and standing water drains over a drop | outflow of flood flows advancing over dry ground |
+| 2 long-wave radiation | flows in or out in proportion to the deviation from the reference level. Still water gives zero flux; a drawdown flows in | propagation of tsunamis, storm surges and waves |
+| 3 lateral Neumann | treats the same topography and flow as continuing beyond the frame; both inflow and outflow are allowed | the left and right sides that cross a coast (longshore currents pass through; [coastal wave field](wavefield.md#lateral-boundaries-f_bc--3)) |
+
+![Behavior of types 0 to 3: still water, flow or waves heading out, and flow from outside the frame](../../figs/boundary_types_en.svg)
+
+**Figure 3:** Behavior of each type (schematic longitudinal sections). Rows are the types and columns the situations
+(still water, flow or waves heading out, flow from outside the frame into the domain). Type 1 drains even still water over
+a drop, type 2 responds only to the deviation from the reference level $`\eta_{ref}`$, and type 3 takes the outside of
+the frame as a mirror. The shapes of the water surface and the lengths of the arrows are illustrative.
 
 - The reference water level of type 2 is determined in the following
   order of precedence. (1) An explicit `bc_eta_w/e/n/s` (uniform value;
@@ -106,37 +136,53 @@ to south).
   relative to this level). (3) Otherwise the initial water level of each
   boundary cell (even with a non-uniform initial level, the radiation
   flux at t=0 is exactly zero in every boundary cell).
-- Ordinary type 2 sets zero flux where `h < dd`; radiation alone does
-  not rewet a dry boundary cell.
+- Types 1 and 2 give zero flux while the boundary cell is dry (`h < dd`); the boundary does not wet a dry cell. Type 3
+  closes only when both its own cell and the mirror are dry.
+- Type 2 also passes a current only in proportion to the deviation from the reference level. On an edge where a current
+  keeps leaving, as the discharge of a river does, the level at the edge rises above the reference by q/√(gh) (q is the
+  unit discharge; about 0.21 m in the setup of [test/wfdoppler](../../../test/wfdoppler/en/README.md)). For the outlet
+  of a current, use type 1 or prescribed water level cells.
 - For a nested child with `nest_bc = 3`, type 2 uses the parent level
   and outward normal velocity in a Flather condition:
   `u_n = u_n,e + sqrt(g/h) (η − η_e)`. Configure this in the child's
   `&list_nest` ([nesting](nest.md)).
-- So that the boundary rows have the same solution as the interior rows on a coast
-  that is uniform alongshore, type 3 matches the interior faces in the wet/dry rule,
-  the adaptive Runge–Kutta, the suppression of excessive outflow, the reassignment of
-  blocked openings, the advection term (the control volume of the boundary face is also
-  computed with the same formula as an interior face, reading the mirror at positions outside
-  the grid) and the
-  diffusion term (the diffusion of the side cells is also computed with the mirror outside
-  the grid and is added to the boundary faces too) (developer.md §90). If the topography
-  changes alongshore near a side, the outside is
-  treated as continuing that topography, so keep the area of interest away from the
-  side. Because the advection term of the boundary face is computed with zero gradient
-  outside the grid, advection does not accelerate the flow entering through a side even when
-  the flow near a side where the flow enters is non-uniform along the side (near a river
-  mouth, a delta or a structure, with the change of waves by currents, or with bed changes).
-  Copying the value of the face one cell inward could make the inflow keep strengthening and
-  diverge (developer.md §90.16 and §90.19; differences from earlier versions in §8 of the
-  [supplement](hydraulics.md)).
-- Edge boundaries take effect only on **edges where valid non-sea cells touch
-  the grid frame**. They have no effect on catchment terrain surrounded
-  by a rim of nodata (outside the mask) -- use prescribed water level
-  cells for drainage in that case.
+- Type 2 is the type that lets waves heading for an edge (tsunamis, storm surges and so on) leave. Type 3 is meant for
+  passing a flow that is uniform alongshore; how much of a wave it transmits or reflects is not verified.
+- Type 3 treats the same topography and flow as continuing beyond the edge, so put it on edges of reaches where the
+  topography, the flow and the waves are uniform alongshore, and keep the area of interest away from the edge. Boundary
+  faces use the same rules as interior faces (the wet/dry test, the advection term, the diffusion term and others;
+  [supplement](hydraulics.md#5-edge-boundaries); differences from earlier versions in §8 of the same page). Of the
+  advection rules, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act on boundary faces
+  ([advection scheme](advection.md) §4.4).
+- Water entering through an open edge is clean water for transported quantities (water quality, suspended sediment and
+  so on). Through a type-3 edge it enters at the concentration of the mirror cell (zero gradient; bed load also has zero
+  gradient).
 - For a working example see
-  [tutorial Step 3](../../../tutorials/wave/en/README.md#step-3-setting-boundary-conditions).
+  [tutorial Step 3](../../../tutorials/wave/en/README.md#step-3-setting-boundary-conditions) (walls compared with long-wave radiation).
 
 **Outputs for this section**: no outflow ledger; read it as the decrease of S in the log and the Q of a transect along the edge. Check reflection at a radiation boundary with a probe level ([Output and monitoring](#output-and-monitoring)).
+
+## Differences among the three cell conditions
+
+Internal sources (B), prescribed water levels (C) and segment inflows (D) are all conditions given to a set of cells, but
+they put water in differently (Figure 4). Use an internal source to add or remove water without a direction, a prescribed
+water level to fix the level and leave the exchange to the level difference with the surroundings, and a segment inflow
+to bring in a directed flow from outside the frame. All of them are placed on valid cells (x > 0) and cannot be placed on
+the sea cells of the sea mask (the run stops at start-up).
+
+![Three conditions given to cells: internal source, prescribed water level and segment inflow](../../figs/boundary_cells_en.svg)
+
+**Figure 4:** Three conditions given to cells (schematic). (a) An internal source divides the total discharge equally
+among its cells and adds it without a direction (momentum). (b) A prescribed water level sets the depth to
+$`\max(\eta - z, 0)`$ every step, and the exchange with the surroundings is computed from the level difference; a cell
+with η = −999 is an always-empty drain. (c) A segment inflow brings in a directed flow through the outer faces of frame
+cells; `inflow_dist` selects the distribution.
+
+- When internal-source or prescribed-level cells stand in for a still pool (a spring, a release outlet), the acceleration
+  from rest of the water flowing out of them is not counted. Just inside a prescribed-level cell the energy head is higher
+  than the prescribed level by the velocity head (0.021 m in [test/stageside](../../../test/stageside/en/README.md)). To
+  count the acceleration of the outflow from a pool, include the pool in the domain as computed water
+  ([advection scheme](advection.md) §4.4.5).
 
 ## Internal sources (&list_bound_source)
 
@@ -176,7 +222,7 @@ every step, and the exchange with the surroundings is computed by the
 momentum equation from the gradient created by the prescribed level (so
 it also appears in velocity/discharge output and transect measurement).
 For a subgrid cross section, the prescribed depth is converted to the
-internal rectangular-equivalent depth. The level clamp follows sources and
+internal rectangular-equivalent depth. The level clamp follows rainfall, sources and
 structure transfers, overwriting their depth at overlapping cells.
 **Do not apply segment inflow and prescribed level to the same cell.**
 The level clamp adds or removes water independently, so the prescribed
@@ -226,9 +272,9 @@ Distribution weights and the Froude blending: [supplement](hydraulics.md#5-edge-
 
 A boundary through which a river or similar enters across the outer
 edge of the domain. Prescribes the **total discharge** Q(t) of the
-segment on the outward normal face of a cell segment touching the outer
-edge. Unlike an injection, it is a directional inflow carrying
-momentum.
+segment on the outward normal faces of a segment of cells touching the grid frame (i is 1 or nx, or j is 1 or ny).
+Unlike an injection, it is a directional inflow carrying
+momentum. A cell that does not touch the frame stops the run at start-up.
 
 ```
 &list_bound_inflow
@@ -257,56 +303,51 @@ the uniform contribution. These modes therefore do not always exclude the
 dry floodplain. Dry or shallow sections move toward uniform distribution
 to reduce concentration of discharge into thin water layers.
 
-- Where a cell at the end of the segment touches a wall corner or nodata
-  and lacks the interior edge that would pass water on in the inflow
-  direction, its inflow face is closed automatically and the total inflow
-  is distributed over the remaining cells (the interior of a straight
-  segment behaves as before). Forcing the same unit-width discharge into a
-  corner cell as into the straight part cannot be passed on, and a
-  store-and-release oscillation grows (developer.md §69.9, in Japanese).
-  If every cell of the segment is in the same condition, nothing is closed.
+- A corner cell touching two edges receives inflow through the outer faces of both edges.
+- Where a cell at the end of the segment touches a wall corner or nodata and lacks the interior face that passes water on
+  in the inflow direction, its inflow face closes and the total inflow is distributed over the remaining cells. Forcing
+  the same unit-width discharge into a corner cell as into the straight part cannot be passed on, and a store-and-release
+  oscillation grows (developer.md §69.9, in Japanese). If every cell of the segment is in the same condition, nothing is
+  closed.
 - Discharges are non-negative only (for outflow use prescribed water
   level or extraction).
-- When combined with sediment computation (suspended sediment), the
-  incoming sediment can be given as a concentration time series
-  `inflow_cs` or a sediment discharge time series `inflow_qs`
-  (mutually exclusive) ([sediment and geomorphic change
-  chapter](geomorph.md)). If unspecified, the inflow is clear water.
-  With `inflow_cs_eq(n) = 1` the inflow concentration is instead the
-  equilibrium concentration evaluated from the shear stress of the inflow
-  cells times `inflow_cs_fac(n)` (default 1; equilibrium feed, exclusive
-  with cs / qs, requires f_suspend = 1). With mixed grain sizes
-  (`f_bedmix = 1` on the geomorph side) it is also multiplied by the
-  class-1 fraction of the exchange layer of the inflow cell (as the
-  entrainment from the bed is; [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
-- Bed load can be fed in two ways. `inflow_qb(:,k,n) = t, Qb` (or
-  `fn_inflow_qb(n)`; time (min), m3/s solid volume) adds Qb(t), divided
-  equally among the inflow cells, as a source to their bed (z and soil
-  thickness rise) and the bed load of the inflow cells carries it into the
-  domain (nothing flows out through the faces of the segment; it piles up
-  when above capacity, like sediment replenishment; use it when the
-  upstream supply is given). The capacity feed is `fluv_bcfeed = 1` on
-  the geomorph side (the supply through the inflow face equals the net
-  outflow of the inflow cell times `fluv_bcfeed_fac`; with factor 1 the bed
-  of the inlet is fixed) and also acts on inflow-segment faces.
-- With mixed grain sizes (`f_bedmix = 1` on the geomorph side) the feed needs
-  the class composition. Give either a constant composition attached to the
-  total series, `inflow_qbfrac(:,n)` (one fraction per class, summing to 1),
-  or a per-class series `fn_inflow_qbmix(n)` (each line holds the time (min)
-  and the feed of each class in m3/s solid volume; exclusive with
-  `inflow_qb`, `fn_inflow_qb` and `inflow_qbfrac`). All segments use the same
-  number of classes. A feed without a composition stops the run at
-  initialization ([Mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
-- When mixed grain sizes and debris flow are combined (`f_bedmix = 1` and
-  `f_debris = 1` on the geomorph side), the inflowing sediment (`inflow_cs`,
-  `inflow_qs`) needs its class composition. Give either a constant composition
-  `inflow_csfrac(:,n)` (one fraction per class, summing to 1) or a composition
-  series `fn_inflow_csfrac(n)` (each line holds the time (min) and one fraction
-  per class, summing to 1 on each line; linear interpolation between lines;
-  exclusive with `inflow_csfrac`). All segments use the same number of classes.
-  Inflowing sediment without a composition stops the run at initialization, and
-  so does a composition given to a run without the combination
-  ([Mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
+- Results near the inlet depend on the treatment of the advection term on the edges touching the segment-inflow cells
+  (`f_inflow_edge`; [shallow-water computation](swflow.md)). Place the reach you study away from the inflow segment
+  ([advection scheme](advection.md) §8.1).
+- The water-quality concentration of the inflowing water is given per segment with `wq_in_conc(n)` and `wq_in_series`
+  ([water quality](wq.md)).
+
+**Inflowing sediment** ([sediment and geomorphic change chapter](geomorph.md)) is given by the following combinations.
+If nothing is specified, the inflow is clear water.
+
+| What to give | Parameters | Effect and conditions |
+|---|---|---|
+| Concentration of suspended sediment | `inflow_cs` (series of volume concentration) | concentration of the inflowing water |
+| Discharge of suspended sediment | `inflow_qs` (series in m³/s solid volume) | exclusive with `inflow_cs` |
+| Equilibrium concentration of suspended sediment | `inflow_cs_eq(n) = 1`, factor `inflow_cs_fac(n)` (default 1) | equilibrium concentration from the shear stress of the inflow cells times the factor. Exclusive with `inflow_cs` and `inflow_qs`; needs `f_suspend = 1` |
+| Bed-load feed | `inflow_qb(:,k,n) = t, Qb` or `fn_inflow_qb(n)` (m³/s solid volume) | added to the bed of the inflow cells, divided equally among them |
+| Capacity feed of bed load | `fluv_bcfeed = 1` on the geomorph side, factor `fluv_bcfeed_fac` | supply through the inflow face = net outflow of the inflow cell times the factor |
+| Grain-size composition of the feed | `inflow_qbfrac(:,n)` or `fn_inflow_qbmix(n)` | needed for a feed with mixed grain sizes (`f_bedmix = 1`) |
+| Grain-size composition of the inflowing sediment | `inflow_csfrac(:,n)` or `fn_inflow_csfrac(n)` | needed for inflowing sediment when mixed grain sizes and debris flow are combined (`f_bedmix = 1`, `f_debris = 1`) |
+
+- With mixed grain sizes (`f_bedmix = 1` on the geomorph side), the equilibrium concentration is also multiplied by the
+  class-1 fraction of the exchange layer of the inflow cell (as the entrainment from the bed is;
+  [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
+- The bed-load feed is a source to the bed of the inflow cells (z and soil thickness rise), and the bed load of the
+  inflow cells carries it into the domain (nothing flows out through the faces of the segment; it piles up when above
+  capacity, like sediment replenishment). Use it when the upstream supply is given. With factor 1 the capacity feed fixes
+  the bed of the inlet, and it also acts on the inflow-segment faces.
+- Give the composition of the feed either as a constant composition attached to the total series, `inflow_qbfrac(:,n)`
+  (one fraction per class, summing to 1), or as a per-class series `fn_inflow_qbmix(n)` (each line holds the time (min)
+  and the feed of each class in m3/s solid volume; exclusive with `inflow_qb`, `fn_inflow_qb` and `inflow_qbfrac`). A
+  feed without a composition stops the run at initialization.
+- Give the composition of the inflowing sediment (`inflow_cs`, `inflow_qs`) either as a constant `inflow_csfrac(:,n)`
+  (one fraction per class, summing to 1) or as a composition series `fn_inflow_csfrac(n)` (each line holds the time (min)
+  and one fraction per class, summing to 1 on each line; linear interpolation between lines; exclusive with
+  `inflow_csfrac`). Inflowing sediment without a composition stops the run at initialization, and so does a composition
+  given to a run without the combination.
+- The feed and the inflowing sediment use the same number of classes in all segments
+  ([mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
 
 **Outputs for this section**: the transect Q just downstream equals the given discharge (a check of the distribution); the inflow peak is in Qmax of `summary.csv` ([Output and monitoring](#output-and-monitoring)).
 
@@ -341,9 +382,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Restart**
 
 - Boundary time series are re-read from the restart time; there is no
-  saved state. The reference level of the radiation boundary (when
-  `bc_eta_*` is not given) is derived again from the restored state (the
-  boundary-cell levels at the saved time; see [restart](restart.md)).
+  saved state.
+- When the reference level of type 2 is not given by `bc_eta_*` but taken from the initial level (f_htype 0, 1 or 3),
+  the restart takes it again from the restored state (the boundary-cell levels at the saved time). If a wave is passing
+  the boundary at the saved time, the reference shifts and the run does not match an uninterrupted run. To make them
+  match, give `bc_eta_*` or use f_htype = 2 (e0 is the reference) ([restart](restart.md)).
 
 **How to read and check**
 
@@ -357,12 +400,24 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 ## Tests and examples
 
+- [test/inflowadv](../../../test/inflowadv/en/README.md): check that, with the rule for the edges touching segment-inflow
+  cells (`f_inflow_edge`), the oscillation of the inflow row, the energy gain at the ends of the segment and just
+  downstream, and the throttling of a supercritical inflow stay within the tolerances.
+- [test/uniflow](../../../test/uniflow/en/README.md): check that the uniform flow of a straight channel between a segment
+  inflow at the west end and free outflow on the east edge matches Manning (including a supercritical segment inflow).
 - [test/sedinflow](../../../test/sedinflow/en/README.md): sediment concentration/flux specifications for segment inflow, with a ledger check against the injected total.
-- [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
+- [test/sedfeed](../../../test/sedfeed/en/README.md): check that, for a feed at a segment inflow, the capacity feed fixes
+  the bed of the inlet and the feed ledger closes to machine precision.
+- [test/stageside](../../../test/stageside/en/README.md): check that water flowing out of a column of prescribed-level
+  cells or of sources next to lateral Neumann edges becomes steady and uniform alongshore (also records the velocity-head
+  limit of prescribed-level cells).
+- [test/wfcurrent](../../../test/wfcurrent/en/README.md): check that a wave-driven longshore current passes through
+  lateral Neumann edges and that the results do not change with the orientation of the boundaries and the grid.
 - [test/wqbound](../../../test/wqbound/en/README.md): check that a water-level cell acts as outside water for water-quality substances (it passes on the substance that flows in without storing it, and backflow brings in water at the boundary concentration).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `flather` configuration compares a nested boundary driven by a still-water parent with a stand-alone radiation boundary.
+- [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
-- Edge boundary (radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
+- Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
 - Structures such as drainage pumps and sluice gates are on the fn_structure side ([structures chapter](structure.md)).
 
 ## References

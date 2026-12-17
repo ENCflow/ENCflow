@@ -16,6 +16,16 @@ In all 12 pairs compared, the channel levels agree to the digits of the output (
 also stay at their initial values to the digits of the output, and no water leaks through the walls. The channel depth
 with a dry landside is within 0.1 % of the Manning normal depth.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of the channel along the grid and cross-sections of the ways to represent the landside](figs/setup.webp)

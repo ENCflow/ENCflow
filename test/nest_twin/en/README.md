@@ -14,6 +14,16 @@ A wave in wet water (wave, 8 s, 160 steps) and runoff from rain on a dry basin (
 advanced in turn. The 26 files of wave (40,331,791 bytes) and the 21 files of chichibu (907,549 bytes), Log.txt included,
 are all byte-identical.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: the domains of the two cases, and what is run and compared](figs/setup.webp)

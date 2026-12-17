@@ -13,6 +13,16 @@ reassignment at the walls; and that a well-resolved hill stays close to the anal
 are in the user's guide, [hillslope creep](../../../docs/en/users_guide/geomorph.md#hillslope-creep-f_creep) and
 [choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: the σ = 2Δ hill and the compared cells, the 9-point weights, and the reassignment at the walls of a strip](figs/setup.webp)

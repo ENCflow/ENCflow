@@ -14,6 +14,16 @@ depth of the 1-cell channel is 1.30 times too deep, and in the 5-cell channel th
 velocity of the inner rows. The mechanism is explained in the chapter
 [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and the 8 edges of a cell](figs/setup.webp)

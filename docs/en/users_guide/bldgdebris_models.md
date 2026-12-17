@@ -13,6 +13,15 @@ basic transfer rules are shared with
 `src/m_bldgdebris.f90`; the design history and literature checks are in
 developer.md §63 (in Japanese).
 
+**Contents**
+
+1. [Destruction criterion and rate](#1-destruction-criterion-and-rate)
+2. [Feedback to the void ratio](#2-feedback-to-the-void-ratio)
+3. [Area bases and volume budget](#3-area-bases-and-volume-budget)
+4. [Thresholds and the literature](#4-thresholds-and-the-literature)
+5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
+6. [Verification cases](#6-verification-cases)
+
 ## 1. Destruction criterion and rate
 
 The criterion $`X`$ is the mixed flow depth $`H = h + \max(h_s, 0)`$ for

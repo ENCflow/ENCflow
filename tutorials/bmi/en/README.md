@@ -36,6 +36,19 @@ data are shared with chichibu). All work below is done inside this directory
 > grids, MPI, the conformance test) is in [bmi/README.en.md](../../../bmi/README.en.md).
 > This tutorial is its entrance.
 
+**Contents**
+
+- [Step 0: Preparation](#step-0-preparation)
+- [Step 1: Start and finish, nothing else](#step-1-start-and-finish-nothing-else)
+- [Step 2: Advance time](#step-2-advance-time)
+- [Step 3: Read the state](#step-3-read-the-state)
+- [Step 4: Plot the depth you read](#step-4-plot-the-depth-you-read)
+- [Step 5: Plot while computing](#step-5-plot-while-computing)
+- [Step 6: Supply from outside (rain)](#step-6-supply-from-outside-rain)
+- [Step 7: Override a parameter (roughness coefficient)](#step-7-override-a-parameter-roughness-coefficient)
+- [Closing](#closing)
+- [Notes for developers](#notes-for-developers)
+
 ## Step 0: Preparation
 
 ### Building the library

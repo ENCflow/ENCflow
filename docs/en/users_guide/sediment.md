@@ -16,6 +16,19 @@ implementation is in `src/m_geomorph*.f90` (one submodule per process).
 Explanatory figures and graphs of the equations are mostly in the sections of the chapter; this page has the
 figures of the transport formulas and equilibrium concentration and of the adaptation length of suspended sediment.
 
+**Contents**
+
+1. [Common framework](#1-common-framework)
+2. [Hillslope creep (f_creep)](#2-hillslope-creep-f_creep)
+3. [Bedload (f_fluvial)](#3-bedload-f_fluvial)
+4. [Suspended sediment (f_suspend)](#4-suspended-sediment-f_suspend)
+5. [Hillslope erosion (f_wash)](#5-hillslope-erosion-f_wash)
+6. [Dry-slope erosion (f_splash)](#6-dry-slope-erosion-f_splash)
+7. [Bedrock weathering and uplift (f_wthr / f_uplift)](#7-bedrock-weathering-and-uplift-f_wthr--f_uplift)
+8. [Parameters and the basis of their defaults](#8-parameters-and-the-basis-of-their-defaults)
+9. [Verification cases](#9-verification-cases)
+10. [Changes that altered results (for comparing with earlier versions)](#10-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Common framework
 
 **State variables.** The bed elevation $`z`$, the thickness of the erodible

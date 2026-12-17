@@ -118,6 +118,127 @@ def guide_repo(table=TUTORIAL_TABLE, toc=GUIDE_TOC):
     return root
 
 
+TOC_JA = """\
+# ガイド
+
+## 目次
+
+- [骨格](#骨格)
+- [時刻](users_guide/time.md) — 時間軸・時間刻み <details><summary>解説(2 件)</summary>
+  - [入門](users_guide/courant.md) — クーラン数・陽解法と陰解法(入門)
+  - [方針](users_guide/policy.md) — 固定刻みの理由(中級〜上級)
+  </details>
+- [座標](users_guide/coordinates.md)(&list_coord)— 経緯度格子
+- [外部連携(BMI)](../bmi/README.md) — 計算を進める(BMI 2.0。別ビルド)
+
+---
+
+- [本文の箇条書き](users_guide/time.md) — 既定 4 の経緯(目次の外なので調べない)
+"""
+
+TOC_EN = """\
+# Guide
+
+## Table of contents
+
+- [Skeleton](#skeleton)
+- [Time](users_guide/time.md) — time axis, time step <details><summary>Explanations (2)</summary>
+  - [Primer](users_guide/courant.md) — Courant number, explicit and implicit methods (primer)
+  - [Policy](users_guide/policy.md) — why a fixed step (intermediate to advanced)
+  </details>
+- [Coordinates](users_guide/coordinates.md) (&list_coord) — geographic grids, a time history of displacement
+- [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run (BMI 2.0; built separately)
+
+---
+
+- [Body list](users_guide/time.md) -- default 4 (outside the table of contents)
+"""
+
+
+def toc_repo(ja=TOC_JA, en=TOC_EN):
+    root = Path(tempfile.mkdtemp())
+    write(root, "docs/users_guide.md", ja)
+    write(root, "docs/en/users_guide.md", en)
+    return root
+
+
+class TocTest(unittest.TestCase):
+    def test_clean(self):
+        # 第I部の節へのリンクと水平線より後の箇条書きは調べない。「経緯度」と "time history" は書かないものに当たらない
+        errors, notes = check.check_toc(toc_repo())
+        self.assertEqual(errors, [])
+        self.assertIn("info: docs/users_guide.md: 3 chapter line(s), 2 explanation line(s)", notes)
+        self.assertIn("info: docs/en/users_guide.md: 3 chapter line(s), 2 explanation line(s)", notes)
+
+    def test_length_by_kind_counts_link_text_only(self):
+        lim = check.TOC_LIMITS["ja"]
+        at = TOC_JA.replace("時間軸・時間刻み", "あ" * lim["chapter"]).replace(
+            "固定刻みの理由(中級〜上級)", "い" * (lim["explanation"] - 7) + "(中級〜上級)")
+        url = "https://example.com/" + "y" * 300
+        en = TOC_EN.replace("time axis, time step", f"[{'x' * check.TOC_LIMITS['en']['chapter']}]({url})")
+        errors, _ = check.check_toc(toc_repo(ja=at, en=en))
+        self.assertEqual(errors, [])
+        over = at.replace("あ" * lim["chapter"], "あ" * (lim["chapter"] + 1)).replace(
+            "い" * (lim["explanation"] - 7), "い" * (lim["explanation"] - 6))
+        errors, _ = check.check_toc(toc_repo(ja=over))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith("docs/users_guide.md:6: users_guide/time.md: the description of this "
+                                             f"chapter line has {lim['chapter'] + 1} visible characters, over the "
+                                             f"limit of {lim['chapter']}"))
+        self.assertTrue(errors[1].startswith("docs/users_guide.md:8: users_guide/policy.md: the description of this "
+                                             f"explanation line has {lim['explanation'] + 1} visible characters"))
+
+    def test_separator(self):
+        ja = TOC_JA.replace("(../bmi/README.md) — 計算", "(../bmi/README.md) 計算")
+        en = TOC_EN.replace("(&list_coord) — geographic", "(&list_coord) -- geographic")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith("docs/users_guide.md:11: ../bmi/README.md: write the description after "
+                                             "the link"))
+        self.assertTrue(errors[1].startswith("docs/en/users_guide.md:10: users_guide/coordinates.md: write the "
+                                             "description after the link"))
+
+    def test_marks_only_at_the_end_of_explanation_lines(self):
+        ja = (TOC_JA.replace("陽解法と陰解法(入門)", "陽解法と陰解法(時刻の管理の補足)")
+              .replace("— 経緯度格子", "— 経緯度格子(入門)"))
+        en = TOC_EN.replace("(intermediate to advanced)", "(supplement to time; intermediate to advanced)")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual([e.split(": mark ")[0] for e in errors],
+                         ["docs/users_guide.md:7: users_guide/courant.md",
+                          "docs/users_guide.md:10: users_guide/coordinates.md",
+                          "docs/en/users_guide.md:8: users_guide/policy.md"])
+
+    def test_values_counts_and_history(self):
+        ja = (TOC_JA.replace("時間軸・時間刻み", "既定 4 の時間刻み").replace("固定刻みの理由", "固定刻みになった経緯")
+              .replace("経緯度格子", "全 893 パラメータ"))
+        en = (TOC_EN.replace("time axis, time step", "time step (default 4)")
+              .replace("why a fixed step", "how the fixed step came to be")
+              .replace("a time history of displacement", "as in earlier versions"))
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual([e.split("'")[1] for e in errors], ["既定 4", "経緯", "全 8", "default 4", "came to be", "earlier"])
+
+    def test_the_parameter_count_checked_elsewhere(self):
+        # 全パラメータ索引の行の「全 N パラメータ」は tools/params_index/check.py が照合するので書いてよい。ほかの件数は誤り
+        ja = TOC_JA.replace("\n\n---", "\n- [全パラメータ索引](users_guide/params_index.md) — 全 893 パラメータの名前から章を引く"
+                            "\n\n---")
+        en = TOC_EN.replace("\n\n---", "\n- [Full parameter index](users_guide/params_index.md) — reverse lookup from "
+                            "all 893 parameter names to their chapters\n\n---")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual(errors, [])
+        errors, _ = check.check_toc(toc_repo(ja=ja.replace("章を引く", "章を引く(全 50 グループ)"),
+                                             en=en.replace("chapters", "chapters in all 50 groups")))
+        self.assertEqual([e.split("'")[1] for e in errors], ["全 5", "all 5"])
+
+    def test_missing_heading_file_and_entries(self):
+        root = toc_repo(ja=TOC_JA.replace("## 目次", "## もくじ"))
+        (root / "docs" / "en" / "users_guide.md").unlink()
+        errors, _ = check.check_toc(root)
+        self.assertEqual(errors, ["docs/users_guide.md: the heading '## 目次' was not found",
+                                  "docs/en/users_guide.md: not found"])
+        errors, _ = check.check_toc(toc_repo(en="## Table of contents\n\n---\n"))
+        self.assertEqual(errors, ["docs/en/users_guide.md: no entries found in the table of contents"])
+
+
 class GuideTest(unittest.TestCase):
     def test_clean_and_toc_ends_at_rule(self):
         # 水平線より後の字下げの箇条書き(other.md)は目次に数えない
@@ -1331,6 +1452,191 @@ class OmpTest(unittest.TestCase):
             self.assertEqual(len(errors), 1)
             self.assertIn("utils/x/tool.f90:1: `!$omp parallel do` without default(none)", errors[0])
             self.assertEqual(check.check_omp(Path(tempfile.mkdtemp()))[0], ["src/ not found"])
+
+
+PAGE_JA = """\
+# 章
+
+[ユーザーガイド目次へ](../users_guide.md)
+
+導入の段落。
+
+**目次**
+
+- [とりあえず動かしてみる(最小入力)](#とりあえず動かしてみる最小入力)
+1. [基礎式: 鋭利界面と Ghyben–Herzberg の関係](#1-基礎式-鋭利界面と-ghybenherzberg-の関係)
+2. [文字列での時間指定(`*_c`)](#2-文字列での時間指定_c)
+3. [出力](#3-出力)
+- [出力](#出力-1)
+
+## とりあえず動かしてみる(最小入力)
+
+```text
+## コードブロックの中は見出しでない
+```
+
+### 出力
+
+## 1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係
+
+## 2. 文字列での時間指定(`*_c`)
+
+## 3. 出力
+
+## 出力
+
+## 参考文献
+"""
+
+PAGE_EN = """\
+# Chapter
+
+> English mirror of docs/users_guide/a.md. The Japanese file is the master copy.
+
+[Back to the User's Guide index](../users_guide.md)
+
+**Contents**
+
+1. [What "shallow water" means -- depth](#1-what-shallow-water-means----depth)
+2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)
+
+## 1. What "shallow water" means -- depth
+
+## 2. Overall configuration (&list_gwflow)
+
+## References
+"""
+
+
+def pagetoc_errors(files):
+    return check.check_pagetoc(emphasis_repo(files))
+
+
+class PagetocTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = pagetoc_errors({
+            "docs/users_guide/a.md": PAGE_JA, "docs/en/users_guide/a.md": PAGE_EN,
+            "examples/x/README.md": PAGE_JA, "examples/x/en/README.md": PAGE_EN, "examples/x/sub.md": PAGE_JA,
+            "test/x/README.md": PAGE_JA, "tutorials/x/en/README.md": PAGE_EN,
+            "docs/users_guide/short.md": "# 短い\n\n## 1. だけ\n\n## 参考文献\n",   # 載せる見出しが 1 つなら目次は要らない
+            "docs/users_guide.md": "# 目次\n\n## 第I部\n\n## 第II部\n",          # ユーザーガイドの目次は調べない
+            "examples/README.md": "# 例題\n\n## 浅水流\n\n## 土砂\n",            # 一覧のページは調べない
+            "test/README.en.md": "# Tests\n\n## A\n\n## B\n",
+            "tutorials/en/README.md": "# Tutorials\n\n## A\n\n## B\n",
+            "docs/a.md": PAGE_JA, "docs/en/a.md": PAGE_EN,                       # docs 直下の文書
+            "docs/developer.md": "# 開発記録\n\n## 全節\n\n## 索引\n",          # 目次のページと作業記録は調べない
+            "docs/x_plan.md": "# 計画\n\n## 1. a\n\n## 2. b\n",
+            "docs/developer/001.md": "## 1. a\n\n## 2. b\n",
+            "src/notes.md": "# x\n\n## a\n\n## b\n"})                       # 範囲の外
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 9 page(s) with a table of contents checked (users guide, docs, examples, tests, "
+                                 "tutorials)"])
+
+    def test_docs_pages(self):
+        no_toc = "# x\n\n導入。\n\n## 1. A\n\n## 2. B\n"
+        errors, notes = pagetoc_errors({
+            "docs/install.md": no_toc, "docs/en/install.md": no_toc,      # docs 直下の文書と英語版は調べる
+            "docs/users_guide.md": no_toc, "docs/en/users_guide.md": no_toc, "docs/developer.md": no_toc,
+            "docs/en/developer.md": no_toc, "docs/handoff.md": no_toc,   # 目次のページ
+            "docs/handoff_gwflow_tani.md": no_toc, "docs/csdms_registration.md": no_toc,
+            "docs/x_plan.md": no_toc, "docs/x_design.md": no_toc,         # 内部の作業記録
+            "docs/handoff/00y.md": no_toc})
+        self.assertEqual(len(errors), 2)
+        self.assertIn("docs/en/install.md: no table of contents", errors[0])
+        self.assertIn("write **Contents**, a blank line", errors[0])
+        self.assertIn("docs/install.md: no table of contents. Before the first ## heading (line 5)", errors[1])
+        self.assertIn("write **目次**, a blank line", errors[1])
+        self.assertEqual(notes, ["info: 2 page(s) with a table of contents checked (users guide, docs, examples, tests, "
+                                 "tutorials)"])
+
+    def test_case_pages(self):
+        errors, _ = pagetoc_errors({"examples/x/en/README.md": PAGE_JA,            # 英語版の目次は **Contents**
+                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n"})
+        self.assertEqual(len(errors), 2)
+        self.assertIn("examples/x/en/README.md: no table of contents", errors[0])
+        self.assertIn("write **Contents**, a blank line", errors[0])
+        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[1])
+        self.assertIn("starting with '- [構成](#構成)'", errors[1])
+
+    def test_slug_and_lines(self):
+        self.assertEqual(check.github_slug("1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係"),
+                         "1-基礎式-鋭利界面と-ghybenherzberg-の関係")
+        self.assertEqual(check.github_slug("地表と地下のやり取り(f_salt_exch)"), "地表と地下のやり取りf_salt_exch")
+        self.assertEqual(check.github_slug("[リンク](x.md)と `code` と <b>タグ</b>"), "リンクと-code-と-タグ")
+        # その他の数字(No: ①・²・³・½)は GitHub と同じく消える。10 進の数字と _ は残る
+        self.assertEqual(check.github_slug("① まずはインストールなしで試す(5分)"), "-まずはインストールなしで試す5分")
+        self.assertEqual(check.github_slug("湛水量 1820 万 m³ と m² の ½"), "湛水量-1820-万-m-と-m-の-")
+        self.assertEqual(check.github_slug("補足: 正体 — 格子"), "補足-正体--格子")
+        self.assertEqual(check.pagetoc_lines("## 1. A\n\n## 参考文献\n\n## B\n\n### C\n"),
+                         ["1. [A](#1-a)", "- [B](#b)"])
+
+    def test_missing_toc(self):
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": "# 章\n\n導入。\n\n## 1. A\n\n## 2. B\n"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/users_guide/a.md: no table of contents. Before the first ## heading (line 5)", errors[0])
+        self.assertIn("starting with '1. [A](#1-a)'", errors[0])
+
+    def test_wrong_missing_and_extra_lines(self):
+        wrong = PAGE_EN.replace("(#2-overall-configuration-list_gwflow)", "(#2-overall-configuration)")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": wrong})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:10: the table of contents should read "
+                      "'2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)' here", errors[0])
+        missing = PAGE_EN.replace("2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)\n", "")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": missing})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:7: the table of contents lacks '2. [Overall", errors[0])
+        extra = PAGE_EN.replace("list_gwflow)\n\n## 1.", "list_gwflow)\n3. [Gone](#3-gone)\n\n## 1.")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": extra})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:11: '3. [Gone](#3-gone)' is not a ## heading of the page", errors[0])
+
+    def test_place_count_and_blank_line(self):
+        late = "# 章\n\n## 1. A\n\n**目次**\n\n1. [A](#1-a)\n2. [B](#2-b)\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": late})
+        self.assertEqual(errors, ["docs/users_guide/a.md:5: the table of contents comes after the first ## heading "
+                                  "(line 3); put it before (developer.md §174)"])
+        twice = "# 章\n\n**目次**\n\n1. [A](#1-a)\n2. [B](#2-b)\n\n**目次**\n\n## 1. A\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": twice})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/users_guide/a.md:8: a second **目次**", errors[0])
+        tight = "# 章\n\n**目次**\n1. [A](#1-a)\n2. [B](#2-b)\n\n## 1. A\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": tight})
+        self.assertEqual(errors, ["docs/users_guide/a.md:3: write a blank line after **目次** (developer.md §174)"])
+
+
+ANCHOR_FILES = {
+    "docs/users_guide/a.md": "# A\n\n<a id=\"custom\"></a>\n\n## 1. 出力・確認\n\n## 出力\n\n## 出力\n",
+    "docs/users_guide/b.md": (
+        "# B\n\n[同じページ](#上) [別のページ](a.md#1-出力確認) [2 つ目の同じ見出し](a.md#出力-1)\n"
+        "[a id](a.md#custom) [符号化](a.md#%E5%87%BA%E5%8A%9B) [外部](https://example.com/x#y) [図](fig.svg#z)\n"
+        "`[コードスパン](a.md#none)` <!-- [コメント](a.md#none) -->\n\n```text\n[コードブロック](a.md#none)\n```\n\n"
+        "## 上\n"),
+    "docs/users_guide/fig.svg": "<svg/>\n",
+    "docs/developer/001.md": "[内部の記録は調べない](../users_guide/a.md#none)\n",
+}
+
+
+class AnchorsTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_anchors(emphasis_repo(ANCHOR_FILES))
+        self.assertEqual(errors, [])
+        self.assertTrue(notes[0].startswith("info: 5 link(s) to a heading or <a id> checked in 2 Markdown file(s)"))
+
+    def test_missing_anchor_and_file(self):
+        files = dict(ANCHOR_FILES)
+        files["docs/en/x.md"] = ("# X\n\n[ずれた](../users_guide/a.md#1-出力)\n\n"
+                                 "[ない](../users_guide/none.md#a) [外へ](../../../x.md#a) [同じページ](#nothing-like-it)\n")
+        errors, _ = check.check_anchors(emphasis_repo(files))
+        self.assertEqual(len(errors), 4)
+        self.assertEqual(errors[0], "docs/en/x.md:3: #1-出力 names no heading or <a id> in docs/users_guide/a.md "
+                                    "(closest: #1-出力確認). Change the link when a heading is renamed "
+                                    "(developer.md §174)")
+        self.assertEqual(errors[1], "docs/en/x.md:5: the link ../users_guide/none.md#a points to a file that does "
+                                    "not exist")
+        self.assertEqual(errors[2], "docs/en/x.md:5: the link ../../../x.md#a points to a file that does not exist")
+        self.assertTrue(errors[3].startswith("docs/en/x.md:5: #nothing-like-it names no heading or <a id> in "
+                                             "docs/en/x.md. Change"))
 
 
 if __name__ == "__main__":

@@ -14,11 +14,23 @@ accuracy limits → choosing a value. The essentials are also in
 literature are marked "derived for ENCflow". The history of the decisions and the
 verification records are in developer.md §91 and §93.
 
+**Contents**
+
+1. [What is corrected](#1-what-is-corrected)
+2. [Formulation](#2-formulation)
+3. [Discretization: which gradient each edge equation uses](#3-discretization-which-gradient-each-edge-equation-uses)
+4. [Verification](#4-verification)
+5. [Treatment in published models](#5-treatment-in-published-models)
+6. [Meaning of the variables, what it cannot do and accuracy limits](#6-meaning-of-the-variables-what-it-cannot-do-and-accuracy-limits)
+7. [Choosing a value and the parameter](#7-choosing-a-value-and-the-parameter)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 | `f_gravity_correction` | Content |
 |---|---|
 | 0 | no correction (classical horizontally projected shallow water equations) |
 | 1 | the effective gravity $`g_e = g\cos^2\theta`$ multiplies the slope, pressure and friction terms (an earlier default) |
 | 2 (default) | 1 plus friction and the shear of sediment transport and erosion evaluated with the slope-parallel speed and the bed-normal depth |
+| 3 (experimental) | 2 plus a variable gravity $`g'`$ in the water-surface gradient term (§2.6) |
 
 ---
 
@@ -807,8 +819,8 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   (they keep $`g_e`$). The normal stress of the yield (Coulomb type) of mixture flows is
   evaluated with $`g'`$ (as in Yuan et al.; smaller at fronts and larger at tails and in
   hollows where the surface is gentler than the bed), but there is no analytic check in
-  combination with debris flows. The combination with the non-hydrostatic model
-  (`fn_nh`) has not been verified (in the configuration of the submarine landslide on a
+  combination with debris flows. The combination with the non-hydrostatic correction
+  (`f_nonhydrostatic`) has not been verified (in the configuration of the submarine landslide on a
   steep lake shore in test/nhbottom, the highest water level just beyond the shoreline
   with the non-hydrostatic model is 1.92 m with 2 and 2.80 m with 3, a large difference,
   and which is right has not been checked; a record in developer.md §100, in Japanese. With

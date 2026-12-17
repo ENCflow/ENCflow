@@ -8,6 +8,18 @@ Handles the hydraulic structure of channels that cannot be resolved at
 the cell size -- levees, subgrid channel width, cross-section shape,
 and breach. Enabled via `fn_channel`.
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Levees (virtual walls)](#levees-virtual-walls)
+- [Subgrid channel width](#subgrid-channel-width)
+- [Making the channel mask and width (coarse grids)](#making-the-channel-mask-and-width-coarse-grids)
+- [Cross-section shape (sigma law)](#cross-section-shape-sigma-law)
+- [Breach (&list_channel_breach)](#breach-list_channel_breach)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Tests and examples](#tests-and-examples)
+
 **Prerequisites and division of roles**: designating channel cells (the
 channel mask `fn_rw`), and the cell topography and properties (bed
 incision `depth_rw`, channel roughness `rn0_rw`) are settings of the

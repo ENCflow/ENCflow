@@ -21,6 +21,17 @@ dry season changes (also comparing with and without a mechanism that
 reduces evapotranspiration as the soil dries). The values are schematic, chosen to make the phenomena
 easy to see; they do not reproduce any particular catchment.
 
+**Contents**
+
+- [What happens in a real catchment](#what-happens-in-a-real-catchment)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Applying this to a real catchment](#applying-this-to-a-real-catchment)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+
 ## What happens in a real catchment
 
 - **Sources**: heavy metals enter from mine water and mill tailings and

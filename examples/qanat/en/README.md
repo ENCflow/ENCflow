@@ -13,6 +13,17 @@ has settled, it starts a pumping well and looks at how the qanat flow changes. T
 are schematic, chosen to make the phenomena easy to see; the example does not reproduce any
 particular qanat.
 
+**Contents**
+
+- [What happens in a real qanat](#what-happens-in-a-real-qanat)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens in a real qanat
 
 - **How a qanat works**: a qanat (Iran; called foggara in North Africa and karez in Central

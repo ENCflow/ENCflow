@@ -9,6 +9,15 @@ computation (t = t0). Enabled via `fn_initial`. If not specified, the
 whole domain starts dry (h = 0) -- for computations where water enters
 through rainfall runoff or river inflow, that is often sufficient.
 
+**Contents**
+
+- [How depth / water level is given (f_htype)](#how-depth--water-level-is-given-f_htype)
+- [Depression filling and initial channel depth](#depression-filling-and-initial-channel-depth)
+- [How to give it by pattern](#how-to-give-it-by-pattern)
+- [Using a warmed-up field as the initial condition](#using-a-warmed-up-field-as-the-initial-condition)
+- [Output and monitoring](#output-and-monitoring)
+- [Tests and examples](#tests-and-examples)
+
 ```
 &list_initial
   h0 = 1.0                       ! uniform initial depth of 1 m

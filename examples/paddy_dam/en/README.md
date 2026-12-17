@@ -28,6 +28,19 @@ come closer. [Result 3](#result-3-where-the-substance-dissolved-in-the-ponding-b
 substance dissolved in the ponding before the rain goes in the two representations. The values are schematic, chosen to
 make the phenomena easy to see; they do not reproduce a particular district.
 
+**Contents**
+
+- [What happens with real paddy-field dams](#what-happens-with-real-paddy-field-dams)
+- [The district (common to both representations)](#the-district-common-to-both-representations)
+- [The two representations](#the-two-representations)
+- [Cases](#cases)
+- [How to run](#how-to-run)
+- [Result 1: effect of paddy-field dams (representation B, Δx = 10 m)](#result-1-effect-of-paddy-field-dams-representation-b-δx--10-m)
+- [Result 2: the same district solved with representation A (Δx = 30 m)](#result-2-the-same-district-solved-with-representation-a-δx--30-m)
+- [Result 3: where the substance dissolved in the ponding before the rain goes](#result-3-where-the-substance-dissolved-in-the-ponding-before-the-rain-goes)
+- [Hints for using representation A on coarse grids](#hints-for-using-representation-a-on-coarse-grids)
+- [Limitations and accuracy](#limitations-and-accuracy)
+
 ## What happens with real paddy-field dams
 
 - **Restricting the outflow at the outlet**: a normal outlet only sets the ponding depth with a water-level board (a

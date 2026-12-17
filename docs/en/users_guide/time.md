@@ -9,6 +9,18 @@ of this axis, a "calendar (date and time)" used only by the features that
 need it can be overlaid. All time-related parameters are in
 `&list_sysparam`.
 
+**Contents**
+
+- [Time axis and time step](#time-axis-and-time-step)
+- [Specifying times as strings (`*_c`)](#specifying-times-as-strings-_c)
+- [Display and output intervals](#display-and-output-intervals)
+- [Calendar (date and time)](#calendar-date-and-time)
+- [Time on restart](#time-on-restart)
+- [Cyclic forcing (for long-term runs)](#cyclic-forcing-for-long-term-runs)
+- [Time compression (long-term water and salt balances)](#time-compression-long-term-water-and-salt-balances)
+- [Tests and examples](#tests-and-examples)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## Time axis and time step
 
 | Parameter | Default | Meaning |

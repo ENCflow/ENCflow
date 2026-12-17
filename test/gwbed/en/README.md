@@ -16,6 +16,16 @@ in the [groundwater chapter](../../../docs/en/users_guide/gwflow.md#streambed-ex
 Configuration 1 also serves as a regression test (bit-identity of Log.txt with the reference). The test that compares bank
 storage during a flood with analytical solutions is [test/gwbank](../../gwbank/en/README.md).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Set-up: plan, section of configurations 1, 2, 4, columns of configurations 3, 5, edges of the P2 cell](figs/setup.webp)

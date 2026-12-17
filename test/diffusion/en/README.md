@@ -15,6 +15,16 @@ The largest errors are 0.14 % (Δx = 1 m) and 0.05 % (0.5 m) of U0 = 0.05 m/s, l
 velocities are rebuilt from edge velocities; after subtracting its estimate, what remains is about one last printed
 digit of the probes (1e-5 m/s).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, velocity along the middle column, weights of the diffusion term](figs/setup.webp)

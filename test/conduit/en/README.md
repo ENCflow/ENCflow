@@ -20,6 +20,16 @@ nothing moves afterwards. The values for B and C come from running `./Run_lat.sh
 Run.sh): the distributions at 120 s are point- and transpose-symmetric with zero deviation, and the centre of the conduit
 layer is pressurized beyond its capacity of 0.05 m, up to 0.0610 m.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans of A and of B and C, schematic vertical section, piecewise head](figs/setup.webp)

@@ -11,6 +11,20 @@ the outer sides of the domain, and the model computes shoaling (the change of wa
 height with depth), refraction (bending towards shallower water), breaking, bottom
 friction and the shadows behind breakwaters and islands.
 
+**Contents**
+
+- [Wave field or wave-driven longshore transport (fn_wave)](#wave-field-or-wave-driven-longshore-transport-fn_wave)
+- [Trying it out (minimal input)](#trying-it-out-minimal-input)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Key points of the wave field settings](#key-points-of-the-wave-field-settings)
+- [Action on the flow (wf_flow)](#action-on-the-flow-wf_flow)
+- [Change of waves by currents (f_wf_current)](#change-of-waves-by-currents-f_wf_current)
+- [Action on sediment (f_wfsed)](#action-on-sediment-f_wfsed)
+- [Parameters](#parameters)
+- [Output and checks](#output-and-checks)
+- [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [Tests and examples](#tests-and-examples)
+
 The waves are **phase-averaged** (the rise and fall of the water surface wave by wave
 is not resolved; the distribution of wave energy is), with **one representative
 period** and the direction of travel split into **N_θ directional bins**: a rough

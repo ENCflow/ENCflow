@@ -20,6 +20,16 @@ with a period of 6 s and a half amplitude of 0.4–0.6 m stays at the foot until
 regression of `Log.txt` against the reference; the comparison with the linear theory is judged by `./Run_theory.sh`
 (`Check_nhbottom.py`).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Layout: the uplift channel, the uplift time function and the bottom filter](figs/setup.webp)

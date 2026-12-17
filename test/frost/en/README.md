@@ -17,6 +17,16 @@ The subsurface storage matches the discrete analytical solution to the 14 printe
 reduction-factor map is 1, 0.5 and 0 in every cell at 0, 1800 and 3600 s. Log.txt must match the reference bit for bit;
 `Check_frost.py` judges the comparison with the analytical solution.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and computation chain of the flat closed domain](figs/setup.webp)

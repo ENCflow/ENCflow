@@ -22,6 +22,17 @@ building the MPI version is in the [installation guide](../install.md#4-building
 - Conversely, when a rank is bound to a single core, more threads do not make it faster (§3).
 - When a run does not advance or is slow, checking in the order of §5 narrows down the cause.
 
+**Contents**
+
+1. [Ranks, threads and cores](#1-ranks-threads-and-cores)
+2. [How the number of threads is set](#2-how-the-number-of-threads-is-set)
+3. [Default binding by mpirun](#3-default-binding-by-mpirun)
+4. [What happens with too many threads](#4-what-happens-with-too-many-threads)
+5. [Telling the causes apart from the symptoms](#5-telling-the-causes-apart-from-the-symptoms)
+6. [Example settings](#6-example-settings)
+7. [Limitations](#7-limitations)
+- [Related documents](#related-documents)
+
 ## 1. Ranks, threads and cores
 
 ![Ranks, threads and cores](../../figs/parallel_run_terms_en.svg)

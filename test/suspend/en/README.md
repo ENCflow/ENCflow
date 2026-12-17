@@ -16,6 +16,16 @@ channel, the equilibrium concentration matches the formula built independently b
 1.5e-6 (limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and
 0.999997 (1.2 % and 1.0 % faster than the continuous solution).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and section of the closed basin, long profile and cross-section of the channel](figs/setup.webp)

@@ -17,6 +17,16 @@ The case also checks that input errors (a negative multiplier, `fn_wthr` without
 restart round trip is byte-identical to the straight run. There is no comparison with a reference; the case is judged by
 analytical solutions, conservation, byte identity and the messages of the stops.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: W1 multipliers and initial soil, C2 plan and cross-section](figs/setup.webp)

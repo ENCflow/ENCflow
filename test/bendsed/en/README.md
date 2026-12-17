@@ -16,6 +16,16 @@ With the correction, the mean bed change of the outer half ends 0.076 m below th
 boundary is 0.05 m); without it, it ends 0.006 m above (the inner half is scoured more). Left and right differ by
 round-off of order 1e-14 m, and the dry banks do not move at all.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and bed-load direction](figs/setup.webp)

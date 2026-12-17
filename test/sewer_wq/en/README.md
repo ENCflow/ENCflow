@@ -21,6 +21,16 @@ At 60 minutes the contamination stays in the 7 columns at the low east end (x â‰
 from the result files (computations not included in Run.sh), the total water matches the held cumulative rain within
 the last printed digit of the Log, and the ledger closes within the print rounding.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, rainfall, profile along the trunk row](figs/setup.webp)

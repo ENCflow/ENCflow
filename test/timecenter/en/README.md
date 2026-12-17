@@ -23,6 +23,16 @@ form and the same time step the downstream crest is 12 % higher and the upstream
 oscillations appear behind the crest. With the default edge depth (`f_hcap_upwind = 1`) the crests are 7–9 % lower
 even with the time centering.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan of configuration dam and section of configuration wave](figs/setup.webp)

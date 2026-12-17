@@ -49,6 +49,18 @@ below).
   it), and the fall of storage in the banks is 4 %. Pumped after the 30-day high stage, the wells take the river water
   stored in the banks, so half of the pumped water is river water (26 % without the flood).
 
+**Contents**
+
+- [What happens in real rivers and banks](#what-happens-in-real-rivers-and-banks)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and setup](#geometry-and-setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens in real rivers and banks
 
 - **Bank storage and its slow return**: Cooper & Rorabaugh (1963) derived analytical solutions for the groundwater heads,

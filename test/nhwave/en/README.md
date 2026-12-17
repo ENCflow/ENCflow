@@ -17,6 +17,16 @@ north-west corner cell, is 5.6533 s: 0.05 % longer than the theory of the ENC di
 than the continuous theory (5.6469 s), and 12.7 % shorter than the period of the exact dispersion relation of surface
 waves (6.4784 s).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: initial water level in plan, diagonal mode, edges of a cell next to the wall, longitudinal section](figs/setup.webp)

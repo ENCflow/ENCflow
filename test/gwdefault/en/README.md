@@ -17,6 +17,16 @@ the theoretical upper bound). However, the three values used only as capacity
 limits (`gw_capacity`, `gw2_depth`, `gw2_sy`) are never reached in 900 s, and the test still passes if their defaults
 change.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section, and the layers and values of the 4 configurations](figs/setup.webp)
