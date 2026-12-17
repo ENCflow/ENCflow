@@ -162,6 +162,22 @@ else
     echo "WARNING: save_eq_serial not found (run ./Run.sh first)" >&2
 fi
 
+# 構成 11: 構成 7 の φ = 30° 版(石礫型と未成熟の境の勾配が φ とともに動く。developer.md §176.1)
+python3 "$sdir/make_eq.py" z 30 > z_eq30.txt || exit 1
+rm -rf result_eq30 save_eq30
+mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_eq30.txt > Screen_eq30.log 2>&1 \
+    || { echo "ERROR: param_eq30.txt (np=$NP) run failed" >&2; exit 1; }
+python3 "$sdir/Check_debris_eq.py" save_eq30 30 || rc=1
+if [ -d save_eq30_serial ]; then
+    if cmp -s save_eq30/state.dat save_eq30_serial/state.dat; then
+        echo "=== 斜面等流の平衡濃度(φ = 30°): state.dat は逐次結果とビット一致 ==="
+    else
+        serial_mismatch "save_eq30/state.dat" || rc=1
+    fi
+else
+    echo "WARNING: save_eq30_serial not found (run ./Run.sh first)" >&2
+fi
+
 # 構成 9・10: 高橋・中川則(f_dbed = 3)への追加(developer.md §28.18)。設定は make_tk.py が書く
 python3 "$sdir/make_tk.py" || exit 1
 for c in $(python3 "$sdir/make_tk.py" list); do

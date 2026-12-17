@@ -233,15 +233,25 @@ section (φ = 35°, s = 1.65, C* = 0.6); panel (a) belongs to
 type).** Erosion and deposition proceed at a rate proportional to the
 speed towards the equilibrium concentration of the slope $`\theta`$
 (the steepest slope of the topography; see "Steepest slope" below)[^takahashi07].
+The equilibrium concentration chooses, according to the slope, between the stony-type $`c_\infty`$
+and the immature debris flow (bedload-like collective flow) $`6.7\,c_\infty^{\,2}`$:
 
 ```math
-C_\infty = \frac{\tan\theta}{s(\tan\phi - \tan\theta)}\ (\tan\theta > 0.138),
-\quad
-6.7\,C_\infty^{\,2}\ (0.03 < \tan\theta \le 0.138),
-\quad
-0\ (\tan\theta \le 0.03),
-\qquad C_\infty \le 0.9\,C_*
+c_\infty = \min\left(\frac{\tan\theta}{s(\tan\phi - \tan\theta)},\ 0.9\,C_*\right),
+\qquad
+C_\infty =
+\begin{cases}
+c_\infty & (\tan\theta > 0.03,\ 6.7\,c_\infty \ge 1)\\
+6.7\,c_\infty^{\,2} & (\tan\theta > 0.03,\ 6.7\,c_\infty < 1)\\
+0 & (\tan\theta \le 0.03)
+\end{cases}
 ```
+
+For $`\tan\theta \ge \tan\phi`$, $`c_\infty = 0.9\,C_*`$ (the cap). The immature formula is used only where it
+comes out smaller than the stony-type $`c_\infty`$, so $`C_\infty`$ is continuous at the boundary between the two
+formulas (at 0.03, the boundary with bedload, it jumps from 0). The boundary slope is $`s\tan\phi/(6.7 + s)`$ and
+moves with $`\phi`$ and $`s`$ (0.138 for $`\phi = 35^\circ`$ and $`s = 1.65`$, 0.114 for $`\phi = 30^\circ`$, 0.166
+for $`\phi = 40^\circ`$).
 
 ```math
 \Delta h_s = C_*\,i\,\Delta t,
@@ -251,16 +261,35 @@ i = \delta_e\,\frac{C_\infty - C}{C_* - C_\infty}\,|\mathbf{V}|\ (C < C_\infty),
 i = \delta_d\,\frac{C_\infty - C}{C_*}\,|\mathbf{V}|\ (C > C_\infty)
 ```
 
-The stony-type $`C_\infty`$ is derived from a force balance; the immature
-coefficient 6.7, the slope thresholds 0.138 and 0.03 and the cap
-$`0.9C_*`$ are the customary values of Takahashi's theory (checking them
-against the originals is a remaining item of debris_plan.md §1).
-$`\delta_e`$ (`db_delte`, default 0.0007) is Takahashi's general value and
-$`\delta_d`$ (`db_deltd`, default 0.05) the customary value of the Kanako
-family; both are **calibration coefficients of the run-out distance**.
-Configuration 7 of [test/debris](../../../test/debris/en/README.md) checks that the
-concentration of uniform flow on a slope converges to $`C_\infty`$ in all four
-regimes, including the row on the free-outflow edge.
+The stony-type $`c_\infty`$ is derived from a force balance. The coefficient 6.7 and the rule of using the
+immature formula only where it is smaller than the stony type come from eq. (12) of Takahashi, Nakagawa and
+Yamashiki (1991)[^tny91]; the cap $`0.9C_*`$ comes from the same paper ("on such a steep bed it flows at about
+0.9c*"). $`\delta_e`$ (`db_delte`, default 0.0007) is Takahashi's general value and $`\delta_d`$ (`db_deltd`,
+default 0.05) the customary value of the Kanako family; both are **calibration coefficients of the run-out
+distance**.
+
+Eqs. (10)–(12) of Takahashi et al. (2001)[^tnsk01] divide the flow types by fixed values of the water-surface
+slope (stony type above 0.138, bedload-like collective flow between 0.03 and 0.138, bedload at 0.03 or below).
+0.138 is the boundary slope above evaluated with $`\tan\phi = 0.7`$ and $`s = 1.65`$ (0.1383), and for this pair
+of values the two ways of choosing agree. ENCflow uses the 1991 rule, for three reasons:
+
+- $`C_\infty`$ stays continuous at the boundary between the stony and immature types whatever $`\phi`$ and $`s`$
+  are. With the boundary fixed at 0.138, for $`\phi = 30^\circ`$ the immature formula exceeds the stony-type one
+  on slopes 0.114–0.138 (by up to 1.28 times), and at 0.138 $`C_\infty`$ drops from 0.243 to 0.190 (a steeper
+  slope would give a lower equilibrium concentration).
+- The 0.138 of 2001 is reproduced as the boundary slope for $`\tan\phi = 0.7`$ and $`s = 1.65`$.
+- The choice is the same as `f_dbimm = 1` of the Takahashi–Nakagawa law (f_dbed = 3, below), so the two laws
+  use the same equilibrium concentration.
+
+The boundary 0.03 between the immature type and bedload is not in the 1991 paper; it is the value of 2001.
+The 2001 paper divides the flow types by the water-surface slope, whereas f_dbed = 1 uses the steepest slope of
+the topography (ENCflow's own simplification). The bedload formula for 0.03 or below (eq. (12) of 2001) is not
+implemented; there $`C_\infty = 0`$ (deposition only). Configuration 7 of
+[test/debris](../../../test/debris/en/README.md) checks that the concentration of uniform flow on a slope
+converges to $`C_\infty`$ in all four regimes, including the row on the free-outflow edge, and configuration 11
+checks that for $`\phi = 30^\circ`$ the boundary slope moves to 0.114 (the channels with slopes 0.13 and 0.12
+reach the stony-type $`C_\infty`$) (for the difference from earlier versions, see the table of
+[Changes that altered results](#8-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 **Steepest slope.** The $`C_\infty`$ of f_dbed = 1, the $`C_\infty`$ of the
 stopping test of cells at rest under f_dbed = 2 and 3, and the $`\theta`$ of
@@ -1015,6 +1044,7 @@ record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-17 | The boundary between the stony and immature forms of f_dbed = 1 changes from the fixed slope 0.138 to a choice that uses the immature form only where $`6.7\,c_\infty < 1`$ (boundary slope $`s\tan\phi/(6.7 + s)`$; §3) | $`C_\infty`$ of f_dbed = 1. With $`\phi = 30^\circ`$, slopes 0.114–0.138 take the stony form and the value becomes smaller (down to 0.78 times; 0.208 → 0.176 at slope 0.13). With $`\phi = 35^\circ`$ only slopes 0.138–0.1384 change (by 0.4 % or less). In the example ashfall_lahar ($`\phi = 30^\circ`$) the sediment passing the valley outlet goes from 1,097 to 1,093 m³ | | §176 |
 | 2026-11-26 | The test of 1 in `f_slide_noflow` is replaced by the test on the thickness of the sediment on the cell converted to deposit (the former 2), and the default when the stability test is used goes from 0 to 1 (§4) | Runs with the slope-stability test (`f_slide`). Runs that do not set `f_slide_noflow` no longer judge cells under a thick dense mixture, and the repeated saturation and fluidisation of thin layers returned to the bed stop (in configuration 2 of test/slide, cells without soil at 400 s: 474 → 40). Runs that set 1 also judge the layer under a thin film. Runs that set 2 stop (1 gives the same test) | `f_slide_noflow = 0` (for runs that did not set it; the former 1, which skipped cells by the concentration alone, cannot be restored) | §136 |
 | 2026-11-04 | The test of rest by yield compares the magnitude of the drive, combining the drive normal to the edge with the tangential component of the gradient of the flow surface (§2) | Onset of motion on slopes oblique to the grid with resistance laws that have a yield stress. Before, oblique edges were held at rest and the onset was delayed or did not happen (in some combinations the flow did not move even on a slope 1.3 times the yield slope) | | §28.16 |
 | 2026-11-04 | The steepest slope of the ground is computed by D∞ (§3) | The safety factor of the slope-stability test, $`C_\infty`$ of f_dbed = 1, and the stopping test of f_dbed = 2 and 3. On slopes whose steepest direction lies between two of the eight directions, the slope came out smaller, by up to 0.92 times (safety factor +8 %, $`C_\infty`$ at $`\tan\theta`$ = 0.3 −13 %) | | §92 |

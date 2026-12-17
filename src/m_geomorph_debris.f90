@@ -4,18 +4,17 @@
 !   (sed_active は f_debris でも立つ)、ここは河床との侵食・堆積のみ。
 !   設計全文は docs/debris_plan.md §2.2。
 !
-!   平衡濃度 C∞(勾配領域で切替。C は混合体積濃度 hs/(h+hs)):
-!     tanθ >  0.138        : C∞ = tanθ / (s(tanφ − tanθ))(石礫型。導出式)
-!     0.03 < tanθ ≤ 0.138 : C∞ = 6.7・C∞d²(未成熟)
-!     tanθ ≤ 0.03         : C∞ = 0(掃流域は堆積側に一本化。第3領域式は
-!                            文献照合後に追加 — debris_plan.md §1)
-!     上限 C∞ ≤ 0.9C*(C* = 1−λ)
-!   出典(2026-11-22 照合。debris_plan.md §1 の照合更新4): 係数 6.7 は掃流状集合流動の平衡濃度
-!   c_LS∞ = 6.7 c∞²(高橋・中川・山敷1991 京大防災研年報 34 B-2 式(12)。「従来の実験の結果に
-!   よれば」)。上限 0.9C* は同論文の「急勾配路床上では、およそ 0.9c* 程度で流れる」。閾値 0.138 は
-!   6.7 c∞² = c∞(c∞ = 1/6.7)となる勾配を s = 1.65・tanφ = 0.7 で解いた値で、文献値ではない
-!   (φ・s を変えると本来は動くが、ここでは固定している)。
-!   【要文献照合】閾値 0.03(未成熟/掃流の境界)だけは出典が確かめられていない。
+!   平衡濃度 C∞(C は混合体積濃度 hs/(h+hs)。C∞d = min(tanθ / (s(tanφ − tanθ)), 0.9C*) は石礫型の導出式、
+!   tanθ ≥ tanφ は上限 0.9C*(C* = 1−λ)):
+!     tanθ > 0.03 : C∞ = C∞d(石礫型)。ただし 6.7・C∞d² < C∞d の所(C∞d < 1/6.7)は 6.7・C∞d²(未成熟 =
+!                   掃流状集合流動)。境の勾配は s・tanφ/(6.7 + s)(φ = 35°・s = 1.65 で 0.138)
+!     tanθ ≤ 0.03 : C∞ = 0(掃流域は堆積側に一本化。Takahashi ら 2001 の式(12)の掃流の式は入れていない)
+!   出典: 係数 6.7 と「掃流状集合流動の平衡濃度 c_LS∞ = 6.7 c∞² は c∞ より小さく計算される所でだけ使う」は
+!   高橋・中川・山敷1991(京大防災研年報 34 B-2)式(12)。上限 0.9C* は同論文の「急勾配路床上では、およそ
+!   0.9c* 程度で流れる」。Takahashi, Nakagawa, Satofuka & Kawaike(2001, J. Natural Disaster Science 23(2))
+!   式(10)〜(12)は流れの型を水面勾配の固定の値 0.138・0.03 で分ける。0.138 は年報の規則を tanφ = 0.7・
+!   s = 1.65 で解いた勾配(0.1383)に当たる。ここは、φ・s を変えても C∞ が勾配に対して連続になる年報の
+!   規則を使い、年報にない 0.03 は 2001 年の値を使う(developer.md §176.1)。
 !
 !   交換速度(河床深さレート、×|V|。形は高橋(1992)系【要文献照合】):
 !     侵食(C < C∞): i_e = δe・(C∞−C)/(C*−C∞)・|V|
@@ -55,12 +54,11 @@ submodule(m_geomorph) m_geomorph_debris
   use m_sysdep_util, only : sysdep_mkdir
   implicit none
 
-  ! 勾配領域の閾値と係数(出典はヘッダ。0.03 だけ【要文献照合】。原式固定で
-  ! namelist にしない — developer.md §19.8 の原則2)
-  real, parameter :: db_tan1 = 0.138     ! 石礫型/未成熟の境界 tanθ
-  real, parameter :: db_tan2 = 0.03      ! 未成熟/掃流の境界 tanθ
-  real, parameter :: db_immat = 6.7      ! 未成熟領域の係数(C∞ = 6.7 C∞d²)
+  ! 平衡濃度の係数と勾配の閾値(出典はヘッダ。原式固定で namelist にしない — developer.md §19.8 の原則2)
+  real, parameter :: db_tan2 = 0.03      ! 未成熟/掃流の境界 tanθ(Takahashi ら 2001)
+  real, parameter :: db_immat = 6.7      ! 未成熟の係数(C∞ = 6.7 C∞d²。石礫型より小さい所だけ)
   real, parameter :: db_cfrac = 0.9      ! C∞ の上限係数(C∞ ≤ 0.9 C*)
+  real, parameter :: db_tanphi_min = 0.138   ! db_phi の下限の tanφ(φ ≈ 7.9°。入力の確かめ)
 
   ! 高橋・中川(1991)新砂防 44(3) の定数(原式固定。f_dbed=3)
   real, parameter :: tk_ab = 0.02        ! a_i・sinα_i(式(2)(15)の 0.02)
@@ -114,8 +112,9 @@ module subroutine init_debris(gm, p, g, list)
       call par_stop("list_geomorph: f_debris requires db_phi in (0, 90) deg")
     end if
     gm%db_tanphi = tan(phi * deg2rad)
-    ! 石礫型領域(tanθ > 0.138)で分母 tanφ − tanθ が定義されるための下限
-    if (gm%db_tanphi <= db_tan1) then
+    ! 入力の確かめ: φ の下限(tanφ > 0.138、φ ≈ 7.9°)。礫質土砂の内部摩擦角は 30〜40° で、
+    ! これより小さい値は入力の誤りとして止める
+    if (gm%db_tanphi <= db_tanphi_min) then
       call par_stop("list_geomorph: db_phi is too small, tan(phi) > 0.138 is required " &
                     // "(internal friction angle of sediment is usually 30-40 deg)")
     end if
@@ -1542,7 +1541,8 @@ end function
 ! 緩い勾配の掃流状集合流動の平衡濃度(f_dbimm = 1。developer.md §28.18)
 !   c_LS∞ = 6.7 c∞²(高橋・中川・山敷1991 京大防災研年報 34 B-2 式(12)。「従来の実験の結果に
 !   よれば」)。c_LS∞ が石礫型の平衡濃度 c∞ より小さく計算される領域(c∞ < 1/6.7)だけで使い、
-!   それ以外は c∞ のまま返す。引数は ceq_egashira の値(上限 0.9C* つき)
+!   それ以外は c∞ のまま返す。引数は石礫型の平衡濃度(f_dbed = 3 は ceq_egashira の値、f_dbed = 1 は
+!   ceq_debris の C∞d。どちらも上限 0.9C* つき)
 !----------------------------------------------------------------------
 pure function ceq_immature(cstn) result(cinf)
   real, intent(in) :: cstn
@@ -1598,13 +1598,14 @@ end function
 
 
 !----------------------------------------------------------------------
-! 高橋型の平衡濃度 C∞(勾配領域で切替。ヘッダの【要文献照合】参照)
+! 高橋型の平衡濃度 C∞(f_dbed = 1。石礫型と、それより小さい所の未成熟。式と出典はヘッダ)
+!   未成熟の選び方は f_dbimm の ceq_immature と同じ(年報の規則。境の勾配は φ・s で動く)
 !----------------------------------------------------------------------
 pure function ceq_debris(gm, tanth) result(cinf)
   type(t_geomorph), intent(in) :: gm
   real, intent(in) :: tanth
   real :: cinf
-  real :: cinfd, cmax
+  real :: cmax
   cinf = 0.0
   if (tanth <= db_tan2) return                  ! 掃流域: 堆積側に一本化
   cmax = db_cfrac * gm%db_cstar
@@ -1612,12 +1613,7 @@ pure function ceq_debris(gm, tanth) result(cinf)
     cinf = cmax
     return
   end if
-  cinfd = tanth / (gm%sgrav * (gm%db_tanphi - tanth))   ! 石礫型(導出式)
-  if (tanth > db_tan1) then
-    cinf = min(cinfd, cmax)
-  else
-    cinf = min(db_immat * cinfd**2, cmax)               ! 未成熟
-  end if
+  cinf = ceq_immature(min(tanth / (gm%sgrav * (gm%db_tanphi - tanth)), cmax))
 end function
 
 

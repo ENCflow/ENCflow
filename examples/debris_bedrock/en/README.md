@@ -148,7 +148,7 @@ plucked").
 | Configuration | Slope 0.35 | 0.20 | 0.10 | 0.04 | 0.01 | Ledger (m³) |
 |---|---|---|---|---|---|---|
 | T_b Takahashi–Nakagawa, bare rock | 2.48 | 1.22 | 0.008 | 0 | 0 | 42.1 |
-| C_b Coulomb + Manning, bare rock | 2.90 | 0.75 | 0 | 0 | 0 | 42.4 |
+| C_b Coulomb + Manning, bare rock | 2.90 | 0.76 | 0 | 0 | 0 | 42.4 |
 | T_c Takahashi–Nakagawa, deposit | 0.65 | 0.005 | 0 | 0 | 0 | 7.8 |
 | C_c Coulomb + Manning, deposit | 0.86 | 0.0005 | 0 | 0 | 0 | 10.4 |
 | T_b05 threshold 0.5 kPa | 7.30 | 3.47 | 0.32 | 0 | 0 | 124.9 |
@@ -178,7 +178,7 @@ plucked").
   by observations.
 - **Mobile layer at the end**: the steep reach is almost swept clean (0 for T_b), and the sediment
   deposits at the slope breaks (1.4 m for T_b at the slope break at 220 m; 0.91 m for C_b at the
-  slope break at 120 m and 0.50 m at 220 m). The eroded rock enters the mobile layer 1:1, and the
+  slope break at 120 m and 0.49 m at 220 m). The eroded rock enters the mobile layer 1:1, and the
   erosion–deposition equation decides whether the flow takes it up or leaves it as cover.
 - **Rock-derived sediment**: the solids of the eroded rock are 25.2 m³ for T_b (5.2 % of the
   490 m³ of solids that entered), 5.2 % for C_b, 1.0 % for T_c and 1.3 % for C_c. Almost all of the

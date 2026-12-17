@@ -3,7 +3,7 @@
 
   python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(構成 1〜4・8 の縦断)・
                           figs/map.webp(構成 1 の分布)・figs/ledger.webp(構成 1〜6・8 の判定の値)・
-                          figs/eq.webp(構成 7・10 の平衡濃度)・figs/rate.webp(構成 9 の侵食速度)
+                          figs/eq.webp(構成 7・10・11 の平衡濃度)・figs/rate.webp(構成 9 の侵食速度)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(Check_debris.py・make_fluv.py・make_eq.py・make_tk.py・sd_gw.txt・param*.txt)から描く。
@@ -87,9 +87,22 @@ def walls(ax, x0, x1, y0, y1, lw=2.4):
         ax.plot(xx, yy, color=F.WALL, lw=lw, zorder=6, solid_capstyle='butt')
 
 
-def cinf1(t):
+def cinf1(t, tanphi=CE.TANPHI):
     """f_dbed = 1 の平衡濃度(Check_debris_eq.py の cinf)。"""
-    return CE.cinf(t)[0]
+    return CE.cinf(t, tanphi)[0]
+
+
+TANPHI30 = math.tan(math.radians(30.0))     # 構成 11 の φ
+
+
+def cinf_fixed(t, tanphi):
+    """比べるための式: 石礫型と未成熟の境を勾配 0.138 に固定した f_dbed = 1 の平衡濃度(図 5 (a) の灰色の一点鎖線)。"""
+    if t <= 0.03:
+        return 0.0
+    if t >= tanphi:
+        return 0.9 * CE.CSTAR
+    cd = t / (CE.SGRAV * (tanphi - t))
+    return min(cd if t > 0.138 else 6.7 * cd * cd, 0.9 * CE.CSTAR)
 
 
 # ---------------------------------------------------------------- 判定の値(Check_debris.py と同じ順の和)
@@ -248,7 +261,7 @@ def setup():
     c.set_title(T('(c) 構成 5: 転置した斜面(%d × %d セル、壁)' % (n5x, n5y),
                   '(c) Config 5: transposed slope (%d × %d cells, walls)' % (n5x, n5y)))
 
-    # (d) 構成 7・9・10: 6 本の水路(平面の模式。縦横の縮尺は異なる)
+    # (d) 構成 7・9〜11: 6 本の水路(平面の模式。縦横の縮尺は異なる)
     ny7 = me.NY
     F.rect(d, CE.J1 - 1, 0.5, CE.J2 - CE.J1 + 1, me.NX, F.WINDOW, zorder=0)
     F.rect(d, CE.J2, 0.5, ny7 - CE.J2, me.NX, F.WINDOW, zorder=0, alpha=0.45)
@@ -257,9 +270,12 @@ def setup():
         F.rect(d, 0, i - 0.5, ny7, 1.0, F.WATER, ec=F.WATER_LINE, lw=0.6, zorder=2)
         F.arrow(d, (-26, i), (-2, i), color=F.FLOW, lw=1.1)
         F.arrow(d, (ny7 + 2, i), (ny7 + 24, i), color=F.FLOW, lw=1.1)
-        reg = {'cap': T('上限', 'cap'), 'stony': T('石礫型', 'stony'), 'immature': T('未成熟', 'immature'),
-               'bedload': T('C∞ = 0', 'C∞ = 0')}[CE.REGIME[k - 1]]
-        F.label(d, 24, i, 'tanθ = %.2f  (%s)' % (t, reg), ha='left', va='center', fontsize=7)
+        rn = {'cap': T('上限', 'cap'), 'stony': T('石礫型', 'stony'), 'immature': T('未成熟', 'immature'),
+              'bedload': T('C∞ = 0', 'C∞ = 0')}
+        F.label(d, 6, i, T('構成 7・9・10: %.2f(%s)  構成 11: %.2f(%s)',
+                            'configs 7, 9, 10: %.2f (%s)  config 11: %.2f (%s)')
+                % (t, rn[CE.REGIME[k - 1]], me.TAN30[k - 1], rn[CE.REGIME30[k - 1]]), ha='left', va='center',
+                fontsize=T(7, 6.4))
     for i in range(1, me.NX + 1, 2):
         F.rect(d, 0, i - 0.5, ny7, 1.0, F.HIGH, zorder=1, alpha=0.6)
     F.label(d, (CE.J1 + CE.J2) / 2, me.NX, T('判定 %d〜%d m' % (CE.J1, CE.J2), 'checked %d–%d m' % (CE.J1, CE.J2)),
@@ -273,8 +289,8 @@ def setup():
     d.tick_params(axis='y', labelsize=6.5)
     d.set_xlabel(T('北の辺からの距離 y (m)', 'distance from the north edge y (m)'))
     d.set_ylabel(T('列 i', 'column i'))
-    d.set_title(T('(d) 構成 7・9・10: 幅 1 セルの水路 6 本(長さ %d m)' % ny7,
-                  '(d) Configs 7, 9, 10: six channels 1 cell wide (%d m long)' % ny7))
+    d.set_title(T('(d) 構成 7・9〜11: 幅 1 セルの水路 6 本(長さ %d m。構成 11 は φ = 30°)' % ny7,
+                  '(d) Configs 7, 9–11: six channels 1 cell wide (%d m long; config 11 with φ = 30°)' % ny7))
     F.note(d, 0.0, -0.2,
            T('灰色の列は両隣の水路より %.0f m 高い乾いた地盤(縦横の縮尺は異なる)' % me.BANK,
              'grey columns: dry ground %.0f m above the neighbouring channels (axes not to scale)' % me.BANK),
@@ -429,18 +445,26 @@ def slope8(z, i, j):
     return best
 
 
-def eqfig():
-    with open('save_eq/state.dat', 'rb') as f:
+def eq_devs(sdir, tans, tanphi):
+    """構成 7・11: 水路ごとの流下方向の |C/C∞ − 1|(C∞ = 0 は |C|)と、判定区間の平均の濃度。"""
+    with open(sdir + '/state.dat', 'rb') as f:
         h, z, hrs, hg, sd, hs = [CE.read_rle(f, CE.NX * CE.NY) for _ in range(6)]
     at = lambda a, i, j: a[(j - 1) * CE.NX + i - 1]  # noqa: E731
     jj = np.arange(1, CE.NY + 1)
-    dev7, cm7 = [], []
-    for k, t in enumerate(CE.TAN, 1):
+    dev, cm = [], []
+    for k, t in enumerate(tans, 1):
         i = 2 * k
         c = np.array([at(hs, i, j) / (at(h, i, j) + at(hs, i, j)) for j in jj])
-        ce = np.array([CE.cinf(slope8(z, i, j))[0] for j in jj])
-        dev7.append(np.where(ce > 0, np.abs(c / np.where(ce > 0, ce, 1.0) - 1.0), np.abs(c)))
-        cm7.append(c[CE.J1 - 1:CE.J2].mean())
+        ce = np.array([CE.cinf(slope8(z, i, j), tanphi)[0] for j in jj])
+        dev.append(np.where(ce > 0, np.abs(c / np.where(ce > 0, ce, 1.0) - 1.0), np.abs(c)))
+        cm.append(c[CE.J1 - 1:CE.J2].mean())
+    return dev, cm
+
+
+def eqfig():
+    jj = np.arange(1, CE.NY + 1)
+    dev7, cm7 = eq_devs('save_eq', CE.TAN, CE.TANPHI)
+    dev11, cm11 = eq_devs('save_eq30', CE.TAN30, TANPHI30)
     dev10, cm10 = {}, {}
     for imm in (0, 1):
         hh, zz, hgg, sdd, hss = CT.read_state('save_tk_eq%d' % imm)
@@ -465,7 +489,11 @@ def eqfig():
     # (a) 平衡濃度の式と、判定区間の平均濃度
     tt = np.logspace(np.log10(0.01), np.log10(0.75), 600)
     a.plot(tt, [max(cinf1(t), 1e-9) for t in tt], color=F.THEORY, lw=1.6,
-           label=T('f_dbed = 1(構成 7)', 'f_dbed = 1 (config 7)'))
+           label=T('f_dbed = 1、φ = 35°(構成 7)', 'f_dbed = 1, φ = 35° (config 7)'))
+    a.plot(tt, [max(cinf1(t, TANPHI30), 1e-9) for t in tt], color=F.THEORY, lw=0.8,
+           label=T('f_dbed = 1、φ = 30°(構成 11)', 'f_dbed = 1, φ = 30° (config 11)'))
+    a.plot(tt, [max(cinf_fixed(t, TANPHI30), 1e-9) for t in tt], color=F.TEXT2, lw=1.0, ls=(0, (5, 1.5, 1, 1.5)),
+           label=T('φ = 30° で境を 0.138 に固定した式(比較)', 'φ = 30° with the boundary fixed at 0.138 (comparison)'))
     a.plot(tt, [CT.ceq(t, False)[0] for t in tt], color=F.THEORY, lw=1.0, ls=(0, (5, 2)),
            label=T('f_dbed = 3、f_dbimm = 0(構成 10)', 'f_dbed = 3, f_dbimm = 0 (config 10)'))
     a.plot(tt, [CT.ceq(t, True)[0] for t in tt], color=F.THEORY, lw=1.0, ls=(0, (1, 1.3)),
@@ -478,14 +506,21 @@ def eqfig():
            label=T('構成 10、f_dbimm = 0', 'config 10, f_dbimm = 0'))
     a.plot(tan, cm10[1], ls='none', marker='^', ms=5.5, color=F.SERIES[2], mec='white', mew=0.5,
            label=T('構成 10、f_dbimm = 1', 'config 10, f_dbimm = 1'))
-    c6 = dev7[-1][CE.J1 - 1:CE.J2].max()                       # 水路 6(C∞ = 0)の max |C|
+    tan30 = np.array(me.TAN30)
+    pos11 = np.array(cm11) > 1e-6
+    a.plot(tan30[pos11], np.array(cm11)[pos11], ls='none', marker='D', ms=5.5, color=F.SERIES[3], mec='white', mew=0.5,
+           label=T('構成 11(100〜220 m の平均)', 'config 11 (mean over 100–220 m)'))
+    c6 = max(dev7[-1][CE.J1 - 1:CE.J2].max(), dev11[-1][CE.J1 - 1:CE.J2].max())   # 水路 6(C∞ = 0)の max |C|
     a.plot([tan[~pos7][0]], [1.25e-3], ls='none', marker='v', ms=8, mfc='none', mec=F.SERIES[0], mew=1.4)
-    F.label(a, tan[~pos7][0] * 1.15, 1.25e-3, T('構成 7 の 0.02: C∞ = 0、|C| ≤ %.0e' % c6,
-                                                'config 7 at 0.02: C∞ = 0, |C| ≤ %.0e' % c6),
+    F.label(a, tan[~pos7][0] * 1.15, 1.25e-3, T('構成 7・11 の 0.02: C∞ = 0、|C| ≤ %.0e' % c6,
+                                                'configs 7, 11 at 0.02: C∞ = 0, |C| ≤ %.0e' % c6),
             ha='left', va='center', fontsize=7)
-    for tv in (0.03, 0.138):
+    tb30 = CE.SGRAV * TANPHI30 / (6.7 + CE.SGRAV)          # φ = 30° の石礫型と未成熟の境の勾配
+    tb35 = CE.SGRAV * CE.TANPHI / (6.7 + CE.SGRAV)
+    for tv, lab, yy in ((0.03, '0.03', 2.0e-3), (tb30, '%.3f\n(φ = 30°)' % tb30, 2.0e-3),
+                        (tb35, '%.3f\n(φ = 35°)' % tb35, 6.0e-3)):
         a.axvline(tv, color=F.TEXT2, lw=0.6, ls=(0, (1, 2)))
-        F.note(a, tv * 1.04, 2.0e-3, '%g' % tv, ha='left', va='bottom', fontsize=7)
+        F.note(a, tv * 1.03, yy, lab, ha='left', va='bottom', fontsize=6.5)
     a.set_xscale('log')
     a.set_yscale('log')
     a.set_xlim(0.01, 0.8)
@@ -504,24 +539,27 @@ def eqfig():
     kx = np.arange(1, len(me.TAN) + 1)
     F.band(c, 1e-17, CE.TOL_C)
     d7 = [dev7[k - 1][CE.J1 - 1:CE.J2].max() for k in kx]
-    c.plot(kx[:-1] - 0.15, d7[:-1], ls='none', marker='o', ms=6.5, color=F.SERIES[0], mec='white', mew=0.6,
+    d11 = [dev11[k - 1][CE.J1 - 1:CE.J2].max() for k in kx]
+    c.plot(kx[:-1] - 0.24, d7[:-1], ls='none', marker='o', ms=6.5, color=F.SERIES[0], mec='white', mew=0.6,
            label=T('構成 7', 'config 7'))
-    c.plot(kx + 0.0, dev10[0], ls='none', marker='s', ms=6, color=F.SERIES[1], mec='white', mew=0.6,
+    c.plot(kx - 0.08, dev10[0], ls='none', marker='s', ms=6, color=F.SERIES[1], mec='white', mew=0.6,
            label=T('構成 10、f_dbimm = 0', 'config 10, f_dbimm = 0'))
-    c.plot(kx + 0.15, dev10[1], ls='none', marker='^', ms=6.5, color=F.SERIES[2], mec='white', mew=0.6,
+    c.plot(kx + 0.08, dev10[1], ls='none', marker='^', ms=6.5, color=F.SERIES[2], mec='white', mew=0.6,
            label=T('構成 10、f_dbimm = 1', 'config 10, f_dbimm = 1'))
-    F.note(c, 6 - 0.3, 3e-16, T('構成 7 の水路 6 は\n|C| ≤ 1e-12 を判定\n(|C| ≤ %.0e)' % d7[-1],
-                                'config 7, channel 6:\n|C| ≤ 1e-12 judged\n(|C| ≤ %.0e)' % d7[-1]),
+    c.plot(kx[:-1] + 0.24, d11[:-1], ls='none', marker='D', ms=5.5, color=F.SERIES[3], mec='white', mew=0.6,
+           label=T('構成 11(φ = 30°)', 'config 11 (φ = 30°)'))
+    F.note(c, 6 - 0.3, 3e-16, T('構成 7・11 の水路 6 は\n|C| ≤ 1e-12 を判定\n(|C| ≤ %.0e)' % max(d7[-1], d11[-1]),
+                                'configs 7, 11, channel 6:\n|C| ≤ 1e-12 judged\n(|C| ≤ %.0e)' % max(d7[-1], d11[-1])),
            ha='right', va='bottom', fontsize=7)
     c.set_yscale('log')
     c.set_ylim(1e-17, 1e-6)
     c.set_xticks(kx)
-    c.set_xticklabels(['%d\n%.2f' % (k, t) for k, t in zip(kx, me.TAN)])
-    c.set_xlabel(T('水路(上)と tanθ(下)', 'channel (top) and tanθ (bottom)'))
+    c.set_xticklabels(['%d\n%.2f\n%.2f' % (k, t, t30) for k, t, t30 in zip(kx, me.TAN, me.TAN30)])
+    c.set_xlabel(T('水路(上)と tanθ(中: 構成 7・10、下: 構成 11)', 'channel (top) and tanθ (middle: configs 7, 10; bottom: config 11)'))
     c.set_ylabel(T('max |C/C∞ − 1|(%d〜%d m)' % (CE.J1, CE.J2), 'max |C/C∞ − 1| (%d–%d m)' % (CE.J1, CE.J2)))
     c.legend(loc='upper left', fontsize=7)
     F.note(c, 2.5, 1.5e-16, T('灰色: 許容 1e-9 以下', 'grey: within 1e-9'), ha='center', va='bottom', fontsize=7)
-    c.set_title(T('(c) 判定の値(構成 7・10)', '(c) Judged values (configs 7, 10)'))
+    c.set_title(T('(c) 判定の値(構成 7・10・11)', '(c) Judged values (configs 7, 10, 11)'))
     F.grid(c, axis='y')
     # (b) 構成 7: 流下方向の |C/C∞ − 1|
     F.rect(b, CE.J1 - 0.5, 1e-18, CE.J2 - CE.J1 + 1, CE.TOL_C, F.BAND, zorder=0)
