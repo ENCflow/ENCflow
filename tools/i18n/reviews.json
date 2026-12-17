@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "a37a29e662d3fde55cabead60210cda21b038473766aa41a79004a4b51d7ac21",
-      "target_sha256": "ef783f59d248def925833bf5274d28d1253a7623e6060a74831e97d0d04ebb31",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0c3dd902f8f8aafd681699c5dbe222ef351822049d9af1340f148a5dd3a79914",
+      "target_sha256": "20175ed11b6de435b6cd2859d53096ebc2a8f9113df8a9252f56fb20ad3acc90",
+      "reviewer": "Claude (Claude Code session; three parameter-table rows corrected in both files (fluv_dzmax per edge and update, the wash_kr/wash_kf default pair, the dissol_src 4 stop where the conduit head is above the soil head) and compared row by row; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "de6372d5c9276f3a70b82ed9a2127f921ae495e0f100b21ff06ef21469910ea0",
-      "target_sha256": "cf907dbee1612f4a74046b98cbe1c9855bfcf7f52b11e062da3b4c25f1c314d6",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "064132cfa5f4eacf554dabd6f6f065e1792289e09cfb199dce32061d5b1bee8e",
+      "target_sha256": "46c6586708e78420deb8f048f3499bdb08c5a252b787c123c15497543c932828",
+      "reviewer": "Claude (Claude Code session; the 17 corrections against the code (morfac and conservation, creep_d unit, edge tau*, fluv_dzmax per edge, side-Neumann bed load, d50, wave angle, wet_lw loss, wash and splash default pairs, splash porosity and slope, dissol_src 4, talus-first dissolution, T9 balance, rock_kdb with f_debris, bmix input) and the verification numbers updated to the current READMEs were applied to both files; the changed passages, the mixed-grain verification list and the section 8 and 9 table rows were compared sentence by sentence and number by number)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
