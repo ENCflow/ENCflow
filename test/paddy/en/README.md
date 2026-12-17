@@ -495,16 +495,16 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 1. reference (Log.txt, paddy.csv) | all numbers agree (identical) | ULP = 0 |
 | 2. water-level board vs exact / reference | 9.17e-5 / 9.87e-16 | 2e-3 / 1e-9 |
 | 2. V-notch vs exact / reference | 1.25e-4 / 6.97e-16 | 2e-3 / 1e-7 |
-| 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.86e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
+| 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.23e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
 | 2. closure of the ledger (largest over all configurations; steady) | 2.41e-12 | 1e-9 |
 | 3. H* of steady | 7.6e-7 (H* = 0.128778 m) | 5e-6 |
 | 3. full and rate of overflow of steady / rate of overflow of spill | 5.6e-17 m*, 6.7e-11* / 1.3e-11* | 1e-12 m, 1e-6 / 1e-6 |
 | 4. water conservation of mix (25 times) | 6.7e-15 m | 1e-12 m |
 | 4. dflt | 10 lines shown, byte-identical to the explicit configuration | identical |
 | 5. lowering of the ground in wash / splash | 4.7e-8 / 2.7e-8 (for erosion depths of 5.0e-4 / 4.5e-4 m) | 1e-6 |
-| 6. tw_back vs reference, equilibrium | 8.89e-16, 0.060000 m | 1e-9, ± 1e-6 m |
+| 6. tw_back vs reference, equilibrium | 4.49e-16, 0.060000 m | 1e-9, ± 1e-6 m |
 | 6. inflow and surface water depth of tw_fill | 1296.000 m³ (difference 0*), 0.338 m (difference 4.8e-10 m*) | 1e-9, 1e-6 m |
-| 6. water balance of tw_flood | 8.3e-14 m | 9e-10 m |
+| 6. water balance of tw_flood | 2.3e-14 m | 9e-10 m |
 | 6. ponding depth of tw_drain after 12 h | normal 60.3 mm, paddy-field dam 262.1 mm | normal < 150 mm, normal < paddy-field dam < 300 mm |
 | 7. b_drain, b_rw water-level board vs exact / circular hole vs RK4 | 8.65e-4 / 2.03e-7 | 2e-3 / 2e-3 |
 | 7. change of depth − rain in b_tight | 7.3e-9 m | 1e-6 m |
@@ -519,12 +519,12 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. wq_vs vs discrete formula (class 1 / 2) | 1.5e-12 / 7.7e-13 | 1e-10 |
 | 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
 | 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
-| 9. conservation of solids in sed_tw | 1.7e-9* (14.399999975 m³) | 1e-6 |
+| 9. conservation of solids in sed_tw | 8.0e-10* (14.400000012 m³) | 1e-6 |
 | 9. total bed change of the plot in b_sed | 9.1e-12 m (movement inside the plot 3.18e-2 m) | 3.3e-8 m |
 | 9. total bed change of the plot in b_taueff | 4.5e-12 m (movement inside the plot 2.66e-3 m) | 3.7e-9 m |
 | 9. total bed change of the plot in b_bmix | 8.4e-11 m (movement inside the plot 2.49e-2 m) | 2.6e-8 m |
-| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.0e-5 / 3.1e-4 | 1e-4 / 1e-3 |
-| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 4.2e-5, 2.7e-4 (5 intervals) | 1e-3 |
+| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 3.1e-4 | 1e-4 / 1e-3 |
+| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 2.6e-4, 2.6e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
 | 11. surface water, S / surface water depth of catch | 1.4e-15 m*, 0* / 3.8e-10, 7.6e-10 m* | 1e-12 m / 1e-7 m |
 | 11. mean / depth of each cell in catch_sp, catch_sp_tw | 8.8e-14 / 5.4e-8 | 1e-9 / 2e-7 |
@@ -551,12 +551,17 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
   rounding of single precision, 6×10⁻⁸. The depth of each cell of catch_sp (5.4×10⁻⁸, 27 % of the tolerance) is a check
   close to the size of that rounding. The difference of the balance of wq.csv (at most 5.5×10⁻⁸) is the size of the 8
   significant digits of wq.csv.
-- The comments in `Check_paddy.py` attribute the difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase
-  partitioning (31 % of the tolerance) to small spatial variations of the surface concentration and of the suspended
-  sediment concentration in this run with flood water. Even in the run without `wq_kd`, the tank concentration at 2 h is
-  1.999364 mg/L, 3.2×10⁻⁴ lower than the 2 mg/L of the flood water. The decrease in depth of B is compared only over the
-  intervals after the plot is full. Thin water at the wetting front (`dd` or less) holds no suspended sediment and its
-  substance leaves as dissolved, so the cumulative ratio is 0.496723, larger than $`f_d`$ = 0.485437.
+- The difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase partitioning (31 % of the tolerance) is at
+  the first record (10 min); from 30 min it is 3.2×10⁻⁵ or less. In the run without `wq_kd` the tank concentration agrees
+  with the 2 mg/L of the flood water within relative 10⁻¹² at every record, and the surface concentration is 2.0000 mg/L in
+  every cell at 2 h, so the difference lies in the run with `wq_kd`. The comments in `Check_paddy.py` attribute it to the
+  suspended sediment concentration on the surface departing slightly from the $`C_s`$ of the flood water from place to
+  place, which changes the dissolved fraction. The decrease in depth of B is compared only over the intervals after the
+  plot is full. After the plot is full, the substance per water of the decrease in depth is relative 1.8×10⁻⁴ to 2.6×10⁻⁴
+  above $`c_d`$ (in the run without `wq_kd` it is within relative 3×10⁻⁷ of the 2 mg/L of the flood water), which looks like
+  the same small shift of the dissolved fraction as in the tanks. Thin water at the wetting front (`dd` or less) holds no
+  suspended sediment and its substance leaves as dissolved, so the cumulative ratio is 0.496738, larger than
+  $`f_d`$ = 0.485437.
 - Class 1 of catch_wq is 2.000155 mg/L at 48 h, slightly above the rain concentration of 2 mg/L (relative 7.8×10⁻⁵). It is
   within the upper bound 2 × (1 + 10⁻³) of the check. It looks like the splitting error in time described in the limits of
   the combination with water quality in the user guide (the substance of the rain on the paddy fields enters the tanks

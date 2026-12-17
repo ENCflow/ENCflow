@@ -172,7 +172,10 @@ distribution over the whole domain
 
 **Boundary inflow concentration** - per segment-inflow number of
 [Boundary conditions](boundary.md), `wq_in_conc(n)` (constant) or
-`wq_in_series(:,:,n)` (time series).
+`wq_in_series(:,:,n)` (time series). Each step takes the concentration at the start
+time of that step (the start time of the run for the first step, and the saved time for
+the first step after a restart;
+[Changes that altered results](wq_models.md#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 **Boundary concentration of water-level cells** - the water-level (stage)
 cells of [Boundary conditions](boundary.md) are outside water for the
@@ -180,8 +183,8 @@ substance (the same as the sea cells of the sea mask). Substance that flows
 into a water-level cell leaves the system, and water entering from a
 water-level cell carries the concentration `wq_stage_conc(n)` (constant) or
 `wq_stage_series(:,:,n)` (time series = days elapsed, mg/L), per number of
-the water-level cell group. When omitted, it is clean water (concentration
-0). Use it to give the concentration of water entering through a backwater
+the water-level cell group (the timing is the same as for the boundary inflow
+concentration). When omitted, it is clean water (concentration 0). Use it to give the concentration of water entering through a backwater
 or tidal boundary (that of a downstream lake or of the sea, for example).
 
 **Concentration of water entering from the sea** - the sea cells of the sea mask of
@@ -768,6 +771,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   run stops if the number of dams differs from the saved one). The pools of
   the paddy tanks are saved in the private file of paddy-field storage,
   `paddy.dat`.
+- The segment-inflow concentration and the boundary concentration of
+  water-level cells take the value at the saved time from the first step after
+  a restart. Criterion 6 of [test/wqbound](../../../test/wqbound/en/README.md) confirms
+  that the state of a restarted run is bit-identical to the straight run.
 
 **How to read and check**
 

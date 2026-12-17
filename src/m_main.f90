@@ -5,7 +5,8 @@ module m_main
   use m_tide, only : t_tide, m_tide_init, m_tide_calc, m_tide_dispose
   use m_saltwater, only : t_saltwater, m_saltwater_init, m_saltwater_calc, &
                           m_saltwater_record, m_saltwater_dispose
-  use m_boundary, only : t_boundary, m_boundary_init, m_boundary_set_etaref, m_boundary_dispose, m_boundary_makebdc, &
+  use m_boundary, only : t_boundary, m_boundary_init, m_boundary_set_etaref, m_boundary_set_stage_start, &
+                         m_boundary_dispose, m_boundary_makebdc, &
                          m_boundary_dam_seed, m_boundary_dam_record, m_boundary_struct_record, &
                          m_boundary_dam_gwcheck, m_boundary_dam_gwforce, &
                          m_boundary_dam_count, m_boundary_dam_has_ext, m_boundary_dam_get, &
@@ -286,6 +287,8 @@ subroutine init_instance(fn_param, align)
     call m_boundary_init(b, p, g)           ! boundary を初期化(geoinfoより後に)
     call m_state_init(s, p, g)              ! state を初期化(geoinfo, boundaryより後に)
     call m_boundary_set_etaref(b, p, g, s)  ! 放射境界の基準水位を確定(stateより後に)
+    call m_boundary_set_stage_start(b, p, s)  ! 規定水位を時間ループの開始の時刻で確定(stateより後・
+                                            ! swflowより前に。再開では保存の時刻。§7.4)
     call m_boundary_dam_seed(b, p, g, s)    ! ダム初期貯留を hrs へ(フレッシュラン時のみ。§22)
     call m_wq_init(wq, p, g, b, s)          ! wq を初期化(fn_wq 指定時のみ有効。
                                             ! s%wq_active を立てるため swflow・record init

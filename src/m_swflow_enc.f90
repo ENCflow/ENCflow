@@ -1597,11 +1597,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call m_ffactor_init(opt%ff, opt%f_friction_fastmath, p%dd, 30.0, 'UV')
 
   ! 水深の境界条件をセットする
-  !   init 時点で実効なのはため池の初期吸収だけ: 降雨は s%pre=0
-  !   (makepre は run_main が初期化後に呼ぶ)、ソースは q=0
-  !   (makebdc 未実行)で、どちらも構造的に +0 となる。
+  !   init 時点で実効なのはため池の初期吸収と水位規定セルの置き直しだけ:
+  !   降雨は s%pre=0(makepre は run_main が初期化後に呼ぶ)、ソースは q=0
+  !   (makebdc 未実行)で、どちらも構造的に +0 となる。規定水位は
+  !   m_boundary_set_stage_start が時間ループの開始の時刻で埋めてある。
   !   restore 時も安全: 保存状態は最終ステップの boundary_h 適用後
-  !   なので、ため池転送は冪等(保存 h>0 はため池満杯時のみ)。
+  !   なので、ため池転送は冪等(保存 h>0 はため池満杯時のみ)で、規定セルも
+  !   保存の時刻の規定水位で置いた水深に戻る(§7.4)。
   !   この前提を崩す変更(makepre の前倒し、pre の初期条件化等)を
   !   する場合はここを要再検討(developer.md §15)
   call boundary_h(p, g, b, s, sx_mod)
@@ -1792,7 +1794,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   end if
 
   ! 輸送物質柱状量を移流する(浮遊砂と同一の保存輸送カーネル。境界流入
-  ! 濃度テーブル cqin は m_wq が毎ステップ更新する。§30)。系外との出入り
+  ! 濃度テーブル cqin は m_wq が init と毎ステップ更新する。§30・§30.11)。系外との出入り
   ! (海セル・開いた辺)は記録場 s%cqx(m_wq_init が水質有効時に確保)へ
   ! 行部分和で記録し、m_wq が台帳へ移す(§30.9)
   if (s%wq_active) then

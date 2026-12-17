@@ -195,3 +195,4 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `restart` configuration saves and resumes parent/child grids, checking identity after restart and log agreement with an uninterrupted run.
 - [test/driftwood](../../../test/driftwood/en/README.md) and [test/bldgdebris](../../../test/bldgdebris/en/README.md): byte comparison of saved states from a split run (`param_rt1.txt` → `param_rt2.txt`) and an uninterrupted run, including module-private state.
+- [test/wqbound](../../../test/wqbound/en/README.md): byte comparison of saved states between a run restarted at 1800 s and an uninterrupted run, in configurations that use the water-quality inflow concentration and the boundary concentration of water-level cells (constant and time series). A configuration saved and restarted while its stage time series is changing (at 3900 s) is compared the same way (serial only).
