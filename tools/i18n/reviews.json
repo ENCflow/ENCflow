@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "65e94d241f8d79c5a7c3106b9dd0fccad81da01340bcf492284a1b12e278a54b",
-      "target_sha256": "87099f682636890502c286bbc60ff73cbd00ff7d4f5258ad5477aade54d54373",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "d5b710264feb6d9fbe57f7ad640ccb577debb34d8de08767641b4489c05e59a9",
+      "target_sha256": "25f784339e57b20e59f28ab31182c4d3578ed5997c7d67455e87113ad226ef9f",
+      "reviewer": "Claude (Claude Code session; rewrote the intro sentence that cited the history in §5 as a present-tense limit pointing to §5 and §7, in both files; the rest of the pair was unchanged, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/record.md",
