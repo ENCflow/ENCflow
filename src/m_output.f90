@@ -298,7 +298,7 @@ subroutine output_summary(o, p, g, s, k)
   ! 土砂災害の危険度統計(§28.9)
   if (p%f_out_dmax > 0)  call output_matrix(o, p, g, "D", s%dmax, k)     ! 最大流動深 h+hs
   if (p%f_out_dmaxt > 0) call output_matrix(o, p, g, "Dt", s%dmaxt, k)   ! 最大流動深の時刻
-  if (p%f_out_fmax > 0)  call output_matrix(o, p, g, "F", s%fmax, k)     ! 最大流体力 (h+hs)V²
+  if (p%f_out_fmax > 0)  call output_matrix(o, p, g, "F", s%fmax, k)     ! 最大流体力 (ρm/ρw)(h+hs)V²
   if (p%f_out_fs > 0 .and. allocated(s%fsmin)) &
     call output_matrix(o, p, g, "Fs", s%fsmin, k)                        ! 期間最小の安全率
   ! 流木の期間最大到達量 max(hd+wd)(f_out_wd。§50)
