@@ -3,7 +3,7 @@
 #   ./Run.sh [-u]
 #
 # 構成 A(param.txt。面的溶食)・B(param_sink.txt。集中溶食)・
-# C(param_rain.txt。降雨源)・D(param_lat.txt。側方溶食)・E(param_lata.txt。自動配分)・F(param_surf.txt。表面流源)・G(param_clip.txt。安全弁)・H(param_map2.txt。可溶率の倍率)・I(param_rech.txt。岩への涵養)を Check_analytic.py で解析値と比較し、
+# C(param_rain.txt。降雨源)・D(param_lat.txt。側方溶食)・E(param_lata.txt。自動配分)・F(param_surf.txt。表面流源)・G(param_clip.txt。安全弁)・H(param_map2.txt。可溶率の倍率)・I(param_rech.txt。岩への涵養)・J(param_rechsurf.txt。岩への涵養 + 裸岩の流出水)を Check_analytic.py で解析値と比較し、
 # A のリスタート分割 rt1 → rt2 が通し計算と state.dat・Z9998 でバイト
 # 一致することを確かめる。A の Log.txt は reference とも比較する。
 
@@ -26,6 +26,7 @@ set -o pipefail
 ./encflow param_clip.txt | tee -a Screen.log || exit 1
 ./encflow param_map2.txt | tee -a Screen.log || exit 1
 ./encflow param_rech.txt | tee -a Screen.log || exit 1
+./encflow param_rechsurf.txt | tee -a Screen.log || exit 1
 ./encflow param_rt1.txt | tee -a Screen.log || exit 1
 ./encflow param_rt2.txt | tee -a Screen.log || exit 1
 set +o pipefail
@@ -41,6 +42,7 @@ python3 "$sdir/Check_analytic.py" f result_surf || rc=1
 python3 "$sdir/Check_analytic.py" g result_clip || rc=1
 python3 "$sdir/Check_analytic.py" h result_map2 || rc=1
 python3 "$sdir/Check_analytic.py" i result_rech || rc=1
+python3 "$sdir/Check_analytic.py" j result_rechsurf || rc=1
 
 # リスタート往復: 通し(save_all / result)と分割(save_rt / result_rt2)
 for f in state.dat geomorph_dissol.dat; do

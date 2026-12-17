@@ -15,14 +15,19 @@
 !              greenampt)が allocated 判定で書く。dissol_src=2: 本 submodule
 !              が毎ステップ s%pre·dt を積む(accum_dissol_rain)
 !     s%fxdi — 吸込穴流入量の積算。m_gwflow_conduit の枡流入が書く
-!     gm%dis%frn — 表面流源(dissol_src=3)の地上降雨量の積算(私有)。水量は
-!              浸透量 + fsurf·fb·max(雨 − 浸透, 0)、fb = max(0, 1 − sd/sdsurf)
+!     s%fxdr — 岩への涵養(土層/層2 → 管路層の交換量)の積算(dissol_src=4, 5)。
+!              m_gwflow_conduit の層間交換が書く。水量はこれになり、浸透量 fxd は
+!              5 の流出水の算出にだけ使う(§86.8)
+!     gm%dis%frn — 表面流源(dissol_src=3, 5)の地上降雨量の積算(私有)。水量は
+!              浸透量(5 では岩への涵養)+ fsurf·fb·max(雨 − 浸透, 0)、
+!              fb = max(0, 1 − sd/sdsurf)
 !              (裸岩で発生した流出水のうち fsurf がその岩面で溶解能を使う。
 !              通過流は飽和とみなし数えない = 飽和の距離 ≪ Δx。§86.6)
 !     いずれも calc_dissol が読んでゼロ戻し。確保は init_dissol(無効時は
 !     未確保 = 書き手の分岐は allocated 判定のみ = ゼロコスト)
 !   更新間隔の途中で save されると積算が失われるため、モジュール私有
-!   ファイル geomorph_dissol.dat(契約 5。fxd、sink 有効時は fxdi、表面流源では frn も)で
+!   ファイル geomorph_dissol.dat(契約 5。fxd、sink 有効時は fxdi、表面流源では frn、
+!   岩への涵養では fxdr も)で
 !   save/restore する → リスタート往復が ULP=0 で閉じる。
 !
 !   局所更新(近傍参照なし)・線形で無条件安定。海セル(侵食基準面)と無効
@@ -237,7 +242,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 降雨の毎ステップ積算(遮断後の地上降雨 pre·dt): dissol_src=2 は fxd へ
-! (= 水量そのもの)、dissol_src=3 は私有の frn へ(流出 = 雨 − 浸透 の算出用)
+! (= 水量そのもの)、dissol_src=3, 5 は私有の frn へ(流出 = 雨 − 浸透 の算出用)
 !----------------------------------------------------------------------
 module subroutine accum_dissol_rain(gm, p, g, s)
   type(t_geomorph), intent(inout) :: gm
@@ -270,24 +275,26 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 1 セルの水量の消費(記録場を読んでゼロ戻し): 浸透(+ 表面流源)+ 吸込穴
+! 1 セルの水量の消費(記録場を読んでゼロ戻し): 浸透または岩への涵養(+ 表面流源)+ 吸込穴
 !----------------------------------------------------------------------
 function take_water(gm, s, i, j) result(fw)
   type(t_geomorph), intent(inout) :: gm
   type(t_state), intent(inout) :: s
   integer, intent(in) :: i, j
-  real :: fw, fb
-  fw = s%fxd(i,j)
+  real :: fw, fb, finf
+  finf = s%fxd(i,j)
   s%fxd(i,j) = 0.0
+  fw = finf
   if (gm%dis%src >= 4) then
-    ! 岩への涵養(管路層への交換量)を水量にする。浸透量 fxd は読んで捨てる(土層に入っただけの水)
+    ! 岩への涵養(管路層への交換量)を水量にする。浸透量 fxd は水量に数えない(土層に入っただけの水。
+    ! 5 では下の流出水 = 雨 − 浸透 の算出にだけ使う)
     fw = s%fxdr(i,j)
     s%fxdr(i,j) = 0.0
   end if
   if (gm%dis%src == 3 .or. gm%dis%src == 5) then
     ! 裸岩で発生した流出水(雨 − 浸透)のうち fsurf をその岩面で使う
     fb = max(0.0, 1.0 - s%sd(i,j) * gm%dis%sdsinv)
-    fw = fw + gm%dis%fsurf * fb * max(gm%dis%frn(i,j) - fw, 0.0)
+    fw = fw + gm%dis%fsurf * fb * max(gm%dis%frn(i,j) - finf, 0.0)
     gm%dis%frn(i,j) = 0.0
   end if
   if (gm%dis%sink) then
