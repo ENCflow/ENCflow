@@ -317,9 +317,9 @@ table):
 Each block comes with recommended optimization flags and debug flags.
 The flag sets of the default `OPT = strict` (optimization that does not
 change floating-point values;
-[Sec. 6](#6-configuration-reference-makeinc)) have not been checked on
-real machines for compilers other than gfortran (each block of
-`make.inc` says "未検証", not verified). If the compilation fails,
+[Sec. 6](#6-configuration-reference-makeinc)) have been checked on real
+machines only for gfortran and LLVM Flang (20.1, serial); the other
+blocks of `make.inc` say "未検証" (not verified). If the compilation fails,
 switch to `OPT = fast`. The references of the regression tests hold
 gfortran results, so with other compilers the tests can FAIL on
 last-digit differences ([Sec. 7](#7-troubleshooting)).

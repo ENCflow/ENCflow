@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "03ca370b5f34e3fdba31b970a98d7f92dfcdb1e911f6634d0a4828b4dae3867d",
-      "target_sha256": "b0e4002dc4bd864da3d3178a178cfb60cf92b0d1e47f2e055d205a856f754f06",
-      "reviewer": "Claude (Claude Code session; the changed paragraphs on the test scripts' thread default and core binding were compared sentence by sentence with the Japanese source; links and anchors checked by the audit)",
+      "source_sha256": "1c0fed8a433895df7b2a6e65ea1fb1abd59df8312ad9d0ed3fc894921b7c8f7e",
+      "target_sha256": "a11cbfc66c7c2ba9a5f13bfd4f55b640cb1ba303ee59ea3678cb51551b9f2e38",
+      "reviewer": "Claude (Claude Code session; only the sentence in section 5 on which compilers' OPT = strict flag sets were checked changed in both files: gfortran and LLVM Flang 20.1 serial; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
