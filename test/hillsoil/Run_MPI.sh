@@ -5,11 +5,11 @@
 # ランクだけが検出し、全ランク集約の判定で全ランクが停止すること)。C2 の渓流は南北向き
 # (流れと掃流砂が j 方向の帯界面を横切る)。逐次の Run.sh の後に実行すると、save_*/ の
 # state.dat を save_*_serial/ と比べる
-export MPIRUN_OPTS=${MPIRUN_OPTS:---bind-to none}
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 cfgs="wthr_none wthr_map wthr_map_rt1 wthr_map_rt2 c2_w3 c2_w6 c2s c2s_rt1 c2s_rt2"
 set -o pipefail

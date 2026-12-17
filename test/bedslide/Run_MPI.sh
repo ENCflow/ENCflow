@@ -8,6 +8,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/serial_cmp.sh
+. ../Scripts/mpi_env.sh "$NP"
 
 for k in zbench dbbench zrot dbrot z db; do
     python3 "$sdir/make_init.py" $k > $k.txt || exit 1

@@ -3,6 +3,7 @@
 # (Run.sh が残す Log_d19_serial.txt・Log_te_serial.txt)とバイト一致することを確かめる
 #   ./Run_MPI.sh [N](既定 2)
 NP=${1:-2}
+. ../Scripts/mpi_env.sh "$NP"
 sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_init.py" z > zinit.txt
 python3 "$sdir/make_init.py" h > hinit.txt

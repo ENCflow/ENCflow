@@ -6,11 +6,11 @@
 # 21 行なので 2 行/ランクの制約から np <= 10
 sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" mpi || exit 1
-export MPIRUN_OPTS=${MPIRUN_OPTS:-"--bind-to none"}
 python3 "$sdir/make_init.py"
 
 np=2
 for a in "$@"; do np=$a; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 rc=0
 for tag in stair xy; do

@@ -5,11 +5,11 @@
 # 後に実行すると、save_*/ の state.dat・geomorph_rockinc.dat を save_*_serial/ と比べる。
 # f_opening_dynamic = 3 の steep_s020_od3・sheet_d45_od3(帯界面を斜めに横切る面状流)は
 # 出力 *.bil を result_*_serial/ と比べる
-export MPIRUN_OPTS=${MPIRUN_OPTS:---bind-to none}
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 cfgs1="cover cover_dtg cover_mf cover_rt1"
 cfgs2="cover_rt2 pluck pluck_mf5 pluck_mf20 pluck_rt1 pluck_rt2 hump_r02 hump_r05 hump_r08 hump_r12 uplift box"

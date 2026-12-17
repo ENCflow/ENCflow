@@ -6,6 +6,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 python3 "$sdir/make_bankcap.py" z > bc_z.txt
 python3 "$sdir/make_bankcap.py" rn > bc_rn.txt

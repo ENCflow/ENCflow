@@ -7,6 +7,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" "$mode" || exit 1
 if [ "$mode" = mpi ]; then
     make -s MODE=mpi nestcheck_mpi links || exit 1
+    . "$sdir/../Scripts/mpi_env.sh" "$NP"
     run="mpirun -np $NP $MPIRUN_OPTS"; exe=./nestcheck_mpi; sfx=_mpi
     export ENCFLOW_EXPECT_NP="$NP"
 else

@@ -5,6 +5,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 for c in osc5 osc3 jet3 side steep; do
     python3 "$sdir/make_init.py" z $c > z_$c.txt

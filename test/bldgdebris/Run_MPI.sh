@@ -11,7 +11,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/serial_cmp.sh
-export MPIRUN_OPTS="${MPIRUN_OPTS:---bind-to none}"
+. ../Scripts/mpi_env.sh "$NP"
 rc=0
 
 compare_serial() {

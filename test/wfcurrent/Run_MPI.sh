@@ -13,12 +13,12 @@
 # ランク界面をまたぐ)・砕波による水平混合(param_mix)も同じ。基本の行は 8 なので 2 行/ランクの
 # 制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 run() {   # run <ランク数> <param> <ログ>
     mpirun -np "$1" $MPIRUN_OPTS ./encflow_mpi "$2" > "$3" 2>&1 \

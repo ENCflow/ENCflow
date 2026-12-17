@@ -5,12 +5,12 @@
 # 溶食は局所更新のためランク数に依らずビット一致する(逐次の result*/ の
 # bil と cmp で確かめるには、逐次実行後に result* を result*_serial へ
 # 複製しておく)
-export MPIRUN_OPTS=${MPIRUN_OPTS:---bind-to none}
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 export ENCFLOW_EXE=./encflow_mpi
 export ENCFLOW_EXPECT_NP="$NP"

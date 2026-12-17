@@ -6,6 +6,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 export ENCFLOW_EXPECT_NP="$NP"
 CASES="gauss_c9 hill_c5 hill_c9 strip1_c9 strip3_c9 hill_s5 hill_s9 hill_lc_s5 hill_lc_s9"

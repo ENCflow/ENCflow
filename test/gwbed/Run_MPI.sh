@@ -7,7 +7,6 @@
 # 行い、同じバイナリの np = 1 と Log.txt(Runge 列を除く)をバイト比較する
 # (np = 4 では帯の境が河道と堤内地の間のエッジを横切る)
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_gwbed.py gain result || exit 1
@@ -19,6 +18,7 @@ for a in "$@"; do
         *) np=$a ;;
     esac
 done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 run() {   # run <ランク数> <param> <ログ>
     ENCFLOW_EXPECT_NP="$1" mpirun -np "$1" $MPIRUN_OPTS ./encflow_mpi "$2" > "$3" 2>&1 \
         || { echo "ERROR: $2 (np=$1) run failed" >&2; exit 1; }

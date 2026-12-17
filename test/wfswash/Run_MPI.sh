@@ -7,11 +7,11 @@
 # バイト比較する。行が 8 のケースは 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" mpi || exit 1
-export MPIRUN_OPTS=${MPIRUN_OPTS:-"--bind-to none"}
 python3 "$sdir/make_z.py"
 
 np=2
 for a in "$@"; do np=$a; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 run() {   # run <ランク数> <param> <ログ>
     ENCFLOW_EXPECT_NP="$1" mpirun -np "$1" $MPIRUN_OPTS ./encflow_mpi "$2" > "$3" 2>&1 \

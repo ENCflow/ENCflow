@@ -8,7 +8,6 @@
 sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_init.py" || exit 1
 export FILES="Log.txt probes/probe0001.csv probes/probe0002.csv probes/probe0003.csv probes/probe0004.csv probes/probe0005.csv probes/probe0006.csv"
-export MPIRUN_OPTS="--bind-to none"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_timecenter: dam"
@@ -16,6 +15,7 @@ python3 Check_timecenter.py dam result || exit 1
 
 NP=2
 for a in "$@"; do case "$a" in [0-9]*) NP=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$NP"
 
 # 設定の文字列置換で派生の設定を作る: variant <出力> <置換元> <置換先> [...](元は VARIANT_SRC。既定 param.txt)
 variant() {

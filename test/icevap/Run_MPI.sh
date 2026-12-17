@@ -10,7 +10,7 @@
 NP=${1:-2}
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/serial_cmp.sh
-export MPIRUN_OPTS="${MPIRUN_OPTS:---bind-to none}"
+. ../Scripts/mpi_env.sh "$NP"
 export ENCFLOW_EXPECT_NP="$NP"
 rc=0
 rm -f Screen_mpi.log

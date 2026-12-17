@@ -9,12 +9,12 @@
 # 攪拌・掃流砂・閉じた海盆・砕波の乱れは同じバイナリの np = 1 とバイト比較する。再開の往復(rt1 → rt2)は同じ並列数の
 # 通し計算とバイト比較する。行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 run() {   # run <ランク数> <param> <ログ>
     mpirun -np "$1" $MPIRUN_OPTS ./encflow_mpi "$2" > "$3" 2>&1 \

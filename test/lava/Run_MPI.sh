@@ -8,6 +8,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/serial_cmp.sh
+. ../Scripts/mpi_env.sh "$NP"
 
 python3 "$sdir/make_init.py" > zinit.txt
 python3 "$sdir/make_init.py" wall > zwall.txt

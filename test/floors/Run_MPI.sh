@@ -6,7 +6,6 @@
 # 1 ランクをバイト比較する
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt structures/culvert0001.csv structures/culvert0002.csv"
-export MPIRUN_OPTS="--bind-to none"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_floors: result"
@@ -17,6 +16,7 @@ python3 Check_floors.py result || exit 1
 # 別の帯にあり、基準セルの水位を全ランクにそろえる経路を通る
 NP=2
 for a in "$@"; do case "$a" in [0-9]*) NP=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$NP"
 rm -rf result_gate result_gate_np1
 export ENCFLOW_EXPECT_NP="$NP"
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_gate.txt > Screen_gate.log 2>&1 || { echo "ERROR: param_gate.txt failed" >&2; exit 1; }
