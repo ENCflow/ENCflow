@@ -176,6 +176,10 @@ examples, separate from the input example and from simulation results.
 With measurement enabled, aggregate statistics (maxima etc.) of all
 probes and all transects are written together to `result/summary.csv`.
 
+The time columns (`t(hour)`, `t(min)`) of the probe and transect CSV files and of `summary.csv` are written wider with the
+same number of decimals when a very long time does not fit the fixed width ([Input and output formats](io.md#output-file-scheme);
+differences from earlier versions in [the table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions)).
+
 ## Worked examples of the format
 
 Annotated list of all parameters:
@@ -213,6 +217,7 @@ results run earlier, the main changes to the measurements are listed (newest fir
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-17 | The `t(hour)` and `t(min)` of the probe and transect CSV files and of `summary.csv` are written wider with the same number of decimals when they do not fit the fixed width ([Input and output formats](io.md#output-file-scheme)) | Measurement outputs of runs with very long times. Before, the `t(min)` of the records was filled with `*` from 1×10⁸ minutes (about 190 years), and the `t(hour)` of `summary.csv` from 1×10⁵ hours (about 11.4 years). The output of times that fit the width and the value columns do not change | §160.5 |
 | 2026-10-04 | The discharge of a transect given by cell indices (`flxytype = 0`) on the ENC grid is the signed sum of the flows on the eight-direction edges that cross the boundary on the positive short-axis side of the selected cells ([Cell indices](#cell-indices-flxytype0)) | Transect outputs (discharge and load flux) of ENC runs with transects given by cell indices (the flow itself does not change). Before, they were integrated on a face through the cell centres, as STG still does, and a transect crossing a one-cell-wide diagonal channel as an oblique staircase read twice the discharge (in the diagonal channel of test/bendloss with a discharge of 28.28, the perpendicular staircase transect read 56.56; now 28.280). On the transects of test/chichibu, the peaks differ by −0.06 to +0.15 % and the instantaneous values on the rise by up to 1.3 %. Transects with real coordinates (`flxytype = 1`), STG, and the maximum depth and velocity of the transects do not change | §24.2 |
 
 The § numbers of the development record are sections of docs/developer.md.

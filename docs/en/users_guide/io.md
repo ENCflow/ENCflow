@@ -224,7 +224,17 @@ The time in the second column of `FILENUMBER.csv` and at the start of each line 
 12 characters wide. Below 1000 hours it is hours:minutes:seconds.hundredths (`hhh:mm:ss.ss`); from 1000 to below 1 million
 hours it is hours:minutes:seconds in the same width (`hhhhhh:mm:ss`); from 1 million to below 1 billion hours it is
 hours:minutes (`hhhhhhhhh:mm`); beyond that, hours only. It does not overflow in long runs and the column positions do not
-change. Read times for calculations from the `t(s)` column (the `t(s)` column overflows from 1×10¹¹ s, about 3170 years).
+change. Read times for calculations from the `t(s)` column.
+
+The numeric time columns (`t(s)` of `FILENUMBER.csv`, `t(hour)` and `t(min)` of the probe, transect and dam CSV files and
+of the discharge ledgers of structures, and `t(hour)` and `t(min)` of `summary.csv`) are written with a fixed width and
+number of decimals (`t(s)` with width 15 and 3 decimals). When a very long time does not fit the width (`t(s)` from
+1×10¹¹ s, about 3170 years; the `t(min)` of the records from 1×10⁸ minutes, about 190 years; the `t(hour)` of
+`summary.csv` from 1×10⁵ hours, about 11.4 years), it is written wider with the same number of decimals. Only those rows
+change the column width, so read these CSV files by splitting at the commas, not by character positions. The time column
+of the other CSV files (water quality, evapotranspiration and others) is in seconds with 2 decimals in the minimal width.
+The differences of the time strings and the numeric time columns from earlier versions are in
+[the table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions).
 
 Points / transects configured in `fn_record` create time series such as
 `probes/probe0001.csv` / `fluxes/flux0001.csv`. Their 4-digit numbers are
@@ -400,3 +410,18 @@ displayed; the columns of field maxima are selectable: `f_disp_h`
 `f_disp_debug = 1` displays the S column with all significant digits
 (for balance debugging and regression tests). For how to read the
 columns, see [Tutorial Step 1](../../../tutorials/wave/en/README.md#running).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the output formats are listed (newest first). The development record
+(developer.md) is in Japanese. The changes to the time columns of the measurement and structure CSV files are in the
+tables of [Measurement](record.md#changes-that-altered-results-for-comparing-with-earlier-versions) and
+[Hydraulics of structures and boundaries](hydraulics.md#8-changes-that-altered-results-for-comparing-with-earlier-versions).
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-17 | The `t(s)` of `FILENUMBER.csv` is written wider with 3 decimals when it does not fit the width of 15 ([Output file scheme](#output-file-scheme)) | `FILENUMBER.csv` of times of 1×10¹¹ s (about 3170 years) or more. Before, `t(s)` was `***************`. The output of times that fit the width does not change | §160.5 |
+| 2026-12-02 | The time string in `Log.txt`, on the screen and in the second column of `FILENUMBER.csv` is written in other formats of the same width of 12 characters from 1000 hours (`hhhhhh:mm:ss`, `hhhhhhhhh:mm`, hours only) ([Output file scheme](#output-file-scheme)) | `Log.txt`, the screen and `FILENUMBER.csv` of times of 1000 hours or more. Before, the hours field was `***` from 1000 hours (`***:00:00.00`), and from about 68 years the minutes and seconds fields were `**` too. The output below 1000 hours does not change | §160 |
+
+The § numbers of the development record are sections of docs/developer.md.

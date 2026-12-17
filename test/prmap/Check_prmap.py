@@ -21,10 +21,16 @@
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
 #   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
 #   対で保守する。
-#   long_h・long_y(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
+#   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
-#   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は Log の行の順 × dt_disp と
-#   FILENUMBER.csv のステップ it × dt から求める(long_y の t(s) の列は f15.3 で 1e11 s から桁あふれするため)。
+#   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
+#   t0 + FILENUMBER.csv のステップ it × dt から求める。FILENUMBER.csv の t(s) の列は、その時刻を f15.3 で書いた
+#   文字列で、幅 15 に収まらない時刻(long_y の 1e11 s から)では小数 3 桁の最小幅であること(developer.md §160.5)。
+#   long_rec(t0 = 200 万時間)は、プローブ・測線・ダム・カルバート(流量の台帳)の CSV の t(hour)・t(min) の列
+#   (t0 + 行の順 × dt_recrd)と summary.csv の最大の時刻の列も、プローブは f14.5、ほかの CSV は f13.4、summary.csv は
+#   t(hour) が f11.5・t(min) が f14.5 で書いた文字列で、幅に収まらない時刻では同じ小数の桁数の最小幅であること
+#   (* が並ばず全桁が残る)。
+#   summary.csv の時刻は、プローブの q・測線の Q が最大の記録の行(表示の桁で同じ値の行のどれか)の時刻。
 import os
 import sys
 
@@ -42,8 +48,22 @@ NCELL = 4 * 8
 PR_ATOL = 1e-4
 RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
 
-# 時刻の欄の構成: tag: (dt, dt_disp, tt) (s)
-LONG = {"long_h": (3600.0, 180000.0, 3960000.0), "long_y": (3.6e9, 3.6e9, 4.32e12)}
+# 時刻の欄の構成: tag: (t0, dt, dt_disp, tt) (s) と、Log.txt に現れる時刻の書式(KINDS の番号)
+LONG = {"long_h": ((0.0, 3600.0, 180000.0, 3960000.0), [3, 4]),
+        "long_y": ((0.0, 3.6e9, 3.6e9, 4.32e12), [1, 2, 4]),
+        "long_rec": ((7.2e9, 5.0, 60.0, 7.2000006e9), [2])}
+KINDS = {1: "hours", 2: "h:mm", 3: "h:mm:ss", 4: "h:mm:ss.ss"}
+# 記録の時刻の列を確かめる構成: tag: dt_recrd (s)。記録: (ファイル, 種類, 幅, 小数の桁数, summary.csv の
+# 最大を比べる流量の列。None は summary.csv に載らない記録)
+REC = {"long_rec": 10.0}
+REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv", "flux", 13, 4, 2),
+             ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
+
+
+def csv_rows(path):
+    """# で始まる行を除いた CSV の行(各列の文字列。前後の空白はそのまま)"""
+    with open(path) as f:
+        return [ln.rstrip("\n").split(",") for ln in f if not ln.startswith("#")]
 
 
 def ctime(t):
@@ -128,6 +148,52 @@ def expected(tag, t):
     return sum(rate(tag, it) * DT for it in range(1, int(round(t / DT)) + 1))
 
 
+def check_records(tag, t0, tt, dtr, check):
+    """プローブ・測線・ダム・構造物の台帳の CSV と summary.csv の時刻の列の文字列(developer.md §160.5)"""
+    nrow = int(round((tt - t0) / dtr)) + 1
+    tmax = {}
+    for fcsv, kind, w, d, qcol in REC_FILES:
+        fn = f"result_{tag}/{fcsv}"
+        if not os.path.exists(fn):
+            check(False, f"{fn} not found")
+            continue
+        rows = csv_rows(fn)
+        bad = []
+        for k, c in enumerate(rows):
+            t = t0 + k * dtr
+            want = (f"{t / 3600:{w}.{d}f}", f"{t / 60:{w}.{d}f}")
+            if (c[0], c[1]) != want:
+                bad.append(f"row {k}: '{c[0]},{c[1]}' (expected '{want[0]},{want[1]}')")
+        with open(fn) as f:
+            star = "*" in f.read()
+        wide = sum(len(c[1]) > w for c in rows)
+        check(len(rows) == nrow and not bad and not star,
+              f"{fn}: t(hour), t(min) of all {len(rows)} rows (expected {nrow}) are f{w}.{d} of t = t0 + row × "
+              f"dt_recrd, or the minimal width with {d} decimals when they do not fit (t(min): {wide} rows; "
+              f"last '{rows[-1][1].strip() if rows else '-'}'), and no * in the file"
+              + ("" if not bad else ": " + "; ".join(bad[:3])))
+        # 流量が最大の行(表示の桁で同じ値の行のどれか)の時刻が summary.csv の時刻の候補
+        q = [float(c[qcol]) for c in rows] if qcol is not None else []
+        if q:
+            tmax[kind] = (max(q), d, [t0 + k * dtr for k, v in enumerate(q) if v == max(q)])
+    fn = f"result_{tag}/summary.csv"
+    if not os.path.exists(fn):
+        check(False, f"{fn} not found")
+        return
+    with open(fn) as f:
+        star = "*" in f.read()
+    rows = [c for c in csv_rows(fn) if c[0] in tmax]
+    check(len(rows) == len(tmax), f"{fn}: one row for each of {', '.join(tmax)} ({len(rows)} rows)")
+    for c in rows:
+        qm, d, ts = tmax[c[0]]
+        # summary.csv の t(hour) は tp / 60(tp = t / 60。m_record_summary)
+        wants = [(f"{t / 60 / 60:11.5f}", f"{t / 60:14.5f}") for t in ts]
+        check((c[2], c[3]) in wants and abs(float(c[4]) - qm) <= 0.5 * 10.0 ** -d + 0.5e-5 and not star,
+              f"{fn}: t(hour), t(min) of the {c[0]} row '{c[2]},{c[3]}' are f11.5, f14.5 (or the minimal width with "
+              f"5 decimals) of the time of the maximum in {c[0]}0001.csv ('{wants[0][0]},{wants[0][1]}'"
+              f"{'' if len(wants) == 1 else f' and {len(wants) - 1} more'}; Qmax {c[4].strip()}), and no * in the file")
+
+
 def main(tags):
     nfail = 0
 
@@ -139,35 +205,42 @@ def main(tags):
 
     for tag in tags:
         if tag in LONG:
-            dt, dtd, tt = LONG[tag]
-            print(f"== prmap {tag} (time strings)")
+            (t0, dt, dtd, tt), kinds_want = LONG[tag]
+            print(f"== prmap {tag} (time strings and time columns)")
             log, fno = f"result_{tag}/Log.txt", f"result_{tag}/FILENUMBER.csv"
             if not (os.path.exists(log) and os.path.exists(fno)):
                 check(False, f"{log} or {fno} not found")
                 continue
             with open(log) as f:
                 lines = [ln.rstrip("\n") for ln in f if len(ln.split()) > 1 and ln.split()[1].endswith("%")]
-            bad = [f"row {i}: '{ln[:12]}' (expected '{ctime(i * dtd)}')" for i, ln in enumerate(lines)
-                   if ln[:12] != ctime(i * dtd) or ln[12:13] != " "]
-            check(not bad and abs((len(lines) - 1) * dtd - tt) < 1e-6 * tt,
-                  f"Log.txt: the first 12 characters of all {len(lines)} rows are the time string of t = row × dt_disp "
-                  f"(last '{lines[-1][:12].strip()}')" + ("" if not bad else ": " + "; ".join(bad[:3])))
-            # 書式の種類: 時だけ = 1、h:mm = 2、h:mm:ss = 3、h:mm:ss.ss = 4
-            kinds = sorted({len(ln[:12].strip().split(":")) + (1 if "." in ln[:12] else 0) for ln in lines})
-            check(not any("*" in ln[:12] for ln in lines) and kinds == ([1, 2, 4] if tag == "long_y" else [3, 4]),
-                  f"no overflow (*) and the expected formats appear ({'hours / h:mm / h:mm:ss.ss' if tag == 'long_y' else 'h:mm:ss / h:mm:ss.ss'})")
-            rows, bad = 0, []
-            with open(fno) as f:
-                for ln in f:
-                    if ln.startswith("#"):
-                        continue
-                    c = ln.rstrip("\n").split(",")
-                    t = int(c[3]) * dt
-                    rows += 1
-                    if c[1] != ctime(t):
-                        bad.append(f"No. {c[0].strip()}: '{c[1]}' (expected '{ctime(t)}')")
-            check(rows > 2 and not bad, f"FILENUMBER.csv: the time string of all {rows} rows matches t = it × dt"
+            bad = [f"row {i}: '{ln[:12]}' (expected '{ctime(t0 + i * dtd)}')" for i, ln in enumerate(lines)
+                   if ln[:12] != ctime(t0 + i * dtd) or ln[12:13] != " "]
+            check(bool(lines) and not bad and abs((len(lines) - 1) * dtd - (tt - t0)) < 1e-6 * (tt - t0),
+                  f"Log.txt: the first 12 characters of all {len(lines)} rows are the time string of "
+                  f"t = t0 + row × dt_disp (last '{lines[-1][:12].strip() if lines else '-'}')"
                   + ("" if not bad else ": " + "; ".join(bad[:3])))
+            # 書式の種類(KINDS): 時だけ = 1、h:mm = 2、h:mm:ss = 3、h:mm:ss.ss = 4
+            kinds = sorted({len(ln[:12].strip().split(":")) + (1 if "." in ln[:12] else 0) for ln in lines})
+            check(not any("*" in ln[:12] for ln in lines) and kinds == kinds_want,
+                  f"no overflow (*) and the expected formats appear ({' / '.join(KINDS[k] for k in kinds_want)})")
+            rows = csv_rows(fno)
+            bad, bad_s = [], []
+            for c in rows:
+                t = t0 + int(c[3]) * dt
+                if c[1] != ctime(t):
+                    bad.append(f"No. {c[0].strip()}: '{c[1]}' (expected '{ctime(t)}')")
+                if c[2] != f"{t:15.3f}":
+                    bad_s.append(f"No. {c[0].strip()}: '{c[2]}' (expected '{t:15.3f}')")
+            check(len(rows) > 2 and not bad, f"FILENUMBER.csv: the time string of all {len(rows)} rows matches "
+                  f"t = t0 + it × dt" + ("" if not bad else ": " + "; ".join(bad[:3])))
+            # t(s) は f15.3。幅 15 に収まらない時刻は小数 3 桁の最小幅(§160.5)
+            wide = sum(len(c[2]) > 15 for c in rows)
+            check(len(rows) > 2 and not bad_s,
+                  f"FILENUMBER.csv: t(s) of all {len(rows)} rows is f15.3 of t, or the minimal width with 3 decimals "
+                  f"when it does not fit ({wide} rows; last '{rows[-1][2].strip() if rows else '-'}')"
+                  + ("" if not bad_s else ": " + "; ".join(bad_s[:3])))
+            if tag in REC:
+                check_records(tag, t0, tt, REC[tag], check)
             continue
         if tag == "restart":
             print("== prmap restart: result_p3_restart vs result_p3_prupdate")

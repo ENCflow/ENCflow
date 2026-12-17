@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "7cad6ec1a3043ab017ec1a5a78d13fcf0ee130e5a8f76990f9e8c040fa270056",
-      "target_sha256": "ec3ad5b8c423925c7ed7e61d943347ba6dbff1e2f78bed0a6469b004e6bef958",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "6b6a3ca45772bc9ba9c38ca468888d945ef30b14c200271345b1437ab4c1e8f5",
+      "target_sha256": "8e67949f8c8cdf80c6bb05f87e23cd91195c145c9437c08eefb26e2ed0f57cd8",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "458723d4d9434eed8b1a25282317a5b5a07916fed69b6b5e28097896a25c7999",
-      "target_sha256": "37303e4ffee8e858dd3413544409b095a12f86aa2b735da0b96541162460d232",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "94532e90b2a3868c456ff7401a6f3cca3d390fed7be4fa90cce9238ff4ddbad5",
+      "target_sha256": "77a31dc4ddd1fc8836cd6b857cc9dce80b67cf2fb5ce3950e4897a830d273913",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "f21ac6f0f9911729136f6582e75970e988072702bf190ec11d087cfa36a3d829",
-      "target_sha256": "999d948ab2d2e92329cb43a8ca2d186c629f9af736d7aadf7405d1a691bcf9e3",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "f1bd0889ce61aab0c66371275d773baedb24839c32db893aa1dd485e197de545",
+      "target_sha256": "983a9fba45c4ded7415d0117967fcc27cf139b6c966cac779deb3ea7bd644fae",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/restart.md",
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "fdac665440e94bff32603a81f4b0fa47267c6afcda92fa919b9320d0d6a6937f",
-      "target_sha256": "dfa3ce85a41b3f2e1d9b9f92748e90759cc99f062731cd26c9f5125c4a2cba66",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "5acf03524100959a70c3e74e59d162a1f710c86ac75140701cbe4e06bc5557a2",
+      "target_sha256": "eeeb8c65c5f36746ff7f2c2445c64a7aec35dddef2422da49104d1131c59e67c",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/swflow.md",
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "32d99427bfa172e8e2f8c242eea67e5709183018da0cba129464dc0858af796a",
-      "target_sha256": "e121b1757b124d89e91967ff8ab8c1035a0ea6808e3c8e5f09c7197aed8df137",
-      "reviewer": "Claude (Claude Code session; the changed paragraphs on the test scripts' thread default and core binding were compared sentence by sentence with the Japanese source; links and anchors checked by the audit)",
+      "source_sha256": "bf665dbd8703e353052a920150a9fa1062a266cb0a5edbc851e5a541c2826523",
+      "target_sha256": "40f056979c0e2543d99fbdbdb1d9ded16543f078761115a822258619ce5ba315",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7907,11 +7907,11 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "888f71c32a3f009631df34ea1095a30a8d060ceb16d8ffa37e228be01fa411e3",
-      "target_sha256": "09548e57861fbd1fa562ee89e6d127e68244904525bed7da8ca336b714401484",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "070b1a19b2a71b81b98f842cab93e1fcfcc2e4c804b303ec42705f04b62c8dfd",
+      "target_sha256": "dcece3fc68c742348523d6b7e54d3fdc74fbf8b3691c7eaf6cb17af1385ec2a4",
+      "reviewer": "Claude (Claude Code session; the changes for the minimal-width numeric time columns (developer.md §160.5) compared line by line between the Japanese master and the English mirror: same content, values, links and anchors)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/prmap/figs/result.webp",
@@ -7925,11 +7925,11 @@
     {
       "source": "test/prmap/figs/result_time.webp",
       "target": "test/prmap/en/figs/result_time.webp",
-      "source_sha256": "8c8f19fe85bc726c5f445a48012011ec18851d40cb7a3a6ad888ab9ec885176a",
-      "target_sha256": "6abd2682a792d9dd3e5d707853f48626851eb82037e89ea83be92c4dbde68ac2",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "516834d295479d2ffc8b1fa12073eb0bea5e59a08592fc66bf1cf5a19515870c",
+      "target_sha256": "db12a9c844198af1c78858c47bbf8f070b1c357823c46cf61f237ed3e631506f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/prmap, viewed side by side: same panels, plotted data, strings of the result files and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/prmap/figs/setup.webp",

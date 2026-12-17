@@ -9,13 +9,14 @@ rainfall intensity summed over the steps within a relative 1e−9. This checks h
 rainfall maps `dt_mapunit(_c)` and the interval of the map files `dt_maplist(_c)` are interpreted, and how the runoff rate
 `runoff_rate` is applied. It also checks that other forms of the same setting, `dt_prupdate`, and a save and restart in the
 middle of a frame give a bit-identical Log.txt, that the output Pr is in mm/h including the runoff rate, that the adopted
-values are shown, and that the time column of Log.txt and FILENUMBER.csv in long runs stays 12 characters wide without
-overflowing (no reference is used). The settings are in the chapter [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#precipitation-list_precip)
+values are shown, that the time column of Log.txt and FILENUMBER.csv in long runs stays 12 characters wide without
+overflowing, and that the numeric time columns of FILENUMBER.csv, the probe, transect, dam and culvert files and
+summary.csv keep their decimals for times that do not fit the width (no reference is used). The settings are in the chapter [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#precipitation-list_precip)
 and the time column in [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme).
 
 The largest relative difference of S over the 12 configurations is 2.0e−11 or less, within the rounding of the 14 digits
 shown in Log.txt. That is 10 orders of magnitude away from the difference a mix-up of units would give (×24, ×60 or the
-inverse; a relative difference of 0.96 or more). All 58 items of the check pass.
+inverse; a relative difference of 0.96 or more). All 71 items of the check pass.
 
 ## Setup
 
@@ -56,13 +57,19 @@ step 180 and only the first frame is 179 steps (1790 s) long.
 | `p2_rr` | p2_def with `runoff_rate = 0.75` | likewise (0.75 mm/h) | 1.125 mm | — |
 | `p3_rr` | p3_def with `runoff_rate = 0.75` | likewise (9, 18 and 0 mm/h) | 13.475 mm | — |
 
-The two configurations for the time column use the same closed domain of 4 × 8 cells without rain and check the time
-string at the start of each row of Log.txt and in the second column of FILENUMBER.csv.
+The three configurations for the time column use the same closed domain of 4 × 8 cells without rain and check the time
+string at the start of each row of Log.txt and in the second column of FILENUMBER.csv, and the `t(s)` column of
+FILENUMBER.csv. long_rec sets the start time `t0` to 2 million hours and places a depth of 0.1 m with an initial eastward
+flow of 0.05 m/s, and also checks the numeric time columns of the CSV files of one probe, one transect, one dam and one
+culvert and of summary.csv (the flow turns back at the closed walls, so the discharge of the transect swings between
+positive and negative; the dam and the culvert are there only to write their CSV files, and their discharges and water
+balance are not checked).
 
 | Configuration | Time step and period | Output | Formats that appear |
 |---|---|---|---|
 | `long_h` | 1-hour steps over 1100 hours | Log.txt every 50 hours, rasters every 500 hours | `hhh:mm:ss.ss` (below 1000 hours), `hhhhhh:mm:ss` (from 1000 hours) |
-| `long_y` | 1-million-hour steps over 1.2 billion hours | Log.txt every 1 million hours, rasters every 100 million hours | `hhh:mm:ss.ss` (0 hours), `hhhhhhhhh:mm` (from 1 million hours), `hhhhhhhhhhhh` (from 1 billion hours; hours only) |
+| `long_y` | 1-million-hour steps over 1.2 billion hours | Log.txt every 1 million hours, rasters every 100 million hours | `hhh:mm:ss.ss` (0 hours), `hhhhhhhhh:mm` (from 1 million hours), `hhhhhhhhhhhh` (from 1 billion hours; hours only); `t(s)` in the minimal width from 1×10¹¹ s |
+| `long_rec` | 5-s steps over 10 minutes from 2 million hours (`t0` = 7.2e9 s) | Log.txt every minute, rasters every 10 minutes, records of the probe (cell (2, 4)), the transect (the 8 cells of column 2 from north to south; westward is positive), the dam (lake (1, 8), release (4, 1)) and the culvert ((1, 1) → (4, 8)) every 10 s | `hhhhhhhhh:mm`; the `t(min)` of the records and the `t(hour)` and `t(min)` of summary.csv in the minimal width |
 
 ## Theory
 
@@ -148,6 +155,21 @@ expected string with the same rule; ␣ is a blank).
 | 1 million to below 1 billion hours | `hhhhhhhhh:mm` (seconds dropped) | `␣␣1000000:00` |
 | 1 billion hours or more | `hhhhhhhhhhhh` (hours only) | `␣␣1000000000` |
 
+The numeric time columns are written with a fixed width of F editing, and a time that does not fit that width is written in
+the minimal width with the same number of decimals (`f0.d` of Fortran; §160.5). A time that fits keeps the fixed width
+(right-justified), so the width of a column changes only on the rows that do not fit. $`F_{w.d}`$ below is the string
+written by this rule, and Check_prmap.py builds it with Python formats such as `f"{x:15.3f}"` (the width of a Python format
+is a minimum width, so a value that does not fit simply widens, which is the same rule).
+
+| Column | Format | Times beyond the width | Configuration that checks the minimal width |
+|---|---|---|---|
+| `t(s)` of FILENUMBER.csv | `f15.3` | from 1×10¹¹ s (about 3170 years) | long_y (from 3.6e11 s) |
+| `t(hour)`, `t(min)` of the probe CSV | `f14.5` | from 1×10⁸ hours and 1×10⁸ minutes (about 190 years) | `t(min)` of long_rec |
+| `t(hour)`, `t(min)` of the transect CSV | `f13.4` | the same | `t(min)` of long_rec |
+| `t(hour)`, `t(min)` of the dam CSV and the discharge ledgers of structures | `f13.4` | the same | `t(min)` of long_rec |
+| `t(hour)` of summary.csv | `f11.5` | from 1×10⁵ hours (about 11.4 years) | long_rec |
+| `t(min)` of summary.csv | `f14.5` | from 1×10⁸ minutes | long_rec |
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`i`$, $`N`$ | step number, number of steps up to time $`t_N`$ | — |
@@ -162,11 +184,14 @@ expected string with the same rule; ␣ is a blank).
 | $`S`$ | domain-mean depth (S in Log.txt) | m |
 | $`\mathrm{Pr}_k`$, $`i_k`$ | value of output Pr number $`k`$, its step | mm/h, — |
 | $`\Delta t_{\mathrm{file}}`$, $`\Delta t_{\mathrm{disp}}`$ | interval of raster output (900 s), interval of Log.txt rows | s |
+| $`t_0`$, $`t_{\mathrm{end}}`$ | start time (`t0`; 7.2e9 s in long_rec, 0 in the others), end time of the run (`tt`) | s |
+| $`\Delta t_{\mathrm{rec}}`$, $`t_k`$ | recording interval (`dt_recrd`; 10 s in long_rec), time $`t_0 + k\,\Delta t_{\mathrm{rec}}`$ of record row $`k`$ | s |
+| $`F_{w.d}(x)`$ | $`x`$ written with width $`w`$ and $`d`$ decimals (in the minimal width with $`d`$ decimals when it does not fit) | — |
 
 ## Pass criteria
 
-After the 16 runs, `Run.sh` passes the 14 configurations and `restart` to `Check_prmap.py`, and the case passes when all of
-the following 58 items hold (any failure gives exit code 1). No reference is used.
+After the 17 runs, `Run.sh` passes the 15 configurations and `restart` to `Check_prmap.py`, and the case passes when all of
+the following 71 items hold (any failure gives exit code 1). No reference is used.
 
 **1. End time** (12 configurations). The time $`t_{\mathrm{last}}`$ of the last row of Log.txt is the end of the run.
 
@@ -219,18 +244,35 @@ N_{\mathrm{row}}(t > 2700\ \mathrm{s}) \ge 5,
 \mathrm{Log}_{\mathrm{restart}}(t) = \mathrm{Log}_{\mathrm{prupdate}}(t)
 ```
 
-**7. Time column** (long_h, long_y; 3 items each). (a) The first 12 characters of data row $`j`$ ($`j = 0, 1, \dots`$) of
-Log.txt (rows whose second column ends with %; the repeated header rows are skipped) equal
-$`\mathrm{ctime}(j\,\Delta t_{\mathrm{disp}})`$, the 13th character is a blank, and the number of rows $`N_{\mathrm{row}}`$
-matches the end of the run $`t_{\mathrm{end}}`$. (b) The first 12 characters contain no `*` (overflow), and the set of
-formats that appear is exactly `h:mm:ss` and `h:mm:ss.ss` for long_h, and hours only, `h:mm` and `h:mm:ss.ss` for long_y.
-(c) FILENUMBER.csv has 3 or more rows, and the second column of every row equals $`\mathrm{ctime}(i\,\Delta t)`$ ($`i`$ is
-the step in the fourth column). The third column `t(s)` (f15.3) of long_y overflows from 1×10¹¹ s, so it is not used.
+**7. Time column** (long_h, long_y, long_rec; 4 items each). (a) The first 12 characters of data row $`j`$
+($`j = 0, 1, \dots`$) of Log.txt (rows whose second column ends with %; the repeated header rows are skipped) equal
+$`\mathrm{ctime}(t_0 + j\,\Delta t_{\mathrm{disp}})`$, the 13th character is a blank, and the number of rows
+$`N_{\mathrm{row}}`$ matches the end of the run $`t_{\mathrm{end}}`$. (b) The first 12 characters contain no `*`
+(overflow), and the set of formats that appear is exactly `h:mm:ss` and `h:mm:ss.ss` for long_h, hours only, `h:mm` and
+`h:mm:ss.ss` for long_y, and `h:mm` for long_rec. (c) FILENUMBER.csv has 3 or more rows, and the second column of every row
+equals $`\mathrm{ctime}(t_0 + i\,\Delta t)`$ ($`i`$ is the step in the fourth column). (d) The third column `t(s)` of every
+row equals $`F_{15.3}(t_0 + i\,\Delta t)`$ (as a string).
 
 ```math
-\mathrm{Log}_j[1..12] = \mathrm{ctime}(j\,\Delta t_{\mathrm{disp}}),
+\mathrm{Log}_j[1..12] = \mathrm{ctime}(t_0 + j\,\Delta t_{\mathrm{disp}}),
 \qquad
-\lvert (N_{\mathrm{row}} - 1)\,\Delta t_{\mathrm{disp}} - t_{\mathrm{end}} \rvert < 10^{-6}\, t_{\mathrm{end}}
+\lvert (N_{\mathrm{row}} - 1)\,\Delta t_{\mathrm{disp}} - (t_{\mathrm{end}} - t_0) \rvert < 10^{-6}\, (t_{\mathrm{end}} - t_0)
+```
+
+**8. Time columns of the records** (long_rec; 7 items). (a)–(d) The CSV files of the probe, the transect, the dam and the
+culvert have 61 data rows (every 10 s from $`t_0`$ to 600 s later), the `t(hour)` and `t(min)` of row $`k`$
+($`k = 0, 1, \dots`$) equal the strings below ($`(w, d)`$ is (14, 5) for the probe and (13, 4) for the others), and the
+files contain no `*`. (e) summary.csv has one row each for the probe and the transect. (f)(g) The `t(hour)` and `t(min)` of
+each such row equal the strings of the time $`t_{\max}`$ of the record row with the largest discharge (q for the probe, Q
+for the transect; any of the rows when several show the same maximum in the digits written), `Qmax` agrees with that
+maximum $`Q_{\max}`$ within the rounding of the digits written, and the file contains no `*`.
+
+```math
+\mathrm{CSV}_k = \left(F_{w.d}(t_k/3600),\ F_{w.d}(t_k/60)\right),
+\qquad
+\mathrm{summary} = \left(F_{11.5}(t_{\max}/3600),\ F_{14.5}(t_{\max}/60)\right),
+\qquad
+\lvert Q_{\mathrm{summary}} - Q_{\max} \rvert \le 0.5 \times 10^{-d} + 0.5 \times 10^{-5}
 ```
 
 ## Results
@@ -246,12 +288,14 @@ difference a mix-up of units would give. (c) Output Pr of the configurations wit
 all 32 cells) and the intensity of each step × 3.6e6 (lines; item 3). (d) S of p3_prupdate (continuous), p3_save and
 p3_restart with the theory (item 6). The list on the right is the pairs of item 5.
 
-![Results: formats of the time column and the rows around each change](figs/result_time.webp)
+![Results: formats of the time column, the rows around each change, and the text of the numeric time columns](figs/result_time.webp)
 
-**Figure 3** Time column (item 7). (a) Times of the rows of Log.txt and FILENUMBER.csv in long_h and long_y (log axis; the
-left end is t = 0) and the ranges of the formats. The hatching marks where the `t(s)` column of FILENUMBER.csv of long_y
-overflows (from 1×10¹¹ s; not used by the check). (b) The first 12 characters of the Log.txt rows around each change of
-format (from the result files; ␣ is a blank).
+**Figure 3** Time column (items 7 and 8). (a) Times of the rows of Log.txt and FILENUMBER.csv in long_h, long_y and
+long_rec (log axis; the left end is t = 0) and the ranges of the formats. The dashed box marks the rows where the `t(s)`
+column of FILENUMBER.csv of long_y is written in the minimal width (from 1×10¹¹ s). (b) The first 12 characters of the
+Log.txt rows around each change of format (from the result files; ␣ is a blank). (c) Text of the numeric time columns
+(from the result files). The box is the width of the format, and the colored characters are the widening for values that
+do not fit.
 
 | Configuration | S at 5400 s (Log.txt) | Theory | Largest relative difference | Items 3–5 |
 |---|---|---|---|---|
@@ -285,10 +329,20 @@ format (from the result files; ␣ is a blank).
 - Time column: the Log.txt of long_h has 23 rows (20 rows up to 950 hours in `hhh:mm:ss.ss` and 3 rows from 1000 hours in
   `hhhhhh:mm:ss`), and its FILENUMBER.csv 5 rows. The Log.txt of long_y has 1201 rows (1 row at 0 hours, 999 rows from 1
   million to 999 million hours, and 201 rows from 1 billion hours); the header row repeated every 36 rows (34 rows) is not
-  counted. Its FILENUMBER.csv has 15 rows (Figure 3).
-- Unfavourable point: in the FILENUMBER.csv of long_y, the `t(s)` column of the 14 rows from number 1 (100 million hours =
-  3.6e11 s) on is `***************`. The overflow of the numeric time columns is a known limitation that is not fixed
-  (developer.md §160.4); the check takes the time from the step × Δt and does not read this column.
+  counted. Its FILENUMBER.csv has 15 rows. The Log.txt of long_rec has 11 rows (from `␣␣2000000:00` to `␣␣2000000:10`), and
+  its FILENUMBER.csv 4 rows (Figure 3 (a)(b)).
+- Numeric time columns: the `t(s)` of the FILENUMBER.csv of long_y is `0.000` in the width of 15 on the row of number 0, and
+  in the minimal width (16 to 17 characters, such as `360000000000.000`) on the 14 rows from number 1 (100 million hours =
+  3.6e11 s). In all 61 rows of the CSV files of the probe, the transect, the dam and the culvert of long_rec, `t(hour)`
+  keeps the fixed width (`␣2000000.00000` for the probe, `␣2000000.0000` for the others) and `t(min)` is in the minimal
+  width (15 characters from `120000000.00000` to `120000010.00000` for the probe, 14 for the others), so the 10-s steps
+  between the times (0.16667 minutes) remain on every row. The times of the maximum in summary.csv are 90 s after the
+  start for the probe (`2000000.02500`, `120000001.50000`; largest q 0.00614 m²/s) and 40 s after the start for the
+  transect (`2000000.01111`, `120000000.66667`; largest Q 0.57199 m³/s, the westward flow returned by the wall after
+  −0.37 m³/s of the initial eastward flow); both are the times of the record rows with the maximum (Figure 3 (c)).
+- Unfavourable point: a row that does not fit widens its column, so the `t(s)` column of the FILENUMBER.csv of long_y has a
+  different width on the row of number 0 and on the rows from number 1. Splitting at the commas gives the values with all
+  their digits, but cutting out the column at fixed character positions does not work.
 
 ## Limitations
 
@@ -307,9 +361,11 @@ format (from the result files; ␣ is a blank).
   here.
 - Item 4 matches part of a line, so it does not confirm that p2_prio has no "(default)" or that the configurations with
   runoff rate 1 show no runoff-rate line (both are as expected in the screen records).
-- The time column does not include negative times or 1 trillion hours or more (`*`). The numeric time columns overflow
-  (the `t(s)` of FILENUMBER.csv from 1×10¹¹ s, and the `t(min)` of the transect and probe CSV files from 1×10⁸ minutes;
-  developer.md §160.4).
+- The time column does not include negative times or 1 trillion hours or more (`*`). The numeric time columns are checked
+  only for how they are written, in the short run of long_rec (a large start time and 120 steps); a very long run with many
+  steps itself is not included. The ledgers of diversions and pumps (written in the same way as the culvert) and the time
+  columns of the other CSV files such as water quality and evapotranspiration (seconds in the minimal width `f0.2`) are
+  not checked.
 - The MPI job of the CI does not compare Log.txt with the serial run (How to run section). Running `Run_MPI.sh` after
   `Run.sh` locally makes the comparison.
 
@@ -317,14 +373,14 @@ format (from the result files; ␣ is a blank).
 
 ```
 make
-./Run.sh            # serial (16 runs + check; under 1 second of elapsed time)
+./Run.sh            # serial (17 runs + check; about 1 second of elapsed time)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2; N ≤ 4 since there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 into figs/ (English version: python3 Fig.py en into en/figs/)
 ```
 
-There is no comparison with a reference. `Run.sh` judges pass or fail with items 1–7 of `Check_prmap.py` and copies the
-serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 16 runs with N ranks and applies the same check, and
-when `result_serial/` exists it compares the Log.txt of the 15 runs (the 14 configurations and p3_restart) byte for byte
+There is no comparison with a reference. `Run.sh` judges pass or fail with items 1–8 of `Check_prmap.py` and copies the
+serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 17 runs with N ranks and applies the same check, and
+when `result_serial/` exists it compares the Log.txt of the 16 runs (the 15 configurations and p3_restart) byte for byte
 with the serial copies (a difference is a failure). The CI on every push (ci.yml) runs the serial `Run.sh` and the MPI
 `./Run_MPI.sh 2`. The MPI job does not run the serial case, so there is no comparison with the serial run there, only the
 check of `Check_prmap.py`. `Run_MPI.sh` overwrites `result_<configuration>/`, `save/` and `Screen_<configuration>.log`.
@@ -333,23 +389,25 @@ Fig.py reads the results of `Run.sh`.
 | File | Contents |
 |---|---|
 | `param_p2_*.txt`, `param_p3_*.txt`, `param_p1_rr.txt` | the 12 precipitation configurations and the save and restart (p3_save, p3_restart) |
-| `param_long_h.txt`, `param_long_y.txt` | the 2 configurations for the time column (no rain) |
+| `param_long_h.txt`, `param_long_y.txt`, `param_long_rec.txt` | the 3 configurations for the time column (no rain) |
 | `data_prmap/` | `prmap.txt` (24 mm in all cells), `maplist.txt` and `f1.txt`–`f3.txt` (6, 12 and 0 mm in all cells) |
-| `Run.sh`, `Run_MPI.sh` | the 16 runs and the check, copies of the serial Log.txt and the comparison with MPI |
-| `Check_prmap.py` | the check (items 1–7) |
+| `Run.sh`, `Run_MPI.sh` | the 17 runs and the check, copies of the serial Log.txt and the comparison with MPI |
+| `Check_prmap.py` | the check (items 1–8) |
 | `Fig.py` | Figures 1–3 |
-| `result_<configuration>/` | Log.txt and rasters such as H; `*_rr` also Pr0000–Pr0006, and long_* also FILENUMBER.csv for the check |
+| `result_<configuration>/` | Log.txt and rasters such as H; `*_rr` also Pr0000–Pr0006, long_* also FILENUMBER.csv, and long_rec also `probes/`, `fluxes/`, `dams/`, `structures/` and summary.csv for the check |
 | `Screen_<configuration>.log` | screen records (item 4 looks for the lines of the adopted values) |
 | `save/` | the state p3_save saved at 2700 s (read by p3_restart) |
-| `result_serial/` | copies of the 15 Log.txt files left by `Run.sh` (`Log_<configuration>.txt`; compared by `Run_MPI.sh`) |
+| `result_serial/` | copies of the 16 Log.txt files left by `Run.sh` (`Log_<configuration>.txt`; compared by `Run_MPI.sh`) |
 
 ## Related documents
 
 - [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#precipitation-list_precip) — settings of prtype, `dt_mapunit`, `dt_maplist` and `runoff_rate`
 - [Time management](../../../docs/en/users_guide/time.md#specifying-times-as-strings-_c) — format of the strings with a unit (`_c`)
-- [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme) — output Pr, and the time column of FILENUMBER.csv and Log.txt
+- [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme) — output Pr, the time column of FILENUMBER.csv and Log.txt, and the numeric time columns
+- [Measurement](../../../docs/en/users_guide/record.md) — columns of the probe and transect CSV files and summary.csv
+- [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#output-and-monitoring) — columns of the dam CSV and the discharge ledgers of structures
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — time axis of a restart and agreement with the uninterrupted run
 - developer.md §88 (specification §88.1, relation to `dt_prupdate` §88.4, runoff rate and output Pr §88.5), §7 (the current
-  frame is read again on a restart; known limitation in §7.1) and §160 (time column)
+  frame is read again on a restart; known limitation in §7.1) and §160 (time column; the numeric time columns in §160.5)
 - A check of the same unit convention: configurations 3, 3' and 3'' of [test/tide](../../tide/en/README.md) (interval
   `dt_timaplist_c` of the list of tide maps)
