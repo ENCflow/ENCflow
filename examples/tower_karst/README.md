@@ -99,13 +99,13 @@ make run                                    # 主ケース(1〜2 時間)
 python3 plot_setup.py                       # figs/mechanism.png・setup.png(計算結果は使わない)
 python3 plot_results.py | tee analysis.txt  # figs/maps・sections・towers・hydrograph.png と数表
 python3 make_terrain.py --steady            # 準定常強制用の浸透能 ksv_steady.txt(下の「1 Myr」の節)
-./encflow param_steady.txt > Screen_steady.log          # 準定常強制で 0.99 Myr(約 20 分)
+./encflow param_steady.txt > Screen_steady.log 2>&1        # 準定常強制で 0.99 Myr(約 20 分)
 python3 plot_results.py param_steady.txt steady | tee analysis_steady.txt   # figs/*_steady.png
 python3 make_terrain.py --steady --base     # 基準面つきの入力 z_base・gwc_bot・gwc_outfall・uplift・sol_base・ksv_base.txt(下の「基準面」の節)
 python3 plot_setup.py                       # 入力がそろったので figs/setup_base.png も描く(基準面の構成と 4 構成の比較。計算結果は使わない)
-./encflow param_base.txt > Screen_base.log  # 基準面(地下水面)+ 隆起で 0.99 Myr(4 スレッドで約 1.5 時間)
+./encflow param_base.txt > Screen_base.log 2>&1  # 基準面(地下水面)+ 隆起で 0.99 Myr(4 スレッドで約 1.5 時間)
 python3 plot_results.py param_base.txt steady | tee analysis_base.txt       # figs/*_base.png
-./encflow param_base_hc50.txt > Screen_base_hc50.log   # 感度変種 rf_hc = 50 m(入力は共通。約 1.5 時間)
+./encflow param_base_hc50.txt > Screen_base_hc50.log 2>&1   # 感度変種 rf_hc = 50 m(入力は共通。約 1.5 時間)
 python3 plot_results.py param_base_hc50.txt steady | tee analysis_base_hc50.txt   # figs/*_base_hc50.png
 ```
 
@@ -247,12 +247,12 @@ Cd·A = 0.15 m²)を与え、水頭底を絶対標高 −45 m の地図(`fn_gwc_
 |---|---|
 | 地形時間 | 985 626 年(60 日 × 6×10⁶)。隆起 197 m(0.2 mm/yr × 985 626 年) |
 | 平野 | 溶食による地表の低下 206.6 m(210 mm/kyr。溶けた岩 230 m の 1 割は残渣として残る)− 隆起 197.1 m = 正味 9.5 m の低下(中央値)。残渣の土層 1 → 24 m、基岩面の中央値 −33 m |
-| 塔の頂 | 39.3〜40.3 → 56.4〜59.4 m(隆起 197 m − 低下 178〜181 m)。最初の 164 kyr は 62〜74 mm/kyr、以後は平野と同じ速さ |
+| 塔の頂 | 39.3〜40.3 → 56.4〜59.5 m(隆起 197 m − 低下 178〜181 m)。最初の 164 kyr は 62〜73 mm/kyr、以後は平野と同じ速さ |
 | 平野からの比高 | 40 → 66〜69 m(164 kyr で到達し、以後一定。小丘は 20 → 36 m)。等価半径 79 → 82 m(不変) |
 | 塔の形 | 放物面の丘 → 勾配 37〜41° の円錐(崖錐の安息角 35° に近い)。基岩面の最大勾配 82° は裾の穴の壁 |
 | 裾の穴 | 地表は平野とほぼ同じ高さ(残渣で埋まる。sd 最大 92 m)、基岩面は −94 m |
 | 地下水面 | −5 → −7.8〜−9.5 m(吐口の放流 0 m³。残渣の土層が管路の水を吸う) |
-| 崩落で移した岩 | 3 232 万 m³(溶食 2.26 億 m³ の 14 %)。うち崖錐として溶けた岩 1 770 万 m³(最終の崖錐 5 000 m³)。安全弁の発動 650 万セル更新(平均 750 セル/更新 = 裾と流路) |
+| 崩落で移した岩 | 3 231 万 m³(溶食 2.26 億 m³ の 14 %)。うち崖錐として溶けた岩 1 770 万 m³(最終の崖錐 5 000 m³)。安全弁の発動 650 万セル更新(平均 750 セル/更新 = 裾と流路) |
 
 ![基準面と隆起の構成の地形・削剥深・土層厚](figs/maps_base.png)
 ![基準面と隆起の構成での塔 1 を通る断面](figs/sections_base.png)
@@ -264,7 +264,7 @@ param_steady.txt の 3 枚と同じ並び(地形・削剥深・土層厚、塔 1
 **読み取れること。** 隆起を足すと塔は消耗せず、比高 66〜69 m・半径 82 m の円錐として 1 Myr
 残ります(前節の構成では 48〜50 m まで減り続けます)。平野は土層下の涵養(雨の全量)による溶食で
 210 mm/kyr 下がって隆起 200 mm/kyr とほぼ釣り合い、塔は最初の 164 kyr だけ表面流源の速さ
-(62〜74 mm/kyr ≈ 浸透 2.5 % + 流出水 × 0.3 の 70 mm/kyr)で下がって比高を稼ぎ、以後は裾の集中溶食
+(62〜73 mm/kyr ≈ 浸透 2.5 % + 流出水 × 0.3 の 70 mm/kyr)で下がって比高を稼ぎ、以後は裾の集中溶食
 (安全弁が平均 750 セル/更新で発動)で足元を切られ、崖錐の安息角の円錐に崩れながら平野と同じ速さで
 下がります。「平野の低下 − 塔の低下」で比高が増える段階と、崩落が塔を平野に従わせる段階の 2 段です。
 桂林のような垂直壁の柱にはなりません。壁の形は `rf_hc`(限界高さ 10 m = 1 セルの落差で崩れる
