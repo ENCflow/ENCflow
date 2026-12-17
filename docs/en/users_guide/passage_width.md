@@ -35,8 +35,10 @@ the separation of channels running close together), which a one-dimensional
 channel model can specify explicitly, cannot be represented exactly (the
 limits of accuracy in §2 of the [channel models page](channel_models.md)).
 And carrying channels correctly on the raster needs situation-specific
-corrections such as the reassignment of passage widths; as the history in
-§5 shows, their rules have been revised each time a problem was found.
+corrections such as the reassignment of passage widths. The way of measuring
+what counts as blocked is fitted to assumed situations such as banks, walls
+and slopes, so the conveyance is biased in terrain and flows that do not fit
+them (§5 compares the ways of measuring; §7 lists the known biases).
 
 This page summarizes the discussion around the passage-width adjustment for
 users -- why the adjustment is
