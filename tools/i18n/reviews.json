@@ -9779,11 +9779,11 @@
     {
       "source": "tutorials/bmi/README.md",
       "target": "tutorials/bmi/en/README.md",
-      "source_sha256": "cee6d27bdc881e38a4044a8248cfb4a634a256665873b0d522a4d5af42732f28",
-      "target_sha256": "61e2a3d5ae71604aa30a4a04d13245857ea254f257cff0b0433e6a55c244c1d5",
-      "reviewer": "Claude (Claude Code session; step 6 output and its explanation rewritten for the default build (OPT=strict): the changed hunks of the Japanese and English files compared side by side; the quoted output checked against a run of the tutorial with the default build)",
+      "source_sha256": "2113c64ceef70eddebe1ef2357550043b8d0752322883db2870544b8c8b6974f",
+      "target_sha256": "2977f4a14e66c35dcb1d5762961d4a6eab578ec62f06d61610071dde6ba96356",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, after the opening paragraphs and the Step list; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "tutorials/bmi/param.txt",
@@ -9815,11 +9815,11 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "6346f40a1d17e4890fcb6523ffd642c6aa135c08f1bac00db249bd4d745b675e",
-      "target_sha256": "2d9d093860f58648c78c15f3e2dde0aefeeeebc9aea50334d78e728ae9fb708d",
-      "reviewer": "Claude (Claude Code session; Step 3 only: fn_record line added to the parameter excerpt and one paragraph added after it, compared sentence by sentence with the Japanese master; the excerpt line matches param_step3.txt and en/param_step3.txt; the behaviour without fn_record was confirmed by running Step 3 with and without the line; the rest of the file is unchanged)",
+      "source_sha256": "e5ef7f8537411a7ffda5ec89b6154ef5980462269c7b5b49024de8e5882c220c",
+      "target_sha256": "f7dbf20fd6fff31480be93819a5d9a03bfb4a8f02d579737208cdd784700fbe5",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, after the opening paragraphs and the Step list; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "tutorials/chichibu/figs/step1_hend.png",
@@ -10031,11 +10031,11 @@
     {
       "source": "tutorials/wave/README.md",
       "target": "tutorials/wave/en/README.md",
-      "source_sha256": "aff670a1f395ab354382dd7b1422e759ea1b0099d3fd3eb4479a80f7bb849fbd",
-      "target_sha256": "311389413a9bb71be957427d72230c6772844795ad2552dd38d58581eb4de9a1",
-      "reviewer": "Claude (Claude Code session; screen tables and three quoted values replaced with the results of the default build (OPT=strict) and one sentence added about builds: the changed hunks of the Japanese and English files compared side by side; the 35 table rows are identical in both files and all were checked against runs of the tutorial with the default build)",
+      "source_sha256": "0bc68bc06442376bcd95ffd9990e8bfd5869d16bae84faab4f257912a42b30a1",
+      "target_sha256": "95aebc05b7b614cee863bf3303a5ee298a6d5b6b4f570d7df9a3a9ade8dafddc",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, after the opening paragraphs and the Step list; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "tutorials/wave/param_step1.txt",
