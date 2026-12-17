@@ -7,6 +7,16 @@ Windows, that is fine — we recommend the following route. When you
 meet an unfamiliar word, check the
 [mini glossary](#appendix-mini-glossary) at the end of this document.
 
+**Contents**
+
+1. [Try it first with zero installation (5 minutes)](#1-try-it-first-with-zero-installation-5-minutes)
+2. [To continue, use WSL (the standard Linux environment on Windows)](#2-to-continue-use-wsl-the-standard-linux-environment-on-windows)
+- [These are all the commands you need (cheat sheet)](#these-are-all-the-commands-you-need-cheat-sheet)
+- [Exchanging files with the Windows side](#exchanging-files-with-the-windows-side)
+- [Viewing and editing files](#viewing-and-editing-files)
+3. [Where WSL is not available](#3-where-wsl-is-not-available)
+- [Appendix: mini glossary](#appendix-mini-glossary)
+
 ## 1. Try it first with zero installation (5 minutes)
 
 A Colab notebook lets you build, run, and visualize ENCflow entirely

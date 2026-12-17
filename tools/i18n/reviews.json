@@ -40,11 +40,11 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "662037ffd2e4fd273cdaf1aa7527df28688c46878657872f17375c6c7f396346",
-      "target_sha256": "e63cb4e9b42035438695d8fc4d0a351765269b09b0f60bc07ae7ae9c2479e741",
-      "reviewer": "Claude (Claude Code session; the get.sh text line moved out of the code block into a sentence for partial checkouts, and links to docs/partial_checkout.md added, in both files; the changed passages compared)",
+      "source_sha256": "f4f26220a0566c78179b5054f2a1f296c5c0725c86d8fb2ab256abe0dfea84b7",
+      "target_sha256": "5402b17e073697e66839180d8cf6c5c95a4be526de41ad13310fc83a801535d2",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/colab_quickstart.ipynb",
@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "fbe2c70fa23e7818f0498bb2d54921013292b4c0c4b113ca2e2605412f106a67",
-      "target_sha256": "d451e5fb09db48504b7364faeee356b883f448fae23fd017e1f2e46b913efd9a",
-      "reviewer": "Claude (Claude Code session; both tables, intro and notes compared row by row)",
+      "source_sha256": "b0ee19c8f3a6c7e7f147a487a59121b9b5987404b62becfc1d9ab2f183e69d3d",
+      "target_sha256": "c5ad034c6932c5c21316814d9511b6c63be0b180ec352f930286ad4bf49c7ad6",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/developer.md",
@@ -77,47 +77,47 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "2e434a45548dcf63130691a86af80dde9d0beb1a5c09b843fc498aebc52e492d",
-      "target_sha256": "aee867580ea84d09831f8395eadcb421588cc49a60930316bd49916ec8cbe7ec",
-      "reviewer": "Claude (Claude Code session; section 1.1 shortened to a pointer to the new page docs/partial_checkout.md, the index line and the chapter 1 sentence pointed to it, and the partial-checkout sentence of 8.4 replaced by a link, in both files; the changed passages compared)",
+      "source_sha256": "309cdebd1776cc831159cc5bce5b3dd6b1d2e18d8d1c1f158e920da0207e4a7c",
+      "target_sha256": "3e994c257bce967fad06a259c7f700c3b5aa128a053ad0fd4ab3cf094f3bfc38",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/multilingual.md",
       "target": "docs/en/multilingual.md",
-      "source_sha256": "3d3ba9a9b5d47b2f1b62e04f84ed6aab2102ca8e9203babc87679050aad90903",
-      "target_sha256": "e343ce32d7a1598834b61ea4c430958055f32e0114cb41d174caab4b5e3197a2",
-      "reviewer": "Claude (Claude Code session; the examples bullet now says that figures with language labels are drawn into en/figs with the en argument (developer.md §34.5) instead of all figures being shared; both files compared)",
+      "source_sha256": "6bfa2d9ca421726899002863be8d4f2233f0ab72ee906416159c96db66e7f249",
+      "target_sha256": "f8b93efde9a0ef65f3888566a131a8d0cd828634fad605eb60b598a4050afc79",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/partial_checkout.md",
       "target": "docs/en/partial_checkout.md",
-      "source_sha256": "e4151a05fdec5bce765f42374d57dace2763c256cad2b7a9f63eb5ef0b370db0",
-      "target_sha256": "ef2fe9c97dc4ef50fbd342d9247bf782ecbf13a32d9bd400785c469cefdfe3be",
-      "reviewer": "Claude (Claude Code session; wrote the Japanese page and its English mirror together and compared them section by section: the same headings, table rows, bullets, commands and link targets; the messages of get.sh copied from a partial clone of main)",
+      "source_sha256": "859d67dc4cf3f80f6cf739a5935dc998859ca2ae19a15293ad4a8c2f291c48e7",
+      "target_sha256": "65366abac638b47cf3713e3bd10e3a2349235582101dd8c6d24168ed32469131",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "8ebc9e969fe17c9c1afaf2c591de508082d41bcab3e990ecb1cf7849e0b4fc8d",
-      "target_sha256": "8eebd93d013d4381ba7b661dd3505dcffb397e5bc7b3f63b1d3dd82937d9bb56",
-      "reviewer": "Claude (Claude Code session; policy 13: showing unfavourable results in the examples (no cherry-picking) added to the main text and as a fifth point in the notes, revision record updated, developer.md §35.8; changed passages compared)",
+      "source_sha256": "98bb23eed8a32b64673456389108db52be493c0d7758f29fdb65b71029e6a04d",
+      "target_sha256": "226c5ae17909621175cf2dfe5920209db7f5bbe99a5b5f99d83824f11e3fce0e",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "e614d296781dc14a444954db3a6451c441c96eb99e4541de8bed984b35c9dc68",
-      "target_sha256": "626eaa13f7e8a86286569cbf2d17fd1933032dab7d1e7de2cfe46d69f0436eea",
-      "reviewer": "Claude (Claude Code session; only the order changed: one entry moved to the same place in both files; each changed line checked against the previously reviewed version)",
+      "source_sha256": "a18a270d65feade087cc2a8cb055c0bbe5972b976b168f9597e321353cc86999",
+      "target_sha256": "744d59870b416840b6b23c08ce5f2353eab40358dc90d28421b9fc60b03cdb55",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide.md",
@@ -671,11 +671,11 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "69f26a57fff604cf2ea58560120cb92c8e39f5784544f1e0afa7eb6779379aa8",
-      "target_sha256": "2fdb102655700cb894924d956d440b1950753e9bd1bc9643c0ed44c862b28227",
-      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
+      "source_sha256": "1b2e339bafe26e5caed7fce825ff99c0e6a56924a85bd132f85d57244521f479",
+      "target_sha256": "1988c016f5d0453ed3bc55694a73d7fb87e20ebd2c347033d8666a5ce3d12167",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the seven items correspond one to one, but the Japanese headings number the steps with circled digits, which GitHub drops from the ids, while the English headings use 1. 2. 3., so only the English list is numbered; every anchor resolves; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "examples/List_samples/list_bedmotion.txt",

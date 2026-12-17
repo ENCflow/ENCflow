@@ -10,6 +10,17 @@ history of the language decisions is in [developer.md §34.2](../developer.md)
 and the computational and verification rules are in [CLAUDE.md](../../CLAUDE.md)
 (both in Japanese); this document is the operating policy built on them.
 
+**Contents**
+
+1. [Authoritative versions](#1-authoritative-versions)
+2. [Layout](#2-layout)
+3. [Translated versus shared assets](#3-translated-versus-shared-assets)
+4. [Working directories and input equivalence](#4-working-directories-and-input-equivalence)
+5. [Links and migration](#5-links-and-migration)
+6. [Review records](#6-review-records)
+7. [Checks](#7-checks)
+8. [Operation](#8-operation)
+
 ## 1. Authoritative versions
 
 **Only `LICENSE` and `TRADEMARKS.md` are authoritative in English. All other

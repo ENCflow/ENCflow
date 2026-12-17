@@ -1523,9 +1523,30 @@ class PagetocTest(unittest.TestCase):
             "examples/README.md": "# 例題\n\n## 浅水流\n\n## 土砂\n",            # 一覧のページは調べない
             "test/README.en.md": "# Tests\n\n## A\n\n## B\n",
             "tutorials/en/README.md": "# Tutorials\n\n## A\n\n## B\n",
-            "docs/other.md": "# x\n\n## a\n\n## b\n"})
+            "docs/a.md": PAGE_JA, "docs/en/a.md": PAGE_EN,                       # docs 直下の文書
+            "docs/developer.md": "# 開発記録\n\n## 全節\n\n## 索引\n",          # 目次のページと作業記録は調べない
+            "docs/x_plan.md": "# 計画\n\n## 1. a\n\n## 2. b\n",
+            "docs/developer/001.md": "## 1. a\n\n## 2. b\n",
+            "src/notes.md": "# x\n\n## a\n\n## b\n"})                       # 範囲の外
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 7 page(s) with a table of contents checked (users guide, examples, tests, "
+        self.assertEqual(notes, ["info: 9 page(s) with a table of contents checked (users guide, docs, examples, tests, "
+                                 "tutorials)"])
+
+    def test_docs_pages(self):
+        no_toc = "# x\n\n導入。\n\n## 1. A\n\n## 2. B\n"
+        errors, notes = pagetoc_errors({
+            "docs/install.md": no_toc, "docs/en/install.md": no_toc,      # docs 直下の文書と英語版は調べる
+            "docs/users_guide.md": no_toc, "docs/en/users_guide.md": no_toc, "docs/developer.md": no_toc,
+            "docs/en/developer.md": no_toc, "docs/handoff.md": no_toc,   # 目次のページ
+            "docs/handoff_gwflow_tani.md": no_toc, "docs/csdms_registration.md": no_toc,
+            "docs/x_plan.md": no_toc, "docs/x_design.md": no_toc,         # 内部の作業記録
+            "docs/handoff/00y.md": no_toc})
+        self.assertEqual(len(errors), 2)
+        self.assertIn("docs/en/install.md: no table of contents", errors[0])
+        self.assertIn("write **Contents**, a blank line", errors[0])
+        self.assertIn("docs/install.md: no table of contents. Before the first ## heading (line 5)", errors[1])
+        self.assertIn("write **目次**, a blank line", errors[1])
+        self.assertEqual(notes, ["info: 2 page(s) with a table of contents checked (users guide, docs, examples, tests, "
                                  "tutorials)"])
 
     def test_case_pages(self):
@@ -1542,6 +1563,10 @@ class PagetocTest(unittest.TestCase):
                          "1-基礎式-鋭利界面と-ghybenherzberg-の関係")
         self.assertEqual(check.github_slug("地表と地下のやり取り(f_salt_exch)"), "地表と地下のやり取りf_salt_exch")
         self.assertEqual(check.github_slug("[リンク](x.md)と `code` と <b>タグ</b>"), "リンクと-code-と-タグ")
+        # その他の数字(No: ①・²・³・½)は GitHub と同じく消える。10 進の数字と _ は残る
+        self.assertEqual(check.github_slug("① まずはインストールなしで試す(5分)"), "-まずはインストールなしで試す5分")
+        self.assertEqual(check.github_slug("湛水量 1820 万 m³ と m² の ½"), "湛水量-1820-万-m-と-m-の-")
+        self.assertEqual(check.github_slug("補足: 正体 — 格子"), "補足-正体--格子")
         self.assertEqual(check.pagetoc_lines("## 1. A\n\n## 参考文献\n\n## B\n\n### C\n"),
                          ["1. [A](#1-a)", "- [B](#b)"])
 

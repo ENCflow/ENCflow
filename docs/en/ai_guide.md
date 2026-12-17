@@ -10,6 +10,14 @@ verification of ENCflow itself is carried out in collaboration with AI
 agents. This page is for people who want to delegate case building,
 execution, and analysis to an AI **as a user** — not as a developer.
 
+**Contents**
+
+- [Getting started](#getting-started)
+- [What kinds of instructions work](#what-kinds-of-instructions-work)
+- [From conceptual cases to real problems (a staged approach)](#from-conceptual-cases-to-real-problems-a-staged-approach)
+- [Rules the agent must follow (important)](#rules-the-agent-must-follow-important)
+- [When it goes wrong](#when-it-goes-wrong)
+
 ## Getting started
 
 With a CLI-type agent (e.g. Claude Code; the idea is the same for

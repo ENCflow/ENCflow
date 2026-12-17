@@ -114,9 +114,11 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
      OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
      いたら報告する)
   手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
-pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)と、例題・検証ケース・
-  チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の英語版。
-  一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md §174)。
+pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
+  (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
+  検証ケース・チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の
+  英語版。一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md
+  §174)。
   目次に載せるのは ## の見出しのうち PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上ある
   ページを調べる。
   1. 最初の ## の見出しより前に、PAGETOC_LABEL の行(「**目次**」、英語版は「**Contents**」)が 1 つだけある
@@ -247,9 +249,12 @@ GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
 # ページ内の目次と見出しへのリンク(developer.md §174)
-# 目次を置くページ: ユーザーガイドの章・解説(目次 users_guide.md を除く)と、例題・検証ケース・チュートリアルのケースの
-# 中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
-PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?users_guide/[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
+# 目次を置くページ: ユーザーガイドの章・解説と docs 直下の文書(PAGETOC_NOT と MATH_INTERNAL を除く)と、例題・検証ケース・
+# チュートリアルのケースの中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
+PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
+# docs 直下で目次を置かない文書: 目次のページ(ユーザーガイド・開発記録・引き継ぎの目次)と、内部の作業記録
+# (handoff_gwflow_tani・csdms_registration。計画 *_plan と設計 *_design は MATH_INTERNAL で除く)
+PAGETOC_NOT = re.compile(r"^docs/(?:en/)?(?:users_guide|developer|handoff|handoff_gwflow_tani|csdms_registration)\.md$")
 PAGETOC_LABEL = {"ja": "**目次**", "en": "**Contents**"}
 PAGETOC_SKIP = {"参考文献", "References"}        # 目次に載せない ## の見出し
 PAGETOC_MIN = 2                                  # 目次を置くページ: 目次に載せる ## の見出しがこの数以上
@@ -1386,11 +1391,14 @@ def check_dates(root: Path) -> tuple[list[str], list[str]]:
 
 def github_slug(heading: str) -> str:
     """GitHub が見出しに付ける id(リンクの #…)。コードスパン・リンク・HTML のタグは表示の文字にし、小文字にして、
-    文字(Unicode の L)・結合文字(M)・数字(N)・空白・-・_ だけを残し、空白を - にする"""
+    GitHub の語の文字(\\p{Word})にあたる文字(Unicode の L)・結合文字(M)・10 進の数字(Nd)・文字の数字(Nl)・連結の
+    句読点(Pc。_ など)と、空白・- だけを残し、空白を - にする。①・²・½ などのその他の数字(No)は消える(GitHub と同じ)"""
     s = re.sub(r"`([^`]*)`", r"\1", heading)
     s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"<[^>]+>", "", s).replace("\\", "")
-    return "".join(c for c in s.lower() if c in " -_" or unicodedata.category(c)[0] in "LMN").replace(" ", "-")
+    keep = ("Nd", "Nl", "Pc")
+    return "".join(c for c in s.lower()
+                   if c in " -" or unicodedata.category(c)[0] in "LM" or unicodedata.category(c) in keep).replace(" ", "-")
 
 
 def md_headings(source: str) -> list[tuple[int, int, str, str]]:
@@ -1430,7 +1438,8 @@ def pagetoc_lines(source: str) -> list[str]:
 def check_pagetoc(root: Path) -> tuple[list[str], list[str]]:
     errors, notes = [], []
     checked = 0
-    for rel in (f for f in md_files(root) if PAGETOC_PAGE.match(f)):
+    for rel in (f for f in md_files(root)
+                if PAGETOC_PAGE.match(f) and not PAGETOC_NOT.match(f) and not MATH_INTERNAL.match(f)):
         path = root / rel
         if not path.is_file():
             continue
@@ -1476,7 +1485,8 @@ def check_pagetoc(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{rel}:{no}: the table of contents should read {want[k]!r} here (one line per ## "
                               f"heading of the page, in order; found {line!r}. developer.md §174)")
                 break
-    notes.append(f"info: {checked} page(s) with a table of contents checked (users guide, examples, tests, tutorials)")
+    notes.append(f"info: {checked} page(s) with a table of contents checked "
+                 "(users guide, docs, examples, tests, tutorials)")
     return errors, notes
 
 

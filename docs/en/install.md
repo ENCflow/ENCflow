@@ -18,6 +18,18 @@ gone, deleting the whole directory restores your system exactly.
 - Got an error -> [7. Troubleshooting](#7-troubleshooting)
 - Checking for a newer version, or updating -> [8. Checking for and installing updates](#8-checking-for-and-installing-updates)
 
+**Contents**
+
+1. [Up and running in 5 minutes](#1-up-and-running-in-5-minutes)
+2. [Installing the visualization tools (gnuplot, ParaView)](#2-installing-the-visualization-tools-gnuplot-paraview)
+3. [How the installation works](#3-how-the-installation-works)
+4. [Building the MPI hybrid version](#4-building-the-mpi-hybrid-version)
+5. [Switching compilers](#5-switching-compilers)
+6. [Configuration reference (make.inc)](#6-configuration-reference-makeinc)
+7. [Troubleshooting](#7-troubleshooting)
+8. [Checking for and installing updates](#8-checking-for-and-installing-updates)
+- [Uninstalling](#uninstalling)
+
 ## 1. Up and running in 5 minutes
 
 > **New to Unix / Linux, or on Windows? Start with
