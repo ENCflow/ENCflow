@@ -3,8 +3,8 @@
 [English](en/README.md)
 
 地形変化モジュールの石灰岩の溶食(`&list_geomorph` の `f_dissol = 1`)で、岩に入る水の量に比例して地盤高が下がることを、
-水の量が解析的に決まる 9 構成(A〜I)の終了時の地盤高で確かめる検定です。溶食はセルごとの線形の更新なので、構成 E を除いて
-単精度の出力の丸めの水準で解析値に一致します(相対誤差 5.5e-8 以下。許容 1e-6、構成 I は 1e-3)。E は計算中に湛水の深さが
+水の量が解析的に決まる 10 構成(A〜J)の終了時の地盤高で確かめる検定です。溶食はセルごとの線形の更新なので、構成 E を除いて
+単精度の出力の丸めの水準で解析値に一致します(相対誤差 5.5e-8 以下。許容 1e-6、構成 I・J は 1e-3)。E は計算中に湛水の深さが
 変わる分だけ岩壁への配分がずれ、相対誤差 1.2e-6 です(許容 1e-4)。モデルは
 [土砂・地形変化](../../docs/users_guide/geomorph.md#石灰岩の溶食f_dissol)の章と
 [土砂輸送の解説](../../docs/users_guide/sediment.md#石灰岩の溶食f_dissol)にあります。
@@ -35,10 +35,10 @@
 |---|---|
 | 領域・格子 | 21 × 21 セル(Δx = 2 m、42 m 四方)。四周は不透過の壁(既定) |
 | 地形 | 平坦な z = 0 m。D・E だけ中央の 3 × 3 セルが z = −1 m の窪み(`zpit.txt`) |
-| 水 | A・B・G・H: 一様な湛水 0.1 m。C・F・I: 乾いた地表に一様な雨 30 mm/h。D: 窪みだけに水位 −0.5 m の湛水(深さ 0.5 m、`f_htype = 2`)。E: D の湛水に一様な雨 0.36 mm/h |
-| 地下水 | A・D・G・H: バケツ浸透 36 mm/h(容量 0.05 m。D は 10 m)。F: バケツ浸透 10 mm/h(容量 10 m)。B: 管路連続体層(全セルに枡の密度 0.01 の吸込穴。[test/conduit](../conduit/README.md) の構成 A と同じ)。I: Green-Ampt 浸透 36 mm/h と管路連続体層(土層 → 管路の交換 20 mm/h)。C・E: なし |
-| 溶食 | $`c_{\rm eq}`$ = 100 mg/L、$`\rho_{\rm r}`$ = 2500 kg/m³ で $`k_d`$ = 4e-5。可溶率は 1(B は `sol.txt` の 0 と 1、H は `sol2.txt` の 2)。残渣率は A が 0.25(土層厚 1 m に積もる)、ほかは 0。F は土層厚 1e-3 m の裸岩 |
-| 時間 | A・B・D・E・G・H: Δt = 0.05 s で 100 s(B は 150 s)。C・F・I: Δt = 1 s で 3600 s。地形の更新の間隔と morfac は下の表 |
+| 水 | A・B・G・H: 一様な湛水 0.1 m。C・F・I・J: 乾いた地表に一様な雨 30 mm/h。D: 窪みだけに水位 −0.5 m の湛水(深さ 0.5 m、`f_htype = 2`)。E: D の湛水に一様な雨 0.36 mm/h |
+| 地下水 | A・D・G・H: バケツ浸透 36 mm/h(容量 0.05 m。D は 10 m)。F: バケツ浸透 10 mm/h(容量 10 m)。B: 管路連続体層(全セルに枡の密度 0.01 の吸込穴。[test/conduit](../conduit/README.md) の構成 A と同じ)。I: Green-Ampt 浸透 36 mm/h と管路連続体層(土層 → 管路の交換 20 mm/h)。J: Green-Ampt 浸透 20 mm/h(雨の残りの 10 mm/h は湛水)と管路連続体層(交換 10 mm/h)。C・E: なし |
+| 溶食 | $`c_{\rm eq}`$ = 100 mg/L、$`\rho_{\rm r}`$ = 2500 kg/m³ で $`k_d`$ = 4e-5。可溶率は 1(B は `sol.txt` の 0 と 1、H は `sol2.txt` の 2)。残渣率は A が 0.25(土層厚 1 m に積もる)、ほかは 0。F は土層厚 1e-3 m の裸岩、J は土層厚 0.5 m と `dissol_sdsurf` = 1 m で裸岩の割合 0.5 |
+| 時間 | A・B・D・E・G・H: Δt = 0.05 s で 100 s(B は 150 s)。C・F・I・J: Δt = 1 s で 3600 s。地形の更新の間隔と morfac は下の表 |
 | 出力 | 終了時の地盤高 `Z9998.bil`(単精度。A は土層厚 `Sd9998.bil`、B は管路の貯留 `Hgc0003.bil` も)。A は 10 s ごとの `Log.txt` |
 
 | 構成 | ファイル | 水量の源(`dissol_src`) | morfac | 更新の間隔 | 解析値 | 判定の項目 |
@@ -52,6 +52,7 @@
 | G | `param_clip.txt` | A と同じ浸透(残渣なし)に `dissol_dzmax` = 1e-5 m | 1e4 | 5 s | Δz = −20 × 1e-5 = −2e-4 m | 1 |
 | H | `param_map2.txt` | A と同じ浸透(残渣なし)に可溶率 2(`sol2.txt`) | 1e4 | 5 s | Δz = −8e-4 m | 1 |
 | I | `param_rech.txt` | 岩への涵養(4)。R = 20 mm/h × 1 h = 0.02 m | 1e3 | 60 s | Δz = −8e-4 m | 1 |
+| J | `param_rechsurf.txt` | 岩への涵養 + 裸岩の流出(5)。R = 0.01 m、I = 0.02 m、P = 0.03 m | 1e3 | 60 s | Δz = −4.6e-4 m | 1 |
 | A の往復 | `param_rt1.txt` → `param_rt2.txt` | A を 52 s(更新の間隔の途中)で保存し、復元して 100 s まで継続 | 1e4 | 5 s | 通し計算とバイト一致 | 2 |
 | F の往復 | `param_surf_rt1.txt` → `param_surf_rt2.txt` | F を 1830 s(更新の間隔の途中)で保存し、復元して 3600 s まで継続 | 1e3 | 60 s | 通し計算とバイト一致 | 2 |
 
@@ -98,7 +99,16 @@ f_b = \max\left(0,\ 1 - \frac{s_d}{s_{\rm surf}}\right)
 ```
 
 F は I = 0.01 m、P = 0.03 m、$`f_{\rm surf}`$ = 0.3、$`f_b`$ = 1 − 0.001/0.1 = 0.99 で $`F_{\rm tot}`$ = 0.01594 m、
-Δz = −4e-5 × 0.01594 × 1000 = −6.376e-4 m です。吸込穴の項(B)の水量は管路連続体層の枡へ流れ込んだ水の総量で、閉じた
+Δz = −4e-5 × 0.01594 × 1000 = −6.376e-4 m です。岩への涵養と流出の組(5)は、岩への涵養 R に同じ流出水を足します。
+流出水は雨から浸透 I を引いた量で、R を引いた量ではありません。
+
+```math
+F = R + f_{\rm surf}\, f_b\,(P - I)
+```
+
+J は R = 0.01 m、I = 0.02 m、P = 0.03 m、$`f_{\rm surf}`$ = 0.3、$`f_b`$ = 1 − 0.5/1 = 0.5 で $`F_{\rm tot}`$ = 0.0115 m、
+Δz = −4e-5 × 0.0115 × 1000 = −4.6e-4 m です。流出水を P − R とした値 −5.2e-4 m とは 13 % 違うので、判定で区別できます。
+吸込穴の項(B)の水量は管路連続体層の枡へ流れ込んだ水の総量で、閉じた
 管路層では終了時の貯留 hgc に等しくなります。安全弁(G)は 1 セル・1 更新の溶食量を `dissol_dzmax` で頭打ちにして超過分を
 捨てるので、1 更新の w = 2e-5 m が 1e-5 m に切られ、20 回の更新で Δz = −2e-4 m です。可溶率(H)は w に掛かる倍率です。
 
@@ -147,17 +157,17 @@ p_w = \frac{h_w \sum L}{h_w \sum L + \Delta x^2}
 
 ## 判定
 
-`Run.sh` は 13 の計算(9 構成と 2 組の往復)を回し、`Check_analytic.py`(項目 1)、`cmp`(項目 2)、`Compare_ref.sh`(項目 3)で
+`Run.sh` は 14 の計算(10 構成と 2 組の往復)を回し、`Check_analytic.py`(項目 1)、`cmp`(項目 2)、`Compare_ref.sh`(項目 3)で
 判定し、全部が合格なら `=== dissol verification PASS ===` を出します。
 
-**1. 解析値に一致する**(A〜I)。`Check_analytic.py <構成> <結果のディレクトリ>` は終了時の `Z9998.bil`(単精度)を倍精度にして、
+**1. 解析値に一致する**(A〜J)。`Check_analytic.py <構成> <結果のディレクトリ>` は終了時の `Z9998.bil`(単精度)を倍精度にして、
 全セルで次の不等式を確かめます。
 
 ```math
 \left| z - z^{\mathrm{ana}} \right| \le a_{\mathrm{tol}} + r_{\mathrm{tol}} \left| z^{\mathrm{ana}} \right|
 ```
 
-$`r_{\mathrm{tol}}`$ は 1e-6(E は 1e-4、I は 1e-3)、$`a_{\mathrm{tol}}`$ は 0 です。$`z^{\mathrm{ana}}`$ は理論の Δz(初期の z は 0、
+$`r_{\mathrm{tol}}`$ は 1e-6(E は 1e-4、I・J は 1e-3)、$`a_{\mathrm{tol}}`$ は 0 です。$`z^{\mathrm{ana}}`$ は理論の Δz(初期の z は 0、
 D・E は `zpit.txt`)です。A は土層厚 `Sd9998.bil` も同じ不等式で $`s_d^{\mathrm{ana}}`$ = 1.0001 m と比べます。B は中央の 5 × 5 セルで
 $`z^{\mathrm{ana}}`$ = −0.2 hgc(hgc は同じ計算の `Hgc0003.bil`)、外側で $`z^{\mathrm{ana}}`$ = 0・$`a_{\mathrm{tol}}`$ = 1e-12 m です。D・E は
 配分の式を独立に実装した値と溶けるセルで比べ、D の溶けないセルは $`z^{\mathrm{ana}}`$ = 0・$`a_{\mathrm{tol}}`$ = 1e-12 m です。
@@ -200,11 +210,12 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 | G | z | −2e-4 m | 5.052e-12 | 2.53e-8 | 1e-6 |
 | H | z | −8e-4 m | 2.021e-11 | 2.53e-8 | 1e-6 |
 | I | z | −8e-4 m | 2.021e-11 | 2.53e-8 | 1e-3 |
+| J | z | −4.6e-4 m | 1.021e-11 | 2.22e-8 | 1e-3 |
 
 最大誤差は `Check_analytic.py` の表示(総和は表示の総和 3.599694e-3 m・0.1764000 m と NW の差)、最大相対誤差はセルごとの誤差を
 同じセルの $`\lvert z^{\rm ana}\rvert`$ で割った値の最大で、図 2 (a) と同じです。
 
-- E を除く誤差は、bil に書くときの単精度の丸め(相対 6e-8 以下)です。A・C・D・F・G・H・I は全セルで、bil の値が解析値を
+- E を除く誤差は、bil に書くときの単精度の丸め(相対 6e-8 以下)です。A・C・D・F・G・H・I・J は全セルで、bil の値が解析値を
   単精度に丸めた値と同じです。B は解析値に使う hgc も単精度の出力なので、丸めが 2 回入り、最大で単精度の刻みの 0.6 個分です。
   計算は倍精度で進みます。
 - D・E の窪みの床は z ≈ −1 m なので、丸め(最大 5.3e-8 m)が床の溶けた厚さ(2.1e-4〜4e-4 m)の 1.0e-4〜1.3e-4 に当たります。
@@ -219,8 +230,8 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
   出ます。
 - リスタートの往復は 4 つのファイルとも通し計算とバイト一致し、A の `Log.txt` は reference と同一です。
 - 終了時に表示される溶けた岩の体積「dissolution removed … m3 of rock」は、どの構成も溶けた厚さ w × セル面積 4 m² の和に表示の
-  桁で一致します(A 0.70560・B 1.02098・C 2.11680・D 0.01440・E 0.70560・F 1.12473・G 0.35280・H 1.41120・I 1.41120 m³。A は残渣に
-  なる分を含む)。判定には使っていません。
+  桁で一致します(A 0.70560・B 1.02098・C 2.11680・D 0.01440・E 0.70560・F 1.12473・G 0.35280・H 1.41120・I 1.41120・J 0.81144 m³。
+  A は残渣になる分を含む)。判定には使っていません。
 - Run.sh に入れていない計算(developer.md §86.2〜§86.6 の記録): `f_dissol` なしで wave・conduit・chichibu・creep・splash が
   既存の reference とビット一致します。
 
@@ -236,7 +247,9 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
   E で 25〜49 % の幅です(E の総和の判定も、全体で 1.8e-4 m までのずれを許します)。
 - 岩壁の後退は壁のセルの地盤高の低下で表し、壁の崩落は表しません(崩落は `f_rockfall`)。崖錐の溶食は
   [test/rockfall](../rockfall/README.md) で確かめます。
-- 地下水面より下で溶食を止める機構はありません。I の岩への涵養も、管路の水頭が土層の水頭より高い所で 0 になるだけです。
+- 地下水面より下で溶食を止める機構はありません。I・J の岩への涵養も、管路の水頭が土層の水頭より高い所で 0 になるだけです。
+- 表面流源(F・J)は、平坦な面に湛水する流出水で裸岩の割合 $`f_b`$ を 1 つの値(F 0.99、J 0.5)ずつ確かめるだけです。斜面を
+  流れ下る流出水(通過してきた水を数えないこと)は確かめません。
 - 安全弁(G)は超過分の溶解能を捨てるので、溶かす量は保存しません。発動の回数は終了時の表示で分かりますが、どのセルかは分かりません。
 - `Log.txt` の reference との比較は水の貯留だけを見て、地盤高は見ません。
 
@@ -244,24 +257,24 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 
 ```
 make
-./Run.sh            # 逐次(13 の計算で約 1 分以下)
+./Run.sh            # 逐次(14 の計算で約 1 分以下)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2)
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合否は `Check_analytic.py`(項目 1)と `cmp`(項目 2)が判定します。
-`Run_MPI.sh` は往復を除く 9 構成を N ランクで回し、同じ解析値の判定と、A の `Log.txt` の逐次の reference との比較(ULP = 0)を
+`Run_MPI.sh` は往復を除く 10 構成を N ランクで回し、同じ解析値の判定と、A の `Log.txt` の逐次の reference との比較(ULP = 0)を
 行います。逐次の `result*` を `result*_serial` に複製しておくと、bil を逐次とバイト比較します(`Run.sh` は複製しません)。窪み
 (行 10〜12)は 2 ランク・4 ランクのどちらでも帯の境をまたぐので、側方溶食のハロの受け渡しも試されます。
 
 | ファイル | 内容 |
 |---|---|
-| `param.txt`・`param_sink.txt`・`param_rain.txt`・`param_lat.txt`・`param_lata.txt`・`param_surf.txt`・`param_clip.txt`・`param_map2.txt`・`param_rech.txt` | 構成 A〜I |
+| `param.txt`・`param_sink.txt`・`param_rain.txt`・`param_lat.txt`・`param_lata.txt`・`param_surf.txt`・`param_clip.txt`・`param_map2.txt`・`param_rech.txt`・`param_rechsurf.txt` | 構成 A〜J |
 | `param_rt1.txt`・`param_rt2.txt` | A の往復(0 → 52 s を保存、52 → 100 s を継続) |
 | `param_surf_rt1.txt`・`param_surf_rt2.txt` | F の往復(0 → 1830 s を保存、1830 → 3600 s を継続) |
 | `data_dissol/sol.txt`・`data_dissol/sol2.txt` | B の可溶率(中央 5 × 5 が 1、ほかは 0)と H の可溶率(全セル 2) |
 | `data_dissol/zpit.txt` | D・E の地形(中央 3 × 3 が −1 m、ほかは 0) |
-| `Check_analytic.py` | 項目 1(`a`〜`i` で構成を選ぶ) |
+| `Check_analytic.py` | 項目 1(`a`〜`j` で構成を選ぶ) |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定 |
 | `Fig.py` | 図 1・2 |
 | `result*/Z9998.bil` | 終了時の地盤高(単精度。判定と図が読む)。`result/Sd9998.bil` は A の土層厚、`result_sink/Hgc0003.bil` は B の管路の貯留 |
@@ -273,8 +286,8 @@ reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合�
 - [土砂・地形変化](../../docs/users_guide/geomorph.md#石灰岩の溶食f_dissol)の「石灰岩の溶食(f_dissol)」 — パラメータの表、
   水量の選び方、側方溶食、出力
 - [土砂輸送の解説](../../docs/users_guide/sediment.md#石灰岩の溶食f_dissol)の「石灰岩の溶食(f_dissol)」 — 式と速度の目安
-- [地下水](../../docs/users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit)の管路連続体層 — B の吸込穴と I の層間交換
-- developer.md §86(石灰岩の溶食)。§86.3 側方溶食、§86.4 表面流源、§86.5 安全弁、§86.6 可溶率の倍率、§86.8 岩への涵養
+- [地下水](../../docs/users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit)の管路連続体層 — B の吸込穴と I・J の層間交換
+- developer.md §86(石灰岩の溶食)。§86.3 側方溶食、§86.4 表面流源、§86.5 安全弁、§86.6 可溶率の倍率、§86.8 岩への涵養、§86.9 岩への涵養と流出の組の流出水
 - [docs/karst_plan.md](../../docs/karst_plan.md) §2.5(側方溶食)・§2.7(表面流源)・§3(検証)
 - [test/conduit](../conduit/README.md)(B の土台の管路連続体層)・[test/rockfall](../rockfall/README.md)(崖錐の溶食)・
   [examples/karst](../../examples/karst/README.md)・[examples/tower_karst](../../examples/tower_karst/README.md)・

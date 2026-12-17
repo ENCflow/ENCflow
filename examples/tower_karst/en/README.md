@@ -270,7 +270,7 @@ column at the east edge: the outfall is an orifice Q = Cd·A √(2g(H − z − 
 discharges onto the river surface only while H is above the river water level z + h; the water leaves
 through the east edge. (c) Rules and values (formulas in src). The 0.05 m²/s of lateral flow is the value
 for a full layer; the actual flow is that times the fill ratio (initially 0.02). Dissolution is
-w = k_d·f_sol·morfac·[R + 0.3 f_b max(P − R, 0)], giving an initial surface lowering estimated at
+w = k_d·f_sol·morfac·[R + 0.3 f_b max(P − I, 0)] (I is the infiltration), giving an initial surface lowering estimated at
 0.22 m/kyr on the plain and 0.07 m/kyr on bare rock (uplift 0.20 m/kyr). (d) Input values for the plain,
 bare rock and the river column. (e) Comparison of the four configurations (shaded = changed from the
 configuration to the left). Items 1 (the flap of the outfall) and 2 (dissolution that continues below the

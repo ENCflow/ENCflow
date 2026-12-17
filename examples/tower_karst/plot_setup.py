@@ -419,17 +419,17 @@ def _base_rules(ax, b):
            % (b["up"], b["upl"], b["upv"]),
            "Uplift: z += U · m · Δt, U = %g mm/yr, m = uplift.txt (land %g, river %g); sd unchanged; z_b and the river stay"
            % (b["up"], b["upl"], b["upv"])), False),
-        (T("溶食(dissol_src = %d): w = k_d · f_sol · morfac · [R + f_surf · f_b · max(P − R, 0)]、k_d = c_eq/ρ_r = %s、"
+        (T("溶食(dissol_src = %d): w = k_d · f_sol · morfac · [R + f_surf · f_b · max(P − I, 0)]、k_d = c_eq/ρ_r = %s、"
            % (b["src"], _sci(b["kd"])),
-           "Dissolution (dissol_src = %d): w = k_d · f_sol · morfac · [R + f_surf · f_b · max(P − R, 0)], k_d = c_eq/ρ_r = %s,"
+           "Dissolution (dissol_src = %d): w = k_d · f_sol · morfac · [R + f_surf · f_b · max(P − I, 0)], k_d = c_eq/ρ_r = %s,"
            % (b["src"], _sci(b["kd"]))), False),
-        (T("     f_surf = %g、f_b = max(0, 1 − sd/%g m)(裸岩 %g、平野 %g)、f_sol = sol_base.txt(陸 %g、河道 %g)"
+        (T("     I = 浸透量、f_surf = %g、f_b = max(0, 1 − sd/%g m)(裸岩 %g、平野 %g)、f_sol = sol_base.txt(陸 %g、河道 %g)"
            % (b["fsurf"], b["sdsurf"], b["fbr"], b["fbp"], b["fsl"], b["fsv"]),
-           "     f_surf = %g, f_b = max(0, 1 − sd/%g m) (bare rock %g, plain %g), f_sol = sol_base.txt (land %g, river %g)"
+           "     I = infiltration, f_surf = %g, f_b = max(0, 1 − sd/%g m) (bare rock %g, plain %g), f_sol = sol_base.txt (land %g, river %g)"
            % (b["fsurf"], b["sdsurf"], b["fbr"], b["fbp"], b["fsl"], b["fsv"])), False),
-        (T("     初めの地表の低下 (1 − f_res) w の見積もり(式から): 平野 R ≈ P → %.2f m/kyr、裸岩 R ≈ %.3f P → %.2f m/kyr。隆起は %.2f m/kyr"
+        (T("     初めの地表の低下 (1 − f_res) w の見積もり(式から): 平野 R ≈ P → %.2f m/kyr、裸岩 R ≈ I ≈ %.3f P → %.2f m/kyr。隆起は %.2f m/kyr"
            % (b["lp"], b["fi"], b["lr"], b["up"]),
-           "     Initial surface lowering (1 − f_res) w from the formula: plain R ≈ P → %.2f m/kyr, bare rock R ≈ %.3f P → %.2f m/kyr;"
+           "     Initial surface lowering (1 − f_res) w from the formula: plain R ≈ P → %.2f m/kyr, bare rock R ≈ I ≈ %.3f P → %.2f m/kyr;"
            " uplift %.2f m/kyr" % (b["lp"], b["fi"], b["lr"], b["up"])), False),
         (T("     R は土層の水頭が H より高い間だけ流れる。基岩面が地下水面より下でも、土層の水頭が高ければ溶食は続く",
            "     R flows only while the soil head is above H; below the water table dissolution goes on if the soil head is higher"), True),

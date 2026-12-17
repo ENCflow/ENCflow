@@ -211,7 +211,7 @@ Riverbed erosion and deposition by a bedload transport formula.
 | fluv_tausc | 0.05 | Critical dimensionless shear stress tau*c |
 | fluv_porosity | 0.4 | Riverbed porosity |
 | fluv_sgrav | 1.65 | Submerged specific gravity of sediment grains |
-| fluv_dzmax | 0.05 | Upper limit of bed change per update (m) (stabilization) |
+| fluv_dzmax | 0.05 | Upper limit of bed change per edge and update (m) (stabilization; the change of a cell is the sum over several edges) |
 | fluv_bcfeed | 0 | Sediment feed at open boundaries (inflow-segment faces included). 0: no feed at inflow, 1: capacity feed = the supply through the inflow face equals the net outflow of the inflow cell times fluv_bcfeed_fac (factor 1 fixes the bed of the inlet; outflow is always at transport capacity, except that nothing flows out through the faces of an inflow segment) |
 | fluv_bcfeed_fac | 1.0 | Factor of the capacity feed. 0 = no feed, 1 = fixed inlet. Values between reduce the inlet degradation but not proportionally (give a partial supply with inflow_qb) |
 | fluv_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning (normally no need to change) |
@@ -569,7 +569,7 @@ Detachment supplies `hs` and lowers `z` and `sd` by the same amount.
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| wash_kr | 0.01 | Raindrop erosion coefficient (dimensionless; E = kr x rainfall intensity) |
+| wash_kr | 0.01 | Raindrop erosion coefficient (dimensionless; E = kr x rainfall intensity). If neither kr nor kf is given, both take their defaults; if only one is given, the other stays 0 |
 | wash_kf | 1e-5 | Sheet erosion coefficient (m/s) |
 | wash_tausc | 0.05 | Critical dimensionless shear stress for sheet erosion |
 | wet_lw | 0 | Correlation length ℓ_w (m) that spreads the detachment depth laterally (0 = off). Acts on both the detachment of f_wash and the entrainment of f_suspend (works with f_suspend alone too) |
@@ -1386,7 +1386,7 @@ Panel (a) shows the choice of dissolving water dissol_src and the sink term, (b)
 |---|---|---|
 | dissol_ceq | 100 | Effective dissolution capacity (mg/L as CaCO3): the mass of rock (g) dissolved by 1 m³ of water. Decide it in preprocessing as the equilibrium solubility minus the concentration of the inflowing water |
 | dissol_rho | 2500 | Rock density (kg/m³) |
-| dissol_src | 1 | Water amount of the diffuse term (1: infiltration, 2: rainfall on the ground, 3: infiltration + runoff generated on bare rock × dissol_fsurf, 4: recharge to the rock = exchange from the soil or layer 2 into the conduit layer (stops below the water table), 5: 4 + runoff on bare rock) |
+| dissol_src | 1 | Water amount of the diffuse term (1: infiltration, 2: rainfall on the ground, 3: infiltration + runoff generated on bare rock × dissol_fsurf, 4: recharge to the rock = exchange from the soil or layer 2 into the conduit layer (zero where the conduit head is above the soil head), 5: 4 + runoff on bare rock) |
 | dissol_fsurf | 0.3 | Surface source (dissol_src = 3, 5): share of the runoff's capacity spent on its own rock face. Ratio of the capacity of rain on bare rock (50 to 80 mg/L) to that of recharge under soil (100 to 300) |
 | dissol_sdsurf | 0.1 | Soil thickness (m) below which the surface source applies; cells thinner than this count as bare rock with the factor (1 − sd/limit) |
 | dissol_sink | 0 | Sink-inflow term (1 = on; requires the inlets of f_gwconduit) |

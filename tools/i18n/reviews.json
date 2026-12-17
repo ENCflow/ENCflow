@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "a37a29e662d3fde55cabead60210cda21b038473766aa41a79004a4b51d7ac21",
-      "target_sha256": "ef783f59d248def925833bf5274d28d1253a7623e6060a74831e97d0d04ebb31",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0c3dd902f8f8aafd681699c5dbe222ef351822049d9af1340f148a5dd3a79914",
+      "target_sha256": "20175ed11b6de435b6cd2859d53096ebc2a8f9113df8a9252f56fb20ad3acc90",
+      "reviewer": "Claude (Claude Code session; three parameter-table rows corrected in both files (fluv_dzmax per edge and update, the wash_kr/wash_kf default pair, the dissol_src 4 stop where the conduit head is above the soil head) and compared row by row; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "1d15778b2e9d16fe62601f71b853735bfc77e194813ac482a9076638acfae8b3",
-      "target_sha256": "606e6afc7440111fe8702acab5d18256a0a39f97aba795d22e4fd032f7c324a3",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "bd2abacf2015d178088d7dfa2feb41863d0f5ba3bb92a3624394da0e406410ca",
+      "target_sha256": "52bce7357762807b2d031cfc1881e3d367e05ea087656ddc108308591a4825f7",
+      "reviewer": "Claude (Claude Code session; merge of the branch into main: the branch's rewritten §3 verification list for mixed sizes takes main's updated MPI note (developer.md §123.7 and §152.5, np = 1 to 4 byte-identical) in place of the closed handoff 00aw; that item and the branch's dissol_src = 5 changes compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -4784,9 +4784,9 @@
     {
       "source": "examples/tower_karst/README.md",
       "target": "examples/tower_karst/en/README.md",
-      "source_sha256": "17f4c043eb6b0ee7f43671c2c886bad50dd5442ab3c065690f4c9bba4e40f232",
-      "target_sha256": "8b6c8df89929394e51c366e48d94ff1a142d49ed6f5a2e464fc13b763e1c0c85",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "27ab05d430e403aea068ae5b442ee632770e1bb21e9bdc6c4f80d6b16675a4bf",
+      "target_sha256": "41523f1aaeff839c905ed35dc00284e88699453bb742b0df6f1199128adeda2c",
+      "reviewer": "Claude (Claude Code session; compared the corrected dissolution formula max(P - I, 0) with the infiltration I in the setup_base caption with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -4892,11 +4892,11 @@
     {
       "source": "examples/tower_karst/figs/setup_base.png",
       "target": "examples/tower_karst/en/figs/setup_base.png",
-      "source_sha256": "40cbb20014ce74534e56fcb5611f9b7f743455d4c544fcc1fa58be03fd8cdbb0",
-      "target_sha256": "399521e044a622abe4df3bd2d54333587c4aad4a0b80ad9cfc37202c38234f69",
-      "reviewer": "Claude (Claude Code session; both drawn by the same script from the same inputs; compared every label and value)",
+      "source_sha256": "a0d1e8c9292bd9dff67c90358dc85dbeddd35a16ee6704f15224e670a4890be5",
+      "target_sha256": "913ca80eeac84ee39061695906efe750be5c0ff223f66541acfc0e4fc269c5e0",
+      "reviewer": "Figure drawn by plot_setup.py (ja/en) from the inputs only, with the corrected formula max(P - I, 0) and I defined in panel (c); both versions viewed by the main session (Claude Code)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "examples/tower_karst/figs/towers.png",
@@ -6503,29 +6503,29 @@
     {
       "source": "test/dissol/README.md",
       "target": "test/dissol/en/README.md",
-      "source_sha256": "899dc6a573a55b3be1393f97d614d06d9cf79a34b72e4aaa721482d6a036a951",
-      "target_sha256": "e2b444b7879d0fe67e006a8396694c28530f4a6d070c74397394ec06d506d18d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c36470c7968f2aa74cc59ade4ea3437a8980c8939e4facef757f67fc81c0d71f",
+      "target_sha256": "6b439f09b099eed20d5ebf2b609a515401758b1dcc90335a381c7719b94090ef",
+      "reviewer": "Claude (Claude Code session; compared every configuration J addition (setup rows, configuration table, theory paragraph and formula, criteria, results row, bullets, limitation, run notes, files and related documents) with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/dissol/figs/result.webp",
       "target": "test/dissol/en/figs/result.webp",
-      "source_sha256": "4f7d1827b0cbda5337778aad77dbf099ea22a952eb53ab982b14b658c3e59bbf",
-      "target_sha256": "40df0cacfa2bf1dbb79d8a5da74862efbb346dae0d57ec4d164848fe1123ea3e",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "74e4016333666480b5d9c1c2d32f9765785537ed30c4c2e533172bbec93d98c8",
+      "target_sha256": "8622bcaf150cbed48a71e48747548f3f33a6223dd23f16d9f98599bd76eba78b",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en) with configuration J added to panel (a); both versions viewed by the main session (Claude Code)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/dissol/figs/setup.webp",
       "target": "test/dissol/en/figs/setup.webp",
-      "source_sha256": "360c09d4ea74c68de89a2693b6c277d35180e469adcb6899424ec54921a12d89",
-      "target_sha256": "42e6e1c3352238bf38a0366b364b73b02bab09706b717308d3c586545a05e72e",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "2b5d9ade47031d375d2e0ff72302cf9777f30a9ce1e0ee27aa5fb371fcf2e545",
+      "target_sha256": "f371cd7bee9719cfc4e84e9a6b20054a6d27f935257eccf246fb39fa85db8831",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en) with configuration J added to panel (d); both versions viewed by the main session (Claude Code)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/driftwood/README.md",
