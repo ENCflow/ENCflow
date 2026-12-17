@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "5c1862bfb5532c1f2c4352a9387024882cd2bfb4a37064b43795a26410a09009",
-      "target_sha256": "1b7ff642efc98eee591fc6ee57528980c4fb9236e6ab6be62cdbc11fbbcd8011",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "b636b49cd63b511d43b81e6a1cf56086aca2050b2901710c0786a6f5d8e6f917",
+      "target_sha256": "a3f172e2ae1d25fe47f92a0e505ce5dd8f611ed750a88e60adc0ef2f26815e7b",
+      "reviewer": "Claude (Claude Code session; rewrite of the geographic-information chapter with figures 2-4; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/geomorph.md",
