@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "37f6259dd82ef574830996b78ae5cec7ee63158f9e5e4bbb6e0c3eb790bb6e14",
-      "target_sha256": "da14627cc8479ae62ad4beedb0e4ff3aa635439143b0390e3339bcad06ddf75c",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "2f8c4fdd2a03d7c6b784df6f361b8d725d7532eebd5ed416e77b29ae6304b0d1",
+      "target_sha256": "6506b878f3354843b4f8bde92897791d6c99a83911e3a0fc29cc174b8c2f5524",
+      "reviewer": "Claude (Claude Code session; guide audit fixes: fn_nh name and time-centering note; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/structure.md",
@@ -599,11 +599,11 @@
     {
       "source": "docs/users_guide/timestep_policy.md",
       "target": "docs/en/users_guide/timestep_policy.md",
-      "source_sha256": "85665350777af1305e6899d3a8efba91c7309078ac91e2f204109edd30d1cc57",
-      "target_sha256": "ad7c6e102ce461835ab808f001888abc21c6d251cb38548f9fc7c1d1d2c9120e",
-      "reviewer": "Claude (Claude Code session; the reference to developer.md §0 changed to a link to the project policy docs/policy.md (English: docs/en/policy.md); both files compared)",
+      "source_sha256": "51f1d717f9da0da59bd19387b4d6c4f23f21fdc30a8245c3c5fb273b7d5bfe90",
+      "target_sha256": "0c22c9a2bc6ad4c9e4b33ed239318fa607563ca5f26ba38984c60b1087a4c060",
+      "reviewer": "Claude (Claude Code session; guide audit fixes: fn_nh name and time-centering note; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/usecases.md",
