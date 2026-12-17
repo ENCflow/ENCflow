@@ -81,7 +81,9 @@ safe combination for tsunamis, inundation and flood runoff alike.
 ## Tuning the ENC computation (&list_enc)
 
 Enabled via `fn_enc` (even without it, the core runs with the
-defaults).
+defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
+(`f_gridsystem = 1`), writing `fn_enc` stops the run at start-up
+([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
 
 ```
 &list_enc

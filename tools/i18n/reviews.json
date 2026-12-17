@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "9e1d33aa34b65ef828758aa6a60408e563cad0096051fa461c5bbebf0a235cd1",
-      "target_sha256": "c1858fb38711a4c8a5e08f5571e5b891569ce4744724bdad26b6dd6c4f2ab229",
-      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "68e3b51e01ee7ed0792dd45fb8285e69f608193b0e40f2a7e09eddd4dc6f6446",
+      "target_sha256": "c0115afac5f736ccf7a664ae0afa6b7e7971957991cac980c58ee26b401b300b",
+      "reviewer": "Claude (Claude Code session; STG stops on fn_enc; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -563,9 +563,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "937cf83c3040e556d81a8ef950d11f95cfc00d6d2bbf5eb0fb77d6aec4e78a85",
-      "target_sha256": "75b3700e5b948b4b863e8ce6655e9f4071b7f188e46732cf63241614656ab8e3",
-      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "854ac1f7fe593a71f0feab35f55084bb27fea9329f6b2d800a65e4a7a32625ab",
+      "target_sha256": "490aee376935de8110b1d505338de90fe934e9f399688c9727f29c25dd5e97ef",
+      "reviewer": "Claude (Claude Code session; STG stops on fn_enc; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5261,9 +5261,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "e06d36ece729175236a3c829d7c532c7260d68e237933b64328719b3a9abbf7d",
-      "target_sha256": "547f9541efb92c9653f2022b5ce2d3cc50c14264da9a8040d178bcc267974cf8",
-      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "fb59f72d6a119f5bc1feab99741392f9d7c9da298b1a2834240c0f2f5511777c",
+      "target_sha256": "951bcba1ff1535047d3ae13b5a707e1ddfa72024180a7e04b7baf7d751197697",
+      "reviewer": "Claude (Claude Code session; STG stops on fn_enc; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -8672,9 +8672,9 @@
     {
       "source": "test/stg/README.md",
       "target": "test/stg/en/README.md",
-      "source_sha256": "04806f70985d56cd2bf0a6dd749794fda372bf16122c1217a60cfab553fa6143",
-      "target_sha256": "ce3d207afe564b2b48f362be35b8758a92f4270e7a7b3483189c131d033a8344",
-      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "5b2e222c02c759ed037d2b6777e2ea674259aef5541b406dbd3b65ed1467e860",
+      "target_sha256": "1c5d5aaabfc83870f4e5dae98224b13b94ada340b95d70b010646bc0766c43b0",
+      "reviewer": "Claude (Claude Code session; STG stops on fn_enc; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
