@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "b72d968316d1dcb12298395d5ac904ccdd563e5e56af580d61f892a4e800235b",
-      "target_sha256": "c739c3f76c5225a27f575e25c41f9211d02fd7992ede2a43671a620bcd845ca6",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "9cff41b0d3a9f1efed77e913e466a3db8dcca858768c9f0ec35ce18548091d6d",
+      "target_sha256": "e20fc464658408e3773aedca7e29f2abe19635d1610e459db27a20a2f908ba52",
+      "reviewer": "Claude (Claude Code session; added the notes on the time advanced by one glacier update and on the domain edge being a wall for the ice (handoff 1q); both new passages were checked against the other language, no other changes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/gwflow.md",
