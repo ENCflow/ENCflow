@@ -177,7 +177,7 @@ z_c - \zeta_n \ge 0.2\ \mathrm{m}
 塩水の量)がちょうど 0 であること。
 
 reference との比較はしません。`Run_MPI.sh N` は、同じ判定に加えて、構成 sill を同じバイナリの np = 1 で回し直し、
-Hg・Hgs の分布(`Hg*.bil`)と `Log.txt`(6 列目の Runge 列を除く)がバイト単位で同じことを確かめます。
+Hg・Hgs の分布(`Hg*.bil`)と `Log.txt` がバイト単位で同じことを確かめます。
 
 ## 結果
 

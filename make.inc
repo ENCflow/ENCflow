@@ -135,11 +135,14 @@ FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG)
 # LLVM flang-22 + libomp-22-dev
 #FC	= flang-22
 #FC_MPI	= mpifort
-#R8	= -fdefault-real-8
+#R8	= -fdefault-real-8 -fdefault-double-8
 #O_FAST	= -O3 -ffast-math
 #O_STRICT	= -O3 -ffp-contract=off
-#   (O_STRICT は未検証。LLVM flang は -ffast-math なしでも FMA に縮約するので
-#    -ffp-contract=off を足す)
+#   (O_STRICT は flang 20.1 の逐次で確かめた(x86-64 の Linux。gfortran の
+#    reference と、回した 37 ケースのうち 35 が全桁一致。developer.md §169.4)。
+#    LLVM flang は -ffast-math なしでも FMA に縮約するので -ffp-contract=off を
+#    足す。R8 に -fdefault-double-8 がないと倍精度定数(0.0d0)が 4 倍精度に
+#    なり、コンパイルが通らない)
 #FFLAGS	= -g $(OFLAG) -fopenmp $(RFLAG)
 #LDFLAGS =
 

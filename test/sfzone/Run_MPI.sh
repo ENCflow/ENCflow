@@ -8,7 +8,6 @@
 # 降雨遮断の 2 段の遮断率(param_ic.txt)も MPI で確かめる。
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt sfm_zone.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
@@ -16,6 +15,7 @@ python3 Check_sfzone.py base result || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 variant() {   # variant <元の設定> <dir_result> <追加の sed 式> > 出力
     sed -e "s/^  dir_result = '[a-z_0-9]*'/  dir_result = '$2'/" -e "$3" "$1"

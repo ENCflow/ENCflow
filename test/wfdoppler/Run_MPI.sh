@@ -8,12 +8,12 @@
 # バイト比較し、再開の往復(rt1 → rt2)は同じ並列数の通し計算とバイト比較する。水路は
 # 8 行なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt wavefield.csv Wh9998.txt u9998.txt"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 run() {   # run <ランク数> <param> <ログ>
     mpirun -np "$1" $MPIRUN_OPTS ./encflow_mpi "$2" > "$3" 2>&1 \

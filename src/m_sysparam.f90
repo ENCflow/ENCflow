@@ -311,14 +311,22 @@ subroutine m_sysparam_init(p, fn_sysparam)
   if (p%et_file < 0) p%et_file = p%tt
   if (p%et_recrd < 0) p%et_recrd = p%tt
 
+  ! ステップの番号 it は既定の整数なので、総ステップ数がその上限以上になる設定は止める
+  ! (ceiling があふれると総ステップ数が負になり、1 ステップも回さずに終わっていた。§160.6)
+  if ((p%tt - p%t0) / p%dt >= real(huge(0))) then
+    call par_stop("list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number " &
+                  //itoa(huge(0))//"; use a larger dt or a shorter run" &
+                  //" (f_state_restore=2 starts a new time axis from a new t0)")
+  end if
   p%nt = ceiling((p%tt - p%t0) / p%dt)         ! 総時間ステップ数
-  p%idt_disp = max(nint(p%dt_disp / p%dt), 1)  ! 画面表示時間刻みの時間ステップ数
-  p%idt_file = max(nint(p%dt_file / p%dt), 1)  ! ファイル出力時間刻みの時間ステップ数
-  p%idt_recd = max(nint(p%dt_recrd / p%dt), 1) ! プローブ出力時間刻みの時間ステップ数
-  p%ist_file = max(nint(p%st_file / p%dt), 1)  ! ファイル出力開始時間の時間ステップ数
-  p%ist_recd = max(nint(p%st_recrd / p%dt), 1) ! プローブ出力開始時間の時間ステップ数
-  p%iet_file = max(nint(p%et_file / p%dt), 1)  ! ファイル出力終了時間の時間ステップ数
-  p%iet_recd = max(nint(p%et_recrd / p%dt), 1) ! プローブ出力終了時間の時間ステップ数
+  ! 間隔と窓の秒数をステップ数にする。上限以上の値は上限にする(steps_of。§160.6)
+  p%idt_disp = max(steps_of(p%dt_disp / p%dt), 1)  ! 画面表示時間刻みの時間ステップ数
+  p%idt_file = max(steps_of(p%dt_file / p%dt), 1)  ! ファイル出力時間刻みの時間ステップ数
+  p%idt_recd = max(steps_of(p%dt_recrd / p%dt), 1) ! プローブ出力時間刻みの時間ステップ数
+  p%ist_file = max(steps_of(p%st_file / p%dt), 1)  ! ファイル出力開始時間の時間ステップ数
+  p%ist_recd = max(steps_of(p%st_recrd / p%dt), 1) ! プローブ出力開始時間の時間ステップ数
+  p%iet_file = max(steps_of(p%et_file / p%dt), 1)  ! ファイル出力終了時間の時間ステップ数
+  p%iet_recd = max(steps_of(p%et_recrd / p%dt), 1) ! プローブ出力終了時間の時間ステップ数
 
   p%num_threads = get_numthreads()             ! スレッド数を取得
   p%real_precision = precision(p%dt)           ! 実数変数の有効桁数を取得
@@ -356,6 +364,24 @@ function get_numthreads() result(nth)
   nth = nth + 1
   !$omp end critical
   !$omp end parallel
+end function
+
+!----------------------------------------------------------------------
+! 秒数の比 x(秒 / dt)をステップ数(最近接の整数。nint)にする(developer.md §160.6)。
+! 既定の整数の上限 huge(0) 以上の値は huge(0) にする。nint は上限を超えると
+! 値が決まらず(gfortran は −2^31 を返す)、max(…, 1) で 1 になって、出力の窓が
+! 1 ステップ目で閉じていた。総ステップ数は上限を超えない(上の m_sysparam_init が
+! 止める)ので、huge(0) の窓の終わりは計算の終わりと同じかより後、間隔と窓の始まりは
+! 計算の期間と同じかより長い指定になる。上限より小さい値は nint(x) と同じ
+!----------------------------------------------------------------------
+pure function steps_of(x) result(n)
+  real, intent(in) :: x
+  integer :: n
+  if (x >= real(huge(0))) then
+    n = huge(0)
+  else
+    n = nint(x)
+  end if
 end function
 
 !----------------------------------------------------------------------

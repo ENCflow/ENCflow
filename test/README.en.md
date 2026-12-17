@@ -18,6 +18,11 @@ make              # link the executables from bin/ (and build inputs where neede
 python3 Check_*.py   # analytical or conservation check (where provided)
 ```
 
+If `OMP_NUM_THREADS` is not set, `Run_MPI.sh` sets it to the number of cores ÷ ranks (at least 1). If it is
+set, that value is used, so keep ranks × `OMP_NUM_THREADS` at most the number of cores of the machine (beyond
+that the run slows down badly). Options for mpirun go in `MPIRUN_OPTS`; when they do not bind ranks to cores,
+`--bind-to none` is added ([The test scripts Run_MPI.sh](../docs/en/users_guide/parallel_run.md#the-test-scripts-run_mpish)).
+
 If the directory of a case is missing, only part of the repository is checked out. Run
 `./get.sh add test/<name>` at the top of the repository to check it out
 ([Partial checkout (get.sh)](../docs/en/partial_checkout.md)).
@@ -128,7 +133,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | **Rainfall, interception, Soil Water Index** | | | |
 | [icevap/](icevap/en/README.md) | In three configurations of rainfall interception and evapotranspiration, the minimal input and the input with the defaults written out give byte-identical results, and the defaults are displayed as expected | Defaults of interception fn_intercept and evapotranspiration fn_evap | identity, screen output |
 | [evapdry/](evapdry/en/README.md) | Suppression of evapotranspiration by soil dryness: the decline of subsurface storage after rain agrees with the analytical solution within rounding, and the water balance closes (§27.2) | evap_hglim of evapotranspiration fn_evap, groundwater (bucket), water quality | ref, analytic |
-| [prmap/](prmap/en/README.md) | The time units of rainfall distributions, the runoff rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain, together with the format of the time column in long runs | Rainfall prtype, dt_mapunit, dt_maplist, runoff_rate, time column of Log.txt | analytic |
+| [prmap/](prmap/en/README.md) | The time units of rainfall distributions, the runoff rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain, together with the format of the time column in long runs | Rainfall prtype, dt_mapunit, dt_maplist, runoff_rate, time column of Log.txt, time columns of the CSV files, conversion of the output window into steps | analytic |
 | [swi/](swi/en/README.md) | The JMA three-tank Soil Water Index compared with a finely integrated reference solution: the final value, the maximum over the period, its time and the spatial uniformity agree | Soil Water Index fn_swi | analytic |
 | [vzcol/](vzcol/en/README.md) | One VZ shared reference column: gravity drainage, depth-wise conservation, the Kosugi model and the steady solution with a fixed-pressure bottom agree with analytical solutions or quadrature, and the run agrees with a re-run whose time-error tolerances are a quarter | VZ runoff fn_vz | ref, analytic |
 | [vzzone/](vzzone/en/README.md) | VZ zones, shared columns and outlets: water is received by the distribution ratios, the balance closes, shared and duplicated columns are bit-identical, and save and restart agree | VZ runoff fn_vz | ref, analytic |

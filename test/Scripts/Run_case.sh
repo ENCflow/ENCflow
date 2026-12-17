@@ -20,7 +20,10 @@
 #              uplift)が上書きする
 #              画面出力の保存先は Screen.log(比較には使わない)
 #     NP     : MPI ランク数の既定値 (既定 2)
-#     MPIRUN_OPTS : mpirun 追加オプション (--oversubscribe 等)
+#     MPIRUN_OPTS : mpirun 追加オプション (--oversubscribe 等)。バインドの指定が
+#              なければ mpi_env.sh が先頭に --bind-to none を足す
+#     OMP_NUM_THREADS : MPI の各ランクのスレッド数。未設定なら mpi_env.sh が
+#              コア数 ÷ ランク数(1 以上)にする
 #     ULP, RTOL, SKIPCOLS : reference との照合の許容と、比較から除外する列番号
 #              (既定は許容 0・全列。逐次・MPI とも。ケースの Run スクリプトでは
 #              設定せず、別のコンパイラの結果を見比べるときなどに実行時に与える。
@@ -69,6 +72,8 @@ EXE=${EXE:-encflow}
 # Compare_ref.sh の環境記録にも同じものを伝える
 set -o pipefail
 if [ "$mode" = mpi ]; then
+    # スレッド数とバインドの既定(mpi_env.sh の冒頭の説明)
+    . "$sdir/mpi_env.sh" "$NP"
     export ENCFLOW_EXE=./${EXE}_mpi
     # 期待ランク数をバイナリに伝え、シングルトン化(PMI 不整合で全プロセス
     # が nproc=1 で独立起動する事故)を par_init で検出させる

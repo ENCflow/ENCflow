@@ -8,6 +8,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 for g in ax rot; do
     for o in "" mx my xy; do

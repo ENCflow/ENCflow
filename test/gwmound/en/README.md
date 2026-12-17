@@ -216,7 +216,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws th
 ```
 
 There is no reference; pass or fail is decided by the checks of `Check_gwmound.py` (the exit code of Run.sh). `Run_MPI.sh`
-runs the same checks and also compares the maps (Hg*.bil) and Log.txt (without the Runge column) byte by byte with np = 1
+runs the same checks and also compares the maps (Hg*.bil) and Log.txt byte by byte with np = 1
 of the same binary (the strip boundaries cross the recharge area and the mound). CI runs the serial and MPI (np = 2)
 versions on every push. `Check_gwmound.py` runs on the CI runners, so it is written with the standard library only.
 

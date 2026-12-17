@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "309cdebd1776cc831159cc5bce5b3dd6b1d2e18d8d1c1f158e920da0207e4a7c",
-      "target_sha256": "3e994c257bce967fad06a259c7f700c3b5aa128a053ad0fd4ab3cf094f3bfc38",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "48a275f291ce59e140700b34df9be995d2e28a8b9962daa41125ea47fcb114ba",
+      "target_sha256": "94f7d202223cb654ba3d93f7368374321943fcfce8a803106a14367f3af347fb",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -113,18 +113,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "a18a270d65feade087cc2a8cb055c0bbe5972b976b168f9597e321353cc86999",
-      "target_sha256": "744d59870b416840b6b23c08ce5f2353eab40358dc90d28421b9fc60b03cdb55",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "8135065796733ad2eaa7a8800ac10847a627c759d7d89674c8c82d15cb24a165",
+      "target_sha256": "65ff7454a54c2911eb9e7e6c9699bce878fe54995c2d017cd154e550d6e996bd",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "24af8ad6cbe9037ed6af52eade8e2a812e09f02c295c05a45611d76a2a1df275",
-      "target_sha256": "b694fee1750cdeb4f95fe4c4e6e3efd5f343d8238e14be33c68f36e7d217b673",
-      "reviewer": "Claude (Claude Code session; ENC grid page brush-up with figures and subsections; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "37faf6400d2045e757870b6ed79b73f5a411f03ec2a93d2de1ca1e7ab8899ece",
+      "target_sha256": "0af9588ce785743bbdf984352472ab40c568610dbf46319ab77e85d3a7d42427",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: the conflicting parallel-execution entry rewritten in main's short style, with the branch's new explanation page, in both files; other lines are main's; toc check passes)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -347,9 +347,9 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "e00a5bed5edaac295e17d5d3b9487021831cf812380ecec58ecc56fed8d04a1e",
-      "target_sha256": "9bd0c43162f1119a6a193691a923cf86ed213e1ac24dfbf2527ea25865f2fedc",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5df8540ed863a5489a6f14c476d0edf97bca9e6f0c0ba74e76f8e387741010de",
+      "target_sha256": "0852d207277b270d50e2fd17590ea14e8fd25efe5a25b7908b0fb0353e5da794",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "28c28b5c24e4ea832cb891678bd094aa92e671a918fe10a43246119f60b59326",
-      "target_sha256": "ca488856287c4984f444fac658a0318e76d49c2e46e193596875ba8ccbffd449",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b9d196fca9620adcda6c6a3e8bd426057762d2afbd53ae17bbdefd639fa11ac3",
+      "target_sha256": "4a94101190eaa286a8915b62f6ca2cd7b503d9af1b51fabfa75b952013bd7c3a",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "667bc3f59be7d802538c633d06e061b3e6bd61d6ab1c9f94a6d4d7c9403aa7b2",
-      "target_sha256": "fb01769ed8c8a72e0aff5f0e08505cc7c09de665c24a66d6767d60ddd983140b",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9c7450571dc922249b3fc030a28759208668d3112d986d34878d55958f84e2d3",
+      "target_sha256": "3deccb2b44a900df1bf7e6b614a0078895ded3289283444f1ec72b569411b7dd",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -455,9 +455,18 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "1fc57ef1c3a1c6ee478d404ae283dd2f54663d7be6985973e960870ea994e458",
-      "target_sha256": "1d8d06ea6d8c941a7d587c54c64bd3468f5e7bda4b8438c0df5191c49119d25a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "83a5d66f73361390fa7b1a2e741822de80d773802de0f758a3de0c3503f3a40c",
+      "target_sha256": "a38158a8d5e39272c3f8b74433fb28fc70c0d5b1ebe4beaac4ef4c38df6ef6c0",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/parallel_run.md",
+      "target": "docs/en/users_guide/parallel_run.md",
+      "source_sha256": "3bf18b60399c157ec1fcfcded20bb8dfa0dcea58aa07b52c166de09df4656880",
+      "target_sha256": "087cb051a6f75cb622a063c1844e874006887a92a521c90c2e77088609b8bcfc",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: a table of contents added before section 1 for main's pagetoc check, one line per ## heading, in both files; the rest as reviewed on the branch)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -482,9 +491,9 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "21a8d5821fb23adf9610600f5a85191948f225d02b1b1fb06cf61b6cc1e7b893",
-      "target_sha256": "83f8912048d140881ba42996cd9c348c77325a94a0a65b710e8901b0fbadff35",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9910857a35a6d884e3749c3fee8c2010abd94bd2f0b7e5b08c9ee77566a79a5c",
+      "target_sha256": "26eec092ede73f6567522953de95d3976b759b16059b16a6ab500c3b7ce90072",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -518,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "de6372d5c9276f3a70b82ed9a2127f921ae495e0f100b21ff06ef21469910ea0",
-      "target_sha256": "cf907dbee1612f4a74046b98cbe1c9855bfcf7f52b11e062da3b4c25f1c314d6",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1d15778b2e9d16fe62601f71b853735bfc77e194813ac482a9076638acfae8b3",
+      "target_sha256": "606e6afc7440111fe8702acab5d18256a0a39f97aba795d22e4fd032f7c324a3",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -554,9 +563,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "6a777ae1c715118ab3727b7933ba593c9700f21d3437b066ae14e54e9a0ced9a",
-      "target_sha256": "a32c01f2cb3f46832aabca8bbd2bc56b63dc885cd82d76f54a27894c0542f198",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1793d6e1342f9266211e1dc62575d50590861ade1ca48889473cc213a656f45c",
+      "target_sha256": "62411123202ff876ab954d1cb6b46a669e2b514f1bc0341947f3cae69ad09865",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -590,9 +599,9 @@
     {
       "source": "docs/users_guide/time.md",
       "target": "docs/en/users_guide/time.md",
-      "source_sha256": "ca7c7d6d865346a05ff9ad909f3c54fffb02c98f376485b7bbe5cb838d240cab",
-      "target_sha256": "f7785be56924aa4422eb60aacff8ce9c31b871b3ad4cadafe8204f0a0f05dea8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "14474f35f69de38f0adf955fd66646f1ae04976153096f9b1c7ceebae8bcd31d",
+      "target_sha256": "00b79d13df3bab11d4864a7beeac48a8d3eff4d4701f25e6bc4c5834e526c790",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5261,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "fb59f72d6a119f5bc1feab99741392f9d7c9da298b1a2834240c0f2f5511777c",
-      "target_sha256": "951bcba1ff1535047d3ae13b5a707e1ddfa72024180a7e04b7baf7d751197697",
-      "reviewer": "Claude (Claude Code session; STG stops on fn_enc; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "5d6fc2e65f452ffd8c823f565e067ac1b0e7838569f80ea8f49d4a1dfbfc1ac4",
+      "target_sha256": "bca54a9264674780a1633672ef3ec10d58d33f5a3a415dd687e5981df19f882b",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5459,9 +5468,9 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "f1b1bfc9f435426e54e106493989d0a1554f7753dfe324311800be0027981e78",
-      "target_sha256": "34f0d8dd8fadc90262a4b62c928d5ea93eaabf9e9046e35dc8fe2ddfa97e1960",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "eb2fd0014600c2f6ae9e8be5e617d694379ba14f62d880a4f19427d28ede1ffc",
+      "target_sha256": "b47b6e004811ebf7f69b8f2b21ece99fa633758ca2d9cc28b2dc2f0c29bd3ed1",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -6278,9 +6287,9 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "c90e52bf5beaf61dc597d24935709d54586d73b92e847ac5e8903996f17fa9f2",
-      "target_sha256": "c1f43a25d59846c8970feaca01a9d39d790f7b237eb0198c49305ad668186367",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "646fd1fa252f6c56cd81e34d6135bf194a06f17db7fd0bb105c6088c535bd33f",
+      "target_sha256": "3058484aac4db7c28419d48906a9f8ec46ba3e18795b9e8fa487f44c033d2fc2",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -6692,9 +6701,9 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "e483ee0e0c29a429d47c284e706513214fcda1b5045810056cc598c6d3b2c4e2",
-      "target_sha256": "c6f170fbc4d516adf7ecdae24cc8f293728092d19f2c58f991975e0fb2fc498f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ebe863d2c02e16e29a9775581e77aa6c21d2c492e188f5426ba483656a7c83ee",
+      "target_sha256": "50d6e9bb12173aa8addb4491046eb511d77fb311af76a8debc391a736a5d948f",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -6755,9 +6764,9 @@
     {
       "source": "test/freshlens/README.md",
       "target": "test/freshlens/en/README.md",
-      "source_sha256": "12ea9ce41dbb42dc7f3723ca01a1cf26c530efd1ab0338bca05f7376b2b51713",
-      "target_sha256": "b1d30ececd2b5de50836f22c5679499abbc5a88ee204cfd282ae764793c9cc32",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "74101fc6a0ba3883f5616231f282196e0ab76ba18e1851f62f3fd1a3b4a2f9ea",
+      "target_sha256": "56a481bf57f1acf69044b4ed0c2be7a602d5a4c98f04bd704d58e14a6964f7c0",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -6971,9 +6980,9 @@
     {
       "source": "test/gwbank/README.md",
       "target": "test/gwbank/en/README.md",
-      "source_sha256": "e0fe051e1e63a2088d5fac71d7160bc21e136228c7ae2909e485baf7dffc09fe",
-      "target_sha256": "ab089d798e097c48ce747ba60ba17e61cea62e1701e781ef099e019e7ade1e9a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9c2b6145c7270d59d0cffc5e47d4a397baa89d118204600e7c565eb54c45dfc4",
+      "target_sha256": "29d7951f824168ba00bd7312edf56781716f05218ed6cbbe45970ae6e7569d98",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -6998,9 +7007,9 @@
     {
       "source": "test/gwbed/README.md",
       "target": "test/gwbed/en/README.md",
-      "source_sha256": "2d2a78def81014293f86da66871916876b3a9342fff9d6deffb7c4520cf4c5d2",
-      "target_sha256": "c2aeacea9760fdf8a7602c9902a2ae039cb818814018ecd394ad322b4a4bb1eb",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3c511f89515f63fa8c5a8c686912fb0fb270e42f277028d1b23569400099e2a2",
+      "target_sha256": "51b426a6fd7e8e9e5fd9cc16fab08a167495a4a2874acbab46e8e373cb5c7606",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7052,9 +7061,9 @@
     {
       "source": "test/gwlateral/README.md",
       "target": "test/gwlateral/en/README.md",
-      "source_sha256": "12baa2900282ab53935abf50c172c1ef79dd3e1f91725ab4f305d771fa1f4d07",
-      "target_sha256": "8fc9d0634bfbdba3cc86c5e90a67513773520ad622d2ddd2bbc0cad989efbfe5",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "eecd5305e93f0141ead3cd6b0228d060d0445c8b187081a446c689def57264e7",
+      "target_sha256": "ea2d2c47732627660b70e6aa47baa62b0bcceecfb50a77a1195212d7d5f0fbb5",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7079,9 +7088,9 @@
     {
       "source": "test/gwmound/README.md",
       "target": "test/gwmound/en/README.md",
-      "source_sha256": "5c6b98a28efe61f6522eb71c2ff5a920f7d16b73065bd23aef298fa652afe63a",
-      "target_sha256": "0f1e74b790047aa41cbbf21934c82b89594415ca422cbd0b9727c9fec5b4913c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d493854d9fb91f5585a79a9efacc0f5d80b5bb3635cc8d91bdae92dfa3674e43",
+      "target_sha256": "67790c79135a4a0b22164f5eff7e0dd5c8de04b60e02b8523dfad0c28e45fa5c",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7160,9 +7169,9 @@
     {
       "source": "test/gwsill/README.md",
       "target": "test/gwsill/en/README.md",
-      "source_sha256": "354aa32250c4aa002f947576aa9595211c29413335d38bbd33fcc4551ec0491e",
-      "target_sha256": "6f576a81843c43090d67928d76e6d39e57058ee543805dea7e281333e6a4e7c3",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "703eb16718ca0d540505d9b0d98ae79f504b38f907614763e9230c5f6c7da56a",
+      "target_sha256": "8e79786565d815c57e828d697dbc5e2b7abd45a2cf438c503798e6b206e9f591",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7187,9 +7196,9 @@
     {
       "source": "test/gwtani/README.md",
       "target": "test/gwtani/en/README.md",
-      "source_sha256": "bf64ace493c5ba483f34a791c5c19c5fc695da61dc6b36a9a2c93c9aaad8d3f6",
-      "target_sha256": "2dc7df22e6f8b310115a162a0b776657172b5e26500f8d8600bdec2fd0111dd2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "db855864968d0d1bd56a6ef4472329c974bbba5eb283cec54efb71d8411d8943",
+      "target_sha256": "df54aac21d25a2608a61acf4ff5b4c528d9615b9cd57856e064eb8a97c0e60c6",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7214,9 +7223,9 @@
     {
       "source": "test/gwtide/README.md",
       "target": "test/gwtide/en/README.md",
-      "source_sha256": "7e1b05d022abd4b78e248995100f7b0e1005874a79975c8cfbe53a7317fad4e2",
-      "target_sha256": "ca034b64fe9b766f844938e12cab312800dade4d6e3a0618074d8d0e6b3f5c6f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "38add2589195b17d73d2a3cd7a33c67530c4b98e14f884d5cd7b3ce004a1db72",
+      "target_sha256": "f61b03381eee717d27cc151e82ab0c246bda04328ae614b3aea0f5b1f8a199bf",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7898,9 +7907,9 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "920a4b7e009ced2a9f41edb45f33c517e622369e2f708b5bb9792bcecd2091ba",
-      "target_sha256": "6e9dbdcbc4bdf1d8f3883b2fa198098a72a4bd47e8c7305002367433fe7cc021",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "cd2eafea1b28ee6fe94e916dd792193845aee7b14cd2717762fda867ef86f0a7",
+      "target_sha256": "2fdab8a5a17652e6af36370e742dbf8a0a3ea4e4a25abcc2b1aab7f72a65c1ad",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7916,11 +7925,11 @@
     {
       "source": "test/prmap/figs/result_time.webp",
       "target": "test/prmap/en/figs/result_time.webp",
-      "source_sha256": "8c8f19fe85bc726c5f445a48012011ec18851d40cb7a3a6ad888ab9ec885176a",
-      "target_sha256": "6abd2682a792d9dd3e5d707853f48626851eb82037e89ea83be92c4dbde68ac2",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "516834d295479d2ffc8b1fa12073eb0bea5e59a08592fc66bf1cf5a19515870c",
+      "target_sha256": "db12a9c844198af1c78858c47bbf8f070b1c357823c46cf61f237ed3e631506f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/prmap, viewed side by side: same panels, plotted data, strings of the result files and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/prmap/figs/setup.webp",
@@ -8852,9 +8861,9 @@
     {
       "source": "test/timecenter/README.md",
       "target": "test/timecenter/en/README.md",
-      "source_sha256": "63a2c2b130497f7b68d93b07586bca1bd91c2757487b026604b5164337406911",
-      "target_sha256": "653709c29bf0d990575dc2b1aa19a0457ede57f5cb2a71c524d726284927fc06",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "f43e31db552ba244dbe54f768efe38dd2de60a821857c1fe281ad9c88758078c",
+      "target_sha256": "1131408abd10692d0e19fb2f2e71e9a82af42fed3bfe513c41698dc23af61ef8",
+      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },

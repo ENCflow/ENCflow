@@ -223,9 +223,10 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
   `fluv_route = 1`, the 2nd difference at these two ends is 4–55 times the window value, and the bed before the downstream
   end falls in 2-cell steps (see Results). The suppression of the oscillation by `fluv_route = 1` is confirmed only in the
   window without the two ends.
-- MPI: with `Run_MPI.sh` on 3 or more ranks, the uni and cross configurations stop at the first steps (a deadlock whose
-  cause has not been examined; handoff 00aw). A calculation outside Run.sh (developer.md §152.3): with np = 1 and 2,
-  state.dat of all 5 configurations was byte-identical to the serial run.
+- MPI: a calculation outside Run.sh (developer.md §152.3 and §152.5): with np = 1 to 4, state.dat of
+  all 5 configurations was byte-identical to the serial run. When ranks × threads exceed the number of cores of the
+  machine, the computation slows down until it looks stopped
+  ([troubleshooting in the installation guide](../../../docs/en/install.md#7-troubleshooting)).
 - box1 uses only `fluv_route = 1`. Volume conservation of the former split is checked by
   [test/fluvial](../../fluvial/en/README.md).
 
@@ -234,7 +235,7 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
 ```
 make
 ./Run.sh            # serial (5 runs; about 2 minutes or less on 1 thread)
-./Run_MPI.sh 2      # MPI (the same checks and bit-identity with the serial save; 3 or more ranks stop)
+./Run_MPI.sh 2      # MPI (the same checks and bit-identity with the serial save; keep ranks x OMP_NUM_THREADS <= cores)
 python3 Fig.py      # draws Figures 1–3 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
 

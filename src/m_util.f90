@@ -12,10 +12,16 @@ module m_util
   public :: jdn_to_ymd
   public :: parse_datetime
   public :: es_out
+  public :: ftoa_fit
 
   ! ES 書式で書く値の前処理(developer.md §4.3)。単精度・倍精度の両方を受ける
   interface es_out
     module procedure es_out_r4, es_out_r8
+  end interface
+
+  ! 固定幅の F 編集の文字列。幅に収まらなければ最小幅で全桁(developer.md §160.5)
+  interface ftoa_fit
+    module procedure ftoa_fit_r4, ftoa_fit_r8
   end interface
 
 contains
@@ -196,6 +202,44 @@ elemental function es_out_r4(x) result(y)
   real(real32) :: y
   y = x
 end function es_out_r4
+
+
+!-----------------------------------------------------------------------
+! 時刻の列などの値を、F 編集の書式 fdesc(例 'f15.3')で書いた文字列にする
+! (developer.md §160.5)。値が幅に収まらず F 編集が * を並べるときは、同じ
+! 小数の桁数の最小幅(例 f0.3)で書き直す(幅が広がり、全桁が残る)。幅に
+! 収まる値は、fdesc で直接書いたときと同じ文字列(先頭の空白を含む)になる。
+! fdesc は 'f<幅>.<小数の桁数>' の形
+!-----------------------------------------------------------------------
+pure function ftoa_fit_r8(x, fdesc) result(s)
+  real(real64), intent(in) :: x
+  character(len=*), intent(in) :: fdesc
+  character(:), allocatable :: s
+  character(len=400) :: buf   ! 倍精度の最大値も f0.<小数の桁数> で入る長さ
+  character(len=32) :: fmt
+  fmt = '('//trim(fdesc)//')'
+  write(buf, fmt) x
+  if (index(buf, '*') > 0) then
+    fmt = '(f0'//fdesc(index(fdesc, '.'):len_trim(fdesc))//')'
+    write(buf, fmt) x
+  end if
+  s = trim(buf)
+end function ftoa_fit_r8
+
+pure function ftoa_fit_r4(x, fdesc) result(s)
+  real(real32), intent(in) :: x
+  character(len=*), intent(in) :: fdesc
+  character(:), allocatable :: s
+  character(len=400) :: buf
+  character(len=32) :: fmt
+  fmt = '('//trim(fdesc)//')'
+  write(buf, fmt) x
+  if (index(buf, '*') > 0) then
+    fmt = '(f0'//fdesc(index(fdesc, '.'):len_trim(fdesc))//')'
+    write(buf, fmt) x
+  end if
+  s = trim(buf)
+end function ftoa_fit_r4
 
 
 !----------------------------------------------------------------------

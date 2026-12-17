@@ -6,7 +6,7 @@
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力(param_<構成>.txt・data_prmap/)から描く。結果図は ./Run.sh の結果(result_<構成>/ の
-Log.txt・Pr*.txt・FILENUMBER.csv)を読む。理論(各ステップの降水強度の積算)・期待する Pr・時刻の文字列は
+Log.txt・Pr*.txt・FILENUMBER.csv と、long_rec の probes/・fluxes/・summary.csv)を読む。理論(各ステップの降水強度の積算)・期待する Pr・時刻の文字列は
 Check_prmap.py の関数(expected・rate・ctime)で計算する。
 """
 import os
@@ -401,11 +401,13 @@ def result():
 
 
 def result_time():
-    fig = F.plt.figure(figsize=(11.0, 4.2))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.75, 1.0], wspace=0.08)
+    fig = F.plt.figure(figsize=(11.0, 7.6))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.75, 1.0], height_ratios=[1.0, 0.62], wspace=0.08, hspace=0.32)
     ax = fig.add_subplot(gs[0, 0])
     tb = fig.add_subplot(gs[0, 1])
-    ax.set_title(T('(a) 行の時刻と書式の範囲(long_h・long_y)', '(a) Row times and format ranges (long_h, long_y)'))
+    tc = fig.add_subplot(gs[1, :])
+    ax.set_title(T('(a) 行の時刻と書式の範囲(long_h・long_y・long_rec)',
+                   '(a) Row times and format ranges (long_h, long_y, long_rec)'))
     zones = [(0, 1e3, 'hhh:mm:ss.ss'), (1e3, 1e6, 'hhhhhh:mm:ss'), (1e6, 1e9, 'hhhhhhhhh:mm'),
              (1e9, 1e12, 'hhhhhhhhhhhh')]
     XMAX = 1e11
@@ -413,29 +415,32 @@ def result_time():
         if k % 2:
             ax.axvspan(z0, z1, color=F.BAND, lw=0, zorder=0)
         xm = (max(z0, 3.0) * min(z1, XMAX)) ** 0.5
-        ax.text(xm, 4.45, fmt, fontsize=7.5, color=F.TEXT, ha='center', va='bottom', family=MONO)
+        ax.text(xm, 6.45, fmt, fontsize=7.5, color=F.TEXT, ha='center', va='bottom', family=MONO)
     T0 = 1.0          # t = 0 を描く位置(対数軸の左端)
     ylab, samples = {}, []
-    for base, tag, col in ((3.0, 'long_h', F.SERIES[0]), (1.0, 'long_y', F.SERIES[1])):
-        dt, dtd, tt = CK.LONG[tag]
+    for base, tag, col in ((5.0, 'long_h', F.SERIES[0]), (3.0, 'long_y', F.SERIES[1]),
+                           (1.0, 'long_rec', F.SERIES[2])):
+        (t0, dt, dtd, tt), _ = CK.LONG[tag]
         lines = [ln.rstrip('\n') for ln in open(os.path.join(HERE, 'result_%s' % tag, 'Log.txt'))
                  if len(ln.split()) > 1 and ln.split()[1].endswith('%')]
-        tl = np.arange(len(lines)) * dtd / 3600
-        fno = []
-        for ln in open(os.path.join(HERE, 'result_%s' % tag, 'FILENUMBER.csv')):
-            if not ln.startswith('#'):
-                q = ln.rstrip('\n').split(',')
-                fno.append((int(q[3]) * dt / 3600, q[1], q[2].strip()))
+        tl = (t0 + np.arange(len(lines)) * dtd) / 3600
+        fno = [(t0 + int(c[3]) * dt) / 3600 for c in CK.csv_rows(os.path.join(HERE, 'result_%s' % tag,
+                                                                               'FILENUMBER.csv'))]
+        wide = [c for c in CK.csv_rows(os.path.join(HERE, 'result_%s' % tag, 'FILENUMBER.csv')) if len(c[2]) > 15]
         ax.plot(np.maximum(tl, T0), np.full(tl.size, base + 0.35), '|', ms=8, mew=0.8, color=col)
-        xf = np.array([max(f[0], T0) for f in fno])
+        xf = np.maximum(np.array(fno), T0)
         ax.plot(xf, np.full(xf.size, base - 0.35), 's', ms=4, color=col, mfc='white', mew=1.0, ls='none')
         ylab[base + 0.35] = '%s Log.txt (%d)' % (tag, len(lines))
         ylab[base - 0.35] = '%s FILENUMBER.csv (%d)' % (tag, len(fno))
-        bad = [f for f in fno if '*' in f[2]]
-        if bad:
+        if wide:
+            # t(s) の列(f15.3)が幅 15 に収まらず、最小幅で書く行(1e11 s から。§160.5)
             x0 = 1e11 / 3600
-            F.rect(ax, x0, base - 0.62, 3e9 - x0, 0.54, 'none', ec=F.TEXT2, lw=0.6, zorder=1, hatch='////')
-            F.note(ax, x0 / 1.3, base - 0.35, T("t(s) の列は\n1e11 s から '***'", "t(s) column\n'***' from 1e11 s"),
+            F.rect(ax, x0, base - 0.62, 3e9 - x0, 0.54, 'none', ec=F.TEXT2, lw=0.6, zorder=1, ls='--')
+            F.note(ax, x0 / 1.3, base - 0.35, T('t(s) の列は 1e11 s から\n最小幅(c)', 't(s) column in the\nminimal width from 1e11 s (c)'),
+                   ha='right', va='center', fontsize=7)
+        if tag in CK.REC:
+            F.note(ax, tl[0] / 1.6, base, T('記録の t(min) と\nsummary.csv の時刻は\n最小幅(c)',
+                                             'record t(min) and\nsummary.csv times in\nthe minimal width (c)'),
                    ha='right', va='center', fontsize=7)
         # 書式が変わる前後の行(結果のファイルの先頭 12 文字)
         kinds = [len(s[:12].strip().split(':')) + (1 if '.' in s[:12] else 0) for s in lines]
@@ -446,7 +451,7 @@ def result_time():
         samples += [(tag, tl[i], lines[i][:12]) for i in sorted(pick)]
     ax.set_xscale('log')
     ax.set_xlim(0.5, XMAX)
-    ax.set_ylim(0.2, 4.9)
+    ax.set_ylim(0.2, 6.9)
     ax.set_yticks(list(ylab))
     ax.set_yticklabels(list(ylab.values()), family=MONO, fontsize=7.5)
     ax.set_xticks([T0] + [10.0 ** k for k in range(1, 12)])
@@ -457,7 +462,7 @@ def result_time():
     ax.plot([], [], '|', ms=8, mew=0.8, color=F.TEXT2, label=T('Log.txt の行', 'Log.txt rows'))
     ax.plot([], [], 's', ms=4, color=F.TEXT2, mfc='white', mew=1.0, ls='none',
             label=T('FILENUMBER.csv の行', 'FILENUMBER.csv rows'))
-    ax.legend(loc='center', fontsize=7, bbox_to_anchor=(0.47, 0.47))
+    ax.legend(loc='center', fontsize=7, bbox_to_anchor=(0.2, 0.17))
 
     # (b) 書式が変わる前後の Log.txt の行の先頭 12 文字(枠が 12 文字の幅)
     tb.set_title(T('(b) 書式が変わる前後の行(Log.txt の先頭 12 文字)', '(b) Rows around each change (first 12 characters)'))
@@ -471,12 +476,60 @@ def result_time():
     for j, (tag, th, s) in enumerate(samples):
         y = n - 1 - j
         tb.text(0.02, y, tag, fontsize=7.5, color=F.TEXT, va='center', family=MONO)
-        tb.text(0.42, y, '%d' % round(th), fontsize=7.5, color=F.TEXT, va='center',
-                ha='right', family=MONO)
+        tb.text(0.42, y, ('%d' % round(th)) if abs(th - round(th)) < 1e-9 else '%.2f' % th, fontsize=7.5,
+                color=F.TEXT, va='center', ha='right', family=MONO)
         tb.text(0.50, y, s.replace(' ', '\u2423'), fontsize=8, color=F.TEXT, va='center', family=MONO,
                 bbox=dict(fc='white', ec=F.TEXT2, lw=0.6, pad=1.5))
     F.note(tb, 0.02, -0.55, T('\u2423 は空白。どの行も 12 文字(Check_prmap.py の ctime と一致)',
                                '\u2423 is a blank; every row is 12 characters (matches ctime in Check_prmap.py)'),
+           va='top', fontsize=7)
+
+    # (c) 数値の時刻の列の文字列(結果のファイルから)。枠は書式の幅で、はみ出した文字は最小幅で広がった分
+    tc.set_title(T('(c) 数値の時刻の列(結果のファイルの文字列。枠は書式の幅、色の文字は幅に収まらず広げた分)',
+                   '(c) Numeric time columns (text from the result files; the box is the format width, '
+                   'colored characters are the widening)'))
+    tc.axis('off')
+    rd = lambda tag, f: CK.csv_rows(os.path.join(HERE, 'result_%s' % tag, f))   # noqa: E731
+    fy = rd('long_y', 'FILENUMBER.csv')
+    pr = rd('long_rec', CK.REC_FILES[0][0])[0]
+    fl = rd('long_rec', CK.REC_FILES[1][0])[0]
+    sm = [c for c in rd('long_rec', 'summary.csv') if c[0] == 'probe'][0]
+    cols = [('long_y', 'FILENUMBER.csv No. %s' % fy[0][0].strip(), 't(s)', 15, 3, fy[0][2]),
+            ('long_y', 'FILENUMBER.csv No. %s' % fy[1][0].strip(), 't(s)', 15, 3, fy[1][2]),
+            ('long_y', 'FILENUMBER.csv No. %s' % fy[12][0].strip(), 't(s)', 15, 3, fy[12][2]),
+            ('long_rec', T('probe0001.csv 1 行目', 'probe0001.csv row 1'), 't(hour)', 14, 5, pr[0]),
+            ('long_rec', T('probe0001.csv 1 行目', 'probe0001.csv row 1'), 't(min)', 14, 5, pr[1]),
+            ('long_rec', T('flux0001.csv 1 行目', 'flux0001.csv row 1'), 't(hour)', 13, 4, fl[0]),
+            ('long_rec', T('flux0001.csv 1 行目', 'flux0001.csv row 1'), 't(min)', 13, 4, fl[1]),
+            ('long_rec', T('summary.csv の probe', 'summary.csv probe'), 't(hour)', 11, 5, sm[2]),
+            ('long_rec', T('summary.csv の probe', 'summary.csv probe'), 't(min)', 14, 5, sm[3])]
+    n = len(cols)
+    XC = 52.0                     # 文字の枠の左端(1 文字 = 1)
+    tc.set_xlim(0, 100)
+    tc.set_ylim(-0.6, n + 0.5)
+    for x, ha, txt in ((0.5, 'left', T('構成', 'config')), (10.0, 'left', T('ファイル', 'file')),
+                       (35.0, 'left', T('列', 'column')), (43.0, 'left', T('書式', 'format')),
+                       (XC, 'left', T('文字列(1 文字 1 マス)', 'text (one cell per character)')),
+                       (75.0, 'left', T('幅(文字)', 'width (characters)'))):
+        tc.text(x, n, txt, fontsize=7.5, color=F.TEXT2, va='center', ha=ha)
+    for j, (tag, fn, cn, w, d, txt) in enumerate(cols):
+        y = n - 1 - j
+        tc.text(0.5, y, tag, fontsize=7.5, color=F.TEXT, va='center', family=MONO)
+        tc.text(10.0, y, fn, fontsize=7.5, color=F.TEXT, va='center', family=MONO)
+        tc.text(35.0, y, cn, fontsize=7.5, color=F.TEXT, va='center', family=MONO)
+        tc.text(43.0, y, 'f%d.%d' % (w, d), fontsize=7.5, color=F.TEXT, va='center', family=MONO)
+        F.rect(tc, XC, y - 0.36, w, 0.72, 'white', ec=F.TEXT2, lw=0.6, zorder=1)
+        for i, ch in enumerate(txt):
+            tc.text(XC + i + 0.5, y, '\u2423' if ch == ' ' else ch, fontsize=8, ha='center', va='center',
+                    family=MONO, color=F.TEXT if i < w else F.SERIES[1], zorder=2)
+        tc.text(75.0, y, ('%d' % len(txt)) + ('' if len(txt) <= w else
+                                               T('(最小幅。小数 %d 桁)' % d, ' (minimal width; %d decimals)' % d)),
+                fontsize=7.5, color=F.TEXT, va='center')
+    F.note(tc, 0.5, -0.65, T('\u2423 は空白。幅に収まる値は書式の幅のまま(右寄せ)、収まらない値は同じ小数の桁数の'
+                              '最小幅(Check_prmap.py の項目 7・8 と一致。§160.5)。ダム・カルバートの CSV は測線と同じ f13.4',
+                              '\u2423 is a blank. A value that fits keeps the format width (right-justified); one that '
+                              'does not is written in the minimal width with the same decimals (items 7 and 8 of '
+                              'Check_prmap.py; §160.5). The dam and culvert CSV files use f13.4 like the transect'),
            va='top', fontsize=7)
     F.save(fig, 'result_time.webp')
 

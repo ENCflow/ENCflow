@@ -3,11 +3,11 @@
 #   ./Run_MPI.sh [N](既定 2)
 # 水路・箱とも流れが j 方向の帯界面を横切る。逐次の Run.sh の後に実行すると、save_*/ の
 # state.dat・geomorph_rockinc.dat を save_*_serial/ と比べる
-export MPIRUN_OPTS=${MPIRUN_OPTS:---bind-to none}
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 export ENCFLOW_EXPECT_NP="$NP"
 
 cfgs="db1 db1_dtg db3_cmin db3_vstop db2 db8"

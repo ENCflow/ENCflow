@@ -92,6 +92,13 @@ and time acceleration** to cover geomorphic time.
   representative year (t_cycle_c in &list_sysparam) × gl_morfac ×
   restart chaining (the same recipe as long-term landform change; see
   the [sediment and landform change chapter](geomorph.md)).
+- **Keep the geomorphic time advanced by one update (dt_glacier_c ×
+  gl_morfac) at about one year or less.** With longer updates, the flow
+  of a single update stretches the ice far downstream at once before it
+  melts (a trial run with 23 years showed this error, and it disappeared
+  at 0.2 years; this guideline comes from our own trial runs and depends
+  on the terrain and the climate). The example
+  [glacier_valley](../../../examples/glacier_valley/en/README.md) uses 0.19 years.
 
 ## Mass balance (accumulation and ablation)
 
@@ -198,6 +205,12 @@ the avalanche redistribution sends ice to sea cells. Tidewater glaciers
 that flow into the sea and calve are out of scope; where a glacier reaches
 the coast, its terminus stops at the shoreline and the ice thickens until
 melt balances the inflow ([Tide](tide.md)).
+
+Ice cannot leave the computational domain (the domain edge is a wall for
+the ice). Choose a domain and a climate in which the glacier terminus
+stops inside the domain. If the climate lets the terminus reach the edge,
+ice piles up there; in a trial run the whole domain became an ice sheet
+in 1,200 years.
 
 **Outputs for this section**: the effect of flow is the spreading of `Hi0001...` (extending down the valley). "SIA subcycles total" is printed at the end; an extreme count is a hint to revisit gl_afl and gl_morfac ([Output and monitoring](#output-and-monitoring)).
 

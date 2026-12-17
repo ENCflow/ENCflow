@@ -20,7 +20,7 @@ submodule (m_boundary) m_boundary_structure
                          par_allreduce_sumr, par_allreduce_maxi, par_sum_rows
   use m_gwflow_conduit, only : t_gwcond, gwflow_conduit_ready, gwflow_conduit_head_of, &
                                gwflow_conduit_cap_of
-  use m_util, only : itoa, rtoa, es_out
+  use m_util, only : itoa, rtoa, es_out, ftoa_fit
   use m_state, only : wfr_of
   use m_sysdep_util, only : sysdep_mkdir
   use m_fileio, only : fileio_read_matrix
@@ -2288,8 +2288,9 @@ module subroutine m_boundary_dam_record(b, p, s)
     if (b%struct(ist)%kind /= e_struct_dam) cycle
     un = b%struct(ist)%un
     if (un == 0) cycle           ! 0 = 未開設(newunit は負値を返す)
-    write(un, '(f13.4,",",f13.4,",",f13.4,",",es15.7,4(",",f13.4))') &
-          s%t / 3600, s%t / 60, b%struct(ist)%dh, es_out(b%struct(ist)%dv), &
+    ! 時刻の 2 列は、幅に収まらないとても長い時刻では最小幅で全桁を書く(ftoa_fit。§160.5)
+    write(un, '(a,",",a,",",f13.4,",",es15.7,4(",",f13.4))') &
+          ftoa_fit(s%t / 3600, 'f13.4'), ftoa_fit(s%t / 60, 'f13.4'), b%struct(ist)%dh, es_out(b%struct(ist)%dv), &
           b%struct(ist)%dqin, b%struct(ist)%dqout, b%struct(ist)%dqsp, &
           b%struct(ist)%dqgw
   end do
@@ -2329,9 +2330,10 @@ module subroutine m_boundary_struct_record(b, p, s)
       qm = real((b%struct(ist)%vsum - b%struct(ist)%vrec) / dtr)
     end if
     if (is_root .and. b%struct(ist)%un /= 0) then
-      ! es_out: 指数が 3 桁になる微小値(|x| < 1e-99)を 0 にして CSV の書式を保つ
-      write(b%struct(ist)%un, '(f13.4,",",f13.4,5(",",es15.7))') &
-            s%t / 3600, s%t / 60, es_out(qm), es_out(real(b%struct(ist)%vsum)), &
+      ! es_out: 指数が 3 桁になる微小値(|x| < 1e-99)を 0 にして CSV の書式を保つ。時刻の 2 列は、
+      ! 幅に収まらないとても長い時刻では最小幅で全桁を書く(ftoa_fit。§160.5)
+      write(b%struct(ist)%un, '(a,",",a,5(",",es15.7))') &
+            ftoa_fit(s%t / 3600, 'f13.4'), ftoa_fit(s%t / 60, 'f13.4'), es_out(qm), es_out(real(b%struct(ist)%vsum)), &
             es_out(b%struct(ist)%q), es_out(b%struct(ist)%refu), es_out(b%struct(ist)%refd)
     end if
     b%struct(ist)%vrec = b%struct(ist)%vsum

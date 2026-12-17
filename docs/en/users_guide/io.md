@@ -18,6 +18,7 @@ results are written and the file names is summarised in the first section.
 - [Output file scheme](#output-file-scheme)
 - [How state variables are written](#how-state-variables-are-written)
 - [Screen and log display columns (f_disp_\*)](#screen-and-log-display-columns-f_disp_)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## Adjusting directories and file names
 
@@ -115,6 +116,22 @@ Real fields are written as `f12.4` (four decimal places) in text and as
 float32 in bil / GeoTIFF. Values in different formats, or the internal
 real values, therefore need not agree bit for bit. Integer fields are
 written as integers.
+
+Real-valued text rasters put each value in a field of 12 characters with
+no separating space. A value of 1×10⁶ or more (−1×10⁵ or less if
+negative) uses up the field and runs into its neighbour, so the values
+cannot be read apart. A value of 1×10⁷ or more (−1×10⁶ or less) does not
+fit the field and is filled with `*`. For example, the time-of-maximum
+maps (Ht9999, Qt9999, Dt9999, Swit9999) are minutes from the time origin
+t = 0, so they reach this size once the time including `t0` exceeds about
+1.9 years (1×10⁶ minutes). The cumulative discharge (Qc) also grows large
+in long runs and where much water flows. For runs that write such values,
+output bil (`f_output_mode` = 2) or GeoTIFF (4) (to write text as well,
+use 3 or 5 and take the values from bil or GeoTIFF). GeoTIFF cannot be
+written without a georeference (the run stops at start-up), so use bil for
+runs without a georeference. bil and GeoTIFF are float32, so they do not
+overflow, but they keep about 7 significant decimal digits (for example,
+a time of 1×10⁸ minutes (about 190 years) is in steps of about 8 minutes).
 
 With an active georeference, bil gets a `.hdr` describing location,
 resolution and pixel type. GeoTIFF output requires an active georeference
@@ -234,7 +251,17 @@ The time in the second column of `FILENUMBER.csv` and at the start of each line 
 12 characters wide. Below 1000 hours it is hours:minutes:seconds.hundredths (`hhh:mm:ss.ss`); from 1000 to below 1 million
 hours it is hours:minutes:seconds in the same width (`hhhhhh:mm:ss`); from 1 million to below 1 billion hours it is
 hours:minutes (`hhhhhhhhh:mm`); beyond that, hours only. It does not overflow in long runs and the column positions do not
-change. Read times for calculations from the `t(s)` column (the `t(s)` column overflows from 1×10¹¹ s, about 3170 years).
+change. Read times for calculations from the `t(s)` column.
+
+The numeric time columns (`t(s)` of `FILENUMBER.csv`, `t(hour)` and `t(min)` of the probe, transect and dam CSV files and
+of the discharge ledgers of structures, and `t(hour)` and `t(min)` of `summary.csv`) are written with a fixed width and
+number of decimals (`t(s)` with width 15 and 3 decimals). When a very long time does not fit the width (`t(s)` from
+1×10¹¹ s, about 3170 years; the `t(min)` of the records from 1×10⁸ minutes, about 190 years; the `t(hour)` of
+`summary.csv` from 1×10⁵ hours, about 11.4 years), it is written wider with the same number of decimals. Only those rows
+change the column width, so read these CSV files by splitting at the commas, not by character positions. The time column
+of the other CSV files (water quality, evapotranspiration and others) is in seconds with 2 decimals in the minimal width.
+The differences of the time strings and the numeric time columns from earlier versions are in
+[the table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions).
 
 Points / transects configured in `fn_record` create time series such as
 `probes/probe0001.csv` / `fluxes/flux0001.csv`. Their 4-digit numbers are
@@ -371,7 +398,7 @@ come from `FILENUMBER.csv`.
 | Quantity | How | File (flag) | Computation / notes |
 |---|---|---|---|
 | Inundation depth | flag (default on) | H (f_out_h) | depth on the pore-area basis (m); on channel-width and building cells the in-channel / outside-building value (cell average = H × A0000) |
-| Maximum depth and its time | flag (H9999 default on) | H9999 (f_out_hmax), Ht9999 (f_out_hmaxt) | Ht9999 in minutes from the start |
+| Maximum depth and its time | flag (H9999 default on) | H9999 (f_out_hmax), Ht9999 (f_out_hmaxt) | Ht9999 in minutes from the time origin t = 0 (including `t0`; from the start when `t0` = 0) |
 | Water level (elevation) | flag or computed | E (f_out_e) | E = Z + H, with Z from Z0000 (or the Z of the same time under morphodynamics) |
 | Flow speed | flag or computed | V (f_out_vv), components u / v (f_out_u / v) | V = √(u² + v²) |
 | Unit-width discharge | flag or computed | Q (f_out_qq), components m / n (f_out_m / n) | Q = √(m² + n²); Q ≈ H × V |
@@ -410,3 +437,18 @@ displayed; the columns of field maxima are selectable: `f_disp_h`
 `f_disp_debug = 1` displays the S column with all significant digits
 (for balance debugging and regression tests). For how to read the
 columns, see [Tutorial Step 1](../../../tutorials/wave/en/README.md#running).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the output formats are listed (newest first). The development record
+(developer.md) is in Japanese. The changes to the time columns of the measurement and structure CSV files are in the
+tables of [Measurement](record.md#changes-that-altered-results-for-comparing-with-earlier-versions) and
+[Hydraulics of structures and boundaries](hydraulics.md#8-changes-that-altered-results-for-comparing-with-earlier-versions).
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-17 | The `t(s)` of `FILENUMBER.csv` is written wider with 3 decimals when it does not fit the width of 15 ([Output file scheme](#output-file-scheme)) | `FILENUMBER.csv` of times of 1×10¹¹ s (about 3170 years) or more. Before, `t(s)` was `***************`. The output of times that fit the width does not change | §160.5 |
+| 2026-12-02 | The time string in `Log.txt`, on the screen and in the second column of `FILENUMBER.csv` is written in other formats of the same width of 12 characters from 1000 hours (`hhhhhh:mm:ss`, `hhhhhhhhh:mm`, hours only) ([Output file scheme](#output-file-scheme)) | `Log.txt`, the screen and `FILENUMBER.csv` of times of 1000 hours or more. Before, the hours field was `***` from 1000 hours (`***:00:00.00`), and from about 68 years the minutes and seconds fields were `**` too. The output below 1000 hours does not change | §160 |
+
+The § numbers of the development record are sections of docs/developer.md.

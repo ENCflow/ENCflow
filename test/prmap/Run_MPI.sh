@@ -6,9 +6,10 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 export ENCFLOW_EXPECT_NP="$NP"
-tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr long_h long_y"
+tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr long_h long_y long_rec"
 for tag in $tags; do
     rm -rf result_$tag
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$tag.txt > Screen_$tag.log 2>&1 \
@@ -20,7 +21,12 @@ for tag in p3_save p3_restart; do
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
-python3 "$sdir/Check_prmap.py" $tags restart || exit 1
+# 総ステップ数 (tt − t0) / dt が既定の整数の上限を超える設定は、開始時に止まる(developer.md §160.6)
+rm -rf result_long_steps
+if mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_long_steps.txt > Screen_long_steps.log 2>&1; then
+    echo "ERROR: param_long_steps should stop at start-up (see Screen_long_steps.log)" >&2; exit 1
+fi
+python3 "$sdir/Check_prmap.py" $tags restart long_steps || exit 1
 
 if [ -d result_serial ]; then
     for tag in $tags p3_restart; do

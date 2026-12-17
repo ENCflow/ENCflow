@@ -4,7 +4,6 @@
 # 逐次 reference との比較は ULP=0(CLAUDE.md 検証規律)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
-export MPIRUN_OPTS="--bind-to none"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_kdpart closure: result/wq.csv"

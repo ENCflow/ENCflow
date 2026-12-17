@@ -258,11 +258,12 @@ $`S_3 \subseteq S_4`$ (the saturated extent is set by lateral flow).
 
 **7. Restart round trip** (R0 vs R1 → R2). The saved-state files (for `save_info.txt`, without the line with the save date)
 must be byte-identical, and so must the distribution outputs at common times (except number 9999, the statistics of the run
-maximum). In Log.txt, the storage columns (S_surf, S_grnd, S_total) must agree as strings in all common rows, and the other
-columns except Runge from the second common row (ex_flux in the first common row covers an interval of a different length).
+maximum). In Log.txt, the storage columns (S_surf, S_grnd, S_total) must agree as strings in all common rows, and all
+columns from the second common row (the interval statistics in the first common row, Runge, ex_flux and the maxima, cover an
+interval of a different length).
 
 There is no comparison with a reference. The exit code of `Run.sh` is the pass or fail of items 1–7. `Run_MPI.sh N` runs the
-same checks on N ranks and compares the distribution outputs (`*.bil`) and Log.txt (without the Runge column) of cases 1–5 and
+same checks on N ranks and compares the distribution outputs (`*.bil`) and Log.txt of cases 1–5 and
 R0 byte by byte with np = 1 of the same binary.
 
 ## Results

@@ -47,7 +47,9 @@ related checks and examples.
 - [Nesting (multi-level grids)](users_guide/nest.md) (fn_nest, &list_nest) — child grids solved inside a parent grid in the same run (multi-level, two-way, Flather radiation, non-hydrostatic band) <details><summary>Explanations (1)</summary>
   - [Nesting explained](users_guide/nest_models.md) — time interpolation, boundary-band methods, non-hydrostatic child grids, Flather radiation, the sponge, child-to-parent replacement and the conservation correction
   </details>
-- [Parallel execution](users_guide/parallel.md) — OpenMP, MPI, reproducibility of results, real-number precision
+- [Parallel execution](users_guide/parallel.md) — OpenMP, MPI, reproducibility of results, real-number precision <details><summary>Explanations (1)</summary>
+  - [Ranks, threads and core binding](users_guide/parallel_run.md) — the rule for ranks × threads and cores, the default thread count and core binding, the slowdown from too many threads, telling the causes apart from the symptoms, example settings
+  </details>
 - [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**

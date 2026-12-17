@@ -230,7 +230,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 reference は持たず、合否は `Check_gwbank.py` の検定で決まります(Run.sh の終了コード)。`Run_MPI.sh` は同じ検定に加え、
-同じバイナリの np = 1 と分布出力(Hg*.bil)・Log.txt(Runge 列を除く)をバイト比較します(帯の境が河岸貯留の地下水の
+同じバイナリの np = 1 と分布出力(Hg*.bil)・Log.txt をバイト比較します(帯の境が河岸貯留の地下水の
 流れを横切る)。毎 push の CI で逐次と MPI(np = 2)を回します。`Check_gwbank.py` は CI のランナーで回すので、標準ライブラリ
 だけで書いています。
 

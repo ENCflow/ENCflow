@@ -311,7 +311,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 合否は、構成 1 の Log.txt と reference の比較(回帰)と `Check_gwbed.py` の 5 つの検定で決まります(Run.sh の終了コード)。
 `Run_MPI.sh` は構成 1 を MPI で回して同じ逐次の reference と比べ(ULP = 0)、構成 4・5 を同じランク数で回して検定し、
-同じバイナリの np = 1 と Log.txt(Runge 列を除く)をバイト比較します(構成 2・3 は回しません)。毎 push の CI で逐次と
+同じバイナリの np = 1 と Log.txt をバイト比較します(構成 2・3 は回しません)。毎 push の CI で逐次と
 MPI(np = 2)を回します。
 
 | ファイル | 内容 |

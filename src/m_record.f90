@@ -37,7 +37,7 @@ module m_record
   use iso_fortran_env, only : real64
   use m_state, only : t_state
   use m_parallel, only : is_root
-  use m_util, only : itoa
+  use m_util, only : itoa, ftoa_fit
   use m_sysdep_util, only : sysdep_mkdir
   use list_record, only : t_list_record, list_record_read
   use m_parallel, only : is_root, par_info, par_abort, dcp, par_reduce_points
@@ -61,7 +61,7 @@ module m_record
                                            !   なければ南西端原点。セル番号指定はセル中心。§163)
     integer :: ixy(1:2)                    ! 測点のセルの座標
     real :: z                              ! 測点の標高
-    real :: tp                             ! 最大流量の発生時刻(s)
+    real :: tp                             ! 最大流量の発生時刻(分。s%t / 60)
     real :: qmax                           ! 最大流量
     real :: hmax                           ! 最大流量のときの水深
     integer :: un                          ! 出力ファイルの装置番号
@@ -100,7 +100,7 @@ module m_record
     integer :: mode = 0                    ! 0: セル番号指定(DDA), 1: 実座標指定(線分積算)
     real :: am(1:ncellmax)                 ! mode=1: セル k の m の係数 (m)
     real :: an(1:ncellmax)                 ! mode=1: セル k の n の係数 (m)
-    real :: tp                             ! 最大流量の発生時刻(s)
+    real :: tp                             ! 最大流量の発生時刻(分。s%t / 60)
     real(real64) :: lcum = 0.0_real64      ! 累積負荷 (kg。wq 有効時のみ更新。§30)
     real :: qmax                           ! 最大流量
     real :: hmax                           ! 最大流量のときの水深
@@ -191,7 +191,7 @@ subroutine set_probe
   real :: x, y
   real :: xi, yi
   logical :: absol
-  character(len=80) :: fn_pb
+  character(:), allocatable :: fn_pb
   character(len=4) :: cun
   character(len=1024) :: msg
 
@@ -272,15 +272,15 @@ end subroutine
 !
 !---------------------------------------------------------------------
 subroutine set_flux
-  ! DDA 階段面方式(t_flux のコメントと §24 参照)。
-  ! 測線はセル番号指定(flxytype=0)のみ。実座標指定(flxytype=1)は
-  ! 廃止(斜め測線で重み求積が不安定だった旧方式の仕様。検出して停止)
+  ! セル番号指定(flxytype=0)は DDA 階段面方式(t_flux のコメントと §24 参照)。
+  ! 実座標指定(flxytype=1)はセル内線分成分の積算方式(set_flux_segment。§36。
+  ! 斜め測線で重み求積が不安定だった旧方式の実座標指定は廃止した)。0・1 以外は停止
   integer :: nfl, un
   integer :: i, ix0, iy0, ix1, iy1
   real :: x0, y0, x1, y1
   integer :: adx, ady, sd, ncell, nris, k, ix, iy, ish
   real :: t, ext
-  character(len=80) :: fn_fl
+  character(:), allocatable :: fn_fl
   character(len=4) :: cun
   character(len=1024) :: msg
 
@@ -758,9 +758,10 @@ subroutine m_record_probe(r, p, s)
       ffmt = "f14.5"
     !end if
     afmt = "("//trim(ffmt)//")"
-    write(un, afmt, advance='no') s%t / 3600
+    ! 時刻の 2 列は、幅に収まらないとても長い時刻では最小幅で全桁を書く(ftoa_fit。§160.5)
+    write(un, '(a)', advance='no') ftoa_fit(s%t / 3600, ffmt)
     write(un, '(a)', advance='no') ","
-    write(un, afmt, advance='no') s%t / 60
+    write(un, '(a)', advance='no') ftoa_fit(s%t / 60, ffmt)
     write(un, '(a)', advance='no') ","
     write(un, afmt, advance='no') wk(iw_z,ipb)
     write(un, '(a)', advance='no') ","
@@ -914,9 +915,10 @@ subroutine m_record_flux(r, p, s)
 
     ffmt = "f13.4"
     afmt = "("//trim(ffmt)//")"
-    write(un, afmt, advance='no') s%t / 3600
+    ! 時刻の 2 列は、幅に収まらないとても長い時刻では最小幅で全桁を書く(ftoa_fit。§160.5)
+    write(un, '(a)', advance='no') ftoa_fit(s%t / 3600, ffmt)
     write(un, '(a)', advance='no') ","
-    write(un, afmt, advance='no') s%t / 60
+    write(un, '(a)', advance='no') ftoa_fit(s%t / 60, ffmt)
     write(un, '(a)', advance='no') ","
     write(un, afmt, advance='no') q
     write(un, '(a)', advance='no') ","
@@ -1023,7 +1025,7 @@ subroutine m_record_summary(r, p)
   type(t_sysparam), intent(in) :: p
   integer :: un
   integer :: i
-  character(len=80) :: fn_smry
+  character(:), allocatable :: fn_smry
 
   if (.not. is_root) return
 
@@ -1033,14 +1035,14 @@ subroutine m_record_summary(r, p)
   open(newunit=un, file=trim(fn_smry), status='replace')
   write(un, '("# type, No., t(hour), t(min), Qmax(m3/s), Hmax(m), ixR, iyR, ixL, iyL")')
   do i = 1, r%npb
-    write(un, '(a,i5,a,f11.5,a,f14.5,a,f14.5,a,f12.5,a,i7,a,i7)') &
-            "probe,", i, ",", r%probe(i)%tp / 60.0, ",", r%probe(i)%tp, ",", &
+    write(un, '(a,i5,a,a,a,a,a,f14.5,a,f12.5,a,i7,a,i7)') &
+            "probe,", i, ",", ftoa_fit(r%probe(i)%tp / 60.0, 'f11.5'), ",", ftoa_fit(r%probe(i)%tp, 'f14.5'), ",", &
             r%probe(i)%qmax, ",", r%probe(i)%hmax, ",", &
             r%probe(i)%ixy(1), ",", r%probe(i)%ixy(2)
   end do
   do i = 1, r%nfl
-    write(un, '(a,i5,a,f11.5,a,f14.5,a,f14.5,a,f12.5,a,i7,a,i7,a,i7,a,i7)') &
-            "flux,", i, ",", r%flux(i)%tp / 60.0, ",", r%flux(i)%tp, ",", &
+    write(un, '(a,i5,a,a,a,a,a,f14.5,a,f12.5,a,i7,a,i7,a,i7,a,i7)') &
+            "flux,", i, ",", ftoa_fit(r%flux(i)%tp / 60.0, 'f11.5'), ",", ftoa_fit(r%flux(i)%tp, 'f14.5'), ",", &
             r%flux(i)%qmax, ",", r%flux(i)%hmax, ",", &
             r%flux(i)%ixy0(1), ",", r%flux(i)%ixy0(2), ",", &
             r%flux(i)%ixy0(3), ",", r%flux(i)%ixy0(4)

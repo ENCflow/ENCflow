@@ -971,6 +971,9 @@ Structures themselves are not written as fields.
     outlet side (reverse flow through a culvert is negative).
   - The first line (the start time) is 0. A restarted run writes the ledger
     again from the restart time (and `V` counts from the restart time).
+- The `t(hour)` and `t(min)` of the dam CSV files and of the discharge ledgers are written wider with 4 decimals when a
+  very long time does not fit the width of 13 ([Input and output formats](io.md#output-file-scheme); differences from
+  earlier versions in [the table of the supplement](hydraulics.md#8-changes-that-altered-results-for-comparing-with-earlier-versions)).
 - Pumps draining out of the domain and fixed-level lakes remove water from
   the system, so S in Log.txt decreases; transfers inside the domain leave S
   unchanged.

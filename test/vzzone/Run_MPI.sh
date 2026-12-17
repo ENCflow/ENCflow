@@ -6,7 +6,6 @@
 # (全ランク同時の par_stop)、保存 → 再開、区画の基底流(param_bflow.txt)も MPI で確かめる。
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt vz_zone.csv vz_column.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
@@ -14,6 +13,7 @@ python3 Check_vzzone.py base result || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 # vz_zone.csv・vz_column.csv の並列数不変性: 同じバイナリの np=1 とバイト比較する
 # (同一ホスト・同一バイナリなので CPU 差の影響を受けない厳密な検査。

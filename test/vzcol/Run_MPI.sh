@@ -6,7 +6,6 @@
 # 行部分和の決定的総和(par_sum_rows)を通るので、MPI でも厳密モードと一致する
 # ことを確かめる。行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
-export MPIRUN_OPTS="--bind-to none"
 export FILES=${FILES:-"Log.txt vz_zone.csv vz_column.csv"}
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
@@ -14,6 +13,7 @@ python3 Check_vzcol.py base result || exit 1
 
 np=2
 for a in "$@"; do case $a in -u) ;; *) np=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$np"
 
 # vz_zone.csv・vz_column.csv の並列数不変性: 同じバイナリの np=1 とバイト比較する
 # (同一ホスト・同一バイナリなので CPU 差の影響を受けない厳密な検査。

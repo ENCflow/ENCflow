@@ -283,13 +283,15 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
   s%n_runge = s%n_valcells * 4
   ierror = ierror + 0
 
-        ! shared の Mm・Nm・QF は連続式のループの作業変数で、本来は private に載せるもの(既知の漏れ。
-        ! 凍結中のため直していない)。ITER は領域の中の代入を全スレッドが実行する。default(none) の
-        ! 変換では、いまの共有をそのまま shared に書いた(developer.md §164.3・§168.2、handoff 00bl)
+        ! 流量配分の反復回数と過剰流束の数の初期化は、並列領域の外で 1 回だけ行う(領域の中で全スレッドが
+        ! 書くと規格の上で競合。連続式のループの作業変数 Mm・Nm・QF は private。developer.md §164.5)
+        ITER=10 ! 緩和係数
+        !ITER=0 ! 緩和係数
+        s%n_exfluxes = 0
         !$omp parallel &
         !$omp   default(none) shared(s, ITER, j1, j2, I1, I2, M, M0, N, N0, X, M1, D, DD, GV, CM, DV, &
         !$omp                        f_advection_upwind, DX, DY, f_advection_term, f_pressure_term, H, GG, DN, BB, KK, &
-        !$omp                        CD, DT, A, R, N1, OUTD_, Mm, Nm, QF)
+        !$omp                        CD, DT, A, R, N1, OUTD_)
 !===== 流量の計算(運動方程式) ==========================================
 !      時間計算->4段階Runge-Kutta(Jameson-Baker)
 !      時間項->前進差分
@@ -550,9 +552,6 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
         ENDDO !Lループの終わり
 !===== ルンゲクッタ終了 ================================================
 !===== 流量配分 ========================================================
-        s%n_exfluxes = 0
-        ITER=10 ! 緩和係数
-        !ITER=0 ! 緩和係数
         DO L=1,ITER
           !$omp do private(OUTMN)
           DO J=J1,J2
@@ -598,7 +597,7 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
 !===== 流量配分終了 ====================================================
 !===== EQ. OF CONTINUITY [ 連続方程式 ] ================================
 ! 浸水深推定
-        !$omp do
+        !$omp do private(Mm, Nm, QF)
         DO J=J1,J2
         DO I=I1(J),I2(J)
           IF(X(I,J).EQ.0)THEN

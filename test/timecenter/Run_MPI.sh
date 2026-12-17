@@ -8,7 +8,6 @@
 sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_init.py" || exit 1
 export FILES="Log.txt probes/probe0001.csv probes/probe0002.csv probes/probe0003.csv probes/probe0004.csv probes/probe0005.csv probes/probe0006.csv"
-export MPIRUN_OPTS="--bind-to none"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 echo "Check_timecenter: dam"
@@ -16,6 +15,7 @@ python3 Check_timecenter.py dam result || exit 1
 
 NP=2
 for a in "$@"; do case "$a" in [0-9]*) NP=$a ;; esac; done
+. "$sdir/../Scripts/mpi_env.sh" "$NP"
 
 # 設定の文字列置換で派生の設定を作る: variant <出力> <置換元> <置換先> [...](元は VARIANT_SRC。既定 param.txt)
 variant() {
@@ -42,15 +42,12 @@ same() {   # same <N ランクのファイル> <1 ランクのファイル>
     fi
 }
 
-# 構成 dam: N ランクと 1 ランクのバイト比較(Log.txt は Runge 列を除く)
+# 構成 dam: N ランクと 1 ランクのバイト比較
 if [ "$NP" != 1 ]; then
     rm -rf result_np1
     variant wrk_param_np1.txt "dir_result = 'result'" "dir_result = 'result_np1'" || exit 1
     run 1 wrk_param_np1.txt Screen_np1.log
-    cmp -s <(awk '{$4 = ""; print}' result/Log.txt) <(awk '{$4 = ""; print}' result_np1/Log.txt) \
-        || { echo "FAIL: result/Log.txt differs between np=$NP and np=1" >&2; exit 1; }
-    echo "  ok   result/Log.txt identical between np=$NP and np=1"
-    for f in H9998.bil u9998.bil v9998.bil H9999.bil probes/probe0003.csv probes/probe0005.csv; do
+    for f in Log.txt H9998.bil u9998.bil v9998.bil H9999.bil probes/probe0003.csv probes/probe0005.csv; do
         same "result/$f" "result_np1/$f"
     done
     rm -rf result_np1

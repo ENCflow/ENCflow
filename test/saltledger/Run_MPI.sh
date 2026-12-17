@@ -9,6 +9,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 cases="sea sea2d evap pump0 pump1 pump2 xfer exin exingv lockgv lockwf exout gwsea"
 

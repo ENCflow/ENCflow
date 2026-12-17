@@ -19,6 +19,7 @@ need it can be overlaid. All time-related parameters are in
 - [Cyclic forcing (for long-term runs)](#cyclic-forcing-for-long-term-runs)
 - [Time compression (long-term water and salt balances)](#time-compression-long-term-water-and-salt-balances)
 - [Tests and examples](#tests-and-examples)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## Time axis and time step
 
@@ -37,6 +38,15 @@ when the duration is not a multiple of dt. For example,
 Distinguish the requested end time from the final step when preparing
 inputs. An error can terminate the run earlier. The screen/log time
 column displays this simulation time.
+
+The step number `it` is counted in the default integer, so the total
+step count has a limit. A setting whose `(tt − t0)/dt` is 2³¹ − 1
+(2147483647, about 2.15 billion) or more stops with an error at start-up.
+Use a larger dt or a shorter period. A restart that uses the saved state
+as an initial condition on a new time axis (`f_state_restore=2`;
+[Time on restart](#time-on-restart)) counts the step number again from 0,
+so a long run can be run in parts (the result does not exactly match an
+uninterrupted run).
 
 The time step dt governs the stability and accuracy of the
 computation. The guide is the Cn_max column (Courant number) on the
@@ -91,6 +101,16 @@ et_* is first replaced by tt). **The interval is anchored to multiples
 of the step index; it is not restarted at the window's beginning.**
 For example, `dt=1, dt_recrd=3, st_recrd=5, et_recrd=16` records regularly
 at `it=6,9,12,15`.
+
+When I, L or U converted from seconds is the limit of the default
+integer, 2³¹ − 1, or more, it is set to the limit. The total step count
+does not exceed the limit ([Time axis and time step](#time-axis-and-time-step)),
+so a limited interval or window start acts as a setting as long as the
+run or longer, and a limited window end as a setting at the end of the
+run or later. For example, even in a run whose t0 is large and whose
+`tt/dt` exceeds the limit, a window with the default end of −1 stays open
+until the end of the run. The differences from earlier versions are in
+[the table at the end](#changes-that-altered-results-for-comparing-with-earlier-versions).
 
 The conversion of `st_*` and `et_*` does not subtract t0. In the current
 implementation, explicit non-negative window settings correspond to
@@ -234,6 +254,19 @@ our own arrangement of how to use the model, and it applies only within the prem
 
 - [test/wave](../../../test/wave/en/README.md): a minimal setup specifying the time step, end time and spatial-output interval.
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `restart` configuration compares save/resume on the same time axis with an uninterrupted run.
+- [test/prmap](../../../test/prmap/en/README.md): the long-time configurations (long_*) check the conversion of the output windows into steps and the stop of a setting whose total step count exceeds the limit.
 - [examples/List_samples/en/list_sysparam.txt](../../../examples/List_samples/en/list_sysparam.txt): annotated settings for time, output intervals, calendar and periodic forcing.
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md), [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): examples that compute decades of water and salt balance with time compression (including comparisons of the compression factor).
 - [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): an example that chains a real-time stage (flooding by a tsunami and drainage) and time-compressed stages (the groundwater before it and the recovery of the aquifer after it) by restart (`f_state_restore = 2`).
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the handling of the time settings are listed (newest first). The development
+record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-17 | When an interval or window converted from seconds into steps is the limit of the default integer, 2³¹ − 1, or more, it is set to the limit. A setting whose total step count `(tt − t0)/dt` is the limit or more stops at start-up ([Display and output intervals](#display-and-output-intervals), [Time axis and time step](#time-axis-and-time-step)) | The screen and log display, regular field output and measurement records of runs in which any of `dt_*/dt`, `st_*/dt` and `et_*/dt` (the default et is tt) is about 2.15 billion or more. Before, the conversion overflowed and was treated as 1 step: the window end became step 1 (no regular field output or records after it), the interval became every step, and the window start became step 1. A setting whose total step count overflowed finished normally without computing a single step. The results of settings that do not overflow do not change | §160.6 |
+
+The § numbers of the development record are sections of docs/developer.md.

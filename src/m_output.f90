@@ -5,6 +5,7 @@ module m_output
   use m_swflow_enc, only : chn       ! 河道平面積率 wfrac(読み取り専用。実効面積率 A0000)
   use m_fileio, only : fileio_write_matrix, fileio_write_window, e_fmt_txt, e_fmt_bil, e_fmt_gtif
   use m_georef, only : georef_write_hdr, e_pix_float, e_pix_int
+  use m_util, only : ftoa_fit
   use m_parallel
 
   implicit none
@@ -48,7 +49,7 @@ subroutine output_init(o, p, g)
   type(t_output), intent(inout) :: o
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  character(len=256) :: fname
+  character(:), allocatable :: fname
 
   ! 出力集約バッファの確保(rank0 のみ。窓形 (ish:ieh, jw1:jw2)。全ランクの帯が
   ! 窓を覆うので全要素が gather で埋まる。窓外は書き出し時に p%out_fill で
@@ -251,7 +252,8 @@ subroutine output_state(o, p, g, s, k)
       if (allocated(s%wvkb)) call output_matrix(o, p, g, "Wkb", s%wvkb, k)
     end if
   end if
-  if (is_root) write(o%un_fnolist, '(i5,a,a,a,f15.3,a,i10)') k, ",", s%ctime, ",", s%t, ",", s%it
+  ! t(s) は幅 15 で書き、収まらないとても長い時刻は小数 3 桁の最小幅で書く(ftoa_fit。§160.5)
+  if (is_root) write(o%un_fnolist, '(i5,a,a,a,a,a,i10)') k, ",", s%ctime, ",", ftoa_fit(s%t, 'f15.3'), ",", s%it
 end subroutine
 
 
@@ -312,7 +314,7 @@ subroutine output_summary(o, p, g, s, k)
   ! 土壌雨量指数の期間最大と発生時刻(fn_swi 有効時のみ。§49)
   if (allocated(s%swimax)) call output_matrix(o, p, g, "Swi", s%swimax, k)
   if (allocated(s%swimaxt)) call output_matrix(o, p, g, "Swit", s%swimaxt, k)
-  if (is_root) write(o%un_fnolist, '(i5,a,a,a,f15.3,a,i10)') k, ",", s%ctime, ",", s%t, ",", s%it
+  if (is_root) write(o%un_fnolist, '(i5,a,a,a,a,a,i10)') k, ",", s%ctime, ",", ftoa_fit(s%t, 'f15.3'), ",", s%it
 end subroutine
 
 

@@ -5,6 +5,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 for W in 1 5; do
     python3 "$sdir/make_init.py" z $W > zinit_w$W.txt

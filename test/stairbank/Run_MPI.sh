@@ -6,6 +6,7 @@
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
+. ../Scripts/mpi_env.sh "$NP"
 
 for g in $(python3 "$sdir/make_stairbank.py" geoms); do
     python3 "$sdir/make_stairbank.py" z $g > sb_z_$g.txt || exit 1

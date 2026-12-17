@@ -44,7 +44,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [ネスティング(多段格子)](users_guide/nest.md)(fn_nest、&list_nest)— 親格子の中の子格子を同時に解く(多段・双方向・Flather 放射・非静水圧の帯) <details><summary>解説(1 件)</summary>
   - [ネスティングの解説](users_guide/nest_models.md) — 時間補間・境界帯の方式・非静水圧の子格子・Flather 放射・スポンジ・子→親の置換と保存修正
   </details>
-- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性・実数精度
+- [並列実行](users_guide/parallel.md) — OpenMP・MPI・結果の再現性・実数精度 <details><summary>解説(1 件)</summary>
+  - [ランク数・スレッド数とコアの割り当て](users_guide/parallel_run.md) — ランク数 × スレッド数とコア数の規則・既定のスレッド数とコアへの固定・多すぎるときの遅れ・症状からの見分け方・設定の例
+  </details>
 - [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態と入力をやり取りする(BMI 2.0。別ビルド)
 
 **第III部 機能別リファレンス**

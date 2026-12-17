@@ -14,6 +14,5 @@
 
 #export OMP_NUM_THREADS=6
 #export MPIRUN_OPTS="--map-by l3cache:pe=$OMP_NUM_THREADS --bind-to core"
-export MPIRUN_OPTS="--bind-to none"          # Open MPIではこれが無いと全スレッドが1CPUに乗る
 
 exec ../Scripts/Run_case.sh mpi "$@"

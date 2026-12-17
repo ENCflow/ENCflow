@@ -347,7 +347,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws th
 Pass or fail is decided by the comparison of the Log.txt of configuration 1 with the reference (regression) and by the five
 checks of `Check_gwbed.py` (the exit code of Run.sh). `Run_MPI.sh` runs configuration 1 with MPI and compares it with the
 same serial reference (ULP = 0), runs configurations 4 and 5 with the same number of ranks and checks them, and compares
-their Log.txt (without the Runge column) byte by byte with np = 1 of the same binary (configurations 2 and 3 are not run).
+their Log.txt byte by byte with np = 1 of the same binary (configurations 2 and 3 are not run).
 CI runs the serial and MPI (np = 2) versions on every push.
 
 | File | Contents |

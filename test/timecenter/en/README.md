@@ -289,7 +289,7 @@ N = T/\Delta t = 256,
 
 `Run_MPI.sh N` runs dam on N ranks (default 2), compares it with the same serial reference under the same condition,
 and checks (1)–(5) on N ranks (the stop on invalid settings is checked only serially). In addition it checks that
-`Log.txt` (without the Runge column), the bil files of H, u, v and the maximum depth at the end, and probes 3 and 5 of
+`Log.txt`, the bil files of H, u, v and the maximum depth at the end, and probes 3 and 5 of
 dam, and H at the end of `tc` of wave, are byte-identical between N ranks and 1 rank of the same executable.
 
 ## Results
