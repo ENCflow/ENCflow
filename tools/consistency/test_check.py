@@ -1454,5 +1454,150 @@ class OmpTest(unittest.TestCase):
             self.assertEqual(check.check_omp(Path(tempfile.mkdtemp()))[0], ["src/ not found"])
 
 
+PAGE_JA = """\
+# 章
+
+[ユーザーガイド目次へ](../users_guide.md)
+
+導入の段落。
+
+**目次**
+
+- [とりあえず動かしてみる(最小入力)](#とりあえず動かしてみる最小入力)
+1. [基礎式: 鋭利界面と Ghyben–Herzberg の関係](#1-基礎式-鋭利界面と-ghybenherzberg-の関係)
+2. [文字列での時間指定(`*_c`)](#2-文字列での時間指定_c)
+3. [出力](#3-出力)
+- [出力](#出力-1)
+
+## とりあえず動かしてみる(最小入力)
+
+```text
+## コードブロックの中は見出しでない
+```
+
+### 出力
+
+## 1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係
+
+## 2. 文字列での時間指定(`*_c`)
+
+## 3. 出力
+
+## 出力
+
+## 参考文献
+"""
+
+PAGE_EN = """\
+# Chapter
+
+> English mirror of docs/users_guide/a.md. The Japanese file is the master copy.
+
+[Back to the User's Guide index](../users_guide.md)
+
+**Contents**
+
+1. [What "shallow water" means -- depth](#1-what-shallow-water-means----depth)
+2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)
+
+## 1. What "shallow water" means -- depth
+
+## 2. Overall configuration (&list_gwflow)
+
+## References
+"""
+
+
+def pagetoc_errors(files):
+    return check.check_pagetoc(emphasis_repo(files))
+
+
+class PagetocTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = pagetoc_errors({
+            "docs/users_guide/a.md": PAGE_JA, "docs/en/users_guide/a.md": PAGE_EN,
+            "docs/users_guide/short.md": "# 短い\n\n## 1. だけ\n\n## 参考文献\n",   # 載せる見出しが 1 つなら目次は要らない
+            "docs/users_guide.md": "# 目次\n\n## 第I部\n\n## 第II部\n",          # ユーザーガイドの目次は調べない
+            "docs/other.md": "# x\n\n## a\n\n## b\n"})
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 2 users-guide page(s) with a table of contents checked"])
+
+    def test_slug_and_lines(self):
+        self.assertEqual(check.github_slug("1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係"),
+                         "1-基礎式-鋭利界面と-ghybenherzberg-の関係")
+        self.assertEqual(check.github_slug("地表と地下のやり取り(f_salt_exch)"), "地表と地下のやり取りf_salt_exch")
+        self.assertEqual(check.github_slug("[リンク](x.md)と `code` と <b>タグ</b>"), "リンクと-code-と-タグ")
+        self.assertEqual(check.pagetoc_lines("## 1. A\n\n## 参考文献\n\n## B\n\n### C\n"),
+                         ["1. [A](#1-a)", "- [B](#b)"])
+
+    def test_missing_toc(self):
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": "# 章\n\n導入。\n\n## 1. A\n\n## 2. B\n"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/users_guide/a.md: no table of contents. Before the first ## heading (line 5)", errors[0])
+        self.assertIn("starting with '1. [A](#1-a)'", errors[0])
+
+    def test_wrong_missing_and_extra_lines(self):
+        wrong = PAGE_EN.replace("(#2-overall-configuration-list_gwflow)", "(#2-overall-configuration)")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": wrong})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:10: the table of contents should read "
+                      "'2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)' here", errors[0])
+        missing = PAGE_EN.replace("2. [Overall configuration (&list_gwflow)](#2-overall-configuration-list_gwflow)\n", "")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": missing})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:7: the table of contents lacks '2. [Overall", errors[0])
+        extra = PAGE_EN.replace("list_gwflow)\n\n## 1.", "list_gwflow)\n3. [Gone](#3-gone)\n\n## 1.")
+        errors, _ = pagetoc_errors({"docs/en/users_guide/a.md": extra})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/en/users_guide/a.md:11: '3. [Gone](#3-gone)' is not a ## heading of the page", errors[0])
+
+    def test_place_count_and_blank_line(self):
+        late = "# 章\n\n## 1. A\n\n**目次**\n\n1. [A](#1-a)\n2. [B](#2-b)\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": late})
+        self.assertEqual(errors, ["docs/users_guide/a.md:5: the table of contents comes after the first ## heading "
+                                  "(line 3); put it before (developer.md §174)"])
+        twice = "# 章\n\n**目次**\n\n1. [A](#1-a)\n2. [B](#2-b)\n\n**目次**\n\n## 1. A\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": twice})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/users_guide/a.md:8: a second **目次**", errors[0])
+        tight = "# 章\n\n**目次**\n1. [A](#1-a)\n2. [B](#2-b)\n\n## 1. A\n\n## 2. B\n"
+        errors, _ = pagetoc_errors({"docs/users_guide/a.md": tight})
+        self.assertEqual(errors, ["docs/users_guide/a.md:3: write a blank line after **目次** (developer.md §174)"])
+
+
+ANCHOR_FILES = {
+    "docs/users_guide/a.md": "# A\n\n<a id=\"custom\"></a>\n\n## 1. 出力・確認\n\n## 出力\n\n## 出力\n",
+    "docs/users_guide/b.md": (
+        "# B\n\n[同じページ](#上) [別のページ](a.md#1-出力確認) [2 つ目の同じ見出し](a.md#出力-1)\n"
+        "[a id](a.md#custom) [符号化](a.md#%E5%87%BA%E5%8A%9B) [外部](https://example.com/x#y) [図](fig.svg#z)\n"
+        "`[コードスパン](a.md#none)` <!-- [コメント](a.md#none) -->\n\n```text\n[コードブロック](a.md#none)\n```\n\n"
+        "## 上\n"),
+    "docs/users_guide/fig.svg": "<svg/>\n",
+    "docs/developer/001.md": "[内部の記録は調べない](../users_guide/a.md#none)\n",
+}
+
+
+class AnchorsTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_anchors(emphasis_repo(ANCHOR_FILES))
+        self.assertEqual(errors, [])
+        self.assertTrue(notes[0].startswith("info: 5 link(s) to a heading or <a id> checked in 2 Markdown file(s)"))
+
+    def test_missing_anchor_and_file(self):
+        files = dict(ANCHOR_FILES)
+        files["docs/en/x.md"] = ("# X\n\n[ずれた](../users_guide/a.md#1-出力)\n\n"
+                                 "[ない](../users_guide/none.md#a) [外へ](../../../x.md#a) [同じページ](#nothing-like-it)\n")
+        errors, _ = check.check_anchors(emphasis_repo(files))
+        self.assertEqual(len(errors), 4)
+        self.assertEqual(errors[0], "docs/en/x.md:3: #1-出力 names no heading or <a id> in docs/users_guide/a.md "
+                                    "(closest: #1-出力確認). Change the link when a heading is renamed "
+                                    "(developer.md §174)")
+        self.assertEqual(errors[1], "docs/en/x.md:5: the link ../users_guide/none.md#a points to a file that does "
+                                    "not exist")
+        self.assertEqual(errors[2], "docs/en/x.md:5: the link ../../../x.md#a points to a file that does not exist")
+        self.assertTrue(errors[3].startswith("docs/en/x.md:5: #nothing-like-it names no heading or <a id> in "
+                                             "docs/en/x.md. Change"))
+
+
 if __name__ == "__main__":
     unittest.main()

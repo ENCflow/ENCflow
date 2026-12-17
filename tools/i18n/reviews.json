@@ -2238,19 +2238,19 @@
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
       "source_sha256": "726cd343ec59caf75cc164dfc0a53a9280c67a6015e450cfcc69d28fb486277a",
-      "target_sha256": "b8c1ac1b50c1d6e4b7473824ad1fcec65b12201023df77f2246d062f974b174f",
-      "reviewer": "Claude (Claude Code session; the Japanese and English text were written in the same work and compared section by section; numbers cross-checked against the table output of plot_results.py)",
+      "target_sha256": "2645f4c096783964e541c7136af4884fad286865e258f2691abfd1492f0bf0ad",
+      "reviewer": "Claude (Claude Code session; only the links to the debris-flow explanation were changed in the English file, from the old id #combination-with-mixed-grain-sizes-f_bedmix to #coupling-with-mixed-grain-sizes-f_bedmix, the id of the English heading that matches the Japanese target 混合粒径との併用(f_bedmix); no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "examples/debris_dam/breach.md",
       "target": "examples/debris_dam/en/breach.md",
       "source_sha256": "847326a792f39855188c97be5fc0d360fcb051abdfec20a24c39f525eedaf4b5",
-      "target_sha256": "82deb9e2b92b498ecd31882b26c2353ad2f9a569e9a4bfe9d8fb76cef03c4670",
-      "reviewer": "Claude (Claude Code session; the Japanese and English text were written in the same work and compared section by section; numbers cross-checked against the table output of plot_results.py)",
+      "target_sha256": "278344b21952a5e174734b72f8e01c6ea08570ea3b64b9cb1c99e2c667a8b015",
+      "reviewer": "Claude (Claude Code session; only the links to the debris-flow explanation were changed in the English file, from the old id #combination-with-mixed-grain-sizes-f_bedmix to #coupling-with-mixed-grain-sizes-f_bedmix, the id of the English heading that matches the Japanese target 混合粒径との併用(f_bedmix); no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "examples/debris_dam/figs/breach_seq.png",

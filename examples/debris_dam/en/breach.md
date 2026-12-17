@@ -331,7 +331,7 @@ layer and a substrate), and bed load is carried class by class. The debris flow 
 class, but the debris-flow laws (equilibrium concentration, rates of erosion and deposition, resistance) keep a
 single representative size `db_d50`, and by default the erosion by the debris-flow law and the collapse by the
 slope-stability test and the angle of repose do not select sizes
-([explanation of debris flows](../../../docs/en/users_guide/massflow.md#combination-with-mixed-grain-sizes-f_bedmix)).
+([explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
 Here the breach of a dam whose colluvium is split into three size classes with the same mean of 10 cm (1, 5 and
 40 cm; fractions 0.50, 0.30 and 0.20; exchange layer 0.4 m thick, the size of the coarsest class; `fill_mix10` of
 the first half) is compared with that of the single size of 10 cm (`fill_d10`). The debris flow of the first half
@@ -384,7 +384,7 @@ of the deposit under the flow (the grey dotted line is the mean of the material)
   this dam.** The selector lets the debris-flow law erode only the classes whose size is at most the flow depth
   where the slope of the flow surface exceeds `db_seltan` (default 0.03), and only the classes above the critical
   shear stress elsewhere (Takahashi et al. 2000, 2001;
-  [explanation of debris flows](../../../docs/en/users_guide/massflow.md#combination-with-mixed-grain-sizes-f_bedmix)).
+  [explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   In this dam the overflow concentrates in one cell of the crest (10 m wide), and around the start of
   overtopping (224 min) the flow depth on the crest already reaches the coarsest size, 40 cm, so the start of the
   breach (the time at which the discharge exceeds 60 m³/s) is delayed by only 2.5 minutes, and the peak (340 m³/s)
@@ -413,7 +413,7 @@ of the deposit under the flow (the grey dotted line is the mean of the material)
   [mixed grain sizes](../../../docs/en/users_guide/geomorph.md#mixed-grain-sizes-f_bedmix)), the range of grain
   sizes of bed load, armouring and the composition of where the sediment goes can be handled, but the rise of the
   flow concentration by fine particles in suspension and sorting within the flow are not represented
-  ([explanation of debris flows](../../../docs/en/users_guide/massflow.md#combination-with-mixed-grain-sizes-f_bedmix)).
+  ([explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
 - **Sediment transport in gentle reaches**: The Takahashi & Nakagawa law (bedload-like collective flow) and a
   bed-load formula are added together. There is no formula that joins the two regimes, and the reach with slopes of
   0.03–0.14 is partly counted twice. The choice of laws changes the peak discharge by a factor of 1.7
