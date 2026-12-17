@@ -7871,29 +7871,29 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "940ec4987def15798f5fbeb18972839224302adcce3eabf330218777be6d150f",
-      "target_sha256": "4c20ff281e1df10eb18610d7a19d47a2beceb16f85aa85327cd4d2fe2dd55c92",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "52a07f0f0d805850ad1365a59acf11957c762d6224ab86a8823df07ee8239871",
+      "target_sha256": "e184afa9b2fe429e585d6f955603956d3027d707a38adc15d73beab1629ddc6a",
+      "reviewer": "Claude (Claude Code session; four values of the results table, rerun with the current version, changed identically in both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/paddy/figs/result.webp",
       "target": "test/paddy/en/figs/result.webp",
-      "source_sha256": "af65101bc6ef097080f1268953afdca7ed779d446d7326cd173dc06479c426c5",
-      "target_sha256": "970a3c7c9271b1c48f3597a9bf16d86be584d62a5559aacb4325a062d1e09299",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "c082529d21ba03f809d983eddb30a033f1f59fa19b41e74167f28cd9d7104973",
+      "target_sha256": "249f6319e4517af12809072913f5d227459251fc240b267cf47c8885331110a7",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by Fig.py from the same results; the four changed check values were compared in the Japanese and English figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/paddy/figs/result_checks.webp",
       "target": "test/paddy/en/figs/result_checks.webp",
-      "source_sha256": "8cf21e22ff30d297abf0745eff2f3f9c87ea8a1233edd9e099c9862bfc05ac3b",
-      "target_sha256": "e9654d48f2fd1913829019a50da3fd32b59fd2e4ee4578e98365da6c56c175da",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a670b0b754ffa1ba0143a133345bd373fe19da70dff6ee44b54ee7204dad0c77",
+      "target_sha256": "b372c33763a8c926a50cf2257ffeecec1974a78db27f9d1c51f79929a2bef192",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by Fig.py from the same results; the four changed check values were compared in the Japanese and English figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/paddy/figs/setup.webp",

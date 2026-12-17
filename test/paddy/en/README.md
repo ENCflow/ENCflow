@@ -495,16 +495,16 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 1. reference (Log.txt, paddy.csv) | all numbers agree (identical) | ULP = 0 |
 | 2. water-level board vs exact / reference | 9.17e-5 / 9.87e-16 | 2e-3 / 1e-9 |
 | 2. V-notch vs exact / reference | 1.25e-4 / 6.97e-16 | 2e-3 / 1e-7 |
-| 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.86e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
+| 2. circular hole, rectangular hole, separated type vs reference | 1.12e-8, 1.23e-15, 3.19e-8 | 1e-6, 1e-7, 1e-6 |
 | 2. closure of the ledger (largest over all configurations; steady) | 2.41e-12 | 1e-9 |
 | 3. H* of steady | 7.6e-7 (H* = 0.128778 m) | 5e-6 |
 | 3. full and rate of overflow of steady / rate of overflow of spill | 5.6e-17 m*, 6.7e-11* / 1.3e-11* | 1e-12 m, 1e-6 / 1e-6 |
 | 4. water conservation of mix (25 times) | 6.7e-15 m | 1e-12 m |
 | 4. dflt | 10 lines shown, byte-identical to the explicit configuration | identical |
 | 5. lowering of the ground in wash / splash | 4.7e-8 / 2.7e-8 (for erosion depths of 5.0e-4 / 4.5e-4 m) | 1e-6 |
-| 6. tw_back vs reference, equilibrium | 8.89e-16, 0.060000 m | 1e-9, ± 1e-6 m |
+| 6. tw_back vs reference, equilibrium | 4.49e-16, 0.060000 m | 1e-9, ± 1e-6 m |
 | 6. inflow and surface water depth of tw_fill | 1296.000 m³ (difference 0*), 0.338 m (difference 4.8e-10 m*) | 1e-9, 1e-6 m |
-| 6. water balance of tw_flood | 8.3e-14 m | 9e-10 m |
+| 6. water balance of tw_flood | 2.3e-14 m | 9e-10 m |
 | 6. ponding depth of tw_drain after 12 h | normal 60.3 mm, paddy-field dam 262.1 mm | normal < 150 mm, normal < paddy-field dam < 300 mm |
 | 7. b_drain, b_rw water-level board vs exact / circular hole vs RK4 | 8.65e-4 / 2.03e-7 | 2e-3 / 2e-3 |
 | 7. change of depth − rain in b_tight | 7.3e-9 m | 1e-6 m |
@@ -519,7 +519,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. wq_vs vs discrete formula (class 1 / 2) | 1.5e-12 / 7.7e-13 | 1e-10 |
 | 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
 | 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
-| 9. conservation of solids in sed_tw | 1.7e-9* (14.399999975 m³) | 1e-6 |
+| 9. conservation of solids in sed_tw | 8.0e-10* (14.400000012 m³) | 1e-6 |
 | 9. total bed change of the plot in b_sed | 9.1e-12 m (movement inside the plot 3.18e-2 m) | 3.3e-8 m |
 | 9. total bed change of the plot in b_taueff | 4.5e-12 m (movement inside the plot 2.66e-3 m) | 3.7e-9 m |
 | 9. total bed change of the plot in b_bmix | 8.4e-11 m (movement inside the plot 2.49e-2 m) | 2.6e-8 m |
