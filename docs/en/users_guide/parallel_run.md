@@ -291,13 +291,27 @@ and set `OMP_NUM_THREADS` to the cores per rank.
 
 ### The test scripts Run_MPI.sh
 
-The test scripts `./Run_MPI.sh N` do not set `OMP_NUM_THREADS`. Many of them add `--bind-to none`, so without
-it there can be too many threads from two ranks. Set it to at most the number of cores ÷ N before running (the
-MPI checks in CI set it to 1).
+Before calling mpirun, the test scripts `./Run_MPI.sh N` read the shared settings `test/Scripts/mpi_env.sh`, which
+decide the thread count and the core binding as follows. The values are shown in the `mpi_env:` line on the
+screen.
+
+- If `OMP_NUM_THREADS` is not set, it becomes the number of usable logical CPUs ÷ N (at least 1), as in "Deriving
+  the thread count from the number of cores" above. If it is set, that value is used (the MPI checks in CI set
+  it to 1).
+- If `MPIRUN_OPTS` has no binding or mapping option (`--bind-to`, `PE=` in `--map-by`, and so on), `--bind-to none`
+  is put in front. This is done for Open MPI and MPICH; nothing is added for an MPI that `mpirun --version` does
+  not identify as either. Other options in `MPIRUN_OPTS` (such as `--oversubscribe`) are passed on as they are.
+  The added `--bind-to none` overrides a binding given through Open MPI's environment variables (such as
+  `OMPI_MCA_hwloc_base_binding_policy`) or configuration files, so put a binding of your own in `MPIRUN_OPTS`.
+
+Many test cases have small domains, and those become slower with more threads because of the waits for
+synchronization (with 2 ranks on a 4-core machine, the small groundwater cases take 2 to 3 times as long with 2
+threads as with 1).
 
 ```bash
-export OMP_NUM_THREADS=1
-./Run_MPI.sh 4
+./Run_MPI.sh 4                        # 4 ranks x 1 thread on a 4-core machine
+OMP_NUM_THREADS=1 ./Run_MPI.sh 2      # choose the thread count (1 is faster for small cases)
+MPIRUN_OPTS="--map-by slot:PE=2 --bind-to core" ./Run_MPI.sh 2   # Open MPI: bind each rank to two cores
 ```
 
 ## 7. Limitations

@@ -275,13 +275,24 @@ srun --cpus-per-task=$SLURM_CPUS_PER_TASK ./encflow_mpi param.txt
 
 ### テストの Run_MPI.sh
 
-テストの `./Run_MPI.sh N` は `OMP_NUM_THREADS` を設定しません。多くは `--bind-to none` を付けるので、設定しないと
-2 ランクからスレッドが多すぎることがあります。コア数 ÷ N 以下にしてから回します(CI の MPI の検査は 1 にして
-います)。
+テストの `./Run_MPI.sh N` は、mpirun の前に共通の設定 `test/Scripts/mpi_env.sh` を読み、スレッド数とコアへの固定を
+次のように決めます。決めた値は画面の `mpi_env:` の行に表示されます。
+
+- `OMP_NUM_THREADS` が設定されていなければ、上の「コア数からスレッド数を決める」と同じく、使ってよい論理 CPU の数
+  ÷ N(1 未満は 1)にします。設定してあればその値を使います(CI の MPI の検査は 1 にしています)
+- `MPIRUN_OPTS` に固定や割り当ての指定(`--bind-to`・`--map-by` の `PE=` など)がなければ、先頭に `--bind-to none`
+  を足します。足すのは Open MPI と MPICH のときで、`mpirun --version` でどちらとも分からない MPI には足しません。
+  `MPIRUN_OPTS` に書いたほかのオプション(`--oversubscribe` など)はそのまま渡します。Open MPI の環境変数
+  (`OMPI_MCA_hwloc_base_binding_policy` など)や設定ファイルで与えた固定は、足した `--bind-to none` が上書きするので、
+  固定するときは `MPIRUN_OPTS` に書きます
+
+テストのケースには領域の小さいものが多く、そうしたケースはスレッドを増やすと同期の待ちでかえって遅くなります
+(4 コアの計算機の 2 ランクで、地下水の小さなケースは 2 スレッドが 1 スレッドの 2〜3 倍の時間)。
 
 ```bash
-export OMP_NUM_THREADS=1
-./Run_MPI.sh 4
+./Run_MPI.sh 4                        # 4 コアの計算機なら 4 ランク × 1 スレッド
+OMP_NUM_THREADS=1 ./Run_MPI.sh 2      # スレッド数を決めて回す(小さなケースは 1 が速い)
+MPIRUN_OPTS="--map-by slot:PE=2 --bind-to core" ./Run_MPI.sh 2   # Open MPI で各ランクを 2 つのコアに固定する
 ```
 
 ## 7. 限界

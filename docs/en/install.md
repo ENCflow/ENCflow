@@ -266,8 +266,10 @@ export OMP_NUM_THREADS=6
 mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 ```
 
-Some test scripts (Run_MPI.sh) already have this configured, and
-others do not. When tuning
+The test scripts (Run_MPI.sh) add `--bind-to none` when no binding
+is given, and set `OMP_NUM_THREADS` to the number of cores ÷ ranks
+when it is unset ([The test scripts Run_MPI.sh](users_guide/parallel_run.md#the-test-scripts-run_mpish)).
+When tuning
 for performance, an explicit placement such as
 `--map-by l3cache:pe=$OMP_NUM_THREADS --bind-to core` is also
 effective instead of unbinding (advantageous on NUMA systems).

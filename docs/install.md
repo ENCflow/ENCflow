@@ -249,8 +249,10 @@ export OMP_NUM_THREADS=6
 mpirun -np 4 --bind-to none ./encflow_mpi param.txt
 ```
 
-テストスクリプト(Run_MPI.sh)には、設定済みのものとそうでないものが
-あります。性能を詰める場合は
+テストスクリプト(Run_MPI.sh)は、バインドの指定がなければ
+`--bind-to none` を付け、`OMP_NUM_THREADS` が未設定ならコア数 ÷
+ランク数にします([テストの Run_MPI.sh](users_guide/parallel_run.md#テストの-run_mpish))。
+性能を詰める場合は
 バインド解除の代わりに `--map-by l3cache:pe=$OMP_NUM_THREADS
 --bind-to core` のような明示配置も有効です(NUMA 環境で有利)。
 なお MPICH の mpiexec は既定ではバインドしないため、この問題は

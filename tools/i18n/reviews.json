@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "d2cd02eb734e4200f1052a2d0dde1c5dbd5d50d1c319df93191c21ab5fc0b014",
-      "target_sha256": "91358f311628781f7dc3cde2521114d3acee7c7d90202dc2de0578602bfe4f4c",
-      "reviewer": "Claude (Claude Code session; Sec. 4: MPICH has too many threads from 2 ranks without OMP_NUM_THREADS, with a link to the new page parallel_run.md; Sec. 7 entry: MPICH also from 2 ranks, passive is slower with enough cores, link to §5 of the new page; each changed line compared with its counterpart)",
+      "source_sha256": "03ca370b5f34e3fdba31b970a98d7f92dfcdb1e911f6634d0a4828b4dae3867d",
+      "target_sha256": "b0e4002dc4bd864da3d3178a178cfb60cf92b0d1e47f2e055d205a856f754f06",
+      "reviewer": "Claude (Claude Code session; the changed paragraphs on the test scripts' thread default and core binding were compared sentence by sentence with the Japanese source; links and anchors checked by the audit)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/parallel_run.md",
       "target": "docs/en/users_guide/parallel_run.md",
-      "source_sha256": "e7e1e88b0be3a8be8d99962e099fcfb02f3b9780bfb098e4df111ad5daef5c4f",
-      "target_sha256": "289b8da4e77f5fe47cab7a3b7c01547bd8923a4028d20e48e999b6af77e1aadd",
-      "reviewer": "Claude (Claude Code session; new explanation page written in Japanese and English in the same session and read in full side by side; headings, tables, lists, links and code blocks matched by script, commands identical apart from translated comments, measured values checked against developer.md §152.5 and §35.38)",
+      "source_sha256": "43c5ce967984e596bb229f034d3e3872d658c4c96b1cc4fe8c018492d27b74ba",
+      "target_sha256": "0e063e26ea33b0829c4e77780b2f8c3c3d8e55a65f1e8a0c8c53388acc4d9e89",
+      "reviewer": "Claude (Claude Code session; the changed paragraphs on the test scripts' thread default and core binding were compared sentence by sentence with the Japanese source; links and anchors checked by the audit)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "b16e5c3d992fc3cbec4f6ce8cc19449f53033889f71de56f82917311bc4070dc",
-      "target_sha256": "65aabb386dbabbda9b21a74d76f2d8bfc82bf697e3d682c250f9c76538706bce",
-      "reviewer": "Claude (Claude Code session; a paragraph after the run commands: Run_MPI.sh does not set the OpenMP thread count, so set it first, with a link to the new page parallel_run.md; the added paragraph compared)",
+      "source_sha256": "32d99427bfa172e8e2f8c242eea67e5709183018da0cba129464dc0858af796a",
+      "target_sha256": "e121b1757b124d89e91967ff8ab8c1035a0ea6808e3c8e5f09c7197aed8df137",
+      "reviewer": "Claude (Claude Code session; the changed paragraphs on the test scripts' thread default and core binding were compared sentence by sentence with the Japanese source; links and anchors checked by the audit)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
