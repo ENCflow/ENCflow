@@ -30,7 +30,7 @@ links:
 install: all
 
 clean:
-	rm -rf result result_rev result_in_* result_ser_* save_in_* save_ser_*
+	rm -rf result result_rev result_in_* result_ser_* result_rev_* save_in_* save_ser_* save_rev_*
 	rm -f encflow encflow_mpi a.out Screen.log Screen_rev.log Screen_result_*.log
 
 cleanref:

@@ -240,6 +240,10 @@ inflow volume is not preserved in that cell's budget.
   permanently empty perfect drains.
 - For **tidal reaches and backwater**, use a water level time series
   `stage_val(:,k,n) = t, eta`.
+- On a **restart** (`f_state_restore = 1`), a stage time series continues
+  from its value at the saved time, and the restarted run agrees with the
+  straight run (for the difference from earlier versions see the
+  [supplement](hydraulics.md) §8).
 - **Stage cells cannot be placed on sea-mask (fn_sw) cells** (the same
   holds for internal sources and inflow segments; the run is stopped at
   initialisation with an error). The level of a sea cell is forced by the

@@ -9,16 +9,17 @@ through its three paths to the outside — sea cells of the sea mask, open edges
 checks that a water-level cell acts as "outside water" for transported substances: mass that flows into it leaves the
 model instead of piling up, and water that flows back carries the boundary concentration. It further checks that the
 inflow concentration and the boundary concentration of water-level cells enter in the first step of a run and in the first
-step after a restart, and that a saved and restarted run agrees with the straight run. The ledger columns and the
-closure formula are in the [water quality](../../../docs/en/users_guide/wq.md) chapter (Output and monitoring), and the
-treatment of water-level cells is in the "water-level cells" section of the
+step after a restart, and that a saved and restarted run agrees with the straight run, including a configuration whose
+stage is given as a time series. The ledger columns and the closure formula are in the
+[water quality](../../../docs/en/users_guide/wq.md) chapter (Output and monitoring), and the treatment of water-level
+cells is in the "water-level cells" section of the
 [boundary conditions](../../../docs/en/users_guide/boundary.md) chapter.
 
 In both configurations the ledger closes on every row within 3e-8 of the inputs (the rounding size of the 8 significant
 digits printed in the ledger). In the reverse-flow configuration the concentration never exceeds the initial 1 mg/L,
 and the cell next to the water-level cell reaches the boundary concentration of 0.5 mg/L after the reverse flow. The mass
-entering through the inflow equals the sum over all steps including the first, and the state of a run saved at 1800 s and
-restarted is bit-identical to the straight run.
+entering through the inflow equals the sum over all steps including the first. The state of a saved and restarted run is
+bit-identical to the straight run, including the reverse-flow configuration restarted while its stage is rising.
 
 **Contents**
 
@@ -61,11 +62,13 @@ water-level cell (30, 8) becomes 0.6 m, and its boundary concentration becomes a
 0.5 → 1.5 mg/L at the same times). The stage is above the ground of the neighbouring cells (about 0.17 m), so water keeps
 entering from the water-level cell and the boundary concentration affects the concentrations. Both configurations are
 run straight for 3600 s, and saved at 1800 s (`f_state_save = 1`) and continued to 3600 s (`f_state_restore = 1`).
+param_rev.txt is also used for the restart criterion (6): it is run straight for 5400 s, and saved at 3900 s, while the
+stage is rising (stage 0.083 m; 0 m at the start), and continued to 5400 s.
 
 | Configuration | What it checks | Criteria |
 |---|---|---|
 | param.txt | the ledger counts all mass leaving through the three paths; each path is active; the inflow mass is the sum over all steps | regression, 1, 2, 6, 7 |
-| param_rev.txt | mass that left into the water-level cell does not come back; reverse flow brings water at the boundary concentration | 1, 3, 4, 5 |
+| param_rev.txt | mass that left into the water-level cell does not come back; reverse flow brings water at the boundary concentration; a restart while the stage is changing agrees with the straight run | 1, 3, 4, 5, 6 |
 | Time-series copy | with time-series boundary concentrations too, the inflow mass is the sum over all steps and a restart agrees with the straight run | 6, 7 |
 
 ## Theory
@@ -156,9 +159,10 @@ the cell next to the water-level cell reaches $`C_b`$ = 0.5 mg/L once it is fill
 
 **Restart.** A restarted run continues from the state at the saved time (depths, discharges, column masses, cumulative
 ledger and others). As in the straight run, the inflow concentration and the boundary concentration of the water-level
-cell enter the first step after the restart with their values at the start of that step (the saved time). The restarted
-run computes the same formulas in the same order from the saved state and time, so it should be bit-identical to the
-straight run (developer.md §7 and §30.11).
+cell enter the first step after the restart with their values at the start of that step (the saved time). The stage to
+which the depth of the water-level cell is reset at the start of the restart is also the value of the saved time. The
+restarted run computes the same formulas in the same order from the saved state and time, so it should be bit-identical
+to the straight run (developer.md §7.4 and §30.11).
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -223,11 +227,13 @@ C0012).
 I_{\mathrm{stage}} > 0,\quad O_{\mathrm{stage}} > 0
 ```
 
-**6. A restart agrees with the straight run** (param.txt and the time-series copy). The straight run to 3600 s and the
-run saved at 1800 s and continued to 3600 s are compared through the three state files saved at 3600 s (`state.dat`,
-`swflow_enc.dat`, `wq.dat`: depths, discharges, column masses, cumulative ledger and others). The criterion passes if all
-three are byte-identical (`cmp`). If the boundary concentrations of the first step after the restart are not the values of
-the saved time, `wq.dat` differs (the water state files agree).
+**6. A restart agrees with the straight run** (param.txt, the time-series copy and param_rev.txt). The straight run and
+the run saved part way and continued to the same time are compared through the three state files saved at the end
+(`state.dat`, `swflow_enc.dat`, `wq.dat`: depths, discharges, column masses, cumulative ledger and others). param.txt and
+the time-series copy run straight to 3600 s and are saved at 1800 s; param_rev.txt runs straight to 5400 s and is saved at
+3900 s. The criterion passes if all three are byte-identical (`cmp`). If the boundary concentrations of the first step
+after the restart are not the values of the saved time, `wq.dat` differs (the water state files agree); if the stage is
+not the value of the saved time, all three differ.
 
 **7. The mass entering through the inflow equals the sum over the steps** (straight runs of param.txt and of the
 time-series copy, last row).
@@ -264,7 +270,7 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 | 3. Largest concentration (13 outputs) | param_rev.txt | 1.0000 mg/L | ≤ 1 × (1 + 1e-6) | pass |
 | 4. Final concentration west of the water-level cell | param_rev.txt | 0.5000 mg/L | 0.5 ± 0.001 | pass |
 | 5. in_stage_g, out_stage_g | param_rev.txt | 1263.6, 2404.0 g | > 0 | pass |
-| 6. Three state files at 3600 s | param.txt, time-series copy | byte-identical | byte-identical | pass |
+| 6. Three state files at the end | param.txt, time-series copy (3600 s), param_rev.txt (5400 s) | byte-identical | byte-identical | pass |
 | 7. Inflow mass in_edge_g | param.txt | 3600.0 g (relative difference 0) | 3600 g ± relative 1e-6 | pass |
 | 7. Inflow mass in_edge_g | time-series copy | 3671.75 g (relative difference 0) | 3671.75 g ± relative 1e-6 | pass |
 
@@ -294,8 +300,9 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
     4L/√(gH) = 313 s (L = 300 m, H = 1.5 m) of a channel closed at one end with a fixed water level at the other.
 - The closure residual of 2e-8 is the rounding size of the ledger's printed digits (8 significant digits), 40 times below
   the tolerance of criterion 1 (1e-6).
-- The restart of criterion 6 gives saved files byte-identical to the straight run in serial and with 1, 2 and 4 MPI ranks.
-  The files saved with 4 MPI ranks are also byte-identical to the serial ones.
+- The restart of criterion 6 gives saved files byte-identical to the straight run in serial and with 1, 2 and 4 MPI ranks
+  (param_rev.txt in serial only: a one-row channel cannot be split into bands for two or more ranks, so Run_MPI.sh does
+  not run it). The files saved with 4 MPI ranks are also byte-identical to the serial ones.
 
 ## Limitations
 
@@ -307,12 +314,6 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
   the sea (`wq_sea_conc`) is checked in [test/wqsalt](../../wqsalt/en/README.md).
 - Only water quality has a boundary concentration. For suspended sediment, the salt-water layer, driftwood and debris the
   water-level cell is also outside water (with clean boundary water), but this test does not check them.
-- The restart (criterion 6) is checked in configurations with a constant stage (param.txt and the time-series copy). When
-  the stage is given as a time series, as in param_rev.txt, and a run saved while the stage is changing is restarted, the
-  total depth departs from the straight run (saved at 3900 s: relative 3e-6 at 90 min and 3e-5 at 120 min). We believe
-  this is because the start of the restart resets the depth of the water-level cell to the stage at the start time of the
-  run (handoff 1l). Saved at 1800 s, when the stage is still 0 m as at the start, and continued to 3600 s, the run is
-  byte-identical to the straight run.
 - Other paths such as groundwater and withdrawals are not used. Mass carried by structures and withdrawals is checked in
   [test/wqstruct](../../wqstruct/en/README.md).
 
@@ -320,17 +321,18 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 
 ```
 make
-./Run.sh            # serial (about 15 s)
+./Run.sh            # serial (about 17 s)
 ./Run_MPI.sh 2      # MPI (param.txt and criteria 6 and 7; N ranks, default 2)
 python3 Fig.py      # draw Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
 Run.sh compares Log.txt and wq.csv of param.txt with the reference (regression) and applies criteria 1, 2 and 7 with
 `Check_wqbound.py`. It then runs param_rev.txt and applies criteria 1, 3, 4 and 5. Finally `restart_check.sh` runs
-param.txt and the time-series copy straight and with a restart for criterion 6, and criterion 7 is applied to the straight
-run of the time-series copy. Run_MPI.sh runs param.txt on N ranks, compares Log.txt and wq.csv with the serial reference
-at ULP = 0 and applies criteria 1, 2 and 7, and then applies criterion 6 and criterion 7 of the time-series copy on the
-same N ranks (it does not run param_rev.txt).
+param.txt, the time-series copy and param_rev.txt straight and with a restart for criterion 6, and criterion 7 is applied
+to the straight run of the time-series copy. Run_MPI.sh runs param.txt on N ranks, compares Log.txt and wq.csv with the
+serial reference at ULP = 0 and applies criteria 1, 2 and 7, and then applies criterion 6 (param.txt and the time-series
+copy) and criterion 7 of the time-series copy on the same N ranks. It does not run param_rev.txt, a one-row channel that
+cannot be split into bands for two or more ranks.
 
 | File | Contents |
 |---|---|
@@ -338,12 +340,12 @@ same N ranks (it does not run param_rev.txt).
 | `param_rev.txt` | reverse-flow configuration |
 | `data_wqbound/z.txt`, `sw.txt` | ground level and sea mask (columns 38 to 40) |
 | `Run.sh`, `Run_MPI.sh` | runs, regression and criteria |
-| `restart_check.sh` | criterion 6 (makes the time-series copy, runs the straight and restarted runs and compares the saved states) |
+| `restart_check.sh` | criterion 6 (makes a copy of each configuration, runs the straight and restarted runs and compares the saved states; `--no-rev` leaves out param_rev.txt) |
 | `Check_wqbound.py` | criteria (`closure` for 1, `paths` for 2, `reverse` for 3 to 5, `inflow` and `inflow_series` for 7) |
 | `Fig.py` | Figures 1 and 2 |
 | `reference/` | regression reference (param.txt, Log.txt, wq.csv) |
 | `result/`, `result_rev/` | results (ledger wq.csv, concentration C and depth H maps) |
-| `result_in_*/`, `result_ser_*/`, `save_in_*/`, `save_ser_*/` | results and saved states of criterion 6 (`in` is param.txt and `ser` the time-series copy; `_all` is the straight run, `_rt1` the run to 1800 s, `_rt2` the restarted run, and `save_*_rt` the saves of those two) |
+| `result_in_*/`, `result_ser_*/`, `result_rev_*/`, `save_in_*/`, `save_ser_*/`, `save_rev_*/` | results and saved states of criterion 6 (`in` is param.txt, `ser` the time-series copy and `rev` param_rev.txt; `_all` is the straight run, `_rt1` the run to the saved time (1800 s; 3900 s for `rev`), `_rt2` the restarted run, and `save_*_rt` the saves of those two) |
 
 ## Related documents
 

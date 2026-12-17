@@ -3,6 +3,7 @@
 #   ./Run_MPI.sh [ランク数] [-u]
 # 逐次 reference との比較は ULP=0(CLAUDE.md 検証規律)。保存 → 再開が通しの計算と
 # ビット一致すること(restart_check.sh)と、区間流入から入る量(§30.11)も同じランク数で確かめる
+# (規定水位の時系列の再開 rev は外す: param_rev.txt は 1 行の水路で、2 ランク以上の帯に分けられない)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
@@ -15,7 +16,7 @@ np=2
 for a in "$@"; do case $a in ''|*[!0-9]*) ;; *) np=$a ;; esac; done
 . "$sdir/../Scripts/mpi_env.sh" "$np"
 export ENCFLOW_EXPECT_NP="$np"
-"$sdir/restart_check.sh" mpirun -np "$np" $MPIRUN_OPTS ./encflow_mpi || exit 1
+"$sdir/restart_check.sh" --no-rev mpirun -np "$np" $MPIRUN_OPTS ./encflow_mpi || exit 1
 python3 Check_wqbound.py inflow_series result_ser_all || exit 1
 
 echo "=== wqbound verification PASS ==="

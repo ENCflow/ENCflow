@@ -185,9 +185,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "7c417f220e7376a51f539c217e9a90e3eb36f747e454a81ef82cd72b23d3e92d",
-      "target_sha256": "794a60d76af1a20171144a4514eb406d6d7e6f0ed0aa32b87418c4271ae0cd88",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e9e4615536c21601cf4335a1f7a8fed7e90479ee372a5d4af24296246dc87d6f",
+      "target_sha256": "dcd9908111758da65db0cb43d6213f36680cbf274dbb2d191d1d291cdf658678",
+      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "b9d196fca9620adcda6c6a3e8bd426057762d2afbd53ae17bbdefd639fa11ac3",
-      "target_sha256": "4a94101190eaa286a8915b62f6ca2cd7b503d9af1b51fabfa75b952013bd7c3a",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "28ab83645b275780c05881ac8311e081ccc0c799a71cd4cb8256e2755c6896b2",
+      "target_sha256": "303b75b8d5f79abef9010fff263e9a12d7727f94e0d85da9e5f6a1ccc6da8195",
+      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "0a5ff32ed2035c557e40c639194ceb76dba0cfb109674860a4a037683306edb4",
-      "target_sha256": "beec350cc6779e84b876e2ead8ae4657630d95d4c83672844e1d41cc45b466ed",
-      "reviewer": "Claude (Claude Code session; one bullet added to the list of tests in both files; checked against each other)",
+      "source_sha256": "99df3a3c1c198f557616870e7455e855cae99a2313d68eab8879776caf4625bf",
+      "target_sha256": "defa4f26ec9a8f49731f9eec5f1a8bc18f2feac2580d49714df5a36241b99221",
+      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -9671,9 +9671,9 @@
     {
       "source": "test/wqbound/README.md",
       "target": "test/wqbound/en/README.md",
-      "source_sha256": "01ffc487e8222a725fa5013600757ff80c86153c704c8611ae039dc52fbadeca",
-      "target_sha256": "dfea58517b8e8a6c2538e8ab1b96569c58b2de42ba5f5f10018177da1cbe23be",
-      "reviewer": "Claude (Claude Code session; restart and inflow-sum criteria, the time-series copy, theory, results, limits and run sections changed in both files; full diff of each file checked against the other)",
+      "source_sha256": "574448fa1646e4277eedb1b2fe27b2c42c0f838a92af1a05f2c5fc0f723e09c9",
+      "target_sha256": "cbaa3c55855c27ad1cd2738e91bc628d31d8ee7db38eb30a52f8aafb428ea2e7",
+      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },

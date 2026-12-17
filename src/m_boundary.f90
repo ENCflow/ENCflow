@@ -47,6 +47,7 @@ module m_boundary
   public :: t_boundary
   public :: m_boundary_init
   public :: m_boundary_set_etaref
+  public :: m_boundary_set_stage_start
   public :: m_boundary_set_ceq
   public :: m_boundary_ext_setup
   public :: m_boundary_dispose
@@ -692,6 +693,34 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 水位規定セル群の規定水位を時間ループの開始の時刻で確定する
+! (m_state_init の直後・m_swflow_init より前に呼ぶ。§7.4)
+!   時刻は t0 + dt·it0(新しい計算は t0、再開(f_state_restore = 1)は保存の
+!   時刻)。式は m_state_updatetime が s%t に入れる式と同じで(既定のビルドは
+!   -ffp-contract=off なので同じ値)、通しの計算がステップ it0 の makebdc で
+!   埋めた値と一致する。swflow の init の boundary_h がこの値で規定セルの水深を
+!   置き直すので、埋めないと型既定値 0 で置かれて規定セルが計算の初めに不正に
+!   排水され(実際に踏んだバグ)、t0 の値で埋めると再開の最初のステップだけ保存
+!   した水深が t0 の規定水位で上書きされる(§7.4)。m_boundary_init は状態の
+!   読み込みより前に走って it0 を知らないので、ここで埋める。init の時点の s%t は
+!   再開でも t0 のまま(m_main が全モジュールの init の後で進める)なので使わない。
+!   MPI: 値は群ごとのスカラーで、全ランクが同じ時系列から同じ値を求める(通信不要)
+!----------------------------------------------------------------------
+subroutine m_boundary_set_stage_start(b, p, s)
+  type(t_boundary), intent(inout) :: b
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  integer :: istage
+
+  do istage = 1, b%nstage
+    b%stage(istage)%eta = interp_series(b%stage(istage)%val, b%stage(istage)%nval, &
+                                        p%t0 + p%dt * s%it0)
+  end do
+
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 外部データ付き放射境界(Flather)の境界セルを登録する(nesting_plan §15.3)
 !   open(sd) が真の辺の外縁セルを全て登録する(W: i=1, E: i=nx, N: j=1,
 !   S: j=ny。角は辺ごとに複製 = inflow と同じ)。その辺の型は放射
@@ -1054,11 +1083,8 @@ subroutine init_stage(b, p, g, list)
       end if
     end do
 
-    !--- 計算開始時刻の規定水位を初期化する ---
-    !   swflow の init は boundary_h(クランプ適用)を呼ぶが、その時点で
-    !   makebdc は未実行。ここで初期化しないと型既定値 0 で初期クランプ
-    !   され、規定セルが t=0 に不正に排水される(実際に踏んだバグ)
-    b%stage(istage)%eta = interp_series(b%stage(istage)%val, b%stage(istage)%nval, p%t0)
+    ! 規定水位 eta は m_boundary_set_stage_start が時間ループの開始の時刻で埋める
+    ! (m_state_init の後。再開の時刻はここではまだ分からない。§7.4)
 
   end do
 
