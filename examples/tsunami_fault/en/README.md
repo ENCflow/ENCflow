@@ -11,6 +11,15 @@ moves the bed elevation z as a time history to generate, propagate and run up a
 tsunami. No code changes (settings only). Three cases are compared:
 hydrostatic / instantaneous displacement / non-hydrostatic + acceleration term.
 
+**Contents**
+
+- [Setup](#setup)
+- [How it works](#how-it-works)
+- [Results](#results)
+- [Giving the fault in longitude/latitude (fault2disp_ll.txt)](#giving-the-fault-in-longitudelatitude-fault2disp_lltxt)
+- [Georeferencing and the plane rectangular coordinate system (fault2disp_bil.txt, fault2disp_jpr.txt)](#georeferencing-and-the-plane-rectangular-coordinate-system-fault2disp_biltxt-fault2disp_jprtxt)
+- [Usage notes](#usage-notes)
+
 ## Setup
 
 - Domain 200 km × 150 km, Δx = Δy = 1 km. For x ≥ 60 km a flat sea 2000 m

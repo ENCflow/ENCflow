@@ -14,6 +14,18 @@ lava stopping as it cools. As a supplement, viscous lava erupted from one vent m
 whose shape is compared with the analytic solution. The values are schematic, chosen to make
 the phenomena easy to see; this is not a reproduction of a particular volcano.
 
+**Contents**
+
+- [What happens at real shield volcanoes and lava domes](#what-happens-at-real-shield-volcanoes-and-lava-domes)
+- [Mechanisms needed for reproduction](#mechanisms-needed-for-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: lava dome (dome, dome_sol)](#supplement-lava-dome-dome-dome_sol)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens at real shield volcanoes and lava domes
 
 - **Shield volcanoes**: fluid basaltic lava flows out many times from summit and fissure

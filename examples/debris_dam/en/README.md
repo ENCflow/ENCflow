@@ -27,6 +27,19 @@ and the documents are split into a first half and a second half.
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of a
 particular disaster.
 
+**Contents**
+
+- [What happens at real natural dams (formation)](#what-happens-at-real-natural-dams-formation)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How the first and second halves are connected](#how-the-first-and-second-halves-are-connected)
+- [Cases](#cases)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (first half)](#what-this-model-cannot-represent-first-half)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens at real natural dams (formation)
 
 - **Formation**: Soil and rock that fail in earthquakes or heavy rain, or debris flows, fill a river and pond

@@ -18,6 +18,16 @@ make a breach rapid (lake volume, inflow, grain size, laws that carry the sedime
 is known about real natural dams. Finally it looks at the breach of a dam with a range of grain sizes and at
 the coarsening of the remaining dam by the river flow after the breach.
 
+**Contents**
+
+- [What happens when real natural dams fail](#what-happens-when-real-natural-dams-fail)
+- [Results](#results)
+- [Conditions for a rapid breach (computation and real natural dams)](#conditions-for-a-rapid-breach-computation-and-real-natural-dams)
+- [A graded dam and the coarsening after the breach (coupling with mixed grain sizes)](#a-graded-dam-and-the-coarsening-after-the-breach-coupling-with-mixed-grain-sizes)
+- [What this model cannot represent (second half)](#what-this-model-cannot-represent-second-half)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens when real natural dams fail
 
 - **How they fail**: There are three modes — erosion by overtopping, sliding failure and progressive failure

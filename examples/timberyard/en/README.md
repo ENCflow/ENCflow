@@ -13,6 +13,18 @@ delaying the release of the timber, moving the timber yard away from the town, a
 seawall (but with its gate left open). The values are schematic, chosen to make the phenomena
 easy to see; the example does not reproduce the Ise Bay Typhoon.
 
+**Contents**
+
+- [What happens in a real storm surge](#what-happens-in-a-real-storm-surge)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+- [Supplement: where the timber remains](#supplement-where-the-timber-remains)
+
 ## What happens in a real storm surge
 
 - **The storm surge of the Ise Bay Typhoon**: in the Ise Bay Typhoon of September 1959, the tide

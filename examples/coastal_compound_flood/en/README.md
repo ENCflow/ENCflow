@@ -17,6 +17,20 @@ duration of flooding depending on the order in which they overlap. The values ar
 chosen to make the phenomenon easy to see; this is not a reproduction of a particular town. The
 solver is unchanged; the example is built from inputs alone.
 
+**Contents**
+
+- [What happens in reality](#what-happens-in-reality)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Setup](#setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: share of the surface water that came through the sewers](#supplement-share-of-the-surface-water-that-came-through-the-sewers)
+- [Checks and numerical settings](#checks-and-numerical-settings)
+- [What this model cannot represent (differences from reality)](#what-this-model-cannot-represent-differences-from-reality)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens in reality
 
 - **Compound flooding**: flooding in which a storm surge or a high tide and heavy rain occur

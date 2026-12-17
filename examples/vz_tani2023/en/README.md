@@ -23,6 +23,16 @@ ENCflow (the change of pressure head inside the column) and the read-out of the
 zones (integrating over the catchment the drainage at the depth of the soil) against
 the results of an independent implementation.
 
+**Contents**
+
+- [Handling of the numbers of the paper (no data are shipped)](#handling-of-the-numbers-of-the-paper-no-data-are-shipped)
+- [Settings (description in the paper → ENCflow)](#settings-description-in-the-paper--encflow)
+- [Running](#running)
+- [Results (gfortran 13.3, default numerical settings)](#results-gfortran-133-default-numerical-settings)
+- [Comparison of pressure heads (hydraulic heads)](#comparison-of-pressure-heads-hydraulic-heads)
+- [Assignment of the rainfall in time (estimated)](#assignment-of-the-rainfall-in-time-estimated)
+- [What this example does not cover](#what-this-example-does-not-cover)
+
 ## Handling of the numbers of the paper (no data are shipped)
 
 The rainfall, the observed runoff rates and the calculated runoff rates of the paper

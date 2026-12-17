@@ -13,6 +13,18 @@ tsunami height, the seawall height and whether the opening in the seawall (a lan
 gate) is closed. The values are schematic, chosen to make the phenomena easy to see; the
 example does not reproduce any particular tsunami.
 
+**Contents**
+
+- [What happens in a real tsunami](#what-happens-in-a-real-tsunami)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+- [Supplement: the destruction criterion, driftwood and porosity feedback](#supplement-the-destruction-criterion-driftwood-and-porosity-feedback)
+
 ## What happens in a real tsunami
 
 - **Damage to wooden houses rises sharply around 2 m of inundation**: in the correspondence

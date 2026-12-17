@@ -20,6 +20,18 @@ developer and has not been published as a paper (equation and linear theory in t
 [explanation](../../../docs/en/users_guide/sediment.md#6-dry-slope-erosion-f_splash),
 verification in [test/splash](../../../test/splash/en/README.md) and others).
 
+**Contents**
+
+- [What happens in real badlands](#what-happens-in-real-badlands)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: cliff collapse and export to the sea (param_rockfall.txt)](#supplement-cliff-collapse-and-export-to-the-sea-param_rockfalltxt)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens in real badlands
 
 - **Badlands**: terrain with almost no vegetation in which soft deposits (mudstone,

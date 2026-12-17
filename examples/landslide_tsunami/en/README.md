@@ -14,6 +14,18 @@ likely to be used in practice, so that the results can be compared side by
 side on the same terrain with the same collapse volume. No code changes
 (settings only).
 
+**Contents**
+
+- [Common geometry](#common-geometry)
+- [The four patterns](#the-four-patterns)
+- [Non-hydrostatic versions (A and C)](#non-hydrostatic-versions-a-and-c)
+- [How to run](#how-to-run)
+- [Results: the four hydrostatic patterns (gfortran, dt = 0.05 s)](#results-the-four-hydrostatic-patterns-gfortran-dt--005-s)
+- [Results: comparison with the non-hydrostatic versions](#results-comparison-with-the-non-hydrostatic-versions)
+- [Properties to be aware of (reasons for the settings)](#properties-to-be-aware-of-reasons-for-the-settings)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related](#related)
+
 ## Common geometry
 
 600 m × 200 m, dx = dy = 5 m. For x < 200 m a slope of gradient 0.4

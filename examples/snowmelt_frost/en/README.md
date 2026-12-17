@@ -37,6 +37,18 @@ only (see "What this model cannot represent" below).
   hard to see in large catchments (Shanley & Chalmers 1999). The differences in this example are for a model catchment with
   uniform soil, uniform snow and no rain.
 
+**Contents**
+
+- [What happens with real frozen ground and snowmelt floods](#what-happens-with-real-frozen-ground-and-snowmelt-floods)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and setup](#geometry-and-setup)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Entry points for sensitivity experiments](#entry-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens with real frozen ground and snowmelt floods
 
 - **Infiltration into frozen soil**: Granger et al. (1984) divided how readily snowmelt infiltrates frozen Canadian Prairie

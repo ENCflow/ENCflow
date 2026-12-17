@@ -14,6 +14,17 @@ and the capacity is compared with that without flushing.
 
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of any particular dam.
 
+**Contents**
+
+- [What happens in real flushing](#what-happens-in-real-flushing)
+- [Mechanisms needed](#mechanisms-needed)
+- [Cases](#cases)
+- [A single flush of the reservoir after 20 years](#a-single-flush-of-the-reservoir-after-20-years)
+- [Width of the channel cut by flushing](#width-of-the-channel-cut-by-flushing)
+- [Capacity kept by flushing every year](#capacity-kept-by-flushing-every-year)
+- [What it cannot do, and the limits of accuracy (flushing)](#what-it-cannot-do-and-the-limits-of-accuracy-flushing)
+- [How to run](#how-to-run)
+
 ## What happens in real flushing
 
 - **Drawdown flushing**: a low-level gate of the dam is opened to draw the water level down, and the reservoir, turned

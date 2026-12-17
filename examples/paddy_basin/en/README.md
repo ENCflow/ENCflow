@@ -30,6 +30,16 @@ particular basin.
   fill up after the outlet peak, so estimating with the ratio of the plot peaks (64 %) underestimates the effect (89 %
   at the time of the outlet peak).
 
+**Contents**
+
+- [The estimation formula of the guide and the simplified method of Yoshikawa (2022)](#the-estimation-formula-of-the-guide-and-the-simplified-method-of-yoshikawa-2022)
+- [The basin](#the-basin)
+- [Rain and cases](#rain-and-cases)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Hints for use](#hints-for-use)
+- [Limitations and accuracy](#limitations-and-accuracy)
+
 ## The estimation formula of the guide and the simplified method of Yoshikawa (2022)
 
 **Estimation formula of the guide** (MAFF 2026, main text PDF pp. 59–60; the example of the Yabe River)

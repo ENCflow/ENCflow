@@ -15,6 +15,15 @@ field with a drain, and a field given more water. The change over decades is com
 The values are schematic, chosen to show the phenomenon clearly, and do not reproduce a
 particular field.
 
+**Contents**
+
+- [What happens in a real field](#what-happens-in-a-real-field)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [How to read the results, and limits](#how-to-read-the-results-and-limits)
+
 ## What happens in a real field
 
 - **The irrigation water brings the salt**: river water that looks fresh also carries dissolved

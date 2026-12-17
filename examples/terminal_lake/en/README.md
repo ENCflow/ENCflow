@@ -15,6 +15,15 @@ and compares how the fate of the salt changes with the way the mixing within the
 solubility and the ease of dissolution of the precipitate are given. The values are schematic,
 chosen to show the phenomenon clearly, and do not reproduce a particular lake.
 
+**Contents**
+
+- [What happens in a real lake](#what-happens-in-a-real-lake)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [How to read the results, and limits](#how-to-read-the-results-and-limits)
+
 ## What happens in a real lake
 
 - **Shrinking and rising salinity**: the Aral Sea in Central Asia has shrunk since the 1960s

@@ -23,6 +23,17 @@ and has not been published as a paper (see "Mechanisms needed for the reproducti
 badland and the
 [explanation](../../../docs/en/users_guide/sediment.md#6-dry-slope-erosion-f_splash)).
 
+**Contents**
+
+- [What happens in real badlands](#what-happens-in-real-badlands)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomenon)](#what-this-model-cannot-represent-differences-from-the-real-phenomenon)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens in real badlands
 
 - **Badlands of swelling clay**: on slopes of mudstone rich in smectite (the Chinle and

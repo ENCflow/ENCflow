@@ -16,6 +16,17 @@ equations and sources in the [supplement](../../../docs/en/users_guide/sediment.
 bedload `f_fluvial`. The values are illustrative, chosen to make the phenomena easy to see,
 not a reproduction of any particular river.
 
+**Contents**
+
+- [What happens in a real bedrock channel](#what-happens-in-a-real-bedrock-channel)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+
 ## What happens in a real bedrock channel
 
 - **Bedrock channels**: mountain streams have many reaches where the bed sediment is thin and

@@ -17,6 +17,19 @@ the jam, which is a calibration value, to show the spread of the results.
 The terrain, the discharge and the amount of wood are schematic values chosen to make the
 phenomenon easy to see; they do not reproduce any particular river or bridge.
 
+**Contents**
+
+- [What happens in real floods](#what-happens-in-real-floods)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and settings](#geometry-and-settings)
+- [Cases](#cases)
+- [Running](#running)
+- [Results](#results)
+- [Key points of the set-up](#key-points-of-the-set-up)
+- [Limits of accuracy and what it cannot do](#limits-of-accuracy-and-what-it-cannot-do)
+- [Files](#files)
+- [Related documents](#related-documents)
+
 ## What happens in real floods
 
 - In heavy rain in mountain areas, slope failures and bank erosion turn standing trees into

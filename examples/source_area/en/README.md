@@ -115,6 +115,20 @@ computational method and more.
   storm runoff; a smaller specific yield makes it faster than the base run
   ([Supplement 3](#supplement-3-how-can-pre-event-water-old-water-be-explained)).
 
+**Contents**
+
+- [What happens in real mountain catchments](#what-happens-in-real-mountain-catchments)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Supplement: equivalent roughness and the soil conductivity](#supplement-equivalent-roughness-and-the-soil-conductivity)
+- [Supplement 2: what the lateral saturated conductivity of a single layer is equivalent to](#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)
+- [Supplement 3: how can pre-event water (old water) be explained?](#supplement-3-how-can-pre-event-water-old-water-be-explained)
+- [What this model does not represent (differences from the real phenomenon)](#what-this-model-does-not-represent-differences-from-the-real-phenomenon)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+
 ## What happens in real mountain catchments
 
 - **Rain infiltrates and flows inside the soil**: forest soils have a high infiltration

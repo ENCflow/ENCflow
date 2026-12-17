@@ -14,6 +14,18 @@ the same as in [meander](../../meander/en/README.md), without fixation. The valu
 schematic values chosen to make the phenomena easy to see; the example does not reproduce a
 particular river.
 
+**Contents**
+
+- [What happens in real meandering rivers](#what-happens-in-real-meandering-rivers)
+- [Mechanisms needed to reproduce it](#mechanisms-needed-to-reproduce-it)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [What this model cannot represent (differences from the real phenomena)](#what-this-model-cannot-represent-differences-from-the-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
+- [Related documents](#related-documents)
+
 ## What happens in real meandering rivers
 
 - **Neck cutoff**: as a meander loop grows, the upstream and downstream channels approach each

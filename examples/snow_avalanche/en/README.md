@@ -67,6 +67,19 @@ particular avalanche.
   is 47, 43 and 40 s and the tip of the deposit s = 1,225, 1,243 and 1,256 m: faster and farther on the
   finer grid, with shrinking differences.
 
+**Contents**
+
+- [What happens in real avalanches](#what-happens-in-real-avalanches)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Geometry and settings](#geometry-and-settings)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [How the entrainable snow is given, and the carrier and threshold depth (limits of this setup)](#how-the-entrainable-snow-is-given-and-the-carrier-and-threshold-depth-limits-of-this-setup)
+- [What this model cannot represent (differences from real phenomena)](#what-this-model-cannot-represent-differences-from-real-phenomena)
+- [Notes](#notes)
+- [Starting points for sensitivity tests](#starting-points-for-sensitivity-tests)
+- [Related documents](#related-documents)
+
 ## What happens in real avalanches
 
 - **Starting zone, track and runout zone**: an avalanche path is divided into the starting zone, where
