@@ -122,11 +122,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "986e5f9cac58b4c92346a35637b520f98f73bf94222778dbb827cea9494083a9",
-      "target_sha256": "c95fd09419ba09f99a8abd29c05b7f10cac62bf70aa17400b89e17db651117c0",
-      "reviewer": "Claude (Claude Code session; added the paragraph on the results-change tables near the basis of the defaults (handoff 00bh); the new paragraph in both files was checked against the other language, no model execution)",
+      "source_sha256": "40a356df7384be9421e8b1a369af3ee836c29c218b91091c972f372d99bbeda7",
+      "target_sha256": "d5364ab3af8004ba91235cda0aeb15c5deccffe363f7af8ec434f77a4450f80b",
+      "reviewer": "Claude (Claude Code session; rewrote all 61 table-of-contents descriptions to the new rule, added the sentence on the (primer) and (intermediate to advanced) marks, and kept the parameter count on the index line that tools/params_index/check.py compares; every rewritten line in both files was checked against the other language and against the headings of the linked page, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/advection.md",
