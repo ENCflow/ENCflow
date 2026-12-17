@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "a50923ac7f4de3e77a4f409a2c9e8200488fe1992b85a5d4f7a32a697f34f13d",
-      "target_sha256": "e885984bb1b6d77c166f70e3b41796fe86a7d00d3365cf1d3e5286b315fd5bb5",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "9e1d33aa34b65ef828758aa6a60408e563cad0096051fa461c5bbebf0a235cd1",
+      "target_sha256": "c1858fb38711a4c8a5e08f5571e5b891569ce4744724bdad26b6dd6c4f2ab229",
+      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "b636b49cd63b511d43b81e6a1cf56086aca2050b2901710c0786a6f5d8e6f917",
-      "target_sha256": "a3f172e2ae1d25fe47f92a0e505ce5dd8f611ed750a88e60adc0ef2f26815e7b",
-      "reviewer": "Claude (Claude Code session; rewrite of the geographic-information chapter with figures 2-4; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "96aae435c5ed44c598f04b982079fe2cdc639745c8ae49ed46c5102416d71a02",
+      "target_sha256": "7fdbd517a05b72241011985eec57f5122d356dee595be4f7952fa0d0f49ed15e",
+      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "ff85584f22dd826156297dde217b825d54225861eec483fd86867bd00e7ed2dc",
-      "target_sha256": "10c531cc207446b4d24154dfead80fb2936b670f5b2374dc1b3a31fa587813ed",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "937cf83c3040e556d81a8ef950d11f95cfc00d6d2bbf5eb0fb77d6aec4e78a85",
+      "target_sha256": "75b3700e5b948b4b863e8ce6655e9f4071b7f188e46732cf63241614656ab8e3",
+      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -5261,11 +5261,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "48d3dc956d775bac75d686ed1b3fec4255ac22f98479f00be78ae1014795fd6b",
-      "target_sha256": "7cffaf8b9afb113b7bbaa9434631e1a24a7057d11a73047712b4568a69df202e",
-      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
+      "source_sha256": "e06d36ece729175236a3c829d7c532c7260d68e237933b64328719b3a9abbf7d",
+      "target_sha256": "547f9541efb92c9653f2022b5ce2d3cc50c14264da9a8040d178bcc267974cf8",
+      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8672,11 +8672,11 @@
     {
       "source": "test/stg/README.md",
       "target": "test/stg/en/README.md",
-      "source_sha256": "ae039bb8b31b00a8a51c073e80ad6a2ef5de6a6d41c154c9bda18e74e4bd9cbc",
-      "target_sha256": "67b786589d828d15a2241ca48ad54933a37a5be3806bd158f083a4903b708bf7",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "04806f70985d56cd2bf0a6dd749794fda372bf16122c1217a60cfab553fa6143",
+      "target_sha256": "ce3d207afe564b2b48f362be35b8758a92f4270e7a7b3483189c131d033a8344",
+      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/stg/figs/result.webp",
@@ -8690,11 +8690,11 @@
     {
       "source": "test/stg/figs/setup.webp",
       "target": "test/stg/en/figs/setup.webp",
-      "source_sha256": "981a1f1dec9e6d71688f0cbc741cafd30be87d15ee5d5e35c7fac9245f95480d",
-      "target_sha256": "4deb8e1aae8c08f1c66e7c6ee1666e1fe49411b8f1da93600dab41e9943ea001",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "35b6d35fccfc900985fe1a91577bc0bb8e85b3886d2a371d1697fb31f5a85f40",
+      "target_sha256": "48e4716cad9a5ff4e489d3c7404e505348e9aa7c58818f23bf4762281e0ad326",
+      "reviewer": "Claude (Claude Code session; setup figure with the seaside column and the pond added; both images viewed and their labels compared, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/sublattice/README.md",

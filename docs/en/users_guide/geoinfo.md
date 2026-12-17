@@ -266,7 +266,7 @@ What cannot be done:
 - Culverts, diversions, dams and lakes cannot be placed on pond cells. A paddy cell of the two-way exchange
   (`f_pd_exchange = 1`) or a plot cell of the resolved plots (B) of [paddy-field storage](paddy.md) cannot be a pond
   cell either (each of these stops the run at start-up).
-- Ponds are a feature of the ENC grid and do not work on the legacy STG grid.
+- Ponds are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Soil layer
 
@@ -366,7 +366,7 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
-- Seawalls are a feature of the ENC grid and do not work on the legacy STG grid.
+- Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring
 
@@ -448,7 +448,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [test/damwq](../../../test/damwq/en/README.md): a test of the water a pond takes in up to its capacity and of the ledger of its water-quality matter.
 - [test/wallpond](../../../test/wallpond/en/README.md): a test that a pond behind a seawall (seawall0) does not change the water level in front of the wall.
 - [test/salt](../../../test/salt/en/README.md): in one of the two-layer fresh/salt water tests (D2), a seaside mask (fn_seaside) and a seawall (seawall0) stop a gravity current of salt water.
-- [test/stg](../../../test/stg/en/README.md): checks that the legacy STG grid stops at start-up with a mask that has cells outside the domain.
+- [test/stg](../../../test/stg/en/README.md): checks that the legacy STG grid stops at start-up with a mask that has cells outside the domain, with ponds and with seawalls.
 - [examples/toce_urban](../../../examples/toce_urban/en/README.md): an example comparing, against a flume experiment of an idealised city, grids with the buildings as holes in the domain mask and coarse grids with the buildings as building porosity and size (fn_gv, fn_bb).
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).

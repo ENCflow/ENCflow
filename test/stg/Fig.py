@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from make_init import NX, NY, DX, S0, WALL, P, TT  # noqa: E402
+from make_init import NX, NY, DX, S0, WALL, P, TT, SEA_I, SEAWALL0, POND_I, POND_J  # noqa: E402
 from Check_stg import TOL  # noqa: E402
 
 RES = os.path.join(HERE, 'result_stg')
@@ -69,6 +69,16 @@ def setup():
     F.label(a, xm0 - 4, hm / 2 + 2, T('斜線: p_stgmask.txt の領域マスクが\n外すセル(南東の隅の 5 × 5)',
                                       'hatched: cells outside the domain\nmask of p_stgmask.txt (south-east 5 × 5)'),
             ha='right', va='center')
+    # 海岸堤防の海側の列(p_stgwall.txt)とため池(p_stgpond.txt)
+    F.rect(a, (SEA_I - 1) * DX, DX, DX, (NY - 2) * DX, F.WATER, ec=F.WATER_LINE, lw=1.2, zorder=4)
+    F.label(a, (SEA_I - 1) * DX - 4, 160, T('p_stgwall.txt の海側の列 i = %d\n(隣の陸のセルに天端 %.1f m の堤防)→'
+                                            % (SEA_I, SEAWALL0),
+                                            'seaside column i = %d of p_stgwall.txt\n(seawall with crest %.1f m '
+                                            'on the land next to it) →' % (SEA_I, SEAWALL0)), ha='right', va='center')
+    F.rect(a, (POND_I - 2) * DX, (NY - POND_J - 1) * DX, 3 * DX, 3 * DX, F.WATER, ec=F.SERIES[0], lw=1.6, zorder=4)
+    F.label(a, (POND_I + 1) * DX + 4, (NY - POND_J + 0.5) * DX, T('← p_stgpond.txt のため池(3 × 3)',
+                                                                  '← pond of p_stgpond.txt (3 × 3)'),
+            ha='left', va='center')
     a.set_xlim(-3, L + 3)
     a.set_ylim(-3, W + 3)
     a.set_aspect('equal')
