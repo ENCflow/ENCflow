@@ -118,6 +118,127 @@ def guide_repo(table=TUTORIAL_TABLE, toc=GUIDE_TOC):
     return root
 
 
+TOC_JA = """\
+# ガイド
+
+## 目次
+
+- [骨格](#骨格)
+- [時刻](users_guide/time.md) — 時間軸・時間刻み <details><summary>解説(2 件)</summary>
+  - [入門](users_guide/courant.md) — クーラン数・陽解法と陰解法(入門)
+  - [方針](users_guide/policy.md) — 固定刻みの理由(中級〜上級)
+  </details>
+- [座標](users_guide/coordinates.md)(&list_coord)— 経緯度格子
+- [外部連携(BMI)](../bmi/README.md) — 計算を進める(BMI 2.0。別ビルド)
+
+---
+
+- [本文の箇条書き](users_guide/time.md) — 既定 4 の経緯(目次の外なので調べない)
+"""
+
+TOC_EN = """\
+# Guide
+
+## Table of contents
+
+- [Skeleton](#skeleton)
+- [Time](users_guide/time.md) — time axis, time step <details><summary>Explanations (2)</summary>
+  - [Primer](users_guide/courant.md) — Courant number, explicit and implicit methods (primer)
+  - [Policy](users_guide/policy.md) — why a fixed step (intermediate to advanced)
+  </details>
+- [Coordinates](users_guide/coordinates.md) (&list_coord) — geographic grids, a time history of displacement
+- [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run (BMI 2.0; built separately)
+
+---
+
+- [Body list](users_guide/time.md) -- default 4 (outside the table of contents)
+"""
+
+
+def toc_repo(ja=TOC_JA, en=TOC_EN):
+    root = Path(tempfile.mkdtemp())
+    write(root, "docs/users_guide.md", ja)
+    write(root, "docs/en/users_guide.md", en)
+    return root
+
+
+class TocTest(unittest.TestCase):
+    def test_clean(self):
+        # 第I部の節へのリンクと水平線より後の箇条書きは調べない。「経緯度」と "time history" は書かないものに当たらない
+        errors, notes = check.check_toc(toc_repo())
+        self.assertEqual(errors, [])
+        self.assertIn("info: docs/users_guide.md: 3 chapter line(s), 2 explanation line(s)", notes)
+        self.assertIn("info: docs/en/users_guide.md: 3 chapter line(s), 2 explanation line(s)", notes)
+
+    def test_length_by_kind_counts_link_text_only(self):
+        lim = check.TOC_LIMITS["ja"]
+        at = TOC_JA.replace("時間軸・時間刻み", "あ" * lim["chapter"]).replace(
+            "固定刻みの理由(中級〜上級)", "い" * (lim["explanation"] - 7) + "(中級〜上級)")
+        url = "https://example.com/" + "y" * 300
+        en = TOC_EN.replace("time axis, time step", f"[{'x' * check.TOC_LIMITS['en']['chapter']}]({url})")
+        errors, _ = check.check_toc(toc_repo(ja=at, en=en))
+        self.assertEqual(errors, [])
+        over = at.replace("あ" * lim["chapter"], "あ" * (lim["chapter"] + 1)).replace(
+            "い" * (lim["explanation"] - 7), "い" * (lim["explanation"] - 6))
+        errors, _ = check.check_toc(toc_repo(ja=over))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith("docs/users_guide.md:6: users_guide/time.md: the description of this "
+                                             f"chapter line has {lim['chapter'] + 1} visible characters, over the "
+                                             f"limit of {lim['chapter']}"))
+        self.assertTrue(errors[1].startswith("docs/users_guide.md:8: users_guide/policy.md: the description of this "
+                                             f"explanation line has {lim['explanation'] + 1} visible characters"))
+
+    def test_separator(self):
+        ja = TOC_JA.replace("(../bmi/README.md) — 計算", "(../bmi/README.md) 計算")
+        en = TOC_EN.replace("(&list_coord) — geographic", "(&list_coord) -- geographic")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith("docs/users_guide.md:11: ../bmi/README.md: write the description after "
+                                             "the link"))
+        self.assertTrue(errors[1].startswith("docs/en/users_guide.md:10: users_guide/coordinates.md: write the "
+                                             "description after the link"))
+
+    def test_marks_only_at_the_end_of_explanation_lines(self):
+        ja = (TOC_JA.replace("陽解法と陰解法(入門)", "陽解法と陰解法(時刻の管理の補足)")
+              .replace("— 経緯度格子", "— 経緯度格子(入門)"))
+        en = TOC_EN.replace("(intermediate to advanced)", "(supplement to time; intermediate to advanced)")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual([e.split(": mark ")[0] for e in errors],
+                         ["docs/users_guide.md:7: users_guide/courant.md",
+                          "docs/users_guide.md:10: users_guide/coordinates.md",
+                          "docs/en/users_guide.md:8: users_guide/policy.md"])
+
+    def test_values_counts_and_history(self):
+        ja = (TOC_JA.replace("時間軸・時間刻み", "既定 4 の時間刻み").replace("固定刻みの理由", "固定刻みになった経緯")
+              .replace("経緯度格子", "全 893 パラメータ"))
+        en = (TOC_EN.replace("time axis, time step", "time step (default 4)")
+              .replace("why a fixed step", "how the fixed step came to be")
+              .replace("a time history of displacement", "as in earlier versions"))
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual([e.split("'")[1] for e in errors], ["既定 4", "経緯", "全 8", "default 4", "came to be", "earlier"])
+
+    def test_the_parameter_count_checked_elsewhere(self):
+        # 全パラメータ索引の行の「全 N パラメータ」は tools/params_index/check.py が照合するので書いてよい。ほかの件数は誤り
+        ja = TOC_JA.replace("\n\n---", "\n- [全パラメータ索引](users_guide/params_index.md) — 全 893 パラメータの名前から章を引く"
+                            "\n\n---")
+        en = TOC_EN.replace("\n\n---", "\n- [Full parameter index](users_guide/params_index.md) — reverse lookup from "
+                            "all 893 parameter names to their chapters\n\n---")
+        errors, _ = check.check_toc(toc_repo(ja=ja, en=en))
+        self.assertEqual(errors, [])
+        errors, _ = check.check_toc(toc_repo(ja=ja.replace("章を引く", "章を引く(全 50 グループ)"),
+                                             en=en.replace("chapters", "chapters in all 50 groups")))
+        self.assertEqual([e.split("'")[1] for e in errors], ["全 5", "all 5"])
+
+    def test_missing_heading_file_and_entries(self):
+        root = toc_repo(ja=TOC_JA.replace("## 目次", "## もくじ"))
+        (root / "docs" / "en" / "users_guide.md").unlink()
+        errors, _ = check.check_toc(root)
+        self.assertEqual(errors, ["docs/users_guide.md: the heading '## 目次' was not found",
+                                  "docs/en/users_guide.md: not found"])
+        errors, _ = check.check_toc(toc_repo(en="## Table of contents\n\n---\n"))
+        self.assertEqual(errors, ["docs/en/users_guide.md: no entries found in the table of contents"])
+
+
 class GuideTest(unittest.TestCase):
     def test_clean_and_toc_ends_at_rule(self):
         # 水平線より後の字下げの箇条書き(other.md)は目次に数えない
