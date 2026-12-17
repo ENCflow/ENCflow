@@ -203,7 +203,7 @@ The tolerances are larger than the estimates of the leading spatial discretisati
 the temporal one $`\omega\Delta t/4`$ = 0.03 %, so that differences between compilers, optimisation and numbers of ranks do
 not make the check fail. There is no comparison with a reference. `Run_MPI.sh N` runs the same checks and, in addition,
 reruns the four configurations with the same binary at np = 1 and confirms that the Hg and Hgs maps (`Hg*.bil`) and
-`Log.txt` (except the 6th column, Runge) are byte-identical.
+`Log.txt` are byte-identical.
 
 ## Results
 

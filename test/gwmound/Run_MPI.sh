@@ -2,7 +2,7 @@
 # gwmound: MPI 実行 + 検定(長方形の浸透域の下の地下水の盛り上がり。developer.md §162)
 #   ./Run_MPI.sh [ランク数]
 # 逐次(Run.sh)と同じ構成を N ランクで回して同じ検定を行い、同じバイナリの np = 1 と分布出力(Hg)と
-# Log.txt(Runge 列を除く)をバイト比較する。帯の境は浸透域と盛り上がりを横切る。格子は 120 行なので
+# Log.txt をバイト比較する。帯の境は浸透域と盛り上がりを横切る。格子は 120 行なので
 # 2 行/ランクの制約から np <= 60
 sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" mpi || exit 1
@@ -29,7 +29,7 @@ if [ "$np" != 1 ]; then
     for f in result_mound/Hg*.bil; do
         cmp -s "$f" "result_mound_np1/${f##*/}" || { echo "ERROR: $f differs between np=$np and np=1" >&2; exit 1; }
     done
-    cmp -s <(awk '{$6 = ""; print}' result_mound/Log.txt) <(awk '{$6 = ""; print}' result_mound_np1/Log.txt) \
+    cmp -s result_mound/Log.txt result_mound_np1/Log.txt \
         || { echo "ERROR: result_mound/Log.txt differs between np=$np and np=1" >&2; exit 1; }
     echo "  ok   result_mound/Hg*.bil and Log.txt identical between np=$np and np=1"
     rm -rf result_mound_np1

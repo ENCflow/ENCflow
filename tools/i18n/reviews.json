@@ -6764,11 +6764,11 @@
     {
       "source": "test/freshlens/README.md",
       "target": "test/freshlens/en/README.md",
-      "source_sha256": "ffa18b46729e0a6b6d7b0bccbf9baeed363e8536e74ff9e6ed4a487264106b58",
-      "target_sha256": "fa58a68564e8541397bc7435aed781fecb50b8c303bf0c350bef71689088c02c",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "397d7dd2f01326feb22c579402712982ee8392ba80e07d306224c46ec370fcac",
+      "target_sha256": "f06ab8180e5adb0f1198faf5afc5b7165eadb0545a603a44c0311ee663c3b48d",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/freshlens/figs/freshlens.webp",
@@ -6980,11 +6980,11 @@
     {
       "source": "test/gwbank/README.md",
       "target": "test/gwbank/en/README.md",
-      "source_sha256": "500470604eaae76428766c71d14608f5f883254c87d1b0614c91d38063eddf09",
-      "target_sha256": "1f2d7d844626b65aaf1b495c36b9f2c4fef743c1196924bcb4efff67c1280370",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "e58d4a0a3384926866120a984fc0de26bb309d26911dcd0bd0745f9abe699a67",
+      "target_sha256": "a28fbbb44bec601dc950d26ad250ea42eff5cb0636fdafc18435a5aef25c01df",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwbank/figs/gwbank.webp",
@@ -7007,11 +7007,11 @@
     {
       "source": "test/gwbed/README.md",
       "target": "test/gwbed/en/README.md",
-      "source_sha256": "e0114f6899949d8f6ed2745fb2bc789c611fc8bab0a78acbffe2c6ff95ec455c",
-      "target_sha256": "e79c356ac63c7244670e7aed498357ae09739640aa91e9e5e760486ea5341b78",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "80b3462201057d9f7479b5eb55f7a339d5f1041c41bb01231360fc7a9e9c27d3",
+      "target_sha256": "689615353a08b23970da0b8623f2dd40f11581639237a791f2b80933ad20ce14",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwbed/figs/gwbed.webp",
@@ -7061,11 +7061,11 @@
     {
       "source": "test/gwlateral/README.md",
       "target": "test/gwlateral/en/README.md",
-      "source_sha256": "22cf04af4205b56aa11f515e6c05c064fc8ba6b9bde343aedf135cc88810d258",
-      "target_sha256": "9b3b00c5532362746bed527a7c9bf249c0cff4ad1b466d650adbd1c3c28862ea",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "1bf0da134e45bae5f47c4f617775002cf707e1c6699582dcd1bf39805e081410",
+      "target_sha256": "7d8a5e40f786ab4768b8ddf1de369f39a5ad0f8a0608850f7381ece61ceefbbc",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwlateral/figs/result.webp",
@@ -7088,11 +7088,11 @@
     {
       "source": "test/gwmound/README.md",
       "target": "test/gwmound/en/README.md",
-      "source_sha256": "c47f5051dda6414138c9c10218d231ba08e444112c82798b13b2d752010e867a",
-      "target_sha256": "406a9f4af41a0c9ab295fb997c638702c9397ab48dc1c4f214f06f47eb5c9ad1",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "597a91096d987b1bff0372be6cb463ce88060f2d38fdc24c2fbb63a3291589e9",
+      "target_sha256": "ba0860fb38033e3dc2099f95a3626e40a74284d4b950faddedda68ae7dd21e72",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwmound/figs/gwmound.webp",
@@ -7169,11 +7169,11 @@
     {
       "source": "test/gwsill/README.md",
       "target": "test/gwsill/en/README.md",
-      "source_sha256": "5aa96ca30bd409ce7b6ca9d2f6d4d7ba08d3d64b4e79758c88e0450ae0183892",
-      "target_sha256": "efee76b9aa87305f4ccf46f69c3f34ae2cc0944bc4cecd0427f8a03670de1521",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "f46d0beb3dca9cc6de21a1ba8d7d4635432f79486312e3c65df560259af18574",
+      "target_sha256": "64785dd366e3104f1f327e4ce398377a8b896b1229dffe80ad5017a9ed1d879b",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwsill/figs/gwsill.webp",
@@ -7196,11 +7196,11 @@
     {
       "source": "test/gwtani/README.md",
       "target": "test/gwtani/en/README.md",
-      "source_sha256": "dcb15ba71a041351cdda02886c25ae92b5927067520006de003069c0a7a5ccb5",
-      "target_sha256": "5b7541e8bf803c2756fd6ce31d4e83e825b527760d2276565933255885868d8b",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "4ae433f9d1937eea23177c7b89de3d354c505da0bbd5880db6673a3ff0729cb9",
+      "target_sha256": "4c91617db21b8915835fb6072ca8ac2095dae8df59e42c28a0216312b6bf9757",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwtani/figs/gwtani.webp",
@@ -7223,11 +7223,11 @@
     {
       "source": "test/gwtide/README.md",
       "target": "test/gwtide/en/README.md",
-      "source_sha256": "bfbdcfce2ba473a2180c6dcf86f93db9b4b24db08aaf40b631318ad83124f6f5",
-      "target_sha256": "fc75623d66187abb6385ab29c29a78598b36c3dc6063be651dd4a86d00e8f7ae",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "912e44ab9bbf34591d82362f7aa746ec318bf67f83ef7fb7ce4831bc33e35e5a",
+      "target_sha256": "eb739ea39d273eaf6525eac6b5e109e7a8bfbc2beb4e52a51a6079564cd13613",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/gwtide/figs/gwtide.webp",
@@ -8861,11 +8861,11 @@
     {
       "source": "test/timecenter/README.md",
       "target": "test/timecenter/en/README.md",
-      "source_sha256": "46666e20c67babc387e355b9cb29508458e259c6d83e3a94f2c52cae93fdc322",
-      "target_sha256": "617ed2011835f357aee7e88b1f229132960520e823ab5f2661716fb0ca68e538",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "25d98f7a487f1616dd3666939c70456a30d76928a8d5168a02a953be36b2b238",
+      "target_sha256": "af7266acaaa8811951810fb61b21173b16e904f2c1367a813757515ee9c6e00b",
+      "reviewer": "Claude (Claude Code session; only the sentences on the np = 1 comparison of Log.txt changed in both files: the Runge column is now compared too, and for gwtani the restart criterion 7 compares all columns from the second common row; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/tjunction/README.md",

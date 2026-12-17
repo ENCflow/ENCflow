@@ -188,7 +188,7 @@ The differences of the central water table and interface from the exact solution
 the coast in case 2 from Ghyben–Herzberg, are shown as values but not used for pass or fail (the central values depend on
 both the slope and the position of the coast, and include the discretisation of the coast). `Run_MPI.sh N` confirms the
 same checks and the restart round trip (maps) with N ranks, and reruns cases 2 and 3 with the same binary at np = 1 to
-confirm that the maps of Hg, Hgs and H and Log.txt (except the 6th column, Runge) are byte-identical (cases 1 and 1b take
+confirm that the maps of Hg, Hgs and H and Log.txt are byte-identical (cases 1 and 1b take
 long and are not compared with np = 1).
 
 ## Results

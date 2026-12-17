@@ -274,7 +274,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws th
 ```
 
 There is no reference; `Check_gwlateral.py` decides pass or fail (the exit code of Run.sh). `Run_MPI.sh` runs the
-same criteria and also compares the map output (Hg*.bil) and Log.txt (without the Runge column) byte for byte with
+same criteria and also compares the map output (Hg*.bil) and Log.txt byte for byte with
 np = 1 of the same binary. The CI runs it serially and with MPI (np = 2) on every push.
 
 | File | Contents |

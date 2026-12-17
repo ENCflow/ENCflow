@@ -254,9 +254,9 @@ def main_restart():
     l0, l2 = log_rows("result_rt0/Log.txt"), log_rows("result_rt2/Log.txt")
     common = [t for t in l2 if t in l0]
     bad_s = [t for t in common if l0[t][2:5] != l2[t][2:5]]
-    bad_o = [t for t in common[1:] if l0[t][:5] + l0[t][6:] != l2[t][:5] + l2[t][6:]]
+    bad_o = [t for t in common[1:] if l0[t] != l2[t]]
     check(not bad_s and not bad_o and len(common) > 2,
-          "Log rows after the split agree (%d rows; storage columns in all, other columns except Runge from the second row)%s"
+          "Log rows after the split agree (%d rows; storage columns in all, all columns from the second row)%s"
           % (len(common), (": differ " + ", ".join(bad_s + bad_o)) if (bad_s or bad_o) else ""))
     return nfail
 

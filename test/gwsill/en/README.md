@@ -183,8 +183,7 @@ z_c - \zeta_n \ge 0.2\ \mathrm{m}
 by the groundwater consistency clamp) is exactly 0.
 
 There is no comparison with a reference. `Run_MPI.sh N` runs the same checks and, in addition, reruns configuration sill
-with the same binary at np = 1 and confirms that the Hg and Hgs maps (`Hg*.bil`) and `Log.txt` (except the 6th column,
-Runge) are byte-identical.
+with the same binary at np = 1 and confirms that the Hg and Hgs maps (`Hg*.bil`) and `Log.txt` are byte-identical.
 
 ## Results
 

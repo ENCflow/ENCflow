@@ -248,7 +248,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 reference は持たず、合否は `Check_gwlateral.py` の検定で決まります(Run.sh の終了コード)。`Run_MPI.sh` は同じ検定に
-加え、同じバイナリの np = 1 と分布出力(Hg*.bil)・Log.txt(Runge 列を除く)をバイト比較します。毎 push の CI で
+加え、同じバイナリの np = 1 と分布出力(Hg*.bil)・Log.txt をバイト比較します。毎 push の CI で
 逐次と MPI(np = 2)を回します。
 
 | ファイル | 内容 |
