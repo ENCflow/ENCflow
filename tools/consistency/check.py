@@ -1426,11 +1426,8 @@ OMP_DO_VAR = re.compile(r"(?:\d+\s+)?(?:\w+\s*:\s*)?do\s+(?:\d+\s*,?\s*)?(\w+)\s
 OMP_IF = re.compile(r"(?:\d+\s+)?if\s*\(", re.I)
 OMP_ASSIGN = re.compile(r"(\w+)\s*=(?!=)")
 # shared に載せた名前に構文の中で書いている既知の箇所(ファイル → 名前。小文字)。直すまで報告しない。
-# 一覧は減る向きにだけ変える。旧互換 STG(凍結中): 連続式のループの作業変数 Mm・Nm・QF の private 漏れ
-# (developer.md §164.3)と、全スレッドが同じ定数を書く ITER(§168)。直すかどうかは handoff 00bl
-OMP_SHARED_WRITE_PENDING = {
-    "src/m_swflow_stg.f90": {"iter", "mm", "nm", "qf"},
-}
+# 一覧は減る向きにだけ変える。いまは空(旧互換 STG の Mm・Nm・QF・ITER は 2026-12-17 に直した。developer.md §164.5)
+OMP_SHARED_WRITE_PENDING: dict[str, set[str]] = {}
 
 
 def omp_directives(lines: list[str]) -> list[tuple[int, int, str]]:

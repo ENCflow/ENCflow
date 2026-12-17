@@ -117,7 +117,7 @@
 - [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
 - [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
-- [00bl](handoff/00bl.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 旧互換 STG の同じ型の漏れ・出力引数の形の機械検査・v3.0.0 のリリースノート
+- [00bl](handoff/00bl.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 出力引数の形の機械検査・v3.0.0 のリリースノート
 - [00bm](handoff/00bm.md) 弱く砕ける波状段波: 非静水圧のまま波の山の砕波を渦粘性で減衰させる案(砕波スイッチの置き換え。developer.md §165 の案 C)
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
