@@ -114,9 +114,11 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
      OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
      いたら報告する)
   手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
-pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)のページ内の目次を
-  調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md §174)。目次に載せるのは ## の見出しのうち
-  PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上あるページを調べる。
+pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)と、例題・検証ケース・
+  チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の英語版。
+  一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md §174)。
+  目次に載せるのは ## の見出しのうち PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上ある
+  ページを調べる。
   1. 最初の ## の見出しより前に、PAGETOC_LABEL の行(「**目次**」、英語版は「**Contents**」)が 1 つだけある
   2. その次の行が空行で、続く空行までの行が、ページの ## の見出しを順に 1 行ずつ並べたもの: 番号付きの見出し
      「## N. 文」は「N. [文](#id)」、番号のない見出しは「- [文](#id)」(id は GitHub が見出しに付ける形)
@@ -245,7 +247,9 @@ GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
 # ページ内の目次と見出しへのリンク(developer.md §174)
-GUIDE_PAGE = re.compile(r"^docs/(?:en/)?users_guide/[^/]+\.md$")       # 章・解説のページ(目次 users_guide.md を除く)
+# 目次を置くページ: ユーザーガイドの章・解説(目次 users_guide.md を除く)と、例題・検証ケース・チュートリアルのケースの
+# 中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
+PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?users_guide/[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
 PAGETOC_LABEL = {"ja": "**目次**", "en": "**Contents**"}
 PAGETOC_SKIP = {"参考文献", "References"}        # 目次に載せない ## の見出し
 PAGETOC_MIN = 2                                  # 目次を置くページ: 目次に載せる ## の見出しがこの数以上
@@ -1426,13 +1430,13 @@ def pagetoc_lines(source: str) -> list[str]:
 def check_pagetoc(root: Path) -> tuple[list[str], list[str]]:
     errors, notes = [], []
     checked = 0
-    for rel in (f for f in md_files(root) if GUIDE_PAGE.match(f)):
+    for rel in (f for f in md_files(root) if PAGETOC_PAGE.match(f)):
         path = root / rel
         if not path.is_file():
             continue
         source = text(path)
         lines = source.split("\n")
-        label = PAGETOC_LABEL["en" if rel.startswith("docs/en/") else "ja"]
+        label = PAGETOC_LABEL["en" if "/en/" in f"/{rel}" else "ja"]
         want = pagetoc_lines(source)
         if len(want) < PAGETOC_MIN:
             continue
@@ -1472,7 +1476,7 @@ def check_pagetoc(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{rel}:{no}: the table of contents should read {want[k]!r} here (one line per ## "
                               f"heading of the page, in order; found {line!r}. developer.md §174)")
                 break
-    notes.append(f"info: {checked} users-guide page(s) with a table of contents checked")
+    notes.append(f"info: {checked} page(s) with a table of contents checked (users guide, examples, tests, tutorials)")
     return errors, notes
 
 
