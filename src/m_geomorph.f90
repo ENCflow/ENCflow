@@ -53,7 +53,7 @@ module m_geomorph
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
                          par_allreduce_max, par_sum_rows
-  use m_util, only : itoa, rtoa, param_default
+  use m_util, only : itoa, rtoa, param_default, es_out
   implicit none
   private
 
@@ -2216,7 +2216,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
     call par_sum_rows(gm%flv%voutrow, vbout)
     if (vbout /= 0.0_real64) then
       write(msg, '(a,es16.9,a)') "geomorph: net bed load out through open boundaries (out - in) ", &
-                                 vbout, " m3 (solid)"
+                                 es_out(vbout), " m3 (solid)"
       call par_info(trim(msg))
     end if
   end if
@@ -2266,7 +2266,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%dbr%wdrow)) then
     call par_sum_rows(gm%dbr%wdrow, vbout)
     write(msg, '(a,es16.9,a)') "geomorph: retained pore water shortfall in deposition (f_dbwet=3) ", &
-                               vbout, " m3"
+                               es_out(vbout), " m3"
     call par_info(trim(msg))
     deallocate(gm%dbr%wdrow)
   end if
