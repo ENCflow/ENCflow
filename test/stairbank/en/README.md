@@ -25,6 +25,16 @@ discharge 1,222 m³/s), its maximum velocity reaches 2.1 times that of the walls
 wall cells 60 m above the bed. The backwater caused by corner cells remains with the four values too, as depths
 1.9–4.9 m greater than in the walls-only channel.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans of the three shapes and the imposed discharge](figs/setup.webp)

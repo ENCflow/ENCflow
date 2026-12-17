@@ -16,6 +16,16 @@ total surface water agrees to a relative 3.8e-14 and the S_total ledger to 2.2e-
 restarted and continuous runs, agree in all digits, and the cumulative baseflow agrees with the exact integral of the piecewise
 linear series to a relative 2.0e-14.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: zones, receiving cells and outlets, the Kosugi model of the 2 columns, rainfall, rainfall map, baseflow](figs/setup.webp)

@@ -20,6 +20,16 @@ evapotranspiration from 0.5 h matches PET × area × time to a relative $`6.3 \t
 digits of evap.csv) and $`4.2 \times 10^{-16}`$ (σ only). Log.txt and wq.csv of param.txt must match the reference bit
 for bit; `Check_gwsect.py` decides the rest.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section, σ sections and rectangle-equivalent depth of the closed valley](figs/setup.webp)

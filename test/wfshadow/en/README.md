@@ -18,6 +18,16 @@ the 3492 cells inside, with a difference of 0. The shadow edges of the waves wit
 crosswind numerical diffusion, and the difference from the geometric-optics solution (printed only) is at most 0.074 m on the row 20 cells
 north of the breakwater.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, close-up of the diamond enclosure, offshore energy per directional bin, south-north sections](figs/setup.webp)

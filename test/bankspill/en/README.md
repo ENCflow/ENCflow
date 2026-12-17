@@ -19,6 +19,16 @@ the edge opens (allowed 0.15 m), and the level in the hollow stays 0.55 m below 
 enters in the minute the edge opens, and the level in the hollow exceeds the energy head by 0.18 to 0.19 m (recorded as
 the limits of 2, not judged).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, close-up of the bend, cross-section, discharge](figs/setup.webp)

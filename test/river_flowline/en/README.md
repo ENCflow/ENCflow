@@ -16,6 +16,16 @@ rest are removed (median height above the receiving cell 11.9–28.6 m). Between
 where the original mask was broken on a flow line. The check confirms that the same input gives the same mask
 as the stored one; it does not compare the flow lines with other data on where the real valley lines run.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: elevation and original channel mask of the Chichibu 100 m grid, zoom on the flow lines and the re-mapping classes, what is compared with what](figs/setup.webp)

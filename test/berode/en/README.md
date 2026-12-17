@@ -15,6 +15,16 @@ Doubling K_b makes the volume lost from the banks 1.996 times larger (the criter
 acting on the banks, they are hardly eroded (1.3e-4 times kb1), and with the toe covered by slump-block talus the bank
 erosion is 0.006 times that without shielding.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section and cross-section of the bank](figs/setup.webp)

@@ -18,6 +18,16 @@ with a rate agrees with the analytical solution within 1.6e-11 of the solubility
 concentration exceeds the solubility by up to 1.7 % (sat), and the cumulative evaporation in the middle of a cycle is
 larger than the integral by half a step (evts).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup 1: the six configurations of horizontal mixing and the initial-concentration map](figs/setup.webp)

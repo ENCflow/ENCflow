@@ -17,6 +17,16 @@ amplitude in the first 5 minutes (e-folding time 88 s), and after one hour 0.980
 mixed) of the smooth gyre remain. The sub-lattice mode without a background flow (alternating) decays slowly, and
 0.027 of it remains after one hour.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: tank and gyre, sub-lattice mode, initial velocity on the middle column](figs/setup.webp)

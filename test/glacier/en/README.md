@@ -19,6 +19,16 @@ by 45° advances 1.001 times (one cell wide) and 1.019 times (three cells wide) 
 erosion across the valley is 0.0017 (relative) with gl_lc = 400 m and 0.194 with gl_lc = 0. The first and last values of the water
 equivalent of ice and snow differ by a relative 1.81e-15 or less in the eight judged runs (configurations 1, 4, 6, 7).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: section and sectors of the Halfar dome, the cone and the judged circles, cross-section and plan of the V-shaped valley, valleys at 0° and 45°](figs/setup.webp)

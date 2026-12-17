@@ -19,6 +19,16 @@ the sum of the three is 400 g within the printed digits of `wq.csv` (8 significa
 judgement looks only at the direction of the changes; the amounts of settling and infiltration themselves are not compared with
 an analytical solution.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: water mound and point source, section, paths of the mass](figs/setup.webp)

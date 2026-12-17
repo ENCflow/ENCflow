@@ -19,6 +19,16 @@ The largest relative difference from the analytical self-cover solution is 1.7e-
 shrink. In the closed box the residual of all solids is 6.4e-14 m³ and the relative difference between the solids of the
 mobile layer and the ledger is 2.0e-9 (the rounding of the nine digits printed for the ledger).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: channel plan, initial cover and erodibility multiplier by row, db8 bumps, db2 box, db5 chain](figs/setup.webp)

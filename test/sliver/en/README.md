@@ -17,6 +17,16 @@ depth = 25 mm) remains over 20–80 % of the reach. It comes from the advection 
 neighbour and does not depend on the width of the slivers. The depth of the configurations without slivers is within
 0.05 % of the Manning normal depth.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, close-ups and the reassignment of openings](figs/setup.webp)

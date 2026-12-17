@@ -15,6 +15,16 @@ The check uses the erosion-depth output (printed to 1e-4 m). At the layer contac
 slope changes slightly as erosion proceeds, the unrounded values deviate from the analytical solution by up to 0.9 μm
 (Results).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: longitudinal section of the slope with a slope break and the horizontal strata, and the column classes in plan](figs/setup.webp)

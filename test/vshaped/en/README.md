@@ -18,6 +18,16 @@ Both configurations satisfy the five criteria. The NRMSE of the outlet discharge
 the time to half the peak is 40 and 37 minutes against the theoretical 39 minutes: the rise lags at one orientation
 and leads at the other.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plans at 0° and 45°, cross-section, the outlet at 45°, long profile](figs/setup.webp)

@@ -18,6 +18,16 @@ $`2 \times 10^{-13}`$. The valley-floor concentration is 0.99987–0.99993 (seep
 against 1 mg/L, and the evapotranspiration matches PET × area × time to a relative $`4 \times 10^{-16}`$. Log.txt and
 wq.csv of param.txt must match the reference bit for bit; `Check_gwwidth.py` decides the rest.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and volume conversion of the closed valley](figs/setup.webp)

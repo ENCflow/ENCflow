@@ -20,6 +20,16 @@ in the evapotranspiration configuration. In the evapotranspiration configuration
 drained from (20 cells' worth) stop evaporating from 300–360 s, so the cumulative evaporation at 900 s is 98.4 % of the
 value with every cell wet.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section, mechanism and values of the 3 configurations](figs/setup.webp)

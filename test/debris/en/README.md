@@ -19,6 +19,16 @@ the limit). Configurations 1–6 and 8 have no analytic solution. The activity c
 column 30, where the slope eases (the slope cell just above the slope break); measured on the flat alone,
 configurations 1, 2, 4 and 6 do not reach the thresholds.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: long section of configurations 1–4, 6, 8 and the slope break, plan of configuration 5, channels of configurations 7, 9, 10](figs/setup.webp)

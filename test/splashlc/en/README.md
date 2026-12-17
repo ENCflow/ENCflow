@@ -13,6 +13,16 @@ The formulas and their use are in the user's guide,
 [dry-slope erosion](../../../docs/en/users_guide/geomorph.md#dry-slope-erosion-f_splash) and
 [its explanation](../../../docs/en/users_guide/sediment.md#6-dry-slope-erosion-f_splash).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plateau, cliff and sea, and the two-wavelength perturbation of the cliff edge](figs/setup.webp)

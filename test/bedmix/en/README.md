@@ -17,6 +17,16 @@ fraction is 0.24 % below the rate of the one-cell formula, and the outflow of ea
 residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.3e-12 m³ on the channel and at most 4.4e-11 m³ on
 the mesa and the beach, whose stocks are larger.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup](figs/setup.webp)

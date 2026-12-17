@@ -15,6 +15,16 @@ The volume at the end matches the rain, 2508 m³, within a relative error of 1.2
 of the rounding of the float32 output). There is no reference; `Check_stg.py`, `Run.sh` and `Run_MPI.sh` judge
 the results.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, long section and where STG stores its variables](figs/setup.webp)

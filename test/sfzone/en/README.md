@@ -19,6 +19,16 @@ residual of the zones is 4.4e-14 of the input, the S_total ledger is off by 6.8e
 synchronisation time agree with the continuous run in all digits. The cumulative baseflow and the effective rainfall agree with
 the exact integral and the closed form to a relative 2.9e-13 and 1.3e-14.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: zones, receiving cells and outlets, storage functions of the 3 tanks, rainfall, rainfall map, baseflow](figs/setup.webp)

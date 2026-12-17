@@ -18,6 +18,16 @@ times the effusion rate flows 2.07 times as far (1.00 times when isothermal). Th
 matches the theory within 1 %, and the conveyance ratio of valleys is 1.0000 for one-cell-wide valleys at 0° and 45° and
 1.0650 for a three-cell-wide valley at 45°.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Layout (isothermal configurations)](figs/setup.webp)

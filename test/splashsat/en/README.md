@@ -16,6 +16,16 @@ The check uses the erosion-depth output (printed to 1e-4 m), so it resolves only
 domain the 9-point curvature is 5/6 of the interior value and the erosion depth is 0.873 mm (−3.0 %), but it prints as
 0.9 mm and the check does not see it (Results).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: cross-section and plan of the parabolic trough, and the 9-point neighbours of an edge-column cell](figs/setup.webp)

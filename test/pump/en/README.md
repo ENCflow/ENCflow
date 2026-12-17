@@ -17,6 +17,16 @@ matches the analytical value to the 4 printed decimals (only the centre cell is 
 demand and the actual withdrawal agree for both wells at 36 m³ and 0.072 m³. Log.txt must match the reference bit for
 bit; `Check_pump.py` judges the comparison with the analytical values.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, cross-section and water path of the flat closed domain](figs/setup.webp)

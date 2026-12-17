@@ -19,6 +19,16 @@ values of the run without a set plus 0.01 m to within 2.4e-17 m, and $`h`$ is th
 capillary suction $`\psi_f`$ of Green-Ampt is at its default 0, so the infiltration capacity is constant and the result files
 are byte-identical to those of full.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: stores and fluxes of the three configurations, and the BMI variable lists per configuration](figs/setup.webp)

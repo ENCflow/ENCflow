@@ -16,6 +16,16 @@ Most of the difference comes from the different handling of the 1-minute ramp in
 90.25 mm of rain, ENCflow 90.00 mm); time discretization contributes 0.08–0.09 % (`Fig.py` separates the two by
 comparing with RK4 for rectangular rain without the ramp; not judged).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: serial three tanks, rain, plan](figs/setup.webp)

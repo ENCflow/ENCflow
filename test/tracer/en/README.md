@@ -16,6 +16,16 @@ The longitudinal diffusion coefficient of first-order upwind is 1.03–1.07 time
 MUSCL reduces the longitudinal diffusion to 0.07–0.20 times and the transverse one to 0.07 times that of first-order upwind,
 and the concentration does not leave the range 0–100 mg/L.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: channels of configurations A and B, how the front spreading is measured, shares entering a receiver](figs/setup.webp)

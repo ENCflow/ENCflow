@@ -16,6 +16,16 @@ the wall columns slows the decay to 0.888 times the interior theory, and the tes
 prediction that includes the deficit. Configurations 3 and 4 use the default transfer (`f_gw_opening = 1`) and check
 that the decay rate of strips 3 columns and 1 column wide returns to the interior theory.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and section of configuration 1, plan and initial undulation of the strips, the 8 edges](figs/setup.webp)

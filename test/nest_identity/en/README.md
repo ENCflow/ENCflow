@@ -20,6 +20,16 @@ difference is 1.452e-13 m (tolerance 1e-10), and 2.374e-13 m with the time cente
 radiation with a still parent, the Log.txt of the child is byte-identical to a stand-alone run with the radiation boundary
 only.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: parent and child layout, cells at the child corner, the Flather setup, and the order within one step](figs/setup.webp)

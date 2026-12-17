@@ -15,6 +15,16 @@ Since the downstream side is dry, the discharge depends on $`h_1`$ alone and can
 in `Log.txt`. The recovered discharge decreases monotonically over the whole range and differs from the discharge law by −0.098 to
 +0.055 % (not used for pass or fail).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan and section near the culvert](figs/setup.webp)

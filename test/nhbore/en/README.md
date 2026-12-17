@@ -28,6 +28,16 @@ leading wave of $`a/H = 0.2`$ at 90 s is $`2.03a`$ and $`2.06a`$ for Δt = 0.02 
 without it). Together with the advective terms of the vertical acceleration it is $`1.84a`$ and $`1.86a`$, 7–9 %
 below the $`2.01a`$ of the fully nonlinear theory (section Results).
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: plan, longitudinal section and close-up of the step](figs/setup.webp)

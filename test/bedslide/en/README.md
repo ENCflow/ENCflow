@@ -20,6 +20,16 @@ deposits 5.19 m on the flat lake bed, and the ledger sums close to 8.9e−12 m·
 19,110 m³ released becomes the bed layer and deposits 5.07 m on the lake bed; without it (mixture only), the mass stays
 within 30 m of the shoreline at 60 s.
 
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [How to run](#how-to-run)
+- [Related documents](#related-documents)
+
 ## Setup
 
 ![Setup: the grid-aligned slope and section of configuration 1, the slope rotated by 45° of configuration 2, and the profile and plan of the slope → lake of configurations 3 and 4](figs/setup.webp)
