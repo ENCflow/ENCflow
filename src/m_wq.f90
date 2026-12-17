@@ -1109,17 +1109,9 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     s%cqx(:,:) = 0.0_real64
   end if
 
-  ! (1) 境界流入濃度テーブル(次ステップの advect_scalar が読む)
-  do m = 1, wq%nin
-    if (wq%inser(m)%nser > 0) then
-      rate = interp_series(wq%inser(m)%ser, wq%inser(m)%nser, s%t)
-    else
-      rate = wq%incval(m)
-    end if
-    call fill_inflow_conc(g, b, wq%inifl(m), rate)
-  end do
-  ! (1b) 水位規定セルの境界濃度(次ステップの swflow_enc の置き直しが読む。§30.9)
-  call update_stage_conc(wq, b, s%t)
+  ! (1) 境界の濃度: 区間流入の濃度の表(次ステップの advect_scalar が読む)と
+  !     水位規定セルの境界濃度(次ステップの swflow_enc の置き直しが読む。§30.9)
+  call update_bound_conc(wq, g, b, s%t)
 
   ! (2) 浸透同伴(fxg = このステップの浸透量。柱状量の同率移動なので
   !     面積基底によらず質量保存が厳密。消費後ゼロ戻し)
@@ -1786,6 +1778,29 @@ function mass_of(g, s, i, j, w) result(mass)
   mass = real(w, real64) * real(s%gv(i,j), real64) * real(wf, real64) &
          * real(g%dx, real64) * real(g%dy, real64)
 end function
+
+
+!----------------------------------------------------------------------
+! 境界の濃度を時刻 t の値にする: 区間流入の濃度の表 b%cqin(帯内の流入セル)と
+! 水位規定セル群の境界濃度(次のステップの輸送が読む。m_wq_calc が毎ステップ呼ぶ。§30.9)
+!----------------------------------------------------------------------
+subroutine update_bound_conc(wq, g, b, t)
+  type(t_wq), intent(in) :: wq
+  type(t_geoinfo), intent(in) :: g
+  type(t_boundary), intent(inout) :: b
+  real, intent(in) :: t
+  integer :: m
+  real :: conc
+  do m = 1, wq%nin
+    if (wq%inser(m)%nser > 0) then
+      conc = interp_series(wq%inser(m)%ser, wq%inser(m)%nser, t)
+    else
+      conc = wq%incval(m)
+    end if
+    call fill_inflow_conc(g, b, wq%inifl(m), conc)
+  end do
+  call update_stage_conc(wq, b, t)
+end subroutine
 
 
 !----------------------------------------------------------------------
