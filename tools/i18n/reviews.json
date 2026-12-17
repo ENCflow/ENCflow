@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "bc4d20f7cbf6a8ffded58df98b936edc98619778cf2a32b32bb116ae3e48fd65",
-      "target_sha256": "bc562f6c3dde0a27b65bb0f15a6ff4164f79b0ecd9505d4a111e1052ac9e0ab8",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "823ce1e369561a3e579473979fd01076a231b5eaef2265e878a10afce98d4d39",
+      "target_sha256": "656955cb6f0c47c08bab8299c75b686a7a489633654bb504f654f415d2f0cc2e",
+      "reviewer": "Claude (Claude Code session; boundary chapter revised with four schematic figures and a shorter type table (developer §35.39); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "7cad6ec1a3043ab017ec1a5a78d13fcf0ee130e5a8f76990f9e8c040fa270056",
-      "target_sha256": "ec3ad5b8c423925c7ed7e61d943347ba6dbff1e2f78bed0a6469b004e6bef958",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "0ae2f368ae298b0862fbe34da8f842434956328806897a29b829c2db3d9140a3",
+      "target_sha256": "a88a1aab025136a37dee34404e213919a27aac54441270928fd77d602a4732a7",
+      "reviewer": "Claude (Claude Code session; §5 details of types 1 and 3 moved in from the boundary chapter (developer §35.39); every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/initial.md",
