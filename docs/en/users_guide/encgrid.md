@@ -137,7 +137,7 @@ The upwind side is decided by the direction of the new velocity of the step
 (the denominator of the semi-implicit friction term in §5 is at least 1 and
 friction does not change the direction, so the direction is fixed by the sign
 of the numerator before the friction is evaluated; developer.md §95).
-An edge whose two cells are both below the threshold depth $`d_d`$ (`dd`)
+An edge whose two cells are both below the threshold depth of movement $`d_d`$ (`dd`)
 carries no flux. Mass is conserved exactly in this form: each flux
 $`q_k`$ is computed once per edge and used with opposite signs by its two
 cells.
@@ -200,7 +200,9 @@ the friction and drag terms and by the upwind decisions of the advection.
 
 The normal velocity of edge $`k`$ (joining the centre cell $`c`$ and the
 neighbour $`n`$) is updated with each term evaluated on the edge (the
-advection and diffusion terms are frozen at their time-level-$`n`$ values):
+advection and diffusion terms are the values computed at the start of the step and do not change
+between the stages; with time centering the advection term is the value extrapolated half a step
+ahead, §6):
 
 ```math
 u^{\,l} = \frac{u^n + \left(A_n + D_n + G^{\,l}\right)\Delta t_l}
@@ -361,12 +363,12 @@ towards a dry cell (2 also edges towards a wet cell whose bed is above the
 water level of the sender); [The cap on the edge depth toward higher ground](dry_head_cap.md)), and an edge whose
 sender is completely dry gets $`u_n = q = 0`$. When the outflow of one step
 would use up the water of the cell (`f_exflux_reduction = 1`, default), the
-flux of that edge is first scaled by $`(h_c - d_d)/\Delta h_c`$, edge by
-edge. A check per edge cannot catch outflow through several edges at once,
-so just before the continuity equation the total outflow $`O`$ of each cell
-is also computed, and in a cell where $`O`$ reaches the water $`h_c`$ all
-outflowing edges are scaled by the same ratio $`\max(h_c - d_d, 0)/O`$ (the
-ratio of the upwind cell is used, so both sides of an edge see the same value
+flux of that edge is first scaled by $`\max(h_c - d_d, 0)/\Delta h_c`$, edge by
+edge ($`\Delta h_c`$ is the drop in depth from the outflow through that edge alone). A check per edge cannot catch outflow through several edges at once,
+so when the continuity equation is solved the total outflow $`O`$ of each cell
+is also computed, and if a cell has $`O`$ reaching its water $`h_c`$, all its
+outflowing edges are scaled by the same ratio $`\max(h_c - d_d, 0)/O`$ and the continuity equation is solved again (the
+same result as scaling first and solving once; the ratio of the upwind cell is used, so both sides of an edge see the same value
 and mass is conserved). The flow computation therefore does not create
 negative depths (processes that change the depth after the flow computation,
 such as infiltration, evapotranspiration or a boundary water level, are
@@ -382,9 +384,9 @@ the friction). Four stages on every edge would cost four times as much,
 so **only the edges whose flux changed abruptly** are recomputed with four
 stages (`f_adaptive_runge = 1`, default). The stages are the low-storage
 Runge-Kutta scheme of Jameson, Schmidt and Turkel[^jst81]: stage $`l`$
-advances the time-level-$`n`$ velocity by $`\Delta t_l = \Delta t/a_l`$
-with $`a = (4, 3, 2, 1)`$, and at each stage the provisional depths of the
-two cells (the inflow and outflow during $`\Delta t_l`$: the new flux on
+advances the time-level-$`n`$ velocity by $`\Delta t/a_l`$
+with $`a = (4, 3, 2, 1)`$ (by $`\Delta t_l`$ of §5 when there is added mass of buildings), and at each stage the provisional depths of the
+two cells (the inflow and outflow during $`\Delta t/a_l`$: the new flux on
 the edge itself, the previous-step fluxes on the other edges) and
 $`|\mathbf{V}|`$ are updated and used by the pressure and friction terms.
 The advection term is not updated inside the stages (proportional and
@@ -584,8 +586,8 @@ decisions behind the fixed step and the mainly explicit method see the
 ## 8. Parameters and the basis of their defaults
 
 The labels in the Basis column are explained in [How to read the basis of a default](../users_guide.md#how-to-read-the-basis-of-a-default). The entries here are the numerical constants of
-&list_sysparam; the basis of the method flags of &list_enc (advection,
-diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
+&list_sysparam; the method flags of &list_enc are in §10, and the basis of the flags of advection,
+diffusion and the non-hydrostatic correction is on the pages [Advection](advection.md),
 [Diffusion](diffusion.md) and [Non-hydrostatic correction](nonhydrostatic.md).
 
 | Parameter | Default | Meaning | Basis |
@@ -595,7 +597,6 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
 | vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** limits the one-step acceleration when the friction vanishes at the start of motion from rest. Being semi-implicit, a smaller value means less friction right after the start |
 | gg | 9.8 m/s² | gravitational acceleration | **customary value** rounded standard gravity 9.80665 |
 | cm / cd / kk | 2.0 / 1.0 / 1.0 | added-mass coefficient, drag coefficient of a single building and correction of the drag coefficient of the group (§5; kk = 1 is no correction) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
-| f_friction_fastmath | 0 | level of the table approximation of $`h^{-4/3}`$ in the friction term | **numerical** exact by default; the regression references use level 0 (below) |
 
 **Where to look when revising the defaults**
 
@@ -614,7 +615,7 @@ diffusion, non-hydrostatic) is on the pages [Advection](advection.md),
   circular cylinder. There is no record of the basis of the default 2.0; it
   matters in strongly accelerating flows such as tsunamis (§5).
 
-**Fast friction (`f_friction_fastmath`).** The evaluation of $`h^{-4/3}`$
+**Fast friction (`f_friction_fastmath` of &list_enc).** The evaluation of $`h^{-4/3}`$
 is replaced by a table equally spaced in $`\log h`$ between $`d_d`$ and 30 m
 (256, 128, 64, 32 and 16 points for levels 1 to 5), piecewise linear in
 each interval (split at its midpoint). Level 0 (default) is the exact
@@ -658,14 +659,14 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
 | p_diagratio | 2/(2+√2) | share $`p_d`$ of the passage width given to the diagonal edges (§2) | **method** the choice that makes the eight widths equal (the conveyance of a one-cell-wide channel without reassignment does not depend on direction, and the gravity-wave time-step limit is in its largest range); the isotropy of the error is best at 1/3, and the trade-offs between criteria are in [choosing the diagonal share d](diagratio.md); 0 gives a four-neighbour grid |
-| f_gravity_correction | 2 | steep-slope correction (§5). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; no effect on gentle slopes |
+| f_gravity_correction | 2 | steep-slope correction (§5). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth, 3: 2 plus a variable gravity $`g'`$ in the water-surface gradient term (experimental; [Steep-slope gravity correction](steep_slope.md) §2.6) | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; $`g'`$ of 3 from Yuan et al. (2016); no effect on gentle slopes |
 | f_exflux_reduction | 1 | suppression of excessive outflow (§5) | **method** prevents negative depths at dry-bed fronts; keep on with dry beds |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
 | f_adaptive_runge | 1 | adaptive Runge-Kutta (§6) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
 | p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |
 | f_time_center | 0 | time centering (§6). 1: the advection term and the edge depths of the continuity equation at the half step ahead | **method** the advection term by the second-order Adams–Bashforth method[^durran10], the extrapolation of the depth is our own. Removes the change of the amplitude proportional to the time step of waves on a current and of large waves. Use at a Courant number of 0.5 or less (a warning is given above it). Bores are not improved |
-| f_check_cfl | 1 | monitoring of the Courant number (§7) | **method** 1: stop at $`C_n > 1`$; 2: advective Courant number |
+| f_check_cfl | 1 | monitoring of the Courant number (§7) | **method** 0: monitoring only; 1: stop at $`C_n > 1`$; 2: the same check with the advective Courant number without the wave speed (the Cn column is also the advective one) |
 | dd, dv, vv, gg, cm, cd, kk | §8 | numerical constants (&list_sysparam) | **numerical** table of §8 |
 
 The parameters of the advection term, the diffusion term and the

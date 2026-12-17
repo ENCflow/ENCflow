@@ -53,7 +53,7 @@
 ### 浅水流の数値: ENC 格子・時間刻み・乾湿・エッジ水深
 
 - 現行: [ENC 格子と時間積分の解説](users_guide/encgrid.md)・[クーラン数と時間刻みの決め方](users_guide/courant.md)・[時間刻みの設計方針](users_guide/timestep_policy.md)・[高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md)。エッジ水深の頭打ちの既定 f_dry_head_cap = 4 は [§114](developer/114.md)(値の定義は [§113](developer/113.md))、上流側の決め方 f_hcap_upwind は [§95](developer/095.md)、CFL による停止 f_check_cfl = 1 は [§37](developer/037.md)、時間中心 f_time_center(既定は無効。クーラン数 0.5 超で警告。フラグ有効の回帰は test/timecenter)は [§166](developer/166.md)
-- 記録: [§7](developer/007.md)・[§7.2](developer/007.md)(旧互換の STG は海岸堤防・ため池で起動時に止める)・[§7.3](developer/007.md)(同じく、ENC の設定ファイル fn_enc で止める)・[§20](developer/020.md)(拡散項)・[§37](developer/037.md)・[§52](developer/052.md)(通過幅ゼロのエッジ)・[§68.7](developer/068.md)・[§68.16](developer/068.md)(頭打ちの導入)・[§68.31](developer/068.md)・[§94](developer/094.md)(負の水深を防ぐ流出の抑制)・[§95](developer/095.md)・[§108](developer/108.md)(f_dry_head_cap = 2)・[§110.24](developer/110.md)(= 3)・[§113](developer/113.md)・[§114](developer/114.md)・[§35.21](developer/035.md)(ENC 格子の解説の日付の付いた注記を外し、結果が変わった変更を表に)・[§35.27](developer/035.md)(エッジ水深の頭打ちの解説に説明の図)・[§35.31](developer/035.md)(浅水流計算の章の表の欄と長い段落を短くし、解説の節へリンクした。日付の付いた注記を外した)・[§165.5](developer/165.md)(時間 1 次精度: 流れの上の波の振幅が時間刻みに比例して変わる)・[§166](developer/166.md)(時間中心のフラグ f_time_center。候補の比較、線形の次数と安定の範囲、段波には効かないこと)・[§166.8](developer/166.md)(既定は 0 のままの決定、クーラン数 0.5 超の警告、フラグ有効の回帰 test/timecenter)・[§166.9](developer/166.md)(test/timecenter の reference を利用者が確認)・[§35.36](developer/035.md)(斜めエッジの数値拡散・エッジ水深の頭打ちの解説の日付の付いた注記を外し、結果が変わった変更を表に)・[§35.37](developer/035.md)(ENC 格子の解説 §12 の表に、家屋の抗力項の次元の修正 §107 の行)・[§35.41](developer/035.md)(時間刻みの設計方針に、既定の時間積分の時間 1 次精度と時間中心を足した)
+- 記録: [§7](developer/007.md)・[§7.2](developer/007.md)(旧互換の STG は海岸堤防・ため池で起動時に止める)・[§7.3](developer/007.md)(同じく、ENC の設定ファイル fn_enc で止める)・[§20](developer/020.md)(拡散項)・[§37](developer/037.md)・[§52](developer/052.md)(通過幅ゼロのエッジ)・[§68.7](developer/068.md)・[§68.16](developer/068.md)(頭打ちの導入)・[§68.31](developer/068.md)・[§94](developer/094.md)(負の水深を防ぐ流出の抑制)・[§95](developer/095.md)・[§108](developer/108.md)(f_dry_head_cap = 2)・[§110.24](developer/110.md)(= 3)・[§113](developer/113.md)・[§114](developer/114.md)・[§35.21](developer/035.md)(ENC 格子の解説の日付の付いた注記を外し、結果が変わった変更を表に)・[§35.27](developer/035.md)(エッジ水深の頭打ちの解説に説明の図)・[§35.31](developer/035.md)(浅水流計算の章の表の欄と長い段落を短くし、解説の節へリンクした。日付の付いた注記を外した)・[§165.5](developer/165.md)(時間 1 次精度: 流れの上の波の振幅が時間刻みに比例して変わる)・[§166](developer/166.md)(時間中心のフラグ f_time_center。候補の比較、線形の次数と安定の範囲、段波には効かないこと)・[§166.8](developer/166.md)(既定は 0 のままの決定、クーラン数 0.5 超の警告、フラグ有効の回帰 test/timecenter)・[§166.9](developer/166.md)(test/timecenter の reference を利用者が確認)・[§35.36](developer/035.md)(斜めエッジの数値拡散・エッジ水深の頭打ちの解説の日付の付いた注記を外し、結果が変わった変更を表に)・[§35.37](developer/035.md)(ENC 格子の解説 §12 の表に、家屋の抗力項の次元の修正 §107 の行)・[§35.41](developer/035.md)(時間刻みの設計方針に、既定の時間積分の時間 1 次精度と時間中心を足した)・[§173](developer/173.md)(ENC 格子の解説の点検: コードとの食い違い 6 点の修正(§173.1)、init_weights の注釈の軸と斜めの取り違え)
 
 ### 通過幅(開口補正)と斜めの配分
 
@@ -68,7 +68,7 @@
 ### 急勾配の重力補正と斜面の勾配
 
 - 現行: [急勾配の重力補正の解説](users_guide/steep_slope.md)。既定 f_gravity_correction = 2 は [§93](developer/093.md)、混合体流動の抵抗則は [§101](developer/101.md)
-- 記録: [§91](developer/091.md)(cos²θ を勾配の大きさで)・[§92](developer/092.md)(slope8 の D∞)・[§93](developer/093.md)・[§100](developer/100.md)(= 3 の試作)・[§101](developer/101.md)・[§35.36](developer/035.md)(急勾配の重力補正の解説の日付の付いた注記を外し、結果が変わった変更を §8 の表に)・[§35.41](developer/035.md)(解説 §6 の非静水圧補正の名前を f_nonhydrostatic に直した)
+- 記録: [§91](developer/091.md)(cos²θ を勾配の大きさで)・[§92](developer/092.md)(slope8 の D∞)・[§93](developer/093.md)・[§100](developer/100.md)(= 3 の試作)・[§101](developer/101.md)・[§35.36](developer/035.md)(急勾配の重力補正の解説の日付の付いた注記を外し、結果が変わった変更を §8 の表に)・[§35.41](developer/035.md)(解説 §6 の非静水圧補正の名前を f_nonhydrostatic に直した)・[§173.1](developer/173.md)(解説の冒頭の表・浅水流計算の章の表・ENC 格子の解説 §10 に、値 3 の試作を足した)
 
 ### 境界条件・潮位・海域
 
@@ -353,3 +353,4 @@
 - [§170](developer/170.md) リファクタリングの段 3: 掃流砂の calc_fluvial の写し 6 本を分岐に戻し(等価変換 4 手)、波浪場の掃流砂と岩盤下刻の併用を初期化で止め、水田の区画と有効掃流力・混合粒径の掃流砂の併用の停止を外す(挙動変更 2 件)(2026-12-15。利用者の指示「段3を案Bで実装」)
 - [§171](developer/171.md) リファクタリングの段 4: m_swflow_enc.f90 のスカラー輸送と保存・復元を submodule へ移し、m_ffactor の状態を型 t_ffactor にし(等価変換 2 手)、-Ofast を理由にした注 17 件の文を直す(2026-12-15。利用者の指示「段 4 を案 A で実装」)
 - [§172](developer/172.md) リファクタリングの段 1〜4 の残りの判断と実施(2026-12-15。利用者の指示「その他は推奨を示して」「推奨で進めて」)
+- [§173](developer/173.md) ENC 格子と時間積分の解説の点検とブラッシュアップ: コードとの食い違いの修正と、図・小見出し・重複の整理(2026-12-17。利用者の指示「docs/users_guide/encgrid.mdをブラッシュアップしたい」「推奨で進める」)
