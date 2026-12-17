@@ -2,8 +2,8 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [imports] [lengths] [usecases] [emphasis]
-                                     [testfigs] [math] [dates] [deps] [omp]              (省略時はすべて)
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
+                                     [emphasis] [testfigs] [math] [dates] [deps] [omp]   (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -26,6 +26,16 @@ guide: docs/tutorial.md(英語版 docs/en/tutorial.md)の「分野(章ページ)
   docs/users_guide.md(英語版)の目次(最初の水平線まで)で章の下に字下げして並ぶ詳説ページと照合する。
   1. 目次の詳説ページが表に 1 回ずつあり、表の詳説ページが目次にある
   2. 表の行の左の列に、その詳説ページの目次での親の章がある
+toc: ユーザーガイド(docs/users_guide.md と英語版)の目次(見出し「## 目次」・"## Table of contents" から最初の水平線まで)の
+  各行の説明を調べる(章の行は章で設定できる機能・扱う現象を、解説の行はページの主な話題を短く並べ、古くなる値や経緯を
+  書かない規約。developer.md §35.38)。第I部の節へのリンク(#…)の行は調べない。
+  1. リンクの後(namelist などの括弧があればその後)に、区切りの — と説明がある(英語版も -- や - を使わない)
+  2. 説明の見える字数(リンクは表示の文字だけ)が上限 TOC_LIMITS 以下(章の行と、字下げした解説の行で別。英語版は約 3.5 倍)
+  3. 入門と中級〜上級の印は、解説の行の末尾の「(入門)」「(中級〜上級)」(英語版 "(primer)"・"(intermediate to
+     advanced)")だけ。親の章名を添えた「(…の補足)」や、章の行の印は誤り(TOC_MARK_WORDS の語を印の外に書かない)
+  4. 既定値・件数・経緯・「結果が変わった変更」・「既定値の根拠」を書かない(TOC_BANNED の形。値は各ページ、変遷は
+     各章の表、根拠はどの解説ページにもある)。件数は、全パラメータ索引の行の「全 N パラメータ」だけを書く
+     (TOC_CHECKED_COUNT。tools/params_index/check.py が索引の行数と照合するので古くならない。§35.1)
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
   VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
   `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
@@ -136,6 +146,20 @@ MENTION = re.compile(r"^\s*!*\s*([A-Za-z]\w*)\s*(?:\([^)]*\))?\s*=(?!=)")
 ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|.*\|\s*([^|]*?)\s*\|\s*$")
 REF = re.compile(r"\bref\b")
 TOC_CHAPTER = re.compile(r"^- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
+# 目次の行の説明(developer.md §35.38)。見える字数の上限は章の行と字下げした解説の行で別。英語版は約 3.5 倍
+TOC_HEADING = {"ja": "## 目次", "en": "## Table of contents"}
+TOC_LIMITS = {"ja": {"chapter": 50, "explanation": 60}, "en": {"chapter": 175, "explanation": 210}}
+TOC_ENTRY = re.compile(r"^( *)- \[[^\]]*\]\(([^)\s]+)\)(.*)$")
+TOC_REST = re.compile(r"^(?:\s*[((][^—]*?[))])?\s*—\s+(.+?)(?:\s*<details>.*)?$")
+TOC_MARKS = {"ja": ("(入門)", "(中級〜上級)"), "en": ("(primer)", "(intermediate to advanced)")}
+TOC_MARK_WORDS = {"ja": re.compile(r"入門|中級|上級|補足"),
+                  "en": re.compile(r"\b(?:primer|intermediate|advanced|supplement)\b", re.I)}
+TOC_BANNED = {"ja": re.compile(r"既定\s*[0-9]|既定が|経緯(?!度)|以前の|結果が変わった|既定値の根拠|全\s*[0-9]"),
+              "en": re.compile(r"\bdefault\s*[0-9]|\bdefault (?:of|is|was|became)\b|came to be|\bearlier\b|"
+                               r"changes that altered|basis of the defaults|\ball\s+[0-9]", re.I)}
+# 書いてよい件数: リンク先ごとの形。全パラメータ索引の行の数は tools/params_index/check.py が索引の行数と照合する(§35.1)
+TOC_CHECKED_COUNT = {"users_guide/params_index.md": {"ja": re.compile(r"全\s*\d+\s*パラメータ"),
+                                                     "en": re.compile(r"\ball\s+\d+\s+parameter", re.I)}}
 TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
@@ -429,6 +453,62 @@ def check_guide(root: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{TUTORIAL[lang]}: {page} is listed {n} times")
         for page in sorted(set(toc) - set(seen)):
             errors.append(f"{TUTORIAL[lang]}: {page} (under {toc[page]} in {GUIDE[lang]}) is missing from the table")
+    return errors, notes
+
+
+def check_toc(root: Path) -> tuple[list[str], list[str]]:
+    """ユーザーガイドの目次の行の説明(区切り・字数・入門と中級〜上級の印・書かないもの。developer.md §35.38)"""
+    errors, notes = [], []
+    for lang, rel in GUIDE.items():
+        path = root / rel
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        lines = text(path).split("\n")
+        if TOC_HEADING[lang] not in lines:
+            errors.append(f"{rel}: the heading {TOC_HEADING[lang]!r} was not found")
+            continue
+        counts = Counter()
+        for no in range(lines.index(TOC_HEADING[lang]) + 1, len(lines)):
+            line = lines[no]
+            if line.strip() == "---":
+                break
+            m = TOC_ENTRY.match(line)
+            if not m or m.group(2).startswith("#"):
+                continue
+            kind = "explanation" if len(m.group(1)) >= 2 else "chapter"
+            counts[kind] += 1
+            where = f"{rel}:{no + 1}: {m.group(2)}"
+            r = TOC_REST.match(m.group(3))
+            if not r:
+                errors.append(f"{where}: write the description after the link (and its parenthesis, if any) "
+                              f"following ' — ' (an em dash, not -- or -) (developer.md §35.38)")
+                continue
+            desc = visible(r.group(1))
+            limit = TOC_LIMITS[lang][kind]
+            if len(desc) > limit:
+                errors.append(f"{where}: the description of this {kind} line has {len(desc)} visible characters, "
+                              f"over the limit of {limit}. List the main topics only (developer.md §35.38)")
+            body = desc
+            if kind == "explanation":
+                for mark in TOC_MARKS[lang]:
+                    if body.endswith(mark):
+                        body = body[:-len(mark)]
+                        break
+            if TOC_MARK_WORDS[lang].search(body):
+                allowed = " or ".join(TOC_MARKS[lang])
+                errors.append(f"{where}: mark a primer or a page for intermediate to advanced users only with a "
+                              f"trailing {allowed} on an explanation line; the parent chapter is shown by the "
+                              f"nesting (developer.md §35.38)")
+            counted = TOC_CHECKED_COUNT.get(m.group(2))
+            b = TOC_BANNED[lang].search(counted[lang].sub("", desc) if counted else desc)
+            if b:
+                errors.append(f"{where}: {b.group(0)!r}: do not write default values, counts, history, the changes "
+                              f"that altered results or the basis of the defaults in the table of contents; they "
+                              f"belong to the pages (developer.md §35.38)")
+        if not counts:
+            errors.append(f"{rel}: no entries found in the table of contents")
+        notes.append(f"info: {rel}: {counts['chapter']} chapter line(s), {counts['explanation']} explanation line(s)")
     return errors, notes
 
 
@@ -1579,14 +1659,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
-                    choices=["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                             "math", "dates", "deps", "omp"],
+                    choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
+                             "testfigs", "math", "dates", "deps", "omp"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "imports", "lengths", "usecases", "emphasis", "testfigs", "math",
-                         "dates", "deps", "omp"]
+    what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
+                         "math", "dates", "deps", "omp"]
     errors_all = []
-    for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide),
+    for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp)):
