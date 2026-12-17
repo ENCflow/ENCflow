@@ -122,9 +122,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "40a356df7384be9421e8b1a369af3ee836c29c218b91091c972f372d99bbeda7",
-      "target_sha256": "d5364ab3af8004ba91235cda0aeb15c5deccffe363f7af8ec434f77a4450f80b",
-      "reviewer": "Claude (Claude Code session; rewrote all 61 table-of-contents descriptions to the new rule, added the sentence on the (primer) and (intermediate to advanced) marks, and kept the parameter count on the index line that tools/params_index/check.py compares; every rewritten line in both files was checked against the other language and against the headings of the linked page, no model execution)",
+      "source_sha256": "24af8ad6cbe9037ed6af52eade8e2a812e09f02c295c05a45611d76a2a1df275",
+      "target_sha256": "b694fee1750cdeb4f95fe4c4e6e3efd5f343d8238e14be33c68f36e7d217b673",
+      "reviewer": "Claude (Claude Code session; ENC grid page brush-up with figures and subsections; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "6fd34a9a23663a32a795175b35738d90fb410b441cb5e1b579b279521a345768",
-      "target_sha256": "46a05192bb0e79adbcd3b1030772baa91247c4b21e7a6837943f877db92f4763",
-      "reviewer": "Claude (Claude Code session; ENC grid page audit fixes; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "d51c5225011b4485ab1730090bfa947fe5dc0f459450db81b2eb677f350d3cf4",
+      "target_sha256": "55ca3dd7b02af38a1be39db3ca57835ed198ba7e3464662d35a060bce0c6e870",
+      "reviewer": "Claude (Claude Code session; ENC grid page brush-up with figures and subsections; every changed passage in both files was checked against the other language, no model execution)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
