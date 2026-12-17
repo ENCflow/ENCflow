@@ -23,6 +23,16 @@ following three parts.
   from the zone to the outlet is not solved (**instantaneous delivery**). The outlets
   and the baseflow are given in the same way as for VZ.
 
+**Contents**
+
+- [Enabling and settings](#enabling-and-settings)
+- [Getting started (minimum input)](#getting-started-minimum-input)
+- [How it works](#how-it-works)
+- [Output and checks](#output-and-checks)
+- [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Verification and examples](#verification-and-examples)
+
 The storage function method is a **conceptual model** that condenses the response of a
 catchment into two parameters K and P, and it does not represent where in the
 catchment the runoff arises. K and P are calibrated with observations for each

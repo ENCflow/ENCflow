@@ -30,6 +30,17 @@ numerical experiments (for developers) are in docs/developer.md §102 (in Japane
   [Advection schemes §8.2](advection.md#82-values-that-reproduce-results-of-earlier-versions) and
   [§9](advection.md#9-changes-that-altered-results-for-comparing-with-earlier-versions).
 
+**Contents**
+
+1. [Scope of this page -- why narrow channels are a problem](#1-scope-of-this-page----why-narrow-channels-are-a-problem)
+2. [Physical and artificial braking](#2-physical-and-artificial-braking)
+3. [Jumps at the wet/dry switch](#3-jumps-at-the-wetdry-switch)
+4. [The rule that treats thin donors as neutral (the rule of 3; the base of the default 4)](#4-the-rule-that-treats-thin-donors-as-neutral-the-rule-of-3-the-base-of-the-default-4)
+5. [Example: the Chichibu catchment (200 m grid)](#5-example-the-chichibu-catchment-200-m-grid)
+6. [How it is verified](#6-how-it-is-verified)
+7. [Usage and limits](#7-usage-and-limits)
+- [Related documents](#related-documents)
+
 ## 1. Scope of this page -- why narrow channels are a problem
 
 - The discretization of the advection term uses the velocities of nearby edges on the upstream side of the flow (upwind

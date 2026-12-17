@@ -14,6 +14,17 @@ long-wave radiation, segment inflow) and the levee overtopping of the
 overtopping); the design history is in developer.md §17, §22, §68.30 and
 §69.9.
 
+**Contents**
+
+1. [Weir formula (Honma)](#1-weir-formula-honma)
+2. [Culverts (sluices)](#2-culverts-sluices)
+3. [Pumps and diversions](#3-pumps-and-diversions)
+4. [Operation of dams and lakes](#4-operation-of-dams-and-lakes)
+5. [Edge boundaries](#5-edge-boundaries)
+6. [Parameters and the basis of their defaults](#6-parameters-and-the-basis-of-their-defaults)
+7. [Verification cases](#7-verification-cases)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Weir formula (Honma)
 
 Levee overtopping, the free-surface regime of culverts and the drop at a

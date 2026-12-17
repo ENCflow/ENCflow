@@ -11,6 +11,16 @@ stations and for obtaining discharge hydrographs. Enable it with
 `&list_sysparam` (and the time window st_recrd/et_recrd;
 [the time chapter](time.md)).
 
+**Contents**
+
+- [Probes (point time series)](#probes-point-time-series)
+- [Flux transects (time series of crossing discharge)](#flux-transects-time-series-of-crossing-discharge)
+- [Summary output](#summary-output)
+- [Worked examples of the format](#worked-examples-of-the-format)
+- [Tests and examples](#tests-and-examples)
+- [Post-hoc measurement from distributed output (utils/rerecord)](#post-hoc-measurement-from-distributed-output-utilsrerecord)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ```
 &list_record
   ! probes (by cell number)

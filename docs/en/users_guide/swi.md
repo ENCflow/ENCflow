@@ -17,6 +17,17 @@ constants does not by itself reproduce the official JMA product. Also
 check rainfall processing, initial states and time integration when
 comparing with official values.
 
+**Contents**
+
+- [Enabling and settings](#enabling-and-settings)
+- [Discharge equations and units](#discharge-equations-and-units)
+- [Contract (dedicated runs)](#contract-dedicated-runs)
+- [Output and monitoring](#output-and-monitoring)
+- [Relation to warning criteria](#relation-to-warning-criteria)
+- [Notes](#notes)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+
 ![The serial three-tank model of the Soil Water Index](../../figs/swi_tanks_en.svg)
 
 (a) Discharge through each side outlet is `α × max(S − L, 0)`.

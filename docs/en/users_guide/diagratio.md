@@ -12,6 +12,15 @@ but also as separate parameters of several processes. This page summarises what 
 changes, which $`d`$ is best for each criterion, and which value each process uses
 (and the recommended values).
 
+**Contents**
+
+1. [Summary](#1-summary)
+2. [What d changes -- the best value for each criterion](#2-what-d-changes----the-best-value-for-each-criterion)
+3. [d for each process](#3-d-for-each-process)
+4. [How to use](#4-how-to-use)
+5. [What it cannot do, and the limits of accuracy](#5-what-it-cannot-do-and-the-limits-of-accuracy)
+6. [Verification and where the records are](#6-verification-and-where-the-records-are)
+
 ![The diagonal share d and the virtual octagon](../../figs/diagratio_octagon_en.svg)
 
 *The diagonal share d and the virtual octagon. The ENC grid regards the cell (dashed square) as a virtual octagon with its corners cut off and takes the lengths of its sides as the passage widths[^tada26]. An axis side (blue) is the middle $`(1 - d)\Delta`$ of a cell side; a diagonal side (orange) is a cut corner of length $`(d/2)\sqrt2\,\Delta`$, whose projections on the x and y axes are the end parts $`(d/2)\Delta`$ of the cell sides. The larger d is, the deeper the corners are cut: from the square of $`d = 0`$ (four-neighbour grid), through the regular octagon of $`d = 2/(2+\sqrt2)`$ (eight equal sides), to the square turned by 45° of $`d = 1`$ (diagonals only). The octagon is a virtual shape that sets the passage widths; the area of the cell (the storage) does not depend on d. The criteria for which each value is best are in the table of §1, and the value of each process in §3.*

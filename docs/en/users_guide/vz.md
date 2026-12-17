@@ -23,6 +23,16 @@ is handled on the ENCflow grid as the following three parts.
   the transfer from a zone to its outlet is not solved (**instantaneous direct
   drainage**).
 
+**Contents**
+
+- [Enabling and settings](#enabling-and-settings)
+- [Getting started (minimum input)](#getting-started-minimum-input)
+- [How it works](#how-it-works)
+- [Output and checks](#output-and-checks)
+- [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Verification and examples](#verification-and-examples)
+
 The figure below shows how these relate to the soil depth. Each cell of the zone
 number raster (a) reads a shared reference column (b) at the depth of its own soil
 depth, and the drainage collected per zone is sent to an outlet. Zones 1 and 2 have

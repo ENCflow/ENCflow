@@ -39,6 +39,17 @@ numerical experiments (for developers) are in docs/developer.md §68.16 (1),
 - To reproduce cases computed or calibrated with an earlier version, set the
   defaults of that version explicitly (§7).
 
+**Contents**
+
+1. [What the rule prevents](#1-what-the-rule-prevents)
+2. [Options](#2-options)
+3. [Formula and idea of 3 (the basis of the default 4)](#3-formula-and-idea-of-3-the-basis-of-the-default-4)
+4. [Limits of 3](#4-limits-of-3)
+5. [1 and 2 (the earlier defaults)](#5-1-and-2-the-earlier-defaults)
+6. [Verification cases](#6-verification-cases)
+7. [Changes that altered results (for comparing with earlier versions)](#7-changes-that-altered-results-for-comparing-with-earlier-versions)
+- [Related pages](#related-pages)
+
 ## 1. What the rule prevents
 
 The pressure term stops water from climbing onto ground above the water

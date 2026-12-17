@@ -14,6 +14,17 @@ accuracy limits → choosing a value. The essentials are also in
 literature are marked "derived for ENCflow". The history of the decisions and the
 verification records are in developer.md §91 and §93.
 
+**Contents**
+
+1. [What is corrected](#1-what-is-corrected)
+2. [Formulation](#2-formulation)
+3. [Discretization: which gradient each edge equation uses](#3-discretization-which-gradient-each-edge-equation-uses)
+4. [Verification](#4-verification)
+5. [Treatment in published models](#5-treatment-in-published-models)
+6. [Meaning of the variables, what it cannot do and accuracy limits](#6-meaning-of-the-variables-what-it-cannot-do-and-accuracy-limits)
+7. [Choosing a value and the parameter](#7-choosing-a-value-and-the-parameter)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 | `f_gravity_correction` | Content |
 |---|---|
 | 0 | no correction (classical horizontally projected shallow water equations) |

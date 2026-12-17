@@ -16,6 +16,17 @@ Combine the following **four groups** as needed in the file specified by
 | C Prescribed water level | &list_bound_stage | Set depths in a valid cell set from the prescribed level η |
 | D Segment inflow | &list_bound_inflow | Non-negative total Q(t) through the outer normal faces of edge cells |
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Edge boundaries (&list_bound_edge)](#edge-boundaries-list_bound_edge)
+- [Differences among the three cell conditions](#differences-among-the-three-cell-conditions)
+- [Internal sources (&list_bound_source)](#internal-sources-list_bound_source)
+- [Prescribed water level cells (&list_bound_stage)](#prescribed-water-level-cells-list_bound_stage)
+- [Segment inflow (&list_bound_inflow)](#segment-inflow-list_bound_inflow)
+- [Output and monitoring](#output-and-monitoring)
+- [Tests and examples](#tests-and-examples)
+
 Omitting source, stage or inflow adds no such condition. Omitting edge
 settings **keeps the default walls**. Segment inflow overrides the
 specified outer normal faces, so part of the west edge can admit flow even

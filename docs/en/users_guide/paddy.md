@@ -9,6 +9,16 @@ and releasing it slowly through their outlets) on the grid. It puts the storage 
 discharge laws of their outlets on the grid, so that you can estimate how the runoff and the inundation change
 with the adoption ratio, the type of device and the ponding before the rain.
 
+**Contents**
+
+- [Enabling and settings](#enabling-and-settings)
+- [Getting started (minimal input)](#getting-started-minimal-input)
+- [How it works](#how-it-works)
+- [Output and checks](#output-and-checks)
+- [Scope and restrictions](#scope-and-restrictions)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Verification and examples](#verification-and-examples)
+
 A **paddy-field dam** (*tambo dam*) is a measure that strengthens this storage: a plate that restricts the
 outflow (a hole or a notch) is fitted to the outlet (drainage box) of a rice paddy, so that the water of a heavy
 rain is stored for a while inside the levees and the peaks of the drains and rivers downstream are lowered. It

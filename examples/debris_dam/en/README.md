@@ -335,7 +335,7 @@ logarithmic above 10 m³/s).
   the composition by class and bed load moves class by class, but the way the debris flow runs and the way the
   dam forms do not change with the range of sizes (`fill_d10` and `fill_mix10`). Sorting within the flow (the
   gathering of boulders at the front) and the rise of the flow concentration by fine particles held in
-  suspension are not represented ([explanation of debris flows](../../../docs/en/users_guide/massflow.md#combination-with-mixed-grain-sizes-f_bedmix)).
+  suspension are not represented ([explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
 - **Change of the properties of the deposit**: Consolidation of the deposit and the dissipation of excess pore
   pressure are not represented. The deposited dam is a saturated soil layer of porosity 0.4 from the start.
 - **Rain and catchment**: The rain falls only on the tributary floor and the failure slope, and the discharge

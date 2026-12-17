@@ -10,6 +10,15 @@ flood and the details of a town, and so on). Children can be nested to any
 depth, and one parent can hold several children. The design background is
 in docs/nesting_plan.md (Japanese).
 
+**Contents**
+
+- [How to use](#how-to-use)
+- [Conditions on a child grid (checked at initialization; the run stops if violated)](#conditions-on-a-child-grid-checked-at-initialization-the-run-stops-if-violated)
+- [Output and monitoring](#output-and-monitoring)
+- [Using it from BMI](#using-it-from-bmi)
+- [Notes](#notes)
+- [Tests and examples](#tests-and-examples)
+
 **Current coverage**: parent → child is the water level only in the boundary
 band (nest_bc = 1), level + velocity + edge discharge (2, default), Flather
 radiation on open edges (3, no band), or 2 + an inner sponge (4). Child →

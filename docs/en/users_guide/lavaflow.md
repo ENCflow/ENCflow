@@ -18,6 +18,18 @@ solidification temperature ([Temperature mode](#temperature-mode-f_lvtemp--1)).
 The full design is in [docs/lava_plan.md](../../lava_plan.md) (in Japanese);
 the implementation record is developer.md Sec. 51.
 
+**Contents**
+
+- [What is computed](#what-is-computed)
+- [Enabling (minimal namelist)](#enabling-minimal-namelist)
+- [Parameters](#parameters)
+- [Temperature mode (f_lvtemp = 1)](#temperature-mode-f_lvtemp--1)
+- [Output and monitoring](#output-and-monitoring)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+- [Constraints and interactions](#constraints-and-interactions)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
+
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page.
 
 ## What is computed

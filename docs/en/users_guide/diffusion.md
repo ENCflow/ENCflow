@@ -13,6 +13,16 @@ the discretisation and the stability condition behind `f_diffusion_term`,
 settings mean. The design history and the verification record (for
 developers) are in docs/developer.md §20 (in Japanese).
 
+**Contents**
+
+1. [Equations and the role of the diffusion term](#1-equations-and-the-role-of-the-diffusion-term)
+2. [Eddy-viscosity models (`f_diffusion_term`)](#2-eddy-viscosity-models-f_diffusion_term)
+3. [Discretisation: a nine-point Laplacian in edge-flux divergence form](#3-discretisation-a-nine-point-laplacian-in-edge-flux-divergence-form)
+4. [Stability condition](#4-stability-condition)
+5. [Shared use with the breaking eddy viscosity](#5-shared-use-with-the-breaking-eddy-viscosity)
+6. [Where to use it, and cautions](#6-where-to-use-it-and-cautions)
+7. [Verification cases](#7-verification-cases)
+
 ## 1. Equations and the role of the diffusion term
 
 A diffusion term representing the horizontal exchange of momentum by

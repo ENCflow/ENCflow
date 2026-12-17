@@ -22,6 +22,17 @@ The equations and the basis of the defaults are on these explanation pages.
   inertia, the diffusion wave and the kinematic wave: the primer
   [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md)
 
+**Contents**
+
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Choice of scheme (&list_sysparam)](#choice-of-scheme-list_sysparam)
+- [Numerical constants (&list_sysparam)](#numerical-constants-list_sysparam)
+- [Tuning the ENC computation (&list_enc)](#tuning-the-enc-computation-list_enc)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Format examples](#format-examples)
+- [Relation to verification](#relation-to-verification)
+
 ![ENC grid and adaptive Runge-Kutta](../../figs/swflow_enc_en.svg)
 
 **(a) ENC grid.** Depth h and ground elevation z are at cell centres. Edges to the eight surrounding cells (four axis

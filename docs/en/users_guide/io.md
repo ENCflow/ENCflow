@@ -9,6 +9,16 @@ etc.) supports three formats. All of them are selected in
 `&list_sysparam`. How to change where input data is read from, where
 results are written and the file names is summarised in the first section.
 
+**Contents**
+
+- [Adjusting directories and file names](#adjusting-directories-and-file-names)
+- [Common raster conventions](#common-raster-conventions)
+- [Input format (f_input_mode)](#input-format-f_input_mode)
+- [Output format (f_output_mode)](#output-format-f_output_mode)
+- [Output file scheme](#output-file-scheme)
+- [How state variables are written](#how-state-variables-are-written)
+- [Screen and log display columns (f_disp_\*)](#screen-and-log-display-columns-f_disp_)
+
 ## Adjusting directories and file names
 
 | Parameter | Default | Meaning |

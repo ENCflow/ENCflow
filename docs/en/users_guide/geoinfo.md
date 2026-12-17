@@ -9,6 +9,21 @@ form the foundation of a computation. This is the only **mandatory
 feature**; it is read via `fn_geoinfo` (default `"-"` = inside the
 parameter file).
 
+**Contents**
+
+- [Grid definition](#grid-definition)
+- [Topography (ground elevation)](#topography-ground-elevation)
+- [Roughness (Manning coefficient)](#roughness-manning-coefficient)
+- [Domain mask (restricting the computed area)](#domain-mask-restricting-the-computed-area)
+- [Sea mask and channel mask](#sea-mask-and-channel-mask)
+- [Drag of building clusters (urban inundation)](#drag-of-building-clusters-urban-inundation)
+- [Ponds](#ponds)
+- [Soil layer](#soil-layer)
+- [Seawall](#seawall)
+- [Output and monitoring](#output-and-monitoring)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+
 The minimal configuration is just the grid definition (tutorial wave
 takes this form).
 

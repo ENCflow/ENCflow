@@ -21,6 +21,19 @@ Related explanations:
 - The cap on the edge depth climbing onto ground above the water surface (`f_dry_head_cap`): [The cap on the edge depth toward higher ground](dry_head_cap.md)
 - Design history and records of the numerical experiments (for developers, in Japanese): docs/developer.md §68, §110, §113, §114
 
+**Contents**
+
+- [The default computation in brief](#the-default-computation-in-brief)
+1. [Equations and the role of the advection term](#1-equations-and-the-role-of-the-advection-term)
+2. [The ENC grid layout (recap)](#2-the-enc-grid-layout-recap)
+3. [Scheme 1: cell-centre gradient (non-conservative; legacy)](#3-scheme-1-cell-centre-gradient-non-conservative-legacy)
+4. [Schemes 2 and 3: momentum-conservative form](#4-schemes-2-and-3-momentum-conservative-form)
+5. [Properties and choice](#5-properties-and-choice)
+6. [Verification cases](#6-verification-cases)
+7. [Advection scheme of the scalar transport (f_scalar_scheme)](#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme)
+8. [Values other than the defaults](#8-values-other-than-the-defaults)
+9. [Changes that altered results (for comparing with earlier versions)](#9-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## The default computation in brief
 
 The defaults of the settings that concern the advection term are as follows.

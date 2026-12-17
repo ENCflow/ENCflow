@@ -4,6 +4,15 @@
 
 [Back to the User's Guide index](../users_guide.md)
 
+**Contents**
+
+- [The big picture](#the-big-picture)
+- [Input data and coordinate systems](#input-data-and-coordinate-systems)
+- [What the EPSG code does](#what-the-epsg-code-does)
+- [Output data and coordinate systems](#output-data-and-coordinate-systems)
+- [Specifying measurement locations](#specifying-measurement-locations)
+- [Tests and examples](#tests-and-examples)
+
 ## The big picture
 
 The coordinate system ENCflow computes in is a **planar orthogonal

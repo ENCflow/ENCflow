@@ -14,7 +14,14 @@ come with that instead. No equations are used.
 
 If you are in a hurry, sections [1](#terms) and [4](#enc) are enough.
 
-[Terms](#terms) · [What a 4-neighbour computation does](#pits) · [The root cause](#cause) · [The answer of the ENC grid](#enc) · [Flip side and limits](#limits) · [See it yourself](#try)
+**Contents**
+
+1. [Terms: 4- and 8-neighbourhood, 4- and 8-connected](#1-terms-4--and-8-neighbourhood-4--and-8-connected)
+2. [What a 4-neighbour computation does: spurious depressions](#2-what-a-4-neighbour-computation-does-spurious-depressions)
+3. [The root cause: water is exchanged only with cells that share a side](#3-the-root-cause-water-is-exchanged-only-with-cells-that-share-a-side)
+4. [The answer of the ENC grid: exchanging water with cells that touch at a corner as well](#4-the-answer-of-the-enc-grid-exchanging-water-with-cells-that-touch-at-a-corner-as-well)
+5. [The flip side of the 8-neighbourhood, and its limits](#5-the-flip-side-of-the-8-neighbourhood-and-its-limits)
+6. [See it yourself](#6-see-it-yourself)
 
 <a id="terms"></a>
 
