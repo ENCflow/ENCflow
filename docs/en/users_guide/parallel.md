@@ -85,9 +85,12 @@ thread / MPI rank counts change, with the same executable, real precision,
 input and computing environment**. Comparing one rank with multiple ranks of
 the same `encflow_mpi` is an example. This does not mean that entire screen
 logs are identical: execution information such as rank and thread counts
-changes. The runs for which this did not hold in earlier versions (runs with
-the bottom-slope terms `f_nh_slope = 1` of the non-hydrostatic correction) are
-listed in the table of §9 of [Non-hydrostatic correction](nonhydrostatic.md).
+changes. The runs for which this did not hold in earlier versions are listed in
+the tables of the chapters (runs with the bottom-slope terms `f_nh_slope = 1` of the
+non-hydrostatic correction in §9 of [Non-hydrostatic correction](nonhydrostatic.md), runs
+that combine levees with a channel width, a section shape or building collapse in §7 of the
+[channel models page](channel_models.md), and runs that combine creep or debris flows with bed
+load and the like in §10 of [sediment transport](sediment.md)).
 
 `encflow` and `encflow_mpi` are separate builds. With the default build
 (`OPT = strict` in `make.inc`, which uses no optimization that changes

@@ -336,7 +336,10 @@ The first is a Sommerfeld-type radiation condition passing the outgoing
 characteristic $`\eta \pm u\sqrt{h/g}`$ of long waves; the second is the
 Flather condition[^flather76] with external level and velocity, used by
 `nest_bc = 3` of [nesting](nest.md). Still water gives zero flux and the
-inflow of a drawdown is allowed (Figure 5 (b)).
+inflow of a drawdown is allowed (Figure 5 (b)). Both velocities are multiplied by the projection
+$`\max(\hat{\mathbf{r}}\cdot\mathbf{n}, 0)`$ onto the outward direction of the edge $`\hat{\mathbf{r}}`$ (the channel
+direction in boundary cells of a subgrid channel width) and distributed over the 3 open faces, so the total is per
+natural width.
 
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
@@ -483,6 +486,7 @@ the water-quality mass carried by structures and withdrawals is in the table of 
 | 2026-10-28 | The advection term of the boundary face of the lateral Neumann edge (type 3 of the edge boundaries) is computed from a control volume that reads mirror cells outside the grid (§5) | Runs in which flow enters through a lateral Neumann edge. Before, the value of the face one cell inward was copied, so when the flow was non-uniform along the side the inflow could keep strengthening and diverge | §90.16, §90.19 |
 | 2026-10-28 | The floor of the edge depth on the inflow face of a section inflow is the smaller of the critical depth $`h_c`$ and the Manning uniform-flow depth $`h_n`$ for the bed slope from the inflow cell inward (before, $`h_c`$; §5) | Section inflows whose uniform-flow Froude number exceeds the passage ratio (0.41 for square cells). Before, the floor exceeded the depth of the flow and held back the velocity of the inflow cell (0.71 times the uniform-flow velocity in a channel one cell wide with slope 0.05 and Froude number 1.8 in test/uniflow), and floods left the inflow cell uneroded, seeding steps | §89.25 |
 | 2026-10-12 | The downstream side of the level difference for the pipe flow of a culvert is the outlet invert + $`(d_c + D)/2`$ when the outlet is not submerged (§2) | The discharge of culverts right after the inlet submerges. Before, the crown of the outlet was used as the reference, so the discharge dipped temporarily right after the upstream level passed the crown (with B = D = 1 m, 0.51 m³/s at an upstream depth of 1.02D, against 1.60 m³/s now) | §22 |
+| 2026-10-04 | The drop velocity of free outflow (type 1) and the velocity of long-wave radiation (type 2) are projected, as vectors along the flow direction (for still water and for radiation, the outward direction of the edge), onto the 3 open faces of a boundary cell (the total is per natural width; §5, [edge boundaries in the boundary chapter](boundary.md#edge-boundaries-list_bound_edge)) | Runs with free-outflow or long-wave-radiation edges. Before, the same velocity stood on all 3 faces, so they drained or transmitted 1.24 times the natural width (an artificial drawdown of −0.38 m over the last 6 cells of the straight channel in test/bendloss, now −0.02 m; the total water S at 14 s in Step 3 of tutorials/wave was 1.0026, now 1.0042) | §68.30 |
 
 The § numbers of the development record are sections of docs/developer.md.
 

@@ -252,7 +252,8 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 | 日付 | 変わったこと | 結果への影響 | 開発記録 |
 |---|---|---|---|
-| 2026-10-29 | 流出率 `runoff_rate` を、どの `prtype` でも水収支へ渡す降水強度と出力 Pr の両方に掛ける([章の降水](forcing.md#降水list_precip)) | `runoff_rate` に 1 以外を与えた計算。それまでは `prtype` = 1・2 では出力 Pr だけに掛かって水収支には効かず、`prtype` = 3 では水収支だけに掛かって出力 Pr はファイルの値のままだった | §88.5 |
+| 2026-10-29 | 流出率 `runoff_rate` を、どの `prtype` でも水収支へ渡す降水強度と出力 Pr の両方に掛け、出力 Pr を水収支に入る降水の mm/h にする([章の降水](forcing.md#降水list_precip)) | `runoff_rate` に 1 以外を与えた計算と、`prtype` = 3 で降水強度の分布(`f_out_pre = 1`)を出す計算。それまでは `prtype` = 1・2 では出力 Pr だけに掛かって水収支には効かず、`prtype` = 3 では水収支だけに掛かって出力 Pr はファイルの値のままだった(`dt_mapunit` が 60 分でなければ mm/h でもなかった) | §88.5 |
+| 2026-10-27 | 分布ファイルの時間の指定を直す: `dt_mapunit` の数値を分として読み(それまでは秒)、`dt_mapunit_c` を効かせ、`dt_maplist_c` をフレームの間隔と積算の時間に効かせる。`prtype` = 3 のフレームを、`dt_maplist` の境界のステップで切り替える([章の降水](forcing.md#降水list_precip)) | `dt_mapunit`・`dt_mapunit_c`・`dt_maplist_c` を与えた計算(`prtype` = 2・3)と、`prtype` = 3 で `dt_maplist` のステップ数が `dt_prupdate`(既定 1 分)のステップ数で割り切れない計算。それまでは `dt_mapunit = 60` で雨が 60 倍、`dt_maplist_c` を与えると雨が 60 分の 1 になり、`dt_mapunit_c` は効かなかった。フレームは両者の公倍数のステップでしか切り替わらなかった(dt = 7 s・`dt_maplist` = 60 分で、毎時のはずの切替が約 9 時間ごと) | §88.2・§88.4 |
 
 開発記録の § は docs/developer.md の節です。
 

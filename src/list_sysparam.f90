@@ -85,7 +85,7 @@ module list_sysparam
                                                   !   geomorph の f_bedmix 有効時。平均粒径 Dm は常に出す)
     integer :: f_out_dmax = 0                     ! ファイル出力(最大流動深 h+hs のD9999。土砂系有効時)
     integer :: f_out_dmaxt = 0                    ! ファイル出力(最大流動深発生時刻Dt9999)
-    integer :: f_out_fmax = 0                     ! ファイル出力(最大流体力 (h+hs)・V² のF9999)
+    integer :: f_out_fmax = 0                     ! ファイル出力(最大流体力 (ρm/ρw)・(h+hs)・V² のF9999)
     integer :: f_out_hd = 0                       ! ファイル出力(流動流木Hd0001。fn_driftwood 必須。§50)
     integer :: f_out_wd = 0                       ! ファイル出力(堆積流木Wd0001+期間最大到達量Wd9999)
     integer :: f_out_wj = 0                       ! ファイル出力(集積流木Wj0001。fn_dwtrap 必須。§50.7)

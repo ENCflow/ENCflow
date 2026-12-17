@@ -271,6 +271,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-10-29 | A number without a unit in `dt_timaplist_c` is read in minutes (before, in seconds; the table of [how the tide level is given](#how-the-tide-level-is-given-titype)) | Runs with `titype` = 4 that give a number without a unit in `dt_timaplist_c`. The frame interval becomes 60 times longer (`dt_timaplist_c = '1'` was 1 second before and is 1 minute now). Strings with a unit and the numeric `dt_timaplist` do not change | §88.5 |
 | 2026-10-22 | Sea cells are excluded from the storage total S and the h_max column of Log.txt and from the per-cell maximum statistics | The S and h_max columns of Log.txt and the period statistics (H9999 and others) of runs with a sea mask. Before, S included the constant water column of the sea cells (`hsea0`; in test/tide the initial S was 0.55, and 0.5 without the sea cells). The flow computation is unchanged | §23.1 |
 
 The § numbers of the development record are sections of docs/developer.md.
