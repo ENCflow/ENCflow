@@ -1792,7 +1792,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   end if
 
   ! 輸送物質柱状量を移流する(浮遊砂と同一の保存輸送カーネル。境界流入
-  ! 濃度テーブル cqin は m_wq が毎ステップ更新する。§30)。系外との出入り
+  ! 濃度テーブル cqin は m_wq が init と毎ステップ更新する。§30・§30.11)。系外との出入り
   ! (海セル・開いた辺)は記録場 s%cqx(m_wq_init が水質有効時に確保)へ
   ! 行部分和で記録し、m_wq が台帳へ移す(§30.9)
   if (s%wq_active) then

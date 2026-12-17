@@ -10,6 +10,11 @@
 #   reverse DIR : 逆流のケース(param_rev.txt): 全時刻・全セルで濃度が初期値 1 mg/L を
 #                 超えない(規定セルに溜まった質量が戻らない)、最終時刻の規定セルに
 #                 接するセルの濃度が境界濃度 0.5 mg/L、in_stage・out_stage がともに正
+#   inflow DIR / inflow_series DIR : 判定 7。区間流入から入った量 in_edge_g(最後の行)が、
+#                 各ステップの初めの時刻 t_n = n·Δt の境界流入濃度 × 流量 × Δt の和
+#                 (最初のステップを含む N = T/Δt 個)に一致する。inflow は param.txt の
+#                 一定の 2 mg/L、inflow_series は restart_check.sh の時系列の写し
+#                 (0 日 1 mg/L → 0.04 日 3 mg/L。線形補間・端の値を保つ = m_boundary の interp_series)
 #   許容は es15.7(有効 8 桁)の出力精度相当の相対 1e-6
 # =====================================================================
 import csv
@@ -18,6 +23,9 @@ import os
 import sys
 
 TOL = 1.0e-6
+Q_IN, DT, T_END = 0.5, 0.5, 3600.0          # 区間流入の流量 (m3/s)・時間刻み (s)・計算時間 (s)
+SER_CONST = [(0.0, 2.0)]                    # param.txt の wq_in_conc(1) (mg/L)
+SER_SERIES = [(0.0, 1.0), (0.04 * 86400.0, 3.0)]   # 時系列の写しの wq_in_series(:,:,1)(秒, mg/L)
 IN_COLS = ["in_point_g", "in_area_g", "in_map_g", "in_rain_g", "in_gwc_g", "in_bldup_g",
            "in_edge_g", "in_stage_g"]
 OUT_COLS = ["decay_g", "to_gwc_g", "out_sea_g", "out_edge_g", "out_stage_g"]
@@ -64,6 +72,28 @@ def positive(d, cols):
             ng(f"{c} must be positive (path inactive?)")
 
 
+def interp(ser, t):
+    """時系列 (時刻, 値) の線形補間。最初の時刻より前と最後の時刻より後は端の値(interp_series と同じ)"""
+    if t <= ser[0][0]:
+        return ser[0][1]
+    for (t0, v0), (t1, v1) in zip(ser, ser[1:]):
+        if t < t1:
+            return v0 + (t - t0) / (t1 - t0) * (v1 - v0)
+    return ser[-1][1]
+
+
+def inflow(d, ser):
+    nstep = round(T_END / DT)
+    expect = sum(Q_IN * interp(ser, n * DT) * DT for n in range(nstep))
+    got = ledger(d)[-1]["in_edge_g"]
+    rel = abs(got - expect) / expect
+    print(f"  in_edge_g = {got:.7e}, sum of Q C(n dt) dt over {nstep} steps = {expect:.7e} "
+          f"(relative difference {rel:.1e})")
+    if rel > TOL:
+        ng(f"inflow mass differs from the sum over all steps (relative {rel:.1e} > {TOL}; "
+           "first step missing?)")
+
+
 def read_matrix(path):
     return [[float(x) for x in line.split()] for line in open(path) if line.strip()]
 
@@ -84,8 +114,8 @@ def reverse(d):
     positive(d, ["in_stage_g", "out_stage_g"])
 
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("closure", "paths", "reverse"):
-    print("usage: Check_wqbound.py {closure|paths|reverse} RESULT_DIR")
+if len(sys.argv) != 3 or sys.argv[1] not in ("closure", "paths", "reverse", "inflow", "inflow_series"):
+    print("usage: Check_wqbound.py {closure|paths|reverse|inflow|inflow_series} RESULT_DIR")
     sys.exit(2)
 mode, d = sys.argv[1], sys.argv[2]
 print(f"Check_wqbound {mode}: {d}")
@@ -93,6 +123,10 @@ if mode == "closure":
     closure(d)
 elif mode == "paths":
     positive(d, ["in_point_g", "in_edge_g", "out_sea_g", "out_edge_g", "out_stage_g"])
+elif mode == "inflow":
+    inflow(d, SER_CONST)
+elif mode == "inflow_series":
+    inflow(d, SER_SERIES)
 else:
     reverse(d)
 sys.exit(rc)

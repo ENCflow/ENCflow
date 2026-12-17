@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "4c4e90e63d8eda91e1f6c41a19882e9c5cf2a258de6a7913c1acda82db2133e7",
-      "target_sha256": "7372fcca72840bd686a48dbff25c31a12b805e97e204b5aa613319316e3c6534",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0a5ff32ed2035c557e40c639194ceb76dba0cfb109674860a4a037683306edb4",
+      "target_sha256": "beec350cc6779e84b876e2ead8ae4657630d95d4c83672844e1d41cc45b466ed",
+      "reviewer": "Claude (Claude Code session; one bullet added to the list of tests in both files; checked against each other)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -662,18 +662,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "a3b71b7e5ccf2fca6e408473039b6a8724c8e6f2af94fefe75c10514c011926f",
-      "target_sha256": "7ac6e15d922c339512eb9eeb3dcdb8f3a12e1db655c76e00d9ff68fb1d1220ef",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5d047fb663d43835cfeef845c5e2af4d67b21c829f7868dab60a857f5be064b4",
+      "target_sha256": "b9d7fc7f3f0d31cd645eb4c71950e7d0e37e5d1e4affbd0c70fcfd8c8c2baf06",
+      "reviewer": "Claude (Claude Code session; sentences on the timing of the boundary inflow concentration and the water-level-cell boundary concentration, and one restart bullet, added to both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "23719235d8892c6f03448df4fa8fd00973f9bfa9e942a98cfd8a49aeda5b6605",
-      "target_sha256": "d96383f8cfeb402ea4a6bd4ee5d3eddebfc0d67ad39680e6b68aea7161dd778f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "48b14d9ef91313071e0482f8a9a1e2daf12497ec59c7e8fa951902963c2a22dd",
+      "target_sha256": "563e19d90d6c39c5be606aadbc392f892e0e4753ce069cd07160f53a71df588d",
+      "reviewer": "Claude (Claude Code session; one sentence in §1 and one row of the results-changed table added to both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "5d6fc2e65f452ffd8c823f565e067ac1b0e7838569f80ea8f49d4a1dfbfc1ac4",
-      "target_sha256": "bca54a9264674780a1633672ef3ec10d58d33f5a3a415dd687e5981df19f882b",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "f1476f6d44ffaf180b87f01c3fdc6843874bf13f533554013f4542bd69a5a9c0",
+      "target_sha256": "ca01714de84ffe1a9e0686f47823ec5bbfa7ddd4cba0aa7294aa32d5d1fbb02d",
+      "reviewer": "Claude (Claude Code session; the wqbound row changed in both files; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7871,9 +7871,9 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "52a07f0f0d805850ad1365a59acf11957c762d6224ab86a8823df07ee8239871",
-      "target_sha256": "e184afa9b2fe429e585d6f955603956d3027d707a38adc15d73beab1629ddc6a",
-      "reviewer": "Claude (Claude Code session; four values of the results table, rerun with the current version, changed identically in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "fd905d5eaaa2ea13090d1f0745f6dce6a99227d2039e7dafc72d43033476e907",
+      "target_sha256": "dcd3446ed15199ad3b088d65550f1624d6f9b74fee4f1331519df4cd86d8e666",
+      "reviewer": "Claude (Claude Code session; two-phase rows of the results table and the paragraph on their differences rewritten in both files from the current run; each changed line was checked against the previously reviewed version)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7889,9 +7889,9 @@
     {
       "source": "test/paddy/figs/result_checks.webp",
       "target": "test/paddy/en/figs/result_checks.webp",
-      "source_sha256": "a670b0b754ffa1ba0143a133345bd373fe19da70dff6ee44b54ee7204dad0c77",
-      "target_sha256": "b372c33763a8c926a50cf2257ffeecec1974a78db27f9d1c51f79929a2bef192",
-      "reviewer": "Claude (Claude Code session; both figures redrawn by Fig.py from the same results; the four changed check values were compared in the Japanese and English figures)",
+      "source_sha256": "428fe04d73a8dcb8ad0143190dae14abfc7ac9a065146bac4a74c53345c7d32a",
+      "target_sha256": "a4036e2ee7c33a85a56a9a15d6feca214fbab2410c9172496ca5de0690eb8878",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by Fig.py from the same results; the four water-quality rows were compared in the Japanese and English figures)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -9671,9 +9671,9 @@
     {
       "source": "test/wqbound/README.md",
       "target": "test/wqbound/en/README.md",
-      "source_sha256": "95756b2e8be79e7bef950e25f98d5823c946a759e79ac007dfa65c407e82b38d",
-      "target_sha256": "25a7ff06089ebe5c7fb8a3c78ffe39bba9a6bf728fc819bc4f227fef46c736b3",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "01ffc487e8222a725fa5013600757ff80c86153c704c8611ae039dc52fbadeca",
+      "target_sha256": "dfea58517b8e8a6c2538e8ab1b96569c58b2de42ba5f5f10018177da1cbe23be",
+      "reviewer": "Claude (Claude Code session; restart and inflow-sum criteria, the time-series copy, theory, results, limits and run sections changed in both files; full diff of each file checked against the other)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -9689,11 +9689,11 @@
     {
       "source": "test/wqbound/figs/wqbound.webp",
       "target": "test/wqbound/en/figs/wqbound.webp",
-      "source_sha256": "17fd8ebaad2f8cc8156167430524a564fe0db5b66c6c8f9e63992e200ffa970f",
-      "target_sha256": "c00b922830397ef8666fb8684a2c2a76891807ac9fd1a60060f28ceea959d9bd",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "92492a8fab3ffb9177da44c39515b66920ca748c7d7426af10a427879d1a36cd",
+      "target_sha256": "d6068bc938e0c844db2bac1c55fd650565b981bed6ff4fa95e8cfae5692878d1",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by Fig.py from the same results; panels compared in the Japanese and English figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/wqsalt/README.md",

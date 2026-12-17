@@ -523,8 +523,8 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 9. total bed change of the plot in b_sed | 9.1e-12 m (movement inside the plot 3.18e-2 m) | 3.3e-8 m |
 | 9. total bed change of the plot in b_taueff | 4.5e-12 m (movement inside the plot 2.66e-3 m) | 3.7e-9 m |
 | 9. total bed change of the plot in b_bmix | 8.4e-11 m (movement inside the plot 2.49e-2 m) | 2.6e-8 m |
-| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.0e-5 / 3.1e-4 | 1e-4 / 1e-3 |
-| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 4.2e-5, 2.7e-4 (5 intervals) | 1e-3 |
+| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 3.1e-4 | 1e-4 / 1e-3 |
+| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 2.6e-4, 2.6e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
 | 11. surface water, S / surface water depth of catch | 1.4e-15 m*, 0* / 3.8e-10, 7.6e-10 m* | 1e-12 m / 1e-7 m |
 | 11. mean / depth of each cell in catch_sp, catch_sp_tw | 8.8e-14 / 5.4e-8 | 1e-9 / 2e-7 |
@@ -551,12 +551,17 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
   rounding of single precision, 6×10⁻⁸. The depth of each cell of catch_sp (5.4×10⁻⁸, 27 % of the tolerance) is a check
   close to the size of that rounding. The difference of the balance of wq.csv (at most 5.5×10⁻⁸) is the size of the 8
   significant digits of wq.csv.
-- The comments in `Check_paddy.py` attribute the difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase
-  partitioning (31 % of the tolerance) to small spatial variations of the surface concentration and of the suspended
-  sediment concentration in this run with flood water. Even in the run without `wq_kd`, the tank concentration at 2 h is
-  1.999364 mg/L, 3.2×10⁻⁴ lower than the 2 mg/L of the flood water. The decrease in depth of B is compared only over the
-  intervals after the plot is full. Thin water at the wetting front (`dd` or less) holds no suspended sediment and its
-  substance leaves as dissolved, so the cumulative ratio is 0.496723, larger than $`f_d`$ = 0.485437.
+- The difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase partitioning (31 % of the tolerance) is at
+  the first record (10 min); from 30 min it is 3.2×10⁻⁵ or less. In the run without `wq_kd` the tank concentration agrees
+  with the 2 mg/L of the flood water within relative 10⁻¹² at every record, and the surface concentration is 2.0000 mg/L in
+  every cell at 2 h, so the difference lies in the run with `wq_kd`. The comments in `Check_paddy.py` attribute it to the
+  suspended sediment concentration on the surface departing slightly from the $`C_s`$ of the flood water from place to
+  place, which changes the dissolved fraction. The decrease in depth of B is compared only over the intervals after the
+  plot is full. After the plot is full, the substance per water of the decrease in depth is relative 1.8×10⁻⁴ to 2.6×10⁻⁴
+  above $`c_d`$ (in the run without `wq_kd` it is within relative 3×10⁻⁷ of the 2 mg/L of the flood water), which looks like
+  the same small shift of the dissolved fraction as in the tanks. Thin water at the wetting front (`dd` or less) holds no
+  suspended sediment and its substance leaves as dissolved, so the cumulative ratio is 0.496738, larger than
+  $`f_d`$ = 0.485437.
 - Class 1 of catch_wq is 2.000155 mg/L at 48 h, slightly above the rain concentration of 2 mg/L (relative 7.8×10⁻⁵). It is
   within the upper bound 2 × (1 + 10⁻³) of the check. It looks like the splitting error in time described in the limits of
   the combination with water quality in the user guide (the substance of the rain on the paddy fields enters the tanks

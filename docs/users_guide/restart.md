@@ -167,3 +167,4 @@ dt_tiupdate/dt の倍数になる最初のステップ。dt_tiupdate ≤ dt な�
 
 - [test/nest_identity](../../test/nest_identity/): `restart` 構成で親子格子を保存・再開し、再開後の恒等性と中断なしランのログとの一致を確認。
 - [test/driftwood](../../test/driftwood/)・[test/bldgdebris](../../test/bldgdebris/): `param_rt1.txt` → `param_rt2.txt` の分割継続と通し計算の保存状態をバイト比較。各モジュールの内部状態を含む再開の設定例です。
+- [test/wqbound](../../test/wqbound/): 水質の区間流入の濃度と水位規定セルの境界濃度(一定と時系列)を使う構成で、1800 s で保存して再開した計算と通しの計算の保存状態をバイト比較。

@@ -451,9 +451,12 @@ subroutine m_wq_init(wq, p, g, b, s)
   ! 列 6 は取水で系外へ持ち出した量。boundary_h と m_gwflow_pump が書く。§30.10。
   ! 列 7 は海セルから入った量。輸送カーネルが wq_sea_conc の指定のあるときだけ書く。§145)
   allocate(s%cqx(dcp%js:dcp%je, 1:7), source = 0.0_real64)
-  ! 水位規定セルの境界濃度の初期値(最初のステップの置き直しが読む。以後は
-  ! m_wq_calc が毎ステップ更新する。restore 時は復元した時刻の値 = 連続ランと同じ)
-  call update_stage_conc(wq, b, s%t)
+  ! 境界の濃度の初期値: 区間流入の濃度の表と水位規定セルの境界濃度(最初のステップの輸送と
+  ! 置き直しが読む。以後は m_wq_calc が毎ステップ更新する)。時刻は時間ループの開始の時刻
+  ! t0 + dt·it0(再開では保存した時刻)で、連続ランがそのステップの終わりに埋めた値と同じになる。
+  ! init の時点の s%t は再開でも t0 のまま(m_main が全モジュールの init の後に進める)なので
+  ! 使わない。式は m_state_updatetime の s%t と同じ(§30.11)
+  call update_bound_conc(wq, g, b, p%t0 + p%dt * s%it0)
 
   ! --- 診断 CSV(rank0。累積はラン先頭からの積算 = restore でリセット) ---
   !     系外との出入りの列(out_sea_g 以降)は末尾に追加した(§30.9。既存の
@@ -677,7 +680,7 @@ subroutine setup_inflow_conc(wq, g, b, list)
   end do
 
   ! 濃度テーブル(mg/L = g/m3。カーネルの風上濃度 cq/h と同じ単位系。
-  ! 値の充填は m_wq_calc が毎ステップ行う)
+  ! 値の充填は init の最後と m_wq_calc が毎ステップ行う = update_bound_conc。§30.11)
   allocate(b%cqin(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
@@ -1782,7 +1785,8 @@ end function
 
 !----------------------------------------------------------------------
 ! 境界の濃度を時刻 t の値にする: 区間流入の濃度の表 b%cqin(帯内の流入セル)と
-! 水位規定セル群の境界濃度(次のステップの輸送が読む。m_wq_calc が毎ステップ呼ぶ。§30.9)
+! 水位規定セル群の境界濃度(次のステップの輸送が読む。m_wq_calc が毎ステップ、m_wq_init が
+! 時間ループの開始の時刻で呼ぶ。§30.9・§30.11)
 !----------------------------------------------------------------------
 subroutine update_bound_conc(wq, g, b, t)
   type(t_wq), intent(in) :: wq

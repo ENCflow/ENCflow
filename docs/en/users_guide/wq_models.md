@@ -69,7 +69,11 @@ sediment have no such column and treat it as the budget residual;
 ([Boundary conditions](boundary.md)) are outside water too: every step their
 column mass is reset to the boundary concentration (`wq_stage_conc`; 0 by
 default) times the rectangular-equivalent depth, and the mass exchanged by the
-reset is added to the `out_stage_g` and `in_stage_g` columns.
+reset is added to the `out_stage_g` and `in_stage_g` columns. The concentration on
+segment-inflow faces (`wq_in_conc`, `wq_in_series`) and the boundary concentration of
+water-level cells are the values at the start time of each step. The first step of a
+run takes the value at the start time, and the first step after a restart the value at
+the saved time ([§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 ## 2. First-order decay
 
@@ -414,6 +418,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-17 | The segment-inflow concentration (`wq_in_conc`, `wq_in_series`) enters from the first step of a run, and in the first step after a restart the segment-inflow concentration and the boundary concentration of water-level cells take the value at the saved time (§1) | Runs that use the segment-inflow concentration, and runs restarted with the boundary concentration of water-level cells given as a time series (`wq_stage_series`). Before, clean water entered through the segment inflows in the first step of a run and in the first step after a restart, and a time-series boundary concentration took the value at the start time in the first step after a restart (in param.txt of test/wqbound, `in_edge_g` was 3599.5 g, 0.5 g short; saving at 1800 s and restarting left the surface mass at 3600 s 0.31 g below the straight run) | §30.11 |
 | 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake cell (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
 | 2026-10-22 | The substance of the initial concentration (`wq_c0`, `fn_wq_c0`) is not placed in sea cells, and sea cells are left out of the first-order decay and of the sum of the current surface mass (`mass_surface_g`) (water entering the land from the sea is clean; [how loads are given in the chapter](wq.md#how-loads-are-given-superposable)) | Runs that combine an initial concentration with a sea mask. Before, the substance in sea cells was not reduced by transport, and water entering the land from the sea kept carrying the substance at a constant concentration (in test/tide with `wq_c0 = 100` added, the initial mass was 2.205e6 g for 441 cells including the sea cells; now 2.1e6 g for the land cells only) | §30.8 |
 

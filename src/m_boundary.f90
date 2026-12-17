@@ -285,7 +285,7 @@ module m_boundary
     integer :: ninflow = 0                 ! 区間流入の数
     type(t_bound_inflow), allocatable :: inflow(:)  ! 区間流入
     real, allocatable :: cqin(:,:)         ! 境界流入の輸送物質濃度テーブル (g/m3 =
-                                           !   mg/L。m_wq が確保・毎ステップ更新。§30)
+                                           !   mg/L。m_wq が確保し、init と毎ステップ更新。§30.11)
     real, allocatable :: qbin(:,:)         ! 区間流入の掃流砂流砂量のセル別テーブル (m3/s 固体体積。
                                            !   指定区間が 1 つでもあれば確保。geomorph が河床源泉として読む。§84.9)
     integer :: nqbclass = 0                ! 区間流入の給砂の粒径階の数(混合粒径。0 = 粒径階の指定なし。§84.19)
