@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "064132cfa5f4eacf554dabd6f6f065e1792289e09cfb199dce32061d5b1bee8e",
-      "target_sha256": "46c6586708e78420deb8f048f3499bdb08c5a252b787c123c15497543c932828",
-      "reviewer": "Claude (Claude Code session; the 17 corrections against the code (morfac and conservation, creep_d unit, edge tau*, fluv_dzmax per edge, side-Neumann bed load, d50, wave angle, wet_lw loss, wash and splash default pairs, splash porosity and slope, dissol_src 4, talus-first dissolution, T9 balance, rock_kdb with f_debris, bmix input) and the verification numbers updated to the current READMEs were applied to both files; the changed passages, the mixed-grain verification list and the section 8 and 9 table rows were compared sentence by sentence and number by number)",
+      "source_sha256": "a436eb38db3b2f8e89a2d345202f63532c697e3917c64319acaef41311a40eb5",
+      "target_sha256": "87589e44a3a56e41d2fdad72e8b0e2d8680c97c7b9509a78a6748fde576eee3d",
+      "reviewer": "Claude (Claude Code session; §1–§5 restructured: seven §3 subsections, the four Exner stages and the boundary faces as lists, the merged fixation text, the shortened debris-flow coupling bullet with its four citations, the three new figures, chapter-figure links, verification values from the READMEs and the 0.09 D<=0 fix, compared paragraph by paragraph against the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
