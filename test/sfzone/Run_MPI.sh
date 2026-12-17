@@ -5,7 +5,8 @@
 # 冗長に解く。出口は所有ランクだけが加える)。面積平均モード(行部分和の決定的総和)、厳密モードの停止
 # (全ランク同時の par_stop)、保存 → 再開、同期区間の途中での保存 → 再開(np=1 とバイト比較)、
 # VZ との併用と区画の重なりの停止(全ランク同時)、遅れ時間(param_lag.txt)、蒸発散(param_et.txt)、
-# 降雨遮断の 2 段の遮断率(param_ic.txt)も MPI で確かめる。
+# 降雨遮断の 2 段の遮断率と固定遮断率(param_ic.txt。分布ファイルと一様指定の一致、樹冠の貯留が満ちる途中の
+# 保存 → 再開と保存した貯留の np=1 とのバイト一致、保存に貯留のファイルがないときの全ランク同時の停止)も MPI で確かめる。
 # 行は 8 なので np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt sfm_zone.csv"}
@@ -105,17 +106,51 @@ if [ "$np" != 1 ]; then
     same_as_np1 result_et result_et_np1 sfm_zone.csv Log.txt evap.csv
 fi
 
-# 降雨遮断の 2 段の遮断率(一様と分布ファイル): np=1 と出力がバイト一致、分布ファイルは一様指定と一致
+# 降雨遮断の 2 段の遮断率(一様と分布ファイル)と固定遮断率(一様と分布ファイル): np=1 と出力がバイト一致、
+# 分布ファイルは同じ並列数の一様指定と一致
+same_as_uniform() {   # same_as_uniform <分布ファイルの結果> <一様指定の結果>
+    for f in sfm_zone.csv Log.txt; do
+        cmp -s "$1/$f" "$2/$f" || { echo "ERROR: $1/$f differs from the uniform values ($2, np=$np)" >&2; exit 1; }
+        echo "  ok   $f identical to the uniform values ($1 vs $2, np=$np)"
+    done
+}
 run "$np" ic param_ic.txt
 python3 Check_sfzone.py ic result_ic 0.5 20 0 || exit 1
-variant param_ic.txt result_icmap "s/^  ic_alpha_fill = 0.5 .*/  fn_icalpha_fill = 'icfill.txt'/;s/^  ic_alpha_full = 0.0 .*/  fn_icalpha_full = 'icfull.txt'/" > "$tmp"
+variant param_ic.txt result_icmap "s/^  ic_alpha_fill = 0.5 .*/  fn_icalpha_fill = 'icfill.txt'/;s/^  ic_alpha_full = 0.0 .*/  fn_icalpha_full = 'icfull.txt'/;s/^  ic_smax_mm = 20.0 .*/  fn_icsmax = 'icsmax.txt'/" > "$tmp"
 run "$np" icmap "$tmp"
-same_as_np1 result_icmap result_ic sfm_zone.csv Log.txt
+same_as_uniform result_icmap result_ic
 if [ "$np" != 1 ]; then
     variant param_ic.txt result_ic_np1 "" > "$tmp"
     run 1 ic_np1 "$tmp"
     same_as_np1 result_ic result_ic_np1 sfm_zone.csv Log.txt
 fi
+icfixed() {   # icfixed <&list_intercept_fixed の行>: 初期損失 → 固定遮断率の sed 式
+    echo "s/^  f_icmodel = 2 .*/  f_icmodel = 1/;s|^&list_intercept_initloss|\&list_intercept_fixed\n  $1\n/\n\n\&list_intercept_initloss|"
+}
+variant param_ic.txt result_icfix "$(icfixed 'ic_alpha = 0.3')" > "$tmp"
+run "$np" icfix "$tmp"
+python3 Check_sfzone.py ic result_icfix 0.3 20 0.3 || exit 1
+variant param_ic.txt result_icfixmap "$(icfixed "fn_icalpha = 'icfix.txt'")" > "$tmp"
+run "$np" icfixmap "$tmp"
+same_as_uniform result_icfixmap result_icfix
+# 樹冠の貯留が満ちる途中(1.5 h)の保存 → 再開が連続計算と一致。保存した貯留 intercept_initloss.dat が np=1 とバイト一致。
+# 保存に貯留のファイルがなければ、再開の初めに全ランクで止まる
+rm -rf save_ic save_ic1 save_icnf
+for sfx in "" 1; do
+    n=$np; [ "$sfx" = 1 ] && n=1
+    variant param_ic.txt "result_ic_save$sfx" \
+        "s|^  dir_result = 'result_ic_save$sfx'|&\n  dir_save = 'save_ic$sfx'\n  f_state_save = 1|;s/^  tt = 43200 .*/  tt = 5400/" > "$tmp"
+    run "$n" "ic_save$sfx" "$tmp"
+done
+cmp -s save_ic/intercept_initloss.dat save_ic1/intercept_initloss.dat \
+    || { echo "ERROR: intercept_initloss.dat saved while the storage fills differs between np=$np and np=1" >&2; exit 1; }
+echo "  ok   intercept_initloss.dat saved while the storage fills identical between np=$np and np=1"
+variant param_ic.txt result_ic_restart "s|^  dir_result = 'result_ic_restart'|&\n  dir_save = 'save_ic'\n  f_state_restore = 1|" > "$tmp"
+run "$np" ic_restart "$tmp"
+python3 Check_sfzone.py restart result_ic result_ic_restart || exit 1
+cp -r save_ic save_icnf && rm save_icnf/intercept_initloss.dat
+variant param_ic.txt result_icnf "s|^  dir_result = 'result_icnf'|&\n  dir_save = 'save_icnf'\n  f_state_restore = 1|" > "$tmp"
+expect_stop icnf "$tmp" "intercept: state file not found"
 
 # VZ との併用と、区画の重なりの停止
 run "$np" mosaic param_mosaic.txt

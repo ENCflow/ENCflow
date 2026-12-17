@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "1282e502bd6b5d64d6383f6d9a20d53ca4e6c890800b6886552f8000301b235b",
-      "target_sha256": "585660cfcc439baacb13317950928b0392ece650fb88e63cf74d2ee8a0a15115",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "dd7270ff7de1bc9f72a3dbe58191675af1080935714a0eb5c2677fe723d6ddd1",
+      "target_sha256": "7de833a16788d8ef3e896430ac5b0859be88321732257869b99bcc47a5008196",
+      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "99df3a3c1c198f557616870e7455e855cae99a2313d68eab8879776caf4625bf",
-      "target_sha256": "defa4f26ec9a8f49731f9eec5f1a8bc18f2feac2580d49714df5a36241b99221",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "9f2ca8a457344ee3be18af05411020f399789b3ca5e069c228d3d7fb58ccf378",
+      "target_sha256": "3a8c2a81f38256d66a2cabd306a1a627685ce3c6f1fd8d8e231d08d02c23c868",
+      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f1476f6d44ffaf180b87f01c3fdc6843874bf13f533554013f4542bd69a5a9c0",
-      "target_sha256": "ca01714de84ffe1a9e0686f47823ec5bbfa7ddd4cba0aa7294aa32d5d1fbb02d",
-      "reviewer": "Claude (Claude Code session; the wqbound row changed in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "deead6c566ecbf207dd15287f76dc993569d7db2e1ddff9832601f2a2a22afcd",
+      "target_sha256": "cbbf244de64233409a384f5f8a5f2e933459c1b1ecdb4f67fd836171f264f6da",
+      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -7907,20 +7907,20 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "cd2eafea1b28ee6fe94e916dd792193845aee7b14cd2717762fda867ef86f0a7",
-      "target_sha256": "2fdab8a5a17652e6af36370e742dbf8a0a3ea4e4a25abcc2b1aab7f72a65c1ad",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "b109f6488d356f4b81435896aaeb870c8a7789cf73795d9283735d96f9945a8c",
+      "target_sha256": "f6d8f90b27deebd2ff13bad71170a03d2f7f80094e63303e157398e0ec36bf2a",
+      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/prmap/figs/result.webp",
       "target": "test/prmap/en/figs/result.webp",
-      "source_sha256": "21718a5e9a781b5a74789b361f3ee76b9f6b1f47ce9628aadff7eadb94f36cb8",
-      "target_sha256": "f486e34c837c718539e8722169bb1713cf1f82e996f2b612638d2af41427afcc",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "5c4f40f831f8adc020e80065aa229412c6bef5d7aa0b96a383f3a40641f2acf3",
+      "target_sha256": "ee7825bbc9aeb8264160b785279ad0ddbf247002da2421bd6ae5b4455996bf9c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/prmap/figs/result_time.webp",
@@ -7934,11 +7934,11 @@
     {
       "source": "test/prmap/figs/setup.webp",
       "target": "test/prmap/en/figs/setup.webp",
-      "source_sha256": "a161b4838ac13933832a6daffa5bfd11eeab7c27e7c22345e36d1b7413e5d6f1",
-      "target_sha256": "cba50155db1de2d3ffc7eef7e69ce628d70bf70a2b63cff602b6b8300923f1a0",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a75abf129b84e388c5091472887a69e1d049de009c5c2cc525023ad8cd57ce71",
+      "target_sha256": "703d1263377df38b7876c3738ac3976291ce465cd85cb6fc966b40c1e0716198",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/pump/README.md",
@@ -8285,9 +8285,9 @@
     {
       "source": "test/sfzone/README.md",
       "target": "test/sfzone/en/README.md",
-      "source_sha256": "4e864bca0035b7dc0bd887566c68f7919db4a62d959116454da28ce5a6a29f1f",
-      "target_sha256": "9779eb9cb967c168eb4c6f23eb2d7367bec46f8317e4354d8da08218552bcf39",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "dabbd17f69ececed4f87430533fa235b754649f019f8225d6ea0bd454ca84a37",
+      "target_sha256": "de82b44661622e2034cc946928adf4b477d9c02ef257f10426dca63304b960d3",
+      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -8303,11 +8303,11 @@
     {
       "source": "test/sfzone/figs/result_checks.webp",
       "target": "test/sfzone/en/figs/result_checks.webp",
-      "source_sha256": "d5065d795454ee527382ca3de0273afaea42e2e2a0d572890ecc9e1df769dfaa",
-      "target_sha256": "15068b3f7e3aaaef6027a4fc437d5af102cdbc0c0bdd35e7be269b9e884b6218",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "6aa23b5cddd8e6e8dedce63edea68d3be7a05dda28bd33680ced0e540844b1ef",
+      "target_sha256": "c5d7d3ea99ed8a5e1b6b03b58102d4d9a4f67f38635348a24421c6780fce3b5d",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/sfzone/figs/setup.webp",

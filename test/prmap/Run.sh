@@ -1,20 +1,20 @@
 #!/bin/bash
-# prmap: 逐次実行 + 解析検定(降雨分布 prtype = 2・3 の時間の単位と流出率・出力 Pr。developer.md §88)
+# prmap: 逐次実行 + 解析検定(降雨分布 prtype = 2・3 の時間の単位と流出率・遮断の併用・出力 Pr。developer.md §88)
 #   ./Run.sh
 # 合否は Check_prmap.py(構成は README.md)。reference 比較なし。
 # 各構成の Log.txt は result_serial/ に複製する(Run_MPI.sh の比較用)
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
 
-tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr long_h long_y long_rec"
+tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr p3_ic long_h long_y long_rec"
 for tag in $tags; do
     rm -rf result_$tag
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
-# prtype = 3 をフレームの途中(45 min)で保存し、再開する
-rm -rf save result_p3_save result_p3_restart
-for tag in p3_save p3_restart; do
+# prtype = 3 をフレームの途中(45 min)で保存し、再開する(遮断なしと、固定遮断率の併用)
+rm -rf save save_ic result_p3_save result_p3_restart result_p3_ic_save result_p3_ic_restart
+for tag in p3_save p3_restart p3_ic_save p3_ic_restart; do
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
@@ -23,8 +23,8 @@ rm -rf result_long_steps
 if ./encflow param_long_steps.txt > Screen_long_steps.log 2>&1; then
     echo "ERROR: param_long_steps should stop at start-up (see Screen_long_steps.log)" >&2; exit 1
 fi
-python3 "$sdir/Check_prmap.py" $tags restart long_steps || exit 1
+python3 "$sdir/Check_prmap.py" $tags restart restart_ic long_steps || exit 1
 
 rm -rf result_serial && mkdir result_serial
-for tag in $tags p3_restart; do cp result_$tag/Log.txt result_serial/Log_$tag.txt; done
+for tag in $tags p3_restart p3_ic_restart; do cp result_$tag/Log.txt result_serial/Log_$tag.txt; done
 echo "=== prmap verification PASS ==="

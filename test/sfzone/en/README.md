@@ -9,15 +9,16 @@ This test checks the storage function runoff of zones (one tank S = K q^P per zo
 (P = 1), the fine-step RK4 reference solution of non-linear tanks (P = 0.6 and 0.4), the analytic recession after the rain and
 the steady solution under constant rain; the depths of the receiving cells, the total surface water and S_total of the Log are
 compared with values built from the zone transfers and the rain. The area average of a rainfall map, baseflow, defaults, the
-synchronisation interval, the lag time, evapotranspiration, the separation of effective rainfall by interception, save and
-restart, and the combination with VZ are also compared with their analytical values or with control runs. The method is
+synchronisation interval, the lag time, evapotranspiration, the separation of effective rainfall by interception (initial loss
+and fixed interception rate), save and restart, and the combination with VZ are also compared with their analytical values or with control runs. The method is
 described in the chapter [Storage function runoff of zones](../../../docs/en/users_guide/sfm.md).
 
 The storage of the tanks agrees with the exact linear-reservoir solution to a relative 3.2e-7, with the reference solution of
 the non-linear tanks to 4.4e-8 (1.1e-7 for the runoff rate) and with the analytic recession to within 3.6e-7. The balance
 residual of the zones is 4.4e-14 of the input, the S_total ledger is off by 6.8e-15 m, and save and restart at a
-synchronisation time agree with the continuous run in all digits. The cumulative baseflow and the effective rainfall agree with
-the exact integral and the closed form to a relative 2.9e-13 and 1.3e-14.
+synchronisation time and save and restart while the interception storage is filling agree with the continuous run in all
+digits. The cumulative baseflow and the effective rainfall agree with the exact integral and the closed form to a relative
+2.9e-13 and 1.8e-14.
 
 **Contents**
 
@@ -55,7 +56,7 @@ end values are held outside its range.
 | Time | dt = 5 s, synchronisation `dt_sfm` = 0 (every step), 12 h. Tolerance of the internal steps `sfm_tol` = 1e-4 (default) |
 | Output | Zone CSV (`sfm_zone.csv`) and probes of the receiving cells every 10 min; Log every 30 min |
 
-There are 34 runs, including 6 that check a stop. Apart from the base run, only the differences from the base run are listed.
+There are 37 runs, including 7 that check a stop. Apart from the base run, only the differences from the base run are listed.
 
 | Configuration | Difference from the base run | Checked by item |
 |---|---|---|
@@ -72,8 +73,10 @@ There are 34 runs, including 6 that check a stop. Apart from the base run, only 
 | lag_sync, lag_psave, lag_prestart | lag with `dt_sfm = 60` s added, and save and restart of it in the middle of a synchronisation interval (21625 s) | 8 |
 | et (`param_et.txt`) | Evapotranspiration added (`fn_evap`; a constant potential rate of 48 mm/day = 2 mm/h), and the remaining demand is drawn from the tanks. Zone 2 has `sfm_elim_mm = 5`, zone 3 20 mm and a lag time of 0.25 h. Save and restart at 6 h are also run | 9, 4 |
 | et_steady (`param_et_steady.txt`) | A constant rain of 10 mm/h for 48 h with the same evapotranspiration as et (`sfm_elim_mm = 5` for zone 2 and 100 mm for zone 3, no lag time). Records every hour | 9 |
-| ic (`param_ic.txt`) | The two interception ratios of the initial loss (`f_icmodel = 2`) of rainfall interception (`fn_intercept`): `ic_alpha_fill = 0.5`, `ic_smax_mm = 20`, `ic_alpha_full = 0` (Kimura's f1 = 0.5 and R_sa = 40 mm; uniform over all cells). Save and restart at 6 h are also run | 10, 4 |
-| ic2, icmap, icbad | The 3 values of ic set to 1, 10 mm and 0.3 (an interception ratio of 0.3 after an initial loss of 10 mm); the interception ratios given by maps with the same values (`icfill.txt`, `icfull.txt`); `ic_alpha_fill = 0` | 10 (icbad must stop) |
+| ic (`param_ic.txt`) | The two interception ratios of the initial loss (`f_icmodel = 2`) of rainfall interception (`fn_intercept`): `ic_alpha_fill = 0.5`, `ic_smax_mm = 20`, `ic_alpha_full = 0` (Kimura's f1 = 0.5 and R_sa = 40 mm; uniform over all cells). Save and restart at 1.5 h, while the interception storage is filling (rain 25.3 mm, storage 12.6 mm; it fills at 107.75 min), are also run | 10, 4 |
+| ic2, icmap, icbad | The 3 values of ic set to 1, 10 mm and 0.3 (an interception ratio of 0.3 after an initial loss of 10 mm); the two interception ratios and the maximum storage given by maps with the same values (`icfill.txt`, `icfull.txt`, `icsmax.txt`); `ic_alpha_fill = 0` | 10 (icbad must stop) |
+| icfix, icfixmap | Interception switched to the fixed interception rate (`f_icmodel = 1`) with `ic_alpha = 0.3`; the same value given by the map `icfix.txt` (`fn_icalpha`) | 10 |
+| icnf | ic restarted from its save with the interception storage file `intercept_initloss.dat` removed | 4 (must stop) |
 | steady (`param_steady.txt`) | A constant rain of 10 mm/h for 48 h. Records every hour | 11 |
 | mosaic (`param_mosaic.txt`) | Rows 6–8 become a VZ zone (`fn_vz`; the trial default column, column depth 3 m, soil depth 1 m, outflow out of the system), and the storage function keeps zones 1 and 2 (`zone_mosaic.txt`, `vzzone_mosaic.txt`) | 12 |
 | overlap, outvz | In mosaic, the VZ and storage function zones overlap (`vzzone_overlap.txt`); the outlet of zone 2 is placed on the VZ cell (3, 7) | 12 (must stop) |
@@ -207,13 +210,22 @@ method[^kimura1961] (only the fraction f1 of the rain contributes to runoff unti
 afterwards) are given by rainfall interception before the tank. The two interception ratios of the initial loss intercept the
 fraction $`a_1`$ of the rain until the storage fills to the maximum $`s_{\max}`$ and $`a_2`$ afterwards, so the cumulative
 effective rainfall has a closed form. Kimura's form corresponds to $`a_1 = 1 - f_1`$, $`s_{\max} = (1 - f_1) R_{sa}`$ and
-$`a_2 = 0`$. The intercepted water is a loss out of the system, and R in the S_total formula is replaced by $`P_e`$.
+$`a_2 = 0`$. The intercepted water is a loss out of the system, and R in the S_total formula is replaced by $`P_e`$. The fixed
+interception rate $`\alpha`$ has no storage and always intercepts the fraction $`\alpha`$ of the rain, so the effective rainfall
+is $`(1 - \alpha) R`$, the same as the formula with $`a_1 = a_2 = \alpha`$ (independent of $`s_{\max}`$).
 
 ```math
 P_e(R) = (1 - a_1)\min(R,\ R_f) + (1 - a_2)\max(R - R_f,\ 0), \qquad R_f = \frac{s_{\max}}{a_1}
 \quad\Longrightarrow\quad
 P_e = f_1\min(R,\ R_{sa}) + \max(R - R_{sa},\ 0)\ \ (\text{Kimura})
 ```
+
+**Save and restart of the interception storage.** The storage $`s`$ of the initial loss is written to the save file
+`intercept_initloss.dat` and read back at the start of a restart. Until it is full, the fraction $`a_1`$ of the rain is stored, and
+the time at which it fills depends on $`s`$, so after a save before it is full the effective rainfall after the restart depends on
+the restored $`s`$. The rain of ic stops at 181 min and evapotranspiration is not used, so with a save after the rain has stopped
+(such as at 6 h) $`s`$ has no effect on the computation after the restart and the round trip cannot be checked. ic therefore saves
+at 1.5 h, during the rain and before the storage is full.
 
 **Combination with VZ.** The VZ zone of mosaic sends its water out of the system, so zones 1 and 2 of the storage function and the
 receiving cells should be the same as in the run without VZ. The overall ledger includes the VZ outflow out of the system
@@ -237,6 +249,7 @@ $`V_{\mathrm{ext,VZ}}`$, and a deviation within the budget of the non-linear res
 | $`T_L`$, $`n_L`$ | Lag time and its number of steps | h, — |
 | E, $`S_{\mathrm{lim}}`$, w | Potential evapotranspiration (2 mm/h), the storage below which the draw is reduced, and the amount drawn in one step | mm/h, mm, mm |
 | $`a_1`$, $`s_{\max}`$, $`a_2`$ | Interception ratio until full, maximum storage, interception ratio after full | —, mm, — |
+| $`s`$, $`\alpha`$ | Interception storage of the initial loss, fixed interception rate | mm, — |
 | $`P_e`$ | Cumulative effective rainfall (accumulated ground rainfall after interception) | m |
 | $`m_i`$, $`\bar m_z`$ | Rain multiplier of a cell in avg and its zone mean | — |
 
@@ -296,7 +309,7 @@ $`A_z \bar m_z R`$ to a relative difference below 1e-12, and S_total agrees with
 
 **4. Save and restart** (`Check_sfzone.py restart`; base, bflow, lag, et and ic). Every row of `sfm_zone.csv` of the restarted run
 agrees as text with the same number of last rows of the continuous run, and S_surf, S_grnd and S_total in the rows of `Log.txt`
-after the restart time agree.
+after the restart time agree. ic saves at 1.5 h, the others at 6 h. icnf must stop with `intercept: state file not found`.
 
 **5. Baseflow** (`Check_sfzone.py bflow`, compared with the result of the base run). (e) The vbase column exists only in
 `sfm_zone.csv` of bflow and is appended as the last column. In all records and zones, the cumulative baseflow agrees with the
@@ -349,12 +362,13 @@ the steady values ($`q^{*}`$ is the solution of $`r = q + E\,K q^P / S_{\mathrm{
 \frac{\left| q_{1,2} - (r - E) \right|}{r - E} < 2\times10^{-4}, \qquad \frac{\left| q_3 - q^{*} \right|}{q^{*}} < 2\times10^{-4}
 ```
 
-**10. Separation of effective rainfall** (`Check_sfzone.py ic`; ic and ic2). With the effective rainfall $`r_e`$ obtained by
+**10. Separation of effective rainfall** (`Check_sfzone.py ic`; ic, ic2 and icfix). With the effective rainfall $`r_e`$ obtained by
 following the procedure of the two interception ratios step by step in Python, the input agrees with $`A_z \sum r_e \Delta t`$ to a
 relative difference below 1e-12, the cumulative effective rainfall of zone 1 at the last record agrees with the closed form
 $`P_e(R)`$ to below 1e-12, the storage agrees with the reference solution for the effective rainfall to below 1e-6, and S_total
-agrees with the ledger with R replaced by $`P_e`$ to below 2e-12 m. `sfm_zone.csv` and `Log.txt` of icmap agree byte for byte with
-ic, and icbad must stop with `ic_alpha_fill must satisfy 0 < a <= 1`.
+agrees with the ledger with R replaced by $`P_e`$ to below 2e-12 m. icfix is checked with the formula for $`a_1 = a_2 = 0.3`$.
+`sfm_zone.csv` and `Log.txt` of icmap agree byte for byte with ic and those of icfixmap with icfix, and icbad must stop with
+`ic_alpha_fill must satisfy 0 < a <= 1`.
 
 **11. Steady state** (`Check_sfzone.py steady`). At the record of 48 h, all 3 zones satisfy the following.
 
@@ -374,9 +388,11 @@ outvz with `list_sfm_zone: an outlet cell is a VZ cell`.
 `Run_MPI.sh N` compares `Log.txt` and `sfm_zone.csv` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with
 the serial reference under the same condition (ULP = 0), applies item 2, and also compares `sfm_zone.csv` byte for byte with a
 1-rank run of the same binary. It runs avg, strictfail (all ranks must stop together), save and restart, lag, et, ic, icmap,
-mosaic, overlap and outvz with MPI and applies their checks, and also compares the outputs of lag, et and ic, and `sfm.dat` saved
-in the middle of a synchronisation interval (psync and lag with 60 s), byte for byte with a 1-rank run. bflow, dflt, nok, the
-check of sync, steady, et_steady, ic2, icbad and pbig are not run with MPI.
+icfix, icfixmap, the save and restart of ic, icnf (all ranks must stop together), mosaic, overlap and outvz with MPI and applies
+their checks, and also compares the outputs of lag, et and ic, `sfm.dat` saved in the middle of a synchronisation interval
+(psync and lag with 60 s), and `intercept_initloss.dat` saved by ic at 1.5 h byte for byte with a 1-rank run. icmap and icfixmap
+are compared byte for byte with the run of the uniform values on the same number of ranks. bflow, dflt, nok, the check of sync,
+steady, et_steady, ic2, icbad and pbig are not run with MPI.
 
 ## Results
 
@@ -396,8 +412,8 @@ rain. (f) Cumulative evapotranspiration drawn from the tanks in et (dots, every 
 **Figure 3** The values checked by `Check_sfzone.py` divided by their tolerances (log scale). The grey band is the pass range, and
 items over several zones or configurations show the maximum. The difference of the depths of the receiving cells (2(a)) and the
 difference from the closed form of the effective rainfall (10) are computed from the result files with the same formulas, because
-the screen of the check shows only the values. Items that check identity (1, 4, 5(f), dflt in 6, icmap in 10, and the rows and
-probes in 12) and items that check a stop are not shown.
+the screen of the check shows only the values. Items that check identity (1, 4, 5(f), dflt in 6, icmap and icfixmap in 10, and
+the rows and probes in 12) and items that check a stop are not shown.
 
 | Item | Checked value | Tolerance |
 |---|---|---|
@@ -411,7 +427,7 @@ probes in 12) and items that check a stop are not shown.
 | 2(b) Total surface water, 2(c) S_total ledger | Relative 5.7e-14 (269.020 m³), 6.75e-15 m | 1e-12, 2e-12 m |
 | 3. avg input (zones 1, 2, 3), S_total | Relative 1.5e-15, 1.8e-14, 1.7e-15; 3.05e-15 m | 1e-12, 2e-12 m |
 | 3. strictfail | Stops with the reason | Stop |
-| 4. Save and restart (base, bflow, lag, et, ic) | 108 rows of `sfm_zone.csv` and 12 rows of `Log.txt` agree | Identical |
+| 4. Save and restart (base, bflow, lag, et, ic), icnf | 108 rows of `sfm_zone.csv` (189 rows for ic) and 12 rows of `Log.txt` (21 rows for ic) agree; stops with the reason | Identical, stop |
 | 5(e) Cumulative baseflow, 5(f) 10 tank-side columns | Relative 2.9e-13 (216 rows), identical | 1e-12, identical |
 | 5(g) Outlet = runoff + baseflow, 5(h) S_total | Relative 4.5e-14, 7.37e-15 m | 1e-13, 2e-12 m |
 | 6. dflt, nok, pbig | 8 default lines shown and 4 files identical; both stop with the reason | Identical, stop |
@@ -425,9 +441,9 @@ probes in 12) and items that check a stop are not shown.
 | 9. et storage, cumulative evapotranspiration (zones 1, 2, 3) | 9.37e-8, 3.50e-7, 3.76e-8; 2.4e-13, 2.80e-8, 1.63e-8 | 2e-6 |
 | 9. et residual, S_total | 5.0e-14, 9.11e-12 m | 1e-12, 1e-10 m |
 | 9. et_steady q (zones 1, 2, 3) | 7.999468, 7.999305, 9.034891 mm/h (relative 6.7e-5, 8.7e-5, 3.5e-5) | 2e-4 |
-| 10. ic, ic2 input, difference from the closed form | 2.0e-14, 2.9e-14; 1.3e-14, 1.3e-14 (81.015278, 63.710694 mm) | 1e-12 |
-| 10. ic, ic2 storage (zones 1, 2, 3) | 3.51e-8, 3.11e-7, 3.16e-8; 2.73e-8, 3.13e-7, 1.90e-8 | 1e-6 |
-| 10. ic, ic2 S_total, icmap, icbad | 5.10e-15, 5.25e-15 m; byte-identical to ic; stops with the reason | 2e-12 m, identical, stop |
+| 10. ic, ic2, icfix input, difference from the closed form | 2.0e-14, 2.9e-14, 3.2e-14; 1.3e-14, 1.3e-14, 1.8e-14 (81.015278, 63.710694, 70.710694 mm) | 1e-12 |
+| 10. ic, ic2, icfix storage (zones 1, 2, 3) | 3.51e-8, 3.11e-7, 3.16e-8; 2.73e-8, 3.13e-7, 1.90e-8; 2.92e-8, 3.16e-7, 2.14e-8 | 1e-6 |
+| 10. ic, ic2, icfix S_total, icmap, icfixmap, icbad | 5.10e-15, 5.25e-15, 5.88e-15 m; byte-identical to ic and icfix; stops with the reason | 2e-12 m, identical, stop |
 | 11. steady q, S (zones 1, 2, 3) | 4.4e-9, 3.4e-11, 3.1e-10; 2.7e-9, 3.4e-11, 1.2e-10 | 1e-6 |
 | 12. mosaic, overlap, outvz | 144 rows of zones 1, 2 and the 3 receiving cells identical, S_total 1.50e-13 m; both stop with the reason | Identical, 4.3e-7 m, stop |
 
@@ -447,8 +463,12 @@ probes in 12) and items that check a stop are not shown.
 - The differences of q in et_steady from r − E and from the steady solution (relative 6.7e-5, 8.7e-5 and 3.5e-5) agree with the
   estimate $`w/(2PS)`$ of the theory section to 2 digits or better. They come from the order of the draw; the step-by-step replica (et in
   item 9) follows the same order and does not contain this difference. The margin to the tolerance 2e-4 is a factor of 2.3.
-- The intercepted amount is 20.0 mm for ic (up to the maximum storage) and 37.3 mm for ic2 (the initial loss of 10 mm + 0.3 of the
-  remaining rain).
+- The intercepted amount is 20.0 mm for ic (up to the maximum storage), 37.3 mm for ic2 (the initial loss of 10 mm + 0.3 of the
+  remaining rain) and 30.3 mm for icfix (0.3 of the rain).
+- In the save and restart of ic at 1.5 h, the 189 rows of `sfm_zone.csv` and 21 rows of `Log.txt` after the restart agree with the
+  continuous run. With the saved interception storage (12.6 mm) replaced by the full 20 mm, the restart no longer agrees, so this
+  check catches the round trip of the storage. With a save at 6 h (after the rain has stopped), the run still agrees even when the
+  full storage is replaced by 12.6 mm (developer.md §7.5).
 - A check with a small margin: the outlet volume of 5(g) is 4.5e-14, 45 % of the tolerance 1e-13.
 - In the rainfall map of item 3, every zone mean is 24 mm/day (multiplier 1), so the zone input has the same value as with uniform
   rain. Using, for example, the value of one cell instead of the area average may not be distinguished by this check. The stop in
@@ -472,8 +492,13 @@ probes in 12) and items that check a stop are not shown.
 - As the last item of the results says, the check of the area-average mode does not distinguish how the average is taken. Nor does
   it compare the response to the mean rain with the mean of the responses of the cells (the size of the area-average
   approximation).
-- Save and restart are checked in 2 ways: at the synchronisation time of 6 h and in the middle of an interval at 21625 s. The
-  recovery of the interception storage (by evapotranspiration) is not checked here (ic does not use evapotranspiration).
+- Save and restart are checked in 2 ways, at the synchronisation time of 6 h and in the middle of an interval at 21625 s, plus
+  ic at 1.5 h (while the interception storage is filling). The recovery of the interception storage (by evapotranspiration) is
+  not checked here (ic does not use evapotranspiration).
+- Every interception map holds the same value in all cells, so the check confirms only that it gives the same result as the
+  uniform value, not the order of the map (orientation of rows and columns). Interception ratios that vary in space are checked
+  by [test/chichibu_icmap](../../chichibu_icmap/en/README.md). Interception is combined only with prtype = 1 rain (the
+  combination with rainfall maps of prtype = 3 and its restart are in [test/prmap](../../prmap/en/README.md)).
 - The combination with VZ checks only that the storage function side does not change and the overall ledger. The VZ columns
   themselves are checked by [test/vzcol](../../vzcol/en/README.md) and [test/vzzone](../../vzzone/en/README.md).
 - The regression compares `Log.txt` and `sfm_zone.csv`. The contents of the CSV are also checked by the analytical items 2–12 and
@@ -483,7 +508,7 @@ probes in 12) and items that check a stop are not shown.
 
 ```
 make
-./Run.sh            # serial (34 runs and the checks take under 10 s); compares Log.txt and sfm_zone.csv with the reference (ULP = 0) and applies items 2–12
+./Run.sh            # serial (37 runs and the checks take under 20 s); compares Log.txt and sfm_zone.csv with the reference (ULP = 0) and applies items 2–12
 ./Run_MPI.sh 2      # MPI (N ranks; N ≤ 4 because there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
@@ -499,13 +524,13 @@ outputs (a check not included in `Run.sh`; developer.md §106.4).
 |---|---|
 | `param.txt` | Parameters of the base run (items 1, 2) |
 | `param_<configuration>.txt` | Parameters per configuration (avg, strictfail, save, restart, bflow, dflt, sync, lag, et, et_steady, ic, steady, mosaic). `Run.sh` makes the other configurations with sed |
-| `data_sfzone/` | Domain (`mask.txt`), zone numbers (`zone.txt`, `zone_mosaic.txt`), rainfall map (`prmap.txt`), baseflow of zone 3 (`base3.txt`), maps of the interception ratios (`icfill.txt`, `icfull.txt`), VZ zones (`vzzone_mosaic.txt`, `vzzone_overlap.txt`) |
+| `data_sfzone/` | Domain (`mask.txt`), zone numbers (`zone.txt`, `zone_mosaic.txt`), rainfall map (`prmap.txt`), baseflow of zone 3 (`base3.txt`), interception maps (interception ratios `icfill.txt`, `icfull.txt`, `icfix.txt`, maximum storage `icsmax.txt`), VZ zones (`vzzone_mosaic.txt`, `vzzone_overlap.txt`) |
 | `Run.sh`, `Run_MPI.sh` | Runs, comparison with the reference (item 1) and items 2–12 |
 | `Check_sfzone.py` | Items 2–5, dflt in 6, 7–12 (standard library only) |
 | `reference/` | `Log.txt`, `sfm_zone.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1–3 (the reference solutions are computed with the functions of `Check_sfzone.py`, and Figure 3 runs the check functions to collect the values) |
 | `result/`, `result_<configuration>/` | Results (`Log.txt`, `sfm_zone.csv` and the probes of the receiving cells `probes/`; also `evap.csv` for et and `vz_zone.csv` for mosaic) |
-| `Screen_<configuration>.log` | Screen output per configuration (read by the checks of stops and displays in items 3, 6, 7, 10 and 12) |
+| `Screen_<configuration>.log` | Screen output per configuration (read by the checks of stops and displays in items 3, 4, 6, 7, 10 and 12) |
 
 ## Related documents
 

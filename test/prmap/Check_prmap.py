@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・出力 Pr)の検定
 # (developer.md §88)
-#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart)
+#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart・restart_ic)
 #   読むもの: result_<tag>/Log.txt・Pr*.txt と Screen_<tag>.log(Run.sh・Run_MPI.sh が作る)
 #
 #   4 × 8 セルの平坦な閉領域に一様な雨を与えるので、Log の S(領域平均の水深)は
@@ -18,9 +18,14 @@
 #   が効かないこと、画面に採用値が表示されることも確かめる。流出率を与えた構成
 #   (*_rr)では、出力 Pr(番号 k の時刻 k·dt_file)が同じ降水強度を mm/h で表した
 #   値であることも確かめる(§88.5。prtype = 3 もファイルの値ではなく mm/h)。
+#   p3_ic は流出率の代わりに降雨遮断の固定遮断率 ic_alpha = 0.25 を与え、地表に届く雨
+#   (S と出力 Pr)が 1 − 0.25 = 0.75 倍で、Log が p3_rr とビット一致すること(prtype = 3 は
+#   分布の作成を毎ステップ呼ぶが、作り直すのはフレームの境のステップだけで、遮断はその
+#   直後に 1 回だけ掛かる。境でないステップにも掛かると雨は毎ステップ 0.75 倍ずつ減る)。
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
-#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
-#   対で保守する。
+#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。restart_ic は同じことを
+#   遮断を併用した p3_ic_restart と p3_ic で確かめる(再開の直後に読み直すフレームにも
+#   遮断が 1 回だけ掛かること)。構成は param_*.txt と対で保守する。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -44,7 +49,7 @@ P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
 RTOL = 1e-9
-T_SAVE = 2700.0                 # param_p3_save.txt の tt (s)
+T_SAVE = 2700.0                 # param_p3_save.txt・param_p3_ic_save.txt の tt (s)
 # 流出率を与えた構成(S と出力 Pr の両方に掛かる)。Pr は dt_file ごとに全 NCELL セルを
 # f12.4 で書くので、許容は表示の丸め
 RR = {"p1_rr": 0.75, "p2_rr": 0.75, "p3_rr": 0.75}
@@ -52,6 +57,12 @@ DT_FILE = 900.0                 # param_p*_rr.txt の dt_file (s)
 NCELL = 4 * 8
 PR_ATOL = 1e-4
 RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
+# 降雨遮断の固定遮断率を与えた構成: tag: ic_alpha(地表に届く雨と出力 Pr に 1 − α が掛かる。
+# 遮断は降雨分布を作り直した直後に 1 回だけ掛かる。developer.md §88.4)
+IC = {"p3_ic": 0.25}
+IC_LINE = "intercept: ic_alpha = 0.2500"
+# 保存 → 再開の構成: 検定の名前: (再開した構成, 比べる連続計算)。再開後の Log の行を比べる
+RESTARTS = {"restart": ("p3_restart", "p3_prupdate"), "restart_ic": ("p3_ic_restart", "p3_ic")}
 
 # 時刻の欄の構成: tag: (t0, dt, dt_disp, tt) (s) と、Log.txt に現れる時刻の書式(KINDS の番号)
 LONG = {"long_h": ((0.0, 3600.0, 180000.0, 3960000.0), [3, 4]),
@@ -114,6 +125,8 @@ CASES = {
     "p2_rr": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)", RR_LINE], None),
     "p3_rr": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                               "precip: dt_mapunit = 30.00000 min (default)", RR_LINE], None),
+    "p3_ic": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                              "precip: dt_mapunit = 30.00000 min (default)", IC_LINE], "p3_rr"),
 }
 
 
@@ -140,9 +153,9 @@ def log_lines(path):
 
 
 def rate(tag, it):
-    # ステップ it の降水強度 (m/s)。流出率を含む
+    # ステップ it の地表に届く降水強度 (m/s)。流出率と遮断(1 − α)を含む
     prtype, unit_min, list_min = CASES[tag][:3]
-    rr = RR.get(tag, 1.0)
+    rr = RR.get(tag, 1.0) * (1.0 - IC.get(tag, 0.0))
     if prtype == 1:
         return P1 / 1000.0 / 3600.0 * rr
     if prtype == 2:
@@ -265,13 +278,14 @@ def main(tags):
             text = open(fn).read() if os.path.exists(fn) else ""
             check(STOPS[tag] in text, f"{fn}: the run stops at start-up with '{STOPS[tag]}'")
             continue
-        if tag == "restart":
-            print("== prmap restart: result_p3_restart vs result_p3_prupdate")
-            if not all(os.path.exists(f"result_{t}/Log.txt") for t in ("p3_restart", "p3_prupdate")):
-                check(False, "result_p3_restart/Log.txt or result_p3_prupdate/Log.txt not found")
+        if tag in RESTARTS:
+            ta, tb = RESTARTS[tag]
+            print(f"== prmap {tag}: result_{ta} vs result_{tb}")
+            if not all(os.path.exists(f"result_{t}/Log.txt") for t in (ta, tb)):
+                check(False, f"result_{ta}/Log.txt or result_{tb}/Log.txt not found")
                 continue
-            a = log_lines("result_p3_restart/Log.txt")
-            b = log_lines("result_p3_prupdate/Log.txt")
+            a = log_lines(f"result_{ta}/Log.txt")
+            b = log_lines(f"result_{tb}/Log.txt")
             rows = [t for t in sorted(a) if t > T_SAVE]
             check(len(rows) >= 5 and all(t in b and a[t] == b[t] for t in rows),
                   f"Log.txt rows after the restart at {T_SAVE:g} s identical to the "
@@ -290,10 +304,12 @@ def main(tags):
         what = "rainfall" if case[0] == 1 else "accumulated map value / dt_mapunit"
         if tag in RR:
             what += f" × runoff_rate {RR[tag]:g}"
+        if tag in IC:
+            what += f" × (1 - ic_alpha {IC[tag]:g})"
         check(err < RTOL, f"S = {what} (max rel err {err:.1e}; "
               f"S(end) = {rows[-1][1] * 1000:.4f} mm)")
-        if tag in RR:
-            # 出力 Pr (mm/h) = その時刻の降水強度(流出率を含む)。番号 k の時刻は
+        if tag in RR or tag in IC:
+            # 出力 Pr (mm/h) = その時刻の地表に届く降水強度(流出率・遮断を含む)。番号 k の時刻は
             # k·dt_file(k = 0 は開始時の makepre = ステップ 0 の規則)
             nk = int(round(TT / DT_FILE))
             bad, shown = [], []
@@ -308,7 +324,8 @@ def main(tags):
                 shown.append(f"{want:g}")
                 if len(vals) != NCELL or any(abs(v - want) > PR_ATOL for v in vals):
                     bad.append(f"{fn}: {sorted(set(vals))} (expected {want:g})")
-            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × runoff_rate in mm/h "
+            fac = "runoff_rate" if tag in RR else "(1 - ic_alpha)"
+            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × {fac} in mm/h "
                   f"({', '.join(shown)})" + ("" if not bad else ": " + "; ".join(bad)))
         with open(f"Screen_{tag}.log") as f:
             screen = f.read()
@@ -326,7 +343,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + ["restart"] + list(LONG) + list(STOPS)
+    known = list(CASES) + list(RESTARTS) + list(LONG) + list(STOPS)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

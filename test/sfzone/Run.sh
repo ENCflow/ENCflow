@@ -19,7 +19,8 @@
 #   param_et_steady.txt   蒸発散ありの定常(q → r − E、線形低減の区画は r = q + E·S/S_lim の解)
 #   param_ic.txt          有効雨量の分離を降雨遮断(初期損失モデルの 2 段の遮断率)で。木村の f1・R_sa の
 #                         閉じた形、有効雨量に対する参照解、収支。sed で初期損失 → 固定遮断率、分布ファイルと
-#                         一様指定のビット一致、範囲外の値の停止も確かめる
+#                         一様指定のビット一致、固定遮断率モデル(一様と分布ファイル)、樹冠の貯留が満ちる途中の
+#                         保存 → 再開、保存に樹冠の貯留のファイルがないときの停止、範囲外の値の停止も確かめる
 #   param_mosaic.txt      VZ との併用(貯留関数の区画と受水セルが param.txt と一致、全体の収支)。
 #                         sed で区画の重なり・出口が VZ のセルにある構成・P > 1 の停止も確かめる
 # reference 比較は Log.txt・sfm_zone.csv(16 桁)の全列(ULP=0)。CSV の内容は Check_sfzone.py の
@@ -119,24 +120,44 @@ run et_steady param_et_steady.txt
 python3 Check_sfzone.py et_steady result_et_steady || exit 1
 
 # 有効雨量の分離を降雨遮断で(初期損失モデルの 2 段の遮断率)。木村の f1 = 0.5・R_sa = 40 mm、
-# 初期損失 → 固定遮断率、同じ値の分布ファイルが一様指定とビット一致、範囲外の値の停止
+# 初期損失 → 固定遮断率、同じ値の分布ファイル(遮断率 2 つと最大貯留量)が一様指定とビット一致
 run ic param_ic.txt
 python3 Check_sfzone.py ic result_ic 0.5 20 0 || exit 1
 variant param_ic.txt result_ic2 "s/^  ic_alpha_fill = 0.5 .*/  ic_alpha_fill = 1.0/;s/^  ic_smax_mm = 20.0 .*/  ic_smax_mm = 10.0/;s/^  ic_alpha_full = 0.0 .*/  ic_alpha_full = 0.3/" > "$tmp"
 run ic2 "$tmp"
 python3 Check_sfzone.py ic result_ic2 1 10 0.3 || exit 1
-variant param_ic.txt result_icmap "s/^  ic_alpha_fill = 0.5 .*/  fn_icalpha_fill = 'icfill.txt'/;s/^  ic_alpha_full = 0.0 .*/  fn_icalpha_full = 'icfull.txt'/" > "$tmp"
+variant param_ic.txt result_icmap "s/^  ic_alpha_fill = 0.5 .*/  fn_icalpha_fill = 'icfill.txt'/;s/^  ic_alpha_full = 0.0 .*/  fn_icalpha_full = 'icfull.txt'/;s/^  ic_smax_mm = 20.0 .*/  fn_icsmax = 'icsmax.txt'/" > "$tmp"
 run icmap "$tmp"
 for f in sfm_zone.csv Log.txt; do
     cmp -s "result_ic/$f" "result_icmap/$f" || { echo "ERROR: result_icmap/$f differs from the uniform values" >&2; exit 1; }
 done
-echo "  ok   the interception ratios given by maps are bit-identical to the same uniform values"
-rm -rf save_ic
-variant param_ic.txt result_ic_save "s|^  dir_result = 'result_ic_save'|&\n  dir_save = 'save_ic'\n  f_state_save = 1|;s/^  tt = 43200 .*/  tt = 21600/" > "$tmp"
+echo "  ok   the interception ratios and the maximum storage given by maps are bit-identical to the same uniform values"
+# 固定遮断率モデル(f_icmodel = 1)の遮断率 0.3。有効雨量は 2 段の遮断率の a1 = a2 = 0.3 と同じ(どこでも雨の 0.7 倍)。
+# 同じ値の分布ファイル icfix.txt が一様指定とビット一致(0.5 でないので、遮断率と通過率 1 − α の取り違えも見分ける)
+icfixed() {   # icfixed <&list_intercept_fixed の行>: 初期損失 → 固定遮断率の sed 式
+    echo "s/^  f_icmodel = 2 .*/  f_icmodel = 1/;s|^&list_intercept_initloss|\&list_intercept_fixed\n  $1\n/\n\n\&list_intercept_initloss|"
+}
+variant param_ic.txt result_icfix "$(icfixed 'ic_alpha = 0.3')" > "$tmp"
+run icfix "$tmp"
+python3 Check_sfzone.py ic result_icfix 0.3 20 0.3 || exit 1
+variant param_ic.txt result_icfixmap "$(icfixed "fn_icalpha = 'icfix.txt'")" > "$tmp"
+run icfixmap "$tmp"
+for f in sfm_zone.csv Log.txt; do
+    cmp -s "result_icfix/$f" "result_icfixmap/$f" || { echo "ERROR: result_icfixmap/$f differs from the uniform value" >&2; exit 1; }
+done
+echo "  ok   the fixed interception ratio given by a map is bit-identical to the same uniform value"
+# 樹冠の貯留が満ちる途中の保存 → 再開(1.5 h。雨 25.3 mm、貯留 12.6 mm。満ちるのは 107.75 分)。満ちるまでの
+# 有効雨量は復元した貯留で決まるので、再開後の区画の入力と Log が連続計算と一致すれば貯留の往復が正しい
+rm -rf save_ic save_icnf
+variant param_ic.txt result_ic_save "s|^  dir_result = 'result_ic_save'|&\n  dir_save = 'save_ic'\n  f_state_save = 1|;s/^  tt = 43200 .*/  tt = 5400/" > "$tmp"
 run ic_save "$tmp"
 variant param_ic.txt result_ic_restart "s|^  dir_result = 'result_ic_restart'|&\n  dir_save = 'save_ic'\n  f_state_restore = 1|" > "$tmp"
 run ic_restart "$tmp"
 python3 Check_sfzone.py restart result_ic result_ic_restart || exit 1
+# 保存に樹冠の貯留のファイル intercept_initloss.dat がなければ、再開の初めに止まる
+cp -r save_ic save_icnf && rm save_icnf/intercept_initloss.dat
+variant param_ic.txt result_icnf "s|^  dir_result = 'result_icnf'|&\n  dir_save = 'save_icnf'\n  f_state_restore = 1|" > "$tmp"
+expect_stop icnf "$tmp" "intercept: state file not found"
 variant param_ic.txt result_icbad "s/^  ic_alpha_fill = 0.5 .*/  ic_alpha_fill = 0.0/" > "$tmp"
 expect_stop icbad "$tmp" "ic_alpha_fill must satisfy 0 < a <= 1"
 

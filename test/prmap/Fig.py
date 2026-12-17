@@ -29,9 +29,11 @@ MAIN = ['p2_def', 'p2_min', 'p3_def', 'p3_unit', 'p1_rr', 'p2_rr', 'p3_rr']
 COL = dict(zip(MAIN, F.SERIES))
 BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
-# 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と restart)
+# 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と RESTARTS)
 ROWS = ['p2_def', 'p2_min', 'p2_c1h', 'p2_c60', 'p2_prio', 'p3_def', 'p3_c30', 'p3_unit',
-        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr']
+        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_ic', 'p3_ic_save']
+# 保存の構成 → (再開の構成, 比べる連続計算)
+SAVES = {'p3_save': CK.RESTARTS['restart'], 'p3_ic_save': CK.RESTARTS['restart_ic']}
 
 
 def nml(path):
@@ -56,19 +58,24 @@ def par(tag):
 
 
 def spec(tag):
-    """&list_precip の時間の単位・流出率の指定(prtype・ファイル名・系列を除く)。"""
+    """&list_precip の時間の単位・流出率の指定(prtype・ファイル名・系列を除く)と、固定遮断率。"""
     p = par(tag)
     out = ['%s = %s' % (k[1], v) for k, v in p.items()
            if k[0] == 'list_precip' and k[1] not in ('prtype', 'fn_prmap', 'fn_maplist')
            and not k[1].startswith('prval')]
+    if ('list_intercept_fixed', 'ic_alpha') in p:
+        out.append('ic_alpha = %s' % p[('list_intercept_fixed', 'ic_alpha')])
     if p[('list_precip', 'prtype')] == '1':
         out.insert(0, '%g mm/h' % float(p[('list_precip', 'prval(1:2,1)')].split(',')[1]))
     return ', '.join(out) if out else T('指定なし', 'not given')
 
 
 def rtag(tag):
-    """降水強度の計算に使う構成(保存・再開は p3_prupdate と同じ)。"""
-    return 'p3_prupdate' if tag in ('p3_save', 'p3_restart') else tag
+    """降水強度の計算に使う構成(保存・再開は比べる連続計算と同じ)。"""
+    for save, (restart, cont) in SAVES.items():
+        if tag in (save, restart):
+            return cont
+    return tag
 
 
 def intensity(tag):
@@ -111,8 +118,8 @@ def setup():
     fr = frames()
     nfr = int(round(CK.CASES['p3_def'][2] * 60 / CK.DT))
 
-    fig = F.plt.figure(figsize=(11.0, 9.0))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.45, 1.0], width_ratios=[0.55, 1.55, 0.95],
+    fig = F.plt.figure(figsize=(11.0, 9.8))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.7, 1.0], width_ratios=[0.55, 1.55, 0.95],
                           hspace=0.22, wspace=0.28)
     a = fig.add_subplot(gs[0, :])
     b = fig.add_subplot(gs[1, 0])
@@ -120,13 +127,14 @@ def setup():
     d = fig.add_subplot(gs[1, 2])
 
     # (a) 構成ごとの降水強度(帯の高さが強度に比例)
-    a.set_title(T('(a) 構成ごとの、地表に届く降水強度(流出率を掛けた後。mm/h)',
-                  '(a) Rainfall intensity reaching the ground in each configuration (after the runoff rate; mm/h)'))
+    a.set_title(T('(a) 構成ごとの、地表に届く降水強度(流出率・遮断を掛けた後。mm/h)',
+                  '(a) Rainfall intensity reaching the ground in each configuration (after the runoff rate or '
+                  'interception; mm/h)'))
     vmax = max(intensity(t).max() for t in ROWS)
     n = len(ROWS)
     XL, XR1, XR2, XMAX = -55.0, 92.5, 110.0, 140.0
     hdr = n + 0.15
-    a.text(XL, hdr, T('構成と指定(&list_precip)', 'Configuration and setting (&list_precip)'), fontsize=8,
+    a.text(XL, hdr, T('構成と指定(&list_precip ほか)', 'Configuration and setting (&list_precip etc.)'), fontsize=8,
            color=F.TEXT2, va='bottom')
     a.text(45.0, hdr, T('降水強度 (mm/h)。帯の高さは強度に比例', 'Intensity (mm/h); band height proportional to it'),
            fontsize=8, color=F.TEXT2, va='bottom', ha='center')
@@ -141,21 +149,21 @@ def setup():
                 F.rect(a, t0 / 60, y + 0.06, (t1 - t0) / 60, 0.56 * val / vmax, F.WATER, ec=F.WATER_LINE, lw=0.6,
                        zorder=2)
             a.text((t0 + t1) / 120, y + 0.66, '%g' % val, fontsize=7.5, color=F.TEXT, ha='center', va='bottom')
-        name = 'p3_save → p3_restart' if tag == 'p3_save' else tag
+        name = '%s → %s' % (tag, SAVES[tag][0]) if tag in SAVES else tag
         a.text(XL, y + 0.56, name, fontsize=8, color=F.TEXT, va='center', family=MONO)
         a.text(XL + 1.0, y + 0.2, spec(tag), fontsize=7, color=F.TEXT2, va='center', family=MONO)
         total = CK.expected(rtag(tag), CK.TT) * 1000
         a.text(XR1, y + 0.3, '%.3f mm' % total, fontsize=7.5, color=F.TEXT, va='center')
-        if tag == 'p3_save':
+        if tag in SAVES:
             ts = CK.T_SAVE / 60
             a.plot([ts, ts], [y + 0.02, y + 0.66], color=F.WALL, lw=1.4, zorder=4)
             a.text(60.8, y + 0.3, T('← %g 分で保存・再開' % ts, '← save, restart at %g min' % ts), fontsize=7,
                    color=F.TEXT, ha='left', va='center')
-            same = T('再開後の行 = p3_prupdate', 'rows after restart = p3_prupdate')
+            same = T('再開後の行 = %s', 'rows after restart = %s') % SAVES[tag][1]
         else:
             same = ('= ' + CK.CASES[tag][4]) if CK.CASES[tag][4] else ''
         a.text(XR2, y + 0.3, same, fontsize=7.5, color=F.TEXT, va='center')
-    for y in (n - 5, n - 10):
+    for y in (n - 5, n - 10, n - 13):
         a.plot([XL, XMAX], [y - 0.02, y - 0.02], color=F.TEXT2, lw=0.5, zorder=1)
     a.set_xlim(XL, XMAX)
     a.set_ylim(-0.25, n + 0.75)
@@ -210,14 +218,17 @@ def setup():
     ts = CK.T_SAVE / 60
     F.rect(c, 0, 0.42, ts, 0.3, F.GROUND, ec=F.GROUND_LINE, lw=0.6, zorder=2)
     F.rect(c, ts, 0.42, CK.TT / 60 - ts, 0.3, F.HIGH, ec=F.GROUND_LINE, lw=0.6, zorder=2)
-    c.text(ts / 2, 0.57, 'p3_save (tt = %g s)' % CK.T_SAVE, fontsize=7.5, color=F.TEXT, ha='center', va='center')
-    c.text((ts + CK.TT / 60) / 2, 0.57, 'p3_restart', fontsize=7.5, color=F.TEXT, ha='center', va='center')
+    c.text(ts / 2, 0.57, 'p3_save, p3_ic_save (tt = %g s)' % CK.T_SAVE, fontsize=7, color=F.TEXT, ha='center',
+           va='center')
+    c.text((ts + CK.TT / 60) / 2, 0.57, 'p3_restart, p3_ic_restart', fontsize=7, color=F.TEXT, ha='center',
+           va='center')
     tc = tl[tl > ts]
     c.plot(tc, np.full(tc.size, 0.12), 'D', ms=4.5, color=F.TEXT, ls='none')
     c.plot([ts, ts], [0.0, 3.6], color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
     lab = [(3.55, T('フレーム(prtype = 3)。切替は %d ステップごと' % nfr, 'frames (prtype = 3), switched every %d steps' % nfr)),
            (2.42, T('Log.txt の行(dt_disp = %g s)' % disp, 'Log.txt rows (dt_disp = %g s)' % disp)),
-           (1.62 + 0.25, T('出力 Pr(*_rr。dt_file = %g s)' % CK.DT_FILE, 'output Pr (*_rr; dt_file = %g s)' % CK.DT_FILE)),
+           (1.62 + 0.25, T('出力 Pr(*_rr・p3_ic。dt_file = %g s)' % CK.DT_FILE,
+                           'output Pr (*_rr, p3_ic; dt_file = %g s)' % CK.DT_FILE)),
            (0.86, T('保存 → 再開(◆ 比べる行: t > %g s)' % CK.T_SAVE, 'save → restart (◆ rows compared: t > %g s)' % CK.T_SAVE))]
     for y, s in lab:
         c.text(0.5, y, s, fontsize=7.5, color=F.TEXT2, ha='left', va='bottom')
@@ -326,23 +337,30 @@ def result():
     b.legend(loc='center', fontsize=7, bbox_to_anchor=(0.66, 0.66))
 
     # (c) 出力 Pr
-    c.set_title(T('(c) 出力 Pr(流出率 0.75 の構成。32 セルとも同じ値)',
-                  '(c) Output Pr (runoff rate 0.75; the same in all 32 cells)'))
+    c.set_title(T('(c) 出力 Pr(*_rr・p3_ic。32 セルとも同じ値)', '(c) Output Pr (*_rr, p3_ic; the same in all 32 cells)'))
     nk = int(round(CK.TT / CK.DT_FILE))
     hands = []
-    for tag in CK.RR:
-        v = intensity(tag)
-        te = np.arange(NSTEP + 1) * CK.DT / 60
-        c.step(te, np.concatenate([[v[0]], v]), where='pre', color=COL[tag], lw=1.0, zorder=2)
+    for tag in list(CK.RR) + list(CK.IC):
+        col = COL[BASE[tag]]
+        ic = tag in CK.IC        # 遮断の構成は流出率の構成(p3_rr)と同じ値なので、線を描かず × で重ねる
+        if not ic:
+            v = intensity(tag)
+            te = np.arange(NSTEP + 1) * CK.DT / 60
+            c.step(te, np.concatenate([[v[0]], v]), where='pre', color=col, lw=1.0, zorder=2)
         tk, pk = [], []
         for k in range(nk + 1):
             vals = np.loadtxt(os.path.join(HERE, 'result_%s' % tag, 'Pr%04d.txt' % k)).ravel()
             tk.append(k * CK.DT_FILE / 60)
             pk.append(vals.mean())
             assert vals.min() == vals.max()
-        c.plot(tk, pk, 'o', ms=5.5, color=COL[tag], mec='white', mew=0.6, ls='none', zorder=3)
-        hands.append(F.plt.Line2D([], [], color=COL[tag], lw=1.0, marker='o', ms=5.5, mec='white', mew=0.6,
-                                  label=tag))
+        if ic:
+            c.plot(tk, pk, 'x', ms=6, color=F.TEXT, mew=1.1, ls='none', zorder=4)
+            hands.append(F.plt.Line2D([], [], color=F.TEXT, lw=0, marker='x', ms=6, mew=1.1,
+                                      label=T('%s(遮断率 %g)' % (tag, CK.IC[tag]), '%s (interception %g)' % (tag, CK.IC[tag]))))
+        else:
+            c.plot(tk, pk, 'o', ms=5.5, color=col, mec='white', mew=0.6, ls='none', zorder=3)
+            hands.append(F.plt.Line2D([], [], color=col, lw=1.0, marker='o', ms=5.5, mec='white', mew=0.6,
+                                      label=tag))
     hands.append(F.plt.Line2D([], [], color=F.TEXT2, lw=1.0, label=T('線: ステップの強度 × 3.6e6', 'line: step intensity × 3.6e6')))
     hands.append(F.plt.Line2D([], [], color=F.TEXT2, lw=0, marker='o', ms=5.5, label=T('印: Pr0000〜Pr%04d' % nk, 'dots: Pr0000–Pr%04d' % nk)))
     fr = frames()
@@ -361,33 +379,36 @@ def result():
     F.grid(c)
     c.legend(handles=hands, loc='center right', fontsize=7, bbox_to_anchor=(1.0, 0.42))
 
-    # (d) 保存と再開
+    # (d) 保存と再開(遮断なしと、固定遮断率の併用)
     d.set_title(T('(d) フレームの途中の保存 → 再開(prtype = 3)', '(d) Save in the middle of a frame → restart (prtype = 3)'))
-    tt, ss = theory('p3_prupdate')
-    d.plot(tt / 60, ss * 1000, color=F.THEORY, lw=0.8, zorder=2, label=T('理論', 'theory'))
-    lc, lsv, lr = log('p3_prupdate'), log('p3_save'), log('p3_restart')
-    d.plot(lc[:, 0] / 60, lc[:, 1] * 1000, 'o', ms=7, color=COL['p3_def'], mec='white', mew=0.5, ls='none',
-           label=T('p3_prupdate(連続)', 'p3_prupdate (continuous)'), zorder=3)
-    d.plot(lsv[:, 0] / 60, lsv[:, 1] * 1000, 's', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
-           label='p3_save', zorder=4)
-    d.plot(lr[:, 0] / 60, lr[:, 1] * 1000, 'D', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
-           label='p3_restart', zorder=4)
     ts = CK.T_SAVE / 60
     d.axvline(ts, color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
-    a_rows = CK.log_lines(os.path.join(HERE, 'result_p3_restart', 'Log.txt'))
-    b_rows = CK.log_lines(os.path.join(HERE, 'result_p3_prupdate', 'Log.txt'))
-    rows = [t for t in sorted(a_rows) if t > CK.T_SAVE]
-    nsame = sum(1 for t in rows if a_rows[t] == b_rows.get(t))
-    F.note(d, ts + 1.5, 2.0, T('%g s(%g 分)で保存 → 再開\n再開後の %d 行のうち %d 行が\n連続計算とビット一致'
-                               % (CK.T_SAVE, ts, len(rows), nsame),
-                               'saved at %g s (%g min) → restart\n%d of the %d rows after the restart\nare identical to the\ncontinuous run'
-                               % (CK.T_SAVE, ts, nsame, len(rows))),
-           va='bottom', ha='left', color=F.TEXT)
+    msg = []
+    for k, (save, (restart, cont)) in enumerate(SAVES.items()):
+        tt, ss = theory(cont)
+        d.plot(tt / 60, ss * 1000, color=F.THEORY, lw=0.8, zorder=2, label=T('理論', 'theory') if k == 0 else None)
+        lc, lsv, lr = log(cont), log(save), log(restart)
+        d.plot(lc[:, 0] / 60, lc[:, 1] * 1000, 'o', ms=7, color=COL[BASE[cont]], mec='white', mew=0.5, ls='none',
+               label=T('%s(連続)', '%s (continuous)') % cont, zorder=3)
+        d.plot(lsv[:, 0] / 60, lsv[:, 1] * 1000, 's', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
+               label=save, zorder=4)
+        d.plot(lr[:, 0] / 60, lr[:, 1] * 1000, 'D', ms=4, color=F.TEXT, mfc='none' if k == 0 else F.TEXT, mew=1.0,
+               ls='none', label=restart, zorder=4)
+        a_rows = CK.log_lines(os.path.join(HERE, 'result_%s' % restart, 'Log.txt'))
+        b_rows = CK.log_lines(os.path.join(HERE, 'result_%s' % cont, 'Log.txt'))
+        rows = [t for t in sorted(a_rows) if t > CK.T_SAVE]
+        nsame = sum(1 for t in rows if a_rows[t] == b_rows.get(t))
+        msg.append('%s %d/%d' % (restart, nsame, len(rows)))
+    F.note(d, ts + 1.5, 0.6, T('%g s(%g 分)で保存 → 再開。再開後の行が\n連続計算とビット一致(一致した行/行):\n'
+                               % (CK.T_SAVE, ts),
+                               'saved at %g s (%g min) → restart; rows after\nit identical to the continuous run (rows):\n'
+                               % (CK.T_SAVE, ts)) + ', '.join(msg),
+           va='bottom', ha='left', color=F.TEXT, fontsize=7)
     pairs = [(tag, CK.CASES[tag][4]) for tag in CK.CASES if CK.CASES[tag][4]]
     same = [tag for tag, other in pairs
             if open(os.path.join(HERE, 'result_%s' % tag, 'Log.txt'), 'rb').read()
             == open(os.path.join(HERE, 'result_%s' % other, 'Log.txt'), 'rb').read()]
-    F.note(d, 47.0, 7.5, T('Log.txt のビット一致(%d/%d 組)\n' % (len(same), len(pairs)),
+    F.note(d, 61.0, 4.8, T('Log.txt のビット一致(%d/%d 組)\n' % (len(same), len(pairs)),
                            'bit-identical Log.txt (%d/%d pairs)\n' % (len(same), len(pairs)))
            + '\n'.join('%s = %s' % pr for pr in pairs), va='bottom', ha='left', family=MONO, fontsize=7)
     d.set_xlim(-2, CK.TT / 60 + 2)

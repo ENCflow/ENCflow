@@ -93,7 +93,7 @@
 ### 降雨・気象・蒸発散・雪氷
 
 - 現行: [降雨・気象](users_guide/forcing.md)・[降雨・気象のモデルの解説](users_guide/forcing_models.md)・[氷河](users_guide/glacier.md)。既定値は [§65](developer/065.md)・[§66](developer/066.md)
-- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§159](developer/159.md)(例題 snowmelt_frost。積雪の断熱と凍土で春の出水が変わる。凍土・積雪のモデルの限界)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)・[§35.36](developer/035.md)(気象外力の章と氷河の章の日付の付いた注記を外し、結果が変わった変更を気象外力の解説 §7 と氷河の章の末尾の表に)・[§35.37](developer/035.md)(気象外力の解説 §7 の表に、分布ファイルの時間の単位と prtype = 3 のフレームの切替の修正 §88.2・§88.4 の行。10-29 の行に出力 Pr の単位を補った)
+- 記録: [§27](developer/027.md)(蒸発散)・[§29](developer/029.md)(気象強制場と暦)・[§31](developer/031.md)(積雪・融雪)・[§45](developer/045.md)(氷河)・[§159](developer/159.md)(例題 snowmelt_frost。積雪の断熱と凍土で春の出水が変わる。凍土・積雪のモデルの限界)・[§65](developer/065.md)・[§66](developer/066.md)・[§88](developer/088.md)(降雨分布の時間の単位)・[§7.5](developer/007.md)(降雨遮断の再開と prtype = 3 の併用の検定。読み直したフレームにも遮断は 1 回だけ掛かり、§7.1 の既知の制限は今のコードでは起きない)・[§99](developer/099.md)(氷河の 8 近傍化)・[§145.5](developer/145.md)(可能蒸発散の時系列入力 f_evmodel = 5)・[§35.36](developer/035.md)(気象外力の章と氷河の章の日付の付いた注記を外し、結果が変わった変更を気象外力の解説 §7 と氷河の章の末尾の表に)・[§35.37](developer/035.md)(気象外力の解説 §7 の表に、分布ファイルの時間の単位と prtype = 3 のフレームの切替の修正 §88.2・§88.4 の行。10-29 の行に出力 Pr の単位を補った)
 
 ### 地下水・淡塩
 
@@ -103,7 +103,7 @@
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 
 - 現行: [土壌雨量指数](users_guide/swi.md)・[鉛直不飽和浸透(VZ)流出](users_guide/vz.md)・[貯留関数法の区画流出](users_guide/sfm.md)。VZ の設計の正本は docs/vz_plan.md
-- 記録: [§49](developer/049.md)・[§87](developer/087.md)・[§106](developer/106.md)(m_sfm と共通基盤 m_zonerunoff)・[§117](developer/117.md)(例題 source_area での VZ・貯留関数法との比べ)
+- 記録: [§49](developer/049.md)・[§87](developer/087.md)・[§106](developer/106.md)(m_sfm と共通基盤 m_zonerunoff)・[§106.9](developer/106.md)(test/sfzone の遮断の検定: 樹冠貯留が満ちる途中の再開、固定遮断率、保存ファイルがないときの停止)・[§117](developer/117.md)(例題 source_area での VZ・貯留関数法との比べ)
 
 ### 田んぼダム(水田の貯留と落水口)
 
