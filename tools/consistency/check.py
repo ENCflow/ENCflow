@@ -1386,11 +1386,14 @@ def check_dates(root: Path) -> tuple[list[str], list[str]]:
 
 def github_slug(heading: str) -> str:
     """GitHub が見出しに付ける id(リンクの #…)。コードスパン・リンク・HTML のタグは表示の文字にし、小文字にして、
-    文字(Unicode の L)・結合文字(M)・数字(N)・空白・-・_ だけを残し、空白を - にする"""
+    GitHub の語の文字(\\p{Word})にあたる文字(Unicode の L)・結合文字(M)・10 進の数字(Nd)・文字の数字(Nl)・連結の
+    句読点(Pc。_ など)と、空白・- だけを残し、空白を - にする。①・²・½ などのその他の数字(No)は消える(GitHub と同じ)"""
     s = re.sub(r"`([^`]*)`", r"\1", heading)
     s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"<[^>]+>", "", s).replace("\\", "")
-    return "".join(c for c in s.lower() if c in " -_" or unicodedata.category(c)[0] in "LMN").replace(" ", "-")
+    keep = ("Nd", "Nl", "Pc")
+    return "".join(c for c in s.lower()
+                   if c in " -" or unicodedata.category(c)[0] in "LM" or unicodedata.category(c) in keep).replace(" ", "-")
 
 
 def md_headings(source: str) -> list[tuple[int, int, str, str]]:
