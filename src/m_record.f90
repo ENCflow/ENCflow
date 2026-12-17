@@ -191,7 +191,7 @@ subroutine set_probe
   real :: x, y
   real :: xi, yi
   logical :: absol
-  character(len=80) :: fn_pb
+  character(:), allocatable :: fn_pb
   character(len=4) :: cun
   character(len=1024) :: msg
 
@@ -280,7 +280,7 @@ subroutine set_flux
   real :: x0, y0, x1, y1
   integer :: adx, ady, sd, ncell, nris, k, ix, iy, ish
   real :: t, ext
-  character(len=80) :: fn_fl
+  character(:), allocatable :: fn_fl
   character(len=4) :: cun
   character(len=1024) :: msg
 
@@ -1023,7 +1023,7 @@ subroutine m_record_summary(r, p)
   type(t_sysparam), intent(in) :: p
   integer :: un
   integer :: i
-  character(len=80) :: fn_smry
+  character(:), allocatable :: fn_smry
 
   if (.not. is_root) return
 

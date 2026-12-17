@@ -48,7 +48,7 @@ subroutine output_init(o, p, g)
   type(t_output), intent(inout) :: o
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  character(len=256) :: fname
+  character(:), allocatable :: fname
 
   ! 出力集約バッファの確保(rank0 のみ。窓形 (ish:ieh, jw1:jw2)。全ランクの帯が
   ! 窓を覆うので全要素が gather で埋まる。窓外は書き出し時に p%out_fill で

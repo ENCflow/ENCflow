@@ -725,7 +725,7 @@ subroutine m_state_init(s, p, g)
 contains
   function open_logfile() result(un)
     integer :: un
-    character(len=256) :: fname
+    character(:), allocatable :: fname
     fname = trim(p%dir_result) // "/" // trim(p%fn_log)
     open(newunit=un, file=fname, status='replace')
   end function 
