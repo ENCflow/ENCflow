@@ -807,8 +807,8 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   (they keep $`g_e`$). The normal stress of the yield (Coulomb type) of mixture flows is
   evaluated with $`g'`$ (as in Yuan et al.; smaller at fronts and larger at tails and in
   hollows where the surface is gentler than the bed), but there is no analytic check in
-  combination with debris flows. The combination with the non-hydrostatic model
-  (`fn_nh`) has not been verified (in the configuration of the submarine landslide on a
+  combination with debris flows. The combination with the non-hydrostatic correction
+  (`f_nonhydrostatic`) has not been verified (in the configuration of the submarine landslide on a
   steep lake shore in test/nhbottom, the highest water level just beyond the shoreline
   with the non-hydrostatic model is 1.92 m with 2 and 2.80 m with 3, a large difference,
   and which is right has not been checked; a record in developer.md §100, in Japanese. With

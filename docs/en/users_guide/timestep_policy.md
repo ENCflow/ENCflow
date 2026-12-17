@@ -48,6 +48,17 @@ edges whose discharge changed abruptly are re-evaluated in several stages
 non-hydrostatic correction enabled, the spatially coupled correction is
 obtained by iteration (conjugate gradients).[^encgrid][^nh]
 
+In the default time integration the advection term enters with its value at
+the start of the step, so the combination of the advection term with the wave
+terms is first-order accurate in time. The amplitude of a wave travelling on a
+current changes in proportion to the time step: a wave travelling with the
+current grows, and a wave travelling against it decays. The time centering
+(`f_time_center = 1`; the advection term by the second-order Adams–Bashforth
+method), which takes the advection term and the edge depth of the continuity
+equation at half a step ahead, removes this error. Use the time centering with
+a Courant number of 0.5 or less. The spatial error remains, and bores do not
+improve.[^encgrid]
+
 The main development reason is that **the implementation is comparatively
 easy and the addition and combination of different processes proceeds
 smoothly.** In the developers' experience with the surface-flow
@@ -285,6 +296,11 @@ guideline and go smaller if needed. The initial estimate is no guarantee of
 stability or accuracy. The concrete procedure and worked example are in
 [Courant number and how to choose the time step](courant.md#choose-dt).[^encgrid]
 
+When the height of waves travelling on a current is sought, the error of the
+default time integration is proportional to the time step
+([§2](#explicit-method)). Confirm it against a run with half the `dt`, or use
+the time centering (`f_time_center = 1`).
+
 If an abnormal depth, velocity or waveform does not improve when the time
 step is reduced, review the boundary conditions, terrain, inputs, physical
 model and the stability conditions of other processes as well. Shrinking
@@ -302,7 +318,7 @@ and balances.[^time]
 
 ## References
 
-[^encgrid]: ENCflow, [ENC grid and time integration](encgrid.md) §6–7. Explicit Euler, semi-implicit friction, adaptive Runge–Kutta, CFL monitoring.
+[^encgrid]: ENCflow, [ENC grid and time integration](encgrid.md) §6–7. Explicit Euler, semi-implicit friction, adaptive Runge–Kutta, first-order time accuracy and the time centering, CFL monitoring.
 [^nh]: ENCflow, [Non-hydrostatic correction](nonhydrostatic.md) §3. End-of-step projection and conjugate gradients.
 [^time]: ENCflow, [Time management](time.md). Integer-step time, output decisions, restart constraints.
 [^state]: ENCflow, `src/m_state.f90` (`m_state_calcstat`, `m_state_printstate`).
