@@ -70,6 +70,14 @@ subroutine m_swflow_stg_init(p, g, b, s)
                   //"with STG (f_gridsystem=1)")
   end if
 
+  ! ENC の設定(fn_enc の &list_enc)は STG 非対応(凍結方針 §7・§7.3)。&list_enc は ENC の init だけが
+  ! 読むので、STG では非静水圧補正(f_nonhydrostatic)などを書いても黙って効かない(黙った劣化)。
+  ! 指定があれば止める(fn_enc は namelist から決まり、全ランク同値)
+  if (len_trim(p%fn_enc) > 0) then
+    call par_stop("list_sysparam: ENC settings (fn_enc / &list_enc) are not supported " &
+                  //"with STG (f_gridsystem=1); remove fn_enc to run STG")
+  end if
+
   ! 辺境界条件は STG 非対応(凍結方針 §7)。既定(全辺不透過)以外は停止
   if (any(b%edge%btype /= e_bc_wall)) then
     call par_stop("list_bound_edge: edge boundary conditions are not supported " &

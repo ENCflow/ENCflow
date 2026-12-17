@@ -10,10 +10,11 @@ STG 格子(f_gridsystem = 1。旧互換の比較用で凍結中。developer.md �
   stgmask: 同じ設定に領域マスク(f_masktype = 1。南東の隅の 5 × 5 セルを外す)を与える。
   stgwall: 同じ設定に海岸堤防(東端の計算する列 i = nx-1 を海側にして、一律の天端 seawall0)を与える。
   stgpond: 同じ設定にため池(西寄りの 3 × 3 セルに限界貯留高 0.05 m)を与える。
-           STG はこの 3 つに対応しないので、初期化で明示的に止まることを確かめる(Run.sh が終了コードと
+  stgenc:  同じ設定に ENC の設定(fn_enc = '-' と、&list_enc の非静水圧補正 f_nonhydrostatic = 1)を与える。
+           STG はこの 4 つに対応しないので、初期化で明示的に止まることを確かめる(Run.sh が終了コードと
            文言を見る)。
 
-  python3 make_init.py        d_stg/ の地形・マスク・海側・ため池と p_stg*.txt(4 つ)を書く
+  python3 make_init.py        d_stg/ の地形・マスク・海側・ため池と p_stg*.txt(5 つ)を書く
 定数は Check_stg.py と対。
 """
 import os
@@ -111,6 +112,11 @@ def main():
                              "  seawall0 = %.1f\n" % SEAWALL0, **common))
     with open("p_stgpond.txt", "w") as f:
         f.write(PARAM.format(case="stgpond", mask="  f_masktype = 0\n  fn_rscap = 'rscap.txt'\n", **common))
+    text = PARAM.format(case="stgenc", mask="  f_masktype = 0\n", **common)
+    assert "  fn_precip = '-'\n" in text   # fn_enc をこの行の後に足す
+    text = text.replace("  fn_precip = '-'\n", "  fn_precip = '-'\n  fn_enc = '-'               ! ENC の設定(下の &list_enc)\n")
+    with open("p_stgenc.txt", "w") as f:
+        f.write(text + "&list_enc\n  f_nonhydrostatic = 1       ! 非静水圧補正(ENC の設定。STG は読まない)\n/\n")
 
 
 if __name__ == "__main__":
