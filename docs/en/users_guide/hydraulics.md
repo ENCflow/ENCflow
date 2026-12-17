@@ -322,6 +322,12 @@ critical flow (free overfall)[^chow59]; the drop velocity is projected as a
 vector along the flow direction $`\hat{\mathbf{d}}`$ onto the three open
 faces (Figure 5 (a); the ENC shares $`\sum L_k \mathbf{n}_k = \Delta x`$ make the total
 equal to the natural width). The $`\max`$ excludes inflow.
+$`\hat{\mathbf{d}}`$ is the direction of the cell velocity, and the outward direction of the edge in still
+water. In boundary cells of a subgrid channel width, $`\hat{\mathbf{d}}`$ is the channel direction and the
+passing speed is the velocity $`u_{ch}`$ of the upstream channel faces
+($`u_n = \max(u_{ch}, u_c)\max(\hat{\mathbf{d}}\cdot\mathbf{n}, 0)`$). The total outflow is
+$`\max(u_{ch}, u_c)\,h\,W`$ ($`W`$ is the channel width), so a uniform channel flow leaves without changing the
+depth of the last cell.
 
 **Long-wave radiation (type 2).** Only the deviation from the reference
 level $`\eta_{ref}`$ is transmitted:
@@ -345,16 +351,24 @@ natural width.
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
 grid along the normal of the edge (Figure 5 (c)), and the momentum equation of the boundary face is
 solved with the same formula as an interior face (the normal gradients of water level
-and ground are zero; the gradient along the boundary remains). The advection term of the
+and ground are zero; the gradient along the boundary remains). The wet/dry rule, the adaptive
+Runge–Kutta, the suppression of excessive outflow and the reassignment of blocked openings follow
+the same rules as interior faces, and the face closes only when both its own cell and the mirror
+cell are dry. The advection term of the
 boundary face is computed from its own control volume with the same formula as an interior
 face, and positions outside the grid (where the advection stencils of the boundary face or
-of interior faces leave the grid) read the mirror (developer.md §90.19). For the diffusion
+of interior faces leave the grid) read the mirror (developer.md §90.19). Because the outside
+has zero gradient, advection does not accelerate the flow entering through the side. This also
+holds where the flow near the inflow side is not uniform along the side (near a river mouth, a
+delta or a structure, where the current changes the waves, or where the topography changes). For the diffusion
 term, the diffusion of the cells touching the side is computed
 with the mirror in place of the neighbours outside the grid, and the boundary face adds the
 mean of the diffusion of its own cell and the mirror cell ([diffusion term](diffusion.md)).
-These are the conditions under which the boundary rows have the same solution
-as the interior rows in a flow that is uniform alongshore; the type was added for
-wave-driven longshore currents ([coastal wave field](wavefield.md); developer.md §90).
+Scalars such as suspended sediment and water quality enter with the concentration of the mirror
+cell, and bed load copies the flux of the face one cell inside along the normal of the side (all
+with zero gradient). The type serves wave-driven longshore currents ([coastal wave field](wavefield.md)),
+and in a flow that is uniform alongshore the boundary rows have the same solution as the interior
+rows (developer.md §90).
 Copying the velocity and flux of a boundary face directly from the face one cell inside
 is not used, because it diverges through a positive feedback between the water level of
 the boundary row and the boundary flux.
