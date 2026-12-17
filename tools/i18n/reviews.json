@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "052636499a5e0dc041fc7d546760c8a7ecc160c24a4f91510dd168081f12dd2b",
-      "target_sha256": "d6a452582960ad00b023cad81b2a763edbb1c7101b4bd90038f484c15b0c0ac7",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "4298d94bf59b31707a34e03f971d7f0017073631cf6da7e202dc1fd4d87f2b5c",
+      "target_sha256": "9168c6e3c739d2b58ee9b754813a14e77ee272f3fac87bb70c74f43998a2aea9",
+      "reviewer": "Claude (Claude Code session; titype = 3 checks of handoff 1g added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -5270,9 +5270,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "deead6c566ecbf207dd15287f76dc993569d7db2e1ddff9832601f2a2a22afcd",
-      "target_sha256": "cbbf244de64233409a384f5f8a5f2e933459c1b1ecdb4f67fd836171f264f6da",
-      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "fa89ce86ce589e54d0123bb6f838d9b3c3a4652ade9a644eb99518f77b032869",
+      "target_sha256": "f517da7caa341c073c245c3140bbc9d23f01d5cba83bc60cb25ae614f9db61c1",
+      "reviewer": "Claude (Claude Code session; titype = 3 checks of handoff 1g added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -8825,9 +8825,9 @@
     {
       "source": "test/tide/README.md",
       "target": "test/tide/en/README.md",
-      "source_sha256": "4c58a599a658795337dc3b061cf06d9bdb5c3b65fc2bad58b28f7aa276506e6c",
-      "target_sha256": "4751d790a89e626f5458951742aa3473a4d3ef9992fd0bacdadf962c605a241d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "6bb580a8cbb43f20ec4e653831c999134ca735cc7b3d85df405d99891b09bebf",
+      "target_sha256": "b33b235b74935c047f7cf373a82c4a88d1e7942d4f99a85ddb7c17d76b1a2038",
+      "reviewer": "Claude (Claude Code session; titype = 3 checks of handoff 1g added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
@@ -8843,20 +8843,29 @@
     {
       "source": "test/tide/figs/setup.webp",
       "target": "test/tide/en/figs/setup.webp",
-      "source_sha256": "9912641efa65435987923e47a1fb2139e87ae6ce492973ce7d1a638f25c78b4a",
-      "target_sha256": "db6517236c234538e1fce7fe89a39c68db39b4cb92ccc99b99e635e0068f2b36",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "115cc04691965ba4e5fefa6bae85207aa6abea86ecb2fb98689ea72e57943b60",
+      "target_sha256": "cef72178697458e95d8a9073f2d61bee891ed96be873eb1ad88baabaa86c3108",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/tide/figs/storage.webp",
       "target": "test/tide/en/figs/storage.webp",
-      "source_sha256": "89debccdaeb3a6141d622d81019c08a618366b363aa638a200312046e6b4986c",
-      "target_sha256": "55d6045ec7d5503cc0920b65ae714e78cd20c34a28a32455339a8bae760ebf82",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "8b610ab48689d04819dc4b5eb27cc5c2f9d6d4a2ee2712e169f0e34a649a6869",
+      "target_sha256": "cb7df97373192792ba84cc0b7ae50308de2b5047d48c157adf4dd3d437506461",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "test/tide/figs/timap.webp",
+      "target": "test/tide/en/figs/timap.webp",
+      "source_sha256": "0b1548ba7162d1e3b0d29f6b1a22e1f43907163333b8df2cc076d38f31190689",
+      "target_sha256": "d87d20dd0a3c9f35a3cfa8e76c4c4637cdf9ff63fca3f6095f46f08c7aadde8f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "test/timecenter/README.md",
