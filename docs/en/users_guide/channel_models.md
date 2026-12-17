@@ -13,6 +13,16 @@ implementation is in `src/m_swflow_enc_channel.f90` and
 `src/m_swflow_enc.f90` (section shape, passage widths); the design history
 is in developer.md §17, §18 and §26 (in Japanese).
 
+**Contents**
+
+1. [Levees (virtual walls)](#1-levees-virtual-walls)
+2. [Subgrid channel width](#2-subgrid-channel-width)
+3. [Cross-section shape (sigma law)](#3-cross-section-shape-sigma-law)
+4. [Breach](#4-breach)
+5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
+6. [Verification cases](#6-verification-cases)
+7. [Changes that altered results (for comparing with earlier versions)](#7-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Levees (virtual walls)
 
 A virtual wall that does not widen the cells is erected on every edge

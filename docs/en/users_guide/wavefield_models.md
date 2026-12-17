@@ -24,6 +24,21 @@ done in stages, so the record is written with the stage names (stage W1 = wave f
 on the flow, W3 = change of waves by currents, W4 and W5 = action on sediment; swash-zone transport
 is §90.21).
 
+**Contents**
+
+1. [Position and overall structure](#1-position-and-overall-structure)
+2. [Governing equations](#2-governing-equations)
+3. [Spatial transport (two-link upwind decomposition; original)](#3-spatial-transport-two-link-upwind-decomposition-original)
+4. [Refraction in directional space and time stepping](#4-refraction-in-directional-space-and-time-stepping)
+5. [Breaking, bottom friction and the limit](#5-breaking-bottom-friction-and-the-limit)
+6. [Action on the flow (wf_flow)](#6-action-on-the-flow-wf_flow)
+7. [Change of waves by currents (f_wf_current)](#7-change-of-waves-by-currents-f_wf_current)
+8. [Action on sediment (f_wfsed)](#8-action-on-sediment-f_wfsed)
+9. [Swash-zone transport (f_wfswash)](#9-swash-zone-transport-f_wfswash)
+10. [Parameters and the basis of their defaults](#10-parameters-and-the-basis-of-their-defaults)
+11. [Verification cases](#11-verification-cases)
+12. [Models the implementation drew on and the parts original to ENCflow](#12-models-the-implementation-drew-on-and-the-parts-original-to-encflow)
+
 ## 1. Position and overall structure
 
 **Model class.** The model solves the balance of the energy (wave action when there is a current)

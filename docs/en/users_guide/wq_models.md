@@ -15,6 +15,20 @@ by evaporation with precipitation and dissolution. The implementation is in
 (accompanying transport underground); the design history is in
 developer.md §30, §145 and docs/wq_metal_plan.md.
 
+**Contents**
+
+1. [State variables and transport](#1-state-variables-and-transport)
+2. [First-order decay](#2-first-order-decay)
+3. [Settling](#3-settling)
+4. [Infiltration and transport through groundwater](#4-infiltration-and-transport-through-groundwater)
+5. [Surface buildup and washoff](#5-surface-buildup-and-washoff)
+6. [Reservoirs, ponds and sewer surcharge](#6-reservoirs-ponds-and-sewer-surcharge)
+7. [Horizontal mixing](#7-horizontal-mixing)
+8. [Concentration by evaporation, precipitation and dissolution](#8-concentration-by-evaporation-precipitation-and-dissolution)
+9. [Parameters and the basis of their defaults](#9-parameters-and-the-basis-of-their-defaults)
+10. [Verification cases](#10-verification-cases)
+11. [Changes that altered results (for comparing with earlier versions)](#11-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. State variables and transport
 
 The substance in the surface water is a **column mass** $`c_q`$ (g/m²; mass

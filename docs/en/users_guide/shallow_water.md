@@ -20,7 +20,20 @@ How the equations are solved on the grid is described in
 If you are in a hurry, [the figure of section 3](#terms), [the table of
 section 6](#wave-models) and [section 9](#encflow) are enough.
 
-[Names and meaning of the terms](#terms) · [Dynamic, diffusion and kinematic waves](#wave-models) · [Which equations for which phenomena](#phenomena) · [The ENCflow setting](#encflow) · [Limits of the hydrostatic approximation](#hydrostatic) · [Addendum: Saint-Venant and unsteady-flow equations](#names)
+**Contents**
+
+1. [What "shallow water" means -- depth small compared with the extent](#1-what-shallow-water-means----depth-small-compared-with-the-extent)
+2. [The shallow water equations -- one for the amount of water, one for its motion](#2-the-shallow-water-equations----one-for-the-amount-of-water-one-for-its-motion)
+3. [Names and meaning of the terms](#3-names-and-meaning-of-the-terms)
+4. [Different terms matter in different phenomena](#4-different-terms-matter-in-different-phenomena)
+5. [The Froude number -- subcritical and supercritical flow](#5-the-froude-number----subcritical-and-supercritical-flow)
+6. [Dynamic, diffusion and kinematic waves -- which terms are kept](#6-dynamic-diffusion-and-kinematic-waves----which-terms-are-kept)
+7. [Which equations are used for which phenomena](#7-which-equations-are-used-for-which-phenomena)
+8. [Why the dynamic wave is not always used](#8-why-the-dynamic-wave-is-not-always-used)
+9. [ENCflow uses the dynamic wave by default](#9-encflow-uses-the-dynamic-wave-by-default)
+10. [Limits of the hydrostatic approximation -- what the shallow water equations themselves cannot represent](#10-limits-of-the-hydrostatic-approximation----what-the-shallow-water-equations-themselves-cannot-represent)
+11. [Summary](#11-summary)
+- [Addendum: other names for the same equations -- Saint-Venant, unsteady-flow and long-wave equations](#addendum-other-names-for-the-same-equations----saint-venant-unsteady-flow-and-long-wave-equations)
 
 <a id="shallow"></a>
 

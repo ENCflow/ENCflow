@@ -131,335 +131,335 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "77c02aba0b075225f268d269400a7cd10250f30769d512395375dab3c02feb30",
-      "target_sha256": "e5b90dff73bbf99aed0d40fdbe109bc2d93becfe40a41516b105bc1770079bda",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "859af855c6a08f649492cb4b6195b0dc3d65f8eb36311f0ea5a2ce089fd34407",
+      "target_sha256": "aeb8c572a53b991cd6634425307fda442c6d3c48299d21f8570d40550d76cd3a",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
       "target": "docs/en/users_guide/advection_donor.md",
-      "source_sha256": "d5d55b52e903b976497c4f85bcefdb8287dc9e4064625cde9db7a41c32770f30",
-      "target_sha256": "4a69278d6afab3f1c664d74c322830ffb5ed5ddf8f04e52db6f01d1d68794b5a",
-      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese page and its English mirror section by section: every number, link, heading, table row and figure reference matched)",
+      "source_sha256": "f663d71f79ad33c0c43712692f00641ee41aafad57ff238d5c8579674c7bb7e4",
+      "target_sha256": "2e6327ecdcca083fc1d37e248e117cd03118a35ac6a3e8a84507f644eaff5e1f",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "070018b1628391b3d11cdab8491b13361b4f3a81c3d529520541f03fb9822ee0",
-      "target_sha256": "5f818e83d7f1a8e5941af08dfddfdbd9117ab7e4afac1e752ec3ff127eabc393",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "67af1dd221f440ec6f36d1acee200b47e34036074023965f9a241bc420d8d14f",
+      "target_sha256": "4bbdcb6bc383e4bb096edd70545b3564f73292bf1ab8519898f55224a43981b0",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
       "target": "docs/en/users_guide/bedmotion_models.md",
-      "source_sha256": "01067ae7210af2eaa3e254fa6ac2b322c41ee9d4175abe1d69883cf37e67efbf",
-      "target_sha256": "04fed5bab05718127599d0f3d244325fa4a4180f973f4e4d1fe3a583ec1de5da",
-      "reviewer": "Claude (Claude Code session; updated the tsunami_fault citation in both versions in parallel to match the corrected example README, and compared the edited passages)",
+      "source_sha256": "335d17936c2a245c42cbde209a8b43be441afb25b292c2cd7a5b192da1d0697a",
+      "target_sha256": "54cf316dd7203fb7e130ac15c391206b3440233b38047ec0fc5111678df1f7b0",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/bldgdebris.md",
       "target": "docs/en/users_guide/bldgdebris.md",
-      "source_sha256": "acc7c89ac7b3a9d161c0dd72c64a893e798bc36f46661f453e1b32fce86a53a3",
-      "target_sha256": "f2656e25f6bd140780ef6eb54f489717c3fad362cf342e49937fe938ec2a9c1c",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "50e896fa0d96714473bcc08ec068eda798354853ebf903635cae53ec11c438d3",
+      "target_sha256": "c4e9c092a6367409f44836c6d0bfb2640614ff15ebe29a7aaf7848771e20e7f5",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/bldgdebris_models.md",
       "target": "docs/en/users_guide/bldgdebris_models.md",
-      "source_sha256": "9f86f9c471d725d5d2ece4f852094c82c87b5f39c1d9f1e051ea1453169f7297",
-      "target_sha256": "c6f5020f60a058cce7158998f2d50a0137e2ece950f3ec03b45a2533881d69a4",
-      "reviewer": "Claude (Claude Code session; reviewed the Japanese source against the English mirror; figures from the same results and drawing code with label changes only, 2026-10-31)",
+      "source_sha256": "7dc27aa7a8f50947100c7d713890412c93ddb815820dd128c02ed1e706678f0c",
+      "target_sha256": "73d88396939e24ab87123ce6406af9963219e11660f6fe73bac8221f49ab5814",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-10-31"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "823ce1e369561a3e579473979fd01076a231b5eaef2265e878a10afce98d4d39",
-      "target_sha256": "656955cb6f0c47c08bab8299c75b686a7a489633654bb504f654f415d2f0cc2e",
-      "reviewer": "Claude (Claude Code session; boundary chapter revised with four schematic figures and a shorter type table (developer §35.39); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "7c417f220e7376a51f539c217e9a90e3eb36f747e454a81ef82cd72b23d3e92d",
+      "target_sha256": "794a60d76af1a20171144a4514eb406d6d7e6f0ed0aa32b87418c4271ae0cd88",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "a139ac9629f03f9093b6c7bba11fa3dc008517ee811d16e109ecf0b24ec50854",
-      "target_sha256": "3adc29882ef6744f8b2b13b4934132660a64b87be186a78cb80860965192804e",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "4d78a8f7023e1ed115ccff4e3e24f2fa1670dd1fad39b0106f04ce481faa6e8b",
+      "target_sha256": "5cfe68acefc36478f3eb18d77539844e6686676de35aa4759a36f0ac1eda5c17",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "a9c8cc834bf70e7b6e3edeb5146b00fca1918bd0aa6c48b071c706ec9a608e09",
-      "target_sha256": "c6bb51b1f92190b058c1d2063607cd576109844d616e29633b7fa4ce97e8dab4",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "cb3f6cf5d77be0939db49fb14838f463188d4a66b3cb6c7dfb8c847be6bf1fdc",
+      "target_sha256": "d4b5c95cc25868d967b1d93c3d7a89bf92f8950c4658f2a741c2d1fa6027de65",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "f84cef4b855bdeed85dff06b0baad8ffdff9e80186dd2d2361bd524be0c05e52",
-      "target_sha256": "dee12d3c0137411793b2882ca65ebe532544a745ae2b2a198f844a260ac5e03f",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "3b54cf602824e9c93d5aa87f4cef29ce7418156b65ba098024b7003b447834c6",
+      "target_sha256": "696da95bdd3b29537905c89c216bb94e20c6330f6dc04557ebc7ad7d5fe6dfae",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/coordinates.md",
       "target": "docs/en/users_guide/coordinates.md",
-      "source_sha256": "ace0f61cb544fe8cf72113022ce04367355406be5b4e0ea308257a3819a2c805",
-      "target_sha256": "f7a27bc3a1cba2ab6bad13e2a6fe68ed61914735ac67f65a1a87c098edac8698",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "cb904b16f1117de37c40838a9256d2a33a89f22a18be4ceb5078b870ea34f35c",
+      "target_sha256": "a77b9033a71ce61398472938d9451e26b9c5a0f606876fb001b29ee984b3f622",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/courant.md",
       "target": "docs/en/users_guide/courant.md",
-      "source_sha256": "4dbdae378ec9c0f11b05176cd76ec2d953565f79971bf703246f11dc3b517dcc",
-      "target_sha256": "f967c20ed391699d687c09e5032fbd9d39dd86d964235dff41db1a5a6affd770",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "1970bc26166e8d1d8a7798fc86fc363fcec84a21cf75949b541b938bf9c1fc4f",
+      "target_sha256": "060592cf26631496c76d6e900b2791f3a0c736b3daa90f00fba62d942d30e6c4",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "9758b4ab0ee3b3e0bade3897dd76857cb079ad5cb53499954b1e157ee483c049",
-      "target_sha256": "c8d414bc621b5033ccb602f959f02f989c8ba62c4cc2d407f46d108b4b8a1713",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "594e3cca2d2d6873bd487593b1ed8f348386fcab85645ea2be53f4ca80a8afcd",
+      "target_sha256": "e476a1d29306f97d0172c182ef7886e3fb55014af0227741b306c60f934bcda8",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/diagratio.md",
       "target": "docs/en/users_guide/diagratio.md",
-      "source_sha256": "ecaea5b38c975836ff4c14c61c19153e24f20170b00949620f10f4f855e7acf9",
-      "target_sha256": "9b24b3753c8172950546699c342bd1cccd4e913b541b37340fcea4524ab6a0f6",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "74c6f3284f782bfc00e1e46ab758d72ee0ee60f2f5c06e839103f27db1d64333",
+      "target_sha256": "b5326b595dd1df053d0eb3490e90bb9859b45d74cd9b4adf3055a1ef06ec517f",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "3ae901aac4d66ba867aa92970f08c7c2f3de90f9845a8e4d4fc502cdf92a1c33",
-      "target_sha256": "a5de5e0be6651c67f311c986e0cb5dbf0a78dde950a1b3cf51c9f3181b117c78",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "1ced78c3cc69024bdde5db8d6798433b39d8e0dc8cb0e34ed8b30faf2abaaab5",
+      "target_sha256": "895c5af75d1cbc33ac2a1faf72319e86b2e0c3aae72794beb0976f26e04d2ed2",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "9c8ff50216f3cb1f28f34c8b6193dbe6b887a38a124be082c6e392d8d0c9b3eb",
-      "target_sha256": "601dec1fd4c036b3bcb7abdc890751b898958783fb953de0118e961b68a983ee",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "fdd5cef07379763e6de5acb4983c80a9f967c45c25d40489ed5b728dcdd4f32a",
+      "target_sha256": "e06fbb72d8fd58706c530d84d460209fd622ab0406bd45c353dd2634ce86fd8a",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "c0aa17d3ac08718a776cc1c7e95716cebc5341adf3199fd404d0ba384a8bc374",
-      "target_sha256": "b3f088b16bb090605124c523299ae8e1cea60b8a7c662c1e01f56c31ba487bf0",
-      "reviewer": "Updated by the main session for the new check (3) of test/driftwood (net transfer across the slope break); ja/en compared",
+      "source_sha256": "6fd951ea033ce8f2fb92df4406ca9dd471125c31c689173cf166665dff6b1f84",
+      "target_sha256": "946623ad8ab7862d9518f24b175bcfc740546fd57126cf9a82ed39a7fecc2677",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "22677923bd5874d279f23cd2bd18650594202d3c15e19862536720dc8f947ef8",
-      "target_sha256": "b8b1292cb1bd1185b13d584e126d76b7ff94e75dfa8bf380ac2fb4ddbe6f1909",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "8953bd15a59767afa72f4301e4f24539d1c18005d74ddc01f65630511c0c080c",
+      "target_sha256": "65f74b5f945fe106f15718c81136c1fc86ec06a82134acc5756a42ea282a3657",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "d51c5225011b4485ab1730090bfa947fe5dc0f459450db81b2eb677f350d3cf4",
-      "target_sha256": "55ca3dd7b02af38a1be39db3ca57835ed198ba7e3464662d35a060bce0c6e870",
-      "reviewer": "Claude (Claude Code session; ENC grid page brush-up with figures and subsections; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "781767726b844e91b22b197ad5216c088932a704730425ecb38f2041a0022323",
+      "target_sha256": "98b51bda29724989d2673060d85e0ae40ffd667a35bcd8050a12a69b5a37abdf",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "ef73a0ac0aa060d0c6376b7eb102080210c8be315d99e32ffffebde9d2829a4b",
-      "target_sha256": "f57356691d73445a3877af17cbd74f43e8e9a85d696b8f097d318ccb1e8b0ad5",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "9c2fc836fb07c062a1ad135cc49475e59d0a52187481a7700cbef5ce061f38a5",
+      "target_sha256": "dbe4f0e4a7235111cece2fa1266982c77bd29b3a17acc1782c06ad95df1caf0a",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "d2d6683af5079826436fe4001b7bb3c0f9f3586d5443bc0b7c27e9935906192d",
-      "target_sha256": "32fcc59a288d9b0fea4d19847a1d92e6e35f13c81b9e0ea2e7cff482a5ba1c57",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "1282e502bd6b5d64d6383f6d9a20d53ca4e6c890800b6886552f8000301b235b",
+      "target_sha256": "585660cfcc439baacb13317950928b0392ece650fb88e63cf74d2ee8a0a15115",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "96aae435c5ed44c598f04b982079fe2cdc639745c8ae49ed46c5102416d71a02",
-      "target_sha256": "7fdbd517a05b72241011985eec57f5122d356dee595be4f7952fa0d0f49ed15e",
-      "reviewer": "Claude (Claude Code session; STG stops on seawalls and ponds; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "574d145bae7b8ecb9c5995de9a3ce0c6296b8c854d2c7645411a40022c05a896",
+      "target_sha256": "c2639739e53452ba7713e9e5ab63ce0d59aed9bf005a22162dc6baef6894174e",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "e221a8c090ecd8e2eece203cb02ee3a7278c13d4d3f7cf18e33752d5b8bd6d27",
-      "target_sha256": "57c2f45fe11ddc355f38d427e73dbb2082fd11a528eee4146485502bc135cfa7",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "a37a29e662d3fde55cabead60210cda21b038473766aa41a79004a4b51d7ac21",
+      "target_sha256": "ef783f59d248def925833bf5274d28d1253a7623e6060a74831e97d0d04ebb31",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "7bbe52a786b8420fb3c1630f81d25c766528ba0ce74ae018d979bdf9b1f4683c",
-      "target_sha256": "84e14e4145212fe9c9ee95aceb0f157bdd7da1ce3befe14927c961118fa7cfee",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "35417adf28362d161cef97ec1bc109bce1c51e8b5ff913e442daf7f7719eb92c",
+      "target_sha256": "44e7e0b63cf5709373b6b0b7ad6cddbe471ffbf63a49b28192231a7ab9a985ba",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "b72d968316d1dcb12298395d5ac904ccdd563e5e56af580d61f892a4e800235b",
-      "target_sha256": "c739c3f76c5225a27f575e25c41f9211d02fd7992ede2a43671a620bcd845ca6",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "e00a5bed5edaac295e17d5d3b9487021831cf812380ecec58ecc56fed8d04a1e",
+      "target_sha256": "9bd0c43162f1119a6a193691a923cf86ed213e1ac24dfbf2527ea25865f2fedc",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "b7b576a04ae59d9cb28109beb2bb324e584ffe9353bbb9d81e0f07a4fe80c9eb",
-      "target_sha256": "17f6d464031f1ee71e8b463ef0358cbdef35ea2312c29525fa23b0dd3a417513",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "896e1d9bec2298f20e84df25c29c0978adda6769b24508826a3e769aa84d89a8",
+      "target_sha256": "20517a930a2c69ee2a7dd3f1c75620373a792a29de18a3f90dfc5e7905de2c79",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "7246d3501b085ca6cc44a852a94fcc715f74203dfe7e7ad35b13b55bc1e626bf",
-      "target_sha256": "b70d3529896bb4924c2411347837d57f12cfa07aec36f1ab41d01d76f5adaf8d",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "ef0803f871b36d899eef63460e421d1d59a6a670c8271e17dea1dc39115f875e",
+      "target_sha256": "4217fcd31a0972fa959d122435149770ca46644c6c8b27580c3bd2fb26f10896",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "0ae2f368ae298b0862fbe34da8f842434956328806897a29b829c2db3d9140a3",
-      "target_sha256": "a88a1aab025136a37dee34404e213919a27aac54441270928fd77d602a4732a7",
-      "reviewer": "Claude (Claude Code session; §5 details of types 1 and 3 moved in from the boundary chapter (developer §35.39); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "28c28b5c24e4ea832cb891678bd094aa92e671a918fe10a43246119f60b59326",
+      "target_sha256": "ca488856287c4984f444fac658a0318e76d49c2e46e193596875ba8ccbffd449",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "99d5ed173e8badfc2bd100d81302481c374a9b7ce66a6b26ad3c300102a1c20e",
-      "target_sha256": "05125e3b595dc557b343fc7c41a4a71c96cfc6538a911211147bdb3b32c7c5a5",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "e89fcd7d9fa05795ceab3b26f774aaaa66c4edeaa5a1c62f416a00bafee76cc1",
+      "target_sha256": "61e5e0db1626f0c92c9e6069686b855bb3e3ea89e1cd12c4cbffaa845ea8ca73",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "458723d4d9434eed8b1a25282317a5b5a07916fed69b6b5e28097896a25c7999",
-      "target_sha256": "37303e4ffee8e858dd3413544409b095a12f86aa2b735da0b96541162460d232",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "667bc3f59be7d802538c633d06e061b3e6bd61d6ab1c9f94a6d4d7c9403aa7b2",
+      "target_sha256": "fb01769ed8c8a72e0aff5f0e08505cc7c09de665c24a66d6767d60ddd983140b",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "0f6570c44c78ea4897bb67f6d7cd2433b8e89dfcc7ba55befa47f45c70a52338",
-      "target_sha256": "36a07c5f66ac15459486b430911d650b1051e4e23a8bc4db316bfd9daa665dc9",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "fd5a72d552023383613cd22843017baa122260b03ad9f3fe88890a3a1a66bc2b",
+      "target_sha256": "c57133209fca8a10dc1260dc67bec2d049615bec75124ac3ee5d928a8cf50971",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "448deca0e494819976938eca1c67fd7e214887ca9a0a31acaa195facbec37794",
-      "target_sha256": "c74c42753eea9e2ac3977c3ea3452124ddfba9502d39ef460f8289a24dcfc81d",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "cd44762750a93360cc737deef65c914ffc41bfc7a355149408131703d44b8549",
+      "target_sha256": "33d455c6d9dc8c236f51c0f23ee8c680b79a1e5ca5eee157aef2285d88742c01",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "17437168042499a543485a199314115aad589c9546f5cf8a743d38dead8eaa4e",
-      "target_sha256": "bc1681e878fe7e9d10693696766e62984a0e518f37e76e8ae009a756b97ca7de",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "2c45ca85318c4806c3ce65b0e64a5f66274bcf7b9feb4023193c3345286d43ef",
+      "target_sha256": "c8a7930fdc95e3a2e160f20ef6054768e4d62a39b695ce3679c73b90a68e6889",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/nest_models.md",
       "target": "docs/en/users_guide/nest_models.md",
-      "source_sha256": "1d2c8120ad40c7da68f6ed125889fccf1a29c44bb0b97764b38fc188d1bfe974",
-      "target_sha256": "a2c9bc7f49b1c97f03194d425056a132010a51dcac8c199fc3f2a46d33841995",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "bc5a316ddce715539f8d518a099e7a3b30883e889c2ab6d48cf6f812d58ea499",
+      "target_sha256": "ccc147244f2a3b1062d8cfe3454ceabe4b97faaf2943b72643a1e6881e439d6c",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "8bca40bbd1e6eeb1c519f85a4a744b40a329db452429137073a4e00a7759eec8",
-      "target_sha256": "86392d9747772f6daa5258c355b2f72db17ad6305c8f51b1398d1fa243dd9d47",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "53a6d5aa095400eb11ad04d75b5e17c4ce87b9439be16ed77eb27959962c7161",
+      "target_sha256": "9ac9c78832bf58e344d0005476b7b564648d9759451518d94e8b77c158cbfb5e",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "6efcddc00f63174330930fbe687d4025b21a54a2752d6185c6577511fa156efa",
-      "target_sha256": "7c22adf70539b0bb5e3363f43c7a2ed5ed87b609e3582f2b87a8a8a561f98a3a",
-      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese page and its English mirror section by section: headings, bullets, table rows, figure references, links, footnotes and numbers matched, the only number differences being counters and 割 written as words and percentages in English)",
+      "source_sha256": "5089befb0c27048786b1c0095f62427278b45a2122be8db1591e2f3839c5f68f",
+      "target_sha256": "c00d0ad8cfe799791a5a2fe2864729f82809718a77e390f6d8744e0ae417f676",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "447e932284d2e7995640a0fb8282085d8d3e5e2874cd8755e256a3e2cef846d9",
-      "target_sha256": "edad3d4cd1ea817ad4a132390b47a08003120de40454cbae470dc06f084fe9af",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "1fc57ef1c3a1c6ee478d404ae283dd2f54663d7be6985973e960870ea994e458",
+      "target_sha256": "1d8d06ea6d8c941a7d587c54c64bd3468f5e7bda4b8438c0df5191c49119d25a",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/params_index.md",
@@ -473,38 +473,38 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "d5b710264feb6d9fbe57f7ad640ccb577debb34d8de08767641b4489c05e59a9",
-      "target_sha256": "25f784339e57b20e59f28ab31182c4d3578ed5997c7d67455e87113ad226ef9f",
-      "reviewer": "Claude (Claude Code session; rewrote the intro sentence that cited the history in §5 as a present-tense limit pointing to §5 and §7, in both files; the rest of the pair was unchanged, no model execution)",
+      "source_sha256": "622bdb8d5674048d956d9726fce130238404d9d29facb992980a9d0b4fe148f4",
+      "target_sha256": "47c19d6094b6620c6b3f52e183eeb32643cfb41f8b416cebe1cbf042c8613811",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "f21ac6f0f9911729136f6582e75970e988072702bf190ec11d087cfa36a3d829",
-      "target_sha256": "999d948ab2d2e92329cb43a8ca2d186c629f9af736d7aadf7405d1a691bcf9e3",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "21a8d5821fb23adf9610600f5a85191948f225d02b1b1fb06cf61b6cc1e7b893",
+      "target_sha256": "83f8912048d140881ba42996cd9c348c77325a94a0a65b710e8901b0fbadff35",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "8339275a0b04e1d1d810a922cf08bfde53d27f421da80306351c3591219410a8",
-      "target_sha256": "c37b082a74a817222eaf765ba6d75a9071de8c33ea2b962f0e1de403f215e891",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "4c4e90e63d8eda91e1f6c41a19882e9c5cf2a258de6a7913c1acda82db2133e7",
+      "target_sha256": "7372fcca72840bd686a48dbff25c31a12b805e97e204b5aa613319316e3c6534",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "05eff94cf0eea1908b44dd6c2569b5ab6e7e23a6ff61716159683e90c8757db7",
-      "target_sha256": "2041cc2c579626eb75366648b4f92a2e91115e3ed7d61160495ed3a5506c4e93",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "ded6ed2daf65735836e3f075e35409b175c953cea39d963c4079c267b56f64cf",
+      "target_sha256": "219972e75457d7120ae89b02d423a893e9b5f935b332008eeb1b1f05ab42754c",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/salt_models.md",
@@ -518,155 +518,155 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b3a50f661f7cc6325415c1f8cace1de6f7046285dc56a8ce465e83839313257f",
-      "target_sha256": "85defe876cbc56648a87e26fdc41b0f68cd2cbc0093fded6af1c948e7c42ef3a",
-      "reviewer": "Claude (Claude Code session; the f_bedfines row of the parameter table now links to the chapter section instead of §4; the changed cell was checked in both files, no model execution)",
+      "source_sha256": "de6372d5c9276f3a70b82ed9a2127f921ae495e0f100b21ff06ef21469910ea0",
+      "target_sha256": "cf907dbee1612f4a74046b98cbe1c9855bfcf7f52b11e062da3b4c25f1c314d6",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/sfm.md",
       "target": "docs/en/users_guide/sfm.md",
-      "source_sha256": "8bb5e28a23800a2c8b39807bf6afbafb4317743fe17f3d871c2e295161f13733",
-      "target_sha256": "324deec0ac5d4ecd835bf347f99f866830d3a36de621563cb4835fac69cb1071",
-      "reviewer": "Claude (Claude Code session; the examples/source_area bullet in the list of tests and examples updated in both languages (four tanks, the lag-time tank); the rest unchanged since the previous record)",
+      "source_sha256": "7184b5dade07a28d4eaad394730ba81542265641b13e8901ca7e2af153582bd1",
+      "target_sha256": "4fac02c98f8d093a783c9ded6c20d18f36ee9ed6367a1d0456efe4ea508bee1d",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "2a9988d3b03cb3fe764dcb8b91ea54c8f6bd6c1cc5923319c15978154bfeabb5",
-      "target_sha256": "d25a9e6a75ebd2a05c11a3ee018bfbbb502d12c7d68d3e50f120cf39a09eee13",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "60ba9973e2b13b9d37081960e9f9869971420b2ca7adb4c3bd178ef623c21110",
+      "target_sha256": "0f8c6e0c31d22aeeb649d85d93d8b3666abab897b9a9269dfac1ba16157e278f",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "669d53328e11e438cdd77e754dc54c7db822e491a7316c285bbb0432e3a92ed9",
-      "target_sha256": "64b98883f44fd8bac7dcf2e115de4a972e53847f6ad5d2beba24550363263cff",
-      "reviewer": "Claude (Claude Code session; ENC grid page audit fixes; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "9fef5156e0dce8b065aa77478f78f22f1a547e97174e9c9c1baeac8873197031",
+      "target_sha256": "904a15701d6c89f4def82b855377802328ef21cd1ad7b8e7a937e4723beb94c2",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "fdac665440e94bff32603a81f4b0fa47267c6afcda92fa919b9320d0d6a6937f",
-      "target_sha256": "dfa3ce85a41b3f2e1d9b9f92748e90759cc99f062731cd26c9f5125c4a2cba66",
-      "reviewer": "Claude (Claude Code session; only the figure names changed, from .png to .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "6a777ae1c715118ab3727b7933ba593c9700f21d3437b066ae14e54e9a0ced9a",
+      "target_sha256": "a32c01f2cb3f46832aabca8bbd2bc56b63dc885cd82d76f54a27894c0542f198",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "bea225c42d1f1486f912547f6f41e9e587012af4a1b9330da7b4768eb1698c17",
-      "target_sha256": "a2e8eccea61dc2deb3f29af3fe66bc07453af872a2b4c7947ed48e7848215305",
-      "reviewer": "Claude (Claude Code session; ENC grid page audit fixes; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "71c8df20499e37c3c421f4a0129689b67869e62f81d25bd9aadf4dd5aaaebf91",
+      "target_sha256": "dd5b470d6eee41e219a6ddcb6c609e9efba7d5ffd8b2d98013fbd28d28eed524",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/swi.md",
       "target": "docs/en/users_guide/swi.md",
-      "source_sha256": "2592c51940683bdaa292997093e93bf77c3c90ab6d352dbc5c8a5dbb0f825e0d",
-      "target_sha256": "05e1ef5de75c0c443abac0e70f06ec7034c4990c034d101d5e00d13d419da81d",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "c7133409e5dabf2e99d225533775b92fe4519a269222a14d16c40849b623283d",
+      "target_sha256": "8912380a0461fdf6c036c8558a49b9df67913f3410d409d78e73933bf61ca9d6",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "3fa173cc3d448f8ea30a581b91c5035ea962da848310ad1357ecf1c8fa28c49c",
-      "target_sha256": "a9976d789f438b63e1dc7033e49ef47dd9484205350632bf5961290c47c27638",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "052636499a5e0dc041fc7d546760c8a7ecc160c24a4f91510dd168081f12dd2b",
+      "target_sha256": "d6a452582960ad00b023cad81b2a763edbb1c7101b4bd90038f484c15b0c0ac7",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/time.md",
       "target": "docs/en/users_guide/time.md",
-      "source_sha256": "3c2f3dbe929d6b3076a8fc67165c4f2dbdb802ad03833cb2fd1e2fd58dc9f794",
-      "target_sha256": "87a947a752e888bad3d04edcded1d419ee77d88a111a1c25fb25b659d08860de",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "ca7c7d6d865346a05ff9ad909f3c54fffb02c98f376485b7bbe5cb838d240cab",
+      "target_sha256": "f7785be56924aa4422eb60aacff8ce9c31b871b3ad4cadafe8204f0a0f05dea8",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/timestep_policy.md",
       "target": "docs/en/users_guide/timestep_policy.md",
-      "source_sha256": "51f1d717f9da0da59bd19387b4d6c4f23f21fdc30a8245c3c5fb273b7d5bfe90",
-      "target_sha256": "0c22c9a2bc6ad4c9e4b33ed239318fa607563ca5f26ba38984c60b1087a4c060",
-      "reviewer": "Claude (Claude Code session; guide audit fixes: fn_nh name and time-centering note; every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "5484d496f760bc1eead7643c0b7edbe31ed8876717a787ba38a82da69fc3ce68",
+      "target_sha256": "f76878194b56aa035110a15a3de30688d2c8fcd9e94f5b60dce09b7a9658fff4",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "f1f3e87c02519ead73d255edea74279484639a6a79883a3a5e5b8bad861a0737",
-      "target_sha256": "c0c6ac4497694ca00f01c7f32d2c161a07c71493ee2ad75091f0e82127fa57b8",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: both sides had changed this pair and each change had been recorded on its own side; checked mechanically that every line added on either side is present, and no removed line came back, in both languages of the merged pair; no conflict in this pair)",
+      "source_sha256": "fbecfa1727ed52342b5849442d49a543afd412cbaf45535254fffc2453f824b8",
+      "target_sha256": "f9459fc1e0b90e2d62d76156e7a20f6d9f442b1fd5d40569e1a2b65c22c9bc62",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/user_routines.md",
       "target": "docs/en/users_guide/user_routines.md",
-      "source_sha256": "e8f92c2e1fbf54106ffead9b87d4ec1022ebf96440a27239207c17c30c7e8ef6",
-      "target_sha256": "0fe9cadb3b3399f76e7c707d05cc576a2952be7d8885dab87a5948148dd906c1",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "2cee718b72f3ef72e38803256fa955290f3e851e26ed6648325420b0aed887aa",
+      "target_sha256": "fbca518129d3d1368fb7b619341a704955070d2404072c6e29e0ceda1ce2c73f",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/vz.md",
       "target": "docs/en/users_guide/vz.md",
-      "source_sha256": "5a9c73ed10dd0ca3c8d50931fb1f93ff0e0a8ad110fb87ca11d7290a959fa072",
-      "target_sha256": "484cb981d28606cafae887d3e3566cbe6b87d717b63c624cc7d9b98144a6303e",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "da679a71f9ab516505e933a352ef7b3b4955df2165e01b6e769b76978e94101e",
+      "target_sha256": "c6dd72f88207a672b61315783ba391992a22ae5460312785861a95bfb1237dcf",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "d8b94496898f598567506369d5621388a00a842c0fe74cc4208941b7425962ef",
-      "target_sha256": "cbaa2af6eae493c2a9cba5d11b2c926bb7a22b3865b715a6fc3ee93b06b5f25f",
-      "reviewer": "Claude (Claude Code session; merge of main into this branch: each file is this branch's reviewed version plus exactly the hunks of main's reviewed version, the same changed lines in the Japanese and the English file (checked by script); the places where the two sides' changes meet were read in both languages; unchanged text not re-read)",
+      "source_sha256": "468a21a5488f8d6fc6f57d13d75a68fbbc4cb2681fc0b3791e26e70820ec42b8",
+      "target_sha256": "7dc86f9bbc4a24b38e822e04ae0f85b99381976a1ef13287c3b1e3f74e70dcfc",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "96a42a69b3add4ce635a087cfc32e30cb51bd74a98a5393e8fce51bfd32a94ea",
-      "target_sha256": "cae99092ec090dfd5ececbae3a08ec96c8bfae4c71a418823bd6691f425b65ca",
-      "reviewer": "Claude (Claude Code session; remaining undated history notes rewritten in the present tense with results-change table rows (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "917af95493622adbd297922fb37b0db2327e44d9e4b93a4bb394c5b9200f92a3",
+      "target_sha256": "d59d6bbf396f8bb156335d31fe6a240ff5f01ae1fa9e6499784456fd19712c66",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "7fd8ced78f19e3ddb61bd9b13d05577f5e138cf2ca851a7d300cb857b3e4ecd3",
-      "target_sha256": "5b025f4f75deceae466a8deeccdb7fe5ffe8fa13ee5135396d85b3e34c5ece73",
-      "reviewer": "Claude (Claude Code session; dated notes moved into the results-change tables (handoff 00bh); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "a3b71b7e5ccf2fca6e408473039b6a8724c8e6f2af94fefe75c10514c011926f",
+      "target_sha256": "7ac6e15d922c339512eb9eeb3dcdb8f3a12e1db655c76e00d9ff68fb1d1220ef",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "b24a10fc9a9bb024251af5a770002f37820323fb22fe3c45321225dc511bde83",
-      "target_sha256": "7a4cc5bc676aad0b422935ccca1ba2c9d3b49b1b8aaa604f68b553c28190ffc7",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "23719235d8892c6f03448df4fa8fd00973f9bfa9e942a98cfd8a49aeda5b6605",
+      "target_sha256": "d96383f8cfeb402ea4a6bd4ee5d3eddebfc0d67ad39680e6b68aea7161dd778f",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-17"
     },
     {
       "source": "docs/windows.md",

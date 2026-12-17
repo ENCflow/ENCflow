@@ -27,6 +27,21 @@ and 3 again in four stages only on the edges whose flux changed abruptly from th
 screen counts step 4, and the ex_flux column counts the outflow reductions of steps 5 and 7. Processes of other
 chapters, such as the advection of sediment and water quality, are left out.
 
+**Contents**
+
+1. [Equations](#1-equations)
+2. [Geometry of the ENC grid](#2-geometry-of-the-enc-grid)
+3. [Continuity equation](#3-continuity-equation)
+4. [Reconstruction of the cell velocity](#4-reconstruction-of-the-cell-velocity)
+5. [Terms of the momentum equation](#5-terms-of-the-momentum-equation)
+6. [Time integration and the adaptive Runge-Kutta scheme](#6-time-integration-and-the-adaptive-runge-kutta-scheme)
+7. [Courant number and time step](#7-courant-number-and-time-step)
+8. [Parameters and the basis of their defaults](#8-parameters-and-the-basis-of-their-defaults)
+9. [STG grid (legacy)](#9-stg-grid-legacy)
+10. [Parameters](#10-parameters)
+11. [Verification cases](#11-verification-cases)
+12. [Changes that altered results (for comparing with earlier versions)](#12-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Equations
 
 The shallow water equations for the depth $`h`$, the bed elevation $`z`$ and

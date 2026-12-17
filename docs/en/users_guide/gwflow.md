@@ -13,6 +13,23 @@ switching the selectors).
 The equations, the basis of the defaults and the references of every model
 are in [Groundwater models](gwflow_models.md).
 
+**Contents**
+
+- [Overall configuration (&list_gwflow)](#overall-configuration-list_gwflow)
+- [Just try it (minimal input)](#just-try-it-minimal-input)
+- [Bucket model (f_gwvertical=1, &list_gwflow_bucket)](#bucket-model-f_gwvertical1-list_gwflow_bucket)
+- [Green-Ampt (f_gwvertical=2, &list_gwflow_greenampt)](#green-ampt-f_gwvertical2-list_gwflow_greenampt)
+- [Lateral flow (f_gwlateral=1, &list_gwflow_lateral)](#lateral-flow-f_gwlateral1-list_gwflow_lateral)
+- [Weathered bedrock layer (f_gwlayer2=1, &list_gwflow_layer2)](#weathered-bedrock-layer-f_gwlayer21-list_gwflow_layer2)
+- [Conduit continuum layer (f_gwconduit=1, &list_gwflow_conduit)](#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit)
+- [Well pumping / groundwater abstraction (f_gwpump=1, &list_gwflow_pump)](#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump)
+- [Infiltration suppression by frozen ground (f_gwfrost=1, &list_gwflow_frost)](#infiltration-suppression-by-frozen-ground-f_gwfrost1-list_gwflow_frost)
+- [Streambed exchange (f_gwbed=1, 2, &list_gwflow_bed)](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Worked examples of the format](#worked-examples-of-the-format)
+- [Tests and examples](#tests-and-examples)
+
 Groundwater in ENCflow is a **shallow-groundwater model** for runoff
 analysis, with a soil layer and an optional weathered bedrock layer
 (layer 2; natural confined aquifers and borehole-scale hydraulics are out of

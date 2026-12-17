@@ -15,6 +15,19 @@ numerical experiments (for developers) are in docs/nonhydrostatic_plan.md
 and docs/developer.md §69 (in Japanese). The models and papers the
 implementation drew on are listed in §10.
 
+**Contents**
+
+1. [Why non-hydrostatic: frequency dispersion](#1-why-non-hydrostatic-frequency-dispersion)
+2. [Equations of the one-layer non-hydrostatic model](#2-equations-of-the-one-layer-non-hydrostatic-model)
+3. [Algorithm: projection at the end of the step (fractional step)](#3-algorithm-projection-at-the-end-of-the-step-fractional-step)
+4. [Where the correction degrades to hydrostatic (mask)](#4-where-the-correction-degrades-to-hydrostatic-mask)
+5. [Active set: solving only where needed (`f_nh_adaptive = 1`)](#5-active-set-solving-only-where-needed-f_nh_adaptive--1)
+6. [Wave breaking (`f_nh_breaking`, `nh_break_visc`)](#6-wave-breaking-f_nh_breaking-nh_break_visc)
+7. [Bottom-slope terms (`f_nh_slope`), moving bottom (`f_nh_bottom`) and advective terms of the vertical acceleration (`f_nh_advection`)](#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection)
+8. [Range of validity and practical points](#8-range-of-validity-and-practical-points)
+9. [Changes that altered results (for comparing with earlier versions)](#9-changes-that-altered-results-for-comparing-with-earlier-versions)
+10. [Models and literature the implementation drew on](#10-models-and-literature-the-implementation-drew-on)
+
 ## 1. Why non-hydrostatic: frequency dispersion
 
 The hydrostatic shallow water equations (SWE) assume that pressure is

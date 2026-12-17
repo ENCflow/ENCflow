@@ -11,6 +11,21 @@ and snow accumulation/snowmelt (fn_snow) are required** (snowfall is
 the accumulation source). Like landform change, the processes are
 **stackable**: enable only what you need.
 
+**Contents**
+
+- [Execution control and the notion of time](#execution-control-and-the-notion-of-time)
+- [Mass balance (accumulation and ablation)](#mass-balance-accumulation-and-ablation)
+- [Ice flow (f_glflow)](#ice-flow-f_glflow)
+- [Basal sliding and glacial erosion (f_glslide / f_glero)](#basal-sliding-and-glacial-erosion-f_glslide--f_glero)
+- [Avalanche redistribution (f_glava)](#avalanche-redistribution-f_glava)
+- [Initial conditions](#initial-conditions)
+- [Configuration example](#configuration-example)
+- [Output and monitoring](#output-and-monitoring)
+- [Combination requirements](#combination-requirements)
+- [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
+- [Tests and examples](#tests-and-examples)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
+
 | Process | Flag | Description |
 |---|---|---|
 | Mass balance | (always on) | Firnification of perennial snow (accumulation) and degree-day melt of the ice surface (ablation) |

@@ -14,6 +14,14 @@ in `&list_sysparam`.
 | f_state_restore | 0 | 0: no restore / 1: continue the same time axis / 2: use the saved state on a new time axis |
 | dir_save | "save" | directory used for saving and restoring |
 
+**Contents**
+
+- [Saved contents and the two restore modes](#saved-contents-and-the-two-restore-modes)
+- [Restarting (f_state_restore = 1)](#restarting-f_state_restore--1)
+- [Using as an initial condition (f_state_restore = 2)](#using-as-an-initial-condition-f_state_restore--2)
+- [Statistics and restrictions shared by both modes](#statistics-and-restrictions-shared-by-both-modes)
+- [Tests and examples](#tests-and-examples)
+
 ## Saved contents and the two restore modes
 
 Both modes restore **the shared fields, the ENC dynamics, and the module

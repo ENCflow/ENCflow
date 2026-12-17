@@ -13,6 +13,15 @@ are in the [primer](courant.md); the equations of the time-integration
 scheme are in [ENC grid and time integration](encgrid.md) §6–7. This page
 fills the gap between them: the design decisions and their reasons.
 
+**Contents**
+
+1. [What ENCflow values](#1-what-encflow-values)
+2. [Why the method is mainly explicit](#2-why-the-method-is-mainly-explicit)
+3. [The base time step is fixed](#3-the-base-time-step-is-fixed)
+4. [Precisely because the step is fixed, Cn_max is monitored](#4-precisely-because-the-step-is-fixed-cn_max-is-monitored)
+5. [Solving the equations accurately versus reproducing reality accurately](#5-solving-the-equations-accurately-versus-reproducing-reality-accurately)
+6. [Checks when running a computation](#6-checks-when-running-a-computation)
+
 <a id="design-policy"></a>
 
 ## 1. What ENCflow values

@@ -12,6 +12,21 @@ continuum layer, well pumping and frozen ground. The implementation is in
 docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
 §46 and §64.
 
+**Contents**
+
+1. [Common framework](#1-common-framework)
+2. [Bucket model (f_gwvertical = 1)](#2-bucket-model-f_gwvertical--1)
+3. [Green-Ampt (f_gwvertical = 2)](#3-green-ampt-f_gwvertical--2)
+4. [Lateral flow (f_gwlateral = 1)](#4-lateral-flow-f_gwlateral--1)
+5. [Weathered bedrock layer (f_gwlayer2 = 1)](#5-weathered-bedrock-layer-f_gwlayer2--1)
+6. [Conduit continuum layer (f_gwconduit = 1)](#6-conduit-continuum-layer-f_gwconduit--1)
+7. [Well pumping (f_gwpump = 1)](#7-well-pumping-f_gwpump--1)
+8. [Infiltration suppression by frozen ground (f_gwfrost = 1)](#8-infiltration-suppression-by-frozen-ground-f_gwfrost--1)
+9. [Streambed exchange (f_gwbed = 1, 2)](#9-streambed-exchange-f_gwbed--1-2)
+10. [Parameters and the basis of their defaults](#10-parameters-and-the-basis-of-their-defaults)
+11. [Verification cases](#11-verification-cases)
+12. [Changes that altered results (for comparing with earlier versions)](#12-changes-that-altered-results-for-comparing-with-earlier-versions)
+
 ## 1. Common framework
 
 **State variables.** The storages $`h_g`$ (soil layer), $`h_{g2}`$

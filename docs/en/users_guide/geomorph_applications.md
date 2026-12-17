@@ -12,6 +12,16 @@ chapter; the equations and the basis of the defaults are in
 [Recommended values by pattern](geomorph.md#recommended-values-by-pattern) at the end of the chapter,
 and the list from phenomena to chapters is the [use-case index](usecases.md).
 
+**Contents**
+
+1. [Tsunami deposits (resuspension by tsunamis and storm surges and deposition in the run-up zone)](#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)
+2. [River-mouth deltas](#2-river-mouth-deltas)
+3. [Volcanic flows (debris avalanches, dense pyroclastic flows, lahars)](#3-volcanic-flows-debris-avalanches-dense-pyroclastic-flows-lahars)
+4. [Lahars (volcanic mudflows)](#4-lahars-volcanic-mudflows)
+5. [Snow avalanches (dense flow)](#5-snow-avalanches-dense-flow)
+6. [Sabo facilities (sediment-retarding basins, check dams)](#6-sabo-facilities-sediment-retarding-basins-check-dams)
+7. [Formation and breach of natural dams](#7-formation-and-breach-of-natural-dams)
+
 ## 1. Tsunami deposits (resuspension by tsunamis and storm surges and deposition in the run-up zone)
 
 Resuspension of bay-bottom mud or sand and its

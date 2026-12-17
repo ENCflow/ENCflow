@@ -42,6 +42,17 @@ crosswind numerical diffusion of momentum (§2.4) is derived on this page
 developer.md §68.45. The page is for intermediate to advanced users and
 developers; if you compute with the defaults, §1 and §6 are enough.
 
+**Contents**
+
+1. [Key points](#1-key-points)
+2. [Mechanism -- diagonal links hand the flow to the side](#2-mechanism----diagonal-links-hand-the-flow-to-the-side)
+3. [Effects and countermeasures for scalar transport](#3-effects-and-countermeasures-for-scalar-transport)
+4. [Effects and countermeasures for momentum (velocity)](#4-effects-and-countermeasures-for-momentum-velocity)
+5. [Energy of the coastal wave field -- the two-link decomposition](#5-energy-of-the-coastal-wave-field----the-two-link-decomposition)
+6. [Countermeasures by case and how to choose](#6-countermeasures-by-case-and-how-to-choose)
+7. [Related but different phenomena](#7-related-but-different-phenomena)
+8. [Verification and where the records are](#8-verification-and-where-the-records-are)
+
 <a id="summary"></a>
 
 ## 1. Key points

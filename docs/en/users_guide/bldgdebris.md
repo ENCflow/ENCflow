@@ -15,6 +15,17 @@ remains". It is a separate module of the same type as
 [Driftwood](driftwood.md); enabling both represents **house
 destruction by flows carrying driftwood**.
 
+**Contents**
+
+- [Enabling and configuration](#enabling-and-configuration)
+- [Parameters](#parameters)
+- [Recommended values by pattern](#recommended-values-by-pattern)
+- [Output and monitoring](#output-and-monitoring)
+- [Combinations and restrictions](#combinations-and-restrictions)
+- [Verification cases](#verification-cases)
+- [Worked example: tsunami run-up into a town with house destruction and debris](#worked-example-tsunami-run-up-into-a-town-with-house-destruction-and-debris)
+- [What is not modeled](#what-is-not-modeled)
+
 Debris moves through three ledgers:
 
 ```

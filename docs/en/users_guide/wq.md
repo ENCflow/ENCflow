@@ -16,6 +16,23 @@ Enable it with `fn_wq`. The
 equations of each process and the sources of the representative values are
 in [Water-quality models](wq_models.md).
 
+**Contents**
+
+- [Substance properties](#substance-properties)
+- [How loads are given (superposable)](#how-loads-are-given-superposable)
+- [Single-phase settling (wq_vs)](#single-phase-settling-wq_vs)
+- [Horizontal mixing (wq_diff)](#horizontal-mixing-wq_diff)
+- [Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)
+- [Two-phase partitioning of sorbing substances (Kd; e.g. heavy metals)](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals)
+- [Transport through groundwater (infiltration → lateral flow → seepage)](#transport-through-groundwater-infiltration--lateral-flow--seepage)
+- [Reservoirs and retention ponds](#reservoirs-and-retention-ponds)
+- [Combination with paddy-field storage](#combination-with-paddy-field-storage)
+- [Transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)
+- [Surface buildup + washoff (nonlinear L-Q)](#surface-buildup--washoff-nonlinear-l-q)
+- [Sanitary risk of sewer surcharge (with the conduit continuum layer)](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)
+- [Output and monitoring](#output-and-monitoring)
+- [Tests and examples](#tests-and-examples)
+
 ```
 &list_wq
   wq_c0 = 0.0                    ! initial concentration (mg/L)

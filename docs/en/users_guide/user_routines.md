@@ -2,6 +2,8 @@
 
 > English mirror of docs/users_guide/user_routines.md. The Japanese file is the master copy.
 
+[Back to the User's Guide index](../users_guide.md)
+
 User routines are the mechanism for giving the topography or the
 initial condition **by formulas or code** instead of files (idealized
 experiments, comparison with analytical solutions, benchmarks). You add a
@@ -12,6 +14,16 @@ initial field all come from files ([Geographic information](geoinfo.md),
 [Initial conditions](initial.md)).
 
 This page walks through adding one routine of your own and running it.
+
+**Contents**
+
+- [The two hooks](#the-two-hooks)
+- [Procedure (three steps plus a build)](#procedure-three-steps-plus-a-build)
+- [Arguments and what you can use](#arguments-and-what-you-can-use)
+- [The index contract (most important)](#the-index-contract-most-important)
+- [Rules and pitfalls](#rules-and-pitfalls)
+- [Checking the result](#checking-the-result)
+- [Related](#related)
 
 ## The two hooks
 
