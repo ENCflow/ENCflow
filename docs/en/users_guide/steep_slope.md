@@ -19,6 +19,7 @@ verification records are in developer.md §91 and §93.
 | 0 | no correction (classical horizontally projected shallow water equations) |
 | 1 | the effective gravity $`g_e = g\cos^2\theta`$ multiplies the slope, pressure and friction terms (an earlier default) |
 | 2 (default) | 1 plus friction and the shear of sediment transport and erosion evaluated with the slope-parallel speed and the bed-normal depth |
+| 3 (experimental) | 2 plus a variable gravity $`g'`$ in the water-surface gradient term (§2.6) |
 
 ---
 
