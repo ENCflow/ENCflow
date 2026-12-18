@@ -134,25 +134,25 @@ if [ $fl_ok -eq 1 ]; then echo "nest_identity flather: PASS"; else echo "nest_id
 # --- 非静水圧の比 1:1 恒等(plan §16.5): 親子とも NH(CG、nh_tol = 1e-12、全域解)、一方向。
 #     帯のセルを親の φ の Dirichlet 既知セルにすると子の内部が親の足元と許容差 1e-10 以内で
 #     一致する(CG の反復列が領域依存なのでビット一致ではない)。対照の nest_nh = 0(帯 + 余白を
-#     静水圧)は一致しない(不一致量を表示するだけ)。1 スレッドで回す ---
+#     静水圧)は一致しない(不一致量を表示するだけ)---
 cp hinit_wave_child.txt hinit_wave_nh_child.txt
 rm -rf result_wave_nh_* result_wave_nh0_*
-if OMP_NUM_THREADS=1 $run $exe run param_wave_nh_root.txt 133 133 3 1e-10 > Screen_wave_nh.log 2>&1; then
+if $run $exe run param_wave_nh_root.txt 133 133 3 1e-10 > Screen_wave_nh.log 2>&1; then
     grep "nestcheck: steps" Screen_wave_nh.log; echo "nest_identity nh (phi Dirichlet): PASS"
 else
     echo "nest_identity nh (phi Dirichlet): FAIL"; grep "nestcheck\|ERROR" Screen_wave_nh.log | tail -5; fail=1
 fi
-OMP_NUM_THREADS=1 $run $exe run param_wave_nh0_root.txt 133 133 3 1e-10 > Screen_wave_nh0.log 2>&1 || true
+$run $exe run param_wave_nh0_root.txt 133 133 3 1e-10 > Screen_wave_nh0.log 2>&1 || true
 echo "nest_identity nh contrast (nest_nh = 0, hydrostatic band + margin): $(grep 'nestcheck: steps' Screen_wave_nh0.log | sed 's/nestcheck: //')"
 # 子だけ活性集合(f_nh_adaptive = 1。親は全域解): 差は活性集合の切り捨て誤差(帯からの種あり。
 # §16.2・§75。表示するだけ。種なしでは max|dh| 3.4e-4 m、種ありで 3.0e-4 m)
 rm -rf result_wave_nha_*
-OMP_NUM_THREADS=1 $run $exe run param_wave_nha_root.txt 133 133 3 1e-10 > Screen_wave_nha.log 2>&1 || true
+$run $exe run param_wave_nha_root.txt 133 133 3 1e-10 > Screen_wave_nha.log 2>&1 || true
 echo "nest_identity nh adaptive child (active set seeded from the band): $(grep 'nestcheck: steps' Screen_wave_nha.log | sed 's/nestcheck: //')"
 # --- 時間中心(f_time_center = 1。developer.md §166)の比 1:1 恒等: 親と子が、1 つ前のステップの値(移流項と
 #     水深)を別々に持って進む。静水圧(wave_tc = wave の構成 + 時間中心)は子の内部 == 親(差 0)。非静水圧
 #     (nhtc = nh の構成 + 時間中心)は許容 1e-10 で、CG の丸めの大きさの違いが、外挿するかどうかの分岐(移流項の
-#     値が厳密に 0 か)で有限の差にならないことを見る(§166.5 の実バグ)。nhtc は 1 スレッドで回す ---
+#     値が厳密に 0 か)で有限の差にならないことを見る(§166.5 の実バグ)---
 cp hinit_wave_child.txt hinit_wave_tc_child.txt
 cp hinit_wave_child.txt hinit_wave_nhtc_child.txt
 rm -rf result_wave_tc_* result_wave_nhtc_*
@@ -161,7 +161,7 @@ if $run $exe run param_wave_tc_root.txt 133 133 3 > Screen_wave_tc.log 2>&1; the
 else
     echo "nest_identity time-centered (wave_tc): FAIL"; grep "nestcheck\|ERROR" Screen_wave_tc.log | tail -5; fail=1
 fi
-if OMP_NUM_THREADS=1 $run $exe run param_wave_nhtc_root.txt 133 133 3 1e-10 > Screen_wave_nhtc.log 2>&1; then
+if $run $exe run param_wave_nhtc_root.txt 133 133 3 1e-10 > Screen_wave_nhtc.log 2>&1; then
     grep "nestcheck: steps" Screen_wave_nhtc.log; echo "nest_identity time-centered nh (nhtc): PASS"
 else
     echo "nest_identity time-centered nh (nhtc): FAIL"; grep "nestcheck\|ERROR" Screen_wave_nhtc.log | tail -5; fail=1

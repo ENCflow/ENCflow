@@ -7529,11 +7529,11 @@
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "5d55dfb39fbabd410de642dd4b2d5e46cb0eeb8b24fa639081f7ca05855a4dd6",
-      "target_sha256": "9cf89e1245d53b8edcf6f733fb5502351fee5149bb68ef632ceb80d9ff6558b2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1b35b2f47d05295f28c167e097d1f3d50a8b4a09b07ad4a4f3f8fa8b8281e0bc",
+      "target_sha256": "8d99aa0e613e2b9fec094b07e3ba5a96f818e73e6d8a479f13dca1a94d63c7db",
+      "reviewer": "Claude (AI assistant; removed the fixed one-thread note from items 7 and 9 and rewrote the limits bullet on thread independence in both files, compared source and translation line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/nest_identity/figs/result.webp",
