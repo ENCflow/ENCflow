@@ -131,14 +131,16 @@ anchors: 利用者向けの Markdown(math と同じ範囲。内部の作業記�
   1. リンク先のファイルがある(リポジトリの中)
   2. リンク先が Markdown なら、#… がそのファイルの見出しの id(GitHub と同じ形。同じ id の 2 つ目からは -1・-2 …)か
      `<a id="…">`・`<a name="…">` の名前(%xx は戻して比べる)。見出しは # で始める形(ATX)だけを読む
-tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)の表の各行のセルの数を、区切り行(|---|)の
-  セルの数と照合する(developer.md §178)。GitHub(GFM)は、行の先頭と末尾の | を 1 つずつ外し、\\ の付かない | でセルを
-  分ける。分けるのはインラインの解釈より前なので、コードスパン・数式の中の | でも分かれる(セルの中の | は \\| と書く。
-  数式では \\lvert・\\rvert)。区切り行の直前の | を含む行を見出しの行、区切り行に続く | で始まる行を本文の行として読む
-  (箇条・引用の中の表は字下げと > を外して読む)。コードブロックの中は読まない。
+tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)の表の書き方を調べる(developer.md §178)。
+  GitHub(GFM)は、行の先頭と末尾の | を 1 つずつ外し、\\ の付かない | でセルを分ける。分けるのはインラインの解釈より
+  前なので、コードスパン・数式の中の | でも分かれる(セルの中の | は \\| と書く。数式では \\lvert・\\rvert)。表は空行
+  (かほかのブロックの始まり)まで続き、空行なしで続けた文の行は表の行に取り込まれる。区切り行(|---|)の直前の | を
+  含む行を見出しの行、続く | を含む行を本文の行として読む(箇条・引用の中の表は字下げと > を外して読む)。コード
+  ブロックの中は読まない。
   1. 見出しの行のセルの数が区切り行と同じ(違うと表にならず、行がそのまま文として表示される)
   2. 本文の行のセルの数が区切り行と同じ(多いセルは表示されない。少ない行は空のセルで埋まるが、書き漏れで列がずれる)
-  表の直後に空行を置かずに続けた | で始まらない行(GFM では表の行に取り込まれる)は調べない。
+  3. 表の後に空行(引用の中では > だけの行)を置く(| を含まない行が表の直後に来たら誤り。箇条・見出しなどの始まる
+     行では表は終わるが、規則を単純にするため同じく空行を求める)。ファイルの終わりで終わる表はよい
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -1582,9 +1584,11 @@ def table_delimiter(line: str) -> int:
 
 
 def table_issues(source: str) -> tuple[int, list[tuple[int, int, int, str]]]:
-    """GFM の表で、セルの数が区切り行と違う行(developer.md §178)→ (表の数, [(行番号, セルの数, 区切り行のセルの数, 種類)])。
-    種類は header(見出しの行)か row(本文の行)。区切り行の直前の | を含む行を見出しの行、区切り行に続く | で始まる行を
-    本文の行として読む(字下げと引用の > は外す)。コードブロックの中は読まない"""
+    """GFM の表の書き方の誤り(developer.md §178)→ (表の数, [(行番号, セルの数, 区切り行のセルの数, 種類)])。種類は
+    header(見出しの行のセルの数が区切り行と違う)、row(本文の行のセルの数が違う)、after(表の直後に空行がない。セルの数は 0)。
+    区切り行の直前の | を含む行を見出しの行、区切り行に続く \\ の付かない | を含む行を本文の行として読み(字下げと引用の >
+    は外す)、空行(引用の中では > だけの行)かファイルの終わりで表を終える。| を含まない行が来たら、空行なしで続けた行と
+    する。コードブロックの中は読まない"""
     out, tables = [], 0
     lines = source.split("\n")
     fence, i = None, 0          # fence: 開いているコードブロックの区切り(``` など)
@@ -1609,7 +1613,13 @@ def table_issues(source: str) -> tuple[int, list[tuple[int, int, int, str]]]:
         if k != n:
             out.append((i + 1, k, n, "header"))
         i += 2
-        while i < len(lines) and TABLE_LEAD.sub("", lines[i]).startswith("|"):
+        while i < len(lines):
+            body = TABLE_LEAD.sub("", lines[i]).strip()
+            if not body:
+                break
+            if not CELL_PIPE.search(body):
+                out.append((i + 1, 0, n, "after"))
+                break
             k = len(table_cells(lines[i]))
             if k != n:
                 out.append((i + 1, k, n, "row"))
@@ -1631,6 +1641,9 @@ def check_tables(root: Path) -> tuple[list[str], list[str]]:
             if kind == "header":
                 errors.append(f"{rel}:{no}: the header row of the table has {k} cells but the delimiter row under it "
                               f"has {n}, so the table is not rendered. {TABLE_PIPE_HINT}")
+            elif kind == "after":
+                errors.append(f"{rel}:{no}: no blank line between the table and this line; GitHub takes a text line "
+                              f"here into the table as a row. Put a blank line after every table (developer.md §178)")
             elif k > n:
                 errors.append(f"{rel}:{no}: the table row has {k} cells but the delimiter row has {n}; the cells "
                               f"beyond it are not shown. {TABLE_PIPE_HINT}")

@@ -1714,11 +1714,24 @@ class TablesTest(unittest.TestCase):
         self.assertEqual([e.split(": the")[0] for e in errors], ["c.md:5", "docs/developer/001.md:3",
                                                                   "docs/foo_plan.md:3"])
 
-    def test_rows_end_at_a_line_without_a_leading_pipe(self):
-        # GFM が表の行に取り込む、表の直後の | で始まらない行は調べない(docstring)
-        src = "| a | b |\n|---|---|\n| 1 | 2 |\n続けた文 | x | y | z\n| 3 | 4 | 5 |\n"
+    def test_blank_line_after_a_table(self):
+        src = ("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文は表の行になる\n\n"          # 1-4: 文が続く
+               "| c | d |\n|---|---|\n| 3 | 4 |\n- 箇条でも空行を置く\n\n"            # 6-9
+               "> | e | f |\n> |---|---|\n> | 5 | 6 |\n>\n> 引用の中は > だけの行でよい\n\n"
+               "| g | h |\n|---|---|\n| 7 | 8 |\n```\nコード\n```\n\n"               # 17-20: フェンスが続く
+               "| i | j |\n|---|---|\n| 9 | 0 |")                                     # ファイルの終わりで終わる
         count, issues = check.table_issues(src)
-        self.assertEqual((count, issues), (1, []))
+        self.assertEqual(count, 5)
+        self.assertEqual(issues, [(4, 0, 2, "after"), (9, 0, 2, "after"), (20, 0, 2, "after")])
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual(errors[0], "a.md:4: no blank line between the table and this line; GitHub takes a text line "
+                                    "here into the table as a row. Put a blank line after every table "
+                                    "(developer.md §178)")
+
+    def test_a_continued_line_with_pipes_is_read_as_a_row(self):
+        # 空行なしで続けた | を含む行は、GFM と同じく表の行として数える
+        count, issues = check.table_issues("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文 | x | y | z\n")
+        self.assertEqual((count, issues), (1, [(4, 4, 2, "row")]))
 
 
 if __name__ == "__main__":
