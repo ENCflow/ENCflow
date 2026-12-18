@@ -329,18 +329,18 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "70c0c53c334c34e2048d63172fc8bd5ed15282a33037ed4c6f2b41b5d6100ab8",
-      "target_sha256": "2a4be34f87c8221ac8526d283f2640275652f065e1ad3312cf98276362aebf82",
-      "reviewer": "Claude (Claude Code session; two items added to the end-of-run warning list under Ledgers and log in both files: the capacity-feed line, net and possibly negative, and the inflow_qb line; checked to match item by item; no other text changed)",
+      "source_sha256": "ae13349407b61302f2fa5d584538fea5f0af6181cc292767cfbf0e5f05f358fc",
+      "target_sha256": "fcbe65027b0abf098fe79d3b0c27dda2661752992cd09f014536dc9b5b237765",
+      "reviewer": "Claude (Claude Code session; the new row for the example tsunami_harbor in the table of examples, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "05b90e94f8a14d0f3b3ee0653b12177a493f0fa506c4b1f58813f189aeb4222d",
-      "target_sha256": "410a7251a8434f97767a7a36cffaa1b7f5c4c5623f5ce1e7472e62861f59e896",
-      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
+      "source_sha256": "4af3aebbc07d2640c28c15510600646af475d3592400d5abf4275bfad9ddb0b3",
+      "target_sha256": "99447169911088afce219ed8b717ae0ca95c373a4efa54afa704241a01b4843c",
+      "reviewer": "Claude (Claude Code session; the new paragraph at the end of section 1 on the example tsunami_harbor, in both files; the changed lines compared against the example's results)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9ec51135bacd2d404e671701e849a20cb82a7a2c86dd6381868bb398d01905b1",
-      "target_sha256": "b4da3df9086ebc63331468b7adf1690b38e0532ddcbd75a2428d2431545a634a",
-      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
+      "source_sha256": "581d7f5d35590b70c85130e308eff91eac73b6c8dcee64f9619d1830605b1ba3",
+      "target_sha256": "1afe99ba1e69cbe9663cc7067a1e4bf1609beba157a96760ca32cff714828830",
+      "reviewer": "Claude (Claude Code session; the example tsunami_harbor added to the row for tsunami deposits and the new key-point bullet under it, in both files; the changed lines compared against the example's results)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -959,11 +959,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "b61cc9aa4fca996ed98f34d17daa53b576fd3d5708031b8d7e45a4dc21e715d6",
-      "target_sha256": "2b51e12bab0a018859740dbda7d9b3aaf3d454cc6dcd389b8a07bbe74435d2c2",
-      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
+      "source_sha256": "9fba4d20ae1e977787b4de3225113dee5895af2d0349de1872474373271702e7",
+      "target_sha256": "8e3920cddc1f534441d7e23f695d25eebc80a376e67bf41475500214a1128324",
+      "reviewer": "Claude (Claude Code session; the new row and the new chain line for the example tsunami_harbor in both files; the changed lines compared against the example's results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -5041,6 +5041,69 @@
       "reviewer": "Claude (Claude Code session; compared the Japanese and English figure images side by side: same plotted data and layout from the same script, only the corrected title or label styling changed, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-08"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/bedchange.webp",
+      "target": "examples/tsunami_harbor/en/figs/bedchange.webp",
+      "source_sha256": "bf9c7ecabb9932e00e7b3b541d3e041f8da9ef2c53364b3f2c262fe96b5002cc",
+      "target_sha256": "63c1ca5d1d7ac1c29a4954143e8d54f97212306669b604320aaee62d4630b71b",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/bedchange_wide.webp",
+      "target": "examples/tsunami_harbor/en/figs/bedchange_wide.webp",
+      "source_sha256": "bff07ca17e61eb547c86e9c00e1f327cafd973e6f68bd335ce46167546227296",
+      "target_sha256": "26c5baadf5277253e6a4091330e6e22e0dbab9943f90c45a599b1c7d9a6526cd",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/concentration.webp",
+      "target": "examples/tsunami_harbor/en/figs/concentration.webp",
+      "source_sha256": "fcb731fe8e96b7928090ad2eb1ff94a95819d9f1a761ddf97a9b3ccda5266270",
+      "target_sha256": "5d540020c32e70c69d171437231ed0a4d8b09af978b49c7e26a50c929453c314",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/flow.webp",
+      "target": "examples/tsunami_harbor/en/figs/flow.webp",
+      "source_sha256": "357b48742a713d33bdbe04b6abca63d39c52f28f9766513b3c5ae23c4c1f5f77",
+      "target_sha256": "ee39ee73c55578614c2914117e82341cab70236eadc542cca0a766c3ac2e898a",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/gauges.webp",
+      "target": "examples/tsunami_harbor/en/figs/gauges.webp",
+      "source_sha256": "5cd4c170dfe4c320778f2d7f8726d97cc8e22bbbfc14b834f6f3bab0831519bb",
+      "target_sha256": "65c08885d9c801936f0bf8fac841de454cd2eb719088352c0158eb61191c9cd5",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/offshore.webp",
+      "target": "examples/tsunami_harbor/en/figs/offshore.webp",
+      "source_sha256": "ef6f256b8c488d16af1e7f5dc8ec3e4d369af0bfd7bf9b56adce42c77bcf47b2",
+      "target_sha256": "86770c63ab11a69f5a48ccd36701b4edf0b89ee07b97395e1171a46af4bde9a4",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/setup.svg",
+      "target": "examples/tsunami_harbor/en/figs/setup.svg",
+      "source_sha256": "02e2a0c06b3f88c6c21da10d8267eccf188fc1c90d8540334082bdd077396827",
+      "target_sha256": "2dd44d405b68ce4ec744c68f14d5f01f36e2da47e892097ea79eb26ead8444fc",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tsunami_meander/README.md",

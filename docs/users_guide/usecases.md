@@ -543,7 +543,7 @@
 | [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
-| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | — |
+| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | [tsunami_harbor](../../examples/tsunami_harbor/README.md) |
 | [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md) |
 | [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md) |
 | [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md) |
@@ -592,6 +592,9 @@
   長波放射で入れる。巻き上げられる層は土層厚 sd。
 - 海域マスクのセルには地形変化が働かないので、水域の表し方が要点。砂は板倉・岸式(f_esform = 2)で校正が要らず、泥は
   susp_wf・susp_esa・susp_tausc を校正する。単一粒径なので、堆積の厚さと範囲まで(内陸への細粒化は表さない)。
+- 港の水理実験(例題 tsunami_harbor)では、板倉・岸式のままで港のまわりの侵食量は計測に近いが、主防波堤の堤頭の最も
+  深い侵食は計測の半分ほど(副防波堤の堤頭は深すぎる)、港の中の堆積は 6 割ほどで、削った砂の 6 割余りは港口から沖へ
+  運ばれる。水深平均のモデルは渦の中心へ向かう 2 次流を表さないので、渦の中心の堆積(計測 1 cm ほど)を表さない。
 
 <a id="uc-waves"></a>**海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰)**
 - 沖は「解く海」(通常セルと初期水位 f_htype = 2)。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann
