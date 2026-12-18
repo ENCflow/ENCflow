@@ -388,7 +388,7 @@ cell. H_c is a structural quantity for the bank material (a guide: the initial b
 height plus the pool scour at which failure should start), h_cover the block size
 (tens of centimetres to a metre). Verification: slump and slump0 in
 [test/berode](../../../test/berode/en/README.md) (covering the toe with the talus of slump blocks makes the bank erosion
-0.006 times that without shielding); example: param_cohesive_slump.txt in
+0.004 times that without shielding); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
 ### Fixation (f_fixation)
@@ -1037,19 +1037,15 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    (the free-face height) that exceeds the critical height `rf_hc` is moved from
    the high to the low cell with the same numerical form as the angle-of-repose
    avalanching (relax x excess / 2 / 8 per update; conservative). With a window
-   radius `rf_rc` the free-face height is measured as the drop to the lowest point
-   within r_c (a square window of (2n + 1) × (2n + 1) cells, half-width n = nint(r_c/dx) cells), and the excess over H_c
+   radius `rf_rc` the free-face height is the drop measured with a window of radius r_c, and the excess over H_c
    (capped by the excess of that edge over the talus repose angle) is moved on
    edges steeper than the talus angle. The whole face then takes part even on a
    fine grid where the cliff spans several cells, and the critical height no
    longer depends on dx.
 
-   **Measuring independently of direction (`rf_iso` = 1)**: the measure above reads a slope descending
-   diagonally √2 times higher (the lowest point of a square window lies on the corner side of the window, and the
-   step across a diagonal edge is √2 times larger). The critical slope on the diagonal is then 1/√2 of that on the
-   axis, and a conical hill collapses into a square pyramid. With `rf_iso` = 1 the window version takes as the
-   free-face height $`H_w`$ the largest drop to a window cell m multiplied by $`\min(1, r_c/d_m)`$ ($`d_m`$ is the
-   distance to the cell). This converts the drop to a cell farther than r_c to the distance r_c with the slope to
+   **How the free-face height is measured (`rf_iso`)**: the default (`rf_iso` = 1) measures independently of the
+   slope aspect. The window version takes as the free-face height $`H_w`$ the largest drop to a window cell m
+   multiplied by $`\min(1, r_c/d_m)`$ ($`d_m`$ is the distance to the cell). This converts the drop to a cell farther than r_c to the distance r_c with the slope to
    that cell, measuring the drop on the circle of radius r_c in the directions of the window cells (the half-width
    of the window is rounded up, $`n = \lceil r_c/\Delta x \rceil`$). The neighbour version makes the critical height
    of an edge proportional to the edge length ($`H_c\,d_k/\Delta x`$; diagonal $`H_c\sqrt{2}`$). Both make the
@@ -1059,7 +1055,13 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    most 8 % for the neighbour version and a window of half-width n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 %
    for n ≥ 4. If the window version is given r_c smaller than dx, the step to the neighbouring cell is taken as a
    uniform slope over dx and converted to r_c, so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
-   step to the neighbouring cell itself, use the neighbour version, `rf_rc` = 0).
+   step to the neighbouring cell itself, use the neighbour version, `rf_rc` = 0). The legacy measure, `rf_iso` = 0,
+   takes the drop to the lowest point of a square window of half-width n = nint(r_c/dx) cells in the window version and
+   the same critical height H_c in all 8 directions in the neighbour version, and reads a slope descending diagonally
+   √2 times higher (the lowest point of a square window lies on the corner side of the window, and the step across a
+   diagonal edge is √2 times larger). The critical slope on the diagonal is then 1/√2 of that on the axis, and a
+   conical hill collapses into a square pyramid (to compare with earlier versions, see
+   [§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)).
 2. **Talus**: the volume arriving at the low cell is booked as talus thickness
    `ht` (output `Ht0001...`). Edges whose donor cell is talus-covered also move the
    excess over the talus repose angle `rf_phi` (only the talus itself).
@@ -1108,7 +1110,7 @@ Verification is [test/rockfall](../../../test/rockfall/en/README.md) (a plateau 
 configurations: the rule variants (standard, window, supported face, undercut, sea cells, bedrock) and the dissolution of
 talus. The collapsed volume is conserved (to round-off in the land-only configurations; what leaves to the sea or out of
 the system agrees with the ledgers), the final free-face height is at most the critical height (the excess left by the
-unfinished relaxation is 0.2 mm in the standard, 5.4 mm in the window and 26 mm in the sea-cell variant), and the
+unfinished relaxation is 0.1 mm in the standard, 4.4 mm in the window and 4.0 mm in the sea-cell variant), and the
 dissolution of talus agrees with the analytical value to the printed digit. In 5 configurations that collapse a conical
 hill, the slope with `rf_iso` = 1 is within 1 % of the critical slope both along the axis and along the diagonal, and with
 the other measure the diagonal is 1/√2 of it); the example is
@@ -1511,7 +1513,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.452 m without feed, 0 with the capacity feed at factor 1 and 0.400 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 0.9971 of the equilibrium concentration |
 | [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.3 mm (mean bed change 1.1 mm); the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0018 m with 1; volume kept to round-off in a closed box |
 | [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.076 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
-| [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.006 times |
+| [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.004 times |
 | [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |
 | [test/fixation](../../../test/fixation/en/README.md) | growth and decay of the fixation degree and erosion of a bar (f_fixation) | fixation degree agrees with the analytical solution to round-off; in 20 minutes of a flood the bar without fixation loses 6.5 mm on average, while not a single cell of the fixed bar is eroded |
 | [test/taupart](../../../test/taupart/en/README.md) | effective shear stress and resistance partition in uniform flow in a steep channel (f_taupart) | the steady transport through the open boundary within ±0.5 % of the capacity by the formula (h/D84 = 8.6, 4.3, 1.0; Ashida-Michiue and MPM), 0 below the threshold (h/D84 = 0.25) |
@@ -1530,7 +1532,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/splashstrata](../../../test/splashstrata/en/README.md) | erodibility factors of horizontal strata (spl_strata) | the erosion depth of 3 layers and 5 column classes agrees with the analytical solution to the printed digit; a layer with factor 0 does not erode |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
 | [examples/badland](../../../examples/badland/en/README.md) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
-| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, dissolution of talus, and collapse of a cone (f_rockfall, rf_iso) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 26 mm); dissolution of talus agrees with the analytical value to the printed digit; the slope of the cone with rf_iso = 1 is within 1 % of the critical slope along the axes and the diagonals |
+| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, dissolution of talus, and collapse of a cone (f_rockfall, rf_iso) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 4.4 mm); dissolution of talus agrees with the analytical value to the printed digit; the slope of the cone with rf_iso = 1 is within 1 % of the critical slope along the axes and the diagonals |
 | [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | agrees with the analytical solutions with a uniform and a distributed (fn_wthr) rate to round-off, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
 | [test/dissol](../../../test/dissol/en/README.md) | limestone dissolution (water sources 1 to 5, sinks, lateral dissolution, residue, cap, soluble fraction) | ground elevation of 10 configurations agrees with the analytical values to the rounding of the single-precision output (relative 1.2e-6 in configuration E, where the ponding depth changes); a restart continues byte-identically |
 | [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution to the rounding of the single-precision output, quasi-steady cover 4.0e-4, hump of abrasion 1.3e-4, solid, mobile layer and cumulative incision in a closed box agree with the ledgers to the printed digits, steady slope under uplift within 2.2 % of the quasi-analytic solution (within 1.5 % with a supply at the valley head) with the sediment budget closing to the printed digits, τ_b of steep uniform flow 1.0000 to 1.0001 times the balance |
@@ -1550,6 +1552,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-18 | The default way of measuring the free-face height of rockfall becomes the one independent of the slope aspect (default of `rf_iso` 0 → 1; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with rockfall (`f_rockfall`). Before, a slope descending diagonally read √2 times higher, and rockfall stopped on the diagonals at 1/√2 of the slope on the axes (a conical hill collapsed into a square pyramid; on the cones of test/rockfall the final diagonal slope goes from 0.705 to 1.000 times the critical slope). Diagonal edges collapse less (on the standard plateau of test/rockfall the volume moved by rockfall goes from 546.47 to 527.47 m³) | `rf_iso = 0` | §176 |
 | 2026-12-17 | The runoff in the water source `dissol_src = 5` of limestone dissolution (recharge to the rock + runoff on bare rock) is the rain minus the infiltration, as in `dissol_src = 3` (§7) | Runs with `dissol_src = 5`, in cells whose soil is thinner than `dissol_sdsurf` (bare rock). Before, the runoff was the rain minus the recharge to the rock, which overestimated the runoff where the recharge was smaller than the infiltration and underestimated it where it was larger (in configuration J of test/dissol, a dissolved thickness of 5.2e-4 m where it is 4.6e-4 m). Runs with `dissol_src` 1 to 4 do not change | | §86.9 |
 | 2026-12-05 | The erosion depth of dry-slope erosion (`f_splash`) is capped again by the soil depth at the time it is applied (cells whose soil a slope failure or debris flow reduced in the same update; §6) | Runs that combine `f_splash` with `f_debris` (including `f_slide`). Before, erosion could cut below the bedrock surface, leaving cells with negative soil depth and negative groundwater storage (in configuration l of test/splashslide, 31 cells with negative soil depth, the lowest −4.8 mm; now 0. The discharge out of the system goes from 35.72 to 8.22 m³) | | §48.9 |
 | 2026-12-05 | The availability of fines in the ledger of fines in the bed (`f_bedfines`) is $`f = \min(1,\ s_f/\min(L_a, s_d))`$ (the exchange layer is capped at the soil depth; [ledger of fines in the bed in the chapter](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines)) | Runs with `f_bedfines`, in cells whose soil is thinner than the exchange-layer thickness $`L_a`$ (thin soil on a non-erodible base, deposits on soil of depth 0). Before, $`s_f/L_a`$ made the availability for erosion and entrainment smaller than the composition, and fines stayed behind (in the feed run of test/bedfines, the fines deposited on the columns of soil depth 0 reached 3.58 mm even at the outlet column; now 0.8–3.4 μm). Cells whose soil is at least $`L_a`$ do not change | | §84.20 |

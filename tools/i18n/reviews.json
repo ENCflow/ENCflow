@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0318e73a3128a7a75f6ed86256387c2290109de6ad2a54ac928b78e041904157",
-      "target_sha256": "63c1b34f40651906c5e2529825b71d89155e5b50c05bcc48c4e0fa5a33c62d9f",
-      "reviewer": "Claude (Claude Code session; the rf_iso additions were written in the Japanese master and mirrored to English in the same session; the changed paragraphs, table rows and counts were compared line by line between the two files; no other text changed)",
+      "source_sha256": "22ea95f8c97a7a96a54160ff649682885b33569835752df9ef9b03a643cb01b0",
+      "target_sha256": "17550d05b46ad1e53ef46aaa33a55a2b19d2bd8ccf4bea3e125a230969f02075",
+      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "10f19d26f505a9a35c22f208ef1a9e9097b3b3e00f0ab5d9c458393e58d9c7e1",
-      "target_sha256": "1bf13860c24c574fa73f41eb103fdb418e8e13b95d7eb56a2ee044f106bfc0bb",
-      "reviewer": "Claude (Claude Code session; the rf_iso additions were written in the Japanese master and mirrored to English in the same session; the changed paragraphs, table rows and counts were compared line by line between the two files; no other text changed)",
+      "source_sha256": "1243c2873f5c758533f6a94241bf02b9c368bfb8be6fcebd8751ce6299112553",
+      "target_sha256": "88e42928d944e6cba8d3262017248b90c3fdd247e59d6205501cde1a6ecba529",
+      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -761,9 +761,9 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "b851be7e02e7851e423b6cecbd85d0450d2fb25d2b33b4e448fa76162e1f84e5",
-      "target_sha256": "aa84fc07810eb447536b4593ce324b402d946eb3b722c292527162e6666a192c",
-      "reviewer": "Claude (assistant): compared the new rf_iso entry line by line with the Japanese master; values, identifiers and comment-out state unchanged",
+      "source_sha256": "8daa2f5876ad95dc2fe4c3002a3418ba961cb636274fe0be5787f5fe8cbb7d62",
+      "target_sha256": "7b3c75097f32936f1349d1e77b40d57a4cda4ce6409e19f12926f3b9c3257a55",
+      "reviewer": "Claude (assistant): compared the changed rf_rc and rf_iso entries line by line with the Japanese master; values, identifiers and comment-out state (!rf_iso = 0 in both) match",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -5468,20 +5468,20 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "eb2fd0014600c2f6ae9e8be5e617d694379ba14f62d880a4f19427d28ede1ffc",
-      "target_sha256": "b47b6e004811ebf7f69b8f2b21ece99fa633758ca2d9cc28b2dc2f0c29bd3ed1",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "b8eb2fd8410dede4ea4e76d857b0c8280eeb061d7b7e88937774b714f1c2395c",
+      "target_sha256": "bdb6ef12b8a189589556a3f0c3536416f085cfd407b5dd5bc3108047f98743d6",
+      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/bedmix/figs/result_checks.webp",
       "target": "test/bedmix/en/figs/result_checks.webp",
-      "source_sha256": "f527ccc6c79e6a750d3cfc6753ce8183ce003280aaea721c0d52e138fffbc91d",
-      "target_sha256": "a4a7d51f391938d480206c5f01bcdb61f89cb023d50f3661f6e65e3b4ce24dcb",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "dc572f36ce79eaf34e4dc94156f5b456dcfcbc57ec06e58bc50a50ec4a63ef70",
+      "target_sha256": "0b43c2d78788fc0b5d238942f9428e8fe2c8fd47ec7e5d0f40193e6e7016741a",
+      "reviewer": "Claude (assistant): redrawn by the same Fig.py from the same results with the en argument; viewed both versions; numbers and panel contents match the Japanese figure and the README text",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/bedmix/figs/result_theory.webp",
@@ -5612,20 +5612,20 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "95859b6c10c974c281c5c21c7fcbb211ea2168db034f2522b5a8fea03a725154",
-      "target_sha256": "a3b773e417e70bd769eaea1799e5f1c3e50dc695f5855288a93aeb75173e4f5c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1085029213c2b5b2fbf62e38ad9f571cb2d34f00412c3420afd73c61eace69ae",
+      "target_sha256": "67427f688d0752e4d4ba89b2273eec6596bcb74ad28cd36ced83e2c0ae20ebb2",
+      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/berode/figs/result.webp",
       "target": "test/berode/en/figs/result.webp",
-      "source_sha256": "4214e4133250f53037ce1f0153442ecf787eac4fdd97df4ce3dac7e14947a3bc",
-      "target_sha256": "29160260e49a81b6ffd6f149d6a3878ab022ef4565a71d6a01077fb26862965c",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a63f9728203f71e2bd8efc9c5504af4a5bbcd8fb4b8522b24d47bd0366b5727c",
+      "target_sha256": "ce94b43eb07a53960243973af447947099e022fd950d48a52396d055f2952a10",
+      "reviewer": "Claude (assistant): redrawn by the same Fig.py from the same results with the en argument; viewed both versions; numbers and panel contents match the Japanese figure and the README text",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/berode/figs/setup.webp",
@@ -8096,9 +8096,9 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "875b03306813eb7038a34edbe89b3d41e750473908728749bead6ad33177244a",
-      "target_sha256": "14cb36d2809c0355e2638fe3bc5372e7fd76b6dd5b29cb90651f053eb2e159e9",
-      "reviewer": "Claude (assistant): compared the new cone sections (setup, theory, criteria, results, limitations, run, related documents) line by line with the Japanese master; numbers, symbols, formulas, table rows and links match; run time measured (31.8 s, written as about 30 s)",
+      "source_sha256": "dfe6a8eafd529757b0f5a56e762771825771e1feb9d32d9db046cb84e17a7683",
+      "target_sha256": "919134cfbb4111ece8b733972c91c63766ce1a6ffdcfa3438263f5777ce63a63",
+      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -8114,11 +8114,11 @@
     {
       "source": "test/rockfall/figs/rockfall.webp",
       "target": "test/rockfall/en/figs/rockfall.webp",
-      "source_sha256": "6301af445996c0c6933e258dad1007cab26eeec63ad17ad7625afc0e8b35d097",
-      "target_sha256": "3e74d9a24ac7d9a9c11f45645b4950521902e7d54998d2f7b5c0123d979f6fd7",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "80a09d483bd8041a9a439ac892db485a9f14d326dc3a11b864e59c643db405ac",
+      "target_sha256": "2e7187684fb186ed697dc61801c930e20cacba2ffd4e83aae59782ea5487d11c",
+      "reviewer": "Claude (assistant): redrawn by the same Fig.py from the same results with the en argument; viewed both versions; numbers and panel contents match the Japanese figure and the README text",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/rockfall/figs/setup.webp",

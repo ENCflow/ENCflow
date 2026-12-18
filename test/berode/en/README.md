@@ -13,7 +13,7 @@ fixation (`f_fixation`) and the shielding by slump blocks (the bank mode of `f_r
 
 Doubling K_b makes the volume lost from the banks 1.996 times larger (the criterion is 2 ± 2 %). With fixation also
 acting on the banks, they are hardly eroded (1.3e-4 times kb1), and with the toe covered by slump-block talus the bank
-erosion is 0.006 times that without shielding.
+erosion is 0.004 times that without shielding.
 
 **Contents**
 
@@ -221,8 +221,8 @@ the channel).
 
 | Configuration | Σ(z − z₀) (m³) | Co-moving difference (m) | Rockfall ledger R (m³) | Bank-erosion ledger B (m³) | Final talus Σht (m³) | Result |
 |---|---:|---:|---:|---:|---:|---|
-| slump | −3.6e-13 | 1.8e-15 | 30.447 | 0.00149 | 20.717 | pass (6, 7, 8) |
-| slump0 | +2.9e-13 | 1.8e-15 | 30.301 | 0.26594 | 20.570 | pass (6; control of 7) |
+| slump | −1.7e-13 | 1.8e-15 | 30.290 | 0.00096 | 20.634 | pass (6, 7, 8) |
+| slump0 | +2.7e-14 | 1.8e-15 | 30.122 | 0.26654 | 20.467 | pass (6; control of 7) |
 
 - All 120 bank cells next to the channel are eroded and the banks away from it do not move at all. The lowering is
   largest near the initial step in the water surface (x = 31.5 m; −5.96 mm for kb1) and smallest at the ends of the
@@ -232,14 +232,14 @@ the channel).
   ratio is slightly below 2.
 - The ground of fix0 does not differ from kb1 by a single bit. The bank loss of fix1 is 5e-5 m³: the banks are eroded
   only in the first few steps, while their $`a`$ is still small.
-- In slump and slump0 the 2 m banks exceed H_c = 1.5 m and collapse at once; the bank rows move by −0.254 m on
-  average and the toe rows by +0.251 m. After the collapse the step is 1.47–1.50 m high, matching H_c (Figure 2 (c)).
+- In slump and slump0 the 2 m banks exceed H_c = 1.5 m and collapse at once; the bank rows move by −0.252 m on
+  average and the toe rows by +0.250 m. After the collapse the step is 1.48–1.50 m high, matching H_c (Figure 2 (c)).
 - Talus lies only in the toe rows, 0.10–0.25 m thick after 60 s. It is thinnest near the initial step
-  (x = 31–33 m), where the flow is fastest. Of the 30.45 m³ that collapsed, outflows such as bed load have carried away
-  9.73 m³ (criterion 8: 20.717 < 30.447).
+  (x = 31–33 m), where the flow is fastest. Of the 30.29 m³ that collapsed, outflows such as bed load have carried away
+  9.66 m³ (criterion 8: 20.634 < 30.290).
 - With shielding (slump), the talus at the toe stays at or above h_cover = 0.1 m along the whole reach (minimum
-  0.100 m), and the bank faces are fully shielded. The bank-erosion ledger is 0.0056 times that without shielding
-  (limit of criterion 7: 0.1). The bank erosion of slump0 without shielding (0.266 m³) is smaller than that of kb1
+  0.100 m), and the bank faces are fully shielded. The bank-erosion ledger is 0.0036 times that without shielding
+  (limit of criterion 7: 0.1). The bank erosion of slump0 without shielding (0.267 m³) is smaller than that of kb1
   without collapse (0.366 m³).
 - The minimum talus of slump only just reaches h_cover; with a slightly stronger flow the shielding would become
   partial. The test does not judge the amount of bank erosion under partial shielding.

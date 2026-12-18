@@ -228,8 +228,8 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 | 8e | 1.9e-6 mm (change of Dm 0.762 mm) | 1e-5 mm |
 | 8f | 5.7e-14, 3.5e-15 m³, the exchange 0.4796095138 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
 | 8g | $`\Delta F_1`$ 0.0074, $`\Delta z`$ 1.1e-4 m, suspended inflow 0.4265 m³, residuals 5.0e-13, −5.8e-16 m³ | 0.02, 1e-3 m |
-| 9a, 9c, 9e | 7.8e-14, 8.4e-15, 7.8e-15 m (change 4.59, 4.59, 6.00 m) | 1e-10 m |
-| 9b, 9d, 9f | residuals 5.5e-12, 8.2e-14, 4.0e-13 m³; 8 mm fraction of the talus 0.598, generation 147.311176 m³ = bedrock lowering (ratio error 2.2e-11), into the sea cells 9.001, 21.822, 72.139 m³ | 1e-10 m³ |
+| 9a, 9c, 9e | 8.9e-14, 1.4e-14, 1.4e-14 m (change 4.56, 4.56, 6.00 m) | 1e-10 m |
+| 9b, 9d, 9f | residuals 3.6e-12, 8.7e-13, 2.6e-13 m³; 8 mm fraction of the talus 0.599, generation 145.328723 m³ = bedrock lowering (ratio error 7.7e-11), into the sea cells 8.610, 20.933, 69.807 m³ | 1e-10 m³ |
 | 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
 | 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 3.2e-13 | 1e-6 m, 1e-6 |
 | 2c, 2d | 0.5000 → 0.4573 → 0.4137 → … (monotonic); rates 0.04934 and 0.04946 1/s (−0.24 %) | 3 % |
@@ -253,9 +253,9 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   tpfix differ by only 7e-5 (relative). Whether the path that takes D84 from the composition follows the formula is not
   checked in shallow flow, where the factor departs from 1 (the partition itself in shallow flow is checked in
   [test/taupart](../../taupart/en/README.md)).
-- **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (5.5e-12 to 4.4e-11 m³) are larger
+- **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (3.6e-12 to 4.4e-11 m³) are larger
   than on the channel (3.6e-14 to 1.3e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
-  the channel (66 to 121 m³); relative to the stock they are 4.5e-16 to 1.1e-14 in every configuration (values from the
+  the channel (66 to 121 m³); relative to the stock they are 3.0e-16 to 1.1e-14 in every configuration (values from the
   results).
 - **The class supply limiter acts often**: the mixed-size configurations on the types with 4 soil-free columns at the
   downstream end (std, deep, bank) print "class supply limiter" 20,826 to 356,934 times at the end (excluding the restart

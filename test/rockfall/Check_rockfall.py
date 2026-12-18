@@ -2,20 +2,26 @@
 # rockfall 検定(developer.md §48.7)
 #   save/state.dat から z, sd を、result/Ht9998.txt から崖錐の厚さを読み、
 #     (1) 土砂体積保存: |Σ(z − z0)| < TOL_SUM
-#     (2) 終端の最大高さ差(軸 4 方向・対角 4 方向)<= H_c + TOL_H(崩落で自由面が限界以下)
+#     (2) 終端の最大高さ差(軸 4 方向・対角 4 方向。対角の段差は √2 で割る)<= H_c + TOL_H(崩落で
+#         自由面が限界以下)
 #     (3) 崖錐の収支: 全セルで ht >= (z − z0)^+ − TOL_HT(正味の堆積は崖錐)、Σht > 0
 #     (4) 共動更新恒等: max|(sd − sd0) − (z − z0)| < TOL_SD
 #   使い方: Check_rockfall.py <savedir> [<resdir>] [rc=<窓の半径 m>] [sea=<Screen ログ>] [face=1]
-#                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>]
+#                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>] [iso=0]
+#     (2) は既定で向きによらない測り方(rf_iso = 1。developer.md §176)で測る: 隣接版はエッジの段差を
+#     エッジの長さの比(対角 √2)で割り、窓版は窓(半幅 ⌈rc⌉ セル)のセル m への落差に min(1, rc/d_m)
+#     を掛けた最大。iso=0 は以前の版の既定の測り方(rf_iso = 0。隣接セルの段差、半幅 nint(rc) セルの
+#     正方形の窓の最低点との落差)で測る
 #     bed=<savedir>(基岩版 rf_bedrock = 1。sd0 = 0)は (4) を (4') max|sd − ht| < TOL_HT(落下物
 #     だけが sd = 崖錐)に置き換え、(8) z が基準(sd0 = 20 m の param.txt の save)と一致(既定の
-#     ビルド OPT = strict では 0、-Ofast のビルド OPT = fast では式形の違いによる縮約で最終桁 2e-15 が
+#     ビルド OPT = strict では 0、-Ofast のビルド OPT = fast では式形の違いによる縮約で最終桁 3e-15 が
 #     出るので TOL_Z = 1e-12 を許す)、を加える
 #     sea を与えると海セル版: (1) は「陸の体積減少 = 台帳 vsea(海へ排出)」、
 #     (5) 海セルの z は不変、を検定する(zinit_sea.txt / sw_sea.txt を使う)
-#     rc を与えると (2) は「安息角より急なエッジを持つセルの、窓(半幅 nint(rc) セルの正方形)内の
-#     最低点との落差 <= H_c + TOL_H」(窓版 rf_rc の規則)に置き換える
-#     face=1(rc と併用)は支え方式(rf_fface): (2) の対象を「上に H_c より高い段がないセル」
+#     rc を与えると (2) は「安息角より急なエッジを持つセルの、窓で測った自由面の高さ <= H_c + TOL_H」
+#     (窓版 rf_rc の規則)に置き換える
+#     face=1(rc と併用)は支え方式(rf_fface): (2) の対象を「上に H_c × エッジの長さの比(iso=0 では
+#     H_c)より高い段がないセル」
 #     (始まりうる柱)に限り、(6) 岩盤の面が残る(ht = 0 の供給側で安息角より急な段差がある)
 #     を加える
 #     uc=<Screen ログ>(face・rc と併用。hc で H_c を与える)は張り出し版(rf_uc): (1) は「Σ(z − z0) =
@@ -56,14 +62,17 @@ def read_rle_array(f, ntot):
 
 
 RES = "result"
-RC = 0
+RC = 0.0
+ISO = True
 SEA = ""
 FACE = False
 UC = ""
 BED = ""
 for a in sys.argv[2:]:
     if a.startswith("rc="):
-        RC = int(round(float(a[3:])))
+        RC = float(a[3:])
+    elif a == "iso=0":
+        ISO = False
     elif a.startswith("sea="):
         SEA = a[4:]
     elif a == "face=1":
@@ -78,6 +87,9 @@ for a in sys.argv[2:]:
         RES = a
 import math
 TANPHI = math.tan(math.radians(35.0))
+# 窓の半幅(セル。Δx = 1 m): 向きによらない窓は切り上げ、rf_iso = 0 の窓は四捨五入(m_geomorph_rockfall の
+# init と同じ。Fortran の nint に合わせて 0.5 は切り上げる)
+NW = (max(1, math.ceil(RC - 1.0e-6)) if ISO else max(1, int(math.floor(RC + 0.5)))) if RC > 0 else 0
 z0 = [[float(v) for v in line.split()] for line in open("zinit_sea.txt" if SEA else "zinit.txt")]
 sw = [[int(v) for v in line.split()] for line in open("sw_sea.txt")] if SEA else [[0] * NX for _ in range(NY)]
 with open(sys.argv[1] + "/state.dat", "rb") as f:
@@ -100,12 +112,13 @@ if SEA:
     sea_change = max(abs(dz[j][i]) for j in range(NY) for i in range(NX) if sw[j][i] == 1)
 hmax = 0.0
 if RC == 0:
+    # 隣接版: エッジの段差(iso はエッジの長さの比で割る = 限界 H_c × 長さの比と比べる)
     for j in range(NY):
         for i in range(NX):
             for di, dj in ((1, 0), (0, 1), (1, 1), (-1, 1)):
                 ii, jj = i + di, j + dj
                 if 0 <= ii < NX and 0 <= jj < NY:
-                    hmax = max(hmax, abs(z[jj][ii] - z[j][i]))
+                    hmax = max(hmax, abs(z[jj][ii] - z[j][i]) / (math.hypot(di, dj) if ISO else 1.0))
 else:
     for j in range(NY):
         for i in range(NX):
@@ -119,18 +132,28 @@ else:
             if not steep:
                 continue
             if FACE:
-                # 支え方式: 上に H_c より高い段がある(埋もれた棚の)セルは始まらないので対象外
+                # 支え方式: 上に H_c(iso はエッジの長さの比を掛ける)より高い段がある(埋もれた棚の)セルは
+                # 始まらないので対象外
                 top = True
                 for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
                     ii, jj = i + di, j + dj
                     if 0 <= ii < NX and 0 <= jj < NY:
-                        if z[jj][ii] - z[j][i] > HC:
+                        if z[jj][ii] - z[j][i] > HC * (math.hypot(di, dj) if ISO else 1.0):
                             top = False
                 if not top:
                     continue
-            zm = min(z[jj][ii] for jj in range(max(0, j - RC), min(NY, j + RC + 1))
-                     for ii in range(max(0, i - RC), min(NX, i + RC + 1)))
-            hmax = max(hmax, z[j][i] - zm)
+            if ISO:
+                # 向きによらない窓: 窓のセル m への落差 × min(1, rc/d_m) の最大
+                hw = 0.0
+                for jj in range(max(0, j - NW), min(NY, j + NW + 1)):
+                    for ii in range(max(0, i - NW), min(NX, i + NW + 1)):
+                        if ii != i or jj != j:
+                            hw = max(hw, (z[j][i] - z[jj][ii]) * min(1.0, RC / math.hypot(ii - i, jj - j)))
+                hmax = max(hmax, hw)
+            else:
+                zm = min(z[jj][ii] for jj in range(max(0, j - NW), min(NY, j + NW + 1))
+                         for ii in range(max(0, i - NW), min(NX, i + NW + 1)))
+                hmax = max(hmax, z[j][i] - zm)
 zmax = max(max(r) for r in z)
 ident = max(abs((sd[j * NX + i] - SD0) - dz[j][i]) for j in range(NY) for i in range(NX))
 htdef = min(ht[j][i] - max(dz[j][i], 0.0) for j in range(NY) for i in range(NX))
@@ -149,7 +172,9 @@ ok7 = (nund > 0 and ncap < ncap0) if UC else True
 ok5 = (sea_change == 0.0) if SEA else True
 TOL_H2 = TOL_H if RC == 0 else 1.0e-2   # 窓版は安息角超過を上限にした緩和で収束が遅く、残差 5e-3 程度を許す
 if SEA:
-    TOL_H2 = 5.0e-2                      # 海セル版は海が吸い込み続けて静止しない(準定常)ので 0.05 m を許す
+    # 海セル版は海に面した段が崖錐に支えられず緩和が遅い。60 s の残差は 4.0e-3 m(iso=0 は 2.6e-2 m)で、
+    # どちらも 240 s で 1e-4 m 以下に収まる。iso は 1e-2 m、iso=0 は 5e-2 m を許す
+    TOL_H2 = 1.0e-2 if ISO else 5.0e-2
 ok2 = hmax <= HC + TOL_H2
 # (6) 支え方式: 岩盤の面(ht = 0 の供給側で安息角より急な段差)が残る
 smax = 0.0
@@ -183,7 +208,8 @@ elif SEA:
     print("(5) 海セル不変 : max|z - z0| (sea) = %.3e m : %s" % (sea_change, "PASS" if ok5 else "FAIL"))
 else:
     print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (2 * RC + 1, 2 * RC + 1, RC, "頂の " if FACE else "")) if RC else "", hmax, TOL_H2, HC, "PASS" if ok2 else "FAIL", ZTOP, zmax))
+MEAS = "向きによらない" if ISO else "rf_iso = 0 の"
+print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(%s窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (MEAS, 2 * NW + 1, 2 * NW + 1, NW, "頂の" if FACE else "")) if RC else "(%s隣接版)" % MEAS, hmax, TOL_H2, HC + TOL_H2, "PASS" if ok2 else "FAIL", ZTOP, zmax))
 print("(3) 崖錐の収支 : min(ht - (z-z0)^+) = %.2e m, Σht = %.2f, Σ(z-z0)^+ = %.2f m*cell : %s"
       % (htdef, sum_ht, sum_dep, "PASS" if ok3 else "FAIL"))
 if BED:
