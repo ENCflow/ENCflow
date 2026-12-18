@@ -442,6 +442,7 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 | [test/frost](../../test/frost/README.md) | 凍土の浸透抑制 | 解析値に全 14 桁一致 |
 | [test/gwbed](../../test/gwbed/README.md) | 河床交換能の律速・遮断・置き換えと漏水係数形 | 堤内地の 1 ステップ損失が S_grnd に全 14 桁一致、得水の増分が解析値。漏水係数形の水頭差の比が相対 2e-10、鉛直の漸化式に相対 4e-13 |
 | [test/gwbank](../../test/gwbank/README.md) | 洪水による河岸貯留 | 河床の抵抗なし・半透水性の河岸の解析解に、貯留の最大値の 0.2 %・0.6 %、地下水位 0.7 mm・2.3 mm 以内 |
+| [test/lake](../../test/lake/README.md) | 湖水位の地下水頭強制(dam_gw)でつないだ湖の間の浸出 | Dupuit の定常解に浸出量 0.9450 m³/s(解 0.94500 m³/s)、地下水頭 6.6×10⁻⁷ m 以内。閉じた系の全水量の変化 9.8×10⁻¹⁵ m(平均の水深) |
 | [examples/sewer_hybrid](../../examples/sewer_hybrid/) | 幹線 + 枝管網の換算 | セル別 sy マップの実演 |
 | [examples/qanat](../../examples/qanat/) | 管路層 + 層 2 + 井戸揚水 | 横坑の集水・導水・出口湧出、揚水井による湧出の減少 |
 | [examples/coastal_compound_flood](../../examples/coastal_compound_flood/) | 管路層(枝管網 + 幹線 + ポンプ井)+ 海域吐口 + Green-Ampt + 機場 | 潮位で吐口が閉じる沿岸の町の浸水。水収支の閉合、時間刻み・疑似スロット・格子への感度 |

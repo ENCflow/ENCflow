@@ -45,6 +45,7 @@ in Part I of the user's guide.
 | [Effect of paddy-field dams](#uc-paddy) | [Paddy-field storage](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
 | [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
 | [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
+| [Lake-aquifer exchange and groundwater levels around lakes](#uc-lake-aquifer) | [Structures](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) + [Groundwater](gwflow.md) | [test/lake](../../../test/lake/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
 | [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
@@ -98,6 +99,15 @@ in Part I of the user's guide.
 - Where the river water itself goes can be traced with a water-quality substance (layer 1 only). A change of the water table travels
   far, but river water enters only near the bank. How far river water reaches and the composition of the returning water depend on
   the grid ([river_bank_storage](../../../examples/river_bank_storage/en/README.md)).
+
+<a id="uc-lake-aquifer"></a>**Lake-aquifer exchange and groundwater levels around lakes**
+- Give dam_gw = 1 to a lake whose surface is painted with fn_dam_map, and join it to the lateral groundwater flow
+  (f_gwlateral = 1). The groundwater head of the surface cells is set to the lake level, and the exchange appears in the Qgw
+  column of the lake record. A storage lake gives and takes that water from its storage; a level-held lake only records it.
+- The groundwater head is capped at the ground surface, and the pressure of the lake depth is not represented (beneath a lake
+  bed below the water surface the head is the bed elevation). There is no flow within a lake, and each lake has one level. At
+  the start of a run, the water that sets the head beneath a lake to the lake level moves at once
+  ([test/lake](../../../test/lake/en/README.md)).
 
 <a id="uc-water-balance"></a>**Catchment water balance and groundwater recharge**
 - In a long run with evapotranspiration, follow the S_surf, S_grnd and S_total columns. The S columns are the domain-mean

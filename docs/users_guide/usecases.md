@@ -40,6 +40,7 @@
 | [田んぼダムの効果](#uc-paddy) | [水田貯留](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
+| [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
 | [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
@@ -85,6 +86,12 @@
   河岸の水が抜けるので、平衡の状態を保存して初めの状態にする([中断と再開](restart.md)の f_state_restore = 2)。
 - 川の水そのものの行き先は水質の物質で追える(層 1 のみ)。地下水位の変化は遠くまで伝わるが、川の水が入るのは河岸の近くだけ。
   川の水の届く範囲と戻る水の組成は格子に依存する([river_bank_storage](../../examples/river_bank_storage/README.md))。
+
+<a id="uc-lake-aquifer"></a>**湖と帯水層の交換・湖岸の地下水位**
+- 湖沼の湖面(fn_dam_map で塗る)に dam_gw = 1 を付け、地下水の側方流(f_gwlateral = 1)とつなぐ。湖面のセルの地下水頭を湖の
+  水位にそろえ、交換量は湖の記録の Qgw に出る。貯留の湖ではその水が湖の貯水量から出入りし、水位固定の湖では記録だけをする。
+- 地下水頭は地表で頭打ちになり、湖の水深の分の圧力は表さない(水面より低い湖底の下の地下水頭は湖底の高さ)。湖の中の流れは
+  なく、水位は湖ごとに 1 つ。計算の初めに、湖の下の地下水頭を湖の水位にそろえる水が一度に動く([test/lake](../../test/lake/README.md))。
 
 <a id="uc-water-balance"></a>**流域水収支・地下水涵養量**
 - 蒸発散を含む長期の計算で、S_surf・S_grnd・S_total の列を追う。S の列は領域平均の貯留高(m)で、差分が正味の収支。

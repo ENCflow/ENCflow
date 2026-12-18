@@ -356,20 +356,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "896e1d9bec2298f20e84df25c29c0978adda6769b24508826a3e769aa84d89a8",
-      "target_sha256": "20517a930a2c69ee2a7dd3f1c75620373a792a29de18a3f90dfc5e7905de2c79",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3aa944d18f333f6ed5f9997344cc1b2fdf62c4d40699616058d43a8100d7e054",
+      "target_sha256": "8ae64591bbe656ee813fdd2bc52922436431136bb01085e936c5226f85359add",
+      "reviewer": "Claude (Claude Code session; test/lake bullet added to the verification list of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "ef0803f871b36d899eef63460e421d1d59a6a670c8271e17dea1dc39115f875e",
-      "target_sha256": "4217fcd31a0972fa959d122435149770ca46644c6c8b27580c3bd2fb26f10896",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "409a803dac468049a7b5620bc4da53c71ebf79d36535b146e325d4a649ebbd5f",
+      "target_sha256": "5bc3b39a98ecf0fd1a2d25881b2ee42ef41dc359a25f157aed6797ca89ff9401",
+      "reviewer": "Claude (Claude Code session; test/lake row added to the verification table of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -500,11 +500,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "9f2ca8a457344ee3be18af05411020f399789b3ca5e069c228d3d7fb58ccf378",
-      "target_sha256": "3a8c2a81f38256d66a2cabd306a1a627685ce3c6f1fd8d8e231d08d02c23c868",
-      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "6faece9fe9dbe5fa04ba39f2ef200e7afa11760e87eccf506f590712255bbe15",
+      "target_sha256": "a6b38b564fc08a51ad0827456e38257567d26a6f97fe09b5cde4db457da0d416",
+      "reviewer": "Claude (Claude Code session; test/lake bullet added to the verification list of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "1793d6e1342f9266211e1dc62575d50590861ade1ca48889473cc213a656f45c",
-      "target_sha256": "62411123202ff876ab954d1cb6b46a669e2b514f1bc0341947f3cae69ad09865",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "7f222927b9514398fcc063eb28cfd86d889469b42d29c84b9b7a502a445f4912",
+      "target_sha256": "40dc2745ec1b45ba146de46127bf772b08164462443eb53f779dbe04d078b2db",
+      "reviewer": "Claude (Claude Code session; test/lake bullet added to the verification list of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/swflow.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fbecfa1727ed52342b5849442d49a543afd412cbaf45535254fffc2453f824b8",
-      "target_sha256": "f9459fc1e0b90e2d62d76156e7a20f6d9f442b1fd5d40569e1a2b65c22c9bc62",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d17842b2cc913fa1bf279a0b820aa785fb285138e6454ec3acf8235e73bcba62",
+      "target_sha256": "268ce3656150ed9e3851917930179b9b455c332fe8ecd99991b33dc76406847a",
+      "reviewer": "Claude (Claude Code session; lake-aquifer exchange row and its key points added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -5270,11 +5270,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "fa89ce86ce589e54d0123bb6f838d9b3c3a4652ade9a644eb99518f77b032869",
-      "target_sha256": "f517da7caa341c073c245c3140bbc9d23f01d5cba83bc60cb25ae614f9db61c1",
-      "reviewer": "Claude (Claude Code session; titype = 3 checks of handoff 1g added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "99094da5795210b2f79247b1bb90d68e07508639072d0ff9f9c32a7e64a628b9",
+      "target_sha256": "8f5a3578b9b969396038050402b8dde0b720a8ce04921d488f70d431469ab3ce",
+      "reviewer": "Claude (Claude Code session; test/lake row added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/avalanche/README.md",
@@ -7435,6 +7435,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/lake/README.md",
+      "target": "test/lake/en/README.md",
+      "source_sha256": "a3e862eb3571acee0e6c618cb098417c15c6e1fc24799dbc1c87ec06202b1361",
+      "target_sha256": "c2deffeaa5ca5ccb448d9c94b73644ae9f986f881e1c870a1b609d6004fd33e6",
+      "reviewer": "Claude (Claude Code session; new English mirror written from the Japanese master and compared with it sentence by sentence: same values, file names, anchors, formulas and figure paths, text translated, users-guide terms such as level-held lake and release cell followed)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "test/lake/figs/chain.svg",
+      "target": "test/lake/en/figs/chain.svg",
+      "source_sha256": "829a5fdff3293ce2b2164d019bf25c550708f8287f7d77cf2c382a2194899ae5",
+      "target_sha256": "00f4735fad0f96b880cb442e57d62ae67986c88af629faac0e1793f0a970a75f",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "test/lake/figs/closed.svg",
+      "target": "test/lake/en/figs/closed.svg",
+      "source_sha256": "63bdcc8b6a0ae2da44fd06e4eb8d041adfdab551ed52ffa5d7e9f8011da9bd16",
+      "target_sha256": "f5c8e88210d5a69010dac26a554b241599f1b8e3178dca435e27c0bbf9228071",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "test/lake/figs/setup.webp",
+      "target": "test/lake/en/figs/setup.webp",
+      "source_sha256": "3e2438381a44c0e8bd2c84b21087691bc0cf223d520b5b11d1792055cb436b04",
+      "target_sha256": "5514252cfb32dd51b350b079e7b2265d30106aaf8db5253809f5a7ffdecc9d05",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/lava/README.md",
