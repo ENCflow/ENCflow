@@ -13,7 +13,8 @@ module m_main
                          m_boundary_dam_set_target, m_boundary_dam_cell
   use m_state, only : t_state, m_state_init, m_state_dispose, m_state_updatetime, m_state_calcstat, m_state_printstate
   use m_record, only : t_record, m_record_init, m_record_dispose, m_record_probe, m_record_flux, m_record_summary
-  use m_geomorph, only : t_geomorph, m_geomorph_init, m_geomorph_calc, m_geomorph_dispose
+  use m_geomorph, only : t_geomorph, m_geomorph_init, m_geomorph_calc, m_geomorph_dispose, &
+                         m_geomorph_dissol_gwcheck
   use m_gwflow, only : t_gwflow, m_gwflow_init, m_gwflow_check_meteo, &
                        m_gwflow_calc, m_gwflow_dispose, m_gwflow_can_replace_hg
   use m_evap, only : t_evap, m_evap_init, m_evap_calc, m_evap_record, m_evap_dispose
@@ -325,6 +326,14 @@ subroutine init_instance(fn_param, align)
                                             ! 湖水位の地下水頭強制(dam_gw)の前提検査
                                             ! (boundary init は gwflow より先に走るため、
                                             ! ここで検査する。§22 第3弾)
+    call m_geomorph_dissol_gwcheck(gm, associated(gw%calc), &
+                                   gw%c_enabled .and. gw%cond%leak_layer > 0, &
+                                   gw%c_enabled .and. gw%cond%surf)
+                                            ! 溶食(f_dissol)の水量の記録の書き手の検査:
+                                            ! 浸透量は鉛直モデル(gw%calc の束縛)、岩への
+                                            ! 涵養は管路層の層間交換、吸込穴流入は管路層の
+                                            ! 枡が書く(geomorph init は gwflow より先に
+                                            ! 走るため、ここで検査する。§177.5)
     call m_evap_init(ev, p, g, b, s, mt)    ! evap を初期化(fn_evap 指定時のみ有効。
                                             ! ダム湛水面積の登録に boundary、基準標高に
                                             ! state の z を使うため両者より後に)

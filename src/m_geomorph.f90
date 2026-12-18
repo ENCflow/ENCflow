@@ -74,6 +74,7 @@ module m_geomorph
   public :: m_geomorph_init
   public :: m_geomorph_calc
   public :: m_geomorph_dispose
+  public :: m_geomorph_dissol_gwcheck  ! 溶食の水量の書き手の検査(m_main が gwflow init の後に呼ぶ。§177.5)
 
   ! 8近傍の規約(m_swflow_enc と同一。din/djn=近傍、die/dje/ke/sign_e=
   ! エッジ成分の格納位置と向き。k=1..4 が所有成分、k=5..8 は近傍の所有)
@@ -918,6 +919,10 @@ module m_geomorph
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
     end subroutine
+    module subroutine m_geomorph_dissol_gwcheck(gm, infil_ok, recharge_ok, inlet_ok)
+      type(t_geomorph), intent(in) :: gm
+      logical, intent(in) :: infil_ok, recharge_ok, inlet_ok
+    end subroutine
     module subroutine dispose_fines(gm, p, g, s)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
@@ -1534,7 +1539,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   ! 河床の細粒分の帳簿(suspend・setup_sd の後。s%sf の確保・初期値・restore まで)
   if (gm%f_bedfines > 0) call init_fines(gm, p, g, s, list)
   ! 波浪による沿岸漂砂(fn_wave の有無で有効化。fluvial の後 = 通過幅・単位ベクトル・
-  ! dzmax・供給量制限を共有する。§84.15)
+  ! 供給量制限を共有する。dzmax の頭打ちは掛けない。§84.15・§177.4)
   if (len_trim(p%fn_wave) > 0) then
     block
       type(t_list_wave) :: wlist

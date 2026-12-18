@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "6113d5090512ed06c6d45475af3d6824fb3fda41b178545c60f4853b435a458f",
-      "target_sha256": "1686a47fbfa501124af93737a6ada6406bca5f53bfff0b04c0c623d31577f83c",
-      "reviewer": "Claude (Claude Code session; compared the restructured second half section by section: subsections, tables, split paragraphs, shortened cells and the new examples table)",
+      "source_sha256": "5e1045c0254a7e97c43b5f531965d0975f0a09c8566811a7626c7e4c732e1b58",
+      "target_sha256": "d9bec236cd6db1012f5e02b4519ae8298c11d6e83f92602e030c86c8c3d02b3e",
+      "reviewer": "Claude (Claude Code session; compared the rewritten minimal-input paragraph of limestone dissolution: start-up stop and warning)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -6503,11 +6503,11 @@
     {
       "source": "test/dissol/README.md",
       "target": "test/dissol/en/README.md",
-      "source_sha256": "c36470c7968f2aa74cc59ade4ea3437a8980c8939e4facef757f67fc81c0d71f",
-      "target_sha256": "6b439f09b099eed20d5ebf2b609a515401758b1dcc90335a381c7719b94090ef",
-      "reviewer": "Claude (Claude Code session; compared every configuration J addition (setup rows, configuration table, theory paragraph and formula, criteria, results row, bullets, limitation, run notes, files and related documents) with the Japanese master)",
+      "source_sha256": "44fd0a49e050b27eff1e7dd8800f1b0103119f104e514b5d617132cb13a66958",
+      "target_sha256": "938b964a1379318ca8cccfded97578ecd32a690905e4591f4d88745f7ac193cf",
+      "reviewer": "Claude (Claude Code session; compared criterion 4 (start-up stops), its results, limits, run and file rows)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/dissol/figs/result.webp",
