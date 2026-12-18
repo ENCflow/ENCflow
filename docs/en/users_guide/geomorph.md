@@ -1180,11 +1180,12 @@ coastal wave field chapter; the formulas and the basis of the coefficients are i
 It cannot be used together with the longshore transport of fn_wave
 (`f_wave_longshore = 1`; the run stops at the start so that the same transport is
 not counted twice), nor with debris flow (`f_debris`), bedrock incision (`f_rockinc`),
-mixed grain sizes (`f_bedmix`), the resistance partition `f_taupart = 2` or the step cap
-`fluv_stepcap = 1` (the run stops at the start. For bedrock incision, whether the availability
+mixed grain sizes (`f_bedmix`), the resistance partition `f_taupart = 2`, the step cap
+`fluv_stepcap = 1` or the 8-direction distribution of the bed load `fluv_route = 1` (the run stops at the start. For bedrock incision, whether the availability
 of a thin alluvial layer applies to the wave-stirred bed load is not decided yet; mixed sizes
 do not carry the wave stirring per class; f_taupart = 2 has no partition for the combined
-wave-current shear; fluv_stepcap = 1 has no step-cap path for the wave-driven bed load).
+wave-current shear; fluv_stepcap = 1 has no step-cap path for the wave-driven bed load, and
+fluv_route = 1 has no path that distributes the wave-driven bed load along the water edge fluxes).
 
 The phase-averaged wave field stops before the shoreline, so the swash-zone transport
 that piles up the sand of the shallows above the shoreline (to the height the swash

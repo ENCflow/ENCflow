@@ -255,7 +255,6 @@ MATH_LIST_PENDING = {
     "docs/users_guide/driftwood_models.md", "docs/en/users_guide/driftwood_models.md",
     "docs/users_guide/lavaflow.md", "docs/en/users_guide/lavaflow.md",
     "docs/users_guide/massflow.md", "docs/en/users_guide/massflow.md",
-    "docs/users_guide/wavefield_models.md", "docs/en/users_guide/wavefield_models.md",
 }
 ANY_FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
 # ユーザーガイドの本文の日付(developer.md §35.36): 調べるページ(目次と、章・解説のページ。日英)と、日付を置く節の見出し
