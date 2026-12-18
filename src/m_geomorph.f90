@@ -1282,11 +1282,10 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   if (len_trim(p%fn_geomorph) == 0) then
     ! 土砂系の危険度出力は地形変化モジュールが前提(§28.9)
     if (p%f_out_hs > 0 .or. p%f_out_dmax > 0 .or. p%f_out_dmaxt > 0) then
-      call par_stop("list_sysparam: f_out_hs/f_out_dmax は土砂プロセス" &
-                    // "(fn_geomorph の f_suspend または f_debris)が必要です")
+      call par_stop("list_sysparam: f_out_hs/f_out_dmax requires fn_geomorph with f_suspend or f_debris")
     end if
     if (p%f_out_fs > 0) then
-      call par_stop("list_sysparam: f_out_fs は fn_geomorph の f_slide が必要です")
+      call par_stop("list_sysparam: f_out_fs requires fn_geomorph with f_slide")
     end if
     if (p%f_out_bmix > 0) then
       call par_stop("list_sysparam: f_out_bmix requires the mixed-size bed (f_bedmix=1 in fn_geomorph)")
@@ -1413,7 +1412,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     end if
     if (gm%f_bedslide > 0) then
       call par_stop("list_geomorph: f_rockinc cannot be combined with f_bedslide yet " &
-                    // "(moving bed layer; docs/mountain_stream_plan.md §6.1)")
+                    // "(moving bed layer; see docs/mountain_stream_plan.md sec.6.1)")
     end if
     if (g%width_active) then
       call par_stop("list_geomorph: f_rockinc does not support the subgrid channel width (fn_width) yet " &
@@ -1637,7 +1636,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     ! 浮遊砂(f_suspend)は粒径階 1 と結合する(段 2。§122)。斜面浸食と細粒分の帳簿はまだ止める
     if (gm%f_wash > 0 .or. gm%f_bedfines > 0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with f_wash or f_bedfines yet " &
-                    // "(docs/mixed_sediment_plan.md §3.7)")
+                    // "(see docs/mixed_sediment_plan.md sec.3.7)")
     end if
     if (list%wet_lw > 0.0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with wet_lw yet (the spread pickup " &
@@ -1647,7 +1646,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     ! 運んで併用する(段 2c-1。§139)。動く底層と乾式侵食はまだ止める
     if (gm%f_bedslide > 0 .or. gm%f_splash > 0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with f_bedslide or f_splash yet " &
-                    // "(docs/mixed_sediment_plan.md §3.7)")
+                    // "(see docs/mixed_sediment_plan.md sec.3.7)")
     end if
     if (gm%f_debris > 0 .and. len_trim(p%fn_nest) > 0) then
       call par_stop("list_geomorph: f_bedmix=1 with f_debris=1 is not supported with nesting (fn_nest) yet " &

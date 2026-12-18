@@ -190,7 +190,7 @@ subroutine m_driftwood_init(dw, p, g, b, s)
   if (dlog <= 0.0) call par_stop("list_driftwood: dw_dlog must be > 0")
   sg = dw_param("dw_sglog", list%dw_sglog, 0.5, "")
   if (sg <= 0.0 .or. sg >= 1.0) then
-    call par_stop("list_driftwood: dw_sglog must be in (0,1) — the module assumes " &
+    call par_stop("list_driftwood: dw_sglog must be in (0,1); the module assumes " &
                   //"floatable wood (sinking logs are out of scope)")
   end if
   ! 喫水(浮遊限界水深)は円柱の浮力平衡の厳密解(m_driftwood_draft。§50.4)

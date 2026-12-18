@@ -310,7 +310,7 @@ subroutine m_glacier_init(gl, p, g, s, mt)
       ! 設定の警告(全ランク同じ内容なので rank 0 だけが出す)
       if (is_root) call par_warn("glacier: gl_lc = " // rtoa(gl%lc) // " m is shorter than twice " &
                                  // "the grid spacing (" // rtoa(2.0 * max(g%dx, g%dy)) // " m); " &
-                                 // "grid-scale concentration of erosion may remain (developer.md §45.4)")
+                                 // "grid-scale concentration of erosion may remain (see developer.md sec.45.4)")
     end if
   end if
 
