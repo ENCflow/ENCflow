@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0c3dd902f8f8aafd681699c5dbe222ef351822049d9af1340f148a5dd3a79914",
-      "target_sha256": "20175ed11b6de435b6cd2859d53096ebc2a8f9113df8a9252f56fb20ad3acc90",
-      "reviewer": "Claude (Claude Code session; three parameter-table rows corrected in both files (fluv_dzmax per edge and update, the wash_kr/wash_kf default pair, the dissol_src 4 stop where the conduit head is above the soil head) and compared row by row; no other text changed)",
+      "source_sha256": "60ab886481b2737d2435f6456a6cdf96fa96644a0a19648e21522840ee2262d8",
+      "target_sha256": "b68a2c7162df1028c94e190cea18efdc297615cb3302153e4da7dbe3624fea2c",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -410,11 +410,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "ae6f0609a8fb1164d80306cb60a83b23d502a7d7a76cd813f4d234b8ea5253fb",
-      "target_sha256": "abaab367e70e211155a58bb3be3236db8aa94807d78da8f71c305ecb82453cdf",
-      "reviewer": "Claude (Claude Code session; compared the rewritten f_dbed = 1 paragraph of section 3 (equation, relation to Takahashi et al. 2001, three reasons, the 0.03 source and simplifications) and the new row of the section 8 table line by line, with values and links)",
+      "source_sha256": "defde5fccd857bd54e70d5437e0d0b7f951746a5e858206f6a53f1d6c3a1b7fa",
+      "target_sha256": "59a9504742cc838a54e0e6ba1d1d8b3c45591d9222a4dd5ced5f79fa937074ce",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -761,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "b6ddc386a1082c1e9e0c52ff4968e4294ae1d2f6eb2babc8d0f90cb457d01ccc",
-      "target_sha256": "a4770730f680418aa50eec37338a39fb77d29b323adcbf266416604d8eaeb84a",
-      "reviewer": "Updated by the main session for the fines availability min(1, sf/min(L_a, sd)) (developer.md 84.20); ja/en compared line by line",
+      "source_sha256": "b2e8445b6e1859fb58890cd716f8cb3d76a0b8aff2ea0da770af4ff6fde26d20",
+      "target_sha256": "a2dfee73eafe128332d1f2a85e1075c604602333d9b12ff14849908c9648a3d9",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -6413,11 +6413,11 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "31e88c82e8a094473f825ede471e10e559f4bfc1e6f751305f83e112964123b0",
-      "target_sha256": "76a40ed883c3e33ae7ed5e90e467853f7c6a2d5b7e638f9a72e2ae811b7437f1",
-      "reviewer": "Claude (Claude Code session; compared the new configuration 11, the f_dbed = 1 regime rule and equation, the result table rows, the limits and the Takahashi et al. 2001 reference line by line)",
+      "source_sha256": "4b071d8e6eafc5f8b77357656c3d9f738a5a2db5379473662490eae6ba5d6f60",
+      "target_sha256": "6ffdb7eb5cd89523596c183662b7f008b29ab66f8328c057c1e4f9a4608723b9",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/debris/figs/eq.webp",

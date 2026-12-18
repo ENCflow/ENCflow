@@ -84,13 +84,14 @@ $`g_e`$ is the effective gravity $`g\cos^2\theta`$ on steep slopes
 ([ENC grid](encgrid.md) §5).
 The expressions in the table are in the form of the horizontal velocity
 $`|\mathbf{V}|`$ and the vertical depth $`h_t`$, and are used as they are with
-`f_gravity_correction` = 0 and 1. With the default 2, factors that re-evaluate the
+`f_gravity_correction` = 0 and 1. With the default 2 (and the experimental 3), factors that re-evaluate the
 resistance with the slope-parallel speed $`|\mathbf{V}_s| = r|\mathbf{V}|`$ and the
 bed-normal thickness $`h_t\cos\theta`$ are applied: $`1/(r\cos\theta)`$ for the yield
 (1 for flow in the direction of steepest descent), $`r/\cos^3\theta`$ for the terms
 proportional to the square of the velocity (the turbulent term of Voellmy, the
-laminar law of Egashira, the stony type of Takahashi–Nakagawa) and
-$`r/\cos^2\theta`$ for the bedload-like collective flow. Uniform flow with Voellmy
+laminar law of Egashira, the stony type of Takahashi–Nakagawa), and for the bedload-like collective flow
+$`r/\cos^2\theta`$ with the first-power form (the default `db_immexp` = 1; below) and $`r/\cos^3\theta`$ with
+the second-power form (`db_immexp` = 2). Uniform flow with Voellmy
 then follows $`V_s^2 = \xi\,h_t\cos\theta\,(\sin\theta - \mu\cos\theta)`$ as in RAMMS,
 so μ and ξ calibrated with RAMMS can be used as they are
 ([steep-slope gravity correction](steep_slope.md) §2.3, developer.md §101 (in
@@ -100,9 +101,9 @@ Japanese), verified by [test/dbslope](../../../test/dbslope/en/README.md)).
 |---:|---|---|---|
 | 0 | Manning only | — | — |
 | 1 | Coulomb + Manning | $`a_y = g_e\tan\phi\,\dfrac{sC}{1+sC}`$ (basal friction of the submerged solid weight; Manning kept) | db_phi |
-| 2 | Egashira constitutive law[^egashira93] | $`a_y = g_e\tan\phi\,\dfrac{sC}{1+sC}\left(\dfrac{C}{C_*}\right)^{1/5}`$, velocity term $`\dfrac{f_b\,\lvert\mathbf{V}\rvert^2}{(1+sC)\,h_t}`$ | db_d50, db_erest |
+| 2 | Egashira constitutive law[^egashira93] | $`a_y = g_e\tan\phi\,\dfrac{sC}{1+sC}\left(\dfrac{C}{C_*}\right)^{1/5}`$, velocity term $`\dfrac{f_b\,\lvert\mathbf{V}\rvert^2}{(1+sC)\,h_t}`$ | db_phi, db_d50, db_erest |
 | 3 | Takahashi–Nakagawa stony type[^tn91] | $`a_y = g_e\cdot 0.45\,\dfrac{sC}{1+sC}`$, dilatant term $`4\left(\dfrac{1-C}{C}\right)^{2/3}\left(\dfrac{d_L}{h_t}\right)^2\dfrac{\lvert\mathbf{V}\rvert^2}{(1+sC)h_t}`$ | db_d50 |
-| 4 | Voellmy[^voellmy55] | $`a_y = g_e\,\mu + \dfrac{g_e\,\lvert\mathbf{V}\rvert^2}{\xi\,h_t}`$ | db_mu, db_xi |
+| 4 | Voellmy[^voellmy55] | $`a_y = g_e\,\mu`$, turbulent term $`\dfrac{g_e\,\lvert\mathbf{V}\rvert^2}{\xi\,h_t}`$ (in place of the Manning law) | db_mu, db_xi |
 | 5 | constant yield stress | $`a_y = \dfrac{\tau_y}{\rho_m h_t}`$ + Manning | db_tauy |
 
 The resistance coefficient of the Egashira law is
@@ -148,9 +149,9 @@ The Voellmy law was made for snow avalanches and is used in the same μ–ξ
 form by the avalanche model RAMMS[^christen10] and the volcanic-flow
 models Titan2D[^pitman03] and VolcFlow[^kelfoun05]. Driving and resistance
 are both accelerations, so the density cancels and the same law serves
-snow, rock debris and pyroclastic material. The defaults μ = 0.2 and
-ξ = 1000 m/s² are the middle of the RAMMS avalanche range (0.15–0.3 /
-1000–3000); rock avalanches use smaller values, μ 0.05–0.15 and ξ 200–500,
+snow, rock debris and pyroclastic material. The default μ = 0.2 is in the
+middle of the usual RAMMS avalanche range 0.15–0.3, and ξ = 1000 m/s² is at the lower end of the usual
+range 1000–3000; rock avalanches use smaller values, μ 0.05–0.15 and ξ 200–500,
 and the default yield stress 10 kPa is at the low end of the VolcFlow
 pyroclastic-flow applications 5–50 kPa (values by type are in the
 [recommended values](geomorph.md#recommended-values-by-pattern)).
@@ -167,7 +168,8 @@ direction of the drive and is 1 on a uniform slope). It is verified by
 [test/dbonset](../../../test/dbonset/en/README.md) (on a uniform slope
 the threshold and the speed and direction of sliding agree with the
 analytical solution of a rigid sliding block within 0.4%, regardless of
-the slope direction 0°, 22.5° or 45° and of eight or four neighbours).
+the slope direction 0°, 22.5° or 45° and of eight or four neighbours; only the configurations with the
+gravity correction 0 and 1, so the yield factor that the default 2 applies in the test of rest is not checked).
 Because the yield term is put in semi-implicitly, the onset of motion from
 rest is delayed in proportion to the time step (on a slope 1.1 times the
 yield slope, the speed after 2 seconds is 0.80 times the analytical value
@@ -193,9 +195,10 @@ a_c = \frac{\mathbf{u}^{\mathsf T}\mathbf{H}\mathbf{u}}{\sqrt{1 + |\nabla z|^2}}
 ```
 
 $`\mathbf{H}`$ is the Hessian of $`z`$ (3×3 central differences) and $`a_c`$
-the product of the normal curvature of the surface along the flow and the
-surface speed. Concave terrain decelerates, convex terrain reduces the
-friction, and a flow that would lift off gets zero friction. It is the
+the product $`V_s^2\kappa_n`$ of the normal curvature $`\kappa_n`$ of the surface along the flow and the
+square of the surface speed. Concave terrain decelerates, convex terrain reduces the
+friction, and where the flow would lift off the ground the yield term (Coulomb friction) becomes 0 (the
+resistance proportional to the square of the velocity remains). It is the
 curvature term that Fischer et al. put into RAMMS[^fischer12]; turn it on
 when comparing with μ–ξ values calibrated in RAMMS. Verification:
 [test/curvature](../../../test/curvature/en/README.md) (comparison with the
@@ -331,7 +334,10 @@ $`\theta`$ is the bed slope along the flow and $`\theta_e`$ the equilibrium
 slope of the concentration $`C`$ (its inverse is the stony-type
 $`C_\infty`$; the direction and speed of the exchange of f_dbed = 1 and 2 are compared in the figure of §1). In each cell $`\theta`$ is a one-sided difference to the
 downstream neighbour in the flow direction (a central difference cannot see a
-two-cell undulation; developer.md §89.24, in Japanese).
+two-cell undulation; developer.md §89.24, in Japanese). $`E`$ is the rate at which
+solids are taken into the flow ($`\Delta h_s = E\,\Delta t`$), and the bed is lowered at
+$`E/C_* = |\mathbf{V}|\tan(\theta - \theta_e)`$ (the $`E`$ of f_dbed = 4 and 5 below is the rate of bed
+lowering, a different meaning).
 
 **f_dbed = 3: Takahashi–Nakagawa (1991).** Single grain size, saturated
 bed: erosion $`\delta_e\,\dfrac{C_\infty - C}{C_* - C_\infty}\,\dfrac{q_T}{d_L}`$,
@@ -340,7 +346,7 @@ $`\delta_d\left(1 - \dfrac{|\mathbf{V}|}{p\,v_c}\right)^4\dfrac{C_\infty - C}{C_
 ($`q_T = |\mathbf{V}| h_t`$, $`p = 1/3`$, critical speed $`v_c`$ from eq. (15)
 of the paper)[^tn91]. While the speed exceeds $`p\,v_c`$ the flow does not
 deposit and runs on by inertia, then deposits as a fan at the slope break.
-`db_d50` ($`d_L`$) is required. $`\theta`$ is the slope of the flow surface in the direction of the
+`db_d50` ($`d_L`$; default 0.05 m) is used. $`\theta`$ is the slope of the flow surface in the direction of the
 velocity vector (a one-sided difference to the downstream neighbour in the flow direction, as for $`\theta`$ of
 f_dbed = 2; developer.md §89.28, in Japanese), and the equilibrium concentration $`C_\infty`$ uses the stony-type formula at all
 slopes (f_dbimm = 1 below changes this).
@@ -384,7 +390,7 @@ saturated cells keep the saturated-bed formula.
   of calibration values. Eroding an unsaturated bed also releases less pore water (`f_dbwet`; the flow
   becomes denser than over a saturated bed).
 - Verified by configuration 9 of [test/debris](../../../test/debris/en/README.md) (the eroded amount
-  agrees with the value of the formula within round-off; the relative difference is 2e-8 or less).
+  agrees with the value of the formula within round-off; the relative difference is 1.2e-8 or less).
 
 **Bedload-like collective flow on gentle slopes (f_dbimm = 1).** On slopes too gentle to sustain a
 debris flow, the flow becomes a bedload-like collective flow (immature debris flow) in which the
@@ -493,8 +499,8 @@ remedies.
 3. Use f_dbed = 5. The entrainment rate is proportional to the flow depth, so thin flow takes up almost
    nothing.
 
-In the same computation the avalanche is 2.7, 2.7 and 2.7 times the release with `db_hent` = 0.3 m, and
-2.3, 2.5 and 2.5 times with f_dbed = 5 ($`E_r`$ = 0.01 /m), for `dd` = 1, 0.1 and 0.01 mm; it no longer
+In the same computation the avalanche is 2.5, 2.5 and 2.5 times the release with `db_hent` = 0.3 m, and
+2.3, 2.4 and 2.4 times with f_dbed = 5 ($`E_r`$ = 0.01 /m), for `dd` = 1, 0.1 and 0.01 mm; it no longer
 depends on `dd`.
 
 **Momentum of the entrained mass (f_dbmom).** By default (`f_dbmom = 0`) what is taken up joins the flow at
@@ -527,11 +533,16 @@ published formula).
 
 **Entrainment of pore water (f_dbwet = 1).** Erosion ($`\Delta z < 0`$) adds
 $`h \mathrel{+}= \lambda\,s_b|\Delta z|`$ and deposition removes
-$`h \mathrel{-}= \lambda\,s_b\Delta z`$ ($`s_b`$ = `db_satbed`, saturation of
-the deposit). This corresponds to the source term of the total-volume
-continuity equation of Takahashi–Nakagawa[^tn91] and is the first-order
-effect that gives a net bulking in erosion-dominated channels. It is
-exclusive with the groundwater computation.
+$`h \mathrel{-}= \lambda\,s_b\Delta z`$ ($`\lambda = 1 - C_*`$, $`s_b`$ = `db_satbed`, saturation of
+the deposit; the water removed on deposition is limited to the surface water, and the shortfall is
+deposited unsaturated). This is the water side of the source term $`i\{C_* + (1 - C_*)s_b\}`$ of the
+continuity equation of the total volume of Takahashi, Nakagawa and Yamashiki (eq. (5)[^tny91]) and is the
+first-order effect that gives a net bulking in erosion-dominated channels. The original applies $`s_b`$ to
+erosion only and treats the deposited layer as saturated; ENCflow always takes the saturation of the bed to be
+$`s_b`$ and applies it on deposition too (its own simplification, so that repeated deposition and erosion
+neither create nor lose water). To let the saturation of the bed vary in space and time, use `f_dbwet = 2`
+(below) with the groundwater computation. It cannot be combined with the groundwater computation (the pore
+water released by erosion would also be counted by the groundwater computation).
 
 **Pore water with the groundwater computation (f_dbwet = 2).** With the
 groundwater computation (`fn_gwflow`) the pore water of the bed is held as
@@ -588,7 +599,10 @@ properties as seen from the debris-flow side.
   bed, of the kind that generates a debris flow, does not pick up particles selectively by size but strips
   all the particles over some depth[^tnh90] (the source term of the continuity equation of the coarse
   particles has the same form[^tny91]). The ground elevation, the soil thickness and the total solids of the
-  flow agree with the single-size computation when all the classes are given the same grain size.
+  flow agree with the single-size computation within round-off when all the classes are given the same grain
+  size and the composition is uniform (with a composition that varies in space they agree with the first-order
+  upwind `f_scalar_scheme = 1`, and differ by about 0.3 % of the bed change with MUSCL;
+  [test/dbmix](../../../test/dbmix/en/README.md)).
 - **The debris-flow formulas stay single-size**: the grain size used in the equilibrium concentration, the
   resistance law and the rates of erosion and deposition is the single value `db_d50`, and it does not
   change when the composition of the flow changes. Three roles that the original model[^tny91] gives to the
@@ -688,7 +702,7 @@ properties as seen from the debris-flow side.
     the dam built by a debris flow, the overflow concentrates in a notch 10 m wide on the crest and the flow
     depth reaches 40 cm around the start of overtopping, so for the same 1, 5 and 40 cm dam `f_dbsel = 2` delays
     the start of the breach by only 2.5 minutes and leaves the peak unchanged (340 and 341 m³/s). After the
-    breach the breach channel is kept even with the debris-flow laws left on (6.42 → 6.45 m in an hour). Whether
+    breach the breach channel is kept even with the debris-flow laws left on (the height of the breach stays at 6.4 m from 300 to 360 minutes). Whether
     the selector delays a breach is decided by comparing the overflow depth with the size of the coarsest class.
     In the example compared with a flume experiment,
     [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md), the erosion by clear water no longer
@@ -770,8 +784,9 @@ shallow-landslide analyses and $`c'`$ = 0 is on the safe side.
 
 **Options of the slope-stability test.** The formula above assumes slope-parallel seepage and the
 failure of the whole soil layer. For slopes under a lake, steps, the bed under a flowing mixture and
-thick deposits, the following options change the treatment (all are off by default, which keeps the
-formula above; developer.md §28.19).
+thick deposits, the following options change the treatment (apart from `f_slide_noflow`, all are off by default,
+which keeps the formula above; `f_slide_noflow` defaults to 1 when the slope-stability test is used;
+developer.md §28.19 and §136).
 
 - **Seepage force from the total-head gradient (`f_slide_seep = 1`).**
 
@@ -807,7 +822,9 @@ formula above; developer.md §28.19).
     direction of the steepest slope, and its component normal to the slope is not included.
 - **Only failures caused by pore pressure (`f_slide_wet = 1`).** Cells in which $`F_s < 1`$ even
   without pore pressure ($`h_w = 0`$) are not fluidised. Places that are geometrically unstable, such
-  as steps and steep faces, are left to the angle-of-repose avalanching (`f_repose`). With the default
+  as steps and steep faces, collapse when the angle-of-repose avalanching (`f_repose`) is enabled (the
+  avalanching judges the height difference edge by edge, so a cell that is unstable by the steepest slope but
+  exceeds the angle of repose along no edge can stay without fluidising or collapsing; developer.md §144.5). With the default
   (0), a cell next to the step made by a whole-layer failure fails even when dry, and failures can
   cascade. The output of $`F_s`$ does not change.
 - **No test under a dense mixture (`f_slide_noflow`; the default is 1 when the stability test is
@@ -830,15 +847,17 @@ formula above; developer.md §28.19).
     count the area of failures by the cells without soil, this option governs the result.
   - 1 judges by the thickness of the sediment on the cell, not by the concentration alone, because with
     the concentration alone a film only a few centimetres thick keeps the unstable layer under it from
-    being judged (on the failure slope of the [natural-dam example](../../../examples/debris_dam/en/README.md),
-    with the concentration alone 13,000 m³ of the 150,000 m³ of colluvium stays under the film). 2 is a
+    being judged (in a computation that judged by the concentration alone on the failure slope of the
+    [natural-dam example](../../../examples/debris_dam/en/README.md), 13,000 m³ of the 150,000 m³ of colluvium
+    stayed unjudged under a film a few centimetres thick; developer.md §28.24). 2 is a
     retired value; specifying it stops the run (use 1; differences from earlier versions in §8).
 - **Upper limit of the judged and fluidised depth (`slide_dmax`).** With a value above 0, only the
   top $`d = \min(s_d, d_{\max})`$ is judged and fluidised. The saturated thickness within it is
   $`\max(0,\ h_w - (s_d - d))`$ (the saturated zone is read as building up from the bottom of the
   soil layer). The default (0) is the whole layer. This avoids a thick deposit failing down to the
-  bedrock at once. The remaining layer is judged again at the next update, so it fails from the top
-  in turn while it stays saturated (see the second note below).
+  bedrock at once. The remaining layer is judged again once the fluidised sediment has flowed away (once the sediment
+  on the cell falls below half of $`d`$; at the next update with `f_slide_noflow = 0`), so it fails from the
+  top in turn while it stays saturated (see the second note below).
   - **Do not make it large relative to the grid spacing.** Fluidising one cell to a depth
     $`d_{\max}`$ leaves a step of gradient $`d_{\max}/\Delta x`$ towards its neighbours. A saturated
     neighbouring cell fails when this step and the gradient of the total head $`J`$ give
@@ -852,8 +871,9 @@ formula above; developer.md §28.19).
     deposited sediment, 0.6 also made the deposit fluidise again and again and lowered the dam (case g5 on
     the 5 m grid of the [natural-dam example](../../../examples/debris_dam/en/README.md)). 0.3 did
     not propagate. About 0.3 times the grid spacing is a practical upper limit. Even at 0.3, however, the
-    breach on the 5 m grid took a different form from the 10 m grid (the breach split into two channels
-    along the valley walls, and the peak was 0.78 times that of the 10 m grid). For a dam whose overflow
+    breach on the 5 m grid did not match the 10 m grid, and the peak was 0.78 times that of the 10 m grid
+    (on both grids the breach becomes grooves along the foot of the valley walls; developer.md §130.16 and
+    §141.2, in Japanese). For a dam whose overflow
     concentrates in a notch 10 m wide, the floor and walls of the breach on the 5 m grid were fluidised and
     blocked the breach; the blockage lasted a total of 7–30 minutes depending on slight differences in the
     inflow, and the peaks scattered over 1.1–1.4 times that of the 10 m grid. Read breach values against
@@ -864,7 +884,8 @@ formula above; developer.md §28.19).
     $`d_{\max}`$ = 1.5 m). The failure also takes place in two stages, the lower layer failing after
     the upper one has flowed away, and less sediment reaches the main river. With $`d_{\max}`$ = 1.5 m
     on the failure slope of the natural-dam example, the dam is 7.8 m high instead of 13.4 m (more
-    sediment stays at the foot of the slope and in the tributary valley). When a soil layer on a slope
+    sediment is redeposited at the foot of the slope: the sediment left on the slope goes from 1,000 to
+    18,000 m³, and the deposit in the main river from 75,000 to 60,000 m³). When a soil layer on a slope
     is to fail under heavy rain, make $`d_{\max}`$ at least the soil depth.
   - **When it has to be shallower than the layer, keep `f_slide_noflow` at its default 1.** For a
     thick layer that saturates from its base on a fine grid (where the condition above forces
@@ -872,7 +893,7 @@ formula above; developer.md §28.19).
     and left only a thin film, so the lower layer fails as well (the 18,000 m³ that stay on the slope
     in the example are sediment redeposited at the foot of the slope). With `f_slide_noflow = 0` the
     whole layer also fails, but the deposited sediment is fluidised again and again (in `noflow0` of the
-    example, with $`d_{\max}`$ equal to the soil depth, 116,000 m³ is still moving 17 minutes after the
+    example, with $`d_{\max}`$ equal to the soil depth, 116,000 m³ is still moving 17.5 minutes after the
     failure and no dam forms). On the 5 m grid with the same settings, the lower layer also failed and the
     dam was 6.5 m high (developer.md §130.16, in Japanese; 7.8 m with the same settings on the 10 m grid;
     with $`d_{\max}`$ equal to the soil depth of 3 m, 13.4 m on the 10 m grid, while on the 5 m grid
@@ -917,12 +938,17 @@ V = \sqrt{\xi\,h_b\,s_y}\ (s_y > 0)
 ```
 
 $`\Phi`$ is the driving head ($`z`$ when dry; under a flat water surface
-its gradient is $`(1-r)\nabla z`$), $`S_c`$ its steepest-descent slope over
-the eight neighbours and $`b`$ the buoyancy factor through the submergence
+its gradient is $`(1-r)\nabla z`$), $`S_c`$ the largest of its slopes to
+the eight neighbours (D8) and $`b`$ the buoyancy factor through the submergence
 ratio $`w`$ (buoyancy reduces the driving force and the friction at the
-same time). The speed is the inertialess Voellmy uniform-flow solution
-(the same $`\tan`$ form as law 4 of §2); $`0 < s_y < \varepsilon_S`$
-(`bs_eps_s`) is linearised and $`s_y \le 0`$ means rest. The flux is
+same time). On a slope whose steepest direction lies between the eight directions, $`S_c`$ comes out up to
+7.6 % too small (unlike the D∞ steepest slope of §3; test/bedslide covers only 0° and 45°). The speed is the
+inertialess Voellmy uniform-flow solution; $`0 < s_y < \varepsilon_S`$
+(`bs_eps_s`) is linearised and $`s_y \le 0`$ means rest. The formula is written with the horizontal
+gradient and the vertical thickness (the form of law 4 of §2 with `f_gravity_correction` = 0 and 1), and
+`f_gravity_correction` does not act on the layer. The speed is $`1/\cos^2\theta`$ times that of law 4 with
+the default 2 (the slope-parallel form; 1.16 times at a gradient of 0.4), so μ and ξ calibrated with RAMMS
+cannot be used as they are (developer.md §101, in Japanese). The flux is
 distributed to the edges as
 
 ```math
@@ -933,7 +959,8 @@ q_k = h_b\,V\,\frac{\Delta\Phi_k/\Delta s_k}{S_c}\,L_k
 `bs_diagratio` = 0 gives four neighbours). Deciding the speed once from the
 cell slope avoids the distortion in which the lower slope of the diagonal
 edges acts on the yield. The layer advances in sub-cycles inside the
-hydraulic time step according to its stability condition (`bs_cfl`), and a
+update interval of the landform change (every step by default) according to its stability condition
+(`bs_cfl`), and a
 cell whose $`V < v_{stop}`$ persists for `bs_tstop` seconds has its $`h_b`$
 set to zero and is fixed in the topography (irreversible, since the mass is
 already in $`z`$).
@@ -946,12 +973,11 @@ has dropped to the terminal speed of the layer; `f_bsplunge = 1` uses the
 still-water depth for the test.
 
 **Defaults.** $`\rho_s`$ = 2000 kg/m³ (saturated soil mass and rock
-debris; $`r = 0.5`$), μ = 0.15, ξ = 500 m/s² (calibration values of the
-inertialess layer used by every configuration of
-[examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) and
-[test/bedslide](../../../test/bedslide/en/README.md)), $`v_{stop}`$ = 0.05 m/s.
-They are named separately from the μ, ξ of the mixture because the
-calibration differs with and without inertia. Without inertia the layer
+debris; $`r = 0.5`$), μ = 0.15, ξ = 500 m/s² (the values used by every case of
+[examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) and by configurations 3
+and 4 of [test/bedslide](../../../test/bedslide/en/README.md); not calibrated against experiments or real
+events), $`v_{stop}`$ = 0.05 m/s. They are separate parameters from the μ, ξ of the mixture because the
+presence of inertia and the form of the formula differ. Without inertia the layer
 moves at its terminal speed from the start, so the near-field wave is
 biased high for a submarine release and low for a fast entry from land
 (mitigated by the hand-over path with `f_bsvplunge = 1`).
@@ -965,9 +991,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_dbres | 1 | resistance law (§2) | **method** 1: Coulomb + Manning (no empirical constant) |
 | db_phi | 35° | internal friction angle $`\phi`$ | **literature value** representative of gravelly debris (tanφ ≈ 0.7)[^takahashi07] |
 | db_d50 | 0.05 m | grain size (laws 2, 3; E-D 3) | **customary value** representative $`d_L`$ of stony flows (cm to dm) |
-| db_erest | 0.85 | restitution coefficient $`e`$ (law 2) | **literature value** customary value of the Egashira family[^egashira93] |
+| db_erest | 0.85 | restitution coefficient $`e`$ (law 2) | **customary value** the value of computations of the Egashira family (a value set by the material; the literature gives no default) |
 | db_cmin | 0.02 | lower concentration of the granular laws | **literature value** mud-flow rule of Takahashi–Nakagawa[^tn91] |
-| db_mu / db_xi | 0.2 / 1000 m/s² | Voellmy μ, ξ (law 4) | **literature value** middle of the RAMMS avalanche range[^christen10]; smaller for rock debris |
+| db_mu / db_xi | 0.2 / 1000 m/s² | Voellmy μ, ξ (law 4) | **literature value** within the usual RAMMS avalanche ranges, μ mid-range and ξ at the lower end[^christen10]; smaller for rock debris |
 | db_tauy | 10 kPa | constant yield stress (law 5) | **literature value** low end of the VolcFlow pyroclastic applications[^kelfoun05] |
 | f_dbcurv | 0 | curvature term (§2) | **method** Fischer et al.[^fischer12]; 1 when comparing with RAMMS calibrations |
 | f_dbed | 1 | erosion/deposition law (§3) | **method** 1: Takahashi relaxation, 2: Egashira–Ashida, 3: Takahashi–Nakagawa, 4: velocity-proportional, 5: Hungr's law, 0: none |
@@ -980,12 +1006,12 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_dbunsat / db_kunsat | 0 / 0.01 | erosion formula for an unsaturated bed / its constant K (§3; f_dbed = 3) | **method** eq. (10) of the original paper[^tn91]. **literature** K is the value applied to Horadani |
 | f_dbimm / db_deltdi | 0 / 0.1 | equilibrium concentration 6.7 c∞² and deposition formula of the bedload-like collective flow on gentle slopes / deposition coefficient δ'd (§3; f_dbed = 3) | **method** eq. (12) of [^tny91] and eq. (28) of [^tn91]. **literature** δ'd is the value applied to Horadani |
 | f_dbsel / db_seltan | 0 / 0.03 | limits the erosion by the debris-flow law to the movable size classes / flow-surface slope that separates the flow regimes ("Coupling with mixed grain sizes" in §3; f_dbed = 3 and f_bedmix = 1) | **method** 1: as printed in eq. (21) of [^tinis00] and eq. (26) of [^tnsk01], 2: the form that matches the bulk erosion velocity stated in the text of the same papers (the recommended form). **literature** 0.03 is the boundary between the bedload-like collective flow and bed load in [^tnsk01]. Using the shear stress and hiding function of the bed load for the bed-load regime is ENCflow's own choice |
-| f_dbwet / db_satbed | 0 / 1.0 | pore-water entrainment / deposit saturation (1: entrainment, 2: with the groundwater computation, 3: 2 + retained water) | **method** 1 is the total-volume continuity of Takahashi–Nakagawa[^tn91]. 2 exchanges pore water between the surface water and subsurface storage, and 3 adds the exchange of the retained water λ − sy0 (both own) |
+| f_dbwet / db_satbed | 0 / 1.0 | pore-water entrainment / deposit saturation (1: entrainment, 2: with the groundwater computation, 3: 2 + retained water) | **method** 1 is the source term of the continuity equation of the total volume of Takahashi, Nakagawa and Yamashiki[^tny91] (applying $`s_b`$ on deposition too is our own). 2 exchanges pore water between the surface water and subsurface storage, and 3 adds the exchange of the retained water λ − sy0 (both own) |
 | db_reltime / db_relsat | 0 / 1.0 | release time / saturation of the failed mass (§4) | **given** |
 | slide_c / slide_phi / slide_gamma | 0 / 30° / 18 kN/m³ | strength constants of the stability test (§4) | **customary value** shallow-landslide values; c' = 0 is on the safe side |
 | f_slide_seep / f_slide_wet / f_slide_noflow / slide_dmax | 0 / 0 / 1 / 0 | options of the stability test (§4): seepage force from the total-head gradient / only failures caused by pore pressure / no test under a dense mixture (1; the cells whose mixture is thin are still judged; the default is the value when the stability test is used) / upper limit of the judged and fluidised depth (m) | **method** our own arrangement of the balance of effective stress and seepage force on an infinite slope (the default is the conventional formula) |
 | bs_rho | 2000 kg/m³ | bulk density of the mass (§5) | **customary value** representative of saturated soil and rock debris |
-| bs_mu / bs_xi | 0.15 / 500 m/s² | Voellmy μ, ξ of the layer | **verification case** calibration of the inertialess layer ([test/bedslide](../../../test/bedslide/en/README.md)) |
+| bs_mu / bs_xi | 0.15 / 500 m/s² | Voellmy μ, ξ of the layer | **empirical value** the values of example landslide_tsunami and configurations 3 and 4 of [test/bedslide](../../../test/bedslide/en/README.md) (not calibrated against experiments or real events; values for the horizontal form of the formula, so RAMMS values cannot be used as they are; §5) |
 | bs_vstop / bs_tstop | 0.05 m/s / 0 s | stopping speed and its duration | **numerical** 10–15 s when entering water (longer than the temporary drawdown) |
 | bs_eps_s / bs_cfl / bs_nsubmax | 0.02 / 0.4 / 10000 | linearisation width / sub-cycle safety factor and limit | **numerical** raise eps_s when sub-cycles are excessive |
 | bs_hplunge / f_bsvplunge / f_bsplunge | 0 / 0 / 0 | hand-over depth and conditions | **method** vplunge = 1 for fast entries from land |
@@ -1014,17 +1040,17 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 | Case | Content | Point |
 |---|---|---|
-| [test/debris](../../../test/debris/en/README.md) | four constitutive configurations (simple, Egashira, Takahashi–Nakagawa, pore water); equilibrium concentration of uniform flow on a slope; pore water with the groundwater computation and retained water; erosion rate of an unsaturated bed; equilibrium concentration of the bedload-like collective flow on gentle slopes | total solid 1.04e-12, np = 1, 2, 4 agree; equilibrium concentration within 2e-11 of the Takahashi-type C∞; water ledger including the retained water within 1e-11; eroded amount of an unsaturated bed agrees with the formula within round-off (relative difference 2e-8 or less); equilibrium concentration of the Takahashi–Nakagawa law within 1e-9 of 6.7 c∞² |
-| [test/slide](../../../test/slide/en/README.md) | fluidisation and stability test; fluidisation of a saturated soil layer and retained water; options of the stability test (seepage force, depth limit, pore-pressure failures only, no test under a dense mixture) | self-checks of conservation and water budget; the safety factor agrees with the formula within the precision of the single-precision output (relative 2e-6), and equals tanφs/tanθ under still water |
+| [test/debris](../../../test/debris/en/README.md) | four constitutive configurations (simple, Egashira, Takahashi–Nakagawa, pore water); combination with bed load; equilibrium concentration of uniform flow on a slope (including the boundary with φ = 30°); pore water with the groundwater computation and retained water; erosion rate of an unsaturated bed; equilibrium concentration of the bedload-like collective flow on gentle slopes | solid ledger within 1.1e-12 and water ledger including the retained water within 4.1e-12 (m·cell); concentration of uniform flow within 2.2e-11 of the equilibrium concentration (configurations 7 and 11) and within 3.7e-10 of 6.7 c∞² of the Takahashi–Nakagawa law; eroded amount of an unsaturated bed within a relative 1.2e-8 of the formula; results on N ranks byte-identical to the serial run |
+| [test/slide](../../../test/slide/en/README.md) | fluidisation and stability test; fluidisation of a saturated soil layer and retained water; options of the stability test (seepage force, depth limit, pore-pressure failures only, no test under a dense mixture) | solid and water ledgers within 1.3e-12 and 2.7e-12 m³; the safety factor within a relative 5.7e-8 of the formula (single-precision output), and tanφs/tanθ under still water |
 | [test/volcano](../../../test/volcano/en/README.md) | Voellmy uniform flow and τ_y run-out | uniform depth agrees to a relative 3.7e-5 with the analytical solution (the along-slope equation with the default 2; the default 8 directions) |
 | [test/dbslope](../../../test/dbslope/en/README.md) | uniform flow on a 30° slope (Voellmy, Egashira, the stony type and the bedload-like collective flow of Takahashi–Nakagawa, the latter with the first and the second power of (d/h)), steep-slope gravity correction 1 and 2 | for all five, within 0.04% of the analytical solutions of the along-slope equations with 2 and of the horizontal equations with 1 (ratio of the depths of 2 and 1: 1.11–1.21) |
 | [test/curvature](../../../test/curvature/en/README.md) | steady one-dimensional test of the curvature term | thickening on the arc 1.02 times the ODE |
-| [test/dbonset](../../../test/dbonset/en/README.md) | rest and onset of motion under the yield (uniform slope 0.9, 1.1 and 1.3 times the yield slope; slope direction 0°, 22.5° and 45°; eight and four neighbours; without and with the steep-slope gravity correction) and the safety factor of the slope-stability test (same slopes; c' = 0, no groundwater) | threshold, speed and direction independent of the direction and the stencil, within 0.4% of the analytical solution of a rigid sliding block (g cos²θ with the gravity correction); safety factor independent of the direction, within 0.1% of tanφs/tanθ |
-| [test/avalanche](../../../test/avalanche/en/README.md) | avalanche (Voellmy + velocity-proportional entrainment); a sheet released at once on a uniform slope (velocity-proportional law, Hungr's law, minimum flow depth, with and without the momentum switch) and a restart | entrained solids grow to 1.97 times the released solids and the flow stops; ledger to machine precision; velocity and flow depth on the uniform slope within 0.5 % of the solutions of the ordinary differential equations |
-| [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of a Voellmy-law flow in a uniform V-channel (flow 8 cells wide; flow directions 0°, 22.5° and 45°) against the exact solution in which the velocity of each column is set by its own flow depth alone | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution with the default and 0.89 to 0.93 times with `f_opening_dynamic = 0` (spread of 3 % over the directions) |
-| [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix): the equal-size limit, conservation per class, the composition of fluidised sediment and of sediment entering through a boundary, alternating runs, the erosion limited to the movable classes (f_dbsel) | within 2e-15 m of the single-size run; balance of each class within 1.3e-12 m³; the fluidised composition agrees with the formula to 4e-15. For f_dbsel the surface fraction of an immobile class agrees with F(0) + f Δ/L_a to 1.3e-13, and the erosion of one step equals K3² and K3 times that of the size-blind law within round-off |
-| [test/gvsed](../../../test/gvsed/en/README.md) | debris flow in cells with a building porosity (fn_gv): the Takahashi–Nakagawa laws, pore-water entrainment, instantaneous fluidisation, mixed grain sizes | total solids 5e-13 and total water including pore water 1.5e-13 (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
-| [test/bedslide](../../../test/bedslide/en/README.md) | analytical speed of the layer, 45° slope, entry into a lake | $`V`$ of interior cells within 0.5% of the analytical value |
+| [test/dbonset](../../../test/dbonset/en/README.md) | rest and onset of motion under the yield (uniform slope 0.9, 1.1 and 1.3 times the yield slope; slope direction 0°, 22.5° and 45°; eight and four neighbours; without and with the steep-slope gravity correction) and the safety factor of the slope-stability test (same slopes; c' = 0, no groundwater) | threshold, speed and direction independent of the direction and the stencil, within 0.4% of the analytical solution of a rigid sliding block (g cos²θ with the gravity correction); safety factor independent of the direction, equal to tanφs/tanθ to the output digits |
+| [test/avalanche](../../../test/avalanche/en/README.md) | avalanche (Voellmy + velocity-proportional entrainment); a sheet released at once on a uniform slope (velocity-proportional law, Hungr's law, minimum flow depth, with and without the momentum switch) and a restart | entrained solids grow to 1.96 times the released solids and the flow stops; ledger 3.1e-14 m³; velocity and flow depth on the uniform slope within 0.42 % of the solutions of the ordinary differential equations |
+| [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of a Voellmy-law flow in a uniform V-channel (flow 8 cells wide; flow directions 0°, 22.5° and 45°) against the exact solution in which the velocity of each column is set by its own flow depth alone | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution with the default (spread of 7.7 % over the directions) and 0.89 to 0.93 times with `f_opening_dynamic = 0` (3.5 %) |
+| [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix): the equal-size limit, conservation per class, the composition of fluidised sediment and of sediment entering through a boundary, alternating runs, the erosion limited to the movable classes (f_dbsel) | within 1.8e-15 m of the single-size run; balance of each class within 1.3e-12 m³; the composition of fluidised sediment and of sediment entering through a boundary within 1.2e-14 of the formula and the given values. For f_dbsel the surface fraction of an immobile class agrees with F(0) + f Δ/L_a to 1.1e-13, and the erosion of one step equals K3² and K3 times that of the size-blind law to 4.1e-17 m |
+| [test/gvsed](../../../test/gvsed/en/README.md) | debris flow in cells with a building porosity (fn_gv): the Takahashi–Nakagawa laws, pore-water entrainment, instantaneous fluidisation, mixed grain sizes | total solids 5.3e-13 and total water 2.3e-14 (db) and 1.3e-12 (dbgw) (m·cell), the bed side and the flow side of the mixed-size ledgers agree to all digits, np=1,2,4 identical |
+| [test/bedslide](../../../test/bedslide/en/README.md) | analytical speed of the layer, 45° slope, entry into a lake, hand-over from the mixture | $`V`$ of interior cells equal to the analytical value to the printed digits along the grid and within −0.14 % at 45°; speed from the flux through a section −2.9 % and −7.4 %; with the hand-over 90.7 % of the release becomes bed layer and deposits 5.07 m on the lake bed |
 | [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) | rock avalanche, hand-over, submarine landslide | four patterns compared |
 | [examples/ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) | ash fall → rain → lahar, check dam | the lahar setting pattern (infiltration capacity, f_dbwet=2) |
 | [examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) | a flume experiment (Takahashi, Nakagawa and Yamashiki 1991) in which a debris flow of mixed-size sediment builds a fan that clear water then erodes; debris flow combined with mixed grain sizes, restore into a configuration without debris flow | discharge and concentration at the flume outlet and the length of the fan within the range of the experiment, width and apex thickness too large; the erosion is too deep with the debris-flow laws left on and weak with bed load alone (the surface coarsens with mixed sizes). With f_dbsel, which limits the erosion to the movable classes, the channel is no longer cut down to the base, but the erosion of the thick part is weaker than in the experiment |
@@ -1039,7 +1065,8 @@ reproduce earlier results" state the defaults before that date explicitly; chang
 by settings. Changes shared with the shallow-water flow (`f_gravity_correction`, which evaluates the resistance laws
 with the speed along the slope and the depth normal to the ground, the effective gravity $`g_e`$ of the edges, and
 others) are in the table of [steep-slope gravity correction](steep_slope.md) §8. The MPI fix for runs that
-combine debris flows with bed load is in the table of §10 of [sediment transport](sediment.md). The development
+combine debris flows with bed load and the conversion of the exchange between flow and bed in cells with a
+building porosity (`fn_gv`; debris flows included) are in the table of §10 of [sediment transport](sediment.md). The development
 record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
@@ -1051,7 +1078,7 @@ record (developer.md) is in Japanese.
 | 2026-10-30 | The elevation of a neighbour outside an open edge is supplied by linear extrapolation from the two inner cells (§3) | The steepest slope in the rows along open edges such as free outflow. Before, the slope in the edge row became 0 and an artificial deposit formed as if $`C_\infty = 0`$ | | §28.15 |
 | 2026-10-29 | The slope of the flow surface that the erosion and deposition of Takahashi–Nakagawa (`f_dbed = 3`) use for the equilibrium concentration is a one-sided difference to the downstream neighbour in the flow direction instead of a central difference (§3) | Runs with `f_dbed = 3`. A central difference cannot see a two-cell undulation, so in the erosion region the undulation grew to 1.096 times its amplitude in one debris flow (now it decays to 0.470 times). Just above a change of slope the deposit moves one cell upstream (before the change of slope at 360 m in example debris_bedrock, deposits of 7–11 cm become 15–21 cm) | | §89.28 |
 | 2026-10-28 | The bed slope in the flow direction that the erosion and deposition of Egashira–Ashida (`f_dbed = 2`) use is a one-sided difference to the downstream neighbour in the flow direction instead of a central difference (§3) | Runs with `f_dbed = 2`. On uniform slopes only rounding differs; with two-cell undulations the results differ (a central difference does not see their slope). In configuration 2 of test/debris, the ground elevation and soil depth differ by up to 0.73 mm, and the largest sediment thickness reaching the flat goes from 0.09 to 0.05 cm | | §89.24 |
-| 2026-09-30 | The low-speed condition of the test of rest by yield uses the mean speed of the cells on both sides instead of the velocity normal to the edge (§2) | Runs with a resistance law with yield (`f_dbres` of 1 or more). Before, in fast one-directional flows the velocity on edges across the flow was set to 0 every step, and the exchange between rows stopped (in the Voellmy uniform flow of test/curvature, the spread of the flow depth between rows was 16.0 %; now 0.0 %). In case B of example landslide_tsunami, the deposit on the lake bed goes from 17,866 to 18,077 m³ | | §28.11 |
+| 2026-09-30 | The low-speed condition of the test of rest by yield uses the mean speed of the cells on both sides instead of the velocity normal to the edge (§2) | Runs with a resistance law with yield (`f_dbres` of 1 or more). Before, in fast one-directional flows the velocity on edges across the flow was set to 0 every step, and the exchange between rows stopped (on slope B of the Voellmy uniform flow of test/curvature, the spread of the flow depth between rows was 16.0 %; now 0.0 %). In case B of example landslide_tsunami, the deposit on the lake bed goes from 17,866 to 18,077 m³ | | §28.11 |
 
 The § numbers of the development record are sections of docs/developer.md.
 
@@ -1061,7 +1088,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^morpho2dh]: Takebayashi, H.: Morpho2DH ver.2 Solver Manual. iRIC Project. (governing equations and defaults of the Egashira model)
 [^takahashi07]: Takahashi, T. (2007): *Debris Flow: Mechanics, Prediction and Countermeasures*. Taylor & Francis, Leiden. (equilibrium concentration, erosion-rate coefficient)
 [^tn91]: Takahashi, T. and Nakagawa, H. (1991): Prediction of stony debris flow induced by severe rainfall. *J. Jpn. Soc. Erosion Control Eng.*, 44(3), 12–19 (in Japanese). (Erosion formulas (10) and (12), deposition formulas (14), (27) and (28), resistance laws (22) to (25), and the values applied to Horadani: K = 0.01, δe = 0.0001, δd = 0.5, p = 1/3, δ'd = 0.1.)
-[^tny91]: Takahashi, T., Nakagawa, H. and Yamashiki, Y. (1991): Formation and erosion of debris fan that is composed of sediment mixtures. *Annuals, Disaster Prevention Research Institute, Kyoto University*, 34 B-2, 355–372 (in Japanese). <https://repository.kulib.kyoto-u.ac.jp/dspace/handle/2433/72336> (Derivation of the unsaturated-bed erosion formula, eqs. (8) to (11); equilibrium concentration of the bedload-like collective flow, eq. (12); the cap 0.9c*; δe = 0.0007; resistance of the bedload-like collective flow, eq. (31); continuity equation of the coarse particles, eq. (6); erosion and deposition velocities and resistance with the mean grain size over the whole flow depth d_L, eqs. (16) to (18) and (29); grain-size sorting with the flow depth divided into layers, eqs. (23) to (26).)
+[^tny91]: Takahashi, T., Nakagawa, H. and Yamashiki, Y. (1991): Formation and erosion of debris fan that is composed of sediment mixtures. *Annuals, Disaster Prevention Research Institute, Kyoto University*, 34 B-2, 355–372 (in Japanese). <https://repository.kulib.kyoto-u.ac.jp/dspace/handle/2433/72336> (Continuity equation of the total volume and its source term, eq. (5); derivation of the unsaturated-bed erosion formula, eqs. (8) to (11); equilibrium concentration of the bedload-like collective flow, eq. (12); the cap 0.9c*; δe = 0.0007; resistance of the bedload-like collective flow, eq. (31); continuity equation of the coarse particles, eq. (6); erosion and deposition velocities and resistance with the mean grain size over the whole flow depth d_L, eqs. (16) to (18) and (29); grain-size sorting with the flow depth divided into layers, eqs. (23) to (26).)
 [^tinis00]: Takahashi, T., Inoue, M., Nakagawa, H. and Satofuka, Y. (2000): Prediction of sediment runoff from a mountain watershed. *Annual Journal of Hydraulic Engineering, JSCE*, 44, 717–722 (in Japanese). doi:10.2208/prohe.44.717 (Erosion rate by size class: the coarse gravel of the bed is eroded only when the water depth exceeds its grain size; the ratio of movable coarse particles K3, eq. (19); "i_sb0 K3 is the bulk erosion velocity"; the erosion rate of each class i_sbk = i_sb0 K3 f_bLk C*L, eq. (21); the change of the grain-size distribution of the bed surface, eqs. (26) and (28).)
 [^tnsk01]: Takahashi, T., Nakagawa, H., Satofuka, Y. and Kawaike, K. (2001): Flood and sediment disasters triggered by 1999 rainfall in Venezuela; A river restoration plan for an alluvial fan. *Journal of Natural Disaster Science*, 23(2), 65–82. <https://jsnds.sakura.ne.jp/jnds/23_2_2.pdf> (Flow regimes by the water-surface slope, eqs. (10) to (12); critical shear stress of the modified Egiazaroff formula for the bed-load regime, eqs. (13) to (17); "in debris flow and immature debris flow types, the largest particle that can be moved has a diameter that is the same as the depth of flow" and the erosion rate of each class, eq. (26); the bulk erosion rate, eq. (31); the composition of the bed surface, eqs. (39) and (40).)
 [^tnh90]: Takahashi, T., Nakagawa, H. and Harada, T. (1990): Prediction of debris flow generated by erosion of steep well-graded sediment mixture bed. *Annuals, Disaster Prevention Research Institute, Kyoto University*, 33 B-2, 443–456 (in Japanese). <https://repository.kulib.kyoto-u.ac.jp/dspace/handle/2433/72271> (The erosion of a steep sediment bed does not select grain sizes, §1; fine particles raise the density of the interstitial fluid and thereby the equilibrium concentration, eq. (11); the division into fine and coarse particles, eqs. (12) to (18).)

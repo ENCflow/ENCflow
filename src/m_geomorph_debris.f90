@@ -153,7 +153,7 @@ module subroutine init_debris(gm, p, g, list)
   !   2 = 江頭・芦田1992: E = |V|・C*・tan(θ−θe)。追加パラメータなし。
   !       典拠: Egashira & Ashida (1992), Morpho2DH Solver Manual 式(5)-(7)
   !   3 = 高橋・中川1991: 飽和床侵食(式12)+慣性係数付き堆積(式27)。
-  !       レートは δe/δd・q_T/d_L(db_d50 必須)。
+  !       レートは δe/δd・q_T/d_L(粒径 db_d50。既定 0.05 m)。
   !       典拠: 高橋・中川, 新砂防 44(3), 1991, 12-19
   ! 代表粒径は f_dbed=3 / f_dbres=2,3 が使う(既定 0.05 m = 石礫型の d_L。§62)
   d50 = list%db_d50
