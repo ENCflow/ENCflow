@@ -236,17 +236,18 @@ Same layout as the figure of the main case (maps.png), with lateral dissolution.
 
 [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) is added
 to param_lat.txt. The walls of the depressions are bedrock without soil, so the setting that also lets
-bedrock collapse (`rf_bedrock = 1`) is used, and half of the part of the drop to the lowest point within
-a one-cell window (`rf_rc = 10 m`) exceeding the critical height H_c = 5 m is dropped into the hole at
-each update as talus (ht; also added to the soil sd) (angle of repose of talus 35°).
+bedrock collapse (`rf_bedrock = 1`) is used, and half of the part of the drop to the neighbouring cells,
+measured in a one-cell window (`rf_rc = 10 m`; the drop to a diagonal neighbour is multiplied by the
+distance ratio 1/√2), exceeding the critical height H_c = 5 m is dropped into the hole at each update as
+talus (ht; also added to the soil sd) (angle of repose of talus 35°).
 
 | Item | With lateral dissolution | + collapse (H_c = 5 m) |
 |---|---|---|
-| Rock moved by collapse (ledger) | — | 639 m³ (19,000 edge updates), of which 622 m³ dissolved as talus (final talus up to 0.02 m) |
+| Rock moved by collapse (ledger) | — | 634 m³ (19,000 edge updates), of which 617 m³ dissolved as talus (final talus up to 0.02 m) |
 | Deepest doline (surface) | 10.7 m | 9.6 m |
 | Soil thickness of the deepest doline | 1.7 m (residue) | 1.7 m (residue; the talus dissolves and does not remain) |
-| Mean denudation of the 8 neighbours | 2.01 m | 2.14 m |
-| Cells with denudation depth > 1 m / > 2 m | 162 / 68 | 164 / 70 |
+| Mean denudation of the 8 neighbours | 2.01 m | 2.13 m |
+| Cells with denudation depth > 1 m / > 2 m | 162 / 68 | 164 / 69 |
 
 ![Sections with collapse](figs/sections_rock.png)
 

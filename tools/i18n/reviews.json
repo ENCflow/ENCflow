@@ -3020,11 +3020,11 @@
     {
       "source": "examples/karst/README.md",
       "target": "examples/karst/en/README.md",
-      "source_sha256": "3fb2c0e4e24ea86925ade403355532df390982745f9df54f547a80178de856ea",
-      "target_sha256": "db14f84032ab447f7c7bbf5ac13fa1d891d5bdc1f910e81b3f6592ff873b53d4",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a0b87d0c81fe710c7fe97ee1150f08fe4be66d193c50abcc2ade8748f827e8f7",
+      "target_sha256": "9bfce0e1a61c69611ea5966ade344c7bb90b13f2241327af1426ab9d8b1e4c6d",
+      "reviewer": "Claude (assistant review of the karst rockfall recompute)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/karst/figs/evolution.png",
@@ -3092,11 +3092,11 @@
     {
       "source": "examples/karst/figs/sections_rock.png",
       "target": "examples/karst/en/figs/sections_rock.png",
-      "source_sha256": "66d8088e0582d30d18a97233afd60348f89f0fe3556a7f60fe77eb06de619d08",
-      "target_sha256": "3e2e87f5795588af764f14abb4d71ebfc6070c3eca7f430313aa5dddcfa382aa",
-      "reviewer": "Claude (Claude Code session; both images drawn by plot_results.py [param] and [param] en from the same results recomputed with f_opening_dynamic = 3 on 2026-11-02, compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "236f15bca7b7fbf01bbdd8bbff3a37a0fb78ddc3be7d541bd4d319028eb0d722",
+      "target_sha256": "49dfc73c41fdf98db445e37baae1f6a422571f047d41323a23effa344b043130",
+      "reviewer": "Claude (assistant review of the karst rockfall recompute; both figures redrawn from the same run)",
       "method": "assistant",
-      "reviewed_on": "2026-11-02"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/karst/figs/setup.png",
