@@ -1,12 +1,19 @@
 """Coastal wave field chapter (users_guide/wavefield.md).
 
-Two figures:
+Three figures:
   wavefield_plan     plan view: the sides and the processes on a straight coast,
                      lateral Neumann against absorbing sides, the direction
                      convention, and the cells waves pass through.
   wavefield_profile  cross-shore profile: the phase-averaged wave height, the mean
                      water level and the longshore current with and without the
                      roller, and the vertical structure behind wf_flow = 2.
+  wavefield_swash    swash transport (f_wfswash): where the cross-shore flux sits on
+                     the raster (the shoreline face between the wet cell w and its
+                     higher dry neighbour d), the berm and the cut, the runup limit,
+                     and in plan the staircase faces, the one-cell longshore band,
+                     no flux in front of a cliff and the +-2 cell exposure window
+                     (users_guide/wavefield_models.md sec. 9; m_geomorph_swash.f90).
+                     Purely schematic: no quantity in it is computed.
 
 Explanatory figures, not ENCflow results.  What is computed here: the wave crests
 and rays of (a) of the plan (linear dispersion and Snell's law on a 1/80 beach),
@@ -22,6 +29,7 @@ from _wave import G, RHO, wavenumber, group, spreading_exponent, paragraph, fit_
 import matplotlib
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle, Arc
+from _schematic import curve
 
 T = {'ja': {
  # plan
@@ -809,7 +817,290 @@ def build_profile(lang):
     fit_height(fig, ax, max(y_end, yy) + 20)
     return fig
 
+# ---------------------------------------------------------------- swash (f_wfswash)
+TS = {'ja': {
+ 'sa': '(a) 前浜が平衡勾配より緩い: 岸向きの流束で乾いたセルに積む(バーム)',
+ 'sb': '(b) 前浜が平衡勾配より急: 沖向きの流束で乾いたセルを削る',
+ 'sc': '(c) 平面: 汀線の面の岸沖の流束と、汀線のセルの帯の沿岸の流束(前浜が平衡より緩い例)',
+ 'eta': 'η: w の水位(setup を含む)',
+ 'etaR': 'η + R: 遡上の上限',
+ 'zone': '遡上域(幅 R / tanβ)',
+ 'qon': 'q_c(岸向き)',
+ 'qoff': 'q_c(沖向き)',
+ 'dep': '堆積',
+ 'ero': '侵食',
+ 'same': '変わらない',
+ 'tb': 'tanβ',
+ 'tbe': 'tanβ_e',
+ 'lg_wd': 'w: 汀線のセル(湿ったセル)。d: w の隣の、地盤の高い乾いたセル',
+ 'lg_dep': '堆積',
+ 'lg_ero': '侵食(破線は元の地盤)',
+ 'lg_tb': '前浜の勾配 tanβ(w と d の中央差分の平均)',
+ 'lg_tbe': '平衡勾配 tanβ_e(wfswash_tanbe)',
+ 'na': '流束は汀線の面(w と d の間)だけに置く。砂は d だけに積もり、η + R を越えない。遡上域にあっても d の先の乾いたセルは変わらない。',
+ 'nb': '沖向きの流束で d を削って w を埋め、前浜は平衡勾配に向かって緩む。平衡勾配では流束は 0。',
+ 'sea': '海(波浪セル)',
+ 'shore': '汀線のセル',
+ 'beach': '乾いたセル(遡上の届く高さ)',
+ 'cliff': '崖・護岸(η + R より高い)',
+ 'cross': '岸沖の流束',
+ 'long': '沿岸の流束',
+ 'inc': '入射波(進む向き)',
+ 'none': '崖の前: 流束なし',
+ 'win': '±2 セル: 露出度 E を求める範囲',
+ 'c1': '汀線のセル: 4 近傍(東西南北)に地盤の高い乾いたセルを持つ湿ったセル。汀線の向きによらず 8 連結の 1 列になる。',
+ 'c2': '岸沖: 汀線のセルの 4 近傍の面(階段の面)ごとに、q_c の向き(前浜の勾配の向き)の面の法線への射影 × 辺の長さを置く。平面の海浜なら汀線の向きによらず単位長さあたり q_c になる。',
+ 'c3': '沿岸: 遡上域の沿岸の輸送を汀線のセルの 1 セル幅の帯に置き、斜めを含む 8 方向の面に流す。積分の幅は 1 セル幅 min(Δx, Δy) まで。平均波向が汀線の法線から 80° 以上なら置かない。',
+ 'c4': '崖・護岸の前: 隣の乾いたセルが η + R より高く遡上域がないので、岸沖も沿岸も流束はない。',
+ 'c5': '波の届き方: ±2 セルの波浪セルの波高と飽和した波高 min(H_inc, γ_s h) の比の最大を露出度 E(1 で頭打ち)とし、入射波高に掛ける。防波堤・デルタの陰や河道の内部のように、この範囲の波が飽和より小さい汀線で遡上が小さくなる。±2 セルに波浪セルがなければ遡上はない。',
+ 'snote': '模式図(ENCflow の計算結果ではない。断面の縦は誇張)。',
+}, 'en': {
+ 'sa': '(a) Foreshore milder than equilibrium: onshore flux, a berm on d',
+ 'sb': '(b) Foreshore steeper than equilibrium: offshore flux cuts d',
+ 'sc': '(c) Plan: cross-shore fluxes on the shoreline faces and the longshore flux in the band of shoreline cells (mild foreshore)',
+ 'eta': 'η: water level at w (with setup)',
+ 'etaR': 'η + R: runup limit',
+ 'zone': 'swash zone (width R / tanβ)',
+ 'qon': 'q_c (onshore)',
+ 'qoff': 'q_c (offshore)',
+ 'dep': 'deposit',
+ 'ero': 'erosion',
+ 'same': 'unchanged',
+ 'tb': 'tanβ',
+ 'tbe': 'tanβ_e',
+ 'lg_wd': 'w: shoreline cell (wet). d: the higher dry cell next to w',
+ 'lg_dep': 'deposit',
+ 'lg_ero': 'erosion (dashed: the bed before)',
+ 'lg_tb': 'foreshore slope tanβ (mean of the central differences at w and d)',
+ 'lg_tbe': 'equilibrium slope tanβ_e (wfswash_tanbe)',
+ 'na': 'The flux sits only on the shoreline face (between w and d). Sand settles on d alone, never above η + R; the dry cells beyond d stay unchanged even inside the swash zone.',
+ 'nb': 'An offshore flux cuts d and fills w, and the foreshore relaxes toward the equilibrium slope. At the equilibrium slope the flux is zero.',
+ 'sea': 'sea (wave cells)',
+ 'shore': 'shoreline cells',
+ 'beach': 'dry cells (within runup reach)',
+ 'cliff': 'cliff or seawall (above η + R)',
+ 'cross': 'cross-shore flux',
+ 'long': 'longshore flux',
+ 'inc': 'incident waves',
+ 'none': 'in front of the cliff: no flux',
+ 'win': '±2 cells: window for the exposure E',
+ 'c1': 'Shoreline cell: a wet cell with a higher dry cell among its 4 neighbours (east, west, north, south). Whatever the shoreline orientation, these cells form one 8-connected row.',
+ 'c2': 'Cross-shore: on each of the 4-neighbour faces of a shoreline cell (the faces of the staircase), the projection of q_c (along the foreshore slope) onto the face normal × the edge length. On a planar beach this gives q_c per unit shoreline length whatever the orientation.',
+ 'c3': 'Longshore: the longshore transport of the swash zone sits in the one-cell band of shoreline cells and flows across faces in 8 directions, diagonals included. The integration width stops at one cell, min(Δx, Δy). None when the mean wave direction is 80° or more off the shoreline normal.',
+ 'c4': 'In front of a cliff or seawall: the dry neighbour is above η + R, so there is no swash zone and neither flux.',
+ 'c5': 'Wave exposure: E is the largest ratio of the wave height to the saturated height min(H_inc, γ_s h) over the wave cells within ±2 cells (capped at 1), and multiplies the incident wave height. The runup shrinks where the waves in this window stay below saturation, as in the lee of a breakwater or a delta and inside a river channel. With no wave cell within ±2 cells there is no runup.',
+ 'snote': 'Schematic, not an ENCflow result (vertical scale of the sections exaggerated).',
+}}
+
+SW_CELLS = 8                                  # cells across the section: w = 3, d = 4
+SW_CASE = {                                   # bed per cell (m above η), runup R, tanβ_e per cell
+    'mild': dict(z=[-1.45, -1.05, -0.65, -0.25, 0.15, 0.55, 0.95, 1.35], R=1.1, dz=0.32),
+    'steep': dict(z=[-2.4, -1.7, -1.0, -0.3, 0.4, 1.1, 1.8, 2.5], R=1.3, dz=0.26),
+}
+SW_TBE = 0.55                                 # equilibrium slope in m per cell (both panels)
+SW_ZLO, SW_ZHI = -2.6, 2.6
+DEPO = '#f3c6a2'
+
+
+def swash_section(ax, t, X0, Y0, W, H, case):
+    """Cross-section of the shoreline cell w, its dry neighbour d and the cells around (schematic)."""
+    c = SW_CASE[case]
+    z, R = c['z'], c['R']
+    cw = W / SW_CELLS
+    px = lambda x: X0 + x * cw                                  # x in cells (0 = left edge)
+    py = lambda zz: Y0 + (SW_ZHI - zz) / (SW_ZHI - SW_ZLO) * H
+    base = py(SW_ZLO)
+    w, d = 3, 4
+    mild = case == 'mild'
+    znew = list(z)
+    znew[w] += -c['dz'] if mild else c['dz']
+    znew[d] += c['dz'] if mild else -c['dz']
+    for i in range(SW_CELLS):                                   # soil after the change, water over wet cells
+        rect(ax, px(i), py(znew[i]), cw, base - py(znew[i]), SOIL, 'none', 0, zorder=1)
+        if z[i] < 0:
+            rect(ax, px(i), py(0.0), cw, py(znew[i]) - py(0.0), WATER, 'none', 0, zorder=2)
+    for i in range(1, SW_CELLS):                                # cell walls
+        top = 0.0 if max(z[i - 1], z[i]) < 0 else min(znew[i - 1], znew[i])
+        line(ax, [(px(i), py(top)), (px(i), base)], RULE, 0.8, z=3)
+    dep, ero = (d, w) if mild else (w, d)
+    rect(ax, px(dep), py(max(z[dep], znew[dep])), cw, abs(py(z[dep]) - py(znew[dep])),
+         DEPO, ORANGE, 1.0, hatch='////', zorder=4)
+    zt, zb = max(z[ero], znew[ero]), min(z[ero], znew[ero])     # bed before (dashed) over the eroded part
+    line(ax, [(px(ero), py(zb)), (px(ero), py(zt)), (px(ero + 1), py(zt)), (px(ero + 1), py(zb))],
+         BED, 1.3, ls=(0, (4, 3)), z=7)
+    pts = []                                                    # staircase bed after the change
+    for i in range(SW_CELLS):
+        pts += [(px(i), py(znew[i])), (px(i + 1), py(znew[i]))]
+    line(ax, pts, BED, 1.6, z=6)
+    # water level, runup limit and R
+    xe = px(SW_CELLS) + 18
+    line(ax, [(px(0), py(0.0)), (px(d), py(0.0))], BLUE, 1.6, z=6)
+    line(ax, [(px(d), py(0.0)), (xe, py(0.0))], BLUE, 1.0, ls=(0, (1.5, 3)), z=6)
+    top = next(i for i in range(d, SW_CELLS) if z[i] >= R)      # first cell above the runup limit
+    line(ax, [(px(d), py(R)), (px(top), py(R))], NAVY, 1.3, ls=(0, (6, 4)), z=6)
+    line(ax, [(px(top), py(R)), (xe, py(R))], NAVY, 1.0, ls=(0, (1.5, 3)), z=6)
+    dimension(ax, (xe + 12, py(0.0)), (xe + 12, py(R)), 'R', (xe + 28, 0.5 * (py(0.0) + py(R)) - 8))
+    text(ax, px(0) + 6, py(0.0) - 5, t['eta'], 8.8, color=BLUE, va='bottom')
+    # foreshore slope and equilibrium slope through the shoreline point
+    sl = z[d] - z[w]                                            # m per cell (the central differences agree here)
+    xs = w + 0.5 - z[w] / sl                                    # where the cell-centre line crosses η
+    for slope, color in ((sl, MUTED), (SW_TBE, GREEN)):          # named in the legend below the sections
+        x1 = min(2.3, 0.95 * R / slope)                         # stop below η + R
+        line(ax, [(px(xs - 1.1), py(-1.1 * slope)), (px(xs + x1), py(x1 * slope))], color, 1.3,
+             ls=(0, (5, 3)), z=8)
+    # swash zone: from the shoreline point to where the cell-centre line reaches η + R
+    xr = xs + R / sl
+    yb = py(SW_ZHI) + 14
+    line(ax, [(px(xs), yb + 8), (px(xs), yb), (px(xr), yb), (px(xr), yb + 8)], INK, 1.0, z=8)
+    line(ax, [(px(xs), yb + 8), (px(xs), py(0.0))], '#9a9890', 0.7, ls=(0, (2, 3)), z=5)
+    line(ax, [(px(xr), yb + 8), (px(xr), py(R))], '#9a9890', 0.7, ls=(0, (2, 3)), z=5)
+    text(ax, 0.5 * (px(xs) + px(xr)), yb - 4, t['zone'], 9, ha='center', va='bottom')
+    text(ax, 0.5 * (px(xs) + px(xr)), py(R) - 5, t['etaR'], 8.8, color=NAVY, ha='center', va='bottom',
+         bbox=dict(fc='white', ec='none', alpha=0.85, pad=1.2))
+    # the flux across the face between w and d
+    a0 = (px(ero + 0.5), py(0.5 * (z[ero] + znew[ero])))
+    a1 = (px(dep + 0.5), py(max(z[dep], znew[dep])) - 4)
+    ctrl = (0.5 * (a0[0] + a1[0]), min(py(z[d]), py(znew[d])) - 40)
+    arrow(ax, curve(a0, [('Q', ctrl, a1)]), ORANGE, 2.2, size=13, z=12)
+    text(ax, ctrl[0] - 22, ctrl[1] + 2, t['qon' if mild else 'qoff'], 9.5, color=ORANGE,
+         ha='right', va='bottom', weight='bold')
+    for i, s_ in ((w, 'w'), (d, 'd')):
+        text(ax, px(i + 0.5), base - 8, s_, 11, weight='bold', ha='center', va='bottom')
+    same = [i for i in range(d + 1, SW_CELLS) if z[i] < R]      # dry cells inside the swash zone beyond d
+    if same:
+        text(ax, 0.5 * (px(same[0]) + px(same[-1] + 1)), base - 8, t['same'], 8.8, color=MUTED,
+             ha='center', va='bottom')
+    return base
+
+
+def swash_plan(ax, t, X0, Y0, dd):
+    nx, ny = 15, 10
+    s = [10, 10, 9, 9, 8, 8, 7, 7, 6, 6]                      # first dry column of each row (north on top)
+    cliff = {0, 1, 2}                                          # rows whose dry cells are a cliff
+    P = lambda i, j: (X0 + i * dd, Y0 + j * dd)
+    kind = {}
+    for j in range(ny):
+        for i in range(nx):
+            if i >= s[j]:
+                kind[i, j] = 'C' if j in cliff else 'B'
+            else:
+                kind[i, j] = 'W'
+    dry = lambda i, j: kind.get((i, j), 'W') != 'W'
+    shore = [(i, j) for (i, j), k in kind.items() if k == 'W'
+             and any(dry(i + a, j + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + a < nx and 0 <= j + b < ny)]
+    fill = {'W': WATER, 'B': SOIL, 'C': '#c9c2b6'}
+    for (i, j), k in kind.items():
+        x, y = P(i, j)
+        rect(ax, x, y, dd, dd, fill[k], 'none', 0, zorder=1)
+        if k == 'C':
+            rect(ax, x, y, dd, dd, 'none', '#9c9385', 0, zorder=1.5, hatch='///')
+    for i, j in shore:
+        x, y = P(i, j)
+        rect(ax, x, y, dd, dd, '#9ec0ea', 'none', 0, zorder=1.2)
+    grid(ax, X0, Y0, nx, ny, dd)
+    # shoreline staircase
+    pts = []
+    for j in range(ny):
+        pts += [P(s[j], j), P(s[j], j + 1)]
+    line(ax, pts, BED, 2.0, z=6)
+    # cross-shore fluxes on the faces of the staircase (mild foreshore: onshore)
+    nrm = np.array([2.0, 1.0]) / np.sqrt(5.0)                  # onshore normal on the canvas (x right, y down)
+    for i, j in shore:
+        for a, b in ((1, 0), (0, 1), (0, -1), (-1, 0)):
+            k = kind.get((i + a, j + b))
+            if k != 'B':
+                continue
+            pr = nrm[0] * a + nrm[1] * b
+            if pr <= 0:
+                continue
+            cx, cy = P(i + 0.5 + 0.5 * a, j + 0.5 + 0.5 * b)
+            L = 0.62 * dd * pr
+            arrow(ax, [(cx - a * L / 2, cy - b * L / 2), (cx + a * L / 2, cy + b * L / 2)], ORANGE, 1.9, size=10, z=12)
+    # longshore band along the shoreline cells in front of the beach
+    band = sorted([(i, j) for i, j in shore if j not in cliff], key=lambda p: -p[1])
+    path = [P(i + 0.5, j + 0.5) for i, j in band]
+    arrow(ax, path, GREEN, 2.6, size=14, z=13)
+    # no flux in front of the cliff
+    for i, j in shore:
+        if j in cliff:
+            x, y = P(i + 0.5, j + 0.5)
+            text(ax, x, y, '×', 12, color=MUTED, ha='center', va='center', weight='bold')
+    xc, yc = P(s[0] - 1, 0.5)
+    text(ax, xc - 8, yc + 22, t['none'], 9, color=INK, ha='right', va='center',
+         bbox=dict(fc='white', ec='none', alpha=0.85, pad=1.5))
+    # incident waves
+    th = np.deg2rad(10.0)
+    for k_, (i0, j0) in enumerate(((0.4, 3.2), (0.4, 5.6), (0.4, 8.0))):
+        p0 = P(i0, j0)
+        L = 2.6 * dd
+        arrow(ax, [p0, (p0[0] + L * np.cos(th), p0[1] - L * np.sin(th))], NAVY, 2.0, size=12, z=12)
+    p0 = P(0.4, 8.0)
+    text(ax, p0[0], p0[1] + 12, t['inc'], 9, color=NAVY)
+    # exposure window around one shoreline cell
+    ic, jc = 7, 5
+    x0, y0 = P(ic - 2, jc - 2)
+    rect(ax, x0, y0, 5 * dd, 5 * dd, 'none', NAVY, 1.3, zorder=9, ls=(0, (2, 2.5)))
+    xw, yw = P(ic + 0.5, jc + 0.5)
+    ax.plot([xw], [yw], 'o', ms=5, color=NAVY, zorder=14)
+    text(ax, x0 + 5 * dd + 6, y0 + 4, t['win'], 9, color=NAVY)
+    return Y0 + ny * dd
+
+
+def plan_legend(ax, t, x, y):
+    items = [('sw', WATER, None, t['sea']), ('sw', '#9ec0ea', None, t['shore']),
+             ('sw', SOIL, None, t['beach']), ('sw', '#c9c2b6', '///', t['cliff']),
+             ('ar', ORANGE, None, t['cross']), ('ar', GREEN, None, t['long'])]
+    col_w = 330
+    for n, (kind_, color, hatch, label) in enumerate(items):
+        xx = x + (n % 2) * col_w
+        yy = y + (n // 2) * 30
+        if kind_ == 'sw':
+            rect(ax, xx, yy, 26, 20, color, '#9c9385' if hatch else 'none', 0, hatch=hatch)
+        else:
+            arrow(ax, [(xx, yy + 10), (xx + 30, yy + 10)], color, 2.2, size=11)
+        text(ax, xx + 38, yy + 10, label, 9, va='center')
+    return y + 3 * 30
+
+
+def build_swash(lang):
+    t = TS[lang]
+    fig, ax = canvas(1400)
+    W, H = 720, 300
+    XA, XB, Y0 = 70, 960, 92
+    text(ax, 40, 22, t['sa'], 12, weight='bold')
+    text(ax, 930, 22, t['sb'], 12, weight='bold')
+    swash_section(ax, t, XA, Y0, W, H, 'mild')
+    ybot = swash_section(ax, t, XB, Y0, W, H, 'steep')
+    y = ybot + 18
+    ya = paragraph(ax, XA, y, t['na'], W + 40, 9)
+    yb = paragraph(ax, XB, y, t['nb'], W + 40, 9)
+    y = max(ya, yb) + 6
+    # legend of the sections
+    rect(ax, XA, y, 26, 18, DEPO, ORANGE, 1.0, hatch='////')
+    text(ax, XA + 34, y + 9, t['lg_dep'], 9, va='center')
+    line(ax, [(XA + 200, y + 9), (XA + 240, y + 9)], BED, 1.3, ls=(0, (4, 3)))
+    text(ax, XA + 248, y + 9, t['lg_ero'], 9, va='center')
+    line(ax, [(XB, y + 9), (XB + 40, y + 9)], MUTED, 1.3, ls=(0, (5, 3)))
+    text(ax, XB + 48, y + 9, t['lg_tb'], 9, va='center')
+    line(ax, [(XB, y + 39), (XB + 40, y + 39)], GREEN, 1.3, ls=(0, (5, 3)))
+    text(ax, XB + 48, y + 39, t['lg_tbe'], 9, va='center')
+    text(ax, XA, y + 39, t['lg_wd'], 9, va='center')
+    y += 84
+    text(ax, 40, y, t['sc'], 12, weight='bold')
+    dd = 44
+    yg = y + 44
+    yend = swash_plan(ax, t, 70, yg, dd)
+    yl = plan_legend(ax, t, 70, yend + 18)
+    yy = yg
+    for key in ('c1', 'c2', 'c3', 'c4', 'c5'):
+        yy = paragraph(ax, 1060, yy, t[key], 700, 9, gap=10)
+    yy = paragraph(ax, 1060, yy + 4, t['snote'], 700, 8.6, MUTED)
+    fit_height(fig, ax, max(yl, yy) + 24)
+    return fig
+
+
 def draw(lang):
     with drawing_style():
         export(build_plan(lang), 'wavefield_plan', lang)
-        return export(build_profile(lang), 'wavefield_profile', lang)
+        export(build_profile(lang), 'wavefield_profile', lang)
+        return export(build_swash(lang), 'wavefield_swash', lang)

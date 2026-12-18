@@ -1,6 +1,6 @@
 """Coastal wave field explained (users_guide/wavefield_models.md).
 
-Two figures:
+Three figures:
   wavefield_scheme   directional bins and their cos^s spectrum, the two-link upwind
                      decomposition on the 8-neighbour grid, the virtual senders of the
                      sides and the corner priority, and the width of shadow edges.
@@ -8,6 +8,11 @@ Two figures:
                      solved graphically, wavenumber and height along an opposing or
                      following current up to blocking, the blocking speed against
                      period and depth, and a schematic river-mouth jet.
+  wavefield_sediment the sediment coupling (sec. 8): the Soulsby (1997) wave-current
+                     bed shear, the Ruessink et al. (2012) skewness and asymmetry with
+                     the coefficients of this implementation and of the paper, the
+                     decay of breaking turbulence to the bed, and the Shields numbers
+                     across the beach of the chapter profile.
 
 What is computed here: the bin weights (cos^s with the Kuik et al. 1988 spreading,
 normalised over the bins as in sec. 2.4), the steady two-link upwind solution of a
@@ -15,6 +20,8 @@ half-plane in a uniform medium (sec. 3: E_ij = (1 - tan t) E_i-1,j + tan t E_i-1
 the dispersion relation with a current (omega - k U)^2 = g k tanh kh on the branch
 continuous from U = 0, wave action flux conservation (c_g + U) E/sigma = const
 (sec. 7), and the blocking point c_g + U = 0.  The river-mouth panel is a schematic.
+The sediment figure evaluates the formulas of sec. 8.1-8.3 as written there, and its
+beach panel takes the 1-D profile of fig_wavefield.beach_profile (explanatory).
 Regenerate only this page with make_guide_figs.py wavefield_models.
 """
 from _terms import *
@@ -501,7 +508,184 @@ def build_current(lang):
     fit_height(fig, ax, max(yC, yD) + 16)
     return fig
 
+
+# ----------------------------------------------------------------------------- sediment
+TS = {'ja': {
+ 'sa': '(a) 波と流れの底面せん断の合成(Soulsby 1997)',
+ 'sb': '(b) 岸向きの速度の元になる歪度と非対称(Ruessink ら 2012)',
+ 'sc': '(c) 砕波の乱れの底面への減衰(f_wfsed_turb = 1)',
+ 'sd': '(d) 海浜の断面の無次元掃流力(d50 = 0.2 mm)',
+ 'rx': 'τ_w/τ_c(波のせん断 / 流れだけのせん断)',
+ 'ry': 'τ/τ_c',
+ 'l0': 'τ_max、φ = 0°(流れと波向が同じ向き)',
+ 'l45': 'τ_max、φ = 45°',
+ 'l90': 'τ_max、φ = 90°(直交)',
+ 'lm': 'τ_m(波の周期の平均)',
+ 'lsum': '参考: 単純な和 τ_c + τ_w',
+ 'a1': 'τ_m = τ_c[1 + 1.2(τ_w/(τ_c + τ_w))^3.2] は、波の境界層で強まった流れのせん断の周期平均。τ_max = √((τ_m + τ_w|cos φ|)² + (τ_w sin φ)²) は周期の中の最大で、φ は流れ(Euler 平均流速)と平均波向のなす角',
+ 'a2': '掃流砂の流砂量式・浮遊砂の平衡濃度式の無次元掃流力と閾値の判定に τ*_max を使う。τ_w = ½ρ f_w u_w²、f_w = min(1.39(A/z₀)^−0.52, 0.3)、u_w = √2 u_rms、z₀ = d50/12(§8.1)',
+ 'ux': 'Ursell 数 Ur = (3/8)√2 H_rms k/(kh)³',
+ 'uy': 'S_k・A_s・u_a/(f u_rms)',
+ 'lsk': 'S_k(歪度。山が尖る)',
+ 'las': 'A_s(非対称。前傾で負)',
+ 'lua': 'u_a/(f u_rms)(f_Sk = f_As = f)',
+ 'lsty': '実線: 本実装(XBeach の公開ソースの係数)/ 破線: 論文の最適値',
+ 'b1': 'u_a = (f_Sk S_k − f_As A_s) u_rms は平均波向の向き(岸向き)が正。沖では歪度、砕波帯では非対称が効く',
+ 'b2': '論文の係数にすると u_a は Ur ≈ 0.1〜0.3 で 0.6〜0.8 倍、Ur ≈ 1 でほぼ同じ、Ur ≈ 2〜20 で約 1.1 倍(§8.3)。式は現地観測(Ur 0.004〜24.8、海底勾配がおおむね 1/30 より緩い海浜)に当てはめたもの',
+ 'kx': 'h/L_mix(水深 / ローラーの厚さ)',
+ 'ky': 'k_b/k_s(底面の乱れ / 表面の乱れ)',
+ 'kc': 'k_b/k_s = 1/(exp(h/L_mix) − 1)',
+ 'c1': '表面の乱れ k_s = (D_r/ρ)^(2/3)(ローラーの散逸 D_r)、ローラーの厚さ L_mix = √(2E_r T/(ρc))。ローラーなしでは D_w と H_rms(規則波では D_w を求めないので k_b = 0)',
+ 'c2': '水深が L_mix の数倍の所では底面にほとんど届かず、汀線の近くで効く。届いた乱れは攪拌の速さを u_rms,2 = √(u_rms² + 1.45 k_b) にする(軌道の振幅 A と u_a は乱れを含まない u_rms のまま。§8.2)',
+ 'px': '汀線からの距離 (m)',
+ 'py': '無次元掃流力 τ*',
+ 'pc': 'τ*_c(流れだけ: 戻り流れと沿岸流)',
+ 'pw': 'τ*_w(波だけ)',
+ 'pm': 'τ*_max(合成)',
+ 'pcr': 'MPM の限界掃流力 0.047',
+ 'surf': '砕波帯',
+ 'd1': '勾配 1/80 の海浜に H_m0 = 1.5 m・T = 8 s・20° の波(章の断面図の (b)〜(e))。流れは Euler 平均流速(戻り流れと沿岸流)、マニングの粗度 0.025。砕波帯より沖では流れが弱く、砂を動かすのは波のせん断',
+ 'd2': '説明用の 1 次元の釣り合いを解説の式で解いた例で、ENCflow の計算結果ではない',
+}, 'en': {
+ 'sa': '(a) Combining the wave and current bed shear (Soulsby 1997)',
+ 'sb': '(b) Wave skewness and asymmetry (Ruessink et al. 2012)',
+ 'sc': '(c) Breaking turbulence reaching the bed (f_wfsed_turb = 1)',
+ 'sd': '(d) Shields numbers across a beach (d50 = 0.2 mm)',
+ 'rx': 'τ_w/τ_c (wave shear / current-only shear)',
+ 'ry': 'τ/τ_c',
+ 'l0': 'τ_max, φ = 0° (current along the waves)',
+ 'l45': 'τ_max, φ = 45°',
+ 'l90': 'τ_max, φ = 90° (crossing)',
+ 'lm': 'τ_m (mean over the wave period)',
+ 'lsum': 'for reference: plain sum τ_c + τ_w',
+ 'a1': 'τ_m = τ_c[1 + 1.2(τ_w/(τ_c + τ_w))^3.2] is the period mean of the current shear, enhanced in the wave boundary layer. τ_max = √((τ_m + τ_w|cos φ|)² + (τ_w sin φ)²) is the maximum within the period, with φ the angle between the current (Eulerian mean velocity) and the mean wave direction',
+ 'a2': 'τ*_max is the Shields number used in the bed-load formula, the equilibrium-concentration formula and the threshold test. τ_w = ½ρ f_w u_w², f_w = min(1.39(A/z₀)^−0.52, 0.3), u_w = √2 u_rms, z₀ = d50/12 (sec. 8.1)',
+ 'ux': 'Ursell number Ur = (3/8)√2 H_rms k/(kh)³',
+ 'uy': 'S_k, A_s, u_a/(f u_rms)',
+ 'lsk': 'S_k (skewness: peaked crests)',
+ 'las': 'A_s (asymmetry: pitched forward < 0)',
+ 'lua': 'u_a/(f u_rms) (f_Sk = f_As = f)',
+ 'lsty': 'solid: this implementation (coefficients of the XBeach source) / dashed: the paper\'s best fit',
+ 'b1': 'u_a = (f_Sk S_k − f_As A_s) u_rms is positive in the mean wave direction (onshore). Skewness acts offshore, asymmetry in the surf zone',
+ 'b2': 'With the paper\'s coefficients u_a becomes 0.6–0.8 times as large at Ur ≈ 0.1–0.3, about the same at Ur ≈ 1 and about 1.1 times at Ur ≈ 2–20 (sec. 8.3). The formula was fitted to field data (Ur 0.004–24.8, beaches mostly milder than 1/30)',
+ 'kx': 'h/L_mix (depth / roller thickness)',
+ 'ky': 'k_b/k_s (bed / surface turbulence)',
+ 'kc': 'k_b/k_s = 1/(exp(h/L_mix) − 1)',
+ 'c1': 'Surface turbulence k_s = (D_r/ρ)^(2/3) (roller dissipation D_r), roller thickness L_mix = √(2E_r T/(ρc)). Without the roller, D_w and H_rms (k_b = 0 for regular waves, whose D_w is not computed)',
+ 'c2': 'Where the depth is several times L_mix the turbulence hardly reaches the bed, so it acts near the shoreline. Turbulence that reaches the bed raises the stirring speed to u_rms,2 = √(u_rms² + 1.45 k_b) (the orbital amplitude A and u_a keep the u_rms without turbulence; sec. 8.2)',
+ 'px': 'distance from the shoreline (m)',
+ 'py': 'Shields number τ*',
+ 'pc': 'τ*_c (current only: undertow and longshore current)',
+ 'pw': 'τ*_w (waves only)',
+ 'pm': 'τ*_max (combined)',
+ 'pcr': 'MPM critical value 0.047',
+ 'surf': 'surf zone',
+ 'd1': 'H_m0 = 1.5 m, T = 8 s and 20° on a 1/80 beach ((b)–(e) of the chapter profile). The current is the Eulerian mean velocity (undertow and longshore current), Manning n = 0.025. Offshore of the surf zone the current is weak and the wave shear moves the sand',
+ 'd2': 'An illustrative 1-D balance solved with the formulas of this page, not an ENCflow result',
+}}
+
+RVR_CODE = (0.7939, -0.6065, 0.3539, 0.6373, 0.5995)    # p2..p6 of the XBeach source (m_wavefield.f90)
+RVR_PAPER = (0.857, -0.471, 0.297, 0.815, 0.672)        # best fit of Ruessink et al. (2012), p1 = 0
+
+
+def skew_asym(ur, p):
+    """S_k, A_s of Ruessink et al. (2012): B = p2/(1 + exp((p3 - log10 Ur)/p4)), psi = -90 + 90 tanh(p5/Ur^p6) deg."""
+    p2, p3, p4, p5, p6 = p
+    b = p2 / (1 + np.exp((p3 - np.log10(ur)) / p4))
+    psi = np.radians(-90 + 90 * np.tanh(p5 / ur**p6))
+    return b * np.cos(psi), b * np.sin(psi)
+
+
+def shields_profile(d50=2.0e-4, s=1.65, nman=0.025, T=8.0):
+    """tau*_c, tau*_w, tau*_max across the chapter's 1/80 beach (sec. 8.1, explanatory)."""
+    from fig_wavefield import beach_profile
+    pr = beach_profile(T=T, nman=nman)
+    h, urms, th = pr['h'], pr['urms'], pr['th']
+    uE, vE = -pr['usx'], pr['vE']
+    V = np.hypot(uE, vE)
+    tc = nman**2 * V**2 / (s * d50 * h**(1 / 3))
+    uw = np.sqrt(2) * urms
+    aw = uw / (2 * np.pi / T)
+    fw = np.minimum(1.39 * (aw / (d50 / 12))**(-0.52), 0.3)
+    tw = fw * uw**2 / (2 * s * G * d50)
+    cphi = np.where(V > 0, np.abs(uE * np.cos(th) + vE * np.sin(th)) / np.maximum(V, 1e-12), 0.0)
+    tm = tc * (1 + 1.2 * (tw / np.maximum(tc + tw, 1e-12))**3.2)
+    tmax = np.sqrt((tm + tw * cphi)**2 + tw**2 * (1 - cphi**2))
+    return pr['x'], tc, tw, tmax, pr['Dw'] + pr['Dr']
+
+
+def build_sediment(lang):
+    t = TS[lang]
+    fig, ax = canvas(1700)
+    lab = lambda a: (a.xaxis.label.set_size(9), a.yaxis.label.set_size(9), a.tick_params(labelsize=8.5),
+                     a.grid(color=RULE, lw=0.5))
+    # (a) wave-current shear
+    text(ax, 40, 22, t['sa'], 12.5, weight='bold')
+    a = plot_axes(fig, 110, 80, 760, 360)
+    r = np.linspace(0, 4, 401)
+    tm = 1 + 1.2 * (r / (1 + r))**3.2
+    for phi, col, ls, key in ((0, BLUE, '-', 'l0'), (45, GREEN, '--', 'l45'), (90, ORANGE, '-', 'l90')):
+        c = np.cos(np.radians(phi))
+        a.plot(r, np.sqrt((tm + r * c)**2 + (r * np.sin(np.radians(phi)))**2), color=col, lw=1.8, ls=ls,
+               label=t[key])
+    a.plot(r, tm, color=NAVY, lw=1.5, ls='-.', label=t['lm'])
+    a.plot(r, 1 + r, color=MUTED, lw=1.0, ls=':', label=t['lsum'])
+    a.set(xlim=(0, 4), ylim=(0, 6.5), xlabel=t['rx'], ylabel=t['ry'])
+    lab(a)
+    a.legend(fontsize=8.5, frameon=False, loc='upper left')
+    y = paragraph(ax, 110, 515, t['a1'], 760, 9, INK)
+    yA = paragraph(ax, 110, y, t['a2'], 760, 9, MUTED)
+    # (b) skewness and asymmetry against the Ursell number
+    text(ax, 940, 22, t['sb'], 12.5, weight='bold')
+    b = plot_axes(fig, 1010, 80, 750, 360)
+    ur = np.logspace(-2, 1.5, 400)
+    for p, ls, lw, lbl in ((RVR_CODE, '-', 1.8, True), (RVR_PAPER, '--', 1.2, False)):
+        sk, asy = skew_asym(ur, p)
+        b.plot(ur, sk, color=BLUE, lw=lw, ls=ls, label=t['lsk'] if lbl else None)
+        b.plot(ur, asy, color=ORANGE, lw=lw, ls=ls, label=t['las'] if lbl else None)
+        b.plot(ur, sk - asy, color=GREEN, lw=lw, ls=ls, label=t['lua'] if lbl else None)
+    b.axhline(0, color=RULE, lw=0.8)
+    b.set(xscale='log', xlim=(0.01, 10**1.5), ylim=(-0.95, 1.25), xlabel=t['ux'], ylabel=t['uy'])
+    lab(b)
+    b.legend(fontsize=8.5, frameon=False, loc='lower left')   # the empty corner below the curves
+    y = paragraph(ax, 1010, 515, t['lsty'], 750, 9, INK)
+    y = paragraph(ax, 1010, y, t['b1'], 750, 9, INK)
+    yB = paragraph(ax, 1010, y, t['b2'], 750, 9, MUTED)
+    # (c) turbulence decay
+    y0 = max(yA, yB) + 34
+    text(ax, 40, y0, t['sc'], 12.5, weight='bold')
+    c = plot_axes(fig, 110, y0 + 58, 760, 330)
+    x = np.linspace(0.05, 6, 400)
+    c.plot(x, 1 / (np.exp(x) - 1), color=NAVY, lw=1.8, label=t['kc'])
+    c.set(yscale='log', xlim=(0, 6), ylim=(1e-3, 10), xlabel=t['kx'], ylabel=t['ky'])
+    lab(c)
+    c.legend(fontsize=8.5, frameon=False, loc='upper right')
+    y = paragraph(ax, 110, y0 + 58 + 330 + 64, t['c1'], 760, 9, INK)
+    yC = paragraph(ax, 110, y, t['c2'], 760, 9, MUTED)
+    # (d) Shields numbers across the chapter's beach
+    text(ax, 940, y0, t['sd'], 12.5, weight='bold')
+    X0, Y0, W, H = 1010, y0 + 58, 750, 330
+    d = plot_axes(fig, X0, Y0, W, H)
+    xb, tc, tw, tmax, db = shields_profile()
+    surf = xb[db > 0.05 * db.max()]
+    d.axvspan(surf.min(), xb.max(), color=WATER, alpha=0.6, lw=0)
+    d.text(-8, 0.88, t['surf'], fontsize=8.5, color=BLUE, va='top', ha='right')
+    d.plot(xb, tc, color=NAVY, lw=1.6, ls='-.', label=t['pc'])
+    d.plot(xb, tw, color=ORANGE, lw=1.6, ls='--', label=t['pw'])
+    d.plot(xb, tmax, color=BLUE, lw=2.0, label=t['pm'])
+    d.axhline(0.047, color=MUTED, lw=1.0, ls=':', label=t['pcr'])
+    d.set(xlim=(-600, 0), ylim=(0, 0.9), xlabel=t['px'], ylabel=t['py'])
+    lab(d)
+    d.legend(fontsize=8.5, frameon=False, loc='upper left')
+    y = paragraph(ax, 1010, Y0 + H + 64, t['d1'], 750, 9, INK)
+    yD = paragraph(ax, 1010, y, t['d2'], 750, 9, MUTED)
+    ax.set_zorder(10)
+    fit_height(fig, ax, max(yC, yD) + 16)
+    return fig
+
+
 def draw(lang):
     with drawing_style():
         export(build_scheme(lang), 'wavefield_scheme', lang)
-        return export(build_current(lang), 'wavefield_current', lang)
+        export(build_current(lang), 'wavefield_current', lang)
+        return export(build_sediment(lang), 'wavefield_sediment', lang)

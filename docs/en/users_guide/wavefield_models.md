@@ -156,29 +156,31 @@ $`E_{i,j} = (1 - \tan\theta)\,E_{i-1,j} + \tan\theta\,E_{i-1,j-1}`$ (i, j: cell 
 The shadow edge is sharp along an axis (0°) and a diagonal (45°) and is blurred over about 10–12
 cells in between (bullets below).
 
-- **Propagation along lattice directions (axes, diagonals) has no crosswind numerical
-  diffusion.** The leading term of the modified equation of first-order upwind on a square grid with
-  a uniform velocity (derived for ENCflow) is
+**Propagation along lattice directions (axes, diagonals) has no crosswind numerical diffusion.**
+The leading term of the modified equation of first-order upwind on a square grid with a uniform
+velocity (derived for ENCflow) is
 
-  ```math
-  D_\perp = \frac{c\,\Delta}{2}\,(\cos\varphi - \sin\varphi)\sin\varphi\cos\varphi
-  ```
+```math
+D_\perp = \frac{c\,\Delta}{2}\,(\cos\varphi - \sin\varphi)\sin\varphi\cos\varphi
+```
 
-  (φ is the angle from the nearest axis, 0 ≤ φ ≤ 45°): zero at φ = 0° and 45°, with a maximum of
-  0.096 cΔ at φ ≈ 21°. First-order upwind on ENC passage widths (finite volume) has 0.293 cΔ along an
-  axis, and four-neighbour first-order upwind 0.354 cΔ at 45°.
+(φ is the angle from the nearest axis, 0 ≤ φ ≤ 45°): zero at φ = 0° and 45°, with a maximum of
+0.096 cΔ at φ ≈ 21°. First-order upwind on ENC passage widths (finite volume) has 0.293 cΔ along an
+axis, and four-neighbour first-order upwind 0.354 cΔ at 45°.
+
 - **The edges of shadows are smeared by this numerical diffusion.** In the steady solution of a
   half plane illuminated through a uniform medium and carried 100 cells, the width of the shadow edge
   (10–90%) was less than one cell along the axes and diagonals (practically sharp; aligned in
-  test/wfshadow checks the axis direction) and about 10–12 cells in the directions between them (the ENC finite volume combined
-  with MUSCL gives 4.6–6.0 cells even along lattice directions). This is not real diffraction (waves
-  bending into a shadow); this phase-averaged model does not treat diffraction. A higher-order
-  correction that sharpens the edges in oblique directions (van Leer along the links) reached about
-  3 cells in a prototype, but it is not adopted: in a model without diffraction, sharpening only the
-  shadow edge would make shadows sharper than the smearing by real diffraction (the 10–90% width of
-  the intensity of half-plane diffraction for a period of 8 s and a depth of 10 m is about 220 m at a
-  distance of 1 km; first-order two-link decomposition gives 100–120 m in oblique directions with
-  Δx = 10 m).
+  test/wfshadow checks the axis direction) and about 10–12 cells in the directions between them (the
+  ENC finite volume combined with MUSCL gives 4.6–6.0 cells even along lattice directions). This is
+  not real diffraction (waves bending into a shadow); this phase-averaged model does not treat
+  diffraction.
+- **A higher-order correction that sharpens the edges in oblique directions is not adopted.** The
+  van Leer correction along the links reached about 3 cells in a prototype, but in a model without
+  diffraction, sharpening only the shadow edge would make shadows sharper than the smearing by real
+  diffraction (the 10–90% width of the intensity of half-plane diffraction for a period of 8 s and a
+  depth of 10 m is about 220 m at a distance of 1 km; first-order two-link decomposition gives
+  100–120 m in oblique directions with Δx = 10 m).
 - The transport is conservative and the energy never becomes negative. The stability condition of
   the explicit update (outflow rate × Δt ≤ 1) is contained in the Courant condition of the shallow
   water flow, because the group velocity does not exceed the shallow-water wave speed √(gh) (substeps
@@ -238,8 +240,7 @@ Neither depends on the order in which cells are updated, so the results are bit-
 of the number of MPI ranks and threads. The sweep solvers of SWAN and SnapWave (processing from the
 upwind side in order to obtain the steady solution of a direction in one sweep) greatly reduce the
 number of iterations, but their results depend on the processing order and bit-identical results
-across rank counts would need dedicated parallel machinery, so they are not adopted (a performance
-candidate if the need is shown by measurement).
+across rank counts would need dedicated parallel machinery, so they are not adopted.
 
 ### 4.4 Boundaries and wave cells
 
@@ -534,13 +535,13 @@ wavelength (WKB), and letting current variations at the grid scale (about 17 m i
 shorter than the wavelength (about 26 m for a depth of 2 m and a period of 6 s), act on the waves is
 outside that premise.
 
-The countermeasure chosen is a setting that adds background viscosity ("Grid-scale stripes offshore
+The countermeasure is to add background viscosity through a setting ("Grid-scale stripes offshore
 and background viscosity" in the chapter). In the configuration of wfsed of examples/delta (made a
 fixed bed to isolate the cause), the stripes did not grow with a background viscosity
 ν0 = 0.05 m²/s, the mean velocity within 3 cells of the shoreline did not change, and the maximum of
 the river-mouth jet changed by −1% (−6% with 0.2 m²/s). A structural countermeasure that removes
-scales shorter than the wavelength from the current passed to the waves stopped the stripes in a
-prototype, but it is not adopted, because the setting already stops them and the choice of the
+scales shorter than the wavelength from the current passed to the waves also stopped the stripes in
+a prototype, but it is not adopted, because the setting already stops them and the choice of the
 smoothing width would need discussion (developer.md §90.20).
 
 ### 7.4 Cost and convergence
@@ -566,6 +567,22 @@ The shape of the growing mode and the cause have not been investigated
 divergence.
 
 ## 8. Action on sediment (f_wfsed)
+
+The wave field stirs the sand of the sea bed (raises the bed shear stress) and carries it with the
+current and with the skewness and asymmetry of the waves. §8.1 and §8.2 cover the stirring, §8.3 and
+§8.4 the form of the transport.
+
+![The combination of wave and current bed shear stress, skewness and asymmetry, the decay of breaking turbulence towards the bed, and the Shields numbers across a beach](../../figs/wavefield_sediment_en.svg)
+
+(a) is the combination of Soulsby (1997) in §8.1. The current shear is enhanced in the wave boundary
+layer (τ_m), and the maximum within the period, τ_max, changes with the angle φ between the current
+and the mean wave direction. (b) shows the skewness S_k, the asymmetry A_s and the onshore velocity
+u_a of §8.3; the solid lines use the coefficients of this implementation (the public XBeach source)
+and the dashed lines the best-fit values of the paper. (c) is the decay of breaking turbulence
+towards the bed of §8.2. (d) is an illustration, not an ENCflow result: the Shields numbers on the
+same beach as the profile figure of the chapter (slope 1/80, H_m0 = 1.5 m, T = 8 s, 20°), solved with
+the formulas of this page. Offshore of the surf zone the current is weak and the wave shear moves the
+sand.
 
 ### 8.1 Stirring (wave–current bed shear stress)
 
@@ -638,15 +655,19 @@ wave direction).
 **Check against Ruessink et al. (2012).** The forms of the formulas (Eqs. (6)–(10) of the paper) and
 the definition of the Ursell number (a_w = 0.5√2 H_rms, k the linear-theory wavenumber for the period
 T = T_m−1,0, the same as the default interpretation of the representative period in this model) agree
-with the paper. The coefficients are the same values as XBeach, p₂ = 0.7939, p₃ = −0.6065,
-p₄ = 0.3539, p₅ = 0.6373 and p₆ = 0.5995 (public XBeach source morphevolution.F90), which differ from
-the best-fit values of the paper, p₂ = 0.857 ± 0.016, p₃ = −0.471 ± 0.025, p₄ = 0.297 ± 0.021,
-p₅ = 0.815 ± 0.055 and p₆ = 0.672 ± 0.073 (p₁ = 0; ± is the 95% confidence interval), all lying
-outside the confidence intervals. The equation numbers and error ranges noted in the XBeach source
-do not match the published paper either, and the source of the XBeach values has not been
-identified. With the values of the paper, u_a becomes 0.6–0.8 times as large for Ur ≈ 0.1–0.3
-(offshore of the surf zone), about the same for Ur ≈ 1, and about 1.1 times for Ur ≈ 2–20 (surf
-zone) (with f_Sk = f_As).
+with the paper. The coefficients are the same values as XBeach (public XBeach source
+morphevolution.F90), which differ from the best-fit values of the paper (table below; all lie outside
+the confidence intervals).
+
+| Coefficient | p₂ | p₃ | p₄ | p₅ | p₆ |
+|---|---|---|---|---|---|
+| This implementation (public XBeach source) | 0.7939 | −0.6065 | 0.3539 | 0.6373 | 0.5995 |
+| Best fit of the paper (p₁ = 0; ± is the 95% confidence interval) | 0.857 ± 0.016 | −0.471 ± 0.025 | 0.297 ± 0.021 | 0.815 ± 0.055 | 0.672 ± 0.073 |
+
+The equation numbers and error ranges noted in the XBeach source do not match the published paper
+either, and the source of the XBeach values has not been identified. With the values of the paper,
+u_a becomes 0.6–0.8 times as large for Ur ≈ 0.1–0.3 (offshore of the surf zone), about the same for
+Ur ≈ 1, and about 1.1 times for Ur ≈ 2–20 (surf zone) (with f_Sk = f_As; (b) of the figure in §8).
 
 The parameterization of the paper was fitted to field observations of mostly directionally spread
 waves (H_s 0.05–3.99 m, T 3.1–13.9 s, depth 0.25–11.2 m, Ur 0.004–24.8, bed slopes generally milder
@@ -713,7 +734,8 @@ slope and φ_m the friction angle of a moving grain. The transport is onshore if
 milder than equilibrium, offshore if steeper, and zero at the equilibrium slope. The default
 K_c = 1.6×10⁻³ is the mean of the values Larson et al. calibrated on four field experiments at
 Hasaki Beach (fine sand, 0.18 mm) (a representative value for fine sand; 1.0–2.3×10⁻³ in the
-individual runs). The formula assumes a mild foreshore and a swash period similar to the
+individual runs, 3×10⁻³ from the regression on the transport at the seaward end of the swash zone).
+The formula assumes a mild foreshore and a swash period similar to the
 incident wave period (Iribarren number ξ0 ≳ 1). The correction of Larson & Wamsley for swash periods
 longer than the incident period (with friction and a period correction) is not used.
 
@@ -815,12 +837,12 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | `wf_tramp` | 100 s | ramp-up time of the force | **Numerical**: the default of XBeach's taper[^xbeach] (the start-up in the same situation, where a steady wave field is applied to the whole domain at once) |
 | Coefficient of the friction speed | 1.16 | coefficient of u_rms in the wave–current friction speed | **Literature value**: the wave–current friction of Ruessink et al. (2001)[^ruessink01] (the XBeach formulation). Not a setting |
 | `wf_break_visc` (&list_enc) | 0 | coefficient M of the breaking eddy viscosity | **Calibration**: the default 0 (no mixing). M = 1 is the default of nuhfac of XBeach[^xbeach]. The formula is from Battjes 1975[^battjes75] |
-| `f_wf_current` | 0 | action of the current on the waves | **Method**: by default the current does not act. The formulation is the wave action balance of Bretherton & Garrett (1968)[^bg68]; the refraction by currents and the velocity used (Lagrangian mean) are the same as wci of XBeach[^xbeach]. Solving the dispersion relation directly for each directional bin is original (XBeach advances the wavenumber in time with the eikonal equations) |
-| `f_wfsed` (&list_geomorph) | 0 | stirring and transport by the wave field | **Method**: by default there is no action on sediment. The stirring is the wave–current shear stress combination of Soulsby (1997)[^soulsby97] (the upper limit 0.3 of f_w from Swart 1974[^swart74]); carrying suspended load with the Eulerian mean velocity is the same as Reniers et al. (2004)[^reniers04] and XBeach[^xbeach]. The combination for bed load, "the amount of τ*_max times the speed of u_s", is original (§8.4) |
-| `wfsed_facsk`, `wfsed_facas` (&list_geomorph) | 0.1 | skewness and asymmetry coefficients f_Sk, f_As of the onshore velocity | **Calibration**: the default is facua of XBeach[^xbeach]. The formula is van Thiel de Vries (2009)[^vtdv09], with S_k and A_s from the parameterization of Ruessink et al. (2012)[^ruessink12] (the coefficients p₂ to p₆ are the values of the public XBeach source, which differ from the values of Eqs. (9) and (10) of the paper; §8.3) |
-| `f_wfsed_turb` (&list_geomorph) | 0 | stirring by breaking turbulence | **Compatibility**: the default 0 (no turbulence = the same results as before turbulence was added). 1 is the form of `turb` = wave_averaged of XBeach (the XBeach default with the Ruessink waveform[^xbeach]). The coefficient 1.45 is from van Thiel de Vries (2009)[^vtdv09] |
-| `f_wfswash` (&list_geomorph) | 0 | swash-zone transport | **Method**: by default no swash-zone transport. The cross-shore part is Eq. (8) of Larson et al. (2004)[^larson04], the longshore part Eq. (4) of Larson & Wamsley (2007)[^lw07], and the runup height the swash part of Eq. (19) of Stockdon et al. (2006)[^stockdon06]. The exposure, the mapping to the grid (four-neighbour faces, longshore band) and the combination using the swash of Stockdon et al. for R are original (§9.3, §9.4) |
-| `wfswash_kc` (&list_geomorph) | 1.6×10⁻³ | cross-shore transport coefficient K_c | **Calibration**: the mean of the calibrations of Larson et al. (2004) on four runs at Hasaki Beach (fine sand, 0.18 mm) (1.0–2.3×10⁻³ in the individual runs; 3×10⁻³ from the regression on the transport at the seaward end of the swash zone). It depends on the grain size and on the interaction between waves in the swash |
+| `f_wf_current` | 0 | action of the current on the waves | **Method**: by default the current does not act. The formulation is the wave action balance of Bretherton & Garrett (1968)[^bg68] with the refraction of wci of XBeach[^xbeach]. Solving the dispersion relation directly for each bin is original (§7.1) |
+| `f_wfsed` (&list_geomorph) | 0 | stirring and transport by the wave field | **Method**: by default there is no action on sediment. The stirring is Soulsby (1997)[^soulsby97] (the upper limit of f_w from Swart 1974[^swart74]); the transport velocity of suspended load is that of Reniers et al. (2004)[^reniers04] and XBeach[^xbeach]. The form of bed load transport is original (§8.4) |
+| `wfsed_facsk`, `wfsed_facas` (&list_geomorph) | 0.1 | skewness and asymmetry coefficients f_Sk, f_As of the onshore velocity | **Calibration**: the default is facua of XBeach[^xbeach]. The formulas are van Thiel de Vries (2009)[^vtdv09] and Ruessink et al. (2012)[^ruessink12] (the coefficients p₂ to p₆ are the values of the public XBeach source; §8.3) |
+| `f_wfsed_turb` (&list_geomorph) | 0 | stirring by breaking turbulence | **Compatibility**: the default 0 (the same results as before turbulence was added). 1 is the form of `turb` = wave_averaged of XBeach[^xbeach], with the coefficient 1.45 from van Thiel de Vries (2009)[^vtdv09] |
+| `f_wfswash` (&list_geomorph) | 0 | swash-zone transport | **Method**: by default no swash-zone transport. The cross-shore part is Larson et al. (2004)[^larson04], the longshore part Larson & Wamsley (2007)[^lw07], and the runup height the swash of Stockdon et al. (2006)[^stockdon06]. The exposure, the mapping to the grid and their combination are original (§9.3, §9.4) |
+| `wfswash_kc` (&list_geomorph) | 1.6×10⁻³ | cross-shore transport coefficient K_c | **Calibration**: the mean of four runs of Larson et al. (2004) at Hasaki Beach (fine sand, 0.18 mm) (§9.1). It depends on the grain size and on the interaction between waves in the swash |
 | `wfswash_kl` (&list_geomorph) | = K_c | longshore transport coefficient K_l | **Calibration**: the assumption K_l ≈ K_c of Larson & Wamsley (2007) (10⁻³ agrees in the LSTF experiments) |
 | `wfswash_tanbe` (&list_geomorph) | (required) | equilibrium foreshore slope tanβ_e | **Given**: supplied by the user (the "give the physical quantities used in the computation directly" of policy 12; [basic policy](../policy.md)). 0.035–0.057 for the fine sand of Hasaki (Table 1 of Larson et al. 2004) |
 | `wfswash_phim` (&list_geomorph) | 30° | friction angle of a moving grain φ_m | **Literature value**: the friction angle of a moving grain of Larson et al. (2004) |
@@ -845,17 +867,19 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 | Case | Content | Points checked |
 |---|---|---|
-| [test/wfshoal](../../../test/wfshoal/en/README.md) | A beach profile of slope 1/80 | Shoaling and saturated breaking of regular waves (agreement with linear theory), refraction (Snell's law and first-order convergence in the directional bins), breaking of random waves (Baldock, Janssen & Battjes; agreement with the discrete solution built with dissipation formulas written independently in Python, 1% difference from the energy balance integrated with a fine step), the arrival of the front and the steady state in the unsteady mode, closure of the ledger, byte-identical continuation after a restart, identical flow with and without the wave field, and the interpolation of the offshore wave series |
-| [test/wfshadow](../../../test/wfshadow/en/README.md) | A breakwater and an enclosure of diagonal walls | Agreement with an independently implemented sweep solution, blocking by the diagonal walls, and exactly sharp shadows for waves aligned with a grid axis |
-| [test/wfcurrent](../../../test/wfcurrent/en/README.md) | Action on the flow | The per-face discrete balance of the setup, the set-down offshore (Longuet-Higgins & Stewart) and the slope in the surf zone (Bowen et al.), agreement of the longshore current and the friction of the return flow on a uniform depth with the closed form, the integral momentum balance of the longshore current on a beach, the budget of the roller and its shoreward shift, alongshore uniformity at lateral Neumann sides, agreement with a grid rotated by 90°, and byte-identical continuation after a restart. Also the balances and budgets of the two-way coupling with the action of the current on the waves, the horizontal mixing by wave breaking (agreement of ν_w with the formula, alongshore uniformity and the integral momentum balance) and the diffusion at lateral Neumann sides |
-| [test/wfdoppler](../../../test/wfdoppler/en/README.md) | Change of waves by currents | Conservation of the wave action flux on opposing and following currents (with an independently solved dispersion relation), the position of blocking by an opposing current and the ledger, with and without the current effect, the unsteady mode (the wave action ledger closes while the current spins up), a river-mouth jet that stops the waves from propagating up the river, and byte-identical continuation after a restart |
-| [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | The equilibrium concentration of suspended load and the bed load transport under stirring (agreeing with the formulas of Soulsby 1997 assembled independently), the direction, cross-shore distribution and alongshore uniformity of longshore transport on a beach and its order of magnitude against CERC (Komar & Inman 1970), the onshore velocity u_a (agreeing with the formula of Ruessink et al. 2012), the direction of erosion by high waves and of recovery by low waves, conservation of sediment in a closed basin, the stirring by breaking turbulence (agreement of k_b with the formula and the increase of longshore transport), and byte-identical continuation after a restart |
-| [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | The amount of one bed update agrees with the formula of Larson et al. (2004) in double precision, a 45° shoreline gets the same amount per unit length as an axis-aligned one, no change at the equilibrium slope, the build-up of a mild foreshore (a berm) and the cut-back of a steep one approach the equilibrium slope without passing it, deposits do not exceed the runup limit, the total longshore transport under oblique waves agrees with the formula of Larson & Wamsley (2007), nothing moves in front of a cliff higher than the runup, conservation of sediment in a coupled closed basin, byte-identical restart continuation |
+| [test/wfshoal](../../../test/wfshoal/en/README.md) | A beach profile of slope 1/80 | Compares shoaling and saturated breaking with linear theory, refraction with Snell's law, and random-wave breaking with independently written dissipation formulas. Also checks the closure of the ledger and the arrival of the front in the unsteady mode |
+| [test/wfshadow](../../../test/wfshadow/en/README.md) | A breakwater and an enclosure of diagonal walls | Compares the shadows with an independently implemented sweep solution. Also checks blocking by the diagonal walls and sharp shadows for waves aligned with a grid axis |
+| [test/wfcurrent](../../../test/wfcurrent/en/README.md) | Action on the flow | Compares the setup, longshore current and undertow with closed forms (Longuet-Higgins & Stewart, Bowen et al.) and integral momentum balances. Also checks the roller, the horizontal mixing by wave breaking, lateral Neumann sides and two-way coupling |
+| [test/wfdoppler](../../../test/wfdoppler/en/README.md) | Change of waves by currents | Compares the wave action flux on opposing and following currents with an independently solved dispersion relation. Also checks the position of blocking and the ledger, and a river-mouth jet that stops the waves from propagating up the river |
+| [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment and the stirring by breaking turbulence |
+| [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | Compares the amount of one bed update with the formulas of Larson et al. (2004) and Larson & Wamsley (2007). Also checks no change at the equilibrium slope, the runup limit, a 45° shoreline, the cliff front and conservation of sediment |
 | [examples/delta](../../../examples/delta/en/README.md) | A river delta (wfsed) | A morphological run of 1500 h combining the wave field, process-based sediment transport, swash-zone transport and background viscosity, and the comparison with and without the swash-zone transport |
 
-For test/wfshoal, wfshadow, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the results
-with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only checks agreement
-with MPI np = 1 (np ≤ 4), and the MPI results of examples/delta are not checked.
+For test/wfshoal, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run continued
+after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow, wfcurrent,
+wfdoppler and wfsed, the CI (nightly) checks that the results with MPI np = 1, 2 and 4 are
+bit-identical to the serial reference. test/wfswash only checks agreement with MPI np = 1 (np ≤ 4),
+and the MPI results of examples/delta are not checked.
 
 ## 12. Models the implementation drew on and the parts original to ENCflow
 
@@ -878,7 +902,8 @@ sediment, with zero overhead when disabled.
 |---|---|---|
 | **HISWA**[^hiswa] | the class of directional-bin wave action balances without discretised frequencies for waves in shallow water with currents (the starting point of the lineage) | this implementation uses one representative period (ω fixed) and is also used unsteadily |
 | **The stationary mode of XBeach**[^xbeach] | the formulas and coefficients of breaking (Baldock et al., Janssen & Battjes, the Miche-type H_b), the depth limit and bottom friction, the distribution of dissipation over the bins (E_m/E), the defaults (γ, α, γmax, f_w) | it has nothing corresponding to the surfbeat mode of XBeach (wave groups, infragravity waves) or its non-hydrostatic mode |
-| **The flow and sediment formulations of XBeach**[^xbeach] | the roller (the radiation-stress approximation of Nairn et al. 1990, β, enabled by default), depth-averaged GLM, the wave–current friction speed (1.16), the ramp of the force (taper), the refraction by currents and the velocity used (wci), the breaking eddy viscosity (nuhfac), breaking turbulence (turb = wave_averaged), suspended transport with the Eulerian mean velocity, the onshore velocity (facua and the coefficients of Ruessink et al. 2012) | the wavenumber is not advanced with the eikonal equations but solved directly from the dispersion relation for each directional bin (§7.1); turbulence is added not to the equilibrium concentration formula but to the velocity of Soulsby's wave shear stress (§8.2); sediment amounts use ENCflow's existing bed load and equilibrium concentration formulas with τ*_max (§8.1, §8.4); the eddy viscosity is added to the background viscosity (§6.4) |
+| **The flow formulations of XBeach**[^xbeach] | the roller (the radiation-stress approximation of Nairn et al. 1990, β, enabled by default), depth-averaged GLM, the wave–current friction speed (1.16), the ramp of the force (taper), the refraction by currents and the velocity used (wci), the breaking eddy viscosity (nuhfac) | the wavenumber is not advanced with the eikonal equations but solved directly from the dispersion relation for each directional bin (§7.1); the eddy viscosity is added to the background viscosity (§6.4) |
+| **The sediment formulations of XBeach**[^xbeach] | breaking turbulence (turb = wave_averaged), suspended transport with the Eulerian mean velocity, the onshore velocity (facua and the coefficients of Ruessink et al. 2012) | turbulence is added not to the equilibrium concentration formula but to the velocity of Soulsby's wave shear stress (§8.2); sediment amounts use ENCflow's existing bed load and equilibrium concentration formulas with τ*_max (§8.1, §8.4) |
 | **SnapWave**[^snapwave] | solving refraction in directional space implicitly with a tridiagonal system per cell, the limit of the refraction speed \|c_θ\| ≤ σ/4, the defaults (minimum depth 0.1 m, update interval 3600 s) | SnapWave interpolates with distance weights from two upwind points and solves with four sweeps (public source); this implementation solves a conservative two-link decomposition (§3) with Jacobi-type iteration (§4.3). The breaking formula follows XBeach rather than the form in the public SnapWave source (coefficient 0.28, H_b = γh) (§5). It has the action of currents (§7) |
 | **SWAN**[^swan] | the form of the wave action balance (reduced to one frequency), the shape of the cos^s directional distribution, the formula of the refraction speed by currents | no frequency dimension, wind or nonlinear interactions; the mix of central and upwind differencing in directional space (CDD type) and the sweep solver are not adopted (§4.1, §4.3) |
 | D∞ (Tarboton 1997)[^tarboton97] | the idea of sharing a flow direction between two of the 8 neighbours by angle | not the flow direction of terrain but the flux of the propagation velocity of each directional bin, decomposed non-negatively into two lattice directions (§3) |
@@ -895,11 +920,11 @@ sediment, with zero overhead when disabled.
 | Larson & Wamsley (2007)[^lw07] | Eq. (4) for longshore swash transport, K_l ≈ K_c | placed in a band along the shoreline and passed to the 8-direction faces (§9.4) |
 | Stockdon et al. (2006)[^stockdon06] | the swash part of the runup height R = 1.1 S/2 | the setup is resolved by the flow, so only the swash part is used, multiplied by the exposure (§9.3) |
 | CERC (Komar & Inman 1970)[^ki70] | checking the order of magnitude of the longshore transport rate (verification) | not included in the model (§8.5) |
-| single-wave-train WKB (ROMS/CROCO; Uchiyama et al. 2010[^uchiyama10]) | following the change of wavenumber and frequency by currents with a wavenumber vector (a candidate for future combined use) | **not adopted**: behind bars, islands and river mouths, where rays cross, the wavenumber field becomes multivalued, and it cannot hold directional spreading or a wave direction that changes in time |
+| single-wave-train WKB (ROMS/CROCO; Uchiyama et al. 2010[^uchiyama10]) | following the change of wavenumber and frequency by currents with a wavenumber vector (combined use is a candidate extension; §12.3) | **not adopted**: behind bars, islands and river mouths, where rays cross, the wavenumber field becomes multivalued, and it cannot hold directional spreading or a wave direction that changes in time |
 | vortex-force formalism (McWilliams et al. 2004[^mcwilliams04], Uchiyama et al. 2010) | another formulation of wave–current interaction | **not adopted**: depth-averaged, it represents the same physics as GLM, and GLM fits the structure of the ENC momentum equations (force and friction per face) more naturally |
 | spectral models (SWAN and others) | — | **not adopted**: hundreds to a thousand unknowns of frequency × direction are too heavy for running all processes on the same grid. Read external results if needed |
 | phase-resolving models (SWASH[^zijlema11], FUNWAVE-TVD[^shi12], the non-hydrostatic mode of XBeach) | — | **not adopted**: a grid of about 1/20 of the wavelength and time steps orders of magnitude smaller do not suit the time scales of morphology. Dispersion of long waves is handled by the [non-hydrostatic correction](nonhydrostatic.md) |
-| energy balance with discretised frequencies and a diffraction term (CMS-Wave; Mase 2001[^mase01]) | an approximation of diffraction (a future candidate) | **not adopted** (for now): a class above this implementation; an approximation of diffraction has low priority |
+| energy balance with discretised frequencies and a diffraction term (CMS-Wave; Mase 2001[^mase01]) | an approximation of diffraction (a candidate extension; §12.3) | **not adopted**: a class above this implementation; an approximation of diffraction has low priority |
 | ENC finite volume + link-direction MUSCL (the same form as the shallow water flow and scalar transport) | — | **not adopted**: in the test of shadow-edge widths it was worse than the two-link decomposition along lattice directions and not worth its cost in oblique directions (§3) |
 
 ### 12.2 Theory and implementation original to ENCflow

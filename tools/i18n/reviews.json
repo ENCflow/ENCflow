@@ -644,18 +644,18 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "b8e145aabb58dedb5c67efcd1548e8c968f9379ab30c958ab75fa4c49d1a3382",
-      "target_sha256": "d617d91b2835508581cc5be678a45c7aae4749154caed8418fb7fe11233add57",
-      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
+      "source_sha256": "a5449d2f1bde90a2f0b73659f63d8c66390496a4381d2d153a5f3ecb4cf120e5",
+      "target_sha256": "62ea762a7b55809fbc7f47d9bc8d5923506df9560c1588a4645b8635bf770120",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "cd7ae38352fc101d2aa17bf1fee3f121ed7b4857f65c0164d3dc22cc6799251f",
-      "target_sha256": "79891525ccc0afd073ccfebb4eacc3e7c3008780e1319bfccdc80b08077090a3",
-      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
+      "source_sha256": "1d190c1c6aefc69e092f5f28da3d78ce2385229a83878b16292a361c2448e327",
+      "target_sha256": "26939a9b5645689b4942e1bfb6801567ec3e19b03df125426bdb4e9ef08dbd4e",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
