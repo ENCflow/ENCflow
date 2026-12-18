@@ -1067,11 +1067,11 @@
     {
       "source": "examples/badland/README.md",
       "target": "examples/badland/en/README.md",
-      "source_sha256": "3462c5665063b7884a26a67b1761b3e4d7f11abbd57b9f42f5a1f9248508f9fc",
-      "target_sha256": "3bc4d36b721f7c9c97595837e5ec21e4d272a2cb346f6b5990c0b5affb9ece29",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c4dd2a235071a2140c6edfbf88c5d2c6e9ae6a4fa5108c4ce6ef4859c72fbc7e",
+      "target_sha256": "e9f2833164fbd61f02b13caa9f920ae182d965d86b94845f2dc3c76596c1eb49",
+      "reviewer": "Claude (AI assistant; compared the Japanese source and the English mirror after the rf_iso recompute)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/badland/figs/main_features.png",
@@ -4370,56 +4370,56 @@
     {
       "source": "examples/stone_forest/README.md",
       "target": "examples/stone_forest/en/README.md",
-      "source_sha256": "4a988812dd4f7fd167055863f0324c81d30c9c18610bdb48e4d1a646e0659884",
-      "target_sha256": "6f66bab2b2a15804eafc0a29ca2aea1b0f67e86ff6fa79abc5f4d0ad950b776b",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "bef855f768a9d5877cba4657efd6fcf6286b0815d502bf4826d5de2217e7bcff",
+      "target_sha256": "2f10f54133729a0e010999dc152209452152bec021fe9267054076c5f72fe147",
+      "reviewer": "Claude (AI assistant; compared the Japanese source and the English mirror after the rf_iso recompute)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stone_forest/figs/maps.png",
       "target": "examples/stone_forest/en/figs/maps.png",
-      "source_sha256": "3302ae18833074d379741f736e3c75b06443ef27e7ea1295f212d534ba62b8b7",
-      "target_sha256": "f15a249f712542e9bbe6b1859f061086cd4ce558101e17edb65d39c212fadf08",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the results of 2026-11-12 (stats with the time axis in kyr, the English soil-thickness title in two lines so that it no longer runs into the colour bar); compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "a4999479e7d06d6e33778feafa6cee939f106379f54f2ab38efb137712158500",
+      "target_sha256": "1d5fb31276606e3a34bfc76d191739068b843e6c5bd35a217f6c2d5676d1ad9f",
+      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stone_forest/figs/mechanism.png",
       "target": "examples/stone_forest/en/figs/mechanism.png",
-      "source_sha256": "083520848388f80add5964f89a4eb9cf6b1bfcf19b710800c440a72f980e4177",
-      "target_sha256": "47c23d3c935bb8781e87fdc3704d43ce75d50824860d3641b9c7e4aa27765772",
-      "reviewer": "Claude (Claude Code session; both drawn by the same script from the same inputs; compared every label and value)",
+      "source_sha256": "9882e9c39750ad12b833de2e4ff4e9ad5ccd3d3950b1c44289dff59a33a46401",
+      "target_sha256": "053de47a958338e03433bc54f9ccc6d02695ece75d37c69afe98b639fec3fcde",
+      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stone_forest/figs/sections.png",
       "target": "examples/stone_forest/en/figs/sections.png",
-      "source_sha256": "4cd3a0a45a5d44af173a8ecf88d8df5b9d24830d0e4fbd6d4d7953bb047edc42",
-      "target_sha256": "c8ef30b9d663bdacf11a25c49e5647d830f165e1e587fd72de8a06276e93f728",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the results of 2026-11-12 (stats with the time axis in kyr, the English soil-thickness title in two lines so that it no longer runs into the colour bar); compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "c96057ef8d58c03d2e017cddd3515d3acc62844f94c24d75debcf8bb85274ab3",
+      "target_sha256": "9f6ee9fb469473008ac5ae4458245f224b1c2d8f21f106f019134d3dcb12af8a",
+      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stone_forest/figs/setup.png",
       "target": "examples/stone_forest/en/figs/setup.png",
-      "source_sha256": "e8b1b3f6240403065878c246a84c7210cf32cbde74b5a67a11a98ddfc10e3441",
-      "target_sha256": "ba08284070d1ee4c506c98d9f9310cb88c24606c4777ce5c903bb4292de71942",
-      "reviewer": "Claude (Claude Code session; both drawn by the same script from the same inputs; compared every label and value)",
+      "source_sha256": "28c9938e47417a65810fcee9c9abd3f6df5ff43c6a2e3d80615d07f5420514f1",
+      "target_sha256": "3c01271c831de89cdc750b4085b65ca49316490c443b3764a28d7a84c1342648",
+      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stone_forest/figs/stats.png",
       "target": "examples/stone_forest/en/figs/stats.png",
-      "source_sha256": "c60efceb62d6647a0efff8c9c9352d8da6f69960ba1244d781e3cbd3e386cdcc",
-      "target_sha256": "60008f4511981a04376c566543b9f5f6d6a6a3f40a9070fd8a367741cd13b10f",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the results of 2026-11-12 (stats with the time axis in kyr, the English soil-thickness title in two lines so that it no longer runs into the colour bar); compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "0858217073878b5c1c18b09e2e005e228b90056d1f51351170b153e2f52bda88",
+      "target_sha256": "3af18443fdc59158a043b11cf6e2fe84d131982868e5fefae665119fb12f44cc",
+      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/stratovolcano/README.md",

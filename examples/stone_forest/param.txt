@@ -8,7 +8,7 @@
 !   表せないこと: 柱の形は与えた節理の地図で決まる(自発的ではない)。土層の剥ぎ取り
 !   (exhumation)は表さず、土層は溶食で下がる地表に載ったまま溝へ沈む。
 ! 実行: python3 make_terrain.py
-!       ./encflow param.txt > Screen.log(30 分程度。4 スレッド)
+!       ./encflow param.txt > Screen.log(15 分程度。4 スレッド)
 !       python3 plot_results.py | tee analysis.txt
 !======================================================================
 &list_sysparam
@@ -86,7 +86,7 @@
   f_rockfall = 1            ! 崩落と崖錐: 溝で露出した柱の壁が限界高さを超えると崩れる
   rf_bedrock = 1            ! 基岩の崩落(柱は土層の下の基岩)
   rf_hc = 8.0               ! 自由面の限界高さ H_c (m)
-  rf_rc = 4.0               ! 自由面の高さを測る窓の半径 (m)(2 セル窓)
+  rf_rc = 4.0               ! 自由面の高さを測る窓の半径 (m)(± 2 セル。r_c より遠いセルの落差は r_c/距離 倍)
   rf_phi = 35.0             ! 崖錐の安息角 (deg)
   rf_relax = 0.5            ! 1 更新で緩和する超過高さの割合
   rf_ftalus = 0.3           ! 崖錐に覆われたセルの乾式侵食の倍率(f_splash なしのため不使用)

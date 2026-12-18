@@ -76,7 +76,7 @@ RAIN = P["prval"][0][1]                    # mm/h(定常)
 CEQ, RHO, FRES = float(P["dissol_ceq"]), float(P["dissol_rho"]), float(P["dissol_fres"])
 KD = CEQ * 1.0e-3 / RHO                    # k_d = c_eq/ρ_r(init_dissol と同じ式)
 HC, RC, PHI = float(P["rf_hc"]), float(P["rf_rc"]), float(P["rf_phi"])
-NWIN = max(1, int(np.floor(RC / DX + 0.5)))   # 窓の半径のセル数 = nint(rf_rc/Δx)(init_rockfall)
+NWIN = max(1, int(np.ceil(RC / DX - 1.0e-6)))  # 窓の半幅のセル数 = ⌈rf_rc/Δx⌉(init_rockfall。rf_iso = 1)
 RELAX, DZMAX = float(P["rf_relax"]), float(P["fluv_dzmax"])
 MORFAC = float(P["morfac"])
 DT, DTG = float(P["dt"]), float(P["dt_geomorph"])
@@ -302,10 +302,10 @@ def _encflow_collapse(ax):
                                                       "dissolution takes the\ntalus first (residue %g\nstays as soil)" % FRES),
             fontsize=8, ha="center", va="top", color=C_DISS,
             bbox=dict(boxstyle="square,pad=0.15", fc="w", ec="none", alpha=0.85))
-    _under(ax, T("破線 = 崩れる前。窓の中の最低点との落差 H_w が\nH_c を超えると、安息角 %g° より急なエッジで超過分を\n"
-                 "低い側へ移す(基岩も崩れる: rf_bedrock = 1)。落ちたもの\n(壁の上の土層を含む)は崖錐 ht になる" % PHI,
-                 "Dashed = before collapse. Where the drop H_w to the lowest\npoint in the window exceeds H_c, edges steeper than %g°\n"
-                 "move the excess to the lower side (bedrock too: rf_bedrock = 1).\nWhat falls (soil on the wall included) becomes talus ht" % PHI))
+    _under(ax, T("破線 = 崩れる前。窓のセルへの落差(r_c より遠いセルは\nr_c/距離 倍)の最大 H_w が H_c を超えると、安息角 %g° より\n"
+                 "急なエッジで超過分を低い側へ移す(基岩も崩れる: rf_bedrock = 1)。\n落ちたもの(壁の上の土層を含む)は崖錐 ht になる" % PHI,
+                 "Dashed = before collapse. Where H_w, the largest drop to the\nwindow cells (× r_c/distance beyond r_c), exceeds H_c, edges\n"
+                 "steeper than %g° move the excess to the lower side (bedrock too:\nrf_bedrock = 1). What falls (soil on the wall too) becomes talus ht" % PHI))
 
 
 # ------------------------------------------------------------------ (c) 規則、(d) 壁の傾きの上限
@@ -329,9 +329,9 @@ def _rules(ax):
            "  The cleft in the surface deepens at (1 − f_res)(%g − 1) × %.2f = %.2f m/kyr and reaches H_c in about %.1f kyr"
            % (FJ, RATE1 * 1e3, (1 - FRES) * (FJ - 1) * RATE1 * 1e3, tc / 1e3)), False),
         (T("崩落と崖錐(f_rockfall = 1、rf_bedrock = 1)", "Rockfall and talus (f_rockfall = 1, rf_bedrock = 1)"), True),
-        (T("  H_w = 地表 z − 窓の中の最低の z。窓は中心 ± nint(rf_rc/Δx) = ±%d セル(%d × %d セル)"
+        (T("  H_w = 窓のセルへの落差の最大。r_c より遠いセルは r_c/距離 倍(rf_iso = 1)。窓は中心 ± %d セル(%d × %d セル)"
            % (NWIN, 2 * NWIN + 1, 2 * NWIN + 1),
-           "  H_w = surface z − lowest z in the window; the window is the centre ± nint(rf_rc/Δx) = ±%d cells (%d × %d)"
+           "  H_w = largest drop to the window cells (× r_c/distance beyond r_c; rf_iso = 1); window = centre ± %d cells (%d × %d)"
            % (NWIN, 2 * NWIN + 1, 2 * NWIN + 1)), False),
         (T("  H_w > H_c = %g m なら、崖錐の安息角 %g° より急なエッジで超過分を低い側へ移す(rf_relax = %g で"
            % (HC, PHI, RELAX),
@@ -419,7 +419,10 @@ def setup():
     z = np.loadtxt(P["fn_z"])
     ny, nx = z.shape
     ext = [0, nx * DX, 0, ny * DX]
-    jsec = ny // 2 + 1                     # plot_results.py の sections.png と同じ行(y = 103 m)
+    jrows = np.where((JOINTS > 1).mean(axis=1) > 0.5)[0]     # 節理の行(y = 一定の線)
+    mids = (jrows[:-1] + jrows[1:]) // 2
+    jsec = int(mids[np.argmin(np.abs(mids - ny // 2))])     # 中央に近い柱の帯の中央の行(柱の中央を通る。y = 109 m。
+                                                            # plot_results.py の sections.png と同じ行)
     ysec = (jsec + 0.5) * DX
     fig = plt.figure(figsize=(14.5, 6.9))
     gs = fig.add_gridspec(2, 3, width_ratios=[1.12, 1.3, 1.05], height_ratios=[1, 1], wspace=0.3, hspace=0.55)
