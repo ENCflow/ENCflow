@@ -315,18 +315,18 @@ WIDE = ('gravel_1d', 'gravel_30d', 'sand_1d', 'sand_30d', 'gravel_1d_clog', 'san
 
 
 def tables(D):
-    print('| ' + ' | '.join([T('計算', 'run'), T('最大の河岸貯留 (m³/m)', 'max storage (m³/m)'),
-                              T('最大の時刻 (日)', 'time of max (d)'), T('半分に減るまで (日)', 'to half (d)'),
-                              T('120 日に残る割合', 'left at 120 d'), T('地下水位の上昇が届く距離 (m)', 'reach of the rise (m)'),
-                              T('川の水が届く距離 (m)', 'reach of river water (m)'),
-                              T('戻った水のうち川の水', 'river water in the return')]) + ' |')
+    print('| ' + ' | '.join(['run', 'max storage (m³/m)',
+                              'time of max (d)', 'to half (d)',
+                              'left at 120 d', 'reach of the rise (m)',
+                              'reach of river water (m)',
+                              'river water in the return']) + ' |')
     print('|' + '---|' * 8)
     for name in WIDE + ('gravel_30d_narrow', 'gravel_30d_narrow_fine'):
         m = metrics(D[name])
         print(f'| `{name}` | {m["vmax"]:.1f} | {m["tpk"]:.1f} | {m["half"]:.1f} | {100 * m["v120"]:.0f} % | '
               f'{m["x_rise"]:.0f} | {m["x_rw"]:.0f} | {100 * m["share"]:.0f} % |')
     print()
-    print(T('線形の理論との比較(広い谷):', 'comparison with the linear theory (wide valley):'))
+    print('comparison with the linear theory (wide valley):')
     for name in WIDE:
         d = D[name]
         th = theory(name, d['t'])
@@ -336,16 +336,14 @@ def tables(D):
               f'time {d["t"][i] / DAY:.2f} / {d["t"][j] / DAY:.2f} d; max |diff| {100 * np.max(abs(d["V"] - th)) / th[j]:.1f} % '
               f'of the theory max; at 120 d {d["V"][k]:.2f} / {th[k]:.2f}')
     print()
-    print(T('川の水(河岸の最大の時刻): 河岸の川の水 R と、混ざらずに押し込んだ場合の届く距離 R / (Sy b)',
-            'river water at the time of max storage: R in the bank and the plug-flow reach R / (Sy b)'))
+    print('river water at the time of max storage: R in the bank and the plug-flow reach R / (Sy b)')
     for name in WIDE + ('gravel_30d_narrow', 'gravel_30d_narrow_fine'):
         d = D[name]
         i = int(np.argmax(d['V']))
         print(f'  {name}: R {d["R"][i]:.2f} m3/m (V {d["V"][i]:.2f}), plug reach {d["R"][i] / (SY * B) + d["dy"] / 2:.1f} m '
               f'from the channel-cell centre; R at 120 d {at(d, 120, "R"):.2f}')
     print()
-    print(T('揚水(洪水の始まりから 30〜120 日、河道 1 m あたり 2 m³/日 = 180 m³/m):',
-            'pumping (30-120 d after the flood start, 2 m³/d per m of river = 180 m³/m):'))
+    print('pumping (30-120 d after the flood start, 2 m³/d per m of river = 180 m³/m):')
     for name in ('gravel_30d_pump', 'gravel_pump_noflood', 'gravel_30d'):
         d = D[name]
         k0 = int(np.argmin(abs(d['wt'] - TP)))

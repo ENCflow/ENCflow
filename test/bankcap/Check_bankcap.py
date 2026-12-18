@@ -86,8 +86,8 @@ def channel_depth(h):
 
 def main():
     ok = True
-    print("河道: 等流水深 H0 = %.3f m、流速 %.3f m/s(流速水頭 %.2f m)。河岸の地盤は河道の水位より %.2f m 高い。"
-          "水膜 FILM = %g m" % (H0, U0, U0 * U0 / (2.0 * G), D_BANK - H0, FILM))
+    print("channel: uniform depth H0 = %.3f m, velocity %.3f m/s (velocity head %.2f m). The bank is %.2f m above the "
+          "channel water level. Film FILM = %g m" % (H0, U0, U0 * U0 / (2.0 * G), D_BANK - H0, FILM))
     res = {}
     for tag in ("wet2", "wet1", "wet3", "wet4"):
         fr = frames("result_" + tag)
@@ -99,21 +99,22 @@ def main():
         g1 = r["bmax"] <= FILM + TOL_FILM
         g2 = r["bend"] < 0.5 * FILM
         g3 = all(b <= a for a, b in zip(r["vol"][:-1], r["vol"][1:]))
-        print("(1) f_dry_head_cap = %d: 河岸の列の期間最大水深 %.4f m (<= %.4f) : %s"
+        print("(1) f_dry_head_cap = %d: max depth in the bank row over the run %.4f m (<= %.4f) : %s"
               % (cap, r["bmax"], FILM + TOL_FILM, "PASS" if g1 else "FAIL"))
-        print("(2) f_dry_head_cap = %d: 終了時の河岸の列の水深 %.4f m (< %.4f) : %s"
+        print("(2) f_dry_head_cap = %d: depth in the bank row at the end %.4f m (< %.4f) : %s"
               % (cap, r["bend"], 0.5 * FILM, "PASS" if g2 else "FAIL"))
-        print("(3) f_dry_head_cap = %d: 氾濫原の水量 %s m3(増えない) : %s"
+        print("(3) f_dry_head_cap = %d: floodplain volume %s m3 (does not grow) : %s"
               % (cap, " → ".join("%.1f" % v for v in r["vol"]), "PASS" if g3 else "FAIL"))
         ok = ok and g1 and g2 and g3
     r = res["wet2"]
     r1 = res["wet1"]
     g4 = r1["bmax"] > 2.0 * FILM
-    print("(4) f_dry_head_cap = 1: 河岸の列の期間最大水深 %.4f m、終了時 %.4f m (期間最大 > %.4f = 河道の水が登る) : %s"
+    print("(4) f_dry_head_cap = 1: max depth in the bank row over the run %.4f m, at the end %.4f m (max > %.4f = channel water climbs) : %s"
           % (r1["bmax"], r1["bend"], 2.0 * FILM, "PASS" if g4 else "FAIL"))
-    print("    参考: 河道の水深(x = 100〜300 m の平均) f_dry_head_cap = 2 で %.3f m、1 で %.3f m、3 で %.3f m、"
-          "4 つの値の組み合わせで %.3f m"
-          "(濡れた河岸の構成では、自由流出の下流端へ向かって水面が下がり、等流水深と一致しない。この検定の対象外)"
+    print("    for reference: channel depth (mean over x = 100-300 m) with f_dry_head_cap = 2: %.3f m, 1: %.3f m, "
+          "3: %.3f m, the four-value combination: %.3f m"
+          " (in the wet-bank configurations the water surface falls toward the free-outflow downstream end and does not "
+          "match the uniform depth; not checked here)"
           % (r["hch"], r1["hch"], res["wet3"]["hch"], res["wet4"]["hch"]))
     ok = ok and g4
     for tag in ("dry2", "dry1", "dry3", "dry4"):
@@ -123,7 +124,7 @@ def main():
         hch = channel_depth(fr[-1])
         g5 = fpmax == 0.0
         g6 = abs(hch / H0 - 1.0) < TOL_H
-        print("(5)(6) %s: 氾濫原の期間最大水深 %.1e m (= 0)、河道の水深 %.4f m / H0 = %.4f (1 ± %.2f) : %s"
+        print("(5)(6) %s: max floodplain depth over the run %.1e m (= 0), channel depth %.4f m / H0 = %.4f (1 ± %.2f) : %s"
               % (tag, fpmax, hch, hch / H0, TOL_H, "PASS" if (g5 and g6) else "FAIL"))
         ok = ok and g5 and g6
     # 構成 5・8・11: 河道の水位に河岸の高さを横切らせる(毎ステップの記録)
@@ -146,14 +147,14 @@ def main():
         g8 = d2max < TOL_D2
         g9 = len(t_over) > 0 and vload > V_LOAD
         g10 = film_max <= FILM + TOL_FILM
-        print("(8) %s: 河岸の線を横切る流量の毎ステップの 2 階差分の最大 %.3f m3/s(%.1f 秒。< %.1f) : %s"
+        print("(8) %s: max step-to-step second difference of the discharge across the bank line %.3f m3/s (at %.1f s; < %.1f) : %s"
               % (tag, d2max, td2, TOL_D2, "PASS" if g8 else "FAIL"))
-        print("(9) %s: 河道の水位が河岸の地盤より高い間(%.0f〜%.0f 秒)に、河岸の線を横切って河道から氾濫原へ載る量 %.1f m3 (> %.0f) : %s"
+        print("(9) %s: while the channel water level is above the bank (%.0f-%.0f s), volume going from the channel onto the floodplain across the bank line %.1f m3 (> %.0f) : %s"
               % (tag, t_over[0] if t_over else 0.0, t_over[-1] if t_over else 0.0, vload, V_LOAD, "PASS" if g9 else "FAIL"))
-        print("(10) %s: 立ち上がりで水位が河岸の %.2f m 下に届く(%.0f 秒)までの、河岸の列の水深の最大 %.4f m (<= %.4f) : %s"
+        print("(10) %s: during the rise, until the water level reaches %.2f m below the bank (%.0f s), max depth in the bank row %.4f m (<= %.4f) : %s"
               % (tag, margin, t[i_near] if i_near < len(t) else t[-1], film_max, FILM + TOL_FILM, "PASS" if g10 else "FAIL"))
         ok = ok and g8 and g9 and g10
-    print("== bankcap 検定: %s ==" % ("PASS" if ok else "FAIL"))
+    print("== bankcap check: %s ==" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 

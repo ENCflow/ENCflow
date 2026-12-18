@@ -224,7 +224,7 @@ def main():
     if all(os.path.exists(os.path.join(HERE, d, 'state.dat')) for d in ('save_0_serial', 'save_l_serial')):
         result()
     else:
-        print('save_0_serial/・save_l_serial/ の state.dat がありません。先に ./Run.sh を実行してください')
+        print('state.dat of save_0_serial/ or save_l_serial/ not found: run ./Run.sh first')
 
 
 if __name__ == '__main__':

@@ -133,19 +133,19 @@ vled = sum(float(v) for v in re.findall(r"dissolution removed\s*([0-9.Ee+-]+)\s*
 vtal = sum(float(v) for v in re.findall(r"removed talus[^=]*=\s*([0-9.Ee+-]+)", log))
 vrock = sum(float(v) for v in re.findall(r"rockfall moved\s*([0-9.Ee+-]+)\s*m3", log))
 vz = -(zf - z0).sum() * dx * dx
-print("== 体積の検算(地形時間 %.0f 年 = 水理時間 × morfac。年平均の定常強制)" % tend)
-print("  溶けた岩(台帳)= %.0f m3(うち崖錐 %.0f m3)、崩落で移した岩(台帳。かさ)= %.0f m3、最終の崖錐 = %.0f m3(最大 %.2f m)"
+print("== Volume check (landform time %.0f years = hydraulic time × morfac; steady annual-mean forcing)" % tend)
+print("  dissolved rock (ledger) = %.0f m3 (of which talus %.0f m3), rock moved by collapse (ledger; bulk) = %.0f m3, final talus = %.0f m3 (max %.2f m)"
       % (vled, vtal, vrock, htf.sum() * dx * dx, htf.max()))
-print("  地表の体積減少 Σ(z0 − z)Δx² = %.0f m3 ≈ 溶食 × (1 − f_res) = %.0f m3" % (vz, vled * (1.0 - fres)))
-print("== 溝と柱(基岩面 z − sd で評価)")
+print("  loss of surface volume Σ(z0 − z)Δx² = %.0f m3 ≈ dissolution × (1 − f_res) = %.0f m3" % (vz, vled * (1.0 - fres)))
+print("== Clefts and pillars (on the bedrock surface z − sd)")
 series = []
 for t, d in snaps:
     plate, depth, npil, vt = stats(d)
     series.append((t, plate, depth, npil, vt))
-    print("  %6.0f 年: 台地面 %.2f m、溝の深さ %.2f m、柱(台地面 − 5 m より高い連結領域)%d 個、崖錐 %.0f m3" % (t, plate, depth, npil, vt))
+    print("  %6.0f yr: plateau %.2f m, cleft depth %.2f m, pillars (connected regions above plateau − 5 m) %d, talus %.0f m3" % (t, plate, depth, npil, vt))
 zb = zf - sdf
 gy, gx = np.gradient(zb, dx)
-print("  最終の基岩面の最大勾配角 %.0f°、節理セルの削剥 中央値 %.2f m / 非節理セル %.2f m(比 %.1f)"
+print("  max slope angle of the final bedrock surface %.0f°, median denudation of joint cells %.2f m / non-joint cells %.2f m (ratio %.1f)"
       % (np.degrees(np.arctan(np.hypot(gx, gy).max())), np.median((z0 - zf)[jmask]), np.median((z0 - zf)[~jmask]),
          np.median((z0 - zf)[jmask]) / max(np.median((z0 - zf)[~jmask]), 1e-9)))
 

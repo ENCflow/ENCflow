@@ -196,7 +196,7 @@ def eq_slope(q_total, qb_total, width):
 
 # ---------------------------------------------------------------- 数表
 def report_sed(cases):
-    print("== 堆砂(20 年。体積はかさ。m³)")
+    print("== Sedimentation (20 years; volumes are bulk, m³)")
     for n in ("base", "lowwl", "fines", "g10", "wide"):
         c = cases.get(n)
         if not c or len(c.frames("Z")) < 2:
@@ -204,22 +204,22 @@ def report_sed(cases):
         z0 = c.z0
         cap0 = c.capacity(z0)
         ks = c.frames("Z")
-        print(f"-- {n}: 初めの容量 {cap0:,.0f} m³ (常時満水位 {c.nwl:g} m)")
+        print(f"-- {n}: initial capacity {cap0:,.0f} m³ (normal water level {c.nwl:g} m)")
         for k in ks[1:]:
             z = c.frame("Z", k)
             yr = morph_years(c, k)
             m = delta_metrics(c, z)
             cap = c.capacity(z)
-            line = (f"   {yr:5.1f} 年: 容量 {cap:,.0f} ({cap / cap0 * 100:5.1f} %)、池の堆積 {c.deposit(z):,.0f}、"
-                    f"上流の河道 {c.deposit(z, 'upriver'):,.0f}、下流 {c.deposit(z, 'down'):,.0f}")
+            line = (f"   {yr:5.1f} yr: capacity {cap:,.0f} ({cap / cap0 * 100:5.1f} %), deposit in the reservoir {c.deposit(z):,.0f}, "
+                    f"river upstream {c.deposit(z, 'upriver'):,.0f}, downstream {c.deposit(z, 'down'):,.0f}")
             if m and np.isfinite(m.get("x_brink", np.nan)):
-                line += (f"、肩 x = {m['x_brink']:.0f} m (ダムまで {M.X_DAM0 - m['x_brink']:.0f} m) 高さ {m['z_brink']:.2f} m、"
-                         f"上面の勾配 {m['s_top']:.5f} ({m['s_top'] / M.S0:.2f} S0)、前面 {m['s_fore']:.4f} (1/{1 / m['s_fore']:.0f})")
+                line += (f", shoulder x = {m['x_brink']:.0f} m ({M.X_DAM0 - m['x_brink']:.0f} m to the dam) height {m['z_brink']:.2f} m, "
+                         f"topset slope {m['s_top']:.5f} ({m['s_top'] / M.S0:.2f} S0), foreset {m['s_fore']:.4f} (1/{1 / m['s_fore']:.0f})")
             print(line)
 
 
 def report_te(cases):
-    print("== 濁りの捕捉率(24〜36 時間。固体体積)")
+    print("== Trap efficiency of the turbidity (24-36 h; solid volume)")
     for n in ("te1", "te3", "te8"):
         c = cases.get(n)
         if not c or not c.ok:
@@ -236,8 +236,8 @@ def report_te(cases):
         anwl = float(c.pool.sum() * c.area)
         th = 1 - np.exp(-wf * apool / M.Q_BASE)
         th0 = 1 - np.exp(-wf * anwl / M.Q_BASE)
-        print(f"   {n}: w_f = {wf:g} m/s、捕捉率 {te:.3f}、理論(出水の池の水位 {epool:.2f} m の面積 {apool:,.0f} m²){th:.3f}、"
-              f"(常時満水位の面積 {anwl:,.0f} m²){th0:.3f}")
+        print(f"   {n}: w_f = {wf:g} m/s, trap efficiency {te:.3f}, theory (area at the flood pool level {epool:.2f} m, {apool:,.0f} m²) {th:.3f}, "
+              f"(area at the normal water level {anwl:,.0f} m²) {th0:.3f}")
 
 
 
@@ -518,17 +518,17 @@ def mpm_capacity(q_total, width, slope):
 
 
 def report_capacity_theory():
-    print("== 理論の目安(等流・MPM、砂礫 10 mm、n = 0.035)")
+    print("== Theoretical guides (normal flow and MPM, gravel 10 mm, n = 0.035)")
     for w in (140.0, 200.0):
-        print(f"   幅 {w:.0f} m: 平衡勾配 {eq_slope(M.Q_BASE, M.QB_BASE, w):.5f}"
-              f"({eq_slope(M.Q_BASE, M.QB_BASE, w) / M.S0:.2f} S0)")
+        print(f"   width {w:.0f} m: equilibrium slope {eq_slope(M.Q_BASE, M.QB_BASE, w):.5f}"
+              f" ({eq_slope(M.Q_BASE, M.QB_BASE, w) / M.S0:.2f} S0)")
     for q in (200.0, 50.0):
         for w in (140.0, atkinson_width(q)):
             cap = mpm_capacity(q, w, M.S0)
-            print(f"   Q = {q:g} m³/s、幅 {w:.0f} m、勾配 {M.S0}: 掃流砂の容量 {cap:.3f} m³/s(固体)= "
-                  f"かさ {cap / CSTAR * 86400:,.0f} m³/日")
+            print(f"   Q = {q:g} m³/s, width {w:.0f} m, slope {M.S0}: bed-load capacity {cap:.3f} m³/s (solid) = "
+                  f"bulk {cap / CSTAR * 86400:,.0f} m³/day")
     yr = (M.QB_BASE + M.Q_BASE * M.CS_BASE) * M.YEAR_H * 3600 * 100 / CSTAR
-    print(f"   年の供給(かさ){yr:,.0f} m³(砂礫 {M.QB_BASE * M.YEAR_H * 3600 * 100 / CSTAR:,.0f})")
+    print(f"   annual supply (bulk) {yr:,.0f} m³ (gravel {M.QB_BASE * M.YEAR_H * 3600 * 100 / CSTAR:,.0f})")
 
 
 # ---------------------------------------------------------------- 排砂の図
@@ -601,7 +601,7 @@ def channel_width(c, z_before, z_after, thr=0.5, deep=1.0):
 
 
 def report_flush(cases):
-    print("== 排砂(48 時間。体積はかさ。m³)")
+    print("== Flushing (48 h; volumes are bulk, m³)")
     for n in FLUSH + ("wideflush",):
         c = cases.get(n)
         if not c or not c.ok:
@@ -617,27 +617,27 @@ def report_flush(cases):
         v1 = c.deposit(z1) + c.deposit(z1, "upriver")
         cap0, cap40, cap1 = c.capacity(z0), c.capacity(z40), c.capacity(z1)
         d1 = c.deposit(z1, "down")
-        print(f"-- {n}: Q = {q:g} m³/s、ダムの直上流の水位 {s['wl'][0]:.2f} → 最低 {s['wl'].min():.2f} m、"
-              f"放流のピーク {s['q'].max():.0f} m³/s({s['tq'][np.argmax(s['q'])]:.1f} 時間)")
-        print(f"   ダムの上流の堆積 {v0:,.0f} → 40 時間 {v40:,.0f}({v40 - v0:+,.0f})→ 48 時間 {v1:,.0f}({v1 - v0:+,.0f})")
-        print(f"   容量 {cap0:,.0f} → 40 時間 {cap40:,.0f}({cap40 - cap0:+,.0f})→ 48 時間 {cap1:,.0f}({cap1 - cap0:+,.0f})、"
-              f"ダムの下流の堆積 {d1:,.0f}")
+        print(f"-- {n}: Q = {q:g} m³/s, water level just upstream of the dam {s['wl'][0]:.2f} → min {s['wl'].min():.2f} m, "
+              f"peak release {s['q'].max():.0f} m³/s ({s['tq'][np.argmax(s['q'])]:.1f} h)")
+        print(f"   deposit upstream of the dam {v0:,.0f} → 40 h {v40:,.0f} ({v40 - v0:+,.0f}) → 48 h {v1:,.0f} ({v1 - v0:+,.0f})")
+        print(f"   capacity {cap0:,.0f} → 40 h {cap40:,.0f} ({cap40 - cap0:+,.0f}) → 48 h {cap1:,.0f} ({cap1 - cap0:+,.0f}), "
+              f"deposit downstream of the dam {d1:,.0f}")
         w = channel_width(c, z0, z40)
-        print(f"   水路の幅(40 時間。谷底の最低が 1 m 以上下がった {w[3]} 列 = {w[3] * c.dx:.0f} m で、0.5 m 以上下がった幅)"
-              f"中央値 {w[0]:.0f} m(範囲 {w[1]:.0f}〜{w[2]:.0f})、Atkinson 12.8 Q^0.5 = {atkinson_width(q):.0f} m")
+        print(f"   channel width (40 h; over the {w[3]} columns = {w[3] * c.dx:.0f} m where the valley-floor minimum fell 1 m or more, "
+              f"width lowered 0.5 m or more) median {w[0]:.0f} m (range {w[1]:.0f}-{w[2]:.0f}), Atkinson 12.8 Q^0.5 = {atkinson_width(q):.0f} m")
         s = flush_series(c)
         sel = (s["tq"] > 0.5) & (s["tq"] < 46.0)
-        print(f"   放流のピーク(0.5〜46 時間){s['q'][sel].max():.0f} m³/s({s['tq'][sel][np.argmax(s['q'][sel])]:.1f} 時間)"
-              f"、40 時間の放流の量 {np.trapezoid(s['q'][s['tq'] <= k40], s['tq'][s['tq'] <= k40] * 3600):,.0f} m³")
+        print(f"   peak release (0.5-46 h) {s['q'][sel].max():.0f} m³/s ({s['tq'][sel][np.argmax(s['q'][sel])]:.1f} h)"
+              f", volume released in 40 h {np.trapezoid(s['q'][s['tq'] <= k40], s['tq'][s['tq'] <= k40] * 3600):,.0f} m³")
         a = gravel_out_series(c, k40)
         gin = case_qb(c) / CSTAR * 3600.0 * k40
-        print(f"   40 時間の内訳(帳簿 Sf): シルト {a[-1, 2]:+,.0f}、砂礫 {gin - a[-1, 1]:+,.0f}。ダムを抜けた砂礫 {a[-1, 1]:,.0f}"
-              f"(流入 {gin:,.0f} を含む)")
+        print(f"   breakdown at 40 h (ledger Sf): silt {a[-1, 2]:+,.0f}, gravel {gin - a[-1, 1]:+,.0f}. Gravel that passed the dam {a[-1, 1]:,.0f}"
+              f" (including the inflow {gin:,.0f})")
         if a[-1, 1] > 1000.0:
             k1 = int(a[np.argmax(a[:, 1] > 0.01 * a[-1, 1]), 0])
-            print(f"   砂礫がダムを抜け始める {k1} 時間(累計が 40 時間の 1 % を超える)。そこまでにシルトの減りの "
-                  f"{a[a[:, 0] == k1, 2][0] / a[-1, 2]:.0%}。{k1}〜{k40} 時間の砂礫の流出 "
-                  f"{(a[-1, 1] - a[a[:, 0] == k1, 1][0]) / (k40 - k1) * 24:,.0f} m³/日")
+            print(f"   gravel starts to pass the dam at {k1} h (the cumulative amount exceeds 1 % of that at 40 h). By then, "
+                  f"{a[a[:, 0] == k1, 2][0] / a[-1, 2]:.0%} of the decrease of silt. Release of gravel in {k1}-{k40} h: "
+                  f"{(a[-1, 1] - a[a[:, 0] == k1, 1][0]) / (k40 - k1) * 24:,.0f} m³/day")
 
 
 def fig_flush_series(cases):
@@ -762,21 +762,22 @@ def report_annual(cases):
     a = annual_series(cases)
     if a is None:
         return
-    print(f"== 毎年の排砂(m³。堆積はかさ、池と上流の河道。2 年目から毎年、出水のはじめの {M.FLUSH_H:g} 時間に排砂)")
+    print(f"== Yearly flushing (m³; deposits are bulk, reservoir and river upstream; from year 2, flushing for {M.FLUSH_H:g} h "
+          "at the start of each year's floods)")
     b = cases["base"]
     yb = yearly(b, nmax=M.NYEAR) if len(b.frames("Z")) > 1 else None
     cap0 = a[0, 1]
     for i in range(1, len(a)):
         t, cap, dep, kind = a[i]
         lo, hi = split_nwl(cap0, cap, dep)
-        what = "年の終わり" if kind == 1 else "排砂の後"
-        line = (f"   {t:4.2f} 年({what}): 容量 {cap:,.0f} 堆積 {dep:,.0f}(常時満水位より下 {lo:,.0f}・上 {hi:,.0f})"
-                f"。直前から 堆積 {dep - a[i - 1, 2]:+,.0f} 容量 {cap - a[i - 1, 1]:+,.0f}")
+        what = "end of the year" if kind == 1 else "after flushing"
+        line = (f"   {t:4.2f} yr ({what}): capacity {cap:,.0f} deposit {dep:,.0f} (below the normal water level {lo:,.0f}, above {hi:,.0f})"
+                f". From the previous: deposit {dep - a[i - 1, 2]:+,.0f} capacity {cap - a[i - 1, 1]:+,.0f}")
         n = int(round(t))
         if kind == 1 and yb is not None and n < len(yb):
             lo_b, hi_b = split_nwl(cap0, yb[n, 1], yb[n, 2])
-            line += (f"  /  排砂なし: 容量 {yb[n, 1]:,.0f} 堆積 {yb[n, 2]:,.0f}(下 {lo_b:,.0f}・上 {hi_b:,.0f})"
-                     f"、差 容量 {cap - yb[n, 1]:+,.0f} 堆積 {dep - yb[n, 2]:+,.0f}")
+            line += (f"  /  no flushing: capacity {yb[n, 1]:,.0f} deposit {yb[n, 2]:,.0f} (below {lo_b:,.0f}, above {hi_b:,.0f})"
+                     f", difference: capacity {cap - yb[n, 1]:+,.0f} deposit {dep - yb[n, 2]:+,.0f}")
         print(line)
     # 排砂の出来事ごとの内訳(帳簿 Sf)
     for n in range(2, M.NYEAR + 1):
@@ -786,8 +787,8 @@ def report_annual(cases):
         k1 = c.frames("Z")[-1]
         a = gravel_out_series(c, k1)
         gin = case_qb(c) / CSTAR * 3600.0 * k1
-        print(f"   {n} 年目のはじめの排砂({k1} 時間): シルト {a[-1, 2]:+,.0f}、砂礫 {gin - a[-1, 1]:+,.0f}、"
-              f"ダムを抜けた砂礫 {a[-1, 1]:,.0f}(流入 {gin:,.0f} を含む)")
+        print(f"   flushing at the start of year {n} ({k1} h): silt {a[-1, 2]:+,.0f}, gravel {gin - a[-1, 1]:+,.0f}, "
+              f"gravel that passed the dam {a[-1, 1]:,.0f} (including the inflow {gin:,.0f})")
     # 池の末端(元の河床が常時満水位と交わる所)の 500 m 上流の、谷底の平均の地盤の上がり
     c = cases[f"a{M.NYEAR}s"]
     if c.ok and len(b.frames("Z")) > M.NYEAR:
@@ -795,9 +796,9 @@ def report_annual(cases):
         i = int(np.argmin(np.abs(c.xc - (x_end - 500.0))))
         rise = c.profile(c.bil("Z9998"))[i] - c.profile(c.z0)[i]
         rise_b = b.profile(b.frame("Z", M.NYEAR))[i] - b.profile(b.z0)[i]
-        print(f"   {M.NYEAR} 年後の、池の末端の 500 m 上流(x = {c.xc[i]:.0f} m)の谷底の平均の上がり: 毎年の排砂 {rise:.2f} m、"
-              f"排砂なし {rise_b:.2f} m。池より上流の河道の堆積: 毎年の排砂 {c.deposit(c.bil('Z9998'), 'upriver'):,.0f}、"
-              f"排砂なし {b.deposit(b.frame('Z', M.NYEAR), 'upriver'):,.0f}")
+        print(f"   after {M.NYEAR} years, mean rise of the valley floor 500 m upstream of the reservoir end (x = {c.xc[i]:.0f} m): "
+              f"yearly flushing {rise:.2f} m, no flushing {rise_b:.2f} m. Deposit in the river upstream of the reservoir: "
+              f"yearly flushing {c.deposit(c.bil('Z9998'), 'upriver'):,.0f}, no flushing {b.deposit(b.frame('Z', M.NYEAR), 'upriver'):,.0f}")
 
 
 def fig_annual(cases):

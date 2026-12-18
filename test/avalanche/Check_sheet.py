@@ -92,10 +92,10 @@ def idx(i, j):
 
 
 ok_all = True
-cases = (("sh0", "(2) 速度比例・運動量を数えない", 4, False),
-         ("shm", "(3) 速度比例・運動量を数える  ", 4, True),
-         ("shh", "(4) Hungr の則・運動量を数える ", 5, True),
-         ("sht", "(5) 流動深の下限(連行しない) ", 0, True))
+cases = (("sh0", "(2) velocity-proportional, momentum not counted", 4, False),
+         ("shm", "(3) velocity-proportional, momentum counted    ", 4, True),
+         ("shh", "(4) Hungr's law, momentum counted              ", 5, True),
+         ("sht", "(5) minimum flow depth (no entrainment)        ", 0, True))
 for tag, title, law, mom in cases:
     u = read_bil("result_" + tag, "u")
     h, z, sd, hs = read_state("save_" + tag)
@@ -104,7 +104,7 @@ for tag, title, law, mom in cases:
     ue, he, xe = ode(law, mom)
     du, dh = abs(u / ue - 1.0), abs(ht / he - 1.0)
     ok = du < TOL_ODE and dh < TOL_ODE
-    print("%s: u = %.3f m/s(解 %.3f、差 %.2f %%)、h_t = %.3f m(解 %.3f、差 %.2f %%) : %s"
+    print("%s: u = %.3f m/s (solution %.3f, diff %.2f %%), h_t = %.3f m (solution %.3f, diff %.2f %%) : %s"
           % (title, u, ue, 100 * du, ht, he, 100 * dh, "PASS" if ok else "FAIL"))
     ok_all = ok_all and ok
     # 固体の台帳: Σhs + (1 − λ) Σ(z − z0) = 0(z0 は初期の雪面)
@@ -112,7 +112,7 @@ for tag, title, law, mom in cases:
     solids = sum(hs) + (1.0 - PORO) * sum(zi - z0i for zi, z0i in zip(z, z0))
     total = (1.0 - PORO) * (D + LAYER) * NX * NY
     ok = abs(solids) < TOL_SUM * total
-    print("      固体の台帳 sum(hs)+(1-λ)sum(dz) = %.3e m*cell(初期の雪の %.1e 倍) : %s"
+    print("      solid ledger sum(hs)+(1-λ)sum(dz) = %.3e m*cell (%.1e times the initial snow) : %s"
           % (solids, abs(solids) / total, "PASS" if ok else "FAIL"))
     ok_all = ok_all and ok
     if tag == "shh":
@@ -120,7 +120,7 @@ for tag, title, law, mom in cases:
         import math
         xnum = math.log(ht / D) / ER
         ok = abs(xnum / xe - 1.0) < TOL_ODE
-        print("      体積の成長 ln(h_t/D)/E_r = %.2f m(進んだ距離の解 %.2f m) : %s"
+        print("      volume growth ln(h_t/D)/E_r = %.2f m (solution of the distance travelled %.2f m) : %s"
               % (xnum, xe, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
     if tag == "sht":
@@ -128,8 +128,8 @@ for tag, title, law, mom in cases:
         # (動き出した 0.5 m を除いた残りの雪の厚さが、連行できる層の厚さのまま)
         dmax = max(abs(sd[idx(i, j)] - LAYER) for j in range(1, NY + 1) for i in range(100, 201))
         ok = dmax < TOL_SD
-        print("      連行なし max|sd − %.1f|(i = 100〜200)= %.1e m : %s" % (LAYER, dmax, "PASS" if ok else "FAIL"))
+        print("      no entrainment max|sd − %.1f| (i = 100-200) = %.1e m : %s" % (LAYER, dmax, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
 
-print("== avalanche 構成 2〜5(一様な斜面)検定: %s ==" % ("PASS" if ok_all else "FAIL"))
+print("== avalanche runs 2-5 (uniform slope) check: %s ==" % ("PASS" if ok_all else "FAIL"))
 sys.exit(0 if ok_all else 1)

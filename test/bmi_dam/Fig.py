@@ -361,7 +361,7 @@ def main():
     if all(os.path.exists(p) for p in need):
         result()
     else:
-        print('result/dams/・wrk_dam_control.csv・result_driver/dams/ がないので結果図を描かない(先に ./Run.sh)')
+        print('result/dams/, wrk_dam_control.csv or result_driver/dams/ is missing; the result figure is not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

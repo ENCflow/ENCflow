@@ -1008,5 +1008,4 @@ if __name__ == '__main__':
         result(vals)
         result_check(vals)
     else:
-        print(T('result_evts/evap.csv がありません。先に ./Run.sh を実行してください(配置図だけ描きました)',
-                'result_evts/evap.csv not found; run ./Run.sh first (only the setup figures were drawn)'))
+        print('result_evts/evap.csv not found; run ./Run.sh first (only the setup figures were drawn)')

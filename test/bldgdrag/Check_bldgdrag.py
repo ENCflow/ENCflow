@@ -45,23 +45,23 @@ for cfg, c in CONFIGS.items():
     hu = uniform_depth(c); vu = c["q"] / (c["gv"] * hu); h0 = nodrag_depth(c)
     hrow, vrow, dsteady, slope, qsum = section(cfg)
     qtot = c["q"] * W * DX
-    print("%s: gv = %g, B = %g m, cd = %g, kk = %g, q = %g m2/s → 理論の等流 h_u = %.4f m, V_u = %.4f m/s"
-          "(抗力なし・空隙率だけの等流 h_0 = %.4f m。抗力の係数 %.5f 1/m)"
+    print("%s: gv = %g, B = %g m, cd = %g, kk = %g, q = %g m2/s → theoretical uniform flow h_u = %.4f m, V_u = %.4f m/s"
+          " (uniform flow without drag, void ratio only: h_0 = %.4f m; drag coefficient %.5f 1/m)"
           % (cfg, c["gv"], c["bb"], c["cd"], c["kk"], c["q"], hu, vu, h0, drag_coef(c)))
     g1 = dsteady < TOL_STEADY
     g2 = abs(slope / S - 1.0) < TOL_SLOPE
     g3 = abs(qsum / qtot - 1.0) < TOL_Q
     hr = max(abs(x / hu - 1.0) for x in hrow); vr = max(abs(x / vu - 1.0) for x in vrow)
     g4 = hr < TOL_U and vr < TOL_U
-    print("(1) %-7s 定常: 後半の 2 時刻の水深の差の最大 %.2e m (< %.0e) : %s" % (cfg, dsteady, TOL_STEADY, "PASS" if g1 else "FAIL"))
-    print("(2) %-7s 水面勾配 %.5f (S = %.5f, ±%.0f%%) : %s" % (cfg, slope, S, 100 * TOL_SLOPE, "PASS" if g2 else "FAIL"))
-    print("(3) %-7s 断面流量 Σ gv V h dy / Q = %.5f (±%.0e) : %s" % (cfg, qsum / qtot, TOL_Q, "PASS" if g3 else "FAIL"))
-    print("(4) %-7s 理論の等流に一致: h/h_u = %.4f、V/V_u = %.4f(行ごとの最大の差 %.4f・%.4f、tol %.3f) : %s"
+    print("(1) %-7s steady: max depth difference between the 2 later outputs %.2e m (< %.0e) : %s" % (cfg, dsteady, TOL_STEADY, "PASS" if g1 else "FAIL"))
+    print("(2) %-7s water-surface slope %.5f (S = %.5f, ±%.0f%%) : %s" % (cfg, slope, S, 100 * TOL_SLOPE, "PASS" if g2 else "FAIL"))
+    print("(3) %-7s cross-section discharge Σ gv V h dy / Q = %.5f (±%.0e) : %s" % (cfg, qsum / qtot, TOL_Q, "PASS" if g3 else "FAIL"))
+    print("(4) %-7s matches the theoretical uniform flow: h/h_u = %.4f, V/V_u = %.4f (max difference per row %.4f, %.4f, tol %.3f) : %s"
           % (cfg, sum(hrow) / W / hu, sum(vrow) / W / vu, hr, vr, TOL_U, "PASS" if g4 else "FAIL"))
     hbar = sum(hrow) / W
     frac = (hbar - h0) / (hu - h0)
     g5 = frac > FRAC_DRAG
-    print("(5) %-7s 家屋の抗力が効いている: (h − h_0)/(h_u − h_0) = %.3f (> %.1f。h/h_0 = %.3f、h_u/h_0 = %.3f) : %s"
+    print("(5) %-7s building drag acts: (h − h_0)/(h_u − h_0) = %.3f (> %.1f; h/h_0 = %.3f, h_u/h_0 = %.3f) : %s"
           % (cfg, frac, FRAC_DRAG, hbar / h0, hu / h0, "PASS" if g5 else "FAIL"))
     ok = ok and g1 and g2 and g3 and g4 and g5
 print("=== bldgdrag checks %s ===" % ("PASS" if ok else "FAIL"))

@@ -73,7 +73,7 @@ def rep(label, cond, detail):
 
 # (1) all: sf = sd
 z, sd, hs, sf = load("all", BNX, BNY)
-rep("(1) all 細粒 100 %", max(abs(a - b) for a, b in zip(sf, sd)) < TOL_INV,
+rep("(1) all fines 100 %", max(abs(a - b) for a, b in zip(sf, sd)) < TOL_INV,
     "max|sf - sd| = %.2e" % max(abs(a - b) for a, b in zip(sf, sd)))
 
 # (2) mix
@@ -83,16 +83,16 @@ inv = min(min(sf), min(b - a for a, b in zip(sf, sd)))
 solids = sum(hs) + (1.0 - PORO) * sum(z)
 fines = sum(hs) + (1.0 - PORO) * sum(a - sf0 for a in sf)
 dsf = sum(a - sf0 for a in sf)
-rep("(2a) mix 不変条件 0 <= sf <= sd", inv > -TOL_INV, "min(sf, sd - sf) = %.2e" % inv)
-rep("(2b) mix 固体総量保存", abs(solids) < TOL_SUM, "sum(hs)+(1-λ)sum(z-z0) = %.2e" % solids)
-rep("(2c) mix 細粒分保存", abs(fines) < TOL_SUM, "sum(hs)+(1-λ)sum(sf-sf0) = %.2e" % fines)
-rep("(2d) mix 細粒分が浮遊砂に出ている", dsf < -MIN_REL and max(hs) > MIN_REL,
+rep("(2a) mix invariant 0 <= sf <= sd", inv > -TOL_INV, "min(sf, sd - sf) = %.2e" % inv)
+rep("(2b) mix total solids conserved", abs(solids) < TOL_SUM, "sum(hs)+(1-λ)sum(z-z0) = %.2e" % solids)
+rep("(2c) mix fines conserved", abs(fines) < TOL_SUM, "sum(hs)+(1-λ)sum(sf-sf0) = %.2e" % fines)
+rep("(2d) mix fines go into suspension", dsf < -MIN_REL and max(hs) > MIN_REL,
     "sum(sf-sf0) = %.3e m*cell, max(hs) = %.3e" % (dsf, max(hs)))
-rep("(2e) mix 河床が動いている", max(abs(a) for a in z) > MIN_DZ, "max|z-z0| = %.3e" % max(abs(a) for a in z))
+rep("(2e) mix the bed moves", max(abs(a) for a in z) > MIN_DZ, "max|z-z0| = %.3e" % max(abs(a) for a in z))
 
 # (3) coarse
 z, sd, hs, sf = load("coarse", BNX, BNY)
-rep("(3) coarse hs・sf が厳密に 0、河床は動く", max(abs(a) for a in hs) == 0.0 and max(abs(a) for a in sf) == 0.0
+rep("(3) coarse hs and sf exactly 0, the bed moves", max(abs(a) for a in hs) == 0.0 and max(abs(a) for a in sf) == 0.0
     and max(abs(a) for a in z) > MIN_DZ, "max|hs| = %.1e, max|sf| = %.1e, max|z-z0| = %.3e"
     % (max(abs(a) for a in hs), max(abs(a) for a in sf), max(abs(a) for a in z)))
 
@@ -100,10 +100,10 @@ rep("(3) coarse hs・sf が厳密に 0、河床は動く", max(abs(a) for a in h
 z, sd, hs, sf = load("feed", CNX, CNY)
 z0 = [z_of(i, j) for j in range(1, CNY + 1) for i in range(1, CNX + 1)]
 dz = [a - b for a, b in zip(z, z0)]
-rep("(4a) feed 河床は削られない", min(dz) > -TOL_INV, "min(z-z0) = %.2e" % min(dz))
-rep("(4b) feed 在庫 = 堆積", max(abs(a - b) for a, b in zip(sf, dz)) < TOL_ID,
+rep("(4a) feed the bed is not eroded", min(dz) > -TOL_INV, "min(z-z0) = %.2e" % min(dz))
+rep("(4b) feed stock = deposit", max(abs(a - b) for a, b in zip(sf, dz)) < TOL_ID,
     "max|sf-(z-z0)| = %.2e" % max(abs(a - b) for a, b in zip(sf, dz)))
-rep("(4c) feed 堆積がある", max(sf) > MIN_DEP, "max(sf) = %.3e m" % max(sf))
+rep("(4c) feed there is a deposit", max(sf) > MIN_DEP, "max(sf) = %.3e m" % max(sf))
 
 # (6) bfeed(channel): 入口の z・sf が固定、不変条件、活性
 z, sd, hs, sf = load("bfeed", CNX, CNY)
@@ -111,18 +111,18 @@ z0 = [z_of(i, j) for j in range(1, CNY + 1) for i in range(1, CNX + 1)]
 sf0 = [0.5 * sdfeed_of(i, j) for j in range(1, CNY + 1) for i in range(1, CNX + 1)]
 dz = [a - b for a, b in zip(z, z0)]; dsf = [a - b for a, b in zip(sf, sf0)]
 inlet = [(j - 1) * CNX + 0 for j in range(J1, J2 + 1)]
-rep("(6a) bfeed 入口の河床高が固定", max(abs(dz[n]) for n in inlet) < TOL_FEED, "max|z-z0| at i=1 = %.2e" % max(abs(dz[n]) for n in inlet))
-rep("(6b) bfeed 入口の在庫が固定", max(abs(dsf[n]) for n in inlet) < TOL_FEED, "max|sf-sf0| at i=1 = %.2e" % max(abs(dsf[n]) for n in inlet))
+rep("(6a) bfeed bed elevation at the inlet fixed", max(abs(dz[n]) for n in inlet) < TOL_FEED, "max|z-z0| at i=1 = %.2e" % max(abs(dz[n]) for n in inlet))
+rep("(6b) bfeed stock at the inlet fixed", max(abs(dsf[n]) for n in inlet) < TOL_FEED, "max|sf-sf0| at i=1 = %.2e" % max(abs(dsf[n]) for n in inlet))
 inv = min(min(sf), min(b - a for a, b in zip(sf, sd)))
-rep("(6c) bfeed 不変条件 0 <= sf <= sd", inv > -TOL_INV, "min(sf, sd - sf) = %.2e" % inv)
-rep("(6d) bfeed 河床と在庫が動いている(細粒分が掃流砂に同伴)", max(abs(a) for a in dz) > MIN_DZ and max(abs(a) for a in dsf) > MIN_DZ,
+rep("(6c) bfeed invariant 0 <= sf <= sd", inv > -TOL_INV, "min(sf, sd - sf) = %.2e" % inv)
+rep("(6d) bfeed the bed and the stock move (fines carried along with the bed load)", max(abs(a) for a in dz) > MIN_DZ and max(abs(a) for a in dsf) > MIN_DZ,
     "max|z-z0| = %.3e, max|sf-sf0| = %.3e" % (max(abs(a) for a in dz), max(abs(a) for a in dsf)))
 comp = max(abs(a - 0.5 * b) for a, b in zip(sf, sd))
-rep("(6e) bfeed 組成が保たれる(ff = sf/sd = 0.5 の等移動度)", comp < TOL_INV, "max|sf - 0.5 sd| = %.2e" % comp)
+rep("(6e) bfeed composition kept (equal mobility at ff = sf/sd = 0.5)", comp < TOL_INV, "max|sf - 0.5 sd| = %.2e" % comp)
 
 # (5) off に Sf 出力がない
-rep("(5) off に Sf 出力なし", not glob.glob("result_off/Sf*.txt") and bool(glob.glob("result_all/Sf*.txt")),
+rep("(5) off has no Sf output", not glob.glob("result_off/Sf*.txt") and bool(glob.glob("result_all/Sf*.txt")),
     "result_off/Sf* = %d, result_all/Sf* = %d" % (len(glob.glob("result_off/Sf*.txt")), len(glob.glob("result_all/Sf*.txt"))))
 
-print("== bedfines 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== bedfines check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

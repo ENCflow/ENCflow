@@ -238,7 +238,7 @@ def main():
     if os.path.exists(os.path.join(HERE, 'save_serial', 'state.dat')):
         result()
     else:
-        print('save_serial/state.dat がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('save_serial/state.dat not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

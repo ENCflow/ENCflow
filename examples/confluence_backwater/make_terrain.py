@@ -259,8 +259,8 @@ def main():
     series(os.path.join(out, "q_trib_base.txt"), [(0, QT_BASE), (1440, QT_BASE)])
     series(os.path.join(out, "q_trib_early.txt"), hydro_trib(4.0))
     series(os.path.join(out, "q_trib_same.txt"), hydro_trib(7.0))
-    print(f"合流点の本川の河床 {ZMJ:.3f} m、支川の口の河床 {ZTJ:.3f} m(y = {Y_MOUTH:.0f} m)、"
-          f"有効セル {int(mask.sum())}")
+    print(f"main-river bed at the confluence {ZMJ:.3f} m, tributary bed at the mouth {ZTJ:.3f} m (y = {Y_MOUTH:.0f} m), "
+          f"active cells {int(mask.sum())}")
 
 
 if __name__ == "__main__":

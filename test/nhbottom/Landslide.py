@@ -20,13 +20,13 @@ from figlib import T  # noqa: E402
 
 DX, J = 5.0, 19                          # Δx (m)、中央の行(ファイルの行番号。pbxy の行 20)
 G, HFOOT = 9.8, 39.0                     # 斜面下端(P3)の水深 (m)
-CASES = [('result_ls_b', 0, '-', T('NH + 加速度項(param_ls_b.txt)', 'NH + acceleration term (param_ls_b.txt)')),
-         ('result_ls_h', 1, '-', T('静水圧(param_ls_h.txt)', 'hydrostatic (param_ls_h.txt)')),
-         ('result_ls_n', 2, '-', T('NH、加速度項なし(param_ls_n.txt)', 'NH, no acceleration term (param_ls_n.txt)'))]
-PROBES = [(2, T('P2: x = 212.5 m(汀線のすぐ沖、水深 5 m)', 'P2: x = 212.5 m (just off the shoreline, depth 5 m)')),
-          (3, T('P3: x = 297.5 m(斜面下端、水深 39 m)', 'P3: x = 297.5 m (foot of the slope, depth 39 m)')),
-          (4, T('P4: x = 397.5 m(湖の中央、水深 40 m)', 'P4: x = 397.5 m (lake centre, depth 40 m)')),
-          (5, T('P5: x = 547.5 m(対岸側、水深 40 m)', 'P5: x = 547.5 m (far-shore side, depth 40 m)'))]
+CASES = [('result_ls_b', 0, '-', ('NH + 加速度項(param_ls_b.txt)', 'NH + acceleration term (param_ls_b.txt)')),
+         ('result_ls_h', 1, '-', ('静水圧(param_ls_h.txt)', 'hydrostatic (param_ls_h.txt)')),
+         ('result_ls_n', 2, '-', ('NH、加速度項なし(param_ls_n.txt)', 'NH, no acceleration term (param_ls_n.txt)'))]
+PROBES = [(2, ('P2: x = 212.5 m(汀線のすぐ沖、水深 5 m)', 'P2: x = 212.5 m (just off the shoreline, depth 5 m)')),
+          (3, ('P3: x = 297.5 m(斜面下端、水深 39 m)', 'P3: x = 297.5 m (foot of the slope, depth 39 m)')),
+          (4, ('P4: x = 397.5 m(湖の中央、水深 40 m)', 'P4: x = 397.5 m (lake centre, depth 40 m)')),
+          (5, ('P5: x = 547.5 m(対岸側、水深 40 m)', 'P5: x = 547.5 m (far-shore side, depth 40 m)'))]
 
 
 def path(*a):
@@ -66,11 +66,11 @@ def main():
     for ax, (n, lab) in zip(axs, PROBES):
         for rdir, k, ls, cl in CASES:
             t, e = probe(rdir, n)
-            ax.plot(t, e, color=F.SERIES[k], lw=0.9, ls=ls, label=cl)
+            ax.plot(t, e, color=F.SERIES[k], lw=0.9, ls=ls, label=T(*cl))
         ax.set_xlim(0, 120)
         ax.set_xlabel(T('時刻 t (s)', 'time t (s)'))
         ax.set_ylabel(T('水面 (m)', 'surface (m)'))
-        ax.set_title('(%s) %s' % ('abcd'[axs.index(ax)], lab))
+        ax.set_title('(%s) %s' % ('abcd'[axs.index(ax)], T(*lab)))
         F.grid(ax)
     axs[0].legend(loc='lower right', fontsize=7)
 
@@ -92,7 +92,7 @@ def main():
     tcut = 2 * np.pi / np.sqrt(4 * G / HFOOT)
     for rdir, k, ls, cl in CASES[:1] + CASES[2:]:
         t, e = probe(rdir, 3)
-        f6.plot(t, e, color=F.SERIES[k], lw=1.0, ls=ls, label=cl.replace('(', '(').split('(')[0].strip())
+        f6.plot(t, e, color=F.SERIES[k], lw=1.0, ls=ls, label=T(*cl).replace('(', '(').split('(')[0].strip())
     if os.path.isdir(path('result_ls_bd')):
         t, e = probe('result_ls_bd', 3)
         f6.plot(t, e, color=F.SERIES[3], lw=1.0, ls=(0, (4, 2)),
@@ -108,21 +108,20 @@ def main():
     F.grid(f6)
     F.save(fig, 'landslide.webp')
 
-    print(T('| プローブ | 量 | ', '| Probe | Quantity | ') + ' | '.join(c[3] for c in CASES) + ' |')
+    print('| Probe | Quantity | ' + ' | '.join(c[3][1] for c in CASES) + ' |')
     for n, lab in PROBES:
         vals = [probe(rdir, n)[1] for rdir, *_ in CASES]
-        print('| %s | min (m) | ' % lab + ' | '.join('%.3f' % v.min() for v in vals) + ' |')
-        print('| %s | max (m) | ' % lab + ' | '.join('%.3f' % v.max() for v in vals) + ' |')
+        print('| %s | min (m) | ' % lab[1] + ' | '.join('%.3f' % v.min() for v in vals) + ' |')
+        print('| %s | max (m) | ' % lab[1] + ' | '.join('%.3f' % v.max() for v in vals) + ' |')
     if os.path.isdir(path('result_ls_b025')) and os.path.isdir(path('result_ls_n025')):
-        print(T('| プローブ | max|Δη| 加速度項あり dt 0.05 vs 0.025 (m) | 同 加速度項なし (m) | 加速度項の効果 max|η_b − η_n| (m) |',
-                '| Probe | max|Δη| with the term, dt 0.05 vs 0.025 (m) | same, without the term (m) | effect max|η_b − η_n| (m) |'))
+        print('| Probe | max|Δη| with the term, dt 0.05 vs 0.025 (m) | same, without the term (m) | effect max|η_b − η_n| (m) |')
         for n, lab in PROBES:
             tb, eb = probe('result_ls_b', n)
             tb2, eb2 = probe('result_ls_b025', n)
             tn, en = probe('result_ls_n', n)
             tn2, en2 = probe('result_ls_n025', n)
             m = min(len(eb), len(eb2), len(en), len(en2))
-            print('| %s | %.4f | %.4f | %.4f |' % (lab, np.abs(eb[:m] - eb2[:m]).max(), np.abs(en[:m] - en2[:m]).max(),
+            print('| %s | %.4f | %.4f | %.4f |' % (lab[1], np.abs(eb[:m] - eb2[:m]).max(), np.abs(en[:m] - en2[:m]).max(),
                                                    np.abs(eb[:m] - en[:m]).max()))
     print('P3 half amplitude (m) in windows 20-80 / 60-120 / 100-120 s:')
     for rdir in ('result_ls_b', 'result_ls_n', 'result_ls_h', 'result_ls_bd', 'result_ls_b025'):

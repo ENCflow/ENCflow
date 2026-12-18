@@ -81,7 +81,7 @@ if __name__ == "__main__":
         txt = open("param.txt", encoding="utf-8").read()
         lab = {"white": "海盆の地盤高に ±%.0f cm の白色の擾乱" % (ENS_AMP * 100),
                "corr": "海盆の地盤高に相関長 %.0f m の擾乱" % ENS_LC}[ENS[case][0]]
-        print("! 生成: python3 make_init.py %s param(make ens)。param.txt(base)の地盤高・結果のディレクトリ・\n"
+        print("! 生成: python3 make_init.py %s param(make ens)。param.txt(base)の地盤高・結果のディレクトリ・\n"  # stdout=file
               "!   計算時間だけを替えたアンサンブルの 1 実現(%s、地形 %d h。README「注意」の「形は実現ごとに違う」)"
               % (case, lab, ENS_TT // 36))
         for key, val in (("tt", "%d                ! 水理 %d h(地形 %d h)" % (ENS_TT, ENS_TT // 3600, ENS_TT // 36)),

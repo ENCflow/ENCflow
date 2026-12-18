@@ -270,8 +270,8 @@ def fig_drop():
 
 # ---------------------------------------------------------------- C4 パルス給砂
 P_J1, P_J2 = 15, 58
-P_LAB = (T("一定", "constant"), T("パルス 周期 %g s" % P_SHORT, "pulses, period %g s" % P_SHORT),
-         T("パルス 周期 %g s" % P_LONG, "pulses, period %g s" % P_LONG))
+P_LAB = (("一定", "constant"), ("パルス 周期 %g s" % P_SHORT, "pulses, period %g s" % P_SHORT),
+         ("パルス 周期 %g s" % P_LONG, "pulses, period %g s" % P_LONG))
 P_COL = (C1, C2C, C3C)
 
 
@@ -360,7 +360,7 @@ def fig_pulse():
                          (ax[1], "P_a", T("研磨だけ(P_a)", "abrasion only (P_a)"))):
         for ch in range(3):
             ts, ss = p_series(case, ch)
-            a.plot([t / 1000.0 for t in ts], ss, color=P_COL[ch], lw=1.8, label=P_LAB[ch])
+            a.plot([t / 1000.0 for t in ts], ss, color=P_COL[ch], lw=1.8, label=T(*P_LAB[ch]))
         model = P_CASES[case]
         a.axhline(p_qs_slope(model, 1.0), color=GRAY, lw=1.2, ls="--",
                   label=T("一定給砂の予測", "prediction, constant supply") if model == "a" else
@@ -385,20 +385,20 @@ def fig_pulse():
 
 # ---------------------------------------------------------------- 数表
 def tables():
-    print("=== C3 斜面(V_b、暦の %g 年。中央の半分の行の平均)===" % T_RUN)
+    print("=== C3 hillslope (V_b, %g calendar years; mean over the middle half of the rows) ===" % T_RUN)
     for case in ("V_b", "V_b2"):
         if not have(case):
             continue
         g = vgrid(case)
         hss, deff, pred = c2_heights(g)
         rel, hh = hill_profile(case, vk(case, T_RUN))
-        print("  %s(Δx = %g m): H_ss = %.4f m、D_eff = %.4e m2/s" % (case, g.dx, hss, deff))
-        print("    渓流からの高さ (m)   " + " ".join("%.3f" % v for v in rel))
-        print("    予測(C2)            " + " ".join("%.3f" % v for v in pred))
-        print("    土層厚 (m)          " + " ".join("%.3f" % v for v in hh))
-        print("    max 相対差: 高さ %.2e、土層厚 %.2e" % (max(abs(a / b - 1) for a, b in zip(rel, pred)),
+        print("  %s (Δx = %g m): H_ss = %.4f m, D_eff = %.4e m2/s" % (case, g.dx, hss, deff))
+        print("    height above the stream (m) " + " ".join("%.3f" % v for v in rel))
+        print("    prediction (C2)             " + " ".join("%.3f" % v for v in pred))
+        print("    soil thickness (m)          " + " ".join("%.3f" % v for v in hh))
+        print("    max relative difference: height %.2e, soil thickness %.2e" % (max(abs(a / b - 1) for a, b in zip(rel, pred)),
                                                        max(abs(h / hss - 1) for h in hh)))
-    print("=== C3 渓流(暦の %g 年)と台帳 ===" % T_RUN)
+    print("=== C3 stream (%g calendar years) and ledgers ===" % T_RUN)
     for case, _, lab, lat in channel_cases():
         g = vgrid(case)
         xs, ss, hs = channel(case, vk(case, T_RUN))
@@ -406,11 +406,11 @@ def tables():
         j1 = 1                                  # 谷頭の行(流入セル)だけを除く(developer.md §89.25 の後は直下から一致)
         diffs = [abs(ss[j - 1] / prof[j][0] - 1.0) for j in range(j1, g.ny - 1)]
         vp, va, vout = ledgers(case)
-        print("  %s: 勾配 %.4f〜%.4f(予測 %.4f〜%.4f)、max 相対差 %.2e(谷頭から %g m より下流)、"
-              "被覆 %.3f〜%.3f m" % (case, ss[j1 - 1], ss[-1], prof[j1][0], prof[g.ny - 2][0], max(diffs),
+        print("  %s: slope %.4f-%.4f (prediction %.4f-%.4f), max relative difference %.2e (downstream of %g m from the valley head), "
+              "cover %.3f-%.3f m" % (case, ss[j1 - 1], ss[-1], prof[j1][0], prof[g.ny - 2][0], max(diffs),
                                    (j1 + 0.5) * g.dx, hs[j1 - 1], hs[-1]))
-        print("    台帳: 剥離 %.1f m3、研磨 %.1f m3(かさ体積)、出口の掃流砂 %.1f m3(固体)= %.1f m3(かさ)。"
-              "研磨の割合 %.0f %%、出口の掃流砂のうち岩盤起源(剥離)%.0f %%"
+        print("    ledgers: plucking %.1f m3, abrasion %.1f m3 (bulk volume), bed load at the outlet %.1f m3 (solid) = %.1f m3 (bulk). "
+              "abrasion share %.0f %%, share of bedrock origin (plucking) in the bed load at the outlet %.0f %%"
               % (vp, va, vout, vout / (1.0 - LAM), 100.0 * va / (vp + va), 100.0 * vp / (vout / (1.0 - LAM))))
     if have("V_c"):
         g = vgrid("V_b")
@@ -418,10 +418,10 @@ def tables():
         z0 = vbil("V_b", "Z", k0)
         rows = drop_rows(g)
         hss2, pred2 = SDSTAR * math.log(W0 / (2.0 * U)), c2_heights(g, 2.0 * U)[2]
-        print("=== C3 基準面の低下(V_c。出口の行を U で下げる)===")
-        print("  新しい定常の予測(浸食速度 2U): H_ss = %.3f m、分水界の高さ %.2f m" % (hss2, pred2[-1]))
-        print("  千年  " + "  ".join("底 %3dm" % ((r + 0.5) * g.dx) for r in rows) + "  " +
-              "  ".join("起伏 %3dm" % ((r + 0.5) * g.dx) for r in rows) + "  斜面の土層厚(中央)")
+        print("=== C3 base-level fall (V_c; the outlet row is lowered at U) ===")
+        print("  prediction of the new steady state (erosion rate 2U): H_ss = %.3f m, divide height %.2f m" % (hss2, pred2[-1]))
+        print("   kyr " + " ".join("bed %3dm" % ((r + 0.5) * g.dx) for r in rows) + " " +
+              " ".join("rel. %3dm" % ((r + 0.5) * g.dx) for r in rows) + "  hillslope soil thickness (centre)")
         for k in range(k0, vk("V_c", T_RUN + T_DROP) + 1, 2):
             z = vbil("V_b" if k == k0 else "V_c", "Z", k)
             sd = vbil("V_b" if k == k0 else "V_c", "Sd", k)
@@ -434,26 +434,26 @@ def tables():
     per = int(round(P_LONG / P_DTG))                # 長周期のパルスの 1 周期の出力の数
     nwin = (n // 3) // per * per                    # 最後のおよそ 1/3 を長周期の整数倍にそろえた窓
     k0 = n - nwin + 1
-    print("=== C4 同じ平均の給砂(給砂比 %g)の一定とパルス(最後の %d 区間 = 長周期 %d 周期)==="
+    print("=== C4 constant and pulsed supply with the same mean (supply ratio %g) (last %d intervals = %d long periods) ==="
           % (P_RM, nwin, nwin // per))
     for case in ("P_p", "P_a"):
         if not have(case):
             continue
         model = P_CASES[case]
-        print("  %s: 予測 一定 %.5f%s" % (case, p_qs_slope(model, 1.0),
-              ("、準定常のパルス %.5f" % p_qs_slope(model, 0.5)) if model == "a" else ""))
+        print("  %s: prediction constant %.5f%s" % (case, p_qs_slope(model, 1.0),
+              (", quasi-steady pulses %.5f" % p_qs_slope(model, 0.5)) if model == "a" else ""))
         for ch in range(3):
             ts, ss = p_series(case, ch)
             last = ss[k0 - 1:]
             sds = [pbil(case, "Sd", k)[(P_J1 + P_J2) // 2][2 * ch + 1] for k in range(k0, n + 1)]
             cov = "%.2f" % (sum(1 for v in sds if v > P_HSTAR) / len(sds))
             if ch == 1:
-                cov = "—(出力の間隔が周期の倍数で位相がそろうため測れない)"
+                cov = "— (not measurable: the output interval is a multiple of the period, so the phase is always the same)"
             outs = p_outflow(case, ch, k0)
             mo = sum(outs) / len(outs)
             cv = math.sqrt(sum((o - mo) ** 2 for o in outs) / len(outs)) / mo
-            print("    %-18s 勾配 %.5f(%.5f〜%.5f)、区間の中央の被覆 > H* の時間の割合 %s、"
-                  "出口の流出 %.3e m3/s(変動係数 %.2f)" % (P_LAB[ch], sum(last) / len(last), min(last), max(last),
+            print("    %-18s slope %.5f (%.5f-%.5f), fraction of time with cover > H* at the middle of the reach %s, "
+                  "outflow at the outlet %.3e m3/s (coefficient of variation %.2f)" % (P_LAB[ch][1], sum(last) / len(last), min(last), max(last),
                                                        cov, mo, cv))
 
 

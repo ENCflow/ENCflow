@@ -82,19 +82,19 @@ p_f1 = channel_profile(load_txt("feed1", "Z", 3))
 p_f05 = channel_profile(load_txt("feed05", "Z", 3))
 
 g1 = p_no[0] < -DZ_NOFEED
-print("(1) 無給砂: 入口セルの Δz = %.3f m (< −%.1f) : %s" % (p_no[0], DZ_NOFEED, "PASS" if g1 else "FAIL"))
+print("(1) no feed: Δz of the inlet cells = %.3f m (< −%.1f) : %s" % (p_no[0], DZ_NOFEED, "PASS" if g1 else "FAIL"))
 ok = ok and g1
 
 zf1 = load_state_z("feed1")
 dz_inlet = max(abs(zf1[j - 1][0] - z0[j - 1][0]) for j in range(J1, J2 + 1))
 reach = sum(abs(v) for v in p_f1[X1:X2]) / (X2 - X1)
 g2 = dz_inlet < 1.0e-9 and reach < DZ_FEED1
-print("(2) 容量給砂 fac=1: 入口セルの max|Δz| = %.1e (< 1e-9), x=%d-%d の平均|Δz| = %.4f m (< %.2f; 無給砂 %.4f) : %s"
+print("(2) capacity feed fac=1: max|Δz| of the inlet cells = %.1e (< 1e-9), mean|Δz| over x=%d-%d = %.4f m (< %.2f; no feed %.4f) : %s"
       % (dz_inlet, X1, X2, reach, DZ_FEED1, sum(abs(v) for v in p_no[X1:X2]) / (X2 - X1), "PASS" if g2 else "FAIL"))
 ok = ok and g2
 
 g3 = p_no[0] < p_f05[0] < 0.0
-print("(3) 容量給砂 fac=0.5: 入口セルの Δz = %.3f m (無給砂 %.3f より小さい低下、比例はしない) : %s"
+print("(3) capacity feed fac=0.5: Δz of the inlet cells = %.3f m (a smaller drop than no feed %.3f, not proportional) : %s"
       % (p_f05[0], p_no[0], "PASS" if g3 else "FAIL"))
 ok = ok and g3
 
@@ -102,7 +102,7 @@ zq = load_state_z("qb")
 vol = sum((zq[j - 1][i] - z0[j - 1][i]) for j in range(1, NY + 1) for i in range(NX)) * DX * DX * (1.0 - LAMBDA)
 fed = QB * TT_QB * MORFAC_QB
 g4 = abs(vol / fed - 1.0) < TOL_LEDGER
-print("(4) inflow_qb 台帳: (1−λ)Σ(z−z0)A = %.9f m3, ∫Qb dt × morfac = %.9f m3, 相対差 %.1e (< %.0e) : %s"
+print("(4) inflow_qb ledger: (1−λ)Σ(z−z0)A = %.9f m3, ∫Qb dt × morfac = %.9f m3, relative difference %.1e (< %.0e) : %s"
       % (vol, fed, abs(vol / fed - 1.0), TOL_LEDGER, "PASS" if g4 else "FAIL"))
 ok = ok and g4
 
@@ -115,7 +115,7 @@ for j in range(J1, J2 + 1):
     cc.append(hs[j - 1][0] / h[j - 1][0])
 ratio = (sum(cc) / len(cc)) / (sum(ce) / len(ce))
 g5 = abs(ratio - 1.0) < TOL_CEQ
-print("(5) inflow_cs_eq: 流入列の hs/h = %.5f, C_eq(流入セルの τ*) = %.5f, 比 %.4f (1 ± %.2f) : %s"
+print("(5) inflow_cs_eq: hs/h of the inflow column = %.5f, C_eq (τ* of the inflow cells) = %.5f, ratio %.4f (1 ± %.2f) : %s"
       % (sum(cc) / len(cc), sum(ce) / len(ce), ratio, TOL_CEQ, "PASS" if g5 else "FAIL"))
 ok = ok and g5
 
@@ -123,7 +123,7 @@ zc = load_state_z("nofeed_creep")
 zn = load_state_z("nofeed")
 dzc = max(abs(zc[j][i] - zn[j][i]) for j in range(NY) for i in range(NX))
 g6 = dzc == 0.0
-print("(6) クリープ併用(creep_d = 1e-30): nofeed との max|Δz| = %.2e m (ビット一致) : %s"
+print("(6) with creep (creep_d = 1e-30): max|Δz| from nofeed = %.2e m (bit-identical) : %s"
       % (dzc, "PASS" if g6 else "FAIL"))
 ok = ok and g6
 
@@ -136,8 +136,8 @@ for tag in ("nofeed", "feed1", "feed05"):
     nets.append(net)
     worst = max(worst, abs(vol + net) / max(abs(net), 1.0e-30))
 g7 = worst < TOL_NET and min(nets) > 0.0
-print("(7) 開境界の掃流砂の台帳: 正味の流出 %s m3、(1−λ)Σ(z−z0)A + 流出 の相対差 max %.1e (< %.0e) : %s"
-      % ("・".join("%.4f" % v for v in nets), worst, TOL_NET, "PASS" if g7 else "FAIL"))
+print("(7) open-boundary bed-load ledger: net outflow %s m3, max relative difference of (1−λ)Σ(z−z0)A + outflow %.1e (< %.0e) : %s"
+      % (", ".join("%.4f" % v for v in nets), worst, TOL_NET, "PASS" if g7 else "FAIL"))
 ok = ok and g7
 
 z0t = [[float(v) for v in line.split()] for line in open("zturn.txt")]
@@ -146,9 +146,9 @@ vol = sum((zt[j][i] - z0t[j][i]) for j in range(NY) for i in range(NX)) * DX * D
 log = open("Screen_qbturn.log", encoding="utf-8", errors="replace").read()
 outs = [float(v) for v in re.findall(r"open boundaries \(out - in\)\s+(\S+) m3", log)]
 g8 = abs(vol / fed - 1.0) < TOL_LEDGER and not outs
-print("(8) 流入セルで流れが横に振れる(qbturn): (1−λ)Σ(z−z0)A = %.9f m3, ∫Qb dt × morfac = %.9f m3, "
-      "相対差 %.1e (< %.0e)、開境界の正味の流出 %s : %s"
-      % (vol, fed, abs(vol / fed - 1.0), TOL_LEDGER, ("%.4e m3" % sum(outs)) if outs else "なし",
+print("(8) flow turning sideways at the inflow cells (qbturn): (1−λ)Σ(z−z0)A = %.9f m3, ∫Qb dt × morfac = %.9f m3, "
+      "relative difference %.1e (< %.0e), net outflow at open boundaries %s : %s"
+      % (vol, fed, abs(vol / fed - 1.0), TOL_LEDGER, ("%.4e m3" % sum(outs)) if outs else "none",
          "PASS" if g8 else "FAIL"))
 ok = ok and g8
 

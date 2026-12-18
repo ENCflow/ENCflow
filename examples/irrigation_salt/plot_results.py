@@ -33,9 +33,9 @@ AREA = NX * NY * DX * DX
 INK, INK2, GRID, SURF = "#191919", "#666666", "#e6e6e6", "#ffffff"
 C1, C2, C3 = "#257de0", "#f47230", "#00b894"          # ケースの色(排水路なし・あり・あり + 1.3 倍)
 SEQ = ["#84b9f3", "#338ced", "#0f4a96"]               # 10・20・30 年(同じ色相の濃淡)
-CASES = [("nodrain", 1000.0, T("排水路なし", "no drain"), C1),
-         ("drain", 1000.0, T("排水路あり", "with a drain"), C2),
-         ("leach", 1000.0, T("排水路あり + 灌漑水 1.3 倍", "with a drain, irrigation x 1.3"), C3)]
+CASES = [("nodrain", 1000.0, ("排水路なし", "no drain"), C1),
+         ("drain", 1000.0, ("排水路あり", "with a drain"), C2),
+         ("leach", 1000.0, ("排水路あり + 灌漑水 1.3 倍", "with a drain, irrigation x 1.3"), C3)]
 
 
 def rd(tag, name, n):
@@ -100,7 +100,7 @@ for ax, (tag, m, name, col) in zip(axs, CASES):
         cg = rd(tag, "Cg", n)[NY // 2, :NX - 1] / 1000.0
         ax.plot(dist, cg, color=SEQ[k], linewidth=2, solid_capstyle="round")
         ax.text(dist[0] + 8, cg[0], T(f"{yr} 年", f"{yr} yr"), fontsize=9, color=INK, va="center", ha="left")
-    ax.set_title(name, fontsize=11, color=INK, loc="left")
+    ax.set_title(T(*name), fontsize=11, color=INK, loc="left")
     ax.set_xlim(0, 900); ax.set_xticks([0, 200, 400, 600, 800]); ax.set_ylim(0, 20)
     ax.set_xlabel(T("排水路(東端)からの距離 (m)", "distance from the drain (east end) (m)"), fontsize=9.5, color=INK2)
     style(ax)
@@ -115,8 +115,8 @@ fig.patch.set_facecolor(SURF)
 led = {tag: ledger(tag, m) for tag, m, _, _ in CASES}
 for tag, m, name, col in CASES:
     L = led[tag]
-    axs[0].plot(L["year"], L["mass_gw_g"] / AREA / 1000.0, color=col, linewidth=2, label=name)
-    axs[1].plot(L["year"], (L["out_stage_g"] - L["in_stage_g"]) / 1.0e6, color=col, linewidth=2, label=name)
+    axs[0].plot(L["year"], L["mass_gw_g"] / AREA / 1000.0, color=col, linewidth=2, label=T(*name))
+    axs[1].plot(L["year"], (L["out_stage_g"] - L["in_stage_g"]) / 1.0e6, color=col, linewidth=2, label=T(*name))
 axs[0].set_title(T("土の塩(農地の平均)(kg/m²)", "salt in the soil, field average (kg/m²)"), fontsize=11, color=INK, loc="left")
 axs[1].set_title(T("排水路から出た塩の累積 (t)", "cumulative salt carried out by the drain (t)"), fontsize=11, color=INK, loc="left")
 for ax in axs:
@@ -130,8 +130,8 @@ plt.close(fig)
 # ---------------- 数表 ----------------
 if not EN:
     ev = {}
-    print("ケース            灌漑で入った塩(t) 土の塩(t) 排水路から出た塩(t) 収支の残差(相対)  蒸発散(mm/年)  排水(mm/年)")
-    for tag, m, name, _ in CASES + [("drain_m100", 100.0, "排水路あり(M = 100)", C2)]:
+    print("case                 salt in (t)  soil (t)  drained (t)  rel. residual  ET (mm/yr)  drainage (mm/yr)")
+    for tag, m, (_, name_en), _ in CASES + [("drain_m100", 100.0, ("排水路あり(M = 100)", "with a drain (M = 100)"), C2)]:
         if not os.path.exists(f"result_{tag}/wq.csv"):
             continue
         L = ledger(tag, m)
@@ -142,18 +142,18 @@ if not EN:
         out = L["out_stage_g"][-1] - L["in_stage_g"][-1]
         res = (L["mass_gw_g"][-1] + L["mass_surface_g"][-1] + out - rain) / rain
         irr = rain / 500.0 / AREA / yrs * 1000.0          # 灌漑水量 (mm/年) = 塩 / 濃度
-        print(f"{name:22s} {rain/1e6:9.2f} {L['mass_gw_g'][-1]/1e6:9.2f} {out/1e6:9.2f}      {res:9.1e}   {etmm:8.1f}   {irr - etmm:8.1f}")
+        print(f"{name_en:22s} {rain/1e6:9.2f} {L['mass_gw_g'][-1]/1e6:9.2f} {out/1e6:9.2f}      {res:9.1e}   {etmm:8.1f}   {irr - etmm:8.1f}")
     print()
-    print("排水路からの距離 (m)                 " + "".join(f"{d:8.0f}" for d in (20, 100, 200, 300, 400, 600, 800)))
-    for tag, m, name, _ in CASES + [("drain_m100", 100.0, "排水路あり(M = 100)", C2)]:
+    print("distance from the drain (m)                   " + "".join(f"{d:8.0f}" for d in (20, 100, 200, 300, 400, 600, 800)))
+    for tag, m, (_, name_en), _ in CASES + [("drain_m100", 100.0, ("排水路あり(M = 100)", "with a drain (M = 100)"), C2)]:
         if not os.path.exists(f"result_{tag}/Cg0006.bil"):
             continue
         cg = rd(tag, "Cg", 6)[NY // 2, :] / 1000.0
         hg = rd(tag, "Hg", 6)[NY // 2, :]
         idx = [NX - 1 - int(d / DX) for d in (20, 100, 200, 300, 400, 600, 800)]
-        print(f"{name:20s} 30 年の土の塩 kg/m2 " + "".join(f"{cg[i]:8.2f}" for i in idx))
-        print(f"{'':20s} 土の水の塩分 g/L    " + "".join(f"{cg[i]/hg[i]:8.1f}" for i in idx))
+        print(f"{name_en:20s} soil salt at 30 yr kg/m2 " + "".join(f"{cg[i]:8.2f}" for i in idx))
+        print(f"{'':20s} soil-water salinity g/L  " + "".join(f"{cg[i]/hg[i]:8.1f}" for i in idx))
     if os.path.exists("result_drain_m100/Cg0006.bil"):
         a, b = rd("drain", "Cg", 6)[:, :NX - 1], rd("drain_m100", "Cg", 6)[:, :NX - 1]
-        print(f"\n圧縮率 1000 と 100 の 30 年の土の塩の差の最大(相対): {np.abs(a - b).max() / b.max():.1e}")
+        print(f"\nmax relative difference of the soil salt at 30 yr between compression factors 1000 and 100: {np.abs(a - b).max() / b.max():.1e}")
 print("saved", FIGDIR)

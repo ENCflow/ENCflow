@@ -166,7 +166,7 @@ def metrics(c, n):
 def fmt_w(ws):
     if not ws:
         return "—"
-    return "%.0f〜%.0f m" % (min(ws), max(ws)) if len(ws) > 1 else "%.0f m" % ws[0]
+    return "%.0f-%.0f m" % (min(ws), max(ws)) if len(ws) > 1 else "%.0f m" % ws[0]
 
 
 def have(case):
@@ -197,8 +197,8 @@ def row_print(lab, c, n, m):
 
 
 def header():
-    print("| ケース | 地形時間 | 堆積 (10³ m³ かさ) | 陸化 (10³ m²) | 最大半径 R (m) | 汀線半径 平均 ± 標準偏差 (m)(凹凸比) "
-          "| 分流路 0.5 R / 0.8 R (本) | 幅 0.5 R / 0.8 R |")
+    print("| case | morphological time | deposit (10³ m³ bulk) | emerged land (10³ m²) | max radius R (m) "
+          "| shoreline radius mean ± SD (m) (SD/mean) | distributaries 0.5 R / 0.8 R (count) | width 0.5 R / 0.8 R |")
     print("|---|---|---|---|---|---|---|---|")
 
 

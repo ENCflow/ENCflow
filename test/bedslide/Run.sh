@@ -40,8 +40,8 @@ python3 "$sdir/Check_bedslide.py" plunge || rc=1
 rm -rf save_plunge_serial && cp -r save_plunge save_plunge_serial
 
 if [ $rc -eq 0 ]; then
-    echo "=== bedslide 検定 PASS ==="
+    echo "=== bedslide verification PASS ==="
 else
-    echo "=== bedslide 検定 FAIL ===" >&2
+    echo "=== bedslide verification FAIL ===" >&2
 fi
 exit $rc

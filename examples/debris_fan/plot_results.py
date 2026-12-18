@@ -203,36 +203,35 @@ def load_all():
     return {k: Case(*k) for k in keys if os.path.exists(f"result_{M.case_name(*k)}/D9999.bil")}
 
 
-# 指標: キー、表の見出し(日・英)、小数桁
-KEYS = [("V_scar", "崩壊地に残る", "left in scar", 0),
-        ("V_valley", "谷の堆積", "valley dep.", 0),
-        ("V_fan", "扇状地の堆積", "fan deposit", 0),
-        ("M_fan", "扇状地の流動中", "fan moving", 0),
-        ("T_fan", "扇状地の土砂", "fan sediment", 0),
-        ("A_0.1", "堆積≥0.1m 面積", "dep ≥0.1 m", 0),
-        ("A_1", "堆積≥1m 面積", "dep ≥1 m", 0),
-        ("R_max", "到達距離", "runout", 0),
-        ("R_mean", "重心距離", "centroid", 0),
-        ("T_max", "最大堆積厚", "max dep.", 2),
-        ("D1_fan", "流動深≥1m 面積", "depth≥1m area", 0),
-        ("F10_fan", "流体力≥10 面積", "F≥10 area", 0),
-        ("n_house_D1", "家屋 流動深≥1m", "houses D≥1m", 0),
-        ("n_house_T05", "家屋 堆積≥0.5m", "houses dep≥0.5m", 0),
-        ("t_mouth", "扇頂到達 s", "t apex s", 1),
-        ("t_town", "住宅地到達 s", "t town s", 1),
-        ("V_peak", "谷の最大流速", "peak speed", 1),
-        ("ang_std", "広がり 角度°", "spread deg", 1),
-        ("ledger", "固体の台帳", "solid ledger", 3)]
+# 指標: キー、表の見出し、小数桁
+KEYS = [("V_scar", "left in scar", 0),
+        ("V_valley", "valley dep.", 0),
+        ("V_fan", "fan deposit", 0),
+        ("M_fan", "fan moving", 0),
+        ("T_fan", "fan sediment", 0),
+        ("A_0.1", "dep ≥0.1 m", 0),
+        ("A_1", "dep ≥1 m", 0),
+        ("R_max", "runout", 0),
+        ("R_mean", "centroid", 0),
+        ("T_max", "max dep.", 2),
+        ("D1_fan", "depth≥1m area", 0),
+        ("F10_fan", "F≥10 area", 0),
+        ("n_house_D1", "houses D≥1m", 0),
+        ("n_house_T05", "houses dep≥0.5m", 0),
+        ("t_mouth", "t apex s", 1),
+        ("t_town", "t town s", 1),
+        ("V_peak", "peak speed", 1),
+        ("ang_std", "spread deg", 1),
+        ("ledger", "solid ledger", 3)]
 CMP = ("V_valley", "T_fan", "A_0.1", "A_1", "R_max", "R_mean", "D1_fan", "F10_fan", "n_house_D1", "n_house_T05", "ang_std")
 
 
 def print_table(cases, mets):
-    print(T("指標(10 分後。体積はかさ体積 m³、面積 m²、距離 m、時刻 s)",
-            "metrics (at 10 min; bulk volume m³, area m², distance m, time s)"))
-    print(f"{'case':16s}" + "".join(f"{T(ja, en):>15s}" for _, ja, en, _ in KEYS))
+    print("metrics (at 10 min; bulk volume m³, area m², distance m, time s)")
+    print(f"{'case':16s}" + "".join(f"{en:>15s}" for _, en, _ in KEYS))
     for key, c in cases.items():
         m = mets[key]
-        print(f"{c.name:16s}" + "".join(f"{m[k]:15.{nd}f}" for k, _, _, nd in KEYS))
+        print(f"{c.name:16s}" + "".join(f"{m[k]:15.{nd}f}" for k, _, nd in KEYS))
 
 
 def spread(vals, ref):
@@ -246,9 +245,8 @@ def print_summary(cases, mets):
     if ref is None:
         return
     print()
-    print(T("向きの差((最大 − 最小)/ 基準。同じ格子間隔の 3 つの向き。基準 = 8 近傍・2.5 m・0°。%)",
-            "spread over the orientations ((max − min) / reference over the three orientations of one spacing; "
-            "reference = 8 neighbours, 2.5 m, 0°; %)"))
+    print("spread over the orientations ((max − min) / reference over the three orientations of one spacing; "
+          "reference = 8 neighbours, 2.5 m, 0°; %)")
     print(f"{'':14s}" + "".join(f"{k:>12s}" for k in CMP))
     for nb in (8, 4):
         for dx in DXS:
@@ -256,7 +254,7 @@ def print_summary(cases, mets):
             if len(ks) < 3:
                 continue
             print(f"  {nb}nb {dx:5g} m" + "".join(f"{100 * spread([mets[c][k] for c in ks], ref[k]):12.1f}" for k in CMP))
-    print(T("格子の差(谷の向き 0° の各格子の、基準に対する比)", "spacing (ratio to the reference at 0°)"))
+    print("spacing (ratio to the reference at 0°)")
     print(f"{'':14s}" + "".join(f"{k:>12s}" for k in CMP))
     for nb in (8, 4):
         for dx in DXS_ALL:
@@ -268,19 +266,18 @@ def print_summary(cases, mets):
             if not ks:
                 continue
             dmin = min(k[0] for k in ks)
-            print(T(f"{nb} 近傍の {dmin:g}〜{dmax:g} m の {len(ks)} ケースの幅((最大 − 最小)/ 基準。%)",
-                    f"spread over the {len(ks)} cases of {dmin:g}-{dmax:g} m with {nb} neighbours ((max − min) / reference; %)"))
+            print(f"spread over the {len(ks)} cases of {dmin:g}-{dmax:g} m with {nb} neighbours ((max − min) / reference; %)")
             print(f"{'':14s}" + "".join(f"{100 * spread([mets[c][k] for c in ks], ref[k]):12.1f}" for k in CMP))
 
 
-RANGE_KEYS = [("T_fan", "扇状地に届いた土砂", "sediment reaching the fan"),
-              ("A_0.1", "堆積の面積(≥ 0.1 m)", "deposit area (≥ 0.1 m)"),
-              ("R_max", "堆積の到達距離", "runout of the deposit"),
-              ("D1_fan", "最大流動深 ≥ 1 m の面積", "area of max flow depth ≥ 1 m"),
-              ("F10_fan", f"最大流体力 ≥ {F_THR:g} の面積", f"area of max force ≥ {F_THR:g}"),
-              ("n_house_D1", "流動深 ≥ 1 m の家屋", "houses with flow depth ≥ 1 m"),
-              ("t_mouth", "扇頂への到達時刻", "arrival at the apex"),
-              ("ang_std", "堆積の横への広がり", "lateral spreading of the deposit")]
+RANGE_KEYS = [("T_fan", "sediment reaching the fan"),
+              ("A_0.1", "deposit area (≥ 0.1 m)"),
+              ("R_max", "runout of the deposit"),
+              ("D1_fan", "area of max flow depth ≥ 1 m"),
+              ("F10_fan", f"area of max force ≥ {F_THR:g}"),
+              ("n_house_D1", "houses with flow depth ≥ 1 m"),
+              ("t_mouth", "arrival at the apex"),
+              ("ang_std", "lateral spreading of the deposit")]
 
 
 def print_ranges(mets):
@@ -289,23 +286,23 @@ def print_ranges(mets):
     if ref is None:
         return
     print()
-    print(T("基準に対する比の範囲(3 つの向きの最小〜最大。Markdown)", "range of the ratio to the reference (min-max over the three orientations; Markdown)"))
-    head = [T("指標", "indicator")] + [f"{nb_label(nb)} {dx:g} m" for nb in (8, 4) for dx in DXS
+    print("range of the ratio to the reference (min-max over the three orientations; Markdown)")
+    head = ["indicator"] + [f"{nb} neighbours {dx:g} m" for nb in (8, 4) for dx in DXS
                                        if all((dx, th, nb) in mets for th in THETAS)]
     print("| " + " | ".join(head) + " |")
     print("|" + "---|" + "---:|" * (len(head) - 1))
-    for key, ja, en in RANGE_KEYS:
-        row = [T(ja, en)]
+    for key, en in RANGE_KEYS:
+        row = [en]
         for nb in (8, 4):
             for dx in DXS:
                 ks = [(dx, th, nb) for th in THETAS]
                 if not all(k in mets for k in ks):
                     continue
                 v = [mets[k][key] / ref[key] for k in ks]
-                row.append(f"{min(v):.2f}〜{max(v):.2f}" if not EN else f"{min(v):.2f}-{max(v):.2f}")
+                row.append(f"{min(v):.2f}-{max(v):.2f}")
         print("| " + " | ".join(row) + " |")
     print()
-    print(T("扇状地に届いた土砂(堆積 + 流動中。千 m³。0° / 22.5° / 45°)", "sediment reaching the fan (deposit + moving; 1,000 m³; 0° / 22.5° / 45°)"))
+    print("sediment reaching the fan (deposit + moving; 1,000 m³; 0° / 22.5° / 45°)")
     for dx in DXS_ALL:
         cells = []
         for nb in (8, 4):
@@ -325,8 +322,7 @@ def l1_orientation(cases):
     谷沿いの共通の 5 m 格子へ双一次補間して、扇頂の 100 m 上流から 600 m 下流までで比べる。"""
     S, N = common_grid()
     print()
-    print(T("地図の差(0° との L1 の相対差 Σ|b − a| / Σ|a|。扇頂の 100 m 上流から 600 m 下流まで。%)",
-            "map difference from 0° (relative L1 Σ|b − a| / Σ|a|; 100 m above to 600 m below the apex; %)"))
+    print("map difference from 0° (relative L1 Σ|b − a| / Σ|a|; 100 m above to 600 m below the apex; %)")
     out = {}
     for nb in (8, 4):
         for dx in DXS:
@@ -342,8 +338,7 @@ def l1_orientation(cases):
                 r1 = np.abs(tb - ta).sum() / np.abs(ta).sum()
                 r2 = np.abs(Db - Da).sum() / np.abs(Da).sum()
                 out[(dx, th, nb)] = (r1, r2)
-                print(f"  {nb}nb {dx:5g} m {th:4g}°: " + T(f"堆積厚 {100 * r1:5.1f}  最大流動深 {100 * r2:5.1f}",
-                                                         f"deposit {100 * r1:5.1f}  max flow depth {100 * r2:5.1f}"))
+                print(f"  {nb}nb {dx:5g} m {th:4g}°: " + f"deposit {100 * r1:5.1f}  max flow depth {100 * r2:5.1f}")
     return out
 
 
@@ -1101,7 +1096,7 @@ def main():
         return
     cases = load_all()
     if not cases:
-        print("計算結果がないので、説明図(setup・grid・mechanism・laws)だけを描いた")
+        print("no results: drew only the explanatory figures (setup, grid, mechanism, laws)")
         return
     mets = {k: c.metrics() for k, c in cases.items()}
     print_table(cases, mets)

@@ -55,25 +55,25 @@ for n in (2, 4, 6, 8, 10):
         ec = child_to_parent(load(d, n) - H0, r)
         de = ec - ef[I0 - 1:I0 - 1 + NF, I0 - 1:I0 - 1 + NF]
         dc = de[2:-2, 2:-2]      # 外周 2 親セル(帯 nb = 3 子セル + 余裕)を除いた子の内部
-        print("%4d  %-14s %.2e  %.2e  core: %.2e  %.2e  (子の足元内。親格子へ平均して比較。core = 外周 2 親セルを除く)"
+        print("%4d  %-14s %.2e  %.2e  core: %.2e  %.2e  (inside the child footprint, compared after averaging to the parent grid; core = without the outer 2 parent cells)"
               % (n, cname, np.sqrt(np.mean(de ** 2)), np.max(np.abs(de)), np.sqrt(np.mean(dc ** 2)), np.max(np.abs(dc))))
 print()
 # 界面(子の足元の外周 1 セル)での入射振幅: 基準ランの η の最大(時間方向にも最大)
 ring = inside.copy(); ring[I0:I0 - 2 + NF, I0:I0 - 2 + NF] = False
 amp = max(np.max(np.abs(fine_to_parent(load("result_fine", n)) - H0)[ring]) for n in range(1, 11))
-print("界面での入射振幅(基準ランの η の最大、足元外周): %.3f m  (初期振幅 a = %.2f m。出力は 1e-4 m 刻み)" % (amp, A))
-print("反射率の目安(t = 6, 8, 10 s の子内部〔帯を除く〕の最大|Δη| / a, a = %.2f m):" % A)
+print("incident amplitude at the interface (max η of the reference run on the footprint perimeter): %.3f m  (initial amplitude a = %.2f m; output in steps of 1e-4 m)" % (amp, A))
+print("reflection estimate (max|Δη| / a in the child interior, band excluded, at t = 6, 8, 10 s; a = %.2f m):" % A)
 for n in (6, 8, 10):
     ef = fine_to_parent(load("result_fine", n)) - H0
     for name, d in runs.items():
         if not os.path.exists(os.path.join(d, "E%04d.txt" % n)):
             continue
         e = load(d, n) - H0
-        print("  t=%2d  %-9s  max|Δη|/a = %.4f   max|Δη|/入射振幅 = %.4f" % (n, name, np.max(np.abs((e - ef)[core])) / A, np.max(np.abs((e - ef)[core])) / amp))
+        print("  t=%2d  %-9s  max|Δη|/a = %.4f   max|Δη|/incident amplitude = %.4f" % (n, name, np.max(np.abs((e - ef)[core])) / A, np.max(np.abs((e - ef)[core])) / amp))
 
 # 体積保存: ルートの Log の S 列(領域平均水深 (m))の時間変化(閉領域なので一定が正解)
 print()
-print("ルートの Log.txt の S(平均水深 m)の最大変化(|S(t) − S(0)|。閉領域では 0 が正解):")
+print("max change of S (mean depth, m) in Log.txt of the root (|S(t) − S(0)|; 0 is correct for a closed domain):")
 for name, d in runs.items():
     fn = os.path.join(d, "Log.txt")
     if not os.path.exists(fn):

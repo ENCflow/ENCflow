@@ -595,7 +595,7 @@ def gen(series_list):
             f.write("\n".join(ok) + "\n")
         with open(os.path.join(RUNS, f"skipped_{se}.txt"), "w") as f:
             f.write("".join(n + "\n" for n in skipped))
-        print(f"{se}: {len(ok)} ケース" + (f"(河道マスクが途切れる {len(skipped)} ケースは作らない)" if skipped else ""))
+        print(f"{se}: {len(ok)} cases" + (f" ({len(skipped)} cases whose channel mask is broken are not made)" if skipped else ""))
 
 
 if __name__ == "__main__":

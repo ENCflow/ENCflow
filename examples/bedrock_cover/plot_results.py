@@ -96,16 +96,14 @@ hyd = [(sum(hh[j][2 * c + 1] for j in range(J1, J2)) / (J2 - J1), sum(vv[j][2 * 
 h_m = sum(h for h, _ in hyd) / len(hyd)
 v_m = sum(v for _, v in hyd) / len(hyd)
 EP0, QC_H = ep0(v_m, h_m), qcap(v_m, h_m)
-print(T("等流の水理(区間 %d〜%d m の平均): ", "uniform-flow hydraulics (mean over %d-%d m): ") % (J1, J2)
+print("uniform-flow hydraulics (mean over %d-%d m): " % (J1, J2)
       + "h = %.4f m, V = %.4f m/s, τ_b = %.2f Pa, E_p0 = %.3e m/s, q_c = %.4e m2/s"
       % (h_m, v_m, taub(v_m, h_m), EP0, QC_H))
 
 # --- 図 1: 給砂比と下刻速度・被覆の厚さ(A) ---
-print(T("\n[A] 一定給砂の定常(最後の 3 出力 = 地形の時間 %.0f s の Ri の増分)",
-        "\n[A] steady state under constant supply (increase of Ri over the last 3 outputs = %.0f s of morphological time)")
+print("\n[A] steady state under constant supply (increase of Ri over the last 3 outputs = %.0f s of morphological time)"
       % (3 * CASES["A_a"][3] * MORFAC))
-print(T("  モデル  r     下刻速度 (m/s)  理論        比     被覆 H (m)  理論",
-        "  model   r     rate (m/s)      theory      ratio  cover H (m) theory"))
+print("  model   r     rate (m/s)      theory      ratio  cover H (m) theory")
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.0))
 rr = [i / 100.0 for i in range(0, 100)]
 worst = 0.0
@@ -131,8 +129,7 @@ for model in ("p", "a", "pa"):
         ax[1].plot(R_SWEEP, [h * 100.0 for h in covers], "o", color="k", label=T("計算(3 モデル)", "computed (3 models)"))
     else:
         ax[1].plot(R_SWEEP, [h * 100.0 for h in covers], "o", color="k")
-print(T("  理論との最大の相対差(0 < r < 1。r = 0 は剥離のあるモデル): %.3f",
-        "  largest relative difference from the theory (0 < r < 1; r = 0 for the models with plucking): %.3f") % worst)
+print("  largest relative difference from the theory (0 < r < 1; r = 0 for the models with plucking): %.3f" % worst)
 ax[1].plot(rr, [-HSTAR * math.log(1.0 - r) * 100.0 for r in rr], "-", color="k", lw=1.2,
            label=T("H = −H* ln(1 − r)(自己供給なし)", "H = −H* ln(1 − r) (no self-supply)"))
 ax[0].set_xlabel(T("給砂比 r = q_in / q_c", "supply ratio r = q_in / q_c"))
@@ -152,9 +149,8 @@ fig.savefig(FIGDIR + "/supply.png", dpi=130)
 plt.close(fig)
 
 # --- 図 2: 一定給砂とパルス給砂(B) ---
-print(T("\n[B] 同じ平均の給砂比 %.2f: 一定給砂と、半分の時間だけ %.2f のパルス(地形の時間 %.0f s の累積下刻、区間平均)",
-        "\n[B] same mean supply ratio %.2f: constant supply and pulses of %.2f for half of the time "
-        "(cumulative incision over %.0f s of morphological time, reach mean)")
+print("\n[B] same mean supply ratio %.2f: constant supply and pulses of %.2f for half of the time "
+      "(cumulative incision over %.0f s of morphological time, reach mean)"
       % (R_MEAN, R_ON, tgeo("B_a", nout("B_a") - 1)))
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 4.0), sharey=True)
 labs = (T("一定給砂", "constant"), T("パルス 周期 %g s" % P_SHORT, "pulses, period %g s" % P_SHORT),
@@ -175,9 +171,8 @@ for a_i, model in enumerate(("p", "a")):
     else:
         qs = 1.0
         note = T("準定常の予想: パルス/一定 = 1(露出率が r に線形)", "quasi-steady estimate: pulses/constant = 1 (exposure linear in r)")
-    print(T("  %-2s  一定 %.4f m、周期 %g s %.4f m(比 %.3f)、周期 %g s %.4f m(比 %.3f)。準定常の予想 %.3f",
-            "  %-2s  constant %.4f m, period %g s %.4f m (ratio %.3f), period %g s %.4f m (ratio %.3f); "
-            "quasi-steady estimate %.3f")
+    print("  %-2s  constant %.4f m, period %g s %.4f m (ratio %.3f), period %g s %.4f m (ratio %.3f); "
+          "quasi-steady estimate %.3f"
           % (model, tot[0], P_SHORT, tot[1], tot[1] / tot[0], P_LONG, tot[2], tot[2] / tot[0], qs))
     ax[a_i].set_title("(%s) %s" % ("ab"[a_i], LAB[model]), fontsize=10, loc="left")
     ax[a_i].text(0.97, 0.04, note, transform=ax[a_i].transAxes, fontsize=8, ha="right")
@@ -189,8 +184,7 @@ fig.savefig(FIGDIR + "/pulse.png", dpi=130)
 plt.close(fig)
 
 # --- 図 3: 初期の被覆(C) ---
-print(T("\n[C] 給砂比 %.2f、剥離 + 研磨。初期の土層厚ごとの累積下刻(区間平均)",
-        "\n[C] supply ratio %.2f, plucking + abrasion. Cumulative incision for each initial soil depth (reach mean)")
+print("\n[C] supply ratio %.2f, plucking + abrasion. Cumulative incision for each initial soil depth (reach mean)"
       % R_COVER)
 case = "C_pa"
 n = nout(case)
@@ -203,8 +197,7 @@ for c, h0 in enumerate(SD_INIT):
     lab = T("初期の土層厚 %g cm" % (h0 * 100), "initial soil %g cm" % (h0 * 100))
     ax[0].plot(tt, [v * 100 for v in ri], color=cols[c], lw=1.5, label=lab)
     ax[1].plot(tt, [v * 100 for v in sd], color=cols[c], lw=1.5, label=lab)
-    print(T("  初期 %.3f m: 累積下刻 %.4f m(地形の時間 %.0f s)、最終の H = %.4f m",
-            "  initial %.3f m: cumulative incision %.4f m (morphological time %.0f s), final H = %.4f m")
+    print("  initial %.3f m: cumulative incision %.4f m (morphological time %.0f s), final H = %.4f m"
           % (h0, ri[-1], tgeo(case, n - 1), sd[-1]))
 ax[0].set_xlabel(T("地形の時間 (10³ s)", "morphological time (10³ s)"))
 ax[0].set_ylabel(T("累積の下刻量(区間平均、cm)", "cumulative incision (reach mean, cm)"))
@@ -220,10 +213,8 @@ fig.savefig(FIGDIR + "/cover.png", dpi=130)
 plt.close(fig)
 
 # --- 図 4: 遷急点(D) ---
-print(T("\n[D] 段差(j > %d を %.2f m 下げる)の後退。剥離だけ。段差の位置 = 上流の区間(40 m)から落差の"
-        "半分だけ下がった点(流入端から)",
-        "\n[D] retreat of the step (j > %d lowered by %.2f m), plucking only. Step position = the point half "
-        "the drop below the upstream reach (40 m), from the inflow end") % (J_STEP, DZ_STEP))
+print("\n[D] retreat of the step (j > %d lowered by %.2f m), plucking only. Step position = the point half "
+      "the drop below the upstream reach (40 m), from the inflow end" % (J_STEP, DZ_STEP))
 case = "D_p"
 n = nout(case)
 ks = (0, 2, 5, n - 1)
@@ -248,10 +239,8 @@ for c, r in enumerate(R_KNICK):
             if dz[j] < up - 0.5 * DZ_STEP:
                 xk = (j - 0.5) + (up - 0.5 * DZ_STEP - dz[j - 1]) / (dz[j] - dz[j - 1])
                 break
-        print(T("  r = %.1f  地形の時間 %6.0f s: 段差の位置 %.1f m、下刻 %.3f m(40 m)・%.3f m(90 m)、"
-                "最大勾配 %.3f(セル %d → %d の間)",
-                "  r = %.1f  morphological time %6.0f s: step at %.1f m, incision %.3f m (40 m), %.3f m (90 m), "
-                "largest slope %.3f (between cells %d and %d)")
+        print("  r = %.1f  morphological time %6.0f s: step at %.1f m, incision %.3f m (40 m), %.3f m (90 m), "
+              "largest slope %.3f (between cells %d and %d)"
               % (r, tgeo(case, k), xk, round(-up, 6) + 0.0, round(-(dz[89] + DZ_STEP), 6) + 0.0, sl[jm], jm + 1, jm + 2))
     ax[c].set_title("(%s) %s" % ("ab"[c], T("給砂比 %g" % r, "supply ratio %g" % r)), fontsize=10, loc="left")
     ax[c].set_xlabel(T("流入端からの距離 (m)", "distance from the inflow end (m)"))

@@ -649,26 +649,28 @@ def record(root: Path, source: str, target: str, reviewer: str, method: str,
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Checks the translation pairs of ENCflow, their update status "
+                                     "and the setting values.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     sub = parser.add_subparsers(dest="command", required=True)
-    check = sub.add_parser("audit", help="対応・更新状況を確認する(ファイルは変更しない)")
+    check = sub.add_parser("audit", help="check which mirrors exist and are up to date (changes no file)")
     check.add_argument("--language", default="en")
     check.add_argument("--links", action="store_true")
     check.add_argument("--recorded-only", action="store_true")
-    check.add_argument("--strict", action="store_true", help="未翻訳・未確認も不合格にする")
-    check.add_argument("--strict-recorded", action="store_true", help="登録済みの更新漏れを不合格にする")
+    check.add_argument("--strict", action="store_true", help="also fail on untranslated or unreviewed pairs")
+    check.add_argument("--strict-recorded", action="store_true", help="fail when a recorded pair is out of date")
     check.add_argument("--git-dates", action="store_true",
-                       help="未確認の組で正本の最終コミットが訳文より新しいものを警告する")
-    check.add_argument("--all", action="store_true", help="not-required の組も一覧に出す")
+                       help="warn about unreviewed pairs whose source was committed after the translation")
+    check.add_argument("--all", action="store_true", help="also list the not-required pairs")
     check.add_argument("--json", action="store_true")
-    review = sub.add_parser("record", help="内容確認後に指定した1組だけを登録する")
+    review = sub.add_parser("record", help="record one pair after reviewing its content")
     review.add_argument("source")
     review.add_argument("target")
     review.add_argument("--reviewer", required=True)
     review.add_argument("--method", choices=("human", "assistant"), required=True)
     review.add_argument("--date", default=date.today().isoformat())
-    review.add_argument("--section", help="部分ミラー: 正本のこの見出し(先頭一致。例 '## 0.')の節だけを照合する")
+    review.add_argument("--section", help="partial mirror: compare only the section of the source under this heading "
+                                          "(prefix match, e.g. '## 0.')")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     try:

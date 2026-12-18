@@ -307,4 +307,4 @@ if __name__ == '__main__':
         result(data)
         report(data)
     else:
-        print('result・result_smooth・result_mixed がありません(./Run.sh の後に回す)')
+        print('result, result_smooth and result_mixed are missing (run this after ./Run.sh)')

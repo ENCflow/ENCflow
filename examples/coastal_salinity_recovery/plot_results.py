@@ -195,35 +195,38 @@ plt.close(fig)
 
 # ---------------- 数表 ----------------
 if not EN:
-    print("--- 津波の後の 8 日間(千 m³)")
+    print("--- The 8 days after the tsunami (thousand m³)")
     for tag in ("fast", "slow"):
         L = FL[tag]
         trapped = L["in_sea_m3"][-1] - L["out_sea_m3"][-1]
         clear = L["time_s"][np.argmax((L["time_s"] > 7200.0) & (L["vol_surf_m3"] < 0.01 * trapped))]
-        print(f"{tag}: 海から入った {L['in_sea_m3'][-1]/1e3:.0f}、海へ戻った {L['out_sea_m3'][-1]/1e3:.0f}、堤内に残った {trapped/1e3:.0f}、"
-              f"排水機場 {L['out_struct_m3'][-1]/1e3:.1f}({100*L['out_struct_m3'][-1]/trapped:.0f} %)、浸透 {L['infil_m3'][-1]/1e3:.1f}"
-              f"({100*L['infil_m3'][-1]/trapped:.0f} %)、浸水の解消 {(clear-3600)/3600:.0f} 時間後、"
-              f"lost_surf {L['lost_surf_m3'][-1]:.1f}、8 日後の帯水層の塩水 {L['vol_gw_m3'][-1]/1e3:.1f}")
-    print("--- その後の 8 年: 帯水層の塩水の体積(千 m³)/ 井戸の下の界面の標高 (m)")
+        print(f"{tag}: entered from the sea {L['in_sea_m3'][-1]/1e3:.0f}, returned to the sea {L['out_sea_m3'][-1]/1e3:.0f}, "
+              f"left behind the dike {trapped/1e3:.0f}, "
+              f"pumping station {L['out_struct_m3'][-1]/1e3:.1f} ({100*L['out_struct_m3'][-1]/trapped:.0f} %), infiltration {L['infil_m3'][-1]/1e3:.1f}"
+              f" ({100*L['infil_m3'][-1]/trapped:.0f} %), flooding gone after {(clear-3600)/3600:.0f} h, "
+              f"lost_surf {L['lost_surf_m3'][-1]:.1f}, salt water in the aquifer after 8 days {L['vol_gw_m3'][-1]/1e3:.1f}")
+    print("--- The following 8 years: salt-water volume in the aquifer (thousand m³) / elevation of the interface under the wells (m)")
     base = RL["control"]["vol_gw_m3"][-1]
     thr = 0.1 * (RL["fast_pump"]["vol_gw_m3"][0] - base)             # 余分の塩水の目安 = 速い排水の直後の 1 割
-    print(f"津波なしの帯水層の塩水 {base/1e3:.2f}(海岸の塩水くさび)。余分の塩水の目安 = 速い排水の直後の 1 割 = {thr/1e3:.1f}")
+    print(f"salt water in the aquifer without the tsunami {base/1e3:.2f} (salt wedge at the coast); threshold of the excess "
+          f"salt water = 10 % of the excess just after the fast drainage = {thr/1e3:.1f}")
     for tag, name, _ in CASES:
         L = RL[tag]
         y = L["time_s"] / YR
-        vals = "  ".join(f"{yy} 年 {L['vol_gw_m3'][np.argmin(abs(y - yy))]/1e3:.1f} / {at_wells('rec_' + tag, yy * NPY):.2f}" for yy in (0, 1, 2, 4, 8))
+        vals = "  ".join(f"{yy} yr {L['vol_gw_m3'][np.argmin(abs(y - yy))]/1e3:.1f} / {at_wells('rec_' + tag, yy * NPY):.2f}" for yy in (0, 1, 2, 4, 8))
         zw = [at_wells('rec_' + tag, n) for n in range(8 * NPY + 1)]
-        vals += f"   井戸の下の界面の最高 {max(zw):.2f} m({np.argmax(zw) / NPY:.2f} 年)"
+        vals += f"   highest interface under the wells {max(zw):.2f} m ({np.argmax(zw) / NPY:.2f} yr)"
         ex = L["vol_gw_m3"] - base
         rec = "-"
         if ex[0] > thr:
             k = np.argmax(ex < thr)
-            rec = f"{y[k]:.1f} 年" if ex[k] < thr else "> 8 年"
-        print(f"{tag:10s} {vals}   余分の塩水が目安を下回るまで {rec}   8 年後の余分 {ex[-1]/1e3:.2f}   "
-              f"海へ出た塩水 {L['out_sea_gw_m3'][-1]/1e3:.1f}   井戸が汲んだ塩水 {L['out_pump_m3'][-1]:.1f} m³")
+            rec = f"{y[k]:.1f} yr" if ex[k] < thr else "> 8 yr"
+        print(f"{tag:10s} {vals}   excess salt water below the threshold after {rec}   excess after 8 yr {ex[-1]/1e3:.2f}   "
+              f"salt water out to the sea {L['out_sea_gw_m3'][-1]/1e3:.1f}   salt water pumped by the wells {L['out_pump_m3'][-1]:.1f} m³")
     if os.path.exists("result_rec_fast_pump_m50/salt.csv"):
         L1, L2 = RL["fast_pump"], ledger("rec_fast_pump_m50")
         y1, y2 = L1["time_s"] / YR, L2["time_s"] / (2 * YR)
         d = [abs(np.interp(yy, y2, L2["vol_gw_m3"]) - np.interp(yy, y1, L1["vol_gw_m3"])) / np.interp(yy, y1, L1["vol_gw_m3"]) for yy in np.arange(0.5, 8.01, 0.5)]
-        print(f"圧縮率 100 と 50 の帯水層の塩水の体積の差(0.5 年ごと): 最大 {100*max(d):.2f} %")
+        print(f"difference of the salt-water volume in the aquifer between the compression factors 100 and 50 (every 0.5 yr): "
+              f"max {100*max(d):.2f} %")
 print("saved", FIGDIR)

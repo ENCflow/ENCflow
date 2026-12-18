@@ -108,26 +108,26 @@ vled = float(m.group(1)) if m else np.nan
 vrock = sum(float(v) for v in re.findall(r"rockfall moved\s*([0-9.Ee+-]+)\s*m3", log)) if log else np.nan
 htf = np.loadtxt(os.path.join(res, "Ht9998.txt")) if os.path.exists(os.path.join(res, "Ht9998.txt")) else np.zeros_like(zf)
 if STEADY:
-    print("== 水収支: 最終 S_total = %s m(降雨累計 0.228 mm/h × %d 時間 = %.3f m)"
+    print("== Water balance: final S_total = %s m (cumulative rainfall 0.228 mm/h × %d h = %.3f m)"
           % (rows[-1][4] if rows else "?", int(round(times[9998] / 3600)), 0.228e-3 * times[9998] / 3600))
 else:
-    print("== 水収支: 最終 S_total = %s m(降雨累計 40 mm × %d 日 = %.3f m)"
+    print("== Water balance: final S_total = %s m (cumulative rainfall 40 mm × %d days = %.3f m)"
           % (rows[-1][4] if rows else "?", int(round(times[9998] / 86400)), 0.04 * times[9998] / 86400))
 vz = -(zf - z0).sum() * dx * dx                  # 地表の体積減少(崩落は z を保存するので寄与しない)
 if STEADY:
-    print("== 体積の検算(地形時間 %.0f 年 = 水理時間 × morfac。年平均の定常強制)" % tend)
+    print("== Volume check (landform time %.0f years = hydraulic time × morfac; steady annual-mean forcing)" % tend)
 else:
-    print("== 体積の検算(地形時間 %.0f 年 = 豪雨 %d 回を年 %d 回で換算)" % (tend, round(tend * STORMS_PER_YR), STORMS_PER_YR))
-print("  溶けた岩(台帳)= %.0f m3、崩落で移した岩(台帳。かさ)= %.0f m3、最終の崖錐 Σht Δx² = %.0f m3(最大 %.2f m)"
+    print("== Volume check (landform time %.0f years = %d storms at %d storms per year)" % (tend, round(tend * STORMS_PER_YR), STORMS_PER_YR))
+print("  dissolved rock (ledger) = %.0f m3, rock moved by collapse (ledger; bulk) = %.0f m3, final talus Σht Δx² = %.0f m3 (max %.2f m)"
       % (vled, vrock, htf.sum() * dx * dx, htf.max()))
-print("  地表の体積減少 Σ(z0 − z)Δx² = %.0f m3 ≈ 溶食 × (1 − f_res) = %.0f m3(崩落は保存形で寄与しない)"
+print("  loss of surface volume Σ(z0 − z)Δx² = %.0f m3 ≈ dissolution × (1 − f_res) = %.0f m3 (collapse conserves volume and does not contribute)"
       % (vz, vled * (1.0 - fres)))
 dp = np.median(d[plain0 & (hmax < 0.05)])
-print("== 平野・裾・塔")
-print("  平野(初期 z < 5 m、湛水なし)の削剥深の中央値 = %.2f m(= %.0f mm/kyr)" % (dp, dp / tend * 1.0e6))
+print("== Plain, feet and towers")
+print("  median denudation depth of the plain (initial z < 5 m, no ponding) = %.2f m (= %.0f mm/kyr)" % (dp, dp / tend * 1.0e6))
 foot = plain0 & (hmax >= 0.05)
-print("  裾(湛水した平野セル %d 個)の削剥深の中央値 = %.2f m、最大 = %.2f m" % (int(foot.sum()), np.median(d[foot]) if foot.any() else np.nan, d[foot].max() if foot.any() else np.nan))
-print("  岩屑・残渣の土層 sd: 平野の中央値 %.2f m(初期 1 m)、裸岩域の中央値 %.3f m(初期 0.001 m)、最大 %.2f m(崖錐 ht は sd に含まれる)"
+print("  median denudation depth of the feet (%d ponded plain cells) = %.2f m, max = %.2f m" % (int(foot.sum()), np.median(d[foot]) if foot.any() else np.nan, d[foot].max() if foot.any() else np.nan))
+print("  soil layer sd of debris and residue: median on the plain %.2f m (initial 1 m), median on bare rock %.3f m (initial 0.001 m), max %.2f m (talus ht is part of sd)"
       % (np.median(sdf[plain0]), np.median(sdf[rock0]), sdf.max()))
 
 
@@ -147,12 +147,12 @@ def tower_stats(z, sd):
     return plain_level, out
 
 
-print("== 塔ごとの指標(頂高 / 平野からの比高 / 平野 + 5 m より高い部分の等価半径 / 基岩面の最大勾配角)")
+print("== Indices per tower (top height / height above the plain / equivalent radius of the part above plain + 5 m / max slope angle of the bedrock surface)")
 series = []
 for t, z, sd in snaps:
     pl, st = tower_stats(z, sd)
     series.append((t, pl, st))
-    print("  %6.0f 年: 平野 %.2f m | " % (t, pl) + " | ".join("%.1f/%.1f/%.0f/%.0f°" % s for s in st))
+    print("  %6.0f yr: plain %.2f m | " % (t, pl) + " | ".join("%.1f/%.1f/%.0f/%.0f°" % s for s in st))
 
 # ---------------------------------------------------------------- 図: maps
 fig, axes = plt.subplots(2, 2, figsize=(11, 10))

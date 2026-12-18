@@ -558,5 +558,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(RES_GW, 'wq.csv')):
         result()
     else:
-        print(T('result_gw/wq.csv がありません。先に ./Run.sh を実行してください(配置図だけ描きました)',
-                'result_gw/wq.csv not found; run ./Run.sh first (only the setup figure was drawn)'))
+        print('result_gw/wq.csv not found; run ./Run.sh first (only the setup figure was drawn)')

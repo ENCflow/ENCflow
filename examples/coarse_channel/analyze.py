@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """examples/coarse_channel: 計算結果から通水の幅などを読み取る(plot_results.py と make table が使う)
 
-  python3 analyze.py [系列 ...]     系列ごとの数表を標準出力に書く(英語は ENCFLOW_LANG=en)
+  python3 analyze.py [系列 ...]     系列ごとの数表を標準出力に書く
 
 直線の河道: 中ほどの 2 km(中心線の距離 3〜5 km)の河道セルの水深の平均 h と、水位を中心線の距離に当てはめた直線の
 傾き I から、通水の幅 B_eff = n Q /(h^(5/3) √I) を逆算し、川幅 B で割る(細かい格子は表した幅 round(B/δ) δ で割る)。
@@ -18,12 +18,6 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_cases as mc
-
-EN = os.environ.get("ENCFLOW_LANG", "ja") == "en"
-
-
-def T(ja, en):
-    return en if EN else ja
 
 
 def last_out(kw):
@@ -129,7 +123,7 @@ def table(series):
     val = results(series)
     missing = [c[0] for c in mc.cases(series) if c[0] not in val and c[0] not in skipped(series)]
     if missing:
-        print(T("計算していない: ", "not computed: ") + " ".join(missing))
+        print("not computed: " + " ".join(missing))
     for name, v in val.items():
         keys = [k for k in v if k not in ("kind", "kw")]
         print(f"  {name:26s} " + " ".join(f"{k}={v[k]:.4f}" for k in keys))

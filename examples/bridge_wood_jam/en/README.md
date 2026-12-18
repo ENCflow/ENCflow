@@ -107,7 +107,7 @@ make            # links to the executables and the inputs (data/)
 make run        # the three base cases (nowood, ledger, jam; about 7 minutes in total on 4 threads)
 make sens       # the five cases with other capture assumptions and coefficients (about 15 minutes)
 python3 plot_results.py en      # en/figs/*.png (without the argument, the Japanese version goes to figs/)
-python3 plot_results.py table en  # the tables below
+python3 plot_results.py table   # the tables below
 ```
 
 ## Results

@@ -238,46 +238,46 @@ _, z_e, _ = load_state("equal")
 dz = max(abs(a - b) for a, b in zip(z_s, z_e))
 z0 = [z_of("std", i, j) for j in range(1, NY + 1) for i in range(1, NX + 1)]
 moved = max(abs(a - b) for a, b in zip(z_s, z0))
-rep("(1a) equal = single の河床", dz < TOL_EQ and moved > 1.0e-3, "max|z_equal - z_single| = %.2e m(河床の変化 %.3f m)" % (dz, moved))
+rep("(1a) equal = single bed", dz < TOL_EQ and moved > 1.0e-3, "max|z_equal - z_single| = %.2e m (bed change %.3f m)" % (dz, moved))
 nc, d, la, fa, fs = load_bedmix("equal")
 f0 = [0.2, 0.3, 0.5]
 dev = max(abs(fa[k][n] - f0[k]) for k in range(nc) for n in range(NX * NY))
-rep("(1b) equal の組成が変わらない", dev < TOL_COMP, "max|F - F0| = %.2e" % dev)
+rep("(1b) equal composition unchanged", dev < TOL_COMP, "max|F - F0| = %.2e" % dev)
 led = ledger("equal")
 out_e = sum(led[k][3] for k in led)
 txt = open("screen_single.log", encoding="utf-8", errors="replace").read()
 out_s = float(re.search(r"net bed load out through open boundaries \(out - in\)\s+(\S+)", txt).group(1))
-rep("(1c) 開境界の正味の流出の合計", abs(out_e - out_s) <= 1.0e-8 * abs(out_s),
-    "equal %.9e、single %.9e m3" % (out_e, out_s))
+rep("(1c) total net outflow through the open boundaries", abs(out_e - out_s) <= 1.0e-8 * abs(out_s),
+    "equal %.9e, single %.9e m3" % (out_e, out_s))
 # (1d)(1e) 芦田・道上の有効掃流力(f_taupart = 2)の equal_te と single_te
 _, z_st, _ = load_state("single_te")
 _, z_et, _ = load_state("equal_te")
 dzt = max(abs(a - b) for a, b in zip(z_st, z_et))
 movedt = max(abs(a - b) for a, b in zip(z_st, z0))
-rep("(1d) equal_te = single_te の河床", dzt < TOL_EQ and movedt > 1.0e-4,
-    "max|z_equal_te - z_single_te| = %.2e m(河床の変化 %.4f m)" % (dzt, movedt))
+rep("(1d) equal_te = single_te bed", dzt < TOL_EQ and movedt > 1.0e-4,
+    "max|z_equal_te - z_single_te| = %.2e m (bed change %.4f m)" % (dzt, movedt))
 ledt = ledger("equal_te")
 out_et = sum(ledt[k][3] for k in ledt)
 txt = open("screen_single_te.log", encoding="utf-8", errors="replace").read()
 out_st = float(re.search(r"net bed load out through open boundaries \(out - in\)\s+(\S+)", txt).group(1))
-rep("(1e) 有効掃流力の開境界の流出(equal_te = single_te、有効掃流力なしより小さい)",
+rep("(1e) open-boundary outflow with effective shear (equal_te = single_te, smaller than without effective shear)",
     abs(out_et - out_st) <= 1.0e-8 * abs(out_st) and 0.0 < out_st < 0.95 * out_s,
-    "equal_te %.9e、single_te %.9e m3(有効掃流力なしの %.3f 倍)" % (out_et, out_st, out_st / out_s))
+    "equal_te %.9e, single_te %.9e m3 (%.3f times that without effective shear)" % (out_et, out_st, out_st / out_s))
 # (1f)(1g) 抵抗分割(f_taupart = 1)の D84 を組成から求める equal_tp と、D84 を与える single_tp(段 2。§122)。
 #   3 mm・水深 0.44〜0.49 m では φ ≈ 0.999 で流出は 0.2 % ほどしか減らないので、効いていることは 0.1 % 以上の減少で見る
 _, z_sp, _ = load_state("single_tp")
 _, z_ep, _ = load_state("equal_tp")
 dzp = max(abs(a - b) for a, b in zip(z_sp, z_ep))
 movedp = max(abs(a - b) for a, b in zip(z_sp, z0))
-rep("(1f) equal_tp = single_tp の河床", dzp < TOL_EQ and movedp > 1.0e-4,
-    "max|z_equal_tp - z_single_tp| = %.2e m(河床の変化 %.4f m)" % (dzp, movedp))
+rep("(1f) equal_tp = single_tp bed", dzp < TOL_EQ and movedp > 1.0e-4,
+    "max|z_equal_tp - z_single_tp| = %.2e m (bed change %.4f m)" % (dzp, movedp))
 ledp = ledger("equal_tp")
 out_ep = sum(ledp[k][3] for k in ledp)
 txt = open("screen_single_tp.log", encoding="utf-8", errors="replace").read()
 out_sp = float(re.search(r"net bed load out through open boundaries \(out - in\)\s+(\S+)", txt).group(1))
-rep("(1g) 抵抗分割の開境界の流出(equal_tp = single_tp、抵抗分割なしより小さい)",
+rep("(1g) open-boundary outflow with resistance partition (equal_tp = single_tp, smaller than without partition)",
     abs(out_ep - out_sp) <= 1.0e-8 * abs(out_sp) and 0.0 < out_sp < (1.0 - 1.0e-3) * out_s,
-    "equal_tp %.9e、single_tp %.9e m3(抵抗分割なしの %.3f 倍)" % (out_ep, out_sp, out_sp / out_s))
+    "equal_tp %.9e, single_tp %.9e m3 (%.3f times that without partition)" % (out_ep, out_sp, out_sp / out_s))
 # (1h)(1i) 0.5・2・8 mm(0.3・0.4・0.3)の混合で、D84 を組成から求める tpmix と、初期の組成の D84 を固定で与える
 #   tpfix(段 2。§122)。1 ステップ目は組成が初期のままなので一致し、100 s 後は上流の粗粒化で違う
 d84_0 = dpct([0.0005, 0.002, 0.008], [0.3, 0.4, 0.3], 0.84)
@@ -287,9 +287,9 @@ _, z_m1, _ = load_state("tpmix1")
 _, z_f1, _ = load_state("tpfix1")
 dz1 = max(abs(a - b) for a, b in zip(z_m1, z_f1))
 mv1 = max(abs(a - b) for a, b in zip(z_m1, z0f))
-rep("(1h) 混合の組成からの D84 = 初期の組成の D84(1 ステップ)",
+rep("(1h) D84 from the mixture composition = D84 of the initial composition (1 step)",
     dz1 < TOL_EQ and mv1 > 1.0e-7 and abs(d84_in - d84_0) <= 1.0e-15,
-    "max|z_tpmix1 - z_tpfix1| = %.2e m(河床の変化 %.2e m)、D84 = %.10f mm(式)/ %.10f mm(fluv_d84)"
+    "max|z_tpmix1 - z_tpfix1| = %.2e m (bed change %.2e m), D84 = %.10f mm (formula) / %.10f mm (fluv_d84)"
     % (dz1, mv1, 1000.0 * d84_0, 1000.0 * d84_in))
 _, z_m, _ = load_state("tpmix")
 _, z_f, _ = load_state("tpfix")
@@ -297,37 +297,37 @@ dzm = max(abs(a - b) for a, b in zip(z_m, z_f))
 mvm = max(abs(a - b) for a, b in zip(z_m, z0f))
 ledm, ledf = ledger("tpmix"), ledger("tpfix")
 out_m, out_f = sum(ledm[k][3] for k in ledm), sum(ledf[k][3] for k in ledf)
-rep("(1i) 組成が変わると D84 が変わる(100 s。粗粒化で流出が小さい)", dzm > 1.0e-6 and out_m < out_f,
-    "max|z_tpmix - z_tpfix| = %.2e m(河床の変化 %.3f m)、流出 tpmix %.6e、tpfix %.6e m3" % (dzm, mvm, out_m, out_f))
+rep("(1i) D84 changes with the composition (100 s; coarsening makes the outflow smaller)", dzm > 1.0e-6 and out_m < out_f,
+    "max|z_tpmix - z_tpfix| = %.2e m (bed change %.3f m), outflow tpmix %.6e, tpfix %.6e m3" % (dzm, mvm, out_m, out_f))
 
 # (7) 浮遊砂の結合の単一粒径の極限(段 2。§122)
 _, z_s7, _ = load_state("single_su")
 _, z_e7, _ = load_state("equal_su")
 dz7 = max(abs(a - b) for a, b in zip(z_s7, z_e7))
 moved7 = max(abs(a - b) for a, b in zip(z_s7, z0))
-rep("(7a) equal_su = single_su の河床", dz7 < TOL_EQ and moved7 > 1.0e-3,
-    "max|z_equal_su - z_single_su| = %.2e m(河床の変化 %.3f m)" % (dz7, moved7))
+rep("(7a) equal_su = single_su bed", dz7 < TOL_EQ and moved7 > 1.0e-3,
+    "max|z_equal_su - z_single_su| = %.2e m (bed change %.3f m)" % (dz7, moved7))
 hs_s7, hs_e7 = read_hs("single_su"), read_hs("equal_su")
 dhs7 = max(abs(a - b) for a, b in zip(hs_s7, hs_e7))
-rep("(7b) equal_su = single_su の浮遊砂", dhs7 < TOL_EQ and max(hs_s7) > 1.0e-5,
-    "max|hs_equal_su - hs_single_su| = %.2e m(最大の hs %.2e m)" % (dhs7, max(hs_s7)))
+rep("(7b) equal_su = single_su suspended load", dhs7 < TOL_EQ and max(hs_s7) > 1.0e-5,
+    "max|hs_equal_su - hs_single_su| = %.2e m (max hs %.2e m)" % (dhs7, max(hs_s7)))
 nc7, d7, la7, fa7, fs7 = load_bedmix("equal_su")
 dev7 = max(max(abs(fa7[0][n] - 1.0), fa7[1][n], fa7[2][n]) for n in range(NX * NY))
-rep("(7c) equal_su の組成が粒径階 1 だけのまま", dev7 < TOL_COMP, "max(|F1 - 1|, F2, F3) = %.2e" % dev7)
+rep("(7c) equal_su composition stays class 1 only", dev7 < TOL_COMP, "max(|F1 - 1|, F2, F3) = %.2e" % dev7)
 
 # (8) 浮遊砂の結合の台帳(段 2。§122)
 led8 = ledger("susp")
 res8 = max(abs(led8[k][4]) for k in led8)
 ex8, s0, s1, es8, vin8, vout8, rs8 = susp_ledger("susp")
-rep("(8a) susp 粒径階ごとの河床の台帳(粒径階 1 は浮遊砂へ出た分を含む)", res8 < TOL_RES and ex8 > 1.0e-3,
-    "max|残差| = %.2e m3(粒径階 1 から浮遊砂へ %.4f m3)" % (res8, ex8))
-rep("(8b) susp 浮遊砂の台帳", abs(rs8) < TOL_RES and vout8 > 0.0,
-    "残差 %.2e m3(在庫 %.4f → %.4f、交換 %.4f、流入 %.4f、流出 %.4f m3)" % (rs8, s0, s1, es8, vin8, vout8))
-rep("(8c) susp 交換の河床の側と浮遊砂の側", abs(ex8 - es8) <= 1.0e-10 * abs(ex8),
-    "河床の側 %.12e、浮遊砂の側 %.12e m3" % (ex8, es8))
+rep("(8a) susp bed ledger of each class (class 1 includes what went into suspension)", res8 < TOL_RES and ex8 > 1.0e-3,
+    "max|residual| = %.2e m3 (class 1 to suspension %.4f m3)" % (res8, ex8))
+rep("(8b) susp suspended-load ledger", abs(rs8) < TOL_RES and vout8 > 0.0,
+    "residual %.2e m3 (stock %.4f → %.4f, exchange %.4f, inflow %.4f, outflow %.4f m3)" % (rs8, s0, s1, es8, vin8, vout8))
+rep("(8c) susp bed side and suspended side of the exchange", abs(ex8 - es8) <= 1.0e-10 * abs(ex8),
+    "bed side %.12e, suspended side %.12e m3" % (ex8, es8))
 nc8, d8, la8, fa8, fs8 = load_bedmix("susp")
 dev8 = max(max(abs(sum(fa8[k][n] for k in range(nc8)) - 1.0), -min(fa8[k][n] for k in range(nc8))) for n in range(NX * NY))
-rep("(8d) susp 組成が 0〜1 で和が 1", dev8 < TOL_COMP, "max(|ΣF - 1|, -min F) = %.2e" % dev8)
+rep("(8d) susp composition within 0 to 1 and sums to 1", dev8 < TOL_COMP, "max(|ΣF - 1|, -min F) = %.2e" % dev8)
 # (8e) プローブの Dm の列(最後の列。最初の記録 = 初期の組成、最後の記録 = 保存した最終の組成。f14.5 の丸め)
 f08 = [0.3, 0.4, 0.3]
 dm0 = 1000.0 * sum(f08[k] * d8[k] for k in range(nc8))
@@ -339,16 +339,16 @@ for npb, (ip, jp) in enumerate(((30, 5), (50, 5)), start=1):
     err8 = max(err8, abs(rows8[0][-1] - dm0), abs(rows8[-1][-1] - dm1))
     dch8 = max(dch8, abs(dm1 - dm0))
     last8.add(hdr8[-1] if hdr8 else "")
-rep("(8e) susp プローブの最後の列 Dm(mm)", ncol8 == {12} and last8 == {"Dm(mm)"} and err8 < 1.0e-5 and dch8 > 1.0e-3,
-    "列の数 %s、最後の見出し %s、組成からの値との差 %.1e mm(Dm の変化 %.3f mm)" % (sorted(ncol8), sorted(last8), err8, dch8))
+rep("(8e) susp last probe column Dm(mm)", ncol8 == {12} and last8 == {"Dm(mm)"} and err8 < 1.0e-5 and dch8 > 1.0e-3,
+    "number of columns %s, last header %s, difference from the value from the composition %.1e mm (change of Dm %.3f mm)" % (sorted(ncol8), sorted(last8), err8, dch8))
 
 # (8f) サブグリッド河道幅の行を持つ suw(河道平面積率 0.6 の重みが河床と浮遊砂の両方に掛かる。段 2。§122)
 led8w = ledger("suw")
 res8w = max(abs(led8w[k][4]) for k in led8w)
 ex8w, s0w, s1w, es8w, vin8w, vout8w, rs8w = susp_ledger("suw")
-rep("(8f) suw(河道幅 0.6 m の行)の台帳と交換の両側",
+rep("(8f) suw (row with channel width 0.6 m) ledgers and both sides of the exchange",
     res8w < TOL_RES and abs(rs8w) < TOL_RES and abs(ex8w - es8w) <= 1.0e-10 * abs(ex8w) and led8w[1][0] < led8[1][0] - 1.0,
-    "粒径階ごとの残差 max %.2e、浮遊砂の残差 %.2e m3、交換 %.10e / %.10e m3(粒径階 1 の初期の在庫 %.3f m3、susp は %.3f)"
+    "class residuals max %.2e, suspended residual %.2e m3, exchange %.10e / %.10e m3 (initial stock of class 1 %.3f m3, susp %.3f)"
     % (res8w, rs8w, ex8w, es8w, led8w[1][0], led8[1][0]))
 
 # (8g) sueq: 掃流砂の容量給砂 + 浮遊砂の平衡濃度給砂(§123.7)。平衡濃度に流入セルの交換層の粒径階 1 の割合を掛けるので、
@@ -361,22 +361,22 @@ df1q = max(abs(fa[0][idx(1, j)] - 0.3) for j in range(J1, J2 + 1))
 ledq = ledger("sueq")
 resq = max(abs(ledq[k][4]) for k in ledq)
 exq, s0q, s1q, esq, vinq, voutq, rsq = susp_ledger("sueq")
-rep("(8g) sueq 平衡濃度給砂で流入セルの粒径階 1 の割合と河床がほぼ固定", df1q < 0.02 and dzq < 1.0e-3 and vinq > 0.1
+rep("(8g) sueq equilibrium-concentration feed keeps the class 1 fraction and the bed of the inflow cells nearly fixed", df1q < 0.02 and dzq < 1.0e-3 and vinq > 0.1
     and resq < TOL_RES and abs(rsq) < TOL_RES,
-    "流入セルの max|dF1| = %.4f、max|dz| = %.2e m(浮遊砂の流入 %.4f m3、粒径階ごとの残差 max %.1e、浮遊砂の残差 %.1e m3)"
+    "inflow cells max|dF1| = %.4f, max|dz| = %.2e m (suspended inflow %.4f m3, class residuals max %.1e, suspended residual %.1e m3)"
     % (df1q, dzq, vinq, resq, rsq))
 
 # (9) 崩落と崖錐(台地 41 × 41。段 2b。§123)
 NM = 41 * 41
 zm0 = read_txt("zinit_mesa.txt")
-for lab, a, b in (("(9a) 土層だけが崩れる形", "rfs1", "rfs3"), ("(9c) 基岩の崩落", "rfb1", "rfb3"),
-                  ("(9e) 海セルへの崩落", "rfsea1", "rfsea3")):
+for lab, a, b in (("(9a) rockfall of the soil only", "rfs1", "rfs3"), ("(9c) bedrock failure", "rfb1", "rfb3"),
+                  ("(9e) rockfall into sea cells", "rfsea1", "rfsea3")):
     za, sa = load_grid(a, NM)
     zb, sb = load_grid(b, NM)
     dzr, dsr, dhr = maxdiff(za, zb), maxdiff(sa, sb), maxdiff(load_ht(a, NM), load_ht(b, NM))
     mvr = maxdiff(za, read_txt("zinit_mesa_sea.txt") if a == "rfsea1" else zm0)
-    rep(lab + ": 混合粒径の z・sd・崖錐 = 単一粒径", max(dzr, dsr, dhr) < TOL_EQ and mvr > 1.0,
-        "max|dz| %.1e、|dsd| %.1e、|dht| %.1e m(地形の変化 %.2f m)" % (dzr, dsr, dhr, mvr))
+    rep(lab + ": mixed-size z, sd, talus = single size", max(dzr, dsr, dhr) < TOL_EQ and mvr > 1.0,
+        "max|dz| %.1e, |dsd| %.1e, |dht| %.1e m (terrain change %.2f m)" % (dzr, dsr, dhr, mvr))
 # (9b) 土層だけが崩れる形の収支と、崖錐に下層の組成が出る(交換層厚で頭打ちにしない = 柱の深い所まで運ぶ)
 ld = ledger("rfs3")
 res9 = max(abs(ld[k][4]) for k in ld)
@@ -385,8 +385,8 @@ nc9, fa9, fs9 = load_bedmix_n("rfs3", NM)
 tal = [n for n in range(NM) if z3[n] > zm0[n] + 0.1]
 f3t = sum(fa9[2][n] for n in tal) / len(tal)
 dev9 = comp_dev(fa9, nc9, NM)
-rep("(9b) rfs3 の収支・組成・崖錐の組成", res9 < TOL_RES and dev9 < TOL_COMP and f3t > 0.5,
-    "max|残差| %.1e m3、組成の誤差 %.1e、崖錐の粗粒(8 mm)の割合の平均 %.3f(交換層 0.3、下層 0.6)" % (res9, dev9, f3t))
+rep("(9b) rfs3 balance, composition, talus composition", res9 < TOL_RES and dev9 < TOL_COMP and f3t > 0.5,
+    "max|residual| %.1e m3, composition error %.1e, mean coarse (8 mm) fraction of the talus %.3f (exchange layer 0.3, substrate 0.6)" % (res9, dev9, f3t))
 # (9d) 基岩の崩落: 収支(基岩からの生成を含む)、生成 = 基岩の低下 × rf_frac(台帳は表示の 10 桁なので比は 1e-9 で見る)
 ld = ledger("rfb3")
 rl = rf_ledger("rfb3")
@@ -398,19 +398,19 @@ gen = [rl[k][0] for k in sorted(rl)]
 rfr = [0.05, 0.15, 0.8]
 eg = max(abs(gen[k] / sum(gen) - rfr[k]) for k in range(3))
 nc9, fa9, fs9 = load_bedmix_n("rfb3", NM)
-rep("(9d) rfb3 の収支と基岩からの生成", res9d < TOL_RES and abs(sum(gen) / rock - 1.0) < 1.0e-9 and eg < 1.0e-9
+rep("(9d) rfb3 balance and generation from bedrock", res9d < TOL_RES and abs(sum(gen) / rock - 1.0) < 1.0e-9 and eg < 1.0e-9
     and comp_dev(fa9, nc9, NM) < TOL_COMP,
-    "max|残差| %.1e m3、生成 %.6f / 基岩の低下 %.6f m3、組成の比の誤差 %.1e" % (res9d, sum(gen), rock, eg))
+    "max|residual| %.1e m3, generation %.6f / bedrock lowering %.6f m3, composition ratio error %.1e" % (res9d, sum(gen), rock, eg))
 # (9f) 海セルへの崩落の収支(海セルへの流出を含む)
 ld = ledger("rfsea3")
 rl = rf_ledger("rfsea3")
 res9f = max(abs(ld[k][4]) for k in ld)
-rep("(9f) rfsea3 の収支(海セルへの流出を含む)", res9f < TOL_RES and min(rl[k][1] for k in rl) > 0.0,
-    "max|残差| %.1e m3、海セルへ %s m3" % (res9f, " ".join("%.3f" % rl[k][1] for k in sorted(rl))))
+rep("(9f) rfsea3 balance (including outflow into sea cells)", res9f < TOL_RES and min(rl[k][1] for k in rl) > 0.0,
+    "max|residual| %.1e m3, into sea cells %s m3" % (res9f, " ".join("%.3f" % rl[k][1] for k in sorted(rl))))
 
 # (10) 深さ依存クリープと (11) 沿岸漂砂(段 2b。§123)
-for lab, a, b, nt, zf in (("(10) 深さ依存クリープ", "cr1", "cr3", NM, "zinit_mesa.txt"),
-                          ("(11) 沿岸漂砂", "ls1", "ls3", 80 * 40, "zinit_shore.txt")):
+for lab, a, b, nt, zf in (("(10) depth-dependent creep", "cr1", "cr3", NM, "zinit_mesa.txt"),
+                          ("(11) longshore transport", "ls1", "ls3", 80 * 40, "zinit_shore.txt")):
     za, sa = load_grid(a, nt)
     zb, sb = load_grid(b, nt)
     ld = ledger(b)
@@ -418,9 +418,9 @@ for lab, a, b, nt, zf in (("(10) 深さ依存クリープ", "cr1", "cr3", NM, "z
     ncx, fax, fsx = load_bedmix_n(b, nt)
     mvx = maxdiff(za, read_txt(zf))
     lim = "class supply limiter" in open("screen_%s.log" % b, encoding="utf-8", errors="replace").read()
-    rep(lab + ": 混合粒径の z・sd = 単一粒径、収支", max(maxdiff(za, zb), maxdiff(sa, sb)) < TOL_EQ and mvx > 0.1
+    rep(lab + ": mixed-size z, sd = single size, balance", max(maxdiff(za, zb), maxdiff(sa, sb)) < TOL_EQ and mvx > 0.1
         and resx < TOL_RES and comp_dev(fax, ncx, nt) < TOL_COMP and not lim,
-        "max|dz| %.1e、|dsd| %.1e m(地形の変化 %.3f m)、max|残差| %.1e m3" % (maxdiff(za, zb), maxdiff(sa, sb), mvx, resx))
+        "max|dz| %.1e, |dsd| %.1e m (terrain change %.3f m), max|residual| %.1e m3" % (maxdiff(za, zb), maxdiff(sa, sb), mvx, resx))
 
 # (2) armor
 h, z, sd = load_state("armor")
@@ -428,10 +428,10 @@ nc, d, la, fa, fs = load_bedmix("armor")
 fsub = 0.5
 expect = la * 0.5 / (1.0 - fsub)
 low = [z_of("deep", 1, j) - z[idx(1, j)] for j in range(J1, J2 + 1)]
-rep("(2a) armor 上流端の低下量 = L_a F0/(1 - f_sub)", max(abs(x - expect) for x in low) < TOL_ARMOR,
-    "低下 %s m、理論 %.6f m(L_a = %.6f m)" % (" ".join("%.6f" % x for x in low), expect, la))
+rep("(2a) armor lowering at the upstream end = L_a F0/(1 - f_sub)", max(abs(x - expect) for x in low) < TOL_ARMOR,
+    "lowering %s m, theory %.6f m (L_a = %.6f m)" % (" ".join("%.6f" % x for x in low), expect, la))
 ffine = [fa[0][idx(1, j)] for j in range(J1, J2 + 1)]
-rep("(2b) armor 上流端の細粒が抜けた(静的アーマー)", max(ffine) < 1.0e-6, "max F_fine = %.2e" % max(ffine))
+rep("(2b) armor fines gone at the upstream end (static armouring)", max(ffine) < 1.0e-6, "max F_fine = %.2e" % max(ffine))
 outs = outputs("armor")
 seq, tt, hh, vv = [], [], [], []
 for no, t in outs:
@@ -444,7 +444,7 @@ for no, t in outs:
         hh.append(0.5 * (hm[4][0] + hm[4][1]))
         vv.append(0.5 * (vm[4][0] + vm[4][1]))
 mono = all(b <= a + 1.0e-4 for a, b in zip(seq, seq[1:]))
-rep("(2c) armor 細粒の割合が単調に減る", mono and seq[0] > 0.49, "F_fine(1,5) = %s …" % " ".join("%.4f" % x for x in seq[:8]))
+rep("(2c) armor fine fraction decreases monotonically", mono and seq[0] > 0.49, "F_fine(1,5) = %s …" % " ".join("%.4f" % x for x in seq[:8]))
 sel = [(t, f) for (no, t), f in zip(outs, seq) if 60.0 <= t <= 120.0 and f > 1.0e-3]
 n = len(sel)
 mt = sum(t for t, _ in sel) / n
@@ -452,7 +452,7 @@ ml = sum(math.log(f) for _, f in sel) / n
 fit = -sum((t - mt) * (math.log(f) - ml) for t, f in sel) / sum((t - mt) ** 2 for t, _ in sel)
 q = sum(qb_class(a, b, d[0], 1.0, d[0], False) for a, b in zip(hh, vv)) / len(hh)
 pred = q * 1.0 / (1.0 - PORO) * (1.0 - fsub) / la    # 上流端のセルの流出の幅は 1 m(軸 + 斜め 2 辺の通過幅の和)
-rep("(2d) armor 細粒の割合の減衰率", abs(fit / pred - 1.0) < TOL_RATE, "fit %.5f 1/s、式 %.5f 1/s(60〜120 s)" % (fit, pred))
+rep("(2d) armor decay rate of the fine fraction", abs(fit / pred - 1.0) < TOL_RATE, "fit %.5f 1/s, formula %.5f 1/s (60 to 120 s)" % (fit, pred))
 
 # (3) hide2
 led = ledger("hide2")
@@ -481,8 +481,8 @@ for (t0, r0), (t1, r1) in zip(rates, rates[1:]):
     for k in range(nc):
         form[k] += 0.5 * (r0[k] + r1[k]) * (t1 - t0)
 ratios = [led[k + 1][3] / form[k] for k in range(nc)]
-rep("(3) hide2 粒径階ごとの流出 = 芦田・道上 式 (31)・(32)", all(abs(x - 1.0) < TOL_FORM for x in ratios),
-    "台帳/式 = %s(%s m3)" % (" ".join("%.4f" % x for x in ratios), " ".join("%.4e" % led[k + 1][3] for k in range(nc))))
+rep("(3) hide2 outflow of each class = Ashida-Michiue eqs. (31), (32)", all(abs(x - 1.0) < TOL_FORM for x in ratios),
+    "ledger/formula = %s (%s m3)" % (" ".join("%.4f" % x for x in ratios), " ".join("%.4e" % led[k + 1][3] for k in range(nc))))
 
 # (4) bcfeed
 h, z, sd = load_state("bcfeed")
@@ -491,8 +491,8 @@ f0 = [0.3, 0.4, 0.3]
 dzin = max(abs(z[idx(1, j)] - z_of("std", 1, j)) for j in range(J1, J2 + 1))
 dfin = max(abs(fa[k][idx(1, j)] - f0[k]) for k in range(nc) for j in range(J1, J2 + 1))
 moved = max(abs(z[idx(i, j)] - z_of("std", i, j)) for j in range(J1, J2 + 1) for i in range(2, NX + 1))
-rep("(4) bcfeed 流入セルの河床と組成が固定", dzin < TOL_COMP and dfin < TOL_COMP and moved > 1.0e-4,
-    "max|dz| = %.2e m、max|dF| = %.2e(下流の河床の変化 %.4f m)" % (dzin, dfin, moved))
+rep("(4) bcfeed bed and composition of the inflow cells fixed", dzin < TOL_COMP and dfin < TOL_COMP and moved > 1.0e-4,
+    "max|dz| = %.2e m, max|dF| = %.2e (downstream bed change %.4f m)" % (dzin, dfin, moved))
 
 # (4b) bclim: 流入セルで粒径階ごとの供給量制限が働く容量給砂(§123.7)。制限の前の流出で給砂を作ると、制限が削った
 #      分が流入セルに溜まる(この構成で 0.12 m)。制限の後の正味流出で作れば河床と組成は丸め誤差の範囲で固定
@@ -504,28 +504,28 @@ moved = max(abs(z[idx(i, j)] - z_of("std", i, j)) for j in range(J1, J2 + 1) for
 ledl = ledger("bclim")
 resl = max(abs(ledl[k][4]) for k in ledl)
 liml = "class supply limiter" in open("screen_bclim.log", encoding="utf-8", errors="replace").read()
-rep("(4b) bclim 流入セルで制限が働いても河床と組成が固定", dzin < TOL_COMP and dfin < TOL_COMP and moved > 1.0e-3
+rep("(4b) bclim bed and composition of the inflow cells fixed even when the limiter acts", dzin < TOL_COMP and dfin < TOL_COMP and moved > 1.0e-3
     and liml and resl < TOL_RES and abs(la - 0.002) < 1.0e-12,
-    "max|dz| = %.2e m、max|dF| = %.2e(下流の河床の変化 %.4f m、制限の発動 %s、max|残差| %.1e m3)"
-    % (dzin, dfin, moved, "あり" if liml else "なし", resl))
+    "max|dz| = %.2e m, max|dF| = %.2e (downstream bed change %.4f m, limiter acted %s, max|residual| %.1e m3)"
+    % (dzin, dfin, moved, "yes" if liml else "no", resl))
 
 # (5) bank
 led = ledger("bank")
 nc, d, la, fa, fs = load_bedmix("bank")
 h, z, sd = load_state("bank")
 res = max(abs(led[k][4]) for k in led)
-rep("(5a) bank 粒径階ごとの収支", res < TOL_RES, "max|残差| = %.2e m3(在庫 %.1f m3)" % (res, sum(led[k][1] for k in led)))
+rep("(5a) bank balance of each class", res < TOL_RES, "max|residual| = %.2e m3 (stock %.1f m3)" % (res, sum(led[k][1] for k in led)))
 frac = [0.2, 0.5, 0.3]
 fe = max(abs(led[k + 1][2] - 1.0e-3 * frac[k] * 300.0) / (1.0e-3 * frac[k] * 300.0) for k in range(nc))
-rep("(5b) bank 給砂 = 合計 × 組成 × 時間", fe < TOL_FEED, "最大の相対誤差 %.2e" % fe)
+rep("(5b) bank feed = total × composition × time", fe < TOL_FEED, "max relative error %.2e" % fe)
 bad = 0.0
 for arr in (fa, fs):
     for n in range(NX * NY):
         s = sum(arr[k][n] for k in range(nc))
         bad = max(bad, abs(s - 1.0), max(-arr[k][n] for k in range(nc)))
-rep("(5c) bank 組成が 0〜1 で和が 1(交換層・下層)", bad < TOL_COMP, "max(|ΣF - 1|, -min F) = %.2e" % bad)
+rep("(5c) bank composition within 0 to 1 and sums to 1 (exchange layer, substrate)", bad < TOL_COMP, "max(|ΣF - 1|, -min F) = %.2e" % bad)
 bmove = max(abs(z[idx(i, j)] - z_of("bank", i, j)) for j in (J1 - 1, J2 + 1) for i in range(1, NX + 1))
-rep("(5d) bank 河岸が動いている", bmove > 1.0e-3, "河岸の行の max|dz| = %.4f m" % bmove)
+rep("(5d) bank the banks move", bmove > 1.0e-3, "max|dz| of the bank rows = %.4f m" % bmove)
 
 # (6) qbmix
 led = ledger("qbmix")
@@ -549,8 +549,8 @@ for k in range(nc):
     ex = series_integral(k, 300.0)
     errs.append(abs(led[k + 1][2] - ex) / ex)
 res = max(abs(led[k][4]) for k in led)
-rep("(6) qbmix 給砂 = 時系列の積分、収支", max(errs) < TOL_SERIES and res < TOL_RES,
-    "相対誤差 %s、max|残差| = %.2e m3" % (" ".join("%.1e" % e for e in errs), res))
+rep("(6) qbmix feed = integral of the time series, balance", max(errs) < TOL_SERIES and res < TOL_RES,
+    "relative errors %s, max|residual| = %.2e m3" % (" ".join("%.1e" % e for e in errs), res))
 
-print("== bedmix 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== bedmix check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

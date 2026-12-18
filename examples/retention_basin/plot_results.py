@@ -47,14 +47,16 @@ INK, INK2, GRID = "#191919", "#666666", "#e4e3df"
 COLOR = {"none": INK2, "natural": "#257de0", "kasumi": "#f47230", "low": "#00b894", "mid": "#f2a600",
          "high": "#ee7fac"}               # dataviz の既定の分類色の順(遊水地なしは中立の灰色)
 STYLE = {"none": (0, (4, 2)), "natural": "-", "kasumi": "-", "low": "-", "mid": "-", "high": "-"}
-CFG_LABEL = {"none": T("遊水地なし", "no basin"), "natural": T("自然の遊水", "natural storage"),
-             "kasumi": T("霞堤", "open levee"),
-             "low": T("越流堤 低(%.1f m)", "overflow levee, low (%.1f m)") % CRESTS["low"],
-             "mid": T("越流堤 中(%.1f m)", "overflow levee, mid (%.1f m)") % CRESTS["mid"],
-             "high": T("越流堤 高(%.1f m)", "overflow levee, high (%.1f m)") % CRESTS["high"]}
-FLOOD_LABEL = {"small": T("小さい洪水", "small flood"), "design": T("計画規模", "design flood"),
-               "long": T("長い洪水", "long flood"), "double": T("二山", "double peak"),
-               "exceed": T("計画超過", "exceeding flood")}
+CFG_LABEL_JA_EN = {"none": ("遊水地なし", "no basin"), "natural": ("自然の遊水", "natural storage"),
+                   "kasumi": ("霞堤", "open levee"),
+                   "low": ("越流堤 低(%.1f m)" % CRESTS["low"], "overflow levee, low (%.1f m)" % CRESTS["low"]),
+                   "mid": ("越流堤 中(%.1f m)" % CRESTS["mid"], "overflow levee, mid (%.1f m)" % CRESTS["mid"]),
+                   "high": ("越流堤 高(%.1f m)" % CRESTS["high"], "overflow levee, high (%.1f m)" % CRESTS["high"])}
+CFG_LABEL = {k: T(*v) for k, v in CFG_LABEL_JA_EN.items()}
+FLOOD_LABEL_JA_EN = {"small": ("小さい洪水", "small flood"), "design": ("計画規模", "design flood"),
+                     "long": ("長い洪水", "long flood"), "double": ("二山", "double peak"),
+                     "exceed": ("計画超過", "exceeding flood")}
+FLOOD_LABEL = {k: T(*v) for k, v in FLOOD_LABEL_JA_EN.items()}
 
 
 def rdir(c):
@@ -301,8 +303,8 @@ def fmt(v, f="%.0f"):
 
 def tables(M):
     cols = [c for c in CONFIGS]
-    print("\n表 1 危険箇所のピーク流量 m³/s(括弧は遊水地なしからの低減)\n")
-    print("| 洪水 | " + " | ".join(CFG_LABEL[c] for c in cols) + " |")
+    print("\nTable 1 Peak discharge at the weak section, m³/s (difference from the run without the basin in parentheses)\n")
+    print("| Flood | " + " | ".join(CFG_LABEL_JA_EN[c][1] for c in cols) + " |")
     print("|---|" + "---:|" * len(cols))
     for fl in FLOODS:
         base = M.get("%s_none" % fl, {}).get("qpk", np.nan)
@@ -316,10 +318,11 @@ def tables(M):
             else:
                 d = m["qpk"] - base
                 cells.append("%s(%s%.0f)" % (fmt(m["qpk"]), "−" if d < 0 else "+", abs(d)))
-        print("| %s | %s |" % (FLOOD_LABEL[fl], " | ".join(cells)))
+        print("| %s | %s |" % (FLOOD_LABEL_JA_EN[fl][1], " | ".join(cells)))
 
-    print("\n表 2 危険箇所で流下能力 1,200 m³/s を超える時刻 h(括弧は超える時間 h)\n")
-    print("| 洪水 | " + " | ".join(CFG_LABEL[c] for c in cols) + " |")
+    print("\nTable 2 Time at which the discharge at the weak section exceeds the capacity of 1,200 m³/s, h "
+          "(total time above it, h, in parentheses)\n")
+    print("| Flood | " + " | ".join(CFG_LABEL_JA_EN[c][1] for c in cols) + " |")
     print("|---|" + "---:|" * len(cols))
     for fl in FLOODS:
         cells = []
@@ -328,24 +331,26 @@ def tables(M):
             if m is None:
                 cells.append("—")
             elif math.isnan(m["t_over"]):
-                cells.append(T("超えない", "never"))
+                cells.append("never")
             else:
                 cells.append("%.1f(%.1f)" % (m["t_over"], m["dur"]))
-        print("| %s | %s |" % (FLOOD_LABEL[fl], " | ".join(cells)))
+        print("| %s | %s |" % (FLOOD_LABEL_JA_EN[fl][1], " | ".join(cells)))
 
-    print("\n表 3 遊水域の最大の貯留 百万 m³(括弧は危険箇所のピークの時刻の貯留)と、水が残る時間 h\n")
-    print("| 洪水 | " + " | ".join(CFG_LABEL[c] for c in cols[1:]) + " |")
+    print("\nTable 3 Maximum storage in the storage area, million m³ (storage at the time of the peak at the weak section "
+          "in parentheses), and the time with water in the storage area, h\n")
+    print("| Flood | " + " | ".join(CFG_LABEL_JA_EN[c][1] for c in cols[1:]) + " |")
     print("|---|" + "---:|" * (len(cols) - 1))
     for fl in FLOODS:
         cells = []
         for c in cols[1:]:
             m = M.get("%s_%s" % (fl, c))
-            cells.append("—" if m is None else "%.2f(%.2f)、%.0f h" % (m["vmax"] / 1e6, m["v_at_pk"] / 1e6, m["wet_h"]))
-        print("| %s | %s |" % (FLOOD_LABEL[fl], " | ".join(cells)))
+            cells.append("—" if m is None else "%.2f(%.2f), %.0f h" % (m["vmax"] / 1e6, m["v_at_pk"] / 1e6, m["wet_h"]))
+        print("| %s | %s |" % (FLOOD_LABEL_JA_EN[fl][1], " | ".join(cells)))
 
-    print("\n表 4 越流堤の簡便な貯留計算と 2 次元の計算: 危険箇所のピーク流量 m³/s / 遊水域の最大の貯留 百万 m³\n")
-    short = {"low": "低", "mid": "中", "high": "高"}
-    print("| 洪水 | " + " | ".join("%s 貯留計算 | %s 2 次元" % (short[c], short[c]) for c in CRESTS) + " |")
+    print("\nTable 4 Simple storage calculation and 2D runs for the overflow levees: peak discharge at the weak section, "
+          "m³/s / maximum storage in the storage area, million m³\n")
+    short = {"low": "Low", "mid": "Mid", "high": "High"}
+    print("| Flood | " + " | ".join("%s, storage calc. | %s, 2D" % (short[c], short[c]) for c in CRESTS) + " |")
     print("|---|" + "---:|" * (2 * len(CRESTS)))
     for fl in FLOODS:
         if not have("%s_none" % fl):
@@ -356,19 +361,19 @@ def tables(M):
             m = M.get("%s_%s" % (fl, c))
             cells.append("%.0f / %.2f" % (qp, vb / 1e6))
             cells.append("—" if m is None else "%.0f / %.2f" % (m["qpk"], m["vmax"] / 1e6))
-        print("| %s | %s |" % (FLOOD_LABEL[fl], " | ".join(cells)))
+        print("| %s | %s |" % (FLOOD_LABEL_JA_EN[fl][1], " | ".join(cells)))
 
-    print("\n表 5 越流堤の係数の感度(越流堤 中)\n")
-    print("| 洪水 | 係数 0.35(本間) | 係数 %.2f |" % BANK_CW_SENS)
+    print("\nTable 5 Sensitivity to the overflow coefficient (overflow levee mid)\n")
+    print("| Flood | Coefficient 0.35 (Honma) | Coefficient %.2f |" % BANK_CW_SENS)
     print("|---|---:|---:|")
     for fl in ("design", "exceed"):
         a, b = M.get("%s_mid" % fl), M.get("%s_mid_cw" % fl)
         if a and b:
-            print("| %s | %.0f / %.2f | %.0f / %.2f |" % (FLOOD_LABEL[fl], a["qpk"], a["vmax"] / 1e6, b["qpk"], b["vmax"] / 1e6))
+            print("| %s | %.0f / %.2f | %.0f / %.2f |" % (FLOOD_LABEL_JA_EN[fl][1], a["qpk"], a["vmax"] / 1e6, b["qpk"], b["vmax"] / 1e6))
 
-    print("\n表 6 格子の確かめ(計画規模。make fine): 危険箇所のピーク流量 m³/s(越流堤の前の川の最高水位 m、遊水域の最大の貯留 "
-          "百万 m³)\n")
-    print("| 格子 | 遊水地なし | 越流堤 中 | ピークの低減 |")
+    print("\nTable 6 Grid check (design flood; make fine): peak discharge at the weak section, m³/s (maximum river level in "
+          "front of the overflow levee, m; maximum storage in the storage area, million m³)\n")
+    print("| Grid | No basin | Overflow levee, mid | Peak reduction |")
     print("|---|---:|---:|---:|")
     for dx, pre in ((DX, ""), (FINE_DX, "fine_")):
         a, b = pre + FINE_CASES[0], pre + FINE_CASES[1]
@@ -377,11 +382,11 @@ def tables(M):
         qa, qb = flux(a, 3)[1].max(), flux(b, 3)[1].max()
         vb = storage(b, dx)[1].max()
         sa, sb = stage(a, 1)[1].max(), stage(b, 1)[1].max()
-        print("| Δx = %.0f m%s | %.0f(%.2f) | %.0f(%.2f、%.2f) | %.0f |" % (dx, "(本編)" if pre == "" else "", qa, sa, qb, sb,
+        print("| Δx = %.0f m%s | %.0f(%.2f) | %.0f(%.2f, %.2f) | %.0f |" % (dx, " (main)" if pre == "" else "", qa, sa, qb, sb,
                                                                        vb / 1e6, qa - qb))
 
     # 越流堤の前の流れのフルード数(遊水地なしの計算のピーク。横越流の係数の目安)
-    print("\n越流堤の前の川(プローブ 1)のフルード数(遊水地なしのピーク):")
+    print("\nFroude number of the river in front of the overflow levee (probe 1) (peak without the basin):")
     for fl in FLOODS:
         c = "%s_none" % fl
         if have(c):

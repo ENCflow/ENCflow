@@ -254,7 +254,7 @@ def main():
         profiles(res)
         judged(res)
     else:
-        print('result_<構成>_<向き>/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_<configuration>_<orientation>/ is missing; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

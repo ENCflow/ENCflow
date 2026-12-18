@@ -32,7 +32,7 @@ plt.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAPGothic", "IPAGoth
 plt.rcParams["axes.unicode_minus"] = False
 for f in ("z.txt", "bm/bmlist.txt", "bm_off/disp_0010.txt"):
     if not os.path.isfile(f):
-        sys.exit("%s がありません。先に make を実行してください / %s is missing; run make first" % (f, f))
+        sys.exit("%s is missing; run make first" % f)
 
 C_INK, C_MUTED = "#1f1f1f", "#8a8983"
 C_S1, C_S2, C_S3 = "#eb6834", "#7b4fb3", "#1baf7a"     # 深部・浅部(沖)・分岐断層

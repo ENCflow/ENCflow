@@ -36,6 +36,13 @@
 import os
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """make_plots.py: makes the inputs of the resolved paddy plots of test/paddy (representation B; fn_pd_plot;
+developer.md §127.8). Python standard library only.
+
+  python3 make_plots.py <output directory>
+"""
+
 
 def write(path, nx, ny, f, fmt):
     with open(path, "w") as out:
@@ -145,7 +152,7 @@ def bad(d):
 
 def main():
     if len(sys.argv) != 2:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     d = sys.argv[1]
     drain(d)

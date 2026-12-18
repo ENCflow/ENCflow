@@ -270,22 +270,22 @@ if main is not None:
     vout = re.findall(r"exported sediment volume =\s*([\d.Ee+-]+)", main["log"])
     nclip = re.findall(r"clip fired on\s+(\d+)", main["log"])
     ridge_k = np.array(ridge_k)
-    print("## 主ケース(param.txt)")
-    print("| 量 | 初期 | 最終(T_geo = %.1e s) |" % mf["t"]); print("|---|---|---|")
+    print("## Main case (param.txt)")
+    print("| Quantity | Initial | Final (T_geo = %.1e s) |" % mf["t"]); print("|---|---|---|")
     rpk = max(rows, key=lambda r: r["relief"])
-    print("| 崖面帯の y 方向起伏 (m) | %.2f | %.2f(最大は T_geo = %.1e s の %.2f) |" % (m0["relief"], mf["relief"], rpk["t"], rpk["relief"]))
+    print("| y-direction relief of the cliff-face zone (m) | %.2f | %.2f (maximum at T_geo = %.1e s: %.2f) |" % (m0["relief"], mf["relief"], rpk["t"], rpk["relief"]))
     m2 = [r for r in rows if abs(r["t"] - 1.8e6) < 1][0]; m4 = [r for r in rows if abs(r["t"] - 3.6e6) < 1][0]
-    print("| 谷間隔 (m)(Δz の prominence ≥ 1 m) | – | 1.8e6 s: %s ± %s(%s 本)、3.6e6 s: %s ± %s(%s 本)、最終: %s ± %s(%s 本) |" % (
+    print("| Valley spacing (m) (prominence of Δz ≥ 1 m) | – | 1.8e6 s: %s ± %s (%s valleys), 3.6e6 s: %s ± %s (%s valleys), final: %s ± %s (%s valleys) |" % (
         fmt(m2["spacing"]), fmt(m2["spacing_sd"]), fmt(m2["nvalleys"]), fmt(m4["spacing"]), fmt(m4["spacing_sd"]), fmt(m4["nvalleys"]), fmt(mf["spacing"]), fmt(mf["spacing_sd"]), fmt(mf["nvalleys"])))
-    print("| Δz のスペクトル重心の波長 (m) | – | 1.8e6 s: %.1f、3.6e6 s: %.1f、最終: %.1f |" % (m2["lam"], m4["lam"], mf["lam"]))
-    print("| 最大下刻 / 崖面帯の平均低下 (m) | – | %.1f / %.1f |" % (mf["max_inc"], mf["mean_inc"]))
-    print("| 谷頭の位置 x (m)(台地縁 60 m) | %.1f | %.1f |" % (m0["xhead"], mf["xhead"]))
-    print("| 稜線の y 方向曲率 (1/m): 中央値 / 最小 | – | %.1f / %.1f |" % (np.median(ridge_k), ridge_k.min()))
-    print("| 勾配 > 1.0 の陸セルの割合 | %.2f | %.2f |" % ((S0[land] > 1).mean(), (Sf[land] > 1).mean()))
+    print("| Wavelength of the spectral centroid of Δz (m) | – | 1.8e6 s: %.1f, 3.6e6 s: %.1f, final: %.1f |" % (m2["lam"], m4["lam"], mf["lam"]))
+    print("| Maximum incision / mean lowering of the cliff-face zone (m) | – | %.1f / %.1f |" % (mf["max_inc"], mf["mean_inc"]))
+    print("| Position x of the valley head (m) (plateau edge 60 m) | %.1f | %.1f |" % (m0["xhead"], mf["xhead"]))
+    print("| y-direction curvature of the ridges (1/m): median / minimum | – | %.1f / %.1f |" % (np.median(ridge_k), ridge_k.min()))
+    print("| Fraction of land cells with slope > 1.0 | %.2f | %.2f |" % ((S0[land] > 1).mean(), (Sf[land] > 1).mean()))
     if vout:
-        print("| 系外排出した固体体積 (m³) | – | %s |" % vout[-1])
+        print("| Solid volume that left the domain (m³) | – | %s |" % vout[-1])
     if nclip:
-        print("| spl_dzmax クリップの発生セル数 | – | %s |" % nclip[-1])
+        print("| Cells where the spl_dzmax clip fired | – | %s |" % nclip[-1])
     print()
 
 
@@ -311,12 +311,12 @@ if cases:
         me = metrics(early[1], z0, dx, hp); mm = metrics(grown[1], z0, dx, hp); mm["t"] = grown[0]; mf = metrics(c["zf"], z0, dx, hp)
         mm["reached"] = reached
         tab.append((c, early[0], me, mm, mf))
-    print("## 谷間隔の選択則と格子収束")
-    print("| ケース | spl_lc (m) | Δx (m) | T_geo = 1.8e6 s: Δz の重心波長 / 谷間隔 (m) / 平均低下 (m) | 起伏 2 m 到達時(T_geo): 重心波長 / 谷間隔 (m) / 本数 / 平均低下 (m) | 最終: 起伏 (m) / 最大下刻 / 平均低下 (m) / 谷頭 x (m) |")
+    print("## Valley-spacing selection rule and grid convergence")
+    print("| Case | spl_lc (m) | Δx (m) | T_geo = 1.8e6 s: centroid wavelength of Δz / valley spacing (m) / mean lowering (m) | When relief reaches 2 m (T_geo): centroid wavelength / valley spacing (m) / number / mean lowering (m) | Final: relief (m) / maximum incision / mean lowering (m) / valley head x (m) |")
     print("|---|---|---|---|---|---|")
     for c, te, me, mm, mf in tab:
         print("| %s | %g | %g | %.1f / %s / %.1f | (%s%.1e s) %.1f / %s / %s / %.1f | %.2f / %.1f / %.1f / %.1f |" % (
-            c["name"], c["lc"], c["dx"], me["lam"], fmt(me["spacing"]), me["mean_inc"], "" if mm["reached"] else "未到達・最終 ",
+            c["name"], c["lc"], c["dx"], me["lam"], fmt(me["spacing"]), me["mean_inc"], "" if mm["reached"] else "not reached, last output ",
             mm["t"], mm["lam"], fmt(mm["spacing"]), fmt(mm["nvalleys"], "%.0f"), mm["mean_inc"], mf["relief"], mf["max_inc"], mf["mean_inc"], mf["xhead"]))
 
     def open_unreached(a, ln, xs, ys, flags):
@@ -398,13 +398,13 @@ if main is not None and rf is not None:
                        vsea=last_float(r"rockfall exported to sea cells =\s*([\d.Ee+-]+)", c["log"]),
                        talus=talus, **mf))
     a, b = rr
-    print("## 補足: 崖の崩落(param_rockfall.txt)")
-    print("| 量(T_geo = %.1e s) | 主ケース | 崩落あり |" % rf["snaps"][-1][0])
+    print("## Supplement: cliff collapse (param_rockfall.txt)")
+    print("| Quantity (T_geo = %.1e s) | Main case | With collapse |" % rf["snaps"][-1][0])
     print("|---|---|---|")
-    print("| 乾式侵食で系外へ出た土砂(固体 m³) | %.0f | %.0f |" % (a["vout"], b["vout"]))
-    print("| 崩落で移した体積(かさ m³、累計)/ うち海へ | – | %.0f / %.0f |" % (b["vmove"], b["vsea"]))
-    print("| 崖錐の総量(m³、最終) | – | %.0f |" % b["talus"])
-    print("| 崖面帯の y 方向の起伏 / 平均低下 (m) | %.2f / %.1f | %.2f / %.1f |" % (a["relief"], a["mean_inc"], b["relief"], b["mean_inc"]))
-    print("| 谷頭の位置 x (m)(台地縁 60 m) | %.1f | %.1f |" % (a["xhead"], b["xhead"]))
+    print("| Sediment that left the domain by dry-slope erosion (solid m³) | %.0f | %.0f |" % (a["vout"], b["vout"]))
+    print("| Volume moved by collapse (bulk m³, cumulative) / of which into the sea | – | %.0f / %.0f |" % (b["vmove"], b["vsea"]))
+    print("| Total talus (m³, final) | – | %.0f |" % b["talus"])
+    print("| y-direction relief / mean lowering of the cliff-face zone (m) | %.2f / %.1f | %.2f / %.1f |" % (a["relief"], a["mean_inc"], b["relief"], b["mean_inc"]))
+    print("| Position x of the valley head (m) (plateau edge 60 m) | %.1f | %.1f |" % (a["xhead"], b["xhead"]))
     print()
 print(f"{FIGDIR}/ written")

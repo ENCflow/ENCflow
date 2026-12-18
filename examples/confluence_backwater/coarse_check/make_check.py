@@ -6,7 +6,7 @@
 #   地形は本編の make_terrain.py・make_coarse.py の式で作る。計算するのは本川の河道(細かい格子は本川の堤防を含む)と支川の
 #   河道だけで、堤内地は計算しない(水はあふれない)。下流端は流量の和の等流水深の水位、上流端は区間流入
 #   python3 make_check.py          入力(data_*/)と設定ファイル(param_*.txt)を書く
-#   python3 make_check.py table    計算の後に数表を書く(引数 en を足すと英語)
+#   python3 make_check.py table    計算の後に数表を書く
 import math
 import os
 import sys
@@ -25,11 +25,6 @@ SHAPE = {s[0]: s for s in SHAPES}
 # 計算: (名前, 本川の形, 格子, 粗い格子の河道マスクの作り方)
 RUNS = ([(f"f_{s[0]}", s[0], "fine", None) for s in SHAPES]
         + [(f"c_{s[0]}_{r}", s[0], "coarse", r) for s in SHAPES for r in mc.METHODS])
-EN = "en" in sys.argv[1:]
-
-
-def T(ja, en):
-    return en if EN else ja
 
 
 def setup(shape):
@@ -218,7 +213,7 @@ def sgn(x):
 def table():
     missing = [r[0] for r in RUNS if not os.path.exists(os.path.join(HERE, f"result_{r[0]}", "E0004.txt"))]
     if missing:
-        print(T("計算していない: ", "not computed: ") + " ".join(missing))
+        print("not computed: " + " ".join(missing))
         return
     val, drift = {}, {}
     for name, shape, grid, method in RUNS:
@@ -227,20 +222,18 @@ def table():
     for shape, *_ in SHAPES:
         s, e = gvf_1d(shape)
         one_d[shape] = float(np.interp(m.S_J, s[::-1], e[::-1]))
-    print(T("== 合流点の位置の本川の水位 (m)(本川 2,800 m3/s の定常。括弧は Δx = 20 m との差。1 次元は縮流・拡流と合流の損失を数えない)",
-            "== Main-river stage at the confluence location (m) (steady, main 2,800 m3/s; difference from Δx = 20 m in "
-            "brackets; the 1-D model has no contraction, expansion or junction loss)"))
-    lab = {"uniform": T("直線", "straight"), "constr": T("直線 + 狭窄部", "straight + narrows"),
-           "bend": T("湾曲", "bend"), "base": T("湾曲 + 狭窄部(本編の本川)", "bend + narrows (main river of this example)"),
-           "trib": T("湾曲 + 狭窄部 + 支川 300 m³/s", "bend + narrows + tributary 300 m³/s")}
-    print(T("| 本川の形 | Δx = 20 m | 簡便 | 占有率のまま | 直したもの | 1 次元 |",
-            "| Main river | Δx = 20 m | Simple | Covered fraction as is | Corrected | 1-D |"))
+    print("== Main-river stage at the confluence location (m) (steady, main 2,800 m3/s; difference from Δx = 20 m in "
+          "brackets; the 1-D model has no contraction, expansion or junction loss)")
+    lab = {"uniform": "straight", "constr": "straight + narrows",
+           "bend": "bend", "base": "bend + narrows (main river of this example)",
+           "trib": "bend + narrows + tributary 300 m³/s"}
+    print("| Main river | Δx = 20 m | Simple | Covered fraction as is | Corrected | 1-D |")
     print("|---|---:|---:|---:|---:|---:|")
     for shape, *_ in SHAPES:
         f = val[f"f_{shape}"]
         cells = [f"{val[f'c_{shape}_{r}']:.2f}({sgn(val[f'c_{shape}_{r}'] - f)})" for r in mc.METHODS]
         print(f"| {lab[shape]} | {f:.2f} | " + " | ".join(cells) + f" | {one_d[shape]:.2f} |")
-    print(T("最後の 1 h の水位の変化の最大 (m): ", "Largest stage change in the last hour (m): ")
+    print("Largest stage change in the last hour (m): "
           + ", ".join(f"{k} {v:.4f}" for k, v in drift.items()))
 
 
@@ -250,7 +243,7 @@ def main():
         return
     for name, shape, grid, method in RUNS:
         n = write_inputs(name, shape, grid, method)
-        print(f"{name:16s} {T('有効セル', 'active cells')} {n}")
+        print(f"{name:16s} active cells {n}")
 
 
 if __name__ == "__main__":

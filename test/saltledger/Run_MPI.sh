@@ -22,7 +22,7 @@ for c in $cases; do
     rm -rf result_$c result_${c}_np1
     export ENCFLOW_EXPECT_NP="$NP"
     if ! mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$c.txt >> Screen.log 2>&1; then
-        echo "FAIL: $c の実行が異常終了した(Screen.log)" >&2
+        echo "FAIL: the run of $c terminated abnormally (see Screen.log)" >&2
         exit 1
     fi
     sed "s/^  dir_result = 'result_$c'/  dir_result = 'result_${c}_np1'/" param_$c.txt > "$tmp"

@@ -68,9 +68,9 @@ s0, sl = sum(dz0), sum(dzl)
 ok1 = rl < 0.5 * r0
 ok2 = ml < m0
 ok3 = 0.5 < sl / s0 < 2.0
-print("(1) 平滑: 侵食深の格子規模の凹凸 (ラプラシアンの 2 乗和) = %.3e (なし) / %.3e (wet_lw) m2 : %s" % (r0, rl, "PASS" if ok1 else "FAIL"))
-print("(2) 平滑: 最大侵食深 = %.3e (なし) / %.3e (wet_lw) m : %s" % (m0, ml, "PASS" if ok2 else "FAIL"))
-print("(3) 総量: 総侵食量の比 (wet_lw / なし) = %.3f : %s" % (sl / s0, "PASS" if ok3 else "FAIL"))
+print("(1) smoothing: grid-scale roughness of the erosion depth (sum of squared Laplacians) = %.3e (without) / %.3e (wet_lw) m2 : %s" % (r0, rl, "PASS" if ok1 else "FAIL"))
+print("(2) smoothing: max erosion depth = %.3e (without) / %.3e (wet_lw) m : %s" % (m0, ml, "PASS" if ok2 else "FAIL"))
+print("(3) total: ratio of the total erosion (wet_lw / without) = %.3f : %s" % (sl / s0, "PASS" if ok3 else "FAIL"))
 ok = ok1 and ok2 and ok3
-print("== wetlw 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== wetlw verification: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -36,6 +36,15 @@ import os
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_freshlens.py: checks of freshlens: the steady freshwater lens against the Dupuit-Ghyben-Herzberg solution
+
+  python3 Check_freshlens.py circle  result_circle    case 1 (circular island; the interface stays above the bottom)
+  python3 Check_freshlens.py ellipse result_ellipse   case 2 (elliptic island; the interface touches the bottom)
+  python3 Check_freshlens.py order                    ratio of the slope errors of cases 1b (Δx = 0.2 m) and 1
+                                                      (order of convergence)
+"""
+
 H = 0.85          # 海面 (m)
 BASE = 0.0        # 帯水層の底 (m)
 SY = 0.4          # 有効間隙率
@@ -125,7 +134,7 @@ def fit_slope(case, res):
 
 def main():
     if len(sys.argv) < 2 or (sys.argv[1] != 'order' and (len(sys.argv) < 3 or sys.argv[1] not in CASES)):
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     ok = True
 

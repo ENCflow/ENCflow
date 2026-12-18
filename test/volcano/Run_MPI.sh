@@ -23,7 +23,7 @@ echo ""
 python3 "$sdir/Check_volcano.py" save voellmy || rc=1
 if [ -d save_serial ]; then
     if cmp -s save/state.dat save_serial/state.dat; then
-        echo "=== Voellmy: state.dat は逐次結果とビット一致 ==="
+        echo "=== Voellmy: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save/state.dat" || rc=1
     fi
@@ -39,7 +39,7 @@ echo ""
 python3 "$sdir/Check_volcano.py" save_ty tauy || rc=1
 if [ -d save_ty_serial ]; then
     if cmp -s save_ty/state.dat save_ty_serial/state.dat; then
-        echo "=== τ_y: state.dat は逐次結果とビット一致 ==="
+        echo "=== τ_y: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_ty/state.dat" || rc=1
     fi

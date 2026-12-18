@@ -99,7 +99,7 @@ err_rt = max(abs(at(a_rt, ij) - a1) for ij in bar + bank)
 fx1 = load_txt("on", "Fx", 1)
 err_txt = max(abs(at(fx1, ij) - a1) for ij in bar + bank)
 g1 = err_rt < TOL_A and err_txt < TOL_TXT
-print("(1) 成長則 a(600 s) = 1 − exp(−600/360) = %.9f: save 誤差 %.2e (tol %.0e), 出力誤差 %.2e (tol %.0e) : %s"
+print("(1) growth law a(600 s) = 1 − exp(−600/360) = %.9f: save error %.2e (tol %.0e), output error %.2e (tol %.0e) : %s"
       % (a1, err_rt, TOL_A, err_txt, TOL_TXT, "PASS" if g1 else "FAIL"))
 ok = ok and g1
 
@@ -112,7 +112,7 @@ for tag in ("on", "weak"):
     a_end, _ = load_fix(tag)
     amax = max(amax, max(abs(at(a_end, ij)) for ij in chan))
 g2 = amax == 0.0
-print("(2) 湿潤河道セルの a: max = %.1e (厳密に 0) : %s" % (amax, "PASS" if g2 else "FAIL"))
+print("(2) a of the wet channel cells: max = %.1e (exactly 0) : %s" % (amax, "PASS" if g2 else "FAIL"))
 ok = ok and g2
 
 # (3) 効果: on の砂州は出水で浸食なし、off の砂州は浸食あり
@@ -122,7 +122,7 @@ dz_on = [at(z3_on, ij) - at(z1_on, ij) for ij in bar]
 dz_off = [at(z3_off, ij) - at(z1_off, ij) for ij in bar]
 n_ero = sum(1 for v in dz_off if v < -DZ_ERO)
 g3 = min(dz_on) >= 0.0 and n_ero >= NMIN
-print("(3) 効果: on の砂州 min Δz = %.2e (>= 0), off の砂州 Δz < −%.3f が %d セル (>= %d; mean %.4f m) : %s"
+print("(3) effect: bar of on min Δz = %.2e (>= 0), bar of off Δz < −%.3f in %d cells (>= %d; mean %.4f m) : %s"
       % (min(dz_on), DZ_ERO, n_ero, NMIN, sum(dz_off) / len(dz_off), "PASS" if g3 else "FAIL"))
 ok = ok and g3
 
@@ -132,7 +132,7 @@ z_w = load_state_z("weak")
 n_reset = sum(1 for ij in bar if at(a_w, ij) == 0.0)
 excess = max(at(zr_w, ij) - at(z_w, ij) for ij in bar + chan)
 g4 = n_reset >= 1 and excess <= DZRESET_WEAK
-print("(4) リセット: weak の砂州で a = 0 のセル %d (>= 1), max(zref − z) = %.4e (<= dz_reset %.3f) : %s"
+print("(4) reset: cells with a = 0 on the bar of weak %d (>= 1), max(zref − z) = %.4e (<= dz_reset %.3f) : %s"
       % (n_reset, excess, DZRESET_WEAK, "PASS" if g4 else "FAIL"))
 ok = ok and g4
 
@@ -143,12 +143,12 @@ for tag in ("on", "weak"):
         fx = load_txt(tag, "Fx", k)
         lo = min(lo, min(min(r) for r in fx)); hi = max(hi, max(max(r) for r in fx))
 g5 = lo >= 0.0 and hi <= 1.0
-print("(5) 範囲: a ∈ [%.4f, %.4f] ⊂ [0, 1] : %s" % (lo, hi, "PASS" if g5 else "FAIL"))
+print("(5) range: a ∈ [%.4f, %.4f] ⊂ [0, 1] : %s" % (lo, hi, "PASS" if g5 else "FAIL"))
 ok = ok and g5
 
 # (6) 無効時は Fx を出さない(配列未確保)
 g6 = len(glob.glob("result_off/Fx*.txt")) == 0 and not os.path.exists("save_off/geomorph_fixation.dat")
-print("(6) 無効時の痕跡: result_off に Fx 出力なし・save_off に私有ファイルなし : %s" % ("PASS" if g6 else "FAIL"))
+print("(6) traces when disabled: no Fx output in result_off, no private file in save_off : %s" % ("PASS" if g6 else "FAIL"))
 ok = ok and g6
 
 # (7) 粗度: 定着砂州上の流速が下がり、断面流量は保存
@@ -162,7 +162,7 @@ v_on = load_txt("on", "V", 3); v_rough = load_txt("rough", "V", 3)
 vb_on = sum(at(v_on, ij) for ij in bar) / len(bar); vb_rough = sum(at(v_rough, ij) for ij in bar) / len(bar)
 q_on, q_rough = section_q("on"), section_q("rough")
 g7 = vb_rough / vb_on < RATIO_V and abs(q_on / Q_IN - 1.0) < TOL_QSEC and abs(q_rough / Q_IN - 1.0) < TOL_QSEC
-print("(7) 粗度: 砂州上の V rough/on = %.3f/%.3f = %.3f (< %.1f), 断面流量 on %.3f, rough %.3f (Q_in %.1f ± %.0f%%) : %s"
+print("(7) roughness: V on the bar rough/on = %.3f/%.3f = %.3f (< %.1f), section discharge on %.3f, rough %.3f (Q_in %.1f ± %.0f%%) : %s"
       % (vb_rough, vb_on, vb_rough / vb_on, RATIO_V, q_on, q_rough, Q_IN, 100 * TOL_QSEC, "PASS" if g7 else "FAIL"))
 ok = ok and g7
 
@@ -173,7 +173,7 @@ for tag in ("susp_on", "susp_on2"):
     z1s, z3s = load_txt(tag, "Z", 1), load_txt(tag, "Z", 3)
     dzs = [at(z3s, ij) - at(z1s, ij) for ij in bar]
     g8 = min(dzs) > 0.0 and sum(dzs) / len(dzs) > sum(dz_off) / len(dz_off) + DZ_SUSP
-    print("(8) 浮遊砂 %-8s: 砂州 Δz min %.4f (> 0), mean %.4f vs 定着なし %.4f (差 > %.2f m) : %s"
+    print("(8) suspended sediment %-8s: bar Δz min %.4f (> 0), mean %.4f vs no fixation %.4f (difference > %.2f m) : %s"
           % (tag, min(dzs), sum(dzs) / len(dzs), sum(dz_off) / len(dz_off), DZ_SUSP, "PASS" if g8 else "FAIL"))
     ok = ok and g8
 
@@ -190,7 +190,7 @@ for ij in bar:
 bank_d = max(abs(at(a_dc, ij) - at(a_on, ij)) for ij in bank)
 chan_d = max(abs(at(a_dc, ij)) for ij in chan)
 g9 = dev < 1.0e-3 and bank_d == 0.0 and chan_d == 0.0
-print("(9) 冠水減衰: 砂州 a(1800) の a_on·exp(−(1800 − t_w)/360) からの相対ずれ %.2e (< 1e-3), 河岸の a は on と差 %.1e (= 0), 河道 %.1e (= 0) : %s"
+print("(9) decay under water: relative deviation of a(1800) on the bar from a_on·exp(−(1800 − t_w)/360) %.2e (< 1e-3), a of the banks differs from on by %.1e (= 0), channel %.1e (= 0) : %s"
       % (dev, bank_d, chan_d, "PASS" if g9 else "FAIL"))
 ok = ok and g9
 

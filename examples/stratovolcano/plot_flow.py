@@ -92,8 +92,7 @@ def ycoord(j):
 
 # ---------------------------------------------------------------- flow.png
 fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), constrained_layout=True)
-print(T("温度を考慮した 1 回の溶岩流(到達距離、面積、最大の厚さ、固まり終えた時刻)",
-        "One lava flow with temperature (reach, area, maximum thickness, time when all has solidified)"))
+print("One lava flow with temperature (reach, area, maximum thickness, time when all has solidified)")
 for m, r in enumerate(RUNS):
     ax = axes[m]
     base(ax, ylabel=(m == 0))
@@ -174,4 +173,4 @@ fig.suptitle(T("(a)〜(d) 山頂の火口(50 m³/s × 6 時間)の溶けてい�
                  "▲ vent), (e)(f) time series of the three flows"), fontsize=11)
 fig.savefig(f"{FIGDIR}/flow_temp.png", dpi=110)
 plt.close(fig)
-print(T(f"図を {FIGDIR}/flow.png・flow_temp.png に書いた", f"figures written to {FIGDIR}/flow.png and flow_temp.png"))
+print(f"figures written to {FIGDIR}/flow.png and flow_temp.png")

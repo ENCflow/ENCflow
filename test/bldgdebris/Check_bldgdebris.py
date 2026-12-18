@@ -74,13 +74,13 @@ move = net[emax - 1]
 ok1 = abs(total - total0) < TOL
 ok2 = des > MIN_DES and dep > MIN_DEP
 ok3 = abs(move) > MIN_TRANSPORT
-print("(1) 材積保存  : sum((hbd+wbd)*gv+wbs) - sum(wbs0) = %.3e m*cell (tol %.0e) : %s"
+print("(1) volume conservation  : sum((hbd+wbd)*gv+wbs) - sum(wbs0) = %.3e m*cell (tol %.0e) : %s"
       % (total - total0, TOL, "PASS" if ok1 else "FAIL"))
-print("(2) 活性確認  : 破壊 %.3e m*cell (要 > %.0e), 堆積 %.3e m*cell (要 > %.0e) : %s"
+print("(2) activity check       : destroyed %.3e m*cell (need > %.0e), deposited %.3e m*cell (need > %.0e) : %s"
       % (des, MIN_DES, dep, MIN_DEP, "PASS" if ok2 else "FAIL"))
-print("(3) 運搬確認  : 境を越えた正味の材積の最大 |N_e| = %.3e m*cell(列 %d|%d の境、%s向き)(要 > %.0e) : %s"
-      % (abs(move), emax, emax + 1, "東" if move > 0 else "西", MIN_TRANSPORT, "PASS" if ok3 else "FAIL"))
+print("(3) transport check      : max net volume across an edge |N_e| = %.3e m*cell (edge of columns %d|%d, toward the %s) (need > %.0e) : %s"
+      % (abs(move), emax, emax + 1, "east" if move > 0 else "west", MIN_TRANSPORT, "PASS" if ok3 else "FAIL"))
 
 ok = ok1 and ok2 and ok3
-print("== bldgdebris 検定(%s): %s ==" % (savedir, "PASS" if ok else "FAIL"))
+print("== bldgdebris check (%s): %s ==" % (savedir, "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

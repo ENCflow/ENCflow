@@ -79,7 +79,7 @@ def main():
     alpha = grid(os.path.join(data, param(text, "fn_icalpha")))
     vals = [a for mrow, arow in zip(mask, alpha) for m, a in zip(mrow, arow) if m > 0]
     abar = sum(vals) / len(vals)
-    print("流域平均の遮断率 ᾱ = %.6f(有効セル %d)。降雨強度は %.0f 秒ごとに更新(dt = %g 秒)" % (abar, len(vals), upd, dt))
+    print("basin-mean interception ratio ᾱ = %.6f (%d active cells); rainfall intensity updated every %.0f s (dt = %g s)" % (abar, len(vals), upd, dt))
     ok, worst = True, 0.0
     for ln in open(os.path.join(HERE, rdir, "Log.txt")):
         p = ln.split()
@@ -92,8 +92,8 @@ def main():
         d = abs(S - pred)
         worst = max(worst, d)
         ok = ok and d <= TOL
-        print("  t = %6.0f s: S = %.14f m、(1 − ᾱ) P = %.14f m、差 %.1e m" % (t, S, pred, d))
-    print("== chichibu_icmap 水収支: 全行の |S − (1 − ᾱ) P| の最大 %.1e m (<= %.0e) : %s =="
+        print("  t = %6.0f s: S = %.14f m, (1 − ᾱ) P = %.14f m, difference %.1e m" % (t, S, pred, d))
+    print("== chichibu_icmap water balance: max |S − (1 − ᾱ) P| over all rows %.1e m (<= %.0e) : %s =="
           % (worst, TOL, "PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

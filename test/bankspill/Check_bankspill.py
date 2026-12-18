@@ -84,8 +84,8 @@ def group(pre, cap):
     names = [pre + n for n in BASE]
     wet6, wet15, dry6, dry15 = names
     res = {}
-    print("--- f_dry_head_cap = %d(%s。f_advection_donor・bend・lateral = %d・%d・%d) ---" % ((cap, "・".join(names)) + OTHERS[cap]))
-    print("  構成             くぼみ S: 時刻  水位(地盤から)  | くぼみ H: 時刻  水位(地盤から)  エネルギー水頭  1 分の増加  水位 − エネルギー水頭")
+    print("--- f_dry_head_cap = %d (%s; f_advection_donor, bend, lateral = %d, %d, %d) ---" % ((cap, ", ".join(names)) + OTHERS[cap]))
+    print("  configuration    S: time    level-ground    |   H: time    level-ground   energy-ground  1-min rise  level-energy")
     worst_uni = 0.0
     for name in names:
         d = "result_%s" % name
@@ -101,10 +101,10 @@ def group(pre, cap):
         worst_uni = max(worst_uni, abs(h_spin / H_LO - 1.0))
         res[name] = (s, h, rough)
         if s["open"] is None or h["open"] is None:
-            print("  %-13s  あふれ始めが見つからない" % name)
+            print("  %-13s  onset of spilling not found" % name)
             ok = False
             continue
-        print("  %-13s    %4.0f 分   %+.3f m        |   %4.0f 分   %+.3f m       %+.3f m       %.3f m     %+.3f m"
+        print("  %-13s    %4.0f min   %+.3f m        |   %4.0f min   %+.3f m       %+.3f m       %.3f m     %+.3f m"
               % (name, s["t_open"], s["d_open"], h["t_open"], h["d_open"], h["e_open"], h["jump"], h["over"]))
     if not ok:
         return False
@@ -119,44 +119,44 @@ def group(pre, cap):
         if strict:
             judge(label, good)
         else:
-            print("  %s : 記録(判定しない。2 の限界)" % label)
+            print("  %s : recorded, not judged (a limit of 2)" % label)
 
-    judge("(1) 助走の終わり(%.0f 分)の河道の水深の、等流水深 %.1f m からの相対差の最大 %.1e (< %.0e)" % (T_SPIN, H_LO, worst_uni, TOL_UNI),
+    judge("(1) channel depth at the end of the spin-up (%.0f min), max relative difference from the normal depth %.1f m: %.1e (< %.0e)" % (T_SPIN, H_LO, worst_uni, TOL_UNI),
           worst_uni < TOL_UNI)
     ds = [res[n][0]["d_open"] for n in names]
-    judge("(2) S: あふれ始めの直前の隣の河道の水位(地盤から)%+.3f〜%+.3f m (±%.2f)" % (min(ds), max(ds), TOL_S), max(abs(v) for v in ds) < TOL_S)
+    judge("(2) S: level of the adjacent channel cell just before the onset (from the ground) %+.3f to %+.3f m (±%.2f)" % (min(ds), max(ds), TOL_S), max(abs(v) for v in ds) < TOL_S)
     dds = max(abs(res[wet6][0]["d_open"] - res[wet15][0]["d_open"]), abs(res[dry6][0]["d_open"] - res[dry15][0]["d_open"]))
     dts = max(abs(res[wet6][0]["t_open"] - res[wet15][0]["t_open"]), abs(res[dry6][0]["t_open"] - res[dry15][0]["t_open"]))
-    judge("(3) S: 時間刻み 6 s と 1.5 s の違い: 水位 %.3f m (< %.2f)、時刻 %.0f 分 (<= 1)" % (dds, TOL_DT_S, dts), dds < TOL_DT_S and dts <= 1.0)
+    judge("(3) S: difference between time steps 6 s and 1.5 s: level %.3f m (< %.2f), time %.0f min (<= 1)" % (dds, TOL_DT_S, dts), dds < TOL_DT_S and dts <= 1.0)
     em = min(res[n][1]["e_open"] for n in names)
-    judge("(4) H: あふれ始めの直前の上流のエネルギー水頭(地盤から)の最小 %+.3f m (> −%.2f)" % (em, TOL_E), em > -TOL_E)
+    judge("(4) H: min upstream energy head just before the onset (from the ground) %+.3f m (> −%.2f)" % (em, TOL_E), em > -TOL_E)
     worst_same = 0.0
     for a, b in ((wet6, wet15), (dry6, dry15)):
         ha, hb = res[a][1], res[b][1]
         for m in range(len(ha["t"])):
             if T_SAME <= ha["t"][m] <= T_SPIN + T_RAMP + T_HOLD + 20.0:
                 worst_same = max(worst_same, abs(ha["hp"][m] - hb["hp"][m]))
-    judge("(5) H: %.0f 分から、流量を下げ始めて 20 分後までのくぼみの水深の、dt 6 s と 1.5 s の違いの最大 %.3f m (< %.2f)" % (T_SAME, worst_same, TOL_SAME),
+    judge("(5) H: max difference in the hollow depth between dt 6 s and 1.5 s, from %.0f min until 20 min after the discharge starts to fall: %.3f m (< %.2f)" % (T_SAME, worst_same, TOL_SAME),
           worst_same < TOL_SAME)
     ddh = max(abs(res[wet6][1]["d_open"] - res[wet15][1]["d_open"]), abs(res[dry6][1]["d_open"] - res[dry15][1]["d_open"]))
     dth = max(abs(res[wet6][1]["t_open"] - res[wet15][1]["t_open"]), abs(res[dry6][1]["t_open"] - res[dry15][1]["t_open"]))
-    note("(6) H: あふれ始めの直前の上流の水位(地盤から)の、時間刻み 6 s と 1.5 s の違い %.3f m (< %.2f)、時刻 %.0f 分 (<= 1)" % (ddh, TOL_DT_H, dth),
+    note("(6) H: upstream level just before the onset (from the ground), difference between time steps 6 s and 1.5 s: %.3f m (< %.2f), time %.0f min (<= 1)" % (ddh, TOL_DT_H, dth),
          ddh < TOL_DT_H and dth <= 1.0)
-    for a, b, lab in ((wet6, wet15, "濡れたくぼみ"), (dry6, dry15, "乾いたくぼみ")):
-        print("        %s: dt 6 s %+.3f m(%.0f 分)、dt 1.5 s %+.3f m(%.0f 分)"
+    for a, b, lab in ((wet6, wet15, "wet hollow"), (dry6, dry15, "dry hollow")):
+        print("        %s: dt 6 s %+.3f m (%.0f min), dt 1.5 s %+.3f m (%.0f min)"
               % (lab, res[a][1]["d_open"], res[a][1]["t_open"], res[b][1]["d_open"], res[b][1]["t_open"]))
     jm = max(res[n][1]["jump"] for n in names)
-    note("(7) H: あふれ始めの 1 分のくぼみの水深の増加の最大 %s m (< %.2f)" % ("・".join("%.2f" % res[n][1]["jump"] for n in names), TOL_JUMP),
+    note("(7) H: max rise of the hollow depth in 1 min from the onset: %s m (< %.2f)" % (", ".join("%.2f" % res[n][1]["jump"] for n in names), TOL_JUMP),
          jm < TOL_JUMP)
-    print("        下流の流量の 1 分の変化の乱れ(2 階差分の最大。記録)%s m3/s" % "・".join("%.0f" % res[n][2] for n in names))
+    print("        roughness of the downstream discharge over 1 min (max second difference; recorded) %s m3/s" % ", ".join("%.0f" % res[n][2] for n in names))
     om = max(res[n][1]["over"] for n in names)
-    note("(8) H: 開いてから流量を下げ始めるまでの、くぼみの水位 − 上流のエネルギー水頭 の最大 %s m (< %.2f)"
-         % ("・".join("%+.2f" % res[n][1]["over"] for n in names), TOL_OVER), om < TOL_OVER)
+    note("(8) H: max of the hollow level minus the upstream energy head, from the opening until the discharge starts to fall: %s m (< %.2f)"
+         % (", ".join("%+.2f" % res[n][1]["over"] for n in names), TOL_OVER), om < TOL_OVER)
     return ok
 
 
 def main():
-    print("=== bankspill: 河岸のくぼみへのあふれ始め(くぼみの地盤は河床 + %.1f m) ===" % B)
+    print("=== bankspill: onset of spilling into hollows in the bank (hollow ground = bed + %.1f m) ===" % B)
     ok = True
     for pre, cap in CAPS:
         ok = group(pre, cap) and ok

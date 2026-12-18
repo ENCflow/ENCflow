@@ -182,7 +182,7 @@ h_t = h + hs(`save_sh*/state.dat`)を、常微分方程式の解 $`u_{ode}`$・$
 **リスタート**(`Run.sh`)。構成 3 を 4 秒で保存して復元した組の最後の保存(`state.dat`・`swflow_enc.dat`・
 `f_dbmom = 1` の私有ファイル `geomorph_debris.dat`)が、通しの計算の保存と `cmp` でビット一致すること。
 
-すべて満たせば `=== avalanche 検定 PASS ===` を出し、終了コード 0 で終わります。reference との比較はしません。
+すべて満たせば `=== avalanche check PASS ===` を出し、終了コード 0 で終わります。reference との比較はしません。
 
 ## 結果
 

@@ -36,7 +36,7 @@ python3 "$sdir/Check_lava.py" save huppert || rc=1
 if [ -d save_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save/$f save_serial/$f; then
-            echo "=== Huppert: $f は逐次結果とビット一致 ==="
+            echo "=== Huppert: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save/$f" || rc=1
         fi
@@ -54,7 +54,7 @@ python3 "$sdir/Check_lava.py" save_ty bingham || rc=1
 if [ -d save_ty_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save_ty/$f save_ty_serial/$f; then
-            echo "=== Bingham: $f は逐次結果とビット一致 ==="
+            echo "=== Bingham: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_ty/$f" || rc=1
         fi
@@ -72,7 +72,7 @@ python3 "$sdir/Check_lava.py" save_dome dome || rc=1
 if [ -d save_dome_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save_dome/$f save_dome_serial/$f; then
-            echo "=== ドーム: $f は逐次結果とビット一致 ==="
+            echo "=== dome: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_dome/$f" || rc=1
         fi
@@ -90,7 +90,7 @@ python3 "$sdir/Check_lava.py" save_dome4 dome || rc=1
 if [ -d save_dome4_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save_dome4/$f save_dome4_serial/$f; then
-            echo "=== ドーム(4 近傍の対照): $f は逐次結果とビット一致 ==="
+            echo "=== dome (4-neighbour control): $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_dome4/$f" || rc=1
         fi
@@ -108,7 +108,7 @@ python3 "$sdir/Check_lava.py" save_wall wall || rc=1
 if [ -d save_wall_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save_wall/$f save_wall_serial/$f; then
-            echo "=== 壁: $f は逐次結果とビット一致 ==="
+            echo "=== wall: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_wall/$f" || rc=1
         fi
@@ -126,7 +126,7 @@ python3 "$sdir/Check_lava.py" save_bury bury || rc=1
 if [ -d save_bury_serial ]; then
     for f in state.dat lavaflow.dat; do
         if cmp -s save_bury/$f save_bury_serial/$f; then
-            echo "=== 埋没: $f は逐次結果とビット一致 ==="
+            echo "=== burial: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_bury/$f" || rc=1
         fi
@@ -144,7 +144,7 @@ python3 "$sdir/Check_lava.py" save_cool cool Screen_cool.log || rc=1
 if [ -d save_cool_serial ]; then
     for f in state.dat lavaflow.dat lavaflow_temp.dat; do
         if cmp -s save_cool/$f save_cool_serial/$f; then
-            echo "=== 冷却: $f は逐次結果とビット一致 ==="
+            echo "=== cooling: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_cool/$f" || rc=1
         fi
@@ -165,15 +165,15 @@ for f in state.dat lavaflow.dat; do
     cmp -s save_adv/$f save_adv0/$f || same=0
 done
 if [ $same -eq 1 ]; then
-    echo "=== 構成8': 温度モード(β = 0・冷却なし)の流れが等温の計算とバイト一致 ==="
+    echo "=== configuration 8': the flow in the temperature mode (β = 0, no cooling) is byte-identical to the isothermal run ==="
 else
-    echo "FAIL: 構成8 の lavaflow.dat / state.dat が等温の計算 8' と異なる" >&2
+    echo "FAIL: lavaflow.dat / state.dat of configuration 8 differ from the isothermal run 8'" >&2
     rc=1
 fi
 if [ -d save_adv_serial ]; then
     for f in state.dat lavaflow.dat lavaflow_temp.dat; do
         if cmp -s save_adv/$f save_adv_serial/$f; then
-            echo "=== 移流: $f は逐次結果とビット一致 ==="
+            echo "=== advection: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "save_adv/$f" || rc=1
         fi
@@ -194,7 +194,7 @@ if [ -d save_run_serial ]; then
     for c in run run4; do
         for f in state.dat lavaflow.dat lavaflow_temp.dat; do
             if cmp -s save_$c/$f save_${c}_serial/$f; then
-                echo "=== 冷えて止まる流れ($c): $f は逐次結果とビット一致 ==="
+                echo "=== flow that cools and stops ($c): $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "save_$c/$f" || rc=1
             fi
@@ -216,7 +216,7 @@ if [ -d save_runnz_serial ]; then
     for c in runnz run4nz; do
         for f in state.dat lavaflow.dat lavaflow_temp.dat; do
             if cmp -s save_$c/$f save_${c}_serial/$f; then
-                echo "=== 乱れのある冷えて止まる流れ($c): $f は逐次結果とビット一致 ==="
+                echo "=== perturbed flow that cools and stops ($c): $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "save_$c/$f" || rc=1
             fi
@@ -238,7 +238,7 @@ if [ -d save_x0_serial ]; then
     for c in x0 x0m x45 x45m; do
         for f in state.dat lavaflow.dat lavaflow_temp.dat; do
             if cmp -s save_$c/$f save_${c}_serial/$f; then
-                echo "=== 熱の横断の数値拡散($c): $f は逐次結果とビット一致 ==="
+                echo "=== crosswind numerical diffusion of the heat ($c): $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "save_$c/$f" || rc=1
             fi
@@ -260,7 +260,7 @@ if [ -d save_x0d_serial ]; then
     for c in x0d x0dm x45d x45dm; do
         for f in state.dat lavaflow.dat lavaflow_temp.dat; do
             if cmp -s save_$c/$f save_${c}_serial/$f; then
-                echo "=== 熱の横断の数値拡散 8 近傍($c): $f は逐次結果とビット一致 ==="
+                echo "=== crosswind numerical diffusion of the heat, 8 neighbours ($c): $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "save_$c/$f" || rc=1
             fi
@@ -282,7 +282,7 @@ if [ -d save_ch0w1_serial ]; then
     for c in ch0w1 ch45w1 ch0w3 ch45w3 ch45w3q; do
         for f in state.dat lavaflow.dat; do
             if cmp -s save_$c/$f save_${c}_serial/$f; then
-                echo "=== 谷の通水能($c): $f は逐次結果とビット一致 ==="
+                echo "=== conveyance of valleys ($c): $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "save_$c/$f" || rc=1
             fi

@@ -82,15 +82,15 @@ ok1 = all(abs(x - ref_fin) / ref_fin < TOL for x in fin)
 ok2 = all(abs(x - ref_peak) / ref_peak < TOL for x in fmx)
 ok3 = all(abs(x - ref_tpk) <= TOL_T for x in fmt_)
 ok4 = max(fin) == min(fin) and max(fmx) == min(fmx)
-print("(1) 最終値   : SWI(tt) = %.3f mm vs 参照 %.3f mm (tol %.0f%%) : %s"
+print("(1) final value     : SWI(tt) = %.3f mm vs reference %.3f mm (tol %.0f%%) : %s"
       % (fin[0], ref_fin, 100 * TOL, "PASS" if ok1 else "FAIL"))
-print("(2) 期間最大 : Swi9999 = %.3f mm vs 参照 %.3f mm : %s"
+print("(2) period maximum  : Swi9999 = %.3f mm vs reference %.3f mm : %s"
       % (fmx[0], ref_peak, "PASS" if ok2 else "FAIL"))
-print("(3) 発生時刻 : Swit9999 = %.1f min vs 参照 %.1f min (tol ±%.0f min) : %s"
+print("(3) time of maximum : Swit9999 = %.1f min vs reference %.1f min (tol ±%.0f min) : %s"
       % (fmt_[0], ref_tpk, TOL_T, "PASS" if ok3 else "FAIL"))
-print("(4) 一様性   : max-min = %.3e : %s"
+print("(4) uniformity      : max-min = %.3e : %s"
       % (max(fin) - min(fin), "PASS" if ok4 else "FAIL"))
 
 ok = ok1 and ok2 and ok3 and ok4
-print("== swi 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== swi check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

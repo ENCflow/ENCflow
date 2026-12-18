@@ -271,30 +271,31 @@ def main():
 
     if EN:
         return
-    print("長期の地表の低下速度 E (mm/年。サイクル %d 以降の平均) と、サイクルごとの最小〜最大、足し合わせ Esup、"
-          "1 回の土石流の侵食 Bd (cm)、出水の後の可動層 sd (cm)" % (NSKIP + 1))
+    print("long-term surface lowering rate E (mm/yr, mean from cycle %d on) with the min-max over the cycles, sum Esup, "
+          "erosion by one debris flow Bd (cm), mobile layer after the floods sd (cm)" % (NSKIP + 1))
     for d50 in D50S:
         for tr in [None] + TRS:
-            print("  粒径 %.1f m  %s" % (d50, "出水だけ" if tr is None else "T_r = %3d 年" % tr))
+            print("  sediment size %.1f m  %s" % (d50, "floods only" if tr is None else "T_r = %3d yr" % tr))
             for s in SLOPES:
                 r = res[(d50, tr, s)]
                 kp = r["per"][NSKIP:]
-                print("    S=%.2f: E %6.3f(%6.3f〜%6.3f) Esup %6.3f Bd %5.2f sd %6.1f" % (
+                print("    S=%.2f: E %6.3f(%6.3f-%6.3f) Esup %6.3f Bd %5.2f sd %6.1f" % (
                     s, r["e"], min(kp), max(kp), r["esup"], r["bd"], r["sd"]))
-    print("定常勾配 S*(E = U = %.1f mm/年。範囲外は None): 交互計算 / 足し合わせ" % U)
+    print("steady slope S* (E = U = %.1f mm/yr; None if out of range): chained runs / sum" % U)
     for d50 in D50S:
-        print("  粒径 %.1f m: " % d50 + "  ".join(
-            "%s %s / %s" % ("出水だけ" if tr is None else "T_r=%d" % tr, fmt(sstar[(d50, tr, "e")]),
+        print("  sediment size %.1f m: " % d50 + "  ".join(
+            "%s %s / %s" % ("floods only" if tr is None else "T_r=%d" % tr, fmt(sstar[(d50, tr, "e")]),
                             fmt(sstar[(d50, tr, "esup")])) for tr in [None] + TRS))
-    print("土石流の平衡勾配 %.3f" % S_EQ)
-    print("台帳: 各段の ΣΔRi·A と表示の最大相対差 %.2e" % worst)
-    print("隆起ありの確認(粒径 %.1f m、T_r = %d 年、固定勾配の定常勾配 %s)" % (D50_U, TR_U, fmt(sst)))
+    print("equilibrium slope of the debris flow %.3f" % S_EQ)
+    print("ledger: max relative difference of ΣΔRi·A per stage from the reported value %.2e" % worst)
+    print("check with uplift (sediment size %.1f m, T_r = %d yr, steady slope from the fixed slopes %s)" % (D50_U, TR_U, fmt(sst)))
     for name, v in up.items():
-        print("  %s: 初期勾配 %.2f、基準面から %d m までの平均勾配 %s(1 次元の予測 %s)、谷頭から %d〜%d m の勾配の"
-              "縦断の予測との rms 差 %s、最初の %d 年の中央区間の変化 %+.3f mm/年(予測 U − E(S0) = %+.3f)" % (
-                  name, v["s0"], LOW, "・".join("%d 年 %.3f" % (t, x) for t, x in zip(SNAP, v["low"])),
-                  "・".join("%.3f" % x for x in v["lowp"]), EDGE[0], NYR * DY - EDGE[1],
-                  "・".join("%.4f" % x for x in v["rms"]), SNAP[0] - TR_U, v["drift"], v["pdrift"]))
+        print("  %s: initial slope %.2f, mean slope over %d m above the base level %s (1-D prediction %s), rms difference "
+              "of the slope profile %d-%d m from the head from the prediction %s, change of the middle reach in the first "
+              "%d yr %+.3f mm/yr (prediction U − E(S0) = %+.3f)" % (
+                  name, v["s0"], LOW, " / ".join("%d yr %.3f" % (t, x) for t, x in zip(SNAP, v["low"])),
+                  " / ".join("%.3f" % x for x in v["lowp"]), EDGE[0], NYR * DY - EDGE[1],
+                  " / ".join("%.4f" % x for x in v["rms"]), SNAP[0] - TR_U, v["drift"], v["pdrift"]))
 
 
 if __name__ == "__main__":

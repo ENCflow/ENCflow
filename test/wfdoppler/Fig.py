@@ -535,8 +535,7 @@ def main():
         result_block()
         result_river()
     else:
-        print('result*/ がないので結果図は描きません(先に ./Run.sh)' if not F.EN else
-              'result*/ not found: run ./Run.sh first to draw the result figures')
+        print('result*/ not found: run ./Run.sh first to draw the result figures')
 
 
 if __name__ == '__main__':

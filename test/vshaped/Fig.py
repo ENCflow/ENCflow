@@ -273,7 +273,7 @@ def main():
     if all(os.path.exists(os.path.join(HERE, 'result_' + n, 'fluxes', 'flux0001.csv')) for n, _ in CASES):
         result()
     else:
-        print('result_r0/・result_r45/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_r0/ and result_r45/ are missing; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

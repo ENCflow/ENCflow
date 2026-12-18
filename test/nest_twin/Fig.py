@@ -298,7 +298,7 @@ def main():
     if all(os.path.exists(os.path.join(HERE, p + c, 'Log.txt')) for c in CASES for p in ('single_', 'result_')):
         result()
     else:
-        print('single_*/ と result_*/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('single_*/ and result_*/ are missing; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

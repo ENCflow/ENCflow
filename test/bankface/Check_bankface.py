@@ -65,11 +65,11 @@ ok2 = max_dz_dry == 0.0
 ok3 = max_ident < TOL_SD
 ok4 = max_dz_wet > MIN_ACT
 ok5 = min_sd >= 0.0
-print("(1) 体積保存     : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 河岸面の遮断 : max|z - z0| on dry banks = %.3e m (must be 0) : %s" % (max_dz_dry, "PASS" if ok2 else "FAIL"))
-print("(3) 共動更新     : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok3 else "FAIL"))
-print("(4) 活性確認     : max|z - z0| in channel = %.3e m (min %.0e) : %s" % (max_dz_wet, MIN_ACT, "PASS" if ok4 else "FAIL"))
-print("(5) 可動層下限   : min sd = %.3e m (>= 0) : %s" % (min_sd, "PASS" if ok5 else "FAIL"))
+print("(1) volume conservation : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
+print("(2) bank-face blocking  : max|z - z0| on dry banks = %.3e m (must be 0) : %s" % (max_dz_dry, "PASS" if ok2 else "FAIL"))
+print("(3) co-moving update    : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok3 else "FAIL"))
+print("(4) activity check      : max|z - z0| in channel = %.3e m (min %.0e) : %s" % (max_dz_wet, MIN_ACT, "PASS" if ok4 else "FAIL"))
+print("(5) soil lower bound    : min sd = %.3e m (>= 0) : %s" % (min_sd, "PASS" if ok5 else "FAIL"))
 ok = ok1 and ok2 and ok3 and ok4 and ok5
-print("== bankface 検定 (%s, sd0=%g): %s ==" % (savedir, sd0, "PASS" if ok else "FAIL"))
+print("== bankface check (%s, sd0=%g): %s ==" % (savedir, sd0, "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -102,23 +102,23 @@ rows = [l.split() for l in log.splitlines() if re.match(r"\s*[\d*]+:\d\d:\d\d", 
 m = re.search(r"dissolution removed\s*([0-9.Ee+-]+)\s*m3", log)
 vled = float(m.group(1)) if m else np.nan
 vz = d.sum() * dx * dx                        # 地表の体積減少 (m3)
-print("== 水収支(Log の S 列。m = 領域平均の柱状水量)")
+print("== Water balance (S columns of the Log; m = domain-mean water column)")
 if rows:
-    print("  最終 S_surf = %s, S_grnd = %s, S_total = %s (降雨累計 = 40 mm × %d 日 = %.3f m)"
+    print("  final S_surf = %s, S_grnd = %s, S_total = %s (cumulative rain = 40 mm × %d days = %.3f m)"
           % (rows[-1][2], rows[-1][3], rows[-1][4], int(round(times[9998] / 86400)), 0.04 * times[9998] / 86400))
-print("== 溶けた岩の体積の検算")
-print("  地表の体積減少 Σ(z0 − z)Δx² = %.1f m3、÷(1 − f_res = %.2f) = %.1f m3、台帳 = %.1f m3"
+print("== Check of the volume of dissolved rock")
+print("  loss of surface volume Σ(z0 − z)Δx² = %.1f m3, ÷ (1 − f_res = %.2f) = %.1f m3, ledger = %.1f m3"
       % (vz, fres, vz / (1.0 - fres), vled))
 # 面的削剥(縁から離れた、湛水しなかったセルの代表値 = 中央値)と集中削剥
 dry = inner & (hmax < 0.01)
 dif = np.median(d[dry]) if dry.any() else np.nan
-print("== 面的削剥と集中削剥(地形時間 %.0f 年 = 豪雨 %d 回を年 %d 回で換算)" % (tend, round(tend * STORMS_PER_YR), STORMS_PER_YR))
-print("  湛水しなかったセルの削剥深の中央値 = %.4f m(= %.1f mm/kyr。涵養 × k_d の面的溶食)"
+print("== Diffuse and concentrated denudation (landform time %.0f years = %d storms at %d a year)" % (tend, round(tend * STORMS_PER_YR), STORMS_PER_YR))
+print("  median denudation depth of the cells that did not pond = %.4f m (= %.1f mm/kyr; diffuse dissolution, recharge × k_d)"
       % (dif, dif / tend * 1.0e6))
-print("  最大削剥深 = %.3f m(面的の %.0f 倍)、削剥深 > 1 m のセル数 = %d、> 2 m = %d"
+print("  max denudation depth = %.3f m (%.0f times the diffuse one), cells with denudation depth > 1 m = %d, > 2 m = %d"
       % (d.max(), d.max() / max(dif, 1e-9), int((d > 1.0).sum()), int((d > 2.0).sum())))
 vdif = dif * inner.sum() * dx * dx
-print("  体積の内訳: 面的 ≈ %.0f m3(%.0f %%)、集中 ≈ %.0f m3(%.0f %%)"
+print("  breakdown of the volume: diffuse ≈ %.0f m3 (%.0f %%), concentrated ≈ %.0f m3 (%.0f %%)"
       % (vdif, 100 * vdif / vz, vz - vdif, 100 * (vz - vdif) / vz))
 
 
@@ -147,14 +147,14 @@ def basins(dd, thr):
 
 for thr in (0.5, 1.0, 2.0):
     n, depths, _ = basins(d, thr)
-    print("  削剥深 > %.1f m の窪み: %d 個(最大深 %s m)"
+    print("  depressions with denudation depth > %.1f m: %d (deepest %s m)"
           % (thr, n, ", ".join("%.1f" % v for v in sorted(depths, reverse=True)[:8])))
-print("== 削剥深の時系列(地形時間 年(豪雨 40 回/年換算): 最大 / 中央値 / 平均 m)")
+print("== Time series of the denudation depth (landform time in years at 40 storms a year: max / median / mean m)")
 series = []
 for t, z in snaps:
     dd = z0 - z
     series.append((t, dd.max(), np.median(dd[inner]), dd[inner].mean(), basins(dd, 1.0)[0]))
-    print("  %6.0f: %.3f / %.4f / %.4f  (> 1 m の窪み %d 個)" % series[-1])
+    print("  %6.0f: %.3f / %.4f / %.4f  (%d depressions > 1 m)" % series[-1])
 
 # ---------------------------------------------------------------- 図: maps
 fig, axes = plt.subplots(2, 2, figsize=(11, 10))

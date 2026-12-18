@@ -10,6 +10,12 @@
 """
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """make_bankhalo.py: makes the inputs of test/bankhalo (Python standard library only)
+
+  python3 make_bankhalo.py z|rw|w|e > file
+"""
+
 NX, NY = 20, 16
 IC = 9            # 河道の列(0 始まり。i = 10)
 
@@ -28,7 +34,7 @@ def value(kind, i):
 
 def main():
     if len(sys.argv) != 2:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     kind = sys.argv[1]
     for _ in range(NY):

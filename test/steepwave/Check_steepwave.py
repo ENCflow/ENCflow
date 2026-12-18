@@ -47,7 +47,7 @@ def check_lake(rows):
         vm = float(max(np.abs(u).max(), np.abs(v).max()))
         rows.append(f"lake g{gc}: wet cells {int(wet.sum())}, max|η| {de:.1e} m, max|Δh| {dh:.1e} m, max|u|,|v| {vm:.1e} m/s")
         if max(de, dh, vm) > TOL_LAKE:
-            print(f"FAIL (1) lake g{gc}: 静止が保たれない(max|η| {de:.2e}, max|Δh| {dh:.2e}, max|u|,|v| {vm:.2e})")
+            print(f"FAIL (1) lake g{gc}: the lake does not stay at rest (max|η| {de:.2e}, max|Δh| {dh:.2e}, max|u|,|v| {vm:.2e})")
             ok = False
     return ok
 
@@ -91,10 +91,10 @@ def check_wave(rows):
         e_ref = abs(dt[3][k] / dt[0][k] - 1.0)
         e_ana = abs(dt[3][k] / ana[k] - 1.0)
         if e_ref > TOL_WAVE_REF:
-            print(f"FAIL (2) wave x = {xs[k]:g}: g3 の走時 {dt[3][k]:.3f} s が補正なし {dt[0][k]:.3f} s と {e_ref:.4f} ずれる")
+            print(f"FAIL (2) wave x = {xs[k]:g}: travel time of g3 {dt[3][k]:.3f} s vs {dt[0][k]:.3f} s without correction (relative difference {e_ref:.4f})")
             ok = False
         if e_ana > TOL_WAVE_ANA:
-            print(f"FAIL (2) wave x = {xs[k]:g}: g3 の走時 {dt[3][k]:.3f} s が解析 {ana[k]:.3f} s と {e_ana:.4f} ずれる")
+            print(f"FAIL (2) wave x = {xs[k]:g}: travel time of g3 {dt[3][k]:.3f} s vs analytical {ana[k]:.3f} s (relative difference {e_ana:.4f})")
             ok = False
     return ok
 
@@ -128,14 +128,14 @@ def check_bump(rows):
             x = (np.arange(h.size) + 0.5) * mi.BUMP_DX
             pk = bump_peaks(h * c, (x - mi.BUMP_X0) / c)
             if len(pk) != 2:
-                print(f"FAIL (3) bump g{gc}: t = {k * mi.BUMP_OUT:g} s で山が 2 つに分かれていない")
+                print(f"FAIL (3) bump g{gc}: the hump has not split into two peaks at t = {k * mi.BUMP_OUT:g} s")
                 return False
             sep.append(pk[1] - pk[0])
         speed = (sep[1] - sep[0]) / mi.BUMP_OUT
         ratio = speed / (2 * c0)
         rows.append(f"      g{gc}: separation {sep[0]:.3f} m → {sep[1]:.3f} m, speed {speed:.4f} m/s, ratio {ratio:.4f}")
         if gc == 3 and abs(ratio - 1.0) > TOL_BUMP:
-            print(f"FAIL (3) bump g3: 山の間隔の広がる速さが薄層の式の {ratio:.4f} 倍(許容 ±{TOL_BUMP})")
+            print(f"FAIL (3) bump g3: the peak separation grows at {ratio:.4f} times the thin-layer formula (tolerance ±{TOL_BUMP})")
             ok = False
     return ok
 

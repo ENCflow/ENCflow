@@ -365,8 +365,8 @@ def driftwood_maps():
         net = np.array([wood[i:].sum() - recc[i:].sum() for i in range(1, SNX)])
         prof.append((sdir, lab, net))
         tot0 = s0 * SNX * SNY
-        print('%-10s 材積の残差 %.3e m*cell  流木化 %.4f  流動 %.4f  堆積 %.4f  判定(3) 遷緩点を越えた正味の量 %.4e m*cell'
-              '  (最大 %.4e: 辺 %d|%d、最小 %.4e: 辺 %d|%d)'
+        print('%-10s volume residual %.3e m*cell  recruited %.4f  floating %.4f  deposited %.4f  check (3) net amount past the slope break %.4e m*cell'
+              '  (max %.4e: edge %d|%d, min %.4e: edge %d|%d)'
               % (sdir, dw['hd'].sum() + dw['wd'].sum() + dw['wst'].sum() - tot0, tot0 - dw['wst'].sum(),
                  dw['hd'].sum(), dw['wd'].sum(), net[IBREAK - 1], net.max(), net.argmax() + 1, net.argmax() + 2,
                  net.min(), net.argmin() + 1, net.argmin() + 2))
@@ -457,8 +457,8 @@ def result_jam():
         xs, hs = gvf(hdn, wj[I_TRAP - 1], kap, phi, I_TRAP - 1)
         hana = hs[1]
         ratio = (hup - hdn) / (hana - hdn)
-        print('%-14s κ0 = %.4f 1/m  w_j = %.4f m  h_dn = %.4f  h_up = %.4f  h_ana = %.4f  比 %.4f'
-              '  上流の水深と漸変流の式の差の最大 %.4f m' % (rdir, kap, wj[I_TRAP - 1], hdn, hup, hana, ratio,
+        print('%-14s κ0 = %.4f 1/m  w_j = %.4f m  h_dn = %.4f  h_up = %.4f  h_ana = %.4f  ratio %.4f'
+              '  max difference between the upstream depth and the gradually varied flow solution %.4f m' % (rdir, kap, wj[I_TRAP - 1], hdn, hup, hana, ratio,
                                                 np.abs(h[I_TRAP - 2::-1][:len(hs) - 1] - hs[1:]).max()))
         for ax in (a, b):
             ax.plot(*F.steps(xc, h), color=F.SERIES[k], lw=1.4, label=lab, zorder=4)
@@ -515,7 +515,7 @@ def result_jam():
                label=T('許容(解の ±3 %)', 'tolerance (±3 % of the solution)') if k == 0 else None)
         c.plot([atot], [frac], marker='o', ms=7, color=F.SERIES[2 + k], mec='white', ls='none', zorder=5,
                label=T('%s %.4f(解 %.4f)' % (lab, frac, ana), '%s %.4f (solution %.4f)' % (lab, frac, ana)))
-        print('%-16s 集積した割合 %.4f  解 %.4f  比 %.4f  届いた量 A = %.3f m3/m2' % (rdir, frac, ana, frac / ana, atot))
+        print('%-16s jammed share %.4f  solution %.4f  ratio %.4f  arrived A = %.3f m3/m2' % (rdir, frac, ana, frac / ana, atot))
     c.set_xlim(0, 0.25)
     c.set_ylim(0, 1.08)
     F.grid(c)
@@ -573,8 +573,8 @@ def result_culvert():
                 va='center')
         tt = np.array(tl) / 60.0
         c.plot(tt, np.array(vl) / vj * 100.0, color=F.SERIES[k], lw=1.4, marker='o', ms=3, label=lab)
-        print('%-16s C_A = %.4f  区間 %d  h1 %.3f → %.3f m  |Q/Q_law − 1| の最大 %.4f %%  Q/Q_0 %.3f〜%.3f'
-              '  満管 %d・堰 %d 区間  600 s で %.2f %%' % (rdir, ca, len(ser), hm.max(), hm.min(), np.abs(err).max(),
+        print('%-16s C_A = %.4f  intervals %d  h1 %.3f → %.3f m  max |Q/Q_law − 1| %.4f %%  Q/Q_0 %.3f to %.3f'
+              '  full pipe %d, weir %d intervals  at 600 s %.2f %%' % (rdir, ca, len(ser), hm.max(), hm.min(), np.abs(err).max(),
                                                        (qn / q0).min(), (qn / q0).max(), pipe.sum(), (~pipe).sum(),
                                                        100.0 * vl[tl.index(600.0)] / vj))
     a.plot(hh, [CW.culv_law(x, 0.0)[0] for x in hh], color=F.THEORY, lw=1.0, ls=(0, (1, 1.2)),
@@ -629,7 +629,7 @@ def result_culvert():
     d.plot([tm[-1]], [frac], marker='D', ms=7, color=F.SERIES[3], ls='none', zorder=6,
            label=T('集積した割合 %.5f(終了時)' % frac, 'jammed share %.5f (at the end)' % frac))
     F.label(d, tm[-1] - 1, share * 1.0115, 'Q_c/Q_in = %.5f' % share, ha='right', va='bottom')
-    print('%-16s Q_c/Q_in = %.5f(1 分 %.4f、2 分 %.4f、10 分 %.4f)  集積した割合 %.5f  比 %.4f'
+    print('%-16s Q_c/Q_in = %.5f (1 min %.4f, 2 min %.4f, 10 min %.4f)  jammed share %.5f  ratio %.4f'
           % (rdir, share, sh[0], sh[1], sh[9], frac, frac / share))
     d.set_xlim(0, 62)
     d.set_ylim(0.142, 0.156)

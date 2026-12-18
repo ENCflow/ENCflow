@@ -252,4 +252,4 @@ if __name__ == '__main__':
     if os.path.isdir(RES):
         result()
     else:
-        print('result_stg/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_stg/ not found; run ./Run.sh first (only the setup figure was drawn)')

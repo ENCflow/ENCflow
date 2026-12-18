@@ -362,4 +362,4 @@ if __name__ == '__main__':
         result(res)
         result_profile(res)
     else:
-        print('result_* がない: ./Run.sh の後に回すと結果の図も描く')
+        print('no result_*: run this after ./Run.sh to draw the result figures too')

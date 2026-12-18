@@ -370,8 +370,7 @@ def series():
 
 
 def table(k):
-    print(T("ケース, 陸側帯水層の塩水量(千 m³), 河床下の塩水の前線(割合 0.5)の河口からの距離 km, 堰位置より上流の河床下帯水層の塩水割合, 岸から 80 m 以内の塩水割合(同区間), くさび先端(最終 2 日の範囲 km), 河道の底層塩水量(最終 2 日の平均、千 m³)",
-            "case, salt in landward aquifer (10^3 m3), distance of salt front below bed (fraction 0.5) from mouth km, salt fraction below bed upstream of barrage site, salt fraction within 80 m of banks (same reach), wedge tip range in last 2 days (km), bottom salt in river (mean over last 2 days, 10^3 m3)"))
+    print("case, salt in landward aquifer (10^3 m3), distance of salt front below bed (fraction 0.5) from mouth km, salt fraction below bed upstream of barrage site, salt fraction within 80 m of banks (same reach), wedge tip range in last 2 days (km), bottom salt in river (mean over last 2 days, 10^3 m3)")
     for case, lb, lx in CASES + MIXCASES + CLOGCASES:
         if not frames(case, "Hgs"):
             continue
