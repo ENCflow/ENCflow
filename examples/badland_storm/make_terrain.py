@@ -27,7 +27,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('name', choices=sorted(GEOM))
 ap.add_argument('--dx', type=float, default=1.0)
 ap.add_argument('--ly', type=float, default=0.0, help='length in y (m; 0 = default of the geometry)')
-ap.add_argument('--tilt', type=float, default=0.0, help='plateau tilt (gradient falling toward the cliff; 0.02 = 2 %)')
+ap.add_argument('--tilt', type=float, default=0.0, help='plateau tilt (gradient falling toward the cliff; 0.02 = 2 %%)')
 a = ap.parse_args()
 g = dict(GEOM[a.name])
 if a.ly > 0: g['ly'] = a.ly
