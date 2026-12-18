@@ -304,7 +304,11 @@ pool and a shallow, fast cell on a step higher than half the pool depth (such as
 pool bed a larger shear than it has. With `fluv_stepcap = 1`, on edges where the flow climbs such a step, the edge
 shear is capped at the value computed from the supplying cell's own velocity and depth, so gravel on the pool bed does
 not climb the step face (the threshold of half the supplying depth is ENCflow's own choice; it also acts on thin flows
-climbing onto the edge of a deposit, so the default is 0; developer.md §152.2).
+climbing onto the edge of a deposit, so the default is 0; developer.md §152.2). The step is judged from the difference
+in bed level between the two cells of the edge, so on a smooth slope a diagonal edge, whose cells are farther apart,
+counts as a step at 1/√2 of the slope of an axis edge (a vertical step is judged the same in every direction). The error
+of the averaging also grows with the difference between the two cells, so this difference is left as it is
+(developer.md §176.8).
 
 Verification: [test/fluvial](../../../test/fluvial/en/README.md) (under a wave spreading from a collapsing water mound
 in a closed domain, the sediment volume and the co-moving update of $`z`$ and $`s_d`$ are kept to round-off),
@@ -1230,6 +1234,16 @@ dissolution; with `dissol_lat = −1` it is set per cell from the wetted-area
 ratio $`p_w = h_w \sum L / (h_w \sum L + \Delta x \Delta y)`$ (recommended:
 deeper ponding gives the walls a larger share). A fixed value should follow
 the ratio of ponding depth to cell size (about 0.8 for h = 5 m, Δx = 10 m).
+
+**Dependence on the wall direction.** On the grid an oblique wall is a staircase, and more ponded cells touch it per
+unit wall length than touch a wall along the grid axes (cells that touch it only at a corner also give a share), so
+oblique walls retreat faster. For straight walls turned 7.5 to 45° from the axes, the capacity given per unit wall
+length is 1.05 to 1.09 times that of a wall along the axes (automatic mode, ponding 0.1 times the cell size), 1.07 to
+1.16 times (1 times) and 1.11 to 1.31 times (5 times); with a fixed value it is 1.13 to 1.43 times at any depth. A round
+depression widens faster along the diagonals, and a round tower thins faster from the diagonals. Neither another
+weight for the diagonal contact width nor a direction-independent estimate of the wall length removes the difference
+when the ponding is deeper than the cell size (a limit of sharing out per ponded cell; developer.md §176.8). Allow for
+this difference where the ponding gets deeper than the cell size.
 
 $`c_{\rm eq}`$ (`dissol_ceq`, default 100 mg/L as CaCO₃) is the
 **effective dissolution capacity**: the equilibrium solubility minus the

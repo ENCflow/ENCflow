@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "22ea95f8c97a7a96a54160ff649682885b33569835752df9ef9b03a643cb01b0",
-      "target_sha256": "17550d05b46ad1e53ef46aaa33a55a2b19d2bd8ccf4bea3e125a230969f02075",
-      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
+      "source_sha256": "87a06b9221c8d5229780e2ece1e9860059c4ad9e4123e517f5300a1b5eaabc52",
+      "target_sha256": "d1fc8dfd10ca1583775e2373e65af4869ff5f347078c5bc2fed87c6166a8d998",
+      "reviewer": "Claude (Claude Code session; the added sentence on oblique walls in the lateral dissolution paragraph, its range 5 to 16 % and its link to the supplement anchor were compared with the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "1243c2873f5c758533f6a94241bf02b9c368bfb8be6fcebd8751ce6299112553",
-      "target_sha256": "88e42928d944e6cba8d3262017248b90c3fdd247e59d6205501cde1a6ecba529",
-      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
+      "source_sha256": "959ab7997bde8af52f118731c7277e79b8ce3a7bbf6d801dfad0b6211384fcd4",
+      "target_sha256": "29330f6dcd9ceffe90050fa0d294ae111f5aa5564337c85e130a3f15baf90109",
+      "reviewer": "Claude (Claude Code session; the added lines of both files were compared one by one: the fluv_stepcap sentence on diagonal edges and the new paragraph on the wall-direction ratios of dissol_lat, with the numbers 1.05-1.09, 1.07-1.16, 1.11-1.31 and 1.13-1.43 checked against the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },

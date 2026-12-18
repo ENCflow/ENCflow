@@ -1408,7 +1408,9 @@ part of the ponded water's capacity on the rock walls of the neighbouring
 cells that stand above its water surface. The automatic mode splits by the
 wetted-area ratio (walls h·ΣL against the floor Δx²), so deeper ponding
 gives the walls a larger share. Wall retreat is represented by lowering the wall
-cell (the raster convention of bank erosion `f_berode`). With p = 0 a cell
+cell (the raster convention of bank erosion `f_berode`). Oblique walls retreat faster than walls along the grid axes
+(by 5 to 16 % with the automatic mode and ponding up to the cell size;
+[supplement](sediment.md#limestone-dissolution-f_dissol)). With p = 0 a cell
 with a sink becomes a one-cell-wide deep hole (examples/karst); with p > 0
 the depressions with the largest catchments grow both wider and deeper,
 giving the first-order forms of funnel-shaped dolines, merging depressions
