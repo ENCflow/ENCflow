@@ -6890,11 +6890,11 @@
     {
       "source": "test/gtif/README.md",
       "target": "test/gtif/en/README.md",
-      "source_sha256": "eb465218f1354c23525f2c1750b920f626dc973583634358e390270d99437764",
-      "target_sha256": "cd8f6be5047fbc31da7325a0e16794fd8c21efade636c6087f217f4f0c115dcf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b08335f9f651d2512846650da44a50765ca51ca257b73eda59494ee3fe3d845a",
+      "target_sha256": "1610d7d6da83ec5c7c27d9c0babb810554d99f11cba68706df703dd1f0ca9f30",
+      "reviewer": "Claude (Claude Code session; the quoted last line of the test program changed to its new English text `=== GeoTIFF reader test PASS ===` in both files; checked against the program's output; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/gtif/figs/result.webp",
@@ -6917,11 +6917,11 @@
     {
       "source": "test/gvchange/README.md",
       "target": "test/gvchange/en/README.md",
-      "source_sha256": "37a98d30b570c7811119ec8bb5e3b37a8e90fd0224df42fda20876ec6a66c4ec",
-      "target_sha256": "59ee81b3a3c5be93ae1e60f043130c375385036a47b6fff186dc2702949663cd",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5e1d4d70f360fa601af08e6258156da00834a9ff7251ea54626b0df24e5f8e50",
+      "target_sha256": "b009fc2b3e46a451e364a2e3dc1a863b04030d075ed6b768a2cd2551f2d8057b",
+      "reviewer": "Claude (Claude Code session; the test program's last line changed to its new English text `== gvchange test: PASS ==` in the pass-or-fail paragraph and the output block of both files (the English paragraph now quotes the whole line); checked against the program's output; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/gvchange/figs/result.webp",

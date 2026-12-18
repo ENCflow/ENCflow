@@ -123,7 +123,7 @@ X_i = X_0 + \left(i - \tfrac{1}{2}\right) s_x, \qquad Y_j = Y_0 - \left(j - \tfr
 ## 判定
 
 `test_gtif_reader` が 49 項目を判定し、項目ごとに PASS の行を出して、最後に `---- 49 / 49 PASS` と
-`=== GeoTIFF リーダーテスト PASS ===` を出します。1 つでも不合格なら `stop 1` で終わり、それが `Run.sh` の終了コードに
+`=== GeoTIFF reader test PASS ===` を出します。1 つでも不合格なら `stop 1` で終わり、それが `Run.sh` の終了コードに
 なります。reference との比較はしません。
 
 **1. 読んだ値が期待値とビット一致する**(35 項目。data_gtif/ の 16 ファイルで 18 項目、data_user/ の 17 ファイルで 17 項目)。
