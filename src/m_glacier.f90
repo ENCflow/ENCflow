@@ -494,7 +494,8 @@ subroutine m_glacier_dispose(gl, p, g, s)
                   // rtoa(gl%glw%vero) // " m3 (this rank)")
   end if
   if (gl%f_flow > 0 .and. gl%glw%ntick > 0) then
-    call par_warn("glacier: SIA subcycles total = " // itoa(gl%glw%nsubtot) &
+    ! サブサイクル数は全ランク共通(刻みは allreduce の最大値で決まる)。lavaflow・bedslide と同じく par_info
+    call par_info("glacier: SIA subcycles total = " // itoa(gl%glw%nsubtot) &
                   // " over " // itoa(gl%glw%ntick) // " updates")
   end if
   if (allocated(gl%glw%q)) deallocate(gl%glw%q)

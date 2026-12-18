@@ -66,7 +66,7 @@
 submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
   use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
-                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop
+                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root
   use m_util, only : itoa
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
@@ -549,7 +549,8 @@ module subroutine nh_project(p, g, s, sx)
       call solve_cg(g, it2, ok2, .false.)
     end if
     iters = it2
-    if (.not. ok2) call par_warn("swflow_enc_nh: bottom-acceleration smoothing did not converge")
+    ! 収束の判定は全ランク同一(allreduce・決定的な内積)なので、警告は rank0 だけが出す
+    if (.not. ok2 .and. is_root) call par_warn("swflow_enc_nh: bottom-acceleration smoothing did not converge")
     !$omp parallel do schedule(static) private(i, j) &
     !$omp   default(none) shared(dcp, nh_mod, s, nhp)
     do j = dcp%jsh, dcp%jeh
@@ -638,7 +639,7 @@ module subroutine nh_project(p, g, s, sx)
         exit
       end if
     end do
-    if (.not. ok) call par_warn("swflow_enc_nh: Picard (bottom-slope terms) did not converge")
+    if (.not. ok .and. is_root) call par_warn("swflow_enc_nh: Picard (bottom-slope terms) did not converge")
   end if
   nh_mod%nstep = nh_mod%nstep + 1
   nh_mod%itsum = nh_mod%itsum + iters
@@ -1289,7 +1290,8 @@ subroutine solve_jacobi(g, s, iters, ok)
     if (vmax(1) <= nhp%nh_tol * rhsmax) return
   end do
   ok = .false.
-  call par_warn("swflow_enc_nh: Jacobi did not converge in "//itoa(nhp%nh_itmax)//" sweeps")
+  ! 収束の判定は全ランク同一(allreduce)なので、警告は rank0 だけが出す
+  if (is_root) call par_warn("swflow_enc_nh: Jacobi did not converge in "//itoa(nhp%nh_itmax)//" sweeps")
 end subroutine
 
 
@@ -1395,7 +1397,8 @@ subroutine solve_cg(g, iters, ok, warm)
     !$omp end parallel do
   end do
   ok = .false.
-  call par_warn("swflow_enc_nh: CG did not converge in "//itoa(nhp%nh_itmax)//" iterations")
+  ! 収束の判定は全ランク同一(決定的な内積)なので、警告は rank0 だけが出す
+  if (is_root) call par_warn("swflow_enc_nh: CG did not converge in "//itoa(nhp%nh_itmax)//" iterations")
 
 contains
   ! 決定的内積: 行ごとの部分和(行内は逐次)→ par_sum_rows
