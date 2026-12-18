@@ -14,6 +14,11 @@
 !         ハロ交換しながら n 回反復 = MPI 安全。Δx に依らない限界高さ)、崖錐の安息角より急な
 !         エッジで H_w > H_c の超過分(そのエッジの安息角超過を上限)を移す。
 !         崖が何セルにもまたがる細かい格子でも、面全体が崩落の対象になる。
+!         向きによらない測り方(rf_iso = 1。§176): 窓版は窓のセル m への落差に min(1, r_c/d_m)
+!         (d_m = 中心間距離)を掛けた最大を H_w とし(window_iso)、隣接版は限界高さをエッジの
+!         長さに比例させる(H_c·d/min(Δx, Δy)。対角は H_c·√2)。rf_iso = 0 の測り方では、対角方向に
+!         下る斜面で自由面の高さが √2 倍に出るので、限界勾配が軸方向と対角方向で 41 % 違う
+!         (円錐の塔が四角錐に崩れる)。
 !     (2) 崖錐: 低い側に移った体積は崖錐の厚さ ht(s%ht。出力 Ht)として積む。
 !         崖錐に覆われたセル(ht > 0)が供給側のエッジは安息角 φ_t(rf_phi)
 !         を超えた分も動く(1 エッジの移動高さは ht/8 まで = 崖錐の分だけ)。
@@ -87,6 +92,7 @@ module subroutine init_rockfall(gm, p, g, s, list)
   type(t_list_geomorph), intent(in) :: list
   real :: phi
   real, parameter :: deg = acos(-1.0) / 180.0
+  integer :: n, t, di
 
   ! 限界高さは構造的な量(岩体の強度)で既定を置かない
   if (list%rf_hc <= 0.0) then
@@ -105,16 +111,45 @@ module subroutine init_rockfall(gm, p, g, s, list)
   gm%rf%ftalus = gm_param("rf_ftalus", list%rf_ftalus, 0.3, "")
   ! 崖錐が動く最小厚さの既定 0.01 m(これより薄い崖錐はその場に留まる)
   gm%rf%hmin = gm_param("rf_hmin", list%rf_hmin, 0.01, " m")
-  ! 自由面の高さの窓(0 = 隣接セル間の段差 = 従来)
+  ! 自由面の高さを斜面の向きによらず測る(rf_iso。§176): 1 = 窓版は窓のセルへの落差を
+  ! min(1, r_c/d) で重み付け、隣接版は限界高さをエッジの長さに比例させる。
+  ! 0 = 従来(正方形の窓・隣接セルの段差)
+  if (list%rf_iso < 0 .or. list%rf_iso > 1) call par_stop("list_geomorph: rf_iso must be 0 or 1")
+  gm%rf%iso = (list%rf_iso > 0)
+  ! 自由面の高さの窓(0 = 隣接セル間の段差)
   if (list%rf_rc < 0.0) call par_stop("list_geomorph: rf_rc must be >= 0")
   gm%rf%npass = 0
   if (list%rf_rc > 0.0) then
-    gm%rf%npass = max(1, nint(list%rf_rc / min(g%dx, g%dy)))
+    if (gm%rf%iso) then
+      ! 等方の窓は半幅を切り上げる: 軸方向にも距離 r_c 以上のセルが窓に入るように
+      ! (四捨五入では r_c = 1.4 Δx の半幅 1 の窓で軸方向の落差が Δx までしか測れず、
+      ! 向きの偏りが戻る。§176.3)
+      gm%rf%npass = max(1, ceiling(list%rf_rc / min(g%dx, g%dy) - 1.0e-6))
+    else
+      gm%rf%npass = max(1, nint(list%rf_rc / min(g%dx, g%dy)))
+    end if
     allocate(gm%rf%zmin(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(gm%rf%zt(dcp%ish:dcp%ieh, dcp%js:dcp%je), source = 0.0)
-    call par_info("geomorph: rockfall free-face height over a window of " // itoa(2*gm%rf%npass + 1) &
-                  // " x " // itoa(2*gm%rf%npass + 1) // " cells (half-width " // itoa(gm%rf%npass) &
-                  // ", rf_rc = " // rtoa(list%rf_rc) // " m)")
+    if (gm%rf%iso) then
+      ! 等方の窓: 行送りの作業面 2 枚と重みの表(列のずれ di、行のずれ t)
+      n = gm%rf%npass
+      allocate(gm%rf%up(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      allocate(gm%rf%dn(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      allocate(gm%rf%wtab(-n:n, 0:n), source = 0.0)
+      do t = 0, n
+        do di = -n, n
+          if (di == 0 .and. t == 0) cycle
+          gm%rf%wtab(di,t) = min(1.0, list%rf_rc / sqrt((di * g%dx)**2 + (t * g%dy)**2))
+        end do
+      end do
+      call par_info("geomorph: rockfall free-face height within r_c = " // rtoa(list%rf_rc) &
+                    // " m, isotropic (drops to the cells of a " // itoa(2*n + 1) // " x " // itoa(2*n + 1) &
+                    // " window weighted by min(1, r_c/d))")
+    else
+      call par_info("geomorph: rockfall free-face height over a window of " // itoa(2*gm%rf%npass + 1) &
+                    // " x " // itoa(2*gm%rf%npass + 1) // " cells (half-width " // itoa(gm%rf%npass) &
+                    // ", rf_rc = " // rtoa(list%rf_rc) // " m)")
+    end if
   end if
   ! 崖錐に支えられた面(rf_fface >= 0。窓版が前提)
   gm%rf%face = (list%rf_fface >= 0.0)
@@ -165,6 +200,16 @@ module subroutine init_rockfall(gm, p, g, s, list)
   gm%rf%dist(3) = gm%rf%dist(1)
   gm%rf%dist(4) = g%dx
   gm%rf%area = g%dx * g%dy
+  ! 限界高さのエッジの倍率: rf_iso = 1 ではエッジの長さに比例(隣接版の限界勾配 H_c/min(Δx,Δy) が
+  ! 軸方向と対角方向で一致する。支え方式の面の頂の判定も同じ倍率)。従来は 1
+  gm%rf%wd(:) = 1.0
+  if (gm%rf%iso) then
+    gm%rf%wd(:) = gm%rf%dist(:) / min(g%dx, g%dy)
+    if (gm%rf%npass <= 0) then
+      call par_info("geomorph: rockfall critical height scaled by the edge length, isotropic (diagonal H_c x " &
+                    // rtoa(gm%rf%wd(1)) // ")")
+    end if
+  end if
   call par_info("geomorph: rockfall on (H_c = " // rtoa(list%rf_hc) // " m, talus phi = " // rtoa(phi) &
                 // " deg, relax = " // rtoa(list%rf_relax) // ", talus erodibility x" // rtoa(gm%rf%ftalus) // ")")
 
@@ -208,6 +253,95 @@ subroutine window_min(gm, g, s)
     gm%rf%zmin(:, dcp%js:dcp%je) = gm%rf%zt(:, dcp%js:dcp%je)
     call par_halo_cell(gm%rf%zmin)
   end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 等方の窓(rf_iso = 1 の窓版。§176): 自由面の高さ H_w を、(2n + 1) × (2n + 1) セルの窓
+!   (n = ⌈r_c/min(Δx, Δy)⌉)のセル m について (z_c − z_m)·min(1, r_c/d_m) の最大で測る
+!   (d_m = 中心間距離)。r_c より遠いセルは、そのセルまでの勾配で距離 r_c に換算した
+!   落差になる(= 半径 r_c の円の上での落差を窓のセルの方向で測る)。平面の斜面では
+!   H_w = 勾配 × r_c × h(θ)(h ≤ 1)で、限界勾配の向きによる違い(1/h − 1 の最大。
+!   軸と対角の間の向き)は n = 1 で 8.2 %、n = 2 で 2.7 %、n = 3 で 1.3 %、n ≥ 4 で
+!   1 % 未満(従来の窓の最低点では軸と対角で 41 %)。
+!   行のずれ t = 1..n は、行送りの作業面 up(行 j に z(j − t))・dn(z(j + t))を 1 行ずつ送って
+!   読む(送りの前にハロ交換。回数は namelist 由来の静的量で全ランク同一 = collective 安全。
+!   ハロ 2 行のまま任意の n に届く)。無効なセルと域外は番兵(大きな正の値)で落差が負になり、
+!   最大に入らない。結果は zmin = z − H_w として返す(呼び出し側の判定は従来版と共通)
+!----------------------------------------------------------------------
+subroutine window_iso(gm, g, s)
+  type(t_geomorph), intent(inout) :: gm
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, parameter :: big = 1.0e30                  ! 無効なセル・域外の番兵
+  integer :: i, j, t, di, n, i1, i2, j1, j2
+  real :: zc, h
+
+  n = gm%rf%npass
+  i1 = max(1, dcp%ish)                             ! 窓が読む列(確保範囲と域の内側)
+  i2 = min(g%nx, dcp%ieh)
+  ! 行送りの作業面: 自帯の有効セルは z、それ以外(無効・域外・ハロ)は番兵
+  gm%rf%up(:, :) = big
+  !$omp parallel do schedule(static) private(i, j) default(none) shared(dcp, gm, g, s, i1, i2)
+  do j = dcp%js, dcp%je
+    do i = i1, i2
+      if (g%x(i,j) > 0) gm%rf%up(i,j) = s%z(i,j)
+    end do
+  end do
+  !$omp end parallel do
+  gm%rf%dn(:, :) = gm%rf%up(:, :)
+  ! 行のずれ 0。H_w は zmin の帯に積み、末尾で z − H_w に直す(無効なセルは 0 = zmin は z)
+  !$omp parallel do schedule(static) private(i, j, di, zc, h) &
+  !$omp   default(none) shared(dcp, gm, g, s, n, i1, i2)
+  do j = dcp%js, dcp%je
+    gm%rf%zmin(:, j) = 0.0
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      zc = s%z(i,j)
+      h = 0.0
+      do di = max(-n, i1 - i), min(n, i2 - i)
+        h = max(h, (zc - gm%rf%up(i+di,j)) * gm%rf%wtab(di,0))
+      end do
+      gm%rf%zmin(i,j) = h
+    end do
+  end do
+  !$omp end parallel do
+  do t = 1, n
+    call par_halo_cell(gm%rf%up)
+    call par_halo_cell(gm%rf%dn)
+    ! 1 行送る: up(:, j) ← up(:, j − 1)(= z(j − t))、dn(:, j) ← dn(:, j + 1)(= z(j + t))。
+    ! 確保範囲の端(= 全域の端。js = jsh は js = 1、je = jeh は je = ny)では、
+    ! 域外から送り込む行を番兵にする
+    if (dcp%js <= dcp%je) then
+      j1 = max(dcp%js, dcp%jsh + 1)
+      gm%rf%up(:, j1:dcp%je) = gm%rf%up(:, j1-1:dcp%je-1)
+      if (j1 > dcp%js) gm%rf%up(:, dcp%js) = big
+      j2 = min(dcp%je, dcp%jeh - 1)
+      gm%rf%dn(:, dcp%js:j2) = gm%rf%dn(:, dcp%js+1:j2+1)
+      if (j2 < dcp%je) gm%rf%dn(:, dcp%je) = big
+    end if
+    !$omp parallel do schedule(static) private(i, j, di, zc, h) &
+    !$omp   default(none) shared(dcp, gm, g, s, n, t, i1, i2)
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        zc = s%z(i,j)
+        h = gm%rf%zmin(i,j)
+        do di = max(-n, i1 - i), min(n, i2 - i)
+          h = max(h, (zc - gm%rf%up(i+di,j)) * gm%rf%wtab(di,t), &
+                     (zc - gm%rf%dn(i+di,j)) * gm%rf%wtab(di,t))
+        end do
+        gm%rf%zmin(i,j) = h
+      end do
+    end do
+    !$omp end parallel do
+  end do
+  !$omp parallel do schedule(static) private(j) default(none) shared(dcp, gm, s)
+  do j = dcp%js, dcp%je
+    gm%rf%zmin(:, j) = s%z(:, j) - gm%rf%zmin(:, j)
+  end do
+  !$omp end parallel do
+  call par_halo_cell(gm%rf%zmin)
 end subroutine
 
 
@@ -306,8 +440,9 @@ subroutine face_start(gm, g, s)
               if (strata_factor(gm, s%z(in,jn)) > fc) umax = max(umax, gm%rf%u(in,jn))
             end if
           end if
-        else if (-dz > gm%rf%hc) then
+        else if (-dz > gm%rf%hc * gm%rf%wd(ke(k))) then
           top = .false.                           ! H_c より高い段の脚(埋もれた棚)は始めない
+                                                  ! (rf_iso = 1 では限界をエッジの長さに比例)
         end if
       end do
       if (gm%rf%col(i,j) > 0.5) then
@@ -361,7 +496,13 @@ module subroutine calc_rockfall(gm, g, s, dts)
   logical :: okc, window, okn, tosea, ok
 
   window = (gm%rf%npass > 0)
-  if (window) call window_min(gm, g, s)
+  if (window) then
+    if (gm%rf%iso) then
+      call window_iso(gm, g, s)
+    else
+      call window_min(gm, g, s)
+    end if
+  end if
   if (gm%rf%face) call face_start(gm, g, s)
   nrock = 0
   ntal = 0
@@ -434,9 +575,10 @@ module subroutine calc_rockfall(gm, g, s, dts)
                   end if
                 end if
               else
-                ! (1) 崩落: 隣接セル間の段差(自由面の高さ)が限界 H_c を超えた分
-                if (drop > hc) then
-                  exc = drop - hc
+                ! (1) 崩落: 隣接セル間の段差(自由面の高さ)が限界 H_c·wd を超えた分(rf_iso = 1 では
+                !     wd がエッジの長さに比例 = 限界勾配が軸方向と対角方向で一致。従来は wd = 1)
+                if (drop > hc * gm%rf%wd(k)) then
+                  exc = drop - hc * gm%rf%wd(k)
                   nrock = nrock + 1
                 end if
               end if

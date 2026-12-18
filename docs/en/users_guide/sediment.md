@@ -1043,6 +1043,23 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    edges steeper than the talus angle. The whole face then takes part even on a
    fine grid where the cliff spans several cells, and the critical height no
    longer depends on dx.
+
+   **Measuring independently of direction (`rf_iso` = 1)**: the measure above reads a slope descending
+   diagonally √2 times higher (the lowest point of a square window lies on the corner side of the window, and the
+   step across a diagonal edge is √2 times larger). The critical slope on the diagonal is then 1/√2 of that on the
+   axis, and a conical hill collapses into a square pyramid. With `rf_iso` = 1 the window version takes as the
+   free-face height $`H_w`$ the largest drop to a window cell m multiplied by $`\min(1, r_c/d_m)`$ ($`d_m`$ is the
+   distance to the cell). This converts the drop to a cell farther than r_c to the distance r_c with the slope to
+   that cell, measuring the drop on the circle of radius r_c in the directions of the window cells (the half-width
+   of the window is rounded up, $`n = \lceil r_c/\Delta x \rceil`$). The neighbour version makes the critical height
+   of an edge proportional to the edge length ($`H_c\,d_k/\Delta x`$; diagonal $`H_c\sqrt{2}`$). Both make the
+   critical slope of a plane slope exactly $`H_c/r_c`$ (neighbour version $`H_c/\Delta x`$) along the axes and the
+   diagonals (our own simplification; developer.md sec. 176). The remaining dependence on direction is that the critical slope comes
+   out larger on slopes facing between the directions of the window cells (between the axis and the diagonal): at
+   most 8 % for the neighbour version and a window of half-width n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 %
+   for n ≥ 4. If the window version is given r_c smaller than dx, the step to the neighbouring cell is taken as a
+   uniform slope over dx and converted to r_c, so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
+   step to the neighbouring cell itself, use the neighbour version, `rf_rc` = 0).
 2. **Talus**: the volume arriving at the low cell is booked as talus thickness
    `ht` (output `Ht0001...`). Edges whose donor cell is talus-covered also move the
    excess over the talus repose angle `rf_phi` (only the talus itself).
@@ -1092,7 +1109,9 @@ configurations: the rule variants (standard, window, supported face, undercut, s
 talus. The collapsed volume is conserved (to round-off in the land-only configurations; what leaves to the sea or out of
 the system agrees with the ledgers), the final free-face height is at most the critical height (the excess left by the
 unfinished relaxation is 0.2 mm in the standard, 5.4 mm in the window and 26 mm in the sea-cell variant), and the
-dissolution of talus agrees with the analytical value to the printed digit); the example is
+dissolution of talus agrees with the analytical value to the printed digit. In 5 configurations that collapse a conical
+hill, the slope with `rf_iso` = 1 is within 1 % of the critical slope both along the axis and along the diagonal, and with
+the other measure the diagonal is 1/√2 of it); the example is
 [examples/mesa](../../../examples/mesa/en/README.md) (cliff retreat of mesas and buttes with a cap rock).
 
 ## 7. Bedrock weathering and uplift (f_wthr / f_uplift)
@@ -1511,7 +1530,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/splashstrata](../../../test/splashstrata/en/README.md) | erodibility factors of horizontal strata (spl_strata) | the erosion depth of 3 layers and 5 column classes agrees with the analytical solution to the printed digit; a layer with factor 0 does not erode |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
 | [examples/badland](../../../examples/badland/en/README.md) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
-| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, and dissolution of talus (f_rockfall) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 26 mm); dissolution of talus agrees with the analytical value to the printed digit |
+| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, dissolution of talus, and collapse of a cone (f_rockfall, rf_iso) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 26 mm); dissolution of talus agrees with the analytical value to the printed digit; the slope of the cone with rf_iso = 1 is within 1 % of the critical slope along the axes and the diagonals |
 | [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | agrees with the analytical solutions with a uniform and a distributed (fn_wthr) rate to round-off, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
 | [test/dissol](../../../test/dissol/en/README.md) | limestone dissolution (water sources 1 to 5, sinks, lateral dissolution, residue, cap, soluble fraction) | ground elevation of 10 configurations agrees with the analytical values to the rounding of the single-precision output (relative 1.2e-6 in configuration E, where the ponding depth changes); a restart continues byte-identically |
 | [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution to the rounding of the single-precision output, quasi-steady cover 4.0e-4, hump of abrasion 1.3e-4, solid, mobile layer and cumulative incision in a closed box agree with the ledgers to the printed digits, steady slope under uplift within 2.2 % of the quasi-analytic solution (within 1.5 % with a supply at the valley head) with the sediment budget closing to the printed digits, τ_b of steep uniform flow 1.0000 to 1.0001 times the balance |

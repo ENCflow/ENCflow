@@ -8,16 +8,21 @@ On a vertical plateau standing on a plain, with no flowing water, **rockfall and
 checks the conservation of the collapsed volume, the height of the free face at the end (at most the critical height
 H_c), the talus balance, and the co-update of the ground elevation z and the soil thickness sd. Eight configurations run
 on the same plateau: the variants of the rules (standard, window, support, undercut, sea cells, bedrock) and talus
-dissolution combined with limestone dissolution `f_dissol`. The rules are ENCflow's own raster approximation; the
-references are conservation laws, the inequalities that the rules must satisfy at the end, and the analytical solution of
-talus dissolution. The formulas and their use are in the user's guide,
+dissolution combined with limestone dissolution `f_dissol`. Five more configurations, cones on a plain, check that the
+slope at which rockfall stops does not depend on the direction of the slope (the way of measuring the height of the free
+face, `rf_iso`). The rules are ENCflow's own raster approximation; the references are conservation laws, the inequalities
+that the rules must satisfy at the end, the analytical solution of talus dissolution, and the slope at which the rules
+stop on a planar slope. The formulas and their use are in the user's guide,
 [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) and
 [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall).
 
 The volume is conserved to rounding (at most 8.9e-13 m³), and talus dissolution matches the analytical solution to the
 printed digits of the output (7e-5 m). The height difference at the end slightly exceeds H_c because the relaxation has
 not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the criteria allow margins of 1e-3, 1e-2 and
-5e-2 m respectively.
+5e-2 m respectively. On the cones, the isotropic measure (`rf_iso` = 1) gives final slopes along the axes and the diagonals
+that agree with the critical slope within 0.8 %, while the legacy measure (`rf_iso` = 0) gives 1/√2 of it along the
+diagonals (0.705, 0.706), and the contours bulge towards the diagonals. In the directions in between, which are not
+judged, the isotropic adjacent version is 5.2 % steeper at 22.5°.
 
 **Contents**
 
@@ -35,7 +40,7 @@ not fully converged (standard 4.0002 m, window 4.0054 m, sea 4.0257 m), and the 
 
 **Figure 1** Setup. (a) Plan. The four sides of the 41 × 41 cells are walls; in the middle stands a plateau 10 m high
 (21 × 21 cells, x, y = 10–31 m), surrounded by a plain (z = 0). The hatching marks the sea cells (x < 10 m) used only in
-the sea version, and the dashed line is the middle row (y = 20.5 m) where Figure 2 takes its sections. (b) Initial
+the sea version, and the dashed line is the middle row (y = 20.5 m) where Figure 3 takes its sections. (b) Initial
 section along the middle row. The free face of 10 m exceeds the critical height $`H_c`$ = 4 m, so the edge collapses. The
 sloping dashed line is the angle of repose of the talus, 35° (slope 0.70), and the bar above the plateau is the width of
 the window of the window version (7 cells). The soil sd₀ = 20 m is thicker than the plateau, so the whole column can
@@ -63,6 +68,31 @@ not collapse because of its height.
 | sea `param_sea.txt` | x < 10 m are sea cells (`zinit_sea.txt`, `sw_sea.txt` written by `make_init.py --sea`) | (1)–(5); (1) uses the ledger of export to the sea |
 | talus dissolution stage 0 `param_talus0.txt` | bedrock + `f_dissol` (rain 0, so nothing dissolves; builds and saves the talus) | − |
 | talus dissolution stage 1 `param_talus1.txt` | restart from stage 0, 60 s = 600 updates, uniform rain 100 mm/h, `morfac` = 1e7, `dissol_ceq` = 100 mg/L, `dissol_fres` = 0.2, rockfall frozen (`rf_hc` = 1000 m, `rf_relax` = 1e-6) | T1–T4 |
+
+**Cones (`rf_iso`).** That the slope at which rockfall stops does not depend on the direction of the slope is checked
+with a cone in the middle of a plain of 81 × 81 cells (Δx = Δy = 1 m; `zcone.txt` written by `make_init.py --cone`;
+height 40 m, slope 2 (63°), apex at the centre of the middle cell). The critical slope $`S_C = H_c/r_c`$ ($`H_c/\Delta x`$
+for the adjacent version) is 1 (45°) in every configuration, half the initial slope. There is no water and no rain
+(h0 = 0); the soil sd0 = 50 m is thicker than the cone, so all of it can move. The talus angle of repose is 35°,
+`rf_relax` = 1, `fluv_dzmax` = 0.5 m, dt = 0.1 s, the terrain is updated every step, and the run is 500 s = 5000 updates.
+
+![Setup: section through the apex of the cone, and how the height of the free face is measured](figs/setup_cone.svg)
+
+**Figure 2** Setup of the cones. (a) Initial section along the row through the apex. The lines at the upper left are the
+slopes expected at the end: the solid line is the critical slope $`S_C`$ = 1 (45°), the dashed line the talus angle of
+repose 35° (slope 0.70). (b) Measuring the height of the free face of the central cell c with a 3 × 3-cell window on a
+planar slope going down to the north-east (dashed: contours). The legacy measure is the drop to the lowest point in the
+window, so it reads the drop to the corner cell m at $`\sqrt{2}\,r_c`$ and measures a slope down the diagonal
+$`\sqrt{2}`$ times higher. The isotropic measure multiplies the drop by $`\min(1, r_c/d_m)`$ and reads the drop at the
+point on the circle of radius $`r_c`$ (●).
+
+| Configuration | How the height of the free face is measured | `rf_hc` | `rf_rc` | `rf_iso` | Criteria |
+|---|---|---|---|---|---|
+| `param_cone.txt` | isotropic window (3 × 3 cells) | 1 m | 1 m | 1 | C1, C2 (isotropic) |
+| `param_cone_sq.txt` | legacy window (lowest point of 3 × 3 cells) | 1 m | 1 m | 0 | C1, C2 (legacy) |
+| `param_cone_adj.txt` | isotropic adjacent version (threshold $`H_c\sqrt{2}`$ on diagonal edges) | 1 m | 0 | 1 | C1, C2 (isotropic) |
+| `param_cone_adjsq.txt` | legacy adjacent version (threshold $`H_c`$ in all 8 directions) | 1 m | 0 | 0 | C1, C2 (legacy) |
+| `param_cone_rc14.txt` | isotropic window (half-width ⌈1.4⌉ = 2 cells = 5 × 5 cells) | 1.4 m | 1.4 m | 1 | C1, C2 (isotropic) |
 
 ## Theory
 
@@ -109,6 +139,40 @@ H_w = z_{\rm hi} - \min_{\rm window} z,
 e_e = \min\left(H_w - H_c,\ d_e - L_e\tan\phi\right)
 \qquad \left(H_w > H_c,\ d_e > L_e\tan\phi\right)
 ```
+
+**Isotropic measure (`rf_iso` = 1).** The legacy window is a square, so when a planar slope of gradient S goes down in
+the direction θ (measured from the x axis), the drop to the lowest point in the window is
+$`H_w = S\,n\,\Delta x\,(\lvert\cos\theta\rvert + \lvert\sin\theta\rvert)`$, and a slope down the diagonal (θ = 45°)
+reads $`\sqrt{2}`$ times higher than one down an axis. The adjacent version compares the step across a diagonal edge with
+the same $`H_c`$ as across an axis edge, so it behaves the same. Rockfall stops at
+
+```math
+S_{\rm crit}(\theta) = \frac{S_C}{\lvert\cos\theta\rvert + \lvert\sin\theta\rvert},
+\qquad
+S_C = \frac{H_c}{r_c}
+```
+
+(for $`r_c = n\,\Delta x`$; for the adjacent version read Δx for $`r_c`$), which is $`S_C/\sqrt{2}`$ = 0.707 $`S_C`$ along
+the diagonals. The isotropic measure weights the drop to each cell m of a window of half-width
+$`n = \lceil r_c/\min(\Delta x, \Delta y)\rceil`$ to convert it to the distance $`r_c`$, and takes the maximum
+(developer.md §176).
+
+```math
+H_w = \max_m\,(z_c - z_m)\,\min\left(1,\ \frac{r_c}{d_m}\right),
+\qquad
+S_{\rm crit}(\theta) = \frac{S_C}{h(\theta)},
+\qquad
+h(\theta) = \max_m\,\cos(\varphi_m - \theta)\,\frac{\min(d_m,\ r_c)}{r_c}
+```
+
+$`d_m`$ and $`\varphi_m`$ are the distance and the direction of the centre of cell m seen from c. Along the axes and the
+diagonals the window contains a cell with $`d_m \ge r_c`$, so h = 1 and rockfall stops exactly at $`S_C`$. In between,
+h < 1 and the slope where it stops is steeper than $`S_C`$ by at most 8.2 % (n = 1, θ = 22.5°), 2.7 % (n = 2), 1.3 %
+(n = 3) and less than 1 % (n ≥ 4). The half-width is rounded up so that the window also contains cells at a distance of
+at least $`r_c`$ along the axes (if a window with $`r_c`$ = 1.4 m were rounded to n = 1, it could measure drops only up to
+Δx along the axes, and on a planar slope rockfall would stop at 1.4 $`S_C`$ there). The adjacent version uses the
+threshold $`H_c\sqrt{2}`$ on diagonal edges and has the same h as the window with n = 1. At the end, a cone has a face
+at the slope $`S_{\rm crit}`$ in its upper part and talus at the slope 0.70 at its foot.
 
 **Support mode (`rf_fface` ≥ 0).** Collapse becomes the fall of a column. At the top of a face (a cell with no step higher
 than $`H_c`$ above it), a column with $`H_w > H_c`$ starts to fall and drops until it reaches the height of a lower
@@ -183,6 +247,8 @@ On the plateau the cap multiplier 0.1 applies, giving −0.2315 m (final 9.7685 
 | $`V_s,\ V_{\rm sea},\ \lambda`$ | export by dry erosion (solid), export to the sea (bulk), porosity (`fluv_porosity`) | m³, m³, − |
 | $`W,\ k_d,\ f_{\rm res}`$ | total dissolved depth, dissolution coefficient, residue fraction (`dissol_fres`) | m, −, − |
 | $`P,\ \Delta t,\ M,\ N,\ k_r`$ | rainfall intensity, time step, `morfac`, number of updates, raindrop erosion coefficient (`spl_kr`) | m/s, s, −, −, − |
+| $`S_C,\ S_{\rm crit},\ r_c`$ | critical slope $`H_c/r_c`$, slope at which rockfall stops, radius over which the height of the free face is measured (`rf_rc`) | −, −, m |
+| $`\theta,\ d_m,\ \varphi_m,\ n`$ | direction in which the slope goes down, distance and direction to cell m, half-width of the window (cells) | °, m, °, − |
 
 ## Pass criteria
 
@@ -216,14 +282,22 @@ over all cells (1 cell = 1 m²).
   $`\max \lvert h_{t1} - \max(h_{t0} - W, 0) \rvert`$, T2 $`\max \lvert (z_1 - z_0) + (1 - f_{\rm res})W \rvert`$ and T3
   $`\max \lvert s_{d1} - s_{d1}^{\rm ana} \rvert`$ (the theoretical expression) are all below 3e-4 m, and T4: there is at
   least one cell where the talus runs out ($`0 < h_{t0} < W`$) and at least one where it remains ($`h_{t0} > W`$).
+- **Cones** (`Check_cone.py`). Reads the final z of `save_cone*/state.dat` (double precision) and the initial
+  `zcone.txt`. C1 volume conservation: $`\lvert \sum (z - z_0) \rvert < 10^{-8}`$ m³. C2 slope: the radii $`r_1, r_2`$ of
+  the contours 6 m and 14 m below the apex height $`z_{\rm top}`$ are found by bilinear interpolation along rays from the
+  centre of the apex cell, and the slope is $`s = 8/(r_2 - r_1)`$. For the mean $`s_{\rm ax}`$ of the 4 axis rays and the
+  mean $`s_{\rm dg}`$ of the 4 diagonal rays, `rf_iso` = 1 requires $`\lvert s_{\rm ax}/S_C - 1 \rvert \le 0.03`$ and
+  $`\lvert s_{\rm dg}/S_C - 1 \rvert \le 0.03`$; `rf_iso` = 0 requires $`\lvert s_{\rm dg}/(S_C/\sqrt{2}) - 1 \rvert \le 0.03`$
+  and $`s_{\rm ax}/s_{\rm dg} \ge 1.25`$ ($`\sqrt{2}`$ = 1.41 on a planar slope). The tolerance 0.03 covers the remaining
+  relaxation and the interpolation of the contours. The slope in the 22.5° directions is only shown, not judged.
 
-There is no comparison with a reference (no regression). ./Run.sh exits with 0 when all seven checks pass.
+There is no comparison with a reference (no regression). ./Run.sh exits with 0 when all twelve checks pass.
 
 ## Results
 
 ![Results: final sections along the middle row for each configuration, and talus thickness before and after dissolution](figs/rockfall.webp)
 
-**Figure 2** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
+**Figure 3** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
 the dashed line the initial terrain, and the numbers are values of the output Z9998 (m). (a) Standard: the edge cell drops
 to a step at 6.02 m, and the talus spreads at the foot with slope 0.70. (b) Window: the edge is cut back over 4 cells and
 the talus is thick. (c) Support: the bedrock of the fallen columns forms a staircase of shelves buried in talus. (d)
@@ -282,6 +356,39 @@ W.
   The ledger of dissolved rock, 1120.66667 m³, equals W × 1681 cells, and its talus part, 169.17034 m³, agrees with
   $`\sum \min(h_{t0}, W)`$ = 169.1708 m³ computed from the printed ht₀ (derived values).
 
+![Results: final contours of the cones, and the slope in each direction](figs/cone.svg)
+
+**Figure 4** Final cones. (a)–(e) Contours of each configuration (2, 6, …, 22 m) and, for each contour, the circle at its
+radius along the axes (dashed). With the isotropic measure, (a), (c) and (e), the contours follow the circles; with the
+legacy measure, (b) and (d), they are close to squares bulging towards the diagonals. (f) Final slope (6–14 m below the
+apex; mean of the 8 symmetric directions) against the direction θ in which the slope goes down. The black lines are the
+theory for a planar slope (dashed: legacy; solid and dotted: isotropic measure with window half-widths 1 and 2), and the
+grey band is the tolerance of the isotropic criterion.
+
+| Configuration | apex (m) | C1 Σ(z − z0) (m³) | slope/$`S_C`$ axis | 22.5° | diagonal | C2 |
+|---|---:|---:|---:|---:|---:|---|
+| isotropic window $`r_c`$ = 1 m | 23.89 | 2.9e-11 | 1.000 | 1.005 | 1.000 | axis 0.000, diagonal 0.000 ≤ 0.03 |
+| legacy window $`r_c`$ = 1 m | 20.90 | 3.8e-11 | 0.929 | 0.766 | 0.705 | diagonal 0.003 ≤ 0.03, axis/diagonal 1.317 ≥ 1.25 |
+| isotropic adjacent version | 24.30 | −2.2e-12 | 1.008 | 1.052 | 0.999 | axis 0.008, diagonal 0.001 ≤ 0.03 |
+| legacy adjacent version | 21.22 | 3.4e-11 | 0.946 | 0.807 | 0.706 | diagonal 0.002 ≤ 0.03, axis/diagonal 1.341 ≥ 1.25 |
+| isotropic window $`r_c`$ = 1.4 m | 23.89 | −4.6e-12 | 1.000 | 0.982 | 1.000 | axis 0.000, diagonal 0.000 ≤ 0.03 |
+
+- In the three isotropic configurations, the final slopes along the axes and the diagonals agree with $`S_C`$ within
+  0.8 %, and the contours follow the circles. Along the row through the apex, the isotropic window ($`r_c`$ = 1 m) has a
+  face of slope 1.00 from the apex at 23.89 m down to 7.89 m, and below it talus of slope 0.70 that reaches the plain
+  28 m from the apex. The diagonals have the same two slopes (values derived from state.dat).
+- In the two legacy configurations, the slope along the diagonals agrees with $`S_C/\sqrt{2}`$ = 0.707 within 0.3 %, and
+  the contours bulge towards the diagonals (more material collapses, and the apex is 3 m lower). Along the axes, 0.929 and
+  0.946 are lower than $`S_C`$ of the planar-slope theory, so the criterion only looks at the ratio axis/diagonal
+  (≥ 1.25). On a cone, a cell that has started to collapse towards a diagonal also sends material across its axis edges.
+- In the directions in between, which are not judged (Figure 4(f)), the slope of the isotropic windows is 0.984–1.024
+  for $`r_c`$ = 1 m and 0.977–1.001 for $`r_c`$ = 1.4 m. This is closer to $`S_C`$ than the planar-slope theory (at most
+  1.082 for half-width 1 and 1.027 for half-width 2), and some directions are below it (the contours of a cone are
+  curved, so the drops to the window cells are larger than on a plane). The isotropic adjacent version is 1.031–1.052
+  at 15–37.5° and steepens as the half-width-1 theory does. The two legacy configurations differ from the theory
+  1/(cos θ + sin θ) by at most 0.05 at 22.5–45°, and by −0.07 to +0.06 near the axes (0–15°).
+- The volume is conserved to rounding (at most 3.8e-11 m³ for 81 × 81 cells and 5000 updates).
+
 ## Limitations
 
 - The rules are ENCflow's own raster approximation and do not resolve overhangs, rock strength or the time scale of
@@ -302,6 +409,14 @@ W.
 - Talus dissolution is checked with rockfall frozen. Without freezing, the remaining relaxation of stage 0 (0.045 m³)
   mixes in at 4–5e-4 m (a record in developer.md §86.7; a run not in Run.sh). Soil that is not talus (residue, soil) does
   not dissolve.
+- The cones are judged only along the axes and the diagonals (the directions in which, by the planar-slope theory, the
+  isotropic measure stops exactly at $`S_C`$). The bias in the directions in between (at most 8.2 % for the window of
+  half-width 1 and the adjacent version) is only shown in Figure 4(f), not judged; neither are the shape of the contours
+  (the foot of the talus is close to an octagon, for example) and the axis slope of the legacy measure (5–7 % below
+  $`S_C`$).
+- There is one cone on a plain, the grid is Δx = Δy = 1 m, and $`r_c`$/Δx is 1 or 1.4 only. $`r_c`$ smaller than Δx
+  (where the step limit becomes $`H_c\,\Delta x/r_c`$), grids with Δx ≠ Δy, and combinations with the support, undercut,
+  sea and bedrock versions are not covered.
 - Without the serial copies (`*_serial/`), ./Run_MPI.sh skips the comparison with a WARNING and only runs the checks.
   Run it after ./Run.sh.
 
@@ -309,25 +424,25 @@ W.
 
 ```bash
 make
-./Run.sh          # runs the 8 configurations in turn and checks them with Check_rockfall.py (6 times) and Check_talus.py (about 8 s elapsed)
+./Run.sh          # runs the 13 configurations in turn and checks them with Check_rockfall.py (6 times), Check_talus.py and Check_cone.py (5 times) (about 30 s elapsed)
 ./Run_MPI.sh 2    # MPI (N ranks): the same checks and a byte comparison with the serial copies
-python3 Fig.py    # figs/setup.webp, rockfall.webp (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, setup_cone.svg, rockfall.webp, cone.svg (argument en: English version in en/figs/)
 ```
 
-`Check_rockfall.py` and `Check_talus.py` decide pass/fail. After the checks, Run.sh copies `save/`, `save_bed/`,
-`save_rc/`, `save_face/`, `save_uc/` and `save_sea/` to `*_serial/`, and `result_talus1/` to `result_talus1_serial/`.
-Run_MPI.sh runs the same configurations on N ranks, applies the same checks, and compares `state.dat` (also
-`geomorph_rockfall.dat` for the support and undercut versions; Z, Sd and Ht9998.txt for talus dissolution) with the
-serial copies by `cmp`. Fig.py reads the initial terrain, Z and Ht9998 in `result*/` and `Screen_sea.log`, so run it after
-./Run.sh.
+`Check_rockfall.py`, `Check_talus.py` and `Check_cone.py` decide pass/fail. After the checks, Run.sh copies `save/`,
+`save_bed/`, `save_rc/`, `save_face/`, `save_uc/`, `save_sea/` and `save_cone*/` to `*_serial/`, and `result_talus1/` to
+`result_talus1_serial/`. Run_MPI.sh runs the same configurations on N ranks, applies the same checks, and compares
+`state.dat` (also `geomorph_rockfall.dat` for the support and undercut versions; Z, Sd and Ht9998.txt for talus
+dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, Z and Ht9998 in `result*/`,
+`Screen_sea.log` and `save_cone*/state.dat`, so run it after ./Run.sh.
 
 | File | Contents |
 |---|---|
-| `make_init.py` | initial terrain `zinit.txt` (`--sea`: `zinit_sea.txt`, `sw_sea.txt`; `--sdzero`: `sd_zero.txt`), run every time by Run.sh |
-| `param*.txt` | the 8 configurations (configuration table) |
+| `make_init.py` | initial terrain `zinit.txt` (`--sea`: `zinit_sea.txt`, `sw_sea.txt`; `--sdzero`: `sd_zero.txt`; `--cone`: `zcone.txt`), run every time by Run.sh |
+| `param*.txt` | the 13 configurations (configuration tables) |
 | `Run.sh` / `Run_MPI.sh` | run and check |
-| `Check_rockfall.py` / `Check_talus.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution |
-| `Fig.py` | draws Figures 1 and 2 |
+| `Check_rockfall.py` / `Check_talus.py` / `Check_cone.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution / criteria C1 and C2 of the cones |
+| `Fig.py` | draws Figures 1–4 |
 | `result*/` | ground elevation, soil thickness and talus thickness (Z, Sd, Ht; 0000 initial, 9998 final) |
 | `save*/` | final `state.dat` and the private `geomorph_rockfall.dat` (talus thickness; column state and u for the support and undercut versions). `_serial` are the copies made by Run.sh |
 | `Screen*.log` | screen output of each configuration (ledgers "rockfall moved", "exported to sea cells", "columns started by undercut" and others) |
@@ -338,8 +453,9 @@ serial copies by `cmp`. Fig.py reads the initial terrain, Z and Ht9998 in `resul
   and rules), [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall) (rules 1–5 in
   detail), [Limestone dissolution](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) (talus
   dissolves first)
-- developer.md §48.7 (design, trials and verification of rockfall and talus), §86.7 (talus dissolution), §84.4
-  (angle-of-repose collapse, same numerical form) (in Japanese)
+- developer.md §48.7 (design, trials and verification of rockfall and talus), §176 (`rf_iso`, measuring the height of
+  the free face independently of direction), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
+  form) (in Japanese)
 - [test/repose](../../repose/en/README.md) (angle-of-repose collapse), [test/bedmix](../../bedmix/en/README.md) (rockfall
   with mixed grain sizes on the same plateau), [test/dissol](../../dissol/en/README.md) (limestone dissolution)
 - Working examples: [examples/mesa](../../../examples/mesa/en/README.md) (retreat of a caprock cliff and its talus; window,

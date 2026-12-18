@@ -8,11 +8,15 @@
 #          (zinit_sea.txt / sw_sea.txt)。海へ落ちた分は系外へ出る(台帳 vsea)
 #   --sdzero: 土層厚 0 の地図 sd_zero.txt(基岩版 rf_bedrock = 1。一様値 sd0 = 0 は
 #          list_geoinfo が受け付けないのでファイルで与える)
+#   --cone: 円錐の検定(rf_iso。§176)の zcone.txt: CONE_N × CONE_N セル(Δx = CONE_DX)の平地の上の
+#          円錐(高さ CONE_H、勾配 CONE_S = 63°。頂は中央のセルの中心)。限界の勾配より急なので崩れる
+import math
 import sys
 
 NX, NY, DX = 41, 41, 1.0
 ZTOP, HALF = 10.0, 10.0
 XSEA = 10.0     # --sea: x < XSEA を海セルにする(台地の西端 x = NX/2 − HALF = 10.5 に接する)
+CONE_N, CONE_DX, CONE_H, CONE_S = 81, 1.0, 40.0, 2.0   # --cone の円錐
 
 
 def z_of(i, j):
@@ -25,11 +29,21 @@ def sea_of(i, j):
     return 1 if (i - 0.5) * DX < XSEA else 0
 
 
+def cone_of(i, j):
+    x = (i - 0.5) * CONE_DX - CONE_N * CONE_DX / 2.0
+    y = (j - 0.5) * CONE_DX - CONE_N * CONE_DX / 2.0
+    return max(CONE_H - CONE_S * math.hypot(x, y), 0.0)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--sdzero":
         with open("sd_zero.txt", "w") as f:
             for j in range(1, NY + 1):
                 f.write(" ".join("0.0" for i in range(1, NX + 1)) + "\n")
+    elif len(sys.argv) > 1 and sys.argv[1] == "--cone":
+        with open("zcone.txt", "w") as f:
+            for j in range(1, CONE_N + 1):
+                f.write(" ".join("%.6f" % cone_of(i, j) for i in range(1, CONE_N + 1)) + "\n")
     elif len(sys.argv) > 1 and sys.argv[1] == "--sea":
         with open("zinit_sea.txt", "w") as f:
             for j in range(1, NY + 1):

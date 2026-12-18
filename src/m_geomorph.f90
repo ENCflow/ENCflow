@@ -215,6 +215,13 @@ module m_geomorph
     integer :: npass = 0             ! 自由面の高さの窓の半径(セル。0 = 隣接セル間の段差)
     real, allocatable :: zmin(:,:)   ! 窓内の最低標高(帯±ハロ。npass > 0 のみ)
     real, allocatable :: zt(:,:)     ! 同、作業面(帯)
+    logical :: iso = .false.         ! 自由面の高さを斜面の向きによらず測る(rf_iso = 1。§176)
+    real :: wd(1:4) = 1.0            ! k=1..4 のエッジの限界高さの倍率(iso: dist/min(Δx,Δy)。従来 1)
+    real, allocatable :: wtab(:,:)   ! 等方の窓の重み min(1, r_c/d)(列のずれ −n:n、行のずれ 0:n。
+                                     ! iso の窓版のみ)
+    real, allocatable :: up(:,:)     ! 等方の窓の行送りの作業面: 行 j に z(j − t)(帯±ハロ。
+                                     ! iso の窓版のみ)
+    real, allocatable :: dn(:,:)     ! 同、行 j に z(j + t)
     logical :: face = .false.        ! 崖錐に支えられた面の方式(rf_fface >= 0)
     real :: fface = 0.0              ! 支えられた面の乾式侵食の倍率
     real, allocatable :: col(:,:)    ! 崩落中の柱のフラグ(0/1。帯±ハロ。更新をまたいで持ち越す。face のみ)
@@ -2317,6 +2324,9 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%dis%vtrow)) deallocate(gm%dis%vtrow)
   if (allocated(gm%rf%zmin)) deallocate(gm%rf%zmin)
   if (allocated(gm%rf%zt)) deallocate(gm%rf%zt)
+  if (allocated(gm%rf%wtab)) deallocate(gm%rf%wtab)
+  if (allocated(gm%rf%up)) deallocate(gm%rf%up)
+  if (allocated(gm%rf%dn)) deallocate(gm%rf%dn)
   if (allocated(gm%rf%col)) deallocate(gm%rf%col)
   if (allocated(gm%rf%colt)) deallocate(gm%rf%colt)
   if (allocated(gm%rf%sup)) deallocate(gm%rf%sup)

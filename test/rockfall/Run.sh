@@ -1,7 +1,7 @@
 #!/bin/bash
 # rockfall: 崩落と崖錐の検定(逐次実行)
 #   ./Run.sh
-# 合否は Check_rockfall.py。save/ は save_serial/ にも複製(Run_MPI.sh の比較用)
+# 合否は Check_rockfall.py・Check_talus.py・Check_cone.py。save*/ は save*_serial/ にも複製(Run_MPI.sh の比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
@@ -49,6 +49,20 @@ python3 "$sdir/make_init.py" --sea
 echo ""
 python3 "$sdir/Check_rockfall.py" save_sea result_sea sea=Screen_sea.log || rc=1
 rm -rf save_sea_serial && cp -r save_sea save_sea_serial
+# 円錐(自由面の高さの測り方 rf_iso。§176): 円錐の山を崩し、軸方向と対角方向の斜面の勾配を限界の勾配と
+# 比べる。向きによらない窓版・隣接版(rf_iso = 1)と、正方形の窓・隣接セルの段差(rf_iso = 0)の 4 構成と、
+# 窓の半径が格子間隔の整数倍でない等方の窓(r_c = H_c = 1.4 m)
+python3 "$sdir/make_init.py" --cone
+for c in "cone hc=1 rc=1 iso=1" "cone_sq hc=1 rc=1 iso=0" "cone_adj hc=1 rc=0 iso=1" "cone_adjsq hc=1 rc=0 iso=0" \
+         "cone_rc14 hc=1.4 rc=1.4 iso=1"; do
+    set -- $c
+    set -o pipefail
+    ./encflow param_$1.txt | tee Screen_$1.log || exit 1
+    set +o pipefail
+    echo ""
+    python3 "$sdir/Check_cone.py" save_$1 $2 $3 $4 || rc=1
+    rm -rf save_$1_serial && cp -r save_$1 save_$1_serial
+done
 
 if [ $rc -eq 0 ]; then
     echo "=== rockfall verification PASS ==="

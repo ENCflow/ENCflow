@@ -111,6 +111,13 @@ module list_geomorph
                                      ! (従来。Δx に依存)。正なら nint(r_c/Δx) セルの正方形窓内の最低点
                                      ! との落差 H_w を自由面の高さとし、崖錐の安息角より急なエッジで
                                      ! H_w > H_c の超過分(そのエッジの安息角超過を上限)を移す
+    integer :: rf_iso = 0            ! 自由面の高さを斜面の向きによらず測る(§176)。1 = 窓版は
+                                     ! 窓のセルへの落差に min(1, r_c/d)(d = セルまでの距離)を
+                                     ! 掛けた最大、隣接版は限界高さをエッジの長さに比例
+                                     ! (対角 H_c·√2)させる(平面の斜面の限界勾配が軸方向と
+                                     ! 対角方向で一致し、その間の向きでも 8 % 以内)。
+                                     ! 0 = 従来(正方形の窓・隣接セルの段差。対角方向の
+                                     ! 斜面で自由面の高さが √2 倍に出る)
     integer :: rf_bedrock = 0        ! 基岩の崩落(0:無効, 1:有効。§48.7)。1 なら供給側(高い側)に
                                      ! sd <= 0 の基岩も許し、共有の供給量制限(sd による頭打ち)を
                                      ! 使わずに移す: 供給側は z を下げ(sd・崖錐は上から先に減る)、
@@ -544,7 +551,7 @@ subroutine list_geomorph_read(p, list)
   real :: berode_kb, berode_tausc, berode_m, berode_hcover, repose_phi, repose_relax
   integer :: f_rockfall
   real :: rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc
-  integer :: rf_bedrock, rf_bank
+  integer :: rf_bedrock, rf_bank, rf_iso
   real :: rf_frac(1:nbmixmax)
   integer :: f_fixation
   real :: fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank
@@ -632,7 +639,7 @@ subroutine list_geomorph_read(p, list)
                            f_berode, berode_kb, berode_tausc, berode_m, berode_hcover, &
                            f_repose, repose_phi, repose_relax, &
                            f_rockfall, rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc, &
-                           rf_bedrock, rf_bank, rf_frac, &
+                           rf_bedrock, rf_bank, rf_iso, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
                            susp_beta, susp_esa, f_bedfines, fines_la, fines_frac0, &
@@ -710,6 +717,7 @@ subroutine list_geomorph_read(p, list)
   rf_uc = list%rf_uc
   rf_bedrock = list%rf_bedrock
   rf_bank = list%rf_bank
+  rf_iso = list%rf_iso
   rf_frac = list%rf_frac
   f_fixation = list%f_fixation
   fix_tfix = list%fix_tfix
@@ -903,6 +911,7 @@ subroutine list_geomorph_read(p, list)
   list%rf_uc = rf_uc
   list%rf_bedrock = rf_bedrock
   list%rf_bank = rf_bank
+  list%rf_iso = rf_iso
   list%rf_frac = rf_frac
   list%f_fixation = f_fixation
   list%fix_tfix = fix_tfix
