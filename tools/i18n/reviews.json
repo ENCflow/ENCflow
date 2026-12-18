@@ -4784,56 +4784,56 @@
     {
       "source": "examples/tower_karst/README.md",
       "target": "examples/tower_karst/en/README.md",
-      "source_sha256": "27ab05d430e403aea068ae5b442ee632770e1bb21e9bdc6c4f80d6b16675a4bf",
-      "target_sha256": "41523f1aaeff839c905ed35dc00284e88699453bb742b0df6f1199128adeda2c",
-      "reviewer": "Claude (Claude Code session; compared the corrected dissolution formula max(P - I, 0) with the infiltration I in the setup_base caption with the Japanese master)",
+      "source_sha256": "9f88835f27ba76da42164d764fd8078a756ff241c975e8094e58906036fd0504",
+      "target_sha256": "ff53ea45f4a9bd1016786009675493e8ded7d63d26f8a5e9ac404262041de7f8",
+      "reviewer": "Claude (Claude Code session; the changed lines of both files were compared one by one: numbers, run times, the new paragraphs on the axis grooves and on residue on the tops, and the rewritten base and hc50 readings)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/hydrograph.png",
       "target": "examples/tower_karst/en/figs/hydrograph.png",
-      "source_sha256": "189ca63b1aa3658f7554eff7de3ab2ecccbb2a064779ab591af8623389adeffa",
-      "target_sha256": "65c567d39efd562753078fc0f53c1c9105d3e16d208bd7eda5e74f1a41fd115a",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "d1712b3f2399028af4fdf70b9b21cd8287b39cec9bbe61732940e28d1b8489ef",
+      "target_sha256": "ed5b0a6e0a1e2dd756d0757a30496c2e18befcbf0a4f71363a18eb65a792620b",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/maps.png",
       "target": "examples/tower_karst/en/figs/maps.png",
-      "source_sha256": "7bb5f6177709f038c99dd810b92f521471e4122b52ff3af4ddddfbbc389b4015",
-      "target_sha256": "220f6fdc49999d48e9a1cfa8a1f22ade242faf03b436095f11e1e8d9ee8932b1",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "fe973a0612fa0bf9300b483ddd65e8c921ad7cc1bf92783e5c285f42f1e12e00",
+      "target_sha256": "22eacc69395b377a1e506f1b12a9dd611edd41af9840a8cda59ab788a1eaa691",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/maps_base.png",
       "target": "examples/tower_karst/en/figs/maps_base.png",
-      "source_sha256": "1795fb88678d8b46355e5fcb526b444eefeadfd5af2cdd7682f26a083be843ae",
-      "target_sha256": "9901491926e14cc3b53fd27e754860466f212262016e56d9f6a58ba9bdaed6a6",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "e96b9d8222e8871642dfa3b4595a2b2e3ea20e2e158cabf89c988959bdec13e8",
+      "target_sha256": "9faec6ff79be2710aea8691faa8c2d815d6b9289fd092c626b7ede2d8d82ff59",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/maps_base_hc50.png",
       "target": "examples/tower_karst/en/figs/maps_base_hc50.png",
-      "source_sha256": "a1e3a86b9baea027ea63c1b0867066143a1ac29eeed66272c18316dae14848dd",
-      "target_sha256": "9544fe3b9bd5cd61a67f6360120be6145d279531442fdebed0b939598b55385f",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "7cce84e0fc4b02d319ec0350a9ff50c25578c1f4ecb80a3cf0676782f111cb50",
+      "target_sha256": "0b1422a9eef64ad2f7cd93a73e29d0c942eb290e1a0197ac22c305d7397429b7",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/maps_steady.png",
       "target": "examples/tower_karst/en/figs/maps_steady.png",
-      "source_sha256": "32831e5619e8ef083868468719adfbba841168c6fd2ef09a39c956193cbf5e55",
-      "target_sha256": "db3482646ee2260df91165f19087c73ffb5563683d4044e1dcdce470e365e4e9",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "b8141818107cf7a5c006aae3337e63146728906ca099bf17ce3b30bafc7deb31",
+      "target_sha256": "ea8e8ebb40a046b4a1ad0647ea166f053627aa5ef61fb0ef4082baf06f6ae0e2",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/mechanism.png",
@@ -4847,38 +4847,38 @@
     {
       "source": "examples/tower_karst/figs/sections.png",
       "target": "examples/tower_karst/en/figs/sections.png",
-      "source_sha256": "3afe734bd8eb6b6a6fabb637cb39607a0d3f253ab8019a4069730449c70cdf53",
-      "target_sha256": "19f9e33c247888dadd4add00fb49b1acd4a8da60c87ca0b165d0dbf5042dc1c5",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "292466023fdbeb9f84a70cbdb5c2de29b9975410356eb15ba0c76f7f0a143356",
+      "target_sha256": "ad4753d1d0f95dcd87e86e07ff299507615b2923b8f0bd1913b15954d1d8b40a",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/sections_base.png",
       "target": "examples/tower_karst/en/figs/sections_base.png",
-      "source_sha256": "984cf292f87c40f064ed3f407a48b7cd23a45083afbd4804e695c8fae252b4f8",
-      "target_sha256": "50811b199f9b5c0ce497a457563543256104313b5f75401a35169912e1c9da14",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "01bf084e347a674fc566dd094e7b3359d33b436d02d03d7b9336448dc75869ca",
+      "target_sha256": "74ffbcf0ef030bfa62dcd3121ba58ff8cdf5c6a3008f640bde31354e7c6a5b1d",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/sections_base_hc50.png",
       "target": "examples/tower_karst/en/figs/sections_base_hc50.png",
-      "source_sha256": "bb13aec276d4cabf3c69960cabf625050ec02cf06699c93dae1c3712fcf6bdfe",
-      "target_sha256": "36d2ab639e357cdd709e8f96e445af5fd1c0ee69d1d6e5b559a522ed87944a16",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "8602c456f29426f4ace8f7b43e6f50de8388921f7a0a17e7afe6f47a3866bc71",
+      "target_sha256": "f06cee66bad16dab817eb5c59a8050b27dbcece61df8f54695af2d57a0b24b8c",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/sections_steady.png",
       "target": "examples/tower_karst/en/figs/sections_steady.png",
-      "source_sha256": "c7187b1223efdea37e00f9531459d09445a5c3e1d30c81137411a54b991a6e59",
-      "target_sha256": "a3dd88bf74da19f1a7bea9abff335adf24e178af4f27a661ca02a5dee66269d0",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "4ac01f6d1c9196b79ebdade6862b1efc7a5a6333b768a5d5c0f07ccd64ce8a56",
+      "target_sha256": "b77d1a82659461f4ce5de9b2554bcf943deb73d9c9aaeaeb65b439edf4643053",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/setup.png",
@@ -4901,38 +4901,38 @@
     {
       "source": "examples/tower_karst/figs/towers.png",
       "target": "examples/tower_karst/en/figs/towers.png",
-      "source_sha256": "03291a4aac122bcad8d6c2ad07d361f6de229c2d1aba52f4c741313a7ef9041c",
-      "target_sha256": "3106fdead10887c0599d472f23413e6622b094f97806df2b3a89fd0c98057202",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "21f6d7797e82f69ac7857f8be9d47ca9b94ea1a7b14729461b54f1ce20044b16",
+      "target_sha256": "810e0260664269ed2acb897089735e834aaefd863f8e201d58ae5f568b92c6b7",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/towers_base.png",
       "target": "examples/tower_karst/en/figs/towers_base.png",
-      "source_sha256": "980b18506e0bd38f8d9e3a17bfc519162c9a12a247d5e80c874e0891c5fc64e8",
-      "target_sha256": "30a49dc5e9746b5de8eeb6ec9335ff2ce7ba518cb29da3c62b5a6df111247d91",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "63f0360f22b7f6a42a56894b2346354dc9b044295dc2c10839c343c15de00bbe",
+      "target_sha256": "aab5c9052afe083ed2e623a9be871240398a7f808c9915db4744aea22712acfe",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/towers_base_hc50.png",
       "target": "examples/tower_karst/en/figs/towers_base_hc50.png",
-      "source_sha256": "64f59852b3f9f143a0c457a5bb597511d2478a6ffcbdd84be8d11f42e9d09dc9",
-      "target_sha256": "facaa24d255813f1ac342fee5c15a39467e6945b5fc47e91ed90fbb21ec7c1f3",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "e2713580fd57a5bc7fd1eb494093f9f473d61f1cb62785fd4319e7d470c4738c",
+      "target_sha256": "472364d7e123e016b3917d1880f27b76528c8adc176d5a19d0a205e0dd2ac2ad",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tower_karst/figs/towers_steady.png",
       "target": "examples/tower_karst/en/figs/towers_steady.png",
-      "source_sha256": "f9a9f309d4114ba08a258906ae750b8186793e36058ffe561d32a0082d7cfb36",
-      "target_sha256": "15c9b06131b5e3fb7407d96f9aedf36a26c8f151d92be0bca454f711bacb41b4",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures redrawn from the 2026-11-10/12 recomputation, with the English final-terrain title on two lines, 2026-11-12)",
+      "source_sha256": "c0792e24ae9b2206956f92b15eca6da7c498a2c687d82f6cb93e47e3510e8cf3",
+      "target_sha256": "b35e139f2ad9bd8fb50d9fb39d04862d15ba9aa6023521a641d9d727e628684c",
+      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
       "method": "assistant",
-      "reviewed_on": "2026-11-12"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/tsunami_coast/README.md",
