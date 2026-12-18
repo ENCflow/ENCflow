@@ -2246,11 +2246,11 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "bb05b1c9b1085a9f46bc07acb664d7e7e195f7543c787096e76229b713bc4382",
-      "target_sha256": "2b6ad050c8465a8a7d17ae3d3fb4dc92252189d417ffd4f5398f848f240aeece",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "4eb32c2f7731ca4b6797ee41b24e5890e02726d17809de422b337ee127278468",
+      "target_sha256": "52cc9b0f03047610b4161c75766af97afc37bf17faca14581ba84a84c1b75df4",
+      "reviewer": "Claude (Claude Code session; compared the rewritten slide0 explanation in the bullet on the slope-stability options: both now say that without the options the test uses the formula assuming slope-parallel seepage, with the same values and the link to the same guide subsection; the en paragraph was rewrapped; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/debris_dam/breach.md",
