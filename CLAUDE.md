@@ -92,6 +92,9 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
 - **init に早期 return 経路がある派生型は全成分デフォルト初期化必須**(§13)。
 - collective(gather/reduce/halo)の実行判定は全ランクで同一に。
   is_root ガードの内側に collective を置かない(§5)。
+- 実行時メッセージは `<context>: <message>` の英語 1 行で、Fortran のソースのコメントの外(文字定数と文)には ASCII 以外の
+  文字を書かない(日本語はコメントにだけ。検証ケースの試験用の Fortran プログラムも同じ。§4.1・§34.2)。
+  tools/consistency/check.py の ascii が CI で検査する(§4.6)。
 - `par_warn` は呼んだランクごとに表示する。全ランクで同じ値(namelist・格子・allreduce の結果)だけで決まる警告は
   `if (is_root)` の中で呼び、帯ごとに値が違う台帳・回数は全ランクが出す(§4.4)。
 - 静的データは3ゾーンのライフサイクル(初期化=全域、時間ループ=帯)。

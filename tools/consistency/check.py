@@ -4,7 +4,7 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
                                      [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
-                                     [tables] (省略時はすべて)
+                                     [tables] [ascii] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -141,6 +141,14 @@ tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業�
   2. 本文の行のセルの数が区切り行と同じ(多いセルは表示されない。少ない行は空のセルで埋まるが、書き漏れで列がずれる)
   3. 表の後に空行(引用の中では > だけの行)を置く(| を含まない行が表の直後に来たら誤り。箇条・見出しなどの始まる
      行では表は終わるが、規則を単純にするため同じく空行を求める)。ファイルの終わりで終わる表はよい
+ascii: リポジトリの Fortran のソース(git の管理下の *.f90・*.F90。git がなければ --root 以下)で、コメントの外に
+  ASCII 以外の文字を書かない(実行時メッセージは英語 1 行・ASCII だけ。developer.md §4.1。テストのプログラムの表示も
+  英語。§34.2。日本語はコメントにだけ書く。developer.md §4.6)。行ごとに最初の 1 文字を報告する。
+  1. 文字定数(メッセージ・書式・ファイル名・出力の見出し)の中に ASCII 以外の文字がない
+  2. 文字定数とコメントの外(文)に ASCII 以外の文字がない(コンパイラも誤りにする。検査の読み違いの検出も兼ねる)
+  文字定数の中の ! はコメントの始まりとして読まず、'' と "" は引用符そのものとして読む。文字定数の中で行末の & で
+  続けた行は、次のコメントでない行の先頭の &(なければ行頭)の後から文字定数が続く。!$ で始まる行(OpenMP の指示と
+  条件付きコンパイルの行)は !$ の後を文として読む。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -1952,22 +1960,99 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+FORTRAN_GLOBS = ("*.f90", "*.F90")   # リポジトリの Fortran はすべて自由形式
+
+
+def fortran_files(root: Path) -> list[str]:
+    """リポジトリの Fortran のソースの相対パス(git の管理下の FORTRAN_GLOBS。git がなければ root 以下)"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", *FORTRAN_GLOBS], cwd=root, capture_output=True,
+                             check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted({p.relative_to(root).as_posix() for g in FORTRAN_GLOBS for p in root.rglob(g)
+                   if ".git" not in p.parts})
+
+
+def fortran_nonascii(source: str) -> list[tuple[int, str, bool]]:
+    """自由形式の Fortran のソースで、コメントの外にある ASCII 以外の文字 → [(行番号, 最初の文字, 文字定数の中か)]
+    (1 行に 1 つ)。文字定数の中の ! はコメントの始まりでない。'' と ""(引用符そのもの)は、閉じてすぐ開くのと同じに
+    読める(文字定数の中か外かは変わらない)。文字定数の中で行末の & で継続した行は、次のコメントでない行の先頭の &
+    (なければ行頭)の後から文字定数が続く。!$ で始まる行(OpenMP の指示・条件付きコンパイル)は !$ の後を文として読む"""
+    found: list[tuple[int, str, bool]] = []
+    quote = ""                                   # 開いている文字定数の引用符(行をまたいで続くときも)
+    for no, line in enumerate(source.split("\n"), 1):
+        body = line.rstrip()
+        stripped = body.lstrip()
+        start = len(body) - len(stripped)
+        if quote:
+            if not stripped or stripped.startswith("!"):
+                continue                         # 継続の間のコメント行
+            if stripped.startswith("&"):
+                start += 1
+            else:
+                start = 0
+        elif stripped.startswith("!$"):
+            start += 2
+        hit = False
+        for i in range(start, len(body)):
+            ch = body[i]
+            if quote:
+                if ch == quote:
+                    quote = ""
+                elif ch == "&" and i == len(body) - 1:
+                    break                        # 文字定数の継続(quote は開いたまま次の行へ)
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "!":
+                break
+            if ord(ch) > 127 and not hit:
+                found.append((no, ch, bool(quote)))
+                hit = True
+        else:
+            quote = ""                           # 行末で閉じない文字定数(継続の & がない)はその行で終える
+    return found
+
+
+def check_ascii(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = fortran_files(root)
+    if not files:
+        return ["no Fortran source (*.f90) found"], notes
+    for rel in files:
+        try:
+            source = text(root / rel)
+        except UnicodeDecodeError:
+            errors.append(f"{rel}: not UTF-8 text")
+            continue
+        for no, ch, in_string in fortran_nonascii(source):
+            where = "in a character constant" if in_string else "outside comments and character constants"
+            errors.append(f"{rel}:{no}: non-ASCII character {ch!r} (U+{ord(ch):04X}) {where}; run-time messages "
+                          f"and other strings are ASCII only, and only comments may be written in Japanese "
+                          f"(developer.md §4.1)")
+    notes.append(f"info: {len(files)} Fortran source file(s) checked")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
-                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables"],
+                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "ascii"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables"]
+                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "ascii"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
-                     ("anchors", check_anchors), ("tables", check_tables)):
+                     ("anchors", check_anchors), ("tables", check_tables), ("ascii", check_ascii)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
