@@ -113,7 +113,14 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
      critical・single・master・masked のブロックの中と、atomic の直後の文は数えない。直していない既知の箇所
      OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
      いたら報告する)
-  手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
+  4. shared に載せた組み込み型のスカラー(配列・派生型でない変数。宣言を手続き・親の手続き・モジュールの順に引き、
+     ない名前は use するモジュールの宣言から引く)を、構文の中の call 文と関数の参照の実引数(添字・成分のない名前。
+     キーワード引数を含む)にして、intent(in)・value でない仮引数に渡さない(手続きが書けば、すべてのスレッドが同じ
+     変数に書く競合になる。developer.md §8.1)。呼び出し先は src/・utils/・bmi/ の定義から、通常の名前・総称名・
+     型束縛手続き(渡す実体の仮引数を除いて数える)・手続きポインタの成分の型の名前で引き、出力の引数を持つ
+     組み込みのサブルーチン(random_number など)も読む。OpenMP の実行時の手続き omp_* は数えない。呼び出し先の
+     定義も型も分からないときは、確かめられないとして報告する。critical などの中は 3 と同じく数えない
+  配列の要素への書き込みの重なりと、派生型の変数を出力引数に渡して書く形は、この検査では見つからない。
 pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
   (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
   検証ケース・チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の
@@ -1733,10 +1740,12 @@ def omp_written(part: str):
     return (m.group(1).lower(), "assigned") if m else None
 
 
-def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int, set[str]]:
-    """(問題, parallel 構文の数, 見つかった保留中の名前)"""
+def omp_issues(rel: str, source: str, pending: set[str], index: "FortranIndex | None" = None,
+               functions: set[str] | None = None, checked: list[int] | None = None) -> tuple[list[str], int, set[str]]:
+    """(問題, parallel 構文の数, 見つかった保留中の名前)。index があれば検査の 4 も行い、調べた実引数の数を checked[0] に足す"""
     lines = source.split("\n")
     directives = omp_directives(lines)
+    statements = numbered_statements(lines) if index is not None else []
     errors: list[str] = []
     found: set[str] = set()
     count = 0
@@ -1767,6 +1776,7 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
         shared = {name.strip() for clause in OMP_SHARED.findall(body) for name in clause.split(",")} - {""}
         inner = {d[0]: d for d in directives[k + 1:end]}
         guard, atomic, continued = 0, False, False
+        guarded: set[int] = set()                       # critical などの中のコードの行
         no = last + 1
         while no < directives[end][0]:
             if no in inner:
@@ -1780,6 +1790,8 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
             raw = lines[no - 1]
             m = OMP_CONDITIONAL.match(raw)
             code = fortran_code(m.group(1) + "  " + m.group(2) if m else raw)
+            if guard:
+                guarded.add(no)
             if code.strip():
                 parts = code.split(";")
                 for part in (parts[1:] if continued else parts):
@@ -1796,8 +1808,409 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
                         atomic = False
                 continued = code.rstrip().endswith("&")
             no += 1
+        if index is not None:
+            body = [(n, st) for n, st in statements if last < n < directives[end][0] and n not in guarded]
+            issues, n_args = omp_argument_issues(rel, first, body, shared, index, functions or set())
+            errors += issues
+            if checked is not None:
+                checked[0] += n_args
         k = end + 1
     return errors, count, found
+
+
+# 検査 omp の 4(developer.md §8.1・§168.7): shared の組み込み型のスカラーを、構文の中で intent(in)・value でない仮引数に
+# 渡さない。手続きの定義・総称名・型束縛・手続きポインタの成分・宣言を src/・utils/・bmi/ から読む
+F_TYPES = r"(?:real|integer|logical|complex|character|double\s*precision)"
+F_UNIT_START = re.compile(r"(module|program)\s+(\w+)$")
+F_SUBMODULE_START = re.compile(r"submodule\s*\(\s*(?:\w+\s*:\s*)?(\w+)\s*\)\s*(\w+)$")
+F_UNIT_END = re.compile(r"end\s*(?:module|submodule|program)\b")
+F_PROC_START = re.compile(r"(?:(?:pure|elemental|impure|recursive|non_recursive|module)\s+|"
+                          r"(?:" + F_TYPES + r"|type|class)\s*(?:\([^()]*\))?\s+)*(subroutine|function)\s+(\w+)\s*"
+                          r"(?:\(([^()]*)\))?")
+F_PROC_END = re.compile(r"end\s*(?:subroutine|function)\b")
+F_INTERFACE = re.compile(r"(abstract\s+)?interface\b\s*(\w*)\s*$")
+F_INTERFACE_END = re.compile(r"end\s*interface\b")
+F_MODULE_PROCEDURE = re.compile(r"(?:module\s+)?procedure\s*(?:::)?\s*(\w+(?:\s*,\s*\w+)*)$")
+F_TYPE_START = re.compile(r"type\s*(?:,[^:]*)?(?:::)?\s*(\w+)$")
+F_TYPE_END = re.compile(r"end\s*type\b")
+F_BINDING = re.compile(r"procedure\s*(?:,([^:]*))?::\s*(.+)$")
+F_GENERIC_BINDING = re.compile(r"generic\s*(?:,[^:]*)?::\s*(\w+)\s*=>\s*(.+)$")
+F_PROC_DECL = re.compile(r"procedure\s*\(\s*(\w+)\s*\)\s*(?:,([^:]*))?::\s*(.+)$")
+F_DECL = re.compile(r"(" + F_TYPES + r"|type\s*\(|class\s*\()[^:]*::")
+F_INTRINSIC_DECL = re.compile(F_TYPES + r"\b")
+F_CALL = re.compile(r"(?:\d+\s+)?call\s+(.+)$")
+F_IF = re.compile(r"(?:\d+\s+)?if\s*\(")
+F_KEYWORD = re.compile(r"(\w+)\s*=(?![=>])\s*(.*)$")
+# 出力の引数を持つ組み込みのサブルーチン: 仮引数の名前と、書くかどうか(intent が in でない)
+F_INTRINSIC_SUBROUTINES = {
+    "random_number": [("harvest", True)], "random_seed": [("size", True), ("put", False), ("get", True)],
+    "cpu_time": [("time", True)], "system_clock": [("count", True), ("count_rate", True), ("count_max", True)],
+    "date_and_time": [("date", True), ("time", True), ("zone", True), ("values", True)],
+    "get_command": [("command", True), ("length", True), ("status", True)],
+    "get_command_argument": [("number", False), ("value", True), ("length", True), ("status", True)],
+    "get_environment_variable": [("name", False), ("value", True), ("length", True), ("status", True),
+                                 ("trim_name", False)],
+    "execute_command_line": [("command", False), ("wait", False), ("exitstat", True), ("cmdstat", True),
+                             ("cmdmsg", True)],
+    "move_alloc": [("from", True), ("to", True)],
+    "mvbits": [("from", False), ("frompos", False), ("len", False), ("to", True), ("topos", False)],
+}
+
+
+def numbered_statements(lines: list[str]) -> list[tuple[int, str]]:
+    """自由形式のソースの文を、継続行をつないで (最初の行番号, 本文) で返す。本文は小文字で空白を 1 つに詰め、
+    文字列定数の中身とコメントを除く。`;` で区切った文は分ける。OpenMP の指示行は除き、条件付きコンパイルの
+    行 `!$ 文` はコードとして読む"""
+    out, buf, first = [], [], 0
+    for no, raw in enumerate(lines, 1):
+        if OMP_SENTINEL.match(raw):
+            continue
+        m = OMP_CONDITIONAL.match(raw)
+        code = fortran_code(m.group(1) + "  " + m.group(2) if m else raw).strip()
+        if not code:
+            continue
+        if buf and code.startswith("&"):
+            code = code[1:].strip()
+        if not buf:
+            first = no
+        more = code.endswith("&")
+        buf.append(code[:-1] if more else code)
+        if not more:
+            for part in " ".join(buf).split(";"):
+                if part.strip():
+                    out.append((first, " ".join(part.lower().split())))
+            buf = []
+    return out
+
+
+def fortran_split(text_: str, sep: str = ",") -> list[str]:
+    """括弧の外の sep で分ける"""
+    out, cur, depth = [], [], 0
+    for ch in text_:
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(ch, 0)
+        if ch == sep and depth == 0:
+            out.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    out.append("".join(cur).strip())
+    return out
+
+
+def fortran_entities(entities: str) -> dict[str, bool]:
+    """宣言の `::` の後の並び → {名前: 配列か(名前の後に括弧がある)}"""
+    out = {}
+    for item in fortran_split(entities):
+        m = re.match(r"(\w+)\s*(\()?", item.split("=")[0].strip())
+        if m:
+            out[m.group(1)] = bool(m.group(2))
+    return out
+
+
+def fortran_closing(text_: str, start: int) -> int:
+    """text_[start] の "(" に対応する ")" の次の位置(閉じていなければ len)"""
+    depth = 0
+    for i in range(start, len(text_)):
+        depth += {"(": 1, ")": -1}.get(text_[i], 0)
+        if depth == 0:
+            return i + 1
+    return len(text_)
+
+
+class FortranIndex:
+    """手続きの定義(仮引数と、宣言の属性)・総称名・型束縛・手続きポインタの成分と、有効範囲ごとの宣言"""
+
+    def __init__(self):
+        self.procs: dict[str, list[dict]] = {}          # 名前 → 有効範囲(subroutine・function。インターフェースの本体を含む)
+        self.generic: dict[str, set[str]] = {}          # 総称名 → 個別の名前(型束縛の generic は "%名前")
+        self.bindings: dict[str, set[tuple]] = {}       # 型束縛の名前 → {(実装の名前, 渡す実体の仮引数 or None)}
+        self.pointers: dict[str, set[tuple]] = {}       # 手続きポインタの成分 → {(型の名前, 渡す実体の仮引数 or None)}
+        self.proc_vars: dict[str, set[str]] = {}        # 手続きの仮引数・手続きポインタの変数 → {型の名前}
+        self.units: dict[str, dict] = {}                # モジュール・プログラムの名前 → 有効範囲
+        self.scopes: dict[str, list[dict]] = {}         # ファイル → 有効範囲(行の範囲・宣言・親)
+
+    def add_files(self, root: Path, files: list[Path]) -> dict[str, list[str]]:
+        sources = {}
+        for path in files:
+            rel = path.relative_to(root).as_posix()
+            sources[rel] = text(path).split("\n")
+            self._read(rel, numbered_statements(sources[rel]))
+        return sources
+
+    @staticmethod
+    def _passed(attrs: str):
+        """型束縛・手続きポインタの属性 → 渡す実体の仮引数(nopass なら None、pass(名前) ならその名前、既定は "")"""
+        attrs = attrs.replace(" ", "")
+        if "nopass" in attrs.split(","):
+            return None
+        m = re.search(r"\bpass\((\w+)\)", attrs)
+        return m.group(1) if m else ""
+
+    def _read(self, rel: str, statements: list[tuple[int, str]]):
+        stack: list[dict] = []
+        scopes = self.scopes.setdefault(rel, [])
+        iface = None                    # 開いているインターフェース・ブロック {"name"}(総称名のないときは "")
+        in_type, type_contains = False, False
+        for no, st in statements:
+            if F_UNIT_END.match(st):
+                while stack and stack[-1]["kind"] not in ("module", "program"):
+                    stack.pop()["last"] = no
+                if stack:
+                    stack.pop()["last"] = no
+                continue
+            m = F_UNIT_START.match(st) or F_SUBMODULE_START.match(st)
+            if m and not st.startswith(("module procedure", "module subroutine", "module function")):
+                sub = st.startswith("submodule")
+                scope = {"kind": "program" if st.startswith("program") else "module", "name": m.group(2),
+                         "parent": None, "host_unit": m.group(1) if sub else None, "decls": {}, "dummies": [],
+                         "first": no, "last": None, "spec": True}
+                self.units[scope["name"]] = scope
+                scopes.append(scope)
+                stack.append(scope)
+                continue
+            if F_INTERFACE_END.match(st):
+                iface = None
+                continue
+            m = F_INTERFACE.match(st)
+            if m:
+                iface = {"name": m.group(2)}
+                continue
+            if iface is not None and not (stack and stack[-1].get("interface_body")):
+                m = F_MODULE_PROCEDURE.match(st)
+                if m and iface["name"]:
+                    self.generic.setdefault(iface["name"], set()).update(
+                        x.strip() for x in m.group(1).split(","))
+                    continue
+            if in_type:
+                if F_TYPE_END.match(st):
+                    in_type = False
+                elif st == "contains":
+                    type_contains = True
+                elif (m := F_PROC_DECL.match(st)):
+                    passed = self._passed(m.group(2) or "")
+                    for name in fortran_entities(m.group(3)):
+                        self.pointers.setdefault(name, set()).add((m.group(1), passed))
+                elif type_contains and (m := F_GENERIC_BINDING.match(st)):
+                    self.generic.setdefault("%" + m.group(1), set()).update(
+                        "%" + x.strip() for x in m.group(2).split(","))
+                elif type_contains and (m := F_BINDING.match(st)):
+                    passed = self._passed(m.group(1) or "")
+                    for item in m.group(2).split(","):
+                        binding, _, impl = item.partition("=>")
+                        self.bindings.setdefault(binding.strip(), set()).add(((impl or binding).strip(), passed))
+                continue
+            m = F_TYPE_START.match(st)
+            if m and not st.startswith(("type(", "type (")):
+                in_type, type_contains = True, False
+                continue
+            if F_PROC_END.match(st):
+                if stack and stack[-1]["kind"] == "procedure":
+                    stack.pop()["last"] = no
+                continue
+            m = F_PROC_START.match(st)
+            if m and m.end() == len(st) or (m and st[m.end():].lstrip().startswith(("result", "bind"))):
+                scope = {"kind": "procedure", "function": m.group(1) == "function", "name": m.group(2),
+                         "parent": stack[-1] if stack else None, "host_unit": None, "decls": {},
+                         "dummies": [x.strip() for x in (m.group(3) or "").split(",") if x.strip()],
+                         "first": no, "last": None, "spec": True, "interface_body": iface is not None}
+                self.procs.setdefault(scope["name"], []).append(scope)
+                if iface is not None and iface["name"]:
+                    self.generic.setdefault(iface["name"], set()).add(scope["name"])
+                scopes.append(scope)
+                stack.append(scope)
+                continue
+            if st == "contains" and stack:
+                stack[-1]["spec"] = False
+                continue
+            if stack and stack[-1]["spec"] and (m := F_PROC_DECL.match(st)):
+                for name in fortran_entities(m.group(3)):
+                    self.proc_vars.setdefault(name, set()).add(m.group(1))
+                    stack[-1]["decls"][name] = (False, False, "procedure")
+                continue
+            if stack and stack[-1]["spec"] and F_DECL.match(st):
+                head, _, entities = st.partition("::")
+                intrinsic = bool(F_INTRINSIC_DECL.match(head))
+                array_attr = bool(re.search(r"\bdimension\s*\(", head))
+                for name, shaped in fortran_entities(entities).items():
+                    old = stack[-1]["decls"].get(name)
+                    attrs = head + ("," + old[2] if old else "")
+                    stack[-1]["decls"][name] = (intrinsic if not old else old[0], shaped or array_attr or
+                                                bool(old and old[1]), attrs)
+
+    def enclosing(self, rel: str, line: int):
+        best = None
+        for scope in self.scopes.get(rel, []):
+            if scope["first"] <= line and (scope["last"] is None or line <= scope["last"]):
+                if best is None or scope["first"] >= best["first"]:
+                    best = scope
+        return best
+
+    def declaration(self, scope, name: str, used: bool = True):
+        """名前の宣言 (組み込み型か, 配列か, 属性)。手続き・親の手続き・モジュール(サブモジュールは親のモジュール)の
+        順に引き、なければ(used のとき)、その名前を宣言するモジュールの宣言(どれも同じ型・形なら)。分からなければ None"""
+        while scope is not None:
+            if name in scope["decls"]:
+                return scope["decls"][name]
+            scope = scope["parent"] or self.units.get(scope.get("host_unit") or "")
+        if not used:
+            return None
+        found = {u["decls"][name][:2] for u in self.units.values() if u["kind"] == "module" and name in u["decls"]}
+        return (*found.pop(), "") if len(found) == 1 else None
+
+    def callees(self, designator: str) -> list[tuple[dict, object]]:
+        """呼び出し先の書き方(`名前`・`a%b(i)%名前`)→ [(手続きの有効範囲, 渡す実体の仮引数 or None)]"""
+        out = []
+        if "%" in designator:
+            name = re.sub(r"\([^()]*\)", "", designator).split("%")[-1].strip()
+            names = {x[1:] for x in self.generic.get("%" + name, {"%" + name})}
+            for n in names:
+                for impl, passed in self.bindings.get(n, set()) | self.pointers.get(n, set()):
+                    out += [(scope, passed) for scope in self.procs.get(impl, [])]
+            return out
+        for n in self.generic.get(designator, {designator}):
+            out += [(scope, None) for scope in self.procs.get(n, [])]
+            out += [(scope, None) for iface in self.proc_vars.get(n, ()) for scope in self.procs.get(iface, [])]
+        return out
+
+    @staticmethod
+    def dummy(scope: dict, passed, position: int | None, keyword: str | None):
+        """実引数の位置(0 から)かキーワード → (仮引数の名前, 書くかどうか, intent の表示)。対応しなければ None"""
+        dummies = list(scope["dummies"])
+        if passed is not None and dummies:
+            dummies.remove(passed if passed in dummies else dummies[0])
+        if keyword is not None:
+            name = keyword if keyword in dummies else None
+        else:
+            name = dummies[position] if position < len(dummies) else None
+        if name is None:
+            return None
+        attrs = scope["decls"].get(name, (None, None, ""))[2].replace(" ", "")
+        if re.search(r"(?:^|,)value(?:,|$)", attrs):
+            return name, False, "value"
+        m = re.search(r"intent\((inout|out|in)\)", attrs)
+        return name, not (m and m.group(1) == "in"), f"intent({m.group(1)})" if m else "no intent"
+
+    def functions_with_outputs(self) -> set[str]:
+        """intent(in)・value でない仮引数を持つ関数を呼べる名前(通常の名前・総称名、型束縛・成分は "%名前")"""
+        def writes(scope):
+            return scope["function"] and any(self.dummy(scope, None, k, None)[1] for k in range(len(scope["dummies"])))
+        names = {n for n, scopes in self.procs.items() if any(writes(s) for s in scopes)}
+        names |= {g for g, specs in self.generic.items() if not g.startswith("%") and specs & names}
+        names |= {"%" + b for table in (self.bindings, self.pointers) for b, impls in table.items()
+                  if any(writes(s) for impl, _ in impls for s in self.procs.get(impl, []))}
+        names |= {v for v, ifaces in self.proc_vars.items()
+                  if any(writes(s) for iface in ifaces for s in self.procs.get(iface, []))}
+        names |= {g for g, specs in self.generic.items() if g.startswith("%") and specs & names}
+        return names
+
+
+def omp_references(st: str, functions: set[str]) -> list[tuple[str, str]]:
+    """文の中の呼び出し → [(呼び出し先の書き方, 実引数の並びの括弧の中)]。call 文と、functions の関数の参照"""
+    out = []
+    head = 0                                            # `if (…)` の後の位置
+    if F_IF.match(st):
+        head = fortran_closing(st, st.index("("))
+    m = F_CALL.match(st[head:].strip())
+    call_paren = -1                                     # call 文の実引数の並びの "(" の位置
+    if m:
+        rest = m.group(1).strip()
+        start = len(st) - len(rest)
+        if rest.endswith(")"):
+            depth, k = 0, len(rest) - 1
+            while k >= 0:
+                depth += {")": 1, "(": -1}.get(rest[k], 0)
+                if depth == 0:
+                    break
+                k -= 1
+            designator, args = rest[:k].strip(), rest[k + 1:-1]
+            if re.search(r"\w\s*$", designator):
+                out.append((designator.replace(" ", ""), args))
+                call_paren = start + k
+            else:                                       # `call x%a(i)%p` の (i) は引数でない
+                out.append((rest.replace(" ", ""), ""))
+        else:
+            out.append((rest.replace(" ", ""), ""))
+    for fm in re.finditer(r"(%\s*)?\b(\w+)\s*\(", st):
+        name = ("%" if fm.group(1) else "") + fm.group(2)
+        if name not in functions or fm.end() - 1 == call_paren:
+            continue
+        designator = fm.group(2)
+        if fm.group(1):                                 # `a(i)%b%名前(` の `a(i)%b` を後ろへたどる
+            k, depth = fm.start(), 0
+            while k > 0:
+                ch = st[k - 1]
+                if ch == ")":
+                    depth += 1
+                elif ch == "(":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif depth == 0 and not (ch.isalnum() or ch in "_% "):
+                    break
+                k -= 1
+            designator = st[k:fm.start()].replace(" ", "") + "%" + fm.group(2)
+        start = st.index("(", fm.end() - 1)
+        out.append((designator, st[start + 1:fortran_closing(st, start) - 1]))
+    return out
+
+
+def omp_argument_issues(rel: str, construct_first: int, statements: list[tuple[int, str]], shared: set[str],
+                        index: FortranIndex, functions: set[str]) -> tuple[list[str], int]:
+    """構文の中の文(critical などの中を除く)について、検査 omp の 4。(問題, 調べた組み込み型のスカラーの実引数の数)"""
+    errors, checked = [], 0
+    scope = index.enclosing(rel, construct_first)
+    for no, st in statements:
+        for designator, args in omp_references(st, functions):
+            if not args.strip():
+                continue
+            if "%" not in designator and index.declaration(scope, designator, used=False) and \
+                    designator not in index.proc_vars:
+                continue                                # 関数と同じ名前の配列の参照
+            for position, arg in enumerate(fortran_split(args)):
+                keyword = None
+                mk = F_KEYWORD.match(arg)
+                if mk:
+                    keyword, arg = mk.group(1), mk.group(2).strip()
+                if arg not in shared or not re.fullmatch(r"\w+", arg):
+                    continue
+                name = designator.split("%")[-1]
+                if name.startswith("omp_") and "%" not in designator:
+                    continue                            # OpenMP の実行時の手続き(ロックの変数は共有して使う)
+                decl = index.declaration(scope, arg)
+                if decl is not None and (not decl[0] or decl[1]):
+                    continue                            # 派生型・配列の変数
+                checked += decl is not None
+                # 受ける仮引数のうち書くもの(なければ None)。呼び出し先が分からなければ resolved = False
+                writer, resolved = None, True
+                if name in F_INTRINSIC_SUBROUTINES and "%" not in designator and name not in index.procs:
+                    dummies = F_INTRINSIC_SUBROUTINES[name]
+                    hits = [d for d in dummies if d[0] == keyword] if keyword else dummies[position:position + 1]
+                    if hits and hits[0][1]:
+                        writer = f"the intrinsic `{name}` writes its argument `{hits[0][0]}`"
+                else:
+                    callees = index.callees(designator)
+                    resolved = bool(callees)
+                    for callee, passed in callees:
+                        hit = FortranIndex.dummy(callee, passed, position, keyword)
+                        if hit and hit[1]:
+                            writer = f"`{callee['name']}` receives it as `{hit[0]}` ({hit[2]})"
+                            break
+                if resolved and writer is None:
+                    continue                            # intent(in)・value の仮引数だけ
+                where = f"{rel}:{no}: `{arg}` is listed in shared(...) of the parallel construct at line " \
+                        f"{construct_first} and is an argument of `{designator}` here"
+                if not resolved:
+                    errors.append(f"{where}, but the check cannot find the definition of `{designator}` in src/, "
+                                  f"utils/ or bmi/, so it cannot tell whether it writes the argument (pass a private "
+                                  f"copy. developer.md §8.1)")
+                elif decl is None:
+                    errors.append(f"{where}, and {writer}, but the check cannot find the declaration of `{arg}`, "
+                                  f"so it cannot tell whether it is a scalar (declare it in the procedure or its "
+                                  f"module, or pass a private copy. developer.md §8.1)")
+                else:
+                    errors.append(f"{where}, and {writer}, so every thread may write the same variable (a data "
+                                  f"race). List it in private (developer.md §8.1・§8.2)")
+    return errors, checked
 
 
 def check_omp(root: Path) -> tuple[list[str], list[str]]:
@@ -1807,13 +2220,18 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     files = constructs = 0
     kept: list[str] = []
     seen: set[str] = set()
-    for path in sorted(p for d in OMP_DIRS for p in (root / d).rglob("*.f90")):
+    paths = sorted(p for d in OMP_DIRS for p in (root / d).rglob("*.f90"))
+    index = FortranIndex()
+    sources = index.add_files(root, paths)
+    functions = index.functions_with_outputs()
+    checked = [0]
+    for path in paths:
         rel = path.relative_to(root).as_posix()
-        source = text(path)
+        source = "\n".join(sources[rel])
         if "!$" not in source:
             continue
         pending = OMP_SHARED_WRITE_PENDING.get(rel, set())
-        issues, count, found = omp_issues(rel, source, pending)
+        issues, count, found = omp_issues(rel, source, pending, index, functions, checked)
         seen.add(rel)
         files += 1 if count else 0
         constructs += count
@@ -1825,6 +2243,8 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     for rel in sorted(set(OMP_SHARED_WRITE_PENDING) - seen):
         errors.append(f"{rel} is in OMP_SHARED_WRITE_PENDING but has no OpenMP directive; remove it from the list")
     notes.append(f"info: {constructs} parallel construct(s) in {files} file(s)")
+    notes.append(f"info: {checked[0]} shared scalar argument(s) of calls in the constructs checked against "
+                 f"{sum(len(v) for v in index.procs.values())} procedure definition(s)")
     if kept:
         notes.append(f"info: {len(kept)} known write(s) to a shared variable not reported "
                      f"(OMP_SHARED_WRITE_PENDING): {', '.join(kept)}")

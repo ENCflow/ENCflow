@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tools/consistency/check.py の単体テスト(標準ライブラリのみ)"""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -1322,6 +1323,10 @@ contains
     !$omp end parallel
     n_outside = 1                        ! 構文の外の代入は読まない
   end subroutine
+  subroutine sub(a, n)
+    real, intent(inout) :: a(:,:)
+    integer, intent(in) :: n
+  end subroutine
 end module
 """
 
@@ -1342,7 +1347,9 @@ class OmpTest(unittest.TestCase):
         with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {}, clear=True):
             errors, notes = check.check_omp(omp_repo())
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 2 parallel construct(s) in 1 file(s)"])
+        self.assertEqual(notes, ["info: 2 parallel construct(s) in 1 file(s)",
+                                 "info: 1 shared scalar argument(s) of calls in the constructs checked against "
+                                 "2 procedure definition(s)"])
 
     def test_real_repository_is_clean(self):
         errors, _ = check.check_omp(Path(__file__).resolve().parents[2])
@@ -1386,7 +1393,7 @@ class OmpTest(unittest.TestCase):
         self.assertIn("src/m_a.f90:24: the parallel construct is not closed", errors[0])
         errors = self.errors(OMP_SOURCE + "!$omp end parallel\n")
         self.assertEqual(len(errors), 1)
-        self.assertIn("src/m_a.f90:34: `!$omp end parallel` has no `!$omp parallel` before it", errors[0])
+        self.assertIn("src/m_a.f90:38: `!$omp end parallel` has no `!$omp parallel` before it", errors[0])
 
     def test_write_to_shared(self):
         # private から外して shared に載せた作業変数
@@ -1438,6 +1445,194 @@ class OmpTest(unittest.TestCase):
             self.assertEqual(len(errors), 1)
             self.assertIn("utils/x/tool.f90:1: `!$omp parallel do` without default(none)", errors[0])
             self.assertEqual(check.check_omp(Path(tempfile.mkdtemp()))[0], ["src/ not found"])
+
+
+OMP_ARGS_SOURCE = """\
+module m_b
+  use m_c
+  implicit none
+  type :: t_obj
+    procedure(get_iface), pointer, nopass :: get => null()
+  contains
+    procedure :: put => obj_put
+    procedure, nopass :: tick => obj_tick
+    generic :: add => put
+  end type
+  interface pick
+    module procedure pick_r, pick_i
+  end interface
+  abstract interface
+    subroutine get_iface(x, y)
+      real, intent(in) :: x
+      real, intent(out) :: y
+    end subroutine
+  end interface
+  real :: modv
+contains
+  subroutine obj_put(self, v)
+    class(t_obj), intent(inout) :: self
+    real, intent(inout) :: v
+  end subroutine
+  subroutine obj_tick(v)
+    real, intent(in) :: v
+  end subroutine
+  subroutine pick_r(v)
+    real, intent(out) :: v
+  end subroutine
+  subroutine pick_i(k)
+    integer, intent(in) :: k
+  end subroutine
+  real function grab(v, w)
+    real, intent(in) :: v
+    real, intent(inout) :: w
+    grab = v
+  end function
+  subroutine out3(a, b, c)
+    real, intent(in) :: a
+    real, value :: b
+    real :: c
+  end subroutine
+  subroutine s(o, a, n)
+    type(t_obj), intent(inout) :: o
+    real, intent(inout) :: a(:)
+    integer, intent(in) :: n
+    integer :: i
+    real :: x, y, z
+    !$omp parallel do default(none) private(i) &
+    !$omp   shared(o, a, n, x, y, z, modv, cv)
+    do i = 1, n
+      call out3(x, y, z)                 ! L_POS
+      call out3(c = x, a = y, &
+                b = z)                   ! L_KW (継続行)
+      call o%put(y)                      ! L_BIND
+      call o%add(z)                      ! L_GENBIND
+      call o%tick(x)                     ! nopass の intent(in)
+      call o%get(x, z)                   ! L_PTR
+      call pick(x)                       ! L_GENERIC
+      a(i) = grab(x, y) + a(i)           ! L_FUNC
+      if (n > 0) call random_number(z)   ! L_INTRINSIC
+      call omp_set_lock(n)               ! OpenMP の実行時の手続きは数えない
+      call out3(a(i), x, modv)           ! L_MODVAR
+      call out3(x, x, cv)                ! L_USED
+      call obj_put(o, a)                 ! 派生型・配列は数えない
+    end do
+    !$omp end parallel do
+  end subroutine
+end module
+"""
+
+OMP_ARGS_USED = """\
+module m_c
+  implicit none
+  real :: cv
+end module
+"""
+
+
+def line_of(source: str, marker: str) -> int:
+    return next(no for no, line in enumerate(source.split("\n"), 1) if marker in line)
+
+
+class OmpArgumentTest(unittest.TestCase):
+    def hits(self, sources):
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {}, clear=True):
+            errors = check.check_omp(omp_repo(sources))[0]
+        return errors, [(int(m.group(1)), m.group(2)) for e in errors
+                        for m in [re.match(r"src/m_b\.f90:(\d+): `(\w+)` is listed in shared", e)] if m]
+
+    def test_writes_to_shared_scalars(self):
+        errors, hits = self.hits({"src/m_b.f90": OMP_ARGS_SOURCE, "src/m_c.f90": OMP_ARGS_USED})
+        src = OMP_ARGS_SOURCE
+        self.assertEqual(hits, [(line_of(src, "L_POS"), "z"), (line_of(src, "L_KW") - 1, "x"),
+                                (line_of(src, "L_BIND"), "y"), (line_of(src, "L_GENBIND"), "z"),
+                                (line_of(src, "L_PTR"), "z"), (line_of(src, "L_GENERIC"), "x"),
+                                (line_of(src, "L_FUNC"), "y"), (line_of(src, "L_INTRINSIC"), "z"),
+                                (line_of(src, "L_MODVAR"), "modv"), (line_of(src, "L_USED"), "cv")])
+        self.assertIn("is an argument of `out3` here, and `out3` receives it as `c` (no intent), so every thread "
+                      "may write the same variable (a data race). List it in private (developer.md §8.1・§8.2)",
+                      errors[0])
+        self.assertIn("`obj_put` receives it as `v` (intent(inout))", errors[2])     # 渡す実体 self を除いて数える
+        self.assertIn("`get_iface` receives it as `y` (intent(out))", errors[4])     # 手続きポインタの成分の型
+        self.assertIn("`pick_r` receives it as `v` (intent(out))", errors[5])        # 総称名の個別の手続き
+        self.assertIn("the intrinsic `random_number` writes its argument `harvest`, so every thread may write the "
+                      "same variable", errors[7])
+
+    def test_reads_are_clean(self):
+        src = OMP_ARGS_SOURCE
+        for marker in ("L_POS", "L_KW", "L_BIND", "L_GENBIND", "L_PTR", "L_GENERIC", "L_FUNC", "L_INTRINSIC",
+                       "L_MODVAR", "L_USED"):
+            src = "\n".join(line for line in src.split("\n") if marker not in line)
+        src = src.replace("      call out3(c = x, a = y, &\n", "")
+        errors, hits = self.hits({"src/m_b.f90": src, "src/m_c.f90": OMP_ARGS_USED})
+        self.assertEqual(errors, [])
+
+    def test_private_and_critical_are_clean(self):
+        src = OMP_ARGS_SOURCE.replace("private(i)", "private(i, x, y, z)").replace("shared(o, a, n, x, y, z,", "shared(o, a, n,")
+        errors, _ = self.hits({"src/m_b.f90": src, "src/m_c.f90": OMP_ARGS_USED})
+        self.assertEqual([e for e in errors if "modv" not in e and "`cv`" not in e], [])
+        guarded = OMP_ARGS_SOURCE.replace("      call pick(x)                       ! L_GENERIC\n",
+                                          "      !$omp critical\n      call pick(x)\n      !$omp end critical\n")
+        _, hits = self.hits({"src/m_b.f90": guarded, "src/m_c.f90": OMP_ARGS_USED})
+        self.assertNotIn("x", [name for no, name in hits if no == line_of(guarded, "call pick(x)")])
+
+    def test_unknown_definition_or_declaration(self):
+        src = OMP_ARGS_SOURCE.replace("      call omp_set_lock(n)", "      call ext_sub(x)\n      call omp_set_lock(n)")
+        errors, _ = self.hits({"src/m_b.f90": src, "src/m_c.f90": OMP_ARGS_USED})
+        self.assertTrue(any(f"src/m_b.f90:{line_of(src, 'ext_sub')}: `x` is listed in shared(...)" in e and
+                            "cannot find the definition of `ext_sub`" in e for e in errors))
+        # use するモジュールのファイルがなければ、cv の宣言が分からない(受ける仮引数が書くときだけ報告する)
+        errors, _ = self.hits({"src/m_b.f90": OMP_ARGS_SOURCE})
+        self.assertTrue(any(f"src/m_b.f90:{line_of(OMP_ARGS_SOURCE, 'L_USED')}: `cv` is listed" in e and
+                            "cannot find the declaration of `cv`" in e for e in errors))
+        read_only = OMP_ARGS_SOURCE.replace("call out3(x, x, cv)", "call out3(cv, x, z)")
+        errors, _ = self.hits({"src/m_b.f90": read_only})
+        self.assertFalse(any("`cv`" in e for e in errors))
+
+    def test_procedure_arguments_and_arrays(self):
+        src = """\
+module m_d
+  implicit none
+  abstract interface
+    subroutine cb_iface(v)
+      real, intent(out) :: v
+    end subroutine
+  end interface
+contains
+  real function twice(w)
+    real, intent(inout) :: w
+    twice = 2.0 * w
+  end function
+  subroutine s(cb, n)
+    procedure(cb_iface) :: cb
+    integer, intent(in) :: n
+    integer :: i
+    real :: x, y, twice(10)
+    !$omp parallel do default(none) private(i, y) shared(n, x, cb)
+    do i = 1, n
+      call cb(x)
+      y = twice(n) + x
+    end do
+    !$omp end parallel do
+  end subroutine
+end module
+"""
+        with mock.patch.dict(check.OMP_SHARED_WRITE_PENDING, {}, clear=True):
+            errors = check.check_omp(omp_repo({"src/m_d.f90": src}))[0]
+        self.assertEqual(len(errors), 1, errors)               # 手続きの仮引数の型で引く。twice(n) は配列の参照
+        self.assertIn(f"src/m_d.f90:{line_of(src, 'call cb(x)')}: `x` is listed in shared(...)", errors[0])
+        self.assertIn("`cb_iface` receives it as `v` (intent(out))", errors[0])
+
+    def test_statement_reader(self):
+        lines = ["  call f(a, &   ! コメント", "    & 'x, y', b); c = 1", "!$omp parallel", "!$ call g(d)", "", "x = 'a!b'"]
+        self.assertEqual(check.numbered_statements(lines),
+                         [(1, "call f(a, , b)"), (1, "c = 1"), (4, "call g(d)"), (6, "x =")])
+        self.assertEqual(check.omp_references("call x%a(i)%p(u, v(1, 2))", set()), [("x%a(i)%p", "u, v(1, 2)")])
+        self.assertEqual(check.omp_references("call x%a(i)%p", set()), [("x%a(i)%p", "")])
+        self.assertEqual(check.omp_references("if (f(1) > 0) call q(u)", set()), [("q", "u")])
+        self.assertEqual(check.omp_references("y = 2*g(u, h(v)) + z%k(w)", {"g", "%k"}),
+                         [("g", "u, h(v)"), ("z%k", "w")])
+        self.assertEqual(check.omp_references("call f(a(1)%b%k(w), 1)", {"%k"}),
+                         [("f", "a(1)%b%k(w), 1"), ("a(1)%b%k", "w")])
 
 
 PAGE_JA = """\
