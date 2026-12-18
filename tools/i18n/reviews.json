@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "5e1045c0254a7e97c43b5f531965d0975f0a09c8566811a7626c7e4c732e1b58",
-      "target_sha256": "d9bec236cd6db1012f5e02b4519ae8298c11d6e83f92602e030c86c8c3d02b3e",
-      "reviewer": "Claude (Claude Code session; compared the rewritten minimal-input paragraph of limestone dissolution: start-up stop and warning)",
+      "source_sha256": "0481d517f3bf50ce404151393bea7d854f14a3c1b34cd333165352a42bab6944",
+      "target_sha256": "c0331787ec05da7901a2d6009356d64b4d8668eaf5e2693e3b50e88c4c016f07",
+      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -644,20 +644,20 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "468a21a5488f8d6fc6f57d13d75a68fbbc4cb2681fc0b3791e26e70820ec42b8",
-      "target_sha256": "7dc86f9bbc4a24b38e822e04ae0f85b99381976a1ef13287c3b1e3f74e70dcfc",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b8e145aabb58dedb5c67efcd1548e8c968f9379ab30c958ab75fa4c49d1a3382",
+      "target_sha256": "d617d91b2835508581cc5be678a45c7aae4749154caed8418fb7fe11233add57",
+      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "917af95493622adbd297922fb37b0db2327e44d9e4b93a4bb394c5b9200f92a3",
-      "target_sha256": "d59d6bbf396f8bb156335d31fe6a240ff5f01ae1fa9e6499784456fd19712c66",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "cd7ae38352fc101d2aa17bf1fee3f121ed7b4857f65c0164d3dc22cc6799251f",
+      "target_sha256": "79891525ccc0afd073ccfebb4eacc3e7c3008780e1319bfccdc80b08077090a3",
+      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/wq.md",
