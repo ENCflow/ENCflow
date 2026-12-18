@@ -54,6 +54,7 @@ module m_geomorph
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
                          par_allreduce_max, par_sum_rows
   use m_util, only : itoa, rtoa, param_default, es_out
+  use m_secflow, only : t_secflow     ! 平衡二次流の係数(§84.3)
   implicit none
   private
 
@@ -168,10 +169,7 @@ module m_geomorph
     logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)
     logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§152.3)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
-    logical :: f_sec = .false.       ! 平衡二次流項
-    real :: nstar = 0.0              ! N*
-    real :: rmax = 1.0               ! |r| の上限
-    real :: vmin = 0.0               ! 曲率評価の最小流速 (m/s)
+    logical :: f_sec = .false.       ! 平衡二次流項(係数は gm%sec)
     real, allocatable :: rsec(:,:)   ! 河床近傍の横断流速比 r = N* h κ(セル。帯±ハロ。
                                      !   自帯で評価しハロ交換、エッジ値は両セル平均)
     real, allocatable :: fdon(:,:)   ! 供給量制限係数(0〜1。セルの総流出要求が可動層
@@ -601,6 +599,8 @@ module m_geomorph
     !     submodule は引数 gm 経由で参照する。nesting_plan.md §3.2 A 群) ---
     type(t_creep) :: crp             ! 斜面クリープ
     type(t_fluvial) :: flv           ! 掃流砂
+    type(t_secflow) :: sec           ! 平衡二次流の係数 N*・|r| の上限・最小流速(掃流砂の向きの補正 f_secflow が
+                                     !   使う。r の評価は m_secflow の secflow_ratio。§84.3)
     type(t_debris) :: dbr            ! 土石流 E-D
     type(t_splash) :: spl            ! 乾式斜面侵食
     type(t_wetlw) :: wlw             ! 湿潤侵食の剥離深の横方向拡散(§84.16)
@@ -653,14 +653,6 @@ module m_geomorph
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
-    end subroutine
-    ! 平衡二次流の河床近傍の横断流速比 gm%flv%rsec(f_secflow > 0。§84.3)。実装は m_geomorph_fluvial で、
-    ! 単一粒径の掃流砂と混合粒径の掃流砂(m_geomorph_bedmix の calc_fluvial_bmix)が共用する
-    module subroutine eval_secflow(gm, p, g, s)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(in) :: s
     end subroutine
     module subroutine init_suspend(gm, p, b, list)
       type(t_geomorph), intent(inout) :: gm
