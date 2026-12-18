@@ -4,7 +4,7 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
                                      [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
-                                     (省略時はすべて)
+                                     [tables] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -131,6 +131,14 @@ anchors: 利用者向けの Markdown(math と同じ範囲。内部の作業記�
   1. リンク先のファイルがある(リポジトリの中)
   2. リンク先が Markdown なら、#… がそのファイルの見出しの id(GitHub と同じ形。同じ id の 2 つ目からは -1・-2 …)か
      `<a id="…">`・`<a name="…">` の名前(%xx は戻して比べる)。見出しは # で始める形(ATX)だけを読む
+tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)の表の各行のセルの数を、区切り行(|---|)の
+  セルの数と照合する(developer.md §178)。GitHub(GFM)は、行の先頭と末尾の | を 1 つずつ外し、\\ の付かない | でセルを
+  分ける。分けるのはインラインの解釈より前なので、コードスパン・数式の中の | でも分かれる(セルの中の | は \\| と書く。
+  数式では \\lvert・\\rvert)。区切り行の直前の | を含む行を見出しの行、区切り行に続く | で始まる行を本文の行として読む
+  (箇条・引用の中の表は字下げと > を外して読む)。コードブロックの中は読まない。
+  1. 見出しの行のセルの数が区切り行と同じ(違うと表にならず、行がそのまま文として表示される)
+  2. 本文の行のセルの数が区切り行と同じ(多いセルは表示されない。少ない行は空のセルで埋まるが、書き漏れで列がずれる)
+  表の直後に空行を置かずに続けた | で始まらない行(GFM では表の行に取り込まれる)は調べない。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -225,6 +233,12 @@ UC_ANCHOR_LINK = re.compile(r"\]\(#(uc-[a-z0-9-]+)\)")
 GUIDE_UC_NAME = re.compile(r"^\[([^\]]+)\]\(users_guide/usecases\.md#(uc-[a-z0-9-]+)\)$")
 MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
 TABLE_RULE = re.compile(r"\|(?:\s*:?-+:?\s*\|)+")
+# 表の行の読み方(GFM。developer.md §178): 字下げと引用の >(箇条・引用の中の表)、区切り行のセル、セルを分ける |
+TABLE_LEAD = re.compile(r"^[ \t]*(?:>[ \t]?)*[ \t]*")
+TABLE_DELIM_CELL = re.compile(r":?-+:?")
+CELL_PIPE = re.compile(r"(?<!\\)\|")
+TABLE_PIPE_HINT = ("A | not preceded by \\ splits a cell, also inside a code span or a formula: write \\| "
+                   "(\\lvert … \\rvert in a formula) or reword (developer.md §178)")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
 STAR_RUN = re.compile(r"\*{2,}")
@@ -781,7 +795,14 @@ def visible(cell: str) -> str:
 
 
 def table_cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    """表の行のセル(GFM の読み方: 字下げと引用の > を外し、先頭と末尾の | を 1 つずつ外して、\\ の付かない | で分ける。
+    コードスパン・数式の中の | でも分ける。\\| はセルの中の |)"""
+    s = TABLE_LEAD.sub("", line).strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    return [c.strip() for c in CELL_PIPE.split(s)]
 
 
 def link_paths(cell: str, base: str) -> list[str]:
@@ -1552,6 +1573,74 @@ def check_anchors(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def table_delimiter(line: str) -> int:
+    """GFM の表の区切り行(|---|:--:| の形で、| を含む)ならセルの数、そうでなければ 0"""
+    if "|" not in line:
+        return 0
+    cells = table_cells(line)
+    return len(cells) if all(TABLE_DELIM_CELL.fullmatch(c) for c in cells) else 0
+
+
+def table_issues(source: str) -> tuple[int, list[tuple[int, int, int, str]]]:
+    """GFM の表で、セルの数が区切り行と違う行(developer.md §178)→ (表の数, [(行番号, セルの数, 区切り行のセルの数, 種類)])。
+    種類は header(見出しの行)か row(本文の行)。区切り行の直前の | を含む行を見出しの行、区切り行に続く | で始まる行を
+    本文の行として読む(字下げと引用の > は外す)。コードブロックの中は読まない"""
+    out, tables = [], 0
+    lines = source.split("\n")
+    fence, i = None, 0          # fence: 開いているコードブロックの区切り(``` など)
+    while i < len(lines):
+        body = TABLE_LEAD.sub("", lines[i])
+        m = ANY_FENCE.match(body)
+        if fence:
+            if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= len(fence) and not m.group(3).strip():
+                fence = None
+            i += 1
+            continue
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            fence = m.group(2)
+            i += 1
+            continue
+        n = table_delimiter(lines[i + 1]) if "|" in body and i + 1 < len(lines) else 0
+        if not n:
+            i += 1
+            continue
+        tables += 1
+        k = len(table_cells(lines[i]))
+        if k != n:
+            out.append((i + 1, k, n, "header"))
+        i += 2
+        while i < len(lines) and TABLE_LEAD.sub("", lines[i]).startswith("|"):
+            k = len(table_cells(lines[i]))
+            if k != n:
+                out.append((i + 1, k, n, "row"))
+            i += 1
+    return tables, out
+
+
+def check_tables(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    tables = 0
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        count, issues = table_issues(text(path))
+        tables += count
+        for no, k, n, kind in issues:
+            if kind == "header":
+                errors.append(f"{rel}:{no}: the header row of the table has {k} cells but the delimiter row under it "
+                              f"has {n}, so the table is not rendered. {TABLE_PIPE_HINT}")
+            elif k > n:
+                errors.append(f"{rel}:{no}: the table row has {k} cells but the delimiter row has {n}; the cells "
+                              f"beyond it are not shown. {TABLE_PIPE_HINT}")
+            else:
+                errors.append(f"{rel}:{no}: the table row has {k} cells but the delimiter row has {n}; write every "
+                              f"cell (an empty one as | |) (developer.md §178)")
+    notes.append(f"info: {tables} table(s) in {len(files)} Markdown file(s) checked")
+    return errors, notes
+
+
 SRC_DIR = "src"
 SRC_MAKEFILE = "src/Makefile"
 PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
@@ -1856,17 +1945,17 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
-                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"],
+                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                         "math", "dates", "deps", "omp", "pagetoc", "anchors"]
+                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
-                     ("anchors", check_anchors)):
+                     ("anchors", check_anchors), ("tables", check_tables)):
         if name not in what:
             continue
         errors, notes = fn(args.root)
