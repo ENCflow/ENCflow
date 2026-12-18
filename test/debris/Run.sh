@@ -1,7 +1,7 @@
 #!/bin/bash
 # debris: 土石流(浸食起動型)の疎通・保存則検定(逐次実行)
 #   ./Run.sh
-# 合否は Check_debris.py(固体保存・共動更新恒等・侵食/堆積の活性)と、構成 7 の
+# 合否は Check_debris.py(固体保存・共動更新恒等・侵食/堆積の活性)と、構成 7・11 の
 # Check_debris_eq.py(斜面等流の平衡濃度)、構成 9・10 の Check_debris_tk.py(高橋・中川則への追加:
 # 不飽和床の侵食速度・緩い勾配の掃流状集合流動の平衡濃度)。
 # 実行後の save/ は save_serial/ にも複製する(Run_MPI.sh のバイト比較用)
@@ -76,6 +76,14 @@ rm -rf result_eq save_eq
 ./encflow param_eq.txt > Screen_eq.log 2>&1 || { echo "ERROR: param_eq.txt run failed" >&2; exit 1; }
 python3 "$sdir/Check_debris_eq.py" save_eq || rc=1
 rm -rf save_eq_serial && cp -r save_eq save_eq_serial
+
+# 構成 11: 構成 7 の φ = 30° 版(勾配 0.60・0.20・0.13・0.12・0.10・0.02)。石礫型と未成熟の境の勾配が
+# φ とともに動く(30° で 0.114)ことを、0.13・0.12 の水路が石礫型の C∞ になることで確かめる(developer.md §176.1)
+python3 "$sdir/make_eq.py" z 30 > z_eq30.txt || exit 1
+rm -rf result_eq30 save_eq30
+./encflow param_eq30.txt > Screen_eq30.log 2>&1 || { echo "ERROR: param_eq30.txt run failed" >&2; exit 1; }
+python3 "$sdir/Check_debris_eq.py" save_eq30 30 || rc=1
+rm -rf save_eq30_serial && cp -r save_eq30 save_eq30_serial
 
 # 構成 9・10: 高橋・中川則(f_dbed = 3)への追加(developer.md §28.18)。地形と初期水深は構成 7 と同じ。
 # 設定 p_tk_*.txt は make_tk.py が書く

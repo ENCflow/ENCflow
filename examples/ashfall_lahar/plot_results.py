@@ -361,12 +361,15 @@ TANPHI, SG, CSTAR, MU = np.tan(np.radians(30.0)), 1.65, 0.5, 0.05   # db_phi、f
 ST_VALLEY, ST_FAN = 0.35, 0.08
 
 
+TB = SG * TANPHI / (6.7 + SG)   # 石礫型と未成熟の境の勾配(6.7 c∞ = 1。φ = 30° で 0.114)
+
+
 def c_inf(tn):
-    """高橋型の平衡濃度(f_dbed = 1。massflow.md §3 の式。上限 0.9 C*)。"""
+    """高橋型の平衡濃度(f_dbed = 1。massflow.md §3 の式。上限 0.9 C*。石礫型より小さい所だけ未成熟の式)。"""
     tn = np.asarray(tn, float)
-    stony = tn / (SG * (TANPHI - tn))
-    out = np.where(tn > 0.138, stony, np.where(tn > 0.03, 6.7 * stony ** 2, 0.0))
-    return np.minimum(out, 0.9 * CSTAR)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        stony = np.where(tn >= TANPHI, 0.9 * CSTAR, np.minimum(tn / (SG * (TANPHI - tn)), 0.9 * CSTAR))
+    return np.where(tn > 0.03, np.where(6.7 * stony >= 1.0, stony, 6.7 * stony ** 2), 0.0)
 
 
 def laws():
@@ -381,7 +384,7 @@ def laws():
     ax = axs[0]
     tn = np.linspace(0.0, 0.42, 800)
     stony = tn / (SG * (TANPHI - tn))
-    ax.plot(tn, np.where(tn > 0.138, np.minimum(stony, 1.0), np.nan), color="0.6", lw=1.0, ls="--")
+    ax.plot(tn, np.where(tn > TB, np.minimum(stony, 1.0), np.nan), color="0.6", lw=1.0, ls="--")
     ax.plot(tn, c_inf(tn), color=C_LAHAR, lw=2.2)
     ax.axhline(0.9 * CSTAR, color="0.4", lw=0.8, ls=":")
     ax.text(0.005, 0.9 * CSTAR + 0.012, T("運べる上限 0.9 C* = 0.45", "cap 0.9 C* = 0.45"), fontsize=8, color="0.3")

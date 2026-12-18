@@ -117,13 +117,13 @@ make run                                    # main case (1 to 2 hours)
 python3 plot_setup.py                       # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_results.py | tee analysis.txt  # figs/maps, sections, towers, hydrograph.png and the tables
 python3 make_terrain.py --steady            # infiltration map ksv_steady.txt for the quasi-steady forcing (section "1 Myr" below)
-./encflow param_steady.txt > Screen_steady.log          # 0.99 Myr with quasi-steady forcing (about 20 minutes)
+./encflow param_steady.txt > Screen_steady.log 2>&1        # 0.99 Myr with quasi-steady forcing (about 20 minutes)
 python3 plot_results.py param_steady.txt steady | tee analysis_steady.txt   # figs/*_steady.png
 python3 make_terrain.py --steady --base     # inputs with the base level: z_base, gwc_bot, gwc_outfall, uplift, sol_base, ksv_base.txt (section "base level" below)
 python3 plot_setup.py                       # with these inputs it also draws figs/setup_base.png (base-level configuration and the four configurations; does not use the results)
-./encflow param_base.txt > Screen_base.log  # 0.99 Myr with a base level (water table) and uplift (about 1.5 hours on 4 threads)
+./encflow param_base.txt > Screen_base.log 2>&1  # 0.99 Myr with a base level (water table) and uplift (about 1.5 hours on 4 threads)
 python3 plot_results.py param_base.txt steady | tee analysis_base.txt       # figs/*_base.png
-./encflow param_base_hc50.txt > Screen_base_hc50.log   # sensitivity variant rf_hc = 50 m (shared inputs; about 1.5 hours)
+./encflow param_base_hc50.txt > Screen_base_hc50.log 2>&1   # sensitivity variant rf_hc = 50 m (shared inputs; about 1.5 hours)
 python3 plot_results.py param_base_hc50.txt steady | tee analysis_base_hc50.txt   # figs/*_base_hc50.png
 ```
 
@@ -292,7 +292,7 @@ else is as in param_steady.txt.
 |---|---|
 | Landform time | 985,626 years (60 days × 6×10⁶). Uplift 197 m (0.2 mm/yr × 985,626 years) |
 | Plain | lowering of the surface by dissolution 206.6 m (210 mm/kyr; one tenth of the 230 m of dissolved rock remains as residue) − uplift 197.1 m = net lowering 9.5 m (median). Residue soil 1 → 24 m, median bedrock surface −33 m |
-| Tower tops | 39.3 to 40.3 → 56.4 to 59.4 m (uplift 197 m − lowering 178 to 181 m). 62 to 74 mm/kyr in the first 164 kyr, then the same rate as the plain |
+| Tower tops | 39.3 to 40.3 → 56.4 to 59.5 m (uplift 197 m − lowering 178 to 181 m). 62 to 73 mm/kyr in the first 164 kyr, then the same rate as the plain |
 | Height above the plain | 40 → 66 to 69 m (reached at 164 kyr, constant afterwards; the small hills 20 → 36 m). Equivalent radius 79 → 82 m (unchanged) |
 | Tower shape | paraboloid hill → cone of 37 to 41° (close to the talus angle of repose 35°). The maximum bedrock slope of 82° is the wall of the foot pits |
 | Foot pits | the surface is at about the plain level (buried in residue; sd up to 92 m); the bedrock surface is at −94 m |
@@ -311,7 +311,7 @@ of the base level.
 cones 66 to 69 m high and 82 m in radius (with the configuration of the previous section the height
 keeps falling to 48–50 m). Dissolution by the recharge under the soil (all of the rain) lowers the
 plain at 210 mm/kyr, which almost balances the uplift of 200 mm/kyr; the towers go down at the rate
-of the surface source (62 to 74 mm/kyr ≈ the 70 mm/kyr of 2.5 % infiltration + 0.3 × runoff) only
+of the surface source (62 to 73 mm/kyr ≈ the 70 mm/kyr of 2.5 % infiltration + 0.3 × runoff) only
 during the first 164 kyr, gaining relative height, and afterwards their feet are cut by the
 concentrated dissolution at the feet (the valve fires in 750 cells per update on average) and they
 go down at the same rate as the plain, collapsing into cones at the angle of repose of the talus.

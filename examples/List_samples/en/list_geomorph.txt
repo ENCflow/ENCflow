@@ -311,7 +311,7 @@
                            !   3: Takahashi-Nakagawa 1991 - saturated-bed erosion
                            !   (eq. 12) + deposition with inertia coefficient
                            !   (eq. 27). Rates delta_e/delta_d.|V|h/d (checked
-                           !   against the literature. db_d50 required. Horadani
+                           !   against the literature. Grain size db_d50. Horadani
                            !   values delta_e=0.0001, delta_d=0.5),
                            !   4: velocity-proportional entrainment E = delta_e.|V| -
                            !   path entrainment for avalanches and debris
@@ -346,20 +346,20 @@
                            !   Manning combined,
                            !   2: Egashira constitutive law (yield stress +
                            !   laminar resistance; checked against the
-                           !   literature. db_d50/db_erest required),
+                           !   literature. Uses db_d50/db_erest),
                            !   3: Takahashi-Nakagawa 1991 stony type (yield
                            !   tan(alpha')=0.45 + dilatant term. Switches
                            !   automatically between stony / immature / mud
                            !   types by concentration and relative depth;
-                           !   checked against the literature. db_d50 required),
+                           !   checked against the literature. Uses db_d50),
                            !   4: Voellmy equivalent fluid (yield mu + turbulent
                            !   term gV^2/(xi h). The operational standard for
                            !   debris avalanches and pyroclastic flows.
-                           !   db_mu/db_xi required. Typically combined with
+                           !   Uses db_mu/db_xi. Typically combined with
                            !   f_dbed=0),
                            !   5: constant retarding stress tau_y + Manning
                            !   combined (proven for runout and deposition of
-                           !   pyroclastic flows. db_tauy required))
+                           !   pyroclastic flows. Uses db_tauy))
   db_d50 = 0.0             ! representative grain size (m). Used by f_dbres=2,3 /
                            !   f_dbed=3. 0 = default 0.05
   db_erest = 0.0           ! particle restitution coefficient e (0-1]. Used by
