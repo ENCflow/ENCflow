@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0481d517f3bf50ce404151393bea7d854f14a3c1b34cd333165352a42bab6944",
-      "target_sha256": "c0331787ec05da7901a2d6009356d64b4d8668eaf5e2693e3b50e88c4c016f07",
-      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
+      "source_sha256": "70c0c53c334c34e2048d63172fc8bd5ed15282a33037ed4c6f2b41b5d6100ab8",
+      "target_sha256": "2a4be34f87c8221ac8526d283f2640275652f065e1ad3312cf98276362aebf82",
+      "reviewer": "Claude (Claude Code session; two items added to the end-of-run warning list under Ledgers and log in both files: the capacity-feed line, net and possibly negative, and the inflow_qb line; checked to match item by item; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },

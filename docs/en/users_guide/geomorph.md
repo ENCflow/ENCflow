@@ -1551,7 +1551,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   caused a sediment budget imbalance of ..." (volume lost at the bedrock floor; the supply
   limiter leaves only round-off, and the line appears only above 1e-9 m³),
   "slide min Fs = ..." (run minimum safety factor), "splash exported
-  sediment volume = ..." (volume exported by dry erosion). "bedslide plunge speeds ..." and
+  sediment volume = ..." (volume exported by dry erosion), "capacity feed (fluv_bcfeed) supplied ... m3
+  (solid; net, ...)" (net volume supplied through the inflow faces by the capacity feed; it can be
+  negative, because an update in which the inlet cell net-deposits carries sediment out through the
+  inflow face), "bed-load feed (inflow_qb) added ..." (volume added to the inflow cells by
+  inflow_qb). "bedslide plunge speeds ..." and
   "bedslide subcycles total ..." of the moving bed layer go to the screen (standard output).
 - In MPI runs most of the end warnings are per-rank values, one line per rank ("WARNING (rank N):").
   The total is the sum of the lines (the minimum for the safety factor).

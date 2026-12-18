@@ -2205,15 +2205,18 @@ subroutine m_geomorph_dispose(gm, p, g, s)
     call par_warn("geomorph: fluvial supply limiter (soil depth) fired in " &
                   // itoa(gm%flv%nlim) // " cell-updates")
   end if
-  ! 供給量制限(§84.1)の後に残るのは丸め誤差だけなので、意味のある量
-  ! (1e-9 m3 超)のときだけ警告する(".00000 m3" の空警告を出さない)
-  if (gm%flv%vcfeed > 0.0) then
-    call par_warn("geomorph: capacity feed (fluv_bcfeed) supplied " // rtoa(gm%flv%vcfeed) &
-                  // " m3 (solid) through the inflow faces")
+  ! 給砂の台帳(ランク局所)。値は ES 書式で出す(f0.5 の rtoa では 5e-6 m3 未満が ".00000" になる)。
+  ! 容量給砂は符号付きの正味: 流入セルが正味に堆積した更新では流入面から持ち出す(負。feed_pass・
+  ! §89.12)ので、0 でなければ出す
+  if (gm%flv%vcfeed /= 0.0) then
+    write(msg, '(a,es16.9,a)') "geomorph: capacity feed (fluv_bcfeed) supplied ", es_out(gm%flv%vcfeed), &
+                               " m3 (solid; net, negative = carried out) through the inflow faces"
+    call par_warn(trim(msg))
   end if
   if (gm%flv%vfeed > 0.0) then
-    call par_warn("geomorph: bed-load feed (inflow_qb) added " // rtoa(gm%flv%vfeed) &
-                  // " m3 (solid) to the inflow cells")
+    write(msg, '(a,es16.9,a)') "geomorph: bed-load feed (inflow_qb) added ", es_out(gm%flv%vfeed), &
+                               " m3 (solid) to the inflow cells"
+    call par_warn(trim(msg))
   end if
   ! 開境界を通った掃流砂の正味の台帳(流出 − 流入。§89.12。全域の決定的な総和。確保は
   ! 掃流砂の有効時 = 全ランク同一なので par_sum_rows の collective 条件を満たす)
@@ -2225,9 +2228,12 @@ subroutine m_geomorph_dispose(gm, p, g, s)
       call par_info(trim(msg))
     end if
   end if
+  ! 岩盤床クリップ(ランク局所の台帳)。供給量制限(§84.1)の後に残るのは丸め誤差だけなので、意味のある量
+  ! (1e-9 m3 超)のときだけ警告する。値は ES 書式(f0.5 では ".00000 m3" の空警告になる)
   if (gm%flv%vleak > 1.0e-9) then
-    call par_warn("geomorph: bedrock floor clip caused a sediment budget imbalance of " &
-                  // rtoa(gm%flv%vleak) // " m3")
+    write(msg, '(a,es16.9,a)') "geomorph: bedrock floor clip caused a sediment budget imbalance of ", &
+                               es_out(gm%flv%vleak), " m3"
+    call par_warn(trim(msg))
   end if
   if (gm%f_berode > 0) then
     ! ランク局所の台帳(河岸から脚部へ移した体積と、クリップの発動)
