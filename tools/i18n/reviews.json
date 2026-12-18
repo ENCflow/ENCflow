@@ -7808,11 +7808,11 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "73474862864668949d27af3d4a70ff75def773c4effe7c9837ab4d21fd9dcab0",
-      "target_sha256": "5f2d947a14066be24ed4cf787b33427f259b82be6b1d5e41a8ab53cbad192f08",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0fd5e687173bc6904efeda8e520ad6bdebdb15d4390c75386981c181054269ec",
+      "target_sha256": "d6640910d7768679ae468f41d48d36246d646f0213860867c96e5ce40ddcd6a9",
+      "reviewer": "Claude (assistant review of the 00bg result updates)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/nhsolitary/figs/profiles.webp",
@@ -7880,11 +7880,11 @@
     {
       "source": "test/nhwave_nh/README.md",
       "target": "test/nhwave_nh/en/README.md",
-      "source_sha256": "52eeb1c239abfce2ceaf14d27c05a0a2a9e3489542c5bdd8a93b5354690b9262",
-      "target_sha256": "d44f2565db9dbfcf7edf5a7456088429a070f73973954dd9f835d68a566149d2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "247f7fb96e00f3122ffbe3d99b0cb00d9f892544eeec585c0b2bb5e790e81e6f",
+      "target_sha256": "ed4eeb4f17a4ea38f03ed101b8ac806fa2e3109350220ead05736f90f8630069",
+      "reviewer": "Claude (assistant review of the 00bg result updates)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/nhwave_nh/figs/result.webp",

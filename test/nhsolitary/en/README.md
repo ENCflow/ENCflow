@@ -231,11 +231,12 @@ The configurations outside `Run.sh` are run with `./encflow param_h.txt` and so 
 the same quantities (not judged). Apart from `param_a.txt` and `param_h.txt`, they are `param.txt` with the line below
 added or rewritten.
 
-| Configuration | File, line changed | $`c_{\rm fit}/c_{\rm th}`$ | $`a/a_0`$ at 60 s | RMS difference ÷ $`a_0`$ | trailing wave ÷ $`a_0`$ | CG iterations (mean, max) | CPU |
+| Configuration | File, line changed | $`c_{\rm fit}/c_{\rm th}`$ | $`a/a_0`$ at 60 s | RMS difference ÷ $`a_0`$ | trailing wave ÷ $`a_0`$ | Iterations (mean, max) | CPU |
 |---|---|---:|---:|---:|---:|---:|---:|
 | non-hydrostatic (`Run.sh`) | `param.txt` | 1.0014 | 1.076 | 0.033 | 0.036 | 29, 30 | 4 min 11 s |
 | active set | `param_a.txt` (`f_nh_adaptive = 1`) | 1.0014 | 1.076 | 0.034 | 0.036 | 29, 30 | 4 min 10 s |
 | bed-slope terms (Version 2) | `f_nh_slope = 1` | 1.0017 | 1.070 | 0.032 | 0.034 | 54, 55 | 5 min 1 s |
+| bed-slope terms with Jacobi | `f_nh_slope = 1`, `nh_solver = 1` | 1.0017 | 1.070 | 0.032 | 0.034 | 164, 177 sweeps | about 22 min |
 | width 2 m (8 rows) | `ly = 2.0`, `ny = 8`, probe row 4 | 1.0029 | 1.118 | 0.047 | 0.054 | 26, 27 | 52 s |
 | hydrostatic | `param_h.txt` (`f_nonhydrostatic = 0`) | 1.0281 | 0.864 | 0.324 | 0.225 | — | 3 min 17 s |
 
@@ -349,10 +350,12 @@ the formula with the advective terms).
 - **Bed-slope terms (Version 2).** Even on a flat bed, the part of the pressure term $`(\phi/h)\nabla(h + 2z_b)`$ due to
   the surface slope remains, so the results differ slightly from Version 1 (crest 1.070 $`a_0`$ at 60 s, RMS
   difference 0.032; the equations are in [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §7).
-  CG moves the slope terms to the right-hand side by Picard iteration, so the iterations roughly double. Combined with
-  Jacobi (`nh_solver = 1`), the run stops at the first step with a floating-point exception (division by zero or
-  overflow), at the place in `src/m_swflow_enc_nh.f90` that assembles the right-hand side and the diagonal (the same
-  happens in the tank of [test/nhwave_nh](../../nhwave_nh/en/README.md)). The cause has not been investigated.
+  CG moves the slope terms to the right-hand side by Picard iteration, so the iterations roughly double. Jacobi
+  (`nh_solver = 1`) puts the slope terms into the sweeps as they are, and the quantities in the table are the same as
+  in the CG run (`Log.txt` agrees in all columns except Runge, and the probe water levels differ by at most 1 unit of
+  the last printed digit, $`10^{-5}`$ m). The sweeps are 164 on average and at most 177, and no step reaches the limit
+  (500). Jacobi recomputes the coefficients of the slope terms at every sweep, so the CPU time is about 4.4 times that
+  of CG.
 
 ## Limitations
 
