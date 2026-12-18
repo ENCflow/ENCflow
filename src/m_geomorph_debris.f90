@@ -165,7 +165,7 @@ module subroutine init_debris(gm, p, g, list)
       gm%f_dbed = list%f_dbed
     case (3)
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbed=3 requires db_d50 > 0(レート q_T/d_L の粒径)")
+        call par_stop("list_geomorph: f_dbed=3 requires db_d50 > 0 (grain size d_L of the rate q_T/d_L)")
       end if
       gm%f_dbed = list%f_dbed
     case (4)            ! 速度比例連行(E = δe・|V|。雪崩・岩屑なだれの走路連行)
@@ -219,25 +219,25 @@ module subroutine init_debris(gm, p, g, list)
       end if
     case (2)      ! 江頭構成則(τy + 層流抵抗。江頭ら1989 式(25)/Morpho2DH 式(17)(19))
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=2 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=2 requires db_vstop > 0 (yield threshold)")
       end if
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=2 requires db_d50 > 0(層流抵抗の h/d)")
+        call par_stop("list_geomorph: f_dbres=2 requires db_d50 > 0 (h/d of the laminar resistance)")
       end if
       erest = gm_param("db_erest", list%db_erest, 0.85, "")   ! 江頭系の慣用値(§62)
       if (erest <= 0.0 .or. erest > 1.0) then
         call par_stop("list_geomorph: f_dbres=2 requires db_erest in (0, 1]" &
-                      // "(粒子の反発係数。材料固有値 — 文献に既定なし)")
+                      // " (particle restitution coefficient; a material value with no default in the literature)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
       end if
     case (3)      ! 高橋・中川1991 石礫型(式(22)-(25)。tanα'=0.45, A'=4 は原式固定)
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=3 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=3 requires db_vstop > 0 (yield threshold)")
       end if
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=3 requires db_d50 > 0(抵抗則の d_L/h)")
+        call par_stop("list_geomorph: f_dbres=3 requires db_d50 > 0 (d_L/h of the resistance law)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
@@ -248,13 +248,13 @@ module subroutine init_debris(gm, p, g, list)
       mu = gm_param("db_mu", list%db_mu, 0.2, "")
       xi = gm_param("db_xi", list%db_xi, 1000.0, " m/s2")
       if (mu <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_mu > 0(Voellmy 摩擦係数)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_mu > 0 (Voellmy friction coefficient)")
       end if
       if (xi <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_xi > 0(Voellmy 乱流係数 m/s²)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_xi > 0 (Voellmy turbulence coefficient, m/s2)")
       end if
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_vstop > 0 (yield threshold)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
@@ -262,10 +262,10 @@ module subroutine init_debris(gm, p, g, list)
     case (5)      ! 一定停止応力 τ_y + マニング合成(VolcFlow 型)
       tauy = gm_param("db_tauy", list%db_tauy, 10000.0, " Pa")  ! 火砕流 5〜50 kPa の下寄り(§62)
       if (tauy <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=5 requires db_tauy > 0(停止応力 Pa)")
+        call par_stop("list_geomorph: f_dbres=5 requires db_tauy > 0 (constant retarding stress, Pa)")
       end if
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=5 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=5 requires db_vstop > 0 (yield threshold)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
@@ -284,7 +284,7 @@ module subroutine init_debris(gm, p, g, list)
     case (1)
       if (list%f_dbres < 1 .or. list%f_dbres > 4) then
         call par_stop("list_geomorph: f_dbcurv=1 requires f_dbres=1..4" &
-                      // "(降伏項が垂直応力に比例する抵抗則)")
+                      // " (resistance laws whose yield term is proportional to the normal stress)")
       end if
     case default
       call par_stop("list_geomorph: f_dbcurv must be 0 or 1")
@@ -394,24 +394,24 @@ module subroutine init_debris(gm, p, g, list)
       !  指定の有無で判定する。fn_gwflow を書いたまま f_gwvertical=0 で
       !  無効化している構成もエラーになるが、メッセージで案内する)
       if (len_trim(p%fn_gwflow) > 0) then
-        call par_stop("list_geomorph: f_dbwet=1 は gwflow と併用できません" &
-                      // "(侵食時の間隙水放出が容量引き渡しと二重計上になります。" &
-                      // " fn_gwflow の指定を外してください。gwflow と併用するなら f_dbwet=2)")
+        call par_stop("list_geomorph: f_dbwet=1 cannot be combined with gwflow (the pore water released by " &
+                      // "erosion would be counted twice with the hand-over of the excess over the capacity); " &
+                      // "remove fn_gwflow, or use f_dbwet=2 with gwflow")
       end if
     case (2)
       ! gwflow 併用の間隙水(developer.md §28.7): 堆積で増えた層の容量を地表水で
       ! 満たし、侵食で削られた層の間隙水を地下貯留から戻す。hg を使うので gwflow が要る
       if (len_trim(p%fn_gwflow) == 0) then
-        call par_stop("list_geomorph: f_dbwet=2 は gwflow(fn_gwflow)が必要です" &
-                      // "(gwflow なしで間隙水を扱うなら f_dbwet=1)")
+        call par_stop("list_geomorph: f_dbwet=2 requires gwflow (fn_gwflow); to treat pore water " &
+                      // "without gwflow, use f_dbwet=1")
       end if
     case (3)
       ! 2 に保持水 w_r = λ − sy0 の授受を足す(developer.md §28.17)。2 は排水可能分 sy0 しか
       ! 授受しないので、sy0 < λ では堆積物が間隙の一部しか水を取らず、残りが地表に余る。
       ! 3 は土と一緒に動く保持水も授受し、堆積物は全間隙 λ の水を取る(侵食・崩壊では戻す)
       if (len_trim(p%fn_gwflow) == 0) then
-        call par_stop("list_geomorph: f_dbwet=3 は gwflow(fn_gwflow)が必要です" &
-                      // "(gwflow なしで間隙水を扱うなら f_dbwet=1)")
+        call par_stop("list_geomorph: f_dbwet=3 requires gwflow (fn_gwflow); to treat pore water " &
+                      // "without gwflow, use f_dbwet=1")
       end if
       if (g%sy0 > (1.0 - gm%db_cstar) * (1.0 + 1.0e-12)) then
         call par_stop("list_geomorph: f_dbwet=3 requires sy0 <= fluv_porosity " &
