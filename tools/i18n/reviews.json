@@ -5043,11 +5043,29 @@
       "reviewed_on": "2026-11-08"
     },
     {
+      "source": "examples/tsunami_harbor/README.md",
+      "target": "examples/tsunami_harbor/en/README.md",
+      "source_sha256": "a48e2f461600d2b31e8c914a705b6c0be2690d6689eeeb188f224e62f6314140",
+      "target_sha256": "a4d80a90e24827341e28b928da6778c878319b26e21d868b77b6eb1b682b2c6d",
+      "reviewer": "Claude (Claude Code session; the whole pages compared section by section, including the 5 cm grid results added to the summary, the run times, table 5, the sensitivity bullets and the limits; numbers checked against the tables of plot_results.py)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange.webp",
       "source_sha256": "bf9c7ecabb9932e00e7b3b541d3e041f8da9ef2c53364b3f2c262fe96b5002cc",
       "target_sha256": "63c1ca5d1d7ac1c29a4954143e8d54f97212306669b604320aaee62d4630b71b",
       "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/bedchange_sens.webp",
+      "target": "examples/tsunami_harbor/en/figs/bedchange_sens.webp",
+      "source_sha256": "00f3f3e0d04f444ebcbf5d37f0380b1866c2f6e6ec6d3517f808ba4f9fa60f76",
+      "target_sha256": "98ee93bb751f2893f31f8018925cca0413e21fb5cabf5fa431a88e579a911d78",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same six cases including the 5 cm grid panel, the same data, scales and colours; titles, labels and colour bar translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -5111,6 +5129,15 @@
       "source_sha256": "02e2a0c06b3f88c6c21da10d8267eccf188fc1c90d8540334082bdd077396827",
       "target_sha256": "2dd44d405b68ce4ec744c68f14d5f01f36e2da47e892097ea79eb26ead8444fc",
       "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/volumes.svg",
+      "target": "examples/tsunami_harbor/en/figs/volumes.svg",
+      "source_sha256": "a1c8f4c86d97fdb3804e9f1512f8b77e3f635331c177060764f9489401d2b9ef",
+      "target_sha256": "fa261b0f92e701fae5bb4e45dcd4b7fb824ac6002c7ad3cd43594e7b099b2a51",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same bars, lines, scales and colours; titles, labels and legends translated, the legend label \"bedload only\" matching the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },

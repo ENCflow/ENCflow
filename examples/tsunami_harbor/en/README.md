@@ -26,23 +26,27 @@ runs):
 - **The water levels and the flow in the harbor agree in shape and come out somewhat small.** The bore arrives 0.5 to
   1 s earlier than measured at all 9 points, the maximum water level is 7.9 cm as the mean of the 9 points (measured
   9.0 cm), and the peaks of the strong flows are 50 to 80 % of the measured ones. The clockwise circulation in the harbor
-  is the same as in the photographs and the computation of the paper.
+  is the same as in the photographs and the computation of the paper. A 5 cm grid does not bring them closer to the
+  measurement ("Sensitivity").
 - **The eroded volume comes close to the measurement with Itakura-Kishi, which is not calibrated.** The eroded volume is
   68.8 L with Itakura-Kishi and 66.1 L with the linear law with the fitted coefficient, against the measured 66.5 L
   (80.6 L and 54.7 L in the two runs). The strip scoured along the inner side of the main breakwater and the area off the
   mouth scoured by the ebb agree in position and depth (differences of 0.4 cm or less at each point).
 - **The scour at the tips does not agree.** The measurement scours deepest around the tip of the main breakwater (4.9
   and 5.4 cm in the two runs) and about 1 cm around the tip of the sub breakwater, but the computation scours the tip of
-  the sub breakwater deeper (main 1.4 cm, sub 2.3 to 2.5 cm).
+  the sub breakwater deeper (main 1.4 cm, sub 2.3 to 2.5 cm). On a 5 cm grid the scour gathers into a few deeper cells
+  at the ends of the tips, and the values compared at the survey points change much with the grid ("Sensitivity").
 - **The deposited volume is half the measured one, and the deposition in the middle of the harbor is not
   represented.** The computed deposited volume is 24 to 25 L (measured 50.2 L), and where the measurement deposits about
   1 cm in the middle of the harbor (the centre of the eddy), the computation deposits 0.3 cm or less. In the computation,
   a little over 60 % of the eroded sand is carried out of the mouth by the ebb and settles outside the movable bed
   (outside the surveyed area, so this cannot be checked).
-- **Changing the pickup or the settling coefficient does not remove the shortfall of deposition.** Doubling the
-  coefficient of the linear law raises the deposited volume to 45.2 L, but the eroded volume becomes 1.8 times the
-  measured one (121.0 L), and the deposition in the middle of the harbor stays at a third of the measured one. With the
-  bottom-concentration coefficient of settling at 2, the deposited volume grows only by 10 % ("Sensitivity").
+- **Changing the pickup or the settling coefficient, or the grid, does not remove the shortfall of deposition.**
+  Doubling the coefficient of the linear law raises the deposited volume to 45.2 L, but the eroded volume becomes 1.8
+  times the measured one (121.0 L), and the deposition in the middle of the harbor stays at a third of the measured one.
+  With the bottom-concentration coefficient of settling at 2, the deposited volume grows only by 10 %. On a 5 cm grid the
+  deposition in the harbor grows from 21.9 L to 26.9 L (measured 34.7 L), but the deposition in the middle of the harbor
+  stays at about 0.2 cm (measured 0.7 cm; "Sensitivity").
 
 The flow in the harbor and the erosion along the inner side of the main breakwater and off the mouth can be estimated
 with the settings of this example. The local scour at the tips and the deposition at the centre of the eddy are not
@@ -202,9 +206,9 @@ make sens         # the 8 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, `make run` takes about 35 minutes (fix 5 min, mov_ik 15 min, mov_lin 14 min) and
-`make sens` about 5 hours (mostly the two 5 cm cases). The results are written to `result_<case>/` and the screen
-output to `Screen_<case>.log`. `plot_results.py` uses only the cases whose computation has finished for the figures and
-tables. The warning
+`make sens` about 3 hours 40 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the six 10 cm
+cases 75 min). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
+`plot_results.py` uses only the cases whose computation has finished for the figures and tables. The warning
 `geomorph: fluvial supply limiter (soil depth) fired in … cell-updates` at the end of the movable-bed cases counts the
 cell updates in which the bedload outflow from sand thinly deposited on the fixed bed outside the movable bed was held to
 the thickness of that sand; the volume of sand is conserved
@@ -284,8 +288,8 @@ points.
   point.
 - **Scour at the tips**: the measurement is deepest around the tip of the main breakwater (4.9 and 5.4 cm in the two
   runs at the points within 0.75 m of the tip) and about 1 cm (0.8 and 1.2 cm) around the tip of the sub breakwater. The
-  computation scours the two tips about equally (main 1.4 cm, sub 2.3 to 2.5 cm): the tip of the main breakwater is too
-  shallow and that of the sub breakwater too deep.
+  computation scours the tip of the sub breakwater deeper (main 1.4 cm, sub 2.3 to 2.5 cm): the tip of the main
+  breakwater is too shallow and that of the sub breakwater too deep.
 - **Deposition in the middle of the harbor**: the measurement deposits about 1 cm (0.3 to 1.2 cm) in the middle of the
   harbor (x 28.1 to 29.6 m, y 8 to 9 m; the centre of the eddy), but the computation only spreads a layer of 0.3 cm or less
   over the harbor, with −0.3 to 0.3 cm at the points in the middle of the harbor.
@@ -418,6 +422,7 @@ bulk; the deposition outside the movable bed is summed over the cells)
 | mov_lin_half | 37.4 | 15.0 | 12.9 | -1.90 | 0.18 | 0.60 | 24.6 |
 | mov_lin_dbl | 121.0 | 45.2 | 39.2 | -3.81 | 0.56 | 0.64 | 89.4 |
 | mov_lin_b2 | 57.6 | 28.1 | 23.8 | -2.43 | 0.34 | 0.63 | 34.5 |
+| mov_lin_dx5 | 63.7 | 32.7 | 26.9 | -1.45 | 0.93 | 0.67 | 48.7 |
 
 The values at a tip are the deepest values at the survey points within 0.75 m of the tip. The deposition in the middle of
 the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measured 0.73 cm).
@@ -437,6 +442,16 @@ the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measure
   10 % (28.1 L). The sand carried outside the movable bed decreases from 46.9 L to 34.5 L, but the deposition in the
   middle of the harbor hardly changes (0.16 cm; mov_lin 0.15 cm). Strengthening settling uniformly does not represent the
   deposition at the centre of the eddy.
+- **Grid** (mov_lin_dx5): a 5 cm grid hardly changes the eroded volume (63.7 L; 66.1 L on the 10 cm grid, measured
+  66.5 L) or the pattern of the bed change (correlation 0.67), so the coefficient of the linear law fitted on the 10 cm
+  grid serves as it is. The deposition in the harbor grows to 26.9 L (21.9 L), but the deposition in the middle of the
+  harbor is 0.18 cm (0.15 cm): a finer grid does not represent the deposition at the centre of the eddy. The scour at the
+  tips gathers into a few deeper cells at the ends of the tips (as the deepest cell value within 0.75 m of the tip, main
+  3.6 cm and sub 5.7 cm; 2.6 and 3.0 cm on the 10 cm grid). These holes are narrower than the spacing of the survey
+  points (0.5 m), so the values at the survey points come out shallower (main 1.5 cm, sub 1.1 cm), and the point at the
+  end of the tip of the sub breakwater shows 0.93 cm of deposition (measured 0.03 cm; this is the largest deposition in
+  the table). The deepest measured point (in the mouth, 0.5 m from the tip of the main breakwater; 3.7 cm) is still only
+  1.5 cm on the 5 cm grid.
 
 ## What this model cannot represent, and the limits of accuracy
 
@@ -450,9 +465,11 @@ the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measure
 - **Local scour at the tips**: the measurement scours about 5 cm around the tip of the main breakwater (−4.9 and −5.4 cm
   in the two runs) and about 1 cm around the tip of the sub breakwater, but the computation scours the two tips about
   equally (as the deepest cell value within 0.75 m of the tip, main 2.4 to 2.6 cm and sub 2.6 to 3.0 cm; the range of
-  the two pickup laws). The tip of the main breakwater is too shallow and that of the sub breakwater too deep. The
-  over-scour at the tip of the sub breakwater appears when the bedload law is added ("Sensitivity"). Three-dimensional
-  flows around the tips, such as the downflow and the horseshoe vortex, are not in a depth-averaged model.
+  the two pickup laws). The tip of the main breakwater is too shallow and that of the sub breakwater too deep. On the
+  10 cm grid, the over-scour at the tip of the sub breakwater appears when the bedload law is added. On a 5 cm grid, the
+  scour gathers into a few deeper cells at the ends of the tips (sub 5.7 cm), and the values around the tips change much
+  with the grid ("Sensitivity"). Three-dimensional flows around the tips, such as the downflow and the horseshoe vortex,
+  are not in a depth-averaged model.
 - **Export offshore**: in the computation, a little over 60 % of the eroded sand is carried, mainly out of the mouth by
   the ebb, to the fixed bed outside the movable bed (x 15 to 23 m) and settles there in layers 2 mm thick or less (the
   second figure of "Bed change"). The bed of the experiment was surveyed only over the movable bed, so this amount
