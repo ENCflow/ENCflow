@@ -4,6 +4,7 @@
 #   「src/Makefile の依存行が src/*.f90 の use 文と過不足なく一致する」と
 #   「OpenMP の parallel 構文が default(none) で、shared に載せた名前に構文の中で代入していない」と
 #   「Fortran のソースのコメントの外(実行時メッセージなどの文字定数)に ASCII 以外の文字がない」と
+#   「シェル・Python のスクリプトが端末に出す文(使い方として表示する docstring を含む)に日本語がない」と
 #   「src のモジュール変数が台帳(test/Scripts/Check_modstate.py の許可表)と一致し、暗黙 SAVE がない」と
 #   「開発記録・作業引き継ぎメモの目次とファイル・引用の一致と Markdown の大きさの上限」と
 #   「図のファイルが形式の規則に合う(WebP は可逆、test・examples の SVG は figsave の形、PNG の図を増やさない)」と
@@ -23,14 +24,21 @@ on:
       - 'test/**/*.png'
       - 'test/**/*.svg'
       - 'test/**/*.webp'
-      - 'test/**/Run*.sh'
+      - 'test/**/*.sh'
       - 'examples/**/*.md'
       - 'examples/**/*.txt'
+      - 'examples/**/*.py'
+      - 'examples/**/*.sh'
       - 'examples/**/*.png'
       - 'examples/**/*.svg'
       - 'examples/**/*.webp'
       - 'bmi/**/*.md'
+      - 'bmi/**/*.py'
+      - 'bmi/**/*.sh'
       - 'utils/**/*.md'
+      - 'utils/**/*.py'
+      - 'utils/**/*.sh'
+      - '*.sh'
       - 'README*.md'
       - 'CONTRIBUTING*.md'
       - 'TRADEMARKS*.md'
@@ -58,14 +66,21 @@ on:
       - 'test/**/*.png'
       - 'test/**/*.svg'
       - 'test/**/*.webp'
-      - 'test/**/Run*.sh'
+      - 'test/**/*.sh'
       - 'examples/**/*.md'
       - 'examples/**/*.txt'
+      - 'examples/**/*.py'
+      - 'examples/**/*.sh'
       - 'examples/**/*.png'
       - 'examples/**/*.svg'
       - 'examples/**/*.webp'
       - 'bmi/**/*.md'
+      - 'bmi/**/*.py'
+      - 'bmi/**/*.sh'
       - 'utils/**/*.md'
+      - 'utils/**/*.py'
+      - 'utils/**/*.sh'
+      - '*.sh'
       - 'README*.md'
       - 'CONTRIBUTING*.md'
       - 'TRADEMARKS*.md'
@@ -100,7 +115,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/devdocs -p 'test_*.py'
       - name: Parameter index (ja/en) must match the namelist declarations
         run: python3 tools/params_index/check.py
-      - name: Settings examples and the test case list must match the code and the directories, the CI test scripts must import only the Python standard library, the dependency lines of src/Makefile must match the use statements, every OpenMP parallel construct must have default(none), and the Fortran sources must have no non-ASCII text outside comments
+      - name: Settings examples and the test case list must match the code and the directories, the CI test scripts must import only the Python standard library, the dependency lines of src/Makefile must match the use statements, every OpenMP parallel construct must have default(none), the Fortran sources must have no non-ASCII text outside comments, and the shell and Python scripts must print no Japanese
         run: python3 tools/consistency/check.py
       - name: Module-scope state in src must match the ledger (no unregistered module variable, every group-B variable in a ctx swap, no implicit SAVE)
         run: python3 test/Scripts/Check_modstate.py --check
