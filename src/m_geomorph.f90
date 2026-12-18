@@ -1534,7 +1534,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   ! 河床の細粒分の帳簿(suspend・setup_sd の後。s%sf の確保・初期値・restore まで)
   if (gm%f_bedfines > 0) call init_fines(gm, p, g, s, list)
   ! 波浪による沿岸漂砂(fn_wave の有無で有効化。fluvial の後 = 通過幅・単位ベクトル・
-  ! dzmax・供給量制限を共有する。§84.15)
+  ! 供給量制限を共有する。dzmax の頭打ちは掛けない。§84.15・§177.4)
   if (len_trim(p%fn_wave) > 0) then
     block
       type(t_list_wave) :: wlist

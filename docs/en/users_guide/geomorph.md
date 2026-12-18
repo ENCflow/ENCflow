@@ -581,8 +581,9 @@ hiding/exposure function (a two-component ledger).
   can be washed off; the availability is then 1 whatever the soil thickness).
 - The capacity feed at open boundaries (fluv_bcfeed = 1) enters with the composition of the inflow cell (both the
   bed level and the stock at the inlet stay fixed).
-- Dry hillslope erosion, the moving bottom layer, weathering and the bed-load source inflow_qb are treated as
-  coarse.
+- Dry hillslope erosion, the moving bottom layer, weathering, the bed-load source inflow_qb and the debris moved by
+  bedrock collapse (`rf_bedrock = 1`) are treated as coarse (in bedrock collapse the source's sf drops only by what
+  exceeds the soil thickness left after the collapse, and that part is carried as coarse too).
 - The exchange layer is the top L_a of the soil; in cells whose soil is thinner than L_a (a thin soil over bedrock,
   for example) the whole soil is the exchange layer and the availability is the composition sf/sd (the
   non-erodible substrate below is not counted, as in the exchange layer of the mixed-size bed f_bedmix).
@@ -899,7 +900,8 @@ whole plateau sd = 100 m and sets the hardness with spl_strata). Where the bedro
 z - sd itself changes, as with limestone dissolution `f_dissol`, set `rf_bedrock = 1`
 so that bedrock collapses too. The source loses z (soil and talus go first), and the fallen material raises the
 receiver's z, sd and talus ht by the same amount and can then move by the talus repose angle, dry erosion or bed
-load. Verification: the bedrock configuration of test/rockfall (param_bed.txt: a
+load. With the ledger of fines (`f_bedfines = 1`), the debris moved by bedrock collapse is treated as coarse
+([ledger of fines](#ledger-of-fines-in-the-bed-f_bedfines)). Verification: the bedrock configuration of test/rockfall (param_bed.txt: a
 plateau without soil collapses to the same z as the plateau with sd = 20 m).
 
 The change per edge and update is capped by `fluv_dzmax` (default 0.05 m; used even
@@ -1076,7 +1078,8 @@ phi0) in `fn_wave` (&list_wave) and every landform update does the following.
    sin(alpha) (alpha = angle between the wave direction and the onshore normal;
    Ashton & Murray 2006[^am06], K2 = 0.34) is divided by the surf-zone width to give a
    shore-parallel flux, applied to the bed as fluxes on the grid-axis edges
-   (supply limiter, dzmax and conservation are shared with bed load). Nothing moves
+   (the supply limiter and conservation are shared with bed load; the cap per edge and
+   update `fluv_dzmax` is not applied). Nothing moves
    across an edge whose supplying cell is dry or whose receiver's ground is at or above
    the supplier's water surface (so nothing is carried onto a dry beach, and the retreat
    of a dry beach is the task of `f_repose`).

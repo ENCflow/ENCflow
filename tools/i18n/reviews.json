@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "6113d5090512ed06c6d45475af3d6824fb3fda41b178545c60f4853b435a458f",
-      "target_sha256": "1686a47fbfa501124af93737a6ada6406bca5f53bfff0b04c0c623d31577f83c",
-      "reviewer": "Claude (Claude Code session; compared the restructured second half section by section: subsections, tables, split paragraphs, shortened cells and the new examples table)",
+      "source_sha256": "90613b9e643b77fc0adaa872e898c17984a4cde0b0c98682ba5c661051a90814",
+      "target_sha256": "6ee93ffc4d9b85df7ae7e4021f2ddfa1a006c4b8eeeb714f8a1dd408db5f3091",
+      "reviewer": "Claude (Claude Code session; compared the longshore step 4 wording on fluv_dzmax and the coarse treatment of bedrock-collapse debris with the fines ledger)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
