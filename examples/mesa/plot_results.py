@@ -251,6 +251,36 @@ if MODE in ("bench", "sat", "rock", "rock4", "dx4", "rc", "dx4rc", "face", "face
             print("%s T_geo=%.1e: %d / %d / %d / %d / %d | 上の崖の平均勾配 %.1f (角度 %.0f°), 下の崖 %.1f (%.0f°)" % (
                 c["name"], t, w(17, 20.5), w(10.5, 17), w(9.5, 10.5), w(5, 9.5), w(1, 5),
                 6.5 / wu, np.degrees(np.arctan(6.5 / wu)), 8.5 / wl, np.degrees(np.arctan(8.5 / wl))))
+    # 横断(y = 50 m)の大きい台地の左側で、標高 lev を下から初めて切る x(線形補間)。方位平均は段・縁・裾を
+    # 混ぜるので、形はこの横断でも測る
+    print("\n=== 横断 y = 50 m(大きい台地の左側): 帽岩の縁 19→12 m の角度 / 段 12→10.5 m の幅 / 下の崖 9.5→2.5 m の角度 / 裾 2.5→1 m の幅 ===")
+    for c in cases:
+        out = []
+        for i in (2, 6, 9, 12):
+            t, z = c["snaps"][min(i, len(c["snaps"]) - 1)]
+            row = z[jc, x <= 60.0]
+            xs = {}
+            for lev in (19.0, 12.0, 10.5, 9.5, 2.5, 1.0):
+                k = int(np.argmax(row >= lev))
+                xs[lev] = x[k - 1] + (lev - row[k - 1]) / (row[k] - row[k - 1]) * DX if k > 0 else x[0]
+            ang = lambda hi, lo: np.degrees(np.arctan2(hi - lo, xs[hi] - xs[lo]))
+            out.append("%.1e s: %.0f° / %.1f m / %.0f° / %.1f m" % (t, ang(19.0, 12.0), xs[12.0] - xs[10.5],
+                                                                   ang(9.5, 2.5), xs[2.5] - xs[1.0]))
+        print("%s: %s" % (c["name"], " | ".join(out)))
+    # 帽岩(z >= 17 m)の輪郭の向きの偏り: 方位を 0〜45°(軸〜対角)に折り返し、軸の区間(0〜11.25°)と対角の区間
+    # (33.75〜45°)で、大きい台地の中心から z >= 17 m のセルまでの距離の最大を比べる
+    print("\n=== 帽岩(z >= 17 m)の半径の最大 (m): 軸の向き(0〜11.25°)/ 対角(33.75〜45°)===")
+    fold = np.abs(((np.degrees(np.arctan2(Y - 50.0, X - 60.0)) % 360 + 45) % 90) - 45)
+    rr = np.hypot(X - 60.0, Y - 50.0)
+    for c in cases:
+        out = []
+        for i in (4, 8, 12):
+            t, z = c["snaps"][min(i, len(c["snaps"]) - 1)]
+            cap = (z >= ZCAP) & (rr <= 45.0)
+            r_ax = rr[cap & (fold < 11.25)].max(initial=0.0)
+            r_dg = rr[cap & (fold >= 33.75)].max(initial=0.0)
+            out.append("%.1e s: %.1f / %.1f" % (t, r_ax, r_dg))
+        print("%s: %s" % (c["name"], " | ".join(out)))
 if MODE in ("rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx"):
     fig, axes = plt.subplots(1, len(cases) - 1, figsize=(5 * (len(cases) - 1), 3.0))
     for ax, c in zip(np.atleast_1d(axes), cases[1:]):

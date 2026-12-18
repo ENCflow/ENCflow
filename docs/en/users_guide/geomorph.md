@@ -864,8 +864,8 @@ Verification: [test/rockfall](../../../test/rockfall/en/README.md) (collapse of 
 plateau: conservation, final height differences <= H_c, talus budget; also the
 windowed, supported-face and sea-cell variants). Example:
 [examples/mesa](../../../examples/mesa/en/README.md) (retreat of cap-rock cliffs with talus;
-a vertical cliff plus benches in the supported-face mode, talus-limited
-retreat with the undercut collapse).
+a steep edge plus a widening step in the supported-face mode, talus-limited
+retreat with the undercut collapse; the cliff does not become vertical in either).
 
 **Outputs of this section**: talus thickness `Ht0001...`, terrain `Z0001...`; the
 final "rockfall moved ..." line gives the moved volume and the number of active edges,

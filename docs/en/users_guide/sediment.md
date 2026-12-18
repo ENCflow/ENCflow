@@ -1045,7 +1045,10 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    (capped by the excess of that edge over the talus repose angle) is moved on
    edges steeper than the talus angle. The whole face then takes part even on a
    fine grid where the cliff spans several cells, and the critical height no
-   longer depends on dx.
+   longer depends on dx. Whether collapse happens, however, depends on how steep the section made by other
+   processes such as dry erosion is, and when that steepness depends on the grid, the amount and form of collapse
+   also change with the grid (in [examples/mesa](../../../examples/mesa/en/README.md) the section with Δx = 4 m is
+   gentle and only the initial cliff collapses).
 
    **How the free-face height is measured (`rf_iso`)**: the default (`rf_iso` = 1) measures independently of the
    slope aspect. The window version takes as the free-face height $`H_w`$ the largest drop to a window cell m
@@ -1057,7 +1060,11 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    diagonals (our own simplification; developer.md sec. 176). The remaining dependence on direction is that the critical slope comes
    out larger on slopes facing between the directions of the window cells (between the axis and the diagonal): at
    most 8 % for the neighbour version and a window of half-width n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 %
-   for n ≥ 4. If the window version is given r_c smaller than dx, the step to the neighbouring cell is taken as a
+   for n ≥ 4. On slopes that are not planar (a convex shoulder above a steep cliff, for example), a difference of 1 to 2 %
+   can remain, depending on whether the distances of the window cells (steps of Δx along the axes and √2Δx along the
+   diagonals) match the breaks in the drop. In runs where the shape splits depending on whether collapse continues or
+   stops right at H_c, this difference can grow into a bias along the grid axes (the cap rock of rc2 in
+   [examples/mesa](../../../examples/mesa/en/README.md) becomes a star). If the window version is given r_c smaller than dx, the step to the neighbouring cell is taken as a
    uniform slope over dx and converted to r_c, so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
    step to the neighbouring cell itself, use the neighbour version, `rf_rc` = 0). The legacy measure, `rf_iso` = 0,
    takes the drop to the lowest point of a square window of half-width n = nint(r_c/dx) cells in the window version and

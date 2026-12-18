@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "87a06b9221c8d5229780e2ece1e9860059c4ad9e4123e517f5300a1b5eaabc52",
-      "target_sha256": "d1fc8dfd10ca1583775e2373e65af4869ff5f347078c5bc2fed87c6166a8d998",
-      "reviewer": "Claude (Claude Code session; the added sentence on oblique walls in the lateral dissolution paragraph, its range 5 to 16 % and its link to the supplement anchor were compared with the Japanese master)",
+      "source_sha256": "51f6dbdc217dc6668b2a2bdc9afe7ace05b2d02f7c3cec0a53f5d7878f78c915",
+      "target_sha256": "5b30de1854fc73a200452bd0981d319be08f586b921b340f2a9ec284429f2f74",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "959ab7997bde8af52f118731c7277e79b8ce3a7bbf6d801dfad0b6211384fcd4",
-      "target_sha256": "29330f6dcd9ceffe90050fa0d294ae111f5aa5564337c85e130a3f15baf90109",
-      "reviewer": "Claude (Claude Code session; the added lines of both files were compared one by one: the fluv_stepcap sentence on diagonal edges and the new paragraph on the wall-direction ratios of dissol_lat, with the numbers 1.05-1.09, 1.07-1.16, 1.11-1.31 and 1.13-1.43 checked against the Japanese master)",
+      "source_sha256": "e63ad7e9f923ed37a74b28896ee1e934c57ac37c2688d7e5881a31ba453e10b0",
+      "target_sha256": "b241bb20a8070940b4cd5fa3a2223ca3d157910d2858123cdefe4a042d14f2cb",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -3407,11 +3407,11 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "95c5c6898ef93e43d74f41892432b7e4409e9b712c7f5ca9750a76f3f7290a15",
-      "target_sha256": "0ed712c9a262adcb6394879ef79a849454818e029ed4d65f2fc341f46f2d9494",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "f55af16572155f2d7099a9f9cba4062adac3981d65c7229e7841d23cc7bb80e4",
+      "target_sha256": "4967e22c157f4298a19fdd0b8b6480ff74b508d7e277d40b0d515465134f61ca",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/maps.png",
@@ -3470,47 +3470,47 @@
     {
       "source": "examples/mesa/figs/sections_dx4.png",
       "target": "examples/mesa/en/figs/sections_dx4.png",
-      "source_sha256": "dd06bd22dbf76c78da22e67a75e0421ce3d1d491e723f798ff515853034f01c4",
-      "target_sha256": "5ae52cbdb1c09e4405d347fdd827076151c106d1d3ca2129893ef4dd957ce7d9",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "9587fdedef3cfdb0a3a68a5c0794ac14603685c06e593bcd2d1ea15f7c2177ac",
+      "target_sha256": "77bdd63fa6f12c1dd72d63ddd94ead1cc2c2682e8c16891897ff0e941068be1f",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_face.png",
       "target": "examples/mesa/en/figs/sections_face.png",
-      "source_sha256": "c9008730b5fd7aa9e54da03a54860ec4f255ee74fcaa78aa181d0cbcdb9e9c32",
-      "target_sha256": "6d42666a6978bff576c9e352bec5c33c2ff63666dd8e303d62f2f22c89dcc53d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "58e6f42481230c88967c11611668600c5c6e053ebc306a30a7afa2bab6183012",
+      "target_sha256": "8761cc0d958503bcb809a06ed4fad599d2adc306b014f9df1c6d061fc7db9999",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_face8.png",
       "target": "examples/mesa/en/figs/sections_face8.png",
-      "source_sha256": "92362b2c9456fb6b2124c252d9888c7c886a5178a9572f8977c1e8edee681b07",
-      "target_sha256": "440aa51cf7a695ae54ff56cd6090f991c7365daad8b5a9040f9bab27966cc76b",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "340b7442637c5d7c5fa996515af96083fc1112d7c1a1ad7905bc13eb0a7994b9",
+      "target_sha256": "9492e269b0c3b6925836f474533c2d1d6bc6df0f7998708aa8c52a4fcf7e87c1",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_rc.png",
       "target": "examples/mesa/en/figs/sections_rc.png",
-      "source_sha256": "2841c3eed6e2d176e1ff037bb29d565b82224b3ecab378d96b876e222010b28e",
-      "target_sha256": "d11e8fd1f7a25666d1960a63a52be43949e275370bbf62a632ca34de71813e3d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "10c4b8e1c865bc0994d2f94f72f90ddef0559bd22bc674e511a8c22374e3ce81",
+      "target_sha256": "8808757bec51b3dd1b36a4216e0073402b11d970338cfe0f288ce358acd4b374",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_rock.png",
       "target": "examples/mesa/en/figs/sections_rock.png",
-      "source_sha256": "3f294bef80842dea1f56db7b225afa6ded47644397518e2cb4b377656a74c20d",
-      "target_sha256": "f9c465ecb1a6d35701a477f3f31d336384829a227f05d57e492e527b782700b5",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "e179582ef69be317fcfdc071062e4e59940d776808c460454f9fed8dd93ccedb",
+      "target_sha256": "d373519f86363e525e1d4196b6429934a71c1fb7501bc7816c3a04bf7d270f76",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_sat.png",
@@ -3524,20 +3524,20 @@
     {
       "source": "examples/mesa/figs/sections_uc.png",
       "target": "examples/mesa/en/figs/sections_uc.png",
-      "source_sha256": "d643be64b19e7ffd880b3032b018394ceb02e91952ca4c82ee450d0c8a9c7065",
-      "target_sha256": "b245ee907644c7ad925ca9b79b5f7edcb475ff98534a62aedd976ec930574aca",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "7f5d7c2afac1f82d8140f84cd49939a66c0ec9fd4dbcb9701a6c14ad2117912f",
+      "target_sha256": "71d46760166ef3985f9bce6c71f16a07df87556df3a12d19fddc503c1a43414c",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_ucx.png",
       "target": "examples/mesa/en/figs/sections_ucx.png",
-      "source_sha256": "bbaa02c562299a37ece262fb23d521e6d414153ecd0ca72cfd95ce11ea2df9da",
-      "target_sha256": "6dbaa046e8ce1d746480e0a4e685b34b5f1bee5612b60c8441639b6f56c89c03",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "ad0a5256cb1b98f0fb6a9ee29fced9952e99c6b682a7be7edc482b8860fddf63",
+      "target_sha256": "9b97a5e8b2e0d1a063145540235155c5f0e6437b56e53113eaa2579d52292510",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/series.png",
@@ -3560,20 +3560,20 @@
     {
       "source": "examples/mesa/figs/talus_dx4.png",
       "target": "examples/mesa/en/figs/talus_dx4.png",
-      "source_sha256": "d30bfe50bb837bf88d3cc2c3bc0c10468e01a0dd9711554279dfa14e760d18e8",
-      "target_sha256": "74957404b64255a42e4558734e8c453e6e0127dc28d905c4921815124b029e12",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "12d5136b90beaf33d11d9d3d0f06dfda5cdc037f875ea01f6cf9784718011a53",
+      "target_sha256": "3a2cbf87cec1159cc3568de2597f03653daf6e9bed5b6dde72bab8a99271912b",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/talus_rc.png",
       "target": "examples/mesa/en/figs/talus_rc.png",
-      "source_sha256": "8887e6ce586ca8224e7b821bf269eba4e397d57ee13df9109945182669c6f92b",
-      "target_sha256": "0caf95fc166ab2d0b35058efa7607ce1804f2d27548c8fb311cd96189741db2d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "3c9322b1d530b1261cd9a8525055e9d02e47e1ff0258c3f3d6162b2eacf0dfce",
+      "target_sha256": "5c254fdc948bcf069b75f247389d1538196035940ee284459ba03e372e36015a",
+      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mountain_valley/README.md",
