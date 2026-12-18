@@ -265,9 +265,9 @@ ledger). Sea cells are boundary cells that carry the tide level and are not solv
 water flow either, so they are also excluded from the wave domain (the offshore is represented as a
 "solved sea"). **Sub-grid channel width / cross-section cells** and **cells with a building
 porosity gv < 1** are made explicit absorbing cells, because their relation to waves is not
-represented. The number of channel cells is printed at the start (an unsupported combination is not
-computed silently). The porosity gv can change in time, so it is checked at every update, and the
-number of these cells is not printed.
+represented. The numbers of both kinds of cells are printed at the start (an unsupported combination
+is not computed silently; dry cells are counted too). The porosity gv can change in time, so it is
+checked at every update.
 
 ## 5. Breaking, bottom friction and the limit
 
@@ -389,8 +389,8 @@ viscosity
 dissipation D_w without it, ρ = 1025 kg/m³) and adds it to ν of the [diffusion term](diffusion.md)
 (the diffusion term is computed even with `f_diffusion_term = 0`). `wf_break_visc` is a switch
 separate from `wf_flow` and also acts with `wf_flow = 0` (no roller solved), with D_w. Regular waves
-do not compute D_w, so without the roller ν_w = 0. The formula has the same form as
-nuhfac of XBeach, whose default is M = 1[^xbeach] (the original paper of Battjes 1975 has not been
+do not compute D_w, so without the roller ν_w = 0 (a warning is printed at the start). The formula
+has the same form as nuhfac of XBeach, whose default is M = 1[^xbeach] (the original paper of Battjes 1975 has not been
 checked). How XBeach combines it with the background viscosity has not been checked, so this
 implementation takes the sum (ν = ν_model + ν_b + ν_w), like the breaking eddy viscosity of the
 non-hydrostatic correction `nh_break_visc` (**original combination**). In the quasi-steady mode ν_w is
@@ -624,7 +624,7 @@ k_b = \frac{k_s}{\exp(h/L_{mix}) - 1},\qquad u_{rms,2} = \sqrt{u_{rms}^2 + 1.45\
 and u_w of §8.1 becomes √2 u_rms,2 (van Thiel de Vries 2009[^vtdv09]; the same form as `turb` =
 wave_averaged of XBeach[^xbeach]). When the roller is not solved (`f_wf_roller = 0` or
 `wf_flow = 0`), k_s = (D_w/ρ)^{2/3} and L_mix = H_rms. Regular waves do not compute D_w, so without the
-roller k_b = 0 (`f_wfsed_turb` has no effect). The orbital amplitude A, the onshore velocity u_a and the wave–current bed friction
+roller k_b = 0 (`f_wfsed_turb` has no effect, and a warning is printed at the start). The orbital amplitude A, the onshore velocity u_a and the wave–current bed friction
 keep u_rms without turbulence (as in XBeach); only adding it to u_w is **our own simplification**
 (XBeach adds it to the velocity of the equilibrium concentration formula). The turbulence acts near
 the shoreline, where the roller is thick compared with the depth (on the beach of test/wfsed the
@@ -935,7 +935,7 @@ sediment, with zero overhead when disabled.
 | Closure of diagonals (§3) | a diagonal whose two side cells are both non-wave cells is closed | waves do not slip through a one-cell-thick diagonal breakwater | the diamond enclosure of test/wfshadow |
 | Solving directional space (§4.1) | implicit first-order upwind + deferred limited second-order correction of van Leer (original combination) | reduces the delay of refraction without producing negative energy | refr of test/wfshoal (Snell's law, first-order convergence) |
 | One kernel, two modes (§4.3) | the Jacobi-type update shared by the quasi-steady mode with local pseudo time steps and the unsteady mode in physical time (original combination) | bit-identical results regardless of rank and thread counts | bit identity of np = 1, 2, 4 in test/wfshoal and four other cases, unst of test/wfshoal |
-| Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of channel cells is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
+| Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of each is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
 | Projection of the force onto faces (§6.1) | the cell-centre force averaged over the two cells, projected onto the face and divided by the mean depth of the two cells | axis and diagonal faces obey the same balance and no false circulation arises; the force does not switch with the sign of the velocity | test/wfcurrent (per-face discrete balance, agreement with a grid rotated by 90°) |
 | Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and inflow is not accelerated | test/wfcurrent, test/wfsed (alongshore uniformity) |
 | Combination of the eddy viscosity (§6.4) | the sum with the background viscosity | how XBeach combines them is unchecked; the same treatment as the existing breaking eddy viscosity | mix of test/wfcurrent |

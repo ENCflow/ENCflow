@@ -218,9 +218,8 @@ Waves heading towards land, dry cells, sea cells or absorbing cells are absorbed
 reflection; absorbed in the ledger).
 
 - **Sub-grid channel width / cross-section cells** and **cells with a building porosity gv < 1**
-  are also treated as absorbing cells. The number of channel cells is printed at the start. The
-  porosity gv can change in time, so it is checked at every update, and the number of these cells
-  is not printed.
+  are also treated as absorbing cells. The numbers of both kinds of cells are printed at the start
+  (dry cells are counted too). The porosity gv can change in time, so it is checked at every update.
 - Waves do not slip through a one-cell-thick diagonal breakwater whose cells touch only at
   corners (a diagonal does not pass waves when both cells beside it are cells that waves do not
   pass through; a rule deliberately different from the shallow water flow, which passes water
@@ -367,7 +366,7 @@ strength of the mixing is a calibration quantity.
 longshore current and spreads its distribution across the shore (the peak drops by 3.2% on the same
 beach). The distribution can be checked with the output `Wnu` (`f_wf_outdiag = 1`). For regular
 waves (`wf_wavetype = 2`) without the roller (`f_wf_roller = 0` or `wf_flow = 0`) the breaking
-dissipation is not computed, so ν_w is 0.
+dissipation is not computed, so ν_w is 0 (a warning is printed at the start).
 
 ### Lateral boundaries (f_bc = 3)
 
@@ -491,7 +490,9 @@ bedrock incision (`f_rockinc`), mixed grain sizes (`f_bedmix`), the resistance p
   strengthens the stirring near the shoreline, where breaking turbulence reaches the bed (on the
   beach of test/wfsed the longshore transport grows by about 1.9%; the values per cell are in the
   [explanation](wavefield_models.md#82-stirring-by-the-turbulence-of-wave-breaking-f_wfsed_turb)). The
-  near-bed turbulence can be checked with the output `Wkb` (`f_wf_outdiag = 1`).
+  near-bed turbulence can be checked with the output `Wkb` (`f_wf_outdiag = 1`). For regular waves
+  (`wf_wavetype = 2`) without the roller, the breaking dissipation is not computed, so it has no
+  effect, and a warning is printed at the start.
 - **Transport**: the sand is carried by the Eulerian mean velocity of the wave-driven flow, i.e.
   without the Stokes transport (the offshore undertow in the surf zone), and by the onshore
   velocity u_a of wave skewness and asymmetry.

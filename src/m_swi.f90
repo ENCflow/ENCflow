@@ -120,7 +120,8 @@ subroutine m_swi_init(si, p, g, s)
     call par_stop("list_swi: 土壌雨量指数は dt <= 600 s(気象庁の計算間隔 10 分)" &
                   // "で計算してください")
   end if
-  if (abs(g%dx - 1000.0) > 0.5 .or. abs(g%dy - 1000.0) > 0.5) then
+  ! 格子幅だけによる判定(全ランク同一)なので、表示は rank0 だけ(par_warn はランクごとに表示する)
+  if ((abs(g%dx - 1000.0) > 0.5 .or. abs(g%dy - 1000.0) > 0.5) .and. is_root) then
     call par_warn("swi: dx,dy が 1km ではありません(指数はセル面積に依存しない" &
                   // "ため計算は有効ですが、気象庁の 1km プロダクトと同条件では" &
                   // "ありません — §49)")

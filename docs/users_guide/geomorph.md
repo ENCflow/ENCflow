@@ -1264,7 +1264,9 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
   「bedrock floor clip caused a sediment budget imbalance of …」(岩盤床で
   失われた体積。供給量制限があるので丸め誤差の分しか生じず、1e-9 m³ を超えたときだけ出る)、「slide min Fs = …」(期間
   最小の安全率)、「splash exported sediment volume = …」(乾式侵食で
-  系外へ出た体積)。動く底層の「bedslide plunge speeds …」「bedslide subcycles total …」は画面(標準出力)に出ます。
+  系外へ出た体積)、「capacity feed (fluv_bcfeed) supplied … m3 (solid; net, …)」(容量給砂で流入面から
+  供給した正味の体積。入口のセルが正味に堆積した更新では流入面から持ち出すので、負にもなる)、
+  「bed-load feed (inflow_qb) added …」(inflow_qb で流入セルに加えた体積)。動く底層の「bedslide plunge speeds …」「bedslide subcycles total …」は画面(標準出力)に出ます。
 - MPI の並列計算では、終了時の警告の多くはランクごとの値で、ランクの数だけ行が出ます(「WARNING (rank N):」)。
   全体の値は行の和(安全率は最小)です。
 - 開境界を通った掃流砂の正味の固体体積(流出 − 流入。容量給砂の流入を差し引く)は、終了時の

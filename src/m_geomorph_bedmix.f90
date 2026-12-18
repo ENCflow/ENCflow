@@ -121,7 +121,8 @@ module subroutine init_bedmix(gm, p, g, s, b, list)
   gm%bmx%dref = sum(fmean(1:nc) * gm%bmx%d(1:nc))
   la = gm_param("bmix_la", list%bmix_la, 2.0 * d90, " m")
   if (la <= 0.0) call par_stop("list_geomorph: bmix_la must be > 0")
-  if (la < gm%bmx%d(nc)) then
+  ! la と粒径は全ランク同一(namelist か par_sum_rows の領域平均)なので、表示は rank0 だけ
+  if (la < gm%bmx%d(nc) .and. is_root) then
     call par_warn("geomorph: bmix_la = " // rtoa(la) // " m is thinner than the largest class diameter " &
                   // rtoa(gm%bmx%d(nc)) // " m")
   end if

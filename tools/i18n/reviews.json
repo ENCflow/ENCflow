@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0481d517f3bf50ce404151393bea7d854f14a3c1b34cd333165352a42bab6944",
-      "target_sha256": "c0331787ec05da7901a2d6009356d64b4d8668eaf5e2693e3b50e88c4c016f07",
-      "reviewer": "Claude (Claude Code session; fixes of the mismatches with the code found by checking both pages against src and the test READMEs, plus handoff 00ab and the f_wfsed stop list: each Japanese change was mirrored in English and the two versions compared passage by passage for the same facts, numbers, conditions and links; no other text changed)",
+      "source_sha256": "70c0c53c334c34e2048d63172fc8bd5ed15282a33037ed4c6f2b41b5d6100ab8",
+      "target_sha256": "2a4be34f87c8221ac8526d283f2640275652f065e1ad3312cf98276362aebf82",
+      "reviewer": "Claude (Claude Code session; two items added to the end-of-run warning list under Ledgers and log in both files: the capacity-feed line, net and possibly negative, and the inflow_qb line; checked to match item by item; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -644,18 +644,18 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "a5449d2f1bde90a2f0b73659f63d8c66390496a4381d2d153a5f3ecb4cf120e5",
-      "target_sha256": "62ea762a7b55809fbc7f47d9bc8d5923506df9560c1588a4645b8635bf770120",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section)",
+      "source_sha256": "dc36d5a1af7b34a6771ce620afe9c5e4ed48ddc5c847db33f4143a14d66d3d59",
+      "target_sha256": "14a4957953fd4e063763914984d8d58f7a257745512d2633b6f534fda834fcbe",
+      "reviewer": "Claude (Claude Code session; AI review of the changed passages against the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "1d190c1c6aefc69e092f5f28da3d78ce2385229a83878b16292a361c2448e327",
-      "target_sha256": "26939a9b5645689b4942e1bfb6801567ec3e19b03df125426bdb4e9ef08dbd4e",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section)",
+      "source_sha256": "11e3b8473e59dc6806a7d34dd83dac9f4557437636101db9001aab024bd195d9",
+      "target_sha256": "4536f13808ea027a808a08eeb6f5100968ca67575f3b2c37fe931714cc90eb3d",
+      "reviewer": "Claude (Claude Code session; AI review of the changed passages against the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
