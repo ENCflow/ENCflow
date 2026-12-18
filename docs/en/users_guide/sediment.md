@@ -963,10 +963,11 @@ valleys, the length of the valley spacing and the strata are in
 **Valley spacing (`spl_lc`).** A concavity feedback without smoothing grows fastest at the
 shortest wavelength (the infinite-wavenumber problem of Smith &
 Bretherton[^smith72]): with the curvature taken on the grid (`spl_lc` = 0)
-the valley spacing sticks to 2-3 grid cells (adding a diffusion term only
-decides whether perturbations grow at all, since both amplification and
-diffusion scale with $`k^2`$; creep is not a mechanical model and is not
-combined with it). When the curvature is taken from $`z`$ smoothed over a
+the valley spacing sticks to 2-3 grid cells. Adding a diffusion term only
+decides whether perturbations grow at all and selects no spacing, since both
+amplification and diffusion scale with $`k^2`$ (creep does not select the spacing,
+but it can be added to round the ridges;
+[examples/badland_round](../../../examples/badland_round/en/README.md)). When the curvature is taken from $`z`$ smoothed over a
 correlation length $`\ell`$ (`spl_lc`, the collection scale of the sub-grid
 rills), the growth rate of a perturbation
 

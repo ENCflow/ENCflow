@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "60ab886481b2737d2435f6456a6cdf96fa96644a0a19648e21522840ee2262d8",
-      "target_sha256": "b68a2c7162df1028c94e190cea18efdc297615cb3302153e4da7dbe3624fea2c",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
+      "source_sha256": "c0896fdbc179dec2605b63593b32ecdaf0fe4fa8381fbd5bff4bfa2d38d018fb",
+      "target_sha256": "eca7f0348e3e829b191e4f561e7979cb3e6e91ec8351af44317d3b8f8f508039",
+      "reviewer": "Claude (Claude Code session; compared the 57 corrected passages of the Japanese source with the English mirror, numbers and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "bd2abacf2015d178088d7dfa2feb41863d0f5ba3bb92a3624394da0e406410ca",
-      "target_sha256": "52bce7357762807b2d031cfc1881e3d367e05ea087656ddc108308591a4825f7",
-      "reviewer": "Claude (Claude Code session; merge of the branch into main: the branch's rewritten §3 verification list for mixed sizes takes main's updated MPI note (developer.md §123.7 and §152.5, np = 1 to 4 byte-identical) in place of the closed handoff 00aw; that item and the branch's dissol_src = 5 changes compared with the Japanese master)",
+      "source_sha256": "1194800b7f22696c1056c4433382ef112c18c60aa8c2aea8fbf19fb4c138f763",
+      "target_sha256": "10a187ec1c5f786b536b871fd66da8268193811423b1eac93c8e8abee3d698f5",
+      "reviewer": "Claude (Claude Code session; compared the corrected creep sentence in section 6 of the Japanese source with the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/sfm.md",
