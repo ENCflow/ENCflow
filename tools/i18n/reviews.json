@@ -3641,11 +3641,11 @@
     {
       "source": "examples/nest_reflect/README.md",
       "target": "examples/nest_reflect/en/README.md",
-      "source_sha256": "63de18b16adebeeaf217740c1cad9525bed658971362bc2e5aab67695e442a87",
-      "target_sha256": "b02566303d69e30b8eaf3b446871f6fa28bfe84e51bea2d4e05eb553be8d1f9c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "37b0269831d0ad867d1145e1ece08f3cdade5a4120dce71724653248e5c9635f",
+      "target_sha256": "0e55f30971b4220788b8a57550f49dee58f89ec8e4582807f52b0b0d5e2805bf",
+      "reviewer": "Claude (Claude Code session; in the table comparing the runs, the | of max|ΔS|·A in the header and of |Δh|·A in the root_r3t3_fb3 row escaped as \\| in both files, so that GitHub renders the table; checked line by line that only these two cells changed and that they match)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/nest_reflect/figs/error_time.png",

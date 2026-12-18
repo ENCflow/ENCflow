@@ -561,7 +561,7 @@ m_state / m_restart    段 5(s%si の確保・save)
 | fluv_mus / fluv_muk | 1.0 / 0.45 | 静止・動摩擦係数(照合済み §84.12) | 1 |
 | f_secflow | 0 | 二次流(0: なし, 1: 平衡, 2: 非平衡) | 1/5 |
 | sec_nstar | 7.0 | N*(Engelund 1974。照合済み §84.12) | 1 |
-| sec_rmax | 1.0 | |r| の上限 | 1 |
+| sec_rmax | 1.0 | \|r\| の上限 | 1 |
 | sec_vmin | 0.0(= dd 相当を init で導出) | 曲率評価の最小流速 | 1 |
 | sec_lad | 文献値 | 非平衡の適応長(h の倍数) | 5 |
 | fluv_taufac | 1.0 | 有効掃流力の比 f_τ | 1/5 |

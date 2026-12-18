@@ -230,11 +230,11 @@ conservation of the closed domain (100 m square × S).
 ./encflow param_root_r3t3_fb3.txt; ./encflow param_root_r3t3_sp.txt; python3 analyze.py
 ```
 
-| Run | Volume drift max|ΔS|·A (m³) | Residual after passage / incident amplitude (t = 6 / 8 / 10 s) | Cumulative change of parent volume by replacement |
+| Run | Volume drift max\|ΔS\|·A (m³) | Residual after passage / incident amplitude (t = 6 / 8 / 10 s) | Cumulative change of parent volume by replacement |
 |---|---|---|---|
 | coarse_dt05 | 0 (exact in the closed domain) | 1.6% / 0.9% / 0.6% | — |
 | root_r3t3 (fb2) | 0.14 | 2.8% / 1.4% / 0.9% | 2.4e-2 m³ |
-| root_r3t3_fb3 | **6.8e-4** | 1.6% / 1.7% / 1.1% | 1.5e-2 m³ (+ cumulative correction |Δh|·A 0.67 m³) |
+| root_r3t3_fb3 | **6.8e-4** | 1.6% / 1.7% / 1.1% | 1.5e-2 m³ (+ cumulative correction \|Δh\|·A 0.67 m³) |
 | root_r3t3_sp | 0.20 | 2.1% / 1.3% / 1.3% | 2.0e-1 m³ |
 | root_r3t3_bc1 | 1.22 | 2.0% / 2.3% / 1.5% | 1.23 m³ |
 

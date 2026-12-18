@@ -1639,5 +1639,100 @@ class AnchorsTest(unittest.TestCase):
                                              "docs/en/x.md. Change"))
 
 
+TABLES_CLEAN = """\
+# 表
+
+| 名前 | 値 | 説明 |
+|:---|---:|:---:|
+| a | 1 | 絶対値 \\|r\\| と、コード `p\\|q` |
+| b | | 空のセル |
+
+- 箇条の中の表:
+
+  | x | y |
+  |---|---|
+  | 1 | 2 |
+
+> | 引用の中 | 表 |
+> |---|---|
+> | 1 | 2 |
+
+```
+| コードブロックの中は | 読まない |
+|---|
+| 1 | 2 | 3 |
+```
+
+先頭と末尾の | のない表:
+
+x | y
+--|--
+1 | 2
+
+区切りの行だけ(表でない)
+---
+"""
+
+
+class TablesTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_tables(emphasis_repo({"a.md": TABLES_CLEAN, "docs/en/b.md": "text\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 4 table(s) in 2 Markdown file(s) checked"])
+
+    def test_table_cells(self):
+        self.assertEqual(check.table_cells("| a \\| b | `c|d` |"), ["a \\| b", "`c", "d`"])
+        self.assertEqual(check.table_cells("a | b"), ["a", "b"])
+        self.assertEqual(check.table_cells("| a | b \\|"), ["a", "b \\|"])
+        self.assertEqual(check.table_cells("  > | a | |"), ["a", ""])
+
+    def test_stray_pipe_in_a_row(self):
+        src = "| a | b |\n|---|---|\n| |r| の上限 | 1 |\n| `p|q` | 2 |\n| $`|v|`$ | 3 |\n"
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual([e.split(": the")[0] for e in errors], ["a.md:3", "a.md:4", "a.md:5"])
+        self.assertTrue(errors[0].startswith("a.md:3: the table row has 4 cells but the delimiter row has 2; the cells "
+                                             "beyond it are not shown. A | not preceded by \\ splits a cell"))
+        self.assertTrue(errors[0].endswith("write \\| (\\lvert … \\rvert in a formula) or reword (developer.md §178)"))
+
+    def test_header_row(self):
+        src = "| ラン | max|ΔS|·A |\n|---|---|\n| 1 | 2 |\n"
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("a.md:1: the header row of the table has 4 cells but the delimiter row "
+                                             "under it has 2, so the table is not rendered."))
+
+    def test_missing_cell(self):
+        errors, _ = check.check_tables(emphasis_repo({"a.md": "| a | b | c |\n|---|---|---|\n| 1 | 2 |\n"}))
+        self.assertEqual(errors, ["a.md:3: the table row has 2 cells but the delimiter row has 3; write every cell "
+                                  "(an empty one as | |) (developer.md §178)"])
+
+    def test_internal_records_and_nested_tables_are_checked(self):
+        bad_row = "| a | b |\n|---|---|\n| 1 | 2 | 3 |\n"
+        errors, _ = check.check_tables(emphasis_repo({
+            "docs/developer/001.md": bad_row, "docs/foo_plan.md": bad_row,
+            "c.md": "- 項目\n\n  | a | b |\n  |---|---|\n  | 1 | 2 | 3 |\n"}))
+        self.assertEqual([e.split(": the")[0] for e in errors], ["c.md:5", "docs/developer/001.md:3",
+                                                                  "docs/foo_plan.md:3"])
+
+    def test_blank_line_after_a_table(self):
+        src = ("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文は表の行になる\n\n"          # 1-4: 文が続く
+               "| c | d |\n|---|---|\n| 3 | 4 |\n- 箇条でも空行を置く\n\n"            # 6-9
+               "> | e | f |\n> |---|---|\n> | 5 | 6 |\n>\n> 引用の中は > だけの行でよい\n\n"
+               "| g | h |\n|---|---|\n| 7 | 8 |\n```\nコード\n```\n\n"               # 17-20: フェンスが続く
+               "| i | j |\n|---|---|\n| 9 | 0 |")                                     # ファイルの終わりで終わる
+        count, issues = check.table_issues(src)
+        self.assertEqual(count, 5)
+        self.assertEqual(issues, [(4, 0, 2, "after"), (9, 0, 2, "after"), (20, 0, 2, "after")])
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual(errors[0], "a.md:4: no blank line between the table and this line; GitHub takes a text line "
+                                    "here into the table as a row. Put a blank line after every table "
+                                    "(developer.md §178)")
+
+    def test_a_continued_line_with_pipes_is_read_as_a_row(self):
+        # 空行なしで続けた | を含む行は、GFM と同じく表の行として数える
+        count, issues = check.table_issues("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文 | x | y | z\n")
+        self.assertEqual((count, issues), (1, [(4, 4, 2, "row")]))
+
+
 if __name__ == "__main__":
     unittest.main()
