@@ -963,10 +963,11 @@ valleys, the length of the valley spacing and the strata are in
 **Valley spacing (`spl_lc`).** A concavity feedback without smoothing grows fastest at the
 shortest wavelength (the infinite-wavenumber problem of Smith &
 Bretherton[^smith72]): with the curvature taken on the grid (`spl_lc` = 0)
-the valley spacing sticks to 2-3 grid cells (adding a diffusion term only
-decides whether perturbations grow at all, since both amplification and
-diffusion scale with $`k^2`$; creep is not a mechanical model and is not
-combined with it). When the curvature is taken from $`z`$ smoothed over a
+the valley spacing sticks to 2-3 grid cells. Adding a diffusion term only
+decides whether perturbations grow at all and selects no spacing, since both
+amplification and diffusion scale with $`k^2`$ (creep does not select the spacing,
+but it can be added to round the ridges;
+[examples/badland_round](../../../examples/badland_round/en/README.md)). When the curvature is taken from $`z`$ smoothed over a
 correlation length $`\ell`$ (`spl_lc`, the collection scale of the sub-grid
 rills), the growth rate of a perturbation
 
@@ -1502,6 +1503,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
 | [test/wetlw](../../../test/wetlw/en/README.md) | lateral spreading of the detached depth (wet_lw) | grid-scale roughness of the erosion depth 0.178 times that without wet_lw, total erosion 1.002 times, total solid conserved |

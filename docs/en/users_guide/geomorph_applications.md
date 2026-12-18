@@ -36,7 +36,7 @@ water-level-prescribed cells ([Boundary conditions](boundary.md)).
 Give the thickness and extent of the erodible layer as the soil depth
 sd (sd=0 means non-erodible).
 The two ways of representing the sea and where the sediment goes in each are shown in the figure of
-[the sea mask and the fate of sediment](geomorph.md#suspended-sediment-f_suspend) in the chapter.
+[representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes) in the chapter.
 
 - **Sand**: the model's native regime. f_esform=2 (Itakura-Kishi) with
   susp_wf=0 (Rubey-derived) works without calibration parameters.
@@ -66,7 +66,7 @@ flows (density currents) are out of scope.
 The process in which a river entering still water
 builds a mouth bar, bifurcates, grows lobes and switches channels can be
 computed with settings alone, representing the sea as ordinary cells + an
-initial water level as in [the sea mask and the fate of sediment](geomorph.md#suspended-sediment-f_suspend) in the chapter and supplying both sand and mud (see the example
+initial water level as in [representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes) in the chapter and supplying both sand and mud (see the example
 [examples/delta](../../../examples/delta/en/README.md), which also explains which mechanisms each
 type of delta needs and gives the expected results). Minimal set-up: a flat
 basin of ordinary cells 1.5-2 m deep

@@ -329,20 +329,20 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "60ab886481b2737d2435f6456a6cdf96fa96644a0a19648e21522840ee2262d8",
-      "target_sha256": "b68a2c7162df1028c94e190cea18efdc297615cb3302153e4da7dbe3624fea2c",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
+      "source_sha256": "6113d5090512ed06c6d45475af3d6824fb3fda41b178545c60f4853b435a458f",
+      "target_sha256": "1686a47fbfa501124af93737a6ada6406bca5f53bfff0b04c0c623d31577f83c",
+      "reviewer": "Claude (Claude Code session; compared the restructured second half section by section: subsections, tables, split paragraphs, shortened cells and the new examples table)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "35417adf28362d161cef97ec1bc109bce1c51e8b5ff913e442daf7f7719eb92c",
-      "target_sha256": "44e7e0b63cf5709373b6b0b7ad6cddbe471ffbf63a49b28192231a7ab9a985ba",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "05b90e94f8a14d0f3b3ee0653b12177a493f0fa506c4b1f58813f189aeb4222d",
+      "target_sha256": "410a7251a8434f97767a7a36cffaa1b7f5c4c5623f5ce1e7472e62861f59e896",
+      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "bd2abacf2015d178088d7dfa2feb41863d0f5ba3bb92a3624394da0e406410ca",
-      "target_sha256": "52bce7357762807b2d031cfc1881e3d367e05ea087656ddc108308591a4825f7",
-      "reviewer": "Claude (Claude Code session; merge of the branch into main: the branch's rewritten §3 verification list for mixed sizes takes main's updated MPI note (developer.md §123.7 and §152.5, np = 1 to 4 byte-identical) in place of the closed handoff 00aw; that item and the branch's dissol_src = 5 changes compared with the Japanese master)",
+      "source_sha256": "aea3b5aae6a42fdb3f61c20ebabae16bb6bb520219f221f644feb40474a8d2c6",
+      "target_sha256": "6c67fdbbb28849698487fe6dd508e019d03034eca13dead3613560a644d1d31b",
+      "reviewer": "Claude (Claude Code session; compared the added test/bedfines row of the verification table)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fbecfa1727ed52342b5849442d49a543afd412cbaf45535254fffc2453f824b8",
-      "target_sha256": "f9459fc1e0b90e2d62d76156e7a20f6d9f442b1fd5d40569e1a2b65c22c9bc62",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9ec51135bacd2d404e671701e849a20cb82a7a2c86dd6381868bb398d01905b1",
+      "target_sha256": "b4da3df9086ebc63331468b7adf1690b38e0532ddcbd75a2428d2431545a634a",
+      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/user_routines.md",
