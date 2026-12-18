@@ -270,9 +270,10 @@ does not compare, is drawn for that run as an open marker without a band.
   displacement increments and setting absolute values round differently, so the runs are not bit-identical
   (developer.md §70).
 - A restart (save at 0.5 s → restore) agrees with the uninterrupted run in all columns of the 40 rows from 1 to 40 s in the
-  hydrostatic case. With NH + term only the Runge column differs, by one last digit in 6 rows (1.8 % against 1.7 % at 1 s,
-  for example), and the other columns, S included, agree. The $`z`$ and $`\dot z`$ of the previous step kept by the
-  non-hydrostatic module are not saved, so in the first step after the restart $`\ddot z_b`$ during the uplift becomes 0.
+  hydrostatic case. With NH + term the Runge column differs by one last digit in 4 rows (1, 20, 23 and 36 s; 1.7 % against
+  1.8 % of the uninterrupted run at 1 s) and the S column in 4 rows (7, 16, 21 and 22 s; $`10^{-14}`$ m), and the other
+  5 columns agree. The $`z`$ and $`\dot z`$ of the previous step kept by the non-hydrostatic module are not saved, so in
+  the first step after the restart $`\ddot z_b`$ during the uplift becomes 0.
 - With the submarine landslide and a prescribed uplift of the lake bed together (`param_ls_bb.txt`), the sum over all cells of
   the change of bed elevation $`\sum(z - z_0)`$ matches the sum of the prescribed displacement
   $`\sum d`$ = 0.3 m × 144 cells = 43.2 m (43.1996 m at 10 s and 43.1998 m at 120 s). Over all outputs every 5 s,

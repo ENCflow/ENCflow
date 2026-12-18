@@ -7619,11 +7619,11 @@
     {
       "source": "test/nhbottom/README.md",
       "target": "test/nhbottom/en/README.md",
-      "source_sha256": "e4d646ed0575cc07f32232daa469bfd09d0dc3927fe243baf5f6791b31c7f391",
-      "target_sha256": "c2dd981913428521591567b90736a94530bbff305a3249848d38fd7f1cd46180",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "40f1832b90daf01b8f0dc0ec12a7a3a810d85975118afeedb464d4e2aef028b5",
+      "target_sha256": "782af5db41d53433d4d69ae882050eae3278d07930331c042ffa8937953bc445",
+      "reviewer": "Claude (AI assistant); compared the Japanese restart bullet with the English one",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/nhbottom/figs/landslide.webp",
