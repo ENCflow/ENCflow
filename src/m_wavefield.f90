@@ -228,7 +228,7 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
                   // " counting the CERC transport twice; use f_wfsed=1 instead of fn_wave, or wf_flow=0")
   end if
   call setup_bins(wf, g)
-  call setup_static_mask(wf, g)
+  call setup_static_mask(wf, g, s)
 
   allocate(wf%ae(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh, 1:wf%nth), source = 0.0)
   allocate(wf%ae1(dcp%ish:dcp%ieh, dcp%js:dcp%je, 1:wf%nth), source = 0.0)
@@ -303,6 +303,17 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
   if (s%wv_turb) then
     allocate(s%wvub0(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%wvkb(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  end if
+  ! 規則波(wf_wavetype = 2)は砕波の散逸 D_w を求めない(diagnose・diagnose_cur)ので、ローラーを
+  ! 解かないと ν_w(visc_export)と k_b(turb_export)は 0 のまま = 設定しても効かない。全ランク同一の
+  ! namelist 値による判定で、表示は rank0 だけ(par_warn はランクごとに表示する)
+  if (wf%wtype == 2 .and. .not. wf%roller .and. is_root) then
+    if (s%wv_visc) call par_warn("wavefield: wf_break_visc of list_enc adds no mixing with regular waves" &
+                                 // " (wf_wavetype = 2) unless the roller is solved (wf_flow >= 1 and" &
+                                 // " f_wf_roller = 1): the breaking dissipation is not computed, so nu_w stays 0")
+    if (s%wv_turb) call par_warn("wavefield: f_wfsed_turb of fn_geomorph adds no stirring with regular waves" &
+                                 // " (wf_wavetype = 2) unless the roller is solved (wf_flow >= 1 and" &
+                                 // " f_wf_roller = 1): the breaking dissipation is not computed, so k_b stays 0")
   end if
   ! 遡上域の輸送(geomorph の f_wfswash = 1 の要求 s%wv_swash。§90.21): 飽和した波高と水深の比
   ! (露出度の基準。wvh と同じ波高の定義)を渡す。入射波の波高・周期は swash_incident が毎ステップ
@@ -849,18 +860,22 @@ end function
 !----------------------------------------------------------------------
 ! 静的な波浪セル候補: 領域内・海セルでない・吸収セル(サブグリッド河道の幅・断面形の
 ! セル)でない。ゾーン2(マスクは全域)で帯±ハロの範囲を作る。家屋空隙(gv < 1)は
-! 時間変化しうるので update_props が毎回判定する
+! 時間変化しうるので update_props が毎回判定する(ここでは開始時の数を表示するだけ)。
+! 吸収セルの数は帯の行で数えて全ランクで集約する(collective。集約するかどうかは
+! namelist と入力の有無だけで決まり、全ランク同一)。表示は par_info = rank0
 !----------------------------------------------------------------------
-subroutine setup_static_mask(wf, g)
+subroutine setup_static_mask(wf, g, s)
   type(t_wavefield), intent(inout) :: wf
   type(t_geoinfo), intent(in) :: g
-  integer :: i, j, nabs
-  integer :: cnt(1)
+  type(t_state), intent(in) :: s
+  integer :: i, j, nabs, nbld
+  integer :: cnt(2)
   logical :: chan
 
   allocate(wf%wst(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0)
   chan = chn%have_width .or. sct%have_sect
   nabs = 0
+  nbld = 0
   do j = max(1, dcp%jsh), min(g%ny, dcp%jeh)
     do i = max(1, dcp%ish), min(g%nx, dcp%ieh)
       if (g%x(i,j) <= 0) cycle
@@ -872,13 +887,17 @@ subroutine setup_static_mask(wf, g)
         end if
       end if
       wf%wst(i,j) = 1
+      if (j >= dcp%js .and. j <= dcp%je .and. s%gv(i,j) < 1.0) nbld = nbld + 1
     end do
   end do
-  if (chan) then
+  if (chan .or. g%gv_active) then
     cnt(1) = nabs
+    cnt(2) = nbld
     call par_allreduce_sumi(cnt)
     if (cnt(1) > 0) call par_info("wavefield: " // itoa(cnt(1)) // " sub-grid channel cells absorb waves" &
                                   // " (channel width / cross-section cells are not wave cells in this version)")
+    if (cnt(2) > 0) call par_info("wavefield: " // itoa(cnt(2)) // " cells with building porosity gv < 1" &
+                                  // " at the start absorb waves (a cell is a wave cell only while its gv is 1)")
   end if
 end subroutine
 
