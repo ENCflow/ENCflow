@@ -5081,9 +5081,18 @@
     {
       "source": "examples/tsunami_harbor/figs/gauges.webp",
       "target": "examples/tsunami_harbor/en/figs/gauges.webp",
-      "source_sha256": "5cd4c170dfe4c320778f2d7f8726d97cc8e22bbbfc14b834f6f3bab0831519bb",
-      "target_sha256": "65c08885d9c801936f0bf8fac841de454cd2eb719088352c0158eb61191c9cd5",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "source_sha256": "295ea49184cf929be967753f38a660602da5cce7b5ddc51fe09c1a6de368a0c7",
+      "target_sha256": "ef903eb0b9676c377edc4430d472cd5cf70ea5e4584dd99a12221403dc620906",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours, the legend moved to the upper right of A04 in both; titles, labels and legends translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/gauges_sens.webp",
+      "target": "examples/tsunami_harbor/en/figs/gauges_sens.webp",
+      "source_sha256": "406337828f185aeaa9923d471da363320b8bc14c5fac24a18b6d1ba5ffaac6dc",
+      "target_sha256": "eb2a84ea2964ea36d6b284524a129b58f5f584c8d4a0324b4002d529ffebaeb1",
+      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours, the legend moved to the upper right of A04 in both; titles, labels and legends translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },

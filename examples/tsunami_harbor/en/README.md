@@ -59,7 +59,6 @@ cannot represent, and the limits of accuracy").
 - [Sensitivity](#sensitivity)
 - [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
 - [Source of the data and conditions of use](#source-of-the-data-and-conditions-of-use)
-- [References](#references)
 - [Related documents](#related-documents)
 
 ## Experiment and data
@@ -389,6 +388,7 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
 | measured | 9.0 | — | — | — | — |
 | fix | 7.9 | 1.04 | 0.103 | 0.106 | 0.58 |
 | fix_raw | 8.0 | 1.05 | 0.102 | 0.106 | 1.28 |
+| fix_dx5 | 7.5 | 1.13 | 0.107 | 0.116 | 0.59 |
 
 - **Smoothing the offshore water level** (fix_raw): the comparison over 25 to 100 s hardly changes when the water level
   is given without smoothing. After 90 s, bumps of 2 to 3 cm that the measured water level in the harbor does not have
@@ -396,6 +396,12 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
   the oscillations with periods shorter than 1 s at the offshore gauge over 55 to 90 s, which reach the harbor in the
   computation (a shallow water computation does not represent the dispersion and breaking of short-period waves). This is
   why the boundary is given the 1 s moving average.
+- **Grid** (fix_dx5): a 5 cm grid does not bring the computation closer to the measurement. The peaks of the strong
+  flows become 5 to 7 % stronger (u at D04 from 0.64 to 0.68 m/s; measured 1.10 m/s), and the maximum level at D07, near
+  the centre of the eddy, drops from 4.8 cm to 3.8 cm (measured 4.8 cm). The maximum level as the mean of the 9 points is
+  7.5 cm (7.9 cm on the 10 cm grid) and the RMSE of the water level 1.13 cm (1.04 cm); the arrival of the bore hardly
+  changes (within 0.2 s). The differences of the water levels and the flow in the harbor from the measurement are not
+  explained by the grid size.
 
 ![Bed change of the movable-bed sensitivity cases](figs/bedchange_sens.webp)
 

@@ -445,7 +445,7 @@ def fig_gauges(cases, name, comps=("eta", "u", "v")):
                 ax.set_title(lab[comp], fontsize=9)
             if i == 8:
                 ax.set_xlabel(L("時刻 (s)", "time (s)"))
-    axs[0, 0].legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(0.0, 0.85))
+    axs[0, 0].legend(fontsize=6.5, loc="upper right")    # A04 の右上は 80 秒より後で水位が低く、線に重ならない
     fig.tight_layout(h_pad=0.3, w_pad=0.6)
     savefig(fig, name)
 
