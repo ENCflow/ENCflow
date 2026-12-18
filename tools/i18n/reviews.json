@@ -410,9 +410,9 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "defde5fccd857bd54e70d5437e0d0b7f951746a5e858206f6a53f1d6c3a1b7fa",
-      "target_sha256": "59a9504742cc838a54e0e6ba1d1d8b3c45591d9222a4dd5ced5f79fa937074ce",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
+      "source_sha256": "cd1ad2c16376ccb011c9f36dc301709d0a9d40e32538eca62e034f633ea457de",
+      "target_sha256": "65ba4e0c53b307a6f1ab9a2501c44ab762fa95abd24885ad08625257be10a0f1",
+      "reviewer": "Claude (Claude Code session; compared the restructured §3 of the Japanese master and the English mirror paragraph by paragraph: quick table, seven subheadings, the two new figures and their explanation paragraphs, and the trimmed f_bedmix items with their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
