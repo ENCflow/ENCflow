@@ -1734,5 +1734,96 @@ class TablesTest(unittest.TestCase):
         self.assertEqual((count, issues), (1, [(4, 4, 2, "row")]))
 
 
+
+ASCII_SOURCE = """\
+module m_a
+  ! 日本語のコメントはよい
+  implicit none
+contains
+  subroutine s(x)
+    real :: x
+    character(len=64) :: msg
+    msg = 'don''t ! not a comment'          ! 文字定数の後のコメント(日本語)
+    msg = "a ""quoted"" word"               ! 引用符の二重書き
+    call par_warn("ok: a long message that continues &
+                  &on the next line")      ! 文字定数の継続
+    !$omp parallel do default(none) shared(x)  ! 指示の後のコメント
+    !$omp end parallel do
+  end subroutine
+end module
+"""
+
+
+def ascii_repo(sources=None):
+    root = Path(tempfile.mkdtemp())
+    for name, body in {"src/m_a.f90": ASCII_SOURCE, **(sources or {})}.items():
+        write(root, name, body)
+    return root
+
+
+class AsciiTest(unittest.TestCase):
+    def found(self, source):
+        return check.fortran_nonascii(source)
+
+    def test_clean(self):
+        errors, notes = check.check_ascii(ascii_repo())
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 1 Fortran source file(s) checked"])
+        self.assertEqual(self.found(ASCII_SOURCE), [])
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_ascii(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_character_constant(self):
+        errors, _ = check.check_ascii(ascii_repo({"src/m_a.f90": 'call par_stop("x: 値が負です")\n'}))
+        self.assertEqual(errors, ["src/m_a.f90:1: non-ASCII character '値' (U+5024) in a character constant; run-time "
+                                  "messages and other strings are ASCII only, and only comments may be written in "
+                                  "Japanese (developer.md §4.1)"])
+        # 1 行に 1 つ。記号(§・—)も数える
+        self.assertEqual(self.found("msg = '§1' // '—'\n"), [(1, "§", True)])
+
+    def test_bang_and_doubled_quotes(self):
+        # 文字定数の中の ! はコメントの始まりでない
+        self.assertEqual(self.found("msg = 'a ! 日本'\n"), [(1, "日", True)])
+        self.assertEqual(self.found("msg = 'a ! b' ! 日本\n"), [])
+        # '' と "" は引用符そのもの(文字定数は閉じない)
+        self.assertEqual(self.found("msg = 'it''s 日本'\n"), [(1, "日", True)])
+        self.assertEqual(self.found('msg = "say ""hi"" 日本"\n'), [(1, "日", True)])
+        self.assertEqual(self.found("msg = 'it''s' ! 日本\n"), [])
+        # もう一方の引用符は文字
+        self.assertEqual(self.found("msg = \"don't\" ! 日本\n"), [])
+
+    def test_continued_constant(self):
+        src = 'call f("abc &\n   &日本")\n'
+        self.assertEqual(self.found(src), [(2, "日", True)])
+        # 継続の間のコメント行は読まない。行頭の & がなければ行頭から続く
+        self.assertEqual(self.found('call f("abc &\n! コメント\n\n   &def")  ! 日本\n'), [])
+        self.assertEqual(self.found('call f("abc &\n日本")\n'), [(2, "日", True)])
+        # 文字定数の外で続けた行は、ふつうの文として読む
+        self.assertEqual(self.found("call f(a, &   ! 日本\n       & b)  ! 日本\n"), [])
+        # 行末で閉じない文字定数(継続の & がない)はその行で終える
+        self.assertEqual(self.found('x = "abc\n! 日本\n'), [])
+
+    def test_outside_constants(self):
+        errors, _ = check.check_ascii(ascii_repo({"src/m_a.f90": "x = 1 \uff0b 2\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:1: non-ASCII character '\uff0b' (U+FF0B) outside comments and character constants",
+                      errors[0])
+        # !$ の行(条件付きコンパイル)は文として読み、OpenMP の指示の後のコメントは読まない
+        self.assertEqual(self.found('!$ print *, "日本"\n'), [(1, "日", True)])
+        self.assertEqual(self.found("!$omp parallel ! 日本\n"), [])
+        self.assertEqual(self.found("!!$ print *, '日本'\n"), [])
+
+    def test_all_directories_and_errors(self):
+        errors, notes = check.check_ascii(ascii_repo({"utils/x/tool.f90": "print *, 'ツール'\n",
+                                                      "test/c/prog.F90": "print *, 'テスト'\n"}))
+        self.assertEqual([e.split(": non")[0] for e in errors], ["test/c/prog.F90:1", "utils/x/tool.f90:1"])
+        self.assertEqual(notes, ["info: 3 Fortran source file(s) checked"])
+        root = ascii_repo()
+        (root / "src/m_b.f90").write_bytes("! 日本語\n".encode("shift_jis"))
+        self.assertEqual(check.check_ascii(root)[0], ["src/m_b.f90: not UTF-8 text"])
+        self.assertEqual(check.check_ascii(Path(tempfile.mkdtemp()))[0], ["no Fortran source (*.f90) found"])
+
 if __name__ == "__main__":
     unittest.main()

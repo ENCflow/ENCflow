@@ -108,7 +108,7 @@ gv(3,1) = 0.7 − 0.15 + 0.02(変えないセル)が厳密に等しい。
 **(4) 確保しない配列。** hsk・wd・wj・hbd・wbd・sdep を確保しないまま手続きを呼びます。判定の行はなく、
 プログラムが最後まで動くこと(手続きが allocated の判定でこれらを飛ばすこと)が確認です。
 
-**合否。** 失敗の数が 0 なら最後の行に `== gvchange 検定: PASS ==` を印字して終了コード 0 で終わり、1 つでも
+**合否。** 失敗の数が 0 なら最後の行に `== gvchange test: PASS ==` を印字して終了コード 0 で終わり、1 つでも
 失敗があれば `error stop 1` で止まります。`Run.sh` の終了コードは test_setgv の終了コードです(ビルドに失敗すると 2)。
 
 ## 結果
@@ -126,7 +126,7 @@ h·gv(セルの面積あたりの水の体積)は変わりません。(c) 判定
 (3) no-op          : PASS
 (1) volume balance : 0 failure(s) so far (0 = PASS)
 (2) derived fields : 0 failure(s) so far (0 = PASS)
-== gvchange 検定: PASS ==
+== gvchange test: PASS ==
 ```
 
 変えた 2 セルの値(`Fig.py` の計算):

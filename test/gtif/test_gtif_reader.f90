@@ -79,10 +79,10 @@ program test_gtif_reader
 
   print '(a,i0,a,i0,a)', "---- ", ntest - nfail, " / ", ntest, " PASS"
   if (nfail > 0) then
-    print '(a)', "=== GeoTIFF リーダーテスト FAIL ==="
+    print '(a)', "=== GeoTIFF reader test FAIL ==="
     stop 1
   end if
-  print '(a)', "=== GeoTIFF リーダーテスト PASS ==="
+  print '(a)', "=== GeoTIFF reader test PASS ==="
 
 contains
 
@@ -123,7 +123,7 @@ subroutine t_real(fn, ef, nx, ny)
   if (stat /= 0) then
     call report("real "//fn, .false., msg)
   else
-    call report("real "//fn, all(a == e), "値が期待値とビット一致しません")
+    call report("real "//fn, all(a == e), "values are not bit-identical to the expected values")
   end if
 end subroutine
 
@@ -140,7 +140,7 @@ subroutine t_int(fn, ef, nx, ny)
   if (stat /= 0) then
     call report("int  "//fn, .false., msg)
   else
-    call report("int  "//fn, all(real(a) == e), "値が期待値と一致しません")
+    call report("int  "//fn, all(real(a) == e), "values do not match the expected values")
   end if
 end subroutine
 
@@ -151,7 +151,7 @@ subroutine t_err_real(fn, nx, ny)
   integer :: stat
   character(len=512) :: msg
   call gtif_read(fn, nx, ny, a, stat, msg)
-  call report("err  "//fn, stat /= 0, "エラーになるべき入力が成功しました")
+  call report("err  "//fn, stat /= 0, "an input that should fail was read without an error")
   if (stat /= 0) print '(a)', "      ("//trim(msg)//")"
 end subroutine
 
@@ -162,7 +162,7 @@ subroutine t_err_int(fn, nx, ny)
   integer :: stat
   character(len=512) :: msg
   call gtif_read(fn, nx, ny, a, stat, msg)
-  call report("err  "//fn, stat /= 0, "エラーになるべき入力が成功しました")
+  call report("err  "//fn, stat /= 0, "an input that should fail was read without an error")
   if (stat /= 0) print '(a)', "      ("//trim(msg)//")"
 end subroutine
 
@@ -184,7 +184,7 @@ subroutine t_meta_gdal()
          .and. abs(info%csx - cs_geo) < tol &
          .and. abs(info%xul - 138.625_real64) < tol &
          .and. abs(info%yul - (35.90_real64 + 48*cs_geo)) < tol
-    msg = "メタ情報(経緯度)が期待と一致しません"
+    msg = "metadata (geographic) do not match the expected values"
   end if
   call report("meta data_gtif/f32_none_strip_geo.tif", ok, msg)
 
@@ -197,7 +197,7 @@ subroutine t_meta_gdal()
          .and. info%csx == 100.0_real64 .and. info%csy == 100.0_real64 &
          .and. info%xul == -20000.0_real64 &
          .and. info%yul == -80000.0_real64 + 48*100.0_real64
-    msg = "メタ情報(投影)が期待と一致しません"
+    msg = "metadata (projected) do not match the expected values"
   end if
   call report("meta data_gtif/f32_none_strip.tif", ok, msg)
 
@@ -206,7 +206,7 @@ subroutine t_meta_gdal()
   ok = (stat == 0)
   if (ok) then
     ok = (info%nx == 60 .and. info%ny == 48 .and. info%has_georef)
-    msg = "メタ情報(Deflate)が期待と一致しません"
+    msg = "metadata (Deflate) do not match the expected values"
   end if
   call report("meta data_gtif/f32_deflate_strip.tif", ok, msg)
 end subroutine
@@ -224,7 +224,7 @@ subroutine t_meta_user()
   if (ok) then
     ok = info%has_georef .and. (.not. info%is_geog) .and. info%epsg == 2451 &
          .and. info%csx == 1000.0_real64 .and. info%csy == 1000.0_real64
-    msg = "メタ情報(ArcGIS 2451)が期待と一致しません"
+    msg = "metadata (ArcGIS 2451) do not match the expected values"
   end if
   call report("meta data_user/d2451_f32_arc_none.tif", ok, msg)
 
@@ -233,7 +233,7 @@ subroutine t_meta_user()
   ok = (stat == 0)
   if (ok) then
     ok = info%has_georef .and. info%is_geog .and. info%epsg == 4326
-    msg = "メタ情報(QGIS 4326)が期待と一致しません"
+    msg = "metadata (QGIS 4326) do not match the expected values"
   end if
   call report("meta data_user/d4326_f32_qgis_std.tif", ok, msg)
 
@@ -242,7 +242,7 @@ subroutine t_meta_user()
   ok = (stat == 0)
   if (ok) then
     ok = info%has_nodata .and. (info%nodata < -1.0e38_real64)
-    msg = "メタ情報(実数 nodata)が期待と一致しません"
+    msg = "metadata (real nodata) do not match the expected values"
   end if
   call report("meta data_user/d2451_i16_qgis_std.tif", ok, msg)
 end subroutine
@@ -283,7 +283,7 @@ subroutine t_write_roundtrip()
            .and. r%epsg == 2451 .and. r%is_real &
            .and. r%xul == w%xul .and. r%yul == w%yul &
            .and. r%csx == w%csx .and. r%csy == w%csy .and. (.not. r%has_nodata)
-      msg = "書き込み往復(実数・投影)が一致しません"
+      msg = "write round trip (real, projected) does not match"
     end if
   end if
   call report("write wrk_f32_prj.tif", ok, msg)
@@ -304,7 +304,7 @@ subroutine t_write_roundtrip()
     if (ok) then
       ok = all(a == e) .and. r%has_georef .and. r%is_geog .and. r%epsg == 6668 &
            .and. r%xul == w%xul .and. r%yul == w%yul .and. r%csx == w%csx
-      msg = "書き込み往復(実数・経緯度)が一致しません"
+      msg = "write round trip (real, geographic) does not match"
     end if
   end if
   call report("write wrk_f32_geo.tif", ok, msg)
@@ -328,7 +328,7 @@ subroutine t_write_roundtrip()
     ok = (stat == 0)
     if (ok) then
       ok = all(ai == ei) .and. (.not. r%is_real) .and. r%epsg == 2451
-      msg = "書き込み往復(整数)が一致しません"
+      msg = "write round trip (integer) does not match"
     end if
   end if
   call report("write wrk_i32_prj.tif", ok, msg)
@@ -344,7 +344,7 @@ subroutine t_write_roundtrip()
     ok = (stat == 0)
     if (ok) then
       ok = all(a == e) .and. (.not. r%has_georef) .and. r%epsg == 0
-      msg = "書き込み往復(座標参照なし)が一致しません"
+      msg = "write round trip (no georeference) does not match"
     end if
   end if
   call report("write wrk_f32_nogeo.tif", ok, msg)
@@ -387,7 +387,7 @@ subroutine realdata_one(src, dst, nx, ny)
            .and. r%xul == w%xul .and. r%yul == w%yul &
            .and. r%csx == w%csx .and. r%csy == w%csy &
            .and. r%epsg == w%epsg .and. (r%is_geog .eqv. w%is_geog)
-      msg = "実データ往復(値または位置情報)が一致しません"
+      msg = "real-data round trip (values or georeference) does not match"
     end if
   end if
   call report("write "//dst//" (= "//src//")", ok, msg)

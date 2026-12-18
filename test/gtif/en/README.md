@@ -139,7 +139,7 @@ the interpretation equals that of the reference implementation, so no tolerance 
 ## Pass criteria
 
 `test_gtif_reader` judges 49 items, prints a PASS line for each, and ends with `---- 49 / 49 PASS` and
-`=== GeoTIFF リーダーテスト PASS ===`. If any item fails it ends with `stop 1`, which becomes the exit code of
+`=== GeoTIFF reader test PASS ===`. If any item fails it ends with `stop 1`, which becomes the exit code of
 `Run.sh`. No comparison with a reference is made.
 
 **1. Values read are bit-identical to the expected values** (35 items: 18 items on 16 files of data_gtif/, 17
