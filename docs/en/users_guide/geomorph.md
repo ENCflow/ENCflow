@@ -20,6 +20,7 @@ flows, lahars, snow avalanches, sabo facilities, natural dams) are on the [appli
 **Contents**
 
 - [Run control (common to all processes)](#run-control-common-to-all-processes)
+- [Representing the sea and where sediment goes (common to all processes)](#representing-the-sea-and-where-sediment-goes-common-to-all-processes)
 - [Hillslope creep (f_creep)](#hillslope-creep-f_creep)
 - [Bedload (f_fluvial)](#bedload-f_fluvial)
 - [Suspended sediment (f_suspend)](#suspended-sediment-f_suspend)
@@ -79,7 +80,8 @@ other debris-flow processes. Debris flow and the moving bed layer require
 `z` against the default creep or uplift (depth-dependent creep `creep_hstar > 0`
 carries nothing out of cells with `sd = 0`), and weathering can continue to
 produce soil.
-Sea-mask cells (`sw > 0`) receive no landform updates.
+Sea-mask cells (`sw > 0`) receive no landform updates ([representing the sea and where sediment
+goes](#representing-the-sea-and-where-sediment-goes-common-to-all-processes)).
 
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page. Each feature section also ends with a short note on just the outputs that concern it.
 
@@ -151,12 +153,44 @@ while unspecified are printed at startup with a **(default)** mark,
 such as `geomorph: db_phi = 35.0000 deg (default)`, so they cannot go
 unnoticed. Always review them against your case (guides by type of
 phenomenon are in "[Recommended values by pattern](#recommended-values-by-pattern)"
-at the end of this chapter). The rationale is in developer.md §62.
+at the end of this chapter). The rationale is in
+[parameters and the basis of their defaults](sediment.md#8-parameters-and-the-basis-of-their-defaults) of the
+explanation and in [the same section of the explanation of debris flows, landslides and the moving bed
+layer](massflow.md#6-parameters-and-the-basis-of-their-defaults).
 
 The evolving terrain can be output as `Z0001...` with `f_out_z = 1`
 ([the input/output chapter](io.md)). The probe CSV has columns for
 suspended sediment hs and soil depth sd
 ([the measurement chapter](record.md)).
+
+## Representing the sea and where sediment goes (common to all processes)
+
+A sea or lake is represented either by ordinary cells given the sea-bottom or lake-bottom topography and an
+initial water level (ordinary cells + an initial water level) or by sea-mask (`fn_sw`) cells. With ordinary
+cells + an initial water level, every process also works in the submerged cells. Sea-mask cells receive no
+landform updates and behave as the following boundary for sediment.
+
+- **Suspended sediment** leaving into a sea cell is treated as lost from the system (a perfect sink; inflow from
+  the sea to the land is always clear water).
+- **Bedload** does not cross an edge bordering a sea cell (a wall; sand piles up artificially along the seaward
+  front).
+- The solid fraction hs and the water of **debris flows**, and driftwood and building debris, also disappear
+  outside the system once they leave into a sea cell (the same scalar transport as suspended sediment). The
+  bed-slope computation treats the seaward neighbourhood as slope 0, so a debris flow does not accelerate by
+  plunging into the sea at the coast.
+
+![Representing the sea and where sediment goes: ordinary cells + initial level versus the sea mask](../../figs/geomorph_sea_en.svg)
+
+Panel (a) represents the sea as ordinary cells with an initial water level, where every process also acts in submerged cells. Panel (b) summarizes, path by path, what happens to sediment on reaching sea-mask cells. The sections are illustrative.
+
+To solve the plunge into the sea and the response of the water surface (tsunami), represent the sea as ordinary
+cells + an initial water level and hand over to the moving bed layer in the standing water (bs_hplunge of the
+[moving bed layer](#moving-bed-layer--landslide-tsunami-f_bedslide)). Wherever you want deposition on the sea
+bottom or seaward landform change to be solved (formation of a river-mouth terrace,
+[tsunami deposits](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)),
+also represent that area as ordinary cells + an initial water level, and if you use a sea mask, place it offshore
+of the area of interest. How wave-driven longshore transport treats the sea mask is in
+[that section](#wave-driven-longshore-transport-fn_wave).
 
 ## Hillslope creep (f_creep)
 
@@ -165,8 +199,8 @@ Equations and basis of the defaults: [supplement](sediment.md#2-hillslope-creep-
 | Parameter | Default | Meaning |
 |---|---|---|
 | creep_d | 1.6e-10 (= 0.005 m²/yr) | Creep diffusion coefficient (m²/s). Literature range 0.001-0.05 m²/yr. A geomorphic-time quantity, so interpret it together with morfac |
-| creep_hstar | 0 | Soil decay depth H_c of depth-dependent creep (m). 0 = the conventional linear diffusion of z. > 0 multiplies the flux by 1 − exp(−sd/H_c) of the supplying (higher) cell and moves only the soil layer (z and sd updated together) |
-| creep_diagratio | 1/3 | Diagonal share d. The default 1/3 is the 8-neighbour 9-point stencil whose leading discretisation error is independent of the grid direction (isotropic). 0 = the 4-neighbour 5-point Laplacian (the earlier default). Diagonal shares blocked by walls (outside the domain, sea cells) are reassigned to the axis edges. §2 of the explanation and [test/stencil9](../../../test/stencil9/en/README.md) |
+| creep_hstar | 0 | Soil decay depth H_c of depth-dependent creep (m). 0 = linear diffusion of z. > 0 multiplies the flux by 1 − exp(−sd/H_c) of the supplying (higher) cell and moves only the soil layer (z and sd updated together) |
+| creep_diagratio | 1/3 | Diagonal share d. The default 1/3 is the 8-neighbour 9-point stencil whose leading discretisation error is independent of the grid direction (isotropic). 0 = the 4-neighbour 5-point Laplacian. Diagonal shares blocked by walls (outside the domain, sea cells) are reassigned to the axis edges. §2 of the explanation and [test/stencil9](../../../test/stencil9/en/README.md) |
 
 The minimal input to "just smooth the slopes" is `f_creep = 1` alone (no
 soil depth needed; add morfac to see changes over years to millennia).
@@ -178,7 +212,7 @@ soil layer.
 
 With `creep_hstar = H_c > 0` it becomes depth-dependent creep and only the soil
 layer moves. The flux is q = −D (1 − e^{−H/H_c}) ∇z (H is the soil depth sd of
-the supplying, i.e. higher, cell): the same linear diffusion as before under a
+the supplying, i.e. higher, cell): the same linear diffusion as with `creep_hstar = 0` under a
 thick soil (sd ≫ H_c), slower under a thin soil, and nothing is carried out of
 bare rock (sd = 0). z and sd move by the same amount, so the bedrock surface
 `z − sd` does not change. The same supply limiter as for bedload applies (a
@@ -186,7 +220,7 @@ cell never gives more than its soil depth in one update); the number of times
 it fires is counted, together with that of bedload, in the warning "fluvial
 supply limiter" at the end of the run. Soil depth (`sd0` or `fn_sd`) is
 required; give bare rock as a zero soil-depth file. The stability condition is
-the same as before (the effective diffusion coefficient does not exceed
+the same as with `creep_hstar = 0` (the effective diffusion coefficient does not exceed
 `creep_d`). Combined with soil production `f_wthr`, the soil made by weathering
 is carried down the slopes into the valleys (hillslope supply to mountain
 streams; docs/mountain_stream_plan.md §5, in Japanese). In the steady state
@@ -206,6 +240,8 @@ Transport formulas, Exner equation and clamps: [supplement](sediment.md#3-bedloa
 
 Riverbed erosion and deposition by a bedload transport formula.
 
+### Transport formula and bed update
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | f_qbform | 1 | Bedload formula. 1: Ashida-Michiue, 2: MPM |
@@ -217,33 +253,8 @@ Riverbed erosion and deposition by a bedload transport formula.
 | fluv_bcfeed | 0 | Sediment feed at open boundaries (inflow-segment faces included). 0: no feed at inflow, 1: capacity feed = the supply through the inflow face equals the net outflow of the inflow cell times fluv_bcfeed_fac (factor 1 fixes the bed of the inlet; outflow is always at transport capacity, except that nothing flows out through the faces of an inflow segment) |
 | fluv_bcfeed_fac | 1.0 | Factor of the capacity feed. 0 = no feed, 1 = fixed inlet. Values between reduce the inlet degradation but not proportionally (give a partial supply with inflow_qb) |
 | fluv_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning (normally no need to change) |
-| fluv_taufac | 1.0 | Effective shear-stress ratio f_τ (the τ* passed to the transport formula = f_τ × τ* of the total resistance; a simple separation of form drag by dunes or vegetation. 1 = no separation) |
-| f_taupart | 0 | Choice of the resistance partition of bed load (exclusive with fluv_taufac ≠ 1; the run stops). 1: flow resistance partitioning on steep gravel beds. Multiply the τ* passed to the transport formula by the relative-depth factor φ(h) = {1 + 6.76 (h/D84)^(−5/3)}^(−e/2) (Rickenmann & Recking 2011, Nitsche et al. 2011; [explanation](sediment.md) §3). It applies everywhere the bed-load capacity is used (including the toe of bank erosion and the capacity used for the abrasion of bedrock incision), not to the plucking stress τ_b. 2: effective shear stress of Ashida and Michiue (1972; eq. (11)). τ* is unchanged and the bed-load capacity is multiplied by (u*e/u*)³ (U/u*e = 6.0 + 5.75 log10{h/(d(1 + 2τ*))}; the two threshold factors keep the total τ*; capped at u*e = u*; d_m as d for mixed sizes; [explanation](sediment.md) §3). It applies to the bed-load capacity (single size and mixed sizes), not to the bank-retreat law or suspended load. Only with f_qbform = 1, and also exclusive with f_wfsed and f_rockinc (the run stops) |
-| fluv_d84 | 0.0 | D84 of the partitioning (m). 0 = 2.2 × fluv_d50 (with mixed grain sizes, from the exchange-layer composition of each cell) |
-| taupart_e | 1.5 | Exponent e of the partitioning. **Literature value** (1.5 of Nitsche et al. 2011; Rickenmann & Recking 2011 give 1.33–2) |
-| fluv_slope | 0 | Bed-slope correction of the bed-load direction. 1: Hasegawa type (q⃗ = q_b(t̂ − γ∇z), γ = √(τ*c/(μs μk τ*))) |
-| fluv_route | 0 | Distribution of the bed load over the 8 directions. 0: geometric pass widths (fluv_diagratio). 1: along the water edge fluxes of the shallow-water solver (advective part = q_b/q_w × the edge discharge; only the direction corrections on the geometric pass widths). Prevents the checkerboard bed oscillation with a two-cell period in steep rivers (see the text below) |
-| fluv_stepcap | 0 | Cap of the shear on climbing steps. 1: on edges where the flow climbs a step higher than half the depth of the supplying cell, the edge shear is capped at the value from the supplying cell's own velocity and depth (gravel in a deep pool in front of the crest of a dam or weir does not climb the step; the threshold 0.5 is ENCflow's own choice; not available with the wave-driven bed load f_wfsed; see the note below) |
-| fluv_mus / fluv_muk | 1.0 / 0.45 | Static and kinetic friction coefficients μs, μk. **Literature values** (Asahi et al. 2013[^asahi13] eq. (22), after Hasegawa 1984; Hasegawa 1989[^hasegawa89] uses μk = 0.7 as an estimate; the bedrock–alluvial model of Inoue et al. 2016 uses μs = μk = 0.7, whose product 0.49 gives nearly the same γ as the defaults). See the note below |
-| f_secflow | 0 | Secondary-flow correction of the bed-load direction. 1: equilibrium type (near-bed transverse velocity ratio r = N* h κ, κ = streamline curvature of the velocity field) |
-| sec_nstar | 7.0 | N*. **Literature value** (Engelund 1974[^engelund74]; Asahi et al. 2013 eq. (18). The de Vriend coefficient 2/κ²(1 − √g/(κC))[^struiksma85] is about 10 for C = 50). See the note below |
-| sec_rmax | 1.0 | Upper bound of |r| (cuts the h/R proportionality in sharp bends; 1 = 45°) |
-| sec_vmin | 0.01 | Minimum velocity (m/s) for evaluating the curvature |
-| f_berode | 0 | Bank erosion. 1: a neighbouring cell whose ground is above the water surface of a wet cell (a bank face) retreats under the shear stress of the toe cell, and the eroded volume is moved to the toe (requires f_fluvial = 1) |
-| berode_kb | (required) | Bank erodibility K_b (m/s). E_b = K_b (τ*/τ*c,b − 1)^m. A calibration value without default |
-| berode_tausc | 0.05 | Critical dimensionless shear stress of the bank τ*c,b |
-| berode_m | 1.0 | Exponent m of the excess shear stress |
-| berode_hcover | 0 (none) | Shielding by slump blocks (§84.17): the talus ht at the toe (bank mode of f_rockfall) that shields the bank face completely (m); the toe τ* is multiplied by (1 − ht/h_cover)⁺ (the K of the slump blocks in Asahi et al. 2013). Requires rf_bank = 1 |
-| f_repose | 0 | Angle-of-repose avalanching. 1: the part of the slope between neighbouring cells above tanφ_r is moved from the higher to the lower cell (wet or dry; usable without bed load) |
-| repose_phi | 30 | Angle of repose φ_r (deg) |
-| repose_relax | 0.5 | Strength of the relaxation (0 < value ≤ 1). Each update shrinks the height difference across an edge by repose_relax/8 of the excess (no overshoot even when all 8 neighbours exceed at once) |
-| f_fixation | 0 | Fixation. 1: a fixation degree a grows on dry cells and raises the critical shear stress of the bed load supplied by that cell and of the bank erosion of that cell to τ*c (1 + c_τ a) (requires f_fluvial = 1) |
-| fix_tfix | (required) | Fixation time scale T_fix (h, morphological time including morfac). While dry, a → 1 − exp(−t/T_fix). No standard value in the literature; choose it relative to the return time of floods T_return (Asahi et al. 2013: meandering develops for T_Land/T_return = 0.025 to 0.5 and not for 1) |
-| fix_ctau | (required) | Increase ratio c_τ of the critical shear stress at full fixation. No standard value in the literature (Asahi et al. 2013 remove accreted cells from the domain, i.e. c_τ → ∞; large values approach that) |
-| fix_dzreset | 0.1 | Cumulative erosion below the fixation surface that resets a to 0 (m) |
-| fix_cn | 0 | Roughness increase ratio c_n at full fixation: the Manning n of the flow friction becomes n (1 + c_n a) (the τ* of the sediment is unchanged). 0 = no roughness effect |
-| fix_tdec | 0 | Decay time T_dec (h, morphological time) of the fixation while submerged: while h > dd, a <- a exp(-t/T_dec). 0 = no decay (an exposed bar loses its fixation only by erosion) |
-| fix_ctau_bank | -1 | Fixation coefficient c_tau,b applied to the bank cell of bank erosion (f_berode). Negative = same as fix_ctau, 0 = banks unaffected |
+| fluv_route | 0 | Distribution of the bed load over the 8 directions. 0: geometric pass widths (fluv_diagratio). 1: along the water edge fluxes of the shallow-water solver. Prevents the checkerboard bed oscillation with a two-cell period in steep rivers (see the text below) |
+| fluv_stepcap | 0 | Cap of the shear on climbing steps. 1: on edges where the flow climbs a step higher than half the depth of the supplying cell, the edge shear is capped at the value from the supplying cell's own velocity and depth (the threshold 0.5 is ENCflow's own choice; see the text below) |
 
 The minimal input to "just move the bed" is `f_fluvial = 1` plus the
 thickness of the erodible soil `sd0` (&list_geoinfo). The grain size is
@@ -252,31 +263,8 @@ sand and gravel beds are in the recommendations at the end).
 
 Combined with the subgrid channel width (fn_width), bedload
 concentrates in the channel width and changes the riverbed there
-([the channel chapter](channel.md)).
-
-![Bank and bend mechanisms of bedload: cross-section, bank erosion, repose collapse, slump blocks](../../figs/geomorph_bank_en.svg)
-
-Panel (a) shows a bend looking downstream: the near-bed secondary flow drags the sediment toward the inner bank while the bed-slope term moves it down the transverse slope, and their balance gives a deep outer side and a shallow inner side. Panels (b)–(d) draw grid cells as columns: (b) bank erosion lowers the bank cell and places the same volume on the toe cell, (c) repose collapse moves the part above the repose slope from the high to the low cell, and (d) slump blocks (the bank mode of rockfall and talus) turn the part of a bank above the critical height into talus at the toe that shields the bank face. Shapes and values are illustrative, not computed results.
-
-**Cross-sectional bed shape in bends (direction correction).** By default
-the bed load follows the depth-averaged flow direction, so bends do not
-scour the outer bank and deposit on the inner bank. With `fluv_slope = 1`
-(bed-slope term: transport down the transverse slope) and `f_secflow = 1`
-(equilibrium secondary-flow term: the near-bed flow points to the inside
-of the bend) a cross section with a deep outer side and a shallow inner
-side forms in bends (use the two together; one alone does not reach an
-equilibrium transverse slope). The equations are in the
-[explanation](sediment.md#3-bedload-f_fluvial). The defaults and sources of the coefficients are in the table above (`fluv_mus`,
-`fluv_muk`, `sec_nstar`); the adopted values are printed at start-up
-([test/bendsed](../../../test/bendsed/en/README.md) verifies with these defaults). Bed load
-is never carried onto a neighbouring
-cell whose ground is above the water surface (a bank face), and a dry cell
-never supplies bed load (§84.2). With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
-supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
-capped at the supplying cell's own value (§152.2). By default (0) the edge shear stays the two-cell
-average, and gravel climbs the step face from a deep pool in front of a dam crest represented by the
-terrain. The cap also acts on thin flows climbing onto the edge of a deposit (such as debris-flow
-deposits on steep slopes), so it is not the default.
+([the channel chapter](channel.md)). Bed load is never carried onto a neighbouring cell whose
+ground is above the water surface (a bank face), and a dry cell never supplies bed load (§84.2).
 
 **Distribution of the bed load over the 8 directions (fluv_route).** By default the bed load is distributed over the
 8 directions by the projection of the flow direction on each edge and the geometric pass widths (`fluv_diagratio`),
@@ -294,11 +282,81 @@ valley the oscillation hardly grows away from the inlet and the outlet (near bot
 bed just upstream of the outlet falls in steps of two cells). It cannot be combined with the wave-driven bed load
 (`f_wfsed = 1`). The default is 0.
 
+**Cap of the shear on climbing steps (fluv_stepcap).** With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
+supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
+capped at the value from the supplying cell's own velocity and depth (§152.2). By default (0) the edge shear stays the two-cell
+average, and gravel climbs the step face from a deep pool in front of a dam crest represented by the
+terrain. The cap also acts on thin flows climbing onto the edge of a deposit (such as debris-flow
+deposits on steep slopes), so it is not the default. It cannot be combined with the wave-driven bed load
+(`f_wfsed = 1`); the run stops at start-up.
+
+**Outputs for this section**: bed change in `Z0001...` (`f_out_z=1`; Z − Z0000 is the scour/deposition thickness). How often the cap fluv_dzmax acted (edges × updates) is in the end warning "fluvial dzmax clip fired", how often the soil-depth supply limiter acted (cells × updates) in "fluvial supply limiter", and the volume lost at the bedrock floor (normally zero) in "bedrock floor clip" ([Output and monitoring](#output-and-monitoring)).
+
+### Effective shear and resistance partition
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| fluv_taufac | 1.0 | Effective shear-stress ratio f_τ (the τ* passed to the transport formula = f_τ × τ* of the total resistance; a simple separation of form drag by dunes or vegetation. 1 = no separation) |
+| f_taupart | 0 | Choice of the resistance partition of bed load. 1: flow resistance partitioning on steep gravel beds, 2: effective shear stress of Ashida and Michiue (1972) (see the text below) |
+| fluv_d84 | 0.0 | D84 of the partitioning (m). 0 = 2.2 × fluv_d50 (with mixed grain sizes, from the exchange-layer composition of each cell) |
+| taupart_e | 1.5 | Exponent e of the partitioning. **Literature value** (1.5 of Nitsche et al. 2011; Rickenmann & Recking 2011 give 1.33–2) |
+
+- `f_taupart = 1` (Rickenmann & Recking 2011, Nitsche et al. 2011): multiplies the τ* passed to the transport
+  formula by the relative-depth factor φ(h) = {1 + 6.76 (h/D84)^(−5/3)}^(−e/2) (panels (b) and (c) of the figure in
+  [cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends) below). It applies everywhere the
+  bed-load capacity is used (including the toe of bank erosion and the capacity used for the abrasion of bedrock
+  incision), not to the plucking stress τ_b of bedrock incision. The equations and their range are in the
+  [explanation](sediment.md#resistance-partition-on-steep-gravel-beds-f_taupart--1).
+- `f_taupart = 2` (eq. (11) of Ashida and Michiue 1972): τ* is unchanged and the bed-load capacity (single size
+  and mixed sizes) is multiplied by (u*e/u*)³ (U/u*e = 6.0 + 5.75 log10{h/(d(1 + 2τ*))}; the two threshold factors
+  keep the total τ*; capped at u*e = u*; d_m as d for mixed sizes). It does not apply to the bank-retreat law or to
+  suspended load. It requires `f_qbform = 1`. The equations are in the
+  [explanation](sediment.md#effective-shear-stress-f_taupart--2).
+- Both can be used only with `fluv_taufac = 1`. `f_taupart = 2` cannot be combined with the wave-driven bed load
+  `f_wfsed` or with bedrock incision `f_rockinc` either (the run stops at start-up in each case).
+
+### Cross-sectional bed shape in bends
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| fluv_slope | 0 | Bed-slope correction of the bed-load direction. 1: Hasegawa type (q⃗ = q_b(t̂ − γ∇z), γ = √(τ*c/(μs μk τ*))) |
+| fluv_mus / fluv_muk | 1.0 / 0.45 | Static and kinetic friction coefficients μs, μk. **Literature values** (Asahi et al. 2013[^asahi13] eq. (22), after Hasegawa 1984; Hasegawa 1989[^hasegawa89] uses μk = 0.7 as an estimate; the bedrock–alluvial model of Inoue et al. 2016 uses μs = μk = 0.7, whose product 0.49 gives nearly the same γ as the defaults). See the note below |
+| f_secflow | 0 | Secondary-flow correction of the bed-load direction. 1: equilibrium type (near-bed transverse velocity ratio r = N* h κ, κ = streamline curvature of the velocity field) |
+| sec_nstar | 7.0 | N*. **Literature value** (Engelund 1974[^engelund74]; Asahi et al. 2013 eq. (18). The de Vriend coefficient 2/κ²(1 − √g/(κC))[^struiksma85] is about 10 for C = 50). See the note below |
+| sec_rmax | 1.0 | Upper bound of |r| (cuts the h/R proportionality in sharp bends; 1 = 45°) |
+| sec_vmin | 0.01 | Minimum velocity (m/s) for evaluating the curvature |
+
+By default the bed load follows the depth-averaged flow direction, so bends do not scour the outer bank and
+deposit on the inner bank. With `fluv_slope = 1` (bed-slope term: transport down the transverse slope) and
+`f_secflow = 1` (equilibrium secondary-flow term: the near-bed flow points to the inside of the bend) a cross
+section with a deep outer side and a shallow inner side forms in bends (use the two together; one alone does
+not reach an equilibrium transverse slope). The equations are in the
+[explanation](sediment.md#direction-of-transport-bend-correction). The defaults and sources of the
+coefficients are in the table above; the adopted values are printed at start-up
+([test/bendsed](../../../test/bendsed/en/README.md) verifies with these defaults).
+
 ![Behaviour of the bedload equations: transverse slope in bends, resistance partition on steep gravel beds](../../figs/geomorph_fluvial_en.svg)
 
-Panel (a) plots the transverse slope r/γ at which the cross-channel bedload of the direction correction above (direction t̂ + r n̂ − γ∇z) vanishes in a uniform bend, against the ratio of depth to radius of curvature: the higher the Shields number (the smaller γ), the steeper the balancing slope (default μs, μk and N*; capped by sec_rmax). Transverse slopes beyond the dashed repose angle collapse if f_repose is used. Panel (b) is the factor φ of f_taupart in the table and (c) the resulting bedload capacity ratio: in flows as shallow as the gravel the capacity drops strongly. The curves are the equations for illustrative values; the actual bed shape results from the interaction with the flow.
+Panel (a) plots the transverse slope r/γ at which the cross-channel bedload of the direction correction above (direction t̂ + r n̂ − γ∇z) vanishes in a uniform bend, against the ratio of depth to radius of curvature: the higher the Shields number (the smaller γ), the steeper the balancing slope (default μs, μk and N*; capped by sec_rmax). Transverse slopes beyond the dashed repose angle collapse if f_repose is used. Panel (b) is the factor φ of f_taupart = 1 in [effective shear and resistance partition](#effective-shear-and-resistance-partition) and (c) the resulting bedload capacity ratio: in flows as shallow as the gravel the capacity drops strongly. The curves are the equations for illustrative values; the actual bed shape results from the interaction with the flow.
 
-**Bank retreat and collapse (bank erosion, angle of repose).** A bank face
+### Bank retreat and collapse
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| f_berode | 0 | Bank erosion. 1: a neighbouring cell whose ground is above the water surface of a wet cell (a bank face) retreats under the shear stress of the toe cell, and the eroded volume is moved to the toe (requires f_fluvial = 1) |
+| berode_kb | (required) | Bank erodibility K_b (m/s). E_b = K_b (τ*/τ*c,b − 1)^m. A calibration value without default |
+| berode_tausc | 0.05 | Critical dimensionless shear stress of the bank τ*c,b |
+| berode_m | 1.0 | Exponent m of the excess shear stress |
+| berode_hcover | 0 (none) | Shielding by slump blocks (§84.17): the talus ht at the toe (bank mode of f_rockfall) that shields the bank face completely (m); the toe τ* is multiplied by (1 − ht/h_cover)⁺ (the K of the slump blocks in Asahi et al. 2013). Requires rf_bank = 1 |
+| f_repose | 0 | Angle-of-repose avalanching. 1: the part of the slope between neighbouring cells above tanφ_r is moved from the higher to the lower cell (wet or dry; usable without bed load) |
+| repose_phi | 30 | Angle of repose φ_r (deg) |
+| repose_relax | 0.5 | Strength of the relaxation (0 < value ≤ 1). Each update shrinks the height difference across an edge by repose_relax/8 of the excess (no overshoot even when all 8 neighbours exceed at once) |
+
+![Bank and bend mechanisms of bedload: cross-section, bank erosion, repose collapse, slump blocks](../../figs/geomorph_bank_en.svg)
+
+Panel (a) shows a bend ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) looking downstream: the near-bed secondary flow drags the sediment toward the inner bank while the bed-slope term moves it down the transverse slope, and their balance gives a deep outer side and a shallow inner side. Panels (b)–(d) draw grid cells as columns: (b) bank erosion lowers the bank cell and places the same volume on the toe cell, (c) repose collapse moves the part above the repose slope from the high to the low cell, and (d) slump blocks (the bank mode of rockfall and talus) turn the part of a bank above the critical height into talus at the toe that shields the bank face. Shapes and values are illustrative, not computed results.
+
+A bank face
 (a neighbouring cell above the water surface) retreats with
 `f_berode = 1`: the ground of the bank cell is lowered at the rate
 E_b = K_b (τ*/τ*c,b − 1)^m, proportional to the excess shear stress of the
@@ -325,11 +383,23 @@ the figure above; guides for the critical height H_c and the block size h_cover 
 slump0 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
+### Fixation of inner-bank bars
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| f_fixation | 0 | Fixation. 1: a fixation degree a grows on dry cells and raises the critical shear stress of the bed load supplied by that cell and of the bank erosion of that cell to τ*c (1 + c_τ a) (requires f_fluvial = 1) |
+| fix_tfix | (required) | Fixation time scale T_fix (h, morphological time including morfac). While dry, a → 1 − exp(−t/T_fix). No standard value in the literature; choose it relative to the return time of floods T_return (Asahi et al. 2013: meandering develops for T_Land/T_return = 0.025 to 0.5 and not for 1) |
+| fix_ctau | (required) | Increase ratio c_τ of the critical shear stress at full fixation. No standard value in the literature (Asahi et al. 2013 remove accreted cells from the domain, i.e. c_τ → ∞; large values approach that) |
+| fix_dzreset | 0.1 | Cumulative erosion below the fixation surface that resets a to 0 (m) |
+| fix_cn | 0 | Roughness increase ratio c_n at full fixation: the Manning n of the flow friction becomes n (1 + c_n a) (the τ* of the sediment is unchanged). 0 = no roughness effect |
+| fix_tdec | 0 | Decay time T_dec (h, morphological time) of the fixation while submerged: while h > dd, a <- a exp(-t/T_dec). 0 = no decay (an exposed bar loses its fixation only by erosion) |
+| fix_ctau_bank | -1 | Fixation coefficient c_tau,b applied to the bank cell of bank erosion (f_berode). Negative = same as fix_ctau, 0 = banks unaffected |
+
 ![Fixation of inner-bank bars: evolution of the fixation degree a and where it acts](../../figs/geomorph_fixation_en.svg)
 
 Panel (a) is an illustration for one bar cell drawn with the update rules: while dry, a approaches 1 with T_fix; while submerged it decays with fix_tdec; and it returns to 0 when the fixed surface is eroded by more than fix_dzreset (the water depth and bed history are prescribed). Panel (b) lists where a changes how hard the bed is to erode. Values are illustrative, not recommendations.
 
-**Fixation of inner-bank bars.** Bed load deposits only up to the water surface of the
+Bed load deposits only up to the water surface of the
 supplying cell, so under a constant discharge the inner-bank bar stays submerged and the
 channel only widens instead of migrating. `f_fixation = 1` represents the establishment of
 vegetation and the like on cells exposed at low flow (h ≤ dd) by a fixation degree a ∈ [0, 1]
@@ -342,8 +412,6 @@ it with an inflow series that alternates floods and low flows
 ([examples/meander](../../../examples/meander/en/README.md), param_fix.txt; with suspended
 sediment param_fixsusp.txt). Restart in `geomorph_fixation.dat`. Verification:
 [test/fixation](../../../test/fixation/en/README.md).
-
-**Outputs for this section**: bed change in `Z0001...` (`f_out_z=1`; Z − Z0000 is the scour/deposition thickness). How often the cap fluv_dzmax acted (edges × updates) is in the end warning "fluvial dzmax clip fired", how often the soil-depth supply limiter acted (cells × updates) in "fluvial supply limiter", and the volume lost at the bedrock floor (normally zero) in "bedrock floor clip" ([Output and monitoring](#output-and-monitoring)).
 
 ### Mixed grain sizes (f_bedmix)
 
@@ -402,34 +470,19 @@ and the thickness of the erodible soil layer (`sd0` or `fn_sd`). The grain sizes
   class 1 of the exchange layer. Leave `susp_d50` out or set it equal to the first `bmix_d` (if left out,
   d_1 is printed with "(default)"; a different value stops the run at initialization). The other parameters
   (equilibrium concentration, settling velocity and so on) are the same as for a single grain size.
-- **Debris flow** (`f_debris = 1`): the solids of the flow are carried as one column per class. By default the erosion,
-  deposition and fluidisation of debris flow do not select grain sizes. Erosion and fluidisation (the
-  slope-stability test `f_slide` and the instantaneous release `fn_dbinit`) enter the flow with the
-  composition removed from the top of the column, exchange layer first and then the substrate (not capped by
-  the exchange-layer thickness, as for rockfall), and deposition goes onto the bed with the composition of
-  the flow in that cell. The debris-flow formulas (equilibrium concentration, resistance, rates of erosion
-  and deposition) stay single-size with the representative size `db_d50`, and the ground elevation, the soil
-  thickness and the total solids of the flow agree with the single-size computation when all the classes
-  are given the same grain size.
-  - Sediment entering through a boundary (`inflow_cs`, `inflow_qs`) requires its class composition. Give
-    either a constant composition `inflow_csfrac` or a composition series `fn_inflow_csfrac`
-    ([Boundary conditions](boundary.md)). Without it the run stops at initialization.
-  - The difference between grain sizes matters for the bed load that moves the same bed (hiding and
-    armouring) and for where the sediment carried by the debris flow ends up. By default the way the debris flow
-    itself moves and its rate of erosion do not change when a width of the grain-size distribution is given
-    (what matters is `db_d50`). In computations with a natural dam placed at the start, giving a width at
-    the same mean grain size left the peak discharge of the breach almost the same. In the example
-    [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches the dam built by a debris flow, the
-    peak of the dam of 1, 5 and 40 cm is 1.14 times that of the single size, probably the share of the bed load
-    of the fine class ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
-  - The erosion of the Takahashi–Nakagawa laws (`f_dbed = 3`) can be limited to the movable size classes
-    (`f_dbsel` = 1, 2; the recommended form is 2). The classes whose grain size is larger than the flow depth (on gentle slopes, the
-    classes below the critical shear stress) are not eroded; they stay on the bed, cover the surface and
-    restrain the erosion. In thin flows shallower than the grain size the erosion is underestimated
-    ([supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
-  - The accumulation of boulders at the front (grain-size sorting inside the flow) and the effect of fines
-    becoming part of the interstitial fluid and raising the concentration are not represented. It cannot be
-    combined with nesting or bedrock incision (`f_rockinc`); the run stops at initialization.
+- **Debris flow** (`f_debris = 1`): the solids of the flow are carried as one column per class. Erosion and
+  fluidisation (`f_slide`, `fn_dbinit`) enter the flow with the composition removed from the top of the column,
+  exchange layer first and then the substrate (not capped by the exchange-layer thickness, as for rockfall), and
+  deposition goes onto the bed with the composition of the flow in that cell. The debris-flow formulas
+  (equilibrium concentration, resistance, rates of erosion and deposition) stay single-size with the
+  representative size `db_d50`, and a width of the grain-size distribution does not change how the debris flow
+  itself moves. Only the erosion of the Takahashi–Nakagawa laws (`f_dbed = 3`) can be limited to the movable size
+  classes (`f_dbsel` = 1, 2; the recommended form is 2). Sediment entering through a boundary (`inflow_cs`,
+  `inflow_qs`) requires its class composition (a constant `inflow_csfrac` or a series `fn_inflow_csfrac`;
+  [Boundary conditions](boundary.md)); without it the run stops at initialization. It cannot be combined with
+  nesting or bedrock incision (`f_rockinc`); the run stops at initialization. Where the width of the distribution
+  matters and where it does not (the breach peak of the example, the accumulation of boulders at the front that
+  is not represented) is in the [supplement](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix).
 - **What it cannot do**: no vertical stratigraphy (the substrate is one uniform mixture), no suspension of
   classes 2 and above (only class 1 becomes suspended load), no fining by abrasion, no grain-size-dependent
   flow roughness. The toe shear stress of the bank-erosion law is evaluated with a representative size (the
@@ -488,6 +541,20 @@ derived automatically by the Rubey formula).
 
 Panel (a) is the settling velocity of the Rubey formula, about 2.5 cm/s for the default fine sand of 0.2 mm. At clay sizes the Rubey value is one to two orders of magnitude below the effective settling of mud flocs (10⁻⁴–10⁻³ m/s), so give susp_wf directly for mud ("Mud (cohesive)" in [applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)). Panel (b) compares the two equilibrium-concentration formulas: Itakura–Kishi (f_esform = 2) is 0 until the upward flux exceeds settling and rises at a larger τ* for coarser grains. The curves are the formulas of the source code for illustrative values, not computed results.
 
+Sediment inflow from the boundaries (time series of concentration and
+bedload discharge) is given by the segment inflows (inflow_cs /
+inflow_qs) of [Boundary conditions](boundary.md).
+Suspended sediment also serves as the partner of the Kd two-phase
+partitioning (wq_kd) in [water quality](wq.md) (the particulate
+fraction of sorbing substances such as heavy metals is allocated
+according to the sediment concentration).
+
+**Tsunami deposits and river-mouth deltas** - setups that use suspended sediment (and bedload) for
+tsunami and storm-surge deposits or river-mouth deltas are in [§1 tsunami deposits](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) and
+[§2 river-mouth deltas](geomorph_applications.md#2-river-mouth-deltas) of the [applications page](geomorph_applications.md).
+
+**Outputs for this section**: sediment in transport in `Hs0001...` (`f_out_hs=1`), volume concentration Hs / (H + Hs), deposition in `Z0001...`. Point time series in the probe column `hs`; maximum flow depth and fluid force in `D9999` and `F9999` ([Output and monitoring](#output-and-monitoring)).
+
 ### Ledger of fines in the bed (f_bedfines)
 
 By default the entrainment of suspended load treats the whole soil layer
@@ -506,59 +573,24 @@ hiding/exposure function (a two-component ledger).
 |---|---|---|
 | f_bedfines | 0 | 1 enables it (requires f_suspend = 1) |
 | fines_la | (required) | Exchange layer thickness L_a (m). The mixing thickness that sets the availability min(1, sf/min(L_a, sd)); a few cm to 0.1 m |
-| fines_frac0 | 0 | Initial fraction of fines (sf = fines_frac0 x sd). 0 = a purely coarse bed, 1 = the whole layer is fines, as before |
+| fines_frac0 | 0 | Initial fraction of fines (sf = fines_frac0 x sd). 0 = a purely coarse bed, 1 = the whole layer is fines (the same as without f_bedfines) |
 
-Hillslope erosion f_wash also draws on the stock sf (set fines_frac0 = 1
-when the hillslope soil is fines that can be washed off; the availability is then 1 whatever the soil
-thickness). The capacity
-feed at open boundaries (fluv_bcfeed = 1) enters with the composition of
-the inflow cell (both the bed level and the stock at the inlet stay
-fixed). Dry hillslope erosion, the moving bottom layer, weathering and
-the bed-load source inflow_qb are treated as coarse. The exchange layer is the top L_a of the soil; in cells whose
-soil is thinner than L_a (a thin soil over bedrock, for example) the whole soil is the exchange layer and the
-availability is the composition sf/sd (the non-erodible substrate below is not counted, as in the exchange layer of
-the mixed-size bed f_bedmix). There is no vertical stratigraphy and the fines are counted from the top of the
-exchange layer, so in a soil thicker than L_a the availability exceeds the composition sf/sd, and fines buried
-under a thick coarse deposit remain available. Verification: [test/bedfines](../../../test/bedfines/en/README.md)
-(with 100 % fines, bit-identical to the run without the ledger; conservation of solids and fines in a closed box;
-the stock of fed fines; in a channel that includes thin soil, bed load carries fines in proportion to the
-composition).
+- Hillslope erosion f_wash also draws on the stock sf (set fines_frac0 = 1 when the hillslope soil is fines that
+  can be washed off; the availability is then 1 whatever the soil thickness).
+- The capacity feed at open boundaries (fluv_bcfeed = 1) enters with the composition of the inflow cell (both the
+  bed level and the stock at the inlet stay fixed).
+- Dry hillslope erosion, the moving bottom layer, weathering and the bed-load source inflow_qb are treated as
+  coarse.
+- The exchange layer is the top L_a of the soil; in cells whose soil is thinner than L_a (a thin soil over bedrock,
+  for example) the whole soil is the exchange layer and the availability is the composition sf/sd (the
+  non-erodible substrate below is not counted, as in the exchange layer of the mixed-size bed f_bedmix).
+- Limit: there is no vertical stratigraphy and the fines are counted from the top of the exchange layer, so in a
+  soil thicker than L_a the availability exceeds the composition sf/sd, and fines buried under a thick coarse
+  deposit remain available.
 
-Sediment inflow from the boundaries (time series of concentration and
-bedload discharge) is given by the segment inflows (inflow_cs /
-inflow_qs) of [Boundary conditions](boundary.md).
-Suspended sediment also serves as the partner of the Kd two-phase
-partitioning (wq_kd) in [water quality](wq.md) (the particulate
-fraction of sorbing substances such as heavy metals is allocated
-according to the sediment concentration).
-
-**The sea mask (fn_sw) and the fate of sediment** - sea cells behave
-as the following boundary for sediment: **suspended sediment leaving
-into a sea cell is treated as lost from the system** (a perfect sink;
-inflow from the sea to the land is always clear water), and **bedload
-does not cross an edge bordering a sea cell** (a wall; sand piles up
-artificially along the seaward front). The solid fraction (hs) of debris
-flows, driftwood and building debris are carried by the same scalar
-transport as suspended sediment, so they too are treated as outside the
-system once they leave into a sea cell. Where the plunge into the sea and
-the response of the water surface must be solved, represent the sea as
-ordinary cells + an initial water level, as described in the
-[moving bed layer](#moving-bed-layer--landslide-tsunami-f_bedslide)
-section. Wherever you want deposition on
-the sea bottom or seaward landform change to be solved (formation of a
-river-mouth terrace, [tsunami deposits](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)), represent that area
-as ordinary cells + an initial water level, and if you use a sea mask,
-place it offshore of the area of interest.
-
-![Representing the sea and where sediment goes: ordinary cells + initial level versus the sea mask](../../figs/geomorph_sea_en.svg)
-
-Panel (a) represents the sea as ordinary cells with an initial water level, where every process also acts in submerged cells. Panel (b) summarizes, path by path, what happens to sediment on reaching sea-mask cells. The sections are illustrative.
-
-**Tsunami deposits and river-mouth deltas** - setups that use suspended sediment (and bedload) for
-tsunami and storm-surge deposits or river-mouth deltas are in [§1 tsunami deposits](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) and
-[§2 river-mouth deltas](geomorph_applications.md#2-river-mouth-deltas) of the [applications page](geomorph_applications.md).
-
-**Outputs for this section**: sediment in transport in `Hs0001...` (`f_out_hs=1`), volume concentration Hs / (H + Hs), deposition in `Z0001...`. Point time series in the probe column `hs`; maximum flow depth and fluid force in `D9999` and `F9999` ([Output and monitoring](#output-and-monitoring)).
+Verification: [test/bedfines](../../../test/bedfines/en/README.md) (with 100 % fines, bit-identical to the run
+without the ledger; conservation of solids and fines in a closed box; the stock of fed fines; in a channel that
+includes thin soil, bed load carries fines in proportion to the composition).
 
 ## Hillslope erosion (f_wash)
 
@@ -872,16 +904,6 @@ retreat with the undercut collapse).
 **Outputs of this section**: talus thickness `Ht0001...`, terrain `Z0001...`; the
 final "rockfall moved ..." line gives the moved volume and the number of active edges,
 and "rockfall exported to sea cells ..." the volume that fell into the sea.
-
-**Debris flows reaching the sea mask** - the solid fraction hs and the
-water that leave into a sea cell (fn_sw) disappear outside the system
-([the sea mask and the fate of sediment](#suspended-sediment-f_suspend)).
-The bed-slope computation treats the seaward neighbourhood as slope 0, so
-a debris flow does not accelerate by plunging into the sea at the coast.
-To solve the plunge into the sea and the response of the water surface
-(tsunami), represent the sea as ordinary cells + an initial water level
-and hand over to the moving bed layer in the standing water (bs_hplunge;
-next section).
 
 ## Moving bed layer / landslide tsunami (f_bedslide)
 

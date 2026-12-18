@@ -773,7 +773,7 @@ in Part I of the user's guide.
 <a id="uc-river-bed"></a>**River-bed change, flushing of river-mouth bars**
 - Bedload (f_fluvial) and suspended sediment (f_suspend) with a flood hydrograph. Near the shoreline use ordinary cells with the
   initial level f_htype = 2, and give the bar volume by the soil depth sd
-  ([sea mask and where sediment goes](geomorph.md#suspended-sediment-f_suspend)).
+  ([representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes)).
 - The positive feedback overtopping → incision → flow concentration is automatic. With a uniform crest, give a low spot where the
   cut should start. Bank collapse by f_repose and f_berode. In rapid flushing, fluv_dzmax can limit the rate.
 

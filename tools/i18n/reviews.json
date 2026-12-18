@@ -329,20 +329,20 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "c0896fdbc179dec2605b63593b32ecdaf0fe4fa8381fbd5bff4bfa2d38d018fb",
-      "target_sha256": "eca7f0348e3e829b191e4f561e7979cb3e6e91ec8351af44317d3b8f8f508039",
-      "reviewer": "Claude (Claude Code session; compared the 57 corrected passages of the Japanese source with the English mirror, numbers and links)",
+      "source_sha256": "75327c58baebfacdc051d84be439d140c7a7c60cd344df32a5bcb429cea35354",
+      "target_sha256": "a32d9f01b155d1f3c881155cb30d8e6adb4819833be1224705157a00bf3fe9bc",
+      "reviewer": "Claude (Claude Code session; compared the restructured Japanese source with the English mirror: new sea section, bedload subsections, suspended-sediment order, shortened cells, numbers and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "35417adf28362d161cef97ec1bc109bce1c51e8b5ff913e442daf7f7719eb92c",
-      "target_sha256": "44e7e0b63cf5709373b6b0b7ad6cddbe471ffbf63a49b28192231a7ab9a985ba",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "05b90e94f8a14d0f3b3ee0653b12177a493f0fa506c4b1f58813f189aeb4222d",
+      "target_sha256": "410a7251a8434f97767a7a36cffaa1b7f5c4c5623f5ce1e7472e62861f59e896",
+      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fbecfa1727ed52342b5849442d49a543afd412cbaf45535254fffc2453f824b8",
-      "target_sha256": "f9459fc1e0b90e2d62d76156e7a20f6d9f442b1fd5d40569e1a2b65c22c9bc62",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9ec51135bacd2d404e671701e849a20cb82a7a2c86dd6381868bb398d01905b1",
+      "target_sha256": "b4da3df9086ebc63331468b7adf1690b38e0532ddcbd75a2428d2431545a634a",
+      "reviewer": "Claude (Claude Code session; compared the repointed link to the new sea section of the geomorph chapter in the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/user_routines.md",
