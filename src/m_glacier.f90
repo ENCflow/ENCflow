@@ -81,7 +81,7 @@ module m_glacier
   use m_parallel, only : par_info, par_warn, par_stop, par_abort, dcp, is_root, &
                          par_halo_cell, par_allreduce_max, par_gather_to, &
                          par_scatter_cell
-  use m_util, only : itoa, rtoa, str2sec, param_default
+  use m_util, only : itoa, rtoa, str2sec, param_default, es_out
   use m_flow8, only : flow8_weights, flow8_open, flow8_diag_gs2
   implicit none
   private
@@ -486,12 +486,15 @@ subroutine m_glacier_dispose(gl, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
+  character(len=256) :: msg
   if (.not. gl%enabled) return
   if (p%f_state_save > 0) call save_state(p, g, s)
   if (gl%f_ero > 0) then
-    ! ランク局所の診断(帯内の侵食排出体積)
-    call par_warn("glacier: eroded volume exported from the system = " &
-                  // rtoa(gl%glw%vero) // " m3 (this rank)")
+    ! ランク局所の診断(帯内の侵食排出体積)。値は ES 書式で出す(f0.5 の rtoa では
+    ! 小さな値が ".00000" になる。地形変化の台帳 §89.32 と同じ)
+    write(msg, '(a,es16.9,a)') "glacier: eroded volume exported from the system = ", es_out(gl%glw%vero), &
+                               " m3 (this rank)"
+    call par_warn(trim(msg))
   end if
   if (gl%f_flow > 0 .and. gl%glw%ntick > 0) then
     ! サブサイクル数は全ランク共通(刻みは allreduce の最大値で決まる)。lavaflow・bedslide と同じく par_info
