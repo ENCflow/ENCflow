@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "75327c58baebfacdc051d84be439d140c7a7c60cd344df32a5bcb429cea35354",
-      "target_sha256": "a32d9f01b155d1f3c881155cb30d8e6adb4819833be1224705157a00bf3fe9bc",
-      "reviewer": "Claude (Claude Code session; compared the restructured Japanese source with the English mirror: new sea section, bedload subsections, suspended-sediment order, shortened cells, numbers and links)",
+      "source_sha256": "6113d5090512ed06c6d45475af3d6824fb3fda41b178545c60f4853b435a458f",
+      "target_sha256": "1686a47fbfa501124af93737a6ada6406bca5f53bfff0b04c0c623d31577f83c",
+      "reviewer": "Claude (Claude Code session; compared the restructured second half section by section: subsections, tables, split paragraphs, shortened cells and the new examples table)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "1194800b7f22696c1056c4433382ef112c18c60aa8c2aea8fbf19fb4c138f763",
-      "target_sha256": "10a187ec1c5f786b536b871fd66da8268193811423b1eac93c8e8abee3d698f5",
-      "reviewer": "Claude (Claude Code session; compared the corrected creep sentence in section 6 of the Japanese source with the English mirror)",
+      "source_sha256": "aea3b5aae6a42fdb3f61c20ebabae16bb6bb520219f221f644feb40474a8d2c6",
+      "target_sha256": "6c67fdbbb28849698487fe6dd508e019d03034eca13dead3613560a644d1d31b",
+      "reviewer": "Claude (Claude Code session; compared the added test/bedfines row of the verification table)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
     },
