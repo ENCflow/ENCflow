@@ -325,7 +325,7 @@ def main():
         result_setup()
         result_current()
     else:
-        print('result_* not found. Run ./Run.sh first (only the setup figure was drawn)')
+        print('result_* not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

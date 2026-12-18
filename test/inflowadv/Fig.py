@@ -444,7 +444,7 @@ def main():
     if all(os.path.isdir(os.path.join(HERE, 'result_' + c)) for c in OSC + ('side', 'steep')):
         result()
     else:
-        print('result_<configuration>/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result_<configuration>/ not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

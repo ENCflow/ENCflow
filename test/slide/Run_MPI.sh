@@ -133,7 +133,7 @@ python3 "$sdir/Check_slide_fs.py" wet fs_w1 fs_w0 fs_w2 || rc=1
 python3 "$sdir/Check_slide_fs.py" noflow fs_n1 fs_n0 || rc=1
 python3 "$sdir/Check_slide_fs.py" film fs_f1 fs_f0 fs_k1 fs_k0 || rc=1
 if [ -d save_fs_u0_serial ]; then
-    echo "=== configurations 5-8: state.dat and Fs0001.bil bit-identical to the serial result in $nsame cases, not in $ndiff cases ==="
+    echo "=== configurations 5-8: state.dat and Fs0001.bil bit-identical to the serial result in $nsame case(s), mismatch in $ndiff case(s) ==="
 fi
 
 exit $rc

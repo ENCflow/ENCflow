@@ -254,7 +254,7 @@ def main():
         profiles(res)
         judged(res)
     else:
-        print('result_<configuration>_<orientation>/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result_<configuration>_<orientation>/ not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

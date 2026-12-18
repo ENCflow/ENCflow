@@ -242,7 +242,7 @@ def main():
     if all(os.path.isdir(os.path.join(HERE, 'result_%s_%s' % rs)) for rs in RUNS):
         result()
     else:
-        print('result_* is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result_* not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

@@ -267,4 +267,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(HERE, 'result_vmax', 'Z0002.txt')):
         result()
     else:
-        print('result_vmax/ not found: run ./Run.sh first (only the setup figure was drawn)')
+        print('result_vmax/ not found; run ./Run.sh first (only the setup figure was drawn)')

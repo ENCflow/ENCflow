@@ -396,4 +396,4 @@ if __name__ == '__main__':
         runup()
         result_log()
     else:
-        print('result/ not found: run ./Run.sh first (only the setup figure was drawn)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

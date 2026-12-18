@@ -302,7 +302,7 @@ def main():
             os.path.exists(os.path.join(HERE, 'save_l_serial', 'state.dat')):
         result()
     else:
-        print('no results: run ./Run.sh first (only the setup figure was drawn)')
+        print('no results; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

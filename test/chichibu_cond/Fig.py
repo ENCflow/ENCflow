@@ -171,7 +171,7 @@ def main():
         C.flood(case_dir=HERE, data_dir=DATA, other=(os.path.join(SIB, 'result'), 'test/chichibu'),
                 fname='chichibu_cond.webp', zpath=zf, this=T('このケース', 'this case'))
     else:
-        print('result/Log.txt is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result/Log.txt not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

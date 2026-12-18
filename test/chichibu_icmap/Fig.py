@@ -242,7 +242,7 @@ def main():
     if os.path.exists(os.path.join(HERE, 'result', 'Log.txt')):
         result(mask)
     else:
-        print('result/Log.txt not found: run ./Run.sh first (only the setup figure was drawn)')
+        print('result/Log.txt not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

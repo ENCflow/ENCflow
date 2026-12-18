@@ -268,4 +268,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(HERE, 'Screen_te_cap_t2.log')):
         result()
     else:
-        print('Screen_te_cap_t2.log is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('Screen_te_cap_t2.log not found; run ./Run.sh first (only the setup figure was drawn)')

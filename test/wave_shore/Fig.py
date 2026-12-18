@@ -356,4 +356,4 @@ if __name__ == '__main__':
         result()
         result_bar()
     else:
-        print('result_*/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result_*/ not found; run ./Run.sh first (only the setup figure was drawn)')

@@ -16,7 +16,7 @@ export ENCFLOW_EXPECT_NP="$NP"
 for c in $cases; do
     echo "--- $c (np=$NP)"
     if ! mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi p_$c.txt >> Screen.log 2>&1; then
-        echo "FAIL: the run of $c ended abnormally (Screen.log)" >&2
+        echo "FAIL: the run of $c terminated abnormally (see Screen.log)" >&2
         exit 1
     fi
 done
@@ -38,6 +38,6 @@ for c in $cases; do
     fi
 done
 if [ $((nsame + ndiff)) -gt 0 ]; then
-    echo "=== state.dat: bit-identical to the serial result in $nsame cases, not in $ndiff cases ==="
+    echo "=== state.dat: bit-identical to the serial result in $nsame case(s), mismatch in $ndiff case(s) ==="
 fi
 exit $rc

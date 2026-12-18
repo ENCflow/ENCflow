@@ -342,4 +342,4 @@ if __name__ == '__main__':
         print('middle-row centre e at t = 0..%d s:' % TT,
               ' '.join('%.4f' % load('E%04d.txt' % n)[jc, NX // 2] for n in range(int(TT) + 1)))
     else:
-        print('result/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

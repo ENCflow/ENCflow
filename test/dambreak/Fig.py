@@ -324,4 +324,4 @@ if __name__ == '__main__':
         profile()
         incised()
     else:
-        print('result/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

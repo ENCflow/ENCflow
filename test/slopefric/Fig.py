@@ -351,7 +351,7 @@ def main():
     if all(os.path.isdir('result_' + n) for n in names):
         result()
     else:
-        print('result_<case>/ is missing; run ./Run.sh first (only the setup figure was drawn)')
+        print('result_<case>/ not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':
