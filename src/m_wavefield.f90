@@ -324,7 +324,8 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
     else
       s%wv_hsat = wf%gam
     end if
-    if (wf%flow == 0) then
+    ! namelist 値だけによる判定なので、表示は rank0 だけ(par_warn はランクごとに表示する)
+    if (wf%flow == 0 .and. is_root) then
       call par_warn("wavefield: f_wfswash with wf_flow = 0: the flow does not resolve the wave setup," &
                     // " so the runup limit of the swash misses the setup")
     end if
