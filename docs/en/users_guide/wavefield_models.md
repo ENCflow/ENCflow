@@ -155,38 +155,41 @@ $`E_{i,j} = (1 - \tan\theta)\,E_{i-1,j} + \tan\theta\,E_{i-1,j-1}`$ (i, j: cell 
 The shadow edge is sharp along an axis (0°) and a diagonal (45°) and is blurred over about 10–12
 cells in between (bullets below).
 
-- **Propagation along lattice directions (axes, diagonals) has no crosswind numerical
-  diffusion.** The leading term of the modified equation of first-order upwind on a square grid with
-  a uniform velocity (derived for ENCflow) is
+**Propagation along lattice directions (axes, diagonals) has no crosswind numerical
+diffusion.** The leading term of the modified equation of first-order upwind on a square grid with
+a uniform velocity (derived for ENCflow) is
 
-  ```math
-  D_\perp = \frac{c\,\Delta}{2}\,(\cos\varphi - \sin\varphi)\sin\varphi\cos\varphi
-  ```
+```math
+D_\perp = \frac{c\,\Delta}{2}\,(\cos\varphi - \sin\varphi)\sin\varphi\cos\varphi
+```
 
-  (φ is the angle from the nearest axis, 0 ≤ φ ≤ 45°): zero at φ = 0° and 45°, with a maximum of
-  0.096 cΔ at φ ≈ 21°. First-order upwind on ENC passage widths (finite volume) has 0.293 cΔ along an
-  axis, and four-neighbour first-order upwind 0.354 cΔ at 45°.
-- **The edges of shadows are smeared by this numerical diffusion.** In the steady solution of a
-  half plane illuminated through a uniform medium and carried 100 cells, the width of the shadow edge
-  (10–90%) was less than one cell along the axes and diagonals (practically sharp; aligned in
-  test/wfshadow) and about 10–12 cells in the directions between them (the ENC finite volume combined
-  with MUSCL gives 4.6–6.0 cells even along lattice directions). This is not real diffraction (waves
-  bending into a shadow); this phase-averaged model does not treat diffraction. A higher-order
-  correction that sharpens the edges in oblique directions (van Leer along the links) reached about
-  3 cells in a prototype, but it is not adopted: in a model without diffraction, sharpening only the
-  shadow edge would make shadows sharper than the smearing by real diffraction (the 10–90% width of
-  the intensity of half-plane diffraction for a period of 8 s and a depth of 10 m is about 220 m at a
-  distance of 1 km; first-order two-link decomposition gives 100–120 m in oblique directions with
-  Δx = 10 m).
-- The transport is conservative and the energy never becomes negative. The stability condition of
-  the explicit update (outflow rate × Δt ≤ 1) is contained in the Courant condition of the shallow
-  water flow, because the group velocity does not exceed the shallow-water wave speed √(gh) (substeps
-  are used when it is exceeded).
-- **A diagonal link is closed when the two cells beside it are both non-wave cells (such as land;
-  original).** Waves do not slip through a one-cell-thick diagonal breakwater whose cells touch only
-  at corners (the diamond enclosure of test/wfshadow). This rule deliberately differs from the ENC of
-  the shallow water flow, which passes water through a one-cell-wide diagonal channel: being passable
-  for water and being transparent to short waves are distinguished.
+(φ is the angle from the nearest axis, 0 ≤ φ ≤ 45°): zero at φ = 0° and 45°, with a maximum of
+0.096 cΔ at φ ≈ 21°. First-order upwind on ENC passage widths (finite volume) has 0.293 cΔ along an
+axis, and four-neighbour first-order upwind 0.354 cΔ at 45°.
+
+**The edges of shadows are smeared by this numerical diffusion.** In the steady solution of a
+half plane illuminated through a uniform medium and carried 100 cells, the width of the shadow edge
+(10–90%) was less than one cell along the axes and diagonals (practically sharp; aligned in
+test/wfshadow) and about 10–12 cells in the directions between them (the ENC finite volume combined
+with MUSCL gives 4.6–6.0 cells even along lattice directions). This is not real diffraction (waves
+bending into a shadow); this phase-averaged model does not treat diffraction. A higher-order
+correction that sharpens the edges in oblique directions (van Leer along the links) reached about
+3 cells in a prototype, but it is not adopted: in a model without diffraction, sharpening only the
+shadow edge would make shadows sharper than the smearing by real diffraction (the 10–90% width of
+the intensity of half-plane diffraction for a period of 8 s and a depth of 10 m is about 220 m at a
+distance of 1 km; first-order two-link decomposition gives 100–120 m in oblique directions with
+Δx = 10 m).
+
+**The transport is conservative and the energy never becomes negative.** The stability condition of
+the explicit update (outflow rate × Δt ≤ 1) is contained in the Courant condition of the shallow
+water flow, because the group velocity does not exceed the shallow-water wave speed √(gh) (substeps
+are used when it is exceeded).
+
+**A diagonal link is closed when the two cells beside it are both non-wave cells (such as land;
+original).** Waves do not slip through a one-cell-thick diagonal breakwater whose cells touch only
+at corners (the diamond enclosure of test/wfshadow). This rule deliberately differs from the ENC of
+the shallow water flow, which passes water through a one-cell-wide diagonal channel: being passable
+for water and being transparent to short waves are distinguished.
 
 ## 4. Refraction in directional space and time stepping
 

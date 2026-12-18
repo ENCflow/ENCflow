@@ -266,20 +266,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "fdd5cef07379763e6de5acb4983c80a9f967c45c25d40489ed5b728dcdd4f32a",
-      "target_sha256": "e06fbb72d8fd58706c530d84d460209fd622ab0406bd45c353dd2634ce86fd8a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "17c6f2009c53d2cf10ac2f7dc36b1786af3cacfa46f20a5ebec756ce98ac6fae",
+      "target_sha256": "0c659785adb30acee36e1371f4c1cc6324adce9d56527c5a19b630e0ac497c13",
+      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "6fd951ea033ce8f2fb92df4406ca9dd471125c31c689173cf166665dff6b1f84",
-      "target_sha256": "946623ad8ab7862d9518f24b175bcfc740546fd57126cf9a82ed39a7fecc2677",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "86df56b5f252d3c456b282c9b3b32ad9f200891adb7cf53abd46920b104387e6",
+      "target_sha256": "bf479d754ece9a783dce331c45c68ae76857a65587a5c6c71686ce7d098ee5df",
+      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -401,20 +401,20 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "fd5a72d552023383613cd22843017baa122260b03ad9f3fe88890a3a1a66bc2b",
-      "target_sha256": "c57133209fca8a10dc1260dc67bec2d049615bec75124ac3ee5d928a8cf50971",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "13864e5d92662a9cad5683a2f7b4a4edadb3d86199993a1e66d8ab5f64780fb7",
+      "target_sha256": "fd06d3eeb39e4009f830689bdfa2a8c9d4d6b26d7a5e9f68482c39dba2ad9710",
+      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "cd44762750a93360cc737deef65c914ffc41bfc7a355149408131703d44b8549",
-      "target_sha256": "33d455c6d9dc8c236f51c0f23ee8c680b79a1e5ca5eee157aef2285d88742c01",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ce545386ab5ad71064ec5581cb064732cdb607ce9b5e475962acfe662c240cfe",
+      "target_sha256": "50eea6fc8e2ca6f002f4c62751f8861c9c44eaabaac9665cf130fce4ba94c20d",
+      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -653,11 +653,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "917af95493622adbd297922fb37b0db2327e44d9e4b93a4bb394c5b9200f92a3",
-      "target_sha256": "d59d6bbf396f8bb156335d31fe6a240ff5f01ae1fa9e6499784456fd19712c66",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "42189b7824cf8a734c7121e8562615bbd9c31fb7acedbf2a89ad254eda8340e6",
+      "target_sha256": "90c6f771322eb3629f76c9fa016719a103e48b41c21940c5cf73a4d101416d64",
+      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/wq.md",

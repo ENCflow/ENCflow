@@ -252,54 +252,57 @@ square of the velocity; in a trial with a 10 m grid and a 1 m × 1 m opening, a 
 placed in the inlet cell reduced the discharge by only 0.1 %). A culvert with `culv_jam = 1`
 therefore takes the jam as a loss coefficient on the velocity in the opening.
 
-- **Capture (ENCflow's own).** A culvert passes no driftwood, so the wood that would have
-  entered with the water is taken to pile up at the inlet. In each cell of the cell group on
-  the side the culvert is drawing from in that step (the intake cell group for a positive
-  discharge, the outlet cell group for a negative one), the same share of the moving wood
-  $`h_d`$ as the water drawn by the culvert is transferred to $`w_j`$. With $`\Delta h`$ the
-  depth drawn from the cell (the culvert discharge split equally over the cell group) and
-  $`h`$ the depth after drawing,
+**Capture (ENCflow's own).** A culvert passes no driftwood, so the wood that would have
+entered with the water is taken to pile up at the inlet. In each cell of the cell group on
+the side the culvert is drawing from in that step (the intake cell group for a positive
+discharge, the outlet cell group for a negative one), the same share of the moving wood
+$`h_d`$ as the water drawn by the culvert is transferred to $`w_j`$. With $`\Delta h`$ the
+depth drawn from the cell (the culvert discharge split equally over the cell group) and
+$`h`$ the depth after drawing,
 
-  ```math
-  \Delta w_j = h_d\,\frac{\Delta h}{h + \Delta h}
-  ```
+```math
+\Delta w_j = h_d\,\frac{\Delta h}{h + \Delta h}
+```
 
-  (cells with a cross-section shape σ are counted by volume, i.e. the rectangular-equivalent
-  depth; this is the same share with which structures carry the substance of
-  [water quality](wq.md)). Nothing is transferred in a step with zero discharge. The capture
-  does not change the concentration of wood in the cell (per volume of water), so in a steady
-  flow the concentration of the intake cells equals the concentration arriving from upstream,
-  and the jammed share is the ratio $`Q_c/Q_{\text{in}}`$ of the culvert discharge $`Q_c`$ to
-  the discharge $`Q_{\text{in}}`$ entering the intake cell group from upstream. Where all the
-  water of the cells heads for the culvert ($`Q_c = Q_{\text{in}}`$) all the wood jams, at a
-  pace set by the time it takes to replace the water of the cell (the water volume of the cell
-  ÷ the discharge drawn).
-- **Loss coefficient.** Consider a jam of thickness $`L`$ and packing ratio $`\varphi`$
-  covering the section $`B \times D`$ of the opening. Its solid volume is
-  $`V_j = \varphi L B D`$, so the structural coefficient of the same form as above becomes
+(cells with a cross-section shape σ are counted by volume, i.e. the rectangular-equivalent
+depth; this is the same share with which structures carry the substance of
+[water quality](wq.md)). Nothing is transferred in a step with zero discharge. The capture
+does not change the concentration of wood in the cell (per volume of water), so in a steady
+flow the concentration of the intake cells equals the concentration arriving from upstream,
+and the jammed share is the ratio $`Q_c/Q_{\text{in}}`$ of the culvert discharge $`Q_c`$ to
+the discharge $`Q_{\text{in}}`$ entering the intake cell group from upstream. Where all the
+water of the cells heads for the culvert ($`Q_c = Q_{\text{in}}`$) all the wood jams, at a
+pace set by the time it takes to replace the water of the cell (the water volume of the cell
+÷ the discharge drawn).
 
-  ```math
-  C_A = \frac{L\,C_D\,a}{(1-\varphi)^3} = \frac{4\,C_D}{\pi d\,(1-\varphi)^3}\,\frac{V_j}{BD}
-      = 2\,\kappa_0\,\frac{V_j}{BD}
-  ```
+**Loss coefficient.** Consider a jam of thickness $`L`$ and packing ratio $`\varphi`$
+covering the section $`B \times D`$ of the opening. Its solid volume is
+$`V_j = \varphi L B D`$, so the structural coefficient of the same form as above becomes
 
-  $`V_j`$ is the sum of the solid volumes of $`w_j`$ in the cell group on the higher-water
-  side (m³).
-- **Full pipe.** $`C_A`$ is added to the sum of losses of the energy equation:
-  $`Q_p = BD\sqrt{2g\,\Delta\eta' / (1 + c_e + f_L + C_A)}`$.
-- **Free surface (weir).** A loss $`C_A u_c^2/2g`$ is assumed just upstream of the
-  critical-flow section. With the upstream head $`H`$ and the critical depth $`y_c`$,
-  $`H = y_c + (1 + C_A)\,u_c^2/2g`$ and $`u_c^2 = g\,y_c`$ give $`y_c = H/(1.5 + C_A/2)`$.
-  The discharge is proportional to $`y_c^{3/2}`$, so it becomes
+```math
+C_A = \frac{L\,C_D\,a}{(1-\varphi)^3} = \frac{4\,C_D}{\pi d\,(1-\varphi)^3}\,\frac{V_j}{BD}
+    = 2\,\kappa_0\,\frac{V_j}{BD}
+```
 
-  ```math
-  \left(\frac{1.5}{1.5 + C_A/2}\right)^{3/2} = \left(1 + \frac{C_A}{3}\right)^{-3/2}
-  ```
+$`V_j`$ is the sum of the solid volumes of $`w_j`$ in the cell group on the higher-water
+side (m³).
 
-  times the discharge without the loss. This multiplier is applied to the weir discharge of
-  the Honma formula (free and submerged overflow). The critical depth $`d_c`$ used for the
-  downstream head of the pipe formula is computed from the discharge after the multiplier is
-  applied.
+**Full pipe.** $`C_A`$ is added to the sum of losses of the energy equation:
+$`Q_p = BD\sqrt{2g\,\Delta\eta' / (1 + c_e + f_L + C_A)}`$.
+
+**Free surface (weir).** A loss $`C_A u_c^2/2g`$ is assumed just upstream of the
+critical-flow section. With the upstream head $`H`$ and the critical depth $`y_c`$,
+$`H = y_c + (1 + C_A)\,u_c^2/2g`$ and $`u_c^2 = g\,y_c`$ give $`y_c = H/(1.5 + C_A/2)`$.
+The discharge is proportional to $`y_c^{3/2}`$, so it becomes
+
+```math
+\left(\frac{1.5}{1.5 + C_A/2}\right)^{3/2} = \left(1 + \frac{C_A}{3}\right)^{-3/2}
+```
+
+times the discharge without the loss. This multiplier is applied to the weir discharge of
+the Honma formula (free and submerged overflow). The critical depth $`d_c`$ used for the
+downstream head of the pipe formula is computed from the discharge after the multiplier is
+applied.
 
 With the default coefficients ($`d`$ = 0.3 m, $`\varphi`$ = 0.3, $`C_D`$ = 1, giving
 $`\kappa_0`$ = 6.19 m⁻¹), $`c_e`$ = 0.5 and conduit length 0, a 1 m × 1 m opening gives
