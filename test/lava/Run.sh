@@ -126,9 +126,9 @@ for f in state.dat lavaflow.dat lavaflow_temp.dat; do
     cmp -s save_cool/$f save_coolm/$f || same=0
 done
 if [ $same -eq 1 ]; then
-    echo "=== 構成7m: 気温を meteo から読んだ計算の save が構成7 とバイト一致 ==="
+    echo "=== configuration 7m: the save of the run reading the air temperature from meteo is byte-identical to configuration 7 ==="
 else
-    echo "FAIL: 構成7m(気温を meteo から読む)の save が構成7 と異なる" >&2
+    echo "FAIL: the save of configuration 7m (air temperature read from meteo) differs from configuration 7" >&2
     rc=1
 fi
 
@@ -144,9 +144,9 @@ for f in state.dat lavaflow.dat; do
     cmp -s save_adv/$f save_adv0/$f || same=0
 done
 if [ $same -eq 1 ]; then
-    echo "=== 構成8': 温度モード(β = 0・冷却なし)の流れが等温の計算とバイト一致 ==="
+    echo "=== configuration 8': the flow in the temperature mode (β = 0, no cooling) is byte-identical to the isothermal run ==="
 else
-    echo "FAIL: 構成8 の lavaflow.dat / state.dat が等温の計算 8' と異なる" >&2
+    echo "FAIL: lavaflow.dat / state.dat of configuration 8 differ from the isothermal run 8'" >&2
     rc=1
 fi
 rm -rf save_adv_serial && cp -r save_adv save_adv_serial
@@ -181,9 +181,9 @@ for f in state.dat lavaflow.dat lavaflow_temp.dat; do
     cmp -s save_run/$f save_runb/$f || same=0
 done
 if [ $same -eq 1 ]; then
-    echo "=== 構成9r: リスタートの往復が通しの計算とバイト一致(state.dat・lavaflow.dat・lavaflow_temp.dat) ==="
+    echo "=== configuration 9r: the restart round trip is byte-identical to the uninterrupted run (state.dat, lavaflow.dat, lavaflow_temp.dat) ==="
 else
-    echo "FAIL: 構成9r のリスタートの往復が通しの計算(構成9)と異なる" >&2
+    echo "FAIL: the restart round trip of configuration 9r differs from the uninterrupted run (configuration 9)" >&2
     rc=1
 fi
 python3 "$sdir/Check_lava.py" - heat Screen_runb.log || rc=1
@@ -237,8 +237,8 @@ for c in ch0w1 ch45w1 ch0w3 ch45w3 ch45w3q; do
 done
 
 if [ $rc -eq 0 ]; then
-    echo "=== lava 検定 PASS ==="
+    echo "=== lava check PASS ==="
 else
-    echo "=== lava 検定 FAIL ===" >&2
+    echo "=== lava check FAIL ===" >&2
 fi
 exit $rc

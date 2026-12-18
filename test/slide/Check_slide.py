@@ -100,10 +100,10 @@ if mode == "release":
     ok2 = max_ident < TOL_SD
     ok3 = abs(wsum - wexp) < TOL_W
     ok4 = src_min < -0.5 and out_dep > 1.0e-3
-    print("(1) 固体総量保存: %.3e (tol %.0e) : %s" % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
-    print("(2) 共動更新    : %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
-    print("(3) 水収支      : Σh+Σhg = %.6f (期待 %.6f) : %s" % (wsum, wexp, "PASS" if ok3 else "FAIL"))
-    print("(4) 活性確認    : 崩壊域 min dz = %.3f, 域外堆積 max dz = %.3e : %s"
+    print("(1) solids conserved: %.3e (tol %.0e) : %s" % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
+    print("(2) co-moving update: %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
+    print("(3) water balance   : Σh+Σhg = %.6f (expected %.6f) : %s" % (wsum, wexp, "PASS" if ok3 else "FAIL"))
+    print("(4) activity check  : failure area min dz = %.3f, deposition outside it max dz = %.3e : %s"
           % (src_min, out_dep, "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4
 elif mode == "wet":
@@ -115,7 +115,7 @@ elif mode == "wet":
             if SHORTFALL_KEY in ln:
                 short = float(ln.split(SHORTFALL_KEY)[1].split()[0])
     if short is None:
-        print("(3) 水台帳      : 画面出力に保持水の不足の表示がない : FAIL")
+        print("(3) water ledger    : the screen output has no line on the retained-water shortfall : FAIL")
         sys.exit(1)
     wret = (PORO - SY0) * sum(dz)
     hg0 = sat0 * SY0 * SD0 * ntot
@@ -128,14 +128,14 @@ elif mode == "wet":
     ok3 = abs(wres) < TOL_W
     ok4 = src_min < -0.5 and out_dep > 1.0e-3
     ok5 = abs(wret) > MIN_WRET and (short > 0.0 if sat0 == 0.0 else True)
-    print("(1) 固体総量保存: %.3e (tol %.0e) : %s" % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
-    print("(2) 共動更新    : %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
-    print("(3) 水台帳      : Σh+Σhg+w_r・Σdz−hg0−不足 = %.3e (tol %.0e。hg0 = %.3f、不足 = %.3e) : %s"
+    print("(1) solids conserved: %.3e (tol %.0e) : %s" % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
+    print("(2) co-moving update: %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
+    print("(3) water ledger    : Σh+Σhg+w_r·Σdz−hg0−shortfall = %.3e (tol %.0e; hg0 = %.3f, shortfall = %.3e) : %s"
           % (wres, TOL_W, hg0, short, "PASS" if ok3 else "FAIL"))
-    print("(4) 活性確認    : 崩壊域 min dz = %.3f, 域外堆積 max dz = %.3e : %s"
+    print("(4) activity check  : failure area min dz = %.3f, deposition outside it max dz = %.3e : %s"
           % (src_min, out_dep, "PASS" if ok4 else "FAIL"))
-    print("(5) 保持水の授受: |w_r・Σdz| = %.3e (> %.0e)%s : %s"
-          % (abs(wret), MIN_WRET, "、不足 > 0" if sat0 == 0.0 else "", "PASS" if ok5 else "FAIL"))
+    print("(5) retained water  : |w_r·Σdz| = %.3e (> %.0e)%s : %s"
+          % (abs(wret), MIN_WRET, ", shortfall > 0" if sat0 == 0.0 else "", "PASS" if ok5 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4 and ok5
 elif mode == "fsdiag":
     # f_slide=2(判定のみ。§28.9): 流動化しない(z・sd・hs 不変)+
@@ -144,14 +144,14 @@ elif mode == "fsdiag":
     maxds = max(abs(sdi - SD0) for sdi in sd)
     maxhs = max(hs)
     ok1 = maxdz == 0.0 and maxds == 0.0 and maxhs == 0.0
-    print("(1) 無流動化    : max|dz| = %.3e, max|sd-sd0| = %.3e, max hs = %.3e : %s"
+    print("(1) no fluidisation : max|dz| = %.3e, max|sd-sd0| = %.3e, max hs = %.3e : %s"
           % (maxdz, maxds, maxhs, "PASS" if ok1 else "FAIL"))
     fsm = [x for row in load_matrix(resultdir + "/Fs9999.txt") for x in row]
     fse = [x for x in fsm if x >= 0.0]
     nsent = sum(1 for x in fsm if x < 0.0)
     ok2 = len(fse) > 0 and min(fse) < 1.0 and nsent > 0
-    print("(2) Fs 診断     : 評価 %d セル min Fs = %.3f(<1 = 危険域検出), "
-          "番兵 %d セル : %s" % (len(fse), min(fse) if fse else -1.0, nsent,
+    print("(2) Fs diagnosis    : %d evaluated cells, min Fs = %.3f (<1 = hazard detected), "
+          "%d sentinel cells : %s" % (len(fse), min(fse) if fse else -1.0, nsent,
                                  "PASS" if ok2 else "FAIL"))
     ok = ok1 and ok2
 else:
@@ -159,9 +159,9 @@ else:
     ok1 = abs(solids) < TOL_SUM_FS
     ok2 = max_ident < TOL_SD
     ok4 = slid < 1.0e-12
-    print("(1) 固体総量保存: %.3e (tol %.0e) : %s" % (solids, TOL_SUM_FS, "PASS" if ok1 else "FAIL"))
-    print("(2) 共動更新    : %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
-    print("(4) 活性確認    : 斜面部 min sd = %.3e(0 = 崩壊発生): %s"
+    print("(1) solids conserved: %.3e (tol %.0e) : %s" % (solids, TOL_SUM_FS, "PASS" if ok1 else "FAIL"))
+    print("(2) co-moving update: %.3e (tol %.0e) : %s" % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
+    print("(4) activity check  : min sd on the slope = %.3e (0 = failure occurred): %s"
           % (slid, "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok4
     if ok and resultdir:
@@ -172,9 +172,9 @@ else:
         hmax = [x for row in load_matrix(resultdir + "/H9999.txt") for x in row]
         dneg = min(a - b for a, b in zip(dmax, hmax))
         ok5 = len(fse) > 0 and min(fse) < 1.0 and dneg >= 0.0
-        print("(5) 危険度出力  : min Fs9999 = %.3f(<1), min(D9999-H9999) = %.3e(>=0) : %s"
+        print("(5) hazard output   : min Fs9999 = %.3f (<1), min(D9999-H9999) = %.3e (>=0) : %s"
               % (min(fse) if fse else -1.0, dneg, "PASS" if ok5 else "FAIL"))
         ok = ok and ok5
 
-print("== slide(%s)検定: %s ==" % (mode, "PASS" if ok else "FAIL"))
+print("== slide (%s) check: %s ==" % (mode, "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

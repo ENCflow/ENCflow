@@ -351,8 +351,7 @@ def main():
     if all(os.path.isdir('result_' + n) for n in names):
         result()
     else:
-        print(T('result_<case>/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)',
-                'result_<case>/ is missing; run ./Run.sh first (only the setup figure was drawn)'))
+        print('result_<case>/ not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

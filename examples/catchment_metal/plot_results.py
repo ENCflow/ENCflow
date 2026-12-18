@@ -638,12 +638,14 @@ def summary():
     plt.close(fig)
     if EN:
         return
-    print("| ケース | 海へ流出 kg (%) | 地表水 kg | 地中 kg | 地表の堆積 kg | うちため池(水・堆積) kg | G3 通過 kg "
-          "| G5 乾季の平均濃度 µg/L | G5 最大濃度 µg/L | G5 乾季の平均流量 m³/s | 収支残差 g |")
+    print("| case | exported to the sea kg (%) | surface water kg | in the ground kg | surface deposits kg "
+          "| of which in tanks (water/deposits) kg | passed G3 kg "
+          "| G5 dry-season mean concentration µg/L | G5 max concentration µg/L | G5 dry-season mean discharge m³/s "
+          "| balance residual g |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for c, r in rows:
         print(f"| {c} | {r['sea'] * kg:.1f} ({100 * r['sea'] / r['inp']:.1f}) | {r['surf'] * kg:.1f} | {r['gw'] * kg:.1f} "
-              f"| {r['pool'] * kg:.1f} | {r['tank_water'] * kg:.1f}・{r['tank_dep'] * kg:.1f} | {r['g3'] * kg:.2f} "
+              f"| {r['pool'] * kg:.1f} | {r['tank_water'] * kg:.1f}/{r['tank_dep'] * kg:.1f} | {r['g3'] * kg:.2f} "
               f"| {r['g5_dry']:.2f} | {r['g5_max']:.1f} | {r['q5_dry']:.3f} | {r['resid']:.1e} |")
     for c, r in rows:
         print(f"{c}: to_gw {r['togw'] * kg:.1f} kg, seep {r['seep'] * kg:.1f} kg, river wet at G5 in dry season "

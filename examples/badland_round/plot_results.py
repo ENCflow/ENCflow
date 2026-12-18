@@ -190,14 +190,14 @@ def hillshade(z, dx):
 cases = [c for c in (load_case(f) for f, _ in CASES) if c]
 labels = {f[6:-4]: lab for f, lab in CASES}
 if not cases:
-    raise SystemExit("結果がありません")
+    raise SystemExit("no results found")
 dx = cases[0]["dx"]
 z0 = cases[0]["z0"]
 ny, nx = z0.shape
 ext = [0, nx * dx, 0, ny * dx]
 
-print("=== 検算 ===")
-print("ケース | S_surf 最大 (m) | S_grnd 最終 (m) | 降雨累計 (m) | Σ(z0−zf)Δx² (m³) | splash 排出 (m³) | 差 (%)")
+print("=== Check ===")
+print("case | S_surf max (m) | S_grnd final (m) | cumulative rainfall (m) | Σ(z0−zf)Δx² (m³) | splash export (m³) | diff (%)")
 for c in cases:
     rain = P * float(c["p"]["tt"])
     vol = (c["z0"] - c["zf"]).sum() * dx * dx
@@ -223,9 +223,9 @@ def hill_metrics(c, isnap):
 
 
 metrics, metrics_f = {}, {}
-for isnap, store, tag in ((ISEL, metrics, "評価時刻"), (len(cases[0]["snaps"]) - 1, metrics_f, "最終")):
-    print("\n=== 丘ごとの指標(%s T_geo = %.2e s)===" % (tag, cases[0]["snaps"][isnap][0]))
-    print("ケース | 丘 H0 (m) | 頂高 (m) | 側面最大勾配 | 凸形指数(0 = 円錐, 1 = ドーム) | 頂の曲率 (1/m) | キャップ半幅 (m)")
+for isnap, store, tag in ((ISEL, metrics, "evaluation time"), (len(cases[0]["snaps"]) - 1, metrics_f, "final")):
+    print("\n=== Metrics per hill (%s, T_geo = %.2e s) ===" % (tag, cases[0]["snaps"][isnap][0]))
+    print("case | hill H0 (m) | top height (m) | max side slope | convexity index (0 = cone, 1 = dome) | top curvature (1/m) | cap half-width (m)")
     for c in cases:
         store[c["name"]] = hill_metrics(c, isnap)
         for m in store[c["name"]]:
@@ -236,8 +236,8 @@ TSEL = cases[0]["snaps"][ISEL][0]
 # 段(ベンチ)の指標: 24 m・15 m の丘の方位平均断面で、裾からの高さが頂の 15〜85 % の
 # 側面区間の局所勾配 S(r) の最大/最小比と相対変動(標準偏差/平均)。段があれば大きい
 if HARD:
-    print("\n=== 側面の段の指標(T_geo = %.2e s)===" % TSEL)
-    print("ケース | 丘 H0 (m) | 側面区間 r (m) | S 最大/最小 | 比 | S の相対変動")
+    print("\n=== Bench metrics of the sides (T_geo = %.2e s) ===" % TSEL)
+    print("case | hill H0 (m) | side interval r (m) | S max/min | ratio | relative variation of S")
     for c in cases:
         for xc, H in HILLS[:2]:
             rc, prof, _ = radial_profile(c["snaps"][ISEL][1], xc, YC, H / TANB + 12, dx)
@@ -251,7 +251,7 @@ if HARD:
                   S[sel].max(), S[sel].min(), S[sel].max() / S[sel].min(), S[sel].std() / S[sel].mean()))
 
 # 理論の長さ尺度 L = D / (P kt S^(h-1))
-print("\n長さ尺度 L = D/(P kt S_f^(h−1)) (m), S_f = %.1f:" % TANB,
+print("\nlength scale L = D/(P kt S_f^(h−1)) (m), S_f = %.1f:" % TANB,
       ", ".join("%s: %.1f" % (c["name"], c["D"] / (P * KT * TANB ** (HEXP - 1))) for c in cases))
 
 # ---------------------------------------------------------------- 図 1: 地図

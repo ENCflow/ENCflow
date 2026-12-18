@@ -140,15 +140,15 @@ def build(name, c, dx, rot_deg, suffix, smooth=0.0):
         f.write("no,gauge,kind,section,s,n,w,x,y\n")
         for i, p in enumerate(probes, 1):
             f.write(f"{i},{p[0]},{p[1]},{p[2]},{p[3]:.5f},{p[4]:.5f},{p[5]:.6f},{p[6]:.5f},{p[7]:.5f}\n")
-    assert len(probes) <= 1000, "プローブは 1000 点まで"
+    assert len(probes) <= 1000, "at most 1000 probes"
     print(f"{tag}: nx = {nx}, ny = {ny}, valid cells = {int(mask.sum())}, gauges = {ngauge}, probes = {len(probes)}")
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dx", type=float, default=0.02, help="格子間隔 (m)")
-    ap.add_argument("--rot", type=float, default=0.0, help="格子に対して水路を回す角度 (°)")
-    ap.add_argument("--smooth", type=float, default=0.0, help="初期水位の段差をなだらかにする幅 δ (m)。0 は段差のまま")
-    ap.add_argument("--suffix", default="", help="出力ファイルの tag の末尾に付ける文字列")
+    ap.add_argument("--dx", type=float, default=0.02, help="cell size (m)")
+    ap.add_argument("--rot", type=float, default=0.0, help="angle by which the channel is rotated against the grid (°)")
+    ap.add_argument("--smooth", type=float, default=0.0, help="width δ (m) over which the step of the initial water level is smoothed; 0 keeps the step")
+    ap.add_argument("--suffix", default="", help="string appended to the tag of the output files")
     ap.add_argument("--channels", default="s110,s125,str")
     a = ap.parse_args()
     for name in a.channels.split(","):

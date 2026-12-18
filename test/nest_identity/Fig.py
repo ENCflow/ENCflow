@@ -411,7 +411,7 @@ def main():
     if all(os.path.isdir(os.path.join(HERE, d)) for d in need) and os.path.exists(os.path.join(HERE, 'Screen_wave_nh.log')):
         result()
     else:
-        print('結果がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('no results; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

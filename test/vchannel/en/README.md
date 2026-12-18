@@ -164,7 +164,7 @@ ratio with 4 neighbours at 0°. (3)–(5) Discharge ratios. The rightmost panel 
 (max − min)/mean with its tolerances.
 
 **Judgement.** All 14 runs satisfy the five criteria, and `Check_vchannel.py` prints
-`== vchannel(一様な V 字水路の厳密解)検定: PASS ==` (its message is in Japanese): the test passes.
+`== vchannel (exact solution of a uniform V-shaped channel) check: PASS ==`: the test passes.
 
 | Criterion | Configuration | 0° | 22.5° | 45° | Tolerance |
 |---|---|---|---|---|---|

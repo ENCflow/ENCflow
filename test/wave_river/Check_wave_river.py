@@ -37,15 +37,15 @@ ok = True
 d1 = np.abs(zv - zn)[ch].max()
 d2 = np.abs(za - zn)[ch].max()
 g1 = d1 < TOL and d1 < RATIO * d2
-print("(1) vmax: 河口から %.0f m 以上上流の河道で |Z − Z_nowave| 最大 %.4f m (許容 %.2f、規則なしの %.3f 倍 < %.2f) : %s"
+print("(1) vmax: max |Z − Z_nowave| in the channel %.0f m or more upstream of the mouth = %.4f m (tolerance %.2f; %.3f times the run without the rule < %.2f) : %s"
       % (XM, d1, TOL, d1 / max(d2, 1e-12), RATIO, "PASS" if g1 else "FAIL"))
 ok = ok and g1
 g2 = d2 > DEMO
-print("(2) novmax: 同区間で最大 %.3f m (> %.1f。規則なしでは河道の淵が波の源になり早瀬に沿岸漂砂が働く) : %s" % (d2, DEMO, "PASS" if g2 else "FAIL"))
+print("(2) novmax: max in the same reach = %.3f m (> %.1f; without the rule the pools of the channel become wave sources and longshore transport acts on the riffle) : %s" % (d2, DEMO, "PASS" if g2 else "FAIL"))
 ok = ok and g2
 v3 = np.abs(zv - zn)[sea].sum() * DX * DX
 g3 = v3 > VSEA
-print("(3) vmax: 海側で波による地形変化 Σ|Z − Z_nowave| dA = %.1f m³ (> %.0f) : %s" % (v3, VSEA, "PASS" if g3 else "FAIL"))
+print("(3) vmax: bed change by waves on the sea side Σ|Z − Z_nowave| dA = %.1f m³ (> %.0f) : %s" % (v3, VSEA, "PASS" if g3 else "FAIL"))
 ok = ok and g3
-print("== wave_river 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== wave_river verification: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

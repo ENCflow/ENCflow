@@ -56,16 +56,17 @@ def read_dt_file(param_path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("param", help="ENCflow パラメータファイル")
+    ap = argparse.ArgumentParser(description="Drives ENCflow through BMI and shows the depth map and a depth "
+                                 "time series as the run proceeds.")
+    ap.add_argument("param", help="ENCflow parameter file")
     ap.add_argument("--interval", type=float, default=None,
-                    help="表示間隔 (s)。省略時は param の dt_file")
+                    help="display interval (s); default: dt_file of param")
     ap.add_argument("--probe", type=int, nargs=2, metavar=("I", "J"),
-                    default=None, help="時系列を取るセル(1始まり)。省略時は領域最大")
+                    default=None, help="cell of the time series (1-based); default: the domain maximum")
     ap.add_argument("--save", metavar="DIR", default=None,
-                    help="表示せず PNG 連番を DIR に保存(ヘッドレス環境向け)")
+                    help="save numbered PNG frames in DIR instead of showing them (headless)")
     ap.add_argument("--vmax", type=float, default=None,
-                    help="水深カラースケールの上限 (m)。省略時は自動拡大")
+                    help="upper limit of the depth color scale (m); default: grows as needed")
     args = ap.parse_args()
 
     if args.save:

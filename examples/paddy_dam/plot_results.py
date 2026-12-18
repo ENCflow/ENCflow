@@ -43,12 +43,14 @@ EXT = [0, NX * DX, NY * DX, 0]                # 行 1 = 北を上に(両方の�
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 # 系列の色(図の種類によらず同じ系列に同じ色。dataviz の既定の分類色の順)
 C1, C2, C3, C4 = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
-REP_B = T("表現 B(Δx = 10 m)", "representation B (Δx = 10 m)")
-REP_A = T("表現 A(Δx = 30 m)", "representation A (Δx = 30 m)")
-SCEN = {"N": T("N: 全て通常の落水口", "N: all normal outlets"),
-        "D": T("D: 全て田んぼダム", "D: all paddy-field dams"),
-        "Du": T("Du: 上流側の半分が田んぼダム", "Du: upstream half dams"),
-        "Dd": T("Dd: 下流側の半分が田んぼダム", "Dd: downstream half dams")}
+REP_B_JA_EN = ("表現 B(Δx = 10 m)", "representation B (Δx = 10 m)")
+REP_A_JA_EN = ("表現 A(Δx = 30 m)", "representation A (Δx = 30 m)")
+REP_B, REP_A = T(*REP_B_JA_EN), T(*REP_A_JA_EN)
+SCEN_JA_EN = {"N": ("N: 全て通常の落水口", "N: all normal outlets"),
+              "D": ("D: 全て田んぼダム", "D: all paddy-field dams"),
+              "Du": ("Du: 上流側の半分が田んぼダム", "Du: upstream half dams"),
+              "Dd": ("Dd: 下流側の半分が田んぼダム", "Dd: downstream half dams")}
+SCEN = {k: T(*v) for k, v in SCEN_JA_EN.items()}
 CASES_B = [("B10_N", "N", C1), ("B10_D", "D", C2), ("B10_Du", "Du", C3), ("B10_Dd", "Dd", C4)]
 PROBES = {1: T("集落", "settlement"), 2: T("排水機場の前", "pumping station"), 3: T("支線排水路", "branch drain")}
 PUMP = (2, 94)                                # 表現 B の吸水槽のセル
@@ -382,12 +384,14 @@ def fig_drains():
 # 細い 2 本は濃いオレンジで太い実線の上に描く(値が重なっても隠れない)。表現 B は最前面。並びは数表の行の順(図の凡例は
 # REPS_PLOT の順)
 C2D = "#b4470f"                                # 表現 A の細い線(片方向・双方向)の濃いオレンジ: 太い実線の上でも見える
-REPS = [("B10_%s", REP_B, C1, {"ls": "-", "lw": 2.0, "zorder": 5}),
-        ("A30_%s", T("%s・片方向" % REP_A, "%s, one-way" % REP_A), C2D,
-         {"ls": (0, (0.1, 2.2)), "lw": 2.0, "dash_capstyle": "round", "zorder": 4}),
-        ("A30_%s2", T("%s・双方向" % REP_A, "%s, two-way" % REP_A), C2D, {"ls": (0, (5, 2.5)), "lw": 1.6, "zorder": 4}),
-        ("A30_%s2c", T("%s・双方向・集水面積率" % REP_A, "%s, two-way, catchment fraction" % REP_A), C2,
-         {"ls": "-", "lw": 3.4, "zorder": 3})]
+REPS_JA_EN = [("B10_%s", REP_B_JA_EN, C1, {"ls": "-", "lw": 2.0, "zorder": 5}),
+              ("A30_%s", ("%s・片方向" % REP_A_JA_EN[0], "%s, one-way" % REP_A_JA_EN[1]), C2D,
+               {"ls": (0, (0.1, 2.2)), "lw": 2.0, "dash_capstyle": "round", "zorder": 4}),
+              ("A30_%s2", ("%s・双方向" % REP_A_JA_EN[0], "%s, two-way" % REP_A_JA_EN[1]), C2D,
+               {"ls": (0, (5, 2.5)), "lw": 1.6, "zorder": 4}),
+              ("A30_%s2c", ("%s・双方向・集水面積率" % REP_A_JA_EN[0], "%s, two-way, catchment fraction" % REP_A_JA_EN[1]),
+               C2, {"ls": "-", "lw": 3.4, "zorder": 3})]
+REPS = [(f, T(*n), c, s) for f, n, c, s in REPS_JA_EN]
 REPS_PLOT = [REPS[0], REPS[3], REPS[2], REPS[1]]   # 凡例は表現 B、双方向・集水面積率、双方向、片方向の順
 
 
@@ -507,17 +511,14 @@ def fig_wq():
 def table_wq():
     """表 5(結果 3): 雨の前の湛水の物質の行き先(初めの質量に対する %)と濃度"""
     print()
-    print(T("表 5(結果 3。雨の前の湛水 10 mg/L に溶けた物質の行き先。初めの質量に対する %)",
-            "Table 5 (result 3; where the substance dissolved in the ponding before the rain (10 mg/L) went, % of the "
-            "initial mass)"))
-    print(T("| 落水口 | 表現 | 初めの質量 kg | 排水機場から出た 24 h / 48 h | 水田に残った 24 h / 48 h | 減水深で抜けた 48 h | "
-            "地表に残った 48 h | 排水機場の前の最高濃度 mg/L(時刻) | 集落の浸水の最高濃度 mg/L |",
-            "| Outlets | Representation | initial mass kg | pumped out 24 h / 48 h | in the paddies 24 h / 48 h | "
-            "percolated 48 h | on the surface 48 h | max concentration at the pumping station mg/L (time) | "
-            "max concentration of the settlement flooding mg/L |"))
+    print("Table 5 (result 3; where the substance dissolved in the ponding before the rain (10 mg/L) went, % of the "
+          "initial mass)")
+    print("| Outlets | Representation | initial mass kg | pumped out 24 h / 48 h | in the paddies 24 h / 48 h | "
+          "percolated 48 h | on the surface 48 h | max concentration at the pumping station mg/L (time) | "
+          "max concentration of the settlement flooding mg/L |")
     print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for g in ["N", "D"]:
-        for fmt, rname, _, _ in REPS:
+        for fmt, (_, rname), _, _ in REPS_JA_EN:
             c = fmt % g
             if not have_wq(c):
                 continue
@@ -545,8 +546,7 @@ def table_wq():
             w = hh[sel].sum()
             if w > 0.0:
                 conc.append((cc[sel] * hh[sel]).sum() / w)
-        print(T("%s の 24 h の区画ごとの濃度: %.3f〜%.2f mg/L(%d 区画)" % (c, min(conc), max(conc), len(conc)),
-                "concentration of each plot at 24 h in %s: %.3f to %.2f mg/L (%d plots)" % (c, min(conc), max(conc), len(conc))))
+        print("concentration of each plot at 24 h in %s: %.3f to %.2f mg/L (%d plots)" % (c, min(conc), max(conc), len(conc)))
 
 
 # ---------------------------------------------------------------- 数表
@@ -558,7 +558,7 @@ def stats(c):
     if len(wet) == 0:
         dur = "0"
     elif h[-1] > 0.1:
-        dur = T("%.0f 以上(48 h でも続く)", "%.0f or more (still at 48 h)") % (t[-1] - wet[0])
+        dur = "%.0f or more (still at 48 h)" % (t[-1] - wet[0])
     else:
         dur = "%.0f" % (wet[-1] - wet[0])
     t2, z2, h2 = probe(c, 2)
@@ -569,31 +569,26 @@ def stats(c):
 
 def table():
     # 表 1(結果 1): 表現 B の 4 ケース
-    print(T("表 1(結果 1。%s)" % REP_B, "Table 1 (result 1; %s)" % REP_B))
-    print(T("| 落水口 | 集落の最大浸水深 m(時刻) | 集落の浸水深 > 0.1 m の時間 h | 排水機場の前の最高水位 m | "
-            "区画の最大の平均水深 mm | 落水口からの逆流 m³ | 畦畔を越えた流入 m³ | 畦畔を越えた流出 m³ |",
-            "| Outlets | max settlement depth m (time) | hours with settlement depth > 0.1 m | max level at the pumping "
-            "station m | max mean depth of the plots mm | backflow through outlets m³ | inflow over the levees m³ | "
-            "outflow over the levees m³ |"))
+    print("Table 1 (result 1; %s)" % REP_B_JA_EN[1])
+    print("| Outlets | max settlement depth m (time) | hours with settlement depth > 0.1 m | max level at the pumping "
+          "station m | max mean depth of the plots mm | backflow through outlets m³ | inflow over the levees m³ | "
+          "outflow over the levees m³ |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|")
     for c, s, _ in CASES_B:
         if not have(c):
             continue
         hx, tx, dur, lv, hm, p = stats(c)
         print("| %s | %.2f(%.1f h) | %s | %.2f | %.0f | %.0f | %.0f | %.0f |"
-              % (SCEN[s], hx, tx, dur, lv, hm, p["inflow(m3)"][-1], p["levee_in(m3)"][-1], p["spill(m3)"][-1]))
+              % (SCEN_JA_EN[s][1], hx, tx, dur, lv, hm, p["inflow(m3)"][-1], p["levee_in(m3)"][-1], p["spill(m3)"][-1]))
     # 表 2(結果 1 の補足): 表現 B の小排水路の幅(10 m と 1.5 m)
     print()
-    print(T("表 2(結果 1 の補足。%s。小排水路の幅)" % REP_B,
-            "Table 2 (supplement to result 1; %s; width of the small drains)" % REP_B))
-    print(T("| 落水口 | 小排水路の幅 | 集落の最大浸水深 m(時刻) | 集落の浸水深 > 0.1 m の時間 h | 排水機場の前の最高水位 m | "
-            "北の組の小排水路の最高水位 m(時刻) | 24 h の小排水路の水量 m³ | 畦畔を越えた流入 m³ | 畦畔を越えた流出 m³ |",
-            "| Outlets | width of the small drains | max settlement depth m (time) | hours with settlement depth > 0.1 m | "
-            "max level at the pumping station m | max level of the northern small drain m (time) | water in the small "
-            "drains at 24 h m³ | inflow over the levees m³ | outflow over the levees m³ |"))
+    print("Table 2 (supplement to result 1; %s; width of the small drains)" % REP_B_JA_EN[1])
+    print("| Outlets | width of the small drains | max settlement depth m (time) | hours with settlement depth > 0.1 m | "
+          "max level at the pumping station m | max level of the northern small drain m (time) | water in the small "
+          "drains at 24 h m³ | inflow over the levees m³ | outflow over the levees m³ |")
     print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for g, cb, cw in WIDE:
-        for c, wlab in ((cb, T("10 m(1 セル)", "10 m (one cell)")), (cw, T("1.5 m(サブグリッド幅)", "1.5 m (subgrid width)"))):
+        for c, wlab in ((cb, "10 m (one cell)"), (cw, "1.5 m (subgrid width)")):
             if not have(c):
                 continue
             hx, tx, dur, lv, hm, p = stats(c)
@@ -604,16 +599,13 @@ def table():
                      p["spill(m3)"][-1]))
     # 表 3(結果 2): 同じ条件の表現 B と表現 A
     print()
-    print(T("表 3(結果 2。同じ条件の %s と %s)" % (REP_B, REP_A),
-            "Table 3 (result 2; %s and %s under the same conditions)" % (REP_B, REP_A)))
-    print(T("| 落水口 | 表現 | 集落の最大浸水深 m(時刻) | 集落の浸水深 > 0.1 m の時間 h | 排水機場の前の最高水位 m | "
-            "水田の最大の平均水深 mm | 落水口からの逆流 m³ | 畦畔を越えた流入 m³ |",
-            "| Outlets | Representation | max settlement depth m (time) | hours with settlement depth > 0.1 m | "
-            "max level at the pumping station m | max mean depth of the paddies mm | backflow through outlets m³ | "
-            "inflow over the levees m³ |"))
+    print("Table 3 (result 2; %s and %s under the same conditions)" % (REP_B_JA_EN[1], REP_A_JA_EN[1]))
+    print("| Outlets | Representation | max settlement depth m (time) | hours with settlement depth > 0.1 m | "
+          "max level at the pumping station m | max mean depth of the paddies mm | backflow through outlets m³ | "
+          "inflow over the levees m³ |")
     print("|---|---|---:|---:|---:|---:|---:|---:|")
     for g in ["N", "D"]:
-        for fmt, rname, _, _ in REPS:
+        for fmt, (_, rname), _, _ in REPS_JA_EN:
             c = fmt % g
             if not have(c):
                 continue
@@ -628,13 +620,11 @@ def table():
     tr, rr = rain_series()
     vrain = sum(rr[k] * (tr[k + 1] - tr[k]) for k in range(len(tr) - 1)) / 1000.0 * (NX * DX) * (NY * DX)
     print()
-    print(T("表 4(48 h までの水の行き先 m³。地区に降った雨 %.0f m³)" % vrain,
-            "Table 4 (where the water went up to 48 h, m³; rain on the district %.0f m³)" % vrain))
-    print(T("| 落水口 | 表現 | 水田の面積 ha | 水田の上に降った雨 | 集水面積からタンクへ入った雨 | ほかの所に降った雨 | 水田への流入(逆流 + 畦畔を越えた流入) | 水田に入った水の計 |",
-            "| Outlets | Representation | paddy area ha | rain on the paddy fields | rain of the catchment into the tanks | rain elsewhere | inflow into the paddy fields (backflow + over the levees) | total water into the paddy fields |"))
+    print("Table 4 (where the water went up to 48 h, m³; rain on the district %.0f m³)" % vrain)
+    print("| Outlets | Representation | paddy area ha | rain on the paddy fields | rain of the catchment into the tanks | rain elsewhere | inflow into the paddy fields (backflow + over the levees) | total water into the paddy fields |")
     print("|---|---|---:|---:|---:|---:|---:|---:|")
     for g in ["N", "D"]:
-        for fmt, rname, _, _ in REPS:
+        for fmt, (_, rname), _, _ in REPS_JA_EN:
             c = fmt % g
             if not have(c):
                 continue

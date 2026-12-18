@@ -90,9 +90,9 @@ if mode == "voellmy":
     sres = sum(hs) + (1.0 - PORO) * sum(dz) - CSIN * QIN * TT1
     ok1 = abs(wres) < TOL_SUM
     ok2 = abs(sres) < TOL_SUM
-    print("(1) 水台帳  : sum(h) - Q*tt = %.3e m*cell (tol %.0e) : %s"
+    print("(1) water ledger: sum(h) - Q*tt = %.3e m*cell (tol %.0e) : %s"
           % (wres, TOL_SUM, "PASS" if ok1 else "FAIL"))
-    print("(2) 固体台帳: sum(hs)+(1-λ)sum(dz) - cs*Q*tt = %.3e m*cell (tol %.0e) : %s"
+    print("(2) solid ledger: sum(hs)+(1-λ)sum(dz) - cs*Q*tt = %.3e m*cell (tol %.0e) : %s"
           % (sres, TOL_SUM, "PASS" if ok2 else "FAIL"))
     # 解析解(単位幅の混合体流量 q_m = Q(1+cs)/ly)
     qm = QIN * (1.0 + CSIN) / NY1
@@ -106,8 +106,8 @@ if mode == "voellmy":
     cana = CSIN / (1.0 + CSIN)
     err = abs(mean - hana) / hana
     ok3 = err < TOL_ANA and cv < TOL_CV and abs(cmix - cana) < 0.02
-    print("(3) 解析解  : <h_t> = %.4f m vs %.4f m (err %.1f%%, tol %.0f%%), "
-          "CV = %.3f, C = %.3f (理論 %.3f) : %s"
+    print("(3) analytic    : <h_t> = %.4f m vs %.4f m (err %.1f%%, tol %.0f%%), "
+          "CV = %.3f, C = %.3f (theory %.3f) : %s"
           % (mean, hana, 100 * err, 100 * TOL_ANA, cv, cmix, cana,
              "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
@@ -121,7 +121,7 @@ else:
     dz = [zi - z0_of(idx) for idx, zi in enumerate(z)]
     sres = sum(hs) + (1.0 - PORO) * sum(dz)
     ok1 = abs(sres) < TOL_SUM
-    print("(1) 固体台帳: sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
+    print("(1) solid ledger: sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
           % (sres, TOL_SUM, "PASS" if ok1 else "FAIL"))
     rel = [idx for idx in range(ntot)
            if REL_I[0] <= idx % NX2 + 1 <= REL_I[1]
@@ -130,14 +130,14 @@ else:
     ero = min(dz[idx] for idx in rel)
     dep = max(dz[idx] for idx in flat)
     ok2 = ero < -1.0 and dep > MIN_DEP
-    print("(2) 活性    : 放出域 min dz = %.3f m, 平坦部 max dz = %.3e m : %s"
+    print("(2) activity    : release area min dz = %.3f m, flat part max dz = %.3e m : %s"
           % (ero, dep, "PASS" if ok2 else "FAIL"))
     solids = (1.0 - PORO) * REL_D * len(rel)
     frac = sum(hs) / solids
     ok3 = frac < FRAC_STOP
-    print("(3) 停止    : 残存 sum(hs)/放出固体 = %.3f (tol %.2f) : %s"
+    print("(3) stopping    : remaining sum(hs)/released solids = %.3f (tol %.2f) : %s"
           % (frac, FRAC_STOP, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 
-print("== volcano 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== volcano check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

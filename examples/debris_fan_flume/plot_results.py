@@ -464,9 +464,9 @@ def fig_select(cases):
 
 # ---------------------------------------------------------------- 数表
 def table_form(cases):
-    print("\n形成の段(40 s)。流量は先端が出口に着いてからの時間の平均、濃度は流量で重みづけた平均")
-    print("ケース, 先端の到達 (s), Q 0-4 s, 4-8 s, 8-12 s (ℓ/s), 2 秒平均の最大 (ℓ/s), 濃度 0-12 s, 出口を通った土砂 (ℓ。固体), "
-          "氾濫台の堆積 (ℓ。かさ), 最大の厚さ (cm), 長さ (cm), 半幅 (cm)")
+    print("\nFormation stage (40 s). Discharge: mean over the time after the front reaches the outlet; concentration: discharge-weighted mean")
+    print("case, front arrival (s), Q 0-4 s, 4-8 s, 8-12 s (ℓ/s), max of the 2 s mean (ℓ/s), concentration 0-12 s, sediment through the outlet (ℓ, solid), "
+          "deposit on the board (ℓ, bulk), max thickness (cm), length (cm), half-width (cm)")
     for c in cases:
         t, q, cc = c.probes()
         dt = t[1] - t[0]
@@ -482,14 +482,14 @@ def table_form(cases):
         print(f"{c.name}, {t0:.1f}, {av(0, 4):.2f}, {av(4, 8):.2f}, {av(8, 12):.2f}, {movavg(t, q, 2.0).max() * 1e3:.2f}, "
               f"{qs[w].sum() / q[w].sum():.2f}, {qs.sum() * dt * 1e3:.1f}, {m['vol'] * 1e3:.1f}, {m['thick'] * 100:.1f}, "
               f"{m['length'] * 100:.0f}, {m['halfwidth'] * 100:.0f}")
-    print("論文の図の読み取り(概略): 流量 実験 1.2〜3.4 ℓ/s(0〜12 s)、計算の最大 混合砂 2.4・均一砂 1.6〜1.8 ℓ/s、濃度 0.40〜0.50、"
-          "扇状地 実験 長さ 85 cm・半幅 38 cm・最大 5〜6 cm、計算 長さ 100 cm")
+    print("read from the figures of the paper (approximate): discharge: experiment 1.2-3.4 ℓ/s (0-12 s), computed max: mixture 2.4, uniform sand 1.6-1.8 ℓ/s; concentration 0.40-0.50; "
+          "fan: experiment length 85 cm, half-width 38 cm, max 5-6 cm; computation length 100 cm")
 
 
 def table_ero(cases):
-    print("\n侵食の段(清水 300 cc/s)。体積はかさ (ℓ)")
-    print("ケース, 時刻 (分), 氾濫台の侵食, 氾濫台の堆積, 基盤の露出 (セル/本体のセル), 水路に残る土砂, "
-          "表層の平均粒径 (mm) 侵食された所・外に積もった所, 長さ (cm)")
+    print("\nErosion stage (clear water 300 cc/s). Volumes are bulk (ℓ)")
+    print("case, time (min), erosion of the board, deposit on the board, base exposed (cells/cells of the fan body), sediment left in the flume, "
+          "surface mean grain size (mm) of the eroded cells, of the cells deposited outside, length (cm)")
     for c in cases:
         s, nbody = ero_series(c)
         for tt in (0.0, 2.0, 5.0, 10.0):
@@ -501,9 +501,9 @@ def table_ero(cases):
 
 
 def table_select(cases):
-    print("\n侵食の段と実験(論文の図 10 の読み取り。概略): 厚さ 0・1・2・3・4・5 cm 以上の面積 (cm²) と、厚さ 2 cm より上の体積 (ℓ。かさ)")
+    print("\nErosion stage and experiment (read from Fig. 10 of the paper; approximate): area at least 0, 1, 2, 3, 4, 5 cm thick (cm²) and volume above 2 cm thickness (ℓ, bulk)")
     for t in (0, 10):
-        print(f"実験, {t}, " + ", ".join("%d" % v for v in PAPER_ERO_AREA[t]) + f", {PAPER_ERO_V2[t]:.1f}")
+        print(f"experiment, {t}, " + ", ".join("%d" % v for v in PAPER_ERO_AREA[t]) + f", {PAPER_ERO_V2[t]:.1f}")
     for c in cases:
         for tt in (0.0, 10.0):
             a, v = contour_areas(c, c.thick(c.nearest(tt * 60.0)))
@@ -513,14 +513,14 @@ def table_select(cases):
             dm = c.board("Dm", 9998) * 1e3
             w = (th - th0 < -0.002) & (th > TH_BARE)
             if w.any():
-                print(f"  {c.name}: 侵食された所の表層の平均粒径 {dm[w].mean():.2f} mm(最大 {dm[w].max():.2f} mm。{int(w.sum())} セル)")
+                print(f"  {c.name}: surface mean grain size of the eroded cells {dm[w].mean():.2f} mm (max {dm[w].max():.2f} mm, {int(w.sum())} cells)")
 
 
 def main():
     fig_setup()
     cases = {n: Case(n) for n in M.CASES}
     done = {n: c for n, c in cases.items() if c.ok}
-    print("計算済み:", " ".join(done) if done else "なし(setup.png だけを描きました)")
+    print("computed:", " ".join(done) if done else "none (only setup.png was drawn)")
     form = [done[n] for n in ("form", "form_single", "form_dx25") if n in done]
     if form:
         fig_outlet(form)

@@ -33,9 +33,9 @@ for d in result_*_r*_serial; do
 done
 if [ $nc -gt 0 ]; then
     if [ $nd -eq 0 ]; then
-        echo "=== vchannel: 分布出力 $nc 個は逐次結果とビット一致 ==="
+        echo "=== vchannel: the $nc field outputs are bit-identical to the serial result ==="
     else
-        serial_mismatch "分布出力 $nd / $nc 個" || rc=1
+        serial_mismatch "field output ($nd / $nc files)" || rc=1
     fi
 fi
 

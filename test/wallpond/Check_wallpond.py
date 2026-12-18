@@ -38,7 +38,7 @@ def loadgrid(path, conv=float):
     rows = [[conv(v) for v in line.split()] for line in open(path)]
     rows = [r for r in rows if r]
     if any(len(r) != len(rows[0]) for r in rows):
-        sys.exit(f"FAIL: {path} の行の長さがそろっていない")
+        sys.exit(f"FAIL: {path}: the rows differ in length")
     return rows
 
 
@@ -49,7 +49,7 @@ def load(name):
     e2 = loadgrid(f"result_{name}/E0002.txt")
     for g, f in ((z, "z"), (e3, "E0003"), (e2, "E0002")):
         if len(g) != len(kind) or len(g[0]) != len(kind[0]):
-            sys.exit(f"FAIL: {name} の {f} の大きさが kind と違う")
+            sys.exit(f"FAIL: {name}: the size of {f} differs from kind")
     return kind, z, e2, e3
 
 
@@ -66,7 +66,7 @@ def where(kind, k):
 def maxdiff(a, b):
     """同じ並びのリストの差の絶対値の最大"""
     if len(a) != len(b):
-        sys.exit(f"FAIL: 比べるセルの数が違う({len(a)} と {len(b)})")
+        sys.exit(f"FAIL: the numbers of cells to compare differ ({len(a)} and {len(b)})")
     return max(abs(x - y) for x, y in zip(a, b))
 
 
@@ -87,20 +87,20 @@ def main():
     names = [c[0] for c in mw.CASES]
     missing = [n for n in names if not os.path.exists(f"result_{n}/E0003.txt")]
     if missing:
-        print("FAIL: 結果がない: " + " ".join(missing))
+        print("FAIL: results missing: " + " ".join(missing))
         sys.exit(1)
-    print("== 1. 仮想壁面の向こうの湛水と河道の水位(湛水 − 乾いた堤内地。河道セルの最大の差)")
+    print("== 1. pond behind the virtual walls and the channel level (pond − dry landside; max difference over the channel cells)")
     pairs = [("ax2_dry", "ax2_wet"), ("ax1_dry", "ax1_wet")] + \
             [(f"dg1_{o}_dry", f"dg1_{o}_wet") for o in mw.OPTS] + \
             [("ax2_sdry", "ax2_swet"), ("dg1_o4_sdry", "dg1_o4_swet"), ("ob2_dry", "ob2_wet")]
     for dry, wet in pairs:
         d = maxdiff(chan_levels(wet), chan_levels(dry))
-        check(d <= TOL_SAME, f"{wet:14s} − {dry:14s}: {d:.4f} m(許容 {TOL_SAME * 1000:.0f} mm)")
-    print("== 2. 堤内地の表し方(ax2。乾いた堤内地との河道の水位の差)")
+        check(d <= TOL_SAME, f"{wet:14s} − {dry:14s}: {d:.4f} m (tolerance {TOL_SAME * 1000:.0f} mm)")
+    print("== 2. representation of the landside (ax2; difference in channel level from the dry landside)")
     for other in ("ax2_mask", "ax2_levee", "ax2_sdry"):
         d = maxdiff(chan_levels(other), chan_levels("ax2_dry"))
-        check(d <= TOL_SAME, f"{other:14s} − ax2_dry       : {d:.4f} m(許容 {TOL_SAME * 1000:.0f} mm)")
-    print("== 3. 湛水の水位(初めの水位との差の最大、2 → 3 時間の変化の最大)")
+        check(d <= TOL_SAME, f"{other:14s} − ax2_dry       : {d:.4f} m (tolerance {TOL_SAME * 1000:.0f} mm)")
+    print("== 3. pond level (max difference from the initial level, max change from 2 to 3 hours)")
     for name in names:
         if not (name.endswith("wet") or name.endswith("_levee")):
             continue
@@ -108,18 +108,18 @@ def main():
         pond = where(kind, 5)
         h0 = loadgrid(f"d_{name}/h0.txt")
         if len(h0) != len(z) or len(h0[0]) != len(z[0]):
-            sys.exit(f"FAIL: {name} の h0 の大きさが z と違う")
+            sys.exit(f"FAIL: {name}: the size of h0 differs from z")
         lev0 = [[zv + hv for zv, hv in zip(zr, hr)] for zr, hr in zip(z, h0)]   # 初めの水位(入力の地盤 + 湛水の深さ)
         d0 = maxdiff(pick(e3, pond), pick(lev0, pond))
         d1 = maxdiff(pick(e3, pond), pick(e2, pond))
-        check(d0 <= TOL_POND and d1 <= TOL_POND, f"{name:14s}: 初めとの差 {d0:.4f} m、2 → 3 時間 {d1:.4f} m")
-    print("== 4. 定常(河道の水位の 2 → 3 時間の変化の最大)")
+        check(d0 <= TOL_POND and d1 <= TOL_POND, f"{name:14s}: difference from the initial {d0:.4f} m, 2 → 3 hours {d1:.4f} m")
+    print("== 4. steady (max change of the channel level from 2 to 3 hours)")
     for name in names:
         kind, z, e2, e3 = load(name)
         ch = where(kind, 1)
         d = maxdiff(pick(e3, ch), pick(e2, ch))
-        check(d <= TOL_STEADY, f"{name:14s}: {d:.4f} m(許容 {TOL_STEADY * 1000:.0f} mm)")
-    print("== 5. 等流水深(区間の中ほど 40〜60 % の水深の平均とマニングの等流水深)")
+        check(d <= TOL_STEADY, f"{name:14s}: {d:.4f} m (tolerance {TOL_STEADY * 1000:.0f} mm)")
+    print("== 5. normal depth (mean depth in the middle of the reach, 40 to 60 %, and the Manning normal depth)")
     for name in ("ax2_dry", "ax1_dry"):
         kind, z, e2, e3 = load(name)
         nx = len(kind[0])
@@ -129,10 +129,10 @@ def main():
         h = math.fsum(dep) / len(dep)
         inf = info(name)
         hn = mw.hn(float(inf["q"]) / float(inf["chan_w"]))
-        check(abs(h - hn) / hn <= TOL_HN, f"{name:14s}: 水深 {h:.3f} m、等流水深 {hn:.3f} m(差 {100 * (h - hn) / hn:+.2f} %)")
+        check(abs(h - hn) / hn <= TOL_HN, f"{name:14s}: depth {h:.3f} m, normal depth {hn:.3f} m (difference {100 * (h - hn) / hn:+.2f} %)")
     print("")
     if fails:
-        print(f"FAIL: wallpond ({len(fails)} 件)")
+        print(f"FAIL: wallpond ({len(fails)} failed)")
         sys.exit(1)
     print("PASS: wallpond")
 

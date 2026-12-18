@@ -305,4 +305,4 @@ if __name__ == '__main__':
     if os.path.isdir(os.path.join(HERE, 'result', 'probes')):
         profile()
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

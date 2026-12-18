@@ -39,11 +39,11 @@ X = (np.arange(NX) + 0.5) * DX
 Y = (np.arange(NY) + 0.5) * DX
 A = DX * DX
 EXT = [0, NX * DX, 0, NY * DX]
-CASES = [("preeruption", T("噴火前(降灰なし)", "before the eruption (no ash)"), "#2b8a3e", ":"),
-         ("water", T("降灰・土砂を運ばない(清水の対照)", "ash, no sediment transport (clear-water control)"), "#6baed6", "--"),
-         ("ash", T("降灰(泥流)", "ash (lahar)"), "#8c5a2b", "-"),
-         ("dam", T("降灰+砂防堰堤", "ash + check dam"), "#c0392b", "-.")]
-LAB = {c: l for c, l, _, _ in CASES}
+CASES = [("preeruption", ("噴火前(降灰なし)", "before the eruption (no ash)"), "#2b8a3e", ":"),
+         ("water", ("降灰・土砂を運ばない(清水の対照)", "ash, no sediment transport (clear-water control)"), "#6baed6", "--"),
+         ("ash", ("降灰(泥流)", "ash (lahar)"), "#8c5a2b", "-"),
+         ("dam", ("降灰+砂防堰堤", "ash + check dam"), "#c0392b", "-.")]
+LAB = {c: T(*l) for c, l, _, _ in CASES}
 C_SOIL, C_ASH, C_CRUST = "#cdb98f", "#b5b5b5", "#4d4d4d"
 C_WATER, C_LAHAR, C_DEP = "#6baed6", "#8c5a2b", "#c99a63"
 
@@ -667,7 +667,8 @@ def sed_flux(case, xs):
 
 def series():
     fig, axs = plt.subplots(1, 3, figsize=(16, 4.8), constrained_layout=True)
-    for case, lab, col, ls in CASES:
+    for case, _, col, ls in CASES:
+        lab = LAB[case]
         t, q = flux(case, 1)
         if case != "dam":
             axs[0].plot(t, q, ls, color=col, lw=1.4, label=T(f"{lab}: 水", f"{lab}: water"))
@@ -707,9 +708,8 @@ def table():
     ash = np.loadtxt("ash.txt")
     up = X < XAPEX
     rain = 0.030 * NX * NY * A
-    print(T("ケース | 地下へ入った水(降雨に対する割合)| 谷出口より上流で削られた灰 m³(割合)| 谷出口を越えて扇状地へ出た土砂 m³ | 堰堤の上流にたまった土砂 m³ | 扇頂(x 300〜350 m)の堆積 m³ / 最大厚 m | 谷の断面: 水の流量 0.05 m³/s を超えた時刻 分 / 40〜60 分の水の流量 m³/s / 水 + 土砂 | 扇状地の断面: 0.05 m³/s を超えた時刻 分 / 40〜60 分の水の流量 m³/s / 総流出量 m³",
-            "case | water into the ground (fraction of rain) | ash eroded upstream of the valley outlet m³ (fraction) | sediment passing the valley outlet to the fan m³ | trapped behind the dam m³ | deposit at the fan apex (x 300-350 m) m³ / max thickness m | valley section: time water discharge exceeds 0.05 m³/s min / water discharge 40-60 min m³/s / water + sediment | fan section: time it exceeds 0.05 m³/s min / water discharge 40-60 min m³/s / total volume m³"))
-    for case, lab, _, _ in CASES:
+    print("case | water into the ground (fraction of rain) | ash eroded upstream of the valley outlet m³ (fraction) | sediment passing the valley outlet to the fan m³ | trapped behind the dam m³ | deposit at the fan apex (x 300-350 m) m³ / max thickness m | valley section: time water discharge exceeds 0.05 m³/s min / water discharge 40-60 min m³/s / water + sediment | fan section: time it exceeds 0.05 m³/s min / water discharge 40-60 min m³/s / total volume m³")
+    for case, (_, lab), _, _ in CASES:
         log = [l.split() for l in open(f"result_{case}/Log.txt") if l[:1] == " " and "%" in l]
         sg = float(log[-1][3]) * NX * NY * A
         row = [lab, f"{sg:.0f} m³ ({sg / rain:.0%})"]

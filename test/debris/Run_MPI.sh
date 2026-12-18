@@ -36,7 +36,7 @@ echo ""
 python3 "$sdir/Check_debris.py" save_eg eg || rc=1
 if [ -d save_eg_serial ]; then
     if cmp -s save_eg/state.dat save_eg_serial/state.dat; then
-        echo "=== 江頭則: state.dat は逐次結果とビット一致 ==="
+        echo "=== Egashira law: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_eg/state.dat" || rc=1
     fi
@@ -52,7 +52,7 @@ echo ""
 python3 "$sdir/Check_debris.py" save_tk eg || rc=1
 if [ -d save_tk_serial ]; then
     if cmp -s save_tk/state.dat save_tk_serial/state.dat; then
-        echo "=== 高橋・中川則: state.dat は逐次結果とビット一致 ==="
+        echo "=== Takahashi-Nakagawa law: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_tk/state.dat" || rc=1
     fi
@@ -68,7 +68,7 @@ echo ""
 python3 "$sdir/Check_debris.py" save_tkwet wet || rc=1
 if [ -d save_tkwet_serial ]; then
     if cmp -s save_tkwet/state.dat save_tkwet_serial/state.dat; then
-        echo "=== 間隙水連行: state.dat は逐次結果とビット一致 ==="
+        echo "=== pore-water entrainment: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_tkwet/state.dat" || rc=1
     fi
@@ -96,15 +96,15 @@ if [ "$NP" != 1 ]; then
         echo "ERROR: np=1 run of param_fluv.txt failed (Screen_fluv_np1.log)" >&2
         rc=1
     elif cmp -s save_fluv/state.dat save_fluv_np1/state.dat; then
-        echo "=== 掃流砂の併用: state.dat は np=$NP と np=1 でビット一致 ==="
+        echo "=== with bed load: state.dat is bit-identical between np=$NP and np=1 ==="
     else
-        echo "MISMATCH: save_fluv/state.dat が np=$NP と np=1 で不一致(ランク数依存)" >&2
+        echo "MISMATCH: save_fluv/state.dat differs between np=$NP and np=1 (depends on the number of ranks)" >&2
         rc=1
     fi
 fi
 if [ -d save_fluv_serial ]; then
     if cmp -s save_fluv/state.dat save_fluv_serial/state.dat; then
-        echo "=== 掃流砂の併用: state.dat は逐次結果とビット一致 ==="
+        echo "=== with bed load: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_fluv/state.dat" || rc=1
     fi
@@ -120,7 +120,7 @@ echo ""
 python3 "$sdir/Check_debris.py" save_gw gw || rc=1
 if [ -d save_gw_serial ]; then
     if cmp -s save_gw/state.dat save_gw_serial/state.dat; then
-        echo "=== 地下水計算と併用する間隙水: state.dat は逐次結果とビット一致 ==="
+        echo "=== pore water with the groundwater computation: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_gw/state.dat" || rc=1
     fi
@@ -137,7 +137,7 @@ echo ""
 python3 "$sdir/Check_debris.py" save_gw3 gw3 Screen_gw3.log || rc=1
 if [ -d save_gw3_serial ]; then
     if cmp -s save_gw3/state.dat save_gw3_serial/state.dat; then
-        echo "=== 保持水の授受と初期地下水: state.dat は逐次結果とビット一致 ==="
+        echo "=== exchange of retained water and initial groundwater: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_gw3/state.dat" || rc=1
     fi
@@ -154,7 +154,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_eq.txt > Screen_eq.log 2>&1 \
 python3 "$sdir/Check_debris_eq.py" save_eq || rc=1
 if [ -d save_eq_serial ]; then
     if cmp -s save_eq/state.dat save_eq_serial/state.dat; then
-        echo "=== 斜面等流の平衡濃度: state.dat は逐次結果とビット一致 ==="
+        echo "=== equilibrium concentration of uniform slope flow: state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_eq/state.dat" || rc=1
     fi
@@ -170,7 +170,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_eq30.txt > Screen_eq30.log 2>&
 python3 "$sdir/Check_debris_eq.py" save_eq30 30 || rc=1
 if [ -d save_eq30_serial ]; then
     if cmp -s save_eq30/state.dat save_eq30_serial/state.dat; then
-        echo "=== 斜面等流の平衡濃度(φ = 30°): state.dat は逐次結果とビット一致 ==="
+        echo "=== equilibrium concentration of uniform slope flow (φ = 30°): state.dat is bit-identical to the serial result ==="
     else
         serial_mismatch "save_eq30/state.dat" || rc=1
     fi
@@ -186,7 +186,7 @@ for c in $(python3 "$sdir/make_tk.py" list); do
         || { echo "ERROR: p_$c.txt (np=$NP) run failed (Screen_$c.log)" >&2; exit 1; }
     if [ -d save_${c}_serial ]; then
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
-            echo "=== $c: state.dat は逐次結果とビット一致 ==="
+            echo "=== $c: state.dat is bit-identical to the serial result ==="
         else
             serial_mismatch "save_$c/state.dat" || rc=1
         fi

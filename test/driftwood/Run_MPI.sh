@@ -16,7 +16,7 @@ compare_serial() {
     if [ -d ${sdir_saved}_serial ]; then
         for f in state.dat driftwood.dat; do
             if cmp -s $sdir_saved/$f ${sdir_saved}_serial/$f; then
-                echo "=== $label: $f は逐次結果とビット一致 ==="
+                echo "=== $label: $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "$sdir_saved/$f" || rc=1
             fi
@@ -34,7 +34,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param.txt | tee Screen.log || exit 1
 set +o pipefail
 echo ""
 python3 "$sdir/Check_driftwood.py" save --no-transfer || rc=1
-compare_serial save "構成1"
+compare_serial save "configuration 1"
 
 # 構成2: 洪水氾濫での流木(水理的流失)
 set -o pipefail
@@ -42,7 +42,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_flood.txt | tee -a Screen.log 
 set +o pipefail
 echo ""
 python3 "$sdir/Check_driftwood.py" save_flood || rc=1
-compare_serial save_flood "構成2"
+compare_serial save_flood "configuration 2"
 
 # 構成5: 構造物での捕捉と集積、集積の抵抗(fn_dwtrap。集積流木 s%wj のハロ交換を通る)
 python3 "$sdir/make_jam.py" z > jam_z.txt
@@ -54,7 +54,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_jam.txt | tee -a Screen.log ||
 set +o pipefail
 echo ""
 python3 "$sdir/Check_woodjam.py" jam result_jam save_jam || rc=1
-compare_serial save_jam "構成5"
+compare_serial save_jam "configuration 5"
 
 # 構成6a: カルバートの流入口の集積流木と流量則の損失(culv_jam。取水セル群 3 セルの実材積を
 #   帯をまたいで集める。np = 2・4 では 3 セルが 2 つのランクに分かれる)
@@ -67,7 +67,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_jamculv3.txt | tee -a Screen.l
 set +o pipefail
 echo ""
 python3 "$sdir/Check_woodjam.py" culv result_jamculv3 0.06 both || rc=1
-compare_serial save_jamculv3 "構成6a"
+compare_serial save_jamculv3 "configuration 6a"
 
 # 構成6h: 本流の水の一部を引くカルバートの流入口の捕捉(取水セル群の 4 セルは行 3〜6。
 #   np = 2・4 では 2 つのランクに分かれ、各ランクが自帯のセルの「引いた水の割合」を捕捉する)
@@ -76,6 +76,6 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_jamculvshare.txt | tee -a Scre
 set +o pipefail
 echo ""
 python3 "$sdir/Check_woodjam.py" share result_jamculvshare || rc=1
-compare_serial save_jamculvshare "構成6h"
+compare_serial save_jamculvshare "configuration 6h"
 
 exit $rc

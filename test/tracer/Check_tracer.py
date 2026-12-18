@@ -36,8 +36,8 @@ def front_stats(c, dx, c0):
     var = (w * (x - xm) ** 2).sum() / w.sum()
     return xm, var, w.sum()
 
-print("--- 構成 A: 縦断の数値拡散(清水前線の広がり) ---")
-print("| ケース | dx (m) | dt (s) | t (min) | 前線位置 x_f (m) | u = x_f/t (m/s) | Cr | D 実測 (m2/s) | D 理論 u·dx·(1−Cr)/2 | 比 |")
+print("--- configuration A: longitudinal numerical diffusion (spreading of the clean-water front) ---")
+print("| case | dx (m) | dt (s) | t (min) | front position x_f (m) | u = x_f/t (m/s) | Cr | D measured (m2/s) | D theory u·dx·(1−Cr)/2 | ratio |")
 print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
 for rdir, dx, dt in (("result", 10.0, 1.0), ("result_a10dt2", 10.0, 2.0), ("result_a20", 20.0, 2.0)):
     if not os.path.isdir(rdir):
@@ -63,7 +63,7 @@ for rdir, dx, dt in (("result", 10.0, 1.0), ("result_a10dt2", 10.0, 2.0), ("resu
               % (rdir, dx, dt, t / 60, xm, u, cr, d_num, d_th, ratio, "" if ok else " NG"))
 
 print()
-print("--- 構成 B: 横断の数値拡散(定常プルームの横断分散) ---")
+print("--- configuration B: transverse numerical diffusion (transverse variance of the steady plume) ---")
 
 def plume_stats(rdir, dx=10.0, dy=10.0, i0=50):
     tk = times(rdir)
@@ -97,16 +97,16 @@ else:
     if not ok:
         rc = 1
     d_y1 = d_y
-    print("| t (min) | u (m/s) | dσy²/dx (m) | Dy 実測 (m2/s) | Dy 理論 0.293·u·dy | 比 | σy at 3 km (m) |")
+    print("| t (min) | u (m/s) | dσy²/dx (m) | Dy measured (m2/s) | Dy theory 0.293·u·dy | ratio | σy at 3 km (m) |")
     print("|---:|---:|---:|---:|---:|---:|---:|")
     print("| %.0f | %.3f | %.2f | %.2f | %.2f | %.2f%s | %.0f |"
           % (t / 60, u, slope, d_y, d_th, ratio, "" if ok else " NG", sig3))
-    print("(参考) 縦断の理論値 u·dx·(1−Cr)/2 = %.2f m2/s: 横断は縦断の %.2f 倍"
+    print("(reference) longitudinal theory u·dx·(1−Cr)/2 = %.2f m2/s: transverse is %.2f times longitudinal"
           % (u * dx * (1 - u * 1.0 / dx) / 2, d_th / (u * dx * (1 - u * 1.0 / dx) / 2)))
 
 print()
-print("--- MUSCL(f_scalar_scheme = 3): 1 次風上に対する数値拡散の比と正値性 ---")
-print("| ケース | t (min) | 1 次 D (m2/s) | MUSCL D | 比 | MUSCL C 最小 | C 最大 |")
+print("--- MUSCL (f_scalar_scheme = 3): numerical diffusion relative to first-order upwind, and positivity ---")
+print("| case | t (min) | first-order D (m2/s) | MUSCL D | ratio | MUSCL C min | C max |")
 print("|---|---:|---:|---:|---:|---:|---:|")
 for base, mdir, dx, dt in (("result", "result_m", 10.0, 1.0), ("result_a10dt2", "result_m_a10dt2", 10.0, 2.0),
                            ("result_a20", "result_m_a20", 20.0, 2.0)):
@@ -139,7 +139,7 @@ if os.path.isdir("result_m_b") and d_y1 is not None:
     ok = ratio <= 0.2 and c.min() >= 0.0
     if not ok:
         rc = 1
-    print("| result_m_b(横断) | %.0f | %.2f | %.2f | %.2f%s | %.3e | σy at 3 km %.0f m |"
+    print("| result_m_b (transverse) | %.0f | %.2f | %.2f | %.2f%s | %.3e | σy at 3 km %.0f m |"
           % (t / 60, d_y1, d_y, ratio, "" if ok else " NG", c.min(), sig3))
 else:
     print("missing result_m_b"); rc = 1

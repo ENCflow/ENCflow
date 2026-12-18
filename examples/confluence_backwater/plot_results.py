@@ -911,8 +911,10 @@ def fig_junction():
 
 # ---------------------------------------------------------------- 数表
 def tables():
-    print("== 表 1 本編のケース(支川の最大水位は列の平均。浸水面積は最大水深 0.1 m 以上の堤内地)")
-    print("ケース        本川の水位(北岸/南岸) 支川 200 m  観測所  支川の口の流量(最小/最大)  堤内地の最大水量  浸水面積  最大水深  越水の上流端  P7/P8 の最大水深")
+    print("== Table 1 Main cases (max tributary level = mean over the channel columns; flooded area = landside with a max "
+          "depth of 0.1 m or more)")
+    print("case   main-river level (north/south bank)  tributary 200 m  gauge  discharge at the tributary mouth (min/max)  "
+          "max water on the landside  flooded area  max depth  upstream end of overtopping  P7/P8 max depth")
     for c, lab, _, _ in CASES + MEASURES[1:]:
         if not have(c):
             continue
@@ -929,9 +931,9 @@ def tables():
         _, _, h7 = probe(c, 7)
         _, _, h8 = probe(c, 8)
         print(f"{c:6s} {e1.max():7.2f} / {e2.max():6.2f}      {e4.max():6.2f}   {e5.max():6.2f}    {q1.min():7.0f} / {q1.max():5.0f}"
-              f"            {v.max() / 1e6:6.2f} 百万 m3   {area:5.2f} km2  {hm[FP].max():5.2f} m   {ext:6.0f} m    {h7.max():5.2f} / {h8.max():5.2f} m")
-    print("== 表 2 粗い格子(Δx = 100 m)の河道マスクの作り方 3 通り(合流点の本川の水位は北岸の P1。"
-          "時刻ごとの差は粗い − 細かい)")
+              f"            {v.max() / 1e6:6.2f} million m3   {area:5.2f} km2  {hm[FP].max():5.2f} m   {ext:6.0f} m    {h7.max():5.2f} / {h8.max():5.2f} m")
+    print("== Table 2 Coarse grid (Δx = 100 m), 3 ways to make the channel mask (main-river level at the confluence = P1 on "
+          "the north bank; difference at each time = coarse − fine)")
     for c in ("main", "same"):
         if not have(c):
             continue
@@ -939,8 +941,8 @@ def tables():
         hm = np.loadtxt(f"result_{c}/H9999.txt")
         a = float(((hm > 0.1) & FP).sum()) * m.DX * m.DX / 1e6
         t1, e1, _ = probe(c, 1)
-        print(f"  {c} Δx = 20 m: 合流点の本川の最高水位 {e1.max():.2f} m、堤内地の最大水量 {v.max() / 1e6:.2f} 百万 m3、"
-              f"浸水面積 {a:.2f} km2、最大水深 {hm[FP].max():.2f} m")
+        print(f"  {c} Δx = 20 m: highest main-river level at the confluence {e1.max():.2f} m, max water on the landside "
+              f"{v.max() / 1e6:.2f} million m3, flooded area {a:.2f} km2, max depth {hm[FP].max():.2f} m")
         for r in mc.METHODS:
             if not have(f"coarse_{c}_{r}"):
                 continue
@@ -949,35 +951,41 @@ def tables():
             hc = np.loadtxt(f"result_coarse_{c}_{r}/H9999.txt")
             ac = float(((hc > 0.1) & (kc == 5)).sum()) * mc.DXC * mc.DXC / 1e6
             tc1, ec1, _ = probe(f"coarse_{c}_{r}", 1)
-            print(f"  {c} {r:6s}: 合流点の本川の最高水位 {ec1.max():.2f} m({ec1.max() - e1.max():+.2f})、"
-                  f"堤内地の最大水量 {vc.max() / 1e6:.2f} 百万 m3({vc.max() / v.max():.2f} 倍)、"
-                  f"浸水面積 {ac:.2f} km2({ac / a:.2f} 倍)、最大水深 {hc[kc == 5].max():.2f} m")
+            print(f"  {c} {r:6s}: highest main-river level at the confluence {ec1.max():.2f} m ({ec1.max() - e1.max():+.2f}), "
+                  f"max water on the landside {vc.max() / 1e6:.2f} million m3 ({vc.max() / v.max():.2f} times), "
+                  f"flooded area {ac:.2f} km2 ({ac / a:.2f} times), max depth {hc[kc == 5].max():.2f} m")
             hh = (3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
-            print("      P1 の時刻ごとの差: " + "、".join(
+            print("      P1 difference at each time: " + ", ".join(
                 f"{h:.0f} h {np.interp(h * 60, tc1, ec1) - np.interp(h * 60, t1, e1):+.2f} m" for h in hh))
     rows = backwater_table()
     if rows:
-        print(f"== 表 3 定常の背水曲線(等流水深 {HN_ST:.3f} m。理論は口から 150 m 前後の計算の水深から上流へ積分)")
+        print(f"== Table 3 Steady backwater curve (uniform-flow depth {HN_ST:.3f} m; the theory is integrated upstream from the "
+              "computed depth about 150 m from the mouth)")
         for name, y0, h0, dmax, ext_c, ext_t, *_ in rows:
-            print(f"  {name}: 出発点 {y0:.0f} m・水深 {h0:.3f} m、理論との差の最大 {dmax:.3f} m、背水(+0.1 m)の範囲 計算 {ext_c:.0f} m・理論 {ext_t:.0f} m")
+            print(f"  {name}: starting point {y0:.0f} m, depth {h0:.3f} m, max difference from the theory {dmax:.3f} m, "
+                  f"extent of the backwater (+0.1 m): computed {ext_c:.0f} m, theory {ext_t:.0f} m")
     rows = angle_table()
     if rows:
-        print("== 表 4 合流角(本川の上流 = 合流点の 150 m 上流、支川の口 = 口から 100 m の水位。p = (h − 損失なし)/(運動量 − 損失なし))")
+        print("== Table 4 Junction angle (main river upstream = level 150 m above the confluence, tributary mouth = level 100 m "
+              "from the mouth; p = (h − no loss)/(momentum − no loss))")
         for r in rows:
-            print(f"  {r['name']:6s} Δx {r['dx']:4.0f} m {r['qm']}:{r['qt']} {r['theta']:3d}°  本川の上流 {r['e_main']:.3f} m  支川の口 {r['e_trib']:.3f} m  "
-                  f"水深 {r['h1']:.3f}(理論 運動量 {r['hm']:.3f}・損失なし {r['he']:.3f}、p = {r['p']:.2f})  対岸の最大流速 {r['vopp']:.2f} m/s  "
-                  f"最後の 30 分の変化 {r['steady']:.4f} m")
+            print(f"  {r['name']:6s} Δx {r['dx']:4.0f} m {r['qm']}:{r['qt']} {r['theta']:3d}°  main river upstream {r['e_main']:.3f} m  "
+                  f"tributary mouth {r['e_trib']:.3f} m  "
+                  f"depth {r['h1']:.3f} (theory: momentum {r['hm']:.3f}, no loss {r['he']:.3f}, p = {r['p']:.2f})  "
+                  f"max velocity on the opposite bank {r['vopp']:.2f} m/s  "
+                  f"change in the last 30 min {r['steady']:.4f} m")
     bend = bend_values()
     if bend:
-        print("== 表 5 湾曲(頂点の横断の水位差 = 外岸 − 内岸、支川の口から 50 m・500 m の水位)")
+        print("== Table 5 Bend (level difference across the apex = outer bank − inner bank; levels 50 m and 500 m from the "
+              "tributary mouth)")
         for kind, (cross, prof) in bend.items():
-            s = f"  {kind:6s} 横断の水位差 {cross:.3f} m"
+            s = f"  {kind:6s} level difference across {cross:.3f} m"
             if prof is not None:
                 ss, ee = prof
-                s += f"  支川 50 m {np.interp(50, ss, ee):.3f} m・500 m {np.interp(500, ss, ee):.3f} m"
+                s += f"  tributary 50 m {np.interp(50, ss, ee):.3f} m, 500 m {np.interp(500, ss, ee):.3f} m"
             print(s)
         u = 1000.0 / (mj.BB * mj.hn(1000.0 / mj.BB))
-        print(f"  参考: U²B/(g r) = {u * u * mj.BB / (G * mj.RB):.3f} m(U = {u:.2f} m/s)")
+        print(f"  reference: U²B/(g r) = {u * u * mj.BB / (G * mj.RB):.3f} m (U = {u:.2f} m/s)")
 
 
 def main():

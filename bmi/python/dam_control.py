@@ -95,7 +95,7 @@ def run(param, csv_path=None, tau=1800.0, qmax=2.0, rate=0.001):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Example of operating dams from outside through BMI (developer.md §133).")
     ap.add_argument("param", help="parameter file of a case with f_dam_mode = 6 dams")
     ap.add_argument("--csv", help="write t, level, inflow, release and target of every dam")
     ap.add_argument("--tau", type=float, default=1800.0, help="time constant (s)")

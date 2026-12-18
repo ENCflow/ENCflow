@@ -877,8 +877,8 @@ def fig_series():
 
     # (f) 斜面の位置ごとの飽和の進み方(落水線の集水面積の階級別)
     ax6 = fig.add_subplot(gr[1])
-    classes = [(1, 1, T("1 セル(尾根)", "1 cell (ridge)")), (2, 9, T("2〜9 セル", "2–9 cells")),
-               (10, 99, T("10〜99 セル", "10–99 cells")), (100, 10 ** 9, T("100 セル以上(谷)", "≥ 100 cells (valley)"))]
+    classes = [(1, 1, ("1 セル(尾根)", "1 cell (ridge)")), (2, 9, ("2〜9 セル", "2–9 cells")),
+               (10, 99, ("10〜99 セル", "10–99 cells")), (100, 10 ** 9, ("100 セル以上(谷)", "≥ 100 cells (valley)"))]
     ramp = ["#9ec5f4", "#5598e7", "#256abf", "#0d366b"]
     fr = {c[2]: [] for c in classes}
     for k, tt in file_times(case):
@@ -889,7 +889,7 @@ def fig_series():
             fr[lab].append(100.0 * sat[sel].mean())
     shade_storms(ax6)
     for (lo, hi, lab), col in zip(classes, ramp):
-        ax6.plot(ts, fr[lab], color=col, lw=2.0, label=lab)
+        ax6.plot(ts, fr[lab], color=col, lw=2.0, label=T(*lab))
     time_axis(ax6)
     ax6.set_ylim(0, 100)
     ax6.set_ylabel(T("飽和したセルの割合 (%)", "saturated cells (%)"))
@@ -1342,25 +1342,24 @@ def vz_displacement(depth, case="vz"):
 # ================================================================ 数表
 def kind_label(case):
     _, kind, n, dif = CASES[case]
-    base = {"P": T("過程計算", "process run"), "S": T("浸透なし", "no infiltration"),
-            "V": T("鉛直浸透のみ", "vertical infiltration only")}[kind]
+    base = {"P": "process run", "S": "no infiltration",
+            "V": "vertical infiltration only"}[kind]
     extra = []
     if case in KSH:
-        extra.append(T(f"側方 {KSH[case]} mm/h", f"lateral {KSH[case]} mm/h"))
+        extra.append(f"lateral {KSH[case]} mm/h")
     if case == "process_sd1":
-        extra.append(T("土層 1 m", "soil 1 m"))
+        extra.append("soil 1 m")
     if case == "process_thick":
-        extra.append(T("透水係数と有効間隙率を 1/10、土層厚を 10 倍にした 1 層", "single layer with 1/10 the conductivity and porosity and 10 times the depth"))
+        extra.append("single layer with 1/10 the conductivity and porosity and 10 times the depth")
     if case in ("process_l2_d20", "process_l2_d20_sy005"):
-        extra.append(T(f"側方 {KSH['process_k3600']} mm/h + 第 2 層 {case_param(case, 'gw2_depth'):g} m、比湧水量 {case_param(case, 'gw2_sy'):g}",
-                       f"lateral {KSH['process_k3600']} mm/h + layer 2 {case_param(case, 'gw2_depth'):g} m, specific yield {case_param(case, 'gw2_sy'):g}"))
+        extra.append(f"lateral {KSH['process_k3600']} mm/h + layer 2 {case_param(case, 'gw2_depth'):g} m, specific yield {case_param(case, 'gw2_sy'):g}")
     if case == "process_l2":
-        extra.append(T(f"側方 {KSH['process_k3600']} mm/h + 第 2 層", f"lateral {KSH['process_k3600']} mm/h + layer 2"))
+        extra.append(f"lateral {KSH['process_k3600']} mm/h + layer 2")
     if "_r30" in case:
-        extra.append(T(f"雨 {R30_MMH:g} mm/h", f"rain {R30_MMH:g} mm/h"))
+        extra.append(f"rain {R30_MMH:g} mm/h")
     if dif:
-        extra.append(T("拡散波", "diffusion wave"))
-    return base + ("(" + "、".join(extra) + ")" if (extra and not EN) else (" (" + ", ".join(extra) + ")" if extra else ""))
+        extra.append("diffusion wave")
+    return base + (" (" + ", ".join(extra) + ")" if extra else "")
 
 
 def fmt(v, f="%.2f"):
@@ -1369,26 +1368,20 @@ def fmt(v, f="%.2f"):
 
 def tables(ser):
     t, q, ts, fs, lg = ser["t"], ser["q"], ser["ts"], ser["fs"], ser["lg"]
-    print(T("\n## 集水域", "\n## Catchment"))
+    print("\n## Catchment")
     print(f"cells = {NCELL}, area = {AREA / 1e6:.2f} km2, z = {Z[MASK].min():.1f} .. {Z[MASK].max():.1f} m, "
           f"channel cells = {int((RW & MASK).sum())} ({100 * (RW & MASK).sum() / NCELL:.1f} %), capacity = {1000 * CAP:.0f} mm")
     if "slope_median_p10_p90" in INFO:
         sm, s10, s90 = (float(v) for v in INFO["slope_median_p10_p90"].split())
-        print(T(f"最急勾配の中央値 {sm:.2f}({np.degrees(np.arctan(sm)):.0f}°。セルの 8 割が {s10:.2f}〜{s90:.2f})、"
-                f"河道網 {INFO['channel_km']} km(平らな区間 {INFO['channel_flat_percent']} %)、"
-                f"本川 {INFO['main_stem_km']} km(平らな区間 {INFO['main_stem_flat_percent']} %、最長 {INFO['longest_flat_reach_m']} m)、"
-                f"河道マスクのない谷の集水面積は {INFO['largest_area_without_channel_km2']} km2 まで、"
-                f"平らな段の河道セル {int(FLATCH.sum())}(河道セルの {100 * FLATCH.sum() / (RW & MASK).sum():.0f} %)",
-                f"median steepest slope {sm:.2f} ({np.degrees(np.arctan(sm)):.0f} deg; 80 % of the cells within {s10:.2f}-{s90:.2f}), "
-                f"channel network {INFO['channel_km']} km (flat reaches {INFO['channel_flat_percent']} %), "
-                f"main stem {INFO['main_stem_km']} km (flat reaches {INFO['main_stem_flat_percent']} %, longest {INFO['longest_flat_reach_m']} m), "
-                f"valleys without the channel mask up to {INFO['largest_area_without_channel_km2']} km2, "
-                f"channel cells on flat steps {int(FLATCH.sum())} ({100 * FLATCH.sum() / (RW & MASK).sum():.0f} % of the channel cells)"))
+        print(f"median steepest slope {sm:.2f} ({np.degrees(np.arctan(sm)):.0f} deg; 80 % of the cells within {s10:.2f}-{s90:.2f}), "
+              f"channel network {INFO['channel_km']} km (flat reaches {INFO['channel_flat_percent']} %), "
+              f"main stem {INFO['main_stem_km']} km (flat reaches {INFO['main_stem_flat_percent']} %, longest {INFO['longest_flat_reach_m']} m), "
+              f"valleys without the channel mask up to {INFO['largest_area_without_channel_km2']} km2, "
+              f"channel cells on flat steps {int(FLATCH.sum())} ({100 * FLATCH.sum() / (RW & MASK).sum():.0f} % of the channel cells)")
 
     # 過程計算の指標
-    print(T("\n## 過程計算: 雨 1 回ごとの指標(時刻は雨の開始から)", "\n## Process run: per-storm indices (time from the start of each storm)"))
-    print(T("| 雨 | 雨の前の土層の水 (mm) | 雨の前の飽和域 (%) | 流出高が 1 mm/h を超える時刻 (h) | ピーク (mm/h) | ピークの時刻 (h) | 飽和域の最大 (%) | 48 時間の流出高 (mm) | 雨に対する比 (%) |",
-            "| Storm | Soil water before the rain (mm) | Saturated area before the rain (%) | Time when runoff exceeds 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Max. saturated area (%) | Runoff in 48 h (mm) | Ratio to rain (%) |"))
+    print("\n## Process run: per-storm indices (time from the start of each storm)")
+    print("| Storm | Soil water before the rain (mm) | Saturated area before the rain (%) | Time when runoff exceeds 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Max. saturated area (%) | Runoff in 48 h (mm) | Ratio to rain (%) |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for n, (a, b) in enumerate(STORMS):
         e = event(t, q, a)
@@ -1398,17 +1391,15 @@ def tables(ser):
               f"{e['peak']:.2f} | {e['tpeak']:.1f} | {100 * fs[k].max():.1f} | {e['vol']:.1f} | {100 * e['vol'] / p_mm:.0f} |")
 
     # 飽和域に降った雨の割合
-    print(T("\n## 過程計算: 雨の間の流出の内訳(飽和域に降った雨 = 雨 × 飽和域の割合 の積算)",
-            "\n## Process run: split of the runoff (rain on the saturated area = integral of rain × saturated fraction)"))
+    print("\n## Process run: split of the runoff (rain on the saturated area = integral of rain × saturated fraction)")
     for n, (a, b) in enumerate(STORMS):
         tt = np.linspace(a, a + CYCLE, 2881)
         direct = float(np.trapezoid(rain(tt) * np.interp(tt, ts, fs), tt))
         e = event(t, q, a)
-        print(T(f"{n + 1} 回目: 飽和域に降った雨 {direct:.1f} mm、48 時間の流出高 {e['vol']:.1f} mm(飽和域に降った雨はその {100 * direct / e['vol']:.0f} %)",
-                f"storm {n + 1}: rain on the saturated area {direct:.1f} mm, runoff in 48 h {e['vol']:.1f} mm ({100 * direct / e['vol']:.0f} % of it)"))
+        print(f"storm {n + 1}: rain on the saturated area {direct:.1f} mm, runoff in 48 h {e['vol']:.1f} mm ({100 * direct / e['vol']:.0f} % of it)")
 
     # 水収支
-    print(T("\n## 過程計算: 水収支(積算の雨 − 測線の積算流出 − 流域に残る水)", "\n## Process run: water balance (cumulative rain − cumulative runoff at the transect − water left in the catchment)"))
+    print("\n## Process run: water balance (cumulative rain − cumulative runoff at the transect − water left in the catchment)")
     tf = np.linspace(0.0, TEND, 5761)
     pc, rc = cum(tf, rain(tf)), cum(t, q)
     for th in (12.0, 48.0, 60.0, 96.0):
@@ -1417,10 +1408,8 @@ def tables(ser):
         print(f"t = {th:4.0f} h: rain {p_mm:7.2f} mm, runoff {r_mm:7.2f} mm, storage {s_mm:6.1f} mm, residual {p_mm - r_mm - s_mm:+.2f} mm")
 
     # 流域に貯まっている水の内訳
-    print(T("\n## 過程計算: 流域に貯まっている水の内訳(流域平均の水深 mm)",
-            "\n## Process run: where the water in the catchment is (catchment-mean depth, mm)"))
-    print(T("| 時刻 (h) | 流出 (mm/h) | 土層の水 | うち飽和域のセル | 地表の水 | うち河道セル | 合計 |",
-            "| Time (h) | Runoff (mm/h) | Soil water | of which in saturated cells | Surface water | of which on channel cells | Total |"))
+    print("\n## Process run: where the water in the catchment is (catchment-mean depth, mm)")
+    print("| Time (h) | Runoff (mm/h) | Soil water | of which in saturated cells | Surface water | of which on channel cells | Total |")
     print("|---:|---:|---:|---:|---:|---:|---:|")
     ftp = dict((round(tt), k) for k, tt in file_times("process"))
     for th in STORE_TIMES:
@@ -1430,8 +1419,7 @@ def tables(ser):
         surf, surf_ch = 1000 * h[MASK].sum() / NCELL, 1000 * h[RW & MASK].sum() / NCELL
         print(f"| {th} | {np.interp(th, t, q):.2f} | {soil:.1f} | {soil_sat:.1f} | {surf:.1f} | {surf_ch:.1f} | {soil + surf:.1f} |")
 
-    print(T("\n## 過程計算: 1 時間ごとの流出 (mm/h)・飽和域の割合 (%)・土層の水と地表の水 (mm)",
-            "\n## Process run: hourly runoff (mm/h), saturated area (%), soil water and surface water (mm)"))
+    print("\n## Process run: hourly runoff (mm/h), saturated area (%), soil water and surface water (mm)")
     for h0 in (0, 12, 48, 60):
         hh = list(range(h0, h0 + 13))
         print("t (h)     " + " ".join(f"{h:6d}" for h in hh))
@@ -1440,28 +1428,25 @@ def tables(ser):
         print("soil      " + " ".join(f"{1000 * np.interp(h, lg[:, 0], lg[:, 3]):6.1f}" for h in hh))
         print("surface   " + " ".join(f"{1000 * np.interp(h, lg[:, 0], lg[:, 2]):6.1f}" for h in hh))
 
-    print(T("\n## 過程計算: 河道セルの水(流域平均の水深 mm)と、そのうち平らな段の河道セルの水、水深の最大",
-            "\n## Process run: water on channel cells (catchment-mean depth, mm), the part on the channel cells of flat steps, and the maximum depth"))
+    print("\n## Process run: water on channel cells (catchment-mean depth, mm), the part on the channel cells of flat steps, and the maximum depth")
     for th in (8, 12, 48):
         h = bil("process", "H", ftp[th])
         print(f"t = {th:2d} h: channel {1000 * h[RW & MASK].sum() / NCELL:.1f} mm, flat steps {1000 * h[FLATCH].sum() / NCELL:.1f} mm "
               f"(mean depth {h[FLATCH].mean():.2f} m), other channel cells mean depth {h[RW & MASK & ~FLATCH].mean():.2f} m, max depth {h[MASK].max():.2f} m")
 
     # 地形の位置ごとの飽和
-    print(T("\n## 過程計算: 上流の集水面積(落水線)の階級ごとの、飽和したセルの割合 (%)",
-            "\n## Process run: saturated cells (%) by class of upslope area (flow tree)"))
+    print("\n## Process run: saturated cells (%) by class of upslope area (flow tree)")
     hdr = " | ".join(f"{th} h" for th in MAP_TIMES)
-    print(T(f"| 階級 | セルの割合 (%) | {hdr} |", f"| Class | Share of cells (%) | {hdr} |"))
+    print(f"| Class | Share of cells (%) | {hdr} |")
     print("|---|---:|" + "---:|" * 6)
     for lo, hi, lab in ser["classes"]:
         share = 100.0 * (MASK & (ACC >= lo) & (ACC <= hi)).sum() / NCELL
         vals = " | ".join(f"{np.interp(th, ts, ser['fr'][lab]):.0f}" for th in MAP_TIMES)
-        print(f"| {lab} | {share:.0f} | {vals} |")
+        print(f"| {lab[1]} | {share:.0f} | {vals} |")
 
     # 比較の表(過程計算の設定を変えた表と、浸透なし・鉛直浸透のみの表)
     stats = {}
-    head = T("| ケース | 斜面の粗度 | 雨 | 1 mm/h を超える時刻 (h) | ピーク (mm/h) | ピークの時刻 (h) | 雨の 12 時間後の流出高 (mm/h) | 48 時間の流出高 (mm) | 適合度 |",
-             "| Case | Slope roughness | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | Fit |")
+    head = "| Case | Slope roughness | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | Fit |"
     pvar = ["process", "process_n1", "process_dif", "process_k3600", "process_k10000", "process_k100000", "process_sd1", "process_l2"]
     order = pvar + list(SDYN) + ["surface_dif_n03", "surface_dif_n3", "surface_dif_n10", "vertical", "vertical_n3"]
     for case in order:
@@ -1482,18 +1467,15 @@ def tables(ser):
                 print(f"| {kind_label(case)} | {nlabel(CASES[case][2])} | {n + 1} | {fmt(e['onset'], '%.1f')} | {e['peak']:.2f} | {e['tpeak']:.1f} | "
                       f"{e['q24']:.2f} | {e['vol']:.1f} | {('—' if case == 'process' else '%.2f' % e['nse'])} |")
 
-    print(T("\n## 過程計算の設定を 1 つずつ変えた計算(時刻は雨の開始から)",
-            "\n## Process run with one setting changed at a time (time from the start of each storm)"))
-    print(T("| 変えた設定 | 雨 | 1 mm/h を超える時刻 (h) | ピーク (mm/h) | ピークの時刻 (h) | 雨の 12 時間後の流出高 (mm/h) | 48 時間の流出高 (mm) | 飽和域の最大 (%) |",
-            "| Changed setting | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | Max. saturated area (%) |"))
+    print("\n## Process run with one setting changed at a time (time from the start of each storm)")
+    print("| Changed setting | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | Max. saturated area (%) |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|")
-    vlab = {"process": T("基本", "base"), "process_n1": T("斜面の粗度 0.3 → 1", "slope roughness 0.3 → 1"),
-            "process_dif": T("地表の流れを拡散波に", "surface flow as a diffusion wave"),
-            "process_sd1": T("土層厚 0.5 → 1 m", "soil depth 0.5 → 1 m"),
-            "process_l2": T(f"側方飽和透水係数 {KBASE} → {KSH['process_k3600']} mm/h + 第 2 層",
-                            f"lateral conductivity {KBASE} → {KSH['process_k3600']} mm/h + layer 2")}
+    vlab = {"process": "base", "process_n1": "slope roughness 0.3 → 1",
+            "process_dif": "surface flow as a diffusion wave",
+            "process_sd1": "soil depth 0.5 → 1 m",
+            "process_l2": f"lateral conductivity {KBASE} → {KSH['process_k3600']} mm/h + layer 2"}
     for case, kval in KSH.items():
-        vlab[case] = T(f"側方飽和透水係数 {KBASE} → {kval} mm/h", f"lateral conductivity {KBASE} → {kval} mm/h")
+        vlab[case] = f"lateral conductivity {KBASE} → {kval} mm/h"
     for case in pvar:
         if case not in stats:
             continue
@@ -1503,17 +1485,15 @@ def tables(ser):
             k = (tsc >= a - 1e-9) & (tsc <= a + CYCLE + 1e-9)
             print(f"| {vlab[case]} | {n + 1} | {fmt(e['onset'], '%.1f')} | {e['peak']:.2f} | {e['tpeak']:.1f} | {e['q24']:.2f} | "
                   f"{e['vol']:.1f} | {100 * fsc[k].max():.1f} |")
-    print(T("\n## 浸透なし・鉛直浸透のみと過程計算(時刻は雨の開始から。適合度は過程計算に対する Nash–Sutcliffe 係数)",
-            "\n## No infiltration and vertical infiltration only versus the process run (time from the start of each storm; fit = Nash–Sutcliffe efficiency against the process run)"))
+    print("\n## No infiltration and vertical infiltration only versus the process run (time from the start of each storm; fit = Nash–Sutcliffe efficiency against the process run)")
     print(head)
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     rows(["process"] + list(SDYN) + ["surface_dif_n03", "surface_dif_n3", "surface_dif_n10", "vertical", "vertical_n3"])
 
     # 過程計算の条件を変えたとき、どの粗度の「浸透なし」が最も近いか
-    print(T("\n## 過程計算の条件ごとの、浸透なし(力学波)の適合度(1 回目 / 2 回目の雨)",
-            "\n## Fit of the no-infiltration runs (dynamic wave) to each variant of the process run (storm 1 / storm 2)"))
+    print("\n## Fit of the no-infiltration runs (dynamic wave) to each variant of the process run (storm 1 / storm 2)")
     sdyn = [c for c in SDYN if have(c)]
-    print(T("| 過程計算の条件 | ", "| Process-run variant | ") + " | ".join(f"n = {nlabel(CASES[c][2])}" for c in sdyn) + " |")
+    print("| Process-run variant | " + " | ".join(f"n = {nlabel(CASES[c][2])}" for c in sdyn) + " |")
     print("|---|" + "---:|" * len(sdyn))
     for ref in ("process", "process_n1", "process_k3600", "process_k10000", "process_k100000", "process_sd1", "process_l2"):
         if not have(ref):
@@ -1523,11 +1503,11 @@ def tables(ser):
         for c in sdyn:
             tc, qc = hydro(c)
             cells.append(" / ".join("%.2f" % nse(tc, qc, qr, a) for a, b in STORMS))
-        lab = {"process": T(f"基本(土層 0.5 m、側方 {KBASE} mm/h、斜面の粗度 0.3)", f"base (soil 0.5 m, lateral {KBASE} mm/h, slope roughness 0.3)"),
-               "process_n1": T("斜面の粗度 1", "slope roughness 1"),
-               "process_sd1": T("土層 1 m", "soil 1 m"),
-               "process_l2": T(f"側方 {KSH['process_k3600']} mm/h + 第 2 層", f"lateral {KSH['process_k3600']} mm/h + layer 2")}.get(ref) \
-            or T(f"側方 {KSH[ref]} mm/h", f"lateral {KSH[ref]} mm/h")
+        lab = {"process": f"base (soil 0.5 m, lateral {KBASE} mm/h, slope roughness 0.3)",
+               "process_n1": "slope roughness 1",
+               "process_sd1": "soil 1 m",
+               "process_l2": f"lateral {KSH['process_k3600']} mm/h + layer 2"}.get(ref) \
+            or f"lateral {KSH[ref]} mm/h"
         print(f"| {lab} | " + " | ".join(cells) + " |")
 
     # 側方の透水係数と、最も近い粗度
@@ -1535,10 +1515,8 @@ def tables(ser):
     s0 = None                                             # 粗度 0.3 の浸透なしの、雨の終わりの斜面の水深 (mm)
     if have("surface"):
         s0 = 1000 * bil("surface", "H", dict((round(tt), k) for k, tt in file_times("surface"))[12])[slope].mean()
-    print(T("\n## 側方の透水係数と等価粗度(過程計算に最も近い浸透なしの粗度。到達時刻は 1 回目 / 2 回目の雨、— は雨の間に達しない)",
-            "\n## Lateral conductivity and the equivalent roughness (the no-infiltration roughness closest to each process run; times for storm 1 / storm 2, — = not reached during the rain)"))
-    print(T("| 側方飽和透水係数 (mm/h) | 飽和域の最大 (%) | 雨の終わりに斜面にある水 (mm) | 同じ水を地表に貯める粗度 | 流出が雨の 90 % に達する時刻 (h) | 最も近い粗度(適合度): 1 回目の雨 | 2 回目の雨 |",
-            "| Lateral conductivity (mm/h) | Max. saturated area (%) | Water on the slopes at the end of the rain (mm) | Roughness that stores the same water on the surface | Time when runoff reaches 90 % of the rain (h) | Closest roughness (fit): storm 1 | storm 2 |"))
+    print("\n## Lateral conductivity and the equivalent roughness (the no-infiltration roughness closest to each process run; times for storm 1 / storm 2, — = not reached during the rain)")
+    print("| Lateral conductivity (mm/h) | Max. saturated area (%) | Water on the slopes at the end of the rain (mm) | Roughness that stores the same water on the surface | Time when runoff reaches 90 % of the rain (h) | Closest roughness (fit): storm 1 | storm 2 |")
     print("|---:|---:|---:|---:|---:|---:|---:|")
     for ref, kval in KREFS + [("process_l2", None)]:
         if not have(ref):
@@ -1550,64 +1528,56 @@ def tables(ser):
         neq = "—" if s0 is None else "%.1f" % (CASES["surface"][2] * (store / s0) ** (5.0 / 3.0))
         t90 = " / ".join(fmt(reach(tr, qr, st, 0.9), "%.1f") for st in STORMS)
         best = " | ".join(("—" if c is None else f"{nlabel(CASES[c][2])} ({fit:.2f})") for fit, c in best_roughness(ref))
-        klab = (T(f"{KSH['process_k3600']} + 第 2 層", f"{KSH['process_k3600']} + layer 2") if kval is None
-                else f"{kval}{T('(基本)', ' (base)') if ref == 'process' else ''}")
+        klab = (f"{KSH['process_k3600']} + layer 2" if kval is None
+                else f"{kval}{' (base)' if ref == 'process' else ''}")
         print(f"| {klab} | {100 * fsc.max():.1f} | {store:.1f} | {neq} | {t90} | {best} |")
 
     # 遅れの内訳(斜面の段と河道の段)
-    print(T("\n## 雨から出口までの遅れの内訳(2 回目の雨。雨と流出の重心の差を、河道セルへの流入を境に分ける)",
-            "\n## Split of the lag from rain to the outlet (storm 2; the difference of the centroids, split at the inflow to the channel cells)"))
-    print(T("| 計算 | 斜面の段 (h) | 河道の段 (h) | 合計 (h) | 雨の終わりに斜面にある水 (mm) | 斜面の段が同じになる粗度 |",
-            "| Run | Slope stage (h) | Channel stage (h) | Total (h) | Water on the slopes at the end of the rain (mm) | Roughness with the same slope stage |"))
+    print("\n## Split of the lag from rain to the outlet (storm 2; the difference of the centroids, split at the inflow to the channel cells)")
+    print("| Run | Slope stage (h) | Channel stage (h) | Total (h) | Water on the slopes at the end of the rain (mm) | Roughness with the same slope stage |")
     print("|---|---:|---:|---:|---:|---:|")
     slag = [c for c in sdyn if CASES[c][2] <= 10.0]         # 粗度 30 は 48 時間で出きらないので除く
     for c in slag:
         a1, a2, st = stages(c)
-        print(f"| {T('浸透なし', 'no infiltration')} n = {nlabel(CASES[c][2])} | {a1:.1f} | {a2:.1f} | {a1 + a2:.1f} | {st:.1f} | — |")
+        print(f"| no infiltration n = {nlabel(CASES[c][2])} | {a1:.1f} | {a2:.1f} | {a1 + a2:.1f} | {st:.1f} | — |")
     for ref, kval in KREFS + [("process_l2", None)]:
         if not have(ref):
             continue
         a1, a2, st = stages(ref)
-        klab = (T(f"側方 {KSH['process_k3600']} mm/h + 第 2 層", f"lateral {KSH['process_k3600']} mm/h + layer 2") if kval is None
-                else T(f"側方 {kval} mm/h{'(基本)' if ref == 'process' else ''}", f"lateral {kval} mm/h{' (base)' if ref == 'process' else ''}"))
-        print(f"| {T('過程計算', 'process run')} {klab} | {a1:.1f} | {a2:.1f} | {a1 + a2:.1f} | {st:.1f} | {fmt(same_lag_roughness(a1, slag), '%.1f')} |")
+        klab = (f"lateral {KSH['process_k3600']} mm/h + layer 2" if kval is None
+                else f"lateral {kval} mm/h{' (base)' if ref == 'process' else ''}")
+        print(f"| process run {klab} | {a1:.1f} | {a2:.1f} | {a1 + a2:.1f} | {st:.1f} | {fmt(same_lag_roughness(a1, slag), '%.1f')} |")
     lags = [stages(c)[0] for c in slag]
     ns = [CASES[c][2] for c in slag]
     if len(slag) >= 2:
         ex = [np.log(lags[i + 1] / lags[i]) / np.log(ns[i + 1] / ns[i]) for i in range(len(ns) - 1)]
-        print(T(f"浸透なしの斜面の段の遅れは、粗度のほぼ {min(ex):.2f}〜{max(ex):.2f} 乗",
-                f"the slope-stage lag of the no-infiltration runs grows as roughness to the power {min(ex):.2f}-{max(ex):.2f}"))
+        print(f"the slope-stage lag of the no-infiltration runs grows as roughness to the power {min(ex):.2f}-{max(ex):.2f}")
 
     # 浸透なし: 雨と釣り合うまでの時刻と、斜面の水深(マニングの等流なら粗度の 0.6 乗に比例)
     if sdyn:
-        print(T("\n## 浸透なし(力学波): 流出が雨の強さに達する時刻と、雨の終わりの斜面の水深(1 回目の雨。— は雨の間に達しない)",
-                "\n## No infiltration (dynamic wave): time for the runoff to reach the rain rate, and depth on the slopes at the end of the rain (storm 1; — = not reached during the rain)"))
-        print(T("| 斜面の粗度 | ", "| Slope roughness | ") + " | ".join(nlabel(CASES[c][2]) for c in sdyn) + " |")
+        print("\n## No infiltration (dynamic wave): time for the runoff to reach the rain rate, and depth on the slopes at the end of the rain (storm 1; — = not reached during the rain)")
+        print("| Slope roughness | " + " | ".join(nlabel(CASES[c][2]) for c in sdyn) + " |")
         print("|---|" + "---:|" * len(sdyn))
         hy = {c: hydro(c) for c in sdyn}
         d12 = {c: 1000 * bil(c, "H", dict((round(tt), k) for k, tt in file_times(c))[12])[slope].mean() for c in sdyn}
-        print(T("| 雨の 50 % に達する時刻 (h) | ", "| Time to reach 50 % of the rain (h) | ")
+        print("| Time to reach 50 % of the rain (h) | "
               + " | ".join(fmt(reach(*hy[c], STORMS[0], 0.5), "%.1f") for c in sdyn) + " |")
-        print(T("| 雨の 90 % に達する時刻 (h) | ", "| Time to reach 90 % of the rain (h) | ")
+        print("| Time to reach 90 % of the rain (h) | "
               + " | ".join(fmt(reach(*hy[c], STORMS[0], 0.9), "%.1f") for c in sdyn) + " |")
-        print(T("| 12 h の斜面の水深の平均 (mm) | ", "| Mean depth on the slopes at 12 h (mm) | ")
+        print("| Mean depth on the slopes at 12 h (mm) | "
               + " | ".join(f"{d12[c]:.1f}" for c in sdyn) + " |")
         if s0 is not None:
-            print(T("| 粗度 0.3 の水深 × (n / 0.3)^0.6 (mm) | ", "| Depth for roughness 0.3 × (n / 0.3)^0.6 (mm) | ")
+            print("| Depth for roughness 0.3 × (n / 0.3)^0.6 (mm) | "
                   + " | ".join(f"{s0 * (CASES[c][2] / CASES['surface'][2]) ** 0.6:.1f}" for c in sdyn) + " |")
     kf = lambda rmm: 290.0 * (AREA / 1e6) ** 0.22 * rmm ** -0.35 / 60.0
-    print(T(f"\n角屋・福島の洪水到達時間 tp = 290 A^0.22 re^-0.35 (分): A = {AREA / 1e6:.1f} km2、re = {RAIN_MMH:g} mm/h で {kf(RAIN_MMH):.1f} 時間、"
-            f"re = {R30_MMH:g} mm/h で {kf(R30_MMH):.1f} 時間",
-            f"\nFlood concentration time of Kadoya & Fukushima, tp = 290 A^0.22 re^-0.35 (min): {kf(RAIN_MMH):.1f} h for A = {AREA / 1e6:.1f} km2 "
-            f"and re = {RAIN_MMH:g} mm/h, {kf(R30_MMH):.1f} h for re = {R30_MMH:g} mm/h"))
+    print(f"\nFlood concentration time of Kadoya & Fukushima, tp = 290 A^0.22 re^-0.35 (min): {kf(RAIN_MMH):.1f} h for A = {AREA / 1e6:.1f} km2 "
+          f"and re = {RAIN_MMH:g} mm/h, {kf(R30_MMH):.1f} h for re = {R30_MMH:g} mm/h")
 
     # 雨の強さ(基本の雨と強い雨。粗度は両方にある 0.3・1・3 で比べる)
     if have(R30_PROCESS):
         common = {RAIN_MMH: [c for c in ("surface", "surface_n1", "surface_n3") if have(c)], R30_MMH: [c for c in R30_SDYN if have(c)]}
-        print(T("\n## 雨の強さと過程計算(時刻は雨の開始から、1 回目 / 2 回目の雨。同じ遅れになる粗度は 0.3・1・3 の遅れから内挿)",
-                "\n## Rain intensity and the process run (times from the start of each storm, storm 1 / storm 2; the roughness with the same lag is interpolated from the lags for 0.3, 1 and 3)"))
-        print(T("| 雨 (mm/h) | 飽和域の最大 (%) | 雨の 10 % に達する時刻 (h) | 50 % (h) | 90 % (h) | 48 時間の流出高 ÷ 雨 (%) | 12 h の土層の水 (mm) | 斜面の段の遅れ (h) | 同じ遅れになる粗度 | 洪水到達時間の式 (h) |",
-                "| Rain (mm/h) | Max. saturated area (%) | Time to reach 10 % of the rain (h) | 50 % (h) | 90 % (h) | Runoff in 48 h / rain (%) | Soil water at 12 h (mm) | Slope-stage lag (h) | Roughness with the same lag | Concentration-time formula (h) |"))
+        print("\n## Rain intensity and the process run (times from the start of each storm, storm 1 / storm 2; the roughness with the same lag is interpolated from the lags for 0.3, 1 and 3)")
+        print("| Rain (mm/h) | Max. saturated area (%) | Time to reach 10 % of the rain (h) | 50 % (h) | 90 % (h) | Runoff in 48 h / rain (%) | Soil water at 12 h (mm) | Slope-stage lag (h) | Roughness with the same lag | Concentration-time formula (h) |")
         print("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for rmm, ref in ((RAIN_MMH, "process"), (R30_MMH, R30_PROCESS)):
             tr, qr = hydro(ref)
@@ -1618,10 +1588,8 @@ def tables(ser):
             a1, a2, st = stages(ref)
             print(f"| {rmm:g} | {100 * fsc.max():.1f} | {rr(0.1)} | {rr(0.5)} | {rr(0.9)} | {vol} | {1000 * bil(ref, 'Hg', ftr[12])[MASK].mean():.1f} | "
                   f"{a1:.1f} | {fmt(same_lag_roughness(a1, common[rmm]), '%.1f')} | {kf(rmm):.1f} |")
-        print(T("\n## 雨の強さと浸透なし(1 回目 / 2 回目の雨の適合度は、同じ雨の過程計算に対するもの)",
-                "\n## Rain intensity and the no-infiltration runs (fits for storm 1 / storm 2 are against the process run under the same rain)"))
-        print(T("| 雨 (mm/h) | 斜面の粗度 | 雨の 50 % に達する時刻 (h) | 90 % (h) | 12 h の斜面の水深の平均 (mm) | 斜面の段の遅れ (h) | 河道の段の遅れ (h) | 適合度 |",
-                "| Rain (mm/h) | Slope roughness | Time to reach 50 % of the rain (h) | 90 % (h) | Mean depth on the slopes at 12 h (mm) | Slope-stage lag (h) | Channel-stage lag (h) | Fit |"))
+        print("\n## Rain intensity and the no-infiltration runs (fits for storm 1 / storm 2 are against the process run under the same rain)")
+        print("| Rain (mm/h) | Slope roughness | Time to reach 50 % of the rain (h) | 90 % (h) | Mean depth on the slopes at 12 h (mm) | Slope-stage lag (h) | Channel-stage lag (h) | Fit |")
         print("|---:|---:|---:|---:|---:|---:|---:|---:|")
         for rmm, ref in ((RAIN_MMH, "process"), (R30_MMH, R30_PROCESS)):
             tr, qr = hydro(ref)
@@ -1633,17 +1601,14 @@ def tables(ser):
                       f"{d12:.1f} | {a1:.1f} | {a2:.1f} | " + " / ".join("%.2f" % nse(tc, qc, qr, a) for a, b in STORMS) + " |")
         a1, a2, st = stages(R30_PROCESS)
         b1, b2, sb = stages("process")
-        print(T(f"過程計算の河道の段の遅れ: 雨 {RAIN_MMH:g} mm/h で {b2:.1f} 時間、{R30_MMH:g} mm/h で {a2:.1f} 時間。雨の終わりに斜面にある水: {sb:.1f} mm と {st:.1f} mm",
-                f"channel-stage lag of the process run: {b2:.1f} h under {RAIN_MMH:g} mm/h, {a2:.1f} h under {R30_MMH:g} mm/h; water on the slopes at the end of the rain: {sb:.1f} mm and {st:.1f} mm"))
+        print(f"channel-stage lag of the process run: {b2:.1f} h under {RAIN_MMH:g} mm/h, {a2:.1f} h under {R30_MMH:g} mm/h; water on the slopes at the end of the rain: {sb:.1f} mm and {st:.1f} mm")
 
     # 第 2 層を置いた計算: 土層と第 2 層の満ちたセルの割合と、貯まっている水
     if have("process_l2"):
         cap2 = param_value("param.txt", "gw2_depth") * param_value("param.txt", "gw2_sy")
         ft2 = dict((round(tt), k) for k, tt in file_times("process_l2"))
-        print(T("\n## 第 2 層を置いた計算(process_l2): 満ちたセルの割合 (%) と、流域平均の水 (mm)",
-                "\n## Run with layer 2 (process_l2): share of full cells (%) and catchment-mean water (mm)"))
-        print(T("| 時刻 (h) | 流出 (mm/h) | 第 2 層が満ちたセル | 土層が満ちたセル(飽和域) | 第 2 層の水 | 土層の水 | 地表の水 |",
-                "| Time (h) | Runoff (mm/h) | Cells with layer 2 full | Cells with the soil full (saturated area) | Water in layer 2 | Soil water | Surface water |"))
+        print("\n## Run with layer 2 (process_l2): share of full cells (%) and catchment-mean water (mm)")
+        print("| Time (h) | Runoff (mm/h) | Cells with layer 2 full | Cells with the soil full (saturated area) | Water in layer 2 | Soil water | Surface water |")
         print("|---:|---:|---:|---:|---:|---:|---:|")
         t2, q2 = hydro("process_l2")
         for th in (2, 3, 4, 6, 12, 24, 48):
@@ -1655,18 +1620,17 @@ def tables(ser):
     if all(have_vz(c) for c in VZ):
         depths = sorted(vz_column("vz")[1])
         refs = {"vz": "process", "vz_r30": R30_PROCESS}
-        print(T("\n## VZ 流出の土壌柱(make vz): 排水の、雨からの遅れ(2 回目の雨の 48 時間の重心の差)と、同じ遅れになる浸透なしの粗度",
-                "\n## Soil column of VZ runoff (make vz): lag of the drainage behind the rain (difference of the centroids over the 48 h of the "
-                "second storm) and the no-infiltration roughness with the same lag"))
-        print("| " + T("計算", "Run") + " | " + " | ".join(
-            T(f"雨 {r:g} mm/h: 遅れ (h) | 同じ遅れになる粗度", f"Rain {r:g} mm/h: lag (h) | Roughness with the same lag") for d, r in VZ.values()) + " |")
+        print("\n## Soil column of VZ runoff (make vz): lag of the drainage behind the rain (difference of the centroids over the 48 h of the "
+              "second storm) and the no-infiltration roughness with the same lag")
+        print("| " + "Run" + " | " + " | ".join(
+            f"Rain {r:g} mm/h: lag (h) | Roughness with the same lag" for d, r in VZ.values()) + " |")
         print("|---|" + "---:|---:|" * len(VZ))
         for dep in depths:
             cells = []
             for c, (d, r) in VZ.items():
                 lag = vz_lag(c, dep)
                 cells += [f"{lag:.1f}", fmt(same_lag_roughness(lag, lag_cands(r)), "%.1f")]
-            print(f"| {T(f'VZ の土壌柱: 深さ {dep:g} m の排水', f'VZ soil column: drainage at {dep:g} m')} | " + " | ".join(cells) + " |")
+            print(f"| VZ soil column: drainage at {dep:g} m | " + " | ".join(cells) + " |")
         cells = []
         for c, (d, r) in VZ.items():
             if have(refs[c]):
@@ -1675,28 +1639,26 @@ def tables(ser):
             else:
                 cells += ["—", "—"]
         sd = param_value("param.txt", "sd0")
-        print(f"| {T(f'過程計算(土層 {sd:g} m): 斜面の段', f'process run ({sd:g} m soil): slope stage')} | " + " | ".join(cells) + " |")
-        print(T("柱の排水が 1 mm/h を超える時刻 / 雨の 90 % に達する時刻(雨の開始から。h): ",
-                "time for the column drainage to exceed 1 mm/h / to reach 90 % of the rain (from the start of the storm, h): "))
+        print(f"| process run ({sd:g} m soil): slope stage | " + " | ".join(cells) + " |")
+        print("time for the column drainage to exceed 1 mm/h / to reach 90 % of the rain (from the start of the storm, h): ")
         for c, (d, r) in VZ.items():
             for dep in depths:
-                print(f"  {T('雨', 'rain')} {r:g} mm/h, {dep:g} m: " + ", ".join(
-                    f"{T('雨', 'storm')} {n + 1}: {fmt(vz_reach(c, dep, n, 1.0), '%.1f')} / {fmt(vz_reach(c, dep, n, 0.9 * r), '%.1f')}" for n in range(len(STORMS))))
+                print(f"  rain {r:g} mm/h, {dep:g} m: " + ", ".join(
+                    f"storm {n + 1}: {fmt(vz_reach(c, dep, n, 1.0), '%.1f')} / {fmt(vz_reach(c, dep, n, 0.9 * r), '%.1f')}" for n in range(len(STORMS))))
         (ca, (da, ra)), (cb, (db, rb)) = list(VZ.items())
-        print(T("雨を強くしたときの遅れの比: ", "ratio of the lags under the heavier rain: ") + ", ".join(
+        print("ratio of the lags under the heavier rain: " + ", ".join(
             f"{dep:g} m {vz_lag(cb, dep) / vz_lag(ca, dep):.2f}" for dep in depths)
-            + (T("、過程計算の斜面の段 ", ", slope stage of the process run ") + f"{stages(R30_PROCESS)[0] / stages('process')[0]:.2f}"
+            + (", slope stage of the process run " + f"{stages(R30_PROCESS)[0] / stages('process')[0]:.2f}"
                if have("process") and have(R30_PROCESS) else ""))
         t0 = int(np.floor(STORMS[1][0]))
         for c, (d, r) in VZ.items():
             if have(refs[c]):
                 th, inflow = channel_inflow(refs[c])[:2]
-                print(T(f"過程計算の河道セルへの流入(雨 {r:g} mm/h。2 回目の雨の 1〜8 時間目の各 1 時間。mm/h): ",
-                        f"inflow to the channel cells of the process run (rain {r:g} mm/h; each of hours 1 to 8 of the second storm, mm/h): ")
+                print(f"inflow to the channel cells of the process run (rain {r:g} mm/h; each of hours 1 to 8 of the second storm, mm/h): "
                       + ", ".join(f"{v:.1f}" for v in inflow[t0:t0 + 8]))
         tz, qz = vz_column("vz")
         dref = sd if sd in qz else depths[0]
-        print(T("柱の排水(雨 ", "column drainage (rain ") + f"{RAIN_MMH:g} mm/h, {dref:g} m): " + ", ".join(
+        print("column drainage (rain " + f"{RAIN_MMH:g} mm/h, {dref:g} m): " + ", ".join(
             f"{th:g} h {np.interp(th, 0.5 * (tz[1:] + tz[:-1]), qz[dref]):.2f}" for th in (12, 14, 24, 48)) + " mm/h")
 
     # 貯留関数法のタンク(流域を 1 つのタンクとみなした流出)
@@ -1739,131 +1701,116 @@ def tables(ser):
             return vz_lag(vzc[c], sd), vz_reach(vzc[c], sd, 1, 1.0), vz_reach(vzc[c], sd, 1, 0.9 * r)
 
         ff = lambda v: "—" if v is None else " / ".join("%.2f" % x for x in v)
-        print(T("\n## 貯留関数法のタンク(make sfm): 流出の、雨からの遅れ(2 回目の雨の 48 時間の重心の差)、立ち上がり(2 回目の雨)、"
-                "適合度(1 回目 / 2 回目の雨。タンク 1・2 は過程計算の出口の流出、タンク 3 は VZ の土壌柱の排水に対して)",
-                "\n## Tanks of the storage function method (make sfm): lag of the runoff behind the rain (difference of the centroids over the 48 h of "
-                "the second storm), rise (second storm) and fit (storm 1 / storm 2; tanks 1 and 2 against the outlet runoff of the process run, "
-                "tank 3 against the drainage of the VZ soil column)"))
-        print(T(f"| 計算 | K | P | 遅れ時間 (h) | 雨 {ra:g} mm/h: 遅れ (h) | 1 mm/h を超える時刻 (h) | 雨の 90 % に達する時刻 (h) | 適合度 | 雨 {rb:g} mm/h: 遅れ (h) | 適合度 | 遅れの比 |",
-                f"| Run | K | P | Lag time (h) | Rain {ra:g} mm/h: lag (h) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Fit | Rain {rb:g} mm/h: lag (h) | Fit | Ratio of the lags |"))
+        print("\n## Tanks of the storage function method (make sfm): lag of the runoff behind the rain (difference of the centroids over the 48 h of "
+              "the second storm), rise (second storm) and fit (storm 1 / storm 2; tanks 1 and 2 against the outlet runoff of the process run, "
+              "tank 3 against the drainage of the VZ soil column)")
+        print(f"| Run | K | P | Lag time (h) | Rain {ra:g} mm/h: lag (h) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Fit | Rain {rb:g} mm/h: lag (h) | Fit | Ratio of the lags |")
         print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
-        how = {1: T("過程計算と同じ貯留", "same storage as the process run"), 2: T("過程計算の 2 つの状態", "two states of the process run"),
-               3: T("VZ の土壌柱の逓減", "recession of the VZ soil column"),
-               4: T("同じ貯留を、遅れ時間とタンクに分ける", "same storage, split between the lag time and the tank")}
+        how = {1: "same storage as the process run", 2: "two states of the process run",
+               3: "recession of the VZ soil column",
+               4: "same storage, split between the lag time and the tank"}
         for kind in "PV":
             for z, (kk, pp, tl) in prm.items():
                 if SFM_VS.get(z) != kind:
                     continue
                 la, oa, ta, fa = tank_row(z, ca)
                 lb, ob, tb, fb = tank_row(z, cb)
-                print(f"| {T(f'タンク {z}({how.get(z, chr(8212))})', f'tank {z} ({how.get(z, chr(8212))})')} | {kk:g} | {pp:g} | {tl:g} | {la:.1f} | {fmt(oa, '%.1f')} | "
+                print(f"| tank {z} ({how.get(z, chr(8212))}) | {kk:g} | {pp:g} | {tl:g} | {la:.1f} | {fmt(oa, '%.1f')} | "
                       f"{fmt(ta, '%.1f')} | {ff(fa)} | {lb:.1f} | {ff(fb)} | {lb / la:.2f} |")
             ra_, rb_ = ref_row(kind, ca), ref_row(kind, cb)
-            name = (T("過程計算: 出口の流出", "process run: runoff at the outlet") if kind == "P"
-                    else T(f"VZ の土壌柱: 深さ {sd:g} m の排水", f"VZ soil column: drainage at {sd:g} m"))
+            name = ("process run: runoff at the outlet" if kind == "P"
+                    else f"VZ soil column: drainage at {sd:g} m")
             if ra_ and rb_:
                 print(f"| {name} | — | — | — | {ra_[0]:.1f} | {fmt(ra_[1], '%.1f')} | {fmt(ra_[2], '%.1f')} | — | {rb_[0]:.1f} | — | {rb_[0] / ra_[0]:.2f} |")
         # K と P の根拠(結果から求め直した値)と、設定の値
-        print(T("タンクの K と P(結果から求め直した値。括弧は param_sfm.txt の設定):", "K and P of the tanks (recomputed from the results; settings of param_sfm.txt in parentheses):"))
+        print("K and P of the tanks (recomputed from the results; settings of param_sfm.txt in parentheses):")
         if have("process"):
             (sa, qa), (sb, qb) = process_states()
             pb = np.log(sa / sb) / np.log(qa / qb)
-            print(T(f"  過程計算: 雨と釣り合ったとき 貯留 {sa:.1f} mm・流出 {qa:.2f} mm/h、2 回目の雨の直前 {sb:.1f} mm・{qb:.3f} mm/h",
-                    f"  process run: {sa:.1f} mm and {qa:.2f} mm/h in balance with the rain, {sb:.1f} mm and {qb:.3f} mm/h just before the second storm"))
-            print(f"  {T('タンク', 'tank')} 1: K = {sa:.1f} / {qa:.2f}^{P_DEFAULT:g} = {sa / qa ** P_DEFAULT:.2f}" + (f" ({prm[1][0]:g}, P {prm[1][1]:g})" if 1 in prm else ""))
-            print(f"  {T('タンク', 'tank')} 2: P = {pb:.3f}, K = {sa / qa ** pb:.2f}" + (f" ({prm[2][0]:g}, P {prm[2][1]:g})" if 2 in prm else ""))
+            print(f"  process run: {sa:.1f} mm and {qa:.2f} mm/h in balance with the rain, {sb:.1f} mm and {qb:.3f} mm/h just before the second storm")
+            print(f"  tank 1: K = {sa:.1f} / {qa:.2f}^{P_DEFAULT:g} = {sa / qa ** P_DEFAULT:.2f}" + (f" ({prm[1][0]:g}, P {prm[1][1]:g})" if 1 in prm else ""))
+            print(f"  tank 2: P = {pb:.3f}, K = {sa / qa ** pb:.2f}" + (f" ({prm[2][0]:g}, P {prm[2][1]:g})" if 2 in prm else ""))
             if 4 in prm:
                 ch = stages("process")[1]
                 chb = stages(R30_PROCESS)[1] if have(R30_PROCESS) else np.nan
                 tl4 = prm[4][2]
-                print(T(f"  タンク 4: 遅れ時間 = 過程計算の河道の段の遅れ {ch:.2f} 時間(雨 {rb:g} mm/h の過程計算では {fmt(chb, '%.2f')} 時間)、"
-                        f"K = ({sa:.1f} − {qa:.2f} × {tl4:g}) / {qa:.2f}^{prm[4][1]:g} = {(sa - qa * tl4) / qa ** prm[4][1]:.2f} ({prm[4][0]:g}, P {prm[4][1]:g}, {tl4:g} h)",
-                        f"  tank 4: lag time = channel-stage lag of the process run, {ch:.2f} h ({fmt(chb, '%.2f')} h in the process run under {rb:g} mm/h), "
-                        f"K = ({sa:.1f} - {qa:.2f} x {tl4:g}) / {qa:.2f}^{prm[4][1]:g} = {(sa - qa * tl4) / qa ** prm[4][1]:.2f} ({prm[4][0]:g}, P {prm[4][1]:g}, {tl4:g} h)"))
+                print(f"  tank 4: lag time = channel-stage lag of the process run, {ch:.2f} h ({fmt(chb, '%.2f')} h in the process run under {rb:g} mm/h), "
+                      f"K = ({sa:.1f} - {qa:.2f} x {tl4:g}) / {qa:.2f}^{prm[4][1]:g} = {(sa - qa * tl4) / qa ** prm[4][1]:.2f} ({prm[4][0]:g}, P {prm[4][1]:g}, {tl4:g} h)")
         if have_vz("vz"):
             for dep in sorted(vz_column("vz")[1]):
                 kf, pf, dev = vz_storage_fit(dep)
-                print(f"  {T('VZ の土壌柱', 'VZ soil column')} {dep:g} m: S = {kf:.2f} q^{pf:.4f} ({T('ln S のずれの最大', 'largest deviation of ln S')} {dev:.3f})"
-                      + (f"  -> {T('タンク', 'tank')} 3 ({prm[3][0]:g}, P {prm[3][1]:g})" if dep == sd and 3 in prm else ""))
-        print(T(f"雨を {rb / ra:g} 倍にしたときの、雨と釣り合った貯留 ÷ 雨 の比 {rb / ra:g}^(P − 1): ", f"ratio of (storage in balance) / rain when the rain is {rb / ra:g} times, {rb / ra:g}^(P - 1): ")
+                print(f"  VZ soil column {dep:g} m: S = {kf:.2f} q^{pf:.4f} (largest deviation of ln S {dev:.3f})"
+                      + (f"  -> tank 3 ({prm[3][0]:g}, P {prm[3][1]:g})" if dep == sd and 3 in prm else ""))
+        print(f"ratio of (storage in balance) / rain when the rain is {rb / ra:g} times, {rb / ra:g}^(P - 1): "
               + ", ".join(f"P = {pp:g}: {(rb / ra) ** (pp - 1):.2f}" for pp in sorted({v[1] for v in prm.values()}, reverse=True)))
         pairs = [(a, b) for a, b in zip(("surface", "surface_n1", "surface_n3"), R30_SDYN) if have(a) and have(b)]
         if pairs:
-            print(T("浸透なしの斜面の段の遅れの比(同じ粗度の、強い雨 ÷ 基本の雨): ", "ratio of the slope-stage lags of the no-infiltration runs (heavier rain / base rain, same roughness): ")
+            print("ratio of the slope-stage lags of the no-infiltration runs (heavier rain / base rain, same roughness): "
                   + ", ".join(f"n = {nlabel(CASES[a][2])}: {stages(b)[0] / stages(a)[0]:.2f}" for a, b in pairs)
-                  + (T("; 過程計算の斜面の段: ", "; slope stage of the process run: ") + f"{stages(R30_PROCESS)[0] / stages('process')[0]:.2f}"
+                  + ("; slope stage of the process run: " + f"{stages(R30_PROCESS)[0] / stages('process')[0]:.2f}"
                      if have("process") and have(R30_PROCESS) else ""))
         # 流出を平らにする度合い: runoff buffering potential R_BP = dS/dq(q = 雨の強さ。Tani 2008)。貯留関数では
         # K·P·q^(P−1)。雨と釣り合った 貯留 ÷ 雨(= K·q^(P−1))の P 倍
-        print(T("\n## runoff buffering potential R_BP = dS/dq(q = 雨の強さ。Tani 2008。貯留関数では K·P·q^(P−1))と、雨と釣り合った 貯留 ÷ 雨",
-                "\n## Runoff buffering potential R_BP = dS/dq (q = rain intensity; Tani 2008; K·P·q^(P-1) for a storage function) and storage / rain in balance"))
-        print(T(f"| 計算 | K | P | 貯留 ÷ 雨 (h): 雨 {ra:g} mm/h | R_BP (h): 雨 {ra:g} mm/h | 雨 {rb:g} mm/h |",
-                f"| Run | K | P | Storage / rain (h): rain {ra:g} mm/h | R_BP (h): rain {ra:g} mm/h | rain {rb:g} mm/h |"))
+        print("\n## Runoff buffering potential R_BP = dS/dq (q = rain intensity; Tani 2008; K·P·q^(P-1) for a storage function) and storage / rain in balance")
+        print(f"| Run | K | P | Storage / rain (h): rain {ra:g} mm/h | R_BP (h): rain {ra:g} mm/h | rain {rb:g} mm/h |")
         print("|---|---:|---:|---:|---:|---:|")
-        rbp_rows = [(T(f"タンク {z}", f"tank {z}") + (T(f"(遅れ時間 {tl:g} 時間を除くタンクの部分)", f" (the tank part, without the lag time of {tl:g} h)") if tl > 0 else ""),
+        rbp_rows = [(f"tank {z}" + (f" (the tank part, without the lag time of {tl:g} h)" if tl > 0 else ""),
                      kk, pp) for z, (kk, pp, tl) in prm.items()]
         if have_vz("vz") and sd in vz_column("vz")[1]:
             kf, pf, dev = vz_storage_fit(sd)
-            rbp_rows.append((T(f"VZ の土壌柱: 深さ {sd:g} m(逓減の当てはめ)", f"VZ soil column: depth {sd:g} m (fit to the recession)"), kf, pf))
+            rbp_rows.append((f"VZ soil column: depth {sd:g} m (fit to the recession)", kf, pf))
         for name, kk, pp in rbp_rows:
             print(f"| {name} | {kk:.3g} | {pp:.3g} | {kk * ra ** (pp - 1):.1f} | {kk * pp * ra ** (pp - 1):.2f} | {kk * pp * rb ** (pp - 1):.2f} |")
         for c in SFM:
             r = SFM[c][1]
             t, tk = sfm_tanks(c)
             te = STORMS[0][1]
-            vals = [f"{T('タンク', 'tank')} {z}: " + " / ".join(f"{np.interp(te + dh, t[1:], tk[z][1]):.2f}" for dh in (2, 12, 36)) for z in prm if z in tk]
+            vals = [f"tank {z}: " + " / ".join(f"{np.interp(te + dh, t[1:], tk[z][1]):.2f}" for dh in (2, 12, 36)) for z in prm if z in tk]
             if have(prc[c]):
                 tr, qr = hydro(prc[c])
-                vals.append(T("過程計算: ", "process run: ") + " / ".join(f"{np.interp(te + dh, tr, qr):.2f}" for dh in (2, 12, 36)))
+                vals.append("process run: " + " / ".join(f"{np.interp(te + dh, tr, qr):.2f}" for dh in (2, 12, 36)))
             if have_vz(vzc[c]) and sd in vz_column(vzc[c])[1]:
                 tv, qv = vz_column(vzc[c])
-                vals.append(T("VZ の土壌柱: ", "VZ soil column: ") + " / ".join(f"{np.interp(te + dh, 0.5 * (tv[1:] + tv[:-1]), qv[sd]):.2f}" for dh in (2, 12, 36)))
-            print(T(f"雨 {r:g} mm/h の、雨の 2 / 12 / 36 時間後の流出 (mm/h): ", f"runoff 2 / 12 / 36 h after the rain of {r:g} mm/h (mm/h): ") + "; ".join(vals))
+                vals.append("VZ soil column: " + " / ".join(f"{np.interp(te + dh, 0.5 * (tv[1:] + tv[:-1]), qv[sd]):.2f}" for dh in (2, 12, 36)))
+            print(f"runoff 2 / 12 / 36 h after the rain of {r:g} mm/h (mm/h): " + "; ".join(vals))
         t, tk = sfm_tanks(cb)
-        print(T(f"雨 {rb:g} mm/h の立ち上がり(2 回目の雨。1 mm/h を超える時刻 / 雨の 90 % に達する時刻): ",
-                f"rise under {rb:g} mm/h (second storm; time above 1 mm/h / time to reach 90 % of the rain): ")
-              + "; ".join(f"{T('タンク', 'tank')} {z}: {fmt(reach(t[1:], tk[z][1], s2, 1.0 / rb, rb), '%.1f')} / {fmt(reach(t[1:], tk[z][1], s2, 0.9, rb), '%.1f')}" for z in prm if z in tk)
-              + "".join(f"; {nm}: {fmt(rr[1], '%.1f')} / {fmt(rr[2], '%.1f')}" for nm, rr in ((T("過程計算", "process run"), ref_row("P", cb)), (T("VZ の土壌柱", "VZ soil column"), ref_row("V", cb))) if rr))
+        print(f"rise under {rb:g} mm/h (second storm; time above 1 mm/h / time to reach 90 % of the rain): "
+              + "; ".join(f"tank {z}: {fmt(reach(t[1:], tk[z][1], s2, 1.0 / rb, rb), '%.1f')} / {fmt(reach(t[1:], tk[z][1], s2, 0.9, rb), '%.1f')}" for z in prm if z in tk)
+              + "".join(f"; {nm}: {fmt(rr[1], '%.1f')} / {fmt(rr[2], '%.1f')}" for nm, rr in (("process run", ref_row("P", cb)), ("VZ soil column", ref_row("V", cb))) if rr))
 
     # 同じ斜面の段の遅れになる 1 層の側方飽和透水係数(1 層の透水係数が何を肩代わりしているかを見る)
     kcases = [(c, kv) for c, kv in KREFS if have(c)]
     if len(kcases) >= 2:
         sd, sy = param_value("param.txt", "sd0"), param_value("param.txt", "sy0")
-        print(T(f"\n## 同じ斜面の段の遅れになる 1 層の側方飽和透水係数(土層厚 {sd:g} m・有効間隙率 {sy:g} の 1 層として。雨 {RAIN_MMH:g} mm/h、"
-                "2 回目の雨。側方の透水係数を変えた過程計算の遅れを両対数で内挿)",
-                f"\n## Lateral saturated conductivity of a single layer with the same slope-stage lag (as a single layer {sd:g} m thick with an effective "
-                f"porosity of {sy:g}; rain {RAIN_MMH:g} mm/h, second storm; interpolated in log-log from the lags of the process runs with different lateral conductivities)"))
-        print(T("| 比べる計算 | 斜面の段の遅れ (h) | 同じ遅れになる側方飽和透水係数 (mm/h) | (m/s) |",
-                "| Calculation compared | Slope-stage lag (h) | Lateral saturated conductivity with the same lag (mm/h) | (m/s) |"))
+        print(f"\n## Lateral saturated conductivity of a single layer with the same slope-stage lag (as a single layer {sd:g} m thick with an effective "
+              f"porosity of {sy:g}; rain {RAIN_MMH:g} mm/h, second storm; interpolated in log-log from the lags of the process runs with different lateral conductivities)")
+        print("| Calculation compared | Slope-stage lag (h) | Lateral saturated conductivity with the same lag (mm/h) | (m/s) |")
         print("|---|---:|---:|---:|")
         rws = []
         for c in ("surface_n06", "surface_n1", "surface_n2"):
             if have(c):
-                rws.append((T(f"浸透なし: 斜面の粗度 {nlabel(CASES[c][2])}", f"no infiltration: slope roughness {nlabel(CASES[c][2])}"), stages(c)[0]))
+                rws.append((f"no infiltration: slope roughness {nlabel(CASES[c][2])}", stages(c)[0]))
         if have_vz("vz"):
             for dep in sorted(vz_column("vz")[1]):
-                rws.append((T(f"VZ 流出の土壌柱: 深さ {dep:g} m の排水", f"VZ soil column: drainage at {dep:g} m"), vz_lag("vz", dep)))
+                rws.append((f"VZ soil column: drainage at {dep:g} m", vz_lag("vz", dep)))
         if have("process_l2"):
             k2 = KSH["process_k3600"]
-            rws.append((T(f"2 層: 土層の側方 {k2} mm/h + 第 2 層", f"two layers: soil with lateral {k2} mm/h + layer 2"), stages("process_l2")[0]))
+            rws.append((f"two layers: soil with lateral {k2} mm/h + layer 2", stages("process_l2")[0]))
         for name, lag in rws:
             kv, ext = same_lag_ksh(lag)
-            mark = T("(外挿)", " (extrapolated)") if ext else ""
+            mark = " (extrapolated)" if ext else ""
             print(f"| {name} | {lag:.1f} | {int(float(f'{kv:.2g}'))}{mark} | {kv / 3.6e6:.2g} |")
-        print(T("側方の透水係数を変えた 1 層の過程計算の斜面の段の遅れ: ", "slope-stage lags of the single-layer process runs with different lateral conductivities: ")
+        print("slope-stage lags of the single-layer process runs with different lateral conductivities: "
               + ", ".join(f"{kv} mm/h ({kv / 3.6e6:.2g} m/s): {stages(c)[0]:.1f} h" for c, kv in kcases))
 
     # 透水係数だけでは応答が決まらないこと: 透水係数と有効間隙率を 1/10、土層厚を 10 倍にした 1 層
     if have("process") and have("process_thick"):
-        print(T("\n## 側方飽和透水係数と有効間隙率を 1/10、土層厚を 10 倍にした 1 層(process_thick)と基本(時刻は雨の開始から、1 回目 / 2 回目の雨。"
-                "適合度は基本の計算に対する値)",
-                "\n## Single layer with 1/10 the lateral saturated conductivity and effective porosity and 10 times the depth (process_thick) and the base run "
-                "(times from the start of each storm, storm 1 / storm 2; the fit is against the base run)"))
-        print(T("| 計算 | 側方飽和透水係数 (mm/h) | 有効間隙率 | 土層厚 (m) | 1 mm/h を超える時刻 (h) | 雨の 90 % に達する時刻 (h) | 斜面の段の遅れ (h) | 飽和域の最大 (%) | 基本に対する適合度 |",
-                "| Run | Lateral saturated conductivity (mm/h) | Effective porosity | Soil depth (m) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Max. saturated area (%) | Fit to the base run |"))
+        print("\n## Single layer with 1/10 the lateral saturated conductivity and effective porosity and 10 times the depth (process_thick) and the base run "
+              "(times from the start of each storm, storm 1 / storm 2; the fit is against the base run)")
+        print("| Run | Lateral saturated conductivity (mm/h) | Effective porosity | Soil depth (m) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Max. saturated area (%) | Fit to the base run |")
         print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
         tb, qb = hydro("process")
-        for c, name in (("process", T("基本", "base")), ("process_thick", T("厚く、間隙の小さい 1 層", "thick layer with a small porosity"))):
+        for c, name in (("process", "base"), ("process_thick", "thick layer with a small porosity")):
             tc, qc = hydro(c)
             on = " / ".join(fmt(event(tc, qc, a)["onset"], "%.1f") for a, b in STORMS)
             t90 = " / ".join(fmt(reach(tc, qc, st, 0.9), "%.1f") for st in STORMS)
@@ -1874,16 +1821,13 @@ def tables(ser):
         i = int(np.argmax(np.abs(qc - qb)))
         Lb, Lt = logtab("process"), logtab("process_thick")
         i12 = int(np.argmin(np.abs(Lb[:, 0] - np.floor(STORMS[0][1]))))
-        print(T(f"流出高の差の最大: {abs(qc[i] - qb[i]):.2f} mm/h({tb[i]:.1f} 時)。雨の終わりの土層の水: 基本 {1000 * Lb[i12, 3]:.1f} mm、厚い層 {1000 * Lt[i12, 3]:.1f} mm",
-                f"largest difference of the runoff: {abs(qc[i] - qb[i]):.2f} mm/h (at {tb[i]:.1f} h); soil water at the end of the rain: base {1000 * Lb[i12, 3]:.1f} mm, thick layer {1000 * Lt[i12, 3]:.1f} mm"))
+        print(f"largest difference of the runoff: {abs(qc[i] - qb[i]):.2f} mm/h (at {tb[i]:.1f} h); soil water at the end of the rain: base {1000 * Lb[i12, 3]:.1f} mm, thick layer {1000 * Lt[i12, 3]:.1f} mm")
 
     # 追補 3: 雨の前からあった水(old water)
     if have("process"):
-        print(T("\n## 追補 3: 2 回目の雨の直前に流域にある水と、2 回目の雨の出水に占める、雨の前からあった水の上限(抜ける水だけを数える)",
-                "\n## Supplement 3: water in the catchment just before the second storm, and the upper bound of pre-event water in the storm runoff "
-                "of the second storm (counting only drainable water)"))
-        print(T("| 計算 | 2 回目の雨の直前の水 (mm) | うち第 2 層 | 2 回目の雨の 48 時間の流出高 (mm) | 上限 (%) |",
-                "| Run | Water just before the second storm (mm) | Of which in layer 2 | Runoff in 48 h of the second storm (mm) | Upper bound (%) |"))
+        print("\n## Supplement 3: water in the catchment just before the second storm, and the upper bound of pre-event water in the storm runoff "
+              "of the second storm (counting only drainable water)")
+        print("| Run | Water just before the second storm (mm) | Of which in layer 2 | Runoff in 48 h of the second storm (mm) | Upper bound (%) |")
         print("|---|---:|---:|---:|---:|")
         for c in ("process", "process_k3600", "process_l2", "process_l2_d20", "process_l2_d20_sy005"):
             if not have(c):
@@ -1898,16 +1842,14 @@ def tables(ser):
             print(f"| {kind_label(c)} | {pre:.1f} | {l2:.1f} | {vol:.1f} | {100.0 * pre / vol:.0f} |")
     runs = [c for c in L2RUNS if have(c)]
     if runs and have("process"):
-        print(T("\n## 追補 3: 第 2 層の厚さと比湧水量(土層の側方 3600 mm/h、第 2 層の側方 3600 mm/h)。時刻は雨の開始から、1 回目 / 2 回目の雨",
-                "\n## Supplement 3: thickness and specific yield of layer 2 (soil lateral 3600 mm/h, layer 2 lateral 3600 mm/h); times from the start of each storm, "
-                "storm 1 / storm 2"))
-        print(T("| 第 2 層 | 容量 (mm) | 1 mm/h を超える時刻 (h) | 雨の 90 % に達する時刻 (h) | 斜面の段の遅れ (h) | 同じ遅れの単層 (mm/h) | 基本に対する適合度 | 2 回目の雨の終わりの第 2 層の水 (mm) | 地下水面の高さ (m) |",
-                "| Layer 2 | Capacity (mm) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Single layer with the same lag (mm/h) | Fit to the base run | Water in layer 2 at the end of the second storm (mm) | Water-table height (m) |"))
+        print("\n## Supplement 3: thickness and specific yield of layer 2 (soil lateral 3600 mm/h, layer 2 lateral 3600 mm/h); times from the start of each storm, "
+              "storm 1 / storm 2")
+        print("| Layer 2 | Capacity (mm) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Single layer with the same lag (mm/h) | Fit to the base run | Water in layer 2 at the end of the second storm (mm) | Water-table height (m) |")
         print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
         tb, qb = hydro("process")
         on = " / ".join(fmt(event(tb, qb, a)["onset"], "%.1f") for a, b in STORMS)
         t90 = " / ".join(fmt(reach(tb, qb, st, 0.9), "%.1f") for st in STORMS)
-        print(f"| {T(f'なし(基本: 単層 {KBASE} mm/h)', f'none (base: single layer {KBASE} mm/h)')} | — | {on} | {t90} | {stages('process')[0]:.1f} | {KBASE} | — | — | — |")
+        print(f"| none (base: single layer {KBASE} mm/h) | — | {on} | {t90} | {stages('process')[0]:.1f} | {KBASE} | — | — | — |")
         for c in runs:
             d2, sy2 = case_param(c, "gw2_depth"), case_param(c, "gw2_sy")
             t, q = hydro(c)
@@ -1918,53 +1860,43 @@ def tables(ser):
             fit = " / ".join("%.2f" % nse(t, q, qb, a) for a, b in STORMS)
             ft = dict((round(tt), k) for k, tt in file_times(c))
             h2 = 1000.0 * bil(c, "Hg2", ft[round(STORMS[1][1])])[MASK].mean()
-            print(f"| {T(f'{d2:g} m、比湧水量 {sy2:g}', f'{d2:g} m, specific yield {sy2:g}')} | {1000 * d2 * sy2:.0f} | {on} | {t90} | {lag:.1f} | "
-                  f"{int(float(f'{kv:.2g}'))}{T('(外挿)', ' (extrapolated)') if ext else ''} | {fit} | {h2:.1f} | {h2 / 1000.0 / sy2:.1f} |")
+            print(f"| {d2:g} m, specific yield {sy2:g} | {1000 * d2 * sy2:.0f} | {on} | {t90} | {lag:.1f} | "
+                  f"{int(float(f'{kv:.2g}'))}{' (extrapolated)' if ext else ''} | {fit} | {h2:.1f} | {h2 / 1000.0 / sy2:.1f} |")
         dist, sl = slope_geometry()
-        print(T(f"応答と水そのものが流路まで届く時間(斜面のセルから最も近い河道セルまでの直線距離の中央値 {dist:.0f} m、最急勾配の中央値 {sl:.2f}。"
-                f"応答 = 透水係数 × 勾配 ÷ 比湧水量、水 = 透水係数 × 勾配 ÷ 間隙率。間隙率は仮定):",
-                f"time for the response and for the water itself to reach the channels (median straight-line distance from slope cells to the nearest "
-                f"channel cell {dist:.0f} m, median steepest slope {sl:.2f}; response = conductivity x slope / specific yield, water = conductivity x slope / porosity; "
-                f"the porosities are assumptions):"))
+        print(f"time for the response and for the water itself to reach the channels (median straight-line distance from slope cells to the nearest "
+              f"channel cell {dist:.0f} m, median steepest slope {sl:.2f}; response = conductivity x slope / specific yield, water = conductivity x slope / porosity; "
+              f"the porosities are assumptions):")
         hrs = lambda kmmh, por: dist / (kmmh / 1000.0 * sl / por)
         sy1 = param_value("param.txt", "sy0")
-        print(T("  基本の単層", "  base single layer") + f" {KBASE} mm/h: " + T("応答", "response") + f" {hrs(KBASE, sy1):.1f} h, "
-              + ", ".join(T(f"水(間隙率 {n:g})", f"water (porosity {n:g})") + f" {hrs(KBASE, n):.1f} h" for n in POR_SOIL))
+        print("  base single layer" + f" {KBASE} mm/h: " + "response" + f" {hrs(KBASE, sy1):.1f} h, "
+              + ", ".join(f"water (porosity {n:g})" + f" {hrs(KBASE, n):.1f} h" for n in POR_SOIL))
         k2 = case_param("process_l2", "gw2_ksh_mmh") if have("process_l2") else KSH["process_k3600"]
         for sy2 in sorted({case_param(c, "gw2_sy") for c in runs}, reverse=True):
-            print(T("  第 2 層", "  layer 2") + f" {k2:g} mm/h, " + T("比湧水量", "specific yield") + f" {sy2:g}: " + T("応答", "response") + f" {hrs(k2, sy2):.2f} h, "
-                  + ", ".join(T(f"水(間隙率 {n:g})", f"water (porosity {n:g})") + f" {hrs(k2, n):.1f} h" for n in POR_ROCK))
-        print(T("2 回目の雨の終わりの地下水面の、層の底からの高さ(流域平均)と、地下水面より下の、抜けない水(間隙率 − 比湧水量)× 高さ。間隙率は仮定:",
-                "height of the water table above the base of the layer at the end of the second storm (catchment mean), and the water below the water table "
-                "that does not drain, (porosity - specific yield) x height; the porosities are assumptions:"))
-        lays = [("process", "Hg", sy1, POR_SOIL, T("基本の単層(土層)", "base single layer (soil)"))]
-        lays += [(c, "Hg2", case_param(c, "gw2_sy"), POR_ROCK, T(f"{c} の第 2 層", f"layer 2 of {c}")) for c in runs]
+            print("  layer 2" + f" {k2:g} mm/h, " + "specific yield" + f" {sy2:g}: " + "response" + f" {hrs(k2, sy2):.2f} h, "
+                  + ", ".join(f"water (porosity {n:g})" + f" {hrs(k2, n):.1f} h" for n in POR_ROCK))
+        print("height of the water table above the base of the layer at the end of the second storm (catchment mean), and the water below the water table "
+              "that does not drain, (porosity - specific yield) x height; the porosities are assumptions:")
+        lays = [("process", "Hg", sy1, POR_SOIL, "base single layer (soil)")]
+        lays += [(c, "Hg2", case_param(c, "gw2_sy"), POR_ROCK, f"layer 2 of {c}") for c in runs]
         for c, var, syv, pors, name in lays:
             ft = dict((round(tt), k) for k, tt in file_times(c))
             rise = bil(c, var, ft[round(STORMS[1][1])])[MASK].mean() / syv
-            print(f"  {name}: " + T("高さ", "height") + f" {rise:.2f} m -> " + ", ".join(
-                T(f"間隙率 {n:g} で", f"porosity {n:g}:") + f" {1000.0 * (n - syv) * rise:.0f} mm" for n in pors if n > syv))
+            print(f"  {name}: " + "height" + f" {rise:.2f} m -> " + ", ".join(
+                f"porosity {n:g}:" + f" {1000.0 * (n - syv) * rise:.0f} mm" for n in pors if n > syv))
     if have_vz("vz") and param_value("param.txt", "sd0") in vz_column("vz")[1]:
         sd = param_value("param.txt", "sd0")
         e = vz_displacement(sd)
-        print(T(f"\n## 追補 3: VZ 流出の土壌柱(深さ {sd:g} m、雨 {RAIN_MMH:g} mm/h、2 回目の雨)の、応答と雨の水そのものの速さ(雨の水は混ざらずに押し出すと仮定)",
-                f"\n## Supplement 3: speed of the response and of the rain water itself in the VZ soil column (depth {sd:g} m, rain {RAIN_MMH:g} mm/h, second storm; "
-                f"assuming the rain water pushes out the water without mixing)"))
-        print(T(f"  体積含水率(深さ {sd:g} m より上の平均): 雨の前 {e['th0']:.3f}、雨の間 {e['th1']:.3f}(残留含水率 {e['thr']:.2f})",
-                f"  volumetric water content (mean above {sd:g} m): before the rain {e['th0']:.3f}, during the rain {e['th1']:.3f} (residual {e['thr']:.2f})"))
-        print(T(f"  湿りの前線: {e['front']:.0f} mm/h、{sd:g} m に {e['t_front']:.1f} 時間", f"  wetting front: {e['front']:.0f} mm/h, {e['t_front']:.1f} h to {sd:g} m"))
-        print(T(f"  雨の水(土の水が全部押し出される場合): {e['v_all']:.0f} mm/h、{sd:g} m に {e['t_all']:.1f} 時間。雨の終わりの先端の深さ {e['zf_all']:.0f} mm",
-                f"  rain water (all soil water is pushed out): {e['v_all']:.0f} mm/h, {e['t_all']:.1f} h to {sd:g} m; front of the rain water at the end of the rain {e['zf_all']:.0f} mm"))
-        print(T(f"  雨の水(残留含水率より上の水だけが動く場合): {e['v_mob']:.0f} mm/h、{sd:g} m に {e['t_mob']:.1f} 時間。押し出される雨の前の水 {e['mob0']:.0f} mm",
-                f"  rain water (only water above the residual content moves): {e['v_mob']:.0f} mm/h, {e['t_mob']:.1f} h to {sd:g} m; pre-event water pushed out {e['mob0']:.0f} mm"))
-        print(T(f"  深さ {sd:g} m を下向きに通る水: 雨の 12 時間に {e['d12']:.0f} mm、48 時間に {e['d48']:.0f} mm。雨の前に {sd:g} m より上にあった水 {e['s0']:.0f} mm",
-                f"  water passing downward through {sd:g} m: {e['d12']:.0f} mm in the 12 h of rain, {e['d48']:.0f} mm in 48 h; water above {sd:g} m before the rain {e['s0']:.0f} mm"))
+        print(f"\n## Supplement 3: speed of the response and of the rain water itself in the VZ soil column (depth {sd:g} m, rain {RAIN_MMH:g} mm/h, second storm; "
+              f"assuming the rain water pushes out the water without mixing)")
+        print(f"  volumetric water content (mean above {sd:g} m): before the rain {e['th0']:.3f}, during the rain {e['th1']:.3f} (residual {e['thr']:.2f})")
+        print(f"  wetting front: {e['front']:.0f} mm/h, {e['t_front']:.1f} h to {sd:g} m")
+        print(f"  rain water (all soil water is pushed out): {e['v_all']:.0f} mm/h, {e['t_all']:.1f} h to {sd:g} m; front of the rain water at the end of the rain {e['zf_all']:.0f} mm")
+        print(f"  rain water (only water above the residual content moves): {e['v_mob']:.0f} mm/h, {e['t_mob']:.1f} h to {sd:g} m; pre-event water pushed out {e['mob0']:.0f} mm")
+        print(f"  water passing downward through {sd:g} m: {e['d12']:.0f} mm in the 12 h of rain, {e['d48']:.0f} mm in 48 h; water above {sd:g} m before the rain {e['s0']:.0f} mm")
 
     # 地表に載る水(流域平均の貯留高と、河道セル以外の水深)
-    print(T("\n## 地表の水(流域平均の貯留高の最大と、雨の終わりの河道セル以外の水深)",
-            "\n## Surface water (maximum catchment-mean storage, and depth on non-channel cells at the end of each storm)"))
-    print(T("| ケース | 斜面の粗度 | 地表の水の最大 (mm) | 12 h の水深の平均 (mm) | 12 h の水深の最大 (m) | 60 h の水深の平均 (mm) |",
-            "| Case | Slope roughness | Max. surface water (mm) | Mean depth at 12 h (mm) | Max. depth at 12 h (m) | Mean depth at 60 h (mm) |"))
+    print("\n## Surface water (maximum catchment-mean storage, and depth on non-channel cells at the end of each storm)")
+    print("| Case | Slope roughness | Max. surface water (mm) | Mean depth at 12 h (mm) | Max. depth at 12 h (m) | Mean depth at 60 h (mm) |")
     print("|---|---:|---:|---:|---:|---:|")
     for case in order + [R30_PROCESS] + list(R30_SDYN):
         if not have(case):
@@ -1977,7 +1909,7 @@ def tables(ser):
               f"{h12[slope].max():.2f} | {1000 * h60[slope].mean():.1f} |")
 
     # 計算の様子(Cn・最大水深)
-    print(T("\n## 計算の様子(Log の列の最大)", "\n## Run diagnostics (maxima of the Log columns)"))
+    print("\n## Run diagnostics (maxima of the Log columns)")
     for case in order + [R30_PROCESS] + list(R30_SDYN):
         if not have(case):
             continue
@@ -1991,7 +1923,7 @@ def main():
     fig_mechanism()
     fig_setup()
     if not have("process"):
-        print("plot_results.py: result_process がない(make run を先に)。mechanism.png と setup.png だけを描いた")
+        print("plot_results.py: result_process not found (run make run first); only mechanism.png and setup.png were drawn")
         return
     fig_source_area()
     ser = fig_series()

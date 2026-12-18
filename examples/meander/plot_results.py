@@ -77,6 +77,7 @@ CASES = [c for c in CASES if _rows(c[0])]
 STOPPED = [(c, _stop_hours(c[0])) for c in CASES if _stop_hours(c[0]) < 199.0]
 CASES = [c for c in CASES if _stop_hours(c[0]) >= 199.0]
 NAME = {c[0]: (c[3] if EN else c[2]) for c in CASES}
+NAME_EN = {c[0]: c[3] for c in CASES}
 COL = {c[0]: c[4] for c in CASES}
 PLAN = [d for d in ("result", "result_cohesive", "result_cohesive_slump", "result_varq", "result_fix",
                     "result_fixsusp", "result_feed") if d in NAME]
@@ -152,9 +153,9 @@ def f0(v):
 
 # ------------------------------------------------------------------ 表 1
 for c, hh in STOPPED:
-    print("途中で停止: %s(地形 %.1f h。画面出力 %s を参照)" % (c[3] if EN else c[2], hh, c[1]))
-print("## 表 1  河幅 / 中心の最大移動 / 湿潤帯の最大振幅 (m)、最深の洗掘 (m)、定着セル(x = 150〜650 m)")
-print("| ケース | 100 h | 150 h | 200 h | 最深の洗掘 (m、200 h) | 定着した砂州セル(初期河道内、200 h) |")
+    print("stopped before the end: %s (landform time %.1f h; see the screen output %s)" % (c[3], hh, c[1]))
+print("## Table 1  Width / maximum shift of the centre / maximum amplitude of the wet belt (m), deepest scour (m), fixed cells (x = 150-650 m)")
+print("| Case | 100 h | 150 h | 200 h | Deepest scour (m, 200 h) | Fixed bar cells (inside the initial channel, 200 h) |")
 print("|---|---|---|---|---|---|")
 SER = {}
 for rdir in NAME:
@@ -172,13 +173,13 @@ for rdir in NAME:
     if os.path.exists("%s/Fx%04d.txt" % (rdir, K)):
         nf = ((rd(rdir, "Fx", K) > 0.5) & inside).sum()
         fixed = "%d(%d m²)" % (nf, nf * DX * DX)
-    print("| %s | %s | %.2f | %s |" % (NAME[rdir], " | ".join(cells), dzmin, fixed))
-print("(初期: 河幅 20.0 m、中心の移動 0、湿潤帯の最大振幅 19 m)")
+    print("| %s | %s | %.2f | %s |" % (NAME_EN[rdir], " | ".join(cells), dzmin, fixed))
+print("(initial: width 20.0 m, shift of the centre 0, maximum amplitude of the wet belt 19 m)")
 
 # ------------------------------------------------------------------ 表 2
 print()
-print("## 表 2  200 h の定着セル・砂州の高さ・河床変化(湿潤セルの平均)・氾濫原の堆積・湿潤セル")
-print("| ケース | 定着セル(初期河道内) | うち z − z0 > 1.0 m | 定着砂州の最大 z − z0 (m) | 河床変化 x = 50〜150 / 150〜300 / 300〜500 m | 氾濫原の堆積 > 0.1 m(セル) | 湿潤セル(h > 0.05 m) |")
+print("## Table 2  Fixed cells, bar height, bed change (mean over wet cells), floodplain deposition and wet cells at 200 h")
+print("| Case | Fixed cells (inside the initial channel) | of which z − z0 > 1.0 m | Maximum z − z0 of fixed bars (m) | Bed change x = 50-150 / 150-300 / 300-500 m | Floodplain deposition > 0.1 m (cells) | Wet cells (h > 0.05 m) |")
 print("|---|---|---|---|---|---|---|")
 for rdir in NAME:
     K = at(rdir, 200)
@@ -189,11 +190,11 @@ for rdir in NAME:
         fx = "%d | %d | %.2f" % (fixed.sum(), (fixed & (dz > 1.0)).sum(), dz[fixed].max() if fixed.any() else float("nan"))
     else:
         fx = "– | – | –"
-    print("| %s | %s | %s | %d | %d |" % (NAME[rdir], fx, bc, ((dz > 0.1) & ~inside).sum(), (h > 0.05).sum()))
+    print("| %s | %s | %s | %d | %d |" % (NAME_EN[rdir], fx, bc, ((dz > 0.1) & ~inside).sum(), (h > 0.05).sum()))
 
 # 定着セルの水没(出水期 150 h と低水期 100・200 h)
 print()
-print("定着セル(初期河道内、a > 0.5)のうち水没(h > 0.05 m)しているセル: 100 h / 150 h(出水期) / 200 h")
+print("fixed cells (inside the initial channel, a > 0.5) that are submerged (h > 0.05 m): 100 h / 150 h (flood period) / 200 h")
 for rdir in NAME:
     if not os.path.exists("%s/Fx%04d.txt" % (rdir, at(rdir, 200))):
         continue
@@ -202,16 +203,16 @@ for rdir in NAME:
         k = at(rdir, hh)
         fixed = (rd(rdir, "Fx", k) > 0.5) & inside
         s.append("%d / %d" % ((fixed & (rd(rdir, "H", k) > 0.05)).sum(), fixed.sum()))
-    print("  %s: %s" % (NAME[rdir], "、".join(s)))
+    print("  %s: %s" % (NAME_EN[rdir], ", ".join(s)))
 
 # ------------------------------------------------------------------ 表 3
 print()
-print("## 表 3  台帳(画面出力。m³。崩落・侵食はかさ、給砂・細粒分は固体)と 1 更新の変動上限 fluv_dzmax の発動")
-print("| ケース | 安息角崩落 | 側岸侵食則 | 崩落土塊(rockfall) | 容量給砂 | 掃流砂に同伴した細粒分 | fluv_dzmax の発動(エッジ) |")
+print("## Table 3  Ledgers (screen output; m³; collapse and erosion in bulk, feed and fines as solids) and firings of fluv_dzmax, the limit of change per update")
+print("| Case | Angle-of-repose avalanching | Bank-erosion law | Slump blocks (rockfall) | Capacity feed | Fines carried with bed load | Firings of fluv_dzmax (edges) |")
 print("|---|---|---|---|---|---|---|")
 for c in CASES:
     lg = ledger(c[1])
-    print("| %s | %s |" % (NAME[c[0]], " | ".join(f0(lg.get(k)) for k in ("repose", "berode", "rockfall", "cfeed", "fines", "dzclip"))))
+    print("| %s | %s |" % (NAME_EN[c[0]], " | ".join(f0(lg.get(k)) for k in ("repose", "berode", "rockfall", "cfeed", "fines", "dzclip"))))
 
 # ------------------------------------------------------------------ 表 4: 外岸の後退(非粘着性)
 # 河道の縁 = 氾濫原(列の初期の最高点 = 河床 + 1 m)より 0.5 m 以上低い所の端。初期の河岸からの移動を後退とする。
@@ -225,21 +226,21 @@ if "result" in NAME:
         if jc.size and jl.size:
             ret[i] = ((jl.max() - jc.max()) * DX, (jc.min() - jl.min()) * DX)
     print()
-    print("## 表 4  非粘着性(result)の %.0f h の外岸の後退(m。氾濫原より 0.5 m 以上低い所の縁の、初期の河岸からの移動)"
+    print("## Table 4  Retreat of the outer banks at %.0f h, non-cohesive (result) (m; shift from the initial bank of the edge of the area at least 0.5 m below the floodplain)"
           % times(rdir)[K])
-    print("| 湾曲の頂点 x (m) | 外岸 | 頂点から 100 m 下流までの最大の後退 (m) | その位置 x (m) |")
+    print("| Bend apex x (m) | Outer bank | Maximum retreat from the apex to 100 m downstream (m) | Its position x (m) |")
     print("|---|---|---|---|")
     for xa, side in ((350, 0), (450, 1), (550, 0), (650, 1)):
         cols = [i for i in ret if xa <= x[i] < xa + 100]
         v = max(ret[i][side] for i in cols)
         xs = [x[i] for i in cols if ret[i][side] == v]
-        print("| %d | %s | %.0f | %.0f〜%.0f |" % (xa, ("北", "南")[side], v, min(xs), max(xs)))
+        print("| %d | %s | %.0f | %.0f-%.0f |" % (xa, ("north", "south")[side], v, min(xs), max(xs)))
     for xs, side in ((420, 0), (520, 1)):
         i = int(xs / DX); jc = np.where(h0[:, i] > 0)[0]
         inner = jc[: jc.size // 2] if side == 0 else jc[jc.size // 2:]   # 内岸側の半分
         jb = inner[np.argmax(z[inner, i] - z0[inner, i])]
-        print("横断 x = %d m: 外岸(%s)の後退 %.0f m、内岸の砂州の最大 z − z0 %+.2f m(砂州の上の水深 %.2f m)" % (
-            xs, ("北", "南")[side], ret[i][side], z[jb, i] - z0[jb, i], h[jb, i]))
+        print("cross-section x = %d m: retreat of the outer bank (%s) %.0f m, maximum z − z0 of the inner-bank bar %+.2f m (depth over the bar %.2f m)" % (
+            xs, ("north", "south")[side], ret[i][side], z[jb, i] - z0[jb, i], h[jb, i]))
 
 # ------------------------------------------------------------------ 図 1: 平面
 if PLAN:

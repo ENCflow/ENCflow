@@ -79,7 +79,7 @@ def fields(th, nb):
 def main():
     F = {r: fields(*r) for r in RUNS}
     inner = (slice(1, -1), slice(1, -1))                  # 外周 1 セル(補間の縁)を除く
-    print(T("回転への依存(0° と 45° の差 / 0° の大きさ。L1)", "rotation dependence (|45° − 0°| / |0°|, L1)"))
+    print("rotation dependence (|45° − 0°| / |0°|, L1)")
     for nb in (8, 4):
         a, b = F[(0, nb)], F[(45, nb)]
         r = [np.abs(b[k][inner] - a[k][inner]).sum() / np.abs(a[k][inner]).sum() for k in range(3)]
@@ -87,14 +87,13 @@ def main():
     # 谷の中の横断(x' 150〜250 m)と扇状地の横の広がり(x' 400〜550 m)
     valley = (XP >= 150) & (XP < 250)
     fan = (XP >= 400) & (XP < 550)
-    print(T("谷の中の横断(30〜60 分平均の流動深、mm。y' 47.5〜102.5 m)", "cross-section in the valley (mean flow depth 30-60 min, mm; y' 47.5-102.5 m)"))
+    print("cross-section in the valley (mean flow depth 30-60 min, mm; y' 47.5-102.5 m)")
     prof = {}
     for r in RUNS:
         prof[r] = F[r][2][:, valley].mean(axis=1)
-        print(f"  {label(*r)}: " + " ".join(f"{v * 1000:.1f}" for v in prof[r][9:21]))
-    print(T("扇状地の中央の流れ(30〜60 分平均の流動深の横断分布。ピーク mm、半値幅 m = 扇状地全面のシート流の"
-            "深さを底とした半分の高さの幅)", "central flow on the fan (lateral distribution of the 30-60 min mean depth; "
-            "peak mm, half width m = width at half height above the sheet flow on the whole fan)"))
+        print(f"  {r[0]}°, {r[1]} neighbours: " + " ".join(f"{v * 1000:.1f}" for v in prof[r][9:21]))
+    print("central flow on the fan (lateral distribution of the 30-60 min mean depth; "
+          "peak mm, half width m = width at half height above the sheet flow on the whole fan)")
     spread = {}
     for r in RUNS:
         h = F[r][2][:, fan].mean(axis=1)
@@ -103,7 +102,7 @@ def main():
         yy = np.linspace(YP[0], YP[-1], 2001)
         hh = np.interp(yy, YP, h)
         spread[r] = (h.max() * 1000, (hh >= half).sum() * (yy[1] - yy[0]))
-        print(f"  {label(*r)}: peak {spread[r][0]:.1f} mm, half width {spread[r][1]:.1f} m")
+        print(f"  {r[0]}°, {r[1]} neighbours: peak {spread[r][0]:.1f} mm, half width {spread[r][1]:.1f} m")
     # 図 1: 40 分の流動深と地形変化
     fig, axs = plt.subplots(4, 2, figsize=(15, 9.2), constrained_layout=True)
     for row, r in enumerate(RUNS):

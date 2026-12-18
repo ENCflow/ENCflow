@@ -74,7 +74,7 @@ vol, vol0 = sum(sd) * DX * DX, sd0 * NX * NY * DX * DX
 dvol = abs(vol - vol0) / vol0 if vol0 > 0.0 else abs(vol)
 sdmin = min(sd)
 g = drock < TOL_ROCK and dvol < TOL_VOL and sdmin >= 0.0
-print("[%s] (a) max|(z − sd) − (z0 − sd0)| = %.2e m (< %.0e)、(b) 土層の総量の相対変化 %.2e (< %.0e)、"
+print("[%s] (a) max|(z − sd) − (z0 − sd0)| = %.2e m (< %.0e), (b) relative change of the total soil volume %.2e (< %.0e), "
       "(c) min sd = %.3e m (>= 0) : %s"
       % (tag, drock, TOL_ROCK, dvol, TOL_VOL, sdmin, "PASS" if g else "FAIL"))
 ok = ok and g
@@ -84,13 +84,13 @@ if tag == "thick":
     zl, _ = load_state("save")
     dz = max(abs(zz - zz2) for zz, zz2 in zip(z, zl))
     g = dz < TOL_ROCK
-    print("[%s] 従来の線形拡散(param.txt)との max|Δz| = %.2e m (< %.0e) : %s"
+    print("[%s] max|Δz| from the conventional linear diffusion (param.txt) = %.2e m (< %.0e) : %s"
           % (tag, dz, TOL_ROCK, "PASS" if g else "FAIL"))
     ok = ok and g
 elif tag in ("thin", "lim"):
     sdmax = max(sd)
     g = sd[kc] < THIN_TOP * sd0 and sdmax > sd0 and z[kc] >= z0[kc] - sd0
-    print("[%s] 頂部の sd = %.3e m (< %.1f sd0)、max sd = %.4f m (> sd0 = %.3f m)、頂部の低下 %.4f m "
+    print("[%s] sd at the top = %.3e m (< %.1f sd0), max sd = %.4f m (> sd0 = %.3f m), lowering of the top %.4f m "
           "(<= sd0) : %s"
           % (tag, sd[kc], THIN_TOP, sdmax, sd0, z0[kc] - z[kc], "PASS" if g else "FAIL"))
     ok = ok and g
@@ -98,7 +98,7 @@ elif tag == "bare":
     dz = max(abs(zz - z00) for zz, z00 in zip(z, z0))
     sdmax = max(abs(v) for v in sd)
     g = dz < TOL_ROCK and sdmax == 0.0
-    print("[%s] max|z − z0| = %.2e m (< %.0e)、max|sd| = %.1e : %s"
+    print("[%s] max|z − z0| = %.2e m (< %.0e), max|sd| = %.1e : %s"
           % (tag, dz, TOL_ROCK, sdmax, "PASS" if g else "FAIL"))
     ok = ok and g
 

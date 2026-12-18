@@ -1825,5 +1825,170 @@ class AsciiTest(unittest.TestCase):
         self.assertEqual(check.check_ascii(root)[0], ["src/m_b.f90: not UTF-8 text"])
         self.assertEqual(check.check_ascii(Path(tempfile.mkdtemp()))[0], ["no Fortran source (*.f90) found"])
 
+
+def console_repo(files):
+    root = Path(tempfile.mkdtemp())
+    for name, body in files.items():
+        write(root, name, body)
+    return root
+
+
+class ConsoleTest(unittest.TestCase):
+    def py(self, source):
+        return [(line, ch) for line, ch, _ in check.py_console_texts(source)]
+
+    def sh(self, source):
+        return [(line, ch) for line, ch, _ in check.sh_console_texts(source)]
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_console(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_report(self):
+        root = console_repo({"test/c/Check.py": '"""検定(docstring は日本語でよい)"""\nprint("判定: OK")  # 日本語のコメント\n',
+                             "test/c/Run.sh": '#!/bin/bash\n# 日本語のコメント\necho "計算を始めます"\n',
+                             "test/c/Fig.py": "print('ok')\n"})
+        errors, notes = check.check_console(root)
+        self.assertEqual(errors, [
+            "test/c/Check.py:2: Japanese character '判' (U+5224) in text that reaches the console via print (line 2); "
+            "script output is English only (comments, and docstrings that are not printed, may be Japanese), and a "
+            "print or command whose stdout the caller writes to a file is marked '# stdout=file' (developer.md §4.7)",
+            "test/c/Run.sh:3: Japanese character '計' (U+8A08) in text that reaches the console via shell; script "
+            "output is English only (comments, and docstrings that are not printed, may be Japanese), and a print or "
+            "command whose stdout the caller writes to a file is marked '# stdout=file' (developer.md §4.7)"])
+        self.assertEqual(notes, ["info: 3 script(s) checked"])
+
+    def test_unreadable(self):
+        root = console_repo({"a.py": "print('ok'\n", "b.py": "print('ok')\n"})
+        (root / "c.sh").write_bytes("echo 日本\n".encode("shift_jis"))
+        errors, _ = check.check_console(root)
+        self.assertEqual([e.split(" (")[0] for e in errors], ["a.py:1: does not parse as Python 3", "c.sh: not UTF-8 text"])
+
+    def test_japanese_only(self):
+        # 記号(°・Δ・³・±・×・—・→)はよい。仮名・漢字・CJK の句読点・全角形は日本語
+        self.assertEqual(self.py("print('dh = 1 m³ ± 0.1 °C × 2 — Δ → ①')\n"), [])
+        self.assertEqual(self.py("print('(note)')\nprint('\\uff08note\\uff09')\nprint('a\\u3001b')\n"),
+                         [(2, "\uff08"), (3, "\u3001")])
+
+    def test_display_calls(self):
+        src = ("import sys, argparse, warnings\n"
+               "print('表示')\n"
+               "sys.stderr.write('表示')\n"
+               "sys.exit('終了')\n"
+               "warnings.warn('警告')\n"
+               "raise ValueError('誤り')\n"
+               "assert x, '誤り'\n"
+               "ap = argparse.ArgumentParser(description='説明')\n"
+               "ap.add_argument('--x', help='説明')\n"
+               "ap.error('誤り')\n"
+               "input('入力')\n")
+        self.assertEqual([line for line, _ in self.py(src)], list(range(2, 12)))
+
+    def test_not_console(self):
+        src = ('"""モジュールの説明"""\n'
+               "import argparse\n"
+               "ap = argparse.ArgumentParser(description=USAGE)     # 表示しない docstring は読まない\n"
+               "def f():\n"
+               '    """関数の説明"""\n'
+               "    return 1\n"
+               "ax.set_title('水深')                  # 図の文字\n"
+               "with open('a.txt', 'w') as fp:\n"
+               "    print('ファイルの中身', file=fp)    # ファイルに書く\n"
+               "    fp.write('ファイル')\n"
+               "if name == '水深':                    # 比較の中\n"
+               "    print(d['水深'])                   # 添字の中\n"
+               "print(x)  # 日本語のコメント\n")
+        self.assertEqual(self.py(src), [])
+        self.assertEqual(self.py("import sys\nprint('表示', file=sys.stderr)\n"), [(2, "表")])
+
+    def test_docstring_as_usage(self):
+        # 使い方の表示に使う docstring(__doc__)は表示として読む。報告は docstring の行
+        for use in ("print(__doc__)", "raise SystemExit(__doc__)", "sys.exit(__doc__)",
+                    "argparse.ArgumentParser(description=__doc__)",
+                    "argparse.ArgumentParser(description=__doc__.splitlines()[0])",
+                    "argparse.ArgumentParser(description=__doc__.split('\\n')[0])",
+                    "u = __doc__.strip()\nprint(u)"):
+            with self.subTest(use=use):
+                src = '#!/usr/bin/env python3\n"""使い方"""\nimport argparse, sys\n' + use + "\n"
+                self.assertEqual(self.py(src), [(2, "使")])
+        self.assertEqual(self.py('"""usage"""\nprint(__doc__)\n'), [])
+        self.assertEqual(self.py("print(__doc__)\n"), [])                    # docstring がない
+        self.assertEqual(self.py('x = 1\n"""文"""\nprint(__doc__)\n'), [])  # 先頭でない文字列は docstring でない
+
+    def test_stdout_file_marker(self):
+        src = ("print('param = 1  ! 説明')  # stdout=file\n"
+               "print('パラメータを書いた')\n"
+               "sys.stdout.write('データ')  # stdout=file 呼び出し側が param.txt に書く\n")
+        self.assertEqual(self.py(src), [(2, "パ")])
+
+    def test_follow_names_and_calls(self):
+        src = ("msg = '結果'\n"                                  # 1 変数
+               "print(msg)\n"
+               "def show(label, x):\n"                             # 3 引数: 呼び出し側の定数
+               "    print(label, x)\n"
+               "show('水深', 1)\n"
+               "show(label='流量', x=2)\n"
+               "def name():\n"
+               "    return '名前'\n"                               # 8 戻り値
+               "print(name())\n"
+               "lines = []\n"
+               "lines.append('行')\n"                              # 11 リストの要素
+               "print('\\n'.join(lines))\n"
+               "for k, v in {'キー': '値'}.items():\n"             # 13 for の変数
+               "    print(v)\n"
+               "print('{} 個'.format(3))\n")                       # 15 書式
+        self.assertEqual([line for line, _ in self.py(src)], [1, 5, 6, 8, 11, 13, 15])
+
+    def test_paths(self):
+        # 添字の道筋: 組の 2 番目(英語)だけを表示するなら、1 番目(日本語。図に使う)は読まない
+        src = ("NAMES = {'h': ('水深', 'depth'), 'q': ('流量', 'discharge')}\n"
+               "for k in NAMES:\n"
+               "    print(NAMES[k][1])\n")
+        self.assertEqual(self.py(src), [])
+        self.assertEqual(self.py(src.replace("[1]", "[0]")), [(1, "水")])
+        self.assertEqual(self.py("pairs = [('水深', 'depth')]\nfor ja, en in pairs:\n    print(en)\n"), [])
+        self.assertEqual(self.py("pairs = [('水深', 'depth')]\nfor ja, en in pairs:\n    print(ja)\n"), [(1, "水")])
+        # 名前だけの呼び出しは関数に、属性の呼び出しはメソッドに結びつける
+        src = ("def write(s):\n    print(s)\nopen('a', 'w').write('ファイル')\nwrite('表示')\n")
+        self.assertEqual(self.py(src), [(4, "表")])
+
+    def test_shell(self):
+        src = ("#!/bin/bash\n"
+               "# 日本語のコメント\n"
+               'echo "計算を始めます"\n'                            # 3
+               'echo "ファイルへ" > log.txt\n'
+               'echo "追記" >> "$log"\n'
+               'echo "標準エラー" >&2\n'                            # 6
+               'echo "捨てない" 2>/dev/null\n'                      # 7
+               'echo "分岐" | tee log.txt\n'                        # 8
+               'echo "加工" | sed "s/a/b/" > out.txt\n'
+               "sed -i 's/a/日本/' param.txt\n"
+               '[ -f a ] || { echo "ない"; exit 1; }\n'             # 11
+               'echo "a#b 日本"  # 引用符の中の # はコメントでない\n'  # 12
+               "printf '日本\\n'  # stdout=file\n"
+               "case $x in\n"
+               "  a) sed -i 's/x/日本/' p.txt ;;\n"
+               "esac\n"
+               "run \\\n"
+               '  "続けた行"\n')                                   # 18
+        self.assertEqual([line for line, _ in self.sh(src)], [3, 6, 7, 8, 11, 12, 18])
+
+    def test_heredocs(self):
+        src = ("cat <<EOF\n"
+               "表示\n"                                             # 2
+               "EOF\n"
+               "cat > param.txt <<EOF\n"
+               "ファイル\n"
+               "EOF\n"
+               "python3 - \"$d\" <<'EOF'\n"
+               "# コメント\n"
+               "print('結果')\n"                                    # 9
+               "open('a', 'w').write('ファイル')\n"
+               "EOF\n")
+        found = check.sh_console_texts(src)
+        self.assertEqual([(line, ch) for line, ch, _ in found], [(2, "表"), (9, "結")])
+        self.assertEqual(found[1][2], "print (line 9) in a Python heredoc")
+
+
 if __name__ == "__main__":
     unittest.main()

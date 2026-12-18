@@ -55,7 +55,7 @@ def read_rle_array(f, ntot):
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flags = [a for a in sys.argv[1:] if a.startswith("--")]
 if not 1 <= len(args) <= 2 or any(a != "--no-transfer" for a in flags):
-    sys.exit("使い方: Check_driftwood.py <savedir> [stock0] [--no-transfer]")
+    sys.exit("usage: Check_driftwood.py <savedir> [stock0] [--no-transfer]")
 savedir = args[0]
 if len(args) > 1:
     STOCK0 = float(args[1])
@@ -78,14 +78,14 @@ transfer = wood_flat - rec_flat
 ok1 = abs(total - total0) < TOL
 ok2 = rec > MIN_REC and dep > MIN_DEP
 ok3 = transfer > MIN_TRANSFER or not judge3
-print("(1) 材積保存  : sum(hd+wd+wst) - total0 = %.3e m*cell (tol %.0e) : %s"
+print("(1) volume conservation  : sum(hd+wd+wst) - total0 = %.3e m*cell (tol %.0e) : %s"
       % (total - total0, TOL, "PASS" if ok1 else "FAIL"))
-print("(2) 活性確認  : 流木化 %.3e m*cell (要 > %.0e), 堆積 %.3e m*cell (要 > %.0e) : %s"
+print("(2) activity check       : recruited %.3e m*cell (need > %.0e), deposited %.3e m*cell (need > %.0e) : %s"
       % (rec, MIN_REC, dep, MIN_DEP, "PASS" if ok2 else "FAIL"))
-print("(3) 正味の運搬: 平坦部(i>=%d)の流木 %.3e - 平坦部での流木化 %.3e = %.3e m*cell (要 > %.0e) : %s"
+print("(3) net transport        : wood on the flat part (i>=%d) %.3e - recruited on the flat part %.3e = %.3e m*cell (need > %.0e) : %s"
       % (IBREAK + 1, wood_flat, rec_flat, transfer, MIN_TRANSFER,
-         ("PASS" if ok3 else "FAIL") if judge3 else "判定しない(--no-transfer)"))
+         ("PASS" if ok3 else "FAIL") if judge3 else "not judged (--no-transfer)"))
 
 ok = ok1 and ok2 and ok3
-print("== driftwood 検定(%s): %s ==" % (savedir, "PASS" if ok else "FAIL"))
+print("== driftwood check (%s): %s ==" % (savedir, "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

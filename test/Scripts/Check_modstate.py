@@ -228,7 +228,7 @@ def main():
     check = "--check" in sys.argv
     files = sorted(glob.glob(os.path.join(SRC, "*.f90")))
     problems = []
-    print("# モジュールスコープの状態変数(parameter を除く)")
+    print("# Module-scope state variables (excluding parameters)")
     for path in files:
         base = os.path.basename(path)
         modvars, implicit_save = scan_file(path)
@@ -244,32 +244,32 @@ def main():
                 tag = grp if grp else "??"
                 print(f"  {no:5d}  [{tag}] {name:20s} {decl[:70]}")
                 if check and not grp:
-                    problems.append(f"{base}:{no}: 許可表にないモジュール変数 {name}")
+                    problems.append(f"{base}:{no}: module variable {name} is not in the ALLOWED table")
                 if grp == "B":
                     bnames.append((no, name))
         if isinstance(allowed, dict):
             present = {n for _, n, _ in modvars}
             for n in allowed:
                 if n != "*" and n not in present:
-                    problems.append(f"{base}: 許可表にあるが存在しない {n}(表を更新すること)")
+                    problems.append(f"{base}: {n} is in the ALLOWED table but does not exist (update the table)")
         if bnames:
             # B 群は同じファイルの *_ctx_swap で退避・復帰されていること
             refs = ctx_swap_refs(path)
             if not refs:
-                problems.append(f"{base}: B 群があるのに *_ctx_swap 手続きが見つからない")
+                problems.append(f"{base}: has group-B variables but no *_ctx_swap procedure")
             for no, name in bnames:
                 if name.lower() not in refs:
-                    problems.append(f"{base}:{no}: B 群の {name} が *_ctx_swap に現れない(ctx 型と swap に追加すること)")
+                    problems.append(f"{base}:{no}: group-B variable {name} does not appear in *_ctx_swap (add it to the ctx type and the swap)")
         for no, proc, decl in implicit_save:
             print(f"  {no:5d}  [SAVE!] {proc}: {decl[:70]}")
-            problems.append(f"{base}:{no}: 手続き {proc} 内の初期化付き宣言(暗黙 SAVE)")
+            problems.append(f"{base}:{no}: declaration with initialization in procedure {proc} (implicit SAVE)")
     if check:
         if problems:
-            print("\n# 不一致")
+            print("\n# Mismatches")
             for p in problems:
                 print("  " + p)
             sys.exit(1)
-        print("\n# OK: 許可表と一致、暗黙 SAVE なし")
+        print("\n# OK: matches the ALLOWED table, no implicit SAVE")
 
 
 if __name__ == "__main__":

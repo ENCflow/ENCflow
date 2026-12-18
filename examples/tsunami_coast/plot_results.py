@@ -24,16 +24,16 @@ plt.rcParams.update({"font.family": ["DejaVu Sans"] if EN else ["IPAPGothic", "I
 
 DX = 0.5                                  # km
 NX, NY = 240, 160
-CASES = [("result_full", T("時刻歴あり(fn_bedmotion)", "With time history (fn_bedmotion)"), "#eb6834"),
-         ("result_inst", T("瞬時変位(従来法)", "Instantaneous displacement (conventional method)"), "#8a8983"),
-         ("result_offshore", T("沖の断層だけ(沿岸変動なし)", "Offshore fault only (no coastal deformation)"), "#2a78d6")]
-PR = [(1, T("1 湾の頭 x = 9 km(水深 4 m)", "1 Bay head x = 9 km (depth 4 m)")),
-      (2, T("2 湾口 x = 20 km", "2 Bay mouth x = 20 km")),
-      (3, T("3 湾の外の海岸(北)y = 65 km", "3 Coast outside the bay (north) y = 65 km")),
-      (4, T("4 南の岬の海岸 y = 15 km(隆起域)", "4 Coast of the southern cape y = 15 km (uplifted area)")),
-      (5, T("5 棚 x = 40 km", "5 Shelf x = 40 km")),
-      (6, T("6 沖の断層の上 x = 90 km", "6 Above the offshore fault x = 90 km")),
-      (7, T("7 湾奥の陸 x = 7 km(沈降で浸水。浸水する前の線は地盤高)", "7 Land at the bay head x = 7 km (flooded by subsidence; before flooding the line is the ground height)"))]
+CASES = [("result_full", ("時刻歴あり(fn_bedmotion)", "With time history (fn_bedmotion)"), "#eb6834"),
+         ("result_inst", ("瞬時変位(従来法)", "Instantaneous displacement (conventional method)"), "#8a8983"),
+         ("result_offshore", ("沖の断層だけ(沿岸変動なし)", "Offshore fault only (no coastal deformation)"), "#2a78d6")]
+PR = [(1, ("1 湾の頭 x = 9 km(水深 4 m)", "1 Bay head x = 9 km (depth 4 m)")),
+      (2, ("2 湾口 x = 20 km", "2 Bay mouth x = 20 km")),
+      (3, ("3 湾の外の海岸(北)y = 65 km", "3 Coast outside the bay (north) y = 65 km")),
+      (4, ("4 南の岬の海岸 y = 15 km(隆起域)", "4 Coast of the southern cape y = 15 km (uplifted area)")),
+      (5, ("5 棚 x = 40 km", "5 Shelf x = 40 km")),
+      (6, ("6 沖の断層の上 x = 90 km", "6 Above the offshore fault x = 90 km")),
+      (7, ("7 湾奥の陸 x = 7 km(沈降で浸水。浸水する前の線は地盤高)", "7 Land at the bay head x = 7 km (flooded by subsidence; before flooding the line is the ground height)"))]
 x = (np.arange(NX) + 0.5) * DX; y = (NY - np.arange(NY) - 0.5) * DX
 os.makedirs(FIGDIR, exist_ok=True)
 z0 = np.loadtxt("z.txt")
@@ -66,7 +66,7 @@ for ax, (n, lab) in zip(axes, PR):
     vals = []
     for rdir, cl, col in CASES:
         t, e, h = probe(rdir, n)
-        ax.plot(t / 60, e, color=col, lw=1.2, label=cl)
+        ax.plot(t / 60, e, color=col, lw=1.2, label=T(*cl))
         # 到達 = 水深の変化 |h(t) − h(0)| が 0.1 m を超える時刻(地盤と一緒に動く分は水深を変えないので、
         #   波・流入だけを拾う。陸のプローブでは浸水開始)
         idx = np.where(np.abs(h - h[0]) > 0.1)[0]
@@ -81,7 +81,7 @@ for ax, (n, lab) in zip(axes, PR):
     rows.append((lab, vals))
     ax.set_ylabel(T("水位 (m)", "water level (m)"), fontsize=9)
     style(ax)
-    ax.set_title(lab, fontsize=9.5, loc="left")
+    ax.set_title(T(*lab), fontsize=9.5, loc="left")
 ax = axes[1]
 ax.annotate(T("① 沿岸の変動による波(棚の外側の隆起から来る。\n沖の断層だけのケースにはない)", "① wave from the coastal\ndeformation (outer-shelf uplift;\nabsent in the offshore-only case)"),
             xy=(15.9, 1.32), xytext=(1.5, 2.6), fontsize=8.3, color="#b04a1f", arrowprops=dict(arrowstyle="-", color="#b04a1f", lw=0.7))
@@ -153,12 +153,12 @@ fig.suptitle(T("時刻歴ありのケースの水位の分布(黒線 = 動く前
 plt.savefig(os.path.join(FIGDIR, "snapshots.png"), dpi=100)
 plt.close()
 
-print(T("| プローブ | ", "| Probe | ") + " | ".join(T("%s: 到達 (min) / 最高 / 最低 (m)", "%s: arrival (min) / max / min (m)") % c[1] for c in CASES) + T(" |  (到達 = 水深の変化が 0.1 m を超える時刻)", " |  (arrival = the time at which the change in depth exceeds 0.1 m)"))
+print("| Probe | " + " | ".join("%s: arrival (min) / max / min (m)" % c[1][1] for c in CASES) + " |  (arrival = the time at which the change in depth exceeds 0.1 m)")
 print("|---|" + "---:|" * len(CASES))
 for lab, vals in rows:
-    print("| %s | " % lab + " | ".join("%.1f / %.2f / %.2f" % (v[0] / 60, v[1], v[2]) for v in vals) + " |")
+    print("| %s | " % lab[1] + " | ".join("%.1f / %.2f / %.2f" % (v[0] / 60, v[1], v[2]) for v in vals) + " |")
 print()
-print(T("湾奥の陸(プローブ 7)の最大浸水深 (m): ", "Maximum flood depth on the land at the bay head (probe 7) (m): ") + ", ".join("%s %.2f" % (c[1], v[3]) for c, v in zip(CASES, rows[6][1])))
+print("Maximum flood depth on the land at the bay head (probe 7) (m): " + ", ".join("%s %.2f" % (c[1][1], v[3]) for c, v in zip(CASES, rows[6][1])))
 hm = {}
 for rdir, cl, col in CASES:
     tmm = times(rdir); hh = np.zeros_like(z0)
@@ -167,4 +167,4 @@ for rdir, cl, col in CASES:
             continue
         hh = np.maximum(hh, field(rdir, "H", k))
     hm[cl] = (hh[land] > 0.01).sum() * DX * DX
-print(T("陸の浸水面積 (km²): ", "Flooded land area (km²): ") + ", ".join("%s %.1f" % (k, v) for k, v in hm.items()))
+print("Flooded land area (km²): " + ", ".join("%s %.1f" % (k[1], v) for k, v in hm.items()))

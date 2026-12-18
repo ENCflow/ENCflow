@@ -3,7 +3,7 @@
 # 補足の「破堤幅と流量の関係」の 12 ケースの入力を作り、結果の表を出す(make sweep から呼ぶ)。
 #
 #   python3 sweep_width.py inputs      破堤口の規定底面運動(data_supp/bm_w<n>/)と設定(param_sweep_<case>.txt)を作る
-#   python3 sweep_width.py table [en]  100 分の流量の表を出す(引数 en で英語の見出し)
+#   python3 sweep_width.py table       100 分の流量の表を出す
 #
 # ケース(<case> = <方式>_w<n>):
 #   破堤幅 n = 1・2・3・5 セル。列 21〜22 の堤防の、北から行 50、49〜50、49〜51、48〜52。
@@ -35,7 +35,7 @@ SITE_COLS = (20, 21)                    # 仮想壁面のサイト: 河道セル
 def sub1(text, old, new, what):
     """old がちょうど 1 回現れることを確かめて置き換える(元の設定の書き方が変わったら止める)。"""
     if text.count(old) != 1:
-        sys.exit(f"sweep_width.py: {what} に '{old}' が 1 回だけ現れない(元の設定を確かめる)")
+        sys.exit(f"sweep_width.py: '{old}' does not appear exactly once in {what} (check the original settings)")
     return text.replace(old, new)
 
 
@@ -47,7 +47,7 @@ def header(src, n, kind):
 
 def inputs():
     if not os.path.exists("data_supp/z.txt"):
-        sys.exit("sweep_width.py: data_supp/z.txt がない(先に補足の入力を作る: make data_supp/bm/bmlist.txt)")
+        sys.exit("sweep_width.py: data_supp/z.txt is missing (make the inputs of the supplement first: make data_supp/bm/bmlist.txt)")
     res = open("param_supp.txt", encoding="utf-8").read()
     vwall = open("param_supp_vwall.txt", encoding="utf-8").read()
     for p in glob.glob("param_sweep_*.txt"):      # 前回の設定を残さない
@@ -72,7 +72,7 @@ def inputs():
             s, cnt = re.subn(r"^&list_channel_breach\n.*?^/\n", "\n".join(blk) + "\n", vwall,
                              count=1, flags=re.S | re.M)
             if cnt != 1:
-                sys.exit("sweep_width.py: param_supp_vwall.txt に &list_channel_breach の群がない")
+                sys.exit("sweep_width.py: param_supp_vwall.txt has no &list_channel_breach group")
             s = sub1(s, "dir_result = 'result_supp_vwall'", f"dir_result = 'result_sweep_vw{d}_w{n}'",
                      "param_supp_vwall.txt")
             with open(f"param_sweep_vw{d}_w{n}.txt", "w", encoding="utf-8") as f:
@@ -85,18 +85,14 @@ def at_time(path, t):
     a = np.loadtxt(path, delimiter=",", comments="#")
     k = int(np.argmin(np.abs(a[:, 1] - t)))
     if abs(a[k, 1] - t) > 1e-6:
-        sys.exit(f"sweep_width.py: {path} に {t:g} 分の行がない")
+        sys.exit(f"sweep_width.py: {path} has no row at {t:g} min")
     return a[k]
 
 
-def table(en):
+def table():
     floor = np.loadtxt("data_supp/z.txt")[ROW_H - 1, FLOOR_COL - 1]
-    if en:
-        print("| Width (cells / sites) | Resolved levee Q (m³/s) | Broad-crested weir 1.7·B·H^1.5 (m³/s) | "
-              "Virtual wall f_br_diag = 0 Q / ratio to resolved | f_br_diag = 1 Q / ratio to resolved |")
-    else:
-        print("| 幅(セル数 / サイト数) | 解像堤防 Q (m³/s) | 広頂堰 1.7·B·H^1.5 (m³/s) | "
-              "仮想壁面 f_br_diag = 0 Q / 解像比 | f_br_diag = 1 Q / 解像比 |")
+    print("| Width (cells / sites) | Resolved levee Q (m³/s) | Broad-crested weir 1.7·B·H^1.5 (m³/s) | "
+          "Virtual wall f_br_diag = 0 Q / ratio to resolved | f_br_diag = 1 Q / ratio to resolved |")
     print("|---:|---:|---:|---:|---:|")
     heads = []
     for n in WIDTHS:
@@ -108,8 +104,7 @@ def table(en):
         print(f"| {n} | {q['res']:.1f} | {weir:.0f} | {q['vw0']:.1f} / {q['vw0'] / q['res']:.2f} | "
               f"{q['vw1']:.1f} / {q['vw1'] / q['res']:.2f} |")
     hs = ", ".join(f"{h:.2f}" for h in heads)
-    print(f"(H = {hs} m for widths 1, 2, 3, 5; floor {floor:.3f} m)" if en else
-          f"(H = {hs} m(幅 1・2・3・5)、堤底 {floor:.3f} m)")
+    print(f"(H = {hs} m for widths 1, 2, 3, 5; floor {floor:.3f} m)")
 
 
 if __name__ == "__main__":
@@ -117,6 +112,6 @@ if __name__ == "__main__":
     if args[:1] == ["inputs"]:
         inputs()
     elif args[:1] == ["table"]:
-        table("en" in args[1:])
+        table()
     else:
-        sys.exit("usage: python3 sweep_width.py inputs | table [en]")
+        sys.exit("usage: python3 sweep_width.py inputs | table")

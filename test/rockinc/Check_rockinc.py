@@ -160,14 +160,14 @@ def check_cover():
             worst = max(worst, abs(sd[j][i] / ha - 1.0))
             ncell += 1
             hmin, hmax = min(hmin, ha), max(hmax, ha)
-    ok = report("(T2) 自己被覆の解析解", ncell == NY * (I2 - I1 + 1) and worst < TOL_COVER,
-                "%d セル、H = %.4f〜%.4f m、max|H/H_a − 1| = %.2e (tol %.0e)"
+    ok = report("(T2) self-cover analytic solution", ncell == NY * (I2 - I1 + 1) and worst < TOL_COVER,
+                "%d cells, H = %.4f-%.4f m, max|H/H_a − 1| = %.2e (tol %.0e)"
                 % (ncell, hmin, hmax, worst, TOL_COVER))
-    for tag, tol, what in (("cover_dtg", TOL_SAME, "更新間隔 600 s(3 回)"),
-                           ("cover_mf", TOL_SAME, "morfac = 2(流れの時間 900 s)")):
+    for tag, tol, what in (("cover_dtg", TOL_SAME, "update interval 600 s (3 updates)"),
+                           ("cover_mf", TOL_SAME, "morfac = 2 (flow time 900 s)")):
         _, _, sd2 = load_state("save_" + tag, NX, NY)
         d = max(abs(sd2[j][i] / sd[j][i] - 1.0) for j in range(NY) for i in range(NX) if sd[j][i] > 0.0)
-        ok = report("(T2/T7) %s" % what, d < tol, "cover との max|ΔH/H| = %.2e (tol %.0e)" % (d, tol)) and ok
+        ok = report("(T2/T7) %s" % what, d < tol, "max|ΔH/H| from cover = %.2e (tol %.0e)" % (d, tol)) and ok
     return ok
 
 
@@ -196,8 +196,8 @@ def check_pluck():
         fs = 1.0 - math.exp(-(sd[j][i] + bp) / PL_HS)
         worst = max(worst, abs(fs / (q / qc) - 1.0))
         fs_out = q / qc
-    ok = report("(T3) 被覆の準定常(漸化式)", worst < TOL_PLUCK and fs_out > 0.1,
-                "出口の被覆率 q/q_c = %.4f、max|F_s/(q/q_c) − 1| = %.2e (tol %.0e)"
+    ok = report("(T3) quasi-steady cover (recurrence)", worst < TOL_PLUCK and fs_out > 0.1,
+                "cover fraction at the outlet q/q_c = %.4f, max|F_s/(q/q_c) − 1| = %.2e (tol %.0e)"
                 % (fs_out, worst, TOL_PLUCK))
     # T7: 加速係数の等価性(同じ地形の時間 3000 s。累積の下刻量 z − z0 が O(dts) の差で一致)
     _, z, _ = load_state("save_pluck", NX, NY)
@@ -205,7 +205,7 @@ def check_pluck():
     for tag, tol in (("pluck_mf5", TOL_MF_HALF), ("pluck_mf20", TOL_MF_DOUBLE)):
         _, z2, _ = load_state("save_" + tag, NX, NY)
         d = max(abs((z2[j][i] - z_of(i + 1, j + 1)) / dz[j] - 1.0) for j in range(NY))
-        ok = report("(T7) %s" % tag, d < tol, "累積の下刻量の pluck(morfac = 10)との max 相対差 %.2e (tol %.0e)"
+        ok = report("(T7) %s" % tag, d < tol, "max relative difference of the cumulative incision from pluck (morfac = 10) %.2e (tol %.0e)"
                     % (d, tol)) and ok
     return ok
 
@@ -244,12 +244,12 @@ def check_hump():
         emax = max(emax, e_mean)
     for r, e_mean, e_th, werr, ferr, under in rows:
         if under:
-            ok = report("(T3) 研磨の山形 r = %.1f" % r, werr < TOL_HUMP and ferr < TOL_HUMP,
-                        "E = %.4e m/s(理論 %.4e)、max|E/E_th − 1| = %.2e、max|F_s/(q_in/q_c) − 1| = %.2e (tol %.0e)"
+            ok = report("(T3) hump of abrasion r = %.1f" % r, werr < TOL_HUMP and ferr < TOL_HUMP,
+                        "E = %.4e m/s (theory %.4e), max|E/E_th − 1| = %.2e, max|F_s/(q_in/q_c) − 1| = %.2e (tol %.0e)"
                         % (e_mean, e_th, werr, ferr, TOL_HUMP)) and ok
         else:
-            ok = report("(T3) 研磨の山形 r = %.1f(全被覆)" % r, e_mean < MAX_FULL * emax,
-                        "E = %.3e m/s = 山の頂点の %.3f 倍 (max %.2f)" % (e_mean, e_mean / emax, MAX_FULL)) and ok
+            ok = report("(T3) hump of abrasion r = %.1f (full cover)" % r, e_mean < MAX_FULL * emax,
+                        "E = %.3e m/s = %.3f times the peak of the hump (max %.2f)" % (e_mean, e_mean / emax, MAX_FULL)) and ok
     return ok
 
 
@@ -290,14 +290,14 @@ def check_uplift():
         sl = max(sl, abs(sm[j] / sa[j] - 1.0))
     j1, j2 = UP_J1 - 1, UP_J2 - 1
     trend = (sm[j2] / sm[j1]) / (sa[j2] / sa[j1]) - 1.0
-    ok = report("(T8) 定常性", steady < TOL_UP_STEADY, "max|dz/dt| / U = %.2e (tol %.0e)" % (steady, TOL_UP_STEADY))
-    ok = report("(T8) 局所の釣り合い", bal < TOL_UP_BAL,
+    ok = report("(T8) steadiness", steady < TOL_UP_STEADY, "max|dz/dt| / U = %.2e (tol %.0e)" % (steady, TOL_UP_STEADY))
+    ok = report("(T8) local balance", bal < TOL_UP_BAL,
                 "max|B_p/(U dts) − 1| = %.2e (tol %.0e)" % (bal, TOL_UP_BAL)) and ok
-    ok = report("(T8) 勾配と準解析解", sl < TOL_UP_SLOPE,
-                "j = %d〜%d で S = %.5f〜%.5f(準解析解 %.5f〜%.5f)、max|S/S_a − 1| = %.2e (tol %.0e)"
+    ok = report("(T8) slope vs quasi-analytic solution", sl < TOL_UP_SLOPE,
+                "in j = %d-%d, S = %.5f-%.5f (quasi-analytic %.5f-%.5f), max|S/S_a − 1| = %.2e (tol %.0e)"
                 % (UP_J1, UP_J2, sm[j1], sm[j2], sa[j1], sa[j2], sl, TOL_UP_SLOPE)) and ok
-    ok = report("(T8) 下流ほど急になる傾き", abs(trend) < TOL_UP_TREND,
-                "S(%d)/S(%d) の準解析解との比 − 1 = %.2e (tol %.0e)" % (UP_J2, UP_J1, trend, TOL_UP_TREND)) and ok
+    ok = report("(T8) steepening trend downstream", abs(trend) < TOL_UP_TREND,
+                "ratio of S(%d)/S(%d) to the quasi-analytic solution − 1 = %.2e (tol %.0e)" % (UP_J2, UP_J1, trend, TOL_UP_TREND)) and ok
     return ok
 
 
@@ -380,13 +380,13 @@ def check_t11():
         bud = abs(sum_dz - pred) / abs(pred)
         j1, j2 = UP_J1 - 1, UP_J2 - 1
         smid[c] = (sm[j1], sm[j2], sa[j1], sa[j2])
-        ok = report("(T11) %s 定常性" % c, steady < TOL_T11_STEADY,
+        ok = report("(T11) %s steadiness" % c, steady < TOL_T11_STEADY,
                     "max|dz/dt| / U = %.2e (tol %.0e)" % (steady, TOL_T11_STEADY)) and ok
-        ok = report("(T11) %s 勾配と準解析解" % c, sl < TOL_T11_SLOPE,
-                    "r = %.1f、β = %g: j = %d〜%d で S = %.5f〜%.5f(準解析解 %.5f〜%.5f)、max|S/S_a − 1| = %.2e (tol %.0e)"
+        ok = report("(T11) %s slope vs quasi-analytic solution" % c, sl < TOL_T11_SLOPE,
+                    "r = %.1f, β = %g: in j = %d-%d, S = %.5f-%.5f (quasi-analytic %.5f-%.5f), max|S/S_a − 1| = %.2e (tol %.0e)"
                     % (r, beta, UP_J1, UP_J2, sm[j1], sm[j2], sa[j1], sa[j2], sl, TOL_T11_SLOPE)) and ok
-        ok = report("(T11) %s 土砂収支" % c, bud < TOL_T11_BUDGET,
-                    "Σ(z − z0)A = %.4f m3、隆起 − 研磨 %.4f + (給砂 %.4f − 流出 %.4f)/(1 − λ) = %.4f、相対差 %.1e (tol %.0e)"
+        ok = report("(T11) %s sediment budget" % c, bud < TOL_T11_BUDGET,
+                    "Σ(z − z0)A = %.4f m3, uplift − abrasion %.4f + (supply %.4f − outflow %.4f)/(1 − λ) = %.4f, relative difference %.1e (tol %.0e)"
                     % (sum_dz, UP_U * tg * nup - va, vfeed, vout, pred, bud, TOL_T11_BUDGET)) and ok
     return ok
 
@@ -414,19 +414,19 @@ def check_box(logfile):
     sum_dsd = sum(sd[j][i] - BX_SD0 for j in range(BX_NY) for i in range(BX_NX)) * area
     sum_ri = sum(ri[j][i] for j in range(BX_NY) for i in range(BX_NX)) * area
     max_dz = max(abs(z[j][i] - BX_Z0) for j in range(BX_NY) for i in range(BX_NX))
-    ok = report("(T4-1) 全固体", abs(sum_dz / va + 1.0) < TOL_LEDGER,
-                "Σ(z − z0) A = %.9e m3、台帳の研磨量 %.9e m3 (相対 tol %.0e)" % (sum_dz, va, TOL_LEDGER))
-    ok = report("(T4-2) 可動層", abs(sum_dsd / vp - 1.0) < TOL_LEDGER,
-                "Σ(sd − sd0) A = %.9e m3、台帳の剥離量 %.9e m3 (相対 tol %.0e)" % (sum_dsd, vp, TOL_LEDGER)) and ok
-    ok = report("(T4-3) 累積下刻", abs(sum_ri / (vp + va) - 1.0) < TOL_LEDGER,
-                "Σ Ri A = %.9e m3、剥離量 + 研磨量 %.9e m3 (相対 tol %.0e)" % (sum_ri, vp + va, TOL_LEDGER)) and ok
-    ok = report("(T4-4) 活性", vp > MIN_VP and va > MIN_VP and max_dz > MIN_DZ,
-                "剥離量 %.3e m3、研磨量 %.3e m3 (min %.0e)、max|z − z0| = %.3e m (min %.0e)"
+    ok = report("(T4-1) all solids", abs(sum_dz / va + 1.0) < TOL_LEDGER,
+                "Σ(z − z0) A = %.9e m3, abraded volume in the ledger %.9e m3 (relative tol %.0e)" % (sum_dz, va, TOL_LEDGER))
+    ok = report("(T4-2) mobile layer", abs(sum_dsd / vp - 1.0) < TOL_LEDGER,
+                "Σ(sd − sd0) A = %.9e m3, plucked volume in the ledger %.9e m3 (relative tol %.0e)" % (sum_dsd, vp, TOL_LEDGER)) and ok
+    ok = report("(T4-3) cumulative incision", abs(sum_ri / (vp + va) - 1.0) < TOL_LEDGER,
+                "Σ Ri A = %.9e m3, plucked + abraded volume %.9e m3 (relative tol %.0e)" % (sum_ri, vp + va, TOL_LEDGER)) and ok
+    ok = report("(T4-4) activity", vp > MIN_VP and va > MIN_VP and max_dz > MIN_DZ,
+                "plucked %.3e m3, abraded %.3e m3 (min %.0e), max|z − z0| = %.3e m (min %.0e)"
                 % (vp, va, MIN_VP, max_dz, MIN_DZ)) and ok
     ri0 = max(ri[j][i] for j in range(BX_NY) for i in range(BX_NX) if fr_box(i + 1, j + 1) == 0.0)
     ri1 = max(ri[j][i] for j in range(BX_NY) for i in range(BX_NX) if fr_box(i + 1, j + 1) > 0.0)
-    ok = report("(T4-5) 侵食性倍率 0 の行", ri0 == 0.0 and ri1 > 0.0,
-                "max Ri = %.3e m(倍率 > 0 のセルは %.3e m)" % (ri0, ri1)) and ok
+    ok = report("(T4-5) rows with erodibility multiplier 0", ri0 == 0.0 and ri1 > 0.0,
+                "max Ri = %.3e m (%.3e m in the cells with multiplier > 0)" % (ri0, ri1)) and ok
     return ok
 
 
@@ -439,8 +439,8 @@ def check_steep():
     ok = True
     rows = ([("steep_s%03d" % round(s * 100), s, False) for s in SLOPES_ST] + [("steep_s020_od0", 0.2, False)]
             + [("steep_s%03d_od3" % round(s * 100), s, True) for s in SLOPES_ST])
-    print("(T9) 急勾配の等流: τ_b = ρ g n² V²/h^(1/3) (1 + S²)^(7/6) と等流の釣り合い ρ g h cosθ sinθ の比(j = 20〜40 の平均)")
-    print("      構成                勾配   水路中央 τ_b/ρgh cosθsinθ  壁際 同      中央 V/V_eq   (記録)水路中央の旧式 τ_b/ρghtanθ")
+    print("(T9) steep uniform flow: ratio of τ_b = ρ g n² V²/h^(1/3) (1 + S²)^(7/6) to the uniform-flow balance ρ g h cosθ sinθ (mean over j = 20-40)")
+    print("      config              slope  middle τ_b/ρgh cosθsinθ    wall, same   middle V/V_eq (record) middle, old form τ_b/ρghtanθ")
     for tag, s, judged in rows:
         try:
             hh = load_bil("result_" + tag, "H", 1, NX_ST, NY)
@@ -472,7 +472,7 @@ def check_steep():
             mark = "  %s" % ("PASS" if g else "FAIL")
         print("      %-19s %5.2f   %8.4f                  %8.4f    %8.4f      %8.4f%s"
               % ((tag, s) + tuple(vals) + (mark,)))
-    print("(T9) f_opening_dynamic = 2・0 は記録、3 は水路中央・壁際の列とも 1 ± %.3f : %s"
+    print("(T9) f_opening_dynamic = 2 and 0 recorded, 3 within 1 ± %.3f in both the middle and the wall column : %s"
           % (TOL_ST, "PASS" if ok else "FAIL"))
     return ok
 
@@ -481,7 +481,7 @@ def check_sheet():
     """T10(記録): 面状流の τ_b を、等流の面状流(q = r L)と局所の釣り合い ρ g h S と比べる"""
     ok = True
     r = SH_RAIN * 1.0e-3 / 3600.0
-    print("(T10) 面状流(勾配 %.2f、降雨 %.0f mm/h、%d s 後)の τ_b / 等流の τ と τ_b / ρ g h S(記録)"
+    print("(T10) sheet flow (slope %.2f, rainfall %.0f mm/h, after %d s): τ_b / uniform-flow τ and τ_b / ρ g h S (record)"
           % (SH_S, SH_RAIN, 1800))
     for case in ("d00", "d45"):
         nx, ny = SH_GRID[case]
@@ -513,9 +513,9 @@ def check_sheet():
                 a, b = sum(ru) / len(ru), sum(rb) / len(rb)
                 if not (math.isfinite(a) and math.isfinite(b)):
                     ok = False
-                out.append("L=%2d m: %.3f・%.3f" % (L, a, b))
+                out.append("L=%2d m: %.3f, %.3f" % (L, a, b))
             print("      %-15s %s" % (tag, "  ".join(out)))
-    print("(T10) 記録のみ(合否なし): %s" % ("出力あり" if ok else "出力なし"))
+    print("(T10) record only (no pass/fail): %s" % ("output present" if ok else "no output"))
     return ok
 
 if __name__ == "__main__":

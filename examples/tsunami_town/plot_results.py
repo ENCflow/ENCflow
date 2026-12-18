@@ -38,14 +38,14 @@ X = (np.arange(NX) + 0.5) * DX
 Y = (np.arange(NY) + 0.5) * DX
 I_WALL, J_OPEN, I_TOWN = (26, 27), (25, 36), 28   # make_terrain.py と同じ(1 始まり)
 ZONES = [(T("海側", "seaward"), 270, 500), (T("中ほど", "middle"), 500, 800), (T("内陸", "inland"), 800, 1200)]
-CASES = [("t4", T("津波 +4 m・防潮堤 +2 m", "tsunami +4 m, seawall +2 m"), 4.0, 2.0, True, "#c0392b", "-"),
-         ("t3", T("津波 +3 m・防潮堤 +2 m", "tsunami +3 m, seawall +2 m"), 3.0, 2.0, True, "#e08214", "--"),
-         ("wall3", T("防潮堤 +3 m・開口部あり", "seawall +3 m, opening open"), 4.0, 3.0, True, "#1f5f8b", "-."),
-         ("wall3c", T("防潮堤 +3 m・開口部も閉じる", "seawall +3 m, opening closed"), 4.0, 3.0, False, "#2b8a3e", ":")]
-SUPP = [("t4", T("本体(浸水深で判定)", "main (depth criterion)"), "#c0392b"),
-        ("oneway", T("壊れても空隙率を上げない", "porosity not raised by destruction"), "#8a8983"),
-        ("load", T("流体力 hV² で判定", "load hV² criterion"), "#2b8a3e"),
-        ("load_dw", T("流体力で判定+流木", "load criterion + driftwood"), "#e08214")]
+CASES = [("t4", ("津波 +4 m・防潮堤 +2 m", "tsunami +4 m, seawall +2 m"), 4.0, 2.0, True, "#c0392b", "-"),
+         ("t3", ("津波 +3 m・防潮堤 +2 m", "tsunami +3 m, seawall +2 m"), 3.0, 2.0, True, "#e08214", "--"),
+         ("wall3", ("防潮堤 +3 m・開口部あり", "seawall +3 m, opening open"), 4.0, 3.0, True, "#1f5f8b", "-."),
+         ("wall3c", ("防潮堤 +3 m・開口部も閉じる", "seawall +3 m, opening closed"), 4.0, 3.0, False, "#2b8a3e", ":")]
+SUPP = [("t4", ("本体(浸水深で判定)", "main (depth criterion)"), "#c0392b"),
+        ("oneway", ("壊れても空隙率を上げない", "porosity not raised by destruction"), "#8a8983"),
+        ("load", ("流体力 hV² で判定", "load hV² criterion"), "#2b8a3e"),
+        ("load_dw", ("流体力で判定+流木", "load criterion + driftwood"), "#e08214")]
 C_SEA, C_GROUND, C_HOUSE, C_DEBRIS = "#7fb2e5", "#d9c7a0", "#8c564b", "#a0522d"
 
 
@@ -220,7 +220,7 @@ def maps():
         im1 = axs[1, col].imshow(np.where(st > 0, bs, np.nan), extent=EXT, cmap="Reds", vmin=0, vmax=1)
         bd = field(case, "Bd", kl)
         im2 = axs[2, col].imshow(np.where(bd > 0.002, bd, np.nan), extent=EXT, cmap="YlOrBr", vmin=0, vmax=0.3)
-        axs[0, col].set_title(lab, fontsize=10)
+        axs[0, col].set_title(T(*lab), fontsize=10)
         for r in range(3):
             draw_wall(axs[r, col], op)
             axs[r, col].set_xticks([0, 400, 800, 1200])
@@ -260,7 +260,7 @@ def series():
     total = rd("bdstock.txt").sum() * A
     for case, lab, peak, crest, op, c, ls in CASES:
         t, destroyed, left, flo, depo = ledger(case)
-        ax.plot(t, destroyed / total * 100, ls, color=c, lw=2, label=lab)
+        ax.plot(t, destroyed / total * 100, ls, color=c, lw=2, label=T(*lab))
     ax.axvspan(25, 35, color="0.9")
     ax.text(30, 3, T("引き波", "backwash"), ha="center", fontsize=8)
     ax.axvspan(15, 25, color="#e8f0fa")
@@ -287,7 +287,7 @@ def series():
                 ax.text(x0 + v / 2, r, f"{v:.0f}", ha="center", va="center", fontsize=8)
             x0 += v
     ax.set_yticks(range(len(CASES)))
-    ax.set_yticklabels([lab for _, lab, *_ in CASES], fontsize=8)
+    ax.set_yticklabels([T(*lab) for _, lab, *_ in CASES], fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel(T("瓦礫 (千 m³。家屋ストックは計 117 千 m³)", "debris (1000 m³; house stock 117,000 m³ in total)"))
     ax.set_title(T("60 分の瓦礫の行き先", "Where the debris is at 60 min"), fontsize=10)
@@ -305,8 +305,8 @@ def supp():
         im = ax.imshow(np.where(st > 0, bs, np.nan), extent=EXT, cmap="Reds", vmin=0, vmax=1)
         draw_wall(ax)
         vol = (bs * st * A).sum()
-        ax.set_title(T(f"{lab}: 破壊 {vol / 1000:.0f} 千 m³({vol / (st.sum() * A) * 100:.0f} %)",
-                       f"{lab}: {vol / 1000:.0f}k m³ destroyed ({vol / (st.sum() * A) * 100:.0f} %)"), fontsize=9)
+        ax.set_title(T(f"{lab[0]}: 破壊 {vol / 1000:.0f} 千 m³({vol / (st.sum() * A) * 100:.0f} %)",
+                       f"{lab[1]}: {vol / 1000:.0f}k m³ destroyed ({vol / (st.sum() * A) * 100:.0f} %)"), fontsize=9)
     for ax in axs[1]:
         ax.set_xlabel("x (m)")
     for ax in axs[:, 0]:
@@ -317,8 +317,8 @@ def supp():
     fig, axs = plt.subplots(1, 2, figsize=(13, 4), constrained_layout=True)
     for case, lab, c in SUPP:
         t, destroyed, left, flo, depo = ledger(case)
-        axs[0].plot(t, left / 1000, color=c, lw=1.8, label=lab)
-        axs[1].plot(t, flo / 1000, color=c, lw=1.8, label=lab)
+        axs[0].plot(t, left / 1000, color=c, lw=1.8, label=T(*lab))
+        axs[1].plot(t, flo / 1000, color=c, lw=1.8, label=T(*lab))
     axs[0].set_ylabel(T("残っている家屋ストック (千 m³)", "remaining house stock (1000 m³)"))
     axs[1].set_ylabel(T("流れている瓦礫 (千 m³)", "floating debris (1000 m³)"))
     for ax in axs:
@@ -333,16 +333,15 @@ def supp():
 def table():
     st = rd("bdstock.txt")
     total = st.sum() * A
-    print(T("ケース | 最大浸水深(市街地の最大 / 平均) | 2 m 以上の面積 | 破壊率(全体 / 海側 / 中ほど / 内陸) | 35 分の破壊率 | 市街地に積もる | 浜・海に積もる | 流れている | 沖へ出る",
-            "case | max depth (town max / mean) | area >= 2 m | destroyed (all / seaward / middle / inland) | destroyed at 35 min | in town | beach and sea | floating | offshore"))
-    for case, lab, *_ in CASES + [(c, l, None, None, None, None, None) for c, l, _ in SUPP[1:]]:
+    print("case | max depth (town max / mean) | area >= 2 m | destroyed (all / seaward / middle / inland) | destroyed at 35 min | in town | beach and sea | floating | offshore")
+    for case, (_, lab_en), *_ in CASES + [(c, l, None, None, None, None, None) for c, l, _ in SUPP[1:]]:
         kl = max(frames(case))
         h = rd(f"result_{case}/H9999.txt")[:, I_TOWN - 1:]
         bs = field(case, "Bs", kl)
         zs = [(bs * st)[:, (X > a) & (X < b)].sum() / st[:, (X > a) & (X < b)].sum() * 100 for _, a, b in ZONES]
         b35 = field(case, "Bs", k_at(case, 35))
         f = fate(case)
-        print(f"{lab} | {h.max():.2f} / {h.mean():.2f} m | {(h > 2).mean() * 100:.0f} % | {f['destroyed'] / total * 100:.0f} / "
+        print(f"{lab_en} | {h.max():.2f} / {h.mean():.2f} m | {(h > 2).mean() * 100:.0f} % | {f['destroyed'] / total * 100:.0f} / "
               f"{zs[0]:.0f} / {zs[1]:.0f} / {zs[2]:.0f} % | {(b35 * st).sum() / st.sum() * 100:.0f} % | {f['town']:.0f} | {f['sea']:.0f} | "
               f"{f['floating']:.0f} | {f['out']:.0f}")
 

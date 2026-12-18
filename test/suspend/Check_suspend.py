@@ -89,15 +89,15 @@ def check_conservation(savedir):
     ok1 = abs(solids) < TOL_SUM
     ok2 = max_ident < TOL_SD
     ok3 = max_hs > MIN_HS and max_dz > MIN_DZ
-    print("(1) 固体総量保存: sum(hs)+(1-λ)sum(z-z0) = %.3e m*cell (tol %.0e) : %s"
+    print("(1) total solids: sum(hs)+(1-λ)sum(z-z0) = %.3e m*cell (tol %.0e) : %s"
           % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
-    print("(2) 共動更新    : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
+    print("(2) co-update   : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
           % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
-    print("(3) 活性確認    : max(hs) = %.3e m, max|z-z0| = %.3e m : %s"
+    print("(3) activity    : max(hs) = %.3e m, max|z-z0| = %.3e m : %s"
           % (max_hs, max_dz, "PASS" if ok3 else "FAIL"))
-    print("    (参考) min(hs) = %.3e m(強い乾燥化での負値は h1 と同種の既知挙動)" % min_hs)
+    print("    (for reference) min(hs) = %.3e m (a negative value under strong drying is a known behaviour of the same kind as h1)" % min_hs)
     ok = ok1 and ok2 and ok3
-    print("== suspend 検定: %s ==" % ("PASS" if ok else "FAIL"))
+    print("== suspend check: %s ==" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 

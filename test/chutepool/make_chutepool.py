@@ -81,6 +81,6 @@ if __name__ == "__main__":
     if sys.argv[1] in FILES:
         print(cut(sys.argv[1]))
     elif sys.argv[1] == "param":        # 保守用: 置いてある param_*.txt はこの出力
-        print(param(sys.argv[2]))
+        print(param(sys.argv[2]))  # stdout=file
     elif sys.argv[1] == "names":
         print(" ".join(CASES))

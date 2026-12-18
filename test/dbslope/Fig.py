@@ -254,7 +254,7 @@ def main():
     if all(os.path.isdir(os.path.join(HERE, 'result_' + mi.case_name(l, g))) for l, g in mi.CASES):
         result()
     else:
-        print('result_<case>/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_<case>/ not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

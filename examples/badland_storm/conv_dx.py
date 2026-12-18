@@ -49,7 +49,7 @@ for k, (res, dx) in enumerate(cases):
         ax[r, k].set_title("Δx = %g m, T_geo = %.1e s" % (dx, t[n] * MORFAC), fontsize=9)
 fig.colorbar(im, ax=ax.ravel().tolist(), shrink=0.6, label="z (m)")
 fig.savefig(FIGNAME, dpi=110, bbox_inches="tight")
-print("| Δx (m) | T_geo (s) | Δz の重心波長 (m) | 谷間隔 (m) / 本数(100 m あたり) | 間隔 / Δx | 崖面帯の起伏 (m) | 平均低下 / 最大下刻 (m) | 谷頭 x (m) | 勾配の中央値 / 99 % 点 |")
+print("| Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing (m) / number (per 100 m) | Spacing / Δx | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |")
 print("|---|---|---|---|---|---|---|---|---|")
 for r in rows:
     print("| %g | %.1e | %.1f | %s / %.1f | %.1f | %.2f | %.1f / %.1f | %.1f | %.2f / %.1f |" % (

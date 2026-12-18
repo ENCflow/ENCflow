@@ -203,6 +203,6 @@ if __name__ == "__main__":
         for j in range(1, ny + 1):
             print(" ".join("%.3f" % ground(geom, ori, i, j) for i in range(1, nx + 1)))
     elif sys.argv[1] == "param":
-        print(param(sys.argv[2]))
+        print(param(sys.argv[2]))  # stdout=file
     elif sys.argv[1] == "names":
         print(" ".join(names()))

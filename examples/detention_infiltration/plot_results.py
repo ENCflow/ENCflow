@@ -40,15 +40,15 @@ INK, INK2, GRID = "#191919", "#666666", "#e4e3df"
 MEAS = ("pre", "dev", "pond", "infil", "regional")
 COLOR = {"pre": INK2, "dev": "#257de0", "pond": "#f47230", "infil": "#00b894", "regional": "#f2a600"}
 STYLE = {"pre": (0, (4, 2)), "dev": "-", "pond": "-", "infil": "-", "regional": "-"}
-LABEL = {"pre": T("開発前(山林)", "before development (forest)"), "dev": T("開発後(対策なし)", "developed (no measure)"),
-         "pond": T("開発地ごとの調整池", "on-site detention ponds"), "infil": T("浸透施設(同じ量)", "infiltration (same volume)"),
-         "regional": T("出口の調節池", "regional pond at the outlet")}
-STORM_LABEL = {"small": T("小さい雨(ピーク 30 mm/h)", "small storm (peak 30 mm/h)"),
-               "design": T("計画の雨(ピーク 60 mm/h)", "design storm (peak 60 mm/h)"),
-               "extreme": T("大きい雨(ピーク 120 mm/h)", "extreme storm (peak 120 mm/h)"),
-               "long": T("長い雨(24 時間、252 mm)", "long storm (24 h, 252 mm)"),
-               "late": T("強い雨が終わりの長い雨", "long storm, burst at the end")}
-SOIL_LABEL = {"d": T("地下水が深い地盤", "deep water table"), "s": T("地下水が浅い地盤", "shallow water table")}
+LABEL = {"pre": ("開発前(山林)", "before development (forest)"), "dev": ("開発後(対策なし)", "developed (no measure)"),
+         "pond": ("開発地ごとの調整池", "on-site detention ponds"), "infil": ("浸透施設(同じ量)", "infiltration (same volume)"),
+         "regional": ("出口の調節池", "regional pond at the outlet")}
+STORM_LABEL = {"small": ("小さい雨(ピーク 30 mm/h)", "small storm (peak 30 mm/h)"),
+               "design": ("計画の雨(ピーク 60 mm/h)", "design storm (peak 60 mm/h)"),
+               "extreme": ("大きい雨(ピーク 120 mm/h)", "extreme storm (peak 120 mm/h)"),
+               "long": ("長い雨(24 時間、252 mm)", "long storm (24 h, 252 mm)"),
+               "late": ("強い雨が終わりの長い雨", "long storm, burst at the end")}
+SOIL_LABEL = {"d": ("地下水が深い地盤", "deep water table"), "s": ("地下水が浅い地盤", "shallow water table")}
 
 
 def rdir(c):
@@ -126,7 +126,7 @@ def fig_setup():
     for storm, col, ls in zip(("small", "design", "extreme", "long", "late"),
                               ("#00b894", "#257de0", "#f47230", INK2, INK2), ("-", "-", "-", "-", (0, (4, 2)))):
         t = np.arange(0.0, T_END[storm] + 1e-9, 1.0 / 6.0)
-        ax.plot(t, [rain(x, storm) for x in t], color=col, ls=ls, lw=1.5, label=STORM_LABEL[storm])
+        ax.plot(t, [rain(x, storm) for x in t], color=col, ls=ls, lw=1.5, label=T(*STORM_LABEL[storm]))
     ax.set_xlim(0, 36)
     ax.set_xlabel(T("時刻 (h)", "time (h)"))
     ax.set_ylabel(T("雨 (mm/h)", "rain (mm/h)"))
@@ -147,9 +147,9 @@ def fig_outlet():
             if not have(c):
                 continue
             t, q = flux(c, 1)
-            ax.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=LABEL[m])
+            ax.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=T(*LABEL[m]))
         ax.set_xlim(0, 8)
-        ax.set_title(STORM_LABEL[storm], fontsize=10, loc="left")
+        ax.set_title(T(*STORM_LABEL[storm]), fontsize=10, loc="left")
         ax.set_xlabel(T("時刻 (h)", "time (h)"))
         ax.grid(color=GRID, lw=0.6)
     axs[0].set_ylabel(T("流域の出口の流量 (m³/s)", "discharge at the outlet (m³/s)"))
@@ -166,7 +166,7 @@ def fig_sites():
         if not have(c):
             continue
         t, q = site_release(c, 0)
-        a1.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=LABEL[m])
+        a1.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=T(*LABEL[m]))
     a1.set_xlim(0, 12)
     a1.set_xlabel(T("時刻 (h)", "time (h)"))
     a1.set_ylabel(T("北西の開発地から川へ (m³/s)", "from the NW site to the stream (m³/s)"))
@@ -178,7 +178,7 @@ def fig_sites():
         if not have(c):
             continue
         a = dam(c, 1)
-        a2.plot(a[:, 0], a[:, 2], color=col, lw=1.4, label=STORM_LABEL[storm])
+        a2.plot(a[:, 0], a[:, 2], color=col, lw=1.4, label=T(*STORM_LABEL[storm]))
     a2.axhline(2.0, color=INK2, lw=0.8, ls="--")
     a2.axhline(2.5, color=INK2, lw=0.8, ls=":")
     a2.text(11.9, 2.03, T("設計の水深", "design depth"), fontsize=8, color=INK2, ha="right")
@@ -204,10 +204,10 @@ def fig_ground():
             if not have(c):
                 continue
             t, q = flux(c, 1)
-            ax.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=LABEL[m])
+            ax.plot(t, q, color=COLOR[m], ls=STYLE[m], lw=1.4, label=T(*LABEL[m]))
         ax.set_xlim(0, 36)
         ax.set_xlabel(T("時刻 (h)", "time (h)"))
-        ax.set_title(STORM_LABEL[storm] + T("・", ", ") + SOIL_LABEL[soil], fontsize=10, loc="left")
+        ax.set_title(T(*STORM_LABEL[storm]) + T("・", ", ") + T(*SOIL_LABEL[soil]), fontsize=10, loc="left")
         ax.grid(color=GRID, lw=0.6)
     axs[0].set_ylabel(T("流域の出口の流量 (m³/s)", "discharge at the outlet (m³/s)"))
     axs[0].legend(fontsize=8, frameon=False)
@@ -232,8 +232,8 @@ def sizing_file(fn):
 
 def tables():
     sz = sizing()
-    print("\n表 1 調整池と浸透施設の寸法(計画の雨、地下水が深い地盤の開発前・開発後の計算から)\n")
-    print("| 開発地 | 開発前のピーク m³/s | 開発後のピーク m³/s | 調整池の容量 m³(m³/ha) | オリフィスの幅 m | 浸透施設で足す浸透能 mm/h |")
+    print("\nTable 1 Sizes of the detention ponds and the infiltration facilities (from the pre- and post-development runs of the design storm with the deep water table)\n")
+    print("| Site | Pre-development peak m³/s | Post-development peak m³/s | Pond capacity m³ (m³/ha) | Orifice width m | Infiltration capacity added by the facilities mm/h |")
     print("|---|---:|---:|---:|---:|---:|")
     for name in list(SITES) + ["regional"]:
         s = sz[name]
@@ -242,12 +242,12 @@ def tables():
             per = "{:,.0f}({:.0f})".format(s["vol"], s["vol"] / area)
         else:
             per = "{:,.0f}".format(s["vol"])
-        print("| %s | %.2f | %.2f | %s | %.2f | %s |" % (LABEL["regional"] if name == "regional" else name, s["qa"],
+        print("| %s | %.2f | %.2f | %s | %.2f | %s |" % (LABEL["regional"][1] if name == "regional" else name, s["qa"],
                                                       s["qd"], per, s["b"],
                                                       "%.1f" % s["add"] if name != "regional" else "—"))
 
-    print("\n表 2 開発地から川へ出る流量のピーク m³/s(4 か所の平均。括弧は開発前のピークとの比)\n")
-    print("| 雨 | " + " | ".join(LABEL[m] for m in ("pre", "dev", "pond", "infil")) + " |")
+    print("\nTable 2 Peak discharge from the sites to the stream m³/s (mean of the four sites; in parentheses, the ratio to the pre-development peak)\n")
+    print("| Storm | " + " | ".join(LABEL[m][1] for m in ("pre", "dev", "pond", "infil")) + " |")
     print("|---|" + "---:|" * 4)
     for storm in ("small", "design", "extreme"):
         base = None
@@ -265,10 +265,10 @@ def tables():
                 cells.append("%.2f(%s)" % (pk, "%.0f" % r if r >= 10.0 else "%.2f" % r))
             else:
                 cells.append("%.2f" % pk)
-        print("| %s | %s |" % (STORM_LABEL[storm], " | ".join(cells)))
+        print("| %s | %s |" % (STORM_LABEL[storm][1], " | ".join(cells)))
 
-    print("\n表 3 調整池の最大の水深 m と、天端を越えて流れた量 千 m³(開発地ごとの調整池は 4 か所の平均)\n")
-    print("| 雨 | 開発地ごとの調整池 | 出口の調節池 |")
+    print("\nTable 3 Maximum depth of the ponds m and the volume that passed over the crest 10³ m³ (mean of the four sites for the on-site ponds)\n")
+    print("| Storm | On-site detention ponds | Regional pond at the outlet |")
     print("|---|---:|---:|")
     for storm in ("small", "design", "extreme"):
         cells = []
@@ -278,11 +278,11 @@ def tables():
                 continue
             hs = [dam(c, k + 1)[:, 2].max() for k in ks]
             sp = [float(np.sum(dam(c, k + 1)[:, 6])) * 300.0 / 1e3 for k in ks]
-            cells.append("%.2f、%.1f" % (np.mean(hs), np.mean(sp)))
-        print("| %s | %s |" % (STORM_LABEL[storm], " | ".join(cells)))
+            cells.append("%.2f, %.1f" % (np.mean(hs), np.mean(sp)))
+        print("| %s | %s |" % (STORM_LABEL[storm][1], " | ".join(cells)))
 
-    print("\n表 4 流域の出口のピーク流量 m³/s(括弧は時刻 h)と、流出量 千 m³(地下水が深い地盤)\n")
-    print("| 雨 | " + " | ".join(LABEL[m] for m in MEAS) + " |")
+    print("\nTable 4 Peak discharge at the catchment outlet m³/s (in parentheses, time h) and runoff volume 10³ m³ (deep water table)\n")
+    print("| Storm | " + " | ".join(LABEL[m][1] for m in MEAS) + " |")
     print("|---|" + "---:|" * len(MEAS))
     for storm in ("small", "design", "extreme"):
         cells = []
@@ -293,8 +293,8 @@ def tables():
                 continue
             t, q = flux(c, 1)
             k = int(np.argmax(q))
-            cells.append("%.1f(%.2f)、%.0f" % (q[k], t[k], vol(t, q) / 1e3))
-        print("| %s | %s |" % (STORM_LABEL[storm], " | ".join(cells)))
+            cells.append("%.1f(%.2f), %.0f" % (q[k], t[k], vol(t, q) / 1e3))
+        print("| %s | %s |" % (STORM_LABEL[storm][1], " | ".join(cells)))
 
 
 def table_farm():
@@ -303,11 +303,11 @@ def table_farm():
     cases = ("d_design_prefarm", "d_design_dev", "d_design_pondfarm", "d_design_pre", "d_design_pond")
     if not all(have(c) for c in cases) or not sf:
         return
-    print("\n表 5 補足: 開発前が畑の場合(計画の雨、地下水が深い地盤)。流域の出口のピーク m³/s(時刻 h)と開発地のピーク m³/s(時刻 h、4 か所の平均)\n")
-    print("| 開発前 | 開発前 | 開発後(対策なし) | 開発地ごとの調整池 | 調整池の容量(4 か所の平均) |")
+    print("\nTable 5 Supplement: fields before development (design storm, deep water table). Peak at the catchment outlet m³/s (time h) and peak of the sites m³/s (time h, mean of the four sites)\n")
+    print("| Before development | Before development | Developed (no measure) | On-site detention ponds | Pond capacity (mean of the four sites) |")
     print("|---|---:|---:|---:|---:|")
-    for lab, pre, pond, szd in ((T("山林(本編)", "forest (main)"), "d_design_pre", "d_design_pond", sizing()),
-                                (T("畑(補足)", "fields (supplement)"), "d_design_prefarm", "d_design_pondfarm", sf)):
+    for lab, pre, pond, szd in (("forest (main)", "d_design_pre", "d_design_pond", sizing()),
+                                ("fields (supplement)", "d_design_prefarm", "d_design_pondfarm", sf)):
         cells = []
         for c in (pre, "d_design_dev", pond):
             t, q = flux(c, 1)
@@ -327,8 +327,8 @@ def signed(v, f):
 
 def table_ground():
     """地下水の深さと浸透施設"""
-    print("\n表 6 地下水の深さと浸透施設: 流域の出口のピーク流量 m³/s(括弧は時刻 h)と流出量 千 m³\n")
-    print("| 地盤・雨 | " + " | ".join(LABEL[m] for m in ("pre", "dev", "infil")) + " | 浸透施設 − 開発後(ピーク・流出量) |")
+    print("\nTable 6 Depth of the water table and infiltration facilities: peak discharge at the catchment outlet m³/s (in parentheses, time h) and runoff volume 10³ m³\n")
+    print("| Ground, storm | " + " | ".join(LABEL[m][1] for m in ("pre", "dev", "infil")) + " | Infiltration − developed (peak, volume) |")
     print("|---|---:|---:|---:|---:|")
     for soil in ("d", "s"):
         for storm in ("design", "long", "late"):
@@ -341,13 +341,13 @@ def table_ground():
                     r[m] = (q[k], t[k], vol(t, q))
             if not r:
                 continue
-            cells = ["%.1f(%.2f)、%.0f" % (r[m][0], r[m][1], r[m][2] / 1e3) if m in r else "—"
+            cells = ["%.1f(%.2f), %.0f" % (r[m][0], r[m][1], r[m][2] / 1e3) if m in r else "—"
                      for m in ("pre", "dev", "infil")]
             eff = "—"
             if "dev" in r and "infil" in r:
-                eff = "%s、%s" % (signed(r["infil"][0] - r["dev"][0], "%.1f"),
+                eff = "%s, %s" % (signed(r["infil"][0] - r["dev"][0], "%.1f"),
                                   signed((r["infil"][2] - r["dev"][2]) / 1e3, "%.0f"))
-            print("| %s・%s | %s | %s |" % (SOIL_LABEL[soil], STORM_LABEL[storm], " | ".join(cells), eff))
+            print("| %s, %s | %s | %s |" % (SOIL_LABEL[soil][1], STORM_LABEL[storm][1], " | ".join(cells), eff))
 
 
 def main():

@@ -34,6 +34,17 @@ import os
 import re
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_timecenter.py: checks of test/timecenter (time centering f_time_center = 1; developer.md §166)
+
+  python3 Check_timecenter.py dam [result directory]           (1) partial dam break in a closed tank
+  python3 Check_timecenter.py restart <full run> <restarted>   (2) a restarted run matches the full run
+  python3 Check_timecenter.py nohist <restarted>               (3) restart without the previous step's values
+  python3 Check_timecenter.py wave [table]                     (4)(5) small humps on a uniform flow and the
+                                                               Courant-number warning; table also prints the table
+Exit code 1 on any failure.
+"""
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_init as mi   # noqa: E402
 
@@ -58,7 +69,7 @@ def read_bil(resdir, name, nx, ny):
     if sys.byteorder != "little":
         a.byteswap()
     if len(a) != nx * ny:
-        raise SystemExit(f"FAIL: {resdir}/{name}.bil の大きさが {nx} × {ny} でない({len(a)})")
+        raise SystemExit(f"FAIL: {resdir}/{name}.bil is not {nx} × {ny} ({len(a)})")
     return [a[j * nx:(j + 1) * nx].tolist() for j in range(ny)]
 
 
@@ -77,7 +88,7 @@ def read_log(resdir):
 def param_value(path, key):
     m = re.search(rf"^\s*{key}\s*=\s*([^!\s]+)", open(path, encoding="utf-8").read(), re.M)
     if not m:
-        raise SystemExit(f"FAIL: {path} に {key} がない")
+        raise SystemExit(f"FAIL: {path} has no {key}")
     return float(m.group(1))
 
 
@@ -89,7 +100,7 @@ def check_dam(resdir):
     for key, val in (("dt", mi.DAM_DT), ("tt", mi.DAM_TT), ("nx", mi.DAM_NX), ("ny", mi.DAM_NY),
                      ("dx", mi.DAM_DX), ("dy", mi.DAM_DX), ("rn0", mi.DAM_RN)):
         if param_value(f"{here}/param.txt", key) != val:
-            print(f"FAIL (1) dam: param.txt の {key} が make_init.py の値 {val} と違う")
+            print(f"FAIL (1) dam: {key} in param.txt differs from the value {val} in make_init.py")
             ok = False
     rows = read_log(resdir)
     cn = max(r[2] for r in rows)
@@ -100,17 +111,17 @@ def check_dam(resdir):
     n_wet = sum(1 for a, b in zip(h0, h1) if a < DD and b >= DD)
     n_dry = sum(1 for m, b in zip(hmax, h1) if m >= DD and b < DD)
     n_never = sum(1 for m in hmax if m <= 0.0)
-    print(f"  dam: Cn_max {cn:.4f}, 水量の変化(相対) {dvol:.1e}, 濡れたセル {n_wet}, 乾いたセル {n_dry}, "
-          f"濡れなかったセル {n_never}(全 {nx * ny})")
+    print(f"  dam: Cn_max {cn:.4f}, change of the water volume (relative) {dvol:.1e}, wetted cells {n_wet}, dried cells {n_dry}, "
+          f"never-wetted cells {n_never} (of {nx * ny})")
     if not cn < CN_WARN:
-        print(f"FAIL (1) dam: クーラン数の最大 {cn:.4f} が {CN_WARN} 以上")
+        print(f"FAIL (1) dam: max Courant number {cn:.4f} is {CN_WARN} or more")
         ok = False
     if dvol > TOL_VOL:
-        print(f"FAIL (1) dam: 水量が保存されない(相対 {dvol:.2e} > {TOL_VOL:.0e})")
+        print(f"FAIL (1) dam: the water volume is not conserved (relative {dvol:.2e} > {TOL_VOL:.0e})")
         ok = False
-    for n, lim, what in ((n_wet, N_WET, "濡れたセル"), (n_dry, N_DRY, "乾いたセル"), (n_never, N_NEVER, "濡れなかったセル")):
+    for n, lim, what in ((n_wet, N_WET, "wetted cells"), (n_dry, N_DRY, "dried cells"), (n_never, N_NEVER, "never-wetted cells")):
         if n < lim:
-            print(f"FAIL (1) dam: {what}が {n}(< {lim})。構成が乾湿を通っていない")
+            print(f"FAIL (1) dam: {what} {n} (< {lim}); the configuration does not go through wetting and drying")
             ok = False
     return ok
 
@@ -121,7 +132,7 @@ def check_restart(full, rst):
     for name in ("H9998", "u9998", "v9998"):
         a, b = (open(f"{d}/{name}.bil", "rb").read() for d in (full, rst))
         if a != b:
-            print(f"FAIL (2) restart: {name}.bil が通しの計算と再開した計算で違う")
+            print(f"FAIL (2) restart: {name}.bil differs between the uninterrupted and the restarted runs")
             ok = False
     # Log.txt の最大の列(Cn_max・h_max・V_max)は、前の行からの間の最大なので、再開した計算の最初の行
     # (再開した時刻の瞬間の値)は通しの計算の同じ時刻の行と違う。その後の行を比べる
@@ -130,7 +141,7 @@ def check_restart(full, rst):
     rr = rr[1:]
     rf = [r for r in read_log(full) if r[0] > t1 + 1e-9]
     if not rr or [r[3] for r in rf] != [r[3] for r in rr]:
-        print(f"FAIL (2) restart: Log.txt の t > {t1:g} s の行が違う")
+        print(f"FAIL (2) restart: the lines of Log.txt for t > {t1:g} s differ")
         ok = False
     nrow = 0
     for k in range(1, len(mi.DAM_PROBES) + 1):
@@ -138,9 +149,9 @@ def check_restart(full, rst):
         tail = pf[len(pf) - len(pr):]
         nrow += len(pr)
         if not pr or tail != pr:
-            print(f"FAIL (2) restart: プローブ {k} の再開後の行が違う")
+            print(f"FAIL (2) restart: the lines of probe {k} after the restart differ")
             ok = False
-    print(f"  restart: 再開 t = {t1:g} s、終了時の H・u・v(bil)、Log.txt {len(rr)} 行、プローブ {nrow} 行を比べた")
+    print(f"  restart: restarted at t = {t1:g} s; compared H, u, v at the end (bil), {len(rr)} lines of Log.txt, {nrow} probe lines")
     return ok
 
 
@@ -150,12 +161,12 @@ def check_nohist(rst):
     rows = read_log(rst)
     dvol = max(abs(r[1] - rows[0][1]) for r in rows) / rows[0][1]
     cn = max(r[2] for r in rows)
-    print(f"  nohist: t = {rows[0][0]:g}〜{rows[-1][0]:g} s、Cn_max {cn:.4f}、水量の変化(相対) {dvol:.1e}")
+    print(f"  nohist: t = {rows[0][0]:g}-{rows[-1][0]:g} s, Cn_max {cn:.4f}, change of the water volume (relative) {dvol:.1e}")
     if rows[-1][0] < mi.DAM_TT - 2.0 * mi.DAM_DT * 10:
-        print("FAIL (3) nohist: 計算が終了時刻まで進んでいない")
+        print("FAIL (3) nohist: the run did not reach the end time")
         ok = False
     if dvol > TOL_VOL or not cn < CN_WARN:
-        print(f"FAIL (3) nohist: 水量の変化 {dvol:.2e} かクーラン数 {cn:.4f} が判定を外れた")
+        print(f"FAIL (3) nohist: the change of the water volume {dvol:.2e} or the Courant number {cn:.4f} is outside the criteria")
         ok = False
     return ok
 
@@ -228,52 +239,52 @@ def check_wave(table):
     rows = []
     for name, (tc, dt, hcap) in mi.WAVE_CASES.items():
         ad, pd, au, pu, row, far = res[name]
-        rows.append(f"{name:9s} f_time_center {tc}  Δt {dt:.6f} s  f_hcap_upwind {hcap}  下流 {ad / a2:.4f} (x {pd:.2f} m)"
-                    f"  上流 {au / a2:.4f} (x {pu:.2f} m)")
+        rows.append(f"{name:9s} f_time_center {tc}  Δt {dt:.6f} s  f_hcap_upwind {hcap}  downstream {ad / a2:.4f} (x {pd:.2f} m)"
+                    f"  upstream {au / a2:.4f} (x {pu:.2f} m)")
         # (e)
         if row > TOL_ROW or far > TOL_FAR:
-            print(f"FAIL (4e) {name}: 行の差 {row:.1e}(> {TOL_ROW:.0e})か、遠方の乱れ {far:.1e}(> {TOL_FAR:.0e})")
+            print(f"FAIL (4e) {name}: difference between rows {row:.1e} (> {TOL_ROW:.0e}) or disturbance far from the hump {far:.1e} (> {TOL_FAR:.0e})")
             ok = False
-    rows.append(f"理論: 高さ a/2 = {a2 * 1e3:.1f} mm を 1 とした値。位置は下流 {xd:.2f} m、上流 {xu:.2f} m")
+    rows.append(f"theory: heights relative to a/2 = {a2 * 1e3:.1f} mm; positions downstream {xd:.2f} m, upstream {xu:.2f} m")
 
     # (a) 時間中心は時間刻みによらない
     for base in ("tc", "tc_up"):
-        for k, lab in ((0, "下流"), (2, "上流")):
+        for k, lab in ((0, "downstream"), (2, "upstream")):
             d = abs(res[base][k] - res[base + "_dt"][k]) / a2
-            rows.append(f"(a) {base} と {base}_dt の差({lab}): {d:.5f}(≤ {TOL_TC_DT})")
+            rows.append(f"(a) difference between {base} and {base}_dt ({lab}): {d:.5f} (≤ {TOL_TC_DT})")
             if d > TOL_TC_DT:
-                print(f"FAIL (4a) {base}: {lab}の山の高さが時間刻みで {d:.4f} 変わる(> {TOL_TC_DT})")
+                print(f"FAIL (4a) {base}: the {lab} crest height changes by {d:.4f} with the time step (> {TOL_TC_DT})")
                 ok = False
     # (b) 時間中心と線形の理論
     for name in ("tc", "tc_dt"):
-        for k, lab, xt in ((0, "下流", xd), (2, "上流", xu)):
+        for k, lab, xt in ((0, "downstream", xd), (2, "upstream", xu)):
             e, ex = abs(res[name][k] / a2 - 1.0), abs(res[name][k + 1] - xt)
-            rows.append(f"(b) {name}({lab}): 高さの差 {e:.4f}(≤ {TOL_TC_A})、位置の差 {ex:.3f} m(≤ {TOL_X})")
+            rows.append(f"(b) {name} ({lab}): height difference {e:.4f} (≤ {TOL_TC_A}), position difference {ex:.3f} m (≤ {TOL_X})")
             if e > TOL_TC_A or ex > TOL_X:
-                print(f"FAIL (4b) {name}: {lab}の山の高さの差 {e:.4f}(> {TOL_TC_A})か位置の差 {ex:.3f} m(> {TOL_X})")
+                print(f"FAIL (4b) {name}: {lab} crest height difference {e:.4f} (> {TOL_TC_A}) or position difference {ex:.3f} m (> {TOL_X})")
                 ok = False
     # (c) 既定の形と線形の解析
     for df, tcn in (("df", "tc"), ("df_dt", "tc_dt")):
         rp, rm = wave_ratio(mi.WAVE_CASES[df][1])
-        for k, lab, rt in ((0, "下流", rp), (2, "上流", rm)):
+        for k, lab, rt in ((0, "downstream", rp), (2, "upstream", rm)):
             r = res[df][k] / res[tcn][k]
-            rows.append(f"(c) {df} / {tcn}({lab}): {r:.4f}、線形の解析 {rt:.4f}、差 {abs(r - rt):.4f}(≤ {TOL_DF})")
+            rows.append(f"(c) {df} / {tcn} ({lab}): {r:.4f}, linear analysis {rt:.4f}, difference {abs(r - rt):.4f} (≤ {TOL_DF})")
             if abs(r - rt) > TOL_DF:
-                print(f"FAIL (4c) {df}: {lab}の山の高さの比 {r:.4f} が線形の解析 {rt:.4f} と合わない(> {TOL_DF})")
+                print(f"FAIL (4c) {df}: the {lab} crest height ratio {r:.4f} does not match the linear analysis {rt:.4f} (> {TOL_DF})")
                 ok = False
     # (d) 既定のエッジ水深(風上)
     for name in ("tc_up", "tc_up_dt"):
-        for k, lab in ((0, "下流"), (2, "上流")):
+        for k, lab in ((0, "downstream"), (2, "upstream")):
             e = abs(res[name][k] / a2 - 1.0)
-            rows.append(f"(d) {name}({lab}): 高さの差 {e:.4f}(≤ {TOL_UP_A})")
+            rows.append(f"(d) {name} ({lab}): height difference {e:.4f} (≤ {TOL_UP_A})")
             if e > TOL_UP_A:
-                print(f"FAIL (4d) {name}: {lab}の山の高さの差 {e:.4f}(> {TOL_UP_A})")
+                print(f"FAIL (4d) {name}: {lab} crest height difference {e:.4f} (> {TOL_UP_A})")
                 ok = False
 
     # (5) クーラン数の警告
     nstep = int(round(mi.WAVE_TT / mi.WAVE_CASES["tc_cn"][1]))
     first, last, nwarn = read_warnings("tc_cn")
-    rows.append(f"(5) tc_cn の警告: 最初の超過 {first}、まとめ {last}、WARNING の行 {nwarn}(ステップの数 {nstep})")
+    rows.append(f"(5) warnings of tc_cn: first exceedance {first}, summary {last}, WARNING lines {nwarn} (number of steps {nstep})")
     good = (len(first) == 1 and len(last) == 1 and nwarn == 2)
     if good:
         cn1, lim1, t1 = (float(v) for v in first[0])
@@ -281,20 +292,20 @@ def check_wave(table):
         good = (lim1 == CN_WARN and lim2 == CN_WARN and CN_WARN < cn1 <= cn2 < 0.6 and n2 == nstep
                 and abs(t1 - mi.WAVE_CASES["tc_cn"][1]) < 1e-3)
     if not good:
-        print("FAIL (5) tc_cn: クーラン数の警告(最初の超過 1 行・まとめ 1 行、全ステップ)が期待どおりに出ていない")
+        print("FAIL (5) tc_cn: the Courant number warnings (1 line at the first exceedance, 1 summary line, all steps) are not as expected")
         ok = False
     for name in mi.WAVE_CASES:
         if name == "tc_cn":
             continue
         f, l, n = read_warnings(name)
         if f or l or n:
-            print(f"FAIL (5) {name}: クーラン数が {CN_WARN} 未満なのに警告が出ている")
+            print(f"FAIL (5) {name}: a warning is printed although the Courant number is below {CN_WARN}")
             ok = False
-    for k, lab in ((0, "下流"), (2, "上流")):
+    for k, lab in ((0, "downstream"), (2, "upstream")):
         d = abs(res["tc_cn"][k] - res["tc"][k]) / a2
-        rows.append(f"(5) tc_cn と tc の差({lab}): {d:.5f}(≤ {TOL_CN})")
+        rows.append(f"(5) difference between tc_cn and tc ({lab}): {d:.5f} (≤ {TOL_CN})")
         if d > TOL_CN:
-            print(f"FAIL (5) tc_cn: {lab}の山の高さが tc と {d:.4f} 違う(> {TOL_CN})")
+            print(f"FAIL (5) tc_cn: the {lab} crest height differs from tc by {d:.4f} (> {TOL_CN})")
             ok = False
     if table:
         print("\n".join("  " + r for r in rows))
@@ -312,7 +323,7 @@ def main():
     elif mode == "wave":
         ok = check_wave(len(sys.argv) > 2 and sys.argv[2] == "table")
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if not ok:
         sys.exit(1)

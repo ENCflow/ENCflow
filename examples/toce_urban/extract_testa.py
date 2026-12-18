@@ -39,12 +39,15 @@ SRC = ("出典: Testa, G., Zuccala, D., Alcrudo, F., Mulet, J. and Soares-Frazao
 
 def main():
     if len(sys.argv) < 2:
-        sys.exit(__doc__)
+        sys.exit("usage: python3 extract_testa.py <peerj-09-11667-s001.zip or a directory with the original files> "
+                 "[data_testa]\n"
+                 "writes the files the example uses (topography, building corners, the 12 measurement sheets as "
+                 "CSV) from the original data of Testa et al. (2007); needs xlrd")
     src, out = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "data_testa")
     try:
         import xlrd
     except ImportError:
-        sys.exit("xlrd が要ります(pip install xlrd)。.xls を読むためだけに使います")
+        sys.exit("xlrd is required (pip install xlrd); it is used only to read the .xls files")
     tmp = None
     if zipfile.is_zipfile(src):
         tmp = tempfile.mkdtemp()
@@ -78,7 +81,7 @@ def main():
                 f.write("t_s,Q_Lps," + ",".join(f"P{k}_cm" for k in range(1, 11)) + "\n")
                 for v in rows:
                     f.write(",".join(f"{x:.4f}".rstrip("0").rstrip(".") if x != 0 else "0" for x in v) + "\n")
-            print(f"{sh.name}: {len(rows)} 行, t = {rows[0][0]:g}..{rows[-1][0]:g} s, Qmax = {max(v[1] for v in rows):.1f} L/s")
+            print(f"{sh.name}: {len(rows)} rows, t = {rows[0][0]:g}..{rows[-1][0]:g} s, Qmax = {max(v[1] for v in rows):.1f} L/s")
     if tmp:
         shutil.rmtree(tmp)
 

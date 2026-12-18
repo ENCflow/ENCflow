@@ -28,6 +28,13 @@ import os
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_gwmound.py: checks of test/gwmound: groundwater mounding under a rectangular infiltration area against the
+solution of Hantush (1967) (developer.md §162)
+
+  python3 Check_gwmound.py <result directory>
+"""
+
 NX = NY = 120
 DX = 10.0
 X0, Y0 = 600.0, 600.0              # 浸透域の中心 (m。x は西の縁から、y は北の縁から)
@@ -117,7 +124,7 @@ def read_log(res):
 
 def main():
     if len(sys.argv) != 2:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     res = sys.argv[1]
     ok = True

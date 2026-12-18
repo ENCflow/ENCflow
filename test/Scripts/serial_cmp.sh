@@ -25,10 +25,10 @@ unset _serial_stamp
 # serial_mismatch <比べたもの>: 不一致を報告する。既定のビルドでは 1、fast のビルドでは 0 を返す
 serial_mismatch() {
     if [ "$serial_build_opt" = fast ]; then
-        echo "警告: $1 が逐次の結果と不一致(OPT = fast のビルドは最終桁がビルドの間で動きうるので、合否に入れない)" >&2
+        echo "WARNING: $1 does not match the serial result (with an OPT = fast build the last digits can move between builds, so this does not count toward pass/fail)" >&2
         return 0
     fi
-    echo "MISMATCH: $1 が逐次の結果と不一致(既定のビルドでは逐次と MPI の結果はバイトで一致する。" >&2
-    echo "          逐次と MPI を同じ OPT でビルドしたかも確かめる。developer.md §172.2)" >&2
+    echo "MISMATCH: $1 does not match the serial result (with the default build the serial and MPI results are byte-identical;" >&2
+    echo "          also check that serial and MPI were built with the same OPT. developer.md §172.2)" >&2
     return 1
 }

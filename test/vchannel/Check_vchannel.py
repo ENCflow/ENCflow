@@ -115,36 +115,36 @@ def main():
     for name, theta in M.THETAS:
         r = res[("fr", name)][1]
         ok = lo <= r <= hi
-        print("(1) 摩擦なし %5.1f°: 1 秒後の沢筋方向の流速 ÷ g S t = %.4f(%.2f〜%.2f) : %s"
+        print("(1) frictionless %5.1f°: along-thalweg velocity at 1 s ÷ g S t = %.4f (%.2f to %.2f) : %s"
               % (theta, r, lo, hi, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
 
     # (2) 4 近傍・格子に沿う向き
-    for cfg, label in (("vo4", "Voellmy 則"), ("w4", "水       ")):
+    for cfg, label in (("vo4", "Voellmy law"), ("w4", "water      ")):
         r = res[(cfg, "r0")][0]
         ok = abs(r - 1.0) <= TOL["n4"]
-        print("(2) 4 近傍・0° %s: 流量 ÷ 厳密解 = %.4f(±%.2f) : %s" % (label, r, TOL["n4"], "PASS" if ok else "FAIL"))
+        print("(2) 4 neighbours, 0° %s: discharge ÷ exact solution = %.4f (±%.2f) : %s" % (label, r, TOL["n4"], "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
 
     # (3)〜(5) 8 近傍: 流量の比と、向きによる幅
-    for no, cfg, label in ((3, "vo", "Voellmy 則・既定               "),
-                           (4, "vo0", "Voellmy 則・f_opening_dynamic = 0"),
-                           (5, "w", "水・既定                       ")):
+    for no, cfg, label in ((3, "vo", "Voellmy law, default              "),
+                           (4, "vo0", "Voellmy law, f_opening_dynamic = 0"),
+                           (5, "w", "water, default                    ")):
         lo, hi, spread = TOL[cfg]
         rs = [res[(cfg, name)] for name, _ in M.THETAS]
         qs = [r[0] for r in rs]
         ok = all(lo <= q <= hi for q in qs)
-        print("(%d) %s: 流量 ÷ 厳密解 = %s(0°・22.5°・45°。%.2f〜%.2f) : %s"
-              % (no, label, "・".join("%.4f" % q for q in qs), lo, hi, "PASS" if ok else "FAIL"))
+        print("(%d) %s: discharge ÷ exact solution = %s (0°, 22.5°, 45°; %.2f to %.2f) : %s"
+              % (no, label, ", ".join("%.4f" % q for q in qs), lo, hi, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
         sp = (max(qs) - min(qs)) / (sum(qs) / len(qs))
         ok = sp <= spread
-        print("      向きによる幅 (最大 − 最小)/平均 = %.4f(%.2f 以内)、中央の流速の比 %s、流れの幅 %s m : %s"
-              % (sp, spread, "・".join("%.3f" % r[1] for r in rs), "・".join("%.0f" % r[2] for r in rs),
+        print("      spread over orientations (max − min)/mean = %.4f (within %.2f), velocity ratio near the thalweg %s, flow width %s m : %s"
+              % (sp, spread, ", ".join("%.3f" % r[1] for r in rs), ", ".join("%.0f" % r[2] for r in rs),
                  "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
 
-    print("== vchannel(一様な V 字水路の厳密解)検定: %s ==" % ("PASS" if ok_all else "FAIL"))
+    print("== vchannel (exact solution of a uniform V-shaped channel) check: %s ==" % ("PASS" if ok_all else "FAIL"))
     return 0 if ok_all else 1
 
 

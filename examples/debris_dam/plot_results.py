@@ -1113,15 +1113,15 @@ def fig_mixed(done, mets):
 
 # ---------------------------------------------------------------- 数表
 def table_formation(cases, tmin=T_CMP):
-    print(f"\n堤体のできかた({tmin:.0f} 分)")
-    print("| ケース | 崩壊 (分) | 堤体の高さ (m) | 天端の x (m) | 法面の勾配 上流側 / 下流側 | 本川の堆積 (万 m³) | 支流の堆積 (万 m³) | 流動中 (万 m³) | 斜面に残る崩積土 (万 m³) |")
+    print(f"\nDam formation ({tmin:.0f} min)")
+    print("| Case | Failure (min) | Dam height (m) | Crest x (m) | Face slopes: upstream / downstream | Deposit in the main river (10⁴ m³) | Deposit in the tributary (10⁴ m³) | Sediment still moving (10⁴ m³) | Colluvium left on the slope (10⁴ m³) |")
     print("|---|---|---|---|---|---|---|---|---|")
     for c in cases:
         s = series(c)
         i = int(np.argmin(np.abs(s[:, 0] - tmin)))
         k, t = c.nearest(tmin)
         su, sd_, ln = face_slopes(c, c.frame("Z", k))
-        print(f"| {c.name} | {f(fail_time(s), '%.0f')} | {s[i, 5]:.1f} | {s[i, 7]:.0f} | {f(su, '%.3f')} / {f(sd_, '%.3f')}(長さ {f(ln)} m) | "
+        print(f"| {c.name} | {f(fail_time(s), '%.0f')} | {s[i, 5]:.1f} | {s[i, 7]:.0f} | {f(su, '%.3f')} / {f(sd_, '%.3f')} (length {f(ln)} m) | "
               f"{s[i, 2] / 1e4:.1f} | {s[i, 3] / 1e4:.1f} | {s[i, 4] / 1e4:.1f} | {s[i, 1] / 1e4:.1f} |")
 
 
@@ -1146,9 +1146,9 @@ def face_slopes(c, z, frac=0.1):
 
 
 def table_fill(done, mets):
-    print("\n湛水(前半の終わりの地形と水位)")
-    print("| ケース | 盆地の幅 (m) | 粒径 | 崩壊 (分) | せき止め (分) | 堤体の高さ (m) | 天端の標高 (m) | 天端の x (m) | 天端までの湛水量 (万 m³) | "
-          "前半の終わり (分) | その水位 (m) | 天端との差 (m) | その流量 x = 1100 m (m³/s) | 雨のあと(70 分)から前半の終わりまでの最大の流量 (m³/s) | 続けた後半の越流の開始 (分) |")
+    print("\nPonding (terrain and water level at the end of the first half)")
+    print("| Case | Basin floor width (m) | Grain size | Failure (min) | Blockage (min) | Dam height (m) | Crest elevation (m) | Crest x (m) | Lake volume up to the crest (10⁴ m³) | "
+          "End of the first half (min) | Water level then (m) | Difference from the crest (m) | Discharge then at x = 1100 m (m³/s) | Max discharge from after the rain (70 min) to the end of the first half (m³/s) | Start of overtopping in the continued second half (min) |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for n in FILL + ("drain",):
         if n not in done:
@@ -1163,7 +1163,7 @@ def table_fill(done, mets):
         nx = NEXT.get(n)
         tov = mets[nx]["tov"] if nx in done else None
         g = c.g
-        grain = {"fill_d10": "10 cm", "fill_mix10": T("1・5・40 cm", "1, 5, 40 cm")}.get(n, "3 cm")
+        grain = {"fill_d10": "10 cm", "fill_mix10": "1, 5, 40 cm"}.get(n, "3 cm")
         print(f"| {n} | {g['wb']:g} | {grain} | {f(tfail)} | {f(m['tblk'], '%.1f')} | {f(m['hdam0'], '%.1f')} | {f(m['zc0'], '%.2f')} | {f(m['xdam'])} | "
               f"{f(None if m['vlake'] is None else m['vlake'] / 1e4, '%.1f')} | {tend:.0f} | {lake[iend]:.2f} | "
               f"{f(None if m['zc0'] is None else m['zc0'] - lake[iend], '%.2f')} | {q2[iend]:.2f} | {q2[w].max():.2f} | {f(tov, '%.1f')} |")
@@ -1174,35 +1174,35 @@ def table_fill(done, mets):
         q3 = np.interp(t, f3[:, 1], f3[:, 2])
         zin = float(M.zf_axis(M.CULV_XIN)) + M.CULV_RISE
         on = t[int(np.argmax(lake > zin))] if (lake > zin).any() else None
-        print(f"drain: 湖の水位が呑口の敷高 {zin:.2f} m を超える時刻 {f(on, '%.1f')} 分")
+        print(f"drain: time the lake level exceeds the inlet invert {zin:.2f} m: {f(on, '%.1f')} min")
         for tm in (45.0, 60.0, 70.0, 90.0, 110.0, 150.0, 200.0, 240.0, t[-1]):
             i = int(np.argmin(np.abs(t - tm)))
-            print(f"drain {t[i]:.0f} 分: 湖の水位 {lake[i]:.2f} m、堤体の直下 {q2[i]:.2f} m³/s、x = 1800 m {q3[i]:.2f} m³/s"
-                  f"(仮排水路の流れ ≈ {q3[i] - q2[i]:.2f})、集落 {q4[i]:.2f} m³/s")
-        print(f"drain: 湖の水位の最大 {lake.max():.2f} m({t[int(np.argmax(lake))]:.0f} 分)、集落の流量の最大 {q4[t > 30].max():.1f} m³/s、"
-              f"家屋の破壊率の平均 {houses(c)[1]:.3f}、氾濫原の最大流動深 {c.bil('D9999')[(c.x > 2100) & (c.y > M.WC / 2 + 5) & (c.y < 170)].max():.2f} m")
+            print(f"drain {t[i]:.0f} min: lake level {lake[i]:.2f} m, just below the dam {q2[i]:.2f} m³/s, x = 1800 m {q3[i]:.2f} m³/s"
+                  f" (drain-pipe flow ≈ {q3[i] - q2[i]:.2f}), village {q4[i]:.2f} m³/s")
+        print(f"drain: max lake level {lake.max():.2f} m ({t[int(np.argmax(lake))]:.0f} min), max discharge at the village {q4[t > 30].max():.1f} m³/s, "
+              f"mean damage ratio of the houses {houses(c)[1]:.3f}, max flow depth on the floodplain {c.bil('D9999')[(c.x > 2100) & (c.y > M.WC / 2 + 5) & (c.y < 170)].max():.2f} m")
 
 
 def table_breach(done, mets):
-    print(f"\n決壊(前半の保存から続けた計算。残った堤体と湖の水位は越流の開始から {T_LATE:.0f} 分後)")
-    print("| ケース | 流入 (m³/s) | 堤体の高さ (m) | 湛水量 (万 m³) | 越流の開始 (分) | ピーク流量 直下 / 集落 (m³/s) | 流入との比 | 越流からピークまで (分) | 立ち上がり (分) | "
-          "10 分間の水位低下の最大 (m) | 残った堤体 (m) | 湖の水位 (m) | 列ごとの破壊率の平均(岸から) | 破壊率の平均 | Costa | 田畑ら | 石川ら |")
+    print(f"\nBreach (continued from the save of the first half; remaining dam and lake level {T_LATE:.0f} min after the start of overtopping)")
+    print("| Case | Inflow (m³/s) | Dam height (m) | Lake volume (10⁴ m³) | Start of overtopping (min) | Peak discharge: just below the dam / village (m³/s) | Ratio to the inflow | Overtopping to peak (min) | Rise (min) | "
+          "Largest lake-level fall in 10 minutes (m) | Remaining dam (m) | Lake level (m) | Mean damage ratio by row (from the bank) | Mean damage ratio | Costa | Tabata et al. | Ishikawa et al. |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for n in CONDS + SPREAD:
         if n not in done:
             continue
         c, m = done[n], mets[n]
         if m["qpk"] is None:
-            print(f"| {n} | {m['qin']:g} | 越流しない(計算の終わり {c.frames[-1][1] / 60:.0f} 分) |")
+            print(f"| {n} | {m['qin']:g} | no overtopping (end of the computation {c.frames[-1][1] / 60:.0f} min) |")
             continue
         ratio = m["qpk"] / m["qin"]
-        late = "" if m["t1"] >= m["tov"] + T_LATE - 1.0 else f"({m['t1']:.0f} 分)"
+        late = "" if m["t1"] >= m["tov"] + T_LATE - 1.0 else f" ({m['t1']:.0f} min)"
         print(f"| {n} | {m['qin']:g} | {m['hdam0']:.1f} | {m['vlake'] / 1e4:.1f} | {m['tov']:.1f} | {m['qpk']:.0f} / {m['qpk_v']:.0f} | {ratio:.1f} | "
               f"{m['tpk'] - m['tov']:.1f} | {f(m['rise'], '%.1f')} | {f(m['drop10'], '%.1f')} | {m['hdam1']:.1f}{late} | {m['lake1']:.2f} | "
               f"{' / '.join('%.2f' % v for v in house_rows(c))} | {houses(c)[1]:.2f} | {costa(m['vlake'], m['hdam0']):.0f} | "
               f"{tabata(m['hdam0'], m['qin']):.0f} | {ishikawa(m['vlake'], m['hdam0']):.0f} |")
-    print("\n結果の幅(越流の開始からの時間でそろえる)")
-    print("| ケース | 流入 (m³/s) | 越流の開始 (分) | ピーク流量 直下 / 集落 (m³/s) | 越流からピークまで (分) | 途中の落ち込み | 列ごとの破壊率の平均(岸から) |")
+    print("\nSpread of the results (aligned on the time from the start of overtopping)")
+    print("| Case | Inflow (m³/s) | Start of overtopping (min) | Peak discharge: just below the dam / village (m³/s) | Overtopping to peak (min) | Intermediate dip | Mean damage ratio by row (from the bank) |")
     print("|---|---|---|---|---|---|---|")
     for n in sorted([n for n in ("breach",) + SPREAD if n in done], key=M.case_inflow):
         m = mets[n]
@@ -1212,22 +1212,22 @@ def table_breach(done, mets):
         lo = [q2[(t >= m["tov"] + a) & (t < m["tov"] + a + 10.0)].min() for a in (20.0, 30.0, 40.0)]
         print(f"| {n} | {m['qin']:g} | {m['tov']:.1f} | {m['qpk']:.0f} / {m['qpk_v']:.0f} | {m['tpk'] - m['tov']:.1f} | "
               f"{dip_ratio(done[n], m):.2f} | {' / '.join('%.2f' % v for v in house_rows(done[n]))} | "
-              f"越流の 20〜50 分後の 10 分ごとの最小の流量 {', '.join('%.0f' % v for v in lo)} m³/s |")
+              f"min discharge in each 10 min, 20-50 min after the start of overtopping {', '.join('%.0f' % v for v in lo)} m³/s |")
         for a in (100.0, 200.0, 300.0, 400.0):
             ia = np.argmax((t >= m["tov"]) & (q2 > a)) if ((t >= m["tov"]) & (q2 > a)).any() else None
             if ia is not None:
-                print(f"    {n}: 流量が {a:.0f} m³/s を超える時刻 越流の {t[ia] - m['tov']:.2f} 分後")
+                print(f"    {n}: discharge exceeds {a:.0f} m³/s {t[ia] - m['tov']:.2f} min after the start of overtopping")
 
 
 def table_mixed(done, mets):
-    print("\n粒度の幅を持つ堤体(決壊)")
+    print("\nDam of graded sediment (breach)")
     for n in ("breach", "breach_d10cm", "breach_mix10", "breach_mix10_sel2"):
         if n in done and mets[n]["qpk"] is not None:
             m, c = mets[n], done[n]
             t, q2, q4, lake = c.hydro()
             k = c.frames[-1][0]
-            print(f"{n}: ピーク {m['qpk']:.1f} m³/s、{m['tpk']:.1f} 分(越流 {m['tov']:.1f} 分、立ち上がり {f(m['rise'], '%.1f')} 分)、"
-                  f"計算の終わり {t[-1]:.0f} 分の堤体の高さ {c.dam(c.frame('Z', k))[2]:.2f} m、湖の水位 {lake[-1]:.2f} m")
+            print(f"{n}: peak {m['qpk']:.1f} m³/s at {m['tpk']:.1f} min (overtopping {m['tov']:.1f} min, rise {f(m['rise'], '%.1f')} min), "
+                  f"at the end of the computation ({t[-1]:.0f} min) dam height {c.dam(c.frame('Z', k))[2]:.2f} m, lake level {lake[-1]:.2f} m")
     for n in ("breach_mix10", "breach_mix10_sel2"):
         if n in done:
             c = done[n]
@@ -1235,9 +1235,9 @@ def table_mixed(done, mets):
             for x0, x1 in ((MIX_FOOT[0], MIX_FOOT[1]), (MIX_FOOT[1], 1400.0), (1400.0, 2000.0)):
                 seg = (c.xc >= x0) & (c.xc < x1)
                 if np.isfinite(dm[seg]).any():
-                    print(f"{n} 計算の終わり: x = {x0:g}〜{x1:g} m の流れのかかる堆積の表層の平均粒径 {np.nanmean(dm[seg]):.2f} cm"
-                          f"({np.nanmin(dm[seg]):.2f}〜{np.nanmax(dm[seg]):.2f})")
-    print("決壊のあと。ケース, 時刻 (分), 決壊口の高さ (m), 堤体の跡の堆積 (m³。かさ), 下流の堆積 (m³), 堤体の跡の表層の平均粒径 (cm), 湖の水位 (m)")
+                    print(f"{n} end of the computation: surface mean grain size of the deposit under the flow at x = {x0:g}-{x1:g} m {np.nanmean(dm[seg]):.2f} cm"
+                          f" ({np.nanmin(dm[seg]):.2f}-{np.nanmax(dm[seg]):.2f})")
+    print("After the breach. case, time (min), breach height (m), deposit on the dam site (m³, bulk), deposit downstream (m³), surface mean grain size on the dam site (cm), lake level (m)")
     for n in ("after_one", "after_mix"):
         if n not in done:
             continue
@@ -1248,39 +1248,39 @@ def table_mixed(done, mets):
         for hh in (0.0, 0.5, 1.0, 2.0, 3.0):
             r = s[np.argmin(np.abs(s[:, 0] - (t0 + 60.0 * hh)))]
             print(f"{n}, {r[0]:.0f}, {r[1]:.2f}, {r[2]:.0f}, {r[3]:.0f}, {r[4]:.1f}, {lake[np.argmin(np.abs(t - r[0]))]:.2f}")
-        print(f"{n}: 決壊口の高さの低下 {s[0, 1] - s[-1, 1]:.2f} m、堤体の跡の堆積の減り {s[0, 2] - s[-1, 2]:.0f} m³({(1.0 - s[-1, 2] / s[0, 2]) * 100:.1f} %)")
+        print(f"{n}: lowering of the breach {s[0, 1] - s[-1, 1]:.2f} m, loss of the deposit on the dam site {s[0, 2] - s[-1, 2]:.0f} m³ ({(1.0 - s[-1, 2] / s[0, 2]) * 100:.1f} %)")
         if not np.isnan(s[-1, 4]):
             k = c.frames[-1][0]
             dm = c.frame("Dm", k)[wet_deposit(c, k) & (c.x >= MIX_FOOT[0]) & (c.x < MIX_FOOT[1]) & (np.abs(c.y) < M.WG / 2 + 30.0)] * 100.0
-            print(f"{n}: 計算の終わりの、堤体の跡の流れのかかる堆積の表層の平均粒径 平均 {dm.mean():.1f} cm、最大 {dm.max():.1f} cm")
+            print(f"{n}: surface mean grain size of the deposit under the flow on the dam site at the end of the computation: mean {dm.mean():.1f} cm, max {dm.max():.1f} cm")
     if "breach_mix10_sel2" in done:
         c = done["breach_mix10_sel2"]
         s = after_series(c)
         t, q2, q4, lake = c.hydro()
         for tm in (240.0, 270.0, 300.0, 330.0, 360.0):
             r = s[np.argmin(np.abs(s[:, 0] - tm))]
-            print(f"breach_mix10_sel2 {r[0]:.0f} 分: 決壊口の高さ {r[1]:.2f} m、湖の水位 {lake[np.argmin(np.abs(t - r[0]))]:.2f} m、表層の平均粒径 {r[4]:.1f} cm")
-    print("系外へ出た固体 (m³)。ケース: 掃流砂 [粒径階ごと] / 土石流 [粒径階ごと]")
+            print(f"breach_mix10_sel2 {r[0]:.0f} min: breach height {r[1]:.2f} m, lake level {lake[np.argmin(np.abs(t - r[0]))]:.2f} m, surface mean grain size {r[4]:.1f} cm")
+    print("Solids that left the domain (m³). case: bed load [per size class] / debris flow [per size class]")
     for n in ("fill_mix10", "breach_mix10", "breach_mix10_sel2", "after_mix"):
         bed, deb = ledger_out(n)
         if bed or deb:
             tb, td = sum(bed), sum(deb)
-            print(f"{n}: " + ", ".join(f"{v:.1f}" for v in bed) + (" (割合 " + "・".join(f"{v / tb:.2f}" for v in bed) + ")" if tb > 0 and len(bed) > 1 else "")
-                  + " / " + ", ".join(f"{v:.1f}" for v in deb) + (" (割合 " + "・".join(f"{v / td:.2f}" for v in deb) + ")" if td > 0 and len(deb) > 1 else ""))
+            print(f"{n}: " + ", ".join(f"{v:.1f}" for v in bed) + (" (fractions " + ", ".join(f"{v / tb:.2f}" for v in bed) + ")" if tb > 0 and len(bed) > 1 else "")
+                  + " / " + ", ".join(f"{v:.1f}" for v in deb) + (" (fractions " + ", ".join(f"{v / td:.2f}" for v in deb) + ")" if td > 0 and len(deb) > 1 else ""))
 
 
 def main():
     fig_setup()
     cases = load()
     done = {n: c for n, c in cases.items() if c.ok}
-    print("計算済み:", " ".join(done) if done else "なし(setup.png だけを描きました)")
+    print("computed:", " ".join(done) if done else "none (only setup.png was drawn)")
     mets = {n: metrics(c) for n, c in done.items()}
     # ---- 前半
     if "base" in done:
         base = done["base"]
         s = series(base)
         tf = fail_time(s)
-        print("base: 崩壊", tf, "分、合流点への到達", arrival_time(base), "分")
+        print("base: failure", tf, "min, arrival at the confluence", arrival_time(base), "min")
         fig_sequence(base, tf)
         fig_series(base, s, done.get("breach"), mets["base"])
     form = [done[n] for n in FORM if n in done]

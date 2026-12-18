@@ -36,9 +36,9 @@ python3 "$sdir/Check_dbrock.py" db8 || rc=1
 # DB5: 土石流の途中の save からの継続は通し計算とバイト一致
 for f in state.dat geomorph_rockinc.dat; do
     if cmp -s save_db5_rt/$f save_db2/$f; then
-        echo "(DB5-0) 継続: save_db5_rt/$f (restart at t = 10 s) is bit-identical to save_db2/$f : PASS"
+        echo "(DB5-0) restart: save_db5_rt/$f (restart at t = 10 s) is bit-identical to save_db2/$f : PASS"
     else
-        echo "(DB5-0) 継続: save_db5_rt/$f != save_db2/$f : FAIL" >&2
+        echo "(DB5-0) restart: save_db5_rt/$f != save_db2/$f : FAIL" >&2
         rc=1
     fi
 done

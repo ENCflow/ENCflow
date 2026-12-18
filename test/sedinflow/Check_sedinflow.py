@@ -50,9 +50,9 @@ solids = sum(hs) + (1.0 - PORO) * sum(zi - Z0 for zi in z)
 expected = C0 * Q0 * TT
 err = solids - expected
 ok = abs(err) < TOL
-print("固体総量 = %.15e m3, 期待値 C・Q・tt = %.15e m3" % (solids, expected))
-print("差 = %.3e m3 (tol %.0e) : %s" % (err, TOL, "PASS" if ok else "FAIL"))
-print("(参考) max(hs) = %.3e m, sum(h) = %.4f m*cell (流入水量 Q・tt = %.1f)"
+print("total solids = %.15e m3, expected C*Q*tt = %.15e m3" % (solids, expected))
+print("difference = %.3e m3 (tol %.0e) : %s" % (err, TOL, "PASS" if ok else "FAIL"))
+print("(info) max(hs) = %.3e m, sum(h) = %.4f m*cell (inflow volume Q*tt = %.1f)"
       % (max(hs), sum(h), Q0 * TT))
-print("== sedinflow 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== sedinflow verification: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

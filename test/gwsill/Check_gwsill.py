@@ -23,6 +23,14 @@ import os
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_gwsill.py: checks of gwsill: the sill at a step of the aquifer bottom for the subsurface saline zone of the
+two-layer fresh/saline model (f_salt_sill; developer.md §154)
+
+  python3 Check_gwsill.py sill   result_sill     f_salt_sill = 1
+  python3 Check_gwsill.py nosill result_nosill   f_salt_sill = 0 (default; the check tells the two rules apart)
+"""
+
 NX, NSEA, NSEAWARD, NINLAND = 3, 2, 5, 10
 NY = NSEA + NSEAWARD + 1 + NINLAND
 JWALL = NSEA + NSEAWARD        # 止水壁の行(0 始まり)
@@ -80,7 +88,7 @@ def lost_gw(res):
 
 def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ('sill', 'nosill'):
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     case, res = sys.argv[1], sys.argv[2]
     fr = frames(res)

@@ -289,7 +289,7 @@ def main():
     if os.path.isfile(os.path.join(HERE, 'result', 'Log.txt')):
         fig_result()
     else:
-        print('result/Log.txt がないので結果の図を描かない(先に ./Run.sh を実行する)')
+        print('result/Log.txt is missing; the result figure is not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

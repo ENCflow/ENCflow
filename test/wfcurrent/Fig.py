@@ -325,8 +325,7 @@ def main():
         result_setup()
         result_current()
     else:
-        print(T('result_* がありません。先に ./Run.sh を実行してください(配置図だけ描きました)',
-                'result_* not found. Run ./Run.sh first (only the setup figure was drawn)'))
+        print('result_* not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

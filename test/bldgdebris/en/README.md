@@ -183,7 +183,7 @@ decimals).
 on N ranks with the same MPI executable and requires `state.dat` and `bldgdebris.dat` to be byte-identical by `cmp`. Checks
 (1)–(3) are also applied to the N-rank results.
 
-The check of each configuration prints a summary line ending in `(<save>): PASS ==`; when all pass,
+The check of each configuration prints `== bldgdebris check (<save>): PASS ==`; when all pass,
 `=== bldgdebris verification PASS ===` is printed and `Run.sh` ends with exit code 0. When checks (1)–(3) and (6) pass,
 `Run_MPI.sh` prints `=== bldgdebris MPI verification PASS ===` and ends with exit code 0.
 

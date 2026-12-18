@@ -270,10 +270,10 @@ def fig_winter(D):
 
 
 def tables(D):
-    head = [T('計算', 'run'), T('融雪の始まりの低減係数(流域平均)', 'reduction factor at melt onset (basin mean)'),
-            T('ピーク流出 (m³/s)', 'peak outflow (m³/s)'), T('ピークの日', 'day of peak'),
-            T('融雪の間に出た水 / 融雪', 'outflow during melt / melt'), T('土層に入った水の最大 (mm)', 'max soil-water gain (mm)'),
-            T('流出の遅れ (日)', 'lag of outflow (d)')]
+    head = ['run', 'reduction factor at melt onset (basin mean)',
+            'peak outflow (m³/s)', 'day of peak',
+            'outflow during melt / melt', 'max soil-water gain (mm)',
+            'lag of outflow (d)']
     print('| ' + ' | '.join(head) + ' |')
     print('|' + '---|' * len(head))
     for names, t0, t1 in ((SPRING, 0, 60 * 86400), (WINTER, 120 * 86400, 200 * 86400)):
@@ -282,7 +282,7 @@ def tables(D):
             print(f'| `{n}` | {m["ff0"]:.2f} | {m["peak"]:.3f} | {m["tpeak"]:.1f} | '
                   f'{100 * m["frac"]:.0f} % | {m["rech"]:.0f} | {m["lag"]:.1f} |')
     print()
-    print(T('融雪と流出の合計(段階 A は 0〜60 日、段階 B は 120〜200 日。mm)と検算:', 'melt and outflow totals (mm) and checks:'))
+    print('melt and outflow totals (mm) and checks:')
     for names, t0, t1 in ((SPRING, 0, 60 * 86400), (WINTER, 120 * 86400, 200 * 86400)):
         for n in names:
             d = D[n]

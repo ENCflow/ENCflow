@@ -177,24 +177,24 @@ if BED:
     zdiff = max(abs(zf[n] - zref[n]) for n in range(ntot))
     ok8 = (zdiff <= 1.0e-12)
 if UC:
-    print("(1) 体積収支   : sum(z - z0) = %.5f = -乾式侵食の排出(台帳 × 1/(1-λ)) %.5f m*cell : %s" % (sum_dz, -vout, "PASS" if ok1 else "FAIL"))
+    print("(1) volume balance       : sum(z - z0) = %.5f = -export by dry erosion (ledger × 1/(1-λ)) %.5f m*cell : %s" % (sum_dz, -vout, "PASS" if ok1 else "FAIL"))
 elif SEA:
-    print("(1) 体積収支   : 陸の減少 %.5f = 海への排出(台帳) %.5f m*cell : %s" % (land_loss, vsea, "PASS" if ok1 else "FAIL"))
-    print("(5) 海セル不変 : max|z - z0| (sea) = %.3e m : %s" % (sea_change, "PASS" if ok5 else "FAIL"))
+    print("(1) volume balance       : land loss %.5f = export to the sea (ledger) %.5f m*cell : %s" % (land_loss, vsea, "PASS" if ok1 else "FAIL"))
+    print("(5) sea cells unchanged  : max|z - z0| (sea) = %.3e m : %s" % (sea_change, "PASS" if ok5 else "FAIL"))
 else:
-    print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (2 * RC + 1, 2 * RC + 1, RC, "頂の " if FACE else "")) if RC else "", hmax, TOL_H2, HC, "PASS" if ok2 else "FAIL", ZTOP, zmax))
-print("(3) 崖錐の収支 : min(ht - (z-z0)^+) = %.2e m, Σht = %.2f, Σ(z-z0)^+ = %.2f m*cell : %s"
+    print("(1) volume conservation  : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
+print("(2) max height difference%s: %.6f <= H_c + %.0e = %g m : %s  (top %.2f -> %.3f m)" % ((" (window %d × %d cells (half width %d), %scells with a steep edge)" % (2 * RC + 1, 2 * RC + 1, RC, "top " if FACE else "")) if RC else "", hmax, TOL_H2, HC, "PASS" if ok2 else "FAIL", ZTOP, zmax))
+print("(3) talus balance        : min(ht - (z-z0)^+) = %.2e m, Σht = %.2f, Σ(z-z0)^+ = %.2f m*cell : %s"
       % (htdef, sum_ht, sum_dep, "PASS" if ok3 else "FAIL"))
 if BED:
-    print("(4') 基岩版 sd : max|sd - ht| = %.3e m (tol %.0e) : %s" % (sdht, TOL_HT, "PASS" if ok4 else "FAIL"))
-    print("(8) 基準と一致 : max|z - z(%s)| = %.3e m (tol 1e-12。厳密数学では 0) : %s" % (BED, zdiff, "PASS" if ok8 else "FAIL"))
+    print("(4') bedrock sd          : max|sd - ht| = %.3e m (tol %.0e) : %s" % (sdht, TOL_HT, "PASS" if ok4 else "FAIL"))
+    print("(8) matches the base run : max|z - z(%s)| = %.3e m (tol 1e-12; 0 in exact arithmetic) : %s" % (BED, zdiff, "PASS" if ok8 else "FAIL"))
 else:
-    print("(4) 共動更新   : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (ident, "PASS" if ok4 else "FAIL"))
+    print("(4) co-update            : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (ident, "PASS" if ok4 else "FAIL"))
 if FACE:
-    print("(6) 岩盤の面   : 崖錐のないセルの最大勾配 %.3f > tan(35 deg) = %.3f : %s" % (smax, TANPHI, "PASS" if ok6 else "FAIL"))
+    print("(6) bedrock face         : max slope of the cells without talus %.3f > tan(35 deg) = %.3f : %s" % (smax, TANPHI, "PASS" if ok6 else "FAIL"))
 if UC:
-    print("(7) 張り出し   : 張り出しで始まった柱 %d > 0、台地面のセル数 %d -> %d(縮む): %s" % (nund, ncap0, ncap, "PASS" if ok7 else "FAIL"))
+    print("(7) undercut             : columns started by undercut %d > 0, plateau-top cells %d -> %d (shrinks): %s" % (nund, ncap0, ncap, "PASS" if ok7 else "FAIL"))
 ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8
-print("== rockfall 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== rockfall check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

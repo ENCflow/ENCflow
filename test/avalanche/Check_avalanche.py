@@ -65,9 +65,9 @@ solids = sum(hs) + (1.0 - PORO) * sum(dz)
 max_ident = max(abs((sdi - SD0) - d) for sdi, d in zip(sd, dz))
 ok1 = abs(solids) < TOL_SUM
 ok2 = max_ident < TOL_SD
-print("(1) 固体台帳  : sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
+print("(1) solid ledger: sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
       % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 共動更新  : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
+print("(2) co-update   : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
       % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
 
 # 連行の活性: 発生区の外の走路(斜面部)で雪が削られている
@@ -75,7 +75,7 @@ path = [idx for idx in range(ntot)
         if not in_rel(idx) and (idx % NX + 0.5) * DX < XB]
 ent_min = min(sd[idx] - SD0 for idx in path)
 ok3 = ent_min < -MIN_ENT
-print("(3) 連行の活性: 走路(発生区外)min(sd-sd0) = %.3f m (要 < -%.2f) : %s"
+print("(3) entrainment : path (outside the release area) min(sd-sd0) = %.3f m (need < -%.2f) : %s"
       % (ent_min, MIN_ENT, "PASS" if ok3 else "FAIL"))
 
 # 成長: 連行された固体量が放出固体量に対して有意
@@ -83,15 +83,15 @@ released = (1.0 - PORO) * D0 * (REL_I[1] - REL_I[0] + 1) * (REL_J[1] - REL_J[0] 
 entrained = (1.0 - PORO) * sum(SD0 - sd[idx] for idx in range(ntot)
                                if not in_rel(idx) and sd[idx] < SD0)
 ok4 = entrained > FRAC_GROW * released
-print("(4) 成長      : 連行固体 %.1f m*cell / 放出固体 %.1f m*cell = %.2f (要 > %.2f) : %s"
+print("(4) growth      : entrained solids %.1f m*cell / released solids %.1f m*cell = %.2f (need > %.2f) : %s"
       % (entrained, released, entrained / released, FRAC_GROW,
          "PASS" if ok4 else "FAIL"))
 
 frac = sum(hs) / (released + entrained)
 ok5 = frac < FRAC_STOP
-print("(5) 停止      : 残存 sum(hs)/(放出+連行) = %.3f (tol %.2f) : %s"
+print("(5) stopping    : remaining sum(hs)/(released+entrained) = %.3f (tol %.2f) : %s"
       % (frac, FRAC_STOP, "PASS" if ok5 else "FAIL"))
 
 ok = ok1 and ok2 and ok3 and ok4 and ok5
-print("== avalanche 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== avalanche check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

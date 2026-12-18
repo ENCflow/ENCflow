@@ -447,11 +447,11 @@ def main():
     if os.path.isfile(os.path.join(HERE, 'result', 'Log.txt')):
         fig_floors()
     else:
-        print('result/Log.txt がないので構成 1 の結果の図を描かない(先に ./Run.sh を実行する)')
+        print('result/Log.txt not found, so the result figure of configuration 1 is not drawn (run ./Run.sh first)')
     if os.path.isfile(os.path.join(HERE, 'result_gate', 'Log.txt')) and os.path.isdir(os.path.join(HERE, 'result_gate_ref1')):
         fig_gate()
     else:
-        print('result_gate/ がないので構成 2 の結果の図を描かない(先に ./Run.sh を実行する)')
+        print('result_gate/ not found, so the result figure of configuration 2 is not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':
