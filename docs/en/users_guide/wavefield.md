@@ -263,7 +263,10 @@ real diffraction (waves bending into a shadow).
   `wf_alpha` and `wf_gammax`.
 - **Regular waves** (`wf_wavetype = 2`) have only saturated breaking, which removes the part of
   the wave height above γ times the depth; they are for verification against theoretical
-  solutions.
+  solutions. Waves that have started breaking do not go on breaking and decaying where the water
+  deepens, so the wave height in the trough behind a longshore bar comes out too high (1.1–1.7
+  times the measurement in a basin experiment with regular waves;
+  [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
 - The **bottom friction** `wf_fw` defaults to 0 (none).
 
 The formulas are in the [explanation](wavefield_models.md#5-breaking-bottom-friction-and-the-limit).
@@ -736,6 +739,13 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   waves spread by a few % into the neighbouring bins through refraction by the current
   (numerical diffusion of the first-order upwind scheme in direction space; it decreases with
   the square of the bin width).
+- **The sides do not reflect waves.** When a side wall or a line of symmetry is represented by a
+  lateral Neumann side, waves refracted by the current toward the side leave the domain. With
+  two-way coupling for rip currents in a basin, 17–30 % of the incoming wave energy leaves, and
+  the wave height and the force come out too small
+  ([examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)). Check that the
+  share leaving through the sides (the ratio of out_W to in_W in the ledger) does not change
+  with the coupling.
 
 ### Waves and sediment
 
@@ -798,10 +808,17 @@ The following combinations stop the run at the start.
   formulas, equilibrium slope, runup limit, in front of a cliff).
 - [examples/delta](../../../examples/delta/en/README.md): a river delta exposed to waves, whose
   landform develops with longshore transport and swash-zone transport (wfsed).
+- [examples/rip_current](../../../examples/rip_current/en/README.md): rip currents in a channel cut
+  through a longshore bar and in the embayment of a wavy shoreline, compared between one-way and
+  two-way wave–current coupling.
+- [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md): basin experiments on a
+  barred beach with rip channels (Haller et al. 2002) computed with regular waves; the rip speed,
+  wave height, mean water level, flux and longshore velocity are compared with the measurements.
 - Format examples: [examples/List_samples/en/list_wavefield.txt](../../../examples/List_samples/en/list_wavefield.txt)
 - For test/wfshoal, wfshadow, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
   results with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only
-  checks agreement with MPI np = 1 (np ≤ 4), and the MPI results of examples/delta are not checked.
+  checks agreement with MPI np = 1 (np ≤ 4), and the MPI results of the examples (delta, rip_current,
+  rip_current_lab) are not checked.
   The details of what each case checks are in the
   [explanation](wavefield_models.md#11-verification-cases).
 

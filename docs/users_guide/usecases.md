@@ -544,9 +544,10 @@
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
 | [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | — |
-| [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md) |
-| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md) |
-| [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md) |
+| [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
+| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
+| [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
+| [離岸流(沿岸砂州の溝・波状の汀線)](#uc-rip) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[拡散項](diffusion.md) | [rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment) | [沿岸の波浪場](wavefield.md#土砂への作用f_wfsed)+[土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md) |
 | [弧状デルタ・汀線の均し・砂嘴](#uc-arcuate-delta) | [土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wave_shore](../../test/wave_shore/README.md) |
 | [台風による高潮の発生(気圧低下と風)](#uc-typhoon-surge) | 未対応 | — |
@@ -608,6 +609,10 @@
 - f_wf_current = 1(流れと双方向にするなら wf_flow = 2 も)。阻止された作用量は台帳 wavefield.csv の blocked。
 - 代表周期 1 個なので、阻止はすべてのエネルギーに同時に起こり、阻止の点での反射はない。波浪場のメモリは約 3.6 倍で、
   阻止の近くは準定常の反復の収束が遅い(wf_itmax を上げる)。
+
+<a id="uc-rip"></a>**離岸流(沿岸砂州の溝・波状の汀線の湾入部)**
+- [波によるセットアップ・沿岸流](#uc-setup)の構成に、溝で切った砂州か波状の汀線の地形を与える。岸沿いの辺を壁にすると、離岸流と離岸流の間の対称の線になる。流れが波を変える双方向の結合は f_wf_current = 1 と、沖の縞を止める背景粘性(f_diffusion_term = 2・p_diffusion_nu)。
+- 片方向と双方向の結合で離岸流の速さが 2 倍近く違う。水槽の実験と比べると、片方向の結合で計測の 6〜8 割。規則波の飽和の砕波は谷と溝の波高を高く見積もる。波浪場の辺は波を反射しないので、側壁・対称の線へ向かう波が抜けていないかを台帳の out_W / in_W で確かめる。波群による脈動は出ない。
 
 <a id="uc-coastal-sediment"></a>**沿岸漂砂・浜の侵食と回復(波浪場による漂砂)**
 - wf_flow = 2 の構成に、掃流砂・浮遊砂と f_wfsed = 1。左右の辺は側方 Neumann(土砂も勾配 0)。沿岸漂砂量は Qby・Qsy の

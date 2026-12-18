@@ -209,7 +209,8 @@ fn_wave の沿岸漂砂は、波浪場の漂砂(`f_wfsed`)とも、波による�
   `2`(Janssen & Battjes 2007。急な海浜で散逸の過大を補正)を選びます。係数 `wf_gamma`・`wf_alpha`・
   `wf_gammax` は既定のまま始めてください。
 - **規則波**(`wf_wavetype = 2`)は波高が水深の γ 倍を超えた分を除く飽和砕波だけで、理論解と比べる
-  検定用です。
+  検定用です。砕け始めた波が、深くなる所でも砕け続けて低くなる過程はないので、沿岸砂州を越えた波の谷の
+  波高を高く見積もります(水槽の規則波の実験で計測の 1.1〜1.7 倍。[examples/rip_current_lab](../../examples/rip_current_lab/README.md))。
 - **底面摩擦** `wf_fw` は既定 0(なし)です。
 
 式は[解説](wavefield_models.md#5-砕波底面摩擦上限)にあります。
@@ -601,6 +602,10 @@ Wsx・Wsy に立ち上げの係数を掛けた値を引きます)。
   入れません)。
 - **流れの急な変化**(湧き出しの近く・噴流の縁)では、単一方向の波が流れによる屈折で隣の
   ビンへ数 % 広がります(方向空間の 1 次風上の数値拡散。ビン幅の 2 乗で小さくなります)。
+- **辺は波を反射しません。** 側壁や対称の線を側方 Neumann の辺で表すと、流れで屈折して辺へ向かう波は外へ
+  抜けます。水槽の離岸流の双方向の結合では、入る波のエネルギーの 17〜30 % が抜け、波高と外力を小さく見積もり
+  ます([examples/rip_current_lab](../../examples/rip_current_lab/README.md))。辺から出ていく割合(台帳の
+  out_W と in_W の比)が、結合の有無で変わらないことを確かめてください。
 
 ### 波と土砂
 
@@ -648,10 +653,14 @@ Wsx・Wsy に立ち上げの係数を掛けた値を引きます)。
 - [test/wfswash](../../test/wfswash/README.md): 遡上域の輸送(式との一致・平衡勾配・遡上の上限・崖の前)。
 - [examples/delta](../../examples/delta/README.md): 河川デルタに波を当て、沿岸漂砂・遡上域の輸送と
   ともに地形を発達させる例(wfsed)。
+- [examples/rip_current](../../examples/rip_current/README.md): 沿岸砂州の溝と波状の汀線の湾入部に立つ離岸流を、
+  波と流れの片方向・双方向の結合で比べる例。
+- [examples/rip_current_lab](../../examples/rip_current_lab/README.md): 溝のある沿岸砂州の水槽実験(Haller ら 2002)を
+  規則波で計算し、離岸流の速さ・波高・平均水位・流量・沿岸方向の流速を計測と比べる例。
 - 書式の実例: [examples/List_samples/list_wavefield.txt](../../examples/List_samples/list_wavefield.txt)
 - test/wfshoal・wfshadow・wfcurrent・wfdoppler・wfsed は、MPI の np = 1・2・4 の結果が逐次の reference と
   ビット一致することを CI(夜間)で確かめています。test/wfswash は MPI の np = 1 との一致(np ≤ 4)だけを
-  確かめ、examples/delta の MPI の結果は確かめていません。各ケースで確かめていることの詳細は
+  確かめ、例題(delta・rip_current・rip_current_lab)の MPI の結果は確かめていません。各ケースで確かめていることの詳細は
   [解説](wavefield_models.md#11-検証ケース)にあります。
 
 ## 参考文献
