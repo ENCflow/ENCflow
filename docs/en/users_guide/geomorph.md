@@ -1493,11 +1493,16 @@ geometry are out of scope. Morphological time is gained as in
 the order of 100 kyr.
 
 The minimal input is `f_dissol = 1` with `fn_gwflow` (infiltration; only the vertical
-infiltration `f_gwvertical` = 1 or 2 records the infiltration, and with 0 the water stays 0
-without stopping the run), or `f_dissol = 1` with `dissol_src = 2` (rainfall). The recharge to
-the rock (`dissol_src` = 4, 5) needs the conduit continuum layer `f_gwconduit = 1` and the layer
-exchange `gwc_leak_layer > 0` (without them the water stays 0 without stopping the run). The hydrology of karst
-itself (dry valleys, internal drainage, springs) is available without
+infiltration `f_gwvertical` = 1 or 2 records the infiltration), or `f_dissol = 1` with
+`dissol_src = 2` (rainfall). The recharge to the rock (`dissol_src` = 4, 5) needs the conduit
+continuum layer `f_gwconduit = 1` and the layer exchange `gwc_leak_layer > 0`, and the sink term
+(`dissol_sink = 1`) needs the inlets of the conduit layer. A setting in which nothing writes the
+water of any term (1 without vertical infiltration, or 4 without the layer exchange, with no sink
+term either) stops at start-up. When only some terms have nothing to write them (the infiltration
+of 3 without vertical infiltration, the sink term without inlets, and so on), the run warns at
+start-up that those terms stay 0 and goes on (configuration B of
+[test/dissol](../../../test/dissol/en/README.md) uses only the sink term in this way). The
+hydrology of karst itself (dry valleys, internal drainage, springs) is available without
 dissolution through the inlets and outfalls of the conduit continuum layer.
 
 **Talus dissolves.** When rockfall and talus `f_rockfall` is used as well and a cell carries

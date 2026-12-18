@@ -74,6 +74,7 @@ module m_geomorph
   public :: m_geomorph_init
   public :: m_geomorph_calc
   public :: m_geomorph_dispose
+  public :: m_geomorph_dissol_gwcheck  ! 溶食の水量の書き手の検査(m_main が gwflow init の後に呼ぶ。§177.5)
 
   ! 8近傍の規約(m_swflow_enc と同一。din/djn=近傍、die/dje/ke/sign_e=
   ! エッジ成分の格納位置と向き。k=1..4 が所有成分、k=5..8 は近傍の所有)
@@ -917,6 +918,10 @@ module m_geomorph
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
+    end subroutine
+    module subroutine m_geomorph_dissol_gwcheck(gm, infil_ok, recharge_ok, inlet_ok)
+      type(t_geomorph), intent(in) :: gm
+      logical, intent(in) :: infil_ok, recharge_ok, inlet_ok
     end subroutine
     module subroutine dispose_fines(gm, p, g, s)
       type(t_geomorph), intent(inout) :: gm
