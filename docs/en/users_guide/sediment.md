@@ -1295,12 +1295,15 @@ $`\tau_b`$ uses the same Manning closure as bedload
 $`E = k_e(\tau_b - \tau_c)^m`$ of the type that expresses the erosion rate of
 bedrock channels by the bed shear stress[^howard83] in ratio form with
 $`k_p = k_e \tau_c^m`$, so $`k_p`$ is "the incision rate of bare rock at
-$`\tau_b = 2\tau_c`$" (m/s) (the source of the thresholded form is still
-being checked). Expressing the cover as an exponential of the layer
-thickness is the same as in SPACE[^shobe17] and Landlab's
-GravelBedrockEroder. The plucked rock becomes a mobile layer of the same
-thickness ($`z`$ is unchanged), and bulking is absorbed into $`k_p`$ (the
-same 1:1 conversion as weathering; **our own simplification**). In the
+$`\tau_b = 2\tau_c`$" (m/s). The linear form with the threshold subtracted
+(the default $`m = 1`$) is the same as the bedrock channel incision of
+Tucker & Slingerland[^tucker97], who take the linear dependence from
+Howard & Kerby (the source of the form with the threshold subtracted inside
+the power for $`m \ne 1`$ has not been checked). Expressing the cover as an
+exponential of the layer thickness is the same as in SPACE[^shobe17] and
+Landlab's GravelBedrockEroder. The plucked rock becomes a mobile layer of the
+same thickness ($`z`$ is unchanged), and bulking is absorbed into $`k_p`$
+(the same 1:1 conversion as weathering; **our own simplification**). In the
 abrasion term, $`q_c`$ is the bedload capacity of the cell (solid transport
 rate per unit width), and $`q_c F_s`$ is the bedload leaving the cell, taken
 as the amount of gravel striking the bed (the same form as "abrasion = β ×
@@ -1626,6 +1629,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^white84]: White, W. B. (1984): Rate processes: chemical kinetics and karst landform development. In: La Fleur, R. G. (ed.) *Groundwater as a Geomorphic Agent*, Allen & Unwin, 227–248. (maximum denudation rate D = (P − E) c_eq/ρ)
 [^gabrovsek09]: Gabrovšek, F. (2009): On concepts and methods for the estimation of dissolutional denudation rates in karst areas. *Geomorphology*, 106, 9–14.
 [^howard83]: Howard, A. D. and Kerby, G. (1983): Channel changes in badlands. *Geol. Soc. Am. Bull.*, 94, 739–752. (Erosion rate of bedrock channels expressed by the bed shear stress during floods; checked against the abstract)
+[^tucker97]: Tucker, G. E. and Slingerland, R. (1997): Drainage basin responses to climate change. *Water Resour. Res.*, 33(8), 2031–2047. doi:10.1029/97WR00409 (bedrock channel incision $`\partial h_b/\partial t = -k_t(\tau - \tau_c)`$ = equation (15), page 2035. The paper credits the idea that incision is proportional to the bed shear stress (or some power thereof) to Howard & Kerby (1983) and Howard (1994), and takes the linear dependence from Howard & Kerby (1983); checked in the text of the published version)
 [^shobe17]: Shobe, C. M., Tucker, G. E. and Barnhart, K. R. (2017): The SPACE 1.0 model. *Geosci. Model Dev.*, 10, 4577–4604. doi:10.5194/gmd-10-4577-2017 (the exponential cover form checked in the Landlab source)
 [^sklar04]: Sklar, L. S. and Dietrich, W. E. (2004): A mechanistic model for river incision into bedrock by saltating bed load. *Water Resour. Res.*, 40, W06301. doi:10.1029/2003WR002496 (saltation–abrasion model eqs. (1) and (24a), linear cover assumption eq. (7), rock strength coefficient k_v Table 4, reference site values Table 3)
 [^sklar06]: Sklar, L. S. and Dietrich, W. E. (2006): The role of sediment in controlling steady-state bedrock channel slope: Implications of the saltation–abrasion incision model. *Geomorphology*, 82, 58–83. doi:10.1016/j.geomorph.2005.08.019 (saltation–abrasion model eq. (1), model classification eq. (20) and Table 2, components of steady-state slope eqs. (32)–(34), intermittency eqs. (13)–(19))

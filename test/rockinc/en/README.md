@@ -98,12 +98,13 @@ $`\tau_b`$ uses the same cell-value Manning closure as bed load ($`h_e = \max(h,
 $`\phi_s = (1 + (\hat{V}\cdot\nabla z)^2)(1 + \lvert\nabla z\rvert^2)^{1/6}`$ (this is $`(1 + S^2)^{7/6}`$ when the flow follows a
 uniform slope $`S`$; derived for ENCflow; developer.md §93). The plucking term writes the excess-shear-stress form of the type
 that expresses the erosion rate of bedrock channels by the bed shear stress[^howard83] in ratio form with
-$`k_p = k_e \tau_c^m`$, so $`k_p`$ is the incision rate of bare rock at $`\tau_b = 2\tau_c`$ (the source of the thresholded form
-is still being checked in the explanation). Expressing the cover as an exponential of the layer thickness is the same as in
-SPACE[^shobe17]. The plucked rock becomes a mobile layer of the same thickness ($`z`$ is unchanged), and the abraded material
-leaves the system as fines ($`z`$ is lowered). The 1:1 conversion is a simplification of ENCflow's own. $`q_c`$ is the bed-load
-capacity of the cell (solid transport rate per unit width; the Ashida–Michiue formula[^ashida72]), and $`q_c F_s`$ is taken as
-the amount of gravel striking the bed.
+$`k_p = k_e \tau_c^m`$, so $`k_p`$ is the incision rate of bare rock at $`\tau_b = 2\tau_c`$. The linear form with the threshold
+subtracted (the default $`m = 1`$) is the same as the bedrock channel incision of Tucker & Slingerland[^tucker97] (the source of
+the form with the threshold subtracted inside the power for $`m \ne 1`$ has not been checked). Expressing the cover as an
+exponential of the layer thickness is the same as in SPACE[^shobe17]. The plucked rock becomes a mobile layer of the same
+thickness ($`z`$ is unchanged), and the abraded material leaves the system as fines ($`z`$ is lowered). The 1:1 conversion is a
+simplification of ENCflow's own. $`q_c`$ is the bed-load capacity of the cell (solid transport rate per unit width; the
+Ashida–Michiue formula[^ashida72]), and $`q_c F_s`$ is taken as the amount of gravel striking the bed.
 
 **Thin-layer transport and quasi-steady cover.** The bed-load flux of each edge is multiplied by the availability $`F_s`$ of
 the supplying cell, so in a steady state with constant capacity $`q_c`$ and transport rate $`q_s`$, $`F_s = q_s/q_c`$ and the
@@ -346,6 +347,7 @@ python3 Fig.py                        # draw the figures into figs/ (python3 Fig
 
 [^ashida72]: Ashida, K. and Michiue, M. (1972): Study on hydraulic resistance and bed-load transport rate in alluvial streams. *Proc. JSCE*, 206, 59–69 (in Japanese). doi:10.2208/jscej1969.1972.206_59
 [^howard83]: Howard, A. D. and Kerby, G. (1983): Channel changes in badlands. *Geol. Soc. Am. Bull.*, 94, 739–752. (Erosion rate of bedrock channels expressed by the bed shear stress during floods; checked against the abstract)
+[^tucker97]: Tucker, G. E. and Slingerland, R. (1997): Drainage basin responses to climate change. *Water Resour. Res.*, 33(8), 2031–2047. doi:10.1029/97WR00409 (bedrock channel incision $`\partial h_b/\partial t = -k_t(\tau - \tau_c)`$ = equation (15), page 2035. The paper credits the idea that incision is proportional to the bed shear stress (or some power thereof) to Howard & Kerby (1983) and Howard (1994), and takes the linear dependence from Howard & Kerby (1983); checked in the text of the published version)
 [^shobe17]: Shobe, C. M., Tucker, G. E. and Barnhart, K. R. (2017): The SPACE 1.0 model. *Geosci. Model Dev.*, 10, 4577–4604. doi:10.5194/gmd-10-4577-2017 (the exponential cover form checked in the Landlab source)
 [^sklar04]: Sklar, L. S. and Dietrich, W. E. (2004): A mechanistic model for river incision into bedrock by saltating bed load. *Water Resour. Res.*, 40, W06301. doi:10.1029/2003WR002496 (saltation–abrasion model eqs. (1) and (24a), linear cover assumption eq. (7), rock strength coefficient k_v Table 4, reference site values Table 3)
 [^sklar06]: Sklar, L. S. and Dietrich, W. E. (2006): The role of sediment in controlling steady-state bedrock channel slope: Implications of the saltation–abrasion incision model. *Geomorphology*, 82, 58–83. doi:10.1016/j.geomorph.2005.08.019 (saltation–abrasion model eq. (1), model classification eq. (20) and Table 2, components of steady-state slope eqs. (32)–(34), intermittency eqs. (13)–(19))

@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "f1adb3a2a886b52d682eba4d32d91be6f092b3cbc7bdc9464ddbdbc30119c02b",
-      "target_sha256": "2cf3c4b703fa238523628dde6464bab124d6e8d550616fd77df58e2308bf3af9",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
+      "source_sha256": "55975590c6adc10ebd32cdcfd71d16167b3b490469a0e53d36dd52863fcf2651",
+      "target_sha256": "3986163232dac5b76139a43bad5d83a318cef6e7a99cd316767bf290c060a896",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -8141,11 +8141,11 @@
     {
       "source": "test/rockinc/README.md",
       "target": "test/rockinc/en/README.md",
-      "source_sha256": "8f820d71960e6ab1a6a182311d020cbe709ded49f14ba5aeed06aff7f9d89615",
-      "target_sha256": "aff4ea60e016043aa541694cdefdac432bc9a4d08634d8a68604caee2be25ca1",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e4568a6e2163498ab1559f0c8deadcf504e517fc5237d99f9316d93c1b8d1934",
+      "target_sha256": "fc91b940df04ebfc38f5d3b807b139dc6d359f08ce5473d7e8b277ca1cd6ac73",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/rockinc/figs/result.webp",

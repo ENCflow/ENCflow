@@ -191,7 +191,7 @@ D§2(状態と更新契約、供給量制限、接続位置、ハロの前提)�
 - 適用は湿潤(h > dd)で海域でない有効セル。河道マスク rw は条件にしない
   (D§5.4 に同意)。
 - 剥離項は、岩盤河道の侵食速度を底面せん断応力で表す型(Howard & Kerby 1983 以来。
-  閾値つきの形の典拠は照合待ち。§9)の E = k_e (τ − τ_c)^m を、k_p = k_e τ_c^m と置いた
+  閾値を引く線形の形は Tucker & Slingerland 1997 の式 (15)。§9)の E = k_e (τ − τ_c)^m を、k_p = k_e τ_c^m と置いた
   比形で書いたもの(同じ則)。k_p は m によらず m/s で、「τ_b = 2τ_c での下刻速度」の
   意味になる。f_berode の K_b (τ*/τ*c,b − 1)^m と同じ形。
   研磨項は、Sklar & Dietrich(2004)の線形化 E ∝ q_s(1 − q_s/q_c) を層厚の閉包で
@@ -640,6 +640,11 @@ users_guide/sediment.md・massflow.md・geomorph.md、handoff.md 1n・1n2。
   閾値つきの超過せん断応力型の典拠は Howard (1994)(Howard, A. D. (1994): A detachment-limited
   model of drainage basin evolution. *Water Resour. Res.*, 30(7), 2261–2285. doi:10.1029/94WR00757。
   書誌は 2026-10-29 に検索で確認、本文は未照合)など。
+- Tucker, G. E. and Slingerland, R. (1997): Drainage basin responses to climate change. *Water Resour. Res.*,
+  33(8), 2031–2047. doi:10.1029/97WR00409(2026-12-19 に刊行版の本文で確認: 岩盤河道の下刻
+  ∂h_b/∂t = −k_t(τ − τ_c) = 式 (15)、2035 ページ。下刻が底面せん断(またはそのべき)に比例するという考えを
+  Howard & Kerby (1983)・Howard (1994) に帰し、線形は Howard & Kerby (1983) に従う。剥離項の既定 m = 1 と
+  同じ形。m ≠ 1 で閾値をべきの内側で引く形の典拠は確かめていない)。
 - Johnstone, S. and Hilley, G. (2015): Lithologic control on the form of
   soil-mantled hillslopes. *Geology*, 43(1), 83–86. doi:10.1130/G36052.1(Landlab の
   docstring から)。
