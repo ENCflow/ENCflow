@@ -132,7 +132,11 @@
                             !   sqrt(2) times higher). 1 = independent of the slope aspect (the window
                             !   version takes the largest drop to the window cells converted to the
                             !   distance r_c, the adjacent version makes the critical height proportional
-                            !   to the edge length, sqrt(2) times on diagonals) = default
+                            !   to the edge length, sqrt(2) times on diagonals) = default. 2 = the window
+                            !   version is limited to the disc of radius r_c (cells inside the disc and
+                            !   points on the circle read by bilinear interpolation; a convex shoulder
+                            !   does not read the diagonal drop too high; section 176.11; the adjacent
+                            !   version is the same as 1)
   !rf_bedrock = 1           ! bedrock collapse: cells with soil sd <= 0 fall too (no supply limit;
                             !   the fallen rock goes to the receiver's sd and talus ht), e.g. limestone
                             !   walls undercut by dissolution. 0 = default

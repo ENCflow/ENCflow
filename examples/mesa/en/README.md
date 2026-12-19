@@ -384,6 +384,11 @@ across edges steeper than the angle of repose of talus. H_c = 15 m and r_c = 8 m
   measure more; below 1 % on a planar slope), and that difference stops collapse on the diagonals. The
   section (y = 50 m) passes through the shoulder along an axis, and the angles and the retreat rate in
   the table average this difference over the azimuth.
+  Run with `rf_iso` = 2, the measure that limits the window to the disc of radius r_c (the default is 1;
+  a run that is not a Makefile target; developer.md sec. 176.11), the same set-up gives no star, and the
+  cap rock stays close to a circle (the radius of z = 17 m at 8.6×10⁷ s is 20.0 to 21.6 m in 13 of the 16
+  directions 22.5° apart). At one place in the northeast, however, collapse stops and the step retreats
+  fast, cutting in to a radius of 13.5 m, so the split into two states remains.
 - **With Δx = 4 m the window collapse acts only on the initial cliff.** The drop within the window
   exceeds 15 m only at the edge of the initial cliff (gradient 2; below 15 m from 1.4×10⁷ s on, at most
   8 m at 8.6×10⁷ s). The moved volume is 1908 m³ for dx4_rc and 1280 m³ for dx4_rc2 (1/26 and 1/9 of rc
@@ -544,7 +549,9 @@ which debris accumulates at the foot and supports the face of the soft bed.
   of direction on a planar slope (difference below 1 %), but a difference of 1 to 2 % can remain on curved
   profiles such as a convex shoulder above a steep cliff. In set-ups where the shape splits depending on
   whether collapse continues or stops right at H_c, this small difference can grow into a bias along the
-  grid axes (the star-shaped cap rock of rc2; supplement 3).
+  grid axes (the star-shaped cap rock of rc2; supplement 3). The disc measure `rf_iso` = 2 removes this
+  difference, and the cap rock of rc2 does not become a star, but the split between continuing and
+  stopped collapse remains, and a stopped step grows at one place (supplement 3).
 - **In the main case talus is only creep deposits at the foot**: the "talus" of the main case (no
   collapse) is soil carried to the foot by weak creep and does not protect the soft bed.
 - **The hollow amplification governs steps and the shape of the cliff**: the amplification at the foot

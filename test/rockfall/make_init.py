@@ -10,6 +10,9 @@
 #          list_geoinfo が受け付けないのでファイルで与える)
 #   --cone: 円錐の検定(rf_iso。§176)の zcone.txt: CONE_N × CONE_N セル(Δx = CONE_DX)の平地の上の
 #          円錐(高さ CONE_H、勾配 CONE_S = 63°。頂は中央のセルの中心)。限界の勾配より急なので崩れる
+#   --shoulder: 曲がった断面の台地の検定(rf_iso = 2。§176.11)の zshoulder.txt: CONE_N × CONE_N セルの平地の上の
+#          軸対称の台地(中心は中央のセルの中心)。半径 SH_R1 まで高さ SH_ZT の平らな頂、SH_R2 まで凸の肩(放物線で
+#          SH_DZ 下がり、勾配は 0 から 2 SH_DZ/(SH_R2 − SH_R1) = 1 へ)、その先は勾配 SH_SC(68°)の崖で平地まで
 import math
 import sys
 
@@ -17,6 +20,7 @@ NX, NY, DX = 41, 41, 1.0
 ZTOP, HALF = 10.0, 10.0
 XSEA = 10.0     # --sea: x < XSEA を海セルにする(台地の西端 x = NX/2 − HALF = 10.5 に接する)
 CONE_N, CONE_DX, CONE_H, CONE_S = 81, 1.0, 40.0, 2.0   # --cone の円錐
+SH_ZT, SH_R1, SH_R2, SH_DZ, SH_SC = 20.0, 10.0, 18.0, 4.0, 2.5   # --shoulder の台地(格子は円錐と同じ)
 
 
 def z_of(i, j):
@@ -35,6 +39,21 @@ def cone_of(i, j):
     return max(CONE_H - CONE_S * math.hypot(x, y), 0.0)
 
 
+def shoulder_r(r):
+    """曲がった断面の台地の、中心からの距離 r (m) での高さ"""
+    if r <= SH_R1:
+        return SH_ZT
+    if r <= SH_R2:
+        return SH_ZT - SH_DZ * ((r - SH_R1) / (SH_R2 - SH_R1))**2
+    return max(SH_ZT - SH_DZ - SH_SC * (r - SH_R2), 0.0)
+
+
+def shoulder_of(i, j):
+    x = (i - 0.5) * CONE_DX - CONE_N * CONE_DX / 2.0
+    y = (j - 0.5) * CONE_DX - CONE_N * CONE_DX / 2.0
+    return shoulder_r(math.hypot(x, y))
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--sdzero":
         with open("sd_zero.txt", "w") as f:
@@ -44,6 +63,10 @@ if __name__ == "__main__":
         with open("zcone.txt", "w") as f:
             for j in range(1, CONE_N + 1):
                 f.write(" ".join("%.6f" % cone_of(i, j) for i in range(1, CONE_N + 1)) + "\n")
+    elif len(sys.argv) > 1 and sys.argv[1] == "--shoulder":
+        with open("zshoulder.txt", "w") as f:
+            for j in range(1, CONE_N + 1):
+                f.write(" ".join("%.6f" % shoulder_of(i, j) for i in range(1, CONE_N + 1)) + "\n")
     elif len(sys.argv) > 1 and sys.argv[1] == "--sea":
         with open("zinit_sea.txt", "w") as f:
             for j in range(1, NY + 1):

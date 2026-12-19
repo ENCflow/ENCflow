@@ -6,12 +6,12 @@
 #         中心からの半直線(軸方向 4 本・対角方向 4 本)に沿う双一次補間で求め、勾配 s = (L2 − L1)/(r2 − r1)
 #         とする。軸方向の平均 s_ax と対角方向の平均 s_dg を、限界の勾配 S_C = H_c/r_c(隣接版 r_c = 0 では
 #         H_c/Δx)と比べる:
-#         iso=1: |s_ax/S_C − 1| <= TOL_S かつ |s_dg/S_C − 1| <= TOL_S(向きによらない)
+#         iso=1・2: |s_ax/S_C − 1| <= TOL_S かつ |s_dg/S_C − 1| <= TOL_S(向きによらない。2 は円板。§176.11)
 #         iso=0: |s_dg/(S_C/√2) − 1| <= TOL_S(正方形の窓・隣接セルの段差は、対角方向に下る斜面の自由面の
 #                高さを √2 倍に測るので、対角方向は S_C/√2 で止まる)かつ s_ax/s_dg >= RATIO_MIN
 #                (向きによる偏り。平面の斜面なら √2。円錐では、対角方向で崩れ始めたセルが軸方向のエッジでも
 #                崩れるので s_ax は S_C を少し下回る)
-#   使い方: Check_cone.py <savedir> hc=<H_c m> rc=<r_c m(0 = 隣接版)> iso=<0|1>
+#   使い方: Check_cone.py <savedir> hc=<H_c m> rc=<r_c m(0 = 隣接版)> iso=<0|1|2>
 #   Fig.py が load_z・slope を読み込んで同じ値を描く
 import math
 import os
@@ -101,8 +101,8 @@ def main():
             rc = float(a[3:])
         elif a.startswith("iso="):
             iso = int(a[4:])
-    if len(sys.argv) < 2 or hc <= 0.0 or iso not in (0, 1):
-        sys.exit("usage: Check_cone.py <savedir> hc=<H_c m> rc=<r_c m> iso=<0|1>")
+    if len(sys.argv) < 2 or hc <= 0.0 or iso not in (0, 1, 2):
+        sys.exit("usage: Check_cone.py <savedir> hc=<H_c m> rc=<r_c m> iso=<0|1|2>")
     sc = hc / (rc if rc > 0.0 else CONE_DX)
 
     z = load_z(sys.argv[1])
@@ -114,7 +114,7 @@ def main():
     s_ax = sum(slope(z, a) for a in (0, 90, 180, 270)) / 4.0
     s_dg = sum(slope(z, a) for a in (45, 135, 225, 315)) / 4.0
     s_22 = sum(slope(z, a) for a in (22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5)) / 8.0
-    if iso == 1:
+    if iso >= 1:
         ok2 = abs(s_ax / sc - 1.0) <= TOL_S and abs(s_dg / sc - 1.0) <= TOL_S
     else:
         ok2 = abs(s_dg / (sc / math.sqrt(2.0)) - 1.0) <= TOL_S and s_ax / s_dg >= RATIO_MIN
@@ -123,9 +123,9 @@ def main():
     print("(1) 体積保存 : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
     print("    斜面の勾配(頂 %.2f m から %g〜%g m 下): 軸 %.3f、22.5° %.3f、対角 %.3f、軸/対角 %.3f"
           % (top, L1, L2, s_ax, s_22, s_dg, s_ax / s_dg))
-    if iso == 1:
-        print("(2) 向きによらない(rf_iso = 1、%s): |軸/S_C - 1| = %.3f、|対角/S_C - 1| = %.3f <= %.2f(S_C = H_c/%g m = %.3f): %s"
-              % (kind, abs(s_ax / sc - 1.0), abs(s_dg / sc - 1.0), TOL_S, rc if rc > 0.0 else CONE_DX, sc,
+    if iso >= 1:
+        print("(2) 向きによらない(rf_iso = %d、%s): |軸/S_C - 1| = %.3f、|対角/S_C - 1| = %.3f <= %.2f(S_C = H_c/%g m = %.3f): %s"
+              % (iso, kind, abs(s_ax / sc - 1.0), abs(s_dg / sc - 1.0), TOL_S, rc if rc > 0.0 else CONE_DX, sc,
                  "PASS" if ok2 else "FAIL"))
     else:
         print("(2) 正方形の窓・隣接セルの段差(rf_iso = 0、%s): |対角/(S_C/√2) - 1| = %.3f <= %.2f、軸/対角 %.3f >= %.2f"

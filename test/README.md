@@ -160,7 +160,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [splashstrata/](splashstrata/) | 水平層理の侵食性倍率 spl_strata の 3 層で、列ごとの侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_strata) | ref・解析 |
 | [stencil9/](stencil9/) | 8 近傍の 9 点のクリープと乾式斜面侵食の曲率が等方的で、壁で塞がれた斜めの配分の振り替えが厳密な離散解に合うこと(§96) | f_creep(creep_diagratio)、f_splash(spl_diagratio) | 解析・自己検証 |
 | [splashsat/](splashsat/) | 凹地形増幅の飽和 spl_ksat の放物線の谷で、侵食深が印字の桁で解析解に、水の台帳が reference に一致すること | f_splash(spl_ksat) | ref・解析 |
-| [rockfall/](rockfall/) | 垂直な台地の崩落と崖錐で体積が保存され、終端の高さの差が H_c(許容つき)以下で崖錐の収支が閉じ、円錐の終端の勾配が向きによらないこと | f_rockfall、rf_iso | 解析 |
+| [rockfall/](rockfall/) | 垂直な台地の崩落で体積が保存され、終端の高さの差が H_c(許容つき)以下で崖錐の収支が閉じ、円錐と凸の肩の台地(円板の測り方)が向きによらず崩れること | f_rockfall、rf_iso | 解析 |
 | [sedinflow/](sedinflow/) | 区間流入に土砂濃度か流砂量の時系列を付け、入った土砂の総量が水量 × 濃度に機械精度で一致すること | 境界・土砂 inflow_cs・inflow_qs | 解析 |
 | **土石流・崩壊・火山流動・雪崩** | | | |
 | [debris/](debris/) | 侵食で起動する土石流の疎通と保存則、斜面等流の平衡濃度が理論に合うこと、地下水と併用する水台帳が閉じること(§28.15・§28.17・§28.18) | 土石流 f_debris | 解析 |

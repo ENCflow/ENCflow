@@ -803,8 +803,11 @@ overhang, so the following rules approximate the process (the rules in detail:
    over the window, the critical height does not depend on dx. The free-face height is
    measured independently of the slope aspect (`rf_iso` = 1; the critical slope is
    H_c/r_c on slopes facing along the axes and the diagonals and within 8 % of it in
-   between; the legacy measure, `rf_iso` = 0, reads a slope descending diagonally √2 times
-   higher, so a conical hill collapses into a square pyramid.
+   between; `rf_iso` = 2 limits the window to the disc of radius r_c and reads the drop on
+   the circle by interpolation, so on a convex shoulder that steepens outward it does not
+   read a slope descending diagonally too high; the legacy measure, `rf_iso` = 0, reads a
+   slope descending diagonally √2 times higher, so a conical hill collapses into a square
+   pyramid.
    [Explanation](sediment.md#rockfall-and-talus-f_rockfall); to compare with earlier
    versions, see [§10 of the explanation](sediment.md#10-changes-that-altered-results-for-comparing-with-earlier-versions)).
 2. **Talus**: the moved volume becomes talus thickness `ht` (output `Ht0001...`);
@@ -833,7 +836,7 @@ The figure draws the rules above with grid columns. Panel (a) shows how the free
 | rf_ftalus | 0.3 | Dry-erosion factor of talus-covered cells (> 0; the talus removal rate controls the cliff retreat rate. 0 is not allowed: a cell with a trace of talus would never erode again) |
 | rf_hmin | 0.01 | Minimum talus thickness h_min (m) that spreads at the repose angle; thinner talus stays in place (prevents traces of talus from scattering over the slope) |
 | rf_rc | 0 | Radius r_c (m) of the window over which the free-face height is measured. 0 = step between neighbouring cells (depends on dx). Positive: drop measured with the window (how: rf_iso; independent of dx; about half to one cliff height) |
-| rf_iso | 1 | How the free-face height is measured. 1 = independent of direction: the window version takes the largest drop to a window cell converted to the distance r_c (the drop to a cell farther than r_c is multiplied by r_c/distance), the neighbour version makes the critical height proportional to the edge length (diagonal H_c√2). 0 = legacy measure: lowest point of a square window / step between neighbouring cells (a slope descending diagonally is read √2 times higher, so the critical slope on the diagonal is 1/√2 of that on the axis; to compare with earlier versions, see [§10 of the explanation](sediment.md#10-changes-that-altered-results-for-comparing-with-earlier-versions)) |
+| rf_iso | 1 | How the free-face height is measured. 1 = independent of direction: the window version takes the largest drop to a window cell converted to the distance r_c (the drop to a cell farther than r_c is multiplied by r_c/distance), the neighbour version makes the critical height proportional to the edge length (diagonal H_c√2). 2 = disc: the window version takes the largest drop to the cells inside the disc of radius r_c and to 8 max(4, n) points on the circle of radius r_c (n = ⌈r_c/Δx⌉; the height of a point is bilinearly interpolated from the 4 cells around it) (a convex shoulder does not read the diagonal drop too high; the collapse takes about 1.2 to 1.3 times as long to compute as with 1); the neighbour version is the same as 1. 0 = legacy measure: lowest point of a square window / step between neighbouring cells (a slope descending diagonally is read √2 times higher, so the critical slope on the diagonal is 1/√2 of that on the axis; to compare with earlier versions, see [§10 of the explanation](sediment.md#10-changes-that-altered-results-for-comparing-with-earlier-versions)) |
 | rf_fface | -1 (off) | Supported-face mode (rule 4). >= 0 enables it (requires rf_rc > 0): dry-erosion factor of a face whose foot is covered by talus (0 = no erosion). The collapse becomes a column collapse |
 | rf_uc | 0 (off) | Critical undercut u_c (m) (rule 5; requires rf_fface >= 0 and spl_strata): a column at the top of the face falls once the bedrock of a weaker foot has been cut back by this depth since the last burial. The overhang width a cap can carry (tens of cm to a few m); keep it below dx |
 | rf_bedrock | 0 | Bedrock collapse. With 1, cells whose soil sd <= 0 (bedrock) can be sources too, and the supply limit (cap by sd) is not applied: the source loses z (soil and talus go first), the receiver gains the same amount in z, sd and talus ht. For bedrock below the soil that fails, such as limestone walls undercut by dissolution (examples/tower_karst) |

@@ -1,0 +1,62 @@
+!======================================================================
+! rockfall(曲がった断面の台地): 凸の肩の上で自由面の高さが向きによらないことの検定(developer.md §176.11)。
+!   測り方は rf_iso = 2(半径 r_c の円板の中の落差: 円板の中のセルと、円の上の 64 点を双一次補間で読む)。
+!   rf_iso = 1(既定)との比べは param_shoulder.txt。
+!   平地の上の軸対称の台地(81 × 81 セル、Δx = 1 m。make_init.py --shoulder): 半径 10 m まで高さ 20 m の平らな頂、
+!   18 m まで凸の肩(放物線で 4 m 下がる)、その先は勾配 2.5(68°)の崖で平地まで。水なし・降雨なし。
+!   限界高さ H_c = 10 m を半径 r_c = 8 m の窓の落差と比べる(肩の外側と崖の縁が崩れる)。崖錐の安息角は 35°。
+!   検定(Check_shoulder.py): 体積保存と、終端の上の段の等高線(z = 19.5・19・18 m)の半径を軸方向・22.5°・
+!   対角方向の半直線で比べる。rf_iso = 2 は円板の中だけを読むので、肩の上の落差を向きによらず測る
+!   (半径の差が 0.25 m 以内)。
+!   地形更新 0.1 s 毎 × 2000 回(緩和率 1。4000 回と等高線が同じ)。dzmax = 0.5 m。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.1
+  t0 = 0
+  tt = 200
+  dt_disp = 100
+  dt_file = 200
+  dt_recrd = 200
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_shoulder_disc'
+  dir_save = 'save_shoulder_disc'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_z = 1
+/
+&list_enc
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 水なし
+/
+&list_geoinfo
+  lx = 81.0
+  ly = 81.0
+  nx = 81
+  ny = 81
+  f_ztype = 1
+  fn_z = 'zshoulder.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 50.0                ! 台地の高さより厚く(全層が可動)
+  sy0 = 0.2
+/
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0
+  f_rockfall = 1            ! 崩落と崖錐のみ(掃流砂・乾式侵食なし)
+  rf_hc = 10.0              ! 自由面の限界高さ (m)
+  rf_rc = 8.0               ! 自由面の高さを測る窓の半径 (m)(± 8 セルの窓)
+  rf_iso = 2                ! 自由面の高さの測り方(1 = 窓のセルの落差 × min(1, r_c/d)、2 = 半径 r_c の円板の中の落差)
+  rf_phi = 35.0             ! 崖錐の安息角 (deg)
+  rf_relax = 1.0            ! 1 更新の緩和率(終端の形に早く近づける)
+  rf_ftalus = 0.3           ! 崖錐の侵食性の倍率(本テストでは乾式侵食なしのため不使用)
+  fluv_porosity = 0.4
+  fluv_dzmax = 0.5          ! 1 エッジ・1 更新の変動上限 (m)
+/

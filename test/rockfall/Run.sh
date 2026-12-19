@@ -51,16 +51,27 @@ python3 "$sdir/Check_rockfall.py" save_sea result_sea sea=Screen_sea.log || rc=1
 rm -rf save_sea_serial && cp -r save_sea save_sea_serial
 # 円錐(自由面の高さの測り方 rf_iso。§176): 円錐の山を崩し、軸方向と対角方向の斜面の勾配を限界の勾配と
 # 比べる。向きによらない窓版・隣接版(rf_iso = 1)と、正方形の窓・隣接セルの段差(rf_iso = 0)の 4 構成と、
-# 窓の半径が格子間隔の整数倍でない等方の窓(r_c = H_c = 1.4 m)
+# 窓の半径が格子間隔の整数倍でない等方の窓(r_c = H_c = 1.4 m)と、円板の中の落差(rf_iso = 2。§176.11)
 python3 "$sdir/make_init.py" --cone
 for c in "cone hc=1 rc=1 iso=1" "cone_sq hc=1 rc=1 iso=0" "cone_adj hc=1 rc=0 iso=1" "cone_adjsq hc=1 rc=0 iso=0" \
-         "cone_rc14 hc=1.4 rc=1.4 iso=1"; do
+         "cone_rc14 hc=1.4 rc=1.4 iso=1" "cone_disc hc=1 rc=1 iso=2"; do
     set -- $c
     set -o pipefail
     ./encflow param_$1.txt | tee Screen_$1.log || exit 1
     set +o pipefail
     echo ""
     python3 "$sdir/Check_cone.py" save_$1 $2 $3 $4 || rc=1
+    rm -rf save_$1_serial && cp -r save_$1 save_$1_serial
+done
+# 曲がった断面の台地(rf_iso = 1 と 2。§176.11)
+python3 "$sdir/make_init.py" --shoulder
+for c in "shoulder iso=1" "shoulder_disc iso=2"; do
+    set -- $c
+    set -o pipefail
+    ./encflow param_$1.txt | tee Screen_$1.log || exit 1
+    set +o pipefail
+    echo ""
+    python3 "$sdir/Check_shoulder.py" save_$1 $2 || rc=1
     rm -rf save_$1_serial && cp -r save_$1 save_$1_serial
 done
 

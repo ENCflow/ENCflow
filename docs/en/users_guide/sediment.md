@@ -1064,14 +1064,34 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    diagonals (our own simplification; developer.md sec. 176). The remaining dependence on direction is that the critical slope comes
    out larger on slopes facing between the directions of the window cells (between the axis and the diagonal): at
    most 8 % for the neighbour version and a window of half-width n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 %
-   for n ≥ 4. On slopes that are not planar (a convex shoulder above a steep cliff, for example), a difference of 1 to 2 %
-   can remain, depending on whether the distances of the window cells (steps of Δx along the axes and √2Δx along the
-   diagonals) match the breaks in the drop. In runs where the shape splits depending on whether collapse continues or
-   stops right at H_c, this difference can grow into a bias along the grid axes (the cap rock of rc2 in
-   [examples/mesa](../../../examples/mesa/en/README.md) becomes a star). If the window version is given r_c smaller than dx, the step to the neighbouring cell is taken as a
-   uniform slope over dx and converted to r_c, so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
+   for n ≥ 4. On slopes that are not planar, the spacing of the window cells (steps of Δx up to the distance r_c along the
+   axes, steps of √2Δx up to √2 r_c at the window corners along the diagonals) also makes a difference with direction. On
+   a convex shoulder that steepens outward, the converted drop to a cell farther than r_c exceeds the drop at the distance
+   r_c (the chord to the cell passes below the section), so a slope descending diagonally, where the window reaches its
+   corners, is read higher (on the plateau with a convex shoulder in [test/rockfall](../../../test/rockfall/en/README.md),
+   the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes).
+   Conversely, on a section whose drop levels off at the foot of a cliff exactly r_c away, the axis direction, which has
+   a cell exactly r_c away, takes the maximum and the diagonal direction reads 1 to 2 % less. In runs where the shape
+   splits depending on whether collapse continues or stops right at H_c, such differences can grow into a bias along the
+   grid axes (the cap rock of rc2 in [examples/mesa](../../../examples/mesa/en/README.md) becomes a star).
+
+   `rf_iso` = 2 (disc) limits the window to the disc of radius r_c and takes as $`H_w`$ the largest drop to the cells
+   inside the disc ($`d_m \le r_c`$) and to $`N_p = 8\max(4, n)`$ points spaced evenly on the circle of radius r_c (the
+   height of a point is bilinearly interpolated from the 4 cells around it) (our own simplification; developer.md
+   sec. 176.11). Since it reads nothing beyond r_c, it does not read the diagonal of a convex shoulder too high, and on
+   the plateau of test/rockfall the upper contours differ by at most 0.16 m with direction. On a plane slope the critical
+   slope is steeper only between the point directions, by at most $`1/\cos(\pi/N_p)`$ times (0.5 % or less). The
+   dependence of the final slope of a conical hill on direction drops from 6.2 % with 1 to 1.4 % at r_c = 8Δx, but stays
+   about the same as with 1 at r_c = Δx and 3Δx (0.976–1.000 and 0.959–1.044 times the critical slope). Run with 2,
+   rc2 of examples/mesa gives no star and the cap rock stays close to a circle, but a step where collapse stopped
+   remains at one place and retreats fast, so the split into a shoulder that keeps collapsing and a step where it
+   stopped remains. The collapse takes about 1.2 to 1.3 times as long to compute as with 1. The neighbour version
+   (`rf_rc` = 0) is the same as 1.
+
+   If the window version is given r_c smaller than Δx, the step to the neighbouring cell is taken as a uniform slope over
+   Δx and converted to r_c (`rf_iso` = 1 and 2), so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
    step to the neighbouring cell itself, use the neighbour version, `rf_rc` = 0). The legacy measure, `rf_iso` = 0,
-   takes the drop to the lowest point of a square window of half-width n = nint(r_c/dx) cells in the window version and
+   takes the drop to the lowest point of a square window of half-width n = nint(r_c/Δx) cells in the window version and
    the same critical height H_c in all 8 directions in the neighbour version, and reads a slope descending diagonally
    √2 times higher (the lowest point of a square window lies on the corner side of the window, and the step across a
    diagonal edge is √2 times larger). The critical slope on the diagonal is then 1/√2 of that on the axis, and a
@@ -1155,9 +1175,11 @@ configurations: the rule variants (standard, window, supported face, undercut, s
 talus. The collapsed volume is conserved (to round-off in the land-only configurations; what leaves to the sea or out of
 the system agrees with the ledgers), the final free-face height is at most the critical height (the excess left by the
 unfinished relaxation is 0.1 mm in the standard, 4.4 mm in the window and 4.0 mm in the sea-cell variant), and the
-dissolution of talus agrees with the analytical value to the printed digit. In 5 configurations that collapse a conical
-hill, the slope with `rf_iso` = 1 is within 1 % of the critical slope both along the axis and along the diagonal, and with
-the other measure the diagonal is 1/√2 of it); the example is
+dissolution of talus agrees with the analytical value to the printed digit. In 6 configurations that collapse a conical
+hill, the slope with `rf_iso` = 1 and 2 is within 1 % of the critical slope both along the axis and along the diagonal, and
+with the legacy measure the diagonal is 1/√2 of it. In 2 configurations of an axisymmetric plateau with a convex shoulder,
+the upper contours with `rf_iso` = 1 retreat 0.76–0.97 m further along the diagonals, and with `rf_iso` = 2 they differ by
+at most 0.16 m with direction); the example is
 [examples/mesa](../../../examples/mesa/en/README.md) (cliff retreat of mesas and buttes with a cap rock).
 
 ## 7. Bedrock weathering and uplift (f_wthr / f_uplift)
@@ -1589,7 +1611,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/splashstrata](../../../test/splashstrata/en/README.md) | erodibility factors of horizontal strata (spl_strata) | the erosion depth of 3 layers and 5 column classes agrees with the analytical solution to the printed digit; a layer with factor 0 does not erode |
 | [test/splashslide](../../../test/splashslide/en/README.md) | cohesive / loose cliff | ratio of the relief index on the columns of the initial cliff-face band ×1.24 / ×0.98 (on the loose cliff the soil layer fails, the bedrock cliff remains and no valleys grow) |
 | [examples/badland](../../../examples/badland/en/README.md) | valley formation on a plateau edge | valleys grow from the cliff edge with zero surface flow |
-| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, dissolution of talus, and collapse of a cone (f_rockfall, rf_iso) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 4.4 mm); dissolution of talus agrees with the analytical value to the printed digit; the slope of the cone with rf_iso = 1 is within 1 % of the critical slope along the axes and the diagonals |
+| [test/rockfall](../../../test/rockfall/en/README.md) | rule variants of collapse and talus on a plateau, dissolution of talus, and collapse of a cone and of a plateau with a convex shoulder (f_rockfall, rf_iso) | volume conserved (what leaves to the sea or out of the system agrees with the ledgers); the final free-face height is at most the critical height (excess left by the relaxation at most 4.4 mm); dissolution of talus agrees with the analytical value to the printed digit; the slope of the cone with rf_iso = 1 and 2 is within 1 % of the critical slope along the axes and the diagonals; the upper contours of the plateau with a convex shoulder differ by at most 0.16 m with direction with rf_iso = 2 (with 1 the diagonals lie 0.76–0.97 m further in) |
 | [test/hillsoil](../../../test/hillsoil/en/README.md) | soil production by weathering and steady hillslopes | agrees with the analytical solutions with a uniform and a distributed (fn_wthr) rate to round-off, cells with multiplier 0 unchanged. On the steady hillslope of uplift, weathering and depth-dependent creep, the soil depth within 0.12 % of H_ss and the cross-slope curvature within 1.1 % of −U/D_eff |
 | [test/dissol](../../../test/dissol/en/README.md) | limestone dissolution (water sources 1 to 5, sinks, lateral dissolution, residue, cap, soluble fraction) | ground elevation of 10 configurations agrees with the analytical values to the rounding of the single-precision output (relative 1.2e-6 in configuration E, where the ponding depth changes); a restart continues byte-identically |
 | [test/rockinc](../../../test/rockinc/en/README.md) | bedrock incision by flowing water | analytic self-cover solution to the rounding of the single-precision output, quasi-steady cover 4.0e-4, hump of abrasion 1.3e-4, solid, mobile layer and cumulative incision in a closed box agree with the ledgers to the printed digits, steady slope under uplift within 2.2 % of the quasi-analytic solution (within 1.5 % with a supply at the valley head) with the sediment budget closing to the printed digits, τ_b of steep uniform flow 1.0000 to 1.0001 times the balance |

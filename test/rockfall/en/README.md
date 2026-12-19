@@ -8,21 +8,26 @@ On a vertical plateau standing on a plain, with no flowing water, **rockfall and
 checks the conservation of the collapsed volume, the height of the free face at the end (at most the critical height
 H_c), the talus balance, and the co-update of the ground elevation z and the soil thickness sd. Eight configurations run
 on the same plateau: the variants of the rules (standard, window, support, undercut, sea cells, bedrock) and talus
-dissolution combined with limestone dissolution `f_dissol`. Five more configurations, cones on a plain, check that the
-slope at which rockfall stops does not depend on the direction of the slope (the way of measuring the height of the free
-face, `rf_iso`). The rules are ENCflow's own raster approximation; the references are conservation laws, the inequalities
-that the rules must satisfy at the end, the analytical solution of talus dissolution, and the slope at which the rules
-stop on a planar slope. The formulas and their use are in the user's guide,
+dissolution combined with limestone dissolution `f_dissol`. Further configurations check that the way of measuring the
+height of the free face, `rf_iso`, does not depend on the direction of the slope: six cones on a plain (the slope at which
+rockfall stops) and two axisymmetric plateaus with a convex shoulder (the radius of the contours of the collapsed rim).
+The rules are ENCflow's own raster approximation; the references are conservation laws, the inequalities that the rules
+must satisfy at the end, the analytical solution of talus dissolution, the slope at which the rules stop on a planar
+slope, and the radius of the contours, which on axisymmetric terrain should not depend on direction. The formulas and their use are in the user's guide,
 [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) and
 [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall).
 
 The volume is conserved to rounding (at most 4.3e-13 m³), and talus dissolution matches the analytical solution to the
 printed digits of the output (7e-5 m). The height difference at the end slightly exceeds H_c because the relaxation has
 not fully converged (standard 4.0001 m, window 4.0044 m, sea 4.0040 m), and the criteria allow margins of 1e-3, 1e-2 and
-1e-2 m respectively. On the cones, the isotropic measure (`rf_iso` = 1, the default) gives final slopes along the axes and the diagonals
-that agree with the critical slope within 0.8 %, while the legacy measure (`rf_iso` = 0) gives 1/√2 of it along the
-diagonals (0.705, 0.706), and the contours bulge towards the diagonals. In the directions in between, which are not
-judged, the isotropic adjacent version is 5.2 % steeper at 22.5°.
+1e-2 m respectively. On the cones, the isotropic measure (`rf_iso` = 1, the default) and the disc measure (`rf_iso` = 2)
+give final slopes along the axes and the diagonals that agree with the critical slope within 0.8 %, while the legacy
+measure (`rf_iso` = 0) gives 1/√2 of it along the diagonals (0.705, 0.706), and the contours bulge towards the diagonals.
+In the directions in between, which are not judged, the isotropic adjacent version is 5.2 % steeper at 22.5° and the disc
+is 2.4 % gentler at 33.75°. On the plateau with a convex shoulder, the upper contours of `rf_iso` = 1 retreat
+0.76–0.97 m further inward along the diagonals than along the axes (converting the drop to a cell farther than $`r_c`$
+overestimates the drop on a convex shoulder), while with `rf_iso` = 2 the difference between the judged directions is
+within 0.16 m (at most 0.30 m in the directions in between).
 
 **Contents**
 
@@ -40,7 +45,7 @@ judged, the isotropic adjacent version is 5.2 % steeper at 22.5°.
 
 **Figure 1** Setup. (a) Plan. The four sides of the 41 × 41 cells are walls; in the middle stands a plateau 10 m high
 (21 × 21 cells, x, y = 10–31 m), surrounded by a plain (z = 0). The hatching marks the sea cells (x < 10 m) used only in
-the sea version, and the dashed line is the middle row (y = 20.5 m) where Figure 3 takes its sections. (b) Initial
+the sea version, and the dashed line is the middle row (y = 20.5 m) where Figure 4 takes its sections. (b) Initial
 section along the middle row. The free face of 10 m exceeds the critical height $`H_c`$ = 4 m, so the edge collapses. The
 sloping dashed line is the angle of repose of the talus, 35° (slope 0.70), and the bar above the plateau is the width of
 the window of the window version (7 cells). The soil sd₀ = 20 m is thicker than the plateau, so the whole column can
@@ -93,6 +98,31 @@ point on the circle of radius $`r_c`$ (●).
 | `param_cone_adj.txt` | isotropic adjacent version (threshold $`H_c\sqrt{2}`$ on diagonal edges) | 1 m | 0 | 1 | C1, C2 (isotropic) |
 | `param_cone_adjsq.txt` | legacy adjacent version (threshold $`H_c`$ in all 8 directions) | 1 m | 0 | 0 | C1, C2 (legacy) |
 | `param_cone_rc14.txt` | isotropic window (half-width ⌈1.4⌉ = 2 cells = 5 × 5 cells) | 1.4 m | 1.4 m | 1 | C1, C2 (isotropic) |
+| `param_cone_disc.txt` | disc (the cells within the disc of radius $`r_c`$ and 32 points on the circle) | 1 m | 1 m | 2 | C1, C2 (isotropic) |
+
+**Plateau with a curved section (`rf_iso` = 2).** The difference between directions that the conversion of the drops to
+the window cells produces on a non-planar section is checked on an axisymmetric plateau in the middle of a plain of
+81 × 81 cells (Δx = Δy = 1 m; `zshoulder.txt` made by `make_init.py --shoulder`; the centre is the centre of the middle
+cell). Out to 10 m from the centre the plateau has a flat top 20 m high; from 10 to 18 m a convex shoulder drops 4 m as a
+parabola (slope from 0 to 1); beyond it a cliff of slope 2.5 (68°) reaches the plain 24.4 m from the centre. Rockfall
+uses the window version with `rf_hc` = 10 m and `rf_rc` = 8 m (a window of 17 × 17 cells; critical slope $`S_C`$ = 1.25),
+so the shoulder is as wide as $`r_c`$. The talus angle of repose is 35°, `rf_relax` = 1, `fluv_dzmax` = 0.5 m and soil
+sd0 = 50 m; there is no water or rain, and with dt = 0.1 s and a landform update every step the run lasts 200 s = 2000
+updates (after 4000 updates the final ground elevation is the same to the 4 printed decimals).
+
+![Setup: section of the axisymmetric plateau, and how the drop measured by a cell on the initial terrain depends on direction](figs/setup_shoulder.svg)
+
+**Figure 3** Setup of the plateau with a curved section. (a) Initial section along the row through the centre (right
+half). The dashed line is the continuous formula, and the dots are the initial positions of the judged contours (19.5,
+19 and 18 m). (b) On the initial terrain (continuous formula), the drop $`H_w`$ that a cell at distance R from the centre
+in the direction θ measures with the window. Solid lines are `rf_iso` = 1 and dashed lines `rf_iso` = 2. With
+`rf_iso` = 1 the drop grows from the axis to the diagonal, 7.41 → 10.41 m at R = 11 m and 8.91 → 12.05 m at R = 12 m, and
+exceeds $`H_c`$ = 10 m only towards the diagonal. With `rf_iso` = 2 it is 6.44, 8.75 and 10.94 m in every direction.
+
+| Configuration | How the height of the free face is measured | `rf_iso` | Criteria |
+|---|---|---|---|
+| `param_shoulder.txt` | isotropic window (17 × 17 cells) | 1 | S1, S2 (`rf_iso` = 1) |
+| `param_shoulder_disc.txt` | disc (the cells within the disc of radius 8 m and 64 points on the circle) | 2 | S1, S2 (`rf_iso` = 2) |
 
 ## Theory
 
@@ -177,6 +207,35 @@ S_{\rm crit}(\theta) = \frac{S_C}{\lvert\cos\theta\rvert + \lvert\sin\theta\rver
 the diagonals. With either measure, a cone at the end has a face at the slope $`S_{\rm crit}`$ in its upper part and
 talus at the slope 0.70 at its foot.
 
+**Disc measure (`rf_iso` = 2).** The window version takes as the height of the free face the largest drop within the
+disc of radius $`r_c`$: the largest of the drops to the cells within the disc ($`d_m \le r_c`$) and the drops to
+$`N_p`$ points equally spaced on the circle of radius $`r_c`$ (the height $`\hat z`$ of a point is the bilinear
+interpolation of the 4 cells around it) (developer.md §176.11).
+
+```math
+H_w = \max\left(\max_{d_m \le r_c}\,(z_c - z_m),\ \max_k\,\bigl(z_c - \hat z(\mathbf{x}_c + r_c\,\mathbf{e}_k)\bigr)\right),
+\qquad
+\mathbf{e}_k = (\cos\alpha_k,\ \sin\alpha_k),
+\qquad
+\alpha_k = \frac{2\pi k}{N_p},
+\qquad
+N_p = 8\max(4,\ n)
+```
+
+Bilinear interpolation represents a plane exactly, so on a planar slope $`H_w = S\,r_c \max_k \cos(\alpha_k - \theta)`$, and
+rockfall stops at the slope $`S_C/\max_k \cos(\alpha_k - \theta)`$: exactly $`S_C`$ along the axes and the diagonals, and
+between the directions of the points at most $`1/\cos(\pi/N_p)`$ times steeper (0.48 % for the 32 points of n = 1, 0.12 %
+for the 64 points of n = 8). The adjacent version (`rf_rc` = 0) is the same as with `rf_iso` = 1.
+
+**The difference on a convex shoulder.** On a section that steepens outwards (a convex shoulder), the converted drop
+$`(z_c - z_m)\,r_c/d_m`$ to a cell m farther than $`r_c`$ is larger than the drop at the distance $`r_c`$ (the chord from c
+to m passes below the section). The farthest cells of the window of `rf_iso` = 1 are at the distance $`r_c`$ along the
+axes, but reach $`\sqrt{2}\,r_c`$ along the diagonals, so on a convex shoulder going down diagonally it measures a larger
+height of the free face. On the initial plateau, a cell 11 m from the centre measures 7.41 m along the axes and 10.41 m
+along the diagonals (Figure 3(b)), and only the diagonal direction exceeds $`H_c`$ = 10 m and collapses. `rf_iso` = 2 reads
+nothing outside the disc, so on axisymmetric terrain it measures the same drop in every direction (6.44 m), the plateau
+should collapse axisymmetrically, and the upper contours should be circles.
+
 **Support mode (`rf_fface` ≥ 0).** Collapse becomes the fall of a column. At the top of a face (a cell with no step higher
 than the critical height $`H_c L_e/\Delta x`$ above it), a column with $`H_w > H_c`$ starts to fall and drops until it reaches the height of a lower
 neighbour. The move per edge and update is $`\min(r\,d_e/16,\ L_e\tan\phi/32)`$ (what the receiving talus can carry
@@ -252,6 +311,8 @@ On the plateau the cap multiplier 0.1 applies, giving −0.2315 m (final 9.7685 
 | $`P,\ \Delta t,\ M,\ N,\ k_r`$ | rainfall intensity, time step, `morfac`, number of updates, raindrop erosion coefficient (`spl_kr`) | m/s, s, −, −, − |
 | $`S_C,\ S_{\rm crit},\ r_c`$ | critical slope $`H_c/r_c`$, slope at which rockfall stops, radius over which the height of the free face is measured (`rf_rc`) | −, −, m |
 | $`\theta,\ d_m,\ \varphi_m,\ n`$ | direction in which the slope goes down, distance and direction to cell m, half-width of the window (cells) | °, m, °, − |
+| $`\alpha_k,\ N_p,\ \hat z`$ | direction of a point on the circle, number of points, height by bilinear interpolation of the 4 cells around it | °, −, m |
+| $`R,\ r(\theta)`$ | distance from the centre of the plateau, radius of a contour along the ray in the direction θ | m, m |
 
 ## Pass criteria
 
@@ -293,18 +354,27 @@ over all cells (1 cell = 1 m²).
   `zcone.txt`. C1 volume conservation: $`\lvert \sum (z - z_0) \rvert < 10^{-8}`$ m³. C2 slope: the radii $`r_1, r_2`$ of
   the contours 6 m and 14 m below the apex height $`z_{\rm top}`$ are found by bilinear interpolation along rays from the
   centre of the apex cell, and the slope is $`s = 8/(r_2 - r_1)`$. For the mean $`s_{\rm ax}`$ of the 4 axis rays and the
-  mean $`s_{\rm dg}`$ of the 4 diagonal rays, `rf_iso` = 1 requires $`\lvert s_{\rm ax}/S_C - 1 \rvert \le 0.03`$ and
+  mean $`s_{\rm dg}`$ of the 4 diagonal rays, `rf_iso` = 1 and 2 require $`\lvert s_{\rm ax}/S_C - 1 \rvert \le 0.03`$ and
   $`\lvert s_{\rm dg}/S_C - 1 \rvert \le 0.03`$; `rf_iso` = 0 requires $`\lvert s_{\rm dg}/(S_C/\sqrt{2}) - 1 \rvert \le 0.03`$
   and $`s_{\rm ax}/s_{\rm dg} \ge 1.25`$ ($`\sqrt{2}`$ = 1.41 on a planar slope). The tolerance 0.03 covers the remaining
   relaxation and the interpolation of the contours. The slope in the 22.5° directions is only shown, not judged.
+- **Plateau with a curved section** (`Check_shoulder.py`). Reads the final z of `save_shoulder*/state.dat` (double
+  precision) and the initial `zshoulder.txt`. S1 volume conservation: $`\lvert \sum (z - z_0) \rvert < 10^{-8}`$ m³. S2
+  upper contours: the radius r(θ) from the centre of the plateau of the contours 19.5, 19 and 18 m (on the convex shoulder;
+  initial radii 12.8, 14.0 and 15.6 m) is found by bilinear interpolation along rays as in C2, and averaged over the 4 axis
+  rays, the 8 rays at 22.5° and the 4 diagonal rays. `rf_iso` = 2 requires, for each contour,
+  $`\max(\lvert r(22.5^\circ) - r(0^\circ) \rvert,\ \lvert r(45^\circ) - r(0^\circ) \rvert) \le 0.25`$ m (the tolerance
+  covers the scatter of the position of a contour on a steep step). `rf_iso` = 1 requires
+  $`r(0^\circ) - r(45^\circ) \ge 0.5`$ m, which keeps the unfavourable result, too much collapse along the diagonals, as a
+  criterion (if a change of the measure removes this difference, the criterion and this README are to be revisited).
 
-There is no comparison with a reference (no regression). ./Run.sh exits with 0 when all twelve checks pass.
+There is no comparison with a reference (no regression). ./Run.sh exits with 0 when all fifteen checks pass.
 
 ## Results
 
 ![Results: final sections along the middle row for each configuration, and talus thickness before and after dissolution](figs/rockfall.webp)
 
-**Figure 3** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
+**Figure 4** (a)–(e) Final sections along the middle row (y = 20.5 m). Grey is the ground (z − ht), yellow the talus ht,
 the dashed line the initial terrain, and the numbers are values of the output Z9998 (m). (a) Standard: the edge cell drops
 to a step at 6.03 m, and the talus spreads at the foot with slope 0.70. (b) Window: the edge is cut back over 4 cells and
 the talus is thick. (c) Support: the bedrock of the fallen columns forms a staircase of shelves buried in talus. (d)
@@ -367,12 +437,12 @@ W.
 
 ![Results: final contours of the cones, and the slope in each direction](figs/cone.svg)
 
-**Figure 4** Final cones. (a)–(e) Contours of each configuration (2, 6, …, 22 m) and, for each contour, the circle at its
-radius along the axes (dashed). With the isotropic measure, (a), (c) and (e), the contours follow the circles; with the
-legacy measure, (b) and (d), they are close to squares bulging towards the diagonals. (f) Final slope (6–14 m below the
-apex; mean of the 8 symmetric directions) against the direction θ in which the slope goes down. The black lines are the
-theory for a planar slope (dashed: legacy; solid and dotted: isotropic measure with window half-widths 1 and 2), and the
-grey band is the tolerance of the isotropic criterion.
+**Figure 5** Final cones. (a)–(f) Contours of each configuration (2, 6, …, 22 m) and, for each contour, the circle at its
+radius along the axes (dashed). With the isotropic measure, (a), (c) and (e), and the disc, (f), the contours follow the
+circles; with the legacy measure, (b) and (d), they are close to squares bulging towards the diagonals. (g) Final slope
+(6–14 m below the apex; mean of the 8 symmetric directions) against the direction θ in which the slope goes down. The
+black lines are the theory for a planar slope (dashed: legacy; solid and dotted: isotropic measure with window
+half-widths 1 and 2; dash-dotted: disc), and the grey band is the tolerance of the isotropic criterion.
 
 | Configuration | apex (m) | C1 Σ(z − z0) (m³) | slope/$`S_C`$ axis | 22.5° | diagonal | C2 |
 |---|---:|---:|---:|---:|---:|---|
@@ -381,8 +451,9 @@ grey band is the tolerance of the isotropic criterion.
 | isotropic adjacent version | 24.30 | −2.2e-12 | 1.008 | 1.052 | 0.999 | axis 0.008, diagonal 0.001 ≤ 0.03 |
 | legacy adjacent version | 21.22 | 3.4e-11 | 0.946 | 0.807 | 0.706 | diagonal 0.002 ≤ 0.03, axis/diagonal 1.341 ≥ 1.25 |
 | isotropic window $`r_c`$ = 1.4 m | 23.89 | −4.6e-12 | 1.000 | 0.982 | 1.000 | axis 0.000, diagonal 0.000 ≤ 0.03 |
+| disc $`r_c`$ = 1 m | 23.82 | 3.5e-11 | 1.000 | 0.979 | 0.996 | axis 0.000, diagonal 0.004 ≤ 0.03 |
 
-- In the three isotropic configurations, the final slopes along the axes and the diagonals agree with $`S_C`$ within
+- In the three isotropic configurations and the disc, the final slopes along the axes and the diagonals agree with $`S_C`$ within
   0.8 %, and the contours follow the circles. Along the row through the apex, the isotropic window ($`r_c`$ = 1 m) has a
   face of slope 1.00 from the apex at 23.89 m down to 7.89 m, and below it talus of slope 0.70 that reaches the plain
   28 m from the apex. The diagonals have the same two slopes (values derived from state.dat).
@@ -390,13 +461,55 @@ grey band is the tolerance of the isotropic criterion.
   the contours bulge towards the diagonals (more material collapses, and the apex is 3 m lower). Along the axes, 0.929 and
   0.946 are lower than $`S_C`$ of the planar-slope theory, so the criterion only looks at the ratio axis/diagonal
   (≥ 1.25). On a cone, a cell that has started to collapse towards a diagonal also sends material across its axis edges.
-- In the directions in between, which are not judged (Figure 4(f)), the slope of the isotropic windows is 0.984–1.024
+- In the directions in between, which are not judged (Figure 5(g)), the slope of the isotropic windows is 0.984–1.024
   for $`r_c`$ = 1 m and 0.977–1.001 for $`r_c`$ = 1.4 m. This is closer to $`S_C`$ than the planar-slope theory (at most
   1.082 for half-width 1 and 1.027 for half-width 2), and some directions are below it (the contours of a cone are
   curved, so the drops to the window cells are larger than on a plane). The isotropic adjacent version is 1.031–1.052
   at 15–37.5° and steepens as the half-width-1 theory does. The two legacy configurations differ from the theory
-  1/(cos θ + sin θ) by at most 0.05 at 22.5–45°, and by −0.07 to +0.06 near the axes (0–15°).
+  1/(cos θ + sin θ) by at most 0.05 at 22.5–45°, and by −0.07 to +0.06 near the axes (0–15°). The disc is 0.976–0.999:
+  opposite to the planar-slope theory (1–1.005), it is up to 2.4 % (33.75°) gentler than $`S_C`$. The face of a cone at
+  the end is not planar but set by where the relaxation stops, and this case does not separate the reasons. On the cones
+  the bias of the disc between directions is not clearly smaller than that of the window of half-width 1.
 - The volume is conserved to rounding (at most 3.8e-11 m³ for 81 × 81 cells and 5000 updates).
+
+![Results: final contours and sections of the axisymmetric plateau, and how the radius of the upper contours depends on direction](figs/shoulder.svg)
+
+**Figure 6** End of the plateau with a curved section (2000 updates). (a), (b) Contours (bold: the judged 19.5, 19 and
+18 m; thin: 2, 6, 10 and 14 m) and the circles at the axis radius of the judged contours (dashed). With `rf_iso` = 1 the
+upper contours are close to a square indented along the diagonals; with `rf_iso` = 2 they are circles. (c) Final z
+against the distance r from the centre (mean of the 4 rays along the axes and along the diagonals). Along the axes the
+two configurations nearly coincide. (d) Radius of the upper contours relative to the axis, r(θ) − r(0°) (mean over the
+directions symmetric to θ). The grey band is the tolerance for `rf_iso` = 2, the dashed line the criterion for
+`rf_iso` = 1; the judged directions are 0°, 22.5° and 45°.
+
+| Configuration | S1 Σ(z − z0) (m³) | radius (m) 19.5 m: axis, 22.5°, diagonal | 19 m | 18 m | S2 |
+|---|---:|---|---|---|---|
+| `rf_iso` = 1 | 8.5e-12 | 12.20, 11.39, 11.24 | 12.60, 11.88, 11.64 | 13.20, 12.47, 12.44 | r(0°) − r(45°) 0.97, 0.97, 0.76 ≥ 0.5 |
+| `rf_iso` = 2 | 1.4e-11 | 12.20, 12.18, 12.21 | 12.60, 12.62, 12.76 | 13.20, 13.20, 13.19 | largest difference 0.02, 0.16, 0.01 ≤ 0.25 |
+| initial | − | 12.80, 12.80, 12.82 | 14.00, 13.98, 13.98 | 15.64, 15.64, 15.65 | − |
+
+- Along the axes the two configurations have nearly the same section (Figure 6(c)). The initial top and shoulder remain
+  out to 12 m from the centre; beyond come a steep step from 19.8 m down to 16 m at 12–14 m, a talus bench, a second step
+  from 10.3 m down to 6.0 m at 20–22 m, and talus of slope 0.70 that reaches the plain about 30 m from the centre (values
+  derived from state.dat).
+- With `rf_iso` = 1 the upper step along the diagonals lies about 1 m inside its position along the axes. The radius of
+  the contours relative to the axis is −0.73 to −0.82 m at 22.5°, −0.76 to −0.97 m along the diagonals, and largest,
+  −0.86 to −1.08 m, at 36.6–39.4°. The volume lowered below the initial terrain is 2239.86 m³, 4.9 % more than the
+  2134.48 m³ of `rf_iso` = 2, and the area with z ≥ 18 m is 501 m², smaller than the 553 m² of `rf_iso` = 2 (initially
+  777 m²; derived values). The ledger "rockfall moved" (total bulk volume moved) is 19 448.71 m³ and 17 940.31 m³, and
+  the `fluv_dzmax` cap acts 0 times in both.
+- With `rf_iso` = 2 the radius of the upper contours differs by at most 0.16 m (19 m, diagonal) in the three judged
+  directions. In the directions in between, which are not judged (Figure 6(d)), the difference is −0.04 to +0.30 m, and
+  one point, 19.5 m at 28.1°, exceeds the tolerance 0.25 m. The 19.5 m contour lies at the top edge of the steep step
+  (where it meets the gentle surface of the remaining shoulder, slope about 0.3), and the boundary between collapsed and
+  remaining cells follows the rows of grid cells, so a small shift of the boundary moves the radius by about 0.3 m from
+  one direction to another.
+- The contours of the lower step and the talus lie further out along the diagonals than along the axes with both
+  measures (the mean radius of the 4 diagonal rays minus that of the 4 axis rays is 0.44, 0.62 and 0.62 m with `rf_iso`
+  = 1 and 0.36, 0.53 and 0.53 m with `rf_iso` = 2 at the 12, 4 and 1 m contours; not judged). Since it does not depend
+  on the measure, it is a dependence on direction outside the measure of the free-face height (the spreading of the
+  talus at its angle of repose, for example); this test does not separate the cause.
+- The volume is conserved to rounding (8.5e-12 and 1.4e-11 m³).
 
 ## Limitations
 
@@ -420,12 +533,19 @@ grey band is the tolerance of the isotropic criterion.
   in developer.md §86.7). Soil that is not talus (residue, soil) does not dissolve.
 - The cones are judged only along the axes and the diagonals (the directions in which, by the planar-slope theory, the
   isotropic measure stops exactly at $`S_C`$). The bias in the directions in between (at most 8.2 % for the window of
-  half-width 1 and the adjacent version) is only shown in Figure 4(f), not judged; neither are the shape of the contours
+  half-width 1 and the adjacent version) is only shown in Figure 5(g), not judged; neither are the shape of the contours
   (the foot of the talus is close to an octagon, for example) and the axis slope of the legacy measure (5–7 % below
   $`S_C`$).
 - There is one cone on a plain, the grid is Δx = Δy = 1 m, and $`r_c`$/Δx is 1 or 1.4 only. $`r_c`$ smaller than Δx
   (where the step limit becomes $`H_c\,\Delta x/r_c`$), grids with Δx ≠ Δy, and combinations with the support, undercut,
-  sea and bedrock versions are not covered.
+  sea and bedrock versions are not covered. In cones with larger windows (runs not in Run.sh; developer.md §176.11), the
+  final slope (in the same 13 directions as Figure 5(g)) is 0.948–1.028 times $`S_C`$ with `rf_iso` = 1 and 0.959–1.044
+  times with `rf_iso` = 2 at $`r_c`$ = 3 m (both steeper along the axes), and 0.938–1.000 times with `rf_iso` = 1 and
+  0.986–1.000 times with `rf_iso` = 2 at $`r_c`$ = 8 m. The disc at $`r_c`$ = 1.4 m gives 0.980–1.002 times.
+- The plateau with a curved section has one section (a convex shoulder as wide as $`r_c`$) on one grid, and only the
+  three upper contours in three directions are judged. The scatter in the directions in between (at most 0.30 m with
+  `rf_iso` = 2) is only shown in Figure 6(d). Whether `rf_iso` = 2 is direction-independent on other sections (concave
+  slopes, overlapping steps) or combined with the support and undercut versions is not checked.
 - Without the serial copies (`*_serial/`), ./Run_MPI.sh skips the comparison with a WARNING and only runs the checks.
   Run it after ./Run.sh.
 
@@ -433,25 +553,25 @@ grey band is the tolerance of the isotropic criterion.
 
 ```bash
 make
-./Run.sh          # runs the 13 configurations in turn and checks them with Check_rockfall.py (6 times), Check_talus.py and Check_cone.py (5 times) (about 40 s elapsed)
+./Run.sh          # runs the 16 configurations in turn and checks them with Check_rockfall.py (6 times), Check_talus.py, Check_cone.py (6 times) and Check_shoulder.py (2 times) (about 55 s elapsed)
 ./Run_MPI.sh 2    # MPI (N ranks): the same checks and a byte comparison with the serial copies
-python3 Fig.py    # figs/setup.webp, setup_cone.svg, rockfall.webp, cone.svg (argument en: English version in en/figs/)
+python3 Fig.py    # figs/setup.webp, setup_cone.svg, setup_shoulder.svg, rockfall.webp, cone.svg, shoulder.svg (argument en: English version in en/figs/)
 ```
 
-`Check_rockfall.py`, `Check_talus.py` and `Check_cone.py` decide pass/fail. After the checks, Run.sh copies `save/`,
-`save_bed/`, `save_rc/`, `save_face/`, `save_uc/`, `save_sea/` and `save_cone*/` to `*_serial/`, and `result_talus1/` to
-`result_talus1_serial/`. Run_MPI.sh runs the same configurations on N ranks, applies the same checks, and compares
+`Check_rockfall.py`, `Check_talus.py`, `Check_cone.py` and `Check_shoulder.py` decide pass/fail. After the checks,
+Run.sh copies `save/`, `save_bed/`, `save_rc/`, `save_face/`, `save_uc/`, `save_sea/`, `save_cone*/` and `save_shoulder*/`
+to `*_serial/`, and `result_talus1/` to `result_talus1_serial/`. Run_MPI.sh runs the same configurations on N ranks, applies the same checks, and compares
 `state.dat` (also `geomorph_rockfall.dat` for the support and undercut versions; Z, Sd and Ht9998.txt for talus
 dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, Z and Ht9998 in `result*/`,
-`Screen_sea.log` and `save_cone*/state.dat`, so run it after ./Run.sh.
+`Screen_sea.log`, and `state.dat` in `save_cone*/` and `save_shoulder*/`, so run it after ./Run.sh.
 
 | File | Contents |
 |---|---|
-| `make_init.py` | initial terrain `zinit.txt` (`--sea`: `zinit_sea.txt`, `sw_sea.txt`; `--sdzero`: `sd_zero.txt`; `--cone`: `zcone.txt`), run every time by Run.sh |
-| `param*.txt` | the 13 configurations (configuration tables) |
+| `make_init.py` | initial terrain `zinit.txt` (`--sea`: `zinit_sea.txt`, `sw_sea.txt`; `--sdzero`: `sd_zero.txt`; `--cone`: `zcone.txt`; `--shoulder`: `zshoulder.txt`), run every time by Run.sh |
+| `param*.txt` | the 16 configurations (configuration tables) |
 | `Run.sh` / `Run_MPI.sh` | run and check |
-| `Check_rockfall.py` / `Check_talus.py` / `Check_cone.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution / criteria C1 and C2 of the cones |
-| `Fig.py` | draws Figures 1–4 |
+| `Check_rockfall.py` / `Check_talus.py` / `Check_cone.py` / `Check_shoulder.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution / criteria C1 and C2 of the cones / criteria S1 and S2 of the plateau with a curved section |
+| `Fig.py` | draws Figures 1–6 |
 | `result*/` | ground elevation, soil thickness and talus thickness (Z, Sd, Ht; 0000 initial, 9998 final) |
 | `save*/` | final `state.dat` and the private `geomorph_rockfall.dat` (talus thickness; column state and u for the support and undercut versions). `_serial` are the copies made by Run.sh |
 | `Screen*.log` | screen output of each configuration (ledgers "rockfall moved", "exported to sea cells", "columns started by undercut" and others) |
@@ -463,7 +583,7 @@ dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, 
   detail), [Limestone dissolution](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) (talus
   dissolves first)
 - developer.md §48.7 (design, trials and verification of rockfall and talus), §176 (`rf_iso`, measuring the height of
-  the free face independently of direction), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
+  the free face independently of direction; the disc measure and the plateau with a curved section in §176.11), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
   form) (in Japanese)
 - [test/repose](../../repose/en/README.md) (angle-of-repose collapse), [test/bedmix](../../bedmix/en/README.md) (rockfall
   with mixed grain sizes on the same plateau), [test/dissol](../../dissol/en/README.md) (limestone dissolution)

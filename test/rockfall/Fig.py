@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """test/rockfall の図: 崩落と崖錐(f_rockfall)。
 
-  python3 Fig.py        → figs/setup.webp・figs/setup_cone.svg(配置)、figs/rockfall.webp・figs/cone.svg(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_cone.svg・figs/setup_shoulder.svg(配置)、
+                          figs/rockfall.webp・figs/cone.svg・figs/shoulder.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 事前に ./Run.sh を実行しておく。配置図は make_init.py の定数と zinit.txt・zcone.txt から、結果図は各構成の
 result*/Z9998.txt(地盤高)と Ht9998.txt(崖錐の厚さ。どちらも印字 4 桁)の中央の行(j = 21)を描く。
 海へ出た体積は Screen_sea.log の台帳から読む。崖錐の溶食は result_talus0 → result_talus1 の Ht を
 Check_talus.py と同じ式と比べる。円錐(rf_iso。§176)は save_cone*/state.dat の終端の z を
-Check_cone.py の load_z で読み、斜面の勾配を同じ slope で測る。
+Check_cone.py の load_z で読み、斜面の勾配を同じ slope で測る。曲がった断面の台地(§176.11)は
+save_shoulder*/state.dat の終端の z を読み、等高線の半径を Check_cone.py の radius(Check_shoulder.py と同じ)で測る。
 """
 import math
 import os
@@ -23,7 +25,9 @@ sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 from make_init import NX, NY, DX, ZTOP, HALF, XSEA, CONE_N, CONE_DX, CONE_H, CONE_S  # noqa: E402
+from make_init import SH_ZT, SH_R1, SH_R2, SH_DZ, SH_SC, shoulder_r  # noqa: E402
 import Check_cone as CC  # noqa: E402
+import Check_shoulder as CS  # noqa: E402
 
 HC, PHI = 4.0, 35.0
 TANPHI = np.tan(np.radians(PHI))
@@ -245,7 +249,8 @@ CONES = (('cone', 1.0, 1.0, 1, T('等方の窓 $r_c$ = 1 m', 'isotropic window, 
          ('cone_sq', 1.0, 1.0, 0, T('従来の窓 $r_c$ = 1 m', 'legacy window, $r_c$ = 1 m')),
          ('cone_adj', 1.0, 0.0, 1, T('等方の隣接版', 'isotropic, adjacent')),
          ('cone_adjsq', 1.0, 0.0, 0, T('従来の隣接版', 'legacy, adjacent')),
-         ('cone_rc14', 1.4, 1.4, 1, T('等方の窓 $r_c$ = 1.4 m', 'isotropic window, $r_c$ = 1.4 m')))
+         ('cone_rc14', 1.4, 1.4, 1, T('等方の窓 $r_c$ = 1.4 m', 'isotropic window, $r_c$ = 1.4 m')),
+         ('cone_disc', 1.0, 1.0, 2, T('円板 $r_c$ = 1 m', 'disc, $r_c$ = 1 m')))
 
 
 def iso_h(theta, rc, dx):
@@ -259,6 +264,23 @@ def iso_h(theta, rc, dx):
             d = math.hypot(di, dj) * dx
             if d > 0.0:
                 h = np.maximum(h, (di * np.cos(t) + dj * np.sin(t)) * dx * min(1.0, rc / d) / rc)
+    return h
+
+
+def disc_h(theta, rc, dx):
+    """同じ平面の斜面で、円板の測り方(rf_iso = 2。§176.11)が測る H_w/r_c。半径 r_c の円板の中のセルの落差と、
+    円の上の N = 8 max(4, n) 点の落差(双一次補間は平面では厳密)の最大。"""
+    t = np.radians(theta)
+    n = max(1, math.ceil(rc / dx - 1.0e-6))
+    h = np.zeros_like(t)
+    for di in range(-n, n + 1):
+        for dj in range(-n, n + 1):
+            d = math.hypot(di, dj) * dx
+            if 0.0 < d <= rc * (1.0 + 1.0e-6):
+                h = np.maximum(h, (di * np.cos(t) + dj * np.sin(t)) * dx / rc)
+    npt = 8 * max(4, n)
+    for k in range(npt):
+        h = np.maximum(h, np.cos(2.0 * math.pi * k / npt - t))
     return h
 
 
@@ -338,15 +360,16 @@ def setup_cone():
 
 
 def result_cone():
-    fig, axs = F.figure(2, 3, width=11.0, height=7.6)
-    fig.subplots_adjust(hspace=0.32, wspace=0.26)
+    fig = F.plt.figure(figsize=(11.0, 6.4))
+    gs = fig.add_gridspec(2, 4, hspace=0.38, wspace=0.36)
+    axs = [fig.add_subplot(gs[r, c]) for r, c in ((0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1))]
+    f = fig.add_subplot(gs[1, 2:])
     jc = (CONE_N - 1) // 2
     x = (np.arange(CONE_N) - jc) * CONE_DX
     levels = [2.0, 6.0, 10.0, 14.0, 18.0, 22.0]
     th = np.arange(0.0, 45.01, 3.75)
-    f = axs.ravel()[5]
     out = []
-    for k, (ax, (tag, hc, rc, iso, title)) in enumerate(zip(axs.ravel(), CONES)):
+    for k, (ax, (tag, hc, rc, iso, title)) in enumerate(zip(axs, CONES)):
         z = CC.load_z(os.path.join(HERE, 'save_' + tag))
         sc = hc / (rc if rc > 0.0 else CONE_DX)
         za = np.array(z)
@@ -359,34 +382,36 @@ def result_cone():
         s = [sum(CC.slope(z, a) for a in (t, 90 - t, 90 + t, 180 - t, 180 + t, 270 - t, 270 + t, 360 - t)) / 8.0 / sc
              for t in th]
         out.append(s)
-        F.label(ax, 0.0, -27.5, T('勾配/$S_C$: 軸 %.3f・対角 %.3f' % (s[0], s[-1]),
-                                  'slope/$S_C$: axis %.3f, diagonal %.3f' % (s[0], s[-1])), ha='center', va='bottom',
-                fontsize=7.5)
+        F.label(ax, 0.0, -28.0, T('勾配/$S_C$ 軸 %.3f・対角 %.3f' % (s[0], s[-1]),
+                                  'slope/$S_C$ axis %.3f, diag. %.3f' % (s[0], s[-1])), ha='center', va='bottom',
+                fontsize=7)
         ax.set_xlim(-30, 30)
         ax.set_ylim(-30, 30)
         ax.set_aspect('equal')
         ax.set_xlabel('x (m)')
         ax.set_ylabel('y (m)')
-        ax.set_title('(%s) %s' % ('abcde'[k], title))
+        ax.set_title('(%s) %s' % ('abcdef'[k], title), fontsize=9)
         F.grid(ax)
         print('%-10s top %.2f m, slope/S_C at %s deg: %s' % (tag, za.max(), ' '.join('%g' % t for t in th[::2]),
                                                             ' '.join('%.3f' % v for v in s[::2])))
-    F.note(axs.ravel()[0], 0.0, 28.5, T('等高線 2, 6, …, 22 m', 'contours at 2, 6, …, 22 m'), ha='center', va='top',
-           color=F.TEXT, fontsize=7.5)
+    F.note(axs[0], 0.0, 28.5, T('等高線 2, 6, …, 22 m', 'contours at 2, 6, …, 22 m'), ha='center', va='top',
+           color=F.TEXT, fontsize=7)
 
-    # (f) 斜面の勾配と向き(軸 0°、対角 45°。8 方位の対称な向きの平均)
+    # (g) 斜面の勾配と向き(軸 0°、対角 45°。8 方位の対称な向きの平均)
     tt = np.linspace(0.0, 45.0, 181)
-    hd = [f.plot(th, out[k], marker='o', ms=3.5, lw=1.0, color=F.SERIES[k], label='(%s) %s' % ('abcde'[k], c[4]))[0]
+    hd = [f.plot(th, out[k], marker='o', ms=3.5, lw=1.0, color=F.SERIES[k], label='(%s) %s' % ('abcdef'[k], c[4]))[0]
           for k, c in enumerate(CONES)]
     from matplotlib.lines import Line2D
     hd.append(Line2D([], [], color=F.THEORY, lw=0.6, ls=(0, (3, 2)),
-                     label=T('(a)〜(e) 等高線の軸方向の半径の円', '(a)–(e) circle at the axis radius of the contour')))
+                     label=T('(a)〜(f) 等高線の軸方向の半径の円', '(a)–(f) circle at the axis radius of the contour')))
     hd.append(f.plot(tt, 1.0 / (np.cos(np.radians(tt)) + np.sin(np.radians(tt))), color=F.THEORY, lw=1.0,
                      ls=(0, (5, 2)), label=T('従来の理論 1/(cos θ + sin θ)', 'legacy theory 1/(cos θ + sin θ)'))[0])
     hd.append(f.plot(tt, 1.0 / iso_h(tt, 1.0, CONE_DX), color=F.THEORY, lw=1.0,
                      label=T('等方の理論(窓の半幅 1)', 'isotropic theory (window half-width 1)'))[0])
     hd.append(f.plot(tt, 1.0 / iso_h(tt, 1.4, CONE_DX), color=F.THEORY, lw=1.0, ls=':',
                      label=T('等方の理論(半幅 2。$r_c$ = 1.4 m)', 'isotropic theory (half-width 2; $r_c$ = 1.4 m)'))[0])
+    hd.append(f.plot(tt, 1.0 / disc_h(tt, 1.0, CONE_DX), color=F.THEORY, lw=1.0, ls='-.',
+                     label=T('円板の理論(円の上の 32 点)', 'disc theory (32 points on the circle)'))[0])
     hd.append(F.band(f, 1.0 - CC.TOL_S, 1.0 + CC.TOL_S, label=T('等方の判定の幅 ±3 %', 'isotropic tolerance ±3 %')))
     f.set_xlim(0, 45)
     f.set_xticks([0, 15, 22.5, 30, 45])
@@ -395,9 +420,225 @@ def result_cone():
     f.set_xlabel(T('斜面の下る向き θ (deg)', 'direction of the slope θ (deg)'))
     f.set_ylabel(T('斜面の勾配 / $S_C$', 'slope / $S_C$'))
     F.grid(f)
-    f.set_title(T('(f) 終端の斜面の勾配と向き', '(f) Final slope vs direction'))
-    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(0.5, 0.0), ncol=4, fontsize=7.5, frameon=False)
+    f.set_title(T('(g) 終端の斜面の勾配と向き', '(g) Final slope vs direction'), fontsize=9)
+    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(0.5, 0.03), ncol=4, fontsize=7.5, frameon=False)
     F.save(fig, 'cone.svg')
+
+
+# 曲がった断面の台地の構成(Run.sh が Check_shoulder.py に渡す値): 名前、rf_iso、題
+SHOULDERS = (('shoulder', 1, T('rf_iso = 1(等方の窓)', 'rf_iso = 1 (isotropic window)')),
+             ('shoulder_disc', 2, T('rf_iso = 2(円板)', 'rf_iso = 2 (disc)')))
+SH_RADII = (11.0, 12.0, 13.0)    # 図 (b) で落差を測るセルの、中心からの距離 (m)
+
+
+def hw_virtual(R, theta, iso, rc, dx=CONE_DX):
+    """初期の台地で、中心から距離 R・向き theta (deg) の位置にあるセルが窓版で測る落差 H_w (m)。窓のセルの高さは
+    連続の式 shoulder_r で与える(格子の向きに依らない比べのため。計算の格子のセルは R・theta に点在する)。
+    iso = 1: (2n+1)² の窓のセルの落差 × min(1, r_c/d) の最大。iso = 2: 半径 r_c の円板の中のセルと、円の上の
+    N = 8 max(4, n) 点(周りの 4 セルから双一次補間)の落差の最大。"""
+    t = math.radians(theta)
+    cx, cy = R * math.cos(t), R * math.sin(t)
+    zc = shoulder_r(R)
+    n = max(1, math.ceil(rc / dx - 1.0e-6))
+
+    def zcell(i, j):
+        return shoulder_r(math.hypot(cx + i * dx, cy + j * dx))
+
+    h = 0.0
+    for di in range(-n, n + 1):
+        for dj in range(-n, n + 1):
+            d = math.hypot(di, dj) * dx
+            if d == 0.0:
+                continue
+            if iso == 1:
+                h = max(h, (zc - zcell(di, dj)) * min(1.0, rc / d))
+            elif d <= rc * (1.0 + 1.0e-6):
+                h = max(h, zc - zcell(di, dj))
+    if iso == 2:
+        npt = 8 * max(4, n)
+        for k in range(npt):
+            px = rc * math.cos(2.0 * math.pi * k / npt) / dx
+            py = rc * math.sin(2.0 * math.pi * k / npt) / dx
+            i0, j0 = math.floor(px + 1.0e-9), math.floor(py + 1.0e-9)
+            fx, fy = px - i0, py - j0
+            v = ((zcell(i0, j0) * (1 - fx) + zcell(i0 + 1, j0) * fx) * (1 - fy)
+                 + (zcell(i0, j0 + 1) * (1 - fx) + zcell(i0 + 1, j0 + 1) * fx) * fy)
+            h = max(h, zc - v)
+    return h
+
+
+def setup_shoulder():
+    hc, rc = par('param_shoulder.txt', 'rf_hc'), par('param_shoulder.txt', 'rf_rc')
+    fig = F.plt.figure(figsize=(11.0, 4.0))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.3, 1.0], wspace=0.22)
+    a = fig.add_subplot(gs[0, 0])
+    b = fig.add_subplot(gs[0, 1])
+    z0 = np.loadtxt(os.path.join(HERE, 'zshoulder.txt'))
+    jc = (CONE_N - 1) // 2
+    x = (np.arange(CONE_N) - jc) * CONE_DX
+    rfoot = SH_R2 + (SH_ZT - SH_DZ) / SH_SC
+
+    # (a) 中心を通る行の断面(初期。右半分)
+    F.section(a, x, z0[jc], zmin=-1.0)
+    rr = np.linspace(0.0, rfoot + 2.0, 801)
+    a.plot(rr, [shoulder_r(r) for r in rr], color=F.THEORY, lw=0.8, ls=(0, (3, 2)), zorder=5)
+    F.dim(a, (SH_R1, SH_ZT + 1.3), (SH_R2, SH_ZT + 1.3), T('肩の幅 8 m = $r_c$', 'shoulder 8 m = $r_c$'),
+          offset=(0.0, 1.1), fontsize=7.5)
+    F.label(a, 4.5, 16.0, T('平らな頂\nz = 20 m', 'flat top\nz = 20 m'), ha='center', va='center')
+    F.label(a, 4.5, 6.0, T('土層 sd₀ = 50 m\n(全層が動ける)', 'soil sd₀ = 50 m\n(all movable)'), ha='center',
+            va='center', fontsize=7.5)
+    for lev in CS.LEVELS:
+        r0 = SH_R1 + (SH_R2 - SH_R1) * math.sqrt((SH_ZT - lev) / SH_DZ)
+        a.plot([r0], [lev], marker='o', ms=4, color=F.SERIES[1], mec='white', mew=0.6, ls='none', zorder=7)
+    F.note(a, 19.8, 19.2, T('● 判定する等高線\n19.5・19・18 m', '● judged contours\n19.5, 19, 18 m'), ha='left',
+           va='bottom', color=F.SERIES[1], fontsize=7.5)
+    F.note(a, 19.8, 17.6, T('凸の肩: 放物線で 4 m 下がる\n(勾配 0 → 1)', 'convex shoulder: parabola,\n4 m drop (slope 0 → 1)'),
+           ha='left', va='top', color=F.TEXT, fontsize=7.5)
+    F.note(a, 21.6, 11.0, T('崖: 勾配 2.5(68°)', 'cliff: slope 2.5 (68°)'), ha='left', va='center',
+           color=F.TEXT, fontsize=7.5)
+    F.note(a, 27.0, 6.5, T('崩落: $H_c$ = 10 m、$r_c$ = 8 m\n(窓 17 × 17 セル)\n崖錐の安息角 35°',
+                           'rockfall: $H_c$ = 10 m, $r_c$ = 8 m\n(window 17 × 17 cells)\ntalus angle of repose 35°'),
+           ha='left', va='center', color=F.TEXT, fontsize=7.5)
+    F.label(a, rfoot + 6.0, 1.2, T('平地 z = 0', 'plain z = 0'), ha='center', va='center')
+    a.set_xlim(-1.0, 41.0)
+    a.set_ylim(-1.0, 24.5)
+    a.set_aspect('equal')
+    a.set_xlabel(T('中心からの距離 x (m)', 'distance from the centre x (m)'))
+    a.set_ylabel('z (m)')
+    a.set_title(T('(a) 中心を通る行の断面(初期。81 × 81 セル、Δx = 1 m)',
+                  '(a) Section through the centre (initial; 81 × 81 cells, Δx = 1 m)'))
+
+    # (b) 初期の地形で、中心から R の位置のセルが測る落差と向き
+    th = np.linspace(0.0, 45.0, 91)
+    for k, R in enumerate(SH_RADII):
+        h1 = np.array([hw_virtual(R, t, 1, rc) for t in th])
+        h2 = np.array([hw_virtual(R, t, 2, rc) for t in th])
+        b.plot(th, h1, color=F.SERIES[k], lw=1.4, zorder=4)
+        b.plot(th, h2, color=F.SERIES[k], lw=1.2, ls=(0, (4, 2)), zorder=4)
+        F.note(b, 45.8, h1[-1], 'R = %g m' % R, ha='left', va='center', color=F.SERIES[k], fontsize=7.5)
+        print('shoulder setup: R = %g m, H_w iso1 axis %.2f diag %.2f, iso2 axis %.2f diag %.2f'
+              % (R, h1[0], h1[-1], h2[0], h2[-1]))
+    b.axhline(hc, color=F.THEORY, lw=1.0, zorder=3)
+    F.note(b, 0.8, hc + 0.15, T('$H_c$ = 10 m(超えると崩れる)', '$H_c$ = 10 m (collapses above)'), ha='left',
+           va='bottom', color=F.TEXT, fontsize=7.5)
+    from matplotlib.lines import Line2D
+    hd = [Line2D([], [], color=F.TEXT2, lw=1.4, label=T('rf_iso = 1: 窓のセルの落差 × min(1, $r_c$/d)',
+                                                        'rf_iso = 1: drop to a window cell × min(1, $r_c$/d)')),
+          Line2D([], [], color=F.TEXT2, lw=1.2, ls=(0, (4, 2)), label=T('rf_iso = 2: 半径 $r_c$ の円板の中の落差',
+                                                                       'rf_iso = 2: drop within the disc of radius $r_c$'))]
+    b.legend(handles=hd, loc='upper left', fontsize=7.5)
+    b.set_xlim(0, 45)
+    b.set_ylim(6.0, 15.2)
+    b.set_xticks([0, 11.25, 22.5, 33.75, 45])
+    b.set_xticklabels(['0\n' + T('軸', 'axis'), '11.25', '22.5', '33.75', '45\n' + T('対角', 'diag.')])
+    b.set_xlabel(T('セルの向き θ (deg)', 'direction of the cell θ (deg)'))
+    b.set_ylabel(T('窓で測る落差 $H_w$ (m)', 'drop measured in the window $H_w$ (m)'))
+    F.grid(b)
+    b.set_title(T('(b) 初期の地形で、中心から R のセルが測る落差',
+                  '(b) Drop measured by a cell at R from the centre (initial)'))
+    F.save(fig, 'setup_shoulder.svg')
+
+
+def zray(z, ang, r):
+    """向き ang (deg) と、それを 90° ずつ回した 4 本の半直線の、中心から r (m) の z の平均(双一次補間)"""
+    v = 0.0
+    for q in (0.0, 90.0, 180.0, 270.0):
+        a = math.radians(ang + q)
+        v += CC.zat(z, CC.C + r * math.cos(a) / CONE_DX, CC.C + r * math.sin(a) / CONE_DX)
+    return v / 4.0
+
+
+def rdir(z, lev, th):
+    """等高線 lev の半径の、向き th (deg) と対称な向き(0° と 45° は 4 本、その間は 8 本)の平均"""
+    angs = sorted({round((s * th + q) % 360.0, 6) for s in (1, -1) for q in (0.0, 90.0, 180.0, 270.0)})
+    return sum(CC.radius(z, a, lev) for a in angs) / len(angs)
+
+
+def result_shoulder():
+    fig = F.plt.figure(figsize=(11.0, 8.4))
+    gs = fig.add_gridspec(2, 2, hspace=0.30, wspace=0.22)
+    pa = fig.add_subplot(gs[0, 0])
+    pb = fig.add_subplot(gs[0, 1])
+    pc = fig.add_subplot(gs[1, 0])
+    pd = fig.add_subplot(gs[1, 1])
+    jc = (CONE_N - 1) // 2
+    x = (np.arange(CONE_N) - jc) * CONE_DX
+    z0 = np.loadtxt(os.path.join(HERE, 'zshoulder.txt')).tolist()
+    from matplotlib.patches import Circle
+    from matplotlib.lines import Line2D
+    thin = [2.0, 6.0, 10.0, 14.0]
+    th = np.arange(0.0, 45.01, 2.8125)
+    rr = np.arange(0.0, 32.01, 0.1)
+    zs = {}
+    for k, (ax, (tag, iso, title)) in enumerate(zip((pa, pb), SHOULDERS)):
+        z = CC.load_z(os.path.join(HERE, 'save_' + tag))
+        zs[tag] = z
+        za = np.array(z)
+        ax.contour(x, x, za, levels=thin, colors=F.TEXT2, linewidths=0.6, zorder=3)
+        ax.contour(x, x, za, levels=sorted(CS.LEVELS), colors=F.SERIES[k], linewidths=1.1, zorder=4)
+        for lev in CS.LEVELS:
+            r = rdir(z, lev, 0.0)
+            ax.add_patch(Circle((0, 0), r, fc='none', ec=F.THEORY, lw=0.6, ls=(0, (3, 2)), zorder=5))
+        rd = [rdir(z, lev, 45.0) - rdir(z, lev, 0.0) for lev in CS.LEVELS]
+        F.label(ax, 0.0, -30.5, T('r(45°) − r(0°) = %s m' % '・'.join('%+.2f' % d for d in rd),
+                                  'r(45°) − r(0°) = %s m' % ', '.join('%+.2f' % d for d in rd)),
+                ha='center', va='bottom', fontsize=7.5)
+        ax.set_xlim(-32, 32)
+        ax.set_ylim(-32, 32)
+        ax.set_aspect('equal')
+        ax.set_xlabel('x (m)')
+        ax.set_ylabel('y (m)')
+        ax.set_title('(%s) %s' % ('ab'[k], title))
+        F.grid(ax)
+    F.note(pa, 0.0, 31.0, T('太線 19.5・19・18 m、細線 2・6・10・14 m', 'bold 19.5, 19, 18 m; thin 2, 6, 10, 14 m'),
+           ha='center', va='top', color=F.TEXT, fontsize=7)
+
+    # (c) 断面: 中心からの距離 r と z(軸方向・対角方向の 4 本の平均)
+    pc.plot(rr, [zray(z0, 0.0, r) for r in rr], color=F.THEORY, lw=0.9, ls=(0, (3, 2)), label=T('初期', 'initial'))
+    for k, (tag, iso, title) in enumerate(SHOULDERS):
+        z = zs[tag]
+        pc.plot(rr, [zray(z, 0.0, r) for r in rr], color=F.SERIES[k], lw=1.3,
+                label=T('%s 軸方向' % title, '%s, axis' % title))
+        pc.plot(rr, [zray(z, 45.0, r) for r in rr], color=F.SERIES[k], lw=1.1, ls=(0, (1, 1.2)),
+                label=T('%s 対角方向' % title, '%s, diagonal' % title))
+    for lev in CS.LEVELS:
+        pc.axhline(lev, color=F.GRID, lw=0.6, zorder=0)
+    pc.set_xlim(0, 32)
+    pc.set_ylim(-0.5, 21.0)
+    pc.set_xlabel(T('中心からの距離 r (m)', 'distance from the centre r (m)'))
+    pc.set_ylabel('z (m)')
+    pc.legend(loc='lower left', fontsize=7.5)
+    F.grid(pc)
+    pc.set_title(T('(c) 終端の断面(軸方向と対角方向)', '(c) Final section (axis and diagonal)'))
+
+    # (d) 等高線の半径の向きによる差
+    mk = ('o', 's', '^')
+    hd = [Line2D([], [], color=F.SERIES[k], lw=1.0, label=title) for k, (tag, iso, title) in enumerate(SHOULDERS)]
+    hd += [Line2D([], [], color=F.TEXT2, marker=m, ms=3.5, ls='none', label='z = %g m' % lev)
+           for m, lev in zip(mk, CS.LEVELS)]
+    for k, (tag, iso, title) in enumerate(SHOULDERS):
+        z = zs[tag]
+        for m, lev in zip(mk, CS.LEVELS):
+            r0 = rdir(z, lev, 0.0)
+            d = [rdir(z, lev, t) - r0 for t in th]
+            pd.plot(th, d, marker=m, ms=3.5, lw=1.0, color=F.SERIES[k])
+            print('%-14s z = %4.1f m: r(theta) - r(0) at %s deg: %s' % (tag, lev, ' '.join('%g' % t for t in th[::4]),
+                                                                       ' '.join('%+.2f' % v for v in d[::4])))
+    hd.append(F.band(pd, -CS.TOL_R, CS.TOL_R, label=T('rf_iso = 2 の判定の幅 ±%.2f m' % CS.TOL_R,
+                                                      'rf_iso = 2 tolerance ±%.2f m' % CS.TOL_R)))
+    hd.append(pd.axhline(-CS.DIFF_MIN, color=F.THEORY, lw=0.9, ls=(0, (5, 2)),
+                         label=T('rf_iso = 1 の判定 r(45°) − r(0°) ≤ −%.1f m' % CS.DIFF_MIN,
+                                 'rf_iso = 1 check r(45°) − r(0°) ≤ −%.1f m' % CS.DIFF_MIN)))
+    pd.set_xlim(0, 45)
+    pd.set_xticks([0, 11.25, 22.5, 33.75, 45])
+    pd.set_xticklabels(['0\n' + T('軸', 'axis'), '11.25', '22.5', '33.75', '45\n' + T('対角', 'diag.')])
+    pd.set_ylim(-1.35, 0.5)
+    pd.set_xlabel(T('半直線の向き θ (deg)', 'direction of the ray θ (deg)'))
+    pd.set_ylabel(T('等高線の半径 r(θ) − r(0°) (m)', 'contour radius r(θ) − r(0°) (m)'))
+    pd.legend(handles=hd, loc='upper center', bbox_to_anchor=(0.5, -0.2), fontsize=7.5, ncol=3)
+    F.grid(pd)
+    pd.set_title(T('(d) 上の段の等高線の半径と向き', '(d) Radius of the upper contours vs direction'))
+    F.save(fig, 'shoulder.svg')
 
 
 if __name__ == '__main__':
@@ -405,3 +646,5 @@ if __name__ == '__main__':
     result()
     setup_cone()
     result_cone()
+    setup_shoulder()
+    result_shoulder()

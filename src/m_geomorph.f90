@@ -215,13 +215,24 @@ module m_geomorph
     integer :: npass = 0             ! 自由面の高さの窓の半径(セル。0 = 隣接セル間の段差)
     real, allocatable :: zmin(:,:)   ! 窓内の最低標高(帯±ハロ。npass > 0 のみ)
     real, allocatable :: zt(:,:)     ! 同、作業面(帯)
-    logical :: iso = .false.         ! 自由面の高さを斜面の向きによらず測る(rf_iso = 1。§176)
+    logical :: iso = .false.         ! 自由面の高さを斜面の向きによらず測る(rf_iso >= 1。§176)
+    logical :: circ = .false.        ! 窓版の落差を半径 r_c の円板の中で測る(rf_iso = 2。§176.11)
     real :: wd(1:4) = 1.0            ! k=1..4 のエッジの限界高さの倍率(iso: dist/min(Δx,Δy)。従来 1)
     real, allocatable :: wtab(:,:)   ! 等方の窓の重み min(1, r_c/d)(列のずれ −n:n、行のずれ 0:n。
                                      ! iso の窓版のみ)
     real, allocatable :: up(:,:)     ! 等方の窓の行送りの作業面: 行 j に z(j − t)(帯±ハロ。
                                      ! iso の窓版のみ)
     real, allocatable :: dn(:,:)     ! 同、行 j に z(j + t)
+    integer, allocatable :: nw(:)    ! 行のずれ t(0:n)で読む窓のセルの列の半幅(iso の窓版。rf_iso = 1 は n、
+                                     ! 2 は円板の中のセル)
+    integer, allocatable :: cs_k(:)  ! 円の上の読み点の、行送り t で読む範囲 cs_k(t − 1) + 1 .. cs_k(t)
+                                     ! (−1:n。cs_k(−1) = 0。circ のみ。以下 cs_* も)
+    integer, allocatable :: cs_s(:)  ! 読み点の側: −1 = 上(行 j − t、作業面 up)、+1 = 下(行 j + t、dn)、0 = 中心の行
+    integer, allocatable :: cs_i(:)  ! 読み点の左の列のずれ
+    real, allocatable :: cs_fx(:)    ! 右の列の重み(0 = 左の列だけ)
+    real, allocatable :: cs_fy(:)    ! 近い行(t − 1)の重み(0 = 行 t だけ)
+    real, allocatable :: upp(:,:)    ! 行送りの 1 回前の作業面(行 j に z(j − t + 1)。帯。circ のみ)
+    real, allocatable :: dnp(:,:)    ! 同、行 j に z(j + t − 1)
     logical :: face = .false.        ! 崖錐に支えられた面の方式(rf_fface >= 0)
     real :: fface = 0.0              ! 支えられた面の乾式侵食の倍率
     real, allocatable :: col(:,:)    ! 崩落中の柱のフラグ(0/1。帯±ハロ。更新をまたいで持ち越す。face のみ)

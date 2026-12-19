@@ -329,8 +329,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "2d394bfa6f5d86efc098613c4ce6b41afb57703a46cfd03bce9d245478049b98",
-      "target_sha256": "5c562782275ab8c5d1fe8699d0768736715e9d3956dbcce56cbff23696109c77",
+      "source_sha256": "34a178fa4790da18ec301c8dc156a2d9c0712e799e0a2570c8582c30b913944f",
+      "target_sha256": "7677819c5d12010e4bf4f736d8b54347fa0ac8935019e4515bbd21100578ecba",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -527,8 +527,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "19f68288cc868628321055c64e16dca8b6372516430054603ad2dd174222948e",
-      "target_sha256": "00915deac9676076e4826889b4f52068174da7842554fdd2196d843e9d1998b4",
+      "source_sha256": "4155b743485e0bbc082f5c6bb690bec588088d1511e7d838cb0b753436165744",
+      "target_sha256": "5f3aaec4d2e4d8c125bc18dbeb8bc68f729463bc480741e42f0a5a1d9cfc3a6d",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -761,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "8daa2f5876ad95dc2fe4c3002a3418ba961cb636274fe0be5787f5fe8cbb7d62",
-      "target_sha256": "7b3c75097f32936f1349d1e77b40d57a4cda4ce6409e19f12926f3b9c3257a55",
-      "reviewer": "Claude (assistant): compared the changed rf_rc and rf_iso entries line by line with the Japanese master; values, identifiers and comment-out state (!rf_iso = 0 in both) match",
+      "source_sha256": "fe01259a674cca5aa4aa540412e930c47aaabea18526845aecb00c59d51229d7",
+      "target_sha256": "543109c14449e38eae860c6e203f25986f2b956f7efcad8bf608a29370dce12b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -3407,11 +3407,11 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "f55af16572155f2d7099a9f9cba4062adac3981d65c7229e7841d23cc7bb80e4",
-      "target_sha256": "4967e22c157f4298a19fdd0b8b6480ff74b508d7e277d40b0d515465134f61ca",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "14a4c8e9335c5b39e16e6b607398ea0ee99362f2945713f85689a731bbc2cd52",
+      "target_sha256": "57b2ceb4309487f0362075514b7afff1d707612875f3e1bdc91c80a6fed2d4e3",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/mesa/figs/maps.png",
@@ -5270,8 +5270,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "9bc68d34f03839928940cdc51f049ead212b31d2c4726bc54c24ccbb34a14f80",
-      "target_sha256": "fac6908278c33f4016cd73bdf6835367cb513a53a5f92f66df217a78a74d4e67",
+      "source_sha256": "7999bdb5b854c07fe8c22141c086fb1d8c9f632a9860881c7473bdd45207896b",
+      "target_sha256": "e059b7804096b0e662e6d8c4dc6503c5c32cccd571e1c4591d3585efea4ce1f4",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -8105,20 +8105,20 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "dfe6a8eafd529757b0f5a56e762771825771e1feb9d32d9db046cb84e17a7683",
-      "target_sha256": "919134cfbb4111ece8b733972c91c63766ce1a6ffdcfa3438263f5777ce63a63",
-      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
+      "source_sha256": "8b636bcc79f17974dd8de2dac7b137b993804a788e531ca77b312c2fbce53cfb",
+      "target_sha256": "083c1010af16ee125453d5303b652ee74570c2ae8660de2df12cf5c12d78e31d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/rockfall/figs/cone.svg",
       "target": "test/rockfall/en/figs/cone.svg",
-      "source_sha256": "ace3835e596cdfe401a4453b741225b5f21e0d6dae1e86f7e6e342366ee498c8",
-      "target_sha256": "0d3b010e59f07703d674d64ec813965418326b901a72a3bd544969682a6e11a3",
-      "reviewer": "Figure drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; both versions viewed by the main session (labels, legend and notes compared; no clipped text)",
+      "source_sha256": "77ee1bdef382c00e849052194e38f43ce3fc5c9be6e549d16382adcc9523f6ef",
+      "target_sha256": "d3952813d128054c4767e359a922ae33c4d2594c02bab0a504dbf4db7cd4796a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/rockfall/figs/rockfall.webp",
@@ -8146,6 +8146,24 @@
       "reviewer": "Figure drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; both versions viewed by the main session (labels, legend and notes compared; no clipped text)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "test/rockfall/figs/setup_shoulder.svg",
+      "target": "test/rockfall/en/figs/setup_shoulder.svg",
+      "source_sha256": "c6877d477413edbe1ec64d742f81e4ea36b3e20b92987b6cddf34f0dd36cd717",
+      "target_sha256": "5128ce6dc61bb943814a9bf5af57548dcbb125b3c97a811d4ee4b6edd500fdee",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/rockfall/figs/shoulder.svg",
+      "target": "test/rockfall/en/figs/shoulder.svg",
+      "source_sha256": "33eef1ab769433999307fb4764f68097d0490fee121e43f378ee738fee312d74",
+      "target_sha256": "d11ba309ee4f018fe802e928fb07897abad69016b06cd26a4e199e0fef72f574",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/rockinc/README.md",
