@@ -40,7 +40,7 @@ import sys, struct, os, math, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, J1, J2, GEOM, QBMIX, z_of
 
-PORO, SGRAV, GRAV, RN, TAUSC = 0.4, 1.65, 9.81, 0.03, 0.05
+PORO, SGRAV, GRAV, RN, TAUSC = 0.4, 1.65, 9.8, 0.03, 0.05   # GRAV は実行ファイルの重力加速度の既定(list_sysparam の gg)
 TOL_EQ, TOL_COMP, TOL_RES, TOL_FEED = 1.0e-10, 1.0e-12, 1.0e-10, 1.0e-9
 TOL_ARMOR, TOL_RATE, TOL_FORM, TOL_SERIES = 1.0e-6, 0.03, 0.005, 2.0e-3
 R2 = math.sqrt(0.5)                       # 斜め方向の方向余弦(dx = dy)

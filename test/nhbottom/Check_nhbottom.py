@@ -4,7 +4,7 @@
 #   使い方: Check_nhbottom.py      (事前に ./Run_theory.sh か、uplift で param.txt・param_h.txt・
 #                                   param_n.txt の 3 ケースを実行しておく。numpy を使う)
 #   読むもの: result_h/(静水圧)、result_n/(NH、加速度項なし)、result/(NH、加速度項あり)の
-#             プローブ 3(x = xc + 200 m)
+#             プローブ 3(セル i = 560 の中心 x = 699.375 m = xc + 199.375 m。理論も同じ位置で評価する)
 #
 #   先頭波の最大水位 η_max とその時刻を、各モデルの線形理論(Theory.py。ENC の 1 次元シンボル Λ を
 #   使う半離散の解)と比べる。差は主に振幅 ζ0/H = 2% の非線形性(先頭波がわずかに速く高い)と
@@ -19,9 +19,9 @@ import sys
 
 import numpy as np
 
-from Theory import Theory, XC
+from Theory import Theory, XP3
 
-PROBE, XP = 3, XC + 200.0
+PROBE, XP = 3, XP3
 TT = np.arange(0, 40.0001, 0.05)
 CASES = [("result_h", "hydro", "hydrostatic", 0.05),
          ("result_n", "nh0", "NH without the acceleration term", 0.02),
@@ -44,7 +44,7 @@ def main():
         if not ok:
             nfail += 1
 
-    print("== nhbottom: leading wave of the prescribed uplift at x = xc + 200 m against the linear theory")
+    print(f"== nhbottom: leading wave of the prescribed uplift at x = {XP:.3f} m (P3) against the linear theory")
     peak = {}
     for rdir, model, label, atol in CASES:
         t, e = probe(rdir)

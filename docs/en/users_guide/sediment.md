@@ -734,8 +734,8 @@ panel (b) is the hiding function ("Transport rate" below).
     single-size run to round-off. With D84 from the composition, the first step is bit-identical to a run given the D84 of
     the initial composition as a fixed value, and the two part as the composition changes.
   - Comparison with formulas: the lowering by static armouring without feed matches the theoretical
-    $`L_a F_0/(1 - f_{\rm sub})`$, the decay rate of the fine fraction is 0.24 % smaller than the rate of the one-cell
-    formula, and the outflow of each class is 1.0002 times eqs. (31) and (32). The debris that bedrock collapse adds to the
+    $`L_a F_0/(1 - f_{\rm sub})`$, the decay rate of the fine fraction is 0.19 % smaller than the rate of the one-cell
+    formula, and the outflow of each class is 1.0007 to 1.0008 times eqs. (31) and (32). The debris that bedrock collapse adds to the
     soil equals the bedrock lowering × `rf_frac`.
   - Balances: the residual of each class balance (including what went to the suspended load, what the bedrock produced
     and what fell into sea cells) is 1e-15 to 1e-14 of the stock; the suspended balance closes too, and the exchange
@@ -1538,7 +1538,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |
 | [test/fixation](../../../test/fixation/en/README.md) | growth and decay of the fixation degree and erosion of a bar (f_fixation) | fixation degree agrees with the analytical solution to round-off; in 20 minutes of a flood the bar without fixation loses 6.5 mm on average, while not a single cell of the fixed bar is eroded |
 | [test/taupart](../../../test/taupart/en/README.md) | effective shear stress and resistance partition in uniform flow in a steep channel (f_taupart) | the steady transport through the open boundary within ±0.5 % of the capacity by the formula (h/D84 = 8.6, 4.3, 1.0; Ashida-Michiue and MPM), 0 below the threshold (h/D84 = 0.25) |
-| [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.24 %), outflow by eqs. (31) and (32) (0.02 %), balance of each class (1e-15 to 1e-14 of the stock) |
+| [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.19 %), outflow by eqs. (31) and (32) (0.08 %), balance of each class (1e-15 to 1e-14 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit (to round-off), balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment agrees with the formula and the given data to round-off, totals conserved in alternating runs |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |

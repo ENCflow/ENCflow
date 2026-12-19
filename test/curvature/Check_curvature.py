@@ -24,7 +24,8 @@ import sys, struct, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_init as mi
 
-G, MU, XI = 9.81, 0.2, 500.0          # param_*.txt と対
+G = 9.8                               # 実行ファイルの重力加速度の既定(list_sysparam の gg)
+MU, XI = 0.2, 500.0                   # param_*.txt と対
 QIN, CSIN = 16.0, 0.8
 QM = QIN * (1.0 + CSIN) / (mi.NY * mi.DX)   # 単位幅の混合体流量 (m²/s)
 WA = (30.0, 55.0)

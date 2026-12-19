@@ -116,7 +116,7 @@ M(h) = \frac{q^2}{g h} + \frac{h^2}{2},\qquad
 M\bigl(h_\mathrm{H3}(x_{j,\mathrm{th}})\bigr) = M\bigl(h_\mathrm{H2}(x_{j,\mathrm{th}})\bigr)
 ```
 
-With the given discharges it lies 154, 306 and 458 m from the foot (Figure 1 (b) shows the 306 m of stage 2); with the transect discharge at the end of each stage it lies 154, 307 and 459 m. The model jump position
+With the given discharges it lies 154, 307 and 460 m from the foot (Figure 1 (b) shows the 307 m of stage 2); with the transect discharge at the end of each stage it lies 154, 308 and 460 m. The model jump position
 $`x_j`$ is where the Froude number, linearly interpolated between the cell centres of the lower pond, equals 1 (measured from
 the first drop). It is 0 if the foot cell is subcritical, and "none" if the flow stays supercritical to the end of the lower
 pond.
@@ -247,17 +247,17 @@ the four pond cells (log axis; the dashed lines are the thresholds of items 20�
 | Item | Old group (in stage order) | New group |
 |---|---|---|
 | 1 discharge ÷ source − 1 | −0.12, +0.04, +0.74 % | same |
-| 2 pond depth ÷ theory − 1 | 75 m upstream −0.1, −1.5, −2.8 %; 125 to 725 m upstream −0.7 to +1.2 % | same |
+| 2 pond depth ÷ theory − 1 | 75 m upstream −0.1, −1.5, −2.9 %; 125 to 725 m upstream −0.7 to +1.2 % | same |
 | 3 apron depth ÷ theory | 1.08–1.10, 1.06, 1.04–1.05 | same |
 | 4 apron Froude number | 1.50 to 1.90 | same |
 | 5 st1 − st0 depth | 0 | 0 |
 | 6 dg1 apron − pond energy head | −2.6 to −3.3, −2.5 to −3.1, −2.5 to −3.0 m | −2.8 to −3.5, −2.9 to −3.4, −2.9 to −3.3 m |
-| 7 dg1 pond depth ÷ theory − 1 | −2.3 to −0.2, −3.5 to −0.5, −4.2 to −0.6 % | +0.9 to +2.1, +0.4 to +1.5, −0.3 to +1.4 % |
+| 7 dg1 pond depth ÷ theory − 1 | −2.3 to −0.2, −3.6 to −0.5, −4.3 to −0.6 % | +0.8 to +2.0, +0.4 to +1.5, −0.4 to +1.4 % |
 | 8 dg1 apron depth ÷ theory, Froude number | 1.21–1.25, 1.17–1.20, 1.16–1.18; 1.27 to 1.62 | 1.24–1.28, 1.22–1.24, 1.20–1.23; 1.21 to 1.56 |
-| 9 dg0 first apron cell − pond energy head | +8.6, +19.5, +29.5 m | same |
+| 9 dg0 first apron cell − pond energy head | +8.6, +19.6, +29.5 m | same |
 | 10 sr1 ÷ sr0 mean depth − 1 | −0.31 % (1.5191 m and 1.5238 m) | same |
 | 11 sr1 depth range ÷ mean | 2.3 % (sr0: 2.9 %) | 2.3 % |
-| 12 ps1 jump position (theory) | 104 m (154 m), 218 m (307 m), 347 m (459 m) | same |
+| 12 ps1 jump position (theory) | 104 m (154 m), 218 m (308 m), 347 m (460 m) | same |
 | 13 ps1 below the jump ÷ theory − 1 | +0.3 to +1.1, +0.1 to +0.5, −1.2 to +0.3 % | same |
 | 14 ps1 foot depth ÷ theory, Froude number | 1.14, 1.05, 1.04; 1.78, 1.75, 1.65 | same |
 | 15 pf1 jump position (difference from ps1), pf1 ÷ ps1 depth − 1 | 125 m (+21 m), 213 m (−5 m), 328 m (−19 m); foot +2.9, +2.5, +1.7 %, below the jump within 0.6 %, upper pond within 0.2 % | same |

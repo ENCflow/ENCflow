@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "53a6d5aa095400eb11ad04d75b5e17c4ce87b9439be16ed77eb27959962c7161",
-      "target_sha256": "9ac9c78832bf58e344d0005476b7b564648d9759451518d94e8b77c158cbfb5e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1ff55e4191b1a2a28fc269d8e8c81803572a50bcb2d51f6a7ba3476cc4704273",
+      "target_sha256": "35074ff9ace0e59df48cc849a0010bdafd1020b9e9297b905b8115e4be7bf9e3",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "e63ad7e9f923ed37a74b28896ee1e934c57ac37c2688d7e5881a31ba453e10b0",
-      "target_sha256": "b241bb20a8070940b4cd5fa3a2223ca3d157910d2858123cdefe4a042d14f2cb",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "f1adb3a2a886b52d682eba4d32d91be6f092b3cbc7bdc9464ddbdbc30119c02b",
+      "target_sha256": "2cf3c4b703fa238523628dde6464bab124d6e8d550616fd77df58e2308bf3af9",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -5468,11 +5468,11 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "b8eb2fd8410dede4ea4e76d857b0c8280eeb061d7b7e88937774b714f1c2395c",
-      "target_sha256": "bdb6ef12b8a189589556a3f0c3536416f085cfd407b5dd5bc3108047f98743d6",
-      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
+      "source_sha256": "302df5086842f7a0f4bc60e4253231f66675befa7540ac02307af80460a8a6bf",
+      "target_sha256": "d9a273c82e7f2db0a1550b02e354c74d15ca71e9453438da85879575aa826345",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/bedmix/figs/result_checks.webp",
@@ -5486,11 +5486,11 @@
     {
       "source": "test/bedmix/figs/result_theory.webp",
       "target": "test/bedmix/en/figs/result_theory.webp",
-      "source_sha256": "0588befaa96715b3b416230c1feb8519eabf3651b457902bf42e49c82a6da515",
-      "target_sha256": "c6226bc424cee95a650daf553e9dabe0f65546ec0845a89c2a692e92147c4818",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "31dfec78e4da724aebe0a5a9c2f242f03efe4a7b35dbaf3de6ce42b7930b29aa",
+      "target_sha256": "558adf148e0cc403bcfa12085c8ee9cdcccc5367a143b0a76f522df1a34f7634",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/bedmix/figs/setup.webp",
@@ -5783,20 +5783,20 @@
     {
       "source": "test/brink/README.md",
       "target": "test/brink/en/README.md",
-      "source_sha256": "d41bb36ee761037ab3b64fe4f5ceeb390ddd4335d429395d394e12f53a7073d0",
-      "target_sha256": "34349637819d4cc8c7dde44f3913edc50070e1a8d9c0a822de4a2fec505a3f7f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b21066d5c74bee71f9f157d96eee944d28feb412c49d0e3d9f753dd33eb24f2c",
+      "target_sha256": "4f35d57d687dff1ee1e80b75e4a88af7798007ff641126ebbdd4e1c167119c96",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/brink/figs/result.webp",
       "target": "test/brink/en/figs/result.webp",
-      "source_sha256": "02592e74b4bf53c1aad5109ddfeb8d8bca9b7ecff6806e819308ba6fc054ef93",
-      "target_sha256": "b3e3c6759082eecbaf345fc75ee0c1c3889c70dd651e314f69600bb6e7899331",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "b4e9041bcff9bf5743702cdaddcb421ac15377cd0f8e04720eca7875d22658bf",
+      "target_sha256": "b76ab8f66f7bafb24728beb5a89071bfaa6b68ded4b328bc18908ac30924a98d",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/brink/figs/result_wide.webp",
@@ -5810,11 +5810,11 @@
     {
       "source": "test/brink/figs/setup.webp",
       "target": "test/brink/en/figs/setup.webp",
-      "source_sha256": "cb7d20585dc15053a4927f880e2b417cc5edec8976596ca9aa85b23d09a01471",
-      "target_sha256": "11593b8e28e314aaf0cdeeac2776f12d6a37a1cbc498d341facbc7f1e43a8ab3",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "b906c19ec53bf6930a6628067b6ca200421b9253bb9688652af93efa70d5f0ae",
+      "target_sha256": "46f46ed65822b99cd9b6fa40eeef7a2c5da4dcda08ba712a67e2302664f16837",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/brink/figs/setup_wide.webp",
@@ -6170,29 +6170,29 @@
     {
       "source": "test/curvature/README.md",
       "target": "test/curvature/en/README.md",
-      "source_sha256": "e5f7dc3a25c66664bff4e9d9a089b6b9bc1dcb9b8b9bd927832cbd9129b7b8d9",
-      "target_sha256": "e615032bd34708ab6362ac52ebb2efed8f5fdcbd21c8f00270ca723a31d2660a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c746adfe591711dd2a6cf800d098ee5459021df407bf771747aadae25d567277",
+      "target_sha256": "9a192b7daab3da20723a3c2b5e4274adb51c27c7d3106333f482a97de506ef5a",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/curvature/figs/profile.webp",
       "target": "test/curvature/en/figs/profile.webp",
-      "source_sha256": "3dda6b6d71941f21b062eb7232269b1420fdf75e473102a64c23f323156e8661",
-      "target_sha256": "99406aaf4cbeaf29e2176c82343893cc7e0ded5751a2e66949aa3fd2d22e272f",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "1053fc3a03745724a88aca94711d34348fe60db60c904ab7d4146d9b2b52bddd",
+      "target_sha256": "6d3e70da76fae0b9f143eba7c76f563075ca9146a2ca517a91c2bae96829b4e2",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-05"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/curvature/figs/setup.webp",
       "target": "test/curvature/en/figs/setup.webp",
-      "source_sha256": "769ed64567c2715fccd8caee01d80833d7e1078ebea294587579bb1deef024f5",
-      "target_sha256": "e06d6326f63139ca3a672600872eb375571aef6b048152a0c2940f5be62bed90",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "ceac163ac29ea9a5565dfbf5631142900fc4ccc1c18f3067d637bccb2f056117",
+      "target_sha256": "1c206d2bfd3a170b68a6df7bfbcb440f7d379d39503f2a6d4cccf902def7e4c8",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/dambreak/README.md",
@@ -7385,20 +7385,20 @@
     {
       "source": "test/inflowadv/README.md",
       "target": "test/inflowadv/en/README.md",
-      "source_sha256": "a77d97b31336c615b3465b8ad4b8d79d8fa01bf9d76d060215d8ea3ef9463da9",
-      "target_sha256": "f53cbd0f3f2d86a756087a9355e34828b6cba647e7bba03de9dabea00b1f42dd",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "84e7571acc8b1493ed4115536bce6a08598513efd72ef9574466ce82e049b1e8",
+      "target_sha256": "316d4c762d9f22e95b23dcfe819465f92f070caec78233713d4e04e9c6daa36e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/inflowadv/figs/result.webp",
       "target": "test/inflowadv/en/figs/result.webp",
-      "source_sha256": "82a31c435f292337875c253b59f75a712ee62f79f99915baa0b016236af74a3f",
-      "target_sha256": "54dcb272f45aca024312570b5660191813c80724e308d3f73e635128c5597f0d",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "2fbfc7ffde0dfad7f09ed994c7750a25ca6bf292c0c4f7a43a3eed99fce9e67d",
+      "target_sha256": "9bd0ba193c8aa265bf2c31407140d0d0c50d4699511090acdc0b57151876d403",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/inflowadv/figs/setup.webp",
@@ -7583,11 +7583,11 @@
     {
       "source": "test/nhbore/README.md",
       "target": "test/nhbore/en/README.md",
-      "source_sha256": "f6b4662e33e6c908d29d8771059e2d0767abf6ea6afe469cddd20b88b67d2cac",
-      "target_sha256": "8d4ab09ffed9e8d02d2f9b327a60e03f3496c78ecdb4b09f31f3f88be080b92d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "fe974ab13b4d1f4e2601db2bcf7a6aefd80a6a9730ebf0ee77a2cd0516890096",
+      "target_sha256": "6268f139271e977d11b2edc68e2853da78f0b4052a87816a78761fad8799b12b",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/nhbore/figs/bore.webp",
@@ -7619,11 +7619,11 @@
     {
       "source": "test/nhbottom/README.md",
       "target": "test/nhbottom/en/README.md",
-      "source_sha256": "40f1832b90daf01b8f0dc0ec12a7a3a810d85975118afeedb464d4e2aef028b5",
-      "target_sha256": "782af5db41d53433d4d69ae882050eae3278d07930331c042ffa8937953bc445",
-      "reviewer": "Claude (AI assistant); compared the Japanese restart bullet with the English one",
+      "source_sha256": "fec5a80f21ee526aa322efebba575493daabbbe8b998be622c412835b38736db",
+      "target_sha256": "1b59934d80742acd2941355eba7f5dbc1dd33c67cc542ac56c8bcaa5e4650187",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/nhbottom/figs/landslide.webp",
@@ -7664,11 +7664,11 @@
     {
       "source": "test/nhbottom/figs/uplift.webp",
       "target": "test/nhbottom/en/figs/uplift.webp",
-      "source_sha256": "24c9ba5a4d36ddd5aa998f781fcb5afb52c62bdb68119da8720d9197720cddc2",
-      "target_sha256": "6fe05b87af759420027c20604150ea465afae4c374d525c98fd68efb7634acaa",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "68d2cc440fd165462075fccf2b2a6d4bebc2a58691924b8701e9b2ed43ce5ad7",
+      "target_sha256": "1b86c05353f31ab2fac5115338d6eb155d321315a5847a156c5010ad8a26564a",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/nhbreak/README.md",
@@ -8852,20 +8852,20 @@
     {
       "source": "test/taupart/README.md",
       "target": "test/taupart/en/README.md",
-      "source_sha256": "88341efd8778849128b3e45435c1bc7ec84544227a4306b16e1856f5e3bb2c9a",
-      "target_sha256": "31daa9a865ff9e56613281227efd6ad8dacf78bef122838cd8621c4c6872c238",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "8dae1f207cdc7e31ee3b545bd26a2a517bb98f457b5f962e97be5844a7183a11",
+      "target_sha256": "8a9736b170b47f4cb1d86061582cf5a042a61ff71080ff65a841d5c4109db410",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/taupart/figs/result.webp",
       "target": "test/taupart/en/figs/result.webp",
-      "source_sha256": "f2bce93e520a10e0ffb525b7c795110961758fa2fa9766918c0dabe0b024a9e2",
-      "target_sha256": "38c2033808e052994535a1e550141740fc2a256f69d41ca73f27c276ef44a1ba",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a616e015a0beb88d0d78f581eb80d82abba4ea5431b81ce4502155362fece783",
+      "target_sha256": "6d4115404dfa3dfdcd3233007e1c6d986e6badf49cc6131d287de2e6ec4e0783",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/taupart/figs/setup.webp",
@@ -8933,29 +8933,29 @@
     {
       "source": "test/tjunction/README.md",
       "target": "test/tjunction/en/README.md",
-      "source_sha256": "eb69e8c368404bf93aca3643d0d097032b4256eb6069ae6f8e2167d87c37991b",
-      "target_sha256": "712a27c68641046bd9c81f7c9b7ed0ad4346105dcb3985b9de13ee8c4c450680",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "95ef71e5cd16bc77b448ecf7e17683092443a5326285f3ed6c14300c830eecfa",
+      "target_sha256": "561518fab14d05045fe184eaccede53ddcdbb12d335c62113e39eef30b8a5cc2",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/tjunction/figs/result.webp",
       "target": "test/tjunction/en/figs/result.webp",
-      "source_sha256": "43ebd3bdbc9c216f7e797d50fdc3c792883ac760d1297fcf663ef50efeae9f6a",
-      "target_sha256": "3c7b107129e6fb1464c06145490c1f18c526408705df944f6f8c97bef544af44",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "8f2da3c99896cf794d64b974bb7a64cbd133d1589b0ea8221f7bdfe9d09be751",
+      "target_sha256": "d0d17546a89ea9759061883846bd93087196cbffd297cc2e6b59c83e6f9ca8ab",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/tjunction/figs/result_profile.webp",
       "target": "test/tjunction/en/figs/result_profile.webp",
-      "source_sha256": "355dc6b328072cf722c8675fb5bcaf4ad6e9b809bf5039812d8250ef0fb4a6f4",
-      "target_sha256": "8969a477b16f0dba8516e2f7590a16bf26a0496ccaf54f3e795539a77571a3ef",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "5eca6fe106acf1ebb957ebd03d3920d11948793f0b038be914a9e9cb74c73bd8",
+      "target_sha256": "043070d9e250846991567a4c2c1a816a4d04a6d95b8556ea895ef42874af0517",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/tjunction/figs/setup.webp",

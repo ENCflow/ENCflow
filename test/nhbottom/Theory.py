@@ -12,7 +12,7 @@
 #   β = H²/4。Λ は ENC の 1 次元半離散シンボル 2(1 − cos kΔx)/Δx²(連続では k²)。
 #   Duhamel 積分 η̂_k(t) = F ζ0 ŝ_k ∫₀^min(t,tc) sin(ω(t−τ))/ω · r̈(τ) dτ を τ の台形則で評価。
 #   使い方: import して surface(model, times) / probe(model, x, times)、または
-#           python3 Theory.py で数表(プローブ x = xc + 200 m の最大水位)
+#           python3 Theory.py で数表(記録点 P3 のセルの中心 x = XP3 = 699.375 m の最大水位)
 import math, sys
 import numpy as np
 if not hasattr(np, "trapezoid"):
@@ -20,11 +20,12 @@ if not hasattr(np, "trapezoid"):
 EN = "en" in sys.argv[1:]          # 引数 en で英語表記(Fig.py / Landslide.py と共通)
 def T(ja, en): return en if EN else ja
 
-G = 9.80665
+G = 9.8                  # 実行ファイルの重力加速度の既定(list_sysparam の gg)
 H = 10.0
 XC, B, ZETA0, TC = 500.0, 20.0, 0.2, 1.0
 LX = 1000.0
 DX_ENC = 1.25            # ENC の Δx(Λ のシンボル用)
+XP3 = (560 - 0.5) * DX_ENC   # 判定する記録点 P3 のセルの中心 699.375 m(param.txt の pbxy(:,3) = 560。xc + 199.375 m)
 N = 8192                 # 理論の周期格子(Δx = 0.122 m)
 MODELS = ("hydro", "nh0", "nh1raw", "nh1", "exact")
 LABEL = {"hydro": T("静水圧", "hydrostatic"), "nh0": T("NH(加速度項なし)", "NH (no acceleration term)"),
@@ -92,8 +93,8 @@ class Theory:
 
 if __name__ == "__main__":
     times = np.arange(0, 40.0001, 0.05)
-    xp = XC + 200.0
-    print("| model | η_max at x = xc+200 (m) | t of η_max (s) | η at x = xc, t = tc (m) |")
+    xp = XP3
+    print("| model | η_max at x = %.3f m (P3) | t of η_max (s) | η at x = xc, t = tc (m) |" % xp)
     print("|---|---:|---:|---:|")
     for m in MODELS:
         th = Theory(m)

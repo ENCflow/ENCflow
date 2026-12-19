@@ -560,7 +560,7 @@ extra solve is done only in steps in which the bottom moved. For a
 Hammack-type[^hammack73] prescribed uplift ([test/nhbottom](../../../test/nhbottom/en/README.md), configuration 1)
 the leading wave height is
 4.8% above the exact (potential-flow) solution (hydrostatic +46%,
-without the acceleration term +17%; the linear theory of the model differs from the exact solution by +3.9%). Coupled with an inertialess bed layer
+without the acceleration term +17%; the linear theory of the model differs from the exact solution by +3.5%). Coupled with an inertialess bed layer
 (configuration 2 of the same case; case C of [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) a
 self-excited oscillation trapped at the cut-off frequency $`\sqrt{4g/H}`$ of
 the one-layer model remains at the foot of the slope, so do not use the
@@ -767,7 +767,7 @@ in the READMEs):
 | [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the two-sided mean edge depth (`f_hcap_upwind = 0`) the leading crest grows to 0.204 m (KdV: 0.172 m); it decays with 1 and 2; hydrostatic gives a bore with 1 crest |
 | [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1%; in the configurations with `f_time_center = 1` the factor of the amplitude over 40 m stays within 0.1% when the time step is halved |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
-| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (0.9% above the model's linear theory); the acceleration term matters in the near field of the landslide |
+| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (1.2% above the model's linear theory); the acceleration term matters in the near field of the landslide |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells) matches the parent within 1e-10 |
 
 **Related examples** (settings that use the correction on real and idealised terrain):

@@ -12,9 +12,9 @@ potential flow). Runs coupled with a submarine landslide (`f_bedslide`), and run
 built-in prescribed bed motion (`fn_bedmotion`), are shown as well. The method is in §7 of the
 [non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) chapter.
 
-The maximum level of the leading wave matches the linear theory of its own model in all three runs (ENC/theory = 1.038, 1.010,
-1.009), and the effect of the acceleration term (the ratio with / without, 0.8973) matches the theoretical ratio 0.8985 within
-0.13 %. Against the exact solution the leading wave is +4.8 % with the term, +16.8 % without it and +45.7 % hydrostatic. In the
+The maximum level of the leading wave matches the linear theory of its own model in all three runs (ENC/theory = 1.035, 1.013,
+1.012), and the effect of the acceleration term (the ratio with / without, 0.8973) matches the theoretical ratio 0.8981 within
+0.08 %. Against the exact solution the leading wave is +4.8 % with the term, +16.7 % without it and +45.6 % hydrostatic. In the
 submarine landslide the term changes the waveforms near the shoreline and at the foot of the slope strongly, but an oscillation
 with a period of 6 s and a half amplitude of 0.4–0.6 m stays at the foot until 120 s. The pass criterion of `./Run.sh` is a
 regression of `Log.txt` against the reference; the comparison with the linear theory is judged by `./Run_theory.sh`
@@ -176,8 +176,9 @@ of the slope in configuration 2 ($`H = 39`$ m), $`\sqrt{4g/H} = 1.0`$ rad/s, a p
 **Item 1 (maximum level and time of the leading wave; `Check_nhbottom.py`).** For each of the three runs of configuration 1,
 the maximum $`\eta_{\max}`$ of the surface $`\eta = z + h - H`$ at P3 (x = 699.4 m) and its time $`t_{\max}`$ are compared with
 the maximum $`\eta^{\mathrm{th}}_{\max}`$ and its time $`t^{\mathrm{th}}_{\max}`$ of the same model's linear theory at
-x = x_c + 200 = 700 m (0–40 s, every 0.05 s). The tolerance $`\varepsilon`$ is 0.05 for the hydrostatic run and 0.02 for the
-two non-hydrostatic runs. The arrival times of the models differ by about 3 s, and 0.6 s is a fifth of that.
+the same position (the centre of the cell of P3; 0–40 s, every 0.05 s). The tolerance $`\varepsilon`$ is 0.05 for the
+hydrostatic run and 0.02 for the two non-hydrostatic runs. The arrival times of the models differ by about 3 s, and 0.6 s
+is a fifth of that.
 
 ```math
 \left|\frac{\eta_{\max}}{\eta^{\mathrm{th}}_{\max}} - 1\right| \le \varepsilon,
@@ -188,7 +189,7 @@ two non-hydrostatic runs. The arrival times of the models differ by about 3 s, a
 **Item 2 (effect of the acceleration term).** The ratio of the maximum levels with the term (superscript 1) and without it
 (superscript 0) is compared between the runs and the theory. The differences in discretisation and non-linearity common to
 both cancel, so the tolerance can be narrowed to 1 %. If the term did not act, $`E = 1`$, 11 % away from the theoretical
-0.8985. When all four lines read `ok`, the script prints `=== nhbottom check PASS ===`.
+0.8981. When all four lines read `ok`, the script prints `=== nhbottom check PASS ===`.
 
 ```math
 \left|\frac{E}{\Theta} - 1\right| \le 0.01,
@@ -228,19 +229,19 @@ difference Δt, and the effect ratio E/Θ (◆); the grey bands are the toleranc
 
 | Run | $`\eta_{\max}`$ (m) | Time (s) | $`\eta^{\mathrm{th}}_{\max}`$ (m) | Time (s) | ENC/theory (tolerance) | Time difference (s) | Theory/exact | ENC/exact |
 |---|---:|---:|---:|---:|---|---:|---:|---:|
-| Hydrostatic (`param_h.txt`) | 0.1197 | 19.15 | 0.1153 | 19.55 | 1.038 (1 ± 0.05) | −0.40 | 1.404 | 1.457 |
-| NH, no acceleration term (`param_n.txt`) | 0.0960 | 22.14 | 0.0950 | 22.45 | 1.010 (1 ± 0.02) | −0.31 | 1.156 | 1.168 |
-| NH + acceleration term (`param.txt`) | 0.0861 | 21.96 | 0.0853 | 22.25 | 1.009 (1 ± 0.02) | −0.29 | 1.039 | 1.048 |
-| Exact (linear potential flow) | — | — | 0.0821 | 22.45 | — | — | 1 | — |
-| Effect ratios E and Θ | 0.8973 | — | 0.8985 | — | E/Θ = 0.9987 (1 ± 0.01) | — | — | — |
+| Hydrostatic (`param_h.txt`) | 0.1197 | 19.15 | 0.1156 | 19.40 | 1.035 (1 ± 0.05) | −0.25 | 1.407 | 1.456 |
+| NH, no acceleration term (`param_n.txt`) | 0.0960 | 22.14 | 0.0947 | 22.35 | 1.013 (1 ± 0.02) | −0.21 | 1.152 | 1.167 |
+| NH + acceleration term (`param.txt`) | 0.0861 | 21.96 | 0.0850 | 22.15 | 1.012 (1 ± 0.02) | −0.19 | 1.035 | 1.048 |
+| Exact (linear potential flow) | — | — | 0.0822 | 22.40 | — | — | 1 | — |
+| Effect ratios E and Θ | 0.8973 | — | 0.8981 | — | E/Θ = 0.9992 (1 ± 0.01) | — | — | — |
 
-- All three match the linear theory of their own model: +0.9 to +1.0 % non-hydrostatic and +3.8 % hydrostatic (the box pulse
-  steepens), each arriving 0.3–0.4 s early. The differences come mainly from the non-linearity of the amplitude
+- All three match the linear theory of their own model: +1.2 to +1.3 % non-hydrostatic and +3.5 % hydrostatic (the box pulse
+  steepens), each arriving 0.19–0.25 s early. The differences come mainly from the non-linearity of the amplitude
   ζ₀/H = 2 % (the leading wave is slightly faster and higher) and the time discretisation. The margins to the tolerances are
-  1.0–1.2 points in amplitude and 0.2–0.3 s in time. The effect ratio matches the theory within 0.13 %.
-- Against the exact solution the leading wave is higher by +4.8 % with the term, +16.8 % without it and +45.7 % hydrostatic.
-  These are the differences of the models' linear theories themselves (+3.9 %, +15.6 %, +40.4 %) multiplied by the ENC/theory
-  factor. The linear theory of the naive source gives 0.0850 m (1.035 times the exact value), hardly different from the
+  0.7–1.5 points in amplitude and 0.35–0.41 s in time. The effect ratio matches the theory within 0.08 %.
+- Against the exact solution the leading wave is higher by +4.8 % with the term, +16.7 % without it and +45.6 % hydrostatic.
+  These are the differences of the models' linear theories themselves (+3.5 %, +15.2 %, +40.7 %) multiplied by the ENC/theory
+  factor. The linear theory of the naive source gives 0.0847 m (1.031 times the exact value), hardly different from the
   implemented form, but it diverges when coupled with a submarine landslide (record below).
 - At t = 1 s the surface right above the uplift keeps a box shape in the hydrostatic run and takes a rounded form on top of
   the exact solution with the term (at x = x_c the linear theory gives 0.1839 m and the exact solution 0.1840 m; table of

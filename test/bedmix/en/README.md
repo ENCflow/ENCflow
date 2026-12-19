@@ -13,7 +13,7 @@ checks that the balance of each class closes. It runs 43 configurations on a str
 
 A mixture with all classes at 3 mm agrees with the single-size bed to 8.9e-15 m. The upstream lowering by static armouring
 without feed agrees with the theoretical value $`L_a F_0/(1 - f_{\rm sub})`$ = 0.021971 m, the decay rate of the fine
-fraction is 0.24 % below the rate of the one-cell formula, and the outflow of each class is 1.0002 times the formula. The
+fraction is 0.19 % below the rate of the one-cell formula, and the outflow of each class is 1.0007 to 1.0008 times the formula. The
 residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.3e-12 m³ on the channel and at most 4.4e-11 m³ on
 the mesa and the beach, whose stocks are larger.
 
@@ -232,8 +232,8 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 | 9b, 9d, 9f | residuals 3.6e-12, 8.7e-13, 2.6e-13 m³; 8 mm fraction of the talus 0.599, generation 145.328723 m³ = bedrock lowering (ratio error 7.7e-11), into the sea cells 8.610, 20.933, 69.807 m³ | 1e-10 m³ |
 | 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
 | 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 3.2e-13 | 1e-6 m, 1e-6 |
-| 2c, 2d | 0.5000 → 0.4573 → 0.4137 → … (monotonic); rates 0.04934 and 0.04946 1/s (−0.24 %) | 3 % |
-| 3 | ledger/formula = 1.0002, 1.0002, 1.0002 (0.0796, 0.1048, 0.0591 m³) | 0.5 % |
+| 2c, 2d | 0.5000 → 0.4573 → 0.4137 → … (monotonic); rates 0.04934 and 0.04944 1/s (−0.19 %) | 3 % |
+| 3 | ledger/formula = 1.0007, 1.0007, 1.0008 (0.0796, 0.1048, 0.0591 m³) | 0.5 % |
 | 4, 4b | at the inflow cells $`\Delta z`$ 0, 0 m and $`\Delta F`$ 2.8e-16, 2.2e-16 (downstream change 0.0167, 0.0183 m), residual of 4b 5.7e-14 m³ | 1e-12 |
 | 5a–5d | 1.3e-12 m³ (stock 299.2 m³), feed 1.2e-16, 2.2e-16, change of the banks 0.3025 m | 1e-10 m³ |
 | 6 | relative feed errors 9.3e-5, 3.7e-4, 8.3e-4, residual 3.6e-14 m³ | 2e-3 |
@@ -245,8 +245,8 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   from the output hydraulics also rises from 0.0096 to 0.050 1/s in that time, and the decay rate of the output fraction over
   each 10 s (0.0089 to 0.049 1/s) follows it. Check 2d avoids this start by using 60–120 s.
 
-- **The outflow of hide2 exceeds the formula by 0.016 to 0.024 % in all 3 classes** (ratios 1.000156, 1.000172, 1.000245;
-  values from the results). That is 1/20 of the tolerance of 0.5 %; the source of the difference has not been examined.
+- **The outflow of hide2 exceeds the formula by 0.067 to 0.076 % in all 3 classes** (ratios 1.000666, 1.000682, 1.000755;
+  values from the results). That is about 1/7 of the tolerance of 0.5 %; the source of the difference has not been examined.
 - **The resistance-partition limits (1f, 1h) are checked where the partition has little effect**: the depth in the std
   channel is 0.44 to 0.49 m (single_tp, where there is soil), $`h/D_{84}`$ ≈ 150, and the partition factor is 0.9988 to
   0.9990 (values from the results). The outflow is 0.998 times that without the partition, and the outflows of tpmix and

@@ -232,7 +232,7 @@ def uplift():
         F.grid(ax)
     axs[0].set_ylim(-0.03, 0.24)
 
-    # (d) プローブ 3(x = x_c + 200 m)の水面: ENCflow(実線)と各モデルの線形理論(破線)
+    # (d) プローブ 3(セル i = 560 の中心 x = C.XP = 699.375 m)の水面: ENCflow(実線)と各モデルの線形理論(破線)
     tt = C.TT
     res = {}
     for rdir, m, k, lab in have:
@@ -248,7 +248,7 @@ def uplift():
     d.set_xlim(15, 40)
     d.set_xlabel(T('時刻 t (s)', 'time t (s)'))
     d.set_ylabel('η (m)')
-    d.set_title(T('(d) P3(x = x_c + 200 m)の水面', '(d) Surface at P3 (x = x_c + 200 m)'))
+    d.set_title(T('(d) P3(x = %.1f m)の水面' % C.XP, '(d) Surface at P3 (x = %.1f m)' % C.XP))
     d.legend(loc='upper right', fontsize=7)
     F.grid(d)
 

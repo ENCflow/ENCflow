@@ -7,8 +7,8 @@
 配置図は param.txt と初期水面の式(src/user_initial.f90 の bore_profile: x0 = 100 m、遷移幅 4 m)から描く。
 bore.webp は ./Run.sh の結果(result/。非静水圧、a/H = 0.1)の水深分布の中央行を Bore.py の load・analyze で
 読み、比較の構成の結果 result_h/(./encflow param_h.txt。静水圧)と result_20/(./encflow param20.txt。
-a/H = 0.2)があれば重ねる(なければその系列を描かない)。先頭波の速さの後半(t ≥ t_end/2)の当てはめは、前面が
-x = 440 m(東の壁の 10 m 手前)を越えた出力を除く(Bore.py の表の当てはめは含む)。result_log.webp は result/Log.txt を
+a/H = 0.2)があれば重ねる(なければその系列を描かない)。先頭波の速さの後半(t ≥ t_end/2)の当てはめは、Bore.py と
+同じく前面が x = XMAX = 440 m(東の壁の 10 m 手前)を越えた出力を除く。result_log.webp は result/Log.txt を
 reference/Log.txt と比べる(Compare_ref.sh と同じ、印字の最終桁を単位にした差。全列を比べ、差 0 だけが合格)。
 計算本体の外。numpy・matplotlib。
 """
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from Bore import load, analyze, G, H  # noqa: E402
+from Bore import load, analyze, G, H, XMAX  # noqa: E402
 
 X0, LT = 100.0, 4.0                      # 段差の位置と tanh の遷移幅 (m)(user_initial.f90 の bore_profile と対)
 SQGH = np.sqrt(G * H)
@@ -137,7 +137,7 @@ RUNS = [('result', 0, T('非静水圧 a/H = 0.1(param.txt)', 'non-hydrostatic a/
         ('result_20', 2, T('非静水圧 a/H = 0.2(param20.txt)', 'non-hydrostatic a/H = 0.2 (param20.txt)'))]
 
 
-def lead_speed(r, xmax=440.0):
+def lead_speed(r, xmax=XMAX):
     """先頭波の位置 x_1(t) の差分の速さ(隣り合う出力の間)と、後半(t ≥ t_end/2)の 1 次の当てはめの速さ。"""
     ok = np.isfinite(r[:, 2]) & (r[:, 1] < xmax)
     t, x = r[ok, 0], r[ok, 2]
@@ -185,7 +185,7 @@ def bore():
     out = {}
     for d, k, lab in have:
         a0, r = analyze(os.path.join(HERE, d))
-        ok = np.isfinite(r[:, 3]) & (r[:, 1] < 440)
+        ok = np.isfinite(r[:, 3]) & (r[:, 1] < XMAX)
         b.plot(r[ok, 0], r[ok, 3], ls='-', lw=1.0, marker='o', ms=3.5, mec='white', mew=0.6, color=F.SERIES[k], label=lab)
         out[d] = (a0, r)
     b.set_xlim(0, 100)
