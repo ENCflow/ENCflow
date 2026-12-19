@@ -66,8 +66,9 @@ entering a harbor and compares the erosion and deposition around the harbor with
 offshore water level by prescribed water level cells and the soil depth only over the movable bed, and computes the pickup
 in two ways: Itakura-Kishi (no calibration) and f_esform=1 with its coefficient fitted to the measured eroded volume. The
 eroded volume comes close to the measurement, but the deposited volume is half the measured one and the sand deposited at
-the centre of the eddy in the harbor is not represented (the section "What this model cannot represent, and the limits of
-accuracy" of the example).
+the centre of the eddy in the harbor is not represented. With the secondary-flow transport of suspended sediment
+(susp_secflow), the sand gathers at the centre of the eddy, but too much (the sections "Sensitivity" and "What this model
+cannot represent, and the limits of accuracy" of the example).
 
 ## 2. River-mouth deltas
 

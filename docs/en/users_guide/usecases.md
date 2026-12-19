@@ -696,8 +696,9 @@ in Part I of the user's guide.
   thickness and extent of deposits (no landward fining).
 - In the flume experiment of a harbor (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to
   the measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too
-  deep), the deposition in the harbor about 60 %, and over 60 % of the eroded sand leaves through the mouth. Without the
-  secondary flow toward the eddy centre, the deposition there (about 1 cm measured) is not represented.
+  deep), the harbor deposition about 60 %, and over 60 % of the eroded sand leaves through the mouth. The deposition at
+  the eddy centre (about 1 cm measured) is missing, and susp_secflow (secondary-flow transport of suspension) gathers too
+  much there.
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident

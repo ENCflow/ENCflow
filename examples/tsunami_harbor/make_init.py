@@ -72,15 +72,16 @@ SMOOTH_S = 1.0                 # 沖の水位の中心移動平均の幅 (s)。_
 ESA = 0.0037                   # mov_lin の susp_esa(計測の侵食量に合わせた値。README の「侵食量・堆積量と校正」)
 BASE = "mov_ik"                # param.txt そのもののケース
 CASES = ["fix", "mov_ik", "mov_lin"]
-SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "fix_dx5", "mov_lin_dx5"]
+SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_sec", "mov_lin_ssec",
+        "fix_dx5", "mov_lin_dx5"]
 
 
 def parse_case(name):
     """ケース名から (床, 巻き上げ, 格子, 感度の印の集合) を返す"""
-    m = re.fullmatch(r"(fix|mov_ik|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_half|_dbl|_raw)*)", name)
+    m = re.fullmatch(r"(fix|mov_ik|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_half|_dbl|_raw|_ssec|_sec)*)", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
-    tags = set(re.findall(r"_(dx5|nobl|b2|half|dbl|raw)", m.group(2)))
+    tags = set(re.findall(r"_(dx5|nobl|b2|half|dbl|raw|ssec|sec)", m.group(2)))
     bed = "fix" if m.group(1) == "fix" else "mov"
     pick = {"mov_ik": "ik", "mov_lin": "lin"}.get(m.group(1))
     dx = 0.05 if "dx5" in tags else DX_BASE
@@ -97,7 +98,8 @@ def case_title(name):
                              "lin": "巻き上げは超過掃流力に線形な簡易式(係数を計測の侵食量に合わせた)",
                              None: "掃流砂だけ"}[pick]
     t += "".join(s for k, s in (("nobl", "、掃流砂なし(浮遊砂だけ)"), ("half", "、係数 1/2"), ("dbl", "、係数 2 倍"),
-                                ("b2", "、沈降の底面濃度係数 2"), ("raw", "、沖の水位を平滑化しない"))
+                                ("b2", "、沈降の底面濃度係数 2"), ("sec", "、掃流砂の向きの補正(河床勾配と二次流)"),
+                                ("ssec", "、浮遊砂の二次流の輸送"), ("raw", "、沖の水位を平滑化しない"))
                  if k in tags)
     return t + f"、格子 {dx * 100:g} cm"
 
@@ -273,6 +275,11 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
                 gm[k] = (None, None)
         if "b2" in tags:
             gm["susp_beta"] = ("2.0", "沈降の底面濃度係数(既定 1)。論文の底面濃度の式で u* = 0.04 m/s のときの比 2 に近い")
+        if "sec" in tags:           # 掃流砂の向きの補正(蛇行の例題と同じ 2 つの項。係数は既定)
+            gm["fluv_slope"] = ("1", "掃流砂の向きの補正: 河床勾配の項(係数は既定)")
+            gm["f_secflow"] = ("1", "掃流砂の向きの補正: 平衡二次流の項 r = N* h κ(N* = 7.0 は既定)")
+        if "ssec" in tags:          # 浮遊砂を渦の内側へ運ぶ二次流の輸送(developer.md §181)
+            gm["susp_secflow"] = ("1", "浮遊砂の二次流の輸送(平衡型。N* = 7.0・c_k = 0.2 は既定)")
     out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {name})。編集は param.txt と make_init.py で"]
     done, in_gm, in_note = set(), False, False
 

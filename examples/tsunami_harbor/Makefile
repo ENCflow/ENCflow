@@ -3,8 +3,8 @@
 #   make run      固定床(fix。120 秒)と移動床の 2 ケース(mov_ik・mov_lin。240 秒)を格子 10 cm で計算する
 #                 (4 スレッドで 35 分ほど: fix 5 分、mov_ik 15 分、mov_lin 14 分)
 #   make sens     感度のケース: 沖の水位を平滑化しない固定床、掃流砂だけ・浮遊砂だけ、校正の係数の 1/2・2 倍、
-#                 沈降の底面濃度係数 2、格子 5 cm の固定床と移動床(4 スレッドで 3 時間 40 分ほど。うち 5 cm の 2 ケースが
-#                 2 時間 25 分)
+#                 沈降の底面濃度係数 2、掃流砂の向きの補正・浮遊砂の二次流の輸送、格子 5 cm の固定床と移動床
+#                 (4 スレッドで 4 時間 10 分ほど。うち 5 cm の 2 ケースが 2 時間 25 分)
 #   make figs     図と数表(plot_results.py。日英)
 #   make clean    リンクと生成物を削除する(data_fujii/ は残す)
 # data_fujii/ は藤井ら (2009) の実験の計測データ(extract_fujii.py で元のデータから作ったもの。README)
@@ -13,7 +13,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= fix mov_ik mov_lin
-SENS	= fix_raw mov_bl mov_ik_nobl mov_lin_half mov_lin_dbl mov_lin_b2 fix_dx5 mov_lin_dx5
+SENS	= fix_raw mov_bl mov_ik_nobl mov_lin_half mov_lin_dbl mov_lin_b2 mov_lin_sec mov_lin_ssec fix_dx5 mov_lin_dx5
 
 all: links inputs
 

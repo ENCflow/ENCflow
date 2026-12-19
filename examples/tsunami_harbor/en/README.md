@@ -47,11 +47,19 @@ runs):
   With the bottom-concentration coefficient of settling at 2, the deposited volume grows only by 10 %. On a 5 cm grid the
   deposition in the harbor grows from 21.9 L to 26.9 L (measured 34.7 L), but the deposition in the middle of the harbor
   stays at about 0.2 cm (measured 0.7 cm; "Sensitivity").
+- **Adding the secondary-flow terms does not match the deposition at the centre of the eddy either.** Correcting the
+  direction of the bedload for the bed slope and the secondary flow reduces the over-scour at the tip of the sub
+  breakwater (from 2.5 cm to 1.4 cm; measured 1.0 cm), but hardly changes the deposition in the middle of the harbor
+  (0.21 cm). Adding the equilibrium secondary-flow transport, which carries the suspended sand towards the inside of the
+  eddy, gathers the sand where it was measured, but too much: about 50 L settles on about 1 m² at the centre of the eddy,
+  the mean in the middle of the harbor is 2.09 cm (measured 0.73 cm), and the thickest cell, 28 cm, rises above the water
+  surface ("Sensitivity").
 
 The flow in the harbor and the erosion along the inner side of the main breakwater and off the mouth can be estimated
 with the settings of this example. The local scour at the tips and the deposition at the centre of the eddy are not
-represented by the depth-averaged model, and the deposited volume comes out half the measured one ("What this model
-cannot represent, and the limits of accuracy").
+represented by the depth-averaged model (with the equilibrium secondary-flow transport added, too much gathers at the
+centre of the eddy), and the deposited volume comes out half the measured one ("What this model cannot represent, and
+the limits of accuracy").
 
 **Contents**
 
@@ -202,12 +210,12 @@ cd examples/tsunami_harbor
 make              # link the executables and build the inputs and settings of all cases (make_init.py)
 make run          # compute fix, mov_ik and mov_lin in turn
 make figs         # figures and tables (Japanese and English)
-make sens         # the 8 sensitivity cases ("Sensitivity"; optional)
+make sens         # the 10 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, `make run` takes about 35 minutes (fix 5 min, mov_ik 15 min, mov_lin 14 min) and
-`make sens` about 3 hours 40 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the six 10 cm
-cases 75 min). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
+`make sens` about 4 hours 10 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the eight 10 cm
+cases 1 hour 45 min). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
 `plot_results.py` uses only the cases whose computation has finished for the figures and tables. The warning
 `geomorph: fluvial supply limiter (soil depth) fired in … cell-updates` at the end of the movable-bed cases counts the
 cell updates in which the bedload outflow from sand thinly deposited on the fixed bed outside the movable bed was held to
@@ -314,8 +322,8 @@ breakwater enters the harbor as a spiral. At 50 s it spreads over the whole cloc
 volume concentration is at most 1.4 to 1.6 %), and from 60 s it is carried outside the movable bed by the outflow through
 the mouth with the ebb. The suspended sand is largest around 70 s (56 to 63 L in bulk, about three quarters of the eroded
 sand); the deposition in the harbor grows over 60 to 110 s and that outside the movable bed over 80 to 160 s. The
-concentration at the centre of the circulation is lower than around it, and the computation has no flow that gathers sand
-to the centre ("What this model cannot represent, and the limits of accuracy").
+concentration at the centre of the circulation is lower than around it, and the two cases have no flow that gathers sand
+to the centre (the sensitivity case with it added is mov_lin_ssec in "Sensitivity").
 
 ### Eroded and deposited volumes and the calibration
 
@@ -370,7 +378,7 @@ the measured mean is shallower than that of each run because the deepest point d
 
 ## Sensitivity
 
-`make sens` computes 8 cases, each changing one setting. The values are copied from the tables of `plot_results.py`.
+`make sens` computes 10 cases, each changing one setting. The values are copied from the tables of `plot_results.py`.
 
 | Case | What is changed |
 |---|---|
@@ -380,6 +388,8 @@ the measured mean is shallower than that of each run because the deepest point d
 | `mov_ik_nobl` | movable bed; suspended load (Itakura-Kishi) only (bedload not computed) |
 | `mov_lin_half`, `mov_lin_dbl` | the coefficient `susp_esa` of mov_lin halved and doubled |
 | `mov_lin_b2` | the bottom-concentration coefficient of settling β of mov_lin set to 2 |
+| `mov_lin_sec` | mov_lin with the corrections of the bedload direction (the bed-slope term `fluv_slope = 1` and the equilibrium secondary-flow term `f_secflow = 1`) |
+| `mov_lin_ssec` | mov_lin with the secondary-flow transport of the suspended load (`susp_secflow = 1`) |
 | `mov_lin_dx5` | mov_lin on a 5 cm grid (time step 0.008 s) |
 
 ![Water level at the 9 points in the harbor: the measurement and the fixed-bed sensitivity cases](figs/gauges_sens.webp)
@@ -412,20 +422,22 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
 Table 5 Sensitivity of the movable bed (summed at the survey points, without the 19 points inside the breakwaters; L,
 bulk; the deposition outside the movable bed is summed over the cells)
 
-| Case | Eroded (L) | Deposited (L) | Deposited inside the harbor (L) | Max erosion (cm) | Max deposition (cm) | Correlation | Deposited outside the movable bed (L) |
-|---|---|---|---|---|---|---|---|
-| measured (mean of 2) | 66.5 | 50.2 | 34.7 | -3.72 | 1.18 | — | — |
-| mov_ik | 68.8 | 24.1 | 20.3 | -2.31 | 0.32 | 0.64 | 52.7 |
-| mov_lin | 66.1 | 25.4 | 21.9 | -2.52 | 0.30 | 0.64 | 46.9 |
-| mov_bl | 9.9 | 6.1 | 4.9 | -1.31 | 0.47 | 0.27 | 1.9 |
-| mov_ik_nobl | 63.1 | 22.2 | 18.8 | -1.21 | 0.32 | 0.65 | 50.7 |
-| mov_lin_half | 37.4 | 15.0 | 12.9 | -1.90 | 0.18 | 0.60 | 24.6 |
-| mov_lin_dbl | 121.0 | 45.2 | 39.2 | -3.81 | 0.56 | 0.64 | 89.4 |
-| mov_lin_b2 | 57.6 | 28.1 | 23.8 | -2.43 | 0.34 | 0.63 | 34.5 |
-| mov_lin_dx5 | 63.7 | 32.7 | 26.9 | -1.45 | 0.93 | 0.67 | 48.7 |
+| Case | Eroded (L) | Deposited (L) | Deposited inside the harbor (L) | Max erosion (cm) | Max deposition (cm) | Middle of the harbor (cm) | Correlation | Deposited outside the movable bed (L) |
+|---|---|---|---|---|---|---|---|---|
+| measured (mean of 2) | 66.5 | 50.2 | 34.7 | -3.72 | 1.18 | 0.73 | — | — |
+| mov_ik | 68.8 | 24.1 | 20.3 | -2.31 | 0.32 | 0.13 | 0.64 | 52.7 |
+| mov_lin | 66.1 | 25.4 | 21.9 | -2.52 | 0.30 | 0.15 | 0.64 | 46.9 |
+| mov_bl | 9.9 | 6.1 | 4.9 | -1.31 | 0.47 | 0.02 | 0.27 | 1.9 |
+| mov_ik_nobl | 63.1 | 22.2 | 18.8 | -1.21 | 0.32 | 0.11 | 0.65 | 50.7 |
+| mov_lin_half | 37.4 | 15.0 | 12.9 | -1.90 | 0.18 | 0.09 | 0.60 | 24.6 |
+| mov_lin_dbl | 121.0 | 45.2 | 39.2 | -3.81 | 0.56 | 0.25 | 0.64 | 89.4 |
+| mov_lin_b2 | 57.6 | 28.1 | 23.8 | -2.43 | 0.34 | 0.16 | 0.63 | 34.5 |
+| mov_lin_sec | 64.0 | 27.7 | 24.1 | -1.70 | 0.32 | 0.21 | 0.69 | 46.1 |
+| mov_lin_ssec | 91.7 | 69.4 | 64.6 | -2.34 | 13.54 | 2.09 | 0.44 | 41.5 |
+| mov_lin_dx5 | 63.7 | 32.7 | 26.9 | -1.45 | 0.93 | 0.18 | 0.67 | 48.7 |
 
-The values at a tip are the deepest values at the survey points within 0.75 m of the tip. The deposition in the middle of
-the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measured 0.73 cm).
+The values at a tip are the deepest values at the survey points within 0.75 m of the tip. "Middle of the harbor" is the
+mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m, y 8 to 9 m).
 
 - **Bedload and suspended load** (mov_bl, mov_ik_nobl): most of the eroded volume is due to suspended load: 63.1 L with
   suspended load only and 9.9 L with bedload only. Bedload, though small in volume, scours the tip of the sub breakwater.
@@ -453,6 +465,32 @@ the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measure
   the table). The deepest measured point (in the mouth, 0.5 m from the tip of the main breakwater; 3.7 cm) is still only
   1.5 cm on the 5 cm grid.
 
+![Sensitivity to the secondary-flow terms: the measured mean and the bed change of mov_lin, mov_lin_sec and mov_lin_ssec (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_sec.webp)
+
+- **Correction of the bedload direction** (mov_lin_sec): correcting the direction of the bedload for the bed slope
+  (`fluv_slope = 1`) and the equilibrium secondary flow (`f_secflow = 1`) makes the scour at the tip of the sub
+  breakwater shallower, from 2.5 cm to 1.4 cm (measured 1.0 cm), and that at the tip of the main breakwater slightly
+  deeper, from 1.4 cm to 1.7 cm (the deepest values at the survey points within 0.75 m of the tip; measured 4.9 and
+  5.4 cm in the two runs). The correlation of the bed change rises from 0.64 to 0.69, and the eroded and deposited
+  volumes hardly change. Most of the sand carried into the harbor is suspended load (the deposition in the harbor of
+  mov_bl, bedload only, is 4.9 L), so the deposition in the middle of the harbor hardly grows: 0.21 cm (mov_lin 0.15 cm).
+- **Secondary-flow transport of the suspended load** (mov_lin_ssec): when the suspended sand is carried towards the
+  inside of the eddy in addition to the depth-averaged velocity (`susp_secflow = 1` with the default coefficients;
+  [supplement of the sediment chapter](../../../docs/en/users_guide/sediment.md#secondary-flow-transport-of-suspended-sediment-susp_secflow)),
+  the sand suspended in the harbor gathers at the centre of the eddy over 40 to 80 s and settles where the measurement
+  deposits (the dashed frame). But too much gathers: about 50 L settles on about 1 m² at the centre of the eddy, the mean
+  in the middle of the harbor is 2.09 cm (measured 0.73 cm), the largest value at a survey point is 13.5 cm, and the
+  thickest cell is 28 cm (more than the initial depth of 8 cm, so it rises above the water surface). Elsewhere in the
+  harbor, the picked-up sand is carried to the centre instead of settling back where it was picked up, so the bed is
+  scoured 0.2 to 0.5 cm deeper than in mov_lin; the eroded volume grows to 91.7 L and the correlation drops to 0.44.
+  The streamlines in the eddy are strongly curved: the ratio of the secondary flow r = N* h κ reaches the upper limit 1.0
+  (the default of `sec_rmax`) in a third of the cells of the harbor at 50 to 60 s, and the suspended sand moves towards the
+  centre at about a third of the flow speed (median 0.13 m/s). r = N* h κ is an equilibrium relation for gently curved
+  flows, so it may overestimate the secondary flow in this eddy. A closed eddy keeps gathering sand towards its centre,
+  and the horizontal diffusion of the concentration is not computed, so the volume concentration in a few cells at the
+  centre rises to 0.8 at 60 s (the maximum of mov_lin is 0.016; the model of suspended load assumes a dilute
+  concentration).
+
 ## What this model cannot represent, and the limits of accuracy
 
 - **Deposition at the centre of the eddy in the harbor**: the measurement shows about 1 cm of deposition in the middle
@@ -461,15 +499,19 @@ the harbor is the mean of the 12 points at x 28.1 to 29.6 m, y 8 to 9 m (measure
   the deposition at the centre of the harbor and names as the cause that the secondary flow towards the centre of the eddy
   (Sakakiyama et al. 2008) is not considered. A depth-averaged model of shallow water flow and suspended load does not
   represent the flow towards the centre at the bottom of an eddy (the same secondary flow that gathers tea leaves at the
-  centre of the bottom of a cup), so ENCflow shows the same tendency.
+  centre of the bottom of a cup), so ENCflow shows the same tendency. Adding the secondary-flow transport of the
+  suspended load (`susp_secflow`), which represents this flow with an equilibrium relation, gathers the sand where it was
+  measured, but too much, up to above the water surface (mov_lin_ssec in "Sensitivity"). The present model does not
+  represent the strength of the secondary flow in a strong eddy or the dense suspension gathered at its centre.
 - **Local scour at the tips**: the measurement scours about 5 cm around the tip of the main breakwater (−4.9 and −5.4 cm
   in the two runs) and about 1 cm around the tip of the sub breakwater, but the computation scours the two tips about
   equally (as the deepest cell value within 0.75 m of the tip, main 2.4 to 2.6 cm and sub 2.6 to 3.0 cm; the range of
   the two pickup laws). The tip of the main breakwater is too shallow and that of the sub breakwater too deep. On the
-  10 cm grid, the over-scour at the tip of the sub breakwater appears when the bedload law is added. On a 5 cm grid, the
-  scour gathers into a few deeper cells at the ends of the tips (sub 5.7 cm), and the values around the tips change much
-  with the grid ("Sensitivity"). Three-dimensional flows around the tips, such as the downflow and the horseshoe vortex,
-  are not in a depth-averaged model.
+  10 cm grid, the over-scour at the tip of the sub breakwater appears when the bedload law is added, and correcting the
+  direction of the bedload for the bed slope and the secondary flow (the sensitivity case mov_lin_sec) makes it shallower,
+  1.4 cm at the survey points. On a 5 cm grid, the scour gathers into a few deeper cells at the ends of the tips (sub
+  5.7 cm), and the values around the tips change much with the grid ("Sensitivity"). Three-dimensional flows around the
+  tips, such as the downflow and the horseshoe vortex, are not in a depth-averaged model.
 - **Export offshore**: in the computation, a little over 60 % of the eroded sand is carried, mainly out of the mouth by
   the ebb, to the fixed bed outside the movable bed (x 15 to 23 m) and settles there in layers 2 mm thick or less (the
   second figure of "Bed change"). The bed of the experiment was surveyed only over the movable bed, so this amount

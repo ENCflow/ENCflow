@@ -338,11 +338,11 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "4af3aebbc07d2640c28c15510600646af475d3592400d5abf4275bfad9ddb0b3",
-      "target_sha256": "99447169911088afce219ed8b717ae0ca95c373a4efa54afa704241a01b4843c",
-      "reviewer": "Claude (Claude Code session; the new paragraph at the end of section 1 on the example tsunami_harbor, in both files; the changed lines compared against the example's results)",
+      "source_sha256": "4f653640ce3de8e8be729d4847daf24144783196033bb6a69ed96ae94afffb0a",
+      "target_sha256": "d9173053051728abce1177a82ff27e8dd333c740a406c1f9b20592bdb569af90",
+      "reviewer": "Claude (Claude Code session; the sentence on susp_secflow in the paragraph on tsunami_harbor, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "1a9f767e03cab236b06c2c6bc9a17be736b68b4850431dc9ed38b2bbecad6939",
-      "target_sha256": "f134b004c9abe1d4c8886585a5091b0a78d2b46176aa11bbe7af63ed818b79b0",
-      "reviewer": "Claude (Claude Code session; the new subsection on susp_secflow at the end of section 4, the rows in sections 8 and 9 and the reference fujii09, in both files; the changed lines compared against the code and the test results)",
+      "source_sha256": "c726e333cdc8e25d978dce4557b2f949e0f148b2237c70256478c7947fa83f6d",
+      "target_sha256": "bc7871242adc6ea1226f34df8d9b2a8769e525cbfcb34cfba084a3412cc1ed97",
+      "reviewer": "Claude (Claude Code session; the two new limits of susp_secflow (strong curvature, closed eddies) with the link to the sensitivity case of tsunami_harbor, in both files; the changed lines compared against the example results)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "24446b77bdfc0754669ba583996a57189e6b577baae5237c237591ac2a0ebc29",
-      "target_sha256": "2e7ea398a360fab72c6a9ee51c9fb64f5f009cce31c736f4d898ee492c74969c",
-      "reviewer": "Claude (Claude Code session; test/secsusp added to the meander row and the sentence on susp_secflow in its key points, in both files; the changed lines compared)",
+      "source_sha256": "56f95b46d9830013a2ec775b9a15a13a7674629c921676543469c4f395b9fbee",
+      "target_sha256": "9a325b9b65255dbeb0f99a0a53d267a3f2e224df3285f66810a2fd1f0c52554c",
+      "reviewer": "Claude (Claude Code session; the key point on the harbor experiment in the tsunami-deposit row shortened and the result of susp_secflow added, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -959,11 +959,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "9fba4d20ae1e977787b4de3225113dee5895af2d0349de1872474373271702e7",
-      "target_sha256": "8e3920cddc1f534441d7e23f695d25eebc80a376e67bf41475500214a1128324",
-      "reviewer": "Claude (Claude Code session; the new row and the new chain line for the example tsunami_harbor in both files; the changed lines compared against the example's results)",
+      "source_sha256": "0124a0dc2f8532472f987e674cd6122dfcf02bfc1039094fad9d7c6dcaabb23c",
+      "target_sha256": "c24e136782d4e3be8ca974823bd48b14eabf7523441d5860c0c6d025b282fd4e",
+      "reviewer": "Claude (Claude Code session; the tsunami_harbor row of the table (main features) and its bullet in the list by field, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -5045,11 +5045,11 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "a48e2f461600d2b31e8c914a705b6c0be2690d6689eeeb188f224e62f6314140",
-      "target_sha256": "a4d80a90e24827341e28b928da6778c878319b26e21d868b77b6eb1b682b2c6d",
-      "reviewer": "Claude (Claude Code session; the whole pages compared section by section, including the 5 cm grid results added to the summary, the run times, table 5, the sensitivity bullets and the limits; numbers checked against the tables of plot_results.py)",
+      "source_sha256": "5844d81dc1a103df714601667677b0da22827bd019056735c6cff3424a1466c8",
+      "target_sha256": "795028f8fcae5c8f10df4c3e4a0770cec6bf660ed14dfe027c555fff9a3a9ada",
+      "reviewer": "Claude (Claude Code session; the changed parts compared section by section: the summary bullet on the secondary-flow terms, the run times of make sens, the two new rows of the sensitivity table, table 5 with the new column, the bedchange_sec figure and its two bullets, and the two limits; numbers checked against the tables printed by plot_results.py)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
@@ -5059,6 +5059,15 @@
       "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/bedchange_sec.webp",
+      "target": "examples/tsunami_harbor/en/figs/bedchange_sec.webp",
+      "source_sha256": "0d85f774947ce6ac0c14ec662168b7a34f48b493b2c5facda44f92b7a9222c3a",
+      "target_sha256": "4ba4b5dd64ae2b3e3adc6d15b276f79c37c6e95d4febc97a4fb44e6b89eebc97",
+      "reviewer": "Claude (Claude Code session; new figure; viewed the Japanese and English figures side by side: the same data, four panels, dashed frame, scales and colours; titles and colour bar translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_sens.webp",

@@ -11,6 +11,8 @@
   flow.webp          固定床の港のまわりの流速の分布(30・40・50 秒。fix)
   bedchange.webp     移動床の地形変化(計測 2 回と mov_ik・mov_lin。終わりに浮遊していた砂はその場に沈めて足す)
   bedchange_sens.webp  感度のケースの地形変化(掃流砂だけ・浮遊砂だけ・係数 1/2・2 倍・底面濃度係数 2・格子 5 cm)
+  bedchange_sec.webp   二次流の項の感度の地形変化(計測の 2 回の平均、mov_lin、掃流砂の向きの補正 mov_lin_sec、浮遊砂の
+                       二次流の輸送 mov_lin_ssec。破線の枠は港の中ほどの集計の 12 点)
   bedchange_wide.webp  移動床の外(沖の棚)も含む地形変化(mov_ik・mov_lin。± 3 mm で色を飽和)
   concentration.webp 浮遊砂の体積濃度の分布(40・50・60 秒。mov_ik と mov_lin)
   volumes.svg        区域ごとの侵食量・堆積量(計測点で集計)と、mov_lin の係数と侵食量の関係(校正)
@@ -26,6 +28,7 @@
             沈めて地形に足す(Hs / (1 − λ))。侵食量・堆積量は計測点の負・正の値の和 × 0.25 m²(かさの体積)
   区域      港内 = 2 本の防波堤と反射壁と港口(2 つの堤頭を結ぶ線)で囲む範囲、堤頭 = 2 つの堤頭から 1 m 以内(港内を
             除く)、港外 = 残り(この例題の区分。論文の図-7 の区域とは同じでない)
+  港の中ほど  港の中の渦の中心のあたり(x 28.1〜29.6 m・y 8〜9 m)の 12 点の地形変化の平均
 終わった計算の結果ディレクトリだけを扱う(9998 がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
@@ -77,7 +80,8 @@ def L(ja, en):
 C_MEAS, C_MEAS2 = "#191919", "#8c8c8c"
 C_CASE = {"fix": "#257de0", "fix_raw": "#f47230", "fix_dx5": "#0e3d7e",
           "mov_ik": "#257de0", "mov_lin": "#f47230", "mov_bl": "#00b894", "mov_ik_nobl": "#6a4ce2",
-          "mov_lin_half": "#f2a600", "mov_lin_dbl": "#c2185b", "mov_lin_b2": "#8d6e63", "mov_lin_dx5": "#0e3d7e"}
+          "mov_lin_half": "#f2a600", "mov_lin_dbl": "#c2185b", "mov_lin_b2": "#8d6e63", "mov_lin_dx5": "#0e3d7e",
+          "mov_lin_sec": "#2e7d32", "mov_lin_ssec": "#00acc1"}
 NAME = {"fix": L("固定床(10 cm)", "fixed bed (10 cm)"),
         "fix_raw": L("平滑化なし", "unsmoothed"),
         "fix_dx5": L("格子 5 cm", "5 cm grid"),
@@ -88,12 +92,15 @@ NAME = {"fix": L("固定床(10 cm)", "fixed bed (10 cm)"),
         "mov_lin_half": L("線形・係数 1/2", "linear, coefficient x1/2"),
         "mov_lin_dbl": L("線形・係数 2 倍", "linear, coefficient x2"),
         "mov_lin_b2": L("線形・底面濃度係数 2", "linear, bottom concentration factor 2"),
-        "mov_lin_dx5": L("線形・格子 5 cm", "linear, 5 cm grid")}
+        "mov_lin_dx5": L("線形・格子 5 cm", "linear, 5 cm grid"),
+        "mov_lin_sec": L("線形・掃流砂の向きの補正", "linear, bedload direction"),
+        "mov_lin_ssec": L("線形・浮遊砂の二次流の輸送", "linear, suspension secondary flow")}
 GAUGES9 = ["A04", "A07", "A12", "A15", "D04", "D07", "D12", "D15", "H07"]
 T_CMP = (25.0, 100.0)           # 水位計の比べの時間窓 (s)
 T_LATE = (90.0, 120.0)          # 後半の窓 (s)。沖の短い周期の振動が港に届く時間
 LAMBDA = 0.4                    # 砂の空隙率(param.txt の fluv_porosity)
 CELL_A = 0.25                   # 地形変化の計測点 1 点が代表する面積 (m²)
+CENTRE = (28.05, 29.65, 7.95, 9.05)   # 港の中ほど(渦の中心のあたり)の 12 点を囲む x・y の範囲 (m)
 
 
 def savefig(fig, name):
@@ -496,12 +503,17 @@ def bed_panel(ax, field_x, field_y, field, title, levels):
 
 
 def fig_bedchange(cases, name):
-    X, Y, d1, d2, _ = bed_points()
+    X, Y, d1, d2, mean = bed_points()
     xs = np.unique(X)
     ys = np.unique(Y)
-    panels = [(xs, ys, d1.reshape(len(xs), len(ys)).T, L("計測 1 回目", "measured, run 1")),
-              (xs, ys, d2.reshape(len(xs), len(ys)).T, L("計測 2 回目", "measured, run 2"))] if name == "bedchange.webp" \
-        else []
+    sec = name == "bedchange_sec.webp"             # 二次流の項の感度: 計測の平均と比べ、港の中ほどの枠を描く
+    if name == "bedchange.webp":
+        panels = [(xs, ys, d1.reshape(len(xs), len(ys)).T, L("計測 1 回目", "measured, run 1")),
+                  (xs, ys, d2.reshape(len(xs), len(ys)).T, L("計測 2 回目", "measured, run 2"))]
+    elif sec:
+        panels = [(xs, ys, mean.reshape(len(xs), len(ys)).T, L("計測(2 回の平均)", "measured (mean of 2)"))]
+    else:
+        panels = []
     for c in cases:
         if not finished(c):
             continue
@@ -515,14 +527,19 @@ def fig_bedchange(cases, name):
     if not panels:
         return
     n = len(panels)
-    ncol = min(n, 4 if name == "bedchange.webp" else 3)
+    ncol = min(n, 4 if name in ("bedchange.webp", "bedchange_sec.webp") else 3)
     nrow = math.ceil(n / ncol)
     fig, axs = plt.subplots(nrow, ncol, figsize=(3.0 * ncol + 0.8, 3.1 * nrow), squeeze=False, sharex=True, sharey=True)
     for k, (px, py, f, title) in enumerate(panels):
-        im = bed_panel(axs[k // ncol, k % ncol], px, py, f, title, 3.0)
+        ax = axs[k // ncol, k % ncol]
+        im = bed_panel(ax, px, py, f, title, 3.0)
+        if sec:                                    # 港の中ほどの 12 点(計測点の間隔の半分の外まで)
+            x0, x1, y0, y1 = CENTRE
+            ax.add_patch(plt.Rectangle((x0 - 0.2, y0 - 0.2), x1 - x0 + 0.4, y1 - y0 + 0.4, fill=False, ls="--", lw=1.0,
+                                       ec="k"))
     for k in range(n, nrow * ncol):
         axs[k // ncol, k % ncol].axis("off")
-    cb = fig.colorbar(im, ax=axs, shrink=0.85, pad=0.01)
+    cb = fig.colorbar(im, ax=axs, shrink=0.85, pad=0.03 if sec else 0.01)   # sec: 右端のパネルの題がバーに掛からない
     cb.set_label(L("地形変化 (cm。+ 堆積、− 侵食)", "bed change (cm; + deposition, − erosion)"))
     savefig(fig, name)
 
@@ -658,6 +675,7 @@ def main():
     reg = regions(X, Y)
     use = ~on_breakwater(X, Y)                     # 防波堤の中の点は計測・計算とも外す
     d1, d2, mean = (np.where(use, d, np.nan) for d in (d1, d2, mean))
+    hc = (X >= CENTRE[0]) & (X <= CENTRE[1]) & (Y >= CENTRE[2]) & (Y <= CENTRE[3])   # 港の中ほどの 12 点
     print("\n## 表 2 地形変化の体積(計測点で集計。L = 0.001 m³、かさ)")
     print("| ケース | 侵食 港外 | 港内 | 堤頭 | 全体 | 堆積 港外 | 港内 | 堤頭 | 全体 |\n|---|---|---|---|---|---|---|---|---|")
     rows = []
@@ -672,10 +690,11 @@ def main():
               " | ".join(f"{vol[r][1] * 1000:.1f}" for r in range(4)) + " |")
         stats.append(f"| {lab} | {np.nanmin(v) * 100:.2f} | {np.nanmax(v) * 100:.2f} | — | — | — | — |")
     movrows.append(f"| {lab} | {vol[3][0] * 1000:.1f} | {vol[3][1] * 1000:.1f} | {vol[1][1] * 1000:.1f} | "
-                   f"{np.nanmin(mean) * 100:.2f} | {np.nanmax(mean) * 100:.2f} | — | — |")
+                   f"{np.nanmin(mean) * 100:.2f} | {np.nanmax(mean) * 100:.2f} | {np.nanmean(mean[hc]) * 100:.2f} | — | — |")
     target, target_dep = vol[3]                    # 計測(2 回の平均)の侵食量・堆積量
     calib = []
-    for c in ("mov_ik", "mov_lin", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_dx5"):
+    for c in ("mov_ik", "mov_lin", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_sec",
+              "mov_lin_ssec", "mov_lin_dx5"):
         if not finished(c):
             continue
         dz, susp = model_bed(c)
@@ -692,7 +711,8 @@ def main():
         stats.append(f"| {c} | {np.nanmin(v[ok]) * 100:.2f} | {np.nanmax(v[ok]) * 100:.2f} | {cor:.2f} | {rmse * 100:.2f} | "
                      f"{susp * 1000:.1f} | {outside * 1000:.1f} |")
         movrows.append(f"| {c} | {vol[3][0] * 1000:.1f} | {vol[3][1] * 1000:.1f} | {vol[1][1] * 1000:.1f} | "
-                       f"{np.nanmin(v[ok]) * 100:.2f} | {np.nanmax(v[ok]) * 100:.2f} | {cor:.2f} | {outside * 1000:.1f} |")
+                       f"{np.nanmin(v[ok]) * 100:.2f} | {np.nanmax(v[ok]) * 100:.2f} | {np.nanmean(v[hc & ok]) * 100:.2f} | "
+                       f"{cor:.2f} | {outside * 1000:.1f} |")
         if c in ("mov_lin", "mov_lin_half", "mov_lin_dbl"):
             f = 0.5 if c.endswith("half") else 2.0 if c.endswith("dbl") else 1.0
             calib.append((mi.ESA * f, vol[3][0], vol[3][1], target, target_dep))
@@ -706,8 +726,8 @@ def main():
           "|---|---|---|---|---|---|")
     print("\n".join(fixrows))
     print("\n## 表 5 移動床の感度(計測点で集計。L、かさ。移動床の外の堆積はセルの集計)")
-    print("| ケース | 侵食量 | 堆積量 | 港内の堆積 | 最大の侵食 (cm) | 最大の堆積 (cm) | 相関 | 移動床の外の堆積 |\n"
-          "|---|---|---|---|---|---|---|---|")
+    print("| ケース | 侵食量 | 堆積量 | 港内の堆積 | 最大の侵食 (cm) | 最大の堆積 (cm) | 港の中ほど (cm) | 相関 | 移動床の外の堆積 |\n"
+          "|---|---|---|---|---|---|---|---|---|")
     print("\n".join(movrows))
     print(f"\n計測の侵食量(2 回の平均、全体): {target * 1000:.1f} L")
     calib.sort()
@@ -719,6 +739,7 @@ def main():
     fig_bedchange(["mov_ik", "mov_lin"], "bedchange.webp")
     fig_bedchange(["mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_dx5"],
                   "bedchange_sens.webp")
+    fig_bedchange(["mov_lin", "mov_lin_sec", "mov_lin_ssec"], "bedchange_sec.webp")
     fig_bedwide()
     fig_concentration()
     fig_volumes(rows, calib)

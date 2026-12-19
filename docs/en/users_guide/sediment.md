@@ -919,6 +919,14 @@ What it cannot do and the limits of accuracy:
 
 - It is an equilibrium model. It does not represent the lag with which the secondary flow grows at the entry of a bend
   and decays at its exit, nor a vertical concentration profile out of equilibrium.
+- $`r = N_*\,h\,\kappa`$ is an equilibrium relation for gently curved flows (small $`h\,\kappa`$). Where the curvature
+  is large, as in an eddy, $`|r|`$ reaches the upper limit `sec_rmax`, and the secondary flow may be overestimated.
+- In a closed eddy, the suspended sediment keeps being gathered towards the centre. The horizontal diffusion of the
+  concentration of the suspended sediment is not computed, and the model assumes a dilute concentration, but the
+  concentration of the gathered suspended sediment has no upper limit. In a flume experiment of a harbor (the
+  sensitivity case of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity)), the volume
+  concentration rose to 0.8 in a few cells at the centre of the eddy and settled at once, and the bed rose above the
+  water surface (the measurement shows a deposit of about 1 cm).
 - The straight vertical profile of the secondary flow is a simplification, and the values of $`\alpha_s`$ have not been
   compared with experiments or observations.
 - The curvature is evaluated only in cells whose four neighbours are all wet, so $`\mathbf u_d = 0`$ in cells touching
