@@ -1,0 +1,30 @@
+# 出典: Tomiczek, T., Cox, D., Lomonaco, P., Wargula, A., Kennedy, A., Lynett, P. and Maddux, T. (2021): Transient Wave Transformation though Reduced-Scale Physical Model of Mangrove Forests of Moderate Cross-Shore Width. DesignSafe-CI, doi:10.17603/ds2-j0j1-5827 (PRJ-3218)。利用条件: Open Data Commons Attribution。このファイルは元のデータを加工して作った(examples/tsunami_mangrove/extract_tomiczek.py)
+# 文献: Tomiczek, T., Wargula, A., Lomonaco, P., Goodwin, S., Cox, D., Kennedy, A. and Lynett, P. (2020): Physical model investigation of mid-scale mangrove effects on flow hydrodynamics and pressures and loads in the built environment. Coastal Engineering, 162, 103791
+# Instrumentation_Locations.csv の計測器の位置(水槽の座標系: x は造波板の中立の位置からの岸向きの距離、y は水槽の中心線からの沿岸方向の距離(岸を向いて左が正)、z は水槽の底からの高さ)
+# name: wg = 抵抗線式の水位計、uswg = 超音波水位計、adv = 流速計(z は計測点の高さ)、load1Fx = 6 分力計(建物の模型の中の取り付けの高さ)。z の nan は元のデータの空欄
+name,x,y,z
+wg1,14.052,-3.540,nan
+wg2,14.048,-0.056,nan
+wg3,14.039,2.473,nan
+wg4,14.341,2.482,nan
+wg5,14.899,2.477,nan
+wg6,15.394,2.474,nan
+wg7,16.688,2.470,nan
+wg8,19.278,-3.538,nan
+wg9,19.246,2.494,nan
+uswg1,31.582,0.024,2.294
+uswg2,31.573,0.498,2.302
+uswg3,31.619,1.502,2.309
+uswg4,31.624,1.992,2.305
+uswg5,33.172,-0.003,2.357
+uswg6,33.158,0.523,2.428
+uswg7,34.752,0.037,2.376
+uswg8,40.655,-1.039,1.769
+adv1,31.589,-0.019,1.020
+adv2,31.577,0.479,1.049
+adv3,31.605,1.494,1.053
+adv4,31.602,1.992,1.041
+adv5,33.170,-0.026,1.018
+adv6,33.162,0.473,1.011
+adv7,34.741,-0.018,1.018
+load1Fx,33.457,-0.511,1.083

@@ -271,7 +271,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Urban flooding with resolved buildings](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md) |
+| [Urban flooding with resolved buildings](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md) |
 | [Town flooding on coarse grids that do not resolve buildings](#uc-urban-porosity) | [Geographic information](geoinfo.md#drag-of-building-clusters-urban-inundation) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[test/bldgdrag](../../../test/bldgdrag/en/README.md) |
 | [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/conduit](../../../test/conduit/en/README.md) |
 | [Pluvial flooding of a coastal town when the surge closes the outfalls](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
@@ -288,7 +288,9 @@ in Part I of the user's guide.
 - Put the building cells (cells whose centre is inside a building) outside the domain mask. Building walls become staircases of
   the grid. Three or more cells along each side of a building are a guide.
 - The urban depths agree with hydraulic experiments to an RMSE of about 1 cm (20 % of the depth). Local depths at crossings and
-  right beside buildings differ by 10-80 % (three-dimensional flow).
+  right beside buildings differ by 10-80 % (three-dimensional flow). Where a supercritical flow strikes a row of buildings
+  head-on, the jet up their fronts is not represented, and the depth and force in front of them come out too large (more than
+  twice the measured depth without trees in the example tsunami_mangrove).
 - On coarse grids that cannot resolve buildings, represent them by the porosity and drag of building clusters ([town flooding on
   coarse grids that do not resolve buildings](#uc-urban-porosity)).
 
@@ -642,9 +644,9 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
-| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |

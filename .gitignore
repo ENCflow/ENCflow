@@ -136,6 +136,8 @@ examples/toce_urban/input_*/
 examples/toce_urban/param_*.txt
 examples/tsunami_harbor/input_*/
 examples/tsunami_harbor/param_*.txt
+examples/tsunami_mangrove/input_*/
+examples/tsunami_mangrove/param_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

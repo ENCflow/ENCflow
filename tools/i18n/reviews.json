@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "eed2ce62ea3cffe36c4f7398e9b52c787a4ae4e5c14045f60d85acfb939ff2b5",
-      "target_sha256": "524ea43189ef63641b36b1cf1ccfc303fa823b3f1f0637dbd920dcfa5779d80a",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "c478385ce0b7c71b06f12969d9ac8f13ee38e4f1d55ad6da6d65cad7cbf1d576",
+      "target_sha256": "09ca97d043017bd9023f1b4c23ef7ebb1852c794b1ad82a19a2fde656d75d33f",
+      "reviewer": "Claude (Claude Code session; the example tsunami_mangrove added to the rows of coastal forests, run-up and urban flooding with resolved buildings, and a sentence on supercritical flow striking rows of buildings added to the key points of urban flooding, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "b7c4b874580c771d570691eb964e52f756d28d0485c5c9a9004780bdb0a0145b",
-      "target_sha256": "afce17e7cf689887ab25ca8204887c7262f1ac5a924aa8695e5d3f3b8ad3c7a9",
-      "reviewer": "Claude (Claude Code session; new page; both files read through section by section: same headings, formulas, tables, numbers, footnotes and links (to the English mirrors), text translated)",
+      "source_sha256": "3decf41b5a480babf28ceca7f64a1fbce58cefc22f4eb4a92f674dbb4ef5937a",
+      "target_sha256": "75a215379208369bceffdfa00de0fdf01ce66b3b945de523801e0341fa2d1c4f",
+      "reviewer": "Claude (Claude Code session; the links to the tsunami_mangrove example, the corrected row of the mangrove model (N from the spacing) and its note changed in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -968,9 +968,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "7b6c8ffce125c8685d9a796e027ce001939dee1fb2dc91fb4ddf286a0667da90",
-      "target_sha256": "b63d241a26b6d358b453698de77f74d11996bb08020aa81fdeafc56252672d95",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "ac32e12a24b40dcd22bd6437f76a38a7669196f495450e911fa5ccef66935d48",
+      "target_sha256": "566e494096c9dcc594db1efec4ec6e638876973090c2e6f99d0888ec464a2313",
+      "reviewer": "Claude (Claude Code session; the row of the example tsunami_mangrove in the table of coastal examples and its entry in the process chains added in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -5302,6 +5302,96 @@
       "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same bars, lines, scales and colours; titles, labels and legends translated, the legend label \"bedload only\" matching the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_mangrove/README.md",
+      "target": "examples/tsunami_mangrove/en/README.md",
+      "source_sha256": "2f3bb30bda388f55b3820080dbb93d2f32e8fc7035e7e4a7af44d63541aa50c2",
+      "target_sha256": "92a8e28ee98332f854b8527e8e92a5ef5e75fc07aacb611b6c7189d44c49205a",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review of the new example page, including the tables copied from plot_results.py, against the Japanese source; no model execution for the review)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/force.svg",
+      "target": "examples/tsunami_mangrove/en/figs/force.svg",
+      "source_sha256": "271f74098c6cc391696e6f98b649306a9fb9b277296c559e676a3aaa0198c094",
+      "target_sha256": "c7ab7b8e3180482b72a6fb42fa0b7044e4cf9105758bbe636d6239ad264a9d23",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf1.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf1.webp",
+      "source_sha256": "bf507467ded878d650f55b43744e7727001a14a50642602ada2bb33926f2dc93",
+      "target_sha256": "89c17a8bc518c531e5e544e2c23f2b47c08ee7ece4cca64e268c96720f7f10c2",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf2.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf2.webp",
+      "source_sha256": "bdc9b3b05027fcac597c902c4f9f57638c77a478f742076fab0a33a52a4e713f",
+      "target_sha256": "c6ece6ef677f0545ea426daa803966d6e669feba915410f82c779a34dc775813",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf3.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf3.webp",
+      "source_sha256": "1c883e66e718b19f7742e43cdcc0acb434fb224e26f7bd68c51918c689fd12b0",
+      "target_sha256": "130f8f8c58399725199652a419328cfb2bd5952b69f0ed0a0ef5e6c44feafd78",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/maps.webp",
+      "target": "examples/tsunami_mangrove/en/figs/maps.webp",
+      "source_sha256": "c009fb9d66f2cd0474d0059be124101fe49dd614909bbe73949c1624c518a58f",
+      "target_sha256": "7802dc061bd5330f7fc06b7263de4abe402e6dea60325eb81e4554c2dff82ffa",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/offshore.svg",
+      "target": "examples/tsunami_mangrove/en/figs/offshore.svg",
+      "source_sha256": "bb555170f8d5522b02b3020ca5d4e6316b20ad462479deb2ff9cf927b464cfbf",
+      "target_sha256": "7246710403032c6b907c2945db4e6b0f1753044e1ff4eaf89a4b092723629e4c",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/peaks.svg",
+      "target": "examples/tsunami_mangrove/en/figs/peaks.svg",
+      "source_sha256": "75d40f54c10774f9e406be17bc46cd5a83250ef3d20a152b275f868d7f0546af",
+      "target_sha256": "950b3a93919a94160e40759e6e5e67d0f0e92b6d9df2deafb2cca892715f2b8f",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/sens.svg",
+      "target": "examples/tsunami_mangrove/en/figs/sens.svg",
+      "source_sha256": "6d8a59ecdf31d7c5c50b2ffc78c34e1077293531427943c18edbb65c1f6b348b",
+      "target_sha256": "080fc6cc4f50651db88be8a16f4cc9047de482e3ef211b221cc9b52a5cc4b0cb",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/setup.svg",
+      "target": "examples/tsunami_mangrove/en/figs/setup.svg",
+      "source_sha256": "baf8d2c187c6bd88fcf9c0d3afb91c3753b44c68c1889154c138f2f1da072add",
+      "target_sha256": "5ea7937883710bc13168bf309d2797ac43688c2de1ad9879c48ee9aa0e5880a2",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/tsunami_meander/README.md",

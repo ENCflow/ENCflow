@@ -114,7 +114,8 @@ $`\alpha\beta`$ changes with depth, so use the value at the expected depth.
 - The prop roots of mangroves (Rhizophora) take most of the frontal area, and the $`C_D a`$ of the layer up to the
   root height is larger than that of the trunk layer. Estimate the frontal area at each height from the number and
   diameter of the roots. The model of Tomiczek et al. (2020)[^tomiczek20] has roots attached around the trunk, with
-  the height and spread of the roots taken from field surveys.
+  the height and spread of the roots taken from field surveys. The procedure that makes $`C_D a`$ of each layer from
+  the root shape of this model is in the [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md).
 - For understory trees and shrubs, make a lower layer from the number and diameter of the stems (or the fraction of
   frontal area of the shrub community).
 - For bamboo groves dense with branches and leaves from the ground, increase $`C_D a`$ of the lower layer, or put
@@ -301,7 +302,7 @@ resistance of the trees in n, and using it together with the drag of trees and f
 | Mangokurin (mainly Japanese red pine; about 500 trees with girth ≥ 60 cm at eye height, about 15 ha) | 0.0033 | 0.3–0.4 (assumed) | 0.0010–0.0013 | — | description by the Kofu River and National Highway Office[^mangoku] |
 | cylinder array on the floodplain of a field-scale channel | 5.56 | 0.05 | 0.278 | 0.0109 | Ji et al. 2026[^ji26] |
 | model of a flood-defence forest (flood-flow experiment) | 115 | 0.01 | 1.15 | 0.0091 | Shigeeda et al. 2002[^shigeeda02] |
-| mangrove model (1/16 scale; trunks only) | about 43 | 0.013 | about 0.56 | about 0.006 | Tomiczek et al. 2020[^tomiczek20] |
+| mangrove model (1/16 scale; trunks only) | 31 | 0.013 | 0.40 | 0.0041 | Tomiczek et al. 2020[^tomiczek20] |
 
 - The values of a and φ were computed for this guide from N and D of the sources (a and φ of Shigeeda et al. 2002
   and φ of Ji et al. 2026 are the values of the sources).
@@ -310,8 +311,12 @@ resistance of the trees in n, and using it together with the drag of trees and f
   $`K`$ is 110–130 m/s and the equivalent n of the trees at a depth of 2 m stays at 0.012–0.014 (combined with the n
   of the floor as a root sum of squares; computed for this guide). The understory and shrubs and the effect of the
   landforms such as the open levees may be larger, which cannot be settled without a stand survey.
-- In the mangrove model the prop roots take most of the frontal area, and $`a`$ of the trunks only is part of the
-  resistance.
+- N of the mangrove model is computed from the spacing given in the paper (0.17 m cross-shore and 0.19 m alongshore,
+  staggered; the 43 trees/m² in the text of the paper does not agree with this spacing). The prop roots take most of
+  the frontal area, and $`a`$ of the trunks only is part of the resistance. The
+  [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md) estimates the frontal area of the roots
+  as parabolas and sets $`C_D a`$ of three layers up to 0.076 m, 0.152 m and 0.26 m above the ground to 2.29, 1.55 and
+  0.40 /m ($`C_D = 1`$).
 
 ## 10. Combination with driftwood
 
