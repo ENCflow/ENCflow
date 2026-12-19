@@ -34,7 +34,7 @@ width W (fn_width) inside the cell; the levee is a virtual wall on the
 cell face (crest = landside elevation + bank0 with f_bank_datum = 1), and
 whatever exceeds the crest spills to the landside cell as Honma weir
 overtopping ([hydraulics supplement](hydraulics.md) §1). The section shape σ(h) = (h/D)^m (p_sect_m) sets the
-conveyance ratio at depths below the transition depth D = crest − bed.
+fraction of the water-surface width at depths below the transition depth D = crest − bed.
 (b) Wall edges are every edge (diagonals included) between channel and
 landside cells. A breach site is a pair of an adjacent channel cell
 (ic, jc) and landside cell (il, jl), and it lowers the crest of that one
@@ -76,7 +76,7 @@ Notes when giving the height with a distribution file `fn_bank`:
   `fn_seawall`, which is held by the land-side cells
   ([geographic information chapter](geoinfo.md)).
   The effective crest of each edge never falls below the landside
-  ground or the channel bed (where the crest is lower, the ground itself
+  ground or the channel bed (where the crest is at or below them, the ground itself
   is the wall, so the ground difference is never added to the overflow
   head; this matters on natural banks in V-shaped valleys and when the
   crest is given as an absolute elevation).
@@ -125,7 +125,7 @@ Notes when giving the height with a distribution file `fn_bank`:
 | fn_bank / bank0 | "" / -- | levee height (distribution / uniform value; one or the other. In the distribution, -900 or below means no levee) |
 | f_bank_datum | 1 | datum of the height. 0: bed (after incision), 1: landside cell elevation (recommended), 2: absolute elevation |
 | f_bank_aggr | 0 | aggregation of the crest for datum=1. 0: mean of the adjacent landside cells (noise suppression), 1: minimum (faithful to overtopping onset), 2: maximum (conservative) |
-| f_bank_mode | 0 | hydraulic mode. 0: overtopping only (impermeable up to the crest in both directions), 1: sluice gate (check valve; below the crest passes landside -> channel only, and once the channel level exceeds the crest it overtops like mode 0), 2: forced drainage (for compatibility and experiments; for real-world pumping stations use the pumps of the [structures chapter](structure.md)) |
+| f_bank_mode | 0 | hydraulic mode. 0: overtopping only (impermeable up to the crest in both directions), 1: sluice gate (check valve; while the landside level is at or above the channel level, the edge is computed as ordinary flow without a levee, at any level relative to the crest, and passes landside -> channel only; while the channel level is higher, the edge is impermeable up to the crest and the excess overtops as a channel -> landside weir), 2: forced drainage (for compatibility and experiments; for real-world pumping stations use the pumps of the [structures chapter](structure.md)) |
 | bank_cw | 0.35 (Honma) | free-overflow coefficient C of the levee overflow. The submerged-overflow coefficient becomes C × 0.91/0.35 (continuous at the switch). (0, 1]. When omitted, the Honma formula stays and the discharge is bit-identical to before. It applies only to the levees of the channel; coastal seawalls and paddy bunds keep the Honma formula |
 | f_bank_opening | 1 | opening correction that reallocates the passage width of openings blocked by levee walls to the open channel-channel edges of the same cross-section (corrects the under-conveyance of one-cell channels regardless of orientation; 0 is for comparison with the old behavior; [the explanation](channel_models.md) §1) |
 
@@ -198,10 +198,15 @@ the channel is in [the next section](#making-the-channel-mask-and-width-coarse-g
   still activates the levee (with the default f_bank_datum = 1 /
   f_bank_aggr = 0 the crest is the mean of the adjacent landside cells, so
   edges toward lower landside cells get a wall). Omit bank0 for no levee.
-- Cells whose width is at or above the cell size are automatically
-  treated as a resolved channel (incision + wall), and **the width value
-  itself does not affect the results**; paint reaches you want treated as
-  resolved with a single large value (e.g. 9999).
+- Cells whose width is at least twice the cell size give **the same
+  results whatever the width value**, and are treated almost like a
+  resolved channel (incision; walls only where a levee is specified). The
+  upstream and downstream end cells of a channel hold half the channel
+  length, so their area fraction reaches 1 only at twice the cell size.
+  Paint reaches you want treated as resolved with a single large value
+  (e.g. 9999). They still differ from a resolved channel without a width
+  in how the outlet at an open edge boundary is set and in that they
+  cannot be part of a dam capture zone ([the explanation](channel_models.md) §2).
 - **Applicability**: use it at resolutions where the real channel runs
   more smoothly than the raster. Applying it to a small river that
   meanders within one cell underestimates the channel length and makes
@@ -265,7 +270,7 @@ the floodplain back, at the price of a thinner channel (oblique rivers; section 
 |---|---:|---|---:|
 | 5 % (recommended) | −0.9 | 0.95 / 0.99 / 0.99 / 0.99 | −1.0 to −0.1 cm |
 | 15 % | −0.6 to −0.8 | 0.95 / 1.00 / 1.00 / 1.00 | −1.7 to −0.8 cm |
-| 30 % | −0.35 to −0.45 | 0.89 / 0.96 / 0.97 / 0.98 | −1.7 to +0.2 cm |
+| 30 % | −0.35 to −0.43 | 0.89 / 0.96 / 0.97 / 0.98 | −1.7 to +0.2 cm |
 | 50 % or more resolved (simple method) | about 0 | 0.66 / 0.81 / 0.86 / 0.95 | +1.7 to +7.5 cm |
 
 The conveyance is the median; the bends are the difference from the fine grid.
@@ -347,17 +352,21 @@ channel.
   p_sect_m = 0.5                ! shape exponent of the section (default 0 = rectangular)
 ```
 
-A one-parameter cross-section shape with the conveyance ratio
-sigma(h) = (h/D)^m; m = 0 is the rectangle, 0.5 roughly parabolic and 1
-roughly triangular. The transition depth D is not specified directly: on
+A one-parameter cross-section shape with the fraction of the
+water-surface width at depth h, sigma(h) = (h/D)^m; m = 0 is the
+rectangle, 0.5 roughly parabolic and 1 roughly triangular. Sigma does not
+narrow the conveyance width; it acts as a cross-sectional area (width ×
+rectangle-equivalent depth v_h) in the flux and the storage. The transition depth D is not specified directly: on
 cells with an active levee it is "crest − bed" (about bank0 + depth_rw),
 and on cells without a levee the incision depth depth_rw is D itself (with
 neither, p_sect_m > 0 is an error). At h ≥ D it degenerates to the
 rectangle. The channel width (fn_width) is not required; on cells without
 a width, sigma is applied to a section of the full cell width. Enabling
-sigma alone, without width data, is the simplest configuration, and
-inaccurate widths do not break the model badly (equations, the tracking of
-D on a moving bed and the interpretation of inaccurate widths are in
+sigma alone, without width data, is the simplest configuration. If the
+width differs from the real one, the sigma shape absorbs part of the
+difference at low water, but at high water (h ≥ D) the channel flows and
+stores as a rectangle of the given width (equations, the tracking of D on
+a moving bed and how inaccurate widths act are in
 [the explanation](channel_models.md) §3).
 
 Combined with infiltration and seepage of [groundwater](gwflow.md), the
@@ -373,7 +382,7 @@ exchange with the conduit layer is an approximation linearized with the
 water-surface width at the current depth (water is conserved;
 [explanation](channel_models.md) §3).
 
-**Outputs for this section**: the section shape shows in the relation between the channel stage E = Z + H and the transect Q (rating curve). H is the storage depth, not the rectangular-equivalent depth ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the section shape shows in the relation between the channel stage E = Z + H and the transect Q (rating curve). On section-shape cells H is the depth that gives the water level, and the water volume is set by the rectangle-equivalent depth v_h ([Output and monitoring](#output-and-monitoring)).
 
 ## Breach (&list_channel_breach)
 
@@ -451,7 +460,8 @@ table values reach by reach in GIS preprocessing is the way the policy
 "conversions belong to preprocessing" intends.
 
 **Guide for the cross-section shape sigma (p_sect_m)** - sets the
-conveyance ratio sigma = (h/D)^m at depths below the transition depth D.
+fraction of the water-surface width sigma = (h/D)^m at depths below the
+transition depth D.
 The larger m, the higher the low-water level and the slower the
 recession. D is not a value you specify directly: on cells with an
 active levee it is "crest - bed" (about bank0 + depth_rw), and on cells
@@ -465,7 +475,7 @@ and bank0 (this chapter) that realizes that D.
 | Large compound-section river (low-water channel + floodplain) | 0.3-0.5 | With levees: bank0 + depth_rw of 3-8 m (e.g. bank0 3 + depth_rw 3) | Larger when the low-water channel is narrow relative to the full width |
 | Single-section natural channel (gentle sand/gravel bed) | 0.5 | No levee: depth_rw 1-3 m is D itself | Parabolic. Works in the simplest configuration without width data |
 | V-shaped mountain stream, steep gorge | 0.7-1 | No levee: depth_rw 0.5-1 m is D itself | Triangular. Combine with fn_width to narrow the thalweg |
-| Calibrating low-water levels to observations | sweep 0.3-1 | unchanged | If the base-flow level is too high, raise m (smaller sigma raises the level for the same discharge) |
+| Calibrating low-water levels to observations | sweep 0.3-1 | unchanged | If the computed base-flow level is below the observations, raise m; if it is too high, lower m (raising m makes sigma smaller and raises the level for the same discharge) |
 
 ## Output and monitoring
 
@@ -475,8 +485,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 | File | How | Contents |
 |---|---|---|
-| H0001... / E0001... | f_out_h / f_out_e | on channel cells H is the depth within the channel width (pore-area basis); inundation of the protected land is the H on the far side of the levee |
-| Q0001... / Qd0001... | f_out_qq / f_out_qd | unit-width discharge and direction; within the width on width cells |
+| H0001... / E0001... | f_out_h / f_out_e | on channel cells H is the depth within the channel width (pore-area basis; on section-shape cells, the depth that gives the water level); inundation of the protected land is the H on the far side of the levee |
+| Q0001... / Qd0001... | f_out_qq / f_out_qd | unit-width discharge and direction; on width cells Q (and its components m, n) is the channel discharge spread over the cell width, and only the velocities V, u, v are in-channel values |
 | Z0001... / Sd0001... | f_out_z / automatic | on width cells the elevation and soil thickness of the channel bed; bed-change volume = ΔZ × f_w × A |
 | A0000 | automatic (with a channel width or fn_gv) | effective area factor gv × f_w, the factor that converts H and the like to cell averages, volumes and wet area ([Input and output formats](io.md#how-state-variables-are-written)) |
 | X0000 | always | domain mask; the channel mask fn_rw is not written (check the input) |
@@ -508,18 +518,24 @@ written as fields.
 - Overtopping / breach check: the difference of transect Q upstream and
   downstream in the channel = discharge into the protected land = the Q
   of the landward transect.
-- H on width cells is the storage depth, not the rectangular-equivalent
-  depth of the σ section (derived quantities such as concentration are
-  converted inside the model). Read river stages as E = Z + H. For
-  cell-average depth, volume or wet area multiply by A0000 (H × A0000,
-  H × A0000 × A, Σ A0000 × A).
+- Read river stages on channel cells as E = Z + H. On width cells H is
+  the depth inside the channel; for cell-average depth, volume or wet area
+  multiply by A0000 (H × A0000, H × A0000 × A, Σ A0000 × A).
+- On section-shape cells H is the depth that gives the water level, and
+  the water volume is set by the rectangle-equivalent depth v_h. The cell
+  volume is v_h × A0000 × A; H × A0000 × A overstates it by a factor of
+  (m+1)(D/H)^m while the depth is below D (derived quantities such as
+  concentration are converted to v_h inside the model).
+- On width cells Q, m and n are the channel discharge spread over the cell
+  width, and V, u and v are the velocities inside the channel. Q ≈ H × V
+  does not hold on width or section-shape cells.
 - On channel cells narrower than the cell, run statistics such as H9999
   are also in-channel values painted over the whole cell; separate them
   with the channel mask for inundation hazard maps.
 
 ## Tests and examples
 
-- [test/bendloss](../../../test/bendloss/en/README.md): straight, bent and diagonal channels, subgrid width and opening correction, assessed against Manning uniform flow or a straight-channel comparison.
+- [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [examples/coarse_channel](../../../examples/coarse_channel/en/README.md): ways of making the channel mask and channel width that represent a river on a coarse grid, compared over river width, direction to the grid, bends, connectivity of the channel mask and water beside the channel (the basis of [making the channel mask and width](#making-the-channel-mask-and-width-coarse-grids)).
 - Supplement 1 of [examples/confluence_backwater](../../../examples/confluence_backwater/en/README.md): backwater flooding at a confluence computed on a coarse grid (Δx = 100 m), with three ways of making the channel mask (simple, covered fraction as is, corrected) compared with the fine grid.

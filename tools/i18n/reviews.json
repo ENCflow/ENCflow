@@ -194,18 +194,18 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "40e2c55ac4d0e4de69e7d6561c0bc9d85f0413b4d475f1d568364db9fda9406a",
-      "target_sha256": "9a4bdc40eb791b949bc650d526da4541dea4f9efb394f3deae8e958a55eb43fd",
-      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
+      "source_sha256": "93017b24ecf2c7f688648018d5194dcff998d9fbc58add69bfd858c28f37fb89",
+      "target_sha256": "428a0e465e56d161e04c1b6a4fa6f598011826b9211b9637033c86efa9bb1ece",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "e6f201caec994a11ad34af5c6ecb53977c51210b024c96fae2add3a554e5d998",
-      "target_sha256": "7218a34165a42c38844885132f4f84e4a3ab46ea3e05608e8907a510f3ddeb7d",
-      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
+      "source_sha256": "fe78075c3f04e9cc86bc453c32642fde5684603cec95f6342600af6ab5671cd0",
+      "target_sha256": "b9149b601075416aa05ef03e4d3927104a9ef0460f44fb83fd90a7c04c5ad178",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "9c7450571dc922249b3fc030a28759208668d3112d986d34878d55958f84e2d3",
-      "target_sha256": "3deccb2b44a900df1bf7e6b614a0078895ded3289283444f1ec72b569411b7dd",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
+      "source_sha256": "2887888d6b82b9f28d31582bab820f5a412e2c349ee4da32d0aac3a750baaea9",
+      "target_sha256": "8d15560494393bd75f01bcf1de55c2f6c1ff38ae4a9a7e6e664ca36f89924511",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -482,9 +482,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "87d580e4ff646f91fa3e5d06cf0a7adfacb0706fabe782cd43ac66db70e88ebc",
-      "target_sha256": "0a022490c352b537e6c0e0aa8d775070cc8aaafe52b38f7add3025233b2bd1f0",
-      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
+      "source_sha256": "feb52e004949634c85f03aa91e2176efcf6786e257f48ada3ce1c146acb5ea2c",
+      "target_sha256": "fa00acd9e191f1087296725452f25325a17485bc2cb748527ea4458989155b6c",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -716,9 +716,9 @@
     {
       "source": "examples/List_samples/list_channel.txt",
       "target": "examples/List_samples/en/list_channel.txt",
-      "source_sha256": "324d6560752ff043d205cb15e1153c031ea475e0678a4ba84ac511fed903d5ef",
-      "target_sha256": "d968edd6a6b80ab9b6abf608933fea99ab121fb9398f6a84e7e8ccbfb583e87f",
-      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
+      "source_sha256": "7d8b5e60bab4ad89f131123065f74da94fa7d166b3900e359895886477a025cd",
+      "target_sha256": "8a9c95796aaa073a48be1a64327d1d8179e9f61b27cb47724348bfecf1f34964",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },

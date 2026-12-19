@@ -46,7 +46,10 @@
   bank0 = 1.0                   ! single fixed levee height (-900 or below =
                                 !   treated as unspecified. A wall exists only
                                 !   on edges where the crest is above both the
-                                !   bed and the landside ground; 0 = no levee)
+                                !   bed and the landside ground. 0 still turns
+                                !   the levee on: with the default datum, edges
+                                !   toward landside cells lower than the mean
+                                !   get a wall. For no levee, omit bank0)
 
   f_bank_datum = 1              ! datum of the levee height
                                 !   0: river bed (z after incision)

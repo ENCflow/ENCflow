@@ -464,7 +464,7 @@ The following computations support this view.
    in the same configurations.
 5. **Levees, breaches and channel widths given finer than the grid.** With
    the diagonal linkage of breaches (`f_br_diag = 1`), the discharge through
-   breaches 3 to 5 cells wide is 0.98 to 1.03 times that of a computation
+   breaches 3 to 5 cells wide is 0.97 to 1.07 times that of a computation
    with the levee resolved in the DEM ([channel models page](channel_models.md)
    §4). The subgrid channel width reduces to the resolved channel when the
    width equals the cell width (peak difference within 0.05 % on the 50 m
@@ -602,7 +602,7 @@ conveyance.
 | Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |
 | A flow (snow avalanche, debris avalanche and the like) advancing in a V-shaped gully resolved with a flow 8 cells wide or more, when the dependence of the head shape on the direction of the valley is to be reduced | `f_opening_dynamic = 0` | "thin flows advancing in a V-shaped valley resolved by the grid" in §7. Keep the default in valleys with a flat floor and in valleys where the flow is a few cells wide or less ("do not use 0 in a valley with a flat floor and steep walls" in §7) |
 | Comparison with a 4-neighbour grid | `p_diagratio = 0` | closes the diagonal exchange (example chichibu_flood) |
-| Breaches 3 cells wide or more | the default (`f_br_diag = 1`) | 0.98 to 1.03 times the discharge of a resolved levee ([channel models page](channel_models.md) §4) |
+| Breaches 3 cells wide or more | the default (`f_br_diag = 1`) | 0.97 to 1.07 times the discharge of a resolved levee ([channel models page](channel_models.md) §4) |
 | Channels narrower than a cell | `fn_width` (the wall-free width mode if there is no levee) + the default reassignment | the double correction between width cells and slopes is avoided automatically |
 
 ### 8.2 Estimating whether it matters in your case
