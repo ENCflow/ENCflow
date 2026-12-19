@@ -194,20 +194,20 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "4d78a8f7023e1ed115ccff4e3e24f2fa1670dd1fad39b0106f04ce481faa6e8b",
-      "target_sha256": "5cfe68acefc36478f3eb18d77539844e6686676de35aa4759a36f0ac1eda5c17",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "40e2c55ac4d0e4de69e7d6561c0bc9d85f0413b4d475f1d568364db9fda9406a",
+      "target_sha256": "9a4bdc40eb791b949bc650d526da4541dea4f9efb394f3deae8e958a55eb43fd",
+      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "cb3f6cf5d77be0939db49fb14838f463188d4a66b3cb6c7dfb8c847be6bf1fdc",
-      "target_sha256": "d4b5c95cc25868d967b1d93c3d7a89bf92f8950c4658f2a741c2d1fa6027de65",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e6f201caec994a11ad34af5c6ecb53977c51210b024c96fae2add3a554e5d998",
+      "target_sha256": "7218a34165a42c38844885132f4f84e4a3ab46ea3e05608e8907a510f3ddeb7d",
+      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "622bdb8d5674048d956d9726fce130238404d9d29facb992980a9d0b4fe148f4",
-      "target_sha256": "47c19d6094b6620c6b3f52e183eeb32643cfb41f8b416cebe1cbf042c8613811",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "87d580e4ff646f91fa3e5d06cf0a7adfacb0706fabe782cd43ac66db70e88ebc",
+      "target_sha256": "0a022490c352b537e6c0e0aa8d775070cc8aaafe52b38f7add3025233b2bd1f0",
+      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -716,11 +716,11 @@
     {
       "source": "examples/List_samples/list_channel.txt",
       "target": "examples/List_samples/en/list_channel.txt",
-      "source_sha256": "d308de37fc29712f5a38185613d4e41cd0d389c4e7288556db0c13e6df94f1d9",
-      "target_sha256": "57102c56aa9cb91f0e8e7497ea81415b3e3ec8af8527782aa7e8f6706b760b50",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "324d6560752ff043d205cb15e1153c031ea475e0678a4ba84ac511fed903d5ef",
+      "target_sha256": "d968edd6a6b80ab9b6abf608933fea99ab121fb9398f6a84e7e8ccbfb583e87f",
+      "reviewer": "Claude (Claude Code session; only the default of f_br_diag changed from 0 to 1: the default value, the sample comments, the recommendation wording, a parameter row and a results-change row; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/List_samples/list_driftwood.txt",

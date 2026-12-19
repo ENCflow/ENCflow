@@ -38,7 +38,7 @@ conveyance ratio at depths below the transition depth D = crest − bed.
 (b) Wall edges are every edge (diagonals included) between channel and
 landside cells. A breach site is a pair of an adjacent channel cell
 (ic, jc) and landside cell (il, jl), and it lowers the crest of that one
-normal edge. With f_br_diag = 1 the four diagonal edges touching the site
+normal edge. By default (f_br_diag = 1) the four diagonal edges touching the site
 (dotted in the figure: two from the site's channel cell to the neighbours
 of the landside cell, two from the neighbours of the channel cell to the
 landside cell) drop to the same effective crest, so the passage width per
@@ -382,7 +382,7 @@ a failure (levees must be enabled).
 
 ```
 &list_channel_breach
-  f_br_diag = 1                     ! also lower the diagonal edges touching the sites (recommended)
+  f_br_diag = 1                     ! also lower the diagonal edges touching the sites (default)
   br_cell(:,1) = 120, 45, 120, 44   ! site 1: channel cell ic,jc and landside cell il,jl
   br_series(:,1,1) = 0.0,  1.0      ! (time min, remaining crest fraction 0-1)
   br_series(:,2,1) = 60.0, 1.0      !   no breach until 60 min
@@ -395,7 +395,7 @@ a failure (levees must be enabled).
 |---|---|---|
 | br_cell(:,n) | (required) | channel cell (ic, jc) and landside cell (il, jl) of site n, adjacent within the 8 neighbours |
 | br_series(:,k,n) | (required) | (time min, remaining crest fraction 0–1) of site n; linear interpolation, end values held |
-| f_br_diag | 0 | 1 also lowers, to the same effective crest, the diagonal edges touching the channel cell or landside cell of a normal site (including the diagonals leading outward at both ends of the opening). 0 lowers only the site edges (previous behaviour) |
+| f_br_diag | 1 | 1 also lowers, to the same effective crest, the diagonal edges touching the channel cell or landside cell of a normal site (including the diagonals leading outward at both ends of the opening). 0 lowers only the site edges |
 
 - A site is "a pair of adjacent channel and landside cells", and the
   crest of that single boundary edge varies as effective crest =
@@ -405,16 +405,17 @@ a failure (levees must be enabled).
   coordinates are **1-based** (beware the 0-based numbering of GIS;
   [coordinates chapter](coordinates.md)).
 - A failure spanning several cells is specified as multiple sites (the
-  breach width is per edge). **f_br_diag = 1 is recommended.** With the
-  previous behaviour (f_br_diag = 0) the diagonal links between
-  neighbouring sites stay walls, so one site passes only about 0.4 dx of
-  effective passage width (the passage-width share of a normal edge), 0.4 times
-  the discharge of a resolved levee (a levee present as DEM elevation;
-  [prescribed bed motion](bedmotion.md) §5). With f_br_diag = 1 the
-  diagonal edges touching the sites open as well, and a breach 3–5 cells
-  wide gives nearly the same discharge as the resolved levee (1.6 times
-  for one cell, 1.2 for two; measured with 10 m cells and 1.5–1.7 m of
-  head in the supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md)).
+  breach width is per edge). With the default f_br_diag = 1 the diagonal
+  edges touching the sites open as well, and a breach 3–5 cells wide gives
+  nearly the same discharge as a resolved levee (a levee present as DEM
+  elevation; [prescribed bed motion](bedmotion.md) §5): 1.6 times for one
+  cell, 1.2 for two (measured with 10 m cells and 1.5–1.7 m of head in the
+  supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md)).
+  With f_br_diag = 0, which lowers only the site edges, the diagonal links
+  between neighbouring sites stay walls, so one site passes only about
+  0.4 dx of effective passage width (the passage-width share of a normal
+  edge), 0.4 times the discharge of the resolved levee (the default of
+  earlier versions; [changes that altered results](channel_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)).
 - **When the levee is present as elevation in the DEM (a resolved levee)**
   there is no virtual wall and this breach cannot be used. Use the
   procedure of [prescribed bed motion](bedmotion.md) §5, which lowers the

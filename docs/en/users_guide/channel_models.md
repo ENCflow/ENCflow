@@ -286,7 +286,7 @@ with $`z_l`$ the landside ground elevation. A failure spanning several
 cells is specified as several sites; the breach width is per edge. Flow
 through a wall edge follows the Honma weir formula.
 
-**Coupling of the diagonal edges (f_br_diag).** With f_br_diag = 0 the
+**Coupling of the diagonal edges (f_br_diag; default 1).** With f_br_diag = 0 the
 edges that are not sites (the diagonal links included) remain walls. The
 passage-width share of a normal edge is $`1 - p_{\mathrm{diag}} = 0.414`$,
 and the measured discharge is 0.40–0.45 times that of the resolved levee (table below). With f_br_diag = 1 a
@@ -333,6 +333,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_bank_opening | 1 | opening correction | **verification case** one-cell straight and diagonal channels follow Manning uniform flow in [test/bendloss](../../../test/bendloss/en/README.md) (§1) |
 | p_sect_m | 0 | shape exponent of the section | **compatibility** rectangle by default; the recommended 0.3–1 is empirical (table in the chapter) |
 | f_channel_advection | 1 | advection term on edges involving channel cells (levee required; 0 in the wall-less width mode stops) | **method** normal by default; 0 is for stabilisation under strong width heterogeneity |
+| f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the passage width per breached cell one cell width (normal 0.414 + diagonals 2 × 0.293); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
 | rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59] and the Japanese river technical standards give similar ranges) |
 
 **Where to look when revising the defaults**
@@ -365,6 +366,7 @@ that concern channels (`f_advection_lateral` and others) are in the table of §9
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-19 | The default of the coupling of the diagonal edges of a breach, `f_br_diag`, changed from 0 to 1 (§4) | Runs that use breaches (`&list_channel_breach`) without writing `f_br_diag`. Before, only the site edges dropped and the diagonal edges between neighbouring sites and at both ends of the opening stayed walls, so the discharge through the breach was 0.37–0.44 times that of a resolved levee (breaches 1–5 cells wide in the supplement of examples/levee_breach; now 0.97–1.07 times for 3–5 cells and 1.58 times for one cell) | `f_br_diag = 0` | §184 |
 | 2026-11-24 | In MPI parallel runs, the cap on the overflow of deeply submerged levees (§1) reads the effective area factor of the neighbouring cell across a band boundary at its value in the current step | Runs that combine levees with a channel width, a section shape or porosity changed by building collapse, run with MPI on 2 or more processes. Before, levee edges at a band boundary read stale values and the results did not match the serial run (with 2 and 4 processes in test/bankhalo, water levels differed by up to 1×10⁻⁴ m and velocities by up to 0.058 m/s). Serial results do not change | | §128 |
 | 2026-11-04 | In cells with a section shape σ, the water exchanged with processes outside the shallow-water flow (infiltration and seepage of groundwater, the conduit layer, pore water of landform change, melt water of snow and glaciers, etc.) is handled as volume (§3) | Runs that combine a section shape with groundwater, the conduit layer, landform change, snowmelt and the like. Before, seepage and melt raised the surface volume by only $`\sigma(h)`$ times the water and the rest was lost, and infiltration handed the ground $`1/(m+1)`$ of the volume removed | | §26.2 |
 | 2026-11-03 | In channel-width cells, water moved from the subsurface to the surface is converted to depth on the plane of the channel (1/wfrac times; [subgrid channel width in the chapter](channel.md#subgrid-channel-width)) | Runs that combine a channel width with groundwater, the fresh/salt two-layer model, landform change or the conduit layer. Before, the volume released to the surface shrank to wfrac times and the rest was lost, and the concentration of spring water looked 1/wfrac times higher (in the closed valley of test/gwwidth, the total water after the rain went from 50.8 mm to 22.1 mm in 6 hours) | | §26.1 |
