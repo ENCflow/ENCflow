@@ -3,7 +3,7 @@
 [English](en/README.md)
 
 降雨遮断(`fn_intercept`)の固定遮断率・初期損失と、蒸発散(`fn_evap`)の一定蒸発散について、物性値を省いた最小入力と、
-同じ値を書いた入力を回し、保存状態(save)の全ファイルと Log.txt がバイト一致すること、既定値を採用した印 "(default)" の
+同じ値を書いた入力を回し、保存状態(save)と出力(result)の全ファイルがバイト一致すること、既定値を採用した印 "(default)" の
 表示が期待どおり 3 行出ることを確かめる検定です。設定と最小入力は[降雨・気象](../../docs/users_guide/forcing.md#降雨遮断list_intercept)の章、
 式と既定値の根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §1・§5 にあります。
 
@@ -72,7 +72,7 @@ x & (\text{それ以外}:\ \text{明示。値だけを表示})
 暖候期の基準蒸発散の下寄り[^allen98]です。
 
 **同値の筋道。** 既定値が `param_<構成>x.txt` に書いた値と同じ 2 進の値なら、2 本の run は同じ浮動小数点の演算を同じ順に
-行うので、save の全ファイルと Log.txt がバイト一致します。下の式のとおり、3 つの既定値はどれも地表の水深と貯留 S に
+行うので、save と result の全ファイルがバイト一致します。下の式のとおり、3 つの既定値はどれも地表の水深と貯留 S に
 直接効くので、既定値がずれれば Log.txt の S と save の水深が違います。表示の行数は、既定値を採用した値の数(3 構成で 3)を
 確かめます。
 
@@ -129,14 +129,15 @@ V_{\mathrm{ev}}(t) \le E\,A\,t \quad (\text{等号は全セルが}\ h > 0\ \text
 **Run.sh が判定するもの。** `Run.sh` は reference を使いません(既定値を明示した run が対照)。構成 X = e, f, g ごとに
 項目 1 を、全体で項目 2 を判定し、どちらかが外れると FAIL です。
 
-**1. save と Log.txt のバイト一致**(構成ごと)。$`N_{\mathrm{diff}}`$ は違うバイトの数です。save/ は `diff -r` で全ファイル
+**1. save と result のバイト一致**(構成ごと)。$`N_{\mathrm{diff}}`$ は違うバイトの数です。save/ は `diff -r` で全ファイル
 (ファイルの組も)を比べ、`save_info.txt` の 1 行目(`! ENCflow restart save` で始まる保存の日時)だけを除きます。
-Log.txt は `cmp` で比べます。
+result/ も `diff -r` で全ファイル(Log.txt・H・X・Z・FILENUMBER.csv、構成 g の evap.csv)を比べ、run が写した入力の
+`param_*.txt`(名前が違う)だけを除きます。
 
 ```math
 N_{\mathrm{diff}}\left(\texttt{save\_X},\ \texttt{save\_Xx}\right) = 0,
 \qquad
-N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Xx/Log.txt}\right) = 0
+N_{\mathrm{diff}}\left(\texttt{result\_X},\ \texttt{result\_Xx}\right) = 0
 ```
 
 **2. 既定値の表示の行数**(全体)。6 本の run の画面の記録 `Screen.log` で "(default)" を含む行を数えます。期待の 3 は
@@ -149,7 +150,7 @@ N_{\texttt{(default)}} = 3
 **手で回す確認(Run.sh に入れていない計算)。** 結果のファイルから次を計算します。合否には入れず、値は結果の節にあります。
 図 2 は `Fig.py` が同じ量を描きます。(a) 構成 e・f の Log.txt の S(300・600・900 s)と、理論の $`S_e`$・$`S_f`$ の差。
 (b) 構成 g の $`h_0 - S`$ と evap.csv の $`V_{\mathrm{ev}}/A`$ の差、$`V_{\mathrm{ev}}/A`$ と $`Et`$ の比。(c) 構成 g の 2 本の
-evap.csv の一致(`Run.sh` は evap.csv を比べない)。(d) "(default)" の行の構成ごとの内訳と、表示の値と明示値の照合(図 2 (d))。
+evap.csv の一致(項目 1 も result の全ファイルとして判定する)。(d) "(default)" の行の構成ごとの内訳と、表示の値と明示値の照合(図 2 (d))。
 
 ## 結果
 
@@ -165,17 +166,17 @@ $`Et`$(破線)。差し込みは、1 分ごとの蒸発の速さを、蒸発し�
 
 | 構成 | "(default)" の行 | 比べたファイル | 一致 | 900 s の S (m) | 理論 (m) |
 |---|---|---|---|---|---|
-| e | `intercept: ic_alpha = 0.1500 (default)` | state.dat・swflow_enc.dat・save_info.txt・Log.txt | 一致 | 0.00765000000000 | 0.00765 |
-| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | e と同じ + intercept_initloss.dat | 一致 | 0.00750000000000 | 0.00750 |
-| g | `evap: evap0 = 3.0000 mm/day (default)` | e と同じ | 一致 | 0.04996925012793 | 0.04996875(全セルが濡れているとき) |
+| e | `intercept: ic_alpha = 0.1500 (default)` | save の state.dat・swflow_enc.dat・save_info.txt と result の全ファイル | 一致 | 0.00765000000000 | 0.00765 |
+| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | e と同じ + save の intercept_initloss.dat | 一致 | 0.00750000000000 | 0.00750 |
+| g | `evap: evap0 = 3.0000 mm/day (default)` | e と同じ(result に evap.csv も) | 一致 | 0.04996925012793 | 0.04996875(全セルが濡れているとき) |
 | 計 | 3 行(期待 3) | | 合格 | | |
 
-- 3 構成とも save の全ファイル(3〜4 個)と Log.txt がバイト一致し、"(default)" の行は最小入力の run で 1 行ずつ、明示の
+- 3 構成とも save の全ファイル(3〜4 個)と result の全ファイルがバイト一致し、"(default)" の行は最小入力の run で 1 行ずつ、明示の
   run で 0 行、合計 3 行です。明示の run も同じ値を "(default)" なしで表示します(図 2 (d))。
 - 手で回す確認 (a): 構成 e・f の S は、300・600・900 s のすべてで理論と Log の 14 桁まで一致します(差は最大 2e−18 m)。
   構成 f は 150 s で樹冠が満杯になり、以後の S の増え方は雨の強さ $`R`$ そのものです(図 2 (a))。
 - 手で回す確認 (b)・(c): 構成 g の S は、evap.csv の累積蒸発量と $`h_0 - S = V_{\mathrm{ev}}/A`$ で釣り合います(差は最大
-  4.3e−13 m で、evap.csv の 8 桁の丸めの範囲)。`Run.sh` は evap.csv を比べませんが、2 本の evap.csv も同じです(図 2 (b))。
+  4.3e−13 m で、evap.csv の 8 桁の丸めの範囲)。2 本の evap.csv も同じです(項目 1。図 2 (b))。
 - 都合の悪い点: 構成 g の蒸発の速さは、300〜360 s のあいだに 800 セル分から 780 セル分に落ち、以後そのままです
   (図 2 (b) の差し込み)。地表水の蒸発は $`h > 0`$ のセルからだけ引くので、水が抜けて $`h = 0`$ になったセル(20 セル分)は
   蒸発しません。900 s には、池(列 35〜40。水面の標高 0.5805 m)のすぐ上の列 33〜34 の 40 セルが出力の桁で 0 です

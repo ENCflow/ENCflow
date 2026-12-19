@@ -218,7 +218,8 @@ $`O_{sea} > 0`$, and
 ```
 
 Land is every cell except the sea column; $`h`$ and $`h_{ss}`$ are H and Hss of distribution $`N`$ (600 s, 1800 s); $`t_N`$
-is the ledger row nearest to 600 N s.
+is the ledger row at the time of distribution $`N`$ ($`N`$ × `dt_file` = 600 N s). The check fails if there is no row at that
+time.
 
 **3. Evaporation (evap).** In the row at $`T`$ = 7200 s,
 

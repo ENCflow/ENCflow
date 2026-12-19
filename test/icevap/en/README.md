@@ -6,7 +6,7 @@
 
 For the fixed interception ratio and the initial loss of rainfall interception (`fn_intercept`) and for the constant
 evapotranspiration of `fn_evap`, this check runs a minimal input that omits the physical parameters and an input that
-writes the same values, and confirms that every file of the saved state (save) and Log.txt are byte-identical and that
+writes the same values, and confirms that every file of the saved state (save) and of the output (result) is byte-identical and that
 the marker "(default)" of an adopted default is displayed on 3 lines as expected. The settings and the minimal input are in
 the [rainfall and meteorology](../../../docs/en/users_guide/forcing.md#rainfall-interception-list_intercept) chapter, and the
 equations and the basis of the defaults are in §1 and §5 of the
@@ -82,7 +82,7 @@ also about the customary depression storage of urban areas[^rossman15]), and $`E
 reference evapotranspiration in the warm season of a humid temperate climate[^allen98].
 
 **Why the runs are identical.** If a default has the same binary value as the value written in `param_<config>x.txt`, the
-two runs perform the same floating-point operations in the same order, so every file of save and Log.txt are
+two runs perform the same floating-point operations in the same order, so every file of save and result is
 byte-identical. As the equations below show, each of the 3 defaults acts directly on the surface depth and the storage S,
 so a shifted default changes S in Log.txt and the depths in save. The number of displayed lines checks the number of values
 adopted from the defaults (3 for the 3 configurations).
@@ -144,14 +144,16 @@ V_{\mathrm{ev}}(t) \le E\,A\,t \quad (\text{equality while every cell has}\ h > 
 **What Run.sh judges.** `Run.sh` does not use a reference (the run with the explicit defaults is the control). It
 judges item 1 for each configuration X = e, f, g and item 2 for the whole run, and FAILs if either is not met.
 
-**1. Byte identity of save and Log.txt** (per configuration). $`N_{\mathrm{diff}}`$ is the number of differing bytes. save/ is
+**1. Byte identity of save and result** (per configuration). $`N_{\mathrm{diff}}`$ is the number of differing bytes. save/ is
 compared over all files (including the set of files) with `diff -r`, excluding only the first line of `save_info.txt` (the
-time of saving, beginning with `! ENCflow restart save`). Log.txt is compared with `cmp`.
+time of saving, beginning with `! ENCflow restart save`). result/ is also compared over all files with `diff -r` (Log.txt,
+H, X, Z, FILENUMBER.csv, and evap.csv of configuration g), excluding only the copied input `param_*.txt` (its name
+differs).
 
 ```math
 N_{\mathrm{diff}}\left(\texttt{save\_X},\ \texttt{save\_Xx}\right) = 0,
 \qquad
-N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Xx/Log.txt}\right) = 0
+N_{\mathrm{diff}}\left(\texttt{result\_X},\ \texttt{result\_Xx}\right) = 0
 ```
 
 **2. Number of displayed defaults** (whole run). The lines containing "(default)" are counted in `Screen.log`, the screen
@@ -166,8 +168,8 @@ N_{\texttt{(default)}} = 3
 count toward pass or fail, and the values are in the Results section. `Fig.py` draws the same quantities in Figure 2.
 (a) The difference between S in Log.txt of configurations e and f (300, 600 and 900 s) and the theoretical $`S_e`$, $`S_f`$.
 (b) For configuration g, the difference between $`h_0 - S`$ and $`V_{\mathrm{ev}}/A`$ from evap.csv, and the ratio of
-$`V_{\mathrm{ev}}/A`$ to $`Et`$. (c) The identity of the two evap.csv files of configuration g (`Run.sh` does not compare
-evap.csv). (d) The breakdown of the "(default)" lines by configuration, and the check of the displayed values against the
+$`V_{\mathrm{ev}}/A`$ to $`Et`$. (c) The identity of the two evap.csv files of configuration g (item 1 also judges it as a
+file of result). (d) The breakdown of the "(default)" lines by configuration, and the check of the displayed values against the
 explicit values (Figure 2 (d)).
 
 ## Results
@@ -187,20 +189,20 @@ part of the pass criteria.
 
 | Configuration | "(default)" line | Files compared | Identical | S at 900 s (m) | Theory (m) |
 |---|---|---|---|---|---|
-| e | `intercept: ic_alpha = 0.1500 (default)` | state.dat, swflow_enc.dat, save_info.txt, Log.txt | Identical | 0.00765000000000 | 0.00765 |
-| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | Same as e + intercept_initloss.dat | Identical | 0.00750000000000 | 0.00750 |
-| g | `evap: evap0 = 3.0000 mm/day (default)` | Same as e | Identical | 0.04996925012793 | 0.04996875 (with every cell wet) |
+| e | `intercept: ic_alpha = 0.1500 (default)` | state.dat, swflow_enc.dat, save_info.txt of save and every file of result | Identical | 0.00765000000000 | 0.00765 |
+| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | Same as e + intercept_initloss.dat of save | Identical | 0.00750000000000 | 0.00750 |
+| g | `evap: evap0 = 3.0000 mm/day (default)` | Same as e (evap.csv too in result) | Identical | 0.04996925012793 | 0.04996875 (with every cell wet) |
 | Total | 3 lines (expected 3) | | Pass | | |
 
-- In all 3 configurations every file of save (3–4 files) and Log.txt are byte-identical, and the "(default)" lines are 1 per
+- In all 3 configurations every file of save (3–4 files) and every file of result are byte-identical, and the "(default)" lines are 1 per
   minimal-input run and 0 in the explicit runs, 3 lines in total. The explicit runs display the same values without
   "(default)" (Figure 2 (d)).
 - Manual check (a): S of configurations e and f matches the theory at all of 300, 600 and 900 s to the 14 digits of the
   Log (largest difference 2e−18 m). In configuration f the canopy fills at 150 s, and from then on S grows exactly at the rain intensity
   $`R`$ (Figure 2 (a)).
 - Manual checks (b) and (c): S of configuration g balances the cumulative evaporation in evap.csv as
-  $`h_0 - S = V_{\mathrm{ev}}/A`$ (largest difference 4.3e−13 m, within the rounding of the 8 digits of evap.csv). `Run.sh` does not compare evap.csv, but the two evap.csv files
-  are also the same (Figure 2 (b)).
+  $`h_0 - S = V_{\mathrm{ev}}/A`$ (largest difference 4.3e−13 m, within the rounding of the 8 digits of evap.csv). The two evap.csv files are also the
+  same (item 1; Figure 2 (b)).
 - Unfavourable point: the evaporation rate of configuration g drops from 800 cells' worth to 780 cells' worth between 300
   and 360 s and stays there (inset of Figure 2 (b)). Surface evaporation is taken only from cells with $`h > 0`$, so cells
   that the water has drained from to $`h = 0`$ (20 cells' worth) do not evaporate. At 900 s, the 40 cells of columns 33–34,

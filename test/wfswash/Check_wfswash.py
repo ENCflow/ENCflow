@@ -333,10 +333,12 @@ def longshore(z0, wh, hh, wa, w, j):
     nx, ny_ = gx / tb, gy / tb
     tx, ty = -ny_, nx
     sx = sy = 0.0
+    nrow, ncol = len(wh), len(wh[0])
     for b in range(-2, 3):
         for a in range(-2, 3):
             ii, jj = w + a, j + b
-            if wh[jj][ii] > 0.0:
+            # 格子の外のセルは飛ばす(モデルの calc_wfswash と同じ。負の添字で反対の端を読まない)
+            if 0 <= ii < ncol and 0 <= jj < nrow and wh[jj][ii] > 0.0:
                 th = math.radians(wa[jj][ii])
                 sx += wh[jj][ii] ** 2 * math.cos(th)
                 sy -= wh[jj][ii] ** 2 * math.sin(th)       # 格子の y は南が正

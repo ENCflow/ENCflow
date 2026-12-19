@@ -7358,11 +7358,11 @@
     {
       "source": "test/icevap/README.md",
       "target": "test/icevap/en/README.md",
-      "source_sha256": "52a46e2d1a703ce32b09022dcd3eb19c33a643a7b8c9a9ba5ce7b67686346760",
-      "target_sha256": "8da50fe71a86153e19df7fd148d6f8485b8b7cdd16f23b5d4bb41ab4c0c3de94",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1ac04402eb1c7d96e183a23cda161fba6e3e21f2850583d49f1967cb623d9a4a",
+      "target_sha256": "0e3780f5fab1f9e4be323397c1d9768d4cc6b7d71ffc1fb836303048a8509218",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/icevap/figs/result.webp",
@@ -7943,11 +7943,11 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "b109f6488d356f4b81435896aaeb870c8a7789cf73795d9283735d96f9945a8c",
-      "target_sha256": "f6d8f90b27deebd2ff13bad71170a03d2f7f80094e63303e157398e0ec36bf2a",
-      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "d1e1dd736d4ca571c8ddb5112f5b7579e8dcd398efeb294d3890f17a2e44192f",
+      "target_sha256": "0b3dcab9c9e120c4fa536a21375e8818c7742de1cde9eadc166fd7608c37e809",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/prmap/figs/result.webp",
@@ -8213,11 +8213,11 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "51b408eb33cefa3e1f251de6006a0ae4072f84eb81d0f9ef3aa9eb38f15d8897",
-      "target_sha256": "8e0091a4eab9a97aec07568a936c28a253f7ff3e115f38d39ef007d16ec86a2d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "eb2df44c015ce7904c76f117a586ce224feea8c5323643e4d770b2acb4820de2",
+      "target_sha256": "213cd89a81fda6a2e5d6590545b4b8225ec1602880f58f7d2def50ee9dbcca93",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/saltledger/figs/result.webp",

@@ -15,7 +15,8 @@
 #   (相対 1e-9。Log の表示 14 桁の丸めは最小の S(p2_rr の 600 s)でも 4.0e-11、単位の取り違えは
 #   24 倍・60 倍の差になる)。同じ指定の別表現(数値の分・単位付きの文字列・単位を
 #   省いた文字列・*_c の優先)の Log がビット一致すること、prtype = 3 では dt_prupdate
-#   が効かないこと、画面に採用値が表示されることも確かめる。流出率を与えた構成
+#   が効かないこと、画面に採用値の行が行ごと一致で表示され、期待しない種類の採用値の行(既定でない値の
+#   "(default)"、流出率・遮断を与えない構成の行)が出ないことも確かめる。流出率を与えた構成
 #   (*_rr)では、出力 Pr(番号 k の時刻 k·dt_file)が同じ降水強度を mm/h で表した
 #   値であることも確かめる(§88.5。prtype = 3 もファイルの値ではなく mm/h)。
 #   p3_ic は流出率の代わりに降雨遮断の固定遮断率 ic_alpha = 0.25 を与え、地表に届く雨
@@ -61,6 +62,9 @@ RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
 # 遮断は降雨分布を作り直した直後に 1 回だけ掛かる。developer.md §88.4)
 IC = {"p3_ic": 0.25}
 IC_LINE = "intercept: ic_alpha = 0.2500"
+# 画面の採用値の行の種類(行の先頭)。構成ごとに、この種類の行が CASES の期待する行と行ごとに一致し、
+# 期待しない種類の行は出ないこと
+SCREEN_KINDS = ("precip: dt_maplist", "precip: dt_mapunit", "precip: runoff_rate", "intercept: ic_alpha")
 # 保存 → 再開の構成: 検定の名前: (再開した構成, 比べる連続計算)。再開後の Log の行を比べる
 RESTARTS = {"restart": ("p3_restart", "p3_prupdate"), "restart_ic": ("p3_ic_restart", "p3_ic")}
 
@@ -328,9 +332,17 @@ def main(tags):
             check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × {fac} in mm/h "
                   f"({', '.join(shown)})" + ("" if not bad else ": " + "; ".join(bad)))
         with open(f"Screen_{tag}.log") as f:
-            screen = f.read()
-        for line in case[3]:
-            check(line in screen, f"screen shows '{line}'")
+            screen = [s.strip() for s in f]
+        # 採用値の行は行ごと一致で、行の種類(SCREEN_KINDS)ごとに、期待する行だけが出る(部分一致では、
+        # 与えた値に "(default)" が付く誤りと、流出率・遮断を与えない構成に行が出る誤りを見逃す)
+        bad = []
+        for kind in SCREEN_KINDS:
+            got = [s for s in screen if s.startswith(kind)]
+            want = [s for s in case[3] if s.startswith(kind)]
+            if got != want:
+                bad.append(f"'{kind} ...' lines {got if got else 'none'} (expected {want if want else 'none'})")
+        check(not bad, "screen shows " + ", ".join(f"'{s}'" for s in case[3])
+              + " and no other line of the adopted values" + ("" if not bad else ": " + "; ".join(bad)))
         if case[4]:
             with open(log, "rb") as f1, open(f"result_{case[4]}/Log.txt", "rb") as f2:
                 check(f1.read() == f2.read(), f"Log.txt identical to {case[4]}")

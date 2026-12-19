@@ -2,8 +2,8 @@
 # icevap: MPI 実行(既定値の同値検定。developer.md §66)
 #   ./Run_MPI.sh [N]   (既定 N=2)
 # 構成 e〜g の最小入力(param_X.txt)と既定値の明示(param_Xx.txt)を
-# N ランクで実行し、save の全ファイルと Log.txt がバイト一致することを
-# 検定する(既定値の採用が全ランクで同一であること)。Run.sh が残した
+# N ランクで実行し、save と result の全ファイル(result は run が写した param_*.txt を除く)が
+# バイト一致することを検定する(既定値の採用が全ランクで同一であること)。Run.sh が残した
 # save_X_serial/ があれば逐次結果とも比較する(既定のビルドでは不一致を不合格にし、fast のビルド
 # では警告だけにする。serial_cmp.sh。developer.md §172.2)
 
@@ -20,8 +20,9 @@ for tag in e f g; do
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_${tag}x.txt | tee -a Screen_mpi.log || exit 1
     set +o pipefail
     echo ""
-    if diff -r -I '^! ENCflow restart save' save_${tag} save_${tag}x > /dev/null && cmp -s result_${tag}/Log.txt result_${tag}x/Log.txt; then
-        echo "=== config $tag (np=$NP): save/ and Log.txt are bit-identical between the minimal input and the explicit defaults ==="
+    if diff -r -I '^! ENCflow restart save' save_${tag} save_${tag}x > /dev/null &&
+       diff -r -x 'param_*.txt' result_${tag} result_${tag}x > /dev/null; then
+        echo "=== config $tag (np=$NP): save/ and result/ are bit-identical between the minimal input and the explicit defaults ==="
     else
         echo "FAIL: config $tag (np=$NP) differs between the minimal input (defaults) and the explicit defaults" >&2
         rc=1

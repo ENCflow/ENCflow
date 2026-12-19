@@ -21,7 +21,7 @@ the time column in [Input and output formats](../../../docs/en/users_guide/io.md
 
 The largest relative difference of S over the 13 configurations is 2.0e−11 or less, within the rounding of the 14 digits
 shown in Log.txt. That is 10 orders of magnitude away from the difference a mix-up of units would give (×24, ×60 or the
-inverse; a relative difference of 0.96 or more). All 81 items of the check pass.
+inverse; a relative difference of 0.96 or more). All 72 items of the check pass.
 
 **Contents**
 
@@ -233,7 +233,7 @@ limit.
 ## Pass criteria
 
 After the 21 runs (for long_steps, the exit code shows that it stops), `Run.sh` passes the 17 configurations, `restart` and
-`restart_ic` to `Check_prmap.py`, and the case passes when all of the following 81 items hold (any failure gives exit code 1). No
+`restart_ic` to `Check_prmap.py`, and the case passes when all of the following 72 items hold (any failure gives exit code 1). No
 reference is used.
 
 **1. End time** (13 configurations). The time $`t_{\mathrm{last}}`$ of the last row of Log.txt is the end of the run.
@@ -259,8 +259,11 @@ from the expected one by no more than the rounding of the display (f12.4).
 \qquad (k = 0, \dots, 6;\ \text{all 32 cells})
 ```
 
-**4. Display of the adopted values** (13 configurations). `Screen_<configuration>.log` contains the following lines (string
-match).
+**4. Display of the adopted values** (13 configurations). For each kind, the lines of the adopted values in
+`Screen_<configuration>.log` (the lines beginning with `precip: dt_maplist`, `precip: dt_mapunit`, `precip: runoff_rate`
+and `intercept: ic_alpha`) match the lines of the following table as whole lines (leading and trailing spaces removed),
+and no other such line appears. This also confirms that the line of p2_prio has no "(default)" and that the
+configurations without a runoff rate or interception show no runoff-rate or interception line.
 
 | Configuration | Line that must appear on the screen |
 |---|---|
@@ -431,8 +434,6 @@ do not fit.
   (developer.md §7.5) and is not in the check here. Pr combined with snow and the elevation correction of precipitation
   (`f_prec_lapse`) is not included either. Precipitation supplied from outside through BMI does not pass the runoff rate by
   contract (§88.5) and is not checked here.
-- Item 4 matches part of a line, so it does not confirm that p2_prio has no "(default)" or that the configurations with
-  runoff rate 1 show no runoff-rate line (both are as expected in the screen records).
 - The time column does not include negative times or 1 trillion hours or more (`*`). The numeric time columns are checked
   only for how they are written, in the short run of long_rec (a large start time and 600 steps); a very long run with many
   steps itself is not included. The ledgers of diversions and pumps (written in the same way as the culvert) and the time

@@ -4,9 +4,10 @@
   Check_saltledger.py close RESDIR
       台帳の閉合(記録の全行): 地表の体積 = 初期 + 海から − 海へ + 辺から − 辺へ − 水位規定 − 浸透 + 湧出
       − 構造物 − lost_surf、地下の体積 = 初期 + 浸透 − 湧出 + gvadj + 海から − 海へ − 揚水 − lost_gw。
-  Check_saltledger.py sea RESDIR NX NY DX N
-      海から入った塩水: 流入と流出の両方が起き、分布 N で陸の塩水層の厚さが水深に等しく(全層が塩水)、
-      整合クランプで消えた量が流入の 1e-6 以下。
+  Check_saltledger.py sea RESDIR NX NY DX N DTFILE
+      海から入った塩水: 流入と流出の両方が起き、分布 N(時刻 N·DTFILE。DTFILE は param の dt_file)で陸の
+      塩水層の厚さが水深に等しく(全層が塩水)、台帳のその時刻の行の地表の体積が陸の水の体積に等しく、
+      整合クランプで消えた量が流入の 1e-6 以下。台帳にその時刻の行がなければ不合格。
   Check_saltledger.py evap RESDIR AREA HSS0 E DT T
       蒸発: 最後の行で lost_surf = (E·(T − DT))·AREA、地表の体積 = (HSS0 − E·(T − DT))·AREA
       (蒸発散は塩水の処理の後に働くので、整合クランプは 1 ステップ遅れる)。
@@ -84,7 +85,7 @@ def check_close(args):
 
 
 def check_sea(args):
-    res, nx, ny, dx, n = args[0], int(args[1]), int(args[2]), float(args[3]), int(args[4])
+    res, nx, ny, dx, n, dtf = args[0], int(args[1]), int(args[2]), float(args[3]), int(args[4]), float(args[5])
     L = read_ledger(res)
     v = L[-1]
     ok = line(v["in_sea_m3"] > 0.0 and v["out_sea_m3"] > 0.0,
@@ -98,9 +99,12 @@ def check_sea(args):
     hmax = max(h[j][i] for j in range(ny) for i in range(1, nx))
     ok = line(dev <= 1.0e-6 * hmax, f"分布 {n}: 陸の塩水層と水深の差の最大 {dev:.2e} m(水深の最大 {hmax:.3f} m。全層が塩水)") and ok
     vol = sum(h[j][i] for j in range(ny) for i in range(1, nx)) * dx * dx
-    it = min(range(len(L)), key=lambda k: abs(L[k]["time_s"] - 600.0 * n))
-    ok = line(near(L[it]["vol_surf_m3"], vol, tol=1.0e-5),
-              f"台帳の地表の体積 {L[it]['vol_surf_m3']:.6e} m3 = 陸の水の体積 {vol:.6e} m3") and ok
+    tn = dtf * n
+    it = [k for k in range(len(L)) if abs(L[k]["time_s"] - tn) <= 1.0e-6 * max(1.0, tn)]
+    if not it:
+        return line(False, f"台帳に分布 {n} の時刻 {tn:g} s の行がない(記録の時刻と dt_file を確かめる)")
+    ok = line(near(L[it[0]]["vol_surf_m3"], vol, tol=1.0e-5),
+              f"台帳の地表の体積 {L[it[0]]['vol_surf_m3']:.6e} m3({tn:g} s)= 陸の水の体積 {vol:.6e} m3") and ok
     return ok
 
 
