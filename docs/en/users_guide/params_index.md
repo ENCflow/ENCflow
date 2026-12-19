@@ -214,7 +214,7 @@ the namelist declarations in list_*.f90 (developer.md Sec. 35.1).
 | f_bsplunge | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | f_bsres | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | f_bsvplunge | &list_geomorph | [Sediment and landform change](geomorph.md) |
-| f_channel_advection | &list_channel | [Channels explained](channel_models.md) |
+| f_channel_advection | &list_channel | [Channels](channel.md) |
 | f_check_cfl | &list_sysparam | [Shallow water flow computation](swflow.md) |
 | f_creep | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | f_dam_mode | &list_struct_dam | [Structures](structure.md) |

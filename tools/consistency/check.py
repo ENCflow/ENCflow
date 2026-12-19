@@ -85,8 +85,7 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
   コメントの中は数式として読まない。
   1. `$$ … $$` と素の `$ … $` を使わない(ブロックは ```math のフェンス、インラインは $`…`$。ドル記号そのものは \\$)
   2. インラインの $`…`$ は 1 行に収め、`$ で閉じる
-  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない)。MATH_LIST_PENDING のページは、直すまで
-     調べない(一覧は減る向きにだけ変わり、空になったら一覧と処理を外す。developer.md §35.20)
+  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。式を置く項目は太字の見出しの段落に書く)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
 dates: ユーザーガイド(目次 docs/users_guide.md と docs/users_guide/*.md。英語版も)の本文に日付(YYYY-MM-DD)を書かない
@@ -275,14 +274,6 @@ ASCII_PUNCT = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FIG_PATH = re.compile(r"^figs/([\w.-]+\.(?:svg|webp|png))$")
 MATH_INTERNAL = re.compile(r"^docs/(?:developer/|handoff/|[\w-]+_(?:plan|design)\.md$)")   # 内部の作業記録
-# 箇条の項目の中に ```math のフェンスが残る利用者向けのページ(直したら外す。一覧は減る向きにだけ変わり、空になったら
-# 一覧と処理を外す。developer.md §35.20)
-MATH_LIST_PENDING = {
-    "docs/users_guide/driftwood.md", "docs/en/users_guide/driftwood.md",
-    "docs/users_guide/driftwood_models.md", "docs/en/users_guide/driftwood_models.md",
-    "docs/users_guide/lavaflow.md", "docs/en/users_guide/lavaflow.md",
-    "docs/users_guide/massflow.md", "docs/en/users_guide/massflow.md",
-}
 ANY_FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
 # ユーザーガイドの本文の日付(developer.md §35.36): 調べるページ(目次と、章・解説のページ。日英)と、日付を置く節の見出し
 GUIDE_PAGES = re.compile(r"^docs/(?:en/)?users_guide(?:\.md|/[^/]+\.md)$")
@@ -1365,25 +1356,15 @@ def math_issues(source: str) -> list[tuple[int, str, str]]:
 def check_math(root: Path) -> tuple[list[str], list[str]]:
     errors, notes = [], []
     files = [f for f in md_files(root) if not MATH_INTERNAL.match(f)]
-    for rel in sorted(MATH_LIST_PENDING):
-        if rel not in files:
-            errors.append(f"MATH_LIST_PENDING: {rel} is not a Markdown file checked here (remove it)")
     for rel in files:
         path = root / rel
         if not path.is_file():
             continue
         issues = math_issues(text(path))
-        listed = [x for x in issues if x[1] == "list"]
-        if rel in MATH_LIST_PENDING:
-            if not listed:
-                errors.append(f"MATH_LIST_PENDING: {rel} has no indented ```math fence now; remove it from the list "
-                              f"(the list only shrinks)")
-            issues = [x for x in issues if x[1] != "list"]
         for no, why in dict.fromkeys((no, why) for no, _kind, why in issues):
             errors.append(f"{rel}:{no}: {why} (developer.md §34.2)")
     notes.append(f"info: {len(files)} Markdown file(s) checked (internal records under docs/developer/, docs/handoff/ "
-                 f"and docs/*_plan.md, docs/*_design.md are skipped; {len(MATH_LIST_PENDING)} page(s) pending for "
-                 f"indented math)")
+                 f"and docs/*_plan.md, docs/*_design.md are skipped)")
     return errors, notes
 
 

@@ -730,6 +730,8 @@ something different.
   compute as if there were no seawall or pond).
 - The ENC settings file (`fn_enc`; the `&list_enc` that selects the non-hydrostatic correction and the advection
   schemes): STG never reads `&list_enc` (without the stop the settings would have no effect).
+- The channel settings file (`fn_channel`; the levee, the channel width, the cross-section shape, the breach and the
+  channel advection term): the STG computation reads none of them (without the stop the settings would have no effect).
 - Two or more MPI processes: STG does not exchange halos between bands (without the stop it would lose water at the
   band boundaries).
 

@@ -360,8 +360,9 @@ module m_swflow_enc
     logical :: fwd_restored = .false.         ! 保存状態から fwd を復元したか(restore_state が設定)
     real, allocatable :: fwd(:,:,:)           ! 動的通過幅係数 (1:4, 0:nx, jsh-1:jeh)
     logical :: have_breach = .false.          ! 破堤サイトがあるか(breach_init が設定)
-    integer :: br_diag = 0                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
-                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端)
+    integer :: br_diag = 1                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
+                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端。既定。
+                                              !   破堤サイトがあるときだけ breach_init が設定して使う)
     integer :: nbr = 0                        ! 破堤サイト数
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
     integer, allocatable :: ibr0(:), ibr1(:)  ! (jsh:jeh)
@@ -5132,8 +5133,8 @@ end function
 !   優先: 堤防有効かつ天端が有効なセルは D = zbank − 河床(σ の満杯
 !   遷移点と堰天端が入力から整合する)。なければ掘り込み深さ分布 g%drw。
 !   河道セル(rw>0)のみ。ため池(rscap>0)とダム捕捉帯は hrs 系の
-!   機構と競合するため σ 非適用(D=0)。河床は init 時点の s%z で
-!   固定(geomorph による河床変動後も D は不変=既知の妥協)
+!   機構と競合するため σ 非適用(D=0)。天端 screst を記録して init 時点の
+!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる
 !----------------------------------------------------------------------
 subroutine build_sdep(g, b, s)
   type(t_geoinfo), intent(in) :: g
