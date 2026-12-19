@@ -138,7 +138,7 @@
 ### 沿岸の波浪場
 
 - 現行: [沿岸の波浪場](users_guide/wavefield.md)・[沿岸の波浪場の解説](users_guide/wavefield_models.md)。設計の正本は docs/wavefield_plan.md
-- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)・[§170.3](developer/170.md)(波浪場の掃流砂の写しを本体の分岐へ)・[§170.4](developer/170.md)(波浪場の掃流砂と岩盤下刻の併用を初期化で止める)・[§35.36](developer/035.md)(波浪場の解説の境界面の移流項の以前の形の説明を現在形にし、水理則の解説 §8 の表へリンクした)
+- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)・[§90.27](developer/090.md)(遡上域の輸送の出典 Mayer & Kriebel 1994・Larson & Wamsley 2007 の書誌)・[§170.3](developer/170.md)(波浪場の掃流砂の写しを本体の分岐へ)・[§170.4](developer/170.md)(波浪場の掃流砂と岩盤下刻の併用を初期化で止める)・[§35.36](developer/035.md)(波浪場の解説の境界面の移流項の以前の形の説明を現在形にし、水理則の解説 §8 の表へリンクした)
 
 ### 規定底面運動
 

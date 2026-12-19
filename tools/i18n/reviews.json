@@ -653,11 +653,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "42189b7824cf8a734c7121e8562615bbd9c31fb7acedbf2a89ad254eda8340e6",
-      "target_sha256": "90c6f771322eb3629f76c9fa016719a103e48b41c21940c5cf73a4d101416d64",
-      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
+      "source_sha256": "d6ca69cf3797217d41c026c3b6173ccdccd3906afabea1267508c2431404400c",
+      "target_sha256": "83b7724d26b47d292bb0e27544dee0513501fedbe80c4e5f3e3013b8762a400f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -9698,11 +9698,11 @@
     {
       "source": "test/wfswash/README.md",
       "target": "test/wfswash/en/README.md",
-      "source_sha256": "a9d20cfa95c457def51eb1b90cf20b5b9fd59ac34c22383805f23fef92827785",
-      "target_sha256": "298ed097cc5e0ab35626cbb1a5fea6688c80b593274af1fc0947bba42c1cd1ab",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "565ab0a478b23ad200679a41f90d333f5b1a7f8fb2f6b59c040e00a57e2c86bd",
+      "target_sha256": "80d1630fcdfb19bfc63c5b9797f45c3ceb682ff8371d2bb2dd80a543e9b70ca2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wfswash/figs/result_longshore.webp",
