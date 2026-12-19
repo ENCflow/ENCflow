@@ -7368,10 +7368,10 @@
       "source": "test/gwsect/README.md",
       "target": "test/gwsect/en/README.md",
       "source_sha256": "85d106513116b24ee4f38929beed6b31dcab9d8db00729e17c72a0addaf38012",
-      "target_sha256": "37e5236125269a935bd7a52bd3675e6cf245bad5ba00106cb3ecc9aa8b6379dd",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "target_sha256": "627b05a0639f1b2160208df8358bff52e52331da596215752755dfd2555769c0",
+      "reviewer": "Claude (Claude Code session; replaced the nine uses of 'rectangle-equivalent' with 'rectangular-equivalent' to match the channel pages and checked each against the Japanese term 矩形換算水深; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/gwsect/figs/result.webp",
