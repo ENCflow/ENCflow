@@ -1,0 +1,3549 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1800px" height="882px" viewBox="0 0 864 423.36" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 423.36
+L 864 423.36
+L 864 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="annotation-canvas">
+   <g id="patch_2">
+    <path d="M 95.04 124.8
+L 219.84 124.8
+L 249.12 122.88
+L 260.64 117.12
+L 265.44 122.88
+L 269.28 182.4
+L 295.2 182.4
+L 299.04 122.88
+L 303.84 117.12
+L 315.36 122.88
+L 344.64 124.8
+L 469.44 124.8
+L 469.44 196.8
+L 95.04 196.8
+z
+" clip-path="url(#pd8d8597929)" style="fill: #e4d9c8"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 95.04 304.32
+L 219.84 304.32
+L 219.84 376.32
+L 95.04 376.32
+z
+" clip-path="url(#pd8d8597929)" style="fill: #e4d9c8"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 344.64 304.32
+L 469.44 304.32
+L 469.44 376.32
+L 344.64 376.32
+z
+" clip-path="url(#pd8d8597929)" style="fill: #e4d9c8"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 265.44 361.92
+L 299.04 361.92
+L 299.04 376.32
+L 265.44 376.32
+z
+" clip-path="url(#pd8d8597929)" style="fill: #e4d9c8"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 219.84 304.32
+L 265.44 304.32
+L 265.44 376.32
+L 219.84 376.32
+z
+" clip-path="url(#pd8d8597929)" style="fill: url(#hc2cecb19c2); stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 299.04 304.32
+L 344.64 304.32
+L 344.64 376.32
+L 299.04 376.32
+z
+" clip-path="url(#pd8d8597929)" style="fill: url(#hc2cecb19c2); stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 265.68 122.88
+L 269.28 182.4
+L 295.2 182.4
+L 298.8 122.88
+L 303.84 115.2
+L 260.64 115.2
+z
+" clip-path="url(#pd8d8597929)" style="fill: #cfe0f6"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 265.44 300.48
+L 299.04 300.48
+L 299.04 361.92
+L 265.44 361.92
+z
+" clip-path="url(#pd8d8597929)" style="fill: #cfe0f6"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 95.04 124.8
+L 219.84 124.8
+L 249.12 122.88
+L 260.64 117.12
+L 265.44 122.88
+L 269.28 182.4
+L 295.2 182.4
+L 299.04 122.88
+L 303.84 117.12
+L 315.36 122.88
+L 344.64 124.8
+L 469.44 124.8
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 95.04 304.32
+L 219.84 304.32
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 344.64 304.32
+L 469.44 304.32
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 265.44 361.92
+L 299.04 361.92
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 265.44 300.48
+L 265.44 361.92
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 299.04 300.48
+L 299.04 361.92
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #8c7b63; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 260.64 115.2
+L 303.84 115.2
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 265.44 300.48
+L 299.04 300.48
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 219.84 116.16
+L 219.84 196.8
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 2.7,2.7; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 344.64 116.16
+L 344.64 196.8
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 2.7,2.7; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 332.64 121.92
+L 343.2 100.8
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #6b6a66; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 103.2 71.04
+L 101.28 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 115.68 71.04
+L 113.76 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 128.16 71.04
+L 126.24 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 140.64 71.04
+L 138.72 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 153.12 71.04
+L 151.2 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 165.6 71.04
+L 163.68 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 178.08 71.04
+L 176.16 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 190.56 71.04
+L 188.64 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 203.04 71.04
+L 201.12 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 215.52 71.04
+L 213.6 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 228 71.04
+L 226.08 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 240.48 71.04
+L 238.56 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 252.96 71.04
+L 251.04 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 265.44 71.04
+L 263.52 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 277.92 71.04
+L 276 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 290.4 71.04
+L 288.48 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 302.88 71.04
+L 300.96 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 315.36 71.04
+L 313.44 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 327.84 71.04
+L 325.92 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 340.32 71.04
+L 338.4 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 352.8 71.04
+L 350.88 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 365.28 71.04
+L 363.36 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 377.76 71.04
+L 375.84 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_35">
+    <path d="M 390.24 71.04
+L 388.32 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_36">
+    <path d="M 402.72 71.04
+L 400.8 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_37">
+    <path d="M 415.2 71.04
+L 413.28 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_38">
+    <path d="M 427.68 71.04
+L 425.76 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_39">
+    <path d="M 440.16 71.04
+L 438.24 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_40">
+    <path d="M 452.64 71.04
+L 450.72 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 465.12 71.04
+L 463.2 77.76
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 219.84 262.08
+L 344.64 262.08
+L 299.04 298.56
+L 265.44 298.56
+L 219.84 262.08
+z
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 2.7,1.8; stroke-dashoffset: 0; stroke: #2a78d6; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 228 251.52
+L 226.08 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 240.48 251.52
+L 238.56 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 252.96 251.52
+L 251.04 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 265.44 251.52
+L 263.52 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_46">
+    <path d="M 277.92 251.52
+L 276 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_47">
+    <path d="M 290.4 251.52
+L 288.48 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_48">
+    <path d="M 302.88 251.52
+L 300.96 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_49">
+    <path d="M 315.36 251.52
+L 313.44 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_50">
+    <path d="M 327.84 251.52
+L 325.92 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_51">
+    <path d="M 340.32 251.52
+L 338.4 258.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_52">
+    <path d="M 219.84 302.4
+L 219.84 376.32
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 2.7,2.7; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_53">
+    <path d="M 344.64 302.4
+L 344.64 376.32
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 2.7,2.7; stroke-dashoffset: 0; stroke: #6b6a66; stroke-width: 0.9"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 266.558034 104.64
+Q 282.24 104.64 297.921966 104.64
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+    <path d="M 269.758034 106.24
+L 266.558034 104.64
+L 269.758034 103.04
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+    <path d="M 294.721966 103.04
+L 297.921966 104.64
+L 294.721966 106.24
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_54">
+    <path d="M 219.84 304.32
+L 219.84 283.2
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 7.8,5.2; stroke-dashoffset: 0; stroke: #eb6834; stroke-width: 2.6"/>
+   </g>
+   <g id="line2d_55">
+    <path d="M 344.64 304.32
+L 344.64 283.2
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke-dasharray: 7.8,5.2; stroke-dashoffset: 0; stroke: #eb6834; stroke-width: 2.6"/>
+   </g>
+   <g id="line2d_56">
+    <path d="M 23.04 400.32
+L 840.96 400.32
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #d8d6d1; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 259.68 114.72
+L 249.12 112.32
+L 239.744615 120.416923
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 243.212241 119.536256
+L 239.744615 120.416923
+L 241.120657 117.114423
+z
+" clip-path="url(#pd8d8597929)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 304.8 114.72
+L 315.36 112.32
+L 324.735385 120.416923
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 323.359343 117.114423
+L 324.735385 120.416923
+L 321.267759 119.536256
+z
+" clip-path="url(#pd8d8597929)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 267.36 299.52
+L 240.24 276.48
+L 204.798757 301.497348
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 208.335747 300.95911
+L 204.798757 301.497348
+L 206.490361 298.344813
+z
+" clip-path="url(#pd8d8597929)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 297.12 299.52
+L 324.24 276.48
+L 359.681243 301.497348
+" clip-path="url(#pd8d8597929)" style="fill: none; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 357.989639 298.344813
+L 359.681243 301.497348
+L 356.144253 300.95911
+z
+" clip-path="url(#pd8d8597929)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <!-- A channel cell has no landside part (when the width W is smaller than the cell size Δ) -->
+    <g style="fill: #282c30" transform="translate(23.04 27.324805) scale(0.125 -0.125)">
+     <defs>
+      <path id="NotoSansCJKjp-Bold-22" d="M -26 0
+L 934 0
+L 1267 1216
+L 2797 1216
+L 3130 0
+L 4128 0
+L 2611 4742
+L 1491 4742
+L -26 0
+z
+M 1472 1952
+L 1613 2470
+C 1754 2963 1888 3501 2016 4019
+L 2042 4019
+C 2182 3514 2310 2963 2458 2470
+L 2598 1952
+L 1472 1952
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-1" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-44" d="M 2029 -90
+C 2426 -90 2861 45 3200 346
+L 2829 966
+C 2630 800 2394 678 2131 678
+C 1613 678 1242 1114 1242 1792
+C 1242 2464 1613 2906 2163 2906
+C 2362 2906 2528 2822 2707 2675
+L 3155 3270
+C 2893 3507 2554 3674 2112 3674
+C 1139 3674 282 2982 282 1792
+C 282 602 1043 -90 2029 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-49" d="M 506 0
+L 1446 0
+L 1446 2464
+C 1709 2726 1901 2867 2189 2867
+C 2541 2867 2694 2675 2694 2118
+L 2694 0
+L 3635 0
+L 3635 2234
+C 3635 3136 3302 3674 2528 3674
+C 2042 3674 1683 3418 1402 3149
+L 1446 3821
+L 1446 5107
+L 506 5107
+L 506 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-42" d="M 1382 -90
+C 1798 -90 2157 109 2464 384
+L 2496 384
+L 2560 0
+L 3328 0
+L 3328 2093
+C 3328 3130 2861 3674 1952 3674
+C 1389 3674 877 3456 461 3200
+L 794 2573
+C 1126 2771 1446 2918 1779 2918
+C 2221 2918 2374 2650 2387 2298
+C 947 2144 326 1741 326 979
+C 326 365 742 -90 1382 -90
+z
+M 1696 646
+C 1421 646 1222 768 1222 1050
+C 1222 1376 1510 1613 2387 1715
+L 2387 998
+C 2163 774 1965 646 1696 646
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-4f" d="M 506 0
+L 1446 0
+L 1446 2464
+C 1709 2726 1901 2867 2189 2867
+C 2541 2867 2694 2675 2694 2118
+L 2694 0
+L 3635 0
+L 3635 2234
+C 3635 3136 3302 3674 2528 3674
+C 2042 3674 1677 3418 1363 3110
+L 1344 3110
+L 1274 3584
+L 506 3584
+L 506 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-46" d="M 2067 -90
+C 2509 -90 2963 64 3315 307
+L 2995 883
+C 2733 723 2483 640 2195 640
+C 1658 640 1274 941 1197 1523
+L 3405 1523
+C 3430 1613 3450 1786 3450 1958
+C 3450 2957 2938 3674 1952 3674
+C 1101 3674 282 2950 282 1792
+C 282 608 1062 -90 2067 -90
+z
+M 1178 2157
+C 1254 2675 1587 2944 1965 2944
+C 2432 2944 2643 2637 2643 2157
+L 1178 2157
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-4d" d="M 1395 -90
+C 1613 -90 1766 -51 1875 -6
+L 1760 691
+C 1696 678 1670 678 1632 678
+C 1542 678 1446 749 1446 966
+L 1446 5107
+L 506 5107
+L 506 1005
+C 506 339 736 -90 1395 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-54" d="M 1530 -90
+C 2458 -90 2957 410 2957 1043
+C 2957 1702 2432 1946 1958 2125
+C 1574 2266 1248 2362 1248 2624
+C 1248 2829 1402 2970 1728 2970
+C 1990 2970 2240 2842 2496 2662
+L 2918 3232
+C 2624 3462 2221 3674 1702 3674
+C 883 3674 365 3219 365 2579
+C 365 1978 870 1702 1325 1530
+C 1702 1382 2074 1261 2074 992
+C 2074 768 1914 614 1555 614
+C 1216 614 915 762 595 1005
+L 166 410
+C 525 115 1050 -90 1530 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-50" d="M 2003 -90
+C 2899 -90 3725 602 3725 1792
+C 3725 2982 2899 3674 2003 3674
+C 1101 3674 282 2982 282 1792
+C 282 602 1101 -90 2003 -90
+z
+M 2003 678
+C 1510 678 1242 1114 1242 1792
+C 1242 2464 1510 2906 2003 2906
+C 2490 2906 2765 2464 2765 1792
+C 2765 1114 2490 678 2003 678
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-45" d="M 1766 -90
+C 2138 -90 2496 109 2758 371
+L 2784 371
+L 2854 0
+L 3622 0
+L 3622 5107
+L 2682 5107
+L 2682 3846
+L 2714 3283
+C 2458 3520 2208 3674 1805 3674
+C 1037 3674 301 2957 301 1792
+C 301 614 870 -90 1766 -90
+z
+M 2010 685
+C 1536 685 1267 1056 1267 1805
+C 1267 2515 1606 2899 2010 2899
+C 2240 2899 2464 2829 2682 2630
+L 2682 1056
+C 2477 787 2259 685 2010 685
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-4a" d="M 506 0
+L 1446 0
+L 1446 3584
+L 506 3584
+L 506 0
+z
+M 979 4166
+C 1299 4166 1523 4365 1523 4678
+C 1523 4986 1299 5190 979 5190
+C 646 5190 435 4986 435 4678
+C 435 4365 646 4166 979 4166
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-51" d="M 506 -1376
+L 1446 -1376
+L 1446 -282
+L 1414 301
+C 1683 51 1990 -90 2304 -90
+C 3091 -90 3827 621 3827 1850
+C 3827 2950 3296 3674 2419 3674
+C 2029 3674 1664 3469 1363 3213
+L 1344 3213
+L 1274 3584
+L 506 3584
+L 506 -1376
+z
+M 2099 685
+C 1901 685 1677 755 1446 954
+L 1446 2534
+C 1690 2778 1907 2899 2150 2899
+C 2643 2899 2861 2522 2861 1837
+C 2861 1056 2522 685 2099 685
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-53" d="M 506 0
+L 1446 0
+L 1446 2138
+C 1651 2656 1984 2842 2259 2842
+C 2413 2842 2515 2822 2643 2784
+L 2797 3597
+C 2694 3642 2579 3674 2381 3674
+C 2010 3674 1626 3418 1363 2950
+L 1344 2950
+L 1274 3584
+L 506 3584
+L 506 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-55" d="M 1818 -90
+C 2131 -90 2381 -13 2579 45
+L 2419 730
+C 2323 691 2182 653 2067 653
+C 1747 653 1574 845 1574 1254
+L 1574 2842
+L 2464 2842
+L 2464 3584
+L 1574 3584
+L 1574 4550
+L 800 4550
+L 691 3584
+L 134 3539
+L 134 2842
+L 640 2842
+L 640 1248
+C 640 454 966 -90 1818 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-9" d="M 1504 -1293
+L 2086 -1043
+C 1549 -109 1306 966 1306 2016
+C 1306 3066 1549 4147 2086 5082
+L 1504 5331
+C 896 4339 544 3296 544 2016
+C 544 736 896 -307 1504 -1293
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-58" d="M 1101 0
+L 2176 0
+L 2541 1562
+C 2611 1894 2669 2227 2733 2611
+L 2765 2611
+C 2835 2227 2899 1901 2976 1562
+L 3354 0
+L 4461 0
+L 5344 3584
+L 4467 3584
+L 4083 1818
+C 4019 1466 3968 1120 3904 768
+L 3878 768
+C 3795 1120 3731 1466 3648 1818
+L 3200 3584
+L 2368 3584
+L 1933 1818
+C 1843 1472 1779 1120 1709 768
+L 1677 768
+C 1619 1120 1568 1466 1510 1818
+L 1114 3584
+L 179 3584
+L 1101 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-38" d="M 1030 0
+L 2189 0
+L 2707 2349
+C 2778 2714 2848 3078 2918 3437
+L 2944 3437
+C 2995 3078 3066 2714 3142 2349
+L 3674 0
+L 4851 0
+L 5728 4742
+L 4832 4742
+L 4454 2426
+C 4384 1933 4314 1427 4243 915
+L 4211 915
+C 4109 1427 4019 1939 3910 2426
+L 3360 4742
+L 2547 4742
+L 2003 2426
+C 1901 1933 1798 1427 1702 915
+L 1677 915
+C 1606 1427 1530 1926 1453 2426
+L 1088 4742
+L 122 4742
+L 1030 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-4e" d="M 506 0
+L 1446 0
+L 1446 2464
+C 1696 2739 1926 2867 2131 2867
+C 2477 2867 2637 2675 2637 2118
+L 2637 0
+L 3571 0
+L 3571 2464
+C 3827 2739 4058 2867 4262 2867
+C 4602 2867 4762 2675 4762 2118
+L 4762 0
+L 5696 0
+L 5696 2234
+C 5696 3136 5350 3674 4589 3674
+C 4128 3674 3776 3392 3443 3046
+C 3277 3443 2976 3674 2464 3674
+C 1997 3674 1664 3418 1363 3104
+L 1344 3104
+L 1274 3584
+L 506 3584
+L 506 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-5b" d="M 262 0
+L 3098 0
+L 3098 742
+L 1434 742
+L 3040 3078
+L 3040 3584
+L 442 3584
+L 442 2842
+L 1869 2842
+L 262 499
+L 262 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-104" d="M 243 0
+L 4301 0
+L 4301 570
+L 2829 4742
+L 1715 4742
+L 243 570
+L 243 0
+z
+M 1254 794
+L 1811 2554
+L 2240 3994
+L 2266 3994
+L 2701 2554
+L 3270 794
+L 1254 794
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-a" d="M 915 -1293
+C 1523 -307 1875 736 1875 2016
+C 1875 3296 1523 4339 915 5331
+L 333 5082
+C 870 4147 1114 3066 1114 2016
+C 1114 966 870 -109 333 -1043
+L 915 -1293
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Bold-22"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(64.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(86.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(139.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(203.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(262.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(326.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(390.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(448.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(480.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(503.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(552.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(610.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(642.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(673.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(696.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(760.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(819.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(869.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(891.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(955.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1018.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(1041.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(1072.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(1131.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-45" transform="translate(1195.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(1260.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(1309.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-45" transform="translate(1340.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(1404.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1462.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-51" transform="translate(1485.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(1548.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-53" transform="translate(1607.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(1651.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1693.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-9" transform="translate(1715.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-58" transform="translate(1753.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(1840.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(1904.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(1962.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2026.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(2048.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(2091.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(2155.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2213.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-58" transform="translate(2235.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(2322.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-45" transform="translate(2352.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(2416.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(2459.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2523.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-38" transform="translate(2545.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2637.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(2659.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(2690.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2739.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(2762.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4e" transform="translate(2812.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(2908.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2967.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2999.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(3030.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-53" transform="translate(3088.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3132.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(3154.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(3197.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(3261.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(3320.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3384.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(3406.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(3449.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(3513.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3571.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(3593.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(3643.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(3701.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(3733.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3764.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(3787.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(3836.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-5b" transform="translate(3867.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(3917.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3975.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-104" transform="translate(3997.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-a" transform="translate(4068.90625 0)"/>
+    </g>
+   </g>
+   <g id="text_2">
+    <!-- (a) Real cross-section -->
+    <g style="fill: #282c30" transform="translate(23.04 51.348969) scale(0.106 -0.106)">
+     <defs>
+      <path id="NotoSansCJKjp-Bold-33" d="M 1530 2541
+L 1530 3987
+L 2144 3987
+C 2752 3987 3085 3814 3085 3302
+C 3085 2797 2752 2541 2144 2541
+L 1530 2541
+z
+M 3162 0
+L 4218 0
+L 3110 1939
+C 3654 2150 4013 2592 4013 3302
+C 4013 4390 3226 4742 2227 4742
+L 582 4742
+L 582 0
+L 1530 0
+L 1530 1792
+L 2189 1792
+L 3162 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-e" d="M 314 1491
+L 2061 1491
+L 2061 2170
+L 314 2170
+L 314 1491
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Bold-9"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(37.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-a" transform="translate(96.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(134.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-33" transform="translate(157.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(224.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(281.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(340.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(371.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(394.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-53" transform="translate(447.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(489.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(551.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(601.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-e" transform="translate(651.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(688.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(738.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(796.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(847.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(889.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(920.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(982.953125 0)"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <!-- landside cell -->
+    <g style="fill: #6b6a66" transform="translate(131.8045 210.465063) scale(0.088 -0.088)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-4d" d="M 1203 -83
+C 1363 -83 1459 -58 1542 -32
+L 1459 416
+C 1395 403 1370 403 1338 403
+C 1248 403 1178 474 1178 653
+L 1178 5094
+L 589 5094
+L 589 691
+C 589 198 768 -83 1203 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-42" d="M 1389 -83
+C 1818 -83 2208 141 2541 416
+L 2560 416
+L 2611 0
+L 3091 0
+L 3091 2138
+C 3091 3002 2739 3565 1888 3565
+C 1325 3565 838 3315 525 3110
+L 749 2707
+C 1024 2893 1389 3078 1792 3078
+C 2362 3078 2509 2650 2509 2202
+C 1030 2035 378 1658 378 902
+C 378 275 806 -83 1389 -83
+z
+M 1555 390
+C 1210 390 941 544 941 941
+C 941 1389 1338 1677 2509 1811
+L 2509 845
+C 2170 544 1888 390 1555 390
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-4f" d="M 589 0
+L 1178 0
+L 1178 2522
+C 1523 2874 1766 3053 2125 3053
+C 2586 3053 2784 2778 2784 2125
+L 2784 0
+L 3366 0
+L 3366 2202
+C 3366 3085 3034 3565 2304 3565
+C 1830 3565 1466 3302 1139 2970
+L 1126 2970
+L 1069 3475
+L 589 3475
+L 589 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-45" d="M 1773 -83
+C 2189 -83 2560 141 2829 410
+L 2848 410
+L 2899 0
+L 3379 0
+L 3379 5094
+L 2790 5094
+L 2790 3757
+L 2822 3162
+C 2515 3411 2253 3565 1843 3565
+C 1050 3565 339 2861 339 1734
+C 339 576 902 -83 1773 -83
+z
+M 1901 410
+C 1293 410 941 902 941 1741
+C 941 2534 1389 3072 1946 3072
+C 2234 3072 2502 2970 2790 2707
+L 2790 883
+C 2502 563 2221 410 1901 410
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-54" d="M 1498 -83
+C 2317 -83 2758 384 2758 947
+C 2758 1606 2208 1811 1702 2003
+C 1312 2150 954 2278 954 2605
+C 954 2880 1158 3110 1600 3110
+C 1907 3110 2150 2976 2387 2803
+L 2669 3168
+C 2406 3386 2022 3565 1594 3565
+C 832 3565 397 3130 397 2579
+C 397 1984 922 1754 1408 1574
+C 1792 1434 2202 1267 2202 915
+C 2202 614 1978 371 1517 371
+C 1101 371 794 538 486 787
+L 205 397
+C 531 122 1005 -83 1498 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-4a" d="M 589 0
+L 1178 0
+L 1178 3475
+L 589 3475
+L 589 0
+z
+M 883 4192
+C 1114 4192 1274 4346 1274 4582
+C 1274 4806 1114 4960 883 4960
+C 653 4960 499 4806 499 4582
+C 499 4346 653 4192 883 4192
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-46" d="M 1997 -83
+C 2464 -83 2835 70 3136 269
+L 2931 659
+C 2669 486 2400 384 2061 384
+C 1402 384 947 858 909 1600
+L 3251 1600
+C 3264 1690 3277 1805 3277 1933
+C 3277 2925 2778 3565 1888 3565
+C 1094 3565 333 2867 333 1734
+C 333 589 1069 -83 1997 -83
+z
+M 902 2016
+C 973 2707 1408 3098 1901 3098
+C 2445 3098 2765 2720 2765 2016
+L 902 2016
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-1" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-44" d="M 1958 -83
+C 2374 -83 2771 83 3085 352
+L 2829 749
+C 2611 557 2330 403 2010 403
+C 1370 403 934 934 934 1734
+C 934 2534 1395 3072 2029 3072
+C 2298 3072 2522 2950 2720 2771
+L 3014 3155
+C 2771 3373 2458 3565 2003 3565
+C 1107 3565 333 2893 333 1734
+C 333 582 1037 -83 1958 -83
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(28.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(84.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(145.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(254.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(282 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(344 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(399.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(421.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(470.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(525.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(554.21875 0)"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <!-- channel cell -->
+    <g style="fill: #6b6a66" transform="translate(257.730625 210.465063) scale(0.088 -0.088)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-49" d="M 589 0
+L 1178 0
+L 1178 2522
+C 1523 2874 1766 3053 2125 3053
+C 2586 3053 2784 2778 2784 2125
+L 2784 0
+L 3366 0
+L 3366 2202
+C 3366 3085 3034 3565 2304 3565
+C 1830 3565 1472 3302 1152 2982
+L 1178 3699
+L 1178 5094
+L 589 5094
+L 589 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-44"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(51 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(111.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(168 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(229 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(290 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(345.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(373.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(396.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(444.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(500.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(528.625 0)"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <!-- landside cell -->
+    <g style="fill: #6b6a66" transform="translate(381.4045 210.465063) scale(0.088 -0.088)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4d"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(28.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(84.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(145.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(254.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(282 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(344 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(399.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(421.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(470.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(525.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(554.21875 0)"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <!-- width W -->
+    <g style="fill: #2a78d6" transform="translate(265.215937 99.718359) scale(0.09 -0.09)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-58" d="M 1139 0
+L 1818 0
+L 2310 1862
+C 2400 2195 2470 2522 2547 2874
+L 2579 2874
+C 2662 2522 2726 2202 2816 1875
+L 3315 0
+L 4026 0
+L 4966 3475
+L 4403 3475
+L 3898 1466
+C 3821 1133 3757 819 3686 499
+L 3654 499
+C 3571 819 3494 1133 3411 1466
+L 2867 3475
+L 2298 3475
+L 1754 1466
+C 1670 1133 1594 819 1523 499
+L 1491 499
+C 1421 819 1357 1133 1286 1466
+L 768 3475
+L 173 3475
+L 1139 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-55" d="M 1677 -83
+C 1894 -83 2125 -19 2323 45
+L 2208 486
+C 2093 435 1939 390 1811 390
+C 1408 390 1274 634 1274 1056
+L 1274 3002
+L 2221 3002
+L 2221 3475
+L 1274 3475
+L 1274 4454
+L 787 4454
+L 723 3475
+L 173 3443
+L 173 3002
+L 691 3002
+L 691 1075
+C 691 378 941 -83 1677 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-38" d="M 1158 0
+L 1862 0
+L 2560 2829
+C 2637 3200 2726 3539 2797 3898
+L 2822 3898
+C 2899 3539 2970 3200 3053 2829
+L 3763 0
+L 4480 0
+L 5446 4691
+L 4883 4691
+L 4378 2138
+C 4294 1632 4205 1126 4122 614
+L 4083 614
+C 3968 1126 3866 1638 3750 2138
+L 3098 4691
+L 2554 4691
+L 1907 2138
+C 1792 1632 1677 1126 1574 614
+L 1549 614
+C 1453 1126 1363 1632 1267 2138
+L 774 4691
+L 166 4691
+L 1158 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-58"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(80.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(107.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(169.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(207.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(268.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(290.515625 0)"/>
+    </g>
+   </g>
+   <g id="text_7">
+    <!-- overflow first reaches the strip along the river -->
+    <g style="fill: #2a78d6" transform="translate(54.134781 104.648969) scale(0.086 -0.086)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-50" d="M 1939 -83
+C 2790 -83 3546 582 3546 1734
+C 3546 2893 2790 3565 1939 3565
+C 1088 3565 333 2893 333 1734
+C 333 582 1088 -83 1939 -83
+z
+M 1939 403
+C 1338 403 934 934 934 1734
+C 934 2534 1338 3072 1939 3072
+C 2541 3072 2950 2534 2950 1734
+C 2950 934 2541 403 1939 403
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-57" d="M 1338 0
+L 2022 0
+L 3251 3475
+L 2675 3475
+L 2016 1498
+C 1914 1158 1798 806 1696 474
+L 1664 474
+C 1562 806 1453 1158 1344 1498
+L 691 3475
+L 83 3475
+L 1338 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-53" d="M 589 0
+L 1178 0
+L 1178 2234
+C 1408 2822 1760 3040 2048 3040
+C 2195 3040 2272 3021 2387 2982
+L 2496 3488
+C 2387 3546 2278 3565 2125 3565
+C 1741 3565 1382 3283 1139 2842
+L 1126 2842
+L 1069 3475
+L 589 3475
+L 589 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-e660" d="M 3290 -83
+C 3443 -83 3539 -58 3622 -32
+L 3546 416
+C 3482 403 3450 403 3418 403
+C 3334 403 3258 474 3258 653
+L 3258 5094
+L 2669 5094
+L 2669 691
+C 2669 198 2854 -83 3290 -83
+z
+M 211 3002
+L 685 3002
+L 685 0
+L 1267 0
+L 1267 3002
+L 2003 3002
+L 2003 3475
+L 1267 3475
+L 1267 4026
+C 1267 4474 1427 4710 1760 4710
+C 1882 4710 2022 4678 2150 4614
+L 2278 5069
+C 2118 5133 1914 5178 1696 5178
+C 1005 5178 685 4736 685 4032
+L 685 3475
+L 211 3443
+L 211 3002
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-e65f" d="M 2669 0
+L 3258 0
+L 3258 3475
+L 2669 3475
+L 2669 0
+z
+M 2963 4192
+C 3194 4192 3360 4346 3360 4582
+C 3360 4806 3194 4960 2963 4960
+C 2739 4960 2579 4806 2579 4582
+C 2579 4346 2739 4192 2963 4192
+z
+M 211 3002
+L 685 3002
+L 685 0
+L 1267 0
+L 1267 3002
+L 2003 3002
+L 2003 3475
+L 1267 3475
+L 1267 4026
+C 1267 4474 1427 4710 1760 4710
+C 1882 4710 2022 4678 2150 4614
+L 2278 5069
+C 2118 5133 1914 5178 1696 5178
+C 1005 5178 685 4736 685 4032
+L 685 3475
+L 211 3443
+L 211 3002
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-51" d="M 589 -1466
+L 1178 -1466
+L 1178 -288
+L 1158 320
+C 1472 58 1805 -83 2118 -83
+C 2912 -83 3629 602 3629 1792
+C 3629 2867 3142 3565 2246 3565
+C 1843 3565 1453 3334 1139 3072
+L 1126 3072
+L 1069 3475
+L 589 3475
+L 589 -1466
+z
+M 2022 410
+C 1792 410 1485 499 1178 768
+L 1178 2598
+C 1510 2906 1811 3072 2099 3072
+C 2765 3072 3021 2560 3021 1786
+C 3021 928 2598 410 2022 410
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-48" d="M 1760 -1600
+C 2835 -1600 3520 -1043 3520 -397
+C 3520 179 3110 429 2310 429
+L 1626 429
+C 1158 429 1018 589 1018 806
+C 1018 998 1114 1114 1242 1222
+C 1395 1146 1587 1101 1754 1101
+C 2470 1101 3027 1568 3027 2310
+C 3027 2611 2912 2867 2746 3027
+L 3456 3027
+L 3456 3475
+L 2246 3475
+C 2125 3526 1952 3565 1754 3565
+C 1056 3565 454 3085 454 2323
+C 454 1907 678 1568 909 1389
+L 909 1363
+C 723 1235 525 1005 525 717
+C 525 442 659 256 838 147
+L 838 115
+C 512 -83 326 -371 326 -672
+C 326 -1267 915 -1600 1760 -1600
+z
+M 1754 1498
+C 1357 1498 1018 1818 1018 2323
+C 1018 2835 1350 3136 1754 3136
+C 2170 3136 2496 2835 2496 2323
+C 2496 1818 2157 1498 1754 1498
+z
+M 1843 -1197
+C 1210 -1197 838 -960 838 -589
+C 838 -390 941 -179 1190 0
+C 1344 -38 1510 -51 1638 -51
+L 2240 -51
+C 2701 -51 2944 -166 2944 -493
+C 2944 -851 2515 -1197 1843 -1197
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-50"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(60.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(111.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(167.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(206.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(267.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(327.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(407.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e65f" transform="translate(429.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(489.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(528.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(572.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(610.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(632.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(670.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(724.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(780.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(831.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(892.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(947.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(994.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1017.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1054.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1115.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1170.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1193.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1237.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1275.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1314.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(1341.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1403.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1426.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1482.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1511.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1571.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1632.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1689.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1711.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1749.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1809.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1865.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1887.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1926.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1953.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2005.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2061.03125 0)"/>
+    </g>
+   </g>
+   <g id="text_8">
+    <!-- landside part inside the cell -->
+    <g style="fill: #8c7b63" transform="translate(345.12 103.237563) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4d"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(28.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(84.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(145.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(254.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(282 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(344 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(399.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(421.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(482.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(538.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(577.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(615.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(637.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(664.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(725.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(772.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(800.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(862.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(917.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(940.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(977.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1038.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1093.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1116.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1164.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1220.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1248.65625 0)"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <!-- rain -->
+    <g style="fill: #2a78d6" transform="translate(474.24 80.551734) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-53"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(36.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(92.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(119.890625 0)"/>
+    </g>
+   </g>
+   <g id="text_10">
+    <!-- (b) Cross-section in the computation (a channel cell is only the channel of width W) -->
+    <g style="fill: #282c30" transform="translate(23.04 234.592203) scale(0.106 -0.106)">
+     <defs>
+      <path id="NotoSansCJKjp-Bold-43" d="M 2304 -90
+C 3091 -90 3827 621 3827 1856
+C 3827 2950 3296 3674 2413 3674
+C 2061 3674 1702 3501 1414 3245
+L 1446 3821
+L 1446 5107
+L 506 5107
+L 506 0
+L 1242 0
+L 1318 378
+L 1350 378
+C 1638 77 1984 -90 2304 -90
+z
+M 2099 685
+C 1901 685 1664 755 1446 954
+L 1446 2534
+C 1690 2778 1907 2899 2150 2899
+C 2643 2899 2861 2522 2861 1837
+C 2861 1056 2522 685 2099 685
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-24" d="M 2509 -90
+C 3130 -90 3635 154 4026 608
+L 3520 1197
+C 3270 922 2957 730 2547 730
+C 1798 730 1318 1350 1318 2381
+C 1318 3398 1850 4013 2566 4013
+C 2925 4013 3200 3846 3443 3616
+L 3936 4218
+C 3629 4538 3155 4826 2547 4826
+C 1350 4826 346 3910 346 2349
+C 346 768 1318 -90 2509 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-56" d="M 1574 -90
+C 2067 -90 2406 154 2714 518
+L 2739 518
+L 2810 0
+L 3578 0
+L 3578 3584
+L 2637 3584
+L 2637 1165
+C 2394 845 2202 717 1914 717
+C 1562 717 1402 909 1402 1466
+L 1402 3584
+L 467 3584
+L 467 1350
+C 467 448 800 -90 1574 -90
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-5a" d="M 819 -1434
+C 1619 -1434 2003 -954 2317 -109
+L 3590 3584
+L 2688 3584
+L 2195 1920
+C 2106 1587 2016 1242 1939 909
+L 1907 909
+C 1805 1254 1715 1600 1606 1920
+L 1037 3584
+L 90 3584
+L 1485 70
+L 1421 -147
+C 1318 -461 1114 -691 749 -691
+C 666 -691 563 -666 499 -646
+L 326 -1370
+C 467 -1408 608 -1434 819 -1434
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Bold-47" d="M 179 2842
+L 666 2842
+L 666 0
+L 1600 0
+L 1600 2842
+L 2285 2842
+L 2285 3584
+L 1600 3584
+L 1600 3891
+C 1600 4288 1760 4454 2035 4454
+C 2163 4454 2298 4429 2419 4371
+L 2592 5075
+C 2432 5139 2189 5197 1907 5197
+C 1011 5197 666 4614 666 3872
+L 666 3578
+L 179 3539
+L 179 2842
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Bold-9"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-43" transform="translate(37.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-a" transform="translate(102.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(140 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-24" transform="translate(162.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-53" transform="translate(228.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(270.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(332.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(382.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-e" transform="translate(432.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(469.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(519.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(577.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(629.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(671.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(701.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(764.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(828.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(850.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(881.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(945.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(968.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(1010.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(1074.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1132.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(1155.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(1204.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4e" transform="translate(1267.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-51" transform="translate(1363.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-56" transform="translate(1428.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(1491.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(1531.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(1588.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(1630.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(1661.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(1723.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1788.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-9" transform="translate(1810.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(1848.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(1907.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(1930.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(1983.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(2047.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(2106.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(2170.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(2234.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2292.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2323.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(2346.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(2396.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2454.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2485.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2517.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(2540.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(2570.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2620.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(2642.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(2705.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(2769.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-5a" transform="translate(2800.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(2858.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(2881.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(2923.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(2987.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3045.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(3067.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(3120.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(3184.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(3243.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(3307.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(3371.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(3430 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3461.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-50" transform="translate(3484.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-47" transform="translate(3546.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3583.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-58" transform="translate(3606.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(3692.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-45" transform="translate(3722.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(3787.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(3829.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3893.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-38" transform="translate(3916.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-a" transform="translate(4007.609375 0)"/>
+    </g>
+   </g>
+   <g id="text_11">
+    <g id="patch_16">
+     <path d="M 220.619969 354.252
+L 264.660031 354.252
+L 264.660031 326.388
+L 220.619969 326.388
+z
+" style="fill: #e9e9e9"/>
+    </g>
+    <!-- not -->
+    <g style="fill: #6b6a66" transform="translate(235.872203 337.021766) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4f"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(61 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(119.6875 0)"/>
+    </g>
+    <!-- computed -->
+    <g style="fill: #6b6a66" transform="translate(222.081969 348.992563) scale(0.086 -0.086)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-4e" d="M 589 0
+L 1178 0
+L 1178 2522
+C 1491 2880 1786 3053 2048 3053
+C 2490 3053 2694 2778 2694 2125
+L 2694 0
+L 3277 0
+L 3277 2522
+C 3603 2880 3885 3053 4154 3053
+C 4595 3053 4800 2778 4800 2125
+L 4800 0
+L 5382 0
+L 5382 2202
+C 5382 3085 5043 3565 4333 3565
+C 3904 3565 3546 3290 3181 2899
+C 3040 3309 2758 3565 2221 3565
+C 1805 3565 1446 3302 1139 2970
+L 1126 2970
+L 1069 3475
+L 589 3475
+L 589 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-56" d="M 1606 -83
+C 2080 -83 2426 166 2752 544
+L 2771 544
+L 2816 0
+L 3302 0
+L 3302 3475
+L 2720 3475
+L 2720 1011
+C 2387 602 2138 422 1779 422
+C 1318 422 1126 698 1126 1344
+L 1126 3475
+L 538 3475
+L 538 1274
+C 538 384 870 -83 1606 -83
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-44"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(48.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(109.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(201.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(263.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(324.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(360.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(416.09375 0)"/>
+    </g>
+   </g>
+   <g id="text_12">
+    <g id="patch_17">
+     <path d="M 299.819969 354.252
+L 343.860031 354.252
+L 343.860031 326.388
+L 299.819969 326.388
+z
+" style="fill: #e9e9e9"/>
+    </g>
+    <!-- not -->
+    <g style="fill: #6b6a66" transform="translate(315.072203 337.021766) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4f"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(61 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(119.6875 0)"/>
+    </g>
+    <!-- computed -->
+    <g style="fill: #6b6a66" transform="translate(301.281969 348.992563) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-44"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(48.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(109.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(201.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(263.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(324.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(360.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(416.09375 0)"/>
+    </g>
+   </g>
+   <g id="text_13">
+    <!-- with a levee, the wall -->
+    <g style="fill: #eb6834" transform="translate(350.4 279.570531) scale(0.086 -0.086)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-d" d="M 480 -1216
+C 1056 -973 1414 -493 1414 122
+C 1414 550 1229 806 922 806
+C 685 806 480 653 480 397
+C 480 141 678 -13 909 -13
+L 979 -6
+C 973 -390 736 -698 339 -870
+L 480 -1216
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-58"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(80.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(107.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(145.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(206.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(228.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(284.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(307.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(335.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(391.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(443.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(498.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-d" transform="translate(554.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(581.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(604.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(641.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(702.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(758.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(780.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(859.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(915.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(944.265625 0)"/>
+    </g>
+    <!-- stands on the cell side -->
+    <g style="fill: #eb6834" transform="translate(350.4 292.801766) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-54"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(44.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(79.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(136.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(197.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(259.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(305.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(328.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(388.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(449.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(472.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(510.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(570.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(626.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(648.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(697.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(752.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(781.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(809.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(831.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(878.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(906.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(968.125 0)"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <!-- overflow skips the strip and enters -->
+    <g style="fill: #2a78d6" transform="translate(61.575531 274.669) scale(0.086 -0.086)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-4c" d="M 589 0
+L 1165 0
+L 1165 915
+L 1818 1677
+L 2835 0
+L 3469 0
+L 2157 2074
+L 3315 3475
+L 2662 3475
+L 1190 1645
+L 1165 1645
+L 1165 5094
+L 589 5094
+L 589 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-50"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(60.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(111.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(167.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(206.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(267.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(327.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(407.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(429.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4c" transform="translate(476.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(531.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(559.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(621.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(668.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(690.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(728.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(788.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(844.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(866.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(911.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(949.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(987.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(1015.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1077.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1099.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1156.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1217.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1279.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1301.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1356.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1417.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1454.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1509.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1547.90625 0)"/>
+    </g>
+    <!-- the neighbouring cell directly -->
+    <g style="fill: #2a78d6" transform="translate(81.72775 286.992531) scale(0.086 -0.086)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-43" d="M 2118 -83
+C 2912 -83 3629 602 3629 1792
+C 3629 2867 3142 3565 2246 3565
+C 1856 3565 1472 3347 1152 3078
+L 1178 3699
+L 1178 5094
+L 589 5094
+L 589 0
+L 1056 0
+L 1107 358
+L 1133 358
+C 1434 83 1798 -83 2118 -83
+z
+M 2022 410
+C 1792 410 1478 499 1178 768
+L 1178 2598
+C 1504 2906 1811 3072 2099 3072
+C 2765 3072 3021 2560 3021 1786
+C 3021 928 2598 410 2022 410
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-5a" d="M 646 -1498
+C 1338 -1498 1702 -973 1946 -294
+L 3251 3475
+L 2682 3475
+L 2054 1549
+C 1965 1235 1862 883 1773 563
+L 1741 563
+C 1619 890 1504 1242 1395 1549
+L 691 3475
+L 83 3475
+L 1478 -6
+L 1402 -269
+C 1254 -698 1011 -1018 621 -1018
+C 525 -1018 422 -986 352 -960
+L 237 -1427
+C 346 -1472 486 -1498 646 -1498
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-55"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(37.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(98.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(153.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(176.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(237.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(292.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(320.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(376.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(437.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(499.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(559.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(620.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(659.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(686.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(747.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(804.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(826.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(875.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(930.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(958.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(987.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1009.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1071.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1099.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1136.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1192.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1242.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1279.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(1308.28125 0)"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <!-- rain on the whole cell -->
+    <g style="fill: #2a78d6" transform="translate(350.4 251.531766) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-53"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(36.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(92.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(119.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(180.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(203.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(263.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(324.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(347.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(385 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(445.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(501.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(523.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(603.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(664.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(725.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(753.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(808.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(831.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(879.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(935.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(963.640625 0)"/>
+    </g>
+    <!-- goes into the channel -->
+    <g style="fill: #2a78d6" transform="translate(350.4 262.982531) scale(0.086 -0.086)">
+     <use xlink:href="#NotoSansCJKjp-Regular-48"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(54.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(115.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(170.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(217.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(240.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(267.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(328.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(364.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(425.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(447.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(485.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(546.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(601.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(624.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(675.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(735.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(792.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(853.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(914.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(969.4375 0)"/>
+    </g>
+   </g>
+   <g id="text_16">
+    <!-- landside cell -->
+    <g style="fill: #6b6a66" transform="translate(131.8045 389.985063) scale(0.088 -0.088)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4d"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(28.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(84.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(145.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(254.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(282 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(344 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(399.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(421.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(470.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(525.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(554.21875 0)"/>
+    </g>
+   </g>
+   <g id="text_17">
+    <!-- channel cell -->
+    <g style="fill: #6b6a66" transform="translate(257.730625 389.985063) scale(0.088 -0.088)">
+     <use xlink:href="#NotoSansCJKjp-Regular-44"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(51 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(111.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(168 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(229 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(290 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(345.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(373.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(396.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(444.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(500.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(528.625 0)"/>
+    </g>
+   </g>
+   <g id="text_18">
+    <!-- landside cell -->
+    <g style="fill: #6b6a66" transform="translate(381.4045 389.985063) scale(0.088 -0.088)">
+     <use xlink:href="#NotoSansCJKjp-Regular-4d"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(28.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(84.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(145.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(254.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(282 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(344 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(399.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(421.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(470.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(525.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(554.21875 0)"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 76.575375) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-2dd" d="M 1088 1018
+C 1510 1018 1888 1370 1888 1882
+C 1888 2394 1510 2746 1088 2746
+C 659 2746 288 2394 288 1882
+C 288 1370 659 1018 1088 1018
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_20">
+    <!-- In a cell whose width W is smaller than the cell size Δ, the part of the cell that -->
+    <g style="fill: #282c30" transform="translate(510.72 76.538) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-2a" d="M 646 0
+L 1235 0
+L 1235 4691
+L 646 4691
+L 646 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-5b" d="M 224 0
+L 2854 0
+L 2854 474
+L 960 474
+L 2797 3162
+L 2797 3475
+L 422 3475
+L 422 3002
+L 2054 3002
+L 224 314
+L 224 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-104" d="M 211 0
+L 3987 0
+L 3987 358
+L 2438 4691
+L 1766 4691
+L 211 358
+L 211 0
+z
+M 851 506
+L 1587 2650
+L 2080 4160
+L 2112 4160
+L 2598 2650
+L 3334 506
+L 851 506
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-47" d="M 211 3002
+L 685 3002
+L 685 0
+L 1267 0
+L 1267 3002
+L 2003 3002
+L 2003 3475
+L 1267 3475
+L 1267 4026
+C 1267 4474 1427 4710 1760 4710
+C 1882 4710 2022 4678 2150 4614
+L 2278 5069
+C 2118 5133 1914 5178 1696 5178
+C 1005 5178 685 4736 685 4032
+L 685 3475
+L 211 3443
+L 211 3002
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-2a"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(29.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(90.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(112.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(169 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(191.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(240 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(295.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(323.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(352.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(374.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(454.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(515.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(576.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(622.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(678.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(700.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(780.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(808.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(870.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(908.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(968.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(991.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1079.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1101.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1128.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1175.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1198.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(1244.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1337.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1393.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1422.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1450.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1506.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1544.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1567.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1604.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1665.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1721.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1782.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1805.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1843.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1903.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1959.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1981.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2030.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2085.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2114 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2142.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2164.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2211.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5b" transform="translate(2239.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2285.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2340.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(2363.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-d" transform="translate(2428.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2456.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2479.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2516.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2577.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2632.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(2655.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2715.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2772.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2810.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2848.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2870.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(2931.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2964.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2986.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(3024.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3084.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3140.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(3162.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3211.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(3266.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(3295.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3323.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3345.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(3383.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3444.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3499.09375 0)"/>
+    </g>
+    <!-- is not channel (1 − W/Δ) is not in the computation: 97 % of the cell for Δ = -->
+    <g style="fill: #282c30" transform="translate(510.72 89.918969) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-9" d="M 1530 -1254
+L 1888 -1094
+C 1338 -186 1075 902 1075 1990
+C 1075 3072 1338 4154 1888 5069
+L 1530 5235
+C 941 4275 589 3245 589 1990
+C 589 730 941 -301 1530 -1254
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6b2" d="M 563 0
+L 3136 0
+L 3136 486
+L 2195 486
+L 2195 4563
+L 1747 4563
+C 1491 4410 1190 4301 774 4224
+L 774 3853
+L 1613 3853
+L 1613 486
+L 563 486
+L 563 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-33f" d="M 243 2144
+L 3315 2144
+L 3315 2579
+L 243 2579
+L 243 2144
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-10" d="M 70 -1146
+L 499 -1146
+L 2413 5082
+L 1990 5082
+L 70 -1146
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-a" d="M 634 -1254
+C 1222 -301 1574 730 1574 1990
+C 1574 3245 1222 4275 634 5235
+L 269 5069
+C 819 4154 1094 3072 1094 1990
+C 1094 902 819 -186 269 -1094
+L 634 -1254
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-1b" d="M 890 2496
+C 1120 2496 1312 2675 1312 2944
+C 1312 3206 1120 3392 890 3392
+C 653 3392 467 3206 467 2944
+C 467 2675 653 2496 890 2496
+z
+M 890 -83
+C 1120 -83 1312 96 1312 358
+C 1312 627 1120 806 890 806
+C 653 806 467 627 467 358
+C 467 96 653 -83 890 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6ba" d="M 1466 -83
+C 2374 -83 3206 621 3206 2451
+C 3206 3917 2528 4646 1626 4646
+C 896 4646 282 4058 282 3181
+C 282 2253 794 1779 1581 1779
+C 1958 1779 2362 1997 2656 2355
+C 2630 896 2086 403 1446 403
+C 1165 403 877 538 691 762
+L 371 397
+C 614 122 973 -83 1466 -83
+z
+M 2643 2829
+C 2330 2381 1971 2208 1683 2208
+C 1114 2208 832 2586 832 3181
+C 832 3789 1178 4192 1632 4192
+C 2208 4192 2566 3712 2643 2829
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6b8" d="M 1267 0
+L 1875 0
+C 1952 1779 2176 2822 3251 4205
+L 3251 4563
+L 314 4563
+L 314 4058
+L 2592 4058
+C 1690 2810 1350 1722 1267 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-6" d="M 1312 1818
+C 1958 1818 2381 2362 2381 3309
+C 2381 4243 1958 4774 1312 4774
+C 672 4774 250 4243 250 3309
+C 250 2362 672 1818 1312 1818
+z
+M 1312 2176
+C 941 2176 691 2560 691 3309
+C 691 4058 941 4416 1312 4416
+C 1683 4416 1933 4058 1933 3309
+C 1933 2560 1683 2176 1312 2176
+z
+M 1446 -83
+L 1843 -83
+L 4435 4774
+L 4038 4774
+L 1446 -83
+z
+M 4582 -83
+C 5222 -83 5645 454 5645 1402
+C 5645 2342 5222 2874 4582 2874
+C 3942 2874 3520 2342 3520 1402
+C 3520 454 3942 -83 4582 -83
+z
+M 4582 275
+C 4211 275 3955 653 3955 1402
+C 3955 2150 4211 2515 4582 2515
+C 4947 2515 5210 2150 5210 1402
+C 5210 653 4947 275 4582 275
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-1e" d="M 243 2912
+L 3315 2912
+L 3315 3347
+L 243 3347
+L 243 2912
+z
+M 243 1376
+L 3315 1376
+L 3315 1811
+L 243 1811
+L 243 1376
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(27.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(74.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(96.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(157.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(216.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(254.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(276.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(327.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(388.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(444.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(505.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(566.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(621.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(650.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-9" transform="translate(672.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b2" transform="translate(706.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(762.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-33f" transform="translate(784.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(839.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(862.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-10" transform="translate(946.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(986.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-a" transform="translate(1051.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1085.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1107.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1135.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1182.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1204.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1265.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1324.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1361.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1384.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1411.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1472.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1495.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1532.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1593.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1649.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1671.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1720.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(1780.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(1873.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(1935.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1995.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2031.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2086.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2123.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2151.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2211.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1b" transform="translate(2272.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2300.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6ba" transform="translate(2323.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b8" transform="translate(2378.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2434.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-6" transform="translate(2456.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2548.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2570.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(2631.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2664.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2686.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2724.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2784.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2840.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2862.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2911.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2966.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2995.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3023.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(3045.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(3077.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(3137.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3176.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(3199.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3264.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1e" transform="translate(3287.078125 0)"/>
+    </g>
+    <!-- 250 m and W = 8 m. -->
+    <g style="fill: #282c30" transform="translate(510.72 104.151656) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-f6b3" d="M 282 0
+L 3232 0
+L 3232 506
+L 1907 506
+C 1670 506 1382 480 1139 461
+C 2221 1594 3008 2451 3008 3309
+C 3008 4115 2477 4646 1638 4646
+C 1043 4646 634 4378 256 3955
+L 595 3629
+C 858 3930 1184 4173 1568 4173
+C 2150 4173 2432 3802 2432 3283
+C 2432 2534 1658 1715 282 346
+L 282 0
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6b6" d="M 1677 -83
+C 2464 -83 3213 474 3213 1459
+C 3213 2445 2573 2886 1798 2886
+C 1517 2886 1306 2822 1094 2701
+L 1216 4058
+L 2982 4058
+L 2982 4563
+L 704 4563
+L 550 2368
+L 864 2170
+C 1133 2349 1331 2451 1645 2451
+C 2234 2451 2618 2074 2618 1440
+C 2618 806 2176 403 1619 403
+C 1075 403 730 653 467 922
+L 173 538
+C 493 224 941 -83 1677 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6b1" d="M 1779 -83
+C 2688 -83 3238 768 3238 2298
+C 3238 3821 2688 4646 1779 4646
+C 864 4646 320 3827 320 2298
+C 320 768 864 -83 1779 -83
+z
+M 1779 390
+C 1248 390 883 960 883 2298
+C 883 3635 1248 4179 1779 4179
+C 2310 4179 2675 3635 2675 2298
+C 2675 960 2310 390 1779 390
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f6b9" d="M 1792 -83
+C 2669 -83 3258 448 3258 1126
+C 3258 1741 2874 2067 2470 2310
+L 2470 2336
+C 2746 2547 3091 2957 3091 3437
+C 3091 4141 2605 4646 1805 4646
+C 1075 4646 518 4179 518 3482
+C 518 3002 813 2662 1152 2426
+L 1152 2400
+C 730 2170 294 1760 294 1165
+C 294 442 922 -83 1792 -83
+z
+M 2112 2483
+C 1562 2701 1050 2931 1050 3482
+C 1050 3923 1363 4211 1798 4211
+C 2298 4211 2592 3853 2592 3405
+C 2592 3066 2419 2765 2112 2483
+z
+M 1798 352
+C 1235 352 813 717 813 1216
+C 813 1645 1088 1978 1459 2214
+C 2118 1946 2701 1747 2701 1146
+C 2701 678 2342 352 1798 352
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-f" d="M 890 -83
+C 1120 -83 1312 96 1312 358
+C 1312 627 1120 806 890 806
+C 653 806 467 627 467 358
+C 467 96 653 -83 890 -83
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b3"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b6" transform="translate(55.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b1" transform="translate(111 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(166.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(188.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(281.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(303.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(360.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(421.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(483.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(505.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(593.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1e" transform="translate(615.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(671.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b9" transform="translate(693.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(749.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(771.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(864.21875 0)"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 119.417775) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_22">
+    <!-- The floodplain along the river becomes narrower by about Δ − W per river, -->
+    <g style="fill: #282c30" transform="translate(510.72 119.284087) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-35" d="M 1619 0
+L 2214 0
+L 2214 4192
+L 3635 4192
+L 3635 4691
+L 198 4691
+L 198 4192
+L 1619 4192
+L 1619 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-35"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(59.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(120.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(176.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(198.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(259.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(320.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(380.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(442.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(504.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(533.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(589.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(616.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(677.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(700.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(756.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(784.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(845.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(906.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(962.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(985.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1023.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1083.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1139.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1161.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1200.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1227.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1279.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1334.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1373.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(1396.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1457.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1513.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1561.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(1622.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1715.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1770.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1817.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1839.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1900.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1957.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1995.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2033.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(2093.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2173.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2228.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2267.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(2290.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(2351.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2403.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2426.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(2482.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2544.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(2604.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2665.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2703.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(2725.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2791.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-33f" transform="translate(2813.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2869.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(2891.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2979.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(3001.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3063.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(3119.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3157.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(3180.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(3219.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(3246.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3298.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(3353.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-d" transform="translate(3386.125 0)"/>
+    </g>
+    <!-- which changes the flooded area and the flood depth for the same water -->
+    <g style="fill: #282c30" transform="translate(510.72 132.624087) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-58"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(80.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(140.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(168.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(219.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(280.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(302.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(353.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(414.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(470.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(531.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(586.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(641.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(688.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(711.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(748.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(809.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(864.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(887.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(948.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1008.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1069.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1131.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1186.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1248.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1271.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1327.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1365.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1419.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1475.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1497.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1554.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1615.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1677.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1699.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1737.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1797.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1853.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(1875.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1936.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1997.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2057.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2119.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2142.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2204.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(2259.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2319.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2357.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2418.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(2440.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2472 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2532.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2571.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2593.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2631.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2692.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2747.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2770.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2816.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(2873.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2965.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3021.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(3043.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3122.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3177.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3213.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(3269.03125 0)"/>
+    </g>
+    <!-- volume. -->
+    <g style="fill: #282c30" transform="translate(510.72 146.994056) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-57"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(51.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(112.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(140.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(201.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(293.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(349.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 162.260175) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_24">
+    <!-- Overflow skips the strip along the river and enters the neighbouring landside -->
+    <g style="fill: #282c30" transform="translate(510.72 162.126488) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-30" d="M 2374 -83
+C 3552 -83 4378 858 4378 2362
+C 4378 3866 3552 4774 2374 4774
+C 1197 4774 371 3866 371 2362
+C 371 858 1197 -83 2374 -83
+z
+M 2374 435
+C 1530 435 979 1190 979 2362
+C 979 3533 1530 4256 2374 4256
+C 3219 4256 3770 3533 3770 2362
+C 3770 1190 3219 435 2374 435
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-30"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(74.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(125.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(181.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(220.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(281.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(341.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(421.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(443.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4c" transform="translate(490.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(545.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(573.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(635.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(682.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(704.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(742.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(803 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(858.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(880.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(925.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(963.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1001.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(1029.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1091.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1113.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1170.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1198.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1259.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1320.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1376.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1398.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1436.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1497.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1552.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1575.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1613.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1641.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1693.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1748.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1787.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1809.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1866.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1927.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1989.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2011.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2066.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2127.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2164.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2219.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2257.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2304.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2327.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2364.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2425.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2480.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2503.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2564.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2619.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(2647.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2703.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(2764.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2826.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(2886.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2947.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2986.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(3013.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(3074.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3131.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(3153.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3181.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(3238.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(3299.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(3361.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(3407.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(3435.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3497.484375 0)"/>
+    </g>
+    <!-- cell directly, and water returning from the landside does the same. The levee -->
+    <g style="fill: #282c30" transform="translate(510.72 175.466488) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-44"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(48.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(104 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(132.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(160.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(183.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(245.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(272.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(310.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(365.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(415.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(453.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(481.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-d" transform="translate(530.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(557.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(580.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(636.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(697.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(759.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(782.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(861.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(915.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(952.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1007.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1046.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1068.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1106.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1160.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(1198.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1259.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1297.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1358.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1386.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1447.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1503.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(1526.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1558.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1596.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(1657.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1749.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1772.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1809.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1870.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1925.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1948.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1976.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2033.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2094.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2156.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2202.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2230.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2292.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2347.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2370.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2432.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2492.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2548.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2594.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2617.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2655.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2715.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2771.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2793.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2840.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(2896.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2989.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(3044.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3072.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-35" transform="translate(3094.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(3154.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3215.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3270.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(3293.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3321.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(3377.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3429.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3484.671875 0)"/>
+    </g>
+    <!-- wall also stands on the cell side. -->
+    <g style="fill: #282c30" transform="translate(510.72 189.836456) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-58"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(79.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(135.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(163.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(192.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(214.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(270.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(299.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(346.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(406.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(429.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(473.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(509.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(565.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(626.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(688.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(735.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(757.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(818.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(879.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(901.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(939.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(999.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1055.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1077.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1126.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1181.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1210.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1238.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1260.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1307.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1335.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1397.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(1452.65625 0)"/>
+    </g>
+   </g>
+   <g id="text_25">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 205.102575) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_26">
+    <!-- The ground of a channel cell is the bed; natural levees and backswamps can -->
+    <g style="fill: #282c30" transform="translate(510.72 204.968888) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-1c" d="M 890 2496
+C 1120 2496 1312 2675 1312 2944
+C 1312 3206 1120 3392 890 3392
+C 653 3392 467 3206 467 2944
+C 467 2675 653 2496 890 2496
+z
+M 480 -1216
+C 1056 -973 1414 -493 1414 122
+C 1414 550 1229 806 922 806
+C 685 806 480 653 480 397
+C 480 141 678 -13 909 -13
+L 979 -6
+C 973 -390 736 -698 339 -870
+L 480 -1216
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-35"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(59.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(120.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(176.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(198.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(254.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(292.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(353.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(413.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(474.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(536.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(559.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(619.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(652.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(674.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(731.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(753.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(804.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(865.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(921.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(982.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1043.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1098.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1127.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1149.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1198.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1253.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1282.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1310.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1332.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1360.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1407.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1429.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1467.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1527.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1583.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(1605.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1667.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1723 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1c" transform="translate(1785 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1812.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1835.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1896.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1951 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(1988.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2049.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2085.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2141.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2170.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2192.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2221.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(2276.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2328.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2384.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2439.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2486.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2508.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2564.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2625.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2687.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(2710.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2770.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2826.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4c" transform="translate(2877.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2933.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(2979.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3058.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(3115.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(3207.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(3269.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3316.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(3339.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3388.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(3445.234375 0)"/>
+    </g>
+    <!-- be represented only by the ground of the neighbouring cells. -->
+    <g style="fill: #282c30" transform="translate(510.72 218.308887) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-43"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(61.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(117.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(139.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(177.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(232.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(294.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(332.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(387.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(434.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(490.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(551.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(587.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(642.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(704.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(727.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(787.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(848.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(877.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(929.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(951.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(1012.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1065.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1087.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1125.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1185.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1241.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1263.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1320.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1357.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(1418.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1479.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1540.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1602.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1624.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(1685.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1717.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1739.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1777.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1838.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1893.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1916.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1977.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2032.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(2060.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2116.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(2177.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2239 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(2299.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2360.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2399.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2426.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(2487.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2544 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2566.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2615 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2670.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2698.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2727.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(2774.015625 0)"/>
+    </g>
+   </g>
+   <g id="text_27">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 234.604975) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_28">
+    <!-- Rain on the whole cell goes directly into the channel (the volume is kept). The -->
+    <g style="fill: #282c30" transform="translate(510.72 234.512256) scale(0.092 -0.092)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-33" d="M 1235 2464
+L 1235 4211
+L 2022 4211
+C 2758 4211 3162 3994 3162 3379
+C 3162 2765 2758 2464 2022 2464
+L 1235 2464
+z
+M 3219 0
+L 3885 0
+L 2694 2054
+C 3328 2208 3750 2643 3750 3379
+C 3750 4352 3066 4691 2112 4691
+L 646 4691
+L 646 0
+L 1235 0
+L 1235 1990
+L 2080 1990
+L 3219 0
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-33"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(63.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(119.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(146.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(207.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(230.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(290.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(351.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(374.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(412 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(472.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(528.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(550.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(630.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(691.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(752.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(780.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(835.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(858.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(906.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(962.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(990.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1019.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1041.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1096.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1156.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1212.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1259.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1281.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1343.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1371.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1408.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1464.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1514.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1551.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(1580.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1632.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1654.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1682.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1743.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1779.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1839.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1862.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1900.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1960.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2016.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2038.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2089.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2150.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2206.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2267.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2328.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2384.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2412.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-9" transform="translate(2434.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2468.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2506.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2567.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2622.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(2644.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2696.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2757.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(2785.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(2846.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2938.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2994.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(3016.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(3044.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3090.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4c" transform="translate(3113.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3166.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(3221.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3282.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-a" transform="translate(3319.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(3353.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3381.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-35" transform="translate(3403.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(3463.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3524.359375 0)"/>
+    </g>
+    <!-- travel time across the strip along the river and ponding there are missing. -->
+    <g style="fill: #282c30" transform="translate(510.72 247.750913) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-55"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(37.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(73.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(130.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(181.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(237.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(265.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(288 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(325.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(353.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(445.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(501.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(523.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(579.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(630.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(668.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(729.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(776 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(822.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(845.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(882.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(943.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(999.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1021.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1066.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1103.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1142.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(1170.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1232.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1254.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1310.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1339.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1399.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1460.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1517.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1539.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1577.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1637.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1693.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1715.75 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1754.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1782.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1833.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1889.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1927.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1950.34375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2006.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2067.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2129.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(2152.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2214.046875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2274.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2335.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2397.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2425.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(2486.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2542.546875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2564.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2602.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2663.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2718.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2756.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2811.875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2834.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2890.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2928.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2983.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(3006.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(3098.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(3126.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(3172.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(3219.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(3247.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(3308.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(3364.6875 0)"/>
+    </g>
+   </g>
+   <g id="text_29">
+    <!-- • -->
+    <g style="fill: #6b6a66" transform="translate(503.04 264.107375) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-2dd"/>
+    </g>
+   </g>
+   <g id="text_30">
+    <!-- Where the flooding along the river itself matters, refine the cells to about the -->
+    <g style="fill: #282c30" transform="translate(510.72 263.973688) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-38"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(87.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(148.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(203.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(241.609375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(297.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(319.421875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(357.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(417.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(473.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e660" transform="translate(495.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(556.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(617.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(677.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(739.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(767.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(828.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(884.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(907.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(963.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(991.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1052.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1113.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1169.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1192.25 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1229.953125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1290.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1346.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1368.46875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1407.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1434.765625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1486.453125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1541.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1580.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1603.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1630.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1667.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1713.96875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1769.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(1797.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1830.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(1852.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1945.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2000.078125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2035.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2071.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2127.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2165.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-d" transform="translate(2212.375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2240.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(2262.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2300.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-e65f" transform="translate(2355.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2415.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2476.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2532.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2554.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(2592.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2652.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2708.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2730.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2779.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2834.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(2863.125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2891.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2938.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(2960.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(2996.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3057.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(3079.9375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(3136.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(3198.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-56" transform="translate(3258.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3319.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(3357.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(3379.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(3417.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(3477.84375 0)"/>
+    </g>
+    <!-- river width and resolve the channel. -->
+    <g style="fill: #282c30" transform="translate(510.72 278.343656) scale(0.092 -0.092)">
+     <use xlink:href="#NotoSansCJKjp-Regular-53"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(38.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(66.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(117.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(173.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(212.1875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(234.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(314.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(342.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(404.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(442 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(502.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(525.109375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(581.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(642.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(704.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(726.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(764.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(819.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(866.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(927.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(955.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1007.40625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1062.8125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1085.21875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1122.921875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1183.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1239.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1261.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1312.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1373.140625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1429.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1490.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1551.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1606.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(1635.25 0)"/>
+    </g>
+   </g>
+   <g id="text_31">
+    <!-- Schematic. W/Δ is enlarged for visibility. -->
+    <g style="fill: #6b6a66" transform="translate(23.04 415.120781) scale(0.09 -0.09)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-34" d="M 1946 -83
+C 2925 -83 3539 506 3539 1248
+C 3539 1946 3117 2266 2573 2502
+L 1907 2790
+C 1542 2944 1126 3117 1126 3578
+C 1126 3994 1472 4256 2003 4256
+C 2438 4256 2784 4090 3072 3821
+L 3379 4198
+C 3053 4538 2560 4774 2003 4774
+C 1152 4774 525 4256 525 3533
+C 525 2848 1043 2515 1478 2330
+L 2150 2035
+C 2598 1837 2938 1683 2938 1197
+C 2938 742 2573 435 1952 435
+C 1466 435 992 666 659 1018
+L 307 608
+C 710 186 1280 -83 1946 -83
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKjp-Regular-34"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(59.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(110.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(171.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(226.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(319.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(374.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(411.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(439.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(490.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(518.09375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-38" transform="translate(540.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-10" transform="translate(625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(664.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(729.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(752.203125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(779.703125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(826.5 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(848.90625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(904.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(965.3125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(993.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1050.015625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1087.71875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1142.625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(1198.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1260.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(1282.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(1313.84375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(1374.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1413.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-57" transform="translate(1435.640625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1487.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(1515.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1562.03125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-43" transform="translate(1589.53125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1651.328125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(1678.828125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1707.234375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(1734.734375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5a" transform="translate(1772.4375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(1820.734375 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd8d8597929">
+   <rect x="0" y="0" width="864" height="423.36"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="hc2cecb19c2" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#e9e9e9"/>
+   <path d="M -36 36
+L 36 -36
+M -32 40
+L 40 -32
+M -28 44
+L 44 -28
+M -24 48
+L 48 -24
+M -20 52
+L 52 -20
+M -16 56
+L 56 -16
+M -12 60
+L 60 -12
+M -8 64
+L 64 -8
+M -4 68
+L 68 -4
+M 0 72
+L 72 0
+M 4 76
+L 76 4
+M 8 80
+L 80 8
+M 12 84
+L 84 12
+M 16 88
+L 88 16
+M 20 92
+L 92 20
+M 24 96
+L 96 24
+M 28 100
+L 100 28
+M 32 104
+L 104 32
+M 36 108
+L 108 36
+" style="fill: #6b6a66; stroke: #6b6a66; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>

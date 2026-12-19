@@ -29,22 +29,16 @@ width, hydraulic modes). Specifying levees requires fn_rw.
 
 ![Subgrid channel width, section shape, levee and breach](../../figs/channel_subgrid_en.svg)
 
-(a) The state of a channel cell represents only the channel part of
-width W (fn_width) inside the cell; the levee is a virtual wall on the
-cell face (crest = landside elevation + bank0 with f_bank_datum = 1), and
-whatever exceeds the crest spills to the landside cell as Honma weir
-overtopping ([hydraulics supplement](hydraulics.md) §1). The section shape σ(h) = (h/D)^m (p_sect_m) sets the
-fraction of the water-surface width at depths below the transition depth D = crest − bed.
-(b) Wall edges are every edge (diagonals included) between channel and
-landside cells. A breach site is a pair of an adjacent channel cell
-(ic, jc) and landside cell (il, jl), and it lowers the crest of that one
-normal edge. By default (f_br_diag = 1) the four diagonal edges touching the site
-(dotted in the figure: two from the site's channel cell to the neighbours
-of the landside cell, two from the neighbours of the channel cell to the
-landside cell) drop to the same effective crest, so the passage width per
-breached cell becomes a full cell width. (c) The effective crest is lowered by the
-remaining fraction of br_series. The formulation of each mechanism and the
-basis of the defaults are in [Channels explained](channel_models.md).
+**Figure 1:** Overview of the channel features (schematic). (a) The state of a channel cell represents only the
+channel part of width W (fn_width) inside the cell. The levee is a virtual wall on the cell side, and water above the
+crest spills to the landside cell as Honma weir overtopping ([hydraulics supplement](hydraulics.md) §1). The section
+shape σ(h) is the fraction of the water-surface width at depths below the transition depth D. (b) A breach site is a
+pair of an adjacent channel cell (ic, jc) and landside cell (il, jl), and it lowers the crest of the normal edge
+between them. By default (f_br_diag = 1) the four diagonal edges touching the site (dotted: two from the site's
+channel cell to the neighbours of the landside cell, two from the neighbours of the channel cell to the landside
+cell) drop to the same effective crest, so the passage width per breached cell becomes a full cell width. (c) The
+effective crest is lowered by the remaining fraction of br_series. The formulation of each mechanism and the basis of
+the defaults are in [Channels explained](channel_models.md).
 
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page. Each feature section also ends with a short note on just the outputs that concern it.
 
@@ -176,6 +170,14 @@ in the following ways.
 - **Rain falling on a channel cell goes straight into the channel**: the rain on the whole cell gathers in the channel
   (the volume is kept). There is no travel time over the landside beside the river and no ponding there.
 
+![A channel cell has no landside part](../../figs/channel_nolandside_en.svg)
+
+**Figure 2:** A channel cell has no landside part (schematic). (a) In reality, the landside and the high-water bed
+inside the cell lie on both sides of the river of width W, and overflow first reaches them. (b) In the computation, a
+channel cell is only the channel of width W, and the landside part inside the cell (Δ − W) does not exist. Overflow
+enters the neighbouring landside cell directly, the levee wall stands on the cell side, and rain on the whole cell
+goes into the channel.
+
 How much it matters: the area lost inside channel cells is, per length of river, roughly "width of the channel cells −
 river width". With Δ = 250 m and a river 8 m wide it is 97 % of the area of a channel cell, and the share of a
 catchment taken by channel cells is roughly the density of the rivers drawn on the grid × Δ (6 % of the land in the
@@ -253,6 +255,13 @@ flooding at a confluence is supplement 1 of
    For example, a river 120 m wide centred on a cell boundary splits by covered fraction into two cells of 60 m + 60 m;
    make this 100 m + 20 m. Partial cells side by side are also linked by diagonal edges and convey more. Check this
    especially where a reach that controls the stage, such as a narrows, a bridge or a weir, lies there.
+
+![Making the channel mask and channel width on a coarse grid](../../figs/channel_coarse_mask_en.svg)
+
+**Figure 3:** The recommended method (schematic). (a) Steps 1 and 2: cells with a covered fraction f of 5 % or more
+become the channel mask with the width f·Δ (cells with f close to 1 are resolved channel). (b) Step 3: for a river
+narrower than one cell, put the centreline on one cell per column (8-connected) and give the river width as it is.
+(c) Step 4: for a river along the grid, repack the covered fraction of 60 m + 60 m into 100 m + 20 m.
 
 Give the channel levees as virtual walls on the channel cells (fn_bank, [Levees](#levees-virtual-walls)). A channel
 bounded by virtual walls carries the same flow whatever water (rain, ponding) lies on the landside beside it. Without

@@ -194,18 +194,18 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "93017b24ecf2c7f688648018d5194dcff998d9fbc58add69bfd858c28f37fb89",
-      "target_sha256": "428a0e465e56d161e04c1b6a4fa6f598011826b9211b9637033c86efa9bb1ece",
-      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
+      "source_sha256": "9caabd5ee9027a3f61ce2314c840db901703e7c39e82cba2186bb96d953e9060",
+      "target_sha256": "83f73aca63433846f93d4b2d5e49bf0298b15f0b0611a3060ca731f9f8166802",
+      "reviewer": "Claude (Claude Code session; compared the new figure captions and image lines of the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "fe78075c3f04e9cc86bc453c32642fde5684603cec95f6342600af6ab5671cd0",
-      "target_sha256": "b9149b601075416aa05ef03e4d3927104a9ef0460f44fb83fd90a7c04c5ad178",
-      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
+      "source_sha256": "b36417eca8969dae478087a507094ee708e5c9764bd92cee04aad7fdf9894360",
+      "target_sha256": "263e4881c358019b0b8ecdfeac0142d8a9a90b5f19d8ded0a47974d533d0bc8e",
+      "reviewer": "Claude (Claude Code session; compared the new figure captions and image lines of the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },

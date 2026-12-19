@@ -54,6 +54,14 @@ lower bound above acts on edges whose crest a breach has lowered (a breach
 lowered to the ground still flows by the weir formula with the crest
 $`\max(z_l, z_b)`$; §4).
 
+![How the levee crest is set and which edges get a wall](../../figs/channel_crest_en.svg)
+
+**Figure 1:** How the crest is set and which edges get a wall (schematic). (a) Settings that give the same crest of
+11.3 m with each of the three references of f_bank_datum. With 1, "ground + height" of the landside cells among the
+eight neighbours is combined into one value by the mean, the minimum or the maximum. (b) A wall stands only on edges
+where the crest is higher than the higher ground of the two sides. Even with bank0 = 0, edges toward landside cells
+lower than the mean get a wall.
+
 Whatever exceeds the crest spills to the landside as Honma weir
 overtopping ([hydraulic laws](hydraulics.md) §1). When the levee is deeply
 submerged (landside ponding far above the crest, a closed depression) the
@@ -128,6 +136,14 @@ affects the hydraulics of the floodplain (a narrower floodplain along the
 river, overflow going straight into the next cell, the ground elevation
 beside the river and the treatment of rain), with guides to its size, is
 summed up in [Channels](channel.md#subgrid-channel-width).
+
+![Plan-area fraction and conveyance cap of channel-width cells](../../figs/channel_width_cells_en.svg)
+
+**Figure 2:** Plan-area fraction and conveyance cap of channel-width cells (schematic). (a) $`L_{\mathrm{ch}}`$ is the
+sum of half the distances to the neighbouring channel cells: $`\Delta`$ along a straight channel, $`\Delta/2`$ at the
+upstream and downstream end cells and $`\sqrt{2}\,\Delta`$ along a 45° channel. (b) The conveyance cap applies to
+channel–channel edges and to edges between a channel cell and a sea cell, not to channel–landside edges. Open side
+boundary faces take $`q_b`$.
 
 - **Natural banks and dynamic opening correction.** Without a levee the
   exchange between the channel and the hillslopes stays the ordinary
@@ -236,6 +252,12 @@ from the inverse map from $`v_h`$ to $`h`$. $`m = 0`$ is the rectangle, 0.5
 roughly parabolic and 1 roughly triangular; at $`h \ge D`$ the dynamics
 degenerate to the rectangle.
 
+![Cross-section shape σ and the rectangular-equivalent depth](../../figs/channel_section_en.svg)
+
+**Figure 3:** Cross-section shape σ (schematic and graphs). (a) Sections for $`m = 0`$, 0.5 and 1 with water at depth
+$`h = 0.5D`$. (b) Wetted-width fraction $`\sigma(h)`$. (c) Rectangular-equivalent depth $`v_h`$. For the same $`v_h`$
+(volume) a larger $`m`$ gives deeper water, and for $`h \ge D`$ every $`m`$ gives a rectangle.
+
 **Transition depth D.** Not specified directly. On cells with an active
 levee it is "crest − bed" (with f_bank_datum = 1, bank0 + landside
 elevation − bed; bank0 + depth_rw when channel cell and landside have the
@@ -325,6 +347,13 @@ the discharge at 100 min is compared):
 | 2 | 64.6 | 25.1 / 0.39 | 78.0 / 1.21 |
 | 3 | 92.2 | 37.1 / 0.40 | 98.5 / 1.07 |
 | 5 | 138.1 | 60.5 / 0.44 | 134.1 / 0.97 |
+
+![Diagonal coupling of breaches and the breach discharge](../../figs/channel_breach_diag_en.svg)
+
+**Figure 4:** Diagonal coupling of breaches (schematic and measured values). (a) A breach 3 cells wide. With
+f_br_diag = 0 only the normal edges (the middle 0.414Δ of each side) open; with f_br_diag = 1 the diagonal edges
+touching the sites open too, and the opened length becomes the breach width + 0.586Δ. (b) The discharges of the table
+above divided by the discharge of the resolved levee.
 
 The resolved levee gives 0.85–0.93 times the broad-crested weir estimate
 $`Q = 1.7\,B\,H^{3/2}`$ (B = cells × dx, H = river level − floor): 34 vs 37
