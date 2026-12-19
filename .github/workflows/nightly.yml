@@ -223,9 +223,9 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。制限は仮の値で、ランナーの時間を最初の
-    # 実行で測って決め直す(developer.md §10)
-    timeout-minutes: 240
+    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。ランナーでは逐次と np=2 で約 53 分
+    # (Nightly #100)。制限はその約 2 倍(developer.md §10)
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
@@ -271,9 +271,10 @@ jobs:
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
     # 検定型のケース(reference を持たない)だけなので、照合する reference はない。ほかのジョブと同じ環境で回す
     runs-on: ubuntu-24.04
-    # ケースの README の実行時間(多くは手元の 1 スレッドの CPU 時間)の合計は、組 1 が約 140 分、組 2・3 が約 90 分。
-    # 制限は仮の値で、ランナーの時間を最初の実行で測って決め直す(developer.md §10)
-    timeout-minutes: 300
+    # ケースの README の実行時間(多くは手元の 1 スレッドの CPU 時間)の合計で組を分けた(組 1 は wave_shore だけ)。
+    # ランナーでは組 1 が約 94 分、組 2 が約 61 分、組 3 が約 50 分(Nightly #100)。制限は組 1 の約 2 倍
+    # (developer.md §10)
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:
