@@ -8,12 +8,16 @@ A dam-break flow in a straight channel between dry banks checks bank erosion, wh
 than the water surface (bank faces) retreat by the shear stress at the toe. There is no comparison with an analytic
 solution: the criteria are the conservation of sediment volume, that only the two bank rows next to the channel are
 eroded, and the linearity of the erosion law in the coefficient K_b. The test also checks the bank coefficient of
-fixation (`f_fixation`) and the shielding by slump blocks (the bank mode of `f_rockfall`). The equations are in the
+fixation (`f_fixation`) and the shielding by slump blocks (the bank mode of `f_rockfall`). It also checks the
+condition under which adding avalanching (`f_repose`) to slump blocks leaves hardly any rockfall, and the warning
+printed at startup in that case. The equations are in the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
 Doubling K_b makes the volume lost from the banks 1.996 times larger (the criterion is 2 ± 2 %). With fixation also
 acting on the banks, they are hardly eroded (1.3e-4 times kb1), and with the toe covered by slump-block talus the bank
-erosion is 0.004 times that without shielding.
+erosion is 0.004 times that without shielding. Combined with avalanching at 35°, no rockfall occurs after the initial
+banks have collapsed, and avalanching removes the steps the flow cuts (a warning is printed at startup). At 60°,
+rockfall removes those steps (no warning).
 
 **Contents**
 
@@ -45,11 +49,11 @@ in the slump configurations.
 | Roughness | n = 0.03 |
 | Bed load | Ashida–Michiue, d50 = 1 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity λ = 0.4, limit of bed change per update `fluv_dzmax` = 0.05 m, soil thickness 10 m |
 | Bank erosion | `f_berode = 1`, τ*c,b = 0.05, m = 1, K_b = 1e-5 m/s (kb1) and 2e-5 m/s (kb2) |
-| Time | dt = 0.05 s, 60 s; the bed is updated every step |
-| Output | H, Z, Sd (and Ht for slump and slump0) at 0 and 60 s into `result_<configuration>/`; the final state into `save_<configuration>/state.dat` |
+| Time | dt = 0.05 s, 60 s (10 s for rep35_t10 and rep60_t10, one step for repwin32, repwin40 and repwin40r3); the bed is updated every step |
+| Output | H, Z, Sd (and Ht for the configurations with rockfall) at 0 and 60 s and at the end into `result_<configuration>/`; for the eight 60 s configurations, the final state into `save_<configuration>/state.dat` |
 
 The ground and the flow are the same as in [test/bankface](../../bankface/en/README.md) (`make_init.py` has the same
-contents as bankface's). There are six configurations.
+contents as bankface's). There are 13 configurations.
 
 | Configuration | Difference | Criteria |
 |---|---|---|
@@ -59,6 +63,13 @@ contents as bankface's). There are six configurations.
 | fix1 | as fix0 with c_τ,b = c_τ (`fix_ctau_bank = −1`; default) | 5 |
 | slump | kb1 + the bank mode of rockfall and talus (`f_rockfall = 1`, `rf_bank = 1`, H_c = 1.5 m, talus angle of repose 35°) + shielding h_cover = 0.1 m | 6, 7, 8 |
 | slump0 | as slump without shielding (h_cover = 0) | 6, 7 |
+| rep35 | slump + avalanching (`f_repose = 1`, φ_r = 35°); H_c = 1.5 m ≥ tan 35°·Δx = 0.70 m | 9 |
+| rep35_t10 | rep35 stopped at 10 s | 9 |
+| rep60 | slump + avalanching with φ_r = 60°; H_c < tan 60°·Δx = 1.73 m | 9 |
+| rep60_t10 | rep60 stopped at 10 s | 9 |
+| repwin32 | slump + avalanching with φ_r = 32° + a window (`rf_rc = 3`); φ_r ≤ the talus angle of repose 35°; one step | 9 |
+| repwin40 | slump + avalanching with φ_r = 40° + a window r_c = 1 m; H_c ≥ tan 40°·r_c = 0.84 m; one step | 9 |
+| repwin40r3 | repwin40 with the window widened to r_c = 3 m; H_c < tan 40°·r_c = 2.52 m; one step | 9 |
 
 ## Theory
 
@@ -120,6 +131,38 @@ This is the grid form of the block-cover coefficient of Asahi et al.[^asahi13], 
 thickness to block size (developer.md §84.17). The volume left as talus is smaller than the total collapse by the amount
 removed.
 
+**Combined with avalanching.** Avalanching (`f_repose`) moves the part $`e`$ of the step to the neighbouring cell above
+$`\tan\phi_r\,d_k`$ on an edge k whose source cell has soil, $`\mathrm{relax}\cdot e/16`$ per update towards the lower side.
+As long as it relaxes steps faster than the flow cuts them, the steps of slopes with soil do not exceed
+$`\tan\phi_r\,d_k`$. The adjacent version of rockfall (`rf_rc` = 0) moves the part of a step above
+$`H_c\,d_k/\min(\Delta x, \Delta y)`$ (`rf_iso` = 1), so rockfall needs a critical slope smaller than the slope of the angle
+of repose.
+
+```math
+\frac{H_c}{\min(\Delta x,\ \Delta y)} < \tan\phi_r
+```
+
+The window version (`rf_rc` > 0) moves only edges steeper than the talus angle of repose $`\phi_t`$ (`rf_phi`), by the
+part of the drop $`H_w`$ measured within the window of radius $`r_c`$ above $`H_c`$. Rockfall needs both of the following (the
+second is a guide: it can be off by up to 8 % because the window measures drops differently from the steps between the
+8 neighbours that avalanching relaxes).
+
+```math
+\phi_r > \phi_t,
+\qquad
+\frac{H_c}{r_c} < \tan\phi_r
+```
+
+When a setting does not meet this, a warning is printed at startup (`WARNING: geomorph: … rockfall hardly occurs on
+them …`; printed by rank 0 only; the computation does not change; developer.md §176.10). No warning is printed with
+undercut collapse (`rf_uc` > 0), which also starts when the toe is cut, nor with bedrock collapse (`rf_bedrock` = 1),
+which also occurs at bedrock steps that avalanching does not move. Steps that exceed the limits from the start (the
+2 m banks of this test) are relaxed by both avalanching and rockfall. In rep35 ($`\tan 35^\circ \cdot \Delta x`$ = 0.70 m ≤ H_c),
+once the initial banks have collapsed, avalanching should remove the steps the flow cuts by scouring the toe, and
+rockfall should not occur. In rep60 ($`\tan 60^\circ \cdot \Delta x`$ = 1.73 m > H_c), avalanching leaves steps up to 1.73 m,
+so rockfall should remove them. Both processes relax a part of the excess per update, so the collapse of the initial
+steps lasts a few seconds.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`z`$, $`z_0`$, $`\Delta z`$ | ground level, initial ground level, their difference | m |
@@ -135,6 +178,10 @@ removed.
 | $`a`$, $`a_b`$ | degree of fixation, and that of the bank cell | — |
 | $`T_{\mathrm{fix}}`$, $`c_{\tau,b}`$ | time constant of fixation and the bank increment ratio | h, — |
 | $`H_c`$ | critical height of collapse of a bank face (1.5) | m |
+| $`\phi_r`$, $`\phi_t`$ | angle of repose of avalanching (`repose_phi`) and that of the talus (`rf_phi`; 35) | ° |
+| $`d_k`$ | distance between the centres of the two cells of edge k | m |
+| $`e`$, relax | excess of a step, and the relaxation factor (`repose_relax` = 0.5) | m, — |
+| $`r_c`$, $`H_w`$ | radius of the window (`rf_rc`) and the drop measured in it | m |
 | $`h_t`$, $`h_{\mathrm{cover}}`$ | talus thickness and the thickness that fully shields the bank face (0.1) | m |
 
 ## Pass criteria
@@ -200,6 +247,43 @@ B_{\mathrm{slump}} < 0.1\,B_{\mathrm{slump0}}
 0 < \sum_{i,j} h_{t,i,j}\,\Delta x\,\Delta y < R_{\mathrm{slump}}
 ```
 
+**9. The startup warning with avalanching, and whether rockfall continues** (rep35, rep35_t10, rep60, rep60_t10,
+repwin32, repwin40, repwin40r3). $`W`$ is the number of warning lines (`rockfall hardly occurs`) of one run in
+`Screen.log`. Only rank 0 prints the warning, so it is one line under MPI too. It is printed for rep35, rep35_t10,
+repwin32 and repwin40, and not for the other 9 runs (the 6 configurations of criteria 1–8 and rep60, rep60_t10 and
+repwin40r3).
+
+```math
+W = 1\quad(\text{the 4 warned runs}),
+\qquad
+W = 0\quad(\text{the other 9 runs})
+```
+
+$`R(t)`$ and $`A(t)`$ are the volumes of the rockfall ledger (`rockfall moved`) and the avalanching ledger
+(`angle-of-repose avalanching moved`) of the run stopped at t. An equality means that the sets of ledger lines (the volume
+and the number of edge-updates of each rank) are the same. $`\varepsilon`$ is the largest amount by which a step to a
+neighbouring cell (8 directions) exceeds $`\tan 35^\circ \cdot d_k`$ in the ground of rep35 at 60 s. After 10 s, when the
+collapse of the initial steps is over, no rockfall occurs in rep35 and avalanching removes the steps, keeping them at the
+angle of repose; in rep60 rockfall removes the steps and avalanching does not move.
+
+```math
+R_{\mathrm{rep35}}(60\ \mathrm{s}) = R_{\mathrm{rep35}}(10\ \mathrm{s}),
+\qquad
+A_{\mathrm{rep35}}(60\ \mathrm{s}) - A_{\mathrm{rep35}}(10\ \mathrm{s}) > 0.01\ \mathrm{m^3},
+\qquad
+\varepsilon < 10^{-3}\ \mathrm{m}
+```
+
+```math
+R_{\mathrm{rep60}}(60\ \mathrm{s}) - R_{\mathrm{rep60}}(10\ \mathrm{s}) > 0.01\ \mathrm{m^3},
+\qquad
+A_{\mathrm{rep60}}(60\ \mathrm{s}) = A_{\mathrm{rep60}}(10\ \mathrm{s})
+```
+
+The 0.01 m³ is a lower bound that separates these volumes from the rest of the relaxation of the initial steps (in a
+control run without water, both rockfall and avalanching move less than 1e-4 m³ after 10 s; developer.md §176.10). The
+number of edge-updates in the ledgers also counts edges with a tiny excess, so the volumes are compared.
+
 There is no comparison with a reference.
 
 ## Results
@@ -244,6 +328,33 @@ the channel).
 - The minimum talus of slump only just reaches h_cover; with a slightly stronger flow the shielding would become
   partial. The test does not judge the amount of bank erosion under partial shielding.
 
+![Combined with avalanching: cross-section of the banks after 60 s, and the volumes moved by rockfall and avalanching from 10 s to 60 s](figs/repose.svg)
+
+**Figure 3** Combined with avalanching (criterion 9). (a) Cross-section at x = 15.5 m after 60 s. Avalanching relaxes the
+banks of rep35 into steps of at most tan 35°·Δx = 0.70 m, and rockfall brings the banks of rep60 to steps of
+H_c = 1.5 m. (b) Volumes moved by rockfall and avalanching from 10 s to 60 s (differences of the ledgers). The steps cut
+by the flow are removed only by avalanching in rep35 and only by rockfall in rep60.
+
+| Configuration | Startup warning | Rockfall ledger R (10 s → 60 s) | Avalanching ledger A (10 s → 60 s) | Result |
+|---|---|---|---|---|
+| rep35, rep35_t10 (φ_r = 35°) | printed (1 line each) | 1.53862 → 1.53862 m³ (same set of lines) | 76.92451 → 77.22000 m³ (+0.29549) | pass (9; ε = 2.1e-5 m) |
+| rep60, rep60_t10 (φ_r = 60°) | not printed | 25.89616 → 26.07469 m³ (+0.17853) | 4.21288 → 4.21288 m³ (same set of lines) | pass (9) |
+| repwin32 (window r_c = 3 m, φ_r = 32°) | printed (1 line) | — (one step) | — | pass (9) |
+| repwin40 (window r_c = 1 m, φ_r = 40°) | printed (1 line) | — (one step) | — | pass (9) |
+| repwin40r3 (window r_c = 3 m, φ_r = 40°) | not printed | — (one step) | — | pass (9) |
+
+- In rep35 the initial 2 m banks exceed H_c, so rockfall occurs, but avalanching relaxes the steps at the same time and
+  rockfall stops at 1.54 m³ (avalanching has moved 76.9 m³ by 10 s). From 10 s to 60 s avalanching removes 0.295 m³ of the
+  steps the flow cuts by scouring the toe, and the rockfall ledger does not change, line by line. After 60 s the banks are
+  a staircase of steps no higher than 0.70 m (Figure 3 (a)), and steps to neighbouring cells exceed tan 35°·d_k by at most
+  2.1e-5 m (the rest of the relaxation).
+- In rep60 avalanching relaxes only steps above 1.73 m, so it moves 4.21 m³ at first and stops, and rockfall brings the
+  banks to steps of H_c (25.90 m³ by 10 s). From 10 s to 60 s rockfall removes 0.179 m³ of the steps the flow cuts
+  (Figure 3 (b)).
+- The three window configurations check only whether the startup warning is printed. It is printed for repwin32
+  regardless of H_c (φ_r ≤ φ_t) and for repwin40 (tan 40°·r_c = 0.84 m ≤ H_c), and not for repwin40r3 with the window
+  widened to r_c = 3 m (2.52 m > H_c).
+
 ## Limitations
 
 - The form of the erosion law and the value of K_b are not checked (K_b is a calibration value). The test looks only
@@ -254,9 +365,16 @@ the channel).
   [examples/meander](../../../examples/meander/en/README.md).
 - Fixation is used only in the extreme setting where $`a`$ of the banks reaches 1 at once (T_fix = 3.6 s); the amount of
   bank erosion while $`a`$ grows is not judged. Fixation itself is checked by [test/fixation](../../fixation/en/README.md).
-- The critical height of collapse (1.5 m) is lower than the initial bank step (2 m), and the collapse stops when the
-  step matches H_c. The sequence of a meandering channel, where pool scour makes the step higher until it collapses,
-  is not checked (the example examples/meander, `param_cohesive_slump.txt`).
+- The critical height of collapse (1.5 m) is lower than the initial bank step (2 m); rockfall first brings the initial
+  steps down to H_c, and then continues only as far as the flow carries the talus away from the toe. The sequence of a
+  meandering channel, where pool scour raises a bank lower than H_c until it collapses, is not checked (the example
+  examples/meander, `param_cohesive_slump.txt`).
+- Criterion 9 checks whether rockfall continues with two angles of repose (35° and 60°) in the adjacent version of the
+  bank mode; for the window version it checks only whether the startup warning is printed. It does not check that hardly
+  any rockfall occurs in the window version, settings near the boundary of the condition (critical slopes close to
+  tan φ_r), or cases where the flow cuts steps faster than avalanching relaxes them. That the volumes moved after 10 s
+  are due to the flow was checked by control runs without water (developer.md §176.10); the test only separates them by
+  the lower bound of 0.01 m³.
 - The collapse by the angle of repose (`f_repose`) is checked by [test/repose](../../repose/en/README.md), and blocking of
   bed load at bank faces by [test/bankface](../../bankface/en/README.md).
 
@@ -264,27 +382,27 @@ the channel).
 
 ```
 make
-./Run.sh            # serial (6 runs; at most about 1 minute on 1 thread)
+./Run.sh            # serial (13 runs; about 20 seconds on 1 thread)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
-python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+python3 Fig.py      # draws Figures 1–3 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
-There is no comparison with a reference. `Check_berode.py` judges pass or fail. Criteria 7 and 8 read the ledger lines
-of `Screen.log`. Each rank prints its own ledger lines, so under MPI the lines of one run are summed. Running two
+There is no comparison with a reference. `Check_berode.py` judges pass or fail. Criteria 7–9 read the ledger and
+warning lines of `Screen.log`. Each rank prints its own ledger lines, so under MPI the lines of one run are summed. Running two
 `Run_MPI.sh` at the same time in the same directory mixes the run blocks and gives a wrong judgement (developer.md
-§84.17). `Run.sh` copies the final states to `save_<configuration>_serial/`, and
+§84.17). `Run.sh` copies the final states of the eight 60 s configurations to `save_<configuration>_serial/`, and
 `Run_MPI.sh` also checks that the MPI `state.dat` and `geomorph_rockfall.dat` are byte-identical to them.
 
 | File | Contents |
 |---|---|
 | `make_init.py` | generates the ground (`zinit.txt`) and the initial depth (`hinit.txt`); shares the channel rows and dimensions with `Check_berode.py` and `Fig.py` |
-| `param_kb1.txt` and 5 others | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 6 configurations, judge |
-| `Check_berode.py` | the pass criteria (items 1–8) |
-| `Fig.py` | Figures 1 and 2 |
-| `Screen.log` | screen output; criteria 7 and 8 and Figure 2 read its ledger lines of bank erosion and rockfall |
-| `result_<configuration>/` | output of H, Z, Sd (and Ht for slump and slump0) at 0 and 60 s |
-| `save_<configuration>/state.dat` | final state; used by the criteria and Figure 2 |
+| `param_kb1.txt` and 12 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 13 configurations, judge |
+| `Check_berode.py` | the pass criteria (items 1–9) |
+| `Fig.py` | Figures 1–3 |
+| `Screen.log` | screen output; criteria 7–9 and Figures 2 and 3 read its ledger lines of bank erosion, rockfall and avalanching and the startup warnings |
+| `result_<configuration>/` | output of H, Z, Sd (and Ht for the configurations with rockfall) at 0 and 60 s and at the end |
+| `save_<configuration>/state.dat` | final state of the eight 60 s configurations; used by the criteria and Figures 2 and 3 |
 
 ## Related documents
 
@@ -293,7 +411,7 @@ of `Screen.log`. Each rank prints its own ledger lines, so under MPI the lines o
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `f_berode`, `berode_kb`,
   `berode_tausc`, `berode_m`, `berode_hcover`, `fix_ctau_bank`, `rf_bank`
 - developer.md §84.4 (bank erosion and collapse by the angle of repose), §84.13 (bank coefficient of fixation), §84.17
-  (slump blocks), §84.2 (blocking at bank faces)
+  (slump blocks), §84.2 (blocking at bank faces), §176.10 (startup warning when combined with avalanching)
 - docs/meander_plan.md §3.3 and §3.3b (design study of bank erosion and slump blocks; Japanese)
 - [test/bankface](../../bankface/en/README.md), [test/repose](../../repose/en/README.md),
   [test/fixation](../../fixation/en/README.md), [test/bendsed](../../bendsed/en/README.md)

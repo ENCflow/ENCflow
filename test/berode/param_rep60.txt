@@ -1,0 +1,69 @@
+!======================================================================
+! berode: 崩落土塊と安息角崩落を組むときの起動時の注意の検定(developer.md §176.10)
+!   slump に安息角崩落(φ_r = 60°)を足す。tan 60°·min(Δx, Δy) = 1.73 m が H_c = 1.5 m より
+!   大きいので注意は出ず、流れが作る段差で崩落が続く(10 s で打ち切る param_rep60_t10.txt より
+!   崩れた体積が増える)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.05
+  t0 = 0
+  tt = 60
+  dt_disp = 10
+  dt_file = 60
+  dt_recrd = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_rep60'
+  dir_save = 'save_rep60'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_z = 1
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 1               ! 水深ファイル(水路内のみ。河岸は乾燥)
+  fn_hinit = 'hinit.txt'
+/
+
+&list_geoinfo
+  lx = 60.0
+  ly = 20.0
+  nx = 60
+  ny = 20
+  f_ztype = 1
+  fn_z = 'zinit.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 10.0                ! 可動層厚(供給量制限が発動しない厚さ)
+  sy0 = 0.2
+/
+
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0
+  f_fluvial = 1
+  f_qbform = 1
+  fluv_d50 = 0.001
+  fluv_tausc = 0.05
+  fluv_porosity = 0.4
+  fluv_sgrav = 1.65
+  fluv_dzmax = 0.05
+  f_berode = 1              ! 側岸侵食
+  berode_kb = 1.0e-5         ! 侵食速度係数 K_b (m/s)
+  berode_tausc = 0.05       ! 河岸の限界無次元掃流力
+  berode_m = 1.0            ! べき指数
+  berode_hcover = 0.1      ! 崖錐がこの厚さで河岸面を完全遮蔽 (m)。0 = 遮蔽なし
+  f_rockfall = 1            ! 崩落と崖錐
+  rf_bank = 1               ! 河岸モード(水面下の段は除外、崖錐は掃流で減る)
+  rf_hc = 1.5               ! 河岸面の限界高さ H_c (m)(河岸 2 m > H_c)
+  rf_phi = 35.0             ! 崖錐の安息角
+  f_repose = 1              ! 安息角崩落
+  repose_phi = 60.0         ! 安息角 φ_r (deg)
+/

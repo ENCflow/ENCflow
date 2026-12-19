@@ -17,13 +17,27 @@
 #         RATIO_COVER 未満(崖錐 ht >= h_cover の脚部では河岸面に掃流力が届かない)
 #     (8) 搬出: 終端の崖錐の総量 Σht·ΔxΔy が崩落の台帳「rockfall moved」(かさ)より小さい
 #         (掃流砂が崖錐を運び去った分)かつ > 0
+#     (9) 安息角崩落と組むときの起動時の注意(§176.10。slump + f_repose):
+#         (9a) 注意(「rockfall hardly occurs」)は rep35・rep35_t10(隣接版、tan 35°·Δx = 0.70 m ≤ H_c)・
+#              repwin32(窓版、φ_r = 32° ≤ rf_phi = 35°)・repwin40(窓版、tan 40°·r_c = 0.84 m ≤ H_c)で
+#              1 行ずつ(rank 0 だけが出す)、ほかの実行(rep60・rep60_t10・repwin40r3 と (1)〜(8) の実行)で 0 行
+#         (9b) rep35 の崩落の台帳(体積・自由面のエッジ更新の数。ランクごとの行の組)は 10 s で打ち切った
+#              rep35_t10 と同じ(始めの河岸 2 m が崩れた後は崩落しない)で、10 s から 60 s に安息角崩落が
+#              VMIN_REP より多く動かす(流れが作る段差を安息角崩落が緩める)。60 s の地盤で、隣のセル(8 方向)
+#              との段差の tan 35°·d_k からの超過は TOL_REP 未満(安息角崩落が段差を保つ = 注意の前提)
+#         (9c) rep60(tan 60°·Δx = 1.73 m > H_c、注意なし)では、10 s から 60 s に崩落が VMIN_REP より多く
+#              崩し(流れが作る段差で崩落が続く)、安息角崩落の台帳は rep60_t10 と同じ
+#         VMIN_REP は、始めの段の緩和の残り(水のない対照で 10 s の後に 1e-4 m3 未満。developer.md §176.10)と
+#         分ける下限。台帳のエッジ更新の数は、超過がごく小さい辺も数えるので体積で比べる
 #   使い方: Check_berode.py(カレントの save_kb1, save_kb2, …, result_slump*, Screen.log を読む)
-import sys, struct, os
+import sys, struct, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, J1, J2, h_of
 
 SD0 = 10.0
 TOL_SUM, TOL_SD, TOL_RATIO, RATIO_FIX, RATIO_COVER = 1.0e-9, 1.0e-10, 0.02, 0.05, 0.1
+TOL_REP = 1.0e-3                     # (9b) 安息角からの段差の超過の許容 (m)(緩和の残り)
+VMIN_REP = 0.01                      # (9b)(9c) 10 s の後に動いた体積の下限 (m3)(始めの段の緩和の残りと分ける)
 DX = 1.0
 
 
@@ -135,5 +149,58 @@ print("(7) 遮蔽: 側岸侵食 slump %.5f m3 = slump0 %.5f m3 の %.3f 倍 (< %
 g8 = 0.0 < httot < vrock["slump"]
 print("(8) 搬出: 終端の崖錐 %.3f m3 < 崩落の台帳 %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
 ok = ok and g7 and g8
+
+# (9) 安息角崩落と組むときの起動時の注意(developer.md §176.10)。注意は rank 0 だけが出すので
+#     MPI でも 1 実行に 1 行。台帳の行はランクごとなので、行の組(体積の文字列・更新の数)を並べ替えて比べる
+WARN_TAGS = ("rep35", "rep35_t10", "repwin32", "repwin40")
+ALL_TAGS = ("kb1", "kb2", "fix0", "fix1", "slump", "slump0", "rep35", "rep35_t10", "rep60", "rep60_t10",
+            "repwin32", "repwin40", "repwin40r3")
+nwarn, rock, aval, cur = {}, {}, {}, None
+for line in open("Screen.log", encoding="utf-8", errors="replace"):
+    m = re.search(r"reading list_sysparam in param_(\w+)\.txt", line)
+    if m:
+        cur = m.group(1)
+        nwarn[cur] = 0
+        continue
+    if cur is None:
+        continue
+    if "rockfall hardly occurs" in line:
+        nwarn[cur] += 1
+    m = re.search(r"rockfall moved\s+(\S+)\s*m3 \(bulk\) over (\d+) free-face", line)
+    if m: rock.setdefault(cur, []).append((m.group(1), int(m.group(2))))
+    m = re.search(r"avalanching moved\s+(\S+)\s*m3 \(bulk\) over (\d+) edge-updates", line)
+    if m: aval.setdefault(cur, []).append((m.group(1), int(m.group(2))))
+missing = [t for t in ALL_TAGS if t not in nwarn]
+g9a = not missing and all(nwarn[t] == (1 if t in WARN_TAGS else 0) for t in ALL_TAGS)
+print("(9a) 起動時の注意: %s で各 %s 行、ほかの %d 実行で計 %d 行%s : %s"
+      % ("・".join(WARN_TAGS), "/".join(str(nwarn.get(t, "-")) for t in WARN_TAGS), len(ALL_TAGS) - len(WARN_TAGS),
+         sum(nwarn.get(t, 0) for t in ALL_TAGS if t not in WARN_TAGS),
+         "(実行がない: %s)" % " ".join(missing) if missing else "", "PASS" if g9a else "FAIL"))
+
+
+def tot(d, t):
+    return sum(float(v) for v, n in d.get(t, [])), sum(n for v, n in d.get(t, []))
+
+
+r0, r1 = tot(rock, "rep35_t10"), tot(rock, "rep35")
+a0, a1 = tot(aval, "rep35_t10"), tot(aval, "rep35")
+dz35, _ = load("rep35")
+z35 = [[z0[j][i] + dz35[j][i] for i in range(NX)] for j in range(NY)]
+t35 = math.tan(math.radians(35.0))
+exc35 = max(abs(z35[j][i] - z35[j + dj][i + di]) - t35 * DX * math.hypot(di, dj)
+            for j in range(NY) for i in range(NX) for di, dj in ((1, 0), (0, 1), (1, 1), (-1, 1))
+            if 0 <= i + di < NX and j + dj < NY)
+g9b = (len(rock.get("rep35", [])) > 0 and sorted(rock.get("rep35_t10", [])) == sorted(rock["rep35"])
+       and a1[0] - a0[0] > VMIN_REP and exc35 < TOL_REP)
+print("(9b) rep35: 崩落の台帳 10 s %.5f m3・%d 更新 → 60 s %.5f m3・%d 更新(同じ)、10〜60 s の安息角崩落 %.5f m3 (> %.2f)、"
+      "60 s の段差の tan35°·d からの超過 max %.1e m (< %.0e) : %s"
+      % (r0[0], r0[1], r1[0], r1[1], a1[0] - a0[0], VMIN_REP, exc35, TOL_REP, "PASS" if g9b else "FAIL"))
+r0, r1 = tot(rock, "rep60_t10"), tot(rock, "rep60")
+a0, a1 = tot(aval, "rep60_t10"), tot(aval, "rep60")
+g9c = (r1[0] - r0[0] > VMIN_REP and len(aval.get("rep60", [])) > 0
+       and sorted(aval.get("rep60_t10", [])) == sorted(aval["rep60"]))
+print("(9c) rep60: 10〜60 s の崩落 %.5f m3 (> %.2f。台帳 %.5f → %.5f m3)、安息角崩落の台帳 10 s %.5f m3 → 60 s %.5f m3(同じ) : %s"
+      % (r1[0] - r0[0], VMIN_REP, r0[0], r1[0], a0[0], a1[0], "PASS" if g9c else "FAIL"))
+ok = ok and g9a and g9b and g9c
 print("== berode 検定: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

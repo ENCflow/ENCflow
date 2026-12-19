@@ -279,7 +279,8 @@ H_ss = sd* ln(W0/U)、斜面の横断の曲率が −U/D_eff(D_eff = D (1 − e^
 流れが運び去るまで河岸の侵食を止める過程(Asahi ら 2013、Parker ら 2011[^parker11])は、
 [崩落と崖錐](#崩落と崖錐f_rockfall)の**河岸モード** `rf_bank = 1` と `berode_hcover` で表します
 (上の図の (d)。限界高さ H_c と土塊の大きさ h_cover の目安と、安息角崩落と組むときの H_c の上限は
-[解説](sediment.md#3-掃流砂f_fluvial)の「崩落土塊」)。検証: [test/berode](../../test/berode/) の slump / slump0、例題:
+[解説](sediment.md#3-掃流砂f_fluvial)の「崩落土塊」。上限を超えると起動時に注意を出す)。検証: [test/berode](../../test/berode/) の
+slump / slump0・rep35 / rep60、例題:
 [examples/meander](../../examples/meander/) の param_cohesive_slump.txt。
 
 ![内岸砂州の定着: 定着度 a の時間変化と効く場所](../figs/geomorph_fixation.svg)
@@ -694,6 +695,13 @@ f_out_fs = 1** の組を推奨します — f_slide = 1 では崩壊が地形・
 で基岩も崩れるようにします。落下物は受け手の sd と崖錐 ht の両方に積まれ、以後は
 崖錐の安息角・乾式侵食・掃流で動けます。検証: test/rockfall の基岩版(param_bed.txt。
 土層 0 の台地が sd = 20 m の台地と同じ z に崩れる)。
+
+**安息角崩落と組むとき。** 安息角崩落 `f_repose` は土層のある斜面の隣のセルとの段差を tan φ_r·d より大きく
+保たないので、崩落の限界の勾配(隣接版 H_c/Δx、窓版 H_c/r_c)が tan φ_r 以上だと、そこでは崩落がほとんど
+起きません。窓版と支え方式は崖錐の安息角 `rf_phi` より急なエッジしか動かさないので、`repose_phi` ≤ `rf_phi` でも
+同じです。このような設定では起動時に注意を出します(計算は変わらない。条件と例外は
+[解説](sediment.md#崩落と崖錐f_rockfall)の「安息角崩落と組むとき」)。検証: [test/berode](../../test/berode/) の
+rep35・rep60。
 
 1 エッジ・1 更新の変動は `fluv_dzmax` で頭打ちです(流量段階 = 保存則を保つ。
 f_fluvial なしでも `fluv_dzmax` を与えてください)。崖錐の厚さは再開時に私有ファイル

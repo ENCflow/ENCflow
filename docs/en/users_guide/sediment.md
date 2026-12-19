@@ -390,13 +390,13 @@ bank face is reduced by (1 − ht/h_cover)⁺. With fixation (`f_fixation`) the
 critical height rises to H_c (1 + c_τ,b a) with the fixation degree of the source
 cell. H_c is a structural quantity for the bank material (a guide: the initial bank
 height plus the pool scour at which failure should start), h_cover the block size
-(tens of centimetres to a metre). Combined with avalanching (`f_repose`), the step to a
-neighbouring cell hardly exceeds $`\tan\phi_r\,d_k`$, so choose H_c below $`\tan\phi_r\,\Delta x`$
-(for the window version `rf_rc` > 0, $`\tan\phi_r\,r_c`$ is a rough guide). Above that the bank
-face never reaches H_c and no slump blocks occur (in examples/meander, with an angle of repose of
-35° and Δx = 2 m, this is 1.40 m, and H_c = 1.5 m gives none; developer.md §176.9). Verification: slump and slump0 in
+(tens of centimetres to a metre). Combined with avalanching (`f_repose`), choose H_c below
+$`\tan\phi_r\,\Delta x`$ (the condition for the window version and the startup warning are under "Combined with
+avalanching" in [rockfall and talus](#rockfall-and-talus-f_rockfall)). Above that the bank face never reaches H_c and no
+slump blocks occur (in examples/meander, with an angle of repose of 35° and Δx = 2 m, this is 1.40 m, and H_c = 1.5 m
+gives none; developer.md §176.9). Verification: slump and slump0 in
 [test/berode](../../../test/berode/en/README.md) (covering the toe with the talus of slump blocks makes the bank erosion
-0.004 times that without shielding); example: param_cohesive_slump.txt in
+0.004 times that without shielding) and rep35 and rep60 (combined with avalanching); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
 ### Fixation (f_fixation)
@@ -1120,6 +1120,35 @@ retreat rate (talus-limited retreat).
    protected; once the talus is removed and the bedrock is cut back by u_c the next
    column falls, so the cycle is talus-limited without tuning H_c to the face height.
    u is also part of the private file.
+
+**Combined with avalanching.** Avalanching (`f_repose`) keeps the steps to neighbouring cells no larger than
+$`\tan\phi_r\,d_k`$ on slopes whose source cells have soil (as long as it relaxes them faster than the flow or other processes
+cut them). With a critical slope of rockfall at or above that, hardly any rockfall occurs there. Rockfall needs the
+following in the adjacent version (`rf_rc` = 0; the earlier measure `rf_iso` = 0 compares diagonal steps with H_c, so
+the denominator is $`\sqrt{\Delta x^2 + \Delta y^2}`$).
+
+```math
+\frac{H_c}{\min(\Delta x,\ \Delta y)} < \tan\phi_r
+```
+
+The window version (`rf_rc` > 0) and the supported-face mode move only edges steeper than the talus angle of repose
+$`\phi_t`$ (`rf_phi`), so they need both of the following. The second is a guide: it can be off by up to 8 % because the
+window measures drops differently from the steps between the 8 neighbours that avalanching relaxes (with `rf_iso` = 0,
+the distance to the corner of the square window $`n\sqrt{\Delta x^2 + \Delta y^2}`$ replaces $`r_c`$).
+
+```math
+\phi_r > \phi_t,
+\qquad
+\frac{H_c}{r_c} < \tan\phi_r
+```
+
+For a setting that does not meet this, a warning is printed at startup (`WARNING: geomorph: … rockfall hardly occurs on
+them …`; the computation does not change). Rockfall then occurs only at steps that exceed the limit from the start and
+at steps cut faster than avalanching relaxes them. No warning is printed with undercut collapse (`rf_uc` > 0), which also
+starts when the toe is cut, nor with bedrock collapse (`rf_bedrock` = 1), which also occurs at bedrock steps that
+avalanching does not move (developer.md §176.10). Verification: rep35 and rep60 in
+[test/berode](../../../test/berode/en/README.md) (in the bank mode, the steps cut by the flow are removed only by
+avalanching with an angle of repose of 35° and only by rockfall with 60°).
 
 Verification is [test/rockfall](../../../test/rockfall/en/README.md) (a plateau without flowing water, in 8
 configurations: the rule variants (standard, window, supported face, undercut, sea cells, bedrock) and the dissolution of

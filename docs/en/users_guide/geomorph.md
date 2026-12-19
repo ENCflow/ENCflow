@@ -320,8 +320,8 @@ al. 2013; Parker et al. 2011[^parker11]) is represented by the **bank mode** `rf
 [rockfall and talus](#rockfall-and-talus-f_rockfall) together with `berode_hcover` (panel (d) of
 the figure above; guides for the critical height H_c and the block size h_cover, and the upper
 limit of H_c when combined with avalanching, are under "slump blocks" in the
-[supplement](sediment.md#3-bedload-f_fluvial)). Verification: slump /
-slump0 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
+[supplement](sediment.md#3-bedload-f_fluvial); above that limit a warning is printed at startup). Verification: slump /
+slump0 and rep35 / rep60 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
 ![Fixation of inner-bank bars: evolution of the fixation degree a and where it acts](../../figs/geomorph_fixation_en.svg)
@@ -849,6 +849,14 @@ so that bedrock collapses too. The fallen material is added to both the receiver
 and its talus ht, and can then move by the talus repose angle, dry erosion or bed
 load. Verification: the bedrock configuration of test/rockfall (param_bed.txt: a
 plateau without soil collapses to the same z as the plateau with sd = 20 m).
+
+**Combined with avalanching.** Avalanching `f_repose` keeps the steps to neighbouring cells no larger than tan φ_r·d
+on slopes with soil, so with a critical slope of rockfall (H_c/Δx for the adjacent version, H_c/r_c for the window
+version) at or above tan φ_r, hardly any rockfall occurs there. The window version and the supported-face mode move only
+edges steeper than the talus angle of repose `rf_phi`, so the same holds when `repose_phi` ≤ `rf_phi`. A warning is
+printed at startup for such settings (the computation does not change; the conditions and exceptions are under
+"Combined with avalanching" in the [supplement](sediment.md#rockfall-and-talus-f_rockfall)). Verification: rep35 and
+rep60 in [test/berode](../../../test/berode/en/README.md).
 
 The change per edge and update is capped by `fluv_dzmax` (at the flux stage, so
 conservation holds; give `fluv_dzmax` even without f_fluvial). The talus thickness

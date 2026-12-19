@@ -90,9 +90,10 @@ module subroutine init_rockfall(gm, p, g, s, list)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   type(t_list_geomorph), intent(in) :: list
-  real :: phi
+  real :: phi, tr, lc
   real, parameter :: deg = acos(-1.0) / 180.0
   integer :: n, t, di
+  character(len=40) :: cl
 
   ! 限界高さは構造的な量(岩体の強度)で既定を置かない
   if (list%rf_hc <= 0.0) then
@@ -212,6 +213,41 @@ module subroutine init_rockfall(gm, p, g, s, list)
   end if
   call par_info("geomorph: rockfall on (H_c = " // rtoa(list%rf_hc) // " m, talus phi = " // rtoa(phi) &
                 // " deg, relax = " // rtoa(list%rf_relax) // ", talus erodibility x" // rtoa(gm%rf%ftalus) // ")")
+  ! 安息角崩落と組むときの注意(§176.10): 安息角崩落(f_repose)は、土層のある斜面(供給側 sd > 0)の
+  ! 隣のセルとの段差を tanφ_r·d より大きく保たないので、崩落の限界勾配が tanφ_r 以上だと、そこでは
+  ! 崩落がほとんど起きない(始めから限界を超えている段と、安息角崩落が緩めるより速く削られる段を除く)。
+  ! 限界勾配は隣接版で H_c/min(Δx, Δy)(従来の測り方では対角の段差を H_c と比べるので H_c/√(Δx² + Δy²))、
+  ! 窓版で H_c/r_c(従来の測り方では正方形の窓の隅までの距離)。窓版と支え方式は崖錐の安息角より急な
+  ! エッジしか動かさないので、φ_r ≤ φ_t なら H_c によらない。張り出し(rf_uc)は脚部の削り込みでも、
+  ! 基岩の崩落(rf_bedrock)は安息角崩落が動かさない基岩(sd <= 0)と薄い土層の下の段でも起きるので
+  ! 調べない。設定の警告なので rank 0 だけが出す(結果は変えない)
+  if (gm%f_repose > 0 .and. gm%rf%uc <= 0.0 .and. .not. gm%rf%bedrock) then
+    tr = gm%bnk%tanphi
+    if (gm%rf%npass > 0) then
+      if (gm%rf%iso) then
+        lc = list%rf_rc; cl = "rf_rc"
+      else
+        lc = gm%rf%npass * sqrt(g%dx**2 + g%dy**2); cl = "the distance to the window corner"
+      end if
+    else if (gm%rf%iso) then
+      lc = min(g%dx, g%dy); cl = "min(dx, dy)"
+    else
+      lc = sqrt(g%dx**2 + g%dy**2); cl = "the cell diagonal"
+    end if
+    if (gm%rf%npass > 0 .and. tr <= gm%rf%tanphi) then
+      if (is_root) call par_warn("geomorph: rockfall with a window (rf_rc > 0) moves only edges steeper than " &
+                                 // "the talus angle rf_phi = " // rtoa(phi) // " deg, but avalanching (f_repose) " &
+                                 // "keeps slopes with soil at repose_phi = " // rtoa(atan(tr) / deg) // " deg or " &
+                                 // "gentler, so rockfall hardly occurs on them (only at steps steeper from the " &
+                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.176.10)")
+    else if (gm%rf%hc >= tr * lc) then
+      if (is_root) call par_warn("geomorph: rf_hc = " // rtoa(gm%rf%hc) // " m is not below tan(repose_phi) x " &
+                                 // trim(cl) // " = " // rtoa(tr * lc) // " m, the largest drop that avalanching " &
+                                 // "(f_repose, repose_phi = " // rtoa(atan(tr) / deg) // " deg) leaves on slopes " &
+                                 // "with soil, so rockfall hardly occurs on them (only at steps higher from the " &
+                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.176.10)")
+    end if
+  end if
 
   ! --- 状態(有効時のみ確保 = 無効時ゼロコスト) ---
   if (.not. allocated(s%ht)) allocate(s%ht(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)

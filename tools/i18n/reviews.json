@@ -329,8 +329,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "5efb4ee21c641ab40a247145617b8554ea5e46f28bc828a8e32eb541e3eacde0",
-      "target_sha256": "70aa7f033a7b5d198d35725cae76920d1a6e09bd2d1738126ff2ccf4a138e467",
+      "source_sha256": "32c718dc260ddf36793632db1d60217b75d14e7ba913109da40fb412d6821eb0",
+      "target_sha256": "d5bfd0959848eae420f5268729af80feb234c25f015cac35459506a5ae982856",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -527,8 +527,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "4dfc3805a9f96128c9c308f25aeec133bdeb271f07aeca8c0eeac010175cd65b",
-      "target_sha256": "032507befa8217d48c122641032601a1de1182e97a9db56c20093b628f5691ba",
+      "source_sha256": "cac39425a2ec43124866dfbe0631cd80b88302bb0117f51e538d710b9e35f38e",
+      "target_sha256": "cfd205380d4be6739e7a0c3fa6406c9279f1407850ed64b92257e02e0e3447cc",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -5270,8 +5270,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "5cca53ef56d660ba5273e38c75bda6b83dd1b9e294cd8b4b062dc11f8bd3874c",
-      "target_sha256": "f3731b9adc9864a1e6a02cda66efe142fcb06e3bbde2cab89b64d713db3ae5e9",
+      "source_sha256": "9bc68d34f03839928940cdc51f049ead212b31d2c4726bc54c24ccbb34a14f80",
+      "target_sha256": "fac6908278c33f4016cd73bdf6835367cb513a53a5f92f66df217a78a74d4e67",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -5612,11 +5612,20 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "1085029213c2b5b2fbf62e38ad9f571cb2d34f00412c3420afd73c61eace69ae",
-      "target_sha256": "67427f688d0752e4d4ba89b2273eec6596bcb74ad28cd36ced83e2c0ae20ebb2",
-      "reviewer": "Claude (Claude Code session; the rf_iso default switch to 1 was written in the Japanese master and mirrored to English in the same session; the changed paragraphs, formulas, table rows and numbers were compared line by line between the two files; no other text changed)",
+      "source_sha256": "93f97c53e611b08f3ba27ebb9727005583449ad1fa92b32245e874c9ae92069b",
+      "target_sha256": "f59bb2baa3226b7a2bda1c06c1eb17490aa26cf80ad1383bad4ce668b204db4a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/berode/figs/repose.svg",
+      "target": "test/berode/en/figs/repose.svg",
+      "source_sha256": "fd57ba32c24ec5675f16ab33ac1ddabbcb51891e3b47d2f484d96ffbfae4f3fd",
+      "target_sha256": "93341d41af67e6c5da13fc959737ba33ead2b0427056c7da97f33a487d43de7d",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same Fig.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/berode/figs/result.webp",
