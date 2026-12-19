@@ -127,6 +127,7 @@ module subroutine nh_init(p, g, b, s)
       if (nhp%nh_chi_on <= 0.0) call par_stop("list_enc: nh_chi_on must be > 0")
       if (nhp%nh_amin < 0.0) call par_stop("list_enc: nh_amin must be >= 0")
       if (nhp%nh_arel < 0.0 .or. nhp%nh_arel >= 1.0) call par_stop("list_enc: nh_arel must be in [0, 1)")
+      if (nhp%nh_margin < 0) call par_stop("list_enc: nh_margin must be >= 0")
       call par_info("  seed floor |bDa*| >= max("//trim(rtoa(nhp%nh_amin))//" m/s2, "// &
                     trim(rtoa(nhp%nh_arel))//" x domain max)")
       if (nhp%nh_margin > 0) then
@@ -176,7 +177,6 @@ module subroutine nh_init(p, g, b, s)
                         //trim(rtoa(nhp%nh_break_alpha))//", beta = "//trim(rtoa(nhp%nh_break_beta)))
         case (2)
           if (nhp%nh_break_fr <= 0.0) call par_stop("list_enc: nh_break_fr must be > 0")
-      if (nhp%nh_break_margin < 0) call par_stop("list_enc: nh_break_margin must be >= 0")
           call par_info("  breaking switch: hydrostatic where Froude number |V|/sqrt(gh) > " &
                         //trim(rtoa(nhp%nh_break_fr)))
         case (3)
@@ -186,6 +186,7 @@ module subroutine nh_init(p, g, b, s)
         case default
           call par_stop("list_enc: nh_break_type must be 1(d(eta)/dt), 2(Froude) or 3(surface slope)")
       end select
+      if (nhp%nh_break_margin < 0) call par_stop("list_enc: nh_break_margin must be >= 0")
       if (nhp%nh_break_visc > 0.0) then
         if (nhp%nh_break_slope <= 0.0) call par_stop("list_enc: nh_break_visc > 0 requires nh_break_slope > 0 (ramp reference)")
         call par_info("  breaking eddy viscosity: nu_b = "//trim(rtoa(nhp%nh_break_visc)) &

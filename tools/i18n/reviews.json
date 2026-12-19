@@ -437,9 +437,9 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "626d6578efbe13d932b23e6ee4c1f1b9b07c546ccd945e51b966023c328614f1",
-      "target_sha256": "96c29a71cb29356c7ccde2dec0c21283599cce131eebc4e24add2bb22bc1407c",
-      "reviewer": "Claude (Claude Code session; developer.md §185.1: the seawall edges added to the NH edge row of §4, a wallpond row in the verification table and a results-change row in §9 (nonhydrostatic.md), the seawall walls added to the hydrostatic-fallback item (swflow.md) and the wallpond index row (test/README); the changed passages compared between Japanese and English sentence by sentence)",
+      "source_sha256": "3a52a125868ba472106df440756641b074e96d4d0435d0850d5a02c428d416d0",
+      "target_sha256": "d1da0cbefe8224b234986d567c7167f8f61e0660797dc324296ee5eaa7fa301b",
+      "reviewer": "Claude (Claude Code session; checked the added §9 row against the Japanese source)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
