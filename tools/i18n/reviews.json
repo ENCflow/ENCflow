@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "2912deeaa2b6a64d6c6a4bc948f5a9cfe5e4c5179353ea54d026600fb8eb37ac",
-      "target_sha256": "60a2b619b4f418511834fab49ab084c1744a165dba3f9afbd175f05b84b71b10",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "c74395ec755653db167469a8e111ccd4c81d466f22ce0c1f7a26cd1d01671485",
+      "target_sha256": "31b815d9c890501c49b96a8cf86ed8f3f3295e9901ac2b45cf25e44a979b34ac",
+      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "4aba1b37bd0e3ec858f5b015a82c6dcb5dae085321cad0d298acf2762b88fe68",
-      "target_sha256": "d72e50535c2e92caeedd0753a0b7a66f33b9a1a080f6e89ac904559447e7d631",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax sections and the updated limits compared paragraph by paragraph with the Japanese master, formulas, names and numbers checked against the source and the run output)",
+      "source_sha256": "ae99f706a95d109e8c7698d533e292294979a6f9da86b8f7d50e3ba934119624",
+      "target_sha256": "307327d8bf1efc0064b353f40a4d8ec8caf9ed30ce7dd89fc88fac9e4becf014",
+      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -5045,9 +5045,9 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "e30943de733c87a4db100bf298d7f67330a99d82cb9693ce89b00d7580d0fc00",
-      "target_sha256": "dda20561011d793bb0c5c1ba4a3f0f930481b7a9c9a0ce2d37b6f873bc5005ba",
-      "reviewer": "Claude (Claude Code session; the mov_lin_ssec_sat case: the changed paragraphs and table rows compared with the Japanese master, the numbers checked against the tables of plot_results.py and the run output)",
+      "source_sha256": "baa1ccd4fd2c15a845463c5025a71069319ead5a61eac9a7d24c069fe6d07208",
+      "target_sha256": "09475eb38555e717586dd908d6a1a6e166b9431b43188700f7fbb14d063248a7",
+      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -8303,9 +8303,9 @@
     {
       "source": "test/secsusp/README.md",
       "target": "test/secsusp/en/README.md",
-      "source_sha256": "99c7201f1eec45d9b156ca6b3742fdc40c11013f058e42e1670b5737bc57d5c9",
-      "target_sha256": "63891b2f6a74762952712fccc0013cf0d65b5a8fdd285ba514014090dfa5eeda",
-      "reviewer": "Claude (Claude Code session; the sat and cap configurations added: the changed sections compared with the Japanese master and the numbers checked against the run output of Check_secsusp.py)",
+      "source_sha256": "fbf477c49d5f77e7dc3a22be10ae802ccae48aa779d58dbc5c20c70cb13f73b2",
+      "target_sha256": "a38abf40bfd1f9bed1af32a53c114f18a4ab33484194eeaf61c1a9d450173873",
+      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },

@@ -279,9 +279,9 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
         if "sec" in tags:           # 掃流砂の向きの補正(蛇行の例題と同じ 2 つの項。係数は既定)
             gm["fluv_slope"] = ("1", "掃流砂の向きの補正: 河床勾配の項(係数は既定)")
             gm["f_secflow"] = ("1", "掃流砂の向きの補正: 平衡二次流の項 r = N* h κ(N* = 7.0 は既定)")
-        if "ssec" in tags:          # 浮遊砂を渦の内側へ運ぶ二次流の輸送(developer.md §181)
+        if "ssec" in tags:          # 浮遊砂を渦の内側へ運ぶ二次流の輸送(developer.md §182)
             gm["susp_secflow"] = ("1", "浮遊砂の二次流の輸送(平衡型。N* = 7.0・c_k = 0.2 は既定)")
-        if "sat" in tags:           # 急な湾曲での二次流の飽和の補正(developer.md §182)
+        if "sat" in tags:           # 急な湾曲での二次流の飽和の補正(developer.md §183)
             gm["sec_sat"] = ("1", "急な湾曲での二次流の飽和の補正 f(β)(Blanckaert・de Vriend 2010)")
     out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {name})。編集は param.txt と make_init.py で"]
     done, in_gm, in_note = set(), False, False

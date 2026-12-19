@@ -10,7 +10,7 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
-  use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§181)
+  use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
   implicit none
 
@@ -24,7 +24,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
-  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow。§181)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow。§182)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -76,7 +76,7 @@ module subroutine init_suspend(gm, p, b, list)
     par%sgrav = gm%sgrav; par%d50 = gm%sd50; par%wf = gm%wf; par%gg = p%gg
     call m_boundary_set_ceq(b, par)
   end block
-  ! 浮遊砂の二次流の輸送(§181): 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ。r = N* h κ は
+  ! 浮遊砂の二次流の輸送(§182): 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ。r = N* h κ は
   ! 掃流砂の f_secflow と同じ係数、α_s は濃度の鉛直分布(a = w_f/(c_k κ u*))から求める(m_secflow)。
   ! 輸送は流れの側の移流が担うので、係数を m_swflow_enc へ渡す(swflow init より前)
   if (list%susp_secflow > 0) then
@@ -105,7 +105,7 @@ module subroutine init_suspend(gm, p, b, list)
                     // ", vmin = " // rtoa(gm%sec%vmin) // " m/s)")
     end if
   end if
-  ! 浮遊砂の体積濃度の上限(§182): 交換の後の体積濃度 hs/(vh + hs) が susp_cmax を超えた分を、その場で河床へ
+  ! 浮遊砂の体積濃度の上限(§183): 交換の後の体積濃度 hs/(vh + hs) が susp_cmax を超えた分を、その場で河床へ
   ! 移す(XBeach の cmax と同じ扱い)。上限は河床の固体の割合 1 − λ まで。既定(−9999)は上限なし
   if (list%susp_cmax /= -9999.0) then
     if (list%f_bedmix > 0) then
@@ -137,7 +137,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   logical :: spread, wsed, stk
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
   logical :: gva                  ! 家屋の空隙率(fn_gv。§148.4)
-  ! 濃い浮遊砂(§182): 交換の前の hs/vh が 1/9(体積濃度 0.1。希薄の目安)を超えたセルの数と最大、
+  ! 濃い浮遊砂(§183): 交換の前の hs/vh が 1/9(体積濃度 0.1。希薄の目安)を超えたセルの数と最大、
   ! 上限 susp_cmax が働いたセルの数(ランク局所の診断。結果は変えない)
   real, parameter :: cdil_lim = 1.0 / 9.0
   integer :: ndil, ncap
@@ -234,7 +234,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
             cc = s%hs(i,j) / s%h(i,j)
           end if
         end if
-        ! 希薄の目安(体積濃度 0.1)を超えた交換の診断(§182)
+        ! 希薄の目安(体積濃度 0.1)を超えた交換の診断(§183)
         if (cc > cdil_lim) then
           ndil = ndil + 1
           cmx = max(cmx, cc)
@@ -259,7 +259,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         else
           fx = max(fx, -max(s%hs(i,j), 0.0))    ! 沈降は浮遊量まで
         end if
-        ! 体積濃度の上限(susp_cmax。§182): 交換の後の hs が scap·vh(体積濃度 susp_cmax)を超えれば、
+        ! 体積濃度の上限(susp_cmax。§183): 交換の後の hs が scap·vh(体積濃度 susp_cmax)を超えれば、
         ! 超えた分を沈降に足す(浸食を減らし、足りなければ移流で集まった分も河床へ)
         if (gm%scap > 0.0) then
           vh = s%h(i,j)

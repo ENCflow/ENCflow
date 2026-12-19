@@ -314,7 +314,7 @@ reference との比較はしません。合否は `Check_secsusp.py` が判定�
 
 - [土砂輸送の解説](../../docs/users_guide/sediment.md) §4 — 浮遊砂の輸送と河床との交換、二次流の輸送、飽和の補正、体積濃度の上限
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `susp_secflow`・`susp_ck`・`sec_sat`・`susp_cmax` のパラメータ
-- developer.md §181(この機能とこの検定)・§182(急な湾曲での飽和 `sec_sat` と体積濃度の上限 `susp_cmax`)・§84.3(掃流砂の
+- developer.md §182(この機能とこの検定)・§183(急な湾曲での飽和 `sec_sat` と体積濃度の上限 `susp_cmax`)・§84.3(掃流砂の
   二次流の項)・§90(浮遊砂の輸送の速度の補正)
 - [test/suspend](../suspend/README.md)(浮遊砂の保存と平衡)・[test/bendsed](../bendsed/README.md)(掃流砂の二次流の項)
 - [examples/tsunami_harbor](../../examples/tsunami_harbor/README.md)(港内の渦の中心に集まる砂。感度の計算で使う)

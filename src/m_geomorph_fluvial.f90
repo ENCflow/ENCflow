@@ -1115,7 +1115,7 @@ pure function qbs_form(form, taus, tsc) result(qbs)
 end function
 
 !----------------------------------------------------------------------
-! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin・sec_sat の検査と設定(gm%sec。§84.3・§181・§182)
+! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin・sec_sat の検査と設定(gm%sec。§84.3・§182・§183)
 !   掃流砂の向きの補正(f_secflow。init_fluvial)と浮遊砂の二次流の輸送(susp_secflow。init_suspend)が
 !   共用する。先に呼んだ方が設定し、2 度目は何もしない(同じ namelist の値なので食い違わない)。
 !   flag は係数を使う機能の namelist 名(停止のメッセージ用)。採用値の表示は呼び出し側
@@ -1134,7 +1134,7 @@ module subroutine set_secflow_coef(gm, list, flag)
   gm%sec%nstar = list%sec_nstar
   gm%sec%rmax = list%sec_rmax
   gm%sec%vmin = list%sec_vmin
-  gm%sec%sat = list%sec_sat            ! 急な湾曲での二次流の飽和(値の検査は m_geomorph_init。§182)
+  gm%sec%sat = list%sec_sat            ! 急な湾曲での二次流の飽和(値の検査は m_geomorph_init。§183)
 end subroutine
 
 end submodule

@@ -207,7 +207,7 @@ profile as C_b / C̄ = r / (1 − e^(−r)), r = w_f / (0.2 κ u*) (with the ver
 is the total depth); for this sand it is 1.5, 2.1 and 3.6 at friction velocities u* of 0.08, 0.04 and 0.02 m/s. It
 strengthens settling where the flow is slow, such as in the harbor. β of ENCflow is constant, so this effect is not included
 (the sensitivity case mov_lin_b2 uses β = 2). ENCflow does not have the pickup law of the paper, so the example replaces
-it with the linear law and fits the coefficient (the proposal to add the law of the paper is handoff 00br).
+it with the linear law and fits the coefficient (the proposal to add the law of the paper is handoff 00bt).
 
 ## How to run
 
@@ -378,7 +378,7 @@ the measured mean is shallower than that of each run because the deepest point d
   the eroded and deposited volumes (half and double are the sensitivity cases mov_lin_half and mov_lin_dbl). The eroded
   volume grows with the coefficient to the power of 0.8 to 0.9 (37.4 L at half, 121.0 L at double); 0.0037 is the value
   that matches the measured eroded volume, found from trial computations (coefficients 0.004 and 0.008) and rounded to
-  two digits (developer.md §180.4). The deposited volume also grows with the coefficient (15.0 L at half, 45.2 L at
+  two digits (developer.md §181.4). The deposited volume also grows with the coefficient (15.0 L at half, 45.2 L at
   double), but when it approaches the measurement (50.2 L) at double, the eroded volume is 1.8 times the measured one:
   one coefficient cannot fit the eroded and the deposited volumes at the same time.
 
@@ -550,7 +550,7 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
 - **Pickup law and coefficient**: the coefficient of the linear law is fitted to the eroded volume of this experiment and
   cannot be used as it is for other grain sizes or tsunami sizes. Making the pickup proportional to the square of
   (ψ − ψc), as the law of the paper does, raises the pickup where the flow is strong and may change the distribution of
-  the erosion (the proposal to add the law of the paper is handoff 00br). Itakura-Kishi brought the eroded volume close to
+  the erosion (the proposal to add the law of the paper is handoff 00bt). Itakura-Kishi brought the eroded volume close to
   the measurement without calibration, but one experiment does not show that it fits in general.
 - **Scatter of the measurement**: the eroded volumes of the two runs are 80.6 L and 54.7 L (without the points inside the
   breakwaters), ±20 % from the mean. The differences between the computation and the measurement should be read against

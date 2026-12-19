@@ -370,7 +370,7 @@ There is no comparison with a reference; `Check_secsusp.py` decides pass or fail
   exchange with the bed, the secondary-flow transport, the saturation correction and the volume-fraction limit
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `susp_secflow`, `susp_ck`,
   `sec_sat`, `susp_cmax`
-- developer.md §181 (this feature and this test), §182 (saturation in sharp bends `sec_sat` and the volume-fraction
+- developer.md §182 (this feature and this test), §183 (saturation in sharp bends `sec_sat` and the volume-fraction
   limit `susp_cmax`), §84.3 (secondary-flow term of bed load), §90 (correction of the velocity of suspended sediment)
 - [test/suspend](../../suspend/en/README.md) (conservation and equilibrium of suspended sediment),
   [test/bendsed](../../bendsed/en/README.md) (secondary-flow term of bed load)

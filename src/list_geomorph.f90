@@ -69,7 +69,7 @@ module list_geomorph
     real :: sec_vmin = 0.01          ! 曲率を評価する最小流速 (m/s)(未満は r = 0)
     integer :: sec_sat = 0           ! 急な湾曲での二次流の飽和(0:なし = 線形の r = N* h κ, 1:Blanckaert・
                                      ! de Vriend 2010 の非線形の補正 r = f(β) N* h κ。f_secflow と
-                                     ! susp_secflow が共用する r に掛ける。§182)
+                                     ! susp_secflow が共用する r に掛ける。§183)
 
     integer :: f_berode = 0          ! 側岸侵食(0:無効, 1:有効。f_fluvial=1 が必須)。
                                      ! 湿潤セルの水面より高い隣接セル(河岸面)を、
@@ -155,11 +155,11 @@ module list_geomorph
                                      ! f_suspend=1 で必須(体積濃度スケール)
     integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて
                                      ! α_s r (−v, u) で運ぶ。r = N* h κ は f_secflow と同じ sec_nstar・
-                                     ! sec_rmax・sec_vmin で求める。f_suspend=1 が必須。§181)
+                                     ! sec_rmax・sec_vmin で求める。f_suspend=1 が必須。§182)
     real :: susp_ck = -9999.0        ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k(α_s の濃度分布の a =
-                                     ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§181
+                                     ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§182
     real :: susp_cmax = -9999.0      ! 浮遊砂の体積濃度 hs/(h + hs) の上限(超えた分はその場で河床へ。
-                                     ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§182)
+                                     ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§183)
 
     integer :: f_bedfines = 0        ! 河床の細粒分の帳簿(0:無効, 1:有効。f_suspend が必須。§84.10)
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。

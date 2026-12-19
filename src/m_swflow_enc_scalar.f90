@@ -6,7 +6,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   stage_scalar_reset : 水位規定セルの輸送物質を「系外の水」の値に戻す(§30.9)
   !   halo_solid_classes・advect_solid_classes・commit_solid_classes・stage_solid_classes:
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
-  !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§181)
+  !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
@@ -16,7 +16,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   use m_boundary, only : t_boundary
   use m_state, only : t_state
   use m_parallel, only : dcp, par_halo_cell
-  use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§181)
+  use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
 
 contains
@@ -96,7 +96,7 @@ end subroutine
 !       平均を超えうる。eul も水と違う流束)。強い乾燥化では c1 が僅かに負になり得る
 !     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
 !       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
-!     - secd = 真(浮遊砂の二次流の輸送。§181)は面流束に h α_s r (−v, u)(sx%sqx・sqy。両セルの
+!     - secd = 真(浮遊砂の二次流の輸送。§182)は面流束に h α_s r (−v, u)(sx%sqx・sqy。両セルの
 !       平均)を足す。eul と同じく、一様濃度でもその発散の分だけ濃度が変わる
 !     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
@@ -132,7 +132,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   real, intent(in), optional :: csea                 ! 海域マスクの海セルから入る水の濃度(水質だけ。
                                                      !   省略時 0 = 海セルの c/h。上の契約。§145)
   logical, intent(in), optional :: secd              ! 真なら二次流の輸送 α_s r (−v, u) を足す(浮遊砂。
-                                                     !   省略時は偽。上の契約。§181)
+                                                     !   省略時は偽。上の契約。§182)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
@@ -226,7 +226,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           ! 自セル)を引いた h (u^E + u_a ê_θ) で運ぶ。Stokes 輸送は谷より上に集中し、浮遊砂は
           ! 底近くに多いので浮遊砂は Euler 平均流速で動き(Reniers ら 2004、XBeach と同じ)、
           ! 波の歪度・非対称の岸向きの速度 u_a が加わる(段 W5。§90)。
-          ! 二次流の輸送(secd)は、河床近くの内向きの流れに乗る分 h α_s r (−v, u) を同じ形で足す(§181)。
+          ! 二次流の輸送(secd)は、河床近くの内向きの流れに乗る分 h α_s r (−v, u) を同じ形で足す(§182)。
           ! 水が通らない面(流量 0 = 壁・閉じた開口・堤防)は土砂も通さない(上の cycle)
           call sed_drift(s, sx, stk, asym, use_sec, rs, i, j, qsx, qsy)
           if (g%x(in,jn) > 0) then
@@ -395,7 +395,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! advect_scalar の補助手続き(引数渡しの submodule レベルの手続き。§13)
 !----------------------------------------------------------------------
-! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ − α_s r (−v, u))(eul・secd。§90・§181)
+! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ − α_s r (−v, u))(eul・secd。§90・§182)
 !   stk: Stokes ドリフトを引く(GLM)、asym: 波の歪度・非対称の岸向きの速度を足す、rs: 立ち上げの係数、
 !   sec: 二次流の輸送の速度 sx%sqx・sqy(sedsec_prepare がステップの頭に求めた値)を足す
 pure subroutine sed_drift(s, sx, stk, asym, sec, rs, ci, cj, qx, qy)
@@ -425,7 +425,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(geomorph の susp_secflow。§181)
+! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(geomorph の susp_secflow。§182)
 !   r = N* h κ と係数 α_s は m_secflow の secflow_susp が、ステップの頭に交換した時刻 n の h・u・v・vv
 !   から求める。速度は湾曲の内側向き(r n̂ |V|。n̂ = (−v, u)/|V| は左法線で、κ n̂ が曲率中心を向く)。
 !   advect_scalar の辺の流束が両側のセルの値を読むので、自帯を求めた後にハロを交換する。
