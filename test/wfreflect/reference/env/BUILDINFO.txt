@@ -1,0 +1,8 @@
+date      : 2026-12-19 02:42:29
+host      : vm
+user      : 
+pwd       : /home/user/ENCflow/test/wfreflect
+exe       : /home/user/ENCflow/bin/encflow
+mode      : mpi__a452c4d1_double_strict
+modules   : (no modules)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f3472000000)

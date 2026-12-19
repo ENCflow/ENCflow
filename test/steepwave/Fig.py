@@ -327,7 +327,7 @@ def main():
     if all(os.path.isdir('result_' + mi.case_name(cfg, gc)) for cfg, gc in mi.CASES):
         result()
     else:
-        print(T('result_<case>/ がないので結果図は描かない(先に ./Run.sh)', 'no result_<case>/, so no result figure (run ./Run.sh first)'))
+        print('no result_<case>/, so no result figure (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

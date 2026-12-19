@@ -92,30 +92,30 @@ def main():
     fields = {k: read_field(k + '.txt') for k in ('Sd0000', 'Sd9998', 'Z0000', 'Z9998')}
     for k, f in fields.items():
         if len(f) != ny or any(len(r) != nx for r in f):
-            print('%s.txt の形が %d 行 × %d 列ではありません: FAIL' % (k, ny, nx))
+            print('%s.txt is not %d rows × %d columns: FAIL' % (k, ny, nx))
             return 1
     # 初期の出力が丸まらないこと(差の誤差を 1 回の丸めに限る前提)
     e0 = max(max(abs(v - p['sd0']) for v in r) for r in fields['Sd0000'])
     e0 = max(e0, max(max(abs(v - z0[i]) for i, v in enumerate(r)) for r in fields['Z0000']))
     if e0 > 1.0e-9:
-        print('Sd0000・Z0000 が sd0・初期の地形と %.3e m 違います(1e-9 m を超える): FAIL' % e0)
+        print('Sd0000, Z0000 differ from sd0 and the initial topography by %.3e m (more than 1e-9 m): FAIL' % e0)
         return 1
     err = column_errors(fields, dz1, nx, ny)
     # 列の分類ごとの表示(x = 28.5 m は東の隣が遷緩点の列で、勾配が計算の間にわずかに減る)
-    groups = (('斜面の内部(x = 0.5〜27.5 m)', range(0, 28)), ('x = 28.5 m', [28]),
-              ('遷緩点の列(x = 29.5 m)', [29]), ('平坦部(x = 30.5〜49.5 m)', range(30, nx)))
+    groups = (('slope interior (x = 0.5-27.5 m)', range(0, 28)), ('x = 28.5 m', [28]),
+              ('slope-break column (x = 29.5 m)', [29]), ('flat part (x = 30.5-49.5 m)', range(30, nx)))
     sd0, sd1 = fields['Sd0000'], fields['Sd9998']
     for label, cols in groups:
         cols = list(cols)
         pv = [sd0[j][i] - sd1[j][i] for i in cols for j in range(ny)]
-        print('%s: 印字の Δz %.4f〜%.4f mm、再計算 %.4f〜%.4f mm、差の最大 Sd %.4f mm・Z %.4f mm'
+        print('%s: printed Δz %.4f-%.4f mm, recomputed %.4f-%.4f mm, max difference Sd %.4f mm, Z %.4f mm'
               % (label, min(pv) * 1e3, max(pv) * 1e3, min(dz1[i] for i in cols) * 1e3, max(dz1[i] for i in cols) * 1e3,
                  max(err['Sd'][i] for i in cols) * 1e3, max(err['Z'][i] for i in cols) * 1e3))
     vol = (1.0 - p['poro']) * sum(dz1) * p['dx'] * p['dy'] * ny
-    print('排出量の予測(判定しない。終了時に標準エラーへ出る値と比べる): %.6f m3' % vol)
+    print('predicted exported volume (not checked; compare with the value printed to standard error at the end): %.6f m3' % vol)
     emax = max(max(err['Sd']), max(err['Z']))
     ok = emax <= TOL
-    print('max |Δz − Δz_1D| = %.6e m(全 %d セル、Sd と Z。許容 0.05 mm + 1e-9 m): %s'
+    print('max |Δz − Δz_1D| = %.6e m (all %d cells, Sd and Z; tolerance 0.05 mm + 1e-9 m): %s'
           % (emax, nx * ny, 'PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 

@@ -24,7 +24,7 @@ module list_wavefield
     integer :: wf_itmax = -9999                  ! 準定常の反復の上限
     real :: wf_tol = -9999.0                     ! 準定常の収束判定(波高の相対変化)
     integer :: f_wf_init = -9999                 ! 1: 開始時に準定常解 / 0: 静穏から
-    integer :: wf_bc_side(1:4) = -9999           ! 辺(W, E, N, S)の型 0: 吸収 / 1: 入射 / 2: 側方 Neumann
+    integer :: wf_bc_side(1:4) = -9999           ! 辺(W, E, N, S)の型 0: 吸収 / 1: 入射 / 2: 側方 Neumann / 3: 反射
     integer :: wf_wavetype = -9999               ! 1: 不規則波(H_m0) / 2: 規則波(H。飽和砕波。検定用)
     real :: wf_hm0 = -9999.0                     ! 沖の波高 (m。不規則波は H_m0、規則波は H)
     real :: wf_trep = -9999.0                    ! 代表周期 (s。既定の解釈は T_m-1,0。§90.1 D7)

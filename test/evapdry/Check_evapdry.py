@@ -58,11 +58,11 @@ def decay(d, pet, hl, t1):
     e = pet * 1e-3 / 86400.0               # m/s
     rows = [r for r in log_rows(d) if r[0] >= t1 - 1e-9]
     if len(rows) < 3:
-        ng(f"{d}: Log.txt に {t1} 時間以降の行が足りない")
+        ng(f"{d}: Log.txt has too few rows from {t1} h on")
         return
     ta, h1 = rows[0][0], rows[0][2]
     if rows[0][1] != 0.0:
-        ng(f"{d}: 時刻 {t1} 時間に地表の水が残っている(S_surf = {rows[0][1]})")
+        ng(f"{d}: surface water remains at {t1} h (S_surf = {rows[0][1]})")
     worst = 0.0
     for t, _, hg, _ in rows[1:]:
         ex = expected(h1, (t - ta) * 3600.0, e, hl)
@@ -72,7 +72,7 @@ def decay(d, pet, hl, t1):
           f"expected {expected(h1, (t - ta) * 3600.0, e, hl):.12f} m; "
           f"max deviation / H1 = {worst:.2e} over {len(rows) - 1} rows")
     if worst > 1e-9:
-        ng(f"{d}: 地下の貯留が解析解と一致しない(H1 に対して {worst:.2e})")
+        ng(f"{d}: the ground storage does not match the analytic solution ({worst:.2e} relative to H1)")
 
 
 def evbal(d, area):
@@ -86,7 +86,7 @@ def evbal(d, area):
     print(f"  {d}: final S_total {s:.10f} m + ET {et:.10f} m = {s + et:.10f} m, "
           f"rain total {rain:.10f} m (relative {rel:.2e})")
     if rel > 1e-6:
-        ng(f"{d}: 総水量 + 蒸発散 が雨の総量と一致しない(相対 {rel:.2e})")
+        ng(f"{d}: total storage + evapotranspiration does not match the total rainfall (relative {rel:.2e})")
 
 
 def ledger(d):
@@ -101,7 +101,7 @@ def ledger(d):
             worst = max(worst, abs(inp - mass) / inp)
     print(f"  {d}: wq ledger closure, max relative residual {worst:.2e}")
     if worst > 1e-6:
-        ng(f"{d}: 水質の台帳が閉じない(相対 {worst:.2e})")
+        ng(f"{d}: the water-quality ledger does not close (relative {worst:.2e})")
 
 
 def main(argv):

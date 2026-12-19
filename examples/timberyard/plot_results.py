@@ -34,13 +34,13 @@ A = DX * DX
 EXT = [0, NX * DX, NY * DX, 0]                 # 行 1 = 北を上に
 I_YARD, I_WALL, I_TOWN, J_OPEN = (16, 35), (36, 37), 38, (25, 36)   # make_terrain.py と同じ(1 始まり)
 STOCK = 60000.0
-CASES = [("ise", T("伊勢湾台風型", "Ise Bay typhoon type"), "#c0392b", "-"),
-         ("hold", T("流出を遅らせる(+2.5 m まで留める)", "release delayed (held until +2.5 m)"), "#e08214", "--"),
-         ("far", T("貯木場を沖側へ離す", "timber yard moved offshore"), "#1f5f8b", "-."),
-         ("wall4", T("防潮壁 +4 m・陸閘が開いている", "seawall +4 m, gate left open"), "#2b8a3e", ":")]
-SUPP = [("ise", T("本体(流れが遅いと止まる)", "main (stops where the flow is slow)"), "#c0392b"),
-        ("vstop0", T("流れが遅くても止まらない", "does not stop in slow flow"), "#8a8983"),
-        ("refloat", T("止まった材木が再び流れる", "stopped timber floats off again"), "#2b8a3e")]
+CASES = [("ise", ("伊勢湾台風型", "Ise Bay typhoon type"), "#c0392b", "-"),
+         ("hold", ("流出を遅らせる(+2.5 m まで留める)", "release delayed (held until +2.5 m)"), "#e08214", "--"),
+         ("far", ("貯木場を沖側へ離す", "timber yard moved offshore"), "#1f5f8b", "-."),
+         ("wall4", ("防潮壁 +4 m・陸閘が開いている", "seawall +4 m, gate left open"), "#2b8a3e", ":")]
+SUPP = [("ise", ("本体(流れが遅いと止まる)", "main (stops where the flow is slow)"), "#c0392b"),
+        ("vstop0", ("流れが遅くても止まらない", "does not stop in slow flow"), "#8a8983"),
+        ("refloat", ("止まった材木が再び流れる", "stopped timber floats off again"), "#2b8a3e")]
 C_SEA, C_GROUND, C_LOG, C_HOUSE = "#7fb2e5", "#d9c7a0", "#8c5a2b", "#8c564b"
 DD_MIN = 0.001                   # 移動限界水深 dd(param.txt になく src/list_sysparam.f90 の既定。乾いたセルの判定)
 
@@ -459,7 +459,7 @@ def maps():
             else:
                 axs[row, col].set_yticks([])
             axs[row, col].set_xticks([0, 400, 800, 1200])
-        axs[0, col].set_title(lab, fontsize=10)
+        axs[0, col].set_title(T(*lab), fontsize=10)
         axs[1, col].set_xlabel("x (m)")
     fig.colorbar(im, ax=axs, shrink=0.85, extend="max").set_label(T("材木(柱状の量 m³/m²)", "timber (column amount, m³/m²)"))
     fig.savefig(f"{FIGDIR}/maps.png", dpi=95)
@@ -471,7 +471,7 @@ def series():
     ax = axs[0]
     for case, lab, c, ls in CASES:
         d = in_town(case)
-        ax.plot(d[:, 0], d[:, 1] / 1000, ls, color=c, lw=2, marker=".", label=lab)
+        ax.plot(d[:, 0], d[:, 1] / 1000, ls, color=c, lw=2, marker=".", label=T(*lab))
     ax2 = ax.twinx()
     t = np.linspace(0, 240, 241)
     ax2.plot(t, surge(t), color="#2a78d6", lw=1, alpha=0.5)
@@ -497,7 +497,7 @@ def series():
                 ax.text(x0 + v / 2, r, f"{v:.0f}", ha="center", va="center", fontsize=8)
             x0 += v
     ax.set_yticks(range(len(CASES)))
-    ax.set_yticklabels([lab for _, lab, _, _ in CASES], fontsize=8)
+    ax.set_yticklabels([T(*lab) for _, lab, _, _ in CASES], fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel(T("材木 (千 m³。計 60 千 m³)", "timber (1000 m³; 60,000 m³ in total)"))
     ax.set_title(T("最後(4 時間)の材木の行き先", "Where the timber is at the end (4 hours)"), fontsize=10)
@@ -517,8 +517,8 @@ def supp():
         sea = max(f["floating"] - f["floating_town"], 0.0) / 1000      # 台帳の丸めで −0 と出さない
         # 地図は止まった材木(Wd9998。色の凡例)。浮いている材木は描かないので、題では台帳の量として分けて書く。
         # 3 枚が横に並ぶので、題はケース名と量の 2 行にする(1 行では隣の題と重なる)
-        ax.set_title(T(f"{lab}\n市街地に残る {town:.1f} 千 m³(浮遊を含む)・海側の浮遊 {sea:.0f} 千 m³",
-                       f"{lab}\n{town:.1f}k m³ left in the town (incl. floating), {sea:.0f}k m³ afloat seaward"),
+        ax.set_title(T(f"{T(*lab)}\n市街地に残る {town:.1f} 千 m³(浮遊を含む)・海側の浮遊 {sea:.0f} 千 m³",
+                       f"{T(*lab)}\n{town:.1f}k m³ left in the town (incl. floating), {sea:.0f}k m³ afloat seaward"),
                      fontsize=9)
         ax.set_xlabel("x (m)")
     axs[0].set_ylabel("y (m)")
@@ -528,8 +528,7 @@ def supp():
 
 
 def table():
-    print(T("ケース | 流れ出した時刻 | 市街地に入り始めた時刻 | 市街地にあった材木の最大 | 届いた範囲(市街地の割合 / 最も遠い x) | 最後: 市街地 | 防潮壁 | 貯木場の水域 | 港 | 流れている | 沖へ出る",
-            "case | release period | timber enters the town | max timber in the town | reach (share of town / farthest x) | end: town | seawall | yard area | harbour | floating | offshore"))
+    print("case | release period | timber enters the town | max timber in the town | reach (share of town / farthest x) | end: town | seawall | yard area | harbour | floating | offshore")
     for case, lab, *_ in CASES + [(c, l, None, None) for c, l, _ in SUPP[1:]]:
         d = ledger(case)
         t = d[:, 0] / 60
@@ -540,7 +539,7 @@ def table():
         wm = rd(f"result_{case}/Wd9999.txt")[:, I_TOWN - 1:]
         cols = np.where((wm > 0.01).any(axis=0))[0]
         f = fate(case)
-        print(f"{lab} | {t0:.0f}-{t1:.0f} min | {ton:.0f} min | {it[:, 1].max():.0f} m3 ({it[it[:, 1].argmax(), 0]:.0f} min) | "
+        print(f"{lab[1]} | {t0:.0f}-{t1:.0f} min | {ton:.0f} min | {it[:, 1].max():.0f} m3 ({it[it[:, 1].argmax(), 0]:.0f} min) | "
               f"{(wm > 0.01).mean() * 100:.0f} % / {(cols.max() + I_TOWN - 0.5) * DX:.0f} m | {f['town']:.0f} | {f['wall']:.0f} | {f['yard']:.0f} | "
               f"{f['harbour']:.0f} | {f['floating']:.0f} (town {f['floating_town']:.0f}) | {f['out']:.0f}")
 

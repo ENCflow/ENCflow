@@ -135,30 +135,30 @@ if mode in ("eg", "wet"):
     ok3 = ero < -MIN_ERO and arr > 1.0e-4
 else:
     ok3 = ero < -MIN_ERO and dep > (MIN_DEP_FLUV if mode == "fluv" else MIN_DEP)
-print("(1) 固体総量保存: sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
+print("(1) total solids           : sum(hs)+(1-λ)sum(dz) = %.3e m*cell (tol %.0e) : %s"
       % (solids, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 共動更新    : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
+print("(2) co-moving update       : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
       % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
 if mode in ("eg", "wet"):
-    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, 列 30 以降への到達 max hs = %.3e m : %s"
+    print("(3) activity               : slope erosion min dz = %.3e m, max hs from column 30 on (arrival) = %.3e m : %s"
           % (ero, arr, "PASS" if ok3 else "FAIL"))
 else:
-    where = "平坦部(行 41 以降)の堆積" if mode == "fluv" else "列 30 以降の堆積"
-    print("(3) 活性確認    : 斜面侵食 min dz = %.3e m, %s max dz = %.3e m : %s"
+    where = "on the flat (rows 41 on; deposition)" if mode == "fluv" else "from column 30 on (deposition)"
+    print("(3) activity               : slope erosion min dz = %.3e m, max dz %s = %.3e m : %s"
           % (ero, where, dep, "PASS" if ok3 else "FAIL"))
 
 ok = ok1 and ok2 and ok3
 if mode == "wet":
     wres = sum(h) - RAIN + PORO * SATBED * sum(dz)
     ok4 = abs(wres) < TOL_SUM
-    print("(4) 水台帳      : sum(h)-rain+λ・s_b・sum(dz) = %.3e m*cell (tol %.0e) : %s"
+    print("(4) water ledger           : sum(h)-rain+λ*s_b*sum(dz) = %.3e m*cell (tol %.0e) : %s"
           % (wres, TOL_SUM, "PASS" if ok4 else "FAIL"))
     ok = ok and ok4
 if mode in ("gw", "gw3"):
     if mode == "gw":
         wres = sum(h) + sum(hg) - RAIN_GW
         ok4 = abs(wres) < TOL_SUM
-        print("(4) 水台帳      : sum(h)+sum(hg)-rain = %.3e m*cell (tol %.0e) : %s"
+        print("(4) water ledger           : sum(h)+sum(hg)-rain = %.3e m*cell (tol %.0e) : %s"
               % (wres, TOL_SUM, "PASS" if ok4 else "FAIL"))
     else:
         # 保持水の不足(m3 = m*cell。DX = 1)は終了時の表示の最後の 1 行から読む
@@ -168,24 +168,24 @@ if mode in ("gw", "gw3"):
                 if SHORTFALL_KEY in ln:
                     short = float(ln.split(SHORTFALL_KEY)[1].split()[0])
         if short is None:
-            print("(4) 水台帳      : 画面出力に保持水の不足の表示がない : FAIL")
+            print("(4) water ledger           : no retained-water shortfall line in the screen output : FAIL")
             sys.exit(1)
         wret = (PORO - SY0) * sum(dz)
         hg0 = GW_SAT0 * SY0 * sum(sd0_of(idx) for idx in range(ntot))
         wres = sum(h) + sum(hg) + wret - RAIN_GW - hg0 - short
         ok4 = abs(wres) < TOL_SUM
-        print("(4) 水台帳      : sum(h)+sum(hg)+w_r*sum(dz)-rain-hg0-shortfall = %.3e m*cell (tol %.0e。"
-              "hg0 = %.3f、shortfall = %.3e) : %s" % (wres, TOL_SUM, hg0, short, "PASS" if ok4 else "FAIL"))
+        print("(4) water ledger           : sum(h)+sum(hg)+w_r*sum(dz)-rain-hg0-shortfall = %.3e m*cell (tol %.0e; "
+              "hg0 = %.3f, shortfall = %.3e) : %s" % (wres, TOL_SUM, hg0, short, "PASS" if ok4 else "FAIL"))
         ok6 = abs(wret) > MIN_WRET
-        print("(6) 保持水の授受: |w_r*sum(dz)| = %.3e m*cell (> %.0e) : %s"
+        print("(6) retained-water exchange: |w_r*sum(dz)| = %.3e m*cell (> %.0e) : %s"
               % (abs(wret), MIN_WRET, "PASS" if ok6 else "FAIL"))
         ok = ok and ok6
     flat = [idx for idx in range(ntot) if idx % NX + 1 > I_SLOPE]
     pres = max(abs(hg[idx] - SY0 * sd[idx]) for idx in flat)
     hgf = sum(hg[idx] for idx in flat)
     ok5 = pres < TOL_SD and hgf > MIN_HG
-    print("(5) 堆積の間隙  : 平坦部 max|hg-sy0*sd| = %.3e m (tol %.0e), sum hg = %.3e m*cell (> %.0e) : %s"
+    print("(5) deposit pores          : flat max|hg-sy0*sd| = %.3e m (tol %.0e), sum hg = %.3e m*cell (> %.0e) : %s"
           % (pres, TOL_SD, hgf, MIN_HG, "PASS" if ok5 else "FAIL"))
     ok = ok and ok4 and ok5
-print("== debris 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== debris verification: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

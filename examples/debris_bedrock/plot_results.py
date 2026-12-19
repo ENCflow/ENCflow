@@ -162,23 +162,23 @@ def main():
     if EN:
         return
     vin = 0.5 * TEND * QPEAK * CMIX            # 流入した固体 (m3)
-    print("区間(谷頭から)               " + "  ".join("%5.0f-%3.0f m" % (a, b) for a, b, s in REACH))
-    print("勾配                         " + "  ".join("   S = %.2f" % s for a, b, s in REACH))
+    print("reach (from the head)                 " + "  ".join("%5.0f-%3.0f m" % (a, b) for a, b, s in REACH))
+    print("slope                                 " + "  ".join("   S = %.2f" % s for a, b, s in REACH))
     for c in CASES:
         rm = reach_means(ri[c])
         v = ledger(c)
-        print("%-6s 1 回の岩盤侵食 (cm)   " % c + "  ".join("%11.3f" % (100 * x) for x in rm)
-              + "   台帳 %8.3f m3(かさ)" % v)
+        print("%-6s rock erosion per event (cm)    " % c + "  ".join("%11.3f" % (100 * x) for x in rm)
+              + "   ledger %8.3f m3 (bulk)" % v)
     for c in ("T_b", "T_c", "C_b", "C_c"):
         v = ledger(c)
-        print("%-6s 岩盤起源の固体 %.2f m3 = 流入した固体 %.0f m3 の %.1f %%"
+        print("%-6s rock-derived solids %.2f m3 = inflowing solids %.0f m3 × %.1f %%"
               % (c, (1 - LAM) * v, vin, 100 * (1 - LAM) * v / vin))
     for c in ("T_c", "C_c"):
         rm = reach_means(sd[c])
-        print("%-6s 終了時の可動層 (cm)   " % c + "  ".join("%11.1f" % (100 * x) for x in rm))
+        print("%-6s mobile layer at the end (cm)   " % c + "  ".join("%11.1f" % (100 * x) for x in rm))
     for c in ("T_b", "C_b"):
         rm = reach_means(sd[c])
-        print("%-6s 終了時の可動層 (cm)   " % c + "  ".join("%11.1f" % (100 * x) for x in rm))
+        print("%-6s mobile layer at the end (cm)   " % c + "  ".join("%11.1f" % (100 * x) for x in rm))
 
 
 if __name__ == "__main__":

@@ -358,5 +358,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(HERE, 'result_rev', 'wq.csv')):
         result()
     else:
-        print(T('result_rev/wq.csv がありません。先に ./Run.sh を実行してください(配置図だけ描きました)',
-                'result_rev/wq.csv not found; run ./Run.sh first (only the setup figure was drawn)'))
+        print('result_rev/wq.csv not found; run ./Run.sh first (only the setup figure was drawn)')

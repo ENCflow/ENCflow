@@ -38,6 +38,17 @@ import os
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_gwtide.py: checks of gwtide: the tidal response of a coastal aquifer against analytical solutions
+(developer.md §155)
+
+  python3 Check_gwtide.py semi   result_semi     semi-infinite aquifer (Jacob 1950, Ferris 1951)
+  python3 Check_gwtide.py wall   result_wall     aquifer closed at the inland end (with the reflection at the end)
+  python3 Check_gwtide.py dam    result_dam      tidal response across the cutoff wall of a subsurface dam
+                                                 (sea side: the wall solution; inland side: no motion)
+  python3 Check_gwtide.py nonlin result_nonlin   rise of the mean water level under a large tide (Philip 1973)
+"""
+
 NX = 3            # 列数(東西)。真ん中の列を使う
 NSEA = 2          # 海の行数(北端)
 SY = 0.2          # 有効間隙率
@@ -275,7 +286,7 @@ def check_nonlin(res):
 
 def main():
     if len(sys.argv) < 3 or sys.argv[1] not in CASES:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     case, res = sys.argv[1], sys.argv[2]
     ok = {'semi': check_semi, 'wall': check_wall, 'dam': check_dam, 'nonlin': check_nonlin}[case](res)

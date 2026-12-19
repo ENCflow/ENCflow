@@ -80,7 +80,7 @@ for r in $RES; do
     sed -e '/^&list_enc/a\  f_advection_scheme = 1   ! 旧移流スキーム(非保存形・風上重み)' "$base" > "wrk_${r}_s1.txt"
     grep -q 'f_advection_scheme = 1' "wrk_${r}_s1.txt"
     rm -rf result
-    ./encflow "wrk_${r}_s1.txt" || echo "(s1 $r: 途中停止)"
+    ./encflow "wrk_${r}_s1.txt" || echo "(s1 $r: stopped before the end)"
     mv result "result_${r}_s1"
   fi
   if [ ! -d "result_${r}_s1u" ]; then      # スキーム 1 + 風上化指数 0.1(test/chichibu と同じ値)
@@ -90,7 +90,7 @@ for r in $RES; do
     # 風上化 0.1 の 50 m は、流速が大きくなって、dt 0.75 s では Courant 数が 1 を超えて止まるので、dt = 0.5 s にする
     if [ "$r" = 50m ]; then sed -i 's/^  dt = 0.75 /  dt = 0.5  /' "wrk_${r}_s1u.txt"; grep -q 'dt = 0.5' "wrk_${r}_s1u.txt"; fi
     rm -rf result
-    ./encflow "wrk_${r}_s1u.txt" || echo "(s1u $r: 途中停止)"
+    ./encflow "wrk_${r}_s1u.txt" || echo "(s1u $r: stopped before the end)"
     mv result "result_${r}_s1u"
   fi
   if [ ! -d "result_${r}_s1f" ]; then      # スキーム 1 + 風上化指数 1.0(完全風上。上限値)

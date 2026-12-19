@@ -60,15 +60,15 @@ max_ident = max(abs((sdi - SD0) - (zi - Z0)) for sdi, zi in zip(sd, z))
 ok1 = abs(sum_dz) < TOL_SUM
 ok2 = max_ident < TOL_SD or nosd
 ok3 = max_dz > MIN_ACT
-print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s"
+print("(1) volume conservation: sum(z - z0) = %.3e m*cell (tol %.0e) : %s"
       % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
 if nosd:
-    print("(2) 共動更新   : (クリープ併用のため対象外)")
+    print("(2) co-moving update   : (not applicable: combined with creep)")
 else:
-    print("(2) 共動更新   : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
+    print("(2) co-moving update   : max|(sd-sd0)-(z-z0)| = %.3e m (tol %.0e) : %s"
           % (max_ident, TOL_SD, "PASS" if ok2 else "FAIL"))
-print("(3) 活性確認   : max|z - z0| = %.3e m (min %.0e) : %s"
+print("(3) activity           : max|z - z0| = %.3e m (min %.0e) : %s"
       % (max_dz, MIN_ACT, "PASS" if ok3 else "FAIL"))
 ok = ok1 and ok2 and ok3
-print("== fluvial 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== fluvial verification: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

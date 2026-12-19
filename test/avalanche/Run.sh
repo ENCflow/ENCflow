@@ -29,9 +29,9 @@ echo ""
 python3 "$sdir/Check_sheet.py" || rc=1
 for f in state.dat swflow_enc.dat geomorph_debris.dat; do
     if cmp -s save_shm/$f save_shmr/$f; then
-        echo "リスタート(構成 3。4 秒で保存して復元): $f は通しの計算とビット一致 : PASS"
+        echo "restart (run 3, saved at 4 s and restored): $f is bit-identical to the uninterrupted run : PASS"
     else
-        echo "リスタート(構成 3): $f が通しの計算と不一致 : FAIL" >&2
+        echo "restart (run 3): $f does not match the uninterrupted run : FAIL" >&2
         rc=1
     fi
 done
@@ -40,8 +40,8 @@ for k in sh0 shm shh sht; do
 done
 
 if [ $rc -eq 0 ]; then
-    echo "=== avalanche 検定 PASS ==="
+    echo "=== avalanche check PASS ==="
 else
-    echo "=== avalanche 検定 FAIL ===" >&2
+    echo "=== avalanche check FAIL ===" >&2
 fi
 exit $rc

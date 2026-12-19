@@ -30,8 +30,8 @@ python3 "$sdir/Check_volcano.py" save_ty tauy || rc=1
 rm -rf save_ty_serial && cp -r save_ty save_ty_serial
 
 if [ $rc -eq 0 ]; then
-    echo "=== volcano 検定 PASS ==="
+    echo "=== volcano check PASS ==="
 else
-    echo "=== volcano 検定 FAIL ===" >&2
+    echo "=== volcano check FAIL ===" >&2
 fi
 exit $rc

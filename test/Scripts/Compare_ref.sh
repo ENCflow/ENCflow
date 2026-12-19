@@ -217,7 +217,7 @@ for f in "$@"; do
             n = split($0, t)
             if (FNR > nref || n != nref_tok[FNR]) {
                 nbad++
-                if (msg == "") msg = "行 " FNR ": 行数または列数が不一致"
+                if (msg == "") msg = "row " FNR ": row or column count mismatch"
                 next
             }
             for (i = 1; i <= n; i++) {

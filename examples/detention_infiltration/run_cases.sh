@@ -10,7 +10,7 @@ set -e
 np=${1:-4}
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$here/runs"
-[ -f cases_first.txt ] || { echo "runs/cases_first.txt がない(make を先に)"; exit 1; }
+[ -f cases_first.txt ] || { echo "runs/cases_first.txt is missing (run make first)"; exit 1; }
 
 run_list() {
     todo=""
@@ -28,4 +28,4 @@ run_list() {
 run_list cases_first.txt
 (cd "$here" && python3 make_inputs.py size)
 run_list cases_sized.txt
-echo "$(cat cases_first.txt cases_sized.txt | wc -l) ケース計算済み"
+echo "$(cat cases_first.txt cases_sized.txt | wc -l) cases computed"

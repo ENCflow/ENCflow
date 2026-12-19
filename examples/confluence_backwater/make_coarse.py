@@ -161,14 +161,14 @@ def write(method):
             a[:, 1] += zc_out - zf_out
             np.savetxt(os.path.join(out, fn), a, fmt="%.1f %.3f")
     sub = int(((kind == 1) & (width > 0.0) & (width < RESOLVED)).sum())
-    print(f"粗い格子 {method}: {NXC} × {NYC}、有効セル {int(mask.sum())}、本川のセル {int((kind == 1).sum())}"
-          f"(うちサブグリッド河道 {sub})、支川のセル {int((kind == 3).sum())}")
+    print(f"coarse grid {method}: {NXC} × {NYC}, active cells {int(mask.sum())}, main-river cells {int((kind == 1).sum())}"
+          f" (of which subgrid channel {sub}), tributary cells {int((kind == 3).sum())}")
 
 
 def main():
     for method in (sys.argv[1:] or METHODS):
         if method not in METHODS:
-            sys.exit(f"作り方は {', '.join(METHODS)} のどれか: {method}")
+            sys.exit(f"the method must be one of {', '.join(METHODS)}: {method}")
         write(method)
 
 

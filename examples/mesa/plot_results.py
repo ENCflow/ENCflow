@@ -156,8 +156,8 @@ y = (np.arange(ny) + 0.5) * DX
 X, Y = np.meshgrid(x, y)
 ext = [0, nx * DX, 0, ny * DX]
 
-print("=== 検算 ===")
-print("ケース | S_surf 最大 | S_grnd 最終 | 降雨累計 | Σ(z0−zf)Δx² (m³) | 排出(固体) | 比")
+print("=== Check ===")
+print("case | S_surf max | S_grnd final | cumulative rainfall | Σ(z0−zf)Δx² (m³) | export (solid) | ratio")
 for c in cases:
     z0, zf = c["snaps"][0][1], c["snaps"][-1][1]
     vol = (z0 - zf).sum() * DX * DX
@@ -173,7 +173,7 @@ def plateau_stats(z, xc, yc, R):
 
 # --- 時系列
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-print("\n=== 台地面(z >= 17 m)の等価半径 (m) / 頂高 (m) ===")
+print("\n=== Equivalent radius of the plateau surface (z >= 17 m) (m) / top height (m) ===")
 for c in cases:
     for k, (xc, yc, R) in enumerate(PLATEAUS):
         ts, rs, zs = [], [], []
@@ -192,7 +192,7 @@ for c in cases:
         rate = np.nan
         if len(sel) >= 3:
             rate = -np.polyfit(np.array(ts)[sel], np.array(rs)[sel], 1)[0]
-        print("%s R0=%g: r_eq %s / zmax %s / 後退速度 %.2e m/s(地形時間)" % (
+        print("%s R0=%g: r_eq %s / zmax %s / retreat rate %.2e m/s (morphological time)" % (
             c["name"], R, " ".join("%.1f" % v for v in rs[:7]), " ".join("%.1f" % v for v in zs[:7]), rate))
 axes[0].set_xlabel(T("地形時間 T_geo (s)", "Morphological time T_geo (s)")); axes[0].set_ylabel(T("台地面(z ≥ 17 m)の等価半径 (m)", "Equivalent radius of plateau surface (z ≥ 17 m) (m)"))
 axes[0].set_title(T("キャップの縁の後退(直線 = 平行後退)", "Retreat of the cap rim (straight line = parallel retreat)")); axes[0].grid(alpha=0.3); axes[0].legend(fontsize=8)
@@ -234,13 +234,15 @@ fig.tight_layout(); fig.savefig("%s/sections%s.png" % (FIGDIR, SUF), dpi=110); p
 # ベンチの指標: 大きい台地の方位平均断面で、z = 10〜17 m の軟層区間と中間硬層の上面(z ≈ 10 m)の
 # 幅 — 硬層上面 ±0.5 m にあるセルの数(台地中心から半径 45 m 以内)を時刻ごとに数える
 if MODE in ("bench", "sat", "rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx"):
-    print("\n=== ベンチの指標: 大きい台地(中心 x = 60 m)で中間硬層の上面 ±0.5 m にあるセルの面積 (m²) = セル数 × Δx² ===")
+    print("\n=== Bench metric: area (m²) of the cells within ±0.5 m of the top of the intermediate hard layer on the large "
+          "plateau (centre x = 60 m) = number of cells × Δx² ===")
     for c in cases:
         ztop = 10.0
         win = np.hypot(X - 60.0, Y - 50.0) <= 45.0
         ns = [int(round((win & (np.abs(z - ztop) <= 0.5)).sum() * DX * DX)) for t, z in c["snaps"]]
         print("%s: %s" % (c["name"], " ".join(str(n) for n in ns)))
-    print("\n=== 方位平均断面(大きい台地)で各標高帯が占める半径方向の幅 (m): 17-20 / 10.5-17 / 9.5-10.5(段) / 5-9.5 / 1-5 ===")
+    print("\n=== Radial width (m) of each elevation band in the azimuthally averaged profile (large plateau): "
+          "17-20 / 10.5-17 / 9.5-10.5 (bench) / 5-9.5 / 1-5 ===")
     rr = np.hypot(X - 60.0, Y - 50.0)
     for c in cases:
         for i in (2, 6, 9):
@@ -248,7 +250,7 @@ if MODE in ("bench", "sat", "rock", "rock4", "dx4", "rc", "dx4rc", "face", "face
             prof = np.array([z[(rr >= a) & (rr < a + 1)].mean() for a in np.arange(0, 46, 1.0)])
             w = lambda z1, z2: int(((prof >= z1) & (prof < z2)).sum())
             wu = max(w(10.5, 17), 1); wl = max(w(1, 9.5), 1)
-            print("%s T_geo=%.1e: %d / %d / %d / %d / %d | 上の崖の平均勾配 %.1f (角度 %.0f°), 下の崖 %.1f (%.0f°)" % (
+            print("%s T_geo=%.1e: %d / %d / %d / %d / %d | mean slope of the upper cliff %.1f (angle %.0f°), lower cliff %.1f (%.0f°)" % (
                 c["name"], t, w(17, 20.5), w(10.5, 17), w(9.5, 10.5), w(5, 9.5), w(1, 5),
                 6.5 / wu, np.degrees(np.arctan(6.5 / wu)), 8.5 / wl, np.degrees(np.arctan(8.5 / wl))))
 if MODE in ("rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx"):
@@ -265,7 +267,7 @@ if MODE in ("rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx")
     fig.tight_layout(); fig.savefig("%s/talus%s.png" % (FIGDIR, SUF), dpi=110); plt.close(fig)
     print("%s/talus%s.png written" % (FIGDIR, SUF))
     # 崖錐の総量と崩落の台帳の時系列
-    print("\n=== 崖錐の総量 Σht Δx² (m³) の時系列(2 スナップ毎)===")
+    print("\n=== Time series of the total talus Σht Δx² (m³) (every 2 snapshots) ===")
     for c in cases[1:]:
         res = read_param("param_%s.txt" % c["name"])["dir_result"]
         vals = []

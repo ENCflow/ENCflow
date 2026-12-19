@@ -387,11 +387,11 @@ def main():
     if all(os.path.exists(os.path.join(HERE, dd, 'state.dat')) for dd in ('save_serial', 'save')):
         result_bore()
     else:
-        print('save_serial/・save/ の state.dat がありません。先に ./Run.sh を実行してください')
+        print('state.dat in save_serial/ or save/ is missing; run ./Run.sh first')
     if all(os.path.exists(os.path.join(HERE, dd, 'state.dat')) for dd in ('save_eq', 'save_eq_ik')):
         result_eq()
     else:
-        print('save_eq/・save_eq_ik/ の state.dat がありません。先に ./Run.sh を実行してください')
+        print('state.dat in save_eq/ or save_eq_ik/ is missing; run ./Run.sh first')
 
 
 if __name__ == '__main__':

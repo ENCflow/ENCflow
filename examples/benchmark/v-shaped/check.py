@@ -43,8 +43,8 @@ T_EVAL = 80.0                                        # 水深を比べる時刻 
 H_MAP = "H0003.txt"                                  # 90 分の水深の分布(dt_file = 1800 s の 3 枚目)。水路の縦断に使う
 S_CHAN = (200.0, 800.0)                              # 水路の水深比を平均する区間 (m)
 TOL = {"nrmse": 0.04, "ratio": 0.01, "t50": 3.0, "closure": 0.01}
-LABEL = {"": "8 近傍", "_4nb": "4 近傍", "_dif": "拡散波", "_kin": "運動波", "_od2": "振り替え 2",
-         "_sgc": "fn_rw + 幅 20 m"}
+LABEL = {"": "8-neighbour", "_4nb": "4-neighbour", "_dif": "diffusive wave", "_kin": "kinematic wave", "_od2": "opening reassignment 2",
+         "_sgc": "fn_rw + width 20 m"}
 
 
 def parse(name):
@@ -136,12 +136,12 @@ def main():
                                    key=order_key)
     cases = [c for c in (load_case(nm) for nm in names) if c is not None]
     if not cases:
-        sys.exit("結果がありません(make run の後に実行)")
-    print("理論: 出口のピーク %.3f m3/s、t50 %.0f 分、出口の等流水深 %.3f m、斜面の脚(尾根から %g m)の等流水深 %.4f m、"
-          "斜面 1 側の平衡 %.3f m3/s" % (Q_TH, cases[0]["t50_th"], H_OUT_TH, M.B, H_FOOT_TH, QH_TH))
-    print("水深比の理論値はプローブの位置で評価(斜面の P2: 20 m で尾根から 730 m、%.4f m)" % h_hill_th(M.B - 70.0))
+        sys.exit("no results (run after make run)")
+    print("theory: outlet peak %.3f m3/s, t50 %.0f min, outlet normal depth %.3f m, normal depth at the hillslope foot (%g m from the ridge) %.4f m, "
+          "equilibrium of one hillslope side %.3f m3/s" % (Q_TH, cases[0]["t50_th"], H_OUT_TH, M.B, H_FOOT_TH, QH_TH))
+    print("theoretical depths of the depth ratios are evaluated at the probe positions (hillslope P2: 730 m from the ridge on the 20 m grid, %.4f m)" % h_hill_th(M.B - 70.0))
     print()
-    print("| ケース | 向き | 格子 | 条件 | NRMSE 出口 | ピーク比 | 格子比 | t50 (分) | NRMSE 斜面 | 斜面ピーク比 | 水深比 水路 | 水深比 出口 (P1) | 水深比 斜面 (P2) | 水深比 脚 (1 列目) | 収支 | 流出高比 | 判定 |")
+    print("| Case | Orientation | Grid | Condition | NRMSE outlet | peak ratio | grid ratio | t50 (min) | NRMSE hillslope | hillslope peak ratio | depth ratio channel | depth ratio outlet (P1) | depth ratio hillslope (P2) | depth ratio foot (1st column) | balance | volume ratio | verdict |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     nfail = 0
     for c in cases:
@@ -154,7 +154,7 @@ def main():
                  c["grid_ratio"], c["t50"], c["nrmse_h"], c["peak_h"] / QH_TH, c["h_chan"], c["h_out"] / H_OUT_TH,
                  c["h_foot"] / h_hill_th(c["x2"]), c["h_foot1"], c["closure"], c["vol_ratio"], judge))
     print()
-    print("合否の目安: NRMSE ≤ %.2f、|格子比 − 1| ≤ %.2f、|t50 − 理論| ≤ %.0f 分、|収支 − 1| ≤ %.2f(主ケース = 20・10・5 m の 8 近傍・既定だけ)"
+    print("pass criteria: NRMSE ≤ %.2f, |grid ratio − 1| ≤ %.2f, |t50 − theory| ≤ %.0f min, |balance − 1| ≤ %.2f (main cases only = 20, 10, 5 m, 8-neighbour, defaults)"
           % (TOL["nrmse"], TOL["ratio"], TOL["t50"], TOL["closure"]))
     nmain = sum(1 for c in cases if c["suffix"] == "" and c["dx"] in M.DXS)
     print("== v-shaped: %d main cases, %d FAIL ==" % (nmain, nfail))

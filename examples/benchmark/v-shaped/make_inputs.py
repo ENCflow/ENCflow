@@ -145,7 +145,7 @@ def frame(dx, theta):
         ox = ((u + 0.5) * dx - math.sqrt(2) * L) / 2
         oy = ((v - 0.5) * dx + math.sqrt(2) * L) / 2
     elif theta != 0.0:
-        sys.exit("向きは 0 か 45 だけ")
+        sys.exit("orientation must be 0 or 45")
     nx = int(math.ceil((max(xs) + ox) / dx - 1e-9)) + 1
     ny = int(math.ceil((max(ys) + oy) / dx - 1e-9)) + 1
     return nx, ny, ox, oy, c, sn, s_end
@@ -208,7 +208,7 @@ def records(dx, theta, kind, s, n):
     # 出口: s = L − Δx/2(θ = 0)または s = L − Δx/(2√2)(45°。frame で合わせた列)のセルの列。
     # 右岸側の尾根 (n < 0) から左岸側の尾根へ(始点→終点の右側 = 下流が正)
     i0, j0 = ij_of(dx, theta, L - dx / 2 / (math.sqrt(2) if theta == 45.0 else 1.0), 0.0)
-    assert kind[j0, i0] == 2, "出口の列が水路のセルに乗っていない"
+    assert kind[j0, i0] == 2, "the outlet column is not on a channel cell"
     if theta == 0.0:
         sel = (np.arange(nx)[None, :] == i0) & (kind > 0)
     else:
@@ -256,10 +256,10 @@ def write_grid(dx, theta):
     rec = records(dx, theta, kind, s, n)
     ncell = [int((kind == k).sum()) for k in range(6)]
     nchain = len(set(np.round(n[kind == 2], 3)))      # 水路を成すセルの列の数(横断方向)
-    print(f"{case_name(dx, theta)}: nx = {nx}, ny = {ny}, 斜面 {ncell[1]} 水路 {ncell[2]} 下流の区間の斜面 {ncell[5]} "
-          f"水路の延長 {ncell[3]} 海 {ncell[4]} セル(集水面積 {(ncell[1] + ncell[2]) * dx * dx / 1e6:.4f} km²、水路は横断方向に "
-          f"{nchain} セル、脚の計測線 {rec['nfoot']} セル、P2 は水路の縁から {WH - rec['x2'] - W / 2:.1f} m(尾根から {rec['x2']:.1f} m)"
-          + ("、河道マスクと幅 %g m の入力あり" % W if dx > W else "") + ")")
+    print(f"{case_name(dx, theta)}: nx = {nx}, ny = {ny}, hillslope {ncell[1]} channel {ncell[2]} downstream-section hillslope {ncell[5]} "
+          f"channel extension {ncell[3]} sea {ncell[4]} cells (catchment area {(ncell[1] + ncell[2]) * dx * dx / 1e6:.4f} km², channel "
+          f"{nchain} cells wide, foot measurement line {rec['nfoot']} cells, P2 {WH - rec['x2'] - W / 2:.1f} m from the channel edge ({rec['x2']:.1f} m from the ridge)"
+          + (", channel mask and width %g m given" % W if dx > W else "") + ")")
     return ddir, nx, ny, rec
 
 
@@ -281,7 +281,7 @@ def write_param(name, ddir, dx, nx, ny, rec, variant, extra=""):
             head, _, tail = line.partition("=")
             val_comment = tail.split("!", 1)
             if name == BASE and val_comment[0].strip().replace(" ", "") != rep[key].replace(" ", ""):
-                sys.exit(f"param.txt の {key} = {val_comment[0].strip()} は計算値 {rep[key]} と違う")
+                sys.exit(f"param.txt: {key} = {val_comment[0].strip()} differs from the computed value {rep[key]}")
             comment = "!" + val_comment[1] if len(val_comment) > 1 else ""
             line = f"{head}= {rep[key]}"
             if comment:
@@ -290,7 +290,7 @@ def write_param(name, ddir, dx, nx, ny, rec, variant, extra=""):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません")
+        sys.exit(f"param.txt has no line for {sorted(missing)}")
     if name != BASE:
         with open(f"param_{name}.txt", "w") as f:
             f.write("\n".join(out) + "\n" + ("\n" + extra if extra else ""))

@@ -102,6 +102,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [gwsill/](gwsill/) | 止水壁の天端より下の塩水が壁を越えず、残った塩水が静止すること(既定の 0 との違いも。§154) | 淡塩 2 層 f_salt_sill、止水壁(土層厚 fn_sd)、地下水 f_gwlateral | 解析・自己検証 |
 | [wfshoal/](wfshoal/) | 沿岸の波浪場の海浜断面で、浅水変形・砕波・屈折・不規則波の砕波が理論や独立の離散解に合い、台帳が閉じること | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfshadow/](wfshadow/) | 沿岸の波浪場の 2 次元。防波堤の陰と斜めの壁の囲い。独立に実装した掃引解との一致、斜めの壁の遮断、格子方向に揃った波の陰が厳密に鋭い | 沿岸の波浪場 fn_wavefield | ref・解析 |
+| [wfreflect/](wfreflect/) | 沿岸の波浪場の反射の辺で、掃引解・直立壁の解析解と一致して反射でエネルギーが失われず、対称な地形の半分の領域が全体の北半分と一致すること | 沿岸の波浪場 fn_wavefield の wf_bc_side = 3(反射の辺) | ref・解析 |
 | [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
 | [wfdoppler/](wfdoppler/) | 流れによる波浪場の変化で、逆流・順流の上の作用量の流束がドップラーの分散関係に合い、逆流による阻止の位置と台帳が正しいこと | 沿岸の波浪場 fn_wavefield の f_wf_current | ref・解析 |
 | [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、沿岸漂砂の向き・分布と侵食・回復の向き、土砂の保存が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |

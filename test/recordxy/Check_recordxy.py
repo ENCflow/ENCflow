@@ -23,6 +23,16 @@ CI のランナーで回すので標準ライブラリだけで書く(developer.
 import os
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_recordxy.py: checks of test/recordxy: the coordinates in the headers of the record CSV files
+(developer.md §163)
+
+  python3 Check_recordxy.py <local|geo> <result with cell indices> <result with coordinates>
+
+Compares the CSV files of the same 4 probes and 3 transects given by cell indices (pbxytype = flxytype = 0) and by
+the coordinates of the cell centres (pbxytype = flxytype = 1).
+"""
+
 NX, NY = 8, 12
 DX, DY = 100.0, 50.0
 ORIGIN = {'local': None, 'geo': (500000.0, 4000600.0)}   # 地理参照の北西隅の外縁
@@ -72,7 +82,7 @@ def read_csv(path):
 
 def main():
     if len(sys.argv) != 4 or sys.argv[1] not in ORIGIN:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     mode, rcell, rxy = sys.argv[1:]
     ng = 0

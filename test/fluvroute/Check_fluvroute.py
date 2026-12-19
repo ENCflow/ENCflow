@@ -70,7 +70,7 @@ d = max(abs(dz[1][j][i] - dz[0][j][i]) for j in range(NY_U) for i in range(UNI_I
 m = [sum(abs(dz[r][j][i]) for j in range(NY_U) for i in range(UNI_I1 - 1, UNI_I2)) / (NY_U * (UNI_I2 - UNI_I1 + 1))
      for r in (0, 1)]
 g = d < TOL_UNI and max(m) < TOL_EQ
-print("(1) uni: 60 分の河床変化の差 max|Δz1 − Δz0| = %.1e m (< %.0e、列 %d〜%d)、平均 |Δz| = %.4f / %.4f m (< %.3f) : %s"
+print("(1) uni: difference of the bed change over 60 min max|Δz1 − Δz0| = %.1e m (< %.0e, columns %d to %d), mean |Δz| = %.4f / %.4f m (< %.3f) : %s"
       % (d, TOL_UNI, UNI_I1, UNI_I2, m[0], m[1], TOL_EQ, "PASS" if g else "FAIL"))
 ok = ok and g
 
@@ -90,7 +90,7 @@ for r in (0, 1):
             n += 1
     alt[r] = (s2 / n) ** 0.5
 g = alt[1] < ALT_ROUTE and alt[0] > ALT_GEOM
-print("(2) cross: 2 時間後の谷底の 2 階差分の rms = %.4f m(fluv_route = 1、< %.3f)/ %.4f m(0、> %.2f): %s"
+print("(2) cross: rms of the second difference of the valley floor after 2 hours = %.4f m (fluv_route = 1, < %.3f) / %.4f m (0, > %.2f): %s"
       % (alt[1], ALT_ROUTE, alt[0], ALT_GEOM, "PASS" if g else "FAIL"))
 ok = ok and g
 
@@ -100,7 +100,7 @@ dsum = sum(zb[j][i] - Z_B for j in range(NY_B) for i in range(NX_B))
 dabs = sum(abs(zb[j][i] - Z_B) for j in range(NY_B) for i in range(NX_B))
 dmax = max(abs(zb[j][i] - Z_B) for j in range(NY_B) for i in range(NX_B))
 g = dmax > DZ_MOVE and abs(dsum) < TOL_VOL * dabs
-print("(3) box1: Σ(z − z0) = %.1e m·セル(Σ|z − z0| = %.3f、相対 %.1e < %.0e)、max |Δz| = %.4f m (> %.0e) : %s"
+print("(3) box1: Σ(z − z0) = %.1e m·cell (Σ|z − z0| = %.3f, relative %.1e < %.0e), max |Δz| = %.4f m (> %.0e) : %s"
       % (dsum, dabs, abs(dsum) / max(dabs, 1e-300), TOL_VOL, dmax, DZ_MOVE, "PASS" if g else "FAIL"))
 ok = ok and g
 

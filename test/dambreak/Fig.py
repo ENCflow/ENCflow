@@ -281,7 +281,7 @@ def incised():
                 dc = diagnose('result_%s_c1' % tag, 'param_%s_c1.txt' % tag)
                 same_cap &= (round(dc['bore'], 2), round(dc['over'], 4)) == (round(dd['bore'], 2), round(dd['over'], 4))
     if not vals:
-        print('result_m1_s1_d0/ などがありません(incised.webp は描きません。README の「実行」の Make_incised.py)')
+        print('result_m1_s1_d0/ and the like are missing (incised.webp is not drawn; see Make_incised.py in "How to run" of the README)')
         return
     wide = {}
     for res, par, s in (('result', 'param.txt', 3), ('result_scheme1', 'param_scheme1.txt', 1)):
@@ -324,4 +324,4 @@ if __name__ == '__main__':
         profile()
         incised()
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

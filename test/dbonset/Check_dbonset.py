@@ -80,7 +80,7 @@ def check_fs(show):
         rows.append((case, ratio, theta, ref, lo, hi))
         err = max(abs(lo / ref - 1.0), abs(hi / ref - 1.0))
         if err > TOL_FS:
-            print(f"FAIL (5) {case}: 内部の安全率 {lo:.4f}〜{hi:.4f} が tanφs/G = {ref:.4f} から "
+            print(f"FAIL (5) {case}: interior safety factor {lo:.4f} to {hi:.4f} deviates from tanφs/G = {ref:.4f} by "
                   f"{100 * (max(abs(lo - ref), abs(hi - ref)) / ref):.2f} %")
             ok = False
     if show or not ok:
@@ -107,23 +107,23 @@ def main():
         rows.append((case, ratio, theta, nb, gc, vref, smean, max(sp), min(sp), ang))
         if ratio < 1.0:
             if max(sp) != 0.0:
-                print(f"FAIL (1) {case}: 静止しない(内部の速さの最大 {max(sp):.4f} m/s)")
+                print(f"FAIL (1) {case}: does not stay at rest (max interior speed {max(sp):.4f} m/s)")
                 ok = False
         else:
             if abs(smean / vref - 1.0) > TOL_V:
-                print(f"FAIL (2) {case}: 内部の速さ {smean:.4f} m/s が解析解 {vref:.4f} m/s から "
+                print(f"FAIL (2) {case}: interior speed {smean:.4f} m/s deviates from the analytical solution {vref:.4f} m/s by "
                       f"{100 * (smean / vref - 1):+.1f} %")
                 ok = False
             if smean <= 0.0:
-                print(f"FAIL (3)(4) {case}: 内部が動かない")
+                print(f"FAIL (3)(4) {case}: the interior does not move")
                 ok = False
                 continue
             if (max(sp) - min(sp)) / smean > TOL_U:
-                print(f"FAIL (3) {case}: 内部の速さが一様でない({min(sp):.4f}〜{max(sp):.4f} m/s)")
+                print(f"FAIL (3) {case}: the interior speed is not uniform ({min(sp):.4f} to {max(sp):.4f} m/s)")
                 ok = False
             dang = (ang - theta + 180.0) % 360.0 - 180.0
             if abs(dang) > TOL_DEG:
-                print(f"FAIL (4) {case}: 流れの向き {ang:.2f}° が斜面の下り向き {theta:g}° から {dang:+.2f}°")
+                print(f"FAIL (4) {case}: flow direction {ang:.2f}° deviates from the downslope direction {theta:g}° by {dang:+.2f}°")
                 ok = False
     if show or not ok:
         print("case                 G/mu  theta nb gc   V_ref   V_mean   V_max    V_min   angle")

@@ -81,18 +81,18 @@ for mode in ("on", "off"):
         contrast, dry = stats(dz, turn)
         if mode == "on":
             good = contrast < -CONTRAST
-            print("(1) %-9s 外岸−内岸の平均 Δz = %+.4f m (< %.2f) : %s" % (tag, contrast, -CONTRAST, "PASS" if good else "FAIL"))
+            print("(1) %-9s mean Δz outer − inner bank = %+.4f m (< %.2f) : %s" % (tag, contrast, -CONTRAST, "PASS" if good else "FAIL"))
         else:
             good = contrast > 0.0
-            print("(2) %-9s 外岸−内岸の平均 Δz = %+.4f m (> 0, 対照) : %s" % (tag, contrast, "PASS" if good else "FAIL"))
+            print("(2) %-9s mean Δz outer − inner bank = %+.4f m (> 0, control) : %s" % (tag, contrast, "PASS" if good else "FAIL"))
         ok = ok and good
         good = dry == 0.0
-        print("(4) %-9s 乾いた河岸の max|Δz| = %.1e m (must be 0) : %s" % (tag, dry, "PASS" if good else "FAIL"))
+        print("(4) %-9s max|Δz| on the dry banks = %.1e m (must be 0) : %s" % (tag, dry, "PASS" if good else "FAIL"))
         ok = ok and good
     a, b = res["left_%s" % mode], res["right_%s" % mode]
     mirror = max(abs(a[j][i] - b[mi.NY - 1 - j][i]) for j in range(mi.NY) for i in range(mi.NX))
     good = mirror < TOL_MIRROR
-    print("(3) %-9s 鏡像対称 max|Δz_left − flipud(Δz_right)| = %.3e m (tol %.0e) : %s" % (mode, mirror, TOL_MIRROR, "PASS" if good else "FAIL"))
+    print("(3) %-9s mirror symmetry max|Δz_left − flipud(Δz_right)| = %.3e m (tol %.0e) : %s" % (mode, mirror, TOL_MIRROR, "PASS" if good else "FAIL"))
     ok = ok and good
-print("== bendsed 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== bendsed check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -38,6 +38,45 @@ import csv
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_wqsalt.py: checks of wqsalt (Python standard library only)
+
+  Check_wqsalt.py mix RESDIR NX NY DX D T1 N1 T2 N2
+      spreading in still water (horizontal mixing coefficient wq_diff): from map N1 (time T1) to map N2 (time T2)
+      the x and y variances grow by 2*D*(T2 - T1), the covariance does not grow and the mass does not change
+  Check_wqsalt.py uniform RESDIR NX NY C0 N [N ...]
+      a uniform concentration C0 stays uniform in moving water (largest deviation over the wet cells of map N)
+  Check_wqsalt.py wall RESDIR NX NY DX IRIDGE N
+      east of a dry ridge (column IRIDGE, 1-based) the concentration is exactly 0, the west side approaches a uniform
+      value, and the mass matches the ledger
+  Check_wqsalt.py gv RESDIR NX NY DX N
+      mixing between cells of different wetted area fractions (output map A0000): in map N the concentration is
+      uniform and equals the load / water volume, and the mass matches the ledger
+  Check_wqsalt.py sat RESDIR AREA H0 C0 CSAT E DT DD
+      concentration and precipitation by evaporation (wq_csat). AREA = area of the active cells (m2),
+      E = evaporation rate (m/s)
+  Check_wqsalt.py dis RESDIR NX NY N CSAT H0 BWEST BEAST
+      instant dissolution of the precipitate: concentration and remaining precipitate of the west and east halves
+      in map N (BWEST, BEAST = initial precipitate, kg/m2)
+  Check_wqsalt.py disk RESDIR CSAT H0 KDIS BWEST BEAST DTREC
+      dissolution at a finite rate (wq_kdis, m/s): the probe series follow C = CSAT (1 - exp(-k t / H0)), and the
+      east probe stops when its precipitate is used up. DTREC = record interval (s)
+  Check_wqsalt.py inf RESDIR NX NY N CSAT RAIN BWEST BEAST R DPUMP NSTEP IW JW IE JE
+      dissolution by infiltrating water and the concentration cap of the water moving with the groundwater:
+      subsurface mass pool, remaining precipitate and the amount removed by the well cells (west IW,JW and east
+      IE,JE, 1-based) in map N. RAIN = nominal infiltrated rain (m), DPUMP = water pumped per well cell (m),
+      NSTEP = number of pumping steps
+  Check_wqsalt.py sea RESDIR NX NY CSEA N [N ...]
+      concentration of the water entering from the sea (wq_sea_conc): CSEA in the wet land cells and the sea cells
+      of map N, and in every row of the ledger inflow from the sea - outflow to the sea = surface mass, with both
+      inflow and outflow occurring
+  Check_wqsalt.py c0map RESDIR NX NY IRIDGE CW CE N [N ...]
+      initial concentration map (fn_wq_c0): CW west of the ridge (column IRIDGE) and CE east of it in map N
+  Check_wqsalt.py evts RESDIR AREA H0 TOTAL
+      time series of potential evapotranspiration (f_evmodel = 5): the last cumulative evaporation is
+      TOTAL (m) x AREA, half of it at half time, and the storage height in Log.txt is H0 - TOTAL
+"""
+
 TOL_VAR = 1.0e-5      # 分散の増分の相対誤差(分布は float32 で出力)
 TOL_MASS = 1.0e-6     # 質量の相対誤差
 
@@ -47,7 +86,7 @@ def read_bil(path, nx, ny):
     with open(path, "rb") as f:
         raw = f.read()
     if len(raw) != 4 * nx * ny:
-        raise SystemExit(f"FAIL: {path} の大きさが {nx} x {ny} の float32 と合わない")
+        raise SystemExit(f"FAIL: the size of {path} does not match {nx} x {ny} float32")
     v = struct.unpack("<%df" % (nx * ny), raw)
     return [v[j * nx:(j + 1) * nx] for j in range(ny)]
 
@@ -90,22 +129,22 @@ def check_mix(args):
         err = abs(got - want) / want
         flag = "ok  " if err <= TOL_VAR else "FAIL"
         ok = ok and err <= TOL_VAR
-        print(f"  {flag} {name} 方向の分散の増分 {got:.6f} m2(理論 2·D·Δt = {want:.6f}。相対差 {err:.1e})")
+        print(f"  {flag} increment of the variance in {name} {got:.6f} m2 (theory 2·D·Δt = {want:.6f}; relative difference {err:.1e})")
     cov = abs(b[5] - a[5]) / want
     flag = "ok  " if cov <= TOL_VAR else "FAIL"
     ok = ok and cov <= TOL_VAR
-    print(f"  {flag} 共分散の増分 / 理論の分散の増分 = {cov:.1e}(等方なら 0)")
+    print(f"  {flag} increment of the covariance / theoretical increment of the variance = {cov:.1e} (0 if isotropic)")
     dm = abs(b[0] - a[0]) / a[0]
     flag = "ok  " if dm <= TOL_MASS else "FAIL"
     ok = ok and dm <= TOL_MASS
-    print(f"  {flag} 分布の質量の変化(相対){dm:.1e}")
+    print(f"  {flag} relative change of the mass of the map {dm:.1e}")
     head, data = read_csv(f"{res}/wq.csv")
     ms = [r[head.index("mass_surface_g")] for r in data]
     inp = data[-1][head.index("in_point_g")]
     dl = abs(ms[-1] - inp) / inp
     flag = "ok  " if dl <= 1.0e-12 else "FAIL"
     ok = ok and dl <= 1.0e-12
-    print(f"  {flag} 台帳: 地表の質量 {ms[-1]:.7e} g = 投入 {inp:.7e} g(相対差 {dl:.1e})")
+    print(f"  {flag} ledger: surface mass {ms[-1]:.7e} g = input {inp:.7e} g (relative difference {dl:.1e})")
     return ok
 
 
@@ -120,8 +159,8 @@ def check_uniform(args):
         hmax = max(max(r) for r in h)
         good = dev <= 1.0e-5 * c0
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} 分布 {n}: 濃度のずれの最大 {dev:.2e} mg/L"
-              f"(水深は {hmin:.3f}〜{hmax:.3f} m)")
+        print(f"  {'ok  ' if good else 'FAIL'} map {n}: max deviation of the concentration {dev:.2e} mg/L"
+              f" (depth {hmin:.3f}-{hmax:.3f} m)")
     return ok
 
 
@@ -137,15 +176,15 @@ def check_wall(args):
     ok = True
     good = east == 0.0
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 尾根の東側の濃度の最大 {east:.3e} mg/L(厳密に 0)")
+    print(f"  {'ok  ' if good else 'FAIL'} max concentration east of the ridge {east:.3e} mg/L (exactly 0)")
     spread = (max(west) - min(west)) / (sum(west) / len(west))
     good = spread <= 0.05
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 西側の濃度の幅 / 平均 = {spread:.3f}(一様に近づく。0.05 以下)")
+    print(f"  {'ok  ' if good else 'FAIL'} range / mean of the concentration in the west = {spread:.3f} (approaches uniform; at most 0.05)")
     err = abs(mass - inp) / inp
     good = err <= TOL_MASS
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 分布の質量 {mass:.6e} g = 投入 {inp:.6e} g(相対差 {err:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} mass of the map {mass:.6e} g = input {inp:.6e} g (relative difference {err:.1e})")
     return ok
 
 
@@ -166,21 +205,21 @@ def check_gv(args):
     spread = (max(flat) - min(flat)) / mean
     good = spread <= 1.0e-5
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 濃度の幅 / 平均 = {spread:.1e}(水の入る面積の割合 {amin:.2f}〜1 によらず一様。1e-5 以下)")
+    print(f"  {'ok  ' if good else 'FAIL'} range / mean of the concentration = {spread:.1e} (uniform whatever the fraction of the area open to water, {amin:.2f}-1; at most 1e-5)")
     want = inp / vol
     err = abs(mean - want) / want
     good = err <= 1.0e-5
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 濃度 {mean:.6f} mg/L = 投入 {inp:.1f} g ÷ 水の体積 {vol:.1f} m3 = {want:.6f}"
-          f"(相対差 {err:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} concentration {mean:.6f} mg/L = input {inp:.1f} g ÷ water volume {vol:.1f} m3 = {want:.6f}"
+          f" (relative difference {err:.1e})")
     err = abs(msur - inp) / inp
     good = err <= 1.0e-12
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 地表の質量 {msur:.7e} g = 投入 {inp:.7e} g(相対差 {err:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: surface mass {msur:.7e} g = input {inp:.7e} g (relative difference {err:.1e})")
     err = abs(mass - inp) / inp
     good = err <= TOL_MASS
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 分布の質量 {mass:.6e} g = 投入(相対差 {err:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} mass of the map {mass:.6e} g = input (relative difference {err:.1e})")
     return ok
 
 
@@ -221,15 +260,15 @@ def check_sat(args):
         nsat += 0.0 < want < m0
         ndry += want == 0.0
     ok = True
-    for name, v, tol in (("水柱の物質が min(初期量, 溶解度 × 蒸発の前の水深) に合う", worst, 3.0e-7),
-                         ("水柱 + 析出物 = 初期量", wclose, 3.0e-7),
-                         ("析出 − 溶解 = 析出物の現在量", wled, 3.0e-7)):
+    for name, v, tol in (("mass in the water column matches min(initial amount, solubility × depth before evaporation)", worst, 3.0e-7),
+                         ("water column + precipitate = initial amount", wclose, 3.0e-7),
+                         ("precipitation − dissolution = current precipitate", wled, 3.0e-7)):
         good = v <= tol
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} {name}(初期量に対する差の最大 {v:.1e})")
+        print(f"  {'ok  ' if good else 'FAIL'} {name} (max difference relative to the initial amount {v:.1e})")
     good = nsat >= 5 and ndry >= 3
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 記録 {len(data)} 行のうち、析出の途中 {nsat} 行、干上がった後 {ndry} 行")
+    print(f"  {'ok  ' if good else 'FAIL'} of {len(data)} recorded rows, {nsat} during precipitation and {ndry} after drying up")
     return ok
 
 
@@ -239,22 +278,22 @@ def check_dis(args):
     c = read_bil(f"{res}/C{n:04d}.bil", nx, ny)
     b = read_bil(f"{res}/B{n:04d}.bil", nx, ny)          # kg/ha
     ok = True
-    for name, cols, b0 in (("西", range(0, nx // 2), bw), ("東", range(nx // 2, nx), be)):
+    for name, cols, b0 in (("west", range(0, nx // 2), bw), ("east", range(nx // 2, nx), be)):
         cw = min(csat, b0 * 1000.0 / h0)                 # 濃度 (mg/L = g/m3)
         bwant = (b0 - cw * h0 / 1000.0) * 1.0e4          # 残った析出物 (kg/ha)
         ec = max(abs(c[j][i] - cw) for j in range(ny) for i in cols) / csat
         eb = max(abs(b[j][i] - bwant) for j in range(ny) for i in cols) / (bw * 1.0e4)
         good = ec <= 1.0e-6 and eb <= 1.0e-6
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} {name}半分: 濃度 {cw/1000:.1f} g/L(差 {ec:.1e})、"
-              f"残った析出物 {bwant/1e4:.1f} kg/m2(差 {eb:.1e})")
+        print(f"  {'ok  ' if good else 'FAIL'} {name} half: concentration {cw/1000:.1f} g/L (difference {ec:.1e}), "
+              f"remaining precipitate {bwant/1e4:.1f} kg/m2 (difference {eb:.1e})")
     head, data = read_csv(f"{res}/wq.csv")
     r = data[-1]
     tot = r[head.index("mass_surface_g")] + r[head.index("mass_pool_g")]
     m0 = (bw + be) / 2.0 * 1000.0 * nx * ny * 100.0
     good = abs(tot - m0) / m0 <= 3.0e-7
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 水柱 + 析出物 = 初期の析出物(相対差 {abs(tot - m0) / m0:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: water column + precipitate = initial precipitate (relative difference {abs(tot - m0) / m0:.1e})")
     return ok
 
 
@@ -263,7 +302,7 @@ def check_disk(args):
     res = args[0]
     csat, h0, k, bw, be, dtr = [float(a) for a in args[1:7]]
     ok = True
-    for num, name, b0 in ((1, "西", bw), (2, "東", be)):
+    for num, name, b0 in ((1, "west", bw), (2, "east", be)):
         p = read_probe(f"{res}/probes/probe{num:04d}.csv")
         cend = min(csat, b0 * 1000.0 / h0)
         worst = 0.0
@@ -276,8 +315,8 @@ def check_disk(args):
             nflat += want >= cend * (1.0 - 1.0e-9)
         good = worst <= 1.0e-9 and nrise >= 3 and (nflat >= 3 or cend >= csat)
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} {name}のプローブ: C = Csat (1 − exp(−k t / h)) を {cend/1000:.0f} g/L で頭打ち"
-              f"(Csat に対する差の最大 {worst:.1e}。上昇中 {nrise} 点、頭打ち {nflat} 点)")
+        print(f"  {'ok  ' if good else 'FAIL'} {name} probe: C = Csat (1 − exp(−k t / h)) capped at {cend/1000:.0f} g/L"
+              f" (max difference relative to Csat {worst:.1e}; {nrise} points rising, {nflat} points capped)")
     return ok
 
 
@@ -293,11 +332,11 @@ def check_inf(args):
     rain = hg[0][0]                                      # 浸透した雨の総量 = 井戸のないセルの地下貯留
     good = abs(rain - nominal) / nominal <= 0.03
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 浸透した雨の総量 {rain*1000:.3f} mm(名目 {nominal*1000:.1f} mm の 3 % 以内)")
+    print(f"  {'ok  ' if good else 'FAIL'} total infiltrated rain {rain*1000:.3f} mm (within 3 % of the nominal {nominal*1000:.1f} mm)")
     cap = csat * rain                                    # 浸透水が溶かせる上限 (g/m2)
     removed = 0.0
-    for name, cols, b0, (ip, jp) in (("西", range(0, nx // 2), bw, (iw, jw)),
-                                     ("東", range(nx // 2, nx), be, (ie, je))):
+    for name, cols, b0, (ip, jp) in (("west", range(0, nx // 2), bw, (iw, jw)),
+                                     ("east", range(nx // 2, nx), be, (ie, je))):
         m_in = min(b0 * 1000.0, cap)                     # 地下へ入った量 (g/m2)
         # 井戸のセル: 汲む水は min(cg/hg, Csat)/R の濃度を運ぶ(ステップごとに同じ式で進める)
         m, w = m_in, rain
@@ -315,25 +354,25 @@ def check_inf(args):
                 e3 = max(e3, abs(b[j][i] / 10.0 - (b0 * 1000.0 - m_in)) / (bw * 1000.0))
         good = max(e1, e2, e3) <= 2.0e-6
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} {name}半分: 地下へ入った物質 {m_in/1000:.2f} kg/m2、井戸のセルに残る物質 "
-              f"{m/1000:.4f} kg/m2、残った析出物 {(b0 * 1000.0 - m_in)/1000:.1f} kg/m2"
-              f"(差の最大: Cg {e1:.1e}・Hg {e2:.1e}・B {e3:.1e})")
+        print(f"  {'ok  ' if good else 'FAIL'} {name} half: substance entering the subsurface {m_in/1000:.2f} kg/m2, substance left in the well cell "
+              f"{m/1000:.4f} kg/m2, remaining precipitate {(b0 * 1000.0 - m_in)/1000:.1f} kg/m2"
+              f" (max difference: Cg {e1:.1e}, Hg {e2:.1e}, B {e3:.1e})")
     head, data = read_csv(f"{res}/wq.csv")
     r = data[-1]
     out = r[head.index("out_intake_g")]
     good = abs(out - removed) / removed <= 3.0e-7
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 井戸が運び出した量 {out:.7e} g = 式 {removed:.7e} g"
-          f"(相対差 {abs(out - removed) / removed:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: amount carried out by the wells {out:.7e} g = formula {removed:.7e} g"
+          f" (relative difference {abs(out - removed) / removed:.1e})")
     m0 = (bw + be) / 2.0 * 1000.0 * nx * ny * 100.0
     tot = r[head.index("mass_surface_g")] + r[head.index("mass_pool_g")] + r[head.index("mass_gw_g")] + out
     good = abs(tot - m0) / m0 <= 3.0e-7
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 水柱 + 析出物 + 地下 + 井戸 = 初期の析出物(相対差 {abs(tot - m0) / m0:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: water column + precipitate + subsurface + wells = initial precipitate (relative difference {abs(tot - m0) / m0:.1e})")
     dis, tog = r[head.index("dissol_g")], r[head.index("to_gw_g")]
     good = abs(dis - tog) / tog <= 3.0e-7
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 溶解 = 浸透(浸透水が溶かした分は両方に数える。相対差 {abs(dis - tog) / tog:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: dissolution = infiltration (what infiltrating water dissolves is counted in both; relative difference {abs(dis - tog) / tog:.1e})")
     return ok
 
 
@@ -347,19 +386,19 @@ def check_sea(args):
         sea = max(abs(c[j][0] - csea) for j in range(ny))
         good = len(land) > 0 and max(land) <= 1.0e-5 * csea and sea <= 1.0e-5 * csea
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} 分布 {n}: 水のある陸のセル {len(land)} 個の濃度のずれの最大 "
-              f"{max(land) if land else float('nan'):.2e} mg/L、海セルのずれ {sea:.2e} mg/L")
+        print(f"  {'ok  ' if good else 'FAIL'} map {n}: max deviation of the concentration in the {len(land)} wet land cells "
+              f"{max(land) if land else float('nan'):.2e} mg/L, deviation in the sea cells {sea:.2e} mg/L")
     head, data = read_csv(f"{res}/wq.csv")
     ii, io, im = head.index("in_sea_g"), head.index("out_sea_g"), head.index("mass_surface_g")
     scale = max(r[ii] for r in data)
     worst = max(abs(r[ii] - r[io] - r[im]) for r in data) / scale
     good = worst <= 3.0e-7
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 台帳: 海から入った量 − 海へ出た量 = 地表の質量(差の最大 / 入った量 = {worst:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: in from the sea − out to the sea = surface mass (max difference / inflow = {worst:.1e})")
     r = data[-1]
     good = r[ii] > 0.0 and r[io] > 0.05 * r[ii]
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} 海から入った量 {r[ii]:.4e} g、海へ出た量 {r[io]:.4e} g(満ち潮と引き潮の両方)")
+    print(f"  {'ok  ' if good else 'FAIL'} in from the sea {r[ii]:.4e} g, out to the sea {r[io]:.4e} g (both on the flood and on the ebb)")
     return ok
 
 
@@ -372,7 +411,7 @@ def check_c0map(args):
         de = max(abs(c[j][i] - ce) for j in range(ny) for i in range(ir, nx))
         good = dw <= 1.0e-5 * cw and de <= 1.0e-5 * ce
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} 分布 {n}: 尾根の西 {cw:g} mg/L(ずれ {dw:.1e})、東 {ce:g} mg/L(ずれ {de:.1e})")
+        print(f"  {'ok  ' if good else 'FAIL'} map {n}: west of the ridge {cw:g} mg/L (deviation {dw:.1e}), east {ce:g} mg/L (deviation {de:.1e})")
     return ok
 
 
@@ -388,7 +427,7 @@ def check_evts(args):
         err = abs(r[iv] - want) / (total * area)
         good = err <= 3.0e-7
         ok = ok and good
-        print(f"  {'ok  ' if good else 'FAIL'} t = {r[it]:.0f} s の累積蒸発量 {r[iv]:.7e} m3(式 {want:.7e}。差 {err:.1e})")
+        print(f"  {'ok  ' if good else 'FAIL'} cumulative evaporation at t = {r[it]:.0f} s {r[iv]:.7e} m3 (formula {want:.7e}; difference {err:.1e})")
     s_last = None
     with open(f"{res}/Log.txt") as f:
         for line in f:
@@ -398,19 +437,19 @@ def check_evts(args):
     err = abs(s_last - (h0 - total))
     good = err <= 1.0e-12
     ok = ok and good
-    print(f"  {'ok  ' if good else 'FAIL'} Log.txt の最後の貯留高 {s_last:.14f} m(初期 {h0} m − {total} m。差 {err:.1e})")
+    print(f"  {'ok  ' if good else 'FAIL'} last storage height in Log.txt {s_last:.14f} m (initial {h0} m − {total} m; difference {err:.1e})")
     return ok
 
 
 def main():
     if len(sys.argv) < 2:
-        raise SystemExit(__doc__)
+        raise SystemExit(USAGE)
     mode, args = sys.argv[1], sys.argv[2:]
     table = {"mix": check_mix, "uniform": check_uniform, "wall": check_wall, "gv": check_gv,
              "sat": check_sat, "dis": check_dis, "disk": check_disk, "inf": check_inf,
              "sea": check_sea, "c0map": check_c0map, "evts": check_evts}
     if mode not in table:
-        raise SystemExit(__doc__)
+        raise SystemExit(USAGE)
     ok = table[mode](args)
     print(("PASS" if ok else "FAIL") + f": wqsalt {mode}")
     sys.exit(0 if ok else 1)

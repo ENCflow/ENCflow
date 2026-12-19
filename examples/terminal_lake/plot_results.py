@@ -260,7 +260,7 @@ if comp:
 # ---------------- 数表 ----------------
 if not EN:
     yrs = (4, 8, 12, 13, 14, 16, 20, 24)
-    print("ケース    年: 湖水 % / 湖底の析出物 % / 陸地 %(下の行は湖水の平均濃度 g/L)")
+    print("case    year: lake water % / lake-bed precipitate % / land % (line below: mean concentration of the lake water g/L)")
     for tag, _ in CASES:
         if tag not in data:
             continue
@@ -270,10 +270,10 @@ if not EN:
         m0 = c0 * np.maximum(ETA0 - Z, 0.0).sum() * A
         res = (L["mass_surface_g"][-1] + L["mass_pool_g"][-1] - m0 - L["in_point_g"][-1]) / (m0 + L["in_point_g"][-1])
         print(f"{tag:8s}" + "  ".join(f"{int(r[0])}: {r[1]:.0f}/{r[2]:.0f}/{r[3]:.0f}" for r in f if int(r[0]) in yrs)
-              + f"   収支の残差 {res:.1e}")
+              + f"   balance residual {res:.1e}")
         print(f"{'':8s}" + "  ".join(f"{int(r[0])}: {r[5]:.1f}" for r in f if int(r[0]) in yrs))
     for tag, m, lab, c in comp:
         t, v = volume(tag, m)
         d = 100 * (v - np.interp(t, rt, rv)) / np.interp(t, rt, rv)
-        print(f"{lab}: 水収支の解との体積の差 " + "  ".join(f"{y} 年 {d[np.argmin(abs(t - y))]:+.2f} %" for y in (2, 4, 6, 8, 10, 12)))
+        print(f"{lab}: volume difference from the water-balance solution " + "  ".join(f"{y} yr {d[np.argmin(abs(t - y))]:+.2f} %" for y in (2, 4, 6, 8, 10, 12)))
 print("saved", FIGDIR)

@@ -356,4 +356,4 @@ if __name__ == '__main__':
         result()
         result_bar()
     else:
-        print('result_*/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_*/ not found; run ./Run.sh first (only the setup figure was drawn)')

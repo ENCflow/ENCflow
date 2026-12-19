@@ -23,9 +23,10 @@ plt.rcParams.update({"font.family": ["DejaVu Sans"] if EN else ["IPAPGothic", "I
                      "axes.unicode_minus": False})
 
 DX, J = 1.0, 74                       # km、中央の行(0 始まり。y = 75.5 km)
-CASES = [("result_h", T("静水圧(30 s 立ち上がり)", "Hydrostatic (30 s rise)"), "#2a78d6"),
-         ("result_inst", T("静水圧(瞬時変位)", "Hydrostatic (instantaneous)"), "#8a8983"),
-         ("result_nh", T("非静水圧 + 加速度項", "Non-hydrostatic + acceleration term"), "#eb6834")]
+CASES_JA_EN = [("result_h", ("静水圧(30 s 立ち上がり)", "Hydrostatic (30 s rise)"), "#2a78d6"),
+               ("result_inst", ("静水圧(瞬時変位)", "Hydrostatic (instantaneous)"), "#8a8983"),
+               ("result_nh", ("非静水圧 + 加速度項", "Non-hydrostatic + acceleration term"), "#eb6834")]
+CASES = [(rdir, T(*ja_en), col) for rdir, ja_en, col in CASES_JA_EN]
 x = (np.arange(200) + 0.5) * DX
 os.makedirs(FIGDIR, exist_ok=True)
 
@@ -79,11 +80,12 @@ plt.savefig(os.path.join(FIGDIR, "profiles.png"), dpi=110)
 plt.close()
 
 # --- 2. プローブ ---
-PR = [(1, T("1 上端の真上 x = 120.5 km(水深 2000 m)", "1 Directly above the upper edge x = 120.5 km (depth 2000 m)")),
-      (2, T("2 斜面の下端 x = 60.5 km", "2 Foot of the slope x = 60.5 km")),
-      (3, T("3 沿岸 x = 10.5 km(水深 268 m)", "3 Coast x = 10.5 km (depth 268 m)")),
-      (4, T("4 東 x = 180.5 km", "4 East x = 180.5 km")),
-      (5, T("5 南 y = 30.5 km(断層の端の外)", "5 South y = 30.5 km (beyond the end of the fault)"))]
+PR_JA_EN = {1: ("1 上端の真上 x = 120.5 km(水深 2000 m)", "1 Directly above the upper edge x = 120.5 km (depth 2000 m)"),
+            2: ("2 斜面の下端 x = 60.5 km", "2 Foot of the slope x = 60.5 km"),
+            3: ("3 沿岸 x = 10.5 km(水深 268 m)", "3 Coast x = 10.5 km (depth 268 m)"),
+            4: ("4 東 x = 180.5 km", "4 East x = 180.5 km"),
+            5: ("5 南 y = 30.5 km(断層の端の外)", "5 South y = 30.5 km (beyond the end of the fault)")}
+PR = [(n, T(*ja_en)) for n, ja_en in PR_JA_EN.items()]
 fig, axes = plt.subplots(5, 1, figsize=(10.5, 12.5), sharex=True)
 rows = []
 for ax, (n, lab) in zip(axes, PR):
@@ -94,7 +96,7 @@ for ax, (n, lab) in zip(axes, PR):
         i = int(np.argmax(e))
         vals.append((e.max(), t[i], e.min()))
         ax.plot([t[i] / 60], [e[i]], marker="v", color=col, ms=6, zorder=5)
-    rows.append((lab, vals))
+    rows.append((PR_JA_EN[n][1], vals))
     ax.axhline(0, color="#8a8983", lw=0.5)
     ax.set_ylabel(T("水位 (m)", "water level (m)"), fontsize=9)
     style(ax)
@@ -113,7 +115,7 @@ plt.tight_layout(rect=(0, 0.012, 1, 0.99))
 plt.savefig(os.path.join(FIGDIR, "probes.png"), dpi=110)
 plt.close()
 
-print(T("| プローブ | ", "| Probe | ") + " | ".join(T("%s 最高 (m) / 最高の時刻 (s) / 最低 (m)", "%s max (m) / time of max (s) / min (m)") % c[1] for c in CASES) + " |")
+print("| Probe | " + " | ".join("%s max (m) / time of max (s) / min (m)" % c[1][1] for c in CASES_JA_EN) + " |")
 print("|---|" + "---:|" * len(CASES))
 for lab, vals in rows:
     print("| %s | " % lab + " | ".join("%.3f / %.0f / %.3f" % v for v in vals) + " |")

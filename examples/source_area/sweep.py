@@ -72,7 +72,7 @@ def set_item(text, key, value, src):
     """「key = 値 ! コメント」の行を 1 行だけ置き換える(元の設定の書き方が変わったら止める)。"""
     pat = re.compile(rf"^(\s*){re.escape(key)}\s*=.*$", re.M)
     if len(pat.findall(text)) != 1:
-        sys.exit(f"sweep.py: {src} に '{key} = ...' の行がちょうど 1 行ない(元の設定を確かめる)")
+        sys.exit(f"sweep.py: {src} does not have exactly one '{key} = ...' line (check the base settings)")
     def line(m):
         head = f"{m.group(1)}{key} = {value}"
         return (head.ljust(28) if len(head) < 28 else head + " ") + f"! {NOTE[key]}  <- sweep.py が変えた値"
@@ -88,7 +88,7 @@ def inputs():
             s = set_item(s, key, value, src)
         pat = re.compile(r"^(\s*)dir_result\s*=.*$", re.M)
         if len(pat.findall(s)) != 1:
-            sys.exit(f"sweep.py: {src} に 'dir_result = ...' の行がちょうど 1 行ない")
+            sys.exit(f"sweep.py: {src} does not have exactly one 'dir_result = ...' line")
         s = pat.sub(lambda m: f"{m.group(1)}dir_result = 'result_sweep_{case}'", s)
         changed = ", ".join(f"{k} = {v}" for k, v in items.items())
         head = (f"! sweep.py が {src} から作った設定(make sweep。ケース {case})。\n"

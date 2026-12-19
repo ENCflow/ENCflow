@@ -179,8 +179,7 @@ if avail:
     fig = plt.figure(figsize=(15, 9))
     gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1])
     ls = LightSource(azdeg=315, altdeg=45)
-    print(T("形の数値(高さ、断面が高さの 10% まで下がる距離 R10、山頂から 0.1〜0.5・0.5〜1.0・1.0〜1.5 km の平均勾配)",
-            "Shape numbers (height, distance R10 where the profile falls to 10% of the height, mean slopes 0.1–0.5, 0.5–1.0, 1.0–1.5 km from the summit)"))
+    print("Shape numbers (height, distance R10 where the profile falls to 10% of the height, mean slopes 0.1–0.5, 0.5–1.0, 1.0–1.5 km from the summit)")
     for m, c in enumerate(CASES):
         ax = fig.add_subplot(gs[0, m])
         if data[c] is None:
@@ -200,8 +199,7 @@ if avail:
         ax.set_title("(" + "abc"[m] + ") " + CNAME[c] + T(f"\n高さ {h:.0f} m、等高線 20 m", f"\nheight {h:.0f} m, contours 20 m"), fontsize=9.5)
         ax.set_xlabel("km"); ax.set_ylabel("km")
     # 山腹の噴火の高まり: 最終地形の火口のセルの高さ − 山頂から同じ距離の輪(幅 1 セル)の平均
-    print(T("山腹の噴火の高まり(最終地形の火口のセルの高さ − 山頂から同じ距離の輪の平均。数字は噴火の順番)",
-            "flank-eruption mounds (final height at the vent cell minus the mean of the ring at the same distance from the summit; number = order)"))
+    print("flank-eruption mounds (final height at the vent cell minus the mean of the ring at the same distance from the summit; number = order)")
     for c in avail:
         s, n, led = data[c]
         zf = s[f"z{n:02d}"]

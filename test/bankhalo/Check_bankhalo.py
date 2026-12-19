@@ -10,6 +10,15 @@
 import os
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_bankhalo.py: checks of test/bankhalo (Python standard library only; developer.md §128)
+
+  python3 Check_bankhalo.py <result directory> ...
+
+For each result: the water volume of the closed box is conserved, and the water-level difference across the deeply
+submerged levee shrinks.
+"""
+
 IC = 9           # 河道の列(0 始まり)
 
 
@@ -63,7 +72,7 @@ def check(res):
 
 def main():
     if len(sys.argv) < 2:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     for res in sys.argv[1:]:
         check(res)

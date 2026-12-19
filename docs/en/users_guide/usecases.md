@@ -638,9 +638,10 @@ in Part I of the user's guide.
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
 | [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
-| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md) |
-| [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md) |
-| [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md) |
+| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[test/wfreflect](../../../test/wfreflect/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
+| [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
+| [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
+| [Rip currents (channels in a bar, wavy shorelines)](#uc-rip) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Diffusion term](diffusion.md) | [rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Longshore transport, beach erosion and recovery](#uc-coastal-sediment) | [Coastal wave field](wavefield.md#action-on-sediment-f_wfsed) + [Sediment and landform change](geomorph.md) | [delta](../../../examples/delta/en/README.md)<br>[test/wfsed](../../../test/wfsed/en/README.md)<br>[test/wfswash](../../../test/wfswash/en/README.md) |
 | [Arcuate deltas, shoreline smoothing, spits](#uc-arcuate-delta) | [Sediment and landform change](geomorph.md) | [delta](../../../examples/delta/en/README.md)<br>[test/wave_shore](../../../test/wave_shore/en/README.md) |
 | [Generation of storm surges by typhoons (pressure drop and wind)](#uc-typhoon-surge) | Not supported | — |
@@ -705,7 +706,8 @@ in Part I of the user's guide.
   (wf_bc_side = 1), the side edges crossing the coast are lateral Neumann (2). Offshore waves by wf_hm0, wf_trep, wf_dir
   (, wf_spread) or the time series wf_val.
 - Phase-averaged, one representative period, directional bins (the same level as the stationary mode of XBeach and SnapWave).
-  No diffraction, reflection or wind growth.
+  No diffraction or wind growth; reflection is limited to full reflection at the outer sides (wf_bc_side = 3; side walls of a
+  basin, lines of symmetry).
 
 <a id="uc-setup"></a>**Wave setup, longshore currents and undertow**
 - Add wf_flow = 2 to the set-up of [coastal wave height and direction](#uc-waves) (forcing, GLM Stokes transport, wave-current
@@ -719,6 +721,11 @@ in Part I of the user's guide.
   wavefield.csv.
 - With one representative period, blocking happens to all the energy at once, with no reflection at the blocking point. The wave
   field needs about 3.6 times the memory, and the quasi-steady iteration converges slowly near blocking (raise wf_itmax).
+
+<a id="uc-rip"></a>**Rip currents (channels cut through a longshore bar, embayments of a wavy shoreline)**
+- Give the set-up of [wave setup and longshore currents](#uc-setup) a bar cut by channels or a wavy shoreline. Making the alongshore edges walls for the flow and reflecting sides of the wave field (wf_bc_side = 3) turns them into the lines of symmetry between neighbouring rips. Two-way coupling, where the current changes the waves, needs f_wf_current = 1 and a background viscosity that stops the offshore stripes (f_diffusion_term = 2, p_diffusion_nu).
+- The coupling changes the rip velocity (in the field-scale example one-way coupling is nearly twice as fast as two-way; in the basin experiment two-way is 6–19 % faster). Against the basin experiment, the rip velocity is 60–90 % of the measurement with two-way coupling and 60–80 % with one-way. Saturation breaking of regular waves overestimates the wave height in the trough and the channel. Pulsation by wave groups is not produced.
+- A wall of the flow is not a mirror line ([test/wfreflect](../../../test/wfreflect/en/README.md)). Check a half domain cut at a line of symmetry against a wider domain before using it (in the examples with one-way coupling the velocities differ by about 1 % rms).
 
 <a id="uc-coastal-sediment"></a>**Longshore transport, beach erosion and recovery (transport by the wave field)**
 - To the wf_flow = 2 set-up add bedload, suspended sediment and f_wfsed = 1. Side edges are lateral Neumann (zero gradient for
@@ -748,7 +755,8 @@ in Part I of the user's guide.
   wave overtopping](#uc-overtopping)).
 
 <a id="uc-diffraction"></a>**Diffraction and reflection of waves in harbours (harbour tranquillity)**
-- Not planned. The coastal wave field has no diffraction or reflection (the shadow of a breakwater is sharp).
+- Not planned. The coastal wave field has no diffraction and no reflection at structures or quay walls (the shadow of a
+  breakwater is sharp; reflection is limited to full reflection at the outer sides).
 - What can be done now: shoaling, refraction, breaking, and wave heights in the shadows of breakwaters and islands ([coastal
   wave height and direction](#uc-waves)).
 

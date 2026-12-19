@@ -41,7 +41,8 @@ def draw(lang):
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Draws the explanatory figures of nesting (docs/users_guide/nest.md) "
+                                     "into figs/, each in Japanese (<name>.svg) and English (<name>_en.svg).")
     parser.add_argument("figures", nargs="*", metavar="FIGURE",
                         help="layout, time or bc (default: all three)")
     args = parser.parse_args()

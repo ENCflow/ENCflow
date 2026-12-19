@@ -17,8 +17,8 @@ rm -rf save_serial && cp -r save save_serial
 cp -f result/Swi9998.txt result/Swi9999.txt result/Swit9999.txt save_serial/
 
 if [ $rc -eq 0 ]; then
-    echo "=== swi 検定 PASS ==="
+    echo "=== swi verification PASS ==="
 else
-    echo "=== swi 検定 FAIL ===" >&2
+    echo "=== swi verification FAIL ===" >&2
 fi
 exit $rc

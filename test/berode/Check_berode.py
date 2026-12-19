@@ -79,14 +79,14 @@ for tag in ("kb1", "kb2"):
     g1 = abs(sum_dz) < TOL_SUM
     g2 = all(v < 0.0 for v in adj) and max(abs(v) for v in far) == 0.0
     g4 = ident < TOL_SD
-    print("(1) %s 体積保存     : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (tag, sum_dz, TOL_SUM, "PASS" if g1 else "FAIL"))
-    print("(2) %s 河岸の選択性 : 接する河岸 %d セルすべて Δz < 0 (Δz %.2e 〜 %.2e), 接しない河岸 max|Δz| = %.1e : %s"
+    print("(1) %s volume conservation: sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (tag, sum_dz, TOL_SUM, "PASS" if g1 else "FAIL"))
+    print("(2) %s bank selectivity   : adjacent banks, all %d cells Δz < 0 (Δz %.2e to %.2e), other banks max|Δz| = %.1e : %s"
           % (tag, len(adj), min(adj), max(adj), max(abs(v) for v in far), "PASS" if g2 else "FAIL"))
-    print("(4) %s 共動更新     : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (tag, ident, "PASS" if g4 else "FAIL"))
+    print("(4) %s co-moving update   : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (tag, ident, "PASS" if g4 else "FAIL"))
     ok = ok and g1 and g2 and g4
 ratio = loss["kb2"] / loss["kb1"]
 g3 = abs(ratio - 2.0) < 2.0 * TOL_RATIO
-print("(3) 線形性 loss(2Kb)/loss(Kb) = %.4f (2 ± %.0f%%) [loss = %.4f, %.4f m*cell] : %s"
+print("(3) linearity loss(2Kb)/loss(Kb) = %.4f (2 ± %.0f%%) [loss = %.4f, %.4f m*cell] : %s"
       % (ratio, 100 * TOL_RATIO, loss["kb1"], loss["kb2"], "PASS" if g3 else "FAIL"))
 ok = ok and g3
 
@@ -97,7 +97,7 @@ dz_f1, _ = load("fix1")
 diff0 = max(abs(dz_f0[j][i] - dz_kb1[j][i]) for j in range(NY) for i in range(NX))
 loss_f1 = -sum(dz_f1[j - 1][i - 1] for j in (J1 - 1, J2 + 1) for i in range(1, NX + 1))
 g5 = diff0 == 0.0 and loss_f1 < RATIO_FIX * loss["kb1"]
-print("(5) 定着の河岸係数: fix0 (c_tau_bank = 0) の z は kb1 と max|Δ| = %.1e (= 0), fix1 (既定 = c_tau) の河岸損失 %.5f = kb1 の %.3f 倍 (< %.2f) : %s"
+print("(5) bank coefficient of fixation: z of fix0 (c_tau_bank = 0) vs kb1 max|Δ| = %.1e (= 0), bank loss of fix1 (default = c_tau) %.5f = %.3f times kb1 (< %.2f) : %s"
       % (diff0, loss_f1, loss_f1 / loss["kb1"], RATIO_FIX, "PASS" if g5 else "FAIL"))
 ok = ok and g5
 
@@ -124,16 +124,16 @@ for tag in ("slump", "slump0"):
     htmin = min(min(r) for r in ht)
     out_rows = max(max(ht[j - 1]) for j in range(1, NY + 1) if not (J1 <= j <= J2))
     g6 = abs(sum_dz) < TOL_SUM and ident < TOL_SD and htmin >= 0.0 and out_rows == 0.0
-    print("(6) %s 崩落土塊: sum(z - z0) = %.2e, 共動 %.1e, min ht = %.1e, 水路外の max ht = %.1e : %s"
+    print("(6) %s slump blocks: sum(z - z0) = %.2e, co-moving %.1e, min ht = %.1e, max ht outside the channel = %.1e : %s"
           % (tag, sum_dz, ident, htmin, out_rows, "PASS" if g6 else "FAIL"))
     ok = ok and g6
     if tag == "slump":
         httot = sum(sum(r) for r in ht) * DX * DX
 g7 = vbank["slump"] < RATIO_COVER * vbank["slump0"]
-print("(7) 遮蔽: 側岸侵食 slump %.5f m3 = slump0 %.5f m3 の %.3f 倍 (< %.1f) : %s"
+print("(7) shielding: bank erosion slump %.5f m3 / slump0 %.5f m3 = %.3f (< %.1f) : %s"
       % (vbank["slump"], vbank["slump0"], vbank["slump"] / vbank["slump0"], RATIO_COVER, "PASS" if g7 else "FAIL"))
 g8 = 0.0 < httot < vrock["slump"]
-print("(8) 搬出: 終端の崖錐 %.3f m3 < 崩落の台帳 %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
+print("(8) removal: final talus %.3f m3 < rockfall ledger %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
 ok = ok and g7 and g8
-print("== berode 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== berode check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

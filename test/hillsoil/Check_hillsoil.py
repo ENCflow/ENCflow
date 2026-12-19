@@ -100,11 +100,11 @@ def check_wthr():
                 sa = WT_SDS * math.log(math.exp(sd0[j][i] / WT_SDS) + m * w0 * tgeo / WT_SDS)
                 emax = max(emax, abs(sd[j][i] - sa) / sa)
         ok &= report("(W1) %s" % c, emax < TOL_WTHR,
-                     "解析解との max 相対誤差 %.2e (許容 %.0e)" % (emax, TOL_WTHR))
-        ok &= report("(W1) %s" % c, zbad == 0, "z の変わったセル %d" % zbad)
+                     "max relative error from the analytic solution %.2e (tolerance %.0e)" % (emax, TOL_WTHR))
+        ok &= report("(W1) %s" % c, zbad == 0, "cells with changed z %d" % zbad)
         if nzero > 0:
             ok &= report("(W1) %s" % c, zerobad == 0,
-                         "倍率 0 のセル %d のうち土層厚の変わったセル %d" % (nzero, zerobad))
+                         "of the %d cells with multiplier 0, cells with changed soil thickness %d" % (nzero, zerobad))
     return ok
 
 
@@ -162,20 +162,20 @@ def check_c2():
         jm = (C2_J1 + C2_J2) // 2 - 1
         rel = " ".join("%.4f" % (z[jm][ic + k] - z[jm][ic]) for k in range(1, C2_L + 1))
         rel_a = " ".join("%.4f" % (u / deff * (k * C2_L - k * (k - 1) / 2.0)) for k in range(1, C2_L + 1))
-        print("(C2) %s: H_ss = %.4f m、D_eff = %.4e m2/s、U/D_eff = %.4f 1/m。行 %d の渓流からの高さ %s"
-              "(解析解 %s)" % (c, hss, deff, u / deff, jm + 1, rel, rel_a))
-        ok = report("(C2) %s 定常性" % c, steady < TOL_C2_STEADY,
-                    "max|dz/dt| / U = %.2e (許容 %.0e)" % (steady, TOL_C2_STEADY)) and ok
-        ok = report("(C2) %s 土層厚" % c, eh < TOL_C2_HSS,
-                    "行 %d〜%d の斜面で max|H/H_ss − 1| = %.2e (許容 %.0e)" % (C2_J1, C2_J2, eh, TOL_C2_HSS)) and ok
-        ok = report("(C2) %s 曲率" % c, ec < TOL_C2_CURV,
-                    "行 %d〜%d の斜面で max|∇²z/(−U/D_eff) − 1| = %.2e (許容 %.0e)"
+        print("(C2) %s: H_ss = %.4f m, D_eff = %.4e m2/s, U/D_eff = %.4f 1/m. Heights above the stream in row %d: %s"
+              " (analytic solution %s)" % (c, hss, deff, u / deff, jm + 1, rel, rel_a))
+        ok = report("(C2) %s steadiness" % c, steady < TOL_C2_STEADY,
+                    "max|dz/dt| / U = %.2e (tolerance %.0e)" % (steady, TOL_C2_STEADY)) and ok
+        ok = report("(C2) %s soil thickness" % c, eh < TOL_C2_HSS,
+                    "hillslope of rows %d-%d: max|H/H_ss − 1| = %.2e (tolerance %.0e)" % (C2_J1, C2_J2, eh, TOL_C2_HSS)) and ok
+        ok = report("(C2) %s curvature" % c, ec < TOL_C2_CURV,
+                    "hillslope of rows %d-%d: max|∇²z/(−U/D_eff) − 1| = %.2e (tolerance %.0e)"
                     % (C2_J1, C2_J2, ec, TOL_C2_CURV)) and ok
-        ok = report("(C2) %s 土砂収支" % c, bud < TOL_C2_BUDGET,
-                    "Σ(z − z0)A = %.4f m3、隆起 %.4f − 流出 %.4f/(1 − λ) = %.4f、差/隆起量 %.1e (許容 %.0e)"
+        ok = report("(C2) %s sediment budget" % c, bud < TOL_C2_BUDGET,
+                    "Σ(z − z0)A = %.4f m3, uplift %.4f − outflow %.4f/(1 − λ) = %.4f, difference/uplift %.1e (tolerance %.0e)"
                     % (sum_dz, u * tg * nhill, vout, pred, bud, TOL_C2_BUDGET)) and ok
-        ok = report("(C2) %s 渓流の岩盤面" % c, rock < TOL_C2_ROCK,
-                    "max|(z − sd) − z0| = %.1e m (許容 %.0e。隆起・風化しない固定床)" % (rock, TOL_C2_ROCK)) and ok
+        ok = report("(C2) %s bedrock surface of the stream" % c, rock < TOL_C2_ROCK,
+                    "max|(z − sd) − z0| = %.1e m (tolerance %.0e; fixed bed without uplift or weathering)" % (rock, TOL_C2_ROCK)) and ok
     return ok
 
 

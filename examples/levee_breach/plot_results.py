@@ -34,10 +34,10 @@ NX, NY, DX = 175, 200, 10.0
 I_LEV2, J_LOW1, J_LOW2, J_DIKE = 15, 53, 67, 155         # make_terrain.py と同じ
 BLOCKS = {"A": (17, 36, 50, 70), "B": (40, 80, 115, 140), "C": (40, 80, 170, 195)}
 EXT = [0, NX * DX, NY * DX, 0]                           # 行 1 = 北を上に
-CASES = [("overtop", T("越水だけ", "overtopping only"), "#8a8983", ":"),
-         ("breach", T("越水で破堤", "breach by overtopping"), "#c0392b", "-"),
-         ("delay", T("破堤が 1 時間遅れる", "breach 1 hour later"), "#e08214", "--"),
-         ("dike", T("破堤+二線堤", "breach + secondary levee"), "#1f5f8b", "-.")]
+CASES = [("overtop", ("越水だけ", "overtopping only"), "#8a8983", ":"),
+         ("breach", ("越水で破堤", "breach by overtopping"), "#c0392b", "-"),
+         ("delay", ("破堤が 1 時間遅れる", "breach 1 hour later"), "#e08214", "--"),
+         ("dike", ("破堤+二線堤", "breach + secondary levee"), "#1f5f8b", "-.")]
 T_BREACH = {"breach": (180, 240), "delay": (240, 300), "dike": (180, 240)}
 C_GROUND, C_WATER, C_LEVEE, C_HOUSE = "#d9c7a0", "#2a78d6", "#555555", "#8c564b"
 CM, DD_MIN = 2.0, 0.001          # 家屋の付加質量係数 cm・移動限界水深 dd(param.txt になく src/list_sysparam.f90 の既定)
@@ -207,7 +207,7 @@ def setup():
         t0, t1 = T_BREACH[case]
         y = 1750 if case == "breach" else 1850
         ax.plot([t0, t1], [y, y], color=col, lw=5, solid_capstyle="butt")
-        ax.text(t1 + 5, y, T(f"{lab}: {t0} 分から破堤、{t1} 分に 150 m", f"{lab}: from {t0} min, 150 m at {t1} min"), fontsize=8, va="center", color=col)
+        ax.text(t1 + 5, y, T(f"{T(*lab)}: {t0} 分から破堤、{t1} 分に 150 m", f"{T(*lab)}: from {t0} min, 150 m at {t1} min"), fontsize=8, va="center", color=col)
     ax.set_xlim(0, 480)
     ax.set_ylim(0, 2000)
     ax.grid(alpha=0.3)
@@ -494,7 +494,7 @@ def maps():
         ax.plot([I_LEV2 * DX - 10] * 2, [(J_LOW1 - 1) * DX, J_LOW2 * DX], color="#c0392b", lw=3)
         if case == "dike":
             ax.plot([I_LEV2 * DX, NX * DX], [J_DIKE * DX] * 2, color="k", lw=2)
-        ax.set_title(lab, fontsize=10)
+        ax.set_title(T(*lab), fontsize=10)
         ax.set_xlabel("x (m)")
     axs[0].set_ylabel("y (m)")
     cb = fig.colorbar(im, ax=axs, shrink=0.85)
@@ -512,11 +512,11 @@ def series():
     axs[1].plot(tq, qq, color="k", lw=1, label=T("上流端の流量", "upstream discharge"))
     for case, lab, col, ls in CASES:
         t, q = flux(case, 1)
-        axs[0].plot(t, q, ls, color=col, lw=1.8, label=lab)
+        axs[0].plot(t, q, ls, color=col, lw=1.8, label=T(*lab))
         t, q = flux(case, 2)
-        axs[1].plot(t, q, ls, color=col, lw=1.6, label=lab)
+        axs[1].plot(t, q, ls, color=col, lw=1.6, label=T(*lab))
         t, z, h = probe(case, 4)
-        axs[2].plot(t, h, ls, color=col, lw=1.6, label=lab)
+        axs[2].plot(t, h, ls, color=col, lw=1.6, label=T(*lab))
     axs[0].set_title(T("堤内地へ入る流量(堤防の法尻の測線)", "Flow into the landside (line along the levee toe)"), fontsize=10)
     axs[1].set_title(T("破堤口より下流の川の流量", "River discharge downstream of the breach"), fontsize=10)
     axs[2].set_title(T("住宅地 B(破堤口から南へ約 700 m)の浸水深", "Depth at houses B (about 700 m south of the breach)"), fontsize=10)
@@ -534,8 +534,7 @@ def series():
 
 def table():
     st = rd("data/bdstock.txt")
-    print(T("ケース | 堤内地へ入った水 (万 m³) | 最大流量 (m³/s) | 下流の川の最小流量 (m³/s) | 浸水 0.1 m 以上 (ha) | 0.5 m 以上 (ha) | 最大浸水深 (m) | 流失 A / B / C (%) | 最大浸水深 A / B / C (m) | B が 0.5 m に達した時刻 (分)",
-            "case | water into the landside (10^4 m3) | peak flow (m3/s) | min river discharge downstream (m3/s) | inundated >= 0.1 m (ha) | >= 0.5 m (ha) | max depth (m) | swept away A / B / C (%) | max depth A / B / C (m) | B reaches 0.5 m (min)"))
+    print("case | water into the landside (10^4 m3) | peak flow (m3/s) | min river discharge downstream (m3/s) | inundated >= 0.1 m (ha) | >= 0.5 m (ha) | max depth (m) | swept away A / B / C (%) | max depth A / B / C (m) | B reaches 0.5 m (min)")
     for case, lab, col, ls in CASES:
         t, q = flux(case, 1)
         vol = np.sum(0.5 * (q[1:] + q[:-1]) * np.diff(t) * 60.0)
@@ -550,7 +549,7 @@ def table():
             dep.append(hh[sl].max())
         tb, zb, hb = probe(case, 4)
         on = tb[np.argmax(hb > 0.5)] if (hb > 0.5).any() else float("nan")
-        print(f"{lab} | {vol / 1e4:.1f} | {q.max():.0f} | {q2[(t2 > 150) & (t2 < 330)].min():.0f} | {(h > 0.1).sum() * DX * DX / 1e4:.0f} | "
+        print(f"{lab[1]} | {vol / 1e4:.1f} | {q.max():.0f} | {q2[(t2 > 150) & (t2 < 330)].min():.0f} | {(h > 0.1).sum() * DX * DX / 1e4:.0f} | "
               f"{(h > 0.5).sum() * DX * DX / 1e4:.0f} | {h.max():.2f} | {lost[0]:.0f} / {lost[1]:.0f} / {lost[2]:.0f} | "
               f"{dep[0]:.2f} / {dep[1]:.2f} / {dep[2]:.2f} | {on:.0f}")
 

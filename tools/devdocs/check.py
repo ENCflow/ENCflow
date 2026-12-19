@@ -302,7 +302,10 @@ def check_handoff(root: Path) -> tuple[list[str], list[str]]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description="Consistency of the development record (docs/developer.md and "
+                                 "docs/developer/NNN.md) and the handoff notes (docs/handoff.md and "
+                                 "docs/handoff/<id>.md), and the size of the Markdown files "
+                                 "(all checks when none is named).")
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*", choices=["index", "cites", "size", "handoff"],
                     help="checks to run (default: all)")

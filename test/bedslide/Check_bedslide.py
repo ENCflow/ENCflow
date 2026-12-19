@@ -122,7 +122,7 @@ def ledger(savedir, nx, ny, z0_of, sd0):
     dsd = sum(sd[idx] - sd0 for idx in range(ntot))
     rock = max(abs((z[idx] - sd[idx]) - (z0_of(idx) - sd0)) for idx in range(ntot))
     ok = abs(dz) < TOL_SUM and abs(dsd) < TOL_SUM and rock < TOL_SUM
-    print("(1) 台帳    : sum(dz) = %.2e, sum(dsd) = %.2e, max|d(z-sd)| = %.2e (tol %.0e) : %s"
+    print("(1) ledger        : sum(dz) = %.2e, sum(dsd) = %.2e, max|d(z-sd)| = %.2e (tol %.0e) : %s"
           % (dz, dsd, rock, TOL_SUM, "PASS" if ok else "FAIL"))
     return ok
 
@@ -173,16 +173,16 @@ if mode == "bench":
         errv = max(abs(vmin - vana), abs(vmax_ - vana)) / vana
         okvb = errv < TOL_VB
         ok = okvb and ok
-        print("(2) 速度[%s]: 内部 %d セルの Vb = %.4f..%.4f m/s vs V = %.4f m/s (err %.2f%%, tol %.1f%%) : %s"
+        print("(2) speed[%s]: Vb of %d interior cells = %.4f..%.4f m/s vs V = %.4f m/s (err %.2f%%, tol %.1f%%) : %s"
               % (cfg, len(vals), vmin, vmax_, vana, 100 * errv, 100 * TOL_VB, "PASS" if okvb else "FAIL"))
         err = abs(vnum - vana) / vana
         okv = err < TOL_Q
         ok = okv and ok
-        print("(3) 輸送[%s]: 断面通過体積 %.2f m3 / (D・L=%.1f m・%.1f s) = %.3f m/s vs V = %.3f m/s"
+        print("(3) transport[%s]: volume past the section %.2f m3 / (D*L=%.1f m*%.1f s) = %.3f m/s vs V = %.3f m/s"
               " (err %.2f%%, tol %.0f%%) : %s"
               % (cfg, gain, lsec, TT_BENCH, vnum, vana, 100 * err, 100 * TOL_Q, "PASS" if okv else "FAIL"))
     diff = abs(disp["rot"] - disp["bench"]) / disp["bench"]
-    print("    (参考)45° 回転 / 格子沿い の通過速度 = %.3f / %.3f m/s (差 %.2f%%)"
+    print("    (info) passage speed 45° rotated / grid-aligned = %.3f / %.3f m/s (difference %.2f%%)"
           % (disp["rot"], disp["bench"], 100 * diff))
 elif mode == "plunge":
     PORO, RELSAT = 0.4, 0.2                  # param_plunge / param_mix と対
@@ -197,13 +197,13 @@ elif mode == "plunge":
         rock = max(abs((z[idx] - sd[idx]) - (z0_of(idx) - 12.0)) for idx in range(ntot))
         ok1 = abs(sres) < TOL_SUM and rock < TOL_SUM
         ok = ok1 and ok
-        print("(1) 固体台帳[%s]: sum(hs)+(1-λ)sum(dz) = %.2e, max|d(z-sd)| = %.2e (tol %.0e) : %s"
+        print("(1) solid ledger[%s]: sum(hs)+(1-λ)sum(dz) = %.2e, max|d(z-sd)| = %.2e (tol %.0e) : %s"
               % (cfg, sres, rock, TOL_SUM, "PASS" if ok1 else "FAIL"))
         h0 = [max(0.0 - z0_of(idx), 0.0) for idx in range(ntot)]
         wres = sum(h) - sum(h0) - PORO * RELSAT * sum(map(sum, D))
         ok2 = abs(wres) < TOL_SUM * 1.0e3
         ok = ok2 and ok
-        print("(2) 水の台帳[%s]: sum(h) - sum(h0) - λ·relsat·ΣD = %.2e m*cell : %s"
+        print("(2) water ledger[%s]: sum(h) - sum(h0) - λ·relsat·ΣD = %.2e m*cell : %s"
               % (cfg, wres, "PASS" if ok2 else "FAIL"))
         dep[cfg] = max(z[idx] - z0_of(idx) for idx in flat)
     txt = open("Screen_plunge.log").read()
@@ -212,11 +212,11 @@ elif mode == "plunge":
     vbulk = sum(map(sum, D)) * DX3 * DX3
     ok3 = 0.0 < vpl <= vbulk * (1.0 + 1.0e-3) and dep["plunge"] > MIN_DEP
     ok = ok3 and ok
-    print("(3) 引き渡し: plunged %.0f m3 (放出かさ体積 %.0f)、平坦湖底 max dz = %.3f m (tol %.2f) : %s"
+    print("(3) hand-over: plunged %.0f m3 (released bulk volume %.0f), flat lake bed max dz = %.3f m (tol %.2f) : %s"
           % (vpl, vbulk, dep["plunge"], MIN_DEP, "PASS" if ok3 else "FAIL"))
     ok4 = dep["mix"] < MIN_DEP
     ok = ok4 and ok
-    print("(4) 対照(混合体のみ): 平坦湖底 max dz = %.3f m (< %.2f で湖底に達しない) : %s"
+    print("(4) control (mixture only): flat lake bed max dz = %.3f m (< %.2f: does not reach the lake bed) : %s"
           % (dep["mix"], MIN_DEP, "PASS" if ok4 else "FAIL"))
 else:
     d = load("result")
@@ -225,11 +225,11 @@ else:
     h0, h = d["H0"], d["H"]
     dh = sum(h[j][i] - h0[j][i] for j in range(NY3) for i in range(NX3))
     ok2 = abs(dh) < 1.0e-6 * sum(map(sum, h0))
-    print("(2) 水の台帳: sum(h) - sum(h0) = %.2e m*cell : %s" % (dh, "PASS" if ok2 else "FAIL"))
+    print("(2) water ledger  : sum(h) - sum(h0) = %.2e m*cell : %s" % (dh, "PASS" if ok2 else "FAIL"))
     flat = [(j, i) for j in range(NY3) for i in range(NX3) if (i + 0.5) * DX3 >= XFLAT]
     dep = max(d["Z"][j][i] - d["z0"][j][i] for j, i in flat)
     ok3 = dep > MIN_DEP
-    print("(3) 水中走行: 平坦湖底(x>=%.0f) の max dz = %.3f m (tol %.2f) : %s"
+    print("(3) underwater run: max dz on the flat lake bed (x>=%.0f) = %.3f m (tol %.2f) : %s"
           % (XFLAT, dep, MIN_DEP, "PASS" if ok3 else "FAIL"))
     # 造波: 平坦湖底部の水面の最大(全出力フレーム)
     etamax = -1.0e9
@@ -244,7 +244,7 @@ else:
             hh = read_mat("result/H%04d.txt" % k)
             etamax = max(etamax, max(e[j][i] for j, i in flat if hh[j][i] > 0.01))
     ok4 = etamax > MIN_ETA
-    print("(4) 造波    : 平坦湖底部の水面最大 = %.3f m (tol %.2f) : %s"
+    print("(4) waves         : max water level over the flat lake bed = %.3f m (tol %.2f) : %s"
           % (etamax, MIN_ETA, "PASS" if ok4 else "FAIL"))
     txt = open("Screen_tsunami.log").read()
     mm = re.search(r"bedslide released\s+([0-9.E+-]+) m3, plunged\s+[0-9.E+-]+ m3, stopped\s+([0-9.E+-]+) m3, still moving\s+([0-9.E+-]+)", txt)
@@ -254,11 +254,11 @@ else:
         vdb = sum(map(sum, read_mat("db.txt"))) * DX3 * DX3
         # Screen の台帳は 5 桁表示(es12.4)なので相対 1e-4 で照合する
         ok5 = abs(rel - vdb) < 2.0e-4 * vdb and abs(rel - stp - mov) < 2.0e-4 * vdb
-        print("(5) 発火台帳: released %.1f (与件 %.1f) = stopped %.1f + moving %.1f m3 : %s"
+        print("(5) release ledger: released %.1f (given %.1f) = stopped %.1f + moving %.1f m3 : %s"
               % (rel, vdb, stp, mov, "PASS" if ok5 else "FAIL"))
     else:
-        print("(5) 発火台帳: Screen_tsunami.log に台帳行がない : FAIL")
+        print("(5) release ledger: no ledger line in Screen_tsunami.log : FAIL")
     ok = ok and ok2 and ok3 and ok4 and ok5
 
-print("== bedslide 検定(%s): %s ==" % (mode, "PASS" if ok else "FAIL"))
+print("== bedslide verification (%s): %s ==" % (mode, "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -267,4 +267,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(HERE, 'result_vmax', 'Z0002.txt')):
         result()
     else:
-        print('result_vmax/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result_vmax/ not found; run ./Run.sh first (only the setup figure was drawn)')

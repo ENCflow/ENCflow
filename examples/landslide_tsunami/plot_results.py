@@ -119,8 +119,8 @@ if not EN:
               % (rdir, bands[0], bands[1], reach, *ex))
 
 # --- 4. 非静水圧との比較(A と C) ---
-NH = [("result_A", "result_A_nh", T("A: 岩屑なだれ", "A: rockslide"), "#2a78d6"),
-      ("result_C", "result_C_nh", T("C: 海底地滑り", "C: submarine slide"), "#2e9e5b")]
+NH = [("result_A", "result_A_nh", ("A: 岩屑なだれ", "A: rockslide"), "#2a78d6"),
+      ("result_C", "result_C_nh", ("C: 海底地滑り", "C: submarine slide"), "#2e9e5b")]
 if all(os.path.isdir(d) for _, d, _, _ in NH):
     fig, axes = plt.subplots(3, 2, figsize=(13, 10))
     for col_i, (rh, rn, lab, col) in enumerate(NH):
@@ -136,7 +136,7 @@ if all(os.path.isdir(d) for _, d, _, _ in NH):
                         label=(T("静水圧 ", "hydrostatic ") if rdir == rh else T("非静水圧 + 底面の加速度 ", "NH + bottom acc. "))
                         + "t = %.0f s" % tm[k])
         ax.set_xlim(180, 600); ax.set_ylim(-2.5, 2.5); ax.grid()
-        ax.set_title(lab + T(": 湖面(破線 = 静水圧、実線 = 非静水圧)", ": lake surface (dashed = hydrostatic, solid = NH)"), fontsize=10)
+        ax.set_title(T(*lab) + T(": 湖面(破線 = 静水圧、実線 = 非静水圧)", ": lake surface (dashed = hydrostatic, solid = NH)"), fontsize=10)
         ax.set_ylabel(T("水面 (m)", "surface (m)")); ax.legend(fontsize=7, ncol=2)
         for row, n in ((1, 3), (2, 4)):
             ax = axes[row][col_i]
@@ -155,10 +155,10 @@ if all(os.path.isdir(d) for _, d, _, _ in NH):
         axes[1][col_i].legend(fontsize=7)
     plt.tight_layout(); plt.savefig(OUT + "nonhydro.png", dpi=100); plt.close()
     if not EN:
-        print("| ケース | x=212 m | x=298 m | x=398 m | x=548 m | 水中の底層: 停止 / 移動中 (m³) |")
+        print("| Case | x=212 m | x=298 m | x=398 m | x=548 m | Underwater bed layer: stopped / moving (m³) |")
         print("|---|---|---|---|---|---|")
-        for rh, rn, lab, col in NH:
-            for rdir, cl in ((rh, "静水圧"), (rn + "0", "非静水圧(加速度項なし)"), (rn, "非静水圧 + 加速度項")):
+        for rh, rn, (_, case_en), col in NH:
+            for rdir, model_en in ((rh, "hydrostatic"), (rn + "0", "non-hydrostatic (no acceleration term)"), (rn, "non-hydrostatic + acceleration term")):
                 if not os.path.isdir(rdir):
                     continue
                 ex = []
@@ -175,5 +175,5 @@ if all(os.path.isdir(d) for _, d, _, _ in NH):
                             if "still moving" in l:
                                 parts = l.split(); mv = "%s / %s" % (parts[parts.index("stopped") + 1], parts[-2])
                         break
-                print("| %s %s | %s | %s |" % (lab, cl, " | ".join(ex), mv))
+                print("| %s %s | %s | %s |" % (case_en, model_en, " | ".join(ex), mv))
 print(" ".join(OUT + f for f in ("profiles.png", "probes.png", "deposit.png", "nonhydro.png")))

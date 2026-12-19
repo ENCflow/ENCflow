@@ -891,9 +891,9 @@ def dam_design(u1, h1, phi_h, psi, alpha):
 def table():
     sb, beta = beta_point()
     a0 = ALPHA_A * beta + ALPHA_B
-    print(f"\nβ 点 s = {sb:.0f} m, β = {beta:.2f}°, α–β の式 α = {a0:.2f}° ± {ALPHA_SD}°"
-          f"(先端 s = {tip_of_angle(a0):.0f} m、{tip_of_angle(a0 + ALPHA_SD):.0f}〜{tip_of_angle(a0 - ALPHA_SD):.0f} m)、"
-          f"見通し角 18° の位置 s = {tip_of_angle(18.0):.0f} m")
+    print(f"\nβ point s = {sb:.0f} m, β = {beta:.2f}°, α–β relation α = {a0:.2f}° ± {ALPHA_SD}°"
+          f" (tip s = {tip_of_angle(a0):.0f} m, {tip_of_angle(a0 + ALPHA_SD):.0f}-{tip_of_angle(a0 - ALPHA_SD):.0f} m), "
+          f"position of the sight angle 18° s = {tip_of_angle(18.0):.0f} m")
     print("\ncase         rel   snow    ent   peak  x-rel | tapex tstop vfront | Dgully Vgully Dmouth Vmouth Vmax Vfan |  tip   rtip alpha |  area  depvol depmax width trackdep | remain ledger")
     for nm in M.CASES:
         if not have(nm):
@@ -903,7 +903,8 @@ def table():
               f"{st['tapex']:5.1f} {st['tstop']:5.0f} {st['vfront']:6.1f} | {st['dgully']:6.2f} {st['vgully']:6.1f} {st['dmouth']:6.2f} {st['vmouth']:6.1f} {st['vmax']:4.1f} {st['vfan']:4.1f} | "
               f"{st['tip']:6.1f} {st['rtip']:5.1f} {st['alpha']:5.2f} | {st['area']:6.0f} {st['depvol']:6.0f} {st['depmax']:6.2f} {st['width']:5.0f} {st['trackdep']:8.0f} | "
               f"{st['remain']:6.0f} {st['ledger']:6.2f}")
-    print(f"\n家屋({len(M.houses())} 戸): 最大流動深 {H_HOUSE} m 以上 / 堆積 {H_HOUSE} m 以上 / 最大流動深の最大 / 最大流速の最大 / 圧力の目安 ρV²(ρ = {RHO:.0f} kg/m³)")
+    print(f"\nhouses ({len(M.houses())}): max flow depth >= {H_HOUSE} m / deposit >= {H_HOUSE} m / largest max flow depth / "
+          f"largest max velocity / pressure estimate ρV² (ρ = {RHO:.0f} kg/m³)")
     for nm in ("nosnow", "base", "deep", "dam", "deep_dam"):
         if not have(nm):
             continue
@@ -913,15 +914,15 @@ def table():
         vb = (np.where(bd, np.clip(c.dz, 0, None), 0).sum() + np.where(bd, c.depth(c.kend), 0).sum()) * c.area
         ab = (bd & (c.D >= H_THR)).sum() * c.area
         print(f"{nm:9s} {hs['hit']:3d} / {hs['buried']:3d} / {hs['dmax']:5.2f} m / {hs['vmax']:5.1f} m/s / {RHO * hs['vmax'] ** 2 / 1e3:6.1f} kPa"
-              f" | 堤の線より右岸側: 雪 {vb:6.0f} m³、流れた範囲 {ab:6.0f} m²")
+              f" | right-bank side of the dam line: snow {vb:6.0f} m³, area reached {ab:6.0f} m²")
     (s1, n1), (s2, n2) = M.DAM_A, M.DAM_B
     L = math.hypot(s2 - s1, n2 - n1)
     phi_h = math.atan2(n2 - n1, s2 - s1)
     psi = math.atan(float(M.slope_axis(M.S_A)))
     alpha = math.atan(1.0 / M.DAM_SLOPE)
     t0 = dam_design(29.5, 2.0, math.radians(34.0), 0.0, math.radians(90.0))
-    print(f"\n誘導堤の長さ {L:.0f} m、平面での偏向角 {math.degrees(phi_h):.1f}°。設計式の確かめ(Jóhannesson ら 2009 の表 C3: "
-          f"H_cr + h_cr = 8.1 m、h2 = 11.7 m): {t0[2]:.1f} m、{t0[3]:.1f} m")
+    print(f"\nlength of the deflecting dam {L:.0f} m, deflection angle in plan {math.degrees(phi_h):.1f}°. Check of the design "
+          f"formulas (Jóhannesson et al. 2009, Table C3: H_cr + h_cr = 8.1 m, h2 = 11.7 m): {t0[2]:.1f} m, {t0[3]:.1f} m")
     for nm, dm_name in (("base", "dam"), ("deep", "deep_dam")):
         if not have(nm):
             continue
@@ -930,25 +931,29 @@ def table():
         u1, hmax = c.V[mouth].max(), c.D[mouth].max()
         hmean = c.D[mouth].sum() / mouth.sum()
         wid = mouth.sum() * c.dx / 2.0
-        print(f"{nm}: 沢の出口の流れ(堤なし): 最大流速 {u1:.1f} m/s、最大流動深 {hmax:.2f} m、幅 {wid:.0f} m の平均 {hmean:.2f} m")
-        for lab, h1 in (("沢筋の最大流動深", hmax), ("幅の平均の流動深", hmean)):
+        print(f"{nm}: flow at the gully mouth (no dam): max velocity {u1:.1f} m/s, max flow depth {hmax:.2f} m, "
+              f"mean over the width {wid:.0f} m {hmean:.2f} m")
+        for lab, h1 in (("max flow depth along the gully", hmax), ("width-averaged flow depth", hmean)):
             fr, fp, hcr, h2 = dam_design(u1, h1, phi_h, psi, alpha)
             hu = h1 + (u1 * math.sin(phi_h)) ** 2 / (2 * G)
-            print(f"   {lab} {h1:5.2f} m: Fr = {fr:.2f}, Fr⊥ = {fp:.2f}, H_cr + h_cr = {hcr:5.1f} m, 衝撃波の下流の厚さ h2 = {h2:5.1f} m, "
-                  f"従来の式 h1 + (u sinφ)²/2g = {hu:5.1f} m")
+            print(f"   {lab} {h1:5.2f} m: Fr = {fr:.2f}, Fr⊥ = {fp:.2f}, H_cr + h_cr = {hcr:5.1f} m, "
+                  f"depth downstream of the shock h2 = {h2:5.1f} m, "
+                  f"traditional formula h1 + (u sinφ)²/2g = {hu:5.1f} m")
         if not have(dm_name):
             continue
         c = get(dm_name)
         tpar = ((c.s - s1) * (s2 - s1) + (c.n - n1) * (n2 - n1)) / L
         dist = ((s2 - s1) * (c.n - n1) - (n2 - n1) * (c.s - s1)) / L       # 正が上流(左岸)側
-        print(f"{dm_name}: 堤の上流側ののり面の駆け上がり(堤の盛土の高さ + 最大流動深。流動深 0.5 m 以上)と天端の最大流動深")
+        print(f"{dm_name}: run-up on the upstream face of the dam (fill height + max flow depth; flow depth >= 0.5 m) "
+              "and max flow depth on the crest")
         for a in np.arange(0, L, 50.0):
             seg = c.mask & (tpar >= a) & (tpar < a + 50.0)
             face = seg & (dist > 0) & (c.dam > 0.2) & (c.D >= H_VEL)
             crest = seg & (np.abs(dist) <= M.DAM_CREST / 2 + c.dx / 2)
             hd = M.DAM_H[0] + (M.DAM_H[1] - M.DAM_H[0]) * min(a + 25.0, L) / L
             run = (c.dam[face] + c.D[face]).max() if face.any() else 0.0
-            print(f"  {a:3.0f}-{min(a + 50, L):3.0f} m: 堤高 {hd:4.1f} m, 駆け上がり {run:5.1f} m, 天端の最大流動深 {c.D[crest].max() if crest.any() else 0:5.2f} m")
+            print(f"  {a:3.0f}-{min(a + 50, L):3.0f} m: dam height {hd:4.1f} m, run-up {run:5.1f} m, "
+                  f"max flow depth on the crest {c.D[crest].max() if crest.any() else 0:5.2f} m")
 
 
 def main():

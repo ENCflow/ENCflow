@@ -7,11 +7,11 @@ set -e
 np=${1:-4}
 list=${2:-cases.txt}
 cd "$(dirname "$0")/runs"
-[ -f $list ] || { echo "runs/$list がない(make を先に)"; exit 1; }
+[ -f $list ] || { echo "runs/$list is missing (run make first)"; exit 1; }
 todo=""
 for c in $(cat $list); do [ -f result_$c/H0120.bil ] || todo="$todo $c"; done
 if [ -n "$todo" ]; then
     echo $todo | tr ' ' '\n' | OMP_NUM_THREADS=1 xargs -P $np -I{} sh -c \
         './encflow param_{}.txt > Screen_{}.log 2>&1 || { echo "FAIL: {}(runs/Screen_{}.log)"; exit 255; }'
 fi
-echo "$(wc -l < $list) ケース計算済み"
+echo "$(wc -l < $list) cases computed"

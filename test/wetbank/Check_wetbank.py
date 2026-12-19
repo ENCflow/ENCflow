@@ -144,8 +144,8 @@ def main():
               f"{a[4]:6.1f} %  {a[5]:+7.3f} % {a[6]:6.3f} m  |  {b[0]:6.3f} {b[1]:6.3f}  {b[2]:6.1f} %  {b[3]:6.1f} %  "
               f"{b[4]:6.1f} %  {b[5]:+7.4f} % {b[6]:6.4f} m  {b[7]:6.3f} m")
     if want_table:
-        print("\n| 向き θ | Δx | N | 雨の流入による増分 | h / h_n(古い組) | E(o0) | E(o3l0) | E(o3) "
-              "| h / h_n(新しい組) | E(o0n) | E(o4l0) | E(o4) |")
+        print("\n| Orientation θ | Δx | N | Increase from rain inflow | h / h_n (old group) | E(o0) | E(o3l0) | E(o3) "
+              "| h / h_n (new group) | E(o0n) | E(o4l0) | E(o4) |")
         print("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rows:
             th, dx, nc, qr, ex = r[:5]

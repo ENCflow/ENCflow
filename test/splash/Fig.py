@@ -285,7 +285,7 @@ def main():
     if os.path.exists(os.path.join(HERE, 'result', 'Sd9998.txt')):
         result()
     else:
-        print('result/Sd9998.txt がありません。先に ./Run.sh を実行してください(配置図だけを描きました)')
+        print('result/Sd9998.txt not found; run ./Run.sh first (only the setup figure was drawn)')
 
 
 if __name__ == '__main__':

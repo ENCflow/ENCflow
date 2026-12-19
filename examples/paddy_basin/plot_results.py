@@ -268,12 +268,10 @@ def fig_peakcut(rows):
 
 # ---------------------------------------------------------------- 数表
 def tables(rows):
-    print(T("表 1(1 区画の流出。水田面積率 40 % の計算から)", "Table 1 (outflow of a plot; from the runs with 40 % paddies)"))
-    print(T("| 総雨量 mm | 雨のピーク mm/h | 通常の落水口の流出のピーク mm/h | 田んぼダムの流出のピーク mm/h | 区画のピークカット率 r | "
-            "Q_P(通常の落水口のピーク / 雨のピーク) | 田んぼダムの畦畔の越流 mm | 出口のピークの時刻の r_t |",
-            "| Rain mm | rain peak mm/h | outflow peak, normal outlets mm/h | outflow peak, paddy-field dams mm/h | "
-            "plot peak cut r | Q_P (normal outlet peak / rain peak) | overflow over the levees, paddy-field dams mm | "
-            "r_t at the time of the outlet peak |"))
+    print("Table 1 (outflow of a plot; from the runs with 40 % paddies)")
+    print("| Rain mm | rain peak mm/h | outflow peak, normal outlets mm/h | outflow peak, paddy-field dams mm/h | "
+          "plot peak cut r | Q_P (normal outlet peak / rain peak) | overflow over the levees, paddy-field dams mm | "
+          "r_t at the time of the outlet peak |")
     print("|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in rows:
         if r["ar"] != 40:
@@ -284,11 +282,9 @@ def tables(rows):
               % (r["total"], max(mononobe(r["total"])), r["pn"], r["pd"], r["r"] * 100, r["qp"], r["spill"] / a * 1000,
                  r["r_t"] * 100))
     print()
-    print(T("表 2(出口のピーク流量とピークカット率)", "Table 2 (outlet peak discharge and peak cut)"))
-    print(T("| 総雨量 mm | 水田面積率 | タンクなし m³/s | 通常の落水口 m³/s(時刻) | 田んぼダム m³/s(時刻) | ピークカット率(モデル) | "
-            "(a) 積の形 | (b) 比の形 | (c) 比の形 + モデルの値 | 流域の Q_P |",
-            "| Rain mm | paddy fraction | no tanks m³/s | normal outlets m³/s (time) | paddy-field dams m³/s (time) | "
-            "peak cut (model) | (a) product | (b) ratio | (c) ratio + model values | basin Q_P |"))
+    print("Table 2 (outlet peak discharge and peak cut)")
+    print("| Rain mm | paddy fraction | no tanks m³/s | normal outlets m³/s (time) | paddy-field dams m³/s (time) | "
+          "peak cut (model) | (a) product | (b) ratio | (c) ratio + model values | basin Q_P |")
     print("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in rows:
         print("| %d | %d %% | %.0f | %.0f(%.1f h) | %.0f(%.1f h) | %.1f %% | %.1f %% | %.1f %% | %.1f %% | %.2f |"
@@ -297,9 +293,8 @@ def tables(rows):
     hh = [r for r in rows if "pch" in r]
     if hh:
         print()
-        print(T("表 3(取組率 50 %。水田面積率 40 %)", "Table 3 (adoption 50 %; 40 % paddies)"))
-        print(T("| 総雨量 mm | ピークカット率(取組率 50 %) | 取組率 100 % の半分 |",
-                "| Rain mm | peak cut (adoption 50 %) | half of adoption 100 % |"))
+        print("Table 3 (adoption 50 %; 40 % paddies)")
+        print("| Rain mm | peak cut (adoption 50 %) | half of adoption 100 % |")
         print("|---:|---:|---:|")
         for r in hh:
             print("| %d | %.1f %% | %.1f %% |" % (r["total"], r["pch"] * 100, r["pc"] * 50))

@@ -126,17 +126,17 @@ def check_db1():
             continue
         emax = max(emax, abs(lhs / rhs - 1.0))
         dmax = max(dmax, abs(sdb[j][i] - sd[j][i]) / max(sd[j][i], 1e-30))
-    ok = report("(DB1-1) 解析解", emax < TOL_DB1,
-                "行 %d〜%d の max|(e^{H/H*} − e^{H0/H*}) / (E_d0 T/H*) − 1| = %.2e (tol %.0e)。"
-                "τ_d = %.1f〜%.1f Pa、C = %.6f〜%.6f"
+    ok = report("(DB1-1) analytical solution", emax < TOL_DB1,
+                "rows %d-%d: max|(e^{H/H*} − e^{H0/H*}) / (E_d0 T/H*) − 1| = %.2e (tol %.0e); "
+                "τ_d = %.1f to %.1f Pa, C = %.6f to %.6f"
                 % (J1, J2, emax, TOL_DB1, min(taus), max(taus), min(cs), max(cs)))
-    ok = report("(DB1-2) 更新間隔", dmax < TOL_SAME,
-                "dt_geomorph 100 s と 200 s の sd の max 相対差 = %.2e (tol %.0e)" % (dmax, TOL_SAME)) and ok
-    ok = report("(DB1-3) 倍率 0", rizero == 0.0 and nzero > 0,
-                "倍率 0 の %d 行の max(|Ri|, |sd − sd0|) = %.2e m" % (nzero, rizero)) and ok
+    ok = report("(DB1-2) update interval", dmax < TOL_SAME,
+                "max relative difference of sd between dt_geomorph 100 s and 200 s = %.2e (tol %.0e)" % (dmax, TOL_SAME)) and ok
+    ok = report("(DB1-3) multiplier 0", rizero == 0.0 and nzero > 0,
+                "max(|Ri|, |sd − sd0|) on the %d rows with multiplier 0 = %.2e m" % (nzero, rizero)) and ok
     zch = max(abs(z[j][i] - (10.0 + 0.2 * (NY - j - 0.5) * DX)) for j in range(NY))
-    ok = report("(DB1-4) z 不変", zch < 1e-12,
-                "水路の max|z − z0| = %.2e m(生成物は可動層に入り z を動かさない)" % zch) and ok
+    ok = report("(DB1-4) z unchanged", zch < 1e-12,
+                "max|z − z0| of the channel = %.2e m (the product enters the mobile layer and does not move z)" % zch) and ok
     return ok
 
 
@@ -149,7 +149,7 @@ def check_db3():
         rmax = max(abs(ri[j][i]) for j in range(NY) for i in range(NX))
         smax = max(abs(sd[j][i] - sd1(i + 1, j + 1)) for j in range(NY) for i in range(NX))
         ok = report("(DB3) " + cfg, rmax == 0.0 and smax == 0.0,
-                    "%s: max|Ri| = %.2e m、max|sd − sd0| = %.2e m" % (what, rmax, smax)) and ok
+                    "%s: max|Ri| = %.2e m, max|sd − sd0| = %.2e m" % (what, rmax, smax)) and ok
     return ok
 
 
@@ -179,18 +179,18 @@ def check_db2(logfile):
     sri = sum(ri[j][i] for j, i in cells) * area
     tot = shs + (1.0 - LAM) * sdz
     mob = shs + (1.0 - LAM) * sdsd
-    ok = report("(DB2-1) 全固体", abs(tot) < TOL_SUM * max(1.0, shs),
+    ok = report("(DB2-1) all solids", abs(tot) < TOL_SUM * max(1.0, shs),
                 "Σh_s A + (1 − λ)Σ(z − z0)A = %.3e m3 (tol %.0e)" % (tot, TOL_SUM))
-    ok = report("(DB2-2) 可動層の固体", abs(mob / ((1.0 - LAM) * vd) - 1.0) < TOL_LEDGER,
-                "Σh_s A + (1 − λ)Σ(sd − sd0)A = %.9e m3、(1 − λ) × 台帳 %.9e m3 (相対 tol %.0e)"
+    ok = report("(DB2-2) solids of the mobile layer", abs(mob / ((1.0 - LAM) * vd) - 1.0) < TOL_LEDGER,
+                "Σh_s A + (1 − λ)Σ(sd − sd0)A = %.9e m3, (1 − λ) × ledger %.9e m3 (relative tol %.0e)"
                 % (mob, (1.0 - LAM) * vd, TOL_LEDGER)) and ok
     rmax = max(abs((sd[j][i] - sd2(i + 1, j + 1)) - (z[j][i] - z2(i + 1, j + 1)) - ri[j][i]) for j, i in cells)
-    ok = report("(DB2-3) 累積下刻", rmax < TOL_RI and abs(sri / vd - 1.0) < TOL_LEDGER,
-                "max|(sd − sd0) − (z − z0) − Ri| = %.2e m (tol %.0e)、Σ Ri A / 台帳 − 1 = %.2e"
+    ok = report("(DB2-3) cumulative incision", rmax < TOL_RI and abs(sri / vd - 1.0) < TOL_LEDGER,
+                "max|(sd − sd0) − (z − z0) − Ri| = %.2e m (tol %.0e), Σ Ri A / ledger − 1 = %.2e"
                 % (rmax, TOL_RI, sri / vd - 1.0)) and ok
     dzmax = max(abs(z[j][i] - z2(i + 1, j + 1)) for j, i in cells)
-    ok = report("(DB2-4) 活性", vd > MIN_V and dzmax > 1e-3,
-                "岩盤起源 %.3e m3 (min %.0e)、E-D の max|z − z0| = %.3e m、max Ri = %.3e m"
+    ok = report("(DB2-4) activity", vd > MIN_V and dzmax > 1e-3,
+                "rock-derived volume %.3e m3 (min %.0e), max|z − z0| by E-D = %.3e m, max Ri = %.3e m"
                 % (vd, MIN_V, dzmax, max(ri[j][i] for j, i in cells))) and ok
     return ok
 
@@ -227,23 +227,23 @@ def check_db5():
     s3 = sum(r3[j][i] - r2[j][i] for j, i in cells) * area
     dmin = min(min(r2[j][i] - r1[j][i], r3[j][i] - r2[j][i]) for j, i in cells)
     e = max(abs(s1 / v1 - 1.0), abs(s2 / v2 - 1.0), abs(s3 / v3 - 1.0))
-    ok = report("(DB5-1) 累積下刻の継続", e < TOL_LEDGER and dmin >= 0.0 and min(v1, v2, v3) > MIN_V,
-                "段ごとの Σ ΔRi A / 台帳 − 1 の max = %.2e (相対 tol %.0e)。台帳 出水 %.4e・土石流 %.4e・"
-                "出水 %.4e m3、Ri の段ごとの増分の最小 %.2e m"
+    ok = report("(DB5-1) incision carries on", e < TOL_LEDGER and dmin >= 0.0 and min(v1, v2, v3) > MIN_V,
+                "max over the stages of Σ ΔRi A / ledger − 1 = %.2e (relative tol %.0e); ledgers flood %.4e, debris flow %.4e, "
+                "flood %.4e m3; min increment of Ri per stage %.2e m"
                 % (e, TOL_LEDGER, v1, v2, v3, dmin))
     shs = sum(max(hsd[j][i], 0.0) for j, i in cells) * area
-    ok = report("(DB5-2) 残留土砂の堆積", shs > MIN_V and abs(dep / shs - 1.0) < TOL_LEDGER,
-                "表示 %.9e m3、復元した Σh_s A %.9e m3 (相対 tol %.0e)" % (dep, shs, TOL_LEDGER)) and ok
+    ok = report("(DB5-2) deposition of the residual sediment", shs > MIN_V and abs(dep / shs - 1.0) < TOL_LEDGER,
+                "message %.9e m3, restored Σh_s A %.9e m3 (relative tol %.0e)" % (dep, shs, TOL_LEDGER)) and ok
     hmax = max(abs(hsf2[j][i]) for j, i in cells)
     ok = report("(DB5-3) h_s = 0", hmax == 0.0,
-                "3 段目の終了時の max|h_s| = %.2e m(h_s を運ぶ過程がない)" % hmax) and ok
+                "max|h_s| at the end of stage 3 = %.2e m (no process carries h_s)" % hmax) and ok
     # 岩盤面 R = z − sd は、交換・掃流砂・残留土砂の堆積(z と sd が同じだけ動く)では動かず、
     # 岩盤侵食の分だけ下がる: ΔR + ΔRi = 0(堆積を z と sd の両方に入れたことの確認を含む)
     rmax = max(max(abs((zd[j][i] - sdd[j][i]) - (zf1[j][i] - sdf1[j][i]) + (r2[j][i] - r1[j][i])),
                    abs((zf2[j][i] - sdf2[j][i]) - (zd[j][i] - sdd[j][i]) + (r3[j][i] - r2[j][i])))
                for j, i in cells)
-    ok = report("(DB5-4) 岩盤面", rmax < TOL_RI,
-                "段ごとの max|ΔR + ΔRi| = %.2e m (tol %.0e。R = z − sd)" % (rmax, TOL_RI)) and ok
+    ok = report("(DB5-4) rock surface", rmax < TOL_RI,
+                "max|ΔR + ΔRi| per stage = %.2e m (tol %.0e; R = z − sd)" % (rmax, TOL_RI)) and ok
     return ok
 
 
@@ -265,11 +265,11 @@ def check_db8():
         num += sgn * ri[j][i]
         den += ri[j][i]
     delta = num / den
-    ok = report("(DB8-1) 解析解", emax < TOL_DB1,
-                "凹凸 ±%.3f m の行 %d〜%d の max|(e^{H/H*} − 1) / (E_d0 T/H*) − 1| = %.2e (tol %.0e。"
-                "勾配は下流側の片側差分)。τ_d = %.1f〜%.1f Pa" % (EPS8, J1, J2, emax, TOL_DB1, min(taus), max(taus)))
-    ok = report("(DB8-2) 凸部ほど削れる", delta > 0.0,
-                "Σ(−1)^j Ri / ΣRi = %+.4f(正 = 凸部の行ほど削れ、岩盤面の凹凸が減る)" % delta) and ok
+    ok = report("(DB8-1) analytical solution", emax < TOL_DB1,
+                "bumps ±%.3f m, rows %d-%d: max|(e^{H/H*} − 1) / (E_d0 T/H*) − 1| = %.2e (tol %.0e; "
+                "slope by the one-sided difference on the downstream side); τ_d = %.1f to %.1f Pa" % (EPS8, J1, J2, emax, TOL_DB1, min(taus), max(taus)))
+    ok = report("(DB8-2) crests erode more", delta > 0.0,
+                "Σ(−1)^j Ri / ΣRi = %+.4f (positive = crest rows erode more and the bumps of the rock surface decrease)" % delta) and ok
     return ok
 
 

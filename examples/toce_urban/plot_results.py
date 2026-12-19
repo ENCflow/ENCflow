@@ -215,7 +215,7 @@ def savefig(fig, name):
     os.makedirs(FIGS, exist_ok=True)
     fig.savefig(os.path.join(FIGS, name), dpi=130, bbox_inches="tight")
     plt.close(fig)
-    print(L("図: ", "figure: ") + os.path.relpath(os.path.join(FIGS, name), HERE))
+    print("figure: " + os.path.relpath(os.path.join(FIGS, name), HERE))
 
 
 # ---------------------------------------------------------------- 図
@@ -451,16 +451,16 @@ PV_ALL = ["", "dx10", "dx10_pv", "dx10_pv_dg2", "dx17p5", "dx17p5_pv", "dx17p5_p
           "dx35_pv_dg4"]
 
 
-def pv_label(v):
+def pv_label(v, tr=L):
     if v == "":
-        return L("2.5 cm・穴(基準)", "2.5 cm, holes (base)")
+        return tr("2.5 cm・穴(基準)", "2.5 cm, holes (base)")
     g = v.split("_")[0].replace("dx", "").replace("p", ".") + " cm"
     if v.endswith("_bare"):
-        return g + L("・建物なし", ", no buildings")
+        return g + tr("・建物なし", ", no buildings")
     if "_pv" not in v:
-        return g + L("・穴", ", holes")
+        return g + tr("・穴", ", holes")
     f = v.split("_dg")[1] if "_dg" in v else "1"
-    return g + L("・空隙率", ", porosity") + ("" if f == "1" else L("・抗力 %s 倍" % f, ", drag ×%s" % f))
+    return g + tr("・空隙率", ", porosity") + ("" if f == "1" else tr("・抗力 %s 倍" % f, ", drag ×%s" % f))
 
 
 def fig_porosity():
@@ -522,8 +522,7 @@ def fig_porosity():
 
 # ---------------------------------------------------------------- 数表
 def table_all():
-    print(L("表 1  12 の実験(格子 2.5 cm・向き 0°)。RMSE (cm) と、P3〜P10 の平均(RMSE、最大水深の誤差の絶対値 %、到達の差 s)",
-            "Table 1  The 12 experiments (2.5 cm grid, 0°). RMSE (cm) and P3-P10 means (RMSE, |peak error| %, arrival difference s)"))
+    print("Table 1  The 12 experiments (2.5 cm grid, 0°). RMSE (cm) and P3-P10 means (RMSE, |peak error| %, arrival difference s)")
     print("  %-6s " % "case" + " ".join("%5s" % ("P%d" % g) for g in GAUGES) + " | %6s %6s %6s | %10s" % ("RMSE", "|pk|%", "darr", "P1 max e/c"))
     for conf in ("oa", "os", "ma", "ms"):
         for hyd in "lmh":
@@ -539,7 +538,7 @@ def table_detail(case):
     mt = metrics(case)
     if mt is None:
         return
-    print(L("表 1-%s  %s の水深計ごとの指標", "Table 1-%s  Per-gauge metrics of %s") % (case, case))
+    print("Table 1-%s  Per-gauge metrics of %s" % (case, case))
     print("  gauge  RMSE   rel%   peak(e/c)     pk%     arr(e/c)    darr")
     for g in GAUGES:
         r = mt[g]
@@ -549,22 +548,19 @@ def table_detail(case):
 
 
 def table_literature():
-    print(L("表 2  文献の計算との比べ(同じ実験・同じ指標)", "Table 2  Comparison with published simulations (same experiment, same metric)"))
+    print("Table 2  Comparison with published simulations (same experiment, same metric)")
     mt = metrics("oa_l")
     if mt:
-        print(L("  (a) 元の地形・整列・Low の相対誤差 (%)。Simons ら (2014) 表 1 と ENCflow",
-                "  (a) Original, aligned, Low: relative error (%). Simons et al. (2014) Table 1 vs ENCflow"))
+        print("  (a) Original, aligned, Low: relative error (%). Simons et al. (2014) Table 1 vs ENCflow")
         print("    %-10s" % "" + " ".join("%5s" % ("P%d" % g) for g in GAUGES))
         print("    %-10s" % "Simons" + " ".join("%5.1f" % SIMONS[g] for g in GAUGES))
         print("    %-10s" % "ENCflow" + " ".join("%5.1f" % mt[g]["rel"] for g in GAUGES))
-    print(L("  (b) P3〜P10 の RMSE の平均 (cm)・最大水深の誤差の絶対値の平均 (%)・誤差の平均 (%)。Costabile ら (2017) 表 1・2 と ENCflow",
-            "  (b) Mean RMSE P3-P10 (cm), mean |peak error| (%), mean peak error (%). Costabile et al. (2017) Tables 1-2 vs ENCflow"))
+    print("  (b) Mean RMSE P3-P10 (cm), mean |peak error| (%), mean peak error (%). Costabile et al. (2017) Tables 1-2 vs ENCflow")
     for case, vals in COSTABILE.items():
         mt = metrics(case)
         enc = "%5.2f %6.1f %+6.1f" % (mt["mean_rmse"], mt["mean_abs_pk"], mt["mean_pk"]) if mt else "-"
         print("    %-5s FDW %5.2f %6.1f %+6.1f | DFW %5.2f %6.1f %+6.1f | ENCflow %s" % ((case,) + vals["FDW"] + vals["DFW"] + (enc,)))
-    print(L("  (c) RMSE (cm)。Mustafa and Szydłowski (2021) 表 6(HEC-RAS 2D、1 cm)と ENCflow",
-            "  (c) RMSE (cm). Mustafa and Szydłowski (2021) Table 6 (HEC-RAS 2D, 1 cm) vs ENCflow"))
+    print("  (c) RMSE (cm). Mustafa and Szydłowski (2021) Table 6 (HEC-RAS 2D, 1 cm) vs ENCflow")
     for case, vals in PEERJ.items():
         mt = metrics(case)
         print("    %-5s HEC-RAS " % case + " ".join("%5.2f" % v for v in vals) + "  mean %5.2f" % np.mean(vals))
@@ -572,14 +568,13 @@ def table_literature():
             print("    %-5s ENCflow " % case + " ".join("%5.2f" % mt[g]["rmse"] for g in CORE) + "  mean %5.2f" % mt["mean_rmse"])
     mt = metrics("os_l")
     if mt:
-        print(L("  (d) 元の地形・千鳥・Low の到達の差 (s)・最大水深 (cm)・RMSE (cm)。Xia ら (2017) 図 19 の読み取りと ENCflow(計測の最大は生の値)",
-                "  (d) Original, staggered, Low: arrival difference (s), peak (cm) and RMSE (cm). Xia et al. (2017) Fig. 19 (read) vs ENCflow"))
+        print("  (d) Original, staggered, Low: arrival difference (s), peak (cm) and RMSE (cm). Xia et al. (2017) Fig. 19 (read) vs ENCflow")
         print("    %-14s" % "" + " ".join("%6s" % ("P%d" % g) for g in GAUGES))
         print("    %-14s" % "darr Xia" + " ".join("%+6.2f" % XIA[g][0] for g in GAUGES))
         print("    %-14s" % "darr ENCflow" + " ".join("%+6.2f" % mt[g]["darr"] for g in GAUGES))
-        print("    %-14s" % L("最大 計測", "peak meas.") + " ".join("%6.2f" % mt[g]["pk_o"] for g in GAUGES))
-        print("    %-14s" % L("最大 Xia", "peak Xia") + " ".join("%6.2f" % XIA[g][1] for g in GAUGES))
-        print("    %-14s" % L("最大 ENCflow", "peak ENCflow") + " ".join("%6.2f" % mt[g]["pk_s"] for g in GAUGES))
+        print("    %-14s" % "peak meas." + " ".join("%6.2f" % mt[g]["pk_o"] for g in GAUGES))
+        print("    %-14s" % "peak Xia" + " ".join("%6.2f" % XIA[g][1] for g in GAUGES))
+        print("    %-14s" % "peak ENCflow" + " ".join("%6.2f" % mt[g]["pk_s"] for g in GAUGES))
         print("    %-14s" % "RMSE Xia" + " ".join("%6.2f" % XIA[g][2] for g in GAUGES) + "  mean P3-P10 %5.2f" % np.mean([XIA[g][2] for g in CORE]))
         print("    %-14s" % "RMSE ENCflow" + " ".join("%6.2f" % mt[g]["rmse"] for g in GAUGES) + "  mean P3-P10 %5.2f" % mt["mean_rmse"])
     print()
@@ -605,7 +600,7 @@ def table_sens(title, conf_list, variants, labels, ref=None):
                 rv = (ref or {}).get(v, "")
                 mean, mx, g = series_diff(conf + "_" + v, conf + ("_" + rv if rv else ""))
                 if np.isfinite(mean):
-                    print("    %-24s %s %-24s %5.2f cm (max %5.2f, P%d)" % (labels[v], L("と", "vs"), labels[rv], mean, mx, g))
+                    print("    %-24s %s %-24s %5.2f cm (max %5.2f, P%d)" % (labels[v], "vs", labels[rv], mean, mx, g))
     print()
 
 
@@ -616,16 +611,21 @@ def main():
     fig_inlet()
     fig_maps()
     dxv = ["dx10", "dx5", "", "dx1p25"]
-    dxl = {"dx10": "10 cm", "dx5": "5 cm", "": L("2.5 cm(基準)", "2.5 cm (base)"), "dx1p25": "1.25 cm"}
+    dxl_ja_en = {"dx10": ("10 cm", "10 cm"), "dx5": ("5 cm", "5 cm"), "": ("2.5 cm(基準)", "2.5 cm (base)"),
+                 "dx1p25": ("1.25 cm", "1.25 cm")}
+    dxl = {v: L(*p) for v, p in dxl_ja_en.items()}
     sens_figure("grid.png", ["oa_l", "os_l"], dxv, C_DX, {v: "-" for v in dxv}, dxl,
                 {"dx10": "10", "dx5": "5", "": "2.5", "dx1p25": "1.25"}, L("格子間隔 (cm)", "grid spacing (cm)"))
     rv = ["", "r22p5", "r45", "rdtm"]
-    rl = {"": L("0°(基準)", "0° (base)"), "r22p5": "22.5°", "r45": "45°", "rdtm": L("−8°(元のデータの軸)", "−8° (data axes)")}
+    rl_ja_en = {"": ("0°(基準)", "0° (base)"), "r22p5": ("22.5°", "22.5°"), "r45": ("45°", "45°"),
+                "rdtm": ("−8°(元のデータの軸)", "−8° (data axes)")}
+    rl = {v: L(*p) for v, p in rl_ja_en.items()}
     sens_figure("orient.png", ["oa_l", "os_l"], rv, C_ROT, LS_ROT, rl, {"": "0°", "r22p5": "22.5°", "r45": "45°", "rdtm": "−8°"},
                 L("格子の向き", "grid orientation"), with_masks=True)
     nv = ["", "r45", "4nb", "r45_4nb"]
-    nl = {"": L("8 近傍・0°(基準)", "8 neighbours, 0° (base)"), "r45": L("8 近傍・45°", "8 neighbours, 45°"),
-          "4nb": L("4 近傍・0°", "4 neighbours, 0°"), "r45_4nb": L("4 近傍・45°", "4 neighbours, 45°")}
+    nl_ja_en = {"": ("8 近傍・0°(基準)", "8 neighbours, 0° (base)"), "r45": ("8 近傍・45°", "8 neighbours, 45°"),
+                "4nb": ("4 近傍・0°", "4 neighbours, 0°"), "r45_4nb": ("4 近傍・45°", "4 neighbours, 45°")}
+    nl = {v: L(*p) for v, p in nl_ja_en.items()}
     sens_figure("neighbors.png", ["oa_l", "os_l"], nv, C_NB, LS_NB, nl, {"": "8/0°", "r45": "8/45°", "4nb": "4/0°", "r45_4nb": "4/45°"},
                 L("近傍の数/向き", "neighbours/orientation"), ref={"r45": "", "4nb": "", "r45_4nb": "4nb"})
     tv = ["", "ta1", "ta2"]
@@ -634,8 +634,9 @@ def main():
     sens_figure("tank.png", ["oa_l", "os_l"], tv, C_TA, LS_TA, tl, {"": L("なし", "none"), "ta1": "1 m²", "ta2": "2 m²"},
                 L("給水槽の面積", "tank area"))
     dv = ["", "dfz", "dfc"]
-    dl = {"": L("拡散項なし(基準)", "no diffusion (base)"), "dfz": L("ゼロ方程式モデル(α = κ/6)", "zero-equation model (α = κ/6)"),
-          "dfc": L("定数の渦動粘性 0.01 m²/s", "constant eddy viscosity 0.01 m²/s")}
+    dl_ja_en = {"": ("拡散項なし(基準)", "no diffusion (base)"), "dfz": ("ゼロ方程式モデル(α = κ/6)", "zero-equation model (α = κ/6)"),
+                "dfc": ("定数の渦動粘性 0.01 m²/s", "constant eddy viscosity 0.01 m²/s")}
+    dl = {v: L(*p) for v, p in dl_ja_en.items()}
     sens_figure("diffusion.png", ["oa_l", "os_l"], dv, C_DF, LS_DF, dl, {"": L("なし", "none"), "dfz": L("ゼロ方程式", "zero-eq."),
                 "dfc": "ν 0.01"}, L("拡散項", "diffusion term"))
     fig_porosity()
@@ -643,24 +644,23 @@ def main():
     for case in ("oa_l", "os_l", "os_h"):
         table_detail(case)
     table_literature()
-    table_sens(L("表 3  格子間隔(元の地形・流入 Low。向き 0°)", "Table 3  Grid spacing (original topography, Low inflow; 0°)"), ["oa_l", "os_l"], dxv, dxl)
-    table_sens(L("表 4  格子の向き(元の地形・流入 Low。2.5 cm)", "Table 4  Grid orientation (original topography, Low inflow; 2.5 cm)"), ["oa_l", "os_l"], rv, rl)
-    table_sens(L("表 5  8 近傍と 4 近傍(元の地形・流入 Low。2.5 cm)", "Table 5  Eight and four neighbours (original topography, Low inflow; 2.5 cm)"),
-               ["oa_l", "os_l"], nv, nl, ref={"r45": "", "4nb": "", "r45_4nb": "4nb"})
+    table_sens("Table 3  Grid spacing (original topography, Low inflow; 0°)", ["oa_l", "os_l"], dxv,
+               {v: p[1] for v, p in dxl_ja_en.items()})
+    table_sens("Table 4  Grid orientation (original topography, Low inflow; 2.5 cm)", ["oa_l", "os_l"], rv,
+               {v: p[1] for v, p in rl_ja_en.items()})
+    table_sens("Table 5  Eight and four neighbours (original topography, Low inflow; 2.5 cm)",
+               ["oa_l", "os_l"], nv, {v: p[1] for v, p in nl_ja_en.items()}, ref={"r45": "", "4nb": "", "r45_4nb": "4nb"})
     iv = ["", "rin", "rin_qin", "ta1", "ta2"]
-    il = {"": L("帯・0°(基準)", "strip, 0° (base)"), "rin": L("帯・流入の向き", "strip, inflow axes"),
-          "rin_qin": L("区間流入・流入の向き", "boundary inflow, inflow axes"),
-          "ta1": L("帯・給水槽 1 m²", "strip, tank 1 m²"), "ta2": L("帯・給水槽 2 m²", "strip, tank 2 m²")}
-    table_sens(L("表 6  流入の入れ方(元の地形・流入 Low。2.5 cm)。rin = 格子の x 軸を流入の向きに合わせる(建物は 15.4°)、"
-                 "qin = 西の枠の区間流入(運動量を持つ流入。断面に沿って均等)",
-                 "Table 6  Inflow (original topography, Low inflow; 2.5 cm). rin = grid x axis along the inflow (buildings at 15.4°), "
-                 "qin = boundary inflow on the west edge (with momentum, uniform along the section), ta = tank storage of 1 or 2 m² "
-                 "subtracted from the pump discharge"), ["oa_l", "os_l"], iv, il)
-    table_sens(L("表 7  拡散項(元の地形・流入 Low。2.5 cm)", "Table 7  Diffusion term (original topography, Low inflow; 2.5 cm)"),
-               ["oa_l", "os_l"], dv, dl)
-    table_sens(L("表 8  建物の表し方と格子(元の地形・流入 Low。向き 0°)。比べる計算は 2.5 cm の穴",
-                 "Table 8  Representation of the buildings and grid (original topography, Low inflow; 0°). Reference run: 2.5 cm with holes"),
-               ["oa_l", "os_l"], PV_ALL, {v: pv_label(v) for v in PV_ALL})
+    il = {"": "strip, 0° (base)", "rin": "strip, inflow axes",
+          "rin_qin": "boundary inflow, inflow axes",
+          "ta1": "strip, tank 1 m²", "ta2": "strip, tank 2 m²"}
+    table_sens("Table 6  Inflow (original topography, Low inflow; 2.5 cm). rin = grid x axis along the inflow (buildings at 15.4°), "
+               "qin = boundary inflow on the west edge (with momentum, uniform along the section), ta = tank storage of 1 or 2 m² "
+               "subtracted from the pump discharge", ["oa_l", "os_l"], iv, il)
+    table_sens("Table 7  Diffusion term (original topography, Low inflow; 2.5 cm)",
+               ["oa_l", "os_l"], dv, {v: p[1] for v, p in dl_ja_en.items()})
+    table_sens("Table 8  Representation of the buildings and grid (original topography, Low inflow; 0°). Reference run: 2.5 cm with holes",
+               ["oa_l", "os_l"], PV_ALL, {v: pv_label(v, tr=lambda ja, en: en) for v in PV_ALL})
     for case in ("oa_l", "oa_l_rin", "oa_l_rin_qin", "oa_l_ta1", "oa_l_ta2", "os_l", "os_l_rin", "os_l_rin_qin", "os_l_ta1", "os_l_ta2"):
         mt = metrics(case)
         if mt:

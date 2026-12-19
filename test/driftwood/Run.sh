@@ -153,7 +153,7 @@ def last(rdir):
     return dict(zip(lines[0].split(","), [float(v) for v in lines[-1].split(",")]))
 led, off = last("result_jamculvled"), last("result_jamculvoff")
 ok = abs(led["trap_m3"] - 0.06) < 1.0e-8 and "trap_m3" not in off and off["vol_float_m3"] + off["vol_deposit_m3"] > 0.0599
-print("f_dwjam = 0: 集積 %.6f m3(台帳だけ)、culv_jam = 0: 流動 + 堆積 %.6f m3(集積の列なし) : %s"
+print("f_dwjam = 0: jam %.6f m3 (ledger only), culv_jam = 0: floating + deposited %.6f m3 (no jam column) : %s"
       % (led["trap_m3"], off["vol_float_m3"] + off["vol_deposit_m3"], "PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)
 PYEOF

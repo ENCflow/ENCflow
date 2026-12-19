@@ -40,9 +40,13 @@ module m_wavefield
   !     なので定常解は Δτ に依らない。前回の解から始める。
   !   どちらもセルの更新順に依らない Jacobi 型 = 分割数・スレッド数によらずビット一致。
   !
-  ! 【境界】外縁の辺(W, E, N, S)ごとに 0: 吸収 / 1: 入射 / 2: 側方 Neumann。
+  ! 【境界】外縁の辺(W, E, N, S)ごとに 0: 吸収 / 1: 入射 / 2: 側方 Neumann / 3: 反射。
   !   格子の外の仮想の送り手が、入射なら沖の波(H・T・方向・方向分散)のビン別エネルギー、
   !   Neumann なら境界の内側のセルの値、吸収なら 0 を持つ(群速度は内側のセルの値)。
+  !   反射の辺の外の送り手は鏡像: 内側のセル(= 像)が辺で鏡映したビン・格子方向で外へ出す
+  !   流束を、そのまま受け手へ戻す(N・S の辺は θ → −θ、E・W の辺は θ → π − θ。内部の受け
+  !   渡しで、台帳は境界流入・流出に数えず「反射」へ。勾配の差分は辺の外に鏡像の値を置く。
+  !   §90.27)。
   !   各リンクの送り手は 1 つなので角で二重に注入しない。陸・乾燥・海域マスクの海セル・
   !   吸収セル(家屋空隙 gv < 1、サブグリッド河道の幅・断面形のセル)へ向かう分は
   !   吸収(反射なし)。波浪セル = 領域内(x > 0)・海セルでない・吸収セルでない・
@@ -67,7 +71,7 @@ module m_wavefield
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
-  use m_swflow_enc, only : chn, sct
+  use m_swflow_enc, only : chn, sct, bcs, e_bc_wall
   use list_wavefield, only : t_list_wavefield, list_wavefield_read, wf_nvalmax
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -117,7 +121,8 @@ module m_wavefield
     real :: tol = 0.0                           ! 準定常の収束判定(波高の相対変化)
     integer :: finit = 1                        ! 1: 開始時に準定常解 / 0: 静穏から
     ! 境界・波の種類・係数
-    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann)
+    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射)
+    logical :: refl = .false.                   ! 反射の辺がある(§90.27)
     integer :: wtype = 1                        ! 1: 不規則波 / 2: 規則波
     integer :: brk = 1                          ! 1: Baldock / 2: Janssen & Battjes
     real :: gam = 0.0, alp = 0.0, gamx = 0.0, fw = 0.0, hmin = 0.0
@@ -174,6 +179,10 @@ module m_wavefield
     real(real64), allocatable :: rblk(:)        ! 阻止の率(行部分和。作用量 × ω。js:je)
     real(real64), allocatable :: rcblk(:)       ! 阻止の累積量(非定常。js:je)
     real(real64) :: cumblk0 = 0.0_real64        ! 再開前までの阻止の累積
+    ! 反射の辺の台帳(§90.27。反射の辺があるときだけ確保。流れありは作用量 × ω)
+    real(real64), allocatable :: rrfl(:)        ! 反射の率(行部分和。js:je)
+    real(real64), allocatable :: rcrfl(:)       ! 反射の累積量(非定常。js:je)
+    real(real64) :: cumrfl0 = 0.0_real64        ! 再開前までの反射の累積
   end type
 
 contains
@@ -239,6 +248,10 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
   allocate(wf%ebc(1:wf%nth), source = 0.0)
   allocate(wf%rrate(dcp%js:dcp%je, 1:nl), source = 0.0_real64)
   allocate(wf%rcum(dcp%js:dcp%je, 1:nl), source = 0.0_real64)
+  if (wf%refl) then
+    allocate(wf%rrfl(dcp%js:dcp%je), source = 0.0_real64)
+    allocate(wf%rcrfl(dcp%js:dcp%je), source = 0.0_real64)
+  end if
 
   ! 共有状態の診断量(有効時のみ確保 = 無効時ゼロコスト)
   allocate(s%wvh(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -498,6 +511,8 @@ subroutine m_wavefield_dispose(wf, p, g, s)
   if (allocated(wf%rmax)) deallocate(wf%rmax)
   if (allocated(wf%rblk)) deallocate(wf%rblk)
   if (allocated(wf%rcblk)) deallocate(wf%rcblk)
+  if (allocated(wf%rrfl)) deallocate(wf%rrfl)
+  if (allocated(wf%rcrfl)) deallocate(wf%rcrfl)
   wf%enabled = .false.
   wf%initialized = .false.
 end subroutine
@@ -635,14 +650,28 @@ subroutine setup_params(wf, p, g, list)
   do k = 1, 4
     wf%bcside(k) = list%wf_bc_side(k)
     if (wf%bcside(k) == -9999) wf%bcside(k) = 0
-    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 2) then
-      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident) or 2 (lateral Neumann)")
+    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 3) then
+      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann)" &
+                    // " or 3 (reflecting)")
     end if
   end do
   if (all(wf%bcside /= 1)) call par_stop("list_wavefield: give at least one incident side (wf_bc_side = 1)")
+  wf%refl = any(wf%bcside == 3)
   call par_info("wavefield: boundary sides (W, E, N, S) = " // itoa(wf%bcside(1)) // ", " &
                 // itoa(wf%bcside(2)) // ", " // itoa(wf%bcside(3)) // ", " // itoa(wf%bcside(4)) &
-                // " (0 absorbing, 1 incident, 2 lateral Neumann)")
+                // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting)")
+  ! 反射の辺は側壁・対称の線を表すので、流れの辺も壁(f_bc_* = 0)のはず(§90.27)。壁でなくても
+  ! 計算はできる(波だけを返す)ので警告にとどめる。namelist の値だけで決まるので表示は rank0 だけ
+  ! (par_warn はランクごとに表示する。bcs は浅水流の init が先に作る)
+  if (wf%refl .and. is_root .and. allocated(bcs)) then
+    do k = 1, 4
+      if (wf%bcside(k) == 3 .and. bcs%f_bc_side(k) /= e_bc_wall) then
+        call par_warn("wavefield: the " // side_name(k) // " side reflects the waves (wf_bc_side = 3) but" &
+                      // " its flow boundary is not a wall (f_bc_" // side_name_lc(k) // " = " &
+                      // itoa(bcs%f_bc_side(k)) // ")")
+      end if
+    end do
+  end if
 
   ! --- 波の種類・砕波・摩擦 ---
   wf%wtype = list%wf_wavetype
@@ -843,7 +872,85 @@ subroutine setup_bins(wf, g)
     wf%lb(m) = diag_code(qx, qy)
     wf%qmax = max(wf%qmax, wf%qa(m) + wf%qb(m))
   end do
+
+  ! 反射の辺(§90.27): 受け手はビンの 2 本の格子方向からだけ集めるので、鏡映したビンの分解が
+  ! 鏡映した格子方向になっていること(率が正の方向が対応すること)を確かめる。軸・対角の判定を
+  ! 丸めの幅でそろえているので成り立つ(崩れたら反射の辺で流束が戻らず失われる)
+  if (wf%refl) then
+    do m = 1, wf%nth
+      if (any(wf%bcside(3:4) == 3)) then
+        if (.not. mirror_ok(m, mirror_bin_ns(wf%nth, m), 1)) call stop_mirror(m)
+      end if
+      if (any(wf%bcside(1:2) == 3)) then
+        if (.not. mirror_ok(m, mirror_bin_ew(wf%nth, m), 2)) call stop_mirror(m)
+      end if
+    end do
+  end if
+
+contains
+
+  ! ビン m と鏡映のビン mb の分解が、辺(axis 1: N・S、2: E・W)で鏡映の関係にあるか
+  pure function mirror_ok(m, mb, axis) result(ok)
+    integer, intent(in) :: m, mb, axis
+    logical :: ok
+    ok = ((wf%qa(m) > 0.0) .eqv. (wf%qa(mb) > 0.0)) .and. ((wf%qb(m) > 0.0) .eqv. (wf%qb(mb) > 0.0))
+    if (.not. ok) return
+    if (wf%qa(m) > 0.0) ok = (wf%la(mb) == mirror_link(wf%la(m), axis))
+    if (.not. ok) return
+    if (wf%qb(m) > 0.0) ok = (wf%lb(mb) == mirror_link(wf%lb(m), axis))
+  end function
+
+  subroutine stop_mirror(m)
+    integer, intent(in) :: m
+    call par_stop("wavefield: the decomposition of direction bin " // itoa(m) // " is not mirror-symmetric" &
+                  // " for the reflecting sides (wf_bc_side = 3); change wf_ntheta or the cell size")
+  end subroutine
+
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 反射の辺での鏡映(§90.27)。ビンの中心 θ_m = (m−1)Δθ(N_θ は 8 の倍数なので鏡映の向きも
+! ビンの中心)と格子方向 L = 0..7(E・NE・N・NW・W・SW・S・SE)。
+!   N・S の辺: θ → −θ、格子方向は南北を反転。E・W の辺: θ → π − θ、東西を反転
+!----------------------------------------------------------------------
+pure function mirror_bin_ns(nth, m) result(mb)
+  integer, intent(in) :: nth, m
+  integer :: mb
+  mb = mod(nth - m + 1, nth) + 1
+end function
+
+pure function mirror_bin_ew(nth, m) result(mb)
+  integer, intent(in) :: nth, m
+  integer :: mb
+  mb = mod(nth / 2 - m + 1 + nth, nth) + 1
+end function
+
+! 格子方向の鏡映(axis 1: N・S の辺 = 南北を反転、2: E・W の辺 = 東西を反転)
+pure function mirror_link(l, axis) result(lm)
+  integer, intent(in) :: l, axis
+  integer :: lm
+  if (axis == 1) then
+    lm = mod(8 - l, 8)
+  else
+    lm = mod(12 - l, 8)
+  end if
+end function
+
+! 辺の名前(警告の表示用。W, E, N, S の順)
+pure function side_name(k) result(c)
+  integer, intent(in) :: k
+  character(len=1) :: c
+  character(len=4), parameter :: names = 'WENS'
+  c = names(k:k)
+end function
+
+pure function side_name_lc(k) result(c)
+  integer, intent(in) :: k
+  character(len=1) :: c
+  character(len=4), parameter :: names = 'wens'
+  c = names(k:k)
+end function
 
 
 ! 物理成分の符号から対角の格子方向(NE 1・NW 3・SW 5・SE 7)
@@ -1131,6 +1238,7 @@ subroutine solve_steady(wf, p, g, s)
 
   if (wf%hbc <= 0.0 .or. wf%om <= 0.0) then
     wf%rrate(:,:) = 0.0_real64
+    if (wf%refl) wf%rrfl(:) = 0.0_real64
     call drop_all(wf, g)
     wf%niter = 0
     wf%res = 0.0
@@ -1187,6 +1295,7 @@ subroutine step_unsteady(wf, p, g, s)
     wf%rcum(:, 1:6) = wf%rcum(:, 1:6) + wf%rrate(:, 1:6) * real(dts, real64)
     wf%rcum(:, l_dry) = wf%rcum(:, l_dry) + wf%rrate(:, l_dry)
     wf%rcum(:, l_neg) = wf%rcum(:, l_neg) + wf%rrate(:, l_neg) * real(dts, real64)
+    if (wf%refl) wf%rcrfl(:) = wf%rcrfl(:) + wf%rrfl(:) * real(dts, real64)
   end do
 end subroutine
 
@@ -1227,6 +1336,7 @@ subroutine iterate(wf, p, g, s, dtg, href, res)
   !$omp end parallel do
 
   wf%rrate(:,:) = 0.0_real64
+  if (wf%refl) wf%rrfl(:) = 0.0_real64
 
   ! (1) 空間の流入出
   do m = 1, wf%nth
@@ -1272,18 +1382,19 @@ subroutine transport_bin(wf, g, m)
   integer, intent(in) :: m
   integer :: i, j, la, lb
   real :: qa, qb, fin, fbc, rout, ea
-  real(real64) :: rin_bc, rout_bc, rout_abs
+  real(real64) :: rin_bc, rout_bc, rout_abs, rout_rfl
 
   la = wf%la(m)
   lb = wf%lb(m)
   qa = wf%qa(m)
   qb = wf%qb(m)
-  !$omp parallel do schedule(dynamic) private(i, j, fin, fbc, rout, ea, rin_bc, rout_bc, rout_abs) &
+  !$omp parallel do schedule(dynamic) private(i, j, fin, fbc, rout, ea, rin_bc, rout_bc, rout_abs, rout_rfl) &
   !$omp   default(none) shared(dcp, g, wf, m, qa, la, qb, lb)
   do j = dcp%js, dcp%je
     rin_bc = 0.0_real64
     rout_bc = 0.0_real64
     rout_abs = 0.0_real64
+    rout_rfl = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)
       if (wf%wcell(i,j) == 0) then
         wf%ae1(i,j,m) = 0.0
@@ -1297,15 +1408,17 @@ subroutine transport_bin(wf, g, m)
       rout = wf%cg(i,j) * (qa + qb)
       wf%ae1(i,j,m) = ea + wf%dtl(i,j) * (fin + fbc - rout * ea)
       rin_bc = rin_bc + real(fbc, real64)
-      ! 自セルの流出先の分類(格子の外 = 境界流出、非波浪セル・閉じた対角 = 吸収)
+      ! 自セルの流出先の分類(格子の外 = 境界流出(反射の辺だけをまたぐなら反射)、
+      ! 非波浪セル・閉じた対角 = 吸収)
       if (ea > 0.0) then
-        if (qa > 0.0) call classify(i, j, la, wf%cg(i,j) * qa * ea, rout_bc, rout_abs)
-        if (qb > 0.0) call classify(i, j, lb, wf%cg(i,j) * qb * ea, rout_bc, rout_abs)
+        if (qa > 0.0) call classify(i, j, la, wf%cg(i,j) * qa * ea, rout_bc, rout_abs, rout_rfl)
+        if (qb > 0.0) call classify(i, j, lb, wf%cg(i,j) * qb * ea, rout_bc, rout_abs, rout_rfl)
       end if
     end do
     wf%rrate(j, l_in) = wf%rrate(j, l_in) + rin_bc * (g%dx * g%dy * wf%dth)
     wf%rrate(j, l_out) = wf%rrate(j, l_out) + rout_bc * (g%dx * g%dy * wf%dth)
     wf%rrate(j, l_abs) = wf%rrate(j, l_abs) + rout_abs * (g%dx * g%dy * wf%dth)
+    if (wf%refl) wf%rrfl(j) = wf%rrfl(j) + rout_rfl * (g%dx * g%dy * wf%dth)
   end do
   !$omp end parallel do
 
@@ -1316,19 +1429,27 @@ contains
     integer, intent(in) :: i, j, l
     real, intent(in) :: q
     real, intent(inout) :: fin, fbc
-    integer :: id, jd, ic, jc
+    integer :: id, jd, ic, jc, t, mm, lm
+    real :: qm
     id = i - ldi(l)
     jd = j - ldj(l)
     if (id < 1 .or. id > g%nx .or. jd < 1 .or. jd > g%ny) then
-      ! 仮想の送り手(格子の外)。群速度・値は境界の内側のセル(座標を格子に寄せる)
+      ! 仮想の送り手(格子の外)。群速度・値は境界の内側のセル(座標を格子に寄せる)。
+      ! 反射の辺をまたぐなら、内側のセル(= 像)が鏡映のビン mm を鏡映の方向 lm へ出す
+      ! 率と値(流出の分類と同じ式なので出た分がそのまま戻る。§90.27)
       ic = min(max(id, 1), g%nx)
       jc = min(max(jd, 1), g%ny)
       if (wcell_in(wf, g, ic, jc) == 0) return
-      select case (vside_type(wf, g, id, jd))
+      call vside_resolve(wf, g, id, jd, m, l, t, mm, lm)
+      qm = q
+      if (mm /= m .or. lm /= l) qm = bin_rate(wf, mm, lm)
+      select case (t)
         case (1)
-          fbc = fbc + wf%cg(ic,jc) * q * wf%ebc(m)
+          fbc = fbc + wf%cg(ic,jc) * qm * wf%ebc(mm)
         case (2)
-          fbc = fbc + wf%cg(ic,jc) * q * wf%ae(ic,jc,m)
+          fbc = fbc + wf%cg(ic,jc) * qm * wf%ae(ic,jc,mm)
+        case (3)
+          fin = fin + wf%cg(ic,jc) * qm * wf%ae(ic,jc,mm)   ! 反射: 内部の受け渡し(境界流入に数えない)
         case default
           continue
       end select
@@ -1342,15 +1463,22 @@ contains
   end subroutine
 
   ! 送り手 (i, j) から格子方向 l への流出 f(率)の行き先を台帳に分類する
-  subroutine classify(i, j, l, f, rbc, rabs)
+  subroutine classify(i, j, l, f, rbc, rabs, rrf)
     integer, intent(in) :: i, j, l
     real, intent(in) :: f
-    real(real64), intent(inout) :: rbc, rabs
+    real(real64), intent(inout) :: rbc, rabs, rrf
     integer :: it, jt
     it = i + ldi(l)
     jt = j + ldj(l)
     if (it < 1 .or. it > g%nx .or. jt < 1 .or. jt > g%ny) then
-      rbc = rbc + real(f, real64)
+      select case (vout_kind(wf, g, it, jt))
+        case (1)
+          rrf = rrf + real(f, real64)
+        case (2)
+          rabs = rabs + real(f, real64)
+        case default
+          rbc = rbc + real(f, real64)
+      end select
     else if (wcell_in(wf, g, it, jt) == 0) then
       rabs = rabs + real(f, real64)
     else if (mod(l, 2) == 1) then
@@ -1361,9 +1489,91 @@ contains
 end subroutine
 
 !----------------------------------------------------------------------
+! 格子の外の仮想の送り手 (id, jd) の扱い(波とローラーの輸送が共有。§90.27)。
+!   t: 0 送らない(吸収)/ 1 入射 / 2 側方 Neumann / 3 反射(像からの内部の受け渡し)
+!   mm, lm: 値・率に使うビンと格子方向(受け手のビン m・格子方向 l を、またいだ反射の辺で
+!   鏡映したもの。反射の辺をまたがなければ m, l のまま)
+!   反射の辺(wf_bc_side = 3)の外の送り手は、その辺で鏡映した像: 像のセルは境界の内側の
+!   セル clamp(id, jd) と同じ(格子方向は隣どうしだけなので)。またぐ辺がすべて反射なら t = 3。
+!   反射の辺と別の型の辺の角は、反射の辺で折り返したあとの残りの辺の型を、鏡映のビンで使う
+!   (入射の辺との角の外は、反射の辺の外の鏡像の海の入射の辺の外 = 鏡映した入射のスペクトル)。
+!   反射の辺をまたがない送り手は vside_type(今までと同じ)
+!----------------------------------------------------------------------
+pure subroutine vside_resolve(wf, g, id, jd, m, l, t, mm, lm)
+  type(t_wavefield), intent(in) :: wf
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: id, jd, m, l
+  integer, intent(out) :: t, mm, lm
+  integer :: tx, ty
+  mm = m
+  lm = l
+  if (.not. wf%refl) then
+    t = vside_type(wf, g, id, jd)
+    return
+  end if
+  tx = -1
+  ty = -1
+  if (id < 1) tx = wf%bcside(1)
+  if (id > g%nx) tx = wf%bcside(2)
+  if (jd < 1) ty = wf%bcside(3)
+  if (jd > g%ny) ty = wf%bcside(4)
+  if (tx /= 3 .and. ty /= 3) then
+    t = vside_type(wf, g, id, jd)
+    return
+  end if
+  if (tx == 3) then
+    mm = mirror_bin_ew(wf%nth, mm)
+    lm = mirror_link(lm, 2)
+    tx = -1
+  end if
+  if (ty == 3) then
+    mm = mirror_bin_ns(wf%nth, mm)
+    lm = mirror_link(lm, 1)
+    ty = -1
+  end if
+  t = max(tx, ty)          ! 折り返したあとに残る辺の型(残らなければ -1)
+  if (t < 0) t = 3
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 格子の外の行き先 (it, jt) への流出の分類(§90.27): 0 境界流出 / 1 反射(またぐ辺がすべて
+! 反射で、像の受け手 = clamp(it, jt) が波浪セル)/ 2 吸収(像の受け手が非波浪セル。全体の
+! 領域で解いたときと同じ)。反射の辺がなければ 0
+!----------------------------------------------------------------------
+pure function vout_kind(wf, g, it, jt) result(k)
+  type(t_wavefield), intent(in) :: wf
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: it, jt
+  integer :: k
+  k = 0
+  if (.not. wf%refl) return
+  if (it < 1 .and. wf%bcside(1) /= 3) return
+  if (it > g%nx .and. wf%bcside(2) /= 3) return
+  if (jt < 1 .and. wf%bcside(3) /= 3) return
+  if (jt > g%ny .and. wf%bcside(4) /= 3) return
+  if (wcell_in(wf, g, min(max(it, 1), g%nx), min(max(jt, 1), g%ny)) == 0) then
+    k = 2
+  else
+    k = 1
+  end if
+end function
+
+
+! ビン m が格子方向 l へ出る群速度あたりの率(流れなし。§90.27 の反射の像が使う)
+pure function bin_rate(wf, m, l) result(q)
+  type(t_wavefield), intent(in) :: wf
+  integer, intent(in) :: m, l
+  real :: q
+  q = 0.0
+  if (wf%la(m) == l) q = q + wf%qa(m)
+  if (wf%lb(m) == l) q = q + wf%qb(m)
+end function
+
+!----------------------------------------------------------------------
 ! 格子の外の仮想の送り手の辺の型(波とローラーの輸送が共有)。角(x・y とも外)は
 ! 入射 > 側方 Neumann > 吸収 の優先で決める(入射辺の角の外は沖の波の領域とみなす =
-! 直線海岸で岸沿いに一様な解を崩さない。§90.2)
+! 直線海岸で岸沿いに一様な解を崩さない。§90.2)。反射の辺は vside_resolve が先に扱う
 !----------------------------------------------------------------------
 pure function vside_type(wf, g, id, jd) result(t)
   type(t_wavefield), intent(in) :: wf
@@ -1612,30 +1822,44 @@ contains
     df = wf%cfric * rho * wf%fw * uorb**3
   end function
 
-  ! 水深の勾配(x 東、y 北)。両隣が波浪セルなら中央差分、片方なら片側差分
+  ! 水深の勾配(x 東、y 北)。両隣が波浪セルなら中央差分、片方なら片側差分。反射の辺の外は
+  ! 鏡像(自分と同じ水深の波浪セル)とみなす(§90.27)
   subroutine depth_grad(ii, jj, gx, gy)
     integer, intent(in) :: ii, jj
     real, intent(out) :: gx, gy
     logical :: e_, w_, n_, s_
+    real :: ve, vw, vn, vs
     e_ = wc(ii + 1, jj)
     w_ = wc(ii - 1, jj)
     n_ = wc(ii, jj - 1)
     s_ = wc(ii, jj + 1)
+    ve = 0.0
+    vw = 0.0
+    vn = 0.0
+    vs = 0.0
+    if (e_) ve = s%h(ii+1,jj)
+    if (w_) vw = s%h(ii-1,jj)
+    if (n_) vn = s%h(ii,jj-1)
+    if (s_) vs = s%h(ii,jj+1)
+    if (wf%refl) then
+      call refl_ghost_x(wf, g, ii, s%h(ii,jj), e_, w_, ve, vw)
+      call refl_ghost_y(wf, g, jj, s%h(ii,jj), n_, s_, vn, vs)
+    end if
     gx = 0.0
     gy = 0.0
     if (e_ .and. w_) then
-      gx = (s%h(ii+1,jj) - s%h(ii-1,jj)) / (2.0 * g%dx)
+      gx = (ve - vw) / (2.0 * g%dx)
     else if (e_) then
-      gx = (s%h(ii+1,jj) - s%h(ii,jj)) / g%dx
+      gx = (ve - s%h(ii,jj)) / g%dx
     else if (w_) then
-      gx = (s%h(ii,jj) - s%h(ii-1,jj)) / g%dx
+      gx = (s%h(ii,jj) - vw) / g%dx
     end if
     if (n_ .and. s_) then
-      gy = (s%h(ii,jj-1) - s%h(ii,jj+1)) / (2.0 * g%dy)
+      gy = (vn - vs) / (2.0 * g%dy)
     else if (n_) then
-      gy = (s%h(ii,jj-1) - s%h(ii,jj)) / g%dy
+      gy = (vn - s%h(ii,jj)) / g%dy
     else if (s_) then
-      gy = (s%h(ii,jj) - s%h(ii,jj+1)) / g%dy
+      gy = (s%h(ii,jj) - vs) / g%dy
     end if
   end subroutine
 
@@ -2073,6 +2297,7 @@ end subroutine
 !   (D_b = 砕波の散逸 + 上限で除いた分。ê_r は平均波向)。輸送は波と同じ 2 リンク分解の
 !   風上(受け手で集める)、散逸は半陰的。dtg > 0 なら全セル同じ Δt、そうでなければ
 !   局所の Δτ = 1/(c(q_a + q_b))。仮想の送り手は側方 Neumann なら内側のセルの値、
+!   反射の辺なら像(内側のセルが鏡映の格子方向で辺へ出す分をそのまま戻す。§90.27)、
 !   入射・吸収の辺からは入らない。res は帯の最大の変化 / eref
 !----------------------------------------------------------------------
 subroutine roller_iterate(wf, p, g, dtg, eref, res)
@@ -2081,12 +2306,12 @@ subroutine roller_iterate(wf, p, g, dtg, eref, res)
   type(t_geoinfo), intent(in) :: g
   real, intent(in) :: dtg, eref
   real, intent(out) :: res
-  integer :: i, j, l, id, jd, ic, jc
+  integer :: i, j, l, id, jd, ic, jc, t, mm, lm
   real :: fin, rout, dt, eo, en
 
   res = 0.0
-  !$omp parallel do schedule(dynamic) private(i, j, l, id, jd, ic, jc, fin, rout, dt, eo, en) reduction(max:res) &
-  !$omp   default(none) shared(dcp, g, wf, dtg, p, eref)
+  !$omp parallel do schedule(dynamic) private(i, j, l, id, jd, ic, jc, t, mm, lm, fin, rout, dt, eo, en) &
+  !$omp   reduction(max:res) default(none) shared(dcp, g, wf, dtg, p, eref)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       wf%er1(i,j) = 0.0
@@ -2099,9 +2324,11 @@ subroutine roller_iterate(wf, p, g, dtg, eref, res)
           ic = min(max(id, 1), g%nx)
           jc = min(max(jd, 1), g%ny)
           if (wcell_in(wf, g, ic, jc) == 0) cycle
-          if (vside_type(wf, g, id, jd) /= 2) cycle
-          if (wf%lar(ic,jc) == l) fin = fin + wf%cph(ic,jc) * wf%qar(ic,jc) * wf%er(ic,jc)
-          if (wf%lbr(ic,jc) == l) fin = fin + wf%cph(ic,jc) * wf%qbr(ic,jc) * wf%er(ic,jc)
+          ! ローラーはビンを持たないので格子方向だけを鏡映する(ビンの引数は使わない)
+          call vside_resolve(wf, g, id, jd, 1, l, t, mm, lm)
+          if (t /= 2 .and. t /= 3) cycle
+          if (wf%lar(ic,jc) == lm) fin = fin + wf%cph(ic,jc) * wf%qar(ic,jc) * wf%er(ic,jc)
+          if (wf%lbr(ic,jc) == lm) fin = fin + wf%cph(ic,jc) * wf%qbr(ic,jc) * wf%er(ic,jc)
           cycle
         end if
         if (wcell_in(wf, g, id, jd) == 0) cycle
@@ -2270,9 +2497,10 @@ subroutine flow_coupling(wf, p, g, s)
         s%wvvs(i,j) = 0.0
       end if
       if (wf%cph(i,j) <= 0.0) cycle
-      ! F_x = −(∂S_xx/∂x + ∂S_xy/∂y)、F_y = −(∂S_xy/∂x + ∂S_yy/∂y)(y 北)
-      s%wvfx(i,j) = -(ddx(sxx, i, j) + ddy(sxy, i, j))
-      fyn = -(ddx(sxy, i, j) + ddy(syy, i, j))
+      ! F_x = −(∂S_xx/∂x + ∂S_xy/∂y)、F_y = −(∂S_xy/∂x + ∂S_yy/∂y)(y 北)。最後の引数は反射の
+      ! 辺の外の鏡像の符号(S_xx・S_yy は対称、S_xy はどちらの辺でも反対称。§90.27)
+      s%wvfx(i,j) = -(ddx(sxx, i, j, 1.0) + ddy(sxy, i, j, -1.0))
+      fyn = -(ddx(sxy, i, j, -1.0) + ddy(syy, i, j, 1.0))
       s%wvfy(i,j) = -fyn                           ! 流速と同じ向き(y = 南)へ
       if (wf%flow >= 2) then
         mx = 0.0
@@ -2307,42 +2535,97 @@ subroutine flow_coupling(wf, p, g, s)
 
 contains
 
-  ! ∂a/∂x(x 東)。両隣が波浪セルなら中央差分、片方なら片側差分、なければ 0
-  function ddx(a, ii, jj) result(d)
+  ! ∂a/∂x(x 東)。両隣が波浪セルなら中央差分、片方なら片側差分、なければ 0。反射の辺の外は
+  ! 鏡像の値 par × a(ii, jj) を持つ隣とみなす(§90.27)
+  function ddx(a, ii, jj, par) result(d)
     real, intent(in) :: a(dcp%ish:, j1:)
     integer, intent(in) :: ii, jj
+    real, intent(in) :: par
     real :: d
     logical :: e_, w_
+    real :: ve, vw
     e_ = wcell_in(wf, g, ii + 1, jj) == 1 .and. wf%cph(min(ii + 1, dcp%ieh), jj) > 0.0
     w_ = wcell_in(wf, g, ii - 1, jj) == 1 .and. wf%cph(max(ii - 1, dcp%ish), jj) > 0.0
+    ve = 0.0
+    vw = 0.0
+    if (e_) ve = a(ii+1,jj)
+    if (w_) vw = a(ii-1,jj)
+    if (wf%refl) call refl_ghost_x(wf, g, ii, par * a(ii,jj), e_, w_, ve, vw)
     d = 0.0
     if (e_ .and. w_) then
-      d = (a(ii+1,jj) - a(ii-1,jj)) / (2.0 * g%dx)
+      d = (ve - vw) / (2.0 * g%dx)
     else if (e_) then
-      d = (a(ii+1,jj) - a(ii,jj)) / g%dx
+      d = (ve - a(ii,jj)) / g%dx
     else if (w_) then
-      d = (a(ii,jj) - a(ii-1,jj)) / g%dx
+      d = (a(ii,jj) - vw) / g%dx
     end if
   end function
 
-  ! ∂a/∂y(y 北 = j の負の向き)
-  function ddy(a, ii, jj) result(d)
+  ! ∂a/∂y(y 北 = j の負の向き。反射の辺の外の扱いは ddx と同じ)
+  function ddy(a, ii, jj, par) result(d)
     real, intent(in) :: a(dcp%ish:, j1:)
     integer, intent(in) :: ii, jj
+    real, intent(in) :: par
     real :: d
     logical :: n_, s_
+    real :: vn, vs
     n_ = wcell_in(wf, g, ii, jj - 1) == 1 .and. wf%cph(ii, max(jj - 1, j1)) > 0.0
     s_ = wcell_in(wf, g, ii, jj + 1) == 1 .and. wf%cph(ii, min(jj + 1, j2)) > 0.0
+    vn = 0.0
+    vs = 0.0
+    if (n_) vn = a(ii,jj-1)
+    if (s_) vs = a(ii,jj+1)
+    if (wf%refl) call refl_ghost_y(wf, g, jj, par * a(ii,jj), n_, s_, vn, vs)
     d = 0.0
     if (n_ .and. s_) then
-      d = (a(ii,jj-1) - a(ii,jj+1)) / (2.0 * g%dy)
+      d = (vn - vs) / (2.0 * g%dy)
     else if (n_) then
-      d = (a(ii,jj-1) - a(ii,jj)) / g%dy
+      d = (vn - a(ii,jj)) / g%dy
     else if (s_) then
-      d = (a(ii,jj) - a(ii,jj+1)) / g%dy
+      d = (a(ii,jj) - vs) / g%dy
     end if
   end function
 
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 勾配の差分の、反射の辺の外の隣(§90.27): 辺のセルの外の隣を、鏡像の値 v を持つ波浪セルと
+! みなす(v は自分の値の ±。辺で対称な量は +、反対称な量は −)。全体の領域で解いたときの
+! 鏡像の隣と同じ値なので、対称の線を反射の辺にした半分の領域が全体と同じ差分になる
+!----------------------------------------------------------------------
+pure subroutine refl_ghost_x(wf, g, ii, v, e_, w_, ve, vw)
+  type(t_wavefield), intent(in) :: wf
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: ii
+  real, intent(in) :: v
+  logical, intent(inout) :: e_, w_
+  real, intent(inout) :: ve, vw
+  if (ii == 1 .and. wf%bcside(1) == 3) then
+    w_ = .true.
+    vw = v
+  end if
+  if (ii == g%nx .and. wf%bcside(2) == 3) then
+    e_ = .true.
+    ve = v
+  end if
+end subroutine
+
+pure subroutine refl_ghost_y(wf, g, jj, v, n_, s_, vn, vs)
+  type(t_wavefield), intent(in) :: wf
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: jj
+  real, intent(in) :: v
+  logical, intent(inout) :: n_, s_
+  real, intent(inout) :: vn, vs
+  if (jj == 1 .and. wf%bcside(3) == 3) then
+    n_ = .true.
+    vn = v
+  end if
+  if (jj == g%ny .and. wf%bcside(4) == 3) then
+    s_ = .true.
+    vs = v
+  end if
 end subroutine
 
 !======================================================================
@@ -2455,9 +2738,10 @@ subroutine update_current(wf, p, g, s)
       end do
       if (wf%wcell(i,j) == 0) cycle
       h = s%h(i,j)
-      call grad_cell(wf, g, s%h, i, j, hx, hy)
-      call grad_cell(wf, g, wf%ux, i, j, uxx, uxy)
-      call grad_cell(wf, g, wf%uy, i, j, uyx, uyy)
+      ! 反射の辺の外の鏡像の符号: 水深は対称、流速の辺に直交する成分は反対称(§90.27)
+      call grad_cell(wf, g, s%h, i, j, hx, hy, 1.0, 1.0)
+      call grad_cell(wf, g, wf%ux, i, j, uxx, uxy, -1.0, 1.0)
+      call grad_cell(wf, g, wf%uy, i, j, uyx, uyy, 1.0, -1.0)
       do m = 1, wf%nth
         if (wf%sgb(i,j,m) <= 0.0) cycle
         kh = wf%kb(i,j,m) * h
@@ -2523,34 +2807,49 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! セル (i, j) の勾配(x 東・y 北)。両隣が波浪セルなら中央差分、片方なら片側差分、
-! なければ 0(cell_row の depth_grad と同じ規則。帯±1 行の範囲の波浪セルだけ読む)
+! なければ 0(cell_row の depth_grad と同じ規則。帯±1 行の範囲の波浪セルだけ読む)。
+! 反射の辺の外は鏡像の値(符号 pew・pns × a(i, j))を持つ隣とみなす(§90.27)
 !----------------------------------------------------------------------
-pure subroutine grad_cell(wf, g, a, i, j, gx, gy)
+pure subroutine grad_cell(wf, g, a, i, j, gx, gy, pew, pns)
   type(t_wavefield), intent(in) :: wf
   type(t_geoinfo), intent(in) :: g
   real, intent(in) :: a(dcp%ish:, dcp%jsh:)
   integer, intent(in) :: i, j
   real, intent(out) :: gx, gy
+  real, intent(in) :: pew, pns       ! 反射の辺の外の鏡像の符号(E・W の辺、N・S の辺。§90.27)
   logical :: e_, w_, n_, s_
+  real :: ve, vw, vn, vs
   e_ = wcl(i + 1, j)
   w_ = wcl(i - 1, j)
   n_ = wcl(i, j - 1)
   s_ = wcl(i, j + 1)
+  ve = 0.0
+  vw = 0.0
+  vn = 0.0
+  vs = 0.0
+  if (e_) ve = a(i+1,j)
+  if (w_) vw = a(i-1,j)
+  if (n_) vn = a(i,j-1)
+  if (s_) vs = a(i,j+1)
+  if (wf%refl) then
+    call refl_ghost_x(wf, g, i, pew * a(i,j), e_, w_, ve, vw)
+    call refl_ghost_y(wf, g, j, pns * a(i,j), n_, s_, vn, vs)
+  end if
   gx = 0.0
   gy = 0.0
   if (e_ .and. w_) then
-    gx = (a(i+1,j) - a(i-1,j)) / (2.0 * g%dx)
+    gx = (ve - vw) / (2.0 * g%dx)
   else if (e_) then
-    gx = (a(i+1,j) - a(i,j)) / g%dx
+    gx = (ve - a(i,j)) / g%dx
   else if (w_) then
-    gx = (a(i,j) - a(i-1,j)) / g%dx
+    gx = (a(i,j) - vw) / g%dx
   end if
   if (n_ .and. s_) then
-    gy = (a(i,j-1) - a(i,j+1)) / (2.0 * g%dy)
+    gy = (vn - vs) / (2.0 * g%dy)
   else if (n_) then
-    gy = (a(i,j-1) - a(i,j)) / g%dy
+    gy = (vn - a(i,j)) / g%dy
   else if (s_) then
-    gy = (a(i,j) - a(i,j+1)) / g%dy
+    gy = (a(i,j) - vs) / g%dy
   end if
 
 contains
@@ -2598,6 +2897,7 @@ subroutine iterate_cur(wf, p, g, s, dtg, href, res)
 
   wf%rrate(:,:) = 0.0_real64
   wf%rblk(:) = 0.0_real64
+  if (wf%refl) wf%rrfl(:) = 0.0_real64
 
   do m = 1, wf%nth
     call transport_bin_cur(wf, g, m)
@@ -2642,16 +2942,18 @@ subroutine transport_bin_cur(wf, g, m)
   integer, intent(in) :: m
   integer :: i, j, l
   real :: fin, fbc, rout, na, sg, fac
-  real(real64) :: rin_bc, rout_bc, rout_abs, rb
+  real(real64) :: rin_bc, rout_bc, rout_abs, rb, rout_rfl
 
   fac = g%dx * g%dy * wf%dth * wf%om
-  !$omp parallel do schedule(dynamic) private(i, j, l, fin, fbc, rout, na, sg, rin_bc, rout_bc, rout_abs, rb) &
+  !$omp parallel do schedule(dynamic) &
+  !$omp   private(i, j, l, fin, fbc, rout, na, sg, rin_bc, rout_bc, rout_abs, rb, rout_rfl) &
   !$omp   default(none) shared(dcp, g, wf, m, fac)
   do j = dcp%js, dcp%je
     rin_bc = 0.0_real64
     rout_bc = 0.0_real64
     rout_abs = 0.0_real64
     rb = 0.0_real64
+    rout_rfl = 0.0_real64
     do i = g%wx(1,j), g%wx(2,j)
       if (wf%wcell(i,j) == 0) then
         wf%ae1(i,j,m) = 0.0
@@ -2675,14 +2977,17 @@ subroutine transport_bin_cur(wf, g, m)
       rout = wf%qab(i,j,m) + wf%qbb(i,j,m)
       wf%ae1(i,j,m) = na + wf%dtl(i,j) * (fin + fbc - rout * na)
       if (na > 0.0) then
-        if (wf%qab(i,j,m) > 0.0) call classify(i, j, int(wf%lab(i,j,m)), wf%qab(i,j,m) * na, rout_bc, rout_abs)
-        if (wf%qbb(i,j,m) > 0.0) call classify(i, j, int(wf%lbb(i,j,m)), wf%qbb(i,j,m) * na, rout_bc, rout_abs)
+        if (wf%qab(i,j,m) > 0.0) call classify(i, j, int(wf%lab(i,j,m)), wf%qab(i,j,m) * na, rout_bc, rout_abs, &
+                                               rout_rfl)
+        if (wf%qbb(i,j,m) > 0.0) call classify(i, j, int(wf%lbb(i,j,m)), wf%qbb(i,j,m) * na, rout_bc, rout_abs, &
+                                               rout_rfl)
       end if
     end do
     wf%rrate(j, l_in) = wf%rrate(j, l_in) + rin_bc * fac
     wf%rrate(j, l_out) = wf%rrate(j, l_out) + rout_bc * fac
     wf%rrate(j, l_abs) = wf%rrate(j, l_abs) + rout_abs * fac
     wf%rblk(j) = wf%rblk(j) + rb * fac
+    if (wf%refl) wf%rrfl(j) = wf%rrfl(j) + rout_rfl * fac
   end do
   !$omp end parallel do
 
@@ -2692,22 +2997,27 @@ contains
   subroutine gather_cur(i, j, l, fin, fbc)
     integer, intent(in) :: i, j, l
     real, intent(inout) :: fin, fbc
-    integer :: id, jd, ic, jc
+    integer :: id, jd, ic, jc, t, mm, lm
     real :: q
     id = i - ldi(l)
     jd = j - ldj(l)
     if (id < 1 .or. id > g%nx .or. jd < 1 .or. jd > g%ny) then
+      ! 仮想の送り手。反射の辺をまたぐなら、内側のセル(= 像)が鏡映のビン mm を鏡映の方向
+      ! lm へ出す率と作用量(分解はセルとビンごとなので像の分解をそのまま使う。§90.27)
       ic = min(max(id, 1), g%nx)
       jc = min(max(jd, 1), g%ny)
       if (wcell_in(wf, g, ic, jc) == 0) return
-      if (wf%sgb(ic,jc,m) <= 0.0) return
-      q = rate_to(ic, jc, l)
+      call vside_resolve(wf, g, id, jd, m, l, t, mm, lm)
+      if (wf%sgb(ic,jc,mm) <= 0.0) return
+      q = rate_to(ic, jc, mm, lm)
       if (q <= 0.0) return
-      select case (vside_type(wf, g, id, jd))
+      select case (t)
         case (1)
-          fbc = fbc + q * wf%ebc(m) / wf%sgb(ic,jc,m)
+          fbc = fbc + q * wf%ebc(mm) / wf%sgb(ic,jc,mm)
         case (2)
-          fbc = fbc + q * wf%ae(ic,jc,m)
+          fbc = fbc + q * wf%ae(ic,jc,mm)
+        case (3)
+          fin = fin + q * wf%ae(ic,jc,mm)      ! 反射: 内部の受け渡し(境界流入に数えない)
         case default
           continue
       end select
@@ -2715,7 +3025,7 @@ contains
     end if
     if (wcell_in(wf, g, id, jd) == 0) return
     if (wf%sgb(id,jd,m) <= 0.0) return
-    q = rate_to(id, jd, l)
+    q = rate_to(id, jd, m, l)
     if (q <= 0.0) return
     if (mod(l, 2) == 1) then
       if (diag_closed(wf, g, id, jd, i, j)) return
@@ -2723,25 +3033,32 @@ contains
     fin = fin + q * wf%ae(id,jd,m)
   end subroutine
 
-  ! 送り手 (ii, jj) からビン m で格子方向 l へ流れ出る率
-  pure function rate_to(ii, jj, l) result(q)
-    integer, intent(in) :: ii, jj, l
+  ! 送り手 (ii, jj) からビン mb で格子方向 l へ流れ出る率
+  pure function rate_to(ii, jj, mb, l) result(q)
+    integer, intent(in) :: ii, jj, mb, l
     real :: q
     q = 0.0
-    if (int(wf%lab(ii,jj,m)) == l) q = q + wf%qab(ii,jj,m)
-    if (int(wf%lbb(ii,jj,m)) == l) q = q + wf%qbb(ii,jj,m)
+    if (int(wf%lab(ii,jj,mb)) == l) q = q + wf%qab(ii,jj,mb)
+    if (int(wf%lbb(ii,jj,mb)) == l) q = q + wf%qbb(ii,jj,mb)
   end function
 
   ! 送り手 (i, j) から格子方向 l への流出 f(率)の行き先を台帳に分類する(transport_bin と同じ)
-  subroutine classify(i, j, l, f, rbc, rabs)
+  subroutine classify(i, j, l, f, rbc, rabs, rrf)
     integer, intent(in) :: i, j, l
     real, intent(in) :: f
-    real(real64), intent(inout) :: rbc, rabs
+    real(real64), intent(inout) :: rbc, rabs, rrf
     integer :: it, jt
     it = i + ldi(l)
     jt = j + ldj(l)
     if (it < 1 .or. it > g%nx .or. jt < 1 .or. jt > g%ny) then
-      rbc = rbc + real(f, real64)
+      select case (vout_kind(wf, g, it, jt))
+        case (1)
+          rrf = rrf + real(f, real64)
+        case (2)
+          rabs = rabs + real(f, real64)
+        case default
+          rbc = rbc + real(f, real64)
+      end select
     else if (wcell_in(wf, g, it, jt) == 0) then
       rabs = rabs + real(f, real64)
     else if (mod(l, 2) == 1) then
@@ -2998,6 +3315,7 @@ subroutine step_unsteady_cur(wf, p, g, s)
     wf%rcum(:, l_dry) = wf%rcum(:, l_dry) + wf%rrate(:, l_dry)
     wf%rcum(:, l_neg) = wf%rcum(:, l_neg) + wf%rrate(:, l_neg) * real(dts, real64)
     wf%rcblk(:) = wf%rcblk(:) + wf%rblk(:) * real(dts, real64)
+    if (wf%refl) wf%rcrfl(:) = wf%rcrfl(:) + wf%rrfl(:) * real(dts, real64)
   end do
 end subroutine
 
@@ -3256,8 +3574,9 @@ subroutine flow_coupling_cur(wf, p, g, s)
         s%wvvs(i,j) = 0.0
       end if
       if (wf%cph(i,j) <= 0.0) cycle
-      s%wvfx(i,j) = -(ddx(sxx, i, j) + ddy(sxy, i, j))
-      fyn = -(ddx(sxy, i, j) + ddy(syy, i, j))
+      ! 最後の引数は反射の辺の外の鏡像の符号(flow_coupling と同じ。§90.27)
+      s%wvfx(i,j) = -(ddx(sxx, i, j, 1.0) + ddy(sxy, i, j, -1.0))
+      fyn = -(ddx(sxy, i, j, -1.0) + ddy(syy, i, j, 1.0))
       s%wvfy(i,j) = -fyn                           ! 流速と同じ向き(y = 南)へ
       if (wf%flow >= 2) then
         mx = 0.0
@@ -3294,38 +3613,52 @@ subroutine flow_coupling_cur(wf, p, g, s)
 contains
 
   ! ∂a/∂x(x 東。flow_coupling の ddx と同じ)
-  function ddx(a, ii, jj) result(d)
+  function ddx(a, ii, jj, par) result(d)
     real, intent(in) :: a(dcp%ish:, j1:)
     integer, intent(in) :: ii, jj
+    real, intent(in) :: par
     real :: d
     logical :: e_, w_
+    real :: ve, vw
     e_ = wcell_in(wf, g, ii + 1, jj) == 1 .and. wf%cph(min(ii + 1, dcp%ieh), jj) > 0.0
     w_ = wcell_in(wf, g, ii - 1, jj) == 1 .and. wf%cph(max(ii - 1, dcp%ish), jj) > 0.0
+    ve = 0.0
+    vw = 0.0
+    if (e_) ve = a(ii+1,jj)
+    if (w_) vw = a(ii-1,jj)
+    if (wf%refl) call refl_ghost_x(wf, g, ii, par * a(ii,jj), e_, w_, ve, vw)
     d = 0.0
     if (e_ .and. w_) then
-      d = (a(ii+1,jj) - a(ii-1,jj)) / (2.0 * g%dx)
+      d = (ve - vw) / (2.0 * g%dx)
     else if (e_) then
-      d = (a(ii+1,jj) - a(ii,jj)) / g%dx
+      d = (ve - a(ii,jj)) / g%dx
     else if (w_) then
-      d = (a(ii,jj) - a(ii-1,jj)) / g%dx
+      d = (a(ii,jj) - vw) / g%dx
     end if
   end function
 
   ! ∂a/∂y(y 北 = j の負の向き。flow_coupling の ddy と同じ)
-  function ddy(a, ii, jj) result(d)
+  function ddy(a, ii, jj, par) result(d)
     real, intent(in) :: a(dcp%ish:, j1:)
     integer, intent(in) :: ii, jj
+    real, intent(in) :: par
     real :: d
     logical :: n_, s_
+    real :: vn, vs
     n_ = wcell_in(wf, g, ii, jj - 1) == 1 .and. wf%cph(ii, max(jj - 1, j1)) > 0.0
     s_ = wcell_in(wf, g, ii, jj + 1) == 1 .and. wf%cph(ii, min(jj + 1, j2)) > 0.0
+    vn = 0.0
+    vs = 0.0
+    if (n_) vn = a(ii,jj-1)
+    if (s_) vs = a(ii,jj+1)
+    if (wf%refl) call refl_ghost_y(wf, g, jj, par * a(ii,jj), n_, s_, vn, vs)
     d = 0.0
     if (n_ .and. s_) then
-      d = (a(ii,jj-1) - a(ii,jj+1)) / (2.0 * g%dy)
+      d = (vn - vs) / (2.0 * g%dy)
     else if (n_) then
-      d = (a(ii,jj-1) - a(ii,jj)) / g%dy
+      d = (vn - a(ii,jj)) / g%dy
     else if (s_) then
-      d = (a(ii,jj) - a(ii,jj+1)) / g%dy
+      d = (a(ii,jj) - vs) / g%dy
     end if
   end function
 
@@ -3365,6 +3698,7 @@ subroutine open_csv(wf, p)
   type(t_wavefield), intent(inout) :: wf
   type(t_sysparam), intent(in) :: p
   logical :: found
+  character(:), allocatable :: hdr
   if (.not. is_root) return
   ! 再開(f_state_restore = 1)は同じ結果ディレクトリの CSV があれば追記する
   ! (無ければ新しく見出しから書く。累積量は保存時から引き継ぐ)
@@ -3376,23 +3710,19 @@ subroutine open_csv(wf, p)
     end if
   end if
   open(newunit=wf%un, file=trim(p%dir_result)//'/wavefield.csv', status='replace')
+  ! 流れありは阻止の列、反射の辺があれば反射の列を末尾に足す(§90.27)
   if (wf%mode == 2) then
-    if (wf%current) then
-      write(wf%un, '(a)') "t_s,it,iter,residual,H_bc,T_bc,dir_bc,in_W,out_W,absorbed_W,breaking_W," // &
-                          "friction_W,limit_W,dry_J,trunc_W,imbalance_W,storage_J,blocked_W"
-    else
-      write(wf%un, '(a)') "t_s,it,iter,residual,H_bc,T_bc,dir_bc,in_W,out_W,absorbed_W,breaking_W," // &
-                          "friction_W,limit_W,dry_J,trunc_W,imbalance_W,storage_J"
-    end if
+    hdr = "t_s,it,iter,residual,H_bc,T_bc,dir_bc,in_W,out_W,absorbed_W,breaking_W," // &
+          "friction_W,limit_W,dry_J,trunc_W,imbalance_W,storage_J"
+    if (wf%current) hdr = hdr // ",blocked_W"
+    if (wf%refl) hdr = hdr // ",reflected_W"
   else
-    if (wf%current) then
-      write(wf%un, '(a)') "t_s,it,nsub,H_bc,T_bc,dir_bc,in_J,out_J,absorbed_J,breaking_J,friction_J," // &
-                          "limit_J,dry_J,trunc_J,storage_J,storage0_J,imbalance_J,blocked_J"
-    else
-      write(wf%un, '(a)') "t_s,it,nsub,H_bc,T_bc,dir_bc,in_J,out_J,absorbed_J,breaking_J,friction_J," // &
-                          "limit_J,dry_J,trunc_J,storage_J,storage0_J,imbalance_J"
-    end if
+    hdr = "t_s,it,nsub,H_bc,T_bc,dir_bc,in_J,out_J,absorbed_J,breaking_J,friction_J," // &
+          "limit_J,dry_J,trunc_J,storage_J,storage0_J,imbalance_J"
+    if (wf%current) hdr = hdr // ",blocked_J"
+    if (wf%refl) hdr = hdr // ",reflected_J"
   end if
+  write(wf%un, '(a)') hdr
 end subroutine
 
 
@@ -3400,7 +3730,8 @@ subroutine write_steady(wf, g, s)
   type(t_wavefield), intent(inout) :: wf
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  real(real64) :: v(nl), st, imb, vb
+  real(real64) :: v(nl), st, imb, vb, vr
+  real(real64), allocatable :: col(:)
   integer :: k
   do k = 1, nl
     call par_sum_rows(wf%rrate(:, k), v(k))
@@ -3413,18 +3744,17 @@ subroutine write_steady(wf, g, s)
   else
     st = storage(wf, g)
   end if
+  ! 反射の辺で折り返した率(内部の受け渡しなので収支の式には入らない。§90.27)
+  vr = 0.0_real64
+  if (wf%refl) call par_sum_rows(wf%rrfl, vr)
   imb = v(l_in) - v(l_out) - v(l_abs) - v(l_brk) - v(l_fric) - v(l_lim) + v(l_neg)
   if (wf%current) imb = imb - vb
   if (is_root .and. wf%un /= 0) then
-    if (wf%current) then
-      write(wf%un, '(f0.2,",",i0,",",i0,",",es12.5,3(",",f0.4),11(",",es15.7))') s%t, s%it, wf%niter, &
-        es_out(wf%res), wf%hbc, wf%tbc, wf%dbc, es_out([v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), &
-        v(l_lim), v(l_dry), v(l_neg), imb, st, vb])
-    else
-      write(wf%un, '(f0.2,",",i0,",",i0,",",es12.5,3(",",f0.4),10(",",es15.7))') s%t, s%it, wf%niter, &
-        es_out(wf%res), wf%hbc, wf%tbc, wf%dbc, es_out([v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), &
-        v(l_lim), v(l_dry), v(l_neg), imb, st])
-    end if
+    col = [v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), v(l_lim), v(l_dry), v(l_neg), imb, st]
+    if (wf%current) col = [col, vb]
+    if (wf%refl) col = [col, vr]
+    write(wf%un, '(f0.2,",",i0,",",i0,",",es12.5,3(",",f0.4),' // itoa(size(col)) // '(",",es15.7))') &
+      s%t, s%it, wf%niter, es_out(wf%res), wf%hbc, wf%tbc, wf%dbc, es_out(col)
     flush(wf%un)
   end if
 end subroutine
@@ -3434,7 +3764,8 @@ subroutine write_unsteady(wf, g, s)
   type(t_wavefield), intent(inout) :: wf
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  real(real64) :: v(nl), st, imb, vb
+  real(real64) :: v(nl), st, imb, vb, vr
+  real(real64), allocatable :: col(:)
   integer :: k
   do k = 1, nl
     call par_sum_rows(wf%rcum(:, k), v(k))
@@ -3448,19 +3779,21 @@ subroutine write_unsteady(wf, g, s)
   else
     st = storage(wf, g)
   end if
+  ! 反射の辺で折り返した累積(収支の式には入らない。§90.27)
+  vr = 0.0_real64
+  if (wf%refl) then
+    call par_sum_rows(wf%rcrfl, vr)
+    vr = vr + wf%cumrfl0
+  end if
   imb = (st - wf%store0) - (v(l_in) - v(l_out) - v(l_abs) - v(l_brk) - v(l_fric) - v(l_lim) &
         - v(l_dry) + v(l_neg))
   if (wf%current) imb = imb + vb
   if (is_root .and. wf%un /= 0) then
-    if (wf%current) then
-      write(wf%un, '(f0.2,",",i0,",",i0,3(",",f0.4),12(",",es15.7))') s%t, s%it, wf%nsub, wf%hbc, &
-        wf%tbc, wf%dbc, es_out([v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), v(l_lim), v(l_dry), &
-        v(l_neg), st, wf%store0, imb, vb])
-    else
-      write(wf%un, '(f0.2,",",i0,",",i0,3(",",f0.4),11(",",es15.7))') s%t, s%it, wf%nsub, wf%hbc, &
-        wf%tbc, wf%dbc, es_out([v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), v(l_lim), v(l_dry), &
-        v(l_neg), st, wf%store0, imb])
-    end if
+    col = [v(l_in), v(l_out), v(l_abs), v(l_brk), v(l_fric), v(l_lim), v(l_dry), v(l_neg), st, wf%store0, imb]
+    if (wf%current) col = [col, vb]
+    if (wf%refl) col = [col, vr]
+    write(wf%un, '(f0.2,",",i0,",",i0,3(",",f0.4),' // itoa(size(col)) // '(",",es15.7))') s%t, s%it, &
+      wf%nsub, wf%hbc, wf%tbc, wf%dbc, es_out(col)
     flush(wf%un)
   end if
 end subroutine
@@ -3471,7 +3804,8 @@ end subroutine
 !   wavefield_info.txt: 形式の版・ビン数・モード・非定常の累積台帳と起点の貯留、
 !     段 W2 の拡張の有無(flow・roller・ndiag。旧ファイルは無く、既定 0 で読む)、
 !     段 W3 の阻止の累積 cumblk と状態の量 state(0: エネルギー E_m、1: 流れありの作用量
-!     N_m。同じく後方互換の拡張)(全ランクが読む)
+!     N_m。同じく後方互換の拡張)、反射の辺の累積 cumrfl(§90.27。同じく後方互換の拡張。
+!     旧ファイルは 0)(全ランクが読む)
 !   wavefield.dat: ビンごとの状態(state。m_restart の RLE。collective)、続けて
 !     ローラー E_r(roller = 1)、診断量 4 面(ndiag = 1: 波高・平均波向・u_rms・砕波散逸)、
 !     外力 2 面(flow >= 1)、Stokes 輸送 2 面(flow = 2)。準定常は更新の間これらを
@@ -3483,9 +3817,9 @@ subroutine save_state(wf, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: un, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb
-  real(real64) :: cum(nl), store0, cumblk
+  real(real64) :: cum(nl), store0, cumblk, cumrfl
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb
+                            visc, turb, cumrfl
 
   do m = 1, nl
     call par_sum_rows(wf%rcum(:, m), cum(m))
@@ -3495,6 +3829,11 @@ subroutine save_state(wf, p, g, s)
   if (wf%current) then
     call par_sum_rows(wf%rcblk, cumblk)
     cumblk = cumblk + wf%cumblk0
+  end if
+  cumrfl = 0.0_real64
+  if (wf%refl) then
+    call par_sum_rows(wf%rcrfl, cumrfl)
+    cumrfl = cumrfl + wf%cumrfl0
   end if
   if (g%initialized) continue  ! 引数未使用の警告を抑制
   version = save_version
@@ -3555,10 +3894,10 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   character(:), allocatable :: fname
   logical :: found
   integer :: un, ios, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, i, j
-  real(real64) :: cum(nl), store0, cumblk
+  real(real64) :: cum(nl), store0, cumblk, cumrfl
   real, allocatable :: tmp(:,:)
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb
+                            visc, turb, cumrfl
 
   fname = trim(p%dir_save)//'/wavefield_info.txt'
   inquire(file=fname, exist=found)
@@ -3574,6 +3913,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   roller = 0
   ndiag = 0
   cumblk = 0.0_real64
+  cumrfl = 0.0_real64
   state = 0
   sed = 0
   sedua = 0
@@ -3601,6 +3941,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
     wf%cum0(:) = cum(:)
     wf%store0 = store0
     wf%cumblk0 = cumblk
+    wf%cumrfl0 = cumrfl
   end if
   fname = trim(p%dir_save)//'/wavefield.dat'
   inquire(file=fname, exist=found)                ! 全ランクが同じ判定をする(collective 安全)

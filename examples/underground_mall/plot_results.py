@@ -604,17 +604,17 @@ def report(cases):
     base = cases["base"]
     rows, frows, cars = evac_rows(base)
     S = ground_series(base)
-    print("== 地上の入口(基本ケース): 最大水深 m、幅 1 m あたりの最大流量 m3/s/m、累積体積 m3、水が来た時刻、0.3 m・0.11 以上の区間(分)")
+    print("== Entrances on the ground (base case): max depth m, max discharge per 1 m width m3/s/m, cumulative volume m3, arrival time, intervals at or above 0.3 m and 0.11 (min)")
     def iv(x):
         return " ".join("%.1f-%.1f" % ab for ab in x) if x else "-"
     for n, t0, ih, iq in rows:
         t, d, q, v = S[n]
         print("  %-3s %.2f  %.3f  %7.0f   %5.1f  0.3m: %-12s 0.11: %s" % (n, d.max(), q.max(), v[-1], t0, iv(ih), iv(iq)))
-    print("== 地下の階(基本ケース): 階段の下に水が来た時刻と、0.3 m 以上の区間(分)")
+    print("== Underground floors (base case): arrival time at the foot of the stairs and intervals at or above 0.3 m (min)")
     for f, t0, ih in frows:
         print("  %-3s %5.1f  %s" % (f, t0, iv(ih)))
     for f, (tt, dm, ntot) in cars.items():
-        print("== %s の区画 %d: 平均水深の最大 %.2f m、0.3 m に達した時刻 %.0f 分、0.6 m は %.0f 分"
+        print("== %s, %d stalls: max of the mean depth %.2f m, reached 0.3 m at %.0f min, 0.6 m at %.0f min"
               % (f, ntot, dm.max(), first_time(tt, dm, CAR[0]), first_time(tt, dm, CAR[1])))
     for c, cs in cases.items():
         if not cs.ok:
@@ -623,17 +623,17 @@ def report(cases):
         st = floor_stats(cs, step=5)
         top = {f: (np.nanmax(st[f][:, 2]) if np.isfinite(st[f][:, 2]).any() else np.nan) for f in ["B1", "B2", "B3", "P1", "P2"]}
         dep = {f: np.nanmax(st[f][:, 1]) for f in ["B1", "B2", "B3", "P1", "P2"]}
-        print("== %-7s 地下の水 %6.0f m3(%s)  最大水深 %s  最高水位−天井 %s" %
+        print("== %-7s water underground %6.0f m3 (%s)  max depth %s  max water level − ceiling %s" %
               (c, tot[-1], " ".join("%s %.0f" % (f, per[f]) for f in ["B1", "B2", "B3", "P1", "P2"]),
                " ".join("%s %.2f" % (f, dep[f]) for f in dep), " ".join("%s %+.2f" % (f, top[f] - GD.CEIL[f]) for f in top)))
         L = cs.ledgers()
-        print("   入口ごとの累積体積 m3: %s" % " ".join("%s %.0f" % (n, L[n][-1, 3]) for n in GD.GROUND))
+        print("   cumulative volume per entrance m3: %s" % " ".join("%s %.0f" % (n, L[n][-1, 3]) for n in GD.GROUND))
         st1 = floor_stats(cs, step=1)
         ceil_t = {f: first_time(st1[f][:, 0], st1[f][:, 2], GD.CEIL[f]) for f in ["B1", "B2", "B3", "P1", "P2"]}
-        print("   天井に届いた時刻(分): %s" % " ".join("%s %s" % (f, "-" if math.isnan(v) else "%.0f" % v) for f, v in ceil_t.items()))
+        print("   time the water reached the ceiling (min): %s" % " ".join("%s %s" % (f, "-" if math.isnan(v) else "%.0f" % v) for f, v in ceil_t.items()))
         r2, f2, cars2 = evac_rows(cs)
         tt, dm, ntot = cars2["P2"]
-        print("   P2 の区画の平均水深: 最大 %.2f m、0.3 m %s 分、0.6 m %s 分。B2・B3 の階段の下 0.3 m 以上: %s" %
+        print("   mean depth in the P2 stalls: max %.2f m, 0.3 m at %s min, 0.6 m at %s min; at or above 0.3 m at the foot of the B2 and B3 stairs: %s" %
               (dm.max(), "%.0f" % first_time(tt, dm, CAR[0]), "%.0f" % first_time(tt, dm, CAR[1]),
                " ".join("%s %s" % (f, " ".join("%.0f-%.0f" % ab for ab in ih) or "-") for f, t0, ih in f2)))
 
@@ -643,7 +643,7 @@ def main():
     cases = {n: Case(n) for n in names}
     base = cases["base"]
     if not base.ok:
-        sys.exit("result_base がありません(make run)")
+        sys.exit("result_base not found (make run)")
     fig_setup(base)
     fig_stack(base)
     fig_maps(base)

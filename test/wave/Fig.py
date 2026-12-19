@@ -342,4 +342,4 @@ if __name__ == '__main__':
         print('middle-row centre e at t = 0..%d s:' % TT,
               ' '.join('%.4f' % load('E%04d.txt' % n)[jc, NX // 2] for n in range(int(TT) + 1)))
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

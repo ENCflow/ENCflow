@@ -35,5 +35,5 @@ for n in (2, 4, 6, 8, 10):
             continue
         de = to_parent(load(d, n) - H0, 3) - ef[I0 - 1:I0 - 1 + NF, I0 - 1:I0 - 1 + NF]
         dc = de[2:-2, 2:-2]
-        print("%4d  %-12s  %.2e  %.2e  core: %.2e  %.2e  (子。親格子へ平均。core = 外周 2 親セルを除く)"
+        print("%4d  %-12s  %.2e  %.2e  core: %.2e  %.2e  (child, averaged to the parent grid; core = without the outer 2 parent cells)"
               % (n, name, np.sqrt(np.mean(de ** 2)), np.max(np.abs(de)), np.sqrt(np.mean(dc ** 2)), np.max(np.abs(dc))))

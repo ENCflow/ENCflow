@@ -38,8 +38,8 @@ I_UNI = 6                # (3) を見る最初の列(1 始まり)
 TOL_STEADY = 1.0e-5      # (2) m/s
 TOL_UNI = 1.0e-6         # (3) m/s・m
 TOL_SAME = 1.0e-5        # (4) m・m/s
-CONFIGS = (("s3", "水位規定セルの列。古い値 3・1・1・3"), ("s4", "水位規定セルの列。4 つの値 4・2・2・4"),
-           ("q3", "湧き出しの列。古い値 3・1・1・3"), ("q4", "湧き出しの列。4 つの値 4・2・2・4"))
+CONFIGS = (("s3", "column of stage-prescribed cells; old values 3, 1, 1, 3"), ("s4", "column of stage-prescribed cells; four values 4, 2, 2, 4"),
+           ("q3", "column of source cells; old values 3, 1, 1, 3"), ("q4", "column of source cells; four values 4, 2, 2, 4"))
 PAIRS = (("s4", "s3"), ("q4", "q3"))
 
 
@@ -74,47 +74,47 @@ def main():
         print("  %s (%s) : %s" % (text, cond, "PASS" if good else "FAIL"))
         ok = ok and good
 
-    print("=== stageside: 東端の列(水位規定セル +%.1f m・湧き出し %.0f m3/s)から流れ出す水と、側方 Neumann の辺 ===" % (ETA, Q))
+    print("=== stageside: water flowing out of the east column (stage-prescribed cells +%.1f m, source %.0f m3/s) and lateral Neumann sides ===" % (ETA, Q))
     res = {}
     for c, label in CONFIGS:
-        print("--- %s(%s) ---" % (c, label))
+        print("--- %s (%s) ---" % (c, label))
         h = read(c, "H", "9998")
         u = read(c, "u", "9998")
         v = read(c, "v", "9998")
         u2 = read(c, "u", "0002")
         done = None not in (h, u, v, u2)
-        judge("(1) 最後まで計算する", done, "60 分の出力がある")
+        judge("(1) computed to the end", done, "the 60-min output exists")
         if not done:
             continue
         res[c] = (h, u)
         st = maxdiff(u, u2)
-        judge("(2) 定常: 40 分と 60 分の流速の差の最大 %.1e m/s" % st, st < TOL_STEADY, "< %.0e" % TOL_STEADY)
+        judge("(2) steady: max velocity difference between 40 and 60 min %.1e m/s" % st, st < TOL_STEADY, "< %.0e" % TOL_STEADY)
         i0 = I_UNI - 1
         su, sh = spread(u, i0), spread(h, i0)
         vm = max(abs(v[j][i]) for j in range(NY) for i in range(i0, NX))
-        judge("(3) 岸沿いに一様(列 %d〜%d): 行の間の差の最大 u %.1e m/s・h %.1e m、|v| の最大 %.1e m/s"
+        judge("(3) uniform along the banks (columns %d-%d): max difference between rows u %.1e m/s, h %.1e m, max |v| %.1e m/s"
               % (I_UNI, NX, su, sh, vm), max(su, sh, vm) < TOL_UNI, "< %.0e" % TOL_UNI)
         j = NY // 2 - 1
         i = NX - 2                          # 東端のすぐ内側の列(1 始まりで 119)
-        print("  流速 (m/s。列 1・60・119・120): %.4f・%.4f・%.4f・%.4f、水深 (m。同): %.4f・%.4f・%.4f・%.4f"
+        print("  velocity (m/s; columns 1, 60, 119, 120): %.4f, %.4f, %.4f, %.4f, depth (m; same columns): %.4f, %.4f, %.4f, %.4f"
               % (u[j][0], u[j][59], u[j][NX - 2], u[j][NX - 1], h[j][0], h[j][59], h[j][NX - 2], h[j][NX - 1]))
         if c.startswith("s"):
             head = bed(i) + h[j][i] + u[j][i] ** 2 / (2 * G)
-            print("  記録: 列 119 のエネルギー水頭 %.4f m(規定水位 %+.4f m との差 %+.4f m。速度水頭 %.4f m)"
+            print("  record: energy head of column 119 %.4f m (difference from the prescribed level %+.4f m: %+.4f m; velocity head %.4f m)"
                   % (head, ETA, head - ETA, u[j][i] ** 2 / (2 * G)))
         else:
             e119, e120 = bed(i) + h[j][i], bed(i + 1) + h[j][i + 1]
-            print("  記録: 湧き出しの列(列 120)の水位 %+.4f m、隣の列(列 119)の水位 %+.4f m(差 %+.4f m。列 119 の"
-                  "速度水頭 %.4f m)" % (e120, e119, e120 - e119, u[j][i] ** 2 / (2 * G)))
-    print("--- 規則の違う 2 構成の比較 ---")
+            print("  record: water level of the source column (column 120) %+.4f m, of the next column (column 119) %+.4f m (difference %+.4f m; "
+                  "velocity head of column 119 %.4f m)" % (e120, e119, e120 - e119, u[j][i] ** 2 / (2 * G)))
+    print("--- comparison of the two configurations with different rules ---")
     for a, b in PAIRS:
         if a in res and b in res:
             dh = maxdiff(res[a][0], res[b][0])
             du = maxdiff(res[a][1], res[b][1])
-            judge("(4) %s と %s の差の最大: 水深 %.1e m・流速 %.1e m/s" % (a, b, dh, du), max(dh, du) < TOL_SAME,
+            judge("(4) max difference between %s and %s: depth %.1e m, velocity %.1e m/s" % (a, b, dh, du), max(dh, du) < TOL_SAME,
                   "< %.0e" % TOL_SAME)
         else:
-            judge("(4) %s と %s の差" % (a, b), False, "2 構成とも 60 分の出力がある")
+            judge("(4) difference between %s and %s" % (a, b), False, "both configurations have the 60-min output")
     print("=== stageside checks %s ===" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

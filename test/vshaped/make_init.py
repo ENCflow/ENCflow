@@ -151,9 +151,9 @@ def check_param(path, nx, ny, rec):
         if key in want:
             val = tail.split("!")[0].strip().replace(" ", "")
             if val != want[key].replace(" ", ""):
-                bad.append(f"{path}: {key} = {val} (期待 {want[key]})")
+                bad.append(f"{path}: {key} = {val} (expected {want[key]})")
             want.pop(key)
-    bad += [f"{path}: {k} の行がない" for k in want]
+    bad += [f"{path}: no line for {k}" for k in want]
     return bad
 
 
@@ -161,8 +161,8 @@ def main():
     bad = []
     for theta, name, param in ((0.0, "data_r0", "param_r0.txt"), (45.0, "data_r45", "param_r45.txt")):
         nx, ny, rec, ncatch = write(theta, name)
-        print(f"{name}: nx = {nx}, ny = {ny}, 流域 {ncatch} セル({ncatch * DX * DX / 1e6:.4f} km²), "
-              f"出口 {rec[0]}, 脚 {rec[1]}, P1 {rec[2]}, P2 {rec[3]}")
+        print(f"{name}: nx = {nx}, ny = {ny}, catchment {ncatch} cells ({ncatch * DX * DX / 1e6:.4f} km²), "
+              f"outlet {rec[0]}, foot {rec[1]}, P1 {rec[2]}, P2 {rec[3]}")
         bad += check_param(param, nx, ny, rec)
     if bad:
         print("\n".join(bad))
