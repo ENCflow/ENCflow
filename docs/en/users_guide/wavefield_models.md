@@ -250,13 +250,55 @@ Each outer side is one of the following.
 |---|---|---|
 | 1 incident | Bin energy of the offshore waves | Offshore side |
 | 2 lateral Neumann | Value of the cell inside the boundary | Left and right sides crossing the coast (the same sea continues outside; the same idea as the lateral boundaries of XBeach) |
+| 3 reflecting | Value of the mirrored bin of the cell at the position folded back across the side (the image) | Side walls of a basin, lines of symmetry |
 | 0 absorbing | 0 | Sides with no sea outside, landward sides |
 
-Each link has one sender, so energy is not injected twice at corners. Outgoing waves leave freely (no
-reflection). For a virtual sender at a corner (outside the grid in both x and y), the type of side is
-chosen with the priority incident > lateral Neumann > absorbing (**original**; the area outside the
-corner of an incident side is regarded as offshore waves, which keeps the alongshore-uniform solution
-of a straight coast intact). The virtual senders and the corner are sketched in (c) of the figure in §3.
+Each link has one sender, so energy is not injected twice at corners. Outgoing waves leave freely
+except through reflecting sides. For a virtual sender at a corner (outside the grid in both x and y),
+the type of side is chosen with the priority incident > lateral Neumann > absorbing (**original**; the
+area outside the corner of an incident side is regarded as offshore waves, which keeps the
+alongshore-uniform solution of a straight coast intact). The virtual senders and the corner are
+sketched in (c) of the figure in §3.
+
+**Reflecting sides (the image rule; its application to the two-link decomposition is original).**
+When the sender d upstream along link l lies outside the grid and the side it crosses is reflecting,
+the value of d is replaced by the value, in the mirrored bin m', of the cell d* at the position folded
+back across the side (the image), and the rate of the mirrored link l' is used.
+
+```math
+q_m(l)\,E_{m,d} \;\longrightarrow\; q_{m'}(l')\,E_{m',d^*},\qquad
+m' = \begin{cases} \theta \to -\theta & \text{(north and south sides)}\\ \theta \to \pi - \theta & \text{(east and west sides)} \end{cases}
+```
+
+l' swaps north-east ↔ south-east, north ↔ south and north-west ↔ south-west on the north and south
+sides, and east ↔ west, north-east ↔ north-west and south-east ↔ south-west on the east and west sides.
+A sender outside the grid lies one cell from the side, so the image is the sender clamped into the
+grid. The right-hand side is exactly the flux that bin m' of the image d* sends out of the grid along
+link l', so the energy that leaves across a reflecting side returns in full to the position folded back
+across the side, in the mirrored direction (specular reflection with a reflection coefficient of 1;
+representing specular reflection by an image outside the surface is the classical method of images of
+ray optics and potential flow). N_θ is a multiple of 8, so mirrored directions are bin centres too; at
+the start the model checks that the decomposition of each bin corresponds to that of its mirrored bin
+(the links with a positive rate correspond) and stops if not.
+
+- **Corners**: the sender is folded back across each reflecting side it crosses; if no side remains,
+  the image is used; if a side remains, its type (incident, lateral Neumann, absorbing) is applied to
+  the mirrored bin.
+- The transport of the **roller** energy follows the same rule. The differences for refraction (the
+  depth gradient), the force (the gradient of the radiation stress) and the current acting on the waves
+  (the velocity gradient) also take the values outside a reflecting side from the image (depth, S_xx and
+  S_yy even; S_xy and the velocity component normal to the side odd).
+- **Ledger**: a flux that leaves across reflecting sides (all sides it crosses reflect and the image is a
+  wave cell) is not counted as boundary outflow but written in the column reflected; the inflow
+  returning from the image is not counted as boundary inflow either. Reflection moves energy within the
+  domain, so it does not enter the residual. The diagonal flux at a corner that crosses a reflecting
+  side and a non-reflecting side is treated by the type of the non-reflecting side and counted as
+  outflow. When the image is not a wave cell (land and so on), the flux is counted as absorbed.
+- The model is phase-averaged, so incident and reflected waves are added as energy, and the standing
+  wave in front of a fully reflecting vertical wall (wave height from 0 to 2 times the incident one if
+  phases are resolved; Dean & Dalrymple 1991[^dd91]) is represented by its mean (2 times the energy,
+  √2 times the wave height). Reflection coefficients (partial reflection), diffuse reflection and
+  reflection at structures or at the edge of land are not handled.
 
 A **wave cell** is a cell inside the domain (x > 0) that is neither a sea-mask cell (sw)
 nor an absorbing cell and whose depth exceeds `wf_hmin`. Waves heading towards land,
@@ -869,15 +911,16 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---|---|
 | [test/wfshoal](../../../test/wfshoal/en/README.md) | A beach profile of slope 1/80 | Compares shoaling and saturated breaking with linear theory, refraction with Snell's law, and random-wave breaking with independently written dissipation formulas. Also checks the closure of the ledger and the arrival of the front in the unsteady mode |
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | A breakwater and an enclosure of diagonal walls | Compares the shadows with an independently implemented sweep solution. Also checks blocking by the diagonal walls and sharp shadows for waves aligned with a grid axis |
+| [test/wfreflect](../../../test/wfreflect/en/README.md) | Reflecting sides | Compares a basin, a channel and a vertical wall with an independently implemented sweep solution and the analytical solution of the vertical wall, and checks that no energy is lost by reflection (ledger). Also checks that half of a symmetric domain equals the north half of the whole (wave field) and shows the difference when coupled with the flow |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | Action on the flow | Compares the setup, longshore current and undertow with closed forms (Longuet-Higgins & Stewart, Bowen et al.) and integral momentum balances. Also checks the roller, the horizontal mixing by wave breaking, lateral Neumann sides and two-way coupling |
 | [test/wfdoppler](../../../test/wfdoppler/en/README.md) | Change of waves by currents | Compares the wave action flux on opposing and following currents with an independently solved dispersion relation. Also checks the position of blocking and the ledger, and a river-mouth jet that stops the waves from propagating up the river |
 | [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment and the stirring by breaking turbulence |
 | [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | Compares the amount of one bed update with the formulas of Larson et al. (2004) and Larson & Wamsley (2007). Also checks no change at the equilibrium slope, the runup limit, a 45° shoreline, the cliff front and conservation of sediment |
 | [examples/delta](../../../examples/delta/en/README.md) | A river delta (wfsed) | A morphological run of 1500 h combining the wave field, process-based sediment transport, swash-zone transport and background viscosity, and the comparison with and without the swash-zone transport |
 
-For test/wfshoal, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run continued
-after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow, wfcurrent,
-wfdoppler and wfsed, the CI (nightly) checks that the results with MPI np = 1, 2 and 4 are
+For test/wfshoal, wfreflect, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run
+continued after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow,
+wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the results with MPI np = 1, 2 and 4 are
 bit-identical to the serial reference. test/wfswash only checks agreement with MPI np = 1 (np ≤ 4),
 and the MPI results of examples/delta are not checked.
 
@@ -890,7 +933,7 @@ the roller, GLM, wave–current friction, stirring and the transport velocity fo
 formulation, and the swash-zone transport follows the empirical formulas of Larson et al. and
 Stockdon et al. What is specific to ENCflow is the discretisation that puts it on the 8-direction ENC
 grid (two-link upwind decomposition, closure of diagonals, projection of the force onto faces, the
-mirror of lateral Neumann sides), the structure of a solver that gives bit-identical results across
+mirror of lateral Neumann sides, the image rule of reflecting sides), the structure of a solver that gives bit-identical results across
 rank counts, the connection to ENCflow's existing sediment formulas (the form of bed load transport,
 how turbulence is added), the rules that map the empirical swash formulas onto the grid, and the way
 it is integrated: run on the same grid and in the same time evolution as the shallow water flow and
@@ -934,8 +977,9 @@ sediment, with zero overhead when disabled.
 | Two-link upwind decomposition (§3) | puts the directional bins on the 8-direction ENC grid by a non-negative decomposition into the two lattice directions that bracket the propagation velocity | no crosswind numerical diffusion along lattice directions; conservative and positive | the comparison of shadow-edge widths, test/wfshadow (independent sweep solution, sharp shadows along the axis), test/wfshoal |
 | Closure of diagonals (§3) | a diagonal whose two side cells are both non-wave cells is closed | waves do not slip through a one-cell-thick diagonal breakwater | the diamond enclosure of test/wfshadow |
 | Solving directional space (§4.1) | implicit first-order upwind + deferred limited second-order correction of van Leer (original combination) | reduces the delay of refraction without producing negative energy | refr of test/wfshoal (Snell's law, first-order convergence) |
-| One kernel, two modes (§4.3) | the Jacobi-type update shared by the quasi-steady mode with local pseudo time steps and the unsteady mode in physical time (original combination) | bit-identical results regardless of rank and thread counts | bit identity of np = 1, 2, 4 in test/wfshoal and four other cases, unst of test/wfshoal |
+| One kernel, two modes (§4.3) | the Jacobi-type update shared by the quasi-steady mode with local pseudo time steps and the unsteady mode in physical time (original combination) | bit-identical results regardless of rank and thread counts | bit identity of np = 1, 2, 4 in test/wfshoal and five other cases, unst of test/wfshoal |
 | Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of each is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
+| Reflecting sides (§4.4) | the sender outside the side replaced by the value of the mirrored bin of the image cell folded back across the side and the rate of the mirrored link (the method of images applied to the two-link decomposition); folding at corners, images for the gradients, the ledger column reflected | full reflection of waves at side walls and lines of symmetry without loss of energy; a symmetric domain can be halved for the wave field | test/wfreflect (sweep solution, analytical solution of a vertical wall, closure of the ledger, agreement of half of a symmetric bathymetry with the whole, agreement with a grid rotated by 90°) |
 | Projection of the force onto faces (§6.1) | the cell-centre force averaged over the two cells, projected onto the face and divided by the mean depth of the two cells | axis and diagonal faces obey the same balance and no false circulation arises; the force does not switch with the sign of the velocity | test/wfcurrent (per-face discrete balance, agreement with a grid rotated by 90°) |
 | Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and inflow is not accelerated | test/wfcurrent, test/wfsed (alongshore uniformity) |
 | Combination of the eddy viscosity (§6.4) | the sum with the background viscosity | how XBeach combines them is unchecked; the same treatment as the existing breaking eddy viscosity | mix of test/wfcurrent |
@@ -949,8 +993,9 @@ sediment, with zero overhead when disabled.
 
 ### 12.3 Processes not treated and extensions considered
 
-Diffraction, reflection, frequency spreading, wind growth, nonlinear interactions and the change of
-frequency by a current varying in time are not treated. The candidate extensions (combined use of a
+Diffraction, reflection other than the full reflection at reflecting sides (partial reflection,
+reflection at structures or at the edge of land), frequency spreading, wind growth, nonlinear
+interactions and the change of frequency by a current varying in time are not treated. The candidate extensions (combined use of a
 wavenumber field, an approximation of diffraction, wind growth, sweep solvers) and the decisions are
 in docs/wavefield_plan.md §9 and developer.md §90.17. The bibliography and the status of checks
 against the originals are in docs/wavefield_plan.md §11 and §12 and developer.md §90.
@@ -962,6 +1007,7 @@ against the originals are in docs/wavefield_plan.md §11 and §12 and developer.
 [^battjes75]: Battjes, J. A. (1975) Modeling of turbulence in the surf zone. Proc. Symposium on Modeling Techniques, ASCE, San Francisco, 1050–1061. (Eddy viscosity of wave breaking ν = M h (D/ρ)^{1/3}; the form of the formula follows the nuhfac implementation of XBeach; the original paper has not been checked)
 [^bg68]: Bretherton, F. P. & Garrett, C. J. R. (1968) Wavetrains in inhomogeneous moving media. Proc. R. Soc. Lond. A 302, 529–554.
 [^bowen68]: Bowen, A. J., Inman, D. L. & Simmons, V. P. (1968) Wave 'set-down' and set-up. J. Geophys. Res. 73(8), 2569–2577.
+[^dd91]: Dean, R. G. & Dalrymple, R. A. (1991) Water Wave Mechanics for Engineers and Scientists. Advanced Series on Ocean Engineering 2, World Scientific, Singapore (first edition Prentice-Hall, 1984). The sections on standing waves and partial standing waves.
 [^eurotop]: EurOtop (2018) Manual on wave overtopping of sea defences and related structures, 2nd ed. Van der Meer, J. W., Allsop, N. W. H., Bruce, T., De Rouck, J., Kortenhaus, A., Pullen, T., Schüttrumpf, H., Troch, P. & Zanuttigh, B. www.overtopping-manual.com
 [^fm90]: Fenton, J. D. & McKee, W. D. (1990) On calculating the lengths of water waves. Coastal Engineering 14, 499–513.
 [^gt85]: Guza, R. T. & Thornton, E. B. (1985) Velocity moments in nearshore. J. Waterway, Port, Coastal, Ocean Eng. 111(2), 235–256.

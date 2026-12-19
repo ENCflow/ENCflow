@@ -28,8 +28,9 @@ friction and the shadows behind breakwaters and islands.
 The waves are **phase-averaged** (the rise and fall of the water surface wave by wave
 is not resolved; the distribution of wave energy is), with **one representative
 period** and the direction of travel split into **N_θ directional bins**: a rough
-estimate. Frequency spreading, wind growth, nonlinear wave–wave interactions,
-diffraction and reflection are not treated.
+estimate. Frequency spreading, wind growth, nonlinear wave–wave interactions and
+diffraction are not treated, and reflection is limited to full reflection at the outer sides
+([reflecting sides](#reflecting-sides-wf_bc_side--3)).
 
 Depending on the settings, the wave field also acts on the flow and on sediment. All
 of these default to 0 (no action).
@@ -86,7 +87,7 @@ incident sides and the offshore waves in `&list_wavefield`.
   fn_wavefield = '-'
 /
 &list_wavefield
-  wf_bc_side = 1, 0, 2, 2   ! type of the sides W, E, N, S (0 absorbing / 1 incident / 2 lateral Neumann)
+  wf_bc_side = 1, 0, 2, 2   ! type of the sides W, E, N, S (0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting)
   wf_hm0 = 1.5              ! offshore wave height (m; significant wave height H_m0 for random waves)
   wf_trep = 8.0             ! representative period (s)
   wf_dir = 0.0              ! direction of travel (deg; counterclockwise from the x axis = east, north = 90)
@@ -124,8 +125,10 @@ T_p is known, T_m−1,0 ≈ T_p/1.1 is a guide for a single-peaked spectrum (Eur
    as continuing alongshore in the same way beyond the boundary, so no false shadow
    appears near the left and right sides. With absorbing (0), the waves that should
    enter obliquely from outside are missing and a shadow appears near the side (use it
-   for sides with no sea outside, such as the back of a closed bay). The landward side
-   can be anything.
+   for sides with no sea outside, such as the back of a closed bay). Make sides that return
+   the waves like a mirror, such as the side walls of a basin or the line of symmetry between
+   rip currents, reflecting (3) ([reflecting sides](#reflecting-sides-wf_bc_side--3)). The
+   landward side can be anything.
 3. **Start with the default number of bins and breaking coefficients**, look at the
    results (Wh, Wa) and change them only if needed.
 4. **Check the results.** Look at the distributions Wh (wave height) and Wa (mean
@@ -203,12 +206,50 @@ Each outer side is one of the following (`wf_bc_side`, in the order of the sides
 |---|---|---|
 | 1 incident | The offshore waves | Offshore side |
 | 2 lateral Neumann | The same waves as the cell inside the side (the same sea continues outside) | Left and right sides crossing the coast |
+| 3 reflecting | The waves of the cell at the position folded back across the side (the image), in the mirrored direction | Side walls of a basin, lines of symmetry |
 | 0 absorbing | None | Sides with no sea outside, landward sides |
 
-Outgoing waves leave freely through any type of side (no reflection). At corners the type is
-chosen with the priority incident > lateral Neumann > absorbing, so even at the corner between
-an incident side and a lateral Neumann side the alongshore-uniform solution of a straight coast
-stays intact.
+Outgoing waves leave freely through any type of side except a reflecting side. At corners the
+type is chosen with the priority incident > lateral Neumann > absorbing, so even at the corner
+between an incident side and a lateral Neumann side the alongshore-uniform solution of a
+straight coast stays intact. Corners with a reflecting side are described in the next section.
+
+### Reflecting sides (wf_bc_side = 3)
+
+A reflecting side returns all the waves that leave across it to the position folded back across
+the side, in the mirrored direction (specular reflection with a reflection coefficient of 1). The
+value of the virtual sender outside the side is taken from the cell at the position folded back
+across the side (the image), in the bin of the mirrored direction (θ → −θ on the north and south
+sides, θ → 180° − θ on the east and west sides; the method of images. The mechanism is in the
+[explanation](wavefield_models.md#44-boundaries-and-wave-cells)).
+
+- **Use**: side walls of a basin, and lines of symmetry of a symmetric bathymetry or between rip
+  currents in a row (to halve the domain). The left and right sides of a coast where the same sea
+  continues outside stay lateral Neumann (2).
+- **Make the flow side a wall (`f_bc_*` = 0; default).** If the flow boundary of a reflecting
+  side is not a wall, a warning is printed at the start (the run continues).
+- **Corners**: at a corner of two reflecting sides the value of the image folded back across both
+  sides is used. At a corner of a reflecting side and a side of another type, the type of the
+  remaining side (incident, lateral Neumann, absorbing) is applied to the direction folded back
+  across the reflecting side.
+- **Directional bins**: N_θ is a multiple of 8, so mirrored directions are bin centres too. At the
+  start the model checks that the decomposition of each bin corresponds to that of its mirrored bin
+  (the links with a positive rate correspond) and stops if not (a safeguard against rounding; if it
+  stops, change `wf_ntheta` or the cell size).
+- **The differences for refraction, force and the current acting on the waves** also take the
+  values outside a reflecting side from the image (depth, S_xx and S_yy unchanged; S_xy and the
+  velocity component normal to the side change sign).
+- **Ledger**: what a reflecting side returns is not counted as boundary inflow or outflow; it is
+  written in the ledger column reflected ([output and checks](#output-and-checks)).
+
+Only full reflection is represented: reflection coefficients (partial reflection), diffuse
+reflection and reflection at structures or at the edge of land are not handled (land, dry cells
+and structures inside the domain absorb waves). The model is phase-averaged, so incident
+and reflected waves are added as energy, and the nodes and antinodes of the standing wave are not
+represented (in front of a fully reflecting vertical wall the wave height ranges from 0 to 2 times
+the incident one if phases are resolved; Dean & Dalrymple 1991. This model gives the mean, √2
+times). **A wall of the flow is not a mirror line**: halving the domain by symmetry in a run
+coupled with the flow does not reproduce the whole domain ([waves and flow](#waves-and-flow)).
 
 ### Cells waves pass through and cells they do not
 
@@ -263,7 +304,10 @@ real diffraction (waves bending into a shadow).
   `wf_alpha` and `wf_gammax`.
 - **Regular waves** (`wf_wavetype = 2`) have only saturated breaking, which removes the part of
   the wave height above γ times the depth; they are for verification against theoretical
-  solutions.
+  solutions. Waves that have started breaking do not go on breaking and decaying where the water
+  deepens, so the wave height in the trough behind a longshore bar comes out too high (1.0–1.8
+  times the measurement in a basin experiment with regular waves;
+  [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
 - The **bottom friction** `wf_fw` defaults to 0 (none).
 
 The formulas are in the [explanation](wavefield_models.md#5-breaking-bottom-friction-and-the-limit).
@@ -617,7 +661,7 @@ The parameters of `&list_wavefield`.
 | `wf_itmax` | 4 max(nx, ny) | Maximum number of quasi-steady iterations |
 | `wf_tol` | 1e-4 | Convergence criterion of the quasi-steady mode: the maximum change of wave height in one iteration / the offshore wave height (H_rms for random waves) |
 | `f_wf_init` | 1 | 1: compute the quasi-steady solution at the start / 0: start from calm (no waves) |
-| `wf_bc_side(1:4)` | 0, 0, 0, 0 | Type of the sides W, E, N, S. 0 absorbing / 1 incident / 2 lateral Neumann. **At least one incident side is required** |
+| `wf_bc_side(1:4)` | 0, 0, 0, 0 | Type of the sides W, E, N, S. 0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting ([reflecting sides](#reflecting-sides-wf_bc_side--3)). **At least one incident side is required** |
 | `wf_wavetype` | 1 | 1: random waves (height H_m0, probabilistic breaking) / 2: regular waves (height H, saturated breaking H ≤ γh; for verification) |
 | `wf_hm0`, `wf_trep`, `wf_dir` | — | Offshore waves (fixed values; required when `wf_val` is not used). `wf_trep` is the representative period (interpreted as T_m−1,0 for random waves) |
 | `wf_spread` | 20° (0° for regular waves) | Directional spreading σθ (0 = unidirectional; upper limit 48.8° = uniform over the half plane) |
@@ -676,7 +720,7 @@ interval (`dt_recrd`).
 |---|---|
 | iter, residual (quasi-steady) / nsub (unsteady) | Number of iterations and the last residual / number of substeps |
 | H_bc, T_bc, dir_bc | Offshore waves at that time |
-| in, out | Inflow from and outflow to the boundaries (including the exchange through lateral Neumann sides) |
+| in, out | Inflow from and outflow to the boundaries (including the exchange through lateral Neumann sides; excluding what reflecting sides return) |
 | absorbed | Energy lost towards land, dry and absorbing cells |
 | breaking, friction | Dissipation by breaking and bottom friction |
 | limit | Energy removed by the limit (H_rms ≤ γmax h for random waves, saturation for regular waves) |
@@ -684,6 +728,7 @@ interval (`dt_recrd`).
 | trunc | Numerical truncation (the amount added by setting negative values to 0; normally 0 or of round-off size) |
 | imbalance, storage | Residual of the budget, storage of the wave field (Σ E A) |
 | blocked (`f_wf_current = 1`) | The part removed by blocking |
+| reflected (when there is a reflecting side) | What the reflecting sides return. Reflection moves energy within the domain, so it does not enter the imbalance. The diagonal flux at a corner that crosses a reflecting side and a non-reflecting side is counted in out |
 
 With `f_wf_current = 1` the ledger amounts are wave action × ω (the same as energy without a
 current). The quasi-steady imbalance is the rate of change of storage in the last iteration and
@@ -694,9 +739,10 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
 
 ### Representing waves and the domain
 
-- **Phase-averaged with one representative period.** Diffraction, reflection,
-  frequency spreading, wind growth and nonlinear wave–wave interactions are not treated.
-  The smearing of shadow edges is numerical diffusion, not diffraction.
+- **Phase-averaged with one representative period.** Diffraction, frequency spreading, wind
+  growth and nonlinear wave–wave interactions are not treated. The smearing of shadow edges is
+  numerical diffusion, not diffraction. Reflection is limited to full reflection at the
+  reflecting outer sides; structures and the edge of land absorb waves.
 - **Unidirectional waves with zero spreading (including regular waves) refract more slowly
   than Snell's law** (with N_θ = 40 and 20° incidence the direction at the breaker point is
   about 1.5° too large). The alongshore radiation stress S_xy is sensitive to the direction,
@@ -736,6 +782,19 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   waves spread by a few % into the neighbouring bins through refraction by the current
   (numerical diffusion of the first-order upwind scheme in direction space; it decreases with
   the square of the bin width).
+- **Represent side walls and lines of symmetry for the waves by reflecting sides (3).** With a
+  lateral Neumann side, waves heading for the side (including those refracted by the current)
+  leave the domain, and the wave height and the force near a line of symmetry come out too small
+  (up to 15 % lower wave height over the symmetric bathymetry of test/wfreflect).
+- **A wall of the flow is not a mirror line.** Over a symmetric bathymetry, the half domain whose
+  line of symmetry is a wall for the flow and a reflecting side for the waves reproduces the wave
+  field of the north half of the whole domain, but after 600 s of coupling with the flow its
+  velocity differs from the whole by 11–19 % rms (19–32 % even with the wave force frozen at the
+  start; test/wfreflect. Probably because the ENC wall closes the diagonal edges that cross the
+  line). Solve runs coupled with the flow on the whole domain, or estimate the difference of the
+  half domain before using it (the comparisons with a domain three times as wide alongshore in
+  [examples/rip_current](../../../examples/rip_current/en/README.md) and with the full width of the
+  basin in [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
 
 ### Waves and sediment
 
@@ -787,6 +846,9 @@ The following combinations stop the run at the start.
   with linear theory, Snell's law and independently written dissipation formulas).
 - [test/wfshadow](../../../test/wfshadow/en/README.md): shadows of a breakwater and of an
   enclosure of diagonal walls.
+- [test/wfreflect](../../../test/wfreflect/en/README.md): reflecting sides (agreement with a sweep
+  solution and the analytical solution of a vertical wall, no energy lost by reflection, agreement
+  of half of a symmetric domain with the whole, the difference when coupled with the flow).
 - [test/wfcurrent](../../../test/wfcurrent/en/README.md): action on the flow (setup, longshore
   current, return flow, roller, horizontal mixing by wave breaking, lateral Neumann sides).
 - [test/wfdoppler](../../../test/wfdoppler/en/README.md): change of waves by currents (opposing
@@ -798,10 +860,17 @@ The following combinations stop the run at the start.
   formulas, equilibrium slope, runup limit, in front of a cliff).
 - [examples/delta](../../../examples/delta/en/README.md): a river delta exposed to waves, whose
   landform develops with longshore transport and swash-zone transport (wfsed).
+- [examples/rip_current](../../../examples/rip_current/en/README.md): rip currents in a channel cut
+  through a longshore bar and in the embayment of a wavy shoreline, compared between one-way and
+  two-way wave–current coupling.
+- [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md): basin experiments on a
+  barred beach with rip channels (Haller et al. 2002) computed with regular waves; the rip speed,
+  wave height, mean water level, flux and longshore velocity are compared with the measurements.
 - Format examples: [examples/List_samples/en/list_wavefield.txt](../../../examples/List_samples/en/list_wavefield.txt)
-- For test/wfshoal, wfshadow, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
+- For test/wfshoal, wfshadow, wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
   results with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only
-  checks agreement with MPI np = 1 (np ≤ 4), and the MPI results of examples/delta are not checked.
+  checks agreement with MPI np = 1 (np ≤ 4), and the MPI results of the examples (delta, rip_current,
+  rip_current_lab) are not checked.
   The details of what each case checks are in the
   [explanation](wavefield_models.md#11-verification-cases).
 

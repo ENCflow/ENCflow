@@ -1,0 +1,50 @@
+!======================================================================
+! wfreflect: 辺の型の範囲外(wf_bc_side = 4)は停止する
+!   確認事項(Run.sh: 停止し、wf_bc_side の選択肢を示す文が出る)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_bad'
+  f_check_cfl = 1
+  f_output_mode = 3         ! テキスト(比較)+ bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 20
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = -10.0                ! 水深 10 m で一様
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_wavefield
+  wf_bc_side = 1, 4, 3, 3   ! 東の辺の型 4 は無い
+  wf_wavetype = 2           ! 規則波
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 30.0             ! 北東向き
+  wf_ntheta = 48            ! Δθ = 7.5°(30° がビンの中心)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+/

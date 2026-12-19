@@ -1,0 +1,61 @@
+!======================================================================
+! wfreflect: 沿岸の波浪場(fn_wavefield。developer.md §90.27)の反射の辺(wf_bc_side = 3)の
+! 検定。基本の構成(水槽)
+!
+!   120 × 20 セル(Δx = Δy = 10 m)、水深 10 m で一様。西の辺から斜め 30° の規則波
+!   (H = 1 m、T = 8 s、単一方向)を入れ、東・北・南の辺を反射にする(波の出口は西の辺
+!   だけ)。波は北と南の壁で折り返しながら東へ進み、東の壁で返って西の辺から出る。
+!   一様水深で砕波・摩擦もないので、エネルギーは東向きの 2 ビン(±30°)と西向きの
+!   2 ビン(150°・210°)だけにあり、どの列でも横断の和が入射の 2 倍になる。
+!   確認事項(Check_wfreflect.py basin): 同じ離散方程式を伝播順の掃引で直接解いた解
+!   (反射の辺は鏡像として Python で独立に実装)との一致、列ごとのエネルギーの和、
+!   台帳(流出 = 入射、反射の列 = 掃引の値)。
+!   reference とは Log.txt・wavefield.csv・Wh0001.txt を比較
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_result = 'result'
+  f_disp_debug = 1          ! 回帰テスト用: S 列を全有効桁で表示
+  f_check_cfl = 1
+  f_output_mode = 3         ! テキスト(比較)+ bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 20
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = -10.0                ! 水深 10 m で一様
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_wavefield
+  wf_bc_side = 1, 3, 3, 3   ! 辺 W, E, N, S(西が入射、ほかは反射)
+  wf_wavetype = 2           ! 規則波
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 30.0             ! 北東向き
+  wf_ntheta = 48            ! Δθ = 7.5°(30° がビンの中心)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+/

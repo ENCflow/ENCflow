@@ -1,0 +1,55 @@
+!======================================================================
+! wfreflect: 対称な地形の北半分で、対称の線を側方 Neumann にしたもの(比べるための旧来の近似)
+!
+!   param_half.txt の南の辺(全体の南北の中央の線)を側方 Neumann(外にも同じ海が続く)に
+!   したもの。中央の線へ向かう波の鏡像が戻らないので、全体の北半分との差が出る(表示だけ。
+!   Check_wfreflect.py sym)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.25                 ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_halfn'
+  f_check_cfl = 1
+  f_output_mode = 2         ! bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化(陸は乾燥)
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 48
+  ny = 24
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_half.txt'       ! make_z.py が書く
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 3, 2   ! 辺 W, E, N, S(南(対称の線)を側方 Neumann にした比較)
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 0.0              ! 東向き(直角入射)
+  wf_spread = 20.0          ! 方向分散 (deg)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+  wf_flow = 2               ! 外力 + GLM の Stokes 輸送(ローラーは既定で有効)
+  wf_tramp = 0.0            ! 外力の立ち上げなし(開始時の外力を比べる)
+  f_wf_outdiag = 1          ! Wu・Wb・Wfx・Wfy・Wsx・Wsy・Wr も出力
+/
