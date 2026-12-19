@@ -264,8 +264,9 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 
 reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合否は `Check_analytic.py`(項目 1)と `cmp`(項目 2)が判定します。
 `Run_MPI.sh` は往復を除く 10 構成を N ランクで回し、同じ解析値の判定と、A の `Log.txt` の逐次の reference との比較(ULP = 0)を
-行います。逐次の `result*` を `result*_serial` に複製しておくと、bil を逐次とバイト比較します(`Run.sh` は複製しません)。窪み
-(行 10〜12)は 2 ランク・4 ランクのどちらでも帯の境をまたぐので、側方溶食のハロの受け渡しも試されます。
+行います。`Run.sh` は 10 構成の `result*` を `result*_serial` にも複製し、`Run_MPI.sh` はそれと bil をバイト比較します
+(`Run.sh` を先に回していなければ WARNING を出して比べません)。窪み(行 10〜12)は 2 ランク・4 ランクのどちらでも帯の境を
+またぐので、側方溶食のハロの受け渡しも試されます。
 
 | ファイル | 内容 |
 |---|---|
@@ -279,6 +280,7 @@ reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合�
 | `Fig.py` | 図 1・2 |
 | `result*/Z9998.bil` | 終了時の地盤高(単精度。判定と図が読む)。`result/Sd9998.bil` は A の土層厚、`result_sink/Hgc0003.bil` は B の管路の貯留 |
 | `save_all/`・`save_rt/`・`save_surf_rt/` | A の通し計算と往復、F の往復の保存(`state.dat`・`geomorph_dissol.dat`) |
+| `result*_serial/` | `Run.sh` が残す 10 構成の逐次の結果の写し(`Run_MPI.sh` が bil を比べる) |
 | `result/Log.txt`・`reference/Log.txt` | A の画面の記録と、その reference |
 
 ## 関連文書

@@ -5,8 +5,7 @@
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 ./Run.sh の後に回す。構成 1 は save/state.dat と dbinit.txt、構成 2〜5 は result_sh*/u0001.bil と
-save_sh*/state.dat を読む。常微分方程式の解は Check_sheet.py と同じ式・定数で解く(Check_sheet.py は import すると
-判定を回して終わるので、ここに同じものを書く)。
+save_sh*/state.dat を読む。構成 2〜5 の定数と常微分方程式の解は Check_sheet.py のもの(ode_path)を読む。
 """
 import math
 import os
@@ -19,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
+import Check_sheet as CS  # noqa: E402  構成 2〜5 の定数と常微分方程式(判定と同じもの)
 
 SNOW = '#e3ecf5'                         # 走路の雪(配置図)
 SLAB = '#8db8e3'                         # 動き出す雪
@@ -31,12 +31,10 @@ REL_I, REL_J = (3, 10), (8, 13)
 MIN_ENT, FRAC_GROW, FRAC_STOP = 0.05, 0.2, 0.3
 TOL_SUM, TOL_SD = 1.0e-9, 1.0e-10
 
-# 構成 2〜5(param_sh*.txt・make_init.py sheet・Check_sheet.py と同じ)
-NX2, NY2, DX2 = 300, 20, 2.0
-S, D, LAYER = 0.5, 0.5, 3.0
-G, MU, XI = 9.8, 0.2, 1500.0
-DELTE, ER, HENT = 0.02, 0.02, 0.6
-TEND, IC, JC, TOL_ODE = 8.0, 150, 10, 0.01
+# 構成 2〜5(param_sh*.txt・make_init.py sheet と対。値は Check_sheet.py のもの)
+NX2, NY2, DX2 = CS.NX, CS.NY, CS.DX
+S, D, LAYER, ER = CS.S, CS.D, CS.LAYER, CS.ER
+TEND, IC, JC, TOL_ODE = CS.TEND, CS.IC, CS.JC, CS.TOL_ODE
 SHEETS = (('sh0', T('2 速度比例・運動量なし', '2 velocity-prop., no momentum'), 4, False),
           ('shm', T('3 速度比例・運動量あり', '3 velocity-prop., momentum'), 4, True),
           ('shh', T('4 Hungr の則・運動量あり', '4 Hungr law, momentum'), 5, True),
@@ -73,27 +71,9 @@ def load_state(savedir, nx, ny):
         return {k: read_rle(f, nx * ny).reshape(ny, nx) for k in ('h', 'z', 'hrs', 'hg', 'sd', 'hs')}
 
 
-def ode(law, mom, dt=1.0e-4):
-    """Check_sheet.py の常微分方程式(時刻の列 t と u・h_t・x を返す)。"""
-    c2 = 1.0 / (1.0 + S * S)
-    u, h, x, ent = 0.0, D, 0.0, 0.0
-    ts, us, hs, xs = [0.0], [u], [h], [x]
-    n = int(round(TEND / dt))
-    for k in range(n):
-        e = 0.0
-        if ent < LAYER:
-            e = DELTE * u if law == 4 else (ER * h * u if law == 5 else 0.0)
-        a = G * c2 * (S - MU) - G * u * u / (XI * h * c2) - (u * e / h if mom else 0.0)
-        x += u * dt
-        u += a * dt
-        h += e * dt
-        ent += e * dt
-        if (k + 1) % 100 == 0:
-            ts.append((k + 1) * dt)
-            us.append(u)
-            hs.append(h)
-            xs.append(x)
-    return np.array(ts), np.array(us), np.array(hs), np.array(xs)
+def ode(law, mom):
+    """Check_sheet.py の常微分方程式の解(0.01 s ごとの時刻 t と u・h_t・x の配列)。"""
+    return tuple(np.array(v) for v in CS.ode_path(law, mom))
 
 
 def setup():

@@ -351,11 +351,11 @@ icfixmap が icfix とバイト一致し、icbad は `ic_alpha_fill must satisfy
 
 `Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt`・`sfm_zone.csv` を逐次の reference と
 同じ条件(ULP = 0)で比べて項目 2 を判定し、`sfm_zone.csv` を同じバイナリの 1 ランクの計算ともバイト比較します。
-avg・strictfail(全ランクが同時に止まること)・保存 → 再開・lag・et・ic・icmap・icfix・icfixmap・ic の保存 → 再開・icnf
-(全ランクが同時に止まること)・mosaic・overlap・outvz を MPI で回して、それぞれの判定を行い、lag・et・ic の出力と、同期区間
-の途中で保存した `sfm.dat`(psync と lag の 60 s)と、ic が 1.5 h で保存した `intercept_initloss.dat` も 1 ランクの計算と
-バイト比較します。icmap・icfixmap は同じランク数の一様な値の計算とバイト比較します。bflow・dflt・nok・sync の判定・
-steady・et_steady・ic2・icbad・pbig は MPI で回しません。
+avg・strictfail(全ランクが同時に止まること)・保存 → 再開・bflow・bflow の保存 → 再開・dflt・lag・et・et_steady・ic・
+icmap・icfix・icfixmap・ic の保存 → 再開・icnf(全ランクが同時に止まること)・steady・mosaic・overlap・outvz を MPI で回して、
+それぞれの判定を行い、lag・et・ic の出力と、同期区間の途中で保存した `sfm.dat`(psync と lag の 60 s)と、ic が 1.5 h で
+保存した `intercept_initloss.dat` も 1 ランクの計算とバイト比較します。icmap・icfixmap は同じランク数の一様な値の計算と
+バイト比較します。nok・sync の判定・ic2・icbad・pbig は MPI で回しません。
 
 ## 結果
 

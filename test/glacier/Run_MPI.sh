@@ -2,12 +2,7 @@
 # glacier: MPI 実行(N ランク)+ 解析解比較 + 逐次結果とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # 分布出力(Hi/Z)は rank0 集約方式によりランク数不変(ULP=0)なので、
-# 逐次実行の result*_serial/ が存在すればバイト比較も行う
-# (逐次側を取っておくには: ./Run.sh 後に
-#    mv result result_serial; mv result_cirque result_cirque_serial;
-#    mv result_ava result_ava_serial;
-#    for c in lc lc2 lc0 lc02 d4 ch0w1 ch45w1 ch0w3 ch45w3 ch45w3q; do
-#        mv result_$c result_${c}_serial; done)
+# Run.sh が残す逐次の result*_serial/ ともバイト比較する(無ければ WARNING を出して比べない)
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -57,6 +52,8 @@ for pair in "result result_serial" "result_cirque result_cirque_serial" "result_
         else
             rc=1
         fi
+    else
+        echo "WARNING: $2 not found (run ./Run.sh first to compare the gridded output)" >&2
     fi
 done
 

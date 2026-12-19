@@ -16,6 +16,7 @@
 #   7) 谷の氷の流れの向きによる差(param_ch*.txt。8 近傍の 9 点と塞がれた配分の
 #      振り替え。0° と 45° の 1 セル幅・3 セル幅の谷。45° の 3 本は 4 近傍の対照つき。§99)
 # 判定は Check_halfar.py / Check_cirque.py / Check_ava.py / Check_lc.py / Check_chan.py
+# 構成 1・2・4・5・6・7 の result*/ は result*_serial/ にも複製する(Run_MPI.sh が分布出力を逐次と比べる)
 
 sdir=$(dirname "$(readlink -f "$0")")
 
@@ -37,6 +38,11 @@ for c in ch0w1 ch45w1 ch0w3 ch45w3 ch45w3q; do
 done
 set +o pipefail
 echo ""
+
+for d in result result_cirque result_ava result_lc result_lc2 result_lc0 result_lc02 result_d4 \
+         result_ch0w1 result_ch45w1 result_ch0w3 result_ch45w3 result_ch45w3q; do
+    rm -rf "${d:?}_serial" && cp -r "$d" "${d}_serial"
+done
 
 rc=0
 python3 "$sdir/Check_halfar.py" result Screen.log || rc=1

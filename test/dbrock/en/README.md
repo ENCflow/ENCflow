@@ -191,8 +191,8 @@ $`\max(\lvert R_i\rvert, \lvert \mathrm{sd} - \mathrm{sd}_0\rvert)`$ = 0 exactly
 \text{(DB2-2)}\ \left\lvert \frac{\sum h_s A + (1-\lambda)\sum (\mathrm{sd} - \mathrm{sd}_0)A}{(1-\lambda)\,V_d} - 1\right\rvert < 10^{-7}
 ```
 
-Both sides of DB2-1 are in m³ (`Check_dbrock.py` prints "tol 1e-10", but the judgement multiplies it by
-$`\max(1, \sum h_s A)`$, which gives 9.1e-10 m³ in this configuration).
+Both sides of DB2-1 are in m³, and the right-hand side is 9.1e-10 m³ in this configuration (`Check_dbrock.py` also prints the
+tolerance after the multiplication by $`\max(1, \sum h_s A)`$).
 (DB2-3) $`\max\lvert(\mathrm{sd} - \mathrm{sd}_0) - (z - z_0) - R_i\rvert < 10^{-12}`$ m and $`\lvert\sum R_i A / V_d - 1\rvert < 10^{-7}`$.
 (DB2-4) $`V_d > 10^{-3}`$ m³ and $`\max\lvert z - z_0\rvert > 10^{-3}`$ m (rock erosion and E-D were active).
 

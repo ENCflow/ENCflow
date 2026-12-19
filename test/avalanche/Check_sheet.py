@@ -71,11 +71,14 @@ def read_bil(resdir, name):
     return a[(NY - JC) * NX + (IC - 1)]
 
 
-def ode(law, mom, dt=1.0e-4):
-    """常微分方程式の解 (u, h_t, x) の TEND での値。law: 4 = 速度比例、5 = Hungr、0 = 連行なし。"""
+def ode_path(law, mom, dt=1.0e-4, every=100):
+    """常微分方程式の解の時刻 t と u・h_t・x の列(every 歩ごとと TEND。先頭は t = 0)。
+    law: 4 = 速度比例、5 = Hungr、0 = 連行なし。Fig.py もこれを読む。"""
     c2 = 1.0 / (1.0 + S * S)
     u, h, x, ent = 0.0, D, 0.0, 0.0
-    for _ in range(int(round(TEND / dt))):
+    ts, us, hs, xs = [0.0], [u], [h], [x]
+    n = int(round(TEND / dt))
+    for k in range(n):
         e = 0.0
         if ent < LAYER:
             e = DELTE * u if law == 4 else (ER * h * u if law == 5 else 0.0)
@@ -84,52 +87,68 @@ def ode(law, mom, dt=1.0e-4):
         u += a * dt
         h += e * dt
         ent += e * dt
-    return u, h, x
+        if (k + 1) % every == 0 or k + 1 == n:
+            ts.append((k + 1) * dt)
+            us.append(u)
+            hs.append(h)
+            xs.append(x)
+    return ts, us, hs, xs
+
+
+def ode(law, mom, dt=1.0e-4):
+    """常微分方程式の解 (u, h_t, x) の TEND での値。"""
+    ts, us, hs, xs = ode_path(law, mom, dt)
+    return us[-1], hs[-1], xs[-1]
 
 
 def idx(i, j):
     return (j - 1) * NX + (i - 1)
 
 
-ok_all = True
-cases = (("sh0", "(2) 速度比例・運動量を数えない", 4, False),
-         ("shm", "(3) 速度比例・運動量を数える  ", 4, True),
-         ("shh", "(4) Hungr の則・運動量を数える ", 5, True),
-         ("sht", "(5) 流動深の下限(連行しない) ", 0, True))
-for tag, title, law, mom in cases:
-    u = read_bil("result_" + tag, "u")
-    h, z, sd, hs = read_state("save_" + tag)
-    k = idx(IC, JC)
-    ht = h[k] + hs[k]
-    ue, he, xe = ode(law, mom)
-    du, dh = abs(u / ue - 1.0), abs(ht / he - 1.0)
-    ok = du < TOL_ODE and dh < TOL_ODE
-    print("%s: u = %.3f m/s(解 %.3f、差 %.2f %%)、h_t = %.3f m(解 %.3f、差 %.2f %%) : %s"
-          % (title, u, ue, 100 * du, ht, he, 100 * dh, "PASS" if ok else "FAIL"))
-    ok_all = ok_all and ok
-    # 固体の台帳: Σhs + (1 − λ) Σ(z − z0) = 0(z0 は初期の雪面)
-    z0 = [S * (NX * DX - (i + 0.5) * DX) + D + LAYER for i in range(NX)] * NY
-    solids = sum(hs) + (1.0 - PORO) * sum(zi - z0i for zi, z0i in zip(z, z0))
-    total = (1.0 - PORO) * (D + LAYER) * NX * NY
-    ok = abs(solids) < TOL_SUM * total
-    print("      固体の台帳 sum(hs)+(1-λ)sum(dz) = %.3e m*cell(初期の雪の %.1e 倍) : %s"
-          % (solids, abs(solids) / total, "PASS" if ok else "FAIL"))
-    ok_all = ok_all and ok
-    if tag == "shh":
-        # Hungr の則: 流動深は進んだ距離 x に対して D exp(E_r x)。x は常微分方程式の解の値
-        import math
-        xnum = math.log(ht / D) / ER
-        ok = abs(xnum / xe - 1.0) < TOL_ODE
-        print("      体積の成長 ln(h_t/D)/E_r = %.2f m(進んだ距離の解 %.2f m) : %s"
-              % (xnum, xe, "PASS" if ok else "FAIL"))
+def main():
+    ok_all = True
+    cases = (("sh0", "(2) 速度比例・運動量を数えない", 4, False),
+             ("shm", "(3) 速度比例・運動量を数える  ", 4, True),
+             ("shh", "(4) Hungr の則・運動量を数える ", 5, True),
+             ("sht", "(5) 流動深の下限(連行しない) ", 0, True))
+    for tag, title, law, mom in cases:
+        u = read_bil("result_" + tag, "u")
+        h, z, sd, hs = read_state("save_" + tag)
+        k = idx(IC, JC)
+        ht = h[k] + hs[k]
+        ue, he, xe = ode(law, mom)
+        du, dh = abs(u / ue - 1.0), abs(ht / he - 1.0)
+        ok = du < TOL_ODE and dh < TOL_ODE
+        print("%s: u = %.3f m/s(解 %.3f、差 %.2f %%)、h_t = %.3f m(解 %.3f、差 %.2f %%) : %s"
+              % (title, u, ue, 100 * du, ht, he, 100 * dh, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
-    if tag == "sht":
-        # 流動深 0.5 m < 下限 0.6 m なので、領域の中央部(下流端の壁にたまる所を除く)は連行しない
-        # (動き出した 0.5 m を除いた残りの雪の厚さが、連行できる層の厚さのまま)
-        dmax = max(abs(sd[idx(i, j)] - LAYER) for j in range(1, NY + 1) for i in range(100, 201))
-        ok = dmax < TOL_SD
-        print("      連行なし max|sd − %.1f|(i = 100〜200)= %.1e m : %s" % (LAYER, dmax, "PASS" if ok else "FAIL"))
+        # 固体の台帳: Σhs + (1 − λ) Σ(z − z0) = 0(z0 は初期の雪面)
+        z0 = [S * (NX * DX - (i + 0.5) * DX) + D + LAYER for i in range(NX)] * NY
+        solids = sum(hs) + (1.0 - PORO) * sum(zi - z0i for zi, z0i in zip(z, z0))
+        total = (1.0 - PORO) * (D + LAYER) * NX * NY
+        ok = abs(solids) < TOL_SUM * total
+        print("      固体の台帳 sum(hs)+(1-λ)sum(dz) = %.3e m*cell(初期の雪の %.1e 倍) : %s"
+              % (solids, abs(solids) / total, "PASS" if ok else "FAIL"))
         ok_all = ok_all and ok
+        if tag == "shh":
+            # Hungr の則: 流動深は進んだ距離 x に対して D exp(E_r x)。x は常微分方程式の解の値
+            import math
+            xnum = math.log(ht / D) / ER
+            ok = abs(xnum / xe - 1.0) < TOL_ODE
+            print("      体積の成長 ln(h_t/D)/E_r = %.2f m(進んだ距離の解 %.2f m) : %s"
+                  % (xnum, xe, "PASS" if ok else "FAIL"))
+            ok_all = ok_all and ok
+        if tag == "sht":
+            # 流動深 0.5 m < 下限 0.6 m なので、領域の中央部(下流端の壁にたまる所を除く)は連行しない
+            # (動き出した 0.5 m を除いた残りの雪の厚さが、連行できる層の厚さのまま)
+            dmax = max(abs(sd[idx(i, j)] - LAYER) for j in range(1, NY + 1) for i in range(100, 201))
+            ok = dmax < TOL_SD
+            print("      連行なし max|sd − %.1f|(i = 100〜200)= %.1e m : %s" % (LAYER, dmax, "PASS" if ok else "FAIL"))
+            ok_all = ok_all and ok
 
-print("== avalanche 構成 2〜5(一様な斜面)検定: %s ==" % ("PASS" if ok_all else "FAIL"))
-sys.exit(0 if ok_all else 1)
+    print("== avalanche 構成 2〜5(一様な斜面)検定: %s ==" % ("PASS" if ok_all else "FAIL"))
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

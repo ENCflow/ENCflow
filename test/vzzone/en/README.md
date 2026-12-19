@@ -239,8 +239,8 @@ zones 1 and 2, vexternal for zone 3) agrees with the drainage plus the baseflow,
 
 `Run_MPI.sh N` compares `Log.txt` and the two CSV files of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows)
 with the serial reference under the same conditions (ULP = 0), evaluates item 2, also compares the two CSV files byte for byte
-with a 1-rank run of the same binary, and runs avg, strictfail (all ranks must stop together), save and restart, and bflow with
-MPI to evaluate items 2 and 4–8 (dup is not run with MPI).
+with a 1-rank run of the same binary, and runs dup, avg, strictfail (all ranks must stop together), save and restart, and bflow
+with MPI to evaluate items 2–8.
 
 ## Results
 

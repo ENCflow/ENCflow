@@ -387,12 +387,12 @@ outvz with `list_sfm_zone: an outlet cell is a VZ cell`.
 
 `Run_MPI.sh N` compares `Log.txt` and `sfm_zone.csv` of the base run on N ranks (default 2; N ≤ 4 because there are 8 rows) with
 the serial reference under the same condition (ULP = 0), applies item 2, and also compares `sfm_zone.csv` byte for byte with a
-1-rank run of the same binary. It runs avg, strictfail (all ranks must stop together), save and restart, lag, et, ic, icmap,
-icfix, icfixmap, the save and restart of ic, icnf (all ranks must stop together), mosaic, overlap and outvz with MPI and applies
-their checks, and also compares the outputs of lag, et and ic, `sfm.dat` saved in the middle of a synchronisation interval
-(psync and lag with 60 s), and `intercept_initloss.dat` saved by ic at 1.5 h byte for byte with a 1-rank run. icmap and icfixmap
-are compared byte for byte with the run of the uniform values on the same number of ranks. bflow, dflt, nok, the check of sync,
-steady, et_steady, ic2, icbad and pbig are not run with MPI.
+1-rank run of the same binary. It runs avg, strictfail (all ranks must stop together), save and restart, bflow, the save and
+restart of bflow, dflt, lag, et, et_steady, ic, icmap, icfix, icfixmap, the save and restart of ic, icnf (all ranks must stop
+together), steady, mosaic, overlap and outvz with MPI and applies their checks, and also compares the outputs of lag, et and ic,
+`sfm.dat` saved in the middle of a synchronisation interval (psync and lag with 60 s), and `intercept_initloss.dat` saved by ic at
+1.5 h byte for byte with a 1-rank run. icmap and icfixmap are compared byte for byte with the run of the uniform values on the
+same number of ranks. nok, the check of sync, ic2, icbad and pbig are not run with MPI.
 
 ## Results
 

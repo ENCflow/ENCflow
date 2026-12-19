@@ -394,13 +394,14 @@ resolution small.
 ```bash
 make
 ./Run.sh          # builds the inputs, runs configurations 1, 2, 4, 5, 6, 7 and the five Checks, then the byte comparison of configuration 3 (about 2 minutes or less with 1 thread)
-./Run_MPI.sh 2    # runs configurations 1, 2, 4, 5, 6, 7 with MPI (N ranks; default 2) with the same checks, and compares the gridded output with result*_serial/ if present
+./Run_MPI.sh 2    # runs configurations 1, 2, 4, 5, 6, 7 with MPI (N ranks; default 2) with the same checks, and compares the gridded output with result*_serial/ left by Run.sh
 python3 Fig.py    # figures in figs/ (python3 Fig.py en for the English versions in en/figs/)
 ```
 
 Pass or fail is decided by the five `Check_*.py` and the byte comparison of configuration 3; there is no comparison with a
-reference. `Run_MPI.sh` does not run configuration 3. If the serial `result*/` have been moved to `result*_serial/` (the mv in the
-notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, and prints MISMATCH and fails when they differ.
+reference. `Run_MPI.sh` does not run configuration 3. `Run.sh` also copies the `result*/` of configurations 1, 2, 4, 5, 6 and 7 to
+`result*_serial/`, and `Run_MPI.sh` compares each `result*/*.txt` with them using `cmp`, and prints MISMATCH and fails when they
+differ (if `Run.sh` has not been run first, it prints a WARNING and does not compare).
 
 | File | Content |
 |---|---|
@@ -414,6 +415,7 @@ notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, 
 | `Run.sh`, `Run_MPI.sh` | execution (serial, MPI) |
 | `Fig.py` | figures (setup.webp, halfar.webp, cirque.webp, avalanche.webp, lc.webp, chan.webp) |
 | `result*/` | gridded output (Hi, Sw, Z and others) and Log.txt |
+| `result*_serial/` | copies of the serial results of configurations 1, 2, 4, 5, 6 and 7 left by `Run.sh` (`Run_MPI.sh` compares the gridded output) |
 | `save_lc*/`, `save_min*/` | saves of configurations 5 and 3 (`glacier.dat` and others) |
 | `Screen*.log` | screen output (the checks read the S_total column) |
 

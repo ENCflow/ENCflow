@@ -6,6 +6,7 @@
 # C(param_rain.txt。降雨源)・D(param_lat.txt。側方溶食)・E(param_lata.txt。自動配分)・F(param_surf.txt。表面流源)・G(param_clip.txt。安全弁)・H(param_map2.txt。可溶率の倍率)・I(param_rech.txt。岩への涵養)・J(param_rechsurf.txt。岩への涵養 + 裸岩の流出水)を Check_analytic.py で解析値と比較し、
 # A のリスタート分割 rt1 → rt2 が通し計算と state.dat・Z9998 でバイト
 # 一致することを確かめる。A の Log.txt は reference とも比較する。
+# 往復を除く 10 構成の result*/ は result*_serial/ にも複製する(Run_MPI.sh が bil を逐次と比べる)
 
 sdir=$(dirname "$(readlink -f "$0")")
 update=
@@ -31,6 +32,10 @@ set -o pipefail
 ./encflow param_rt2.txt | tee -a Screen.log || exit 1
 set +o pipefail
 echo ""
+
+for d in result result_sink result_rain result_lat result_lata result_surf result_clip result_map2 result_rech result_rechsurf; do
+    rm -rf "${d:?}_serial" && cp -r "$d" "${d}_serial"
+done
 
 rc=0
 python3 "$sdir/Check_analytic.py" a result || rc=1

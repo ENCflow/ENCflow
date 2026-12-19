@@ -340,13 +340,13 @@ Run.sh に入れていない計算(SIA 流動を 4 近傍 `gl_diagratio = 0` に
 ```bash
 make
 ./Run.sh          # 入力を作り、構成 1・2・4・5・6・7 を回して 5 つの Check、続けて構成 3 のバイト比較(1 スレッドで約 2 分以下)
-./Run_MPI.sh 2    # MPI(N ランク。既定 2)で構成 1・2・4・5・6・7 を回して同じ判定をし、result*_serial/ があれば分布出力を比べる
+./Run_MPI.sh 2    # MPI(N ランク。既定 2)で構成 1・2・4・5・6・7 を回して同じ判定をし、Run.sh が残す result*_serial/ と分布出力を比べる
 python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
 ```
 
 合否は 5 つの `Check_*.py` と構成 3 のバイト比較で決まり、reference との比較はありません。`Run_MPI.sh` は構成 3 を回しません。
-逐次の `result*/` を `result*_serial/` に移しておくと(`Run_MPI.sh` の冒頭の注記の mv)、各 `result*/*.txt` を `cmp` で比べ、違えば
-MISMATCH を出して失敗にします。
+`Run.sh` は構成 1・2・4・5・6・7 の `result*/` を `result*_serial/` にも複製し、`Run_MPI.sh` は各 `result*/*.txt` をそれと `cmp` で
+比べ、違えば MISMATCH を出して失敗にします(`Run.sh` を先に回していなければ WARNING を出して比べません)。
 
 | ファイル | 内容 |
 |---|---|
@@ -360,6 +360,7 @@ MISMATCH を出して失敗にします。
 | `Run.sh`・`Run_MPI.sh` | 実行(逐次・MPI) |
 | `Fig.py` | 図(setup.webp・halfar.webp・cirque.webp・avalanche.webp・lc.webp・chan.webp) |
 | `result*/` | 分布の出力(Hi・Sw・Z ほか)と Log.txt |
+| `result*_serial/` | `Run.sh` が残す構成 1・2・4・5・6・7 の逐次の結果の写し(`Run_MPI.sh` が分布出力を比べる) |
 | `save_lc*/`・`save_min*/` | 構成 5・3 の save(`glacier.dat` ほか) |
 | `Screen*.log` | 画面の出力(S_total の列を判定が読む) |
 
