@@ -318,8 +318,9 @@ same retreat again through `berode_kb`. Verification:
 in blocks that cover the toe and stop bank erosion until the flow carries them away (Asahi et
 al. 2013; Parker et al. 2011[^parker11]) is represented by the **bank mode** `rf_bank = 1` of
 [rockfall and talus](#rockfall-and-talus-f_rockfall) together with `berode_hcover` (panel (d) of
-the figure above; guides for the critical height H_c and the block size h_cover are under
-"slump blocks" in the [supplement](sediment.md#3-bedload-f_fluvial)). Verification: slump /
+the figure above; guides for the critical height H_c and the block size h_cover, and the upper
+limit of H_c when combined with avalanching, are under "slump blocks" in the
+[supplement](sediment.md#3-bedload-f_fluvial)). Verification: slump /
 slump0 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 

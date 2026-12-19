@@ -83,7 +83,7 @@ The mechanisms at work in this example and the settings that carry them:
 | Bedload carried inward by the secondary flow | equilibrium secondary-flow term (ratio of the near-bed transverse velocity $`r = N_* h\kappa`$; κ is the streamline curvature) | `f_secflow = 1`, `sec_nstar = 7` |
 | Collapse of sandy banks | angle-of-repose avalanching (the part of the slope to a neighbouring cell beyond tanφ is moved to the lower side) | `f_repose = 1`, `repose_phi = 32` (35 in the cohesive configurations) |
 | Erosion of cohesive banks by the flow | bank-erosion law $`E_b = K_b(\tau_*/\tau_{*c,b} - 1)^m`$ (evaluated with τ* of the toe cell next to the bank; the eroded soil is moved to the toe) | `f_berode = 1`, `berode_kb = 3e-5`, `berode_tausc = 0.5` |
-| Block failure and protection of the toe by the blocks | bank mode of [rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) (the part of a bank face above the critical height H_c fails and becomes talus at the toe) and shielding of bank erosion by the talus thickness | `f_rockfall = 1`, `rf_bank = 1`, `rf_hc = 1.5`, `berode_hcover = 0.2` |
+| Block failure and protection of the toe by the blocks | bank mode of [rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) (the part of a bank face above the critical height H_c fails and becomes talus at the toe) and shielding of bank erosion by the talus thickness | `f_rockfall = 1`, `rf_bank = 1`, `rf_hc = 1.2`, `berode_hcover = 0.2` |
 | Bars do not grow above the flood water level | bedload is not carried into a neighbouring cell higher than the water surface (a bank face) | behaviour of `f_fluvial = 1` |
 | Vegetation establishing on exposed bars | degree of fixation a (grows towards 1 as 1 − exp(−t/T_fix) while dry). The critical Shields stress of the bedload leaving the cell, and of bank erosion with the cell as the bank, rises to τ*c (1 + c_τ a). Reset to 0 when scoured 0.1 m below the fixed surface | `f_fixation = 1`, `fix_tfix = 10`, `fix_ctau = 10`, `fix_dzreset = 0.1` |
 | Vegetation slows the flow and traps fines | roughness of fixed cells raised to n (1 + c_n a) | `fix_cn = 2` |
@@ -150,19 +150,20 @@ floodplain (bed + 1 m). The inputs are made by `make_init.py` (`make`).
 
 | Case | Parameter file | Inflow | Banks, fixation, feed | Run time (guide) |
 |---|---|---|---|---|
-| Non-cohesive | param.txt | constant 15 m³/s | angle-of-repose avalanching (32°) | about 20 min |
-| Cohesive | param_cohesive.txt | constant | bank-erosion law (K_b = 3×10⁻⁵ m/s, τ*c,b = 0.5) + avalanching (35°) | about 20 min |
-| Cohesive + slump blocks | param_cohesive_slump.txt | constant | cohesive + slump blocks (H_c = 1.5 m, talus 35°) + shielding by the blocks (h_cover = 0.2 m) | about 20 min |
-| Non-cohesive + capacity feed | param_feed.txt | constant | non-cohesive + capacity feed (sd_feed.txt) | about 20 min |
-| Varying discharge only | param_varq.txt | alternating floods and low flows | non-cohesive (no fixation; for comparison) | about 20 min |
-| Varying discharge + fixation | param_fix.txt | same | non-cohesive + fixation (T_fix = 10 h, c_τ = 10) | about 20 min |
-| Same, gentle recession | param_fixrec.txt | raised to 15 m³/s in 2 min, held 10 min, lowered to 1.5 m³/s over 20 min, low flow 10 min (period 42 min) | same as varying discharge + fixation | about 20 min |
-| Varying discharge + fixation + suspended sediment | param_fixsusp.txt | floods and low flows; fines (0.2 mm) fed at a volume concentration of 0.004 during floods | fixation + suspended sediment + roughness of fixed cells (c_n = 2) | about 1 h 15 min |
-| Varying discharge + fixation + capacity feed | param_fixfeed.txt | floods and low flows | fixation + capacity feed | about 25 min |
-| Varying discharge + fixation + suspended sediment + feed + ledger of fines | param_fixsuspfines.txt | floods and low flows; fines (0.2 mm) fed at 0.5 × the equilibrium concentration of the inflow cells | fixation + suspended sediment + roughness + capacity feed + ledger of fines in the bed (the initial bed is coarse sand only) | about 1 h 5 min |
+| Non-cohesive | param.txt | constant 15 m³/s | angle-of-repose avalanching (32°) | about 15 min |
+| Cohesive | param_cohesive.txt | constant | bank-erosion law (K_b = 3×10⁻⁵ m/s, τ*c,b = 0.5) + avalanching (35°) | about 15 min |
+| Cohesive + slump blocks | param_cohesive_slump.txt | constant | cohesive + slump blocks (H_c = 1.2 m, talus 35°) + shielding by the blocks (h_cover = 0.2 m) | about 15 min |
+| Non-cohesive + capacity feed | param_feed.txt | constant | non-cohesive + capacity feed (sd_feed.txt) | about 15 min |
+| Varying discharge only | param_varq.txt | alternating floods and low flows | non-cohesive (no fixation; for comparison) | about 45 min |
+| Varying discharge + fixation | param_fix.txt | same | non-cohesive + fixation (T_fix = 10 h, c_τ = 10) | about 25 min |
+| Same, gentle recession | param_fixrec.txt | raised to 15 m³/s in 2 min, held 10 min, lowered to 1.5 m³/s over 20 min, low flow 10 min (period 42 min) | same as varying discharge + fixation | about 35 min |
+| Varying discharge + fixation + suspended sediment | param_fixsusp.txt | floods and low flows; fines (0.2 mm) fed at a volume concentration of 0.004 during floods | fixation + suspended sediment + roughness of fixed cells (c_n = 2) | about 1 h 40 min |
+| Varying discharge + fixation + capacity feed | param_fixfeed.txt | floods and low flows | fixation + capacity feed | about 30 min |
+| Varying discharge + fixation + suspended sediment + feed + ledger of fines | param_fixsuspfines.txt | floods and low flows; fines (0.2 mm) fed at 0.5 × the equilibrium concentration of the inflow cells | fixation + suspended sediment + roughness + capacity feed + ledger of fines in the bed (the initial bed is coarse sand only) | about 35 min |
 
-The run times are for gfortran 13.3 (-Ofast -march=native) on 1 thread of an Intel Xeon (2.3 GHz)
-with other cases running at the same time (one core per case).
+The run times are for the default build (gfortran 13.3, OPT=strict) on 4 threads of an Intel Xeon
+(2.3 GHz, 4 cores) with other computations running at the same time; they vary with the load and
+are only a guide.
 
 **Metrics** (plot_results.py; measured over the columns x = 150–650 m): the **channel width** is
 the column mean of the width of the wet cells (depth > 0.1 m), the **maximum shift of the centre**
@@ -192,8 +193,8 @@ needs Python 3, NumPy and matplotlib.
 
 ## Results
 
-The tables and figures are values computed for all configurations with gfortran 13.3 (-Ofast
--march=native, 1 thread). The tables are excerpts from the output of plot_results.py.
+The tables and figures are values computed for all configurations with the default build
+(gfortran 13.3, OPT=strict). The tables are excerpts from the output of plot_results.py.
 
 ### Constant discharge: outer-bank retreat and widening
 
@@ -222,45 +223,53 @@ Width / maximum shift of the centre / maximum amplitude of the wet belt (m; init
 
 | Case | 100 h | 150 h (flood period) | 200 h | Deepest scour (m, 200 h) | Fixed bar cells (inside the initial channel, 200 h) |
 |---|---|---|---|---|---|
-| Non-cohesive (constant Q) | 28.1 / 10.0 / 29 | 32.3 / 16.0 / 35 | 35.1 / 23.7 / 43 | −2.31 | – |
-| Cohesive (constant Q) | 24.6 / 6.0 / 21 | 26.6 / 9.0 / 23 | 28.7 / 12.0 / 25 | −2.26 | – |
-| Cohesive + slump blocks | 26.9 / 9.0 / 25 | 30.6 / 14.0 / 33 | 33.1 / 18.0 / 35 | −2.28 | – |
-| Non-cohesive + capacity feed | 30.5 / 12.0 / 31 | 36.1 / 22.5 / 43 | 39.2 / 25.9 / 45 | −2.18 | – |
-| Varying Q only | 21.7 / 6.0 / 21 | 24.5 / 6.0 / 23 | 25.4 / 13.0 / 27 | −1.97 | – |
-| Varying Q + fixation | 20.8 / 10.0 / 21 | 23.1 / 10.0 / 29 | 23.8 / 17.0 / 33 | −2.24 | 483 (1,932 m²) |
-| Same, gentle recession | 21.0 / 6.0 / 19 | 21.7 / 7.0 / 21 | 22.6 / 9.9 / 25 | −2.06 | 191 (764 m²) |
-| Varying Q + fixation + suspended fines | 15.0 / 8.0 / 21 | 19.1 / 8.8 / 29 | 23.2 / 26.1 / 51 | −2.77 | 1,040 (4,160 m²) |
-| Varying Q + fixation + capacity feed | 20.4 / 11.9 / 23 | 24.1 / 13.0 / 33 | 25.9 / 24.6 / 41 | −2.08 | 851 (3,404 m²) |
-| Varying Q + fixation + fines + feed + ledger of fines | 17.4 / 14.0 / 29 | 28.8 / 25.3 / 89 | 93.1 / 41.1 / 119 | −2.00 | 1,340 (5,360 m²) |
+| Non-cohesive (constant Q) | 26.6 / 9.0 / 27 | 29.5 / 14.9 / 31 | 31.3 / 17.6 / 33 | −2.11 | – |
+| Cohesive (constant Q) | 24.7 / 7.0 / 21 | 26.3 / 9.0 / 21 | 27.4 / 11.0 / 21 | −2.31 | – |
+| Cohesive + slump blocks | 28.0 / 10.0 / 25 | 30.5 / 14.0 / 29 | 32.0 / 16.9 / 29 | −2.09 | – |
+| Non-cohesive + capacity feed | 27.8 / 12.0 / 29 | 31.0 / 19.8 / 33 | 32.7 / 19.0 / 33 | −1.80 | – |
+| Varying Q only | 21.8 / 6.0 / 21 | 23.8 / 6.0 / 21 | 24.4 / 8.8 / 21 | −2.01 | – |
+| Varying Q + fixation | 18.9 / 10.0 / 23 | 21.6 / 12.1 / 27 | 21.8 / 17.0 / 35 | −2.34 | 733 (2,932 m²) |
+| Same, gentle recession | 19.4 / 7.0 / 21 | 20.3 / 6.0 / 21 | 20.6 / 10.0 / 23 | −2.09 | 283 (1,132 m²) |
+| Varying Q + fixation + suspended fines | 13.0 / 8.0 / 19 | 14.9 / 7.6 / 19 | 13.3 / 10.0 / 19 | −2.50 | 1,249 (4,996 m²) |
+| Varying Q + fixation + capacity feed | 17.6 / 13.0 / 25 | 23.4 / 13.6 / 29 | 25.5 / 21.0 / 39 | −2.75 | 1,205 (4,820 m²) |
+| Varying Q + fixation + fines + feed + ledger of fines | 15.6 / 9.0 / 21 | 21.0 / 12.6 / 29 | 22.4 / 25.2 / 39 | −2.60 | 1,085 (4,340 m²) |
 
 (150 h is just an intermediate output for the constant-discharge configurations and a
-flood-period output for the varying-flow configurations. For the configuration with the ledger of
-fines, the values at 150 h and 200 h include the water spilled onto the floodplain.)
+flood-period output for the varying-flow configurations. The two varying Q + fixation
+configurations with capacity feed leave shallow water on the floodplain at 200 h (see "Sediment
+feed" below), but almost all of it is 0.1 m deep or less and does not enter the metrics, which
+count cells deeper than 0.1 m.)
 
 - **The chain of outer-bank retreat works**: the equilibrium secondary-flow term carries sediment
   towards the inner bank and the bed-slope term eases the transverse slope, forming pools on the
   outer banks and bars on the inner banks. As a pool deepens the outer bank face collapses, and
   the toe flow carries the collapsed sediment away so that the retreat continues (cross-section
-  figure: the outer bank retreats by 18 m (x = 420 m) and 28 m (x = 520 m) in 200 h, and the inner
-  bar rises 0.4–0.6 m above the initial bed but stays below the water surface). The retreat is
-  largest not at the apex of a bend but 70–90 m downstream of it (where the main flow crosses the
-  bend and strikes the outer bank), and it grows towards the downstream bends (22, 30, 40 and 46 m
-  in the bends with apexes at x = 350, 450, 550 and 650 m; table 4 of plot_results.py).
+  figure: the outer bank retreats by 16 m (x = 420 m) and 20 m (x = 520 m) in 200 h, and the inner
+  bar rises 0.39 m and 0.59 m above the initial bed but stays below the water surface). The
+  retreat is largest not at the apex of a bend but about 60–90 m downstream of it (where the main
+  flow crosses the bend and strikes the outer bank), and it grows towards the downstream bends
+  (16, 20, 28 and 36 m in the bends with apexes at x = 350, 450, 550 and 650 m; table 4 of
+  plot_results.py). In the configuration whose capacity feed stops the bed degradation upstream,
+  the bend with its apex at x = 350 m also retreats by 16 m (table 4), so the growth towards the
+  downstream bends cannot be explained by the upstream degradation alone (its cause has not been
+  investigated).
 - **Under a constant discharge lateral migration becomes widening and loop extension**: the inner
   bars do not build above the water surface and do not become land, so outer-bank retreat turns
-  directly into widening (non-cohesive: width 20 → 35.1 m, amplitude of the wet belt 19 → 43 m,
-  angle-of-repose avalanching 3,958 m³). The upstream bends move little because the bed
-  degradation without feed (−0.93 m at x = 50–150 m) leaves their banks relatively high.
-- **Cohesive banks retreat more slowly**: with the bank-erosion law (423 m³) and collapse at a
-  repose angle of 35° (1,507 m³), the width at 200 h is 28.7 m and the amplitude 25 m (35.1 m and
-  43 m non-cohesive). Adding slump blocks, banks taller than the critical height H_c = 1.5 m
-  collapse in blocks (1,279 m³), giving a slightly larger width of 33.1 m and amplitude of 35 m;
-  the contribution of the bank-erosion law does not decrease (423 → 458 m³: the shielding by the
-  blocks has little effect).
+  directly into widening (non-cohesive: width 20 → 31.3 m, amplitude of the wet belt 19 → 33 m,
+  angle-of-repose avalanching 3,391 m³).
+- **Cohesive banks retreat more slowly**: with the bank-erosion law (403 m³) and collapse at a
+  repose angle of 35° (1,370 m³), the width at 200 h is 27.4 m and the amplitude 21 m (31.3 m and
+  33 m non-cohesive). Adding slump blocks, banks taller than the critical height H_c = 1.2 m
+  collapse in blocks (1,939 m³), and the width grows to 32.0 m, as wide as the non-cohesive run
+  (amplitude 29 m); the contribution of the bank-erosion law does not decrease (403 → 435 m³: the
+  shielding by the blocks has little effect). Angle-of-repose avalanching keeps the step between
+  neighbouring cells at or below tan 35°·Δx = 1.40 m, so H_c is set below that (with H_c = 1.5 m
+  the bank faces never reach H_c, no slump blocks occur, and the result is the same as the
+  cohesive configuration).
 - **Capacity feed stops the bed degradation** (non-cohesive + capacity feed): the bed change of
-  the channel is −0.04 to −0.12 m (−0.48 to −0.93 m without feed), the upstream bends move too,
-  and the channel spreads the most of the constant-discharge configurations, to a width of 39.2 m
-  and an amplitude of 45 m at 200 h (capacity feed 5,884 m³).
+  the channel is −0.01 to −0.10 m (−0.51 to −0.95 m without feed). The width at 200 h is 32.7 m,
+  the widest of the constant-discharge configurations, and the amplitude is 33 m, the same as the
+  non-cohesive run (capacity feed 6,701 m³).
 
 ### Varying discharge and fixation: the inner bank becomes land
 
@@ -274,43 +283,45 @@ deposition at 200 h:
 
 | Case | Fixed cells (inside the initial channel) | of which z − z0 > 1.0 m | Maximum z − z0 of fixed bars (m) | Bed change x = 50–150 / 150–300 / 300–500 m | Floodplain deposition > 0.1 m (cells) |
 |---|---|---|---|---|---|
-| Non-cohesive (constant Q) | – | – | – | −0.93 / −0.72 / −0.48 | 0 |
-| Non-cohesive + capacity feed | – | – | – | −0.04 / −0.04 / −0.12 | 0 |
-| Varying Q only | – | – | – | −0.87 / −0.57 / −0.37 | 0 |
-| Varying Q + fixation | 483 | 0 | 0.87 | −0.85 / −0.56 / −0.51 | 0 |
-| Same, gentle recession | 191 | 0 | 0.77 | −0.82 / −0.54 / −0.39 | 0 |
-| Varying Q + fixation + suspended fines | 1,040 | 115 | 1.17 | −0.35 / −0.57 / −0.69 | 196 |
-| Varying Q + fixation + capacity feed | 851 | 72 | 1.07 | −0.14 / −0.08 / −0.39 | 0 |
-| Varying Q + fixation + fines + feed + ledger of fines | 1,340 | 550 | 1.64 | −0.00 / −0.00 / −0.04 | 694 |
+| Non-cohesive (constant Q) | – | – | – | −0.95 / −0.75 / −0.51 | 0 |
+| Non-cohesive + capacity feed | – | – | – | −0.01 / −0.02 / −0.10 | 0 |
+| Varying Q only | – | – | – | −0.88 / −0.59 / −0.38 | 0 |
+| Varying Q + fixation | 733 | 0 | 0.86 | −0.86 / −0.66 / −0.72 | 0 |
+| Same, gentle recession | 283 | 0 | 0.77 | −0.83 / −0.59 / −0.47 | 0 |
+| Varying Q + fixation + suspended fines | 1,249 | 0 | 0.69 | −0.52 / −0.61 / −0.74 | 121 |
+| Varying Q + fixation + capacity feed | 1,205 | 184 | 1.14 | −0.25 / −0.40 / −0.40 | 91 |
+| Varying Q + fixation + fines + feed + ledger of fines | 1,085 | 318 | 1.18 | −0.17 / −0.34 / −0.40 | 110 |
 
 (The floodplain is at the initial bed + 1.0 m. The two cohesive configurations have almost the
-same bed change as the non-cohesive one and are left out of the table. In the configuration with the
-ledger of fines, water remains on the floodplain at 200 h, and the bed change is a mean that includes
-those wet cells (with almost no change).)
+same bed change as the non-cohesive one and are left out of the table. The bed change is the mean
+over the wet cells (depth > 0.05 m) of the channel at 200 h; cells of water standing on the
+initial floodplain surface (z − z0 > −0.1 m) are excluded.)
 
 - **Varying discharge alone does not turn the inner bank into land**: bars exposed at low flow are
-  eroded by the next flood (width 25.4 m and amplitude 27 m at 200 h; the flood lasts about half
+  eroded by the next flood (width 24.4 m and amplitude 21 m at 200 h; the flood lasts about half
   of the period, so the change is smaller than under a constant discharge).
-- **With fixation the inner bank stays as land**: bars exposed at low flow become fixed (483 cells
-  = 1,932 m² with a > 0.5 inside the initial channel at 200 h) and survive the next flood. The
-  outer banks keep retreating (amplitude 33 m), and at low flow the water gathers in the pools
-  along the outer banks. In the flood period (150 h) 99 of 324 fixed cells are submerged; the top
-  of the fixed bars (at most +0.87 m) stops at the flood water surface and does not reach
+- **With fixation the inner bank stays as land**: bars exposed at low flow become fixed (733 cells
+  = 2,932 m² with a > 0.5 inside the initial channel at 200 h) and survive the next flood. The
+  outer banks keep retreating (amplitude 35 m), and at low flow the water gathers in the pools
+  along the outer banks. In the flood period (150 h) 179 of 580 fixed cells are submerged; the top
+  of the fixed bars (at most +0.86 m) stops at the flood water surface and does not reach
   floodplain level.
-- **A gentle recession gives less fixation** (param_fixrec.txt): 191 fixed cells (483 with the
-  rectangular wave), bar top 0.77 m, width 22.6 m. Bed-load deposition is capped by the water
+- **A gentle recession gives less fixation** (param_fixrec.txt): 283 fixed cells (733 with the
+  rectangular wave), bar top 0.77 m, width 20.6 m. Bed-load deposition is capped by the water
   surface of the supplying cell, so the highest deposition happens during the peak; a longer
   recession shortens the peak and slows everything down.
-- **Suspended fines fill the initial channel with bars, and the flow cuts new bends**
+- **Suspended fines settle along both banks and narrow the low-flow channel**
   (param_fixsusp.txt): feeding fines during the floods lets the fines settle on and around the
-  fixed bars, which grow: the fixed cells increase to 1,040, of which 115 rise above floodplain
-  level (bar top 1.17 m), and the low-flow channel narrows to 15.0 m at 100 h. Once the initial
-  channel is filled, from about 150 h the flow cuts new bends into the floodplain that cross the
-  initial channel (x ≈ 180–470 m; wavelength 70–90 m, less than half the initial one), and the
-  amplitude of the wet belt grows to 51 m at 200 h. Fines settle on the floodplain near the inlet
-  (196 cells). This configuration is sensitive to the numerical settings of the flow: with the
-  opening treatment f_opening_dynamic = 2, the bar top stops at about 0.8 m and the outer banks
-  almost stop retreating.
+  fixed bars, and the fixed cells increase to 1,249 (733 with fixation alone). The low-flow
+  channel narrows to 13.0 m at 100 h and 13.3 m at 200 h, the amplitude of the wet belt stays at
+  the initial 19 m, and the bends do not bulge out. The top of the fixed bars is at most 0.69 m and
+  does not reach floodplain level, and the mean bed inside the initial channel is about −0.17 m
+  (x = 50–500 m). Near the inlet the flow spreads onto the floodplain: fines settle in a fan on
+  the floodplain at x < 50 m (floodplain deposition 121 cells), and downstream of it, at
+  x ≈ 50–100 m, the flow cuts branching grooves into the floodplain. Angle-of-repose avalanching
+  (11,857 m³) and the firings of fluv_dzmax (206,170 edges) are the largest of all configurations,
+  and the behaviour of this configuration also diverges easily (see "Reproducibility" in the
+  notes).
 
 ### Sediment feed: stopping degradation and raising bars to floodplain level
 
@@ -320,39 +331,44 @@ Bed change at 100 h and 200 h (both low-flow periods) of the two varying Q + fix
 configurations with sediment feed. Black = initial banks, green = water edge, brown = fixed bars
 (a > 0.5) inside the initial channel.
 
-- **With capacity feed the fixed bars begin to reach floodplain level** (param_fixfeed.txt): the
-  degradation of the channel eases to −0.08 to −0.39 m (−0.51 to −0.85 m without feed), and of
-  the 851 fixed cells at 200 h (483 without feed) 72 rise above floodplain level (+1.0 m; bar
-  top 1.07 m; capacity feed 3,557 m³).
-- **With the ledger of fines in the bed, bars grow above floodplain level at a feed factor of 0.5,
-  and the floods spill onto the floodplain** (param_fixsuspfines.txt): with an initial bed of
-  coarse sand only (`fines_frac0 = 0`), only fines that have been deposited are re-entrained, so
-  the channel does not degrade and the initial channel fills with bars (bed change inside the
-  initial channel at 200 h +0.95 / +0.64 / +0.49 m at x = 50–150 / 150–300 / 300–500 m). Of the
-  1,340 fixed cells at 200 h, 550 rise above floodplain level (bar top 1.64 m). The intended
-  sequence (deposition during floods → exposure at low flow → fixation → floodplain level)
-  appears without tuning the feed concentration and goes on above floodplain level. Where the bars
-  fill the channel, the flow swings out onto the floodplain and cuts new bends from the inlet to
-  x ≈ 220 m and at x ≈ 350–480 m. From about 125 h the floods spill onto the floodplain, the water
-  does not drain away even at low flow, and at 200 h shallow water is left across the whole width
-  of the floodplain at x ≈ 0–450 m (green lines in the figure; 26,359 wet cells). Floodplain
-  deposition covers 694 cells, capacity feed is 4,151 m³, and the fines carried along with the
-  bed load by the ledger add up to 7.9 × 10⁵ m³.
+- **With capacity feed the fixed bars rise above floodplain level and the bends bulge out into
+  loops** (param_fixfeed.txt): the degradation of the channel eases to −0.25 to −0.40 m (−0.66 to
+  −0.86 m without feed), and of the 1,205 fixed cells at 200 h (733 without feed) 184 rise above
+  floodplain level (+1.0 m; bar top 1.14 m; capacity feed 3,518 m³). The intended sequence
+  (deposition during floods → exposure at low flow → fixation → floodplain level) appears with the
+  capacity feed alone. The initial channel is filling with bars (the mean bed inside the initial
+  channel is +0.38 to +0.51 m at x = 50–500 m), the flow moves by cutting the outer banks, and at
+  200 h the bends bulge out into loops at x ≈ 180–490 m (amplitude of the wet belt 39 m). Bed load
+  also settles on the floodplain (91 cells at x < 240 m), and water spilled during the floods is
+  left at the north edge (along the wall of the computational domain) at x ≈ 300 m.
+- **Adding the ledger of fines in the bed raises more bars above floodplain level, and the floods
+  spill onto the floodplain** (param_fixsuspfines.txt): with an initial bed of coarse sand only
+  (`fines_frac0 = 0`), only fines that have been deposited are re-entrained. Of the 1,085 fixed
+  cells at 200 h, 318 rise above floodplain level (bar top 1.18 m; with capacity feed alone 184 of
+  1,205). The degradation of the channel (−0.17 to −0.40 m) and the filling of the initial channel
+  (mean bed inside the initial channel +0.13 / +0.41 / +0.49 m at x = 50–150 / 150–300 / 300–500 m)
+  are about the same as with capacity feed alone (−0.25 to −0.40 m; +0.39 / +0.38 / +0.51 m). At
+  x ≈ 260–380 m the bends bulge out into loops (amplitude of the wet belt 39 m); the floods spill
+  onto the floodplain, and at 200 h (low flow) shallow water is left on the floodplain, centred on
+  x ≈ 150–320 m (to the edge of the computational domain in the north and to y ≈ 35 m in the
+  south; green lines in the figure; 5,382 floodplain cells, almost all 0.1 m deep or less).
+  Floodplain deposition covers 110 cells (x ≈ 90–310 m), capacity feed is 2,789 m³, and the fines
+  carried along with the bed load by the ledger add up to 5.3 × 10⁵ m³.
 
 ### Ledgers
 
 | Case | Angle-of-repose avalanching | Bank-erosion law | Slump blocks | Capacity feed | Fines carried with bed load | Firings of fluv_dzmax (edges) |
 |---|---|---|---|---|---|---|
-| Non-cohesive (constant Q) | 3,958 | – | – | – | – | 41,274 |
-| Cohesive (constant Q) | 1,507 | 423 | – | – | – | 7,406 |
-| Cohesive + slump blocks | 1,197 | 458 | 1,279 | – | – | 22,669 |
-| Non-cohesive + capacity feed | 4,306 | – | – | 5,884 | – | 126,155 |
-| Varying Q only | 1,792 | – | – | – | – | 852 |
-| Varying Q + fixation | 3,190 | – | – | – | – | 406 |
-| Same, gentle recession | 2,181 | – | – | – | – | 144 |
-| Varying Q + fixation + suspended fines | 15,216 | – | – | – | – | 292,347 |
-| Varying Q + fixation + capacity feed | 5,626 | – | – | 3,557 | – | 10,102 |
-| Varying Q + fixation + fines + feed + ledger of fines | 8,623 | – | – | 4,151 | 790,965 | 48,947 |
+| Non-cohesive (constant Q) | 3,391 | – | – | – | – | 19,761 |
+| Cohesive (constant Q) | 1,370 | 403 | – | – | – | 9,296 |
+| Cohesive + slump blocks | 1,644 | 435 | 1,939 | – | – | 27,530 |
+| Non-cohesive + capacity feed | 4,773 | – | – | 6,701 | – | 90,799 |
+| Varying Q only | 1,163 | – | – | – | – | 259 |
+| Varying Q + fixation | 3,364 | – | – | – | – | 394 |
+| Same, gentle recession | 1,598 | – | – | – | – | 0 |
+| Varying Q + fixation + suspended fines | 11,857 | – | – | – | – | 206,170 |
+| Varying Q + fixation + capacity feed | 6,733 | – | – | 3,518 | – | 12,258 |
+| Varying Q + fixation + fines + feed + ledger of fines | 6,868 | – | – | 2,789 | 526,631 | 8,138 |
 
 (m³. Collapse and erosion are bulk volumes, feed and fines are solid volumes. plot_results.py
 reads them from the ledgers in the screen output.)
@@ -382,11 +398,11 @@ reads them from the ledgers in the screen output.)
   but below the exchange layer there is a single uniformly mixed layer with no vertical
   stratigraphy.
 - **The speed of meander development is not compared with real rivers**: in 200 h the amplitude of
-  the wet belt grows from 19 m to 25–51 m (except the configuration with the ledger of fines,
-  where water remains on the floodplain) and the mechanisms of outer-bank retreat, inner-bank
-  advance and lateral migration of the channel are in place, but under a constant discharge the
-  change is mainly widening and loop extension, and the stage at which the growth of the loops or
-  the speed of migration could be compared with real rivers is not reached.
+  the wet belt grows from 19 m to at most 39 m (it stays at 19 m in the configuration with
+  suspended fines) and the mechanisms of outer-bank retreat, inner-bank advance and lateral
+  migration of the channel are in place, but under a constant discharge the change is mainly
+  widening and loop extension, and the stage at which the growth of the loops or the speed of
+  migration could be compared with real rivers is not reached.
 
 ## Notes
 
@@ -401,15 +417,18 @@ reads them from the ledgers in the screen output.)
   test/uniflow).
 - **Time step**: dt = 0.2 s, and 0.1 s for the two configurations with suspended sediment (the
   configuration with suspended sediment and fixation exceeds the CFL limit at 0.2 s).
-- **Limit of the bed change per update**: `fluv_dzmax` (0.05 m) fires on 144–292,347 edges (ledger
+- **Limit of the bed change per update**: `fluv_dzmax` (0.05 m) fires on 0–206,170 edges (ledger
   table), more often in the varying Q + fixation + suspended fines configuration and the
   non-cohesive + capacity feed configuration. morfac = 50 is large; lowering it reduces this.
 - **Reproducibility**: the same executable gives bit-identical results for any number of threads,
-  but a different compiler, optimisation or CPU (this README uses gfortran 13.3 with -Ofast
-  -march=native, which uses the instructions of the CPU it is built on) changes the rounding, which
-  the feedback between bank collapse and flow amplifies into different numbers.
-  When comparing, look at the direction and size of the differences between configurations rather
-  than at matching values of width or amplitude.
+  but a different compiler, optimisation or CPU (this README uses the default build OPT=strict,
+  which for gfortran includes -march=native and so uses the instructions of the CPU it is built
+  on) changes the rounding, which the feedback between bank collapse and flow amplifies into
+  different numbers. When comparing, look at the direction and size of the differences between
+  configurations rather than at matching values of width or amplitude. The varying Q + fixation +
+  suspended fines configuration diverges particularly easily: with a different compiler,
+  optimisation or code version, instead of the channel narrowing, the initial channel may fill
+  with bars and the flow may cut new bends into the floodplain (developer.md §176.9).
 
 ## Starting points for sensitivity experiments
 
@@ -421,7 +440,9 @@ reads them from the ledgers in the screen output.)
   eroded.
 - `berode_kb`, `rf_hc`, `berode_hcover`: speed of retreat of cohesive banks. In the slump-block
   configuration the critical height H_c (a value exceeded by the initial bank height + the scour
-  depth of the pool) decides when the retreat starts.
+  depth of the pool) decides when the retreat starts. Because it is combined with angle-of-repose
+  avalanching, H_c is set below the step that avalanching keeps, tan φ·Δx (1.40 m at 35°); above
+  that no slump blocks occur.
 - `inflow_cs_fac`, `fines_la`: the factor of the equilibrium-concentration feed of suspended
   sediment and the thickness of the exchange layer for fines in the bed.
 - `sec_rmax`, `repose_phi`: depth of the pools at the outer banks and how easily the banks

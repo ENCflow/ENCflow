@@ -278,8 +278,8 @@ H_ss = sd* ln(W0/U)、斜面の横断の曲率が −U/D_eff(D_eff = D (1 − e^
 **崩落土塊(slump block)による河岸の自己保護。** 粘着性の河岸が塊で崩れ、落ちた土塊が脚部を覆って
 流れが運び去るまで河岸の侵食を止める過程(Asahi ら 2013、Parker ら 2011[^parker11])は、
 [崩落と崖錐](#崩落と崖錐f_rockfall)の**河岸モード** `rf_bank = 1` と `berode_hcover` で表します
-(上の図の (d)。限界高さ H_c と土塊の大きさ h_cover の目安は[解説](sediment.md#3-掃流砂f_fluvial)の
-「崩落土塊」)。検証: [test/berode](../../test/berode/) の slump / slump0、例題:
+(上の図の (d)。限界高さ H_c と土塊の大きさ h_cover の目安と、安息角崩落と組むときの H_c の上限は
+[解説](sediment.md#3-掃流砂f_fluvial)の「崩落土塊」)。検証: [test/berode](../../test/berode/) の slump / slump0、例題:
 [examples/meander](../../examples/meander/) の param_cohesive_slump.txt。
 
 ![内岸砂州の定着: 定着度 a の時間変化と効く場所](../figs/geomorph_fixation.svg)

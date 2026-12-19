@@ -810,8 +810,10 @@ in Part I of the user's guide.
 - f_fluvial = 1, fluv_slope = 1, f_secflow = 1 (equilibrium secondary flow), f_repose = 1 (angle-of-repose collapse),
   f_berode = 1 (cohesive banks). Repeated floods and low flows with f_fixation = 1 let inner bars emerge, and fluv_bcfeed = 1
   removes bed lowering by the lack of supply.
-- To raise bars to floodplain height, add suspended sediment f_suspend = 1 with equilibrium-concentration feed (inflow_cs_eq)
-  and f_bedfines = 1.
+- Adding capacity feed to fixation raises inner bars above floodplain height. Adding suspended sediment f_suspend = 1 with
+  equilibrium-concentration feed (inflow_cs_eq) and f_bedfines = 1 raises more of them, and floods spill onto the floodplain.
+  Adding only suspended sediment, without bed-load feed, deposits fines along the banks and narrows the channel (the behaviour
+  is sensitive to computational details).
 - Banks are steps between neighbouring cells, not vector lines. The colonization time and c_τ have no standard literature values
   and must be given. In incised channels without a channel mask, the dynamic reassignment of blocked openings
   (f_opening_dynamic ≥ 2; default 3) carries the flow at the bank toe. Non-equilibrium secondary flow and channel avulsion are

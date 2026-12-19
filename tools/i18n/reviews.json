@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "51f6dbdc217dc6668b2a2bdc9afe7ace05b2d02f7c3cec0a53f5d7878f78c915",
-      "target_sha256": "5b30de1854fc73a200452bd0981d319be08f586b921b340f2a9ec284429f2f74",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "5efb4ee21c641ab40a247145617b8554ea5e46f28bc828a8e32eb541e3eacde0",
+      "target_sha256": "70aa7f033a7b5d198d35725cae76920d1a6e09bd2d1738126ff2ccf4a138e467",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -527,8 +527,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "55975590c6adc10ebd32cdcfd71d16167b3b490469a0e53d36dd52863fcf2651",
-      "target_sha256": "3986163232dac5b76139a43bad5d83a318cef6e7a99cd316767bf290c060a896",
+      "source_sha256": "4dfc3805a9f96128c9c308f25aeec133bdeb271f07aeca8c0eeac010175cd65b",
+      "target_sha256": "032507befa8217d48c122641032601a1de1182e97a9db56c20093b628f5691ba",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "d17842b2cc913fa1bf279a0b820aa785fb285138e6454ec3acf8235e73bcba62",
-      "target_sha256": "268ce3656150ed9e3851917930179b9b455c332fe8ecd99991b33dc76406847a",
-      "reviewer": "Claude (Claude Code session; lake-aquifer exchange row and its key points added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "d845b1ffe7c7bdb55b90f45984d49fec902e06dc9c5e311778f332f2374ba988",
+      "target_sha256": "db3c13ae33a2bd7b3210c2330f1be2de6701c9ec956db66c2662a1e123679305",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -3281,29 +3281,29 @@
     {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
-      "source_sha256": "03550027663b856af53bb4211a5bd3d9054749671e9ece7046eb3220aa2f62a9",
-      "target_sha256": "5c7d6b7270fe00e97f1f503215c7b32c86ce3c6af268dde180180da52c27ac5f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "8a0237fecedab06c8dca1ea49648422d3fb5e40058af7b60da5bcb634f230fcd",
+      "target_sha256": "fef9796837b1b345d8bc2ab32b60a1427330da129e971c3d1c1631e60f02d226",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/feed.png",
       "target": "examples/meander/en/figs/feed.png",
-      "source_sha256": "cd3f8531a5a5d454892197923df20b6c2c98e3450cdd02b07f533560b94dff13",
-      "target_sha256": "a2b5b342c20d1a4c345c03d02eb72927633d919013d8545c3ff12faed30de7a5",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same 100 h and 200 h bed-change maps of the two feed configurations with water edges and fixed bars, translated titles)",
+      "source_sha256": "7484c41afc49a2884ba1a99929b808fb9310301d7c76733a15582565c9073fb2",
+      "target_sha256": "02090ff044bf0b5b113c40c42c2f26f67928e9f94f6c1f80942da8db7fbf99d7",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/fixation.png",
       "target": "examples/meander/en/figs/fixation.png",
-      "source_sha256": "98c15141cf8522004c0649c42e198ef90e3b7b0ccdad1a18e82b06acdba9636d",
-      "target_sha256": "0ec4377ae221418fc9affdf8c42403eb89b0f024b3e220c30bdec3bb6532ac99",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same fixation-degree and low-flow depth maps of the varying Q + fixation run, translated titles)",
+      "source_sha256": "3e17f37b45b8e79a46415621859a7a40b4f016a508897864cbd7a061131144d1",
+      "target_sha256": "4c1048cf47bc3228beed071fa724fc7620b2f931d1be0f63425b76d6ede996bb",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/mechanism.png",
@@ -3317,29 +3317,29 @@
     {
       "source": "examples/meander/figs/metrics.png",
       "target": "examples/meander/en/figs/metrics.png",
-      "source_sha256": "840f61fd433e96345426c531c8450015f9cba585658c70c4d4c3f7e1ad2d8dcb",
-      "target_sha256": "91bc83dfac45866e85f6f21175ca18cd3f6b05d6b9f81db848709a853e026ee6",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same width, centre-shift and wet-belt amplitude series for the ten configurations, translated labels and legend)",
+      "source_sha256": "f4d19de321cc7f4922c0cec0595e76e771a73ba54fa45e06a0a446c993f81f27",
+      "target_sha256": "09a41dbbcdf69ceac88648241768ff081f72a17b56eb512c0c2721b928f4424f",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/planform.png",
       "target": "examples/meander/en/figs/planform.png",
-      "source_sha256": "e53978c97919bff936d31729c252fcb720c61b9185a55ac0623475e6b7b50f16",
-      "target_sha256": "c345e4eeb77a024c67d3207c8acfa2d9df41affb93b9508fcd9a8276a9506eb2",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same initial channel and eight 200 h bed-change maps with the same colours and water edges, translated titles)",
+      "source_sha256": "8309de4bc316f3c8219cc4086710a07e5859cab23eebc6e340c3de3c8dc9b4d0",
+      "target_sha256": "0852c09c40e16affc01b19e47979ff0f255b24118afe69564094838e0e6937dc",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/sections.png",
       "target": "examples/meander/en/figs/sections.png",
-      "source_sha256": "341b65be011edadb2bcf189c7ca1ab7b234bee7ff9178c8c074ddf447b6e8661",
-      "target_sha256": "fc635b4af55ba85329d5819835cf732e7666551b78f269fd3309712450b672d4",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same two cross-section time series at x = 420 and 520 m with the final water surface, translated titles and legend)",
+      "source_sha256": "323ef1f170a9b53291a4cf331f8c1344ab5c713a42ee2516a63ac77a16e19b14",
+      "target_sha256": "1bef6ab3574123a72a9079e39f475e108113574733baee69868655eafb2b9641",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander/figs/setup.png",

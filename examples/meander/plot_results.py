@@ -12,9 +12,11 @@
 
 数表(標準出力。README の表はこれを写したもの):
   表 1  100 / 150 / 200 h の河幅・中心の最大移動・湿潤帯の最大振幅、最深の洗掘、定着セル
-  表 2  定着と給砂の構成の 200 h の定着セル・砂州の高さ・区間ごとの河床変化・氾濫原の堆積
+  表 2  定着と給砂の構成の 200 h の定着セル・砂州の高さ・区間ごとの河道の河床変化・氾濫原の堆積と、
+        初期の河道の中の平均の河床変化・氾濫原の面に乗った水と氾濫原の堆積の範囲
   表 3  画面出力(Screen_<名>.log)の台帳: 安息角崩落・側岸侵食・崩落土塊・容量給砂・細粒分と fluv_dzmax の発動
-  表 4  非粘着性(result)の 200 h の湾曲ごとの外岸の後退と、横断 x = 420・520 m の後退と内岸の砂州の高さ
+  表 4  非粘着性(result)の 200 h の湾曲ごとの外岸の後退(非粘着性+容量給砂と並べる)と、横断 x = 420・520 m の
+        後退と内岸の砂州の高さ
 指標の定義は README の「幾何と設定」を参照。終わった計算の結果ディレクトリだけを扱い、地形 200 h に届かずに
 止まった計算は表と図から外して止まった時刻を示す。
 依存: numpy, matplotlib
@@ -122,9 +124,18 @@ def metrics(h, z):
 
 
 def bed_change(h, z, xa, xb):
-    """x = xa〜xb の湿潤セル(h > 0.05 m)の河床変化の平均"""
-    m = (h > 0.05) & (x[None, :] >= xa) & (x[None, :] <= xb)
+    """x = xa〜xb の河道の湿潤セル(h > 0.05 m)の河床変化の平均。初期の氾濫原の面に乗った水
+    (初期の氾濫原で z − z0 > −0.1 m のセル。削られた河岸の縁は河道に数える)は除く"""
+    m = (h > 0.05) & (inside | (z - z0 <= -0.1)) & (x[None, :] >= xa) & (x[None, :] <= xb)
     return (z - z0)[m].mean()
+
+
+def x_span(m, q=0):
+    """セルの集合 m の x の範囲(q > 0 なら q〜100 − q パーセンタイル)。空なら空文字"""
+    if not m.any():
+        return ""
+    xs = x[np.where(m)[1]]
+    return " x %.0f〜%.0f m" % ((xs.min(), xs.max()) if q == 0 else tuple(np.percentile(xs, (q, 100 - q))))
 
 
 def ledger(log):
@@ -177,8 +188,9 @@ print("(初期: 河幅 20.0 m、中心の移動 0、湿潤帯の最大振幅 19 
 
 # ------------------------------------------------------------------ 表 2
 print()
-print("## 表 2  200 h の定着セル・砂州の高さ・河床変化(湿潤セルの平均)・氾濫原の堆積・湿潤セル")
-print("| ケース | 定着セル(初期河道内) | うち z − z0 > 1.0 m | 定着砂州の最大 z − z0 (m) | 河床変化 x = 50〜150 / 150〜300 / 300〜500 m | 氾濫原の堆積 > 0.1 m(セル) | 湿潤セル(h > 0.05 m) |")
+print("## 表 2  200 h の定着セル・砂州の高さ・河道の河床変化(湿潤セルの平均。氾濫原の面に乗った水を除く)・氾濫原の堆積・湿潤セル")
+print("| ケース | 定着セル(初期河道内) | うち z − z0 > 1.0 m | 定着砂州の最大 z − z0 (m) | 河道の河床変化 x = 50〜150 / 150〜300 / 300〜500 m "
+      "| 氾濫原の堆積 > 0.1 m(セル) | 湿潤セル(h > 0.05 m) |")
 print("|---|---|---|---|---|---|---|")
 for rdir in NAME:
     K = at(rdir, 200)
@@ -190,6 +202,19 @@ for rdir in NAME:
     else:
         fx = "– | – | –"
     print("| %s | %s | %s | %d | %d |" % (NAME[rdir], fx, bc, ((dz > 0.1) & ~inside).sum(), (h > 0.05).sum()))
+
+# 初期の河道の中の平均の河床変化と、氾濫原の面に乗った水・氾濫原の堆積の範囲(200 h)
+print()
+print("200 h の初期の河道の中の平均 z − z0(x = 50〜150 / 150〜300 / 300〜500 m)| 氾濫原の面に乗った水(初期の氾濫原で"
+      " z − z0 > −0.1 m・h > 0.05 m)のセル数と、セルの 90 % が入る x の範囲 | 氾濫原の堆積(> 0.1 m)の x の範囲")
+for rdir in NAME:
+    K = at(rdir, 200)
+    h = rd(rdir, "H", K); dz = rd(rdir, "Z", K) - z0
+    ic = " / ".join("%+.2f" % dz[inside & (x[None, :] >= a) & (x[None, :] <= b)].mean()
+                    for a, b in ((50, 150), (150, 300), (300, 500)))
+    fpw = ~inside & (dz > -0.1) & (h > 0.05)
+    print("  %s: %s | 氾濫原の水 %d(うち h > 0.1 m は %d)%s | 氾濫原の堆積%s" % (
+        NAME[rdir], ic, fpw.sum(), (fpw & (h > 0.1)).sum(), x_span(fpw, 5), x_span(~inside & (dz > 0.1)) or " なし"))
 
 # 定着セルの水没(出水期 150 h と低水期 100・200 h)
 print()
@@ -213,27 +238,36 @@ for c in CASES:
     lg = ledger(c[1])
     print("| %s | %s |" % (NAME[c[0]], " | ".join(f0(lg.get(k)) for k in ("repose", "berode", "rockfall", "cfeed", "fines", "dzclip"))))
 
-# ------------------------------------------------------------------ 表 4: 外岸の後退(非粘着性)
+# ------------------------------------------------------------------ 表 4: 外岸の後退(非粘着性と、容量給砂の構成)
 # 河道の縁 = 氾濫原(列の初期の最高点 = 河床 + 1 m)より 0.5 m 以上低い所の端。初期の河岸からの移動を後退とする。
 # 頂点 x = 350・550 m の湾曲は北へ、450・650 m の湾曲は南へ張り出す(外岸 = 張り出す側)。
-if "result" in NAME:
-    rdir = "result"; K = at(rdir, 200)
-    z = rd(rdir, "Z", K); h = rd(rdir, "H", K)
-    ret = {}                                        # 列 → (北岸の後退, 南岸の後退) m
+def retreat(z):
+    """列 → (北岸の後退, 南岸の後退) m"""
+    ret = {}
     for i in range(NX):
         jc = np.where(h0[:, i] > 0)[0]; jl = np.where(z[:, i] < z0[:, i].max() - 0.5)[0]
         if jc.size and jl.size:
             ret[i] = ((jl.max() - jc.max()) * DX, (jc.min() - jl.min()) * DX)
+    return ret
+
+
+if "result" in NAME:
+    rdir = "result"; K = at(rdir, 200)
+    z = rd(rdir, "Z", K); h = rd(rdir, "H", K)
+    ret = retreat(z)
+    retf = retreat(rd("result_feed", "Z", at("result_feed", 200))) if "result_feed" in NAME else None
     print()
     print("## 表 4  非粘着性(result)の %.0f h の外岸の後退(m。氾濫原より 0.5 m 以上低い所の縁の、初期の河岸からの移動)"
           % times(rdir)[K])
-    print("| 湾曲の頂点 x (m) | 外岸 | 頂点から 100 m 下流までの最大の後退 (m) | その位置 x (m) |")
-    print("|---|---|---|---|")
+    print("| 湾曲の頂点 x (m) | 外岸 | 頂点から 100 m 下流までの最大の後退 (m) | その位置 x (m) "
+          "| 同じ範囲の最大の後退(非粘着性+容量給砂)(m) |")
+    print("|---|---|---|---|---|")
     for xa, side in ((350, 0), (450, 1), (550, 0), (650, 1)):
-        cols = [i for i in ret if xa <= x[i] < xa + 100]
-        v = max(ret[i][side] for i in cols)
-        xs = [x[i] for i in cols if ret[i][side] == v]
-        print("| %d | %s | %.0f | %.0f〜%.0f |" % (xa, ("北", "南")[side], v, min(xs), max(xs)))
+        bc = [i for i in ret if xa <= x[i] < xa + 100]
+        v = max(ret[i][side] for i in bc)
+        xs = [x[i] for i in bc if ret[i][side] == v]
+        vf = "%.0f" % max(retf[i][side] for i in retf if xa <= x[i] < xa + 100) if retf else "–"
+        print("| %d | %s | %.0f | %.0f〜%.0f | %s |" % (xa, ("北", "南")[side], v, min(xs), max(xs), vf))
     for xs, side in ((420, 0), (520, 1)):
         i = int(xs / DX); jc = np.where(h0[:, i] > 0)[0]
         inner = jc[: jc.size // 2] if side == 0 else jc[jc.size // 2:]   # 内岸側の半分
