@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "781767726b844e91b22b197ad5216c088932a704730425ecb38f2041a0022323",
-      "target_sha256": "98b51bda29724989d2673060d85e0ae40ffd667a35bcd8050a12a69b5a37abdf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a3b4034d75ab1b785d5bb6b7ff3f4833a2720fb97031189863f6d81822a88f54",
+      "target_sha256": "971ffdadf24e9ce54be2a754430b737f85d252b35d5fe4c249b8fe8477a2c3ff",
+      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -8960,11 +8960,11 @@
     {
       "source": "test/stg/README.md",
       "target": "test/stg/en/README.md",
-      "source_sha256": "f48b07679de6ebca01e0cf3cd343e9bff2772afcf736116cdc7199d21d2bbd1f",
-      "target_sha256": "0e964edb1dbba4df8848859e54617f53131172b99869b274c26d6663f3a950f3",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d1a308120bc307ede201ce71ed54ddf6546758a1db80c1cf12f93a54c30aa231",
+      "target_sha256": "7fc8d45879ee1021e09191ee8eb04469eba1f7f5d743d76791968b12fa262d90",
+      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/stg/figs/result.webp",
