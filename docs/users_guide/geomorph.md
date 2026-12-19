@@ -1290,8 +1290,9 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(z を�
 動く底層(高橋・中川 1991、江頭 1993 など)は[土石流・斜面崩壊・動く底層の解説](massflow.md#参考文献)、
 沿岸の波浪場による攪拌と輸送(Soulsby 1997、Larson ら 2004、Larson & Wamsley 2007、Stockdon ら
 2006)は[沿岸の波浪場の解説](wavefield_models.md#参考文献)にあります。`f_dbed = 2` の江頭・芦田の
-式は Morpho2DH のマニュアル経由で使っており、原典(江頭・芦田 1992)は照合していません。この章の
-表と本文で直接引いた文献は次のとおりです。
+式は Morpho2DH のマニュアル経由で使っています。原典とされる江頭・芦田 (1992) は照合していませんが、
+同じ形の式を江頭・芦田・佐々木 (1988) で確かめました([土石流・斜面崩壊・動く底層の解説](massflow.md#参考文献))。
+この章の表と本文で直接引いた文献は次のとおりです。
 
 [^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229.(式 (22) の横断勾配の補正の μs・μk を Hasegawa (1984) に帰属させ、記法表で μs = 1.0・μk = 0.45、式 (18) で N* = 7.0 [Engelund 1974] と明記。陸地化したセルを計算から外す扱い(§2.4 式 (33))。developer.md §84.12 で照合)
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765.(式 (6) が横断勾配の補正と同形。桁の見積りに μs = 1.0・μk = 0.7。§84.12)

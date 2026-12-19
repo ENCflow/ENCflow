@@ -329,8 +329,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "32c718dc260ddf36793632db1d60217b75d14e7ba913109da40fb412d6821eb0",
-      "target_sha256": "d5bfd0959848eae420f5268729af80feb234c25f015cac35459506a5ae982856",
+      "source_sha256": "2d394bfa6f5d86efc098613c4ce6b41afb57703a46cfd03bce9d245478049b98",
+      "target_sha256": "5c562782275ab8c5d1fe8699d0768736715e9d3956dbcce56cbff23696109c77",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -410,11 +410,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "ce545386ab5ad71064ec5581cb064732cdb607ce9b5e475962acfe662c240cfe",
-      "target_sha256": "50eea6fc8e2ca6f002f4c62751f8861c9c44eaabaac9665cf130fce4ba94c20d",
-      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
+      "source_sha256": "c889a48ea911270da8756381da1a2654aa26ce9a6eac2ee3fc692e9de4cc7a50",
+      "target_sha256": "6a8203e6e334042bbf38b9faf86443b7b7b88b8bd2e33bcace18bbbacd36b2cc",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/nest.md",

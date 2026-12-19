@@ -1604,9 +1604,11 @@ debris flows, slope failure and moving bed layers (Takahashi and Nakagawa 1991, 
 etc.) in [Debris flow, slope failure and moving bed layer](massflow.md#references); stirring
 and transport by the coastal wave field (Soulsby 1997, Larson et al. 2004, Larson & Wamsley
 2007, Stockdon et al. 2006) in [Coastal wave field explained](wavefield_models.md#references).
-The Egashira–Ashida formula of `f_dbed = 2` is used through the Morpho2DH manual; the original
-(Egashira and Ashida 1992) has not been checked. The works cited directly in the tables and the
-text of this chapter are the following.
+The Egashira–Ashida formula of `f_dbed = 2` is used through the Morpho2DH manual. Egashira and
+Ashida (1992), named as its original, has not been checked, but the same form of the formula was
+checked in Egashira, Ashida and Sasaki (1988) ([Debris flow, slope failure and moving bed
+layer](massflow.md#references)). The works cited directly in the tables and the text of this
+chapter are the following.
 
 [^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229. (Eq. (22) attributes the μs, μk of the transverse-slope correction to Hasegawa (1984), and the notation table states μs = 1.0, μk = 0.45; eq. (18) states N* = 7.0 [Engelund 1974]. Cells that become land are removed from the computation (§2.4, eq. (33)). Checked in developer.md §84.12)
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765. (Eq. (6) has the same form as the transverse-slope correction; μs = 1.0, μk = 0.7 for the order-of-magnitude estimate. §84.12)

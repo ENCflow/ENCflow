@@ -221,7 +221,7 @@ developer.md §28.15)。不透過の辺・領域外・海の近傍は除きま�
 (面の片方の近傍だけが除かれるときは、残る近傍への勾配を使います)。
 
 **f_dbed = 2: 江頭・芦田。** 侵食と堆積が 1 本の式で連続します
-(Morpho2DH の式(5)–(7)[^morpho2dh])。追加パラメータはありません。
+(Morpho2DH の式(5)–(7)[^morpho2dh]。原形は江頭・芦田・佐々木(1988)の堆積速度の式[^egashira88])。追加パラメータはありません。
 
 ```math
 \frac{E}{|\mathbf{V}|} = C_*\tan(\theta - \theta_e),
@@ -802,6 +802,7 @@ $`v_{stop}`$ = 0.05 m/s。混合体の μ・ξ とは慣性の有無で校正値
 
 [^nakatani08]: Nakatani, K., Wada, T., Satofuka, Y. and Mizuyama, T. (2008): Development of "Kanako 2D (Ver.2.00)", a user-friendly one- and two-dimensional debris flow simulator equipped with a graphical user interface. *Int. J. Erosion Control Eng.*, 1(2), 62–72.
 [^morpho2dh]: 竹林洋史: Morpho2DH ver.2 Solver Manual. iRIC Project.(江頭モデルの支配方程式と既定値)
+[^egashira88]: 江頭進治・芦田和男・佐々木浩 (1988): 土石流の流動機構. 第 32 回水理講演会論文集, 485–490. doi:10.2208/prohe1975.32.485(式 (20) の堆積速度 D/v = c* tan(θe − θ) が、侵食 E = −D として上の式と同じ形。平衡勾配の式 (16) は流体相の抵抗の項を含み、上の tan θe = sC/(sC + 1) tan φ はその流速 0 の極限(式 (17)。μk = tan φ、cos θ ≈ 1)。江頭 (1993) の講座の 1 回目(新砂防 46(1), 45–49)の式 (25) も、同じ形の式を「江頭らのもの」として紹介する)
 [^takahashi07]: Takahashi, T. (2007): *Debris Flow: Mechanics, Prediction and Countermeasures*. Taylor & Francis, Leiden.(平衡濃度・侵食速度係数)
 [^tn91]: 高橋保・中川一 (1991): 豪雨時に発生する石礫型土石流の予測. 新砂防, 44(3), 12–19.(侵食速度式(10)(12)、堆積速度式(14)(27)(28)、抵抗則(22)〜(25)、洞谷への適用値 K = 0.01・δe = 0.0001・δd = 0.5・p = 1/3・δ'd = 0.1)
 [^tny91]: 高橋保・中川一・山敷庸亮 (1991): 混合粒径材料からなる土石流扇状地の形成とその侵食. 京都大学防災研究所年報, 34 B-2, 355–372. <https://repository.kulib.kyoto-u.ac.jp/dspace/handle/2433/72336>(不飽和床の侵食式の導出 式(8)〜(11)、掃流状集合流動の平衡濃度 式(12)、上限 0.9c*、δe = 0.0007、掃流状集合流動の抵抗 式(31)、粗粒子の連続式 式(6)、流動深全体にわたる平均粒径 d_L を使う侵食・堆積速度と抵抗 式(16)〜(18)・(29)、流動深を層に分けた粒径選別 式(23)〜(26))
