@@ -3,14 +3,15 @@
 
   figs/setup.webp       水槽の平面と岸沖の断面、計算した範囲と計測の位置(入力だけ。計算結果を使わない)
   figs/flow.webp        試験 C の時間平均の流れと波高(双方向の結合と片方向の結合)
-  figs/rip_speed.svg    離岸流の速さ U_r(5 試験。計測、双方向の結合、片方向の結合)と、その時間変化、計算の範囲の辺から
-                        出ていく波のエネルギーの割合(台帳 wavefield.csv の out_W / in_W)の時間変化
+  figs/rip_speed.svg    離岸流の速さ U_r(5 試験。計測、双方向の結合、片方向の結合)と、その時間変化、反射の辺(側壁と
+                        中央のバーの中心線)が返す波のエネルギーの割合(台帳 wavefield.csv の reflected_W / in_W)の時間変化
   figs/wave_height.svg  波高の岸沖分布(中央のバーの上 y' = 0.01 と溝の中心 y' = 0.5。論文の図 13〜17)
   figs/mwl.svg          平均水位の岸沖分布(同じ)
   figs/flux.svg         岸沖の流量 Uh: 試験 B の x' = 0.08 の沿岸分布(論文の図 10)と、中央のバーの上の岸沖分布(図 9)
   figs/longshore.svg    沿岸方向の流速 V の岸沖分布(論文の図 18)
-  figs/sensitivity.svg  試験 C・片方向の結合の感度(砕波指標 γ、砕波の水平混合、粗度、格子間隔): 波高と U_r
-数表(標準出力): 試験ごとの U_r と、ケース・量ごとの計測との差(平均の差と二乗平均の平方根)。
+  figs/sensitivity.svg  試験 C・片方向の結合の感度(砕波指標 γ、砕波の水平混合、粗度、格子間隔、水槽の全幅): 波高と U_r
+数表(標準出力): 試験ごとの U_r と、ケース・量ごとの計測との差(平均の差と二乗平均の平方根)、水槽の全幅のケースと
+半分のケースの差(全幅の北半分と比べる。南の溝の U_r は流速計を中央のバーの中心線で折り返した 9 点)。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。計算結果がなければ setup.webp だけを描く。
 
 時間平均: 片方向の結合は 200〜400 s(定常)、双方向の結合は 300〜1800 s(離岸流が揺らぐ。論文の測定は 1500 s の平均)。
@@ -112,7 +113,8 @@ class Run:
         self.test = M.CASES[case][0]
         self.two_way = M.CASES[case][1] == 1
         self.dir = "result_" + case
-        self.nx, self.ny = M.dims(M.CASES[case][3])[:2]
+        self.nx, self.ny = M.dims(M.CASES[case][3], M.ylo(case))[:2]
+        self.full = M.ylo(case) != M.Y0            # 水槽の全幅(北半分の行が半分のケースの行と同じ位置)
         a, b = AVG_2W if self.two_way else AVG_1W
         self.steps = ["%04d" % k for k in range(a, b + 1)]
         self.ok = all(os.path.exists(os.path.join(self.dir, "u%s.bil" % s)) for s in self.steps)
@@ -144,13 +146,24 @@ class Run:
         """論文の図 3 の溝の流速計 9 点の Euler 平均流速の沖向きの成分の平均 (cm/s)。"""
         return np.mean([-sample(f["uE"], x, y) for x in ADV_X for y in ADV_Y]) * 100.0
 
-    def leak_series(self):
-        """計算の範囲の辺から出ていく波のエネルギーの、入るエネルギーに対する割合 (%)(台帳の out_W / in_W)。"""
+    def ur_mirror(self, f):
+        """全幅のケースの南の溝の U_r (cm/s)(流速計 9 点を中央のバーの中心線 y = 9.1 m で折り返した位置)。"""
+        return np.mean([-sample(f["uE"], x, 2.0 * M.Y0 - y) for x in ADV_X for y in ADV_Y]) * 100.0
+
+    def ledger_series(self, col):
+        """台帳 wavefield.csv の列 col の、入るエネルギー in_W に対する割合 (%) の時間変化。"""
         t, fr = [], []
         with open(os.path.join(self.dir, "wavefield.csv")) as fp:
             for row in csv.DictReader(fp):
-                t.append(float(row["t_s"])); fr.append(100.0 * float(row["out_W"]) / float(row["in_W"]))
+                t.append(float(row["t_s"])); fr.append(100.0 * float(row[col]) / float(row["in_W"]))
         return np.array(t), np.array(fr)
+
+    def ledger_mean(self, col):
+        """平均する時間(双方向 300〜1800 s、片方向 200〜400 s)の、col / in_W の平均 (%)。"""
+        t, fr = self.ledger_series(col)
+        a, b = AVG_2W if self.two_way else AVG_1W
+        sel = (t >= 20.0 * a) & (t <= 20.0 * b)
+        return fr[sel].mean()
 
     def ur_series(self):
         t, u = [], []
@@ -297,7 +310,7 @@ def fig_rip(runs):
             tt, uu = r.ur_series()
             lab = "%s, %s" % (t, T("双方向", "two-way") if suffix == "" else T("片方向", "one-way"))
             axt.plot(tt, uu, color=c, ls=ls, lw=1.2, label=lab)
-            tl, fr = r.leak_series()
+            tl, fr = r.ledger_series("reflected_W")
             axl.plot(tl, fr, color=c, ls=ls, lw=1.2, label=lab)
     axt.set_ylabel(T("U_r (cm/s)", "U_r (cm/s)"))
     axt.set_xlim(0, 1800)
@@ -305,11 +318,11 @@ def fig_rip(runs):
     axt.grid(alpha=0.3)
     axt.tick_params(labelbottom=False)
     axl.set_xlabel(T("時刻 (s)", "time (s)"))
-    axl.set_ylabel(T("出ていく / 入る (%)", "leaving / entering (%)"))
-    axl.set_ylim(0, 35)
-    axl.legend(fontsize=7, ncol=2, loc="lower right")
-    axl.set_title(T("(c) 計算の範囲の辺から出ていく波のエネルギーの割合(台帳 wavefield.csv の out_W / in_W)",
-                    "(c) Share of wave energy leaving through the sides of the domain (out_W / in_W of wavefield.csv)"),
+    axl.set_ylabel(T("返す / 入る (%)", "returned / entering (%)"))
+    axl.set_ylim(0, None)
+    axl.legend(fontsize=7, ncol=2, loc="upper left")
+    axl.set_title(T("(c) 側壁と中央の線(反射の辺)が返す波のエネルギーの割合(台帳 wavefield.csv の reflected_W / in_W)",
+                    "(c) Share of wave energy returned by the side wall and the centre line (reflecting sides; reflected_W / in_W)"),
                   fontsize=10, loc="left")
     axl.grid(alpha=0.3)
     save(fig, "rip_speed.svg")
@@ -432,7 +445,8 @@ SENS = [("C_1w", T("基本(γ = 0.78、M = 1、n = 0.02、10 cm)", "base (γ = 0
         ("C_1w_gamma06", T("砕波指標 γ = 0.6", "breaker index γ = 0.6"), "#00b894", "--"),
         ("C_1w_mix0", T("砕波の水平混合なし M = 0", "no breaking-induced mixing M = 0"), "#6a4ce2", "-."),
         ("C_1w_n014", T("粗度 n = 0.014", "roughness n = 0.014"), "#008a17", ":"),
-        ("C_1w_dx05", T("格子 5 cm", "5-cm grid"), "#ee7fac", (0, (5, 1, 1, 1)))]
+        ("C_1w_dx05", T("格子 5 cm", "5-cm grid"), "#ee7fac", (0, (5, 1, 1, 1))),
+        ("C_1w_full", T("水槽の全幅(溝 2 本)", "full basin width (two channels)"), "#ec4647", (0, (3, 1, 1, 1, 1, 1)))]
 
 
 def fig_sensitivity(runs, rows):
@@ -464,8 +478,11 @@ def fig_sensitivity(runs, rows):
         if r is None:
             continue
         names.append({"C_1w": T("基本", "base"), "C_1w_gamma06": "γ = 0.6", "C_1w_mix0": "M = 0", "C_1w_n014": "n = 0.014",
-                      "C_1w_dx05": T("格子 5 cm", "5-cm grid")}[case])
+                      "C_1w_dx05": T("格子 5 cm", "5-cm grid"), "C_1w_full": T("全幅、北の溝", "full width, north channel")}[case])
         vals.append(r.ur(r.mean())); cols.append(c)
+        if r.full:
+            names.append(T("全幅、南の溝", "full width, south channel"))
+            vals.append(r.ur_mirror(r.mean())); cols.append(c)
     yk = np.arange(len(names))[::-1]
     ax.barh(yk, vals, 0.6, color=cols)
     for y, v in zip(yk, vals):
@@ -479,6 +496,9 @@ def fig_sensitivity(runs, rows):
 
 
 def stats(runs, rows):
+    print("ledger (mean over the averaging time, % of in_W): out_W, reflected_W")
+    for case, r in runs.items():
+        print("  %-14s out %.4f  reflected %.2f" % (case, r.ledger_mean("out_W"), r.ledger_mean("reflected_W")))
     print("test  U_r meas  two-way (s.d.)   one-way    [cm/s]")
     for t in TESTS:
         out = "%-4s  %7.2f" % (t, M.TESTS[t][4])
@@ -496,7 +516,8 @@ def stats(runs, rows):
     for case, _, _, _ in SENS[1:]:
         r = runs.get(case)
         if r is not None:
-            print("  %-14s %6.2f" % (case, r.ur(r.mean())))
+            print("  %-14s %6.2f" % (case, r.ur(r.mean())) + ("   south channel %6.2f" % r.ur_mirror(r.mean()) if r.full else ""))
+    compare_full(runs)
     print("quantity               case          n   bias    rmse   (measured range)")
     figno = {"E": 13, "C": 14, "D": 15, "B": 16, "G": 17}
     for case in M.CASES:
@@ -529,6 +550,31 @@ def stats(runs, rows):
             d = g[:, 1] - g[:, 0]
             print("%-22s %-13s %2d  %+7.2f %7.2f   (%.2f..%.2f)" % (key, case, len(g), d.mean(), np.sqrt((d ** 2).mean()),
                                                                  g[:, 0].min(), g[:, 0].max()))
+
+
+def compare_full(runs):
+    """水槽の全幅のケースの北半分と、半分のケース(同じ試験・結合)の差。半分の格子の行は全幅の格子の北の行と同じ位置。"""
+    for case, r in runs.items():
+        if not r.full:
+            continue
+        h = runs.get(case.replace("_full", ""))
+        if h is None:
+            continue
+        ff, fh = r.mean(), h.mean()
+        nh = h.ny
+        wet = ff["wet"][:nh] & fh["wet"]
+        sel = wet & (fh["H"] > 0.02)                      # 水深 2 cm を超えるセル
+        def rel(k):
+            d = ff[k][:nh] - fh[k]
+            return np.sqrt((d[sel] ** 2).mean()) / np.sqrt((fh[k][sel] ** 2).mean()) * 100.0
+        dwh = np.abs(ff["Wh"][:nh] - fh["Wh"])[sel]
+        # 全幅の流れの南北の対称性(中央のバーの中心線について折り返した場との差)
+        uf, vf = ff["uE"], ff["vE"]
+        asym = np.sqrt(((uf - uf[::-1]) ** 2)[ff["wet"]].mean()) / np.sqrt((uf ** 2)[ff["wet"]].mean()) * 100.0
+        asymv = np.sqrt(((vf + vf[::-1]) ** 2)[ff["wet"]].mean()) / np.sqrt((vf ** 2)[ff["wet"]].mean()) * 100.0
+        print("full width %s vs half %s (north half, depth > 2 cm, %d cells): rms diff u^E %.1f %%, v^E %.1f %%, "
+              "Wh max %.2f cm (rms %.2f cm); full-width asymmetry u^E %.1f %%, v^E %.1f %%"
+              % (case, h.case, sel.sum(), rel("uE"), rel("vE"), dwh.max() * 100, np.sqrt((dwh ** 2).mean()) * 100, asym, asymv))
 
 
 def main():

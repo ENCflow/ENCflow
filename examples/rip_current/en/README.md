@@ -93,14 +93,17 @@ negative feedback). Two-way coupling is the computation that includes this effec
   recommendation for stopping the grid-scale stripes that grow offshore with two-way coupling
   ([Grid-scale stripes offshore and background viscosity](../../../docs/en/users_guide/wavefield.md#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
   Manning's roughness is 0.02.
-- **Boundaries**: long-wave radiation on the offshore side. The north and south sides are walls and represent the lines
-  of symmetry between neighbouring rips (the 300 m between them is the rip spacing). For the wave field, the offshore
-  side is incident and the north and south sides are lateral Neumann.
+- **Boundaries**: long-wave radiation on the offshore side. The north and south sides represent the lines of symmetry
+  between neighbouring rips (the 300 m between them is the rip spacing); they are walls for the flow and reflecting sides
+  for the wave field (`wf_bc_side = 3`; the waves crossing the side return in the mirrored direction). The offshore side
+  of the wave field is incident. A wall of the flow stops the flow that crosses the line of symmetry obliquely, so it is
+  not the same as the line of symmetry. The effect is checked with the case `bar_1w_wide`, which looks at the central
+  rip of a domain three times wider alongshore (three channels).
 
 The ratio of the rip spacing to the surf-zone width is about 2, within the range of observations (1.5–8) that Haller et al.
 (2002)[^hal02] cite.
 
-Five cases are computed. `param.txt` (case `bar`) is the annotated template, and `make_init.py` writes the
+Six cases are computed. `param.txt` (case `bar`) is the annotated template, and `make_init.py` writes the
 `param_<case>.txt` of the other cases by replacing lines.
 
 | Case | Bathymetry | Wave–current coupling | Grid | Duration |
@@ -110,6 +113,7 @@ Five cases are computed. `param.txt` (case `bar`) is the annotated template, and
 | `bar_dx25` | channel in a bar | two-way | 2.5 m | 1 hour |
 | `cusp` | wavy shoreline | two-way | 5 m | 1 hour |
 | `cusp_1w` | wavy shoreline | one-way | 5 m | 1 hour |
+| `bar_1w_wide` | channel in a bar (900 m alongshore, three channels) | one-way | 5 m | 1 hour |
 
 ## How to run
 

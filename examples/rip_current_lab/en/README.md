@@ -101,9 +101,13 @@ level of each test.
 
 - **Domain and boundaries**: half of the basin (from the centre line of the centre bar, y = 9.1 m, to the side wall,
   y = 18.2 m) over x = 3.0–16.5 m on a 10 cm grid (135 × 91). The centre line of the centre bar is the line of symmetry
-  between the two rips, so it is represented by a wall (the paper also confirms that the two rips behave alike and
-  independently, and concentrates the measurements in half of the basin). The offshore side (x = 3.0 m, above the toe of
-  the 1:5 slope) radiates long waves and is the incident side of the wave field. The time step is 0.025 s.
+  between the two rips, so, like the side wall, it is a wall for the flow and a reflecting side for the wave field
+  (`wf_bc_side = 3`; the waves crossing the side return in the mirrored direction) (the paper also confirms that the two
+  rips behave alike and independently, and concentrates the measurements in half of the basin). The offshore side
+  (x = 3.0 m, above the toe of the 1:5 slope) radiates long waves and is the incident side of the wave field. The time
+  step is 0.025 s. A wall of the flow stops the flow that crosses the line of symmetry obliquely, so it is not the same as
+  the line of symmetry. The effect is checked with the case `C_1w_full`, which computes the full width of the basin
+  ([sensitivity](#sensitivity)).
 - **Bathymetry**: an idealized bathymetry chosen from the description in the paper, not surveyed values. The beach is a
   plane with a slope of 1/26.8 (the local slope near the shoreline in Appendix B of the paper), with z = 0 at x = 14.3 m.
   The bar is 6 cm high above the plane, with its offshore edge, crest and shoreward edge at the positions in the paper,
@@ -128,7 +132,7 @@ level of each test.
   200–400 s. With two-way coupling the rip fluctuates, so it is computed to 1800 s and averaged over 300–1800 s. The
   fields are output every 20 s and averaged.
 
-There are 14 cases. `param.txt` (test B, two-way coupling) is the annotated template, and `param_<case>.txt` for the
+There are 15 cases. `param.txt` (test B, two-way coupling) is the annotated template, and `param_<case>.txt` for the
 other cases are written by `make_init.py`, which replaces lines. The sensitivity cases change the settings of test C with
 one-way coupling one at a time.
 
@@ -140,6 +144,7 @@ one-way coupling one at a time.
 | `C_1w_mix0` | C | one-way | no horizontal mixing by breaking (`wf_break_visc = 0`) |
 | `C_1w_n014` | C | one-way | Manning roughness 0.014 (c_f ≈ 0.004–0.006; the lower end of the estimated range) |
 | `C_1w_dx05` | C | one-way | 5 cm grid (270 × 182; time step 0.0125 s) |
+| `C_1w_full` | C | one-way | full width of the basin (y = 0–18.2 m, two channels; 135 × 182; the south side is a side wall too) |
 
 The comparison with the measurements is made as follows.
 

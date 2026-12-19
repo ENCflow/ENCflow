@@ -7,7 +7,8 @@
   figs/profiles_bar.svg     砂州の溝: 離岸流の軸と砂州の上の岸沖の流速・波高・平均水位、谷の沿岸方向の流れ
   figs/profiles_cusp.svg    波状の汀線: 湾入部の軸とホーンの上の同じ量
   figs/history.svg          離岸流の最大流速と、離岸流の頭(0.1 m/s 以上の最も沖)の位置の時間変化(全ケース)
-数表(標準出力): 離岸流・feeder 流・岸向きの流れ・波高・平均水位の指標。
+数表(標準出力): 離岸流・feeder 流・岸向きの流れ・波高・平均水位の指標。3 倍の幅のケース(bar_1w_wide)は中央の
+離岸流で測り(座標 y は中央の 300 m を 0〜300 m に移す)、その両側の対称の線に接する行を「辺の行」とする。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。計算結果がなければ setup.webp だけを描く。
 
 流速は計算の出力の u・v(wf_flow = 2 では Lagrangian 平均流速 = 水の質量輸送の速さ)。流速計が測る Euler 平均流速は
@@ -63,7 +64,7 @@ def save(fig, name):
     print("wrote", path)
 
 
-C1, C2, C3 = "#257de0", "#f47230", "#00b894"    # 双方向・片方向・格子 2.5 m
+C1, C2, C3, C4 = "#257de0", "#f47230", "#00b894", "#6a4ce2"    # 双方向・片方向・格子 2.5 m・3 倍の幅
 WET = 0.01                                     # 濡れているとみなす水深 (m)
 XLIM = (520.0, -40.0)                          # 図の岸沖の範囲(左が沖)
 DEPTHS = [1.5, 2.5, 4, 6, 8]                   # 平面図に描く静水深の等値線 (m)(砂州の頂は 1.0 m)
@@ -76,10 +77,13 @@ def label(case):
             "bar_1w": T("片方向の結合", "one-way coupling"),
             "bar_dx25": T("双方向の結合、格子 2.5 m", "two-way coupling, 2.5 m grid"),
             "cusp": T("双方向の結合", "two-way coupling"),
-            "cusp_1w": T("片方向の結合", "one-way coupling")}[case]
+            "cusp_1w": T("片方向の結合", "one-way coupling"),
+            "bar_1w_wide": T("片方向の結合、3 倍の幅", "one-way coupling, 3 times wider")}[case]
 
 
 def color(case):
+    if case.endswith("_wide"):
+        return C4
     return C3 if case.endswith("dx25") else (C2 if case.endswith("_1w") else C1)
 
 
@@ -87,13 +91,16 @@ class Run:
     def __init__(self, case):
         self.case = case
         self.kind, self.dx, _ = M.ALL[case]
-        self.nx, self.ny, xs, ys = M.dims(self.kind, self.dx)
-        self.xs, self.y = np.array(xs), np.array(ys)
+        n = M.width(case)
+        self.nx, self.ny, xs, ys = M.dims(self.kind, self.dx, n)
+        y0 = M.LY * (n // 2)                     # 中央の離岸流の区間の南の端(幅 1 倍では 0)
+        self.xs, self.y = np.array(xs), np.array(ys) - y0
         self.dir = "result_" + case
         self.ok = os.path.exists(os.path.join(self.dir, "E9998.bil"))
-        j = self.ny // 2
-        self.axis = [j - 1, j]                   # y = 150 m を挟む 2 行(離岸流の軸・湾入部の中央)
-        self.edge = [0, self.ny - 1]             # 南北の辺の行(砂州の上・ホーン)
+        jy = lambda y: int(round((n * M.LY - (y + y0)) / self.dx - 0.5))   # 行の中心が y(移した座標)の行
+        h = 0.5 * self.dx
+        self.axis = [jy(M.YC + h), jy(M.YC - h)]          # y = 150 m を挟む 2 行(離岸流の軸・湾入部の中央)
+        self.edge = [jy(M.LY - h), jy(h)]                 # 対称の線 y = 0・300 m に接する行(砂州の上・ホーン)
 
     def read(self, name, step="9998"):
         p = os.path.join(self.dir, "%s%s.bil" % (name, step))
@@ -208,7 +215,7 @@ def fig_flow(kind, runs):
 
 # ---- 岸沖の断面と谷の沿岸方向の流れ
 def fig_profiles(kind, runs):
-    cases = [c for c in (kind, kind + "_1w", kind + "_dx25") if c in runs]
+    cases = [c for c in (kind, kind + "_1w", kind + "_dx25", kind + "_1w_wide") if c in runs]
     fig, axs = plt.subplots(2, 2, figsize=(12.0, 8.2), constrained_layout=True)
     ax_u, ax_h, ax_e, ax_v = axs[0, 0], axs[0, 1], axs[1, 0], axs[1, 1]
     lab_ax = {"bar": T("離岸流の軸 y = 150 m", "rip axis y = 150 m"), "cusp": T("湾入部の軸 y = 150 m", "embayment axis y = 150 m")}[kind]
@@ -225,7 +232,7 @@ def fig_profiles(kind, runs):
             ax_u.plot(r.xs, ue, color=color(c), lw=1.2, ls=":", label=T("沖向きの流速 −u^E(Euler)、", "offshore velocity −u^E (Eulerian), ") + label(c))
             ued = np.where(wet_ed, -r.line(f["u"], r.edge), np.nan)
             ax_u.plot(r.xs, ued, color=color(c), lw=1.2, ls="--", label=lab_ed + T("の −u、", ", −u, ") + label(c))
-        if c.endswith("dx25"):
+        if c.endswith("dx25") or c.endswith("_wide"):
             continue
         for rows, ls, lab, wet in ((r.axis, "-", lab_ax, wet_ax), (r.edge, "--", lab_ed, wet_ed)):
             ax_h.plot(r.xs, np.where(wet, r.line(f["Wh"], rows), np.nan), color=color(c), lw=1.8 if ls == "-" else 1.2,
@@ -283,7 +290,7 @@ def fig_history(runs):
             f = {"u": r.read("u", st), "H": r.read("H", st)}
             f["wet"] = f["H"] > WET
             t.append(k * 600 / 60.0); um.append(rip_max(r, f)[0]); rr.append(reach_of(r, f) if k > 0 else np.nan)
-        ls = "--" if r.kind == "cusp" else "-"
+        ls = "--" if r.kind == "cusp" else ("-." if c.endswith("_wide") else "-")
         name = {"bar": T("砂州の溝", "channel in a bar"), "cusp": T("波状の汀線", "wavy shoreline")}[r.kind]
         lab = "%s、%s" % (name, label(c)) if not EN else "%s, %s" % (name, label(c))
         ax.plot(t, um, color=color(c), ls=ls, marker="o", ms=4, lw=1.6, label=lab)
@@ -304,7 +311,7 @@ def fig_history(runs):
 
 
 def table(runs):
-    print("case        rip u^L(m/s) at x_s  u^E(m/s)  reach(m)  feeder|v|(m/s) at (x_s,y)  onshore u(m/s) edge  "
+    print("case          rip u^L(m/s) at x_s  u^E(m/s)  reach(m)  feeder|v|(m/s) at (x_s,y)  onshore u(m/s) edge  "
           "Hm0 x_s=120 axis/edge  setup max axis/edge (cm)")
     for c, r in runs.items():
         f = r.fields()
@@ -312,13 +319,15 @@ def table(runs):
         ue = np.where(f["wet"][r.axis].all(axis=0), -r.line(f["uE"], r.axis), -np.inf).max()
         reach = reach_of(r, f)
         vabs = np.where(f["wet"], np.abs(f["v"]), 0.0)
+        vabs[:min(r.edge)] = 0.0                     # 中央の区間(対称の線の間)だけ
+        vabs[max(r.edge) + 1:] = 0.0
         jm, im_ = np.unravel_index(np.argmax(vabs), vabs.shape)
         ued = np.where(f["wet"][r.edge].all(axis=0), r.line(f["u"], r.edge), -np.inf).max()
         i120 = int(np.argmin(np.abs(r.xs - 120.0)))
         ha, he = r.line(f["Wh"], r.axis)[i120], r.line(f["Wh"], r.edge)[i120]
         ea = np.where(f["wet"][r.axis].all(axis=0), r.line(f["E"], r.axis), -np.inf).max()
         ee = np.where(f["wet"][r.edge].all(axis=0), r.line(f["E"], r.edge), -np.inf).max()
-        print("%-10s  %6.3f at %5.1f     %6.3f   %6.1f    %6.3f at (%5.1f, %5.1f)     %6.3f            "
+        print("%-12s  %6.3f at %5.1f     %6.3f   %6.1f    %6.3f at (%5.1f, %5.1f)     %6.3f            "
               "%5.2f / %5.2f          %5.1f / %5.1f" % (c, um, xm, ue, reach, vabs[jm, im_], r.xs[im_], r.y[jm], ued, ha, he,
                                                        ea * 100, ee * 100))
 

@@ -1,7 +1,7 @@
 # ENCflow/examples/rip_current_lab/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、地形・全ケースの設定(make_init.py)を作る
-#   make run      14 ケースを順に計算する(試験 B・C・D・E・G の双方向の結合と片方向の結合 <試験>_1w、試験 C の感度 C_1w_*)
-#   make run_1w   片方向の結合の 9 ケースだけを計算する(双方向の結合は 1 スレッドで 1 ケース 1 時間余りかかる)
+#   make run      15 ケースを順に計算する(試験 B・C・D・E・G の双方向の結合と片方向の結合 <試験>_1w、試験 C の感度 C_1w_*)
+#   make run_1w   片方向の結合の 10 ケースだけを計算する(双方向の結合は 1 スレッドで 1 ケース 1 時間余りかかる)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する
 #   計測値(data_haller2002/)は論文の PDF から extract_figs.py で作り直せる(README の「データの出典と利用条件」)

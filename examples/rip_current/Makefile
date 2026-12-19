@@ -1,6 +1,6 @@
 # ENCflow/examples/rip_current/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの地形・設定(make_init.py)を作る
-#   make run      5 ケースを順に計算する(bar、bar_1w、bar_dx25、cusp、cusp_1w)
+#   make run      6 ケースを順に計算する(bar、bar_1w、bar_dx25、cusp、cusp_1w、bar_1w_wide)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する
 
