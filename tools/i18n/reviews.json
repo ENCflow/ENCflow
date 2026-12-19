@@ -5270,8 +5270,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ee87eef0ca4e5ce694b51da00bb5c33a140836be3678b1fc3c76ca2f5014b710",
-      "target_sha256": "cd6f3925b699802686e50381917294126ab95712a1d034ac77e518f290e507a2",
+      "source_sha256": "506c44fa231e0f1acb5a0bedbf1a45e2e0e82783e0295e391b74ac24970540f2",
+      "target_sha256": "c7d774f35b566acfa89c46c420a7dad221b5a095c84965ec81b10679deb3aa47",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -8042,11 +8042,11 @@
     {
       "source": "test/repose/README.md",
       "target": "test/repose/en/README.md",
-      "source_sha256": "d3dc5979581f3a6aaceba29365c620267325069689c7a2438921d01c9df34cf2",
-      "target_sha256": "ba7055460cf1a3fa9f4bd219a7ecfe2b8808fcdfba0e7f7cf23e80d9d8184e3d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d9b595029ab9fda205220756533a1b89291645066dacd0d00c75280e5d0c5d89",
+      "target_sha256": "b558d482e99cb57ded422a168f501e1f64c8d26ea54136d27eddeffdc81d5e4f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/repose/figs/result.webp",
@@ -8312,11 +8312,11 @@
     {
       "source": "test/sewer_wq/README.md",
       "target": "test/sewer_wq/en/README.md",
-      "source_sha256": "473fb0cf7073a36cfe3f00c4b7397873d41358ff902497302cd1b631e448b1ae",
-      "target_sha256": "6699c68fda2e306c3c72f2637b7a413fa203f513c682036306d10274710a704e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c6e0ec623073548623d806dd4a0a8b2e61ead3d8f517d90ce692e5950ef77a50",
+      "target_sha256": "7c717dfe8d80b62ac5e41c1398cf345253f64e61293f2b002abda968b38c6dda",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/sewer_wq/figs/setup.webp",
@@ -8330,11 +8330,11 @@
     {
       "source": "test/sewer_wq/figs/sewer_wq.webp",
       "target": "test/sewer_wq/en/figs/sewer_wq.webp",
-      "source_sha256": "cd6132833c84e408be8e39d0bcdf44ab9c573396d4516dd1bf3389ba045276dd",
-      "target_sha256": "4c0e50f5035a9d58407491649f6a519f4d43ecff067ef07a85e66a110651d6c3",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "65f8acb0d8cfffff06a2aa269060b6b11c5be7a5e023ccc1fb4fc9ce6e32ece7",
+      "target_sha256": "e5738a206176012bebf5765adf38119ae96817d0e58b277a483b025ae0118a98",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/sfzone/README.md",

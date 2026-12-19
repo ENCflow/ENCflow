@@ -5,6 +5,7 @@
 #     (2) 終端の最大勾配(軸 4 方向・対角 4 方向)<= tanφ_r + TOL_SLOPE
 #     (3) 活性: 頂上が ZTOP より MIN_DROP 以上下がる
 #     (4) 共動更新恒等: max|(sd − sd0) − (z − z0)| < TOL_SD
+#     (5) 安息角まで緩んで止まる(緩みすぎない): 終端の最大勾配 >= tanφ_r − TOL_REACH
 #   使い方: Check_repose.py <savedir>
 import sys, struct, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +13,7 @@ from make_init import NX, NY, DX, ZTOP
 
 PHI, SD0 = 30.0, 10.0
 TOL_SUM, TOL_SLOPE, MIN_DROP, TOL_SD = 1.0e-9, 1.0e-4, 0.5, 1.0e-10   # 勾配は relax の幾何収束の残差を許す(tan30° の超過は 1.7e-8)
+TOL_REACH = 1.0e-3      # (5) 最大勾配が tan30° に届く許容(角度で約 0.04°)
 
 
 def read_rec(f):
@@ -69,10 +71,14 @@ ok1 = abs(sum_dz) < TOL_SUM
 ok2 = smax <= tanphi + TOL_SLOPE
 ok3 = ZTOP - zmax > MIN_DROP
 ok4 = ident < TOL_SD
+ok5 = smax >= tanphi - TOL_REACH
 print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 最大勾配   : %.6f <= tan(%g deg) = %.6f : %s" % (smax, PHI, tanphi, "PASS" if ok2 else "FAIL"))
+print("(2) 最大勾配   : %.8f <= tan(%g deg) + %.0e = %.8f : %s"
+      % (smax, PHI, TOL_SLOPE, tanphi + TOL_SLOPE, "PASS" if ok2 else "FAIL"))
 print("(3) 活性確認   : peak %.2f -> %.3f m (drop > %.1f) : %s" % (ZTOP, zmax, MIN_DROP, "PASS" if ok3 else "FAIL"))
 print("(4) 共動更新   : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (ident, "PASS" if ok4 else "FAIL"))
-ok = ok1 and ok2 and ok3 and ok4
+print("(5) 緩みすぎ   : %.8f >= tan(%g deg) - %.0e = %.8f : %s"
+      % (smax, PHI, TOL_REACH, tanphi - TOL_REACH, "PASS" if ok5 else "FAIL"))
+ok = ok1 and ok2 and ok3 and ok4 and ok5
 print("== repose 検定: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)
