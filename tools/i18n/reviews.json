@@ -464,11 +464,11 @@
     {
       "source": "docs/users_guide/parallel_run.md",
       "target": "docs/en/users_guide/parallel_run.md",
-      "source_sha256": "3bf18b60399c157ec1fcfcded20bb8dfa0dcea58aa07b52c166de09df4656880",
-      "target_sha256": "087cb051a6f75cb622a063c1844e874006887a92a521c90c2e77088609b8bcfc",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: a table of contents added before section 1 for main's pagetoc check, one line per ## heading, in both files; the rest as reviewed on the branch)",
+      "source_sha256": "c95eb052ffdf2d58308eca403c29547642b9a5b962a64cfcba6ebb994b6b19c8",
+      "target_sha256": "660b60e6d77a82f012873b34202ffd61c44b5c13e8f3a33970ba762d8e118754",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/params_index.md",
