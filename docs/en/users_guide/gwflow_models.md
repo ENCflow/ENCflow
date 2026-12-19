@@ -326,6 +326,11 @@ supply-limited).
 \Delta h_g = -\min\!\left(\frac{Q_n\,\Delta t_s}{N_n\,\Delta x\,\Delta y},\ h_g\right)
 ```
 
+The equal sharing, the cap and the absence of redistribution are our own simplification, not a formula from the
+literature: they keep the computation local to each cell (the shortfall of a dry cell is not taken over by other
+cells) and stable for any time step. The drawdown around a well at scales smaller than a cell and the well loss are
+not represented; pumping lowers the cell-average groundwater level.
+
 With the [fresh/salt two-layer model](salt.md) fresh water is pumped first
 (shallow-screen approximation) and the shortfall comes from the salt
 layer. Verification: [test/pump](../../../test/pump/en/README.md) (total
@@ -348,6 +353,11 @@ $`T_f`$ = `fro_tf`, $`c_t`$ = `fro_ct` (thaw efficiency), $`w`$ is the snow
 water equivalent with $`w_0`$ = `fro_swe0` the e-folding of the snow
 insulation (0: none) and `fro_fimax` the cap. It is the simplest degree-day
 model: ground temperature, frost depth and unfrozen water are not solved.
+The freezing index (the accumulated degree-days below freezing) is an index used in frozen-ground
+engineering[^andersland04], but subtracting the thaw degree-days multiplied by the thaw efficiency $`c_t`$, the
+linear reduction $`1 - FI/FI_{full}`$ of the infiltration capacity and the form $`e^{-w/w_0}`$ of the snow
+insulation are our own simplification, not forms fitted to observations (the reduction is linear so that the
+freezing index $`FI_{full}`$ at which infiltration stops is explicit and the behaviour is easy to read).
 **Basis of the default $`FI_{full}`$ = 20 °C·day**: the Stefan
 equation[^andersland04] gives a frost depth ≈ $`0.06\sqrt{FI}`$ m for a soil
 with a water content of about 0.3, i.e. 0.25 m at $`FI`$ = 20, and
@@ -482,12 +492,13 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | thickness, specific yield and infiltration capacity of the bedrock layer (§5) | **literature value** upper end of the granitic weathered-zone observations[^kosugi06][^katsura08] |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | lateral $`K`$ / initial saturation of layer 2 | **given** 0 = capacity only / **calibration** spin-up for long runs |
 | f_gwc_fluxlaw | 2 | flux law of the conduit layer (§6) | **method** 2: square-root law of turbulent pipe flow (continuum of CFP Mode 2[^shoemaker08]) |
-| gwc_cap / gwc_depth / gwc_sy / gwc_slot_sy | 0.01 m / 3 m / 0.05 / sy/50 | capacity, invert depth, storage coefficient, pseudo-slot | **empirical** dimensions of an urban branch network (examples/sewer_hybrid, [test/conduit](../../../test/conduit/en/README.md)) |
+| gwc_cap / gwc_depth / gwc_sy / gwc_slot_sy | 0.01 m / 3 m / 0.05 / sy/50 | capacity, invert depth, storage coefficient, pseudo-slot | **empirical** an urban branch network: the capacity is of the order of the branch cells of examples/sewer_hybrid (diameter 0.4 m, capacity 0.0126 m), the invert depth 3 m = 2–2.5 m of cover + the pipe height, and $`s_y`$ = capacity / pipe height (0.01/0.2). The pseudo-slot 1/50 is the ratio of [test/conduit](../../../test/conduit/en/README.md) (stiff enough head response under pressure without too many subcycles) |
 | gwc_cnd_m2s | 0 | conductance density | **given** converted from pipe data; 0 = no lateral flow |
 | gwc_inlet / gwc_cw / gwc_co | 0 / 2.66 / 0.15 | inlet density, weir and orifice coefficients | **given** / **derived** weir 1.7 × perimeter 1.5 m / $`C_d`$ 0.6 × 0.25 m² |
 | gwc_leak_layer / gwc_leak_mmh | 0 / 10 mm/h | partner layer and capacity of the leakage | **derived** same as the $`K_{sv}`$ of the surrounding soil |
 | gwc_eps_h / gwc_nsubmax | 1e-2 m / 100 | linearisation width of the square-root law / sub-cycle limit | **numerical** |
-| fro_fifull / fro_fmin / fro_tf / fro_ct | 20 °C·day / 0 / 0 °C / 1 | reduction factor of frozen ground (§8) | **literature value** corresponds to a Stefan frost depth of 0.25 m[^andersland04][^zhao99] |
+| fro_fifull / fro_fmin | 20 °C·day / 0 | freezing index at which infiltration stops, lower bound of the reduction factor (§8) | **literature value** corresponds to a Stefan frost depth of 0.25 m[^andersland04]; infiltration nearly stops in a wet soil whose top layer is frozen[^zhao99] |
+| fro_tf / fro_ct | 0 °C / 1 | freezing temperature, thaw efficiency | **customary value** the freezing point of water / **empirical** thawing counted at the same rate as freezing (our own) |
 | fro_swe0 / fro_fimax / fro_fi0 | 0 / 0 / 0 | snow insulation, cap, initial value | **given** 0 = none; calibration entry for snowmelt events |
 | gwbed_k_mmh / fn_gwbed_k | - | streambed exchange limit $`k_{bed}`$ (§9) | **given** 0 = impervious. Pooled riverbed K[^calver01] spans 0.36-3600 mm/h. No default |
 

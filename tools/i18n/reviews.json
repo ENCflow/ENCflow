@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "409a803dac468049a7b5620bc4da53c71ebf79d36535b146e325d4a649ebbd5f",
-      "target_sha256": "5bc3b39a98ecf0fd1a2d25881b2ee42ef41dc359a25f157aed6797ca89ff9401",
-      "reviewer": "Claude (Claude Code session; test/lake row added to the verification table of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "9fb7459c13f5f5882afa1d9178aa2616277a70ddffa4d023620b9fb175e90962",
+      "target_sha256": "2ba0497e30529d8e79fa7388c441686d1db4036479a9129c55184f6910eea7a5",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -6071,11 +6071,11 @@
     {
       "source": "test/creep/README.md",
       "target": "test/creep/en/README.md",
-      "source_sha256": "5634c7aa8de9ab093f4f563b8ac3a05a045d03c45df75b2ab1330fa21a38db6a",
-      "target_sha256": "8d14ac374bb8307151df9b23f7e356498afc7ffce2f9958ce1f613222f1e1c2a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "68906f5484cc2bc60b670de12b319b7e23a929b3386762f6f8208987fee9f7fa",
+      "target_sha256": "1bc9779265ec4eba797243277bf9aaf10bde0f27bc0cf5ac5f7913d5efb1ccf5",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/creep/figs/profile.webp",
@@ -6890,11 +6890,11 @@
     {
       "source": "test/gtif/README.md",
       "target": "test/gtif/en/README.md",
-      "source_sha256": "eb465218f1354c23525f2c1750b920f626dc973583634358e390270d99437764",
-      "target_sha256": "cd8f6be5047fbc31da7325a0e16794fd8c21efade636c6087f217f4f0c115dcf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0320759133d1725adcf97e6adeb4b8807d7af82544cb2ba7d9b712f9678a726e",
+      "target_sha256": "39a9b9ed486801e47e83074ccb02d7c80f2e1683b7949a64129fc80198665283",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/gtif/figs/result.webp",
@@ -9518,11 +9518,11 @@
     {
       "source": "test/wfdoppler/README.md",
       "target": "test/wfdoppler/en/README.md",
-      "source_sha256": "e8a67d5f0e42be203ddb3306f4b5ca589d6f0804add69a3e79274123c863b382",
-      "target_sha256": "4fe11e99e732e5d868a4a8765411d2189d5c70948faed784ad5f091f38052a5a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "22956a683d77ec4bb9b4fa3a5d375b49a7cf8ad44aceb1dd3ce4b5cb2dd3184c",
+      "target_sha256": "09c43da4d464a91873b334a4ed77239acf8f84608ddaa143f65dfcb604855024",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wfdoppler/figs/result_block.webp",

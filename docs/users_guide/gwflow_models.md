@@ -272,6 +272,10 @@ $`(1-d)\Delta`$。既定の `gwc_diagratio` で $`0.414\Delta`$)だけを通り�
 \Delta h_g = -\min\!\left(\frac{Q_n\,\Delta t_s}{N_n\,\Delta x\,\Delta y},\ h_g\right)
 ```
 
+等分配・頭打ち・再配分なしは、文献の式ではなく独自の簡略化です。セルごとに閉じた計算(涸れたセルの不足を
+ほかのセルが肩代わりしない)と、時間刻みによらない安定を優先しました。井戸のまわりのセルより小さい尺度の
+水位の低下と井戸損失は表さず、取水はセルの平均の地下水位を下げます。
+
 [淡塩 2 層](salt.md)が有効なら淡水を優先して汲み(浅い井戸スクリーンの
 近似)、不足分は塩水層から取ります。検証: [test/pump](../../test/pump/README.md)
 (全貯留の解析値に 13 桁一致、需要 = 実取水)。
@@ -291,7 +295,10 @@ f_{ac} = \max\!\left(f_{\min},\ 1 - \frac{FI}{FI_{full}}\right)
 $`T_f`$ = `fro_tf`、$`c_t`$ = `fro_ct`(融解効率)、$`w`$ は積雪水当量で
 $`w_0`$ = `fro_swe0` が積雪断熱の e-folding(0 で断熱なし)、
 `fro_fimax` は上限です。地温・凍結深・不凍水は解かない度日法の最簡モデル
-です。**既定 $`FI_{full}`$ = 20 °C·day の根拠**: Stefan 式[^andersland04]で
+です。凍結指数(氷点下の度日の積算)は凍土工学で使う指標です[^andersland04]が、融解の度日を融解の効率
+$`c_t`$ を掛けて差し引くこと、浸透能の線形の低減 $`1 - FI/FI_{full}`$、積雪の断熱 $`e^{-w/w_0}`$ の形は
+独自の簡略化で、観測に合わせて決めた形ではありません(線形にしたのは、浸透が止まる凍結指数 $`FI_{full}`$ が
+陽に決まり、挙動を読みやすいため)。**既定 $`FI_{full}`$ = 20 °C·day の根拠**: Stefan 式[^andersland04]で
 含水率 0.3 程度の土の凍結深 ≈ $`0.06\sqrt{FI}`$ m、$`FI`$ = 20 で 0.25 m
 となり、表層 20〜30 cm が凍った湿った土では浸透がほぼ止まる
 [^zhao99]ことに対応します。検証: [test/frost](../../test/frost/README.md)
@@ -408,12 +415,13 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | 風化基岩層の厚さ・比湧水量・浸透能(§5) | **文献値** 花崗岩風化帯の観測[^kosugi06][^katsura08]の上寄り |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | 層 2 の側方 $`K`$ / 初期飽和度 | **与件** 0 = 容量のみ / **校正量** 長期はスピンアップ |
 | f_gwc_fluxlaw | 2 | 管路の流束則(§6) | **方式** 2: 乱流管路流の $`\sqrt{}`$ 則(CFP Mode 2 の連続体化[^shoemaker08]) |
-| gwc_cap / gwc_depth / gwc_sy / gwc_slot_sy | 0.01 m / 3 m / 0.05 / sy/50 | 容量・管底深・貯留係数・疑似スロット | **経験値** 市街地枝管網の諸元(examples/sewer_hybrid、[test/conduit](../../test/conduit/)) |
+| gwc_cap / gwc_depth / gwc_sy / gwc_slot_sy | 0.01 m / 3 m / 0.05 / sy/50 | 容量・管底深・貯留係数・疑似スロット | **経験値** 市街地の枝管網: 容量は examples/sewer_hybrid の枝管のセル(径 0.4 m・容量 0.0126 m)と同程度、管底 3 m = 土被り 2〜2.5 m + 管高、$`s_y`$ = 容量 / 管高(0.01/0.2)。疑似スロットの 1/50 は [test/conduit](../../test/conduit/) の比(被圧の水頭の応答が十分に硬く、サブサイクルが多くなりすぎない) |
 | gwc_cnd_m2s | 0 | 通水能密度 | **与件** 管諸元から換算。0 = 側方なし |
 | gwc_inlet / gwc_cw / gwc_co | 0 / 2.66 / 0.15 | 枡密度・堰係数・オリフィス係数 | **与件** / **導出** 矩形堰 1.7 × 周長 1.5 m / $`C_d`$ 0.6 × 0.25 m² |
 | gwc_leak_layer / gwc_leak_mmh | 0 / 10 mm/h | 層間交換の相手と交換能 | **導出** 管周囲の土の $`K_{sv}`$ と同じ |
 | gwc_eps_h / gwc_nsubmax | 1e-2 m / 100 | $`\sqrt{}`$ 則の線形化幅 / サブサイクル上限 | **数値設定** |
-| fro_fifull / fro_fmin / fro_tf / fro_ct | 20 °C·day / 0 / 0 °C / 1 | 凍土の低減係数(§8) | **文献値** Stefan 式の凍結深 0.25 m に相当[^andersland04][^zhao99] |
+| fro_fifull / fro_fmin | 20 °C·day / 0 | 浸透が止まる凍結指数・低減係数の下限(§8) | **文献値** Stefan 式の凍結深 0.25 m に相当[^andersland04]。表層の凍った湿った土では浸透がほぼ止まる[^zhao99] |
+| fro_tf / fro_ct | 0 °C / 1 | 凍結の温度・融解の効率 | **慣用値** 水の凝固点 / **経験値** 凍結と融解を同じ速さで数える(独自) |
 | fro_swe0 / fro_fimax / fro_fi0 | 0 / 0 / 0 | 積雪断熱・上限・初期値 | **与件** 0 = なし。融雪期の校正入口 |
 | gwbed_k_mmh / fn_gwbed_k | — | 河床交換能 $`k_{bed}`$(§9) | **与件** 0 = 不透。河床 K の集計[^calver01]は 0.36〜3600 mm/h。既定なし |
 

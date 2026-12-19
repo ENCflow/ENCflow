@@ -80,7 +80,9 @@ morfac = 1 × 50 s solve the same equation over the same τ; they differ only by
 
 **Error estimate from the modified equation.** With $`d = 1/3`$ the leading discretisation error of the 9-point Laplacian
 is the isotropic $`(\Delta x^2/12)\nabla^4 z`$[^patra06]. The time error of the explicit (forward Euler) scheme is
-$`-(\Delta t_s/2)\,D^2\nabla^4 z`$. Together, the equation the computation actually solves has a fourth-order term.
+$`-(\Delta t_s/2)\,D^2\nabla^4 z`$ (the modified-equation method[^warming74]: the truncation error
+$`(\Delta t_s/2)\,\partial^2 z/\partial\tau^2`$ is replaced by $`D^2\nabla^4 z`$ using the equation itself). Together, the
+equation the computation actually solves has a fourth-order term.
 
 ```math
 \frac{\partial z}{\partial \tau} = D\,\nabla^2 z + C\,\nabla^4 z,
@@ -311,4 +313,5 @@ The byte comparisons of thin soil and the supply limiter guard the halo exchange
 [^culling60]: Culling, W. E. H. (1960): Analytical theory of erosion. *J. Geol.*, 68, 336–344. (linear diffusion of hillslopes)
 [^carslaw59]: Carslaw, H. S. and Jaeger, J. C. (1959): *Conduction of Heat in Solids*, 2nd ed. Oxford University Press. (the fundamental solution of the one-dimensional diffusion equation; a Gaussian initial distribution spreads as a Gaussian whose variance grows by 2νt)
 [^patra06]: Patra, M. and Karttunen, M. (2006): Stencils with isotropic discretization error for differential operators. *Numer. Methods Partial Differ. Equ.*, 22(4), 936–953. doi:10.1002/num.20129 (stencils whose lowest-order discretisation error is isotropic; checked against the bibliographic record and abstract. That the ENC partition rule gives d = 1/3 follows from the modified equation in developer.md §96)
+[^warming74]: Warming, R. F. and Hyett, B. J. (1974): The modified equation approach to the stability and accuracy analysis of finite-difference methods. *J. Comput. Phys.*, 14(2), 159–179. doi:10.1016/0021-9991(74)90011-4 (the modified-equation method)
 [^johnstone15]: Johnstone, S. A. and Hilley, G. E. (2015): Lithologic control on the form of soil-mantled hillslopes. *Geology*, 43(1), 83–86. doi:10.1130/G36052.1 (checked against the abstract: when transport scales with both slope and soil depth, rock type shows up in the form of soil-mantled hillslopes. The form of the equation and the doi follow the description of Landlab's DepthDependentDiffuser)
