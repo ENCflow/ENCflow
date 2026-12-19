@@ -527,8 +527,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "cac39425a2ec43124866dfbe0631cd80b88302bb0117f51e538d710b9e35f38e",
-      "target_sha256": "cfd205380d4be6739e7a0c3fa6406c9279f1407850ed64b92257e02e0e3447cc",
+      "source_sha256": "19f68288cc868628321055c64e16dca8b6372516430054603ad2dd174222948e",
+      "target_sha256": "00915deac9676076e4826889b4f52068174da7842554fdd2196d843e9d1998b4",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
