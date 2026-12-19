@@ -61,6 +61,17 @@ grain-size distribution (inland fining) is not represented. hs is a
 passive scalar under the dilute assumption; high-concentration mud
 flows (density currents) are out of scope.
 
+The example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) computes a flume experiment of a tsunami
+entering a harbor and compares the erosion and deposition around the harbor with the measurements. It gives the measured
+offshore water level by prescribed water level cells and the soil depth only over the movable bed, and computes the pickup
+in two ways: Itakura-Kishi (no calibration) and f_esform=1 with its coefficient fitted to the measured eroded volume. The
+eroded volume comes close to the measurement, but the deposited volume is half the measured one and the sand deposited at
+the centre of the eddy in the harbor is not represented. With the secondary-flow transport of suspended sediment
+(susp_secflow), the sand gathers at the centre of the eddy, but too much; adding also the correction for the saturation
+of the secondary flow in sharp bends (sec_sat) brings the deposition in the middle of the harbor close to the
+measurement (with the coefficients at their defaults, checked with this experiment only; the sections "Sensitivity" and
+"What this model cannot represent, and the limits of accuracy" of the example).
+
 ## 2. River-mouth deltas
 
 The process in which a river entering still water

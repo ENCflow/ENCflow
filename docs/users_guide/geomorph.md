@@ -280,12 +280,20 @@ H_ss = sd* ln(W0/U)、斜面の横断の曲率が −U/D_eff(D_eff = D (1 − e^
 | sec_nstar | 7.0 | N*。**文献値**(Engelund 1974[^engelund74]、Asahi ら 2013 式 (18)。de Vriend 型の係数 2/κ²(1 − √g/(κC))[^struiksma85] は C = 50 で約 10)。下の注意 |
 | sec_rmax | 1.0 | 横断流速比 r の絶対値の上限(急湾曲での h/R 比例則の打ち切り。1 = 45°) |
 | sec_vmin | 0.01 | 曲率を評価する最小流速 (m/s) |
+| sec_sat | 0 | 急な湾曲での二次流の飽和の補正。1: r に f(β) を掛ける(Blanckaert・de Vriend 2010[^bdv10]。f_secflow と susp_secflow の両方に効く。f_secflow か susp_secflow が必須)。下の注意 |
 
 既定では流砂は水深平均流向に運ばれ、湾曲部の外岸洗掘・内岸堆積は生じません。`fluv_slope = 1`(河床
 勾配項: 横断斜面を下る向きの流砂)と `f_secflow = 1`(平衡二次流項: 河床近傍の流れが湾曲内側へ向く効果)を
 入れると、湾曲部で外岸側が深く内岸側が浅くなる横断形状が形成されます(両方を組で使うのが基本。片方だけ
 では横断勾配が平衡しません)。式は[解説](sediment.md#流砂の向き湾曲部の補正)。係数の既定と出典は上の表にあり、
 採用値は起動時に表示されます([test/bendsed](../../test/bendsed/) はこの既定で検定しています)。
+
+r = N* h κ は湾曲の緩い流れの関係で、水深と曲率半径の比 h/R が大きい急な湾曲や渦では二次流を強く見積もります
+(実際の二次流は h/R に比例して強くならず頭打ちになる。二次流の飽和)。`sec_rmax` は r を打ち切るだけです。`sec_sat = 1` は、
+曲げの指標 β = C_f^−0.275 (h/R)^1/2 (α_U + 1)^1/4(C_f は摩擦係数、α_U は流速の大きさの外向きの勾配の比)の関数 f(β) を
+r に掛けます。f は β = 0.5 で 0.94、1 で 0.52、2 で 0.15 です。f(β) は文献の図の読み取りへの独自の当てはめで、湾曲の
+入口・出口での遅れは入りません。式と限界は[解説](sediment.md#流砂の向き湾曲部の補正)、検証は
+[test/secsusp](../../test/secsusp/README.md) の sat の構成(浮遊砂の二次流の輸送を通して確かめる)です。
 
 ![掃流砂の式の振る舞い: 湾曲部の横断勾配・急勾配礫床の抵抗分割](../figs/geomorph_fluvial.svg)
 
@@ -445,9 +453,28 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 | susp_tausc | 0.05 | 浮遊の限界無次元掃流力 |
 | susp_beta | 1.0 | 沈降の底面濃度係数 |
 | susp_esa | 1e-4 | 平衡濃度係数(f_esform=1 で使用。校正パラメータ。板倉・岸式では不使用) |
+| susp_secflow | 0 | 浮遊砂の二次流の輸送。1: 平衡型(水深平均の流速に加えて、湾曲や渦の内側へ α_s r の速度比で運ぶ)。下の注意 |
+| susp_ck | 0.2 | 鉛直拡散係数 k_z = c_k κ u* h の c_k(susp_secflow の係数 α_s を決める濃度の鉛直分布)。**文献値**(藤井ら 2009[^fujii09] 式 (9)) |
+| susp_cmax | なし | 浮遊砂の体積濃度 hs/(h + hs) の上限(0 < c ≤ 1 − fluv_porosity)。超えた分を河床との交換のたびに河床へ移す。なしなら上限を置かない。下の注意 |
 
 「とりあえず濁りを流してみる」最小入力は `f_suspend = 1` と `sd0` です
 (粒径は既定の細砂 0.2 mm、沈降速度は Rubey 式で自動)。
+
+既定では浮遊砂は水深平均の流速で運ばれ、湾曲や渦の中心へ寄せる二次流の効果は入りません。`susp_secflow = 1` を
+入れると、河床近くの内向きの流れに乗る分を足します(式は[解説](sediment.md#浮遊砂の二次流の輸送susp_secflow))。
+河床近くの横断流速比 r = N* h κ は掃流砂の `f_secflow` と同じ係数 `sec_nstar`・`sec_rmax`・`sec_vmin`
+([湾曲部の横断形状](#湾曲部の横断形状))で求め、`f_secflow` なしでも使えます。係数 α_s(0〜1)は浮遊砂が河床に
+集まるほど 1 に近く、沈降速度が小さい・流れが速い(濃度が鉛直に一様に近い)ほど 0 に近くなります。平衡型で、
+二次流の直線の鉛直分布は独自の簡略化です。移流は既定の MUSCL(`f_scalar_scheme = 3`)で使います(1 次風上では
+数値拡散がこの輸送を打ち消します)。`f_bedmix`・`f_wfsed`・入れ子(`fn_nest`)とは併用できません(開始時に止まります)。
+急な湾曲や渦では、飽和の補正 `sec_sat = 1`([湾曲部の横断形状](#湾曲部の横断形状))で r を弱められます。
+検証は [test/secsusp](../../test/secsusp/README.md) です。
+
+モデルは浮遊砂の濃度が希薄なことを前提にしていて、濃い浮遊砂で沈降が遅くなる効果や密度の効果は入りません。河床との交換の
+前の体積濃度 hs/(h + hs) が 0.1 を超えたセルの更新があると、終了時にその回数と最大の値・時刻を警告します(0.1 は独自の目安)。
+`susp_cmax` を与えると、交換のたびに上限を超える分をその場で河床へ移します(XBeach の cmax[^xbeach] と同じ扱い)。上限は
+濃度を上げた仕組みの誤差を隠すので、警告が出たらまず原因(格子・係数・飽和の補正)を確かめてください。`f_bedmix` では
+使えません(開始時に止まります)。式と限界は[解説](sediment.md#濃い浮遊砂susp_cmax)にあります。
 
 ![浮遊砂の式の振る舞い: 沈降速度(Rubey 式)と平衡濃度(f_esform)](../figs/geomorph_suspend.svg)
 
@@ -1352,6 +1379,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 | 河道 | [joganji_flume](../../examples/joganji_flume/README.md) | 掃流砂・混合粒径 | 常願寺川の 1/100 移動床模型の計測との比較 |
 | 河道 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 貯水池の 20 年の堆砂の進み方 |
 | 河口・沿岸 | [delta](../../examples/delta/README.md) | 掃流砂・浮遊砂・細粒分の帳簿・定着・沿岸漂砂・波浪場 | 河口デルタの形と、砂泥比・植生・波による違い |
+| 河口・沿岸 | [tsunami_harbor](../../examples/tsunami_harbor/README.md) | 掃流砂・浮遊砂 | 津波による港のまわりの侵食と堆積の、水理実験の計測との比較 |
 | 山地渓流 | [mountain_valley](../../examples/mountain_valley/README.md) | 風化・隆起・クリープ・掃流砂・岩盤下刻 | 隆起する V 字谷の斜面の土層と渓流の下刻 |
 | 山地渓流 | [bedrock_cover](../../examples/bedrock_cover/README.md) | 掃流砂・岩盤下刻 | 給砂の量と時期が決める下刻(被覆効果) |
 | 山地渓流 | [debris_bedrock](../../examples/debris_bedrock/README.md) | 土石流・土石流による岩盤侵食 | 1 回の土石流の侵食と、頻度ごとの定常勾配 |
@@ -1384,6 +1412,9 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765.(式 (6) が横断勾配の補正と同形。桁の見積りに μs = 1.0・μk = 0.7。§84.12)
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648.(平衡二次流の係数 N* = 7.0 の出典として Asahi ら (2013) が引く。本文は未照合)
 [^struiksma85]: Struiksma, N., Olesen, K. W., Flokstra, C. and de Vriend, H. J. (1985): Bed deformation in curved alluvial channels. *J. Hydraul. Res.*, 23(1), 57–79. doi:10.1080/00221688509499377(式 (12) の螺旋流の係数 A = (2/κ²)(1 − √g/(κC))。§84.12 で照合)
+[^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (16) の曲げの指標と、図 2b の非線形の補正。補正の曲線は図からの読み取り。developer.md §183)
+[^xbeach]: XBeach の文書 Input parameters(https://xbeach.readthedocs.io/en/latest/input_parameters.html)の cmax(浮遊砂の濃度の上限。既定 0.1)
+[^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (9) の鉛直拡散係数 $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2。藤井ら 1998 にならう)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86.(侵食する河岸と堆積する河岸の移動を別の関係で扱う枠組み。要旨で確認)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422(沖波で書いた CERC 式(式 (2))と、直線汀線の擾乱の線形理論。developer.md §84.15)
 [^nienhuis15]: Nienhuis, J. H., Ashton, A. D. and Giosan, L. (2015): What makes a delta wave-dominated? *Geology*, 43(6), 511–514. doi:10.1130/G36518.1(河川の給砂と波の運び去る力の比 R による波浪卓越型デルタの分類)

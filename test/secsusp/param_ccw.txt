@@ -1,0 +1,72 @@
+!======================================================================
+! secsusp: 浮遊砂の二次流の輸送(susp_secflow)・二次流の飽和(sec_sat)・体積濃度の上限(susp_cmax)の検定
+!   developer.md §182・§183。入力は make_init.py が生成(内径 12 m・外径 18 m の閉じた円環、
+!   Δx = 0.5 m、平らな河床、遠心力と釣り合う水面)。初期流速は一様な速さ 0.5 m/s の円形の
+!   流れ(ユーザールーチン vortex_cw・vortex_ccw)。6 構成(on・ccw・off・ck・sat・cap)を同じ地形で走らせ、
+!   Check_secsusp.py が、半径 R の円を内向きに横切った浮遊砂の量(河床変化と浮遊砂の量の
+!   収支から求める)を理論の流束 2πR h C α_s r U の時間積分と比べる(sat は r に飽和の補正 f(β) を
+!   掛ける)。cap は体積濃度の上限が守られることを確かめる。
+!   構成: on の逆回り(北を上に描いて反時計回り。東西の鏡像)、二次流の輸送あり
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.05
+  t0 = 0
+  tt = 300
+  dt_disp = 50
+  dt_file = 10              ! 判定は 10 s ごとの出力の時間積分を使う
+  dt_recrd = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_ccw'
+  dir_save = 'save_ccw'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_output_mode = 2         ! 出力は bil(単精度の 2 進。浮遊砂の柱状量の桁を残す)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_hs = 1
+/
+
+&list_enc
+/
+
+&list_initial
+  f_user_routine = 'vortex_ccw'  ! 一様な速さ 0.5 m/s の円形の流れ(逆回り)
+  f_htype = 1               ! 水深ファイル(遠心力と釣り合う水面)
+  fn_hinit = 'hinit.txt'
+/
+
+&list_geoinfo
+  lx = 37.0
+  ly = 37.0
+  nx = 74
+  ny = 74
+  f_ztype = 0
+  z0 = 0.0                  ! 平らな河床(0 にして出力の単精度でも河床変化の桁を残す)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 円環 = 1(外は壁)
+  f_rntype = 0
+  rn0 = 0.012
+  sd0 = 1.0
+/
+
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0
+  fluv_porosity = 0.4
+  fluv_sgrav = 1.65
+  f_suspend = 1
+  f_esform = 1
+  susp_d50 = 1.0e-4
+  susp_wf = 0.005
+  susp_tausc = 0.05
+  susp_beta = 4.0
+  susp_esa = 1.0e-3
+  susp_secflow = 1          ! 浮遊砂の二次流の輸送(N* = 7.0 などは既定)
+/

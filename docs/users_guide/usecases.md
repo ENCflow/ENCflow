@@ -543,7 +543,7 @@
 | [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
-| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | — |
+| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | [tsunami_harbor](../../examples/tsunami_harbor/README.md) |
 | [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[test/wfreflect](../../test/wfreflect/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
@@ -593,6 +593,9 @@
   長波放射で入れる。巻き上げられる層は土層厚 sd。
 - 海域マスクのセルには地形変化が働かないので、水域の表し方が要点。砂は板倉・岸式(f_esform = 2)で校正が要らず、泥は
   susp_wf・susp_esa・susp_tausc を校正する。単一粒径なので、堆積の厚さと範囲まで(内陸への細粒化は表さない)。
+- 港の水理実験(例題 tsunami_harbor)では、板倉・岸式のままで侵食量は計測に近いが、主防波堤の堤頭の最も深い侵食は
+  計測の半分ほど(副防波堤は深すぎる)、港の中の堆積は 6 割ほどで、削った砂の 6 割余りは沖へ出る。渦の中心の堆積
+  (計測 1 cm ほど)は既定では表さず、susp_secflow だけでは集まりすぎ、sec_sat も足すと計測に近づく(1 例。係数は既定)。
 
 <a id="uc-waves"></a>**海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰)**
 - 沖は「解く海」(通常セルと初期水位 f_htype = 2)。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann
@@ -652,7 +655,7 @@
 | [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
 | [混合粒径の河床変動・表層の粗粒化](#uc-bedmix) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bedmix](../../test/bedmix/README.md)<br>[test/dbmix](../../test/dbmix/README.md) |
 | [河口デルタの形成](#uc-delta) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [delta](../../examples/delta/README.md) |
-| [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |
+| [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/secsusp](../../test/secsusp/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |
 | [バッドランド・火砕丘の谷形成](#uc-badland) | [土砂・地形変化](geomorph.md) | [badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md)<br>[badland_storm](../../examples/badland_storm/README.md)<br>[test/splash](../../test/splash/README.md)<br>[test/splashlc](../../test/splashlc/README.md) |
 | [崖の後退(メサ・ビュート)](#uc-mesa) | [土砂・地形変化](geomorph.md)+[地下水](gwflow.md) | [mesa](../../examples/mesa/README.md)<br>[test/splashstrata](../../test/splashstrata/README.md)<br>[test/rockfall](../../test/rockfall/README.md) |
 | [地形発達・侵食速度(実水理駆動 LEM)](#uc-lem) | [土砂・地形変化](geomorph.md) | [mountain_valley](../../examples/mountain_valley/README.md)<br>[bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md)<br>[badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md)<br>[badland_storm](../../examples/badland_storm/README.md)<br>[mesa](../../examples/mesa/README.md)<br>[karst](../../examples/karst/README.md)<br>[tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md)<br>[stratovolcano](../../examples/stratovolcano/README.md)<br>[test/hillsoil](../../test/hillsoil/README.md) |
@@ -690,7 +693,9 @@
 <a id="uc-meander"></a>**蛇行河道の発達(外岸の後退と内岸砂州の成長・陸地化・頸部短絡・氾濫原化)**
 - f_fluvial = 1、fluv_slope = 1、f_secflow = 1(平衡二次流)、f_repose = 1(安息角崩落)、f_berode = 1(粘着性河岸)。
   出水・低水の繰り返しと f_fixation = 1 で内岸砂州が陸地化し、fluv_bcfeed = 1 で給砂のない河床低下を消す。
-- 砂州を氾濫原の高さまで育てるには、浮遊砂 f_suspend = 1 と平衡濃度の給砂(inflow_cs_eq)、f_bedfines = 1。
+- 砂州を氾濫原の高さまで育てるには、浮遊砂 f_suspend = 1 と平衡濃度の給砂(inflow_cs_eq)、f_bedfines = 1。浮遊砂も
+  湾曲の内側へ寄せるなら susp_secflow = 1(平衡型。混合粒径 f_bedmix とは併用できない)。曲率半径が水深に比べて小さい
+  急な湾曲では、sec_sat = 1 で二次流の飽和を補正する。
 - 河岸はベクトル線でなく、隣り合うセルの段差。定着時間と c_τ は文献に標準値がないので必ず与える。河道マスクのない掘り込み
   河道では、塞がれた開口の動的振り替え(f_opening_dynamic ≥ 2。既定 3)が河岸脚部の流れを担う。非平衡二次流と流路の
   避難(アバルジョン)の評価は計画中。

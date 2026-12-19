@@ -346,6 +346,53 @@ $`\mu_s = 1.0, \mu_k = 0.45`$ (Asahi et al. 2013[^asahi13] eq. (22), Hasegawa 19
 Verification: [test/bendsed](../../../test/bendsed/en/README.md) (in a 90° bend, with the correction the mean bed change
 on the outer-bank side ends 0.076 m below that on the inner-bank side; without it, it ends 0.006 m above).
 
+**Saturation in sharp bends (sec_sat).** $`r = N_* h\kappa`$ is a linear relation for gently curved flows (small
+$`h\kappa`$). In sharp bends, where the ratio of the depth to the radius of curvature is large, the secondary flow changes
+the vertical profile of the main flow and so weakens itself; it does not grow in proportion to $`h\kappa`$, and in very
+sharp bends it levels off (saturation of the secondary flow[^blanckaert09]). `sec_rmax` only clips $`|r|`$. `sec_sat = 1`
+multiplies $`r`$ by the nonlinear correction of Blanckaert and de Vriend[^bdv10] (it acts on both the bed-load direction
+and the [secondary-flow transport of suspended sediment](#secondary-flow-transport-of-suspended-sediment-susp_secflow) of
+§4).
+
+```math
+r = f(\beta)\,N_* h\,\kappa,\qquad
+\beta = C_f^{-0.275}\left(h|\kappa|\right)^{1/2}\left(\alpha_U + 1\right)^{1/4},\qquad
+f(\beta) = \left[1 + \left(\frac{\beta}{\beta_s}\right)^{m}\right]^{-2/m}
+```
+
+$`C_f = g\,n^2/h^{1/3}`$ is the friction coefficient and $`\alpha_U = (R/U)\,\partial U/\partial n`$ the relative gradient
+of the speed $`U`$ toward the outside $`n`$ of the bend ($`R = 1/|\kappa|`$; 1 for a forced vortex, −1 for a free vortex;
+$`\alpha_s`$ in that paper). $`\partial U/\partial n`$ comes from central differences of $`U`$ between cells. $`\beta`$ is the
+bend parameter of eq. (16) of the paper. $`f(\beta)`$ is our own formula, fitted with $`\beta_s`$ = 0.765 and $`m`$ = 4.5 to
+32 points read off curve 2 of Fig. 2b of the paper (the correction of the direction of the bed shear stress: the solution
+of the nonlinear model of Blanckaert and de Vriend 2003 divided by the linear solution of de Vriend 1977); it differs
+from the points by at most 0.020 (3.8 % relative). $`f`$ is 0.94 at $`\beta`$ = 0.5, 0.52 at 1 and 0.15 at 2, and
+approaches $`(\beta_s/\beta)^2`$ at large $`\beta`$ (the secondary flow levels off at a value independent of $`h/R`$). The
+curve and the points read off are in Figure 1 (e) of [test/secsusp](../../../test/secsusp/en/README.md). The clip by
+`sec_rmax` is applied after the correction. For $`\alpha_U < -1`$ no correction is applied ($`\beta`$ = 0), and in cells
+with roughness $`n`$ = 0, $`f`$ = 0.
+
+What it cannot do and the limits of accuracy:
+
+- $`f(\beta)`$ is our own fit to points read off a figure. In the paper the two corrections, of the momentum transport by
+  the secondary flow and of the bed shear stress, almost collapse on one curve; ENCflow uses the shear-stress correction
+  (curve 2) both for the bed-load direction and for the transport of suspended sediment (the use for suspended sediment
+  is our own choice).
+- The paper's correction is a ratio to the linear solution of de Vriend; ENCflow applies it to the $`r`$ of the Engelund
+  expression ($`N_*`$ = 7.0; our own choice).
+- The lag with which the secondary flow develops and decays behind the curvature at the entrance and exit of a bend
+  (eqs. (19) and (20) of the paper) is not included.
+- The correction is a formula derived from flows in curved channels. The only use in an eddy is one flume experiment
+  of a harbor (mov_lin_ssec_sat of the example
+  [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity): adding the correction to the
+  secondary-flow transport of suspended sediment brings the deposition at the centre of the eddy close to the
+  measurement), and the strength of the secondary flow itself has not been compared.
+- The verification goes through the secondary-flow transport of suspended sediment (the sat configuration of
+  [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.001–1.039 times
+  the theory with the correction, and 0.44–0.61 times that of the configuration without it). The bed-load direction uses
+  the same $`r`$, and the bed-load test ([test/bendsed](../../../test/bendsed/en/README.md)) has no configuration with the
+  correction.
+
 ### Bank retreat and collapse
 
 A bank face (a neighbouring cell b whose
@@ -880,6 +927,109 @@ formula and is set by the settling velocity. Panel (b) plots $`L`$ against the g
 of metres for fine sand, close to a cell size, and kilometres for silt and mud flocs, so mud travels far from where
 it was entrained before it settles. The curves evaluate the expressions for illustrative values; they are not
 computed results.
+
+### Secondary-flow transport of suspended sediment (susp_secflow)
+
+By default suspended sediment moves with the depth-mean velocity, and the effect of the secondary flow in bends and
+eddies, where the flow near the bed turns toward the inside, is not included. With `susp_secflow = 1`, suspended
+sediment moves with the depth-mean velocity $`\mathbf u = (u, v)`$ plus a velocity $`\mathbf u_d`$.
+
+```math
+\mathbf u_d = \alpha_s\,r\,(-v,\ u),
+\qquad
+r = N_*\,h\,\kappa,
+\qquad
+\alpha_s = 1 - 2\left(\frac{1}{a} - \frac{1}{e^{a} - 1}\right),
+\qquad
+a = \frac{w_f}{c_k\,\kappa_K\,u_*}
+```
+
+$`r`$ is the same near-bed transverse velocity ratio as in [direction of transport](#direction-of-transport-bend-correction)
+in §3, with the same coefficients `sec_nstar`, `sec_rmax` and `sec_vmin` (it can be used without `f_secflow`).
+$`(-v, u)`$ is the velocity rotated 90° to the left, so $`\mathbf u_d`$ points to the inside of the bend or eddy whichever
+way the flow turns.
+
+$`\alpha_s`$ takes the vertical concentration profile as the equilibrium exponential profile $`c \propto e^{-a z/h}`$ with
+a vertical diffusivity $`k_z = c_k\,\kappa_K\,u_*\,h`$ (Fujii et al. 2009[^fujii09], eqs. (8)–(10); $`c_k`$ =
+`susp_ck`, default 0.2; $`\kappa_K`$ = 0.4 is the von Kármán constant) and the vertical profile of the secondary flow
+as a straight line from $`rU`$ at the bed to $`-rU`$ at the surface (our own simplification); it is the depth integral
+of their product, the transverse transport, divided by $`r\,U\,C\,h`$ ($`U = |\mathbf u|`$, $`C`$ the depth-mean
+concentration). The secondary flow has a zero depth mean, so it carries no sediment whose concentration is uniform in
+the vertical ($`a \to 0`$, $`\alpha_s \to 0`$), and the more the suspended sediment gathers at the bed
+($`a \to \infty`$), the more it rides on the near-bed flow ($`\alpha_s \to 1`$). The friction velocity is the Manning
+one, $`u_* = \sqrt{g\,n^2\,U^2/h^{1/3}}`$ (without the correction for shear along a slope). The velocity
+$`\mathbf u_d`$ is computed from the depth and velocity at the start of each step and added to the edge fluxes of the
+suspended-sediment advection as the mean of the two cells. The transport stays conservative, so the total solids are
+conserved.
+
+What it cannot do and the limits of accuracy:
+
+- It is an equilibrium model. It does not represent the lag with which the secondary flow grows at the entry of a bend
+  and decays at its exit, nor a vertical concentration profile out of equilibrium.
+- $`r = N_*\,h\,\kappa`$ is an equilibrium relation for gently curved flows (small $`h\,\kappa`$). Where the curvature
+  is large, as in an eddy, $`|r|`$ reaches the upper limit `sec_rmax`, and the secondary flow may be overestimated. The
+  saturation correction for sharp bends (`sec_sat = 1`; [direction of transport](#direction-of-transport-bend-correction)
+  in §3) weakens it, but the correction is a formula derived from flows in curved channels, and its only use in an eddy
+  is one flume experiment of a harbor (next item).
+- In a closed eddy, the suspended sediment keeps being gathered towards the centre. The horizontal diffusion of the
+  concentration of the suspended sediment is not computed, and the model assumes a dilute concentration. By default the
+  concentration has no upper limit, and a warning at the end of the run reports a volume fraction above 0.1 (see
+  [dense suspended sediment](#dense-suspended-sediment-susp_cmax) below). In a flume experiment of a harbor (the
+  sensitivity case of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity)), the volume
+  concentration rose to 0.96 in a few cells at the centre of the eddy and settled at once, and the bed rose above the
+  water surface (the measurement shows a deposit of about 1 cm). With the saturation correction added, the volume
+  concentration stayed below 0.1 (at most 0.06 in the 10 s outputs), and the deposition in the middle of the harbor
+  became 0.81 cm (measured 0.73 cm). The coefficients stay at their defaults and are not fitted to this experiment.
+- The straight vertical profile of the secondary flow is a simplification, and the values of $`\alpha_s`$ have not been
+  compared with experiments or observations.
+- The curvature is evaluated only in cells whose four neighbours are all wet, so $`\mathbf u_d = 0`$ in cells touching
+  a wall, a bank or the waterline.
+- Numerical diffusion of the advection acts against the secondary-flow transport. Use the default MUSCL
+  (`f_scalar_scheme = 3`). With first-order upwind (`f_scalar_scheme = 1`) the computed amount on the judged circles
+  of the verification below drops to 0.62–0.83 times the theory.
+- It cannot be combined with mixed grain sizes (`f_bedmix`), wave-field sediment (`f_wfsed`) or nesting (`fn_nest`)
+  (the run stops at the start).
+
+Verification: [test/secsusp](../../../test/secsusp/en/README.md) (in a rotating flow in an annular channel, the amount
+that crossed circles of radius 14–15 m, at least 2 m from the walls, inward in 300 s is 0.993–1.000 times the theory
+($`c_k`$ = 0.2) and 0.996–1.025 times ($`c_k`$ = 0.8); without the transport it is at most 0.7 % of the theory, and the
+residual of the total solids is of order 1e-16 m³. On circles near the walls it is smaller than the theory: 0.31 times
+1 m from the inner wall). The configuration with the saturation correction is described under
+[direction of transport](#direction-of-transport-bend-correction) in §3.
+
+### Dense suspended sediment (susp_cmax)
+
+The exchange equation and the transport assume a dilute concentration at which the suspended sediment does not affect
+the flow or the settling. As the concentration rises, the particles hinder each other and settle more slowly
+($`w_f(1 - \phi)^{4.65}`$ of Richardson and Zaki[^rz54]: 39 % slower at a volume fraction $`\phi`$ = 0.1), and the
+density of the flow changes; neither is computed. Therefore, if the volume fraction $`\phi = h_s/(h + h_s)`$ before the
+exchange with the bed exceeds 0.1 in any cell update, a warning at the end of the run reports the number of such
+updates with the maximum value and its time (0.1 is our own guideline).
+
+`susp_cmax` sets an upper limit $`c_{max}`$ on $`\phi`$. At each exchange with the bed, the part of $`h_s`$ after the
+exchange above $`c_{max}\,h/(1 - c_{max})`$ is moved to the bed on the spot (the same treatment as cmax in XBeach[^xbeach];
+the XBeach default is 0.1). The number of cell updates in which this happened is reported as a warning at the end of the
+run. The value must satisfy $`0 < c_{max} \le 1 - \lambda`$ ($`\lambda`$ = `fluv_porosity`); by default there is no limit.
+
+What it cannot do and the limits of accuracy:
+
+- The limit is a simple treatment that settles the excess on the spot; it does not represent the slower settling, the
+  density effects or high-concentration flows (for debris flows and mudflows see
+  [debris flow, slope failure and moving bed layer](massflow.md)).
+- The limit acts only at the exchange with the bed (every `idt_geomorph` steps), and the volume fraction can exceed it
+  during the advection of suspended sediment.
+- The limit hides errors of the mechanism that raised the concentration (such as the strength of the secondary-flow
+  transport). When the warning appears or the limit acts, first check what raises the concentration (the grid, the
+  coefficients, the saturation correction).
+- With mixed grain sizes (`f_bedmix`) the limit cannot be used (the run stops at the start), and the warning does not
+  appear.
+
+Verification: the cap configuration of [test/secsusp](../../../test/secsusp/en/README.md) (the limit of 0.002 acts only
+in the cells in front of the inner wall, the volume fraction stays at or below the limit in all 31 outputs, and the
+amount that crosses the judged circles agrees with the configuration without the limit to within 0.13 %; the residual of
+the total solids is of order 1e-16 m³). The 0.1 warning has no verification case; it is seen to appear in mov_lin_ssec
+of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity) (the volume fraction at the
+centre of the eddy rises to 0.96).
 
 ## 5. Hillslope erosion (f_wash)
 
@@ -1432,6 +1582,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | susp_d50 / susp_wf | 0.2 mm / 0 | grain size / settling velocity | **customary value** fine sand / **derived** 0 uses the Rubey formula[^rubey33] |
 | susp_beta | 1.0 | near-bed concentration factor $`\beta`$ | **method** 1 = vertically uniform approximation |
 | susp_esa | 1e-4 | coefficient of the simple form | **empirical** no published value ([test/suspend](../../../test/suspend/en/README.md) also runs with this value; it is not calibrated) |
+| susp_secflow | 0 | secondary-flow transport of suspended sediment (§4) | **method** 0: none, 1: equilibrium (the coefficient $`\alpha_s`$ comes from the exponential concentration profile and a straight profile of the secondary flow; the straight line is our own simplification) |
+| susp_ck | 0.2 | $`c_k`$ of the vertical diffusivity $`k_z = c_k\,\kappa_K\,u_*\,h`$ (§4) | **literature value** eq. (9) of Fujii et al. 2009[^fujii09] (following Fujii et al. 1998) |
+| sec_sat | 0 | Saturation correction of the secondary flow in sharp bends (§3; bed-load direction and secondary-flow transport of suspended sediment) | **method** 0: none, 1: multiplies $`r`$ by the correction $`f(\beta)`$ of Blanckaert and de Vriend 2010[^bdv10] ($`f`$ is our own fit to curve 2 of Fig. 2b) |
+| susp_cmax | none | Upper limit of the volume fraction of suspended sediment (§4) | **method** the excess is moved to the bed at each exchange (the same treatment as cmax in XBeach[^xbeach]; the XBeach default is 0.1). With none there is no limit, and a volume fraction above 0.1 gives a warning (our own guideline) |
 | f_bedfines / fines_la / fines_frac0 | 0 / required / 0 | ledger of fines in the bed ([chapter](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines)) | **method** two-component stock. L_a is a numerical mixing thickness (a few cm to 0.1 m); the fraction is a given |
 | f_bedmix / bmix_d / bmix_frac0 | 0 / required / required (either this or `fn_bmix`) | size classes and initial exchange-layer fractions of mixed grain sizes (§3) | **given** grain-size distribution of the bed material (bed-material surveys and the like) |
 | bmix_la | twice the D90 of the initial composition | exchange-layer thickness $`L_a`$ (§3) | **literature** upper end of the guidance of 1 to 2 times the surface $`D_{90}`$[^parker04]. It also has a numerical role (robustness against ill-posedness) |
@@ -1503,6 +1657,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
 | [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
@@ -1577,6 +1732,11 @@ The § numbers of the development record are sections of docs/developer.md.
 [^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
 [^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
+[^blanckaert09]: Blanckaert, K. (2009): Saturation of curvature-induced secondary flow, energy losses, and turbulence in sharp open-channel bends: Laboratory experiments, analysis, and modeling. *J. Geophys. Res.*, 114, F03015. doi:10.1029/2008JF001137 (In sharp bends the secondary flow does not grow in proportion to the curvature but levels off: "saturation". As summarised by Blanckaert and de Vriend (2010); the paper itself not checked)
+[^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301 ($`\alpha_s`$ of eq. (15) ($`\alpha_U`$ in this page), the bend parameter $`\beta`$ of eq. (16), and the nonlinear correction of eqs. (17), (18) and Fig. 2b (the solution of the model of Blanckaert and de Vriend 2003 divided by the linear solution of de Vriend 1977). The values of curve 2 are read off the figure. developer.md §183)
+[^rz54]: Richardson, J. F. and Zaki, W. N. (1954): Sedimentation and fluidisation: Part I. *Trans. Inst. Chem. Eng.*, 32, 35–53. (Settling velocity $`w = w_0 (1 - C)^{4.65}`$ (at small particle Reynolds numbers); the paper itself not checked)
+[^xbeach]: XBeach documentation, Input parameters (https://xbeach.readthedocs.io/en/latest/input_parameters.html): cmax (upper limit on the sediment concentration; default 0.1)
+[^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (8) is the exponential concentration profile, and eq. (9) the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998. The printed eq. (10) lacks $`k_z`$ in the denominator; by dimensions it reads as the near-bed concentration $`a\,\bar C/(1 - e^{-a})`$. developer.md §182)
 [^trottet25]: Trottet, B., Noto, D., Jerolmack, D. J. and Ulloa, H. N. (2025): Sandball genesis from raindrops. *Proc. Natl. Acad. Sci. USA*, 122(52), e2519392122. (grain aggregates rolled by raindrops)
 [^smith72]: Smith, T. R. and Bretherton, F. P. (1972): Stability and the conservation of mass in drainage basin evolution. *Water Resour. Res.*, 8, 1506–1529.
 [^perron09]: Perron, J. T., Kirchner, J. W. and Dietrich, W. E. (2009): Formation of evenly spaced ridges and valleys. *Nature*, 460, 502–505.
