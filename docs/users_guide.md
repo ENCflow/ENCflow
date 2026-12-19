@@ -64,7 +64,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [非静水圧補正の解説](users_guide/nonhydrostatic.md) — 周波数分散・1 層モデルの方程式・射影アルゴリズム・活性集合・砕波・動く底面・参考にした他モデル
   - [拡散項の解説](users_guide/diffusion.md) — 渦動粘性モデル(定数・ゼロ方程式)・9 点ラプラシアン・安定条件・砕波域の渦粘性との共用
   </details>
-- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・家屋群の抵抗・ため池・土層・海岸堤防
+- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・家屋群と樹林の抵抗・ため池・土層・海岸堤防 <details><summary>解説(1 件)</summary>
+  - [樹木・樹林の抵抗の決め方](users_guide/vegetation.md) — 諸元からの C_D·a・層の高さ・C_D の選び方・透過係数 K との換算・水没・空隙率・林床の粗度・典型値
+  </details>
 - [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
 - [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界・ソース・水位規定・区間流入
 - [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
@@ -113,7 +115,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 897 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 904 パラメータの名前から章を引く
 
 ---
 
@@ -174,6 +176,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | [波浪による沿岸漂砂](users_guide/geomorph.md#波浪による沿岸漂砂fn_wave) | `fn_wave` | &list_wave(fn_geomorph の f_fluvial=1 が必須) |
 | [内部水理構造物](users_guide/structure.md) | `fn_structure` | &list_struct_pump / culvert / diversion / dam |
 | [ため池](users_guide/geoinfo.md#ため池) | 地理情報の `fn_rscap` | &list_geoinfo |
+| [樹木・樹林の抵抗](users_guide/geoinfo.md#樹木樹林の抵抗) | 地理情報の `fn_vegdrag1` | &list_geoinfo |
 | [河道](users_guide/channel.md) | `fn_channel` | &list_channel(+ breach) |
 | [降水](users_guide/forcing.md#降水list_precip) | `fn_precip` | &list_precip |
 | [降雨遮断](users_guide/forcing.md#降雨遮断list_intercept) | `fn_intercept` | &list_intercept(+ モデル固有) |

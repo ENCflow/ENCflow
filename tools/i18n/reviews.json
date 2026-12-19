@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "b0ee19c8f3a6c7e7f147a487a59121b9b5987404b62becfc1d9ab2f183e69d3d",
-      "target_sha256": "c5ad034c6932c5c21316814d9511b6c63be0b180ec352f930286ad4bf49c7ad6",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "652eff3bb89c9c9143b119787520a32b2dac0b7b709af6ab88259fbb810a4386",
+      "target_sha256": "345b85172fc9752e254c1670af21f91417f517bf560ef169012f09c08238151f",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/developer.md",
@@ -113,18 +113,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "8135065796733ad2eaa7a8800ac10847a627c759d7d89674c8c82d15cb24a165",
-      "target_sha256": "65ff7454a54c2911eb9e7e6c9699bce878fe54995c2d017cd154e550d6e996bd",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "360769438f7d330c0e495e781f6cf2d3de8e50ffc1aaa7bbb0d8084135df7a5c",
+      "target_sha256": "cb42ebaa388d517094cc69be93633934daeb676ef1e84cab11eafec930bb86bf",
+      "reviewer": "Claude (Claude Code session; only a row for the new explanation page users_guide/vegetation.md added to the table of chapters and explanations in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "7a208e107bf895d529da89729c5d5f62ce8d3c3116011988ce84a465675b5513",
-      "target_sha256": "1b4ef9af4ffbfe00d887be81b5e52b3bb643e652354ce6fa6765d9112d7dd880",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "5fe33a8cadb5a69718ace9875738356084261e6baeffd836910d47f4e41cdf25",
+      "target_sha256": "fb0d8b8f387b29bc44e25aa94b7de3a6468a3a88fab8d5d3f8ca319c9b6f13a9",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "70a5fb9634f5251b32ce06e37874ff81815f9ce7943fd74e1f94c9fcf2e5de8d",
-      "target_sha256": "f8a91472151b35178c9e6f2faadd3639abdceb07c013ebea2b58e190762d4dfe",
-      "reviewer": "Claude (Claude Code session; added the note on filling fn_bb in cells without buildings to both files and compared the two paragraphs sentence by sentence: same rule, same three cases; no other text changed)",
+      "source_sha256": "b99b592d47ef856a7c13489e5c19d1a0a1ea4af9bc4bf317f8484687568a4068",
+      "target_sha256": "e72715f5e00b57e7ea843373e1eb7b1a8f456e4d15b7127cb80015ba53f1e379",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "bf48cfd91aa8ff1608f182bfb31ee9fc69d570677759656469cd363805175232",
-      "target_sha256": "ec38e7fe5b90744c2eca0add3c9f88fcd372f5bdf18d6c53e2ae33af5f40322e",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "b9dfa2591229a075586fe00378533301f10fcf7a04e936da9ac74b0c26c65ea4",
+      "target_sha256": "cc934a20acd33f5d035a45e3455dce8c8da46b2491633a55b811d1a6092d65d3",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9f4c5d8172af56fbdeb20acbfb53f2e90414f97c5d2df4da2614f97e0b3d5419",
-      "target_sha256": "af7b5f54d75ff2118a5376fd5cd2c45032c4219131eb657e98d0069b1084c401",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "eed2ce62ea3cffe36c4f7398e9b52c787a4ae4e5c14045f60d85acfb939ff2b5",
+      "target_sha256": "524ea43189ef63641b36b1cf1ccfc303fa823b3f1f0637dbd920dcfa5779d80a",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -631,6 +631,15 @@
       "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/vegetation.md",
+      "target": "docs/en/users_guide/vegetation.md",
+      "source_sha256": "b7c4b874580c771d570691eb964e52f756d28d0485c5c9a9004780bdb0a0145b",
+      "target_sha256": "afce17e7cf689887ab25ca8204887c7262f1ac5a924aa8695e5d3f3b8ad3c7a9",
+      "reviewer": "Claude (Claude Code session; new page; both files read through section by section: same headings, formulas, tables, numbers, footnotes and links (to the English mirrors), text translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/vz.md",
@@ -752,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geoinfo.txt",
       "target": "examples/List_samples/en/list_geoinfo.txt",
-      "source_sha256": "f413bb6db7600f44a1f643525176b48332d880a759a0abe0286b1b6931a77223",
-      "target_sha256": "de8068e83b152bab057e017ebdb9233340855ef1c243458bfd0aa6f10693593f",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "fd5f88202c7f58f9830c4f1d362a2a007193f7627869f486340ea586e9a3004b",
+      "target_sha256": "294e78d22f5edfa0bb334780b2d9af0d234bc430f358ce4386bd9b6d0e16d380",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/List_samples/list_geomorph.txt",
@@ -5522,9 +5531,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1d5a2d8e859e0496fd7362f6db858cbf03d017993c3ca987f22d92a4a99039d0",
-      "target_sha256": "6bcc9fe21e587a0dd6efbe68db93d51903111adbc24e96b0f4636e0d8ac3415b",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "93866f4442d1a578fad4f76c11b46d3491176a316d47049a8ce10db1abc13c3b",
+      "target_sha256": "13e1ae770e45a04acf86a653e914a50809163d750b0581d2b666364379aa5672",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -9280,6 +9289,33 @@
       "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
+    },
+    {
+      "source": "test/vegdrag/README.md",
+      "target": "test/vegdrag/en/README.md",
+      "source_sha256": "21bfffb1ad25873bcc07458074157fd1eb0e664b700e8acc736b5a39a76bb814",
+      "target_sha256": "2d49759aa8b5b34f0790131459dde594a93ab474da8b66f028a1874ae5e34b6a",
+      "reviewer": "Claude (Claude Code session; new page; both files read through section by section: same headings, formulas, tables, numbers, footnotes and links (to the English mirrors), text translated; the result numbers checked against the output of Check_vegdrag.py)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/vegdrag/figs/result.svg",
+      "target": "test/vegdrag/en/figs/result.svg",
+      "source_sha256": "b473c68d2750b181e527c53d96c3872e6c3e39436c204ad26c930737757a02ea",
+      "target_sha256": "1c3aa256e701eb9039183c4909249df6dde3f1f0efc1c0f271e36d8a3b146365",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/vegdrag/figs/setup.svg",
+      "target": "test/vegdrag/en/figs/setup.svg",
+      "source_sha256": "4bfd0d6a385edca0f86acf7f43d392828cf1f57abe4443bd647bda4301f5be89",
+      "target_sha256": "01ba9ed273feae2a011d538b9b5521085c8d8b85d4edbbc878e801f2242d9d2e",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/volcano/README.md",

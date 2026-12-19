@@ -15,6 +15,7 @@ module m_geoinfo
   private
 
   public :: t_geoinfo
+  public :: t_veglayer
   public :: zbank_none, zbank_min
   public :: m_geoinfo_init
   public :: m_geoinfo_row_ncells
@@ -23,6 +24,14 @@ module m_geoinfo
   public :: m_geoinfo_require_sd
   public :: m_geoinfo_dispose
 
+
+  ! 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1〜3。§184)の 1 層。ラスタは係数と同じ扱い
+  ! (rank0 が窓形で読み、m_geoinfo_scatter_coeffs で帯+ハロへ配布する。方式2)
+  type t_veglayer
+    real, allocatable :: cda(:,:)                     ! 抵抗の密度 C_D·a (1/m)
+    real, allocatable :: top(:,:)                     ! 上端の地面からの高さ (m)。最も上の層で
+                                                      !   fn_vegtop を省いたときは確保しない(無限に高い)
+  end type
 
   type t_geoinfo
     integer :: nx                                     ! x方向セル数
@@ -68,6 +77,12 @@ module m_geoinfo
                                                       ! fn_width 指定。全ランク同値)
     logical :: gv_active = .false.                    ! 家屋の空隙率分布 fn_gv が与えられた(namelist
                                                       ! 由来 = 全ランク同値。実効面積率 A0000 の出力判定)
+    ! ---- 樹木・樹林の抵抗(§184)。層の数と式は namelist 由来 = 全ランク同値 ----
+    integer :: nveg = 0                               ! 層の数(0 = 無効。fn_vegdrag1 を与えると 1 以上)
+    integer :: nvegtop = 0                            ! 上端を与えた層の数(nveg か nveg − 1)
+    integer :: f_vegsub = 1                           ! 全層が水没したときの式(1: Baptist ら 2007、
+                                                      !   0: 樹高までの抗力)
+    type(t_veglayer), allocatable :: veg(:)           ! 層 1..nveg(無効のときは確保しない)
     integer, allocatable :: x(:,:)                    ! 対象領域判別マスク
     integer, allocatable :: sw(:,:)                   ! 海域マスク
     integer, allocatable :: rw(:,:)                   ! 河道マスク
@@ -125,6 +140,7 @@ subroutine m_geoinfo_init(g, p)
   ! 未指定なら型のデフォルト値(すべて無効)のまま
   if (len_trim(p%fn_channel) > 0) call list_channel_read(p, chlist)
   call set_params(p, g, list)
+  call set_veg_params(g, list)
 
   ! マスク類(x, sw, rw)は全ランクが全域(int)を構築する(窓を決めるのに
   ! 全域が要る。ゾーン2の冗長処理もこれを全域添字で読む)。
@@ -145,6 +161,7 @@ subroutine m_geoinfo_init(g, p)
     call read_gvbb(p, g, list)
     call read_rscap(p, g, list)
     if (g%sd_dist) call read_sd(p, g, list)
+    if (g%nveg > 0) call read_veg(p, g, list)
   end if
   ! 空隙率分布の有無は全ランクで同じ値にする(output_areafactor の collective
   ! 判定に使う。read_gvbb は rank0 だけが呼ぶので、その中で立てた値は rank0
@@ -284,6 +301,7 @@ end subroutine
 !----------------------------------------------------------------------
 subroutine m_geoinfo_scatter_coeffs(g)
   type(t_geoinfo), intent(inout) :: g
+  integer :: k
   call scatter_band_r(g%rn)
   call scatter_band_r(g%gv)
   call scatter_band_r(g%bb)
@@ -296,6 +314,11 @@ subroutine m_geoinfo_scatter_coeffs(g)
   if (g%swall_active) call scatter_band_r(g%zswall)
   if (g%width_active) call scatter_band_r(g%wrw)
   if (g%drw_active) call scatter_band_r(g%drw)
+  ! 樹木・樹林の抵抗(§184。nveg・nvegtop は namelist 由来で全ランク同一)
+  do k = 1, g%nveg
+    call scatter_band_r(g%veg(k)%cda)
+    if (k <= g%nvegtop) call scatter_band_r(g%veg(k)%top)
+  end do
 end subroutine
 
 
@@ -395,6 +418,7 @@ subroutine m_geoinfo_dispose(g)
   if (allocated(g%ssw)) deallocate(g%ssw)
   if (allocated(g%wrw)) deallocate(g%wrw)
   if (allocated(g%drw)) deallocate(g%drw)
+  if (allocated(g%veg)) deallocate(g%veg)       ! 層の配列も一緒に解放される
   if (allocated(g%x)) deallocate(g%x)
   if (allocated(g%sw)) deallocate(g%sw)
   if (allocated(g%rw)) deallocate(g%rw)
@@ -687,6 +711,61 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 樹木・樹林の抵抗(植生の抗力。§184)の指定を検証し、層の数を決める
+!   判定材料は全ランク同一の namelist 値だけ(par_stop は collective 安全)。
+!   有効化は fn_vegdrag1 の有無。層は下から詰めて与える(層 k を与えるには層 1〜k−1 の
+!   C_D·a と上端が要る。層 k の下端は層 k−1 の上端)。最も上の層の上端(fn_vegtop)は
+!   省いてよく、省くとその層は無限に高い(水没しない)
+!----------------------------------------------------------------------
+subroutine set_veg_params(g, list)
+  type(t_geoinfo), intent(inout) :: g
+  type(t_list_geoinfo), intent(in) :: list
+  logical :: hd(1:3), ht(1:3)
+  integer :: k
+
+  hd = [len_trim(list%fn_vegdrag1) > 0, len_trim(list%fn_vegdrag2) > 0, len_trim(list%fn_vegdrag3) > 0]
+  ht = [len_trim(list%fn_vegtop1) > 0, len_trim(list%fn_vegtop2) > 0, len_trim(list%fn_vegtop3) > 0]
+  g%nveg = 0
+  do k = 1, 3
+    if (hd(k)) then
+      if (k > 1) then
+        if (.not. hd(k-1)) then
+          call par_stop("list_geoinfo: fn_vegdrag"//itoa(k)//" is given without fn_vegdrag"//itoa(k-1) &
+                        //" (give the vegetation layers from the bottom)")
+        end if
+      end if
+      g%nveg = k
+    end if
+    if (ht(k) .and. .not. hd(k)) then
+      call par_stop("list_geoinfo: fn_vegtop"//itoa(k)//" is given without fn_vegdrag"//itoa(k))
+    end if
+  end do
+  if (g%nveg == 0) return
+  do k = 1, g%nveg - 1
+    if (.not. ht(k)) then
+      call par_stop("list_geoinfo: fn_vegtop"//itoa(k)//" is required with fn_vegdrag"//itoa(k+1) &
+                    //" (the top of layer "//itoa(k)//" is the bottom of layer "//itoa(k+1)//")")
+    end if
+  end do
+  g%nvegtop = g%nveg
+  if (.not. ht(g%nveg)) g%nvegtop = g%nveg - 1
+  if (list%f_vegsub < 0 .or. list%f_vegsub > 1) then
+    call par_stop("list_geoinfo: f_vegsub must be 0 (drag up to the top of the vegetation) or 1 " &
+                  //"(Baptist et al. 2007): "//itoa(list%f_vegsub))
+  end if
+  g%f_vegsub = list%f_vegsub
+  allocate(g%veg(1:g%nveg))
+  if (g%f_vegsub == 1) then
+    call par_info("geoinfo: vegetation drag with "//itoa(g%nveg)//" layer(s); submerged vegetation by" &
+                  //" Baptist et al. 2007 (f_vegsub = 1)")
+  else
+    call par_info("geoinfo: vegetation drag with "//itoa(g%nveg)//" layer(s); submerged vegetation by" &
+                  //" the drag up to the vegetation top (f_vegsub = 0)")
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 窓形の実数ラスタを確保する(calc_wxy で iwh/jwh が決まった後。§82)
 !   z は全ランク(ゾーン2の冗長処理が窓内を全域添字で読む)。
 !   物性係数は rank0 のみ(方式2)。非 root は scatter_coeffs で帯確保する
@@ -695,6 +774,7 @@ end subroutine
 !----------------------------------------------------------------------
 subroutine allocate_window(g)
   type(t_geoinfo), intent(inout) :: g
+  integer :: k
   associate (i1 => g%iwh(1), i2 => g%iwh(2), j1 => g%jwh(1), j2 => g%jwh(2))
   allocate(g%z(i1:i2, j1:j2), source = 0.0)
   if (.not. is_root) return
@@ -706,6 +786,11 @@ subroutine allocate_window(g)
   ! 土層厚は分布指定が有効なときだけ確保する(固定値運用の遅延確保は
   ! m_geoinfo_require_sd。gwflow が使わなければ一切確保しない)
   if (g%sd_dist) allocate(g%sd(i1:i2, j1:j2), source = 0.0)
+  ! 樹木・樹林の抵抗(§184)は与えた層とその上端の分だけ確保する
+  do k = 1, g%nveg
+    allocate(g%veg(k)%cda(i1:i2, j1:j2), source = 0.0)
+    if (k <= g%nvegtop) allocate(g%veg(k)%top(i1:i2, j1:j2), source = 0.0)
+  end do
   end associate
 end subroutine
 
@@ -722,6 +807,7 @@ subroutine refit_window(p, g, list)
   type(t_geoinfo), intent(inout) :: g
   type(t_list_geoinfo), intent(in) :: list
   integer :: iwh0(1:2), jwh0(1:2)
+  integer :: k
   iwh0 = g%iwh
   jwh0 = g%jwh
   call calc_wxy(p, g)
@@ -745,6 +831,10 @@ subroutine refit_window(p, g, list)
   call shrink_band_r(g%rscap, i1, i2, j1, j2)
   if (allocated(g%sd)) call shrink_band_r(g%sd, i1, i2, j1, j2)
   if (allocated(g%drw)) call shrink_band_r(g%drw, i1, i2, j1, j2)
+  do k = 1, g%nveg
+    call shrink_band_r(g%veg(k)%cda, i1, i2, j1, j2)
+    if (k <= g%nvegtop) call shrink_band_r(g%veg(k)%top, i1, i2, j1, j2)
+  end do
   end associate
 end subroutine
 
@@ -1016,6 +1106,72 @@ subroutine read_sd(p, g, list)
         ! read_sd は rank0 のみで実行されるため par_stop(collective)は不可
         call par_abort(trim(msg))
       end if
+    end do
+  end do
+
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 樹木・樹林の抵抗(植生の抗力。§184)のラスタを読み込み、検査する(rank0 のみ。方式2)
+!   領域の中のセルで、C_D·a は 0 以上、抵抗のある最も上の層までの上端は 0 以上で層の順に
+!   減らず、抵抗のある層は下の層の上端より高い(層 k は z_{k−1} < z ≤ z_k。z_0 = 0)。
+!   抵抗のない層の上端も、上の層の下端になるので検査する(欠測の値で上の層が地面の下まで
+!   伸びないように)。領域の外のセルの C_D·a は 0 にする(辺の計算は領域の外のセルに
+!   触れないが、欠測の値を残さない)
+!----------------------------------------------------------------------
+subroutine read_veg(p, g, list)
+  type(t_sysparam), intent(in) :: p             ! システムパラメータ構造体
+  type(t_geoinfo), intent(inout) :: g
+  type(t_list_geoinfo), intent(in) :: list
+  character(len=len(list%fn_vegdrag1)) :: fd(1:3), ft(1:3)
+  character(:), allocatable :: fname
+  character(len=1024) :: msg
+  integer :: i, j, k, ktop
+  real :: zb, zt
+
+  fd = [list%fn_vegdrag1, list%fn_vegdrag2, list%fn_vegdrag3]
+  ft = [list%fn_vegtop1, list%fn_vegtop2, list%fn_vegtop3]
+  do k = 1, g%nveg
+    fname = trim(p%dir_data) // "/" // trim(fd(k))
+    call par_info(" reading "//fname)
+    call read_window(p, g, fname, g%veg(k)%cda)
+    if (k <= g%nvegtop) then
+      fname = trim(p%dir_data) // "/" // trim(ft(k))
+      call par_info(" reading "//fname)
+      call read_window(p, g, fname, g%veg(k)%top)
+    end if
+  end do
+
+  ! read_veg は rank0 のみで実行されるため、止めるときは par_stop(collective)でなく par_abort
+  do j = g%jwh(1), g%jwh(2)
+    do i = g%iwh(1), g%iwh(2)
+      if (g%x(i,j) <= 0) then
+        do k = 1, g%nveg
+          g%veg(k)%cda(i,j) = 0.0
+        end do
+        cycle
+      end if
+      ktop = 0
+      do k = 1, g%nveg
+        if (.not. (g%veg(k)%cda(i,j) >= 0.0)) then
+          write(msg,'(a,i0,a,2i7,es12.4)') "geoinfo: negative vegetation drag C_D*a in fn_vegdrag", k, &
+                                            " at", i, j, g%veg(k)%cda(i,j)
+          call par_abort(trim(msg))
+        end if
+        if (g%veg(k)%cda(i,j) > 0.0) ktop = k
+      end do
+      zb = 0.0
+      do k = 1, min(ktop, g%nvegtop)
+        zt = g%veg(k)%top(i,j)
+        if (.not. (zt >= zb) .or. (g%veg(k)%cda(i,j) > 0.0 .and. .not. (zt > zb))) then
+          write(msg,'(a,i0,a,2i7,a,es12.4,a,es12.4)') "geoinfo: vegetation layer top fn_vegtop", k, &
+                " must be above the top of the layer below (0 for layer 1) at", i, j, ": top", zt, &
+                ", below", zb
+          call par_abort(trim(msg))
+        end if
+        zb = zt
+      end do
     end do
   end do
 

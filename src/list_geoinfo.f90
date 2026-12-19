@@ -54,6 +54,16 @@ module list_geoinfo
     character(len=maxpathlen) :: fn_bb = ""    ! 家屋の平均寸法ファイル名
     character(len=maxpathlen) :: fn_rscap = "" ! ため池の限界貯留高ファイル名
     character(len=maxpathlen) :: fn_sd = ""    ! 土層厚ファイル名
+    ! ---- 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1 を与えると有効。§184)----
+    character(len=maxpathlen) :: fn_vegdrag1 = ""  ! 層 1 の抵抗の密度 C_D·a (1/m)
+    character(len=maxpathlen) :: fn_vegdrag2 = ""  ! 層 2 の C_D·a(任意)
+    character(len=maxpathlen) :: fn_vegdrag3 = ""  ! 層 3 の C_D·a(任意)
+    character(len=maxpathlen) :: fn_vegtop1 = ""   ! 層 1 の上端の地面からの高さ (m)
+    character(len=maxpathlen) :: fn_vegtop2 = ""   ! 層 2 の上端 (m)
+    character(len=maxpathlen) :: fn_vegtop3 = ""   ! 層 3 の上端 (m)。最も上の層の上端を省くと、
+                                                   !   その層は無限に高い(水没しない)
+    integer :: f_vegsub = 1                        ! 全層が水没したときの式(1: Baptist ら 2007、
+                                                   !   0: 樹高までの抗力)
   end type
 
 
@@ -100,6 +110,9 @@ subroutine list_geoinfo_read(p, list)
   character(:), allocatable :: fn_bb     ! 家屋の平均寸法ファイル名
   character(:), allocatable :: fn_rscap  ! ため池の限界貯留高ファイル名
   character(:), allocatable :: fn_sd     ! 土層厚ファイル名
+  character(len=maxpathlen) :: fn_vegdrag1, fn_vegdrag2, fn_vegdrag3  ! 層ごとの C_D·a
+  character(len=maxpathlen) :: fn_vegtop1, fn_vegtop2, fn_vegtop3     ! 層ごとの上端
+  integer :: f_vegsub           ! 全層が水没したときの式
   integer :: un
   integer :: ios
   character(len=1024) :: iom
@@ -109,7 +122,9 @@ subroutine list_geoinfo_read(p, list)
                           f_ztype, f_rntype, f_masktype, f_sdtype, &
                           fn_z, fn_mask, fn_sw, fn_rw, fn_depth_rw, &
                           fn_seaside, fn_seawall, seawall0, f_seawall_datum, f_seawall_mode, &
-                          fn_rn, fn_gv, fn_bb, fn_rscap, fn_sd
+                          fn_rn, fn_gv, fn_bb, fn_rscap, fn_sd, &
+                          fn_vegdrag1, fn_vegdrag2, fn_vegdrag3, fn_vegtop1, fn_vegtop2, fn_vegtop3, &
+                          f_vegsub
   ! ネームリストにありながらファイルに記述のなかった変数は、
   ! 事前に保存されていた値がそのまま保持される
   nx = list%nx
@@ -148,6 +163,13 @@ subroutine list_geoinfo_read(p, list)
   fn_bb = list%fn_bb
   fn_rscap = list%fn_rscap
   fn_sd = list%fn_sd
+  fn_vegdrag1 = list%fn_vegdrag1
+  fn_vegdrag2 = list%fn_vegdrag2
+  fn_vegdrag3 = list%fn_vegdrag3
+  fn_vegtop1 = list%fn_vegtop1
+  fn_vegtop2 = list%fn_vegtop2
+  fn_vegtop3 = list%fn_vegtop3
+  f_vegsub = list%f_vegsub
 
   call par_info("reading list_geoinfo in "//trim(p%fn_geoinfo))
   open(newunit=un, file=trim(p%fn_geoinfo), status='old')
@@ -194,6 +216,13 @@ subroutine list_geoinfo_read(p, list)
   list%fn_bb = fn_bb
   list%fn_rscap = fn_rscap
   list%fn_sd = fn_sd
+  list%fn_vegdrag1 = fn_vegdrag1
+  list%fn_vegdrag2 = fn_vegdrag2
+  list%fn_vegdrag3 = fn_vegdrag3
+  list%fn_vegtop1 = fn_vegtop1
+  list%fn_vegtop2 = fn_vegtop2
+  list%fn_vegtop3 = fn_vegtop3
+  list%f_vegsub = f_vegsub
 
 end subroutine
 

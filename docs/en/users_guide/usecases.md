@@ -133,6 +133,7 @@ in Part I of the user's guide.
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
+| [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
 | [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
@@ -185,6 +186,19 @@ in Part I of the user's guide.
 - The overflow is the Honma formula for frontal overflow; side overflow and the crest shape can only be changed
   uniformly with the coefficient bank_cw. For how the stored water works, see
   [Retention basins and detention ponds](#uc-retention).
+
+<a id="uc-vegetation"></a>**Resistance of flood-defence forests, riparian forests in channels and coastal forests (attenuation of floods and tsunamis by forests)**
+- Give the tree groups as the drag density of each layer in the geographic information (fn_vegdrag1–3,
+  fn_vegtop1–3), and set the roughness of those cells to the value of the forest floor (how to set the values from
+  stand data is in [Choosing the drag of trees and forests](vegetation.md)). For a flood-defence forest combined
+  with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
+  drag.
+- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
+  the resistance is overestimated in large tsunamis and floods. Give the capture of driftwood by a forest
+  separately with fn_dwtrap of [Driftwood](driftwood.md).
+- The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
+  overestimate the velocity in the main channel and underestimate that in the forest
+  ([limitations](vegetation.md#11-limitations-and-accuracy)).
 
 <a id="uc-retention"></a>**Retention basins and detention ponds**
 - The overflow levee is a stretch of a levee (bank) with a lower crest, the drain gate is a culvert with a flap
@@ -630,6 +644,7 @@ in Part I of the user's guide.
 |---|---|---|
 | [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |

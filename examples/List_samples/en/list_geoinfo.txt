@@ -72,6 +72,21 @@
   !min_gv = 0.001           ! lower bound of the void fraction
   !min_bb = 0.001           ! lower bound of the mean dimension (m)
 
+  ! ---- Drag of trees and forests (enabled by giving fn_vegdrag1) ----
+  !fn_vegdrag1 = "vd1.txt"  ! distribution of the drag density C_D·a (1/m) of
+                            !   layer 1 (trunks and the like)
+  !fn_vegtop1 = "vt1.txt"   ! height of the top of layer 1 above the ground (m);
+                            !   can be omitted for the highest layer (that layer
+                            !   is then infinitely tall)
+  !fn_vegdrag2 = "vd2.txt"  ! C_D·a (1/m) of layer 2 (crowns and the like);
+                            !   needs layer 1
+  !fn_vegtop2 = "vt2.txt"   ! top of layer 2 (m); required when layer 3 exists
+  !fn_vegdrag3 = "vd3.txt"  ! C_D·a (1/m) of layer 3; needs layer 2
+  !fn_vegtop3 = "vt3.txt"   ! top of layer 3 (m)
+  !f_vegsub = 1             ! formula when all layers are submerged (1: Baptist
+                            !   et al. 2007 (default), 0: drag up to the
+                            !   vegetation top)
+
   ! ---- Ponds ----
   !fn_rscap = "rscap.txt"   ! distribution of the pond storage limit depth (m)
                             !   (cells with a value are ponds. Cooperates with

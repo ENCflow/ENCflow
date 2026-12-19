@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 897 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 904 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -354,6 +354,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_user_routine | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_user_routine | &list_initial | [初期条件](initial.md) |
 | f_uvtype | &list_initial | [初期条件](initial.md) |
+| f_vegsub | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_vz | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | f_vz_bottom | &list_vz_column | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | f_vz_kface | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
@@ -514,6 +515,12 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | fn_timap | &list_tide | [潮位・海面](tide.md) |
 | fn_timaplist | &list_tide | [潮位・海面](tide.md) |
 | fn_uplift | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| fn_vegdrag1 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegdrag2 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegdrag3 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegtop1 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegtop2 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegtop3 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vz | &list_sysparam | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | fn_vz_base | &list_vz_zone | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | fn_vz_zone | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
