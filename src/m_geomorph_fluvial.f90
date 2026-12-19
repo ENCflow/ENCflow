@@ -307,6 +307,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   end if
 
   ! --- ループ1: エッジの掃流砂フラックス(各成分の書き手は一意) ---
+  ! je + 1 の行は帯の上の境のエッジ(隣のランクも自分の js の行として作る)のためにも回る。台帳は体積も数も
+  ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(gqx, qwf, okout) &
@@ -466,7 +468,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                       else
                         gq = gq * (qbs_form(gm%f_qbform, taus, tsce) / qbs)
                       end if
-                      nfix = nfix + 1
+                      if (j <= dcp%je) nfix = nfix + 1
                     end if
                   end if
                   ! 岩盤下刻(§89)の薄層の利用可能率: 供給(風上)側セルの可動層 sd から
@@ -518,7 +520,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   ! ときの暴走防止。クリップは流量段階=保存則は保たれる)
                   if (dze > gm%dzmax) then
                     gq = gq * (gm%dzmax / dze)
-                    nclip = nclip + 1
+                    if (j <= dcp%je) nclip = nclip + 1
                   end if
                 end if
               end if
@@ -612,7 +614,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                     else
                       gq = gq * (qbs_form(gm%f_qbform, taus, tsce) / qbs)
                     end if
-                    nfix = nfix + 1
+                    if (j <= dcp%je) nfix = nfix + 1
                   end if
                 end if
                 ! 岩盤下刻(§89)の利用可能率: 域外への流出は自セルが供給側
@@ -632,7 +634,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 ! 変動上限ガード(流出・流入とも)
                 if (dze > gm%dzmax) then
                   gq = gq * (gm%dzmax / dze)
-                  nclip = nclip + 1
+                  if (j <= dcp%je) nclip = nclip + 1
                 end if
               end if
             end if

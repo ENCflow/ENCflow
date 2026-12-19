@@ -923,6 +923,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   end if
 
   ! --- ループ1: エッジの粒径階ごとの掃流砂フラックス(各成分の書き手は一意) ---
+  ! je + 1 の行は帯の上の境のエッジ(隣のランクも自分の js の行として作る)のためにも回る。台帳は体積も数も
+  ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
   !$omp   private(qwk, qwf, cbw, okout) &
@@ -1068,7 +1070,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                     else
                       gq = gq * (bmix_qbs(gm%f_qbform, taus, tsce) / qbs)
                     end if
-                    nfix = nfix + 1
+                    if (j <= dcp%je) nfix = nfix + 1
                   end if
                 end if
                 ! 通過幅係数と動的振り替えの表(水と同じ。calc_fluvial と同じ)
@@ -1097,7 +1099,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
               ! 変動上限(全粒径階の和で。流量段階のクリップ = 保存則は保つ)
               if (sdze > gm%dzmax) then
                 gqk(1:nc) = gqk(1:nc) * (gm%dzmax / sdze)
-                nclip = nclip + 1
+                if (j <= dcp%je) nclip = nclip + 1
               end if
             end if
           end if
@@ -1161,7 +1163,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                     else
                       gq = gq * (bmix_qbs(gm%f_qbform, taus, tsce) / qbs)
                     end if
-                    nfix = nfix + 1
+                    if (j <= dcp%je) nfix = nfix + 1
                   end if
                 end if
                 if (chn%have_gvw .and. .not. gm%flv%route) gq = gq * s%gv(i,j)   ! 家屋の空隙率: 枠の面は自セルの空隙率(§148.4)
@@ -1177,7 +1179,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
               end do
               if (sdze > gm%dzmax) then
                 gqk(1:nc) = gqk(1:nc) * (gm%dzmax / sdze)
-                nclip = nclip + 1
+                if (j <= dcp%je) nclip = nclip + 1
               end if
             end if
           end if

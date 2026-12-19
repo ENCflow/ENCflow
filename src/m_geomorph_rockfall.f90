@@ -548,6 +548,8 @@ module subroutine calc_rockfall(gm, g, s, dts)
   ! 高さ差 → 固体流量の換算: 1 更新・1 エッジで relax·excess/2/8 の高さ
   qfac = gm%rf%relax * 0.5 / 8.0 * gm%rf%area / (dts * gm%poroi)
   hfac = gm%rf%relax * 0.5 / 8.0                 ! excess → 1 エッジの移動高さ
+  ! je + 1 の行は帯の上の境のエッジ(隣のランクも自分の js の行として作る)のためにも回る。台帳は体積も数も
+  ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nrock, ntal, nclip, vmove, vsea) &
   !$omp   private(i, j, k, in, jn, id, jd, ir, jr, okc, okn, tosea, ok, gq, dzc, drop, lim, exc, exct, dzm, hw, hc) &
@@ -598,7 +600,7 @@ module subroutine calc_rockfall(gm, g, s, dts)
                 !       山ができて柱の残りが高止まりする(岩盤の斜路が残る)のを防ぐ
                 if (gm%rf%col(id,jd) > 0.5) then
                   exc = min(drop, lim / (32.0 * hfac))
-                  nrock = nrock + 1
+                  if (j <= dcp%je) nrock = nrock + 1
                 end if
               else if (window) then
                 ! (1') 崩落(窓): 供給側の窓内最低点との落差 H_w が限界 H_c を超え、かつこの
@@ -607,7 +609,7 @@ module subroutine calc_rockfall(gm, g, s, dts)
                   hw = s%z(id,jd) - gm%rf%zmin(id,jd)
                   if (hw > hc) then
                     exc = min(hw - hc, drop - lim)
-                    nrock = nrock + 1
+                    if (j <= dcp%je) nrock = nrock + 1
                   end if
                 end if
               else
@@ -615,7 +617,7 @@ module subroutine calc_rockfall(gm, g, s, dts)
                 !     wd がエッジの長さに比例 = 限界勾配が軸方向と対角方向で一致。従来は wd = 1)
                 if (drop > hc * gm%rf%wd(k)) then
                   exc = drop - hc * gm%rf%wd(k)
-                  nrock = nrock + 1
+                  if (j <= dcp%je) nrock = nrock + 1
                 end if
               end if
               ! (2) 崖錐の安息角: 供給側に h_min 以上の崖錐があれば tanφ_t·dist を超えた分
@@ -625,7 +627,7 @@ module subroutine calc_rockfall(gm, g, s, dts)
                   exct = min(drop - lim, s%ht(id,jd) / (8.0 * hfac))
                   if (exct > exc) then
                     exc = exct
-                    ntal = ntal + 1
+                    if (j <= dcp%je) ntal = ntal + 1
                   end if
                 end if
               end if
@@ -635,7 +637,7 @@ module subroutine calc_rockfall(gm, g, s, dts)
                 if (dzm > gm%dzmax) then
                   gq = gq * (gm%dzmax / dzm)
                   dzm = gm%dzmax
-                  nclip = nclip + 1
+                  if (j <= dcp%je) nclip = nclip + 1
                 end if
                 if (j <= dcp%je) then
                   vmove = vmove + dzm * gm%rf%area
