@@ -823,69 +823,74 @@ all are off by default, which keeps the formula above; `f_slide_noflow` defaults
 is used; developer.md §28.19 and §136). To make a thick deposit fail from the top in turn, use the
 [upper limit of the judged and fluidised depth](#upper-limit-of-the-judged-and-fluidised-depth-slide_dmax) in the next subsection.
 
-- **Seepage force from the total-head gradient (`f_slide_seep = 1`).**
+**Seepage force from the total-head gradient (`f_slide_seep = 1`).**
 
-  ```math
-  F_s = \frac{c' + (\gamma_t d - \gamma_w h_w)\cos^2\theta\,\tan\phi_s}
-             {\cos^2\theta\,\{(\gamma_t d - \gamma_w h_w)\tan\theta + \gamma_w h_w J\}}
-  ```
+```math
+F_s = \frac{c' + (\gamma_t d - \gamma_w h_w)\cos^2\theta\,\tan\phi_s}
+           {\cos^2\theta\,\{(\gamma_t d - \gamma_w h_w)\tan\theta + \gamma_w h_w J\}}
+```
 
-  $`J`$ is the steepest-descent gradient of the total head $`H = (z - s_d) + h_w + \kappa\,(h + h_s)`$
-  (per horizontal distance; the same operation as the steepest slope of the topography).
-  $`h + h_s`$ is the flow depth at the surface (water and moving sediment): in a cell covered by
-  moving sediment, too, the surface of the water that fills the pores is taken to be the flow
-  surface $`z + h + h_s`$. $`\kappa`$ is the connection between the water at the surface and the
-  saturated zone: 1 in cells whose soil layer is saturated up to the ground surface (the flow depth
-  is added as it is) and 0 in cells whose saturated zone does not reach the surface. Between 99.9 % and 100 % of the storage
-  capacity it rises continuously from 0 to 1 (our own regularization: with a two-valued connection
-  that only asks whether the capacity has been reached, the head of a cell under a lake drops by the
-  water depth every time its storage falls marginally short, which creates a large $`J`$ towards
-  its neighbours). $`d`$ is the thickness of the soil layer that is judged ($`s_d`$ unless
-  [`slide_dmax`](#upper-limit-of-the-judged-and-fluidised-depth-slide_dmax) below is given).
-  The forces on the soil skeleton are written with the submerged weight and the seepage force
-  ($`\gamma_w`$ × hydraulic gradient, taken to act along the slope); this is our own arrangement of
-  the standard balance of effective stress and seepage force on an infinite slope.
-  - On a slope with uniform soil depth and saturated thickness, $`J = \tan\theta`$ and the formula
-    equals the one above.
-  - Under still water $`J = 0`$ and $`F_s = \tan\phi_s/\tan\theta`$ ($`c' = 0`$). The formula above
-    estimates the safety factor of a saturated slope under a lake at $`(\gamma_t - \gamma_w)/\gamma_t`$
-    times this (about half), so use 1 in computations that include the ponded area of a natural dam
-    or the slopes of a reservoir.
-  - At the seepage face on the downstream side of an embankment $`J > \tan\theta`$, and the
-    instability due to seepage appears earlier than with the formula above.
-  - The groundwater computation (`fn_gwflow`) is required. The seepage force is taken to act in the
-    direction of the steepest slope, and its component normal to the slope is not included.
-- **Only failures caused by pore pressure (`f_slide_wet = 1`).** Cells in which $`F_s < 1`$ even
-  without pore pressure ($`h_w = 0`$) are not fluidised. Places that are geometrically unstable, such
-  as steps and steep faces, collapse when the angle-of-repose avalanching (`f_repose`) is enabled (the
-  avalanching judges the height difference edge by edge, so a cell that is unstable by the steepest slope but
-  exceeds the angle of repose along no edge can stay without fluidising or collapsing; developer.md §144.5). With the default
-  (0), a cell next to the step made by a whole-layer failure fails even when dry, and failures can
-  cascade. The output of $`F_s`$ does not change.
-- **No test under a dense mixture (`f_slide_noflow`; the default is 1 when the stability test is
-  used).** With 1, a cell is not judged when the concentration of the mixture $`h_s/(h + h_s)`$ is
-  `db_cmin` or more and the sediment lying on it, expressed as the thickness of the deposit it would
-  make, $`h_s/C_*`$, is at least half the judged depth $`d`$ (the ratio 0.5 is our own constant; the
-  amount that fails hardly changes between 0.25 and 0.75). The exchange between a flowing mixture and
-  the bed under it is left to the erosion–deposition law. A cell on which only a thin film is left
-  behind by the flow is judged, so the film does not keep the unstable layer under it from being
-  judged. Right after `slide_dmax` has fluidised the upper layer, that sediment lies on the cell in
-  the same amount as $`d`$, so the cell is not judged; once it has flowed away to less than half, the
-  remaining layer is judged. 0 judges every cell. With 0, a dense mixture that cannot move may return
-  to the bed, become saturated and be fluidised again, back and forth.
-  - With 1, a cell covered by a dense mixture flowing down from upslope is not judged, and the soil
-    layer under it is cut only by the erosion–deposition law. On a slope that saturates uniformly, the
-    same cells fail as with 0, but the soil layer that remains afterwards differs (in configuration 2 of
-    [test/slide](../../../test/slide/en/README.md), a uniform slope under rain, the same 580 cells fail
-    at 298 s with either setting; with 0 the thin layer returned to the bed saturates and is fluidised
-    again and again, leaving 474 cells without soil at 400 s, against 40 with 1). In computations that
-    count the area of failures by the cells without soil, this option governs the result.
-  - 1 judges by the thickness of the sediment on the cell, not by the concentration alone, because with
-    the concentration alone a film only a few centimetres thick keeps the unstable layer under it from
-    being judged (in a computation that judged by the concentration alone on the failure slope of the
-    [natural-dam example](../../../examples/debris_dam/en/README.md), 13,000 m³ of the 150,000 m³ of colluvium
-    stayed unjudged under a film a few centimetres thick; developer.md §28.24). 2 is a
-    retired value; specifying it stops the run (use 1; differences from earlier versions in §8).
+$`J`$ is the steepest-descent gradient of the total head $`H = (z - s_d) + h_w + \kappa\,(h + h_s)`$
+(per horizontal distance; the same operation as the steepest slope of the topography).
+$`h + h_s`$ is the flow depth at the surface (water and moving sediment): in a cell covered by
+moving sediment, too, the surface of the water that fills the pores is taken to be the flow
+surface $`z + h + h_s`$. $`\kappa`$ is the connection between the water at the surface and the
+saturated zone: 1 in cells whose soil layer is saturated up to the ground surface (the flow depth
+is added as it is) and 0 in cells whose saturated zone does not reach the surface. Between 99.9 % and 100 % of the storage
+capacity it rises continuously from 0 to 1 (our own regularization: with a two-valued connection
+that only asks whether the capacity has been reached, the head of a cell under a lake drops by the
+water depth every time its storage falls marginally short, which creates a large $`J`$ towards
+its neighbours). $`d`$ is the thickness of the soil layer that is judged ($`s_d`$ unless
+[`slide_dmax`](#upper-limit-of-the-judged-and-fluidised-depth-slide_dmax) below is given).
+The forces on the soil skeleton are written with the submerged weight and the seepage force
+($`\gamma_w`$ × hydraulic gradient, taken to act along the slope); this is our own arrangement of
+the standard balance of effective stress and seepage force on an infinite slope.
+
+- On a slope with uniform soil depth and saturated thickness, $`J = \tan\theta`$ and the formula
+  equals the one above.
+- Under still water $`J = 0`$ and $`F_s = \tan\phi_s/\tan\theta`$ ($`c' = 0`$). The formula above
+  estimates the safety factor of a saturated slope under a lake at $`(\gamma_t - \gamma_w)/\gamma_t`$
+  times this (about half), so use 1 in computations that include the ponded area of a natural dam
+  or the slopes of a reservoir.
+- At the seepage face on the downstream side of an embankment $`J > \tan\theta`$, and the
+  instability due to seepage appears earlier than with the formula above.
+- The groundwater computation (`fn_gwflow`) is required. The seepage force is taken to act in the
+  direction of the steepest slope, and its component normal to the slope is not included.
+
+**Only failures caused by pore pressure (`f_slide_wet = 1`).** Cells in which $`F_s < 1`$ even
+without pore pressure ($`h_w = 0`$) are not fluidised. Places that are geometrically unstable, such
+as steps and steep faces, collapse when the angle-of-repose avalanching (`f_repose`) is enabled (the
+avalanching judges the height difference edge by edge, so a cell that is unstable by the steepest slope but
+exceeds the angle of repose along no edge can stay without fluidising or collapsing; developer.md §144.5). With the default
+(0), a cell next to the step made by a whole-layer failure fails even when dry, and failures can
+cascade. The output of $`F_s`$ does not change.
+
+**No test under a dense mixture (`f_slide_noflow`; the default is 1 when the stability test is
+used).** With 1, a cell is not judged when the concentration of the mixture $`h_s/(h + h_s)`$ is
+`db_cmin` or more and the sediment lying on it, expressed as the thickness of the deposit it would
+make, $`h_s/C_*`$, is at least half the judged depth $`d`$ (the ratio 0.5 is our own constant; the
+amount that fails hardly changes between 0.25 and 0.75). The exchange between a flowing mixture and
+the bed under it is left to the erosion–deposition law. A cell on which only a thin film is left
+behind by the flow is judged, so the film does not keep the unstable layer under it from being
+judged. Right after `slide_dmax` has fluidised the upper layer, that sediment lies on the cell in
+the same amount as $`d`$, so the cell is not judged; once it has flowed away to less than half, the
+remaining layer is judged. 0 judges every cell. With 0, a dense mixture that cannot move may return
+to the bed, become saturated and be fluidised again, back and forth.
+
+- With 1, a cell covered by a dense mixture flowing down from upslope is not judged, and the soil
+  layer under it is cut only by the erosion–deposition law. On a slope that saturates uniformly, the
+  same cells fail as with 0, but the soil layer that remains afterwards differs (in configuration 2 of
+  [test/slide](../../../test/slide/en/README.md), a uniform slope under rain, the same 580 cells fail
+  at 298 s with either setting; with 0 the thin layer returned to the bed saturates and is fluidised
+  again and again, leaving 474 cells without soil at 400 s, against 40 with 1). In computations that
+  count the area of failures by the cells without soil, this option governs the result.
+- 1 judges by the thickness of the sediment on the cell, not by the concentration alone, because with
+  the concentration alone a film only a few centimetres thick keeps the unstable layer under it from
+  being judged (in a computation that judged by the concentration alone on the failure slope of the
+  [natural-dam example](../../../examples/debris_dam/en/README.md), 13,000 m³ of the 150,000 m³ of colluvium
+  stayed unjudged under a film a few centimetres thick; developer.md §28.24). 2 is a
+  retired value; specifying it stops the run (use 1; differences from earlier versions in §8).
+
 ### Upper limit of the judged and fluidised depth (slide_dmax)
 
 With `slide_dmax` above 0, only the top $`d = \min(s_d, d_{\max})`$ is judged and fluidised. The saturated thickness

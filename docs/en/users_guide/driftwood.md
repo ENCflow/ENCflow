@@ -189,26 +189,29 @@ not by capture cells but by `culv_jam = 1` of the culvert ("Jam at a culvert inl
   flow speed. The module carries no log length, so E cannot be computed. Give it from
   observations or experimental knowledge, or show a range with several cases of E (for
   example 0.1, 0.3 and 1).
-- `dw_jamgrow` approximates "once wood starts to pile up, the following logs get caught one
-  after another". When it is given, the capture ratio rises in proportion to the jammed amount
-  $`w_j`$ of the cell,
-
-  ```math
-  E_{\text{eff}} = E + (1 - E)\,\min\!\left(\frac{w_j}{w_{\text{full}}},\ 1\right),
-  \qquad w_{\text{full}} = \texttt{dw\_jamgrow}
-  ```
-
-  and cells whose jammed amount has reached `dw_jamgrow` stop all arriving wood. The packing
-  ratio times the representative diameter (`dw_jamphi` × `dw_dlog`; 0.09 m³/m² with the
-  defaults) is a guide for the amount with which the jam covers the water surface with one
-  layer of logs. How many layers it takes to stop everything is a given. Up to a few layers
-  the result is close to "everything at once"; with ten layers or more it lies between that and
-  a constant capture ratio (the comparison in
-  [the example](../../../examples/bridge_wood_jam/en/README.md)). The functional form is
-  ENCflow's own simplification; the log length and the remaining width of the opening are not
-  considered.
 - The resistance of the structure itself (piers, dam members) is given by the roughness
   `fn_rn`, the terrain and the channel width.
+
+**Growth of the jam (dw_jamgrow)**
+
+`dw_jamgrow` approximates "once wood starts to pile up, the following logs get caught one
+after another". When it is given, the capture ratio rises in proportion to the jammed amount
+$`w_j`$ of the cell,
+
+```math
+E_{\text{eff}} = E + (1 - E)\,\min\!\left(\frac{w_j}{w_{\text{full}}},\ 1\right),
+\qquad w_{\text{full}} = \texttt{dw\_jamgrow}
+```
+
+and cells whose jammed amount has reached `dw_jamgrow` stop all arriving wood. The packing
+ratio times the representative diameter (`dw_jamphi` × `dw_dlog`; 0.09 m³/m² with the
+defaults) is a guide for the amount with which the jam covers the water surface with one
+layer of logs. How many layers it takes to stop everything is a given. Up to a few layers
+the result is close to "everything at once"; with ten layers or more it lies between that and
+a constant capture ratio (the comparison in
+[the example](../../../examples/bridge_wood_jam/en/README.md)). The functional form is
+ENCflow's own simplification; the log length and the remaining width of the opening are not
+considered.
 
 **Drag formula and coefficients**
 
@@ -261,41 +264,44 @@ discharge law of the culvert.
 /
 ```
 
-- **Capture**: a culvert passes no driftwood. Of the moving driftwood in the cell group on the
-  side a culvert with `culv_jam = 1` is drawing from (`culv_in_cell` in forward flow,
-  `culv_out_cell` in reverse flow), the same share as the water drawn by the culvert is
-  transferred to the jammed wood `wj` (the wood that would have entered with the water piles
-  up at the inlet; with $`\Delta h`$ the depth drawn from the cell in one step and $`h`$ the
-  depth after drawing, the share $`\Delta h/(h + \Delta h)`$ of the moving driftwood of the
-  cell). Where all the water of the cells heads for the culvert (the mouth of a conduit
-  crossing an embankment, just upstream of the outlet of a slit dam), all the wood that
-  arrives jams. Where the culvert draws part of the main flow (a sluice pipe, an intake), only
-  the share of the water drawn jams and the rest flows on along the main channel. Nothing is
-  captured while the culvert discharge is zero. `fn_dwtrap` is not needed (the two can be
-  combined).
-- **Loss**: from the solid volume $`V_j`$ (m³) of the jam in the cell group on the
-  higher-water side, a loss coefficient on the velocity in the opening is formed,
+**Capture.** A culvert passes no driftwood. Of the moving driftwood in the cell group on the
+side a culvert with `culv_jam = 1` is drawing from (`culv_in_cell` in forward flow,
+`culv_out_cell` in reverse flow), the same share as the water drawn by the culvert is
+transferred to the jammed wood `wj` (the wood that would have entered with the water piles
+up at the inlet; with $`\Delta h`$ the depth drawn from the cell in one step and $`h`$ the
+depth after drawing, the share $`\Delta h/(h + \Delta h)`$ of the moving driftwood of the
+cell). Where all the water of the cells heads for the culvert (the mouth of a conduit
+crossing an embankment, just upstream of the outlet of a slit dam), all the wood that
+arrives jams. Where the culvert draws part of the main flow (a sluice pipe, an intake), only
+the share of the water drawn jams and the rest flows on along the main channel. Nothing is
+captured while the culvert discharge is zero. `fn_dwtrap` is not needed (the two can be
+combined).
 
-  ```math
-  C_A = 2\,\kappa_0\,\frac{V_j}{B\,D}
-  ```
+**Loss.** From the solid volume $`V_j`$ (m³) of the jam in the cell group on the
+higher-water side, a loss coefficient on the velocity in the opening is formed,
 
-  ($`\kappa_0`$ as in the formula above, $`B`$ and $`D`$ the width and height of the section).
-  The free-surface (weir) discharge is multiplied by $`(1 + C_A/3)^{-3/2}`$, and the full-pipe
-  discharge follows the pipe formula with $`C_A`$ added to the sum of losses
-  $`1 + c_e + f_L`$ (derivation in [the explanation](driftwood_models.md) §6; the formulation
-  is ENCflow's own).
-- **Order of magnitude** (default coefficients d = 0.3 m, φ = 0.3, C_D = 1; entrance loss
-  c_e = 0.5; conduit length 0):
+```math
+C_A = 2\,\kappa_0\,\frac{V_j}{B\,D}
+```
 
-  | Opening B × D | Solid volume of the jam V_j | C_A | Weir discharge | Full-pipe discharge |
-  |---|---:|---:|---:|---:|
-  | 1 m × 1 m | 0.06 m³ | 0.74 | × 0.72 | × 0.82 |
-  | 1 m × 1 m | 0.5 m³ | 6.2 | × 0.19 | × 0.44 |
-  | 2 m × 2 m | 0.5 m³ | 1.5 | × 0.54 | × 0.70 |
+($`\kappa_0`$ as in the formula above, $`B`$ and $`D`$ the width and height of the section).
+The free-surface (weir) discharge is multiplied by $`(1 + C_A/3)^{-3/2}`$, and the full-pipe
+discharge follows the pipe formula with $`C_A`$ added to the sum of losses
+$`1 + c_e + f_L`$ (derivation in [the explanation](driftwood_models.md) §6; the formulation
+is ENCflow's own).
 
-  The loss is set by $`V_j/(B D)`$, so the smaller the opening, the less wood it takes to
-  block it.
+**Order of magnitude.** With the default coefficients (d = 0.3 m, φ = 0.3, C_D = 1; entrance loss
+c_e = 0.5; conduit length 0):
+
+| Opening B × D | Solid volume of the jam V_j | C_A | Weir discharge | Full-pipe discharge |
+|---|---:|---:|---:|---:|
+| 1 m × 1 m | 0.06 m³ | 0.74 | × 0.72 | × 0.82 |
+| 1 m × 1 m | 0.5 m³ | 6.2 | × 0.19 | × 0.44 |
+| 2 m × 2 m | 0.5 m³ | 1.5 | × 0.54 | × 0.70 |
+
+The loss is set by $`V_j/(B D)`$, so the smaller the opening, the less wood it takes to
+block it.
+
 - With `f_dwjam = 0` the jam at the inlet is also a ledger only and does not enter the
   discharge law.
 - The cell drag above also acts in the inlet cells, but the flow converging on the inlet is

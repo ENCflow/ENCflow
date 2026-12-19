@@ -194,20 +194,20 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "4d78a8f7023e1ed115ccff4e3e24f2fa1670dd1fad39b0106f04ce481faa6e8b",
-      "target_sha256": "5cfe68acefc36478f3eb18d77539844e6686676de35aa4759a36f0ac1eda5c17",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3db94864e5b55ba7d2677d9d32f658d0e0299063f78a393910635b620717dc20",
+      "target_sha256": "985036fc483f3f6bdffab4390ca7863a7c82d26526692ac68068a313c85dda58",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "cb3f6cf5d77be0939db49fb14838f463188d4a66b3cb6c7dfb8c847be6bf1fdc",
-      "target_sha256": "d4b5c95cc25868d967b1d93c3d7a89bf92f8950c4658f2a741c2d1fa6027de65",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b51541c96e92a7b8fc10ba56ec10bad5bd8dcba0b40b71183af67503dbf8e05f",
+      "target_sha256": "4d9e8ef138350cdb72a5d9ea068cfb81651e6e589809bd748648d9f4ca27ba8c",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -266,20 +266,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "fdd5cef07379763e6de5acb4983c80a9f967c45c25d40489ed5b728dcdd4f32a",
-      "target_sha256": "e06fbb72d8fd58706c530d84d460209fd622ab0406bd45c353dd2634ce86fd8a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5ab7eb89e28526f3257b482dcad7637d6f0ab0b279725772e4f5937a361d2ed2",
+      "target_sha256": "06a0d6d35265c700e0509544adce72dfdf59d07078dc0464c158fbdc5f7d39dc",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "6fd951ea033ce8f2fb92df4406ca9dd471125c31c689173cf166665dff6b1f84",
-      "target_sha256": "946623ad8ab7862d9518f24b175bcfc740546fd57126cf9a82ed39a7fecc2677",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "86df56b5f252d3c456b282c9b3b32ad9f200891adb7cf53abd46920b104387e6",
+      "target_sha256": "bf479d754ece9a783dce331c45c68ae76857a65587a5c6c71686ce7d098ee5df",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "781767726b844e91b22b197ad5216c088932a704730425ecb38f2041a0022323",
-      "target_sha256": "98b51bda29724989d2673060d85e0ae40ffd667a35bcd8050a12a69b5a37abdf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a3b4034d75ab1b785d5bb6b7ff3f4833a2720fb97031189863f6d81822a88f54",
+      "target_sha256": "971ffdadf24e9ce54be2a754430b737f85d252b35d5fe4c249b8fe8477a2c3ff",
+      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -392,29 +392,29 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "9c7450571dc922249b3fc030a28759208668d3112d986d34878d55958f84e2d3",
-      "target_sha256": "3deccb2b44a900df1bf7e6b614a0078895ded3289283444f1ec72b569411b7dd",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
+      "source_sha256": "2887888d6b82b9f28d31582bab820f5a412e2c349ee4da32d0aac3a750baaea9",
+      "target_sha256": "8d15560494393bd75f01bcf1de55c2f6c1ff38ae4a9a7e6e664ca36f89924511",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "fd5a72d552023383613cd22843017baa122260b03ad9f3fe88890a3a1a66bc2b",
-      "target_sha256": "c57133209fca8a10dc1260dc67bec2d049615bec75124ac3ee5d928a8cf50971",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1978bc9ec2ccf1189ddd4b77f79053c6124317ac95f5400394aeef40ade1c5ed",
+      "target_sha256": "1d446469343fde0a3de1da21d76dbbfa400286b71ebc839abb27aa9062d62cb6",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "873d5d8f4e946ab72b1e3b8147f6369c74231ac42a5064812157f1731aaab4f7",
-      "target_sha256": "fb55799e3e41877bb68c688f438e7fc83071fa8899ba626c8d5999b07108ab9b",
-      "reviewer": "Claude (Claude Code session; compared §4 subsections, the slide_dmax notes and figure text, §6 rows and the 22 rows of §7 with the Japanese master)",
+      "source_sha256": "95dcb1512269d505c30668fdfb07093499b18e20d87af0d2aa3cd16c195e1983",
+      "target_sha256": "9563d6bd1abcc8eecae6464e808b99c112a298630ba70f6a789c39fb3aa25cdc",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -473,20 +473,20 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "bf48cfd91aa8ff1608f182bfb31ee9fc69d570677759656469cd363805175232",
-      "target_sha256": "ec38e7fe5b90744c2eca0add3c9f88fcd372f5bdf18d6c53e2ae33af5f40322e",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "35520ceb4ee8667dce4cfc85df9d7b5ea0231d1c6978fc08c2821cf7499140ae",
+      "target_sha256": "a37ebc2f1dee9911109841a04d5223eb16b93c385e66d5ccc651c92291035102",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "622bdb8d5674048d956d9726fce130238404d9d29facb992980a9d0b4fe148f4",
-      "target_sha256": "47c19d6094b6620c6b3f52e183eeb32643cfb41f8b416cebe1cbf042c8613811",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "feb52e004949634c85f03aa91e2176efcf6786e257f48ada3ce1c146acb5ea2c",
+      "target_sha256": "fa00acd9e191f1087296725452f25325a17485bc2cb748527ea4458989155b6c",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -716,11 +716,11 @@
     {
       "source": "examples/List_samples/list_channel.txt",
       "target": "examples/List_samples/en/list_channel.txt",
-      "source_sha256": "d308de37fc29712f5a38185613d4e41cd0d389c4e7288556db0c13e6df94f1d9",
-      "target_sha256": "57102c56aa9cb91f0e8e7497ea81415b3e3ec8af8527782aa7e8f6706b760b50",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "7d8b5e60bab4ad89f131123065f74da94fa7d166b3900e359895886477a025cd",
+      "target_sha256": "8a9c95796aaa073a48be1a64327d1d8179e9f61b27cb47724348bfecf1f34964",
+      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/List_samples/list_driftwood.txt",
@@ -8960,11 +8960,11 @@
     {
       "source": "test/stg/README.md",
       "target": "test/stg/en/README.md",
-      "source_sha256": "f48b07679de6ebca01e0cf3cd343e9bff2772afcf736116cdc7199d21d2bbd1f",
-      "target_sha256": "0e964edb1dbba4df8848859e54617f53131172b99869b274c26d6663f3a950f3",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d1a308120bc307ede201ce71ed54ddf6546758a1db80c1cf12f93a54c30aa231",
+      "target_sha256": "7fc8d45879ee1021e09191ee8eb04469eba1f7f5d743d76791968b12fa262d90",
+      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/stg/figs/result.webp",

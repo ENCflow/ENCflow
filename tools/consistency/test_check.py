@@ -749,9 +749,8 @@ echo $PATH $$
 
 
 class MathTest(unittest.TestCase):
-    def errors(self, files, pending=()):
-        with mock.patch.object(check, "MATH_LIST_PENDING", set(pending)):
-            return check.check_math(emphasis_repo(files))
+    def errors(self, files):
+        return check.check_math(emphasis_repo(files))
 
     def test_clean(self):
         errors, notes = self.errors({"README.md": MATH_CLEAN, "docs/en/a.md": "$`x`$\n"})
@@ -793,19 +792,6 @@ class MathTest(unittest.TestCase):
                                      "docs/foo_plan.md": bad, "docs/bar_design.md": bad, "docs/x/foo_plan.md": bad})
         self.assertEqual([e.split(":")[0] for e in errors], ["docs/x/foo_plan.md"] * 2)
         self.assertTrue(notes[0].startswith("info: 1 Markdown file(s) checked"))
-
-    def test_pending_pages_for_indented_math(self):
-        src = "- 項目\n\n  ```math\n  x\n  ```\n"
-        errors, _ = self.errors({"p.md": src, "q.md": "$`x`$\n"}, pending={"p.md", "q.md", "gone.md"})
-        self.assertEqual(errors, [
-            "MATH_LIST_PENDING: gone.md is not a Markdown file checked here (remove it)",
-            "MATH_LIST_PENDING: q.md has no indented ```math fence now; remove it from the list "
-            "(the list only shrinks)"])
-
-    def test_real_pending_pages_exist(self):
-        root = Path(__file__).resolve().parents[2]
-        for rel in check.MATH_LIST_PENDING:
-            self.assertTrue((root / rel).is_file(), rel)
 
 
 DATES_JA = """\

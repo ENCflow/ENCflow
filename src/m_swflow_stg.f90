@@ -120,10 +120,13 @@ subroutine m_swflow_stg_init(p, g, b, s)
   if (b%ninflow > 0) then
     call par_stop("list_bound_inflow: segment inflow is not supported with STG (f_gridsystem=1)")
   end if
-  ! 河道水理モデル(堤防・サブグリッド河道幅)は ENC 専用(§17, §18)
-  if (g%bank_active .or. g%width_active) then
+  ! 河道水理モデル(fn_channel)は ENC 専用(§17, §18・§7.5)。堤防・サブグリッド河道幅だけでなく、断面形
+  ! (p_sect_m)・破堤(&list_channel_breach)・河道の移流項(f_channel_advection)も STG の計算は読まず、
+  ! 書いても黙って効かない(黙った劣化)。fn_channel の指定があれば止める(fn_channel は namelist から
+  ! 決まり、全ランク同値)
+  if (len_trim(p%fn_channel) > 0) then
     call par_stop("list_channel: the channel hydraulics model (fn_channel) is not supported " &
-                  //"with STG (f_gridsystem=1)")
+                  //"with STG (f_gridsystem=1); remove fn_channel to run STG")
   end if
   if (b%nstruct > 0) then
     call par_stop("list_structure: internal hydraulic structures (fn_structure) are not " &

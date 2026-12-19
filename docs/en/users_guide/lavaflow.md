@@ -165,51 +165,55 @@ lava_plan.md Sec. 8 and the implementation record developer.md Sec. 51.7.
 
 **What is computed**
 
-- The heat content $`h_l T_l`$ is carried with the lava flow (the edge flux times
-  the face temperature). By default the face temperature is reconstructed from
-  the three cells in line along the edge (MUSCL); with `f_lvtemp_scheme = 1` it
-  is the temperature of the donor, i.e. first-order upwind (see "Numerical
-  diffusion of the heat advection" below). Lava injected at a vent mixes with the lava
-  already there by heat content. The new temperature stays between the
-  temperatures of the cell and of the lava flowing into it (with MUSCL the range
-  also includes the neighbour on the far side of each edge the lava leaves
-  through).
-- Cooling is the heat flux from the surface
+**Heat advection.** The heat content $`h_l T_l`$ is carried with the lava flow (the edge flux times
+the face temperature). By default the face temperature is reconstructed from
+the three cells in line along the edge (MUSCL); with `f_lvtemp_scheme = 1` it
+is the temperature of the donor, i.e. first-order upwind (see "Numerical
+diffusion of the heat advection" below). Lava injected at a vent mixes with the lava
+already there by heat content. The new temperature stays between the
+temperatures of the cell and of the lava flowing into it (with MUSCL the range
+also includes the neighbour on the far side of each edge the lava leaves
+through).
 
-  ```math
-  F = \varepsilon \sigma \left(T_{l,K}^4 - T_{a,K}^4\right) + h_c \left(T_l - T_a\right)
-  ```
+**Cooling.** The heat flux from the surface is
 
-  and a lava column cools as $`\rho c_p h_l \, dT_l/dt = -F`$ ($`\varepsilon`$ is the
-  effective emissivity, $`\sigma`$ the Stefan–Boltzmann constant, $`h_c`$ the
-  convective heat transfer coefficient, $`T_a`$ the air temperature, subscript K
-  the absolute temperature). Thinner lava cools faster. It is solved by backward
-  Euler at every update interval `dt_lavaflow_c`, so there is no step-size
-  restriction and the lava does not cool below the air temperature.
-- The viscosity and the yield stress are exponential functions of temperature.
+```math
+F = \varepsilon \sigma \left(T_{l,K}^4 - T_{a,K}^4\right) + h_c \left(T_l - T_a\right)
+```
 
-  ```math
-  \eta(T) = \eta_r \, e^{-\beta_\eta (T - T_r)}, \qquad
-  \tau_y(T) = \tau_r \, e^{-\beta_\tau (T - T_r)}
-  ```
+and a lava column cools as $`\rho c_p h_l \, dT_l/dt = -F`$ ($`\varepsilon`$ is the
+effective emissivity, $`\sigma`$ the Stefan–Boltzmann constant, $`h_c`$ the
+convective heat transfer coefficient, $`T_a`$ the air temperature, subscript K
+the absolute temperature). Thinner lava cools faster. It is solved by backward
+Euler at every update interval `dt_lavaflow_c`, so there is no step-size
+restriction and the lava does not cool below the air temperature.
 
-  $`\eta_r`$ and $`\tau_r`$ are `lv_visc` and `lv_tauy` (the values at the
-  reference temperature `lv_tref`), and $`\beta`$ is the temperature
-  sensitivity. Making the viscosity an exponential function of temperature is
-  the same form as a depth-averaged lava flow model[^costa05] (using the same
-  form for the yield stress is a simplification of this model). Each edge is
-  evaluated at the mean temperature of the lava on its two sides, weighted by
-  heat content.
-- Solidification is judged on temperature alone. The lava of a cell with
-  $`T_l \le`$ `lv_tsol` moves to z as a whole column (once the depth-averaged
-  temperature is below the solidification temperature, the whole column is
-  taken as solid). Lava that has stopped does not solidify while it is still
-  hot. Solidification by a speed threshold (`lv_wsol`, `lv_vsol`) is not used
-  (combining it with `lv_wsol > 0` stops the run). The burial of the soil layer
-  in cells where lava solidifies is the same as in the isothermal mode.
-- The air temperature is the cell's air temperature of fn_meteo when given
-  (the lapse rate with elevation also applies), and otherwise the constant
-  `lv_tair`.
+**Viscosity and yield stress.** Both are exponential functions of temperature.
+
+```math
+\eta(T) = \eta_r \, e^{-\beta_\eta (T - T_r)}, \qquad
+\tau_y(T) = \tau_r \, e^{-\beta_\tau (T - T_r)}
+```
+
+$`\eta_r`$ and $`\tau_r`$ are `lv_visc` and `lv_tauy` (the values at the
+reference temperature `lv_tref`), and $`\beta`$ is the temperature
+sensitivity. Making the viscosity an exponential function of temperature is
+the same form as a depth-averaged lava flow model[^costa05] (using the same
+form for the yield stress is a simplification of this model). Each edge is
+evaluated at the mean temperature of the lava on its two sides, weighted by
+heat content.
+
+**Solidification.** It is judged on temperature alone. The lava of a cell with
+$`T_l \le`$ `lv_tsol` moves to z as a whole column (once the depth-averaged
+temperature is below the solidification temperature, the whole column is
+taken as solid). Lava that has stopped does not solidify while it is still
+hot. Solidification by a speed threshold (`lv_wsol`, `lv_vsol`) is not used
+(combining it with `lv_wsol > 0` stops the run). The burial of the soil layer
+in cells where lava solidifies is the same as in the isothermal mode.
+
+**Air temperature.** It is the cell's air temperature of fn_meteo when given
+(the lapse rate with elevation also applies), and otherwise the constant
+`lv_tair`.
 
 **Minimal namelist** (the values are an example, the same set as
 [test/lava](../../../test/lava/en/README.md) configuration 9; they are neither
