@@ -112,8 +112,8 @@ without iteration. As the barrel approaches capacity $`d_c \to D`$ and the
 reference returns to the crown, and right after the inlet submerges
 (h₁ = D) $`Q_p \approx Q_w`$, so the three regimes join smoothly through
 $`\min`$ (Figure 1 (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
-discharge recovered from the depth decreases monotonically with no dip just above $`h_1 = D`$, as the
-case's figure shows; the case judges only agreement with its reference). Using the crown as the reference
+discharge recovered from the depth is judged to decrease monotonically with no dip just above $`h_1 = D`$
+and to follow the law within 0.2 %). Using the crown as the reference
 regardless of inlet submergence would make $`Q_p \to 0`$ right after the
 upstream level passes the crown, and the discharge would dip temporarily
 (developer.md §22, Japanese; differences from earlier versions in §8). The gate opening (`culv_gate_rule`) is a linear multiplier of

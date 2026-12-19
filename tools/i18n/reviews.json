@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "28ab83645b275780c05881ac8311e081ccc0c799a71cd4cb8256e2755c6896b2",
-      "target_sha256": "303b75b8d5f79abef9010fff263e9a12d7727f94e0d85da9e5f6a1ccc6da8195",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "e5025874c4cd6d64f46496af0e2815e6e356a949953bd851504a6221b08b6dfc",
+      "target_sha256": "037884552bb5bdbed7a01b87fedda6b35c3d1b84bba5554021a260bc2b8d7caf",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -5270,8 +5270,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "93b3a0e69914685dd4dcc10cee7815b1b3be83c4cde8a7523f8f97863cc30030",
-      "target_sha256": "198624ff095e3bb9c480490c46d7bfc4ca3bb23ec6af01157305844d46ba2827",
+      "source_sha256": "5cca53ef56d660ba5273e38c75bda6b83dd1b9e294cd8b4b062dc11f8bd3874c",
+      "target_sha256": "f3731b9adc9864a1e6a02cda66efe142fcb06e3bbde2cab89b64d713db3ae5e9",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -6143,20 +6143,20 @@
     {
       "source": "test/culvert/README.md",
       "target": "test/culvert/en/README.md",
-      "source_sha256": "6593d1c4fcee36a935f0e7d3dbfabfc1d36216870a91b9ab4ee7e8ec57146d60",
-      "target_sha256": "e7ad79809b5d8401f65caacbdb68af73bd1cca5685d8602274ba9beec27fb6c7",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9160f7f7b97fd489541efb560419ad8391c7db2ea35aa3bc439f41448b3e5a69",
+      "target_sha256": "041d2850439cbef64241a7caaa310b211794c988f63b4c3faefedffd2065a52d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/culvert/figs/law.webp",
       "target": "test/culvert/en/figs/law.webp",
-      "source_sha256": "4727b765ef6a39019ba94e1231fd9250ec326e8b1eb8646be63715e273b59d63",
-      "target_sha256": "2c78c7221c554205a460771f0a3ff19be1333e3843556764b9c7e8e18d28c72e",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "3ee4e03b0913b0ddd2f9c3e941d804f37c3847a503589e6820ee999451beedf7",
+      "target_sha256": "7889f0e30be2295ff59f6da3122ba328659a9c19e6379397e5514da17e9bfd04",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/culvert/figs/setup.webp",

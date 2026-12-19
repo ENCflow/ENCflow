@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
+from Check_culvert import TOL_REL  # noqa: E402  判定 5 の許容(同じ値を使う)
 
 
 def namelist(path):
@@ -210,7 +211,7 @@ def fig_law():
     p.legend(loc='upper left', fontsize=7)
 
     r = ax[0, 1]
-    r.set_title(T('(b) 流量則からの相対差(判定しない)', '(b) Difference from the law (not judged)'))
+    r.set_title(T('(b) 流量則からの相対差(判定 5)', '(b) Difference from the law (judgement 5)'))
     r.axhline(0, color=F.THEORY, lw=0.8)
     rs = 100 * (qn / law(h1m)[2] - 1)
     rl = np.abs(qt / law(ri)[2] - 1).max()
@@ -220,8 +221,11 @@ def fig_law():
            label=T('台帳の目標流量(代表セル)', 'ledger target (representative cell)'))
     for x in (D, H_X):
         r.axvline(x, color=F.TEXT2, lw=0.7, ls=':')
-    F.note(r, 0.05, 0.075, T(f'S から復元: {rs.min():+.3f} 〜 {rs.max():+.3f} %\n台帳: 最大 {rl:.1e}(相対)',
-                             f'recovered from S: {rs.min():+.3f} to {rs.max():+.3f} %\nledger: at most {rl:.1e} (relative)'),
+    tol = 100 * TOL_REL
+    F.note(r, 0.05, 0.075, T(f'S から復元: {rs.min():+.3f} 〜 {rs.max():+.3f} %(許容 ±{tol:.1f} %)\n'
+                             f'台帳: 最大 {rl:.1e}(相対)',
+                             f'recovered from S: {rs.min():+.3f} to {rs.max():+.3f} % (tolerance ±{tol:.1f} %)\n'
+                             f'ledger: at most {rl:.1e} (relative)'),
            ha='left', va='top')
     r.set_xlim(0, 3.05)
     r.set_ylim(-0.135, 0.08)
