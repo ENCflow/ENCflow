@@ -104,7 +104,6 @@
 - [00at](handoff/00at.md) 家屋の空隙率の連続式(2026-11-28 に辺の流量へ辺の通過率を掛ける修正をした。developer.md §148)の残り
 - [00au](handoff/00au.md) 淡水レンズの検定・例題(2026-11-30 作成。developer.md §149)の残り
 - [00av](handoff/00av.md) 掃流砂の 3 件の修正(2026-12-01。developer.md §152)の残り
-- [00ax](handoff/00ax.md) 例題 reservoir_sediment(2026-12-01。developer.md §153)で見つけた点
 - [00ay](handoff/00ay.md) 沿岸帯水層の潮汐応答と地下ダム(2026-12-01。developer.md §154・§155)の残り
 - [00az](handoff/00az.md) 地下空間の浸水(階を並べた格子と階段の堰・構造物の流量の台帳・カルバートの堰の係数。2026-12-01。developer.md §156)の残り
 - [00ba](handoff/00ba.md) 河床交換能の漏水係数形 f_gwbed = 2 と洪水による河岸貯留の検定 test/gwbank(2026-12-02。developer.md §157)の残り

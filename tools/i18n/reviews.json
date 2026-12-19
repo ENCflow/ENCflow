@@ -374,8 +374,8 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "e5025874c4cd6d64f46496af0e2815e6e356a949953bd851504a6221b08b6dfc",
-      "target_sha256": "037884552bb5bdbed7a01b87fedda6b35c3d1b84bba5554021a260bc2b8d7caf",
+      "source_sha256": "93de115cacd6d78837c8b50230a209dd54c7036c756b352320c9553140674725",
+      "target_sha256": "93cd1991ba6203f96eb6195ad727462e7c522d27ce196e87338e361c935d4f83",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "7f222927b9514398fcc063eb28cfd86d889469b42d29c84b9b7a502a445f4912",
-      "target_sha256": "40dc2745ec1b45ba146de46127bf772b08164462443eb53f779dbe04d078b2db",
-      "reviewer": "Claude (Claude Code session; test/lake bullet added to the verification list of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "0626d8180fbec58602e1958b68e7f1b30f2228bfecb19bb7352d2b9830c5f4b3",
+      "target_sha256": "50dc4190f90ce891cfe79ae705ffb83e7740c87cd1de7f520ba72288d9b8b7f9",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/swflow.md",

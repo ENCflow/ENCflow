@@ -67,6 +67,21 @@ states of a culvert ($`B = D`$ = 1 m, $`c_e`$ = 0.5, $`L`$ = 0, dry tailwater). 
 inlet is submerged ($`h_1 < D`$), after which the full-pipe discharge caps it; the discharge does not dip just after
 $`h_1 = D`$ (§2).
 
+**Weirs and dams built from the terrain.** When a weir or dam is represented by terrain cells instead of virtual walls
+or structures (structures do not carry sediment, so a computation that moves sediment does this), the overflow is solved
+by the shallow water equations, not by the weir formula above. If the crest of the spillway is only 1 cell long in the
+flow direction and a large drop lies right below it, the overflow comes out larger than the weir formula. The water of
+the crest cell is pulled by the steep water-surface gradient of the drop into supercritical flow, and the discharge of
+the edge from the pool onto the crest is not limited by the critical flow for the overflow depth of the pool (the cap
+on climbing edges, [`f_dry_head_cap`](dry_head_cap.md), does not act on a downward step). In a trial for the example
+[reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) (grid spacing 20 m), a 1-cell crest with a
+60 m wide spillway and a 30 m drop right below it passed 200 m³/s at an overflow depth of 0.53 m. Honma's free-overflow
+formula (above) gives 36 m³/s and the critical flow over a broad crest, $`q = (2/3)^{3/2}\sqrt{g}\,H^{3/2}`$, gives
+39 m³/s, so the overflow was about 5 times larger[^chow59]. With a 2-cell crest, 199 m³/s passed at an overflow depth of
+1.79 m, 0.89 times Honma's formula and about 0.8 times the critical flow over a broad crest. When a weir or dam is built
+from the terrain, make the crest of the spillway at least 2 cells long in the flow direction. Only these two crests were
+measured; crests with a small drop (such as a levee breach) have not shown this excess.
+
 ## 2. Culverts (sluices)
 
 A box culvert $`B \times D`$ with inverts $`z_{in}`$, $`z_{out}`$ and length
@@ -522,7 +537,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
 [^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188 (bibliographic data and the presentation of the formula in secondary sources checked; the paper itself not checked. Relation between the De Marchi coefficient of side weirs in subcritical flow and the Froude number)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
-[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop, Manning conveyance)
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop and broad-crested weir, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
 [^takahashi90]: Takahashi, T., Nakagawa, H. and Nomura, I. (1990): Simulation method on inundation in an underground space due to intrusion of overland flood flows. *Disaster Prevention Research Institute Annuals*, Kyoto University, 33(B-2), 427–442 (in Japanese). http://hdl.handle.net/2433/72272 (the street and the underground mall solved on 2D shallow-water grids, joined at the stairs by the step-drop flux; the travel time and the acceleration on the stairs are neglected)
 [^toda04]: Toda, K., Oyagi, R., Inoue, K. and Mabata, S. (2004): Inundation process in underground space during urban floods (in Japanese: 都市水害時の地下空間の浸水過程について). *Disaster Prevention Research Institute Annuals*, Kyoto University, 47(B), 293–302. http://hdl.handle.net/2433/129236 (a pond model giving the inflow from the ground to the underground and from upper to lower floors by the step-drop formula, μ = 0.544)
