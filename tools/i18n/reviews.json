@@ -959,9 +959,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "0124a0dc2f8532472f987e674cd6122dfcf02bfc1039094fad9d7c6dcaabb23c",
-      "target_sha256": "c24e136782d4e3be8ca974823bd48b14eabf7523441d5860c0c6d025b282fd4e",
-      "reviewer": "Claude (Claude Code session; the tsunami_harbor row of the table (main features) and its bullet in the list by field, in both files; the changed lines compared)",
+      "source_sha256": "7701debefee144f8493123918ec7461db7d87177c0ace0be0d82d8a91bb9dbe5",
+      "target_sha256": "6ffb7c96530f4861bd9c8f85ddad866f3a7b69a6fd8510060655f4b09c310521",
+      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -5045,9 +5045,9 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "5844d81dc1a103df714601667677b0da22827bd019056735c6cff3424a1466c8",
-      "target_sha256": "795028f8fcae5c8f10df4c3e4a0770cec6bf660ed14dfe027c555fff9a3a9ada",
-      "reviewer": "Claude (Claude Code session; the changed parts compared section by section: the summary bullet on the secondary-flow terms, the run times of make sens, the two new rows of the sensitivity table, table 5 with the new column, the bedchange_sec figure and its two bullets, and the two limits; numbers checked against the tables printed by plot_results.py)",
+      "source_sha256": "e30943de733c87a4db100bf298d7f67330a99d82cb9693ce89b00d7580d0fc00",
+      "target_sha256": "dda20561011d793bb0c5c1ba4a3f0f930481b7a9c9a0ce2d37b6f873bc5005ba",
+      "reviewer": "Claude (Claude Code session; the mov_lin_ssec_sat case: the changed paragraphs and table rows compared with the Japanese master, the numbers checked against the tables of plot_results.py and the run output)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -5063,9 +5063,9 @@
     {
       "source": "examples/tsunami_harbor/figs/bedchange_sec.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_sec.webp",
-      "source_sha256": "0d85f774947ce6ac0c14ec662168b7a34f48b493b2c5facda44f92b7a9222c3a",
-      "target_sha256": "4ba4b5dd64ae2b3e3adc6d15b276f79c37c6e95d4febc97a4fb44e6b89eebc97",
-      "reviewer": "Claude (Claude Code session; new figure; viewed the Japanese and English figures side by side: the same data, four panels, dashed frame, scales and colours; titles and colour bar translated)",
+      "source_sha256": "5874c7a053683b20482bd3db279a37c6f301457bb62768cbdf01da74264d7eb2",
+      "target_sha256": "f89ef14672a5ea6a8eba59214a5515bf1da211c98f69712844f907b7833a4d32",
+      "reviewer": "Claude (Claude Code session; both versions redrawn by plot_results.py from the same results; every label of the rendered images compared, including the new panel)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },

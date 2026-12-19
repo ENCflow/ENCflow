@@ -73,15 +73,15 @@ ESA = 0.0037                   # mov_lin の susp_esa(計測の侵食量に合�
 BASE = "mov_ik"                # param.txt そのもののケース
 CASES = ["fix", "mov_ik", "mov_lin"]
 SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_sec", "mov_lin_ssec",
-        "fix_dx5", "mov_lin_dx5"]
+        "mov_lin_ssec_sat", "fix_dx5", "mov_lin_dx5"]
 
 
 def parse_case(name):
     """ケース名から (床, 巻き上げ, 格子, 感度の印の集合) を返す"""
-    m = re.fullmatch(r"(fix|mov_ik|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_half|_dbl|_raw|_ssec|_sec)*)", name)
+    m = re.fullmatch(r"(fix|mov_ik|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_half|_dbl|_raw|_ssec|_sec|_sat)*)", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
-    tags = set(re.findall(r"_(dx5|nobl|b2|half|dbl|raw|ssec|sec)", m.group(2)))
+    tags = set(re.findall(r"_(dx5|nobl|b2|half|dbl|raw|ssec|sec|sat)", m.group(2)))
     bed = "fix" if m.group(1) == "fix" else "mov"
     pick = {"mov_ik": "ik", "mov_lin": "lin"}.get(m.group(1))
     dx = 0.05 if "dx5" in tags else DX_BASE
@@ -99,7 +99,8 @@ def case_title(name):
                              None: "掃流砂だけ"}[pick]
     t += "".join(s for k, s in (("nobl", "、掃流砂なし(浮遊砂だけ)"), ("half", "、係数 1/2"), ("dbl", "、係数 2 倍"),
                                 ("b2", "、沈降の底面濃度係数 2"), ("sec", "、掃流砂の向きの補正(河床勾配と二次流)"),
-                                ("ssec", "、浮遊砂の二次流の輸送"), ("raw", "、沖の水位を平滑化しない"))
+                                ("ssec", "、浮遊砂の二次流の輸送"), ("sat", "、急な湾曲での二次流の飽和の補正"),
+                                ("raw", "、沖の水位を平滑化しない"))
                  if k in tags)
     return t + f"、格子 {dx * 100:g} cm"
 
@@ -280,6 +281,8 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
             gm["f_secflow"] = ("1", "掃流砂の向きの補正: 平衡二次流の項 r = N* h κ(N* = 7.0 は既定)")
         if "ssec" in tags:          # 浮遊砂を渦の内側へ運ぶ二次流の輸送(developer.md §181)
             gm["susp_secflow"] = ("1", "浮遊砂の二次流の輸送(平衡型。N* = 7.0・c_k = 0.2 は既定)")
+        if "sat" in tags:           # 急な湾曲での二次流の飽和の補正(developer.md §182)
+            gm["sec_sat"] = ("1", "急な湾曲での二次流の飽和の補正 f(β)(Blanckaert・de Vriend 2010)")
     out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {name})。編集は param.txt と make_init.py で"]
     done, in_gm, in_note = set(), False, False
 
