@@ -326,7 +326,7 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
         out.append(line)
     missing = (set(rep) | {k for k, (v, _) in gm.items() if v is not None}) - done
     if missing:
-        sys.exit(f"make_init.py: param.txt に {sorted(missing)} の行がありません")
+        sys.exit(f"make_init.py: param.txt has no line for {sorted(missing)}")
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 

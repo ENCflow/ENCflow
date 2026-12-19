@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """tsunami_harbor: 計算と計測の比べ(図と数表)
 
-  python3 plot_results.py        日本語の図(figs/)と数表(標準出力。README の表はこれを写したもの)
-  python3 plot_results.py en     英語の図(en/figs/)
+  python3 plot_results.py        日本語の図(figs/)と数表(標準出力。英語。英語版の README の表はこれを写したもの、
+                                 日本語の README の表はその訳)
+  python3 plot_results.py en     英語の図(en/figs/)と同じ数表
 
   setup.svg          水槽の配置(平面と断面): 沖の境界、斜面と棚、移動床、防波堤、水位計、地形変化の計測点と集計の区域
   offshore.webp       沖の計測点の水位(固定床 AA3・移動床 H2。境界に与えた平滑化の前後)と、AA3 の流速の計測と長波の関係
@@ -657,24 +658,25 @@ def fig_volumes(rows, calib):
 # ---------------------------------------------------------------- 数表
 def main():
     _, _, har, _ = meas()
-    print("## 表 1 港の 9 点の水位と流速(25〜100 秒)")
+    print("## Table 1 Water levels and velocities at the 9 points in the harbor (25 to 100 s)")
     fixrows = []                                   # 表 4 の行(9 点の平均)
     for c in ("fix", "fix_raw", "fix_dx5"):
         if not finished(c):
             continue
         st = gauge_stats(c, har)
-        print(f"\n### {c}\n| 点 | 最大の水位 計測 (cm) | 計算 (cm) | RMSE 水位 (cm) | RMSE u (m/s) | RMSE v (m/s) |\n|---|---|---|---|---|---|")
+        print(f"\n### {c}\n| Point | Max. water level, measured (cm) | computed (cm) | RMSE level (cm) | RMSE u (m/s) | "
+              "RMSE v (m/s) |\n|---|---|---|---|---|---|")
         for g in GAUGES9:
             r = st[g]
             print(f"| {g} | {r['max_obs'] * 100:.1f} | {r['max_calc'] * 100:.1f} | {r['rmse_eta'] * 100:.2f} | "
                   f"{r['rmse_u']:.3f} | {r['rmse_v']:.3f} |")
         m = {k: np.mean([st[g][k] for g in GAUGES9]) for k in st[GAUGES9[0]]}
-        print(f"| 平均 | {m['max_obs'] * 100:.1f} | {m['max_calc'] * 100:.1f} | {m['rmse_eta'] * 100:.2f} | "
+        print(f"| Mean | {m['max_obs'] * 100:.1f} | {m['max_calc'] * 100:.1f} | {m['rmse_eta'] * 100:.2f} | "
               f"{m['rmse_u']:.3f} | {m['rmse_v']:.3f} |")
         late = gauge_stats(c, har, T_LATE)         # 沖の短い周期の振動が港に届く後半
         late_eta = np.mean([late[g]["rmse_eta"] for g in GAUGES9])
         if not fixrows:                            # 計測の行(1 秒の移動平均の最大の水位。どのケースでも同じ)
-            fixrows.append(f"| {L('計測', 'measured')} | {m['max_obs'] * 100:.1f} | — | — | — | — |")
+            fixrows.append(f"| measured | {m['max_obs'] * 100:.1f} | — | — | — | — |")
         fixrows.append(f"| {c} | {m['max_calc'] * 100:.1f} | {m['rmse_eta'] * 100:.2f} | {m['rmse_u']:.3f} | "
                        f"{m['rmse_v']:.3f} | {late_eta * 100:.2f} |")
     X, Y, d1, d2, mean = bed_points()
@@ -682,16 +684,19 @@ def main():
     use = ~on_breakwater(X, Y)                     # 防波堤の中の点は計測・計算とも外す
     d1, d2, mean = (np.where(use, d, np.nan) for d in (d1, d2, mean))
     hc = (X >= CENTRE[0]) & (X <= CENTRE[1]) & (Y >= CENTRE[2]) & (Y <= CENTRE[3])   # 港の中ほどの 12 点
-    print("\n## 表 2 地形変化の体積(計測点で集計。L = 0.001 m³、かさ)")
-    print("| ケース | 侵食 港外 | 港内 | 堤頭 | 全体 | 堆積 港外 | 港内 | 堤頭 | 全体 |\n|---|---|---|---|---|---|---|---|---|")
+    print("\n## Table 2 Volumes of the bed change (summed at the survey points; L = 0.001 m³, bulk)")
+    print("| Case | Erosion outside | inside | tips | total | Deposition outside | inside | tips | total |\n"
+          "|---|---|---|---|---|---|---|---|---|")
     rows = []
     stats = []                                     # 表 3 の行
     movrows = []                                   # 表 5 の行
-    for lab, v, col in ((L("計測 1 回目", "measured run 1"), d1, C_MEAS), (L("計測 2 回目", "measured run 2"), d2, C_MEAS2),
-                        (L("計測(2 回の平均)", "measured (mean of 2)"), mean, None)):
+    # 計測の行のラベルは図と数表の両方に使うので (ja, en) の組にし、図は L(*組)、数表(端末)は英語の要素を使う
+    for pair, v, col in ((("計測 1 回目", "measured run 1"), d1, C_MEAS), (("計測 2 回目", "measured run 2"), d2, C_MEAS2),
+                         (("計測(2 回の平均)", "measured (mean of 2)"), mean, None)):
+        lab = pair[1]
         vol = volumes(v, reg)
         if col is not None:
-            rows.append((lab, vol, col))
+            rows.append((L(*pair), vol, col))
         print(f"| {lab} | " + " | ".join(f"{vol[r][0] * 1000:.1f}" for r in range(4)) + " | " +
               " | ".join(f"{vol[r][1] * 1000:.1f}" for r in range(4)) + " |")
         stats.append(f"| {lab} | {np.nanmin(v) * 100:.2f} | {np.nanmax(v) * 100:.2f} | — | — | — | — |")
@@ -722,20 +727,25 @@ def main():
         if c in ("mov_lin", "mov_lin_half", "mov_lin_dbl"):
             f = 0.5 if c.endswith("half") else 2.0 if c.endswith("dbl") else 1.0
             calib.append((mi.ESA * f, vol[3][0], vol[3][1], target, target_dep))
-    print("\n## 表 3 計測点の地形変化の指標(相関・RMSE は計測の 2 回の平均と比べる)と、計算の砂の行き先")
-    print("| ケース | 最大の侵食 (cm) | 最大の堆積 (cm) | 相関 | RMSE (cm) | 終わりに浮遊 (L) | 移動床の外の堆積 (L) |\n"
+    print("\n## Table 3 Indicators of the bed change at the survey points (the correlation and the RMSE are against the mean "
+          "of the two measured runs) and the destination of the computed sand")
+    print("| Case | Max erosion (cm) | Max deposition (cm) | Correlation | RMSE (cm) | In suspension at the end (L) | "
+          "Deposited outside the movable bed (L) |\n"
           "|---|---|---|---|---|---|---|")
     print("\n".join(stats))
-    print(f"\n## 表 4 固定床の感度(港の 9 点の平均。{T_CMP[0]:g}〜{T_CMP[1]:g} 秒。最後の列は {T_LATE[0]:g}〜{T_LATE[1]:g} 秒。"
-          "計測の最大の水位は 1 秒の移動平均)")
-    print(f"| ケース | 最大の水位 (cm) | RMSE 水位 (cm) | RMSE u (m/s) | RMSE v (m/s) | RMSE 水位 {T_LATE[0]:g}〜{T_LATE[1]:g} 秒 (cm) |\n"
+    print(f"\n## Table 4 Sensitivity of the fixed bed (mean of the 9 points in the harbor; {T_CMP[0]:g} to {T_CMP[1]:g} s, "
+          f"the last column {T_LATE[0]:g} to {T_LATE[1]:g} s; the measured maximum water level is the 1 s moving average)")
+    print(f"| Case | Max water level (cm) | RMSE water level (cm) | RMSE u (m/s) | RMSE v (m/s) | "
+          f"RMSE water level {T_LATE[0]:g} to {T_LATE[1]:g} s (cm) |\n"
           "|---|---|---|---|---|---|")
     print("\n".join(fixrows))
-    print("\n## 表 5 移動床の感度(計測点で集計。L、かさ。移動床の外の堆積はセルの集計)")
-    print("| ケース | 侵食量 | 堆積量 | 港内の堆積 | 最大の侵食 (cm) | 最大の堆積 (cm) | 港の中ほど (cm) | 相関 | 移動床の外の堆積 |\n"
+    print("\n## Table 5 Sensitivity of the movable bed (summed at the survey points; L, bulk; the deposition outside the "
+          "movable bed is summed over the cells)")
+    print("| Case | Eroded (L) | Deposited (L) | Deposited inside the harbor (L) | Max erosion (cm) | Max deposition (cm) | "
+          "Middle of the harbor (cm) | Correlation | Deposited outside the movable bed (L) |\n"
           "|---|---|---|---|---|---|---|---|---|")
     print("\n".join(movrows))
-    print(f"\n計測の侵食量(2 回の平均、全体): {target * 1000:.1f} L")
+    print(f"\nMeasured eroded volume (mean of the two runs, total): {target * 1000:.1f} L")
     calib.sort()
     fig_setup()
     fig_offshore()

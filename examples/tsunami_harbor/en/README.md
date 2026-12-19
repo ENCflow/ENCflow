@@ -215,7 +215,7 @@ it with the linear law and fits the coefficient (the proposal to add the law of 
 cd examples/tsunami_harbor
 make              # link the executables and build the inputs and settings of all cases (make_init.py)
 make run          # compute fix, mov_ik and mov_lin in turn
-make figs         # figures and tables (Japanese and English)
+make figs         # figures (Japanese and English) and tables (English)
 make sens         # the 11 sensitivity cases ("Sensitivity"; optional)
 ```
 

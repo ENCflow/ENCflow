@@ -176,15 +176,15 @@ def main():
     tables = {tag: dict((rb, (inum, ith)) for rb, inum, ith in flux_table(tag)) for tag in TAGS}
     for tag in ("on", "ck", "sat"):
         _, al, fs = theory_flux(tag, K2, 15.0)
-        print("    %-3s α_s (R = 15 m, t = 300 s) = %.3f〜%.3f" % (tag, al.min(), al.max()))
+        print("    %-3s α_s (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, al.min(), al.max()))
         if tag in SAT_TAGS:
-            print("    %-3s f(β) (R = 15 m, t = 300 s) = %.3f〜%.3f" % (tag, fs.min(), fs.max()))
+            print("    %-3s f(β) (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, fs.min(), fs.max()))
         for rb in RB_ALL:
             inum, ith = tables[tag][rb]
             judged = rb in RB_JUDGE
             good = abs(inum / ith - 1) < TOL_FLUX
-            mark = ("PASS" if good else "FAIL") if judged else "(参考)"
-            print("(1) %-3s R_b = %4.1f m: I_num = %.4e m³, I_th = %.4e m³, 比 = %.3f %s"
+            mark = ("PASS" if good else "FAIL") if judged else "(info)"
+            print("(1) %-3s R_b = %4.1f m: I_num = %.4e m³, I_th = %.4e m³, ratio = %.3f %s"
                   % (tag, rb, inum, ith, inum / ith, mark))
             if judged:
                 ok = ok and good
@@ -206,17 +206,17 @@ def main():
         tot = AREA * (hs + (1 - mi.POROSITY) * z)[MASK].sum()
         ref = AREA * hs[MASK].sum()
         good = abs(tot) < TOL_MASS * ref
-        print("(4) %-3s Σ(h_s + (1 − λ) Δz) A = %+.2e m³(Σ h_s A = %.4e m³。tol %.0e) : %s"
+        print("(4) %-3s Σ(h_s + (1 − λ) Δz) A = %+.2e m³ (Σ h_s A = %.4e m³, tol %.0e) : %s"
               % (tag, tot, ref, TOL_MASS, "PASS" if good else "FAIL"))
         ok = ok and good
     fmax = [max_fraction("cap", k) for k in range(K1, K2 + 1)]
     good = max(fmax) <= mi.CMAX * (1 + TOL_CAP)
-    print("(5) cap 体積濃度の最大 = %.7f(全時刻。≤ susp_cmax = %.4f) : %s"
+    print("(5) cap max volume fraction = %.7f (all outputs, ≤ susp_cmax = %.4f) : %s"
           % (max(fmax), mi.CMAX, "PASS" if good else "FAIL"))
     ok = ok and good
     nbind = sum(1 for x in fmax if x >= mi.CMAX * (1 - TOL_CAP))
     good = nbind > 0
-    print("(5) cap 上限に達した出力の数 = %d / %d : %s" % (nbind, len(fmax), "PASS" if good else "FAIL"))
+    print("(5) cap outputs where the limit acted = %d / %d : %s" % (nbind, len(fmax), "PASS" if good else "FAIL"))
     ok = ok and good
     for rb in RB_JUDGE:
         d = tables["cap"][rb][0] / tables["on"][rb][0] - 1
@@ -224,7 +224,7 @@ def main():
         print("(5) cap R_b = %4.1f m: I_num(cap)/I_num(on) − 1 = %+.4f (tol %.2f) : %s"
               % (rb, d, TOL_CAPLOC, "PASS" if good else "FAIL"))
         ok = ok and good
-    print("== secsusp 検定: %s ==" % ("PASS" if ok else "FAIL"))
+    print("== secsusp check: %s ==" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 

@@ -172,7 +172,7 @@ C_eq = `susp_esa` (τ*/τ*c − 1) で、`susp_esa` を計測の侵食量に合�
 cd examples/tsunami_harbor
 make              # 実行ファイルへのリンクと、全ケースの入力・設定(make_init.py)
 make run          # fix・mov_ik・mov_lin を順に計算する
-make figs         # 図と数表(日英)
+make figs         # 図(日英)と数表(英語)
 make sens         # 感度の 11 ケース(「感度」。任意)
 ```
 

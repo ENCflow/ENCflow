@@ -5189,9 +5189,9 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "baa1ccd4fd2c15a845463c5025a71069319ead5a61eac9a7d24c069fe6d07208",
-      "target_sha256": "09475eb38555e717586dd908d6a1a6e166b9431b43188700f7fbb14d063248a7",
-      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
+      "source_sha256": "e2abe057e6f73f5757898d1687405b526cacc12cfb069527da07f0f7fafab635",
+      "target_sha256": "e7ba8208eb08bd3627d7629b7a1ecc9d5da9b9726de7e57818bdb13359e6ea0d",
+      "reviewer": "Claude (Claude Code session; the make figs line changed in both files because plot_results.py now prints its tables in English (developer.md §4.7); the changed line compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
