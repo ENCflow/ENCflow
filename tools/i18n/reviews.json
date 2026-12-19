@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/vz.md",
       "target": "docs/en/users_guide/vz.md",
-      "source_sha256": "da679a71f9ab516505e933a352ef7b3b4955df2165e01b6e769b76978e94101e",
-      "target_sha256": "c6dd72f88207a672b61315783ba391992a22ae5460312785861a95bfb1237dcf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "6475aba54c8b86f70f4e4b86853d9824cf81856d4f81ef646937133e7129685b",
+      "target_sha256": "c2d67415f74585c8f8105c22f9b43282e638c5e106cf4dfee28aab33aac9b256",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/wavefield.md",
