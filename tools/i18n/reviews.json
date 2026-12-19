@@ -5270,11 +5270,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "512902389b89a536f9d308a700a32f7898e8f18322a7817055b25c102b6d3724",
-      "target_sha256": "e8781024d5bc7d4658b7fdf769dc3705afa1b6a29131f36b3a6055a3b1160df6",
-      "reviewer": "Claude (Claude Code session; the rf_iso additions were written in the Japanese master and mirrored to English in the same session; the changed paragraphs, table rows and counts were compared line by line between the two files; no other text changed)",
+      "source_sha256": "ee87eef0ca4e5ce694b51da00bb5c33a140836be3678b1fc3c76ca2f5014b710",
+      "target_sha256": "cd6f3925b699802686e50381917294126ab95712a1d034ac77e518f290e507a2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/avalanche/README.md",
@@ -6260,11 +6260,11 @@
     {
       "source": "test/damwq/README.md",
       "target": "test/damwq/en/README.md",
-      "source_sha256": "756f882fb0339041d5139651fa1a2be57f39e2f1e5a05b87364096a7a660c38f",
-      "target_sha256": "c61617ac9cb05ad24ee7521302147658957651a9afd417d633da85cc94146f26",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "44bde045d08b5255486a16bb280029a9fc05a69a7fb80e371dfc8dd5e8f6c534",
+      "target_sha256": "44bda9b9473008aa92247d82322eeb8e77f39a16471f89ebf36167c193e63f4e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/damwq/figs/damwq.webp",
@@ -7358,8 +7358,8 @@
     {
       "source": "test/icevap/README.md",
       "target": "test/icevap/en/README.md",
-      "source_sha256": "1ac04402eb1c7d96e183a23cda161fba6e3e21f2850583d49f1967cb623d9a4a",
-      "target_sha256": "0e3780f5fab1f9e4be323397c1d9768d4cc6b7d71ffc1fb836303048a8509218",
+      "source_sha256": "4ccf32c063395e839e6ea6489b1d38dca8bc37a948790a956ebd56decf257c10",
+      "target_sha256": "223940392fd4b9ce53be3b4ff3da1fead72be378ab6a63ba8e63b0101bd994fe",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -8375,11 +8375,11 @@
     {
       "source": "test/slide/README.md",
       "target": "test/slide/en/README.md",
-      "source_sha256": "f0dd3e894319749abc19b35b3b09042bd372c827708a695ba87ac727dbc310b1",
-      "target_sha256": "7bb816ef39e47c76c8c69d2aefe678ae946e414a18d62f47d1e1759079726568",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "46e69f2f82ce93c160b85ad3600c2cd0477e266c5e119a267ca3457acfa64ff9",
+      "target_sha256": "676703b05c94889e895901de0e4932eb492b8da1f4c25914f96effd8edf13d40",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/slide/figs/fslide.webp",
@@ -10166,11 +10166,11 @@
     {
       "source": "utils/river_flowline/README.md",
       "target": "utils/river_flowline/en/README.md",
-      "source_sha256": "2f770e66f18d482ffe3c83c0b42d313dba6617484220394b0d9ca90c0187009c",
-      "target_sha256": "4d46234b14998b7cae0441a559eb786756662f7fb5992723d4b88393836fbda7",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "64bac6f0edb2c01e00815098c6210361488ee491af9c446aff1a394bb5f0ce51",
+      "target_sha256": "b400d81653b23c16aa7de4841fcd147edec8a9ec1ef19cae87e6e85b1f48c626",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-15"
+      "reviewed_on": "2026-12-19"
     }
   ]
 }

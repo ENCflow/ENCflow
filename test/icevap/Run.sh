@@ -4,7 +4,8 @@
 # 構成 e(固定遮断率)・f(初期損失)・g(一定蒸発散)の各々について、最小入力
 # (param_X.txt。既定値を使う)と既定値を明示した対照(param_Xx.txt)を実行し、
 # save と result の全ファイル(result は run が写した param_*.txt を除く。Log.txt・H・構成 g の evap.csv など)
-# がバイト一致することを検定する。
+# がバイト一致することを検定する。最小入力の結果は、構成 e・f の貯留 S と構成 g の蒸発の収支を
+# 既定値から計算した理論とも比べる(Check_icevap.py。README の項目 3・4)。
 # reference 機構は使わない(対照が基準)。save_X は save_X_serial にも複製する
 
 ../Scripts/Check_mode.sh serial || exit 1
@@ -28,6 +29,9 @@ done
 ndef=$(grep -c "(default)" Screen.log)
 echo "=== $ndef '(default)' lines were printed (expected 3) ==="
 [ "$ndef" -eq 3 ] || { echo "FAIL: unexpected number of '(default)' lines" >&2; rc=1; }
+python3 Check_icevap.py ic e result_e || rc=1
+python3 Check_icevap.py ic f result_f || rc=1
+python3 Check_icevap.py ev result_g || rc=1
 if [ $rc -eq 0 ]; then
     echo "=== icevap verification PASS ==="
 else

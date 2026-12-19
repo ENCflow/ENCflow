@@ -3,7 +3,8 @@
 #   ./Run_MPI.sh [N]   (既定 N=2)
 # 構成 e〜g の最小入力(param_X.txt)と既定値の明示(param_Xx.txt)を
 # N ランクで実行し、save と result の全ファイル(result は run が写した param_*.txt を除く)が
-# バイト一致することを検定する(既定値の採用が全ランクで同一であること)。Run.sh が残した
+# バイト一致することを検定する(既定値の採用が全ランクで同一であること)。最小入力の結果は
+# 理論とも比べる(Check_icevap.py。README の項目 3・4)。Run.sh が残した
 # save_X_serial/ があれば逐次結果とも比較する(既定のビルドでは不一致を不合格にし、fast のビルド
 # では警告だけにする。serial_cmp.sh。developer.md §172.2)
 
@@ -40,6 +41,9 @@ done
 ndef=$(grep -c "(default)" Screen_mpi.log)
 echo "=== $ndef '(default)' lines were printed (expected 3) ==="
 [ "$ndef" -eq 3 ] || { echo "FAIL: unexpected number of '(default)' lines" >&2; rc=1; }
+python3 Check_icevap.py ic e result_e || rc=1
+python3 Check_icevap.py ic f result_f || rc=1
+python3 Check_icevap.py ev result_g || rc=1
 if [ $rc -eq 0 ]; then
     echo "=== icevap MPI verification PASS ==="
 else

@@ -20,8 +20,14 @@
 #     (5) 保持水の授受の活性: |w_r・Σ(z−z0)| > MIN_WRET(f_dbwet=2 の台帳では閉じない)。
 #         gw_sat0 = 0(乾いた土層)の変種では、保持水の不足 > 0(不足の台帳が働く)
 #   z0 は slope_break(tanθ=0.4, 遷緩点 x=30m)と対で保守する。
+#   fsdiag モード(param_fs2.txt。f_slide=2 の判定のみ):
+#     (1) 無流動化: z・sd・hs が不変、(2) Fs9999 が危険域(<1)を検出し、番兵(-1)のセルがある
+#     (3) 式との一致: Fs9999 が終了時刻の式の値(斜面 i<=29)と、その 2 倍(遷緩点の手前 i=30)に
+#         テキストの出力の桁(小数 4 桁)の丸めの範囲で合う
 #   使い方: Check_slide.py <savedir> <release|fslide>
+#           Check_slide.py <savedir> fsdiag <resultdir>
 #           Check_slide.py <savedir> wet <画面出力のファイル> <gw_sat0>
+import math
 import sys, struct
 
 NX, NY = 60, 20
@@ -31,6 +37,10 @@ PORO = 0.4
 TOL_SUM, TOL_SD, TOL_W = 1.0e-9, 1.0e-10, 1.0e-9
 TOL_SUM_FS = 1.0e-8
 SY0, MIN_WRET = 0.2, 1.0e-6     # wet モード: sy0(param_wet と対)、|w_r Σdz| の下限
+# fsdiag モード: param_fs2.txt と対(slide_phi・slide_gamma・sy0・降雨 prval・tt)。γw = ρw g(g = 9.8)
+PHI_FS, GAMMA_T, GAMMA_W = 25.0, 19000.0, 1000.0 * 9.8
+SY_FS, RAIN_FS, TEND_FS = 0.3, 500.0e-3 / 3600.0, 400.0
+TOL_FS_TXT = 0.5e-4 + 1.0e-9    # Fs9999.txt は小数 4 桁(丸めの半分)
 SHORTFALL_KEY = "retained pore water shortfall in deposition (f_dbwet=3)"
 
 
@@ -153,7 +163,18 @@ elif mode == "fsdiag":
     print("(2) Fs 診断     : 評価 %d セル min Fs = %.3f(<1 = 危険域検出), "
           "番兵 %d セル : %s" % (len(fse), min(fse) if fse else -1.0, nsent,
                                  "PASS" if ok2 else "FAIL"))
-    ok = ok1 and ok2
+    # (3) 流動化しないので土層は変わらず、降雨はすべて浸透して h_g = r t。Fs は時間とともに下がり、期間最小は
+    #     終了時刻の値。i <= 29 は tanθ = 0.4、遷緩点の手前の i = 30 は下流の隣が平坦で tanθ = 0.2(2 倍)
+    fs_end = ((1.0 - GAMMA_W / GAMMA_T * RAIN_FS * TEND_FS / (SY_FS * SD0))
+              * math.tan(math.radians(PHI_FS)) / ST)
+    rows = load_matrix(resultdir + "/Fs9999.txt")
+    d1 = max(abs(row[i] - fs_end) for row in rows for i in range(29))
+    d2 = max(abs(row[29] - 2.0 * fs_end) for row in rows)
+    ok3 = d1 <= TOL_FS_TXT and d2 <= TOL_FS_TXT
+    print("(3) 式との一致  : Fs(%.0f s) = %.6f、斜面 i<=29 の max|Fs9999 - Fs| = %.1e、"
+          "i=30 の max|Fs9999 - 2Fs| = %.1e(tol %.0e) : %s"
+          % (TEND_FS, fs_end, d1, d2, 0.5e-4, "PASS" if ok3 else "FAIL"))
+    ok = ok1 and ok2 and ok3
 else:
     slid = min(sd[idx] for idx in range(ntot) if idx % NX + 1 < 30)
     ok1 = abs(solids) < TOL_SUM_FS
