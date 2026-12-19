@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/secsusp の図: 浮遊砂の二次流の輸送(susp_secflow)。
+"""test/secsusp の図: 浮遊砂の二次流の輸送(susp_secflow)・二次流の飽和(sec_sat)・体積濃度の上限(susp_cmax)。
 
   python3 Fig.py        → figs/setup.svg(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -26,6 +26,13 @@ import Check_secsusp as C  # noqa: E402
 
 L = mi.NX * mi.DX                  # 領域の一辺 (m)
 A_ON, A_CK = 5.3, 1.33             # 300 s の R = 15 m の a = w_f/(c_k κ u*)(結果の節の値。図の説明用)
+# Blanckaert・de Vriend(2010)の図 2b の曲線 2(河床のせん断の向きの補正 α_τ∞/α_τ0)を読み取った (β, f)。
+# 独自の読み取り(β = 1.6 は図の番号と重なるので前後の対数の補間)。本体の f(β) の当てはめの元(developer.md §182)
+BDV_FIG2B = ((0.0, 1.0), (0.2, 0.995), (0.3, 0.988), (0.35, 0.974), (0.4, 0.957), (0.45, 0.945), (0.5, 0.924),
+             (0.55, 0.896), (0.6, 0.863), (0.65, 0.828), (0.7, 0.790), (0.75, 0.752), (0.8, 0.713), (0.85, 0.666),
+             (0.9, 0.619), (0.95, 0.574), (1.0, 0.534), (1.1, 0.455), (1.2, 0.395), (1.3, 0.338), (1.4, 0.293),
+             (1.5, 0.255), (1.6, 0.225), (1.7, 0.198), (1.8, 0.176), (1.9, 0.159), (2.0, 0.142), (2.1, 0.130),
+             (2.2, 0.116), (2.3, 0.110), (2.4, 0.101), (2.5, 0.093))
 
 
 def profile_c(a, zeta):
@@ -33,14 +40,26 @@ def profile_c(a, zeta):
     return a * np.exp(-a * zeta) / (-np.expm1(-a))
 
 
+def ring_mean(tag, arr):
+    """場 arr の、半径 0.5 m ごとの輪の平均(中心の半径, 平均)"""
+    edges = np.arange(mi.RIN, mi.ROUT + 1e-9, mi.DX)
+    rc, am = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        sel = C.MASK & (C.R >= lo) & (C.R < hi)
+        rc.append(0.5 * (lo + hi))
+        am.append(arr[sel].mean())
+    return np.array(rc), np.array(am)
+
+
 def setup():
-    fig = F.plt.figure(figsize=(11.0, 5.4))
-    gs = fig.add_gridspec(2, 3, width_ratios=[1.25, 0.5, 0.78], height_ratios=[1.0, 1.0],
-                          hspace=0.55, wspace=0.42)
+    fig = F.plt.figure(figsize=(11.0, 8.0))
+    gs = fig.add_gridspec(3, 3, width_ratios=[1.25, 0.5, 0.78], height_ratios=[1.0, 1.0, 1.0],
+                          hspace=0.62, wspace=0.42)
     a = fig.add_subplot(gs[:, 0])
     b = fig.add_subplot(gs[0, 1:])
     c = fig.add_subplot(gs[1, 1])
     d = fig.add_subplot(gs[1, 2])
+    e = fig.add_subplot(gs[2, 1:])
     from matplotlib.patches import Wedge, Circle
 
     # (a) 平面(北が上。中心は (XC, L − YC) = 領域の中心)
@@ -135,18 +154,45 @@ def setup():
     d.set_title(T('(d) 浮遊砂の濃度分布', '(d) Suspended concentration'))
     d.legend(loc='upper right', title=T('c_k: on 0.2、ck 0.8', 'c_k: on 0.2, ck 0.8'), title_fontsize=8)
     F.grid(d)
+
+    # (e) 急な湾曲での二次流の飽和の補正 f(β)(sat)
+    bb = np.linspace(0.0, 2.6, 261)
+    cf = mi.G * mi.N_MANNING ** 2 / mi.H0 ** (1.0 / 3.0)
+    blo = cf ** (-0.275) * math.sqrt(mi.H0 / max(C.RB_JUDGE))      # α_U = 0 のときの判定の円の β
+    bhi = cf ** (-0.275) * math.sqrt(mi.H0 / min(C.RB_JUDGE))
+    e.axvspan(blo, bhi, color=F.WINDOW, lw=0, zorder=0)
+    F.note(e, blo - 0.03, 0.02, T('この検定の β(α_U = 0)', 'β in this test (α_U = 0)'), ha='right', va='bottom')
+    e.plot([x for x, _ in BDV_FIG2B], [y for _, y in BDV_FIG2B], ls='none', marker='o', ms=4, mfc='white',
+           mec=F.THEORY, mew=1.0, label=T('B・dV 2010 の図 2b の曲線 2(読み取り)', 'B&dV 2010, Fig. 2b, curve 2 (read off)'))
+    e.plot(bb, (1 + (bb / mi.BSAT) ** mi.MSAT) ** (-2.0 / mi.MSAT), color=F.SERIES[0], lw=1.6,
+           label=T('当てはめ f(β)(独自)', 'fit f(β) (own)'))
+    big = bb > 1.0
+    e.plot(bb[big], (mi.BSAT / bb[big]) ** 2, color=F.SERIES[0], lw=0.9, ls=(0, (4, 3)),
+           label=T('大きい β: (β_s/β)²', 'large β: (β_s/β)²'))
+    F.note(e, 2.55, 0.30, 'f(β) = [1 + (β/β_s)^m]^(−2/m)\nβ_s = %.3f, m = %.1f' % (mi.BSAT, mi.MSAT),
+           ha='right', va='bottom')
+    e.set_xlim(0.0, 2.6)
+    e.set_ylim(0.0, 1.05)
+    e.set_xlabel(T('曲げの指標 β = C_f^(−0.275) (h/R)^(1/2) (α_U + 1)^(1/4)',
+                   'bend parameter β = C_f^(−0.275) (h/R)^(1/2) (α_U + 1)^(1/4)'))
+    e.set_ylabel(T('r に掛ける f(β)', 'factor f(β) on r'))
+    e.set_title(T('(e) 急な湾曲での二次流の飽和の補正(sat)', '(e) Saturation of the secondary flow in sharp bends (sat)'))
+    e.legend(loc='upper right')
+    F.grid(e)
     F.save(fig, 'setup.svg')
 
 
 def result():
-    fig = F.plt.figure(figsize=(11.4, 7.6))
-    gs = fig.add_gridspec(3, 3, width_ratios=[1.0, 1.0, 1.05], height_ratios=[1.0, 0.05, 1.0],
+    fig = F.plt.figure(figsize=(11.4, 10.4))
+    gs = fig.add_gridspec(4, 3, width_ratios=[1.0, 1.0, 1.05], height_ratios=[1.0, 0.05, 1.0, 0.9],
                           hspace=0.62, wspace=0.28)
     axm = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])]
     cax = fig.add_subplot(gs[1, 0:2])
     ap = fig.add_subplot(gs[0, 2])
     af = fig.add_subplot(gs[2, 0:2])
     at = fig.add_subplot(gs[2, 2])
+    ac = fig.add_subplot(gs[3, 0:2])
+    az = fig.add_subplot(gs[3, 2])
     norm = F.matplotlib.colors.LogNorm(vmin=1e-5, vmax=2e-3)
     im = None
     for ax, tag, name in ((axm[0], 'on', T('(a) 二次流の輸送あり(on。300 s)', '(a) With the term (on, 300 s)')),
@@ -169,10 +215,12 @@ def result():
 
     # (c) 半径方向の分布(0.5 m の輪の平均)
     names = {'on': T('on(c_k = 0.2)', 'on (c_k = 0.2)'), 'ck': T('ck(c_k = 0.8)', 'ck (c_k = 0.8)'),
-             'off': T('off(対照)', 'off (control)')}
-    for k, tag in enumerate(('on', 'ck', 'off')):
+             'off': T('off(対照)', 'off (control)'), 'sat': T('sat(飽和 f(β))', 'sat (saturation f(β))'),
+             'cap': T('cap(上限 %g)' % mi.CMAX, 'cap (cap %g)' % mi.CMAX)}
+    color = {'on': F.SERIES[0], 'ck': F.SERIES[1], 'off': F.SERIES[2], 'sat': F.SERIES[3], 'cap': F.SERIES[4]}
+    for tag in ('on', 'ck', 'off', 'sat'):
         rc, cm = C.ring_profile(tag)
-        ap.plot(rc, cm, color=F.SERIES[k], lw=1.6, marker='o', ms=4, mec='white', label=names[tag])
+        ap.plot(rc, cm, color=color[tag], lw=1.6, marker='o', ms=4, mec='white', label=names[tag])
     ap.set_yscale('log')
     ap.set_xlim(mi.RIN, mi.ROUT)
     ap.set_xlabel(T('中心からの距離 R (m)', 'distance from the centre R (m)'))
@@ -185,17 +233,17 @@ def result():
     F.band(af, 1 - C.TOL_FLUX, 1 + C.TOL_FLUX, label=T('許容 ±%.0f %%' % (100 * C.TOL_FLUX),
                                                          'tolerance ±%.0f %%' % (100 * C.TOL_FLUX)))
     af.axhline(1.0, color=F.THEORY, lw=0.8)
-    for k, tag in enumerate(('on', 'ck')):
+    for tag in ('on', 'ck', 'sat'):
         rows = C.flux_table(tag)
         rb = np.array([r[0] for r in rows])
         ratio = np.array([r[1] / r[2] for r in rows])
-        af.plot(rb, ratio, color=F.SERIES[k], lw=1.4, marker='o', ms=5, mec='white', label=names[tag])
+        af.plot(rb, ratio, color=color[tag], lw=1.4, marker='o', ms=5, mec='white', label=names[tag])
         sel = np.isin(rb, C.RB_JUDGE)
         af.plot(rb[sel], ratio[sel], ls='none', marker='o', ms=8, mfc='none', mec=F.TEXT, mew=1.0)
     rows_off = dict((r[0], r[1]) for r in C.flux_table('off'))
     rows_on = dict((r[0], r[2]) for r in C.flux_table('on'))
     rb = np.array(C.RB_ALL)
-    af.plot(rb, [rows_off[x] / rows_on[x] for x in C.RB_ALL], color=F.SERIES[2], lw=1.4, marker='o', ms=5,
+    af.plot(rb, [rows_off[x] / rows_on[x] for x in C.RB_ALL], color=color['off'], lw=1.4, marker='o', ms=5,
             mec='white', label=T('off: I_num / I_th(on)(判定 |…| < %.2f)' % C.TOL_OFF,
                                  'off: I_num / I_th(on) (criterion |…| < %.2f)' % C.TOL_OFF))
     af.axvspan(min(C.RB_JUDGE) - 0.1, max(C.RB_JUDGE) + 0.1, color=F.WINDOW, lw=0, zorder=0)
@@ -212,7 +260,7 @@ def result():
     # (e) 流速と α_s の時間変化(R = 15 m の輪)
     ts, vs, al_on, al_ck = [], [], [], []
     for k in range(0, C.K2 + 1):
-        q, al = C.theory_flux('on', k, 15.0)
+        q, al, _ = C.theory_flux('on', k, 15.0)
         h = C.read_bil('on', 'H', k)
         v = np.hypot(C.read_bil('on', 'u', k), C.read_bil('on', 'v', k))
         sel = C.MASK & (np.abs(C.R - 15.0) < mi.DX / 2)
@@ -233,6 +281,33 @@ def result():
     at.set_title(T('(e) R = 15 m の流速と α_s', '(e) Speed and α_s at R = 15 m'))
     at.legend(loc='upper right')
     F.grid(at)
+
+    # (f) 体積濃度の最大の時間変化(cap の上限)
+    ks = np.arange(C.K1, C.K2 + 1)
+    ac.axhline(mi.CMAX, color=F.THEORY, lw=0.9, ls=(0, (4, 3)))
+    F.note(ac, 3.0, mi.CMAX * 1.03, T('上限 susp_cmax = %g' % mi.CMAX, 'cap susp_cmax = %g' % mi.CMAX),
+           ha='left', va='bottom')
+    for tag in ('on', 'sat', 'cap'):
+        ac.plot(ks * C.DTF, [C.max_fraction(tag, k) for k in ks], color=color[tag], lw=1.6, label=names[tag])
+    ac.set_xlim(0, C.K2 * C.DTF)
+    ac.set_ylim(0.0, 0.0042)
+    ac.set_xlabel(T('時刻 (s)', 'time (s)'))
+    ac.set_ylabel(T('体積濃度 h_s/(h + h_s) の最大', 'maximum volume fraction h_s/(h + h_s)'))
+    ac.set_title(T('(f) 浮遊砂の体積濃度の最大(内壁の前のセル)', '(f) Maximum suspended volume fraction (cells at the inner wall)'))
+    ac.legend(loc='upper right')
+    F.grid(ac)
+
+    # (g) 300 s 後の河床変化の半径方向の分布(0.5 m の輪の平均)
+    az.axhline(0.0, color=F.TEXT2, lw=0.6)
+    for tag in ('on', 'off', 'sat', 'cap'):
+        rc, dz = ring_mean(tag, C.read_bil(tag, 'Z', C.K2) - C.read_bil(tag, 'Z', C.K1))
+        az.plot(rc, 1000 * dz, color=color[tag], lw=1.5, marker='o', ms=4, label=names[tag])
+    az.set_xlim(mi.RIN, mi.ROUT)
+    az.set_xlabel(T('中心からの距離 R (m)', 'distance from the centre R (m)'))
+    az.set_ylabel(T('輪の平均の河床変化 (mm)', 'ring-mean bed change (mm)'))
+    az.set_title(T('(g) 300 s 後の河床変化', '(g) Bed change at 300 s'))
+    az.legend(loc='upper right')
+    F.grid(az)
     F.save(fig, 'result.webp')
 
 

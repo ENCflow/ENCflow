@@ -67,8 +67,10 @@ offshore water level by prescribed water level cells and the soil depth only ove
 in two ways: Itakura-Kishi (no calibration) and f_esform=1 with its coefficient fitted to the measured eroded volume. The
 eroded volume comes close to the measurement, but the deposited volume is half the measured one and the sand deposited at
 the centre of the eddy in the harbor is not represented. With the secondary-flow transport of suspended sediment
-(susp_secflow), the sand gathers at the centre of the eddy, but too much (the sections "Sensitivity" and "What this model
-cannot represent, and the limits of accuracy" of the example).
+(susp_secflow), the sand gathers at the centre of the eddy, but too much; adding also the correction for the saturation
+of the secondary flow in sharp bends (sec_sat) brings the deposition in the middle of the harbor close to the
+measurement (with the coefficients at their defaults, checked with this experiment only; the sections "Sensitivity" and
+"What this model cannot represent, and the limits of accuracy" of the example).
 
 ## 2. River-mouth deltas
 

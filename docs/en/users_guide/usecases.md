@@ -694,11 +694,11 @@ in Part I of the user's guide.
 - Landform change does not act on sea-mask cells, so how the water body is represented is the key. Sand needs no calibration
   with Itakura-Kishi (f_esform = 2); mud needs calibration of susp_wf, susp_esa, susp_tausc. Single grain size, so up to the
   thickness and extent of deposits (no landward fining).
-- In the flume experiment of a harbor (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to
-  the measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too
-  deep), the harbor deposition about 60 %, and over 60 % of the eroded sand leaves through the mouth. The deposition at
-  the eddy centre (about 1 cm measured) is missing, and susp_secflow (secondary-flow transport of suspension) gathers too
-  much there.
+- In a harbor flume experiment (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to the
+  measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too deep),
+  the harbor deposition about 60 %, and over 60 % of the eroded sand goes offshore. The eddy-centre deposition (about
+  1 cm measured) is missing by default; susp_secflow alone gathers too much, and adding sec_sat brings it close (one
+  experiment, default coefficients).
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident
@@ -807,7 +807,8 @@ in Part I of the user's guide.
   removes bed lowering by the lack of supply.
 - To raise bars to floodplain height, add suspended sediment f_suspend = 1 with equilibrium-concentration feed (inflow_cs_eq)
   and f_bedfines = 1. To move the suspended sediment towards the inside of the bends as well, add susp_secflow = 1
-  (equilibrium form; it cannot be combined with mixed grain sizes f_bedmix).
+  (equilibrium form; it cannot be combined with mixed grain sizes f_bedmix). In sharp bends, with a radius of curvature
+  small compared with the depth, correct for the saturation of the secondary flow with sec_sat = 1.
 - Banks are steps between neighbouring cells, not vector lines. The colonization time and c_τ have no standard literature values
   and must be given. In incised channels without a channel mask, the dynamic reassignment of blocked openings
   (f_opening_dynamic ≥ 2; default 3) carries the flow at the bank toe. Non-equilibrium secondary flow and channel avulsion are

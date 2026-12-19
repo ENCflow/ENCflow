@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # secsusp 検定(developer.md §181)
-#   4 構成(on・ccw・off・ck)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)を判定する。
-#     (1) 内向きの流束(on・ck): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
+#   6 構成(on・ccw・off・ck・sat・cap)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
+#   二次流の飽和(sec_sat。§182)・浮遊砂の体積濃度の上限(susp_cmax。§182)を判定する。
+#     (1) 内向きの流束(on・ck・sat): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
 #         (外側の領域の河床変化と浮遊砂の量の収支。輸送が保存形なので厳密)を、理論の流束
-#         Q = 2π R_b h C α_s r U(r = N* h/R_b、α_s は濃度分布の係数)の時間積分 I_th と比べ、
+#         Q = 2π R_b h C α_s r U(r = N* h/R_b、α_s は濃度分布の係数。sat は r に飽和の補正 f(β) を掛ける。
+#         β の α_U は計算した流速の大きさの半径方向の勾配から)の時間積分 I_th と比べ、
 #         |I_num/I_th − 1| < TOL_FLUX(R_b = 14.0・14.5・15.0 m)
 #     (2) 対照(off): 二次流の輸送なしの |I_num| が、on の I_th の TOL_OFF 倍未満(同じ R_b)
 #     (3) 回る向き(ccw): 逆回りの ccw の I_num が on と一致する(相対 TOL_MIRROR。同じ R_b)。セルごとの
 #         鏡像の一致は見ない(流れの計算自体が、この回る流れで鏡像を相対 1e-5 程度でしか保たない)
-#     (4) 保存(4 構成): Σ (h_s + (1 − λ) Δz) A が、Σ h_s A の TOL_MASS 倍未満
+#     (4) 保存(6 構成): Σ (h_s + (1 − λ) Δz) A が、Σ h_s A の TOL_MASS 倍未満
+#     (5) 上限(cap): 出力のすべての時刻で体積濃度 h_s/(h + h_s) の最大が susp_cmax·(1 + TOL_CAP) 以下で、
+#         少なくとも 1 つの時刻で susp_cmax·(1 − TOL_CAP) 以上(上限が働いた)。判定する円の I_num が on と
+#         相対 TOL_CAPLOC 未満で一致する(上限は内壁の前に集まる所だけに働く)
 #   使い方: Check_secsusp.py(カレントの result_<構成>/・save_<構成>/ を読む)
 #   Fig.py は flux_table・ring_profile を import して図 2 を描く
 import math
@@ -22,10 +27,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_init as mi  # noqa: E402
 
 TOL_FLUX, TOL_OFF, TOL_MIRROR, TOL_MASS = 0.05, 0.03, 1.0e-5, 1.0e-10
+TOL_CAP, TOL_CAPLOC = 1.0e-6, 0.01                     # 出力は単精度(相対 6e-8 の丸め)
 RB_JUDGE = (14.0, 14.5, 15.0)                          # 判定する円の半径 (m)
 RB_ALL = tuple(13.0 + 0.5 * k for k in range(9))      # 表と図に載せる半径 13.0〜17.0 m
 K1, K2, DTF = 0, 30, 10.0                              # 積分の区間: 出力番号 0〜30(0〜300 s。10 s ごと)
-TAGS = ("on", "ccw", "off", "ck")
+TAGS = ("on", "ccw", "off", "ck", "sat", "cap")
+SAT_TAGS = ("sat",)                                    # 二次流の飽和 f(β) を使う構成
 
 _jj, _ii = np.mgrid[1:mi.NY + 1, 1:mi.NX + 1]
 R = np.hypot((_ii - 0.5) * mi.DX - mi.XC, (_jj - 0.5) * mi.DX - mi.YC)
@@ -87,18 +94,42 @@ def alpha_s(a):
     return out
 
 
+def alpha_u(v):
+    """α_U = (R/U) ∂U/∂R(流速の大きさ U の、中心から外向きの勾配の比。強制渦で 1、自由渦で −1)。
+    ∂U/∂x・∂U/∂y はセルの中央差分(縁の行・列は 0。判定する円のセルの近傍はすべて円環の中)"""
+    gx = np.zeros_like(v)
+    gy = np.zeros_like(v)
+    gx[:, 1:-1] = (v[:, 2:] - v[:, :-2]) / (2 * mi.DX)
+    gy[1:-1, :] = (v[2:, :] - v[:-2, :]) / (2 * mi.DX)
+    ex = ((_ii - 0.5) * mi.DX - mi.XC) / R          # 外向きの単位ベクトル(x は i、y は j の増える向き)
+    ey = ((_jj - 0.5) * mi.DX - mi.YC) / R
+    return R / np.where(v > 0, v, 1.0) * (gx * ex + gy * ey)
+
+
+def sat_factor(h, rr, alu):
+    """二次流の飽和の補正 f(β) = [1 + (β/β_s)^m]^(−2/m)、β = C_f^(−0.275) (h/R)^(1/2) (α_U + 1)^(1/4)
+    (Blanckaert・de Vriend 2010 の式 (16)。C_f = g n²/h^(1/3)。α_U < −1 は β = 0)。f と β を返す"""
+    cf = mi.G * mi.N_MANNING ** 2 / h ** (1.0 / 3.0)
+    beta = cf ** (-0.275) * np.sqrt(h / rr) * np.maximum(alu + 1.0, 0.0) ** 0.25
+    return (1.0 + (beta / mi.BSAT) ** mi.MSAT) ** (-2.0 / mi.MSAT), beta
+
+
 def theory_flux(tag, k, rb):
     """出力 k の時刻の、半径 rb の円を内向きに横切る理論の流束 Q = 2π rb ⟨h² C α_s N* V / R⟩ (m³/s)
-    (⟨⟩ は |R − rb| < Δx/2 のセルの平均。r = N* h/R は円形の流線の曲率 1/R から)。α_s も返す"""
+    (⟨⟩ は |R − rb| < Δx/2 のセルの平均。r = N* h/R は円形の流線の曲率 1/R から。sat は r に f(β) を
+    掛ける)。α_s と f(β)(飽和を使わない構成は 1)も返す"""
     h = read_bil(tag, "H", k)
     v = np.hypot(read_bil(tag, "u", k), read_bil(tag, "v", k))
     hs = read_bil(tag, "Hs", k)
     sel = MASK & (np.abs(R - rb) < mi.DX / 2)
+    fs = np.ones(int(sel.sum()))
+    if tag in SAT_TAGS:
+        fs = sat_factor(h[sel], R[sel], alpha_u(v)[sel])[0]
     h, v, hs, rr = h[sel], v[sel], hs[sel], R[sel]
     us = np.sqrt(mi.G * mi.N_MANNING ** 2 * v ** 2 / h ** (1.0 / 3.0))
     al = alpha_s(mi.WF / (mi.CK[tag] * mi.KARMAN * us))
-    f = al * mi.NSTAR * h * v * hs / rr              # h C α_s r U(C = h_s/h)
-    return 2 * math.pi * rb * f.mean(), al
+    f = al * fs * mi.NSTAR * h * v * hs / rr         # h C α_s r U(C = h_s/h)
+    return 2 * math.pi * rb * f.mean(), al, fs
 
 
 def outside_sums(tag, k, rb):
@@ -121,6 +152,13 @@ def flux_table(tag, radii=RB_ALL):
     return rows
 
 
+def max_fraction(tag, k):
+    """出力 k の体積濃度 h_s/(h + h_s) の最大(円環のセル)"""
+    h = read_bil(tag, "H", k)
+    hs = read_bil(tag, "Hs", k)
+    return float((hs / np.where(MASK, h + hs, 1.0))[MASK].max())
+
+
 def ring_profile(tag, k=K2):
     """出力 k の濃度 C = h_s/h の、半径 0.5 m ごとの平均(中心の半径, 平均)"""
     c = read_bil(tag, "Hs", k) / np.where(MASK, read_bil(tag, "H", k), 1.0)
@@ -135,10 +173,12 @@ def ring_profile(tag, k=K2):
 
 def main():
     ok = True
-    tables = {tag: dict((rb, (inum, ith)) for rb, inum, ith in flux_table(tag)) for tag in ("on", "ck", "off", "ccw")}
-    for tag in ("on", "ck"):
-        al = theory_flux(tag, K2, 15.0)[1]
+    tables = {tag: dict((rb, (inum, ith)) for rb, inum, ith in flux_table(tag)) for tag in TAGS}
+    for tag in ("on", "ck", "sat"):
+        _, al, fs = theory_flux(tag, K2, 15.0)
         print("    %-3s α_s (R = 15 m, t = 300 s) = %.3f〜%.3f" % (tag, al.min(), al.max()))
+        if tag in SAT_TAGS:
+            print("    %-3s f(β) (R = 15 m, t = 300 s) = %.3f〜%.3f" % (tag, fs.min(), fs.max()))
         for rb in RB_ALL:
             inum, ith = tables[tag][rb]
             judged = rb in RB_JUDGE
@@ -168,6 +208,21 @@ def main():
         good = abs(tot) < TOL_MASS * ref
         print("(4) %-3s Σ(h_s + (1 − λ) Δz) A = %+.2e m³(Σ h_s A = %.4e m³。tol %.0e) : %s"
               % (tag, tot, ref, TOL_MASS, "PASS" if good else "FAIL"))
+        ok = ok and good
+    fmax = [max_fraction("cap", k) for k in range(K1, K2 + 1)]
+    good = max(fmax) <= mi.CMAX * (1 + TOL_CAP)
+    print("(5) cap 体積濃度の最大 = %.7f(全時刻。≤ susp_cmax = %.4f) : %s"
+          % (max(fmax), mi.CMAX, "PASS" if good else "FAIL"))
+    ok = ok and good
+    nbind = sum(1 for x in fmax if x >= mi.CMAX * (1 - TOL_CAP))
+    good = nbind > 0
+    print("(5) cap 上限に達した出力の数 = %d / %d : %s" % (nbind, len(fmax), "PASS" if good else "FAIL"))
+    ok = ok and good
+    for rb in RB_JUDGE:
+        d = tables["cap"][rb][0] / tables["on"][rb][0] - 1
+        good = abs(d) < TOL_CAPLOC
+        print("(5) cap R_b = %4.1f m: I_num(cap)/I_num(on) − 1 = %+.4f (tol %.2f) : %s"
+              % (rb, d, TOL_CAPLOC, "PASS" if good else "FAIL"))
         ok = ok and good
     print("== secsusp 検定: %s ==" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1

@@ -96,6 +96,9 @@
   !sec_nstar = 7.0          ! N* (default 7.0; Engelund 1974)
   !sec_rmax = 1.0           ! upper bound of |r| (1 = 45 deg)
   !sec_vmin = 0.01          ! minimum velocity for evaluating the curvature (m/s)
+  !sec_sat = 1              ! saturation correction of the secondary flow in sharp bends (1: multiply r
+                            !   by f(beta); Blanckaert and de Vriend 2010. Acts on both f_secflow and
+                            !   susp_secflow. Default 0)
 
   ! ---- Bank erosion and angle-of-repose avalanching (with f_fluvial;
   !      f_repose also works alone) ----
@@ -199,6 +202,9 @@
                             !   top of the depth-averaged velocity; r uses sec_nstar etc. as f_secflow)
   !susp_ck = 0.2            ! c_k of the vertical diffusivity k_z = c_k kappa u* h of the concentration
                             !   profile that gives alpha_s (default 0.2)
+  !susp_cmax = 0.1          ! upper limit of the suspended volume fraction hs/(h + hs) (the excess goes
+                            !   to the bed at each exchange. No limit if omitted; a warning at the end
+                            !   when it exceeds 0.1)
   !f_bedfines = 1           ! ledger of fines in the bed (requires f_suspend).
                             !   Entrainment is limited to the stock sf (output Sf);
                             !   bed fines moved by bed load travel with it (equal

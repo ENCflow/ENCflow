@@ -327,6 +327,7 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
 | sec_nstar | 7.0 | N*. **Literature value** (Engelund 1974[^engelund74]; Asahi et al. 2013 eq. (18). The de Vriend coefficient 2/κ²(1 − √g/(κC))[^struiksma85] is about 10 for C = 50). See the note below |
 | sec_rmax | 1.0 | Upper bound of the absolute value of the transverse velocity ratio r (cuts the h/R proportionality in sharp bends; 1 = 45°) |
 | sec_vmin | 0.01 | Minimum velocity (m/s) for evaluating the curvature |
+| sec_sat | 0 | Saturation correction of the secondary flow in sharp bends. 1: multiply r by f(β) (Blanckaert and de Vriend 2010[^bdv10]; acts on both f_secflow and susp_secflow; needs f_secflow or susp_secflow). See the note below |
 
 By default the bed load follows the depth-averaged flow direction, so bends do not scour the outer bank and
 deposit on the inner bank. With `fluv_slope = 1` (bed-slope term: transport down the transverse slope) and
@@ -336,6 +337,16 @@ not reach an equilibrium transverse slope). The equations are in the
 [explanation](sediment.md#direction-of-transport-bend-correction). The defaults and sources of the
 coefficients are in the table above; the adopted values are printed at start-up
 ([test/bendsed](../../../test/bendsed/en/README.md) verifies with these defaults).
+
+r = N* h κ is a relation for gently curved flows; in sharp bends and eddies, where the ratio h/R of the depth to the
+radius of curvature is large, it overestimates the secondary flow (the real secondary flow does not grow in proportion
+to h/R but levels off: saturation of the secondary flow). `sec_rmax` only clips r. `sec_sat = 1` multiplies r by a
+function f(β) of the bend parameter β = C_f^−0.275 (h/R)^1/2 (α_U + 1)^1/4 (C_f is the friction coefficient, α_U the
+relative outward gradient of the speed). f is 0.94 at β = 0.5, 0.52 at 1 and 0.15 at 2. f(β) is our own fit to points
+read off a figure in the literature, and the lag at the entrance and exit of a bend is not included. The equations and
+limits are in the [explanation](sediment.md#direction-of-transport-bend-correction); it is verified by the sat
+configuration of [test/secsusp](../../../test/secsusp/en/README.md) (through the secondary-flow transport of suspended
+sediment).
 
 ![Behaviour of the bedload equations: transverse slope in bends, resistance partition on steep gravel beds](../../figs/geomorph_fluvial_en.svg)
 
@@ -536,6 +547,7 @@ exchange with the bed is reduced in proportion to the width.
 | susp_esa | 1e-4 | Equilibrium concentration coefficient (used by f_esform=1; a calibration parameter; not used by Itakura-Kishi) |
 | susp_secflow | 0 | Secondary-flow transport of suspended sediment. 1: equilibrium (in addition to the depth-mean velocity, carries it toward the inside of bends and eddies with the velocity ratio α_s r). See the note below |
 | susp_ck | 0.2 | c_k of the vertical diffusivity k_z = c_k κ u* h (the vertical concentration profile that sets the coefficient α_s of susp_secflow). **Literature value** (Fujii et al. 2009[^fujii09], eq. (9)) |
+| susp_cmax | none | Upper limit of the suspended volume fraction hs/(h + hs) (0 < c ≤ 1 − fluv_porosity). The excess is moved to the bed at each exchange with the bed. With none there is no limit. See the note below |
 
 The minimal input to "just carry some turbidity" is `f_suspend = 1` and
 `sd0` (grain size defaults to fine sand 0.2 mm; the settling velocity is
@@ -550,8 +562,18 @@ transverse velocity ratio r = N* h κ uses the same coefficients `sec_nstar`, `s
 or the flow is fast (the concentration is nearly uniform in the vertical). It is an equilibrium model, and the straight
 vertical profile of the secondary flow is our own simplification. Use it with the default MUSCL advection
 (`f_scalar_scheme = 3`; with first-order upwind, numerical diffusion cancels this transport). It cannot be combined
-with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). It is verified by
-[test/secsusp](../../../test/secsusp/en/README.md).
+with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). In sharp bends and eddies the saturation
+correction `sec_sat = 1` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) weakens r. It is
+verified by [test/secsusp](../../../test/secsusp/en/README.md).
+
+The model assumes a dilute concentration of suspended sediment; the slower settling and the density effects of dense
+suspensions are not included. If the volume fraction hs/(h + hs) before the exchange with the bed exceeds 0.1 in any cell
+update, a warning at the end of the run reports the number of such updates with the maximum value and its time (0.1 is
+our own guideline). With `susp_cmax`, the part above the limit is moved to the bed on the spot at each exchange (the same
+treatment as cmax in XBeach[^xbeach]). The limit hides errors of the mechanism that raised the concentration, so when the
+warning appears, first check its cause (the grid, the coefficients, the saturation correction). It cannot be used with
+`f_bedmix` (the run stops at the start). The equations and limits are in the
+[explanation](sediment.md#dense-suspended-sediment-susp_cmax).
 
 ![Behaviour of the suspended-sediment equations: settling velocity (Rubey) and equilibrium concentration (f_esform)](../../figs/geomorph_suspend_en.svg)
 
@@ -1703,6 +1725,8 @@ text of this chapter are the following.
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765. (Eq. (6) has the same form as the transverse-slope correction; μs = 1.0, μk = 0.7 for the order-of-magnitude estimate. §84.12)
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648. (Cited by Asahi et al. (2013) as the source of the secondary-flow coefficient N* = 7.0; the paper itself not checked)
 [^struiksma85]: Struiksma, N., Olesen, K. W., Flokstra, C. and de Vriend, H. J. (1985): Bed deformation in curved alluvial channels. *J. Hydraul. Res.*, 23(1), 57–79. doi:10.1080/00221688509499377 (the spiral-flow coefficient A = (2/κ²)(1 − √g/(κC)) of eq. (12). Checked in §84.12)
+[^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301 (The bend parameter of eq. (16) and the nonlinear correction of Fig. 2b. The curve of the correction is read off the figure. developer.md §182)
+[^xbeach]: XBeach documentation, Input parameters (https://xbeach.readthedocs.io/en/latest/input_parameters.html): cmax (upper limit on the sediment concentration; default 0.1)
 [^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (9) gives the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86. (A framework that treats the migration of the eroding bank and of the depositing bank with separate relations; checked against the abstract)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422 (the CERC formula written with deep-water waves (eq. (2)) and the linear theory of perturbations of a straight shoreline. developer.md §84.15)

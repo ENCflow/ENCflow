@@ -21,7 +21,9 @@ WF = 0.005                       # susp_wf (m/s)
 NSTAR = 7.0                      # sec_nstar(既定)
 KARMAN = 0.4                     # カルマン定数(本体の m_secflow と同じ)
 POROSITY = 0.4                   # fluv_porosity
-CK = {"on": 0.2, "ccw": 0.2, "off": 0.2, "ck": 0.8}  # susp_ck(on・ccw は既定 0.2)
+CK = {"on": 0.2, "ccw": 0.2, "off": 0.2, "ck": 0.8, "sat": 0.2, "cap": 0.2}  # susp_ck(ck のほかは既定 0.2)
+BSAT, MSAT = 0.765, 4.5          # 二次流の飽和の補正 f(β) = [1 + (β/β_s)^m]^(−2/m) の β_s と m(本体の m_secflow と同じ。sat)
+CMAX = 0.002                     # susp_cmax(cap)
 
 
 def radius(i, j):
