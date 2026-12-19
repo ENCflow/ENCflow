@@ -3353,20 +3353,20 @@
     {
       "source": "examples/meander_cutoff/README.md",
       "target": "examples/meander_cutoff/en/README.md",
-      "source_sha256": "6478243870c1db711457cf4aa5e48469b9775cdd62100fe1eca6143ae07b6ef3",
-      "target_sha256": "ade7ac57167a23eb1acaa6dc9de1266ffba7e8793851e66236e92c31cb6d372b",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "84aa1ee9006ef7d4e82534a25b63332e900331de70770b331fd705a737e57b98",
+      "target_sha256": "faafc8cac65722999978f3c684ebf86c730c7ef521983cb5de1965f79dc96c89",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander_cutoff/figs/final_slump_fines.png",
       "target": "examples/meander_cutoff/en/figs/final_slump_fines.png",
-      "source_sha256": "08c6e4d55cdcccc4bc7a2e578d77168d7516dd4a7fe77fff532890819da658d3",
-      "target_sha256": "bb57052b61239518f89c364c259e6380a7aa3d6733518d304156bef0c708071e",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-09 with the default f_advection_donor = 3: both drawn by plot_results.py (python3 plot_results.py and python3 plot_results.py en; the script changed only in the printed return-time criterion) from the same results of the six configurations; Japanese and English states, sequence and final_slump_fines viewed, labels compared)",
+      "source_sha256": "7ff6722ae4fb710f9712ff32ea6c2c3e4fd1bba1ff99d4f551981f3e6ebc71d4",
+      "target_sha256": "f26a6528d3e97a99aa2063e6a6af550e162ced4fa65fcb698019448a59265c3b",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander_cutoff/figs/mechanism.png",
@@ -3380,11 +3380,11 @@
     {
       "source": "examples/meander_cutoff/figs/sequence.png",
       "target": "examples/meander_cutoff/en/figs/sequence.png",
-      "source_sha256": "67ae7fa6f9f1d47590d25cc00ddd22a895e7fd1662dc70c5c14d08a51911ab12",
-      "target_sha256": "5d0d898ebc03afbc2a3af89fe9266afd434470c78789091b22d6fca6c2a2704b",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-09 with the default f_advection_donor = 3: both drawn by plot_results.py (python3 plot_results.py and python3 plot_results.py en; the script changed only in the printed return-time criterion) from the same results of the six configurations; Japanese and English states, sequence and final_slump_fines viewed, labels compared)",
+      "source_sha256": "d98100508b2416104233060d6a4c878d38a563381fc0db58f0f572edf9c0d069",
+      "target_sha256": "9e8ce56b620a8948aab388dc48ca6e031a069f8876de53f7b094135013afa7fe",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/meander_cutoff/figs/setup.png",
@@ -3398,11 +3398,11 @@
     {
       "source": "examples/meander_cutoff/figs/states.png",
       "target": "examples/meander_cutoff/en/figs/states.png",
-      "source_sha256": "2d2a55c3e73227d8f19bd8c1cf6811463902c7548d9e8f7d40172c7dc59aa050",
-      "target_sha256": "31dca66ccf47c204bda53ed93248f79b2034fd0b902d44e310290e4066cb6a59",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-09 with the default f_advection_donor = 3: both drawn by plot_results.py (python3 plot_results.py and python3 plot_results.py en; the script changed only in the printed return-time criterion) from the same results of the six configurations; Japanese and English states, sequence and final_slump_fines viewed, labels compared)",
+      "source_sha256": "cdbe21aafe6f00456e034dbb1c35361efe5f10b8ad3868b9eff49f9902593995",
+      "target_sha256": "fad0b90be58e8c6c3811b6baf8b3513f44c72ac2a6256c1f350b9124985dd1b2",
+      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-09"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/mesa/README.md",

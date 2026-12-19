@@ -14,12 +14,15 @@
 x = 100〜120 m・y = 55〜90 m、2 つのループの間 x = 150〜175 m・y = 90〜140 m、ループ 2 の脚の間
 x = 205〜225 m・y = 100〜145 m)。下の湾曲 = 2 つのループをつなぐ南へ張り出す湾曲(初期河道のうち
 y <= 70 m・x = 115〜210 m。469 セル)。
+出水なしの構成は数表(20 h ごと)の後に全出力(5 h ごと)の推移と、終了時にループ 2 の滞水が流れている
+河道と水面でつながる割合(水深 > 0.05 m のセルの 4 近傍の連結)を、細粒分の構成は細粒分の厚い所を出す。
 存在する結果ディレクトリだけを扱う。台帳は画面出力 Screen_<名>.log(param.txt は Screen.log)から読む。
 依存: numpy, matplotlib
 """
 import os
 import re
 import sys
+from collections import deque
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -109,6 +112,25 @@ def state(rdir, k):
     return h, vv, z, flowing
 
 
+def label4(m):
+    """真のセルの 4 近傍の連結成分の番号(0 = 偽のセル)"""
+    lab = np.zeros(m.shape, int)
+    n = 0
+    for j0, i0 in zip(*np.nonzero(m)):
+        if lab[j0, i0]:
+            continue
+        n += 1
+        lab[j0, i0] = n
+        dq = deque([(j0, i0)])
+        while dq:
+            j, i = dq.popleft()
+            for jj, ii in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                if 0 <= jj < m.shape[0] and 0 <= ii < m.shape[1] and m[jj, ii] and not lab[jj, ii]:
+                    lab[jj, ii] = n
+                    dq.append((jj, ii))
+    return lab
+
+
 def ledger(log):
     out = {}
     if not os.path.exists(log):
@@ -159,6 +181,12 @@ for rdir, pfile, log, _, _ in CASES:
         back = next((k for k in ks[ks.index(cut) + 1:] if nloop[k] - nloop[ks[ks.index(k) - 1]] >= 100), None)
         print("短絡の後に流れがループへ戻った(ループで流れているセルが 1 出力で 100 以上増えた)時期: %s" % (
             "なし" if back is None else interval(back)))
+    if not flood:
+        ser = [state(rdir, k) for k in ks[1:]]
+        print("全出力(地形 %s h): ループで流れているセル %s" % (
+            "・".join("%.0f" % (tm[k] * MORFAC / 3600) for k in ks[1:]), " ".join("%d" % (s_[3] & loop).sum() for s_ in ser)))
+        print("全出力: ループ 2 の頂部を回る流量の目安 (m³/s) %s" % " ".join("%.1f" % qtop(s_[0], s_[1], 1) for s_ in ser))
+        print("全出力: 初期河道の外で湿潤 %s" % " ".join("%d" % ((s_[0] > 0.05) & (h0 == 0)).sum() for s_ in ser))
     print("終了時の陸: " + "、".join("%s 流れている %d / %d セル・河床変化の平均 %+.2f m" % (
         LANDS[n][0], (fl & m).sum(), m.sum(), dz[m].mean()) for n, m in enumerate(LANDM)))
     print("終了時: 湿潤セル %d(初期河道の外 %d)、ループで流れているセル %d" % (
@@ -170,10 +198,30 @@ for rdir, pfile, log, _, _ in CASES:
             "" if sf is None else "、細粒分の厚さ Sf の平均 %.2f m・最大 %.2f m" % (sf[lp].mean(), sf[lp].max())))
     print("終了時の下の湾曲の初期河道(%d セル): 流れている %d、滞水 %d、乾いた %d、河床変化の平均 %+.2f m" % (
         BEND.sum(), (fl & BEND).sum(), ((h > 0.05) & ~fl & BEND).sum(), ((h <= 0.05) & BEND).sum(), dz[BEND].mean()))
+    if not flood:
+        # 流れているセルを最も多く含む水面(水深 > 0.05 m の 4 近傍の連結)に入るループ 2 の滞水のセル
+        lab = label4(h > 0.05)
+        ids, cnt = np.unique(lab[fl], return_counts=True)
+        still = (h > 0.05) & ~fl & LOOPS[1]
+        joined = still & (lab == ids[cnt.argmax()])
+        print("終了時のループ 2 の滞水のうち、流れている河道と水面でつながるセル: %d / %d(%.0f %%)" % (
+            joined.sum(), still.sum(), 100.0 * joined.sum() / max(still.sum(), 1)))
     if sf is not None:
         jm, im_ = np.unravel_index(sf.argmax(), sf.shape)
         print("細粒分の厚さ Sf: 湿潤セルの平均 %.2f m、初期河道の外の湿潤セルの平均 %.2f m、最大 %.2f m(x = %.0f m・y = %.0f m)" % (
             sf[h > 0.05].mean(), sf[(h > 0.05) & (h0 == 0)].mean(), sf.max(), x[im_], y[jm]))
+        # ループ 2 の厚い所(頂点 x で上流側・下流側の脚に分ける)
+        for side, sm in (("上流側の脚", x[None, :] <= APEX_X[1]), ("下流側の脚", x[None, :] > APEX_X[1])):
+            for th in (0.3, 0.5):
+                m = LOOPS[1] & sm & (sf > th)
+                if m.any():
+                    jj, ii = np.nonzero(m)
+                    print("ループ 2 の%sで Sf > %.1f m: %d セル、x = %.0f〜%.0f m・y = %.0f〜%.0f m、Sf %.2f〜%.2f m、乾いた %d" % (
+                        side, th, m.sum(), x[ii].min(), x[ii].max(), y[jj].min(), y[jj].max(), sf[m].min(), sf[m].max(),
+                        (m & (h <= 0.05)).sum()))
+        print("Sf の厚い 6 セル: " + "、".join("x = %.0f・y = %.0f m で %.2f m(水深 %.2f m・流速 %.2f m/s)" % (
+            x[i], y[j], sf[j, i], h[j, i], vv[j, i]) for j, i in
+            (np.unravel_index(t, sf.shape) for t in np.argsort(sf.ravel())[::-1][:6])))
     lg = ledger(log)
     if lg:
         print("台帳: 安息角崩落 %s m³、崩落土塊 %s m³、掃流砂に同伴した細粒分 %s m³、fluv_dzmax の発動 %s エッジ" % tuple(
