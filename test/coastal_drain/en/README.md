@@ -8,12 +8,12 @@ With a polder at ground level 0.2 m and a sea at a constant tide level of 0.5 m 
 regression test uses three features of the conduit continuum layer ([Groundwater](../../../docs/en/users_guide/gwflow.md))
 at the same time: a negative invert elevation (`fn_gwc_bot`), an outfall into a sea cell (`fn_gwc_outfall`) and a pump
 station drawing directly from the conduit (`f_pump_src = 1`) (developer.md §46.5 (7)(8)). Pass or fail is decided by
-the agreement of `Log.txt` with the reference (ULP = 0).
+the agreement of `Log.txt` with the reference (ULP = 0) and by the analytical equilibrium of the conduit.
 
 Since there is no levee, the sea enters the polder, the land water level settles to the tide level of 0.5 m, and the
 conduit head also settles to the tide. This final state is determined analytically, and the storage hgc of the 25
-conduit cells agrees with the analytical equilibrium of 0.126 m to the four printed digits. A seiche with a period of
-10 minutes remains in the land water level after 2 hours (it is not used in the criteria).
+conduit cells agrees with the analytical equilibrium of 0.126 m to the four printed digits (criterion 2). A seiche with
+a period of 10 minutes remains in the land water level after 2 hours (it is not used in the criteria).
 
 **Contents**
 
@@ -51,8 +51,8 @@ and the point where the head equals the tide level is the equilibrium. (d) The p
 
 | Configuration | File | Difference | Criterion |
 |---|---|---|---|
-| base | `param.txt` | the table above | compared with the reference |
-| stiff variant | `param_stiff.txt` | $`s_{slot} = 0.002`$ (lateral flow in 2 subcycles), output in `result_stiff/` | `Run_stiff.sh` only runs it (no criterion) |
+| base | `param.txt` | the table above | criteria 1 and 2 |
+| stiff variant | `param_stiff.txt` | $`s_{slot} = 0.002`$ (lateral flow in 2 subcycles), output in `result_stiff/` | `Run_stiff.sh` applies criterion 2 only (no reference) |
 
 ## Theory
 
@@ -163,7 +163,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 
 ## Pass criteria
 
-`Run.sh` has one criterion.
+`Run.sh` has two criteria. It FAILs if either is not met.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` is
 compared with the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference
@@ -175,10 +175,29 @@ the non-numeric items such as the time and the numbers of rows and columns agree
 \mathrm{round}\!\left(\frac{|a - b|}{q}\right) = 0
 ```
 
-When `param.txt` differs from `reference/param.txt`, the comparison stops as impossible. `Run_MPI.sh N` compares a run
-on N ranks (default 2) with the same serial reference under the same condition (`ULP=0`). The equilibrium and the
-seiche period of Theory are not part of the criteria of `Run.sh` (they are seen in Figure 2). `Run_stiff.sh` only runs
-the stiff variant and judges nothing.
+When `param.txt` differs from `reference/param.txt`, the comparison stops as impossible.
+
+**2. The conduit settles to the analytical equilibrium** (`Check_coastal_drain.py`). $`h_{gc}^{\ast}`$ of Theory is
+computed for each conduit cell from the values in `param.txt` and `data_cd/`, and compared with two outputs from 30 min
+on. (a) In the maps of `Hgc` at 30, 60, 90 and 120 min, all 25 conduit cells satisfy the left inequality below, and the
+cells without a conduit are 0. (b) In every row of the pump ledger (`structures/pump0001.csv`) at 30–120 min, every
+minute, hgc of the intake cell $`h_{gc,\mathrm{in}}`$ (the reference value ref_in, 8 significant digits) satisfies the
+right inequality below.
+
+```math
+\left\lvert h_{gc} - h_{gc}^{\ast} \right\rvert \le s_{slot}\,\delta_H + \frac{q}{2},
+\qquad
+\left\lvert h_{gc,\mathrm{in}} - h_{gc}^{\ast} \right\rvert \le s_{slot}\,\delta_H
+```
+
+$`\delta_H = 0.01`$ m is the tolerance on the head. It covers the swing of the land water level by the seiche from 30 min
+on (−5.5 to +6.4 mm at the western lowland P3) and the change of the head of the intake cell caused by the pump.
+Converted to storage with the slot relation it is $`s_{slot}\,\delta_H = 2\times10^{-4}`$ m. $`q = 10^{-4}`$ m is the last
+printed digit of `Hgc` (4 decimals). For the stiff variant, `Run_stiff.sh` applies the same criterion with
+$`s_{slot} = 0.002`$ of `param_stiff.txt` (tolerances (a) $`7\times10^{-5}`$ m and (b) $`2\times10^{-5}`$ m).
+
+`Run_MPI.sh N` compares a run on N ranks (default 2) with the same serial reference under the same condition (`ULP=0`)
+and also applies criterion 2. The seiche period is not part of the criteria (it is seen in Figure 2).
 
 ## Results
 
@@ -186,12 +205,14 @@ the stiff variant and judges nothing.
 
 **Figure 2** (a) Water level at the three probes (every 1 min) and the mean land water level of `Log.txt` (ground
 0.2 m + S_surf, every 5 min). (b) Close-up of (a) over 20–120 min. (c) Storage hgc of the 25 cells of the trunk conduit
-(output every 30 min) and the analytical equilibrium. (d) Discharge in the pump ledger.
+(output every 30 min) and the analytical equilibrium (criterion 2 (a)). (d) Discharge in the pump ledger.
 
 | Quantity | Computed | Analytical or estimate | Criterion |
 |---|---|---|---|
-| `Log.txt` and the reference | all numbers agree (difference 0) | — | pass |
-| hgc of the 25 conduit cells (output at 30–120 min) | 0.1260 m | $`h_{gc}^{\ast}`$ = 0.126 m | none |
+| `Log.txt` and the reference | all numbers agree (difference 0) | — | pass (criterion 1) |
+| hgc of the 25 conduit cells (output at 30–120 min) | 0.1260 m | $`h_{gc}^{\ast}`$ = 0.126 m | pass (criterion 2 (a); tolerance ±2.5e−4 m) |
+| hgc of the intake cell (pump ledger, every minute at 30–120 min) | 0.1259586–0.1260529 m (−2.1 to +2.6 mm in head) | $`h_{gc}^{\ast}`$ = 0.126 m | pass (criterion 2 (b); head tolerance ±1 cm) |
+| hgc of the stiff variant (`Run_stiff.sh`) | 0.1026 m in all 25 cells; head of the intake cell −2.1 to +2.6 mm | $`h_{gc}^{\ast}`$ = 0.1026 m | pass (criterion 2) |
 | land water level (output at 120 min) | 0.4986–0.5000 m | tide 0.5 m | none |
 | S_surf of `Log.txt` (30–120 min) | 0.2988–0.3012 m | 0.3 m | none |
 | period of the oscillation at P3 (20–120 min) | 10.2 min | $`T`$ = 10.1 min | none |
@@ -210,7 +231,9 @@ the stiff variant and judges nothing.
     this oscillation.
 - **Conduit equilibrium.** In the outputs from 30 min on, hgc of all 25 conduit cells is 0.1260 m, agreeing with the
   analytical equilibrium to the four printed digits (Figure 2 (c)). S_grnd of `Log.txt` is 0.0080758 m at 120 min; its
-  difference from the analytical 0.0080769 m comes from the pump circulation and the seiche.
+  difference from the analytical 0.0080769 m comes from the pump circulation and the seiche. hgc of the intake cell in
+  the pump ledger, every minute, is 0.1259586–0.1260529 m, which is −2.1 to +2.6 mm from the tide in head. In the stiff
+  variant (`Run_stiff.sh`) too, all 25 cells are 0.1026 m, and the head of the intake cell is within −2.1 to +2.6 mm.
 - **Pump.** hgc of the intake cell is 0.125–0.126 m (> 0.05 m) after 2 min, and the pump keeps running at 0.05 m³/s
   (Figure 2 (d)). The cumulative volume at 120 min is 357 m³, less than a constant 360 m³ by the first 2 minutes of
   start-up. Because the outlet is inside the domain, the water only circulates in the domain and does not drain the
@@ -220,13 +243,16 @@ the stiff variant and judges nothing.
 
 ## Limitations
 
-- The criterion is the agreement with the reference only. It detects changes of the computation, but the equilibrium,
-  the seiche period and the outfall discharge are only seen in the figure and not judged. A criterion on the analytical
-  equilibrium of the conduit is in [test/conduit](../../conduit/en/README.md) (agreement to all printed digits).
+- The equilibrium of the conduit (criterion 2) is checked within 1 cm in head, so a shift of the equilibrium smaller than
+  that is not detected. In the stiff variant the print rounding of `Hgc` (5×10⁻⁵ m) corresponds to 2.5 cm in head, and
+  the map criterion (a) cannot detect a smaller shift (criterion (b) on the ledger of the intake cell checks within
+  1 cm). The seiche period and the outfall discharge are only seen in the figure and not judged. A criterion that
+  compares the analytical equilibrium of the conduit to all printed digits is in
+  [test/conduit](../../conduit/en/README.md).
 - The seiche remains after 2 hours, and the values of `Log.txt` depend on its phase. A change that alters the
   oscillation (surface flow, exchange terms, pump) breaks the regression even when the equilibrium is the same.
-- The stiff variant (`param_stiff.txt`) has neither a reference nor a criterion, and `Run.sh` does not run it. The
-  comparison with the analytical equilibrium of 0.1026 m is done by hand.
+- The stiff variant (`param_stiff.txt`) has no reference, and neither `Run.sh` nor the CI runs it. `Run_stiff.sh`
+  applies criterion 2 only.
 - With no levee and a pump releasing inside the domain, the drainage of the polder (removal of inland water) itself is
   not represented. To represent it, cut the polder off from the sea with a levee and release the pump outside the
   domain (the pump section of [Internal hydraulic structures](../../../docs/en/users_guide/structure.md)). An example
@@ -239,9 +265,9 @@ the stiff variant and judges nothing.
 
 ```
 make
-./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0)
+./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0) and checks the conduit equilibrium
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
-./Run_stiff.sh      # only runs the stiff variant (result_stiff/; no criterion)
+./Run_stiff.sh      # runs the stiff variant and checks the conduit equilibrium (result_stiff/; no reference)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
@@ -255,8 +281,9 @@ CLAUDE.md). The per-push CI does not run this case; the nightly CI runs it seria
 | `param_stiff.txt` | stiff variant ($`s_{slot} = 0.002`$) |
 | `data_cd/` | maps of the ground, sea mask, conduit capacity, invert, conductance, inlets and outfall |
 | `gen_data.py` | script that writes `data_cd/` (the data are committed) |
-| `Run.sh`, `Run_MPI.sh` | runs and the comparison with the reference |
-| `Run_stiff.sh` | run of the stiff variant (no criterion) |
+| `Run.sh`, `Run_MPI.sh` | runs, the comparison with the reference and the check of the conduit equilibrium |
+| `Run_stiff.sh` | run of the stiff variant and the check of the conduit equilibrium |
+| `Check_coastal_drain.py` | check of the conduit equilibrium (criterion 2) |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1 and 2 (the setup from `param.txt` and `data_cd/`, the results from `result/`) |
 | `result/` | results (`Log.txt`, H, E and Hgc every 30 min, `probes/`, `structures/pump0001.csv`) |

@@ -90,7 +90,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhbottom/](nhbottom/) | 規定隆起の先頭波を reference と比べ、手で回す確認で各モデルの線形理論と比べること(動く底面の加速度項) | 非静水圧 f_nh_bottom、fn_bedmotion | ref・解析 |
 | **沿岸・潮位** | | | |
 | [tide/](tide/) | 潮位を上げて陸の排水から浸水へ移る計算が reference と一致し、既定値・時間間隔・分布の与え方で結果が変わらないこと | 潮位 fn_tide、分布 1 枚 × 倍率 titype = 3・分布のリスト titype = 4 | ref |
-| [coastal_drain/](coastal_drain/) | 潮位より低いポルダーに海が満ちる間の、負の管底の管路・海への吐口・機場を含む計算が reference と一致すること | 管路連続体層 f_gwconduit・潮位 | ref |
+| [coastal_drain/](coastal_drain/) | 潮位より低いポルダーに海が満ちる間の負の管底の管路・吐口・機場の計算が reference に一致し、管路が解析の平衡にそろうこと | 管路連続体層 f_gwconduit・潮位 | ref・解析 |
 | [culvert/](culvert/) | 槽の排水でカルバートの流量則の 3 つの領域を通る計算が reference と一致すること | 構造物 | ref |
 | [floors/](floors/) | 地上と地下の階を 1 枚の格子に並べて階段の堰でつなぎ、階ごとの水量を堰の排水の解析解・常微分方程式と比べること | 構造物(カルバート culv_cw・開度ルールの基準セル culv_gate_cell・流量の台帳)、領域マスク | ref・解析 |
 | [crossing/](crossing/) | 川の立体交差をカルバートでつなぎ、交差点を占める川の水深が変わらず、流量が流量則に合い、水量が保存されること | 構造物(カルバート)、河道の堤防 bank0・fn_rw | 解析 |

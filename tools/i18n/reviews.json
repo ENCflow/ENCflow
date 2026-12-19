@@ -5270,8 +5270,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "506c44fa231e0f1acb5a0bedbf1a45e2e0e82783e0295e391b74ac24970540f2",
-      "target_sha256": "c7d774f35b566acfa89c46c420a7dad221b5a095c84965ec81b10679deb3aa47",
+      "source_sha256": "93b3a0e69914685dd4dcc10cee7815b1b3be83c4cde8a7523f8f97863cc30030",
+      "target_sha256": "198624ff095e3bb9c480490c46d7bfc4ca3bb23ec6af01157305844d46ba2827",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
@@ -6008,11 +6008,11 @@
     {
       "source": "test/coastal_drain/README.md",
       "target": "test/coastal_drain/en/README.md",
-      "source_sha256": "5b4d08922b2cf24c84c672ce13932adfec16f6f24a707e813e258101e1c6dc26",
-      "target_sha256": "dccb8ab7696c1d9f2235cdf1c403bb652c24f0ee9e55e5c517b33609edfd4fca",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "16a76c3d864e1120ef351c36750ec8a5409d7d9c66e4c13690f1484b98d30d03",
+      "target_sha256": "a3b551e7893f935032553511184e9398908b083b5b44a47b69d99c929fdd3178",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/coastal_drain/figs/coastal_drain.webp",
