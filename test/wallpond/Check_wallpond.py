@@ -3,14 +3,15 @@
 
   python3 Check_wallpond.py        全ケースの結果(result_<case>/)を判定して数表を書く
 
-判定(どれも 3 時間の終わりの水位 E0003 で見て、水深は E0003 から地盤を引いて出す。2 時間の結果 E0002 と比べて
-定常も確かめる):
+判定(どれも 3 回目の出力の水位 E0003(3 時間。非静水圧の nh は 30 秒)で見て、水深は E0003 から地盤を引いて出す。
+2 回目の出力 E0002(2 時間。nh は 20 秒)と比べて定常も確かめる):
   1. 仮想壁面 + 湛水と、仮想壁面 + 乾いた堤内地の河道の水位の差が 1 mm 以下(形 ax2・ax1・dg1 の 4 構成・ob2 と、
-     海岸堤防の ax2・dg1)
+     海岸堤防の ax2・dg1、nh の仮想壁面と海岸堤防)
   2. ax2 の乾いた堤内地と、堤内地を計算しない構成・解像した堤防 + 湛水の構成・海岸堤防 + 乾いた陸の河道の水位の差が
      1 mm 以下(海岸堤防は、開口の動的な振り替えで壁の向こうを塞がっていると数えること = §134.9 の見張りを兼ねる)
-  3. 湛水の水位が初めの値(地盤 + 1.5 m)から 1 mm 以内で、2 → 3 時間に 1 mm 以上変わらない(壁から水が漏れない)
-  4. 河道の水位の 2 → 3 時間の変化が 2 mm 以下(定常)
+  3. 湛水の水位が初めの値(地盤 + 湛水の深さ)から 1 mm 以内で、2 → 3 回目の出力で 1 mm 以上変わらない(壁から水が
+     漏れない。nh は非静水圧補正の射影が壁の辺を補正しないこと = §185.1 の見張りを兼ねる)
+  4. 河道の水位の 2 → 3 時間の変化が 2 mm 以下(定常。nh は波が往復しているので除く)
   5. ax2・ax1 の乾いた堤内地の区間の中ほど(40〜60 %)の水深が、マニングの等流水深と 1 % 以内
 
 Python の標準ライブラリだけで書く(毎 push の CI で回す。ランナーに numpy はない。developer.md §10)。格子は行のリスト
@@ -23,6 +24,12 @@ sys.path.insert(0, HERE)
 import make_wallpond as mw
 
 TOL_SAME, TOL_POND, TOL_STEADY, TOL_HN = 1.0e-3, 1.0e-3, 2.0e-3, 0.01
+NH_PAIRS = [("nh_dry", "nh_wet"), ("nh_sdry", "nh_swet")]   # 非静水圧の短い波(§185.1)
+
+
+def is_nh(name):
+    """非静水圧の短い波の構成 nh か(波が往復しているので、定常の判定 4 から除く)"""
+    return name.startswith("nh_")
 
 
 def info(name):
@@ -92,7 +99,7 @@ def main():
     print("== 1. pond behind the virtual walls and the channel level (pond − dry landside; max difference over the channel cells)")
     pairs = [("ax2_dry", "ax2_wet"), ("ax1_dry", "ax1_wet")] + \
             [(f"dg1_{o}_dry", f"dg1_{o}_wet") for o in mw.OPTS] + \
-            [("ax2_sdry", "ax2_swet"), ("dg1_o4_sdry", "dg1_o4_swet"), ("ob2_dry", "ob2_wet")]
+            [("ax2_sdry", "ax2_swet"), ("dg1_o4_sdry", "dg1_o4_swet"), ("ob2_dry", "ob2_wet")] + NH_PAIRS
     for dry, wet in pairs:
         d = maxdiff(chan_levels(wet), chan_levels(dry))
         check(d <= TOL_SAME, f"{wet:14s} − {dry:14s}: {d:.4f} m (tolerance {TOL_SAME * 1000:.0f} mm)")
@@ -100,7 +107,7 @@ def main():
     for other in ("ax2_mask", "ax2_levee", "ax2_sdry"):
         d = maxdiff(chan_levels(other), chan_levels("ax2_dry"))
         check(d <= TOL_SAME, f"{other:14s} − ax2_dry       : {d:.4f} m (tolerance {TOL_SAME * 1000:.0f} mm)")
-    print("== 3. pond level (max difference from the initial level, max change from 2 to 3 hours)")
+    print("== 3. pond level (max difference from the initial level, max change from the 2nd to the 3rd output)")
     for name in names:
         if not (name.endswith("wet") or name.endswith("_levee")):
             continue
@@ -112,9 +119,11 @@ def main():
         lev0 = [[zv + hv for zv, hv in zip(zr, hr)] for zr, hr in zip(z, h0)]   # 初めの水位(入力の地盤 + 湛水の深さ)
         d0 = maxdiff(pick(e3, pond), pick(lev0, pond))
         d1 = maxdiff(pick(e3, pond), pick(e2, pond))
-        check(d0 <= TOL_POND and d1 <= TOL_POND, f"{name:14s}: difference from the initial {d0:.4f} m, 2 → 3 hours {d1:.4f} m")
-    print("== 4. steady (max change of the channel level from 2 to 3 hours)")
+        check(d0 <= TOL_POND and d1 <= TOL_POND, f"{name:14s}: difference from the initial {d0:.4f} m, output 2 → 3 {d1:.4f} m")
+    print("== 4. steady (max change of the channel level from 2 to 3 hours; nh is excluded, its wave keeps moving)")
     for name in names:
+        if is_nh(name):
+            continue
         kind, z, e2, e3 = load(name)
         ch = where(kind, 1)
         d = maxdiff(pick(e3, ch), pick(e2, ch))

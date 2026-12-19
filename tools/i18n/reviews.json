@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "53a6d5aa095400eb11ad04d75b5e17c4ce87b9439be16ed77eb27959962c7161",
-      "target_sha256": "9ac9c78832bf58e344d0005476b7b564648d9759451518d94e8b77c158cbfb5e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "626d6578efbe13d932b23e6ee4c1f1b9b07c546ccd945e51b966023c328614f1",
+      "target_sha256": "96c29a71cb29356c7ccde2dec0c21283599cce131eebc4e24add2bb22bc1407c",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: the seawall edges added to the NH edge row of §4, a wallpond row in the verification table and a results-change row in §9 (nonhydrostatic.md), the seawall walls added to the hydrostatic-fallback item (swflow.md) and the wallpond index row (test/README); the changed passages compared between Japanese and English sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "71c8df20499e37c3c421f4a0129689b67869e62f81d25bd9aadf4dd5aaaebf91",
-      "target_sha256": "dd5b470d6eee41e219a6ddcb6c609e9efba7d5ffd8b2d98013fbd28d28eed524",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5a5c0528056267fac4555008c7272bd46580ac2f91452161dbfe36e4b3531280",
+      "target_sha256": "a0ab654afc9e3bf4f472f59897fe9ff10728abb282bef24e713448ac60b7d527",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: the seawall edges added to the NH edge row of §4, a wallpond row in the verification table and a results-change row in §9 (nonhydrostatic.md), the seawall walls added to the hydrostatic-fallback item (swflow.md) and the wallpond index row (test/README); the changed passages compared between Japanese and English sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -5522,9 +5522,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1d5a2d8e859e0496fd7362f6db858cbf03d017993c3ca987f22d92a4a99039d0",
-      "target_sha256": "6bcc9fe21e587a0dd6efbe68db93d51903111adbc24e96b0f4636e0d8ac3415b",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "aacc0d7129c8afc189e755cd5cab6267ed71a1e0c98dc898c886c8dd57769f15",
+      "target_sha256": "bd3959321c44cfd86bd3d2799c888d147be08228344e924774b6e2195ddd8c60",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: the seawall edges added to the NH edge row of §4, a wallpond row in the verification table and a results-change row in §9 (nonhydrostatic.md), the seawall walls added to the hydrostatic-fallback item (swflow.md) and the wallpond index row (test/README); the changed passages compared between Japanese and English sentence by sentence)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -9419,20 +9419,20 @@
     {
       "source": "test/wallpond/README.md",
       "target": "test/wallpond/en/README.md",
-      "source_sha256": "16c1887753ee50b98acf30621360d78c5b25f0bfa0c95d610ecb1d9e0d1bc34f",
-      "target_sha256": "e03248f11c7be5519270d55d723fe45aa99bb9aeacc7ec8d22b88e17a91f7dad",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "598c83155dccf0e3f61e8174eece89a0a9493a9a06c44ea3d4a1f67dfd0f2c21",
+      "target_sha256": "0727577ecf73310b2fc2f67f3d97f48c887d0b68e4c2dbca1dd7264d7e0a4683",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: the README of test/wallpond extended with the short-wave configuration nh (setup, theory, checks, results, limits, run and related documents); Japanese and English compared sentence by sentence, numbers and identifiers checked against Check_wallpond.py and the run)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wallpond/figs/result.webp",
       "target": "test/wallpond/en/figs/result.webp",
-      "source_sha256": "4cf7da50921d1ac7d634a3ebf0cca33360292b106d10ad48d799d35827ee4915",
-      "target_sha256": "33ac3d1eb7e2f1d493bfca4c09cac629d91b5bfabf1dd8a67294573cb31d28c6",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "3ae0d9fc5809c1995c8d302208b040d3f621be59ff2f746d4f3211af085c3dbb",
+      "target_sha256": "5688556618f3ab415c72b25edf77785130fe874bb591bedec09cb7ab50ed8dfa",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wallpond/figs/setup.webp",
@@ -9442,6 +9442,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/wallpond/figs/setup_nh.webp",
+      "target": "test/wallpond/en/figs/setup_nh.webp",
+      "source_sha256": "3447f2cce453b66215c009476265bd1ce2da7c378be7d248ee937f63b5600f70",
+      "target_sha256": "9e4a4e0d17a25147bd58d277d14893ea9c495bf5553ff13a0433c813a128d590",
+      "reviewer": "Claude (Claude Code session; developer.md §185.1: Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wallpond/figs/setup_shapes.webp",

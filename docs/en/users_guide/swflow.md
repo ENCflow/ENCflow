@@ -237,9 +237,9 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
     `f_nh_bottom = 1`.
   - Speed of short waves travelling against a current and of large-amplitude waves (solitary waves, the lead wave of
     undular bores): `f_nh_advection = 1`.
-- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, levee walls, sub-grid channel
-  width and cross-section, building-occupied cells, breaking cells, the neighbourhood of forced boundaries
-  (nh_bc_margin).
+- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, the walls of channel levees
+  and seawalls, sub-grid channel width and cross-section, building-occupied cells, breaking cells, the neighbourhood
+  of forced boundaries (nh_bc_margin).
 - **Restrictions**: cannot be combined with debris flow (f_debris). A restart is a cold start (the private
   non-hydrostatic state is not saved). A nested child receives the parent's φ in the band ([Nesting](nest.md),
   nest_nh).

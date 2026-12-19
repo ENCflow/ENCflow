@@ -391,7 +391,7 @@ edge is as valid as the less valid of its two cells).
 | not a breaking cell or its margin (§6) | the one-layer model cannot represent breaking, so it switches to hydrostatic |
 | not within `nh_bc_margin` of a forced boundary (prescribed-stage cells, reach inflow, free outflow, radiation faces) | prescribed fluxes and stages interfere with the projection and blow up at the boundary |
 | in a nested child grid, not in the band | the band holds the parent's $`\phi`$ as known (Dirichlet) values ([Nesting](nest.md), `nest_nh`) |
-| edge: both cells are candidates, not a levee wall, non-zero passage width | walls carry no flux |
+| edge: both cells are candidates, the edge is not a wall of a channel levee or a [seawall](geoinfo.md#seawall), and its passage width is not zero | the momentum equation overwrites the velocity and discharge of a wall edge to close it; adding the correction would carry water across the closed wall |
 
 The intended spatial structure is "offshore and in-river = non-hydrostatic
 → shoaling, breaking, very shallow water = hydrostatic → run-up and
@@ -769,6 +769,7 @@ in the READMEs):
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
 | [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (0.9% above the model's linear theory); the acceleration term matters in the near field of the landslide |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells) matches the parent within 1e-10 |
+| [wallpond](../../../test/wallpond/en/README.md) | a pond behind the walls | in the short-wave configuration `nh`, the strip level is the same with and without a pond behind channel levees and seawalls, and the pond level does not move (the projection adds no discharge on wall edges) |
 
 **Related examples** (settings that use the correction on real and idealised terrain):
 
@@ -799,6 +800,7 @@ first). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-19 | Fixed a bug by which the projection of the non-hydrostatic correction also added discharge on the wall edges of seawalls (`seawall0`, `fn_seawall`) (the edges of channel levees were already left uncorrected) | In runs that use the non-hydrostatic correction together with seawalls, the correction carried water across the closed wall between the sea side and the land side (in the configuration `nh_swet` of the verification case [wallpond](../../../test/wallpond/en/README.md), the pond level moved by 3 mm in 30 s and the strip level departed by 13 mm from the run without a pond). Run them again. Runs without seawalls do not change | §185.1 |
 | 2026-12-04 | Fixed a bug by which a run with the bottom-slope terms (`f_nh_slope = 1`) on several OpenMP threads could mix the coefficients of another cell and direction into the velocity correction (work variables were missing from the private list of a parallel loop) | Such runs on two or more threads gave results that changed from run to run (in the non-hydrostatic configurations of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md), most output files changed and the stopped and moving volumes of the submerged bottom layer moved by 5 %). Run them again. Runs on one thread and runs with `f_nh_slope = 0` (the default) do not change | §164 |
 
 The § numbers of the development record are sections of docs/developer.md.
