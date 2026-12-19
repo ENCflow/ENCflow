@@ -13,6 +13,7 @@ module m_swflow_enc
                        par_allreduce_maxi, par_gather_to, par_scatter_cell
   use m_util, only : itoa, rtoa
   use m_paddy_law, only : t_pddev, t_gtab   ! 水田の落水口の装置(区画の解像 B の状態。§127.8)
+  use m_secflow, only : t_secflow          ! 平衡二次流の係数(浮遊砂の二次流の輸送。§181)
   implicit none
   private
 
@@ -29,6 +30,8 @@ module m_swflow_enc
                                       !   gfortran の LTO でシンボル未解決になるため公開)
   public :: m_swflow_enc_set_debris   ! 土石流抵抗則の設定口(m_geomorph の
                                       ! init_debris が呼ぶ。swflow init より前)
+  public :: m_swflow_enc_set_secflow  ! 浮遊砂の二次流の輸送の設定口(m_geomorph の
+                                      ! init_suspend が呼ぶ。swflow init より前。§181)
   public :: zdiff_minmod              ! 地盤の勾配の minmod 差分(重力補正の gravity_prepare と、
                                       ! m_geomorph の土石流の岩盤侵食の有効重力が使う。§91)
   public :: slope_shear_on            ! 斜面に沿う底面せん断の有無(f_gravity_correction >= 2。§93)
@@ -176,6 +179,11 @@ module m_swflow_enc
     integer :: f_channel_advection            ! 河道セルを含むエッジの移流項 (1:通常, 0:落とす)
     logical :: have_edge_flux = .false.  ! エッジ流量の観測口が使えるか
                                             ! (ENC の init 後 true。STG では false のまま。§24.2)
+    ! 浮遊砂の二次流の輸送(geomorph の susp_secflow。m_swflow_enc_set_secflow が swflow init より前に設定。§181)
+    logical :: sedsec = .false.               ! 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ
+    type(t_secflow) :: sec                    ! 平衡二次流の係数(N*・|r| の上限・最小流速。f_secflow と共通)
+    real :: sec_ck = 0.0                      ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k
+    real :: sec_wf = 0.0                      ! 浮遊砂の沈降速度 w_f (m/s)
   end type
   type(t_enc_opt), allocatable :: opt
   !--------------------------------------------------------------------
@@ -504,6 +512,9 @@ module m_swflow_enc
                                      ! s%dw_active のときだけ確保。§50)
     real, allocatable :: hbd1(:,:)   ! 流動瓦礫柱状量の書き込み先(同上の意味論。
                                      ! s%bd_active のときだけ確保。§63)
+    real, allocatable :: sqx(:,:), sqy(:,:)  ! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) (m/s)(湾曲の内側
+                                     ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
+                                     ! 保存しない。opt%sedsec のときだけ確保。§181)
     real, allocatable :: gzx(:,:), gzy(:,:)  ! セルの地盤の勾配 ∂z/∂x, ∂z/∂y(minmod で制限した
                                      ! 差分。重力補正の cos²θ = 1/(1 + |∇z|²) の接線成分に使う。
                                      ! f_gravity_correction > 0 のときだけ確保。§91)
@@ -984,7 +995,8 @@ module m_swflow_enc
   end interface
 
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
-  ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送。m_swflow_enc_calc と complete が呼ぶ
+  ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
+  ! sedsec_prepare(§181)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -996,7 +1008,7 @@ module m_swflow_enc
       integer, intent(in) :: jlo, jhi
       real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
     end subroutine
-    module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
+    module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
@@ -1009,6 +1021,13 @@ module m_swflow_enc
       real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
       real, intent(in), optional :: dcoef
       real, intent(in), optional :: csea
+      logical, intent(in), optional :: secd
+    end subroutine
+    module subroutine sedsec_prepare(p, g, s, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(inout) :: sx
     end subroutine
     module subroutine halo_solid_classes(s)
       type(t_state), intent(inout) :: s
@@ -1693,6 +1712,10 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   if (s%bd_active) call par_halo_cell(s%hbd)
   ! 地表塩水層厚(同上。§47)
   if (s%salt_active) call par_halo_cell(s%hss)
+  ! 浮遊砂の二次流の輸送の速度(§181): 直前に交換した時刻 n の水深・流速から求めて、ハロを交換する
+  ! (この後の continuous がセルの流速を自帯だけ書き換えるので、ステップの頭で求めて持つ。判定は
+  ! namelist 由来で全ランク同一 = collective 安全)
+  if (opt%sedsec) call sedsec_prepare(p, g, s, sx_mod)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
   ! (§30.9)。ハロ交換の直後に確保範囲の全行(ハロ行を含む)を同じ式で冗長に
   ! 置き直すので、advect_scalar が読む供給元濃度は全ランクで境界濃度になる。
@@ -1770,7 +1793,8 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 浮遊砂柱状量を移流する(連続式と同一のエッジ流量・係数による
   ! 風上輸送。時刻 n の s%h と s%hs が必要なため complete より前に置く)。
   ! 区間流入に濃度時系列があるときは境界流入濃度テーブルを渡す。波浪場が土砂に
-  ! 作用するなら Euler 平均流速(GLM の wf_flow = 2)と岸向きの速度 u_a で運ぶ(§90)
+  ! 作用するなら Euler 平均流速(GLM の wf_flow = 2)と岸向きの速度 u_a で運ぶ(§90)。
+  ! 浮遊砂の二次流の輸送(susp_secflow)があれば、ステップの頭に求めた α_s r (−v, u) を足す(§181)
   if (s%sed_active) then
     if (allocated(s%hsk)) then
       ! 混合粒径と土石流の併用(§139): 粒径階ごとの土砂柱を同じカーネルで 1 本ずつ運び、hs1 をその和にする
@@ -1779,17 +1803,19 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
       ! 混合粒径の粒径階 1 の浮遊砂の台帳(§122): 系外との出入りを記録場に積む呼び出し(c1 の更新は不変)
       if (allocated(b%csin)) then
         call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, cbin=b%csin, &
-                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx)
+                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx, &
+                           secd=opt%sedsec)
       else
         call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, &
-                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx)
+                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx, &
+                           secd=opt%sedsec)
       end if
     else if (allocated(b%csin)) then
       call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, cbin=b%csin, &
-                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))))
+                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), secd=opt%sedsec)
     else
       call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, &
-                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))))
+                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), secd=opt%sedsec)
     end if
   end if
 
@@ -1933,6 +1959,23 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 浮遊砂の二次流の輸送の設定口(m_geomorph の init_suspend が呼ぶ。§181)
+!   本モジュールの init より前に呼ばれる(m_main の初期化順序)。
+!   検証は呼び出し側(init_suspend)が済ませている
+!----------------------------------------------------------------------
+subroutine m_swflow_enc_set_secflow(sec, ck, wf)
+  type(t_secflow), intent(in) :: sec    ! 平衡二次流の係数(N*・|r| の上限・最小流速)
+  real, intent(in) :: ck                ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k
+  real, intent(in) :: wf                ! 浮遊砂の沈降速度 w_f (m/s)
+  call ensure_groups()                  ! swflow init より前に呼ばれる(opt を確保)
+  opt%sedsec = .true.
+  opt%sec = sec
+  opt%sec_ck = ck
+  opt%sec_wf = wf
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! ENCの終了
 !----------------------------------------------------------------------
 subroutine m_swflow_enc_dispose(p)
@@ -1967,8 +2010,8 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 変数群の実体を確保する(未確保のものだけ。既定値で初期化される)。
-!   init の冒頭と、init より前に呼ばれる公開口(m_swflow_enc_set_debris)
-!   から呼ぶ。dispose は実体を残して既定値へ戻すので、2 回目以降は何もしない
+!   init の冒頭と、init より前に呼ばれる公開口(m_swflow_enc_set_debris・
+!   m_swflow_enc_set_secflow)から呼ぶ。dispose は実体を残して既定値へ戻すので、2 回目以降は何もしない
 !----------------------------------------------------------------------
 subroutine ensure_groups()
   if (.not. allocated(opt)) allocate(opt)
@@ -2096,6 +2139,11 @@ subroutine init_enc_status(p, g, s, sx)
   if (s%sed_active) then
     allocate(sx%hs1(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     sx%hs1(:,:) = s%hs(:,:)
+  end if
+  ! 浮遊砂の二次流の輸送の速度(opt%sedsec は m_geomorph の init_suspend が設定済み。§181)
+  if (opt%sedsec) then
+    allocate(sx%sqx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(sx%sqy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   ! 粒径階ごとの土砂柱の書き込みバッファ(混合粒径と土石流の併用。s%hsk は m_geomorph_init が確保済み。
   ! hs1 と同じ理由で正準状態の複製で初期化。§139)
@@ -2275,6 +2323,8 @@ subroutine del_enc_status(sx)
   if (allocated(sx%cq1)) deallocate(sx%cq1)
   if (allocated(sx%hd1)) deallocate(sx%hd1)
   if (allocated(sx%hbd1)) deallocate(sx%hbd1)
+  if (allocated(sx%sqx)) deallocate(sx%sqx)
+  if (allocated(sx%sqy)) deallocate(sx%sqy)
   if (allocated(sx%gzx)) deallocate(sx%gzx)
   if (allocated(sx%gzy)) deallocate(sx%gzy)
   if (allocated(sx%ghx)) deallocate(sx%ghx)

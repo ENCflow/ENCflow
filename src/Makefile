@@ -126,7 +126,7 @@ m_secflow.o: m_sysparam.o m_geoinfo.o $(PAR_OBJ)
 m_sedform.o:
 m_geomorph_creep.o: m_geomorph.o $(PAR_OBJ)
 m_geomorph_fluvial.o: m_geomorph.o m_swflow_enc.o m_util.o m_secflow.o $(PAR_OBJ)
-m_geomorph_suspend.o: m_geomorph.o m_swflow_enc.o m_sedform.o m_boundary.o $(PAR_OBJ)
+m_geomorph_suspend.o: m_geomorph.o m_swflow_enc.o m_sedform.o m_boundary.o m_util.o $(PAR_OBJ)
 m_geomorph_wash.o: m_geomorph.o m_swflow_enc.o $(PAR_OBJ)
 m_geomorph_splash.o: m_geomorph.o $(PAR_OBJ)
 m_geomorph_debris.o: m_geomorph.o m_swflow_enc.o m_fileio.o m_sysdep_util.o $(PAR_OBJ) m_restart.o
@@ -221,13 +221,13 @@ m_swflow.o: m_sysparam.o m_geoinfo.o m_boundary.o m_state.o \
 	m_swflow_enc.o m_swflow_stg.o $(PAR_OBJ)
 m_swflow_enc.o: m_sysparam.o list_enc.o list_channel.o m_geoinfo.o m_boundary.o \
 	m_state.o m_ffactor.o m_util.o $(PAR_OBJ) \
-	m_paddy_law.o
+	m_paddy_law.o m_secflow.o
 m_swflow_stg.o: m_sysparam.o m_geoinfo.o m_boundary.o m_state.o $(PAR_OBJ)
 m_swflow_enc_adv.o: m_swflow_enc.o m_boundary.o m_state.o $(PAR_OBJ)
 m_swflow_enc_diff.o: m_swflow_enc.o m_state.o $(PAR_OBJ)
 m_swflow_enc_nh.o: m_swflow_enc.o m_state.o m_util.o $(PAR_OBJ)
 m_swflow_enc_bc.o: m_swflow_enc.o m_boundary.o $(PAR_OBJ)
-m_swflow_enc_scalar.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_boundary.o m_state.o $(PAR_OBJ)
+m_swflow_enc_scalar.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_boundary.o m_state.o m_secflow.o $(PAR_OBJ)
 m_swflow_enc_restart.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_state.o m_sysdep_util.o \
 	m_restart.o $(PAR_OBJ)
 m_swflow_enc_channel.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_state.o \

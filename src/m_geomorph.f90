@@ -54,7 +54,7 @@ module m_geomorph
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
                          par_allreduce_max, par_sum_rows
   use m_util, only : itoa, rtoa, param_default, es_out
-  use m_secflow, only : t_secflow     ! 平衡二次流の係数(§84.3)
+  use m_secflow, only : t_secflow     ! 平衡二次流の係数(§84.3・§181)
   implicit none
   private
 
@@ -659,6 +659,13 @@ module m_geomorph
       type(t_sysparam), intent(in) :: p
       type(t_boundary), intent(inout) :: b
       type(t_list_geomorph), intent(in) :: list
+    end subroutine
+    ! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin の検査と設定(gm%sec。掃流砂の向きの補正 f_secflow と
+    ! 浮遊砂の二次流の輸送 susp_secflow が共用する。実装は m_geomorph_fluvial。§181)
+    module subroutine set_secflow_coef(gm, list, flag)
+      type(t_geomorph), intent(inout) :: gm
+      type(t_list_geomorph), intent(in) :: list
+      character(len=*), intent(in) :: flag
     end subroutine
     module subroutine calc_suspend(gm, p, g, s, dtw)
       type(t_geomorph), intent(inout) :: gm
@@ -1354,6 +1361,13 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   if (gm%f_debris > 0 .and. gm%f_suspend > 0) then
     call par_stop("list_geomorph: f_debris and f_suspend cannot be combined " &
                   // "(E-D on the same hs would be counted twice)")
+  end if
+  ! 浮遊砂の二次流の輸送(§181)。係数と組み合わせの検査は init_suspend
+  if (list%susp_secflow < 0 .or. list%susp_secflow > 1) then
+    call par_stop("list_geomorph: susp_secflow must be 0(none) or 1(equilibrium)")
+  end if
+  if (list%susp_secflow > 0 .and. gm%f_suspend <= 0) then
+    call par_stop("list_geomorph: susp_secflow=1 requires f_suspend=1")
   end if
   ! 土石流はイベント計算であり地形時間の加速は適用外
   if (gm%f_debris > 0 .and. gm%morfac /= 1.0) then

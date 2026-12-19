@@ -534,10 +534,24 @@ exchange with the bed is reduced in proportion to the width.
 | susp_tausc | 0.05 | Critical dimensionless shear stress for suspension |
 | susp_beta | 1.0 | Near-bed concentration coefficient for settling |
 | susp_esa | 1e-4 | Equilibrium concentration coefficient (used by f_esform=1; a calibration parameter; not used by Itakura-Kishi) |
+| susp_secflow | 0 | Secondary-flow transport of suspended sediment. 1: equilibrium (in addition to the depth-mean velocity, carries it toward the inside of bends and eddies with the velocity ratio α_s r). See the note below |
+| susp_ck | 0.2 | c_k of the vertical diffusivity k_z = c_k κ u* h (the vertical concentration profile that sets the coefficient α_s of susp_secflow). **Literature value** (Fujii et al. 2009[^fujii09], eq. (9)) |
 
 The minimal input to "just carry some turbidity" is `f_suspend = 1` and
 `sd0` (grain size defaults to fine sand 0.2 mm; the settling velocity is
 derived automatically by the Rubey formula).
+
+By default suspended sediment moves with the depth-mean velocity, and the secondary flow that gathers it toward the
+centre of bends and eddies is not included. `susp_secflow = 1` adds the part carried by the inward flow near the bed
+(equations in the [supplement](sediment.md#secondary-flow-transport-of-suspended-sediment-susp_secflow)). The near-bed
+transverse velocity ratio r = N* h κ uses the same coefficients `sec_nstar`, `sec_rmax` and `sec_vmin` as the bed-load
+`f_secflow` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)), and works without `f_secflow`. The coefficient
+α_s (0–1) is close to 1 when the suspended sediment gathers at the bed and close to 0 when the settling velocity is small
+or the flow is fast (the concentration is nearly uniform in the vertical). It is an equilibrium model, and the straight
+vertical profile of the secondary flow is our own simplification. Use it with the default MUSCL advection
+(`f_scalar_scheme = 3`; with first-order upwind, numerical diffusion cancels this transport). It cannot be combined
+with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). It is verified by
+[test/secsusp](../../../test/secsusp/en/README.md).
 
 ![Behaviour of the suspended-sediment equations: settling velocity (Rubey) and equilibrium concentration (f_esform)](../../figs/geomorph_suspend_en.svg)
 
@@ -1689,6 +1703,7 @@ text of this chapter are the following.
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765. (Eq. (6) has the same form as the transverse-slope correction; μs = 1.0, μk = 0.7 for the order-of-magnitude estimate. §84.12)
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648. (Cited by Asahi et al. (2013) as the source of the secondary-flow coefficient N* = 7.0; the paper itself not checked)
 [^struiksma85]: Struiksma, N., Olesen, K. W., Flokstra, C. and de Vriend, H. J. (1985): Bed deformation in curved alluvial channels. *J. Hydraul. Res.*, 23(1), 57–79. doi:10.1080/00221688509499377 (the spiral-flow coefficient A = (2/κ²)(1 − √g/(κC)) of eq. (12). Checked in §84.12)
+[^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (9) gives the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86. (A framework that treats the migration of the eroding bank and of the depositing bank with separate relations; checked against the abstract)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422 (the CERC formula written with deep-water waves (eq. (2)) and the linear theory of perturbations of a straight shoreline. developer.md §84.15)
 [^nienhuis15]: Nienhuis, J. H., Ashton, A. D. and Giosan, L. (2015): What makes a delta wave-dominated? *Geology*, 43(6), 511–514. doi:10.1130/G36518.1 (classification of wave-dominated deltas by the ratio R of the fluvial sediment supply to the capacity of the waves to carry it away)

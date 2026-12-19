@@ -194,6 +194,11 @@
                             !   (c_b = beta*C)
   !susp_esa = 0.001         ! equilibrium concentration coefficient (f_esform=1.
                             !   0 = default 1e-4. A calibration parameter)
+  !susp_secflow = 1         ! secondary-flow transport of suspended sediment (1: equilibrium form;
+                            !   carries it toward the inside of bends and eddies with alpha_s r (-v, u) on
+                            !   top of the depth-averaged velocity; r uses sec_nstar etc. as f_secflow)
+  !susp_ck = 0.2            ! c_k of the vertical diffusivity k_z = c_k kappa u* h of the concentration
+                            !   profile that gives alpha_s (default 0.2)
   !f_bedfines = 1           ! ledger of fines in the bed (requires f_suspend).
                             !   Entrainment is limited to the stock sf (output Sf);
                             !   bed fines moved by bed load travel with it (equal

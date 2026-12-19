@@ -166,15 +166,7 @@ module subroutine init_fluvial(gm, p, g, list)
   end if
   if (gm%flv%f_sec) then
     ! 既定 N* = 7.0(Engelund 1974、Asahi ら 2013。§84.12)。採用値は表示する(§62 方式)
-    if (list%sec_nstar <= 0.0) then
-      call par_stop("list_geomorph: f_secflow=1 requires sec_nstar > 0 " &
-                    // "(coefficient of the near-bed transverse velocity ratio r = N* h kappa)")
-    end if
-    if (list%sec_rmax <= 0.0) call par_stop("list_geomorph: sec_rmax must be > 0")
-    if (list%sec_vmin < 0.0) call par_stop("list_geomorph: sec_vmin must be >= 0")
-    gm%sec%nstar = list%sec_nstar
-    gm%sec%rmax = list%sec_rmax
-    gm%sec%vmin = list%sec_vmin
+    call set_secflow_coef(gm, list, "f_secflow")
     call par_info("geomorph: equilibrium secondary-flow direction term on (N* = " &
                   // rtoa(list%sec_nstar) &
                   // trim(merge(" (default)", "          ", abs(list%sec_nstar - 7.0) < 1.0e-6)) &
@@ -1120,5 +1112,27 @@ pure function qbs_form(form, taus, tsc) result(qbs)
     qbs = 8.0 * (taus - tsc)**1.5
   end if
 end function
+
+!----------------------------------------------------------------------
+! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin の検査と設定(gm%sec。§84.3・§181)
+!   掃流砂の向きの補正(f_secflow。init_fluvial)と浮遊砂の二次流の輸送(susp_secflow。init_suspend)が
+!   共用する。先に呼んだ方が設定し、2 度目は何もしない(同じ namelist の値なので食い違わない)。
+!   flag は係数を使う機能の namelist 名(停止のメッセージ用)。採用値の表示は呼び出し側
+!----------------------------------------------------------------------
+module subroutine set_secflow_coef(gm, list, flag)
+  type(t_geomorph), intent(inout) :: gm
+  type(t_list_geomorph), intent(in) :: list
+  character(len=*), intent(in) :: flag
+  if (gm%sec%nstar > 0.0) return
+  if (list%sec_nstar <= 0.0) then
+    call par_stop("list_geomorph: " // flag // "=1 requires sec_nstar > 0 " &
+                  // "(coefficient of the near-bed transverse velocity ratio r = N* h kappa)")
+  end if
+  if (list%sec_rmax <= 0.0) call par_stop("list_geomorph: sec_rmax must be > 0")
+  if (list%sec_vmin < 0.0) call par_stop("list_geomorph: sec_vmin must be >= 0")
+  gm%sec%nstar = list%sec_nstar
+  gm%sec%rmax = list%sec_rmax
+  gm%sec%vmin = list%sec_vmin
+end subroutine
 
 end submodule

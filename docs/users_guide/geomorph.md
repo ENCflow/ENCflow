@@ -445,9 +445,20 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 | susp_tausc | 0.05 | 浮遊の限界無次元掃流力 |
 | susp_beta | 1.0 | 沈降の底面濃度係数 |
 | susp_esa | 1e-4 | 平衡濃度係数(f_esform=1 で使用。校正パラメータ。板倉・岸式では不使用) |
+| susp_secflow | 0 | 浮遊砂の二次流の輸送。1: 平衡型(水深平均の流速に加えて、湾曲や渦の内側へ α_s r の速度比で運ぶ)。下の注意 |
+| susp_ck | 0.2 | 鉛直拡散係数 k_z = c_k κ u* h の c_k(susp_secflow の係数 α_s を決める濃度の鉛直分布)。**文献値**(藤井ら 2009[^fujii09] 式 (9)) |
 
 「とりあえず濁りを流してみる」最小入力は `f_suspend = 1` と `sd0` です
 (粒径は既定の細砂 0.2 mm、沈降速度は Rubey 式で自動)。
+
+既定では浮遊砂は水深平均の流速で運ばれ、湾曲や渦の中心へ寄せる二次流の効果は入りません。`susp_secflow = 1` を
+入れると、河床近くの内向きの流れに乗る分を足します(式は[解説](sediment.md#浮遊砂の二次流の輸送susp_secflow))。
+河床近くの横断流速比 r = N* h κ は掃流砂の `f_secflow` と同じ係数 `sec_nstar`・`sec_rmax`・`sec_vmin`
+([湾曲部の横断形状](#湾曲部の横断形状))で求め、`f_secflow` なしでも使えます。係数 α_s(0〜1)は浮遊砂が河床に
+集まるほど 1 に近く、沈降速度が小さい・流れが速い(濃度が鉛直に一様に近い)ほど 0 に近くなります。平衡型で、
+二次流の直線の鉛直分布は独自の簡略化です。移流は既定の MUSCL(`f_scalar_scheme = 3`)で使います(1 次風上では
+数値拡散がこの輸送を打ち消します)。`f_bedmix`・`f_wfsed`・入れ子(`fn_nest`)とは併用できません(開始時に止まります)。
+検証は [test/secsusp](../../test/secsusp/README.md) です。
 
 ![浮遊砂の式の振る舞い: 沈降速度(Rubey 式)と平衡濃度(f_esform)](../figs/geomorph_suspend.svg)
 
@@ -1385,6 +1396,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765.(式 (6) が横断勾配の補正と同形。桁の見積りに μs = 1.0・μk = 0.7。§84.12)
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648.(平衡二次流の係数 N* = 7.0 の出典として Asahi ら (2013) が引く。本文は未照合)
 [^struiksma85]: Struiksma, N., Olesen, K. W., Flokstra, C. and de Vriend, H. J. (1985): Bed deformation in curved alluvial channels. *J. Hydraul. Res.*, 23(1), 57–79. doi:10.1080/00221688509499377(式 (12) の螺旋流の係数 A = (2/κ²)(1 − √g/(κC))。§84.12 で照合)
+[^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (9) の鉛直拡散係数 $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2。藤井ら 1998 にならう)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86.(侵食する河岸と堆積する河岸の移動を別の関係で扱う枠組み。要旨で確認)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422(沖波で書いた CERC 式(式 (2))と、直線汀線の擾乱の線形理論。developer.md §84.15)
 [^nienhuis15]: Nienhuis, J. H., Ashton, A. D. and Giosan, L. (2015): What makes a delta wave-dominated? *Geology*, 43(6), 511–514. doi:10.1130/G36518.1(河川の給砂と波の運び去る力の比 R による波浪卓越型デルタの分類)

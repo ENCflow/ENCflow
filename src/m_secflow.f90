@@ -1,12 +1,14 @@
 !======================================================================
-! 平衡二次流の河床近傍の横断流速比 r = N* h κ(developer.md §84.3)
+! 平衡二次流の河床近傍の横断流速比 r = N* h κ(developer.md §84.3・§181)
 !   湾曲した流れの河床近くの横断流速と主流速の比を、水深平均の流速場の流線の曲率 κ から
 !   Engelund(1974)の平衡二次流の関係 r = N* h κ(係数は Asahi ら 2013 の式 (18))で求める。
-!   掃流砂の向きの補正(m_geomorph の f_secflow)が使う。
+!   掃流砂の向きの補正(m_geomorph の f_secflow)と、浮遊砂の二次流の輸送(susp_secflow。
+!   m_swflow_enc の浮遊砂の移流が使う。§181)が使う。
 !   係数を状態や流れのモジュールにも持たせられるように、本モジュールは m_state を使わず、
 !   水深・流速の配列を引数で受ける(依存は m_sysparam・m_geoinfo・m_parallel だけ)
 !======================================================================
 module m_secflow
+  use, intrinsic :: iso_fortran_env, only : real64
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_parallel, only : dcp
@@ -14,6 +16,10 @@ module m_secflow
   private
   public :: t_secflow
   public :: secflow_ratio
+  public :: secflow_alpha
+  public :: secflow_susp
+
+  real, parameter :: vkarman = 0.4   ! カルマン定数(浮遊砂の鉛直拡散係数 ε = c_k κ u* h の κ。藤井ら 2009 の式 (9))
 
   ! 係数(namelist の sec_nstar・sec_rmax・sec_vmin。検証と設定は m_geomorph の init)
   type t_secflow
@@ -99,5 +105,74 @@ pure function wet4(p, g, h, i, j) result(ok)
     end if
   end do
 end function
+
+!----------------------------------------------------------------------
+! 浮遊砂の二次流の輸送の係数 α_s = 1 − 2 (1/a − 1/(e^a − 1))(藤井ら 2009 の式 (8)〜(10)。§181)
+!   濃度の鉛直分布 c ∝ exp(−a ζ)(ζ = z/h。鉛直拡散係数 ε = c_k κ u* h が水深方向に一様なときの
+!   平衡の分布で、a = w_f h/ε = w_f/(c_k κ u*))と、河床で r U・水深平均で 0・水面で −r U の
+!   直線の二次流の分布(独自の簡略化)の積を水深で積分した浮遊砂の横断輸送を、r U C h で割った値。
+!   C は水深平均濃度。a → 0(一様な濃度)で 0、a → ∞(河床に集中)で 1。
+!   1/a − 1/(e^a − 1) は小さい a で桁落ちするので、a < 1e-2 は級数 a/6 − a³/360(次の項は相対 4e-12 未満)、
+!   a > 40 は 1 − 2/a(e^−40 は 4e-18。e^a の桁あふれも避ける)で求める。計算は倍精度(単精度の実行でも)
+!----------------------------------------------------------------------
+pure function secflow_alpha(a) result(al)
+  real, intent(in) :: a
+  real :: al
+  real(real64) :: ad
+  if (a <= 0.0) then
+    al = 0.0
+    return
+  end if
+  ad = real(a, real64)
+  if (ad < 1.0e-2_real64) then
+    al = real(ad / 6.0_real64 - ad**3 / 360.0_real64)
+  else if (ad > 40.0_real64) then
+    al = real(1.0_real64 - 2.0_real64 / ad)
+  else
+    al = real(1.0_real64 - 2.0_real64 * (1.0_real64 / ad - 1.0_real64 / (exp(ad) - 1.0_real64)))
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 浮遊砂の二次流の輸送の横断流速比 r_s = α_s r(§181)
+!   r = N* h κ(secflow_ratio)に、濃度の鉛直分布から求めた係数 α_s(secflow_alpha)を掛ける。
+!   浮遊砂は水深平均の流速 (u, v) に加えて r_s (−v, u)(湾曲の内側向き。r n̂ |V| と同じ向き)で動く。
+!   a = w_f/(c_k κ u*) の摩擦速度は u* = √(g n² |V|²/h^(1/3))(マニング則。水深の下限 dv は浮遊砂の
+!   巻き上げ calc_suspend と同じ。斜面に沿うせん断の補正 §93 は掛けない)。u* = 0 のセルは r = 0。
+!   読み: secflow_ratio と同じ(h・u・v・vv の自帯と 4 近傍)と自帯の g%rn。書き: 自帯 js..je の rs
+!   (全セル。不活性は 0)。ハロ交換は呼び出し側。呼ぶのは m_swflow_enc の浮遊砂の移流の準備(sedsec_prepare)
+!----------------------------------------------------------------------
+subroutine secflow_susp(sec, ck, wf, p, g, h, u, v, vv, rs)
+  type(t_secflow), intent(in) :: sec
+  real, intent(in) :: ck                 ! 鉛直拡散係数の係数 c_k(ε = c_k κ u* h)
+  real, intent(in) :: wf                 ! 沈降速度 w_f (m/s)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  real, intent(in) :: h(dcp%ish:, dcp%jsh:)
+  real, intent(in) :: u(dcp%ish:, dcp%jsh:)
+  real, intent(in) :: v(dcp%ish:, dcp%jsh:)
+  real, intent(in) :: vv(dcp%ish:, dcp%jsh:)
+  real, intent(inout) :: rs(dcp%ish:, dcp%jsh:)
+  integer :: i, j
+  real :: hh, us
+
+  call secflow_ratio(sec, p, g, h, u, v, vv, rs)
+  !$omp parallel do schedule(static) private(i, j, hh, us) &
+  !$omp   default(none) shared(dcp, g, h, vv, p, ck, wf, rs)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (rs(i,j) == 0.0) cycle
+      hh = max(h(i,j), p%dv)
+      us = sqrt(p%gg * g%rn(i,j)**2 * vv(i,j)**2 / hh**(1.0/3.0))
+      if (us > 0.0) then
+        rs(i,j) = secflow_alpha(wf / (ck * vkarman * us)) * rs(i,j)
+      else
+        rs(i,j) = 0.0
+      end if
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
 
 end module m_secflow

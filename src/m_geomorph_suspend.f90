@@ -10,6 +10,8 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
+  use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§181)
+  use m_util, only : rtoa
   implicit none
 
 contains
@@ -22,6 +24,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow。§181)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -73,6 +76,29 @@ module subroutine init_suspend(gm, p, b, list)
     par%sgrav = gm%sgrav; par%d50 = gm%sd50; par%wf = gm%wf; par%gg = p%gg
     call m_boundary_set_ceq(b, par)
   end block
+  ! 浮遊砂の二次流の輸送(§181): 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ。r = N* h κ は
+  ! 掃流砂の f_secflow と同じ係数、α_s は濃度の鉛直分布(a = w_f/(c_k κ u*))から求める(m_secflow)。
+  ! 輸送は流れの側の移流が担うので、係数を m_swflow_enc へ渡す(swflow init より前)
+  if (list%susp_secflow > 0) then
+    if (list%f_bedmix > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 is not supported with f_bedmix=1 yet " &
+                    // "(alpha_s depends on the settling velocity of each class)")
+    end if
+    if (list%f_wfsed > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 cannot be combined with f_wfsed=1 yet " &
+                    // "(the curvature and alpha_s do not include the wave-driven flow and friction)")
+    end if
+    if (len_trim(p%fn_nest) > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 is not supported with nesting (fn_nest) yet")
+    end if
+    call set_secflow_coef(gm, list, "susp_secflow")
+    ck = gm_param("susp_ck", list%susp_ck, 0.2, "", unset=-9999.0)   ! 藤井ら 2009 の式 (9)
+    if (ck <= 0.0) call par_stop("list_geomorph: susp_ck must be > 0")
+    call m_swflow_enc_set_secflow(gm%sec, ck, gm%wf)
+    call par_info("geomorph: secondary-flow transport of the suspended sediment on (N* = " &
+                  // rtoa(gm%sec%nstar) // ", rmax = " // rtoa(gm%sec%rmax) &
+                  // ", vmin = " // rtoa(gm%sec%vmin) // " m/s)")
+  end if
 end subroutine
 
 

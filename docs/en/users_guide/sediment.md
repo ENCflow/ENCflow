@@ -881,6 +881,60 @@ of metres for fine sand, close to a cell size, and kilometres for silt and mud f
 it was entrained before it settles. The curves evaluate the expressions for illustrative values; they are not
 computed results.
 
+### Secondary-flow transport of suspended sediment (susp_secflow)
+
+By default suspended sediment moves with the depth-mean velocity, and the effect of the secondary flow in bends and
+eddies, where the flow near the bed turns toward the inside, is not included. With `susp_secflow = 1`, suspended
+sediment moves with the depth-mean velocity $`\mathbf u = (u, v)`$ plus a velocity $`\mathbf u_d`$.
+
+```math
+\mathbf u_d = \alpha_s\,r\,(-v,\ u),
+\qquad
+r = N_*\,h\,\kappa,
+\qquad
+\alpha_s = 1 - 2\left(\frac{1}{a} - \frac{1}{e^{a} - 1}\right),
+\qquad
+a = \frac{w_f}{c_k\,\kappa_K\,u_*}
+```
+
+$`r`$ is the same near-bed transverse velocity ratio as in [direction of transport](#direction-of-transport-bend-correction)
+in §3, with the same coefficients `sec_nstar`, `sec_rmax` and `sec_vmin` (it can be used without `f_secflow`).
+$`(-v, u)`$ is the velocity rotated 90° to the left, so $`\mathbf u_d`$ points to the inside of the bend or eddy whichever
+way the flow turns.
+
+$`\alpha_s`$ takes the vertical concentration profile as the equilibrium exponential profile $`c \propto e^{-a z/h}`$ with
+a vertical diffusivity $`k_z = c_k\,\kappa_K\,u_*\,h`$ (Fujii et al. 2009[^fujii09], eqs. (8)–(10); $`c_k`$ =
+`susp_ck`, default 0.2; $`\kappa_K`$ = 0.4 is the von Kármán constant) and the vertical profile of the secondary flow
+as a straight line from $`rU`$ at the bed to $`-rU`$ at the surface (our own simplification); it is the depth integral
+of their product, the transverse transport, divided by $`r\,U\,C\,h`$ ($`U = |\mathbf u|`$, $`C`$ the depth-mean
+concentration). The secondary flow has a zero depth mean, so it carries no sediment whose concentration is uniform in
+the vertical ($`a \to 0`$, $`\alpha_s \to 0`$), and the more the suspended sediment gathers at the bed
+($`a \to \infty`$), the more it rides on the near-bed flow ($`\alpha_s \to 1`$). The friction velocity is the Manning
+one, $`u_* = \sqrt{g\,n^2\,U^2/h^{1/3}}`$ (without the correction for shear along a slope). The velocity
+$`\mathbf u_d`$ is computed from the depth and velocity at the start of each step and added to the edge fluxes of the
+suspended-sediment advection as the mean of the two cells. The transport stays conservative, so the total solids are
+conserved.
+
+What it cannot do and the limits of accuracy:
+
+- It is an equilibrium model. It does not represent the lag with which the secondary flow grows at the entry of a bend
+  and decays at its exit, nor a vertical concentration profile out of equilibrium.
+- The straight vertical profile of the secondary flow is a simplification, and the values of $`\alpha_s`$ have not been
+  compared with experiments or observations.
+- The curvature is evaluated only in cells whose four neighbours are all wet, so $`\mathbf u_d = 0`$ in cells touching
+  a wall, a bank or the waterline.
+- Numerical diffusion of the advection acts against the secondary-flow transport. Use the default MUSCL
+  (`f_scalar_scheme = 3`). With first-order upwind (`f_scalar_scheme = 1`) the computed amount on the judged circles
+  of the verification below drops to 0.62–0.83 times the theory.
+- It cannot be combined with mixed grain sizes (`f_bedmix`), wave-field sediment (`f_wfsed`) or nesting (`fn_nest`)
+  (the run stops at the start).
+
+Verification: [test/secsusp](../../../test/secsusp/en/README.md) (in a rotating flow in an annular channel, the amount
+that crossed circles of radius 14–15 m, at least 2 m from the walls, inward in 300 s is 0.993–1.000 times the theory
+($`c_k`$ = 0.2) and 0.996–1.025 times ($`c_k`$ = 0.8); without the transport it is at most 0.7 % of the theory, and the
+residual of the total solids is of order 1e-16 m³. On circles near the walls it is smaller than the theory: 0.31 times
+1 m from the inner wall).
+
 ## 5. Hillslope erosion (f_wash)
 
 Wet ($`h > d_d`$) cells outside channels ($`r_w = 0`$) release sediment by
@@ -1432,6 +1486,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | susp_d50 / susp_wf | 0.2 mm / 0 | grain size / settling velocity | **customary value** fine sand / **derived** 0 uses the Rubey formula[^rubey33] |
 | susp_beta | 1.0 | near-bed concentration factor $`\beta`$ | **method** 1 = vertically uniform approximation |
 | susp_esa | 1e-4 | coefficient of the simple form | **empirical** no published value ([test/suspend](../../../test/suspend/en/README.md) also runs with this value; it is not calibrated) |
+| susp_secflow | 0 | secondary-flow transport of suspended sediment (§4) | **method** 0: none, 1: equilibrium (the coefficient $`\alpha_s`$ comes from the exponential concentration profile and a straight profile of the secondary flow; the straight line is our own simplification) |
+| susp_ck | 0.2 | $`c_k`$ of the vertical diffusivity $`k_z = c_k\,\kappa_K\,u_*\,h`$ (§4) | **literature value** eq. (9) of Fujii et al. 2009[^fujii09] (following Fujii et al. 1998) |
 | f_bedfines / fines_la / fines_frac0 | 0 / required / 0 | ledger of fines in the bed ([chapter](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines)) | **method** two-component stock. L_a is a numerical mixing thickness (a few cm to 0.1 m); the fraction is a given |
 | f_bedmix / bmix_d / bmix_frac0 | 0 / required / required (either this or `fn_bmix`) | size classes and initial exchange-layer fractions of mixed grain sizes (§3) | **given** grain-size distribution of the bed material (bed-material surveys and the like) |
 | bmix_la | twice the D90 of the initial composition | exchange-layer thickness $`L_a`$ (§3) | **literature** upper end of the guidance of 1 to 2 times the surface $`D_{90}`$[^parker04]. It also has a numerical role (robustness against ill-posedness) |
@@ -1503,6 +1559,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
+| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel (§4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory, at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, residual of the total solids of order 1e-16 m³ |
 | [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
@@ -1577,6 +1634,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
 [^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
+[^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (8) is the exponential concentration profile, and eq. (9) the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998. The printed eq. (10) lacks $`k_z`$ in the denominator; by dimensions it reads as the near-bed concentration $`a\,\bar C/(1 - e^{-a})`$. developer.md §181)
 [^trottet25]: Trottet, B., Noto, D., Jerolmack, D. J. and Ulloa, H. N. (2025): Sandball genesis from raindrops. *Proc. Natl. Acad. Sci. USA*, 122(52), e2519392122. (grain aggregates rolled by raindrops)
 [^smith72]: Smith, T. R. and Bretherton, F. P. (1972): Stability and the conservation of mass in drainage basin evolution. *Water Resour. Res.*, 8, 1506–1529.
 [^perron09]: Perron, J. T., Kirchner, J. W. and Dietrich, W. E. (2009): Formation of evenly spaced ridges and valleys. *Nature*, 460, 502–505.

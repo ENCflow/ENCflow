@@ -150,6 +150,11 @@ module list_geomorph
     real :: susp_beta = 1.0          ! 沈降の底面濃度係数(c_b = β・C)
     real :: susp_esa = 0.0           ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))。
                                      ! f_suspend=1 で必須(体積濃度スケール)
+    integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて
+                                     ! α_s r (−v, u) で運ぶ。r = N* h κ は f_secflow と同じ sec_nstar・
+                                     ! sec_rmax・sec_vmin で求める。f_suspend=1 が必須。§181)
+    real :: susp_ck = -9999.0        ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k(α_s の濃度分布の a =
+                                     ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§181
 
     integer :: f_bedfines = 0        ! 河床の細粒分の帳簿(0:無効, 1:有効。f_suspend が必須。§84.10)
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。
@@ -556,6 +561,8 @@ subroutine list_geomorph_read(p, list)
   real :: susp_tausc
   real :: susp_beta
   real :: susp_esa
+  integer :: susp_secflow
+  real :: susp_ck
   integer :: f_bedfines
   real :: fines_la, fines_frac0
   integer :: f_bedmix, bmix_hiding
@@ -636,7 +643,7 @@ subroutine list_geomorph_read(p, list)
                            rf_bedrock, rf_bank, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
-                           susp_beta, susp_esa, f_bedfines, fines_la, fines_frac0, &
+                           susp_beta, susp_esa, susp_secflow, susp_ck, f_bedfines, fines_la, fines_frac0, &
                            f_bedmix, bmix_d, bmix_frac0, fn_bmix, bmix_sub0, fn_bmixsub, bmix_la, bmix_hiding, &
                            f_wfsed, &
                            wfsed_facsk, wfsed_facas, f_wfsed_turb, &
@@ -726,6 +733,8 @@ subroutine list_geomorph_read(p, list)
   susp_tausc = list%susp_tausc
   susp_beta = list%susp_beta
   susp_esa = list%susp_esa
+  susp_secflow = list%susp_secflow
+  susp_ck = list%susp_ck
   f_bedfines = list%f_bedfines
   fines_la = list%fines_la
   fines_frac0 = list%fines_frac0
@@ -919,6 +928,8 @@ subroutine list_geomorph_read(p, list)
   list%susp_tausc = susp_tausc
   list%susp_beta = susp_beta
   list%susp_esa = susp_esa
+  list%susp_secflow = susp_secflow
+  list%susp_ck = susp_ck
   list%f_bedfines = f_bedfines
   list%fines_la = fines_la
   list%fines_frac0 = fines_frac0
