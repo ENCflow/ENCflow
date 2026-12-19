@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "c74395ec755653db167469a8e111ccd4c81d466f22ce0c1f7a26cd1d01671485",
-      "target_sha256": "31b815d9c890501c49b96a8cf86ed8f3f3295e9901ac2b45cf25e44a979b34ac",
-      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
+      "source_sha256": "77ffed2dbcf7d9dd992993a53503478c53a9d96dff354141c85ea04591c92822",
+      "target_sha256": "942490db30f81b0fcff0fe0a829895bbb8071271eafe0802583aebbe897348da",
+      "reviewer": "Claude (Claude Code session; rows and key points for examples/sediment_bypass added to both languages and compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9f4c5d8172af56fbdeb20acbfb53f2e90414f97c5d2df4da2614f97e0b3d5419",
-      "target_sha256": "af7b5f54d75ff2118a5376fd5cd2c45032c4219131eb657e98d0069b1084c401",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "7901524e26f82b0ec3abea3a3f311b95864ae22a2a82a1bab3ea31f8f2dbf7b2",
+      "target_sha256": "eb71b6ac7aa35daa860928409190176b9a29054477c17fefdaeab18fcbf00686",
+      "reviewer": "Claude (Claude Code session; rows and key points for examples/sediment_bypass added to both languages and compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -959,9 +959,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "7b6c8ffce125c8685d9a796e027ce001939dee1fb2dc91fb4ddf286a0667da90",
-      "target_sha256": "b63d241a26b6d358b453698de77f74d11996bb08020aa81fdeafc56252672d95",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "5ff1281e7abd5942a0b94a26a60864dd81c9d02d55fdab54cf0885869e587a68",
+      "target_sha256": "d8527f3044837696cab346c9db8ef648a1abb7516f7712ed25bc3482eabba95f",
+      "reviewer": "Claude (Claude Code session; rows and key points for examples/sediment_bypass added to both languages and compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -4177,6 +4177,51 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/sediment_bypass/README.md",
+      "target": "examples/sediment_bypass/en/README.md",
+      "source_sha256": "f617331f34c7e6266681fb3fb65f4c3faca49830d32dbd59419f822883007aba",
+      "target_sha256": "56cc35bbba316d2b961184e2a2bbe69622dfab2bb64a22f07a44a41e3143669a",
+      "reviewer": "Claude (Claude Code session; new example sediment_bypass: Japanese and English text compared section by section, same numbers, tables and links)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/sediment_bypass/figs/capacity.svg",
+      "target": "examples/sediment_bypass/en/figs/capacity.svg",
+      "source_sha256": "f1f8f28de332a73dfcfcbcd672d2c02d459805772d2c09791e306ec287335ded",
+      "target_sha256": "32f36baf2719cc3a2850684e3aa11e22332c777847e8c79a55a81c4661c48b84",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/sediment_bypass/figs/plan.webp",
+      "target": "examples/sediment_bypass/en/figs/plan.webp",
+      "source_sha256": "1ac125da57133dd573a4ce53f09f3b7faf0d97cab18969c65e3d3f08852a9948",
+      "target_sha256": "7f6a4882bc2feb40bd3bd9850ecb2830e7f1c011cbffb6be4972a0124c68caaf",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/sediment_bypass/figs/profile.svg",
+      "target": "examples/sediment_bypass/en/figs/profile.svg",
+      "source_sha256": "32fa3bf29d2abe9d161b9c7eebac82d6e9da4d88f84bcb37a9d0d644a64817d6",
+      "target_sha256": "dda20e60a58ace79476bd19a88a6ac9cd85d56183bbf46285320a37d2e8269fd",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/sediment_bypass/figs/setup.webp",
+      "target": "examples/sediment_bypass/en/figs/setup.webp",
+      "source_sha256": "d509523f9355429a94a9c5d9d7b20bfebfb59df139a8adce14a8cc2a1175604b",
+      "target_sha256": "55517527ac41b7b6d358e91ac6386661b1c333327628b5c83c8fffcbdf3155f4",
+      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/sewer_hybrid/README.md",

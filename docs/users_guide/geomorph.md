@@ -1378,6 +1378,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 | 河道 | [meander_cutoff](../../examples/meander_cutoff/README.md) | 掃流砂(湾曲部の補正)・浮遊砂・細粒分の帳簿・崩落 | 蛇行ループの短絡と旧河道の滞水化 |
 | 河道 | [joganji_flume](../../examples/joganji_flume/README.md) | 掃流砂・混合粒径 | 常願寺川の 1/100 移動床模型の計測との比較 |
 | 河道 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 貯水池の 20 年の堆砂の進み方 |
+| 河道 | [sediment_bypass](../../examples/sediment_bypass/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 土砂バイパストンネルによる堆砂の軽減 |
 | 河口・沿岸 | [delta](../../examples/delta/README.md) | 掃流砂・浮遊砂・細粒分の帳簿・定着・沿岸漂砂・波浪場 | 河口デルタの形と、砂泥比・植生・波による違い |
 | 河口・沿岸 | [tsunami_harbor](../../examples/tsunami_harbor/README.md) | 掃流砂・浮遊砂 | 津波による港のまわりの侵食と堆積の、水理実験の計測との比較 |
 | 山地渓流 | [mountain_valley](../../examples/mountain_valley/README.md) | 風化・隆起・クリープ・掃流砂・岩盤下刻 | 隆起する V 字谷の斜面の土層と渓流の下刻 |

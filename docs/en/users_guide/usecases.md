@@ -516,6 +516,7 @@ in Part I of the user's guide.
 | [Formation, overtopping and breach of landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Effect of sabo facilities (retarding basins, check dams)](#uc-sabo) | [Sediment and landform change](geomorph_applications.md#6-sabo-facilities-sediment-retarding-basins-check-dams) (+ [Structures](structure.md), [Channels](channel.md)) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
 | [Reservoir sedimentation and flushing](#uc-reservoir-sediment) | [Sediment and landform change](geomorph.md) + [Prescribed bed motion](bedmotion.md) | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[test/suspend](../../../test/suspend/en/README.md)<br>[test/fluvroute](../../../test/fluvroute/en/README.md) |
+| [Reducing sedimentation with a sediment bypass tunnel](#uc-sediment-bypass) | [Sediment and landform change](geomorph.md) | [sediment_bypass](../../../examples/sediment_bypass/en/README.md) |
 | [Lahars, post-ashfall mudflows](#uc-lahar) | [Sediment and landform change](geomorph_applications.md#4-lahars-volcanic-mudflows) + [Rainfall and weather](forcing.md) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
 | [Bedrock erosion by debris flows](#uc-bedrock) | [Sediment and landform change](geomorph.md) | [debris_bedrock](../../../examples/debris_bedrock/en/README.md)<br>[test/dbrock](../../../test/dbrock/en/README.md) |
 | [Plunging and lingering turbid water in reservoirs](#uc-density-current) | Not supported | — |
@@ -561,6 +562,14 @@ in Part I of the user's guide.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)
   and stratification are not represented ([plunging turbid water in reservoirs](#uc-density-current)). Sorting by grain
   size needs mixed sizes f_bedmix.
+
+<a id="uc-sediment-bypass"></a>**Reducing reservoir sedimentation with a sediment bypass tunnel**
+- Represent the diversion weir and the dam by the terrain and the tunnel by a one-cell-wide trench cut outside the valley
+  (floor with soil depth 0), so that water and sediment flow by the same equations. Culverts carry only water. Sediment
+  gathers in the one-cell-wide intake, so check that the fluv_dzmax cap does not fill the intake.
+- Without a roof, flow filling the tunnel (pressurized flow), wall friction and abrasion of the tunnel floor are not
+  represented. The effect changes greatly with the distribution of flood sizes, so compare including floods beyond the
+  tunnel capacity. For how the deposits themselves build up, see [reservoir sedimentation and flushing](#uc-reservoir-sediment).
 
 <a id="uc-lahar"></a>**Lahars, post-ashfall rain-triggered mudflows, snowmelt lahars**
 - A mixture of varying concentration (f_dbed = 1 or 2 with f_dbres = 4 or 1, f_dbwet = 1; f_dbwet = 2 to compute infiltration).
