@@ -8,10 +8,17 @@ This page gives the formulation, the design rationale and the basis of the
 defaults for the mechanisms of the [channel chapter](channel.md): levees
 (virtual walls), the subgrid channel width, the cross-section shape σ and
 breaches. The weir formula is in
-[Hydraulic laws of structures and boundaries](hydraulics.md) §1. The
-implementation is in `src/m_swflow_enc_channel.f90` and
-`src/m_swflow_enc.f90` (section shape, passage widths); the design history
-is in developer.md §17, §18 and §26 (in Japanese).
+[Hydraulic laws of structures and boundaries](hydraulics.md) §1. The design
+history is in developer.md §17, §18 and §26 (in Japanese), and the
+implementation is in the following files.
+
+- `src/list_channel.f90`: reading &list_channel and &list_channel_breach
+- `src/m_geoinfo.f90`: preprocessing and checks of the crest (f_bank_datum, f_bank_aggr) and of the channel width
+- `src/m_swflow_enc_channel.f90`: levee walls, overflow and hydraulic modes, breaches, and the channel width (plan-area
+  fraction, conveyance cap, conveyance ratio, $`q_b`$ of edge boundaries)
+- `src/m_swflow_enc.f90`: the section shape σ and the transition depth, and the checks of the settings
+- `src/m_swflow_enc_bc.f90`: the outlet flux of channels that end at an open edge boundary
+- `src/m_swflow_enc_adv.f90`: not counting cells behind a wall in the advection term
 
 **Contents**
 
@@ -28,14 +35,19 @@ is in developer.md §17, §18 and §26 (in Japanese).
 A virtual wall that does not widen the cells is erected on every edge
 (diagonals included) between channel cells and landside cells. No wall is
 erected on edges against the sea cells of the sea mask (fn_sw) (the river
-mouth opens automatically; [Channels](channel.md)). The crest is set from
-the channel-side cell's value with the following datum.
+mouth opens automatically; [Channels](channel.md#river-mouth)). The crest is
+set from the channel-side cell's value with the following datum.
 
 | f_bank_datum | crest $`z_c`$ |
 |---|---|
 | 0 | bed (after incision) + height |
-| 1 (default) | landside cell elevation + height; aggregated over the adjacent landside cells as the mean (f_bank_aggr = 0), minimum (1) or maximum (2) |
+| 1 (default) | landside cell elevation + height; the values of the landside cells among the 8 neighbours are aggregated as the mean (f_bank_aggr = 0), minimum (1) or maximum (2) |
 | 2 | absolute elevation |
+
+A crest is placed on cells that are in the channel mask, outside the sea mask, and whose height value is greater than
+−900. With f_bank_datum = 1, channel cells with no landside cell (a cell in the domain outside both the channel mask and
+the sea mask) among their 8 neighbours get no crest. The crest is converted to an absolute elevation at the start of
+the run and fixed.
 
 The effective crest of each edge never falls below the landside ground
 $`z_l`$ or the channel bed $`z_b`$:
@@ -78,22 +90,29 @@ one-cell channel the blocked axis openings go to the diagonal edge. Either
 way the passage width becomes the natural width of the cell (axis: the
 cell width; diagonal: cell area / diagonal path length = 0.707 cell width),
 correcting the under-conveyance of one-cell channels regardless of
-orientation; 0 is for comparison with the old behaviour (in experiments
-outside Run.sh of [test/bendloss](../../../test/bendloss/en/README.md), the
-uniform-flow depths of straight and diagonal one-cell channels match the
-Manning values; there is no judgement; developer.md §68.11, Japanese). The overall idea,
-including the dynamic reassignment of openings blocked by terrain and water
-level (`f_opening_dynamic`), is in [Passage-width adjustment](passage_width.md).
+orientation; 0 means no correction (in experiments outside Run.sh of
+[test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of
+straight and diagonal one-cell channels match the Manning values; there is no
+judgement; developer.md §68.11, Japanese). The overall idea, including the
+dynamic reassignment of openings blocked by terrain and water level
+(`f_opening_dynamic`), is in [Passage-width adjustment](passage_width.md).
 
-**Hydraulic mode (f_bank_mode).** 0 is overtopping only (impermeable up to
-the crest in both directions), 1 a sluice gate (a shortcut for a check
-valve: while the landside level is at or above the channel level, the edge
-is computed as ordinary flow without a levee, at any level relative to the
-crest, and passes landside → channel only; while the channel level is
-higher, it is impermeable up to the crest and the excess overtops as a
-channel → landside weir) and 2 forced drainage (for compatibility and
-experiments). Real pumping stations and sluices use the pumps and
-culverts of the [structures chapter](structure.md).
+**Hydraulic mode (f_bank_mode).** Real pumping stations and sluices use the pumps and culverts of the
+[structures chapter](structure.md).
+
+- 0 (default): overtopping only. Impermeable up to the crest in both directions; the excess overtops as a weir.
+- 1: sluice gate (a shortcut for a check valve). While the landside level is at or above the channel level, the edge is
+  computed as ordinary flow without a levee, at any level relative to the crest, and passes landside → channel only
+  (the reverse flow is set to 0); while the channel level is higher, it is impermeable up to the crest and the excess
+  overtops as a channel → landside weir. While landside → channel flow passes, the diagonal edges open too, so the total
+  passage width across a section can slightly exceed the face length (in the drainage direction only; developer.md
+  §18).
+- 2: forced drainage (for compatibility and experiments). While both levels are at or below the crest, the landside
+  water drains into the channel at its full depth with the critical-depth drop flux
+  $`q = (2/3)^{3/2}\sqrt{g h_l}\,h_l`$ ($`h_l`$: the landside depth; the same formula as the river-mouth drop
+  f_rivermouth_drop), whatever the channel level. Every wall edge of the levee becomes an outlet, and there is no
+  pump-capacity limit. Once either level is above the crest, the edge switches to the two-way weir of mode 0 (an
+  idealized pump means something only in the range of levels where the levee is working).
 
 **Advection.** The advection term does not count a cell behind a virtual wall
 as a momentum donor, a parallel link or an opening, even when it is wet (it is
@@ -114,28 +133,25 @@ counted by the weir formula. developer.md §134).
 On a cell with width $`W`$ the plan-area fraction
 
 ```math
-f_w = \min\!\left(\frac{W L_{\mathrm{ch}}}{\Delta^2},\ 1\right)
+f_w = \max\!\left(\min\!\left(\frac{W L_{\mathrm{ch}}}{\Delta^2},\ 1\right),\ f_{\min}\right)
 ```
 
-($`L_{\mathrm{ch}}`$: the channel length inside the cell, the sum of half the distances to the neighbouring channel cells:
-$`\Delta`$ along a straight channel and $`\Delta/2`$ at the cells at the upstream and downstream ends of a channel;
-developer.md §18) is used for storage (water volume of the cell = $`f_w\,\Delta^2 h`$), and the ratio of the width to the face
-length $`\min(W/\text{face length}, 1)`$ is used as the conveyance cap, and the depth, level and discharge represent only the
-channel portion of the cell. The landside portion of the cell is treated
-as nonexistent, and the exchange between channel and landside takes place
-directly with the adjacent landside cells. This differs from models that
-carry two water levels (slope and channel) per cell, such as RRI: it cannot
-represent storage or inundation of the landside portion within the cell,
-and in exchange there is no model switching as the river width crosses the
-cell size, so a single formulation solves from the thin uppermost streams
-to the large downstream river (developer.md §18). The inundation area is
-resolved at cell granularity; where flooding inside the channel cell
-itself must be resolved, make the cell size finer than the river width and
-move to a resolved channel. How the missing landside inside channel cells
-affects the hydraulics of the floodplain (a narrower floodplain along the
-river, overflow going straight into the next cell, the ground elevation
-beside the river and the treatment of rain), with guides to its size, is
-summed up in [Channels](channel.md#subgrid-channel-width).
+($`L_{\mathrm{ch}}`$: the channel length inside the cell, the sum of half the distances to the neighbouring channel
+cells: $`\Delta`$ along a straight channel, $`\sqrt{2}\,\Delta`$ along a 45° channel, $`\Delta/2`$ at the cells at the
+upstream and downstream ends of a channel, and $`\Delta`$ for an isolated cell with no neighbouring channel cell.
+$`\Delta^2`$ is the cell area, and $`f_{\min}`$ is min_gv of the [geographic information](geoinfo.md), 0.001 by
+default; developer.md §18) is used for storage (water volume of the cell = $`f_w\,\Delta^2 h`$), and the ratio of the
+width to the face length $`\min(W/\text{face length}, 1)`$ is used as the conveyance cap, and the depth, level and
+discharge represent only the channel portion of the cell. The landside portion of the cell is treated as nonexistent,
+and the exchange between channel and landside takes place directly with the adjacent landside cells. This differs from
+models that carry two water levels (slope and channel) per cell, such as RRI[^sayama12]: it cannot represent storage or
+inundation of the landside portion within the cell, and in exchange there is no model switching as the river width
+crosses the cell size, so a single formulation solves from the thin uppermost streams to the large downstream river
+(developer.md §18). The inundation area is resolved at cell granularity; where flooding inside the channel cell itself
+must be resolved, make the cell size finer than the river width and move to a resolved channel. How the missing
+landside inside channel cells affects the hydraulics of the floodplain (a narrower floodplain along the river, overflow
+going straight into the next cell, the ground elevation beside the river and the treatment of rain), with guides to its
+size, is summed up in [Channels](channel.md#subgrid-channel-width).
 
 ![Plan-area fraction and conveyance cap of channel-width cells](../../figs/channel_width_cells_en.svg)
 
@@ -145,6 +161,14 @@ upstream and downstream end cells and $`\sqrt{2}\,\Delta`$ along a 45° channel.
 channel–channel edges and to edges between a channel cell and a sea cell, not to channel–landside edges. Open side
 boundary faces take $`q_b`$.
 
+- **Edges where the conveyance cap applies.** The conveyance cap $`q = \min(W/\text{face length}, 1)`$ applies to
+  channel–channel edges and to the faces against the sea cells of the sea mask (fn_sw) (the river mouth of a width
+  channel = a channel of the same width continuing into the sea), and not to channel–landside edges (the exchange
+  between channel and landside is handled by the width model). Open edge-boundary faces use $`q_b`$ below
+  (developer.md §18). The same holds together with the section shape σ: σ acts on the fluxes and the stage through
+  the rectangular-equivalent depth, and the width is used only for the plan-area fraction of storage and the
+  conveyance cap. Because the flux is based on the cross-sectional area (§3), the conveyance width is not multiplied
+  by σ(h) (doing so would make the actual width matter at low flow; differences from earlier versions in §7).
 - **Natural banks and dynamic opening correction.** Without a levee the
   exchange between the channel and the hillslopes stays the ordinary
   shallow-water computation, and the conveyance of blocked diagonal
@@ -168,15 +192,18 @@ boundary faces take $`q_b`$.
   fraction of a channel polygon or a high-resolution mask produces cells that
   the channel edge only grazes at a corner (slivers a few metres wide). The
   dynamic opening correction and the conveyance ratio count a channel cell
-  whose width is below 5 % of the width of the cell it is compared with as
-  outside the domain ([passage width](passage_width.md) §4.3;
-  developer.md §137, Japanese; specific to ENCflow). The advection term still
-  counts such a cell as a wet neighbour, so the result differs slightly from
-  the configuration without the slivers (0.6 % of the depth when a row of
+  whose width is below 5 % of the width (capped at the face length) of the cell
+  it is compared with as outside the domain ([passage width](passage_width.md)
+  §4.3; developer.md §137, Japanese; specific to ENCflow). The advection term
+  still counts such a cell as a wet neighbour, so the result differs slightly
+  from the configuration without the slivers (0.6 % of the depth when a row of
   cells 0.01 m wide is added beside an axis-aligned two-cell channel). When
   making the mask from the covered fraction, a cutoff in preprocessing that
-  leaves cells below 5 % out of the channel is still recommended
-  ([examples/coarse_channel](../../../examples/coarse_channel/en/README.md)).
+  leaves cells below 5 % out of the channel is recommended
+  ([examples/coarse_channel](../../../examples/coarse_channel/en/README.md)). In
+  cells so narrow that the plan-area fraction falls to its floor $`f_{\min}`$, a
+  change of water volume moves the depth by $`1/f_w`$ times as much, and the time
+  step becomes short (developer.md §18).
 - **Edge boundaries.** Where the channel reaches the domain edge, the
   faces of open edge boundaries (free outflow, long-wave radiation, side
   Neumann) get one factor per cell, $`q_b = \min(W/W_n, 1)`$. $`W_n`$ is the
@@ -193,24 +220,17 @@ boundary faces take $`q_b`$.
   channel without a width in how the outlet at an open edge boundary is set
   (from the channel direction and the upstream channel velocity;
   developer.md §68.30, Japanese) and in that they cannot be cells of a dam
-  capture zone ([structures](structure.md#dams-and-lakes-list_struct_dam)). The same holds together with the
-  section shape σ (σ acts on the fluxes and the stage through the
-  rectangular-equivalent depth, and the width is used only for the
-  plan-area fraction of storage and the conveyance cap. The conveyance
-  cap q = min(W/face length, 1) applies to channel-channel edges and to the
-  faces against the sea cells of the sea mask (fn_sw) (the river mouth of a
-  width channel = a channel of the same width continuing into the sea), and
-  not to channel-landside edges; open edge-boundary faces use the $`q_b`$
-  above (developer.md §18). Because the flux is based on the cross-sectional
-  area (§3), the conveyance width is not multiplied by σ(h); doing so would
-  make the actual width matter at low flow. Differences from earlier versions
-  in §7).
+  capture zone ([structures](structure.md#dams-and-lakes-list_struct_dam)).
 - **Advection.** `f_channel_advection = 0` drops the advection term on
   edges involving channel cells (a stabilisation option under strong width
   heterogeneity; default 1). It acts only while a levee (bank0 / fn_bank)
   is active; giving 0 in a run without a levee stops at initialisation,
   with or without a width (enabling it in the wall-less width mode diverged
   in tests; developer.md §18, Japanese).
+- **Friction.** The hydraulic radius of friction stays the depth $`h`$ (the wide-channel approximation; developer.md
+  §18), and side-wall friction is not counted. In channels whose width is only a few times the depth, the velocity
+  comes out larger than with Manning's formula using the hydraulic radius of a rectangular section
+  $`R = Wh/(W + 2h)`$ (about 1.3 times for $`W = 4h`$ and about 1.13 times for $`W = 10h`$; our own estimate).
 - **Accuracy limits.** The channel is a raster (channel mask + width) and
   channel cells are connected by the implicit rule "adjacent cells are
   connected". Unlike one-dimensional channel-network models, which hold
@@ -258,17 +278,17 @@ degenerate to the rectangle.
 $`h = 0.5D`$. (b) Wetted-width fraction $`\sigma(h)`$. (c) Rectangular-equivalent depth $`v_h`$. For the same $`v_h`$
 (volume) a larger $`m`$ gives deeper water, and for $`h \ge D`$ every $`m`$ gives a rectangle.
 
-**Transition depth D.** Not specified directly. On cells with an active
-levee it is "crest − bed" (with f_bank_datum = 1, bank0 + landside
-elevation − bed; bank0 + depth_rw when channel cell and landside have the
-same ground level), and on cells without a levee the incision depth
-depth_rw is D itself. When the bed moves (bedload of
-[sediment and landform change](geomorph.md), for example) the crest (the
-levee crest, or the initial bed + depth_rw) is fixed and D follows the
-difference to the bed every step: bed lowering deepens the section (larger
-bankfull capacity), deposition makes it shallower, and once filled to the
-crest it returns to the rectangle. When D changes the stored volume is
-preserved and only the depth is re-read.
+**Transition depth D.** Not specified directly. For each channel cell, when a levee is active and the crest $`z_c`$ of
+the cell is above the bed $`z_b`$, $`D = z_c - z_b`$ (with f_bank_datum = 1, bank0 + landside elevation − bed; bank0 +
+depth_rw when channel cell and landside have the same ground level; with f_bank_datum = 0, bank0). Otherwise, when the
+incision depth_rw is positive, the initial bed + depth_rw (the ground before incision) is taken as the crest and
+D = depth_rw; with neither, D = 0 and the cell stays rectangular. With f_bank_datum = 1, inner channel cells that touch
+no landside cell have no crest (§1), so depth_rw sets their D. Pond cells (fn_rscap) and the cells of a dam capture
+zone do not use σ, since it would compete with their own storage mechanisms. When the bed moves (bedload of
+[sediment and landform change](geomorph.md), for example) the crest (the levee crest, or the initial bed + depth_rw) is
+fixed and D follows the difference to the bed every step: bed lowering deepens the section (larger bankfull capacity),
+deposition makes it shallower, and once filled to the crest it returns to the rectangle. When D changes the stored
+volume is preserved and only the depth is re-read.
 
 **Inaccurate widths.** With σ active the width enters only the plan-area
 fraction of storage and the conveyance cap, and neither depends on the
@@ -280,14 +300,25 @@ rectangle of the given width, so the excess storage and conveyance of the
 overstated width remain. Give values close to the real width in reaches
 where the high-flow stage and discharge matter.
 
+**Hydraulic radius of friction.** On cells with a section shape, too, the hydraulic radius of friction stays the depth
+$`h`$ (our own simplification). For $`h < D`$ the hydraulic radius of a σ section is, in the wide shallow-section
+approximation, $`v_h/\sigma(h) = h/(m+1)`$, so at the same depth the uniform-flow velocity is $`(m+1)^{2/3}`$ times the
+value with the section's hydraulic radius (1.31 times for $`m = 0.5`$ and 1.59 times for $`m = 1`$), and the stage for
+the same discharge comes out lower (our own estimate). When m and the roughness are fitted to observed low-water
+stages, this difference goes into m and the roughness.
+
+**Floor of the wetted-width fraction.** Where σ(h) is used as a factor (the depth-dependent re-evaluation of the
+conveyance ratio, and the wetted width of entrainment and deposition of suspended sediment and the mixing layer), σ has
+a floor of 0.01 (so that the sensitivity is not amplified in cells that are drying out; our own numerical setting).
+
 **Exchange of water with other modules.** Modules that add water to or take
 it from the surface water $`h`$ outside the shallow-water computation
 (infiltration and seepage of groundwater, the salt layer, the conduit layer,
 pore water released or taken up by landform change, soil buried by lava, the
-VZ outlet, melt water of snow and glaciers, and the change of the void ratio
-when buildings are destroyed) add and subtract in $`v_h`$, not in the depth,
-on cells with a section shape. For an amount $`\Delta v`$ (rectangular-
-equivalent depth) the depth becomes
+VZ outlet, melt water of snow and glaciers, evapotranspiration, and the change
+of the void ratio when buildings are destroyed) add and subtract in $`v_h`$,
+not in the depth, on cells with a section shape. For an amount $`\Delta v`$
+(rectangular-equivalent depth) the depth becomes
 
 ```math
 h' = v_h^{-1}\!\left(v_h(h) + \Delta v\right)
@@ -322,10 +353,10 @@ interpolation of br_series):
 z_c^{\mathrm{eff}}(t) = z_l + r(t)\,\bigl(z_c - z_l\bigr)
 ```
 
-with $`z_l`$ the landside ground elevation at the start of the run (kept
-fixed if the ground moves). A failure spanning several
-cells is specified as several sites; the breach width is per edge. Flow
-through a wall edge follows the Honma weir formula.
+with $`z_l`$ the landside ground elevation at the start of the run and $`z_c`$ the crest of the channel cell at the
+start of the run (neither changes when the ground moves). A failure spanning several cells is specified as several
+sites; the breach width is per edge. Flow through a wall edge follows the Honma weir formula. The rules for numbering
+the sites, the number of points and the times are in [Channels](channel.md#specifying-sites).
 
 **Coupling of the diagonal edges (f_br_diag; default 1).** With f_br_diag = 0 the
 edges that are not sites (the diagonal links included) remain walls. The
@@ -337,6 +368,8 @@ l, or whose landside cell is l and whose channel cell is a 4-neighbour of
 c (the diagonals on both sides of a normal site, including those leading
 outward at the two ends of the opening). The passage width per breached
 cell then becomes 0.414 (normal) + 2 × 0.293 (diagonals) = one cell width.
+A site of two diagonally adjacent cells (8 neighbours) lowers only its own edge and creates no coupled diagonal edges
+(the coupling is derived from normal sites only; our own simplification).
 Measured in the supplement of examples/levee_breach (10 m cells, 1.5–1.7 m of head, the
 default advection scheme 3; the breach fails fully between 70 and 80 min and
 the discharge at 100 min is compared):
@@ -355,20 +388,15 @@ f_br_diag = 0 only the normal edges (the middle 0.414Δ of each side) open; with
 touching the sites open too, and the opened length becomes the breach width + 0.586Δ. (b) The discharges of the table
 above divided by the discharge of the resolved levee.
 
-The resolved levee gives 0.85–0.93 times the broad-crested weir estimate
-$`Q = 1.7\,B\,H^{3/2}`$ (B = cells × dx, H = river level − floor): 34 vs 37
-for one cell, 138 vs 162 for five; the wider the opening, the more the
-rising landside level holds it below the weir formula. f_br_diag = 1 is
-nearly equal to the resolved levee at 3–5 cells (1.07 and 0.97 times). The
-factor 1.58 at one cell comes from the two end diagonals (0.59 cell
-widths) added to it.
-Switching the wall off once the
-effective crest reaches the ground on both sides was rejected: solving a
-3 m step with a single shallow-water edge has no critical-flow control
-and produces a jet, 1.3–3 times the resolved discharge. The breach of a resolved
-levee (elevation in the DEM) lies outside the virtual walls and is handled
-by [prescribed bed motion](bedmotion.md) §5 (lowering the bed of the breach
-cells along a time history).
+The resolved levee gives 0.85–0.93 times the broad-crested weir estimate derived from the critical depth,
+$`Q = (2/3)^{3/2}\sqrt{g}\,B\,H^{3/2} \approx 1.7\,B\,H^{3/2}`$[^chow59] (B = cells × dx, H = river level − floor):
+34 vs 37 for one cell, 138 vs 162 for five; the wider the opening, the more the rising landside level holds it below
+the weir formula. f_br_diag = 1 is nearly equal to the resolved levee at 3–5 cells (1.07 and 0.97 times). The factor
+1.58 at one cell comes from the two end diagonals (0.59 cell widths) added to it. Switching the wall off once the
+effective crest reaches the ground on both sides was rejected: solving a 3 m step with a single shallow-water edge has
+no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The breach of a resolved levee
+(elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed motion](bedmotion.md) §5
+(lowering the bed of the breach cells along a time history).
 
 ## 5. Parameters and the basis of their defaults
 
@@ -378,12 +406,13 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---:|---|---|
 | f_bank_datum | 1 | datum of the levee height | **method** the landside-elevation datum is natural when building a levee-height map in GIS and rarely produces crests below the ground |
 | f_bank_aggr | 0 | aggregation of the crest for datum = 1 | **method** the mean of the adjacent landside cells suppresses DEM noise. 1 is faithful to the onset of overtopping, 2 conservative |
-| f_bank_mode | 0 | hydraulic mode | **method** overtopping only by default; the check valve (1) is a shortcut, real works are [structures](structure.md) |
+| f_bank_mode | 0 | hydraulic mode | **method** overtopping only by default; the check valve (1) is a shortcut and the forced drainage (2) is for compatibility and experiments; real works are [structures](structure.md) |
+| bank_cw | 0.35 | free-overflow coefficient of the levee overflow (when omitted, the Honma formula is used as it is) | **literature value** the coefficient of the Honma formula[^honma40]. The submerged overflow uses C × 0.91/0.35 (continuous at the switch). Change it to see the sensitivity to side overflow and to other crest shapes ([hydraulic laws](hydraulics.md) §1) |
 | f_bank_opening | 1 | opening correction | **verification case** in experiments outside Run.sh of [test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of one-cell straight and diagonal channels match the Manning values (no judgement; §1) |
 | p_sect_m | 0 | shape exponent of the section | **compatibility** rectangle by default; the recommended 0.3–1 is empirical (table in the chapter) |
 | f_channel_advection | 1 | advection term on edges involving channel cells (0 only in runs with a levee; without a levee it stops) | **method** normal by default; 0 is for stabilisation under strong width heterogeneity |
 | f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the passage width per breached cell one cell width (normal 0.414 + diagonals 2 × 0.293); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
-| rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59] and the Japanese river technical standards give similar ranges) |
+| rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59]) |
 
 **Where to look when revising the defaults**
 
@@ -401,7 +430,11 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): a test with a still pond behind the virtual walls of straight and 45° channels, judging that the channel level agrees with the runs whose landside behind the walls is dry and with a resolved levee (that the advection term does not count the cells behind the wall).
 - [test/sliver](../../../test/sliver/en/README.md): a test judging that the channel level of a 45° one-cell channel and an axis-aligned two-cell channel agrees with and without added channel cells 0.01 m wide (that a cell of extremely small width counts as outside the domain in the reassignment of openings and the conveyance ratio).
+- [test/bankhalo](../../../test/bankhalo/en/README.md): a test in a closed box with a levee-lined channel, judging that the levels of both banks become equal over a deeply submerged levee and that the result agrees with one rank even when an MPI band boundary crosses the channel (the overflow cap of §1).
+- [test/gwwidth](../../../test/gwwidth/en/README.md): a test of the exchange of water between channel-width cells and groundwater and the conduit layer, judging that the volume exchanged is conserved and matches the rain total and a control without a channel width.
 - [test/gwsect](../../../test/gwsect/en/README.md): exchange of water between cells with a section shape and groundwater (seepage, infiltration), the conduit layer and snowmelt; checks that the total storage of a closed valley is conserved and that the concentration of a rain tracer stays at 1.
+- [test/crossing](../../../test/crossing/en/README.md): a grade-separated crossing of rivers with levees (bank0) joined by a culvert; checks the depth at the crossing, the discharge law and conservation of water.
+- [test/stg](../../../test/stg/en/README.md): a check that writing ENC settings such as fn_channel on the legacy STG grid stops the run at start-up.
 
 ## 7. Changes that altered results (for comparing with earlier versions)
 
@@ -416,9 +449,11 @@ that concern channels (`f_advection_lateral` and others) are in the table of §9
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
 | 2026-12-19 | The default of the coupling of the diagonal edges of a breach, `f_br_diag`, changed from 0 to 1 (§4) | Runs that use breaches (`&list_channel_breach`) without writing `f_br_diag`. Before, only the site edges dropped and the diagonal edges between neighbouring sites and at both ends of the opening stayed walls, so the discharge through the breach was 0.37–0.44 times that of a resolved levee (breaches 1–5 cells wide in the supplement of examples/levee_breach; now 0.97–1.07 times for 3–5 cells and 1.58 times for one cell) | `f_br_diag = 0` | §184 |
+| 2026-11-27 | The dynamic reassignment of openings and the conveyance ratio count a channel cell whose width is below 5 % of the width (capped at the face length) of the cell it is compared with as outside the domain (§2) | Runs with a channel width that includes cells of extremely small width (slivers), such as widths made without a cutoff of the covered fraction. Before, slivers also counted as open openings and the channel carried more (in the oblique rivers without a cutoff in examples/coarse_channel, the median of conveyance width ÷ river width was 0.80 / 0.93 / 0.93 for rivers 1.2 / 2 / 3 cells wide; now 0.95 / 0.96 / 1.00. In test/sliver the difference in level when the slivers were added was 1,216 mm for the 45° channel and 329 mm for the axis-aligned channel; now 0.7 mm and 17.5 mm). Runs whose widths are all at least 5 % of the compared cell do not change | | §137 |
 | 2026-11-24 | In MPI parallel runs, the cap on the overflow of deeply submerged levees (§1) reads the effective area factor of the neighbouring cell across a band boundary at its value in the current step | Runs that combine levees with a channel width, a section shape or porosity changed by building collapse, run with MPI on 2 or more processes. Before, levee edges at a band boundary read stale values and the results did not match the serial run (with 2 and 4 processes in test/bankhalo, water levels differed by up to 1×10⁻⁴ m and velocities by up to 0.058 m/s). Serial results do not change | | §128 |
 | 2026-11-04 | In cells with a section shape σ, the water exchanged with processes outside the shallow-water flow (infiltration and seepage of groundwater, the conduit layer, pore water of landform change, melt water of snow and glaciers, etc.) is handled as volume (§3) | Runs that combine a section shape with groundwater, the conduit layer, landform change, snowmelt and the like. Before, seepage and melt raised the surface volume by only $`\sigma(h)`$ times the water and the rest was lost, and infiltration handed the ground $`1/(m+1)`$ of the volume removed (while the depth was below D) | | §26.2 |
 | 2026-11-03 | In channel-width cells, water moved from the subsurface to the surface is converted to depth on the plane of the channel (1/wfrac times; [subgrid channel width in the chapter](channel.md#subgrid-channel-width)) | Runs that combine a channel width with groundwater, the fresh/salt two-layer model, landform change or the conduit layer. Before, the volume released to the surface shrank to wfrac times and the rest was lost, and the concentration of spring water looked 1/wfrac times higher (in the closed valley of test/gwwidth, the total water after the rain went from 50.8 mm to 22.1 mm in 6 hours) | | §26.1 |
+| 2026-10-22 | The faces between channel-width cells and the sea cells of the sea mask (fn_sw) get the same conveyance cap as channel–channel edges (treated as a channel of the same width continuing into the sea; §2) | Runs in which a channel with a width flows into the sea of the sea mask. Before, the river-mouth face flowed with the cell width and drained a narrow channel slightly faster (in a trial with a channel 3 m wide flowing into a sea at tide level 0 on a grid with Δx = 10 m, the domain storage (S in `Log.txt`) after 5 minutes was 0.002614 m; now 0.002636 m, closer to the 0.002792 m of the same channel flowing to an open edge boundary. The difference is small because the drainage is set by the conveyance of the upstream channel–channel edges) | | §18 |
 | 2026-10-13 | The default of the levee height datum `f_bank_datum` from 0 (bed) to 1 (ground of the landside cell) (§1) | Runs that give levees (`fn_bank`, `bank0`) without writing `f_bank_datum`. Before, the crest was bed + height, so a levee as high as the channel incision had its crest at the landside ground, and the whole length overflowed once the water level passed the ground (incision 3 m and levee 3 m in examples/levee_breach) | `f_bank_datum = 0` | §17 |
 | 2026-10-04 | Levees are walls only on edges whose crest is above the ground on both sides (lower edges are solved by the shallow-water equations as a step of the ground), and the overflow discharge of deeply submerged levees is capped so that one step closes at most half the level difference between the two sides (§1) | Runs with levees that have edges whose crest is at or below the ground (zero-height levees, crests given as absolute elevations, aggregation by the mean or minimum of the ground), and runs in which levees are deeply submerged. Before, the weir formula, which has no inertia, reversed the flow direction every other step in deep water (in a trial run of Chichibu, the level of a channel cell by a levee sunk in the pond at the outlet moved by 9.16 m per step on average; now 0.0015 m), and zero-height levees could diverge within an hour | | §68.25, §68.29 |
 | 2026-10-04 | When channel-width cells touch a free-outflow or long-wave-radiation edge, the open boundary faces are treated as the same channel continuing outward, and the total outflow matches the channel width. The outlet flux of the end cell is set by the velocity of the upstream channel and the channel direction (§2) | Runs in which a channel whose width (`fn_width`) is narrower than the face length ends at a free-outflow or long-wave-radiation edge. Before, the boundary faces passed the discharge of the natural width (in an axis-aligned channel 4 m wide in test/bendloss, the depths of the last 3 cells were 3.05 / 3.14 / 0.36 m; now the Manning uniform-flow depth of the interior, 2.380 m), and a diagonal channel ending diagonally at an edge diverged in 1.6 s | | §68.26, §68.28, §68.30 |
@@ -430,4 +465,6 @@ The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
-[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (tables of Manning's n)
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (tables of Manning's n; critical flow and broad-crested weirs)
+[^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
+[^sayama12]: Sayama, T., Ozawa, G., Kawakami, T., Nabesaka, S. and Fukami, K. (2012): Rainfall–runoff–inundation analysis of the 2010 Pakistan flood in the Kabul River basin. *Hydrological Sciences Journal*, 57, 298–312. doi:10.1080/02626667.2011.644245. (the RRI model: a cell with a channel holds two water levels, the slope and the channel)

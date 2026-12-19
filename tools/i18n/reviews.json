@@ -194,18 +194,18 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "9caabd5ee9027a3f61ce2314c840db901703e7c39e82cba2186bb96d953e9060",
-      "target_sha256": "83f73aca63433846f93d4b2d5e49bf0298b15f0b0611a3060ca731f9f8166802",
-      "reviewer": "Claude (Claude Code session; compared the new figure captions and image lines of the Japanese source and the English mirror)",
+      "source_sha256": "3db94864e5b55ba7d2677d9d32f658d0e0299063f78a393910635b620717dc20",
+      "target_sha256": "985036fc483f3f6bdffab4390ca7863a7c82d26526692ac68068a313c85dda58",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "b36417eca8969dae478087a507094ee708e5c9764bd92cee04aad7fdf9894360",
-      "target_sha256": "263e4881c358019b0b8ecdfeac0142d8a9a90b5f19d8ded0a47974d533d0bc8e",
-      "reviewer": "Claude (Claude Code session; compared the new figure captions and image lines of the Japanese source and the English mirror)",
+      "source_sha256": "b51541c96e92a7b8fc10ba56ec10bad5bd8dcba0b40b71183af67503dbf8e05f",
+      "target_sha256": "4d9e8ef138350cdb72a5d9ea068cfb81651e6e589809bd748648d9f4ca27ba8c",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "bf48cfd91aa8ff1608f182bfb31ee9fc69d570677759656469cd363805175232",
-      "target_sha256": "ec38e7fe5b90744c2eca0add3c9f88fcd372f5bdf18d6c53e2ae33af5f40322e",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "35520ceb4ee8667dce4cfc85df9d7b5ea0231d1c6978fc08c2821cf7499140ae",
+      "target_sha256": "a37ebc2f1dee9911109841a04d5223eb16b93c385e66d5ccc651c92291035102",
+      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
