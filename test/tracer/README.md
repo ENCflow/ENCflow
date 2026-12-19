@@ -252,8 +252,9 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 ```
 
 `Run_MPI.sh N` は、`param.txt` だけを N ランクで回し、`Log.txt`・`wq.csv` を同じ逐次の reference と同じ条件(ULP = 0、
-全列)で比べます。`Check_tracer.py` は呼びません。このケースは毎 push の CI(`ci.yml`)にも夜間の CI(`nightly.yml`)にも
-入っていません。reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+全列)で比べます。`Check_tracer.py` は呼びません。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
 
 | ファイル | 内容 |
 |---|---|

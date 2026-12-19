@@ -226,8 +226,9 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 合否は `test_gtif_reader` が判定し、`Run.sh` の終了コードになります(reference との比較はしません)。ビルドは
 `../../make.inc` の設定(コンパイラ・`PREC`)に従い、src の `libencflow.a` をリンクします(なければ src を先にビルドする)。
-CI では回しません。資産と期待値はリポジトリにあるので、`make_testdata.sh` は組み合わせを増やすときだけ使います
-(gdal_translate と python3 + tifffile が要り、data_gtif/ と expected/ を作り直す)。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します。
+資産と期待値はリポジトリにあるので、`make_testdata.sh` は組み合わせを増やすときだけ使います(gdal_translate と
+python3 + tifffile が要り、data_gtif/ と expected/ を作り直す)。
 
 | ファイル | 内容 |
 |---|---|

@@ -287,8 +287,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 There is no comparison with a reference. `Check_fluxline.py` judges pass or fail, which becomes the exit code of
 `Run.sh`. `Run.sh` also copies the results to `result_stair_serial/` and `result_xy_serial/`. `Run_MPI.sh N` makes the
 same judgement on N ranks and compares the transect CSVs (`fluxes/flux*.csv`) and the final maps of depth and speed
-(`H9998.bil`, `V9998.bil`) byte by byte with the serial copies (every transect crosses rank boundaries). It is not run in
-CI.
+(`H9998.bil`, `V9998.bil`) byte by byte with the serial copies (every transect crosses rank boundaries).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

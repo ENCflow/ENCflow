@@ -1,9 +1,10 @@
 # ENCflow Nightly: フル回帰+MPI np=1,2,4+debug(-fcheck=all)+BMI 適合性+毎 push から移した実行時間の長い検定
-#                  +別の版の gfortran+OPT = fast のビルド
-#   毎 push の CI(ci.yml: 42 ケース×逐次、うち 41 ケース×np=2)を補う夜間の全数検査。
+#                  +別の版の gfortran+OPT = fast のビルド+ほかのジョブが回さない残りの検証ケース
+#   毎 push の CI(ci.yml: 42 ケース×逐次、うち 41 ケース×np=2)を補う夜間の全数検査。ci.yml とこのワークフローで、
+#   Run.sh を持つ検証ケースのすべてを回す(tools/consistency/check.py の cicases が調べる。developer.md §10)。
 #   reference との照合は、どのジョブも完全一致(許容なし・全列)。reference は既定のビルド(make.inc の OPT = strict)の
 #   逐次の結果で、MPI・debug・別の版の gfortran の結果も、同じ reference と比べる(developer.md §9・§169)。
-#   8 種類のジョブ(full-mpi は np ごと、debug-fcheck はケースの組ごとに分かれ、全部で 12 ジョブ):
+#   10 種類のジョブ(full-mpi は np ごと、debug-fcheck と rest-serial はケースの組ごとに分かれ、全部で 16 ジョブ):
 #     full-serial : 既定のビルドの逐次で reference 全 27 ケース(chichibu・chichibu_cond・paddy 含む)
 #                   +トップレベル make(utils の追随漏れ検出。developer.md §10)
 #     full-mpi    : 既定のビルドの MPI np=1,2,4 を、逐次の reference と照合
@@ -25,6 +26,13 @@
 #     verify-mpi  : そのうち 6 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
 #                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris を足したもの)を release MPI np=2 で
 #                   (ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
+#     rest-ref    : ほかのジョブが回さない、reference を持つ 20 ケース(REST_REF_CASES)を、既定のビルドの逐次で回して
+#                   reference と照合し、続けて MPI np=2 でも照合する(2026-12-19。developer.md §10)
+#     rest-serial : ほかのジョブが回さない検定型の 51 ケース(REST_CASES_1〜3。実行時間がそろうように
+#                   3 つの組に分ける)を、既定のビルドの逐次で回す。Run.sh の終了コードで判定(2026-12-19。
+#                   developer.md §10)
+#                   rest-ref と rest-serial のジョブにだけ numpy を入れる(判定のスクリプトに numpy を使うケースが
+#                   ある)。1 つのケースが落ちても残りのケースを回し、最後に落ちたケースを並べて不合格にする
 #   VERIFY_CASES の 8 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
@@ -87,6 +95,15 @@ env:
   # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
   # ここにも足す)
   FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy
+  # ほかのジョブが回さない残りのケース(2026-12-19。developer.md §10)。Run.sh を持つケースがどれもいずれかのジョブで
+  # 回ることは tools/consistency/check.py の cicases が調べる(新しいケースは、ほかの一覧に入れないならここに足す)。
+  # REST_REF_CASES は reference を持つケースで、逐次と MPI np=2 で照合する。REST_CASES_<n> は検定型のケースで、
+  # 実行時間がそろうように組に分けた(1 は 1 つで長い wave_shore だけ)。これらのジョブは numpy を入れる
+  # ので、判定のスクリプトが numpy を読んでよい(tools/consistency/check.py の imports)
+  REST_REF_CASES: chichibu_icmap culvert dissol evapdry gwsect gwwidth nhbore nhbottom nhbreak nhcurrent nhshelf nhsolitary nhwave nhwave_nh splashsat splashstrata taupart tracer wqbound wqstruct
+  REST_CASES_1: wave_shore
+  REST_CASES_2: avalanche bedfines creep dbrock debris diffusion fluvial fluxline gvsed hillsoil lava nest_identity repose rockfall sedfeed splashslide steepwave sublattice suspend uniflow wash wetbank
+  REST_CASES_3: bankface bedmix bedslide bendloss bendsed berode curvature dbmix dbonset dbslope fixation glacier gtif gvchange gwdefault icevap inflowadv nest_twin rockinc sedinflow slide slopefric splashlc stencil9 swi volcano wave_river wetlw
 
 jobs:
   full-serial:
@@ -197,6 +214,97 @@ jobs:
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done
+
+  rest-ref:
+    name: remaining reference cases (serial and MPI np=2, release)
+    if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
+    # reference を作った環境(Ubuntu 24.04。glibc 2.39)に合わせて固定。既定のビルドの結果は gfortran の版には
+    # 依らないが、数学ライブラリには依る。ubuntu-26.04 の glibc 2.43 は erfc の最終ビットが違い、vzcol・vzzone が
+    # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
+    # vzcol の不一致の記録は §10)
+    runs-on: ubuntu-24.04
+    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。制限は仮の値で、ランナーの時間を最初の
+    # 実行で測って決め直す(developer.md §10)
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gfortran make openmpi-bin libopenmpi-dev python3-venv
+      # 判定のスクリプトに numpy を使うケースがある(このジョブと rest-serial だけが入れる。developer.md §10)
+      - name: Install numpy
+        run: |
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install 'numpy>=2'
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: make -C src install
+      # 入力を生成するケース(Makefile に inputs のあるもの)は先に作る。1 つのケースが落ちても残りを回す
+      - name: Regression tests (serial)
+        run: |
+          fail=""
+          for c in $REST_REF_CASES; do
+            echo "===== test/$c ====="
+            if grep -q '^inputs:' "test/$c/Makefile" 2>/dev/null; then
+              make -s -C "test/$c" inputs || { fail="$fail $c"; continue; }
+            fi
+            (cd "test/$c" && ./Run.sh) || fail="$fail $c"
+          done
+          if [ -n "$fail" ]; then echo "FAILED:$fail" >&2; exit 1; fi
+      # 逐次が落ちても MPI を回す。Run_MPI.sh は、逐次の結果(Run.sh が残す *_serial)とのバイト比較もする
+      - name: Build (MPI)
+        if: ${{ !cancelled() }}
+        run: make -C src MODE=mpi install
+      - name: Regression tests (np=2)
+        if: ${{ !cancelled() }}
+        run: |
+          export OMP_NUM_THREADS=1
+          export OMPI_MCA_rmaps_base_oversubscribe=1
+          fail=""
+          for c in $REST_REF_CASES; do
+            echo "===== test/$c (np=2) ====="
+            (cd "test/$c" && ./Run_MPI.sh 2) || fail="$fail $c"
+          done
+          if [ -n "$fail" ]; then echo "FAILED:$fail" >&2; exit 1; fi
+
+  rest-serial:
+    name: remaining verification cases (serial, release, part ${{ matrix.part }})
+    if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
+    # 検定型のケース(reference を持たない)だけなので、照合する reference はない。ほかのジョブと同じ環境で回す
+    runs-on: ubuntu-24.04
+    # ケースの README の実行時間(多くは手元の 1 スレッドの CPU 時間)の合計は、組 1 が約 140 分、組 2・3 が約 90 分。
+    # 制限は仮の値で、ランナーの時間を最初の実行で測って決め直す(developer.md §10)
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gfortran make python3-venv
+      # 判定のスクリプトに numpy を使うケースがある(このジョブと rest-ref だけが入れる。developer.md §10)
+      - name: Install numpy
+        run: |
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install 'numpy>=2'
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: make -C src install
+      # この組の一覧 REST_CASES_<part> を回す。入力を生成するケースは先に作り、1 つのケースが落ちても残りを回す
+      - name: Verification tests (serial, part ${{ matrix.part }})
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          cases=$(printenv "REST_CASES_$PART") || { echo "no case list REST_CASES_$PART" >&2; exit 1; }
+          fail=""
+          for c in $cases; do
+            echo "===== test/$c ====="
+            if grep -q '^inputs:' "test/$c/Makefile" 2>/dev/null; then
+              make -s -C "test/$c" inputs || { fail="$fail $c"; continue; }
+            fi
+            (cd "test/$c" && ./Run.sh) || fail="$fail $c"
+          done
+          if [ -n "$fail" ]; then echo "FAILED:$fail" >&2; exit 1; fi
 
   debug-fcheck:
     name: debug -fcheck=all (${{ matrix.part }}; serial and np=2 vs references)

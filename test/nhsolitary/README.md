@@ -339,7 +339,8 @@ python3 Solitary.py # result・result_h・result_a の速さ・高さ・波形�
                     # 時間中心は、param.txt の &list_enc に f_time_center = 1 を足して回す
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI では回しません。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 `Fig.py` は `Run.sh` の結果だけを読み、`Solitary.py` の `load`・`analyze` を使います。
 
 | ファイル | 内容 |

@@ -269,8 +269,7 @@ values and tolerances (log axis; items with a value of 0 sit at the left edge).
 - There is only one straight channel; $`L_{ch}`$ of diagonal or bending channels is not exercised.
 - The evapotranspiration uses a constant PET and no soil-dryness reduction (`evap_hglim`).
 - `Run_MPI.sh` runs only configuration 1 (regression and criteria 1, 2, 4, 5). The MPI agreement of configurations 2–4
-  is not checked automatically (compare the Log.txt of an MPI run directly with the serial result). This case does not
-  run in CI.
+  is not checked automatically (compare the Log.txt of an MPI run directly with the serial result).
 
 ## How to run
 
@@ -283,6 +282,7 @@ python3 Fig.py    # figures (figs/); python3 Fig.py en for the English figures (
 
 `Run.sh` runs configuration 1 and compares it with the reference (regression), then runs configurations 2–4 and judges
 criteria 1–7 with `Check_gwwidth.py`. It stops at the first failure.
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Content |
 |---|---|

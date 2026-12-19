@@ -467,6 +467,77 @@ class ImportsTest(unittest.TestCase):
         self.assertEqual(check.strip_shell_comment("echo $# x"), "echo $# x")
         self.assertEqual(check.strip_shell_comment("# x.py"), "")
 
+    def test_rest_lists_may_import_numpy(self):
+        root = imports_repo({".github/workflows/nightly.yml": rest_nightly("  REST_CASES_1: e\n"),
+                             "test/e/Run.sh": "python3 Check_e.py\n",
+                             "test/e/Check_e.py": "import numpy as np\nimport json\n"})
+        errors, notes = check.check_imports(root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("run by 5 CI/nightly case(s)" in n for n in notes))
+        write(root, "test/e/Check_e.py", "import numpy\nimport scipy\n")
+        errors, _ = check.check_imports(root)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("test/e/Check_e.py:2: imports scipy, which is neither in the Python "
+                                             "standard library nor installed by the jobs of the remaining cases"))
+
+    def test_numpy_is_not_allowed_when_the_case_is_also_in_another_list(self):
+        root = imports_repo({".github/workflows/nightly.yml": rest_nightly("  REST_REF_CASES: b\n"),
+                             "test/b/Check_b.py": "import numpy\n"})
+        errors, _ = check.check_imports(root)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("test/b/Check_b.py:1: imports numpy, which is not in the Python"))
+
+    def test_module_shared_with_a_strict_case_is_checked_strictly(self):
+        # 0rest(残りの一覧だけ)が先に読む共有のモジュールを、numpy を許さない a も読む → 厳しい方で調べ直す
+        root = imports_repo({".github/workflows/nightly.yml": rest_nightly("  REST_CASES_2: 0rest\n"),
+                             "test/0rest/Run.sh": "python3 ../Scripts/common.py\n",
+                             "test/Scripts/common.py": "import numpy\n"})
+        errors, _ = check.check_imports(root)
+        self.assertEqual(errors, ["test/Scripts/common.py:1: imports numpy, which is not in the Python standard "
+                                  "library (the CI and nightly runners have no numpy etc.; developer.md §10)"])
+
+
+def rest_nightly(lines: str) -> str:
+    """NIGHTLY_YML の env に残りのケースの一覧の行を足したもの"""
+    return NIGHTLY_YML.replace("  VERIFY_MPI_CASES: d\n", "  VERIFY_MPI_CASES: d\n" + lines)
+
+
+class CicasesTest(unittest.TestCase):
+    def test_clean_and_case_without_run_script(self):
+        root = imports_repo()
+        (root / "test" / "manual").mkdir()          # Run.sh のないディレクトリは調べない
+        write(root, "test/Scripts/Run_case.sh", "echo\n")
+        errors, notes = check.check_cicases(root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("4 case(s) with Run.sh; 4 in the case lists (0 in REST lists)" in n for n in notes))
+
+    def test_case_no_job_runs(self):
+        errors, _ = check.check_cicases(imports_repo({"test/e/Run.sh": "echo e\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("test/e/: has Run.sh but no CI job runs it"))
+
+    def test_workflow_step_and_rest_list_cover_cases(self):
+        root = imports_repo({"test/e/Run.sh": "echo e\n", "test/f/Run.sh": "echo f\n",
+                             ".github/workflows/nightly.yml": rest_nightly("  REST_CASES_1: f\n") +
+                             "  bmi:\n    steps:\n      - run: |\n          cd test/e\n          ./Run.sh\n"})
+        errors, notes = check.check_cicases(root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("(1 in REST lists), 1 run only by workflow steps" in n for n in notes))
+
+    def test_rest_case_in_another_list_or_twice(self):
+        root = imports_repo({".github/workflows/nightly.yml": rest_nightly("  REST_REF_CASES: c\n"
+                                                                            "  REST_CASES_1: e\n  REST_CASES_2: e\n"),
+                             "test/e/Run.sh": "echo e\n"})
+        errors, _ = check.check_cicases(root)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(any(e.startswith("test/c/: listed in REF_CASES, REST_REF_CASES;") for e in errors))
+        self.assertTrue(any(e.startswith("test/e/: listed in REST_CASES_1, REST_CASES_2;") for e in errors))
+
+    def test_no_lists(self):
+        root = imports_repo({".github/workflows/ci.yml": "jobs: {}\n", ".github/workflows/nightly.yml": "env: {}\n"})
+        errors, _ = check.check_cicases(root)
+        self.assertEqual(errors, [f"no case lists found in {check.CI_WORKFLOW} / {check.NIGHTLY_WORKFLOW}"])
+
 
 def comparison_page(lang, row1=None, row2=None):
     """比較ページ: 提供形態の表(5 列)の行が 5 行目、プロセスカバレッジの表(4 列)の行が 11 行目"""

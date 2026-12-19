@@ -224,7 +224,6 @@ Item 1: Log.txt and evap.csv of configuration a are byte-identical to the refere
 - The storage during the rain is not judged (the agreement of configuration c with $`P_{held} - Et`$ is not part of the pass
   criteria either).
 - Configurations b and c are not compared with a reference. `Run_MPI.sh` runs only configuration a.
-- This check is not run in CI (ci.yml, nightly.yml).
 
 ## How to run
 
@@ -239,6 +238,7 @@ Log.txt and evap.csv of configuration a are compared with the reference. `Run.sh
 `Run_MPI.sh N` runs only configuration a with N ranks (default 2), compares Log.txt and evap.csv with the serial reference
 under the same conditions (ULP = 0) and judges items 2–4. Fig.py reads the results of `Run.sh` and computes the analytical
 solution and the deviation with the functions of `Check_evapdry.py`.
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Contents |
 |---|---|

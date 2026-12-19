@@ -324,7 +324,7 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   (ENCflow's adaptation) matches the sources, are not tested (selb1 and selc3 only test the two limits of the criterion).
 - The counting of the exchange in cells with building porosity $`g_v < 1`$ (developer.md §139.9) is not in this test. The flow
   composition is kept only in the saves; there is no map output.
-- MPI has only np = 2 in Run_MPI.sh. The case is not run in CI.
+- MPI has only np = 2 in Run_MPI.sh.
 
 ## How to run
 
@@ -334,6 +334,8 @@ make
 ./Run_MPI.sh 2      # MPI (np = 2); checks + restart cmp + byte comparison with the serial saves (when Run.sh ran first)
 python3 Fig.py      # figures (English figures: python3 Fig.py en)
 ```
+
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

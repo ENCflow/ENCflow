@@ -276,7 +276,7 @@ rt2 の最終の保存(state.dat・geomorph_bedmix.dat・swflow_enc.dat)が w3 �
 - `f_dbsel` の検定は、理想化した粒径(1 m の巨礫、1 mm 以下の砂)と、最大の粒径より薄い 4 mm の交換層で見ます。結果の $`L_a`$ と
   `db_seltan` への依存、掃流の型の判定(ENCflow の当てはめ)が原典に合うかは検定していません(selb1・selc3 は判定の両極限だけ)。
 - 建物の空隙率 $`g_v < 1`$ のセルの交換の数え方(developer.md §139.9)は、この検定にありません。流れの組成は保存にだけあり、分布出力はありません。
-- MPI は Run_MPI.sh の np = 2 だけを用意します。CI では回していません。
+- MPI は Run_MPI.sh の np = 2 だけを用意します。
 
 ## 実行
 
@@ -286,6 +286,8 @@ make
 ./Run_MPI.sh 2      # MPI(np = 2)。判定 + 再開の cmp + 逐次の保存とのバイト比較(Run.sh を先に回したとき)
 python3 Fig.py      # 図(英語の図は python3 Fig.py en)
 ```
+
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

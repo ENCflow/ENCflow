@@ -399,8 +399,9 @@ python3 Solitary.py # table of speed, height and profile for result, result_h an
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
-CLAUDE.md). This case is not run in CI. `Fig.py` reads only the results of `Run.sh`, and uses `load` and `analyze` of
-`Solitary.py`.
+CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+`Fig.py` reads only the results of `Run.sh`, and uses `load` and `analyze` of `Solitary.py`.
 
 | File | Contents |
 |---|---|

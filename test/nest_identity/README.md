@@ -251,7 +251,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 reference とは比べません。合否は Run.sh(本体は `Run_nest.sh`)の nestcheck の終了コード、`cmp`、Log.txt の行の
 照合が判定します。`./Run_MPI.sh N` は、同じ構成と同じ判定を N ランクで行います(単独ランも同じ N ランクで回し、
-逐次の結果とは比べません)。毎 push の CI(ci.yml)と夜間の CI(nightly.yml)では回しません。
+逐次の結果とは比べません)。夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

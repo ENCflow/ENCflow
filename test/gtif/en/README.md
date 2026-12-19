@@ -254,9 +254,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py 
 
 `test_gtif_reader` judges pass or fail, which becomes the exit code of `Run.sh` (no comparison with a reference).
 The build follows `../../make.inc` (compiler, `PREC`) and links `libencflow.a` of src (building src first if it is
-missing). CI does not run it. The assets and expected values are in the repository, so `make_testdata.sh` is used
-only to add combinations (it needs gdal_translate and python3 + tifffile, and recreates data_gtif/ and
-expected/).
+missing).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh`.
+The assets and expected values are in the repository, so `make_testdata.sh` is used only to add combinations (it needs
+gdal_translate and python3 + tifffile, and recreates data_gtif/ and expected/).
 
 | File | Content |
 |---|---|

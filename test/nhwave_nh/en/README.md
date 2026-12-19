@@ -251,9 +251,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
-CLAUDE.md). This case is not run in CI. `Fig.py` uses functions of `Fig.py` and `Dispersion.py` in
-[test/nhwave](../../nhwave/en/README.md), and overlays the hydrostatic water level and profile on Figure 2 when
-`../nhwave/result` exists.
+CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+`Fig.py` uses functions of `Fig.py` and `Dispersion.py` in [test/nhwave](../../nhwave/en/README.md), and overlays the
+hydrostatic water level and profile on Figure 2 when `../nhwave/result` exists.
 
 | File | Contents |
 |---|---|

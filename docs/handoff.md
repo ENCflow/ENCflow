@@ -34,7 +34,8 @@
   逐次↔MPI のビルド間も一致するので、どちらも reference と完全一致で照合する。§9・§169。
   それまでは -Ofast が既定で、厳密なビット検証は -O2 厳密数学で行っていた。§28.3・§63.6)。
   毎 push の CI(ci.yml)と夜間の Nightly(nightly.yml。逐次・np=1,2,4・-Og -fcheck=all の
-  逐次と np=2・BMI・gfortran 14・OPT = fast)が回る(§10)。
+  逐次と np=2・BMI・gfortran 14・OPT = fast・ほかのジョブが回さない残りの検証ケース)が回り、
+  `Run.sh` を持つ検証ケースはどれもいずれかのジョブで回る(§10)。
 - 動的状態化: s%z(計算標高。g%z = 入力地形。帯で持つ §81)に加え、
   空隙率 s%gv / 有効慣性係数 s%lm(§63.1。変更は m_state_set_gv 経由で
   体積保存)。

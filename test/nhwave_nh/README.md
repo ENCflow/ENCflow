@@ -221,7 +221,8 @@ make
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI では回しません。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 `Fig.py` は [test/nhwave](../nhwave/README.md) の `Fig.py`・`Dispersion.py` の関数を使い、`../nhwave/result` があれば
 静水圧の水位と分布を図 2 に重ねます。
 

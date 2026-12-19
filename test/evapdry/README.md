@@ -200,7 +200,6 @@ S_{\mathrm{surf}}(T_1) = 0
 - 時間刻みは 10 s だけです。時間刻みによらないことは式の上の性質で、別の刻みでは回していません。
 - 雨の間の貯留は判定しません(構成 c の $`P_{held} - Et`$ との一致も判定に入らない)。
 - 構成 b・c は reference と比べません。`Run_MPI.sh` は構成 a だけを回します。
-- この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
@@ -214,6 +213,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 reference と比べるのは構成 a の Log.txt・evap.csv です。合否は `Run.sh` が項目 1〜4 で判定します。`Run_MPI.sh N` は
 構成 a だけを N ランク(既定 2)で回し、Log.txt・evap.csv を逐次の reference と同じ条件(ULP = 0)で比べて、項目 2〜4 を
 判定します。Fig.py は `Run.sh` の結果を読み、解析解とずれは `Check_evapdry.py` の関数で計算します。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 
 | ファイル | 内容 |
 |---|---|

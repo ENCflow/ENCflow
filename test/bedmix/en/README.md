@@ -287,8 +287,7 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
 - On the mesa and the beach, where the composition goes is checked only by the coarse fraction of the talus (9b) and the
   debris ratios (9d).
 
-- For MPI only np = 2 is provided in Run_MPI.sh (np = 1, 3 and 4 are computations not in Run.sh; see "MPI" above). The
-  case is not run in CI.
+- For MPI only np = 2 is provided in Run_MPI.sh (np = 1, 3 and 4 are computations not in Run.sh; see "MPI" above).
 
 ## How to run
 
@@ -300,6 +299,7 @@ python3 Fig.py      # figures (English figures: python3 Fig.py en)
 ```
 
 Run_MPI.sh also compares all configurations byte by byte when Run.sh has run first and made save_*_serial.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

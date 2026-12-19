@@ -276,8 +276,7 @@ value 0 sit at the left edge).
 - The conversion on channel-width cells itself (a rectangular channel) is checked by
   [test/gwwidth](../../gwwidth/en/README.md).
 - `Run_MPI.sh` runs only configuration 1 (regression and criteria 1–4). The MPI agreement of configurations 2–6 is not
-  checked automatically (compare the Log.txt of an MPI run directly with the serial result). This case does not run in
-  CI.
+  checked automatically (compare the Log.txt of an MPI run directly with the serial result).
 
 ## How to run
 
@@ -290,6 +289,7 @@ python3 Fig.py    # figures (figs/). python3 Fig.py en draws the English figures
 
 `Run.sh` runs configuration 1 and compares it with the reference (regression), then runs configurations 2–6 and judges
 criteria 1–6 with `Check_gwsect.py`. It stops at the first failure.
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Contents |
 |---|---|

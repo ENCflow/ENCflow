@@ -281,8 +281,8 @@ python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py e
 
 There is no comparison with a reference. The exit codes of nestcheck, `cmp` and the matching of Log.txt rows in Run.sh (the
 body is `Run_nest.sh`) decide pass or fail. `./Run_MPI.sh N` runs the same configurations with the same criteria on N ranks
-(the stand-alone runs also use the same N ranks; it does not compare with the serial results). The test is run neither in
-the per-push CI (ci.yml) nor in the nightly CI (nightly.yml).
+(the stand-alone runs also use the same N ranks; it does not compare with the serial results).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

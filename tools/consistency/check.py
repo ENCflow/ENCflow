@@ -2,8 +2,8 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
-                                     [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
+                                     [usecases] [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
                                      (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
@@ -38,12 +38,21 @@ toc: ユーザーガイド(docs/users_guide.md と英語版)の目次(見出し�
      各章の表、根拠はどの解説ページにもある)。件数は、全パラメータ索引の行の「全 N パラメータ」だけを書く
      (TOC_CHECKED_COUNT。tools/params_index/check.py が索引の行数と照合するので古くならない。§35.1)
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
-  VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
-  `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
+  VERIFY_MPI_CASES・FAST_CASES・REST_REF_CASES・REST_CASES_<n>)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶ
+  スクリプト、`python3 -c` の文字列、`python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの
+  import を調べる。
   1. 読むモジュールは Python の標準ライブラリ(sys.stdlib_module_names)か、同じディレクトリのモジュールに限る
-     (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない
+     (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない。
+     残りのケースの一覧(REST_LIST の形の名前。そのジョブは numpy を入れる)だけにあるケースは、REST_IMPORTS の
+     モジュール(numpy)も読んでよい。ほかの一覧のケースと共有するモジュールは、厳しい方の決まりで調べる
   シェルのコメント行とヒアドキュメントの中に書かれたファイル名は、実行するスクリプトに数えない。
   Python 3.10 より前の Python では調べない(参考として表示し、失敗にはしない)。
+cicases: 検証ケース(test/ の各ディレクトリ。Scripts を除く)のうち Run.sh を持つものが、どれも CI で回ることを調べる
+  (手元で回すだけのケースを置かない規約。developer.md §10)。調べないケースの一覧は置かない。
+  1. Run.sh を持つケースが、ci.yml の `for c in …` の一覧、nightly.yml の一覧(NIGHTLY_LISTS)、ワークフローの
+     `cd test/<ケース>` の手順(BMI のジョブ)のどれかにある
+  2. 残りのケースの一覧(REST_LIST の形の名前)のケースは、ほかの一覧になく、残りの一覧の 1 つに 1 回だけある
+     (残りの一覧は、ほかのジョブが回さないケースを、numpy を入れたジョブで 1 回だけ回すためのもの)
 lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/README.md)の表(英語版も)の「内容」の列が、
   上限 INDEX_LIMITS の字数以下であること(1 文の要約にし、細部は各ケースの README に置く規約。developer.md §35.7)。
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
@@ -191,10 +200,14 @@ TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
-NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES")
+NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES", "REST_REF_CASES", r"REST_CASES_\d+")
+# ほかのジョブが回さない残りのケースの一覧(そのジョブは numpy を入れる。developer.md §10)
+REST_LIST = re.compile(r"REST_(?:REF_CASES|CASES_\d+)")
+REST_IMPORTS = frozenset({"numpy"})   # 残りのケースの判定が読んでよい、標準ライブラリにないモジュール
 RUN_SCRIPTS = ("Run.sh", "Run_MPI.sh")
 CASE_LOOP = re.compile(r"for c in ([^;$\n]+); do")
 ENV_LIST = re.compile(r"^[ \t]+(" + "|".join(NIGHTLY_LISTS) + r"):[ \t]*(.*?)[ \t]*$", re.M)
+WORKFLOW_CD = re.compile(r"\bcd\s+[\"']?test/([\w.-]+)")   # ワークフローの手順がケースへ移る cd(BMI のジョブ)
 PY_REF = re.compile(r"[\w./-]*\.py\b")
 PY_INLINE = re.compile(r"""\bpython3?\s+-c\s+(?:"([^"]*)"|'([^']*)')""")
 HEREDOC = re.compile(r"(?<!<)<<(-?)(?!<)\s*(['\"]?)([A-Za-z_]\w*)\2")
@@ -546,17 +559,30 @@ def check_toc(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
-def ci_cases(root: Path) -> list[str]:
-    """毎 push の CI と夜間で Run.sh・Run_MPI.sh を回すケースの名前(重複なし、名前の順)"""
-    cases: set[str] = set()
+def ci_case_lists(root: Path) -> dict[str, list[str]]:
+    """毎 push の CI と夜間の一覧で Run.sh・Run_MPI.sh を回すケース → 載っている一覧の名前の並び(ci.yml の `for c in …` の
+    一覧は "ci.yml"、nightly.yml の一覧はその名前。同じ一覧に 2 回あれば 2 回並ぶ)"""
+    where: dict[str, list[str]] = {}
     ci, nightly = root / CI_WORKFLOW, root / NIGHTLY_WORKFLOW
     if ci.exists():
         for m in CASE_LOOP.finditer(text(ci)):
-            cases.update(m.group(1).split())
+            for case in m.group(1).split():
+                where.setdefault(case, []).append("ci.yml")
     if nightly.exists():
         for m in ENV_LIST.finditer(text(nightly)):
-            cases.update(m.group(2).split())
-    return sorted(cases)
+            for case in m.group(2).split():
+                where.setdefault(case, []).append(m.group(1))
+    return where
+
+
+def ci_cases(root: Path) -> list[str]:
+    """毎 push の CI と夜間で Run.sh・Run_MPI.sh を回すケースの名前(重複なし、名前の順)"""
+    return sorted(ci_case_lists(root))
+
+
+def rest_only(lists: list[str]) -> bool:
+    """残りのケースの一覧(numpy を入れるジョブが回す)だけに載っている"""
+    return bool(lists) and all(REST_LIST.fullmatch(name) for name in lists)
 
 
 def strip_shell_comment(line: str) -> str:
@@ -650,25 +676,29 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
     if stdlib is None:
         notes.append("skipped: Python 3.10 or later is needed (sys.stdlib_module_names)")
         return errors, notes
-    cases = ci_cases(root)
+    lists = ci_case_lists(root)
+    cases = sorted(lists)
     if not cases:
         errors.append(f"no case lists found in {CI_WORKFLOW} / {NIGHTLY_WORKFLOW}")
         return errors, notes
-    queue: list[tuple[str, str, Path]] = []    # (表示名, ソース, 同じディレクトリのモジュールを探す場所)
-    seen: set[Path] = set()
+    # (表示名, ソース, 同じディレクトリのモジュールを探す場所, 標準ライブラリのほかに読んでよいモジュール)
+    queue: list[tuple[str, str, Path, frozenset]] = []
+    seen: dict[Path, frozenset] = {}    # 調べたファイル → そのとき読んでよいとしたモジュール
 
-    def add_file(path: Path):
+    def add_file(path: Path, allowed: frozenset):
         path = path.resolve()
-        if path in seen or not path.is_file():
-            return
-        seen.add(path)
-        queue.append((str(path.relative_to(root.resolve())), text(path), path.parent))
+        if not path.is_file() or (path in seen and seen[path] <= allowed):
+            return                      # 同じか厳しい決まりで調べた(numpy を許さないケースと共有するものは調べ直す)
+        allowed = seen[path] & allowed if path in seen else allowed
+        seen[path] = allowed
+        queue.append((str(path.relative_to(root.resolve())), text(path), path.parent, allowed))
 
     for case in cases:
         cdir = root / TEST_DIR / case
         if not cdir.is_dir():
             errors.append(f"test/{case}/: listed in the CI or nightly case lists but does not exist")
             continue
+        allowed = REST_IMPORTS if rest_only(lists[case]) else frozenset()
         for script in RUN_SCRIPTS:
             sh = cdir / script
             if not sh.is_file():
@@ -676,13 +706,13 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
             refs, inline = shell_python(sh)
             for ref in refs:
                 if "/" in ref and not ref.startswith(("sdir/", "/")):
-                    add_file(cdir / ref)
-                add_file(cdir / Path(ref).name)
+                    add_file(cdir / ref, allowed)
+                add_file(cdir / Path(ref).name, allowed)
             for no, kind, source in inline:
-                queue.append((f"test/{case}/{script}:{no} ({kind})", source, cdir))
+                queue.append((f"test/{case}/{script}:{no} ({kind})", source, cdir, allowed))
     checked = 0
     while queue:
-        label, source, base = queue.pop(0)
+        label, source, base, allowed = queue.pop(0)
         checked += 1
         try:
             tree = ast.parse(source)
@@ -690,16 +720,48 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{label}: cannot parse as Python ({e.msg}, line {e.lineno})")
             continue
         for no, name in python_imports(tree):
-            if name in stdlib:
+            if name in stdlib or name in allowed:
                 continue
             mod = local_module(base, name)
             if mod is not None:
-                add_file(mod)
+                add_file(mod, allowed)
                 continue
             where = f"{label}:{no}" if label.endswith(".py") else f"{label}, line {no}"
-            errors.append(f"{where}: imports {name}, which is not in the Python standard library "
-                          f"(the CI and nightly runners have no numpy etc.; developer.md §10)")
+            if allowed:
+                errors.append(f"{where}: imports {name}, which is neither in the Python standard library nor installed "
+                              f"by the jobs of the remaining cases ({', '.join(sorted(allowed))} only; developer.md §10)")
+            else:
+                errors.append(f"{where}: imports {name}, which is not in the Python standard library "
+                              f"(the CI and nightly runners have no numpy etc.; developer.md §10)")
     notes.append(f"info: {checked} Python source(s) run by {len(cases)} CI/nightly case(s) checked")
+    return errors, notes
+
+
+def check_cicases(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    lists = ci_case_lists(root)
+    if not lists:
+        errors.append(f"no case lists found in {CI_WORKFLOW} / {NIGHTLY_WORKFLOW}")
+        return errors, notes
+    stepped: set[str] = set()           # ワークフローの手順が cd test/<ケース> で回すケース(BMI のジョブ)
+    wdir = (root / CI_WORKFLOW).parent
+    for wf in sorted(wdir.glob("*.yml")) if wdir.is_dir() else []:
+        stepped.update(WORKFLOW_CD.findall(text(wf)))
+    tdir = root / TEST_DIR
+    cases = sorted(d.name for d in tdir.iterdir()
+                   if d.is_dir() and d.name not in EXCLUDE_TEST_DIRS and not d.name.startswith((".", "_"))
+                   and (d / "Run.sh").is_file()) if tdir.is_dir() else []
+    for case in cases:
+        if case not in lists and case not in stepped:
+            errors.append(f"test/{case}/: has Run.sh but no CI job runs it; add it to a case list of {CI_WORKFLOW} "
+                          f"or {NIGHTLY_WORKFLOW} (a case no other job runs goes to a REST list; developer.md §10)")
+    for case, names in sorted(lists.items()):
+        if any(REST_LIST.fullmatch(name) for name in names) and len(names) > 1:
+            errors.append(f"test/{case}/: listed in {', '.join(names)}; a case of a REST list is in no other list "
+                          f"and only once (the REST jobs run the cases no other job runs; developer.md §10)")
+    rest = sum(1 for names in lists.values() if rest_only(names))
+    notes.append(f"info: {len(cases)} case(s) with Run.sh; {len(lists)} in the case lists ({rest} in REST lists), "
+                 f"{len(stepped - set(lists))} run only by workflow steps (cd test/<case>)")
     return errors, notes
 
 
@@ -2255,15 +2317,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
-                    choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
-                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"],
+                    choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
+                             "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                         "math", "dates", "deps", "omp", "pagetoc", "anchors"]
+    what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases", "emphasis",
+                         "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
-                     ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
+                     ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
+                     ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors)):

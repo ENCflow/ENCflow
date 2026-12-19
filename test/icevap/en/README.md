@@ -260,7 +260,6 @@ part of the pass criteria.
   free capacity) and the combination with snow are not included. Configuration f has no evapotranspiration, so the free
   capacity of the canopy does not recover.
 - The save-and-restore round trip of the initial loss (`intercept_initloss.dat`) is not checked here.
-- This check is not run in CI (ci.yml, nightly.yml).
 
 ## How to run
 
@@ -276,6 +275,7 @@ with N ranks, applies the same judgement and also compares with the serial save 
 in the default build a difference fails the run; in a `make OPT=fast` build it only warns, since optimization can cause
 it; developer.md §172.2). `Run_MPI.sh` overwrites
 `save_<config>/` and `result_<config>/`. Fig.py reads `Screen.log` and the results of `Run.sh`.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

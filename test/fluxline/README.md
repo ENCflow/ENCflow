@@ -259,7 +259,8 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 reference との比較はしません。合否は `Check_fluxline.py` が判定し、`Run.sh` の終了コードになります。`Run.sh` は結果を
 `result_stair_serial/`・`result_xy_serial/` にも複写します。`Run_MPI.sh N` は同じ判定を N ランクで回し、
 測線の CSV(`fluxes/flux*.csv`)と最終の水深・流速の大きさの分布(`H9998.bil`・`V9998.bil`)を、逐次の複写と
-バイトで比べます(どの測線もランク境界をまたぐ)。CI では回しません。
+バイトで比べます(どの測線もランク境界をまたぐ)。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

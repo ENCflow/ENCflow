@@ -304,7 +304,8 @@ python3 Fig.py      # draws Figures 1–3 into figs/ (python3 Fig.py en draws th
 
 `Check_suspend.py` gives the verdict (there is no comparison with a reference). `Run.sh` writes configurations 1 and
 2 both to `save/` and copies configuration 1 to `save_serial/`. `Run_MPI.sh` overwrites `save/` with the MPI result of
-configuration 1, so run `Fig.py` right after `Run.sh`. This case does not run in CI.
+configuration 1, so run `Fig.py` right after `Run.sh`.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|
