@@ -185,15 +185,15 @@ module list_enc
     integer :: nh_margin = 0                  ! 種のまわりの縁の幅(セル数。0: 2H/Δx から自動)
     real :: nh_amin = 1.0e-5                  ! 検出の下限 |βDa*| (m/s²)。未満は種にしない(丸め誤差の前駆波を除く)
     real :: nh_arel = 1.0e-3                  ! 検出の相対下限: |βDa*| がそのステップの領域最大の nh_arel 倍未満なら種にしない
-    integer :: f_nh_breaking = 0              ! 砕波スイッチ (0: なし, 1: 水面上昇速度 ∂η/∂t > α√(gh) のセルを静水圧に)
-    real :: nh_break_alpha = 0.6              ! 砕波開始の閾値 α(SWASH の既定 0.6)
-    real :: nh_break_beta = 0.3               ! 砕波セルに接するセルの閾値 β(前線の伝播。SWASH の既定 0.3)
+    integer :: f_nh_breaking = 0              ! 砕波スイッチ (0: なし, 1: 砕波と判定したセルとその縁を静水圧に。判定量は nh_break_type)
+    real :: nh_break_alpha = 0.6              ! 砕波開始の閾値 α(判定 1。SWASH の既定 0.6)
+    real :: nh_break_beta = 0.3               ! 砕波セルに接するセルの閾値 β(判定 1。前線の伝播。SWASH の既定 0.3)
     integer :: nh_break_type = 3              ! 砕波の判定量 (1: 水面上昇速度 ∂η/∂t/√(gh) > α, 2: フルード数 |V|/√(gh) > nh_break_fr,
                                               !   3: 水面勾配 |∇η| > nh_break_slope(既定))
     real :: nh_break_fr = 0.6                 ! フルード数判定の閾値
     real :: nh_break_slope = 0.3              ! 水面勾配判定の閾値(8 近傍の最大 |Δη|/距離)
     integer :: nh_break_margin = 0            ! 砕波セルの周りを静水圧にする縁の幅(セル数。0: 2H/Δx から自動)
-    integer :: nh_bc_margin = 0               ! 強制境界(水位規定セル・区間流入/自由流出/放射の面)から静水圧のままにする
+    integer :: nh_bc_margin = 0               ! 強制境界(水位規定セル・区間流入/自由流出/放射/側方 Neumann の面)から静水圧のままにする
                                               !   セル数(0: 2H/Δx から自動)。規定流束と射影の干渉を避ける
     real :: nh_break_visc = 0.0               ! 砕波域の渦粘性係数 δ_b²(0: なし。1.44 = Kennedy et al. 2000 相当。
                                               !   ν_b = nh_break_visc·B·h·√(gh)·|∇η| を運動量の拡散項に加える。plan §15)
@@ -264,7 +264,7 @@ subroutine list_enc_read(p, list)
   integer :: f_nh_breaking              ! NH の砕波スイッチ (0/1)
   real :: nh_break_alpha                ! 砕波開始の閾値
   real :: nh_break_beta                 ! 砕波前線の伝播の閾値
-  integer :: nh_break_type              ! 砕波の判定量 (1:∂η/∂t, 2:フルード数)
+  integer :: nh_break_type              ! 砕波の判定量 (1:∂η/∂t, 2:フルード数, 3:水面勾配)
   real :: nh_break_fr                   ! フルード数判定の閾値
   real :: nh_break_slope                ! 水面勾配判定の閾値
   integer :: nh_break_margin            ! 砕波セルの縁の幅(セル数)
