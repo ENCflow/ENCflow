@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "60ba9973e2b13b9d37081960e9f9869971420b2ca7adb4c3bd178ef623c21110",
-      "target_sha256": "0f8c6e0c31d22aeeb649d85d93d8b3666abab897b9a9269dfac1ba16157e278f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3f9ef468cf8c258bc92edd1e40220917baa5aaf94fde7538f19a7831803c779f",
+      "target_sha256": "2092c78ae03759fd9a9c9882d05e2439f3835b0fdb22358cfc799ff6b5e0f107",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
