@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "622bdb8d5674048d956d9726fce130238404d9d29facb992980a9d0b4fe148f4",
-      "target_sha256": "47c19d6094b6620c6b3f52e183eeb32643cfb41f8b416cebe1cbf042c8613811",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "516f4759b40a559f46a8c3078aa5511f95c1a4dd45319153fad77db1607f6fa6",
+      "target_sha256": "8fbcc3f443003428d5b646e01685f210c03bf2b4d8d30e3676927c4f1ff2689c",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English results-table rows",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -5828,11 +5828,11 @@
     {
       "source": "test/cascade/README.md",
       "target": "test/cascade/en/README.md",
-      "source_sha256": "c32996641c465296faf5cd1ad4c387f03008b2e9a6b33d7085453d2a12b46ce9",
-      "target_sha256": "a25688a3447fb8a597512c70d6d63533dff4bc1024b2aa9861c260a6ccf981f9",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c374de6f9af8a7da66562fc4b2e4d420591eb76b42f8f7195734a3229d798d4c",
+      "target_sha256": "f9c17bf1235562ea44a603b34630fee50242efcb4c1c8bd431bf23d30e281cd5",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English sentences on the walled-bank runs",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-18"
     },
     {
       "source": "test/cascade/figs/result.webp",

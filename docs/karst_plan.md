@@ -264,6 +264,9 @@ frn は geomorph_dissol.dat に 3 面目として save/restore。src = 3 では 
 
 ## 3. 検証(test/dissol)
 
+今の構成(A〜J)・判定・誤差は test/dissol の README にある。下の表は計画の時点の 6 構成で、F(浸透 + 裸岩の
+流出)・H(可溶率 2)・I(岩への涵養)・J(岩への涵養 + 裸岩の流出)は後で足した(developer.md §177.3)。
+
 | 構成 | 内容 | 解析解 |
 |---|---|---|
 | A `param.txt` | 平坦・一様湛水 h0 = 0.1 m、バケツ浸透 36 mm/h(容量 0.05 m)、dt_geomorph = 5 s(idt = 100)、morfac = 10⁴、残渣率 0.25、tt = 100 s | 浸透量 I = 1e-5 × 100 = 1e-3 m → w = 4e-5 × 1e-3 × 1e4 = 4e-4 m、Δz = −3e-4 m、Δsd = +1e-4 m |
@@ -273,8 +276,8 @@ frn は geomorph_dissol.dat に 3 面目として save/restore。src = 3 では 
 | E `param_lata.txt` | D の窪みに微小降雨 0.36 mm/h(降雨源。全セル W = 4e-4 m)、dissol_lat = −1 | 窪みセルごとに p = hΣL/(hΣL + Δx²)。総和 441W(相対 1e-4) |
 | C `param_rain.txt` | 一様降雨 30 mm/h、地下水なし、dissol_src = 2、tt = 3600 s、morfac = 1000 | Δz = −4e-5 × (30/3.6e6 × 3600) × 1000 = −1.2e-3 m |
 
-- 合否: Check_analytic.py が Z9998(・Sd9998)の内部セルを解析値と比較
-  (相対誤差 1e-6)。A・B は reference も持つ(ULP = 1)。
+- 合否: Check_analytic.py が Z9998(・Sd9998)の全セルを解析値と比較
+  (相対誤差 1e-6 など。構成ごとの許容は README)。A は reference も持つ(完全一致で照合。B は持たない)。
 - 無効時: 全回帰ケースがビット一致(wave・chichibu・conduit・creep)。
 - MPI: np = 1, 2, 4 が逐次と ULP = 0(A・B・C)。-fcheck=all の np = 2 クリーン。
 - リスタート: A を 50 s で save → 100 s まで restore が通しとビット一致
