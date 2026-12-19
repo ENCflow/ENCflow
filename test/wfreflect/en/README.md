@@ -350,8 +350,8 @@ line.
 
 - **A wall of the flow is not a mirror line.** As above, a run coupled with the flow on a half domain does not equal the whole domain
   (velocity rms 11 to 32 %). Halving a domain by symmetry is limited to runs of the wave field alone (`wf_flow = 0` or the forcing of the
-  start). Solve runs coupled with the flow on the whole domain, or estimate the difference of the half domain before using it (a mirror
-  boundary of the flow is [open item 00bs](../../../docs/handoff/00bs.md), in Japanese).
+  start). Solve runs coupled with the flow on the whole domain, or estimate the difference of the half domain before using it. The flow
+  has no mirror boundary type (whether to add one is on hold; [open item 00bs](../../../docs/handoff/00bs.md), in Japanese).
 - Reflection is specular with a reflection coefficient of 1 only. Reflection coefficients (partial reflection), diffuse reflection and
   reflection at structures or at the edge of land are not handled (land, dry cells and structures inside the domain absorb waves).
   A reflecting side covers the whole length of an outer side of the grid (west, east, north or south).

@@ -9644,9 +9644,9 @@
     {
       "source": "test/wfreflect/README.md",
       "target": "test/wfreflect/en/README.md",
-      "source_sha256": "b051b72dd5fd9009b23890803614e3e8578110f8d5d726ecbd1fc8ae7f0accbd",
-      "target_sha256": "e3d328fc258e4e8f5c57a97c63d20c8d3ba49b7ee2d61beb975d82f06b1dfab5",
-      "reviewer": "Claude (Claude Code session; the result of item 1 in the table of results changed from 'before the reference is made' to agreement, in both files, after the reference was made; the changed lines compared)",
+      "source_sha256": "d21bf145d9ebc358647f080a327a0b4183d159786c369ea863de85cbcf701b69",
+      "target_sha256": "89b957475ce54a44505a9b0efb71ee3a88f0e474f2939899b6051d539e3451dd",
+      "reviewer": "Claude (Claude Code session; the same sentence changed in the limitations of both files: the flow has no mirror boundary type and adding one is on hold, with the link to open item 00bs; compared sentence by sentence)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
