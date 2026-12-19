@@ -9644,9 +9644,9 @@
     {
       "source": "test/wfreflect/README.md",
       "target": "test/wfreflect/en/README.md",
-      "source_sha256": "dd3f8350e728d79f8ba6ecdc0b2ec309c176c0557c2b22c463a44b2629e8fc7a",
-      "target_sha256": "f6a98943424bed833bdf516c210a330e8938c8126ddcd843acf135c186d83b69",
-      "reviewer": "Claude (Claude Code session; new verification README written in Japanese and mirrored in English in the same session; full text compared section by section, the section and bullet structure and every number checked to match)",
+      "source_sha256": "b051b72dd5fd9009b23890803614e3e8578110f8d5d726ecbd1fc8ae7f0accbd",
+      "target_sha256": "e3d328fc258e4e8f5c57a97c63d20c8d3ba49b7ee2d61beb975d82f06b1dfab5",
+      "reviewer": "Claude (Claude Code session; the result of item 1 in the table of results changed from 'before the reference is made' to agreement, in both files, after the reference was made; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },

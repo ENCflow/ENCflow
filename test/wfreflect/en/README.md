@@ -289,7 +289,7 @@ line.
 
 | Item | Configuration | Checked quantity | Run | Tolerance |
 |---|---|---|---|---|
-| 1 | Basin | comparison with the reference (3 files) | (before the reference is made) | all digits |
+| 1 | Basin | comparison with the reference (3 files) | agree | all digits |
 | 2 | Basin / channel / rotated channel | largest difference from the sweep solution | 6.3e-8 m / 6.0e-8 m / 6.0e-8 m | < 1e-5 m |
 | 2 | Vertical wall / mirrored wall | largest difference from the sweep solution | 2.4e-8 m / 2.4e-8 m | < 1e-5 m |
 | 3 | Basin (κ = 2) / channel / rotated channel (κ = 1) | largest relative deviation of the energy sum across | 3.3e-8 / 3.7e-8 / 3.7e-8 | < 1e-5 |
