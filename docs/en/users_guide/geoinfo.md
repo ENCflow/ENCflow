@@ -235,7 +235,13 @@ of a single building cd and the correction of the drag coefficient of the
 group kk (below 1 for sheltering, above 1 for blockage). They are
 calibration quantities that depend on the density and layout of the
 buildings, and the defaults can be too small for a dense group of
-buildings. A comparison with a flume
+buildings. Fill fn_bb, the mean building size, with the same representative
+size in cells without buildings too. The drag of an edge uses the averages of the
+porosity and of the size over the two cells of the edge, so with the representative
+size everywhere the drag on an edge at the margin of a building group is the average
+of the drags of the two cells (half that of an inner edge). With 0 or missing values
+in cells without buildings (they become min_bb), an edge at the margin gets the same
+drag as an inner edge; with a large value, almost none. A comparison with a flume
 experiment is in "Coarse grids with the buildings as porosity" of
 [examples/toce_urban](../../../examples/toce_urban/en/README.md).
 Combined with the landform model (fn_geomorph), the edge discharge of bed load is

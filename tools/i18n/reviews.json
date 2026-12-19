@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "574d145bae7b8ecb9c5995de9a3ce0c6296b8c854d2c7645411a40022c05a896",
-      "target_sha256": "c2639739e53452ba7713e9e5ab63ce0d59aed9bf005a22162dc6baef6894174e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "70a5fb9634f5251b32ce06e37874ff81815f9ce7943fd74e1f94c9fcf2e5de8d",
+      "target_sha256": "f8a91472151b35178c9e6f2faadd3639abdceb07c013ebea2b58e190762d4dfe",
+      "reviewer": "Claude (Claude Code session; added the note on filling fn_bb in cells without buildings to both files and compared the two paragraphs sentence by sentence: same rule, same three cases; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/geomorph.md",
