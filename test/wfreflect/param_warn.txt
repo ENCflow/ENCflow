@@ -1,0 +1,58 @@
+!======================================================================
+! wfreflect: 反射の辺の流れの辺が壁でないときの警告
+!
+!   水路(param_chan.txt)の流れの北の辺を側方 Neumann(f_bc_n = 3)にしたもの。反射の辺は
+!   側壁・対称の線を表すので、流れの辺も壁(f_bc_* = 0)のはず。計算は続け、警告を 1 行出す。
+!   確認事項(Run.sh: 警告が出て、波高は水路と同じ)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_warn'
+  f_check_cfl = 1
+  f_output_mode = 3         ! テキスト(比較)+ bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 20
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = -10.0                ! 水深 10 m で一様
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_bound_edge
+  f_bc_n = 3                ! 流れの北の辺を側方 Neumann に(波は反射の辺)
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 3, 3   ! 辺 W, E, N, S(西が入射、東は吸収、北・南は反射)
+  wf_wavetype = 2           ! 規則波
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 30.0             ! 北東向き
+  wf_ntheta = 48            ! Δθ = 7.5°(30° がビンの中心)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+/

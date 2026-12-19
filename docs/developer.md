@@ -138,7 +138,7 @@
 ### 沿岸の波浪場
 
 - 現行: [沿岸の波浪場](users_guide/wavefield.md)・[沿岸の波浪場の解説](users_guide/wavefield_models.md)。設計の正本は docs/wavefield_plan.md
-- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)・[§170.3](developer/170.md)(波浪場の掃流砂の写しを本体の分岐へ)・[§170.4](developer/170.md)(波浪場の掃流砂と岩盤下刻の併用を初期化で止める)・[§35.36](developer/035.md)(波浪場の解説の境界面の移流項の以前の形の説明を現在形にし、水理則の解説 §8 の表へリンクした)・[§179](developer/179.md)(章と解説をコードと検証ケースに照らして直し、handoff 00ab の発散と既知の問題を限界に載せ、構成と図を整理した)・[§179.3](developer/179.md)(家屋の空隙率 gv < 1 のセルの数と、ローラーを解かない規則波で効かない `wf_break_visc`・`f_wfsed_turb` の警告を開始時に表示)・[§180](developer/180.md)(離岸流の例題 rip_current と、溝のある沿岸砂州の水槽実験の再現 rip_current_lab。規則波の飽和の砕波がバーの谷の波高を高く見積もる)
+- 記録: [§84.15](developer/084.md)(波浪による沿岸漂砂)・[§90](developer/090.md)・[§170.3](developer/170.md)(波浪場の掃流砂の写しを本体の分岐へ)・[§170.4](developer/170.md)(波浪場の掃流砂と岩盤下刻の併用を初期化で止める)・[§35.36](developer/035.md)(波浪場の解説の境界面の移流項の以前の形の説明を現在形にし、水理則の解説 §8 の表へリンクした)・[§179](developer/179.md)(章と解説をコードと検証ケースに照らして直し、handoff 00ab の発散と既知の問題を限界に載せ、構成と図を整理した)・[§179.3](developer/179.md)(家屋の空隙率 gv < 1 のセルの数と、ローラーを解かない規則波で効かない `wf_break_visc`・`f_wfsed_turb` の警告を開始時に表示)・[§180](developer/180.md)(離岸流の例題 rip_current と、溝のある沿岸砂州の水槽実験の再現 rip_current_lab。規則波の飽和の砕波がバーの谷の波高を高く見積もる)・[§90.27](developer/090.md)(反射の辺 wf_bc_side = 3 と検証ケース test/wfreflect。流れの壁は鏡映の線にならない)
 
 ### 規定底面運動
 

@@ -638,7 +638,7 @@ in Part I of the user's guide.
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
 | [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | — |
-| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
+| [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[test/wfreflect](../../../test/wfreflect/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Rip currents (channels in a bar, wavy shorelines)](#uc-rip) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Diffusion term](diffusion.md) | [rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
@@ -701,7 +701,8 @@ in Part I of the user's guide.
   (wf_bc_side = 1), the side edges crossing the coast are lateral Neumann (2). Offshore waves by wf_hm0, wf_trep, wf_dir
   (, wf_spread) or the time series wf_val.
 - Phase-averaged, one representative period, directional bins (the same level as the stationary mode of XBeach and SnapWave).
-  No diffraction, reflection or wind growth.
+  No diffraction or wind growth; reflection is limited to full reflection at the outer sides (wf_bc_side = 3; side walls of a
+  basin, lines of symmetry).
 
 <a id="uc-setup"></a>**Wave setup, longshore currents and undertow**
 - Add wf_flow = 2 to the set-up of [coastal wave height and direction](#uc-waves) (forcing, GLM Stokes transport, wave-current
@@ -748,7 +749,8 @@ in Part I of the user's guide.
   wave overtopping](#uc-overtopping)).
 
 <a id="uc-diffraction"></a>**Diffraction and reflection of waves in harbours (harbour tranquillity)**
-- Not planned. The coastal wave field has no diffraction or reflection (the shadow of a breakwater is sharp).
+- Not planned. The coastal wave field has no diffraction and no reflection at structures or quay walls (the shadow of a
+  breakwater is sharp; reflection is limited to full reflection at the outer sides).
 - What can be done now: shoaling, refraction, breaking, and wave heights in the shadows of breakwaters and islands ([coastal
   wave height and direction](#uc-waves)).
 

@@ -1,6 +1,6 @@
 # ENCflow CI: ビルド+回帰テスト(既定のビルド OPT = strict の結果を、コミット済みの reference と完全一致で照合。
 #   許容なし・全列。逐次も MPI np=2 も同じ逐次の reference と比べる。developer.md §9・§169)
-#   毎 push で、reference を持つ 17 ケースと、実行時間の短い検定型の 24 ケースを回す(逐次 41 ケース、うち 40 ケースは
+#   毎 push で、reference を持つ 18 ケースと、実行時間の短い検定型の 24 ケースを回す(逐次 42 ケース、うち 41 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
 #   (tjunction・stairbank・vchannel・bldgdrag・driftwood。ランナーで 1 本 2〜6 分)は、夜間の nightly.yml の
@@ -77,6 +77,10 @@
 #   reference と照合し、水量の保存・途中で保存して再開した計算との一致と、一様流の上の小さな山の高さが時間刻みに
 #   よらないこと・クーラン数 0.5 超の警告を判定する。developer.md §166.8)。逐次と MPI の両方で回す(1 スレッドで各 1 分
 #   以下。MPI のジョブは、帯の境が貯水池・堤体の開口・丘を横切る 2 ランクと 1 ランクで Log・分布・プローブをバイト比較する)
+#   wfreflect は、沿岸の波浪場の反射の辺 wf_bc_side = 3 の検定(水槽の構成を reference と照合し、19 の構成で掃引解・
+#   直立壁の解析解・台帳・対称な地形の半分と全体の一致・再開を判定する。developer.md §90.27)。逐次と MPI の両方で回す
+#   (手元の 1 スレッドで約 70 秒。np = 2 では北と南の反射の辺を別のランクが持ち、東西の辺の対角の像が帯の境の
+#   ハロの行を読む)
 #   フル回帰・MPI np=1,2,4・-fcheck=all・BMI 適合性と、上の実行時間の長い検定型の 5 ケースは、夜間の nightly.yml で回す
 #   逐次のジョブは、ビルドの前に直下の Makefile の一覧(SUBDIRS・TESTDIRS・SMPLDIRS)を make -n clean で確かめる(リポジトリに
 #   無いディレクトリがあると止まる。-n なので何も消さない。developer.md §10・§34.7)
@@ -111,7 +115,7 @@ jobs:
       - name: Regression tests
         run: |
           set -e
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
             echo "===== test/$c ====="
             (cd "test/$c" && ./Run.sh)
           done
@@ -136,7 +140,7 @@ jobs:
         run: |
           set -e
           export OMP_NUM_THREADS=1
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound recordxy; do
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done

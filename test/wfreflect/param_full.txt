@@ -1,0 +1,58 @@
+!======================================================================
+! wfreflect: 対称な地形の全体(半分の領域と比べる基準)
+!
+!   48 × 48 セル(Δx = Δy = 5 m)。一様勾配 1/50 の海浜(z = 0 が x = 200 m)に、高さ 1.2 m・
+!   半径 25 m のガウス形の浅瀬を南北の中央に置く(make_z.py)。西の辺から直角入射の不規則波
+!   (H_m0 = 1 m、T = 8 s、方向分散 20°)を入れ、北・南の辺は反射。地形も入射も南北の中央の
+!   線で対称なので、北半分(param_half.txt)はその線を反射の辺にして同じ解になるはず。
+!   砕波・ローラー・外力(wf_flow = 2、立ち上げなし)を含め、開始時(t = 0、静水)の
+!   準定常解を比べる。確認事項(Check_wfreflect.py sym)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.25                 ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_full'
+  f_check_cfl = 1
+  f_output_mode = 2         ! bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化(陸は乾燥)
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 48
+  ny = 48
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_full.txt'       ! make_z.py が書く
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 3, 3   ! 辺 W, E, N, S(西が入射、東(陸)は吸収、北・南は反射)
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 0.0              ! 東向き(直角入射)
+  wf_spread = 20.0          ! 方向分散 (deg)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+  wf_flow = 2               ! 外力 + GLM の Stokes 輸送(ローラーは既定で有効)
+  wf_tramp = 0.0            ! 外力の立ち上げなし(開始時の外力を比べる)
+  f_wf_outdiag = 1          ! Wu・Wb・Wfx・Wfy・Wsx・Wsy・Wr も出力
+/

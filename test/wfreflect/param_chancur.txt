@@ -1,0 +1,56 @@
+!======================================================================
+! wfreflect: 水路を流れありの段 W3 の経路で(f_wf_current = 1、静水)
+!
+!   param_chan.txt に f_wf_current = 1 を足したもの。流れは静水(U = 0)なので波は段 W1 と
+!   同じになるはず。段 W3 はセルとビンごとの分解・作用量の輸送の別の経路で、反射の辺の
+!   鏡像もその経路(像の分解をそのまま使う)で扱う。確認事項(Check_wfreflect.py cur):
+!   波高と反射の列が段 W1(param_chan.txt)と一致、阻止 0、台帳が閉じる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC)
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_chancur'
+  f_disp_debug = 1          ! 回帰テスト用: S 列を全有効桁で表示
+  f_check_cfl = 1
+  f_output_mode = 3         ! テキスト(比較)+ bil(単精度。検定)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2               ! 水位 0 で初期化
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 20
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = -10.0                ! 水深 10 m で一様
+  f_rntype = 0
+  rn0 = 0.025
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 3, 3   ! 辺 W, E, N, S(西が入射、東は吸収、北・南は反射)
+  wf_wavetype = 2           ! 規則波
+  wf_hm0 = 1.0
+  wf_trep = 8.0
+  wf_dir = 30.0             ! 北東向き
+  wf_ntheta = 48            ! Δθ = 7.5°(30° がビンの中心)
+  wf_tol = 1.0e-8
+  wf_itmax = 4000
+  f_wf_current = 1          ! 流れの波への作用(段 W3。静水なので作用はない)
+/
