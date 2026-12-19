@@ -266,20 +266,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "fdd5cef07379763e6de5acb4983c80a9f967c45c25d40489ed5b728dcdd4f32a",
-      "target_sha256": "e06fbb72d8fd58706c530d84d460209fd622ab0406bd45c353dd2634ce86fd8a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5ab7eb89e28526f3257b482dcad7637d6f0ab0b279725772e4f5937a361d2ed2",
+      "target_sha256": "06a0d6d35265c700e0509544adce72dfdf59d07078dc0464c158fbdc5f7d39dc",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "6fd951ea033ce8f2fb92df4406ca9dd471125c31c689173cf166665dff6b1f84",
-      "target_sha256": "946623ad8ab7862d9518f24b175bcfc740546fd57126cf9a82ed39a7fecc2677",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "86df56b5f252d3c456b282c9b3b32ad9f200891adb7cf53abd46920b104387e6",
+      "target_sha256": "bf479d754ece9a783dce331c45c68ae76857a65587a5c6c71686ce7d098ee5df",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -401,20 +401,20 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "fd5a72d552023383613cd22843017baa122260b03ad9f3fe88890a3a1a66bc2b",
-      "target_sha256": "c57133209fca8a10dc1260dc67bec2d049615bec75124ac3ee5d928a8cf50971",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1978bc9ec2ccf1189ddd4b77f79053c6124317ac95f5400394aeef40ade1c5ed",
+      "target_sha256": "1d446469343fde0a3de1da21d76dbbfa400286b71ebc839abb27aa9062d62cb6",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "873d5d8f4e946ab72b1e3b8147f6369c74231ac42a5064812157f1731aaab4f7",
-      "target_sha256": "fb55799e3e41877bb68c688f438e7fc83071fa8899ba626c8d5999b07108ab9b",
-      "reviewer": "Claude (Claude Code session; compared §4 subsections, the slide_dmax notes and figure text, §6 rows and the 22 rows of §7 with the Japanese master)",
+      "source_sha256": "95dcb1512269d505c30668fdfb07093499b18e20d87af0d2aa3cd16c195e1983",
+      "target_sha256": "9563d6bd1abcc8eecae6464e808b99c112a298630ba70f6a789c39fb3aa25cdc",
+      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide/nest.md",
