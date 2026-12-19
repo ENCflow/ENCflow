@@ -12,24 +12,26 @@ paper's table and figures. The wave–current coupling is computed both one-way 
 
 **Summary of the results**
 
-- **Rip velocity U_r**: one-way coupling gives 60–79 % of the measured value. The order of the five tests by strength
-  (D > C > G > E > B) is the same as measured.
-- **Wave height and mean water level**: with one-way coupling, the wave height offshore of the centre bar is 0.84–1.10
-  times the measurement, and the maximum mean water level over the bar agrees with the measurement within 0.02 cm
-  except in test G. The wave height in the trough shoreward of the bar is estimated at 1.1–1.7 times the measurement,
-  and in the channel at 0.9–2.2 times. Breaking of regular waves is represented by a saturation formula, "the wave
-  height does not exceed γh", so neither the waves that broke as plungers over the bar going on breaking in the trough
-  nor the waves steepened against the rip breaking in the channel are represented.
-- **Flux and alongshore flow**: in the computation, the onshore flow gathers at both edges of the channel, and the
-  onshore flux over the centre bar is at most a third of the measurement (reversed in test G; the paper measures flow
-  entering along nearly the whole length of the bar). The alongshore flow toward the channel (feeder current) is 30–60 %
-  of the measurement.
-- **Two-way coupling**: the rip meanders and flows offshore along the side wall and the centre line, and the waves
-  refracted by that flow leave through the sides at the two alongshore ends of the computed area (17–30 % of the
-  incoming wave energy). This is because the sides of ENCflow's wave field do not reflect waves; in the real basin,
-  waves reflect at the side wall, and at the centre line the same waves come in from the other half. The U_r of two-way
-  coupling (40–83 % of the measurement) and its wave heights are therefore not values that can be compared with the
-  measurements.
+- **Rip velocity U_r**: two-way coupling gives 63–89 % of the measured value and one-way coupling 60–79 %. The order of
+  the five tests by strength (D > C > G > E > B) is the same as measured with both couplings. Two-way coupling is faster
+  than one-way coupling in every test (by 6–19 %) and closer to the measurement.
+- **Wave height and mean water level**: the wave height offshore of the centre bar is 0.8–1.2 times the measurement.
+  The maximum mean water level over the bar agrees with the measurement within 0.02 cm with one-way coupling except in
+  test G, and is 0.65–1.0 times the measurement with two-way coupling. The wave height in the trough shoreward of the bar
+  is estimated at 1.0–1.8 times the measurement, and in the channel at 0.9–2.2 times. Breaking of regular waves is
+  represented by a saturation formula, "the wave height does not exceed γh", so neither the waves that broke as plungers
+  over the bar going on breaking in the trough nor the waves steepened against the rip breaking in the channel are
+  represented.
+- **Waves offshore of the channel**: with two-way coupling, the waves offshore of the channel grow against the rip, and
+  the maximum wave height on the transect through the centre of the channel is 1.04–1.39 times the measured maximum
+  (8.2 and 6.8 cm in test C; one-way coupling gives 5.2 cm).
+- **Flux and alongshore flow**: the onshore flux over the centre bar is smaller than measured: 3–34 % of the measurement
+  with one-way coupling (reversed in test G), and with two-way coupling its time mean is offshore in tests C, D and G
+  (the paper measures onshore flow entering along nearly the whole length of the bar). The alongshore flow toward the
+  channel (feeder current) is 30–60 % of the measurement with one-way coupling and 50–80 % with two-way coupling.
+- **Side wall and centre line**: the side wall and the line of symmetry between the two rips (the centre line of the
+  centre bar) are reflecting sides for the wave field and walls for the flow. Computing the full width of the basin for
+  test C with one-way coupling changes the velocities by only about 1 % rms from the half domain.
 - **Sensitivity**: in test C with one-way coupling, a breaker index γ of 0.6 brings the wave height in the trough closer
   to the measurement (1.1–1.2 times), but U_r does not change. Changing the horizontal mixing by breaking or the
   roughness changes U_r by 4 % or less. On a 5 cm grid the jet becomes narrower and stronger, and U_r averaged across
@@ -169,13 +171,13 @@ The comparison with the measurements is made as follows.
 ```bash
 cd examples/rip_current_lab
 make                     # links, bathymetry and the settings of all cases (make_init.py)
-make run                 # computes the 14 cases in turn (about 8 hours with one thread; mostly the five two-way cases and the 5 cm grid)
-make run_1w              # only the nine one-way cases (about 2 hours)
+make run                 # computes the 15 cases in turn (about 9 hours with one thread; mostly the five two-way cases and the 5 cm grid)
+make run_1w              # only the ten one-way cases (about 2 hours)
 python3 plot_results.py  # figures in figs/ and tables (with the argument en, English figures in en/figs/; setup.webp can be drawn before computing)
 ```
 
-For a single case, `./encflow param.txt` (test B, two-way coupling; a little over an hour with one thread) or
-`./encflow param_C_1w.txt` (test C, one-way coupling; about 10 minutes).
+For a single case, `./encflow param.txt` (test B, two-way coupling; about an hour and a half with one thread) or
+`./encflow param_C_1w.txt` (test C, one-way coupling; about 6 minutes).
 
 ## Results
 
@@ -184,29 +186,28 @@ For a single case, `./encflow param.txt` (test B, two-way coupling; a little ove
 ![Rip velocity](figs/rip_speed.svg)
 
 (a) Time-averaged U_r. The error bars of two-way coupling are the standard deviation of the 20 s values over the averaging
-period. (b) Time history of U_r. (c) The wave energy leaving through the sides of the computed area as a fraction of the
-incoming energy (out_W / in_W in the ledger `wavefield.csv`).
+period. (b) Time history of U_r. (c) The wave energy returned by the side wall and the centre line (reflecting sides) as
+a fraction of the energy entering through the offshore side (reflected_W / in_W in the ledger `wavefield.csv`).
 
 | Test | Measured (cm/s) | Two-way coupling (cm/s) | One-way coupling (cm/s) |
 |---|---|---|---|
-| E | 14.33 | 11.9 (standard deviation 0.9) | 11.4 |
-| C | 18.82 | 14.2 (1.1) | 14.1 |
-| D | 30.33 | 21.2 (3.6) | 23.9 |
-| B | 14.2 | 6.3 (1.3) | 8.5 |
-| G | 15.91 | 6.3 (0.8) | 12.4 |
+| E | 14.33 | 12.6 (standard deviation 0.7) | 11.4 |
+| C | 18.82 | 16.7 (0.5) | 14.1 |
+| D | 30.33 | 25.7 (3.1) | 23.9 |
+| B | 14.2 | 9.0 (0.6) | 8.5 |
+| G | 15.91 | 13.4 (0.7) | 12.4 |
 
 - One-way coupling becomes steady in about 200 s, and U_r is 60–79 % of the measurement. The order by strength is the
   same as measured, and test B is the farthest from the measurement (60 %).
-- Averaged over the first 200 s, U_r of two-way coupling is 2–19 % faster than that of one-way coupling (averaged over
-  the same time), at 68–91 % of the measurement. After that, U_r drops as the fraction of waves leaving through the
-  sides grows (the fraction exceeds 10 % at 135 s in test D and at 455 s in E). The average over 300–1800 s is 40–83 %
-  of the measurement; compared with one-way coupling, tests C and E are about the same or slightly faster (+0.5 % and
-  +5 %), and B, D and G are slower (−26 %, −11 % and −49 %). The slowdown is largest in test G, where the fraction
-  leaving through the sides is largest (30 % on average), and the result is closest to the measurement in test E, where
-  the fraction is smallest (17 %).
-- The fluctuation of U_r with two-way coupling (standard deviation of the 20 s values) is 0.8–3.6 cm/s, largest in
-  test D. This is smaller than the fluctuation of the velocity in the channel in the paper (5–10 cm/s root mean square,
-  with periods of 30–100 s). One-way coupling does not fluctuate.
+- U_r of two-way coupling (averaged over 300–1800 s) is 63–89 % of the measurement and faster than one-way coupling in
+  every test (by 6 % in test B and 19 % in C). The order by strength is the same as measured, and test B is again the
+  farthest from the measurement (63 %).
+- U_r of two-way coupling fluctuates: the standard deviation of the 20 s values is 0.5–3.1 cm/s, largest in test D.
+  This is smaller than the fluctuation of the velocity in the channel in the paper (5–10 cm/s root mean square, with
+  periods of 30–100 s). One-way coupling does not fluctuate.
+- With two-way coupling, the side wall and the centre line return the waves that the flow refracts toward the sides
+  (4–10 % of the incoming energy; 0.1–0.6 % with one-way coupling). The waves leaving the computed area are below
+  0.01 % of the incoming energy with both couplings.
 
 ### Flow field
 
@@ -218,10 +219,13 @@ coupling; right, one-way coupling.
 - With one-way coupling, the feeder currents in the trough gather into the channel along both of its edges, and a narrow
   jet leaves the neck of the channel offshore (17 cm/s at x = 8 m). The jet spreads as it weakens offshore (13 cm/s at
   x = 5 m).
-- With two-way coupling, the jet swings from side to side offshore of the channel, and in the time average it spreads
-  offshore of the channel. Offshore flows form along the side wall and the centre line (10–12 cm/s in test C and
-  22 cm/s in D; 1–4 cm/s with one-way coupling), and over these flows the waves refract toward the sides and leave
-  through them. This is why the wave height offshore of the centre bar drops (lower left of the figure).
+- With two-way coupling, the flow at the neck of the channel is wider (the width at half maximum of the offshore velocity
+  is 1.2 m, against 0.8 m with one-way coupling), and although its maximum is slower than with one-way coupling (25
+  against 31 cm/s), U_r averaged across the channel is faster. The jet fluctuates offshore of the channel, and in the
+  time average it bends to one side as it goes offshore and weakens (5 cm/s at x = 8 m in test C). It bends toward the
+  centre line in tests C and E and toward the side wall in D and G. The computed area is symmetric about the centre line
+  of the channel, but the time-averaged flow of two-way coupling is not.
+- With two-way coupling, the waves offshore of the channel grow against the rip (lower left of the figure).
 
 ### Wave height and mean water level
 
@@ -235,38 +239,41 @@ Left, over the centre bar (y' = 0.01); right, through the centre of the channel 
 | Test | Coupling | Offshore of the bar | Trough shoreward of the bar | Offshore of the channel | In the channel | Maximum mean water level (cm, computed / measured) |
 |---|---|---|---|---|---|---|
 | E | one-way | 0.99–1.05 | 1.53–1.69 | 0.84–1.05 | 1.71–1.84 | 0.47 / 0.46 |
-| E | two-way | 0.91–1.03 | 1.39–1.54 | 0.90–1.06 | 1.72–1.94 | 0.40 / 0.46 |
+| E | two-way | 1.09–1.20 | 1.61–1.78 | 1.03–1.18 | 1.74–2.09 | 0.43 / 0.46 |
 | C | one-way | 0.97–1.02 | 1.41–1.50 | 0.72–0.80 | 1.41–1.66 | 0.71 / 0.72 |
-| C | two-way | 0.61–0.66 | 0.98–1.08 | 0.80–0.94 | 1.46–1.61 | 0.54 / 0.72 |
-| D | one-way | 0.84–1.00 | 1.14–1.23 | 0.79–1.52 | 1.98–2.22 | 1.34 / 1.36 |
-| D | two-way | 0.48–0.57 | 0.68–0.85 | 0.80–1.74 | 1.87–2.12 | 1.02 / 1.36 |
+| C | two-way | 1.07–1.11 | 1.51–1.57 | 0.89–1.20 | 1.48–1.63 | 0.63 / 0.72 |
+| D | one-way | 0.84–1.00 | 1.15–1.23 | 0.79–1.52 | 1.98–2.22 | 1.34 / 1.36 |
+| D | two-way | 0.81–0.98 | 0.98–1.04 | 0.93–1.83 | 1.91–2.15 | 1.36 / 1.36 |
 | B | one-way | 0.97–1.10 | 1.33–1.70 | 0.85–1.04 | 0.92–1.67 | 0.28 / 0.30 |
-| B | two-way | 0.68–0.79 | 1.28–1.50 | 0.96–1.13 | 1.03–1.63 | 0.17 / 0.30 |
+| B | two-way | 1.01–1.20 | 1.31–1.74 | 1.07–1.17 | 1.24–1.64 | 0.23 / 0.30 |
 | G | one-way | 0.91–1.01 | 1.32–1.42 | 0.86–1.05 | 1.08–1.39 | 0.26 / 0.43 |
-| G | two-way | 0.62–0.72 | 1.11–1.31 | 0.83–1.01 | 1.13–1.36 | 0.13 / 0.43 |
+| G | two-way | 0.90–0.99 | 1.30–1.41 | 0.95–1.05 | 1.23–1.40 | 0.28 / 0.43 |
 
 The wave-height columns give the range of the ratio of computed to measured values over the measurement points.
 "Offshore of the bar" and "trough shoreward of the bar" are x' < 0 and x' > 0 on the transect over the centre bar, and
 "offshore of the channel" and "in the channel" are x' < 0 and x' > 0 on the transect through the centre of the channel.
 The maximum mean water level is that on the transect over the centre bar.
 
-- With one-way coupling, the wave height offshore of the bar agrees with the measurement (0.84–1.10 times), and the
-  maximum mean water level over the bar also agrees within 0.02 cm except in test G. In test G the maximum mean water
-  level is 60 % of the measurement. The lowering of the mean water level offshore of the bar (set-down) is 50–70 % of
-  the measurement.
-- In the trough shoreward of the bar, the wave height is estimated at 1.1–1.7 times the measurement. The paper shows
-  that the wave height in the trough is similar regardless of the test and correlates well with the total depth (the
-  waves that broke over the bar go on breaking in the trough). Saturation breaking of regular waves does not break waves
-  in the deepening trough, so the wave height after crossing the bar is nearly kept.
+- The wave height offshore of the bar is 0.8–1.2 times the measurement with both couplings. The maximum mean water level
+  over the bar agrees with the measurement within 0.02 cm with one-way coupling except in test G (60 % of the
+  measurement in test G), and is 0.65–1.0 times the measurement with two-way coupling. The lowering of the mean water
+  level offshore of the bar (set-down) is 50–80 % of the measurement.
+- In the trough shoreward of the bar, the wave height is estimated at 1.0–1.8 times the measurement (below 1.1 times only
+  in test D with two-way coupling). The paper shows that the wave height in the trough is similar regardless of the test
+  and correlates well with the total depth (the waves that broke over the bar go on breaking in the trough). Saturation
+  breaking of regular waves does not break waves in the deepening trough, so the wave height after crossing the bar is
+  nearly kept.
 - In the channel, the wave height is estimated at 0.9–2.2 times the measurement, highest in test D with the strongest
   rip. In the measurements, the waves steepened against the rip break in the channel and become lower (the paper).
   Breaking of regular waves is determined only by the ratio of wave height to depth; waves do not break by their
   steepness.
-- With two-way coupling, the waves offshore of the channel grow against the rip (up to 7.0 cm in test C, against
-  6.0–6.8 cm measured and 5.2 cm with one-way coupling). The growth is closer to shore than measured (x' = −0.15,
-  against x' = −0.9 to −0.3 measured). On the other hand, because waves leave through the sides, the wave height
-  offshore of the bar drops to 0.48–0.79 times the measurement (0.91–1.03 times in test E), and the maximum mean water
-  level to 0.30–0.87 times.
+- With two-way coupling, the waves offshore of the channel grow against the rip. The maximum wave height on the
+  transect through the centre of the channel is 1.04–1.39 times the measured maximum (8.2 and 6.8 cm in test C;
+  5.2 cm with one-way coupling). Its position is the same as measured in test C (x' = −0.3) and closer to shore than
+  measured in the other tests (at the entrance of the channel, x' = −0.1 to 0.05, in tests B, E and G, against
+  x' = −0.4 to −0.2 measured). In the measurements of test D, the wave height offshore of the channel peaks at
+  x' = −0.9 and falls toward the channel; the computation does not represent this fall and gives 1.4–1.8 times the
+  measurement at x' = −0.6 to −0.4.
 
 ### Cross-shore flux and alongshore flow
 
@@ -280,15 +287,18 @@ Cross-shore distributions over the centre bar (Figure 9 of the paper).
 Cross-shore distributions of the alongshore velocity (Figure 18 of the paper). The line style is the transect (y' in the
 legend).
 
-- With one-way coupling, the onshore flux over the centre bar (the transects of Figure 9 of the paper) is 3–33 % of the
+- With one-way coupling, the onshore flux over the centre bar (the transects of Figure 9 of the paper) is 3–34 % of the
   measurement, and in test G its direction is reversed. The onshore flow gathers at both edges of the channel (in test B
   at x' = 0.08, around 100 cm²/s at the channel edges y' = 0.37 and 0.63, where the measurement is offshore at −22 to
   −21 cm²/s). The paper shows that the flow feeding the rip enters along nearly the whole length of the bar.
+- With two-way coupling, the flux over the centre bar is 84 % of the measurement in test B on average over the
+  measurement points, but its distribution peaks further offshore than measured (x' = −0.75, against −0.28). In tests
+  C, D and G its time mean at the measurement points is offshore, and in E it is nearly zero.
 - The alongshore flow toward the channel (feeder current), averaged over the measurement points, is 30–60 % of the
-  measurement with one-way coupling (excluding test B, where the measured direction changes between transects). The
-  maximum is about the same as measured in test C (11 cm/s) and half the measurement in D (10 against 21 cm/s).
-- With two-way coupling, the flux over the centre bar is offshore except in test E, because of the offshore flow along
-  the centre line.
+  measurement with one-way coupling and 50–80 % with two-way coupling (excluding test B, where the measured direction
+  changes between transects). The maximum is about the same as measured in test C (11 cm/s measured, 11 cm/s with
+  one-way coupling, 13 cm/s with two-way coupling) and slower than measured in D (21 cm/s measured, 10 cm/s with one-way
+  coupling, 13 cm/s with two-way coupling).
 
 ### Sensitivity
 
@@ -301,9 +311,12 @@ Test C, one-way coupling. (a)(b) Cross-shore distributions of wave height. (c) R
   γ = 0.78). U_r is 14.0 cm/s, nearly unchanged (the maximum at the neck of the channel drops from 31 to 27 cm/s and the
   jet spreads).
 - **No horizontal mixing by breaking, roughness 0.014**: U_r is 13.7 and 13.5 cm/s (−3 % and −4 %).
-- **5 cm grid**: the jet becomes narrower and stronger (maximum at the neck of the channel 34 cm/s, +9 %; width at half
-  maximum 0.85 → 0.75 m), and U_r averaged over the three points across the channel drops to 12.0 cm/s (−15 %). The
+- **5 cm grid**: the jet becomes narrower and stronger (maximum at the neck of the channel 34 cm/s, +8 %; width at half
+  maximum 0.83 → 0.73 m), and U_r averaged over the three points across the channel drops to 12.0 cm/s (−15 %). The
   values on the 10 cm grid have not converged with respect to the grid.
+- **Full width of the basin** (`C_1w_full`): the velocities differ from the half domain by 0.7 % rms in u and 1.2 % in v,
+  the wave heights by less than 0.01 cm, and U_r is 14.1 cm/s in both channels. The effect of representing the centre
+  line by a wall of the flow is negligible with one-way coupling.
 - None of the settings brings U_r closer to the measurement (18.8 cm/s), and none changes the shortfall of the flux over
   the centre bar.
 
@@ -312,24 +325,25 @@ Test C, one-way coupling. (a)(b) Cross-shore distributions of wave height. (c) R
 - **Breaking of regular waves**: breaking of regular waves is only the saturation formula that caps the wave height at
   γh. The difference between plunging and spilling breakers, and the process by which waves that have started breaking
   go on breaking where the water is no longer shallow and decay to a stable height (the type of Dally et al.
-  1985[^dal85]), are not represented. The wave height in the trough beyond the bar therefore comes out 1.1–1.7 times
+  1985[^dal85]), are not represented. The wave height in the trough beyond the bar therefore comes out 1.0–1.8 times
   the measurement, and the distribution of the forcing in the trough is shifted. Breaking of the waves steepened against
   the rip in the channel is not represented either, so the wave height in the channel is overestimated by up to 2.2
   times the measurement. The paper shows that H_bar/h_c over the bar crest is as large as 0.93–2.83, and that the
   breaking of waves against a rip differs from breaking determined by an ordinary depth. The breaking wave height of
   irregular waves (`wf_wavetype = 1`) includes the wave steepness through the wavenumber, but irregular waves cannot be
   compared with the regular waves of this experiment.
-- **Reflection of waves at the sides**: the sides of ENCflow's wave field do not reflect waves. The side wall and the
-  centre line (line of symmetry) of the computed area are represented by lateral Neumann sides, so with two-way coupling
-  the waves refracted by the flow toward the sides leave the area (17–30 % of the incoming wave energy on average over
-  300–1800 s; under 0.6 % with one-way coupling). In the real basin, waves reflect at the side wall, and at the centre
-  line the same waves come in from the other half. The results of two-way coupling include this effect and are not
-  values that can be compared with the measurements.
+- **Side wall and centre line**: a reflecting side returns all the waves that cross it in the mirrored direction. As the
+  phases are not solved, the nodes and antinodes of the partial standing waves in front of the side wall are not
+  represented. A wall of the flow is not the same as a line of symmetry: when a domain halved by symmetry couples waves
+  and flow two-way, the velocities can differ from those of the whole domain by 10–20 % (test
+  [test/wfreflect](../../../test/wfreflect/en/README.md)). In this example the difference from the full width is about
+  1 % for test C with one-way coupling, but the full width with two-way coupling is not computed (it takes about 3 hours
+  with one thread).
 - **Waves in the channel**: two-way coupling represents the refraction and growth of waves by the rip with phase-averaged
   waves without diffraction.
 - **Rip instability**: the paper attributes fluctuations of 5–10 cm/s (root mean square) with periods of 30–100 s of the
   velocity in the channel to rip current instability (Haller & Dalrymple 2001[^hd01]). The flow of one-way coupling
-  becomes steady and does not fluctuate. The fluctuation with two-way coupling is 0.8–3.6 cm/s as the standard deviation
+  becomes steady and does not fluctuate. The fluctuation with two-way coupling is 0.5–3.1 cm/s as the standard deviation
   of the 20 s values, smaller than measured.
 - **Depth-averaged flow**: the current meters measure at 3 cm above the bed, while the computation is of depth-averaged
   flow. The undertow near the bed over the bar and the vertical structure of the rip are not represented.

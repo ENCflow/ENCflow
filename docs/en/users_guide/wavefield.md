@@ -305,7 +305,7 @@ real diffraction (waves bending into a shadow).
 - **Regular waves** (`wf_wavetype = 2`) have only saturated breaking, which removes the part of
   the wave height above γ times the depth; they are for verification against theoretical
   solutions. Waves that have started breaking do not go on breaking and decaying where the water
-  deepens, so the wave height in the trough behind a longshore bar comes out too high (1.1–1.7
+  deepens, so the wave height in the trough behind a longshore bar comes out too high (1.0–1.8
   times the measurement in a basin experiment with regular waves;
   [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
 - The **bottom friction** `wf_fw` defaults to 0 (none).
@@ -792,8 +792,9 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   velocity differs from the whole by 11–19 % rms (19–32 % even with the wave force frozen at the
   start; test/wfreflect. Probably because the ENC wall closes the diagonal edges that cross the
   line). Solve runs coupled with the flow on the whole domain, or estimate the difference of the
-  half domain before using it (the full-width comparison of
-  [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
+  half domain before using it (the comparisons with a domain three times as wide alongshore in
+  [examples/rip_current](../../../examples/rip_current/en/README.md) and with the full width of the
+  basin in [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
 
 ### Waves and sediment
 

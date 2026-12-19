@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "658a4e9a37e427f8fe18fd8d794086ade036760da2f1dd80757567878e84e0b3",
-      "target_sha256": "718b72d01de4a9284dc5711f16513b8e0c38c302783a99ca9d219704c6e14e0d",
-      "reviewer": "Claude (Claude Code session; the reflecting side wf_bc_side = 3 added: test/wfreflect in the row of coastal wave height and direction, and the notes on reflection under coastal waves and under diffraction; the changed lines compared in both files)",
+      "source_sha256": "74a7f141ed4da45d87f57f1bd279c8ef4f2f3938bbf0d6f384419bebce84b2ba",
+      "target_sha256": "78a5d4ba170c3a5041366e0d6489ee71a0f27fcb44167fc1cd12426f2438d7fa",
+      "reviewer": "Claude (Claude Code session; the same sentences changed in both files: the rip-current use-case bullets, the trough wave-height range and the references of the half-domain caution; compared sentence by sentence, numbers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "a87559ad9da2f81945949decdb282ae2aeb0e11c829dc9486e79ecdd9769afee",
-      "target_sha256": "43b79b1e07e9b5851e8af203714a5c7e0780b648e527072de2860e8c5be7601f",
-      "reviewer": "Claude (Claude Code session; the reflecting side wf_bc_side = 3 added: the subsection on the reflecting side, the ledger column reflected_W / reflected_J, the limitations and the table of sides; the changed sections compared paragraph by paragraph, every number and parameter checked to match)",
+      "source_sha256": "066bd79d193d455ad78f3b679c97a8e1d2784eedc843f2b54ddde94d445d00ed",
+      "target_sha256": "116d4d9338adb540acb61915e352623f75157e56516a803d9022ce2a82b699df",
+      "reviewer": "Claude (Claude Code session; the same sentences changed in both files: the rip-current use-case bullets, the trough wave-height range and the references of the half-domain caution; compared sentence by sentence, numbers and links checked)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -959,11 +959,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "e18b32f17c53a283d9a81ca30ba071b5f562890975513f439d06c7146a5bfe0a",
-      "target_sha256": "56e0bad1f76807080de2c463467b499b099ca4bd94f43c259afe780fdf469e98",
-      "reviewer": "Claude (Claude Code session; two rows (rip_current, rip_current_lab) and one bullet on chained processes added in both files; the changed lines compared)",
+      "source_sha256": "ff5430203ee9bc059720cf7d13c5401c3c334ca3883447ecdf77ece99ffd5066",
+      "target_sha256": "2bc0212ce17c64a646ba095677726797ac04816d6c15602b452b1b8971f60586",
+      "reviewer": "Claude (Claude Code session; the same item added to the key features of the rip_current and rip_current_lab rows in both files: the reflecting side wf_bc_side; compared row by row)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -3983,56 +3983,56 @@
     {
       "source": "examples/rip_current/README.md",
       "target": "examples/rip_current/en/README.md",
-      "source_sha256": "706b04f4344451829b928a239ca0bad4fa640219d087c5837346720525e5e26e",
-      "target_sha256": "b05048978433ce362116aca2285e191dd384d772058002af9831c3df463f5e83",
-      "reviewer": "Claude (Claude Code session; new example README written in Japanese and mirrored in English in the same session; full text compared section by section, the section and bullet structure and every number checked to match; the references line was then dropped from both contents lists)",
+      "source_sha256": "3e48107df1f6ca22cf2228aa040940a6b523ac1fce3fca257e2eb734f80bb776",
+      "target_sha256": "cf9384c9c03a2ea44f2a6f49b15f7c6df93fd46b1eca3b07fe395c0663a6bbd0",
+      "reviewer": "Claude (Claude Code session; README rewritten in Japanese for the results recomputed with reflecting sides and mirrored in English in the same session; changed paragraphs compared one by one, the section, bullet and table structure and every number checked to match by script and by reading)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/flow_bar.webp",
       "target": "examples/rip_current/en/figs/flow_bar.webp",
-      "source_sha256": "bb9c3c49f11eba594c3d00a9390746e55ff90756a16e64bb379e7fa3c384b938",
-      "target_sha256": "0de940b74b6b80e114e573186e18978db84be3f0ad4ac215ac1a0617c71f9f64",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "99a19dd88cf84a88bdcba6776f0ec9a0dff2cba6e9a9a67d3c5ead153b702aa9",
+      "target_sha256": "d5cf65393078c868b91a6e8dc9394330dec2e7dd3498ae483382969f06f0ae74",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/flow_cusp.webp",
       "target": "examples/rip_current/en/figs/flow_cusp.webp",
-      "source_sha256": "9ce0bd0f09a62f966ee74027f834f9ba84d2985899435d7bdb1ade4e81757dd9",
-      "target_sha256": "ea0543ee95a884ae2cbf3b75ccc2871fe4a30dc5552b20c0698f5e0a9279b5de",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "2e52b2f03fe05bdcbed2fb35fa9a6d6d0889f5191a3f5594a025abe518330024",
+      "target_sha256": "45750d413291cf3baed661678b2304655396a739224b66b444f608ed34e0f3fd",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/history.svg",
       "target": "examples/rip_current/en/figs/history.svg",
-      "source_sha256": "6fa500434ac65ec2fc6e5a971ca3d0b4860959693c63d84645cfbb367b71f336",
-      "target_sha256": "0df573206e7cecf30dcf07103af5655d453177adeaa2d38a83656756ac5af753",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "1c377880dcb05fb428ce5691eda888aff4a8b0e7c58e49bf73dea23e4b0e7b43",
+      "target_sha256": "f9911f2bc64402d13bec84f6de42b37e7d9398db6b8e8d2a6a5dbba2ae82be82",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/profiles_bar.svg",
       "target": "examples/rip_current/en/figs/profiles_bar.svg",
-      "source_sha256": "25019af49950ef5b5947b0ec01883c6ca57b29e4e66c9c8db0fdf01efdf1e1af",
-      "target_sha256": "b9557735a2c7868399b87fcad1593f1a55e4895b9b00e2e6f7b63a8787e8688e",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "9202ebd71c48b9d06a73caf31f263d1471be43d905c0fd5ac36e48f31ef97674",
+      "target_sha256": "2413597366d892c4eb281a3d7da79ff7e62c7535d34ba142a3ea16e822b8cb48",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/profiles_cusp.svg",
       "target": "examples/rip_current/en/figs/profiles_cusp.svg",
-      "source_sha256": "dd01b1a9ae3a3fb0d2fd5f8a6fcf3a9bf1ecc15ba253dbf5f560a187489b744f",
-      "target_sha256": "141b35f7308ecebc99332d5ed27e2f2a5c1f8c0419d216b577cf0017f30f949e",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "20412f51da1f5da3be8043bfa485e09322357a66e43397632d8928abb967d8e8",
+      "target_sha256": "13b9565788ccb1a77b12a1ad616a47c9ce07885c0f36cdd659de22c74802ad60",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current/figs/setup.webp",
@@ -4046,65 +4046,65 @@
     {
       "source": "examples/rip_current_lab/README.md",
       "target": "examples/rip_current_lab/en/README.md",
-      "source_sha256": "9d8b44ba0a6aa50ac4059d14d1f363f772dbdd2b65384a2b6396b5b8b7638a32",
-      "target_sha256": "27dbe89e5dc7580a993f4c72add736c14adc50caf91756b51287f57242806d51",
-      "reviewer": "Claude (Claude Code session; new example README written in Japanese and mirrored in English in the same session; full text compared section by section, the section and bullet structure and every number checked to match; the references line was then dropped from both contents lists)",
+      "source_sha256": "80f4fbb35351dd03f37faf593f5ad615e5131ab447be5108ccd392db359567c5",
+      "target_sha256": "50d082a816dc773e7884d3055c98cb989ee548a334ca37f192b306e753f9e9ee",
+      "reviewer": "Claude (Claude Code session; README rewritten in Japanese for the results recomputed with reflecting sides and mirrored in English in the same session; changed paragraphs compared one by one, the section, bullet and table structure and every number checked to match by script and by reading)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/flow.webp",
       "target": "examples/rip_current_lab/en/figs/flow.webp",
-      "source_sha256": "d00984fb906f057a2926fe9997c9bdf5866a9a5f49536f0a167be4fc3ef5566a",
-      "target_sha256": "6214fea1e9035f6be2dc70375f2cbebd6283fdad0891e8721413ff8d87d88e9a",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "f371c036cc3e4e4ef4530d0a62d393d060cde9a546cfa6c521e51a8c7aff7bb3",
+      "target_sha256": "310a25ea4f2e4c8fb14562fae6a320653a7daa62fd61eaea632e5ed23f7816a7",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/flux.svg",
       "target": "examples/rip_current_lab/en/figs/flux.svg",
-      "source_sha256": "2bf536e3945f50ae2f78a0376fd9ae21bede5d7f520acb3b9a8beba9da764984",
-      "target_sha256": "ccb8f3f5062e5f0f0880e2dad9731441a0bb18404846309635be3430c1369c91",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "8999d29d706bf7e67d7187eca613f7ba616a095c3eeda049fd93c95e01dde40a",
+      "target_sha256": "d96894ba09f66dbc3d25da8fb38c616b2e07cfe10e460f6fe02021c5f213656e",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/longshore.svg",
       "target": "examples/rip_current_lab/en/figs/longshore.svg",
-      "source_sha256": "8e63c80e8e9037252d1d0982aac8789193b20a0cb4a1fa3cfc899015d107c5db",
-      "target_sha256": "0eec486d944cc33efa122bb2fc9f6390d6c0ea9737c1d4bdf21fc56401b9a93e",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "dc9f97aa457a7faca53cb8b8cfeca54789903e410c194c09e5b07d8f5122689d",
+      "target_sha256": "7563b2627da661da52e3589b1393c7e8de66339d147b598342799a5ced85e62c",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/mwl.svg",
       "target": "examples/rip_current_lab/en/figs/mwl.svg",
-      "source_sha256": "33dd1df40362c04fbed7106a9510abdc77e338b14ce7076fb8d4d61991c3c106",
-      "target_sha256": "be3089870ce2d8250702998fe8479866e672a9d86bfa8b752348621c9adb531e",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "d146e9e06ad6029a77a0591768e9d5969d0a67ffeeede82a40d477889ebdbfb8",
+      "target_sha256": "69f876b4ee0a29bafe71d5b985effaa123164c14a4fb62a85e8beba848b6925a",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/rip_speed.svg",
       "target": "examples/rip_current_lab/en/figs/rip_speed.svg",
-      "source_sha256": "654619b3f6ff96d0d53b8f0c0c15fe520290ae1448e21d77e13e9b8495e4c096",
-      "target_sha256": "37ad82e00a7021fdb81b57506df4cc3139179f222d3cae1104ee4cbae118bd45",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "855451d7180b6b27dcf38347f259ba46af4830146d70ea76a9a4efb0ee2a483a",
+      "target_sha256": "ddab2013f74e9cb4ba62d96b3e1eaae3333834606023251273a9112757a855dc",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/sensitivity.svg",
       "target": "examples/rip_current_lab/en/figs/sensitivity.svg",
-      "source_sha256": "8b9b6d764ff4577db5a44bd1e17c348fa415273a4816c11105742679467de451",
-      "target_sha256": "acb4461411b5642434dc41922d6a63eb0beba8e3afbf84fbbc18b80177c1198c",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "fdbccd8da665cda3b960c69162d201d54f770ca06b794e8dc15863287b932b15",
+      "target_sha256": "559cc641640350bf9b2efe51042190e4461de5e868c93c0f5b3619fae6256f68",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/rip_current_lab/figs/setup.webp",
@@ -4118,11 +4118,11 @@
     {
       "source": "examples/rip_current_lab/figs/wave_height.svg",
       "target": "examples/rip_current_lab/en/figs/wave_height.svg",
-      "source_sha256": "22492f5adcdf82c0b3506a696b9b2df68372ca665283fc984dbe28bebbe007b5",
-      "target_sha256": "9c0b084e684ce1776e5027c015c4ab15c0421464ed41de793b91bc8915c2a6a2",
-      "reviewer": "Claude (Claude Code session; new figure drawn by plot_results.py from the same model results and the digitized measurements, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "deb48858bd4673226d7d289cc86498331f8b4a4db8a08c8b27e537cd9451f726",
+      "target_sha256": "f1f3c3c9a68add376906d629495b14cfae6b5059dce07186f37d0035d0553e91",
+      "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the recomputed results with reflecting sides, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/river_bank_storage/README.md",

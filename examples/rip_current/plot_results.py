@@ -226,7 +226,9 @@ def fig_profiles(kind, runs):
         wet_ax = f["wet"][r.axis].all(axis=0)
         wet_ed = f["wet"][r.edge].all(axis=0)
         ua = np.where(wet_ax, -r.line(f["u"], r.axis), np.nan)
-        ax_u.plot(r.xs, ua, color=color(c), lw=2, label=T("沖向きの流速 −u(Lagrangian)、", "offshore velocity −u (Lagrangian), ") + label(c))
+        wide = c.endswith("_wide")                   # 片方向の結合の線と重なるので、上に破線で描く
+        ax_u.plot(r.xs, ua, color=color(c), lw=1.4 if wide else 2, ls=(0, (5, 3)) if wide else "-", zorder=3 if wide else 2,
+                  label=T("沖向きの流速 −u(Lagrangian)、", "offshore velocity −u (Lagrangian), ") + label(c))
         if c == kind:
             ue = np.where(wet_ax, -r.line(f["uE"], r.axis), np.nan)
             ax_u.plot(r.xs, ue, color=color(c), lw=1.2, ls=":", label=T("沖向きの流速 −u^E(Euler)、", "offshore velocity −u^E (Eulerian), ") + label(c))

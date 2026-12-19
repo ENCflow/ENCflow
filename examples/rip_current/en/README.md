@@ -23,22 +23,26 @@ example that compares rips of the same mechanism with basin measurements is [rip
   two-way coupling (the speed of the mass transport of water; 0.64 m/s as the Eulerian mean velocity that a current meter
   measures) and 0.89 m/s with one-way coupling.
 - **Two-way coupling weakens the rip by 45 % and shortens its offshore reach after one hour to two thirds.** Waves
-  travelling against the rip grow to 1.57 m offshore of the channel (the offshore waves are 1 m) and break at the
+  travelling against the rip grow to 1.58 m offshore of the channel (the offshore waves are 1 m) and break at the
   entrance of the channel. The force of the breaking waves is directed onshore and pushes the rip back. That the
   wave–current interaction weakens rips was also shown by Yu & Slinn (2003)[^yu03]. Which coupling is closer to reality
   cannot be decided in this example (comparison with a basin experiment: rip_current_lab).
 - **Wavy shoreline**: the waves refract onto the shallow water in front of the horns (where the shoreline juts out),
   break earlier there, and raise the water level near the shoreline more than in the embayment. Water goes onshore over
-  the horns, flows along the shoreline toward the embayment (up to 0.57–0.61 m/s) and leaves offshore from the middle
-  of the embayment. The peak rip velocity is 0.39 m/s with two-way coupling and 0.68 m/s with one-way coupling; the rip
+  the horns, flows along the shoreline toward the embayment (up to 0.60–0.64 m/s) and leaves offshore from the middle
+  of the embayment. The peak rip velocity is 0.40 m/s with two-way coupling and 0.70 m/s with one-way coupling; the rip
   is weaker than in the channel of the bar and stands closer to the shore (70–90 m offshore). Two-way coupling weakens
-  the rip by about as much (43 %) as in the channel of the bar, and the flow along the shore becomes faster than the
+  the rip by about as much (42 %) as in the channel of the bar, and the flow along the shore becomes faster than the
   rip.
-- **Steadiness and grid**: the peak rip velocity and the flow along the shore become steady in about 20 minutes. The
-  head of the rip is still moving offshore after one hour (about 50 m per 10 minutes with one-way coupling, 15–20 m with
-  two-way coupling), so the offshore reach depends on how long the computation runs. Refining the grid from 5 m to 2.5 m
-  makes the peak rip velocity 9 % faster (0.54 m/s) and the offshore reach after one hour 14 % longer. The values on
-  the 5 m grid are not converged with respect to the grid.
+- **Steadiness and grid**: the peak rip velocity becomes steady in about 20 minutes. The head of the rip is still
+  moving offshore after one hour (about 50 m per 10 minutes with one-way coupling, about 15 m with two-way coupling), so
+  the offshore reach depends on how long the computation runs. Refining the grid from 5 m to 2.5 m makes the peak rip
+  velocity 9 % faster (0.54 m/s) and the offshore reach after one hour 15 % longer. The values on the 5 m grid are not
+  converged with respect to the grid.
+- **North and south sides**: the lines of symmetry between neighbouring rips are represented by walls for the flow and
+  reflecting sides for the waves. Solving a domain three times wider alongshore (three channels) gives the same central
+  rip as the 300 m domain (velocity differences of 0.8 % rms and 1.3 cm/s at most in the one-way case `bar_1w_wide`;
+  0.4 % and 0.6 cm/s in a trial with two-way coupling).
 - **What is not represented**: as the waves are phase-averaged, the pulsation of rips by wave groups and the instability
   of rips (meandering of the jet, eddy shedding) are not represented. The flow is depth-averaged.
 
@@ -120,7 +124,7 @@ Six cases are computed. `param.txt` (case `bar`) is the annotated template, and 
 ```bash
 cd examples/rip_current
 make                     # links, and the bathymetry and settings of all cases (make_init.py)
-make run                 # computes the 5 cases in turn (about 2 hours with one thread; bar_dx25 takes most of it)
+make run                 # computes the 6 cases in turn (about 2 hours with one thread; bar_dx25 takes most of it)
 python3 plot_results.py  # figures in figs/ and the table (argument en draws the English version into en/figs/; setup.webp can be drawn before computing)
 ```
 
@@ -147,13 +151,14 @@ one-way coupling. The grey lines are still-water depth contours, the black line 
 
 | Case | Peak rip velocity (m/s) | The same, Eulerian mean (m/s) | Offshore reach after one hour (m) | Peak feeder current (m/s) | Peak wave height offshore of the channel (m) |
 |---|---|---|---|---|---|
-| `bar` (two-way) | 0.49 | 0.64 | 373 | 0.37 | 1.57 |
-| `bar_1w` (one-way) | 0.89 | 0.96 | 558 | 0.39 | 1.21 |
-| `bar_dx25` (two-way, 2.5 m grid) | 0.54 | 0.69 | 426 | 0.41 | 1.62 |
+| `bar` (two-way) | 0.49 | 0.64 | 373 | 0.37 | 1.58 |
+| `bar_1w` (one-way) | 0.89 | 0.96 | 558 | 0.39 | 1.20 |
+| `bar_dx25` (two-way, 2.5 m grid) | 0.54 | 0.69 | 429 | 0.40 | 1.62 |
+| `bar_1w_wide` (one-way, centre of a domain three times wider alongshore) | 0.89 | 0.96 | 558 | 0.39 | 1.20 |
 
 The peak rip velocity is the maximum of the offshore velocity averaged over the two rows of the rip axis; in every case
-it occurs at the bar crest (x_s = 128 m). The offshore reach is the farthest position where the offshore velocity on the
-axis is at least 0.1 m/s (the head of the rip; it is still moving offshore after one hour).
+it occurs just offshore of the bar crest (x_s = 126–128 m). The offshore reach is the farthest position where the
+offshore velocity on the axis is at least 0.1 m/s (the head of the rip; it is still moving offshore after one hour).
 
 - Over the bar the waves break and their height falls from 1.2 m to 0.7 m, and the mean water level in the trough rises
   by 5–6 cm. On the channel axis breaking is weaker, and the water level just shoreward of the bar crest (x_s = 108 m)
@@ -161,16 +166,16 @@ axis is at least 0.1 m/s (the head of the rip; it is still moving offshore after
   both couplings (3.0 cm two-way, 2.7 cm one-way).
 - The feeder currents are fastest at x_s = 108 m and converge on y = 150 m from both sides of the channel. Their speed
   is also nearly the same for both couplings (0.37 and 0.39 m/s).
-- The difference lies in the waves in the channel. With two-way coupling, waves against the rip grow to 1.57 m offshore
+- The difference lies in the waves in the channel. With two-way coupling, waves against the rip grow to 1.58 m offshore
   of the channel and break at its entrance. The force of the breaking waves is directed onshore (520 N/m integrated over
   x_s = 80–200 m on the channel axis) and pushes the rip back. With one-way coupling, the waves in the channel travel to
   the shoreline breaking more weakly than over the bar (1.18 m at x_s = 128 m falls to 0.86 m at 78 m), and the force
   over the same stretch is directed offshore (290 N/m).
 - After one hour, the one-way rip keeps at least 0.1 m/s up to 560 m offshore, and its head is still moving offshore at
   about 50 m per 10 minutes. With two-way coupling, the rip spreads and weakens offshore of the channel, and the advance
-  of its head (370 m) slows to about 20 m per 10 minutes.
+  of its head (370 m) slows to about 15 m per 10 minutes.
 - With two-way coupling, the heightened waves that passed through the channel break near the shoreline and make an
-  onshore flow on the shoreward part of the channel axis (10–90 m from the shoreline, up to 0.18 m/s). With one-way
+  onshore flow on the shoreward part of the channel axis (up to 90 m from the shoreline, up to 0.17 m/s). With one-way
   coupling the flow is offshore there too. Haller et al. (2002)[^hal02] observed in their basin a secondary circulation
   caused by waves that passed through the channel and broke near the shoreline.
 
@@ -188,21 +193,22 @@ height. (c) Mean water level. (d) Alongshore flow near the shoreline (x_s = 27.5
 
 | Case | Peak rip velocity (m/s) | The same, Eulerian mean (m/s) | Offshore reach after one hour (m) | Peak flow along the shore (m/s) | Peak onshore flow over the horns (m/s) |
 |---|---|---|---|---|---|
-| `cusp` (two-way) | 0.39 | 0.54 | 308 | 0.61 | 0.28 |
-| `cusp_1w` (one-way) | 0.68 | 0.77 | 493 | 0.57 | 0.24 |
+| `cusp` (two-way) | 0.40 | 0.55 | 318 | 0.64 | 0.34 |
+| `cusp_1w` (one-way) | 0.70 | 0.79 | 503 | 0.60 | 0.31 |
 
 - The offshore waves refract onto the shallow water in front of the horns (with one-way coupling the wave height at
-  x_s = 152 m is 1.23 m over the horns and 1.15 m on the embayment axis). The waves in front of the horns break earlier
+  x_s = 152 m is 1.25 m over the horns and 1.15 m on the embayment axis). The waves in front of the horns break earlier
   and raise the water level near the shoreline more than in the embayment (the mean water level at x_s = 42 m is
-  10.8 cm over the horns and 3.2 cm on the embayment axis).
+  11.3 cm over the horns and 3.3 cm on the embayment axis).
 - This difference in water level drives a flow along the shoreline toward the embayment. The flow is fastest at
-  x_s = 27.5 m, peaking midway between the horn and the embayment (around y = 70 and 230 m). Water is supplied by an
-  onshore flow over the horns (peaking at x_s = 80–90 m), converges in the middle of the embayment and leaves offshore.
+  x_s = 27.5 m, peaking midway between the horn and the embayment (around y = 70–80 m and 220–230 m). Water is supplied
+  by an onshore flow over the horns (peaking around x_s = 80 m), converges in the middle of the embayment and leaves
+  offshore.
 - The rip is weaker than in the channel of the bar and is fastest close to the shore (x_s = 68 m with two-way coupling,
-  88 m with one-way; the shoreline of the embayment is at x_s = −25 m).
-- With two-way coupling, waves against the rip grow to 1.37 m offshore of the embayment (1.16 m with one-way coupling),
-  and the wave force integrated over x_s = 40–200 m on the embayment axis is 490 N/m onshore (60 N/m with one-way).
-  The rip weakens by 43 %, and the flow along the shore near the shoreline becomes the faster one.
+  93 m with one-way; the shoreline of the embayment is at x_s = −25 m).
+- With two-way coupling, waves against the rip grow to 1.38 m offshore of the embayment (1.17 m with one-way coupling),
+  and the wave force integrated over x_s = 40–200 m on the embayment axis is 520 N/m onshore (60 N/m with one-way).
+  The rip weakens by 42 %, and the flow along the shore near the shoreline becomes the faster one.
 
 ### Time evolution and grid
 
@@ -212,13 +218,15 @@ height. (c) Mean water level. (d) Alongshore flow near the shoreline (x_s = 27.5
 offshore velocity on the axis is at least 0.1 m/s). From the output every 10 minutes.
 
 - After the forcing is ramped up over 300 s, the peak rip velocity becomes steady in 20 minutes. From 20 minutes to one
-  hour it changes by at most 1.4 %, and the peak flow along the shore by at most 5 %.
-- The head of the rip is still moving offshore after one hour. With one-way coupling it keeps a speed of 45–60 m per
-  10 minutes; with two-way coupling it slows to 15–20 m per 10 minutes. Where the head stops cannot be told from this
-  computation (the heads of real rips are dispersed by pulsation due to wave groups and by longshore currents).
+  hour it changes by at most 1.1 %. The peak flow along the shore weakens by 6 % with two-way coupling on the wavy
+  shoreline (it is still slowly weakening after one hour) and changes by at most 4 % in the other cases.
+- The head of the rip is still moving offshore after one hour. With one-way coupling it keeps a speed of 50–60 m per
+  10 minutes; with two-way coupling it slows to about 15 m in the last 10 minutes. Where the head stops cannot be told
+  from this computation (the heads of real rips are dispersed by pulsation due to wave groups and by longshore
+  currents).
 - On the 2.5 m grid (`bar_dx25`) too, the peak rip velocity becomes steady in 20 minutes (0.54 m/s). After one hour
   the head of the rip moves at about 25 m per 10 minutes and reaches offshore a little faster than on the 5 m grid
-  (about 20 m).
+  (about 15 m).
 
 ## What this model cannot represent and the limits of accuracy
 
@@ -229,19 +237,24 @@ offshore velocity on the axis is at least 0.1 m/s). From the output every 10 min
   not fluctuate (it becomes steady except for the head of the rip moving offshore). The speed of real rips varies
   greatly with time.
 - **The choice of coupling makes a difference of nearly a factor of two**: between one-way and two-way coupling, the
-  peak rip velocity is 0.89 and 0.49 m/s in the channel of the bar and 0.68 and 0.39 m/s on the wavy shoreline, and the
+  peak rip velocity is 0.89 and 0.49 m/s in the channel of the bar and 0.70 and 0.40 m/s on the wavy shoreline, and the
   offshore reach after one hour in the channel of the bar is 560 and 370 m. Two-way coupling represents the heightening
-  of waves over a rip with phase-averaged waves without diffraction. The wave height offshore of the channel (1.57 m)
+  of waves over a rip with phase-averaged waves without diffraction. The wave height offshore of the channel (1.58 m)
   includes the effect of waves turning and gathering at the edges of the current, and may be higher than in reality
   because diffraction does not smooth the gathering. With two-way coupling in the basin example
-  [rip_current_lab](../../rip_current_lab/en/README.md), the maximum wave height offshore of the channel is about the same
-  as the measured maximum (7.0 and 6.8 cm in test C), and the growth lies closer to shore than measured.
-- **Reflection of waves at the sides**: the sides of the wave field do not reflect waves. The north and south sides
-  (lines of symmetry) are represented by lateral Neumann sides, so waves refracted by the flow toward the sides leave the
-  area. In this example, the ratio of the wave energy leaving through the sides to the incoming energy (out_W / in_W in
-  the ledger `wavefield.csv`; 33–35 %, the directionally spread waves crossing the north and south sides in both
-  directions) is the same within 0.3 points in both couplings, so little wave energy leaves with two-way coupling. In
-  the basin example, the jet flows along the sides and 17–30 % of the incoming wave energy leaves with two-way coupling.
+  [rip_current_lab](../../rip_current_lab/en/README.md), the waves offshore of the channel are higher than measured
+  (0.9–1.8 times the measurements at the measuring points offshore on the transect through the centre of the channel),
+  and the maximum wave height offshore of the channel is 8.2 cm in test C (the measured maximum is 6.8 cm).
+- **North and south sides**: the north and south sides are the lines of symmetry between neighbouring rips, represented
+  by reflecting sides for the wave field and walls for the flow. The energy of the directionally spread waves that the
+  north and south sides return is 50–52 % of the energy entering through the offshore side (reflected_W / in_W in the
+  ledger `wavefield.csv`), and no waves leave through the sides (out_W is below 10⁻⁷ of in_W). A wall of the flow is not
+  the same as a line of symmetry: when a domain halved by symmetry couples waves and flow two-way, the velocities can
+  differ from those of the whole domain by 10–20 % (test [test/wfreflect](../../../test/wfreflect/en/README.md)). In this
+  example, the central rip of `bar_1w_wide`, which solves a domain three times wider alongshore with one-way coupling,
+  is the same as in the 300 m domain (velocity differences of 0.8 % rms and 1.3 cm/s at most, the largest over the bar
+  in the row next to the wall). A trial computation of the same comparison with two-way coupling (not included in
+  the cases of this example) also gives velocity differences of only 0.4 % rms and 0.6 cm/s at most.
 - **Depth-averaged flow**: the vertical structure of a rip (the difference between the surface and the bottom layer) and
   the undertow near the bottom over the bar are not represented. The surface flow that carries swimmers and floating
   objects differs from the depth-averaged flow.
@@ -251,7 +264,7 @@ offshore velocity on the axis is at least 0.1 m/s). From the output every 10 min
 - **Fixed bed**: the morphological change in which rips scour channels and the channels pin the rips is not computed
   (sediment is computed by `f_wfsed`;
   [Coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed)).
-- **The spacing is given**: the walls on the north and south sides fix the rip spacing (300 m). How the spacing is
+- **The spacing is given**: the north and south sides fix the rip spacing (300 m). How the spacing is
   selected is not addressed. Tidal variation (rips often strengthen at low tide) is not included either.
 
 ## References

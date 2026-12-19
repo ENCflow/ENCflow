@@ -241,7 +241,7 @@ fn_wave の沿岸漂砂は、波浪場の漂砂(`f_wfsed`)とも、波による�
   `wf_gammax` は既定のまま始めてください。
 - **規則波**(`wf_wavetype = 2`)は波高が水深の γ 倍を超えた分を除く飽和砕波だけで、理論解と比べる
   検定用です。砕け始めた波が、深くなる所でも砕け続けて低くなる過程はないので、沿岸砂州を越えた波の谷の
-  波高を高く見積もります(水槽の規則波の実験で計測の 1.1〜1.7 倍。[examples/rip_current_lab](../../examples/rip_current_lab/README.md))。
+  波高を高く見積もります(水槽の規則波の実験で計測の 1.0〜1.8 倍。[examples/rip_current_lab](../../examples/rip_current_lab/README.md))。
 - **底面摩擦** `wf_fw` は既定 0(なし)です。
 
 式は[解説](wavefield_models.md#5-砕波底面摩擦上限)にあります。
@@ -642,8 +642,8 @@ Wsx・Wsy に立ち上げの係数を掛けた値を引きます)。
   波の場は全体の北半分と一致しますが、流れと連成して 600 s 後の流速は全体と rms で 11〜19 % 違います(波の
   外力を開始時のまま固定しても 19〜32 %。test/wfreflect。ENC の壁は線を斜めにまたぐ対角のエッジを閉じるためと
   考えられます)。流れと連成する計算は
-  全体の領域で解くか、半分の領域の差を見積もってから使ってください([examples/rip_current_lab](../../examples/rip_current_lab/README.md)
-  の全幅の比較)。
+  全体の領域で解くか、半分の領域の差を見積もってから使ってください([examples/rip_current](../../examples/rip_current/README.md)
+  の南北に 3 倍の領域・[examples/rip_current_lab](../../examples/rip_current_lab/README.md) の水槽の全幅との比較)。
 
 ### 波と土砂
 
