@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "c478385ce0b7c71b06f12969d9ac8f13ee38e4f1d55ad6da6d65cad7cbf1d576",
-      "target_sha256": "09ca97d043017bd9023f1b4c23ef7ebb1852c794b1ad82a19a2fde656d75d33f",
-      "reviewer": "Claude (Claude Code session; the example tsunami_mangrove added to the rows of coastal forests, run-up and urban flooding with resolved buildings, and a sentence on supercritical flow striking rows of buildings added to the key points of urban flooding, in both files; the changed lines compared)",
+      "source_sha256": "fe3606ebec60eec0293dd6d58b837722f1bd9944a8510bf54bec64f83cd75fed",
+      "target_sha256": "fbd1eaf909e9310d76ce627a85f5141549e7b0a64b3444d9cefef38bd78af98d",
+      "reviewer": "Claude (Claude Code session; the example floodplain_forest added to the row of flood-defence and riparian forests in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "3decf41b5a480babf28ceca7f64a1fbce58cefc22f4eb4a92f674dbb4ef5937a",
-      "target_sha256": "75a215379208369bceffdfa00de0fdf01ce66b3b945de523801e0341fa2d1c4f",
-      "reviewer": "Claude (Claude Code session; the links to the tsunami_mangrove example, the corrected row of the mangrove model (N from the spacing) and its note changed in both files; the changed lines compared)",
+      "source_sha256": "eb60dcf156a2ed91c2212d1cbad2cf405a9ad43d3d6197429e4a615a61577668",
+      "target_sha256": "e871d721c1eafea2b3f530f2c6a8e89a447d6fb5822a8cc3cb703d7c36b51276",
+      "reviewer": "Claude (Claude Code session; a bullet linking the example floodplain_forest added to section 9 (typical values) and a bullet on checks of the resistance set from stand data added to section 11 (limitations), in both files; the changed lines compared: same numbers and links, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/vz.md",
@@ -968,11 +968,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "ac32e12a24b40dcd22bd6437f76a38a7669196f495450e911fa5ccef66935d48",
-      "target_sha256": "566e494096c9dcc594db1efec4ec6e638876973090c2e6f99d0888ec464a2313",
-      "reviewer": "Claude (Claude Code session; the row of the example tsunami_mangrove in the table of coastal examples and its entry in the process chains added in both files; the changed lines compared)",
+      "source_sha256": "c61821eef263f51de0a44b22eeae89666e1ba3b31a9fabc9414ce534827d9b90",
+      "target_sha256": "5adfaa9787ebe7c49bdd0d61aefa39300b64da1cd6faa88d098c0616e6ee8dfe",
+      "reviewer": "Claude (Claude Code session; the row of the example floodplain_forest in the river part of the table and its entry in the chains of processes added to both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/ashfall_lahar/README.md",

@@ -34,6 +34,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
 | [retention_basin/](retention_basin/) | 同じ遊水域に自然の遊水・霞堤・越流堤で川の水を入れ、効く洪水と効かない洪水を比べる | 堤防の仮想壁面 fn_bank(越流堤・霞堤の開口)、越流の係数 bank_cw、排水門(カルバートのフラップ culv_flap)、区間流入・水位規定 |
+| [floodplain_forest/](floodplain_forest/) | 高水敷に円柱の樹林を置いた野外規模の水路実験(Ji ら 2026)で、水位と流速の横断分布を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、粗度のマップ fn_rn(主流路と高水敷)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、拡散項 f_diffusion_term、プローブ・測線 |
 | [paddy_dam/](paddy_dam/) | 低平地の排水区(内水)で、田んぼダムが集落の浸水と田面水の物質の行方をどう変えるかを、細かい格子と粗い格子で比べる | 水田貯留 fn_paddy(区画の解像 fn_pd_plot・双方向 f_pd_exchange・集水面積率 fn_pd_catch)、ポンプ、水質 fn_wq |
 | [paddy_basin/](paddy_basin/) | 傾斜地の流域で、田んぼダムによる出口のピークカット率を水田面積率と雨を変えて計算し、田んぼダムの手引きの概算式と比べる | 水田貯留 fn_paddy(表現 A の片方向・取組率 pd_adopt)、河道マスク fn_rw、サブグリッド河道幅 fn_width、水位規定、測線 |
 | [detention_infiltration/](detention_infiltration/) | 開発地ごとの調整池・同じ量の浸透施設・出口の調節池で、流域の出口の流量と地下水位による違いを比べる | ダム・湖沼のオリフィス(モード 3。調整池)、浸透能のマップ fn_gw_ksv、Green-Ampt、土層の側方流 f_gwlateral、降雨 |
@@ -118,6 +119,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 洪水 → 越水 → 破堤 → 氾濫 → 家屋の流失(二線堤で止める): [levee_breach/](levee_breach/)。
 - 本川の洪水 → 狭窄部で合流点の水位が上がる → 支川の背水・逆流 → 支川の低い堤防の越水 → 堤内地の浸水(ピークが重なると増える。背水区間の堤防のかさ上げ・水門と排水ポンプで変わる): [confluence_backwater/](confluence_backwater/)。
 - 川の洪水 → 自然堤防・霞堤の開口・越流堤から遊水域へ → 下流の危険箇所のピークの低減と遅れ(天端の高さの良し悪しは洪水の形で入れ替わり、二山・計画超過では遊水域が先に満杯になる。越流で川の水位が下がるので、遊水地なしの水位を使う簡便な貯留計算とは越流量が大きく違う): [retention_basin/](retention_basin/)。
+- 川の洪水 → 高水敷の樹林(円柱の抗力)→ 林の中で遅くなった流れが主流路へ移る → 主流路の流速の増加・林の上流のせき上げ・林の後ろの遅い流れ(野外規模の水路の計測との比較。円柱の諸元から決めた抗力では、林の中の流速を計測の 3 倍に計算する): [floodplain_forest/](floodplain_forest/)。
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
 - 出水の土砂 → 貯水池のデルタの前進と容量の減少 → ゲートで水位を下げた排砂 → 下流への土砂(水位の下げ方・出水の大きさ・池の幅、毎年の排砂で保てる容量): [reservoir_sediment/](reservoir_sediment/)。

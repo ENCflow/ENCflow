@@ -317,6 +317,9 @@ resistance of the trees in n, and using it together with the drag of trees and f
   [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md) estimates the frontal area of the roots
   as parabolas and sets $`C_D a`$ of three layers up to 0.076 m, 0.152 m and 0.26 m above the ground to 2.29, 1.55 and
   0.40 /m ($`C_D = 1`$).
+- The array of cylinders in the field-scale flume is computed by the
+  [floodplain_forest example](../../../examples/floodplain_forest/en/README.md) with $`C_D a = 0.278`$ /m (one
+  layer, $`C_D = 1`$), comparing the water levels and the lateral distributions of velocity with the measurements.
 
 ## 10. Combination with driftwood
 
@@ -334,6 +337,14 @@ resistance of the trees in n, and using it together with the drag of trees and f
   main channel is represented only weakly by the zero-equation eddy viscosity of the
   [diffusion term](diffusion.md). The tendency is to overestimate the velocity in the main channel and underestimate
   that in the forest.
+- **Checks of the resistance set from stand data**: for the forest of cylinders on the floodplain of a field-scale
+  flume (the [floodplain_forest example](../../../examples/floodplain_forest/en/README.md)), $`C_D a`$ set from the
+  dimensions of the cylinders with $`C_D = 1`$ gave 3 times the measured velocity in the forest. $`C_D`$ that fits
+  the measured water surface slope and velocity in the forest is 2.6 to 15, and the cause cannot be decided from the
+  data ("Mismatch of the velocity in the forest" of the example). In the flume experiment of model
+  mangroves and a tsunami (the [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md)), the
+  values set from the dimensions give a time variation of the depth behind the forest that agrees with the
+  measurements, with the maximum depth 6 to 17 % smaller.
 - **Vertical structure**: the turbulence of the trunk wakes and the flow beneath the crowns (flow with velocities
   separated in the vertical) are not represented.
 - **Sediment in submerged vegetation**: the bed shear is computed with the depth-averaged velocity, so it is

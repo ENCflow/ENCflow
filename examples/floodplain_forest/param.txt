@@ -1,0 +1,40 @@
+!======================================================================
+! examples/floodplain_forest: 高水敷に円柱の樹林を置いた野外規模の複断面水路の実験(Ji ら 2026)— 円柱の樹林あり、格子 20 cm
+!   韓国建設技術研究院の河川実験センター(安東)の直線の複断面水路(幅 11 m)。幅 4.3 m の高水敷の x = 60〜120 m に
+!   直径 0.05 m の円柱 1407 本を千鳥に立て(5.56 本/m²)、流量 1.67 m³/s を定常に流した(README)。
+!   このファイルは veg(円柱の樹林あり、格子 20 cm)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は
+!   make_init.py が時間刻み・入力・結果・渦動粘性の係数の行を差し替えて書く。入力は make(make_init.py)が
+!   input_dx20/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.04                 ! 時間刻み (s)。dt = 0.2 Δx(格子によらずクーラン数がそろう。最大 0.75)
+  t0 = 0
+  tt = 1200                 ! 計算終了 (s)。20 分(最後の 5 分の時間平均を計測と比べる)
+  dt_disp = 600
+  dt_file = 600             ! 分布の出力は 10 分おき(定常の確認と図)
+  dt_recrd = 5              ! プローブの出力は 5 秒おき
+  st_recrd = 600            ! プローブは 10 分から記録する(最後の 5 分を時間平均に、その前の 5 分を定常の確認に使う)
+  fn_geoinfo = 'input_dx20/geoinfo_veg.txt'      ! 格子・地盤高・粗度・樹林の抵抗(make_init.py)
+  fn_initial = '-'          ! 初期条件(下の &list_initial。水位が一様な静水)
+  fn_enc = '-'              ! 浅水流の計算の調整(下の &list_enc。拡散項)
+  fn_boundary = 'input_dx20/boundary.txt'        ! 上流の枠に流量、下流の枠に水位
+  fn_record = 'input_dx20/record.txt'            ! 断面 A・B の横断、C1〜C4、主流路の中央のプローブ(probes.csv)
+  dir_data = 'input_dx20'
+  dir_result = 'result_veg'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_e = 1               ! 水位 E
+  f_out_u = 1               ! 流速 u(東 = 下流が正)
+  f_out_v = 1               ! 流速 v(南 = 右岸の向きが正)
+  f_check_cfl = 1
+/
+
+&list_enc
+  f_diffusion_term = 2      ! 拡散項(ゼロ方程式モデル ν = α u* h)
+  p_diffusion_alpha = 0.068 ! α(既定 κ/6。感度 _a03 は 0.3)
+/
+
+&list_initial
+  f_htype = 2               ! 初期水位を一様に与える
+  e0 = 99.21                ! 初期の水位 (m。標高)
+/
