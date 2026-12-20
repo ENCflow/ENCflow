@@ -1054,39 +1054,41 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    also change with the grid (in [examples/mesa](../../../examples/mesa/en/README.md) the section with Δx = 4 m is
    gentle and only the initial cliff collapses).
 
-   **How the free-face height is measured (`rf_iso`)**: the default (`rf_iso` = 1) measures independently of the
-   slope aspect. The window version takes as the free-face height $`H_w`$ the largest drop to a window cell m
-   multiplied by $`\min(1, r_c/d_m)`$ ($`d_m`$ is the distance to the cell). This converts the drop to a cell farther than r_c to the distance r_c with the slope to
-   that cell, measuring the drop on the circle of radius r_c in the directions of the window cells (the half-width
-   of the window is rounded up, $`n = \lceil r_c/\Delta x \rceil`$). The neighbour version makes the critical height
-   of an edge proportional to the edge length ($`H_c\,d_k/\Delta x`$; diagonal $`H_c\sqrt{2}`$). Both make the
-   critical slope of a plane slope exactly $`H_c/r_c`$ (neighbour version $`H_c/\Delta x`$) along the axes and the
-   diagonals (our own simplification; developer.md sec. 176). The remaining dependence on direction is that the critical slope comes
-   out larger on slopes facing between the directions of the window cells (between the axis and the diagonal): at
-   most 8 % for the neighbour version and a window of half-width n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 %
-   for n ≥ 4. On slopes that are not planar, the spacing of the window cells (steps of Δx up to the distance r_c along the
-   axes, steps of √2Δx up to √2 r_c at the window corners along the diagonals) also makes a difference with direction. On
-   a convex shoulder that steepens outward, the converted drop to a cell farther than r_c exceeds the drop at the distance
-   r_c (the chord to the cell passes below the section), so a slope descending diagonally, where the window reaches its
-   corners, is read higher (on the plateau with a convex shoulder in [test/rockfall](../../../test/rockfall/en/README.md),
-   the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes).
-   Conversely, on a section whose drop levels off at the foot of a cliff exactly r_c away, the axis direction, which has
-   a cell exactly r_c away, takes the maximum and the diagonal direction reads 1 to 2 % less. In runs where the shape
-   splits depending on whether collapse continues or stops right at H_c, such differences can grow into a bias along the
-   grid axes (the cap rock of rc2 in [examples/mesa](../../../examples/mesa/en/README.md) becomes a star).
+   **How the free-face height is measured (`rf_iso`)**: the default (`rf_iso` = 2) measures independently of the
+   slope aspect. The window version takes as the free-face height $`H_w`$ the largest drop to the cells inside the disc
+   of radius r_c ($`d_m \le r_c`$; $`d_m`$ is the distance to the cell) and to $`N_p = 8\max(4, n)`$ points spaced evenly
+   on the circle of radius r_c (the height of a point is bilinearly interpolated from the 4 cells around it;
+   $`n = \lceil r_c/\Delta x \rceil`$) (our own simplification; developer.md sec. 176.11). The neighbour version makes the
+   critical height of an edge proportional to the edge length ($`H_c\,d_k/\Delta x`$; diagonal $`H_c\sqrt{2}`$). Both
+   make the critical slope of a plane slope exactly $`H_c/r_c`$ (neighbour version $`H_c/\Delta x`$) along the axes and
+   the diagonals (developer.md sec. 176). The remaining dependence on direction is that the critical slope comes out
+   larger on slopes facing in between: for the window version by at most $`1/\cos(\pi/N_p)`$ times between the point
+   directions (0.5 % or less), for the neighbour version by at most 8 %. Since the window version reads nothing beyond
+   r_c, it does not read a slope descending diagonally too high even on a convex shoulder that steepens outward, and on
+   the plateau with a convex shoulder in [test/rockfall](../../../test/rockfall/en/README.md) the upper contours of the
+   collapsed plateau differ by at most 0.16 m with direction. On curved terrain some dependence on direction remains:
+   the final slope of a conical hill is 0.976–1.000 (r_c = Δx), 0.959–1.044 (3Δx) and 0.986–1.000 (8Δx) times the
+   critical slope. The collapse takes about 1.2 to 1.3 times as long to compute as with 1.
 
-   `rf_iso` = 2 (disc) limits the window to the disc of radius r_c and takes as $`H_w`$ the largest drop to the cells
-   inside the disc ($`d_m \le r_c`$) and to $`N_p = 8\max(4, n)`$ points spaced evenly on the circle of radius r_c (the
-   height of a point is bilinearly interpolated from the 4 cells around it) (our own simplification; developer.md
-   sec. 176.11). Since it reads nothing beyond r_c, it does not read the diagonal of a convex shoulder too high, and on
-   the plateau of test/rockfall the upper contours differ by at most 0.16 m with direction. On a plane slope the critical
-   slope is steeper only between the point directions, by at most $`1/\cos(\pi/N_p)`$ times (0.5 % or less). The
-   dependence of the final slope of a conical hill on direction drops from 6.2 % with 1 to 1.4 % at r_c = 8Δx, but stays
-   about the same as with 1 at r_c = Δx and 3Δx (0.976–1.000 and 0.959–1.044 times the critical slope). Run with 2,
-   rc2 of examples/mesa gives no star and the cap rock stays close to a circle, but a step where collapse stopped
-   remains at one place and retreats fast, so the split into a shoulder that keeps collapsing and a step where it
-   stopped remains. The collapse takes about 1.2 to 1.3 times as long to compute as with 1. The neighbour version
-   (`rf_rc` = 0) is the same as 1.
+   With `rf_iso` = 1 the window version takes as $`H_w`$ the largest drop to a window cell m multiplied by
+   $`\min(1, r_c/d_m)`$ (the half-width of the window is n; our own simplification; developer.md sec. 176). This converts
+   the drop to a cell farther than r_c to the distance r_c with the slope to that cell, measuring the drop on the circle
+   of radius r_c in the directions of the window cells. The neighbour version is the same as 2. On a plane slope the
+   critical slope is the same as with 2 along the axes and the diagonals, and comes out larger between the directions of
+   the window cells by at most 8 % for n = 1, 3 % for n = 2, 1.3 % for n = 3 and under 1 % for n ≥ 4. On slopes that are
+   not planar, the spacing of the window cells (steps of Δx up to the distance r_c along the axes, steps of √2Δx up to
+   √2 r_c at the window corners along the diagonals) also makes a difference with direction. On a convex shoulder that
+   steepens outward, the converted drop to a cell farther than r_c exceeds the drop at the distance r_c (the chord to the
+   cell passes below the section), so a slope descending diagonally, where the window reaches its corners, is read
+   higher (on the plateau with a convex shoulder in test/rockfall, the upper contours of the collapsed plateau lie
+   0.76–0.97 m further in along the diagonals than along the axes). Conversely, on a section whose drop levels off at
+   the foot of a cliff exactly r_c away, the axis direction, which has a cell exactly r_c away, takes the maximum and the
+   diagonal direction reads 1 to 2 % less. The final slope of a conical hill is 0.984–1.024 (r_c = Δx), 0.948–1.028
+   (3Δx) and 0.938–1.000 (8Δx) times the critical slope. In runs where the shape splits depending on whether collapse
+   continues or stops right at H_c, such differences can grow into a bias along the grid axes. In rc2 of
+   [examples/mesa](../../../examples/mesa/en/README.md) the cap rock becomes a star with 1; with 2 it stays close to a
+   circle, but a step where collapse stopped remains at one place and retreats fast, so the split into a shoulder that
+   keeps collapsing and a step where it stopped remains.
 
    If the window version is given r_c smaller than Δx, the step to the neighbouring cell is taken as a uniform slope over
    Δx and converted to r_c (`rf_iso` = 1 and 2), so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the
@@ -1631,6 +1633,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-20 | The default way of measuring the free-face height in the window version of rockfall becomes the drop within the disc of radius r_c (default of `rf_iso` 1 → 2; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with the window version (`rf_rc` > 0) of rockfall (`f_rockfall`). Before, the drops to the window cells were converted to the distance r_c, and on a convex shoulder that steepens outward a slope descending diagonally read too high (on the plateau with a convex shoulder of test/rockfall, the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes; with the disc they differ by at most 0.16 m with direction). On the window version of the plateau of test/rockfall, the volume moved by rockfall goes from 2358.92 to 2371.45 m³ and the plateau top (z ≥ 9.5 m) from 225 to 221 cells. The neighbour version (`rf_rc` = 0) does not change | `rf_iso = 1` | §176.12 |
 | 2026-12-18 | The default way of measuring the free-face height of rockfall becomes the one independent of the slope aspect (default of `rf_iso` 0 → 1; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with rockfall (`f_rockfall`). Before, a slope descending diagonally read √2 times higher, and rockfall stopped on the diagonals at 1/√2 of the slope on the axes (a conical hill collapsed into a square pyramid; on the cones of test/rockfall the final diagonal slope goes from 0.705 to 1.000 times the critical slope). Diagonal edges collapse less (on the standard plateau of test/rockfall the volume moved by rockfall goes from 546.47 to 527.47 m³). Combined with avalanching (`f_repose`), rockfall with H_c at or above tan φ_r·Δx (for the window version, about tan φ_r·r_c or above) hardly occurs any more (before, it occurred on diagonal steps; the slump-block configuration of examples/meander lowered H_c from 1.5 to 1.2 m) | `rf_iso = 0` | §176 |
 | 2026-12-17 | The runoff in the water source `dissol_src = 5` of limestone dissolution (recharge to the rock + runoff on bare rock) is the rain minus the infiltration, as in `dissol_src = 3` (§7) | Runs with `dissol_src = 5`, in cells whose soil is thinner than `dissol_sdsurf` (bare rock). Before, the runoff was the rain minus the recharge to the rock, which overestimated the runoff where the recharge was smaller than the infiltration and underestimated it where it was larger (in configuration J of test/dissol, a dissolved thickness of 5.2e-4 m where it is 4.6e-4 m). Runs with `dissol_src` 1 to 4 do not change | | §86.9 |
 | 2026-12-05 | The erosion depth of dry-slope erosion (`f_splash`) is capped again by the soil depth at the time it is applied (cells whose soil a slope failure or debris flow reduced in the same update; §6) | Runs that combine `f_splash` with `f_debris` (including `f_slide`). Before, erosion could cut below the bedrock surface, leaving cells with negative soil depth and negative groundwater storage (in configuration l of test/splashslide, 31 cells with negative soil depth, the lowest −4.8 mm; now 0. The discharge out of the system goes from 35.72 to 8.22 m³) | | §48.9 |

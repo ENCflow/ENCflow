@@ -17,10 +17,10 @@ slope, and the radius of the contours, which on axisymmetric terrain should not 
 [Rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) and
 [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall).
 
-The volume is conserved to rounding (at most 4.3e-13 m³), and talus dissolution matches the analytical solution to the
+The volume is conserved to rounding (at most 6.5e-13 m³), and talus dissolution matches the analytical solution to the
 printed digits of the output (7e-5 m). The height difference at the end slightly exceeds H_c because the relaxation has
 not fully converged (standard 4.0001 m, window 4.0044 m, sea 4.0040 m), and the criteria allow margins of 1e-3, 1e-2 and
-1e-2 m respectively. On the cones, the isotropic measure (`rf_iso` = 1, the default) and the disc measure (`rf_iso` = 2)
+1e-2 m respectively. On the cones, the disc measure (`rf_iso` = 2, the default) and the isotropic measure (`rf_iso` = 1)
 give final slopes along the axes and the diagonals that agree with the critical slope within 0.8 %, while the legacy
 measure (`rf_iso` = 0) gives 1/√2 of it along the diagonals (0.705, 0.706), and the contours bulge towards the diagonals.
 In the directions in between, which are not judged, the isotropic adjacent version is 5.2 % steeper at 22.5° and the disc
@@ -59,7 +59,7 @@ not collapse because of its height.
 | Terrain | `make_init.py`: the 21 × 21 cells whose centres lie within 10 m of the centre form a plateau z = 10 m (vertical free face); elsewhere z = 0 |
 | Water | none (h0 = 0). Only the undercut version has rain, which all infiltrates, so no surface flow appears |
 | Soil | sd0 = 20 m (0 in the bedrock version and talus dissolution: `sd_zero.txt` written by `make_init.py --sdzero`) |
-| Rockfall | `rf_hc` = 4 m, `rf_phi` = 35°, `rf_relax` = 0.5, `rf_hmin` = 0.01 m and `rf_iso` = 1 (both default; the height of the free face is measured independent of the slope aspect), `fluv_dzmax` = 0.5 m, `fluv_porosity` = 0.4 |
+| Rockfall | `rf_hc` = 4 m, `rf_phi` = 35°, `rf_relax` = 0.5, `rf_hmin` = 0.01 m and `rf_iso` = 2 (both default; the height of the free face is measured independent of the slope aspect, in the window version as the drop within the disc of radius $`r_c`$), `fluv_dzmax` = 0.5 m, `fluv_porosity` = 0.4 |
 | Time | dt = 0.1 s, terrain update every step (`dt_geomorph` = 0, `morfac` = 1), 60 s = 600 updates (exceptions in the table below) |
 | Output | `save*/state.dat` (final z and sd, double precision), `result*/Z9998.txt`, `Sd9998.txt`, `Ht9998.txt` (final z, sd and talus thickness ht, 4 decimals), `Screen*.log` (ledgers) |
 
@@ -67,7 +67,7 @@ not collapse because of its height.
 |---|---|---|
 | standard `param.txt` | − | (1)–(4) |
 | bedrock `param_bed.txt` | soil 0, `rf_bedrock` = 1 (bedrock collapses; no supply cap by sd) | (1)–(3), (4'), (8) |
-| window `param_rc.txt` | `rf_rc` = 3 m (7 × 7-cell window) | (1)–(4); (2) uses the drop within the window |
+| window `param_rc.txt` | `rf_rc` = 3 m (disc of radius 3 m, within a 7 × 7-cell window) | (1)–(4); (2) uses the drop within the disc |
 | support `param_face.txt` | window + `rf_fface` = 0 (column collapse), 150 s = 1500 updates | (1)–(4), (6) |
 | undercut `param_uc.txt` | support + `rf_uc` = 0.5 m, `rf_hc` = 15 m, `rf_ftalus` = 1, dry erosion `f_splash` (`spl_kr` = 0.1, `spl_kt` = 0.05, `spl_h` = 1.5, `spl_dzmax` = 0.2 m), `spl_strata` (z ≥ 0: 1, z ≥ 8 m: 0.1), rain 10 mm/h (Green-Ampt 36 mm/h), `morfac` = 1e4, 500 s = 5000 updates | (1)–(4), (6), (7); (1) uses the export ledger |
 | sea `param_sea.txt` | x < 10 m are sea cells (`zinit_sea.txt`, `sw_sea.txt` written by `make_init.py --sea`) | (1)–(5); (1) uses the ledger of export to the sea |
@@ -161,8 +161,8 @@ Where both rock and talus act on an edge, the larger move is used. The talus spr
 
 **Window version (`rf_rc` > 0).** With the step rule, a cliff split into steps of a few cells does not collapse because no
 single step reaches $`H_c`$ (the critical height depends on Δx). The window version takes as the height of the free face
-the drop $`H_w`$ measured with a window of radius $`r_c`$ (the expression is under "Isotropic measure" next; here
-$`r_c`$ = 3 m, a 7 × 7-cell window), and moves the excess across edges steeper than the angle of repose (capped by that
+the drop $`H_w`$ measured with a window of radius $`r_c`$ (the default expression is under "Disc measure" below; here
+$`r_c`$ = 3 m, a disc of radius 3 m within a 7 × 7-cell window), and moves the excess across edges steeper than the angle of repose (capped by that
 edge's excess over the angle of repose).
 
 ```math
@@ -170,7 +170,7 @@ e_e = \min\left(H_w - H_c,\ d_e - L_e\tan\phi\right)
 \qquad \left(H_w > H_c,\ d_e > L_e\tan\phi\right)
 ```
 
-**Isotropic measure (`rf_iso` = 1, the default).** The window version weights the drop to each cell m of a window of
+**Isotropic measure (`rf_iso` = 1).** The window version weights the drop to each cell m of a window of
 half-width $`n = \lceil r_c/\min(\Delta x, \Delta y)\rceil`$ to convert it to the distance $`r_c`$, and takes the maximum
 (developer.md §176). When a planar slope of gradient S goes down in the direction θ (measured from the x axis), rockfall
 stops at the slope $`S_{\rm crit}`$ below.
@@ -207,7 +207,7 @@ S_{\rm crit}(\theta) = \frac{S_C}{\lvert\cos\theta\rvert + \lvert\sin\theta\rver
 the diagonals. With either measure, a cone at the end has a face at the slope $`S_{\rm crit}`$ in its upper part and
 talus at the slope 0.70 at its foot.
 
-**Disc measure (`rf_iso` = 2).** The window version takes as the height of the free face the largest drop within the
+**Disc measure (`rf_iso` = 2, the default).** The window version takes as the height of the free face the largest drop within the
 disc of radius $`r_c`$: the largest of the drops to the cells within the disc ($`d_m \le r_c`$) and the drops to
 $`N_p`$ points equally spaced on the circle of radius $`r_c`$ (the height $`\hat z`$ of a point is the bilinear
 interpolation of the 4 cells around it) (developer.md §176.11).
@@ -328,11 +328,12 @@ over all cells (1 cell = 1 m²).
   neighbours over all cells, divided by the ratio of the edge length, satisfies
   $`\max \lvert z_k - z_i \rvert\,\Delta x/L_e \le H_c + \epsilon`$ with ε = 1e-3 m (1e-2 m in the sea version, where the
   steps facing the sea have no talus to support them and relax slowly). In the window version, the cells with an edge
-  steeper than the angle of repose ($`z_i - z_k > L\tan\phi`$) satisfy $`\max H_w \le H_c + 10^{-2}`$ m (7 × 7-cell window;
-  $`H_w`$ is the expression of the isotropic measure). The support and undercut versions use the same expression as the
+  steeper than the angle of repose ($`z_i - z_k > L\tan\phi`$) satisfy $`\max H_w \le H_c + 10^{-2}`$ m ($`H_w`$ is the
+  expression of the disc measure, with the 28 cells within the disc of radius 3 m and 32 points on the circle). The support and undercut versions use the same expression as the
   window version, limited to cells with no neighbour higher than the critical height $`H_c L_e/\Delta x`$ above them
-  (columns that can start to fall; $`H_c`$ = 15 m in the undercut version). A run with `rf_iso` = 0 is checked by passing
-  `iso=0` to `Check_rockfall.py`, which uses the legacy measure (steps not multiplied by $`\Delta x/L_e`$, and the drop to
+  (columns that can start to fall; $`H_c`$ = 15 m in the undercut version). A run with `rf_iso` = 1 is checked by passing
+  `iso=1` to `Check_rockfall.py`, which converts the drops to the cells of the window (7 × 7 cells), and a run with
+  `rf_iso` = 0 by passing `iso=0`, which uses the legacy measure (steps not multiplied by $`\Delta x/L_e`$, and the drop to
   the lowest point in a square window; ε = 5e-2 m in the sea version).
 - **(3) Talus balance.** In every cell $`h_t - (z - z_0)^{+} \ge -2\times10^{-4}`$ m (ht is output with 4 decimals), and
   $`\sum h_t > 0`$.
@@ -388,8 +389,8 @@ W.
 |---|---|---:|---|---|---|
 | standard | 4.252e-13 | 4.000143 | −4.99e-05 / 322.93 / 322.93 | 6.040e-14 | − |
 | bedrock | 4.252e-13 | 4.000143 | −4.99e-05 / 322.93 / 322.93 | (4') 4.993e-05 | (8) 0 |
-| window | 9.148e-14 | 4.004409 | −4.97e-05 / 779.41 / 778.79 | 7.949e-14 | − |
-| support | 1.035e-13 | 3.772875 | −4.95e-05 / 1117.19 / 1065.77 | 9.992e-14 | (6) 1.281 |
+| window | 6.458e-13 | 4.004406 | −4.94e-05 / 782.67 / 782.03 | 7.017e-14 | − |
+| support | 3.741e-14 | 3.772988 | −4.92e-05 / 1117.20 / 1065.78 | 1.099e-13 | (6) 1.281 |
 | undercut | −3261.41843 = −3261.41843 | 10.205456 | 0.00e+00 / 7.33 / 0.00 | 2.029e-12 | (6) 5.597, (7) 80 columns, 441 → 289 cells |
 | sea | 165.58358 = 165.58358 | 4.004000 | −4.99e-05 / 236.80 / 236.80 | 6.040e-14 | (5) 0 |
 
@@ -400,9 +401,9 @@ W.
 | T3 soil balance | 6.66e-05 m | < 3e-4 m |
 | T4 cells where talus runs out / remains | 92 / 172 | both > 0 |
 
-- The volume of the four land-only configurations is conserved to rounding (at most 4.3e-13 m³), and the co-update of z
+- The volume of the four land-only configurations is conserved to rounding (at most 6.5e-13 m³), and the co-update of z
   and sd holds to at most 2.0e-12 m (undercut version). The volume moved according to the ledger "rockfall moved" (bulk
-  volume summed over all moves, including talus moving again) is 527.47 m³ (standard), 2358.92 m³ (window), 3815.68 m³
+  volume summed over all moves, including talus moving again) is 527.47 m³ (standard), 2371.45 m³ (window), 3815.68 m³
   (support), 864.03 m³ (undercut) and 597.69 m³ (sea), and the `fluv_dzmax` cap acts 0 times in every configuration.
 - The minimum in (3) is negative (−5.0e-5 m) because ht is rounded in the output. In the support version Σht exceeds
   Σ(z − z0)⁺ by 51 m³: part of the talus lies on shelves (fallen columns) below the initial surface. In the undercut
@@ -412,7 +413,7 @@ W.
   to 361 cells, and the largest talus thickness is 2.03 m (derived values from Z and Ht9998). The z of the bedrock version
   equals the standard one to the last digit ((8): 0 m).
 - In the window version the edge is cut into 4 steps at 9.83, 7.44, 6.74 and 5.83 m, the talus reaches 3.44 m and the
-  plateau top keeps 225 cells. $`\max H_w`$ exceeds $`H_c`$ by 4.4e-3 m and uses nearly half of the tolerance 1e-2 m
+  plateau top keeps 221 cells. $`\max H_w`$ exceeds $`H_c`$ by 4.4e-3 m and uses nearly half of the tolerance 1e-2 m
   (relaxation capped by the excess over the angle of repose converges slowly).
 - The support version forms a staircase of shelves at 9.55, 8.25, 7.54, 5.86 and 4.77 m (the last is rock at 4.0 m under
   0.77 m of talus), and the talus spreads with slope 0.70 out to x = 4 m, up to 4.07 m thick. $`\max H_w`$ = 3.77 m is
@@ -583,7 +584,8 @@ dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, 
   detail), [Limestone dissolution](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) (talus
   dissolves first)
 - developer.md §48.7 (design, trials and verification of rockfall and talus), §176 (`rf_iso`, measuring the height of
-  the free face independently of direction; the disc measure and the plateau with a curved section in §176.11), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
+  the free face independently of direction; the disc measure and the plateau with a curved section in §176.11, and the switch of the default to the disc
+  in §176.12), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
   form) (in Japanese)
 - [test/repose](../../repose/en/README.md) (angle-of-repose collapse), [test/bedmix](../../bedmix/en/README.md) (rockfall
   with mixed grain sizes on the same plateau), [test/dissol](../../dissol/en/README.md) (limestone dissolution)

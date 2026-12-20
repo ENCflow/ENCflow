@@ -135,7 +135,7 @@ removed.
 $`\tan\phi_r\,d_k`$ on an edge k whose source cell has soil, $`\mathrm{relax}\cdot e/16`$ per update towards the lower side.
 As long as it relaxes steps faster than the flow cuts them, the steps of slopes with soil do not exceed
 $`\tan\phi_r\,d_k`$. The adjacent version of rockfall (`rf_rc` = 0) moves the part of a step above
-$`H_c\,d_k/\min(\Delta x, \Delta y)`$ (`rf_iso` = 1), so rockfall needs a critical slope smaller than the slope of the angle
+$`H_c\,d_k/\min(\Delta x, \Delta y)`$ (`rf_iso` = 1 and 2), so rockfall needs a critical slope smaller than the slope of the angle
 of repose.
 
 ```math

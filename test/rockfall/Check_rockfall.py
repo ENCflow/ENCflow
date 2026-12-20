@@ -7,10 +7,13 @@
 #     (3) 崖錐の収支: 全セルで ht >= (z − z0)^+ − TOL_HT(正味の堆積は崖錐)、Σht > 0
 #     (4) 共動更新恒等: max|(sd − sd0) − (z − z0)| < TOL_SD
 #   使い方: Check_rockfall.py <savedir> [<resdir>] [rc=<窓の半径 m>] [sea=<Screen ログ>] [face=1]
-#                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>] [iso=0]
-#     (2) は既定で向きによらない測り方(rf_iso = 1。developer.md §176)で測る: 隣接版はエッジの段差を
-#     エッジの長さの比(対角 √2)で割り、窓版は窓(半幅 ⌈rc⌉ セル)のセル m への落差に min(1, rc/d_m)
-#     を掛けた最大。iso=0 は以前の版の既定の測り方(rf_iso = 0。隣接セルの段差、半幅 nint(rc) セルの
+#                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>] [iso=0|1]
+#     (2) は既定で rf_iso = 2(既定。developer.md §176.11・§176.12)の測り方で測る: 隣接版はエッジの
+#     段差をエッジの長さの比(対角 √2)で割り、窓版は半径 rc の円板の中のセル(d_m <= rc)への落差と、
+#     半径 rc の円の上の 8·max(4, n) 点(n = ⌈rc⌉。点の高さは周りの 4 セルの双一次補間。域外のセルを
+#     使う点は除く。m_geomorph_rockfall の circle_points・window_iso と同じ)への落差の最大。iso=1 は
+#     窓版を窓(半幅 ⌈rc⌉ セル)のセル m への落差に min(1, rc/d_m) を掛けた最大で測る(隣接版は 2 と
+#     同じ)。iso=0 は以前の版の既定の測り方(rf_iso = 0。隣接セルの段差、半幅 nint(rc) セルの
 #     正方形の窓の最低点との落差)で測る
 #     bed=<savedir>(基岩版 rf_bedrock = 1。sd0 = 0)は (4) を (4') max|sd − ht| < TOL_HT(落下物
 #     だけが sd = 崖錐)に置き換え、(8) z が基準(sd0 = 20 m の param.txt の save)と一致(既定の
@@ -63,7 +66,7 @@ def read_rle_array(f, ntot):
 
 RES = "result"
 RC = 0.0
-ISO = True
+MODE = 2                       # rf_iso(既定 2)
 SEA = ""
 FACE = False
 UC = ""
@@ -71,8 +74,8 @@ BED = ""
 for a in sys.argv[2:]:
     if a.startswith("rc="):
         RC = float(a[3:])
-    elif a == "iso=0":
-        ISO = False
+    elif a in ("iso=0", "iso=1", "iso=2"):
+        MODE = int(a[4:])
     elif a.startswith("sea="):
         SEA = a[4:]
     elif a == "face=1":
@@ -86,10 +89,43 @@ for a in sys.argv[2:]:
     else:
         RES = a
 import math
+ISO = MODE >= 1                # 向きによらない測り方(隣接版のエッジの長さの比・支え方式の頂の判定は 1 と 2 で同じ)
+DISC = MODE == 2               # 窓版を半径 rc の円板で測る
 TANPHI = math.tan(math.radians(35.0))
 # 窓の半幅(セル。Δx = 1 m): 向きによらない窓は切り上げ、rf_iso = 0 の窓は四捨五入(m_geomorph_rockfall の
 # init と同じ。Fortran の nint に合わせて 0.5 は切り上げる)
 NW = (max(1, math.ceil(RC - 1.0e-6)) if ISO else max(1, int(math.floor(RC + 0.5)))) if RC > 0 else 0
+
+
+def circle_points(rc, n):
+    # 円の上の読み点のずれ(セル。Δx = Δy = 1 m)。m_geomorph_rockfall の circle_points と同じ: N = 8·max(4, n) 点を
+    # 四分円ごとに対称に置き、整数に 1e-5 以内のずれは整数に丸める
+    npt = 8 * max(4, n)
+    nq = npt // 4
+    pts = []
+    for k in range(npt):
+        q, m = divmod(k, nq)
+        if 2 * m == nq:
+            cs = sn = math.sqrt(0.5)
+        elif 2 * m < nq:
+            cs, sn = math.cos(2.0 * math.pi * m / npt), math.sin(2.0 * math.pi * m / npt)
+        else:
+            cs, sn = math.sin(2.0 * math.pi * (nq - m) / npt), math.cos(2.0 * math.pi * (nq - m) / npt)
+        ox, oy = {1: (-sn, cs), 2: (-cs, -sn), 3: (sn, -cs)}.get(q, (cs, sn))
+        ox, oy = rc * ox, rc * oy
+        if abs(ox - round(ox)) < 1.0e-5:
+            ox = float(round(ox))
+        if abs(oy - round(oy)) < 1.0e-5:
+            oy = float(round(oy))
+        i0, j0 = math.floor(ox), math.floor(oy)
+        pts.append((i0, ox - i0, j0, oy - j0))     # 左(上)の列(行)のずれと右(下)の列(行)の重み
+    return pts
+
+
+CPTS = circle_points(RC, NW) if (DISC and RC > 0) else []
+# 円板の中のセルのずれ(d <= rc(1 + 1e-6)。中心を除く)
+DCELLS = [(di, dj) for dj in range(-NW, NW + 1) for di in range(-NW, NW + 1)
+          if (di or dj) and di * di + dj * dj <= (RC * (1.0 + 1.0e-6)) ** 2] if (DISC and RC > 0) else []
 z0 = [[float(v) for v in line.split()] for line in open("zinit_sea.txt" if SEA else "zinit.txt")]
 sw = [[int(v) for v in line.split()] for line in open("sw_sea.txt")] if SEA else [[0] * NX for _ in range(NY)]
 with open(sys.argv[1] + "/state.dat", "rb") as f:
@@ -142,7 +178,24 @@ else:
                             top = False
                 if not top:
                     continue
-            if ISO:
+            if DISC:
+                # 円板: 円板の中のセルへの落差と、円の上の点(双一次補間。域外のセルを使う点は除く)への落差の最大
+                hw = 0.0
+                for di, dj in DCELLS:
+                    ii, jj = i + di, j + dj
+                    if 0 <= ii < NX and 0 <= jj < NY:
+                        hw = max(hw, z[j][i] - z[jj][ii])
+                for di0, fx, dj0, fy in CPTS:
+                    i0, j0 = i + di0, j + dj0
+                    i1 = i0 + 1 if fx > 0.0 else i0
+                    j1 = j0 + 1 if fy > 0.0 else j0
+                    if i0 < 0 or j0 < 0 or i1 >= NX or j1 >= NY:
+                        continue
+                    v = ((z[j0][i0] * (1.0 - fx) + z[j0][i1] * fx) * (1.0 - fy)
+                         + (z[j1][i0] * (1.0 - fx) + z[j1][i1] * fx) * fy)
+                    hw = max(hw, z[j][i] - v)
+                hmax = max(hmax, hw)
+            elif ISO:
                 # 向きによらない窓: 窓のセル m への落差 × min(1, rc/d_m) の最大
                 hw = 0.0
                 for jj in range(max(0, j - NW), min(NY, j + NW + 1)):
@@ -209,7 +262,13 @@ elif SEA:
 else:
     print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
 MEAS = "向きによらない" if ISO else "rf_iso = 0 の"
-print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (("(%s窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (MEAS, 2 * NW + 1, 2 * NW + 1, NW, "頂の" if FACE else "")) if RC else "(%s隣接版)" % MEAS, hmax, TOL_H2, HC + TOL_H2, "PASS" if ok2 else "FAIL", ZTOP, zmax))
+if RC and DISC:
+    WIN = "(円板 半径 %g m(中のセル %d と円の上の %d 点)、急なエッジを持つ%sセル)" % (RC, len(DCELLS), len(CPTS), "頂の" if FACE else "")
+elif RC:
+    WIN = "(%s窓 %d × %d セル(半幅 %d)、急なエッジを持つ%sセル)" % (MEAS, 2 * NW + 1, 2 * NW + 1, NW, "頂の" if FACE else "")
+else:
+    WIN = "(%s隣接版)" % MEAS
+print("(2) 最大高さ差%s: %.6f <= H_c + %.0e = %g m : %s  (頂 %.2f -> %.3f m)" % (WIN, hmax, TOL_H2, HC + TOL_H2, "PASS" if ok2 else "FAIL", ZTOP, zmax))
 print("(3) 崖錐の収支 : min(ht - (z-z0)^+) = %.2e m, Σht = %.2f, Σ(z-z0)^+ = %.2f m*cell : %s"
       % (htdef, sum_ht, sum_dep, "PASS" if ok3 else "FAIL"))
 if BED:

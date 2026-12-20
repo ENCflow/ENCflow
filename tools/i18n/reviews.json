@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "34a178fa4790da18ec301c8dc156a2d9c0712e799e0a2570c8582c30b913944f",
-      "target_sha256": "7677819c5d12010e4bf4f736d8b54347fa0ac8935019e4515bbd21100578ecba",
+      "source_sha256": "649e831f39b11db68f402a5e134e16d3292c176d139df5f34078080ad109b723",
+      "target_sha256": "db7d56f0bcf9af73382ee8cdbf8f3226d02c7b63241f66d704cd216e47bb404e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "4155b743485e0bbc082f5c6bb690bec588088d1511e7d838cb0b753436165744",
-      "target_sha256": "5f3aaec4d2e4d8c125bc18dbeb8bc68f729463bc480741e42f0a5a1d9cfc3a6d",
+      "source_sha256": "7ff1187ad4af847f3f07d37ce44ce7ac61721aa9b4fe7350b049615135a502cc",
+      "target_sha256": "4fdb0816909b9c62a75d2ede1ce334287c22d2c1a497f6c06223f3f56a7996d7",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -761,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "fe01259a674cca5aa4aa540412e930c47aaabea18526845aecb00c59d51229d7",
-      "target_sha256": "543109c14449e38eae860c6e203f25986f2b956f7efcad8bf608a29370dce12b",
+      "source_sha256": "4a56676b6d359ac97fc7ebfbf4289fb6efb096db5b5d974f550300c6b9e7f281",
+      "target_sha256": "752bfff343efc67a4d1707a99b1f52780d533aa7ac87c8497fd9a28053ae800a",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -5612,11 +5612,11 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "93f97c53e611b08f3ba27ebb9727005583449ad1fa92b32245e874c9ae92069b",
-      "target_sha256": "f59bb2baa3226b7a2bda1c06c1eb17490aa26cf80ad1383bad4ce668b204db4a",
+      "source_sha256": "7f757cb68cf4be5dc8877b41cfdd20f341c566f3071f8a00acb507692827c204",
+      "target_sha256": "2174e3a1ca7dc0dc5fdbc5719d8cbb8205632097a7d61444249d2ade371badef",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/berode/figs/repose.svg",
@@ -8105,11 +8105,11 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "8b636bcc79f17974dd8de2dac7b137b993804a788e531ca77b312c2fbce53cfb",
-      "target_sha256": "083c1010af16ee125453d5303b652ee74570c2ae8660de2df12cf5c12d78e31d",
+      "source_sha256": "6a33e5f50e19793e87984d31032efc8cfcc63683bc061691febd7bba0fa5e777",
+      "target_sha256": "566379462226a361cec1d503943da96de040b0e917e263a205dcf6719c5b6db7",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/rockfall/figs/cone.svg",
