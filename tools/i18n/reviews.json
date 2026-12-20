@@ -1067,11 +1067,11 @@
     {
       "source": "examples/badland/README.md",
       "target": "examples/badland/en/README.md",
-      "source_sha256": "c4dd2a235071a2140c6edfbf88c5d2c6e9ae6a4fa5108c4ce6ef4859c72fbc7e",
-      "target_sha256": "e9f2833164fbd61f02b13caa9f920ae182d965d86b94845f2dc3c76596c1eb49",
-      "reviewer": "Claude (AI assistant; compared the Japanese source and the English mirror after the rf_iso recompute)",
+      "source_sha256": "6cbc3e8071cf71355a78e7d1f25e512bb7634d37a7d4781fd538cd62737f4bc8",
+      "target_sha256": "62059484c5a2b7189f5c6c032bd348e7ef50c0c565920bf797cffd8777bf84d1",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/badland/figs/main_features.png",

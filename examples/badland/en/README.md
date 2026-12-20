@@ -128,7 +128,7 @@ sea (cells with z ≤ 0 = sea mask) at a cliff with tanθ = 1.5 (56°).
 | Grid curvature (control) | param_grid.txt | plateau 15 m, 40 m wide (100 × 240 m) | 0 (curvature on the grid) | 1 m | 5.4×10⁶ s | 10 s to 3 min each |
 | Correlation-length series | param_lc1 / lc2 / lc4.txt | same | 1 / 2 / 4 m | 1 m | 5.4×10⁶ s (2.2×10⁷ s for lc4) | same |
 | Grid convergence | param_lc2_dx05 / lc2_dx2.txt | same (same noise) | 2 m | 0.5 / 2 m | 5.4×10⁶ s | same |
-| Supplement: cliff collapse | param_rockfall.txt | same as the main case | 2 m | 1 m | 9×10⁶ s | about 2 min |
+| Supplement: cliff collapse | param_rockfall.txt | same as the main case | 2 m | 1 m | 9×10⁶ s | about 2.5 min |
 
 The six control, series and grid cases use a plateau smaller than the main case (15 m
 high, 40 m wide) and change only `spl_lc` or Δx (param_grid has `spl_lc = 0`).
@@ -141,7 +141,7 @@ make                     # link to the executable and inputs (make_terrain.py wr
 make run                 # run the 7 cases in turn (main, grid curvature, 3 correlation lengths, 2 grid spacings; 10 s to 3 min each)
 python3 plot_setup.py    # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_results.py  # figs/main_*.png, spacing.png and the tables
-make supp                # supplement: cliff collapse (param_rockfall.txt, about 2 min)
+make supp                # supplement: cliff collapse (param_rockfall.txt, about 2.5 min)
 ```
 
 With the argument `en` the figures are drawn with English labels into en/figs/
@@ -269,39 +269,44 @@ exceeds 2 m; for the case whose relief does not reach 2 m before the end of the 
 
 A variant of the main case with
 [rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall)
-`f_rockfall` added. The cliff face collapses where the largest drop to the cells of a window
-(radius r_c = 8 m; the drop to a cell farther than r_c is multiplied by r_c/distance) exceeds
-the critical height H_c = 15 m, and the debris falling on land becomes talus (angle of
-repose 35°, eroded at only 0.1 times the dry-slope erosion). What collapses from a cliff
-facing sea cells falls into the sea and leaves the domain (the limit of a sea cliff whose
-talus is removed by the waves; "rockfall exported to sea cells" at the end).
+`f_rockfall` added. The cliff face collapses where the largest drop to a disc of radius
+r_c = 8 m (the cells in the disc and 64 points on its circle) exceeds the critical height
+H_c = 15 m, and the debris falling on land becomes talus (angle of repose 35°, eroded at
+only 0.1 times the dry-slope erosion). What collapses from a cliff facing sea cells falls
+into the sea and leaves the domain (the limit of a sea cliff whose talus is removed by the
+waves; "rockfall exported to sea cells" at the end).
 
 | Quantity (T_geo = 9×10⁶ s) | Main case | With collapse |
 |---|---|---|
-| Sediment that left the domain by dry-slope erosion (solid m³) | 164,676 | 43,507 |
-| Volume moved by collapse (bulk m³, cumulative) / of which into the sea | – | 20,794 / 8 |
-| Total talus (m³, final) | – | 958 |
-| y-direction relief / mean lowering of the cliff-face zone (m) | 5.61 / 18.5 | 3.28 / 8.3 |
-| Position x of the valley head (m) (plateau edge 60 m) | 13.5 | 40.5 |
+| Sediment that left the domain by dry-slope erosion (solid m³) | 164,676 | 44,926 |
+| Volume moved by collapse (bulk m³, cumulative) / of which into the sea | – | 13,011 / 1 |
+| Total talus (m³, final) | – | 485 |
+| y-direction relief / mean lowering of the cliff-face zone (m) | 5.61 / 18.5 | 3.41 / 9.0 |
+| Position x of the valley head (m) (plateau edge 60 m) | 13.5 | 41.5 |
 
 (The table is printed by `python3 plot_results.py`. The relief and the mean lowering use
 the same definitions as the table of the main case, with the cliff-face zone chosen from
 the final terrain of each case. The total talus is the sum of the final talus thickness
 Ht9998 × Δx².)
 
-- The initial 56° cliff face does not collapse: its drop within the window is
+- The initial 56° cliff face does not collapse: its drop within the disc is
   1.5 × 8 = 12 m, short of H_c. The collapse brings down the valley walls and heads steepened
   by dry-slope erosion (where the drop within 8 m exceeds 15 m, steeper than 62° on average
   over 8 m), and the talus covers the face, so the driving force of dry-slope erosion (S^1.5
   and the hollow amplification) drops: the retreat of the valley head falls from 47 m to
-  20 m (from the initial valley head at 60.5 m), the relief of the cliff-face zone from 5.61
-  to 3.28 m, its mean lowering from 18.5 to 8.3 m, and the export by dry-slope erosion to
+  19 m (from the initial valley head at 60.5 m), the relief of the cliff-face zone from 5.61
+  to 3.41 m, its mean lowering from 18.5 to 9.0 m, and the export by dry-slope erosion to
   about a quarter.
-- The collapse into the sea is small (8 m³) because in this terrain the foot of the cliff
+- The collapse into the sea is small (1 m³) because in this terrain the foot of the cliff
   meets the sea cells at sea level (z = 0), so the step facing the sea is small (a vertical
   sea cliff placed directly against the sea cells would make the export to the sea dominant).
-- The collapse parameters are not calibrated. This example does not decide whether a real
-  cliff retreats by collapse or by dry-slope erosion.
+- The collapse parameters are not calibrated. The way the free-face height is measured also
+  changes the amount of collapse. With `rf_iso` = 1, which converts the drops to the window cells
+  to the distance r_c, the cells in the window corners beyond r_c also count, so the drop is
+  measured larger on the shoulders of valley walls and heads that steepen outward, and the volume
+  moved by collapse is 1.6 times larger (20,794 m³), while the retreat of the valley head (20 m)
+  and the relief of the cliff-face zone (3.28 m) hardly change. This example does not decide
+  whether a real cliff retreats by collapse or by dry-slope erosion.
 
 ## What this model cannot represent (differences from the real phenomenon)
 
