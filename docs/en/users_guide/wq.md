@@ -137,7 +137,11 @@ each group can also be given by file (`fn_wq_pt_cell`, `fn_wq_ar_cell`;
 one cell per line as "i j"; exclusive with inline entry), and cell
 coordinates (i, j) are **1-based** (beware of 0-based GIS numbering;
 see [the coordinate systems chapter](coordinates.md)). Times in the
-load and concentration time series are **elapsed days** from t=0.
+load and concentration time series are **elapsed days** from t=0. The
+sea cells of the sea mask hold no mass, so no load is put into them: a
+point or area source whose cells include a sea cell stops the run at
+initialization, and the distributed source, the rainfall concentration
+and surface buildup skip sea cells.
 
 **Point sources (outfalls etc.)** - cell group + load (g/s, total over
 the group)
@@ -737,7 +741,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   `wq_sea_conc`, the 1 column `in_sea_g` follows (in the order paddy fields → precipitation and
   dissolution → inflow from the sea). The columns of runs without them do not change.
 - Sea cells hold no mass (a sea area with an initial concentration
-  is zeroed; sea cells are excluded from decay and from the ledger). Water
+  is zeroed and no load is put into sea cells; sea cells are excluded
+  from decay and from the ledger). Water
   that flows from the sea onto land is clean water (concentration 0) by default.
   Give the concentration of seawater with `wq_sea_conc` (the sea cells of the field C
   then show that concentration).
@@ -811,7 +816,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/kdpart](../../../test/kdpart/en/README.md): Kd two-phase partitioning in a suspended-sediment dam break with a point source.
 - [test/gwseep](../../../test/gwseep/en/README.md): budget check of transport through infiltration and lateral groundwater flow.
 - [test/damwq](../../../test/damwq/en/README.md): check that completely mixed dam release and pond entrainment close the ledger and keep a uniform concentration uniform.
-- [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), and that backflow from a water-level cell brings in water at the boundary concentration.
+- [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), that backflow from a water-level cell brings in water at the boundary concentration, and that the distributed source does not enter sea cells.
 - [test/tracer](../../../test/tracer/en/README.md): measurement of the numerical diffusion of the scalar transport (first-order upwind and MUSCL): the spreading of a clean-water front and the lateral variance of a steady plume, compared with the values of the modified equation.
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): budget check of sewer surcharge in a town with a conduit network (how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).

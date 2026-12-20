@@ -662,18 +662,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "16fbffd020c40d542482d42b929c7dfcb83bec73e3db2309825b338121e38688",
-      "target_sha256": "5748733c040c4b378fe03f41b624535ef4f9d2ed1e6d5b403dff7aa84834506f",
-      "reviewer": "Claude (Claude Code session; WQ P1 mixing at virtual walls)",
+      "source_sha256": "2f5f0ecbe2f8d2aaad780f24951b6be8a0534891ac691f0537763d1022a26c3a",
+      "target_sha256": "2363b175d16357d6b442f576dd4ad965b3cadf038dd0b2630d7059a388959f23",
+      "reviewer": "Claude (Claude Code session; WQ P2 no loads on sea cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "13db9a4ee1727abf240b4deeada408c15cb7cbca3630b66fd2fd619a77884d69",
-      "target_sha256": "faadd3b91a63a5253c32d014bf70bc40ef122225b8c65522c0c255c751fe27ad",
-      "reviewer": "Claude (Claude Code session; WQ P1 mixing at virtual walls)",
+      "source_sha256": "346e57953f21b6797b5b72ca5db14f1641fba9b81d04c712cd7d4dfef6f11e05",
+      "target_sha256": "f0a21ac144db618aa7a2267d22b123f2b4c3cade287e241e478f62f8deb454da",
+      "reviewer": "Claude (Claude Code session; WQ P2 no loads on sea cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -10058,11 +10058,11 @@
     {
       "source": "test/wqbound/README.md",
       "target": "test/wqbound/en/README.md",
-      "source_sha256": "574448fa1646e4277eedb1b2fe27b2c42c0f838a92af1a05f2c5fc0f723e09c9",
-      "target_sha256": "cbaa3c55855c27ad1cd2738e91bc628d31d8ee7db38eb30a52f8aafb428ea2e7",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "a215f174b2842689ef26fa9915bc4a4ae985eb636a6b991143e841bb424b182b",
+      "target_sha256": "23763bdb8a5fbb167039c7815e85ae05c93166a2dae7cfcbaee990b8e4c78ee3",
+      "reviewer": "Claude (Claude Code session; WQ P2 no loads on sea cells)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/wqbound/figs/setup.webp",

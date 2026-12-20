@@ -6,14 +6,16 @@
 台帳 `wq.csv` が数え切るか(閉合)を確かめる検定です。あわせて、水位規定セルが輸送物質にとって「系外の水」として働き、
 流れ込んだ物質を溜めずに系外へ出し、逆流のときは境界濃度の水を入れることを確かめます。区間流入と水位規定セルの境界の
 濃度が、計算の最初のステップと再開の後の最初のステップにも入ること、保存して再開した計算が、規定水位を時系列で
-与えた構成も含めて通しの計算と一致することも確かめます。台帳の列と閉合の式は
+与えた構成も含めて通しの計算と一致すること、海セルは物質を持たないので分布面源が海セルに入らないことも確かめます。
+台帳の列と閉合の式は
 [水質](../../docs/users_guide/wq.md#出力確認)の章に、水位規定セルの扱いは
 [境界条件](../../docs/users_guide/boundary.md)の章の「水位規定セル群」にあります。
 
-2 つの構成とも、台帳は全行で入力の 3e-8 以内で閉じます(台帳の印字の有効 8 桁の丸めの大きさ)。逆流の構成では、濃度が
+3 つの構成とも、台帳は全行で入力の 3e-8 以内で閉じます(台帳の印字の有効 8 桁の丸めの大きさ)。逆流の構成では、濃度が
 初期の 1 mg/L を超えず、規定セルの隣の濃度が逆流の後に境界濃度 0.5 mg/L になります。区間流入から入る量は、最初の
 ステップを含む全ステップの和に一致します。保存して再開した計算の状態は、規定水位が上がる途中で再開した逆流の構成も
-含めて、通しの計算とビット一致します。
+含めて、通しの計算とビット一致します。分布面源を足した構成では、分布面源から入る量が海セルを除く陸のセルの分に
+一致します。
 
 **目次**
 
@@ -55,11 +57,15 @@ param.txt を書き換えて作ります。区間流入の濃度を時系列(`wq
 3600 s まで続けた計算(`f_state_restore = 1`)を回します。param_rev.txt も再開の判定(6)に使い、5400 s の通しの計算と、
 規定水位が上がる途中の 3900 s(規定水位 0.083 m。開始の時刻は 0 m)で保存して 5400 s まで続けた計算を回します。
 
+分布面源の判定(8)には param_map.txt を使います。param.txt に分布面源(`fn_wq_map`。`data_wqbound/loadmap.txt` の
+全セルが 50 kg/ha/day)を足した構成で、配置・流入・点源・出口・計算時間は param.txt と同じです。
+
 | 構成 | 確かめること | 判定の項目 |
 |---|---|---|
 | param.txt | 3 つの経路から出る物質を台帳が数え切る。各経路が働く。区間流入の量が全ステップの和 | 回帰・1・2・6・7 |
 | param_rev.txt | 規定セルへ出た物質が戻らない。逆流で境界濃度の水が入る。規定水位が変わる途中の再開が通しの計算と一致する | 1・3・4・5・6 |
 | 時系列の写し | 時系列の境界の濃度でも、区間流入の量が全ステップの和になり、再開が通しの計算と一致する | 6・7 |
+| param_map.txt | 分布面源が海セルに入らず、陸のセルの分だけ入る。台帳が閉じる | 1・8 |
 
 ## 理論
 
@@ -105,6 +111,17 @@ I_{\mathrm{point}} = L\,T = 0.1 \times 3600 = 360\ \mathrm{g}
 ```math
 I_{\mathrm{edge}} = Q\,\Delta t \sum_{n=0}^{N-1} C_{\mathrm{in}}(n\,\Delta t) = 0.5 \times 0.5 \times (13826 + 861) = 3671.75\ \mathrm{g}
 ```
+
+**分布面源と海セル。** 海域マスクの海セルは物質を持たないので、分布面源は海セルに入れません(降雨中濃度・表面蓄積と
+同じ。developer.md §30.8・§187.2)。分布面源から入る量の期待値は、陸のセル(海域マスクの値 0)の原単位の和に単位の換算・
+セルの面積・計算時間を掛けた値です。param_map.txt では陸のセルが 37 列 × 8 行 = 296 個で、どれも 50 kg/ha/day です。
+
+```math
+I_{\mathrm{map}} = \sum_{i \in \mathrm{land}} q_i\,u\,A\,T = 296 \times 50 \times \frac{1000}{10^4 \times 86400} \times 100 \times 3600 = 6166.67\ \mathrm{g}
+```
+
+海セル(列 38 の 8 個)にも入れると 304 セル分の 6333.33 g になり、多い分は台帳の入力に数えられるのに在庫に
+数えられないので、台帳も閉じません。
 
 **水位規定セルは系外の水。** 水位規定セルは水深を規定水位で上書きするセルです。輸送物質にとっても系外の水にするため、
 毎ステップ、規定セル $`s`$ の柱状量を境界濃度 × 水深に置き直し、その差を台帳に積みます。この扱いは ENCflow 独自です
@@ -160,20 +177,22 @@ $`C_b`$ を持つので、規定セルの隣のセルは、入った水で満た
 | $`C_b`$ | 水位規定セルの境界濃度(`wq_stage_conc`) | mg/L |
 | $`Q`$, $`C_{\mathrm{in}}`$ | 区間流入の流量と境界流入濃度 | m³/s, mg/L |
 | $`L`$ | 点源の負荷 | g/s |
+| $`I_{\mathrm{map}}`$, $`q_i`$, $`u`$ | 分布面源から入る量の累積、セルの原単位、kg/ha/day から g/s/m² への換算 $`1000/(10^4 \times 86400)`$ | g, kg/ha/day, — |
 | $`T`$, $`\Delta t`$ | 計算時間と時間刻み | s |
 | $`N`$ | ステップ数 $`T/\Delta t`$ | — |
 
 ## 判定
 
-判定 1〜5 と 7 は `Check_wqbound.py`、判定 6 は `restart_check.sh` が行います。台帳の各列は `wq.csv` の値です。
+判定 1〜5・7・8 は `Check_wqbound.py`、判定 6 は `restart_check.sh` が行います。台帳の各列は `wq.csv` の値です。
 
 **回帰**(param.txt)。`result/Log.txt` と `result/wq.csv` を reference と比べます(`Compare_ref.sh`、ULP = 0)。
 ファイルがバイト一致なら合格です。違えば数値を 1 つずつ比べ、印字の最終桁で 1 つの差も許しません。Log.txt の 4 列目
 (Runge の割合)を含む全列を比べます。param.txt が reference/param.txt と違うときは、比較できないと報告します。
 
-**1. 台帳が閉じる**(両構成、wq.csv の全行)。和は入力の 8 列(`in_point_g`・`in_area_g`・`in_map_g`・`in_rain_g`・
-`in_gwc_g`・`in_bldup_g`・`in_edge_g`・`in_stage_g`)、流出・除去の 5 列(`decay_g`・`to_gwc_g`・`out_sea_g`・
-`out_edge_g`・`out_stage_g`)、質量の 5 列(`mass_surface_g`・`mass_gw_g`・`mass_pool_g`・`mass_dam_g`・`mass_rs_g`)です。
+**1. 台帳が閉じる**(param.txt・param_rev.txt・param_map.txt、wq.csv の全行)。和は入力の 8 列(`in_point_g`・
+`in_area_g`・`in_map_g`・`in_rain_g`・`in_gwc_g`・`in_bldup_g`・`in_edge_g`・`in_stage_g`)、流出・除去の 5 列(`decay_g`・
+`to_gwc_g`・`out_sea_g`・`out_edge_g`・`out_stage_g`)、質量の 5 列(`mass_surface_g`・`mass_gw_g`・`mass_pool_g`・
+`mass_dam_g`・`mass_rs_g`)です。
 
 ```math
 \frac{\left| M(0) + \sum_k I_k(t) - \sum_k O_k(t) - M(t) \right|}{\max\left(M(0) + \sum_k I_k(t),\ 1\ \mathrm{g}\right)} \le 10^{-6}
@@ -220,6 +239,16 @@ N = 7200
 期待値は param.txt で 3600 g、時系列の写しで 3671.75 g です(理論)。最初のステップが清水で入ると、期待値より
 $`Q\,C_{\mathrm{in}}(0)\,\Delta t`$(param.txt で 0.5 g、相対 1.4e-4)少なくなり、判定 7 はこれを捉えます。
 
+**8. 分布面源から入る量が陸のセルの分に一致する**(param_map.txt、最後の行)。陸のセルは `data_wqbound/sw.txt` の値 0 の
+セルで、原単位は `data_wqbound/loadmap.txt` から読みます。
+
+```math
+\frac{\left| I_{\mathrm{map}} - \sum_{i \in \mathrm{land}} q_i\,u\,A\,T \right|}{\sum_{i \in \mathrm{land}} q_i\,u\,A\,T} \le 10^{-6}
+```
+
+期待値は 6166.67 g です(理論)。分布面源が海セル 8 個にも入ると 6333.33 g(相対 2.7e-2)になり、判定 8 はこれを
+捉えます(多い分は在庫に数えられないので、台帳も 1.6e-2 閉じず、判定 1 でも捉えます)。
+
 ## 結果
 
 ![結果: 台帳の時系列と閉合残差、逆流の濃度](figs/wqbound.webp)
@@ -243,11 +272,15 @@ $`Q\,C_{\mathrm{in}}(0)\,\Delta t`$(param.txt で 0.5 g、相対 1.4e-4)少な�
 | 6. 終わりの状態のファイル 3 つ | param.txt・時系列の写し(3600 s)・param_rev.txt(5400 s) | バイト一致 | バイト一致 | 合格 |
 | 7. 区間流入の量 in_edge_g | param.txt | 3600.0 g(相対差 0) | 3600 g ± 相対 1e-6 | 合格 |
 | 7. 区間流入の量 in_edge_g | 時系列の写し | 3671.75 g(相対差 0) | 3671.75 g ± 相対 1e-6 | 合格 |
+| 1. 閉合の相対残差(13 行の最大) | param_map.txt | 1.5e-8 | ≤ 1e-6 | 合格 |
+| 8. 分布面源の量 in_map_g | param_map.txt | 6166.67 g(相対差 5e-9) | 6166.67 g ± 相対 1e-6 | 合格 |
 
 - param.txt の終わりの内訳は、入力 3960.0 g = 流出 1751.8 g(海 765.1・北の辺 364.9・水位規定セル 621.7)+ 地表 2208.2 g です。
   北の辺からは最初の 5 分で流出が始まり(1.2 g)、水位規定セルへは 20〜25 分、海セルへは 30〜35 分に始まります。
   地表の質量は 45 分以降 2208〜2222 g でほぼ一定です。
 - param.txt の排水口は常に乾いているので、規定セルから戻る量 `in_stage_g` は 0 です。
+- param_map.txt の終わりの内訳は、入力 10126.7 g(点源 360.0・区間流入 3600.0・分布面源 6166.7)= 流出 6011.6 g
+  (海 2899.0・北の辺 1877.2・水位規定セル 1235.4)+ 地表 4115.0 g です。
 - 時系列の写しでは、規定水位 0.6 m の規定セルから水が入り続けるので、`in_stage_g` は 80906 g、`out_stage_g` は 0 です。
   3600 s の地表の質量は 6760.6 g です。
 - param_rev.txt の 60 分の `out_stage_g` 1850.1 g は、最初のステップで規定セルの柱状量を初期の 1 mg/L から境界濃度の
@@ -277,34 +310,38 @@ $`Q\,C_{\mathrm{in}}(0)\,\Delta t`$(param.txt で 0.5 g、相対 1.4e-4)少な�
 - 境界濃度を持つのは水質だけです。浮遊砂・塩水層・流木・瓦礫にとっても規定セルは系外の水(境界濃度は清水)ですが、
   この検定では確かめません。
 - 地下水・取水などのほかの経路は使いません。構造物・取水が運ぶ質量は [test/wqstruct](../wqstruct/README.md) で確かめます。
+- param_map.txt の分布面源は全セルで同じ値です。判定 8 は和を見るので、分布のセルごとの読み違い(行と列の向きなど)は
+  捉えません。点源・面源のセルに海セルを置くと起動時に止まることは、Run.sh に入れていません(developer.md §187.2)。
 
 ## 実行
 
 ```
 make
-./Run.sh            # 逐次(約 17 秒)
+./Run.sh            # 逐次(約 28 秒)
 ./Run_MPI.sh 2      # MPI(param.txt と判定 6・7。N ランク。既定 2)
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 Run.sh は、param.txt の Log.txt・wq.csv を reference と比べ(回帰)、`Check_wqbound.py` で判定 1・2・7 を行います。
-続けて param_rev.txt を回して判定 1・3・4・5 を行います。最後に `restart_check.sh` が param.txt・時系列の写し・
-param_rev.txt を通しと再開で回して判定 6 を行い、時系列の写しの通しの計算で判定 7 を行います。Run_MPI.sh は param.txt を
-N ランクで回し、Log.txt・wq.csv を逐次の reference と ULP = 0 で比べてから判定 1・2・7 を行い、同じ N ランクで判定 6
-(param.txt と時系列の写し)と時系列の写しの判定 7 を行います。param_rev.txt は 1 行の水路で、2 ランク以上の帯に
-分けられないので回しません。
+続けて param_rev.txt を回して判定 1・3・4・5 を、param_map.txt を回して判定 1・8 を行います。最後に `restart_check.sh` が
+param.txt・時系列の写し・param_rev.txt を通しと再開で回して判定 6 を行い、時系列の写しの通しの計算で判定 7 を行います。
+Run_MPI.sh は param.txt を N ランクで回し、Log.txt・wq.csv を逐次の reference と ULP = 0 で比べてから判定 1・2・7 を行い、同じ N ランクで判定 6
+(param.txt と時系列の写し)と時系列の写しの判定 7 を、param_map.txt の判定 1・8 を行います。param_rev.txt は 1 行の
+水路で、2 ランク以上の帯に分けられないので回しません。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | 3 つの経路の構成(回帰の reference と比べる) |
 | `param_rev.txt` | 逆流の構成 |
+| `param_map.txt` | 分布面源の構成 |
 | `data_wqbound/z.txt`・`sw.txt` | 地盤高と海域マスク(列 38〜40) |
+| `data_wqbound/loadmap.txt` | 分布面源の原単位(全セル 50 kg/ha/day) |
 | `Run.sh`・`Run_MPI.sh` | 実行・回帰・判定 |
 | `restart_check.sh` | 判定 6(各構成の写しを作り、通しの計算と再開した計算を回して保存した状態を比べる。`--no-rev` で param_rev.txt を外す) |
-| `Check_wqbound.py` | 判定(`closure` が 1、`paths` が 2、`reverse` が 3〜5、`inflow`・`inflow_series` が 7) |
+| `Check_wqbound.py` | 判定(`closure` が 1、`paths` が 2、`reverse` が 3〜5、`inflow`・`inflow_series` が 7、`map` が 8) |
 | `Fig.py` | 図 1・図 2 |
 | `reference/` | 回帰の基準(param.txt・Log.txt・wq.csv) |
-| `result/`・`result_rev/` | 計算結果(台帳 wq.csv、濃度 C と水深 H の分布) |
+| `result/`・`result_rev/`・`result_map/` | 計算結果(台帳 wq.csv、濃度 C と水深 H の分布) |
 | `result_in_*/`・`result_ser_*/`・`result_rev_*/`・`save_in_*/`・`save_ser_*/`・`save_rev_*/` | 判定 6 の計算結果と保存した状態(`in` が param.txt、`ser` が時系列の写し、`rev` が param_rev.txt。`_all` が通しの計算、`_rt1` が保存の時刻(1800 s。`rev` は 3900 s)まで、`_rt2` が再開した後、`save_*_rt` がその 2 つの保存) |
 
 ## 関連文書
@@ -313,7 +350,8 @@ N ランクで回し、Log.txt・wq.csv を逐次の reference と ULP = 0 で�
 - [境界条件](../../docs/users_guide/boundary.md) — 水位規定セル群と、輸送物質にとっての系外の水
 - [移流項のスキーム](../../docs/users_guide/advection.md) §7 — スカラー輸送の面の濃度
 - [中断と再開](../../docs/users_guide/restart.md) — 再開と中断なしランとの一致
-- developer.md §30.8(海セルの扱い)・§30.9(系外との出入りの台帳と水位規定セル)・§30.11(境界の濃度を計算の初めにも埋める)
+- developer.md §30.8(海セルの扱い)・§30.9(系外との出入りの台帳と水位規定セル)・§30.11(境界の濃度を計算の初めにも埋める)・
+  §187.2(海セルに負荷を入れない)
 - [test/wqstruct](../wqstruct/README.md)・[test/wqsalt](../wqsalt/README.md)・[test/tracer](../tracer/README.md)
 
 ## 参考文献

@@ -11,7 +11,7 @@ module m_wq
   !   発生源: 点源(セル群、g/s)・面源(セル群、kg/ha/day)は一定または
   !           時系列(t=0 からの経過日、線形補間・端値保持)。分布面源
   !           (fn_wq_map: 原単位 kg/ha/day のセル別分布×倍率。一定)は
-  !           全有効セルへ投入し、点源・面源と排他でなく重ね合わせ。
+  !           海セルを除く全有効セルへ投入し、点源・面源と排他でなく重ね合わせ。
   !           降雨中濃度(湿性沈着 wq_rain_conc/wq_rain_series、mg/L)は
   !           地表到達雨量 s%pre×濃度を全域投入(これも重ね合わせ)。
   !           境界流入濃度(区間流入ごと、mg/L)は b%cqin テーブル経由で
@@ -73,7 +73,8 @@ module m_wq
   !           未指定は瞬時)。浸透する水は析出物を飽和まで溶かして地下の質量プールへ運ぶ。
   !           地下水と一緒に動く濃度 cg/hg も溶解度で頭打ちにする(s%cg_csat 経由で
   !           m_gwflow_lateral・m_gwflow_pump が読む)。wq.csv に precip_g・dissol_g を足す(§145)
-  !   海:     海域マスクの海セルは質量を持たない。海から陸へ入る水は清水だが、wq_sea_conc
+  !   海:     海域マスクの海セルは質量を持たない(点源・面源のセルに海セルがあれば init で止め、
+  !           分布面源・降雨・蓄積は海セルに入れない。§187.2)。海から陸へ入る水は清水だが、wq_sea_conc
   !           (mg/L)を与えると、輸送カーネルが海セルを供給元とする面にその濃度を使う
   !           (s%cq_sea 経由。台帳は in_sea_g。§145)。初期濃度は一様 wq_c0 か分布 fn_wq_c0
   !   混合:   wq_diff(m2/s)を与えると、水のある陸のセルの間に、濃度の勾配に比例する拡散の
@@ -572,6 +573,12 @@ subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
     if (g%x(i,j) <= 0) then
       call par_stop("list_wq: "//label//" "//itoa(igrp)//" has a cell outside the valid area")
     end if
+    ! 海域マスクの海セルは質量を持たない(§30.8)。入れた負荷は在庫に数えられず、海から陸へ
+    ! 入る水の供給元として読まれ続けるので止める(§187.2)
+    if (g%sw(i,j) > 0) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp) &
+                    //" has a sea cell of the sea mask (sea cells hold no substance)")
+    end if
   end do
 
   ! --- 自帯内のセルだけ保持 ---
@@ -781,7 +788,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 分布面源の読み込み(原単位 kg/ha/day のセル別分布 × 倍率。
-! rank0 読み+帯 scatter。負値はエラー。全有効セルへ一定率で投入。§30。
+! rank0 読み+帯 scatter。負値はエラー。海セルを除く全有効セルへ一定率で投入。§30・§187.2。
 ! f_wq_map=1 のときは蓄積プールへのレートとして使われる(setup_pool))
 !----------------------------------------------------------------------
 subroutine setup_map_source(wq, p, g, list)
@@ -1333,13 +1340,14 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end do
   end do
 
-  ! (3b) 分布面源の投入(全有効セル。一定率の前計算配列。
+  ! (3b) 分布面源の投入(海セルを除く全有効セル。一定率の前計算配列。
   !      f_wq_map=1 のときは直接投入せず蓄積プールのレートとして使う)
   if (allocated(wq%rmap) .and. .not. wq%map_to_pool) then
     !$omp parallel do schedule(static) private(i, j, w) &
     !$omp   default(none) shared(dcp, g, wq, acell, p, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
+        if (g%sw(i,j) > 0) cycle          ! 海セルは質量を持たない(降雨・蓄積と同じ。§30.8・§187.2)
         if (g%x(i,j) <= 0) cycle
         if (wq%rmap(i,j) <= 0.0) cycle
         w = wq%rmap(i,j) * real(acell) * p%dt / real(mass_of(g, s, i, j, 1.0))
