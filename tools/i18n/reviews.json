@@ -2757,6 +2757,60 @@
       "reviewed_on": "2026-10-31"
     },
     {
+      "source": "examples/floodplain_forest/README.md",
+      "target": "examples/floodplain_forest/en/README.md",
+      "source_sha256": "234aae83cb9e5780e3bb7c6025dd188f7f0ddce9ed98f74f69bc4e0904b172f2",
+      "target_sha256": "1ca3d23f8d3bc2e7858226f686b96e02c222cbe3ce1970dab1e98fb3fe92fd47",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review of the new example page, including the tables copied from plot_results.py, against the Japanese source; no model execution for the review)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/levels.svg",
+      "target": "examples/floodplain_forest/en/figs/levels.svg",
+      "source_sha256": "2db6f6fe1e10e2f062e8fe356d23fc1f6bf2727cff98c04355faf41d1abd8950",
+      "target_sha256": "4c30c7c848211faa3301266955ec7afc2fb85da43cb9ed3fedad3cf087f056b5",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/map.webp",
+      "target": "examples/floodplain_forest/en/figs/map.webp",
+      "source_sha256": "8a37d4ba75008b005abe2a1771a701303cf22f023cbdac1e614f58f13c6d4161",
+      "target_sha256": "26e2beeb743d9d6bc429dc909f04d42083144fb5c78281c2bdd3b2e0c53f33af",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/profiles.svg",
+      "target": "examples/floodplain_forest/en/figs/profiles.svg",
+      "source_sha256": "10c0aa98358c17961299ce8c6fbe3e132217a0385de0437ee9f4be92a52e692f",
+      "target_sha256": "be8b63b7bddc96829003785ef6516667b7de33477580f64e9811aa338b792dd6",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/sens.svg",
+      "target": "examples/floodplain_forest/en/figs/sens.svg",
+      "source_sha256": "97aafed8d89ab381e876aee15aa40e143b88684d6d58254506ef8f0f245a5028",
+      "target_sha256": "93c7b35a368947d18899152a6ffa7b77c76e20ed13eaf00303d42927894b6b2f",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/setup.svg",
+      "target": "examples/floodplain_forest/en/figs/setup.svg",
+      "source_sha256": "a0f0756252edabd54e602f336305d468b7549c5ec8705603bda9cc9c4daab95d",
+      "target_sha256": "825583ea9f9fa03a4f5aaa0ddc775257031dc5e94281656193edd5a6ad76444d",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
       "source_sha256": "f0d902e6ec39973da468d6c2039a577a94653f27541f19faab275e113380678a",

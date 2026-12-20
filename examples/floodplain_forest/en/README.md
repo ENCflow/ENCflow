@@ -42,7 +42,12 @@ were not fitted.
   computation is 0.05 m/s (18 %) larger than measured in the middle of the main channel (y = 2 to 3 m) and dips near
   the edge of the floodplain. Stronger lateral mixing (eddy-viscosity coefficient α = 0.3) brings the shape closer to
   the measurements, but makes the velocity in the forest even larger.
-- ⟪grid summary⟫
+- **The fineness of the grid hardly changes the results.** The results on the 40 cm and 10 cm grids differ from those
+  on the 20 cm grid by 0.006 or less in the shares of the discharge, 0.007 m/s or less in the velocity in the forest
+  and 0.1 mm in the fall, so the mismatch of the velocity in the forest does not depend on the grid. The large
+  horizontal eddies at the edge of the floodplain reported in vegetation experiments in the same flume appear on none
+  of the grids (on the 10 cm grid only weak oscillations, with velocity swings up to ±0.006 m/s, appear along the edge
+  upstream of the forest).
 
 **Contents**
 
@@ -214,7 +219,9 @@ make figs         # figures (Japanese and English) and tables (English)
 make sens         # the 7 sensitivity cases ("Sensitivity"; optional)
 ```
 
-⟪time⟫
+On a computer with 4 threads, one case takes 15 to 17 minutes on the 20 cm grid, 2 minutes on the 40 cm grid and about
+2 hours on the 10 cm grid; `make run` (2 cases on the 20 cm grid) takes about 35 minutes, and `make sens` (5 cases on
+the 20 cm grid and one each on the 40 cm and 10 cm grids) takes about 3.5 hours.
 
 Results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the
 cases whose computation has finished for the figures and tables. `data_ji/` is included in the example, so the original
@@ -329,7 +336,7 @@ are the discharges divided by the areas)
 - The computation becomes steady, and the standard deviation of the velocities over the last 5 minutes is 0.0002 m/s
   or less. The large horizontal eddies at the edge of the floodplain (Truong et al. 2024 report eddies up to 15 m long
   with a period of about 45 s in vegetation experiments in the same flume) do not appear in the computation on the
-  20 cm grid.
+  20 cm grid, nor on the 10 cm grid ("Sensitivity").
 
 ### Mismatch of the velocity in the forest
 
@@ -406,7 +413,7 @@ depth-averaged velocities at the measured verticals (m/s))
 | veg_a03 | 28.4 | +1.2 | 0.225 | 0.157 | 0.148 | 0.032 | 0.109 | 0.054 |
 | veg_nuni | 26.2 | +1.2 | 0.149 | 0.130 | 0.122 | 0.060 | 0.085 | 0.048 |
 | veg_dx40 | 25.8 | +0.3 | 0.213 | 0.154 | 0.146 | 0.041 | 0.107 | 0.047 |
-| veg_dx10 | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ |
+| veg_dx10 | 25.8 | +0.5 | 0.214 | 0.146 | 0.138 | 0.048 | 0.101 | 0.053 |
 
 - **Range of C_D**: over the range of the estimates of the data (0.74 to 1.28), the velocity on the floodplain in
   section B is 0.129 to 0.153 m/s and stays at 3 times the measured one. The fall moves by about 1 mm, from 24.9 to
@@ -426,7 +433,13 @@ depth-averaged velocities at the measured verticals (m/s))
   main channel larger (RMSE in the main channel 0.060 m/s). This is why the roughness is divided between the main
   channel and the floodplain.
 - **Grid**: the 40 cm and 20 cm grids differ by 0.006 or less in the shares of the discharge, 0.007 m/s in the velocity
-  on the floodplain and 0.1 mm in the fall. ⟪dx10⟫
+  on the floodplain and 0.1 mm in the fall. The 10 cm and 20 cm grids differ even less: by 0.002 or less in the shares
+  of the discharge, 0.001 m/s in the velocity on the floodplain and 0.1 mm in the fall (the velocities at the measured
+  verticals differ by 0.01 to 0.02 m/s on the slope of the right bank at y = 4.5 m and by 0.007 m/s or less
+  elsewhere). The mismatch of the velocity in the forest does not depend on the fineness of the grid. On the 10 cm
+  grid, weak oscillations with a wavelength of about 7 m and a period of about 27 s appear along the edge of the
+  floodplain upstream of the forest (standard deviation of the velocity 0.002 m/s at the edge in section A, swings up
+  to ±0.006 m/s). There are no oscillations in the forest (section B).
 
 ## What this model cannot represent, and the limits of accuracy
 
@@ -435,11 +448,13 @@ depth-averaged velocities at the measured verticals (m/s))
   C_D that fits the measured water surface slope and velocity in the forest is 2.6 to 15, and whether this comes from
   resistance not in the data, the position of the measurements or a bias of the main-channel measurements cannot be
   decided in this example ("Mismatch of the velocity in the forest"). In this experiment, the resistance set from the
-  dimensions made the flow through the forest too large.
+  dimensions gives a flow through the forest larger than measured.
 - **Lateral mixing**: the eddy viscosity of the computation (zero-equation) is set by the friction of the bed and does
   not represent the exchange of momentum by the large horizontal eddies at the edge of the floodplain. A computation
   with stronger mixing (a03 of the sensitivity) brings the shape of the lateral distribution in the main channel of
-  section A closer to the measurements, but increases the velocity in the forest and the fall. ⟪dx10 eddies⟫
+  section A closer to the measurements, but increases the velocity in the forest and the fall. The large horizontal
+  eddies themselves do not appear even when the grid is refined to 10 cm (on the 10 cm grid, only weak oscillations
+  with a wavelength of about 7 m and velocity swings up to ±0.006 m/s appear along the edge upstream of the forest).
 - **Roughness making up for other resistance**: n = 0.051 of the main channel is fitted to the fall and lumps the
   resistances that the computation does not represent (bed forms, secondary flows, eddies at the edge). If the
   resistance of the forest is too small, it includes that part too (with a larger C_D, the roughness of the main
