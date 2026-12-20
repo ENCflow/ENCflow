@@ -118,12 +118,13 @@
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
 | [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md) |
+| [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
-| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
+| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
-| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md) |
-| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
+| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
+| [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
 | [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [越波・越流による市街地の浸水](#uc-overtopping) | [境界条件](boundary.md) | — |
@@ -164,6 +165,15 @@
 - 越流は正面越流の本間公式で、横越流と天端の形の違いは係数 bank_cw で一様に変えるだけ。遊水への効き方は
   [遊水地・調節池の効果](#uc-retention)。
 
+<a id="uc-vegetation"></a>**水害防備林・河道内樹林・海岸林の抵抗(樹林による洪水・津波の減勢)**
+- 樹木群は地理情報の層ごとの抵抗の密度(fn_vegdrag1〜3・fn_vegtop1〜3)で与え、そのセルの粗度は林床の値にする
+  (諸元からの値の決め方は[樹木・樹林の抵抗の決め方](vegetation.md))。霞堤と組む水害防備林は、堤防の開口
+  ([霞堤・越流堤](#uc-levee-system))と樹林の抵抗を両方与える。
+- 津波・高潮は[潮位・海面](tide.md)と組む。樹木は倒れず折れないので、大きな津波・洪水で抵抗を大きく見積もる。樹林に
+  よる流木の捕捉は[流木](driftwood.md)の fn_dwtrap で別に与える。
+- 樹林の縁のせん断層の混合は拡散項では弱く、主流路の流速を大きく、樹林の中の流速を小さく見積もる向き。破堤口の前の
+  樹林で流れが横へ広がる働きも出ない([限界](vegetation.md#11-できないことと精度の限界))。
+
 <a id="uc-retention"></a>**遊水地・調節池の効果**
 - 越流堤は堤防(bank)の天端の低い区間、排水門はフラップ付きのカルバート(culv_flap)、流入のゲートはカルバートの開度
   ルール(culv_gate_rule。基準のセルの水位の折れ線)。開発地の調整池のような小さな池は、地形で解かずにダム・湖沼の
@@ -182,11 +192,15 @@
 <a id="uc-dam-break"></a>**ダム・ため池の決壊氾濫**
 - 貯水域を河道セル(rw)、堤体を堤防(bank)で表し、決壊は破堤(&list_channel_breach)の天端の時系列で与える。
 - 決壊口の拡大は入力で与える(侵食による拡大は予測しない)。
+- 乾いた土地へ広がる先端が遅れる限界は、[河川堤防の破堤氾濫](#uc-levee-breach)の要点にある。
 
 <a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
 - 堤防が仮想壁面なら、&list_channel_breach の天端の時系列。DEM に堤防が標高として入っている(解像堤防)なら、破堤口の
   セルの地盤高を時刻歴で下げる(make_breach.py が表と窓付き変位ファイルを作る)。家屋の流失は家屋破壊 fn_bldgdebris を重ねる。
 - 決壊口の幅・深さの進行は入力で与える。解像堤防の破堤は規定の形状変化で、土層厚は変えない。
+- 乾いた堤内地へ広がる氾濫の先端は遅く、広がりは狭く出る(水槽実験の例題 breach_forest で、1.25 s の先端が計測より
+  0.7 m 後ろ。4 近傍(p_diagratio = 0)で 0.4 m、移動限界水深 dd を 1e-5 m にして 0.5 m 後ろ。
+  [ENC 格子](encgrid.md#53-流量と乾湿の規則) §5.3)。
 
 <a id="uc-overtopping"></a>**越波・越流による市街地の浸水**
 - 越波流量の時系列を、&list_bound_source で護岸の背後のセルに入れる。波浪と越波流量そのものは計算しない(外部の推算値)。
@@ -221,8 +235,8 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[underground_mall](../../examples/underground_mall/README.md) |
-| [建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity) | [地理情報](geoinfo.md#家屋群の抵抗市街地の氾濫) | [levee_breach](../../examples/levee_breach/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[test/bldgdrag](../../test/bldgdrag/README.md) |
+| [建物を解像した市街地の洪水](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
+| [建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity) | [地理情報](geoinfo.md#家屋群の抵抗市街地の氾濫) | [levee_breach](../../examples/levee_breach/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/bldgdrag](../../test/bldgdrag/README.md) |
 | [下水道の排水・噴出を含む内水氾濫](#uc-sewer) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/conduit](../../test/conduit/README.md) |
 | [高潮で吐口が閉じる沿岸の町の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
 | [地下調節池・雨水幹線の貯留効果](#uc-storage-tunnel) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md) |
@@ -237,6 +251,8 @@
 <a id="uc-urban"></a>**建物を解像した市街地の洪水**
 - 建物のセル(セル中心が建物の中のセル)を領域マスクの外にする。建物の壁は格子の階段になる。建物の 1 辺に 3 セル以上が目安。
 - 市街地の水深は水理実験と RMSE 1 cm 前後(水深の 2 割)で合う。交差点や建物のすぐ脇の局所の水深は 1〜8 割ずれる(3 次元の流れ)。
+  射流が建物の列に正面から当たる所では、建物の前面の噴き上がりを表せず、建物の前の水深と力を大きく出す(例題 tsunami_mangrove の
+  樹林なしで、林の背後の水深が水理実験の 2 倍以上)。
 - 建物を解像できない粗い格子では、家屋群の空隙率と抗力で表す([建物を解像しない粗い格子の市街地の氾濫](#uc-urban-porosity))。
 
 <a id="uc-urban-porosity"></a>**建物を解像しない粗い格子の市街地の氾濫(家屋群の空隙率と抗力)**
@@ -244,6 +260,9 @@
   壊れた分が空隙率に返る(f_bdgv)。
 - 水理実験(例題 toce_urban)では、既定の抗力の係数で市街地の最大水深が 16〜30 % 低く出て、抗力を既定の 4
   倍にすると建物を解像した計算と同じくらいに合う。先頭の建物の前の跳水と、建物の並び方(整列・千鳥)の違いは表せない。
+- 樹林の抵抗(fn_vegdrag1)と重ねた水理実験(例題 breach_forest の 10・25 cm の格子)では、樹林による氾濫の先端の遅れと
+  林の下流の流速の減りは出て、家屋の群れの下流の水深は既定の抗力の係数で 5〜9 mm(水深の 2 割前後)低く出る。抗力を
+  2 倍にすると半分ほどになる。
 
 <a id="uc-sewer"></a>**下水道の排水・噴出を含む内水氾濫(二重排水)**
 - 管路連続体層 f_gwconduit = 1 に、容量・通水能・枡密度を与える。
@@ -541,8 +560,9 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
 | [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md) |
+| [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [高潮と豪雨が重なる沿岸の浸水](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |

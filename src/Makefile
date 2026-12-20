@@ -42,7 +42,7 @@ LIBOBJS	= m_main.o m_sysparam.o m_geoinfo.o m_precip.o m_tide.o m_boundary.o \
 	  list_sysparam.o list_geoinfo.o list_channel.o list_precip.o list_geomorph.o list_gwflow.o \
 	  list_intercept.o list_evap.o list_meteo.o list_wq.o list_driftwood.o list_bldgdebris.o list_snow.o list_glacier.o list_lavaflow.o list_bedmotion.o list_swi.o list_vz.o list_sfm.o list_paddy.o list_wavefield.o \
 	  list_initial.o list_record.o list_tide.o list_wave.o list_boundary.o list_structure.o list_enc.o \
-	  m_ffactor.o user_geoinfo.o user_initial.o m_sysdep_util.o m_fileio.o m_restart.o m_georef.o \
+	  m_ffactor.o m_vegdrag.o user_geoinfo.o user_initial.o m_sysdep_util.o m_fileio.o m_restart.o m_georef.o \
 	  m_geotiff.o m_geotiff_codec.o m_geotiff_inflate.o m_util.o
 
 OBJS	= main.o $(LIBOBJS)
@@ -220,7 +220,7 @@ m_record.o: m_sysparam.o list_record.o m_geoinfo.o m_state.o m_util.o m_sysdep_u
 m_swflow.o: m_sysparam.o m_geoinfo.o m_boundary.o m_state.o \
 	m_swflow_enc.o m_swflow_stg.o $(PAR_OBJ)
 m_swflow_enc.o: m_sysparam.o list_enc.o list_channel.o m_geoinfo.o m_boundary.o \
-	m_state.o m_ffactor.o m_util.o $(PAR_OBJ) \
+	m_state.o m_ffactor.o m_vegdrag.o m_util.o $(PAR_OBJ) \
 	m_paddy_law.o m_secflow.o
 m_swflow_stg.o: m_sysparam.o m_geoinfo.o m_boundary.o m_state.o $(PAR_OBJ)
 m_swflow_enc_adv.o: m_swflow_enc.o m_boundary.o m_state.o $(PAR_OBJ)
@@ -251,6 +251,7 @@ m_restart.o: m_fileio.o $(PAR_OBJ)
 m_georef.o: m_util.o $(PAR_OBJ)
 m_geotiff.o: m_geotiff_codec.o m_geotiff_inflate.o
 m_ffactor.o: m_util.o $(PAR_OBJ)
+m_vegdrag.o: m_geoinfo.o
 list_nest.o: $(PAR_OBJ)
 m_nest.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o list_nest.o m_util.o $(PAR_OBJ)
 m_util.o: $(PAR_OBJ)

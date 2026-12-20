@@ -67,7 +67,9 @@ related checks and examples.
   - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) — frequency dispersion, equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on
   - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition, shared use with the breaking eddy viscosity
   </details>
-- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of building clusters, ponds, soil layer, seawalls
+- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of buildings and forests, ponds, soil layer, seawalls <details><summary>Explanations (1)</summary>
+  - [Choosing the drag of trees and forests](users_guide/vegetation.md) — C_D·a from stand data, layer heights, choosing C_D, conversion from permeability K, submergence, porosity, forest-floor roughness, typical values
+  </details>
 - [Initial conditions](users_guide/initial.md) (&list_initial) — depth, water level, depression filling, using a warmed-up field
 - [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries, sources, prescribed stages, reach inflow
 - [Tide and sea surface](users_guide/tide.md) (&list_tide) — how the tide level is given, inundation by storm surge and rising tide, drainage at low tide
@@ -116,7 +118,7 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 897 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 904 parameter names to their chapters
 
 ---
 
@@ -182,6 +184,7 @@ The additional features below stay disabled unless you specify their `fn_XXX` en
 | [Wave-driven longshore transport](users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) | `fn_wave` | &list_wave (needs f_fluvial=1 in fn_geomorph) |
 | [Internal hydraulic structures](users_guide/structure.md) | `fn_structure` | &list_struct_pump / culvert / diversion / dam |
 | [Ponds](users_guide/geoinfo.md#ponds) | `fn_rscap` in the geographic information | &list_geoinfo |
+| [Drag of trees and forests](users_guide/geoinfo.md#drag-of-trees-and-forests) | `fn_vegdrag1` in the geographic information | &list_geoinfo |
 | [Channels](users_guide/channel.md) | `fn_channel` | &list_channel (+ breach) |
 | [Precipitation](users_guide/forcing.md#precipitation-list_precip) | `fn_precip` | &list_precip |
 | [Rainfall interception](users_guide/forcing.md#rainfall-interception-list_intercept) | `fn_intercept` | &list_intercept (+ model-specific) |
