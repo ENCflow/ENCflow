@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "71c8df20499e37c3c421f4a0129689b67869e62f81d25bd9aadf4dd5aaaebf91",
-      "target_sha256": "dd5b470d6eee41e219a6ddcb6c609e9efba7d5ffd8b2d98013fbd28d28eed524",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "7fbf7cfe137d0f1f605dc3c56ed2e3658f8f17099b81b670a120e480b231bdd3",
+      "target_sha256": "8f4da1ff2d9ecbd133cc37db0c3d82ad679974ad35d43fdbc14e1f2e13b1fcb0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/swi.md",
