@@ -329,8 +329,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "66653170585676fdf62247bdc6ecccf780c0abcc407139c4c295b289e773057b",
-      "target_sha256": "625f29cedeab9d29ac6255e391256d0624e0f891f538d41d8f11a16fbdb1cca3",
+      "source_sha256": "b11fda0f4432c3dbba7658844b6d03bf603221bc07e61dc8b54ecb79e9b865f9",
+      "target_sha256": "67009ee18415f6a6703eb98eb6477dc89ec63e218e1f73d3acce2a7ec413a2c1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

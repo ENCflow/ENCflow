@@ -1623,10 +1623,15 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   represented ([use cases](usecases.md#uc-density-current)). Mud is handled by giving an effective settling velocity and
   erosion coefficients; flocculation and consolidation are not solved
   ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
-  Debris flows are solved as a mixture of water and sediment, but without the vertical motion of particles in the flow
-  (large boulders gathering at the front), and since they cannot be combined with suspended sediment, fines in
-  suspension are not represented either
+  Debris flows are solved as a single-layer mixture whose solid and water move at the same velocity
+  ([§1 of the debris-flow explanation](massflow.md#1-single-layer-mixture-model)), without the separation of solid and
+  water or the vertical motion of particles in the flow (large boulders gathering at the front). Since they cannot be
+  combined with suspended sediment, fines in suspension are not represented either
   ([examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)).
+- **Slope failure is judged cell by cell**: `f_slide` is a shallow-failure approximation that computes the safety factor
+  of an infinite slope for each cell (no lateral support), so the shape of a deep slip surface and the support from the
+  neighbouring cells (three-dimensional failure) are not represented
+  ([§4 of the debris-flow explanation](massflow.md#4-triggering)).
 - **Each process uses one representative grain size**: by default, bedload is computed with one size `fluv_d50` and
   suspended sediment with one size `susp_d50` (for mud, the settling velocity `susp_wf`), so bed coarsening (armouring)
   and the selective removal of fines are not represented. The fines ledger `f_bedfines` separates only the thickness of
