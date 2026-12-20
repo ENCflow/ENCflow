@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "5df8540ed863a5489a6f14c476d0edf97bca9e6f0c0ba74e76f8e387741010de",
-      "target_sha256": "0852d207277b270d50e2fd17590ea14e8fd25efe5a25b7908b0fb0353e5da794",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "f0bcd9f9922b505527264ca3e079372c8eaeee74417e9a2116f43fa0e4e02733",
+      "target_sha256": "3af6e966da94b4ed380f1a492fbfe459c2b7a3b61309932c5e515fcbc10ebbc2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/gwflow.md",
