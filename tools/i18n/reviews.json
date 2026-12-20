@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "b003f960bff01d790915e5c3f64f58d950af42ca730c792c7d33934a601cda02",
-      "target_sha256": "7ad85844e12b1eeb81565735e4914eaeff8456b0ad6d2a9bdd4524d04da056ca",
+      "source_sha256": "22259073a9a1370f2416d290443575063dea248c3f8cf65dfe50eec0df9ae5a9",
+      "target_sha256": "78382e6d13c82b342ae8c0b0c2c3f7470f79e23c52b251aaf0ea455da6e33bc5",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -6746,11 +6746,11 @@
     {
       "source": "test/fluxline/README.md",
       "target": "test/fluxline/en/README.md",
-      "source_sha256": "4d4ec5e589f825a45a611e33b01a8580d4048cfc6ca08971cb9cdb77df3b22b2",
-      "target_sha256": "8e6738a59c849cb3bf85eaa3e6603edf81f16e881ed52610a7fa54ad02d02c1f",
+      "source_sha256": "dc56522713697202b8a4fb038fcec9dcb05de2d5ac927347df603d1443c346d1",
+      "target_sha256": "ad722d9dde74dbc5ad3cdc0cd15192d4dd0dcbb5cf780af6c576c57b78da1ddf",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/fluxline/figs/result.webp",
@@ -8024,8 +8024,8 @@
     {
       "source": "test/recordxy/README.md",
       "target": "test/recordxy/en/README.md",
-      "source_sha256": "e6bd1fa2a2d9c6255cf7c11cf281c329f586c87c9fc6f041b027103101e3c511",
-      "target_sha256": "5feca348b6a98a0a3032c81c5d6a870d6d32e8ca1bb0683725e99b4cd6842e89",
+      "source_sha256": "53600ce25bcc448db970b9238ba73e4fc5d34c73c00c2296ac549356efa293aa",
+      "target_sha256": "9fd5359d5add12f34e9b9bdd29e568d3063bafc81cdc96456562e84c02a8dc49",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

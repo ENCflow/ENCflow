@@ -78,9 +78,9 @@ input. In projected and local coordinates they are labelled `x(m)`, `y(m)` and
 written in m with 3 decimals; on a latitude–longitude grid they are labelled
 `x(deg)`, `y(deg)` and written in degrees with 6 decimals (about 0.1 m; see
 [earlier versions](#changes-that-altered-results-for-comparing-with-earlier-versions)).
-In a build with single-precision reals (`PREC=single`) a coordinate in degrees
-holds only about 7 significant digits, so the 5th–6th decimals of the degrees
-carry rounding errors (about 1 m at 140° E).
+Real coordinates are read and held in double precision whatever the real
+precision (`PREC`), so a build with single-precision reals (`PREC=single`) also
+writes the header coordinates to the same digits.
 
 ## Flux transects (time series of crossing discharge)
 
@@ -233,6 +233,7 @@ results run earlier, the main changes to the measurements are listed (newest fir
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-20 | In a build with single-precision reals (`PREC=single`), the real coordinates of probes and transects are read and held in double precision ([Probes](#probes-point-time-series)) | Runs of a single-precision build that use real coordinates: the header coordinates of the probe and transect CSV files, and the length and the measured segment of transects given in real coordinates (and, for coordinates near a cell boundary, the cell they resolve to). Before, the real coordinates were read in single precision and rounded to about 7 significant digits, so the header degrees on a latitude–longitude grid differed in the 5th–6th decimals (up to about 1 m at 140° E) and the ends of a transect given in degrees moved by the rounding (the 550 m transect of test/recordxy had a length of 550.164 m). Results of a double-precision build (the default) do not change | §36.6 |
 | 2026-12-20 | On a latitude–longitude grid, the header coordinates of the probe and transect CSV files are labelled `(deg)` and written in degrees with 6 decimals ([Probes](#probes-point-time-series)) | The header coordinate lines (`# x(deg) =`, `# y(deg) =`, `# xR, yR, xL, yL(deg) =`) of the probe and transect CSV files of runs on a latitude–longitude grid. Before, the unit label stayed `(m)` and the degrees were written with 3 decimals (0.001 degree is about 100 m). The outputs on projected and local grids and the value columns of the records do not change | §163.8 |
 | 2026-12-17 | The `t(hour)` and `t(min)` of the probe and transect CSV files and of `summary.csv` are written wider with the same number of decimals when they do not fit the fixed width ([Input and output formats](io.md#output-file-scheme)) | Measurement outputs of runs with very long times. Before, the `t(min)` of the records was filled with `*` from 1×10⁸ minutes (about 190 years), and the `t(hour)` of `summary.csv` from 1×10⁵ hours (about 11.4 years). The output of times that fit the width and the value columns do not change | §160.5 |
 | 2026-10-04 | The discharge of a transect given by cell indices (`flxytype = 0`) on the ENC grid is the signed sum of the flows on the eight-direction edges that cross the boundary on the positive short-axis side of the selected cells ([Cell indices](#cell-indices-flxytype0)) | Transect outputs (discharge and load flux) of ENC runs with transects given by cell indices (the flow itself does not change). Before, they were integrated on a face through the cell centres, as STG still does, and a transect crossing a one-cell-wide diagonal channel as an oblique staircase read twice the discharge (in the diagonal channel of test/bendloss with a discharge of 28.28, the perpendicular staircase transect read 56.56; now 28.280). On the transects of test/chichibu, the peaks differ by −0.06 to +0.15 % and the instantaneous values on the rise by up to 1.3 %. Transects with real coordinates (`flxytype = 1`), STG, and the maximum depth and velocity of the transects do not change | §24.2 |

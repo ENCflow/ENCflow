@@ -233,10 +233,12 @@ record. The bars are the initial depths of the given cells, ◇ the initial dept
 
 ## Limitations
 
-- **Degrees in a single-precision build**: in a build with single-precision reals (`PREC=single`), a coordinate in
-  degrees holds only about 7 significant digits (a step of about 1.5 × 10⁻⁵ degree, about 1 m, at 140° E), so the 5th–6th
-  decimals of the degrees in the header carry rounding errors ([Recording](../../../docs/en/users_guide/record.md)). This
-  check runs with a double-precision build and is not run in single precision.
+- **Single-precision build**: real coordinates are held in double precision whatever the real precision (`PREC`), so
+  in a build with single-precision reals (`PREC=single`) all items also pass on the three grids
+  ([Recording](../../../docs/en/users_guide/record.md)). The length of a transect given by cell indices is computed in the
+  working precision, so in single precision its last digit can differ from the definition by 0.001 m (within the
+  tolerance). Single precision was checked only with gfortran in serial, and CI runs the check with a double-precision
+  build.
 - **Transect discharges**: the discharge values of transects are checked in [test/fluxline](../../fluxline/en/README.md).
   This check does not compare the transect records of the two specifications (as above, they differ by definition and
   do not match).

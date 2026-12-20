@@ -57,7 +57,7 @@ module m_record
 
 
   type t_probe
-    real :: xy(1:2)                        ! 測点の実座標(見出し用。x 東・y 北が正。地理参照があれば絶対座標、
+    real(real64) :: xy(1:2)                ! 測点の実座標(見出し用。real64。x 東・y 北が正。地理参照があれば絶対座標、
                                            !   なければ南西端原点。セル番号指定はセル中心。§163)
     integer :: ixy(1:2)                    ! 測点のセルの座標
     real :: z                              ! 測点の標高
@@ -82,7 +82,7 @@ module m_record
     real :: trlen                          ! 測線の長さ(m。両端セルの中心を結ぶ直線を、
                                            !   長手方向に両端セルの外縁まで延長した長さ。
                                            !   報告用=計測には使わない)
-    real :: xy0(1:4)                       ! 測線の両端の実座標(見出し用。プローブと同じ座標系。セル番号指定は
+    real(real64) :: xy0(1:4)               ! 測線の両端の実座標(見出し用。real64。プローブと同じ座標系。セル番号指定は
                                            !   両端セルの中心、実座標指定は与えた座標。§163)
     integer :: ixy0(1:4)                   ! 測線の両端点のセルの座標
     integer :: major = 1                   ! 長手軸 (1:x, 2:y)
@@ -136,10 +136,10 @@ subroutine m_record_init(r, p, g, s)
   type(t_state), intent(in) :: s       ! wq_active(追加列ヘッダの判定)
   type(t_list_record) :: list
   integer :: pbxytype
-  real, allocatable :: pbxy(:,:)
+  real(real64), allocatable :: pbxy(:,:)     ! 実座標は PREC によらず real64(§36.6)
   integer :: flxyfile
   integer :: flxytype
-  real :: flxy(1:4,1:nflmax)               ! 測線の生値(4 座標 × 測線)。番兵は下で代入
+  real(real64) :: flxy(1:4,1:nflmax)       ! 測線の生値(4 座標 × 測線。real64)。番兵は下で代入
 
   ! リスト構築・検証は全ランクが冗長に実行する(全ランクが所有セルを
   ! 判定できるようにするため。§11 の「静的データは全ランク保持」)。
@@ -148,7 +148,7 @@ subroutine m_record_init(r, p, g, s)
   ! 未設定番兵(絶対座標の負値と衝突しない値)。宣言時の初期化は暗黙 SAVE に
   ! なり手続きの状態を呼び出し間で持ち越すため、毎回ここで代入する
   ! (複数インスタンス化の監査 Phase 0a。nesting_plan.md §3.2)
-  flxy = -9.999e33
+  flxy = -9.999e33_real64
 
   if (len_trim(p%fn_record) > 0) then
     !---- 設定ファイルを読み込む ----
@@ -188,7 +188,7 @@ subroutine set_probe
 !  type(t_sysparam), intent(in) :: p
   integer :: npb, un
   integer :: i, ix, iy
-  real :: x, y
+  real(real64) :: x, y
   real :: xi, yi
   logical :: absol, geog
   character(:), allocatable :: fn_pb
@@ -284,7 +284,7 @@ subroutine set_flux
   ! 斜め測線で重み求積が不安定だった旧方式の実座標指定は廃止した)。0・1 以外は停止
   integer :: nfl, un
   integer :: i, ix0, iy0, ix1, iy1
-  real :: x0, y0, x1, y1
+  real(real64) :: x0, y0, x1, y1
   logical :: geog
   integer :: adx, ady, sd, ncell, nris, k, ix, iy, ish
   real :: t, ext
@@ -458,7 +458,7 @@ end subroutine
 !   (北西原点・y 南向き, m)。範囲外は呼び出し側で検査する
 !---------------------------------------------------------------------
 subroutine resolve_xy(x, y, xi, yi, ix, iy, absol)
-  real, intent(in) :: x, y
+  real(real64), intent(in) :: x, y            ! 実座標(real64。§36.6)
   real, intent(out) :: xi, yi
   integer, intent(out) :: ix, iy
   logical, intent(out) :: absol
@@ -466,12 +466,12 @@ subroutine resolve_xy(x, y, xi, yi, ix, iy, absol)
     ! 絶対座標: 北西隅外縁からセル寸法(経緯度格子では度)で正規化して
     ! 内部座標 (m) へ換算する(投影格子では csx=dx なので恒等)
     absol = .true.
-    xi = real((real(x, real64) - g%gr%xul) / g%gr%csx * real(g%dx, real64))
-    yi = real((g%gr%yul - real(y, real64)) / g%gr%csy * real(g%dy, real64))
+    xi = real((x - g%gr%xul) / g%gr%csx * real(g%dx, real64))
+    yi = real((g%gr%yul - y) / g%gr%csy * real(g%dy, real64))
   else
     absol = .false.
-    xi = x
-    yi = g%ly - y
+    xi = real(x)
+    yi = real(real(g%ly, real64) - y)
   end if
   ix = floor(xi / g%dx) + 1
   iy = floor(yi / g%dy) + 1
@@ -486,13 +486,13 @@ end subroutine
 !---------------------------------------------------------------------
 subroutine cell_center_xy(ix, iy, x, y)
   integer, intent(in) :: ix, iy
-  real, intent(out) :: x, y
+  real(real64), intent(out) :: x, y            ! 実座標(real64。§36.6)
   if (g%gr%active) then
-    x = real(g%gr%xul + (real(ix, real64) - 0.5_real64) * g%gr%csx)
-    y = real(g%gr%yul - (real(iy, real64) - 0.5_real64) * g%gr%csy)
+    x = g%gr%xul + (real(ix, real64) - 0.5_real64) * g%gr%csx
+    y = g%gr%yul - (real(iy, real64) - 0.5_real64) * g%gr%csy
   else
-    x = (ix - 0.5) * g%dx
-    y = g%ly - (iy - 0.5) * g%dy
+    x = (real(ix, real64) - 0.5_real64) * real(g%dx, real64)
+    y = real(g%ly, real64) - (real(iy, real64) - 0.5_real64) * real(g%dy, real64)
   end if
 end subroutine
 
@@ -506,7 +506,7 @@ end subroutine
 subroutine set_flux_segment(i)
   integer, intent(in) :: i
   integer :: ix0, iy0, ix1, iy1, ix, iy, ncell, nstep
-  real :: x0, y0, x1, y1
+  real(real64) :: x0, y0, x1, y1
   real :: xi0, yi0, xi1, yi1
   real :: dxs, dys, dxs1, dys1, tlen, t, tnx, tny, tnext, uc, vc
   logical :: absol, absol1
@@ -641,7 +641,7 @@ end subroutine m_record_init
 subroutine read_flxy(p, fn_flxy, flxy)
   type(t_sysparam), intent(in) :: p
   character(len=*), intent(in) :: fn_flxy
-  real, intent(inout) :: flxy(1:4,1:nflmax)
+  real(real64), intent(inout) :: flxy(1:4,1:nflmax)
   character(:), allocatable :: fname
   integer :: un
   integer :: i, n
@@ -662,7 +662,7 @@ subroutine read_flxy(p, fn_flxy, flxy)
     call par_abort("list_record: too many flux transects: "//itoa(n))
   end if
 
-  flxy(:,:) = -9.999e33       ! パラメータファイルの情報を上書きして初期化する
+  flxy(:,:) = -9.999e33_real64   ! パラメータファイルの情報を上書きして初期化する
   call par_info(" reading "//fname)
   do i = 1, n
     read(un, *) flxy(1,i), flxy(2,i), flxy(3,i), flxy(4,i)
