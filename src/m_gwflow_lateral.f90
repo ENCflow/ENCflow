@@ -19,7 +19,8 @@ module m_gwflow_lateral
   !   幾何(距離・通過幅)とエッジ作業領域は層間で共有
   !   (gwflow_lateral_geom_init。冪等。通過幅を共有する層 = 層1・層2・淡塩2層の塩水は
   !   同じ斜めの配分比でなければならず、違えば停止する。§98)。安定条件の検査は層ごとに
-  !   gwflow_lateral_dtcheck で行う
+  !   gwflow_lateral_dtcheck(拡散。超えると停止)と gwflow_lateral_slopecheck(水頭の底の
+  !   勾配による移流。超えると警告。§192.5)で行う
   !
   ! 【管路連続体層カーネル(2026-08-18。gwconduit_plan.md §10)】
   !   下水道網・岩盤亀裂網などを表す等価連続体管路層のための第2カーネル
@@ -81,15 +82,15 @@ module m_gwflow_lateral
   !          (書き手セル c から k 近傍 n へ向かい正の体積流量。
   !           h_e は算術平均を上流側(H の高い側)の h_gw でキャップ)
   !   dr_k は近傍中心間距離(w8dr 相当)、l_k は通過幅(l8 相当。
-  !   gw_diagratio による対角/軸配分。既定は m_swflow_enc の
-  !   p_diagratio と同値 2/(2+sqrt(2)))
+  !   配分則は m_swflow_enc と同じで、比は gw_diagratio(既定 1/3。
+  !   本体の p_diagratio 2/(2+sqrt(2)) とは独立。§98))
   !
   ! 【数値安定化(§5)】
   !   - 両セル h_gw <= eps で流量ゼロ(乾燥判定)
   !   - 上流側 h_gw <= eps で流量ゼロ
   !   - 過大流出の抑制: 1エッジの流出で上流側が eps を割る場合は縮小
-  !     (exflux_reduction 相当。複数エッジ同時流出での微小な行き過ぎは
-  !      浅水側と同じく許容し、次ステップの乾燥判定で自己回復する)
+  !     (exflux_reduction 相当。辺ごとの判定なので複数エッジの同時流出は抑えず、
+  !      粗い dts の急斜面では負になりうる。浅水側は §94 でセル合計の抑制を足した。handoff 00cb)
   !   - 陽解法の安定条件は h_gw <= 層厚 の構造的上界から静的に評価できる:
   !     dt <= 0.5 * sy * dx*dy / (K_sh * 層厚上界 * Σ_k l_k/dr_k)。
   !     init で検査し、実効時間刻み dts が超えるときは par_stop
@@ -151,7 +152,7 @@ module m_gwflow_lateral
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh
-  use m_parallel, only : par_info, par_stop, dcp, par_halo_cell, par_allreduce_max
+  use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, par_halo_cell, par_allreduce_max
   use m_util, only : param_default
   implicit none
   private
@@ -165,6 +166,7 @@ module m_gwflow_lateral
   public :: gwflow_lateral_geom_init_layer2
   public :: lateral_widths
   public :: gwflow_lateral_dtcheck
+  public :: gwflow_lateral_slopecheck
   public :: lateral_core
   public :: t_conduitlayer
   public :: conduit_head
@@ -472,6 +474,67 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 水頭の底の勾配による移流の安定条件の静的検査(層ごと。§192.5)。
+!   エッジ流量 q = K·h_e·(H_c − H_n)·l_k/Δs_k の水頭差のうち、水頭の底の差の項
+!   K·h_e·S_k·l_k(S_k = (zb_c − zb_n)/Δs_k、zb = z − sd − dbot)は上流側の飽和帯厚に比例
+!   して流れ出す移流で、下り勾配のエッジの合計が 1 歩でセルの貯留を出し切らない条件は
+!     dts <= sy·Δx·Δy / (K · max_c Σ_k l_k·max(0, S_k))
+!   (拡散の条件 gwflow_lateral_dtcheck とは別の上限。dbot は層で一様なので、勾配は層1と
+!   層2で同じ)。超えても止めず、警告する: 過大流出の抑制はエッジごとなので、1 本の
+!   エッジでは流れが減らされ、いくつものエッジが同じセルから出すと hg が負になりうる。
+!   通過幅は振り替えの表 wlo があればそれを使う。初期の地形で 1 回だけ検査する
+!   (地形変化で勾配が変わっても検査し直さない)。全ランクが呼ぶこと(allreduce)
+!----------------------------------------------------------------------
+subroutine gwflow_lateral_slopecheck(glt, g, s, label, ksh, sy, dts)
+  type(t_gwlat), intent(in) :: glt
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  character(len=*), intent(in) :: label
+  real, intent(in) :: ksh, sy, dts
+  integer :: i, j, k, in, jn
+  real :: zbc, slope, wle, ssum, dt_lim
+  real :: smax(1)
+  logical :: do_open
+  character(len=256) :: msg
+
+  do_open = allocated(glt%wlo)
+  smax(1) = 0.0
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (lat_blocked(g, i, j)) cycle
+      zbc = s%z(i,j) - s%sd(i,j)
+      ssum = 0.0
+      do k = 1, 8
+        in = i + din(k)
+        jn = j + djn(k)
+        if (lat_blocked(g, in, jn)) cycle
+        slope = (zbc - (s%z(in,jn) - s%sd(in,jn))) * glt%rdr(k)
+        if (slope <= 0.0) cycle
+        ! 通過幅(振り替えが有効なら表の有効通過幅。lateral_core のループ2と同じ格納規約)
+        wle = glt%wl(k)
+        if (do_open) wle = glt%wlo(ke(k), i+die(k), j+dje(k))
+        ssum = ssum + wle * slope
+      end do
+      smax(1) = max(smax(1), ssum)
+    end do
+  end do
+  call par_allreduce_max(smax)
+
+  if (ksh * smax(1) > 0.0) then
+    dt_lim = sy * g%dx * g%dy / (ksh * smax(1))
+    write(msg,'(a,es10.3,a,es10.3,a)') label // ": slope dt limit = ", dt_lim, &
+                                       " s (dts = ", dts, " s)"
+    call par_info(trim(msg))
+    if (dts > dt_lim .and. is_root) then
+      call par_warn(label // ": dts exceeds the slope (advective) limit on the steepest cells; " &
+                    // "the outflow is limited per edge, so the flow there is reduced and hg can " &
+                    // "become negative where several edges drain one cell (reduce dt/dt_gwflow or K_sh)")
+    end if
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! &list_gwflow_lateral を読み、層によらない幾何の項目(gw_eps・gw_diagratio・
 ! f_gw_opening)を検査する(読むだけと検査。gw_ksh_mmh の既定値の採用と検査は
 ! 層1の init。§12)
@@ -597,6 +660,8 @@ subroutine gwflow_lateral_init(glt, lay1, p, g, s, dts)
   end do
   call par_allreduce_max(sdmax)
   call gwflow_lateral_dtcheck(glt, g, "gwflow_lateral", lay1%ksh, lay1%sy, sdmax(1), dts)
+  ! 勾配(移流)の条件。超えると警告(§192.5)
+  call gwflow_lateral_slopecheck(glt, g, s, "gwflow_lateral", lay1%ksh, lay1%sy, dts)
 
   glt%initialized = .true.
 end subroutine

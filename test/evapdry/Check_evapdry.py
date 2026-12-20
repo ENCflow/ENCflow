@@ -14,10 +14,16 @@
 #                        AREA = 有効セルの総面積 m2。相対 1e-6 = es15.7 の精度)
 #   ledger DIR           : 水質の台帳が閉じる(閉領域: 入力 = 現在の質量。蒸発では
 #                        物質が残る。相対 1e-6)
+#   nogw DIR             : fn_gwflow を外した再開(構成 N2。developer.md §192.2)で、
+#                        蒸発散を地下の貯留 hg から引かず(evap.csv の ev_gw_m3 と
+#                        ev_total_m3 が全行 0。地表は乾いている)、Hg の分布が再開の
+#                        時刻(Hg0000)から終了(Hg9998)までバイト一致し、正の値を持つ
 # =====================================================================
 import csv
+import filecmp
 import math
 import os
+import struct
 import sys
 
 rc = 0
@@ -104,9 +110,31 @@ def ledger(d):
         ng(f"{d}: the water-quality ledger does not close (relative {worst:.2e})")
 
 
+def nogw(d):
+    e = list(csv.DictReader(open(os.path.join(d, "evap.csv"))))
+    worst = max(max(abs(float(r["ev_gw_m3"])), abs(float(r["ev_total_m3"]))) for r in e)
+    print(f"  {d}: evapotranspiration over {len(e)} records: max |ev_gw_m3|, |ev_total_m3| = {worst:.3e} m3")
+    if worst != 0.0:
+        ng(f"{d}: evapotranspiration was drawn although groundwater is not computed ({worst:.3e} m3)")
+    frames = sorted(f for f in os.listdir(d) if f.startswith("Hg") and f.endswith(".bil"))
+    first, last = os.path.join(d, "Hg0000.bil"), os.path.join(d, "Hg9998.bil")
+    if not (os.path.exists(first) and os.path.exists(last)):
+        ng(f"{d}: Hg0000.bil or Hg9998.bil is missing ({', '.join(frames)})")
+        return
+    raw = open(first, "rb").read()
+    hmax = max(struct.unpack("<%df" % (len(raw) // 4), raw))
+    same = [f for f in frames if filecmp.cmp(first, os.path.join(d, f), shallow=False)]
+    print(f"  {d}: Hg max {hmax:.6f} m at the restart; {len(same)} of {len(frames)} Hg frames identical "
+          f"to Hg0000 ({', '.join(frames)})")
+    if hmax <= 0.0:
+        ng(f"{d}: the restored Hg has no positive value (the check needs stored groundwater)")
+    if len(same) != len(frames):
+        ng(f"{d}: Hg changed although groundwater is not computed")
+
+
 def main(argv):
     if len(argv) < 3:
-        print("usage: Check_evapdry.py decay|evbal|ledger DIR [ARG...]")
+        print("usage: Check_evapdry.py decay|evbal|ledger|nogw DIR [ARG...]")
         return 2
     mode, d = argv[1], argv[2]
     if mode == "decay":
@@ -115,6 +143,8 @@ def main(argv):
         evbal(d, float(argv[3]))
     elif mode == "ledger":
         ledger(d)
+    elif mode == "nogw":
+        nogw(d)
     else:
         print("unknown mode", mode)
         return 2

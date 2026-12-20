@@ -4,6 +4,7 @@
 #   幹線(j=8, i=2..26)の管底は z-2 = -1.8 m(負値 = (7) の検証)。
 #   吐口 (8b): (26,8)。海に隣接(海は i>=27)。Cd*A = 0.15 m2。
 #   機場 (8a): 取水 (20,8)(param 側 &list_struct_pump f_pump_src=1)。
+#   outfall_sea.txt は開始時に止まる設定の誤った吐口(海域セル (27,8))。
 import os
 
 nx, ny = 30, 15
@@ -34,4 +35,7 @@ write_mat(os.path.join(d, "cnd.txt"), lambda i, j: 0.05 if on_line(i, j) else 0.
 write_mat(os.path.join(d, "inlet.txt"), lambda i, j: 0.01 if on_line(i, j) else 0.0)
 write_mat(os.path.join(d, "outfall.txt"),
           lambda i, j: 0.15 if (i == i2 and j == jline) else 0.0)
+# 開始時に止まる設定(param_stop_sea.txt)の吐口: 1 列東の海域セル (27,8) に置く誤り
+write_mat(os.path.join(d, "outfall_sea.txt"),
+          lambda i, j: 0.15 if (i == isea and j == jline) else 0.0)
 print("maps written to data_cd/ (trunk bot = -1.8 m: negative elevation)")

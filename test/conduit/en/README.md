@@ -47,7 +47,7 @@ A is the intersection of the conduit head with the line of the surface water lev
 | Initial | Uniform ponding h₀ = 0.1 m, empty conduit layer | Same |
 | Inlets | Uniform in all cells, N = 0.01 per m² (one per 100 m²) | Only in the central 3 × 3 cells, N = 0.05 per m² (`data_conduit/inlet.txt`) |
 | Conduit layer | Capacity c = 0.05 m, depth 2 m, unconfined storage coefficient s_y = 0.05, pseudo slot s_slot = 0.001, no lateral flow | Same except s_slot = 0.01. Lateral flow by the √ law (conductance density 2×10⁻³ m²/s, linearization width ε_h = 0.05 m) |
-| Inlet coefficients | Weir c_w = 2.66 m^(1/2)/s, orifice c_o = 0.15 m² | Same |
+| Inlet coefficients | Weir c_w = 2.66 m^(3/2)/s, orifice c_o = 0.15 m² | Same |
 | Soil layer | None (impervious surface) | 0.5 m thick, Green-Ampt infiltration 10 mm/h (constant with suction 0), conduit ⇔ soil exchange 20 mm/h. C also has lateral flow in the soil layer (360 mm/h, diagonal share 1/3) |
 | Time | dt = 0.05 s, 150 s. The conduit layer is updated every step | dt = 0.05 s, 120 s. The groundwater system every 0.25 s |
 | Output | Log every 10 s (all significant digits), distributions H and Hgc every 50 s | Log every 10 s, distributions every 60 s |
@@ -145,7 +145,7 @@ in C as in B confirms that the conduit widths are not dragged along by the soil-
 | $`c`$ | Capacity of the conduit layer (0.05) | m |
 | $`s_y`$, $`s_{slot}`$ | Unconfined storage coefficient (0.05) and pseudo-slot storage coefficient (A 0.001, B and C 0.01) | — |
 | $`N`$ | Inlet density | per m² |
-| $`c_w`$, $`c_o`$ | Weir coefficient (2.66) and orifice coefficient (0.15) | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | Weir coefficient per inlet (2.66: overflow coefficient 1.77 m^(1/2)/s × inlet perimeter 1.5 m) and orifice coefficient (0.15) | m^(3/2)/s, m² |
 | $`t_{full}`$ | Time at which the weir law fills the conduits | s |
 | $`q_k`$, $`C_k`$ | Lateral flux and conductance of edge $`k`$ | m³/s, m²/s |
 | $`c_{nd}`$ | Conductance density (2×10⁻³) | m²/s |
@@ -155,7 +155,7 @@ in C as in B confirms that the conduit widths are not dragged along by the soil-
 
 ## Pass criteria
 
-**What Run.sh judges (A).** `Run.sh` runs A and compares `result/Log.txt` with `reference/Log.txt` through
+**What Run.sh judges (A and S).** `Run.sh` runs A and compares `result/Log.txt` with `reference/Log.txt` through
 `Compare_ref.sh` (ULP = 0, RTOL = 0, ATOL = 0). For each numeric token the difference
 $`d`$ passes if $`d \le \mathrm{ATOL} + \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)`$ or if the number of quanta of the last
 printed digit is at most ULP; here every token must agree as printed. The numbers of rows and columns must also
@@ -194,6 +194,16 @@ S_{grnd}^{k+1} \ge S_{grnd}^{k} - 10^{-13},
 **A5. The distributions at 150 s are uniformly the equilibrium.** In every cell of the 3rd output (`H0003.txt`,
 `Hgc0003.txt`; 21 × 21), $`\lvert H - h_{eq}\rvert \le 5\times10^{-5} + 10^{-9}`$ and $`\lvert Hgc - h_{gc,eq}\rvert \le 5\times10^{-5} + 10^{-9}`$
 (the distributions are written with 4 decimals, so the tolerance is half a quantum plus a margin).
+
+**S1, S2. Input errors stop the run at start-up** (developer.md §192). `Run.sh` runs two settings that must stop and
+checks that each ends with a nonzero exit code and prints the `ERROR:` line below.
+
+- S1 (`param_stop_inlet.txt`): there is no inlet-density map and the uniform inlet density is negative
+  (`gwc_inlet = -0.01`). It stops with `list_gwflow_conduit: gwc_inlet must be >= 0`.
+- S2 (`param_stop_leak1.txt`): exchange with the soil layer is requested (`gwc_leak_layer = 1`) although no model runs
+  layer 1 as a soil layer (`f_gwvertical = 2`, `f_gwlateral = 1` or `f_gwlayer2 = 1`). The soil-depth array is
+  allocated through a distributed soil depth (`f_sdtype = 1`). It stops with
+  `gwflow_conduit: gwc_leak_layer=1 requires a soil model for layer 1`.
 
 **Manual checks (B and C; computations not included in Run.sh).** `Run_lat.sh` runs B and C and judges each with
 `Check_conduit.py B` (no comparison with a reference). Neither `Run.sh` nor the CI runs it.
@@ -241,6 +251,7 @@ along the axis (row 10) and along the diagonal; filled markers are B, open marke
 | A: monotonicity | No overshoot. First row equal to the equilibrium: 100 s | Full at 98.5 s (weir law) | Pass (A3) |
 | A: distributions at 150 s | H 0.0490, Hgc 0.0510 (all cells) | h_eq and h_gc,eq to 4 decimals | Pass (A5) |
 | A: regression | `result/Log.txt` byte-identical to the reference | ULP = 0 | Pass |
+| S: stops at start-up | Exit code 1 and the expected message for both settings | Stop | Pass (S1, S2) |
 | B: max difference of S_total from h₀ (13 rows) | 0 | below 1e-13 | Pass (B2; manual check) |
 | B: symmetry deviation (Hgc, H) | 0, 0 | 0 | Pass (B3; manual check) |
 | B: Hgc at the centre | 0.0610 m | above 0.05 m | Pass (B4; manual check) |
@@ -283,7 +294,7 @@ along the axis (row 10) and along the diagonal; filled markers are B, open marke
 
 ```
 make
-./Run.sh            # A (about 1 s of CPU on one thread). Compare with the reference → Check_conduit.py A
+./Run.sh            # A (about 1 s of CPU on one thread). Compare with the reference → Check_conduit.py A → stops S1, S2
 ./Run_MPI.sh 2      # MPI run of A (N ranks, default 2). Compared with the serial reference at ULP = 0
 ./Run_lat.sh        # B and C (about 5 s of CPU) → Check_conduit.py B and the equality of the stability lines
 ./Run_lat_MPI.sh 2  # MPI run of B and C (N ranks, default 2)
@@ -291,6 +302,7 @@ python3 Fig.py      # draw Figures 1–3 into figs/ (python3 Fig.py en draws the
 ```
 
 A is compared with the reference (regression), and `Compare_ref.sh` and `Check_conduit.py A` decide pass or fail.
+`Run.sh` judges S1 and S2 by the exit code and the message on the screen (`Run_MPI.sh` does not run them).
 `Run_MPI.sh N` runs A with N ranks (2 by default), compares `result/Log.txt` with the serial reference under the same
 condition (ULP = 0) and then judges `Check_conduit.py A`. B and C have no reference;
 `Check_conduit.py B` and the comparison of the stability lines in `Run_lat.sh` decide. `Run_lat_MPI.sh N` runs B and C
@@ -304,8 +316,10 @@ with MPI np = 1, 2 and 4. B and C are not run in CI.
 |---|---|
 | `param.txt` | Schematic experiment A |
 | `param_lat.txt`, `param_latgw.txt` | Schematic experiments B and C |
+| `param_stop_inlet.txt`, `param_stop_leak1.txt` | Settings that stop at start-up (S1, S2) |
 | `data_conduit/inlet.txt` | Inlet density for B and C (0.05 per m² only in the central 3 × 3) |
-| `Run.sh`, `Run_MPI.sh` | Regression of A and `Check_conduit.py A` |
+| `Run.sh` | Regression of A, `Check_conduit.py A`, and the stops S1 and S2 |
+| `Run_MPI.sh` | MPI regression of A and `Check_conduit.py A` |
 | `Run_lat.sh`, `Run_lat_MPI.sh` | Runs of B and C, `Check_conduit.py B`, comparison of the stability lines |
 | `Check_conduit.py` | Pass criteria (A1–A5, B1–B4) |
 | `Fig.py` | Figures 1–3 |

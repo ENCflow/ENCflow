@@ -46,6 +46,7 @@
 |---|---|---|---|
 | 基本 | `param.txt` | 上の表 | reference と比べる |
 | 硬い変種 | `param_stiff.txt` | $`s_{slot} = 0.002`$(側方の通水は 2 回のサブサイクル)、出力は `result_stiff/` | `Run_stiff.sh` が計算だけする(判定なし) |
+| 止まる設定 | `param_stop_sea.txt` | 吐口を 1 列東の海域セル (27, 8) に置く誤り(`data_cd/outfall_sea.txt`) | 開始時に止まる(判定 2) |
 
 ## 理論
 
@@ -82,7 +83,7 @@ q_{in} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{満管}),
 q_{out} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{被圧かつ } H > z + h)
 ```
 
-流入も噴出も、水頭が等しくなる量で頭打ちにします。$`c_w = 2.66`$ m^(1/2)/s と $`c_o = 0.15`$ m² は経験値です
+流入も噴出も、水頭が等しくなる量で頭打ちにします。$`c_w = 2.66`$ m^(3/2)/s と $`c_o = 0.15`$ m² は経験値です
 ([地下水モデルの解説](../../docs/users_guide/gwflow_models.md) §6)。
 
 **管路の中の流れ。** 8 方向の隣のセルとの流束は、水頭差の平方根に比例する乱流の形です(MODFLOW-CFP[^shoemaker08] の
@@ -135,7 +136,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 | $`s_y`$, $`s_{slot}`$ | 不圧の貯留係数(0.1)と疑似スロットの貯留係数(0.02) | — |
 | $`\eta`$ | 潮位(0.5) | m |
 | $`N`$ | 枡の密度(0.01) | 個/m² |
-| $`c_w`$, $`c_o`$ | 枡の堰の係数(2.66)とオリフィスの係数(0.15) | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | 枡 1 個あたりの堰の係数(2.66。越流の係数 1.77 m^(1/2)/s × 枡の周長 1.5 m)とオリフィスの係数(0.15) | m^(3/2)/s, m² |
 | $`h`$, $`z`$ | 地表の水深と地盤高 | m |
 | $`q_k`$, $`C_k`$ | 隣のセルとの流束と、エッジの通水能 | m³/s, m³/s |
 | $`c_{nd}`$ | 通水能密度(0.05) | m²/s |
@@ -148,7 +149,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 
 ## 判定
 
-`Run.sh` の判定は 1 つです。
+`Run.sh` の判定は 2 つです。
 
 **1. reference と一致する**(`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` の数値を `reference/Log.txt` の
 同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁(S_surf・S_grnd・S_total は
@@ -163,6 +164,10 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が�
 計算を、同じ逐次の reference と同じ条件(`ULP=0`)で比べます。理論の節の平衡と静振の周期は `Run.sh` の判定に含みません
 (図 2 で見ます)。`Run_stiff.sh` は硬い変種を計算するだけで、判定しません。
 
+**2. 海域セルに置いた吐口で開始時に止まる**(developer.md §192)。`param_stop_sea.txt` は吐口を海域セル (27, 8) に置きます。
+吐口の計算は陸のセルだけを見るので、海域セルの値は放流の受け先になりません。`Run.sh` はこの設定を回し、終了コードが 0 で
+なく、画面に `ERROR: gwflow_conduit: outfall on a sea cell` の行が出ることを確かめます(`Run_MPI.sh` は回しません)。
+
 ## 結果
 
 ![結果: 水位の時系列と静振、管路の貯留、機場の流量](figs/coastal_drain.webp)
@@ -173,6 +178,7 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が�
 | 量 | 計算 | 解析・目安 | 判定 |
 |---|---|---|---|
 | `Log.txt` と reference | 全数値が一致(差 0) | — | 合格 |
+| 海域セルに置いた吐口(`param_stop_sea.txt`) | 終了コード 1、期待の文言 | 止まる | 合格(判定 2) |
 | 管路の 25 セルの hgc(30〜120 分の出力) | 0.1260 m | $`h_{gc}^{\ast}`$ = 0.126 m | しない |
 | 陸の水位(120 分の出力) | 0.4986〜0.5000 m | 潮位 0.5 m | しない |
 | `Log.txt` の S_surf(30〜120 分) | 0.2988〜0.3012 m | 0.3 m | しない |
@@ -214,7 +220,7 @@ $`10^{-14}`$ m、h_max は $`10^{-4}`$ m など)です。すべての数値が�
 
 ```
 make
-./Run.sh            # 逐次(1 スレッドで CPU 約 19 秒)。Log.txt を reference と比べる(ULP = 0)
+./Run.sh            # 逐次(1 スレッドで CPU 約 19 秒)。Log.txt を reference と比べる(ULP = 0)。続けて判定 2 の停止
 ./Run_MPI.sh 2      # MPI(2 ランク。4 ランクは ./Run_MPI.sh 4)
 ./Run_stiff.sh      # 硬い変種を計算するだけ(result_stiff/。判定なし)
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
@@ -227,9 +233,11 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 |---|---|
 | `param.txt` | 基本の構成(reference あり) |
 | `param_stiff.txt` | 硬い変種($`s_{slot} = 0.002`$) |
-| `data_cd/` | 地盤・海域マスク・管路の容量・管底・通水能・枡・吐口の分布 |
+| `param_stop_sea.txt` | 開始時に止まる設定(判定 2。吐口を海域セルに置く誤り) |
+| `data_cd/` | 地盤・海域マスク・管路の容量・管底・通水能・枡・吐口の分布と、止まる設定の誤った吐口(`outfall_sea.txt`) |
 | `gen_data.py` | `data_cd/` を作るスクリプト(データはコミット済み) |
-| `Run.sh`・`Run_MPI.sh` | 実行と、reference との比較 |
+| `Run.sh` | 実行と、reference との比較、判定 2 の停止 |
+| `Run_MPI.sh` | MPI の実行と、逐次の reference との比較 |
 | `Run_stiff.sh` | 硬い変種の実行(判定なし) |
 | `reference/` | 比べる相手の `Log.txt`・`param.txt` と、ビルドの記録(`env/`) |
 | `Fig.py` | 図 1・2(配置図は `param.txt`・`data_cd/` から、結果図は `result/` から描く) |

@@ -32,9 +32,9 @@ module m_gwflow_conduit
   !      (ハロ交換はサイクルごと。dt_lim は allreduce_max 由来で
   !      全ランク同一 → N も同一 = collective が同期)。N = 1 なら
   !      演算列は従来と厳密同一 = 既存ケースはビット一致。上限
-  !      gwc_nsubmax を超える設定は par_stop。細分は側方通水のみ
-  !      (交換項 (1)(3)(4) は等化上限・容量制限で無条件安定のため
-  !      dts のまま)
+  !      gwc_nsubmax を超える設定は par_stop。細分は側方通水のみ(交換項は dts のまま。
+  !      (1)(4) は等化上限・容量制限で無条件安定。(3) は容量制限だけで等化の上限がなく、
+  !      被圧中に kleak·dts/s_slot が水頭差より大きいと行き過ぎて振動しうる。handoff 00cc)
   !  (3) 層間交換(gwc_leak_layer > 0): 相手層(s%hg / s%hg2)との
   !      水頭比較で向きを決め、定数交換能 kleak・容量制限の単純形で
   !      双方向に移す(下水道の浸入水・漏水と岩盤の涵養・漏出は同一の項)。
@@ -131,7 +131,7 @@ contains
 !----------------------------------------------------------------------
 ! 管路連続体層の初期化(固有グループ &list_gwflow_conduit を自分で読む)
 !----------------------------------------------------------------------
-subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
+subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts, soil1)
   type(t_gwcond), intent(inout) :: gwc
   type(t_gwlat), intent(inout) :: lat    ! 層間共有の幾何・作業領域
   type(t_gwl2), intent(in) :: gl2        ! 層2(leak_layer=2 の有効性・定数を参照)
@@ -139,6 +139,8 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   real, intent(in) :: dts
+  logical, intent(in) :: soil1           ! 層1が土層系(sd, sy0)で動く(Green-Ampt・側方・層2の
+                                         ! どれかが有効 = m_gwflow_init が土層厚を確保した。leak_layer=1 の前提)
   integer :: un, ios, i, j
   real :: sy2
   real, allocatable :: dens(:,:), wksy(:,:), wkslot(:,:)
@@ -174,7 +176,7 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
   fn_gwc_leak = ""
   fn_gwc_sy = ""
   fn_gwc_slot_sy = ""
-  gwc_cw = 2.66                      ! 堰式の既定(越流幅 1 m・流量係数 0.6 相当)
+  gwc_cw = 2.66                      ! 堰式の既定(1 個あたり m^1.5/s。(2/3)·0.6·√(2g) ≈ 1.77 × 枡の周長 1.5 m)
   gwc_co = 0.15                      ! オリフィスの既定(Cd 0.6 × 開口 0.25 m2)
   gwc_leak_layer = 0
   gwc_leak_mmh = 0.0
@@ -235,9 +237,10 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
   if (gwc_diagratio < 0.0 .or. gwc_diagratio > 1.0) then
     call par_stop("list_gwflow_conduit: gwc_diagratio must be in [0,1]")
   end if
+  ! 負の枡密度は地図の有無によらず止める(地図がないと surf が偽になり、地表交換なしで黙って進むため)
+  if (gwc_inlet < 0.0) call par_stop("list_gwflow_conduit: gwc_inlet must be >= 0")
   gwc%surf = (gwc_inlet > 0.0 .or. len_trim(fn_gwc_inlet) > 0)
   if (gwc%surf) then
-    if (gwc_inlet < 0.0) call par_stop("list_gwflow_conduit: gwc_inlet must be >= 0")
     if (gwc_cw <= 0.0) call par_stop("list_gwflow_conduit: gwc_cw must be > 0")
     if (gwc_co <= 0.0) call par_stop("list_gwflow_conduit: gwc_co must be > 0")
   end if
@@ -245,10 +248,11 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
     case (0)
       ! 層間交換なし
     case (1)
-      ! 土層系(sd, sy0)が有効であること(側方 Darcy と同じ前提)
-      if (.not. allocated(g%sd)) then
-        call par_stop("gwflow_conduit: gwc_leak_layer=1 requires a soil model " &
-                      // "(enable f_gwvertical=2 or f_gwlateral=1)")
+      ! 土層系(sd, sy0)が有効であること(側方 Darcy と同じ前提)。g%sd の確保だけでは判定しない:
+      ! 分布の土層厚(f_sdtype=1)や地形変化が確保していても、バケツ・鉛直なしの層1は土層系でない
+      if (.not. soil1) then
+        call par_stop("gwflow_conduit: gwc_leak_layer=1 requires a soil model for layer 1 " &
+                      // "(enable f_gwvertical=2, f_gwlateral=1 or f_gwlayer2=1)")
       end if
       if (g%sy0 <= 0.0 .or. g%sy0 > 1.0) then
         call par_stop("list_geoinfo: sy0 must be in (0,1] for gwc_leak_layer=1")
@@ -380,10 +384,10 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
     end if
   end if
 
-  ! --- 吐口(海域セル放流)のオリフィス係数マップ(§46.5 (8b)) ---
-  !     吐口セルは管路あり(cap > 0)かつ 8 近傍に海域セルが必要
-  !     (受け水頭 = 隣接海域セルの最低水位。判定は所有帯で検査 —
-  !      init はゾーン2で g%sw の帯+ハロ行が有効)
+  ! --- 吐口のオリフィス係数マップ(§46.5 (8b)(3)) ---
+  !     吐口セルは管路あり(cap > 0)の陸のセル。8 近傍に海域セルがあれば海側吐口
+  !     (受け水頭 = 隣接海域セルの最低水位)、なければ陸側の開放吐口(受け水頭 =
+  !     自セルの地表水位)。判定は所有帯で検査(init はゾーン2で g%sw の帯+ハロ行が有効)
   gwc%outf = (len_trim(fn_gwc_outfall) > 0)
   if (gwc%outf) then
     allocate(gwc%caout(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -880,10 +884,11 @@ end function
 
 
 !----------------------------------------------------------------------
-! 吐口セルの整合検査(管路ありが必須。所有帯で検査 = データ不良の停止は
-! read_map_scatter の負値検査と同じ owner 側 par_stop)。
+! 吐口セルの整合検査(陸のセルで管路ありが必須。所有帯で検査 = データ不良の
+! 停止は read_map_scatter の負値検査と同じ owner 側 par_stop)。
 ! 海域セル隣接の有無は吐口の受け先(海/自セル地表)を決めるだけで、
-! どちらも正当(§46.5 (3) で陸側開放吐口を追加)
+! どちらも正当(§46.5 (3) で陸側開放吐口を追加)。海域セル上の値は計算が
+! 読まない(放流の受け先にならない)ので、黙って捨てずに止める(§192)
 !----------------------------------------------------------------------
 subroutine outfall_check(gwc, g)
   type(t_gwcond), intent(inout) :: gwc
@@ -894,8 +899,12 @@ subroutine outfall_check(gwc, g)
   do j = dcp%js, dcp%je
     do i = dcp%ish, dcp%ieh
       if (g%x(i,j) <= 0) cycle
-      if (g%sw(i,j) > 0) cycle
       if (gwc%caout(i,j) <= 0.0) cycle
+      if (g%sw(i,j) > 0) then
+        write(msg,'(a,2i7)') "gwflow_conduit: outfall on a sea cell (put it on the land cell " &
+                             // "next to the sea) at", i, j
+        call par_stop(trim(msg))
+      end if
       if (gwc%cl%cap(i,j) <= 0.0) then
         write(msg,'(a,2i7)') "gwflow_conduit: outfall on a no-conduit cell (cap=0) at", i, j
         call par_stop(trim(msg))
