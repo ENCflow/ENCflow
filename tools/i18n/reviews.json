@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/coordinates.md",
       "target": "docs/en/users_guide/coordinates.md",
-      "source_sha256": "cb904b16f1117de37c40838a9256d2a33a89f22a18be4ceb5078b870ea34f35c",
-      "target_sha256": "a77b9033a71ce61398472938d9451e26b9c5a0f606876fb001b29ee984b3f622",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "caeecc64f9ad0eed597f6f46c9aeb37485e7af9c98f64ac731f738d2630f18e4",
+      "target_sha256": "5c58fdac0d712c2f0516cc6da0d14cd1149533955e7e77e0a56d31b799d2da08",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/courant.md",
