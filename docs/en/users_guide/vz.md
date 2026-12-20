@@ -30,6 +30,7 @@ is handled on the ENCflow grid as the following three parts.
 - [How it works](#how-it-works)
 - [Output and checks](#output-and-checks)
 - [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Verification and examples](#verification-and-examples)
 
@@ -355,10 +356,27 @@ distribution of soil depth in Tani (2023)).
 - **The time step falls below `vz_dt_min`**: review the properties, the initial
   condition and how the rain is given.
 
-Also note: water ponded on the surface does not return to VZ (one way).
-Evapotranspiration and root uptake do not act on the VZ storage (intended for
-event computations). Flooding of an outlet does not hinder the drainage
-(backwater is not solved).
+## What it cannot do, and the limits of accuracy
+
+- **There is no horizontal flow**: the column is the one-dimensional Richards equation, and soil water does not flow
+  between cells or along the slope. Cells differ only in the depth read out (the soil depth) and the column they refer
+  to (up to 50 columns).
+- **There is no delay within a zone**: the drainage of a zone moves to its outlet within the same time (instantaneous
+  direct drainage). The time to flow through the zone to the outlet is not represented; beyond the outlet the water is
+  computed as surface flow.
+- **Ponding and upward flow are not handled**: rain so intense that positive pressure is needed at the surface (roughly
+  rain > Ks) and significant upward flux at a depth read out stop the computation ("States that stop the computation"
+  above). Fine soil textures with small Ks can be computed only with weak rain.
+- **It is one way and intended for events**: water ponded on the surface does not return to VZ. Evapotranspiration and
+  root uptake do not act on the VZ storage. Flooding of an outlet does not hinder the drainage (backwater is not
+  solved).
+- **What has been verified**: the tests [test/vzcol](../../../test/vzcol/en/README.md) and
+  [test/vzzone](../../../test/vzzone/en/README.md) check steady gravity drainage, the conservation law at each depth, the
+  values of the Kosugi model, the aggregation over zones, the budget and save → restart. The example
+  [vz_tani2023](../../../examples/vz_tani2023/en/README.md) recomputes the seven cases of Tani (2023) and compares them
+  with the values calculated in the paper (HYDRUS-1D): 90 % of the points in the range of large runoff are within 5 to
+  22 %, and the peaks differ by at most 2.3 %. Observed runoff can be seen overlaid in the figures, but nothing is tuned
+  to the observations, and no test judges the difference from observations.
 
 ## Parameters and the basis of their defaults
 

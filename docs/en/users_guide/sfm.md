@@ -30,6 +30,7 @@ following three parts.
 - [How it works](#how-it-works)
 - [Output and checks](#output-and-checks)
 - [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Verification and examples](#verification-and-examples)
 
@@ -130,7 +131,7 @@ effective rainfall with the primary runoff ratio f1 and the saturation rainfall 
 of Kimura's method is not handled by the tank but given before the ground rainfall by
 **rainfall interception** (section below). **Two-valued storage functions** (Prasad type,
 Hoshi and Yamaoka type) are not included
-([Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)).
+([What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)).
 The lag time T_L and the decrease of the storage of the tank by evapotranspiration are
 included (sections below).
 
@@ -346,7 +347,7 @@ cells of the zones overlap, or if an outlet of one is on a zone cell of the othe
 **What cannot be placed on zone cells**: cells of channels (fn_rw), the sea (fn_sw),
 boundary conditions, sources and structures.
 
-**What it cannot do and the limits of accuracy**
+## What it cannot do, and the limits of accuracy
 
 - There is no two-valued storage function. Hysteresis (different storage at the same
   discharge in the rising and falling limbs) cannot be represented. The separation of
@@ -368,6 +369,11 @@ boundary conditions, sources and structures.
   observations.
 - States that stop the computation: negative input (rain), and the internal step falling
   below `sfm_dt_min` (normally does not happen). P is limited to 0 < P ≤ 1.
+- What has been verified: the test [test/sfzone](../../../test/sfzone/en/README.md) compares the tank equations with
+  exact and reference solutions (relative 10⁻⁷ or so) and checks the budget through rain, evapotranspiration, lag time
+  and interception, and save → restart. This confirms that the equations are solved correctly, not the accuracy of runoff
+  predictions. The example source_area sets K, P and the lag time from other computations (lateral flow in the soil
+  layer, VZ runoff) and overlays them; no test or example compares with observed hydrographs.
 
 ## Parameters and the basis of their defaults
 
