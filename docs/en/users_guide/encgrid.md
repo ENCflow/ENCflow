@@ -515,7 +515,7 @@ to the time step falls from 21 % to 11 %).
 - Because the error is proportional to $`\Delta t`$, a computation that needs the height of waves on a current should be
   compared with a run at half the $`\Delta t`$, or use the time centering (§6.3).
 - The same error acts in the amplifying direction on waves whose own particle velocity is large, such as a solitary
-  wave or the leading wave of an undular bore (Figure 5 (b)(c); [Non-hydrostatic correction](nonhydrostatic.md) §8).
+  wave or the leading wave of an undular bore (Figure 5 (b)(c); [Non-hydrostatic correction](nonhydrostatic.md) §9).
 - The four-stage recomputation (§6.1) applies only to edges whose flux changed abruptly and does not update the
   advection term inside the stages, so it does not change this property.
 

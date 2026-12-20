@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "781767726b844e91b22b197ad5216c088932a704730425ecb38f2041a0022323",
-      "target_sha256": "98b51bda29724989d2673060d85e0ae40ffd667a35bcd8050a12a69b5a37abdf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "fb26a7f6f79e3267711d85c3969ba3439a2a416ddeed9b66bb81530ff42e45c1",
+      "target_sha256": "4093f09c7d23c9265cd70eb2f64747c554ca1feab7cff344fc12d2fec8900aa5",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "1ff55e4191b1a2a28fc269d8e8c81803572a50bcb2d51f6a7ba3476cc4704273",
-      "target_sha256": "35074ff9ace0e59df48cc849a0010bdafd1020b9e9297b905b8115e4be7bf9e3",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
+      "source_sha256": "b54be1289cfebfa46d6c694bb656333fa4aeda8d52993d6544cc2dab93501156",
+      "target_sha256": "97c79f342548843b2e21f816851251ec342a87277483249b8164740bdbbfeb5b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -455,8 +455,8 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "1c17ab77245decf30f7239d7eb1c19a230bb7c74ccc728f2c149ceb4f9b9334b",
-      "target_sha256": "5eebad8432fd4a1eab692cb48e30f67dc9e260381c5b0ffa1f5488495adc9061",
+      "source_sha256": "239341c5e4ede53947c8090424f31eacd354055df22eee001b3f5ca0b9dd0ca8",
+      "target_sha256": "68e306404c21bf06b3cfa1e31b4619f917a1584a2000fad0133ac37fb8b7355c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -572,8 +572,8 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "7fbf7cfe137d0f1f605dc3c56ed2e3658f8f17099b81b670a120e480b231bdd3",
-      "target_sha256": "8f4da1ff2d9ecbd133cc37db0c3d82ad679974ad35d43fdbc14e1f2e13b1fcb0",
+      "source_sha256": "6211fe677aff01c4e1bc49f7af1aeb558e114996acb9b387c8844f26120033ff",
+      "target_sha256": "616b8cb444f89eba08888867f0a3c08850109fc8ad225a24d208056544cd8681",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

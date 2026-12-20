@@ -13,7 +13,7 @@ ideas behind the parameters (`nh_*`, `f_nh_*`) listed under
 settings mean. The design history, the alternatives considered and the
 numerical experiments (for developers) are in docs/nonhydrostatic_plan.md
 and docs/developer.md §69 (in Japanese). The models and papers the
-implementation drew on are listed in §10.
+implementation drew on are listed in §11.
 
 **Contents**
 
@@ -25,8 +25,9 @@ implementation drew on are listed in §10.
 6. [Wave breaking (`f_nh_breaking`, `nh_break_visc`)](#6-wave-breaking-f_nh_breaking-nh_break_visc)
 7. [Bottom-slope terms (`f_nh_slope`), moving bottom (`f_nh_bottom`) and advective terms of the vertical acceleration (`f_nh_advection`)](#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection)
 8. [Range of validity and practical points](#8-range-of-validity-and-practical-points)
-9. [Changes that altered results (for comparing with earlier versions)](#9-changes-that-altered-results-for-comparing-with-earlier-versions)
-10. [Models and literature the implementation drew on](#10-models-and-literature-the-implementation-drew-on)
+9. [What it cannot do, and the limits of accuracy](#9-what-it-cannot-do-and-the-limits-of-accuracy)
+10. [Changes that altered results (for comparing with earlier versions)](#10-changes-that-altered-results-for-comparing-with-earlier-versions)
+11. [Models and literature the implementation drew on](#11-models-and-literature-the-implementation-drew-on)
 
 ## 1. Why non-hydrostatic: frequency dispersion
 
@@ -288,7 +289,7 @@ In the theory of undular bores of the Serre equations the leading wave is about 
 $`h_2/h_1`$ = 1.05–1.43)[^el06]. With the default correction, the larger the step, the higher the leading wave has to
 become before it can keep up with the bore, and for $`h_2/h_1 > 1.79`$ (Froude number above 1.58) no solitary wave can
 keep up. For undular bores with a Froude number above 1.3, the leading wave is computed higher and later than in
-reality because this property comes on top of the absence of damping by breaking (§8). With `f_nh_advection = 1` the
+reality because this property comes on top of the absence of damping by breaking (§9). With `f_nh_advection = 1` the
 lower bound drops to 1.6–2.1 times the step, and the limit beyond which no solitary wave can keep up disappears.
 
 ## 3. Algorithm: projection at the end of the step (fractional step)
@@ -357,7 +358,7 @@ deterministic sums of row partial sums in a fixed order, so **with the same
 executable the results are bitwise identical for any number of threads and
 MPI ranks** ([Parallel execution](parallel.md)). Earlier versions in which this
 did not hold for runs with the bottom-slope terms (`f_nh_slope = 1`) are listed
-in the table of §9.
+in the table of §10.
 Communication inside the iteration is one halo exchange per matrix-vector
 product plus the reduction of the inner products.
 
@@ -590,7 +591,7 @@ N_i = \sum_{k=1}^{8} \frac{w^d_k}{2}\,u^{\rm out}_k\,\bigl[(D\mathbf{u})_{n_k} -
 Because $`\mathbf{a}^{*}`$ is the acceleration over the step, $`N`$ is also taken half a step ahead, by extrapolating
 with the value of the previous step: $`\tfrac{3}{2}N^{n} - \tfrac{1}{2}N^{n-1}`$ (second-order Adams–Bashforth). Using
 $`N^{n}`$ alone made the part of the amplitude of a wave on a current that changes in proportion to the time step
-("Time step" in §8) larger, and building $`N`$ from the predicted velocity $`\mathbf{u}^{*}`$ was unstable at the
+("Time step" in §9) larger, and building $`N`$ from the predicted velocity $`\mathbf{u}^{*}`$ was unstable at the
 wavelength of the grid spacing (developer.md §165.7). The added terms are the flat-bed part of the vertical
 acceleration of the Serre / Green–Naghdi equations[^serre53][^gn76]; the way they are built into the projection
 (added to the right-hand side, the extrapolation, and the limit below) is ENCflow's own. Three things change.
@@ -617,14 +618,14 @@ Points to note and limitations:
   current of [test/nhcurrent](../../../test/nhcurrent/en/README.md)). For a wave travelling with the current the
   cancellation with the omitted terms is gone, and the difference from the exact dispersion relation widens from
   −0.7 % to −1.9 %.
-- **With the default time integration the growth of waves caused by the time step (§8) remains, and becomes larger for
+- **With the default time integration the growth of waves caused by the time step (§9) remains, and becomes larger for
   waves of large amplitude.** In
   [test/nhsolitary](../../../test/nhsolitary/en/README.md) the crest of the solitary wave of $`a/H = 0.28`$ at 60 s is
   1.18, 1.05 and 1.00 times its initial value for Δt = 0.02, 0.01 and 0.005 s (1.10, 1.02 and 0.98 times without the
   terms), and its difference from the value extrapolated to a zero time step is 1.2 to 1.5 times that without the
   terms. In [test/nhbore](../../../test/nhbore/en/README.md) the leading wave of the undular bore of $`a/H = 0.2`$ at
   90 s is 2.68, 2.15 and 2.00 times the step (2.57, 2.28 and 2.17 times without the terms), and 1.91 times (2.09
-  times) when extrapolated. For linear waves on a uniform current the change is almost the same (§8). Why the
+  times) when extrapolated. For linear waves on a uniform current the change is almost the same (§9). Why the
   difference opens for waves of large amplitude is not understood. When wave heights are to be read from a run,
   compare it with a run with half the time step.
   Used together with the time centering `f_time_center = 1` ([ENC grid](encgrid.md) §6), this growth is gone. The crest of
@@ -680,54 +681,6 @@ Points to note and limitations:
   use the two-sided mean, `f_hcap_upwind = 0`. The default 1 (the mean capped by the upwind depth) and 2 (the upwind
   depth) trim narrow waves by numerical diffusion (in [test/nhshelf](../../../test/nhshelf/en/README.md) the leading crest
   grows past the KdV prediction with 0 and decays on the shelf with 1 and 2). With breaking or bores, 2 is required (§6).
-- **Bores (dam break, sudden gate opening, the front of a tsunami running up a river)**: the breaking switch replaces
-  the place where it acts with a hydrostatic bore. The front of a hydrostatic bore keeps meeting the surface-slope
-  criterion, so once the switch acts it does not release. Starting from a step in the initial water level, it acts at
-  the start of the computation and the result equals the hydrostatic run. Starting from a smooth water surface, the
-  front becomes a hydrostatic bore and loses its wave train from the moment the slope of the front face of the first
-  wave of the undular bore exceeds the criterion. A state in which the first wave breaks while the wave train is kept
-  (a weakly breaking undular bore) cannot be represented. Where the first wave starts to break (bore Froude number
-  above about 1.3), a run without the switch computes the first wave higher and later than it really is. There are
-  three reasons. (1) There is no breaking dissipation. (2) The part of the vertical acceleration that is carried by
-  the flow is left out, so waves of large amplitude travel more slowly, and the first wave grows higher in order to
-  keep up with the bore (§2; at least 2.4 times the step at Froude number 1.3, against about 2.0 times in the theory
-  of the Serre equations). (3) The first wave grows according to the time step (next item). In a comparison with
-  flume experiments in meandering channels (an undular bore of Froude number 1.32) the first wave in the straight
-  flume was 1.1 to 1.9 times the measured one, and the measurements fell between the hydrostatic run and the
-  non-hydrostatic run without the switch
-  ([examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md); halving the time step lowers the
-  first wave by only 1 %, so (1) and (2) are the main reasons in that example). `f_nh_advection = 1` (§7) removes
-  (2). In the straight flume of the same example the first wave 8 m from the gate drops from 2.42 to 1.95 times the
-  step (1.87 times with the bottom-slope terms as well), and the delay of the arrival behind the hydrostatic run
-  shrinks from 1.0 to 0.3 in dimensionless time. The measured first wave is 1.31 times the step; what remains is the
-  breaking dissipation of (1), which `f_nh_advection = 1` does not provide either.
-- **Time step**: the default time integration of ENCflow is first-order accurate; the amplitude of a wave that travels in the
-  same direction as the flow grows in proportion to the time step, and a wave that travels against the flow decays
-  (formula in [ENC grid](encgrid.md) §6; [test/nhcurrent](../../../test/nhcurrent/en/README.md) checks it with waves
-  on a uniform current). It acts in the same direction on waves whose own velocity is large: the leading wave of an
-  undular bore and a solitary wave of large amplitude grow according to the time step. For the step $`a/H = 0.2`$ of
-  [test/nhbore](../../../test/nhbore/en/README.md) (Courant number 0.3) the leading wave is $`2.57a`$ at 90 s and
-  $`2.28a`$ and $`2.17a`$ with half and a quarter of the time step, and the height extrapolated from the three to a
-  zero time step almost levels off at $`2.09a`$ (the theory of the Serre equations[^el06] gives $`2.01a`$). The crest of the solitary wave $`a/H = 0.28`$ of
-  [test/nhsolitary](../../../test/nhsolitary/en/README.md) rises by 10 % in 60 s, and by 2 % with half the time step.
-  When wave heights are read from a run, check them against a run with half the time step. With `f_nh_advection = 1`
-  the change for linear waves on a current is almost the same (+0.0108 /s against +0.0109 /s for the following current
-  of the same test), and the growth of waves of large amplitude becomes larger (§7).
-  The time centering `f_time_center = 1` ([ENC grid](encgrid.md) §6) takes the advective terms and the edge depths of the
-  continuity equation at the half step and removes this change in proportion to the time step. The leading wave of the
-  same step is then $`2.03a`$ at 90 s and $`2.06a`$ with half the time step, and the crest of the same solitary wave
-  at 60 s is 0.944 and 0.947 times its initial value (0.951 times when the default time integration is extrapolated
-  from three time steps to a zero time step). With the time centering keep the Courant number at 0.5 or less. The
-  position and height of a bore (a discontinuity of the water level) are not improved by the time centering
-  ([test/dambreak](../../../test/dambreak/en/README.md)).
-- **Cells next to a side wall**: in the cell next to a wall of the domain mask and in the cell beside it, the wave
-  crests of the non-hydrostatic run are lower than at the centre of the channel (8 % and 3 % for the undular bore in
-  the straight flume of the same example; the difference is about 1 % in the hydrostatic run). Allow for this when
-  reading wave heights along a bank.
-- **Restrictions**: cannot be combined with debris flow (`f_debris`). The
-  private NH state is not saved (restart is a cold start; breaking criterion
-  1 has no history for one step after restoring; `f_nh_advection = 1` does not extrapolate with the previous step for
-  one step after restoring).
 - **Nesting**: the band of a child grid receives the parent's $`\phi`$ as
   Dirichlet values ([Nesting](nest.md); the parent–child identity test is the
   nh configuration of [test/nest_identity](../../../test/nest_identity/en/README.md), and [examples/nest_reflect](../../../examples/nest_reflect/en/README.md)
@@ -791,7 +744,77 @@ in the READMEs):
   a hydrostatic bore. `make adv` runs the configurations with `f_nh_advection = 1`; the first wave at 8 m in the
   straight flume goes from 2.42 to 1.95 times the step (1.31 times in the measurement).
 
-## 9. Changes that altered results (for comparing with earlier versions)
+## 9. What it cannot do, and the limits of accuracy
+
+What the one-layer non-hydrostatic correction cannot represent, and the errors to allow for when reading results. How
+to use it is in §8, and the equations are in §2.
+
+- **One-layer approximation**: the horizontal velocity is uniform over the depth, and the non-hydrostatic pressure
+  varies linearly in the vertical. The phase speed of linear waves departs from the exact dispersion relation by +0.9,
+  +2.5, +1.8 and −3.7 % at $`kH`$ = 0.5, 1, 2 and 3, and by more for shorter waves (figure (a) in §2). A vertical
+  distribution of the velocity (a flow whose direction differs between the bottom and the surface, for example) is
+  not represented. For waves on a current, the part of the vertical acceleration carried by the flow is left out by
+  default, so the wavenumber of short waves travelling against the current departs from the exact dispersion relation
+  (−10.9 % for the opposing current of [test/nhcurrent](../../../test/nhcurrent/en/README.md), −6.4 % with
+  `f_nh_advection = 1`; §2).
+- **Bores (dam break, sudden gate opening, the front of a tsunami running up a river)**: the breaking switch replaces
+  the place where it acts with a hydrostatic bore. The front of a hydrostatic bore keeps meeting the surface-slope
+  criterion, so once the switch acts it does not release. Starting from a step in the initial water level, it acts at
+  the start of the computation and the result equals the hydrostatic run. Starting from a smooth water surface, the
+  front becomes a hydrostatic bore and loses its wave train from the moment the slope of the front face of the first
+  wave of the undular bore exceeds the criterion. A state in which the first wave breaks while the wave train is kept
+  (a weakly breaking undular bore) cannot be represented. Where the first wave starts to break (bore Froude number
+  above about 1.3), a run without the switch computes the first wave higher and later than it really is. There are
+  three reasons. (1) There is no breaking dissipation. (2) The part of the vertical acceleration that is carried by
+  the flow is left out, so waves of large amplitude travel more slowly, and the first wave grows higher in order to
+  keep up with the bore (§2; at least 2.4 times the step at Froude number 1.3, against about 2.0 times in the theory
+  of the Serre equations). (3) The first wave grows according to the time step (next item). In a comparison with
+  flume experiments in meandering channels (an undular bore of Froude number 1.32) the first wave in the straight
+  flume was 1.1 to 1.9 times the measured one, and the measurements fell between the hydrostatic run and the
+  non-hydrostatic run without the switch
+  ([examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md); halving the time step lowers the
+  first wave by only 1 %, so (1) and (2) are the main reasons in that example). `f_nh_advection = 1` (§7) removes
+  (2). In the straight flume of the same example the first wave 8 m from the gate drops from 2.42 to 1.95 times the
+  step (1.87 times with the bottom-slope terms as well), and the delay of the arrival behind the hydrostatic run
+  shrinks from 1.0 to 0.3 in dimensionless time. The measured first wave is 1.31 times the step; what remains is the
+  breaking dissipation of (1), which `f_nh_advection = 1` does not provide either.
+- **Time step**: the default time integration of ENCflow is first-order accurate; the amplitude of a wave that travels in the
+  same direction as the flow grows in proportion to the time step, and a wave that travels against the flow decays
+  (formula in [ENC grid](encgrid.md) §6; [test/nhcurrent](../../../test/nhcurrent/en/README.md) checks it with waves
+  on a uniform current). It acts in the same direction on waves whose own velocity is large: the leading wave of an
+  undular bore and a solitary wave of large amplitude grow according to the time step. For the step $`a/H = 0.2`$ of
+  [test/nhbore](../../../test/nhbore/en/README.md) (Courant number 0.3) the leading wave is $`2.57a`$ at 90 s and
+  $`2.28a`$ and $`2.17a`$ with half and a quarter of the time step, and the height extrapolated from the three to a
+  zero time step almost levels off at $`2.09a`$ (the theory of the Serre equations[^el06] gives $`2.01a`$). The crest of the solitary wave $`a/H = 0.28`$ of
+  [test/nhsolitary](../../../test/nhsolitary/en/README.md) rises by 10 % in 60 s, and by 2 % with half the time step.
+  When wave heights are read from a run, check them against a run with half the time step. With `f_nh_advection = 1`
+  the change for linear waves on a current is almost the same (+0.0108 /s against +0.0109 /s for the following current
+  of the same test), and the growth of waves of large amplitude becomes larger (§7).
+  The time centering `f_time_center = 1` ([ENC grid](encgrid.md) §6) takes the advective terms and the edge depths of the
+  continuity equation at the half step and removes this change in proportion to the time step. The leading wave of the
+  same step is then $`2.03a`$ at 90 s and $`2.06a`$ with half the time step, and the crest of the same solitary wave
+  at 60 s is 0.944 and 0.947 times its initial value (0.951 times when the default time integration is extrapolated
+  from three time steps to a zero time step). With the time centering keep the Courant number at 0.5 or less. The
+  position and height of a bore (a discontinuity of the water level) are not improved by the time centering
+  ([test/dambreak](../../../test/dambreak/en/README.md)).
+- **Cells next to a side wall**: in the cell next to a wall of the domain mask and in the cell beside it, the wave
+  crests of the non-hydrostatic run are lower than at the centre of the channel (8 % and 3 % for the undular bore in
+  the straight flume of the same example; the difference is about 1 % in the hydrostatic run). Allow for this when
+  reading wave heights along a bank.
+- **Restrictions**: cannot be combined with debris flow (`f_debris`). The
+  private NH state is not saved (restart is a cold start; breaking criterion
+  1 has no history for one step after restoring; `f_nh_advection = 1` does not extrapolate with the previous step for
+  one step after restoring).
+- **What has been verified**: the verification cases of §8 compare with the linear dispersion relation, solitary waves,
+  the asymptotic value of an undular bore, the fission on a shelf (the KdV prediction), waves on a uniform current and
+  the exact solution for a prescribed uplift, and [test/nhbreak](../../../test/nhbreak/en/README.md) compares the run-up
+  with Synolakis's run-up law from experiments. The comparison with flume experiments is the example
+  [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores travelling in meandering channels): the
+  breaking bore agrees with the hydrostatic run, and the first wave of the undular bore is 1.1 to 1.9 times the
+  measured one ("Bores" above). No test or example compares with observations of real tsunamis or of tsunamis running
+  up rivers.
+
+## 10. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
 results run earlier, the changes that altered the results of the non-hydrostatic correction are listed (newest
@@ -803,7 +826,7 @@ first). The development record (developer.md) is in Japanese.
 
 The § numbers of the development record are sections of docs/developer.md.
 
-## 10. Models and literature the implementation drew on
+## 11. Models and literature the implementation drew on
 
 No conceptual novelty is claimed for this feature. The design follows the
 practical line of existing one-layer non-hydrostatic models and of the prior

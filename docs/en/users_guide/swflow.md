@@ -225,7 +225,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 /
 ```
 
-**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points))
+**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points); what it cannot do and the limits of accuracy in [§9](nonhydrostatic.md#9-what-it-cannot-do-and-the-limits-of-accuracy))
 
 - **Grid spacing at most half the depth** (Δx ≲ H/2; the verification used H/4–H/8). On a coarser grid the correction
   is buried in the numerical dispersion of the grid and meaningless. The cost is set by this resolution requirement
