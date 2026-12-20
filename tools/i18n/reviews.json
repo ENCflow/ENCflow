@@ -356,20 +356,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "896e1d9bec2298f20e84df25c29c0978adda6769b24508826a3e769aa84d89a8",
-      "target_sha256": "20517a930a2c69ee2a7dd3f1c75620373a792a29de18a3f90dfc5e7905de2c79",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ff16dbba0aa95d2b5dad7474533786bc2f681bbf8ca0a10a8484d8cd7236de53",
+      "target_sha256": "3cc283ae890296340160d4efa88a9a99af2cb153ebec4edd7031a53bb19f51bd",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "ef0803f871b36d899eef63460e421d1d59a6a670c8271e17dea1dc39115f875e",
-      "target_sha256": "4217fcd31a0972fa959d122435149770ca46644c6c8b27580c3bd2fb26f10896",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "95ddcf216c1a1790721c603ee74c281d087db7261a51db4e07eeac679f4c12d5",
+      "target_sha256": "13c47b0fde6985611e90095a392b043bfee59b128462894d2ce3870695a8e188",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -6305,8 +6305,8 @@
     {
       "source": "test/coastal_drain/README.md",
       "target": "test/coastal_drain/en/README.md",
-      "source_sha256": "ee4500e5d4f20f6e26998b275fd4adf39b1cca77947a898216e9a9dece97501a",
-      "target_sha256": "36a2efbe3e71385bbcb535aff2528b8c7e1d96a92405940cbb41089bda6f4d78",
+      "source_sha256": "6b528b0e4d697d053fe657f185078c377b469632230a4e9a19607d713be5df00",
+      "target_sha256": "37527395b08f995384c8c35afb8c0eefa25799f2a9da8caca74858a7a0d3e658",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -6332,8 +6332,8 @@
     {
       "source": "test/conduit/README.md",
       "target": "test/conduit/en/README.md",
-      "source_sha256": "f9cc7274e16fd64db7e82f4f16b710968f277cc755e53718c887ab64f31ef57e",
-      "target_sha256": "a34922ca9a255e92ad7e900acf0e4b8ea65187b936e825f62cbe166268540070",
+      "source_sha256": "eb71d5be01f6fb990ececfb0cdbec53c4bf7cfdf175a8be1edf0818d62f49ad2",
+      "target_sha256": "2102d8c7b097f8780087e0b5794ef8c983e37faae09709f373b50302cf210a20",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -8582,11 +8582,11 @@
     {
       "source": "test/sewer_wq/README.md",
       "target": "test/sewer_wq/en/README.md",
-      "source_sha256": "473fb0cf7073a36cfe3f00c4b7397873d41358ff902497302cd1b631e448b1ae",
-      "target_sha256": "6699c68fda2e306c3c72f2637b7a413fa203f513c682036306d10274710a704e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b3d6e3748692d7dde955839d8a71147464f55db91d3ce6446e1c059ef7997082",
+      "target_sha256": "3069043e0a46763374e8be4ee1e9c7ce97ecf2a346938c10e9aebe5c676fa265",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/sewer_wq/figs/setup.webp",

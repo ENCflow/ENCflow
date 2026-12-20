@@ -47,7 +47,7 @@ A is the intersection of the conduit head with the line of the surface water lev
 | Initial | Uniform ponding h₀ = 0.1 m, empty conduit layer | Same |
 | Inlets | Uniform in all cells, N = 0.01 per m² (one per 100 m²) | Only in the central 3 × 3 cells, N = 0.05 per m² (`data_conduit/inlet.txt`) |
 | Conduit layer | Capacity c = 0.05 m, depth 2 m, unconfined storage coefficient s_y = 0.05, pseudo slot s_slot = 0.001, no lateral flow | Same except s_slot = 0.01. Lateral flow by the √ law (conductance density 2×10⁻³ m²/s, linearization width ε_h = 0.05 m) |
-| Inlet coefficients | Weir c_w = 2.66 m^(1/2)/s, orifice c_o = 0.15 m² | Same |
+| Inlet coefficients | Weir c_w = 2.66 m^(3/2)/s, orifice c_o = 0.15 m² | Same |
 | Soil layer | None (impervious surface) | 0.5 m thick, Green-Ampt infiltration 10 mm/h (constant with suction 0), conduit ⇔ soil exchange 20 mm/h. C also has lateral flow in the soil layer (360 mm/h, diagonal share 1/3) |
 | Time | dt = 0.05 s, 150 s. The conduit layer is updated every step | dt = 0.05 s, 120 s. The groundwater system every 0.25 s |
 | Output | Log every 10 s (all significant digits), distributions H and Hgc every 50 s | Log every 10 s, distributions every 60 s |
@@ -145,7 +145,7 @@ in C as in B confirms that the conduit widths are not dragged along by the soil-
 | $`c`$ | Capacity of the conduit layer (0.05) | m |
 | $`s_y`$, $`s_{slot}`$ | Unconfined storage coefficient (0.05) and pseudo-slot storage coefficient (A 0.001, B and C 0.01) | — |
 | $`N`$ | Inlet density | per m² |
-| $`c_w`$, $`c_o`$ | Weir coefficient (2.66) and orifice coefficient (0.15) | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | Weir coefficient per inlet (2.66: overflow coefficient 1.77 m^(1/2)/s × inlet perimeter 1.5 m) and orifice coefficient (0.15) | m^(3/2)/s, m² |
 | $`t_{full}`$ | Time at which the weir law fills the conduits | s |
 | $`q_k`$, $`C_k`$ | Lateral flux and conductance of edge $`k`$ | m³/s, m²/s |
 | $`c_{nd}`$ | Conductance density (2×10⁻³) | m²/s |

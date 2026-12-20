@@ -94,7 +94,7 @@ q_{in} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{full}),
 q_{out} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{pressurised and } H > z + h)
 ```
 
-Both inflow and spouting are capped at the amount that equalises the heads. $`c_w = 2.66`$ m^(1/2)/s and
+Both inflow and spouting are capped at the amount that equalises the heads. $`c_w = 2.66`$ m^(3/2)/s and
 $`c_o = 0.15`$ m² are empirical values ([Groundwater models](../../../docs/en/users_guide/gwflow_models.md) §6).
 
 **Flow in the conduit.** The flux to the eight neighbouring cells has the turbulent form proportional to the square
@@ -151,7 +151,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 | $`s_y`$, $`s_{slot}`$ | storage coefficient of the free surface (0.1) and of the pseudo slot (0.02) | — |
 | $`\eta`$ | tide level (0.5) | m |
 | $`N`$ | inlet density (0.01) | per m² |
-| $`c_w`$, $`c_o`$ | weir coefficient (2.66) and orifice coefficient (0.15) of an inlet | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | weir coefficient per inlet (2.66: overflow coefficient 1.77 m^(1/2)/s × inlet perimeter 1.5 m) and orifice coefficient (0.15) | m^(3/2)/s, m² |
 | $`h`$, $`z`$ | surface depth and ground level | m |
 | $`q_k`$, $`C_k`$ | flux to a neighbouring cell and the conductance of the edge | m³/s, m³/s |
 | $`c_{nd}`$ | conductance density (0.05) | m²/s |
