@@ -10148,11 +10148,11 @@
     {
       "source": "utils/out2vtk/README.md",
       "target": "utils/out2vtk/README.en.md",
-      "source_sha256": "39343debaba8e2e94257090227c93f6852e0663997defe7a91337c61d70bb533",
-      "target_sha256": "7174c9251e228e1a2367190dc98fab371e6ac1c7598a658c92e9e9f8c24e0eeb",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "7cc2bcd875381eaee9a2c9072b33ee7787fe8e79aeca4e21bc68c207dd5d79a8",
+      "target_sha256": "b819af380731ae6859465e06311f9a58eb945e01e2d77cb46addf172b6470671",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "utils/river_flowline/README.md",
