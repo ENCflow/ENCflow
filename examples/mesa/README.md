@@ -111,24 +111,26 @@ make run                                     # 主ケース cap・nocap(各 8 �
 python3 plot_setup.py                        # figs/mechanism.png・setup.png(計算結果は使わない)
 python3 plot_results.py | tee analysis.txt   # figs/maps.png・sections.png・series.png と数表
 make bench                                   # 補足 1(bench・bench2・bench3)
-python3 plot_results.py bench                # figs/*_bench.png(cap も使う)
+python3 plot_results.py bench                # figs/maps_bench.png・sections_bench.png(cap も使う)
 make sat                                     # 補足 2(sat・sat2。bench2・bench3 も使う)
-python3 plot_results.py sat                  # figs/*_sat.png
+python3 plot_results.py sat                  # figs/maps_sat.png・sections_sat.png
 make rock                                    # 補足 3 の段差の規則(rock〜rock5)
-python3 plot_results.py rock                 # figs/*_rock.png(rock4 の図は python3 plot_results.py rock4)
+python3 plot_results.py rock                 # figs/sections_rock.png(rock と rock2 の数表は python3 plot_results.py rock4)
 make dx4                                     # 補足 3 の Δx = 4 m(z_dx4.txt を使う 5 ケース。各 30 秒)
-python3 plot_results.py dx4                  # figs/*_dx4.png(窓版は python3 plot_results.py dx4rc)
+python3 plot_results.py dx4                  # figs/sections_dx4.png・talus_dx4.png(窓版の数表は python3 plot_results.py dx4rc)
 make rc                                      # 補足 3 の窓版(rc・rc2)
-python3 plot_results.py rc                   # figs/*_rc.png
+python3 plot_results.py rc                   # figs/sections_rc.png・talus_rc.png
 make face                                    # 補足 3 の支え方式(face〜face5)
-python3 plot_results.py face                 # figs/*_face.png(H_c = 8 m は python3 plot_results.py face8)
+python3 plot_results.py face                 # figs/sections_face.png(H_c = 8 m の sections_face8.png は python3 plot_results.py face8)
 make uc                                      # 補足 3 の張り出しと両立の案(uc〜uc3、uc_cap、uc_slow は約 24 分)
-python3 plot_results.py uc                   # figs/*_uc.png(両立の案は python3 plot_results.py ucx)
+python3 plot_results.py uc                   # figs/sections_uc.png(両立の案の sections_ucx.png は python3 plot_results.py ucx)
 ```
 
 図の比較の相手(bench2・rc2・face など)は、その系列より前のターゲットで計算されます。
 補足の系列の数表(標準出力)には、方位平均の指標のほか、横断(y = 50 m)の帽岩の縁・段・下の崖・裾の形と、
 帽岩の輪郭の向きの偏り(軸の向きと対角の半径の最大)も出します。
+描く図はここに載せたものだけです。載せていない図(系列ごとの maps・series・talus と、rock4・dx4rc の図)も
+描くときは、引数 `all` を足します(`python3 plot_results.py rock4 all` など)。
 引数 `en` を付けると英語ラベルの図を en/figs/ に描きます(`python3 plot_setup.py en`、
 `python3 plot_results.py [系列] en`)。
 
@@ -266,7 +268,8 @@ bench2 の構成(硬い層 5〜10 m、倍率 0.02、spl_cb = 32)に、隣のセ�
   緩く(4.3×10⁷ / 6.5×10⁷ s で 58° / 65°。bench2 は 73°)、後退は 3.3 → 2.4×10⁻⁷ m/s に遅くなります。
 - 増幅の飽和 κ_s = 0.2 を重ねると(rock3・rock5)崩落はほとんど起きず(7〜14 m³)、崖の角度と後退の
   速さは増幅の飽和だけのケース(sat2)とほぼ同じです(58° / 52° / 58°、2.2×10⁻⁷ m/s。sat2 は 2.3×10⁻⁷)。
-- 崖錐の侵食性 0.3 の rock は、rock2 と並べた図だけを描きます(`python3 plot_results.py rock4`)。
+- 崖錐の侵食性 0.3 の rock は、rock2 と並べた数表と図だけにあります(図はここに載せていません。
+  `python3 plot_results.py rock4 all` で描きます)。
   大きい台地は 4.3×10⁷ s の後に縁から切れ込んで崩れていき(崩落で移した体積 1.3 万 m³)、
   6.5×10⁷ s には低い尾根の網目だけが残ります。
 

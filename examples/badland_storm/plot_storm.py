@@ -2,8 +2,11 @@
 """examples/badland_storm の図化と数表(param_storm.txt・param_dry.txt を実行後)。
   python3 plot_storm.py
   python3 plot_storm.py en     # 英語ラベル版を en/figs/ に描く
+  python3 plot_storm.py all    # README に載せていない図も描く(en と併用可)
 図(figs/): maps.png(両ケースの地形の時間発展と差)、series.png(時系列)、
-          flow.png(豪雨時の最大水深 Hmax と最終地形の D8 網)
+          flow.png(豪雨時の最大水深 Hmax と最終地形の D8 網)。環境変数 SUF(_tilt・_wet)で系列を選ぶ。
+図は README に載せるもの(README_FIGS)だけを書き出し、ほかの図(flow_tilt)は引数 all を付けたときだけ
+書き出す。
 依存: numpy, matplotlib。解析関数は examples/badland/plot_results.py を流用する。
 """
 import os, sys
@@ -12,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 EN = "en" in sys.argv[1:]
+ALL = "all" in sys.argv[1:]
 
 
 def T(ja, en):
@@ -27,6 +31,18 @@ src = open(os.path.join(HERE, "..", "badland", "plot_results.py"), encoding="utf
 exec(src.split("# ---------------------------------------------------------------- 主ケース")[0])
 os.chdir(HERE)
 os.makedirs(FIGDIR, exist_ok=True)
+# README に載せる図。既定ではこれだけを書き出す(引数 all でほかの図も)
+README_FIGS = {"maps", "series", "flow", "maps_tilt", "series_tilt", "maps_wet", "series_wet", "flow_wet"}
+WRITTEN = []
+
+
+def save(fig, name, **kw):
+    """図 name を、README に載せる図か引数 all のときだけ書き出して閉じる。"""
+    if ALL or name in README_FIGS:
+        fig.savefig(f"{FIGDIR}/{name}.png", dpi=110, **kw)
+        WRITTEN.append(name + ".png")
+    plt.close(fig)
+
 
 MORFAC = 50.0
 HP = 30.0
@@ -76,7 +92,7 @@ for name, rr in rows.items():
 ax[0].set_ylabel(T("崖面帯の y 方向起伏 (m)", "y-direction relief of the cliff-face belt (m)")); ax[1].set_ylabel("(m)"); ax[2].set_ylabel("(m)"); ax[3].set_ylabel(T("谷頭の位置 x (m)(台地縁 60 m)", "valley-head position x (m)\n(plateau edge at 60 m)"))
 for a in ax:
     a.set_xlabel("T_geo (s)"); a.legend(fontsize=7)
-fig.tight_layout(); fig.savefig(f"{FIGDIR}/series%s.png" % SUF, dpi=110); plt.close(fig)
+fig.tight_layout(); save(fig, "series" + SUF)
 
 # ---- 地図 ----
 names = [n for n in ("dry", "storm") if n in cases]
@@ -99,7 +115,7 @@ if len(names) == 2:
         tg = cases["storm"]["snaps"][int(np.argmin([abs(t - tt) for t, _, _ in cases["storm"]["snaps"]]))][0]
         axes[2, k].set_xlim(20, 100); axes[2, k].set_title(T("差 z(表面流) − z(対照)\nT_geo = %.1e s", "z(surface flow) − z(control)\nT_geo = %.1e s") % tg, fontsize=9)
     fig.colorbar(im, ax=axes[2, :].tolist(), shrink=0.7, label=T("Δz (m)(青: 対照の方が深く削れた)", "Δz (m) (blue: eroded deeper in the control)"))
-fig.savefig(f"{FIGDIR}/maps%s.png" % SUF, dpi=110, bbox_inches="tight"); plt.close(fig)
+save(fig, "maps" + SUF, bbox_inches="tight")
 
 # ---- 流れ ----
 if "storm" in cases:
@@ -118,7 +134,7 @@ if "storm" in cases:
         ax[2].hist(acc[(sw == 0) & (zf > 0)], bins=bins, histtype="step", label=T("表面流あり", "with surface flow"))
         ax[2].hist(accd[(sw == 0) & (cases["dry"]["snaps"][-1][2] > 0)], bins=bins, histtype="step", label=T("対照", "control"))
         ax[2].set_xscale("log"); ax[2].set_yscale("log"); ax[2].set_xlabel(T("D8 集水面積(セル数)", "D8 drainage area (cells)")); ax[2].legend(fontsize=8); ax[2].set_title(T("集水面積の分布(最終)", "Distribution of drainage area (final)"), fontsize=9)
-    fig.tight_layout(); fig.savefig(f"{FIGDIR}/flow%s.png" % SUF, dpi=110); plt.close(fig)
+    fig.tight_layout(); save(fig, "flow" + SUF)
 
 # ---- 数表 ----
 print("| 量 | " + " | ".join(("対照(全量浸透)" if n == "dry" else "豪雨時に表面流") for n in names) + " |")
@@ -144,4 +160,4 @@ for n in names:
 if "storm" in cases and cases["storm"]["hmax"] is not None:
     hm = cases["storm"]["hmax"]; land = (sw == 0) & (cases["storm"]["z0"] > 0)
     print("| 豪雨終了時の水深 h (m): 中央値 / 99 %% 点 / 最大(陸) | %.3f / %.3f / %.3f |" % (np.median(hm[land]), np.percentile(hm[land], 99), hm[land].max()))
-print(f"{FIGDIR}/ written")
+print("%s/ に書き出した図: %s" % (FIGDIR, ", ".join(WRITTEN)))

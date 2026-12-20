@@ -1130,11 +1130,11 @@
     {
       "source": "examples/badland_round/README.md",
       "target": "examples/badland_round/en/README.md",
-      "source_sha256": "2d9c063b4492027d44915939cee7f34f6feb6bac77d07bf5496e0d94045e6d92",
-      "target_sha256": "e036e1d91f7ce879467af5c80ed9cd25adeafce3e723a3ed1ed4cf973d5cde40",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3e55be352e8eff96c310735fed476ff963c4c1173c864f1fe1fea0f8285f71ba",
+      "target_sha256": "453c0ecbad47528d20960657eea88b20f273ad8647fd1de9d7db790bf6e2256a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/badland_round/figs/maps.png",
@@ -1150,15 +1150,6 @@
       "target": "examples/badland_round/en/figs/maps_strata.png",
       "source_sha256": "efebdaa618e4dad76f24135bcf37315fb6fdac07ac42c4547ebf1aebb134568b",
       "target_sha256": "09306a6c9709c621f5d8d06527f790a89a97f2009767afc6d61dce63d12f2874",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-10"
-    },
-    {
-      "source": "examples/badland_round/figs/maps_strata3.png",
-      "target": "examples/badland_round/en/figs/maps_strata3.png",
-      "source_sha256": "efe07612df38a0b7084adf5f52ec79ec5afa94ae6ca4e4cca8bdd7a466f80723",
-      "target_sha256": "57cbc1ac725b422f628509e9ab5f13ea4595b928b6657778e03e6d7ec52b60e5",
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-10"
@@ -1209,24 +1200,6 @@
       "reviewed_on": "2026-11-10"
     },
     {
-      "source": "examples/badland_round/figs/rounding_strata.png",
-      "target": "examples/badland_round/en/figs/rounding_strata.png",
-      "source_sha256": "abcfce8c764243df78c149081424a2941b8eb807144b8da12a28db644abdb7e1",
-      "target_sha256": "fd0d14ecb26c9da1c893c36239b584673c3990bef6f769bf5b1c1899927dd664",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-10"
-    },
-    {
-      "source": "examples/badland_round/figs/rounding_strata3.png",
-      "target": "examples/badland_round/en/figs/rounding_strata3.png",
-      "source_sha256": "9801ce3d477695235df5b1974d5748044337327adc25cb1e71ec4c2d8cb35a6d",
-      "target_sha256": "f01134ff6f6833e53e1ff681022be8299080ea110ca2a2db73a6f2817e6affc6",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-10"
-    },
-    {
       "source": "examples/badland_round/figs/sections.png",
       "target": "examples/badland_round/en/figs/sections.png",
       "source_sha256": "97dd6360a8535d930979600ef4ec3d71a302393553f0c51a7e49877c2baadeec",
@@ -1265,26 +1238,17 @@
     {
       "source": "examples/badland_storm/README.md",
       "target": "examples/badland_storm/en/README.md",
-      "source_sha256": "bc40d5fdc6584a97f09eab4420fc09219d187a4daeb22319dfdd6649efd8c14d",
-      "target_sha256": "a3e782ec481210b228c4975ed997a1986dbe379162710fc28bbab5559223be83",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e8c36a3f43c5f3e80fdb4fdb5ad413e1fbbc115ad6824d2cc298ab4b550ab63d",
+      "target_sha256": "244452dec8759cc62d2cf96b9b3a6b320e3278c83885272e2fafff169b5282a0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/badland_storm/figs/flow.png",
       "target": "examples/badland_storm/en/figs/flow.png",
       "source_sha256": "26cb80cbdbff679de3568ab4609cf98fe31e52ee70d790d3a1a663589df46849",
       "target_sha256": "89606520c1e485691122f5dc6dc86251e6a30026d890f8078cf724eee86d8c4d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
-      "method": "assistant",
-      "reviewed_on": "2026-11-10"
-    },
-    {
-      "source": "examples/badland_storm/figs/flow_tilt.png",
-      "target": "examples/badland_storm/en/figs/flow_tilt.png",
-      "source_sha256": "6d3f324d71de6c7fb45acd2bc2a6c188b2b9c500169630988531966dcae14910",
-      "target_sha256": "b3483c31c8d4df3e69a635dee8583b4cd84c3171d62b1c5bb206f68416f80ef4",
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-10"
@@ -3407,11 +3371,11 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "14a4c8e9335c5b39e16e6b607398ea0ee99362f2945713f85689a731bbc2cd52",
-      "target_sha256": "57b2ceb4309487f0362075514b7afff1d707612875f3e1bdc91c80a6fed2d4e3",
+      "source_sha256": "cde8b934c60aefc55f2092eabe95d99d1ab012e27d79110ce90803fce7a07bc8",
+      "target_sha256": "2a8f7933bcf5ef84ce309c0ce13a73e3f603e4d1ad58de5f5a3b7e313c3057e2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/maps.png",

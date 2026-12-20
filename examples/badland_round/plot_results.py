@@ -5,12 +5,15 @@
   python3 plot_results.py strata     # 縞模様(水平層理 1.5 m)の対照: figs/*_strata.png
   python3 plot_results.py strata3    # 層厚 3 m と 1.5 m の対照: figs/*_strata3.png
   python3 plot_results.py en         # 英語ラベル版を en/figs/ に描く(strata / strata3 と併用可)
+  python3 plot_results.py all        # README に載せていない図も描く(strata / strata3・en と併用可)
 
 図(figs/):
   maps.png      4 ケース × 3 時刻の陰影図(等高線付き)+ 初期地形
   sections.png  4 つの丘の頂を通る横断(y = 40 m)の時間発展(ケース別)
   radial.png    各丘の方位平均した半径方向断面(評価時刻 T_geo = 1.4e7 s と初期)
   rounding.png  側面の最大勾配・頂の曲率 vs 丘の高さ、頂の低下の時系列
+図は README に載せるもの(README_FIGS)だけを書き出し、ほかの図(rounding_strata・maps_strata3・
+rounding_strata3)は引数 all を付けたときだけ書き出す。
 数表(標準出力): 水収支・土砂収支の検算、丘ごとの頂高・キャップ半幅・凸形割合・頂の曲率
 
 依存: numpy, matplotlib
@@ -24,8 +27,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LightSource
-ARGS = [a for a in sys.argv[1:] if a != "en"]   # "en" は英語ラベル指定。残りが従来の位置引数
+ARGS = [a for a in sys.argv[1:] if a not in ("en", "all")]   # "en" は英語ラベル、"all" は全部の図。残りが従来の位置引数
 EN = "en" in sys.argv[1:]
+ALL = "all" in sys.argv[1:]
 
 
 def T(ja, en):
@@ -36,6 +40,19 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+# README に載せる図。既定ではこれだけを書き出す(引数 all でほかの図も)
+README_FIGS = {"maps", "sections", "radial", "rounding", "maps_strata", "sections_strata", "radial_strata",
+               "sections_strata3", "radial_strata3"}
+WRITTEN = []
+
+
+def save(fig, name):
+    """図 name を、README に載せる図か引数 all のときだけ書き出して閉じる。"""
+    if ALL or name in README_FIGS:
+        fig.savefig(f"{FIGDIR}/{name}.png", dpi=110)
+        WRITTEN.append(name + ".png")
+    plt.close(fig)
+
 
 MODE = ARGS[0] if ARGS else "creep"
 HARD15 = [(1.5 * k, 1.5 * (k + 1)) for k in range(1, 16, 2)]   # 硬層の標高帯(param_*_strata.txt と同じ)
@@ -278,8 +295,7 @@ for r, c in enumerate(cases, start=1):
         if r == len(cases):
             ax.set_xlabel("x (m)")
 fig.tight_layout()
-fig.savefig(f"{FIGDIR}/maps%s.png" % SUF, dpi=110)
-plt.close(fig)
+save(fig, "maps" + SUF)
 
 # ---------------------------------------------------------------- 図 2: 横断
 fig, axes = plt.subplots(len(cases), 1, figsize=(13, 2.8 * len(cases)), sharex=True)
@@ -302,8 +318,7 @@ for ax, c in zip(np.atleast_1d(axes), cases):
     ax.legend(fontsize=8, loc="upper right")
 np.atleast_1d(axes)[-1].set_xlabel(T("x (m)(y = 40 m、4 つの丘の頂を通る横断)", "x (m) (y = 40 m, cross-section through the crests of the four hills)"))
 fig.tight_layout()
-fig.savefig(f"{FIGDIR}/sections%s.png" % SUF, dpi=110)
-plt.close(fig)
+save(fig, "sections" + SUF)
 
 # ---------------------------------------------------------------- 図 3: 半径方向断面
 fig, axes = plt.subplots(len(cases), len(HILLS), figsize=(3.4 * len(HILLS), 2.6 * len(cases)), sharex="col")
@@ -329,8 +344,7 @@ for r, c in enumerate(cases):
         if r == 0 and k == 0:
             ax.legend(fontsize=7)
 fig.tight_layout()
-fig.savefig(f"{FIGDIR}/radial%s.png" % SUF, dpi=110)
-plt.close(fig)
+save(fig, "radial" + SUF)
 
 # ---------------------------------------------------------------- 図 4: 丸さ vs 丘の大きさ、頂の時系列
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
@@ -366,6 +380,5 @@ axes[2].set_title(T("頂の低下(線種: 実線 H₀=24, 破線 15, 一点鎖�
 axes[2].grid(alpha=0.3)
 axes[2].legend(fontsize=8)
 fig.tight_layout()
-fig.savefig(f"{FIGDIR}/rounding%s.png" % SUF, dpi=110)
-plt.close(fig)
-print("\n%s/maps%s.png, sections%s.png, radial%s.png, rounding%s.png written" % (FIGDIR, SUF, SUF, SUF, SUF))
+save(fig, "rounding" + SUF)
+print("\n%s/ に書き出した図: %s" % (FIGDIR, ", ".join(WRITTEN)))

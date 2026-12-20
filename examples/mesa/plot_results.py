@@ -10,6 +10,9 @@
   python3 plot_results.py uc       # 張り出しによる崩落 rf_uc(崖錐律速: bench2 / face / uc / uc2 / uc3): figs/*_uc.png
   python3 plot_results.py ucx      # 両立の案 1・2(厚いキャップ uc_cap、遅い崖錐 uc_slow: uc2 / uc_cap / uc / uc_slow): figs/*_ucx.png
   python3 plot_results.py [tag] en # 英語ラベル版を en/figs/ に描く(tag は上と同じ)
+  python3 plot_results.py [tag] all # README に載せていない図も描く
+図は README に載せるもの(README_FIGS)だけを書き出し、ほかの図(系列ごとの maps・series・talus、
+rock4・dx4rc の図など)は引数 all を付けたときだけ書き出す。数表は引数によらず出す。
   figs/maps.png      ケース × 4 時刻の陰影図
   figs/sections.png  2 つの台地の中心を通る横断(y = 50 m)の時間発展
   figs/series.png    台地面(z >= 17 m)の等価半径 sqrt(A/π) と頂高の時系列(崖の後退速度)
@@ -21,7 +24,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LightSource
 EN = "en" in sys.argv[1:]
-ARGS = [a for a in sys.argv[1:] if a != "en"]
+ALL = "all" in sys.argv[1:]
+ARGS = [a for a in sys.argv[1:] if a not in ("en", "all")]
 
 
 def T(ja, en):
@@ -32,6 +36,21 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+# README に載せる図。既定ではこれだけを書き出す(引数 all でほかの図も)
+README_FIGS = {"maps", "sections", "series", "maps_bench", "sections_bench", "maps_sat", "sections_sat",
+               "sections_rock", "sections_dx4", "talus_dx4", "sections_rc", "talus_rc",
+               "sections_face", "sections_face8", "sections_uc", "sections_ucx"}
+WRITTEN = []
+
+
+def save(fig, name):
+    """図 name を、README に載せる図か引数 all のときだけ書き出して閉じる。"""
+    if ALL or name in README_FIGS:
+        fig.savefig("%s/%s.png" % (FIGDIR, name), dpi=110)
+        WRITTEN.append(name + ".png")
+    plt.close(fig)
+
+
 MODE = ARGS[0] if ARGS else "cap"
 if MODE == "bench":
     CASES = [("param_cap.txt", T("中間硬層 z = 8〜10 m・倍率 0.3(param_cap)", "hard intermediate layer z = 8–10 m, factor 0.3 (param_cap)")),
@@ -198,7 +217,7 @@ axes[0].set_xlabel(T("地形時間 T_geo (s)", "Morphological time T_geo (s)"));
 axes[0].set_title(T("キャップの縁の後退(直線 = 平行後退)", "Retreat of the cap rim (straight line = parallel retreat)")); axes[0].grid(alpha=0.3); axes[0].legend(fontsize=8)
 axes[1].set_xlabel(T("地形時間 T_geo (s)", "Morphological time T_geo (s)")); axes[1].set_ylabel(T("頂高 (m)", "Top height (m)"))
 axes[1].set_title(T("頂の高さ", "Top height")); axes[1].grid(alpha=0.3); axes[1].legend(fontsize=8)
-fig.tight_layout(); fig.savefig("%s/series%s.png" % (FIGDIR, SUF), dpi=110); plt.close(fig)
+fig.tight_layout(); save(fig, "series" + SUF)
 
 # --- 地図
 isel = [0, 1, 2, 3]
@@ -213,7 +232,7 @@ for r, c in enumerate(cases):
         ax.contour(x, y, z, levels=[ZCAP], colors="red", linewidths=0.8)
         ax.set_title("%s  T_geo = %.1e s" % (c["name"], t), fontsize=9)
 fig.suptitle(T("赤線 = 帽岩の下面の高さ(z = 17 m)の等高線 = 帽岩が残る範囲の輪郭", "Red line = contour at the base of the cap rock (z = 17 m) = outline of the remaining cap rock"), fontsize=10)
-fig.tight_layout(); fig.savefig("%s/maps%s.png" % (FIGDIR, SUF), dpi=110); plt.close(fig)
+fig.tight_layout(); save(fig, "maps" + SUF)
 
 # --- 横断
 fig, axes = plt.subplots(len(cases), 1, figsize=(13, 3 * len(cases)), sharex=True)
@@ -229,7 +248,7 @@ for ax, c in zip(axes, cases):
     ax.set_ylabel("z (m)"); ax.set_ylim(-0.5, 22); ax.grid(alpha=0.3); ax.legend(fontsize=8, loc="upper right")
     ax.set_title(labels[c["name"]], fontsize=10, loc="left")
 axes[-1].set_xlabel(T("x (m)(y = 50 m。灰色 = キャップ(上)と中間硬層(下))", "x (m) (y = 50 m; grey = cap (upper) and hard intermediate layer (lower))"))
-fig.tight_layout(); fig.savefig("%s/sections%s.png" % (FIGDIR, SUF), dpi=110); plt.close(fig)
+fig.tight_layout(); save(fig, "sections" + SUF)
 
 # ベンチの指標: 大きい台地の方位平均断面で、z = 10〜17 m の軟層区間と中間硬層の上面(z ≈ 10 m)の
 # 幅 — 硬層上面 ±0.5 m にあるセルの数(台地中心から半径 45 m 以内)を時刻ごとに数える
@@ -292,8 +311,7 @@ if MODE in ("rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx")
         ax.contour(x, y, c["snaps"][-1][1], levels=[ZCAP], colors="red", linewidths=0.8)
         ax.set_title(T("%s: 崖錐の厚さ Ht (m) 最終", "%s: final talus thickness Ht (m)") % c["name"], fontsize=9)
         plt.colorbar(im, ax=ax, shrink=0.8)
-    fig.tight_layout(); fig.savefig("%s/talus%s.png" % (FIGDIR, SUF), dpi=110); plt.close(fig)
-    print("%s/talus%s.png written" % (FIGDIR, SUF))
+    fig.tight_layout(); save(fig, "talus" + SUF)
     # 崖錐の総量と崩落の台帳の時系列
     print("\n=== 崖錐の総量 Σht Δx² (m³) の時系列(2 スナップ毎)===")
     for c in cases[1:]:
@@ -304,4 +322,4 @@ if MODE in ("rock", "rock4", "dx4", "rc", "dx4rc", "face", "face8", "uc", "ucx")
             if os.path.exists(fn):
                 vals.append("%.0f" % (np.loadtxt(fn).sum() * DX * DX))
         print("%s: %s" % (c["name"], " ".join(vals)))
-print("\n%s/maps%s.png, sections%s.png, series%s.png written" % (FIGDIR, SUF, SUF, SUF))
+print("\n%s/ に書き出した図: %s" % (FIGDIR, ", ".join(WRITTEN) if WRITTEN else "なし(この系列の図は README に載せていない。引数 all で描く)"))

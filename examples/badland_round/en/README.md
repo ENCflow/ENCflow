@@ -135,13 +135,14 @@ make run                                     # run the 4 creep cases in turn
 python3 plot_setup.py                        # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_results.py | tee analysis.txt   # figs/maps, sections, radial, rounding.png and the tables
 make strata                                  # run the 5 strata cases in turn
-python3 plot_results.py strata               # beds 1.5 m thick: figs/*_strata.png
-python3 plot_results.py strata3              # beds 3 m thick: figs/*_strata3.png
+python3 plot_results.py strata               # beds 1.5 m thick: figs/maps_strata.png, sections_strata.png, radial_strata.png
+python3 plot_results.py strata3              # beds 3 m thick: figs/sections_strata3.png, radial_strata3.png
 ```
 
 With the argument `en` the figures are drawn with English labels into en/figs/
 (`python3 plot_setup.py en`, `python3 plot_results.py en`, `python3 plot_results.py strata en`
-and so on).
+and so on). Only the figures shown here are drawn. To draw the others as well (rounding_strata,
+maps_strata3, rounding_strata3), add the argument `all` (`python3 plot_results.py strata3 all` and so on).
 
 ## Results
 

@@ -127,27 +127,29 @@ make run                                     # main cases cap and nocap (8 min e
 python3 plot_setup.py                        # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_results.py | tee analysis.txt   # figs/maps.png, sections.png, series.png and the tables
 make bench                                   # supplement 1 (bench, bench2, bench3)
-python3 plot_results.py bench                # figs/*_bench.png (also uses cap)
+python3 plot_results.py bench                # figs/maps_bench.png, sections_bench.png (also uses cap)
 make sat                                     # supplement 2 (sat, sat2; also uses bench2 and bench3)
-python3 plot_results.py sat                  # figs/*_sat.png
+python3 plot_results.py sat                  # figs/maps_sat.png, sections_sat.png
 make rock                                    # supplement 3, step rule (rock to rock5)
-python3 plot_results.py rock                 # figs/*_rock.png (the rock4 figures: python3 plot_results.py rock4)
+python3 plot_results.py rock                 # figs/sections_rock.png (tables of rock and rock2: python3 plot_results.py rock4)
 make dx4                                     # supplement 3, Δx = 4 m (5 cases using z_dx4.txt; 30 s each)
-python3 plot_results.py dx4                  # figs/*_dx4.png (window version: python3 plot_results.py dx4rc)
+python3 plot_results.py dx4                  # figs/sections_dx4.png, talus_dx4.png (tables of the window version: python3 plot_results.py dx4rc)
 make rc                                      # supplement 3, window version (rc, rc2)
-python3 plot_results.py rc                   # figs/*_rc.png
+python3 plot_results.py rc                   # figs/sections_rc.png, talus_rc.png
 make face                                    # supplement 3, support scheme (face to face5)
-python3 plot_results.py face                 # figs/*_face.png (H_c = 8 m: python3 plot_results.py face8)
+python3 plot_results.py face                 # figs/sections_face.png (sections_face8.png for H_c = 8 m: python3 plot_results.py face8)
 make uc                                      # supplement 3, undercutting and the options (uc to uc3, uc_cap; uc_slow about 24 min)
-python3 plot_results.py uc                   # figs/*_uc.png (the options: python3 plot_results.py ucx)
+python3 plot_results.py uc                   # figs/sections_uc.png (sections_ucx.png for the options: python3 plot_results.py ucx)
 ```
 
 The cases used for comparison in the figures (bench2, rc2, face and so on) are computed by the
 targets before each series. Besides the azimuthally averaged measures, the tables (standard output)
 of the supplementary series give the shape in the section (y = 50 m), namely the edge of the cap rock, the step,
 the lower cliff and the apron, and the directional bias of the outline of the cap rock (largest radius along the
-axes and the diagonals). With the argument `en` the figures are drawn with English labels into
-en/figs/ (`python3 plot_setup.py en`, `python3 plot_results.py [series] en`).
+axes and the diagonals). Only the figures shown here are drawn. To draw the others as well (maps,
+series and talus of each series, and the figures of rock4 and dx4rc), add the argument `all`
+(`python3 plot_results.py rock4 all` and so on). With the argument `en` the figures are drawn with
+English labels into en/figs/ (`python3 plot_setup.py en`, `python3 plot_results.py [series] en`).
 
 ## Results
 
@@ -304,8 +306,9 @@ H_c = 18 m or 6 m the steps do not reach it and nothing collapses).
 - With saturated amplification κ_s = 0.2 added (rock3 and rock5), collapse hardly occurs (7 to
   14 m³), and the cliff angles and retreat rate are almost the same as in the case with saturated
   amplification alone (sat2) (58° / 52° / 58°, 2.2×10⁻⁷ m/s; 2.3×10⁻⁷ in sat2).
-- rock, with talus erodibility 0.3, is only drawn in figures side by side with rock2
-  (`python3 plot_results.py rock4`). After 4.3×10⁷ s the large plateau is cut into from its edge and
+- rock, with talus erodibility 0.3, appears only in the tables and figures side by side with rock2
+  (the figures are not shown here; `python3 plot_results.py rock4 all` draws them). After 4.3×10⁷ s
+  the large plateau is cut into from its edge and
   breaks down (volume moved by collapse 1.3×10⁴ m³), and by 6.5×10⁷ s only a network of low ridges is
   left.
 
