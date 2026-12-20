@@ -356,8 +356,8 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "ff16dbba0aa95d2b5dad7474533786bc2f681bbf8ca0a10a8484d8cd7236de53",
-      "target_sha256": "3cc283ae890296340160d4efa88a9a99af2cb153ebec4edd7031a53bb19f51bd",
+      "source_sha256": "784a1551b1241c905f7b608514eda489880410921feb0eaee66cdd4963e3d2bc",
+      "target_sha256": "753d92c819200a4b9e149ef64b64adb7d68299dba57c17e020936bba633b5251",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -365,8 +365,8 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "95ddcf216c1a1790721c603ee74c281d087db7261a51db4e07eeac679f4c12d5",
-      "target_sha256": "13c47b0fde6985611e90095a392b043bfee59b128462894d2ce3870695a8e188",
+      "source_sha256": "e7b3e7c8ab3282e0c31b4c438803f645f17cb42f763179b909490845ae27cbe7",
+      "target_sha256": "1d25cc5337f637db304843ca0b21e0f33f2597bc16b5bb24392c60ec5f706985",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

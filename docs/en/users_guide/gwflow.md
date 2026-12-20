@@ -385,7 +385,7 @@ Applications are expressed by parameter combinations:
 | gwc_leak_layer | 0 | Interlayer exchange partner. 0: none, 1: soil layer, 2: weathered bedrock layer |
 | gwc_leak_mmh | 10 | Interlayer exchange capacity (mm/h). From the higher head to the lower. Read only when gwc_leak_layer > 0 |
 | fn_gwc_leak | "" | Map of the interlayer exchange capacity (mm/h). Takes precedence over the scalar. Cells with 0 do not exchange (lined reaches, sound pipes) |
-| fn_gwc_outfall | "" | Map of the orifice coefficient Cd A (m2) of outfalls. Cells with a value are outfalls, placed on land cells with conduits (a sea cell or a cell without conduits stops the run). Discharges to the sea when adjacent to a sea cell, otherwise free outflow onto the surface of the cell itself |
+| fn_gwc_outfall | "" | Map of the orifice coefficient Cd A (m2) of outfalls. Cells with a value are outfalls, placed on land cells with conduits (a sea cell or a cell without conduits stops the run). Discharges to the sea when adjacent to a sea cell, otherwise onto the surface of the cell itself (only while the conduit head exceeds the receiving head) |
 | gwc_nsubmax | 100 | Cap on the number of lateral-conveyance subcycles (runaway guard of the automatic subdivision) |
 | gwc_eps | 1e-3 | Regularization amount for the dry test (m, column equivalent). A cell storing this much or less does not flow laterally and does not discharge from an outfall (it stays as dead water) |
 | gwc_eps_h | 1e-2 | Linearization width of the sqrt law (head difference, m) |
@@ -393,7 +393,7 @@ Applications are expressed by parameter combinations:
 
 ![Surface exchange and outfalls of the conduit continuum layer](../../figs/gwflow_conduit_en.svg)
 
-**Figure 3:** Surface exchange and outfalls of the conduit continuum layer (schematic; the capacity of the conduit storage is drawn as a pipe section). (a) Exchange in cells with a positive density $`N`$ of inlets, manholes and sinkholes. ① Inflow while not pipe-full uses the weir formula $`q = N c_w h^{3/2}`$, and ② inflow when pipe-full uses the orifice formula. ③ Water erupts when the conduit is pressurized ($`h_{gc} > c`$) and the conduit head $`H_c`$ exceeds the surface level $`H_s = z + h`$. Both inflow and eruption stop once the heads are equal. (b) An outfall is an orifice with a flap (no backflow) and discharges whether the conduit is full or not. ① Next to the sea, the receiving head is the lowest level (tide) of the adjacent sea cells, and the discharge leaves the domain. ② On land, the receiving head is the surface water level of the cell itself, and the discharge becomes surface flow.
+**Figure 3:** Surface exchange and outfalls of the conduit continuum layer (schematic; the capacity of the conduit storage is drawn as a pipe section). (a) Exchange in cells with a positive density $`N`$ of inlets, manholes and sinkholes. ① Inflow while not pipe-full uses the weir formula $`q = N c_w h^{3/2}`$, and ② inflow when pipe-full uses the orifice formula. ③ Water erupts when the conduit is pressurized ($`h_{gc} > c`$) and the conduit head $`H_c`$ exceeds the surface level $`H_s = z + h`$. Both inflow and eruption stop once the heads are equal. (b) An outfall is an orifice with a flap (no backflow) and discharges only while the conduit head $`H_c`$ exceeds the receiving head (the conduit need not be full). ① Next to the sea, the receiving head is the lowest level (tide) of the adjacent sea cells, and the discharge leaves the domain. ② On land, the receiving head is the surface water level $`z + h`$ of the cell itself, and the discharge becomes surface flow. The figure shows the invert of the outfall cell set at the ground (fn_gwc_bot), where water flows out before the conduit is full. A conduit below the ground (default invert $`z - 3`$ m) opens only once it is pressurized and $`H_c`$ exceeds $`z + h`$.
 
 - Surface exchange switches automatically with the head difference: if
   the surface water level is higher, water flows in (weir type while
@@ -425,13 +425,14 @@ Applications are expressed by parameter combinations:
     [Structures](structure.md); the pumping station draws from the conduit layer before the groundwater
     computation). The invert may be at a negative elevation; the combination of a negative invert, sea outfalls
     and a pumping station is checked by [test/coastal_drain](../../../test/coastal_drain/en/README.md).
-  - **No sea neighbour (land-side open outfall)**: receiving head = the
-    surface water level of the cell itself. This is the daylight of an
-    adit or culvert outlet: it discharges freely without waiting for
-    pipe-full, and the discharged water is treated as surface flow
-    (inside the domain = mass conserving). Use it for qanat outlets and
-    tile-drain outfalls (note the difference from surcharge through the
-    inlet density, which occurs only while pressurized).
+  - **No sea neighbour (land-side open outfall)**: receiving head = the surface water level z + h of the cell
+    itself, and the discharged water is treated as surface flow (inside the domain = mass conserving). The outfall
+    flows only while the conduit head exceeds the receiving head, so an outfall that opens to the surface, like an
+    adit or culvert outlet, has the invert of its cell set at the ground elevation (fn_gwc_bot); it then flows out
+    without waiting for pipe-full. With the conduit left below the ground (invert z − 3 m with the default gwc_depth), it
+    flows only once the conduit is pressurized and its head exceeds z + h (eruption through inlets and manholes
+    occurs only while pressurized, whatever the invert). Use it for qanat outlets and tile-drain outfalls
+    ([examples/qanat](../../../examples/qanat/en/README.md) sets the floor of the tunnel at the ground at the exit).
   - **An outfall that gathers a large discharge in one cell**: the outfall
     discharges once per groundwater update interval dts, after the flow in the pipes (the
     subcycled lateral flow). What leaves at one time is at most the amount that lowers the conduit head to the
@@ -634,7 +635,7 @@ resistance that acts in both directions over the whole bed of a wide channel.
 
 ![The two forms of streambed exchange](../../figs/gwflow_bed_en.svg)
 
-**Figure 5:** The two forms of streambed exchange (cross-section of a channel three cells wide; schematic). (a) Limit form: in every channel cell the vertical infiltration capacity is replaced by $`k_{bed}`$ (one way), and the discharge of the edges between channel and bank is capped at $`\lvert q \rvert \le k_{bed} L h_e`$ in both directions. (b) Leakance form with a connected river (water table within $`M = K_b/\lambda`$ of the bed): the vertical is not limited and surface water fills the column, and the bank edges carry the series resistance of the aquifer and the bank layer $`1/\lambda`$. The inner cell has no bank edge, so no bed resistance acts below it. (c) Leakance form with a disconnected river (water table deeper than $`M`$): the vertical infiltrates at $`K_b + \lambda h`$. Edges between two channel cells are not limited in any form.
+**Figure 5:** The two forms of streambed exchange (cross-section of a channel three cells wide; schematic). (a) Limit form: in every channel cell the $`K`$ of the vertical infiltration capacity is replaced by $`k_{bed}`$ (one way; Green-Ampt keeps its suction term), and the discharge of the edges between channel and bank is capped at $`\lvert q \rvert \le k_{bed} L h_e`$ in both directions. (b) Leakance form with a connected river (water table within $`M = K_b/\lambda`$ of the bed): the vertical is not limited and surface water fills the column, and the bank edges carry the series resistance of the aquifer and the bank layer $`1/\lambda`$. The inner cell has no bank edge, so no bed resistance acts below it. (c) Leakance form with a disconnected river (water table deeper than $`M`$): the vertical infiltrates at $`K_b + \lambda h`$. Edges between two channel cells are not limited in any form.
 
 **The limit form (f_gwbed = 1)** acts in two places.
 

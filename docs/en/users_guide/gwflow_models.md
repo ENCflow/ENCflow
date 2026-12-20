@@ -42,9 +42,13 @@ $`n = \mathrm{NINT}(\texttt{dt\_gwflow}/\Delta t)`$ steps with the effective
 time step $`\Delta t_s = n\Delta t`$ (the rates are consistent with the
 thinning; a value below $`\Delta t/2`$, for which $`n`$ would be 0, stops the run, and 0 or less means every
 step). The order of execution is frost → vertical → lateral of layer 1
-→ layer 2 → conduit layer → pumping, and this order is the coupling
+→ layer 2 → conduit layer → pumping (figure 1), and this order is the coupling
 specification. The stability conditions of the explicit schemes (§4, §6) depend on $`\Delta t_s`$, so the more
 the updates are thinned, the more easily the limits are exceeded.
+
+![Order of the groundwater computation and the water passed between storages](../../figs/gwflow_models_order_en.svg)
+
+**Figure 1:** Order of the groundwater computation and the water passed between storages (schematic). (a) Place within one step: groundwater is computed after the surface flow (including structures and pumping stations) and dam_gw, the forcing of the groundwater head to the lake level, and before the sharp-interface two-layer salt model, water quality and evapotranspiration. (b) Stages of one groundwater update (every $`\Delta t_s`$): they run in the order ①–⑥, and the stages of unused models are skipped. Rows are storages and arrows show the direction of the water each stage moves (not its amount).
 
 **Position.** It is a shallow-groundwater model for runoff analysis. The
 design lets Tani's mechanism[^tani97] emerge from "a generic vertical
@@ -98,6 +102,8 @@ $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
 impervious (pavement).
 
 ![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.svg)
+
+**Figure 2:** (a) Green-Ampt infiltration capacity $`f_v`$ against the cumulative infiltration $`F`$ (= the storage $`h_g`$), with $`K_s`$ and $`\psi_f`$ by soil texture and $`\Delta\theta`$ = 0.2. The suction makes it large while $`F`$ is small, and it approaches $`K_{sv}`$ as $`F`$ grows. (b) Head of the conduit layer against its storage, the piecewise line of §6 (default $`c`$, $`s_y`$ and $`s_{slot}`$). Beyond a full conduit it rises 50 times more steeply.
 
 **Basis of the defaults.** $`K_{sv}`$ = 10 mm/h rounds the sandy-loam value
 (10.9 mm/h) of the Green-Ampt parameters by soil texture of Rawls et
@@ -169,6 +175,10 @@ in one update is
 (the passage widths are those after the transfer of blocked diagonal shares). Exceeding this one does not stop the
 run; a warning is printed.
 
+![The two stability conditions of the lateral flow](../../figs/gwflow_models_dtlimit_en.svg)
+
+**Figure 3:** The two stability conditions of the lateral flow (a schematic and a graph drawn from the formulas). (a) The head difference of an edge flux splits into a part from the difference of the saturated thickness (diffusive) and a part from the slope of the head bottom (advective). The slope part moves water downhill even at equal thickness. (b) Upper limit of $`\Delta t_s`$ with the defaults ($`K_{sh}`$ = 1e-4 m/s, $`s_y`$ = 0.2, $`s_d`$ = 1 m, `gw_diagratio` = 1/3, square cells) against a uniform slope $`S`$ along a grid axis. The diffusive limit does not depend on the slope, and the advective limit is inversely proportional to $`S`$. The two cross at $`S = 2\,s_d(4 - 2d)/\Delta x`$; on steeper slopes the advective limit is the smaller one (from gentler slopes on coarser grids).
+
 **Excess-outflow reduction.** The edge flux is capped at the amount that leaves the regularisation thickness
 `gw_eps` in the upstream cell. The cap is per edge; the sum of the edges leaving a cell is not limited. Beyond the
 advection condition, the flow of cells on steep slopes is held back, and a cell that drains through several edges
@@ -189,7 +199,10 @@ directions (`f_opening_dynamic`). The lateral flow makes the same transfer
 by default (`f_gw_opening = 1`; 0 = no transfer): the passage width of the
 blocked diagonals crossing the same interface is added to the axis edge (at
 each end cell of the edge, count how many of the two diagonals crossing the
-interface are blocked, and add the mean number of diagonals). The
+interface are blocked, and add the mean number of diagonals). The rule is the same as for the shallow water flow
+(figure 2 (a) of [passage widths of the edges](passage_width.md#41-rule); the numbers in the figure are for the
+shallow-water default $`p_d`$ = 0.586, and with the lateral-flow default $`d`$ = 1/3 one transferred diagonal
+adds $`\Delta/6`$). The
 conductance along walls then equals the interior value, and in a strip one
 cell wide the axis edges get the full cell width. Only outside and sea
 cells block (a dry cell does not cause a transfer), and the lateral flow in
@@ -281,7 +294,7 @@ unit width of a full pipe at unit hydraulic gradient). The square-root law
 is the form of turbulent pipe flow (Manning / Darcy–Weisbach); it is the
 continuum version of Mode 2 of MODFLOW-CFP, which switches from Darcy to
 Darcy–Weisbach above a head-difference threshold. $`|\Delta H| <`$ `gwc_eps_h`
-is linearised. The linear law (`f_gwc_fluxlaw` = 1) is a Darcy-type option
+is linearised (figure 4 (a)). The linear law (`f_gwc_fluxlaw` = 1) is a Darcy-type option
 for comparison.
 
 **Surface exchange and outfalls.** The density $`N`$ (`gwc_inlet`, per m²)
@@ -303,13 +316,21 @@ $`c_w`$ (`gwc_cw`, default 2.66 m^1.5/s) is the overflow coefficient $`(2/3)\,C_
 coefficient 0.6 times an opening of 0.25 m² (the discharge coefficient is a standard value and the inlet size our
 own guide; both are **empirical**).
 
+![Flux law and surface exchange of the conduit layer](../../figs/gwflow_models_conduit_law_en.svg)
+
+**Figure 4:** Flux law and surface exchange of the conduit layer (graphs drawn from the formulas). (a) Edge flux against the head difference ($`\Delta s_k`$ = 10 m, `gwc_eps_h` = 0.01 m). The two laws agree at unit gradient, and the gentler the gradient $`S`$, the more the square-root law carries ($`1/\sqrt{S}`$ times the linear law; in the linearised range, below a head difference of $`\varepsilon_h`$, the factor stays at $`\sqrt{\Delta s_k/\varepsilon_h}`$). (b) Surface exchange per inlet (default $`c_w`$ and $`c_o`$). The weir formula for inflow while not full and the orifice formula for inflow when full and for eruption are equal at about 0.25 m.
+
 Outfalls (`fn_gwc_outfall`) are open pipe ends with the orifice formula $`q = c_a\sqrt{2g\,\Delta H}`$
 ($`c_a`$ = the map value $`C_d A`$) and discharge only while the conduit head is above the receiving head (flap
 against backflow). An outfall is placed on a land cell with conduits (placing it on a sea cell or on a cell
 without conduits stops the run), and its receiver is decided by its neighbours. If one of the eight neighbours is
 a sea cell, the receiving head is the lowest water level (tide) of the neighbouring sea cells and the discharge
 leaves the system. Otherwise the receiving head is the surface water level $`z + h`$ of the cell itself and the
-discharge goes onto the surface (a land open outfall = the mouth of an adit or culvert). In both cases the
+discharge goes onto the surface (a land open outfall = the mouth of an adit or culvert). A land outfall opens only
+while the conduit head exceeds $`z + h`$, so a conduit below the ground does not flow until it is
+pressurized. For an outfall that opens to the surface, set the invert of its cell at the ground elevation with
+`fn_gwc_bot` ([figure 3](gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) (b)② of the chapter).
+In both cases the
 discharge of one update is capped at the amount that brings the conduit head down to the receiving head (on land,
 an amount that allows for the rise of the surface level by the discharge).
 The exchange with another layer goes from the higher to the lower head with the constant capacity
@@ -374,6 +395,10 @@ confirmed with a steady full-pipe flow). An example of the conversion is gen_dat
 [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md). The trunk of
 [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) is given as $`C/\Delta`$, so the trunk in the
 model carries 0.41 times its nominal capacity (developer.md §125, in Japanese).
+
+![A pipe laid as a one-cell-wide line](../../figs/gwflow_models_linepipe_en.svg)
+
+**Figure 5:** A pipe laid as a one-cell-wide line (schematic). (a) A line along a grid axis: the flow along the line passes only through the axial edges (passing width $`(1-d)\Delta`$). (b) A diagonal line: it passes only through the diagonal edges (passing width $`d\Delta/\sqrt{2}`$). With the default `gwc_diagratio` both are $`0.414\Delta`$. Edges leaving the line take the smaller conductance density (the min rule), and the conduit layer has no transfer of blocked diagonal shares. (c) Flow the line carries (full, steady): $`C`$ with $`c_{nd} = C/(0.414\Delta)`$, and $`0.414\,C`$ with $`C/\Delta`$.
 
 ## 7. Well pumping (f_gwpump = 1)
 
