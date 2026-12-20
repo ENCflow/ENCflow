@@ -130,6 +130,13 @@ $`K_s\,t\,(1 - t/2T)`$($`T`$ = 3600 s)の 0.018 m より $`K_s\,\Delta t/2`$ = 2
 読むので、積雪がなければ黙って断熱なしになります。終了コードが 0 でなく、画面に
 `ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` の行が出ることを確かめます(`Run_MPI.sh` は回しません)。
 
+**6. 地下水の計算を外した再開で開始時に止まる**(developer.md §188。`Run.sh` が判定)。`param_rt1.txt` は上の設定を
+1800 s まで回し、状態を `save_rt/` に保存します。保存には凍結指数のファイル gwflow_frost.dat が入ります。
+`param_stop_nogw.txt` はこの保存から `fn_gwflow` を与えずに再開します。地下水を計算しなければ凍結指数は読まれずに
+捨てられ、地下の貯留も更新されなくなるので、開始時に止めます。終了コードが 0 でなく、画面に
+`ERROR: gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart` で始まる行が出ることを
+確かめます(`Run_MPI.sh` は回しません)。
+
 ## 結果
 
 ![結果: 貯留の時系列と解析解、低減係数、判定の値](figs/frost.webp)
@@ -147,6 +154,7 @@ $`1 - FI/FI_{\mathrm{full}}`$、点が分布出力の Ff(全 441 セルの最小
 | 3 低減係数(0・1800・3600 s) | 1.0000・0.5000・0.0000(全てのセル) | 1・0.5・0 | 0 | 5e-5 |
 | 4 地下の貯留の分布(3600 s) | 0.0180 m(全てのセル) | 0.0179975 m | 2.5e-6 m | 5e-5 m |
 | 5 積雪モジュールなしの積雪断熱 | 終了コード 1、期待の文言 | — | 止まる | — |
+| 6 地下水の計算を外した再開 | 終了コード 1、期待の文言 | — | 止まる | — |
 
 - 全ての項目が合格します。Log.txt の地下の貯留は 13 行の全てで、離散の解析解を小数 14 桁に丸めた値と同じです。判定の値
   1.2e-12 は、この丸めを相対で見たもの(300 s の行)です。
@@ -158,10 +166,11 @@ $`1 - FI/FI_{\mathrm{full}}`$、点が分布出力の Ff(全 441 セルの最小
 ## 限界
 
 - 確かめるのは、凍結指数 0 から一定の気温で凍る過程と、下限 0 の低減係数だけです。融解(`fro_ct`)、下限 `fro_fmin` > 0、
-  上限 `fro_fimax`、積雪の断熱(`fro_swe0`)、初期の凍結指数(`fro_fi0`)、気温の減率、凍結指数の保存と再開
-  (gwflow_frost.dat)は通りません。developer.md §16.4 に、融解(初期 0.36 ℃·day、+8.64 ℃、`fro_ct` = 0.5)で Ff が 1800 s に
-  0.25・3600 s に 0.5、積雪の断熱(積雪水量 0.1 m、`fro_swe0` = 0.1 m)で 3600 s に $`1 - e^{-1}`$ = 0.6321 になる例と、
-  再開の往復が直行の計算と Log.txt でビット一致する例があります(Run.sh では回さない)。
+  上限 `fro_fimax`、積雪の断熱(`fro_swe0`)、初期の凍結指数(`fro_fi0`)、気温の減率、凍結指数の再開(判定 6 は
+  gwflow_frost.dat を書くだけで、読む往復はしない)は通りません。developer.md §16.4 に、融解(初期 0.36 ℃·day、
+  +8.64 ℃、`fro_ct` = 0.5)で Ff が 1800 s に 0.25・3600 s に 0.5、積雪の断熱(積雪水量 0.1 m、`fro_swe0` = 0.1 m)で
+  3600 s に $`1 - e^{-1}`$ = 0.6321 になる例と、再開の往復が直行の計算と Log.txt でビット一致する例があります(Run.sh
+  では回さない)。
 - 鉛直のモデルは Green-Ampt(一定の浸透能)だけで、バケツモデルの浸透への掛け方は通りません。
 - モデルは度日法の最簡モデルで、地温・凍結深・不凍水を解きません。実際の流域では `fro_fifull` を流出の観測から合わせます
   ([地下水の章](../../docs/users_guide/gwflow.md#凍土による浸透抑制f_gwfrost1list_gwflow_frost))。
@@ -170,23 +179,25 @@ $`1 - FI/FI_{\mathrm{full}}`$、点が分布出力の Ff(全 441 セルの最小
 
 ```bash
 make
-./Run.sh          # 1 スレッドで約 3 秒
+./Run.sh          # 1 スレッドで約 5 秒
 ./Run_MPI.sh 2    # 2 ランク(逐次の reference と ULP = 0)。続けて Check_frost.py
 python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 ```
 
-`Run.sh` は Log.txt を reference と比べ(回帰)、続けて `Check_frost.py` で解析解と比べ、最後に判定 5 の停止を
+`Run.sh` は Log.txt を reference と比べ(回帰)、続けて `Check_frost.py` で解析解と比べ、最後に判定 5・6 の停止を
 確かめます。どれかが不合格なら止まります。毎 push の CI で逐次(`Run.sh`)と np = 2(`Run_MPI.sh 2`)を、夜間の CI で np = 1・2・4 と `-fcheck=all` の
 ビルド(逐次と np = 2 のビット一致)を回します。
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` | 回帰(Log.txt、ULP = 0)と `Check_frost.py`、判定 5 の停止 |
+| `Run.sh` | 回帰(Log.txt、ULP = 0)と `Check_frost.py`、判定 5・6 の停止 |
 | `Run_MPI.sh` | MPI で回し、逐次の reference と比べる(ULP = 0)。続けて `Check_frost.py` |
 | `Check_frost.py` | 判定 1〜4(Log.txt・`Ff0000〜0002.txt`・`Hg0002.txt` を読む) |
 | `Fig.py` | 図 1・図 2(結果のファイルを読み、解析解と判定の値を `Check_frost.py` と同じ式で計算する) |
 | `param.txt` | 計算の設定 |
 | `param_stop_swe.txt` | 開始時に止まる設定(判定 5) |
+| `param_rt1.txt` | 判定 6 のための保存(1800 s まで回して `save_rt/` に書く) |
+| `param_stop_nogw.txt` | 開始時に止まる設定(判定 6。`save_rt/` から `fn_gwflow` なしで再開する) |
 | `reference/` | Log.txt(回帰の基準) |
 
 ## 関連文書

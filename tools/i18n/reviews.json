@@ -6881,11 +6881,11 @@
     {
       "source": "test/evapdry/README.md",
       "target": "test/evapdry/en/README.md",
-      "source_sha256": "07f260f8edfb71a878ee7047bca292249ba0f09e3405102a7bcab674815f38bd",
-      "target_sha256": "512d77fa909d57d43217d71a1a0f976284d08c113ea4560634358e0241eac626",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0e811ff69090e47ec7efea7005e3aab10375f2c77cb3bcaa444ca52cb884c7bb",
+      "target_sha256": "ff4151e0075b4fbbd60db6eba04a8355d6949f38c6ae25433ec0b165e627ab31",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/evapdry/figs/result.webp",
@@ -7097,8 +7097,8 @@
     {
       "source": "test/frost/README.md",
       "target": "test/frost/en/README.md",
-      "source_sha256": "e25a5a384471b1a0413963f9a560d3d7b5c33ca934dcd96ab8b3cb5a1e64f70b",
-      "target_sha256": "20a29f3e2577ca57c1c4dc973ada3fe09790d9f86d63afe99889d8262b78efa9",
+      "source_sha256": "4ae5e7c40a2c1bbad4a21aaca930334c1c8d3cb0af1836cb83b65f89dd4a9951",
+      "target_sha256": "78ee869a61c469a33e422030c773b7429e09334bc930c899b8da6e160302cfd6",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

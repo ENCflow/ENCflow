@@ -142,6 +142,14 @@ snow module (`fn_snow`). The insulation reads the snow water equivalent, so with
 The run must end with a nonzero exit code and print the line
 `ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` (`Run_MPI.sh` does not run it).
 
+**6. A restart without groundwater stops the run at start-up** (developer.md §188; judged by `Run.sh`).
+`param_rt1.txt` runs the setting above to 1800 s and saves the state to `save_rt/`. The save includes the
+freezing-index file gwflow_frost.dat. `param_stop_nogw.txt` restarts from this save without `fn_gwflow`. Without the
+groundwater computation the freezing index would be dropped unread and the subsurface storage would no longer be
+updated, so the run stops at start-up. The run must end with a nonzero exit code and print a line that starts with
+`ERROR: gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart` (`Run_MPI.sh` does not run
+it).
+
 ## Results
 
 ![Results: storage time series and analytical solution, reduction factor and criterion values](figs/frost.webp)
@@ -160,6 +168,7 @@ value 0 sit at the left edge).
 | 3 Reduction factor (0, 1800, 3600 s) | 1.0000, 0.5000, 0.0000 (every cell) | 1, 0.5, 0 | 0 | 5e-5 |
 | 4 Subsurface storage map (3600 s) | 0.0180 m (every cell) | 0.0179975 m | 2.5e-6 m | 5e-5 m |
 | 5 Snow insulation without the snow module | Exit code 1 and the expected message | — | Stops | — |
+| 6 Restart without groundwater | Exit code 1 and the expected message | — | Stops | — |
 
 - Every criterion passes. At all 13 rows the subsurface storage of Log.txt equals the discrete analytical solution
   rounded to 14 decimals. The value 1.2e-12 is this rounding seen as a relative deviation (the 300 s row).
@@ -172,11 +181,11 @@ value 0 sit at the left edge).
 
 - Only freezing from a freezing index of 0 at a constant temperature, with a lower bound of 0 for the reduction factor,
   is checked. Thawing (`fro_ct`), a lower bound `fro_fmin` > 0, the upper bound `fro_fimax`, snow insulation
-  (`fro_swe0`), the initial freezing index (`fro_fi0`), the temperature lapse rate, and saving and restarting the
-  freezing index (gwflow_frost.dat) are not exercised. developer.md §16.4 has examples where thawing (initially
-  0.36 ℃·day, +8.64 ℃, `fro_ct` = 0.5) gives Ff 0.25 at 1800 s and 0.5 at 3600 s, snow insulation (snow water equivalent
-  0.1 m, `fro_swe0` = 0.1 m) gives $`1 - e^{-1}`$ = 0.6321 at 3600 s, and a restart round trip matches the straight run
-  bit for bit in Log.txt (not run by Run.sh).
+  (`fro_swe0`), the initial freezing index (`fro_fi0`), the temperature lapse rate, and restarting the freezing index
+  (criterion 6 only writes gwflow_frost.dat and does not read it back) are not exercised. developer.md §16.4 has
+  examples where thawing (initially 0.36 ℃·day, +8.64 ℃, `fro_ct` = 0.5) gives Ff 0.25 at 1800 s and 0.5 at 3600 s,
+  snow insulation (snow water equivalent 0.1 m, `fro_swe0` = 0.1 m) gives $`1 - e^{-1}`$ = 0.6321 at 3600 s, and a
+  restart round trip matches the straight run bit for bit in Log.txt (not run by Run.sh).
 - The only vertical model is Green-Ampt (constant capacity); how the factor applies to the bucket model's infiltration
   is not exercised.
 - The model is a minimal degree-day model and solves neither the soil temperature, the frost depth nor the unfrozen
@@ -187,23 +196,25 @@ value 0 sit at the left edge).
 
 ```bash
 make
-./Run.sh          # about 3 seconds on 1 thread
+./Run.sh          # about 5 seconds on 1 thread
 ./Run_MPI.sh 2    # 2 ranks (ULP = 0 against the serial reference), then Check_frost.py
 python3 Fig.py    # figures (figs/). python3 Fig.py en draws the English figures (en/figs/)
 ```
 
 `Run.sh` compares Log.txt with the reference (regression), then compares with the analytical solution by
-`Check_frost.py`, and finally checks the stop of criterion 5. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
+`Check_frost.py`, and finally checks the stops of criteria 5 and 6. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
 and np = 1, 2, 4 and a `-fcheck=all` build (bit identity between serial and np = 2) every night.
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression (Log.txt, ULP = 0), `Check_frost.py`, and the stop of criterion 5 |
+| `Run.sh` | Regression (Log.txt, ULP = 0), `Check_frost.py`, and the stops of criteria 5 and 6 |
 | `Run_MPI.sh` | Runs with MPI and compares with the serial reference (ULP = 0), then `Check_frost.py` |
 | `Check_frost.py` | Criteria 1–4 (reads Log.txt, `Ff0000–0002.txt` and `Hg0002.txt`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the analytical and criterion values with the same formulas as `Check_frost.py`) |
 | `param.txt` | Settings |
 | `param_stop_swe.txt` | Setting that stops at start-up (criterion 5) |
+| `param_rt1.txt` | Save for criterion 6 (runs to 1800 s and writes `save_rt/`) |
+| `param_stop_nogw.txt` | Setting that stops at start-up (criterion 6; restarts from `save_rt/` without `fn_gwflow`) |
 | `reference/` | Log.txt (the regression reference) |
 
 ## Related documents

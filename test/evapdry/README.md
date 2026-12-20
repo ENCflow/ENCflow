@@ -4,12 +4,14 @@
 
 [蒸発散](../../docs/users_guide/forcing.md#蒸発散list_evap)の `evap_hglim`($`h_{lim}`$)を与えると、地下水から引く蒸発散を、
 地下の貯留 $`h_g`$ が $`h_{lim}`$ より少ないときに $`h_g/h_{lim}`$ の割合に減らします。平らな閉領域に 1 時間の雨をしみ込ませ、
-雨の後の地下の貯留の減り方を解析解と比べ、水の収支と水質の台帳が閉じることを確かめる検定です。式は
+雨の後の地下の貯留の減り方を解析解と比べ、水の収支と水質の台帳が閉じることを確かめる検定です。あわせて、地下水の
+計算(`fn_gwflow`)を外して保存の状態から再開したとき、蒸発散が復元した地下の貯留から引かないことを確かめます。式は
 [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) §3 にあります。
 
 3 構成とも、雨の後(1.5 時間以降)の地下の貯留は解析解に、1.5 時間の値に対して最大 2.6e−13(Log の印字の最終桁)で合い、
 許容 1e−9 の内です。水の収支の相対残差は最大 1.6e−8、水質の台帳は 1.8e−8 で、許容 1e−6 の内です。ただし水質の台帳では、
-雨の 1 ステップ分の物質が、水のない地表に最後まで残ります(判定は通る)。
+雨の 1 ステップ分の物質が、水のない地表に最後まで残ります(判定は通る)。地下水の計算を外した再開では、開始時に警告が
+出て、地下の貯留は再開の時刻の値のまま変わらず、蒸発散は 0 です。
 
 **目次**
 
@@ -47,6 +49,7 @@ $`K_s = 1`$、構成 b は 0.50 から始まります。
 | a | `param.txt` | 0.02 m | $`h_g > h_{lim}`$ の間は線形、下回ると時定数 10 時間の指数減衰 | 1・2・3・4 |
 | b | `param_b.txt` | 0.1 m | はじめから時定数 50 時間の指数減衰 | 2・3 |
 | c | `param_c.txt` | なし | 速さ $`E`$ で線形に減り、尽きて 0 | 2・3 |
+| N1 → N2 | `param_nogw1.txt` → `param_nogw2.txt` | 0.02 m | N1 は構成 a から水質を外して 1.5 時間まで回し、状態を保存する。N2 はその保存から `fn_gwflow` を与えずに 3 時間まで回す | 5 |
 
 ## 理論
 
@@ -100,6 +103,10 @@ S_{\mathrm{total}}(T) + \frac{V_{\mathrm{ev}}(T)}{A} = \frac{M_{\mathrm{rain}}(T
 M_{\mathrm{rain}}(t) = \sum M(t)
 ```
 
+**地下水の計算を外した再開。** 地下の貯留 $`h_g`$ は保存の状態に入っているので、`fn_gwflow` を与えずに再開しても復元
+されます。地下水を計算しないときの $`h_g`$ は更新されず、水の台帳(Log.txt の S_grnd)にも数えないので、蒸発散は地下水の
+段を飛ばします(developer.md §188)。地表が乾いていれば、蒸発散はどこからも引きません。
+
 雨の総量は 50.694 mm です。50 mm/h を 60 分降らせた 50 mm より 0.694 mm 多いのは、強度を `dt_prupdate`(1 分)ごとに更新
 ステップの終わりの時刻で評価して保つためです(developer.md §82.2)。
 
@@ -114,6 +121,7 @@ M_{\mathrm{rain}}(t) = \sum M(t)
 | $`P_{held}`$ | 保った強度で降った累積雨量 | m |
 | $`S_{\mathrm{total}}`$, $`S_{\mathrm{surf}}`$ | 地表と地下の貯留の和・地表の貯留(領域平均。Log.txt) | m |
 | $`V_{\mathrm{ev}}`$ | 累積蒸発散量(evap.csv の ev_total_m3) | m³ |
+| $`V_{\mathrm{ev,gw}}`$ | 地下水から引いた累積蒸発散量(evap.csv の ev_gw_m3) | m³ |
 | $`M_{\mathrm{rain}}`$, $`c_{\mathrm{rain}}`$ | 雨で入れた物質の質量(wq.csv の in_rain_g)・雨の濃度(1 g/m³) | g, g/m³ |
 | $`\sum M`$ | 地表・地下・表面プール・ダム／湖沼・ため池の現在質量の和(wq.csv の mass_surface_g・mass_gw_g・mass_pool_g・mass_dam_g・mass_rs_g) | g |
 | $`A`$ | 有効セルの総面積(10 000 m²) | m² |
@@ -121,7 +129,8 @@ M_{\mathrm{rain}}(t) = \sum M(t)
 
 ## 判定
 
-`Run.sh` は構成 a で項目 1〜4 を、構成 b・c で項目 2・3 を判定し、どれかが外れると止まります(終了コード 1)。
+`Run.sh` は構成 a で項目 1〜4 を、構成 b・c で項目 2・3 を、構成 N1 → N2 で項目 5 を判定し、どれかが外れると止まります
+(終了コード 1)。
 
 **1. reference と一致する**(構成 a。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/Log.txt` と `result/evap.csv` の
 数値を、`reference/` の同じ位置の数値と比べます。$`a`$ は計算、$`b`$ は reference の値、$`q`$ はその数値の印字の最終桁です。
@@ -160,6 +169,20 @@ S_{\mathrm{surf}}(T_1) = 0
 \max_{t}\frac{\left\lvert M_{\mathrm{rain}}(t) - \sum M(t)\right\rvert}{M_{\mathrm{rain}}(t)} \le 10^{-6}
 ```
 
+**5. 地下水の計算を外した再開で地下の貯留を引かない**(構成 N2。`Run.sh` と `Check_evapdry.py nogw`。developer.md §188)。
+画面に `WARNING: gwflow: the restored state holds groundwater storage (max hg = … m) but fn_gwflow is not given; it stays
+unchanged and is left out of the water balance` の行が出ることを `Run.sh` が確かめます。`Check_evapdry.py nogw` は、
+evap.csv の全ての行で蒸発散が 0 であること、地下の貯留の分布(`Hg*.bil`)が再開の時刻 $`T_1`$ の `Hg0000.bil` と全て
+バイト一致し、正の値を持つことを確かめます。
+
+```math
+\max_{t}\,\max\bigl(\lvert V_{\mathrm{ev,gw}}(t)\rvert,\ \lvert V_{\mathrm{ev}}(t)\rvert\bigr) = 0,
+\qquad
+h_g(t) = h_g(T_1)\ \ (\text{全てのセル・全ての出力時刻}),
+\qquad
+\max_{\mathrm{cells}} h_g(T_1) > 0
+```
+
 ## 結果
 
 ![結果: 地下の貯留と解析解、解析解とのずれ、水の収支と台帳の相対残差](figs/result.webp)
@@ -176,6 +199,10 @@ S_{\mathrm{surf}}(T_1) = 0
 | c | なし | 0.047694444444 | 0 | 0 | 2.10e−13 | 50.694 | 0 | — |
 
 項目 1: 構成 a の Log.txt と evap.csv は reference とバイト一致します。
+
+項目 5: 構成 N2 は開始時に警告を出し(復元した地下の貯留の最大 0.048097 m)、evap.csv の蒸発散は全ての行で 0、Hg の分布は
+1.5 時間・3 時間・終了の 3 枚がバイト一致します。蒸発散を地下の貯留から引くと、1.5 時間で 30 m³(3 mm)が台帳の外で消え、
+Hg は全てのセルで 0.048097 m から 0.045097 m に下がります。項目 5 はこの誤りを見つけます。
 
 - 3 構成とも、57 行のずれは最大 2.6e−13 で、絶対値では 1.2e−14 m 以下(Log の印字の最終桁)です。許容 1e−9 まで 3 桁以上の
   余裕があります。
@@ -200,30 +227,34 @@ S_{\mathrm{surf}}(T_1) = 0
 - 時間刻みは 10 s だけです。時間刻みによらないことは式の上の性質で、別の刻みでは回していません。
 - 雨の間の貯留は判定しません(構成 c の $`P_{held} - Et`$ との一致も判定に入らない)。
 - 構成 b・c は reference と比べません。`Run_MPI.sh` は構成 a だけを回します。
+- 項目 5 は地表が乾いた状態の層 1 の貯留だけを見ます。地下水のモデルの保存ファイル(層 2・管路・凍土)が残っている再開で
+  止まることは、[test/frost](../frost/README.md) の判定 6 が凍土のファイルで確かめます。
 - この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
 ```
 make
-./Run.sh            # 逐次(3 本。経過時間で約 2 秒)
+./Run.sh            # 逐次(5 本。経過時間で約 2 秒)
 ./Run_MPI.sh 2      # MPI(構成 a だけ。N ランク、既定 2)
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference と比べるのは構成 a の Log.txt・evap.csv です。合否は `Run.sh` が項目 1〜4 で判定します。`Run_MPI.sh N` は
+reference と比べるのは構成 a の Log.txt・evap.csv です。合否は `Run.sh` が項目 1〜5 で判定します。`Run_MPI.sh N` は
 構成 a だけを N ランク(既定 2)で回し、Log.txt・evap.csv を逐次の reference と同じ条件(ULP = 0)で比べて、項目 2〜4 を
 判定します。Fig.py は `Run.sh` の結果を読み、解析解とずれは `Check_evapdry.py` の関数で計算します。
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt`・`param_b.txt`・`param_c.txt` | 構成 a・b・c(evap_hglim = 0.02 m・0.1 m・なし) |
-| `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜4) |
-| `Check_evapdry.py` | 項目 2〜4(`decay`・`evbal`・`ledger`) |
+| `param_nogw1.txt`・`param_nogw2.txt` | 構成 N1・N2(項目 5。N1 が 1.5 時間で `save_nogw/` に保存し、N2 が `fn_gwflow` なしで再開する) |
+| `Run.sh`・`Run_MPI.sh` | 実行と判定(`Run.sh` は項目 1〜5、`Run_MPI.sh` は構成 a の項目 1〜4) |
+| `Check_evapdry.py` | 項目 2〜5(`decay`・`evbal`・`ledger`・`nogw`) |
 | `Fig.py` | 図 1・図 2 |
 | `reference/` | 構成 a の Log.txt・evap.csv の基準 |
 | `result/`・`result_b/`・`result_c/` | Log.txt・evap.csv・wq.csv と H・C の分布(bil) |
-| `Screen.log`・`Screen_b.log`・`Screen_c.log` | 画面の記録 |
+| `result_nogw1/`・`result_nogw2/`・`save_nogw/` | 構成 N1・N2 の結果(N2 は Hg の分布を含む)と保存の状態 |
+| `Screen.log`・`Screen_b.log`・`Screen_c.log`・`Screen_nogw1.log`・`Screen_nogw2.log` | 画面の記録 |
 
 ## 関連文書
 
