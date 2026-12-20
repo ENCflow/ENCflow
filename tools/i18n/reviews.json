@@ -437,9 +437,9 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "2f698457ffa3c5eb65aca0dd9227029d41eb1b4290491dd3ca391f7cbade39b4",
-      "target_sha256": "e144c48fb1c90c8b0a248b4d0d212ae825ce9d2815780b50077b70a1ec7ab69d",
-      "reviewer": "Claude (Claude Code session; checked the 32 corrected passages of §2–§10 (dispersion errors, discrete form, condition number, iterations and cost, mask, active set, breaking, slope limits, restrictions, side walls, parameter and comparison tables, bibliography) against the Japanese source)",
+      "source_sha256": "c12eba6b66bcbaab6653cf43ccf79538b27a957c794d7ad2eaf2550f61009929",
+      "target_sha256": "679778504a677f5293a1cc78f5753a8cfadb8fc7d36c3391a74654d5b2d52df2",
+      "reviewer": "Claude (Claude Code session; checked the restructure into subsections, figures 3-6 and their captions, the new section 8 table and limits list, and the anchors against the Japanese master)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
