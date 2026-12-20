@@ -149,11 +149,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "67af1dd221f440ec6f36d1acee200b47e34036074023965f9a241bc420d8d14f",
-      "target_sha256": "4bbdcb6bc383e4bb096edd70545b3564f73292bf1ab8519898f55224a43981b0",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "7ec21c627b2ec9e995f94c6e2e825a803690a395f708e8a1e386de91a6dadcb5",
+      "target_sha256": "792589237443990ea17fcc3e4ae258e0c5b72e77e9a8def63b95cb4aa482786b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
