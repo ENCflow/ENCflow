@@ -362,8 +362,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 系外との出入りの記録(xrow を渡した呼び出しだけ。§30.9): この面を
         ! 通る質量 = 下の c1 の変化 × セル内質量の基底 gv·wfrac·A(winv と gv が
         ! 約分されて mne·cdon·sh·mn2dh·fw·A)。海セルは受け手にならないので
-        ! 海への流出はそのまま系外へ出る(海からの流入は清水 = cdon = 0 で
-        ! ここに来ない)。開いた辺は流出・流入を分けて数える。近傍が領域外
+        ! 海への流出はそのまま系外へ出る(海から入る量の数え方は下の分岐。水質では
+        ! csea > 0 のときだけ生じる)。開いた辺は流出・流入を分けて数える。近傍が領域外
         ! (x <= 0)なら sw を読まない(sw・h は全域+帯の範囲しか確保されない)
         if (has_x) then
           dmx = real(mne * cdon * sh * geo%mn2dh(k) * fw, real64) * acell8

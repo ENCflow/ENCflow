@@ -1519,8 +1519,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call init_weights(p, g)
 
   ! 水質の水平の混合(wq_diff。§145)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
-  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、家屋の空隙率と
-  ! 河道の平面積率は小さい側を使うので、どのセルでもこの上限で足りる)。s%cq_diff は
+  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、空隙率・平面積率は小さい側。
+  ! 1 を超える通過幅係数(開口の補正)は数えないので、そのリンクのセルでは上限の近くで行き過ぎうる)。s%cq_diff は
   ! namelist 由来で全ランク同一 = par_stop も同時
   if (s%wq_active .and. s%cq_diff > 0.0) then
     block
