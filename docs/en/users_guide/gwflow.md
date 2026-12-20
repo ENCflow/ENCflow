@@ -29,6 +29,7 @@ are in [Groundwater models](gwflow_models.md).
 - [Output and monitoring](#output-and-monitoring)
 - [Worked examples of the format](#worked-examples-of-the-format)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 Groundwater in ENCflow is a **shallow-groundwater model** for runoff
 analysis, with a soil layer and an optional weathered bedrock layer
@@ -799,6 +800,38 @@ see [the rainfall and meteorology chapter](forcing.md).
 - [examples/qanat](../../../examples/qanat/en/README.md): an example combining the conduit layer with layer 2 to represent the collection, conveyance and outlet flow of a qanat (tunnel) that collects the groundwater of a fan, and to compare how a nearby pumping well reduces and dries up the flow.
 - [test/gwtide](../../../test/gwtide/en/README.md): compares the tidal response (amplitude decay and phase lag) produced by the lateral flow and the sea boundary of the fresh/salt two-layer model with the solution of Jacob and Ferris, with the solutions including the reflection at an inland end and at a cutoff wall, and with Philip's solution for the rise of the mean water table.
 - [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface dam, and the salt water left on the inland side of the wall.
+
+## What it cannot do, and the limits of accuracy
+
+Details for each function are in "what it can and cannot do" of the
+[conduit continuum layer](#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) and in the sections on well pumping,
+frozen ground and streambed exchange. Those that concern the whole chapter are the following.
+
+- **Only shallow groundwater is handled**: the soil layer and, if needed, the weathered bedrock layer; natural confined
+  aquifers and deep groundwater are out of scope.
+- **Lateral flow uses the Dupuit approximation**: the horizontal flow of the saturated zone is solved from differences of
+  the total head (the Boussinesq equation), without the vertical component of the flow or horizontal flow in the
+  unsaturated zone. Ponded water is added to the head of lateral flow only in saturated cells
+  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). The scheme is explicit, so an update interval beyond
+  the stability condition stops the run at initialization.
+- **Vertical infiltration uses simple models**: the bucket has a constant infiltration capacity, and Green-Ampt is a piston
+  flow in a variant that takes the cumulative infiltration as equal to the current storage (a design choice;
+  [explanation](gwflow_models.md#3-green-ampt-f_gwvertical--2) §3). The distribution of moisture in the unsaturated zone
+  (the Richards equation) is not solved. Frozen ground only lowers the infiltration capacity; the depth of freezing is not
+  solved.
+- **Groundwater exchange with the sea**: lateral flow alone does not discharge groundwater to the sea. Exchange with the
+  sea is handled by `f_salt_gw = 1` of the [fresh and salt water layers](salt.md).
+- **Wells and conduits work per cell**: a well is a sink per cell, without well radius, partial penetration and so on. The
+  conduit continuum layer represents a pipe network as an equivalent continuum, without individual pipes or manholes and
+  without control structures operated by rules.
+- **Streambed exchange**: the leakance form puts the resistance only on the edges at the rim of the channel and does not
+  represent exchange through the whole bed of a wide channel
+  ([streambed exchange](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
+- **What has been verified**: the tests check analytic solutions (the Gaussian spreading of the linearized Boussinesq
+  equation, the steady Dupuit solution, the Hantush mound, bank storage after Cooper & Rorabaugh and Hall & Moench, and
+  the tidal response after Jacob and Ferris), analytic values for pumping and frozen ground, the equivalence of defaults
+  and the conservation of totals. No test or example compares numerically with measured groundwater levels or discharges
+  (examples/source_area does not compare with observations either).
 
 ## References
 

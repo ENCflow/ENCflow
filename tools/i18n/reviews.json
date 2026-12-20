@@ -356,11 +356,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "3aa944d18f333f6ed5f9997344cc1b2fdf62c4d40699616058d43a8100d7e054",
-      "target_sha256": "8ae64591bbe656ee813fdd2bc52922436431136bb01085e936c5226f85359add",
-      "reviewer": "Claude (Claude Code session; test/lake bullet added to the verification list of both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "fb7b716383300902857a9fd80b4efdaca0ef170a68b25f83d3d9b25dbc568512",
+      "target_sha256": "4838fab2e574bc12c6b8be32c54cb1ba2be2dea6cb08d6898f67bb303896698c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
