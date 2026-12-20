@@ -81,15 +81,15 @@ module m_gwflow_lateral
   !          (書き手セル c から k 近傍 n へ向かい正の体積流量。
   !           h_e は算術平均を上流側(H の高い側)の h_gw でキャップ)
   !   dr_k は近傍中心間距離(w8dr 相当)、l_k は通過幅(l8 相当。
-  !   gw_diagratio による対角/軸配分。既定は m_swflow_enc の
-  !   p_diagratio と同値 2/(2+sqrt(2)))
+  !   配分則は m_swflow_enc と同じで、比は gw_diagratio(既定 1/3。
+  !   本体の p_diagratio 2/(2+sqrt(2)) とは独立。§98))
   !
   ! 【数値安定化(§5)】
   !   - 両セル h_gw <= eps で流量ゼロ(乾燥判定)
   !   - 上流側 h_gw <= eps で流量ゼロ
   !   - 過大流出の抑制: 1エッジの流出で上流側が eps を割る場合は縮小
-  !     (exflux_reduction 相当。複数エッジ同時流出での微小な行き過ぎは
-  !      浅水側と同じく許容し、次ステップの乾燥判定で自己回復する)
+  !     (exflux_reduction 相当。辺ごとの判定なので複数エッジの同時流出は抑えず、
+  !      粗い dts の急斜面では負になりうる。浅水側は §94 でセル合計の抑制を足した。handoff 00bx)
   !   - 陽解法の安定条件は h_gw <= 層厚 の構造的上界から静的に評価できる:
   !     dt <= 0.5 * sy * dx*dy / (K_sh * 層厚上界 * Σ_k l_k/dr_k)。
   !     init で検査し、実効時間刻み dts が超えるときは par_stop

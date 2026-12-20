@@ -32,9 +32,9 @@ module m_gwflow_conduit
   !      (ハロ交換はサイクルごと。dt_lim は allreduce_max 由来で
   !      全ランク同一 → N も同一 = collective が同期)。N = 1 なら
   !      演算列は従来と厳密同一 = 既存ケースはビット一致。上限
-  !      gwc_nsubmax を超える設定は par_stop。細分は側方通水のみ
-  !      (交換項 (1)(3)(4) は等化上限・容量制限で無条件安定のため
-  !      dts のまま)
+  !      gwc_nsubmax を超える設定は par_stop。細分は側方通水のみ(交換項は dts のまま。
+  !      (1)(4) は等化上限・容量制限で無条件安定。(3) は容量制限だけで等化の上限がなく、
+  !      被圧中に kleak·dts/s_slot が水頭差より大きいと行き過ぎて振動しうる。handoff 00by)
   !  (3) 層間交換(gwc_leak_layer > 0): 相手層(s%hg / s%hg2)との
   !      水頭比較で向きを決め、定数交換能 kleak・容量制限の単純形で
   !      双方向に移す(下水道の浸入水・漏水と岩盤の涵養・漏出は同一の項)。
@@ -174,7 +174,7 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts)
   fn_gwc_leak = ""
   fn_gwc_sy = ""
   fn_gwc_slot_sy = ""
-  gwc_cw = 2.66                      ! 堰式の既定(越流幅 1 m・流量係数 0.6 相当)
+  gwc_cw = 2.66                      ! 堰式の既定(1 個あたり m^1.5/s。(2/3)·0.6·√(2g) ≈ 1.77 × 枡の周長 1.5 m)
   gwc_co = 0.15                      ! オリフィスの既定(Cd 0.6 × 開口 0.25 m2)
   gwc_leak_layer = 0
   gwc_leak_mmh = 0.0

@@ -51,8 +51,8 @@ def x_of(i):
     return (i - 0.5) * dx
 
 def z_of(i):
-    # 基準面 +8 m: fn_gwc_bot の読込検査が負値を拒否するため、
-    # 管底(z-5)が全域で正になるよう基準を上げる(力学は不変)
+    # 基準面 +8 m: 管底(z-5)が全域で正になる高さ(力学は基準面によらない。
+    # fn_gwc_bot は負の値も読める)
     return 8.0 - slope * x_of(i)
 
 def write_mat(fn, fval):
