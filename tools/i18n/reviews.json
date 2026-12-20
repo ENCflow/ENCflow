@@ -455,11 +455,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "83a5d66f73361390fa7b1a2e741822de80d773802de0f758a3de0c3503f3a40c",
-      "target_sha256": "a38158a8d5e39272c3f8b74433fb28fc70c0d5b1ebe4beaac4ef4c38df6ef6c0",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "1c17ab77245decf30f7239d7eb1c19a230bb7c74ccc728f2c149ceb4f9b9334b",
+      "target_sha256": "5eebad8432fd4a1eab692cb48e30f67dc9e260381c5b0ffa1f5488495adc9061",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/parallel_run.md",
