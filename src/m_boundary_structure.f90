@@ -2372,7 +2372,8 @@ end subroutine
 !     hg_f = min(cap, max(0, sy0·(H_lake − (z − sd))))、cap = sd·sy0
 !   に規定する(Dirichlet。hg ≤ cap の頭打ち=湖水深分の過圧は表現
 !   しない近似。cap 内に収まるため側方流の安定条件の上界も不変)。
-!   差分体積(需要 vdem = Σ(hg_f − hg)·gv·セル面積。正 = 湖→地下水)は
+!   差分体積(需要 vdem = Σ(hg_f − hg)·セル面積。hg はセル面積あたり(§148.7)。
+!   正 = 湖→地下水)は
 !   行部分和+par_sum_rows で決定的に集計し、貯留湖沼は V と交換する:
 !     湖→地下水: hrs を比例縮小(V 不足時は係数 f = V/vdem で強制を
 !                比例縮小=枯渇まで)
@@ -2406,7 +2407,7 @@ module subroutine m_boundary_dam_gwforce(b, p, g, s, dts)
       if (j < dcp%js .or. j > dcp%je) cycle
       cap = s%sd(i,j) * g%sy0
       hf = min(max(g%sy0 * (hlake - (s%z(i,j) - s%sd(i,j))), 0.0), cap)
-      vrow(j) = vrow(j) + real((hf - s%hg(i,j)) * s%gv(i,j), r64) * real(acell, r64)
+      vrow(j) = vrow(j) + real(hf - s%hg(i,j), r64) * real(acell, r64)   ! gv を掛けない(§188.3)
     end do
     call par_sum_rows(vrow, vdem8)
     vdem = real(vdem8)

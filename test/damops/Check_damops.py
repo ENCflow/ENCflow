@@ -18,6 +18,12 @@
 #     (result_rt2)のダム CSV の行と Log.txt の S が、再開時刻より後で
 #     通し計算と一致する(再開の最初の行の Qin・Qout は保存しない診断量
 #     なので比べない)
+#   gwbal <result_gw>    : 湖水位の地下水頭強制(dam_gw。developer.md §188.3)の設定
+#     (Run.sh の wrk_param_gw.txt。ダム 1・3 の湖面セルの家屋の空隙率 gv が 0.5・0.8)で
+#     - Log.txt の S_total × 有効セル面積 = 初期貯水量 + ソースの累計体積(全行。湖と地下水の
+#       やり取りで水が増減しない)
+#     - S_grnd × 有効セル面積 = 2 つの湖面セルの土層の容量の和 sd·sy0·セル面積 × 2(最初の歩で
+#       湖面セルの地下水が満ちる。t = 0 の行は 0)
 #   許容: CSV の H・Q は f13.4 の印字(±5e-5)に余裕を見て 1.5e-4、
 #   S は 1e-9 m
 #   パラメータは param.txt と同じ値をここに書いている(変えるときは両方)
@@ -32,6 +38,8 @@ TOLH = 1.5e-4
 NVALID = 285                              # 有効セル数(mask.txt)
 AREA = 10.0 * 10.0                        # セル面積 (m2)
 V0 = 1.2e4 + 1.2e4 + 1.6e4 + 1.6e4 + 4.0e3   # 初期貯水量(ダム 1, 2, 3, 4, 6)
+SD, SY0 = 1.0, 0.2                        # gwbal: 土層厚 sd0 と比湧水量 sy0(wrk_param_gw.txt)
+NLAKE_GW = 2                              # gwbal: dam_gw の湖面セルの数(ダム 1・3)
 
 def mins(series):
     return [(60.0 * t, v) for (t, v) in series]
@@ -201,14 +209,30 @@ def mode_rules(res):
           "dam 7: visits the maximum release and its own floor")
 
     # --- 閉じた系の体積保存: S × 有効面積 = 初期貯水量 + ソースの累計体積
-    logrows = []
+    logrows = [(t, float(c[2])) for t, c in log_rows(res)]
+    cum = cumulative_volume(max(t for t, _ in logrows))
+    worst = 0.0
+    for t, sv in logrows:
+        expect = cum[round(t, 6)] / (NVALID * AREA)
+        worst = max(worst, abs(sv - expect))
+    check(worst <= 1.0e-9, f"Log S = (initial storage + cumulative source volume) / area "
+                           f"({len(logrows)} rows, max |dS| = {worst:.1e} m)")
+
+
+def log_rows(res):
+    """Log.txt の (時刻 s, 列の文字列の並び)。列は見出しと同じ並び(time, progress, S...)。"""
+    rows = []
     for line in open(os.path.join(res, "Log.txt")):
-        p = line.split()
+        p = line.replace(",", " ").split()
         if not p or not p[0][0].isdigit():
             continue
         h, m, s = p[0].split(":")
-        logrows.append((int(h) * 3600 + int(m) * 60 + float(s), float(p[2])))
-    tend = max(t for t, _ in logrows)
+        rows.append((int(h) * 3600 + int(m) * 60 + float(s), p))
+    return rows
+
+
+def cumulative_volume(tend):
+    """時刻 → 初期貯水量 + ソースの累計体積(各歩の終わりの時刻の流量 × dt)。"""
     cum = {}
     vol = V0
     k = 0
@@ -218,12 +242,24 @@ def mode_rules(res):
         t = k * DT
         vol += sum(interp(src, t) for src in SOURCES) * DT
         cum[round(t, 6)] = vol
-    worst = 0.0
-    for t, sv in logrows:
-        expect = cum[round(t, 6)] / (NVALID * AREA)
-        worst = max(worst, abs(sv - expect))
-    check(worst <= 1.0e-9, f"Log S = (initial storage + cumulative source volume) / area "
-                           f"({len(logrows)} rows, max |dS| = {worst:.1e} m)")
+    return cum
+
+
+def mode_gwbal(res):
+    head = open(os.path.join(res, "Log.txt")).readline().replace(",", " ").split()
+    check(head[2:5] == ["S_surf(m)", "S_grnd(m)", "S_total(m)"],
+          f"Log.txt has the columns S_surf, S_grnd, S_total ({' '.join(head[2:5])})")
+    rows = log_rows(res)
+    cum = cumulative_volume(max(t for t, _ in rows))
+    worst = max(abs(float(c[4]) - cum[round(t, 6)] / (NVALID * AREA)) for t, c in rows)
+    check(worst <= 1.0e-9, f"Log S_total = (initial storage + cumulative source volume) / area "
+                           f"({len(rows)} rows, max |dS| = {worst:.1e} m)")
+    sg = NLAKE_GW * SD * SY0 / NVALID
+    g0 = [float(c[3]) for t, c in rows if t == 0.0]
+    worst_g = max(abs(float(c[3]) - sg) for t, c in rows if t > 0.0)
+    check(g0 == [0.0] and worst_g <= 1.0e-9,
+          f"Log S_grnd = {NLAKE_GW} lake cells x sd x sy0 / {NVALID} cells = {sg:.10e} m after the first step "
+          f"(0 at t = 0; max |dS_grnd| = {worst_g:.1e} m)")
 
 
 def mode_restart(res, res2, trs):
@@ -252,7 +288,10 @@ if len(sys.argv) >= 3 and sys.argv[1] == "rules":
     mode_rules(sys.argv[2])
 elif len(sys.argv) >= 5 and sys.argv[1] == "restart":
     mode_restart(sys.argv[2], sys.argv[3], sys.argv[4])
+elif len(sys.argv) >= 3 and sys.argv[1] == "gwbal":
+    mode_gwbal(sys.argv[2])
 else:
-    print("usage: Check_damops.py rules <result_dir> | restart <result> <result_rt2> <t_restart_min>")
+    print("usage: Check_damops.py rules <result_dir> | restart <result> <result_rt2> <t_restart_min>"
+          " | gwbal <result_gw>")
     rc = 2
 sys.exit(rc)

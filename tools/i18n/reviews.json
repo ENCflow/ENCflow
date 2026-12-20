@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "28ab83645b275780c05881ac8311e081ccc0c799a71cd4cb8256e2755c6896b2",
-      "target_sha256": "303b75b8d5f79abef9010fff263e9a12d7727f94e0d85da9e5f6a1ccc6da8195",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "dd60719a282318ab820faa174275e265892917f88578c8ddfc046cfd31ce1e43",
+      "target_sha256": "2e335f44fb337feeeb886bc5bf293107ccb4c25f2f989a682967153e911b4c88",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "1793d6e1342f9266211e1dc62575d50590861ade1ca48889473cc213a656f45c",
-      "target_sha256": "62411123202ff876ab954d1cb6b46a669e2b514f1bc0341947f3cae69ad09865",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "51ad11fa05ddc9b32021f4c5c84bad3b8602e4392608166e571f02d60d73b1a1",
+      "target_sha256": "e19ca2b8c8c9bcfce98e2329a08d5226c74676aa555d42e0856a55cdf0000185",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/swflow.md",
@@ -5567,9 +5567,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "5d10c2ac489554c98e890bdcb21e4609cae9024a28417a7170a7ec8a2cac004e",
-      "target_sha256": "15df5c50e054534a2f7cfc9cd3b8e6632c8b5978b8fd3b78841073938dafcb60",
-      "reviewer": "Claude (Claude Code session; re-recorded after renumbering the development record of this work from developer.md §185 to §186 when merging main; the only change in both files is the section number, checked line by line against the previously reviewed pair)",
+      "source_sha256": "277a1d6cda9d98e4b7e2ebaadda11ba541eb2e103517e2ae26772418f87f80fd",
+      "target_sha256": "6ac735f74ae47d27f2051f62b0b3f9ec180561c63a057cd315cbec9e1a41e87f",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -6530,11 +6530,11 @@
     {
       "source": "test/damops/README.md",
       "target": "test/damops/en/README.md",
-      "source_sha256": "27a362ff156a14332abec060d39cfda2234102489d5f047e4f4b044bcb6c87d6",
-      "target_sha256": "ddd8c9b6c650364da04fc4ff05cdbc41daf9c92f2865e2f5c156489be9b080ab",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b8e36d8b9ed3f179260e260a100171c1adf893a8e30e53a0a4eeef0fd03afbb0",
+      "target_sha256": "96174a7ab6fc306e0d4b9a87d92139e8a9ca37b688487b9bb6e958d504260b69",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/damops/figs/damops.webp",
