@@ -662,8 +662,8 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "544fd0ff73cb42f2072747328b54a7086dae7a321cfb24b4c95050da16bf7d0a",
-      "target_sha256": "e0828e03573a58b09d1959e59e9f5ed9272bb5eccdef44732a757613c2bd5a7e",
+      "source_sha256": "760d841abdc0a7db74913baa6f8b38d42232d14cb90d290207a7940953efd385",
+      "target_sha256": "36fd34251b92daca4df9f8dc91693de6708ad0017c9901058dbd1f36c82be3be",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -671,8 +671,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "2db5c7704fc31da2b0f2d7d19fb45d9ec97fb1bb8313b6093b3e036f9ff30720",
-      "target_sha256": "02af1382bd1a9a1f15faf1c7b046fba09387cf7eb28f22ecf756b0318b9f5a22",
+      "source_sha256": "cf8c8f9bfd1935360248afc8f69648019d27365e5badb02e225348e9474b831c",
+      "target_sha256": "ed38f4c5a4b603e3c12b68d12563d9dad68ff15dbf66518db7f31e48f8ea317a",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
