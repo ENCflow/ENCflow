@@ -12,8 +12,10 @@ This case runs that pathway for 90 minutes on a slope with walls on all four sid
 the initial 4000 g), and checks that the groundwater mass does not move with the retardation factor `wq_rg = 1e12`. The
 equations are in §4 of [water-quality models](../../../docs/en/users_guide/wq_models.md#4-infiltration-and-transport-through-groundwater).
 
-The ledger closes within the printed digits of `wq.csv` (8 significant digits; relative 3.2e-8 or less), and in 90 minutes
-1.03 times the initial total mass passes through the ground. With `wq_rg = 1e12` the seepage is 1.8e-9 g (1.1e-12 of the
+The ledger closes within the printed digits of `wq.csv` (8 significant digits; relative 3.2e-8 or less). In 90 minutes
+1.03 times the initial total mass passes through the ground, but most of it is the same mass going back and forth between the
+ponded water and the soil layer, driven by a numerical oscillation in which full and not-full cells of the soil layer under the
+ponded water swap every step ([Limitations](#limitations)). With `wq_rg = 1e12` the seepage is 1.8e-9 g (1.1e-12 of the
 infiltration). The concentration is not judged. The wet surface cells are at 99.9922–99.9999 mg/L and the groundwater mean is
 100.0135 mg/L, which deviate from the initial 100 mg/L in the order of 1e-4.
 
@@ -182,8 +184,11 @@ configuration at 90 min, (e) concentration with R = 1e12 at 30 min. Both enlarge
 - The surface mass falls to 3156 g at the 10 min output (groundwater 844 g), then rises as seepage returns mass, and is 3401.6 g
   at 90 min. At the 45 and 90 min outputs the water stands only on the six east columns (i = 35–40, 120 cells), and its level
   rises from 0.522 m to 0.5335 m.
-- The cumulative infiltration reaches 4133.7 g at 90 min, 1.03 times the initial total mass. The same mass circulates between the
-  ponded water and the soil layer and passes through the ground more than once.
+- The cumulative infiltration reaches 4133.7 g at 90 min, 1.03 times the initial total mass. After 20 min the infiltration
+  goes on at a constant rate of 381–396 g and the seepage at 420.1 g per 10 min. Most of this is the back-and-forth exchange of
+  the numerical oscillation in the soil layer under the ponded water ([Limitations](#limitations)); the 24–39 g per 10 min by
+  which the seepage exceeds the infiltration is the net amount that flows from the soil layer of the slope to under the ponded
+  water and seeps out.
 - The residuals of the identities are 3.2e-8 or less (relative) at every output. They are of the size of the rounding of the
   printed `wq.csv` (the 8th digit), with a margin of 30 times to the tolerance 1e-6.
 - With R = 1e12, the groundwater mass equals the cumulative infiltration in every digit, and the seepage is 1.1e-12 of the
@@ -201,11 +206,28 @@ configuration at 90 min, (e) concentration with R = 1e12 at 30 min. Both enlarge
 - With the advection rule `f_advection_bend` set to 1, the cumulative infiltration and seepage at 90 min become 5169.6 g and
   4579.6 g, 25 % and 30 % more, and the ledger closes in the same way (a computation not in Run.sh: `fn_enc = '-'` and
   `f_advection_bend = 1` added to `param.txt` and run serially; developer.md §114). Adding `f_advection_donor = 3`,
-  `f_advection_lateral = 1` or `f_dry_head_cap = 3` one at a time in the same way changes the results by 0.005 % or less. How this
-  rule changes the amount passing through the ground has not been examined.
+  `f_advection_lateral = 1` or `f_dry_head_cap = 3` one at a time in the same way changes the results by 0.005 % or less. What this
+  rule changes is the number of not-full cells that take in ponded water in the numerical oscillation
+  ([Limitations](#limitations)). The pattern of full and not-full cells is set while the soil layer fills, at 6–10 min, and does
+  not change afterwards. Of the 120 cells under the ponded water, 68–72 are not full at each step with
+  `f_advection_bend = 2` and 84–90 with 1, and the infiltration per 10 min is nearly proportional to this number (381–396 g and
+  513–520 g).
 
 ## Limitations
 
+- The soil layer under the ponded water has a numerical oscillation in which neighbouring cells are full and not full in
+  turn, swapping every step. The depth of the ponded water is added to the total head of the lateral flow only in full cells
+  ([groundwater models §4](../../../docs/en/users_guide/gwflow_models.md#4-lateral-flow-f_gwlateral--1)), so even under the
+  same ponded water the heads of a full cell and a slightly short cell (a shortfall of 3.6e-6 to 2.0e-4 m) differ by about the
+  depth of the ponded water. The groundwater of a full cell flows out to its neighbour faster than the infiltration capacity
+  $`K_{sv}`$, the neighbour fills and seeps, and the full cell drops below full and infiltrates ponded water in the next step.
+  At 90 min, 100 of the 120 cells under the ponded water swap in alternate columns along the slope, and the amount that the
+  about 70 cells not full at each step take in at the infiltration capacity (about 420 g per 10 min) goes back and forth
+  between the ponded water and the soil layer. The identities of the ledger hold with this exchange included, but the
+  cumulative infiltration and seepage cannot be read as the amount of mass passing through the ground. In a prototype that
+  refills, from the ponded water in the same step, what a full cell loses to the lateral flow, the oscillation disappears; the
+  cumulative infiltration at 90 min is 862.6 g (all of it in the first 10 min) and the seepage 252.9 g (the difference between
+  the advection rules is 0.3 % or less; developer.md §178; the prototype is not in the code).
 - That the concentration stays at the initial 100 mg/L is not judged (it deviates in the order of 1e-4, as shown above). The
   concentration maps are not part of the reference comparison either (it compares `Log.txt` and `wq.csv`).
 - The groundwater concentration maps (`Cg`, `Hg`) are not written (`f_out_hg` is not used). The mean groundwater concentration
@@ -249,7 +271,8 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 - [Water quality](../../../docs/en/users_guide/wq.md) — “Transport through groundwater” and the columns of the ledger `wq.csv`
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §4 — equations of infiltration entrainment and transport through groundwater, retardation factor
 - [Groundwater](../../../docs/en/users_guide/gwflow.md) — Green-Ampt and lateral flow
-- developer.md §30.5 (implementation and verification record of the groundwater pathway), §114 (defaults of the four advection rules)
+- developer.md §30.5 (implementation and verification record of the groundwater pathway), §114 (defaults of the four advection rules),
+  §178 (oscillation of the soil layer under ponded water)
 - [test/kdpart](../../kdpart/en/README.md), [test/damwq](../../damwq/en/README.md), [test/sewer_wq](../../sewer_wq/en/README.md)
 
 ## References

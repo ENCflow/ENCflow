@@ -131,11 +131,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "859af855c6a08f649492cb4b6195b0dc3d65f8eb36311f0ea5a2ce089fd34407",
-      "target_sha256": "aeb8c572a53b991cd6634425307fda442c6d3c48299d21f8570d40550d76cd3a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "6bee4662aafe3a18587b7c676a0713a44d071d008f620840057fdc3d3aa53fbc",
+      "target_sha256": "82de9755a08e686fe02affa82a2914113731e97639af7051ca406837886d0c1f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
@@ -356,8 +356,8 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "fb7b716383300902857a9fd80b4efdaca0ef170a68b25f83d3d9b25dbc568512",
-      "target_sha256": "4838fab2e574bc12c6b8be32c54cb1ba2be2dea6cb08d6898f67bb303896698c",
+      "source_sha256": "0b512b7e7d933e66c2bf82e6c00e1aa35281ad1f9c5b86eba41a88a2f1a18a3d",
+      "target_sha256": "055476aa26e4d2771e2ca820e955eccb38c9a2f2884b801328e63795266dfc5a",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "9fb7459c13f5f5882afa1d9178aa2616277a70ddffa4d023620b9fb175e90962",
-      "target_sha256": "2ba0497e30529d8e79fa7388c441686d1db4036479a9129c55184f6910eea7a5",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
+      "source_sha256": "36d028ab10123c6ab31ddbae1ead80be5c9e7b889c19aee1b82f22607ceec7cb",
+      "target_sha256": "4d17efd49f525e8bf041b6cf0bfef9e3facd4a3e3189bd27b53103431c2b1ae3",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -7052,11 +7052,11 @@
     {
       "source": "test/gwseep/README.md",
       "target": "test/gwseep/en/README.md",
-      "source_sha256": "676fe4f8b3efdf9c359797a081d33cfcc75bc879cbea76108d982e1e307e1043",
-      "target_sha256": "a6badcd231814436f34c3fe2685e57d14a4cd16f5177fb4df0619300bbb63273",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ace6721961c3066653f345394d0ac8953096902634fcfd989c017722e62664b1",
+      "target_sha256": "8e904a65dcce5996c64ac6002cfe08e99541e9a2c20465b73ed1ea9316c6a353",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/gwseep/figs/gwseep.webp",
@@ -7295,11 +7295,11 @@
     {
       "source": "test/inflowadv/README.md",
       "target": "test/inflowadv/en/README.md",
-      "source_sha256": "84e7571acc8b1493ed4115536bce6a08598513efd72ef9574466ce82e049b1e8",
-      "target_sha256": "316d4c762d9f22e95b23dcfe819465f92f070caec78233713d4e04e9c6daa36e",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
+      "source_sha256": "17591778bbc5f16ef680800214023477adfdf503e096c3a47a51d9bfc52b24e9",
+      "target_sha256": "6d633459a018e4430af42a1fc449dd3b0ad6a58a3d5aced05f66bb2db7f2eac5",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/inflowadv/figs/result.webp",
@@ -9779,11 +9779,11 @@
     {
       "source": "tutorials/bmi/README.md",
       "target": "tutorials/bmi/en/README.md",
-      "source_sha256": "2113c64ceef70eddebe1ef2357550043b8d0752322883db2870544b8c8b6974f",
-      "target_sha256": "2977f4a14e66c35dcb1d5762961d4a6eab578ec62f06d61610071dde6ba96356",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, after the opening paragraphs and the Step list; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5bdb90183536f773c94371a973f494a4234f5ce76d57aa50d8208a38aefd798a",
+      "target_sha256": "9129b4b46e3bedb9e869fdc0e82b36e436eb9623f96e5a998f3123a0f98441fa",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/bmi/param.txt",

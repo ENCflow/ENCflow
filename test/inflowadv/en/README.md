@@ -223,7 +223,14 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 - Item 3: the smallest margin is in osc5, where the velocity of the row after the inflow row rises to 4.77 m/s (maximum
   of the inflow row 4.66 m/s) and the energy head becomes 0.032 m higher than that of the inflow row (30 % of the
   tolerance). In osc3 and jet3 the velocity head of the inflow concentrated in the middle column is large at the inflow
-  row (5.96 and 7.70 m/s), and the energy head drops by 1.2–1.9 m in the rows just downstream.
+  row (5.96 and 7.70 m/s), and the energy head drops by 1.2–1.9 m in the rows just downstream. The flow hardly spreads
+  sideways within the inflow row (the lateral unit discharge of the cells on both sides of the inflow row is 0.08 m²/s in osc3
+  and 0.33 m²/s in jet3); it spreads over the full width of the channel in the next row (4.34 and 7.05 m²/s), and loses
+  velocity head where it spreads (in the same direction as the loss of a sudden expansion). That the flow does not spread
+  within the inflow row comes from the combination of the advection rules `f_advection_donor = 4` and
+  `f_advection_lateral = 2`; with either `f_advection_lateral = 1` or `f_advection_donor = 3` alone the flow spreads within
+  the inflow row (2.04 and 1.81 m²/s in osc3), and the difference becomes −0.42 m and −0.55 m (−0.63 m and −0.90 m in jet3)
+  (computations not in Run.sh; developer.md §114).
 - Item 4: the inflow column is 2.7 % deeper than the normal depth (60 % of the 4.5 % tolerance), and from about x = 25 m
   downstream the depth is about 1.002 times the normal depth. The minimum Froude number in the 10 inflow-side columns,
   1.568, is in a cell of the inflow column, and the maximum over the rows rises to 2.77 in column 3 (acceleration just

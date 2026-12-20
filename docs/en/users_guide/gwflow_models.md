@@ -125,6 +125,19 @@ the lateral flow of RRI[^sayama12], and the saturated thickness cannot
 exceed the soil thickness $`s_d`$ by the structure of the split model. The
 ponded water $`h`$ of an unsaturated cell drives the vertical infiltration,
 not the lateral flow, so it is added to the head only in saturated cells.
+Because of this switch, where a full cell and a slightly short cell sit side
+by side under ponded water, their heads differ by about the depth $`h`$ of
+the ponded water. Where a full cell loses water to the lateral flow faster
+than the infiltration capacity $`f_v`$ (§3), the full cell drops below full
+and its neighbour fills and seeps, so neighbouring cells become full in turn
+every step in a numerical oscillation. The total water and mass are
+conserved, but infiltration and seepage going back and forth between the
+ponded water and the soil layer are added. A rough guide for when it occurs
+is $`K_{sh}\,s_d\,h/\Delta x^2 > f_v`$ (our own estimate from the flow
+through one edge; in [test/gwseep](../../../test/gwseep/en/README.md#limitations)
+the guide puts the boundary at a ponded depth of 0.05 m, and the five columns
+under 0.12–0.53 m of ponded water oscillate while the column under 0.02–0.03 m
+does not; developer.md §178).
 The passage widths $`L_k`$ and distances $`\Delta s_k`$ are the same
 eight-direction shares as the ENC core ([ENC grid](encgrid.md) §2;
 `gw_diagratio`), which lets converging flow along diagonal valleys be

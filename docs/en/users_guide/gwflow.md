@@ -814,6 +814,15 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
   unsaturated zone. Ponded water is added to the head of lateral flow only in saturated cells
   ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). The scheme is explicit, so an update interval beyond
   the stability condition stops the run at initialization.
+- **Oscillation under ponded water**: where a full cell and a slightly short cell sit side by side under ponded water, their
+  heads differ by about the depth of the ponded water. Where the groundwater of the full cell flows out to its neighbour
+  faster than the infiltration capacity, neighbouring cells become full in turn every step in a numerical oscillation; the
+  same water goes back and forth between the ponded water and the soil layer, so the cumulative infiltration and seepage
+  (for water quality, the amount of mass passing through the ground) come out large. The total water and mass are conserved.
+  It is more likely with fine grids, deep ponded water and a lateral conductivity large compared with the infiltration
+  capacity ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4 gives a rough guide); in
+  [test/gwseep](../../../test/gwseep/en/README.md#limitations) (Δx = 1 m) most of the cumulative infiltration in 90 min is
+  this exchange.
 - **Vertical infiltration uses simple models**: the bucket has a constant infiltration capacity, and Green-Ampt is a piston
   flow in a variant that takes the cumulative infiltration as equal to the current storage (a design choice;
   [explanation](gwflow_models.md#3-green-ampt-f_gwvertical--2) §3). The distribution of moisture in the unsaturated zone
