@@ -3020,11 +3020,11 @@
     {
       "source": "examples/karst/README.md",
       "target": "examples/karst/en/README.md",
-      "source_sha256": "a0b87d0c81fe710c7fe97ee1150f08fe4be66d193c50abcc2ade8748f827e8f7",
-      "target_sha256": "9bfce0e1a61c69611ea5966ade344c7bb90b13f2241327af1426ab9d8b1e4c6d",
-      "reviewer": "Claude (assistant review of the karst rockfall recompute)",
+      "source_sha256": "774d900c2aec8525515853c3be645bb04e766955b85e0127a254ac15577c3fd5",
+      "target_sha256": "50a135d22a54aa1788b1c90bd7520444a66717a43703e6bb8c3c6e8ebd36dfd3",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/karst/figs/evolution.png",
