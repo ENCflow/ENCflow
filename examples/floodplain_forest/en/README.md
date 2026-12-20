@@ -20,7 +20,29 @@ were not fitted.
 
 **Summary of the results**:
 
-⟪summary⟫
+- **The water levels at the gauges and the distribution of the discharge upstream of the forest agree.** Dividing the
+  roughness of the bed, which the data do not give, into 0.051 for the main channel and 0.031 for the floodplain, and
+  fitting the share of the discharge on the floodplain in section A upstream of the forest (computed 0.215, measured
+  0.213) and the fall of the water level from C1 to C4 (25.9 mm, measured 26.0 mm), the water levels at the gauges
+  agree within 3 mm. In the distribution of the fall, which is not fitted, the computation is 3 mm larger from C1 to
+  C2, which contains the entrance of the forest, and 1 to 2 mm smaller in the second half of the forest and downstream
+  of it.
+- **The velocity in the forest does not agree.** With C_D·a = 0.278 /m set from the dimensions of the cylinders with
+  C_D = 1, the velocity in the forest (on the floodplain in section B) is 0.14 m/s, 3 times the measured 0.04 m/s, and
+  the share of the discharge on the floodplain is 0.148, 3 times the measured 0.049. The velocity in the main channel
+  agrees on average. Over the range of the estimates of C_D in the data (0.74 to 1.28), the velocity in the forest
+  only changes within 0.13 to 0.15 m/s.
+- **Fitting the measured water surface slope and velocity in the forest needs C_D = 2.6 to 15, and this example
+  cannot decide the cause.** The balances of momentum in the forest and of the discharge through the section show that
+  it cannot be decided whether the cause is resistance of the forest not in the data, the position of the measurements
+  in the forest or a bias of the main-channel measurements ("Mismatch of the velocity in the forest"). Multiplying
+  C_D·a by 5 lowers the velocity in the forest to 0.077 m/s, but the fall becomes 5 mm larger than measured, and the
+  increase is concentrated at the entrance of the forest.
+- **The shape of the lateral distribution of velocity in the main channel of section A does not agree either.** The
+  computation is 0.05 m/s (18 %) larger than measured in the middle of the main channel (y = 2 to 3 m) and dips near
+  the edge of the floodplain. Stronger lateral mixing (eddy-viscosity coefficient α = 0.3) brings the shape closer to
+  the measurements, but makes the velocity in the forest even larger.
+- ⟪grid summary⟫
 
 **Contents**
 
@@ -154,7 +176,7 @@ of the main channel and n_fp of the floodplain, were set by fitting the followin
 
 After several rounds of computations on the 20 cm and 40 cm grids, **n_mc = 0.051 and n_fp = 0.031** were chosen (on
 the 20 cm grid, share 0.215 and fall 25.9 mm). With a uniform roughness, n = 0.050, which fits the fall, gives a share
-of ⟪nuni_A⟫ in section A, which is too small, and the lateral distribution of the discharge outside the forest does
+of 0.149 in section A, which is too small, and the lateral distribution of the discharge outside the forest does
 not agree (nuni of the sensitivity).
 
 - **What was fitted and what was not**: the share in section A and the fall from C1 to C4 are fitted results and do not
@@ -358,7 +380,53 @@ C_D is kept at 1 from the dimensions of the cylinders, and a computation with C_
 
 ## Sensitivity
 
-⟪sensitivity⟫
+Table 6 Sensitivity cases (the roughness is as in veg and is not reset)
+
+| Case | What is changed |
+|---|---|
+| veg_cd074, veg_cd128 | C_D = 0.74 and 1.28 (the smallest and largest estimates of the data) |
+| veg_cd5 | C_D·a multiplied by 5, 1.39 /m (a guide to the resistance needed to bring the velocity in the forest close to the measurements) |
+| veg_a03 | eddy-viscosity coefficient α = 0.3 (4.4 times the default 0.068; stronger lateral mixing) |
+| veg_nuni | uniform roughness n = 0.050 (the value that fits the fall from C1 to C4) |
+| veg_dx40, veg_dx10 | 40 cm and 10 cm grids (time step proportional to the grid) |
+
+![Sensitivity: lateral distributions of velocity in sections A and B, and the water level along the centre of the main channel](figs/sens.svg)
+
+Table 7 Results of the sensitivity cases (measured: fall from C1 to C4 26.0 mm, share of the discharge on the floodplain
+0.213 in section A and 0.049 in section B, mean velocity on the floodplain in section B 0.043 m/s; the RMSE are of the
+depth-averaged velocities at the measured verticals (m/s))
+
+| Case | Fall (mm) | C4 − measured (mm) | Share A | Share B | Floodplain velocity B (m/s) | RMSE A main channel | RMSE B floodplain | RMSE B main channel |
+|---|---|---|---|---|---|---|---|---|
+| veg | 25.9 | +0.5 | 0.215 | 0.148 | 0.139 | 0.045 | 0.102 | 0.048 |
+| noveg | 19.4 | +0.6 | 0.211 | 0.262 | 0.248 | 0.046 | 0.216 | 0.071 |
+| veg_cd074 | 24.9 | +0.5 | 0.214 | 0.162 | 0.153 | 0.045 | 0.116 | 0.050 |
+| veg_cd128 | 26.7 | +0.4 | 0.215 | 0.136 | 0.129 | 0.044 | 0.091 | 0.047 |
+| veg_cd5 | 30.9 | +0.3 | 0.218 | 0.082 | 0.077 | 0.043 | 0.041 | 0.048 |
+| veg_a03 | 28.4 | +1.2 | 0.225 | 0.157 | 0.148 | 0.032 | 0.109 | 0.054 |
+| veg_nuni | 26.2 | +1.2 | 0.149 | 0.130 | 0.122 | 0.060 | 0.085 | 0.048 |
+| veg_dx40 | 25.8 | +0.3 | 0.213 | 0.154 | 0.146 | 0.041 | 0.107 | 0.047 |
+| veg_dx10 | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ | ⟪⟫ |
+
+- **Range of C_D**: over the range of the estimates of the data (0.74 to 1.28), the velocity on the floodplain in
+  section B is 0.129 to 0.153 m/s and stays at 3 times the measured one. The fall moves by about 1 mm, from 24.9 to
+  26.7 mm.
+- **C_D·a multiplied by 5**: the velocity on the floodplain in section B becomes 0.077 m/s and the share 0.082, and the
+  RMSE on the floodplain falls to 0.041 m/s (measured 0.043 m/s and 0.049). In exchange, the fall becomes 30.9 mm,
+  5 mm more than measured, and the water level at C1 upstream of the forest rises by 5.2 mm. The added fall gathers
+  from C1 to C2, which contains the entrance of the forest (18.6 mm; measured 12.0 mm), the opposite of the measured
+  distribution, whose slope is larger from C2 to C3 in the second half of the forest. The velocity in the main channel
+  of section B stays 0.04 to 0.07 m/s above the measurements on the side of the edge (y = 0.4 to 1.6 m).
+- **Eddy viscosity (a03)**: with stronger lateral mixing, the lateral distribution in the main channel of section A
+  becomes flatter (RMSE 0.045 → 0.032 m/s), and the dip on the main-channel side of the edge becomes smaller. On the
+  other hand, more momentum is carried into the forest, so the velocity on the floodplain in section B, 0.148 m/s,
+  moves further from the measurements, and the fall grows by 2.5 mm to 28.4 mm.
+- **Uniform roughness (nuni)**: the fall, 26.2 mm, fits, but the share on the floodplain in section A is 0.149, smaller
+  than the measured 0.213; the velocity on the floodplain of section A is 0.06 m/s smaller on average and that in the
+  main channel larger (RMSE in the main channel 0.060 m/s). This is why the roughness is divided between the main
+  channel and the floodplain.
+- **Grid**: the 40 cm and 20 cm grids differ by 0.006 or less in the shares of the discharge, 0.007 m/s in the velocity
+  on the floodplain and 0.1 mm in the fall. ⟪dx10⟫
 
 ## What this model cannot represent, and the limits of accuracy
 
@@ -369,7 +437,9 @@ C_D is kept at 1 from the dimensions of the cylinders, and a computation with C_
   decided in this example ("Mismatch of the velocity in the forest"). In this experiment, the resistance set from the
   dimensions made the flow through the forest too large.
 - **Lateral mixing**: the eddy viscosity of the computation (zero-equation) is set by the friction of the bed and does
-  not represent the exchange of momentum by the large horizontal eddies at the edge of the floodplain. ⟪mixing⟫
+  not represent the exchange of momentum by the large horizontal eddies at the edge of the floodplain. A computation
+  with stronger mixing (a03 of the sensitivity) brings the shape of the lateral distribution in the main channel of
+  section A closer to the measurements, but increases the velocity in the forest and the fall. ⟪dx10 eddies⟫
 - **Roughness making up for other resistance**: n = 0.051 of the main channel is fitted to the fall and lumps the
   resistances that the computation does not represent (bed forms, secondary flows, eddies at the edge). If the
   resistance of the forest is too small, it includes that part too (with a larger C_D, the roughness of the main

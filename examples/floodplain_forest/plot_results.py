@@ -478,7 +478,7 @@ def fig_sens():
         for r, sec in enumerate(("A", "B")):
             ax = axs[r, c]
             draw_profile(ax, sec, lines)
-            ax.set_ylim(0, 0.45)
+            ax.set_ylim(0, 0.5)                         # 凡例を左上の流速の線の上に置くため 0.5 まで
             ax.set_title(L(f"{title}: 断面 {sec} の流速", f"{title}: velocity at section {sec}"), fontsize=8.5)
             ax.set_xlabel(L("計測の y (m)", "measurement y (m)"))
         axs[0, c].legend(loc="upper left", fontsize=6.5, frameon=False)

@@ -336,10 +336,13 @@ resistance of the trees in n, and using it together with the drag of trees and f
 - **Mixing at the forest margin**: the momentum exchange by large eddies in the shear layer between a forest and the
   main channel is represented only weakly by the zero-equation eddy viscosity of the
   [diffusion term](diffusion.md). The tendency is to overestimate the velocity in the main channel and underestimate
-  that in the forest.
+  that in the forest. In the [floodplain_forest example](../../../examples/floodplain_forest/en/README.md), raising
+  the eddy-viscosity coefficient α from the default 0.068 to 0.3 brings the lateral distribution of velocity in the
+  main channel upstream of the forest closer to the measurements, and makes the velocity in the forest and the fall
+  of the water level larger.
 - **Checks of the resistance set from stand data**: for the forest of cylinders on the floodplain of a field-scale
   flume (the [floodplain_forest example](../../../examples/floodplain_forest/en/README.md)), $`C_D a`$ set from the
-  dimensions of the cylinders with $`C_D = 1`$ gave 3 times the measured velocity in the forest. $`C_D`$ that fits
+  dimensions of the cylinders with $`C_D = 1`$ gives 3 times the measured velocity in the forest. $`C_D`$ that fits
   the measured water surface slope and velocity in the forest is 2.6 to 15, and the cause cannot be decided from the
   data ("Mismatch of the velocity in the forest" of the example). In the flume experiment of model
   mangroves and a tsunami (the [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md)), the

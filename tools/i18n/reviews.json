@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "eb60dcf156a2ed91c2212d1cbad2cf405a9ad43d3d6197429e4a615a61577668",
-      "target_sha256": "e871d721c1eafea2b3f530f2c6a8e89a447d6fb5822a8cc3cb703d7c36b51276",
-      "reviewer": "Claude (Claude Code session; a bullet linking the example floodplain_forest added to section 9 (typical values) and a bullet on checks of the resistance set from stand data added to section 11 (limitations), in both files; the changed lines compared: same numbers and links, text translated)",
+      "source_sha256": "93b4c8103d51347972d9fa04f8d92db0d693297e6bb2ded157b77d5187fb56fa",
+      "target_sha256": "f5b0f809891edfe01ae6ed5c976b5ecb670d52a397cad13a62b8125dda48cf53",
+      "reviewer": "Claude (Claude Code session; in section 11 (limitations), a sentence on the effect of the eddy-viscosity coefficient in the example floodplain_forest added to the bullet on mixing at the forest margin, and the bullet on checks of the resistance set from stand data put in the present tense, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
