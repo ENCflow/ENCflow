@@ -231,20 +231,25 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
   rather than by the solver.
 - **Add options step by step as needed.**
   - To limit the cost: `f_nh_adaptive = 1` (solve only where dispersion matters).
-  - With breaking or bores: `f_nh_breaking = 1` and `f_hcap_upwind = 2` (required). For quantitative run-up add
+  - Breaking waves (run-up on slopes and the like): `f_nh_breaking = 1` and the `f_hcap_upwind = 2` it requires. For
+    quantitative run-up add
     `nh_break_visc = 1.44` and friction n ≈ 0.01, and check convergence at Courant ≲ 0.1 and Δx ≲ H/8.
   - Abrupt bathymetry (shelves, submarine landslides): `f_nh_slope = 1`. Near field of landslide tsunamis:
     `f_nh_bottom = 1`.
   - Speed of short waves travelling against a current and of large-amplitude waves (solitary waves, the lead wave of
     undular bores): `f_nh_advection = 1`.
-- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, levee walls, sub-grid channel
-  width and cross-section, building-occupied cells, breaking cells, the neighbourhood of forced boundaries
-  (nh_bc_margin).
-- **Restrictions**: cannot be combined with debris flow (f_debris). A restart is a cold start (the private
-  non-hydrostatic state is not saved). A nested child receives the parent's φ in the band ([Nesting](nest.md),
-  nest_nh).
-- **Cost**: solved on the whole domain, 2–3 times the hydrostatic run (10–90 CG iterations per step). With the active
-  set the regions of long waves, steady flow and inundation carry no cost.
+- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, the walls of channel levees
+  and seawalls, sub-grid channel width and cross-section, building-occupied cells, breaking cells and their margin,
+  the neighbourhood of forced boundaries (nh_bc_margin).
+- **Restrictions**: cannot be combined with debris flow (f_debris), or with the two-way exchange
+  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). The
+  bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity do not save the
+  values of the previous step, so in a restarted run the first step after the restore differs from an uninterrupted
+  run ([Restart](restart.md)). A nested child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the
+  default).
+- **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
+  average), and 2–6 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
+  waves, steady flow and inundation carry no cost.
 - **Verification cases**: dispersion relation of standing waves
   [test/nhwave_nh](../../../test/nhwave_nh/en/README.md), solitary wave
   [test/nhsolitary](../../../test/nhsolitary/en/README.md), undular bore
@@ -260,11 +265,11 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded) |
 | nh_tol | 1e-6 | relative convergence criterion |
-| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation) (cells; 0: automatic 2H/Δx). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
+| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_detector | 1 | detector. 1: dispersion ratio χ (default), 2: absolute form (for comparison). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_chi_on | 0.06 | detection threshold (the level of a 3 % phase-speed difference). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
-| nh_margin | 0 | width of the margin (cells; 0: automatic 2H/Δx). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
+| nh_margin | 0 | width of the margin (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum depth H of the candidate cells, every step). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_amin | 1e-5 | absolute floor of the detector (m/s²). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_arel | 1e-3 | relative floor of the detector (fraction of the domain maximum). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | f_nh_breaking | 0 | breaking switch. 1: breaking cells and their margin become hydrostatic and dissipate as a bore. Required for breaking waves running up a slope; use with f_hcap_upwind = 2. → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
@@ -273,8 +278,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_break_beta | 0.3 | threshold β of detector 1 for cells adjacent to breaking cells |
 | nh_break_fr | 0.6 | Froude threshold of detector 2 |
 | nh_break_slope | 0.3 | surface-slope threshold of detector 3 |
-| nh_break_margin | 0 | hydrostatic margin around breaking cells (cells; 0: automatic 2H/Δx). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
-| nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Dissipates through the [diffusion term](diffusion.md). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
+| nh_break_margin | 0 | hydrostatic margin around breaking cells (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum depth H of the candidate cells, every step). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
+| nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Requires f_nh_breaking = 1. Dissipates through the [diffusion term](diffusion.md). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
 | f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry; about twice the iterations. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_bottom | 0 | moving-bottom acceleration term. 1: for the near field of landslide tsunamis (one-layer approximation of the Kajiura filter); acts on f_bedslide, fn_bedmotion, morphological change and API updates of z. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_advection | 0 | advective terms of the vertical acceleration. 1: includes the part of the vertical acceleration carried by the flow (flat-bed form); changes the speed of short waves on a current and of large-amplitude waves. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
@@ -335,8 +340,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 - Depth and discharge are in the core state save; the ENC edge quantities
   (velocities, fluxes, dynamic re-assignment of openings) are handled
-  automatically by the private file `swflow_enc.dat`. The non-hydrostatic
-  correction cold-starts at restart.
+  automatically by the private file `swflow_enc.dat`. The private state of the
+  non-hydrostatic correction is not saved (the default configuration keeps no
+  state between steps; for the histories that are not saved, see the notes in
+  [Restart](restart.md)).
 
 **How to read and check**
 

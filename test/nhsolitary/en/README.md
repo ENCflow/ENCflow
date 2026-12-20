@@ -350,9 +350,10 @@ the formula with the advective terms).
   the surface slope remains, so the results differ slightly from Version 1 (crest 1.070 $`a_0`$ at 60 s, RMS
   difference 0.032; the equations are in [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §7).
   CG moves the slope terms to the right-hand side by Picard iteration, so the iterations roughly double. Combined with
-  Jacobi (`nh_solver = 1`), the run stops at the first step with a floating-point exception (division by zero or
-  overflow), at the place in `src/m_swflow_enc_nh.f90` that assembles the right-hand side and the diagonal (the same
-  happens in the tank of [test/nhwave_nh](../../nhwave_nh/en/README.md)). The cause has not been investigated.
+  Jacobi (`nh_solver = 1`), the run reaches 60 s in the default build and agrees with the CG results to 4 digits
+  (164 sweeps on average). An optimized build that traps the division-by-zero exception (`-Ofast` with `-ffpe-trap`),
+  built for an AVX2 CPU, stops at the first step: the auto-vectorization also performs the divisions for the edges that
+  are not part of the non-hydrostatic computation (whose results are discarded) (docs/developer.md §69.12).
 
 ## Limitations
 

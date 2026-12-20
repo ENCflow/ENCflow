@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "53a6d5aa095400eb11ad04d75b5e17c4ce87b9439be16ed77eb27959962c7161",
-      "target_sha256": "9ac9c78832bf58e344d0005476b7b564648d9759451518d94e8b77c158cbfb5e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "76f3564b0bc20b2028973ef3786f624c6f196d59b946bba89c863c324519aa28",
+      "target_sha256": "886256d9058c033aa90b1e34e42b84cf8912c1a4fe091cd12eaab0f27c392733",
+      "reviewer": "Claude (Claude Code session; re-recorded after renumbering the development record of this work from developer.md §185 to §186 when merging main; the only change in both files is the section number, checked line by line against the previously reviewed pair)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -500,11 +500,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "99df3a3c1c198f557616870e7455e855cae99a2313d68eab8879776caf4625bf",
-      "target_sha256": "defa4f26ec9a8f49731f9eec5f1a8bc18f2feac2580d49714df5a36241b99221",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "b99c66f3c02e707ca367384b468de3799b56e5fb8559ab344b8d5e9789420a5e",
+      "target_sha256": "bda817ee6b86533a1fd7b286c59d68285c9273f49e5d080cdc5b9e604f99b206",
+      "reviewer": "Claude (Claude Code session; checked the added breaking eddy-viscosity item against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "71c8df20499e37c3c421f4a0129689b67869e62f81d25bd9aadf4dd5aaaebf91",
-      "target_sha256": "dd5b470d6eee41e219a6ddcb6c609e9efba7d5ffd8b2d98013fbd28d28eed524",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b99fe14f73f486b34e70e1c7cb1b12286f8d6c09867552487f4f8adc9ab6fec0",
+      "target_sha256": "92dd94dbb57ecb261b608d03d390130671c8a4109c06bcd8072cc511fec812d4",
+      "reviewer": "Claude (Claude Code session; checked the non-hydrostatic summary (breaking, restrictions, cost) and the margin/visc parameter rows against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -5567,11 +5567,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1d5a2d8e859e0496fd7362f6db858cbf03d017993c3ca987f22d92a4a99039d0",
-      "target_sha256": "6bcc9fe21e587a0dd6efbe68db93d51903111adbc24e96b0f4636e0d8ac3415b",
-      "reviewer": "Claude (Claude Code session; merge of main: main's rip_current, rip_current_lab and wfreflect rows and this branch's tsunami_harbor, secsusp, tsunami-deposit and meander changes combined; the merged rows and bullets compared between the Japanese master and the English mirror, same order and content)",
+      "source_sha256": "5d10c2ac489554c98e890bdcb21e4609cae9024a28417a7170a7ec8a2cac004e",
+      "target_sha256": "15df5c50e054534a2f7cfc9cd3b8e6632c8b5978b8fd3b78841073938dafcb60",
+      "reviewer": "Claude (Claude Code session; re-recorded after renumbering the development record of this work from developer.md §185 to §186 when merging main; the only change in both files is the section number, checked line by line against the previously reviewed pair)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8069,11 +8069,11 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "73474862864668949d27af3d4a70ff75def773c4effe7c9837ab4d21fd9dcab0",
-      "target_sha256": "5f2d947a14066be24ed4cf787b33427f259b82be6b1d5e41a8ab53cbad192f08",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5c63dd6c046c480be182fb2bc3c7bb7239cc5e3b8e87302cc222930d436d9ef2",
+      "target_sha256": "626a0a7c12d66a18232a10f2faf753396d9a2a94d181cf80579afc6c76a14488",
+      "reviewer": "Claude (Claude Code session; checked the corrected Jacobi-with-slope paragraph against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/nhsolitary/figs/profiles.webp",
@@ -8141,11 +8141,11 @@
     {
       "source": "test/nhwave_nh/README.md",
       "target": "test/nhwave_nh/en/README.md",
-      "source_sha256": "52eeb1c239abfce2ceaf14d27c05a0a2a9e3489542c5bdd8a93b5354690b9262",
-      "target_sha256": "d44f2565db9dbfcf7edf5a7456088429a070f73973954dd9f835d68a566149d2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "233a4ddc881f17ad8e41a99b375c8a7aebbe1b358b3812f4b102b570bd3f3c54",
+      "target_sha256": "a2645bc76d51c6220f5a37f9260c6dfe499027f607c22b1ae118ac4199a9a4dd",
+      "reviewer": "Claude (Claude Code session; checked the corrected condition number, epsilon values and Jacobi-with-slope item against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/nhwave_nh/figs/result.webp",
@@ -9464,20 +9464,20 @@
     {
       "source": "test/wallpond/README.md",
       "target": "test/wallpond/en/README.md",
-      "source_sha256": "16c1887753ee50b98acf30621360d78c5b25f0bfa0c95d610ecb1d9e0d1bc34f",
-      "target_sha256": "e03248f11c7be5519270d55d723fe45aa99bb9aeacc7ec8d22b88e17a91f7dad",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b4ae95667fe85ba2062446ea6a99f41f1e03e9b50be0a61dc38304b79531d55c",
+      "target_sha256": "006647649fe4928f7e8aac87144687fc8e91c5fe4bbe88bd4c98a049ca0082b4",
+      "reviewer": "Claude (Claude Code session; re-recorded after renumbering the development record of this work from developer.md §185 to §186 when merging main; the only change in both files is the section number, checked line by line against the previously reviewed pair)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/wallpond/figs/result.webp",
       "target": "test/wallpond/en/figs/result.webp",
-      "source_sha256": "4cf7da50921d1ac7d634a3ebf0cca33360292b106d10ad48d799d35827ee4915",
-      "target_sha256": "33ac3d1eb7e2f1d493bfca4c09cac629d91b5bfabf1dd8a67294573cb31d28c6",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "3ae0d9fc5809c1995c8d302208b040d3f621be59ff2f746d4f3211af085c3dbb",
+      "target_sha256": "5688556618f3ab415c72b25edf77785130fe874bb591bedec09cb7ab50ed8dfa",
+      "reviewer": "Claude (Claude Code session; developer.md §186.1: Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wallpond/figs/setup.webp",
@@ -9487,6 +9487,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/wallpond/figs/setup_nh.webp",
+      "target": "test/wallpond/en/figs/setup_nh.webp",
+      "source_sha256": "3447f2cce453b66215c009476265bd1ce2da7c378be7d248ee937f63b5600f70",
+      "target_sha256": "9e4a4e0d17a25147bd58d277d14893ea9c495bf5553ff13a0433c813a128d590",
+      "reviewer": "Claude (Claude Code session; developer.md §186.1: Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/wallpond/figs/setup_shapes.webp",

@@ -10,9 +10,11 @@
 供給元・スキーム 1 のセル中心の勾配)で、河道の堤防の仮想壁面の向こうのセルを、濡れていても乾いたセルと同じに数えない
 (developer.md §134)。海岸堤防の仮想壁も同じに扱い、開口の動的な振り替えでは壁の向こうを塞がっていると数える
 (§134.9)。この検定は、同じ河道で堤内地を「乾いている」と「水平な地盤に静かに湛水している」の 2 通りにして、
-河道の水位が一致することを確かめる(Check_wallpond.py)。
+河道の水位が一致することを確かめる(Check_wallpond.py)。非静水圧補正の射影も、河道の堤防と海岸堤防の壁の辺を
+補正しない(NH エッジから外す。§186.1)ので、短い波の構成 nh で、池の水位が変わらないことと、帯の水位が壁の向こうの
+乾湿によらないことを確かめる。
 
-形(どれも Δx = 100 m、勾配 1/1000、粗度 0.03、河道の両側に幅 300 m の堤内地、3 時間):
+形(nh を除き、Δx = 100 m、勾配 1/1000、粗度 0.03、河道の両側に幅 300 m の堤内地、3 時間):
   ax2  格子の軸に沿う直線の河道を 2 セル(幅 200 m)の解像した河道で表す。流量 1,000 m³/s(等流水深 2.545 m)。
        堤内地を計算しない構成(mask)と、1 セルの解像した堤防の向こうに湛水する構成(levee_wet)も回す
   ax1  同じ河道を 1 セルのサブグリッド河道(幅 80 m)で表す。流量 1,000 m³/s(等流水深 4.41 m)
@@ -26,6 +28,11 @@
   海岸堤防(sdry・swet): ax2 と dg1(既定の構成)の河道を、海側マスク(fn_seaside。sw でない通常のセル)の帯にし、
        両側の陸に海岸堤防(seawall0 = 35 m の絶対標高。越流しない)を立てたもの。河道の設定(&list_channel)は使わない
 堤内地は水平(地盤 = 区間の中ほどの河床 + 1 m)。湛水は水深 1.5 m の静かな池。堤防の天端は河床 + 10 m(越流しない)。
+  nh   非静水圧補正(f_nonhydrostatic = 1)の短い波。Δx = 1 m の格子に沿う直線の帯(2 セル。長さ 60 m)の両側に 5 セル
+       の陸を置き、地盤はどこも 0 m。帯は水深 1 m に高さ 0.3 m のガウス形の山(exp(−((x − 15 m)/2 m)²))を置き、
+       枠の閉じた水路の中を往復させる。池は水深 0.5 m。帯を河道(仮想壁面 fn_bank。dry・wet)と海側マスク(海岸堤防
+       seawall0。sdry・swet)の 2 通りにし、天端はどちらも 5 m(絶対標高。越流しない)。粗度 0.01、Δt = 0.02 s、30 秒、
+       出力は 10 秒ごと(判定が読む E0002・E0003 は 20 秒・30 秒)。区間流入と水位規定の境界は置かない
 """
 import math, os, sys
 
@@ -49,7 +56,14 @@ CASES += [("ax2_sdry", "ax2", "sdry", "o4"), ("ax2_swet", "ax2", "swet", "o4"),
 # 斜めの 2 セルの帯(§134.10)
 CASES += [("ob2_dry", "ob2", "dry", "o4"), ("ob2_wet", "ob2", "wet", "o4")]
 SEAWALL0 = Z0 + CREST + 5.0        # 海岸堤防の天端(絶対標高。どの地盤より高い)
-MPI_CASES = ["ax2_wet", "ax1_wet", "dg1_o4_wet", "dg1_s1_wet", "ax2_swet", "dg1_o4_swet", "ob2_wet"]
+# 非静水圧補正の短い波(nh。§186.1): 格子・帯と陸のセル数、帯の水深と山、池の水深、天端(絶対標高)、粗度、時間
+NH_DX, NH_NX, NH_NCH, NH_NFP = 1.0, 60, 2, 5
+NH_H, NH_A, NH_X0, NH_W = 1.0, 0.3, 15.0, 2.0
+NH_HP, NH_CREST, NH_RN = 0.5, 5.0, 0.01
+NH_DT, NH_TT, NH_DT_FILE = 0.02, 30.0, 10.0
+CASES += [("nh_dry", "nh", "dry", "o4"), ("nh_wet", "nh", "wet", "o4"),
+          ("nh_sdry", "nh", "sdry", "o4"), ("nh_swet", "nh", "swet", "o4")]
+MPI_CASES = ["ax2_wet", "ax1_wet", "dg1_o4_wet", "dg1_s1_wet", "ax2_swet", "dg1_o4_swet", "ob2_wet", "nh_wet", "nh_swet"]
 
 
 def hn(q):
@@ -142,10 +156,28 @@ def geom_oblique(var):
     return kind, sal, nx, ny, L
 
 
-PARAM = """! test/wallpond: {name}(make_wallpond.py が生成。developer.md §134)
+def geom_nh():
+    """非静水圧の短い波の構成 nh: 格子に沿う直線の帯(NH_NCH セル)と、その両側の陸(NH_NFP セル)。北端と南端の 1 行は
+    領域の外。戻り値: 種類(1 帯・5 陸)・領域の大きさ"""
+    ny = 1 + NH_NFP + NH_NCH + NH_NFP + 1
+    nx = NH_NX
+    j0 = 1 + NH_NFP
+    kind = [[0] * nx for _ in range(ny)]
+    for j in range(1, ny - 1):
+        for i in range(nx):
+            kind[j][i] = 1 if j0 <= j < j0 + NH_NCH else 5
+    return kind, nx, ny
+
+
+def nh_depth(x):
+    """nh の帯の初めの水深(水深 NH_H にガウス形の山)"""
+    return NH_H + NH_A * math.exp(-((x - NH_X0) / NH_W) ** 2)
+
+
+PARAM = """! test/wallpond: {name}(make_wallpond.py が生成。developer.md {ref})
 &list_sysparam
   f_gridsystem = 0
-  dt = 2.0
+  dt = {dt}
   t0 = 0
   tt = {tt:.0f}
   dt_disp = {dtf:.0f}
@@ -170,7 +202,7 @@ PARAM = """! test/wallpond: {name}(make_wallpond.py が生成。developer.md §1
   f_advection_bend = {bend}
   f_advection_lateral = {lat}
   f_dry_head_cap = {cap}
-/
+{enc_extra}/
 &list_geoinfo
   nx = {nx}
   ny = {ny}
@@ -183,7 +215,8 @@ PARAM = """! test/wallpond: {name}(make_wallpond.py が生成。developer.md §1
   f_masktype = 1
   fn_mask = 'mask.txt'
 {rw}/
-{channel}&list_bound_stage
+{channel}{bounds}"""
+BOUNDS = """&list_bound_stage
   fn_stage_cell(1) = 'cells_out.txt'
   fn_stage_val(1) = 'stage.txt'
 /
@@ -269,9 +302,49 @@ def gen_case(name, geo, var, opt):
     if seawall:
         geo_extra = f"  fn_seaside = 'seaside.txt'\n  seawall0 = {SEAWALL0:.1f}\n  f_seawall_datum = 2\n"
     with open(f"p_{name}.txt", "w") as f:
-        f.write(PARAM.format(name=name, tt=TT, dtf=DT_FILE, sch=sch, don=don, bend=bend, lat=lat, cap=cap,
-                             chan_fn="  fn_channel = '-'\n" if chan_model else "", nx=nx, ny=ny, dx=DX,
-                             rw=geo_extra, channel=channel))
+        f.write(PARAM.format(name=name, ref="§134", dt="2.0", tt=TT, dtf=DT_FILE, sch=sch, don=don, bend=bend, lat=lat,
+                             cap=cap, enc_extra="", chan_fn="  fn_channel = '-'\n" if chan_model else "", nx=nx, ny=ny,
+                             dx=DX, rw=geo_extra, channel=channel, bounds=BOUNDS))
+
+
+def gen_case_nh(name, var, opt):
+    """非静水圧の短い波の構成 nh(帯は河道の仮想壁面 dry・wet か、海岸堤防の海側マスク sdry・swet)"""
+    kind, nx, ny = geom_nh()
+    z = [[0.0 if kind[j][i] > 0 else -9999.0 for i in range(nx)] for j in range(ny)]
+    h0 = [[0.0] * nx for _ in range(ny)]
+    for j in range(ny):
+        for i in range(nx):
+            if kind[j][i] == 1:
+                h0[j][i] = nh_depth((i + 0.5) * NH_DX)
+            elif kind[j][i] == 5 and var in ("wet", "swet"):
+                h0[j][i] = NH_HP
+    walls = var in ("dry", "wet")
+    dd = f"d_{name}"
+    os.makedirs(dd, exist_ok=True)
+    write(os.path.join(dd, "z.txt"), z, "%.3f")
+    write(os.path.join(dd, "rn.txt"), [[NH_RN] * nx for _ in range(ny)], "%.3f")
+    write(os.path.join(dd, "mask.txt"), [[1 if v > 0 else 0 for v in row] for row in kind], "%d")
+    write(os.path.join(dd, "h0.txt"), h0, "%.4f")
+    write(os.path.join(dd, "kind.txt"), kind, "%d")      # 1 帯・5 陸(判定用)
+    chan = [[1 if v == 1 else 0 for v in row] for row in kind]
+    if walls:
+        write(os.path.join(dd, "rw.txt"), chan, "%d")
+        write(os.path.join(dd, "width.txt"), [[9999.0 if v else 0.0 for v in row] for row in chan], "%.1f")
+        write(os.path.join(dd, "bank.txt"), [[NH_CREST if v else -9999.0 for v in row] for row in chan], "%.3f")
+        geo_extra = "  fn_rw = 'rw.txt'\n"
+        channel = "&list_channel\n  fn_bank = 'bank.txt'\n  f_bank_datum = 2\n  fn_width = 'width.txt'\n/\n"
+    else:
+        write(os.path.join(dd, "seaside.txt"), chan, "%d")
+        geo_extra = f"  fn_seaside = 'seaside.txt'\n  seawall0 = {NH_CREST:.1f}\n  f_seawall_datum = 2\n"
+        channel = ""
+    with open(os.path.join(dd, "info.txt"), "w") as f:
+        f.write(f"geo nh\nvar {var}\nhp {NH_HP}\nnx {nx}\nny {ny}\n")
+    sch, don, bend, lat, cap = OPTS[opt]
+    with open(f"p_{name}.txt", "w") as f:
+        f.write(PARAM.format(name=name, ref="§186.1", dt=f"{NH_DT}", tt=NH_TT, dtf=NH_DT_FILE, sch=sch, don=don,
+                             bend=bend, lat=lat, cap=cap, enc_extra="  f_nonhydrostatic = 1\n",
+                             chan_fn="  fn_channel = '-'\n" if walls else "", nx=nx, ny=ny, dx=NH_DX, rw=geo_extra,
+                             channel=channel, bounds=""))
 
 
 def main():
@@ -282,7 +355,10 @@ def main():
         print("\n".join(MPI_CASES))
         return
     for name, geo, var, opt in CASES:
-        gen_case(name, geo, var, opt)
+        if geo == "nh":
+            gen_case_nh(name, var, opt)
+        else:
+            gen_case(name, geo, var, opt)
 
 
 if __name__ == "__main__":
