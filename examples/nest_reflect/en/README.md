@@ -25,6 +25,7 @@ coarse grid also 1/60 s).
 - [Conservation correction (nest_fb = 3) and sponge (nest_bc = 4)](#conservation-correction-nest_fb--3-and-sponge-nest_bc--4)
 - [φ of the non-hydrostatic band (nest_nh)](#φ-of-the-non-hydrostatic-band-nest_nh)
 - [One-way: Dirichlet band (nest_bc = 2) and Flather radiation (nest_bc = 3)](#one-way-dirichlet-band-nest_bc--2-and-flather-radiation-nest_bc--3)
+- [What this example does not check, and the limits of accuracy](#what-this-example-does-not-check-and-the-limits-of-accuracy)
 
 ## Setup
 
@@ -375,3 +376,19 @@ the whole footprint is usable at the same level as the core (at most 6e-4 m).
 - Degeneracy check: with a parent at rest, the Flather child is bit-identical to
   the ordinary radiation boundary (`f_bc_* = 2`) (the flather case of
   test/nest_identity).
+
+## What this example does not check, and the limits of accuracy
+
+- **A flat-bottomed closed basin with a single passing wave**: the depth is uniform (1 m) and a single Gaussian
+  wave crosses the interface. Cases where the interface meets a step in the topography or a wet/dry boundary
+  (shoreline, run-up), where a flow (tidal current, river flow) keeps passing through the interface, and long runs
+  in which waves cross the interface back and forth many times are not checked. Notes on resolving run-up on land
+  in a child are in the "Notes" of [nesting](../../../docs/en/users_guide/nest.md).
+- **The reflection coefficient is capped by the output step**: the water level is written as 4-digit text (steps
+  of 1e-4 m), so the reflection at the interface can only be stated as "below 0.6 % of the incident amplitude"
+  (results).
+- **Convergence with the child resolution is not separated**: the fine reference grid has the resolution of ratio
+  3, so the difference from the ratio-5 child includes the discretisation error of the reference itself. No
+  convergence test with a finer reference grid and binary output is done (section on the time ratio).
+- **Combinations not checked**: two-way nesting (nest_fb ≥ 1) combined with Flather radiation (nest_bc = 3)
+  (one-way section), and configurations with a ratio above 5 in one level.

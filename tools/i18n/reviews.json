@@ -3605,11 +3605,11 @@
     {
       "source": "examples/nest_reflect/README.md",
       "target": "examples/nest_reflect/en/README.md",
-      "source_sha256": "63de18b16adebeeaf217740c1cad9525bed658971362bc2e5aab67695e442a87",
-      "target_sha256": "b02566303d69e30b8eaf3b446871f6fa28bfe84e51bea2d4e05eb553be8d1f9c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0e920237e1588b23e8479742fd92cb4a7d6384f1ab489d54ff7d8e53a439406c",
+      "target_sha256": "5e2eaa81e9838ea3e3f202649a0fb63c4dcbbc375db323aba09414678fcd8ca6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/nest_reflect/figs/error_time.png",
@@ -4955,11 +4955,11 @@
     {
       "source": "examples/tsunami_fault/README.md",
       "target": "examples/tsunami_fault/en/README.md",
-      "source_sha256": "2e429a5eb13e79055225555ac30385e1b234c85345a176202aa65c5393284723",
-      "target_sha256": "8bfd4757e7b89c0a04b04197dd58ecbff24e08f331910f734e996c84935a930c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "10edbba2316634c4c253a19f85e71be813c5a63d89e411a0ff6c895a0d3db38c",
+      "target_sha256": "45a9aa93add75e5949de9e71485bdf19d68cab192acc60a677752567eb81fecf",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tsunami_fault/figs/deformation.png",

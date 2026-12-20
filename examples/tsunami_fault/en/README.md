@@ -16,6 +16,7 @@ hydrostatic / instantaneous displacement / non-hydrostatic + acceleration term.
 - [Setup](#setup)
 - [How it works](#how-it-works)
 - [Results](#results)
+- [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
 - [Giving the fault in longitude/latitude (fault2disp_ll.txt)](#giving-the-fault-in-longitudelatitude-fault2disp_lltxt)
 - [Georeferencing and the plane rectangular coordinate system (fault2disp_bil.txt, fault2disp_jpr.txt)](#georeferencing-and-the-plane-rectangular-coordinate-system-fault2disp_biltxt-fault2disp_jprtxt)
 - [Usage notes](#usage-notes)
@@ -152,6 +153,34 @@ leading wave is 24 % lower with non-hydrostatic pressure.
   (nh_bc_margin) stay hydrostatic.
 - At the southern point (beyond the end of the fault) the maximum levels of the
   three cases differ by about 4%.
+
+## What this model cannot represent, and the limits of accuracy
+
+- **The ground displacement is a static solution for a uniform elastic body**: fault2disp uses Okada's (1985)
+  formula to compute the final surface displacement of uniform slip on a rectangular plane in a uniform elastic
+  half-space (Poisson's ratio 0.25), and spreads it over time with a rise function. A layered crust, the effect of
+  the seafloor topography on the displacement, non-uniform slip within one plane and the shaking of the seafloor
+  by seismic waves (dynamic displacement) are not represented. Non-uniform slip is approximated by lining up
+  segments (up to 50).
+- **The rupture history is assumed**: the 30 s half-sine rise is an assumed value. The rise and the propagation of
+  the rupture of real earthquakes are often poorly known. At the scale of this example its effect on the wave
+  height after propagation is 2.4 % or less (first bullet of the results).
+- **Dispersion is a one-layer approximation**: the dispersion of the non-hydrostatic case is that of the one-layer
+  non-hydrostatic model, whose phase speed error is +0.9, +2.5 and +1.8 % at kH = 0.5, 1 and 2
+  ([non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2). For the widths of the uplift
+  and subsidence in this example (kH ≈ 0.4–0.8) it is on the small side. The hydrostatic cases contain no
+  dispersion, so they give coastal wave heights 20–30 % larger (results).
+- **Run-up at the coast is coarse**: the grid is 1 km, and around the shoreline there is only 1 cell of sea
+  shallower than 50 m and 3 cells of land slope. The run-up height and the extent of inundation are not evaluated
+  in this example. To look at coastal inundation, nest a finer grid at the coast
+  ([nesting](../../../docs/en/users_guide/nest.md)).
+- **Reflection at the open edges is not checked**: the east, north and south edges use the long-wave radiation
+  condition. How much of a wave that hits an edge obliquely is reflected is not checked in this example
+  ([boundary conditions](../../../docs/en/users_guide/boundary.md)).
+- **No rotation or curvature of the Earth**: the Coriolis force and the curvature of the Earth are not included
+  ([shallow water equations](../../../docs/en/users_guide/shallow_water.md) §3). The scope is what can be solved
+  in a projected coordinate system (here 200 km × 150 km and 40 minutes); propagation across an ocean is not
+  handled.
 
 ## Giving the fault in longitude/latitude (fault2disp_ll.txt)
 
