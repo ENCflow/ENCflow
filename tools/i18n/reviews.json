@@ -3371,8 +3371,8 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "85c27584bb7c63afe14d6b37e3a6424ebe9550c316fba4ed8a25af5f47437127",
-      "target_sha256": "5bb199703e5daec83f79d55e06993c4e645ff56b52b3313f8f024d61af870948",
+      "source_sha256": "342bc7946a09dd8c808ae680be7eb57d73ca1f246eeec2427777b5e8fb0e6dee",
+      "target_sha256": "0744ba6ee8022bcb662c7ab7480fe8b9cbbecdf64eebe8be0121261a06f50e00",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -3488,20 +3488,20 @@
     {
       "source": "examples/mesa/figs/sections_uc.png",
       "target": "examples/mesa/en/figs/sections_uc.png",
-      "source_sha256": "7f5d7c2afac1f82d8140f84cd49939a66c0ec9fd4dbcb9701a6c14ad2117912f",
-      "target_sha256": "71d46760166ef3985f9bce6c71f16a07df87556df3a12d19fddc503c1a43414c",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "aa98425c50ee6d88acd7f76f96ba0490be0a2f602eac621120facfb84c8f84ed",
+      "target_sha256": "f676b2b59ee2489b73808190082c9941da9def353a3bb3c785a4ad932bbfed42",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/sections_ucx.png",
       "target": "examples/mesa/en/figs/sections_ucx.png",
-      "source_sha256": "ad0a5256cb1b98f0fb6a9ee29fced9952e99c6b682a7be7edc482b8860fddf63",
-      "target_sha256": "9b97a5e8b2e0d1a063145540235155c5f0e6437b56e53113eaa2579d52292510",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "611470988df20b0c7fc756addb8b9a28ad1cafbe4e903704f07ebcbafb7c9ecf",
+      "target_sha256": "5e2653a3e16765a39fee634a61d87940c3edcef4843ae3e0ea8cb7bfc0272b4e",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/series.png",

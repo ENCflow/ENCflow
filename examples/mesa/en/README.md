@@ -481,14 +481,14 @@ intermediate hard bed (0.02); steps between soft beds are not targets. Talus ero
 |---|---|---|---|---|---|---|
 | bench2 (no collapse) | – | – | – | – | 70 / 32 | 3.3×10⁻⁷ / 3.0×10⁻⁷ |
 | face (no undercutting) | 0.01 | – | 13859 | 1328 | 783 / 535 | 3.1×10⁻⁷ / 2.4×10⁻⁷ |
-| uc | 0.1 | 9179 | 42500 | 705 | 305 / 564 | 1.6×10⁻⁷ / 2.5×10⁻⁷ |
-| uc2 | 0.3 | 14720 | 59408 | 101 | 275 / 278 | 1.9×10⁻⁷ / 2.7×10⁻⁷ |
-| uc3 | 1 | 17677 | 85547 | 14 | 147 / 123 | 2.5×10⁻⁷ / 3.2×10⁻⁷ |
+| uc | 0.1 | 9105 | 42130 | 682 | 302 / 569 | 1.6×10⁻⁷ / 2.5×10⁻⁷ |
+| uc2 | 0.3 | 14813 | 59255 | 105 | 275 / 279 | 1.9×10⁻⁷ / 2.8×10⁻⁷ |
+| uc3 | 1 | 17704 | 85481 | 20 | 148 / 121 | 2.5×10⁻⁷ / 3.2×10⁻⁷ |
 
 - **The retreat rate of the edge now depends on the talus erodibility (talus control).** The edge of
   the large plateau retreats at 1.6 → 1.9 → 2.5×10⁻⁷ m/s (erodibility 0.1 → 0.3 → 1), slower than the
   3.1 to 3.3×10⁻⁷ without collapse or undercutting, and the number of columns fallen by undercutting
-  (9200 → 14700 → 17700) is also set by the rate of talus removal. The dependence is weaker than
+  (9100 → 14800 → 17700) is also set by the rate of talus removal. The dependence is weaker than
   proportional (10 times the erodibility gives 1.6 times). One cycle is a series of "removal of talus →
   the bedrock of the foot loses u_c → the column falls", and of the time for one column (1 m) of
   retreat (6.3 → 5.3 → 4.0×10⁶ s), the part that undercuts the foot does not depend on the talus
@@ -520,24 +520,24 @@ which debris accumulates at the foot and supports the face of the soft bed.
 
 | Case | Cap thickness | Talus erodibility | Columns fallen by undercutting | Total talus (m³, final) | Area of the step (m², final) | Retreat rate of the edge (m/s, R₀ = 30 m) |
 |---|---|---|---|---|---|---|
-| uc2 | 3 m | 0.3 | 14720 | 101 | 278 | 1.9×10⁻⁷ |
-| uc_cap (option 1) | 7 m | 0.3 | 15802 | 160 | 228 | 1.3×10⁻⁷ |
-| uc | 3 m | 0.1 | 9179 | 705 | 564 | 1.6×10⁻⁷ |
-| uc_slow (option 2) | 3 m | 0.03 (run doubled) | 9838 | 1708 | 870 | 1.3×10⁻⁷ |
+| uc2 | 3 m | 0.3 | 14813 | 105 | 279 | 1.9×10⁻⁷ |
+| uc_cap (option 1) | 7 m | 0.3 | 15779 | 142 | 228 | 1.3×10⁻⁷ |
+| uc | 3 m | 0.1 | 9105 | 682 | 569 | 1.6×10⁻⁷ |
+| uc_slow (option 2) | 3 m | 0.03 (run doubled) | 9864 | 1703 | 863 | 1.3×10⁻⁷ |
 
 - **The cliff does not become vertical in either.** In option 1 the cliff of the cap rock (13 → 19 m) is
-  also a slope of 44 to 48° spread over a horizontal 5 to 6 m (52 to 56° in the lower part from 13 to
+  also a slope of 45 to 50° spread over a horizontal 5 to 6 m (54 to 59° in the lower part from 13 to
   17 m, a rounded shoulder above). A column fallen by undercutting falls only to the height of its lower
   neighbour, so the remaining bedrock becomes a step of the slope, which dry erosion with the cap factor
   0.05 rounds. The retreat of the edge is 1.3×10⁻⁷ m/s, slower than uc2 (1.9×10⁻⁷), and the step is
   230 m², a little narrower than uc2 (280 m²).
-- In option 2, 1700 m³ of talus remains, but it accumulates only in a ring up to 4 m thick at the
+- In option 2, 1700 m³ of talus remains, but it accumulates only in a ring up to 3.5 m thick at the
   initial foot (on the plain 39 to 42 m from the centre of the large plateau) and does not stay on the
   slope of the soft bed just below the cap rock (steeper than the angle of repose; the talus at
   z ≥ 5 m is less than 10 m³). The face of the soft bed is not supported, and the section is a bedrock
   slope of about 35 to 40°, the same as uc. The retreat of the edge is 1.3×10⁻⁷ m/s, slower than uc
-  (1.6×10⁻⁷), so talus control is kept. The step area spreads to 870 m² at the end (1.7×10⁸ s), but
-  this is because the run is twice as long (at 8.6×10⁷ s it is 480 m², about the same as the 560 m² of
+  (1.6×10⁻⁷), so talus control is kept. The step area spreads to 860 m² at the end (1.7×10⁸ s), but
+  this is because the run is twice as long (at 8.6×10⁷ s it is 510 m², about the same as the 570 m² of
   uc), and almost no talus remains on the step either.
 - The cause comes down to two points of the rules. (i) Column collapse lets a column fall only "to the
   height of its lower neighbour", so if the foot is partway down a slope, the remaining bedrock becomes
