@@ -236,6 +236,26 @@ plateau) (T_geo = 4.3×10⁷ s):
   a vertical wall. "Vertical cliffs" and "a wide bench" cannot both be had just by switching the
   amplification (spl_cb) on or off.
 
+Equivalent radius of the plateau surface (z ≥ 17 m) (m) / top height (m) late in the run (tables of
+`python3 plot_results.py bench`):
+
+| Case | Plateau | 4.3×10⁷ s | 5.8×10⁷ s | 7.2×10⁷ s | 8.6×10⁷ s |
+|---|---|---|---|---|---|
+| bench | large (R₀ = 30 m) | 11.0 / 20 | 3.0 / 19.7 | 0 / 7.8 | 0 / 2.3 |
+| bench2 | large | 18.7 / 20 | 13.7 / 20 | 8.8 / 20 | 4.0 / 19.6 |
+| bench3 | large | 22.5 / 20 | 20.1 / 20 | 17.4 / 20 | 15.1 / 20 |
+| bench | small (R₀ = 12 m) | 0 / 6.5 | 0 / 1.6 | 0 / 0.9 | 0 / 0.7 |
+| bench2 | small | 0 / 14.3 | 0 / 8.2 | 0 / 2.2 | 0 / 1.0 |
+| bench3 | small | 3.2 / 18.7 | 0 / 14.3 | 0 / 12.0 | 0 / 10.8 |
+
+- **Late in the run the large plateau of bench also loses its cap rock.** The edge of the large
+  plateau retreats linearly to the end (5.1×10⁻⁷ m/s in bench), and in bench the area where cap rock
+  remains disappears between 5.8×10⁷ and 6.5×10⁷ s. After that the hill without cap rock is lowered
+  quickly (11.8 m at 6.5×10⁷ s, 2.3 m at 8.6×10⁷ s). bench2, which retreats more slowly, keeps its
+  top (19.6 m) even at 8.6×10⁷ s, and in bench3 a plateau with an equivalent radius of 15 m remains.
+  The small plateau goes down to about 1 m after losing its cap rock in bench and bench2, but in
+  bench3 its top stays near the top of the intermediate hard bed (z = 10 m; 10.8 m at 8.6×10⁷ s).
+
 ## Supplement 2: do vertical cliffs and a bench coexist with saturated amplification (spl_ksat)?
 
 `spl_ksat`, which replaces κ in the hollow amplification $`1 + c_b\kappa`$ by the effective curvature

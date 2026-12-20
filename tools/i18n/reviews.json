@@ -3371,8 +3371,8 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "8f876928229c01a001abf4da4e1f963bd773e7f9f34c44ee0c1d9ec540fe27c1",
-      "target_sha256": "2a5a022f33e0451945625f3f3b4ae09eab19f75281ba4def57d6eeb93d1dc68b",
+      "source_sha256": "1b868166ed070d358ee66228ba7358bbf7808f74d6184448c4213f9e69291ef0",
+      "target_sha256": "a118e7036d7b8cb16e2843151552860c9fd2fc59a0dbf688082dc693a866b6c0",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

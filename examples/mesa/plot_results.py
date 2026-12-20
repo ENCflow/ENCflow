@@ -243,8 +243,9 @@ def plateau_stats(z, xc, yc, R):
 
 # --- 時系列
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
-print("\n=== 台地面(z >= 17 m)の等価半径 (m) / 頂高 (m) ===")
+print("\n=== 台地面(z >= 17 m)の等価半径 (m) / 頂高 (m)(全時刻)===")
 for c in cases:
+    print("%s の時刻 T_geo (s): %s" % (c["name"], " ".join("%.1e" % t for t, _ in c["snaps"])))
     for k, (xc, yc, R) in enumerate(PLATEAUS):
         ts, rs, zs = [], [], []
         for t, z in c["snaps"]:
@@ -263,7 +264,7 @@ for c in cases:
         if len(sel) >= 3:
             rate = -np.polyfit(np.array(ts)[sel], np.array(rs)[sel], 1)[0]
         print("%s R0=%g: r_eq %s / zmax %s / 後退速度 %.2e m/s(地形時間)" % (
-            c["name"], R, " ".join("%.1f" % v for v in rs[:7]), " ".join("%.1f" % v for v in zs[:7]), rate))
+            c["name"], R, " ".join("%.1f" % v for v in rs), " ".join("%.1f" % v for v in zs), rate))
 axes[0].set_xlabel(T("地形時間 T_geo (s)", "Morphological time T_geo (s)")); axes[0].set_ylabel(T("台地面(z ≥ 17 m)の等価半径 (m)", "Equivalent radius of plateau surface (z ≥ 17 m) (m)"))
 axes[0].set_title(T("キャップの縁の後退(直線 = 平行後退)", "Retreat of the cap rim (straight line = parallel retreat)")); axes[0].grid(alpha=0.3); axes[0].legend(fontsize=8)
 axes[1].set_xlabel(T("地形時間 T_geo (s)", "Morphological time T_geo (s)")); axes[1].set_ylabel(T("頂高 (m)", "Top height (m)"))
